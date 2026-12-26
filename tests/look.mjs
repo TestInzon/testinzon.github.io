@@ -90,6 +90,12 @@ async function impostor(){
   await p.evaluate(async () => { for (const l of ["easy", "medium"]){ await impAddBot(l); await new Promise(r => setTimeout(r, 300)); } }); check(say + ": the table", await drawn(p)); await sleep(2500); await eyes(p, say + ", the lobby's picture"); await whole(p, say + ", the lobby");
   await p.evaluate(() => document.getElementById("mpStartBtn").click()); await until(p, () => impState.room.status === "playing", 60000); await sleep(7000); await eyes(p, say + ", the round"); await whole(p, say + ", the round"); await p.close();
 }
-const all = { home, house, visit, showdown: () => typing(true), stamp: () => typing(false), impostor };
+// the ring behind the photo: whoever stands in the middle is the model, dressed the same; other eyes show on it at once
+async function ring(){
+  const p = await open("friends.html"), say = "the ring"; await until(p, () => RRG.ready && RRG.profile && window.TPCharacter && TPShells.known(), 30000); await p.evaluate(() => { window.TPRing3D = true; TPCharacter.open({}); });
+  check(say + ": the model comes", await until(p, () => document.querySelector("#characterSheet .is-live"), 90000)); await sleep(1200); await eyes(p, say); await whole(p, say);
+  const n = await p.evaluate(() => { const n = TPCast.length; document.querySelector('#characterSheet .eye-opt[data-eye="blue"]').click(); return n; }); check(say + ": other eyes on it at once, all else as it was", await until(p, (n, col) => TPCast.slice(n).some(x => x.look && x.look.eye === "blue" && x.look.col === col && x.look.acc), 9000, n, MINE.col)); await p.close();
+}
+const all = { ring, home, house, visit, showdown: () => typing(true), stamp: () => typing(false), impostor };
 for (const k of Object.keys(all)) if (!only.length || only.includes(k)) await all[k]().catch(e => check(k + ": the check ran to its end", false, String(e.stack || e)));
 await b.close(); srv.close(); bad.forEach(x => console.log("FAIL  look: " + x)); console.log(`look: ${pass} passed, ${bad.length} failed`); process.exit(bad.length ? 1 : 0);

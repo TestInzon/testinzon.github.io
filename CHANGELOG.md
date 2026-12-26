@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.551.0] — 2026-12-27 AEDT — Your character in 3D when you choose it: turn it, zoom to its eyes
+
+- **Asked by:** the owner, 26 Dec 2026: "Better use your 3d models instead so
+  that the user can start zooming in and out and rotating the avatar here".
+- 🐨 Change character: whoever stands in the middle is the real 3D character
+  now, whole, with the accessories and eyes they have. It steps out of its
+  picture, waves, breathes and looks at you.
+- 👆 Drag on it to turn it, all the way round; let go and it comes back to face
+  you after a moment. Two fingers, the mouse wheel or the + and - buttons go
+  from the whole body to the eyes. A tap goes to the face, another one back.
+  Keys: Enter, + and -, the arrows up close, Escape.
+- 🎠 The ring still moves with the arrows and a swipe beside the character.
+  Another eye colour shows on the character at once, from close by. Choose one
+  and it cheers.
+- 🏠 The same in My house, on My profile, behind the photo at the top right on
+  every page, in Origin, and while signing up. In My house the garage behind
+  stands still meanwhile, so that a phone has one scene to draw, not two.
+- 📱 A device that can't draw 3D, saves data or is too slow keeps the pictures
+  and the close look at the face, as before. Nothing of the 3D is fetched
+  until the ring is seen.
+- 🗂️ New: `avatar3d.js` (the stage and the camera). `TPGL.only()` lets one
+  scene in front draw alone.
+- 🧪 `tests/ring3d.mjs`: real fingers, mouse and keys, English and Korean; all
+  ten with every accessory whole and in the frame; Origin and My profile; a
+  model file that is missing. `tests/look.mjs ring`: eyes and clothes arrive.
+- 🧹 Files that Python left behind in `tools/` are gone and stay out.
+- ⚠️ Not yet on a real phone. No Firebase change. How a game plays is as before.
 ## 🎨 [2.550.0] — 2026-12-26 AEDT — Pieces worn together keep their own colours
 
 - Paddy's water lily brought a patch of blue along onto a straw hat whose

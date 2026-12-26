@@ -10,6 +10,6 @@ for (const id of Object.keys(core.COLS)){ const h = HEAD[id]; check(id + ": wher
   if (h) check(id + ": the bare head is really close", Math.min(768 / (h[2] - h[0]), 768 * .8 / (h[3] - h[1])) > 1.19, h);
   for (const p of core.pieces(id)) if (core.at(id, p) === "head") check(id + "-" + p + ": how far it reaches (python3 tools/close.py " + id + ")", WORN[id + "-" + p]); }
 for (const k of Object.keys(WORN)){ const [id, p] = k.split("-"); check(k + ": belongs to a piece there is", p === "own" || core.pieces(id).includes(p)); }
-check("one corner for the ring and for the face over it", /--car-r:/.test(css) && (css.match(/border-radius:var\(--car-r\)/g) || []).length === 2 && !/\.cp-card \.car-stage\{[^}]*border-radius/.test(css));
+check("one corner for the ring and for the face over it", /--car-r:/.test(css) && (css.match(/border-radius:var\(--car-r\)/g) || []).length === 3 && !/\.cp-card \.car-stage\{[^}]*border-radius/.test(css));
 check("the ring takes the picture's own colour before the picture reaches the corners", /\.car-stage\.is-near::after\{ opacity:1; transition:opacity \.2s/.test(css) && /duration: there \? 380 : 260/.test(js));
 console.log(bad.map(b => "FAIL " + b).join("\n") + (bad.length ? "\n" : "") + "check-v2-close: " + ok + "/" + (ok + bad.length)); process.exit(bad.length ? 1 : 0);

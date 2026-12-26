@@ -40,7 +40,7 @@ one node tests/kept.mjs
 ( one node tests/smooth.mjs; one node tests/look.mjs; one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
 # the words of a verse, the words to tap and the box to type in stay where they are, through a whole round
-( one node tests/still.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs ) &
+( one node tests/still.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs; one node tests/ring3d.mjs ) &
 wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
 # pasted and spoken words stay out of a race, typed ones never do

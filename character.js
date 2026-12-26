@@ -13,6 +13,12 @@
       when most desired, e.g. when clicking again on the avatar when they're already
       selected"). Looking never picks anything. A tap, Escape, a phone's back or
       turning on goes back out.
+      Where the device can, the one in front is the real 3D model (avatar3d.js; the owner,
+      26 Dec 2026: "so that the user can start zooming in and out and rotating the avatar
+      here"): a drag on it turns it, two fingers, the wheel or + and - go from the whole
+      body to the eyes, a tap goes to the face and back. A swipe beside it and the arrows
+      turn the ring. Its picture stands there until the model is ready, and wherever there
+      is no 3D it stays, with the picture of the face for a close look.
    2. TPCharacter.open({ from, scene, title, go, onDone }) is the quick window, the
       same on every page. All of it is optional:
         from    what was pressed; the focus goes back there
@@ -34,6 +40,7 @@ window.TPCharacter = (function(){
     wait: ["No connection yet. It saves by itself when you're back online.", "아직 연결이 없어요. 다시 연결되면 저절로 저장돼요."],
     later: ["The others see {who} when this game is over.", "이번 게임이 끝나면 다른 사람에게도 {who}로 보여요."],
     near: ["{who}. See the face up close", "{who}. 얼굴 가까이 보기"], far: ["{who} up close. Back to all characters", "가까이 본 {who}. 모든 캐릭터로 돌아가기"],
+    closer: ["Closer", "가까이 보기"], away: ["Further away", "멀리 보기"], turn: ["Drag to turn", "끌어서 돌리기"],
     choose: ["Choose {who}", "{who} 선택"], prev: ["Previous character", "이전 캐릭터"], next: ["Next character", "다음 캐릭터"]
   };
   // what stands behind each, softly: its own colour, light enough for both looks of the page
@@ -67,6 +74,14 @@ window.TPCharacter = (function(){
     return Promise.all(order.slice(0, 3).map(function(o){ return load(face(o[1], me.eye)); })).then(function(){ order.slice(5).forEach(function(o){ load(face(o[1], me.eye)); }); });
   }
 
+  // ── 3D ── a chip of its own to draw with, and a line that isn't being saved (a check that wants it anyway sets TPRing3D)
+  var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
+  function able(){
+    if (window.TPRing3D !== undefined) return !!window.TPRing3D; var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || able.not) return false;
+    if (able.is === undefined) able.is = window.TPGL ? TPGL.can(true) : (function(){ try { return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); } catch(e){ return false; } })(); return able.is;
+  }
+  function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
+
   // ── the ring ──
   // How each place in the ring stands, by its distance from the front: how far aside, turned, back, how big, how clear.
   // Worked out so that two on either side show and the rest wait unseen behind them (v2.0.7, v2.27.0, v2.30.0).
@@ -84,18 +99,18 @@ window.TPCharacter = (function(){
     "magpie-paperhat": [181, 15, 598], "magpie-ticket": [475, 278, 616] };
   var FAN = [[0, 0, 0, 1, 1], [56, 38, 78, .86, 1], [90, 44, 84, .72, .72], [104, 46, 88, .62, 0], [104, 47, 88, .6, 0], [104, 48, 88, .59, 0]];
   function carousel(box, o){
-    o = o || {};
+    o = o || {}; var solid = able();
     var ids = H().list(), n = ids.length, find = function(id){ var i = ids.indexOf(id); return i < 0 ? Math.max(0, ids.indexOf(H().first())) : i; };
     var core = window.TPShellsCore, eyeOf = function(k){ return core ? core.eyeOf({ eye: k }) : ""; };
     var sel = find(o.selectedId), pos = sel, wide = 1, eye = eyeOf(o.eye);
-    box.innerHTML = ""; box.classList.add("car-wrap");
+    box.innerHTML = ""; box.classList.add("car-wrap"); box.classList.toggle("can-3d", solid);
     var top = document.createElement("div"); top.className = "car-top";
     var stage = document.createElement("div"); stage.className = "car-stage";
     var cards = ids.map(function(id){
       var b = document.createElement("button"), who = H().name(id);
       b.type = "button"; b.className = "car-card"; b.setAttribute("data-avatar", id);
       b.innerHTML = '<span class="car-face"><img src="' + esc(face(id, eye)) + '" alt="" width="84" height="84" decoding="sync" draggable="false"></span><span class="car-lens" aria-hidden="true"><span class="tp-ic tp-ic-search" aria-hidden="true"></span></span><span class="avatar-name">' + esc(who) + '</span><span class="avatar-species">' + esc(H().species(id)) + "</span>";
-      b.addEventListener("click", function(){ if (ids[sel] === id) near(); else select(id, true); });
+      b.addEventListener("click", function(ev){ if (ids[sel] === id){ if (!model || !ev.detail) near(); } else select(id, true); });
       stage.appendChild(b); return b;
     });
     var nav = document.createElement("div"); nav.className = "car-nav";
@@ -104,20 +119,27 @@ window.TPCharacter = (function(){
     top.appendChild(stage); top.appendChild(nav); box.appendChild(top);
     var eyes = document.createElement("div"); eyes.className = "eye-pick"; if (core) box.appendChild(eyes);
     var said = nav.querySelector(".car-front-name");
+    // with the model in the middle there is more air: one on either side, whole, and a second where the page is wide
+    function wideFan(){
+      var w = cards[0].offsetWidth || 128, half = (stage.clientWidth || 320) / 2, sure = function(turn, deep, big, x){      // a card turned and set back, so that its middle is seen x points beside the middle
+        var a = turn * Math.PI / 180, d = deep * wide, back = 900 / (900 + d * Math.cos(a)), on = w * .5 * big * back * Math.cos(a); x = x(on); return { f: [(x / back - d * Math.sin(a)) / w * 100, turn, deep, big, 1], x: x, on: on }; };
+      var one = sure(28, 96, .66, function(on){ return Math.min(half - on - 8, w * .5 + on + 26); }), two = sure(36, 110, .58, function(on){ return one.x + one.on + on * .8; }), f = two.f; f[4] = two.x + two.on < half ? .75 : 0;
+      return [[0, 0, 0, 1, 1], one.f, f].concat([f, f, f].map(function(q){ return [q[0], q[1], q[2] + 4, q[3], 0]; }));
+    }
     function draw(){
-      cards.forEach(function(c, i){
+      var F = solid ? wideFan() : FAN; cards.forEach(function(c, i){
         var d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n;
-        var a = Math.min(5, Math.abs(d)), k = Math.floor(a), f = FAN[k], g = FAN[Math.min(5, k + 1)], m = function(q){ return f[q] + (g[q] - f[q]) * (a - k); }, s = d < 0 ? -1 : 1;
+        var a = Math.min(5, Math.abs(d)), k = Math.floor(a), f = F[k], g = F[Math.min(5, k + 1)], m = function(q){ return f[q] + (g[q] - f[q]) * (a - k); }, s = d < 0 ? -1 : 1;
         c.style.transform = "translateX(" + (s * m(0)).toFixed(2) + "%) rotateY(" + (-s * m(1)).toFixed(2) + "deg) translateZ(" + (-m(2) * wide).toFixed(1) + "px) scale(" + m(3).toFixed(3) + ")";
         c.style.zIndex = String(20 - Math.round(a * 2)); c.style.opacity = m(4).toFixed(3); c.style.visibility = m(4) < .02 ? "hidden" : "visible";
       });
     }
     function name(){
-      cards.forEach(function(c, i){ var f = i === sel, who = H().name(ids[i]); c.classList.toggle("front", f); c.tabIndex = f ? 0 : -1; c.setAttribute("aria-label", t(f ? "near" : "choose", who)); });
+      cards.forEach(function(c, i){ var f = i === sel, who = H().name(ids[i]); c.classList.toggle("front", f); c.tabIndex = f ? 0 : -1; c.setAttribute("aria-label", t(f ? model && model.close ? "far" : "near" : "choose", who)); });
       stage.style.setProperty("--cc", TINT[ids[sel]] || "");
       var w = H().name(ids[sel]) + " · " + H().species(ids[sel]); if (said.textContent !== w) said.textContent = w;
     }
-    function front(i, fire){ if (i === sel) return; sel = i; name(); if (ids[i] === "dolphin" || eyes._of === "dolphin") paintEyes(); if (fire && typeof o.onSelect === "function") o.onSelect(ids[i]); }
+    function front(i, fire){ if (i === sel) return; leave(); sel = i; name(); if (!g) arrive(); if (ids[i] === "dolphin" || eyes._of === "dolphin") paintEyes(); if (fire && typeof o.onSelect === "function") o.onSelect(ids[i]); }
     function select(id, fire){ far(true); var i = find(id); front(i, fire); pos = i; draw(); }
     function turn(by){ var had = top.contains(document.activeElement) && !nav.contains(document.activeElement); select(ids[(sel + by + n) % n], true); if (had) cards[sel].focus({ preventScroll: true }); }
     nav.querySelector("[data-car-prev]").addEventListener("click", function(){ turn(-1); });
@@ -130,7 +152,7 @@ window.TPCharacter = (function(){
         return '<button type="button" class="eye-opt" role="radio" aria-checked="' + (k === eye) + '" tabindex="' + (k === eye ? 0 : -1) + '" data-eye="' + k + '"><i class="eye-' + (k || (ids[sel] === "dolphin" ? "finn" : "own")) + '" aria-hidden="true"></i><span>' + esc(H().eyeName(k || "own")) + "</span></button>"; }).join("") + "</div>";
       if (had) eyes.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
     }
-    function faces(){ cards.forEach(function(c, i){ var m = c.querySelector("img"), s = face(ids[i], eye); if (m.getAttribute("src") !== s) m.setAttribute("src", s); }); }
+    function faces(){ cards.forEach(function(c, i){ var m = c.querySelector("img"), s = face(ids[i], eye); if (m.getAttribute("src") !== s) m.setAttribute("src", s); }); if (model) V.show(ids[sel], H().look(ids[sel], eye)); }
     function setEye(k, fire){
       k = eyeOf(k); if (k === eye && !fire) return; eye = k; faces(); paintEyes(); if (close) layers(); if (!fire) return;
       near(true); if (window.TPSfx) TPSfx.play("toggleOn"); if (typeof o.onSelect === "function") o.onSelect(ids[sel]);
@@ -143,6 +165,38 @@ window.TPCharacter = (function(){
     // ── the face close by ── grows out of the picture in front, in the ring's own place, and goes back into it. The small
     // picture stands in until the large one is there: the face, and on it only what a colour or other eyes change.
     var close = null, watcher = null, grown = null;
+
+    // ── the one in front, as the real model ──
+    var V = null, model = null, opening = null, soon = 0, FACE = .7, pad = null;
+    function begin(){
+      if (!solid || opening) return; opening = import("./avatar3d.js" + VER).then(function(m){ FACE = m.FACE; if (opening) return m.open(stage, { calm: calm(), lite: lite(), only: !!o.window, tired: function(){ able.not = true; drop(); } }); })
+        .then(function(v){ if (!v) return; if (!opening){ v.end(); return; } V = v; arrive(0); }).catch(function(e){ console.warn("avatar3d", e); drop(); });
+    }
+    // the picture's head on the stage: there the model begins
+    function head(){ var a = stage.getBoundingClientRect(), i = cards[sel].querySelector("img").getBoundingClientRect(), h = HEAD[ids[sel]], k = i.width / 768; return { x: i.left - a.left - stage.clientLeft + (h[0] + h[2]) / 2 * k, y: i.top - a.top - stage.clientTop + (h[1] + h[3]) / 2 * k, h: (h[3] - h[1]) * k }; }
+    function arrive(ms){
+      clearTimeout(soon); if (!V) return; var there = new Promise(function(f){ setTimeout(f, ms === undefined ? 400 : ms); });      // it is fetched while its card still glides to the middle
+      soon = setTimeout(function(){
+        if (!V || g || model) return; var id = ids[sel]; V.zoom(close ? FACE : 0);
+        V.show(id, H().look(id, eye), close ? null : head, there).then(function(ok){ if (!ok || !V || ids[sel] !== id || g) return; model = { close: false }; stage.classList.add("is-live"); if (close) far(true, true); sync(); if (!model.close) V.react("join"); }).catch(function(e){ console.warn("avatar3d", e); if (V && ids[sel] === id) drop(); });
+      }, ms === undefined ? 140 : ms);
+    }
+    function leave(){ clearTimeout(soon); if (!V) return; if (model){ if (model.close) wayBack(false); model = null; stage.classList.remove("is-live", "is-close"); pads(); } V.hide(); }
+    function drop(){ var v = V; leave(); V = null; opening = null; solid = false; box.classList.remove("can-3d"); if (v) v.end(); draw(); }
+    // whether it is looked at from close by: the ring around it goes, a phone's back button comes back out
+    function sync(){
+      if (!model) return; var c = V.at() > .06; if (c !== model.close){ model.close = c; stage.classList.toggle("is-close", c); wayBack(c); name(); if (typeof o.onNear === "function") o.onNear(c); } pads();
+    }
+    function zoomTo(z){ if (!model) return; V.zoom(z); sync(); }
+    function by(d){ var S = [0, .38, FACE, 1], at = V.at(), n = d > 0 ? S.filter(function(s){ return s > at + .05; })[0] : S.filter(function(s){ return s < at - .05; }).pop(); zoomTo(n === undefined ? (d > 0 ? 1 : 0) : n); }
+    function wayBack(on){ if (watcher){ watcher.onclose = null; watcher.destroy(); watcher = null; } if (on && window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = function(){ watcher = null; far(); }; } catch(e){ watcher = null; } }
+    function pads(){
+      if (!pad){ if (!model) return; pad = document.createElement("div"); pad.className = "car-pad"; pad.innerHTML = '<button type="button" data-z="1" aria-label="' + t("closer") + '"><span class="tp-ic tp-ic-plus" aria-hidden="true"></span></button><button type="button" data-z="-1" aria-label="' + t("away") + '"><span class="tp-ic tp-ic-minus" aria-hidden="true"></span></button><span class="car-hint" aria-hidden="true"></span>'; stage.appendChild(pad);
+        pad.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b && model){ by(+b.getAttribute("data-z")); if (b.classList.contains("off")) pad.querySelector("button:not(.off)").focus({ preventScroll: true }); } }); pad.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); }); }
+      var z = V ? V.at() : 0, B = pad.querySelectorAll("button"); [z > .97, z < .03].forEach(function(off, i){ B[i].classList.toggle("off", off); B[i].tabIndex = off ? -1 : 0; B[i].setAttribute("aria-label", t(i ? "away" : "closer")); });
+      var h = pad.querySelector(".car-hint"); h.textContent = t("turn"); h.classList.toggle("off", !model || turned());
+    }
+    function turned(yes){ try { if (yes) localStorage.setItem("tp_turned", "1"); return turned.is = turned.is || !!yes || localStorage.getItem("tp_turned") === "1"; } catch(e){ return turned.is = turned.is || !!yes; } }
     // what the frame shows of the picture: from just above the head to just under the chin, and whatever is worn on it, whole
     function frame(files){
       var h = HEAD[ids[sel]].slice(); files.forEach(function(f){ var p = /(wear\/)?big\/([a-z]+)(?:-([a-z]+)2?)?/.exec(f), a = p && WORN[p[2] + "-" + (p[1] ? p[3] : p[3] ? "" : "own")]; if (!a && p && p[1] && core && core.at(p[2], p[3]) === "head") a = [88, 20, 690, 0]; if (a) h = [Math.min(h[0], a[0]), Math.min(h[1], a[1]), Math.max(h[2], a[2]), h[3]]; });
@@ -168,6 +222,7 @@ window.TPCharacter = (function(){
       if (grown) grown.forEach(function(a){ a.cancel(); }); grown = [close.animate(c, q), p.animate(m, q)]; grown[0].onfinish = function(){ var g = grown; grown = null; if (then) then(); if (g && there) g.forEach(function(a){ a.cancel(); }); };
     }
     function near(quiet){
+      if (model){ if (model.close && !quiet) far(); else if (V.at() < FACE) { V.face(); zoomTo(FACE); } return; }
       if (close){ if (!quiet) far(); return; }
       Array.prototype.forEach.call(top.querySelectorAll(".car-near"), function(w){ w.remove(); });   // one still on its way out
       close = document.createElement("div"); close.className = "car-near"; close.innerHTML = '<div class="car-big"><img alt=""></div><button type="button" class="car-far" aria-label="' + esc(t("far", H().name(ids[sel]))) + '"><span class="car-back" aria-hidden="true"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></span></button>';
@@ -184,21 +239,55 @@ window.TPCharacter = (function(){
       if (typeof o.onNear === "function") o.onNear(true);
     }
     // at once: another one is coming to the front
-    function far(at_once){
+    function far(at_once, stay){
+      if (model && !stay){ if (model.close){ V.face(); zoomTo(0); } if (!close) return; }
       if (!close) return; var was = close, had = was.contains(document.activeElement); if (watcher){ watcher.onclose = null; watcher.destroy(); watcher = null; }
       var out = function(){ was.remove(); }; stage.classList.remove("is-near");
       if (at_once || calm() || !was.animate){ if (grown) grown = null; close = null; if (calm() || !was.animate) out(); else { was.style.pointerEvents = "none"; was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "ease-in", fill: "forwards" }).onfinish = out; setTimeout(out, 400); } }
       else { was.style.pointerEvents = "none"; move(false, out); setTimeout(out, 600); close = null; }
       if (had) cards[sel].focus({ preventScroll: true });
-      if (typeof o.onNear === "function") o.onNear(false);
+      if (!stay && typeof o.onNear === "function") o.onNear(false);
     }
-    box.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && close){ ev.preventDefault(); ev.stopPropagation(); far(); } }, true);
+    box.addEventListener("keydown", function(ev){
+      if (!model || ev.ctrlKey || ev.metaKey || ev.altKey || !stage.contains(ev.target)) return; var k = ev.key, z = k === "+" || k === "=" ? 1 : k === "-" || k === "_" ? -1 : 0, a = model.close ? { ArrowLeft: -1, ArrowRight: 1 }[k] : 0;
+      if (z) by(z); else if (a){ V.nudge(a); turned(true); pads(); } else return; ev.preventDefault(); ev.stopPropagation();
+    }, true);
+    box.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && (close || model && model.close)){ ev.preventDefault(); ev.stopPropagation(); far(); } }, true);
     // under the finger
+    // One finger on the character turns it, two bring it closer, a tap goes to the face and back. Beside it the finger moves the ring.
+    var hand = null, F = new Map();
+    function gap(){ var a = Array.from(F.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; }
+    stage.addEventListener("pointerdown", function(ev){
+      if (ev.button || !model) return; var on = model.close || cards[sel].contains(ev.target); if (!on && !F.size && !g) return; if (g && g.on) return;
+      if (g){ F.set(g.id, { x: g.last, y: ev.clientY }); hand = { x: g.last, y: ev.clientY, v: 0, at: ev.timeStamp, far: true }; g = null; }
+      F.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { stage.setPointerCapture(ev.pointerId); } catch(e){}
+      if (F.size === 2){ hand.pinch = gap(); hand.z = V.at(); hand.far = true; V.hold(); } else if (F.size === 1) hand = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, v: 0, at: ev.timeStamp, t0: ev.timeStamp, far: false };
+      ev.stopImmediatePropagation();
+    });
+    stage.addEventListener("pointermove", function(ev){
+      if (!hand || !F.has(ev.pointerId)) return; ev.stopImmediatePropagation(); F.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); if (!model) return;
+      if (F.size === 2){ zoomTo(hand.z + Math.log(gap() / hand.pinch) / V.range()); return; } if (F.size > 2) return;
+      if (!hand.far){ var mx = Math.abs(ev.clientX - hand.x0), my = Math.abs(ev.clientY - hand.y0); if (hand.page || Math.hypot(mx, my) < 6) return; if (!model.close && ev.pointerType === "touch" && my > mx){ hand.page = true; return; }      /* up or down: that finger moves the page */ hand.far = true; hand.x = ev.clientX; hand.y = ev.clientY; V.hold(); stage.classList.add("is-turned"); }
+      var dx = ev.clientX - hand.x, ms = ev.timeStamp - hand.at; if (ms > 0) hand.v = .6 * dx / ms + .4 * hand.v; hand.at = ev.timeStamp; V.turn(dx, ev.clientY - hand.y); hand.x = ev.clientX; hand.y = ev.clientY;
+      if (!hand.told && Math.abs(ev.clientX - hand.x0) > 40){ hand.told = true; turned(true); pads(); }
+    });
+    var off = function(ev){
+      if (!F.has(ev.pointerId)) return; ev.stopImmediatePropagation(); F.delete(ev.pointerId); if (!hand) return;
+      if (F.size === 1 && model){ var l = Array.from(F.values())[0]; hand.x = hand.x0 = l.x; hand.y = l.y; hand.v = 0; if (V.at() < .1) zoomTo(0); return; } if (F.size) return;
+      var h = hand; hand = null; stage.classList.remove("is-turned"); if (!model) return; if (h.far){ V.let_go(ev.type === "pointerup" && ev.timeStamp - h.at < 80 ? h.v : 0); return; }
+      if (ev.type === "pointerup" && !h.page && ev.timeStamp - h.t0 < 600){ if (model.close) far(); else near(); }
+    };
+    stage.addEventListener("pointerup", off); stage.addEventListener("pointercancel", off);
+    stage.addEventListener("touchmove", function(ev){ if (ev.cancelable && model && hand && (ev.touches.length > 1 || model.close || hand.far)) ev.preventDefault(); }, { passive: false });
+    // the wheel: over a page that scrolls it stays the page's, until somebody has come closer (or pinches on a touchpad)
+    stage.addEventListener("wheel", function(ev){
+      if (!model || !(o.window || model.close || ev.ctrlKey)) return; var at = V.at(), to = Math.max(0, Math.min(1, at - Math.max(-60, Math.min(60, ev.deltaY)) * (ev.ctrlKey ? .012 : .0032))); if (to < .06 && ev.deltaY > 0) to = 0; ev.preventDefault(); if (to !== at) zoomTo(to);
+    }, { passive: false });
     var g = null;
     stage.addEventListener("pointerdown", function(ev){ if (ev.button) return; g = { id: ev.pointerId, x: ev.clientX, pos: pos, at: ev.timeStamp, step: Math.max(60, cards[0].offsetWidth * .62), last: ev.clientX, v: 0, on: false }; });
     stage.addEventListener("pointermove", function(ev){
       if (!g || ev.pointerId !== g.id) return;
-      var dx = ev.clientX - g.x; if (!g.on){ if (Math.abs(dx) < 7) return; g.on = true; g.x = ev.clientX; dx = 0; stage.classList.add("is-held"); try { stage.setPointerCapture(g.id); } catch(e){} }
+      var dx = ev.clientX - g.x; if (!g.on){ if (Math.abs(dx) < 7) return; g.on = true; g.x = ev.clientX; dx = 0; stage.classList.add("is-held"); leave(); try { stage.setPointerCapture(g.id); } catch(e){} }
       var ms = ev.timeStamp - g.at; if (ms > 0){ g.v = .6 * (ev.clientX - g.last) / ms + .4 * g.v; g.at = ev.timeStamp; g.last = ev.clientX; }
       pos = g.pos - dx / g.step; draw(); front(((Math.round(pos) % n) + n) % n, true);
     });
@@ -208,16 +297,18 @@ window.TPCharacter = (function(){
       var to = Math.round(pos); if (ev.type === "pointerup" && ev.timeStamp - was.at < 80 && Math.abs(was.v) > .35 && Math.abs(pos - was.pos) < 1.4) to = was.pos + (was.v < 0 ? 1 : -1);   // a flick: one further, however short
       to = ((to % n) + n) % n; front(to, true); pos = to; void stage.offsetWidth; draw();
     };
-    stage.addEventListener("pointerup", let_go); stage.addEventListener("pointercancel", let_go);
-    if (window.ResizeObserver) new ResizeObserver(function(){ var w = cards[0].offsetWidth / 128; if (w && Math.abs(w - wide) > .01){ wide = w; draw(); } }).observe(stage);
+    stage.addEventListener("pointerup", let_go); ["pointerup", "pointercancel"].forEach(function(k){ stage.addEventListener(k, function(){ if (!g && !model) arrive(); }); }); stage.addEventListener("pointercancel", let_go);
+    if (window.ResizeObserver) new ResizeObserver(function(){ var w = cards[0].offsetWidth / 128; if (w && (solid || Math.abs(w - wide) > .01)){ wide = w; draw(); } }).observe(stage);
     document.addEventListener("tp-lang-change", function(){
       if (!box.contains(top)) return; name(); paintEyes(); nav.querySelector("[data-car-prev]").setAttribute("aria-label", t("prev")); nav.querySelector("[data-car-next]").setAttribute("aria-label", t("next"));
-      cards.forEach(function(c, i){ c.querySelector(".avatar-name").textContent = H().name(ids[i]); c.querySelector(".avatar-species").textContent = H().species(ids[i]); });
+      pads(); cards.forEach(function(c, i){ c.querySelector(".avatar-name").textContent = H().name(ids[i]); c.querySelector(".avatar-species").textContent = H().species(ids[i]); });
     });
-    name(); paintEyes(); draw();
+    name(); paintEyes(); draw(); if (o.window || !window.IntersectionObserver) setTimeout(begin, 0);
+    else if (solid){ var first = new IntersectionObserver(function(e){ if (!e[e.length - 1].isIntersecting) return; first.disconnect(); if (document.readyState === "complete") begin(); else window.addEventListener("load", function(){ setTimeout(begin, 300); }); }); first.observe(stage); }      // on a page: once somebody sees it, after everything else
     return {
       getSelected: function(){ return ids[sel]; }, setSelected: function(id, withEye){ select(id, false); if (withEye !== undefined) setEye(withEye, false); },
-      getEye: function(){ return eye; }, getLook: function(){ return H().look(ids[sel], eye); }, near: function(){ near(true); }, far: function(){ far(); }, isNear: function(){ return !!close; },
+      getEye: function(){ return eye; }, getLook: function(){ return H().look(ids[sel], eye); }, near: function(){ near(true); }, far: function(){ far(); }, isNear: function(){ return !!close || !!(model && model.close); }, cheer: function(){ if (model) V.react("finish"); return !!model; }, model: function(){ return V; },
+      end: function(){ leave(); var v = V; V = null; opening = null; solid = false; if (v) v.end(); },
       refresh: function(){ faces(); if (close) layers(); name(); draw(); },
       stage: stage, card: function(id){ return cards[find(id)]; }
     };
@@ -277,14 +368,14 @@ window.TPCharacter = (function(){
     var mine = st = { o: o, now: now, eye: me.eye, from: o.from || document.activeElement, scene: "", note: "", slow: false, busy: false, did: false, ring: null, room: status() };
     var put = function(){
       if (st !== mine || st.ring) return;
-      st.ring = carousel(q(".cp-ring"), { selectedId: now, eye: me.eye, onSelect: function(){ if (!st || st.busy) return; st.note = ""; paint(); } });
+      st.ring = carousel(q(".cp-ring"), { window: true, selectedId: now, eye: me.eye, onSelect: function(){ if (!st || st.busy) return; st.note = ""; paint(); } });
       paint(); sheet.hidden = false; q(".cp-card").scrollTop = 0; st.ring.card(now).focus({ preventScroll: true });
       if (o.scene) warm().then(function(){ H().list().forEach(function(id){ var s = o.scene(id); if (s && s.src) load(s.src); }); });
     };
     warm().then(put); setTimeout(put, 260);   // the three in front are there when it opens; a slow line doesn't hold it up
   }
   function close(){
-    if (!st) return; var was = st; st = null; sheet.hidden = true; q(".cp-ring").inert = false;
+    if (!st) return; var was = st; st = null; sheet.hidden = true; if (was.ring) was.ring.end(); q(".cp-ring").inert = false;
     var f = was.from; f = f && f.id && document.getElementById(f.id) || f; if (f && f.isConnected && f.focus) f.focus({ preventScroll: true });
     if (!was.did) return;
     var c = document.querySelector("#profileChipBtn img"); if (c && c.animate && !calm()) c.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,.61,.21,1)" });
@@ -301,7 +392,7 @@ window.TPCharacter = (function(){
       if (!ok){ q(".cp-ring").inert = false; st.note = "fail"; paint(); return; }
       st.now = id; st.eye = eye; st.did = true; st.ring.far(); paint(); q(".cp-x").focus({ preventScroll: true });
       if (window.TPSfx) TPSfx.play("confirm");
-      var c = st.ring.card(id).querySelector(".car-face"); if (c.animate && !calm()) c.animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.06)", offset: .35 }, { transform: "none", offset: .7 }, { transform: "translateY(-3px)", offset: .84 }, { transform: "none" }], { duration: 560, easing: "ease-out" });
+      var c = st.ring.card(id).querySelector(".car-face"); if (!st.ring.cheer() && c.animate && !calm()) c.animate([{ transform: "none" }, { transform: "translateY(-12px) scale(1.06)", offset: .35 }, { transform: "none", offset: .7 }, { transform: "translateY(-3px)", offset: .84 }, { transform: "none" }], { duration: 560, easing: "ease-out" });
       setTimeout(function(){ if (st === mine) close(); }, 1100);
     });
   }
@@ -327,6 +418,6 @@ window.TPCharacter = (function(){
   document.addEventListener("tp-character", function(){ setTimeout(again, 0); });
   document.addEventListener("DOMContentLoaded", function(){ if (typeof RRG !== "undefined" && RRG.onChange) RRG.onChange(function(){ setTimeout(again, 0); }); });   // app-common.js comes after this file
   document.addEventListener("tp-lang-change", function(){ if (st && st.ring) paint(); });
-  return { open: open, close: close, warm: warm, seat: seat, carousel: carousel, use: function(o){ own = o; }, isOpen: function(){ return !!st; }, words: t };
+  return { open: open, close: close, warm: warm, seat: seat, carousel: carousel, ring: function(){ return st && st.ring; }, use: function(o){ own = o; }, isOpen: function(){ return !!st; }, words: t };
 })();
 function createCarousel(box, options){ return TPCharacter.carousel(box, options); }

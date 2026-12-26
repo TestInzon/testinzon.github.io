@@ -37,6 +37,28 @@
 .car-near > button.car-far:focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:-3px; }
 .car-back{ position:absolute; right:10px; bottom:10px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#fff; color:#101418; box-shadow:0 2px 8px rgba(16,42,80,.2); }
 .car-back .tp-ic{ width:16px; height:16px; margin:0; }
+/* ── the one in front as the real model (avatar3d.js) ── the canvas lies over the ring and lets every press through to the card
+   below it, which gives its picture up as long as the model stands there. --car-h stays the same with and without it: nothing jumps. */
+.car-wrap.can-3d{ --car-h:clamp(204px, 35svh, 320px); }
+.car-3d{ position:absolute; inset:0; z-index:22; width:100%; height:100%; display:block; pointer-events:none; opacity:0; transition:opacity .12s ease; }
+.is-live > .car-3d{ opacity:1; transition:opacity .26s ease; }
+.can-3d .car-stage > .car-card.front{ transition:transform .38s cubic-bezier(.22,.9,.3,1.03), opacity .38s ease, visibility .38s, box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+.is-live > .car-card.front > *{ opacity:0; transition:opacity .2s ease .06s; }
+.is-live > .car-card.front::before{ content:""; position:absolute; inset:-60px -8px; }   /* all of the body can be taken hold of */
+.car-stage.is-live > .car-card.front{ background:transparent; border-color:transparent; box-shadow:none; cursor:grab; }
+.car-stage.is-live > .car-card.front.is-me::after{ opacity:0; }
+.car-stage.is-live > .car-card.front:focus-visible{ outline:none; } .can-3d .car-top:has(.is-live > .car-card.front:focus-visible)::after{ content:""; position:absolute; inset:0 0 auto; height:var(--car-h); box-sizing:border-box; z-index:27; border-radius:var(--car-r); outline:3px solid var(--accent, #0064D1); outline-offset:2px; pointer-events:none; }
+.car-stage.is-turned, .car-stage.is-turned > .car-card.front{ cursor:grabbing; }
+.can-3d .car-stage > .car-card{ top:45%; }
+.is-close > .car-card:not(.front){ opacity:0 !important; pointer-events:none; }
+.car-stage.is-close{ cursor:grab; touch-action:none; } .car-stage.is-close > .car-card{ touch-action:none; }
+.car-pad{ position:absolute; inset:0; z-index:26; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .2s ease, visibility .2s; } .is-live > .car-pad{ opacity:1; visibility:visible; }
+.car-pad:not(#cp#cp#cp) > button{ position:absolute; right:8px; bottom:8px; width:var(--btn, 44px); height:var(--btn, 44px); min-width:0; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; pointer-events:auto; cursor:pointer; touch-action:manipulation; transition:opacity .2s ease, visibility .2s; }
+.car-pad:not(#cp#cp#cp) > button + button{ right:60px; }
+.car-pad > button.off, .car-hint.off{ opacity:0; visibility:hidden; pointer-events:none; }
+.car-pad .tp-ic{ margin:0; width:18px; height:18px; }
+.car-hint{ position:absolute; left:10px; bottom:14px; padding:5px 11px; border-radius:999px; background:color-mix(in srgb, var(--panel, #fff) 86%, transparent); color:var(--ink, #101418); font-size:.82rem; font-weight:500; line-height:1.25; white-space:nowrap; transition:opacity .3s ease, visibility .3s; }
+.can-3d .cp-scene{ background-position:100% 60%; background-size:auto 118%; filter:blur(1.5px); }   /* the part of the room beside the one who lives there: it stands in front itself */
 .car-stage > .car-card .avatar-name{ font-size:max(.82rem, calc(var(--car-w) * .118)); font-weight:700; color:var(--ink-mid, #3D4C5C); }
 .car-stage > .car-card .avatar-species{ font-size:max(.68rem, calc(var(--car-w) * .083)); font-weight:500; color:var(--ink-light, #5B6B7B); margin-top:calc(var(--car-w) * -.04); }
 .car-stage > .car-card.front{ border-color:var(--accent, #0064D1); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent, #0064D1) 30%, transparent), var(--window-shadow); }
@@ -65,6 +87,7 @@
   box-shadow:var(--window-shadow); font-family:'Lexend','Noto Sans KR',sans-serif; font-size:1rem; line-height:1.4; text-align:center; }
 .cp-card h2{ margin:0 44px 14px; font:700 1.2rem/1.3 'Lexend','Noto Sans KR',sans-serif; letter-spacing:-.01em; text-transform:none; color:inherit; min-height:38px; display:flex; align-items:center; justify-content:center; border:0; padding:0; }
 .cp-card .car-wrap{ --car-w:164px; --car-h:268px; --car-r:calc(var(--window, 20px) - 6px); margin:0; }
+.cp-card .car-wrap.can-3d{ --car-h:clamp(200px, 100dvh - 440px, 360px); }
 .cp-card .car-front-name{ font-size:1.12rem; }
 .cp-scene{ position:absolute; inset:0; background:center / cover no-repeat; opacity:0; transition:opacity .38s ease; }
 .cp-scene.on{ opacity:1; }
@@ -85,9 +108,9 @@
 .cp-note{ margin:10px 0 0; font-size:.9rem; color:var(--ink-mid, #3D4C5C); }
 /* who you are now, while you look at the others */
 .cp-card .car-card.is-me::after{ content:""; position:absolute; top:9px; right:9px; width:12px; height:12px; border-radius:50%; background:var(--accent, #0064D1); box-shadow:0 0 0 3px var(--panel, #fff); }
-@media (max-width:380px){ .cp-card{ padding:14px; } .cp-card .car-wrap{ --car-w:144px; --car-h:240px; } }
-@media (max-height:560px){ .cp-card{ padding:12px 14px; } .cp-card h2{ margin-bottom:6px; } .cp-card .car-wrap{ --car-w:116px; --car-h:184px; } .cp-card .car-nav{ margin-top:6px; } .cp-go{ margin-top:0; } :is(.cp-now, .cp-card button.cp-yes){ min-height:44px; } }
-@media (max-width:359px){ .cp-card{ padding:12px; } .cp-card h2{ margin:0 44px 8px; font-size:1.08rem; } .cp-card .car-wrap{ --car-w:116px; --car-h:178px; } .cp-card .car-front-name{ font-size:1rem; } .cp-card .eye-title{ margin-top:6px; } }
+@media (max-width:380px){ .cp-card{ padding:14px; } .cp-card .car-wrap{ --car-w:144px; --car-h:240px; } .cp-card .car-wrap.can-3d{ --car-h:clamp(200px, 100dvh - 430px, 340px); } }
+@media (max-height:560px){ .cp-card{ padding:12px 14px; } .cp-card h2{ margin-bottom:6px; } .cp-card .car-wrap{ --car-w:116px; } .cp-card .car-wrap, .cp-card .car-wrap.can-3d{ --car-h:184px; } .cp-card .car-nav{ margin-top:6px; } .cp-go{ margin-top:0; } :is(.cp-now, .cp-card button.cp-yes){ min-height:44px; } }
+@media (max-width:359px){ .cp-card{ padding:12px; } .cp-card h2{ margin:0 44px 8px; font-size:1.08rem; } .cp-card .car-wrap, .cp-card .car-wrap.can-3d{ --car-w:116px; --car-h:clamp(178px, 100dvh - 390px, 300px); } .cp-card .car-front-name{ font-size:1rem; } .cp-card .eye-title{ margin-top:6px; } }
 /* a phone on its side: the ring left, the eyes and the button right */
 @media (max-height:430px) and (min-width:560px){
   .cp-card{ width:min(680px, 100%); display:grid; grid-template-columns:1.1fr 1fr; grid-template-rows:auto auto auto auto auto; column-gap:18px; align-items:center; align-content:center; }
@@ -95,7 +118,7 @@
   .cp-card .car-top{ grid-column:1; grid-row:1 / 6; } .cp-card .eye-pick{ grid-column:2; grid-row:3; } .cp-card .eye-title{ margin-top:0; text-align:left; } .cp-card .eye-row{ grid-template-columns:repeat(4, minmax(44px, 1fr)); row-gap:2px; }
   .cp-line{ grid-column:2; grid-row:2; } .cp-go{ grid-column:2; grid-row:4; position:static; margin:0; padding:6px 0 0; } .cp-note{ grid-column:2; grid-row:5; }
 }
-@media (prefers-reduced-motion: reduce){ .car-stage, .car-stage::after, .car-stage.is-near, .car-stage.is-near::after, .car-stage > .car-card, .car-stage::before, .cp-scene, .cp-go > *{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .car-stage, .car-3d, .car-pad, .car-pad *, .car-stage::after, .car-stage.is-near, .car-stage.is-near::after, .car-stage > .car-card, .car-stage::before, .cp-scene, .cp-go > *{ transition:none; } }
 
 /* ── the window at the top right: the picture is a button of its own ── */
 .pp-head:has(.pp-photo){ display:flex; align-items:center; gap:4px; margin:-8px -8px 4px; }

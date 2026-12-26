@@ -43,7 +43,7 @@ function ssSet(key, value){
    may throw a place away (tests/check-v2-frozen.js). */
 window.TPGL = (function(){
   const kept = {}, marks = new WeakMap();
-  let can = null, strict = null;
+  let can = null, strict = null, front = null;
   function lost(r){ try { return r.getContext().isContextLost(); } catch(e){ return true; } }
   function probe(o){ try { const c = document.createElement("canvas"); c.width = c.height = 1; return !!(c.getContext("webgl2", o) || c.getContext("webgl", o)); } catch(e){ return false; } }
   return {
@@ -75,6 +75,7 @@ window.TPGL = (function(){
     // ago? false = leave this picture out. A chip that hangs is then given nothing more: every order it can't take
     // piles up, and once the pile is full, or a picture asks it something, the page would stand still, for good.
     awake: function(r){
+      if (front && r !== front) return false;
       try {
         const gl = r.getContext(), m = marks.get(r); if (!gl.fenceSync || gl.isContextLost()) return true;
         if (m && gl.getSyncParameter(m.s, gl.SYNC_STATUS) !== gl.SIGNALED) return performance.now() - m.at < 250;
@@ -83,6 +84,9 @@ window.TPGL = (function(){
       } catch(e){}
       return true;
     },
+    // A window over the page draws a scene of its own (the ring of characters, avatar3d.js): whatever stands behind it
+    // waits, so that the one looked at has the chip to itself. only(null): everybody again.
+    only: function(r){ front = r || null; },
     // another size, only when it is another one: that waits for the chip too
     size: function(r, w, h, px){
       const c = r.domElement, k = [w, h, px].join();

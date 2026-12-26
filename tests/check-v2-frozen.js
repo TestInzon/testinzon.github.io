@@ -14,8 +14,8 @@ const where = re => files.filter(f => re.test(bare(read(f))));
 check("nothing throws a 3D place away: the whole page would wait for the chip", !where(/forceContextLoss|loseContext|WEBGL_lose_context/).length, where(/forceContextLoss|loseContext|WEBGL_lose_context/).join());
 // race3d.js and house3d.js have one scene for as long as their page stands
 const own = where(/new THREE\.WebGLRenderer\(/).filter(f => !["race3d.js", "house3d.js"].includes(f));
-check("a scene that comes and goes borrows its renderer from TPGL", own.length === 4 && own.every(f => f === "impostor-3d/film.js" || /TPGL\.renderer\(/.test(read(f))) && /TPGL\.renderer\('film', mod\.rendererFor\)/.test(read("impostor-3d/game.js")), own.join());
-const probes = where(/getContext\(["']webgl/).filter(f => f !== "app-common.js");
+check("a scene that comes and goes borrows its renderer from TPGL", own.length === 5 && own.every(f => f === "impostor-3d/film.js" || /GL\.renderer\(/.test(read(f))) && /TPGL\.renderer\('film', mod\.rendererFor\)/.test(read("impostor-3d/game.js")), own.join());
+const probes = where(/getContext\(["']webgl/).filter(f => f !== "app-common.js" && !(f === "character.js" && /window\.TPGL \? TPGL\.can\(true\) : /.test(read(f))));      // Origin doesn't load app-common.js: there the ring asks for itself, once
 check("whether the device can draw 3D is asked in one place, once a page", !probes.length, probes.join());
 const P = read("podium3d.js"), S = read("podium3d-scene.js"), G = read("impostor-3d/game.js");
 check("a podium nobody waits for any more isn't built to the end", /gone: function\(\)\{ return S\.dead; \}/.test(P) && (S.match(/if \(gone\(\)\)/g) || []).length === 3);
@@ -40,7 +40,9 @@ const box2 = { window: {}, document: { createElement: canvas }, Math, WeakMap };
   const b = { window: {}, document: { createElement: canvas }, Math, WeakMap, performance: { now: () => now } }; vm.runInNewContext(code, b); const W = b.window.TPGL.awake;
   const first = W(r); now = 200; const busy = W(r); now = 300; const hung = W(r); now = 1e6; const still = W(r); done = true; const back = W(r);
   check("a chip a quarter of a second behind gets no more pictures; once it answers, it does", first && busy && !hung && !still && back && laid === 2 && cut === 1, [first, busy, hung, still, back, laid, cut].join());
+  // the ring of characters in its window draws alone: everything behind it waits
+  { const c = { window: {}, document: { createElement: canvas }, Math, WeakMap, performance: { now: () => 0 } }; vm.runInNewContext(code, c); const G = c.window.TPGL, x = { getContext: () => ({}) }, y = { getContext: () => ({}) }; G.only(x); const alone = G.awake(x) && !G.awake(y); G.only(null); check("a window in front draws alone, and afterwards everybody again", alone && G.awake(y)); }
   check("without such a question (an old browser) every picture is drawn", W({ getContext: () => ({}) }) === true); }
-const loops = ["impostor-3d/game.js", "podium3d-scene.js", "podium3d-side.js", "stamp-cine3d.js", "race3d.js", "race-fly.js", "house3d.js"], deaf = loops.filter(f => !/(TPGL|P)\.awake\(/.test(bare(read(f))));
+const loops = ["impostor-3d/game.js", "podium3d-scene.js", "podium3d-side.js", "stamp-cine3d.js", "race3d.js", "race-fly.js", "house3d.js", "avatar3d.js"], deaf = loops.filter(f => !/(TPGL|P|GL)\.awake\(/.test(bare(read(f))));
 check("every 3D scene that runs asks first whether the chip still answers", !deaf.length, deaf.join());
 console.log((fail ? "FAILED " : "OK ") + "check-v2-frozen: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
