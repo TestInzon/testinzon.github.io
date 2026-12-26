@@ -298,7 +298,10 @@ body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; paddin
 }
 select, textarea, input[type="text"], input[type="email"], input[type="password"]{ font-family:inherit; font-size:1rem; color:var(--ink); background:var(--field-bg);
   border:1px solid var(--border-strong); border-radius:var(--radius-3); padding:9px var(--space-3); min-height:var(--btn, 44px); }
-select:focus, textarea:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus{
+/* a list to pick from has its frame for the keyboard alone, like every box to tick, switch and slider: after a mouse it stayed until
+   something else was pressed (the owner, 26 Dec 2026). What one types in keeps it while typing. .by-hand: soft.js. tests/frames.mjs */
+html.by-hand select:focus-visible{ outline:none; }
+html:not(.by-hand) select:focus-visible, textarea:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus{
   outline:none; border-color:var(--accent); box-shadow:var(--ring-focus); }
 /* v2.25.2 (audit F9/F10): placeholder text takes the theme's
    lightest ink instead of the browser's fixed grey (#757575
@@ -1287,7 +1290,7 @@ body.game-page .invite-send-row{ justify-content:center; min-height:42px; margin
 body.game-page #inviteSendBtn{ visibility:hidden; opacity:0; transition:opacity .18s ease, visibility .18s; }
 body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
 .invite-row{ display:flex; align-items:center; gap:10px; padding:7px 6px; border-radius:var(--radius-2); cursor:pointer; }
-.invite-row:hover{ background:var(--inset-2); }
+@media (hover:hover){ .invite-row:hover:not(:has(:disabled)){ background:var(--inset-2); } }
 .invite-row input[type="checkbox"]{ width:19px; height:19px; accent-color:var(--accent); cursor:pointer; }
 .invite-row .avatar-img{ width:34px; height:34px; }
 .invite-row .friend-main b{ font-size:.98rem; }

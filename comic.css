@@ -142,7 +142,7 @@ button.danger{ background:#D92D20; color:#FFF; border-color:var(--ink-line); } /
 select, input[type="text"], input[type="email"], input[type="password"], textarea{
   border:2px solid var(--ink-line); border-radius:12px;
 }
-select:focus, input:focus, textarea:focus{ outline:3px solid var(--comic-gold); outline-offset:1px; }
+textarea:focus, input:where(:not([type="checkbox"], [type="radio"], [type="range"])):focus, input:focus-visible, html:not(.by-hand) select:focus-visible{ outline:3px solid var(--comic-gold); outline-offset:1px; }
 
 /* ── 6 · GAME SCREENS: comic numbers and badges ── */
 body.game-page .cd-num{

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.499.0] — 2026-12-26 AEDT — No yellow frame stays around a friend you ticked
+
+- 🎨 A box to tick, a switch, a slider, Impostor's categories and the lists to pick a
+  verse from no longer keep a frame after a press (the owner, on the friends to
+  invite). With Tab the frame is there, and a box to type in keeps it while typing.
+- 🎨 The row under the mouse is softly coloured; on a phone nothing sticks after a tap.
+- 🧪 tests/frames.mjs reads every rule and presses every such part on twelve pages.
+
 ## 🎨 [2.498.0] — 2026-12-26 AEDT — The big clock reads as an alarm clock, and every number fits
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("the timer looks a bit off don't you think?", "the time numbers cant all be seen", "what is the blue thing above the timer's box?"). **Files:** timer.js, timer.css, tests/fits-kit.mjs (new), tests/timer.mjs, tests/pressable.mjs, tests/inside.mjs, tests/hidden.mjs. No Firebase change.

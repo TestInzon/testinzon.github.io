@@ -344,7 +344,7 @@ body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
   background:var(--field-bg); color:var(--ink); font-size:.95rem; line-height:1.28; text-align:center; transition:background-color .15s, border-color .15s, color .15s; }
 .imp-cat b{ min-width:0; font-weight:600; text-wrap:balance; word-break:keep-all; overflow-wrap:break-word; }
 .imp-cat .tp-ic{ flex:none; margin:0; }
-.imp-cat:hover > span{ border-color:var(--accent); }
+@media (hover:hover){ .imp-cat:hover > span{ border-color:var(--accent); } }
 .imp-cat input:checked + span{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .imp-cat input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
 @media (max-width:699px){ .imp-cats:not(.hidden){ grid-template-columns:repeat(2, minmax(0, 1fr)); } .imp-cat > span{ padding:8px; font-size:.9rem; } }

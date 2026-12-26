@@ -19,6 +19,8 @@
       it, but each move made the browser blur the whole screen anew, and everything in
       the window stuttered, a hover colour first (the owner, 26 Dec 2026, on Reviews).
       A new window over the whole page: its class goes into VEIL.
+   5. Pressed or by the keyboard: html.by-hand. A list to pick from (select) counts for the browser as something one types in, so its
+      frame for the keyboard stayed after a press too. With this the sheets can tell (the owner, 26 Dec 2026, on a frame that stayed).
    Fewer movements asked for, or a page out of sight: only the change. */
 window.TPSoft = (function(){
   "use strict";
@@ -212,6 +214,9 @@ window.TPSoft = (function(){
   }
   var veilEye = null;
   function lookVeils(){ if (!veilEye) veilEye = new MutationObserver(veiled); Array.prototype.forEach.call(document.querySelectorAll(VEIL), function(e){ if (veils.indexOf(e) < 0){ veils.push(e); veilEye.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); } }); veiled(); }
+  // ── pressed, or by the keyboard ──
+  function byHand(yes){ return function(e){ if (yes || !/^(Shift|Control|Alt|Meta)$/.test(e.key)) document.documentElement.classList.toggle("by-hand", yes); }; }
+  window.addEventListener("pointerdown", byHand(true), { capture: true, passive: true }); window.addEventListener("keydown", byHand(false), { capture: true, passive: true });
   // ── a list that goes on says so ── (app.css, .goes-on)
   var LONG = ".sd-rail-players, .imp-quick";
   function goesOn(e){ e.classList.toggle("goes-on", e.scrollHeight - e.clientHeight - e.scrollTop > 6 && /auto|scroll/.test(getComputedStyle(e).overflowY)); }

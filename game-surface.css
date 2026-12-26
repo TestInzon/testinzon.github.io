@@ -97,7 +97,7 @@ body.gs.game-page #stageMain .tp-seg, body.gs .sd-sheet .tp-seg{ --seg-line:#0A0
 /* to type in: sunk */
 body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select){ background-color:var(--gs-sink); color:var(--gs-ink); border:2px solid #0A0D16; box-shadow:inset 0 3px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.2); }
 body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea)::placeholder{ color:var(--gs-ink-3); opacity:1; }
-body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select):focus{ outline:3px solid var(--gs-act); outline-offset:1px; }
+body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"]:focus, textarea:focus, html:not(.by-hand) select:focus-visible){ outline:3px solid var(--gs-act); outline-offset:1px; }
 /* only to read: no frame */
 body.gs .lv3-set-label{ color:var(--ink-mid); }
 body.gs #lobbyPanel.lv3 .lv3-scope-editor{ background:var(--gs-tile-2); border:0; }
