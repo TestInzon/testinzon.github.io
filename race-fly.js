@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.459.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.459.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.459.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.460.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.460.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.460.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -150,9 +150,10 @@ export function makeFilm(S) {
   const cast = (W, n = 0) => CARS.map((c, i) => { const l = (SPOTS[W.id] || {})[c.name], s = l && l.length ? l[(n + i) % l.length] : clear(W, c.still ? 26 : SPEED * c.T + 16, n * 7 + i * 5 + 2); return place(c, s, W.id); });
   function field() { const l = S.cars(), me = l.findIndex(c => c.me), cap = on.few || film.shot && film.shot.few ? 4 : 10; if (me > 0) l.unshift(l.splice(me, 1)[0]); order.clear(); l.forEach((c, i) => { order.set(c, i); c.root.visible = i < cap; }); }
   async function ready(id, alive = () => true, small = lite()) {
-    if (worlds.has(id)) return worlds.get(id); const T = await S.def(id); if (!T || !alive()) return null;
-    const W = await makeWorld(S, T, small, alive); if (!W) return null; W.views = (VIEWS[id] || VIEWS.circuit)(W.marks, W); await first(W); if (!alive()) { W.dispose(); return null; } worlds.set(id, W);
-    for (const [k, w] of worlds) if (worlds.size > 2 && w !== W && (!on || on.W !== w)) { worlds.delete(k); w.dispose(); }
+    const got = () => { const w = worlds.get(id); worlds.delete(id); worlds.set(id, w); return w; };   // the one seen last goes last
+    if (worlds.has(id)) return got(); const T = await S.def(id); if (!T || !alive()) return null;
+    const W = await makeWorld(S, T, small, alive); if (!W) return null; W.views = (VIEWS[id] || VIEWS.circuit)(W.marks, W); await first(W); if (!alive() || worlds.has(id)) { W.dispose(); return worlds.has(id) && alive() ? got() : null; } worlds.set(id, W);   // asked for twice at once: one of the two is enough
+    for (const [k, w] of [...worlds]) if (worlds.size > 2 && w !== W && (!on || on.W !== w)) { worlds.delete(k); w.dispose(); }
     return W;
   }
   function tick(W, t) { wind(S.calm() ? 0 : t); W.road.tick(t, { joy: 0.7, calm: 0 }); if (W.move) W.move(t); }
@@ -170,7 +171,7 @@ export function makeFilm(S) {
   const pass = shot => shot.by === undefined ? null : (shot.by - shot.at) / SPEED;
   function play(o) {
     const same = on && on.taken && on.box === o.box; if (same) cancelAnimationFrame(ask); else stop();
-    const G = on = { ...o, i: -1, few: thin, last: 0, w: 0, h: 0, n: 0, sum: 0, slow: 0, sum0: 0, taken: false }; film.t = 0; if (same) take(); ask = requestAnimationFrame(loop); return G;
+    const G = on = { ...o, i: -1, few: thin, last: 0, w: 0, h: 0, n: 0, sum: 0, slow: 0, sum0: 0, taken: false, moved: performance.now() }; film.t = 0; if (same) take(); ask = requestAnimationFrame(loop); return G;
   }
   function take() { on.taken = true; film.scene = on.W.scene; film.dust = on.W.dust; film.marks = on.W.marks; S.take(film); field(); on.box.appendChild(S.renderer.domElement); on.w = 0; on.last = 0; }
   /* the race needs its things for a moment (somebody came in, another track): the last picture stands */
@@ -185,7 +186,7 @@ export function makeFilm(S) {
   }
   function loop(now) {
     if (!on) return; ask = requestAnimationFrame(loop);
-    if (document.hidden || !on.box.offsetParent && getComputedStyle(on.box).position !== 'fixed' || (on.awake && !on.awake())) { on.last = 0; return; }
+    if (document.hidden || !on.box.offsetParent && getComputedStyle(on.box).position !== 'fixed' || (on.awake && !on.awake())) { on.last = 0; on.moved = now; return; }
     if (S.busy()) { hold(); return; } if (!S.cars().length) return;
     if (window.TPGL.awake && !window.TPGL.awake(S.renderer)) return;   // the chip is behind, or hangs: nothing more for it until it answers
     if (!on.taken) { take(); if (on.i >= 0 && !on.left) film.t = 1e9; }
@@ -194,12 +195,14 @@ export function makeFilm(S) {
     if (i !== on.i) { on.i = i; film.shot = on.next(i); on.sum = on.n = 0; field(); for (const c of S.cars()) { c.lastSkidX = null; if (c.who && film.shot.eyes) c.feel(c.me ? 'overtake' : 'go'); } if (on.cut) { const p = pass(film.shot); on.cut(film.shot, i, p === null ? null : p - film.t); } }
     const w = on.box.clientWidth, h = on.box.clientHeight; if (!w || !h) return;
     if (w !== on.w || h !== on.h || on.ease !== ease) { on.w = w; on.h = h; on.ease = ease; S.renderer.setPixelRatio(Math.min(S.ratio(), Math.sqrt((lite() ? 0.8e6 : 1.5e6) / (w * h))) * ease); S.renderer.setSize(w, h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; }
-    const t = S.clock(); aim(on.W, film.shot, film.t, w, h); S.drive(dt, now / 1000); tick(on.W, t); S.renderer.render(on.W.scene, cam);
+    const t = S.clock(); aim(on.W, film.shot, film.t, w, h); S.drive(dt, now / 1000); tick(on.W, t); S.renderer.render(on.W.scene, cam); on.moved = performance.now();
     if (on.snap) { const k = on.snap; on.snap = null; k.classList.add('out'); setTimeout(() => k.remove(), 320); }
     if (!on.shown) { on.shown = true; if (on.on) on.on(); }
     if (on.i !== on.warmed) { on.warmed = on.i; return; }   // the first picture after a cut is not counted
     on.n++; on.sum += real; if (on.n >= 24) { const ms = on.sum / on.n; on.n = on.sum = 0; on.slow = ms > 62 ? on.slow + 1 : 0; if (on.slow >= 2 && !S.always()) { on.slow = 0; if (ease > 0.7) ease = 0.66; else if (!thin) { on.few = thin = true; field(); } else if (on.fail) on.fail(); } }
   }
+  /* for how many ms the picture has stood still although somebody is looking (race-track.js asks and starts it again) */
+  const idle = () => on ? performance.now() - on.moved : 1e9, held = () => !!on && S.busy();
   function stop() { if (!on) return; cancelAnimationFrame(ask); const G = on; if (G.snap) G.snap.remove(); if (G.taken) S.give(); on = null; }
   /* the loop of six in the lobby: the place, the cars, the place … the next time round the other three and other stretches of road */
   function roll(W, start = 0) { const got = new Map(); return i => { const n = Math.floor(i / 6) + start, j = i % 6; if (!got.has(n)) { got.clear(); const c = cast(W, n); got.set(n, [0, 1, 2].map(k => [W.views[(n * 3 + k) % W.views.length], c[(n * 3 + k) % c.length]]).flat()); } return got.get(n)[j]; }; }
@@ -209,7 +212,7 @@ export function makeFilm(S) {
     on = { W: o.W, few: false }; film.scene = o.W.scene; film.dust = o.W.dust; film.marks = o.W.marks; film.shot = o.shot; film.t = o.t; if (still.on !== o.W) { S.take(film); still.on = o.W; } field(); o.box.appendChild(S.renderer.domElement);
     S.renderer.setPixelRatio(o.ratio || 1); S.renderer.setSize(o.w, o.h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; aim(o.W, o.shot, o.t, o.w, o.h); S.drive(0.04, performance.now() / 1000); aim(o.W, o.shot, o.t, o.w, o.h); tick(o.W, o.clock || 12); S.renderer.render(o.W.scene, cam);
   }
-  return { ready, still, worlds, cast, cam, play, stop, hold, roll, trip, has: id => worlds.has(id), busy: () => !!on, get on() { return on; } };
+  return { ready, still, worlds, cast, cam, play, stop, hold, roll, trip, has: id => worlds.has(id), idle, held, busy: () => !!on, get on() { return on; } };
 }
 /* a stretch of road without a bridge or a parting, so that nothing stands between the cars and the camera; n picks another one */
 const clear = ({ marks, ring }, need, n) => { const l = []; for (let s = 16; s < ring - need - 14; s += 6) if (!marks.some(m => m.kind !== 'hump' && m.kind !== 'tunnel' && s + need > m.s - m.half - 2 && s - 18 < m.s + m.half + 2)) l.push(s); return l.length ? l[n % l.length] : 100; };

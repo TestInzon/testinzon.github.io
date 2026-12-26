@@ -40,8 +40,8 @@ wait
 # back to the lobby while a 3D scene is still being made: the page stays alive, and every tap reaches its button;
 # and matches alone with bots, which never reach Firebase
 ( one node tests/typed.mjs; one node tests/alone.mjs; one node tests/hint.mjs; one node tests/scrollers.mjs; one node tests/speaker.mjs; one node tests/frozen.mjs ) &
-# every vehicle on every track, as everybody sees it, and fair
-( one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
+# every vehicle on every track, as everybody sees it, and fair; the moving preview of a track, after every way to switch to it
+( one node tests/previews.mjs; one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
 ( one node tests/house-light.mjs ) &

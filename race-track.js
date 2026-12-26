@@ -151,8 +151,9 @@ window.RaceTrack = (function(){
   function turn(id, live){
     var run = ++up.run; up.id = id; up.at = Date.now(); up.k = 0; plate(up.el, id, up.el._say);
     if (!live){ film(null); still(up.el._win.querySelector(".tk-pics"), shots(id)[0]); }
-    if (!live && fly && !air && fly.on) setTimeout(function(){ if (run === up.run && !air) fly.stop(); }, 460);
-    up.live = false; sounds(); begin(run);
+    // the film before this one goes once its picture has faded. Only that one: a track seen before is ready at once, and its film was stopped with it (v2.499.0)
+    var old = fly && fly.on; if (!live && old && !air) setTimeout(function(){ if (!air && fly.on === old) fly.stop(); }, 460);
+    up.live = false; up.bad = 0; sounds(); begin(run);
   }
   /* the race's own things come first (its cars are lent to the film); then the map is built, then it runs */
   function begin(run){
@@ -174,6 +175,8 @@ window.RaceTrack = (function(){
   setInterval(function(){
     var el = up.el; if (!el || air || document.hidden) return;
     if (!visible(el)){ hush(); ["solo", "lobby"].some(function(w){ var e = $(w + "Track"); if (e && e !== el && e._ids && visible(e)){ up.el = null; up.key = ""; showing(e, e._ids); return true; } return false; }); return; }
+    // a film that has stood still for two seconds while somebody looks starts again by itself; until it moves the pictures take turns
+    if (up.live && fly && !calm() && fly.idle() > 2000){ film(null); up.at = Date.now() - REST * (up.k + 1); if (fly.held()) fly.on.shown = false; else { fly.stop(); up.live = false; begin(up.run); } }
     if (el._win.classList.contains("tk-live") || calm() && up.ids.length < 2 || Date.now() - up.at < REST * (up.k + 1)) return;
     up.k++; if (up.ids.length > 1) turn(up.ids[(up.ids.indexOf(up.id) + 1) % up.ids.length]); else still(el._win.querySelector(".tk-pics"), shots(up.id)[up.k % 3]);
   }, 500);

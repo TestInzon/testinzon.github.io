@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.460.0] — 2026-12-26 AEDT — A track's preview moves after every switch, and starts again by itself if it ever stands still
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("some of the map preview scenes … when switched into it, the scene is paused or something. then I have to click out of that map's preview, then click back into it to resume it"). **Files:** race-track.js, race-fly.js, tests/previews.mjs (new), tests/run-all.sh. No Firebase change.
+
+- **The cause:** half a second after a switch the film of the track before was stopped, once its picture had faded. A track seen a moment ago is ready at once, so its new film was already running by then, and that one was stopped instead. The window kept its last picture until the next tap.
+- **Fixed:** only the film that was running before the switch is stopped.
+- **And it helps itself:** a preview that hasn't moved for two seconds starts again; until it moves, the still pictures take turns.
+- **Also:** a track asked for twice at once is built once, and the place seen last is kept, not the one built last.
+- **The check:** tests/previews.mjs switches slowly, quickly, to and fro, and in a room where the votes change. On the version before it fails.
+
 ## 🚀 [2.459.0] — 2026-12-26 AEDT — In Reviews, trying is what earns shells
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, a thumbs-up to: should "I don't know" in Reviews stop paying shells? **Files:** review.js, review.css, shells.js, handbook-book.js, handbook-numbers.js, tools/handbook.js, tests/check-v2-realtry.js, tests/handbook-read.json. No Firebase change.
