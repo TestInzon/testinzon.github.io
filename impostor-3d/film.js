@@ -10,6 +10,9 @@ import { PLACES, makeTable, makeLamp, stool } from './places.js';
 export { ready } from './places.js';
 import { tieBands } from './tie.js';
 
+/* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
+   (rain outside a window) would ask at its first picture, and a chip that is stuck by then would hold the whole page */
+const asked = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
 export const CLUE = 3.3; // seconds a clue stays in close-up
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 
@@ -371,7 +374,7 @@ export function makeFilm(canvas, opt) {
   };
   /* its instructions for the chip, asked for without waiting: isReady() never holds the page, a first picture does */
   F.compile = () => renderer.compile(scene, cam);
-  F.compiled = () => (renderer.info.programs || []).every(p => p.isReady());
+  F.compiled = () => asked(renderer.info.programs);
   F.dispose = keep => {
     for (const a of A) a.dispose();
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });

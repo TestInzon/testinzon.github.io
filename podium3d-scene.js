@@ -25,6 +25,9 @@ function stagger(lens) {
   lens.forEach(n => { const half = ((n - 1) % 2) / 2, k = was !== null && half === was ? 0.5 : 0; s.push(k); was = (half + k) % 1; });
   const m = Math.max(...s) / 2; return s.map(k => k - m);
 }
+/* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
+   (rain outside a window) would ask at its first picture, and a chip that is stuck by then would hold the whole page */
+const asked = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
 export function plan(groups, others, team, narrow, order) {
   const steps = [], spots = {};
   const size = n => { const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2; return { cols, rows, w: Math.max(2.5, cols * GAP + 0.75), d: rows === 1 ? 2.3 : 3.9 }; };
@@ -270,5 +273,5 @@ export async function make(o) {
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
     window.TPGL.free(gl);
   }
-  return { canvas, draw, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => (gl.info.programs || []).every(p => p.isReady()), info: () => gl.info.render };
+  return { canvas, draw, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => asked(gl.info.programs), info: () => gl.info.render };
 }

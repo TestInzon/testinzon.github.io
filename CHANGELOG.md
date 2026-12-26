@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.436.0] — 2026-12-26 AEDT — Impostor's lobby stays alive if the graphics chip stops answering
+
+- **Asked by:** the owner, 26 Dec 2026: nothing in Impostor's lobby could be
+  pressed. v2.424.0 took out the main cause; this closes a second way.
+- 🐛 Things in the 3D places that only show later, like the rain outside the
+  window, asked the chip a question the first time they were seen. If the
+  chip was stuck at that moment, the page waited with it. Now everything is
+  asked once, before the first picture. The same on the winners' stage.
+- No Firebase change. Revert point: v2.435.0.
+- **Checks:** tests/frozen.mjs (it failed two times in three before). Real
+  phones unchecked.
+
 ## 🚀 [2.435.0] — 2026-12-26 AEDT — Paddy, Sunny, Koda, Maggie and Kiki in finer 3D
 
 - **Asked by:** the owner, 25 and 26 Dec 2026: the avatars recreated in
