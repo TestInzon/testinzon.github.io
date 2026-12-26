@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.488.0] — 2026-12-26 AEDT — Impostor's lobby settings no longer stand on the roofs
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** game-surface.css, tests/check-v2-surface.js, tests/host-menu.mjs. No Firebase change.
+
+- **Seen while trying v2.487.0 on Test:** the last settings in Impostor's lobby stood over the roofs at the panel's lower edge. The lobby's own sheet was stronger than the rule against it.
+- **Checks:** the host menu's check no longer waits for the first page's line that went in v2.487.0; after a closed game the page says why, once, and then nothing.
+
 ## 🎨 [2.487.0] — 2026-12-26 AEDT — Impostor's first page and lobby are calmer too
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Also the UI for impostor too cluttered. also make the whitebackground more game like? make it also consistent". **Files:** impostor.html, impostor-ui.css, game-surface.css, app-common.js, tests/check-v2-surface.js. No Firebase change.
