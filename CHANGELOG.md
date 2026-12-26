@@ -14,6 +14,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.560.0] — 2026-12-27 AEDT — Walk around in your own garage, in the eyes of your character
+
+- **The owner, Dec 26:** "Look around: looks good, and can even go in the POV of the avatar and
+  move around. For people viewing another person profile just the regular look around."
+- **Walk around:** beside Done in Look around, on Home and in My house. The eyes close for a
+  moment, and it is your character who looks: from its own height, so Lumi sees the room from
+  low down and Roo from high up. A friend's garage has Look around only.
+- **By thumb, keys or a tap:** a round pad under the left thumb, W A S D or the arrow keys,
+  or a tap on the floor, and your character finds the way there. Dragging turns the view.
+- **Calm:** a slow pace, soft steps in the house and on the grass, and no nodding view, which
+  makes many people feel sick. With little motion chosen, a tap brings you there at once.
+- **Nothing is walked through:** walls, vehicle and furnishings are measured as they stand at
+  that moment. Your own body isn't drawn; its shadow walks along.
+- **Seen while at it:** where a device draws no 3D, a narrow My house showed the gap between
+  character and vehicle; now the picture stands so that the character is in view.
+- **Lumi's beach:** from out there it looked bare; palms and green stand where the sand ends.
+- **Sounds:** six soft steps from Kenney's packs (CC0).
+- **Checks:** tests/walk.mjs walks through all ten homes, feels for walls with rays of its own,
+  taps the floor, lets go of pad and keys, and goes out again by Done, Escape and Back.
+- No Firebase change. Revert point: the version before.
 ## ✨ [2.559.0] — 27 December 2026 AEDT — On the stand, and a last note
 
 ### The owner, about two ideas: "Let's do first two but make it epic!"

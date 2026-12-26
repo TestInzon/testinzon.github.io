@@ -73,6 +73,7 @@ const ICONS = {
   warn:     "<path d='M12 3.5l9.5 16.5h-19z'/><path d='M12 10v4.5M12 17.5h.01'/>",
   dice:     "<rect x='3.5' y='3.5' width='17' height='17' rx='3.5'/><path d='M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'/>",
   bot:      "<rect x='3' y='9' width='18' height='12' rx='3'/><path d='M12 9V5'/><circle cx='12' cy='4' r='1'/><path d='M8.5 15h.01M15.5 15h.01' stroke-width='3.2'/>",   // the robot on the lobby's Add bot button (lobby.css); botSignDraw (app-common.js) draws the same one on a canvas
+  walk:     "<path d='M8 3.5c1.9 0 2.8 2 2.6 4.3-.1 1.6-.8 2.7-.9 4.2H5.9C5.6 10.4 5 9.3 5.1 7.4 5.2 5 6.3 3.5 8 3.5z'/><path d='M6 14.8h3.6V16a1.8 1.8 0 0 1-3.6 0z'/><path d='M16 7.2c-1.9 0-2.8 2-2.6 4.3.1 1.6.8 2.7.9 4.2h3.8c.3-1.6.9-2.7.8-4.6-.1-2.4-1.2-3.9-2.9-3.9z'/><path d='M14.4 18.5H18v1.2a1.8 1.8 0 0 1-3.6 0z'/>",
   eye:      "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>",
   eyeoff:   "<path d='M3 3l18 18'/><path d='M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6'/>",
   hourglass:"<path d='M6.5 3h11M6.5 21h11'/><path d='M7.5 3v2.5a4.5 4.5 0 0 0 2 3.7L12 11l2.5-1.8a4.5 4.5 0 0 0 2-3.7V3'/><path d='M7.5 21v-2.5a4.5 4.5 0 0 1 2-3.7L12 13l2.5 1.8a4.5 4.5 0 0 1 2 3.7V21'/>",

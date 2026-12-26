@@ -173,14 +173,14 @@
     // what stands on the picture keeps to the free part; the camera leaves a little more, for the buttons below the feet
     function set(){
       var f = free(), o = $("hsOver").style, s = sheet(); o.left = f.l + "px"; o.top = f.t + "px"; o.right = f.r + "px"; o.bottom = f.b + "px";
-      var p = $("hsStill").style; p.left = f.l + "px"; p.width = innerWidth - f.l - f.r + "px"; p.height = $("hsView").clientHeight - (s && !folded ? f.b - 24 : 0) + "px";
+      var p = $("hsStill").style; p.objectPosition = TPGarage.middle($("hsStill"), (innerWidth - f.l - f.r) / Math.max(1, $("hsView").clientHeight - f.b)); p.left = f.l + "px"; p.width = innerWidth - f.l - f.r + "px"; p.height = $("hsView").clientHeight - (s && !folded ? f.b - 24 : 0) + "px";
       $("hsOver").classList.toggle("low", $("hsView").clientHeight - f.t - f.b < 230);      // little of the garage left: the character matters more than the name on the door
       var n = $("hsName"), v = $("hsHave"); return { l: f.l, r: f.r, t: f.t, b: f.b + (s ? $("hsOver").classList.contains("low") ? 26 : 42 : 46), nl: n && n.offsetWidth ? n.offsetWidth + 24 : 0, nr: v && v.offsetWidth ? v.offsetWidth + 24 : 0 };      // and no head stands behind the name or the shells
     }
     // the picture while the 3D is on its way, and in its place where there is none: then the large one (assets/house/big). Softly behind it, the same
     function still(src){
       var st = $("hsStill"), bk = $("hsBack"), go = $("hsView").classList.contains("no-3d") ? src.replace("house/", "house/big/") : src;
-      if (st.getAttribute("src") !== go) st.setAttribute("src", go); if (bk.getAttribute("src") !== src) bk.setAttribute("src", src);
+      if (st.getAttribute("src") !== go) st.setAttribute("src", go); if (bk.getAttribute("src") !== src) bk.setAttribute("src", src); set();
     }
     function fold(on){ if (folded === on) return; folded = on; document.body.classList.toggle("hs-folded", on); $("hsBody").inert = on; if ($("hsTabs")) $("hsTabs").inert = on && !sheet(); say(); told(); if (window.TPSfx) TPSfx.play("tap"); }
     /* As large as somebody likes it (the owner, 26 Dec 2026: "maybe a resizable pane? like if they want it smaller"): the edge goes with the
@@ -318,7 +318,7 @@
     }, 3600);
   }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  var eye_ = window.TPLookRound && !/^#visit/.test(location.hash) ? TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") && !TPHouseShow.on() ? H3 : null; }, size: function(f){ size(f); } }) : null;      // an eye above "Change character" (look-around.js)
+  var eye_ = window.TPLookRound && !/^#visit/.test(location.hash) ? TPLookRound({ view: $("hsView"), own: true, host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") && !TPHouseShow.on() ? H3 : null; }, size: function(f){ size(f); } }) : null;      // an eye above "Change character" (look-around.js)
   var WHOLE = { l: 0, t: 0, r: 0, b: 0 };
   function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (eye_){ eye_.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.add("short"); if (eye_.on()){ if (H3) H3.size(v.clientWidth, v.clientHeight, WHOLE); return; } } if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); }      // from Home: as it was free there, until this page's own 3D has taken over
   // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it

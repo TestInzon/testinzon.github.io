@@ -42,4 +42,16 @@ html.looking, html.looking body{ overflow:hidden !important; }
 :is(#hs#hs#hs, .hs-view) .look-done:hover{ background:var(--pill-bg); color:var(--accent); } .look-done .tp-ic{ width:18px; height:18px; margin:0; }
 .look-how{ margin:0; max-width:min(420px, calc(100vw - 32px)); box-sizing:border-box; padding:9px 16px; border-radius:18px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:.95rem; line-height:1.35; text-align:center; text-wrap:balance; opacity:0; visibility:hidden; transition:opacity .25s ease, visibility 0s .25s; }
 .look-how.on{ opacity:1; visibility:visible; transition:opacity .25s ease; }
-@media (prefers-reduced-motion:reduce){ .look-away, .look-how, .look-how.on, .look-go{ transition:none !important; } .look-bar{ animation:none; } }
+.look-row{ display:flex; gap:10px; pointer-events:none; }
+.look-bar.walks{ top:max(16px, env(safe-area-inset-top)); justify-content:space-between; }      /* the line on how stands at the top, out of the way of both thumbs */
+:is(#hs#hs#hs, .hs-view) .look-walk{ display:inline-flex; align-items:center; justify-content:center; gap:7px; height:44px; min-height:44px; margin:0; padding:0 18px 0 13px; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-family:inherit; font-size:1rem; font-weight:600; white-space:nowrap; pointer-events:auto; cursor:pointer; }
+:is(#hs#hs#hs, .hs-view) .look-walk[hidden], .walk-pad[hidden]{ display:none; }
+:is(#hs#hs#hs, .hs-view) .look-walk:hover{ background:var(--pill-bg); color:var(--accent); } .look-walk .tp-ic{ width:21px; height:21px; margin:0; color:var(--accent); }
+/* the round pad to walk with, under the left thumb */
+.walk-pad{ position:absolute; z-index:3; left:max(18px, env(safe-area-inset-left)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + 62px); width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.26); box-shadow:inset 0 0 0 2px rgba(255,255,255,.62), 0 4px 18px rgba(16,32,58,.18); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); touch-action:none; cursor:grab; animation:lookIn .3s .12s cubic-bezier(.22,.61,.21,1) backwards; }
+.walk-pad i{ position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:var(--pill-bg); box-shadow:var(--pill-shadow); transition:transform .16s cubic-bezier(.22,.61,.21,1); } .walk-pad.held i{ transition:none; }
+/* the eyes close for a moment: from looking at the character to looking through its eyes */
+.walk-lids{ position:absolute; z-index:4; inset:0; overflow:hidden; pointer-events:none; } .walk-lids[hidden]{ display:none; }
+.walk-lids i{ position:absolute; left:-25%; right:-25%; height:64%; background:#1c1622; transition:transform .34s cubic-bezier(.3,.1,.3,1); } .walk-lids.shut i{ transition:transform .2s cubic-bezier(.5,0,.6,1); transform:none; }
+.walk-lids i:first-child{ top:0; border-radius:0 0 50% 50% / 0 0 22% 22%; transform:translateY(-101%); } .walk-lids i:last-child{ bottom:0; border-radius:50% 50% 0 0 / 22% 22% 0 0; transform:translateY(101%); } .walk-lids.shut i:nth-child(n){ transform:none; }
+@media (prefers-reduced-motion:reduce){ .look-away, .look-how, .look-how.on, .look-go{ transition:none !important; } .look-bar, .walk-pad{ animation:none; } .walk-pad i{ transition:none; } }

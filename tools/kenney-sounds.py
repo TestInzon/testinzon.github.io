@@ -130,3 +130,9 @@ m=new(1.12)
 for f,g in ((G3,.5),(D4,.32),(G4,.42)): put(m,brass(f,.2),.12,g)
 for f,g in ((C4/2,.42),(C4,.52),(G3,.3),(G4,.16)): put(m,brass(f,.72),.29,g)
 sweet('k-over',m,hangs=1.03); put(m,hit('impactPunch_heavy_002'),.12,1.); put(m,hit('impactPlank_medium_002',d=.3),.12,.5); put(m,hit('impactPunch_medium_002',.004,.25),.29,.35); save('k-over',m,-17,.2)
+
+# ── Walking about in one's own garage (walk3d.js, v2.560.0) ──
+# soft soles: three takes in the house, three on the grass, square or sand before it. Heard at every step, so quiet and round.
+for i in (1,2,3):
+    m=new(.2); put(m,hit(f'footstep_carpet_00{i}',.012,.14,60,1500),.02,.9); put(m,hit(f'footstep_wood_00{i}',.012,.1,80,1100),.02,.4); save(f'k-walk-{i}',m,-30)
+    m=new(.24); put(m,hit(f'footstep_grass_00{i}',.03,.17,120,3800),.036,.9); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,700),.036,.5); save(f'k-out-{i}',m,-31)

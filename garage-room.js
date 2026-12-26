@@ -71,5 +71,7 @@
     window.addEventListener("pageswap", function(e){ var a = e.activation, u = a && a.entry && a.entry.url; if (!u) return; if (!there(u)) drop(); else if (!put || Date.now() - put > 1500) pack(); });      // the back button and a swipe too
     window.addEventListener("pageshow", function(e){ if (e.persisted){ var v = sessionStorage.getItem(KEY); stay(); if (v){ try { sessionStorage.setItem(KEY, v); } catch(x){} late(); } } });
   }
-  window.TPGarage = { foot: foot, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
+  // no 3D here and a narrow, tall part free: the picture shows whoever lives there whole, not the gap between them and the car
+  function middle(img, r){ return r < .8 ? (/-on-/.test(img.getAttribute("src") || "") ? "46%" : "13%") + " 62%" : ""; }
+  window.TPGarage = { foot: foot, middle: middle, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
 })();

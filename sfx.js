@@ -214,6 +214,8 @@
        game page, and the owner, for whom Home rang right, asked why Fast & Victorious still sounded "eerie". */
     bell:     [120, null],
     bellOff:  [120, null],
+    walk:     [200, function(t, j){ noise(t, 0.08, { kind: "lowpass", freq: 420 * j, gain: 0.05, q: 0.7 }); }],
+    walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
                                     tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]
@@ -405,7 +407,10 @@
     boom:       [["k-boom"], 1.1],
     /* the bell at the top right */
     bell:       [["k-bell-in"], 1],
-    bellOff:    [["k-bell-out"], 1]
+    bellOff:    [["k-bell-out"], 1],
+    /* one's own steps through the garage, in the house and outside it (v2.560.0) */
+    walk:       [["k-walk-1", "k-walk-2", "k-walk-3"], 1],
+    walkOut:    [["k-out-1", "k-out-2", "k-out-3"], 1]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.

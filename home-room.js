@@ -20,12 +20,12 @@
   }
   function size(all){
     if (look && look.on() && !(all && all.l === 0)){ all = { l: 0, t: 0, r: 0, b: 0 }; } if (all && all.l === 0 && all.b === 0){ if (H3) H3.size(v.clientWidth, v.clientHeight, all); return; }
-    var f = free(), p = $("hrStill").style, d = $("hrDoor").style; p.objectPosition = (window.innerWidth - f.l - f.r) / Math.max(1, v.clientHeight - f.b) < .8 ? "15% 62%" : ""; p.left = f.l + "px"; p.width = window.innerWidth - f.l - f.r + "px"; p.height = v.clientHeight - (f.b > 150 ? f.b - 82 : 0) + "px";
+    var f = free(), p = $("hrStill").style, d = $("hrDoor").style; p.objectPosition = TPGarage.middle($("hrStill"), (window.innerWidth - f.l - f.r) / Math.max(1, v.clientHeight - f.b)); p.left = f.l + "px"; p.width = window.innerWidth - f.l - f.r + "px"; p.height = v.clientHeight - (f.b > 150 ? f.b - 82 : 0) + "px";
     d.left = f.l + 12 + "px"; d.bottom = (f.b - 48) + "px"; place(f); if (H3){ H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); once(); } rest();
   }
   // the eye beside the door, in one line with it
   function place(f){ var g = v.querySelector(".look-go"), d = $("hrDoor"); if (!g) return; look.paint(); g.style.left = f.l + 12 + d.offsetWidth + 8 + "px"; g.style.bottom = (f.b - 48) + "px"; g.classList.remove("short"); if (g.offsetWidth && d.offsetWidth + g.offsetWidth + 32 > window.innerWidth - f.l - f.r) g.classList.add("short"); }
-  var look = window.TPLookRound && TPLookRound({ view: v, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
+  var look = window.TPLookRound && TPLookRound({ view: v, own: true, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
   // too slow a device to go on drawing (house3d.js measures it): the room stays as a picture, drawn anew only when something about it changes
   function once(){ if (H3 && still && v.classList.contains("is-3d")){ H3.step(1, 0); H3.draw(); } }
   function tired(){ still = true; keep(); once(); }

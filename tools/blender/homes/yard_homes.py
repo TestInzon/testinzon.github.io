@@ -124,6 +124,8 @@ def turtle(): # the lagoon's own beach
         for i,(x,z) in enumerate(((-3.1,5.0),(3.1,5.0))): y=at(x,z,G); rod(mat('#c79a4e','wood',.8),(x,y,z),(x,y+1.15,z),.05,8); ball(mat('#ffd98a',glow=3),.13,(x,y+1.25,z),u=14,v=9); lathe(mat('#a4683a','thatch',.9),[(.26,0),(.02,.22)],(x,y+1.34,z),seg=14)
     def land(G):
         sea('#2fb3a8',-HP*1.7,HP*1.7,11); farground('#f3dfae',15,34,-.05,HP*1.6,TAU-HP*1.6,'sand')
+        # before the house, for eyes that walk out there: palms where the beach ends, and green behind them
+        around(13,5,19,31,lambda x,z,q,i:palm(x,-.05,z,4.2+2.6*q.random(),q.uniform(-1.4,1.4),1.5,i),(HP*1.5,TAU-HP*1.5)); around(16,8,20,33,lambda x,z,q,i:ball(mat(('#5f9f57','#6fae5f','#4f9063')[i%3],'grass',.95),1.1+1.2*q.random(),(x,-.1,z),(1.5,.7,1.2),u=16,v=9),(HP*1.5,TAU-HP*1.5)); ringhill(60,6.5,1.4,1,5,'#7cb888',.3,arc=(HP*1.45,TAU-HP*1.45))
         for a,d,r,k in ((-26,60,6,2),(20,75,7,2),(58,70,7,3),(-70,64,6,2),(105,60,6,2)):
             a=math.radians(a); x,z=math.sin(a)*d,4-math.cos(a)*d; y=0; ball(mat('#f2dfb2','sand',.95),r,(x,-.12*r,z),(1,.18,1),u=24,v=10,vary=0); ball(mat('#5fa86c','grass',.95),r*.62,(x,.2,z),(1,.42,1),u=18,v=10); [palm(x+(j-1)*2.4,.6,z,6+2*j,1.4*(-1)**j,2.0,j+k) for j in range(k)]
         ringhill(130,11,1.0,2,7,'#5fae93',.5,'#ffe0c4',arc=(-1.4,1.4)); clouds(((-140,15,8),(-46,6,7),(6,11,8),(44,6,7),(100,14,8)),'#fff1e2')

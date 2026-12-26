@@ -62,7 +62,7 @@ async function both(name, view){
   await go(p, name + ", Home to My house by the door", "/house.html", "door");
   if (name !== "phone"){ await go(p, name + ", and back with the back button", "/home.html", "back"); await go(p, name + ", in again", "/house.html", "door"); }
   // something else to ride, bought long ago: put on in My house, it stands on Home at once
-  await p.evaluate(async () => { document.querySelector('[data-hs-pick="skateboard"]').click(); await new Promise(r => setTimeout(r, 500)); document.querySelector('[data-hs="use"]').click(); }); await sleep(1200); await go(p, name + ", back by the link with another vehicle", "/home.html", "link"); check(name + ": Home shows the new vehicle", await p.evaluate(() => TPGarage.now().stage().want.ride) === "skateboard"); await p.close();
+  await p.evaluate(async () => { document.querySelector('[data-hs-pick="skateboard"]').click(); await new Promise(r => setTimeout(r, 500)); document.querySelector('[data-hs="use"]').click(); }); await sleep(4000);      /* the little hop onto the new vehicle is over */ await go(p, name + ", back by the link with another vehicle", "/home.html", "link"); check(name + ": Home shows the new vehicle", await p.evaluate(() => TPGarage.now().stage().want.ride) === "skateboard"); await p.close();
 }
 // Home as the browser may have it ready beforehand, 3D and all: shown, it begins where My house left off and goes to its own place from there
 async function ready(){
