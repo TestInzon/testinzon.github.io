@@ -71,7 +71,20 @@ const quietly = ms => new Promise(f => setTimeout(f, ms));
   check("race3d.js and the pages' lists carry this release's number, every line", !!now && !behind.length, behind.join(", "));
   // without a number: only where the page's own list (importmap) gives it one
   const maps = {}; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(read(f)); if (m){ const i = JSON.parse(m[1]).imports; maps[f] = Object.keys(i).map(k => k.replace("./", "")); Object.keys(i).forEach(k => check(f + ": " + k + " in its list exists, with a number", there(i[k]) && i[k].startsWith(k + "?v="))); } });
-  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html"], "house-show3d": ["house.html"], "homes3d": ["house.html"], "garages3d": ["house.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
+  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html", "home.html"], "house-show3d": ["house.html"], "homes3d": ["house.html", "home.html"], "garages3d": ["house.html", "home.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
   Object.keys(by).filter(t => !/^vendor\//.test(t)).forEach(t => by[t].filter(x => !x[1]).forEach(([f]) => { const w = Object.keys(where).filter(k => f.startsWith(k))[0]; check(f + " imports " + t + " without a number: its page gives it one", w && where[w].every(p => (maps[p] || []).includes(t)), w ? where[w].join() : "add the page here"); }));
+  // every page is walked as a browser does it: its scripts, whatever they load later, each name looked up in the page's own list
+  // (26 Dec 2026: Home got the garage without the list, so it fetched the characters and the vehicles twice)
+  const say = /(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.[^'"?]+)(\?v=[\d.]+)?['"]|\bimport\(\s*['"](\.[^'"?]+\.js)(\?v=[\d.]+)?['"]\s*(\+)?/g;
+  // asked for by nobody there: the garage only takes the cars out of race3d.js, never its flights; the podium opens Impostor's stage for Impostor alone
+  const never = { "race-fly.js": ["home.html", "house.html"], "podium3d-impostor.js": ["fast-victorious.html", "stamp.html"] };
+  let walked = 0; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(page => {
+    const html = read(page).replace(/<!--[\s\S]*?-->/g, ""), m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html), list = m ? JSON.parse(m[1]).imports : {}, at = {}, todo = [], seen = new Set();
+    const go = (u, from) => { const [f, v] = u.split("?v="); if (!there(f) || (never[f] || []).includes(page)) return; (at[f] = at[f] || {})[v || "no number"] = from; if (!seen.has(u)){ seen.add(u); todo.push([f, v || ""]); } };
+    for (const s of html.matchAll(/<script[^>]* src="([^":]+\.js(?:\?v=[\d.]+)?)"/g)) go(s[1], page);
+    while (todo.length){ const [f, v] = todo.pop(); walked++; for (const x of read(f).matchAll(say)){ const t = path.posix.join(path.posix.dirname(f), x[1] || x[3]), n = x[2] || x[4] || (x[5] ? "?v=" + (v || now) : ""), to = list["./" + t]; go(n ? t + n : to ? to.replace("./", "") : t, f); } }
+    const two = Object.keys(at).filter(f => Object.keys(at[f]).length > 1), bare = Object.keys(at).filter(f => at[f]["no number"] && !/^vendor\//.test(f));
+    check(page + ": no script comes under two addresses", !two.length, two.map(f => f + " " + JSON.stringify(at[f])).join(", ")); check(page + ": every script comes with a number, so an old one never stays", !bare.length, bare.map(f => f + " from " + at[f]["no number"]).join(", ")); });
+  check("the walk goes past the pages' own scripts", walked > 300, walked);
   console.log((fail ? "FAIL " : "PASS ") + "check-v23160: " + pass + " checks" + (fail ? ", " + fail + " failed" : "")); process.exit(fail ? 1 : 0);
 })();

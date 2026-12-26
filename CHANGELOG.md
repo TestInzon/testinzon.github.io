@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.493.0] — 2026-12-26 AEDT — Home fetches each part of the garage once
+
+- **Found by** tests/ahead.mjs: since the garage stands behind Home (v2.476.0),
+  that page fetched the characters and the vehicles twice, under two addresses.
+- **Cause:** the drawing's parts get this version's number from a list in the page
+  (importmap). My house had that list, Home didn't. Five parts also came without a
+  number, so an old one could have been mixed with a new page after an update.
+- **Fix:** Home has the same list as My house.
+- **Checks:** tests/check-v23160.js now walks every page as a browser does, through
+  everything its scripts load later, and fails on a script with two addresses or
+  without a number. No other page has this fault.
+- No Firebase change. Revert point: the version before.
 ## 🚀 [2.492.0] — 2026-12-26 AEDT — The race track is always there before the match begins
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Files:** ahead.js, tests/check-v24650-depth.js. No Firebase change.
