@@ -34,7 +34,9 @@ async function some(list){
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const k = (j * w + i) * 4, y = .299 * a[k] + .587 * a[k + 1] + .114 * a[k + 2], d = Math.hypot(i - cx, j - cy) / r; if (it[k] < 128){ all++; if (a[k] > 248 && a[k + 1] > 248 && a[k + 2] > 225) burnt++; } if (d < 1 && me[k] > 128){ f += y; fn++; } else if (d < 2.6 && it[k] < 128){ b += y; bn++; } }
         const to = new X.Vector3(0, 0, 1).applyQuaternion(who.bones.head.getWorldQuaternion(new X.Quaternion())), eye = C.position.clone().sub(new X.Vector3().setFromMatrixPosition(who.bones.head.matrixWorld)).normalize();
         let side = 0; for (let j = 0; j < h; j++) for (const i of [0, w - 1]) if (me[(j * w + i) * 4] > 128 && Math.hypot(i - cx, j - cy) < r) side++; let over = 0; for (let i = 0; i < w; i++) if (me[i * 4] > 128 && Math.hypot(i - cx, cy) < r) over++;
-        return { side: Math.max(side, over) / (2 * r), away: to.dot(eye) < .35, face: fn ? f / fn : 0, n: fn, round: bn ? b / bn : 0, burnt: all ? burnt / all : 0, pic }; };
+        // what stands out in the garden must not come between: a post hid the face, and the light alone nearly let it pass (v2.561.0)
+        const out = S.getObjectByName("outside"), ray = new X.Raycaster(); let hid = 0; if (out) for (const [i, j] of [[0, 0], [-.7, 0], [.7, 0], [0, .7], [0, -.7], [-.5, .5], [.5, .5], [-.5, -.5], [.5, -.5]]){ ray.setFromCamera(new X.Vector2((cx + i * r) / w * 2 - 1, 1 - (cy + j * r) / h * 2), C); ray.far = far - .5; if (ray.intersectObjects(out.children.filter(q => q.name !== "grass" || q.visible), false).length) hid++; }
+        return { hid, side: Math.max(side, over) / (2 * r), away: to.dot(eye) < .35, face: fn ? f / fn : 0, n: fn, round: bn ? b / bn : 0, burnt: all ? burnt / all : 0, pic }; };
       const P = TPShellsCore.pieces(av), acc = P.find(q => q !== "own"), col = (TPShellsCore.COLS[av] || []).find(Boolean), r = { av, kinds: {} };
       for (const kind of ["col", "acc", "skateboard", "hoverboard", "motorbike", "glider", "car"]){      // a car is there already: its new thing is its paint
         const ride = kind === "car" || kind.length > 3, W = g.WHEN[ride ? "ride" : kind], lk = kind === "col" ? { col: "c-" + av + "-" + col } : kind === "acc" ? { acc: { ["a-" + av + "-" + acc]: "own" } } : {};
@@ -56,6 +58,7 @@ for (const r of (await Promise.all(parts.filter(l => l.length).map(some))).flat(
       if (q.t < 0){ check(where + ": waiting in the dark, its face can be seen", as > .42, `x${as.toFixed(2)} of an ordinary day`); continue; }
       check(where + ": its face is as bright as on an ordinary day", as > .93 || q.face > 160, `x${as.toFixed(2)}, ${n0(q.face)} beside ${n0(k.day.face)}`);
       const burst = q.t < .5 || kind.length > 2 && q.t > 3.4 && q.t < 4; check(where + ": what stands round it doesn't outshine it", q.round < Math.max(q.face * (burst ? 1.18 : 1.12), burst ? 150 : 140), `${n0(q.round)} round a face of ${n0(q.face)}`);
+      check(where + ": nothing stands before its face", !q.hid, `${q.hid} of 9 places`);
       check(where + ": its face isn't cut off at the edge", q.side < .4, `${Math.round(q.side * 100)}% of its height`);
       check(where + ": nothing is burnt out to white", q.burnt < (q.t < .5 ? .06 : .03), `${Math.round(q.burnt * 100)}% of the picture`); }
     check(`${r.av}, ${kind}: afterwards the house is as light as before`, Math.abs(k.back.face - k.day.face) < 4 && Math.abs(k.back.round - k.day.round) < 6, [k.day.face, k.back.face, k.day.round, k.back.round].map(n0).join(" "));

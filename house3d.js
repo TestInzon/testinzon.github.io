@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.560.0';
+import { model } from './models3d.js?v=2.561.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
@@ -129,7 +129,7 @@ export async function open(canvas, o) {
       t.at.x = clamp(t.at.x, -3.1 * wide, 3.1 * wide); t.at.y = clamp(t.at.y, MIDDLE.y - 1.0 * wide, MIDDLE.y + 1.7 * wide); t.at.z = clamp(t.at.z, -1.1 * wide, 1.0 * wide + .1); },
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { if (legs) legs.on(false); if (thin !== null && who && car && !sat && !act && narrow() !== thin) { place(); step(0, at); } thin = null; frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.560.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; plate.rotation.y = turn = turnTo; thin = narrow(); legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { if (legs) legs.on(false); if (thin !== null && who && car && !sat && !act && narrow() !== thin) { place(); step(0, at); } thin = null; frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.561.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; plate.rotation.y = turn = turnTo; thin = narrow(); legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null, thin = null; const FOV = C.fov;      // their own steps through it (walk3d.js)
@@ -174,7 +174,7 @@ export async function open(canvas, o) {
     if (!o.calm) room.live(now); who.lookAt(moving && moving.eye() || glance(now), !want.side); if (moving) moving.step(dt); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : held > 0 ? 0 : Math.min(1, dt * 7); held -= dt; for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
-  let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
+  let shown = false, glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
   const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite || o.slow ? 30 : 14) || resting || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
   /* measured while it runs: under 24 pictures a second for a second and a half, and it is drawn a little coarser, twice at most */
   /* Home only (o.tired): two dozen pictures that took over a tenth of a second each, on a device that has other things to do: it stands still from then on */
@@ -203,7 +203,7 @@ export async function open(canvas, o) {
   const arrange = async told => { if (moving) moving.end(); moving = null; if (!told) return null; const { arranger } = await import('./arrange3d.js'); if (dead) return null; return moving = arranger(things, { S, C, canvas, calm: !!o.calm, told, W: () => W, H: () => H, react: k => who && !act && who.express(k, { hold: 1.2 }) }); };
   return { wander, arrange, shot, take, begin, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
-    act(f) { act = f; if (room.out.blades) room.out.blades.visible = !f; /* a show looks in from low down, through the grass */ }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, settle, aim, draw, ready: busy }),
+    act(f) { act = f; if (room.out.blades) room.out.blades.visible = !f; if (room.out.front && (f || shown)) room.out.front(!f); shown = !!f; /* a show looks in from low down, through the grass */ }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, settle, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),
     things, end() { dead = true; things.end(); cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); window.TPGL.free(R); } };
 }

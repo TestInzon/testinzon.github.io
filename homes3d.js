@@ -63,9 +63,18 @@ function grass(Y, light, few) {
   L.forEach(([x, y, z, k], i) => { t.position.set(x, y - .012, z); t.rotation.y = i * 2.4; t.scale.set(1, k, 1); t.updateMatrix(); m.setMatrixAt(i, t.matrix); const u = Math.min(255, Math.max(0, ((x - Y.mid[0]) / W + .5) * 256 | 0)), v = Math.min(255, Math.max(0, ((z - Y.mid[1]) / W + .5) * 256 | 0)), o = (v * 256 + u) * 4; m.setColorAt(i, col.setRGB(px[o] / 255, px[o + 1] / 255, px[o + 2] / 255, THREE.SRGBColorSpace).multiplyScalar(.94 + .2 * ((i * 37) % 10) / 10)); });
   m.frustumCulled = false; m.name = 'grass'; m.wind = s => { now.value = s; }; return m;
 }
+/* A show films from out in the garden: whatever stands there higher than a knee, straight before the house (posts, pots, a sign), steps aside for it,
+   or it would stand before the character. Worked out once, when the first show asks: which triangles hang together, and which of those pieces it is. */
+const aside = near => { let order = null, back = 0; return yes => {
+  if (!order) { const p = near.geometry.attributes.position, I = near.geometry.index, N = I ? I.count : p.count, at = new Map(), up = [], root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, own = new Int32Array(N);
+    for (let t = 0; t < N; t++) { const v = I ? I.getX(t) : t, k = Math.round(p.getX(v) * 500) + ',' + Math.round(p.getY(v) * 500) + ',' + Math.round(p.getZ(v) * 500); let n = at.get(k); if (n === undefined) { n = up.length; up.push(n); at.set(k, n); } own[t] = n; if (t % 3) up[root(n)] = root(own[t - t % 3]); }
+    const box = new Map(); for (let t = 0; t < N; t++) { const v = I ? I.getX(t) : t, r = root(own[t]), b = box.get(r) || box.set(r, [9, -9, 9, 9]).get(r); b[0] = Math.min(b[0], p.getY(v)); b[1] = Math.max(b[1], p.getY(v)); b[2] = Math.min(b[2], p.getZ(v)); b[3] = Math.min(b[3], Math.abs(p.getX(v))); }
+    const stay = [], go = []; for (let t = 0; t < N; t += 3) { const b = box.get(root(own[t])), L = b[2] > 2.4 && b[3] < 4.6 && b[1] > .22 ? go : stay; for (let j = 0; j < 3; j++) L.push(I ? I.getX(t + j) : t + j); }
+    order = stay.concat(go); back = stay.length; const G = new THREE.BufferGeometry(); for (const a in near.geometry.attributes) G.setAttribute(a, near.geometry.attributes[a]); G.setIndex(order); near.geometry = G; }
+  near.geometry.setDrawRange(0, yes ? Infinity : back); }; };
 export async function yard(avatar, o = {}) {
   const [Y, paint, light, round, bare, lawn] = await land(avatar), g = new THREE.Group(), near = new THREE.Mesh(Y.geo.yard, new THREE.MeshBasicMaterial({ map: paint, side: THREE.DoubleSide })), G = Y.geo.ground.clone(), ground = soil(G, Y, light, bare, lawn), blades = grass(Y, light, o.lite); near.name = 'yard'; ground.name = 'ground'; g.name = 'outside';
-  g.add(dome(round, Y.eye), ground, near); if (blades) g.add(blades); return { group: g, ground, blades, sky: Y.sky, live: blades ? blades.wind : () => {} };
+  g.add(dome(round, Y.eye), ground, near); if (blades) g.add(blades); return { group: g, ground, blades, front: aside(near), sky: Y.sky, live: blades ? blades.wind : () => {} };
 }
 /* one thing in each home is alive: a clock that nobody hears, a ball that can't stop, tea that steams */
 const LIFE = {

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.561.0] — 2026-12-27 AEDT — Nothing stands before your character in the show for something new
+
+- **Seen in our own pictures:** since every home has a garden (v2.556.0), a post, a sign or a flower
+  pot could stand between the camera and the character while a new thing is shown in My house,
+  most of all at Finn's and Sunny's. The show films from out in the garden.
+- **Now:** for the length of a show or a pose, whatever stands higher than a knee straight before
+  the house steps aside, and is back afterwards. Path, lawn and trees stay.
+- **Check:** tests/house-light.mjs also asks, in every moment of every show with all ten
+  characters, whether anything of the garden stands before the face.
+- No Firebase change. Revert point: the version before.
 ## ✨ [2.560.0] — 2026-12-27 AEDT — Walk around in your own garage, in the eyes of your character
 
 - **The owner, Dec 26:** "Look around: looks good, and can even go in the POV of the avatar and
