@@ -670,6 +670,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .music-for{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-2); margin:12px 0 14px; }
 .music-for .music-for-btn{ display:flex; align-items:center; gap:10px; min-width:0; min-height:56px; padding:9px var(--space-3); text-align:left; font-size:.93rem; font-weight:400; line-height:1.3;
   border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); }
+.music-for .music-for-btn:last-child:nth-child(odd){ grid-column:1 / -1; }   /* an odd one has the whole row */
 .music-for .music-for-btn > .tp-ic{ flex:none; margin:0; width:22px; height:22px; color:var(--ink-light); }
 .music-for-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
 .music-for-main b{ font-weight:600; }
@@ -1267,7 +1268,8 @@ body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
 .tb-music{ margin-left:auto; flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:44px; padding:0;
   border-radius:50%; color:var(--ink); background:var(--pill-bg); border:1px solid var(--border); box-shadow:var(--pill-shadow); backdrop-filter:blur(6px); pointer-events:auto; }
 .tb-music[hidden]{ display:none; }
-.tb-music.lv3-ic::before{ width:1.25em; height:1.25em; }
+.tb-music.lv3-ic::before{ content:""; flex:none; width:1.25em; height:1.25em; background:currentColor; -webkit-mask:var(--tp-i-sound) center / contain no-repeat; mask:var(--tp-i-sound) center / contain no-repeat; }   /* its sign stands on pages without the games' lobby.css too (My house) */
+.tb-music.lv3-ic-mute::before{ -webkit-mask-image:var(--tp-i-mute); mask-image:var(--tp-i-mute); }
 /* a small phone with friends online: the picture stays, its name makes room; the smallest leaves the friends to the menu */
 @media (max-width:410px){ html .tb-music:not([hidden]) ~ .tb-friends ~ .tb-chip{ padding-right:4px; } html .tb-music:not([hidden]) ~ .tb-friends ~ .tb-chip > span:last-child{ display:none; } }
 @media (max-width:349px){ .tb-music:not([hidden]) ~ .tb-friends{ display:none; } }

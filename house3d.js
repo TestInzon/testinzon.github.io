@@ -3,11 +3,12 @@
      const H = await open(canvas, { id: 'koala', calm, lite })
      H.show({ ride: 'glider' or 'car', look, close })   something else to ride, another colour, closer to the character
      H.size(w, h)   H.react('happy')   H.end()
+     H.stage()   H.act(f)   all that stands here, and somebody else moving it: the show for something new and the silly poses (house-show3d.js)
    Nothing here knows about shells or accounts. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.415.0';
+import { model } from './models3d.js?v=2.416.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -31,18 +32,19 @@ export async function open(canvas, o) {
   R.shadowMap.enabled = !o.lite; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(), room = garage(id, { badges: o.badges }), C = new THREE.PerspectiveCamera(30, 1, .1, 60); S.background = new THREE.Color('#dfeaf3'); S.add(room.group);
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(30, 12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: room.home.f, roughness: .85 })); apron.position.set(0, -.012, 9.6); S.add(apron);   // the floor goes on towards whoever looks in
-  S.add(new THREE.HemisphereLight('#fff8ee', '#c9b8a4', 1.55)); const d = new THREE.DirectionalLight('#fff3dc', 2.1); d.position.set(-3.5, 7.5, 6.5); d.target.position.set(0, 0, -1); S.add(d, d.target);
+  const amb = new THREE.HemisphereLight('#fff8ee', '#c9b8a4', 1.55); S.add(amb); const d = new THREE.DirectionalLight('#fff3dc', 2.1); d.position.set(-3.5, 7.5, 6.5); d.target.position.set(0, 0, -1); S.add(d, d.target);
   if (!o.lite) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); d.shadow.bias = -.0012; d.shadow.normalBias = .03; d.shadow.radius = 5; }
   const plate = room.plate, rug = room.rug, had = new Map();
-  let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0;
+  let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0, act = null;
 
-  const place = () => { // the character on what they try, or beside their own car
+  const place = afoot => { // the character on what they try, or beside their own car (afoot: beside this one too)
     if (!who || !car) return;
     if (spin) { spin.parent.removeFromParent(); spin = null; }
     who.root.removeFromParent();
-    if (car.v && !want.close) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
+    const riding = !!(car.v && !want.close && !afoot);
+    if (riding) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
     else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); who.root.position.set(-1.5, .02, .95); who.root.rotation.set(0, .22, 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
-    const riding = !!(car.v && !want.close); plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding; camTo = want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car; turnTo = riding ? -.5 : -.62;
+    plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding; camTo = want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car; turnTo = riding ? -.5 : -.62;
     if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
   const show = w => busy = busy.then(async () => {
@@ -62,7 +64,7 @@ export async function open(canvas, o) {
   };
   const size = (w, h) => { if (!w || !h) return; W = w; H = h; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2)); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); if (cam) aim(); };
   function step(dt, now) {
-    if (!who || !car || !cam) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
+    if (!who || !car || !cam || act && act(dt, now)) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; aim();
     if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close ? 0 : moved);
     if (!spin) who.root.rotation.y = .22 + (want.close ? moved : 0);
@@ -75,14 +77,15 @@ export async function open(canvas, o) {
   const move = e => { if (drag) moved = drag.m + (e.clientX - drag.x) * .011; };
   const up = e => { if (drag && Math.abs(e.clientX - drag.x) < 6 && Math.abs(e.clientY - drag.y) < 6 && performance.now() - drag.t < 500 && e.type === 'pointerup') react('hello'); drag = null; };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  function react(kind) { if (!who) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
+  function react(kind) { if (!who || act) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
   /* the room as it stands now, twice as wide as high: Home's door shows it */
   function picture() {
-    if (!W || !who || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, w = Math.min(s.width, s.height * 2), h = w / 2; c.width = 640; c.height = 320;
+    if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, w = Math.min(s.width, s.height * 2), h = w / 2; c.width = 640; c.height = 320;
     c.getContext('2d').drawImage(s, (s.width - w) / 2, Math.min(s.height - h, (s.height - h) * .52), w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
   }
   return { show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
+    act(f) { act = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, place, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),
     end() { dead = true; cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} } };
 }

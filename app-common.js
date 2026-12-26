@@ -3753,10 +3753,10 @@ const RRG_STRINGS = {
   "set.themeSaved":    { en: "Theme saved — {name} it is, across the whole Project.", ko: "테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
   "set.langSaved":     { en: "Language saved — {name} it is, across the whole Project.", ko: "언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
   "set.musicH":        { en: "Music", ko: "음악" },
-  "set.musicNote": { en: "Each game has its own music, and Origin has none. Tap one to choose something else for it.", ko: "게임마다 고유의 음악이 있고, Origin에는 없어요. 하나를 눌러 다른 곡으로 바꿔 보세요." },
+  "set.musicNote": { en: "Each game and My house have their own music, and Origin has none. Tap one to choose something else for it.", ko: "게임마다, 그리고 내 집에도 고유의 음악이 있고, Origin에는 없어요. 하나를 눌러 다른 곡으로 바꿔 보세요." },
   "set.volume":        { en: "Volume", ko: "음량" },
   "set.musicOnOff":    { en: "Music on/off", ko: "음악 켜기/끄기" },
-  "set.musicOnOffSub": { en: "Turn all background music off, in the games and in Origin.", ko: "게임과 Origin의 배경 음악을 모두 꺼요." },
+  "set.musicOnOffSub": { en: "Turn all background music off, in the games, in Origin and in My house.", ko: "게임과 Origin, 내 집의 배경 음악을 모두 꺼요." },
   // The voices: asked for by the plan they were made on, at the foot of every page that
   // plays one. The rest are at the foot of Settings. The music: CC BY 4.0. The Bibles: whose text it is (no "used by permission": none was given).
   "credit.title":      { en: "Credits", ko: "출처" },
@@ -3777,6 +3777,7 @@ const RRG_STRINGS = {
   "set.use":           { en: "Use", ko: "사용" },
   "set.musicFor":      { en: "Which activity", ko: "어디에서 들을까요" },
   "set.ownMusic":      { en: "The game's own music", ko: "이 게임의 고유 음악" },
+  "set.ownMusicHouse": { en: "My house's own music", ko: "내 집만의 음악" },
   "set.noMusic":       { en: "No music", ko: "음악 없음" },
   "set.noMusicSub":    { en: "Origin stays quiet", ko: "Origin은 조용해요" },
   "set.showLess":      { en: "Show less ▴", ko: "접기 ▴" },

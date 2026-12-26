@@ -286,7 +286,7 @@
   /* v2.316.0: the long loops (music, the sound of a place) are big. Fetched ahead they wait for the small sounds
      and go one by one, so that on a slow line the count and the stamps aren't held up behind a song. A loop that
      is due now (soon) goes at once. */
-  var LONG = /^sfx\/(fv2|st2|imp-bed|i3-bed|rp)-/, small = 0, long = 0, queue = [];
+  var LONG = /^sfx\/((fv2|st2|imp-bed|i3-bed|rp)-|hs-[a-z]+$)/, small = 0, long = 0, queue = [];
   function more(){ if (small || long) return; var k = queue.shift(); if (k) voiceFetch(k); }
   function voiceFetch(key, done, soon){
     if (voiceRaw[key] || !window.fetch) return more();
@@ -458,12 +458,14 @@
      the sound of a place (Impostor's rain, wind, fire) and follows the
      effects' switch and volume, like every other sound of the scene. */
   function loop(effects){
-    var on = null, want = null, again = null;
+    var on = null, want = null, again = null, line = null;   // line: since when the tune of how.along has been running
     /* a file that didn't come (a bad line) is asked for again while it's wanted */
     function ask(key){ voiceFetch(key, sync, true); if (!again) again = setTimeout(function(){ again = null; if (want && (!on || on.name !== want.name)) sync(); }, 6000); }
     /* how.hit: a new loop comes in at once, on its first beat (GO!). how.bar:
        it waits for the next bar of the one before it, so many seconds long, and comes
-       in on its own first beat: the two may be of different speeds. */
+       in on its own first beat: the two may be of different speeds. how.along: the
+       two are the same tune by other players (My house): it goes on at the very note
+       where the one before it stopped, or, after a silence, where that would be now. */
     function set(name, vol, loopSec, how){
       if (name && !/^[a-z0-9-]+$/.test(name)) return;
       want = name && vol > 0 ? { name: name, vol: Math.min(1.5, vol), sec: loopSec, how: how || {} } : null;   /* over 1: a loop mastered quiet (peaks at .62) */
@@ -474,10 +476,10 @@
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */
         if (on && w && w.name !== on.name && !voiceBuf[clipKey(w.name)]){ var nk = clipKey(w.name); if (voiceRaw[nk]) voiceDecode(nk, sync); else ask(nk); return; }
-        var wait = 0;
+        var wait = 0, along = !!w && !!w.how.along, soft = along && on && on.along;
         if (on && (!w || w.name !== on.name)){
           var old = on, bar = w && w.how.bar; on = null; if (bar) wait = bar - Math.max(0, ctx.currentTime - old.t0) % bar;
-          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : 0.25); old.s.stop(ctx.currentTime + wait + 1.5);
+          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : soft ? 0.16 : 0.25); old.s.stop(ctx.currentTime + wait + 1.5);
         }
         if (!w) return;
         var key = clipKey(w.name);
@@ -488,10 +490,12 @@
         if (!on){
           var s = c.createBufferSource(), g = c.createGain();
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
-          g.gain.value = 0; s.connect(g); g.connect(effects ? veiled() : c.destination); s.start(c.currentTime + wait, 0.2);
-          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait };
+          g.gain.value = 0; s.connect(g); g.connect(effects ? veiled() : c.destination);
+          if (along && line === null) line = c.currentTime;
+          s.start(c.currentTime + wait, 0.2 + (along ? (c.currentTime - line) % w.sec : 0));
+          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait, along: along, soft: soft };
         }
-        if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : 0.35); on.fresh = false; }
+        if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : on.soft ? 0.12 : 0.35); on.fresh = on.soft = false; }
       } catch(e){}
     }
     document.addEventListener("visibilitychange", sync);

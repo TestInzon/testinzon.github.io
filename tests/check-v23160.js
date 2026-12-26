@@ -71,7 +71,7 @@ const quietly = ms => new Promise(f => setTimeout(f, ms));
   check("race3d.js and the pages' lists carry this release's number, every line", !!now && !behind.length, behind.join(", "));
   // without a number: only where the page's own list (importmap) gives it one
   const maps = {}; fs.readdirSync(root).filter(f => /\.html$/.test(f)).forEach(f => { const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(read(f)); if (m){ const i = JSON.parse(m[1]).imports; maps[f] = Object.keys(i).map(k => k.replace("./", "")); Object.keys(i).forEach(k => check(f + ": " + k + " in its list exists, with a number", there(i[k]) && i[k].startsWith(k + "?v="))); } });
-  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html"], "garages3d": ["house.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
+  const where = { "race-fly": ["fast-victorious.html"], "stamp-": ["stamp.html"], "mountain-": ["stamp.html"], "place-kit": ["stamp.html"], "house3d": ["house.html"], "house-show3d": ["house.html"], "garages3d": ["house.html"], "impostor-3d/": ["impostor.html"], "podium3d-impostor": ["impostor.html"] };
   Object.keys(by).filter(t => !/^vendor\//.test(t)).forEach(t => by[t].filter(x => !x[1]).forEach(([f]) => { const w = Object.keys(where).filter(k => f.startsWith(k))[0]; check(f + " imports " + t + " without a number: its page gives it one", w && where[w].every(p => (maps[p] || []).includes(t)), w ? where[w].join() : "add the page here"); }));
   console.log((fail ? "FAIL " : "PASS ") + "check-v23160: " + pass + " checks" + (fail ? ", " + fail + " failed" : "")); process.exit(fail ? 1 : 0);
 })();

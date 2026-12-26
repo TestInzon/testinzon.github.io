@@ -1,0 +1,60 @@
+/* house-show.css — v2.416.0 · My house: the show for something new, over the whole screen, and the flash of a silly pose
+   (house-show.js; the 3D is house-show3d.js) */
+.hs-show{ --hs-col:#ffd36b; --foot:max(0px, 100lvh - 100dvh); position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:1700; overflow:hidden; display:block; background:#0d0f16; color:#fff; opacity:1; transition:opacity .16s ease-out; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+@starting-style{ .hs-show{ opacity:0; } }
+.hs-show.out{ opacity:0; pointer-events:none; background:#fff6e2; transition:opacity .34s ease-in; }
+.hs-show.out > *{ visibility:hidden; }
+html.hs-showing{ overflow:hidden; }
+.hs-show .hs-canvas{ cursor:pointer; transition:none; }
+.hs-show::after{ content:""; position:absolute; inset:auto 0 0; height:46%; pointer-events:none; background:linear-gradient(transparent, rgba(10,11,18,.62) 62%, rgba(10,11,18,.82)); opacity:0; transition:opacity .3s ease; }
+.hs-show.lit::after{ opacity:1; }
+/* its name, on the moment the light comes on */
+.hs-show-name{ position:absolute; z-index:2; left:16px; right:16px; bottom:calc(clamp(84px, 15vh, 140px) + var(--foot) + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; pointer-events:none; opacity:0; transform:translateY(16px) scale(.8); }
+.lit .hs-show-name{ opacity:1; transform:none; transition:opacity .12s ease-out, transform .42s cubic-bezier(.2,1.5,.4,1); }
+.hs-show-name small{ font-size:clamp(1rem, 2.4vh, 1.3rem); font-weight:600; color:#ffe7ad; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+.hs-show-name b{ font-size:clamp(2rem, min(11vw, 7.4vh), 4.2rem); font-weight:800; line-height:1.08; letter-spacing:-.01em; text-wrap:balance; word-break:keep-all; text-shadow:0 2px 0 rgba(0,0,0,.28), 0 6px 24px rgba(0,0,0,.55); }
+.hs-show-name .hs-tag{ margin-top:4px; font-size:.95rem; }
+.hs-show-dye{ display:inline-block; width:.62em; height:.62em; margin-right:.28em; border-radius:50%; background:var(--hs-col); box-shadow:0 0 0 3px rgba(255,255,255,.9); }
+.hs-show button.hs-show-go{ position:absolute; z-index:3; left:50%; bottom:calc(clamp(20px, 4vh, 44px) + var(--foot) + env(safe-area-inset-bottom)); transform:translateX(-50%); min-height:44px; margin:0; padding:0 20px; border:0; border-radius:999px; background:rgba(255,255,255,.94); color:#1b2430; box-shadow:0 4px 18px rgba(0,0,0,.35); font:inherit; font-weight:600; white-space:nowrap; opacity:0; transition:opacity .25s ease .35s; }
+.hs-show.lit button.hs-show-go{ opacity:1; }
+.hs-show button.hs-show-go:focus-visible{ outline:3px solid #ffd36b; outline-offset:3px; }
+/* one white moment, as the light comes on */
+.hs-show-flash{ position:absolute; inset:0; z-index:4; background:#fffdf4; pointer-events:none; opacity:0; }
+.lit .hs-show-flash{ animation:hsFlash .5s ease-out both; }
+@keyframes hsFlash{ 0%{ opacity:.85; } to{ opacity:0; } }
+
+/* without 3D: the same moment as a picture, light turning behind it */
+.hs-flat{ position:absolute; inset:0; display:none; }
+.is-flat .hs-flat{ display:block; background:radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--hs-col) 78%, #7a3d10), color-mix(in srgb, var(--hs-col) 34%, #1a1430) 78%); }
+.hs-flat::before{ content:""; position:absolute; left:50%; top:42%; width:190vmax; height:190vmax; margin:-95vmax 0 0 -95vmax; border-radius:50%; background:repeating-conic-gradient(from 0deg, rgba(255,240,200,.26) 0 9deg, transparent 9deg 24deg); opacity:0; }
+.lit .hs-flat::before{ opacity:1; animation:hsTurn 40s linear infinite; }
+@keyframes hsTurn{ to{ transform:rotate(360deg); } }
+.hs-flat-pic{ position:absolute; left:50%; top:42%; overflow:hidden; border:7px solid #fff; border-radius:26px; background:#eef0f5; box-shadow:0 18px 60px rgba(0,0,0,.5); transform:translate(-50%, -50%) scale(.6); filter:brightness(.12); }
+.hs-flat-pic.wide{ width:min(88vw, 760px, 86vh); aspect-ratio:2 / 1; } .hs-flat-pic.round{ width:min(68vw, 48vh); aspect-ratio:1; border-radius:50%; }
+.hs-flat-pic img{ position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.lit .hs-flat-pic{ filter:none; transform:translate(-50%, -50%) rotate(-2deg); transition:transform .5s cubic-bezier(.2,1.6,.4,1), filter .1s; }
+.hs-flat i{ position:absolute; left:50%; top:42%; width:11px; height:17px; border-radius:2px; opacity:0; }
+.lit .hs-flat i{ animation:hsPaper 2.4s cubic-bezier(.15,.7,.5,1) var(--d, 0s) both; }
+@keyframes hsPaper{ 0%{ opacity:1; transform:translate(0, 0) rotate(0); } 80%{ opacity:1; } to{ opacity:0; transform:translate(var(--x), var(--y)) rotate(var(--r)); } }
+
+/* the button for a pose, across from "Change character", and its flash */
+:is(#hs#hs#hs, .hs-view) > .hs-pose{ top:auto; left:10px; bottom:10px; min-height:44px; max-width:calc(100% - 20px); margin:0; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); font-family:inherit; pointer-events:auto; cursor:pointer; }
+:is(#hs#hs#hs, .hs-view) > .hs-pose:hover{ background:var(--pill-bg); color:var(--accent); }
+.hs-pose .tp-ic{ color:#E08A00; }
+[data-theme="dark"] .hs-pose .tp-ic{ color:#FFC93C; }
+.hs-view > :is(.hs-pose, .hs-change){ white-space:nowrap; }
+@media (max-width:430px){ :is(#hs#hs#hs, .hs-view) > :is(.hs-pose, .hs-change){ gap:5px; padding:0 11px; font-size:.86rem; } }
+.hs-short{ display:none; }
+@media (max-width:359px){ .hs-pose .hs-short{ display:inline; } .hs-pose .hs-short ~ span, .hs-pose span:has(+ .hs-short){ display:none; } :is(#hs#hs#hs, .hs-view) > :is(.hs-pose, .hs-change){ gap:4px; padding:0 9px; font-size:.8rem; } }
+.hs-snap{ position:absolute; inset:0; z-index:1; background:#fff; border-radius:inherit; pointer-events:none; opacity:0; }
+.hs-snap.on{ animation:hsFlash .42s ease-out both; }
+/* a pose without 3D: the picture itself plays the fool */
+.hs-view.no-3d :is(.hs-still, .hs-face){ transform-origin:24% 60%; }
+.hs-view.no-3d .hs-face{ transform-origin:50% 50%; }
+.hs-view[data-flat] :is(.hs-still, .hs-face.on){ transition:transform .34s cubic-bezier(.2,1.6,.4,1) !important; }
+.hs-view[data-flat="1"] .hs-still{ transform:scale(1.9) rotate(-9deg); } .hs-view[data-flat="2"] .hs-still{ transform:scale(1.35) rotate(180deg); } .hs-view[data-flat="3"] .hs-still{ transform:scale(2.2, 1.15); } .hs-view[data-flat="4"] .hs-still{ transform:scale(1.2, 1.9); } .hs-view[data-flat="5"] .hs-still{ transform:scale(-1.5, 1.5) rotate(8deg); }
+.hs-view[data-flat="1"] .hs-face.on{ transform:translate(-50%, -43%) scale(1.25) rotate(-16deg); } .hs-view[data-flat="2"] .hs-face.on{ transform:translate(-50%, -43%) rotate(180deg); } .hs-view[data-flat="3"] .hs-face.on{ transform:translate(-50%, -43%) scale(1.6, .8); } .hs-view[data-flat="4"] .hs-face.on{ transform:translate(-50%, -43%) scale(.7, 1.2); } .hs-view[data-flat="5"] .hs-face.on{ transform:translate(-50%, -20%) scale(1.8); }
+@media (prefers-reduced-motion: reduce){
+  .hs-show, .hs-show.out, .hs-show::after, .lit .hs-show-name, .hs-show button.hs-show-go, .lit .hs-flat-pic, .hs-view[data-flat] :is(.hs-still, .hs-face.on){ transition:none !important; }
+  .lit .hs-flat::before, .lit .hs-show-flash, .hs-snap.on{ animation:none; } .lit .hs-flat i{ display:none; }
+}

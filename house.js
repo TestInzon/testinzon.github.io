@@ -31,7 +31,8 @@
     got: ["It's yours!", "이제 내 거예요!"], fail: ["That didn't go through. Your shells are safe, try again.", "처리하지 못했어요. 조가비는 그대로 있으니 다시 해 보세요."],
     try3: ["Turn it with a finger", "손가락으로 돌려 보세요"], change: ["Change character", "캐릭터 바꾸기"], comes: ["Your {what} comes along.", "{what}도 함께 가요."],
     guestB: ["Sign in to collect achievements.", "로그인하면 업적을 모을 수 있어요."],
-    have: ["You have {n} shells", "조가비 {n}개가 있어요"], close: ["Close", "닫기"]
+    have: ["You have {n} shells", "조가비 {n}개가 있어요"], close: ["Close", "닫기"],
+    pose: ["Strike a pose!", "포즈 잡기"], poseS: ["Pose!", "포즈 잡기"], on2: ["Tap to go on", "눌러서 계속하기"]
   };
   var HOME = { dolphin: ["Finn's boathouse", "핀의 보트 창고"], wombat: ["Wommy's burrow", "워미의 굴집"], turtle: ["Lumi's lagoon hut", "루미의 바닷가 오두막"], cockatoo: ["Sunny's lighthouse", "써니의 등대"], koala: ["Koda's tree house", "코다의 나무집"],
     platypus: ["Paddy's river shed", "패디의 강가 창고"], kookaburra: ["Kiki's little hangar", "키키의 작은 격납고"], kangaroo: ["Roo's outback garage", "루의 아웃백 차고"], wallaby: ["Wally's wattle greenhouse", "월리의 온실"], magpie: ["Maggie's art studio", "매기의 화실"] };
@@ -71,7 +72,7 @@
   function t(k, p){ var s = l(W[k]); return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
   var esc = escapeHTML;
 
-  var tab = "", who = "", pick = { garage: "", wardrobe: "", col: "" }, asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "";
+  var tab = "", who = "", pick = { garage: "", wardrobe: "", col: "" }, asking = "", said = "", painted = "", routed = false, H3 = null, opening = "", shown = "", still = false;
   function me(){ return RRG.identity() || rrgCachedIdentity() || {}; }
   function avatar(){ var a = avatarById(me().avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
   function name(){ return RRG.t("avatar." + who); }
@@ -106,9 +107,23 @@
     var s = scene(), key = who + JSON.stringify(s), st = $("hsStill"), src = "assets/house/" + who + ((tab === "garage" || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     if (st.getAttribute("src") !== src) st.setAttribute("src", src);
     face(s.look);
-    if (!H3 || key === shown) return;
-    shown = key; H3.show(s); snap();
+    if (!H3 || key === shown || TPHouseShow.on()) return;      // the show has the room: afterwards everything is looked at again
+    TPHouseShow.poseEnd(); shown = key; H3.show(s); snap();
   }
+  // ── v2.416.0: music for My house. One tune, played by this home's own band (music.js, "own-house") ──
+  var heard = "";
+  function music(){
+    var on = !!who; if (on && !heard && TPSfx.wake) TPSfx.wake(function(){ TPMusic.apply(); });      // whoever pressed My house on the page before hears it at once, where the browser allows
+    TPMusic.now(on ? { of: "house", scene: "calm", map: who, still: still } : null);
+    RRG.musicTop(on && musicPrefEnabled(), function(){ musicPrefSet({ muted: !musicPrefMuted() }); music(); });
+    if (heard !== who && TPSfx.preloadClips){ heard = who; setTimeout(function(){ if (heard === who) TPSfx.preloadClips(["pose", "col", "acc", "ride"].map(function(k){ return "hs-" + heard + "-" + k; }).concat("hs-grand")); }, 2500); }      // its short pieces, once the tune is on its way
+  }
+  var hushT = 0;
+  function hush(on, ms){ clearTimeout(hushT); if (on && !TPSfx.enabled()) on = false; if (!on && ms){ hushT = setTimeout(function(){ hush(false); }, ms); return; } if (still !== on){ still = on; music(); } }
+  window.__rrgPanelMusicHTML = function(){
+    return '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? esc(TPMusic.title(TPMusic.track("house"))) : esc(RRG.t("sd.offInSettings"))) + "</span></div>" + '<a class="pp-action" href="settings.html?music=house">' + RRG.ic("music") + esc(RRG.t("sd.chooseMusic")) + "</a>";
+  };
+  window.__rrgPanelMusicApply = function(){ music(); };
   // No 3D here (v2.362.0): the wardrobe shows the face large, with what is being tried
   function face(look){
     var f = $("hsFace"), on = tab === "wardrobe" && $("hsView").classList.contains("no-3d"), list = on ? TPWear.large(who, look) : [], key = list.join();
@@ -128,9 +143,9 @@
   }
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function size(){ var v = $("hsView"); if (H3) H3.size(v.clientWidth, v.clientHeight); }
+  function size(){ var v = $("hsView"); if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight); }
   function open(){
-    if (opening === who) return;
+    if (opening === who || TPHouseShow.on()) return;
     opening = who; shown = "";
     if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); }
     $("hsView").classList.remove("is-3d", "no-3d");
@@ -138,7 +153,7 @@
     import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: lite(), badges: Math.min(5, Object.keys(RRG.achievements || {}).length) }); }).then(function(h){
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
-      return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); });
+      return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
     }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); face(scene().look); } });   // no 3D here: the picture of the garage stays
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView"));
@@ -186,6 +201,7 @@
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
     if (hv._h !== n){ var had = hv._k ? hv._n : undefined; hv._h = n; hv._n = T.have(); hv.innerHTML = n; if (had !== undefined) T.count(hv.lastChild, had, hv._n); hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); } hv._k = T.known();
+    var pb = $("hsPose"), pt = RRG.ic("star") + "<span>" + esc(t("pose")) + '</span><span class="hs-short">' + esc(t("poseS")) + "</span>"; if (pb._h !== pt){ pb._h = pt; pb.innerHTML = pt; pb.setAttribute("aria-label", t("pose")); }
     var cb = $("hsChange"), ct = RRG.ic("users") + "<span>" + esc(t("change")) + "</span>"; if (cb._h !== ct){ cb._h = ct; cb.innerHTML = ct; }
     var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
@@ -198,7 +214,7 @@
       if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }
     if (tab === "badges" && $("hsBadges")){ var a = RRG.achievementsHTML(RRG.achievements); if ($("hsBadges")._h !== a){ $("hsBadges")._h = a; $("hsBadges").innerHTML = a; if (RRG.enhanceAchievements) RRG.enhanceAchievements($("hsBadges")); } }
-    show(); open();
+    show(); open(); music();
   }
 
   // What was in the hand when the button was pressed. The answer may come a moment later, when the finger is on something else already.
@@ -220,10 +236,18 @@
   }
   function done(got, p){
     if (p.still()){ asking = ""; said = got ? t("got") : ""; }
-    if (window.TPSfx) TPSfx.play(got ? "reveal" : "toggleOn");
-    if (H3 && got) H3.react("got");
+    if (window.TPSfx && !got) TPSfx.play("toggleOn");
     if (window.TPLook) TPLook.sync();
-    paint(); snap(); if (got){ $("hsView").classList.remove("hs-hooray"); void $("hsView").offsetWidth; $("hsView").classList.add("hs-hooray"); }
+    paint(); snap(); if (got) showOff(p);
+  }
+  // v2.416.0: it is theirs now, so it gets its moment (house-show.js). The account has it already; the show can be left, missed or closed.
+  function showOff(p){
+    var kind = p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" ? C.RIDES[p.ride].level : "";
+    var after = function(){ size(); shown = "-"; paint(); var v = $("hsView"); v.classList.remove("hs-hooray"); void v.offsetWidth; v.classList.add("hs-hooray"); var f = document.querySelector('.hs-side [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); };
+    if (here){ var s = { ride: kind === "ride" ? p.ride : wornRide(), look: Object.assign({}, L, { eye: (me().look || {}).eye || "" }), close: kind !== "ride" }, k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
+    hush(true);
+    TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
+      piece: at >= 0 ? { i: at } : null, still: kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
   }
   document.addEventListener("click", function(ev){
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;
@@ -237,7 +261,8 @@
     }
     if (!(b = q("[data-hs]")) || b.disabled) return;
     var a = b.getAttribute("data-hs"), it = item();
-    if (a === "change") TPCharacter.open({ from: b, scene: function(id){ return { src: "assets/house/" + id + ".webp", line: comes(id) }; }, onDone: function(){ asking = said = ""; if (who) paint(); } });
+    if (a === "pose"){ hush(true); TPHouseShow.pose({ who: who, h3: H3 && $("hsView").classList.contains("is-3d") ? H3 : null, view: $("hsView"), done: function(){ hush(false); } }); }
+    else if (a === "change") TPCharacter.open({ from: b, scene: function(id){ return { src: "assets/house/" + id + ".webp", line: comes(id) }; }, onDone: function(){ asking = said = ""; if (who) paint(); } });
     else if (a === "how"){ tab = "shells"; asking = said = ""; paint(); var hw = document.querySelector("#hsBody .hs-how"); if (hw) hw.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
     else if (a === "signin") RRG.goSignIn();
     else if (a === "get"){ asking = it; said = ""; paint(); }

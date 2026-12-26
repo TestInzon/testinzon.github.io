@@ -19,12 +19,13 @@
    picked music for reading.
 
      TPMusic.now({ of, scene, behind, soft, hit, map })   what should sound now, or null
-        of      showdown, stamp, impostor, origin
+        of      showdown, stamp, impostor, origin, house
         scene   calm (first page, lobby, results), play, last, vote
         behind  something else has the floor: 3, 2, 1, a voice, the podium
         soft    lower all through: under reading, in Origin
         hit     start on the beat of this very moment (GO!)
-        map     the race map (RaceTrack.now().id): a tune with maps plays its version for it
+        map     the race map (RaceTrack.now().id): a tune with maps plays its version for it. In My house, whose home it is
+        still    sent away for a moment, all of it: a show has music of its own (My house)
      TPMusic.sample(track)   a taste of it in Settings, or null
      TPMusic.arrive()    once per page: did they come by the press on Play?
      TPMusic.track(of), choice(of), choose(of, id)                             */
@@ -42,6 +43,12 @@
       loops: { calm: ["st2-calm", 160 / 3, 1.3], play: ["st2-play", 2400 / 29, 1.05] } },
     { id: "own-hush", of: "impostor", title: "Who Is It?", ko: "누구일까?", mood: "Tiptoe bass on a night street", moodKo: "밤거리를 살금살금 걷는 베이스", art: "music/art/own-hush.png",
       loops: { calm: ["imp-bed-lobby", 64, 1.3], play: ["imp-bed", 20, 1.1], vote: ["imp-bed-vote", 12, 1.1] } },
+    /* v2.416.0, the owner, 25 Dec 2026: "maybe the my house should have a background music?", "based on the avatar's
+       theme". One tune, played by another band in each of the ten homes: hs-<avatar> (tools/house-tune.py), all of
+       them as long and as fast, so when another character comes in its band goes on where the last one stopped. */
+    { id: "own-house", of: "house", title: "Home Sweet Shell", ko: "조가비 우리 집", mood: "One tune, ten bands: every character's home plays it its own way", moodKo: "한 곡을 열 가지로, 캐릭터마다 자기 집답게 연주해요", art: "music/art/own-house.png",
+      along: true, loops: { calm: ["hs", 720 / 13, 1.05], play: ["hs", 720 / 13, 1.05] },
+      homes: ["koala", "kangaroo", "cockatoo", "kookaburra", "magpie", "platypus", "turtle", "dolphin", "wombat", "wallaby"] },
     // Kevin MacLeod (incompetech), CC BY 4.0: credited at the foot of settings.html
     { id: "pixelland", title: "Pixelland", by: "Kevin MacLeod", mood: "Whimsical · retro-game chiptune", moodKo: "엉뚱하고 신나는 옛날 게임 음악", src: "music/pixelland.mp3", art: "music/art/pixelland.png" },
     { id: "bitquest", title: "Bit Quest", by: "Kevin MacLeod", mood: "Bouncy · 8-bit adventure", moodKo: "통통 튀는 8비트 모험", src: "music/bit-quest.mp3", art: "music/art/bit-quest.png" },
@@ -50,7 +57,7 @@
     { id: "kawaikitsune", title: "Kawai Kitsune", by: "Kevin MacLeod", mood: "Cute · gentle bleeps and bloops", moodKo: "귀엽고 부드러운 소리", src: "music/kawai-kitsune.mp3", art: "music/art/kawai-kitsune.png" },
     { id: "blipstream", title: "Blip Stream", by: "Kevin MacLeod", mood: "Playful · a stream of 8-bit blips", moodKo: "장난스러운 8비트 물결", src: "music/blip-stream.mp3", art: "music/art/blip-stream.png" }
   ];
-  var PLACES = ["showdown", "stamp", "impostor", "origin"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
+  var PLACES = ["showdown", "stamp", "impostor", "origin", "house"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
   var BEHIND = 0.35, SOFT = 0.6, LOOP_FADE = 2.5, SWITCH_FADE = 1, FADE_IN = 2000;
 
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -143,23 +150,32 @@
      while a track isn't. Background music has always been a track here, so the
      page says it is playing one for as long as music sounds. */
   function session(on){ try { var s = navigator.audioSession; if (s && s.type !== (on ? "playback" : "auto")) s.type = on ? "playback" : "auto"; } catch(e){} }
+  /* whose home: the one that is shown; anywhere else (Settings, a game that borrowed the tune) the player's own */
+  function home(t, id){
+    if (t.homes.indexOf(id) >= 0) return id;
+    var me = null; try { me = typeof RRG !== "undefined" && RRG.identity && RRG.identity() || typeof rrgCachedIdentity === "function" && rrgCachedIdentity(); } catch(e){}
+    return me && t.homes.indexOf(me.avatarId) >= 0 ? me.avatarId : t.homes[0];
+  }
   /* one part of a game's own tune, in the map's version where there is one */
   function part(t, scene, map){
-    var l = t.loops[scene]; if (!l || !t.maps || scene === "calm" || t.maps.indexOf(map) < 0) return l;
+    var l = t.loops[scene];
+    if (l && t.homes) return [l[0] + "-" + home(t, map), l[1], l[2]];
+    if (!l || !t.maps || scene === "calm" || t.maps.indexOf(map) < 0) return l;
     return [l[0] + "-" + map, l[1], l[2]];
   }
   /* A loop lies open in memory at about 25 MB: the maps that were raced before make room. */
   function tidy(t, map){
+    if (t.homes && window.TPSfx && TPSfx.letGo){ var h = home(t, map); TPSfx.letGo(t.homes.filter(function(m){ return m !== h; }).map(function(m){ return "hs-" + m; })); return; }
     if (!t.maps || !window.TPSfx || !TPSfx.letGo) return;
     TPSfx.letGo([""].concat(t.maps).filter(function(m){ return m !== (t.maps.indexOf(map) < 0 ? "" : map); }).reduce(function(l, m){ return l.concat(["play", "last"].map(function(s){ return part(t, s, m)[0]; })); }, []));
   }
   function apply(){
-    var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = quiet() ? 0 : volume() * (want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
+    var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = quiet() ? 0 : volume() * (want && want.still ? 0 : want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
     session(!!t && vol > 0 && !document.hidden);
     if (t && t.loops && S && S.bed){
       extraStop();
       var l = part(t, want.scene, want.map) || (want.scene === "calm" ? null : part(t, "play", want.map));
-      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0 });
+      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0, along: !!t.along });
       heardAs = l[0];
     } else {
       if (S && S.bed) S.bed("");

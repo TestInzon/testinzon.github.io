@@ -197,7 +197,7 @@ def limit(x,ceil=.89,ms=4):
     g=np.minimum(1,ceil/(w+1e-9)); q=int(.012*SR); gg=np.concatenate([g[-q:],g,g[:q]]); c=np.cumsum(np.insert(gg,0,0.)); g=(c[2*q:]-c[:-2*q])[:len(p)]/(2*q)
     return np.clip(x*g[:,None],-ceil,ceil)
 def lufs(x):
-    p=TMP+'level.wav'; wav(x,p); o=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',p,'-filter_complex','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
+    p=TMP+f'level-{os.getpid()}.wav'; wav(x,p); o=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',p,'-filter_complex','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',o)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS',o)[-1]),float(re.findall(r'LRA:\s+(-?[\d.]+) LU',o)[-1])
 def wav(x,p):
     w=wave.open(p,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); w.close()

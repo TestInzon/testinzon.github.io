@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.416.0] — 2026-12-26 AEDT — My house has a tune, a show for everything new, and a button for silly poses
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "maybe the my house should have a background music?", "based on the avatar's theme", "when the user purchases something, there can be an animation where it showcases and celebrates the new purchase? with music and all", "and maybe a funny showcase button where the user poses with their new stuff?" **Files:** house-show.js, house-show3d.js, house-show.css (new), house.js, house.html, house3d.js, music.js, sfx.js, settings.html, app-common.js, app.css, shells.js, assets/sfx/hs-*.mp3 (new), music/art/own-house.png (new), tools/house-tune.py, tools/house-bands.py (new), tools/band.py, tools/music-art.py, tests/check-v24160-house.js (new), tests/check-v22380.js, tests/check-v2-scripts.js, tests/check-v23160.js, tests/sounds.json. No Firebase change.
+
+- **One tune, ten bands.** "Home Sweet Shell" (조가비 우리 집) is played by every home its own way, with a small joke of its own in the middle: Koda's snores, Kiki's laughs. All ten are as long and as fast, so when another character comes in, its band goes on at the very note where the last one stopped. Only the home that is shown is fetched. Recorded instruments from free collections that ask for no credit (CC0).
+- **Settings** has My house beside the games and Origin, and any other tune can be picked for it. The switch for music, its volume and the mute button at the top work here too.
+- **A show for whatever was just bought.** It starts once the account has it, never before. The house goes dark, and on the beat the light comes on: a colour bursts out and the character whirls in it (3 s); an accessory turns in the light and drops into place (5 s); the character jumps on a new vehicle, and it ends on a trick (6 s). The dearer, the more paper and light; the hang glider has a choir. One tap or a key ends it. The house's own band plays, then hands back to the tune.
+- **The same purchase can't be made twice** by a second press, and a press right after buying doesn't end the show either. Whoever closes the page in the middle has what they bought.
+- **Strike a pose!** (포즈 잡기): a flash, and the character plays the fool: six poses for everyone, one that only this character would do, and tricks with what it rides. Never the same one twice running.
+- **Less motion** asked for: one still, bright picture. **Without 3D**: the picture of it with light and paper, and the picture itself plays the fool.
+- **tools/band.py** wrote one temporary file under one name, so two tunes made at once measured each other. Each has its own now.
+
 ## 🚀 [2.415.0] — 2026-12-26 AEDT — Stamp the Word's Mountain stands in a whole world
 
 - **Asked by:** the owner, 26 Dec 2026: recreate the scenes with the new

@@ -23,9 +23,9 @@ function page(ls, o){
 }
 
 // 1. The catalogue
-const T = page({}).T, OWN = { showdown: "own-race", stamp: "own-stamp", impostor: "own-hush" }, extras = T.TRACKS.filter(t => t.by);
-check("each game has one tune of its own, Origin none", T.PLACES.every(p => (T.own(p) || {}).id === OWN[p]) && T.PLACES.join() === "showdown,stamp,impostor,origin");
-check("six more to pick from, by Kevin MacLeod, and none of ours carries a name to credit", extras.length === 6 && extras.every(t => t.by === "Kevin MacLeod" && fs.existsSync(path.join(root, t.src))) && T.TRACKS.length === 9 && T.TRACKS.filter(t => t.of).every(t => !t.by && !t.src));
+const T = page({}).T, OWN = { showdown: "own-race", stamp: "own-stamp", impostor: "own-hush", house: "own-house" }, extras = T.TRACKS.filter(t => t.by);
+check("each game has one tune of its own, Origin none", T.PLACES.every(p => (T.own(p) || {}).id === OWN[p]) && T.PLACES.join() === "showdown,stamp,impostor,origin,house");
+check("six more to pick from, by Kevin MacLeod, and none of ours carries a name to credit", extras.length === 6 && extras.every(t => t.by === "Kevin MacLeod" && fs.existsSync(path.join(root, t.src))) && T.TRACKS.length === 10 && T.TRACKS.filter(t => t.of).every(t => !t.by && !t.src));
 check("every title we made, and every mood, in Korean too", T.TRACKS.every(t => /[가-힣]/.test(t.moodKo) && (t.by || /[가-힣]/.test(t.ko))) && page({}, { lang: "ko" }).T.title(T.byId("own-race")) !== T.title(T.byId("own-race")));
 check("every track has its picture", T.TRACKS.every(t => fs.existsSync(path.join(root, t.art))));
 
@@ -34,9 +34,9 @@ check("every track has its picture", T.TRACKS.every(t => fs.existsSync(path.join
 const mp3 = f => { const b = fs.readFileSync(path.join(root, "assets/sfx", f + ".mp3")); let i = b.toString("latin1", 0, 3) === "ID3" ? 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | b[9] & 127) : 0, n = 0, sr = 0;
   for (; i < b.length - 4;){ if (b[i] !== 255 || (b[i + 1] & 224) !== 224){ i++; continue; } const v = b[i + 1] >> 3 & 3, br = (v === 3 ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[b[i + 2] >> 4]; sr = [44100, 48000, 32000][b[i + 2] >> 2 & 3] / (v === 3 ? 1 : 2); n += v === 3 ? 1152 : 576; i += Math.floor((v === 3 ? 144 : 72) * br * 1000 / sr) + (b[i + 2] >> 1 & 1); }
   return { sec: n / sr, size: b.length }; };
-T.TRACKS.filter(t => t.of).forEach(t => Object.keys(t.loops).forEach(k => { const l = t.loops[k], m = mp3(l[0]);
+T.TRACKS.filter(t => t.of).forEach(t => Object.keys(t.loops).forEach(k => (t.homes || [""]).forEach(h => { const l = [t.loops[k][0] + (h && "-" + h)].concat(t.loops[k].slice(1)), m = mp3(l[0]);
   check(l[0] + ": long enough for its loop of " + l[1].toFixed(2) + " s", m.sec >= l[1] + 0.4 && m.sec < l[1] + 1.2, m);
-  check(l[0] + ": light enough for a phone", m.size > 60000 && m.size < 860000, m.size); check(l[0] + ": level between .9 and 1.5", l[2] >= .9 && l[2] <= 1.5); }));
+  check(l[0] + ": light enough for a phone", m.size > 60000 && m.size < 860000, m.size); check(l[0] + ": level between .9 and 1.5", l[2] >= .9 && l[2] <= 1.5); })));
 const total = o => Object.values(T.own(o).loops).reduce((a, l) => a + mp3(l[0]).size, 0);
 check("a whole game's music is lighter than the one track it had (2.7 MB at least)", ["showdown", "stamp", "impostor"].every(o => total(o) < 1500000), ["showdown", "stamp", "impostor"].map(total));
 
@@ -64,7 +64,7 @@ p = page({ tp_acct_musicFor: '{"stamp":"bitquest"}' }); p.T.now({ of: "stamp", s
 
 // 5. The loops' player: the old part goes on until the new one is here, and the new one starts in step
 check("sfx.js keeps playing until the next part has loaded", /if \(on && w && w\.name !== on\.name && !voiceBuf\[clipKey\(w\.name\)\]\)[^\n]*return; \}/.test(sfx));
-check("on a bar means: the old one plays to its bar's end, the new one starts there on its own first beat", /if \(bar\) wait = bar - Math\.max\(0, ctx\.currentTime - old\.t0\) % bar;/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime \+ wait, wait \?/.test(sfx) && /s\.start\(c\.currentTime \+ wait, 0\.2\)/.test(sfx));
+check("on a bar means: the old one plays to its bar's end, the new one starts there on its own first beat", /if \(bar\) wait = bar - Math\.max\(0, ctx\.currentTime - old\.t0\) % bar;/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime \+ wait, wait \?/.test(sfx) && /s\.start\(c\.currentTime \+ wait, 0\.2/.test(sfx));
 
 // 6. The pages say when. The lift is read from the room, so it is the same moment for all and names nobody.
 for (const [f, of] of [["stamp.html", "stamp"], ["fast-victorious.html", "showdown"]]){ const s = read(f), b = s.slice(s.indexOf("// ── Background music (music.js) ──"), s.indexOf("function musicOnLeaveRoom"));
@@ -78,7 +78,7 @@ for (const [f, of] of [["stamp.html", "stamp"], ["fast-victorious.html", "showdo
 const tags = [...org.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]); check("Origin's page asks for no music file", !tags.some(t => /music\.js/.test(t)) && !/music\/[a-z-]+\.mp3/.test(org) && /if \(pick && on && !window\.TPMusic\)/.test(org)); check("and names the version its other files have", /s\.src = "(music\.js\?v=[\d.]+)"/.test(org) && tags.includes(/s\.src = "(music\.js\?v=[\d.]+)"/.exec(org)[1].replace("music.js", "sfx.js")));
 check("under reading it is softer", /soft: true/.test(org) && /want && want\.soft \? SOFT/.test(M) && +/SOFT = ([\d.]+)/.exec(M)[1] < 1);
 
-// 8. Settings: the four activities, one list, every new word in both languages
-check("Settings lists all four, and reads the catalogue", T.PLACES.every(o => set.includes('of: "' + o + '"')) && /TPMusic\.TRACKS/.test(set) && /TPMusic\.choose\(setState\.of/.test(set));
+// 8. Settings: the five places, one list, every new word in both languages
+check("Settings lists all five, and reads the catalogue", T.PLACES.every(o => set.includes('of: "' + o + '"')) && /TPMusic\.TRACKS/.test(set) && /TPMusic\.choose\(setState\.of/.test(set));
 for (const k of ["set.musicNote", "set.musicFor", "set.ownMusic", "set.noMusic", "set.noMusicSub", "set.trackSaved", "set.yours"]) check(k + " has English and Korean", new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app));
 console.log(`check-v22380: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
