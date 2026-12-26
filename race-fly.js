@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.424.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.424.0';
-import { loadWorld, wind } from './race-world.js?v=2.424.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.425.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.425.0';
+import { loadWorld, wind } from './race-world.js?v=2.425.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -115,13 +115,14 @@ async function makeWorld(S, T, lite, alive) {
   mid.set((X[0] + X[1]) / 2, mid.y / n, (X[2] + X[3]) / 2); W.half = [(X[1] - X[0]) / 2 + H + 3, (X[3] - X[2]) / 2 + H + 3]; W.out = Math.hypot(...W.half);
   W.heart = path ? new THREE.Vector3(path.heart[0], 0, path.heart[1]) : mid.clone(); if (path && path.river) for (const p of path.river) way.push(p);
   clearOf = (x, z, gap = 0) => { let d = 1e9; for (const p of way) d = Math.min(d, Math.hypot(p[0] - mid.x - x, p[1] - mid.z - z)); return Math.min(d - H, Z.grand ? Math.hypot(W.heart.x - mid.x - x, W.heart.z - mid.z - z) - Z.big + 12 : 1e9); };
+  if (land && T.over) { const g = T.over(path.heart, land.height, lite); scene.add(g); own.push(g, g.geometry, g.material); W.move = g.userData.tick; }   // what flies round the whole map
   if (land && land.sway) { const g = land.sway((x, z) => !road.people.some(p => Math.hypot(p[0] - x, p[1] - z) < 2.4)); scene.add(g); own.push(g); }
   if (!land) { const g = new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: Z.base[0] }), q = new THREE.Mesh(g, m); q.position.set(mid.x, Math.min(Z.base[1], low - 0.4), mid.z); scene.add(q); own.push(g, m); }
   if (T.id !== 'city') { // the sun's shadows, laid once: nothing here moves but the cars, which bring their own
     const w = Math.max(...W.half) + 20, c = sun.shadow.camera, d = new THREE.Vector3(...L.at).normalize(); sun.position.copy(mid).addScaledVector(d, 170); sun.target.position.copy(mid); scene.add(sun.target); c.left = c.bottom = -w; c.right = c.top = w; c.near = 20; c.far = 330;
     sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.normalBias = lite ? 0.4 : 0.25; sun.shadow.bias = -0.0006; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; own.push(sun.shadow); }
   await rest(); if (!alive()) { W.dispose(); return null; }
-  { const lit = paint(), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1, !!land); if (!l.length) return g; g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); W.move = t => { a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
+  { const lit = paint(), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1, !!land); if (!l.length) return g; g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); const was = W.move; W.move = t => { if (was) was(t); a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
     if (!land) part(Z.round, mid); if (Z.grand) { const g = part(Z.grand, W.heart), room = Math.min(...way.map(p => Math.hypot(p[0] - W.heart.x, p[1] - W.heart.z))) - H - 2; g.scale.setScalar(clamp(room / Z.big, 0.4, 1)); W.heartRoom = room; }
     if (path && path.river && !land) { const p = path.river, y = Z.deep || Math.max(Z.base[1] + 0.12, -3.32), pos = []; for (let i = 0; i + 1 < p.length; i++) { const q = [p[i], p[i + 1]].map((c, j) => { const a = p[Math.max(0, i + j - 1)], b = p[Math.min(p.length - 1, i + j + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 4.6 + Math.sin((i + j) * 0.5) * 0.7; return [[c[0] - (b[1] - a[1]) / m * w, y, c[1] + (b[0] - a[0]) / m * w], [c[0] + (b[1] - a[1]) / m * w, y, c[1] - (b[0] - a[0]) / m * w]]; }); pos.push(...q[0][0], ...q[1][0], ...q[0][1], ...q[1][0], ...q[1][1], ...q[0][1]); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); all.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: Z.river, side: THREE.DoubleSide }))); }

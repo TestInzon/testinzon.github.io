@@ -3,10 +3,15 @@
    white at the top (the owner, 25 Dec 2026: "nice fading from green to a white
    capped top", "with a river flowing through it"). way: 0 is the foot, 1 the top.
    Wherever the river passes, it leaps over the path as a waterfall, and the riders go behind it (26 Dec 2026). */
-import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.424.0';
+import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.425.0';
 
+import { thing } from '../race-world.js?v=2.425.0';
+import { bird, circling } from '../race-life.js?v=2.425.0';
+
+/* the only animals up here are white doves (the owner, 26 Dec 2026); without the world's files a plainer one */
+const dove = () => (thing('dove') || bird('#ffffff', '#ffffff', '#f4f7fb', 1.1)).clone(), sitting = () => (thing('dovesit') || bird('#ffffff', '#ffffff', '#f4f7fb', 0.4)).clone();
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
-const grand = await import('../mountain3d.js?v=2.424.0').catch(() => null);
+const grand = await import('../mountain3d.js?v=2.425.0').catch(() => null);
 
 const C = h => new THREE.Color(h), LOW = [C('#3f7a30'), C('#5f9f40'), C('#8cbc54')], TOP = [new THREE.Color(0.80, 0.90, 0.98), new THREE.Color(0.95, 0.99, 1.03), new THREE.Color(1.08, 1.09, 1.1)], t0 = new THREE.Color(), t1 = new THREE.Color();
 const soft = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, white = h => soft(h, 0.56, 0.96);
@@ -29,7 +34,14 @@ export default {
     for (let i = 0; i < n; i++) { let kind = kinds[(i + first) % 4]; const s = a + (i + 0.5) * (b - a) / n; if (kind === 'fall' && (s < 30 || s > c.len - 34)) kind = 'hump'; l.push(kind === 'fall' ? { kind, s, half: 5 } : kind === 'split' ? { kind, s, half: 21, gap: 6, high: 3.2 } : kind === 'tunnel' ? { kind, s, half: 8 } : { kind, s, half: 4, high: 0.9 }); }
     return l;
   }, { plan: { kinds: ['split', 'tunnel', 'hump'], make: { fall: { half: 5 }, split: { half: 21, gap: 6, high: 3.2 }, tunnel: { half: 8 }, hump: { half: 4, high: 0.9 } } } }),
-  /* blossoms and light in the air; no beasts and no birds up here, but trees full of fruit */
+  /* blossoms and light in the air, trees full of fruit, and of all animals only white doves: across the road, on the grass and round the mountain */
+  kinds: { dove: { make: sitting, move: 'graze' } },
+  flyers: [{ make: dove, wings: true, n: 9, flock: 3, speed: 5.2, y: 4.8, z: 3.5, size: 0.95, loose: true }],
+  /* seen from the air they go round the mountain in threes, always clear of its slope */
+  over([hx, hz], high, lite) {
+    const n = lite ? 9 : 18, ring = Array.from({ length: n / 3 }, (_, g) => { const y = 24 + (g * 17) % 58, top = r => { let m = 0; for (let k = 0; k < 24; k++) m = Math.max(m, high(hx + Math.cos(k * TAU / 24) * r, hz + Math.sin(k * TAU / 24) * r)); return m; }; let r = 16; while (r < 170 && top(r) > y - 9) r += 3; return [y, r + 6]; });
+    return circling(dove, n, i => { const [y, r] = ring[Math.floor(i / 3)]; return [hx, y + (i % 3) * 1.3, hz, r + (i % 3) * 1.6]; }, 2);
+  },
   air: { n: 54, colors: ['#ffffff', '#ffe9f2', '#fff3c4', '#ffffff'], size: 0.2, wind: [1.1, 0.55], opacity: 0.9 },
   piece(L, c) {
     const { a, b, H, at, way } = c, bed = s => { let k = 0; for (const m of c.marks) if (m.kind === 'fall') k = Math.max(k, c.bump(s, m.s, 1.6, 4.2)); return k; };
@@ -44,6 +56,7 @@ export default {
       for (let i = 0; i < N; i++) stand(tree, i, 1, i < 9 ? 3.6 : 7, i < 9 ? 11 : 23, 1.75, 0.75, 1.1); for (let i = 0; i < N * 0.6; i++) stand(tree, i + 40, 0, 6.5, 19, 1.75, 0.6, 0.9);
       for (let i = 0; i < N * 0.9; i++) stand('bush', i + 70, i % 3 ? 1 : 0, 2.2, 14, 0.9, 0.6, 1.05); for (let i = 0; i < 6; i++) stand(i % 2 ? 'rock' : 'rock1', i + 120, i % 2, 2.4, 13, 0.8, 0.4, 0.9, 0.12); }
     for (let i = 0; i < 16; i++) { const [s, l, y] = spot(i + 160, i % 3, 1.3, 5), h = way(s); if (open(s)) c.kit('flowers' + (h > 0.72 ? 2 : i % 4), s, l, y, i, 1.1 + rnd(i) * 0.6); }
+    if (!c.map) for (let q = 0; q < 1; q++) { const s0 = a + 5 + rnd(a + 71) * (b - a - 10), l0 = -H - 2.6 - rnd(a + 73) * 1.2; if (rnd(a + 77) < 0.75 && clear(s0) && !c.near(s0, 'tunnel', 5) && !c.near(s0, 'fall', 7)) for (let i = 0; i < 4; i++) { const s = s0 + (rnd(a + i * 7) - 0.5) * 3.4, l = l0 - rnd(a + i * 11 + 3) * 1.6; if (c.fits(s, l, 0.4)) c.live('dove', s, l, land(s, -l - H, 1) - 0.02, rnd(a + i * 5) * TAU, 1.35); } }
     if (last && top >= a && top < b) { // the end of the road up: the tree
       const t = grand.tree({ mini: true }), l = -H - 3.6; at(top, l, land(top, 3.6, 1) - 0.1, t.position); t.rotation.y = c.turned(top); c.g.add(t); t.traverse(m => { if (m.geometry) c.own(m.geometry), c.own(m.material); }); if (t.tick) c.ticks(t.tick);
       for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, r = 3 + rnd(i) * 2.5, s = top + Math.cos(q) * r * 1.6, d = 4 + Math.sin(q) * r * 0.7; if (d > 1.5) c.kit('flowers' + i % 4, s, -H - d, land(s, d, 1), i, 1.6); } }
@@ -59,6 +72,7 @@ export default {
     return worldPlace(o, 'mountain', { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e4f3f7'], [1, '#e9f4f0']], haze: '#dcebee', road: ROAD, light: { from: [9, 14, 12], sky: '#f2faff', ground: '#9fb98f', amb: 1.45, key: '#fff1d8', keyK: 2.2 } }, (L, g, w) => {
       for (let i = 0; i < (o.lite ? 22 : 46); i++) { const k = i % 2 ? 1 : -1; w.kit(i % 9 === 4 ? 'fir' : FRUITS[i % 4], k * (20 + rnd(i) * 26), -30 + rnd(i + 60) * 36, 0.85 + rnd(i + 30) * 0.5, i); }
       for (let i = 0; i < (o.lite ? 34 : 60); i++) { const k = i % 2 ? 1 : -1, x = k * (16 + rnd(i + 200) * 12), z = -20 + rnd(i + 260) * 30; if (i % 3) w.kit('flowers' + i % 4, x, z, 1.4, i); else w.kit(i % 2 ? 'bush' : 'rock1', x, z, 0.5 + rnd(i) * 0.4, i); }
+      const up = circling(dove, o.lite ? 6 : 9, i => [(Math.floor(i / 3) - 1) * 9, 9.5 + Math.floor(i / 3) * 2.2 + (i % 3) * 0.7, -30 - Math.floor(i / 3) * 5, 11 + (i % 3) * 1.1], 1.25); g.add(up); return up.userData.tick;
     });
   }
 };

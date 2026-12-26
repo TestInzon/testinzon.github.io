@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.425.0] — 2026-12-26 AEDT — White doves on the Mountain, and no other animal
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the only animals allowed in the mountain map are white birds (like doves)". **Files:** race-life.js, race-fly.js, race-tracks/mountain.js, assets/worlds/kit.bin (two doves made in Blender), assets/tracks/mountain*, tests/check-v23980-worlds.js. No Firebase change.
+
+- **Doves:** they cross the road in threes, sit in the grass beside it, fly round the mountain in the preview and the flight, and circle over the start line. Their wings beat and glide by themselves.
+- **Nobody else:** no other animal lives up there; a check looks at everything the Mountain puts into its valley, beside its road and into the air, and measures that the birds stay clear of the slope and of each other.
+- **Same as before:** the sound of the place still has no animal in it, the road, its length and the speed of every racer.
+
 ## 🐛 [2.424.0] — 2026-12-26 AEDT — A lobby no longer freezes when a round has just ended
 
 - **Asked by:** the owner, 26 Dec 2026: "nothing on the screen is interactive", with a
