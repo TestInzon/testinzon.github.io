@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.420.0] — 2026-12-26 AEDT — No thin line beside the tip any more
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). Seen on Test right after v2.418.0. **Files:** tips.css. No Firebase change.
+
+- On a computer the tip under a game's opening was placed by half of its own width, which can end between two pixels: a faint thin line stood at its right end. It now fills the bar and only its words are centred.
+
 ## 🐛 [2.419.0] — 2026-12-26 AEDT — The purchase show fills the whole window on computers
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while buying a hang glider on Test. **Files:** house-show.css, tests/check-v24160-house.js. No Firebase change.

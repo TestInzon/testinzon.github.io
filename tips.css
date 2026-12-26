@@ -19,8 +19,8 @@
 @media (hover:hover){ .tip button:hover, .tip-never:hover{ color:#fff; } }
 /* wide: everything in one row, in the middle of the bar */
 @media (min-width:760px){
-  .tip{ left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 24px); grid-template-columns:44px minmax(0, max-content) auto; gap:4px; padding-left:0; padding-right:0; } .tip-never{ grid-column:auto; min-height:44px; }
-  .tip[data-game="stamp"]{ max-width:calc(100vw - 260px); }   /* between Cancel and Skip */
+  .tip{ grid-template-columns:44px minmax(0, max-content) auto; justify-content:center; gap:4px; } .tip-never{ grid-column:auto; min-height:44px; }
+  .tip[data-game="stamp"]{ left:130px; right:130px; }   /* between Cancel and Skip */
 }
 /* the films give it room */
 @media (max-width:759.98px){ .tip[data-game="stamp"]{ bottom:var(--scb, 44px); padding-bottom:0; } }
