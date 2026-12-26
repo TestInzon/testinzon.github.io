@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.562.0] — 27 December 2026 AEDT — "Send away" keeps its colour, and a note isn't interrupted
+
+- **Send away / Stay**: under a mouse the chosen button turned blue like any other (the pages' own hover colour). It keeps its orange or
+  green now, before and after the press. Found while playing the new round on Test.
+- **A last note** goes on under the writer's hands: the clue's box no longer takes the keyboard away while somebody writes their note.
+- **Checks:** tests/still-round.mjs presses both answers with a real mouse and compares the colours.
+
 ## 🐛 [2.561.0] — 2026-12-27 AEDT — Nothing stands before your character in the show for something new
 
 - **Seen in our own pictures:** since every home has a garden (v2.556.0), a post, a sign or a flower

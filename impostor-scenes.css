@@ -73,7 +73,9 @@ html.i3-stand #stageRoot[data-stage] .i3-win{ height:min(56vh, 118vw); } html.i3
 .imp-decide{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 auto 14px; max-width:560px; } .imp-decide.hidden{ display:none; }
 html body.imp-page.gs.game-page #stageMain .imp-decide button{ display:flex; align-items:center; justify-content:center; gap:12px; min-height:84px; margin:0; padding:10px 12px; border-radius:22px; border:3px solid transparent; font-size:1.25rem; font-weight:800; line-height:1.15; opacity:1; transition:transform .16s cubic-bezier(.2,.9,.3,1.2), box-shadow .16s ease; }
 html body.imp-page.gs.game-page #stageMain .imp-decide button svg{ flex:none; width:38px; height:38px; }
-html body.imp-page.gs.game-page #stageMain .imp-decide .imp-send{ background:#FFB347; color:#2A1405; } html body.imp-page.gs.game-page #stageMain .imp-decide .imp-stay{ background:#5FDCCB; color:#063C3D; }
+/* under a mouse, too: the pages' own hover colour is blue, and then a chosen "Send away" looked like any other button */
+html body.imp-page.gs.game-page #stageMain .imp-decide .imp-send, html body.imp-page.gs.game-page #stageMain .imp-decide .imp-send:is(:hover, :active, :focus){ background:#FFB347 !important; color:#2A1405 !important; } html body.imp-page.gs.game-page #stageMain .imp-decide .imp-stay, html body.imp-page.gs.game-page #stageMain .imp-decide .imp-stay:is(:hover, :active, :focus){ background:#5FDCCB !important; color:#063C3D !important; }
+@media (hover:hover){ html body.imp-page.gs.game-page #stageMain .imp-decide button:hover{ filter:brightness(1.06); } }
 html body.imp-page.gs.game-page #stageMain .imp-decide button.picked{ transform:scale(1.03); border-color:#FFF; box-shadow:0 0 0 4px #16203F, 0 10px 26px rgba(10,16,48,.35); }
 #impStandDoneRow{ justify-content:center; margin-bottom:12px; } #impStandSeats{ justify-content:center; }
 @media (max-width:420px){ .imp-decide{ gap:9px; } html body.imp-page.gs.game-page #stageMain .imp-decide button{ min-height:72px; padding:8px 6px; gap:7px; font-size:1.1rem; } html body.imp-page.gs.game-page #stageMain .imp-decide button svg{ width:26px; height:26px; } }

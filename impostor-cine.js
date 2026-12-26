@@ -716,7 +716,7 @@
     setTimeout(function(){
       if (!impState.room || !impCanWrite(impState.room)) return;
       sfx("confirm"); again(document.getElementById("impClueRow"), "cine-spot");
-      if (impIsDesktop() && !now) document.getElementById("impClueInput").focus({ preventScroll: true });
+      if (impIsDesktop() && !now && (document.activeElement || {}).id !== "impNoteInput") document.getElementById("impClueInput").focus({ preventScroll: true });
     }, ms);
   }
   function reset(keep){
