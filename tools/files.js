@@ -1,0 +1,55 @@
+// tools/files.js: the list of the site's files (files.json), which sw.js goes by, and the switch for it.
+//   node tools/files.js            writes files.json anew. Goes with every release, after its numbers have been raised.
+//   node tools/files.js check      says whether it is right (exit 1 if not) and writes nothing
+//   node tools/files.js on         the files are kept on people's devices
+//   node tools/files.js idle       nothing is kept or answered, the worker only sleeps
+//   node tools/files.js off        THE WAY OUT: every device throws the kept files and the worker away, at the next page it
+//                                  opens. Push it like any release. Then "on" and another push bring it back.
+//   node tools/files.js size       how much there is, by folder
+// A line is "path": "<sum of the content, 8 letters><size in base 36>". A script's, style's or page's sum is taken with its ?v=
+// numbers left out, so raising them changes nothing. A "-" before the size: not part of "Download everything" (nobody but
+// the owner opens it, or no page asks for it).
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), cp = require("child_process");
+const root = process.env.TP_ROOT || path.join(__dirname, ".."), at = f => path.join(root, f), read = f => fs.readFileSync(at(f), "utf8");
+const KINDS = /\.(html|js|css|json|webmanifest|svg|png|webp|ico|mp3|gz|glb|v3d|w3d|p3d|bin|thing|room)$/, CODE = /\.(html|js|css|json|webmanifest)$/;
+const NOT = /^(tests|tools|docs)\/|^(sw|release)\.js$|^(files|testing|database\.rules)\.json$|(^|\/)\./;
+const LEFT = /^(avatars\/[a-z]+\.png|assets\/logo-(full|icon)\.png|assets\/icons\/.*\.png|admin\.(html|js)|busy\.html|showdown\.html|translations\.json)$/;
+const VN = /\?v=\d+\.\d+\.\d+/g;
+
+function names(){ return cp.execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, maxBuffer: 1 << 26 }).toString().split("\0").filter(f => f && KINDS.test(f) && !NOT.test(f) && fs.existsSync(at(f))).filter((f, i, a) => a.indexOf(f) === i).sort(); }
+function line(f){
+  let b = fs.readFileSync(at(f)); const n = b.length; if (CODE.test(f)) b = Buffer.from(b.toString("utf8").replace(VN, "?v="));
+  return crypto.createHash("sha256").update(b).digest().subarray(0, 6).toString("base64").replace(/\+/g, "-").replace(/\//g, "_") + (LEFT.test(f) ? "-" : "") + n.toString(36);
+}
+function release(){ const m = /\?v=(\d+\.\d+\.\d+)/.exec(read("release.js")); return m ? m[1] : ""; }
+function make(){ const l = names(); return '{"v":"' + release() + '","f":{\n' + l.map(f => JSON.stringify(f) + ":" + JSON.stringify(line(f))).join(",\n") + "\n}}\n"; }
+function mode(){ return (/files:\s*"(\w+)"/.exec(read("release.js")) || [])[1]; }
+
+// ── the switch ──
+const GONE = `/* sw.js, switched off (node tools/files.js off): whoever still has the worker gets this one in its place. It throws the
+   kept files away and removes itself. Leave it here: a missing sw.js would leave the old worker on people's devices. */
+self.addEventListener("install", function(e){ e.waitUntil(self.skipWaiting()); });
+self.addEventListener("activate", function(e){
+  e.waitUntil(Promise.all(["tp-files", "tp-files-meta"].map(function(k){ return caches.delete(k); })).catch(function(){}).then(function(){
+    var here = new URL("./", self.location.href).href;   // the browser keeps a page for ten minutes: these are asked for anew
+    return Promise.all(["", "index.html", "home.html"].map(function(p){ return fetch(here + p, { cache: "reload" }).catch(function(){}); }));
+  }).then(function(){ return self.registration.unregister(); }));
+});
+`;
+function turn(to){
+  fs.writeFileSync(at("release.js"), read("release.js").replace(/files:\s*"\w+"/, 'files: "' + to + '"'));
+  const on = to !== "off", sw = read("sw.js"), off = !/skipWaiting[\s\S]*addEventListener\("fetch"/.test(sw);
+  if (!on && !off){ fs.writeFileSync(at("tools/sw-kept.js"), sw); fs.writeFileSync(at("sw.js"), GONE); }
+  if (on && off){ fs.writeFileSync(at("sw.js"), read("tools/sw-kept.js")); fs.unlinkSync(at("tools/sw-kept.js")); }
+  fs.writeFileSync(at("device.js"), read("device.js").replace(/, ON = (true|false);/, ", ON = " + on + ";"));
+}
+module.exports = { make, names, line, release, mode, GONE, root };
+if (require.main === module){
+  const what = process.argv[2] || "";
+  if (/^(on|idle|off)$/.test(what)) turn(what);
+  if (what === "size"){ const by = {}; let all = 0, n = 0; const l = names(), has = new Set(l); l.forEach(f => { const s = line(f), k = f.includes("/") ? f.split("/")[0] : "pages and scripts", b = parseInt(s.replace(/^.{8}-?/, ""), 36); if (s[8] === "-" || has.has(f + ".gz")) return; by[k] = (by[k] || 0) + b; all += b; n++; }); Object.keys(by).sort((a, b) => by[b] - by[a]).forEach(k => console.log((by[k] / 1e6).toFixed(1).padStart(7) + " MB  " + k)); console.log((all / 1e6).toFixed(1).padStart(7) + " MB  in " + n + " files"); process.exit(0); }
+  const now = make(), was = fs.existsSync(at("files.json")) ? read("files.json") : "";
+  if (what === "check"){ console.log(now === was ? "files.json is right" : "files.json is OLD: node tools/files.js"); process.exit(now === was ? 0 : 1); }
+  if (now !== was) fs.writeFileSync(at("files.json"), now);
+  console.log((now === was ? "files.json was right" : "files.json written") + ", " + (now.match(/\n/g).length - 2) + " files, release " + release() + ", files are " + mode());
+}

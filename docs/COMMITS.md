@@ -67,3 +67,4 @@ Commits already on GitHub stay as they are: rewriting them would break every cop
 
 - `git config commit.template .gitmessage` once in a new copy: the parts then stand ready in the editor.
 - `node tests/check-commits.js` looks at the commits that aren't on GitHub yet, and `sh tests/run-all.sh` does the same. `node tests/check-commits.js message.txt` looks at a message before it is a commit.
+- `node tools/files.js` after the numbers are raised: it writes files.json, the list by which the site's files stay on people's devices (sw.js). `tests/check-v2-files.js` does it for you while the changes aren't committed yet, and fails when a commit holds an old list.

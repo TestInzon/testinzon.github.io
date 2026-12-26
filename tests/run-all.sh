@@ -56,6 +56,8 @@ wait
 # every vehicle on every track, as everybody sees it, and fair; the moving preview of a track, after every way to switch to it
 # the big timer: there, whole, right and clear of every button in each moment with a time limit
 ( one node tests/timer.mjs; one node tests/previews.mjs; one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
+# the files that stay on the device: a release while pages stand open, a slow line, a full device, and the switch that takes it all off again
+( one node tests/files.mjs ) &
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
 ( one node tests/house-light.mjs ) &

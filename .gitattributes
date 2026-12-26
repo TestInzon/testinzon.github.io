@@ -1,0 +1,2 @@
+# the list is written by a tool (tools/files.js): two releases never quarrel over it, tests/check-v2-files.js writes it anew
+files.json merge=union -diff

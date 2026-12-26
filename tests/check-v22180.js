@@ -11,7 +11,7 @@ const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const OLD = /k[o0]ki|코키|\\ucf54\\ud0a4|&#53076;&#53412;|&#xcf54;&#xd0a4;/gi, AS_KEY = /^(?:'koki'|"koki"|[ {,]koki(?:\(T\)|:))$/;
 const files = []; (function walk(d){ for (const e of fs.readdirSync(path.join(root, d), { withFileTypes: true })){ const f = d ? d + "/" + e.name : e.name;
   if (e.isDirectory()){ if (![".git", "tests", "node_modules", "vendor"].includes(e.name)) walk(f); }
-  else if (/\.(html|js|mjs|css|json|webmanifest|svg|txt|srt|vtt|md)$/i.test(e.name) && e.name !== "CHANGELOG.md") files.push(f); } })("");
+  else if (/\.(html|js|mjs|css|json|webmanifest|svg|txt|srt|vtt|md)$/i.test(e.name) && !/^(CHANGELOG\.md|files\.json)$/.test(e.name)) files.push(f); } })("");   // files.json: a list of file names and sums
 const old = f => { const s = read(f), bad = []; for (const m of s.matchAll(OLD)){ const at = m.index, near = s.slice(at - 1, at + 8);
   const key = m[0] === "koki" && [near.slice(0, 6), near.slice(0, 8), near.slice(0, 9)].some(x => AS_KEY.test(x)); if (!key) bad.push(s.slice(Math.max(0, at - 30), at + 30).replace(/\s+/g, " ")); } return bad; };
 for (const f of files){ const b = old(f); check(f + " still has the cockatoo's old name: " + b.join(" | "), !b.length); }

@@ -8,9 +8,9 @@
      set-up, lobby  what the round, the results and the podium need (at the foot of this file)
    How it behaves
    · It only puts files into the browser's own store. The pages ask for them as they always did, under the
-     same address, so a file is used and not fetched twice. GitHub Pages lets browsers keep a file for ten
-     minutes and then only asks whether it is still the same one. There is no service worker: nobody can be
-     left with an old version of the site.
+     same address, so a file is used and not fetched twice. Where the worker is in (sw.js, device.js) the
+     file stays on the device until a release changes it; elsewhere the browser keeps it for ten minutes and
+     then asks whether it is still the same one.
    · One queue, in order: small files up to four at a time, big ones one by one. It waits while somebody
      taps, types or scrolls, while the page is still loading or hidden, and through every count and round.
    · Nothing at all with the browser's data saver on, or on a 2G line. On mobile data or a slow line, Home
@@ -229,6 +229,6 @@
   }, 700);
 
   /* ready: everything for the room as it stands has been asked for, and has come */
-  window.TPAhead = { ready: function(){ return !going && !jobs.length && (!mine || !!seen && seen === stood && still(1200)); }, inGame: function(){ return !!mine; }, add: add, game: game, quiet: quiet, allowed: allowed, thrifty: thrifty, GAMES: GAMES, ENGINE: ENGINE, backdrop: backdrop, hears: hears, page: page,
+  window.TPAhead = { ready: function(){ return !going && !jobs.length && (!mine || !!seen && seen === stood && still(1200)); }, inGame: function(){ return !!mine; }, add: add, game: game, quiet: quiet, playing: playing, allowed: allowed, thrifty: thrifty, GAMES: GAMES, ENGINE: ENGINE, backdrop: backdrop, hears: hears, page: page,
     state: function(){ return { waiting: jobs.length, going: going, slow: slow, got: log.slice() }; } };
 })();

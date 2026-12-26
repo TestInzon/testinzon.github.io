@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.566.0] — 2026-12-27 AEDT — A sleeping worker, and the switch that takes it off again
+
+- **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of
+  separate webpages?" This is the first step, and it changes nothing a player sees yet.
+- **Why asleep:** what stays on people's devices is hard to take back, so the way out goes first. sw.js is let in by device.js
+  on every page, but release.js says `files: "idle"`: it keeps nothing and answers nothing.
+- **The way out:** `node tools/files.js off` and a push. The next release here does just that, to see it gone on Test, and only then
+  is it switched on.
+- **files.json** lists the site's files with a short sum of their content; it goes with every release. `tests/check-v2-files.js`
+  writes it anew while a change isn't committed yet, and fails when a commit holds an old one.
+- Rehearsed on a private copy with made-up releases (tests/files.mjs): a release while a lobby stands open, three tabs, a line too
+  slow to answer, a forgotten or broken list, a site half laid out, a full device, cleared storage, a browser without workers, no line.
+- No Firebase change. Revert point: v2.565.0.
+
 ## 🧪 [2.565.0] — 2026-12-27 AEDT — Nothing goes through anything: one check for all of it, and what it found
 
 - **Asked by:** the owner, 26 Dec 2026, of a foot in the cloud rug: "How can we

@@ -52,6 +52,7 @@ pages.forEach(f => {
 // ── nothing keeps old pages on a phone ──
 files.filter(f => /\.(js|html)$/.test(f)).forEach(f => {
   const s = read(f).replace(/^\s*\/\/.*$/gm, "");
+  if (/^(sw|device)\.js$/.test(f)) return;   // these two alone, and how nobody is left with an old page: tests/check-v2-files.js, tests/files.mjs
   check(f + ": no service worker, no page store", !/serviceWorker\s*\.\s*register|\bcaches\s*\.\s*open|["']serviceWorker["']/.test(s));
 });
 

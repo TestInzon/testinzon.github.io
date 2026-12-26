@@ -9,9 +9,9 @@
 //   · tints the phone's status bar like the page under it;
 //   · opened from the home screen: stops the music when the person leaves,
 //     as an app does (a browser tab may go on playing).
-// There is NO service worker, on purpose. Phones no longer need one to
-// install, and one that kept pages would leave old ones on people's phones
-// after an update. Do not add one that stores anything: tests/check-v22050.js.
+// The service worker (sw.js, let in by device.js) has nothing to do with
+// installing: phones no longer need one for that. What it may keep and how
+// nobody is left with an old page stands there; tests/check-v2-files.js.
 //
 // Test and Live: what gets installed opens the site it was installed from,
 // because the manifest holds no address at all. The one from Test is called
