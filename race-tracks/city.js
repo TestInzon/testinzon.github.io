@@ -1,8 +1,8 @@
 /* race-tracks/city.js: a road high above a city at night. Neon along the kerbs,
    towers whose windows light up, trains, long bridges on cables, people waving
    from the footbridges. No real buildings, no names on the signs. */
-import { THREE, P, merge, glow, rnd, clamp, lerp, HP, TAU, C, tex, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.449.0';
-import { FOLKS } from '../race-life.js?v=2.449.0';
+import { THREE, P, merge, glow, rnd, clamp, lerp, HP, TAU, C, tex, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.450.0';
+import { FOLKS } from '../race-life.js?v=2.450.0';
 const NEON = ['#ff4fa3', '#35e0ff', '#ffd23f', '#8b6bff', '#4dffa6'], WALL = ['#2b2f58', '#33285c', '#223a5e', '#3b2a55', '#263260'], deep = f => clamp(f / 0.6, 0, 1);
 /* walls full of windows, warm and cool; a few change now and then */
 const W = 128, Hh = 256; let wall = [];

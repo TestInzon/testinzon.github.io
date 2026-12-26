@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.450.0] — 2026-12-26 AEDT — The Blossom valley on its earth path, with the whole valley around it
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("they can ride on the ground itself based on the theme", "this is a whole world somehow", "cherry blossom petals flying across the screen"; yes to the other five on 26 Dec). **Files:** race-tracks/blossom.js, race-road.js, race-world.js, race-fly.js, assets/worlds/blossom*, assets/worlds/kit-blossom*, assets/tracks/blossom*. No Firebase change.
+
+- **The road** is an earth path with fallen petals, between posts and painted stones. No asphalt, no kerbs.
+- **The valley:** a palace in its walled court, two villages with tiled roofs, a pavilion by the river, rice in steps, yellow rape in flower, red pines, green mountains one behind the other. In the preview, the flight, the race and behind the start line.
+- **Made anew in Blender:** the cherry trees, the houses with lifted eaves, the covered ways over the road, and rabbits, foxes, badgers and mice in hanbok.
+- **Every track with a river:** a curtain of earth hung from the road's edge down to the water beside each bridge in the preview. It is gone; the river runs through under the bridge.
+- **Same as before:** the outline, the length, the lanes and the speed of every racer.
+
 ## 🚀 [2.449.0] — 2026-12-26 AEDT — The bell only ever sounds cheerful
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the bell sound sometimes plays a minor note, can we make sure only cheerful sound" **Files:** sfx.js, music.js, assets/sfx/k-bell-in.mp3, k-bell-out.mp3 (new, for k-hello and k-bye), tools/kenney-sounds.py, tests/check-v2-cheerful.js, tests/bell.mjs, check-v23180, check-v24100, tests/sounds.json. No Firebase change.

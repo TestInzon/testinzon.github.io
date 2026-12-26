@@ -21,8 +21,8 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
-import { makeLife } from './race-life.js?v=2.449.0';
-import { soil, tufts, thing, wind } from './race-world.js?v=2.449.0';
+import { makeLife } from './race-life.js?v=2.450.0';
+import { soil, tufts, thing, wind } from './race-world.js?v=2.450.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -114,7 +114,8 @@ export function makeRoad(o) {
     const spot = (s, d, out) => { at(s, sg * (H + d), d <= 0 ? -0.03 : high(s, d), out); return out; };
     for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const s = a + (b - a) * i / n, d = ds[j], o = i * m + j; spot(s, d, p).toArray(pos, o * 3); spot(s + 0.5, d, q); spot(s - 0.5, d, r); q.sub(r); const e = Math.min(0.5, 0.2 + d * 0.1); spot(s, d + e, r); const y = r.clone(); if (d > 0.01) { spot(s, Math.max(0.01, d - e), r); y.sub(r); } else y.sub(p); q.cross(y).normalize(); if (q.y < 0) q.negate(); if (!isFinite(q.y) || q.y < 0.02) q.set(0, 1, 0); q.toArray(nor, o * 3);
       if (W0) { const u = W0.uv(p.x, p.z); tx[o * 2] = u[0]; tx[o * 2 + 1] = u[1]; } else k.set(hue(s, d, p)).toArray(col, o * 3);
-      if (i < n && j < m - 1) { const z = o + m; if (f) ix.push(o, z, o + 1, o + 1, z, z + 1); else ix.push(o, o + 1, z, z, o + 1, z + 1); } }
+      if (i < n && j < m - 1 && !(W0 && j && c.near(s, 'bridge', -0.4) && c.near(s + (b - a) / n, 'bridge', -0.4))) { const z = o + m;   // no verge beside a bridge: it hung down to the water like a curtain
+        if (f) ix.push(o, z, o + 1, o + 1, z, z + 1); else ix.push(o, o + 1, z, z, o + 1, z + 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (tx) g.setAttribute('uv', new THREE.BufferAttribute(tx, 2)); else g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(ix); add(g, earth);
   }
   const T = new THREE.Vector3(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), E2 = new THREE.Quaternion(), ONE = [1, 1, 1];

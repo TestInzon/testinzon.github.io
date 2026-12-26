@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.449.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.449.0';
-import { loadWorld, wind } from './race-world.js?v=2.449.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.450.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.450.0';
+import { loadWorld, wind } from './race-world.js?v=2.450.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -77,11 +77,7 @@ const PLACES = {
     for (let i = 0; i < 12; i++) P(L, cyl, '#8f95e0', [0, -9 + 1.7 + i * 3.4, 0], undefined, [2.1 - i * 0.13, 3.4, 2.1 - i * 0.13]); P(S, ball, '#ff7ac2', [0, 24, 0], undefined, [4.6, 3.4, 4.6]); P(S, cyl, '#8fe9ff', [0, 21.6, 0], undefined, [5, 0.5, 5]); P(S, cyl, '#ffd23f', [0, 26.4, 0], undefined, [4, 0.5, 4]); P(L, cone, '#c9ceff', [0, 35, 0], undefined, [0.8, 12, 0.8]); P(S, ball, '#ff5b5b', [0, 41.2, 0], undefined, [0.6, 0.6, 0.6]); }, round(L, S) {
     strew(150, 34, 260, (i, x, z, r) => { const h = 8 + rnd(i) * rnd(i + 7) * 46, w = 6 + rnd(i + 2) * 5, a = Math.floor(rnd(i + 5) * 6) * 0.26; P(L, box, ['#2b3170', '#343a80', '#2a2660', '#3b3478'][i % 4], [x, -9 + h / 2, z], [0, a, 0], [w, h, w]);
       for (let j = 0; j < 7; j++) { const f = j % 4, y = -7 + rnd(i * 9 + j) * (h - 4), q = a + f * TAU / 4; P(S, box, ['#ffe08a', '#ffc56b', '#9fe8ff', '#ff9ecb'][(i + j) % 4], [x + Math.sin(q) * w * 0.505, y, z + Math.cos(q) * w * 0.505], [0, q, 0], [w * (0.3 + rnd(j + i) * 0.5), 0.7, 0.1]); } }); } },
-  blossom: { sky: [[0, '#7cc0ea'], [0.55, '#cfe9f6'], [1, '#fdeef4']], base: ['#86bd6e', -3.7], ground: '#f3cfdc', river: '#4fb0cf', far: 24, near: 18, big: 21, grand(L) {
-    // a red pagoda on the hill in the middle, among old cherry trees
-    hill(L, '#7fb768', 0, 0, 21, 5.4, 0); for (let i = 0; i < 4; i++) { const y = 5 + i * 3.1, k = 4.6 - i * 0.75; P(L, box, i ? '#f7efe0' : '#efe6d6', [0, y + 1, 0], undefined, [k * 1.15, 2.2, k * 1.15]); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) P(L, box, '#c2412f', [a * k * 0.58, y + 1, b * k * 0.58], undefined, [0.36, 2.2, 0.36]); P(L, cone4, '#4c5662', [0, y + 2.75, 0], [0, TAU / 8, 0], [k * 1.35, 1.5, k * 1.35]); P(L, box, '#c2412f', [0, y + 2.1, 0], undefined, [k * 1.6, 0.2, k * 1.6]); } P(L, cone, '#e2a13a', [0, 19.6, 0], undefined, [0.35, 3, 0.35]);
-    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = 10 + rnd(i) * 5; pink(L, Math.cos(a) * r, Math.sin(a) * r, 1.4 + rnd(i) * 0.5, 5.4 * Math.sqrt(Math.max(0, 1 - r * r / 441)) - 0.2, i); } }, round(L) {
-    strew(130, 28, 190, (i, x, z) => i % 3 ? pink(L, x, z, 1.3 + rnd(i) * 0.9, -3.7, i) : tree(L, '#4f8f4f', '#a0cc7a', x, z, 1.3 + rnd(i) * 0.7, -3.7)); strew(16, 140, 420, (i, x, z) => hill(L, ['#8fbf8a', '#a9c9a0', '#e7b7c8'][i % 3], x, z, 45 + rnd(i) * 40, 20 + rnd(i + 3) * 30, -4), 70); } }
+  blossom: { sky: [[0, '#6fb6e8'], [0.52, '#c4e4f6'], [0.86, '#fbeaf1'], [1, '#f6e2ea']], haze: '#ece3ec', reach: [240, 4600], base: ['#4b98b0', -7], river: '#4b98b0' }
 };
 const disc = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), disc4 = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), cone4 = new THREE.ConeGeometry(1, 1, 4);
 const monolith = (() => { const g = new THREE.SphereGeometry(1, 26, 12, 0, TAU, 0, Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), q = Math.pow(y, 0.45); const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.pow(Math.max(0, 1 - y * y), 0.32) * (1 + 0.05 * Math.sin(a * 11)); p.setXYZ(i, Math.cos(a) * r * (y > 0.999 ? 0 : 1), q * (0.93 + 0.07 * Math.sin(a * 3)), Math.sin(a) * r * (y > 0.999 ? 0 : 1)); } g.computeVertexNormals(); return g; })();
@@ -246,4 +242,5 @@ const wade = f => ({ name: 'ford', T: 4.6, from: [f + 11.5, -0.6, 0.62], to: [f 
 VIEWS.beach = (m, W) => { const f = all(m, 'ford'), s = 316; return [over(0.25, 34, 17, 1.04, 0), heart(W, 5), wade(f[0]), { name: 'surf', T: 4.4, from: [s - 18, -H - 25, 1.2], to: [s - 11, -H - 23.5, 1.5], look: [s + 10, -H - 12, -0.2], look2: [s + 18, -H - 11, 0.2], fov: 50, at: s - 30 }, parted(all(m, 'split')[0]), rise(0.27, 74)]; };
 VIEWS.harvest = (m, W) => [over(0.25, 36, 17, 1.05, 4), heart(W, 9), folk(W, 1), bridge(W, all(m, 'bridge')[0]), parted(all(m, 'split')[0]), rise(0.35)];
 VIEWS.city = (m, W) => { const x = m.find(q => q.over); return [over(), heart(W, 12), folk(W, 1), { name: 'cross', T: 4.4, from: [x.over - 34, H + 1.4, 2.2], to: [x.over - 22, H - 0.4, 3.4], look: [x.over, 0, 4.6], look2: [x.over + 4, 0, 5], fov: 54, at: x.over - 40, by: x.over - 24 }, through(all(m, 'tunnel')[0]), rise(0.35)]; };
-VIEWS.blossom = (m, W) => [over(), heart(W, 8), folk(W, 1), bridge(W, all(m, 'bridge')[1]), through(all(m, 'tunnel')[0]), rise(0.35)];
+VIEWS.blossom = (m, W) => { const h = heart(W, 7), l = Math.sign(h.from[1]) * (H + 0.5); h.from[1] = h.to[1] = l; return [over(0.25, 34, 17, 1.04, 0), h,   // in front of the lanterns
+  folk(W, 0), { ...bridge(W, all(m, 'bridge')[0], -1), name: 'bridge' }, through(all(m, 'tunnel')[0]), rise(0.3, 74)]; };
