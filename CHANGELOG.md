@@ -14,6 +14,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.505.0] — 26 December 2026 — Impostor: two impostors, an honest night, private marks
+
+### Two impostors are where every room starts (the owner, 27 Dec: "default total impostors to two")
+- Two from seven players, one below that. The lobby says what the round that starts now would have:
+  "1 impostor for now, 2 from 7 players". When the seventh sits down it is two by itself, and nothing is written
+  in the chat when the number goes back and forth. A host who picks 1 keeps 1, for the next rounds too.
+- One function says how many (`impCountNow`), for the lobby and for the deal.
+- With "Bots can be impostors" off, two need three people: with one or two both would be known at once.
+- A room made by an older page plays as it did until its host's page is new.
+- The vote asks "Who are the two impostors?" while both hide; the first page, the tips and the handbook follow.
+
+### The night asks everybody the same (the owner, as a civilian: "it looks like I can ... select who to silence")
+- "Who do you suspect?" for all, and nothing on that screen speaks of silencing any more. The pick is kept on the
+  player's own card. What it does for an impostor stands there too, in the card's small words, in place of another
+  sentence of the same length.
+- A tick on a face says who has picked, as in the vote; "8 of 9 have picked" is only read out.
+- An impostor who presses only the other one shows a tick like everybody, and silences nobody.
+
+### Private marks (the owner: "for civilians allow them a chance to mark people as suspicious or innocent ... allow impostors to mark people as well")
+- A press on a player in the list opens two signs: an eye and a shield. To a civilian they say Suspicious and Innocent,
+  to an impostor Target and Onto me. The signs, their colors and places are the same for everybody.
+- They stay in this tab and go with the next cards. Nothing about them is written to the room, and the live pointers no
+  longer show who somebody points at in the list during a round.
+- At the results a line on your own row, for you alone, says how many of your marks and night guesses were right.
+
+- Checks: tests/check-v2-marks.js (new), tests/hidden.mjs plays the night's card and the marks from both sides.
+- No Firebase change.
+
 ## 🐛 [2.504.0] — 2026-12-26 AEDT — Impostor's chat box stays in its place all round
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "the lobby chat disappeared. how can we prevent that for next time?", and "I think we can keep the chatbox at all times". **Files:** impostor.html, impostor-ui.css, game-surface.css, app-common.js, tests/check-v2-chatbox.js, tests/inside.mjs. No Firebase change.

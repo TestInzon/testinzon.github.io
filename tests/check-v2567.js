@@ -34,7 +34,7 @@ const NEVER_ONE = {
   "sd.roomFullNote": "the room limit, 10 players",
   "sd.roundPoints": "\"Round 1 points\" is the round's name, not a count",
   "imp.startNeed": "the minimum, IMP_MIN_PLAYERS = 3",
-  "imp.countNeed": "two impostors need IMP_TWO_MIN = 7 players",
+  "imp.impsForNow": "two impostors need IMP_TWO_MIN = 7 players",
   "imp.countMay": "a long round has IMP_DAYS = 4 votes",
   "imp.countTwo": "a long round has IMP_DAYS = 4 votes",
   "imp.eventBackToOne": "IMP_TWO_MIN = 7 players",

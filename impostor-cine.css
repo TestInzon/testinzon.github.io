@@ -412,3 +412,14 @@ body.imp-page #impSettings .lv3-set{ flex-wrap:nowrap; }
 /* a message that is up when the narrator starts stands above the line (ach-toast.js holds the others back until it has been said) */
 body:not(.in-round):has(.imp-narrator:not([hidden])) .rrg-toast{ bottom:calc(clamp(34px, 7vh, 72px) + env(safe-area-inset-bottom, 0px) + 116px); }
 .imp-narrator.on{ animation:cineFade .25s ease-out; }
+/* v2.505.0: private marks. A square tag at the top left of a face: the tick stands at the bottom right, the crossed bubble at
+   the top right, an open door on the empty frame. The same two for every role. */
+.imp-mark{ position:absolute; z-index:2; left:-7px; top:-7px; width:21px; height:21px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #170F22; border-radius:7px; background:#CDA6FF; color:#170F22; font-size:13px; font-style:normal; line-height:1; pointer-events:none; }
+.imp-mark.shield{ background:#76E3F0; } .imp-mark .tp-ic{ margin:0; }
+html body.imp-page.game-page #mpPlayerList .seat-card .imp-mark-btn, html body.imp-page.game-page #mpPlayerList .seat-card .imp-mark-btn:is(:hover, :active, :focus){ position:absolute; inset:-6px; z-index:3; width:auto; min-width:0; height:auto; min-height:0; margin:0; padding:0; background:none; border:0; border-radius:16px; box-shadow:none; transform:none; cursor:pointer; }
+html body.imp-page.game-page #mpPlayerList .imp-mark-btn:focus-visible{ outline:3px solid var(--gs-act, #FFC933); outline-offset:0; }
+.seat-card.can-mark{ cursor:pointer; }
+.imp-mark-tip{ list-style:none; padding:2px 4px 8px; font-size:.9rem; line-height:1.35; color:var(--ink-mid); }
+.player-menu.is-marks button{ display:flex; align-items:center; gap:10px; min-height:44px; } .player-menu.is-marks .imp-mark{ position:static; width:26px; height:26px; font-size:16px; }
+.player-menu.is-marks button[aria-checked="true"]{ background:var(--inset); font-weight:700; } .player-menu.is-marks button[aria-checked="true"]::after{ content:"\2713"; margin-left:auto; }
+.imp-mark-word{ font-size:.92rem; } .imp-mark-only{ margin:4px 10px 6px; font-size:.82rem; color:var(--ink-mid); }

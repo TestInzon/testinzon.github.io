@@ -260,7 +260,8 @@ const unusedKeys = appKeys.filter(k => {
   return !PAGES.concat(SCRIPTS).some(f => use.test(SRC[f].replace(def, ""))) && !use.test(FILM);
 });
 // Left by the v2.64.0 lobby rebuild (another thread's work, reported to it):
-const KNOWN_UNUSED_STRINGS = ["sd.lobbyH", "sd.sessionBoard", "sd.startMatch", "sd.roomPassage", "sd.matchLobby", "sd.changePassage", "sd.liveCounterSub", "st.matchBoard"];
+const KNOWN_UNUSED_STRINGS = ["sd.lobbyH", "sd.sessionBoard", "sd.startMatch", "sd.roomPassage", "sd.matchLobby", "sd.changePassage", "sd.liveCounterSub", "st.matchBoard",
+  "imp.eventBackToOne"]   // written by pages older than v2.505.0 that share a room: the chat reads it by its key;
 const newUnused = unusedKeys.filter(k => KNOWN_UNUSED_STRINGS.indexOf(k) === -1);
 check("every app-common string is shown somewhere (unused: " + newUnused.join(", ") + ")", newUnused.length === 0);
 KNOWN_UNUSED_STRINGS.forEach(k => { if (unusedKeys.indexOf(k) === -1) knownGone("unused strings", k); });

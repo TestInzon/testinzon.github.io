@@ -10,7 +10,7 @@ const words = lang => (key, p) => { const m = app.match(new RegExp('"' + key.rep
 function page(lang, me){
   const S = { impState: { playerId: me }, painted: {}, RRG: { t: words(lang), ic: n => "<svg " + n + ">" }, escapeHTML: s => String(s), avatarHTML: p => '<img class="avatar-img" alt="' + p.name + '">', nameHTML: p => p.name, nameSigned: s => s, isBotSeat: () => false,
     TPLobby: { badgeHTML: () => "", setCount(){}, openSeatsHTML: () => "" }, IMP_MAX_PLAYERS: 10, impPlayerOrder: r => Object.keys(r.players), impPlayerName: (r, p) => r.players[p].name, impNameHTML: (r, p) => r.players[p].name, impWatching: (r, p) => !!(r.imp.out || {})[p],
-    impReadyState: () => ({ ready: [] }), impVoterIds: r => Object.keys(r.players), impServerNow: () => 0, impCanManage: () => false, impPaint: (id, h) => { S.painted[id] = h; }, impSeatedIds: r => Object.keys(r.players), performance, console };
+    impReadyState: () => ({ ready: [] }), impVoterIds: r => Object.keys(r.players), impServerNow: () => 0, impCanManage: () => false, impMarkable: () => false, impMarkKnown: () => true, impMarkHTML: () => "", impPaint: (id, h) => { S.painted[id] = h; }, impSeatedIds: r => Object.keys(r.players), performance, console };
   vm.createContext(S);
   vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impSilenced", "impHushed", "impGone", "impFace", "impHushStamp", "impOutStamp", "impInFirst"].map(n => fn(rounds, n)).join("\n") + "\n" + ["impBareTag", "impRenderPlayers", "impWithHushed", "impSeatsHTML"].map(n => fn(html, n)).join("\n"), S);
   return S;
@@ -67,8 +67,9 @@ check("each scene starts clean, so an opening left early never hides the words o
   check("and never an impostor", n.imp === 0);
   check("the chat says one or two impostors, as many as are still hidden", n.words === 0);
   for (const lang of ["en", "ko"]){
-    const t = words(lang), only = lang === "ko" ? "침묵은 임포스터만 시킬 수 있어요." : "Only impostors can silence.";
-    check(lang + ": at night both small lines end in the same sentence", t("imp.nightNote").endsWith(only) && t("imp.nightImpNote").endsWith(only) && t("imp.nightNote") !== t("imp.nightImpNote"));
+    const t = words(lang), notes = [1, 2, 3, 4].map(n => [t("imp.cardImpNight" + n), t("imp.cardWordNight" + n)]);
+    check(lang + ": the night asks everybody one question, and nothing under it speaks of silencing", !/silen|침묵/i.test(["imp.nightAsk", "imp.nightNote", "imp.nightNoted", "imp.pickedMark", "imp.nightCount"].map(k => t(k)).join()));
+    check(lang + ": what a pick does stands on the card, an impostor's says silenced, nobody else's does", notes.every(([a, b]) => (lang === "ko" ? /밤에 고른 사람은 .*침묵해요/ : /Your pick at night is silenced/).test(a) && (lang === "ko" ? /밤에는 의심스러운/ : /At night, pick who you suspect/).test(b) && !/silen|침묵/i.test(b)));
     check(lang + ": the morning, the chat and the notes say who did it", ["imp.cineDawnWho", "imp.eventSilenced", "imp.hushYou", "imp.hushOther"].every(k => (lang === "ko" ? /^임포스터가 .*침묵시켰어요/ : /^The impostors silenced /).test(t(k, { name: "Mia" })) && (lang === "ko" ? /^임포스터가 / : /^The impostor silenced /).test(t(k + "One", { name: "Mia" }))));
   }
 console.log("check-v2-silenced: " + pass + "/" + (pass + fail));

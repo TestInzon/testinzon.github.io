@@ -25,7 +25,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const sleep = ms => new Promise(r => setTimeout(r, ms)), bad = []; let looks = 0;
 // the narrator says the same to all at the same time (check-v22210), but comes and goes by a clock of its own
 // the only words that may differ
-const WORDS = ".imp-card-text, #impNightNote";
+const WORDS = ".imp-card-text, #impNightNote, .imp-mark-word, .imp-card-pick";
 const SAME = "*,*::before,*::after{ animation:none !important; transition:none !important; caret-color:transparent !important; } canvas,video,.imp-narrator{ visibility:hidden !important; }";
 
 async function open(o, card){
@@ -105,7 +105,8 @@ async function round(o){
   if (o.two){
     const open = { nightFrom: 1798199990000, nightEndsAt: 1798200030000 };
     await step("night, falling"); await draw("night", open); await step("night, open");
-    await both(p => p.evaluate(() => { impState.nightPick = { key: impDayKey(impState.room), pid: "p2" }; impRenderRound(); })); await step("night, a player picked");
+    await both(p => p.evaluate(() => { impState.nightPick = { key: impDayKey(impState.room), pid: "p2" }; impNoteDown(impState.room, "p2"); impRenderRound(); })); await step("night, a player picked");
+    await tap(ps[0], "#impRevealBtn"); await tap(ps[1], "#impRevealBtn"); await step("night, the card with the pick on it"); await tap(ps[0], "#impRevealBtn"); await tap(ps[1], "#impRevealBtn");
     // The other impostor's tile, pressed: lit like any other, and only the small line speaks. The longest names have their room on both pages.
     for (const who of ["p3", "p2", "p3"]){ await both((p) => p.evaluate(w => document.querySelector("[data-imp-night=" + w + "]").click(), who)); await step("night, " + who + " pressed"); }
     await both(p => p.evaluate(() => { impState.nightMate = ""; impState.matePick = { box: "x", pid: "p4" }; impRenderRound(); })); await step("night, the other impostor has picked");
@@ -122,6 +123,13 @@ async function round(o){
   const said = { clues, revealOrder: Object.keys(clues), revealAt: 1798199990000 };
   await draw("reveal", said); await shut("the clues"); await filmOver(); await step("the clues");
   await draw("debate", said); await filmOver(); await step("the debate"); await tap(ps[0], "#impRevealBtn"); await tap(ps[1], "#impRevealBtn"); await step("the debate, card open");
+  // the private marks: the little window, a mark set by a press, the other one, and none again. On a phone the list is in the sheet.
+  const list = async on => { if (o.w < 1100) await both(p => p.evaluate(v => { impSheetSet(v, "players"); }, on)); };
+  await list(true); await step("the list, nobody marked");
+  await both(p => p.evaluate(() => document.querySelector('[data-imp-mark="p2"]').click())); await step("the window to mark somebody");
+  await tap(ps[0], '[data-imp-sign="eye"]'); await tap(ps[1], '[data-imp-sign="eye"]'); await step("an eye on somebody");
+  await both(p => p.evaluate(() => { document.querySelector('[data-imp-mark="p4"]').click(); document.querySelector('[data-imp-sign="shield"]').click(); document.querySelector('[data-imp-mark="p2"]').click(); })); await step("two marks, the window open again");
+  await both(p => p.evaluate(() => impClosePlayerMenu())); await list(false);
   await draw("vote", Object.assign({ votes: {} }, said)); await shut("the vote"); await filmOver(); await step("the vote");
   await both(p => p.evaluate(() => { impState.votePick = "p3"; impRenderRound(); })); await step("the vote, a player picked"); await draw("vote", Object.assign({ votes: { p0: "p3", p4: "p1" } }, said)); await step("the vote, in");
   await both(p => p.close());

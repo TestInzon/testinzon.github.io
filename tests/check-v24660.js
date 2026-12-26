@@ -10,7 +10,7 @@ const fn = (src, name) => { const i = src.search(new RegExp("(async )?function "
 
 // every order of three presses among the others: the same sound, or none, from every seat
 function night(card, presses){
-  const heard = [], c = vm.createContext({ Object, Promise, ImpCine: { sfx: x => heard.push(x) }, impAliveIds: r => Object.keys(r.players), impWatching: () => false, impNowMs: () => 9, impDayKey: () => "1.1", impRenderNight(){}, impSubtle: () => null, IMP_PICK_BYTES: 64,
+  const heard = [], c = vm.createContext({ Object, Promise, ImpCine: { sfx: x => heard.push(x) }, impAliveIds: r => Object.keys(r.players), impWatching: () => false, impNowMs: () => 9, impDayKey: () => "1.1", impRenderNight(){}, impSubtle: () => null, impNoteDown(){}, IMP_PICK_BYTES: 64,
     impState: { playerId: "me", myReveal: Object.assign({ round: 1 }, card), room: { round: 1, hostId: "a", players: { me: {}, a: {}, b: {}, c: {} }, imp: { phase: "night", nightFrom: 1 } }, roomRef: {} } });
   vm.runInContext(fn(rounds, "impNightTargets") + "\n" + fn(rounds, "impNightPick"), c);
   return { heard: presses.map(p => { heard.length = 0; c.impNightPick(p); return heard.join("+") || "-"; }).join(" "), pick: (c.impState.nightPick || {}).pid };
@@ -22,7 +22,7 @@ check("a new tile answers, the same tile again doesn't", night({ role: "faithful
 check("the other impostor is still never picked", all.every(l => night({ role: "impostor", partners: ["b"] }, l).pick !== "b"));
 const show = fn(html, "impRenderNight");
 check("the tile that lights up is the one that was pressed, on every page", /const pick = \[impState\.nightTap, impState\.nightPick\]/.test(show));
-check("what the other impostor does stands in the small line alone, and the line that counts is everybody's", /impNightState"\)\.innerHTML = botWords\(imp\.quiet \? "" : RRG\.t\("imp\.nightCount"/.test(show) && /const about = !mate/.test(show) && (show.match(/\babout\b/g) || []).length === 2);
+check("what the other impostor does stands in the small line alone, and the ticks are everybody's", /impPaint\("impNightState", imp\.quiet \? "" : /.test(show) && /const about = !mate/.test(show) && (show.match(/\babout\b/g) || []).length === 2);
 
 const clue = fn(rounds, "impSubmitClue");
 check("a clue that is turned down makes no sound, whatever is wrong with it", !/sfx\(/.test(clue) && /impClueErrText\(err\)/.test(clue));

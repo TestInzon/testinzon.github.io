@@ -21,6 +21,7 @@
 "use strict";
 // TUNABLE, all of them:
 const IMP_TWO_MIN = 7;                  // a second impostor needs this many players
+const IMP_TWO_PEOPLE = 3;               // and this many people, when bots can't be impostors: with two, both would be known
 const IMP_DAYS = 4;                     // votes in a round with two impostors
 const IMP_SILENCE_MIN = 5;              // with fewer still in, a night is only a scene
 const IMP_NIGHT_MS = 20 * 1000;         // choosing in the night
@@ -38,6 +39,16 @@ function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" +
 function impTwoHidden(imp){ const out = (imp && imp.out) || {}; return ((imp && imp.count) || 1) > 1 && !Object.keys(out).some(function(o){ return out[o].role === "impostor"; }); }
 // "The impostors" or "The impostor": as many as every screen knows are still hidden (v2.471.0).
 function impByWhom(imp, two, one){ return impTwoHidden(imp) ? two : one; }
+// How many impostors a round has if it starts now (v2.505.0). Two is where every room starts; "few" and
+// "people" say why it is one for now. A 1 that somebody picked stays, however many join. Nothing is
+// written when players come and go, so the choice comes back by itself. A room without a choice is an older page's.
+function impCountNow(room){
+  const imp = (room && room.imp) || {}, seated = impDealSeatedIds(room);
+  if (imp.impostors !== 2) return { n: 1, why: "" };
+  if (seated.length < IMP_TWO_MIN) return { n: 1, why: "few", more: IMP_TWO_MIN - seated.length };
+  const people = seated.filter(function(pid){ return !(room.players[pid] || {}).isBot; }).length;
+  return imp.botsCanImpostor === false && people < IMP_TWO_PEOPLE ? { n: 1, why: "people" } : { n: 2, why: "" };
+}
 function impLong(imp){ return ((imp && imp.days) || 1) > 1; }
 function impCinematic(room){ return ((room && room.imp) || {}).cinematic !== false; }
 function impDayKey(room){ return room.round + "." + (((room.imp || {}).day) || 1); }
@@ -324,6 +335,53 @@ function impLeavers(room, imp, deal){
 function impNightTargets(room){
   return impAliveIds(room).filter(function(pid){ return pid !== impState.playerId; });   // v2.255.0: the other impostor too, or one tile fewer tells the room
 }
+// Whether a pick at night counts for anything now: Cinematic mode, and enough still in.
+function impHushes(room){ return !!(room && room.players) && impCinematic(room) && impAliveIds(room).length >= IMP_SILENCE_MIN; }
+// v2.505.0 (the owner, 27 Dec 2026, as a civilian: "it looks like I can ... select who to silence. maybe don't make it
+// seem like I can"). Everybody is asked the same: who do you suspect? The answer stays on the player's own card, never
+// beside a name by day: an impostor's would always lie on whoever is silenced, for the whole room to see.
+//
+// Private marks (the owner, the same night: "for civilians allow them a chance to mark people as suspicious or innocent
+// (but it's only visible to them). allow impostors to mark people as well"). Two signs, the same for every role: an eye
+// (Suspicious, or Target) and a shield (Innocent, or Onto me). Only the small word in the little window differs.
+// All of it stays in this tab: nothing is written to the room, not even locked, and live.js tells nobody that a seat was pressed.
+function impNotes(room){
+  const key = impState.code + ":" + room.round; let n = impState.notes;
+  if (!n || n.key !== key){ try { n = JSON.parse(sessionStorage.getItem("impNotes") || "null"); } catch(e){} impState.notes = n = n && n.key === key && n.marks ? n : { key: key, day: {}, marks: {}, hushed: {} }; }
+  return n;
+}
+function impNotesKeep(){ try { sessionStorage.setItem("impNotes", JSON.stringify(impState.notes)); } catch(e){} }
+function impNoteDown(room, pid){ impNotes(room).day[(room.imp || {}).day || 1] = pid; impNotesKeep(); }
+function impMarkable(room, pid){
+  const phase = room && room.status === "playing" && (room.imp || {}).phase, me = impState.playerId;
+  return !!phase && phase !== "results" && pid !== me && !impWatching(room, me) && impAliveIds(room).indexOf(pid) !== -1;
+}
+function impMarkSet(pid, sign){
+  const room = impState.room;
+  if (!impMarkable(room, pid)) return;
+  const m = impNotes(room).marks;
+  if (m[pid] === sign) delete m[pid]; else m[pid] = sign;
+  impNotesKeep();
+  try { localStorage.setItem("impMarkKnown", "1"); } catch(e){}
+  impRenderPlayers(room, room.imp || {}, false); impRenderRound();
+}
+const IMP_SIGNS = { eye: "imp.signEye", shield: "imp.signShield" };
+function impSignHTML(sign){ return '<i class="imp-mark ' + sign + '" role="img" aria-label="' + escapeHTML(RRG.t(IMP_SIGNS[sign])) + '">' + RRG.ic(sign) + "</i>"; }
+function impMarkHTML(room, pid){ const s = impMarkable(room, pid) && impNotes(room).marks[pid]; return s ? impSignHTML(s) : ""; }
+// The words of the two signs, for this player's part. A card that isn't here yet, or is locked, reads like anybody's.
+function impMarkWords(room){
+  const rev = impState.myReveal || {}, wolf = rev.round === room.round && rev.role === "impostor";
+  return { eye: RRG.t(wolf ? "imp.markTarget" : "imp.markSuspicious"), shield: RRG.t(wolf ? "imp.markOnto" : "imp.markInnocent") };
+}
+// How many were right, once the round is over. Suspicious: an impostor. Innocent: not one. Target: out or silenced. Onto me: voted for me.
+function impMarksRight(room, ids){
+  const imp = room.imp || {}, n = impNotes(room), me = impState.playerId, wolf = ids.indexOf(me) !== -1, votes = Object.keys(imp.past || {}).map(function(d){ return (imp.past[d] || {}).votes || {}; }).concat(imp.votes || {});
+  const at = Object.keys(n.marks), nights = wolf ? [] : Object.keys(n.day), is = function(pid){ return ids.indexOf(pid) !== -1; };
+  return { total: at.length, nights: nights.length, nightsRight: nights.filter(function(d){ return is(n.day[d]); }).length, right: at.filter(function(pid){
+    if (!wolf) return n.marks[pid] === "eye" ? is(pid) : !is(pid);
+    return n.marks[pid] === "eye" ? !!(imp.out || {})[pid] || (room.imp.result || {}).accusedId === pid || Object.keys(n.hushed).some(function(d){ return n.hushed[d] === pid; }) : votes.some(function(v){ return v[pid] === me; });
+  }).length };
+}
 function impNightPick(pid){
   const room = impState.room, imp = (room && room.imp) || {}, me = impState.playerId;
   if (imp.phase !== "night" || imp.quiet || impWatching(room, me) || impNightTargets(room).indexOf(pid) === -1) return;
@@ -332,13 +390,14 @@ function impNightPick(pid){
   impState.nightTap = { key: impDayKey(room), pid: pid };
   const with2 = (impState.myReveal || {}).round === room.round && (impState.myReveal || {}).partners || [];   // only an impostor's card has any
   impState.nightMate = with2.indexOf(pid) !== -1 ? impDayKey(room) : "";
-  if (impState.nightMate){ ImpCine.sfx("ready"); impRenderNight(room, imp, "night"); return; }   // said in words, and the pick stays what it was
-  impState.nightPick = { key: impDayKey(room), pid: pid };
+  const again = impState.nightMate && impState.nightPick && impState.nightPick.key === impDayKey(room);   // said in words, and an earlier pick stays what it was
+  if (!impState.nightMate){ impState.nightPick = { key: impDayKey(room), pid: pid }; impNoteDown(room, pid); }
   ImpCine.sfx("ready");
   impRenderNight(room, imp, "night");
+  if (again) return;
   const rev = impState.myReveal || {}, mate = rev.role === "impostor" && (rev.partners || [])[0], ref = impState.roomRef;
   if (!impSubtle()) return;
-  impSeal({ to: pid }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey, mate && (room.players[mate] || {}).cardKey]).then(function(s){
+  impSeal({ to: impState.nightMate ? me : pid }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey, mate && (room.players[mate] || {}).cardKey]).then(function(s){
     if (impState.roomRef === ref && ((impState.room || {}).imp || {}).phase === "night") return ref.child("imp/night/" + me).set({ p: s.p, i: s.i, a: s.boxes[0], b: s.boxes[1] });
   }).catch(function(){});
 }
@@ -350,7 +409,7 @@ function impReadNight(room){
   const n = mate && !impIsOut(room, mate) && !impIsOut(room, impState.playerId) && (imp.night || {})[mate];
   if (n && n.b && (impState.matePick || {}).box !== n.b){
     impState.matePick = { box: n.b, pid: "" };
-    impUnseal(n.p, n.i, n.b).then(function(v){ if (v && impState.matePick && impState.matePick.box === n.b){ impState.matePick.pid = v.to; if (impState.room) impRenderRound(); } });
+    impUnseal(n.p, n.i, n.b).then(function(v){ if (v && impState.matePick && impState.matePick.box === n.b){ impState.matePick.pid = v.to === mate ? "" : v.to; if (impState.room) impRenderRound(); } });
   }
   const g = impState.ghost;
   if (g && g.aes && imp.gnight && (impState.ghostNight || {}).box !== imp.gnight.box){
@@ -365,7 +424,7 @@ async function impNightPicks(room, deal){
     const p = room.players[pid];
     if (p && p.isBot){ if (deal.botPick && deal.botPick[pid]) picks[pid] = deal.botPick[pid]; continue; }
     const n = night[pid], v = n && await impUnseal(n.p, n.i, n.a);
-    if (v && v.to) picks[pid] = v.to;
+    if (v && v.to && v.to !== pid) picks[pid] = v.to;   // themselves: they only pressed the other impostor, and the others see their tick all the same
   }
   return picks;
 }

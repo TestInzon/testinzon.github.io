@@ -31,7 +31,7 @@ var PARTS = [
         ["globe", ["Two languages", "두 가지 언어"], ["Change the language in the window behind your picture. The Bible version is picked in each game.", "언어는 내 사진을 누르면 나오는 창에서 바꿔요. 번역본은 게임마다 따로 골라요."]] ] }
     ] },
   { id: "impostor", icon: "mask", name: ["Impostor", "임포스터"], pic: COVER("impostor"), go: "impostor.html",
-    lead: ["Everyone knows the secret word but the impostor. Find who's pretending.", "임포스터만 비밀 단어를 몰라요. 아는 척하는 사람을 찾아내세요."],
+    lead: ["Everyone knows the secret word but the impostor(s). Find who's pretending.", "임포스터(들)만 비밀 단어를 몰라요. 아는 척하는 사람을 찾아내세요."],
     blocks: [
       { sides: [
         { id: "civilian", name: ["Civilian", "시민"], lead: ["You know the word. Show it without saying it, and find who doesn't.", "단어를 알아요. 말하지 않고 보여 주면서, 모르는 사람을 찾으세요."], steps: [
@@ -39,24 +39,25 @@ var PARTS = [
           [["Write a clue", "단서를 쓰세요"], ["Show that you know the word, but don't make it easy for the impostor. Never write the word or a part of it.", "단어를 안다는 걸 보여 주되, 임포스터가 쉽게 알아채지 못하게 쓰세요. 단어나 그 일부는 쓰지 마세요."]],
           [["Talk it over", "이야기하세요"], ["Whose clue doesn't fit? Ask them about it.", "누구의 단서가 어색한가요? 그 사람에게 물어보세요."]],
           [["Vote", "투표하세요"], ["Pick the one who's only pretending to know the word.", "단어를 아는 척하는 사람을 고르세요."]] ],
-          tiles: [ ["{imp.catch}", ["each, when the impostor is caught", "임포스터를 잡으면 각자"]], ["{imp.right}", ["for your vote for the impostor, caught or not", "임포스터에게 투표하면, 못 잡아도"]] ],
+          tiles: [ ["{imp.catch}", ["each, when no impostor is left", "임포스터를 모두 잡으면 각자"]], ["{imp.right}", ["for your vote for an impostor, caught or not", "임포스터에게 투표하면, 못 잡아도"]] ],
           foot: ["You keep your points even if a caught impostor guesses the word.", "잡힌 임포스터가 단어를 맞혀도 내 점수는 그대로예요."] },
         { id: "impostor", name: ["Impostor", "임포스터"], lead: ["You don't know the word. Blend in, and work out what it is.", "단어를 몰라요. 티 내지 말고, 무엇인지 알아내세요."], steps: [
           [["Look at your card", "카드를 보세요"], ["It says that you're the impostor, but not what the word is. Let nobody notice.", "내가 임포스터라고 알려 줘요. 단어는 나오지 않아요. 티 내지 마세요."]],
           [["Write a clue", "단서를 쓰세요"], ["Look at the board and write something that fits several of its words.", "판을 보고, 여러 단어에 어울리는 단서를 쓰세요."]],
           [["Talk it over", "이야기하세요"], ["The others' clues lead you to the word. Ask questions too, as if you knew it.", "다른 사람들의 단서를 보면 단어를 짐작할 수 있어요. 아는 사람처럼 질문도 하세요."]],
           [["Vote", "투표하세요"], ["Vote like everyone else. If you get the most votes yourself, you're caught.", "다른 사람들처럼 투표하세요. 내가 표를 가장 많이 받으면 잡혀요."]],
-          [["A last guess", "마지막 기회"], ["Caught? You may still guess the word, once. With only {imp.min} players you get {imp.guess3} guesses.", "잡혀도 단어를 한 번 맞혀 볼 수 있어요. {imp.min}명이 할 때는 {imp.guess3}번이에요."]] ],
+          [["A last guess", "마지막 기회"], ["The last one caught may still guess the word, once. With only {imp.min} players you get {imp.guess3} guesses.", "마지막에 잡힌 임포스터는 단어를 한 번 맞혀 볼 수 있어요. {imp.min}명이 할 때는 {imp.guess3}번이에요."]] ],
           tiles: [ ["{imp.away}", ["if you get away", "끝까지 잡히지 않으면"]], ["{imp.steal}", ["if you're caught but guess the word", "잡혔지만 단어를 맞히면"]] ] } ] },
       { h: ["The same for everyone", "모두에게 똑같아요"], rows: [
         ["book", ["The board", "단어 판"], ["The secret word is one of the words on it. Everybody sees the board.", "비밀 단어는 판에 있는 단어 중 하나예요. 판은 모두에게 보여요."]],
         ["pencil", ["Clues", "단서"], ["Everyone writes at once: up to {imp.words} words, in {imp.clue} seconds. Then the clues come up one by one.", "모두 동시에 써요. {imp.clue}초 안에 {imp.words}단어까지예요. 그다음 단서가 하나씩 나와요."]],
         ["hourglass", ["Talking", "이야기"], ["Up to {imp.debate} seconds, in the chat.", "채팅에서 최대 {imp.debate}초 동안 해요."]],
+        ["eye", ["Private marks", "나만 보는 표시"], ["In a round, tap a player to mark them with an eye or a shield. Only you see your marks, and the results tell you how many were right.", "라운드 중에 플레이어를 누르면 눈이나 방패로 표시할 수 있어요. 표시는 나만 보고, 몇 개 맞았는지는 결과에서 알려 줘요."]],
         ["dice", ["A tie", "동점"], ["If two or more get the most votes, one of them is drawn at random.", "표를 가장 많이 받은 사람이 여럿이면, 그중 한 명을 무작위로 뽑아요."]] ] },
       { h: ["More ways to play", "다르게 즐기기"], rows: [
         ["grid", ["Random and All", "무작위와 전체"], ["Random draws a category for every round. With All, any word can be the secret one, and only the results say which category it was from.", "무작위는 라운드마다 카테고리를 새로 뽑아요. 전체를 고르면 모든 단어 중 하나가 비밀 단어가 되고, 어느 카테고리였는지는 결과에서 알려 줘요."]],
-        ["moon", ["Cinematic mode", "시네마틱 모드"], ["Each day begins with a night. With {imp.hush} or more players, an impostor can silence somebody, and only an impostor can: they still write a clue, but can't talk or vote that day.", "하루가 밤으로 시작해요. {imp.hush}명 이상이면 임포스터가 누군가를 침묵시킬 수 있어요. 임포스터만 할 수 있어요. 침묵한 사람은 단서는 쓰지만 그날은 말도 투표도 못 해요."]],
-        ["users", ["Two impostors", "임포스터 두 명"], ["From {imp.two} players. The two know each other, and there are up to {imp.days} votes. They win if one stays hidden or if they match the others in number.", "{imp.two}명부터예요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번이에요. 한 명이라도 끝까지 숨거나 나머지와 수가 같아지면 임포스터가 이겨요."]],
+        ["moon", ["Cinematic mode", "시네마틱 모드"], ["Each day begins with a night, and everyone picks who they suspect. With {imp.hush} or more players, whoever an impostor picks is silenced: a clue, but no talking and no vote that day.", "하루가 밤으로 시작하고, 모두 의심스러운 사람을 골라요. {imp.hush}명 이상이면 임포스터가 고른 사람은 침묵해요. 단서는 쓰지만 그날은 말도 투표도 못 해요."]],
+        ["users", ["One or two impostors", "임포스터 한 명 또는 두 명"], ["Two from {imp.two} players, unless the host picks one. The two know each other, and there are up to {imp.days} votes. They win if one stays hidden or if they match the others in number.", "{imp.two}명부터 두 명이고, 호스트가 한 명으로 바꿀 수 있어요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번이에요. 한 명이라도 끝까지 숨거나 나머지와 수가 같아지면 임포스터가 이겨요."]],
         ["eye", ["If you're out", "탈락했다면"], ["You watch, you can see who the impostors are, and you chat with the others who are out.", "지켜보면서 임포스터가 누구인지 볼 수 있고, 탈락한 사람끼리 채팅해요."]] ] }
     ] },
   { id: "stamp", icon: "stamp", name: ["Stamp the Word", "말씀 도장"], pic: COVER("stamp"), go: "stamp.html",

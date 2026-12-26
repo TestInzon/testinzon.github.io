@@ -141,6 +141,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_friend_invite: 1,
     // a bug report that waits for a line: it says whose it is and goes out only for that account, a week at most; the way back from signing in to report one; the page this tab was on
     tp_report_wait: 1, tp_to_report: 1, tp_last_page: 1,
+    // whether the line on Impostor's private marks has been read on this device; the marks themselves go with the room (impNotes)
+    impMarkKnown: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

@@ -78,7 +78,7 @@ for (const [f, id] of [["stamp.html", "stamp"], ["fast-victorious.html", "fv"], 
   check(f + ": its first page and its lobby open its own part", opens(f).length === 2 && opens(f).every(x => x === id) && lobby.includes("hb-ask")); check(f + ": has its tip", /tips\.js\?v=/.test(s) && /tips\.css\?v=/.test(s) && /handbook-numbers\.js\?v=/.test(s)); }
 // 7. the tip
 check("the points stand in the opening's tip and the handbook, not in Stamp's settings", !/pointsNote/.test(read("stamp.html") + site)); check("the tip counts Stamp's points", /st\.word.*st\.verse.*st\.row1/.test(fake.TPTips.words.stamp[0]));
-const imp = read("impostor-cine.js"), call = (/TPTips\.show\("impostor", (\{[^}]*\})/.exec(imp) || [])[1]; check("Impostor's tip is the same for everybody: it knows how many impostors there are and nothing else", call === "{ two: imp.count > 1 }", call); check("and never asks for a role", !/myReveal|playerId|impostorId/.test(read("tips.js")));
+const imp = read("impostor-cine.js"), call = (/TPTips\.show\("impostor", (\{[^}]*\})/.exec(imp) || [])[1]; check("Impostor's tip is the same for everybody: it knows how many impostors there are and which round it is, nothing else", call === '{ two: imp.count > 1, again: turn === "1" }', call); check("and never asks for a role", !/myReveal|playerId|impostorId/.test(read("tips.js")));
 for (const f of ["stamp-cine.js", "fv-cine.js", "impostor-cine.js"]) check(f + ": the tip comes with the opening and goes with it", /TPTips\.show\(/.test(read(f)) && /TPTips\.over\(\)/.test(read(f)));
 check("a phone's back closes the handbook", /\["#handbookSheet", "\.hb-x"\]/.test(read("soft.js")));
 console.log(`handbook: ${n - bad} of ${n} checks passed`); process.exit(bad ? 1 : 0);

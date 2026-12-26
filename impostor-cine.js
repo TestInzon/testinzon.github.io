@@ -276,8 +276,9 @@
     scene.done = function(){
       if (impCanWrite(impState.room)) yourTurn(0);
     };
-    // the first round of a room begins with a line on how it is played, the same for everybody
-    if (tipped !== impState.code && window.TPTips){ tipped = impState.code; TPTips.show("impostor", { two: imp.count > 1 }); }
+    // the first round of a room begins with a line on how it is played, the second with the private marks: the same for everybody
+    const turn = tipped.indexOf(impState.code) === 0 ? tipped.slice(impState.code.length) : "";
+    if (turn.length < 2 && window.TPTips){ tipped = impState.code + turn + "1"; TPTips.show("impostor", { two: imp.count > 1, again: turn === "1" }); }
     play(scene);
   }
 

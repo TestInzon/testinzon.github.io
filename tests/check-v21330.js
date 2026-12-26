@@ -36,7 +36,7 @@ const T = JSON.stringify({ round: 3, status: "playing", players: { me: {}, a: {}
 check("out: not in the vote and not on it; silenced: on it, not in it", V("impAliveIds(" + T + ").join()") === "me,b,c,d" && V("impVoterIds(" + T + ").join()") === "me,c,d");
 check("from five players a night silences someone, with fewer it is only a scene", V("IMP_SILENCE_MIN") === 5 && V("impDusk({}, 0, 5)")["imp/quiet"] === false && V("impDusk({}, 0, 4)")["imp/quiet"] === true);
 check("fast mode has no night; Cinematic is what a room starts with", V("impDayOpen({}, { imp: { cinematic: false } }, 0, 9)")["imp/phase"] === "clues" && V("impDayOpen({}, { imp: {} }, 0, 9)")["imp/phase"] === "night");
-check("two impostors from seven, four votes", V("IMP_TWO_MIN") === 7 && V("IMP_DAYS") === 4 && /room\.imp\.impostors === 2 && seated\.length >= IMP_TWO_MIN \? 2 : 1/.test(html));
+check("two impostors from seven, four votes", V("IMP_TWO_MIN") === 7 && V("IMP_DAYS") === 4 && /const count = impCountNow\(room\)\.n;/.test(html));
 V("impState.room = " + T + "; impMoment('morning', { pid: 'b' })");
 check("a moment for the camera and the narrator says which round, day and mode, and no secret", N.sent.length === 1 && N.sent[0].name === "morning" && N.sent[0].day === 2 && N.sent[0].cinematic === true && !/word|role|impostorId/.test(JSON.stringify(N.sent)) && !/impMoment\([^;]*(word|role\b|impostorIds)/.test(cine.replace(/impMoment\(wolf \?/g, "")));
 
@@ -66,7 +66,7 @@ check("a moment for the camera and the narrator says which round, day and mode, 
   // 6. The page
   check("the reveal gives each clue time to be read, even in fast mode", /\? 1900 :/.test(fn(rounds, "impShowStep")));
   check("the old turns are gone", !/turnPid|clueNudge|impAdvanceClueTurn/.test(html.replace(/\/\/[^\n]*/g, "")));
-  check("a lobby setting is a request to the room, never a secret, and falls back below seven", /child\("imp\/impostors"\)\.set\(1\)/.test(fn(html, "impKeepModes")));
+  check("a room starts with two, and nothing but a host's press writes a one", /impostors: 2, session/.test(html) && /child\("imp\/impostors"\)\.set\(2\)/.test(fn(html, "impStartsAtTwo")) && !/child\("imp\/impostors"\)\.set\(1\)/.test(html));
   const keys = [...new Set([...(html + rounds + cine).matchAll(/"(imp\.[A-Za-z0-9]+)"/g)].map(m => m[1]))].filter(k => !new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]').test(app));
   check("every text exists" + (keys.length ? " (" + keys.join() + ")" : ""), !keys.length);
   console.log("check-v21330: " + pass + "/" + (pass + fail));

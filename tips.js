@@ -23,6 +23,7 @@ window.TPTips = (function(){
     fvTeams: ["Every right word helps your team. The better team average wins.", "맞힌 단어 하나하나가 팀에 힘이 돼요. 평균이 높은 팀이 이겨요."],
     impostor: ["Only the impostor doesn't know the word. Hint at it, but never say it.", "임포스터만 단어를 몰라요. 단서만 주고, 단어는 말하지 마세요."],
     impostorTwo: ["Only the two impostors don't know the word. Hint at it, but never say it.", "임포스터 두 명만 단어를 몰라요. 단서만 주고, 단어는 말하지 마세요."],
+    impostorMark: ["Tap a player in the list to mark them. Only you see your marks.", "플레이어 목록에서 이름을 누르면 표시할 수 있어요. 표시는 나만 볼 수 있어요."],
     tip: ["Tip", "도움말"], hide: ["Hide this tip", "이 도움말 숨기기"], never: ["Don't show again", "다시 보지 않기"], book: ["Open the handbook", "안내서 열기"],
     off: ["Tips are off. You can turn them on again in Settings.", "도움말을 껐어요. 설정에서 다시 켤 수 있어요."]
   };
@@ -55,7 +56,7 @@ window.TPTips = (function(){
   function fit(){ if (box.hidden) return; document.documentElement.style.setProperty("--tip-h", box.offsetHeight + "px"); dispatchEvent(new Event("tp-tip")); }
   function show(game, o){
     if (on || !wanted()) return; o = o || {}; build(); clearTimeout(bye);
-    on = { game: game, key: game === "fv" ? (o.teams ? "fvTeams" : o.alone ? "fvAlone" : "fv") : game === "impostor" && o.two ? "impostorTwo" : game };
+    on = { game: game, key: game === "fv" ? (o.teams ? "fvTeams" : o.alone ? "fvAlone" : "fv") : game === "impostor" && o.again ? "impostorMark" : game === "impostor" && o.two ? "impostorTwo" : game };
     q("input").checked = false; box.setAttribute("data-game", game); box.classList.remove("is-out"); box.hidden = false; paint(); fit();
   }
   function away(){ if (!box || box.hidden) return; clearTimeout(bye); if (box.contains(document.activeElement)) document.activeElement.blur(); box.classList.add("is-out"); }
