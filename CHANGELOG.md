@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.433.0] — 2026-12-26 AEDT — Every face is well lit in its show, and never darker than what stands behind it
+
+**Status: 🎨 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on a picture of the hang glider's show: "koda looks dark in the 3rd and 4th photos". **Files:** house-show3d.js, tests/house-light.mjs (new), tests/run-all.sh, tests/check-v24160-house.js. No Firebase change.
+
+- **Why it was dark.** For the show the walls are turned down. Whoever sat on a vehicle stood in the list of walls, so they were turned down as well, on all four vehicles: the face had 64% of the light of an ordinary day.
+- **Now the light stands with the camera.** A soft lamp beside the lens goes along on every shot, so that no wing and no hat puts a face in the shade; the lamp itself comes from the camera's left, and gold from behind runs along every edge. No new lamp: the room's own two do it, so it costs a phone nothing.
+- **The background steps back.** Walls, rays and sparks are quieter, above all in the moment when the light comes on: a third of that picture was burnt out to white, now next to nothing.
+- **A car's new paint:** on a phone the character stood half outside the picture. Now both are in it.
+- **Checked:** all ten characters with a colour, an accessory, the four vehicles and new paint, on a phone's and a computer's shape and with the light version of the 3D. tests/house-light.mjs measures it from now on: the face beside the same face on an ordinary day, beside what stands around it, and how much is burnt out.
+
 ## 🚀 [2.432.0] — 2026-12-26 AEDT — The Outback on red dirt, with a whole country around it
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("they can ride on the ground itself based on the theme, and just make it have markers", "this is a whole world somehow"; yes to the other five on 26 Dec). **Files:** race-tracks/outback.js, race-world.js, race-works.js, race-fly.js, race3d.js, assets/worlds/outback*, assets/worlds/kit-outback*, assets/tracks/outback*, tests/check-v23980-worlds.js. No Firebase change.

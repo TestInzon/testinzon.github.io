@@ -55,33 +55,42 @@ class Bits {      // many small things at once: paper, sparks, drops
 function raysMesh() {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color('#ffd36b') }, a: { value: 0 }, t: { value: 0 }, r: { value: 1 } },
     vertexShader: 'varying vec2 v; void main(){ v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform vec3 c; uniform float a, t, r; varying vec2 v; void main(){ float d = length(v), w = atan(v.y, v.x); float k = .5 + .5 * sin(w * 9. + t * .5); k = smoothstep(.35, .75, k) * .6 + smoothstep(.4, .8, .5 + .5 * sin(w * 5. - t * .33)) * .4; float g = exp(-d * d * 7.); float o = (k * r * smoothstep(1., .12, d) * .55 + g * .8) * a * smoothstep(1., .85, d); gl_FragColor = vec4(c * o, 1.); }' });
+    fragmentShader: 'uniform vec3 c; uniform float a, t, r; varying vec2 v; void main(){ float d = length(v), w = atan(v.y, v.x); float k = .5 + .5 * sin(w * 9. + t * .5); k = smoothstep(.35, .75, k) * .6 + smoothstep(.4, .8, .5 + .5 * sin(w * 5. - t * .33)) * .4; float g = exp(-d * d * 7.); float o = (k * r * smoothstep(1., .12, d) * .55 + g * mix(.8, .4, step(.5, r))) * a * smoothstep(1., .85, d); gl_FragColor = vec4(c * o, 1.); }' });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.visible = false; o.renderOrder = -1; return o;
 }
 
 export function stage(H) {
   const s0 = H.stage(), { S, C, R, room, plate, rug, apron, amb, sun, calm, lite } = s0, id = s0.id, home = room.home;
   const paper = new Bits(lite ? 70 : 150, new THREE.PlaneGeometry(.075, .13), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), spark = new Bits(lite ? 40 : 70, new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), { flat: true, order: 5 });
-  const drops = new Bits(lite ? 24 : 46, new THREE.SphereGeometry(.09, 12, 9), new THREE.MeshStandardMaterial({ roughness: .3 })), rays = raysMesh(), step = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.2, .12, 48), new THREE.MeshStandardMaterial({ color: '#eef1f5', roughness: .6 })), rim = new THREE.Mesh(new THREE.TorusGeometry(1.14, .022, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd36b' }));
+  const drops = new Bits(lite ? 24 : 46, new THREE.SphereGeometry(.09, 12, 9), new THREE.MeshStandardMaterial({ roughness: .3 })), rays = raysMesh(), step = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.2, .12, 48), new THREE.MeshStandardMaterial({ color: '#b3bac6', roughness: .6 })), rim = new THREE.Mesh(new THREE.TorusGeometry(1.14, .022, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd36b' }));
   step.add(rim); rim.position.y = .062; step.receiveShadow = true; step.visible = false; S.add(paper.o, spark.o, drops.o, rays, step);
-  const mats = new Map(); room.group.traverse(m => { if (m.isMesh && m.material.color && !mats.has(m.material)) mats.set(m.material, m.material.color.clone()); }); mats.set(apron.material, apron.material.color.clone());
-  const WAS = { amb: amb.intensity, sun: sun.intensity, at: sun.position.clone(), col: sun.color.clone(), bg: S.background.clone() }, dark = new THREE.Color();
+  const mats = new Map(), walls = (o, f) => { if (o === s0.car.g) return; f(o); o.children.forEach(c => walls(c, f)); };      // the walls and the floor, never what stands on the plate: whoever sat there went dark with the room (v2.425.0)
+  walls(room.group, m => { if (m.isMesh && m.material.color && !mats.has(m.material)) mats.set(m.material, m.material.color.clone()); }); mats.set(apron.material, apron.material.color.clone());
+  const WAS = { amb: amb.intensity, sun: sun.intensity, at: sun.position.clone(), col: sun.color.clone(), bg: S.background.clone(), up: amb.position.clone(), low: amb.groundColor.clone() }, dark = new THREE.Color();
   let now = null, last = '', own = 0;
 
-  /* room: how bright the walls are; front: the lamp on whoever is in it; back: a lamp from behind, for the shape alone */
-  function light(roomK, ambK, front, back) {
+  /* room: how bright the walls are; soft: the light all round, front: the lamp on whoever is in it; back: a lamp from behind, for the shape alone */
+  let lamps = null;
+  function light(roomK, soft, front, back) {
     for (const [m, c] of mats) m.color.copy(c).multiplyScalar(roomK);
-    S.background.copy(WAS.bg).lerp(dark.set(home.d === '#ffffff' ? home.r : home.d).multiplyScalar(roomK < .2 ? .05 : .22), clamp((1 - roomK) * 2, 0, 1)); amb.intensity = WAS.amb * ambK; sun.intensity = WAS.sun * (front || back);
-    if (front) { sun.position.copy(WAS.at); sun.color.copy(WAS.col); } else { sun.position.set(1.5, 4.5, -7); sun.color.set('#bcd6ff'); }
+    S.background.copy(WAS.bg).lerp(dark.set(home.d === '#ffffff' ? home.r : home.d).multiplyScalar(roomK < .2 ? .05 : .22), clamp((1 - roomK) * 2, 0, 1)); amb.intensity = WAS.amb * soft; sun.intensity = WAS.sun * (front || back); lamps = null;
+    amb.position.copy(WAS.up); amb.groundColor.copy(WAS.low); sun.position.copy(WAS.at); sun.color.copy(WAS.col); if (!front) { sun.position.set(1.5, 4.5, -7); sun.color.set('#bcd6ff'); }
   }
+  /* in a show the lamps stand with the camera: a soft one beside the lens, so that no wing and no hat puts a face in the shade, gold from behind along every edge, and the lamp itself from the camera's left */
+  const toEye = V(0, 0, 0), left = V(0, 0, 0);
+  function follow() {
+    if (!lamps) return; toEye.copy(C.position).sub(aim).setY(0).normalize(); left.set(-toEye.z, 0, toEye.x).negate(); amb.position.copy(toEye).multiplyScalar(.9).setY(.45); amb.groundColor.set('#ffb95e').multiplyScalar(lamps.edge);
+    if (lamps.front) sun.position.copy(toEye).multiplyScalar(5.6).addScaledVector(left, 3.4).setY(4.6).add(sun.target.position);
+  }
+  const set = (roomK, soft, front, back, edge) => { light(roomK, soft, front, back); lamps = { front, edge }; };
   const eye = V(0, 0, 0), aim = V(0, 0, 0);
-  /* a shot: what it looks at, how high and wide that is, from which side, from how far below; lift: how much of the picture's foot stays free for the words */
+  /* a shot: what it looks at, how high and wide that is, from which side, from how far below; lift: how much of the picture's foot stays free for the words; the camera steps back for it, so that no head leaves at the top */
   function shoot(o) {
-    const a = C.aspect, need = Math.max(o.h / 2, o.w / 2 / a), fov = o.fov || clamp(Math.atan(need / 8.2) * 360 / Math.PI, 30, 54), t = Math.tan(fov * Math.PI / 360), d = need / t, y = (o.yaw || 0), p = o.pitch || 0, lift = (o.lift || 0) * 2 * d * t;      // a tall screen gets a wider lens, not a camera out in the street
+    const a = C.aspect, need = Math.max(o.h / 2 / (1 - 1.6 * (o.lift || 0)), o.w / 2 / a), fov = o.fov || clamp(Math.atan(need / 8.2) * 360 / Math.PI, 30, 54), t = Math.tan(fov * Math.PI / 360), d = need / t, y = (o.yaw || 0), p = o.pitch || 0, lift = (o.lift || 0) * 2 * d * t;      // a tall screen gets a wider lens, not a camera out in the street
     if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); }
     aim.set(o.at[0], o.at[1] - lift, o.at[2]); eye.set(aim.x + Math.sin(y) * Math.cos(p) * d, aim.y + Math.sin(p) * d, aim.z + Math.cos(y) * Math.cos(p) * d);
     const far = d * Math.cos(y) * Math.cos(p); if (eye.y < .22) { aim.y += (.22 - eye.y) * .55; eye.y = .22; } if (Math.abs(eye.x) > 3.1 && far < 5) eye.x = 3.1 * Math.sign(eye.x);
-    C.position.copy(eye); C.lookAt(aim); C.rotateZ(o.roll || 0); C.updateMatrixWorld();
+    C.position.copy(eye); C.lookAt(aim); C.rotateZ(o.roll || 0); C.updateMatrixWorld(); follow();
   }
   const headAt = V(0, 0, 0), ndc = V(0, 0, 0);
   /* is that point before the character's face, as the camera sees it? */
@@ -120,7 +129,7 @@ export function stage(H) {
   /* ---------- the show ---------- */
   function show(o) {
     const s = H.stage(), w = s.who, W = WHEN[o.kind], a = Object.assign(base(s), { end: calm ? 0 : W.end, done: o.done }), cols = o.col ? [o.col, '#ffffff', o.col, '#ffe9a8'] : ['#ffd36b', '#ffffff', gold[0], '#ffe9a8'];
-    const lift = C.aspect < .8 ? .03 : .15; rays.visible = true; rays.material.uniforms.c.value.set(o.col || (o.big > 1 ? '#ffd36b' : '#ffe2a0'));
+    const lift = C.aspect < .8 ? .03 : .10; rays.visible = true; rays.material.uniforms.c.value.set(o.col || (o.big > 1 ? '#ffd36b' : '#ffe2a0'));
     if (calm) { a.t0 = 0; a.at = W.bow + .4; }      // less motion: one still, bright picture of the last bow
     if (o.kind === 'ride') ride(a, o, lift); else dress(a, o, cols, lift);
     const S0 = s.spin; run(Object.assign(a, { S0 })); if (a.first) a.first(); H.step(.016, w.now + .016); H.draw(); return W;
@@ -135,8 +144,8 @@ export function stage(H) {
     a.look = t => t < T && !colour ? V(at[0], 3.4, at[2] + 1.6) : C.position;
     a.f = (t, dt, once) => {
       const hit = t - T, k = hit < 0 ? 0 : 1;
-      if (hit < 0) light(.05, .16 + .10 * part(t, 0, T), 0, .55); else light(mix(.95, .42, ease(hit / .5)), mix(1.35, .92, ease(hit / .4)), mix(1.5, 1.05, ease(hit / .4)));
-      rays.position.set(at[0], hit < 0 ? 1.5 : 1.35, -.9); rays.scale.setScalar(hit < 0 ? 4.2 : 7.4); rays.material.uniforms.a.value = hit < 0 ? .34 * part(t, .05, T) : mix(1.1, .55, ease(hit / .7)); rays.material.uniforms.r.value = hit < 0 ? 0 : 1;
+      if (hit < 0) set(.05, .46 + .10 * part(t, 0, T), 0, .55, .5); else set(mix(.37, .31, ease(hit / .5)), mix(1.08, 1, ease(hit / .4)), mix(1.3, 1.2, ease(hit / .4)), 0, 1.8);
+      rays.position.set(at[0], hit < 0 ? 1.5 : 1.35, -.9); rays.scale.setScalar(hit < 0 ? 4.2 : 7.4); rays.material.uniforms.a.value = hit < 0 ? .34 * part(t, .05, T) : mix(.42, .38, ease(hit / .7)); rays.material.uniforms.r.value = hit < 0 ? 0 : 1;
       if (colour) { if (hit < 0) for (let i = 0; i < 2; i++) { const q = t * 13 + i * Math.PI, h = .35 + t / T * 1.5; if (!calm) spark.add({ x: at[0] + Math.cos(q) * .85, y: h, z: at[2] + Math.sin(q) * .85, size: .3, life: .45, vy: .3 }, i ? '#ffffff' : o.col); } }
       else if (fly) {
         const f = part(t, T - .16, T); fly.visible = hit < 0 && !calm; home_.set(0, 0, 0); if (box) box.getCenter(home_); home_.applyMatrix4(place.matrixWorld);
@@ -144,7 +153,7 @@ export function stage(H) {
         const y0 = top + 1.02, big = fly.userData.k * (.2 + .8 * out(t / .45)); fly.position.set(mix(at[0], home_.x, f * f), mix(y0 + Math.sin(t * 3) * .04, home_.y, f * f), mix(at[2] + .1, home_.z, f * f)); fly.rotation.set(.18 * (1 - f), (1 - out(t / T)) * -TAU * 1.05 + w.root.rotation.y, 0); fly.scale.setScalar(mix(big, 1.02, f)); if (hit < 0 && Math.random() < .5 && !calm) spark.add({ x: fly.position.x + (Math.random() - .5) * 1.1, y: fly.position.y + (Math.random() - .5) * .8, z: fly.position.z + .3, size: .22, life: .5, vy: .3 }, '#ffe9a8');
         place.visible = hit >= 0 || calm;
       }
-      once('land', T, () => { const p = high ? head(w).add(V(0, .3, 0)) : V(at[0], mid, at[2] + .1); w.express('excited', { instant: true }); w.pose(colour ? 'hsWide' : 'cheer', { speed: 16 }); if (colour) splash(V(at[0], .9, at[2]), 40, o.col); burst(p, lite ? 14 : 26, cols, 4.2, .42); confetti(colour ? 60 : 90, at[0], at[2], colour ? [o.col, '#ffffff', o.col, '#ffd23f'] : gold); });
+      once('land', T, () => { const p = high ? head(w).add(V(0, .3, 0)) : V(at[0], mid, at[2] + .1); w.express('excited', { instant: true }); w.pose(colour ? 'hsWide' : 'cheer', { speed: 16 }); if (colour) splash(V(at[0], .9, at[2]), 40, o.col); burst(p, lite ? 11 : 20, cols, 4.8, .27); confetti(colour ? 60 : 90, at[0], at[2], colour ? [o.col, '#ffffff', o.col, '#ffd23f'] : gold); });
       once('bow', poseAt, () => { w.pose(o.bow || 'hsHero', { speed: 15 }); w.express(o.face || 'laughing'); confetti(colour ? 30 : 70, at[0], at[2], colour ? [o.col, '#ffffff'] : gold); burst(V(at[0], 1.2, at[2] - .5), lite ? 8 : 16, cols, 4, .3); });
       once('tag', W.tag, () => w.express('happy'));
       const sp = spring(hit); w.root.scale.set(1.02 * (1 + sp * .06), 1.02 * (1 - sp * .09), 1.02 * (1 + sp * .06)); w.root.rotation.y = colour ? .1 + (hit > 0 ? -TAU * out(hit / .62) : 0) : .1;
@@ -164,23 +173,23 @@ export function stage(H) {
     car: (g, y, u) => { g.position.y = y + .34 * Math.abs(Math.sin(Math.PI * 2 * clamp(u, 0, 1))); g.rotation.z = .10 * Math.sin(TAU * clamp(u, 0, 1)); }
   };
   function ride(a, o, lift) {
-    const w = a.who, g = a.car.g, W = WHEN.ride, T = W.land, kind = a.car.ride, air = kind === 'glider', cut = 6 * BEAT, top = Math.max(air ? 3.75 : 0, head(w).y + .72), tall = top + .35, mid = top * .5 + .02, spin = H.stage().spin, k0 = spin ? spin.position.clone() : null, big = o.big || 1;
-    a.first = () => { w.root.visible = calm; w.express('excited', { instant: true }); };
+    const w = a.who, g = a.car.g, W = WHEN.ride, T = W.land, kind = a.car.ride, air = kind === 'glider', cut = 6 * BEAT, top = Math.max(air ? 3.75 : 0, head(w).y + .72), tall = top + .35, mid = top * .5 + .02, spin = H.stage().spin, k0 = spin ? spin.position.clone() : null, big = o.big || 1, own_ = kind === 'car', X = .2, WX = own_ ? 4.7 : 0;      // their own car: they stand beside it, a step nearer, and a tall screen shows both
+    a.first = () => { if (own_) w.root.position.set(-.98, .02, 1.3); w.root.visible = calm; w.express('excited', { instant: true }); };
     a.undo = () => { if (spin) spin.position.copy(k0); };
     a.f = (t, dt, once) => {
       const hit = t - T; w.root.visible = calm || t > T - .3;
-      if (hit < 0) light(.07, .14 + .08 * part(t, 0, T), 0, 2.2); else light(mix(1, .42, ease(hit / .6)), mix(1.4, .95, ease(hit / .4)), mix(1.6, 1.05, ease(hit / .4)));
-      rays.position.set(.2, 1.7, -1.5); rays.scale.setScalar(hit < 0 ? 6 : 9.5 + big); rays.material.uniforms.a.value = hit < 0 ? .10 + .42 * part(t, .1, T) : mix(1.25, .5 + .1 * big, ease(hit / .8)); rays.material.uniforms.r.value = hit < 0 ? .15 : 1;
+      if (hit < 0) set(.07, .14 + .08 * part(t, 0, T), 0, 2.2, .5); else set(mix(.36, .30, ease(hit / .6)), mix(1.08, 1, ease(hit / .4)), mix(1.3, 1.2, ease(hit / .4)), 0, 1.8);
+      rays.position.set(X, 1.7, -1.5); rays.scale.setScalar(hit < 0 ? 6 : 9.5 + big); rays.material.uniforms.a.value = hit < 0 ? .10 + .42 * part(t, .1, T) : mix(.38, .34 + .03 * big, ease(hit / .8)); rays.material.uniforms.r.value = hit < 0 ? .15 : 1;
       if (spin && !calm) { const f = 1 - part(t, T - .3, T); if (air) spin.position.set(k0.x - 2.2 * f * f, k0.y, k0.z); else spin.position.set(k0.x, k0.y + 2.6 * f * f - (hit > 0 ? spring(hit) * .06 : 0), k0.z); }      // it jumps on in the dark, and the light finds it there
-      once('land', T, () => { w.express('cheering', { instant: true }); burst(V(.2, .5, .6), lite ? 16 : 30, ['#ffd36b', '#ffffff', gold[0]], 5, .5); confetti(80 + 40 * big, .2, .3); });
+      once('land', T, () => { w.express('cheering', { instant: true }); burst(V(.2, .5, .6), lite ? 16 : 30, ['#ffd36b', '#ffffff', gold[0]], 5.6, .32); confetti(80 + 40 * big, .2, .3); });
       once('mid', 3 * BEAT + 4 * BEAT, () => confetti(20 * big, .2, .3));
-      once('bow', W.bow, () => { w.express('laughing'); confetti(60 + 50 * big, .2, .3); burst(V(.2, mid, -.8), lite ? 14 : 26, ['#ffd36b', '#ffffff', gold[0]], 5.5, .5); if (big > 2) for (const q of [-1.9, 2.3]) burst(V(q, 3, -.6), lite ? 8 : 18, ['#ffd36b', '#ff9ecb', '#9ad7ff'], 3.4, .4); });
+      once('bow', W.bow, () => { w.express('laughing'); confetti(60 + 50 * big, .2, .3); burst(V(.2, mid, -.8), lite ? 14 : 26, ['#ffd36b', '#ffffff', gold[0]], 5.5, .42); if (big > 2) for (const q of [-1.9, 2.3]) burst(V(q, 3, -.6), lite ? 8 : 18, ['#ffd36b', '#ff9ecb', '#9ad7ff'], 3.4, .4); });
       const u = part(t, W.bow - 1.5 * BEAT, W.bow); if (!calm) TRICK[kind](g, a.y, u); const down = spring(t - W.bow); if (!calm && t > W.bow) g.position.y = a.y - Math.abs(down) * .05;
       const turn = hit < 0 ? -1.25 + .25 * t / T : t < cut ? mix(-1.0, -.42, out(hit / (cut - T))) : -.5 + .06 * Math.sin((t - cut) * 1.4); plate.rotation.y = turn; const c = Math.cos(turn), n = Math.sin(turn);
-      if (hit < 0) shoot({ at: [.2, mid - .25, .3], h: tall * .84, w: 3.3 - .3 * t / T, yaw: .42 - .16 * t / T, pitch: -.10, lift });
-      else if (t < cut) { const v = part(t, T, cut); shoot({ at: [.2, mid, .3], h: tall - .5 * Math.exp(-hit * 5), w: air ? 3.7 : 3.5, yaw: mix(.5, -.3, ease(v)), pitch: -.07, lift, roll: spring(hit) * .025 }); }
+      if (hit < 0) shoot({ at: [own_ ? -.12 : X, mid - .25, .3], h: tall * .84, w: (WX || 3.3) - .3 * t / T, yaw: .42 - .16 * t / T, pitch: -.10, lift });
+      else if (t < cut) { const v = part(t, T, cut); shoot({ at: [own_ ? mix(-.12, X, ease(v * 1.4)) : X, mid, .3], h: own_ ? tall + .35 : tall - .5 * Math.exp(-hit * 5), w: WX || (air ? 3.7 : 3.5), yaw: mix(own_ ? .16 : .5, own_ ? -.2 : -.3, ease(v)), pitch: -.07, lift, roll: spring(hit) * .025 }); }
       else if (t < W.bow - 1.5 * BEAT) { const p = head(w), v = part(t, cut, W.bow - 1.5 * BEAT); shoot({ at: [p.x, p.y - .12, p.z], h: 1.75, w: 1.6, yaw: mix(.36, .16, v), pitch: -.04, lift }); }      // whose it is: the face
-      else { const v = part(t, W.bow - 1.5 * BEAT, W.end); shoot({ at: [.2, mid + (air ? .1 : .3), .3], h: tall * 1.2 - .25 * out(v * 1.5), w: air ? 4.1 : 3.8, yaw: mix(-.22, .04, ease(v)), pitch: -.06, lift, roll: down * .02 }); }
+      else { const v = part(t, W.bow - 1.5 * BEAT, W.end); shoot({ at: [X, mid + (air ? .1 : .3), .3], h: tall * 1.2 - .25 * out(v * 1.5), w: WX || (air ? 4.1 : 3.8), yaw: mix(-.22, .04, ease(v)), pitch: -.06, lift, roll: down * .02 }); }
     };
   }
 
