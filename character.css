@@ -1,11 +1,15 @@
 /* character.css · the ring of characters and the quick window (character.js), on every page, Origin too.
    Sizes hang on one number, --car-w, the width of the card in front. */
 .car-stage{ --cc:#4FB3E8; }   /* each character's own colour, from character.js */
-.car-wrap{ --car-w:128px; --car-h:218px; margin:10px 0 2px; }
+.car-wrap{ --car-w:128px; --car-h:218px; --car-r:var(--radius-5, 20px); --car-air:#EEF0F4; margin:10px 0 2px; }   /* --car-r: one corner for the ring and for whatever lies over it; --car-air: what the faces are drawn on */
 @media (max-width:560px){ .car-wrap{ --car-w:112px; --car-h:196px; } }
-.car-stage{ position:relative; height:var(--car-h); perspective:900px; overflow:hidden; border-radius:var(--radius-5, 20px); background:var(--inset-2, #EFF5FB); border:1px solid var(--border, #DCE5EE);
+.car-stage{ position:relative; height:var(--car-h); perspective:900px; overflow:hidden; border-radius:var(--car-r); background:var(--inset-2, #EFF5FB); border:1px solid var(--border, #DCE5EE);
   touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
 .car-stage.is-held{ cursor:grabbing; }
+/* The face close by lies over the ring. Two round corners on each other never hide the one below altogether, so the ring, and
+   the room behind it, first takes the colour of the picture on top: no rim of another colour can show, at rest or on the way. */
+.car-stage::after{ content:""; position:absolute; inset:-1px; z-index:25; background:var(--car-air); opacity:0; transition:opacity .16s ease .1s; pointer-events:none; }
+.car-stage{ transition:border-color .16s ease .1s; } .car-stage.is-near{ border-color:var(--car-air); transition:border-color .2s ease; } .car-stage.is-near::after{ opacity:1; transition:opacity .2s ease; }
 /* a soft light in the character's own colour, turning into the next one's */
 .car-stage::before{ content:""; position:absolute; inset:0; background-color:color-mix(in srgb, var(--cc, #4FB3E8) 30%, transparent); transition:background-color .38s ease;
   -webkit-mask:radial-gradient(75% 95% at 50% 46%, #000 12%, transparent 100%); mask:radial-gradient(75% 95% at 50% 46%, #000 12%, transparent 100%); }
@@ -23,8 +27,10 @@
 .car-stage > .car-card.front{ cursor:zoom-in; } .car-stage.is-held > .car-card.front{ cursor:grabbing; }
 /* the face close by: over the ring and its arrows, the eyes stay in reach below */
 .car-top{ position:relative; }
-.car-near{ position:absolute; inset:0; z-index:30; container-type:size; overflow:hidden; border-radius:var(--radius-5, 20px); background:#EEF0F5; clip-path:inset(0px 0px 0px 0px round var(--radius-5, 20px)); touch-action:pan-y; }
-.car-big{ --side:max(100cqw, 100cqh); position:absolute; left:calc((100cqw - var(--side)) / 2); top:calc((100cqh - var(--side)) * .5); width:var(--side); aspect-ratio:1; transform-origin:0 0; pointer-events:none; }
+.car-near{ position:absolute; inset:0; z-index:30; container-type:size; overflow:hidden; border-radius:var(--car-r); background:var(--car-air); clip-path:inset(0px 0px 0px 0px round var(--car-r)); touch-action:pan-y; }
+/* so large that the head fills the frame: --x the middle of the head, --w how wide it is, --t where it begins, --h how tall it is, as
+   parts of the picture (HEAD in character.js); never so high that the picture's lower edge comes into view */
+.car-big{ --x:.5; --w:1; --t:.1; --h:.8; --side:min(100cqw / var(--w), 100cqh / var(--h)); position:absolute; left:calc(50cqw - var(--side) * var(--x)); top:max(100cqh - var(--side), (100cqh - var(--side) * var(--h)) / 2 - var(--side) * var(--t)); width:var(--side); aspect-ratio:1; transform-origin:0 0; pointer-events:none; }
 .car-big img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .car-big > span{ animation:car-sharp .18s ease; } @keyframes car-sharp{ from{ opacity:0; } }
 .car-near:not(#cp#cp#cp) > button.car-far{ position:absolute; inset:0; width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:inherit; background:transparent; box-shadow:none; cursor:zoom-out; -webkit-tap-highlight-color:transparent; }
@@ -58,8 +64,7 @@
 .cp-card{ --scroll-in:var(--window, 20px); position:relative; width:min(440px, 100%); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; padding:18px; border-radius:var(--window, 20px); background:var(--panel, #fff); color:var(--ink, #101418); border:1px solid var(--border, #DCE5EE);
   box-shadow:var(--window-shadow); font-family:'Lexend','Noto Sans KR',sans-serif; font-size:1rem; line-height:1.4; text-align:center; }
 .cp-card h2{ margin:0 44px 14px; font:700 1.2rem/1.3 'Lexend','Noto Sans KR',sans-serif; letter-spacing:-.01em; text-transform:none; color:inherit; min-height:38px; display:flex; align-items:center; justify-content:center; border:0; padding:0; }
-.cp-card .car-wrap{ --car-w:164px; --car-h:268px; margin:0; }
-.cp-card .car-stage{ border-radius:calc(var(--window, 20px) - 6px); }
+.cp-card .car-wrap{ --car-w:164px; --car-h:268px; --car-r:calc(var(--window, 20px) - 6px); margin:0; }
 .cp-card .car-front-name{ font-size:1.12rem; }
 .cp-scene{ position:absolute; inset:0; background:center / cover no-repeat; opacity:0; transition:opacity .38s ease; }
 .cp-scene.on{ opacity:1; }
@@ -90,7 +95,7 @@
   .cp-card .car-top{ grid-column:1; grid-row:1 / 6; } .cp-card .eye-pick{ grid-column:2; grid-row:3; } .cp-card .eye-title{ margin-top:0; text-align:left; } .cp-card .eye-row{ grid-template-columns:repeat(4, minmax(44px, 1fr)); row-gap:2px; }
   .cp-line{ grid-column:2; grid-row:2; } .cp-go{ grid-column:2; grid-row:4; position:static; margin:0; padding:6px 0 0; } .cp-note{ grid-column:2; grid-row:5; }
 }
-@media (prefers-reduced-motion: reduce){ .car-stage > .car-card, .car-stage::before, .cp-scene, .cp-go > *{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .car-stage, .car-stage::after, .car-stage.is-near, .car-stage.is-near::after, .car-stage > .car-card, .car-stage::before, .cp-scene, .cp-go > *{ transition:none; } }
 
 /* ── the window at the top right: the picture is a button of its own ── */
 .pp-head:has(.pp-photo){ display:flex; align-items:center; gap:4px; margin:-8px -8px 4px; }

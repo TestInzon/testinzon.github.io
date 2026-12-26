@@ -11,7 +11,7 @@
 // A new shared window: add how it opens to SHARED, and its class to the list in comic.css. A new kind of part: one size in
 // selector.css (--btn, --btn-small, --close, --window), never a number of its own.
 // tests/run-all.sh runs it.   node tests/alike.mjs   Needs a browser, as tests/center.mjs does.
-import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendSession } from "./pretend-room.mjs";
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendSession } from "./pretend-room.mjs"; import { CORNERS } from "./corners-kit.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Lower than the others for a reason, each with it:
 const LOW = {
@@ -73,6 +73,8 @@ for (const [w, h, lang, theme] of [[390, 844, "en", "light"], [1280, 800, "ko", 
       await p.goto(base + "/" + f, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelector("#profileChipBtn") && document.querySelector(".tb-bell") && window.TPCharacter, { timeout: 15000 }).catch(() => fault(`${f}: the top bar, the bell or the change of character isn't there`, "")); await sleep(700);
       await p.addStyleTag({ content: "html *,html *::before,html *::after{ animation:none !important; transition:none !important; }" });
       for (const [n, sel, open, not] of SHARED){ if (not && not.test(f)) continue; if (open) await p.evaluate(open).catch(() => {}); let got = null; for (let i = 0; i < 12 && !got; i++){ await sleep(120); got = await p.evaluate(pieces, sel); }
+        for (const why of await p.evaluate(CORNERS)) fault("two layers on each other aren't round alike: " + why, `${n}, ${f} at ${w}px`);
+        if (n === "the change of character"){ await p.evaluate(() => document.querySelector("#characterSheet .car-card.front").click()); for (let i = 0; i < 3; i++){ await sleep(80); await p.evaluate(() => document.getAnimations().forEach(a => a.finish())).catch(() => {}); } for (const why of await p.evaluate(CORNERS)) fault("two layers on each other aren't round alike: " + why, `the face close by, ${f} at ${w}px`); }
         if (!got || !Object.keys(got).length) fault(`${n} doesn't open`, `${f} at ${w}px`); else { if (!all.has(n)) all.set(n, new Map()); all.get(n).set(f, got); }
         if (n !== "your photo's window"){ await p.keyboard.press("Escape"); await sleep(60); await p.keyboard.press("Escape"); await sleep(120); } }
       const s = await p.evaluate(sizes, Object.keys(LOW).filter(k => !/^\w+\.html/.test(k)).join()); if (f !== "origin.html"){ buttons += s.n; s.low.forEach(x => fault(x, `${f} at ${w}px`)); }

@@ -70,6 +70,11 @@ window.TPCharacter = (function(){
   // ── the ring ──
   // How each place in the ring stands, by its distance from the front: how far aside, turned, back, how big, how clear.
   // Worked out so that two on either side show and the rest wait unseen behind them (v2.0.7, v2.27.0, v2.30.0).
+  // Where each head is in its large picture (768 across): left, top, right, chin, with a little air. The tips of Sunny's crest, of Roo's and
+  // Wally's ears and the outer fur of Koda's may run out of the frame, or their faces would stay small. Then what pieces reach beyond the head.
+  // A new head or piece: python3 tools/close.py measures it, tests/check-v2-close.js says where one is missing (a hat that is, is shown with room to spare).
+  var HEAD = { dolphin: [158, 154, 610, 598], wombat: [146, 194, 614, 612], turtle: [166, 194, 600, 590], cockatoo: [196, 140, 625, 621], koala: [88, 198, 676, 590], platypus: [148, 160, 625, 561], kookaburra: [166, 142, 598, 600], kangaroo: [140, 172, 640, 654], wallaby: [122, 132, 646, 607], magpie: [160, 208, 608, 606] };
+  var WORN = { "wombat-own": [478, 214, 616], "wombat-cap": [258, 128, 516], "wombat-lamp": [180, 230, 580], "turtle-own": [380, 194, 662], "turtle-sunhat": [104, 94, 662], "koala-own": [88, 116, 676], "koala-beanie": [88, 0, 690], "koala-crown": [122, 78, 688], "platypus-own": [180, 160, 620], "platypus-boater": [140, 146, 630], "platypus-lily": [370, 140, 622], "kangaroo-own": [184, 284, 580], "kangaroo-bushhat": [68, 160, 696], "wallaby-own": [434, 144, 664], "wallaby-bottlebrush": [220, 110, 564], "magpie-own": [202, 118, 624], "magpie-paperhat": [190, 17, 594] };
   var FAN = [[0, 0, 0, 1, 1], [56, 38, 78, .86, 1], [90, 44, 84, .72, .72], [104, 46, 88, .62, 0], [104, 47, 88, .6, 0], [104, 48, 88, .59, 0]];
   function carousel(box, o){
     o = o || {};
@@ -131,10 +136,15 @@ window.TPCharacter = (function(){
     // ── the face close by ── grows out of the picture in front, in the ring's own place, and goes back into it. The small
     // picture stands in until the large one is there: the face, and on it only what a colour or other eyes change.
     var close = null, watcher = null, grown = null;
+    // what the frame shows of the picture: from just above the head to just under the chin, and whatever is worn on it, whole
+    function frame(files){
+      var h = HEAD[ids[sel]].slice(); files.forEach(function(f){ var p = /(wear\/)?big\/([a-z]+)(?:-([a-z]+)2?)?/.exec(f), a = p && WORN[p[2] + "-" + (p[1] ? p[3] : p[3] ? "" : "own")]; if (!a && p && p[1] && core && core.at(p[2], p[3]) === "head") a = [88, 20, 690, 0]; if (a) h = [Math.min(h[0], a[0]), Math.min(h[1], a[1]), Math.max(h[2], a[2]), h[3]]; });
+      var s = close.querySelector(".car-big").style, w = h[2] - h[0], t = h[3] - h[1]; [["--x", (h[0] + h[2]) / 2], ["--w", w], ["--t", h[1]], ["--h", t]].forEach(function(v){ s.setProperty(v[0], (v[1] / 768).toFixed(4)); });
+    }
     function layers(){
       var id = ids[sel], l = H().look(id, eye), col = core ? core.colourOf(id, l) : "", p = H().root + "avatars/big/" + id, list = [p + ".webp?v=5"]; if (col) list.push(p + "-" + col + ".webp?v=5"); if (eye) list.push(p + "-e-" + eye + ".webp?v=5");
       var on = window.TPWear && TPWear.big(id, l); if (on) list = on.map(function(f){ return H().root + f; });      // v2.359.0: with everything that is on
-      var key = list.join(), pic = close.querySelector(".car-big"), first = pic.querySelector("img"), small = face(id, eye); if (first.getAttribute("src") !== small) first.src = small; close._key = key;
+      frame(list); var key = list.join(), pic = close.querySelector(".car-big"), first = pic.querySelector("img"), small = face(id, eye); if (first.getAttribute("src") !== small) first.src = small; close._key = key;
       Promise.all(list.map(load)).then(function(ok){
         if (!close || close._key !== key) return; var was = pic.querySelector("span"), now = document.createElement("span"); if (ok.indexOf(false) >= 0){ if (was) was.remove(); return; }   // one is missing: the small picture stays
         list.forEach(function(s){ var i = new Image(); i.alt = ""; i.decoding = "sync"; i.src = s; now.appendChild(i); }); pic.appendChild(now); if (was) setTimeout(function(){ was.remove(); }, 200);
@@ -145,7 +155,8 @@ window.TPCharacter = (function(){
       return { clip: "inset(" + [f.top - a.top, a.right - f.right, a.bottom - f.bottom, f.left - a.left].map(function(n){ return Math.max(0, n).toFixed(1) + "px"; }).join(" ") + " round " + (f.width / 2).toFixed(1) + "px)", pic: "translate(" + (f.left - a.left - in_).toFixed(1) + "px," + (f.top - a.top - up).toFixed(1) + "px) scale(" + s.toFixed(4) + ")" };
     }
     function move(there, then){
-      var p = close.querySelector(".car-big"), z = spot(), R = getComputedStyle(close).borderTopLeftRadius, c = [{ clipPath: z.clip }, { clipPath: "inset(0px 0px 0px 0px round " + R + ")" }], m = [{ transform: z.pic }, { transform: "none" }];
+      var p = close.querySelector(".car-big"); p.getAnimations().forEach(function(a){ a.cancel(); });      // still nodding: it turns about its neck, the flight starts from the corner
+      var z = spot(), R = getComputedStyle(close).borderTopLeftRadius, c = [{ clipPath: z.clip }, { clipPath: "inset(0px 0px 0px 0px round " + R + ")" }], m = [{ transform: z.pic }, { transform: "none" }];
       var q = { duration: there ? 380 : 260, easing: there ? "cubic-bezier(.22,.61,.21,1)" : "cubic-bezier(.4,0,.3,1)", fill: "both" }; if (!there){ c.reverse(); m.reverse(); }
       if (grown) grown.forEach(function(a){ a.cancel(); }); grown = [close.animate(c, q), p.animate(m, q)]; grown[0].onfinish = function(){ var g = grown; grown = null; if (then) then(); if (g && there) g.forEach(function(a){ a.cancel(); }); };
     }
@@ -155,7 +166,7 @@ window.TPCharacter = (function(){
       close = document.createElement("div"); close.className = "car-near"; close.innerHTML = '<div class="car-big"><img alt=""></div><button type="button" class="car-far" aria-label="' + esc(t("far", H().name(ids[sel]))) + '"><span class="car-back" aria-hidden="true"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></span></button>';
       top.appendChild(close); stage.classList.add("is-near"); layers();
       if (!quiet || cards[sel] === document.activeElement) close.querySelector(".car-far").focus({ preventScroll: true });
-      if (!calm() && close.animate) move(true, function(){ var i = close && close.querySelector(".car-big"); if (i) i.animate([{ transform: "none" }, { transform: "rotate(-2.4deg)" }, { transform: "rotate(1.8deg)" }, { transform: "none" }], { duration: 620, easing: "ease-in-out" }); });   // it nods hello
+      if (!calm() && close.animate) move(true, function(){ var i = close && close.querySelector(".car-big"); if (i){ var neck = (i.style.getPropertyValue("--x") * 100).toFixed(1) + "% 78%"; i.animate(["none", "rotate(-2.4deg)", "rotate(1.8deg)", "none"].map(function(t){ return { transform: t, transformOrigin: neck }; }), { duration: 620, easing: "ease-in-out" }); } });   // it nods hello
       var x = null, at = null, me = close;
       close.addEventListener("pointerdown", function(ev){ x = at = ev.clientX; });
       close.addEventListener("pointermove", function(ev){ at = ev.clientX; });

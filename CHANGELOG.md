@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.529.0] — 2026-12-27 AEDT — The close look at a face is really close
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked for by the owner:** "the profile picture didnt zoom in enough and you can see the top left and top right of each portrait has colour where it's not meant to be". **Files:** character.js, character.css, tools/close.py, tests/check-v2-close.js, tests/corners-kit.mjs, tests/character.mjs, tests/alike.mjs, tests/pressable.mjs, tests/inside.mjs. No Firebase change.
+
+- **Close:** each of the ten has its own frame, from just above the head to just under the chin (HEAD in character.js); a hat or flower that reaches further makes the frame wider (WORN), so it stays whole. Only the tips of Sunny's crest and of Roo's and Wally's ears, and the outer fur of Koda's, run out of the frame.
+- **Corners:** the picture on top was rounder than the ring under it, so the room of My house showed as a dark sliver. Both take one corner now (--car-r), and the ring takes the picture's own colour before the picture reaches it.
+- **Everywhere:** a new check looks for two layers that lie on each other with different corners, on every page, in every shared window and in rounds of all three games. It found no other.
 ## ✨ [2.528.0] — 2026-12-27 AEDT — Leave, hand over or close a room without going back into it
 
 - ✨ **"Return to Session" has a small menu** (the owner: "Allow to close a session without
