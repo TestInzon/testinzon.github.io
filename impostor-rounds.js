@@ -139,7 +139,7 @@ function impSubmitClue(quiet){
   const mine = impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful" ? impState.myReveal.word : null;
   const rude = containsProfanity(text), err = rude ? "" : impClueError(text, mine ? impWordFormsOf(mine) : null, impPastClues(room.imp));
   if (rude || err){
-    if (!quietly){ $("impClueNote").textContent = rude ? RRG.t("imp.chatKind") : impClueErrText(err); if (!/gives the word away/.test(err || "")) ImpCine.sfx("error"); }   // v2.221.0: only those who know the word can meet that one, so it is read, not heard
+    if (!quietly){ $("impClueNote").textContent = rude ? RRG.t("imp.chatKind") : impClueErrText(err); }   // v2.466.0: every no is read, not heard. Only those who know the word can meet "too close", and while that one was silent and the others weren't, the silence said it
     return;
   }
   impState.clueSending = key;
@@ -260,7 +260,9 @@ function impNightTargets(room){
 function impNightPick(pid){
   const room = impState.room, imp = (room && room.imp) || {}, me = impState.playerId;
   if (imp.phase !== "night" || imp.quiet || impWatching(room, me) || impNightTargets(room).indexOf(pid) === -1) return;
-  if (impNowMs() < (imp.nightFrom || 0) || (impState.nightPick && impState.nightPick.key === impDayKey(room) && impState.nightPick.pid === pid)) return;
+  // v2.466.0: the same tile again says nothing, whoever's it is. It went by the pick, and the other impostor never becomes one: pressed twice, that tile sounded twice, and in one room that was heard.
+  if (impNowMs() < (imp.nightFrom || 0) || (impState.nightTap && impState.nightTap.key === impDayKey(room) && impState.nightTap.pid === pid)) return;
+  impState.nightTap = { key: impDayKey(room), pid: pid };
   const with2 = (impState.myReveal || {}).round === room.round && (impState.myReveal || {}).partners || [];   // only an impostor's card has any
   impState.nightMate = with2.indexOf(pid) !== -1 ? impDayKey(room) : "";
   if (impState.nightMate){ ImpCine.sfx("ready"); impRenderNight(room, imp, "night"); return; }   // said in words, and the pick stays what it was

@@ -493,7 +493,7 @@
     const banner = document.getElementById("impResultBanner");
     setTimeout(function(){
       if (!impState.room || (impState.room.imp || {}).phase !== "results") return;
-      sfx(seat && won ? "win" : "finish");
+      sfx(r.caught && !r.stealSuccess ? "win" : "finish");   // v2.466.0: how the round ended, the same on every phone. It went by who had won, and whoever tapped the film away first was heard before the others had seen it.
       if (r.caught) impMoment("innocents-win");
       if (won && seat && !still()){ again(banner, "burst"); confetti(banner); }
     }, still() ? 0 : 420 + rows.length * 110 + 380);

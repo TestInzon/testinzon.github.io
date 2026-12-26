@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.466.0] — 2026-12-26 AEDT — In one room, no sound tells who the impostor is
+
+- **Asked by:** the owner, 26 Dec 2026: "there should be no sounds to indicate someone is impostor if players are playing in the same room".
+- **How it was looked for:** a new check plays whole rounds of Impostor from two seats at once, once with a word and once as the impostor, presses the same at the same moments, and compares everything the page asks the loudspeaker for. 16 rounds: one and two impostors, Cinematic and Fast, English and Korean, phone and computer.
+- **Found, with two impostors:** at night the other impostor's name answered with a sound every time it was pressed; for everybody else a second press on the same name is only a tap. Now it is the same for all. On the screen that name also didn't light up like the others, and "is with you" stood in the line that everybody has. Now it lights up, and the words stand in the small line that already differs.
+- **Found, at the clue:** every clue that was turned down made a sound, except one too close to the word, which only those who know the word can write. The silence said it. Now no clue that is turned down makes a sound; what is wrong is written under the box.
+- **Found, at the end:** the last note was a cheerful one for whoever had won and a quiet one for the others. Whoever tapped the film away first was heard before the rest had seen it. Now it goes by how the round ended: cheerful on every phone when the impostors are caught, quiet when they get away.
+- No Firebase change.
+- **Checks:** tests/heard.mjs (in run-all), tests/hidden.mjs (the other impostor's name pressed), check-v24660.
+
+
 ## 🐛 [2.465.0] — 2026-12-26 AEDT — The panel beside a round holds all of its chat
 
 - **Why:** the owner's picture of Impostor's debate on a MacBook: "Message the

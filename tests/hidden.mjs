@@ -99,6 +99,10 @@ async function round(o){
     const open = { nightFrom: 1798199990000, nightEndsAt: 1798200030000 };
     await step("night, falling"); await draw("night", open); await step("night, open");
     await both(p => p.evaluate(() => { impState.nightPick = { key: impDayKey(impState.room), pid: "p2" }; impRenderRound(); })); await step("night, a player picked");
+    // The other impostor's tile, pressed: lit like any other, and only the small line speaks. The longest names have their room on both pages.
+    for (const who of ["p3", "p2", "p3"]){ await both((p) => p.evaluate(w => document.querySelector("[data-imp-night=" + w + "]").click(), who)); await step("night, " + who + " pressed"); }
+    await both(p => p.evaluate(() => { impState.nightMate = ""; impState.matePick = { box: "x", pid: "p4" }; impRenderRound(); })); await step("night, the other impostor has picked");
+    await both(p => p.evaluate(() => { impState.matePick = null; }));
     await draw("night", Object.assign({ night: { p1: { b: "x" } } }, open)); await step("night, somebody else has picked"); await draw("night", Object.assign({ quiet: true }, open)); await step("a quiet night");
     await draw("clues"); await sleep(200); await filmOver();
   }
