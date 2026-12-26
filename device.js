@@ -79,7 +79,8 @@
   function want(){ var o = get(KEY); return o && o.on ? o : null; }
   var plan = null, going = false, again = false, tell = 0;
   function change(){ var t = Date.now(); clearTimeout(tell); tell = setTimeout(function(){ say("change", state()); }, 60); }
-  function look(){ if (can && ON && !worker()) return new Promise(function(go){ wants.push(function(){ go(look()); }); }); return ask({ tp: "plan" }, 20000).then(function(p){ if (p && p.v) plan = p; change(); return plan; }); }
+  function look(){ if (can && ON && !worker()) return new Promise(function(go){ wants.push(function(){ go(look()); }); }); return ask({ tp: "plan" }, 20000).then(function(p){ if (p && p.v){ plan = p; note(); } change(); return plan; }); }
+  function note(){ var o = want(), a = plan && !plan.need.length ? plan.all : 0; if (o && (o.done || 0) !== a){ o.done = a; set(KEY, o); } }   // so that Settings says at once, on the next opening, that all is here
   function held(){ var o = want(); return !o || o.paused || off || full ? true : mobile() && !o.mobile; }
   function soon(){ again = true; if (!going) run(); }
   function run(){
@@ -124,9 +125,9 @@
 
   /* ---------- Download everything ---------- */
   function state(){
-    var o = want(), p = plan || { all: 0, have: 0, need: [], news: [] };
-    return { shut: off || !ON, able: can && ON, can: can && ON && !off && !!worker(), known: !!plan, on: !!o, paused: !!(o && o.paused), full: full, line: n.onLine !== false, resting: playing(), mobile: mobile(), waits: !!(o && !o.paused && mobile() && !o.mobile),
-      all: p.all, have: p.have, left: p.need.reduce(function(s, x){ return s + x[1]; }, 0), files: p.need.length, done: !!plan && !p.need.length };
+    var o = want(), was = !plan && o && o.done, p = plan || { all: was || 0, have: was || 0, need: [], news: [] };
+    return { shut: off || !ON, able: can && ON, can: can && ON && !off && !!worker(), known: !!(plan || was), on: !!o, paused: !!(o && o.paused), full: full, line: n.onLine !== false, resting: playing(), mobile: mobile(), waits: !!(o && !o.paused && mobile() && !o.mobile),
+      all: p.all, have: p.have, left: p.need.reduce(function(s, x){ return s + x[1]; }, 0), files: p.need.length, done: !!(plan || was) && !p.need.length };
   }
   var all = {
     state: state, look: look,

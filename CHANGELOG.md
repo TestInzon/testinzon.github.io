@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.574.0] — 2026-12-27 AEDT — "Download everything" says at once that all is here
+
+- Whoever had everything saw "Looking up the size…" with Pause and Stop for a moment each time Settings opened. The device now remembers
+  that all of it came, so the panel says so from the first moment; before a download the button stands there without that line.
+- Seen on Test: v2.573.0 brought 2 files, 55 KB, to a device that had everything. tests/files.mjs looks at the opening too.
+- Revert point: v2.573.0. No Firebase change.
+
 ## ⚡ [2.573.0] — 27 December 2026 AEDT — Impostor with two impostors: four votes
 
 - **Four votes instead of three** in a round with two impostors (from 7 players). One impostor: two votes, as before. The lobby and the handbook

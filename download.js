@@ -47,7 +47,7 @@
     var p = { all: mb(s.all), have: mb(s.have), left: mb(s.left), room: mb(room) };
     if (!s.able) return [t("cant", p), "", "", "", "", "", 0];
     if (asks) return [t("dropQ", p), "", t("yes", p), "drop", t("no", p), "keep", 0];
-    if (!s.known) return s.on ? [t("size", p), "", t("pause", p), "pause", t("stop", p), "stop", 0] : [t("size", p), "", t("plain", p), "start", "", "", 0];
+    if (!s.known) return s.on ? [t("size", p), "", t("pause", p), "pause", t("stop", p), "stop", 0] : ["", "", t("plain", p), "start", "", "", 0];
     if (s.done && s.on) return [t("done", p), t("doneD", p), "", "", t("drop", p), "ask", 1];
     if (s.full) return [t("full", p), t("fullD", p), t("on", p), "start", t("drop", p), "ask", 1];
     if (s.on && s.paused) return [t("paused", p), t("stays", p), t("on", p), "start", t("stop", p), "stop", 1];
