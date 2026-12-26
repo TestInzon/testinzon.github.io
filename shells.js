@@ -647,6 +647,7 @@
         return out;
       }
       if (!p.db || !heard || (forWhom && p.uid !== forWhom)) return null;
+      if ((R() || {})._leaving) return null;      // v2.431.0: the account is being deleted: no first shells for the emptied one, or they stay behind
       var stamp = typeof firebase !== "undefined" ? firebase.database.ServerValue.TIMESTAMP : { ".sv": "timestamp" };
       return p.db.ref("users/" + p.uid + "/house").transaction(function(cur){
         out = fn(cur || {}, { now: c.now, day: c.day, stamp: stamp });

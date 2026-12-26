@@ -9,8 +9,8 @@
    Plain web requests to the same database take no place ("It does not include
    RESTful requests", Firebase's billing page). So while this page has no live
    connection, the reads and writes that belong to an account go that way:
-   users/, usernames/ and friendCodes/. The database rules check them exactly
-   as before. Rooms, presence and anything else live still need a place.
+   users/, usernames/ and friendCodes/ (and, since v2.431.0, bug reports:
+   reports/, admins/). The database rules check them exactly as before. Rooms, presence and anything else live still need a place.
 
    · Connected: nothing here runs, every call goes straight to Firebase's code.
    · v2.366.0: a page that opens while the site is full used to stand there for
@@ -30,7 +30,7 @@
    conn.js calls attach(); a page needs only this script before conn.js. */
 (function(){
   "use strict";
-  var GRACE_MS = 3000, SHORT_MS = 400, FULL_FOR = 120000, FULL_KEY = "tp_full_at", TRIES = 8, PATHS = /^\/(users|usernames|friendCodes)(\/|$)/;
+  var GRACE_MS = 3000, SHORT_MS = 400, FULL_FOR = 120000, FULL_KEY = "tp_full_at", TRIES = 8, PATHS = /^\/(users|usernames|friendCodes|admins|reports)(\/|$)/;
   var dbs = [], listeners = [], pending = [], O = null;
 
   function entry(ref){ for (var i = 0; i < dbs.length; i++) if (dbs[i].db === ref.database) return dbs[i]; return null; }

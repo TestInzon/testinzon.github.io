@@ -34,7 +34,9 @@ window.TPFriendLink = (function(){
   }
   function waiting(){ return here() || kept(); }
   // Where somebody goes who is signed in now: to the friend who invited them, else Home.
-  function next(){ var c = waiting(); return c ? "add.html?f=" + c : "home.html"; }
+  function next(){ var c = waiting(); return c ? "add.html?f=" + c : back() ? "settings.html#reportPanel" : "home.html"; }
+  // v2.431.0: a guest who came to sign in to report a bug goes back to it (report.js), within the hour, in this tab.
+  function back(){ try { return Date.now() - Number(window.sessionStorage.getItem("tp_to_report") || 0) < 36e5; } catch(e){ return false; } }
   // The sign-in page, with the invite in its address. how: "create", "signin" or "".
   function signIn(how){ var c = waiting(); return "index.html" + (c ? "?f=" + c + (how ? "&do=" + how : "") : ""); }
   function url(code){ return new URL("add.html?f=" + code, window.location.href).href; }
@@ -113,5 +115,5 @@ window.TPFriendLink = (function(){
   }
   document.addEventListener("click", function(ev){ var b = ev.target && ev.target.closest && ev.target.closest("[data-friend-share]"); if (b && typeof RRG !== "undefined" && RRG.user) open(b); });
 
-  return { here: here, waiting: waiting, keep: keep, clear: clear, next: next, signIn: signIn, url: url, open: open };
+  return { here: here, back: back, waiting: waiting, keep: keep, clear: clear, next: next, signIn: signIn, url: url, open: open };
 })();

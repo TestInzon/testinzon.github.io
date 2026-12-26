@@ -139,6 +139,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_house_guest: 1, tp_house_pic: 1, "tp_house|": 1, "tp_kept|": 1, "tp_face|2|": 1,   // v2.359.0: faces as they are put together, nobody's name on them
     // a friend's invite somebody opened here: it waits up to a week for whoever signs in, and signing in is exactly what must not clear it (friend-link.js)
     tp_friend_invite: 1,
+    // a bug report that waits for a line: it says whose it is and goes out only for that account, a week at most; the way back from signing in to report one; the page this tab was on
+    tp_report_wait: 1, tp_to_report: 1, tp_last_page: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

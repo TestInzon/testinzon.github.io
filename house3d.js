@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.430.0';
+import { model } from './models3d.js?v=2.431.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();

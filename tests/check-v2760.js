@@ -38,7 +38,7 @@ check("mock test card (#tsInput) draws rv-ref with the translation", /rv-ref[\s\
 check("mock test keeps the goal's translation for its cards", /pg\.ts = \{ keys: keys, tr: g\.tr/.test(rp));
 check("Stamp the Word (#stInput) draws each verse's reference", /st-verse-ref/.test(fnBody(st, "stRenderVerse")));
 // Sweep: no other page grew a typing box for verses without a ref line.
-const known = ["typeInput", "rvInput", "tsInput", "stInput"];
+const known = ["typeInput", "rvInput", "tsInput", "stInput"].concat(["rpText", "rpFrom", "adReply", "adNote"]);   // the last four: a bug report and what admins write about it
 const boxes = [];
 fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).forEach(f => {
   const s = read(f); const re = /<(textarea|input)\b([^>]*)>/g; let m;

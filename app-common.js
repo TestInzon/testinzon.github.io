@@ -3248,6 +3248,7 @@ const RRG_STRINGS = {
      renders them from these same keys. */
   "panel.house":     { en: "My house", ko: "내 집" },
   "panel.settings":  { en: "Settings", ko: "설정" },
+  "panel.admin":     { en: "Admin area", ko: "관리자 공간" },
   "panel.gameMusic": { en: "Game music", ko: "게임 음악" },
   "panel.account":   { en: "Account", ko: "계정" },
   "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
@@ -3937,6 +3938,8 @@ const RRG_STRINGS = {
   "set.notifyDenied":  { en: "Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again.", ko: "브라우저가 이 사이트의 알림을 막아서 스위치가 꺼진 채로 있어요. 허용하려면 브라우저 주소창에서 사이트 설정을 열고 알림을 허용으로 바꾼 뒤, 이 스위치를 다시 켜세요." },
   "set.notifyUnsupported": { en: "This browser doesn't support notifications, so there is nothing to turn on here.", ko: "이 브라우저는 알림을 지원하지 않아 여기서 켤 수 없어요." },
   "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
+  "set.reportH":     { en: "Found a bug?", ko: "문제를 발견했나요?" },
+  "set.reportNote":  { en: "Tell us what went wrong, and we'll look into it.", ko: "무엇이 잘못됐는지 알려 주시면 살펴볼게요." },
   "set.accountH":      { en: "Account", ko: "계정" },
   "set.followNote":    { en: "Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.", ko: "설정, 기록, 친구, 복습 진도, 마지막 게임 설정, 개인 최고 기록, 13페이지 Origin 진도가 계정에 저장되어, 로그인하는 어느 기기에서나 그대로 이어져요." },
   "set.accountMoved":  { en: "Adding and switching accounts, signing out and deleting your account are on the Account page.", ko: "계정 추가와 전환, 로그아웃, 계정 삭제는 계정 페이지에 있어요." },
@@ -7262,6 +7265,13 @@ RRG.deleteAccount = async function(typed){
       try { await db.ref("users/" + reqUidList[i] + "/friendRequests/out/" + uid).remove(); } catch(e){}
     }
     if (myCode){ try { await db.ref("friendCodes/" + myCode).remove(); } catch(e){} }
+    // v2.431.0: the bug reports they sent go too, picture and all (report.js).
+    try {
+      const sent = Object.keys((await db.ref("reports/mine/" + uid).once("value")).val() || {});
+      if (sent.length && !window.TPReport) await new Promise(function(ok){ const s = document.createElement("script"); s.src = "report.js?v=" + TPDesk.ver; s.onload = s.onerror = ok; document.head.appendChild(s); });
+      for (let i = 0; i < sent.length; i++) await TPReport.erase(sent[i], uid);
+      if (window.TPDesk && TPDesk.role() === "helper") await db.ref("admins/" + uid).remove();
+    } catch(e){}
     // Free the username so someone else can take it later.
     await RRG.releaseUsername(RRG.username());
     try { await db.ref("users/" + uid).remove(); } catch(e){}
@@ -8029,7 +8039,9 @@ function renderProfilePanel(){
     // destination, and this is the button the owner asked for).
     // v2.279.0 (the owner): My house "accessible in various parts of the UI", with what is in the purse
     '<a class="pp-action pp-house" href="house.html">' + rrgLabel("panel.house") + (window.TPShells ? '<span class="sh-count">' + TPShells.icon() + '<b data-shells-count>' + TPShells.fmt(TPShells.have()) + '</b></span>' : "") + '</a>' +
-    '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>';
+    '<a class="pp-action" href="settings.html">' + rrgLabel("panel.settings") + '</a>' +
+    // v2.431.0: the door to the admin area, for admins only (desk.js; what they may do there, the database's rules decide)
+    (window.TPDesk && TPDesk.role() ? '<a class="pp-action pp-admin" href="admin.html">' + rrgLabel("panel.admin") + '</a>' : "");
   // v2.75.0: the online status picker (status.js), signed-in only —
   // a guest has no friends to be seen by.
   if (!idn.guest && RRG.user && window.TPStatus){

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.431.0] — 2026-12-26 AEDT — Report a bug, and an admin area to answer it
+
+**Status: 🚀 DEPLOYED to Test, the Firebase rules are in force since the same day** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "a way to receive bug reports with a Title, optional from who, Description, Screenshot is also required but they can tick a button saying no screenshot. perhaps this can be tucked away in the setting", handled "IN the 13 pages app itself. Kind of like an admin feature for me (and possibly can give to others)", and "guests cannot report bugs". **Files:** desk.js, report.js, report.css, admin.js, admin.html, bell.js, plain.js, app-common.js, origin.html, settings.html, friend-link.js, leave-seat.js, shells.js, icons, database.rules.json, tests/check-v2-reports.js.
+
+- **Settings has "Found a bug?"**, below the notifications: title, what happened, a screenshot or a tick for none, where, a name if you like. Something private in the picture can be covered before it is sent. The form says what goes along: version, device, screen size, language, time, and the last errors that tab noticed.
+- **Accounts only.** A guest is asked to sign in, and lands back at the form.
+- **Without a line** a report waits on the device and goes out by itself, once.
+- **Your reports** stand below: sent, being looked into, fixed, with the answer. The bell says when it's fixed. Each can be deleted, picture and all; deleting the account takes them all.
+- **The admin area** opens from the window behind your photo, for admins only: new, looking, fixed, no bug; a reply, a note among admins, "the same fault as", a text to copy for Claude, a switch to stop new reports. The owner makes a friend a helper or takes it away.
+- **Limits**, because the free database is small: 5 reports a day each, 120 a day and 400 kept in all, a picture of about 150 KB at most. Pictures of what was closed 30 days ago are deleted.
+- **Also fixed:** deleting an account left a few shells behind for a person who was gone.
+- **Firebase:** two new blocks, admins and reports, put in with the owner's yes; no existing line changed.
+
 ## 🏡 [2.430.0] — 2026-12-26 AEDT — Nine homes that fit their characters
 
 - My house: nine characters have a new home, built the way a person would live who does what that animal does. Koda sleeps in a hammock up in a gum tree through four alarm clocks, Sunny, Kiki and Maggie live in nesting boxes with a round door (a salon for the crest, a comedy stage, a museum of shiny things), Paddy runs a dive shop, Lumi has tea on and a cake for very many candles, Finn finds lunch by sonar, Wommy digs a tunnel and plans three garages, and Roo has a boxing gym. Wally keeps his greenhouse until his new character sheet is here.

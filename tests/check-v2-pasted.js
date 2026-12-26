@@ -22,7 +22,7 @@ for (const [L, W] of [["en", EN], ["ko", KO]]){
   no("a paste after speaking", h => { h.add(W.slice(0, 5).join(" ")); h.paste(" " + W.slice(5).join(" ")); return W.slice(0, 5).join(" "); });
 }
 // every box where a verse is written asks the judge before anything else happens to it; a new such box fails here until it does too
-const boxes = {}; for (const f of fs.readdirSync(dir).filter(f => /\.(html|js)$/.test(f))) for (const m of rd(f).matchAll(/<textarea id="(\w+)"/g)) if (!/^(gsDesc|pfDesc|edDesc)Input$/.test(m[1])) boxes[m[1]] = f;
+const boxes = {}; for (const f of fs.readdirSync(dir).filter(f => /\.(html|js)$/.test(f))) for (const m of rd(f).matchAll(/<textarea id="(\w+)"/g)) if (!/^((gsDesc|pfDesc|edDesc)Input|rpText|adReply|adNote)$/.test(m[1])) boxes[m[1]] = f;
 check("the boxes for verses are the three known ones", JSON.stringify(Object.keys(boxes).sort()) === '["rvInput","tsInput","typeInput"]');
 const rv = rd("review.js"), pg = rd("review-page.js"), css = rd("review.css");
 check("a review asks it", /getElementById\("rvInput"\);\s*rvTyped\(t\);\s*try \{ t\.focus/.test(rv)); check("a mock test asks it", /R\.typed\(\$\("tsInput"\)\);\s*try \{ \$\("tsInput"\)\.focus/.test(pg) && /\btyped: rvTyped\b/.test(rv));
