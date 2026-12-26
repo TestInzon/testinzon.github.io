@@ -50,4 +50,9 @@ pages.filter(f => f !== "showdown.html" && f !== "emailed.html").forEach(f => { 
 fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^(sw|device)\.js$/.test(f)).forEach(f => { const s = read(f).replace(/^\s*\/\/.*$/gm, ""); check(f + ": leaves the worker and its store to device.js", !/serviceWorker\s*\.|["']serviceWorker["']|\bcaches\s*\.\s*(open|delete)/.test(s)); });
 check("our own test computers don't get it unasked", /TP_FILES === true/.test(dev));
 check("nothing by itself with data saver, never in a round", /saveData/.test(dev) && /!playing\(\)/.test(dev));
+// ── "Download everything" on Settings ──
+require(path.join(root, "download.js")); const W = globalThis.TPDownloadWords, slots = t => (t.match(/\{\w+\}/g) || []).sort().join();
+Object.entries(W).forEach(([k, w]) => check("download.js " + k + ": English and Korean, with the same numbers in them", !!w.en && /[가-힣]/.test(w.ko) && slots(w.en) === slots(w.ko) && !/[\u2013\u2014]/.test(w.en + w.ko)));
+check("it says that playing with others needs the internet, and never that everything works without", /need the internet/.test(W.net.en) && !/offline|without (the )?internet/i.test(Object.values(W).map(w => w.en).join(" ")));
+{ const s = read("settings.html"); check("Settings has its place and its script, after device.js", s.split('id="downloadPanel"').length === 2 && s.indexOf('src="download.js?v=') > s.indexOf('src="device.js?v=')); check("the switch takes the panel away", /panel\.hidden = !!s\.shut/.test(read("download.js")) && /shut: off \|\| !ON/.test(dev)); }
 console.log((fail ? "FAILED" : "OK") + " check-v2-files: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

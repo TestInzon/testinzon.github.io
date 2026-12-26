@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.572.0] — 2026-12-27 AEDT — 13 Pages stays on the device, and "Download everything" in Settings
+
+The owner, 26 Dec: "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate
+webpages?" and "Download everything button in settings and mention its benefits".
+
+- **The worker is awake** (`node tools/files.js on`): a page and what it needs is kept once and comes from the device; an update brings
+  only the files that changed. Every page asks release.js first, so nobody stays on an old version, and a page never mixes two releases.
+- **Settings, "Download everything"** (download.js, EN + KO): three benefits, what still needs the internet, the real size counted from
+  files.json (178 MB at this release), progress, pause, continue, stop, remove. It goes on over all pages, rests during a round, waits
+  for Wi-Fi when it was started there, and says so when the device is full or the browser can't keep a site. New drawn icon "download".
+- **Measured on the private copy**, 1.6 Mbit/s, 150 ms, phone size, "ready" = the page has loaded. Home the next day 6.3 s before, 1.1 s
+  now; Stamp 7.6 and 3.6; Fast & Victorious 5.3 and 4.0; Impostor 4.6 and 2.9. With everything downloaded every main page is ready in 0.6 to
+  1.7 s and nothing at all is fetched. The very first visit is as before (12 s), and about 1.6 MB more comes quietly afterwards.
+- Seen on Test while trying the switch: an empty store stayed behind when it was turned off, because looking something up opened the
+  store, which makes it. What only reads no longer opens one.
+- tests/files.mjs: 14 rehearsals, now with every button of the panel; check-v2-files.js: the panel's words, places and the switch.
+- Way out: `node tools/files.js off` and a push. Seen on Test in v2.570.0: no worker and no store left.
+- Revert point: v2.571.0. No Firebase change.
+
 ## 🎨 [2.571.0] — 2026-12-27 AEDT — The wide "13 Pages" with the dove is the big logo
 
 - **The owner, Dec 26:** "make an extended version of our icon to make it longer and possibly a replacement of the hero icon. But the

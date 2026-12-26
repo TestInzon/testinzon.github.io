@@ -16,7 +16,7 @@
      TPDevice.all              the download: state(), start(), pause(), stop(), drop(), look()                                */
 (function(){
   "use strict";
-  var w = window, d = document, n = w.navigator || {}, ON = false;
+  var w = window, d = document, n = w.navigator || {}, ON = true;
   var release = (function(){ var s = d.currentScript, m = s && /\?v=(\d+\.\d+\.\d+)/.exec(s.src || ""); return m ? m[1] : ""; })();
   var newest = "", oldest = "", ears = { "new": [], change: [] };
   function say(k, x){ ears[k].slice().forEach(function(f){ try { f(x); } catch(e){} }); }
@@ -41,6 +41,7 @@
   }
   function hear(r){
     if (!r) return; if (r.plays_with) oldest = r.plays_with;
+    if (r.mode){ var was0 = off; off = r.mode !== "on"; if (off !== was0) change(); }
     if (r.v && r.v !== newest){ var was = newest; newest = r.v; if (release && later(newest, release) && newest !== was) say("new", newest); }
     old();
   }
@@ -53,7 +54,8 @@
     if (worker()) hello();
   }
   var up = false, off = false, full = false;
-  function hello(){ ask({ tp: "hi", v: release, up: up }).then(hear); }
+  function hello(){ ask({ tp: "hi", v: release, up: up }).then(hear).then(function(){ if (wants.length) wants.splice(0).forEach(function(f){ f(); }); }); }
+  var wants = [];   // asked for before the worker was in
 
   /* ---------- a page that doesn't finish opening ---------- */
   var OPEN = "tp_opening";
@@ -77,7 +79,7 @@
   function want(){ var o = get(KEY); return o && o.on ? o : null; }
   var plan = null, going = false, again = false, tell = 0;
   function change(){ var t = Date.now(); clearTimeout(tell); tell = setTimeout(function(){ say("change", state()); }, 60); }
-  function look(){ return ask({ tp: "plan" }, 20000).then(function(p){ if (p && p.v) plan = p; change(); return plan; }); }
+  function look(){ if (can && ON && !worker()) return new Promise(function(go){ wants.push(function(){ go(look()); }); }); return ask({ tp: "plan" }, 20000).then(function(p){ if (p && p.v) plan = p; change(); return plan; }); }
   function held(){ var o = want(); return !o || o.paused || off || full ? true : mobile() && !o.mobile; }
   function soon(){ again = true; if (!going) run(); }
   function run(){
@@ -123,7 +125,7 @@
   /* ---------- Download everything ---------- */
   function state(){
     var o = want(), p = plan || { all: 0, have: 0, need: [], news: [] };
-    return { can: can && ON && !off && !!worker(), known: !!plan, on: !!o, paused: !!(o && o.paused), full: full, line: n.onLine !== false, resting: playing(), mobile: mobile(), waits: !!(o && !o.paused && mobile() && !o.mobile),
+    return { shut: off || !ON, able: can && ON, can: can && ON && !off && !!worker(), known: !!plan, on: !!o, paused: !!(o && o.paused), full: full, line: n.onLine !== false, resting: playing(), mobile: mobile(), waits: !!(o && !o.paused && mobile() && !o.mobile),
       all: p.all, have: p.have, left: p.need.reduce(function(s, x){ return s + x[1]; }, 0), files: p.need.length, done: !!plan && !p.need.length };
   }
   var all = {
