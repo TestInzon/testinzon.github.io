@@ -60,7 +60,7 @@ Object.keys(files).forEach(f => {
     const e = d[k];
     let m; PLURAL.lastIndex = 0;
     const counts = [];
-    while ((m = PLURAL.exec(e.en))) if (!SKIP_WORDS[m[2]]) counts.push(m[1]);
+    while ((m = PLURAL.exec(e.en))) if (m[1] !== "name" && !SKIP_WORDS[m[2]]) counts.push(m[1]);
     if (!counts.length) return;
     if (NEVER_ONE[k]) { check(f + " " + k + ": allowed (" + NEVER_ONE[k] + ")", true); return; }
     check(f + " " + k + " has a singular English form for a count of 1", !!e.one);

@@ -736,5 +736,7 @@
     const li = document.querySelectorAll("#impClueList li"); if (li.length) again(li[li.length - 1], "cine-land");
     impMoment("clue", { pid: pid, n: n, total: total });
   }
-  window.ImpCine = { sync: sync, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
+  // What the scenes in impostor-scenes.js are made with: the same stage, the same reading times, the same sounds.
+  const kit = { play: play, close: close, say: say, again: again, part: part, sfx: sfx, flip: flip, cardHTML: cardHTML, wolfHTML: wolfHTML, untilFlip: untilFlip, lasts: lasts, title: title, dry: function(){ return !!dry; }, el: el, root: function(){ return el(); } };
+  window.ImpCine = { kit: kit, sync: sync, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
 })();

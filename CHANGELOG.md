@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.543.0] — 2026-12-27 AEDT — Impostor: the stand, the last note and two mornings are filmed
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-scenes.js, impostor-scenes.css, impostor-3d/ (stand.js new; film.js, actor.js, game.js), impostor-cine.js, impostor-cine.css, app-common.js, impostor.html
+
+The owner, 26 December 2026: "Let's do first two but make it epic!" and "Saving someone from being out is much more dramatic".
+
+- **On the stand** (all seven places): one light finds the accused, they step up to a spot that belongs to the place (well, evidence board, lectern, luggage cart, log slice, lookout, stump), the camera comes slowly nearer while their words stand large in the picture, once along the faces that listen. Then every answer turns over, one by one, a breath before the last.
+- **The last note**: after the walk away the camera goes down to the empty place, the folded paper opens, and only then the card turns. The same steps and times for everybody until that moment.
+- **Two mornings with one opening**: somebody was taken in the night, or the Guardian got there in time: a tall hooded figure with a lantern, the same for every player, light where a face would be.
+- Works with 3 to 10 players, upright, sideways and wide, with still pictures and without 3D. A round starts using these with the new nights; until then nothing plays differently.
+- Also: on a phone held sideways, "Two of you are impostors." no longer runs into the line under it.
+- New: impostor-scenes.js/.css, impostor-3d/stand.js, tests/check-v2-stand.js; tests/words.mjs and tests/flights.mjs play the new scenes too.
+
 ## 🎨 [2.542.0] — 2026-12-26 AEDT — Missed words stand out again in Fast & Victorious's result
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a round on Test after v2.540.0. **Files:** game-surface.css, tests/check-v2-surface.js. No Firebase change.

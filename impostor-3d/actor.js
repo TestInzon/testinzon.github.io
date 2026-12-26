@@ -2,7 +2,7 @@
    The film works out every pose from the time alone, so a pose here is set outright, never eased.
    Nothing here knows who the impostor is. */
 import { THREE, clamp, lerp, P, merge, RB } from './stage.js';
-import { loadCharacter, CHARACTER_IDS } from '../characters3d.js';
+import { loadCharacter, CHARACTER_IDS, POSES, KIND_POSES } from '../characters3d.js';
 import { dress, room } from './wardrobe.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), SIZE = { koki: 1.3 }, SEAT = -0.42; // the characters are about 2 tall; a stool's top is at -0.42
@@ -38,7 +38,7 @@ function reach(M, target, g, on) { // on: how far the hand is over the table, 0 
 export function makeActor(i, place, kit, C) { // C: a character from cast(); kit: { cloth, card }
   const root = new THREE.Group(), body = new THREE.Group(), hand = new THREE.Group(); root.add(body); body.add(hand);
   const K = SIZE[C.id] || 1.2, lift = clamp(0.98 - (C.info.face.eye.y - (C.info.sitDrop ?? 0.16)) * K - SEAT, 0, 0.3) + (UP[C.id] || 0), SY = SEAT + lift, BX = BACK[C.id] || 0; // somebody small sits on a cushion, so every face is at the same height
-  if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = new THREE.Mesh(merge(L), kit.cloth); m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
+  let cushion = null; if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = cushion = new THREE.Mesh(merge(L), kit.cloth); m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
   C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); C.root.rotation.y = Math.PI / 2; body.add(C.root); // the film's seats look along x
   const card = kit.card ? kit.card() : null; if (card) hand.add(card);
   const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
@@ -50,7 +50,7 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
   const wings = C.info.kind === 'wings' || C.info.kind === 'fins', F = C.face, b = C.body, drop = C.info.sitDrop ?? 0.16;
   const target = V(0, 0, 0), HANG = C.hang;
   const A = { i, C, back: BX, root, body, hand, card, clothes };
-  A.pose = (p, t) => {
+  const seen = p => {
     /* face */
     const up = Math.max(0, p.brow), down = Math.max(0, -p.brow), shut = p.lid > 0.86;
     F.up = up * 0.75 - down * 0.3; F.tilt = -down * 0.75 + (p.worry || 0) * 0.7; F.upR = p.arch * 0.5; F.tiltR = -p.arch * 0.18; F.gx = p.gx; F.gy = p.gy; F.big = up > 0.6 ? (up - 0.6) * 0.15 : 0;
@@ -58,6 +58,9 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
     const oh = p.oh || 0, open = p.mouth * (1 - oh); F.o = oh * Math.min(1, p.mouth * 1.4); F.open = open; F.curve = lerp(p.smile, 0.8, Math.min(1, open)); F.wide = lerp(lerp(0.72, 1, clamp(p.smile, 0, 1)), 0.86, Math.min(1, open)); F.jaw = p.mouth * 0.85; F.teeth = clamp(p.smile * 1.6 - 0.4, 0, 1); F.skew = p.arch * 0.05; F.spark = p.glad || 0;
     F.hx = free ? Math.min(-p.pitch, free.nod) : -p.pitch; // a chin stops where a scarf begins
     F.hy = p.yaw; F.hz = p.tilt; F.blush = 1;
+  };
+  A.pose = (p, t) => {
+    seen(p); if (up_) sitDown();
     /* body: arms reach for where the hands are wanted, given as a turn and a height from the shoulder */
     b.sit = 1; b.lean = p.lean * 0.8; b.turn = p.turn; b.y = p.bob; b.legL = b.legR = 0; b.chest = 0; b.tail = 0; b.roll = 0;
     const grip = {};
@@ -78,6 +81,20 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
     C.talking = 0; C.talkTo = 0; C.look.x = C.look.y = 0; C.lookTarget = null; C.anim = ''; C.animW = 0; C.update(0, t);
     for (const s of ['L', 'R']) { B['fore' + s].position.copy(arm[s].fore).multiplyScalar(grip[s]); B['hand' + s].position.copy(arm[s].hand).multiplyScalar(grip[s]); B['fore' + s].scale.setScalar(arm[s].size); }
     const u = C.material.userData.u; u.uLidL.value.x = u.uLidR.value.x = clamp(p.lid - 0.04, 0, 1); // the film blinks for everybody by one rule
+  };
+  /* on their own feet, as they stand on the stand (stand.js): the eyes stay as high above the root as they are at the table, so
+     every camera that knows a seat knows this too. p.poses: which poses, and how much of each; p.step: legs walking; p.talk: hands that talk */
+  let up_ = false; const YS = 0.98 - C.info.face.eye.y * K, flats = {}, flat = n => { if (!flats[n]) { C.pose(n); flats[n] = C.bodyTo; C.pose('sit', { instant: false }); } return flats[n]; }, sitF = C.flat({ ...POSES.sit, ...((KIND_POSES[C.info.kind] || {}).sit || {}) });
+  A.feet = -YS; // how far the soles are under the root
+  const sitDown = () => { up_ = false; C.root.position.set(-BX, SY, 0); if (cushion) cushion.visible = true; C.animOld = ''; for (const k in sitF) b[k] = Array.isArray(sitF[k]) ? sitF[k].slice() : sitF[k]; };
+  A.stand = (p, t) => {
+    seen(p); up_ = true; if (cushion) cushion.visible = false; C.root.position.set(0, YS, 0);
+    let sum = 0; for (const [, w] of p.poses) sum += w; for (const k in b) if (Array.isArray(b[k])) b[k][0] = b[k][1] = b[k][2] = 0; else b[k] = 0;
+    for (const [n, w0] of p.poses) { const f = flat(n), w = w0 / (sum || 1); for (const k in b) if (Array.isArray(b[k])) for (let i = 0; i < 3; i++) b[k][i] += f[k][i] * w; else b[k] += f[k] * w; }
+    b.sit = 0; b.lean = p.lean * 0.5; b.turn = p.turn; b.y = p.bob; b.legL = (p.step || 0) * 0.55; b.legR = -b.legL;
+    C.talking = 0; C.talkTo = 0; C.look.x = C.look.y = 0; C.lookTarget = null; C.anim = ''; C.animOld = 'talk'; C.animW = p.talk || 0; C.update(0, t);
+    for (const s of ['L', 'R']) { B['fore' + s].position.copy(arm[s].fore); B['hand' + s].position.copy(arm[s].hand); B['fore' + s].scale.setScalar(1); }
+    const u = C.material.userData.u; u.uLidL.value.x = u.uLidR.value.x = clamp(p.lid - 0.04, 0, 1);
   };
   A.dispose = () => { for (const d of clothes) d(); C.dispose(); };
   return A;

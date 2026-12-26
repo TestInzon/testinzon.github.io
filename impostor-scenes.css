@@ -1,0 +1,64 @@
+/* impostor-scenes.css — the stand, the answers, the way out and the last note (impostor-scenes.js).
+   With the 3D film the picture is the film's own; without it a cone of light, a face and a round step stand in for it. */
+.sc-light{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; width:min(74vw, 330px); height:clamp(170px, 36vh, 320px); }
+.sc-beam{ position:absolute; left:50%; bottom:8%; width:92%; height:150%; transform:translateX(-50%); background:linear-gradient(180deg, rgba(255,226,170,0) 0%, rgba(255,226,170,.34) 45%, rgba(255,226,170,.12) 100%); clip-path:polygon(44% 0, 56% 0, 96% 100%, 4% 100%); animation:scLight .8s ease-out both; }
+.sc-face{ position:relative; z-index:1; margin-bottom:-12px; animation:scStep .7s cubic-bezier(.2,.9,.3,1.1) .25s both; transition:transform 1.5s cubic-bezier(.5,0,.8,.6), opacity 1.2s ease .5s; }
+.sc-face .avatar-img{ display:block; width:clamp(104px, 30vw, 148px); height:auto; border-radius:50%; border:4px solid #FFF; box-shadow:0 14px 34px rgba(0,0,0,.5); }
+.sc-dais{ width:78%; height:34px; border-radius:50%; background:radial-gradient(ellipse at 50% 30%, #FFE3AC 0%, #C98F43 55%, #7A4A20 100%); box-shadow:0 12px 0 #5A3417, 0 26px 40px rgba(0,0,0,.55); }
+.cine.sc-go .sc-face{ transform:translateX(58vw); opacity:0; }
+.cine.sc-empty .sc-light{ display:none; }
+.cine.sc-in.solid{ background:radial-gradient(circle at 50% 44%, #1F5C7A 0%, #0D2C4C 46%, #061126 100%); }
+@keyframes scLight{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes scStep{ from{ opacity:0; transform:translateX(-46px); } to{ opacity:1; transform:none; } }
+/* the answers: a face each, and a sign that turns over */
+.sc-foot{ width:min(94vw, 620px); display:flex; flex-direction:column; align-items:center; gap:12px; }
+.sc-votes{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 12px; --f:clamp(40px, 12vw, 58px); } .sc-votes.many{ --f:clamp(34px, 9.6vw, 50px); gap:8px 9px; }
+.sc-v{ position:relative; display:block; width:var(--f); padding-bottom:calc(var(--f) * .42); }
+.sc-who .avatar-img{ display:block; width:var(--f); height:var(--f); border-radius:50%; border:3px solid rgba(255,255,255,.75); box-sizing:border-box; transition:border-color .2s ease; }
+.sc-sign{ position:absolute; left:50%; bottom:0; width:calc(var(--f) * .74); height:calc(var(--f) * .74); margin-left:calc(var(--f) * -.37); display:flex; align-items:center; justify-content:center; border-radius:50%; border:3px solid #AAB4E6; background:#3A4274; box-sizing:border-box; color:#2A1405; }
+.sc-sign svg{ width:66%; height:66%; }
+.sc-v.on .sc-sign{ animation:scTurn .38s cubic-bezier(.3,.7,.3,1.2) both; } .sc-v.away .sc-sign{ background:#FFB347; border-color:#FFF4DC; } .sc-v.stay .sc-sign{ background:#5FDCCB; border-color:#EAFFFB; color:#063C3D; }
+.sc-v.away .sc-who .avatar-img{ border-color:#FFB347; } .sc-v.stay .sc-who .avatar-img{ border-color:#5FDCCB; }
+@keyframes scTurn{ from{ transform:rotateY(-180deg) scale(1); } 60%{ transform:rotateY(0) scale(1.22); } to{ transform:none; } }
+.sc-count{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+.sc-count > span{ display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:4px 16px 4px 12px; border-radius:999px; font-weight:700; font-size:1.05rem; box-sizing:border-box; }
+.sc-count .away{ background:#FFB347; color:#2A1405; } .sc-count .stay{ background:#5FDCCB; color:#063C3D; }
+.sc-count svg{ width:24px; height:24px; } .sc-count b{ font-size:1.5rem; line-height:1; min-width:1ch; font-variant-numeric:tabular-nums; }
+.sc-bump{ animation:scBump .34s cubic-bezier(.2,1.3,.4,1); }
+@keyframes scBump{ 45%{ transform:scale(1.12); } }
+.cine.sc-out .sc-count .stay, .cine.sc-in .sc-count .away{ opacity:.5; transition:opacity .3s ease; }
+/* the last note: the paper that lay on the empty place, opened */
+.sc-note{ position:relative; width:min(84vw, 460px); margin:auto; box-sizing:border-box; padding:clamp(20px, 5vw, 34px) clamp(20px, 6vw, 38px) clamp(16px, 4vw, 26px); text-align:left; color:#33240F; background:linear-gradient(180deg, #FFF9EA 0%, #FDF0D3 49.7%, #EBD9B2 50%, #FCEFD2 51.5%, #FFF7E4 100%); border-radius:6px; box-shadow:0 26px 60px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.6) inset; transform:rotate(-1.2deg); }
+.sc-note[hidden]{ display:none; }
+.sc-note blockquote{ margin:0; font-size:clamp(1.35rem, 6vw, 1.9rem); font-weight:600; line-height:1.38; overflow-wrap:anywhere; white-space:pre-line; } .sc-note figcaption{ margin-top:14px; text-align:right; font-size:1.05rem; font-weight:700; color:#6B4E22; }
+.sc-note.open{ animation:scOpen .7s cubic-bezier(.2,.8,.2,1) both; transform-origin:50% 50%; }
+@keyframes scOpen{ 0%{ opacity:0; transform:rotate(-3deg) scale(.5); clip-path:inset(0 0 50% 0); } 35%{ opacity:1; clip-path:inset(0 0 50% 0); } 100%{ opacity:1; transform:rotate(-1.2deg) scale(1); clip-path:inset(-60px); } }
+.cine:not(.sc-card) .sc-note ~ .cine-card, .cine:not(.sc-card) .sc-light + .cine-card{ display:none; }
+/* without the film nothing of the board shines through */
+.cine.soft:not(.film):has(.sc-light){ background:#050A18; }
+/* the morning: the picture closes like an eye, and opens again on what happened */
+.sc-lid{ position:fixed; left:-15vw; right:-15vw; height:56vh; background:#02040C; pointer-events:none; z-index:0; transition:transform .8s cubic-bezier(.4,0,.2,1); } .sc-lid ~ p{ position:relative; z-index:1; }
+.sc-lid.top{ top:0; border-radius:0 0 50% 50% / 0 0 14vh 14vh; transform:translateY(-101%); } .sc-lid.low{ bottom:0; border-radius:50% 50% 0 0 / 9vh 9vh 0 0; transform:translateY(101%); }
+.cine.sc-shut .sc-lid{ transform:none; transition:transform .5s cubic-bezier(.6,0,.8,.4); }
+.cine.sc-early .sc-light.bed{ visibility:hidden; } .cine.sc-shut:not(.film){ background:#02040C; }
+.cine.sc-missing .sc-light .sc-face .avatar-img{ visibility:hidden; } .cine.sc-missing .sc-face{ border:4px dashed rgba(255,255,255,.55); border-radius:50%; } .cine.sc-missing .sc-beam{ filter:hue-rotate(170deg); opacity:.6; }
+.cine.sc-safe .sc-face .avatar-img{ border-color:#FFD98A; box-shadow:0 0 0 8px rgba(255,217,138,.28), 0 0 60px 18px rgba(255,206,120,.55); }
+/* over the film: the picture shows the person, the light and the card */
+.cine.film .sc-light{ display:none; } .cine.film .sc-foot{ margin-top:auto; padding-top:10px; }
+.cine.film .cine-scene:has(.sc-foot){ padding-bottom:26px; }
+.cine.film .sc-count > span{ box-shadow:0 4px 18px rgba(0,0,0,.4); }
+@media (max-height:480px){ .cine:has(.sc-note:not([hidden])) .cine-line{ font-size:1.35rem; } .cine.film .cine-scene:has(.sc-foot){ padding-bottom:10px; } .sc-foot{ flex-direction:row; justify-content:center; width:96vw; gap:18px; } .sc-votes, .sc-votes.many{ --f:38px; gap:6px 8px; } .sc-count{ flex-wrap:nowrap; } .sc-count > span{ font-size:.95rem; padding:2px 12px 2px 10px; } .sc-light{ height:34vh; } .sc-face .avatar-img{ width:84px; }
+  .sc-note{ width:min(80vw, 640px); padding:10px 24px 8px; transform:none; } .sc-note blockquote{ font-size:1.15rem; line-height:1.3; } .sc-note figcaption{ margin-top:11px; font-size:.95rem; } }
+/* the stand in the round's own window: it grows, the room falls dark, and their words stand large under their face */
+html.i3-stand #stageRoot[data-stage] .i3-win{ height:min(56vh, 118vw); } html.i3-stand.typing #stageRoot[data-stage] .i3-win{ height:min(34vh, 80vw); }
+@media (min-width:700px){ html.i3-stand #stageRoot[data-stage] .i3-win{ height:min(520px, 60vh); } }
+@media (max-height:480px){ html.i3-stand #stageRoot[data-stage] .i3-win{ height:64vh; } }
+.i3-film::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .9s ease; background:radial-gradient(ellipse 78% 72% at 50% 42%, rgba(6,4,16,0) 40%, rgba(6,4,16,.62) 100%); } .i3-film.dark::after{ opacity:1; }
+.i3-cap{ z-index:2; }
+.i3-cap.stand{ left:0; right:0; bottom:0; width:auto; max-width:none; transform:none; padding:34px 18px 16px; border-radius:0; background:linear-gradient(180deg, rgba(8,5,20,0) 0%, rgba(8,5,20,.66) 42%, rgba(8,5,20,.86) 100%); }
+.i3-cap.stand.up{ animation:cineFade .3s ease-out; } .i3-cap.stand b{ font-size:1rem; }
+#stageRoot[data-stage] .i3-win .i3-cap.stand q{ display:block; font-size:clamp(1.45rem, 6.6vw, 2.5rem); line-height:1.18; } #stageRoot[data-stage] .i3-win .i3-cap.stand.bare q{ display:none; } #stageRoot[data-stage] .i3-win .i3-cap.stand b{ display:block; margin:0; }
+/* the same without the film */
+.sc-stage{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:20px; min-height:min(50vh, 380px); padding:14px 16px 20px; margin-bottom:14px; border-radius:18px; overflow:hidden; box-sizing:border-box; background:radial-gradient(circle at 50% 46%, #2B2350 0%, #130E2A 58%, #0A0718 100%); color:#FFF; text-align:center; }
+.sc-says{ margin:14px 0 0; min-height:1.2em; font-size:clamp(1.35rem, 6vw, 2.1rem); font-weight:800; line-height:1.2; text-wrap:balance; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:reduce){ .sc-lid, .cine.sc-shut .sc-lid{ transition:none; } .sc-beam, .sc-face, .sc-v.on .sc-sign, .sc-bump, .sc-note.open, .i3-cap.stand.up{ animation:none; } .sc-face, .i3-film::after, .cine .sc-count > span{ transition:none; } }

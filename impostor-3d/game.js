@@ -131,8 +131,8 @@ function fault(e) {
 function reseat() { marks = marks.map(m => m.k === 'hello' ? { ...m, seat: seat(m.pid) } : m).filter(m => m.k !== 'hello' || m.seat >= 0); }
 /* this device can't draw it: remembered for two weeks. For this visit the vote and the still pictures stay, so nothing vanishes under somebody's eyes. */
 function stop() { step(OFF, 'slow'); level = STILLS; weak = flat = true; letFilm(); clearTimeout(timer); if (inFull) stage(); amb(''); if (impState.room && impState.room.status !== 'lobby') away(); }
-function away() { if (win) win.hidden = true; document.documentElement.classList.remove('i3'); } // a round without the film looks as it does on a device without 3D
-function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
+function away() { if (win) win.hidden = true; document.documentElement.classList.remove('i3', 'i3-stand'); } // a round without the film looks as it does on a device without 3D
+function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3', 'i3-stand'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
 function push(m, sync = true) { marks = marks.filter(x => x.at < m.at || x.k !== m.k || x.at !== m.at); marks.push(m); if (F && sync) F.setMarks(marks); }
 const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned gives way to what happened
 
@@ -194,6 +194,8 @@ function words(t) {
   const L = F.last, m = L.m || {}, room = impState.room, imp = (room && room.imp) || {}; let who = '', by = '', text = '', small = '';
   if (m.k === 'clue') { who = cast[m.seat] ? name(by = cast[m.seat].pid) : ''; const c = (imp.clues || {})[m.pid] || {}; text = c.text ? impClueText(c) : c.box ? '…' : T('imp.noClue'); small = m.total ? T('imp.clueOf', { n: m.n, total: m.total }) : ''; if (t - m.at > 9) who = text = small = ''; }
   else if (m.k === 'say' && t - m.at < 4.2) { who = name(by = m.pid); text = m.text; }
+  else if ((m.k === 'stand' || m.k === 'decide') && !inFull) { const x = m.k === 'stand' ? m : marks.filter(q => q.k === 'stand' && q.seat === m.seat).pop() || m; who = t - x.at > 1.2 ? name(by = x.pid) : ''; text = x.text || ''; }
+  const up = m.k === 'stand' || m.k === 'decide'; cap.classList.toggle('stand', up); cap.classList.toggle('bare', up && !text); document.documentElement.classList.toggle('i3-stand', up && !inFull); holder.classList.toggle('dark', !!L.court);
   const key = [who, text, small].join('|'); if (key !== capKey) { capKey = key; cap.children[0].innerHTML = who ? named(by) : ''; cap.children[1].textContent = text; cap.children[2].textContent = small; cap.classList.remove('up'); if (who) { void cap.offsetWidth; cap.classList.add('up'); } }
   // names over heads, in the wide shots
   const lob = room && room.status === 'lobby', show = L.tag && !inFull && (lob || m.k === 'debate' || m.k === 'choose' || m.k === 'write'), roomy = cast.length * 56 <= W;
@@ -225,7 +227,7 @@ function band() {
   const y = c.querySelector('.cine-scene').offsetTop, to = [(y + a) / H, (y + z) / H]; if (to[1] - to[0] < 0.12) to[0] = to[1] - 0.12;
   free = free && !still() ? free.map((v, i) => v + (to[i] - v) * 0.18) : to; return free;
 }
-const liftOf = c => c.querySelector('.cine-deal') ? 0.2 : c.querySelector('.cine-tally') ? 0.2 : 0; // the picture moves up to make room for a card or a list below
+const liftOf = c => c.querySelector('.cine-deal') ? 0.2 : c.querySelector('.cine-tally') ? 0.2 : c.querySelector('.sc-foot') ? 0.1 : 0; // the picture moves up to make room for a card or a list below
 
 /* ---------- the room → the film ---------- */
 let roundKey = '', dayKey = '';
@@ -254,7 +256,7 @@ function texts(room) { if (!F || !room) return; for (const m of marks) if (m.k =
      - the vote is settled in the room before it is told on the screen: whoever it sent out keeps their seat through the count,
        the clash and the turned card, until they walk off
      - from the last scene on everybody who was sent out is back; whoever left the game is not */
-const VOTED = ['choose', 'count', 'tie', 'accused', 'reveal'];
+const VOTED = ['choose', 'count', 'tie', 'accused', 'reveal', 'stand', 'decide', 'verdict'];
 const untold = (imp, pid) => ((imp.out || {})[pid] || {}).day === (imp.day || 1) || ((imp.last || {}).accusedId === pid && (imp.last || {}).day === (imp.day || 1) - 1 && ['night', 'clues'].includes(imp.phase));
 function absent(room, t) {
   const l = []; if (!room || room.status === 'lobby') return l; const imp = room.imp || {}, o = imp.out || {}, been = marks.filter(m => m.at <= t), m = been[been.length - 1] || {}, end = been.some(x => x.k === 'hunt' || x.k === 'after');
@@ -312,6 +314,15 @@ const ON = {
   // one face after the other, and only then the last scene: in Fast mode it began before the second face, which then stayed on to the end
   unmasked(d) { const gap = 1300; lastFace = now() + (d.pids.length - 1) * gap / 1000; d.pids.forEach((p, i) => { if (i) setTimeout(() => turned(p, true), i * gap); else turned(p, true); }); },
   'impostors-win'(d) { if (d.pid) turned(d.pid, true); setTimeout(() => finish(), d.pid ? 2600 : Math.max(400, (lastFace + 1.1 - now()) * 1000)); },
+  /* the stand: from the call to the last answer (stand.js, film.js). Their words come one line at a time, as they send them */
+  dawn(d) { const s = seat(d.pid), t = now(); if (s < 0) return ON['morning-quiet'](); cut(t); push({ k: 'dawn', at: t, seat: s, kind: d.kind, note: !!d.note, hit: (d.hit || 5400) / 1000, day: 1 }); play('bird', 0.3, 0.3); },
+  stand(d) { const s = seat(d.pid), t = now(); if (s < 0) return; cut(t); push({ k: 'stand', at: t, seat: s, pid: d.pid, says: [], text: '', day: 0 }); play('boom', 0.35, 0.1); },
+  says(d) { const m = marks.filter(x => x.k === 'stand' && x.pid === d.pid).pop(), x = String(d.text || '').trim(); if (!m || x === m.text) return; m.text = x; if (x) m.says.push({ at: now(), len: Math.min(3.2, 0.6 + x.length * 0.06) }); },
+  decide(d) { const s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'stand' && m.seat === s)) push({ k: 'stand', at: now() - 30, seat: s, pid: d.pid, says: [], text: '', day: 0 }, false); push({ k: 'decide', at: now(), seat: s, pid: d.pid }); },
+  verdict(d) { const s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'stand' && m.seat === s)) ON.decide(d); push({ k: 'verdict', at: now(), seat: s, step: (d.step || 900) / 1000, order: d.order.map(o => ({ seat: seat(o.pid), away: !!o.away })).filter(o => o.seat >= 0) }); },
+  stays(d) { const s = seat(d.pid); if (s >= 0) push({ k: 'stays', at: now(), seat: s, ...light(impState.room, 'debate') }); },
+  note(d) { const s = seat(d.pid); if (s >= 0) push({ k: 'note', at: now(), seat: s, open: d.open || 2.2 }); },
+  card(d) { const s = seat(d.pid), t = now(); if (s < 0) return; push({ k: 'reveal', at: t, seat: s, wolf: false, d: Math.max(0.6, (d.ms || 1700) / 1000 + 0.33), plan: 1, empty: true }); play('rise', 0.5, Math.max(0, (d.ms || 1700) / 1000 - 1.6)); },
   out(d) { const s = seat(d.pid); if (s >= 0) push({ k: 'leave', at: now(), seat: s }); },
   guess() { const r = (impState.room.imp || {}).result || {}, s = seat(r.accusedId); if (s >= 0) push({ k: 'guess', at: now(), seat: s }); },
   'innocents-win'() { finish(); },
@@ -319,12 +330,13 @@ const ON = {
   'guess-wrong'() { finish(); }
 };
 /* the card turns over now: the one place the film learns what is on it */
-function turned(pid, wolf) { const s = seat(pid), t = now(); if (s < 0) return; const m = marks.filter(x => x.k === 'reveal' && x.seat === s && x.plan).pop(); if (m && t >= m.at && t < m.at + m.d + 0.5) { m.d = t + 0.33 - m.at; m.wolf = wolf; delete m.plan; if (F) F.setMarks(marks); } else { cut(t); push({ k: 'reveal', at: t, seat: s, wolf, d: 0.45 }); } if (wolf) { play('cheeky', 0.45, 1.6); if (want && want.place === 'study') play('thunder', 0.7, 0.2); } }
+function turned(pid, wolf) { const s = seat(pid), t = now(); if (s < 0) return; const m = marks.filter(x => x.k === 'reveal' && x.seat === s && x.plan).pop(); if (m && t >= m.at && t < m.at + m.d + 0.5) { m.d = t + 0.33 - m.at; m.wolf = wolf; delete m.plan; if (F) F.setMarks(marks); } else { cut(t); push({ k: 'reveal', at: t, seat: s, wolf, d: 0.45, ...(marks.some(x => x.k === 'leave' && x.seat === s) ? { empty: true } : {}) }); } if (wolf) { play('cheeky', 0.45, 1.6); if (want && want.place === 'study') play('thunder', 0.7, 0.2); } }
 function finish() { const r = impState.room; if (!r || (r.imp || {}).phase !== 'results' || marks.some(m => m.k === 'after')) return; push(end(r, now())); play('ending', 0.4); }
 
 /* people talk: the camera turns to them. Only what the whole room can read. */
 function chat(msgs) {
   const r = impState.room, imp = (r && r.imp) || {}; if (!F || !r || r.status !== 'playing' || imp.phase !== 'debate') return; const t = now(), m = msgs.filter(x => !x.event && x.from && !x.ghost && impNowMs() - x.at < 6000 && seat(x.from) >= 0 && !impIsOut(r, x.from)).pop(); if (!m) return;
+  const cur = marks.filter(x => x.at <= t).pop(); if (cur && ['stand', 'decide', 'verdict', 'stays', 'leave', 'note', 'reveal'].includes(cur.k)) return; // while somebody stands in the light, the picture stays with them
   const last = marks.filter(x => x.k === 'say').pop(); if (last && t - last.at < 2.4) return; const line = impChatLine(m); cut(t);
   push({ k: 'say', at: t, seat: seat(m.from), pid: m.from, text: line.length > 70 ? line.slice(0, 68) + '…' : line, talk: Math.min(3, 0.6 + line.length * 0.06) }); push({ k: 'debate', at: t + 4.2 });
 }

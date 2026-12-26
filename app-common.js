@@ -4900,6 +4900,21 @@ const RRG_STRINGS = {
   "imp.cineOutImpSub": { en: "One is still hiding.", ko: "한 명이 아직 숨어 있어요." },
   "imp.cineOutInnocentSub": { en: "The impostors are still here.", ko: "임포스터들은 아직 여기 있어요." },
   "imp.cineOutInnocentSub1": { en: "The impostor is still here.", ko: "임포스터는 아직 여기 있어요." },
+  // The stand (the owner, 26 Dec 2026: "Let's do first two but make it epic!").
+  "imp.scAsk":   { en: "Does {name} stay?", ko: "{name}님, 함께 남을까요?" },
+  "imp.scSend":  { en: "Send away", ko: "내보내기" },
+  "imp.scStay":  { en: "Stay", ko: "남기기" },
+  "imp.scAway":  { en: "{name} is sent away.", ko: "{name}님을 내보내기로 했어요." },
+  "imp.scStays": { en: "{name} stays!", ko: "{name}님은 남아요!" },
+  "imp.scBack":  { en: "Back among friends.", ko: "다시 친구들 곁으로." },
+  "imp.scGoes":  { en: "{name} leaves the table.", ko: "{name}님이 자리를 떠나요." },
+  "imp.scNote":  { en: "{name} left a last note.", ko: "{name}님이 남긴 마지막 쪽지." },
+  "imp.scCard":  { en: "And {name}'s card says…", ko: "그리고 {name}님의 카드는…" },
+  "imp.scNight":    { en: "But somebody walked around in the night…", ko: "그런데 간밤에 누군가 다녀갔어요…" },
+  "imp.scTaken":    { en: "{name} is gone.", ko: "{name}님이 사라졌어요." },
+  "imp.scTakenSub": { en: "Taken in the night.", ko: "밤사이 누군가 데려갔어요." },
+  "imp.scSaved":    { en: "{name} is safe!", ko: "{name}님은 무사해요!" },
+  "imp.scSavedSub": { en: "The Guardian got there in time.", ko: "수호자가 제때 지켜 냈어요." },
   "imp.cineNobodyOut": { en: "Nobody was voted out.", ko: "아무도 탈락하지 않았어요." },
   // Won together (the owner, 26 Dec 2026: "either the impostors win or the civilians win").
   // Nothing here may carry a number or a name for one player.

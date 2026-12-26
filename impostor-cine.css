@@ -218,7 +218,7 @@
 @media (max-height:480px) and (orientation:landscape){
   .cine .cine-scene:has(.cine-deal):not(.is-title){ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; align-items:center; gap:6px 24px; padding:8px 0; }
   .cine-scene:not(.is-title) > .cine-deal{ grid-column:1; grid-row:1 / span 4; margin:0; } .cine-scene:not(.is-title) > .cine-deal .cine-card{ --cw:min(32vw, 190px, 48vh); }
-  .cine-scene:has(.cine-deal):not(.is-title) > :not(.cine-deal){ grid-column:2; margin:0; } .cine-scene:has(.cine-deal) .cine-under{ max-width:none; }
+  .cine-scene:has(.cine-deal):not(.is-title) > :not(.cine-deal){ grid-column:2; margin:0; } .cine-scene:has(.cine-deal) .cine-under{ max-width:none; } .cine-scene:has(.cine-deal):not(.is-title) > .cine-line{ font-size:clamp(1.2rem, 3.6vw, 1.7rem); }
 }
 /* v2.471.0: silenced. (The owner, 26 Dec 2026: "make silenced have a more distinguished marking, dramatic".)
    One mark wherever that player shows: night falls on the row and the portrait, the crossed speech bubble hangs over the
