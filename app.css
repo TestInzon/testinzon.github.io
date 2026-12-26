@@ -1862,7 +1862,8 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-announce.pop .sd-announce-content{ animation:sdPopIn .3s cubic-bezier(0.22,0.61,0.21,1); }
 @keyframes sdPopIn{ 0%{ transform:scale(.6); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
 /* ── Character pass: live grading, grace ring, lobby life ── */
-.live-grade{ display:flex; gap:var(--space-2); flex-wrap:wrap; margin:0 0 var(--space-3); }
+.live-grade{ display:flex; gap:var(--space-2); margin:0 0 var(--space-3); }   /* v2.409.0: always one line, or the third count pushed the typing box down */
+.lg-chip{ flex:none; white-space:nowrap; } .lg-chip.streak{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .live-grade[hidden]{ display:none; }
 .lg-chip{ font-size:.85rem; font-weight:700; padding:3px 11px; border-radius:var(--radius-pill); background:var(--inset); color:var(--ink-mid); }
 .lg-chip.ok{ background:var(--green-tint); color:var(--green-text); }
@@ -2012,8 +2013,8 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
   /* v2.28.0: Stamp's stamp-pop, shake and race-fill cut
      clean too — kept in this one block so the Project has
      a single reduced-motion home. */
-  .st-pop{ animation:none; }
-  .st-shake{ animation:none; }
+  /* !important: the movements themselves stand further down in this file and won until v2.409.0 */
+  .st-pop, .st-shake{ animation:none !important; }
 
 }
 
@@ -2026,11 +2027,21 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 .st-verse{ font-size:1.25rem; line-height:2.1; padding:14px 16px; background:var(--field-bg); border:1px solid var(--border); border-radius:12px; min-height:120px; }
 .st-verse-ref{ font-size:.8rem; font-weight:700; letter-spacing:.04em; color:var(--ink-light); margin-bottom:6px; }
 .st-word{ }
-.st-filled{ color:var(--accent); font-weight:700; display:inline-block; }
+/* v2.409.0: a gap and the word stamped into it are one box, with one size: the word
+   itself, there from the start but unseen. So nothing in the verse moves when a word
+   comes, whatever its length, the font, the text size or the screen. What a gap looks
+   like is only painted on top; give it no border, padding or margin of its own.
+   tests/still.mjs measures every word before and after each stamp. */
+.st-verse{ word-break:keep-all; }
+.st-gap{ display:inline-block; position:relative; font-weight:700; overflow-wrap:anywhere; }
+.st-filled{ color:var(--accent); }
 .st-pop{ animation:stStampPop .28s ease-out; }
 @keyframes stStampPop{ 0%{ transform:scale(1.45) rotate(-4deg); opacity:.4; } 60%{ transform:scale(.94); opacity:1; } 100%{ transform:scale(1) rotate(0deg); opacity:1; } }
-.st-blank{ color:var(--ink-light); border-bottom:3px dashed var(--border); padding:0 .15em; letter-spacing:.1em; }
-.st-blank.st-active{ border-bottom-color:var(--accent); color:var(--accent); }
+.st-blank{ user-select:none; -webkit-user-select:none; }
+.st-blank::before{ content:attr(data-w); visibility:hidden; }
+.st-blank::after{ content:""; position:absolute; left:0; right:0; top:calc(50% - .72em); bottom:calc(50% - .78em); border-radius:5px 5px 2px 2px;
+  background:color-mix(in srgb, currentColor 7%, transparent); border-bottom:3px dashed color-mix(in srgb, currentColor 38%, transparent); }
+.st-blank.st-active::after{ background:color-mix(in srgb, var(--accent) 16%, transparent); border-bottom:3px solid var(--accent); }
 /* v2.41.0 (Wave 4d — the owner's testing note #23): the word
    bank — the current verse's missing words as chips under
    the verse. A chip press is transform-only; a wrong chip

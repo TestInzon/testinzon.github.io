@@ -41,7 +41,8 @@ function game(){
 check("a held key doesn't run through the chips; no other key answers", /\$\("stBank"\)\.addEventListener\("keydown", function\(e\)\{ if \(e\.repeat && e\.key === "Enter"\) e\.preventDefault\(\); \}\);/.test(st));
 check("skipping a verse doesn't end the rest", !/wrongs|restUntil/.test(fn("stSkipVerse")));
 check("the line under the verse fits one row on a phone, both languages", ["st.notNext", "st.notNextRest"].every(k => { const m = app.match(new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"')); return m && m[1].length <= 32 && m[2].length <= 22; }));
-check("the verse has its whole height from the start, so no chip moves as it fills in", /box\.style\.minHeight = h \+ "px"/.test(fn("stRenderVerse")) && /words\(mask\.length\)/.test(fn("stRenderVerse")));
+// v2.409.0: each gap has its own word's size from the start, so nothing has to be kept free for it (tests/still.mjs measures it)
+check("the verse has its whole height from the start, so no chip moves as it fills in", /st-gap st-blank/.test(fn("stRenderVerse")) && /data-w=/.test(fn("stRenderVerse")) && /\.st-gap\{ display:inline-block;[^}]*font-weight:700/.test(css) && /\.st-blank::before\{ content:attr\(data-w\); visibility:hidden/.test(css));
 check("chips are big enough for a thumb", /#stageMain \.st-chip\{[^}]*min-height:44px/.test(css) && /prefers-reduced-motion|st-shake\{ animation:none/.test(css));
 
 // ── the chips: the verse's own words, at least four, nothing that was added to mislead ──

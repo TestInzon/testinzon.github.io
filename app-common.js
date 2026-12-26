@@ -4465,6 +4465,7 @@ const RRG_STRINGS = {
      draft, as everywhere. */
   "st.waitLine":       { en: "Waiting for the others. {t} left.", ko: "다른 사람들을 기다리는 중이에요. {t} 남았어요." },
   "st.watchingPill":   { en: "Watching", ko: "관전 중" },
+  "st.gap":           { en: "missing word", ko: "빠진 단어" },
   "st.standingsH":     { en: "Scoreboard", ko: "점수판" },
   "st.thRound":        { en: "Round", ko: "라운드" },
   "st.thTotal":        { en: "Total", ko: "합계" },

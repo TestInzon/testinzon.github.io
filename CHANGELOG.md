@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.409.0] — 2026-12-26 AEDT — A verse that stands still while you fill it in
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "whenever I reveal a word, it can sometimes append the words to the next line if the word is bigger than the blank space", and "when it hits 10 in a row … the board with the blanks kind of shuffles around … it should just remain still". **Files:** stamp.html, stamp-film.js, stamp-film.css, app.css, app-common.js, fast-victorious.html, tests/still.mjs (new), tests/run-all.sh, tests/check-v23100.js. No Firebase change.
+
+- **Stamp the Word: every gap has the size of its own word**, comma included, so no word moves from the first stamp to the last. The gaps all had one size before. How long a word is can be seen now; what it is can't be read, copied or heard.
+- **The verse doesn't shake any more at 5, 10 and 20 in a row.** The call-out, its sound and the gold edge stay. The shake also made the verse slide in a second time.
+- **Nor when a verse is sealed and the next one is up:** the next verse and its words come up where they stand. Only the end of a round still thumps.
+- **Korean letters** that came late changed a word's width by a pixel in the middle of a verse. They are asked for as the round opens.
+- **Reduced motion:** a stamped word and a wrong tap still moved for those who asked their device for less motion. Now they don't.
+- **Fast & Victorious: the box you type in** jumped down by a line with the first word, when the counts came up. The counts stand there from the start, at 0.
+- **tests/still.mjs** measures the place of every word in every verse and translation, on eight sizes of screen, then plays rounds past 20 in a row and looks at every picture the browser draws.
+
 ## 🚀 [2.408.0] — 2026-12-26 AEDT — Random draw explains itself when held or hovered
 
 - **Asked by:** the owner, 26 Dec 2026, "yes" to moving "Each round draws 1 or 2

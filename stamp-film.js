@@ -107,17 +107,18 @@ window.StampFilm = {
     gone(p, 760);
     if (heat > 1) flecks(c.x, c.y, 5, 46);
   },
-  /* 5, 10 or 20 in a row, called out over the verse */
+  /* 5, 10 or 20 in a row, called out over the verse's edge. The verse itself stays still
+     (v2.409.0, the owner, 26 Dec 2026: "the board with the blanks … should just remain
+     still"). It used to shake here, and when the shake let go of it, it slid in once more. */
   streak: function(text, box, level){
     if (!box) return;
     if (level > 1) sound("stHeat");
     var c = centre(box), el = at(make("sf-call", L(), text), c.x, c.y - c.h / 2);
     el.setAttribute("data-level", String(level));
     gone(el, 1050);
-    shake(box);
   },
   /* A finished verse: a copy of it is sealed and lifted away while the
-     next one is already in play underneath. */
+     next one is already in play underneath, and so nothing shakes but after the last. */
   sealed: function(box, text, last){
     if (!box) return;
     sound("stSeal");
@@ -130,7 +131,7 @@ window.StampFilm = {
     L().appendChild(g);
     seal(g, text);
     var ms = calm() ? 420 : last ? 1250 : 640;
-    setTimeout(function(){ if (!calm()) flecks(r.left + r.width / 2, r.top + r.height / 2, 12, 150); shake(document.getElementById("testPanel")); }, LANDS);
+    setTimeout(function(){ if (!calm()) flecks(r.left + r.width / 2, r.top + r.height / 2, 12, 150); if (last) shake(document.getElementById("testPanel")); }, LANDS);
     gone(g, ms);
   },
   /* the last ten seconds: once a second; 0 puts everything back */
