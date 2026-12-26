@@ -67,6 +67,8 @@ html .pp-house{ display:flex; align-items:center; box-sizing:border-box; min-hei
 .sh-how{ list-style:none; margin:0 0 12px; padding:0; text-align:left; }
 .sh-how li{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px; padding:9px 0; border-top:1px solid var(--border); font-size:.93rem; line-height:1.4; }
 .sh-how b{ font-weight:600; }
+/* how shells work, by activity: the selector, its lines, and what counts everywhere */
+.sh-ways .tp-side{ margin-top:10px; } .sh-ways h3{ margin:18px 0 8px; font-size:1rem; }
 @media (max-width:480px){ .sh-how li{ grid-template-columns:minmax(0, 1fr); gap:2px; } }   /* v2.360.0: on a phone the shells stand under what earns them: beside it they had five lines of three words */
 
 @media (prefers-reduced-motion: reduce){ .sh-line.sh-new *, .sh-pop.show .sh-big, .sh-week .sh-land .sh-ic{ animation:none; } }

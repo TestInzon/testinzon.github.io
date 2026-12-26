@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.426.0] — 2026-12-26 AEDT — The handbook can be played: words to stamp, words to uncover, buttons to choose
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). Files: handbook-try.js (new), handbook-book.js, handbook.js, handbook.css, shells.js, shells.css, selector.css, house.js, house.css, tools/handbook.js, tests. No Firebase change.
+
+- Stamp the Word: the example in the handbook is one whole verse to play. A right word is stamped in, a wrong one lets the words rest, the finished verse is sealed. The game's own rules, words, sounds and movement (tests/check-v2-handbook.js compares them). It pays nothing and keeps nothing.
+- Origin: the covered words can be pressed, and pressed again to cover them.
+- Shells: five buttons (Stamp the Word, Fast & Victorious, Impostor, Origin, Reviews) show what pays in each, in the handbook and under How shells work in My house. The daily shells and the achievements stand below for all. New on the page, true before: the limits a day and a week count all games together.
+- Impostor: Civilian and Impostor, each with its own steps and points; below them what is the same for everyone. It opens with the civilian for everybody.
+- The site's selector can have two lines of buttons: class "tp-seg rows".
+
 ## 🎨 [2.426.0] — 2026-12-26 AEDT — Paint for every vehicle
 
 - **Asked by:** the owner, 26 Dec 2026: "also custom colours on the vehicles

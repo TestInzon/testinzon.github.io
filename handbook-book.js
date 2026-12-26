@@ -10,7 +10,9 @@
    A part: { id, icon, name, pic, lead, blocks }. Blocks:
      steps  numbered, one after another      tiles  a big number and what it is for
      rows   a sign, a bold name, a line      show   a small picture of the real thing
-     doors  into other parts                 shells the lines of shells.js
+     doors  into other parts                 shells the selector and lines of shells.js
+     play   an example to press (handbook-try.js)
+     sides  a selector: one side of a game at a time
    **bold** is the one mark a text may use. */
 window.TPBook = (function(){
 "use strict";
@@ -31,17 +33,26 @@ var PARTS = [
   { id: "impostor", icon: "mask", name: ["Impostor", "임포스터"], pic: COVER("impostor"), go: "impostor.html",
     lead: ["Everyone knows the secret word but the impostor. Find who's pretending.", "임포스터만 비밀 단어를 몰라요. 아는 척하는 사람을 찾아내세요."],
     blocks: [
-      { h: ["A round", "한 라운드"], steps: [
-        [["Look at your card", "카드를 보세요"], ["It shows the word, or says that you're the impostor. Keep it to yourself. The list it comes from is there for all to see.", "단어가 나오거나, 내가 임포스터라고 알려 줘요. 나만 보세요. 단어가 들어 있는 목록은 모두에게 보여요."]],
-        [["Write a clue", "단서를 쓰세요"], ["Up to {imp.words} words, in {imp.clue} seconds. Show that you know the word, but never write it or a part of it.", "{imp.clue}초 안에 {imp.words}단어까지 써요. 단어를 안다는 걸 보여 주되, 단어나 그 일부는 쓰지 마세요."]],
-        [["Talk it over", "이야기하세요"], ["Everyone's clues come up one by one. Then you have up to {imp.debate} seconds to ask whose clue didn't fit.", "모두의 단서가 하나씩 나와요. 그다음 최대 {imp.debate}초 동안 누구의 단서가 어색했는지 이야기해요."]],
-        [["Vote", "투표하세요"], ["Whoever gets the most votes is out. If it's a tie, one of them is drawn at random.", "표를 가장 많이 받은 사람이 탈락해요. 동점이면 그중 한 명을 무작위로 뽑아요."]],
-        [["A last guess", "마지막 기회"], ["A caught impostor may still guess the word, once. With only {imp.min} players there are {imp.guess3} guesses.", "잡힌 임포스터는 단어를 한 번 맞혀 볼 수 있어요. {imp.min}명이 할 때는 {imp.guess3}번이에요."]] ] },
-      { h: ["Points", "점수"], tiles: [
-        ["{imp.catch}", ["each, when the impostor is caught", "임포스터를 잡으면 각자"]],
-        ["{imp.right}", ["more if you voted for the impostor", "임포스터에게 투표했다면 더"]],
-        ["{imp.away}", ["for an impostor who gets away", "빠져나간 임포스터에게"]],
-        ["{imp.steal}", ["for a caught impostor who guesses the word", "잡혔지만 단어를 맞힌 임포스터에게"]] ] },
+      { sides: [
+        { id: "civilian", name: ["Civilian", "시민"], lead: ["You know the word. Show it without saying it, and find who doesn't.", "단어를 알아요. 말하지 않고 보여 주면서, 모르는 사람을 찾으세요."], steps: [
+          [["Look at your card", "카드를 보세요"], ["It shows the secret word. Keep it to yourself.", "비밀 단어가 나와요. 나만 보세요."]],
+          [["Write a clue", "단서를 쓰세요"], ["Show that you know the word, but don't make it easy for the impostor. Never write the word or a part of it.", "단어를 안다는 걸 보여 주되, 임포스터가 쉽게 알아채지 못하게 쓰세요. 단어나 그 일부는 쓰지 마세요."]],
+          [["Talk it over", "이야기하세요"], ["Whose clue doesn't fit? Ask them about it.", "누구의 단서가 어색한가요? 그 사람에게 물어보세요."]],
+          [["Vote", "투표하세요"], ["Pick the one who's only pretending to know the word.", "단어를 아는 척하는 사람을 고르세요."]] ],
+          tiles: [ ["{imp.catch}", ["each, when the impostor is caught", "임포스터를 잡으면 각자"]], ["{imp.right}", ["for your vote for the impostor, caught or not", "임포스터에게 투표하면, 못 잡아도"]] ],
+          foot: ["You keep your points even if a caught impostor guesses the word.", "잡힌 임포스터가 단어를 맞혀도 내 점수는 그대로예요."] },
+        { id: "impostor", name: ["Impostor", "임포스터"], lead: ["You don't know the word. Blend in, and work out what it is.", "단어를 몰라요. 티 내지 말고, 무엇인지 알아내세요."], steps: [
+          [["Look at your card", "카드를 보세요"], ["It says that you're the impostor, but not what the word is. Let nobody notice.", "내가 임포스터라고 알려 줘요. 단어는 나오지 않아요. 티 내지 마세요."]],
+          [["Write a clue", "단서를 쓰세요"], ["Look at the board and write something that fits several of its words.", "판을 보고, 여러 단어에 어울리는 단서를 쓰세요."]],
+          [["Talk it over", "이야기하세요"], ["The others' clues lead you to the word. Ask questions too, as if you knew it.", "다른 사람들의 단서를 보면 단어를 짐작할 수 있어요. 아는 사람처럼 질문도 하세요."]],
+          [["Vote", "투표하세요"], ["Vote like everyone else. If you get the most votes yourself, you're caught.", "다른 사람들처럼 투표하세요. 내가 표를 가장 많이 받으면 잡혀요."]],
+          [["A last guess", "마지막 기회"], ["Caught? You may still guess the word, once. With only {imp.min} players you get {imp.guess3} guesses.", "잡혀도 단어를 한 번 맞혀 볼 수 있어요. {imp.min}명이 할 때는 {imp.guess3}번이에요."]] ],
+          tiles: [ ["{imp.away}", ["if you get away", "끝까지 잡히지 않으면"]], ["{imp.steal}", ["if you're caught but guess the word", "잡혔지만 단어를 맞히면"]] ] } ] },
+      { h: ["The same for everyone", "모두에게 똑같아요"], rows: [
+        ["book", ["The board", "단어 판"], ["The secret word is one of the words on it. Everybody sees the board.", "비밀 단어는 판에 있는 단어 중 하나예요. 판은 모두에게 보여요."]],
+        ["pencil", ["Clues", "단서"], ["Everyone writes at once: up to {imp.words} words, in {imp.clue} seconds. Then the clues come up one by one.", "모두 동시에 써요. {imp.clue}초 안에 {imp.words}단어까지예요. 그다음 단서가 하나씩 나와요."]],
+        ["hourglass", ["Talking", "이야기"], ["Up to {imp.debate} seconds, in the chat.", "채팅에서 최대 {imp.debate}초 동안 해요."]],
+        ["dice", ["A tie", "동점"], ["If two or more get the most votes, one of them is drawn at random.", "표를 가장 많이 받은 사람이 여럿이면, 그중 한 명을 무작위로 뽑아요."]] ] },
       { h: ["More ways to play", "다르게 즐기기"], rows: [
         ["moon", ["Cinematic mode", "시네마틱 모드"], ["Each day begins with a night. With {imp.hush} or more players, somebody can be silenced: they still write a clue, but can't talk or vote that day.", "하루가 밤으로 시작해요. {imp.hush}명 이상이면 누군가 침묵에 빠질 수 있어요. 단서는 쓰지만 그날은 말도 투표도 못 해요."]],
         ["users", ["Two impostors", "임포스터 두 명"], ["From {imp.two} players. The two know each other, and there are up to {imp.days} votes. They win if one stays hidden or if they match the others in number.", "{imp.two}명부터예요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번이에요. 한 명이라도 끝까지 숨거나 나머지와 수가 같아지면 임포스터가 이겨요."]],
@@ -50,7 +61,7 @@ var PARTS = [
   { id: "stamp", icon: "stamp", name: ["Stamp the Word", "말씀 도장"], pic: COVER("stamp"), go: "stamp.html",
     lead: ["A verse has gaps. Tap the missing words in order, before the time is up.", "구절에 빈칸이 있어요. 시간이 끝나기 전에 빠진 단어를 순서대로 누르세요."],
     blocks: [
-      { show: "stamp" },
+      { h: ["Try it", "해 보세요"], play: "stamp" },
       { h: ["How it goes", "이렇게 해요"], steps: [
         [["Find the gap that's lit", "불이 켜진 빈칸을 찾으세요"], ["The words around it help you.", "앞뒤 단어가 힌트가 돼요."]],
         [["Tap the word that belongs there", "알맞은 단어를 누르세요"], ["It's stamped in, and the next gap lights up.", "도장이 찍히고 다음 빈칸에 불이 켜져요."]],
@@ -90,7 +101,7 @@ var PARTS = [
   { id: "origin", icon: "book", name: ["Origin", "Origin"], pic: COVER("origin"), go: "origin.html",
     lead: ["All of Revelation, to read and to learn. No clock, no points, no hurry.", "요한계시록 전체를 읽고 익히는 곳이에요. 시간도 점수도 없으니 천천히 하세요."],
     blocks: [
-      { show: "origin" },
+      { h: ["Try it", "해 보세요"], play: "origin" },
       { h: ["How it goes", "이렇게 해요"], steps: [
         [["Pick a chapter and a version", "장과 번역본을 고르세요"], ["You can change them at any time.", "언제든지 바꿀 수 있어요."]],
         [["Choose how much is hidden", "얼마나 가릴지 고르세요"], ["At 0% you read. At 100% every word is covered. Levels A to G are exams on a group of chapters.", "0%는 그대로 읽기, 100%는 모든 단어를 가려요. 레벨 A부터 G까지는 여러 장을 묶은 시험이에요."]],
@@ -171,32 +182,28 @@ function part(id){ return PARTS.filter(function(p){ return p.id === id; })[0] ||
 
 /* small pictures, made of what the games themselves show */
 var SHOW = {
-  stamp: function(){
-    var w = ko ? ["이 예언의", "말씀을", "읽는 자와", "듣는", "자들과"] : ["Blessed is", "the", "one who reads", "aloud", "the words"];
-    return '<div class="hb-verse"><small>' + (ko ? "계시록 1:3" : "Revelation 1:3") + "</small><p>" + esc(w[0]) + ' <i class="done">' + esc(w[1]) + "</i> " + esc(w[2]) + ' <i class="now"></i> ' + esc(w[4]) + "…</p></div>" +
-      '<div class="hb-chips"><span>' + esc(ko ? "보라" : "holy") + '</span><span class="tap">' + esc(w[3]) + "</span><span>" + esc(ko ? "일곱" : "seven") + "</span></div>";
-  },
   fv: function(){
     return '<div class="hb-road">' + [["kangaroo", "motorbike", 60], ["turtle", "car", 32], ["koala", "skateboard", 6]].map(function(r){ return '<div><span style="left:' + r[2] + '%"><img src="avatars/' + r[0] + '.webp?v=8" alt="" loading="lazy"><img src="assets/house/' + r[0] + "-" + r[1] + '.webp" alt="" loading="lazy"></span></div>'; }).join("") + "</div>";
-  },
-  origin: function(){
-    var a = ko ? ["나는", "알파와", "오메가라"] : ["I am the", "Alpha", "and the", "Omega"];
-    return '<div class="hb-verse hb-cover"><small>' + (ko ? "계시록 1:8" : "Revelation 1:8") + "</small><p>" + (ko ? a[0] + ' <i class="bar">' + a[1] + '</i> <i class="seen">' + a[2] + "</i>" : a[0] + ' <i class="bar">' + a[1] + "</i> " + a[2] + ' <i class="seen">' + a[3] + "</i>") + "</p></div>";
   },
   cast: function(){ return '<div class="hb-cast">' + ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"].map(function(a){ return '<img src="avatars/' + a + '.webp?v=8" alt="" loading="lazy">'; }).join("") + "</div>"; },
   house: function(){ return '<div class="hb-rooms">' + ["dolphin-on-skateboard", "kangaroo-on-motorbike"].map(function(a){ return '<img src="assets/house/' + a + '.webp" alt="" loading="lazy">'; }).join("") + "</div>"; },
   badges: function(){ return '<div class="hb-line hb-badges">' + ["st_first", "perfect", "imp_catch", "first_light", "all_one"].map(function(a){ return '<img src="badges/' + a + '.svg" alt="" loading="lazy">'; }).join("") + "</div>"; }
 };
-function block(b){
+function block(b){ return '<section class="hb-block">' + inner(b) + "</section>"; }
+function inner(b){
   var h = b.h ? "<h3>" + say(b.h) + "</h3>" : "";
+  if (b.play) h += '<div class="hb-show hb-try" data-hb-try="' + b.play + '"></div>';   // handbook-try.js draws it
   if (b.show) h += '<div class="hb-show" aria-hidden="true">' + SHOW[b.show]() + "</div>";
   if (b.steps) h += '<ol class="hb-steps">' + b.steps.map(function(s){ return "<li><b>" + say(s[0]) + "</b><span>" + say(s[1]) + "</span></li>"; }).join("") + "</ol>";
   if (b.tiles) h += '<ul class="hb-tiles' + (b.arrows ? " hb-arrows" : "") + '">' + b.tiles.map(function(t){ return "<li><b>" + num(t[0]) + "</b> <span>" + say(t[1]) + "</span></li>"; }).join("") + "</ul>";
   if (b.rows) h += '<ul class="hb-rows">' + b.rows.map(function(r){ return "<li>" + ic(r[0]) + "<div><b>" + say(r[1]) + "</b><span>" + say(r[2]) + "</span></div></li>"; }).join("") + "</ul>";
   if (b.doors) h += '<ul class="hb-doors">' + b.doors.map(function(d){ var p = part(d[0]); return '<li><button type="button" data-hb-part="' + p.id + '"><img src="' + p.pic(ko) + '" alt="" loading="lazy" width="1280" height="720"><span><b>' + say(p.name) + "</b><span>" + say(d[1]) + "</span></span></button></li>"; }).join("") + "</ul>";
-  if (b.shells && window.TPShells) h += '<ul class="hb-pays">' + [1, 7, 4, 2, 3, 6, 5, 8].map(function(i){ return "<li><span>" + esc(window.TPShells.words("h" + i)) + "</span><b>" + esc(window.TPShells.words("h" + i + "n")) + "</b></li>"; }).join("") + "</ul><p>" + esc(window.TPShells.words("hWin")) + "</p>";
+  if (b.shells && window.TPShells) h += window.TPShells.waysHTML("hb-pays", "hb-note");   // the buttons and the lines of My house
+  // one side at a time, the first one first for everybody (the owner: "have a button for when you become impostor or civilian")
+  if (b.sides) h += '<div class="tp-seg wide" role="group" aria-label="' + (ko ? "역할 고르기" : "Choose a side") + '">' + b.sides.map(function(x, i){ return '<button type="button" data-hb-side="' + x.id + '" aria-pressed="' + !i + '"' + (i ? "" : ' class="active"') + ">" + say(x.name) + "</button>"; }).join("") + "</div>" +
+    b.sides.map(function(x, i){ return '<div class="tp-side" data-hb-of="' + x.id + '"' + (i ? " hidden" : "") + '><p class="hb-side">' + say(x.lead) + "</p>" + inner(x) + "</div>"; }).join("");
   if (b.foot) h += "<p>" + say(b.foot) + "</p>";
-  return '<section class="hb-block">' + h + "</section>";
+  return h;
 }
 return {
   PARTS: PARTS, part: part,

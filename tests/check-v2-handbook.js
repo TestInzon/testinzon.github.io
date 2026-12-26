@@ -22,11 +22,12 @@ const win = {}; new Function("window", read("handbook-numbers.js"))(win); new Fu
 const fake = { document: { documentElement: { getAttribute: () => "en" } } }; new Function("window", "document", read("tips.js"))(fake, fake.document);
 const pairs = []; (function walk(v, at){ if (Array.isArray(v) && v.length === 2 && v.every(x => typeof x === "string")) pairs.push([at, v]); else if (v && typeof v === "object") Object.keys(v).forEach(k => k !== "icon" && walk(v[k], at + "." + k)); })(win.TPBook.PARTS.map(p => Object.assign({}, p)), "part");
 Object.keys(fake.TPTips.words).forEach(k => pairs.push(["tip." + k, fake.TPTips.words[k]]));
+new Function("window", read("handbook-try.js"))(win); const TRY = win.TPTry; Object.keys(TRY.words).forEach(k => pairs.push(["try." + k, TRY.words[k]]));   // the examples to play
 check("there are texts to look at", pairs.length > 150, pairs.length);
 const slots = s => (s.match(/\{[\w.]+\}/g) || []).sort().join(), plain = s => s.replace(/\{[\w.]+\}/g, "").replace(/13 Pages|\b(0|100)%|3D|\b[1-5](st|nd|rd|th|등)/g, "");
 check("no number is typed into a text: it comes from the game, as {st.word} does", !pairs.some(([, v]) => v.some(s => /\d/.test(plain(s)))), pairs.filter(([, v]) => v.some(s => /\d/.test(plain(s)))).map(x => x[1]));
 check("English and Korean count the same things", pairs.every(([, v]) => slots(v[0]) === slots(v[1])), pairs.filter(([, v]) => slots(v[0]) !== slots(v[1])).map(x => x[1]));
-check("every number a text asks for is there", pairs.every(([, v]) => (v[0].match(/\{([\w.]+)\}/g) || []).every(s => s.slice(1, -1) in win.TPNumbers)), pairs.filter(([, v]) => (v[0].match(/\{([\w.]+)\}/g) || []).some(s => !(s.slice(1, -1) in win.TPNumbers))));
+check("every number a text asks for is there", pairs.every(([at, v]) => /^try/.test(at) || (v[0].match(/\{([\w.]+)\}/g) || []).every(s => s.slice(1, -1) in win.TPNumbers)), pairs.filter(([, v]) => (v[0].match(/\{([\w.]+)\}/g) || []).some(s => !(s.slice(1, -1) in win.TPNumbers))));
 const same = /^(Origin|Sealed|\+?\{[\w.]+\})$/;
 check("everything is there in Korean", pairs.every(([, v]) => same.test(v[1]) || /[가-힣]/.test(v[1]) && !/[가-힣]/.test(v[0])), pairs.filter(([, v]) => !same.test(v[1]) && !/[가-힣]/.test(v[1])));
 check("no long dash, short lines", !pairs.some(([, v]) => /[—–]/.test(v.join()) || v[0].length > 210), pairs.filter(([, v]) => /[—–]/.test(v.join()) || v[0].length > 210));
@@ -37,10 +38,35 @@ for (const k of ["nav.showdown", "nav.stamp", "nav.impostor", "nav.origin", "nav
 // 5. pictures, signs, parts
 const ids = win.TPBook.PARTS.map(p => p.id), icons = read("icons.css");
 check("each part once", new Set(ids).size === ids.length); check("every part's sign is drawn", [...JSON.stringify(win.TPBook.PARTS).matchAll(/"icon":"([\w-]+)"/g)].every(m => icons.includes(".tp-ic-" + m[1])));
-win.TPShells = { words: k => k }; global.window = win; const html = ids.map(i => win.TPBook.html(i, false) + win.TPBook.html(i, true)).join("");
+win.TPShells = { waysHTML: () => "" }; global.window = win; const html = ids.map(i => win.TPBook.html(i, false) + win.TPBook.html(i, true)).join("");
 const lost = [...new Set([...html.matchAll(/src="([^"?]+)/g)].map(m => m[1]))].filter(f => !has(f)); check("every picture is there", !lost.length, lost); check("nothing is left unfilled", !/\{[\w.]+\}|undefined/.test(html), (/.{30}(\{[\w.]+\}|undefined).{10}/.exec(html) || [])[0]);
 const signs = [...new Set([...html.matchAll(/tp-ic-([\w-]+)/g)].map(m => m[1]))].filter(i => !new RegExp("\\.tp-ic-" + i + "[ ,{:]").test(icons)); check("every sign in a text is drawn", !signs.length, signs);
-check("what it says about shells is what My house says", /TPShells\.words\("h" \+ i\)/.test(read("handbook-book.js")) && read("shells.js").includes("[1, 7, 4, 2, 3, 6, 5, 8]") && read("handbook-book.js").includes("[1, 7, 4, 2, 3, 6, 5, 8]"));
+// 5b. the examples to play: the Bible's own words, the games' own rules and words, and nothing written anywhere
+const bible = [["translations-niv2011.js", "niv2011"], ["translations-korean.js", "korean"]].map(([f, k]) => { const w = {}; new Function("window", read(f))(w); return (c, v) => w.__TRANS_PARTS[k].find(x => x.chapter === c).verses.find(x => x[0] === v)[1]; });
+for (const [name, x, c, v] of [["Stamp's", TRY.VERSE, 3, 11], ["Origin's", TRY.COVERS, 1, 8]]) check(name + " example is the whole verse, as the site has it", x.text.every((s, i) => s.replace(/[\[\]]/g, "") === bible[i](c, v)) && x.ref.every(s => s.endsWith(c + ":" + v)), x.text.map((s, i) => [s, bible[i](c, v)]));
+for (const [k, key] of [["notNext", "st.notNext"], ["rest", "st.notNextRest"], ["sealed", "st.sealed"], ["run", "sd.liveStreak"]]){ const l = label(key); check("the example says " + key + " as the game does", !!l && l.every((s, i) => s === TRY.words[k][i]), [l, TRY.words[k]]); }
+const stamp = read("stamp.html"), rests = new Function("return " + /const ST_PAUSE = (\[[^\]]*\])/.exec(stamp)[1])(), N = win.TPNumbers;
+check("a wrong tap in the example rests as long as in the game", [1, 2, 3, 4, 5, 9].every(n => TRY.restMs(n) === rests[Math.min(n, rests.length) - 1]), rests); check("and a right one pays what the game pays", [1, N["st.row1"] - 1, N["st.row1"], N["st.row2"] - 1, N["st.row2"], 99].every(n => TRY.pay(n) === N["st.word"] + (n >= N["st.row2"] ? N["st.row2x"] : n >= N["st.row1"] ? N["st.row1x"] : 0)));
+check("the examples write nothing, pay nothing and know no room", !/localStorage|sessionStorage|firebase|RRG|TPShells|mpState|rrgPref|_db\b/i.test(read("handbook-try.js").replace(/\/\*[\s\S]*?\*\//g, "")));
+{ const org = read("origin.html"), css = read("handbook.css"), look = (a, i) => [...org.matchAll(new RegExp("--" + a + ":\\s*(#[0-9A-F]{6})", "gi"))].map(m => m[1].toUpperCase())[i];
+  check("the covers have Origin's colours, light and dark", [["hidden-bg", "hid"], ["revealed-bg", "see"], ["revealed-border", "edge"], ["jesus-red", "red"]].every(([a, b]) => { const mine = [...css.matchAll(new RegExp("--" + b + ":(#[0-9A-Fa-f]{6})", "g"))].map(m => m[1].toUpperCase()); return mine[0] === look(a, 0) && mine[1] === look(a, 1); }));
+  check("a second press covers a word again in Origin, and it still sounds as here", /else\{sp\.classList\.remove\('revealed'\)/.test(org) && /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(org)); check("Origin prints that verse in red", (org.match(/"1:8":\[\[0,\d+\]\]/g) || []).length >= 2); }
+// 5c. shells, by activity: each names what its page really asks to be paid
+const shells = read("shells.js"), js = s => new Function("return " + s)(), PAYS = js(/var PAYS = (\{[^}]*\})/.exec(shells)[1]), EVERY = js(/EVERY = (\[[^\]]*\]);/.exec(shells)[1]);
+const asks = f => new Set([...read(f).matchAll(/TPShells\.(round|verses|chapter|review)\(/g)].map(m => m[1])), LINES = { round: ["h1", "h7"], verses: ["h3"], chapter: ["h6"], review: ["h2"] };
+const PAGES = { stamp: ["stamp.html"], fv: ["fast-victorious.html"], impostor: ["impostor.html"], origin: ["origin.html"], review: ["review.js"] };
+check("the activities are the ones there are", Object.keys(PAYS).join() === Object.keys(PAGES).join(), Object.keys(PAYS));
+for (const a of Object.keys(PAGES)){
+  const got = new Set(PAGES[a].flatMap(f => [...asks(f)])); if (a === "fv" && /guestVerseAdd\(.*allHidden|RRG\.recordGame\(/.test(read("fast-victorious.html")) && asks("app-common.js").has("verses")) got.add("verses");   // its verses are paid in app-common.js
+  const want = [...got].flatMap(k => LINES[k]).concat(got.has("round") ? [a === "impostor" ? "h4b" : "h4"] : []).sort().join(); check("shells: " + a + " names what it pays and nothing else", want === PAYS[a].slice().sort().join(), [want, PAYS[a]]); }
+check("Impostor's round has no verses, so its line about playing alone names none", !/TPShells\.round\(\{ key: "imp\|[^\n]*verses:/.test(read("impostor.html")) && !/verse|구절/.test(/h4b: [^\n]*/.exec(shells)[0])); check("what every day and every achievement pays stays in sight", EVERY.join() === "h8,h5");
+check("the handbook and My house show the same selector and lines", /TPShells\.waysHTML\(/.test(read("handbook-book.js")) && /waysHTML\("sh-how"/.test(shells) && /howHTML\(\)/.test(read("house.js")));
+for (const [k, key] of [["in_stamp", "nav.stamp"], ["in_fv", "nav.showdown"], ["in_impostor", "nav.impostor"], ["in_origin", "nav.origin"]]){ const m = new RegExp(k + ': \\{ en: "([^"]*)", ko: "([^"]*)"').exec(shells); check("shells call " + key + " by its name", !!m && label(key).join() === m.slice(1).join(), m && m.slice(1)); }
+{ const at = shells.indexOf("var S = {"), keys = [...shells.slice(at, shells.indexOf("\n  };", at)).matchAll(/(?:^\s+|\}, )(\w+): \{ en:/gm)].map(m => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i); check("no text of the shells is there twice", keys.length > 60 && !twice.length, twice); }
+// 5d. Impostor's two sides
+const imp1 = win.TPBook.part("impostor").blocks[0].sides; check("Impostor opens with a side for whoever knows the word and one for the impostor", !!imp1 && imp1.map(x => x.id).join() === "civilian,impostor");
+{ const say = i => JSON.stringify(imp1[i]); check("catching and the right vote stand with the civilians, getting away and the last guess with the impostor", ["imp.catch", "imp.right"].every(k => say(0).includes(k) && !say(1).includes(k)) && ["imp.away", "imp.steal", "imp.guess3"].every(k => say(1).includes(k) && !say(0).includes(k)));
+  const k = win.TPBook.html("impostor", false); check("it opens on the same side for everybody", /data-hb-side="civilian" aria-pressed="true" class="active"/.test(k) && /data-hb-of="impostor" hidden/.test(k) && !/myReveal|impState/.test(read("handbook-book.js"))); check("and the handbook asks nobody who they are", !/myReveal|isImp|impostorId/.test(read("handbook.js"))); }
 // 6. the ways in
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && /character\.js\?v=/.test(read(f)));
 check("every page with the pill has it", pages.length >= 12 && pages.every(f => /handbook\.js\?v=/.test(read(f)) && /handbook\.css\?v=/.test(read(f))), pages);

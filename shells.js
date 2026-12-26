@@ -508,7 +508,11 @@
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
-    hWin: { en: "Bots don't count as people, and winning gives nothing extra. In the typing games a round counts from {pct}% right.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요. 말씀 게임에서는 {pct}% 이상 맞혀야 해요." },
+    h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
+    hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
+    hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
+    acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
+    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_review: { en: "Reviews", ko: "복습" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
@@ -966,8 +970,29 @@
   document.addEventListener("visibilitychange", newDay);
   setInterval(newDay, 30000);
 
+  /* How shells work, by activity (v2.426.0, the owner: "have buttons to select which activity so they can see how they
+     can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
+     only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], review: ["h2"] }, EVERY = ["h8", "h5"];
+  var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
+  var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "review.html": "review" }[location.pathname.split("/").pop()] || "stamp";
+  function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
+  function actHTML(list, note){ return '<ul class="' + list + '">' + lines(PAYS[act]) + "</ul>" + (NOTES[act] ? '<p class="' + note + '">' + NOTES[act].map(function(k){ return esc(w(k)); }).join(" ") + "</p>" : ""); }
+  function waysHTML(list, note){
+    return '<div class="sh-ways" data-sh-ways="' + list + "|" + note + '"><div class="tp-seg rows" role="group" aria-label="' + esc(w("acts")) + '">' + Object.keys(PAYS).map(function(a){ return '<button type="button" data-sh-act="' + a + '" aria-pressed="' + (a === act) + '"' + (a === act ? ' class="active"' : "") + ">" + esc(w("in_" + a)) + "</button>"; }).join("") + "</div>" +
+      '<div class="tp-side">' + actHTML(list, note) + "</div><h3>" + esc(w("hEvery")) + '</h3><ul class="' + list + '">' + lines(EVERY) + "</ul></div>";
+  }
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("[data-sh-act]"); if (!b || b.getAttribute("data-sh-act") === act) return;
+    act = b.getAttribute("data-sh-act");
+    [].forEach.call(document.querySelectorAll("[data-sh-ways]"), function(e){
+      var c = e.getAttribute("data-sh-ways").split("|"), side = e.querySelector(".tp-side"), now = side.cloneNode();   // a new one, so it comes in softly
+      [].forEach.call(e.querySelectorAll("[data-sh-act]"), function(x){ var on = x.getAttribute("data-sh-act") === act; x.classList.toggle("active", on); x.setAttribute("aria-pressed", String(on)); });
+      now.innerHTML = actHTML(c[0], c[1]); now.classList.add("is-new"); side.replaceWith(now);
+    });
+  });
   function howHTML(){
-    return '<ul class="sh-say">' + saying() + '</ul><ul class="sh-how">' + [1, 7, 4, 2, 3, 6, 5, 8].map(function(i){ return "<li><span>" + esc(w("h" + i)) + "</span><b>" + esc(w("h" + i + "n")) + "</b></li>"; }).join("") + '</ul><p class="note">' + esc(w("hWin")) + '</p><p class="note">' + esc(w("hUse")) + '</p><p class="note">' + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
+    return '<ul class="sh-say">' + saying() + '</ul>' + waysHTML("sh-how", "note") + '<p class="note">' + esc(w("hUse")) + '</p><p class="note">' + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
   }
 
   root.TPShells = {
@@ -1003,7 +1028,7 @@
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
     look: function(avatarId){ return lookOf(mine(), avatarId); },
-    count: count, howHTML: howHTML, repaint: function(){ mine(); paintLines(); paintGift(); }
+    count: count, howHTML: howHTML, waysHTML: waysHTML, pays: PAYS, every: EVERY, repaint: function(){ mine(); paintLines(); paintGift(); }
   };
   // another character from the quick window (character.js): a picture of the room shows the new one's
   if (root.document) root.document.addEventListener("tp-character", function(){ setTimeout(root.TPShells.repaint, 0); });

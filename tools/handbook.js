@@ -79,7 +79,8 @@ const RULES = {
   imp: { "impostor.html": ["impScoreRound", "impStealAllowance", "impClueError"], "impostor-rounds.js": ["impSilenced", "impVoterIds"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"] },
   review: { "review.js": ["rvPassed", "rvApply"] },
-  badges: { "backdrop.js": ["count", "open"] }
+  badges: { "backdrop.js": ["count", "open"] },
+  shells: { "shells.js": ["apply", "togPays", "newToday"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }
 };
 const plain = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/[^\n]*/g, "$1").replace(/\s+/g, "");   // a comment or a new line is no new rule
 function rules(){

@@ -34,8 +34,8 @@ window.TPHandbook = (function(){
   }
   var book = null;
   function load(){
-    if (window.TPBook && window.TPNumbers) return Promise.resolve();
-    return book || (book = Promise.all(["handbook-numbers.js", "handbook-book.js"].map(function(f){
+    if (window.TPBook && window.TPNumbers && window.TPTry) return Promise.resolve();
+    return book || (book = Promise.all(["handbook-numbers.js", "handbook-try.js", "handbook-book.js"].map(function(f){
       return new Promise(function(yes, no){ var s = document.createElement("script"); s.src = ROOT + f + (VER ? "?" + VER : ""); s.onload = yes; s.onerror = function(){ s.remove(); no(); }; document.head.appendChild(s); });
     })).catch(function(e){ book = null; throw e || new Error("handbook"); }));
   }
@@ -51,12 +51,13 @@ window.TPHandbook = (function(){
       else if (b && b.classList.contains("hb-back")) go("");
       else if (b && b.classList.contains("hb-again")) fetchIt();
       else if (p) go(p, true);
+      else if (b && b.closest(".tp-seg")) side(b);
     });
     sheet.addEventListener("keydown", function(ev){
       ev.stopPropagation();   // a game under it hears no key
       if (ev.key === "Escape"){ ev.preventDefault(); close(); return; }
       if (ev.key !== "Tab") return;
-      var f = Array.prototype.filter.call(sheet.querySelectorAll("button, a[href]"), function(b){ return b.getClientRects().length; }), i = f.indexOf(document.activeElement);
+      var f = Array.prototype.filter.call(sheet.querySelectorAll("button, a[href]"), function(b){ return b.getClientRects().length && !b.disabled && !b.closest("[inert]"); }), i = f.indexOf(document.activeElement);
       if (ev.shiftKey ? i <= 0 : i === f.length - 1){ ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); }
     });
     var hold = function(ev){ var c = ev.target.closest && ev.target.closest(".hb-page, .hb-nav"); if (!c || c.scrollHeight <= c.clientHeight + 1) ev.preventDefault(); };
@@ -81,7 +82,17 @@ window.TPHandbook = (function(){
     // a way there, but never out of a room or a game that is going on
     var there = p.go && p.go !== page() && !room() && !document.body.classList.contains("in-round") ? '<a class="hb-go" href="' + ROOT + p.go + '">' + esc(t(/^(stamp|fv|impostor|origin)$/.test(p.id) ? "play" : "see", "\u0001")).replace("\u0001", TPBook.there(p.id, k)) + "</a>" : "";
     pg.innerHTML = '<article class="hb-part"><h2 class="hb-h">' + list[i].name + "</h2>" + TPBook.html(st.part, k) + '<footer class="hb-foot">' + there + (next ? '<button type="button" class="hb-next" data-hb-part="' + next.id + '"><span class="tp-ic tp-ic-right" aria-hidden="true"></span><span>' + esc(t("next", "\u0001")).replace("\u0001", next.name) + "</span></button>" : "") + "</footer></article>";
+    Array.prototype.forEach.call(pg.querySelectorAll("[data-hb-try]"), function(e){ TPTry[e.getAttribute("data-hb-try")](e, k); });   // the example to play
     pg.scrollTop = at[st.part] || 0; st.drawn = st.part;
+  }
+  // a selector in a part: what stands above it stays where it is, also when the other side is shorter
+  function side(b){
+    var pg = q(".hb-page"), a = pg.querySelector(".hb-part"), id = b.getAttribute("data-hb-side"), top = pg.scrollTop; a.style.minHeight = a.offsetHeight + "px";
+    if (id){
+      Array.prototype.forEach.call(b.parentNode.children, function(x){ if (x.tagName === "BUTTON"){ x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); } });
+      Array.prototype.forEach.call(a.querySelectorAll("[data-hb-of]"), function(x){ var on = x.getAttribute("data-hb-of") === id; if (on && x.hidden) x.classList.add("is-new"); x.hidden = !on; });
+    }
+    requestAnimationFrame(function(){ if (!a.isConnected) return; a.style.minHeight = top + pg.clientHeight - a.offsetTop + pg.offsetTop + "px"; });   // the shells' own lines have changed by now (shells.js)
   }
   function plain(words, again){
     sheet.classList.add("is-waiting"); sheet.classList.remove("on-part"); q("#hbTitle").textContent = t("title"); q(".hb-x").setAttribute("aria-label", t("close")); q(".hb-nav").innerHTML = "";
@@ -95,7 +106,7 @@ window.TPHandbook = (function(){
     if (st) return; build();
     // the part that was asked for, the page's own, or where the reader last was
     st = { part: part || MINE[page()] || kept || null, from: from || document.activeElement, room: room(), drawn: "" };
-    if (!(window.TPBook && window.TPNumbers)) plain("");
+    if (!(window.TPBook && window.TPNumbers && window.TPTry)) plain("");
     fetchIt(); sheet.hidden = false; q("#hbTitle").focus({ preventScroll: true });
     clearInterval(tick); tick = setInterval(function(){ if (st && room() !== st.room) close(); }, 250);
   }
