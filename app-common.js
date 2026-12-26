@@ -4233,6 +4233,8 @@ const RRG_STRINGS = {
   "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "seat.signedOut":    { en: "You're signed out, so you left the room.", ko: "로그아웃되어 방에서 나왔어요." },
   "seat.moved":        { en: "You went on to another lobby, so you left room {code}.", ko: "다른 로비로 가서 {code} 방에서 나왔어요." },
+  "seat.elsewhere":    { en: "You opened room {code} in another tab or on another device, so it closed here.", ko: "{code} 방을 다른 탭이나 다른 기기에서 열어서, 여기서는 닫혔어요." },
+  "seat.busy":         { en: "You have room {code} open in another tab or on another device. To play here instead, press Join with code.", ko: "{code} 방이 다른 탭이나 다른 기기에서 열려 있어요. 여기서 하려면 ‘코드로 참가’를 누르세요." },
   "seat.switched":     { en: "You switched accounts, so you left the room.", ko: "계정을 바꿔서 방에서 나왔어요." },
   "seat.signedIn":     { en: "You signed in, so you left the room as a guest. To go back in, join with the code {code}.", ko: "로그인해서 게스트로는 방에서 나왔어요. 다시 들어가려면 코드 {code}로 참가하세요." },
   "sd.leftMatch":      { en: "You left the match. Solo play is available as normal.", ko: "경기에서 나왔어요. 혼자 플레이는 평소처럼 할 수 있어요." },
@@ -7975,11 +7977,12 @@ function rrgRenderSessionPill(){
   const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");
   if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = ""; return; }
   rrgVerifySessionPill(s);
+  const at = /^[A-Z2-9]{6}$/.test(s.code) ? "?code=" + s.code : "";   // v2.494.0: with its code, or a room open on another page of mine said "not from this tab"
   slot.innerHTML = game === "impostor"
-    ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
+    ? '<a class="tb-session" href="impostor.html' + at + '" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
     : game === "stamp"
-    ? '<a class="tb-session" href="stamp.html" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
-    : '<a class="tb-session" href="fast-victorious.html" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
+    ? '<a class="tb-session" href="stamp.html' + at + '" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
+    : '<a class="tb-session" href="fast-victorious.html' + at + '" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
 }
 
 // v2.62.0 (consistency audit): the pill used to outlive its match —
@@ -8003,7 +8006,7 @@ function rrgVerifySessionPill(s){
 }
 RRG.verifySessionPill = rrgVerifySessionPill;
 // v2.173.0: a game page whose player signed out somewhere else says why it let go.
-RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : "seat.signedOut", { code: code }); };
+RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : why === "elsewhere" ? "seat.elsewhere" : "seat.signedOut", { code: code }); };
 if (window.TPSeat) TPSeat.onChange(rrgRenderSessionPill);
 
 // ── Profile panel (v2.2.0, items 11+12) ──

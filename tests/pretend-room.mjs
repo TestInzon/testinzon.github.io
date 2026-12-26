@@ -1,12 +1,14 @@
 // tests/pretend-room.mjs — a pretend Firebase, in the page's own memory, for checks that play a whole game
 // with the network off (tests/ahead.mjs). One browser page is the whole room: it is the host, and the
 // bots are run by it as always. Nothing here talks to anything, so no real room, account or place is used.
+// Two pages of one browser share one room when window.__tpShared is set before this runs (tests/two-pages.mjs).
 // Use: await page.evaluateOnNewDocument(pretendFirebase) before the page is opened.
 export function pretendFirebase(){
   const tree = { ".info": { connected: true, serverTimeOffset: 0 } }, ears = [], copy = v => v === undefined || v === null ? null : JSON.parse(JSON.stringify(v));
   const parts = p => String(p || "").split("/").filter(Boolean), read = p => { let n = tree; for (const k of parts(p)){ if (n === null || typeof n !== "object") return null; n = n[k]; } return n === undefined ? null : n; };
+  let send = null;
   const tidy = v => { if (v === undefined || v === null) return null; if (typeof v !== "object") return v; if (v[".sv"] === "timestamp") return Date.now(); if (v[".sv"]) return v; const o = {}; Object.keys(v).forEach(k => { const x = tidy(v[k]); if (x !== null) o[k] = x; }); return Object.keys(o).length ? o : null; };
-  const lay = (p, v) => { const ks = parts(p), up = []; let n = tree; if (v && v[".sv"] && v[".sv"].increment !== undefined) v = (read(p) || 0) + v[".sv"].increment; v = tidy(v);
+  const lay = (p, v) => { const ks = parts(p), up = []; let n = tree; if (v && v[".sv"] && v[".sv"].increment !== undefined) v = (read(p) || 0) + v[".sv"].increment; v = tidy(v); if (send) send(p, v);
     for (const k of ks.slice(0, -1)){ if (n[k] === null || typeof n[k] !== "object"){ if (v === null) return; n[k] = {}; } up.push([n, k]); n = n[k]; }
     if (v === null) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = v; up.reverse().forEach(([m, k]) => { if (!Object.keys(m[k]).length) delete m[k]; }); };
   const listed = v => { if (!v || typeof v !== "object") return v; const k = Object.keys(v); if (k.length && k.every(x => /^\d+$/.test(x)) && Math.max(...k) < k.length * 2){ const a = []; k.forEach(x => { a[x] = listed(v[x]); }); return a; } const o = {}; k.forEach(x => { o[x] = listed(v[x]); }); return o; };   // lists come back as lists, as Firebase does it
@@ -28,4 +30,9 @@ export function pretendFirebase(){
   const db = { ref, goOnline(){}, goOffline(){}, useEmulator(){} }, app = { name: "[DEFAULT]", options: {}, database: () => db, auth: () => auth, delete: ok }, fb = { apps: [], initializeApp: () => { if (!fb.apps.length) fb.apps.push(app); return app; }, app: () => app, database: () => db, auth: () => auth };
   fb.database.ServerValue = { TIMESTAMP: { ".sv": "timestamp" }, increment: k => ({ ".sv": { increment: k } }) }; fb.auth.Auth = { Persistence: { LOCAL: "local", SESSION: "session", NONE: "none" } }; ["GoogleAuthProvider", "EmailAuthProvider"].forEach(k => { fb.auth[k] = function(){ this.addScope = this.setCustomParameters = () => this; }; });
   Object.defineProperty(window, "firebase", { get: () => fb, set(){} }); window.__tree = tree;
+  if (window.__tpShared){
+    const line = new BroadcastChannel("pretend"), tell2 = send = (p, v) => line.postMessage({ p, v }), take = (p, v) => { send = null; lay(p, v); send = tell2; };
+    line.onmessage = e => { const d = e.data; if (d.ask){ Object.keys(tree).forEach(k => { if (k !== ".info") line.postMessage({ p: k, v: copy(tree[k]) }); }); return; } take(d.p, d.v); tell(); };
+    line.postMessage({ ask: 1 });
+  }
 }

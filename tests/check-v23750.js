@@ -23,7 +23,7 @@ const ref = (room, said) => ({ child: k => ({ transaction: async f => { const v 
     check(f + ": looked at on every sweep", /mpSweepBusy = true;\s*try \{\s*if \(iAmHost\) await mpFinishHandover\(room\);/.test(fn(t, "mpSweepOffline")));
   }
   const t = read("impostor.html");
-  const world = (room, deal) => { const said = []; let now = 1e6; const w = { said, impState: { room, roomRef: ref(room), playerId: "me", takingOver: false }, impReadDeal: () => deal, impIsHost: () => room.hostId === "me", impAbsentPastGrace: p => p.online === false, impServerNow: () => now, impPickSuccessor: () => "me", impPlayerName: () => "Me",
+  const world = (room, deal) => { const said = []; let now = 1e6; const w = { said, impState: { room, roomRef: ref(room), playerId: "me", takingOver: false }, impReadDeal: () => deal, impHandWaits: () => false, impIsHost: () => room.hostId === "me", impAbsentPastGrace: p => p.online === false, impServerNow: () => now, impPickSuccessor: () => "me", impPlayerName: () => "Me",
       impLobbyUpdates: () => ({ status: "lobby", "imp/phase": "lobby" }), impChatPushEventDirect: (r, k) => said.push(k), Object, Error, Date: { now: () => now } };
     vm.runInNewContext(["impWatchHost", "impHostSettle", "impHandOver"].map(n => fn(t, n)).join("\n"), w);
     w.look = async s => { for (let i = 0; i < s; i++){ now += 1000; w.impWatchHost(); await new Promise(r => setImmediate(r)); } }; return w; };

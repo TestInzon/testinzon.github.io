@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.496.0] — 2026-12-26 AEDT — A room open on two devices: the newest one plays on, no round is lost
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** leave-seat.js, impostor.html, impostor-rounds.js, fast-victorious.html, stamp.html, app-common.js. **Checks:** tests/check-v2-one-page.js, tests/two-pages.mjs. No Firebase change.
+
+- **The fault:** one person with the same room open twice (two tabs, a phone and a laptop) sat in one seat with two pages. In Impostor the host's second page had no cards, took that for a host who had come back without them (v2.375.0) and ended every round after three seconds. A player's second page overwrote the lock of their card and couldn't open it. In Fast & Victorious and Stamp the Word two pages ran the bots and handed in answers for one person.
+- **Now one page holds a seat, the newest.** The seat says which (players/ID/page). The older page sees another name there, hands over, lets go without leaving the room and says why; the code stays beside "Join with code".
+- **Impostor's hand-over:** the keys, the clue written and, for the host, the round's cards go along, locked for the new page alone. The host's page waits up to eight seconds for it before a round counts as lost. For a player whose first device sleeps, the host locks the card again for the new one.
+- "Return to Session" carries the room's code. Signing out on the device that let go leaves the other one in the room.
+- **Still so:** a host whose first device is off in the middle of an Impostor round loses that round; the word was only there.
+- **For later:** a new game takes its seat with TPSeat.sit and asks TPSeat.passed at every word from the room, or the check fails.
+
 ## 🐛 [2.495.0] — 2026-12-26 AEDT — The message button beside a game is round, and says nothing when there is nothing
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "message button to the right of the impostor page is squished on desktop". **Files:** app.css, game-surface.css, impostor-cine.css, impostor.html, fast-victorious.html, stamp.html, tests/round-kit.mjs, tests/inside.mjs, tests/pressable.mjs, tests/hidden.mjs. No Firebase change.

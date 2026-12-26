@@ -58,6 +58,55 @@ function impInFirst(room, ids){ const out = (room && room.status === "playing" &
 function impHushStamp(){ return '<span class="hush-stamp">' + escapeHTML(RRG.t("imp.silencedTag").replace(/^[ ·]+/, "")) + "</span>"; }
 function impVoterIds(room){ return impAliveIds(room).filter(function(pid){ return !impSilenced(room, pid); }); }
 function impSaveDeal(){ try { sessionStorage.setItem("impDeal:" + impState.code, JSON.stringify(impState.deal)); } catch(e){} }
+// ── The seat moves to my other page (v2.494.0, TPSeat.passed) ──
+// What only this page knows goes along, locked for that page alone: the keys my cards and
+// the clues were locked with, the clue I wrote, and for the host the round itself. Always
+// the same length for whoever hasn't dealt, so the room learns nothing from it.
+const IMP_HAND_BYTES = 6144, IMP_HAND_MS = 8000;
+async function impHand(room, to){
+  const me = impState.playerId, ref = impState.roomRef, pk = ((room.players || {})[me] || {}).cardKey;
+  if (!impSubtle() || !pk || !ref) return;
+  const on = room.status === "playing", keys = impOldKeys(me), deal = on && impIsHost() ? impHostDeal() : null;
+  try { const k = JSON.parse(sessionStorage.getItem(IMP_KEY_STORE + me)); if (k) keys.unshift(k); } catch(e){}
+  const what = { keys: keys.slice(0, 4), clue: on && impMyClue(room) ? impState.myClue : null, deal: deal && deal.round === room.round ? deal : null };
+  const size = new TextEncoder().encode(JSON.stringify(what)).length, s = await impSeal(what, Math.ceil(size / IMP_HAND_BYTES) * IMP_HAND_BYTES, [pk]);
+  ref.child("players/" + me + "/hand").set({ to: to, p: s.p, i: s.i, box: s.boxes[0] }).catch(function(){});
+}
+// A player went on to another device while the first one sleeps or is switched off: nobody
+// there to hand over. The host locks their card again, for the page they are on now.
+function impCardsAgain(room, deal){
+  const locks = deal.locks || {};
+  Object.keys(locks).forEach(function(pid){
+    const pk = (room.players[pid] || {}).cardKey;
+    if (!pk || pk === locks[pid] || !impSubtle()) return;
+    const was = locks[pid], ref = impState.roomRef;
+    locks[pid] = pk; impSaveDeal();
+    impLockCards({ [pid]: impCardFor(deal, pid) }, room.players).then(function(c){
+      const now = impState.room;
+      if (impState.roomRef === ref && now && now.status === "playing" && now.round === deal.round) return ref.child("reveals/" + pid).set(c[pid]);
+    }).catch(function(){ locks[pid] = was; });
+  });
+}
+function impHandComes(seat){ return seat && seat.page && seat.online !== false ? Date.now() + IMP_HAND_MS : 0; }
+function impHandWaits(){ return impState.handBy > Date.now(); }
+// It has come: from here on this page can do what the other one could.
+function impTakeHand(room){
+  const me = impState.playerId, h = ((room.players || {})[me] || {}).hand, ref = impState.roomRef;
+  if (!h || !h.box || !impState.handBy || impState.handBox === h.box) return;
+  impState.handBox = h.box;
+  impUnseal(h.p, h.i, h.box).then(function(v){
+    if (!v || impState.playerId !== me || impState.roomRef !== ref) return;
+    impState.handBy = 0;
+    impKeepKeys(me, v.keys || []);
+    if (v.clue && v.clue.key){ impState.myClue = v.clue; try { sessionStorage.setItem("impMyClue", JSON.stringify(v.clue)); } catch(e){} }
+    if (v.deal && v.deal.round === (impState.room || {}).round){ impState.deal = v.deal; impSaveDeal(); }
+    ref.child("players/" + me + "/hand").remove().catch(function(){});
+    impState.ghost = null; impState.matePick = null;   // tried before the key was here
+    impReadCard();
+    const now = impState.room;
+    if (now){ impReadGhost(now); impReadNight(now); impRenderRoom(); }
+  });
+}
 function impOnce(key){ if (impState.hostProcessed[key]) return false; impState.hostProcessed[key] = true; return true; }
 // The moments other parts of the game hook onto. Never a secret in here.
 function impMoment(name, detail){
@@ -85,8 +134,8 @@ async function impSeal(obj, bytes, readers){
 }
 async function impUnseal(p, i, box){
   try {
-    const key = await impCardSecret(await impLoadCardKey(impState.playerId), await impSubtle().importKey("raw", impUnB64(p), IMP_EC, false, []));
-    return JSON.parse(new TextDecoder().decode(await impSubtle().decrypt({ name: "AES-GCM", iv: impUnB64(i) }, key, impUnB64(box))));
+    const from = await impSubtle().importKey("raw", impUnB64(p), IMP_EC, false, []);
+    return JSON.parse(new TextDecoder().decode(await impWithKeys(impState.playerId, async function(k){ return impSubtle().decrypt({ name: "AES-GCM", iv: impUnB64(i) }, await impCardSecret(k, from), impUnB64(box)); })));
   } catch(e){ return null; }
 }
 async function impRawKey(b64){ return impSubtle().importKey("raw", impUnB64(b64), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); }
@@ -174,16 +223,21 @@ function impSubmitClue(quiet){
 // to the first one. Those who wrote nothing come last.
 async function impShowClues(room, deal){
   const imp = room.imp, clues = imp.clues || {}, alive = impAliveIds(room), updates = {}, wrote = [], none = [];
-  const priv = await impLoadCardKey(impState.playerId);
   for (const pid of alive){
     const c = clues[pid], p = room.players[pid] || {};
     if (p.isBot){
       const b = impBotClue(room, deal, pid);
       updates["imp/clues/" + pid] = { text: b.t, ko: b.k || "", bot: true, at: Date.now() };
       wrote.push(pid);
-    } else if (c && c.box && priv){
+    } else if (c && c.box && impSubtle()){
       try {
-        const key = await impCardSecret(priv, await impSubtle().importKey("raw", impUnB64(c.p), IMP_EC, false, []), true);
+        // the key that opens it, not simply the newest: this seat may have changed pages since (impHand)
+        const from = await impSubtle().importKey("raw", impUnB64(c.p), IMP_EC, false, []), all = impUnB64(c.box);
+        const key = await impWithKeys(impState.playerId, async function(k){
+          const s = await impCardSecret(k, from, true);
+          await impSubtle().decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, s, all.slice(12));
+          return s;
+        });
         updates["imp/open/" + pid] = impB64(await impSubtle().exportKey("raw", key));
         wrote.push(pid);
       } catch(e){ none.push(pid); }

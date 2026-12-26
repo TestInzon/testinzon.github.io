@@ -28,6 +28,8 @@
      TPSeat.leave(user, why, slot)  before a sign-out; a promise
      TPSeat.mine()                  the record, if it is this person's
      TPSeat.shows()                 may "Return to Session" show?
+     TPSeat.sit(ref)                this page takes the seat (one page a seat, below)
+     TPSeat.passed(room)            another page has taken it: true, and this one lets go
      TPSeat.who()                   whose copies are these: a uid, or "" */
 (function(){
   "use strict";
@@ -247,7 +249,7 @@
       if (own(held)) work = timed(page.leave(), 8000);
       else {
         clear();
-        work = timed(Promise.resolve(user ? user.getIdToken() : "").then(function(tok){ return depart(s.code, s.playerId, tok); }), 8000);
+        if (!s.away) work = timed(Promise.resolve(user ? user.getIdToken() : "").then(function(tok){ return depart(s.code, s.playerId, tok); }), 8000);
       }
     }
     return work.then(function(){
@@ -264,6 +266,9 @@
     if (code){
       if (held) page.quiet();
       if (s && s.playerId === was.uid) clear();
+      if (!held && s.away) code = "";
+    }
+    if (code){
       var way = timed(depart(code, was.uid, was.token), 4000);
       onWay = way; way.then(function(){ if (onWay === way) onWay = null; });
       way.then(function(ok){ if (held && page.id() === was.uid) page.reset(why, code, !ok); });
@@ -296,6 +301,42 @@
       if (s && s.code !== code && !read()) put(KEY, JSON.stringify(s));   // the next room is remembered already: not ours to forget
     }
   });
+
+  // ── One page a seat ── (v2.494.0)
+  // The same person can open a room twice: a second tab, or the laptop after the
+  // phone. Both pages held one seat and both played it. In Impostor the host's
+  // second page has no cards, took that for "the host has gone" and ended every
+  // round after three seconds; a player's second page couldn't open the card; and
+  // in all three games two pages ran the bots and handed in answers for one seat.
+  // Now the seat says which page sits in it (players/ID/page). The newest one does.
+  // The older one sees another name there, hands over what only it knows (page.hand),
+  // lets go without leaving the room, and says so: its code stays in the box.
+  // A page only judges once the server has its own name, so the newest never gives way.
+  var sat = null;
+  function sit(ref){
+    var mine = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), sure: false };
+    sat = mine;
+    ref.child("page").set(mine.id).then(function(){ mine.sure = true; }, function(){});
+  }
+  function passed(room){
+    var to = page && sat && sat.sure && (((room || {}).players || {})[page.id()] || {}).page;
+    if (!to || to === sat.id) return false;
+    var code = page.code(), s = read(), t = null;
+    sat = null;
+    try { t = JSON.parse(sessionStorage.getItem("rrgSeatToken")); } catch(e){}
+    page.quiet();
+    timed(page.hand ? page.hand(room, to) : null, 2500).then(function(){
+      if (page.code() !== code) return;
+      page.reset("elsewhere", code, false);
+      // The device still remembers the room: "Return to Session" brings the seat back here.
+      // away: another device plays it, so signing out on this one takes nobody out of it.
+      if (s && s.code === code && !read()){ if (t && t.token === s.seat) s.away = true; put(KEY, JSON.stringify(s)); }
+      paint();
+      // The pop-up was for whoever was looking. On a device left lying about, the reason still stands there later.
+      setTimeout(function(){ if (!page.id() && page.say) page.say(RRG.leftWords("elsewhere", code)); }, 7000);
+    });
+    return true;
+  }
 
   // ── For one-lobby.js ── the person's own token, plain web requests, and leaving a room for another one
   function mine28(){ var u = auth && auth.currentUser; return u ? u.uid : ""; }
@@ -344,7 +385,8 @@
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
     owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
-    over: over,
+    over: over, open: function(seat){ return !!seat && seat.online !== false; },   // a page sits in it right now
+    sit: sit, passed: passed,
     ofOther: function(name){ var w = get(OF + name); return !!w && w !== who(); },
     shows: function(){ return !!mine(); },
     onChange: function(f){ cbs.push(f); },
