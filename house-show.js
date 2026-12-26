@@ -65,7 +65,7 @@
   function paper(box, o){
     var h = "", C = [o.dye || "#ffd23f", "#ffffff", "#f4695c", "#4fcfa0", "#4aa8ec", "#ffd23f"]; if (o.dye) C = [o.dye, "#ffffff", o.dye, "#ffd23f"];
     for (var i = 0; i < 34; i++){ var a = i / 34 * 6.283 + (i % 3) * 0.2, d = 34 + i * 7 % 30; h += '<i style="background:' + C[i % C.length] + ";--x:" + Math.round(Math.cos(a) * d) + "vmax;--y:" + Math.round(Math.sin(a) * d * 0.8 + 12) + "vmax;--r:" + (i * 97 % 900) + "deg;--d:" + (i % 5) * 0.05 + 's"></i>'; }
-    box.innerHTML = h + '<div class="hs-flat-pic ' + (o.kind === "ride" || o.kind === "thing" ? "wide" : "round") + '"></div>'; var pic = box.lastChild;
+    box.innerHTML = h + '<div class="hs-flat-pic ' + (o.kind === "ride" ? "wide" : o.kind === "thing" ? "thing" : "round") + '"></div>'; var pic = box.lastChild;
     o.still.forEach(function(src){ var m = new Image(); m.alt = ""; m.src = src; pic.appendChild(m); });
   }
 

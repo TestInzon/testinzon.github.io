@@ -22,7 +22,7 @@
     ownP: ["Together since the very first day.", "처음 만난 날부터 늘 함께였어요."],
     paintP: ["For this vehicle, whichever character rides it. Its usual colours are always free.", "이 탈것에 칠해요. 어느 캐릭터가 타도 그대로예요. 원래 색은 언제나 무료예요."],
     carPaintP: ["For the car of every character you play. The usual colours are always free.", "내 캐릭터 모두의 자동차에 칠해요. 원래 색은 언제나 무료예요."],
-    rides: ["Vehicles", "탈것"], things: ["Furnishings", "꾸미기"], look: ["Make it yours", "나만의 차고로"], lookP: ["Tap a thing to see it in your garage. Drag the picture to look around.", "물건을 누르면 차고에 놓인 모습이 보여요. 그림을 밀면 둘러볼 수 있어요."],
+    rides: ["Vehicles", "탈것"], things: ["Furnishings", "꾸미기"], look: ["Make it yours", "나만의 차고로"], lookF: ["Tap a thing to see it from close up.", "물건을 누르면 가까이 볼 수 있어요."], lookP: ["Tap a thing to see it in your garage. Drag the picture to look around.", "물건을 누르면 차고에 놓인 모습이 보여요. 그림을 밀면 둘러볼 수 있어요."],
     put: ["Put it here", "여기에 두기"], stands: ["In your garage", "차고에 있어요"], away: ["Put it away", "치우기"], thingP: ["For your garage, whichever character you play.", "어느 캐릭터를 고르든 내 차고에 있어요."], swap: ["It takes the place of: {what}.", "{what} 자리에 놓여요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
@@ -189,6 +189,7 @@
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function size(){ var v = $("hsView"); if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight); }
   // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it
+  function flat(){ return $("hsView").classList.contains("no-3d"); }
   function touched(k){
     if (window.TPSfx) TPSfx.play(thingSound(k));
     if (furn() && pick.thing !== k){ pick.thing = k; asking = said = ""; paint(); }
@@ -203,7 +204,7 @@
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
-    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); face(scene().look); } });   // no 3D here: the picture of the garage stays
+    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView"));
 
@@ -243,7 +244,7 @@
       if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
       else go[1] = stands ? '<p class="hs-now">' + RRG.ic("check") + esc(t("stands")) + '</p><button type="button" data-hs="off">' + esc(t("away")) + "</button>" : '<button type="button" class="primary" data-hs="use">' + esc(t("put")) + "</button>";
     }
-    return h + '<div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t("lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (k && !said ? '<p class="hs-note">' + esc(other ? t("swap", { what: l(THING[other]) }) : t("thingP")) + "</p>" : "");
+    return h + '<div class="hs-foot"><div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t(flat() ? "lookF" : "lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + "</div>" + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (k && !said ? '<p class="hs-note">' + esc(other ? t("swap", { what: l(THING[other]) }) : t("thingP")) + "</p>" : "");
   }
   function shopHTML(){
     var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), worn = g ? on === wornRide() && pick.paint === paintOn(on) : pick.col === wornCol(on), cost = C.price(it), h;
@@ -269,6 +270,7 @@
     if (!pick.wardrobe) hold(top());
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
     $("hsName").textContent = l(HOME[who]);
+    var held = $("hsHeld"), hold_ = tab === "garage" && furn() && pick.thing ? "assets/house/things/" + pick.thing + ".webp" : ""; if (held._k !== hold_){ held._k = hold_; if (hold_) held.src = hold_; held.classList.toggle("on", !!hold_); }      // without 3D the thing they tapped lies on the picture of the garage
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
     if (hv._h !== n){ var had = hv._k ? hv._n : undefined; hv._h = n; hv._n = T.have(); hv.innerHTML = n; if (had !== undefined) T.count(hv.lastChild, had, hv._n); hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); } hv._k = T.known();

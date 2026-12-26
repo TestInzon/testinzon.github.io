@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.442.0] — 2026-12-26 AEDT — Furnishings shown whole, with or without 3D
+
+- **Seen on Test** right after v2.441.0, on a computer whose browser has no 3D.
+- Without 3D a tapped thing now lies on the picture of the garage; before,
+  nothing changed there. The page's words promise only what works there.
+- Without 3D a new thing is whole in its purchase show; clock and map were cut
+  off at the edges.
+- On a computer name, line and button of the chosen thing stay in view. They
+  stood under all eighteen things.
+- Vehicles | Furnishings no longer touches the row above it, on any size. Cause:
+  selector.css outweighs a page's own margin, so ours did nothing.
+- Check: tests/check-v24420-furnish-flat.js (7).
+
 ## ✨ [2.441.0] — 2026-12-26 AEDT — Furnish your garage, and visit your friends'
 
 - **Asked by:** the owner, 26 Dec 2026: "a feature to decorate the house,
