@@ -25,11 +25,8 @@ const forced = { full: FULL, light: LIGHT, stills: STILLS, off: OFF }[q.get('fil
 function firstLevel() {
   if (forced !== undefined) return forced;
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Date.now() - s.at < 14 * 864e5) return s.level; } catch (e) {}
-  const c = document.createElement('canvas'); let gl = null;
-  try { gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c.getContext('webgl', { failIfMajorPerformanceCaveat: true }); } catch (e) {}
-  if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency || 8) <= 2 ? LIGHT : FULL; }
-  try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-  return gl ? STILLS : OFF;
+  if (window.TPGL.can(true)) return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency || 8) <= 2 ? LIGHT : FULL;
+  return window.TPGL.can() ? STILLS : OFF;
 }
 let level = OFF;
 function step(to, why) { level = to; if (forced === undefined) try { localStorage.setItem(KEY, JSON.stringify({ level, at: Date.now(), why })); } catch (e) {} }
@@ -91,21 +88,30 @@ const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
 function wish(w, soon) { want = w; if (mod && keyOf(w) === have) return; clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
 let keep = null, asked = '';
+const until = (done, ms) => new Promise(go => { const end = performance.now() + ms, look = () => done() || performance.now() > end ? go() : setTimeout(look, 40); look(); });
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
+/* the device took the picture away (another app, too much at once): made anew, but not again and again */
+let losses = 0;
+function gone3d(e) { e.preventDefault(); if (e.target !== cv) return; have = ''; F = null; keep = null; cv = null; if (++losses > 2) { stop(); return; } if (want && level >= 0) setTimeout(() => want && level >= 0 && build(want), 1500); }
 async function build(w) {
   clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
   try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit, w.cast.map(x => x.look)), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
+  const free = await window.TPGL.quiet(8000); // the podium's last pictures first
   if (asked === key) asked = ''; if (!want || level < 0 || keyOf(want) !== key || have === key) { people.forEach(c => c.dispose()); return; }
+  if (!free) { people.forEach(c => c.dispose()); if ((build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture stays
   try {
     if (F) { F.dispose(true); F = null; }
-    if (!cv || (keep && keep.level !== level)) { if (keep) { keep.r.dispose(); keep.r.forceContextLoss(); keep = null; } cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); have = ''; F = null; keep = null; cv = null; if (want && level >= 0) setTimeout(() => build(want), 1500); }); holder.firstChild.replaceChildren(cv); }
+    if (!keep) { keep = window.TPGL.renderer('film', mod.rendererFor); cv = keep.domElement; if (!cv.dataset.film) { cv.dataset.film = 1; cv.addEventListener('webglcontextlost', gone3d); } holder.firstChild.replaceChildren(cv); }
     const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast;
-    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep && keep.r, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
-    keep = { r: F.renderer, level }; have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; holder.classList.add('on'); draw(performance.now(), true); run(); sound();
+    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
+    have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; sound();
+    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { stop(); return; } f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
+    warm = 0; holder.classList.add('on'); draw(performance.now(), true); run();
   } catch (e) { console.warn('imp3d', e); stop(); }
 }
-function stop() { step(OFF, 'error'); if (F) try { F.dispose(); } catch (e) {} F = null; have = ''; keep = null; cv = null; if (win) win.hidden = true; if (full) full.hidden = true; document.documentElement.classList.remove('i3'); const c = $('impCine'); if (c) c.classList.remove('film'); amb(''); }
-function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
+/* slow: this device can't, for two weeks. A fault only counts for this visit: it may be an update that came while the page was open. */
+function stop(slow) { if (slow) step(OFF, 'slow'); else level = OFF; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; if (win) win.hidden = true; if (full) full.hidden = true; document.documentElement.classList.remove('i3'); const c = $('impCine'); if (c) c.classList.remove('film'); amb(''); }
+function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
 function push(m, sync = true) { marks = marks.filter(x => x.at < m.at || x.k !== m.k || x.at !== m.at); marks.push(m); if (F && sync) F.setMarks(marks); }
 const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned gives way to what happened
 
@@ -119,7 +125,7 @@ function size() {
 let lift = 0;
 function run() { if (!on) on = requestAnimationFrame(tick); }
 function tick(ts) {
-  on = 0; if (!F) return; on = requestAnimationFrame(tick);
+  on = 0; if (!F) return; on = requestAnimationFrame(tick); if (F.cold || (window.Podium3D && Podium3D.building())) return; // the podium is being made: the chip is all its own
   if (document.hidden || !(inFull || (seen && !win.hidden))) { warm = 0; return; }
   if (level === STILLS) { if (ts - lastDraw > 160) { lastDraw = ts; draw(ts); } return; }
   const gap = inFull ? 15 : 31; if (ts - lastDraw < gap) return;
@@ -128,6 +134,7 @@ function tick(ts) {
   lastDraw = ts; draw(ts);
 }
 function draw(ts, first) {
+  if (F.cold) return;
   const t = now(), a = performance.now();
   if (level === STILLS && !first) { // one picture a shot, and one more when something has just happened
     const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) return; drawn = id;
@@ -135,7 +142,7 @@ function draw(ts, first) {
   const c = !inFull && (F.last || {}).k === 'clue' ? 0.12 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.16 : 1; // room for the words under the slip
   F.show(t, { still: still() || level === STILLS }); words(t);
   if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
-  if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop();
+  if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop(true);
 }
 
 /* ---------- words over the picture ---------- */

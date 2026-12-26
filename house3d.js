@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.423.0';
+import { model } from './models3d.js?v=2.424.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -87,7 +87,7 @@ export async function open(canvas, o) {
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
     act(f) { act = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, place, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),
-    end() { dead = true; cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} } };
+    end() { dead = true; cancelAnimationFrame(raf); if (who) who.dispose(); S.traverse(m => { if (m.geometry) m.geometry.dispose(); }); R.dispose(); window.TPGL.free(R); } };
 }
 export const RIDES = VEHICLES;
 /* small pictures of the vehicles (tools only: assets/house/) */

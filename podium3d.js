@@ -32,7 +32,8 @@ function clip(n, g, at){ var S = sfx(); if (S && S.clip) try { S.clip(n, { gain:
 var can = null;
 function ok(){
   if (can !== null) return can;
-  try { var c = document.createElement("canvas"), g = c.getContext("webgl2") || c.getContext("webgl"); can = !!g && "noModule" in HTMLScriptElement.prototype; var x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch(e){ can = false; }
+  // Impostor's film draws already: no need to ask, which would wait for the chip
+  can = "noModule" in HTMLScriptElement.prototype && (!!(window.Imp3D && Imp3D.film) || TPGL.can());
   return can;
 }
 /* a small or slow phone gets fewer people in the stands, simpler models and no shadows */
@@ -111,15 +112,25 @@ function open(host, o){
   Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V).then(function(X){ return X.ready(o.set.place).then(function(){ return X; }); }) : null]).then(function(got){
     var m = got[0], X = got[1], set = X && (X.has(o.set.place) ? o.set.place : "study");
     if (S.dead) return null;
+    return TPGL.quiet(6000).then(function(free){
+    if (S.dead) return null;
+    if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
     var d = detail(n), rect = S.view.getBoundingClientRect();
-    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null,
+    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null, gone: function(){ return S.dead; },
       character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
       cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "" }; }), epoch: 0 });
+    });
   }).then(function(scene){
     if (!scene) return;
     if (S.dead){ scene.dispose(); return; }
-    S.scene = scene; S.view.appendChild(scene.canvas); size(S);
-    if (!S.raf) loop(S);
+    // The chip gets its instructions ready by itself; the page stays alive meanwhile, behind the curtain (v2.424.0)
+    S.near = true; scene.compile(); var end = performance.now() + 8000;
+    return new Promise(function(go){ (function look(){ if (S.dead || scene.compiled() || performance.now() > end) go(); else setTimeout(look, 30); })(); }).then(function(){
+      if (S.dead){ scene.dispose(); return; }
+      if (!scene.compiled()){ scene.dispose(); flat(S); return; }
+      S.scene = scene; S.view.appendChild(scene.canvas); size(S);
+      if (!S.raf) loop(S);
+    });
   }).catch(function(e){ if (window.console && console.warn) console.warn("podium3d", e); flat(S); });
   if (window.ResizeObserver){ S.ro = new ResizeObserver(function(){ size(S); }); S.ro.observe(S.view); }
   loop(S);
@@ -144,7 +155,7 @@ function loop(S){
 function frame(S, at){
   var e = time(S), o = S.o;
   if (S.lang !== lang()){ S.lang = lang(); S.label(); S.capKey = ""; S.curtain.firstChild.textContent = t("soon"); if (S.skip) S.skip.textContent = t("skip"); }
-  if (!S.scene){ if ((o.local ? at > S.wait : e > S.until) && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
+  if (!S.scene){ if (!S.near && (o.local ? at > S.wait : e > S.until) && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
   if (o.local && !S.t0) S.t0 = at;
   if (!S.shown){ S.shown = true; S.box.classList.add("p3-ready"); S.lastAt = 0; }
   // the results page is gone (back in the lobby): nothing to draw, and soon nothing to keep
@@ -256,5 +267,5 @@ function round(host, x){
 }
 setInterval(warmRoom, 1500);
 /* keep: for tests on a computer without a graphics chip (?3d=always, as in race3d.js) */
-var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, open: open, close: close, skip: skip, active: function(){ return !!now; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
+var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
 })();

@@ -103,8 +103,7 @@ export const CROWD = 700, ONE = 3000, PHOTO = 4400;
 
 export async function make(o) {
   const calm = !!o.calm, lite = !!o.lite;
-  const canvas = document.createElement('canvas');
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+  const gl = window.TPGL.renderer('podium' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), canvas = gl.domElement;
   let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 220);
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
@@ -117,7 +116,8 @@ export async function make(o) {
 
   /* the place */
   const place = await o.place({ lite, calm, span: lay.x1 - lay.x0, half: Math.max(lay.x1, -lay.x0), front: lay.front, first, marks: o.sched.revealAt, cars: o.cars || [], sign: o.sign || '' });
-  if (dead) return null;
+  const gone = () => dead || !!(o.gone && o.gone());   // they went on while this was being built: nothing more is made
+  if (gone()) { window.TPGL.free(gl); return null; }
   scene.add(place.group);
   gl.localClippingEnabled = !!place.clip;   // a room is open on the camera's side
   const li = place.light;
@@ -152,14 +152,14 @@ export async function make(o) {
   await Promise.all(everyone.map(async (id, i) => {
     const who = o.people[id], sp = lay.spots[id];
     const c = await o.character(who.avatarId, { detail: lite || everyone.length > 6 && sp.place === 0 ? 'light' : 'full', seed: id, calm, shadows: !lite, look: who.look });
-    if (dead) { c.dispose && c.dispose(); return; }
+    if (gone()) { c.dispose && c.dispose(); return; }
     const out = new THREE.Group(), turn = new THREE.Group(), inn = new THREE.Group(), blob = new THREE.Mesh(shadowG, shadowM);
     out.add(turn); turn.position.y = 0.95; turn.add(inn); inn.position.y = -0.95; inn.add(c.root); scene.add(out, blob);
     if (o.dress) try { o.dress(c); } catch (x) { console.warn('podium3d', x); }   // clothes of the place
     if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
     actors.push({ id, c, sp, out, turn, inn, blob, kind: KNOWN(who.avatarId), pose: '', face: '', i, h: c.height || 2, at: new THREE.Vector3() });
   }));
-  if (dead) return null;
+  if (gone()) { dispose(); return null; }
   actors.sort((a, b) => a.i - b.i);
 
   /* lights that search, then find the winners */
@@ -261,14 +261,14 @@ export async function make(o) {
     place.update(T, { e, joy, won, calm, cam });
     gl.render(scene, cam);
   }
-  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); gl.setPixelRatio(px); gl.setSize(w, h, false); }
+  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); }
   /* where a person's name goes on the screen: just over their head */
   function heads() { return actors.map(a => { if (!a.out.visible || a.run) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
-  function lighter() { if (px > 0.7) { px = Math.max(0.7, px * 0.7); gl.setPixelRatio(px); gl.setSize(W, H, false); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
+  function lighter() { if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
   function dispose() {
     dead = true; for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} }
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
-    gl.dispose(); try { gl.forceContextLoss(); } catch (e) {}
+    window.TPGL.free(gl);
   }
-  return { canvas, draw, resize, heads, lighter, dispose, info: () => gl.info.render };
+  return { canvas, draw, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => (gl.info.programs || []).every(p => p.isReady()), info: () => gl.info.render };
 }

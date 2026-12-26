@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.424.0] — 2026-12-26 AEDT — A lobby no longer freezes when a round has just ended
+
+- **Asked by:** the owner, 26 Dec 2026: "nothing on the screen is interactive", with a
+  picture of Impostor's lobby on a phone, and "Maybe it happened bc there was an update?"
+- 🐛 Going back to the lobby while the 3D podium was still being drawn stopped the whole
+  page. Each 3D scene threw its place on the graphics chip away when it ended, and a page
+  that does so waits until the chip has done everything it still had to draw. The lobby
+  was laid out by then, but not yet visible, and no tap got through.
+- **What changed:** a page keeps one place for each kind of 3D scene and uses it again
+  (`TPGL` in app-common.js): Impostor's film, the podium of all three games, Stamp the
+  Word's hall. A podium nobody waits for any more isn't built to the end. While the chip
+  gets a scene ready, the page stays alive behind the still picture. Impostor's film
+  rests while its podium is being made.
+- A chip that hangs for good no longer takes the page along: the page asks whether it's
+  done before anything new is begun, never waits for it, and shows the drawn podium or the
+  still picture instead.
+- 🐛 A fault in Impostor's 3D, for example files of an update arriving in an open page,
+  switched the 3D off on that device for two weeks. Now it only lasts for that visit.
+- **The update wasn't it:** the one of that minute came online after the picture was
+  taken, and changed nothing of Impostor's 3D. An update landing in an open lobby was
+  played both ways: every button kept working.
+- No Firebase change. Revert point: v2.423.0.
+- **Checks:** check-v2-frozen (nothing on the site may throw a place away), and
+  tests/frozen.mjs in run-all: from the results back to the lobby at once, twice, with the
+  3D on; then every button in the three lobbies on five screens, before and after the
+  question about another lobby. On the version before, it fails four times.
+- **Not tried:** a real phone.
 ## 🚀 [2.423.0] — 2026-12-26 AEDT — The same window, button and word on every page
 
 - **Why:** the owner asked to "fix any ui inconsistencies": on the game pages

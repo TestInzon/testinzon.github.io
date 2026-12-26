@@ -63,7 +63,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   check("no sound lies there unused", fs.readdirSync(path.join(root, "assets/sfx")).filter(f => /^i3-/.test(f) && !/^i3-bed-/.test(f)).every(f => clips.includes(f.slice(3, -4))));
 
   // 6. A device that can't: the game as it was
-  check("no 3D, no window: the scenes and the lobby of before", /const s = now && now\.steps|return !still\(\) && window\.Imp3D && window\.Imp3D\.live\(\)/.test(cine) && /if \(level < 0\) return/.test(game) && /function stop\(\)/.test(game));
+  check("no 3D, no window: the scenes and the lobby of before", /const s = now && now\.steps|return !still\(\) && window\.Imp3D && window\.Imp3D\.live\(\)/.test(cine) && /if \(level < 0\) return/.test(game) && /function stop\(slow\)/.test(game));
   check("it steps down when a device draws too slowly", /fps < 17/.test(game) && /level === FULL \? LIGHT : STILLS/.test(game));
   { const { stays } = await import("data:text/javascript," + encodeURIComponent(cut("const VOTED", "function out(room)") + "\nexport { stays };")), L = { last: { accusedId: "b" } };
     check("whoever is voted out keeps their seat until their own scene is over, then it stays empty", ["choose", "count", "tie", "accused", "reveal"].every(k => ["clues", "night"].every(p => stays({ ...L, phase: p }, "b", k))) && !stays({ ...L, phase: "clues" }, "b", "write") && !stays({ ...L, phase: "night" }, "b", "sleep") && !stays({ ...L, phase: "clues" }, "b", "leave") && !stays({ ...L, phase: "vote" }, "b", "choose") && !stays({ ...L, phase: "clues" }, "a", "count") && /!stays\(imp, x\.pid, k\)/.test(game)); }

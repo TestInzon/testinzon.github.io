@@ -36,8 +36,9 @@ wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
 # pasted and spoken words stay out of a race, typed ones never do
 ( one node tests/ahead.mjs ) &
+# back to the lobby while a 3D scene is still being made: the page stays alive, and every tap reaches its button;
 # and matches alone with bots, which never reach Firebase
-( one node tests/typed.mjs; one node tests/alone.mjs; one node tests/hint.mjs ) &
+( one node tests/typed.mjs; one node tests/alone.mjs; one node tests/hint.mjs; one node tests/frozen.mjs ) &
 # every vehicle on every track, as everybody sees it, and fair
 ( one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
 wait

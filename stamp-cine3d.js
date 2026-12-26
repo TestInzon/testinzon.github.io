@@ -67,8 +67,8 @@ export function places({ lite, hand, tall }) {
   return ['room-' + s + l + '.p3d.gz', 'floor.webp', 'view.webp', ...['far', 'right', 'left'].map(k => 'wall-' + s + '-' + k + '.webp'), 'desk' + (lite ? '-lite' : '') + '.p3d.gz', 'life.p3d.gz', 'river.p3d.gz', 'sky.webp', 'skin.webp', 'land' + (lite ? '-lite' : '') + '.p3d.gz', 'trees' + l + '.p3d.gz', 'trees' + h + '.webp', 'temple' + l + '.p3d.gz', 'near' + h + '.webp', 'far' + h + '.webp'].map(n => where('mountain/' + n));
 }
 export async function make(o) {
-  const lite = !!o.lite, canvas = document.createElement('canvas');
-  const gl = o.gl || new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
+  const lite = !!o.lite;
+  const gl = o.gl || window.TPGL.renderer('hall' + (lite ? 0 : 1) + (o.keep ? 'k' : ''), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep })), canvas = gl.domElement;
   let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2), Wd = 1, Ht = 1, asp = 1.6, dead = false; const cam = new THREE.PerspectiveCamera(45, 1, 0.3, 3200);
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
   const rest = o.rest || (() => Promise.resolve());
@@ -269,7 +269,7 @@ export async function make(o) {
     tab.update(t, { jump: e >= T.count ? (() => { const u = ((e - T.count) % T.beat) / 1000; return u < 0.34 ? Math.sin(u / 0.34 * Math.PI) : 0; })() : 0, who: drop ? drop.i : -1, drop: drop ? (e - T.hall - 1050) / 1000 : -1 });
     room.update(t, { hit }); pet.tick(t, eye); gl.render(inn, cam);
   }
-  function resize(w, h) { Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); gl.setPixelRatio(Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); gl.setSize(w, h, false); }
+  function resize(w, h) { Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); }
   /* everything drawn once ahead, piece by piece, so that nothing is made during the film. Gives back how long one picture takes */
   async function warm(all) {
     const lost = 260, g = gl.getContext(), buf = new Uint8Array(4), one = async e => { await rest(); let best = 1e9; for (let i = 0; i < 2; i++) { const a = performance.now(); draw(e, true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, buf); best = Math.min(best, performance.now() - a); if (best > lost) break; } return best; }, ms = [];
@@ -280,7 +280,7 @@ export async function make(o) {
   function lighter() { px = Math.max(0.6, Math.min(px, 1) * 0.75); gl.shadowMap.enabled = false; key.castShadow = false; resize(Wd, Ht); }
   /* the outside is only needed once */
   function endOut() { if (!out) return; mt.dispose(); out.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); if (q.uniforms) for (const k in q.uniforms) { const x = q.uniforms[k].value; if (x && x.isTexture) x.dispose(); } q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = mt = null; }
-  function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; gl.dispose(); try { gl.forceContextLoss(); } catch (x) {} }
+  function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; window.TPGL.free(gl); }
   if (!await seat(o.people)) return null;
   return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, strike, plates: () => tab.plates, cam };
 }

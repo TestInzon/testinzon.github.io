@@ -13,10 +13,13 @@ import { tieBands } from './tie.js';
 export const CLUE = 3.3; // seconds a clue stays in close-up
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 
+/* a page opened before v2.424.0 has no TPGL yet: it does without */
+const GL = { size(r, w, h, px) { if (globalThis.TPGL) return globalThis.TPGL.size(r, w, h, px); r.setPixelRatio(px); r.setSize(w, h, false); }, free(r) { if (globalThis.TPGL) globalThis.TPGL.free(r); else r.dispose(); } };
+export const rendererFor = (canvas, keep) => new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!keep });
 export function makeFilm(canvas, opt) {
   // opt: cast [character numbers], people [the loaded characters, from cast()], place, font, pics { front, wolf }, light, marks. Who the impostor is, it is told only at the reveal.
   const N = opt.cast.length, light = opt.light || false;
-  const renderer = opt.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
+  const renderer = opt.renderer || rendererFor(canvas, opt.keep);
   renderer.shadowMap.enabled = !light; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 140);
   const kit = { mat: toon({ rim: 1 }), set: toon({}), ink: light ? null : inkMat(), glow: glowMat(), win: glowMat(), light, cloth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) };
@@ -287,7 +290,7 @@ export function makeFilm(canvas, opt) {
   };
 
   for (const c of scene.children) if (!c.isLight && c !== room.group) c.userData.set = 1;
-  F.size = (w, h, dpr) => { renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); uni.px.value = dpr * Math.max(0.8, Math.min(w, h) / 620); if (uni.vh) uni.vh.value = h * dpr; F.w = w; F.h = h; };
+  F.size = (w, h, dpr) => { GL.size(renderer, w, h, dpr); uni.px.value = dpr * Math.max(0.8, Math.min(w, h) / 620); if (uni.vh) uni.vh.value = h * dpr; F.w = w; F.h = h; };
   const frame = asp => { cam.aspect = asp; if (F.lift) cam.setViewOffset(F.w, F.h, 0, F.h * F.lift, F.w, F.h); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   const aim = (p, q, fov, roll = 0) => { cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(q); cam.rotateZ(roll); cam.fov = fov; };
   /* passers-by slow to a stroll while people write or talk */
@@ -366,10 +369,13 @@ export function makeFilm(canvas, opt) {
     }
     renderer.setScissorTest(false); renderer.setViewport(0, 0, F.w, F.h); F.last = { k: 'tie', shot: 'tie', whip: 0, bad: 0, pop: W.hit * 0.5, dim: 0, hush: 0, bands: W };
   };
+  /* its instructions for the chip, asked for without waiting: isReady() never holds the page, a first picture does */
+  F.compile = () => renderer.compile(scene, cam);
+  F.compiled = () => (renderer.info.programs || []).every(p => p.isReady());
   F.dispose = keep => {
     for (const a of A) a.dispose();
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
-    if (key.shadow.map) key.shadow.map.dispose(); if (!keep) { renderer.dispose(); renderer.forceContextLoss(); }
+    if (key.shadow.map) key.shadow.map.dispose(); if (!keep) { GL.free(renderer); }
   };
   F.setMarks(opt.marks || [{ k: 'lobby', at: 0 }]);
   return F;

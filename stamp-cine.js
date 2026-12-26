@@ -49,7 +49,7 @@ var can = null, flat = false;
 function ok(){
   if (flat || calm() || (thrifty() && !forced())) return false;
   if (can !== null) return can;
-  try { var c = document.createElement("canvas"), g = c.getContext("webgl2", forced() ? {} : { failIfMajorPerformanceCaveat: true }); can = !!g && "noModule" in HTMLScriptElement.prototype && typeof DecompressionStream === "function"; var x = g && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch(e){ can = false; }
+  can = "noModule" in HTMLScriptElement.prototype && typeof DecompressionStream === "function" && TPGL.can(!forced());
   try { if (can && !forced() && sessionStorage.getItem("tp_cine_flat")) can = false; } catch(e){}
   return can;
 }

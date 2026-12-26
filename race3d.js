@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.423.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.423.0';
-import { fit, model } from './models3d.js?v=2.423.0';
-import { makeRoad, bump } from './race-road.js?v=2.423.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.423.0';
+import { loadCharacter } from './characters3d.js?v=2.424.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.424.0';
+import { fit, model } from './models3d.js?v=2.424.0';
+import { makeRoad, bump } from './race-road.js?v=2.424.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.424.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1324,7 +1324,7 @@ function hangLamps(W, H, r, drop) {
 }
 const lamp = (i, col) => { const l = line.lamps[i]; l.m.material.color.set(col || '#3a1a1e'); l.h.visible = !!col; if (col) l.h.material.color.set(col); };
 const lineRatio = (W, H) => Math.min(pixelRatio, Math.sqrt(1.5e6 / (W * H)));
-function size(W, H) { renderer.setPixelRatio(lineRatio(W, H)); renderer.setSize(W, H, false); pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2)); }
+function size(W, H) { window.TPGL.size(renderer, W, H, lineRatio(W, H)); pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2)); }
 /* made and timed ahead, in the lobby, like the race itself */
 async function warmLine(rows, free) {
   if (gridOk === false) return;
