@@ -21,9 +21,9 @@ function world(o = {}){
 (async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let p = world(); p.T.preload(["bell", "bellOff"]); await sleep(40); check("ready before anybody has touched the page", p.ready.filter(x => /before a touch/.test(x)).length === 2, p.ready);
-  p.touch(); p.T.play("bell"); check("the first touch plays the recording at once", p.log.length === 1 && p.log[0] === "k-hello", p.log);
-  p = world({ slow: 60 }); p.touch(); check("still being made ready: said to be on its way", p.T.play("bell") === true && !p.log.length); await sleep(200); check("...and it comes a moment later, once", p.log.join() === "k-hello", p.log);
-  p = world({ late: 600 }); p.touch(); p.T.play("bell"); await sleep(900); check("too late for this press: silence, never something made, and never out of nowhere", !p.log.length, p.log); await sleep(130); p.T.play("bell"); check("there for the next one", p.log.join() === "k-hello", p.log);
+  p.touch(); p.T.play("bell"); check("the first touch plays the recording at once", p.log.length === 1 && p.log[0] === "k-bell-in", p.log);
+  p = world({ slow: 60 }); p.touch(); check("still being made ready: said to be on its way", p.T.play("bell") === true && !p.log.length); await sleep(200); check("...and it comes a moment later, once", p.log.join() === "k-bell-in", p.log);
+  p = world({ late: 600 }); p.touch(); p.T.play("bell"); await sleep(900); check("too late for this press: silence, never something made, and never out of nowhere", !p.log.length, p.log); await sleep(130); p.T.play("bell"); check("there for the next one", p.log.join() === "k-bell-in", p.log);
   p = world(); p.T.preload(["stamp", "stSlam", "stBest"]); await sleep(40); p.touch(); p.T.play("stamp"); p.T.play("stSlam"); check("a game's own recordings too: the first stamp is one", p.log.length === 2 && !p.log.includes("made"), p.log);
   p = world({ big: 1 }); p.T.preloadClips(["race-day"]); await sleep(40); check("the long ones still wait for the touch", !p.ready.length, p.ready);
   check("the bell asks for its two as the page starts, not later", /function start\(\)\{[\s\S]*?\n    if \(root\.TPSfx && TPSfx\.preload\) TPSfx\.preload\(\["bell", "bellOff"\]\);/.test(read("bell.js")));

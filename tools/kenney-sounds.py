@@ -94,7 +94,9 @@ m=read(os.path.join(HERE,'boom.mp3')); m=np.concatenate([m,new(.05)]); m/=np.max
 put(m,hit('impactPunch_medium_002',.012,.25),.03,.75); put(m,hit('impactPlank_medium_001',d=.25),.03,.4); save('k-boom',m,-14,.25)
 
 # ── The bell at the top right (bell.js) ──
-# v2.392.0: two plucked notes, a bright step up on opening and the same step back down, softer, on closing. The pair before
+# v2.449.0: plucked strings, up the C major chord on opening (C E G), and on closing, softer, up again onto the high C. Until then opening
+# was two notes and closing the same two falling (k-hello, k-bye), and the owner heard "a minor note" now and then: C and E alone
+# leave it open which chord they belong to, and over music in A or E minor they read as minor. Now all three notes sound. The pair before that
 # (v2.318.0) was a big church bell rung fast, and the owner found it "really eerie": its overtones stand a minor third
 # and a semitone apart, so they rub against each other, and an echo drew that out. sweet() lets no such sound through again.
 def pluck(f):
@@ -111,8 +113,13 @@ def sweet(name,x,hangs=.5):
         for i,j in zip(p,p[1:]): c=1200*np.log2(f[j]/f[i]); assert c>150 or c<25,(name,'rubs',round(f[i]),round(f[j]),round(c))
     e=env(x,10); assert e[int(hangs*SR):].max(initial=0)<e.max()*.06,(name,'hangs on'); return x
 C4=261.63
-m=new(.53); put(m,pluck(C5),.014,.8); put(m,pluck(C4),.014,.3); put(m,pluck(E5),.109,.75); put(m,hit('impactWood_light_002',.002,.03,300,2200),.014,.1); save('k-hello',sweet('k-hello',m),-25,.12)
-m=new(.48); put(m,pluck(E5),.014,.6); put(m,pluck(C5),.099,.8); put(m,pluck(C4),.099,.3); save('k-bye',sweet('k-bye',band(m,0,2400)),-31,.12)
+m=new(.53)
+for f,at,g in ((C5,.014,.85),(C4,.014,.5),(E5,.084,.85),(G5,.154,.62),(C5,.154,.45)): put(m,pluck(f),at,g)
+put(m,hit('impactWood_light_002',.002,.03,300,2200),.014,.1); save('k-bell-in',sweet('k-bell-in',m),-24,.12)
+m=new(.5)
+for f,at,g in ((G5,.014,.85),(C5,.014,.4),(C6,.104,.8),(E5,.104,.4),(C5,.104,.15),(G5,.104,.45)): put(m,pluck(f),at,g)
+put(m,tri(C6,.34,.3),.102)   # so high a string is gone in a moment: a soft tone holds the note the ear is to be left with
+save('k-bell-out',sweet('k-bell-out',band(m,0,3200)),-28,.12)
 # Stamp the Word, "time's up" (v2.394.0): two low brass notes over the stamp's own thump, down onto the home note, like the close
 # of a match. It was that church bell too. Falling and low, so it is neither the win (four notes up) nor the bell in the corner.
 def brass(f,d):

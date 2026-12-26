@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.449.0] — 2026-12-26 AEDT — The bell only ever sounds cheerful
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the bell sound sometimes plays a minor note, can we make sure only cheerful sound" **Files:** sfx.js, music.js, assets/sfx/k-bell-in.mp3, k-bell-out.mp3 (new, for k-hello and k-bye), tools/kenney-sounds.py, tests/check-v2-cheerful.js, tests/bell.mjs, check-v23180, check-v24100, tests/sounds.json. No Firebase change.
+
+- **Where the minor note came from.** The bell had two notes, C and E, up on opening and down on closing. Alone they are major. Over music they belong to whatever chord plays: in Impostor's tune, which is in A minor, they are two thirds of an A minor chord. Of 48 presses recorded over the music of the three games and My house, 24 came out as a minor chord. On top of that every play was up to two per cent higher or lower.
+- **The bell now.** Opening plays the whole C major chord upwards (C, E, G), closing goes up as well, softer, and ends on the high C. Always at the same pitch. The music steps back for not quite half a second and comes up again. All 48 presses are major.
+- **Its neighbours.** The shells, a switch turned on, a verse finished in Origin and passing somebody in a race went from E to A, which leans to A minor: they go from G to C now. A chat message fell, now it rises. The music steps back for the shells too.
+- **Left alone:** everything that is meant to be tense or sad (time running out, a wrong word, a streak lost, Impostor's scenes), and what says that something closes or somebody leaves.
+- **The checks** read every note of the sounds that say something good, listen to the bell's two recordings, and fail on a falling or minor one.
+
 ## 🐛 [2.448.0] — 2026-12-26 AEDT — Impostor's film no longer stutters when the camera goes outside
 
 - **Asked by:** nobody; found by our own checks, where Impostor's lobby

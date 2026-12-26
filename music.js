@@ -95,8 +95,14 @@
   var want = null, unlocked = false, heardAs = "";
   function mix(){
     for (var i = 0; i < 2; i++){ var el = E.els[i]; if (!el) continue;
-      el.volume = Math.min(1, Math.max(0, E.level * E.shares[i]));
+      el.volume = Math.min(1, Math.max(0, E.level * E.shares[i] * room));
     }
+  }
+  /* v2.449.0: makes room for a moment, so that the bell's chord is heard alone (sfx.js calls it; a game's own loops step back there) */
+  var room = 1, roomT = null;
+  function stepBack(){
+    if (!E.id) return; clearInterval(roomT); room = 0.04; mix(); var t0 = Date.now();
+    roomT = setInterval(function(){ var k = (Date.now() - t0 - 420) / 360; if (k <= 0) return; room = Math.min(1, 0.04 + 0.96 * k); mix(); if (k >= 1){ clearInterval(roomT); roomT = null; } }, 30);
   }
   function levelTo(target, ms, done){
     if (E.levelT) clearInterval(E.levelT);
@@ -206,7 +212,7 @@
   document.addEventListener("tp-sound-change", function(){ if (want) apply(); });
 
   function ko(){ return document.documentElement.getAttribute("lang") === "ko"; }
-  window.TPMusic = { TRACKS: TRACKS, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive,
+  window.TPMusic = { TRACKS: TRACKS, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive, stepBack: stepBack,
     title: function(t){ return t ? (ko() && t.ko) || t.title : ""; }, mood: function(t){ return (ko() && t.moodKo) || t.mood; },
     sample: function(t){ now(t ? { sample: t, scene: "play" } : null); },   // Settings: the round's part of a game's own
     state: function(){ return { want: want, heard: heardAs, level: E.level }; } };
