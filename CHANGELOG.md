@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.481.0] — 2026-12-26 AEDT — The check for Impostor's secrets stays calm on a busy computer
+
+**Status: 🧪 Tests only** (nothing a player sees). **Files:** tests/hidden.mjs. No Firebase change.
+
+- The big clock's bar is measured in numbers on both screens. In the pictures that are compared it is always drawn full, so a hundredth of a second no longer looks like a difference.
+
 ## 🚀 [2.480.0] — 2026-12-26 AEDT — Impostor has two more choices of words, Random and All
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "for category choosing for impostor, make 5th option “Random” so one of the categories are chosen at random. make 6th option “All” that combines all the words!". **Files:** impostor.html, impostor-bank.js, impostor-cine.css, impostor-3d.css, app-common.js, icons.css, handbook-book.js, tests/check-v2-mix.js, tests/hidden.mjs. No Firebase change.
