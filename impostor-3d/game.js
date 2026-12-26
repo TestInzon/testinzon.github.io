@@ -52,6 +52,7 @@ function dom() {
   holder = document.createElement('div'); holder.className = 'i3-film'; holder.setAttribute('aria-hidden', 'true');
   holder.innerHTML = '<div class="i3-canvas"></div><div class="i3-bands"></div><div class="i3-tags"></div><div class="i3-plate"></div><div class="i3-cap"><b></b><q></q><small></small></div>';
   [, bands, tags, plate, cap] = holder.children; win.querySelector('.i3-view').appendChild(holder);
+  if (window.ResizeObserver) new ResizeObserver(boxed).observe(holder);
   win.querySelector('.i3-places').addEventListener('click', e => { const b = e.target.closest('[data-place]'); if (b) vote(b.dataset.place); });
   if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }, { rootMargin: '80px' }).observe(win.querySelector('.i3-win'));
 }
@@ -106,7 +107,7 @@ async function build(w) {
     F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
     have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; sound();
     const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { stop(); return; } f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
-    warm = 0; holder.classList.add('on'); draw(performance.now(), true); run();
+    warm = 0; holder.classList.add('on'); size(); draw(performance.now(), true); run();
   } catch (e) { console.warn('imp3d', e); stop(); }
 }
 /* slow: this device can't, for two weeks. A fault only counts for this visit: it may be an update that came while the page was open. */
@@ -117,19 +118,32 @@ const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned
 
 /* ---------- drawing ---------- */
 let on = 0, W = 0, H = 0, inFull = false, warm = 0, t0 = 0, got = 0, slow = 0, drawn = '', lastDraw = 0, cap30 = 0;
+/* The picture has the shape of its box, whatever changes the box: a new part of the round, a side bar, a fold, the phone turned.
+   The camera follows at once (nobody is ever squeezed), the picture's own points a moment later, once for each change: a new
+   size waits for the chip. tests/shape.mjs looks at every part of a round. */
+let settle = 0;
+function boxed() {
+  const w = holder.clientWidth, h = holder.clientHeight; if (!F || !w || !h || (w === W && h === H)) return;
+  if ((F.last || {}).k !== 'tie') { W = w; H = h; F.shape(W, H); drawn = ''; if (!F.cold && shows()) draw(performance.now()); }
+  clearTimeout(settle); settle = setTimeout(points, 160);
+}
+let due = false; const points = () => { due = true; }; // with the next picture the chip has time for, so none in between is empty
+const shows = () => !document.hidden && (inFull || (seen && !win.hidden));
 function size() {
-  if (!F) return; const r = holder.getBoundingClientRect(); if (!r.width || !r.height) return;
-  W = Math.round(r.width); H = Math.round(r.height); const px = window.devicePixelRatio || 1, most = level === FULL ? (inFull ? 1.5 : 1.75) : 1;
+  if (!F) return; const w = holder.clientWidth, h = holder.clientHeight; if (!w || !h) return;
+  W = w; H = h; const px = window.devicePixelRatio || 1, most = level === FULL ? (inFull ? 1.5 : 1.75) : 1;
   F.size(W, H, Math.min(px, most, Math.sqrt((level === FULL ? 1.5e6 : 0.7e6) / (W * H)))); F.lift = lift; drawn = '';
 }
 let lift = 0;
 function run() { if (!on) on = requestAnimationFrame(tick); }
 function tick(ts) {
   on = 0; if (!F) return; on = requestAnimationFrame(tick); if (F.cold || (window.Podium3D && Podium3D.building())) return; // the podium is being made: the chip is all its own
-  if (document.hidden || !(inFull || (seen && !win.hidden))) { warm = 0; return; }
+  if (!shows()) { warm = 0; return; }
+  if (due && level === STILLS) { due = false; size(); }
   if (level === STILLS) { if (ts - lastDraw > 160) { lastDraw = ts; draw(ts); } return; }
   const gap = inFull ? 15 : 31; if (ts - lastDraw < gap) return;
   if (window.TPGL.awake && !window.TPGL.awake(keep)) return; // the chip is behind, or hangs: nothing more for it until it answers
+  if (due) { due = false; size(); }
   // does the device keep up? judged over 2.5 seconds, after a second to settle
   if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
   lastDraw = ts; draw(ts);
@@ -140,7 +154,7 @@ function draw(ts, first) {
   if (level === STILLS && !first) { // one picture a shot, and one more when something has just happened
     const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) return; drawn = id;
   }
-  const c = !inFull && (F.last || {}).k === 'clue' ? 0.12 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.16 : 1; // room for the words under the slip
+  const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
   F.show(t, { still: still() || level === STILLS }); words(t);
   if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
   if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop(true);
@@ -316,7 +330,7 @@ function join() {
   C.reset = k => { reset(k); if (!k) { roundKey = dayKey = was = mine = started = ''; base = 0; rest(); } };
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
-  addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(size, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
+  addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(points, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
   window.Imp3D = { opens, ahead, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.468.0] — 2026-12-26 AEDT — Nobody is squeezed in Impostor's 3D picture any more
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "In imposter the giving clues section, is the camera angle making people look too thin?" No Firebase change.
+
+- **Cause:** not the camera. The picture's box is 300 pixels high while clues are written, 420 while they are shown and 230 in the debate. The picture was measured only when the scene was made or the window changed, and then pulled to the new height, so people grew thin while the clues were shown and broad in the debate.
+- **Now** the picture watches its own box. The camera takes the new shape at once, the picture's points follow with the next picture the graphics chip has time for, so nothing is squeezed or black in between.
+- **The clue shot** stands a little farther back: whole heads with ears, crests and hats, the slip above the words.
+- **Looked for elsewhere:** the race, its previews, the winners' stage and My house already watch their box; Stamp's film fills the window and goes by its size.
+- **Check:** tests/shape.mjs plays a round on a phone's and a computer's size and measures every 3D picture against its box; a new 3D picture that nobody watches fails it.
+
 ## ✨ [2.467.0] — 2026-12-26 AEDT — One place to share the hosting, hand it over, or close the whole game
 
 - **Why:** the owner: "allow to give hosts / cohost while in the lobby between

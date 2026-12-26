@@ -294,6 +294,7 @@ export function makeFilm(canvas, opt) {
 
   for (const c of scene.children) if (!c.isLight && c !== room.group) c.userData.set = 1;
   F.size = (w, h, dpr) => { GL.size(renderer, w, h, dpr); uni.px.value = dpr * Math.max(0.8, Math.min(w, h) / 620); if (uni.vh) uni.vh.value = h * dpr; F.w = w; F.h = h; };
+  F.shape = (w, h) => { F.w = w; F.h = h; }; // the camera alone: another shape at once, the same points until the box has come to rest
   const frame = asp => { cam.aspect = asp; if (F.lift) cam.setViewOffset(F.w, F.h, 0, F.h * F.lift, F.w, F.h); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   const aim = (p, q, fov, roll = 0) => { cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(q); cam.rotateZ(roll); cam.fov = fov; };
   /* passers-by slow to a stroll while people write or talk */

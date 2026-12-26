@@ -1,8 +1,8 @@
 /* race-tracks/harvest.js: wheat to both sides, wind in it, people bringing in
    the sheaves, a windmill, a river with a mill wheel. Late sun all day long. */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.467.0';
-import { tufts, thing } from '../race-world.js?v=2.467.0';
-import { bird } from '../race-life.js?v=2.467.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.468.0';
+import { tufts, thing } from '../race-world.js?v=2.468.0';
+import { bird } from '../race-life.js?v=2.468.0';
 const STUB = mix('#d9b25e', '#ecd08a'), GRASS = mix('#7f9d42', '#abbf5c'), EARTH = mix('#b98a3c', '#dcb054'), late = f => clamp((f - 0.4) / 0.5, 0, 1);
 /* the people of the harvest: fox, rabbit, badger and mouse in straw hats, a sheaf in their arms (made in Blender, assets/worlds/kit.bin) */
 const reaper = i => () => thing('reaper' + i).clone(), stook = () => thing('stook').clone();
