@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.443.0] — 2026-12-26 AEDT — Impostor's forest camp lies by a real lake, in a valley of its own
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; his thumbs-up of 26 Dec on rebuilding the other six places like the village square. No Firebase change.
+
+- **New camp, built and lit in Blender:** striped tents, a log cabin with a porch, a camp fire with two children and their marshmallows, a jetty, a lake that mirrors the lights, another camp and huts across the water, a waterfall, a look-out on its hill, forest and mountains on every side, by day and by night.
+- **What was loved stays:** the shadow show in the tent, the bush with eyes, the canoe, the washing line, fireflies, the jumping fish, and every outfit.
+- **Passers-by** walk on paths of their own and never into each other, a tent or a tree. Two sit by the fire.
+- **The table** is one slice of a great tree, the stools are logs.
+- **The winners' stage** shows the land and the mountains behind a place now, not only its nearest part.
+- Fetched once, 0.8 MB, only when somebody looks at the camp. On a phone it draws about a tenth more than the old camp.
+
 ## 🐛 [2.442.0] — 2026-12-26 AEDT — Furnishings shown whole, with or without 3D
 
 - **Seen on Test** right after v2.441.0, on a computer whose browser has no 3D.

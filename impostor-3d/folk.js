@@ -12,7 +12,7 @@ export function person(kit, kind, o = {}) { // o: kid, police, lantern, basket, 
   const m = new THREE.SkinnedMesh(g, PROP); m.add(bones[0], bones[4], bones[5]); m.bind(new THREE.Skeleton(bones)); m.castShadow = false; m.frustumCulled = true; root.add(m); const k = o.kid ? 0.68 : 1.02; root.scale.setScalar(k); if (o.kid) { m.scale.set(1.05, 1, 1.05); bones[1].scale.setScalar(1.1); }
   if (o.lantern) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.12, 8), kit.glow2 || (kit.glow2 = new THREE.MeshBasicMaterial({ color: '#ffdf9a' }))); l.position.set(0.05, 0.41 - 1.01, -0.09); bones[3].add(l); }
   const [B, H, A1, A2, L1, L2] = bones, y0 = B.position.y;
-  return { g: root, k, step(d, still, t = 0) { // d: how far they have walked, so feet never slide
+  return { g: root, k, sit(reach = 1.1) { L1.rotation.z = 1.45; L2.rotation.z = 1.3; A1.rotation.set(0, 0, reach); A2.rotation.set(0, 0, 0.5); H.rotation.z = -0.06; }, step(d, still, t = 0) { // d: how far they have walked, so feet never slide
     const f = d / (0.95 * k) * Math.PI, s = still ? 0 : 1, w = o.kid ? 0.85 : 0.55, a = Math.sin(f); L1.rotation.z = a * w * s; L2.rotation.z = -a * w * s; A1.rotation.z = -a * w * 0.8 * s; A2.rotation.z = o.lantern || o.basket ? 0.28 + a * 0.08 * s : a * w * 0.8 * s; A1.rotation.x = 0.05; A2.rotation.x = -0.05 - (o.lantern || o.basket ? 0.12 : 0);
     B.position.y = y0 + Math.abs(Math.cos(f)) * (o.kid ? 0.09 : 0.035) * s; B.rotation.x = a * 0.045 * s; B.rotation.y = a * 0.10 * s; H.rotation.y = -a * 0.10 * s + Math.sin(d * 0.7 + n * 3) * 0.28; H.rotation.x = -a * 0.045 * s; H.rotation.z = Math.sin(f * 2) * 0.02 * s; } };
 }

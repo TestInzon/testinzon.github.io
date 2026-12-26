@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), url = require("url"), zlib = r
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL ", n, x === undefined ? "" : " " + JSON.stringify(x)); } };
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), files = fs.readdirSync(dir);
 // 1. The files. A browser keeps them for good, so whoever changes one raises VER in world.js and writes the new number and mark here.
-const MARK = ["1", "584f79552680"];
+const MARK = ["2", "751446868172"];
 const mark = crypto.createHash("sha1"); for (const f of files.filter(f => /\.w3d$/.test(f)).sort()) mark.update(fs.readFileSync(path.join(dir, f)));
 const now = [/VER = '\?v=(\d+)'/.exec(read("impostor-3d/world.js"))[1], mark.digest("hex").slice(0, 12)]; check("a changed file in places3d/ raises VER in world.js (then write both here)", now.join() === MARK.join(), now);
 for (const f of files.filter(f => /\.w3d$/.test(f))) { const raw = fs.readFileSync(path.join(dir, f)), z = fs.readFileSync(path.join(dir, f + ".gz")); check(f + ": the squeezed one is the same", zlib.gunzipSync(z).equals(raw)); check(f + ": light enough to fetch", z.length < 1.2e6, z.length); }
@@ -39,7 +39,7 @@ for (const f of files.filter(f => /\.w3d$/.test(f))) { const raw = fs.readFileSy
         ray.origin.set(c.x, c.y + 2, c.z); ray.direction.set(0, -1, 0); let y = -99; for (const [B, t] of G) if (c.x >= B.min.x && c.x <= B.max.x && c.z >= B.min.z && c.z <= B.max.z && ray.intersectTriangle(t.a, t.b, t.c, false, hit)) y = Math.max(y, hit.y); if (y > -99 && Math.abs(y - c.y) > 0.14) off.push([kind + i, +c.x.toFixed(1), +c.z.toFixed(1), +(c.y - y).toFixed(2)]); } });
       const LAP = +/const LAP = (\d+)/.exec(src)[1], at = WALK.map(([k, o, a, inside, b, side, laps, from]) => { const w = way(W.roads, a, inside, b, side, 0), P = Array.from({ length: 721 }, (_, i) => w.getPointAt(i / 720)); return t => P[Math.round((t / LAP * laps + from) % 1 * 720)]; }), meet = []; let empty = 0;
       for (let t = 0; t < LAP; t += 0.25) { const P = at.map(f => f(t)); if (!P.some(p => Math.hypot(p.x, p.z) < 16)) empty++; for (let i = 0; i < P.length; i++) for (let j = 0; j < i; j++) if (P[i].distanceTo(P[j]) < (WALK[i][1].kid ? 0.26 : 0.38) + (WALK[j][1].kid ? 0.26 : 0.38)) meet.push([WALK[i][0] + i, WALK[j][0] + j, t]); }
-      check(id + ": nobody ever walks into anybody", !meet.length, [meet.length, meet.slice(0, 6)]); check(id + ": somebody is always about", empty < LAP * 4 * 0.02, empty);
+      check(id + ": nobody ever walks into anybody", !meet.length, [meet.length, meet.slice(0, 6)]); check(id + ": somebody is always about", empty < LAP * 4 * (/\.sit\(\)/.test(src) ? 0.08 : 0.02), empty); // where somebody sits there all the time, nobody has to walk by for a few seconds
       check(id + ": nobody walks through anything", !bump.length, [bump.length, bump.filter((x, i) => i % Math.ceil(bump.length / 14) === 0)]); check(id + ": everybody walks on the ground", !off.length, [off.length, off.filter((x, i) => i % Math.ceil(off.length / 14) === 0)]);
     }
   }

@@ -2,7 +2,7 @@
 A place is one world: the spot itself, the streets out of it, the land around and the mountains behind. Everything is
 given the way the game uses it (x right, y up, z towards the viewer) as plain points and faces; Blender's own light
 is then worked out once for the night and once for the day and kept in the points, so a phone has no light to work out."""
-import sys,os; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H,os.path.dirname(H)]
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,math,json,gzip,struct,time,numpy as np
 from mathutils import Vector
 import carkit as K
@@ -213,7 +213,8 @@ class World:
             print('  hidden',name,int(h.sum()),'of',len(h),'looked out',c,flush=True)
     def heal(s,name,c):
         D=s.data[name]; h=D['hid'].copy(); F=D['F']; E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); E=np.concatenate([E,E[:,::-1]]); c=c.copy(); c[h]=0; c[h]=0
-        for i,l in s.seen.get(name,()): c[i]=l*.82; h[i]=False
+        for i,l in s.seen.get(name,()):
+            if l.sum()>1e-3: c[i]=l*.82; h[i]=False
         # a point that lies just under a road, a wall or the water gets no light at all, though its face is seen: it takes that of its neighbours
         L=c.sum(1); mx=np.zeros(len(c)); np.maximum.at(mx,E[:,0],np.where(h[E[:,1]],0,L[E[:,1]])); h|=(L<.05*mx)|(L<1e-4)
         for _ in range(10):
@@ -240,13 +241,14 @@ class World:
         t.links.new(g.outputs['Generated'],x.inputs[0]); t.links.new(x.outputs['Z'],r.inputs[0]); t.links.new(r.outputs[0],b.inputs[0]); t.links.new(b.outputs[0],o.inputs[0]); r.color_ramp.elements[0].color=(*hexc(low),1); r.color_ramp.elements[1].color=(*hexc(high_),1); r.color_ramp.elements[1].position=.7; b.inputs[1].default_value=k
     def bake(s,names,samples=128):
         sc=bpy.context.scene; sc.cycles.samples=samples; sc.cycles.max_bounces=3; sc.cycles.diffuse_bounces=3; sc.cycles.use_adaptive_sampling=False; sc.cycles.sample_clamp_indirect=4; sc.render.bake.target='VERTEX_COLORS'; sc.render.bake.use_pass_color=False; sc.render.bake.use_pass_direct=True; sc.render.bake.use_pass_indirect=True; sc.render.bake.margin=0; out={}
-        s.seen={}; pr=[p for p in s.probe if p[0] in names]
+        s.seen={}; pr=[p for p in s.probe if p[0] in names]; pr=[p for p in pr if np.isfinite(np.array([*p[2],*p[3]])).all() and np.linalg.norm(p[3])>.5] # one face without a size would leave all of them dark
         if pr:
             Q=np.array([p[2] for p in pr]); Nn=np.array([p[3] for p in pr]); u=np.where(np.abs(Nn[:,1:2])<.9,[[0,1.,0]],[[1.,0,0]]); a=np.cross(u,Nn); a/=np.linalg.norm(a,axis=1,keepdims=True); b=np.cross(Nn,a); T3=np.stack([Q+(a*math.cos(k)+b*math.sin(k))*.004 for k in (0,2.0944,4.18879)],1).reshape(-1,3); me=bpy.data.meshes.new('probe'); me.vertices.add(len(T3)); me.vertices.foreach_set('co',np.stack([T3[:,0],-T3[:,2],T3[:,1]],1).ravel()); me.loops.add(len(T3)); me.loops.foreach_set('vertex_index',np.arange(len(T3))); me.polygons.add(len(pr)); me.polygons.foreach_set('loop_start',np.arange(0,len(T3),3)); me.update(calc_edges=True); me.color_attributes.new('lit','FLOAT_COLOR','POINT'); q=me.color_attributes.new('alb','FLOAT_COLOR','POINT'); q.data.foreach_set('color',np.ones(len(T3)*4)*.5); me.materials.append(bpy.data.materials['w']); o=bpy.data.objects.new('probe',me); bpy.context.collection.objects.link(o); o.visible_shadow=o.visible_diffuse=o.visible_glossy=False; s.ob['probe']=o
         for n in (['probe'] if pr else [])+list(names):
             o=s.ob[n]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; me=o.data; me.color_attributes.active_color=me.color_attributes['lit']
             t=time.time(); bpy.ops.object.bake(type='DIFFUSE'); c=np.empty(len(me.vertices)*4); me.color_attributes['lit'].data.foreach_get('color',c); c=c.reshape(-1,4)[:,:3]
             if n=='probe':
+                assert (c.sum(1)>1e-5).mean()>.3,'the probes came back dark'
                 for p,l in zip(pr,c.reshape(-1,3,3).mean(1)): s.seen.setdefault(p[0],[]).append((p[1],l))
                 bpy.data.objects.remove(o,do_unlink=True); continue
             out[n]=s.heal(n,c); print('  light',n,len(me.vertices),round(time.time()-t,1),'s',flush=True)
@@ -261,9 +263,10 @@ def write(path,W,night,day,meta,lum=4,tint=8):
         for i in f.ravel():
             if order[i]<0: order[i]=c; c+=1
         inv=np.argsort(np.where(order<0,1<<30,order),kind='stable')[:c]; F=order[f]; P=V[inv]; mid=(P.max(0)+P.min(0))/2; sc=32000/np.abs(P-mid).max(); sc=min(sc,1000 if day else 4000)
+        if name.startswith(('ground','far','land')): sc=min(sc,float(2**math.floor(math.log2(sc)))) ; mid=np.round(mid*sc)/sc # neighbours on one grid, so that no light shines through where they meet
         q=np.round((P-mid)*sc).astype(np.int64); B.append(planes(delta(q,np.int16).T.copy()))
         for L in ([night[name],day[name]] if day else [night[name]]):
             c8=np.sqrt(np.clip(L[inv],0,1))*252; g=np.round(c8[:,1]/lum).astype(np.int64); B+=[delta(g,np.int8).tobytes()]+[delta(np.round((c8[:,k]-g*lum)/tint).astype(np.int64),np.int8).tobytes() for k in (0,2)]
         B.append(np.round(np.clip(D['S'][inv],0,1)*255).astype(np.uint8).tobytes() if day else D['S'][inv].astype(np.uint8).tobytes())
-        h=high(F); assert h.max()<65536,(name,'faces reach too far back'); B.append(planes(h.astype(np.uint16))); head['parts'].append([name,len(P),len(F),[a,b,c1],float(round(sc,3)),[round(float(m),4) for m in mid]])
+        h=high(F); assert h.max()<65536,(name,'faces reach too far back'); B.append(planes(h.astype(np.uint16))); head['parts'].append([name,len(P),len(F),[a,b,c1],float(round(sc,3)),[round(float(m),6) for m in mid]])
     h=json.dumps(head,separators=(',',':')).encode(); h+=b' '*(-len(h)%4); raw=b'W3D1'+struct.pack('<I',len(h))+h+b''.join(B); open(path+'.w3d','wb').write(raw); z=gzip.compress(raw,9,mtime=0); open(path+'.w3d.gz','wb').write(z); print(path,len(raw)//1024,'KB, squeezed',len(z)//1024,'KB'); return head

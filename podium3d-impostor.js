@@ -36,7 +36,7 @@ export function room(id, day) {
     const F = L.fog, bg = D ? N.bg : L.bg;
     return { group: g, clip: true,
       light: { bg, fog: [D ? N.fog || F[0] : F[0], F[1] * K + 12, F[2] * K + 24], sky: mix(L.sky, N.sky, D), ground: mix(L.ground, N.ground, D), amb: D ? 1.9 : 1.55, key: D ? '#fff1d2' : L.key, keyK: D ? 2.3 : 2.1, keyAt: [5, 11, 10], rim: D ? N.moon : L.moon, rimK: D ? 1.2 : 1.9, beam: '#ffe9b8', beamK: D ? 0.2 : 0.4 },
-      update(t, s) { p.update(t + 40, { calm: false, dim: 0, day: D, bt: t + 40, cam: s.cam && s.cam.position }); if (p.cull && s.cam) p.cull(s.cam); folk.tick(t, s.calm ? 0.4 : s.joy); },
+      update(t, s) { if (p.far && s.cam && s.cam.far < p.far * K) { s.cam.far = p.far * K; s.cam.updateProjectionMatrix(); } p.update(t + 40, { calm: false, dim: 0, day: D, bt: t + 40, cam: s.cam && s.cam.position }); if (p.cull && s.cam) p.cull(s.cam); folk.tick(t, s.calm ? 0.4 : s.joy); },
       lighter() { folk.visible = false; } };
   };
 }
