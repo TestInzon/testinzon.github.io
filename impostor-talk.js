@@ -324,7 +324,7 @@ var LINES = {
   },
   standBack: { any: [["look at {name} instead", "저 말고 {name}님을 보세요"], ["I'd have put {name} up here", "저라면 {name}님을 세웠을 거예요"], ["when I'm gone, ask {name} about “{clue}”", "제가 가고 나면 {name}님한테 “{clue}”를 물어보세요"]] },
   standBye: { any: [["choose well, everyone", "다들 잘 골라 주세요"], ["thanks for hearing me out", "들어 줘서 고마워요"], ["that's all I have to say", "제 얘기는 여기까지예요"]] },
-  laterStand: { any: [["shh, let them speak", "쉿, 말하게 해 줘요"], ["let's hear it out first", "먼저 끝까지 들어 봐요"], ["wait, they only have a few seconds", "잠깐만요, 시간이 얼마 없어요"]] },
+  laterStand: { any: [["shh, let them speak", "쉿, 지금은 들을 시간이에요"], ["let's hear it out first", "먼저 끝까지 들어 봐요"], ["wait, they only have a few seconds", "잠깐만요, 시간이 얼마 없어요"]] },
   laterStandYou: { any: [["go on, we're listening", "말씀하세요. 다들 듣고 있어요"], ["the light is yours, tell us", "지금은 말할 차례예요. 편하게 얘기해 주세요"], ["use your seconds, we'll choose after", "시간을 잘 쓰세요. 고르는 건 그다음이에요"]] },
   laterDecide: { any: [["I'm still choosing", "아직 고르는 중이에요"], ["we'll know in a moment", "곧 알게 될 거예요"], ["this is a hard one", "이번엔 정말 어렵네요"]] },
   helpDecide: { any: [["pick send away or stay. it takes more than half to send somebody away", "보낼지 남길지 골라요. 절반이 넘어야 내보낼 수 있어요"]] },

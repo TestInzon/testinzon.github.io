@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.569.0] — 2026-12-27 AEDT — A Korean line of the bots says what it means
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js.
+
+- Seen while playing on Test: when somebody stood in the light, a bot said "쉿, 말하게 해 줘요", which reads like "let me talk". Now "쉿, 지금은 들을 시간이에요". English unchanged ("shh, let them speak").
+
 ## 🧪 [2.568.0] — 2026-12-27 AEDT — A page that says what a device keeps
 
 - tools/files.html reads on this device alone whether the site's worker is in, which release it knows and how many files it keeps,
