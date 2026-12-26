@@ -543,6 +543,9 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .profile-name{ font-size:1.35rem; font-weight:700; letter-spacing:-.01em; }
 .counters-line{ margin-top:6px; font-size:1.02rem; color:var(--ink-mid); }
 .counters-line b{ color:var(--accent); }
+/* v2.454.0: a number never leaves its words. One to a line; from the width where all of them fit, side by side */
+.counters-line{ container-type:inline-size; } .cts{ display:flex; flex-direction:column; gap:3px; } .ct{ display:block; }
+@container (min-width:560px){ .cts{ flex-direction:row; flex-wrap:wrap; gap:3px 0; } .ct{ white-space:nowrap; } .ct + .ct::before{ content:"·"; margin:0 .45em; } }
 /* ── Homepage game shelf (v2.1.0) ──
    The owner: game selection front and centre as launcher cards — "a card with
    the icon of the game and the name of the game and a description of it",
@@ -1665,8 +1668,13 @@ body.game-page #stSettings .st-kind{ margin-bottom:12px; }   /* no line under it
 .fp-back{ margin-top:10px; }
 .fp-visit{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; }
 .fp-choose-note{ margin:0 0 2px; }
-/* v2.400.0: Block, quiet under the person; its question opens in its place */
-.fp-block-btn{ min-height:44px; min-width:88px; margin:4px auto 0; color:var(--ink-light); }
+/* v2.400.0: Block; its question opens under the person */
+/* v2.454.0: the three dots stand low in the person's card, clear of the X above and of the garage below */
+.fp-who{ position:relative; } .fp-who.has-dots .preview-card{ min-height:132px; } .fp-who.has-dots .preview-main{ padding-right:30px; }
+.fp-who .counters-line{ font-size:.95rem; } .fp-who .ct{ white-space:nowrap; } .fp-who .ct:not(:last-child){ margin-right:-30px; }   /* only the last line stands beside the dots */
+@media (max-width:359px){ .fp-who .preview-card{ padding:12px 10px; gap:8px; } .fp-who.has-dots .preview-card{ padding-bottom:42px; } .fp-who .counters-line{ font-size:.82rem; } .fp-who .ct .tp-ic{ margin-right:.25em; } }
+.fp-dots{ position:absolute; right:10px; bottom:10px; background:var(--panel); } .fp-dots::after{ content:""; position:absolute; inset:-5px; border-radius:50%; }
+.fp-menu{ right:56px; top:auto; bottom:1px; min-width:128px; } .fp-menu button{ min-height:44px; }
 .fp-block{ margin:12px 0 4px; padding:14px; border:1px solid var(--border); border-radius:var(--radius-3); text-align:center; }
 .fp-block p{ margin:0 0 10px; }
 .fp-block p:focus{ outline:none; }

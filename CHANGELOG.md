@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.454.0] — 2026-12-26 AEDT — Block waits behind three dots, and numbers keep their words
+
+- **Why:** the owner: "block button maybe hide it, not so close to Visit their
+  garage".
+- 🎨 In a friend's window, Block is in a small menu behind three dots, the same
+  menu a friend's row has on Friends. The question before blocking is as it was.
+- 🐛 "0" stood at the end of a line and "holding strong" on the next. Now each
+  number stays with its sign and its words, one to a line where they don't fit
+  side by side; on My profile too.
+- 🧪 tests/check-v2-alike.js: a step that ends a friendship never stands open
+  beside a friendly button, and no number leaves its words.
+
 ## 🐛 [2.453.0] — 2026-12-26 AEDT — The hover colour no longer stutters
 
 - **Why:** the owner saw "some stuttering on the hover colour when hovering over

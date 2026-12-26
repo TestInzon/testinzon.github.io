@@ -661,8 +661,11 @@ function holdingStrongCount(stats){
 function trackersFromStats(st){
   return { verses: versesMemorisedCount(st), holding: holdingStrongCount(st), words: wordsRevealedCount(st) };
 }
+// v2.454.0 (the owner, 26 Dec 2026): each number stays with its sign and its words. Side by side with a dot between
+// them where all of them fit, else one to a line and no dots (.cts in app.css).
+function countersRow(parts){ return '<span class="cts">' + parts.map(function(p){ return '<span class="ct">' + p + "</span>"; }).join("") + "</span>"; }
 function countersText(stats){
-  return rrgLabel("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }) + " · " + rrgLabel("trackers.holding", { n: RRG.fmtNum(holdingStrongCount(stats)) }) + " · " + rrgLabel("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) });
+  return countersRow([rrgLabel("trackers.verses", { n: RRG.fmtNum(versesMemorisedCount(stats)) }), rrgLabel("trackers.holding", { n: RRG.fmtNum(holdingStrongCount(stats)) }), rrgLabel("trackers.words", { n: RRG.fmtNum(wordsRevealedCount(stats)) })]);
 }
 // ── Per-tracker privacy (v2.2.0 — the owner: "allow hiding specific account
 // trackers, not just all or nothing", and "game stats… I think better
@@ -693,7 +696,7 @@ function trackersText(trackers, profileLike){
   // hasn't synced since v2.63.0 has no number yet, so none is shown.
   if (trackerVisibleFor(profileLike, "verses") && typeof trackers.holding === "number") parts.push(rrgLabel("trackers.holding", { n: RRG.fmtNum(trackers.holding) }));
   if (trackerVisibleFor(profileLike, "words")) parts.push(rrgLabel("trackers.words", { n: RRG.fmtNum(trackers.words || 0) }));
-  return parts.join(" · ");
+  return parts.length ? countersRow(parts) : "";
 }
 function profilePreviewHTML(identity, opts){
   // The friend-facing profile card: avatar + presence, name, description,
@@ -3531,6 +3534,7 @@ const RRG_STRINGS = {
   "fr.declineAll":   { en: "Decline all", ko: "모두 거절" },
   "fr.declineAllQ":  { en: "Decline all {n} requests? Nobody is told.", ko: "요청 {n}개를 모두 거절할까요? 상대에게는 알리지 않아요.", one: "Decline {n} request? Nobody is told." },
   "fr.manyNote":     { en: "Too many? Get a new link under Share, and the old one stops working.", ko: "너무 많나요? 공유에서 새 링크를 받으면 예전 링크는 더 이상 쓸 수 없어요." },
+  "fp.options":      { en: "Options for {name}", ko: "{name}님 옵션" },
   "block.do":        { en: "Block", ko: "차단" },
   "block.undo":      { en: "Unblock", ko: "차단 해제" },
   "block.note":      { en: "· blocked", ko: "· 차단함" },
@@ -8739,11 +8743,25 @@ function rrgFpBlockHTML(fuid, name){
   const line = function(words){ return '<p class="note fp-block-note" role="status">' + words + '</p>'; };
   const err = rrgFp.blockErr ? line(escapeHTML(rrgFp.blockErr)) : "", off = rrgFp.blockBusy ? " disabled" : "";
   if (state === "blocked") return '<div class="fp-block">' + line(rrgT("block.is", { name: escapeHTML(name) })) + '<button type="button" class="small" data-fp-unblock="' + id + '"' + off + ">" + rrgT("block.undo") + "</button>" + err + "</div>";
-  if (!rrgFp.blockAsk) return '<button type="button" class="ob-textbtn fp-block-btn" data-fp-block="ask">' + rrgT("block.do") + "</button>";
+  if (!rrgFp.blockAsk) return "";   // it waits behind the three dots: rrgFpMenuHTML
   return '<div class="fp-block fp-block-ask"><p id="fpBlockQ" tabindex="-1"><b>' + rrgT("block.ask", { name: escapeHTML(name) }) + "</b></p>" +
     '<p class="note">' + rrgT(state === "friends" ? "block.whyFriend" : "block.why") + "</p>" +
     '<div class="fp-block-acts"><button type="button" class="small" data-fp-block="no"' + off + ">" + rrgT("common.cancel") + "</button>" +
     '<button type="button" class="small danger" data-fp-block="yes"' + off + ">" + rrgT("block.do") + "</button></div>" + err + "</div>";
+}
+// v2.454.0 (the owner, 26 Dec 2026: "block button maybe hide it, not so close to Visit their garage"): behind three dots in the person's
+// own card, in the menu a friend's row has on Friends. A step that ends a friendship never stands open beside a friendly button.
+function rrgFpMenuHTML(fuid, name){
+  const state = RRG.user ? RRG.friendState(fuid) : "self";
+  if (state === "self" || state === "blocked" || (state === "stranger" && !rrgFp.code) || rrgFp.blockAsk) return "";
+  const open = !!rrgFp.menu, was = open && rrgFp.menuShown; rrgFp.menuShown = open;
+  return '<button type="button" class="kebab fp-dots" data-fp-menu aria-haspopup="true" aria-expanded="' + open + '" aria-label="' + rrgT("fp.options", { name: escapeHTML(name) }) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>' +
+    (open ? '<div class="row-menu fp-menu' + (was ? "" : " is-new") + '"><button type="button" data-fp-block="ask">' + rrgT("block.do") + "</button></div>" : "");
+}
+function rrgFpMenu(open){
+  if (!!rrgFp.menu === open) return;
+  rrgFp.menu = open; rrgFpRender();
+  const to = document.querySelector(open ? '.fp-menu [data-fp-block="ask"]' : "[data-fp-menu]"); if (to) to.focus({ preventScroll: true });
 }
 function rrgFpHTML(fuid){
   const info = RRG.friendInfo[fuid] || {};
@@ -8792,10 +8810,11 @@ function rrgFpHTML(fuid){
       '<button type="button" class="tc-play fp-send" data-fp-invite-pick="impostor" data-fp-invite-friend="' + escapeHTML(fuid) + '">' + RRG.label("home.pickImpostor") + '</button>' +
       '<button type="button" class="small fp-back" data-fp-invite-back="1">' + RRG.t("common.back") + '</button>'
     : '<button type="button" class="tc-play fp-invite" data-fp-invite="' + escapeHTML(fuid) + '">' + RRG.label("home.inviteToGame") + '</button>';
-  return profilePreviewHTML(
+  const menu = choosing ? "" : rrgFpMenuHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"));
+  return '<div class="fp-who' + (menu ? " has-dots" : "") + '">' + profilePreviewHTML(
     { name: info.name || (fb && fb.name) || RRG.t("shell.player"), avatarId: info.avatarId || (fb && fb.avatarId) || "", look: info.look || (fb && fb.look) || null, description: info.description || ((RRG.friendReqInfo || {})[fuid] || {}).description || (fb && fb.description) || "", badge: (fb && fb.badge) || "", badgeIc: (fb && fb.badgeIc) || "", showCounters: info.showCounters, showVerses: info.showVerses, showWords: info.showWords },
-    { trackers: info.trackers || (hydrated ? { verses: 0, words: 0, coming: true } : null), online: online, doing: hydrated ? RRG.doingOf(info) : null }
-  ) + (RRG.friends[fuid] && info.avatarId && !rrgFp.blockAsk ? '<button type="button" class="fp-visit" data-visit="' + escapeHTML(fuid) + '">' + RRG.ic("garage") + "<span>" + rrgT("fp.visit") + "</span></button>" : "") + (choosing ? "" : rrgFpBlockHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"))) + achHTML + actions;
+    { trackers: info.trackers || (hydrated ? { verses: 0, words: 0, holding: 0, coming: true } : null), online: online, doing: hydrated ? RRG.doingOf(info) : null }
+  ) + menu + "</div>" + (RRG.friends[fuid] && info.avatarId && !rrgFp.blockAsk ? '<button type="button" class="fp-visit" data-visit="' + escapeHTML(fuid) + '">' + RRG.ic("garage") + "<span>" + rrgT("fp.visit") + "</span></button>" : "") + (choosing ? "" : rrgFpBlockHTML(fuid, info.name || (fb && fb.name) || RRG.t("shell.player"))) + achHTML + actions;
 }
 function rrgFpRender(){
   const fuid = rrgFp.uid;
@@ -8834,7 +8853,7 @@ function rrgFpClose(){
   rrgFp.inviteUid = "";
   rrgFp.fallback = null;
   rrgFp.html = "";
-  rrgFp.blockAsk = 0; rrgFp.blockErr = "";
+  rrgFp.blockAsk = 0; rrgFp.menu = false; rrgFp.blockErr = "";
   const modal = document.getElementById("friendProfileModal");
   if (!modal || modal.hidden) return;
   modal.classList.remove("show");
@@ -8868,9 +8887,9 @@ function rrgFpBlock(what){
   const uid = rrgFp.uid, name = (RRG.friendInfo[uid] || {}).name || (rrgFp.fallback || {}).name || "";
   rrgFp.blockErr = "";
   if (what === "ask" || what === "no"){
-    rrgFp.blockAsk = what === "ask" ? Date.now() : 0;
+    rrgFp.blockAsk = what === "ask" ? Date.now() : 0; rrgFp.menu = false;
     rrgFpRender();
-    const to = what === "ask" ? $("fpBlockQ") : document.querySelector('[data-fp-block="ask"]');
+    const to = what === "ask" ? $("fpBlockQ") : document.querySelector("[data-fp-menu]");
     if (to) to.focus({ preventScroll: true });
     if (what === "ask"){ const box = document.querySelector(".fp-block-ask"); if (box) box.scrollIntoView({ block: "nearest" }); }
     return;
@@ -8914,6 +8933,8 @@ function rrgFpWire(el){
       rrgFpRender();
       return;
     }
+    if (ev.target.closest("[data-fp-menu]")) return rrgFpMenu(!rrgFp.menu);
+    if (rrgFp.menu && !ev.target.closest(".fp-menu")) rrgFpMenu(false);
     const block = ev.target.closest("[data-fp-block], [data-fp-unblock]");
     if (block) rrgFpBlock(block.getAttribute("data-fp-block") || "undo");
   });
@@ -8934,6 +8955,7 @@ function rrgFpWire(el){
     const modal = document.getElementById("friendProfileModal");
     if (!modal || modal.hidden) return;
     if (rrgFpPopoverOpen()) return;
+    if (rrgFp.menu){ ev.preventDefault(); return rrgFpMenu(false); }   // the three dots' menu takes the first Esc (kept from soft.js's CloseWatcher too)
     rrgFpClose();
   }, true);
 }
@@ -8942,7 +8964,7 @@ RRG.openFriendProfile = function(uid, opts){
   opts = opts || {};
   rrgFp.uid = uid;
   rrgFp.inviteUid = "";
-  rrgFp.blockAsk = 0; rrgFp.blockErr = ""; rrgFp.code = opts.code || "";
+  rrgFp.blockAsk = 0; rrgFp.menu = false; rrgFp.blockErr = ""; rrgFp.code = opts.code || "";
   rrgFp.fallback = opts.fallback || null;
   rrgFp.actions = (opts.actions === undefined) ? true : opts.actions;
   rrgFp.valid = (typeof opts.valid === "function") ? opts.valid : null;
