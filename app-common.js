@@ -2906,10 +2906,10 @@ RRG.beatMs = function(playerCount){
 // deadline every client derives the sequence from, never
 // a host's click (the brief's flagged Kahoot conflict:
 // Kahoot paces by hand; this site never has).
-// v2.152.0: 13.2 s, because it ends on everybody together (podium3d.js: "We
-// are one"). podiumAt says when each place is shown, the same in every game:
+// v2.152.0: it ends on everybody together (podium3d.js: "We are one"), and since
+// v2.508.0 it is a film with cuts: 16 s (it was 13.2). podiumAt says when each place is shown, the same in every game:
 // 3rd, 2nd, then 1st, assigned from the end; a place alone comes sooner.
-RRG.recapMs = 13200;
+RRG.recapMs = 16000;
 RRG.podiumAt = function(places){
   const down = places.slice().sort(function(a, b){ return b - a; }), slots = [1900, 3700, 6100], at = {};
   down.forEach(function(p, i){ at[p] = down.length === 1 ? 3300 : slots[i + 3 - down.length]; });

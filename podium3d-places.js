@@ -16,26 +16,30 @@ function stand(L, w, rows, spots, cols, roof) { // a grandstand, front edge at z
 }
 
 /* ---------- Fast & Victorious: the finish line ----------
+   o.world: only what people have put up for the day (the arch, flags, balloons, the cars) and those who watch, for the
+   track's own world round it (raced() below).
    o.grid (v2.179.0): the same place seen at the start, for the 3, 2, 1
    (race3d.js): the road comes towards you, and there is no arch and no podium. */
 export async function finish(o) {
   const g = new THREE.Group(), L = [], G = [], people = [], F = [], w = o.half + 3;
   const cloud = (c, x, y, k, a) => { c.fillStyle = 'rgba(255,238,220,' + a + ')'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(x + (i - 2.5) * 20 * k, y - Math.sin(i / 5 * Math.PI) * 11 * k, 22 * k, 11 * k, 0, 0, TAU); c.fill(); } };
-  const dome = sky([[0, '#2f7fd0'], [0.45, '#7cc1ee'], [0.72, '#ffd9a0'], [0.9, '#ffb074'], [1, '#ff9468']], (c, W, H) => { for (let i = 0; i < 15; i++) cloud(c, rnd(i) * W, H * (0.26 + rnd(i + 20) * 0.18), 0.6 + rnd(i + 40) * 0.8, 0.8); const q = c.createRadialGradient(256, H * 0.47, 6, 256, H * 0.47, 90); q.addColorStop(0, 'rgba(255,250,220,1)'); q.addColorStop(0.2, 'rgba(255,240,180,.9)'); q.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = q; c.fillRect(130, 80, 260, 260); }, 0.55); g.add(dome);
+  const dome = sky([[0, '#2f7fd0'], [0.45, '#7cc1ee'], [0.72, '#ffd9a0'], [0.9, '#ffb074'], [1, '#ff9468']], (c, W, H) => { for (let i = 0; i < 15; i++) cloud(c, rnd(i) * W, H * (0.26 + rnd(i + 20) * 0.18), 0.6 + rnd(i + 40) * 0.8, 0.8); const q = c.createRadialGradient(256, H * 0.47, 6, 256, H * 0.47, 90); q.addColorStop(0, 'rgba(255,250,220,1)'); q.addColorStop(0.2, 'rgba(255,240,180,.9)'); q.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = q; c.fillRect(130, 80, 260, 260); }, 0.55); if (!o.world) g.add(dome);
   /* the track and the finish line under the podium */
   const road = tex(1024, 512, (c, W, H) => { c.fillStyle = '#5a6270'; c.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { c.fillStyle = rnd(i) < 0.5 ? '#636c7a' : '#515966'; c.fillRect(rnd(i + 1) * W, rnd(i + 2) * H, 3, 3); } c.fillStyle = 'rgba(30,32,40,.35)'; for (let i = 0; i < 9; i++) c.fillRect(rnd(i + 5) * W, rnd(i + 9) * H, 200 + rnd(i) * 260, 5); });
   road.wrapS = road.wrapT = THREE.RepeatWrapping; road.repeat.set(5, 1);
   if (o.grid) road.repeat.set(1, 4);
-  const rd = new THREE.Mesh(new THREE.PlaneGeometry(o.grid ? 29 : 110, o.grid ? 76 : 21).rotateX(-HP), new THREE.MeshLambertMaterial({ map: road })); rd.position.set(0, 0, o.grid ? 27 : 2.2); rd.receiveShadow = !o.lite; g.add(rd);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(o.grid ? 29 : 110, o.grid ? 76 : 21).rotateX(-HP), new THREE.MeshLambertMaterial({ map: road })); rd.position.set(0, 0, o.grid ? 27 : 2.2); rd.receiveShadow = !o.lite; if (!o.world) g.add(rd);
   const chk = tex(512, 128, (c, W, H) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) { c.fillStyle = (x + y) % 2 ? '#15171d' : '#f8f8f4'; c.fillRect(x * 32, y * 32, 32, 32); } });
-  for (const z of [o.grid ? o.front : o.front + 1.15]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 2 + 8, 1.9).rotateX(-HP), new THREE.MeshLambertMaterial({ map: chk })); m.position.set(0, 0.012, z); m.receiveShadow = !o.lite; g.add(m); chk.wrapS = THREE.RepeatWrapping; chk.repeat.set(Math.round((w * 2 + 8) / 7.6), 1); }
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(260, 200).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#7fbf52' })); grass.position.set(0, -0.03, -20); g.add(grass);
-  const near = new THREE.Mesh(new THREE.PlaneGeometry(260, 60).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#8bcb5b' })); near.position.set(0, -0.02, 42.8); g.add(near);
-  if (o.grid) for (const x of [-14.7, 14.7]) for (let i = -9; i < 40; i++) box(L, 0.5, 0.16, 1.18, i % 2 ? '#e8414f' : '#fbfbf7', [x, 0.06, i * 1.2 + 0.6]);
+  for (const z of o.world ? [] : [o.grid ? o.front : o.front + 1.15]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 2 + 8, 1.9).rotateX(-HP), new THREE.MeshLambertMaterial({ map: chk })); m.position.set(0, 0.012, z); m.receiveShadow = !o.lite; g.add(m); chk.wrapS = THREE.RepeatWrapping; chk.repeat.set(Math.round((w * 2 + 8) / 7.6), 1); }
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(260, 200).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#7fbf52' })); grass.position.set(0, -0.03, -20); if (!o.world) g.add(grass);
+  const near = new THREE.Mesh(new THREE.PlaneGeometry(260, 60).rotateX(-HP), new THREE.MeshLambertMaterial({ color: '#8bcb5b' })); near.position.set(0, -0.02, 42.8); if (!o.world) g.add(near);
+  if (o.world) {} else if (o.grid) for (const x of [-14.7, 14.7]) for (let i = -9; i < 40; i++) box(L, 0.5, 0.16, 1.18, i % 2 ? '#e8414f' : '#fbfbf7', [x, 0.06, i * 1.2 + 0.6]);
   else for (const z of [-8.4, 12.8]) for (let i = -38; i < 38; i++) box(L, 1.18, 0.16, 0.5, i % 2 ? '#e8414f' : '#fbfbf7', [i * 1.2 + 0.6, 0.06, z]);
   /* the grandstands: one across the back, two at the sides */
-  const back = [], bs = []; stand(back, 34, o.lite ? 4 : 6, bs, 1.0, true); put(L, back, [0, 0, -11.2]); bs.forEach(p => people.push([p[0], p[1], p[2] - 11.2, 0]));
-  for (const k of [1, -1]) { const s = [], q = []; stand(s, 18, o.lite ? 3 : 5, q, 1.0, false); const a = -k * 0.72, x = k * (20 + w * 0.35), z = -4.5; put(L, s, [x, 0, z], [0, a, 0]); q.forEach(p => people.push([x + p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], z - p[0] * Math.sin(a) + p[2] * Math.cos(a), a])); }
+  if (!o.world) { const back = [], bs = []; stand(back, 34, o.lite ? 4 : 6, bs, 1.0, true); put(L, back, [0, 0, -11.2]); bs.forEach(p => people.push([p[0], p[1], p[2] - 11.2, 0])); }
+  else for (let i = 0; i < (o.lite ? 14 : 34); i++) { const r = i % 2, k = Math.floor(i / 2) - (o.lite ? 3 : 8); people.push([k * 1.15 + r * 0.6 + (rnd(i) - 0.5) * 0.3, 0, -6.3 - r * 1.2 - rnd(i + 5) * 0.4, -k * 0.04]); }   // the whole land stays in sight behind them
+  if (o.world) for (const k of [1, -1]) for (let i = 0; i < (o.lite ? 6 : 14); i++) people.push([k * (w + 2.6 + (i % 2) * 1.2 + rnd(i + 31) * 0.4), 0, -3.4 + Math.floor(i / 2) * 1.25 + (i % 2) * 0.5, -k * (0.75 + i * 0.03)]);
+  else for (const k of [1, -1]) { const s = [], q = []; stand(s, 18, o.lite ? 3 : 5, q, 1.0, false); const a = -k * 0.72, x = k * (20 + w * 0.35), z = -4.5; put(L, s, [x, 0, z], [0, a, 0]); q.forEach(p => people.push([x + p[0] * Math.cos(a) + p[2] * Math.sin(a), p[1], z - p[0] * Math.sin(a) + p[2] * Math.cos(a), a])); }
   /* the finish arch with the game's own name */
   const ax = w + 1.7, ay = 7.1, az = -4.6;
   if (!o.grid) {
@@ -45,22 +49,39 @@ export async function finish(o) {
   }
   /* flags on poles, bunting to the arch */
   const FC = ['#ffd24a', '#e8414f', '#2f8fe0', '#3fae6a', '#ffffff', '#9a5fd0'];
-  for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 3.1, z = -11.4 - (o.lite ? 4 : 6) * 1.1; const y = o.lite ? 8.4 : 9.9; rod(L, [x, y - 2.6, z + 6], [x, y, z + 6], 0.05, '#e9edf2', 6); F.push([x, y, z + 6, 0, 1.5, 0.85, FC[i % 6]]); }
-  for (const k of [1, -1]) for (let i = 0; i < 4; i++) { const x = k * (ax + 1.7 + i * 2.6), z = -1.2 + i * 1.7; rod(L, [x, 0, z], [x, 5.4, z], 0.07, '#e9edf2', 7); F.push([x, 5.35, z, k > 0 ? 0 : Math.PI, 1.7, 1.05, FC[(i * 2 + (k > 0 ? 1 : 0)) % 6]]); }
+  if (!o.world) for (let i = 0; i < 12; i++) { const x = (i - 5.5) * 3.1, z = -11.4 - (o.lite ? 4 : 6) * 1.1; const y = o.lite ? 8.4 : 9.9; rod(L, [x, y - 2.6, z + 6], [x, y, z + 6], 0.05, '#e9edf2', 6); F.push([x, y, z + 6, 0, 1.5, 0.85, FC[i % 6]]); }
+  for (const k of [1, -1]) for (let i = 0; i < (o.world ? 3 : 4); i++) { const x = o.world ? k * Math.min(13.4, ax + 1.2 + i * 1.5) : k * (ax + 1.7 + i * 2.6), z = o.world ? -5.2 - i * 1.9 : -1.2 + i * 1.7; rod(L, [x, 0, z], [x, 5.4, z], 0.07, '#e9edf2', 7); F.push([x, 5.35, z, k > 0 ? 0 : Math.PI, 1.7, 1.05, FC[(i * 2 + (k > 0 ? 1 : 0)) % 6]]); }
   const B = []; if (!o.grid) for (const k of [1, -1]) for (let i = 0; i < 16; i++) { const q = i / 15, x = k * lerp(ax, ax + 13, q), y = lerp(ay, 6.2, q) - Math.sin(q * Math.PI) * 1.5, z = lerp(az, -6.5, q); B.push([x, y, z, 0, 0.62, 0.7, FC[i % 6]]); }
   /* tyres, cones, hills and trees */
   for (const k of o.grid ? [] : [1, -1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 3 - (i % 2); j++) P(L, new THREE.TorusGeometry(0.36, 0.17, 8, 16), j % 2 ? '#fbfbf7' : '#2a2e36', [k * (ax + 0.2 + i * 0.95), 0.18 + j * 0.34, -6.9], [HP, 0, 0]);
-  for (let i = 0; i < 9; i++) ball(L, 13 + rnd(i) * 9, ['#69ab49', '#5b9c47', '#78b957'][i % 3], [(i - 4) * 19, -8.5, -52 - rnd(i + 4) * 12], [1.5, 0.8, 0.8], 18, 10);
-  for (let i = 0; i < 18; i++) { const x = (i - 8.5) * 6.4 + rnd(i) * 3, z = -26 - rnd(i + 6) * 12, k = 1 + rnd(i + 8) * 0.8; rod(L, [x, 0, z], [x, 2.6 * k, z], 0.3, '#7a5233', 6); for (let j = 0; j < 3; j++) ball(L, 1.5 * k, ['#3f8f46', '#4a9e4d', '#367f40'][j], [x + (j - 1) * 0.9 * k, (3 + (j % 2) * 0.9) * k, z + rnd(i + j) * 0.8], undefined, 10, 7); }
+  if (!o.world) for (let i = 0; i < 9; i++) ball(L, 13 + rnd(i) * 9, ['#69ab49', '#5b9c47', '#78b957'][i % 3], [(i - 4) * 19, -8.5, -52 - rnd(i + 4) * 12], [1.5, 0.8, 0.8], 18, 10);
+  if (!o.world) for (let i = 0; i < 18; i++) { const x = (i - 8.5) * 6.4 + rnd(i) * 3, z = -26 - rnd(i + 6) * 12, k = 1 + rnd(i + 8) * 0.8; rod(L, [x, 0, z], [x, 2.6 * k, z], 0.3, '#7a5233', 6); for (let j = 0; j < 3; j++) ball(L, 1.5 * k, ['#3f8f46', '#4a9e4d', '#367f40'][j], [x + (j - 1) * 0.9 * k, (3 + (j % 2) * 0.9) * k, z + rnd(i + j) * 0.8], undefined, 10, 7); }
+  if (o.wild) { people.length = 0; for (let i = 0; i < 11; i++) { const k = i - 5, x = k * 1.75, z = -6.6 - Math.abs(k) * 0.12, y = 3.1 + (i % 2) * 0.5; rod(L, [x, 0, z], [x, y, z], 0.05, '#e9edf2', 6); F.push([x, y, z, 0, 1.15, 0.72, FC[i % 6]]); } }   // the Mountain has no animals but its white doves (the owner, 26 Dec 2026): flags stand where the others watch
   const base = mesh(L, null, !o.lite); g.add(base, mesh(G, glow()));
   const fl = flags(F), bt = B.length ? flags(B, true) : Object.assign(new THREE.Object3D(), { tick() {} }) /* the starting grid has no bunting; a sheet of none left an error behind */; g.add(fl, bt); const cr = crowd(o.lite ? people.filter((p, i) => i % 3 === 0) : people, ['#ffdcb4', 0.34]); g.add(cr);
   /* hot-air balloons */
   const bal = []; for (let i = 0; i < 4; i++) { const b = [], c1 = FC[i], c2 = i === 3 ? '#2f8fe0' : '#fff8ea'; P(b, new THREE.SphereGeometry(1.8, 24, 16), stripes(12, c1, c2), [0, 0, 0], [0, 0, 0], [1, 1.12, 1]); cone(b, 1.35, 1.5, c1, [0, -1.95, 0], [Math.PI, 0, 0], 18); box(b, 0.7, 0.55, 0.7, '#8a5a33', [0, -3.35, 0]); for (const x of [-0.3, 0.3]) for (const z of [-0.3, 0.3]) rod(b, [x, -3.1, z], [x * 1.8, -2.2, z * 1.8], 0.03, '#5a3a22', 4); const m = mesh(b); m.userData = [[-17, 13, -30, 1.15], [13, 16, -38, 1.3], [24, 11.5, -26, 1], [-27, 18, -44, 1.3]][i]; m.scale.setScalar(m.userData[3]); g.add(m); bal.push(m); }
   /* the racers' own cars, parked behind the podium */
   const cars = []; if (window.Race3D && window.Race3D.parked) for (const [i, { id, ride, paint }] of o.cars.slice(0, o.lite ? 2 : 4).entries()) { try { const c = window.Race3D.parked(id, ride, false, paint), k = i % 2 ? 1 : -1, r = Math.floor(i / 2); c.position.set(k * (o.half + 2.2 + r * 3.4), 0, -2.4 + r * 0.7); c.rotation.y = -HP + k * (0.62 + r * 0.1); c.scale.setScalar(1.05); g.add(c); cars.push(c); } catch (e) {} }
-  return { group: g, light: { bg: '#ffc995', fog: ['#ffd9b0', 24, 95], sky: '#dcecff', ground: '#a88b6a', amb: 1.75, key: '#ffe2b4', keyK: 2.5, keyAt: [7, 11, 10], rim: '#ffb06a', rimK: 1.6, beam: '#fff0c0', beamK: 0.42 },
+  return { group: g, open: { p: [[-26, 13, 40], [-8, 4.6, 20]], q: [[2, 3.4, -4], [0, 2.6, 0]], f: [46, 40] }, party: { p: [[8, 5, 19], [22, 11, 34]], q: [[0, 3.6, 0], [-1, 7, -12]], f: [42, 48] }, sky: { at: [0, 11, -40], wide: 46, size: 1.5 }, light: { bg: '#ffc995', fog: ['#ffd9b0', 24, 95], sky: '#dcecff', ground: '#a88b6a', amb: 1.75, key: '#ffe2b4', keyK: 2.5, keyAt: [7, 11, 10], rim: '#ffb06a', rimK: 1.6, beam: '#fff0c0', beamK: 0.42 },
     update(t, s) { cr.tick(t, s.calm ? 0.4 : s.joy); fl.tick(s.calm ? 1 : t); bt.tick(s.calm ? 1 : t); dome.rotation.y = 0.55 + (s.calm ? 0 : t * 0.0012); bal.forEach((b, i) => { const u = b.userData, q = s.calm ? 0 : t; b.position.set(u[0] + Math.sin(q * 0.13 + i * 2) * 2.2, u[1] + Math.sin(q * 0.4 + i) * 0.6, u[2]); b.rotation.y = q * 0.1 + i; }); },
     lighter() { base.receiveShadow = false; bal[3].visible = false; } };
+}
+/* ---------- Fast & Victorious: in the place that was raced ----------
+   The owner, 26 Dec 2026 (yes to "should it stand in the place you just raced, like on the beach or in the city?"). The start
+   line of the track's own world (race-tracks/<id>.js, line()), in the light in which the race ended; the arch, the
+   flags of the day and those who watch on it. id: the track; to: how far along it the last stretch went (0 to 1); V: the page's own ?v= */
+export async function raced(id, to, V) {
+  const T = (await import('./race-tracks/' + id + '.js' + V)).default, { airOf } = await import('./race-air.js' + V); if (!await (await import('./race-world.js' + V)).loadWorld(id, false)) return null;   // it has to be here before the podium is made
+  return async o => {
+    const road = window.Race3D && Race3D.paper ? () => Race3D.paper(id) : undefined, at = await T.line({ grid: true, lite: o.lite, half: 13, front: o.front + 1.2, from: to, to, cars: [], sign: '', paper: road }), day = await finish({ ...o, world: true, wild: id === 'mountain' }), g = new THREE.Group(), l = at.light, night = new THREE.Color(l.bg).getHSL({}).l < 0.45;
+    g.add(at.group, day.group); at.group.traverse(m => { if (m.isMesh && m.renderOrder === -1) m.receiveShadow = !o.lite; });   // the road takes the podium's shadow, or it seems to float
+    const F = 40, [from, to_] = { city: [[-13, 9, 31], [13, 8.5, 29]], beach: [[-19, 10.5, 37], [17, 9.5, 33]] }[id] || [[-21, 12, 43], [19, 11, 37]];   // how far away the lens may go: no tower and no palm in its way
+    return { group: g, air: s => airOf(s, at.air), end() { if (at.end) at.end(); }, night, raced: id,
+      open: { p: [from, [-8, 4.8, 21]], q: [[2, 3.6, -4], [0, 2.6, 0]], f: [48, F] }, party: { p: [[8, 5.5, 20], to_], q: [[0, 3.4, 0], [-2, 6.5, -12]], f: [42, 50] }, sky: { at: [0, 12, -52], wide: 60, size: 2 },
+      light: { bg: l.bg, fog: [l.fog[0], ...(l.reach || [46, 130])], far: l.far, sky: l.sky, ground: l.ground, amb: l.amb, key: l.key, keyK: l.keyK, keyAt: l.from || [5, 11, 13], rim: night ? '#9fb4ff' : '#fff3da', rimK: night ? 1.5 : 0.9, beam: '#fff0c0', beamK: night ? 0.42 : 0.16 },
+      update(t, s) { at.update(t, { e: s.e, joy: s.joy, won: s.won, calm: s.calm }); day.update(t, s); }, lighter() { day.lighter(); } };
+  };
 }
 
 /* ---------- Stamp the Word: the lantern festival ---------- */
@@ -115,7 +136,7 @@ export async function festival(o) {
   const thump = (i, s) => { // seconds since stamp i last came down (or -seconds until it does)
     const start = T0 + 0.1 + i * 0.42; if (s >= start - 0.6) { const u = s - start; return u < PER - 0.6 && u >= -0.6 ? u : ((u + 0.6) % PER) - 0.6; }
     if (other[i] !== undefined) return s - other[i] - 0.05; return -9; };
-  return { group: g, light: { bg: '#3a2f74', fog: ['#4a3a80', 38, 110], sky: '#a9b0ff', ground: '#8a5a50', amb: 1.5, key: '#ffe0b0', keyK: 2.5, keyAt: [4, 11, 10], rim: '#a78bff', rimK: 2.2, beam: '#fff0c8', beamK: 0.6 },
+  return { group: g, night: true, open: { p: [[-24, 14, 38], [-7, 4.6, 20]], q: [[2, 4, -4], [0, 2.8, 0]], f: [46, 40] }, party: { p: [[7, 4, 19], [20, 12, 36]], q: [[0, 4.4, 0], [0, 8, -12]], f: [42, 50] }, sky: { at: [0, 13, -34], wide: 40, size: 1.1 }, light: { bg: '#3a2f74', fog: ['#4a3a80', 38, 110], sky: '#a9b0ff', ground: '#8a5a50', amb: 1.5, key: '#ffe0b0', keyK: 2.5, keyAt: [4, 11, 10], rim: '#a78bff', rimK: 2.2, beam: '#fff0c8', beamK: 0.6 },
     update(t, s) {
       const q = s.calm ? 3 : t, sec = s.calm ? T0 + 0.6 : s.e / 1000; cr.tick(t, s.calm ? 0.4 : s.joy); bt.tick(q); wh.rotation.z = q * 0.12; cab.forEach((c, i) => { const a = i / 12 * TAU; c.position.set(Math.cos(a) * 6, Math.sin(a) * 6, 0); c.rotation.z = -q * 0.12 + Math.sin(q + i) * 0.08; });
       LP.forEach((p, i) => { dm.position.set(p[0] + Math.sin(q * 1.1 + i) * 0.06, p[1], p[2] + Math.sin(q * 0.9 + i) * 0.1); dm.rotation.set(0, 0, 0); dm.scale.set(1, 1.18, 1); dm.updateMatrix(); lan.setMatrixAt(i, dm.matrix); }); lan.instanceMatrix.needsUpdate = true;

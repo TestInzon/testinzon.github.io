@@ -47,6 +47,7 @@ const reach = p => p.evaluate(async () => {
     let r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
     const chat = h => h && h.closest && h.closest("#impChatPill, #sdChatPill"), under = () => document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (r.top < 90 || r.bottom > innerHeight - 110 || chat(under()) && !chat(e)){ let f = false; for (let q = e; q; q = q.parentElement) if (getComputedStyle(q).position === "fixed") f = true; if (!f){ e.scrollIntoView({ block: "center", behavior: "instant" }); await new Promise(g => requestAnimationFrame(g)); r = e.getBoundingClientRect(); } }
+    if (!e.contains(under()) && !(under() || e).contains(e) || r.right > innerWidth || (q => q && q.scrollWidth > q.clientWidth + 8 && (r.right > q.getBoundingClientRect().right || r.left < q.getBoundingClientRect().left))(e.parentElement)){ e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); await new Promise(g => requestAnimationFrame(g)); r = e.getBoundingClientRect(); }   // one of a row that goes on to the side (v2.513.0)
     if (r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) continue;
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); n++;
     if (!h || !(h === e || e.contains(h) || h.contains(e) && !/^(HTML|BODY|MAIN)$/.test(h.tagName) || h.closest("label") && h.closest("label").contains(e))) miss.push((e.id || e.className || e.tagName) + " under " + (h ? h.id || h.className || h.tagName : "nothing"));

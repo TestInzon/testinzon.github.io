@@ -13,6 +13,7 @@
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
+import { go, round, slow, fireworks, rising } from './podium3d-show.js';
 
 export const RISE = 0.5, BENCH = 0.85;
 const GAP = 1.62, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
@@ -100,10 +101,29 @@ const KNOWN = id => PARTY[id] ? id : 'dolphin';
 /* ---------- the camera ---------- */
 const FOV = 34, TAN = Math.tan(FOV * Math.PI / 360);
 function fit(w, h, asp) { return Math.max(h / 2 / TAN, w / 2 / (TAN * asp)); }
-function aim(out, at, dist, yaw, rise) { out.t.copy(at); out.p.set(at.x + Math.sin(yaw) * dist * Math.cos(rise), at.y + Math.sin(rise) * dist, at.z + Math.cos(yaw) * dist * Math.cos(rise)); return out; }
 
-/* after the winner lands (ms): the others come, everyone runs in, the picture */
-export const CROWD = 700, ONE = 3000, PHOTO = 4400;
+/* The film of a podium: pure numbers, so that tests/flights.mjs can fly it. at: when each place is shown, open and party: the place's own
+   two flights ({ p: [from, to], q: [looks at], f: [how wide] }), asp: the picture's shape */
+export function film({ lay, at, marks, asp, team, others, open, party, calm }) {
+  const S = [], first = at[1], top = p => lay.steps.filter(s => s.place === p)[0] || { x: 0, h: 1.5, w: 3, z: 0, d: 2 }, F = 34, far = (w, h) => fit(w, h, asp), mid = lay.mid, span = lay.x1 - lay.x0, total = lay.b - lay.a;
+  const fly = v => go(v.p[0], v.p[1], v.q[0], v.q[1], v.f[0], v.f[1]), one = top(1), whole = Math.max(far(span + 1.2, 5.6), 6);
+  S.push({ name: 'the place from far', at: -1e9, f: open && !calm ? fly(open) : round([mid, 3, 0], [mid, 2.2, 0], [far(Math.min(total, span + 3) + 1.2, 6) * 1.7, whole * 1.05], [0.7, 0.12], [0.5, 0.1], F) });
+  marks.forEach(p => { const s = top(p), t0 = at[p], sd = team ? 0 : p === 2 ? 1 : p === 3 ? -1 : 0;
+    if (p !== 1) { S.push({ name: 'place ' + p, at: t0 - 620, f: round([s.x, s.h + 0.95, s.z], [s.x, s.h + 0.95, s.z], [far(s.w + 1.1, 4.4) * 1.05, far(s.w + 1.1, 4.4) * 0.97], [sd * 0.5 + (sd ? 0 : -0.2), sd * 0.24 + (sd ? 0 : 0.12)], [-0.02, 0.03], F) }); return; }
+    if (marks.length > 1) S.push({ name: 'the wait', at: t0 - 1250, f: round([mid * 0.5 + s.x * 0.5, 2.3, 0], [s.x, s.h + 1.0, s.z], [whole * 1.02, whole * 0.86], [-0.16, -0.08], [0.02, -0.03], F) });
+    const d = far(s.w + 1.0, 5.1); S.push({ name: 'they are there', at: t0 - 60, f: round([s.x, s.h + 1.35, s.z], [s.x, s.h + 1.35, s.z], [d * 0.98, d * 1.14], [-0.42, 0.18], [team ? 0.06 : -Math.min(0.1, (s.h + 0.7) / d), team ? 0.16 : 0.05], F) }); });
+  /* along the faces of all who stand on the steps, from the lowest end to the other, the same speed past everybody */
+  const l = lay.steps.reduce((a, s) => s.x < a.x ? s : a, one), r = lay.steps.reduce((a, s) => s.x > a.x ? s : a, one), both = team && lay.steps.length > 1, z = lay.front + (both ? 5.6 : 3.6), side = team ? [[-Math.max(1, one.w / 2 - 1.4), one], [Math.max(1, one.w / 2 - 1.4), one]] : [[r.x, r], [l.x, l]], hi = q => q[1].h + (q[1].rows > 1 ? 1.7 : 1.4) - (both ? 0.75 : 0);   // two teams: both of them, one behind the other
+  S.push({ name: 'along the faces', at: first + 2300, f: go([side[0][0], hi(side[0]) + 0.35, z], [side[1][0] * 0.9, hi(side[1]) + 0.45, z], [side[0][0], hi(side[0]) - 0.15, 0], [side[1][0] * 0.9, hi(side[1]) - 0.1, 0], asp < 1.05 ? 48 : 40) });
+  S.push({ name: 'the whole place celebrates', at: first + 3900, party: 1, f: party ? fly(party) : round([mid, 2.4, 0], [mid, 4, 0], [whole * 1.1, whole * 1.9], [0.3, 0.5], [0.12, 0.3], F) });
+  const g = 0.42 * (lay.rows - 1), wide = Math.max(far(lay.ow, 3.5 + (lay.rows - 1) * 0.95), 6.5), up = 0.07 + (lay.rows - 1) * 0.09;
+  S.push({ name: 'everyone together', at: first + ONE, one: 1, d: 3600, f: calm ? round([0, 1.12 + g, 0], [0, 1.12 + g, 0], [wide, wide], [0, 0], [up, up], F) : round([0, 1.5 + g, 0], [0, 1.12 + g, 0], [wide * 1.28, wide], [-0.2, 0], [up + 0.15, up], F) });
+  return S;
+}
+
+/* after the winner lands (ms): the others come, everyone runs in, the picture. In between: along the faces, and the
+   whole place */
+export const CROWD = 700, ONE = 5800, PHOTO = 7200;
 
 export async function make(o) {
   const calm = !!o.calm, lite = !!o.lite;
@@ -121,11 +141,11 @@ export async function make(o) {
   /* the place */
   const place = await o.place({ lite, calm, span: lay.x1 - lay.x0, half: Math.max(lay.x1, -lay.x0), front: lay.front, first, marks: o.sched.revealAt, cars: o.cars || [], sign: o.sign || '' });
   const gone = () => dead || !!(o.gone && o.gone());   // they went on while this was being built: nothing more is made
-  if (gone()) { window.TPGL.free(gl); return null; }
+  if (gone()) { if (place.end) place.end(); window.TPGL.free(gl); return null; }
   scene.add(place.group);
   gl.localClippingEnabled = !!place.clip;   // a room is open on the camera's side
   const li = place.light;
-  scene.background = new THREE.Color(li.bg); if (li.fog) scene.fog = new THREE.Fog(li.fog[0], li.fog[1], li.fog[2]);
+  scene.background = new THREE.Color(li.bg); if (li.fog) scene.fog = new THREE.Fog(li.fog[0], li.fog[1], li.fog[2]); if (li.far) cam.far = li.far; if (place.air) place.air(scene);
   scene.add(new THREE.HemisphereLight(li.sky, li.ground, li.amb));
   const key = new THREE.DirectionalLight(li.key, li.keyK); key.position.set(...li.keyAt); scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(li.rim, li.rimK); rim.position.set(-li.keyAt[0] * 0.8, 7, -9); scene.add(rim);
@@ -187,27 +207,28 @@ export async function make(o) {
   /* droplets for a dolphin's landing */
   const dropN = actors.some(a => a.kind === 'dolphin' && a.sp.place === 1) && !calm ? 26 : 0, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 6, 5), new THREE.MeshBasicMaterial({ color: '#c9f1ff' }), Math.max(1, dropN)); drops.frustumCulled = false; drops.visible = false; scene.add(drops);
 
-  const at = p => o.sched.revealAt[p], V = new THREE.Vector3(), W1 = new THREE.Vector3(), shot = { p: new THREE.Vector3(), t: new THREE.Vector3() }, prev = { p: new THREE.Vector3(), t: new THREE.Vector3() }, EYE = new THREE.Vector3();
+  /* and what fills the sky when the whole place is seen */
+  const up = new THREE.Group(); scene.add(up); up.visible = false; let works = null, rise = null;
+  if (place.sky && !calm) { const [sx, sy, sz] = place.sky.at, w = place.sky.wide; if (place.night) { works = fireworks(Array.from({ length: lite ? 6 : 11 }, (_, i) => [sx + (rnd(i * 5 + 2) - 0.5) * w * 1.6, sy + rnd(i * 5 + 3) * w * 0.4, sz + (rnd(i * 5 + 4) - 0.5) * w * 0.5, w * (0.16 + 0.1 * rnd(i * 5))]), cols, lite); up.add(works); }
+    rise = rising(lite ? 24 : 54, [sx, 1, sz + w * 0.3], [w * 2, w * 0.8, w * 0.9], place.sky.size, place.night ? 'lantern' : 'balloon', place.night ? ['#ff9a3c', '#ff7a4a', '#ffc25a'] : cols); up.add(rise); }
+  const at = p => o.sched.revealAt[p], V = new THREE.Vector3(), W1 = new THREE.Vector3();
   const topOf = p => { const s = steps[p] && steps[p].s; return s ? s : { x: 0, h: 1.5, w: 3, z: 0, d: 2 }; };
   W1.set(topOf(1).x, topOf(1).h + 1.3, topOf(1).z);
 
-  /* the shots, in order; each blends out of the one before */
-  const shots = [{ at: -1e9, blend: 0, f: (e, out) => { const k = easeOut(e / Math.max(1200, at(marks[0]))); return aim(out, V.set(lay.mid, lerp(3.4, 2.1, k), 0), fit(Math.min(total, lay.x1 - lay.x0 + 3) + 1.2, 6, asp) * lerp(1.75, 1.0, k), lerp(0.75, 0.12, k), lerp(0.52, 0.1, k)); } }];
-  marks.forEach(p => {
-    const s = topOf(p), t0 = at(p);
-    if (p === 1 && marks.length > 1) shots.push({ at: t0 - 1150, blend: 500, f: (e, out) => { const k = (e - t0 + 1150) / 1150; return aim(out, V.set(lay.mid, 2.15, 0), fit(lay.x1 - lay.x0 + 1, 5.6, asp) * lerp(1.06, 0.92, k), -0.05 * k, 0.03); } });
-    shots.push({ at: p === 1 ? t0 - 60 : t0 - 750, blend: p === 1 ? 300 : 520, f: (e, out) => { const u = (e - t0) / 1000, sd = p === 2 ? 1 : p === 3 ? -1 : 0;
-      const far = fit(s.w + 1.0, p === 1 ? 5.1 : 4.3, asp), side = o.team ? 0 : sd;
-      return p === 1 ? aim(out, V.set(s.x, s.h + 1.35, s.z), far * (1 + 0.03 * Math.max(0, u)), lerp(-0.42, 0.3, ease(clamp(u / 3.4, 0, 1))), o.team ? 0.16 : lerp(-0.1, 0.04, ease(clamp(u / 3, 0, 1)))) : aim(out, V.set(s.x, s.h + 0.95, s.z), far, side * lerp(0.42, 0.2, clamp(u / 2.4, -0.4, 1)), 0.0); } });
-  });
-  shots.push({ at: first + 1900, blend: 1100, f: (e, out) => { const u = (e - first) / 1000; const w = o.others.length ? total + 0.4 : lay.x1 - lay.x0 + 2; return aim(out, V.set((lay.a + lay.b) / 2, o.team ? 2.3 : 2.05, o.team ? 1 : 0.4), fit(w, 6.4, asp) + 1.2, calm ? 0.1 : 0.3 * Math.sin((u - 1.6) * 0.42), 0.13); } });
-  shots.push({ at: oneAt + 150, blend: 1300, f: (e, out) => { const u = (e - oneAt) / 1000; return aim(out, V.set(0, 1.12 + (lay.rows - 1) * 0.42, 0), Math.max(fit(lay.ow, 3.5 + (lay.rows - 1) * 0.95, asp), 6.5) * (1 + 0.1 * Math.exp(-u)), calm ? 0 : 0.13 * Math.sin(Math.max(0, u - 3) * 0.4), 0.07 + (lay.rows - 1) * 0.09); } });
+  /* the shots, one cut after the other (the owner, 26 Dec 2026, of the endings: "more dramatic, triumphant, and longer", "different
+     scenes"): the place from far · each of those who come up · the wait · the winners · along the faces · the whole place · everyone.
+     In a team nobody gets a picture of their own: every shot holds a whole team, or goes past everybody at the same speed. */
+  let shots = [];
+  function direct() {
+    shots = film({ lay, at: o.sched.revealAt, marks, asp, team: !!o.team, others: o.others.length, open: place.open, party: place.party, calm });
+  }
+  direct();
+  let lastShot = null;
   function camera(e) {
     let i = 0; while (i + 1 < shots.length && e >= shots[i + 1].at) i++;
-    const s = shots[i]; s.f(e, shot);
-    if (i && e < s.at + s.blend && !calm) { shots[i - 1].f(e, prev); const k = ease((e - s.at) / s.blend); shot.p.lerpVectors(prev.p, shot.p, k); shot.t.lerpVectors(prev.t, shot.t, k); }
-    shot.p.y = Math.max(0.5, shot.p.y); cam.position.copy(shot.p); if (!calm) { const u = e - first; if (u > 100 && u < 520) cam.position.y += Math.sin(u * 0.09) * 0.07 * (1 - u / 520); }   // the landing shakes the ground
-    cam.lookAt(shot.t);
+    const s = shots[i], end = s.d || (shots[i + 1] ? shots[i + 1].at - Math.max(s.at, 0) : 9e9), c = s.f(clamp((e - Math.max(s.at, 0)) / end, 0, 1), e); lastShot = s;
+    cam.position.set(c.p[0], Math.max(0.5, c.p[1]), c.p[2]); if (!calm) { const u = e - first; if (u > 100 && u < 520) cam.position.y += Math.sin(u * 0.09) * 0.07 * (1 - u / 520); }   // the landing shakes the ground
+    if (cam.fov !== c.f) { cam.fov = c.f; cam.updateProjectionMatrix(); } cam.lookAt(V.set(...c.q));
   }
 
   const LAND = 170; // the winner lands a breath after the drum roll ends
@@ -262,17 +283,21 @@ export async function make(o) {
     spots.forEach((b, i) => { const k = i ? 1 : -1, s = topOf(1), f = ease((e - first + 150) / 350), g = ease((e - oneAt) / 900), sx = Math.sin(e * 0.0021 + i * 2.4) * 6, tx = lerp(lerp(sx, s.x, f), k * lay.ow * 0.2, g), tz = lerp(Math.cos(e * 0.0017 + i) * 1.5, s.z, f), dx = tx - b.position.x, dz = tz - b.position.z, dy = -(b.position.y - (won ? s.h * (1 - g) : 0)); b.visible = !calm || true; b.rotation.set(0, 0, 0); b.quaternion.setFromUnitVectors(V.set(0, -1, 0), new THREE.Vector3(dx, dy, dz).normalize()); b.material.uniforms.a.value = (li.beamK || 0.5) * clamp(e / 700, 0, 1) * (1 - 0.45 * clamp((e - first - 3500) / 1500, 0, 1)); });
     confetti(calm ? 0 : (e - first - LAND) / 1000);
     if (dropN) { const f = actors.filter(a => a.kind === 'dolphin' && a.sp.place === 1)[0], v = f && f.u !== undefined && e > first + LAND && e < oneAt ? f.u % 4 : 9, u = v - 1.05; drops.visible = u > 0 && u < 0.8; if (drops.visible) { for (let i = 0; i < dropN; i++) { const q = i / dropN * TAU; dm.position.set(f.sp.x + Math.cos(q) * u * (1.6 + rnd(i) * 1.6), f.sp.y + 0.15 + u * (3.4 + rnd(i + 4) * 2) - u * u * 7.5, f.sp.z + Math.sin(q) * u * 1.8); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1.3 - u); dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); } dm.scale.setScalar(1); drops.instanceMatrix.needsUpdate = true; } }
+    const inParty = !!(lastShot && lastShot.party); up.visible = !calm && inParty; if (works) works.tick(inParty ? (e - first - 3900) / 1000 + 1.5 : 0, H * gl.getPixelRatio()); if (rise) rise.tick(inParty ? (e - first - 3900) / 1000 + 2.4 : 0);
     place.update(T, { e, joy, won, calm, cam });
     if (!window.TPGL.awake || window.TPGL.awake(gl)) gl.render(scene, cam);   // a chip that hangs is given nothing more
   }
-  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); }
+  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); direct(); }
   /* where a person's name goes on the screen: just over their head */
-  function heads() { return actors.map(a => { if (!a.out.visible || a.run) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
+  function heads() { return actors.map(a => { if (!a.out.visible || a.run || lastShot && lastShot.party) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
   function lighter() { if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
   function dispose() {
-    dead = true; for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} }
+    dead = true; if (place.end) try { place.end(); } catch (e) {}   // the land is shared with the race: it goes back before the rest is thrown away
+    for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} }
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
     window.TPGL.free(gl);
   }
-  return { canvas, draw, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => asked(gl.info.programs), info: () => gl.info.render };
+  /* one picture of each kind of shot before anybody looks, so that no cut waits for what it shows for the first time; only while there is time */
+  async function ahead(w, h, time) { if (!w || !h) return; resize(w, h); for (const e of [first + 4600, first + 900, photoAt, 200]) { if (dead || time && !time()) break; draw(e); if (!await window.TPGL.quiet(1200)) break; } lastE = null; for (const a of actors) a.fresh = true; }
+  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => asked(gl.info.programs), info: () => gl.info.render };
 }

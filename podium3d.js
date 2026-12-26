@@ -18,7 +18,7 @@
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
-var CROWD = 700, ONE = 3000, PHOTO = 4400;   // the same marks as in podium3d-scene.js
+var CROWD = 700, ONE = 5800, PHOTO = 7200;   // the same marks as in podium3d-scene.js
 /* Impostor: when each shot of its ending begins, in ms (podium3d-side.js). Two bars to four in its music, 144 beats a minute:
    every cut falls on a bar (tools/win-music.py). first: they are there; the last picture is held as long as anybody looks. */
 var BAR = 5000 / 3;
@@ -69,7 +69,7 @@ function warm(ids, free){
   var d = detail(ids.length), todo = ids.filter(function(id, i){ return ids.indexOf(id) === i && warmed[d + id] !== 2; });
   if (!todo.length || warming) return;
   warming = true;
-  var S = sfx(); if (S && S.preloadClips) S.preloadClips(["roll", "boom", "fanfare", "cheer"]);
+  var S = sfx(); if (S && S.preloadClips) S.preloadClips(["roll", "boom", "fanfare", "cheer", "i3-win-end"]);
   load().then(function(m){
     return todo.reduce(function(p, id){ return p.then(rest).then(function(){
       if (free && !free()) return warmed[d + id] ? null : m[2].prefetch(id, d === "light").then(function(){ warmed[d + id] = 1; });
@@ -126,7 +126,7 @@ function open(host, o){
     return new Promise(function(go){ (function look(){ if (S.dead || scene.compiled() || performance.now() > end) go(); else setTimeout(look, 30); })(); }).then(function(){
       if (S.dead){ scene.dispose(); return; }
       if (!scene.compiled()){ scene.dispose(); flat(S); return; }
-      return Promise.resolve(scene.ahead && !S.calm ? scene.ahead(S.view.clientWidth, S.view.clientHeight) : 0).then(function(){
+      return Promise.resolve(scene.ahead && !S.calm ? scene.ahead(S.view.clientWidth, S.view.clientHeight, o.side ? null : function(){ return o.clock() < S.until - 900; }) : 0).then(function(){
         if (S.dead){ scene.dispose(); return; }
         S.scene = scene; S.view.appendChild(scene.canvas); size(S);
         if (!S.raf) loop(S);
@@ -140,13 +140,20 @@ function open(host, o){
 /* the places on steps: Fast & Victorious and Stamp the Word */
 function steps(S, slim, n){
   var o = S.o, rect = S.view.getBoundingClientRect();
+  /* Fast & Victorious: in the world of the track that was raced. It has until shortly before the podium must begin; a small device,
+     or one whose race was drawn flat, keeps the finish line it had */
+  var R = o.place === "finish" && !slim && !S.calm && window.Race3D && Race3D.ok && Race3D.place && !(Race3D.bare && Race3D.bare()) ? Race3D.place() : null, raced = null;
   return load().then(function(m){
     if (S.dead) return null;
+    var world = R ? m[1].raced(R[0], R[2], V).then(function(f){ raced = f; }, function(e){ if (window.console && console.warn) console.warn("podium3d", e); }) : null;
+    return Promise.race([Promise.resolve(world), new Promise(function(go){ setTimeout(go, Math.max(400, S.until - o.clock() - 2200)); })]).then(function(){ return m; });
+  }).then(function(m){
+    if (!m || S.dead) return null;
     return TPGL.quiet(6000).then(function(free){
       if (S.dead) return null;
       if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
       var d = detail(n);
-      return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: m[1].PLACES[o.place] || m[1].PLACES.festival, gone: function(){ return S.dead; },
+      return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: raced || m[1].PLACES[o.place] || m[1].PLACES.festival, gone: function(){ return S.dead; },
         character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
         cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
     });
@@ -260,7 +267,9 @@ function sounds(S, e){
     [3, 2].forEach(function(p){ if (o.at[p]) cue("p" + p, o.at[p], function(){ clip("boom", .6 * v); }); });
     cue("win", f + 120, function(){ clip("fanfare", .75 * v); clip("cheer", .5 * v); });
   }
-  cue("photo", f + PHOTO, function(){ clip("cheer", .45 * v); var T = sfx(); if (T && T.play) try { T.play("tick"); } catch(x){} });
+  // the whole place celebrates (podium3d-scene.js, film), and under the picture of everyone one last great chord
+  cue("party", f + 3900, function(){ clip("cheer", .5 * v); clip("boom", .4 * v); });
+  cue("photo", f + PHOTO, function(){ clip("i3-win-end", .7 * v); clip("cheer", .45 * v); var T = sfx(); if (T && T.play) try { T.play("tick"); } catch(x){} });
 }
 /* too slow to enjoy: first a lighter picture, then a slow slide show, or the
    flat podium if the winner hasn't been shown yet */

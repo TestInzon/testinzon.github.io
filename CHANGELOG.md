@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.522.0] — 26 December 2026 — The winner podium stands in the place you raced, as a film
+
+### Fast & Victorious (the owner's yes to "should it stand in the place you just raced, like on the beach or in the city?")
+- The podium stands at the start line of the raced track's own world (`raced()` in podium3d-places.js), all seven, in
+  the light in which the last stretch ended, on the road the race itself painted. The arch, flags, balloons and those
+  who watch come with it. On the Mountain only flags: its only animals are the white doves.
+- Only after a race drawn in 3D, when everything is on the device already. It has until two seconds before the podium
+  must begin; a small device, or one that comes late, keeps the finish line it had. The race's land goes back when
+  the podium goes, also when nobody waits for it any more.
+
+### Both word games: a film instead of one view (`film()` in podium3d-scene.js)
+- The place from far, third, second, the wait, the winner, along the faces, the whole place celebrating, everybody
+  together. In a team every scene holds the whole team or passes everybody at the same speed.
+- `RRG.recapMs` is 16 s (it was 13.2). The third, second and first place come at the same moments as before.
+- Balloons by day, lanterns and fireworks by night; a cheer when the whole place is seen, and a last great chord
+  under the picture of everyone.
+- Compared with: Impostor's new ending and Stamp's own film. Raised: cuts, a wide view, something in the sky.
+
 ## ✨ [2.521.0] — 26 December 2026 — Impostor ends on a film: the side that won, as one
 
 ### The ending (the owner, 27 Dec: "more dramatic, triumphant, and longer", "none of the different scenes")
