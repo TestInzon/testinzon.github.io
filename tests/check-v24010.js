@@ -35,12 +35,13 @@ const WHO = { beginner: { z: -1.28, know: [0.35, 0.70] }, average: { z: 0, know:
 const speed = (who, dev) => Math.max(0.3, 1 + SPREAD[dev] * (WHO[who].z + 0.35 * N()));
 
 // Fast & Victorious: more words right wins, then the quicker one; whoever is not done when the clock after the first runs out hands in what is there
-function fvWins(level, who, dev, lang, n){
+// quick: somebody else in the room, as quick as Hard, is home first and starts that clock
+function fvWins(level, who, dev, lang, n, quick){
   const w = [].concat(...passage(lang, n)), t = w.length, D = F.D[level], bad = Math.min(t, Math.round((1 - draw(D.minAcc, D.maxAcc)) * t));
   const bot = { right: t - bad, ms: F.dur(t, level, lang === "ko" ? "korean" : "niv2011", R()) }, me = { right: 0, ms: 0 }, k = draw(...WHO[who].know), sp = speed(who, dev);
   w.forEach(x => { const known = R() < k; if (known) me.right++; if (known || R() < 0.5) me.ms += (c.keysOf(x) + 1) / P.keys[lang][dev] * 60000 / sp; });
   me.ms += Math.ceil(t / P.wordsAThought) * P.thinkMs / Math.sqrt(sp);
-  const first = Math.min(bot.ms, me.ms), end = first + F.graceMsFor(first, t);
+  const first = Math.min(bot.ms, me.ms, quick ? F.dur(t, "hard", "niv2011") : Infinity), end = first + F.graceMsFor(first, t);
   for (const x of [bot, me]) if (x.ms > end){ x.right = Math.round(x.right * end / x.ms); x.ms = end; }
   return me.right !== bot.right ? me.right > bot.right : me.ms < bot.ms;
 }
@@ -67,12 +68,24 @@ for (const [name, f] of GAMES){
   const r = {}; for (const w in WHO) r[w] = LEVELS.map(l => share(() => f(l, w)));
   if (show) console.log(name.padEnd(52), Object.keys(r).map(w => w + " " + r[w].map(x => x + "%").join(" ")).join("   "));
   check(`${name}: a beginner beats Easy most of the time (${r.beginner[0]}%)`, r.beginner[0] >= 60 && r.beginner[0] <= 88);
-  check(`${name}: Medium is a close match for an average player (${r.average[1]}%)`, r.average[1] >= 40 && r.average[1] <= 66);
   // (v2.462.0) Fast & Victorious's Hard types as the owner does ("match the hard bot to my timing"), so a strong player wins less often
   // there: about one time in four with a few words, two in five with many, where one more word right decides. Stamp's Hard is as it was
   check(`${name}: Hard pushes a strong player and can be beaten (${r.strong[2]}%)`, r.strong[2] >= (/^Fast/.test(name) ? 20 : 36) && r.strong[2] <= 78);
   check(`${name}: the levels stand in order for everybody`, Object.values(r).every(x => x[0] >= x[1] && x[1] >= x[2]) && r.average[0] >= 90 && r.average[2] <= 20);
 }
+
+// (v2.511.0) The owner, 26 Dec 2026: "Adjust medium to be 50/50 winning against average players": in every kind of round, not only on average.
+// 2,000 rounds of each kind leave about 1 in 100 to chance. With a few words the time decides more often, so there somebody at a keyboard still wins 52 to 58 and on a phone 47 to 51:
+// no bot can be even with both. Before, an average player won 52 to 64 in Fast & Victorious and 47 to 62 in Stamp the Word.
+const EVEN = { fv: [], st: [] }, even = (g, name, n, f) => { let k = 0; for (let i = 0; i < n; i++) if (f()) k++; const p = 100 * k / n; EVEN[g].push(p); if (show) console.log("average v Medium, " + name.padEnd(46), p.toFixed(1) + "%");
+  check(`${name}: Medium is even with an average player (${p.toFixed(1)}%)`, p >= 43.5 && p <= 59.5); };
+for (const lang of ["en", "ko"]){
+  for (const dev of ["phone", "keyboard"]) for (const n of [8, 15, 30, 60, 120, 250, 600]) even("fv", `Fast & Victorious, ${lang}, ${dev}, ${n} words`, 2000, () => fvWins("medium", "average", dev, lang, n));
+  for (const dev of ["phone", "keyboard"]) for (const n of [15, 81, 250]) even("fv", `Fast & Victorious, ${lang}, ${dev}, ${n} words, a quick one in the room`, 2000, () => fvWins("medium", "average", dev, lang, n, true));
+  for (const [n, h, s] of [[10, 1, 0], [20, 0.3, 0], [20, 1, 0], [40, 0.3, 60], [80, 0.3, 0], [80, 0.6, 0], [80, 1, 0], [80, 1, 90], [250, 0.3, 180], [250, 0.6, 180], [250, 1, 180]])
+    even("st", `Stamp the Word, ${lang}, ${n} words, ${h * 100}% hidden${s ? ", " + s + " s" : ""}`, 1200, () => stWins("medium", "average", lang, n, h, s * 1000));
+}
+for (const g in EVEN){ const m = EVEN[g].reduce((a, b) => a + b) / EVEN[g].length; if (show) console.log(g, "all kinds together", m.toFixed(1) + "%"); check(`${g}: 50 in 100 over all kinds of rounds (${m.toFixed(1)}%)`, Math.abs(m - 50) <= 2.5); }
 
 // Impostor: five seats. How a clue sounds to somebody who knows the word: it fits; it is loose, fitting the whole topic; it is about another word
 const I = { window: {}, Math: Object.create(Math, { random: { value: R } }) }; vm.createContext(I);

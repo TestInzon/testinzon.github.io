@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.511.0] — 2026-12-26 AEDT — The medium bot is an even match for an average player
+
+- **Asked by:** the owner, 26 Dec 2026, asked whether a level is missing between medium and hard: "No. Adjust medium to be 50/50 winning against average players."
+- Measured first: an average player won 52 to 64 times in 100 in Fast & Victorious, 47 to 62 in Stamp the Word. Now 46 to 58 and 48 to 57, over all kinds of rounds 50 and 52. With a few words the time decides, so there a keyboard keeps a small lead.
+- Fast & Victorious's medium: 76 to 95.5 of 100 words right (was 76 to 94), about 36 words a minute (was 30; Korean 34, was 28), up to 30 in 100 quicker or slower from round to round. Stamp the Word's medium: 87 to 95 of 100 right (was 84 to 93), a little longer for a tap. Easy, hard and Impostor stay.
+- No Firebase change. Revert point: v2.510.0.
+- **Checks:** check-v24010 plays every kind of round by itself (English, Korean, phone, keyboard, 8 to 600 words, a quick person in the room; Stamp with 30 to 100 of 100 hidden, with and without a clock), check-v21700 holds the pace.
+
 ## 🐛 [2.510.0] — 2026-12-27 AEDT — Whoever was sent away is gone from the next scene at once
 
 - 🐛 In Impostor's film a player who had just walked off sat at the table again
