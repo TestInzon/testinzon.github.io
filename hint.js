@@ -78,7 +78,7 @@ document.addEventListener("contextmenu", function(e){ if (of(e) && (swallow || w
 document.addEventListener("focusin", function(e){ var b = of(e); if (b && Date.now() - tab < 300) soon(b, REST_MS, false); });
 document.addEventListener("focusout", function(){ if (!swallow) close(); });
 document.addEventListener("keydown", function(e){ if (on || wait) close(); if (e.key === "Tab"){ tab = Date.now(); over = null; } }, true);   /* a page that puts the focus somewhere by itself asks for nothing */
-root.addEventListener("scroll", function(){ if (on || wait) close(); }, { capture: true, passive: true });
+root.addEventListener("scroll", function(){ if (on || wait) close(); over = null; }, { capture: true, passive: true });   /* the next movement of the mouse starts anew */
 root.addEventListener("resize", close);
 document.addEventListener("tp-lang-change", paint);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();

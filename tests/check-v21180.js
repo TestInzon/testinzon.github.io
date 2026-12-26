@@ -74,7 +74,7 @@ function raced(plays, alone){ // plays: [track, words right] one after another â
   const ctx = vm.createContext({ RRG, window: { RaceTrack: { LIST: TRACKS } }, RaceTrack: { LIST: TRACKS }, mpState: { roomCode: "R", playerId: "p1" }, sdSavedFor: () => "u", TITLE_RANK: {}, sdSoloTitleKeys: () => [] });
   const save = app.slice(app.indexOf("return ref.transaction(function(current){", app.indexOf("RRG.recordGame = ")) + 23), body = save.slice(0, save.indexOf("\n    })") + 6);
   return plays.map(([track, right]) => { ctx.passageInfo = { track, allHidden: true, verseKeys: ["1:1"] }; ctx.grade = { pct: 80, correct: right, total: 20 }; got.length = 0;
-    RRG.stats = vm.runInContext("var verseKeys = ['1:1'], entry = {}; function rrgGoalRelearn(){}; (" + body + ")(RRG.stats)", ctx);
+    RRG.stats = vm.runInContext("var verseKeys = ['1:1'], at = (this.n = (this.n || 0) + 1), entry = { total: 20, at }; function rrgGoalRelearn(){}; (" + body + ")(RRG.stats)", ctx);
     vm.runInContext(fn(fv, "sdAllTracks") + ";" + (alone ? fn(fv, "sdBankSoloAchievements") + ";sdBankSoloAchievements({}, {})" : fn(fv, "mpBankOwnTitle") + ";mpBankOwnTitle({ session: { players: { p1: { fits: 'pressed' } } } })"), ctx); return got.includes("showdown_tracks"); });
 }
 EARN.showdown_tracks = () => raced(TRACKS.map(t => [t, 9])).pop() && raced(TRACKS.map(t => [t, 9]), true).pop() ? { showdown_tracks: 1 } : {};

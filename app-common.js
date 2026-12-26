@@ -1474,6 +1474,7 @@ function rrgAttachUserListeners(){
   rrgListen(db.ref("users/" + uid + "/stats"), function(snapshot){
     RRG.stats = snapshot.val();
     rrgEmit();
+    RRG.kept.due(uid);   // rounds an earlier page could not save: the account answers now
   });
   // v2.279.0: shells, what was bought and what is on (shells.js, users/<uid>/house)
   if (window.TPShells) rrgListen(db.ref("users/" + uid + "/house"), function(snapshot){
@@ -7058,19 +7059,50 @@ function heartAfterRecital(uid, verseKeys){
     if (RRG.user && RRG.user.uid === uid && hiddenInHeart(snap.val(), said)) RRG.unlockAchievement("origin_blackout");
   }).catch(function(){});
 }
+// ── What a round was worth waits on this device until the account has it (v2.407.0) ──
+// Found by stress testing: a phone that woke with its line still down, or a tunnel, and then
+// the page closed or refreshed, and the round was in nobody's record (its shells were,
+// shells.js did this already). RRG.kept holds such things for a week; the next page that hears from
+// the account sends them again, the oldest first. Each kind must know what it has
+// already counted: sent twice is counted once.
+RRG.kept = (function(){
+  const DAYS = 7, send = {}, going = {};
+  function read(uid){ try { const l = JSON.parse(localStorage.getItem("tp_kept|" + uid) || "[]"); return Array.isArray(l) ? l.filter(function(x){ return x && x.kind && Date.now() - x.at < DAYS * 86400000; }) : []; } catch(e){ return []; } }
+  function write(uid, l){ try { if (l.length) localStorage.setItem("tp_kept|" + uid, JSON.stringify(l.slice(-30))); else localStorage.removeItem("tp_kept|" + uid); } catch(e){} }
+  return {
+    // kept before it is sent; done once the database has answered, yes or no
+    keep: function(uid, kind, ref, data){ going[ref] = true; write(uid, read(uid).filter(function(x){ return x.ref !== ref; }).concat({ kind: kind, ref: ref, at: Date.now(), data: data })); },
+    done: function(uid, ref){ delete going[ref]; write(uid, read(uid).filter(function(x){ return x.ref !== ref; })); },
+    // no answer: the next word from the account sends it again
+    later: function(ref){ delete going[ref]; },
+    // how a kind is sent: f(uid, data, ref) answers with a promise and calls done itself
+    kind: function(kind, f){ send[kind] = f; },
+    due: function(uid){
+      return read(uid).reduce(function(p, x){
+        return p.then(function(){ if (going[x.ref] || !send[x.kind] || !RRG.user || RRG.user.uid !== uid) return; going[x.ref] = true; return send[x.kind](uid, x.data, x.ref); }).catch(function(){});
+      }, Promise.resolve());
+    }
+  };
+})();
+RRG.kept.kind("game", function(uid, d, ref){ return rrgSaveGame(uid, d.grade, d.mode, d.info, d.at, ref); });
 RRG.recordGame = function(grade, modePlayed, passageInfo){
   // Never rejects: a failed stats write must not disturb results or the
-  // leaderboard, so callers can simply fire and forget. The transaction
-  // mutates the existing stats node, so fields written by other parts of
-  // the project (e.g. wordsRevealed from the 13 Pages site) are preserved.
+  // leaderboard, so callers can simply fire and forget.
   if (!RRG.user || !RRG.available) return Promise.resolve(false);
+  const uid = RRG.user.uid, at = Date.now(), ref = "game|" + at, g = { pct: grade.pct, correct: grade.correct, total: grade.total };
+  RRG.kept.keep(uid, "game", ref, { grade: g, mode: modePlayed, info: passageInfo, at: at });
+  return rrgSaveGame(uid, g, modePlayed, passageInfo, at, ref);
+};
+function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
+  // The transaction mutates the existing stats node, so fields written by other parts of
+  // the project (e.g. wordsRevealed from the 13 Pages site) are preserved.
   try {
     const passageRecord = { translation: passageInfo.translation, chapter: passageInfo.chapter, verses: passageInfo.from + "-" + passageInfo.to, label: passageInfo.label };
     if (passageInfo.endChapter && passageInfo.endChapter !== passageInfo.chapter) passageRecord.endChapter = passageInfo.endChapter;
     const entry = {
       pct: grade.pct, correct: grade.correct, total: grade.total, mode: modePlayed,
       passage: passageRecord,
-      at: Date.now()
+      at: at
     };
     // v2.2.0: passages can span chapters, so callers pass the full
     // "chapter:verse" key of every verse (verseKeys). The legacy
@@ -7078,16 +7110,17 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
     const verseKeys = passageInfo.verseKeys && passageInfo.verseKeys.length
       ? passageInfo.verseKeys
       : (passageInfo.verses || []).map(function(v){ return passageInfo.chapter + ":" + v; });
-    const uid = RRG.user.uid;
     const ref = RRG._db.ref("users/" + uid + "/stats");
     return ref.transaction(function(current){
+      const kept = current && current.history, list = Array.isArray(kept) ? kept : Object.keys(kept || {}).map(function(k){ return kept[k]; });
+      if (list.some(function(h){ return h && h.at === at && h.total === entry.total; })) return undefined;   // it is in the record already
       const stats = current || { gamesPlayed: 0, wins: 0, bestPct: 0, totalPctSum: 0, totalWordsCorrect: 0, totalWords: 0, lastPlayed: 0, history: [] };
       stats.gamesPlayed = (stats.gamesPlayed || 0) + 1;
       stats.bestPct = Math.max(stats.bestPct || 0, grade.pct);
       stats.totalPctSum = (stats.totalPctSum || 0) + grade.pct;
       stats.totalWordsCorrect = (stats.totalWordsCorrect || 0) + grade.correct;
       stats.totalWords = (stats.totalWords || 0) + grade.total;
-      stats.lastPlayed = Date.now();
+      stats.lastPlayed = Math.max(stats.lastPlayed || 0, at);
       if (passageInfo.track && grade.correct > 0) (stats.tracks = stats.tracks || {})[passageInfo.track] = true;   // v2.377.0: the race tracks this account has raced on
       // v2.63.0 (the owner: "Yes all must be hidden"): only a round with
       // every word hidden memorises its verses (allHidden false = the
@@ -7104,6 +7137,8 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       stats.history = history.slice(0, 10);
       return stats;
     }).then(function(result){
+      RRG.kept.done(uid, keptAs);
+      if (!result || !result.committed) return false;
       // Keep the small public trackers node in step with the private
       // stats (v2.2.0): friends may see these two numbers — each only
       // if its owner allows it — and nothing else.
@@ -7114,11 +7149,11 @@ RRG.recordGame = function(grade, modePlayed, passageInfo){
       try { if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false) heartAfterRecital(uid, verseKeys); } catch(e){}
       try { if (window.TPShells && grade.pct >= 100 && passageInfo.allHidden !== false) TPShells.verses(verseKeys); } catch(e){}
       return true;
-    }).catch(function(){ return false; });
+    }).catch(function(e){ if (/permission/i.test((e && (e.code || e.message)) || "")) RRG.kept.done(uid, keptAs); else RRG.kept.later(keptAs); return false; });
   } catch(e){
     return Promise.resolve(false);
   }
-};
+}
 RRG.deleteAccount = async function(typed){
   // Danger zone (Settings). Gated twice: the Settings page only enables
   // its button when "DELETE" has been typed, and this function re-checks.

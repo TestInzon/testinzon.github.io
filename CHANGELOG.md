@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.407.0] — 2026-12-26 AEDT — A round played without a connection still counts
+
+- **Asked by:** the owner, 26 Dec 2026: "Stress test those single player bots. As
+  soon as they land." About one match in sixty lost a result.
+- 🐛 A round that ended while the connection was down, on a page that was then
+  closed or refreshed, was missing in Stats (its shells were not). It now waits on
+  the device, up to a week, and the next page that reaches the account hands it in.
+  All three games, alone, with bots and in rooms.
+- Counted once, however often it is sent: the account remembers its last twelve
+  rounds of Stamp the Word and of Impostor; Fast & Victorious goes by the time.
+- One shared piece: RRG.kept in app-common.js. A new game's results belong there.
+- 🎨 Stamp the Word: a little room again between Match and Hide. A hint also shows
+  when the page moved under a resting mouse and the mouse moves on.
+- No Firebase change. Revert point: v2.406.0.
+- **Checks:** check-v2-kept, tests/hint.mjs; in a browser the line was dropped at
+  the end of a round and the page left, both games, alone and with bots.
+
 ## 🚀 [2.406.0] — 2026-12-26 AEDT — The ten characters remade, right from every side
 
 - **Asked by:** the owner, 26 Dec 2026: rebuild the characters in Blender so

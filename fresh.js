@@ -52,6 +52,7 @@
     each("tp_pb|", function(k){ if (old((read(k) || {}).at)) drop(k); });
     var half = read("stWholeKeep"); if (half && half.o && old(half.at)) drop("stWholeKeep");
     each("rrgAccountCache", function(k){ var c = read(k); if (c && c.stats && old(c.savedAt)){ c.stats = null; write(k, c); } });
+    each("tp_kept|", drop);   // rounds still on their way (app-common.js)
     each("tp_house|", drop); drop("tp_house_pic");   // shells, and what they got (shells.js)
     var gh = read("tp_house_guest"); if (gh && !(gh.born && !old(gh.born))) drop("tp_house_guest");   // a guest's shells would go along into a new account
     each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (l && (l.col || l.ride || l.acc || l.off)){ delete l.col; delete l.ride; delete l.acc; delete l.off; write(k, c); } });   // the eye colour stays, like the name

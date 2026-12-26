@@ -48,9 +48,10 @@ function swList(w){ return String(w === undefined || w === null ? "" : w).split(
 //          its last try saved; that is replaced, not added to }
 function swMerge(cur, round){
   var s = JSON.parse(JSON.stringify(cur && typeof cur === "object" ? cur : {}));
-  if (s.last === round.key) return null;
+  if (s.last === round.key || String(s.lk || "").split(",").indexOf(round.key) >= 0) return null;
   var out = { fixed: 0, prev: null };
-  s.last = round.key; s.at = round.now;
+  s.last = round.key; s.at = Math.max(s.at || 0, round.now);
+  s.lk = [round.key].concat(String(s.lk || "").split(",").filter(Boolean)).slice(0, 12).join(",");   // the rounds before it: one that comes late (RRG.kept) is not counted twice
   s.words = Math.max(0, (s.words || 0) - (round.redo ? round.redo.words || 0 : 0)) + (round.words || 0);
   s.run = Math.max(s.run || 0, round.run || 0);
   s.miss = s.miss && typeof s.miss === "object" ? s.miss : {};
@@ -121,14 +122,20 @@ window.TPStampWords = {
   // Never rejects. Resolves { fixed, prev, sooner: [keys], earns: [ids] }, or null when
   // nothing was saved (a guest, no connection, already saved).
   save: function(round){
-    var u = swUser(), res = null;
+    var u = swUser();
     if (!u) return Promise.resolve(null);
+    if (RRG.kept) RRG.kept.keep(u.uid, "stamp", "stamp|" + round.key, round);   // until the account has it (app-common.js)
+    return this.send(u.uid, round);
+  },
+  send: function(uid, round){
+    var res = null, done = function(){ if (RRG.kept) RRG.kept.done(uid, "stamp|" + round.key); };
     try {
-      var base = RRG._db.ref("users/" + u.uid + "/stats");
+      var base = RRG._db.ref("users/" + uid + "/stats");
       return base.child("stamp").transaction(function(cur){
         res = swMerge(cur, round);
         return res ? res.store : undefined;
       }).then(function(t){
+        done();
         if (!t || !t.committed || !res) return null;
         var today = swDay(round.now), sooner = [];
         return Promise.all(round.verses.filter(function(v){ return v.miss.length; }).map(function(v){
@@ -141,7 +148,7 @@ window.TPStampWords = {
               .then(function(r){ if (r && r.committed && r.snapshot.val()) sooner.push(v.k); });
           }).catch(function(){});
         })).then(function(){ return { fixed: res.fixed, prev: res.prev, sooner: sooner, earns: swEarns(res.store) }; });
-      }).catch(function(){ return null; });
+      }).catch(function(e){ if (/permission/i.test((e && (e.code || e.message)) || "")) done(); else if (RRG.kept) RRG.kept.later("stamp|" + round.key); return null; });
     } catch(e){ return Promise.resolve(null); }
   },
   // The reviews page hands the missed verses over once, for a solo round.
@@ -158,4 +165,5 @@ window.TPStampWords = {
     } catch(e){ return null; }
   }
 };
+if (typeof RRG !== "undefined" && RRG && RRG.kept) RRG.kept.kind("stamp", function(uid, round){ return window.TPStampWords.send(uid, round); });
 })();
