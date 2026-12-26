@@ -132,7 +132,7 @@ var PARTS = [
       { h: ["Three levels", "세 가지 난이도"], rows: [
         ["dot d-easy", ["Easy", "쉬움"], ["A good match if you're just starting.", "이제 막 시작했다면 알맞아요."]],
         ["dot d-medium", ["Medium", "보통"], ["Plays about like an average player.", "보통 사람만큼 해요."]],
-        ["dot d-hard", ["Hard", "어려움"], ["Plays about like a strong player.", "잘하는 사람만큼 해요."]] ] },
+        ["dot d-hard", ["Hard", "어려움"], ["Plays about like a strong player. In Fast & Victorious it types very fast.", "잘하는 사람만큼 해요. 빠른 승리에서는 타자가 아주 빨라요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["user", ["When you're alone", "혼자일 때"], ["Add up to {room.bots} bots in Stamp and Fast & Victorious, without a room.", "말씀 도장과 빠른 승리에서는 방을 만들지 않고도 봇을 {room.bots}명까지 넣을 수 있어요."]],
         ["users", ["In a room", "방에서"], ["The host or a co-host adds them. In Impostor they can fill up a small group: a round needs {imp.min} players.", "호스트나 공동 호스트가 넣어요. 임포스터는 {imp.min}명부터라서 사람이 적을 때 도움이 돼요."]],

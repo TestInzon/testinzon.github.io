@@ -37,7 +37,7 @@ const speed = (who, dev) => Math.max(0.3, 1 + SPREAD[dev] * (WHO[who].z + 0.35 *
 // Fast & Victorious: more words right wins, then the quicker one; whoever is not done when the clock after the first runs out hands in what is there
 function fvWins(level, who, dev, lang, n){
   const w = [].concat(...passage(lang, n)), t = w.length, D = F.D[level], bad = Math.min(t, Math.round((1 - draw(D.minAcc, D.maxAcc)) * t));
-  const bot = { right: t - bad, ms: F.dur(t, level, lang === "ko" ? "korean" : "niv2011") }, me = { right: 0, ms: 0 }, k = draw(...WHO[who].know), sp = speed(who, dev);
+  const bot = { right: t - bad, ms: F.dur(t, level, lang === "ko" ? "korean" : "niv2011", R()) }, me = { right: 0, ms: 0 }, k = draw(...WHO[who].know), sp = speed(who, dev);
   w.forEach(x => { const known = R() < k; if (known) me.right++; if (known || R() < 0.5) me.ms += (c.keysOf(x) + 1) / P.keys[lang][dev] * 60000 / sp; });
   me.ms += Math.ceil(t / P.wordsAThought) * P.thinkMs / Math.sqrt(sp);
   const first = Math.min(bot.ms, me.ms), end = first + F.graceMsFor(first, t);
@@ -68,8 +68,8 @@ for (const [name, f] of GAMES){
   if (show) console.log(name.padEnd(52), Object.keys(r).map(w => w + " " + r[w].map(x => x + "%").join(" ")).join("   "));
   check(`${name}: a beginner beats Easy most of the time (${r.beginner[0]}%)`, r.beginner[0] >= 60 && r.beginner[0] <= 88);
   check(`${name}: Medium is a close match for an average player (${r.average[1]}%)`, r.average[1] >= 40 && r.average[1] <= 66);
-  // (v2.458.0) The owner beat Fast & Victorious's Hard by 51 seconds and asked for it "slightly harder" (55 words a minute, was 45), so a
-  // strong player now wins less often there, least with a few words on a phone (about one in four); Stamp's Hard is as it was
+  // (v2.462.0) Fast & Victorious's Hard types as the owner does ("match the hard bot to my timing"), so a strong player wins less often
+  // there: about one time in four with a few words, two in five with many, where one more word right decides. Stamp's Hard is as it was
   check(`${name}: Hard pushes a strong player and can be beaten (${r.strong[2]}%)`, r.strong[2] >= (/^Fast/.test(name) ? 20 : 36) && r.strong[2] <= 78);
   check(`${name}: the levels stand in order for everybody`, Object.values(r).every(x => x[0] >= x[1] && x[1] >= x[2]) && r.average[0] >= 90 && r.average[2] <= 20);
 }

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.462.0] — 2026-12-26 AEDT — The hard bot in Fast & Victorious types as fast as the owner
+
+- **Asked by:** the owner, 26 Dec 2026, who had Rev 1:1-3 in 57 seconds without a mistake: "match the hard bot to my timing."
+- The hard bot types 85 words a minute, was 55 (Korean 79, was 51): about 57 seconds on those 81 words, 54 to 61 from round to round, the same for everybody. Its accuracy stays at 96 to 100 of 100 words. The time belongs to the round, so a refresh or a new host doesn't change it.
+- Slower people keep their time, 3:31 on those verses. Easy, medium, Stamp the Word and Impostor stay as they are. The handbook says that Hard types very fast here, English and Korean.
+- No Firebase change. Revert point: v2.461.0.
+- **Checks:** check-v21700 (the 57 seconds, the spread, the slow players' clock), check-v24010 (a strong player beats Hard about 25 to 43 times in 100).
+
 ## 🐛 [2.461.0] — 2026-12-26 AEDT — Home's shells beside "Start review" are right after a short sitting
 
 - **What a player saw.** Whoever closed a review half way got their shells, but the number beside "Start review" on Home still promised all twenty until the page was opened again.

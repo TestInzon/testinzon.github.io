@@ -24,18 +24,18 @@ const P = (chapter, a, endChapter, to) => ({ chapter, from: a, endChapter, to })
 
 
 const pure = fv.slice(fv.indexOf("//__BOT_PURE_START__"), fv.indexOf("//__BOT_PURE_END__"));
-const B = {}; vm.createContext(B); vm.runInContext(pure + "\nObject.assign(this, { D: BOT_DIFFICULTIES, wpm: botWpm, dur: botDurationMs });", B);
+const B = {}; vm.createContext(B); vm.runInContext(pure + "\nObject.assign(this, { D: BOT_DIFFICULTIES, wpm: botWpm, dur: botDurationMs, luck: botLuck });", B);
 const S = {}; vm.createContext(S); vm.runInContext(["targetTimeMs"].map(n => from(fv, n)).join("\n") + /const TARGET_TIME_WPM[^\n]+\n[^\n]+/.exec(fv)[0].replace(/const /g, "var ") + "\n" +
   (/const MP_GRACE_FRACTION[^\n]+\n[^\n]+/.exec(fv)[0]).replace(/const /g, "var ") + from(fv, "graceMsFor"), S);
 const clock = ms => Math.floor(Math.round(ms / 1000) / 60) + ":" + String(Math.round(ms / 1000) % 60).padStart(2, "0");
-check("200 English words: 10:00, 6:40 and 3:38", ["easy", "medium", "hard"].map(d => clock(B.dur(200, d, "niv2011"))).join() === "10:00,6:40,3:38");
+check("200 English words: 10:00, 6:40 and 2:21", ["easy", "medium", "hard"].map(d => clock(B.dur(200, d, "niv2011"))).join() === "10:00,6:40,2:21");
 for (const ver of vers){
   const raw = [].concat(...words(ver, P(1, 1, 22, 99))).map(t => t.raw), rate = d => raw.length / c.recite(raw, lang(ver), d) * 60000;
   const phone = rate("phone"), keys = rate("keyboard"), w = d => B.wpm(d, ver), say = ver + ": easy " + w("easy") + ", medium " + w("medium") + ", hard " + w("hard") + "; people " + phone.toFixed(1) + " on a phone, " + keys.toFixed(1) + " at a keyboard";
   check(say + ". Easy is slower than an average phone", w("easy") < phone * 0.75);
   check(say + ". Medium is an average phone", Math.abs(w("medium") / phone - 1) < 0.06);
-  // (v2.458.0) The owner, "slightly harder": 55 and 51; it was a tenth quicker at most (45 and 42)
-  check(say + ". Hard is about a third quicker than an average keyboard", w("hard") > keys * 1.25 && w("hard") < keys * 1.35);
+  // (v2.462.0) Hard isn't tied to an average any more but to the owner's own round, below: about twice an average keyboard
+  check(say + ". Hard is about twice as quick as an average keyboard", w("hard") > keys * 1.9 && w("hard") < keys * 2.15);
 }
 check("Korean keeps the same share of its typists", ["easy", "medium", "hard"].every(d => Math.abs(B.D[d].ko / B.D[d].wpm - 0.933) < 0.025));
 // the clocks: the target time, and what is left once somebody has finished
@@ -44,5 +44,12 @@ for (const [n, ver] of [[30, "niv2011"], [66, "niv2011"], [600, "niv2011"], [200
   const first = B.dur(n, "hard", ver), left = first + S.graceMsFor(first, n);
   check("easy has typed at least three quarters of " + n + " words when the clock runs out after the quickest (" + ver + ")", left / B.dur(n, "easy", ver) >= 0.75);
 }
-check("a bot types at its room's translation's pace", /sim\.ver = \(room\.passage && room\.passage\.ver\)/.test(fv) && /botWpm\(sim\.diff, sim\.ver\)/.test(fv) && /botDurationMs\(tokens\.length, diff, sim\.ver\)/.test(fv));
+check("a bot types at its room's translation's pace", /sim\.ver = \(room\.passage && room\.passage\.ver\)/.test(fv) && /botDurationMs\(tokens\.length, diff, sim\.ver, botLuck\(/.test(fv) && /sim\.totalWords \* elapsed \/ sim\.typesMs/.test(fv));
+// (v2.462.0) the owner, 26 Dec 2026: "match the hard bot to my timing": Rev 1:1-3, 81 words, 57 seconds, no mistake
+{ const n = [].concat(...words("niv2011", P(1, 1, 1, 3))).length, t = Array.from({ length: 4000 }, (_, i) => B.dur(n, "hard", "niv2011", B.luck("bot" + i % 7 + "|" + (1 + i % 5) + "|" + (1798268000000 + i * 61234))) / 1000), before = t.filter(x => x < 57).length / t.length;
+  check("Hard needs about the owner's 57 seconds for Rev 1:1-3 (" + n + " words: " + clock(B.dur(n, "hard", "niv2011")) + ")", n === 81 && Math.abs(B.dur(n, "hard", "niv2011") / 1000 - 57) < 0.5);
+  check("a little quicker or slower from round to round: " + Math.min(...t).toFixed(1) + " to " + Math.max(...t).toFixed(1) + " s, before 57 s in " + Math.round(100 * before) + " of 100", Math.min(...t) > 53 && Math.min(...t) < 55 && Math.max(...t) > 60 && Math.max(...t) < 61 && before > 0.4 && before < 0.55);
+  check("Easy and Medium keep their time", ["easy", "medium"].every(d => B.dur(n, d, "niv2011", 0) === B.dur(n, d, "niv2011", 1)));
+  check("one bot, one round, one time: a page that takes over gives it the same", B.luck("a|1|5") === B.luck("a|1|5") && B.luck("a|1|5") !== B.luck("a|2|5"));
+  check("no room calls a quick Hard impossible (fair.js)", 60000 / B.D.hard.wpm * (1 - B.D.hard.scatter) > 200 * 1.5); }
 console.log("check-v21700: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
