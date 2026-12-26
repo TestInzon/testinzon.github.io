@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.469.0] — 2026-12-26 AEDT — Impostor's vote has a clock nobody can miss
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("during voting time, timer needs to be dramatic and obvious! Not just in voting time but usually everywhere"). **Files:** timer.js, timer.css (new), impostor.html, impostor-cine.js, impostor-count.js, app-common.js (words), tests/check-v2-timer.js, tests/timer.mjs (new), tests/run-all.sh. No Firebase change.
+
+- **Before:** the time left stood as "· 23s" at the end of a line of small text, until the last ten seconds.
+- **Now:** a comic alarm clock at the top of the screen, with a bar that closes in on it from both sides. It stays there however far the page is scrolled.
+- **It rises:** calm and blue; at 30 seconds it jumps, turns yellow and knocks twice; in the last ten it is red, larger and rings; the last three are the largest. The film of the last ten seconds and its two walls stay as they were and strike with it.
+- **Everybody in early:** the clock turns green with a tick, "All votes are in!".
+- **Same for everyone:** it follows the room's own clock and knows no role (tests/hidden.mjs).
+- **Next:** the same clock for every other timed moment in the three games.
+
 ## 🐛 [2.468.0] — 2026-12-26 AEDT — Nobody is squeezed in Impostor's 3D picture any more
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "In imposter the giving clues section, is the camera angle making people look too thin?" No Firebase change.

@@ -34,7 +34,7 @@
   // The largest empty part of the screen beside the names: under them, over
   // them, or, if they fill it all, the middle of the top bar.
   function room(){
-    var W = document.documentElement.clientWidth, H = window.innerHeight, top = 74, end = H - 10, a = 0, b = 0, x = W / 2, panel = document.getElementById("impVoteArea");
+    var W = document.documentElement.clientWidth, H = window.innerHeight, top = Math.max(74, window.TPTimer ? TPTimer.foot() : 0), end = H - 10, a = 0, b = 0, x = W / 2, panel = document.getElementById("impVoteArea");
     if (panel){ var r = panel.getBoundingClientRect(); if (r.width) x = r.left + r.width / 2; }
     ["impVoteH", "impVoteList", "impVoteSeats"].forEach(function(id){ var e = document.getElementById(id), r = e && e.getBoundingClientRect(); if (r && r.height > 4){ a = a ? Math.min(a, r.top) : r.top; b = Math.max(b, r.bottom); } });
     var under = { y: Math.max(top, b + 10), e: end }, over = { y: top, e: Math.min(end, a - 6) }, best = under.e - under.y >= Math.min(150, over.e - over.y) ? under : over;
@@ -48,7 +48,8 @@
     if (hit && !o.still && near.animate) near.animate([{ opacity: Math.min(1, NEAR[n] + .3) }, { opacity: NEAR[n] }], { duration: n > 5 ? 520 : 760, easing: "ease-out" });
   }
   function number(n, hit){
-    var was = box, q = room(), f = FORCE[n], size = Math.min(q.h * .92, q.W * .58, 290) * f, line = n === 10 && q.h > 120;
+    var was = box, q = room(); if (q.stays && window.TPTimer && TPTimer.on()){ if (was){ box = null; gone(was); } return; }   // the names fill it all: the clock at the top strikes alone
+    var f = FORCE[n], size = Math.min(q.h * .92, q.W * .58, 290) * f, line = n === 10 && q.h > 120;
     if (line) size = Math.min(size, q.h - 62);
     box = node("vc"); box.setAttribute("data-n", n);
     // what flies off a number is cut only where the names begin

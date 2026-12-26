@@ -566,6 +566,8 @@
     bed();
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
     if (window.ImpCount && was && was.phase === "vote" && is.phase !== "vote") ImpCount.over();
+    // the timer of a moment that is over: a tick if everyone was in, before the next scene begins
+    if (window.TPTimer && was && was.phase !== is.phase) TPTimer.over({ text: was.phase === "vote" ? t("imp.allVoted") : "" });
     setMood(is.phase === "night" ? "night" : is.phase === "vote" ? "vote" : is.phase === "steal" ? "steal" : "");
     if (now && now.refresh) now.refresh();
     if (!was) return;   // the first draw is never a scene
@@ -642,7 +644,7 @@
   function reset(keep){
     waiting = [];
     if (now) close(true);
-    if (!keep){ last = null; if (root) setMood(""); if (window.ImpCount) ImpCount.stop(); }
+    if (!keep){ last = null; if (root) setMood(""); if (window.ImpCount) ImpCount.stop(); if (window.TPTimer) TPTimer.stop(); }
     bed();
   }
   document.addEventListener("visibilitychange", function(){ if (document.hidden && now && now.hide) now.hide(); });

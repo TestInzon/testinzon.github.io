@@ -1,0 +1,58 @@
+/* timer.css — the one timer of all three games (timer.js): an alarm clock with the seconds in it, and a bar that
+   closes in on it from both sides. The owner, 26 Dec 2026: "timer needs to be dramatic and obvious!"
+   What is left shows three ways, so nobody needs the colour: the number, the length of the bar, the size of the clock.
+   Only transform and opacity move. It takes no tap, and its layers over the whole screen are 100lvh high (check-v22220). */
+.tt{ --ttc:#0A5FD6; --tti:#FFF; --ttk:1; position:fixed; left:0; top:0; z-index:72; pointer-events:none; height:0; contain:layout style; transition:opacity .2s ease; }
+.tt[hidden]{ display:none; }
+.tt[data-heat="1"]{ --ttc:#FFC21A; --tti:#0A0D14; --ttk:1.12; }
+.tt[data-heat="2"]{ --ttc:#E3262E; --ttk:1.26; z-index:1103; }   /* over the dark edges, or they dim it too */
+.tt[data-heat="3"]{ --ttc:#E3262E; --ttk:1.5; z-index:1103; }
+/* in a strip of its own it grows both ways, clear of the words under it */
+.tt[data-place="own"] .tt-clock{ transform-origin:50% 38%; }
+/* where people type or tap words it never grows out of its own strip */
+.tt.calm[data-heat="1"]{ --ttk:1.05; } .tt.calm:is([data-heat="2"], [data-heat="3"]){ --ttk:1.12; }
+.tt-bar{ position:absolute; left:0; right:0; top:calc(var(--tth) * .5); height:var(--ttb); margin-top:calc(var(--ttb) * -.5); box-sizing:border-box; border:3px solid #0A0D14; border-radius:999px; background:rgba(10,13,20,.72); overflow:hidden; box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(4,10,22,.4); }
+.tt-half{ position:absolute; top:0; bottom:0; width:calc(50% - var(--ttgap) + 3px); overflow:hidden; } .tt-half.l{ left:0; } .tt-half.r{ right:0; }
+.tt-fill{ position:absolute; inset:0; background:var(--ttc) repeating-linear-gradient(115deg, rgba(255,255,255,.26) 0 9px, transparent 9px 20px); will-change:transform; transition:background-color .3s ease; }
+.tt-half.r .tt-fill{ background-image:repeating-linear-gradient(65deg, rgba(255,255,255,.26) 0 9px, transparent 9px 20px); }
+/* the burning ends */
+.tt-run{ position:absolute; top:calc(var(--tth) * .5); height:0; width:calc(50% - var(--ttgap)); will-change:transform; } .tt-run.l{ left:0; } .tt-run.r{ right:0; }
+.tt-run i{ position:absolute; top:calc(var(--ttb) * -.95); width:calc(var(--ttb) * 1.9); height:calc(var(--ttb) * 1.9); background:radial-gradient(circle, #FFF 0 22%, #FFE58A 34%, rgba(255,176,46,.75) 50%, rgba(255,120,40,0) 70%); }
+.tt-run.l i{ left:calc(var(--ttb) * -.95); } .tt-run.r i{ right:calc(var(--ttb) * -.95); }
+.tt[data-heat="0"] .tt-run i{ opacity:.55; }
+/* the clock */
+.tt-clock{ position:absolute; left:50%; top:0; width:calc(var(--tth) * 2.08); height:var(--tth); margin-left:calc(var(--tth) * -1.04); transform:scale(var(--ttk)); transform-origin:50% 0; transition:transform .34s cubic-bezier(.2,1.5,.35,1); }
+.tt-in, .tt-plate{ position:absolute; inset:0; }
+.tt-plate{ box-sizing:border-box; border:4px solid #0A0D14; border-radius:calc(var(--tth) * .36); background:var(--ttc); color:var(--tti); box-shadow:0 0 0 2px #FFF, 4px 5px 0 1px #0A0D14; display:flex; align-items:center; justify-content:center; overflow:hidden; transition:background-color .3s ease; }
+.tt-plate::before{ content:""; position:absolute; left:6%; right:6%; top:5%; height:34%; border-radius:999px; background:rgba(255,255,255,.22); }
+.tt-num{ position:relative; top:.005em; display:flex; align-items:center; justify-content:center; font-family:var(--font-comic); font-weight:400; font-size:calc(var(--tth) * .92); line-height:1; }
+.tt-num b{ font-weight:400; width:.54em; text-align:center; } .tt-num b.c{ width:.3em; }   /* every figure has the same room: the clock doesn't twitch */
+.tt-num.big{ font-size:calc(var(--tth) * 1.03); }
+.tt-num .tp-ic{ width:1em; height:1em; }
+.tt:not(.in, .up):is([data-heat="0"], [data-heat="2"], [data-heat="3"]) .tt-num{ -webkit-text-stroke:.09em #0A0D14; paint-order:stroke fill; }
+/* its two bells, and the feet it stands on */
+.tt-bell{ position:absolute; top:calc(var(--tth) * -.17); width:calc(var(--tth) * .5); height:calc(var(--tth) * .32); box-sizing:border-box; border:3px solid #0A0D14; border-radius:999px 999px 5px 5px; background:var(--ttc); box-shadow:0 0 0 2px #FFF; transform-origin:50% 120%; }
+.tt-bell.l{ left:8%; transform:rotate(-20deg); } .tt-bell.r{ right:8%; transform:rotate(20deg); }
+.tt-ring{ position:absolute; left:50%; top:50%; width:calc(var(--tth) * 2.4); height:calc(var(--tth) * 2.4); margin:calc(var(--tth) * -1.2) 0 0 calc(var(--tth) * -1.2); box-sizing:border-box; border:6px solid var(--ttc); border-radius:50%; opacity:0; }
+.tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bell.l{ animation:ttBellL .16s linear infinite; } .tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bell.r{ animation:ttBellR .16s linear infinite; }
+@keyframes ttBellL{ 0%,100%{ transform:rotate(-27deg); } 50%{ transform:rotate(-13deg); } }
+@keyframes ttBellR{ 0%,100%{ transform:rotate(13deg); } 50%{ transform:rotate(27deg); } }
+/* everybody was in before the time was up: a tick, and the bar has closed */
+.tt.in{ --ttc:#12875A; --tti:#FFF; --ttk:1.16; z-index:1520; } .tt:is(.in, .up) .tt-run{ opacity:0; } .tt:is(.in, .up) .tt-bar{ opacity:0; transition:opacity .2s ease .24s; }
+.tt.up{ --ttc:#E3262E; --tti:#FFF; --ttk:1.3; z-index:1520; }
+.tt.gone{ opacity:0; }
+.tt:is(.in, .up) .tt-clock{ width:max-content; min-width:calc(var(--tth) * 2.08); left:0; right:0; margin:0 auto; }
+.tt:is(.in, .up) .tt-in{ position:relative; inset:auto; height:100%; }
+.tt:is(.in, .up) .tt-plate{ position:relative; inset:auto; height:100%; padding:0 calc(var(--tth) * .34) 0 calc(var(--tth) * .26); }
+.tt:is(.in, .up) .tt-num{ font-size:calc(var(--tth) * .5); gap:.28em; white-space:nowrap; letter-spacing:.02em; }
+/* a phone with its keyboard up, or one lying on its side: small, in the bar at the top, and the time runs along that bar's lower edge */
+.tt[data-place="slim"] .tt-bar, .tt[data-place="slim"] .tt-run{ top:var(--ttline); } .tt[data-place="slim"] .tt-bar{ border-width:2px; border-radius:0; box-shadow:none; }
+.tt[data-place="slim"] .tt-bell{ display:none; } .tt[data-place="slim"]{ --ttk:1 !important; } .tt[data-place="slim"] .tt-plate{ border-width:3px; box-shadow:0 0 0 2px #FFF, 2px 3px 0 1px #0A0D14; }
+.tt[data-place="slim"] .tt-clock{ left:var(--ttx); } .tt[data-place="slim"]:is(.in, .up) .tt-clock{ left:var(--ttx); right:auto; margin-left:0; transform:translateX(-50%); }
+/* its own room at the top of the page, for as long as a round has a timer from its start */
+html.tt-room #stageRoot{ margin-top:var(--tt-room, 0px); } html.tt-room{ scroll-padding-top:var(--tt-room, 0px); }   /* and what a page scrolls to stops under it */
+/* the dark red edges of the last ten seconds, where no film of its own brings them */
+.tt-edge{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:1101; pointer-events:none; opacity:0; will-change:opacity; contain:strict; transition:opacity .4s ease; background:radial-gradient(ellipse at 50% 46%, transparent 60%, rgba(205,24,30,.3) 84%, rgba(150,8,16,.72) 100%); }
+.tt-say{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion: reduce){ .tt *, .tt{ animation:none !important; transition:none !important; } .tt-edge{ transition:none; } }
+@media print{ .tt, .tt-edge{ display:none; } }

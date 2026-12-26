@@ -1,0 +1,186 @@
+/* timer.js — the one timer of all three games.
+   The owner, 26 Dec 2026: "during voting time, timer needs to be dramatic and
+   obvious! Not just in voting time but usually everywhere".
+   An alarm clock at the top of the screen with the time in it, and a bar that
+   closes in on it from both sides. It stands there however far the page is
+   scrolled and whether a phone's keyboard is open or not. Calm and blue at
+   first; at thirty seconds it jumps, turns yellow and grows; in the last ten it
+   is red, bigger, rings and beats once a second; the last three are the biggest.
+     TPTimer.show({ key, ends, total, now, still, calm, room, film, mine, start })
+       again and again while the moment lasts (a few times a second is right)
+       key    which moment this is; another key is another timer
+       ends   when it is over, on the room's own clock; now() reads that clock
+       total  how long it was from the start, so that the bar begins full
+       calm   people type or tap words now: it stays inside its strip
+       room   the page makes room for it at the top (only from a moment's start)
+       film   the last ten seconds have a film and sounds of their own
+              (impostor-count.js): this only strikes with it, and leaves zero to it
+       mine   false: this person is done, or only watches, and hears nothing
+     TPTimer.over({ key, text })   the moment is over. Before time: a tick and
+              "text", the bar snaps shut. At zero: "Time's up!".
+     TPTimer.stop()   gone at once: a room left, a round called off.
+   Rules it keeps:
+     · one clock for everyone: it strikes on the room's seconds, never on this
+       page's own count, and whoever comes late gets the second that is on;
+     · it knows no role and no name;
+     · the bar is moved by the browser alone, not by this script frame by frame:
+       it costs a slow phone nothing while somebody types;
+     · with reduced motion it steps once a second and nothing shakes;
+     · it takes no tap; screen readers hear the start, 30, 10 and the end.
+   A moment with a time limit that doesn't use it fails tests/check-v2-timer.js. */
+(function(){
+  "use strict";
+  var WARN = 30, LAST = 10, FINAL = 3;
+  var o = null, key = "", ends = 0, shownAt = 0, sec = -1, heat = -1, tickT = 0, shutT = 0, lastEnds = 0;
+  var el = null, clock, inner, num, ring, edge = null, say, runs = [], anims = [], laid = 0, struck = [];
+  function doc(){ return document.documentElement; }
+  function t(k, p){ return RRG.t(k, p); }
+  function sound(n, opt){ var S = window.TPSfx; if (S && S.play) try { S.play(n, opt); } catch(e){} }
+  function still(){ if (o && typeof o.still === "boolean") return o.still; try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
+  function left(){ return ends - o.now(); }
+
+  function build(){
+    if (el) return;
+    el = document.createElement("div"); el.className = "tt"; el.id = "tpTimer"; el.hidden = true; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<div class="tt-bar"><span class="tt-half l"><i class="tt-fill"></i></span><span class="tt-half r"><i class="tt-fill"></i></span></div><span class="tt-run l"><i></i></span><span class="tt-run r"><i></i></span>' +
+      '<div class="tt-clock"><i class="tt-ring"></i><div class="tt-in"><i class="tt-bell l"></i><i class="tt-bell r"></i><div class="tt-plate"><span class="tt-num"></span></div></div></div>';
+    clock = el.querySelector(".tt-clock"); inner = el.querySelector(".tt-in"); num = el.querySelector(".tt-num"); ring = el.querySelector(".tt-ring");
+    runs = [[el.querySelector(".tt-half.l .tt-fill"), 1], [el.querySelector(".tt-half.r .tt-fill"), -1], [el.querySelector(".tt-run.l"), 1], [el.querySelector(".tt-run.r"), -1]];
+    say = document.createElement("p"); say.className = "tt-say"; say.setAttribute("role", "status");
+    document.body.appendChild(el); document.body.appendChild(say);
+    window.addEventListener("resize", again); window.addEventListener("orientationchange", again);
+    if (window.visualViewport){ visualViewport.addEventListener("resize", again); visualViewport.addEventListener("scroll", follow); }
+  }
+
+  // ── Where it stands ──
+  // Between what stands left and right in the bar at the top if there is room, else in a strip of its own right under
+  // that bar. With a phone's keyboard up, or a phone on its side, small and inside the bar.
+  function box(e){ var r = e && e.getBoundingClientRect(); return r && r.width > 1 && r.height > 1 ? r : null; }
+  function top(){
+    var W = doc().clientWidth, L = 0, R = W, B = 0, bar = document.getElementById("roundbar"), round = !!box(bar), kids = [];
+    if (!round) bar = document.getElementById("topbar");
+    if (bar && box(bar)) kids = [].slice.call(bar.children);
+    var pill = document.querySelector(".sd-chat-pill"); if (round && pill) kids.push(pill);
+    kids.forEach(function(k){
+      var r = box(k); if (!r) return;
+      if (k.classList.contains("round-label")){ var q = document.createRange(); q.selectNodeContents(k); var x = q.getBoundingClientRect(); if (!x.width) return; r = { left: r.left, right: Math.min(r.right, x.right), top: r.top, bottom: r.bottom, width: x.width }; }
+      else if (r.top > 80) return;   // the chat button at the foot of the page
+      if (r.left + r.width / 2 < W / 2) L = Math.max(L, r.right); else R = Math.min(R, r.left);
+      B = Math.max(B, r.bottom);
+    });
+    return { W: W, L: L, R: R, B: round ? box(bar).bottom : B, round: round };
+  }
+  function place(){
+    if (!el || !o || el.hidden) return;
+    laid = performance.now();
+    var q = top(), H = window.innerHeight, small = doc().classList.contains("kb-open") || H < 430, gap = q.R - q.L, at, x0, x1, y, h, s = el.style;
+    if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .2, q.B / 2 - h * .42); }
+    else if (small){ at = "slim"; h = gap >= 104 ? 38 : 34; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
+    else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .17 + 4; }
+    el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
+    s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttgap", (at === "slim" ? 0 : Math.round(h * 1.24)) + "px");   // the bar ends where the clock begins, also once that has grown
+    make(at === "slim" ? 0 : y + h + 12);
+  }
+  // the room the page makes: only what is missing between the clock and the first thing on the page
+  function make(foot){
+    var root = document.getElementById("stageRoot"), on = !!(o && o.room && root && foot), h = doc();
+    if (!on){ if (h.classList.contains("tt-room")){ h.classList.remove("tt-room"); h.style.removeProperty("--tt-room"); } return; }
+    var had = h.classList.contains("tt-room") ? parseFloat(h.style.getPropertyValue("--tt-room")) || 0 : 0, need = Math.max(0, Math.ceil(foot - (root.getBoundingClientRect().top + window.pageYOffset - had)));
+    if (need !== had || !h.classList.contains("tt-room")){ h.style.setProperty("--tt-room", need + "px"); h.classList.add("tt-room"); }
+  }
+  var laying = 0;
+  function again(){ if (laying || !o) return; laying = requestAnimationFrame(function(){ laying = 0; place(); follow(); }); }
+  // an iPhone slides the page under its keyboard, and what is fixed to the top slides out with it
+  function follow(){ var v = window.visualViewport; if (!el || !v) return; var y = Math.abs(v.scale - 1) < .02 ? Math.round(v.offsetTop) : 0; el.style.transform = y > 0 ? "translateY(" + y + "px)" : ""; }
+
+  // ── The bar: from here to zero in one go, moved by the browser itself ──
+  function burn(){
+    anims.forEach(function(a){ a.cancel(); }); anims = [];
+    var l = Math.max(0, left()), gone = Math.min(100, Math.max(0, 100 - l / Math.max(1000, o.total || l) * 100)), calm = still();
+    runs.forEach(function(r){
+      r[0].style.transform = "translateX(" + (gone * r[1]).toFixed(2) + "%)";
+      if (!calm && r[0].animate) anims.push(r[0].animate([{ transform: "translateX(" + gone * r[1] + "%)" }, { transform: "translateX(" + 100 * r[1] + "%)" }], { duration: Math.max(1, l), fill: "forwards", easing: "linear" }));
+    });
+    lastEnds = performance.now() + l;
+  }
+  function snapShut(){
+    var from = runs.map(function(r){ return getComputedStyle(r[0]).transform; }); anims.forEach(function(a){ a.cancel(); }); anims = [];
+    runs.forEach(function(r, i){ r[0].style.transform = "translateX(" + 100 * r[1] + "%)"; if (!still() && r[0].animate) r[0].animate([{ transform: from[i] }, { transform: "translateX(" + 100 * r[1] + "%)" }], { duration: 240, easing: "cubic-bezier(.5,0,.9,.5)" }); });
+  }
+
+  // ── The number ──
+  function figures(s){
+    var txt = s >= 60 ? Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) : String(s);
+    num.innerHTML = txt.split("").map(function(c){ return c === ":" ? '<b class="c">:</b>' : "<b>" + c + "</b>"; }).join(""); num.classList.toggle("big", s < 60);
+  }
+  function hot(s){ return s <= FINAL ? 3 : s <= LAST ? 2 : s <= WARN && (o.total || 0) >= 45000 ? 1 : 0; }
+  function kick(big){   // the clock is struck
+    if (still() || !inner.animate) return;
+    inner.animate([{ transform: "scale(" + big + ")" }, { transform: "scale(.96)", offset: .55 }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.3,1)" });
+  }
+  function wave(){ if (!still() && ring.animate) ring.animate([{ opacity: .9, transform: "scale(.45)" }, { opacity: 0, transform: "scale(1.25)" }], { duration: 620, easing: "cubic-bezier(.15,.7,.3,1)" }); }
+  function glow(s, hit){
+    if (o.film || s > LAST){ if (edge) edge.style.opacity = 0; return; }
+    if (!edge){ edge = document.createElement("div"); edge.className = "tt-edge"; edge.setAttribute("aria-hidden", "true"); document.body.appendChild(edge); }
+    var k = o.calm ? .5 : .55 + .45 * (LAST - s) / LAST; edge.style.opacity = k;
+    if (hit && !still() && edge.animate) edge.animate([{ opacity: Math.min(1, k + .3) }, { opacity: k }], { duration: 700, easing: "ease-out" });
+  }
+  function tell(k, p){ say.textContent = ""; say.textContent = t(k, p); }
+  function draw(s, hit){
+    var h = hot(s), rose = h > heat && heat >= 0; sec = s; heat = h; figures(s); el.dataset.heat = h;
+    if (still()) burn();
+    glow(s, hit);
+    if (!hit) return;
+    struck.push([s, Math.round(left())]);
+    if (rose && h === 1){ kick(1.5); wave(); tell("tm.left", { n: s }); if (o.mine !== false){ sound("stTock"); setTimeout(function(){ if (o && heat === 1) sound("stTockHi"); }, 320); } }
+    else if (s <= LAST && s > 0){
+      kick(o.calm ? 1.12 : s <= FINAL ? 1.3 : 1.18); if (s === LAST || s <= FINAL) wave(); if (s === LAST) tell("tm.left", { n: s });
+      if (!o.film && o.mine !== false) sound(s <= FINAL ? "stTockHi" : "stTock", s <= FINAL ? {} : { soft: s > 5 });
+    }
+  }
+  function beat(){
+    clearTimeout(tickT); if (!o) return;
+    var l = left(), s = Math.max(0, Math.ceil(l / 1000));
+    // struck at the start of its second; whoever comes in the middle of one sees it without the blow
+    if (s !== sec) draw(s, !document.hidden && sec > s && s * 1000 - l < 300);
+    if (performance.now() - shownAt > 4000 && !document.hidden){ stop(); return; }   // nobody has asked for it for a while: its moment is gone
+    if (performance.now() - laid > 5000 && !o.calm) place();
+    if (l > 0) tickT = setTimeout(beat, Math.max(20, l - (s - 1) * 1000 + 4));
+  }
+
+  function show(opts){
+    if (typeof opts.ends !== "number" || !document.body) return;
+    build(); shownAt = performance.now();
+    var fresh = opts.key !== key || !o;
+    if (fresh && opts.ends - opts.now() <= 0) return;
+    o = opts; if (!fresh && Math.abs(opts.ends - ends) < 40 && Math.abs(performance.now() + opts.ends - opts.now() - lastEnds) < 150){ el.classList.toggle("calm", !!opts.calm); return; }
+    ends = opts.ends;
+    if (fresh){
+      clearTimeout(shutT); key = opts.key; sec = heat = -1; struck = []; el.className = "tt"; el.hidden = false;
+      el.classList.toggle("still", still()); el.classList.toggle("calm", !!opts.calm); place(); follow();
+      if (!still() && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 }), clock.animate && inner.animate([{ transform: "translateY(-60px)" }, { transform: "translateY(4px)", offset: .6 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" });
+      if (opts.start !== false) tell("tm.left", { n: Math.ceil(left() / 1000) });
+    }
+    burn(); beat();
+  }
+  function over(opts){
+    if (!o || (opts && opts.key && opts.key !== key)) return;
+    var early = left() > 700, film = o.film, watch = o.mine === false, text = early ? (opts && opts.text) || t("tm.in") : t("sd.cnTime");
+    clearTimeout(tickT); if (edge) edge.style.opacity = 0;
+    if (document.hidden || (film && !early)){ stop(); return; }
+    snapShut(); sec = -1; el.dataset.heat = 0; el.classList.add(early ? "in" : "up");
+    num.classList.remove("big"); num.innerHTML = (early ? '<span class="tp-ic tp-ic-check"></span>' : "") + "<span></span>"; num.lastChild.textContent = text; say.textContent = text;
+    kick(1.35); wave(); if (!watch || early) sound(early ? "ready" : "stTime");
+    o = null; key = ""; clearTimeout(shutT); shutT = setTimeout(function(){ el.classList.add("gone"); shutT = setTimeout(stop, 220); }, 1150);
+  }
+  function stop(){
+    clearTimeout(tickT); clearTimeout(shutT); o = null; key = ""; sec = heat = -1;
+    if (!el) return;
+    anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; make(0);
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && o){ sec = heat = -1; shownAt = performance.now(); burn(); beat(); } });
+  // how far down it reaches at its biggest, for whoever wants to stay clear of it
+  function foot(){ if (!o || !el || el.hidden) return 0; var h = parseFloat(el.style.getPropertyValue("--tth")) || 0; return Math.ceil(parseFloat(el.style.top) + h * (el.dataset.place === "slim" ? 1 : el.dataset.place === "own" ? 1.31 : 1.5) + 8); }
+  window.TPTimer = { foot: foot, show: show, over: over, stop: stop, on: function(){ return o ? key : ""; }, struck: function(){ return struck.slice(); } };
+  if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(["stTock", "stTockHi", "stTime"]);
+})();
