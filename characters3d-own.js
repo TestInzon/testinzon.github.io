@@ -225,7 +225,8 @@ function materials() {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vGloss;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vGloss = color.a;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vGloss;' + (key === 'glass' ? '' : CLOTH))
         .replace('#include <color_fragment>', key === 'glass' ? '#include <color_fragment>' : `diffuseColor.rgb *= vColor.rgb;
-          if (vGloss < .01) { float fine = smoothstep(1.4, .35, fwidth(vAt.x) * 150. + fwidth(vAt.y) * 150.);
+          float fine = smoothstep(1.4, .35, fwidth(vAt.x) * 150. + fwidth(vAt.y) * 150.); /* before the if, see gDot in characters3d.js */
+          if (vGloss < .01) {
             diffuseColor.rgb *= 1. + .20 * (soft3(vAt * 11.) - .5) + .16 * (soft3(vAt * 34.) - .5) + .17 * fine * (weave3(vAt) - .45); }`)
         .replace('#include <normal_fragment_maps>', key === 'glass' ? '#include <normal_fragment_maps>' : `#include <normal_fragment_maps>
           if (vGloss < .01) { float e = .006; vec3 dent = vec3(soft3((vAt + vec3(e, 0., 0.)) * 16.), soft3((vAt + vec3(0., e, 0.)) * 16.), soft3((vAt + vec3(0., 0., e)) * 16.)) - soft3(vAt * 16.); normal = normalize(normal - normalMatrix * dent * 1.5);
@@ -252,7 +253,7 @@ export function dyeOf(id, look) {
    look.off: 'koala' leaves what it always wears at home; so does a piece on the same place, or one that says so (alone) */
 export const MORE = {};
 let more = null;
-export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=3').then(m => Object.assign(MORE, m.PIECES))) : null;
+export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=4').then(m => Object.assign(MORE, m.PIECES))) : null;
 export function wearing(id, look) {
   const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && MORE[m[1] + '-' + m[2]]; return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
   const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));

@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=7';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=8';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

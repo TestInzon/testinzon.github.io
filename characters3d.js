@@ -6,8 +6,8 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=7';
-import { Coat, HAIR } from './characters3d-fur.js?v=2';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=8';
+import { Coat, HAIR } from './characters3d-fur.js?v=3';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -194,7 +194,10 @@ uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uBrowC, uLine, uInner, uTon
 uniform float uFaceZ, uHasMouth, uSpark, uPhil; uniform vec4 uDye, uDyeH;
 varying vec3 vRest; varying vec4 vMask;
 float cGloss = 0.;
-float aa(float d) { float w = max(fwidth(d), 1e-5); return clamp(.5 - d / w, 0., 1.); }
+/* how wide one dot of the screen is on the face: asked once, before any if. A chip may answer anything to fwidth() where four
+   neighbouring dots don't take the same way through an if: dotted lines on foreheads (seen Dec 26) */
+float gDot = 1.;
+float aa(float d) { return clamp(.5 - d / gDot, 0., 1.); }
 /* the piece that is part of the skin (leaf, flower, scarf) in another colour: its light and dark stay.
    uDyeH: its hue, how far around it, the least colour it has, how bright it is */
 vec3 dyed(vec3 c) {
@@ -205,6 +208,7 @@ vec3 dyed(vec3 c) {
   return mix(c, min(uDye.rgb * dot(c, vec3(.3, .55, .15)) / uDyeH.w, vec3(1.)), k);
 }
 vec3 drawFace(vec3 base) {
+  gDot = max(.6 * (fwidth(vRest.x) + fwidth(vRest.y)), 1e-5);
   if (vMask.r < .5 || vRest.z < uFaceZ) return base;
   vec3 c = base; float sg = vRest.x < 0. ? -1. : 1.;
   vec2 p = vec2(abs(vRest.x), vRest.y);

@@ -59,6 +59,7 @@ export class Coat {
           varying float vLy, vHair; uniform float uFS;
           float h31(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
         .replace('#include <map_fragment>', `
+          vec3 cp = vRest * uFS * vec3(1., .40, 1.); float wide = length(fwidth(cp)); /* asked before any if or discard, see gDot in characters3d.js */
           float keep = vHair;
           if (vMask.r > .5 && vRest.z > uFaceZ) { /* none over the eyes and the mouth, short around them */
             keep *= smoothstep(1.10, 1.32, length((vec2(abs(vRest.x), vRest.y) - uEye.xy) / uEye.zw));
@@ -67,10 +68,10 @@ export class Coat {
               if (uMouthB.w > .01) keep *= smoothstep(1.15, 1.45, length((vec2(vRest.x, vRest.y - uMouth.x) - vec2(0., uMouthC.z)) / (uMouthC.xy * uMouthB.w))); }
           }
           if (keep < .12) discard;
-          vec3 cp = vRest * uFS * vec3(1., .40, 1.), ci = floor(cp), cf = fract(cp) - .5; float rnd = h31(ci), rr = length(cf + (vec3(rnd, fract(rnd * 7.3), fract(rnd * 13.7)) - .5) * .5);
+          vec3 ci = floor(cp), cf = fract(cp) - .5; float rnd = h31(ci), rr = length(cf + (vec3(rnd, fract(rnd * 7.3), fract(rnd * 13.7)) - .5) * .5);
           float edge = .72 * (1. - vLy / ((.45 + .6 * rnd) * keep)) - rr;
           #ifdef ALPHA_TO_COVERAGE
-            float soft = clamp(edge / max(.02, length(fwidth(cp)) * .55) + .5, 0., 1.); if (soft < .04) discard;
+            float soft = clamp(edge / max(.02, wide * .55) + .5, 0., 1.); if (soft < .04) discard;
           #else
             if (edge < 0.) discard;
           #endif

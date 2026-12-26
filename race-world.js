@@ -15,7 +15,7 @@
      tufts(list, dark)  standing wheat that sways: [x, y, z, size, turn]
    Everything that moves is a function of the time it is given. */
 import { THREE, clamp, lerp } from './podium3d-kit.js?v=2';
-import { airy } from './race-air.js?v=2.482.0';
+import { airy } from './race-air.js?v=2.483.0';
 
 const HERE = new URL('./assets/worlds/', import.meta.url).href, V = new URL(import.meta.url).search, SQUEEZED = typeof DecompressionStream === 'function';
 const read = name => window.TPWorldFile ? window.TPWorldFile(name) : fetch(HERE + name + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(name + ' ' + r.status)));
@@ -120,7 +120,8 @@ function nightly() { const m = new THREE.MeshLambertMaterial({ vertexColors: tru
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec3 vOut; varying float vWho;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vOut = normal; vWho = 0.0;\n#ifdef USE_INSTANCING\nvWho = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec3 vOut; varying float vWho;\nfloat h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + vWho * 71.0) * 43758.5453); }').replace('#include <color_fragment>', `#include <color_fragment>
       vec3 base = diffuseColor.rgb; float lum = max(base.r, max(base.g, base.b)), wall = step(abs(vOut.y), 0.35) * step(lum, 0.115) * step(base.r * 1.6, base.b); vec3 shine = base * smoothstep(0.42, 0.8, lum) * 0.95;
-      if (wall > 0.5) { vec2 t = normalize(vec2(vOut.z, -vOut.x) + 1e-5), q = vec2(dot(vAt.xz, t), vAt.y) / vec2(0.78, 0.86); vec2 c = floor(q), f = fract(q), w = fwidth(q); float r = h2(c), row = h2(vec2(floor(vWho * 90.0), c.y)), on = step(0.56 - 0.34 * step(0.86, row), r) * step(0.1, vAt.y);
+      vec2 t = normalize(vec2(vOut.z, -vOut.x) + 1e-5), q = vec2(dot(vAt.xz, t), vAt.y) / vec2(0.78, 0.86), w = fwidth(q); // before the if: inside it a chip may answer anything
+      if (wall > 0.5) { vec2 c = floor(q), f = fract(q); float r = h2(c), row = h2(vec2(floor(vWho * 90.0), c.y)), on = step(0.56 - 0.34 * step(0.86, row), r) * step(0.1, vAt.y);
         float pane = smoothstep(0.14 - w.x, 0.14 + w.x, f.x) * smoothstep(0.86 + w.x, 0.86 - w.x, f.x) * smoothstep(0.24 - w.y, 0.24 + w.y, f.y) * smoothstep(0.8 + w.y, 0.8 - w.y, f.y); float k = h2(c + 40.0); vec3 lamp = k < 0.42 ? vec3(1.0, 0.72, 0.34) : k < 0.72 ? vec3(1.0, 0.85, 0.58) : k < 0.9 ? vec3(0.5, 0.78, 1.0) : vec3(1.0, 0.5, 0.72); lamp *= 0.55 + 0.45 * h2(c + 9.0);
         float blur_ = smoothstep(0.35, 1.0, max(w.x, w.y)); shine += mix(lamp * on * pane, vec3(0.21, 0.145, 0.115) * (0.35 + 1.1 * h2(floor(q / vec2(3.0, 2.0)) + 3.0)) * (1.0 - 0.6 * smoothstep(4.0, 9.0, max(w.x, w.y))), blur_); diffuseColor.rgb = mix(base * (0.8 + 0.5 * pane), base, blur_); }
       totalEmissiveRadiance += shine;`); };

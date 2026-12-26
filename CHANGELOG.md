@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.483.0] — 2026-12-26 AEDT — No more dotted lines on faces
+
+- **Asked by:** the owner's picture of Impostor's clues, 26 Dec 2026: thin
+  dotted lines ran down Sunny's forehead and across the orange face beside.
+- 🐛 Eyes, brows and mouth are drawn by the graphics chip. How wide a line may
+  be was asked in the middle of that work, where some chips answer anything.
+  It is now asked once, before, for all ten characters.
+- 🐛 The same mended in the short fur, the weave of the accessories and the
+  windows of the night city.
+- 🐛 An accessory somebody in the room wears is fetched in the lobby; now and
+  then it came only once a match had started.
+- No Firebase change. Revert point: v2.482.0.
+- **Checks:** check-v24830 (every shader of the site). Our own computer never
+  showed the lines, so the owner's screen has the last word.
+
 ## 🐛 [2.482.0] — 2026-12-26 AEDT — A closed game says goodbye once, and leaves no code behind
 
 - **Seen in the pictures of v2.467.0:** after the host closed a game in Impostor, "Grace
