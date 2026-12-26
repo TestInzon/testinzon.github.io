@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.567.0] — 2026-12-27 AEDT — Bots on the stand: they choose, speak and leave a note that fits
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js, tests/check-v2-bot-roles.js, tests/check-v2-bot-talk.js.
+
+- **A note at night no longer spoils the next day.** When a bot was taken out at night, writing its last note made every bot settle its suspicion for the new day before anybody had given a clue. On those days civilian bots pointed at an impostor 55 times in 100 instead of 68; now 67 (2,500 pretend rounds).
+- **Send away or Stay fits.** A bot now chooses as the rounds were measured with, and never against what it has said it saw. A Watchman's bot no longer sends away somebody it knows is innocent (it did 3 times in 10).
+- **Whoever stands there only speaks for itself.** The accused bot could answer a question with "let's hear it out first". Now another bot asks for silence, a person who stands there hears "go on, we're listening", and while everybody chooses the bots say something that fits that moment.
+- A bot always leaves a last note, with three more kind lines, and never one about somebody who is already out. EN and KO.
+- **RULE:** nothing may think for a new day (think, minds) before its clues are open. In the check.
+
 ## 🧪 [2.566.0] — 2026-12-27 AEDT — A sleeping worker, and the switch that takes it off again
 
 - **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of
