@@ -10,7 +10,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.450.0';
+import { model } from './models3d.js?v=2.451.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
@@ -87,7 +87,7 @@ export async function open(canvas, o) {
     if (!o.calm) room.live(now); who.lookAt(C.position); who.update(dt, now); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
   }
   let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
-  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14)) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; at += dt; step(dt, at); draw(); };
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14) || window.TPGL.awake && !window.TPGL.awake(R)) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; at += dt; step(dt, at); draw(); };
   /* a finger turns the plate; a tap on the character gets a wave */
   const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const down = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };

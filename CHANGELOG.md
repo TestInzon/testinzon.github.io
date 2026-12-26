@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.451.0] — 2026-12-26 AEDT — A graphics chip that stops answering is left alone
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to v2.424.0 (Impostor's lobby frozen on the owner's phone); tests/frozen.mjs still failed now and then. **Files:** app-common.js, impostor-3d/game.js, podium3d-scene.js, stamp-cine3d.js, race3d.js, race-fly.js, house3d.js, tests/frozen.mjs, tests/check-v2-frozen.js. No Firebase change.
+
+- 🐛 **A third way to freeze:** when a phone's graphics chip hung, the film in the lobby went on giving it pictures to draw (6,242 orders in 9 seconds in our test). They pile up, and once the pile is full the whole page stands still.
+- **Now** every running 3D scene asks first whether the chip has done what it was given a quarter of a second ago (`TPGL.awake`). If not, that picture is left out, and the scene goes on by itself once the chip answers: Impostor's film, the podium, Stamp the Word's hall, the race, its preview, My house.
+- 🧪 **The check** now goes through the three places with a fire, one a round, where the now-and-then failures came from (cured in v2.448.0), and fails if a hanging chip is given anything more, or if the film needs new instructions while it runs.
+- ⚠️ Not tried: a real phone.
 ## 🚀 [2.450.0] — 2026-12-26 AEDT — The Blossom valley on its earth path, with the whole valley around it
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("they can ride on the ground itself based on the theme", "this is a whole world somehow", "cherry blossom petals flying across the screen"; yes to the other five on 26 Dec). **Files:** race-tracks/blossom.js, race-road.js, race-world.js, race-fly.js, assets/worlds/blossom*, assets/worlds/kit-blossom*, assets/tracks/blossom*. No Firebase change.

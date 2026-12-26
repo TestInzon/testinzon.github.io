@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.450.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.450.0';
-import { loadWorld, wind } from './race-world.js?v=2.450.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.451.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.451.0';
+import { loadWorld, wind } from './race-world.js?v=2.451.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -189,6 +189,7 @@ export function makeFilm(S) {
     if (!on) return; ask = requestAnimationFrame(loop);
     if (document.hidden || !on.box.offsetParent && getComputedStyle(on.box).position !== 'fixed' || (on.awake && !on.awake())) { on.last = 0; return; }
     if (S.busy()) { hold(); return; } if (!S.cars().length) return;
+    if (window.TPGL.awake && !window.TPGL.awake(S.renderer)) return;   // the chip is behind, or hangs: nothing more for it until it answers
     if (!on.taken) { take(); if (on.i >= 0 && !on.left) film.t = 1e9; }
     if (on.last && now - on.last < 31) return; const real = on.last ? now - on.last : 33, dt = Math.min(0.1, real / 1000); on.last = now;
     let i = on.i; film.t += dt; if (on.left) { const [q, t] = shotAt(); film.t = t; i = q; } else if (i < 0 || film.t >= film.shot.T) { i = on.i + 1; film.t = 0; }

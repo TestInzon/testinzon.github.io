@@ -42,7 +42,7 @@ function ssSet(key, value){
    clears its own things away (dispose) and hands the renderer back. Nothing on the site
    may throw a place away (tests/check-v2-frozen.js). */
 window.TPGL = (function(){
-  const kept = {};
+  const kept = {}, marks = new WeakMap();
   let can = null, strict = null;
   function lost(r){ try { return r.getContext().isContextLost(); } catch(e){ return true; } }
   function probe(o){ try { const c = document.createElement("canvas"); c.width = c.height = 1; return !!(c.getContext("webgl2", o) || c.getContext("webgl", o)); } catch(e){ return false; } }
@@ -70,6 +70,18 @@ window.TPGL = (function(){
         if (!all && performance.now() < end){ setTimeout(look, 50); return; }
         marks.forEach(function(m){ try { m[0].deleteSync(m[1]); } catch(e){} }); go(all);
       })(); });
+    },
+    // Before every picture of a running scene (v2.451.0): has the chip done what it was given a quarter of a second
+    // ago? false = leave this picture out. A chip that hangs is then given nothing more: every order it can't take
+    // piles up, and once the pile is full, or a picture asks it something, the page would stand still, for good.
+    awake: function(r){
+      try {
+        const gl = r.getContext(), m = marks.get(r); if (!gl.fenceSync || gl.isContextLost()) return true;
+        if (m && gl.getSyncParameter(m.s, gl.SYNC_STATUS) !== gl.SIGNALED) return performance.now() - m.at < 250;
+        if (m) gl.deleteSync(m.s);
+        marks.set(r, { s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), at: performance.now() }); gl.flush();
+      } catch(e){}
+      return true;
     },
     // another size, only when it is another one: that waits for the chip too
     size: function(r, w, h, px){

@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.450.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.450.0';
-import { fit, model } from './models3d.js?v=2.450.0';
-import { makeRoad, bump } from './race-road.js?v=2.450.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.450.0';
+import { loadCharacter } from './characters3d.js?v=2.451.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.451.0';
+import { fit, model } from './models3d.js?v=2.451.0';
+import { makeRoad, bump } from './race-road.js?v=2.451.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.451.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1376,7 +1376,7 @@ function startGrid(o) {
       const dr = clamp((e - sweep * 0.55) / 480, 0, 1), up = G0.go ? clamp((now - G0.go - 120) / 300, 0, 1) : 0; hangLamps(W, H, o.lights(), CALM ? 0 : Math.pow(1 - dr, 3) + up * up);
       for (const c of byId.values()) c.update(dt, now / 1000);
       line.place.update(now / 1000, { e, joy: G0.go ? 1 : 0.55, won: false, calm: CALM }); updateSmoke(dt); updateMarks(dt);
-      renderer.render(line.scene, gcam);
+      if (awake()) renderer.render(line.scene, gcam);
     }
     if (!CALM || !G0.once) requestAnimationFrame(draw); G0.once = true;
   };
@@ -1453,14 +1453,15 @@ let last = 0, frames = 0, crawl = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 const clock = () => ((typeof mpServerNow === 'function' && mpServerNow()) || Date.now()) / 1000 % 3600;
 let nowMood = { joy: 0.35, calm: 0 };
 function mood() { let me = null, top = 0; for (const c of byId.values()) { top = Math.max(top, c.p); if (c.me) me = c; } nowMood.joy = top >= 1 ? 1 : 0.35 + top * 0.3; const near = me && me.p < 1 ? THREE.MathUtils.smoothstep(me.p, 0.8, 0.9) : 0; nowMood.calm += (near - nowMood.calm) * 0.03; return nowMood; }
+/* a chip that is behind, or hangs, is given nothing more until it answers (TPGL, app-common.js) */
+const awake = () => !window.TPGL.awake || window.TPGL.awake(renderer);
 function loop(now) {
   if (!running) return;
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; const t = now / 1000;
   for (const c of byId.values()) c.update(dt, t);
   road.tick(CALM ? 1 : clock(), mood()); updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
-  renderer.render(scene, camera);
-  frames++; fpsT += dt;
+  if (awake()) { renderer.render(scene, camera); frames++; } fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
     if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }

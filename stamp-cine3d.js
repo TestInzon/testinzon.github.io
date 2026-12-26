@@ -254,7 +254,7 @@ export async function make(o) {
     for (let i = 0; i < CN; i++) { const s0 = i % 3 === 0 ? 0 : (E.blow - E.up) / 1000, u = s - s0 - rnd(i + 5) * 0.12, side = i % 2 ? 1 : -1, w = 1 - Math.exp(-2.6 * Math.max(0, u)); D.position.set(side * (tall ? 4.6 : 8.2) - side * w * (1 + rnd(i) * (tall ? 7 : 13)), 1.6 + w * (4.6 + rnd(i + 11) * 5) - 1.15 * u * u - 0.4 * u + Math.sin(u * 5 + i) * 0.1, lerp(-6, 4.5, rnd(i + 23)) + Math.sin(u * 3 + i) * 0.25); D.rotation.set(u * (5 + i % 5), u * 3 + i, u * (3 + i % 4)); D.scale.setScalar(u > 0 && D.position.y > 0 ? Math.max(0.0001, (0.8 + rnd(i + 2) * 0.7) * clear(D.position)) : 0.0001); D.updateMatrix(); conf.setMatrixAt(i, D.matrix); } conf.instanceMatrix.needsUpdate = true; }
   /* here: the players still in the room; whoever has left keeps a seat, but not a name */
   function finale(e, still, here, words = 0.17) {
-    if (dead) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
+    if (dead || !still && asleep()) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
     if (cut !== spot) { spot = cut; if (cut !== 'z') for (const a of actors) a.fresh = true; } if (here) tab.plates.forEach((p, i) => { p.visible = !actors[i].s.name || here.includes(actors[i].s.id); });
     stage.visible = true; const hit = crowned(e); endCam(e, words); cam.updateMatrixWorld(); for (const a of actors) joy(a, e, t, dt);
     tab.marks(i => e / 1000 - strike(i), e >= E.up ? i => hands[i] : null); toss(e); room.update(t, { hit: hit + (e >= E.blow ? 0.25 : 0) }); pet.tick(t, eye); glass.draw(inn, cam, look); L1.set(0, 0, 0);
@@ -262,9 +262,10 @@ export async function make(o) {
   /* the hall as it was before the test, for the next match */
   function reset() { cam.updateProjectionMatrix(); crown.visible = conf.visible = false; tab.plates.forEach(p => { p.visible = true; }); was = null; spot = ''; }
 
+  const asleep = () => { const P = window.TPGL; return !!(P && P.awake) && !P.awake(gl); };   // the chip is behind, or hangs: nothing more for it until it answers
   let was = null, spot = '';
   function draw(e, still, clean) {   // clean: the hall without the stamp and its numbers, for the still pictures
-    if (dead) return; e = Math.min(e, T.end); const t = 40 + e / 1000, dt = was === null || still ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
+    if (dead || !still && asleep()) return; e = Math.min(e, T.end); const t = 40 + e / 1000, dt = was === null || still ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
     if (e < T.hall) { if (!out) return; outside(e); cam.updateMatrixWorld(); mt.tick(t, { eye, doors: ease(seg(e, T.door + 60, T.door + 620)) }); mt.twin(cam, 1 - ease(seg(e, 1900, T.river))); glass.draw(out, cam, look); return; }
     const cut = e < T.desk ? 'a' : e < T.count ? 'b' : 'c'; if (cut !== spot) { if (spot && 'xyz'.includes(spot)) reset(); spot = cut; for (const a of actors) a.fresh = a.fresh || cut !== 'c'; }
     const hit = blow(e); stage.visible = !clean; inside(e); cam.updateMatrixWorld(); for (const a of actors) act(a, e, t, dt);

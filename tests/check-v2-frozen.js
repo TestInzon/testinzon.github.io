@@ -25,7 +25,7 @@ check("a picture the device took away is made again twice, not for ever; a fault
 // ── TPGL with a pretend three.js ──
 const A = read("app-common.js"), from = A.indexOf("window.TPGL = (function(){"), code = A.slice(from, A.indexOf("\n})();", from) + 6);
 let asked = 0, webgl = o => ({}); const canvas = () => ({ dataset: {}, width: 0, height: 0, gone: 0, remove(){ this.gone++; }, getContext(k, o){ asked++; return webgl(o); } });
-const box = { window: {}, document: { createElement: canvas }, Math }; vm.runInNewContext(code, box); const T = box.window.TPGL;
+const box = { window: {}, document: { createElement: canvas }, Math, WeakMap }; vm.runInNewContext(code, box); const T = box.window.TPGL;
 let made = 0, sizes = 0; const make = c => { made++; const r = { domElement: c, debug: {}, dead: false, renderLists: { dispose(){} }, setRenderTarget(){}, setScissorTest(){}, getContext: () => ({ isContextLost: () => r.dead }), setDrawingBufferSize(w, h, p){ sizes++; c.width = Math.floor(w * p); c.height = Math.floor(h * p); } }; return r; };
 const a = T.renderer("podium", make), film = T.renderer("film", make);
 check("each kind of scene has its own, and shader errors aren't asked for", made === 2 && a !== film && a.debug.checkShaderErrors === false);
@@ -34,5 +34,13 @@ const second = T.renderer("podium", make); check("two of a kind at once: the sec
 T.free(a); a.dead = true; check("one the device took away isn't lent again", T.renderer("podium", make) !== a);
 sizes = 0; T.size(film, 300, 200, 2); T.size(film, 300, 200, 2); check("the same size isn't set twice", sizes === 1); T.size(film, 300, 220, 2); check("another one is", sizes === 2 && film.domElement.height === 440);
 asked = 0; const yes = T.can(true) && T.can() && T.can(true); check("with a chip of its own: asked once", yes && asked === 1, String(asked));
-const box2 = { window: {}, document: { createElement: canvas }, Math }; webgl = o => o ? null : {}; vm.runInNewContext(code, box2); check("drawn by the processor: 3D, but not on its own chip", box2.window.TPGL.can(true) === false && box2.window.TPGL.can() === true);
+const box2 = { window: {}, document: { createElement: canvas }, Math, WeakMap }; webgl = o => o ? null : {}; vm.runInNewContext(code, box2); check("drawn by the processor: 3D, but not on its own chip", box2.window.TPGL.can(true) === false && box2.window.TPGL.can() === true);
+// ── v2.451.0: a chip that hangs is given nothing more ──
+{ let now = 0, done = false, laid = 0, cut = 0; const gl = { SYNC_STATUS: 1, SIGNALED: 2, SYNC_GPU_COMMANDS_COMPLETE: 3, isContextLost: () => false, fenceSync: () => { laid++; return {}; }, getSyncParameter: () => done ? 2 : 0, deleteSync(){ cut++; }, flush(){} }, r = { getContext: () => gl };
+  const b = { window: {}, document: { createElement: canvas }, Math, WeakMap, performance: { now: () => now } }; vm.runInNewContext(code, b); const W = b.window.TPGL.awake;
+  const first = W(r); now = 200; const busy = W(r); now = 300; const hung = W(r); now = 1e6; const still = W(r); done = true; const back = W(r);
+  check("a chip a quarter of a second behind gets no more pictures; once it answers, it does", first && busy && !hung && !still && back && laid === 2 && cut === 1, [first, busy, hung, still, back, laid, cut].join());
+  check("without such a question (an old browser) every picture is drawn", W({ getContext: () => ({}) }) === true); }
+const loops = ["impostor-3d/game.js", "podium3d-scene.js", "stamp-cine3d.js", "race3d.js", "race-fly.js", "house3d.js"], deaf = loops.filter(f => !/(TPGL|P)\.awake\(/.test(bare(read(f))));
+check("every 3D scene that runs asks first whether the chip still answers", !deaf.length, deaf.join());
 console.log((fail ? "FAILED " : "OK ") + "check-v2-frozen: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

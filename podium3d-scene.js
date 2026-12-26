@@ -262,7 +262,7 @@ export async function make(o) {
     confetti(calm ? 0 : (e - first - LAND) / 1000);
     if (dropN) { const f = actors.filter(a => a.kind === 'dolphin' && a.sp.place === 1)[0], v = f && f.u !== undefined && e > first + LAND && e < oneAt ? f.u % 4 : 9, u = v - 1.05; drops.visible = u > 0 && u < 0.8; if (drops.visible) { for (let i = 0; i < dropN; i++) { const q = i / dropN * TAU; dm.position.set(f.sp.x + Math.cos(q) * u * (1.6 + rnd(i) * 1.6), f.sp.y + 0.15 + u * (3.4 + rnd(i + 4) * 2) - u * u * 7.5, f.sp.z + Math.sin(q) * u * 1.8); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1.3 - u); dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); } dm.scale.setScalar(1); drops.instanceMatrix.needsUpdate = true; } }
     place.update(T, { e, joy, won, calm, cam });
-    gl.render(scene, cam);
+    if (!window.TPGL.awake || window.TPGL.awake(gl)) gl.render(scene, cam);   // a chip that hangs is given nothing more
   }
   function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); }
   /* where a person's name goes on the screen: just over their head */

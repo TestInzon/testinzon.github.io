@@ -129,6 +129,7 @@ function tick(ts) {
   if (document.hidden || !(inFull || (seen && !win.hidden))) { warm = 0; return; }
   if (level === STILLS) { if (ts - lastDraw > 160) { lastDraw = ts; draw(ts); } return; }
   const gap = inFull ? 15 : 31; if (ts - lastDraw < gap) return;
+  if (window.TPGL.awake && !window.TPGL.awake(keep)) return; // the chip is behind, or hangs: nothing more for it until it answers
   // does the device keep up? judged over 2.5 seconds, after a second to settle
   if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
   lastDraw = ts; draw(ts);
