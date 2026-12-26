@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.492.0] — 2026-12-26 AEDT — The race track is always there before the match begins
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Files:** ahead.js, tests/check-v24650-depth.js. No Firebase change.
+
+- **The fault:** the voted track's land came with the 3D race's own preparations. On a busy device those could still be waiting as the host pressed Start, so a part of the track (10 to 209 KB) was fetched in the middle of the opening. Seen now and then in our check of downloads.
+- **Now:** once the lobby is quiet, the track's land is fetched with its sounds and pictures. A device that doesn't draw the race in 3D fetches nothing more than before.
+
 ## 🐛 [2.491.0] — 2026-12-26 AEDT — The little card on Impostor's button is drawn the same on every screen
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-ui.css, tests/check-v2-surface.js. No Firebase change.

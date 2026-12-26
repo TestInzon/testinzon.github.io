@@ -30,5 +30,6 @@ const LIST = ["circuit", "mountain", "outback", "beach", "harvest", "city", "blo
   check("small devices do without the lens, wide views stay sharp", /if \(!plain && W\.whole && q && !lite\(\) && !q\.whole && !q\.air\)/.test(fly));
   check("a slow device gives up the lens first", /if \(glass && !plain\) plain = true; else if \(ease > 0\.7\)/.test(fly));
   check("the lens goes with the film", /if \(glass\) \{ glass\.dispose\(\); glass = null; \}/.test(fly));
+  const ahead = read("ahead.js"); check("the track's own world is fetched while the lobby is quiet, not as the match begins", /add\(function\(\)\{ return ground\(track\); \}\)/.test(ahead) && /R\.want\(id, k\.from, k\.to\)/.test(ahead));
   console.log(`check-v24650-depth: ${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
 })();

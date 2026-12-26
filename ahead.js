@@ -189,9 +189,11 @@
   /* somebody here wears an accessory of the other thirteen: the file they are in, before the match (its address: characters3d-own.js) */
   function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=4"]); }); }
   function faces(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].avatarId; }); }
+  /* the track's own world, where the race is drawn in 3D: on a busy device the race asked for it only as the match began */
+  function ground(id){ var R = window.Race3D, k = window.RaceTrack && RaceTrack.now(); return R && R.ok && R.want && k && k.id === id ? Promise.resolve(R.want(id, k.from, k.to)).then(function(){ return []; }) : []; }
   function typed(of){   // Fast & Victorious, Stamp the Word
     var room = roomNow(), track = window.RaceTrack ? RaceTrack.now().id : "";
-    if (track && window.RacePlaces && (room || !mpState.enabled)) once("place " + track, function(){ var n = RaceTrack.needs(track); clips(n.clips); RacePlaces.ready(track); add(n.pics); if (window.TPMusic) ["play", "last"].forEach(function(s){ TPMusic.ready(of, s, track); }); });
+    if (track && window.RacePlaces && (room || !mpState.enabled)) once("place " + track, function(){ var n = RaceTrack.needs(track); clips(n.clips); RacePlaces.ready(track); add(n.pics); add(function(){ return ground(track); }); if (window.TPMusic) ["play", "last"].forEach(function(s){ TPMusic.ready(of, s, track); }); });
     once("letters " + ["versionSel", "chapterSel", "endChapterSel", "fromSel", "toSel"].map(function(i){ return (document.getElementById(i) || {}).value; }), function(){
       var text = (getPassage().verses || []).map(function(v){ return v[1]; }).join(""), bold = document.querySelector("h1,h2,b,strong");
       if (text.length < 9000) letters([[text, document.body], [text, bold]]); });
