@@ -201,6 +201,8 @@ function stateOf(id, p, done){
      thinking it over. A bot has no hands to watch: its line comes and goes
      like anybody's (that it is a bot is said beside its name, v2.361.0). */
   if (page.turn && page.turn(room(), id)) return p.isBot ? botHand(id, now) : v.typing ? "type" : "think";
+  /* A bot that is about to answer in Impostor's chat (impostor-talk.js): how long it types stands where a person's place would. */
+  if (p.isBot) return v.spot === "ch" && v.typing && now - s.at < v.x * 100 ? "chat" : "";
   if (v.spot && now - s.at < 20000){
     if (v.typing && v.spot === "ch") return "chat";
     var sp = page.spots.filter(function(q){ return q.key === v.spot || (q.each && v.spot.indexOf(q.key) === 0); })[0];
@@ -312,7 +314,7 @@ function says(){
   var r = room(), z = zone(), pl = (r && r.players) || {}, me = page && page.me();
   document.querySelectorAll("[data-lv-say]").forEach(function(el){
     var id = el.getAttribute("data-lv-say"), p = pl[id];
-    var st = z === "off" || !p || id === me || p.heldOut || quiet(r, id) || (p.isBot && z !== "play" && !(page.turn && page.turn(r, id))) ? "" : stateOf(id, p, page.done && page.done(r, id));
+    var st = z === "off" || !p || id === me || p.heldOut || quiet(r, id) ? "" : stateOf(id, p, page.done && page.done(r, id));
     if (st === "off") st = "";   /* the seat says so itself */
     var kind = st.replace(/\d+$/, "").replace(/^at:.*/, "at"), txt = words(st);
     if (el.textContent !== txt) el.textContent = txt;

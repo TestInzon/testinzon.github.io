@@ -75,7 +75,7 @@ const bride = G.impBankEntry(G.BANK, "Bridegroom"), echo = [];
 check("no bot repeats a word from an earlier clue" + (echo.length ? " (" + echo[0] + ")" : ""), !echo.length);
 check("the same in Korean, whatever its ending", G.impFreshClues([{ t: "a", k: "혼인 잔치" }, { t: "b", k: "기다림" }], [{ text: "혼인을 기다린 사람들" }]).every(c => c.k !== "혼인 잔치"));
 check("with nothing fresh left it still gives a clue", G.impFreshClues([{ t: "wedding", k: "" }], ["a wedding"]).length === 1);
-const react = vm.runInNewContext(html.slice(html.indexOf("function impImpostorIds("), html.indexOf("// Is the round over")) + "(" + html.slice(html.indexOf("function impBotReactLines("), html.indexOf("function impBotDebateLines(")) + ")");
+const react = vm.runInNewContext(html.slice(html.indexOf("function impImpostorIds("), html.indexOf("// Is the round over")) + "(" + html.slice(html.indexOf("function impBotReactLines("), html.indexOf("function impBotReactions(")) + ")");
 const caughtR = { impostorId: "b1", caught: true, stealSuccess: true };
 check("the impostor never says they had no idea or knew it", !["imp.botReact1", "imp.botReact5"].some(k => react("b1", caughtR, {}).includes(k) || react("b1", { impostorId: "b1", caught: false }, {}).includes(k)));
 check("only a bot that voted right says it knew", react("b2", caughtR, { b2: "b1" }).includes("imp.botReact1") && !react("b2", caughtR, { b2: "me" }).includes("imp.botReact1"));

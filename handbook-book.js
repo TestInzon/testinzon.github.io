@@ -140,6 +140,7 @@ var PARTS = [
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["user", ["When you're alone", "혼자일 때"], ["Add up to {room.bots} bots in Stamp and Fast & Victorious, without a room.", "말씀 도장과 빠른 승리에서는 방을 만들지 않고도 봇을 {room.bots}명까지 넣을 수 있어요."]],
         ["users", ["In a room", "방에서"], ["The host or a co-host adds them. In Impostor they can fill up a small group: a round needs {imp.min} players.", "호스트나 공동 호스트가 넣어요. 임포스터는 {imp.min}명부터라서 사람이 적을 때 도움이 돼요."]],
+        ["chat", ["They talk in Impostor", "임포스터에서는 말도 해요"], ["Ask a bot about its clue, or say whom you suspect, and it answers from what was said in the round. No bot ever says the word.", "봇에게 단서를 물어보거나 누가 의심스러운지 말하면, 그 라운드에서 나온 말로 대답해요. 봇은 단어를 절대 말하지 않아요."]],
         ["check", ["They play by the same rules", "규칙은 똑같아요"], ["They count as players, but not as people when shells are given out.", "플레이어로는 세지만, 조가비를 줄 때 사람 수에는 들어가지 않아요."]] ] }
     ] },
   { id: "review", icon: "calendar", name: ["Reviews and study plan", "복습과 공부 계획"], go: "review.html", there: ["Reviews", "복습"],

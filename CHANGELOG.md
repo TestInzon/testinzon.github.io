@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.516.0] — 2026-12-26 AEDT — Impostor's bots answer the chat
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "should we let bots to respond to the chat in impostor, responses depend on what was said in the chat". **Files:** impostor-ears.js and impostor-talk.js (new), impostor.html, impostor-cine.js, live.js, leave-seat.js, homescreen.js, app-common.js, handbook-book.js, tests/check-v2-bot-talk.js, tests/impostor-lines.json, tests/check-v24010.js, check-v21420.js, check-v2940.js. No Firebase change, no AI service.
+
+- **A bot answers what was said.** It understands being named, accused or trusted, "why?", "what does your clue mean?", "who do you suspect?", votes, and small talk, in English and Korean, typos and slang included. What it doesn't understand it leaves alone.
+- **Its answers come from the round:** the clues on the table, the votes so far, who said nothing. It keeps to one story, may be won over by a good point, and votes for whom it blamed. 257 lines in both languages; every reader sees them in their own, quoted clues too. None comes twice in a round.
+- **It feels like people:** one or two answer, after a pause as long as the typing would take, and "typing in chat…" stands beside the name meanwhile. Easy, medium and hard have their own voice. Bots stay out of talk between friends, and a debate holds at most 14 of their lines.
+- **In clues, votes, the last guess and at night** (the chat is open all round since v2.509.0) a bot only answers whoever speaks to it, and says nothing about who it could be. Someone silenced or out says nothing.
+- **Nothing gives an impostor bot away.** Who answers, how soon and with what kind of line is decided by code that doesn't know the parts; the one function that does is think() in impostor-talk.js. An impostor bot goes by the word that the shown clues point at, never by the real one.
+- **Repeating doesn't help:** the same person blaming the same player again adds nothing.
+- **Costs:** only the host's page works it out, 0.2 ms a line. Two small writes per answer: the typing sign and the line.
+- **Checks:** tests/check-v2-bot-talk.js plays whole rounds with the page's own code and counts impostor and civilian bots apart. In 15,000 debates both were answered for equally often and equally fast, and the word never slipped. tests/impostor-lines.json: 1,350 lines, written for this and not by real players; of 260 kept back until the end, 208 were understood (80%).
+
 ## ✨ [2.515.0] — 26 December 2026 — Impostor is won together
 
 ### No points, for nobody (the owner: "there are no points between civilians, it's a game where either the impostors win or the civilians win")

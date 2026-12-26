@@ -114,7 +114,7 @@ check("Impostor: a person who is the impostor is found by Easy bots least, by Ha
 check("Impostor: with bots at every other seat both sides win about as often, at every level, now that the last guess decides (" + say("won") + ")", imp.every(o => o.won >= 28 && o.won <= 60));
 check("Impostor: an honest person in their own words is rarely blamed (" + say("blamed") + ")", imp.every(o => o.blamed <= 33));
 // nothing a bot does in the talk depends on its side but whom it names
-const lines = from(im, "impBotDebateLines");
-check("Impostor: bots speak and doubt as often on either side", /const talk = IMP_BOT_TALK\[diff\]/.test(lines) && /chance = talk\.speaks/.test(lines) && !/chance = 0/.test(lines) && (lines.match(/IMP_BOT_SUSPECT/g) || []).length === 1);
+const talks = read("impostor-talk.js"), lines = from(talks, "open");
+check("Impostor: bots speak and doubt as often on either side (every word they say: check-v2-bot-talk.js)", /talk\[\(room\.players\[pid\] \|\| \{\}\)\.difficulty\] \|\| talk\.medium\)\.speaks/.test(lines) && /talk\[M\.level\] \|\| talk\.medium\)\.doubts/.test(lines) && !/impostor/i.test(lines) && /ImpTalk\.open\(room, IMP_BOT_TALK\)/.test(im));
 check("Impostor: a bot impostor still gets the topic's words only", /impMakeImpostorBrain\(\{ entries: entries \}, difficulty, Math\.random\)/.test(im));
 console.log("check-v24010: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

@@ -674,7 +674,7 @@
   // Someone else's new message, not the history.
   function chat(msgs){
     const at = impServerNow() || Date.now();
-    if (msgs.some(function(m){ return !m.event && m.from !== impState.playerId && typeof m.at === "number" && at - m.at < 6000; })) sfx(msgs.some(function(m){ return m.key === "imp.qSuspect" || /^imp\.botSuspect/.test(m.key || ""); }) ? "sus" : "chat");
+    if (msgs.some(function(m){ return !m.event && m.from !== impState.playerId && typeof m.at === "number" && at - m.at < 6000; })) sfx(msgs.some(function(m){ return m.key === "imp.qSuspect" || ImpTalk.blames(m.key); }) ? "sus" : "chat");
   }
   // A clue goes up: the page has drawn it, this gives it its sound.
   function clue(pid, n, total){
