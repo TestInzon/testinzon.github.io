@@ -50,7 +50,7 @@ for (const [f, src] of [["impostor.html", html], ["impostor-rounds.js", rounds],
   c.impNightPick("a"); const kept = c.impState.nightPick.pid; c.impNightPick("b");
   check("the other impostor can be pressed, is answered in words, and is never picked", kept === "a" && c.impState.nightPick.pid === "a" && c.impState.nightMate === "1.1" && drawn.length === 2 && sent.filter(x => x === "b").length === 0, [c.impState.nightPick, sent]);
   c.impNightPick("c"); check("then somebody else can be", c.impState.nightPick.pid === "c" && !c.impState.nightMate); }
-const night = fn(html, "impRenderNight"); check("one heading at night, and one line that counts", /: "imp\.nightAsk"\)/.test(night) && !/nightAskImp/.test(html + app) && /RRG\.t\("imp\.nightCount"/.test(night));
+const night = fn(html, "impRenderNight"); check("one heading at night, and one line that counts", /!watching \? "imp\.nightAsk"/.test(fn(html, "impRenderHead")) && !/nightAsk"/.test(night) && !/nightAskImp/.test(html + app) && /RRG\.t\("imp\.nightCount"/.test(night));
 
 // 4. Errors, and what stays open.
 check("an error never says that this player has a word", /gives the word away"\) !== -1\) return RRG\.t\("imp\.clueTooClose"\)/.test(html) && !/your word|the word itself|gives the word/i.test(["imp.clueTooClose", "imp.clueWriteFirst", "imp.clueTooLong", "imp.clueDup"].map(k => text(k, "en")).join()));

@@ -22,8 +22,8 @@
   var B = window.TPBackdrop, root = document.documentElement, view = null;
   var LIST = [].concat.apply([], B.GAMES.map(function(of){ return [{ of: of, look: "" }, { of: of, look: "soft" }]; }));
   // the first screen of each game: check-v22910 holds these against the pages
-  var PAGE = { showdown: "fv-page", stamp: "stamp-page", impostor: "imp-page" };
-  var STYLES = ["app", "icons", "game-frame", "comic", "selector", "shell-pills"], OWN = { impostor: ["impostor-cine"] };
+  var PAGE = { showdown: "fv-page", stamp: "stamp-page", impostor: "imp-page gs" };
+  var STYLES = ["app", "icons", "game-frame", "comic", "selector", "shell-pills"], OWN = { impostor: ["impostor-cine", "game-surface"] };
   var FONTS = "https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Bangers&family=Black+Han+Sans&display=swap";
 
   function t(k, p){ return RRG.t(k, p); }

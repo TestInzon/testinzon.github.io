@@ -37,7 +37,7 @@ while ((m = tagRe.exec(common))){
 ok(tags >= 4, "found the tag/suffix strings (" + tags + ")");
 
 // 2. No unspaced middle dot at a join, in any page or script.
-ok(/<b>" \+ name \+ ":<\/b> " \+ escapeHTML\(RRG\.t\("imp\.cluePassedTag"\)\)/.test(read("impostor.html")), "the clue-passed tag still stands after its own gap");
+ok(/imp-cl-text\\?">" \+\s*escapeHTML\(c\.text \? impClueText\(c\) : RRG\.t\("imp\.cluePassedTag"\)\)/.test(read("impostor.html")), "the clue-passed tag stands where the clue would");
 const files = fs.readdirSync(root).filter(function(f){ return /\.(html|js)$/.test(f); });
 files.forEach(function(f){
   const src = read(f);

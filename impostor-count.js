@@ -36,7 +36,7 @@
   function room(){
     var W = document.documentElement.clientWidth, H = window.innerHeight, top = Math.max(74, window.TPTimer ? TPTimer.foot() : 0), end = H - 10, a = 0, b = 0, x = W / 2, panel = document.getElementById("impVoteArea");
     if (panel){ var r = panel.getBoundingClientRect(); if (r.width) x = r.left + r.width / 2; }
-    ["impVoteH", "impVoteList", "impVoteSeats"].forEach(function(id){ var e = document.getElementById(id), r = e && e.getBoundingClientRect(); if (r && r.height > 4){ a = a ? Math.min(a, r.top) : r.top; b = Math.max(b, r.bottom); } });
+    ["impHead", "impVoteList", "impVoteSeats"].forEach(function(id){ var e = document.getElementById(id), r = e && e.getBoundingClientRect(); if (r && r.height > 4){ a = a ? Math.min(a, r.top) : r.top; b = Math.max(b, r.bottom); } });
     var under = { y: Math.max(top, b + 10), e: end }, over = { y: top, e: Math.min(end, a - 6) }, best = under.e - under.y >= Math.min(150, over.e - over.y) ? under : over;
     if (best.e - best.y < 74) return { x: W / 2, y: 2, h: 66, W: W, from: 0, to: 70, stays: true };
     // not lower than the eye goes: a tall empty part is used from its top

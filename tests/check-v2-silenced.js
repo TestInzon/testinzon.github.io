@@ -10,7 +10,7 @@ const words = lang => (key, p) => { const m = app.match(new RegExp('"' + key.rep
 function page(lang, me){
   const S = { impState: { playerId: me }, painted: {}, RRG: { t: words(lang), ic: n => "<svg " + n + ">" }, escapeHTML: s => String(s), avatarHTML: p => '<img class="avatar-img" alt="' + p.name + '">', nameHTML: p => p.name, nameSigned: s => s, isBotSeat: () => false,
     TPLobby: { badgeHTML: () => "", setCount(){}, openSeatsHTML: () => "" }, IMP_MAX_PLAYERS: 10, impPlayerOrder: r => Object.keys(r.players), impPlayerName: (r, p) => r.players[p].name, impNameHTML: (r, p) => r.players[p].name, impWatching: (r, p) => !!(r.imp.out || {})[p],
-    impCanManage: () => false, impPaint: (id, h) => { S.painted[id] = h; }, impSeatedIds: r => Object.keys(r.players), performance, console };
+    impReadyState: () => ({ ready: [] }), impVoterIds: r => Object.keys(r.players), impServerNow: () => 0, impCanManage: () => false, impPaint: (id, h) => { S.painted[id] = h; }, impSeatedIds: r => Object.keys(r.players), performance, console };
   vm.createContext(S);
   vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impSilenced", "impHushed", "impFace", "impHushStamp"].map(n => fn(rounds, n)).join("\n") + "\n" + ["impBareTag", "impRenderPlayers", "impWithHushed", "impSeatsHTML"].map(n => fn(html, n)).join("\n"), S);
   return S;

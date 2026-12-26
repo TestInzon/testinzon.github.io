@@ -41,7 +41,6 @@ const NEVER_ONE = {
   "imp.goalBoth": "a long round has IMP_DAYS = 4 votes",
   "imp.nightQuiet": "IMP_SILENCE_MIN = 5 players",
   "imp.hushNeed": "IMP_SILENCE_MIN = 5 players",
-  "imp.voteLocked": "a ratio (\"1 of 3 votes in\")",
   "tm.roundWin": "a team's name, not a count",
   "tm.matchWin": "a team's name, not a count",
   "tm.last": "a team's name, not a count",

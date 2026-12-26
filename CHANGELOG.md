@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.477.0] — 2026-12-26 AEDT — Impostor: one thing at a time, on the village's own night
+
+- **Why:** the owner: "the UI for impostor too cluttered", "make the
+  whitebackground more game like? make it also consistent".
+- 🔎 **What it was:** 236 words on the screen in a debate, 218 in the vote, and
+  the same thing said up to three times.
+- 🎨 The white panels are gone. From the first page to the results, in the side
+  panel, the phone's sheet and the game's pop-ups, everything stands on one
+  surface: the village's night sky with its roofs and lit windows. Light mode is
+  the blue hour, dark mode midnight. What can be pressed is raised, the one thing
+  to do is gold, a box to type in is sunk, what is only to read has no frame.
+- ✨ Every moment has one title under the big clock. Below it the thing to do, then
+  the words, then your card.
+- ✨ Clues are tiles with a face, a name and the clue in large letters. While
+  people talk, the clock and the picture stay in view.
+- ✨ A tick on a face says who has written, is ready or has voted.
+- ✂️ Taken out, because something else says it: the rule above the clue box, "talk
+  it out in the chat", "3 of 5 have voted" and its like, the line under your card,
+  the second list of clues under the results, the chat's box while the chat
+  rests, and chat lines that repeat the film.
+- 🔒 The words stay in sight for everybody while people talk and vote. Folded
+  away, only somebody who doesn't know the word would open them.
+- 🧪 tests/check-v2-surface.js: every word at least 4.5 to 1 on every colour it
+  can stand on. The same surface for Fast & Victorious and Stamp the Word is
+  written and measured, and switched off.
+
 ## 🎨 [2.476.0] — 2026-12-26 AEDT — Home stands in your garage, and every page fills the window
 
 - **Asked by:** the owner, 26 Dec 2026: "make the UI use the whole screen from

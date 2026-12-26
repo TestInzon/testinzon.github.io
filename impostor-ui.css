@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════
+   impostor-ui.css — v2.477.0 · Impostor's round, one thing at a time
+   ───────────────────────────────────────────────────────────
+   The owner, 26 Dec 2026: "the UI for impostor too cluttered".
+   Every moment is built the same way, from the top:
+     the clock (timer.js) · the picture · one head (what to do) ·
+     the thing to do · the words and your card, quiet
+   Nothing is said twice: a tick on a face replaces "3 of 5 have
+   voted", the head replaces the line that repeated it.
+   What it is made of: game-surface.css. Loaded last.
+   ═══════════════════════════════════════════════════════════ */
+.imp-sr{ position:absolute !important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* ── the head ── */
+.imp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px 16px; margin:0 0 14px; }
+.imp-head .imp-phase, .imp-page .imp-head .imp-phase{ flex:1 1 auto; min-width:0; min-height:0; margin:0; padding:0; display:block; }
+.imp-head .imp-phase b{ display:block; font-size:clamp(1.35rem, 1.05rem + 1.3vw, 1.9rem); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; overflow-wrap:anywhere; color:var(--ink); }
+.imp-head .imp-phase small{ display:block; margin-top:3px; font-size:.86rem; font-weight:600; line-height:1.3; color:var(--ink-light); }
+#impPhaseLabel{ padding-right:0; }
+/* without a picture the speaker stands in the panel's corner */
+#impRoundPanel:not(:has(#imp3d:not([hidden]))) .imp-head{ padding-right:56px; }
+#impRoundPanel:not(:has(#imp3d:not([hidden]))){ --gs-dots:none; --gs-glow:none; }   /* the head stands at the very top there: nothing for its colour to cut off */
+html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.round-exit{ z-index:3; }
+#stageRoot #impHead #impPhaseLabel{ display:block; min-height:0; }   /* the host's button beside it keeps its room (host-menu.css) */
+#stageRoot[data-beat="results"] .imp-head{ min-height:48px; }
+
+/* ── the order of a moment: head, what to do, the words, your card ── */
+#impRoundArea:not(.hidden), .i3 #stageRoot[data-beat="debate"] #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
+#impRoundArea > *{ order:4; }
+#impRoundArea > .imp-head{ order:0; }
+#stageRoot #impRoundArea > :is(#impGhostBox, #impHushNote){ order:1; }
+#stageRoot #impRoundArea > :is(#impNightArea, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea){ order:3; }
+#stageRoot[data-beat="debate"] #impRoundArea > #impClueArea{ order:2; }
+#stageRoot #impRoundArea > #impBoard{ order:6; }
+#stageRoot #impRoundArea > #impRevealBox{ order:7; }
+#stageRoot #impRoundArea > #impChatInline{ order:5; }
+#stageRoot[data-beat="clues"] #impRoundArea > #impBoard{ order:1; }
+#stageRoot[data-beat="clues"] #impRoundArea > #impRevealBox{ order:2; }
+#stageRoot[data-beat="clues"] #impRoundArea > #impClueArea{ order:3; }
+
+/* ── the words ── */
+.imp-board{ margin:0 0 16px; }
+#impRoundArea:is(.imp-night, .imp-guessing) .imp-board, #stageRoot:is([data-beat="reveal"], [data-beat="results"]) .imp-board{ display:none; }
+.imp-board .imp-topic{ margin:0; font-size:1.08rem; }
+.imp-board .note{ margin:2px 0 0; }
+#stageRoot:not([data-beat="clues"]) .imp-board .note{ display:none; }
+.imp-board .imp-grid{ margin:10px 0 0; }
+.imp-board .imp-chip{ border:0; background:var(--gs-tile, var(--inset)); padding:8px 13px; }
+/* once the clue is written the words are for looking up: small, no tiles, still in sight for everybody */
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board{ margin:18px 0 12px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-topic{ font-size:.95rem; color:var(--ink-mid); }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-grid{ gap:2px 16px; margin-top:4px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-board .imp-chip{ background:none; padding:2px 0; font-size:.95rem; font-weight:500; border-radius:0; color:var(--ink); }
+
+/* ── your card: the back of a real one, and what it says beside it ── */
+.imp-reveal{ border:0; background:none; padding:0; margin:0 0 16px; }
+.imp-reveal > button{ position:relative; }
+body.imp-page #stageMain .imp-reveal > button{ min-height:56px; padding:8px 18px 8px 66px; border-radius:14px; font-size:1rem; }
+.imp-reveal > button::before{ content:""; position:absolute; left:13px; bottom:7px; width:38px; height:51px; border:2px solid #0A0D16; border-radius:7px; background:#1FA2F5 url("assets/cards/impostor-front-accessories.webp") center / cover; transform:rotate(-7deg); box-shadow:2px 2px 0 rgba(10,13,22,.55); }
+.imp-reveal-body{ margin-top:10px; padding:14px 16px; border:3px solid #0A0D16; border-radius:16px; color:#FFF; background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); }
+.imp-reveal-body.imp-ghost{ background:var(--gs-tile, var(--inset)); border:0; }
+.imp-reveal-body .imp-card-text, .imp-reveal-body .imp-card-goal{ color:inherit; }
+.imp-reveal-body .imp-card-text{ margin:0; } .imp-reveal-body .imp-card-goal{ margin:8px 0 0; }
+
+/* ── writing ── */
+#impClueArea > .note{ margin:0 0 8px; } #impClueArea > .note:empty{ display:none; }
+#impClueRow{ margin-top:0; }
+body.imp-page #stageMain #impClueRow :is(input, button){ height:auto; min-height:58px; }
+#impTurnLabel{ font-size:1.05rem; font-weight:600; color:var(--ink); }
+
+/* ── the clues, a tile each: the clue is what counts ── */
+.imp-clue-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin:0 0 16px; }
+.imp-clue-list:empty{ display:none; }
+.imp-clue-list li, .imp-clue-list li.imp-pending{ display:grid; grid-template-columns:42px minmax(0, 1fr); align-items:center; column-gap:11px; margin:0; padding:9px 12px 10px; border:0; border-radius:14px; background:var(--gs-tile, var(--inset)); }
+.imp-clue-list .avatar-img{ grid-row:1 / span 2; width:42px; height:42px; border-radius:50%; }
+.imp-cl-who{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; min-width:0; font-size:.86rem; line-height:1.25; color:var(--ink-mid); }
+.imp-cl-who b{ font-weight:600; min-width:0; overflow-wrap:anywhere; }
+/* who is silenced: their own mark (impostor-cine.css), in the size of a tile */
+.imp-clue-list .hush-face{ grid-row:1 / span 2; }
+#stageRoot #impClueList li.is-hushed .hush-stamp{ font-size:.92rem; margin:1px 0 2px; vertical-align:0; } #impClueList li.is-hushed .imp-cl-who{ color:#D5E1F5; }
+.imp-cl-text{ grid-column:2; font-size:1.12rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.imp-pending .imp-cl-text{ font-weight:500; color:var(--ink-light); }
+.imp-clue-list .imp-before{ grid-column:2; color:var(--ink-light); }
+#stageRoot[data-beat="results"] #impClueArea{ display:none; }   /* each clue stands in its writer's row */
+
+/* While people talk, the clock and the picture stay in view; two clues to a row on a phone, so the talk is near. */
+#stageRoot[data-beat="debate"]{ --talk-pic:132px; }
+@media (min-width:700px){ #stageRoot[data-beat="debate"]{ --talk-pic:min(230px, 32vh); } }
+#stageRoot[data-stage="round"][data-beat="debate"] .i3-win{ height:var(--talk-pic); }
+/* a phone after its vote or while the caught one guesses: the same two to a row */
+@media (max-width:699px){
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list li{ grid-template-columns:30px minmax(0, 1fr); column-gap:8px; padding:7px 9px 8px; align-content:center; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list .avatar-img{ width:30px; height:30px; }
+  #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-cl-text{ font-size:1rem; }
+}
+
+@media (max-width:379px){ .imp-cl-who{ font-size:.8rem; } }
+@media (max-width:345px){ #stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) .imp-clue-list{ grid-template-columns:minmax(0, 1fr); } }   /* no room for two: a clue isn't cut in two either */
+
+/* ── ready ── */
+#impReadyRow{ margin:0; align-items:center; gap:12px 16px; }
+#impReadyRow .imp-seats{ margin:0; }
+#impReadyNote{ margin:8px 0 0; }
+#impEndDebateRow:not(.hidden){ margin:0 0 0 auto; }
+body.imp-page.gs #stageMain #impEndDebateBtn{ background:none; border-color:transparent; box-shadow:none; color:var(--ink-mid); padding:8px 6px; font-size:.95rem; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.imp-seats .imp-seat:not(.done){ opacity:.5; } .imp-seats .imp-seat.done{ opacity:1; }
+
+/* ── the vote ── */
+#impVoteList, #stageRoot[data-beat="vote"] #impVoteList, #impNightList{ margin:0 0 8px; }
+/* rows come out even: 3 + 2, not 4 + 1; an odd one on a phone takes the row */
+@media (min-width:700px){
+  #stageRoot :is(#impVoteList, #impNightList){ grid-template-columns:repeat(4, minmax(0, 1fr)) !important; }
+  #stageRoot :is(#impVoteList, #impNightList):is(:has(> :nth-child(3):last-child), :has(> :nth-child(5):last-child), :has(> :nth-child(6):last-child), :has(> :nth-child(9):last-child)){ grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+  #stageRoot :is(#impVoteList, #impNightList):has(> :nth-child(2):last-child){ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width:699px){ #stageRoot :is(#impVoteList, #impNightList){ grid-template-columns:repeat(2, minmax(0, 1fr)); } #stageRoot :is(#impVoteList, #impNightList, #impClueList) > :nth-child(odd):last-child{ grid-column:1 / -1; } }
+.imp-vote-who small{ color:var(--ink-mid); }
+@media (max-width:420px){ body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn{ padding:8px; gap:7px; font-size:1rem; } body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn :is(.imp-seat, .avatar-img){ width:32px; height:32px; } .imp-vote-who small{ font-size:.86rem; } }
+.imp-vote-who, .imp-vote-who small{ overflow-wrap:break-word; }
+body.imp-page.gs #stageMain .imp-vote-btn.picked, body.imp-page.gs #stageMain .imp-vote-btn.picked:hover{ background:var(--gs-act); color:var(--gs-act-ink); }
+#impVoteNote{ margin:4px 0 8px; font-size:1.05rem; font-weight:600; color:var(--ink); }
+#impStealNote{ margin:0 0 12px; font-size:1.05rem; font-weight:600; color:var(--ink); }
+
+/* ── the results: who, what they wrote, whom they voted for, the points ── */
+.imp-res-clue{ display:block; font-size:.95rem; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+#stageRoot .imp-res-vote.right{ color:var(--green-text); }
+#impNextNote:empty{ display:none; }
+
+/* ── said only where it's news ── */
+.imp-hush{ border-radius:14px; } #stageRoot #impHushNote:not(.hidden){ margin:0 0 24px; } #stageRoot:not([data-beat="clues"]) #impHushNote:not(.mine){ display:none; }   /* from the clues on it stands on their tile */
+.chat-wrap.in-play .chat-told{ display:none; }
+#impRail .chat-wrap.is-resting :is(.chat-row, #impChatNote), #impRail .chat-wrap.is-resting:not(:has(.chat-msg:not(.chat-told))){ display:none; }
+#impChatNote:empty{ display:none; }
+.imp-round-leave{ margin-top:10px; padding-top:0; border-top:0; }
+html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn:hover{ background:none; border-color:transparent; padding-left:0; color:var(--ink); }
+
+/* ── the side panel ── */
+.seat-face{ position:relative; flex:none; display:inline-flex; }
+.sd-rail-players .seat-card .imp-seat-tick{ border-color:var(--gs-solid, var(--panel)); }
+@media (min-width:1100px){ #stageRoot[data-layout="rail"][data-rail="open"] :is(#impClueSeats, #impReadySeats, #impVoteSeats){ display:none; } }   /* the same ticks stand beside every name */
+#impRail:not(:has(.chat-wrap:not(.is-resting))) #impRailPlayersSlot{ max-height:none; flex:0 1 auto; }
+body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card.is-hushed{ border:0; }
+body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed){ border:0; background:var(--gs-tile, var(--inset)); }
+#impNightState{ margin:8px 0 22px; }

@@ -1,0 +1,113 @@
+/* ═══════════════════════════════════════════════════════════
+   game-surface.css — v2.477.0 · what a game's panels are made of
+   ───────────────────────────────────────────────────────────
+   The owner, 26 Dec 2026: "make the whitebackground more game
+   like? make it also consistent". Plain white paper is gone:
+   a panel is a piece of the game's own world, the same from the
+   first page to the results, in the side panel, the phone's
+   sheet and the game's own pop-ups.
+
+   One surface, one set of values:
+     body.gs         puts it on (Impostor has it since v2.477.0)
+     --gs-*          the values. Another game changes these and
+                     nothing below them: see the end of the file.
+   Three rules hold it together:
+     1. what can be pressed is raised: its own colour, an ink
+        edge, a hard shadow; the one thing to do now is gold;
+     2. what is only there to be read has no frame at all;
+     3. what is typed into is sunk: darker than the panel.
+   The windows the whole site shares (your photo, the menu, a
+   friend) keep the calm look they have on every page.
+   Loaded after comic.css and lobby.css.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 1 · IMPOSTOR: the village by night. Light mode is the blue hour, dark mode is midnight. ── */
+body.gs{
+  --gs-top:#2F4F96; --gs-mid:#203B7C; --gs-low:#152A5E;   /* the sky, from above */
+  --gs-solid:#203B7C;                                      /* where one flat colour is needed */
+  --gs-ink:#FFFFFF; --gs-ink-2:#DCE6FB; --gs-ink-3:#C8D5F4;
+  --gs-raise:#3C62B4; --gs-raise-2:#446CC1;                /* to press, and under the mouse */
+  --gs-sink:#0F2150;                                       /* to type in */
+  --gs-tile:rgba(255,255,255,.09); --gs-tile-2:rgba(255,255,255,.06); --gs-line:rgba(255,255,255,.2);
+  --gs-act:#FFC933; --gs-act-2:#FFD968; --gs-act-ink:#17130A; /* lantern light: the one thing to do */
+  --gs-word:#FFDA66;                                       /* the same light in words and signs */
+  --gs-glow:radial-gradient(120% 340px at 88% -60px, rgba(255,226,150,.26) 0%, rgba(255,226,150,0) 70%);
+  --gs-dots:url("assets/surface/halftone.svg");            /* a comic page's dots, where the light comes from */
+  --gs-land:url("assets/surface/village-roofs.svg"); --gs-land-h:96px; --gs-land-w:720px;
+}
+html[data-theme="dark"] body.gs{
+  --gs-top:#1C2E5C; --gs-mid:#111E40; --gs-low:#0A132B; --gs-solid:#111E40;
+  --gs-ink:#F3F6FD; --gs-ink-2:#C9D6F0; --gs-ink-3:#A3B5DA;
+  --gs-raise:#263F78; --gs-raise-2:#315092; --gs-sink:#070E22;
+  --gs-tile:rgba(255,255,255,.075); --gs-tile-2:rgba(255,255,255,.05); --gs-line:rgba(255,255,255,.17);
+  --gs-land:url("assets/surface/village-roofs-night.svg");
+  --gs-glow:radial-gradient(120% 300px at 88% -60px, rgba(255,226,150,.15) 0%, rgba(255,226,150,0) 70%);
+}
+
+/* ── 2 · THE SURFACE ── */
+body.gs :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .player-menu, .lv3-pop, .lv3-botmenu){
+  color-scheme:dark;
+  --ink:var(--gs-ink); --ink-mid:var(--gs-ink-2); --ink-light:var(--gs-ink-3);
+  --paper:var(--gs-solid); --paper-2:var(--gs-solid); --panel:var(--gs-solid); --surface:var(--gs-solid); --comic-paper:var(--gs-raise);
+  --inset:var(--gs-tile); --inset-2:var(--gs-tile-2); --field-bg:var(--gs-sink);
+  --border:var(--gs-line); --border-strong:rgba(255,255,255,.36); --hairline:rgba(255,255,255,.13); --rule:var(--gs-line); --leave-line:rgba(255,255,255,.55);
+  --accent:var(--gs-word); --accent-hover:var(--gs-act-2); --on-accent:var(--gs-act-ink); --accent-tint:rgba(255,210,74,.13); --accent-border:rgba(255,210,74,.5);
+  --green:#5BE0A2; --green-text:#8AF0BF; --green-tint:rgba(91,224,162,.16); --green-border:rgba(91,224,162,.45);
+  --red:#FFA9A1; --danger-tint:rgba(255,120,110,.14); --danger-tint-2:rgba(255,120,110,.16); --danger-border:rgba(255,150,140,.5);
+  --ink-line:#0A0D16; --comic-shadow-sm:3px 3px 0 #0A0D16;
+  color:var(--gs-ink);
+}
+html[data-theme] body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask), html body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask){
+  background:
+    var(--gs-land) 50% 100% / var(--gs-land-w) var(--gs-land-h) repeat-x,
+    var(--gs-dots, none) 100% 0 / 420px 260px no-repeat,
+    var(--gs-glow, none),
+    linear-gradient(180deg, var(--gs-top) 0, var(--gs-mid) min(420px, 55%), var(--gs-low) 100%);
+  background-color:var(--gs-solid);
+  border:3px solid #0A0D16; border-radius:22px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 6px 6px 0 #0A0D16;
+}
+html body.gs.game-page .sd-sheet{ border-bottom:0; border-radius:22px 22px 0 0; box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(4,8,20,.5); }
+html body.gs.game-page .sd-rail{ --gs-land-h:64px; --gs-land-w:480px; padding-bottom:16px; }
+html body.gs.game-page :is(.player-menu, .lv3-pop, .lv3-botmenu){ background:var(--gs-solid); border-color:#0A0D16; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 5px 5px 0 #0A0D16; }
+html body.gs.game-page .pg-bar{ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }
+
+/* words */
+html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .peek-card, .lv3-pop) :is(h1, h2, h3, .setup-ask){ color:var(--gs-ink); }
+
+/* to press: raised */
+body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)){ background:var(--gs-raise); color:var(--gs-ink); border-color:#0A0D16; }
+@media (hover:hover){ body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)):not(:disabled):hover{ background:var(--gs-raise-2); color:var(--gs-ink); } }
+/* the one thing to do now: gold */
+html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .lv3-pop) button.primary{ background:var(--gs-act); color:var(--gs-act-ink); border-color:#0A0D16; }
+@media (hover:hover){ html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .lv3-pop) button.primary:not(:disabled):hover{ background:var(--gs-act-2); color:var(--gs-act-ink); } }
+body.gs.game-page .sd-chat-pill{ background:var(--gs-act); color:var(--gs-act-ink); border:3px solid #0A0D16; }
+body.gs.game-page #stageMain .tp-seg, body.gs .sd-sheet .tp-seg{ --seg-line:#0A0D16; --seg-bg:var(--gs-sink); --seg-on:var(--gs-act); --seg-on-ink:var(--gs-act-ink); --seg-ink:var(--gs-ink-2); }
+/* to type in: sunk */
+body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select){ background-color:var(--gs-sink); color:var(--gs-ink); border:2px solid #0A0D16; box-shadow:inset 0 3px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.2); }
+body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea)::placeholder{ color:var(--gs-ink-3); opacity:1; }
+body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select):focus{ outline:3px solid var(--gs-act); outline-offset:1px; }
+/* only to read: no frame */
+body.gs .lv3-set-label{ color:var(--ink-mid); }
+body.gs #lobbyPanel.lv3 .lv3-scope-editor{ background:var(--gs-tile-2); border:0; }
+body.gs :is(.sd-rail, .sd-sheet, #stageMain) .chat-box, body.gs #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ background:var(--gs-tile-2); border:0; }
+@media (prefers-reduced-transparency:reduce), (forced-colors:active){ body.gs{ --gs-land:none; --gs-dots:none; --gs-glow:none; } }
+
+/* ── 3 · THE OTHER TWO, ready to wear: class "gs" on the page's <body> and this file last switches them on.
+   Nothing above changes. Off until the owner says so. ── */
+body.gs.fv-page{   /* the red earth of the race, late in the afternoon */
+  --gs-top:#86401F; --gs-mid:#743113; --gs-low:#52200B; --gs-solid:#743113;
+  --gs-ink-2:#FCE6D6; --gs-ink-3:#F6D3BB; --gs-raise:#A34C22; --gs-raise-2:#B05428; --gs-sink:#3B1607; --gs-land:none;
+}
+html[data-theme="dark"] body.gs.fv-page{
+  --gs-top:#5C2A13; --gs-mid:#3E1B0B; --gs-low:#241006; --gs-solid:#3E1B0B;
+  --gs-ink-2:#F1D7C6; --gs-ink-3:#DDB69E; --gs-raise:#7A3A1B; --gs-raise-2:#8F4823; --gs-sink:#190A03;
+}
+body.gs.stamp-page{   /* the Mountain's green, under the golden stamp */
+  --gs-top:#1A5E47; --gs-mid:#13503B; --gs-low:#0B3527; --gs-solid:#13503B;
+  --gs-ink-2:#DDF4EA; --gs-ink-3:#C3E6D7; --gs-raise:#24775B; --gs-raise-2:#298063; --gs-sink:#07261B; --gs-land:none;
+}
+html[data-theme="dark"] body.gs.stamp-page{
+  --gs-top:#134735; --gs-mid:#0C2F23; --gs-low:#061B14; --gs-solid:#0C2F23;
+  --gs-ink-2:#CDE9DD; --gs-ink-3:#A2CBB9; --gs-raise:#1B5F48; --gs-raise-2:#247359; --gs-sink:#04130D;
+}
