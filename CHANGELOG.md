@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.452.0] — 2026-12-26 AEDT — Impostor's harbour bridge and snowy lodge, each in a whole world
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; his thumbs-up of 26 Dec on rebuilding the other six places like the village square. No Firebase change.
+
+- **The bridge, built and lit in Blender:** a steel arch with real girders, four stone towers, a city with lit windows, houses, hills and mountains on every shore, a lighthouse, jetties, ferries and sails, a coffee cart and lamps along the path, by day and by night.
+- **The lodge is one house now:** from the snow the camera looks through the window at the very table where everyone sits; from the table one looks out on the slope, the village and the mountains. Before, the room and the house outside were two different sets.
+- **What was loved stays:** fish and chips, field glasses, trains, the gull; cocoa, the fire and its kettle, the cuckoo, the rocking chair, the skier, the sledge, the snowman, falling snow, and every outfit.
+- **Passers-by** walk on paths of their own and never into each other or into anything.
+- Each is fetched once, 0.8 MB, only when somebody looks at that place.
+
 ## 🐛 [2.451.0] — 2026-12-26 AEDT — A graphics chip that stops answering is left alone
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** follow-up to v2.424.0 (Impostor's lobby frozen on the owner's phone); tests/frozen.mjs still failed now and then. **Files:** app-common.js, impostor-3d/game.js, podium3d-scene.js, stamp-cine3d.js, race3d.js, race-fly.js, house3d.js, tests/frozen.mjs, tests/check-v2-frozen.js. No Firebase change.

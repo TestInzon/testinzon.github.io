@@ -3,15 +3,15 @@
    white at the top (the owner, 25 Dec 2026: "nice fading from green to a white
    capped top", "with a river flowing through it"). way: 0 is the foot, 1 the top.
    Wherever the river passes, it leaps over the path as a waterfall, and the riders go behind it (26 Dec 2026). */
-import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.451.0';
+import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.452.0';
 
-import { thing } from '../race-world.js?v=2.451.0';
-import { bird, circling } from '../race-life.js?v=2.451.0';
+import { thing } from '../race-world.js?v=2.452.0';
+import { bird, circling } from '../race-life.js?v=2.452.0';
 
 /* the only animals up here are white doves (the owner, 26 Dec 2026); without the world's files a plainer one */
 const dove = () => (thing('dove') || bird('#ffffff', '#ffffff', '#f4f7fb', 1.1)).clone(), sitting = () => (thing('dovesit') || bird('#ffffff', '#ffffff', '#f4f7fb', 0.4)).clone();
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
-const grand = await import('../mountain3d.js?v=2.451.0').catch(() => null);
+const grand = await import('../mountain3d.js?v=2.452.0').catch(() => null);
 
 const C = h => new THREE.Color(h), LOW = [C('#3f7a30'), C('#5f9f40'), C('#8cbc54')], TOP = [new THREE.Color(0.80, 0.90, 0.98), new THREE.Color(0.95, 0.99, 1.03), new THREE.Color(1.08, 1.09, 1.1)], t0 = new THREE.Color(), t1 = new THREE.Color();
 const soft = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, white = h => soft(h, 0.56, 0.96);

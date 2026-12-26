@@ -6,7 +6,7 @@ import { FLOOR, B, cyl, flicker } from './places.js';
 import { person, folkReady, way, walk, shades } from './folk.js';
 import { flock } from './scenery.js';
 import { coat, vest, shirt, HATS, knit, robe, beanie, puffer, bucket } from './wardrobe.js';
-import { world, makeWorld, halos, smoke, shape, PROP } from './world.js';
+import { world, makeWorld, halos, smoke, shape, PROP, flames } from './world.js';
 let W = null, Q = null; const WATER = -0.62, TENT = [-9.7, -9.4, 0.66];
 const BROLL = {
   sky: B(5, [-24, 30, 58], [-1, 9, 17], [8, -6, -46], [0, 0, -5], 50, 42),
@@ -56,12 +56,6 @@ function camp(kit) {
       const hp = t % 5.2, hu = hp < 2.1 ? (hp / 0.7) % 1 : 0, hn = Math.floor(t / 5.2) * 3 + Math.min(3, Math.floor(hp / 0.7)); frog.g.position.set(-7.5 + ((hn + hu) * 0.55) % 12, FLOOR - 0.06 + Math.sin(hu * Math.PI) * 0.4, -13.9); wash.forEach((m, i) => { m.rotation.z = Math.sin(t * 1.5 + i * 0.8) * 0.2; });
       const s = ((o.bird ?? t) + 1.5) % 22; birds.tick(t, (i, q, a) => { const U = s + (q - t); a.set(-34 + U * 4 - Math.ceil(i / 2) * 1.2, 10 + rnd(i + 4) * 0.8 + Math.sin(U * 0.7 + i) * 0.5, -32 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.3); }); sit.forEach((p, i) => { p.g.rotation.x = Math.sin(t * 1.4 + i * 2) * 0.03; });
       for (const p of folk) p(bt); if (kit.light && o.cam) who.forEach(p => { if (p.g.position.distanceToSquared(o.cam) > 900) p.g.visible = false; }); feet.tick(); } };
-}
-/* the flames: tongues that lick and lean, white-hot below, orange at the tips; one draw for all */
-function flames(n) {
-  const G = new THREE.LatheGeometry([[0.001, 0], [0.15, 0.06], [0.23, 0.18], [0.25, 0.32], [0.21, 0.48], [0.14, 0.68], [0.07, 0.88], [0.001, 1.1]].map(p => new THREE.Vector2(...p)), 14), t = { value: 0 };
-  const m = new THREE.InstancedMesh(G, new THREE.ShaderMaterial({ uniforms: { t }, vertexShader: 'uniform float t; varying float h, s, r; void main(){ s = instanceMatrix[3].x * 31. + instanceMatrix[3].z * 17.; h = position.y / 1.1; vec3 p = position; p.y *= .86 + .22 * sin(t * 9.3 + s * 2.) + .1 * sin(t * 17. + s); p.x += h * h * (.20 * sin(t * 5.1 + s) + .08 * sin(t * 11. + h * 5. + s)); p.z += h * h * .16 * sin(t * 4.3 + s * 1.7 + h * 3.); r = instanceMatrix[1].y; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.); }', fragmentShader: 'varying float h, s, r; void main(){ float k = clamp(h * 1.25 + (r - .62) * 1.1, 0., 1.); vec3 c = mix(vec3(1., .93, .66), vec3(1., .72, .22), smoothstep(.05, .45, k)); c = mix(c, vec3(1., .42, .10), smoothstep(.4, .95, k)); gl_FragColor = vec4(c, 1.); }' }), n), o = new THREE.Object3D();
-  for (let i = 0; i < n; i++) { const a = i * 2.4, q = i % 3, r = [0.26, 0.17, 0.30][q]; o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.scale.set([1, 0.9, 0.7][q], [1.05, 0.82, 0.55][q], [1, 0.9, 0.7][q]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.frustumCulled = false; return { mesh: m, tick(q) { t.value = q; } };
 }
 let front = null, tex = null;
 function tentFront() { if (front) return front; const w = 2.06, h = 2.98, s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(0, h); front = new THREE.ShapeGeometry(s); const p = front.attributes.position, u = front.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (p.getX(i) + w) / 2 / w, p.getY(i) / h); return front; }

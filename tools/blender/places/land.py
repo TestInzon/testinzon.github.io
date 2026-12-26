@@ -49,7 +49,7 @@ FIRC=['#2c5c44','#33684b','#28523f','#3b7050']
 def fir(seed,k=1.,lod=0,snow=0): # a fir with boughs of its own; lod 1 and 2: pine() from afar
     if lod: 
         p=pine(seed,k*1.12,lod); 
-        if snow: q=Piece(); [q.add((V+[0,.05*k,0],F),'#eef3fb',low=(V[:,1].min(),V[:,1].max(),.8)) if c!='#4e3627' else q.append((V,F,c,o)) for V,F,c,o in p]; return q
+        if snow: q=Piece(); [q.add((V,F),(lambda V,g_=hexc(['#2f5f4c','#356a55','#2a5648'][seed%3]):(lambda t:g_*(1-t)+hexc('#eef3fb')*t)((smooth(.02,.75,(V[:,1]-V[:,1].min())/max(1e-6,np.ptp(V[:,1])))*(.55+.45*snow))[:,None])),var=.04) if c!='#4e3627' else q.append((V,F,c,o)) for V,F,c,o in p]; return q
         return p
     pc=Piece(); H=5.2*k; pc.add(tube([(0,-.15,0),(.03*k,H*.5,0),(0,H*.97,.02)],.20*k,7,.02*k),'#54392a',low=(0,1.2*k,.7))
     for a in range(4): q=a*HP+seed; pc.add(tube([(math.cos(q)*.42*k,-.08,math.sin(q)*.42*k),(0,.35*k,0)],.05*k,4,.12*k),'#54392a')
@@ -96,7 +96,7 @@ def mirror(W,res,part,eye,sky): # still water shows what stands behind it, seen 
         c=np.concatenate([res[night][n] for n in names]); lo,hi=[hexc(q) for q in (sky[:2] if night else sky[2:])]; o=np.zeros_like(P)
         for i,h in enumerate(hits): o[i]=lo+(hi-lo)*min(1,d[i,1]*2.2) if h[0] is None else c[F[h[2]]].mean(0)
         res[night][part]=o
-def finish(out,name,W,meta,cfg,smp,proxy=TABLE,after=None):
+def finish(out,name,W,meta,cfg,smp,proxy=TABLE,after=None,GS=16):
     """cfg: night and day: dict(sky=(low,high,strength), sun=(direction, colour, strength, softness), k=how bright); lamps from meta['glow'] burn at night: cfg['lamp']=(colour, strength); extra=[lights]"""
     import pickle; t=time.time(); W.build(); print(W.count(),round(time.time()-t,1),'s',flush=True); ALL=list(W.data); res={}; W.hidden(); W.proxy=proxy
     for night in (1,0):
@@ -105,12 +105,13 @@ def finish(out,name,W,meta,cfg,smp,proxy=TABLE,after=None):
         if night or c.get('lamps'):
             for g in meta['glow']: x,y,z,q=g[:4]; W.light('POINT',(x,y+c.get('up',.55),z),g[4] if len(g)>4 else cfg['lamp'][0],cfg['lamp'][1]*q*(1 if night else c['lamps']),.25)
         for l in c.get('extra',()): W.light(*l)
-        G=[n for n in ALL if n.startswith('ground')]; W.stand(); lit=W.bake(G,smp*6); W.noproxy(); bare=W.bake(G,smp*6); lit={n:np.maximum(lit[n],bare[n]*.55) for n in lit} # what is darker than this turns to blots
+        G=[n for n in ALL if n.startswith('ground')]; W.stand(); lit=W.bake(G,smp*GS); W.noproxy(); bare=W.bake(G,smp*GS); lit={n:np.maximum(lit[n],bare[n]*.55) for n in lit} # what is darker than this turns to blots
         for n in G: a,b=[film(l[n]*W.data[n]['A'],k).mean(1)+.004 for l in (lit,bare)]; W.data[n].setdefault('S2',np.zeros(len(a),int)); W.data[n]['S2']+=np.round(np.clip(np.log(b/a)/math.log(6),0,1)*15).astype(int)*(16 if night else 1)
         if night: W.light('SPOT',(0,5.4+1.9,.4),'#ffca80',900,.3).data.spot_size=2.5
         lit.update(W.bake([n for n in ALL if n not in G],smp)); res[night]={n:film(lit[n]*W.data[n]['A']+W.data[n]['E'][:,:3 ] if night else lit[n]*W.data[n]['A']+W.data[n]['E'][:,3:],k) for n in ALL}
     for n in G: W.data[n]['S']=W.data[n].pop('S2')/255.
     if after: after(res)
+    if out is None: return res # its owner puts it together with something else
     pickle.dump(res,open('/tmp/%s-lit.pkl'%name,'wb')); meta={k:v for k,v in meta.items() if not k.startswith('_')}
     for g in meta['glow']: del g[4:]
     write(out+'/'+name,W,res[1],res[0],meta); print(round(time.time()-t),'s')
