@@ -457,6 +457,8 @@ function botSign(who){
 }
 // Where there is little room the name gives way (…), never the robot.
 function nameSigned(safe, who){ return isBotSeat(who) ? '<span class="tp-nm"><span>' + safe + "</span>" + botSign(who) + "</span>" : safe; }
+// Who says it, in a chat: name, robot and ":" are one piece, and the words run on right after it (.chat-who, app.css).
+function sayerHTML(name, who){ return '<b class="chat-who"><span>' + escapeHTML(name || rrgT("shell.player")) + "</span>" + botSign(who) + "<i>:</i></b> "; }
 function nameHTML(p){ return nameSigned(escapeHTML((p && p.name) || rrgT("shell.player")), p); }
 function botWords(text){
   const at = rrgBotRoom(), people = {}, list = [];
@@ -468,7 +470,9 @@ function botWords(text){
   Object.keys(rrgBotNames).forEach(function(name){ if (rrgBotNames[name] === at.code && !people[name.toLowerCase()]) list.push(escapeHTML(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); });
   const safe = escapeHTML(text == null ? "" : text);
   if (!list.length) return safe;
-  const out = safe.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + list.join("|") + ")(?![A-Za-z0-9])", "gu"), function(all, before, name){ return before + nameSigned(name, { isBot: true }); });
+  const signed = safe.replace(new RegExp("(^|[^\\p{L}\\p{N}])(" + list.join("|") + ")(?![A-Za-z0-9])", "gu"), function(all, before, name){ return before + nameSigned(name, { isBot: true }); });
+  // what belongs to the name ("'s", a comma, 님이) goes down to the next line with it, never alone
+  const out = signed.replace(/(<span class="tp-nm"><span>[^<]*<\/span><span class="tp-bot"[^>]*><\/span><\/span>)((?:[^\s<&]|&[#a-z0-9]+;){1,8})/g, '<span class="tp-keep">$1$2</span>');
   return out === safe ? safe : "<span>" + out + "</span>";   // one piece: a box that lays its children side by side would pull the sentence apart
 }
 function botSignDraw(c, x, y, size, ink, rim){
@@ -5082,7 +5086,7 @@ function rrgIc(name){
   return '<span class="tp-ic tp-ic-' + String(name).replace(/[^a-z0-9-]/g, "") + '" aria-hidden="true"></span>';
 }
 RRG.ic = rrgIc;
-RRG.isBot = isBotSeat; RRG.botSign = botSign; RRG.nameHTML = nameHTML; RRG.nameSigned = nameSigned; RRG.botWords = botWords; RRG.botSignDraw = botSignDraw;
+RRG.isBot = isBotSeat; RRG.botSign = botSign; RRG.nameHTML = nameHTML; RRG.nameSigned = nameSigned; RRG.sayerHTML = sayerHTML; RRG.botWords = botWords; RRG.botSignDraw = botSignDraw;
 // v2.67.0: a string with its key's drawn icon in front (icons.js lists
 // which keys carry one), for markup a script builds. Same text as rrgT.
 function rrgLabel(key, params){

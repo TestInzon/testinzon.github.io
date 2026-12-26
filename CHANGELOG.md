@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.503.0] — 2026-12-26 AEDT — The ":" stays with the name in every chat
+
+- 🐛 In the chat beside a round of Impostor the ":" after a bot's name fell to a line
+  of its own (the owner's picture). Name, robot and ":" are one piece now, in the chat
+  of all three games, and the words run on right after them.
+- 🎨 Notes such as "Mia joined the room" all stand in the middle; Impostor's short
+  ones stood at the left edge.
+- 🐛 A comma, a full stop or an "'s" no longer parts from a bot's name either.
+- 🧪 tests/chat.mjs fails if any punctuation stands alone at the start of a line.
+
 ## 🎨 [2.502.0] — 2026-12-26 AEDT — Nothing that opens over Impostor is white any more
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "when pressing "how to play" in the invite link sent for Impostor, I am flashbanged by a light themed Handbook while Impostor was such a dark screen (not good)". **Files:** impostor.html, app-common.js, game-surface.css, handbook.css, tests/night.mjs, tests/check-v2-night.js, tests/alike.mjs. No Firebase change.
