@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🗑️ [2.494.0] — 2026-12-26 AEDT — Delete account is no longer in the window at the top right
+
+- 🗑️ "Delete account…" (계정 삭제…) is gone from the window behind your photo at
+  the top right, on every page and in Origin (the owner: "it exists elsewhere").
+  It stands on the Account page alone, which that window and Settings both open.
+- 🧪 check-v2731: no window, menu or page links to deleting the account.
+
 ## 🐛 [2.493.0] — 2026-12-26 AEDT — Home fetches each part of the garage once
 
 - **Found by** tests/ahead.mjs: since the garage stands behind Home (v2.476.0),

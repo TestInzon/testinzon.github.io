@@ -3300,7 +3300,6 @@ const RRG_STRINGS = {
   "panel.signout":   { en: "Sign out", ko: "로그아웃" },
   "panel.addSwitch": { en: "Add / switch account", ko: "계정 추가 / 전환" },
   "panel.accountPage": { en: "Account page", ko: "계정 페이지" },
-  "panel.delete":    { en: "Delete account…", ko: "계정 삭제…" },
   /* ── common bits ── */
   "common.close":    { en: "Close", ko: "닫기" },
   "common.cancel":   { en: "Cancel", ko: "취소" },
@@ -8158,8 +8157,7 @@ function renderProfilePanel(){
     // (account.html); its rows land on the matching section.
     html += '<a class="pp-action" href="account.html">' + rrgLabel("panel.accountPage") + '</a>' +
       '<a class="pp-action" href="account.html#accounts">' + rrgLabel("panel.addSwitch") + '</a>' +
-      '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgLabel("panel.signout") + '</button>' +
-      '<a class="pp-action pp-danger" href="account.html#delete">' + rrgLabel("panel.delete") + '</a>';
+      '<button type="button" class="pp-action" id="ppSignOutBtn">' + rrgLabel("panel.signout") + '</button>';
     // v2.13.0: the other accounts on this device, one tap to
     // switch — shown only when there ARE others (minimalism rule).
     RRG.accountsList().filter(function(e){ return e.slot !== (RRG._slot || 0); })

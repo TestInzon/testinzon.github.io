@@ -322,7 +322,6 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.pp-section` | border-top | 1px solid #E7EEF5 | 1px solid #22303F |
 | `.pp-action` | background / border / radius / padding | #EFF5FB / 1px solid #DCE5EE / 12px / 8px 12px | #182635 / 1px solid #263646 / same |
 | `.pp-action:hover` | background / border-color | #EAF1F8 / #0064D1 | #1B2A3A / #4C9AFF |
-| `.pp-action.pp-danger` | color | #D92D20 | #F97066 |
 | `.sb-nav` | gap | 4px | same |
 | `.sb-icon` | width | 24px | same |
 | `.pp-head` | gap / margin-bottom | 12px / 12px | same |
@@ -564,7 +563,8 @@ next time?"):
   👤 Account (guest: guest note + Sign in / create account
   BUTTON — since v2.37.0 it exits the guest state to the sign-in
   screen, the same effect as Leave guest mode, which stands
-  beside it; signed-in: Sign out / Add-switch / Delete account —
+  beside it; signed-in: Account page / Add-switch / Sign out, and no
+  Delete account since 26 Dec 2026, that is on account.html only —
   the All settings row retired in v2.37.0, the Settings row
   above being the one Settings entry). The 📊 Personal trackers
   switches live on the My Profile page since v2.37.0, not in

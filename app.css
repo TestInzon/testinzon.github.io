@@ -1238,7 +1238,6 @@ body.in-round .roundbar{ display:flex; }
   box-shadow:none; }   /* v2.428.0: in the games a button has the comic's black shadow, a link has none: the rows of one list look alike */
 .pp-action + .pp-switch{ margin-top:8px; }
 .pp-action:hover{ border-color:var(--accent); background:var(--inset); color:var(--ink); }
-.pp-action.pp-danger{ color:var(--red); }
 /* ── Account switcher rows (v2.13.0) ──
    The profile panel's other-account rows (avatar + name, one tap
    to switch) and the Settings device-account list. */

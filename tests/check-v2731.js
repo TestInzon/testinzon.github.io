@@ -49,9 +49,16 @@ const stale = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).filter(f 
 check("nothing links to settings.html#account any more" + (stale.length ? " (" + stale.join(", ") + ")" : ""), !stale.length);
 
 // The picture's panel reaches it — hub and Origin alike.
-check("hub panel: Account page, Add / switch (accounts list) and Delete (delete section)",
-  /href="account\.html">' \+ rrgLabel\("panel\.accountPage"\)/.test(app) && /href="account\.html#accounts">' \+ rrgLabel\("panel\.addSwitch"\)/.test(app) && /href="account\.html#delete">' \+ rrgLabel\("panel\.delete"\)/.test(app));
-check("Origin panel mirrors it", /var HUB_ACCOUNT = HUB \+ "account\.html";/.test(org) && /HUB_ACCOUNT \+ '">' \+ tpLabel\("panel\.accountPage"\)/.test(org) && /HUB_ACCOUNT \+ '#accounts">' \+ tpLabel\("panel\.addSwitch"\)/.test(org) && /HUB_ACCOUNT \+ '#delete">' \+ tpLabel\("panel\.delete"\)/.test(org));
+check("hub panel: Account page and Add / switch (accounts list)",
+  /href="account\.html">' \+ rrgLabel\("panel\.accountPage"\)/.test(app) && /href="account\.html#accounts">' \+ rrgLabel\("panel\.addSwitch"\)/.test(app));
+check("Origin panel mirrors it", /var HUB_ACCOUNT = HUB \+ "account\.html";/.test(org) && /HUB_ACCOUNT \+ '">' \+ tpLabel\("panel\.accountPage"\)/.test(org) && /HUB_ACCOUNT \+ '#accounts">' \+ tpLabel\("panel\.addSwitch"\)/.test(org));
+// The owner, 26 Dec 2026: "remove Delete Account from top right pills modal (it exists elsewhere anywhere right)". It ends an
+// account, so it stands in one place only, the Account page, for everybody signed in, with a password or with Google.
+const whole = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f)), other = whole.filter(f => /panel\.delete|pp-danger|account\.html#delete|HUB_ACCOUNT \+ '#delete/.test(read(f)));
+check("no window, menu or page links to deleting the account" + (other.length ? " (" + other.join(", ") + ")" : ""), !other.length);
+const holders = whole.filter(f => /"set\.deleteBtn"/.test(read(f)) && f.endsWith(".html")), main = acc.slice(acc.indexOf('id="acctMain"')), danger = main.indexOf('id="delete"');
+check("the button to delete an account stands on the Account page alone: " + holders.join(", "), holders.join() === "account.html" && danger > 0 && /id="deleteBtn" class="danger"/.test(main) && !/\$\("delete"\)|getElementById\("delete"\)/.test(acc));
+check("Settings leads there too", /id="openAccountBtn"/.test(set) && /"openAccountBtn"\)\.addEventListener\("click", function\(\)\{ window\.location\.href = "account\.html"; \}\)/.test(set));
 check("the page has its own page name and preloads", /if \(\/account\\\.html\$\/\.test\(p\)\) return "account";/.test(app) && /PRELOAD_PAGES = \[[^\]]*"account\.html"/.test(app));
 
 // Strings: every key the page uses exists; the new ones in English and Korean.
