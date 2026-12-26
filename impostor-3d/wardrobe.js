@@ -7,14 +7,15 @@ import { lathe, xf, leaf, extrude } from './kit.js';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */
-const TORSO = /^(root|hips|chest|neck|belly)$/, ARM = /^(arm|fore)/;
+const HEM = 0.02, TORSO = /^(root|hips|chest|neck|belly)$/, ARM = /^(arm|fore)/;
 function measure(C) {
   if (C.entry.fit) return C.entry.fit; // once a character
   const g = C.mesh.geometry, p = g.attributes.position, si = g.attributes.skinIndex, names = C.skeleton.bones.map(b => b.name), B = C.bones, w = n => B[n].getWorldPosition(V(0, 0, 0));
   const top = w('neck').y + 0.02, low = 0.2, arms = {}; for (const s of ['L', 'R']) { const a = w('arm' + s), h = w('hand' + s); arms[s] = { a, d: h.clone().sub(a).normalize(), l: 0 }; }
-  const part = new Uint8Array(p.count); let lo = 9;
-  for (let i = 0; i < p.count; i++) { const n = names[si.getX(i)], x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2; if (TORSO.test(n)) { part[i] = 1; lo = Math.min(lo, y); } else if (ARM.test(n) || /^(hand|fan)/.test(n)) { const s = n.endsWith('R') ? 'R' : 'L', A = arms[s]; part[i] = s === 'L' ? 2 : 3; A.l = Math.max(A.l, (x - A.a.x) * A.d.x + (y - A.a.y) * A.d.y + (z - A.a.z) * A.d.z); } }
-  const y0 = Math.max(lo, low), fit = { part, y0, y1: top, arms };
+  const part = new Uint8Array(p.count); let lo = 9, legs = 0;
+  for (let i = 0; i < p.count; i++) { const n = names[si.getX(i)], x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2; if (TORSO.test(n)) { part[i] = 1; lo = Math.min(lo, y); } else if (/^(leg|foot)/.test(n)) { part[i] = 4; legs = Math.max(legs, y); } else if (ARM.test(n) || /^(hand|fan)/.test(n)) { const s = n.endsWith('R') ? 'R' : 'L', A = arms[s]; part[i] = s === 'L' ? 2 : 3; A.l = Math.max(A.l, (x - A.a.x) * A.d.x + (y - A.a.y) * A.d.y + (z - A.a.z) * A.d.z); } }
+  /* clothes end above the legs in a straight hem, never between them (the owner: nothing anybody wears may look like swimwear) */
+  const y0 = Math.max(lo, low, B.legL ? Math.min(Math.max(w('legL').y, legs) + HEM, top - 0.5) : lo + HEM * 2), fit = { part, y0, y1: top, arms };
   // how far the surface is from the middle, by height and direction (0 = front, positive = the character's own left)
   const NY = 22, NA = 24, R = new Float32Array(NY * NA); for (let i = 0; i < p.count; i++) if (part[i] === 1) { const x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2, r = Math.round((y - y0) / (top - y0) * (NY - 1)), a = ((Math.round(Math.atan2(x, z) / TAU * NA) % NA) + NA) % NA; if (r >= 0 && r < NY) R[r * NA + a] = Math.max(R[r * NA + a], Math.hypot(x, z)); }
   for (let k = 0; k < 3; k++) for (let r = 0; r < NY; r++) for (let a = 0; a < NA; a++) if (!R[r * NA + a]) R[r * NA + a] = Math.max(R[r * NA + (a + 1) % NA], R[r * NA + (a + NA - 1) % NA], r ? R[(r - 1) * NA + a] : 0, r < NY - 1 ? R[(r + 1) * NA + a] : 0);
@@ -32,12 +33,13 @@ function cloth(C, fit, o) {
   const put = (i, kind, wrap) => {
     const key = i * 8 + kind * 2 + wrap; let k = map.get(key); if (k !== undefined) return k; k = pos.length / 3; map.set(key, k);
     const a = n.getX(i), b = n.getY(i), c = n.getZ(i), l = Math.hypot(a, b, c) || 1, y = p.getY(i) * 2.2, d = (off + (kind ? 0 : (o.flare || 0) * clamp(1 - (y - y0) / 0.35, 0, 1))) / 2.2 / l;
-    pos.push(p.getX(i) + a * d, p.getY(i) + b * d, p.getZ(i) + c * d); far.push(d * l); nor.push(a / l, b / l, c / l); ji.push(si.getX(i), si.getY(i), si.getZ(i), si.getW(i)); jw.push(sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i));
-    if (kind) uv.push(clamp(along(i, arms[kind === 1 ? 'L' : 'R']) / (sl || 1), 0, 1.2) * 0.8 + 0.02, (1 - TRUNK) * (0.2 + 0.6 * (0.5 + 0.5 * n.getY(i) / l))); else uv.push(U(i) + wrap, 1 - TRUNK + TRUNK * clamp((y - y0) / (y1 - y0), 0.002, 0.998));
+    if (!kind && y <= y0 + 0.012) { const h = fit.at(0, (p.getX(i) || p.getZ(i) ? Math.atan2(p.getX(i), p.getZ(i)) : 0) / TAU * 360, off + 0.004 + (o.flare || 0)); pos.push(h.x / 2.2, y0 / 2.2, h.z / 2.2); far.push(d * l); } // the hem: one level line round the body, as wide as the cloth above it
+    else { pos.push(p.getX(i) + a * d, kind ? p.getY(i) + b * d : Math.max(p.getY(i) + b * d, y0 / 2.2), p.getZ(i) + c * d); far.push(d * l); } nor.push(a / l, b / l, c / l); ji.push(si.getX(i), si.getY(i), si.getZ(i), si.getW(i)); jw.push(sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i));
+    if (kind) uv.push(clamp(along(i, arms[kind === 1 ? 'L' : 'R']) / (sl || 1), 0, 1.2) * 0.8 + 0.02, (1 - TRUNK) * (0.2 + 0.6 * (0.5 + 0.5 * n.getY(i) / l))); else uv.push(U(i) + wrap, 1 - TRUNK + TRUNK * clamp((y - y0) / (y1 - y0), 0.02, 0.998));
     return k;
   };
   for (let t = 0; t < ix.length; t += 3) {
-    const T = [ix[t], ix[t + 1], ix[t + 2]], q = T.map(i => part[i]), arm = q.filter(x => x > 1).length, body = q.filter(x => x === 1).length; if (arm + body < 3) continue;
+    const T = [ix[t], ix[t + 1], ix[t + 2]], q = T.map(i => part[i]), arm = q.filter(x => x === 2 || x === 3).length, body = q.filter(x => x === 1).length, leg = q.filter(x => x === 4).length; if (arm + body + (body ? leg : 0) < 3) continue; // where the body goes over into a leg the hem goes on
     if (arm >= 2) { const kind = q.includes(2) ? 1 : 2, A = arms[kind === 1 ? 'L' : 'R']; if (!sl || Math.min(...T.map(i => along(i, A))) > sl) continue; idx.push(...T.map(i => put(i, kind, 0))); continue; }
     if (Math.min(...T.map(i => p.getY(i) * 2.2)) > neckline(fit, o.cut) + 0.02 || Math.max(...T.map(i => p.getY(i) * 2.2)) < y0 || Math.min(...T.map(i => p.getY(i) * 2.2)) > y1) continue;
     const u = T.map(U), span = Math.max(...u) - Math.min(...u) > 0.5; idx.push(...T.map((i, k) => put(i, 0, span && u[k] < 0.5 ? 1 : 0)));
@@ -114,9 +116,9 @@ function tailor(C, fit, kit) {
 export const wingy = C => C.info.kind === 'wings' || C.info.kind === 'fins';
 /* the cuts most outfits start from */
 export function coat(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.hem(o.edge, 0, 0.035); p.open(o.top ?? 34, o.bottom ?? 22, o.edge); p.lapel(o.lapel || o.edge, o.edge); if (o.btn) for (const v of [0.46, 0.3, 0.14]) { p.button((o.bottom ?? 22) + 13, v, o.btn); p.button(-(o.bottom ?? 22) - 13, v, o.btn); } if (o.belt) p.belt(o.belt, o.buckle); p.sleeve(o.c, o.cuff || (wingy(T.C) ? dark(o.c, 0.9) : o.edge)); }, { cut: o.cut, sleeve: o.sleeve ?? (wingy(T.C) ? 0.42 : 0.66), off: o.off || 0.045, flare: 0.03 }); }
-export function vest(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.open(26, 3, o.edge); if (o.side) for (const s of [1, -1]) { p.shape([[s * o.side, -0.02], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1.02], [s * 130, 1.02], [s * 130, -0.02]], o.shirt); p.line([[s * o.side, 0], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1]], o.edge, 7); } if (o.span) { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-o.span), 9999); p.c.fillRect(p.X(o.span), 0, 9999, 9999); p.c.restore(); for (const s of [1, -1]) p.line([[s * (o.span - 1.5), 0], [s * (o.span - 1.5), 1]], o.edge, 7); } p.hem(o.edge, 0, 0.03); if (o.btn) for (const v of [0.56, 0.4, 0.24, 0.08]) p.button(7, v, o.btn, 11); for (const s of [1, -1]) p.pocket(s * 42, 0.32, 26, 0.03, dark(o.c, 0.85), o.edge); p.sleeve(o.shirt || o.c, o.cuff || o.edge, 0.16, o.shirt && !o.side ? o.c : null); }, { sleeve: o.shirt ? (wingy(T.C) ? 0.36 : 0.5) : 0, off: 0.042 }); }
+export function vest(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.open(26, 3, o.edge); if (o.side) for (const s of [1, -1]) { p.shape([[s * o.side, -0.02], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1.02], [s * 130, 1.02], [s * 130, -0.02]], o.shirt); p.line([[s * o.side, 0], [s * (o.side + 4), 0.6], [s * (o.side - 8), 1]], o.edge, 7); } p.hem(o.edge, 0, 0.03); if (o.span) { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-o.span), 9999); p.c.fillRect(p.X(o.span), 0, 9999, 9999); p.c.restore(); for (const s of [1, -1]) p.line([[s * (o.span - 1.5), 0], [s * (o.span - 1.5), 1]], o.edge, 7); } if (o.btn) for (const v of [0.56, 0.4, 0.24, 0.08]) p.button(7, v, o.btn, 11); for (const s of [1, -1]) p.pocket(s * 42, 0.32, 26, 0.03, dark(o.c, 0.85), o.edge); p.sleeve(o.shirt || o.c, o.cuff || o.edge, 0.16, o.shirt && !o.side ? o.c : null); }, { sleeve: o.shirt ? (wingy(T.C) ? 0.36 : 0.5) : 0, off: 0.042 }); }
 export function shirt(T, o) { T.wear(p => { p.all(o.c); if (o.on) o.on(p); p.sleeve(o.sleeve || o.c, o.cuff || dark(o.c, 0.8)); }, { sleeve: o.len ?? (wingy(T.C) ? 0.36 : 0.55), off: 0.036 }); }
-export const only = (span, edge) => p => { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-span), 9999 * 0 + p.Y(0)); p.c.fillRect(p.X(span), 0, 9999, p.Y(0)); p.c.restore(); for (const s of [1, -1]) p.line([[s * (span - 1.5), 0], [s * (span - 1.5), 1]], edge, 7); };
+export const only = (span, edge) => p => { p.c.save(); p.c.globalCompositeOperation = 'destination-out'; p.c.fillRect(0, 0, p.X(-span), p.Y(0) + 4); p.c.fillRect(p.X(span), 0, 9999, p.Y(0) + 4); p.c.restore(); for (const s of [1, -1]) p.line([[s * (span - 1.5), 0], [s * (span - 1.5), 1]], edge, 7); };
 
 /* a jumper: rows of a knitted pattern across the chest */
 export function knit(T, o) { T.wear(p => { p.all(o.c); const c = p.c, U = 1024 * p.u, zig = (v, a, n, col, w) => { const l = []; for (let i = 0; i <= n * 2; i++) l.push([-180 + i * 180 / n, v + (i % 2 ? a : -a)]); p.line(l, col, w); };

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.440.0] — 2026-12-26 AEDT — Impostor's clothes hang in a straight hem
+
+- **Asked by:** the owner, 26 Dec 2026: "no bikini's in 13 Pages". Looking over
+  everything the characters wear, some of Impostor's coats and jumpers ended
+  between the legs like a bodysuit.
+- 🎨 Coats, jumpers, vests and capes now end above the legs in one level hem, for
+  all ten characters in all seven places, standing and sitting. Ragged edges
+  at the legs are gone; Roo's jackets end at the waist.
+- No Firebase change. Revert point: v2.439.0.
+- **Checks:** check-v24400 (every outfit measured), check-v2-dressed, 22180.
+  Real phones unchecked.
+
 ## 🚀 [2.439.0] — 2026-12-26 AEDT — Stamp the Word: one smooth flight up the Mountain, more depth, and a cheer at the end
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, after watching the films: "perhaps the flags in the hall can be light blue like fin. Also the 2nd flying up scene felt very jaggy, better to be smoother. And introduce blur, fog, and shadows to create depth. goes for all maps and scenes", "cheerful celebration sound at the end like in fast & victorious".
