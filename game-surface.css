@@ -71,6 +71,8 @@ html[data-theme] body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet,
 body.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ padding-bottom:calc(var(--gs-land-h, 0px) * .72); }   /* nothing is written over the roofs; the lobby's own sheet is stronger, so its name stands here */
 html body.gs.game-page .sd-sheet{ border-bottom:0; border-radius:22px 22px 0 0; box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(4,8,20,.5); }
 html body.gs.game-page .sd-rail{ --gs-land-h:64px; --gs-land-w:480px; padding-bottom:16px; }
+html body.gs.game-page #stageRoot[data-rail="collapsed"] .sd-rail{ --gs-land:none; }   /* closed: no roofs behind its button */
+html body.gs :is(.sd-badge-count, .sd-pill-count){ background:#C9241B; color:#FFF; }   /* the light red of danger words is no ground for a white number */
 html body.gs.game-page :is(.player-menu, .lv3-pop, .lv3-botmenu){ background:var(--gs-solid); border-color:#0A0D16; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 5px 5px 0 #0A0D16; }
 html body.gs.game-page .pg-bar{ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }
 

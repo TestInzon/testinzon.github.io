@@ -240,7 +240,7 @@ body.imp-page #stageMain .imp-vote-btn.is-hushed:not(.picked){ background:var(--
 .imp-vote-who:has(.hush-stamp){ display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
 /* the faces in a row, the closed side panel */
 .imp-seat:has(.hush-face){ opacity:1; }
-.sd-strip-avatars .hush-face{ margin-top:-8px; } .sd-strip-avatars .hush-face .avatar-img{ margin-top:0; }
+.sd-strip-avatars .hush-face{ margin:0; }
 /* the line on the board: theirs, and everybody else's */
 #impHushNote:not(.hidden){ display:flex; align-items:center; gap:16px; padding:14px 16px; background:var(--hush-night); color:#F4F7FC; border:2px solid #02050E; line-height:1.4; }
 #impHushNote > .hush-face .avatar-img{ width:52px; height:52px; border-radius:50%; }
@@ -279,7 +279,7 @@ body.imp-page #stageMain .imp-vote-btn.is-hushed:not(.picked){ background:var(--
 /* the players' list */
 html body.game-page #mpPlayerList li.seat-card.is-out{ background:var(--out-paper); border:2px dashed var(--out-line); box-shadow:none; }
 .seat-card.is-out .seat-name, .seat-card.is-out .seat-name b{ color:var(--out-text); } .seat-card.is-out .out-face{ margin-right:7px; } .seat-card.is-out .out-stamp{ margin:2px 6px 2px auto; }
-.sd-strip-avatars .out-face{ margin-top:-8px; } .sd-strip-avatars .out-face .avatar-img{ margin-top:0; }
+.sd-strip-avatars .out-face{ margin:0; }
 /* the chat: how it went, and what those who are out say to each other */
 .chat-msg.from-out > b:first-child::before{ content:""; display:inline-block; width:1.3em; height:1.3em; vertical-align:-.3em; margin-right:.25em; background:var(--out-sign) center / contain no-repeat; }
 .chat-msg.chat-event.chat-out{ position:relative; margin:6px 0; padding:9px 12px 9px 46px; border-radius:12px; border:2px dashed var(--out-line); background:var(--out-paper); color:var(--text); font-style:normal; font-weight:600; text-align:left; }

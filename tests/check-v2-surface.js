@@ -40,6 +40,7 @@ const more = html.slice(html.indexOf('<details class="imp-more"'), html.indexOf(
 check("and that line tells mode and number, in both languages", /impMoreSay"\)\.textContent = \[RRG\.t\(cine/.test(html) && ["moreSettings", "fastMode", "impsOne", "impsTwo"].every(k => new RegExp('"imp\\.' + k + '": \\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app)));
 check("nothing stands on the roofs, in the lobby neither (seen on Test)", /#stageMain > :is\(\.panel, #lobbyPanel\)\{ padding-bottom:calc\(var\(--gs-land-h, 0px\) \* \.72\)/.test(read("game-surface.css")));
 check("the small tilted card is a layer of its own (a dot at its edge differed between two screens)", /\.imp-reveal > button::before\{[^}]*will-change:transform/.test(ui));
+check("the number of unread messages stands white on a red dark enough", /:is\(\.sd-badge-count, \.sd-pill-count\)\{ background:#C9241B; color:#FFF; \}/.test(css) && con(rgb("#FFFFFF"), rgb("#C9241B")) >= 4.5);
 check("whoever is picked is gold, under the mouse too (on Test the tile looked like the others)", /html body\.imp-page\.gs\.game-page #stageMain \.imp-vote-btn\.picked:hover\{ background:var\(--gs-act\)/.test(ui));
 check("every place in one row", /#lobbyPanel \.i3-places\{ display:flex;/.test(ui));
 console.log("check-v2-surface: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.495.0] — 2026-12-26 AEDT — The message button beside a game is round, and says nothing when there is nothing
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "message button to the right of the impostor page is squished on desktop". **Files:** app.css, game-surface.css, impostor-cine.css, impostor.html, fast-victorious.html, stamp.html, tests/round-kit.mjs, tests/inside.mjs, tests/pressable.mjs, tests/hidden.mjs. No Firebase change.
+
+- **Where:** the side panel closed to a strip, in all three games. Windows under 1280 wide start that way.
+- 🐛 The button was 34 wide by its own rule, and 44 high by the rule for every button. Now 44 both ways, with room beside it.
+- 🐛 A red "0" stood on it with nothing to read: the badge's own `display:flex` was stronger than `hidden`.
+- 🐛 The faces were 26 px, lay over each other and had no ring. Now each is whole, 34 px, in its own ring; with more than five players "+5" says how many more.
+- Impostor's strip ends under its button instead of running down the window. Its number of unread messages is white on a red that can be read.
+- **Checks:** tests/round-kit.mjs, on every page and in every state of a round: what is round is as wide as it is high, what is hidden doesn't show, no badge says 0. tests/inside.mjs closes the panel in all three games, 900 to 480 high, 3 to 10 players; the version before fails it.
+- tests/hidden.mjs failed now and then over dots at the edges of letters, which the browser draws a shade apart on either side. It now compares every word as text, and in the pictures only what lies together counts. Broken on purpose twice (a dot 8 by 8, one full stop): both found.
+
 ## 🗑️ [2.494.0] — 2026-12-26 AEDT — Delete account is no longer in the window at the top right
 
 - 🗑️ "Delete account…" (계정 삭제…) is gone from the window behind your photo at

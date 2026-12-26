@@ -53,7 +53,7 @@ async function open(o, card){
 }
 const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel), look = async p => {
   await sleep(60);
-  const info = await p.evaluate(W => ({ title: document.title, tall: document.documentElement.scrollHeight, y: Math.round(scrollY),
+  const info = await p.evaluate(W => ({ said: (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()){ const e = w.currentNode.parentElement, t = w.currentNode.data.trim(); if (t && !e.closest(W) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) out.push(t); } return out.join(" | "); })(), title: document.title, tall: document.documentElement.scrollHeight, y: Math.round(scrollY),
     words: [...document.querySelectorAll(W)].filter(e => e.checkVisibility() && e.getClientRects().length).map(e => { const t = e.querySelector(".imp-same > :not([aria-hidden])") || e, c = getComputedStyle(t), q = document.createRange(); q.selectNodeContents(t); const r = e.getBoundingClientRect();
       return { sel: e.id || e.className, look: [c.fontSize, c.fontWeight, c.color, c.backgroundColor, e.closest(".cine") ? "" : Math.round(r.height)].join(" "), lines: new Set([...q.getClientRects()].map(x => Math.round(x.top / 6))).size, text: t.textContent.trim() }; }) }), WORDS);
   info.box = await p.evaluate(() => { const c = document.querySelector("#tpTimer:not([hidden]) .tt-clock"); if (!c) return null; const q = c.getBoundingClientRect(); return [q.left - 6, q.right + 6, q.top - 14, q.bottom + 8]; });
@@ -66,8 +66,8 @@ const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel),
   return { info, seen, blank };
 };
 const where = (p, A, B, box) => p.evaluate(async (A, B, box) => { const im = async d => { const m = await createImageBitmap(await (await fetch("data:image/png;base64," + d)).blob()), c = new OffscreenCanvas(m.width, m.height), x = c.getContext("2d"); x.drawImage(m, 0, 0); return x.getImageData(0, 0, m.width, m.height); };
-  const a = await im(A), z = await im(B); let n = 0, m = 0, l = 1e9, r = -1, t = 1e9, u = -1; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - z.data[i]) > 40 || Math.abs(a.data[i + 1] - z.data[i + 1]) > 40 || Math.abs(a.data[i + 2] - z.data[i + 2]) > 40){ const x = i / 4 % a.width, y = i / 4 / a.width | 0; if (box && x >= box[0] && x <= box[1] && y >= box[2] && y <= box[3]) m++; n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); u = Math.max(u, y); }
-  return n && (n > m || m > 40) /* an edge a shade apart is nothing anybody sees, nor a few dots along the big clock's own outline: another number or colour is hundreds */ ? `${n} pixels, ${l},${t} to ${r},${u}` : ""; }, A, B, box).catch(e => "could not compare: " + e.message);
+  const a = await im(A), z = await im(B); const heap = new Map(); let n = 0, m = 0, l = 1e9, r = -1, t = 1e9, u = -1; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - z.data[i]) > 40 || Math.abs(a.data[i + 1] - z.data[i + 1]) > 40 || Math.abs(a.data[i + 2] - z.data[i + 2]) > 40){ const x = i / 4 % a.width, y = i / 4 / a.width | 0; if (box && x >= box[0] && x <= box[1] && y >= box[2] && y <= box[3]) m++; else { const k = (x / 24 | 0) + "," + (y / 24 | 0); heap.set(k, (heap.get(k) || 0) + 1); } n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); u = Math.max(u, y); }
+  return n && (Math.max(0, ...heap.values()) > 40 || m > 40) /* the browser draws a letter's or a round corner's edge a shade apart now and then, on either side, a few dots here and there: only what lies together counts, and the letters themselves are compared as text (info.said) */ /* an edge a shade apart is nothing anybody sees, nor a few dots along the big clock's own outline: another number or colour is hundreds */ ? `${n} pixels, ${l},${t} to ${r},${u}` : ""; }, A, B, box).catch(e => "could not compare: " + e.message);
 
 async function round(o){
   const cards = [{ role: "faithful" }, o.two ? { role: "impostor", partners: ["p3"] } : { role: "impostor" }], ps = await Promise.all(cards.map(c => open(o, c)));
@@ -83,6 +83,7 @@ async function round(o){
       if (d) say("the pictures differ (" + d + ")"); }
     if (x.info.gone || y.info.gone) say("the big clock isn't in the picture, so nothing was compared");
     if (Math.abs(x.info.bar - y.info.bar) > .03) say(`the big clock's bar is at ${x.info.bar.toFixed(3)} and ${y.info.bar.toFixed(3)}`);
+    if (x.info.said !== y.info.said){ const g = x.info.said.split(" | "), h = y.info.said.split(" | "), i = g.findIndex((t, i) => t !== h[i]); say("not the same words: " + JSON.stringify([g[i], h[i]])); }
     if (x.info.title !== y.info.title) say("the tab's title differs"); if (x.info.tall !== y.info.tall || x.info.y !== y.info.y) say(`the page is ${x.info.tall} and ${y.info.tall} px tall, at ${x.info.y} and ${y.info.y}`);
     if (x.info.words.length !== y.info.words.length) say("not the same lines of text on the card"); else x.info.words.forEach((w, i) => { const v = y.info.words[i]; if (w.look !== v.look || Math.abs(w.lines - v.lines) > 1) say(`${w.sel}: ${w.look}, ${w.lines} lines, and ${v.look}, ${v.lines} lines`); });
     if (more) await more(x.info, y.info, say);
