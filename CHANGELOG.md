@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.536.0] — 2026-12-27 AEDT — From Home straight into your garage, without a cut
+
+- **The owner, Dec 26:** "make home match the garage so that when entering garage it's a
+  smooth transition".
+- **One room:** what stands in the garage is worked out in one place (garage-room.js) for
+  Home and My house: the character, eyes, colours, vehicle and paint, furnishings, badges.
+  Home used to draw a painted vehicle in wrong colours; now both are the same.
+- **One view:** a press on My house takes the picture along as it is at that moment, and how
+  the camera, the plate and the character stand. My house shows it from its first frame,
+  its own 3D begins exactly there, and then the camera moves softly to its place while
+  the panel comes in. The same on the way back, also with the phone's back button. What
+  was changed in My house stands on Home at once.
+- **A lost press:** on a computer, with the menu open, the My house button on Home jumped
+  away from under the mouse and the first press did nothing. Fixed.
+- Less motion asked for: nothing glides. Without 3D the pages change as before.
+- **Checks:** tests/smooth.mjs goes both ways on a phone, an open folding phone and a
+  computer and compares the pictures dot by dot.
+- No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.535.0] — 26 December 2026 — The goldfish is whole from every side, and every foot stands on the rug
 
 ### My house (the owner: "Goldfish in the bowl looks like disappearing when he gets to this point of swimming")

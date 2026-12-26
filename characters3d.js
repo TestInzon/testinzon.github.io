@@ -419,6 +419,9 @@ class Character {
     if (this.coat && this.coat.stale) this.coat.fit();
     return this;
   }
+  /* one page further, the same moment: how it stands and looks just now, and an own copy of them that goes on from there */
+  goesOn() { return JSON.parse(JSON.stringify({ face: this.face, body: this.body, look: this.look, anim: this.animOld, w: this.animW })); }
+  goOn(s) { for (const n in s.face) if (n in this.face) this.face[n] = s.face[n]; for (const n in s.body) if (n in this.body) this.body[n] = s.body[n]; this.look = { ...s.look }; this.anim = ''; this.animOld = s.anim; this.animW = s.w; }
   pose_(now, dt) {
     const B = this.bones, b = this.body, info = this.info, kind = info.kind, s0 = hash(this.seed, 1) * 10, t = now + s0, an = this.animOld, w = this.animW * (this.calm ? .25 : 1), life = this.calm ? .3 : 1, since = now - this.poseAt;
     const br = Math.sin(t * 1.9) * life; // breathing

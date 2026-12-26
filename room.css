@@ -12,3 +12,13 @@
 .is-3d .hs-canvas{ opacity:1; }
 /* a quiet shade along the top and the foot of the room, so that whatever stands on it can be read in every home */
 .hs-view::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(rgba(12,24,44,.26), transparent 110px), linear-gradient(transparent 62%, rgba(12,24,44,.20)); }
+/* The picture brought along from the other page (garage-room.js): in its place from the first frame on, and the 3D comes in over it. Until the
+   page knows whose it is, only the room of My house is there, nothing that would be empty */
+.room-over{ position:absolute; display:block; max-width:none; object-fit:fill; } .room-over.out{ opacity:0; transition:opacity .3s ease; }
+.from-room .is-3d .hs-canvas{ transition-duration:.26s; }
+.from-room #houseWrap.hidden{ display:block !important; } .from-room #houseWrap.hidden :is(.hs-side, .hs-over){ display:none; } .from-room #houseLoading{ visibility:hidden; }
+/* what belongs to the page comes in on its own, the room stays as it is */
+@media (prefers-reduced-motion:no-preference){ .from-room :is(.hs-side, .hs-over, #homeMain){ animation:roomIn .3s cubic-bezier(.22,.61,.21,1) backwards; } }
+@keyframes roomIn{ from{ opacity:0; } }
+/* a page that was ready beforehand gets the picture only now: what was there before stays a moment longer, until it is drawn */
+.room-late::view-transition-old(root), .room-late::view-transition-new(root){ animation-delay:.12s; }

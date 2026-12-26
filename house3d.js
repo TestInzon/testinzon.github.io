@@ -6,12 +6,13 @@
                                                       '' the whole room. With at, a finger looks round the room instead of turning the plate
      H.size(w, h, free)   the canvas, and the part of it nothing lies over: { l, t, r, b } from its edges. The room fills all of it, whoever stands in it keeps to the free part
      H.react('happy')   H.end()
+     H.take()   the picture as it is now and how all of it stands, for the next page: open(canvas, { ..., from: () => that }) or H.begin(that) goes on from there (garage-room.js)
      H.stage()   H.act(f)   all that stands here, and somebody else moving it: the show for something new and the silly poses (house-show3d.js)
    Nothing here knows about shells or accounts. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.535.0';
+import { model } from './models3d.js?v=2.536.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
@@ -91,8 +92,13 @@ export async function open(canvas, o) {
     if (JSON.stringify(w.home || 0) !== things.was) { things.was = JSON.stringify(w.home || 0); await things.set(w.home || {}, things.shown && w.fresh); things.shown = true; if (dead) return; }
     if (want && want.at !== w.at) roundTo = near = 0; want = w; const now = had.get(is); if (car !== now) { const other = !car || car.ride !== w.ride; if (car) car.g.removeFromParent(); car = now; plate.add(car.g); if (other) spun = o.calm ? 0 : -1.1; }
     if (c !== who) { const old = who; if (spin) { spin.parent.removeFromParent(); spin = null; } who = c; dressed = dress; place(); if (old) old.dispose(); } else place();
+    const f = o.from && o.from(); o.from = null; if (f) begin(f);
   }).catch(e => { if (!who) throw e; console.warn('house3d', e); });
 
+  /* The page before this one showed the same room (garage-room.js): camera, plate, clock and character begin where they stood there, and go
+     to their own places from there */
+  const begin = f => { cam = { ...cam, ...f.cam }; turn = f.plate; spun = moved = 0; round = f.round; near = f.near; fit = { ...f.fit }; goal = fit; first = false; at = f.at; if (f.dots > dots) { dots = f.dots; R.setPixelRatio(sharp()); R.setSize(W, H, false); } who.goOn(f.who); free = { ...freeTo }; frame(); };
+  const take = (seen = true) => { if (!W || !who || !car || !cam || act || party > 0) return null; return { pic: seen ? shot(1600, .9) : '', id: o.id, free: { ...free }, cam: { ...cam }, plate: plate.rotation.y, round, near, fit: { ...fit }, at, dots, who: who.goesOn() }; };
   let party = 0;   // something new: the camera comes round it once, low and close
   const aim = () => {
     // a wide window sees no further than the walls: it comes closer, and looks a little lower
@@ -126,7 +132,7 @@ export async function open(canvas, o) {
   function step(dt, now) {
     ground(); if (!who || !car || !cam || act && act(dt, now)) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); glideOver(dt) ? frame() : aim(); things.update(dt, now);
-    if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
+    if (!drag) moved *= Math.pow(.02, dt * .5); if (want.at === undefined) near -= near * k; spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     if (!spin && !sat) who.root.rotation.y = .22 + (want.close ? moved : 0);
     if (!o.calm) room.live(now); who.lookAt(C.position); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : Math.min(1, dt * 7); for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
@@ -151,8 +157,8 @@ export async function open(canvas, o) {
     c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
   }
   /* the whole of it as it is just now, smaller: Home shows it until the 3D is there again */
-  function shot(wide) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); }
-  return { shot, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
+  function shot(wide, q = .82) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+  return { shot, take, begin, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
     act(f) { act = f; }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, settle, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),

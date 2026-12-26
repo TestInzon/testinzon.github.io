@@ -6,15 +6,11 @@
 (function(){
   "use strict";
   var v = document.getElementById("homeRoom"); if (!v || !window.TPShells) return;
-  var $ = function(id){ return document.getElementById(id); }, C = window.TPShellsCore, T = window.TPShells, H3 = null, room = "", shown = "", lost = false, quiet = false, still = false;
+  var $ = function(id){ return document.getElementById(id); }, T = window.TPShells, H3 = null, room = "", shown = "", lost = false, quiet = false, still = false;
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   function me(){ return RRG.identity() || rrgCachedIdentity() || {}; }
   function avatar(){ var a = avatarById(me().avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
-  function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function scene(){
-    var who = avatar(), look = T.look(who), ride = (look.ride || "").slice(2) || "car", p = (T.house().paint || {})[ride], own = !!(p && T.owned("p-" + ride + "-" + p) && C.PAINTS[p]);
-    return { ride: ride, paint: own ? p : "", look: look, home: T.home() };
-  }
+  function scene(){ return TPGarage.scene(avatar()); }      // the same as in My house (garage-room.js)
   // the part of the window that nothing lies over: right of an open menu, left of the page, or above it on a phone
   function free(){
     var W = window.innerWidth, H = v.clientHeight, low = H - Math.min(H, window.innerHeight), m = $("homeMain"), s = document.querySelector(".sidebar"), a = m.getBoundingClientRect(), side = getComputedStyle(document.body).getPropertyValue("--lay").trim() !== "sheet";
@@ -24,7 +20,7 @@
   }
   function size(){
     var f = free(), p = $("hrStill").style, d = $("hrDoor").style; p.objectPosition = (window.innerWidth - f.l - f.r) / Math.max(1, v.clientHeight - f.b) < .8 ? "15% 62%" : ""; p.left = f.l + "px"; p.width = window.innerWidth - f.l - f.r + "px"; p.height = v.clientHeight - (f.b > 150 ? f.b - 82 : 0) + "px";
-    d.left = f.l + 12 + "px"; d.bottom = (f.b - 48) + "px"; if (H3){ H3.size(v.clientWidth, v.clientHeight, f); once(); } rest();
+    d.left = f.l + 12 + "px"; d.bottom = (f.b - 48) + "px"; if (H3){ H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); once(); } rest();
   }
   // too slow a device to go on drawing (house3d.js measures it): the room stays as a picture, drawn anew only when something about it changes
   function once(){ if (H3 && still && v.classList.contains("is-3d")){ H3.step(1, 0); H3.draw(); } }
@@ -32,7 +28,7 @@
   // what it looked like here last time, at this size, with this on: kept on this device only
   var KEY = "tp_home_room";
   function name(){ var f = free(); return [VER, window.innerWidth, v.clientHeight, f.l, f.r, Math.round(f.b), avatar(), JSON.stringify(scene())].join("|"); }
-  function kept(){ var e = $("hrKept"), k = null; if (!e || lost) return; try { k = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(x){} var ok = !!k && k.n === name(); if (ok && e.getAttribute("src") !== k.d) e.src = k.d; e.hidden = !ok; }
+  function kept(){ var e = $("hrKept"), k = null; if (!e || lost) return; if (TPGarage.laid()){ e.hidden = true; return; } try { k = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(x){} var ok = !!k && k.n === name(); if (ok && e.getAttribute("src") !== k.d) e.src = k.d; e.hidden = !ok; }
   function keep(){ if (!H3 || quiet || document.hidden || !v.classList.contains("is-3d")) return; var d = H3.shot(1280); if (d) try { localStorage.setItem(KEY, JSON.stringify({ n: name(), d: d })); } catch(x){} }
   // covered all but a strip of it (a phone, scrolled down): nobody sees it move
   function rest(){ var m = $("homeMain").getBoundingClientRect(), hid = m.left < 60 && m.top < 90 && m.height > 200; if (hid !== quiet){ quiet = hid; if (H3 && !still) H3.rest(hid); } }
@@ -46,17 +42,17 @@
   function open(){
     var who = avatar(); if (lost || room === who) return; room = who;
     if (H3){ H3.end(); H3 = null; var c = $("hrCanvas"), n = c.cloneNode(); c.replaceWith(n); v.classList.remove("is-3d"); }
-    var lite = Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;
-    import("./house3d.js" + VER).then(function(m){ return m.open($("hrCanvas"), { id: who, calm: calm(), lite: lite, slow: true, tired: window.TPHome3D ? null : tired, badges: Math.min(5, Object.keys(RRG.achievements || {}).length), touched: function(){} }); }).then(function(h){
+        import("./house3d.js" + VER).then(function(m){ return m.open($("hrCanvas"), { id: who, calm: TPGarage.calm(), lite: TPGarage.lite(), slow: true, from: function(){ return TPGarage.brought(who); },      // from My house: it begins as it stood there
+      tired: window.TPHome3D ? null : tired, badges: TPGarage.badges(), touched: function(){} }); }).then(function(h){
       if (room !== who){ h.end(); return; } H3 = h; quiet = still = false; size(); shown = JSON.stringify(scene());
-      return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ v.classList.add("is-3d"); }); }); setTimeout(keep, 5200); });
-    }).catch(function(e){ console.warn("home room", e); lost = true; v.classList.add("no-3d"); $("hrKept").hidden = true; paint(); });
+      return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); if (!TPGarage.laid()) h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ v.classList.add("is-3d"); TPGarage.came(size); }); }); setTimeout(keep, 5200); });
+    }).catch(function(e){ console.warn("home room", e); lost = true; v.classList.add("no-3d"); $("hrKept").hidden = true; paint(); TPGarage.came(); });
   }
   /* the page comes first: the 3D (1 to 2 MB, kept by the browser afterwards) waits until everything else is there and nobody is just pressing something; with the phone's data saver on, the picture is enough */
   // a device that draws 3D with its processor would spend all of it on a view: there the picture stays (a check that wants the 3D sets TPHome3D)
   function able(){ return !!window.TPHome3D || (window.TPGL ? TPGL.can(true) : false); }
   function later(){
-    var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || !able()){ lost = true; v.classList.add("no-3d"); paint(); return; }
+    var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || !able()){ lost = true; v.classList.add("no-3d"); paint(); TPGarage.came(); return; }
     var go = function(){ if (document.hidden){ document.addEventListener("visibilitychange", go, { once: true }); return; } open(); }; setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 200); })(go, { timeout: 2500 }); }, 350);
   }
   if (window.ResizeObserver){ var o = new ResizeObserver(size); o.observe(v); o.observe($("homeMain")); }
@@ -64,6 +60,7 @@
   new MutationObserver(function(){ size(); setTimeout(size, 240); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });      // the menu comes or goes
   if (RRG.onChange) RRG.onChange(paint); T.onChange(paint); document.addEventListener("tp-lang-change", paint);
   document.addEventListener("tp-character", function(){ setTimeout(paint, 0); });      // another character or other eyes, from the window behind the photo: at once
+  TPGarage.from({ canvas: "#hrCanvas", h3: function(){ return v.classList.contains("is-3d") ? H3 : null; }, who: avatar, size: size, on: function(){ if (H3 && !still) H3.rest(quiet); } });
   size(); paint(); if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   window.TPHomeRoom = { state: function(){ return { h3: H3, free: free(), quiet: quiet, lost: lost, still: still }; } };
 })();

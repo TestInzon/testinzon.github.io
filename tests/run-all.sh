@@ -35,9 +35,9 @@ one node tests/kept.mjs
 # the colour under the mouse comes one way, without a stutter, and nothing moves behind an open window;
 # a frame is for the keyboard and for what one types in, it never stays on a box that was ticked
 ( one node tests/swaps.mjs; one node tests/alike.mjs; one node tests/hover.mjs; one node tests/frames.mjs; one node tests/chat.mjs; one node tests/rows.mjs; one node tests/heads.mjs; one node tests/night.mjs ) &
-# what somebody chose for their character, eyes too, arrives whole in every 3D scene; then
+# from Home into the garage and back: one room, one view; what somebody chose for their character, eyes too, arrives whole in every 3D scene; then
 # Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
-( one node tests/look.mjs; one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
+( one node tests/smooth.mjs; one node tests/look.mjs; one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
 # the words of a verse, the words to tap and the box to type in stay where they are, through a whole round
 ( one node tests/still.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs ) &
