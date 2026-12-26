@@ -6,6 +6,8 @@
 // (v2.392.0) And it listens: the two recorded sounds of opening and closing hold no two strong notes that rub against each
 // other, are gone in half a second, start at once, and closing is the softer one. The first pair was a church bell rung
 // fast, a minor third and a semitone in one sound with an echo behind it: "really eerie" (the owner, 26 Dec 2026).
+// (v2.410.0) And on every page it is that recording that plays, from the very first press on: never a sound made in its place
+// (the owner, 26 Dec 2026: "the bell sounds eerie still when im on fast & victorious, different to the updated sounds").
 // "node tests/bell.mjs home" looks at one page. tests/run-all.sh runs it; without a browser it says NOT RUN.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,6 +26,8 @@ const shells = ago => ({ born: 1, told: 1, purse: { earned: 1284, spent: 0, toda
 async function open(url, o){
   const c = await b.createBrowserContext(), p = await c.newPage(); p.shut = () => c.close().catch(() => 0); await p.setViewport({ width: o.w, height: o.h, hasTouch: true });
   await p.evaluateOnNewDocument((l, t, h) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", '{"name":"Annabelle","avatarId":"turtle","description":""}'); if (h && !localStorage.tp_house_guest) localStorage.setItem("tp_house_guest", h); } catch (e){} }, o.ko ? "ko" : "en", o.dark ? "dark" : "light", o.first ? "" : JSON.stringify(shells(o.gift ? 1 : 0)));
+  await p.evaluateOnNewDocument(() => { const H = window.__heard = [], P = (window.BaseAudioContext || window.AudioContext).prototype, o = P.createOscillator, s = P.createBufferSource, bell = () => /bell\.js/.test(new Error().stack);
+    P.createOscillator = function(){ if (bell()) H.push("made"); return o.apply(this, arguments); }; P.createBufferSource = function(){ const x = s.apply(this, arguments), go = x.start; x.start = function(){ if (x.buffer && x.buffer.duration < 1.2) H.push("recorded " + x.buffer.duration.toFixed(2)); return go.apply(x, arguments); }; return x; }; });
   if (o.calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await p.goto(base + "/" + url, { waitUntil: "load" }); await p.waitForSelector("#tbBell", { timeout: 9000 }).catch(() => 0); await sleep(300); return p;
 }
@@ -50,10 +54,11 @@ const S = p => p.evaluate(() => { const l = document.getElementById("bellPop"), 
 await Promise.all([...Array(+process.env.BE_N || 4)].map(async () => { let j; while ((j = jobs.shift())){ const [what, f, o] = j; let p; try { p = await open(f, o);
   if (!await p.$("#profileChipBtn")){ check(f + ": no pill, so no bell", !await p.$("#tbBell")); continue; } check(f + " has the bell right before the pill", await p.evaluate(() => { const c = document.getElementById("profileChipBtn").previousElementSibling; return !!c && c.id === "tbBell"; })); bells++;
   if (what === "room"){ await room(p, f, o); continue; }
-  await p.click("#tbBell"); await sleep(500); let s = await S(p); check(f + ": the list opens inside the screen and says so", s.open && s.said === "true" && s.at.every(x => x >= 0) && s.wide <= 0, s);
+  const heard = () => p.evaluate(() => { const h = window.__heard.filter(x => x === "made" || /0\.(4|5)/.test(x)); window.__heard.length = 0; return h; }), tones = [await heard()];
+  await p.click("#tbBell"); await sleep(500); tones.push(await heard()); let s = await S(p); check(f + ": the list opens inside the screen and says so", s.open && s.said === "true" && s.at.every(x => x >= 0) && s.wide <= 0, s);
   const t = await p.evaluate(() => { const l = document.getElementById("bellPop"), px = v => parseFloat(v) || 0, L = getComputedStyle(l), go = l.querySelector(".bell-go, .bell-row"), G = go && getComputedStyle(l.querySelector(".bell-item")), words = l.innerText.trim(); return { words, name: document.getElementById(l.getAttribute("aria-labelledby")).textContent.trim(), corner: !G || Math.abs(px(L.borderTopLeftRadius) - px(L.paddingLeft) - px(G.borderTopLeftRadius)) < 1.1, undef: /undefined|null|\{|\[object/.test(words) }; });
   check(f + ": it has a title, says something and holds no gap in its words", t.name && t.words.length > t.name.length + 5 && !t.undef, t.words); check(f + ": the corners inside follow the list's", t.corner);
-  await p.keyboard.press("Escape"); await sleep(350); s = await S(p); check(f + ": Esc closes it, the bell has the focus again", !s.open && s.said === "false" && s.focus === "tbBell", s);
+  await p.keyboard.press("Escape"); await sleep(350); tones.push(await heard()); check(f + ": the first press and its close play the recorded pair, nothing made in its place", !tones.flat().includes("made") && tones[1].length === 1 && tones[2].length === 1 && tones[1][0] !== tones[2][0], tones); s = await S(p); check(f + ": Esc closes it, the bell has the focus again", !s.open && s.said === "false" && s.focus === "tbBell", s);
   await p.click("#tbBell"); await sleep(250); await p.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); await sleep(350); s = await S(p); check(f + ": a press beside it closes it", !s.open, s);
   await p.goto(base + "/" + f, { waitUntil: "load" }); await p.waitForSelector("#tbBell"); await p.click("#tbBell"); await sleep(250); await p.evaluate(() => document.body.classList.add("in-round")); await sleep(500); s = await S(p); check(f + ": a round starts, list and bell are gone", !s.open && s.away, s);
 } catch (e){ bad.push(f + " " + what + " " + (p && p.url()) + " " + e.message.split("\n")[0]); } finally { if (p) await p.shut(); } } }));

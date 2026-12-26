@@ -195,10 +195,11 @@
     rideHoverboard:[300, function(t, j){ tone(110 * j, t, 0.9, { type: "sine", gain: 0.16, to: N.C4 * j }); tone(N.A3 * j, t, 0.9, { type: "triangle", gain: 0.06, to: N.C5 * j }); noise(t + 0.1, 0.8, { freq: 900, to: 2600, gain: 0.05, q: 0.8, attack: 0.3 }); }],
     rideGlider:    [300, function(t, j){ noise(t, 0.16, { freq: 420 * j, gain: 0.16, q: 1 }); noise(t + 0.12, 1.2, { freq: 500 * j, to: 1300 * j, gain: 0.17, q: 0.8, attack: 0.45 }); }],
     shell:    [500, function(t, j){ tone(N.E5 * j, t, 0.16, { type: "sine", gain: 0.17 }); tone(N.E5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.A5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.15 }); tone(N.A5 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
-    /* v2.392.0: the bell at the top right opens and closes its list: a step up, the same step down (the owner, 26 Dec 2026:
-       the first pair, a church bell rung fast, sounded "really eerie"). Kenney's plucked strings are on their way (KEN below) */
-    bell:     [120, function(t, j){ tone(N.C5 * j, t, 0.16, { type: "triangle", gain: 0.1 }); tone(N.E5 * j, t + 0.095, 0.22, { type: "triangle", gain: 0.1 }); }],
-    bellOff:  [120, function(t, j){ tone(N.E5 * j, t, 0.12, { type: "triangle", gain: 0.045 }); tone(N.C5 * j, t + 0.085, 0.18, { type: "triangle", gain: 0.05 }); }],
+    /* The bell at the top right opens and closes its list: only ever the recorded pair (KEN below), a step up and the same
+       step down. v2.410.0: nothing stands in for them (null). A stand-in in triangle tones played for the first press on every
+       game page, and the owner, for whom Home rang right, asked why Fast & Victorious still sounded "eerie". */
+    bell:     [120, null],
+    bellOff:  [120, null],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
                                     tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]
@@ -221,6 +222,7 @@
         if (pendingTap){ clearTimeout(pendingTap); pendingTap = null; }
       }
       if (kenPlay(name, opts || {})) return true;
+      if (!entry[1]) return kenSoon(name, opts || {});
       master.gain.setValueAtTime(volume(), c.currentTime);
       entry[1](c.currentTime + 0.005, jitter(), opts || {});
       return true;
@@ -262,8 +264,17 @@
   var shut = {};   // put away by letGo(): a tap doesn't open it again, only somebody who needs it does
   var voiceRaw = {}, voiceBuf = {}, voiceBusy = {}, voiceWait = {}, voiceNow = null;
   function voiceKey(line, lang){ return (lang === "ko" ? "ko" : "en") + "-" + line; }
+  /* v2.410.0: a short recording is made ready the moment it lands, also before the first touch: that needs no speaker, so no
+     touch (an OfflineAudioContext). All of a game's were made ready together at the first touch, and whatever that
+     touch was to play came too early and had its stand-in. */
+  var SHORT = 45000, quietCtx = null;
+  function maker(){
+    if (ctx || unlocked) return ensure();
+    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    try { return quietCtx = quietCtx || (O ? new O(1, 1, 44100) : null); } catch(e){ return null; }
+  }
   function voiceDecode(key, done){
-    var c = ensure();
+    var c = maker();
     if (!c || !voiceRaw[key]) return;
     if (voiceBusy[key]){ if (done) (voiceWait[key] = voiceWait[key] || []).push(done); return; }
     voiceBusy[key] = true; delete shut[key];
@@ -289,7 +300,7 @@
       return r.arrayBuffer();
     }).then(function(ab){
       voiceRaw[key] = ab; voiceBusy["f" + key] = false; over();
-      if (unlocked) voiceDecode(key, done);
+      if (unlocked || ab.byteLength < SHORT) voiceDecode(key, done);
       (voiceWait["f" + key] || []).splice(0).forEach(function(f){ f(); });
     }).catch(function(){ if (voiceBusy["f" + key]){ voiceBusy["f" + key] = false; over(); } });
   }
@@ -398,6 +409,12 @@
     var key = name === "stTock" && o.hi ? "stTockHi" : name, buf = kenBuf(key);
     if (!buf) return false;
     clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter(), at: kenLead });
+    return true;
+  }
+  /* One that has no stand-in and isn't ready: a moment later is fine for a button, after that it stays silent. */
+  function kenSoon(name, o){
+    var asked = Date.now(); preload([name]); KEN[name][0].forEach(function(f){ var k = clipKey(f); if (voiceRaw[k] && !voiceBuf[k]) voiceDecode(k); });
+    (function look(){ if (Date.now() - asked > VOICE_LATE_MS || document.hidden || !enabled()) return; if (!kenPlay(name, o)) setTimeout(look, 25); })();
     return true;
   }
   function clipStart(name, buf, o){

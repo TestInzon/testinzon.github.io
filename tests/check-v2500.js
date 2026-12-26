@@ -61,8 +61,11 @@ check("silent while the tab is hidden", w.S.play("key") === false);
 w = world(); w.unlock();
 const names = w.S.names();
 check("the book covers every planned moment", ["tap","toggleOn","toggleOff","open","close","error","confirm","copy","join","leave","bot","ready","chat","start","count","go","key","correct","wrong","streak","warn","handin","tick","win","finish","stamp","stampBad","streakLost","flick","seal","milestone","achievement"].every(n => names.includes(n)));
+// v2.410.0: the bell's two are recordings alone, nothing is made in their place (what they play: check-v24100)
+const recordedOnly = names.filter(n => w.S.recorded()[n] && new RegExp("\\n    " + n + ": +\\[\\d+, null\\]").test(fs.readFileSync(path.join(__dirname, "..", "sfx.js"), "utf8")));
+check("only the bell's two sounds are recordings alone", recordedOnly.join() === "bell,bellOff", recordedOnly);
 let allMade = true;
-names.forEach(n => { w.tick(2000); const before = w.started.length; w.S.play(n, { step: 2, level: 2 }); if (w.started.length === before) allMade = false; });
+names.forEach(n => { w.tick(2000); const before = w.started.length; w.S.play(n, { step: 2, level: 2 }); if (!recordedOnly.includes(n) && w.started.length === before) allMade = false; });
 check("every sound makes sound", allMade);
 const pent = [0, 2, 4, 7, 9];   // C D E G A in semitones
 const inKey = w.freqs.every(f => { const semi = 12 * Math.log2(f / 261.63); const r = Math.round(semi); const ok = Math.abs(semi - r) < 0.4 || Math.abs(12 * Math.log2(f / 392) - Math.round(12 * Math.log2(f / 392))) < 0.4; return ok && (pent.includes(((r % 12) + 12) % 12) || ((r % 12) + 12) % 12 === 7 + 0); });

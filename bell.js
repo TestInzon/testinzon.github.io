@@ -387,7 +387,8 @@
     if (st || document.getElementById("impStage") || typeof impState !== "undefined") setInterval(function(){ if (btn && quiet() !== wasQuiet) paint(); }, 400);
     var day = today(), n = 0;
     setInterval(function(){ if (document.hidden) return; look(); if (today() !== day){ day = today(); paint(); } if (++n % 4 === 0 && !quiet()) ask(DAY); }, 1500);
-    setTimeout(function(){ if (root.TPSfx && TPSfx.preload) TPSfx.preload(["bell", "bellOff"]); paint(); }, 4100);
+    if (root.TPSfx && TPSfx.preload) TPSfx.preload(["bell", "bellOff"]);      // v2.410.0: at once, twelve kilobytes: a press may come any moment (it was after four seconds)
+    setTimeout(paint, 4100);
   }
   document.addEventListener("tp-lang-change", function(){ kept = {}; sync(); });
   document.addEventListener("tp-backdrop-change", sync);

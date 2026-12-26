@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.410.0] — 2026-12-26 AEDT — The bell sounds the same on every page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the bell sounds eerie still when im on fast & victorious, different to the updated sounds of the bell in the homescreen, how did this happen?" **Files:** sfx.js, bell.js, tests/bell.mjs, tests/check-v24100.js, tests/sounds.json. No Firebase change.
+
+- **How it happened.** The two new recordings (v2.392.0) could only be made ready to play by the first touch on a page. On Home that took a blink. A game's page has many recordings, all made ready together, so whoever pressed the bell first there heard the sound the browser makes as a stand-in: two bare tones, at every first press, however long the page had been open. In the first four seconds it was so on every page.
+- **The bell has no stand-in any more.** Its two recordings are fetched as the page starts. Should one not be there yet, it comes up to a quarter of a second later, and after that the press is silent.
+- **Every other short recording too.** They are made ready the moment they land, without a touch: the stamps, the slam, the seal, the cards, the votes. Their stand-ins stay for a line that is too slow, since a stamp without a sound would be worse.
+- **The checks** press the bell on every page and listen to what plays: a recording from the first press on. It fails on the version before, on all fourteen pages. And a recording may no longer change under its old name, because a browser may go on playing the one it has kept.
+
 ## 🚀 [2.409.0] — 2026-12-26 AEDT — A verse that stands still while you fill it in
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "whenever I reveal a word, it can sometimes append the words to the next line if the word is bigger than the blank space", and "when it hits 10 in a row … the board with the blanks kind of shuffles around … it should just remain still". **Files:** stamp.html, stamp-film.js, stamp-film.css, app.css, app-common.js, fast-victorious.html, tests/still.mjs (new), tests/run-all.sh, tests/check-v23100.js. No Firebase change.
