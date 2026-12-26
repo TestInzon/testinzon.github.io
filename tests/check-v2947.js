@@ -28,7 +28,8 @@ const render = html.slice(html.indexOf("function impRenderRoom(){"), html.indexO
 check("every change of phase, round or lobby rests the taps", /room\.status === "lobby" \? "lobby" : room\.round \+ ":" \+ \(\(room\.imp \|\| \{\}\)\.phase/.test(render) && /impRestTaps\(IMP_TAP_REST\)/.test(render));
 check("the hold covers every button and player row in the game, before its own handler", /\$\("stageRoot"\)\.addEventListener\("click", function\(e\)\{\s*if \(e\.target\.closest\("button, \[data-imp-player-row\]"\) && impTapResting\(e\)\)\{ e\.preventDefault\(\); e\.stopPropagation\(\); \}\s*\}, true\)/.test(html));
 
-check("the debate keeps the chat box in view, not the title", /const whole = [^\n]*phase !== "debate"/.test(html));
+// (v2.526.0: the page no longer moves by itself; the gold button leads to the chat in a debate too, tests/still-round.mjs)
+check("a debate on a phone: the gold button leads down to the chat", /if \(!impChatInline\(impDeriveStage\(\)\.beat\)\)\{ impSheetSet\(true, "chat"\); return; \}/.test(html));
 
 
 // 2. The reveal catches taps while it is up: check-v21000 (the film took it over).

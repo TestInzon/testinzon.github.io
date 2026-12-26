@@ -194,3 +194,48 @@ body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place.mine{ border-color:
 /* the first page: a name is asked for only from somebody who has none; everybody else sees theirs at the top right (the owner, 26 Dec 2026) */
 body.imp-page #impNameRow{ margin-bottom:22px; } #impNameNote{ margin:8px 0 0; }
 @media (max-width:359px){ body.imp-page .join-row{ flex-wrap:wrap; } body.imp-page .join-row > *{ flex:1 1 100%; } }   /* the code's six letters fit */
+
+/* ── One screen for every moment (the owner, 26 Dec 2026: "the site scrolls me down somewhere, but I just want to be free and watch the
+   animations"). The page never moves by itself in a round, so what a moment asks stands right by the picture:
+   - one column: the picture stays under the clock while the page is moved, and what's asked comes straight after it, the board below;
+   - a low, wide window (a laptop, an open Fold, a phone on its side): the picture on the left, what's asked on the right.
+   tests/still-round.mjs measures it and fails when the page moves without a hand. */
+#stageRoot[data-beat="clues"] #impRoundArea > #impClueArea{ order:1; margin-bottom:14px; } #stageRoot[data-beat="clues"] #impRoundArea > #impRevealBox{ order:2; }
+#stageRoot[data-beat="clues"] #impRoundArea > #impHushNote{ order:3; } #stageRoot[data-beat="clues"] #impRoundArea > #impBoard{ order:4; margin-top:4px; }
+#stageRoot[data-beat="clues"] #impHushNote:not(.hidden){ margin:0 0 14px; }
+#stageRoot[data-beat="debate"] #impRoundArea > #impDebateArea{ order:1; margin-bottom:14px; } #stageRoot[data-beat="debate"] #impReadyNote{ margin:6px 0 0; }   /* "Ready to vote" is seen from the start, the clues under it */
+#stageRoot[data-beat="steal"] #impRoundArea > #impStealArea{ order:1; margin-bottom:14px; }
+#stageRoot #impRoundPanel #imp3d{ position:sticky; top:var(--tt-foot, 66px); z-index:3; }
+@media (pointer:coarse){ #stageRoot[data-stage="round"] #impRoundPanel:has(input:focus) #imp3d{ position:static; } }   /* not over the keys of a phone */
+
+@media (max-width:1099px){
+  #stageRoot[data-stage="round"]:is([data-beat="night"], [data-beat="clues"], [data-beat="vote"], [data-beat="steal"]) .i3-win{ height:clamp(108px, 24vh, 260px); height:clamp(108px, 24svh, 260px); }
+  #stageRoot[data-stage="round"][data-beat="reveal"] .i3-win{ height:clamp(150px, 40vh, 400px); height:clamp(150px, 40svh, 400px); }
+}
+@media (max-width:699px) and (max-height:500px){ #stageRoot[data-stage="round"]:is([data-beat="night"], [data-beat="clues"], [data-beat="vote"], [data-beat="steal"], [data-beat="debate"]) .i3-win{ height:84px; } }
+@media (max-width:699px){
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel > #imp3d{ margin-bottom:10px; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head{ margin:0 0 8px; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head .imp-phase{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head .imp-phase small{ flex:0 0 auto; margin:0; }
+  #stageRoot[data-beat="night"] #impNightList{ gap:8px; } #stageRoot[data-beat="night"] #impNightNote{ margin:0 0 6px; }
+  body.imp-page.gs #stageMain #impNightList .imp-vote-btn{ min-height:46px; padding:5px 8px; }
+  #impReadyRow{ gap:4px 14px; } body.imp-page.gs #stageMain #impReadyRow #impReadyBtn{ min-height:52px; }
+  #impVoteNote{ margin:0 0 6px; font-size:1rem; line-height:1.4; } #stageRoot[data-beat="vote"] #impVoteList{ gap:8px; }
+  body.imp-page.gs #stageMain #impVoteList .imp-vote-btn{ min-height:52px; padding:6px 8px; line-height:1.22; }
+}
+@media (min-width:1100px) and (min-height:761px){ #stageRoot[data-stage="round"]:not([data-beat="reveal"], [data-beat="debate"]) .i3-win{ height:min(300px, 100vh - 530px); } }
+@media (min-width:700px) and (max-height:760px){
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel:has(> #imp3d:not([hidden])):not(.hidden){ display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1fr); column-gap:20px; align-items:start; align-content:start; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel:has(> #imp3d:not([hidden])) > *{ grid-column:1 / -1; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel > #imp3d:not([hidden]){ grid-column:1; margin:0; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel > #imp3d:not([hidden]) ~ #impRoundArea{ grid-column:2; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel .i3-win{ height:clamp(150px, 100vh - 200px, 420px); }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel > #imp3d:not([hidden]) ~ #impRoundArea :is(#impVoteList, #impNightList, .imp-clue-list){ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:7px; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head{ margin:0 0 8px; }
+  #stageRoot[data-stage="round"] .imp-head .imp-phase b{ font-size:1.4rem; }
+  #impNightNote, #impVoteNote{ margin:0 0 6px; }
+  #stageRoot :is(#impVoteList, #impNightList) > :nth-child(odd):last-child{ grid-column:1 / -1; }
+  body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn{ min-height:48px; padding:5px 9px; font-size:1rem; line-height:1.2; } body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn :is(.imp-seat, .avatar-img){ width:32px; height:32px; }
+  .imp-vote-who small{ font-size:.84rem; line-height:1.2; }
+}

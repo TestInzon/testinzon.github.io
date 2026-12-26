@@ -200,7 +200,7 @@
   function over(opts){
     if (!o || (opts && opts.key && opts.key !== key)) return;
     var early = !!(opts && opts.early) || left() > 700, film = o.film || o.slam, watch = o.mine === false, text = early ? t(o.early || "tm.in") : t("sd.cnTime");
-    clearTimeout(tickT); if (edge) edge.style.opacity = 0;
+    if (window.TPTurn) TPTurn.done(); clearTimeout(tickT); if (edge) edge.style.opacity = 0;
     gone = key; goneEnds = ends; clearTimeout(introT); introT = 0; el.classList.remove("say", "tt-words");
     if (document.hidden || (film && !early)){ var slam = o.slam; o = null; key = ""; rest(); if (slam) shutT = setTimeout(stop, 2500); else make(0); return; }   // under the page's own hit nothing moves yet
 
@@ -212,7 +212,7 @@
   }
   function rest(){ closing = false; doc().classList.remove("tt-on", "tt-own"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
   function stop(){
-    clearTimeout(tickT); clearTimeout(shutT); clearTimeout(introT); introT = 0; o = null; key = ""; sec = heat = -1;
+    if (window.TPTurn) TPTurn.done(); clearTimeout(tickT); clearTimeout(shutT); clearTimeout(introT); introT = 0; o = null; key = ""; sec = heat = -1;
     if (el){ rest(); make(0); }
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && o){ sec = heat = -1; shownAt = performance.now(); burn(); beat(); } });

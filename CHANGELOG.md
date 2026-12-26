@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.526.0] — 2026-12-26 AEDT — In a round of Impostor the page stays where you leave it
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "sometimes in impostor rounds, the site scrolls me down somewhere, but I just want to be free and watch the animations", and "Maybe if Im too invested watching the scenes, I can receive a reminder to do my duty". **Files:** turn.js, turn.css (new), impostor.html, impostor-ui.css, app-common.js, timer.js, tests. No Firebase change.
+
+- 🎬 Nothing scrolls the page by itself in a round any more. The ending of all three games stands in its place from its first picture on; it used to slide up to five times in eight seconds.
+- 📱 On a phone the scene stays under the clock, a bit smaller, and what is asked comes right under it: the clue box, the names, "Ready to vote". The words on the board stand below.
+- 💻 In a low window (a laptop, an open Fold, a phone on its side) the scene stands on the left and what is asked on the right.
+- 👉 "Your turn: write a clue": a small gold button on the scene's lower edge, at half of the time, when somebody hasn't begun, and once more, clearer, for the last ten seconds, with a soft sound and a short buzz on phones. A press leads there. Never while somebody is typing. No sound at night or in the last guess. In another tab, the tab's title says it.
+- 💬 In a debate on a phone the gold chat button stays and leads down to the chat; its number counts what hasn't been on the screen yet.
+- 🤫 Moments, words, looks and sounds are the same whatever a card says.
+- **Checks:** tests/still-round.mjs plays whole rounds as somebody who only watches, on nine screens; tests/check-v2-turn.js runs the reminder on a clock of its own.
+
 ## 🐛 [2.525.0] — 2026-12-26 AEDT — Impostor's bots: "why?" reaches the right one, and Korean endings fit
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in the first round on Test after v2.516.0. **Files:** impostor-talk.js, impostor.html, tests/check-v2-bot-talk.js. No Firebase change.

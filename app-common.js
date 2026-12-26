@@ -2917,34 +2917,40 @@ RRG.podiumAt = function(places){
 };
 // v2.265.0: the ending is seen whole. On a small or low screen the podium
 // reached under the Leave and chat buttons, or below the screen, and "We are
-// one!" with it. Once, as it opens (and when the phone is turned), the page
-// slides until the podium stands between the bar above and those buttons; a
-// screen too low for it gets a lower podium. Whoever has scrolled is left alone.
+// one!" with it. A screen too low for it gets a lower podium.
+// v2.526.0: it stands there from its first picture on. It used to slide up to five
+// times in its first eight seconds (the owner, 26 Dec 2026: "the site scrolls me
+// down somewhere, but I just want to be free and watch the animations"). So: one
+// place, taken at once as the podium opens, and again only when the phone is
+// turned. After that only its height may give way; the page is the person's.
 RRG.showEnding = function(find){
-  let moved = false, width = window.innerWidth;
+  let moved = false, width = window.innerWidth, placed = null;
   const hands = ["wheel", "touchmove", "keydown"], hand = function(){ moved = true; };
   hands.forEach(function(k){ window.addEventListener(k, hand, { passive: true }); });
   const fit = function(){
     const el = find();
-    if (!el || moved || RRG.showEnding.stop !== stop) return;
+    if (!el || RRG.showEnding.stop !== stop) return;
     const room = RRG.endingRoom(), box = el.closest(".p3-on") || el;
     box.style.setProperty("--ending-room", Math.max(150, room.bottom - room.top) + "px");
     const flat = el.querySelector(".recap-podium");   // the drawn podium keeps its proportions
     if (flat && !el.classList.contains("p3")){ flat.style.zoom = ""; const more = el.getBoundingClientRect().height - (room.bottom - room.top); if (more > 0) flat.style.zoom = Math.max(.35, 1 - more / flat.getBoundingClientRect().height).toFixed(3); }
-    const r = el.getBoundingClientRect(), by = r.height > room.bottom - room.top || r.top < room.top ? r.top - room.top : r.bottom > room.bottom ? r.bottom - room.bottom : 0;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: still ? "auto" : "smooth" });
+    const r = el.getBoundingClientRect(); if (!r.height || moved || placed === el) return;
+    placed = el;
+    const by = r.height > room.bottom - room.top || r.top < room.top ? r.top - room.top : r.bottom > room.bottom ? r.bottom - room.bottom : 0;
+    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: "instant" });
   };
   const turned = function(){
     if (!find()) return stop();
     if (window.innerWidth === width) return;   // an address bar sliding away is no turn
-    width = window.innerWidth; moved = false; setTimeout(fit, 300);
+    width = window.innerWidth; moved = false; placed = null; setTimeout(fit, 300);
   };
   const stop = function(){ hands.forEach(function(k){ window.removeEventListener(k, hand); }); window.removeEventListener("resize", turned); };
   if (RRG.showEnding.stop) RRG.showEnding.stop();
   RRG.showEnding.stop = stop;
   window.addEventListener("resize", turned);
-  [500, 1600, 3000, 5000, 8000].forEach(function(ms){ setTimeout(fit, ms); });   // the page goes to its top first; the bar with Ready can come later
+  const from = performance.now(), look = function(){ fit(); if (!placed && performance.now() - from < 8000 && RRG.showEnding.stop === stop) requestAnimationFrame(look); };
+  requestAnimationFrame(look);   // the page goes to its top first; in place before the podium's first picture is painted
+  [1600, 3000, 5000].forEach(function(ms){ setTimeout(fit, ms); });   // its height only, and a 3D stage that took the drawn one's place
 };
 // What is free between the bar at the top and whatever floats at the bottom.
 RRG.endingRoom = function(){
@@ -2953,6 +2959,7 @@ RRG.endingRoom = function(){
   document.querySelectorAll(".leave-wrap, .sd-chat-pill, .pg-bar, .rd-bar").forEach(function(e){
     const r = e.getBoundingClientRect();
     if (r.width && r.height && r.top > window.innerHeight / 2) bottom = Math.min(bottom, r.top);
+    else if (!r.height && e.classList.contains("rd-bar")) bottom = Math.min(bottom, window.innerHeight - 72);   // Ready comes later: its room is kept from the start
   });
   return { top: (bar && bar.height ? Math.max(0, bar.bottom) : 0) + 4, bottom: bottom - 8 };
 };
@@ -4997,6 +5004,13 @@ const RRG_STRINGS = {
   "imp.cardFrontAlt":  { en: "Card front: Koda, Sunny, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 써니, 월리, 루미" },
   "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, 임포스터" },
   "imp.resultWordLine": { en: "<p class=\"note imp-res-topic\">{category}</p><p>The word was <b>{word}</b>.</p>", ko: "<p class=\"note imp-res-topic\">{category}</p><p>정답은 <b>{word}</b>!</p>" },
+  // "Your turn" (turn.js): the same words for everybody
+  "turn.night":       { en: "Your turn: pick a name", ko: "내 차례: 이름을 고르세요" },
+  "turn.clue":        { en: "Your turn: write a clue", ko: "내 차례: 단서를 쓰세요" },
+  "turn.debate":      { en: "Your turn: chat, or tap Ready", ko: "내 차례: 채팅하거나 준비를 누르세요" },
+  "turn.vote":        { en: "Your turn: vote", ko: "내 차례: 투표하세요" },
+  "turn.voteAgain":   { en: "Tap the name again to vote", ko: "이름을 한 번 더 누르면 투표돼요" },
+  "turn.guess":       { en: "Your turn: guess the word", ko: "내 차례: 단어를 맞혀 보세요" },
   // the chat is open all round (v2.509.0); the box rests only for whoever is silenced or just out
   "imp.chatWord":     { en: "That's a word on the board, so it stays out of the chat until the results. Hint at it instead!", ko: "단어 판에 있는 단어예요. 결과가 나올 때까지 채팅에 쓸 수 없어요. 돌려서 말해 보세요!" },
   "imp.restHush":     { en: "You're silenced today", ko: "오늘은 말할 수 없어요" },

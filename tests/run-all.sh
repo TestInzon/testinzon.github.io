@@ -26,6 +26,8 @@ done
 # what a panel holds stays inside it, in a low window too
 ( one node tests/inside.mjs; one node tests/chat-button.mjs ) &
 wait
+# whole Impostor rounds as somebody who only watches: the page stays where it is, what is asked is on the screen, the reminder comes
+one node tests/still-round.mjs
 # Then what moves:
 # nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page;
 # the colour under the mouse comes one way, without a stutter, and nothing moves behind an open window;

@@ -114,7 +114,7 @@ const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("f
   // since v2.141.0 Impostor's stage has the other games' name, so one rule reaches all three
   ["[data-layout=\"rail\"]{", "[data-layout=\"rail\"][data-rail=\"collapsed\"]{", "[data-rail=\"collapsed\"] .sd-rail-body{", "[data-rail=\"collapsed\"] .sd-rail-strip{"].forEach(s =>
     check("side panel rule reaches Impostor's stage: " + s, css.split("\n").some(l => l.includes("#stageRoot" + s.slice(0, -1)))));
-  check("the chat never opens as a sheet by itself", (html.match(/impSheetSet\(true/g) || []).length === (html.match(/addEventListener\("click", function\(\)\{ impSheetSet\(true/g) || []).length);
+  check("the chat never opens as a sheet by itself", (html.match(/impSheetSet\(true/g) || []).length === (html.match(/addEventListener\("click", function\(\)\{\s*(if \(!impChatInline\([^\n]*\)\)\{ )?impSheetSet\(true/g) || []).length);
   // The owner brought it back on 24 Dec 2026: check-v2960 covers the menus.
   console.log("check-v2940: " + pass + "/" + (pass + fail));
   process.exit(fail ? 1 : 0);

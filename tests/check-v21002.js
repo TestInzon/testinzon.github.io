@@ -29,7 +29,7 @@ function page(desktop, still){
     node("impRoundPanel", [node("impChatInline")]) ]),
     node("impRail", ["impRailPlayersSlot", "impRailSessionSlot", "impRailChatSlot"].map(i => node(i))),
     node("impSheet", ["impSheetPlayersSlot", "impSheetChatSlot"].map(i => node(i))) ]);
-  const ctx = vm.createContext({ console, $: i => byId[i] || null, RRG: {}, impState: { room: null },
+  const ctx = vm.createContext({ console, window: { scrollY: 0, scrollTo(){} }, $: i => byId[i] || null, RRG: {}, impState: { room: null },
     impReducedMotion: () => still, impIsDesktop: () => desktop, requestAnimationFrame: f => f(), setTimeout: f => q.push(f),
     impSyncStageChrome: d => { byId.impRail.hidden = !(d.stage === "round" && desktop); byId.impSheet.hidden = true; }, impDebateBoost(){}, impSheetSet(){}, impWatching: () => false, impIsOut: () => false, impDayKey: r => r.round + ".1" });
   vm.runInContext(code + "\nthis.go = function(room){ impState.room = room; impApplyStage(); };", ctx);
@@ -57,6 +57,6 @@ const css = fs.readFileSync(path.join(__dirname, "..", "app.css"), "utf8"), app 
 check("the caught impostor sees the words once", /toggle\("imp-guessing", guessing\)/.test(html) && /imp-guessing > :is\(#impCategoryLine, #impTopic\), #impRoundArea\.imp-guessing > #impGrid\{ display:none; \}/.test(css));
 check("no secret card once the impostor is known", /phase === "steal" \|\| impWatching\(room, impState\.playerId\)\)\{ box\.classList\.add\("hidden"\)/.test(html));
 check("caught is said once, in the title", !/imp\.caughtH/.test(html + app) && !/"imp\.steal(SelfPre|Other)":[^\n]*(aught|잡혔)/.test(app));
-check("on a desktop the debate keeps its title clear of the corner menu", /\(phase !== "debate" \|\| impIsDesktop\(\)\) && !!el/.test(html));
+check("nothing slides a title under the corner menu: in a round the page moves by hand only (v2.526.0)", !/scrollIntoView/.test(html.slice(html.indexOf("function impFocusPhase"), html.indexOf("function impRenderReveal("))));
 console.log("check-v21002: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

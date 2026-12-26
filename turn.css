@@ -1,0 +1,15 @@
+/* turn.css — "Your turn" (turn.js): a small gold button on the picture's lower edge, and the glow of what is asked. */
+.tp-turn, body.game-page button.tp-turn, body.gs.game-page button.tp-turn{ position:fixed; z-index:1190; display:inline-flex; align-items:center; gap:10px; width:max-content; max-width:min(calc(100vw - 16px), 360px); min-height:44px; margin:0; padding:8px 16px 8px 18px; box-sizing:border-box; border:3px solid #0A0D16; border-radius:22px; background:#FFC933; color:#17130A; box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 8px 22px rgba(5,8,20,.45); font-size:1rem; font-weight:700; line-height:1.25; text-align:left; text-transform:none; letter-spacing:0; cursor:pointer; animation:tpTurnIn .32s cubic-bezier(.2,1.4,.35,1) both; }
+.tp-turn[hidden], body.game-page button.tp-turn[hidden]{ display:none; }
+@media (hover:hover){ body.game-page button.tp-turn:hover{ background:#FFD75E; color:#17130A; } }
+.tp-turn:focus-visible{ outline:3px solid #FFF; outline-offset:3px; }
+.tp-turn-say{ overflow-wrap:anywhere; }
+.tp-turn-to{ flex:none; width:10px; height:10px; box-sizing:border-box; border:solid currentColor; border-width:0 3px 3px 0; transform:translateY(-2px) rotate(45deg); }
+.tp-turn[data-to="up"] .tp-turn-to{ transform:translateY(3px) rotate(225deg); } .tp-turn[data-to="right"] .tp-turn-to{ transform:translateX(-2px) rotate(-45deg); }
+.tp-turn.is-last{ animation:tpTurnIn .32s cubic-bezier(.2,1.4,.35,1) both, tpTurnBeat 1.3s ease-in-out .4s infinite; }
+.tp-turn-here{ border-radius:18px; animation:tpTurnHere 1.3s ease-in-out infinite; }
+@keyframes tpTurnIn{ from{ opacity:0; transform:translateY(10px) scale(.94); } }
+@keyframes tpTurnBeat{ 50%{ transform:scale(1.05); } }
+@keyframes tpTurnHere{ 0%, 100%{ box-shadow:0 0 0 3px rgba(255,201,51,.25); } 50%{ box-shadow:0 0 0 5px rgba(255,201,51,.85); } }
+@media (prefers-reduced-motion:reduce){ .tp-turn, .tp-turn.is-last{ animation:none; } .tp-turn-here{ animation:none; box-shadow:0 0 0 4px rgba(255,201,51,.8); } }
+@media print{ .tp-turn{ display:none; } }
