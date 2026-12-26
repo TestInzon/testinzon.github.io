@@ -21,7 +21,7 @@ for (const p of ["fast-victorious.html", "stamp.html"]){
     const b = (s.match(new RegExp('<button[^>]*id="' + id + '"[^>]*>[^<]*</button>')) || [""])[0];
     check(p + ": " + id + " is a drawn speaker, not an emoji", /lv3-ic-sound/.test(b) && !EMOJI.test(b));
   }
-  check(p + ": the mute sync swaps icon classes, not emoji text", /btn\.classList\.toggle\("lv3-ic-mute", muted\)/.test(s) && !/musicPrefMuted\(\) \? "🔇"/.test(s));
+  check(p + ": the mute sync swaps icon classes, not emoji text", /RRG\.soundPaint\(\)/.test(s) && /classList\.toggle\("lv3-ic-mute", off\)/.test(read("app-common.js")) && !/"🔇"/.test(s));
   // every chat event written straight to the room carries its key
   const pushes = s.match(/push\(\{ kind: "event", [^\n]*/g) || [];
   check(p + ": " + pushes.length + " direct chat event writes all carry a key", pushes.length > 0 && pushes.every(l => /key: /.test(l)));

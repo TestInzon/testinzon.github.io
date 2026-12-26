@@ -255,7 +255,10 @@ body.imp-page #stageRoot[data-layout="rail"] #impRoundPanel{ max-width:none; }
 @media (max-width:374px){ .imp-round-leave .confirm-box{ gap:8px; } .imp-round-leave .confirm-box button{ padding-left:14px; padding-right:14px; } }   /* v2.360.0 */
 .imp-round-leave .confirm-box[hidden], .imp-round-leave [hidden]{ display:none; }
 /* the frame's big buttons are for one action a screen; these come in rows */
-body.imp-page #stageMain #impMuteBtn{ position:absolute; top:12px; right:12px; z-index:2; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-width:2px; box-shadow:none; }
+/* v2.428.0 · The round's speaker, as round as the other games' and wholly inside the picture, one gap from both its edges
+   (the owner, 26 Dec 2026: "Same with this speaker button", on the square one that hung over the corner). Without a picture: the panel's corner. */
+html body.game-page.imp-page #stageMain .panel button#impMuteBtn.round-exit{ position:absolute; top:12px; right:12px; z-index:2; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; border-width:2px; box-shadow:none; }
+html body.game-page.imp-page #stageMain .panel .i3-win > button#impMuteBtn.round-exit{ top:8px; right:8px; }
 body.imp-page #stageMain .imp-vote-btn{ padding:8px 10px; gap:8px; border:2px solid var(--ink-line); }
 html[data-theme="dark"] body.imp-page #stageMain .imp-vote-btn{ border-color:#000; }
 body.imp-page #stageMain .imp-vote-btn.picked{ background:var(--comic-blue); color:#FFF; }

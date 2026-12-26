@@ -22,7 +22,7 @@ check("and each its four short pieces, and the one for the dearest thing", TEN.e
   T.now({ of: "house", scene: "calm", map: "koala", still: true }); check("a show has music of its own: the tune is silent meanwhile", last().v === 0); T.now({ of: "house", scene: "calm", map: "koala" }); check("and comes back", last().v > .3);
   T.sample(T.byId("own-house")); check("in Settings you hear your own character's", last().n === "hs-turtle"); T.ready("house", "calm", "koala"); check("only one band lies open in memory", gone.length === 9 && !gone.includes("hs-koala"), gone);
 }
-check("the house says whose home it is, and has the switch for it in the top bar", /of: "house", scene: "calm", map: who, still: still/.test(H) && /RRG\.musicTop\(on && musicPrefEnabled\(\)/.test(H) && read("house.html").includes('src="music.js') && read("settings.html").includes('of: "house"'));
+check("the house says whose home it is, and has the switch for it in the top bar", /of: "house", scene: "calm", map: who, still: still/.test(H) && /RRG\.musicTop\(on\)/.test(H) && read("house.html").includes('src="music.js') && read("settings.html").includes('of: "house"'));
 
 // 2. The show: only for what is really theirs, once
 check("it starts in one place only, after the account has said yes", (H.match(/showOff\(/g) || []).length === 2 && /if \(got\) showOff\(p\)/.test(H) && /T\.buy\(it, p\.on\)\.then\(function\(r\)\{ if \(r\) done\(true, p\); else failed\(p\); \}\)/.test(H));

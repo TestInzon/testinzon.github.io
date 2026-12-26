@@ -709,7 +709,7 @@ function profilePreviewHTML(identity, opts){
 // ── Background music: per-player preferences ──
 // The tracks, which one plays in which activity, and the player itself are in
 // music.js (v2.238.0), which the game pages and Settings load. Here is only what
-// every page needs: on or off, how loud, muted, and the account's copy. Kept in
+// every page needs: on or off, how loud, and the account's copy. Kept in
 // localStorage and shared by every page.
 // v2.13.2 (the owner): music defaulted to OFF — only an explicit "1"
 // enabled it. v2.37.0 (the owner's testing notes, 22 Dec 2026)
@@ -728,17 +728,15 @@ function musicPrefVolume(){
   // A stored volume always wins, exactly as the player set it.
   return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v));
 }
-function musicPrefMuted(){ return lsGet("rrgMusicMuted") === "1"; }
 function musicPrefSet(patch){
   if (patch.enabled !== undefined) lsSet("rrgMusicEnabled", patch.enabled ? "1" : "0");
   if (patch.track !== undefined) lsSet("rrgMusicTrack", patch.track || "");
   if (patch.volume !== undefined) lsSet("rrgMusicVol", String(Math.min(1, Math.max(0, patch.volume))));
-  if (patch.muted !== undefined) lsSet("rrgMusicMuted", patch.muted ? "1" : "");
   // v2.65.0 (the owner, 23 Dec 2026: "the user's settings and account
   // preferences… should carry on across all devices"): a signed-in
   // player's music choice is saved to prefs/music too, and adopted on
-  // their other devices (rrgSoundAdoptAccount). The in-game mute stays
-  // on the device: it is a quick switch for this sitting.
+  // their other devices (rrgSoundAdoptAccount). v2.428.0: the speaker has no
+  // mute of its own any more: it opens the same switches (sound.js).
   if (patch.enabled !== undefined || patch.track !== undefined || patch.volume !== undefined) rrgSavePref("music", { enabled: musicPrefEnabled(), track: musicPrefTrack(), volume: musicPrefVolume() });
 }
 // v2.65.0: write one account preference (users/<uid>/prefs/<key>);
@@ -3969,7 +3967,8 @@ const RRG_STRINGS = {
   "set.deleted":       { en: "Your account has been deleted. Taking you to the sign-in page…", ko: "계정이 삭제됐어요. 로그인 페이지로 이동합니다…" },
   /* ── showdown page (fast-victorious.html) ── */
   "sd.roundInProgress": { en: "Round in progress", ko: "라운드 진행 중" },
-  "sd.muteAria":       { en: "Mute or unmute the music", ko: "음악 음소거 켜기/끄기" },
+  "sound.btn":         { en: "Sound", ko: "소리" },
+  "sound.btnOff":      { en: "Sound, all off", ko: "소리, 모두 꺼짐" },
   "sd.exitAria":       { en: "Exit round", ko: "라운드 나가기" },
   "sd.tagline":        { en: "Pick your verses — they can span chapters now — hide the text, and recite from memory by typing.", ko: "구절을 고르세요 — 이제 여러 장에 걸쳐 고를 수 있어요 — 본문을 숨기고, 타이핑으로 기억해서 암송하세요." },
   "sd.backHome":       { en: "← Home", ko: "← 홈" },
@@ -7586,8 +7585,6 @@ function renderShell(){
     const chipBtn = $("profileChipBtn");
     if (chipBtn) chipBtn.addEventListener("click", rrgToggleProfilePanel);
     if (window.TPBell) TPBell.place();   // v2.318.0: the bell, right before the pill
-    const musBtn = $("tbMusicBtn");
-    if (musBtn) musBtn.addEventListener("click", function(){ if (rrgMusicTop.toggle) rrgMusicTop.toggle(); });
     const foBtn = $("tbFriendsBtn");
     if (foBtn){
       foBtn.addEventListener("click", rrgToggleFriendsOnline);
@@ -7991,13 +7988,10 @@ function rrgEnsureProfilePanel(){
       // the real pref, and on a game page the page's hook
       // applies it to the live engine at once.
       if (t.id === "ppSfxEnabled" && window.TPSfx){
-        TPSfx.set({ enabled: t.checked });
+        TPSound.set({ sfx: t.checked });
         if (t.checked) TPSfx.play("toggleOn");
       }
-      if (t.id === "ppMusicEnabled"){
-        musicPrefSet({ enabled: t.checked });
-        if (typeof window.__rrgPanelMusicApply === "function") window.__rrgPanelMusicApply();
-      }
+      if (t.id === "ppMusicEnabled" && window.TPSound) TPSound.set({ music: t.checked });
     });
     document.addEventListener("pointerdown", function(ev){
       if (!profilePanelOpen) return;
@@ -8181,8 +8175,10 @@ RRG.friendsOnlineHTML = function(){
 // v2.219.0: wherever a game's music plays there is a way to stop it in one tap.
 // The lobby's bar and the round have their own button; on every other screen
 // (a game's first page, choosing verses, the results) this one stands in the
-// top bar. Each game tells it: RRG.musicTop(is music on here, what a tap does).
-const rrgMusicTop = { on: false, toggle: null, wait: null };
+// top bar. Each game tells it: RRG.musicTop(does music belong to this screen).
+// v2.428.0: every speaker is all sound, and a press opens the panel's two switches
+// beside it (sound.js): one state (TPSound, sfx.js), drawn by RRG.soundPaint.
+const rrgMusicTop = { on: false, wait: null };
 function rrgMusicTopShown(){
   return rrgMusicTop.on && !["mpMuteBtn", "roundMuteBtn", "impMuteBtn"].some(function(id){
     const b = $(id); return !!b && b.getClientRects().length > 0;
@@ -8190,19 +8186,36 @@ function rrgMusicTopShown(){
 }
 function rrgMusicTopHTML(){
   if (!window.TPSfx && !rrgMusicTop.on) return "";
-  const off = musicPrefMuted();
-  return '<button type="button" class="tb-music lv3-ic ' + (off ? "lv3-ic-mute" : "lv3-ic-sound") + '" id="tbMusicBtn" aria-label="' + escapeHTML(rrgT("sd.muteAria")) +
-    '" title="' + escapeHTML(rrgT("sd.muteAria")) + '" aria-pressed="' + (off ? "true" : "false") + '"' + (rrgMusicTopShown() ? "" : " hidden") + '></button>';
+  const off = !!window.TPSound && !TPSound.on(), says = "sound." + (off ? "btnOff" : "btn");
+  return '<button type="button" class="tb-music lv3-ic ' + (off ? "lv3-ic-mute" : "lv3-ic-sound") + '" id="tbMusicBtn" data-sound-open aria-haspopup="dialog" aria-expanded="false" aria-label="' + escapeHTML(rrgT(says)) +
+    '" title="' + escapeHTML(rrgT(says)) + '"' + (rrgMusicTopShown() ? "" : " hidden") + '></button>';
 }
 function rrgMusicTopPaint(){
   const b = $("tbMusicBtn"); if (!b) return;
-  const off = musicPrefMuted(), hide = !rrgMusicTopShown();
+  const hide = !rrgMusicTopShown();
   if (b.hidden !== hide) b.hidden = hide;
-  b.classList.toggle("lv3-ic-mute", off); b.classList.toggle("lv3-ic-sound", !off);
-  b.setAttribute("aria-pressed", off ? "true" : "false");
 }
-RRG.musicTop = function(on, toggle){
-  rrgMusicTop.on = !!on; rrgMusicTop.toggle = toggle;
+// Every speaker on the page and the panel's switches, as the sound stands now.
+RRG.soundPaint = function(){
+  if (!window.TPSound) return;
+  const off = !TPSound.on(), key = "sound." + (off ? "btnOff" : "btn"), says = rrgT(key);
+  ["tbMusicBtn", "mpMuteBtn", "roundMuteBtn", "impMuteBtn"].forEach(function(id){
+    const b = $(id); if (!b) return;
+    b.classList.toggle("lv3-ic-mute", off); b.classList.toggle("lv3-ic-sound", !off);
+    // it names the window that a press opens, and says when all is off
+    if (b.getAttribute("aria-label") !== says) b.setAttribute("aria-label", says);
+    if (b.title && b.title !== says) b.title = says;
+    if (b.hasAttribute("data-i18n-aria")) b.setAttribute("data-i18n-aria", key);
+  });
+  rrgMusicTopPaint();
+  const m = $("ppMusicEnabled"), s = $("ppSfxEnabled"), row = document.querySelector("#profilePanelPop .pp-music-row");
+  if (m && m.checked !== TPSound.music()) m.checked = TPSound.music();
+  if (s && s.checked !== TPSound.sfx()) s.checked = TPSound.sfx();
+  if (row && window.__rrgPanelMusicName) row.firstElementChild.textContent = window.__rrgPanelMusicName();
+};
+document.addEventListener("tp-sound-change", RRG.soundPaint);
+RRG.musicTop = function(on){
+  rrgMusicTop.on = !!on;
   rrgMusicTopPaint();
   // the screen may still be changing hands: look once more when it has
   if (!rrgMusicTop.wait) rrgMusicTop.wait = setTimeout(function(){ rrgMusicTop.wait = null; rrgMusicTopPaint(); }, 220);

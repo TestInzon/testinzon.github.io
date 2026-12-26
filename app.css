@@ -13,6 +13,11 @@
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--parchment); }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+/* v2.428.0 (the owner's picture, 26 Dec 2026): a window that scrolls has round corners, and the bar's own
+   strip cut them square. Inside the page it has no colour of its own, and it starts and ends where the
+   corners do: --scroll-in, the window's radius. tests/scrollers.mjs measures every one of them. */
+body *::-webkit-scrollbar-track { background: transparent; margin-block: var(--scroll-in, 6px); }
+body *::-webkit-scrollbar-thumb { border: 2px solid transparent; background-clip: padding-box; }
 /* v2.5.10 (the owner's rendered-equality standing rule, 17 Dec 2026):
    reserve the scrollbar gutter on EVERY page, scrolling or not.
    The fixed .topbar spans the initial containing block, whose width
@@ -641,7 +646,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 /* ── Lobby chat (fast-victorious.html) ── */
 .chat-wrap{ margin-top:var(--space-4); border-top:1px solid var(--border); padding-top:var(--space-3); }
 .chat-title{ font-size:.95rem; font-weight:600; margin-bottom:var(--space-2); }
-.chat-box{ height:210px; overflow-y:auto; background:var(--inset-2); border:1px solid var(--border);
+.chat-box{ --scroll-in:var(--radius-3); height:210px; overflow-y:auto; background:var(--inset-2); border:1px solid var(--border);
   border-radius:var(--radius-3); padding:10px var(--space-3); display:flex; flex-direction:column; gap:7px; }
 .chat-msg{ display:flex; gap:var(--space-2); align-items:flex-start; font-size:.95rem; }
 .chat-msg .avatar-img{ width:24px; height:24px; vertical-align:middle; }
@@ -994,7 +999,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
      spans top:62px to bottom:12px; overflow-y:auto is what
      lets the nav roll inside it at short viewport heights
      instead of being clipped by the card's fixed span. */
-  overflow-y:auto;
+  overflow-y:auto; --scroll-in:20px;
   opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top left;
   visibility:hidden; pointer-events:none;
   transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1133,7 +1138,7 @@ body.in-round .roundbar{ display:flex; }
      scrolls internally. The panel is a fixed overlay: the
      page behind never scrolls-locked and never moves, and
      below the cap nothing about the box changes. */
-  max-height:calc(100vh - 74px); max-height:calc(100dvh - 74px); overflow-y:auto;
+  max-height:calc(100vh - 74px); max-height:calc(100dvh - 74px); overflow-y:auto; --scroll-in:var(--window, 20px);
   opacity:0; transform:translateY(-6px) scale(.985); transform-origin:top right;
   pointer-events:none; visibility:hidden;
   transition:opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1204,7 +1209,9 @@ body.in-round .roundbar{ display:flex; }
   background:var(--inset-2); border:1px solid var(--border); border-radius:12px;
   padding:9.5px 12px; min-height:0; font-size:.95rem; font-weight:600; color:var(--ink);
   line-height:1.25;   /* v2.423.0: every row 40px, as My house with its shells is */
-  text-decoration:none; cursor:pointer; font-family:inherit; }
+  text-decoration:none; cursor:pointer; font-family:inherit;
+  box-shadow:none; }   /* v2.428.0: in the games a button has the comic's black shadow, a link has none: the rows of one list look alike */
+.pp-action + .pp-switch{ margin-top:8px; }
 .pp-action:hover{ border-color:var(--accent); background:var(--inset); color:var(--ink); }
 .pp-action.pp-danger{ color:var(--red); }
 /* ── Account switcher rows (v2.13.0) ──
@@ -1413,7 +1420,7 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
   opacity:0; transition:opacity .2s ease; }
 .tc-backdrop[hidden]{ display:none; }
 .tc-backdrop.show{ opacity:1; }
-.tc-card{ position:relative; width:min(420px, 100%); max-height:calc(100dvh - 36px); overflow:hidden;
+.tc-card{ --scroll-in:20px; position:relative; width:min(420px, 100%); max-height:calc(100dvh - 36px); overflow:hidden;
   display:flex; flex-direction:column;
   background:var(--panel); color:var(--ink); border:1px solid var(--border); border-radius:var(--radius-5);
   box-shadow:var(--window-shadow, var(--shadow)); transform:translateY(10px); transition:transform .2s ease; }

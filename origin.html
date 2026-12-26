@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.427.0"></script>
-<link rel="stylesheet" href="press.css?v=2.427.0">
-<script src="press.js?v=2.427.0"></script>
-<script src="soft.js?v=2.427.0" defer></script>
+<script src="keyboard.js?v=2.428.0"></script>
+<link rel="stylesheet" href="press.css?v=2.428.0">
+<script src="press.js?v=2.428.0"></script>
+<script src="soft.js?v=2.428.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -354,6 +354,11 @@ button { letter-spacing: .01em; }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--parchment); }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+/* v2.428.0 (the owner's picture, 26 Dec 2026): a window that scrolls has round corners, and the bar's own
+   strip cut them square. Inside the page it has no colour of its own, and it starts and ends where the
+   corners do: --scroll-in, the window's radius. tests/scrollers.mjs measures every one of them. */
+body *::-webkit-scrollbar-track { background: transparent; margin-block: var(--scroll-in, 6px); }
+body *::-webkit-scrollbar-thumb { border: 2px solid transparent; background-clip: padding-box; }
 
 /* ── HERO LOGO BAND (v2.8.7 — the owner, 16 Dec 2026: "the hero logo is
    missing from 13 pages origin let's make it consistent", and "With
@@ -1706,7 +1711,7 @@ html .tb-music:not([hidden]) ~ .tb-friends, html .tb-music:not([hidden]) ~ .tb-c
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the card
      scrolls internally as its list grows — the hub's
      .sidebar value, mirrored. */
-  overflow-y: auto;
+  overflow-y: auto; --scroll-in: 20px;
   padding: 16px;
   opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top left;
   pointer-events: none; visibility: hidden;
@@ -1796,7 +1801,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel
      caps and scrolls internally — the hub's .pp-panel values,
      mirrored. */
-  max-height: calc(100vh - 74px); max-height: calc(100dvh - 74px); overflow-y: auto;
+  max-height: calc(100vh - 74px); max-height: calc(100dvh - 74px); overflow-y: auto; --scroll-in: var(--window, 20px);
   opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top right;
   pointer-events: none; visibility: hidden;
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s; }
@@ -1990,38 +1995,40 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.427.0">
-<script src="grand.js?v=2.427.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.427.0">
-<link rel="stylesheet" href="icons.css?v=2.427.0">
-<script src="icons.js?v=2.427.0"></script>
-<script src="ach-toast.js?v=2.427.0"></script>
-<script src="nav-groups.js?v=2.427.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.428.0">
+<script src="grand.js?v=2.428.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.428.0">
+<link rel="stylesheet" href="icons.css?v=2.428.0">
+<script src="icons.js?v=2.428.0"></script>
+<script src="ach-toast.js?v=2.428.0"></script>
+<script src="nav-groups.js?v=2.428.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.427.0">
-<link rel="stylesheet" href="status.css?v=2.427.0">
-<link rel="stylesheet" href="selector.css?v=2.427.0">
-<link rel="stylesheet" href="shells.css?v=2.427.0">
-<link rel="stylesheet" href="character.css?v=2.427.0">
-<link rel="stylesheet" href="handbook.css?v=2.427.0">
-<link rel="stylesheet" href="bell.css?v=2.427.0">
-<link rel="stylesheet" href="motion.css?v=2.427.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.427.0">
-<script src="sfx.js?v=2.427.0"></script>
-<script src="plain.js?v=2.427.0"></script>
-<script src="conn.js?v=2.427.0"></script>
-<script src="leave-seat.js?v=2.427.0"></script>
-<script src="one-lobby.js?v=2.427.0"></script>
-<script src="tally.js?v=2.427.0"></script>
-<script src="fresh.js?v=2.427.0"></script>
-<script src="shells.js?v=2.427.0"></script>
-<script src="character.js?v=2.427.0"></script>
-<script src="handbook.js?v=2.427.0"></script>
-<script src="bell.js?v=2.427.0"></script>
-<script src="status.js?v=2.427.0"></script>
-<script src="liquid-glass.js?v=2.427.0" defer></script>
-<script src="homescreen.js?v=2.427.0"></script>
-<script src="visits.js?v=2.427.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.428.0">
+<link rel="stylesheet" href="status.css?v=2.428.0">
+<link rel="stylesheet" href="selector.css?v=2.428.0">
+<link rel="stylesheet" href="shells.css?v=2.428.0">
+<link rel="stylesheet" href="character.css?v=2.428.0">
+<link rel="stylesheet" href="handbook.css?v=2.428.0">
+<link rel="stylesheet" href="bell.css?v=2.428.0">
+<link rel="stylesheet" href="sound.css?v=2.428.0">
+<link rel="stylesheet" href="motion.css?v=2.428.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.428.0">
+<script src="sfx.js?v=2.428.0"></script>
+<script src="plain.js?v=2.428.0"></script>
+<script src="conn.js?v=2.428.0"></script>
+<script src="leave-seat.js?v=2.428.0"></script>
+<script src="one-lobby.js?v=2.428.0"></script>
+<script src="tally.js?v=2.428.0"></script>
+<script src="fresh.js?v=2.428.0"></script>
+<script src="shells.js?v=2.428.0"></script>
+<script src="character.js?v=2.428.0"></script>
+<script src="handbook.js?v=2.428.0"></script>
+<script src="bell.js?v=2.428.0"></script>
+<script src="sound.js?v=2.428.0"></script>
+<script src="status.js?v=2.428.0"></script>
+<script src="liquid-glass.js?v=2.428.0" defer></script>
+<script src="homescreen.js?v=2.428.0"></script>
+<script src="visits.js?v=2.428.0" async></script>
 </head>
 <body class="grand">
 
@@ -2034,7 +2041,7 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   </span>
   <span class="tb-session-slot" id="projSession"></span>
   <!-- v2.238.0: only while music is chosen for reading (Settings, Music) -->
-  <button type="button" class="tb-music" id="tbMusicBtn" hidden aria-label="Mute or unmute the music" data-i18n-aria="sd.muteAria"><span class="tp-ic tp-ic-sound" aria-hidden="true"></span></button>
+  <button type="button" class="tb-music" id="tbMusicBtn" hidden data-sound-open aria-haspopup="dialog" aria-expanded="false" aria-label="Sound" data-i18n-aria="sound.btn"><span class="tp-ic tp-ic-sound" aria-hidden="true"></span></button>
   <a class="tb-signin" href="index.html" data-i18n="shell.signin">Sign in</a>
 </header>
 
@@ -2297,7 +2304,8 @@ var TP_STRINGS = {
   "panel.settings": { en: "Settings", ko: "설정" },
   "panel.gameMusic": { en: "Game music", ko: "게임 음악" },
   "set.musicOnOff": { en: "Music on/off", ko: "음악 켜기/끄기" },
-  "sd.muteAria": { en: "Mute or unmute the music", ko: "음악 음소거 켜기/끄기" },
+  "sound.btn": { en: "Sound", ko: "소리" },
+  "sound.btnOff": { en: "Sound, all off", ko: "소리, 모두 꺼짐" },
   "set.sfxOnOff": { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
   "signin.logoAlt": { en: "13 Pages — Alpha and Omega over an open book", ko: "13페이지 — 열린 책 위의 알파와 오메가" },   /* v2.54.1: the hero picture's description in Korean */
   "home.studyH": { en: "Study", ko: "공부" },
@@ -4400,7 +4408,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.427.0"></script>
+<script src="safe.js?v=2.428.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5362,27 +5370,26 @@ init();
   /* v2.238.0 (the owner, 25 Dec 2026: "options users can select and for which
      Activity"): music while reading, only for whoever picked a track for Origin
      in Settings. Nobody else loads a thing. It starts with a tap on the page,
-     lower than in a game, and the button in the bar mutes it like everywhere. */
+     lower than in a game, with the speaker in the bar as everywhere. */
   function tpReadingMusic(){
-    var pick = "", on = true, muted = false, btn = document.getElementById("tbMusicBtn");
+    var pick = "", on = true, btn = document.getElementById("tbMusicBtn"), all = !window.TPSound || TPSound.on();
     try {
       var v = window.TPSeat && TPSeat.ofOther("musicFor") ? null : JSON.parse(localStorage.getItem("tp_acct_musicFor") || "null");
       pick = v && typeof v.origin === "string" ? v.origin : "";
-      on = localStorage.getItem("rrgMusicEnabled") !== "0"; muted = localStorage.getItem("rrgMusicMuted") === "1";
+      on = localStorage.getItem("rrgMusicEnabled") !== "0";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.427.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.428.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));
     if (window.TPMusic) TPMusic.now(plays ? { of: "origin", scene: "play", soft: true } : null);
-    btn.hidden = !plays; btn.setAttribute("aria-pressed", muted ? "true" : "false");
-    btn.firstElementChild.className = "tp-ic " + (muted ? "tp-ic-mute" : "tp-ic-sound");
+    /* v2.428.0: the speaker is all sound: it opens the panel's two switches (sound.js; TPSound, sfx.js), so it stays when the music is off */
+    btn.hidden = !pick; btn.setAttribute("data-i18n-aria", all ? "sound.btn" : "sound.btnOff"); btn.setAttribute("aria-label", tpT(all ? "sound.btn" : "sound.btnOff"));
+    btn.firstElementChild.className = "tp-ic " + (all ? "tp-ic-sound" : "tp-ic-mute");
+    var m = document.getElementById("ppMusicEnabled"), s = document.getElementById("ppSfxEnabled");
+    if (m) m.checked = on; if (s && window.TPSfx) s.checked = TPSfx.enabled();
   }
-  document.getElementById("tbMusicBtn").addEventListener("click", function(){
-    try { localStorage.setItem("rrgMusicMuted", localStorage.getItem("rrgMusicMuted") === "1" ? "0" : "1"); } catch(e){}
-    tpReadingMusic();
-  });
   document.addEventListener("tp-sound-change", tpReadingMusic);
   tpReadingMusic();
   function tpAdoptAccountSound(){
@@ -5415,6 +5422,7 @@ init();
         if (typeof v.enabled === "boolean") patch.enabled = v.enabled;
         if (typeof v.volume === "number" && isFinite(v.volume)) patch.volume = v.volume;
         TPSfx.set(patch, true);
+        document.dispatchEvent(new CustomEvent("tp-sound-change"));
       }).catch(function(){});
     } catch(e){}
   }
@@ -5739,14 +5747,11 @@ init();
            (same origin, the key the game pages' musicPrefEnabled
            reads), so the switch writes it directly. */
         if (t.id === "ppSfxEnabled" && window.TPSfx) {
-          TPSfx.set({ enabled: t.checked });
+          TPSound.set({ sfx: t.checked });
           if (t.checked) TPSfx.play("toggleOn");
         }
         if (t.id === "ppMusicEnabled") {
-          try { localStorage.setItem("rrgMusicEnabled", t.checked ? "1" : "0"); } catch(e){}
-          /* v2.65.0: the music choice follows a signed-in player. */
-          window.tpSavePref("music", tpMusicPrefNow());
-          tpReadingMusic();
+          TPSound.set({ music: t.checked });   /* saved to the account through tpSavePref; tp-sound-change draws the rest */
         }
       });
       document.addEventListener("pointerdown", function(ev){

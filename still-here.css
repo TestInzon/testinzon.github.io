@@ -4,7 +4,7 @@
   background:rgba(10,12,18,.62); opacity:0; transition:opacity .2s ease; }
 .still-ask[hidden]{ display:none; }
 .still-ask.on{ opacity:1; }
-.still-card{ width:min(360px, 100%); max-height:calc(100dvh - 36px); overflow:auto; box-sizing:border-box; padding:24px 22px 26px; text-align:center;
+.still-card{ --scroll-in:20px; width:min(360px, 100%); max-height:calc(100dvh - 36px); overflow:auto; box-sizing:border-box; padding:24px 22px 26px; text-align:center;
   background:#FFF; color:#101114; border:3px solid #101114; border-radius:20px; box-shadow:7px 7px 0 #101114;
   transform:translateY(26px) scale(.86) rotate(-2deg); transition:transform .38s cubic-bezier(.2,1.5,.4,1); }
 .still-ask.on .still-card{ transform:none; }

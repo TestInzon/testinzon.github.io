@@ -59,13 +59,18 @@
   // and a player can pick another track for Impostor in Settings.
   let playNow = false;
   function plays(){ return playNow || !!impState.room; }
-  function toggleMute(){ musicPrefSet({ muted: !musicPrefMuted() }); bed(); }
   function podium(){ const p = document.getElementById("impPodium"); return !!p && !p.hidden && !!(window.Podium3D && Podium3D.active && Podium3D.active()); }
+  // The round's speaker sits in the picture's corner, and in the panel's while there is no picture (a phone that shows
+  // none, the podium). The panel changes its height whenever one comes or goes.
+  function speakerSeat(){
+    const b = document.getElementById("impMuteBtn"), panel = document.getElementById("impRoundPanel"), win = panel && panel.querySelector(".i3-win");
+    const to = win && win.getClientRects().length ? win : panel; if (!b || !to || b.parentNode === to) return;
+    const had = document.activeElement === b; to.append(b); if (had) b.focus({ preventScroll: true });
+  }
+  if (window.ResizeObserver) document.addEventListener("DOMContentLoaded", function(){ const p = document.getElementById("impRoundPanel"); if (p) new ResizeObserver(speakerSeat).observe(p); });
   function bed(){
-    const muted = musicPrefMuted() || !musicPrefEnabled();
-    if (RRG.musicTop) RRG.musicTop(plays() && musicPrefEnabled(), toggleMute);
-    ["impMuteBtn", "mpMuteBtn"].forEach(function(id){ const btn = document.getElementById(id);
-      if (btn){ btn.setAttribute("aria-pressed", muted ? "true" : "false"); btn.classList.toggle("hidden", !musicPrefEnabled()); btn.classList.toggle("lv3-ic-sound", !muted); btn.classList.toggle("lv3-ic-mute", muted); } });
+    if (RRG.soundPaint) RRG.soundPaint();
+    if (RRG.musicTop) RRG.musicTop(plays());
     if (!window.TPMusic) return;
     const room = impState.room, phase = room && room.status === "playing" ? (room.imp || {}).phase : "";
     const part = ["night", "clues", "reveal", "debate"].indexOf(phase) !== -1 ? "play" : phase === "vote" || phase === "steal" ? "vote" : plays() ? "calm" : "";
@@ -655,5 +660,5 @@
     const li = document.querySelectorAll("#impClueList li"); if (li.length) again(li[li.length - 1], "cine-land");
     impMoment("clue", { pid: pid, n: n, total: total });
   }
-  window.ImpCine = { sync: sync, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, toggleMute: toggleMute, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { sync: sync, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
 })();

@@ -1,0 +1,18 @@
+/* sound.css — v2.428.0 · the small window at every speaker (sound.js): one low strip,
+   Music and Sound effects side by side, so a round goes on under it. On a screen too
+   narrow, or with very large letters, the second goes under the first. */
+.snd-menu{ position:fixed; left:0; top:0; z-index:1660; box-sizing:border-box; display:flex; flex-wrap:wrap; max-width:calc(100vw - 24px); padding:4px;
+  background:var(--panel, #fff); color:var(--ink, #101418); border:1px solid var(--border, #DCE5EE); border-radius:16px; box-shadow:0 0 0 1px rgba(16,42,80,.05), 0 6px 18px rgba(16,42,80,.16), var(--window-shadow, 0 24px 60px rgba(16,42,80,.14));
+  opacity:0; transform:scale(.94); transition:opacity .14s ease, transform .18s cubic-bezier(.2,.8,.3,1.2); }
+.snd-menu.open{ opacity:1; transform:none; }
+.snd-menu:not(.open){ pointer-events:none; }
+.snd-menu[hidden]{ display:none; }
+/* 16px less the edge and the padding: the rows' corners run along the window's */
+.snd-menu .snd-row{ flex:1 1 auto; justify-content:space-between; gap:10px; min-height:46px; margin:0; padding:0 11px; border-radius:11px; font-size:.95rem; font-weight:600; line-height:1.2;
+  white-space:nowrap; -webkit-user-select:none; user-select:none; touch-action:manipulation; }
+.snd-menu .snd-row:has(input:focus-visible){ outline:2px solid var(--accent, #0064D1); outline-offset:-2px; }
+.snd-menu .snd-row input:focus-visible{ outline:none; }
+@media (hover:hover){ .snd-menu .snd-row:hover{ background:#EFF5FB; } html[data-theme="dark"] .snd-menu .snd-row:hover{ background:#16283C; } }
+html[data-theme="dark"] .snd-menu{ background:var(--panel, #131C25); color:var(--ink, #EAF1F8); border-color:var(--border-strong, #3A4C5F); }
+@media (max-width:349px){ .snd-menu .snd-row{ padding:0 8px; gap:7px; font-size:.9rem; } }
+@media (prefers-reduced-motion:reduce){ .snd-menu{ transition:none; } }

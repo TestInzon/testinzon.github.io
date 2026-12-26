@@ -53,7 +53,7 @@ html[data-theme="dark"] .st-doing{ color:#7FE0B4; }
    2026, on the outlined box with a pale gradient: "looks very AI"): plain
    rows with a thin line between them; only the chosen one is filled, in
    solid pale Muse blue. */
-.status-menu{ position:fixed; left:0; top:0; z-index:1660; width:min(304px, calc(100vw - 24px)); box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
+.status-menu{ --scroll-in:16px; position:fixed; left:0; top:0; z-index:1660; width:min(304px, calc(100vw - 24px)); box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
   background:var(--panel, #fff); border:1px solid var(--border, #DCE5EE); border-radius:16px; box-shadow:var(--window-shadow);
   opacity:0; transform:scale(.96); transition:opacity .14s ease, transform .18s cubic-bezier(.2,.8,.3,1.2); }
 /* the chosen row's corners run along the menu's: 16px less the edge and the padding */

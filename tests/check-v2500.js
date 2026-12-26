@@ -10,7 +10,7 @@ function world(store){
   store = store || {};
   const freqs = [], started = [], listeners = {};
   let clock = 1000;
-  const param = () => ({ value: 0, setValueAtTime(v){ this.value = v; }, exponentialRampToValueAtTime(){} });
+  const param = () => ({ value: 0, setValueAtTime(v){ this.value = v; }, exponentialRampToValueAtTime(){}, setTargetAtTime(){}, cancelScheduledValues(){} });
   function AC(){ this.state = "running"; this.currentTime = 0; this.sampleRate = 8000; this.destination = {}; }
   AC.prototype.createGain = function(){ return { gain: param(), connect(){} }; };
   AC.prototype.createDynamicsCompressor = function(){ return { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect(){} }; };
@@ -102,7 +102,7 @@ check("Stamp: stamp, wrong stamp and a broken run", /else sfx\("stamp"\);/.test(
 check("Origin: quiet flick and verse chime", /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(o));
 check("Origin: milestones and achievements", /TPSfx\.play\(list\.every\(function\(x\)\{ return x\.milestone; \}\) \? "milestone" : "achievement"\)/.test(o));
 check("hub achievements chime", /window\.TPSfx\.play\("achievement"\);\s*\/\/ v2\.50\.0/.test(ac));
-check("Settings: own switch and volume, apart from music", /id="setSfxEnabled"/.test(se) && /id="setSfxVolume"/.test(se) && /TPSfx\.set\(\{ enabled:/.test(se));
+check("Settings: own switch and volume, apart from music", /id="setSfxEnabled"/.test(se) && /id="setSfxVolume"/.test(se) && /TPSound\.set\(\{ sfx:/.test(se));
 check("profile panel switch on hub pages and Origin", /id="ppSfxEnabled"/.test(ac) && /id="ppSfxEnabled"/.test(o));
 console.log("check-v2500: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

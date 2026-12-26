@@ -65,9 +65,6 @@
   function byId(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || null; }
   function own(of){ return TRACKS.filter(function(t){ return t.of === of; })[0] || null; }
   function enabled(){ return get("rrgMusicEnabled") !== "0"; }
-  function muted(){ return get("rrgMusicMuted") === "1"; }
-  /* A sample in Settings is meant to be heard, also by whoever has music off or muted. */
-  function quiet(){ return muted() && !(want && want.sample); }
   function volume(){ var v = parseFloat(get("rrgMusicVol")); return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v)); }
 
   // ── Who plays what ──
@@ -99,7 +96,6 @@
   function mix(){
     for (var i = 0; i < 2; i++){ var el = E.els[i]; if (!el) continue;
       el.volume = Math.min(1, Math.max(0, E.level * E.shares[i]));
-      if (el.muted !== quiet()) el.muted = quiet();   // an iPhone ignores a page's volume, so mute has to be said outright
     }
   }
   function levelTo(target, ms, done){
@@ -170,7 +166,7 @@
     TPSfx.letGo([""].concat(t.maps).filter(function(m){ return m !== (t.maps.indexOf(map) < 0 ? "" : map); }).reduce(function(l, m){ return l.concat(["play", "last"].map(function(s){ return part(t, s, m)[0]; })); }, []));
   }
   function apply(){
-    var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = quiet() ? 0 : volume() * (want && want.still ? 0 : want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
+    var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = volume() * (want && want.still ? 0 : want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
     session(!!t && vol > 0 && !document.hidden);
     if (t && t.loops && S && S.bed){
       extraStop();

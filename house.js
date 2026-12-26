@@ -126,13 +126,14 @@
   function music(){
     var on = !!who; if (on && !heard && TPSfx.wake) TPSfx.wake(function(){ TPMusic.apply(); });      // whoever pressed My house on the page before hears it at once, where the browser allows
     TPMusic.now(on ? { of: "house", scene: "calm", map: who, still: still } : null);
-    RRG.musicTop(on && musicPrefEnabled(), function(){ musicPrefSet({ muted: !musicPrefMuted() }); music(); });
+    RRG.musicTop(on);      // the same speaker as in the games, and it stays when the music is off (v2.428.0)
     if (heard !== who && TPSfx.preloadClips){ heard = who; setTimeout(function(){ if (heard === who) TPSfx.preloadClips(["pose", "col", "acc", "ride"].map(function(k){ return "hs-" + heard + "-" + k; }).concat("hs-grand")); }, 2500); }      // its short pieces, once the tune is on its way
   }
   var hushT = 0;
   function hush(on, ms){ clearTimeout(hushT); if (on && !TPSfx.enabled()) on = false; if (!on && ms){ hushT = setTimeout(function(){ hush(false); }, ms); return; } if (still !== on){ still = on; music(); } }
+  window.__rrgPanelMusicName = function(){ return "♪ " + (musicPrefEnabled() ? TPMusic.title(TPMusic.track("house")) : RRG.t("sd.offInSettings")); };   // drawn again whenever a switch moves (RRG.soundPaint)
   window.__rrgPanelMusicHTML = function(){
-    return '<div class="pp-music-row"><span class="track-sub">♪ ' + (musicPrefEnabled() ? esc(TPMusic.title(TPMusic.track("house"))) : esc(RRG.t("sd.offInSettings"))) + "</span></div>" + '<a class="pp-action" href="settings.html?music=house">' + RRG.ic("music") + esc(RRG.t("sd.chooseMusic")) + "</a>";
+    return '<div class="pp-music-row"><span class="track-sub">' + esc(window.__rrgPanelMusicName()) + "</span></div>" + '<a class="pp-action" href="settings.html?music=house">' + RRG.ic("music") + esc(RRG.t("sd.chooseMusic")) + "</a>";
   };
   window.__rrgPanelMusicApply = function(){ music(); };
   // No 3D here (v2.362.0): the wardrobe shows the face large, with what is being tried

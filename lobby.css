@@ -141,7 +141,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button{ min-height:46px
 body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button:hover{ background:var(--inset-2); }
 
 /* the Invite friends pop-over */
-.lv3-pop{ position:absolute; z-index:40; width:min(360px, calc(100vw - 32px));
+.lv3-pop{ --scroll-in:18px; position:absolute; z-index:40; width:min(360px, calc(100vw - 32px));
   box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:14px 16px 16px; background:var(--comic-paper); border:3px solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow); }
 .lv3-pop[hidden]{ display:none; }
 .lv3-pop-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;

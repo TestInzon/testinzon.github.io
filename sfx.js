@@ -8,7 +8,8 @@
      the synthesised one stands in until its file has loaded.
    · Its own switch and volume, apart from music: localStorage
      "tpSfxEnabled" ("0" = off; anything else, or nothing, = on) and
-     "tpSfxVol" (0–1, default 0.6). Music settings don't touch it.
+     "tpSfxVol" (0–1, default 0.6). Music settings don't touch it; the
+     speakers in the bars open both switches (sound.js; TPSound, at the foot).
    · Easy on repeat: every sound is short; pitch varies by up to ±2%
      each time; frequent sounds (key, tap) are the quietest and are
      rate-limited so they can't pile up; every note is in C major
@@ -538,10 +539,9 @@
     volume: volume,
     set: function(patch, fromAccount){
       if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
-      if (patch.enabled === false) stopClip();
-      if (patch.enabled !== undefined) ambLoop.sync();
+      heard();
       if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
-      if (master && ctx) master.gain.setValueAtTime(volume(), ctx.currentTime);
+      if (master && ctx && enabled()) master.gain.setValueAtTime(volume(), ctx.currentTime);
       // v2.65.0: a signed-in player's choice is saved to their account
       // (prefs/sfx) so it follows them to other devices; a value that
       // just came FROM the account (fromAccount) isn't written back.
@@ -556,4 +556,57 @@
     },
     names: function(){ return Object.keys(BOOK); }
   };
+  /* The effects' switch, heard at once: a voice, a clip or the sound of a place that is on its way falls silent,
+     and the place comes back with it. */
+  function heard(){
+    if (!enabled()){
+      stopClip();
+      if (voiceNow){ try { voiceNow.s.stop(ctx.currentTime + 0.06); } catch(e){} voiceNow = null; }
+      if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+    } else if (master && ctx){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(volume(), ctx.currentTime); }
+    ambLoop.sync();
+  }
+
+  /* v2.428.0 · ALL SOUND AS ONE. The owner, 26 Dec 2026: "the sound button that appears at the top there should share
+     state as the sound in the top right pill's modal". Until then the speaker had a mute of its own for the music
+     (rrgMusicMuted), which neither the panel nor Settings knew of. Now there are two switches and nothing else,
+     Music and Sound effects (voices and places with them), kept with the account as before:
+       TPSound.on()       is anything on? A speaker is crossed out only when both are off.
+       TPSound.set({ music, sfx })   a switch: in the speakers' small window (sound.js), the panel or Settings
+     Whoever shows a speaker or a switch draws it again on "tp-sound-change"; other tabs hear of it too. */
+  var LS_MUSIC = "rrgMusicEnabled", LS_MVOL = "rrgMusicVol", LS_MUTE = "rrgMusicMuted";
+  function musicOn(){ return lsGet(LS_MUSIC) !== "0"; }
+  function tell(kind){ try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: kind || "all" } })); } catch(e){} }
+  function musicSet(patch){
+    try {
+      if (typeof window.musicPrefSet === "function") return window.musicPrefSet(patch);
+      if (patch.enabled !== undefined) lsSet(LS_MUSIC, patch.enabled ? "1" : "0");
+      if (patch.volume !== undefined) lsSet(LS_MVOL, String(patch.volume));
+      if (typeof window.tpSavePref === "function" && window.tpMusicPrefNow) window.tpSavePref("music", window.tpMusicPrefNow());
+    } catch(e){}
+  }
+  window.TPSound = {
+    on: function(){ return musicOn() || enabled(); }, music: musicOn, sfx: enabled,
+    /* on, with the slider at nought, would be on and silent: it comes back at the usual level */
+    set: function(p){
+      var m = p.music, s = p.sfx;
+      if (m !== undefined && !!m !== musicOn()) musicSet(m && lsGet(LS_MVOL) !== null && !(parseFloat(lsGet(LS_MVOL)) > 0) ? { enabled: true, volume: 0.5 } : { enabled: !!m });
+      if (s !== undefined && !!s !== enabled()) TPSfx.set(s && !(volume() > 0) ? { enabled: true, volume: 0.6 } : { enabled: !!s });
+      tell();
+    }
+  };
+  try {
+    window.addEventListener("storage", function(e){ if ([LS_MUSIC, LS_MVOL, LS_ON, LS_VOL, "rrgMusicTrack", "tp_acct_musicFor"].indexOf(e.key) >= 0){ heard(); tell(); } });
+    window.addEventListener("pageshow", function(e){ if (e.persisted){ heard(); tell(); } });   /* back to a page that slept while the switch was pressed */
+  } catch(e){}
+  /* The speaker's old mute, once: whoever had muted the music keeps it silent, now with the Music switch off,
+     where everybody can see it and put it on again. */
+  if (lsGet(LS_MUTE) !== null){
+    if (lsGet(LS_MUTE) === "1" && musicOn()){
+      lsSet(LS_MUSIC, "0");
+      var owe = function(){ musicSet({ enabled: false }); };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", owe); else setTimeout(owe, 0);
+    }
+    try { localStorage.removeItem(LS_MUTE); } catch(e){}
+  }
 })();

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.428.0] — 2026-12-26 AEDT — Pick music or sound effects at every speaker
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, three times with a picture: "the sound button that appears at the top there should share state as the sound in the top right pill's modal"; on the speaker in the lobby's bar: "Maybe when selecting it, users can select to mute/unmute background OR sfx"; on Impostor's: "Same with this speaker button". **Files:** sound.js, sound.css (NEW), sfx.js (TPSound), app-common.js, comic.css, music.js, fast-victorious.html, stamp.html, house.html, house.js, impostor.html, impostor-cine.js/.css, impostor-3d/game.js, origin.html, settings.html, app.css, bell.css, status.css, character.css, lobby.css, still-here.css, tests/check-v24280.js, tests/speaker.mjs, tests/scrollers.mjs (NEW, both in run-all). No Firebase change.
+
+- **Cause:** the speaker had a mute of its own, for the music only and on that device only (rrgMusicMuted). Neither the panel nor Settings knew of it.
+- **Every speaker opens a small window:** Music and Sound effects, each on or off by itself. The same in the top bar, the lobby, a round, Impostor, My house and Origin. The speaker is crossed out only when both are off.
+- **One state everywhere, at once:** the panel, Settings, every speaker, other open tabs, and the player's other devices.
+- **A round goes on under it:** one low strip, clear of the words, the clock and Start round. Typing isn't interrupted. It closes with a press elsewhere, Escape, the speaker again, or by itself a moment after a choice.
+- **Impostor's speaker** hung over the corner of the picture as a square. It is round now, wholly inside the picture, one gap from both edges; names over heads keep clear of it. The same for everybody in the room.
+- **Settings:** pushing a volume up while it is off turns it on; at nought it is off, and turning it on again brings the usual level back.
+- **Who had the music muted** keeps it silent, now with the Music switch off.
+- **Round corners:** the scrollbar cut the right corners square, in the panel, the bell's list and the side menu, on every page; it stays inside the corners now, and tests/scrollers.mjs measures every such window.
+
 ## ✨ [2.427.0] — 2026-12-26 AEDT — The handbook can be played: words to stamp, words to uncover, buttons to choose
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). Files: handbook-try.js (new), handbook-book.js, handbook.js, handbook.css, shells.js, shells.css, selector.css, house.js, house.css, tools/handbook.js, tests. No Firebase change.

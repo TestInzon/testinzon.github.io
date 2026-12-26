@@ -36,13 +36,12 @@ check("writes under users/<uid> are still the owner's only", rules[".write"].ind
     RRG: { user: { uid: "U1" }, _db: { ref: p => ({ set: v => { writes.push([p, JSON.parse(JSON.stringify(v))]); return { catch(){} }; } }) } },
     window: {}, document: { dispatchEvent: e => events.push(e) }, CustomEvent: function(t, o){ this.type = t; this.detail = o && o.detail; }
   };
-  const src = [fn(app, "musicPrefEnabled"), fn(app, "musicPrefTrack"), fn(app, "musicPrefVolume"), fn(app, "musicPrefMuted"),
+  const src = [fn(app, "musicPrefEnabled"), fn(app, "musicPrefTrack"), fn(app, "musicPrefVolume"),
     fn(app, "musicPrefSet"), fn(app, "rrgSavePref"), fn(app, "rrgSoundAdoptAccount")].join("\n");
   vm.runInNewContext(src + ";this.set=musicPrefSet;this.adopt=rrgSoundAdoptAccount;", c);
   c.set({ track: "pixelland" });
   check("a music choice is saved to the account", writes.length === 1 && writes[0][0] === "users/U1/prefs/music" && writes[0][1].track === "pixelland" && writes[0][1].enabled === true && writes[0][1].volume === 0.5);
-  writes.length = 0; c.set({ muted: true });
-  check("the in-game mute stays on the device", writes.length === 0 && ls.rrgMusicMuted === "1");
+  writes.length = 0;   // the in-game mute of its own is gone: check-v24280
   c.RRG.user = null; c.set({ volume: 0.2 });
   check("a guest's music choice stays on the device", writes.length === 0 && ls.rrgMusicVol === "0.2");
   c.adopt("music", { enabled: false, track: "gone-track", volume: 0.9 });
@@ -71,7 +70,7 @@ check("hub listens to prefs/music and prefs/sfx on sign-in", /prefs\/music"\), f
 
 // ── Origin's half ──
 check("Origin saves through tpSavePref to users/<uid>/prefs/<key>", /window\.tpSavePref = function\(key, value\)\{\s*TPSeat\.owe\(key, value\);[^\n]*\n\s*if \(uid && window\.firebase\) \{ try \{ tpDB\(\)\.ref\("users\/" \+ uid \+ "\/prefs\/" \+ key\)\.set\(value\)/.test(org));
-check("Origin's music switch saves the music choice", /ppMusicEnabled[\s\S]{0,300}window\.tpSavePref\("music", tpMusicPrefNow\(\)\)/.test(org));
+check("Origin's music switch saves the music choice", /ppMusicEnabled[\s\S]{0,300}TPSound\.set\(\{ music: t\.checked \}\)/.test(org) && /window\.tpSavePref\("music", window\.tpMusicPrefNow\(\)\)/.test(sfx));
 check("Origin adopts music and sound on sign-in, beside theme and language", /tpAdoptAccountLang\(\);\s*tpAdoptAccountSound\(\);/.test(org) && /prefs\/music"\)\.once\("value"\)/.test(org) && /prefs\/sfx"\)\.once\("value"\)[\s\S]{0,400}TPSfx\.set\(patch, true\)/.test(org));
 
 // ── Settings: redraws and says so, English and Korean ──
