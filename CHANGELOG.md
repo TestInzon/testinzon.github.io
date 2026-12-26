@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.467.0] — 2026-12-26 AEDT — One place to share the hosting, hand it over, or close the whole game
+
+- **Why:** the owner: "allow to give hosts / cohost while in the lobby between
+  rounds. and also to close the whole game itself (not just a leave button that
+  leaves the lobby and game open)". Handing over was there, but only behind a
+  press on somebody's name, and nothing closed a game for everybody.
+- ✨ **Host menu**, at the top right of the lobby and of the results, the same in
+  Fast & Victorious, Stamp the Word and Impostor. The host makes and removes
+  co-hosts there and hands the host over; co-hosts see who hosts. The menu on a
+  player's name stays as it was.
+- ✨ **Close the whole game**, for the host and the co-hosts, in the Host menu and
+  beside every Leave. It asks once. Then everybody comes out to the game's first
+  page with "Grace closed the game. Thanks for playing!", and no code, link,
+  invite, bell or Return to Session leads back in. Shells and achievements stay.
+  Closed in the middle of a round, that round doesn't count.
+- 🌏 Leave now says who goes: "Leave on your own? Grace becomes the host."
+- 🌏 "Close game" in a round only ever stopped the round, so it is called "Cancel
+  round" (라운드 취소) now, and the other answer to its question is "Keep going".
+- 🔒 How a room ends: rooms/CODE/closing says who closed it, every page lets go at
+  that word, and the host's page removes the room. A co-host may close too, and no
+  Firebase rule had to change. It goes by a plain web request, so a lost line
+  never closes the next match minutes later. In Impostor the menu looks at nothing
+  of a round but its phase, and the host never changes hands in the middle of one.
+- 📖 The handbook's part "Playing together" tells it.
+- 🧪 tests/check-v2-host-menu.js, tests/host-menu.mjs (in run-all).
+
 ## 🔊 [2.466.0] — 2026-12-26 AEDT — In one room, no sound tells who the impostor is
 
 - **Asked by:** the owner, 26 Dec 2026: "there should be no sounds to indicate someone is impostor if players are playing in the same room".

@@ -202,6 +202,9 @@
     Object.keys(room.players || {}).forEach(function(k){ if (room.players[k] && room.players[k].spectator) up["players/" + k + "/spectator"] = false; });
     return up;
   }
+  // A room that is gone, was closed, or is being closed for everybody (host-menu.js):
+  // nobody goes into it, or back into it, any more. The one place that says so.
+  function over(room){ return !room || room.status === "closed" || !!room.closing; }
   function plainWeb(token){
     return function(path, method, body){
       var u = new URL(db.ref(path).toString());
@@ -341,6 +344,7 @@
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
     owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
+    over: over,
     ofOther: function(name){ var w = get(OF + name); return !!w && w !== who(); },
     shows: function(){ return !!mine(); },
     onChange: function(f){ cbs.push(f); },

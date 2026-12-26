@@ -65,7 +65,8 @@
   function speakerSeat(){
     const b = document.getElementById("impMuteBtn"), panel = document.getElementById("impRoundPanel"), win = panel && panel.querySelector(".i3-win");
     const to = win && win.getClientRects().length ? win : panel; if (!b || !to || b.parentNode === to) return;
-    const had = document.activeElement === b; to.append(b); if (had) b.focus({ preventScroll: true });
+    const spot = document.getElementById("hostSpot"), had = document.activeElement;   // the host menu stands beside it on the results (host-menu.css)
+    to.append(b); if (spot) to.prepend(spot); if (had && had !== document.activeElement && had.isConnected) had.focus({ preventScroll: true });
   }
   if (window.ResizeObserver) document.addEventListener("DOMContentLoaded", function(){ const p = document.getElementById("impRoundPanel"); if (p) new ResizeObserver(speakerSeat).observe(p); });
   function bed(){

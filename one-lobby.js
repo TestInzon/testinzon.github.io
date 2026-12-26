@@ -59,7 +59,7 @@
   // "" = not in it any more; "old" = everybody has been away for long; "in" = still in it
   function state(room, id, now){
     var ps = (room || {}).players || {};
-    if (!room || room.status === "closed" || !ps[id]) return "";
+    if (!room || room.status === "closed" || room.closing || !ps[id]) return "";
     return people(room).every(function(k){ return away(ps[k], now) > LONG; }) ? "old" : "in";
   }
   // Is a match on that I'd drop out of? Not while its last results stand, nor for someone waiting for the next one.
@@ -174,7 +174,7 @@
     var h = await held(code);
     if (!h) return true;
     if (code){
-      var to = await TPSeat.look("rooms/" + code), no = to === undefined ? "" : !to || to.status === "closed" ? "shut" : Object.keys(to.players || {}).length >= FULL && !to.players[TPSeat.uid()] ? "full" : "";
+      var to = await TPSeat.look("rooms/" + code), no = to === undefined ? "" : TPSeat.over(to) ? "shut" : Object.keys(to.players || {}).length >= FULL && !to.players[TPSeat.uid()] ? "full" : "";
       if (no && typeof RRG !== "undefined" && RRG.toast){ RRG.toast(w(no)); return false; }   // Origin has no such line: the game's page says it
     }
     if (await ask(h, code) !== "go") return false;
@@ -186,7 +186,7 @@
     var h = last; last = null;
     if (!h) return;
     var room = await TPSeat.look("rooms/" + h.code);
-    if (!room || room.status === "closed" || !people(room).length || off) return;
+    if (TPSeat.over(room) || !people(room).length || off) return;
     if (await show([w("lost"), w("lostP", { code: h.code }), w("back", { code: h.code }), w("no")], null) === "stay") goTo(url(h));
   }
   function sat(code, game){

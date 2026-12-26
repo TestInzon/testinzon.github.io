@@ -59,6 +59,7 @@ GAMES.concat("impostor.html").forEach(f => {
 
 // ── 3 · conn.js + still-here.js, many pages against one server with few places ──
 const connSrc = read("conn.js"), stillSrc = read("still-here.js"), heirSrc = fn(read("stamp.html"), "mpPickHeir");
+const overSrc = "const TPSeat = { over: " + read("leave-seat.js").match(/function over\(room\)\{[^\n]*\}/)[0].replace("function over", "function") + " };\n";   // still-here.js asks it whether a room is over (v2.467.0)
 function el(){ const e = { hidden: false, dataset: {}, style: {}, textContent: "", innerHTML: "", _c: {}, _l: {}, _cls: new Set(), isConnected: true, focus(){}, setAttribute(){},
   addEventListener(t, h){ this._l[t] = h; }, querySelectorAll(){ return []; }, querySelector(q){ return this._c[q] || (this._c[q] = el()); }, appendChild(){} };
   e.classList = { add: x => e._cls.add(x), remove: x => e._cls.delete(x), toggle: (x, on) => on ? e._cls.add(x) : e._cls.delete(x) }; return e; }
@@ -96,7 +97,7 @@ function site(places, rules){
         if (o.method){ const v = S.fix(JSON.parse(o.body)); S.notes[k] = o.method === "PATCH" ? Object.assign(S.notes[k] || {}, v) : v; S.changed(); }
         return { status: 200, json: async () => clone(S.notes) }; } };
     win.window = win; const c = vm.createContext(win);
-    vm.runInContext(connSrc + "\n" + heirSrc + "\n" + stillSrc, c);
+    vm.runInContext(overSrc + connSrc + "\n" + heirSrc + "\n" + stillSrc, c);
     win.__tpConnHold = () => !!P.room;
     if (P.game !== false) win.TPStill.watch({ inLobby: () => !!P.room && P.room.status === "lobby", ref: () => ({ once: async () => ({ val: () => clone(S.room) }), remove: async () => { S.room = null; } }),
       code: () => "ABC234", playerId: () => P.id, me: () => null, setStatus: s => { P.status = s; }, rejoin: async x => { P.rejoined = x; },

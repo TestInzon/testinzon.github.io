@@ -55,7 +55,7 @@ check("Impostor's minimum is still above 1", /const IMP_MIN_PLAYERS = ([2-9]|\d\
 check("dueMany is still only used for more than one", /c\.due === 1 \? rvT\("dueOne"\) : rvT\("dueMany"/.test(read("review.js")));
 // A count followed by a plural noun (or "need") is a singular/plural spot.
 const PLURAL = /\{(\w+)\}\s+(?:session\s+)?([a-z]+s|need)\b/g;
-const SKIP_WORDS = { is: 1, was: 1, has: 1, as: 1, this: 1 };
+const SKIP_WORDS = { is: 1, was: 1, has: 1, as: 1, this: 1, becomes: 1 };
 Object.keys(files).forEach(f => {
   const d = files[f];
   Object.keys(d).forEach(k => {

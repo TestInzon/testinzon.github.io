@@ -47,7 +47,7 @@ check("a solo match keeps its range, and gives it back", /soloMatch\.range = ran
 // ── typing ──
 check("typed words survive a refresh", /addEventListener\("input", sdDraftSave\)/.test(fv) && /\$\("typeInput"\)\.value = sdDraftFor\(room\)/.test(fv));
 [["Fast & Victorious", fv], ["Stamp", st]].forEach(([n, s]) => {
-  const c = { mpState: { active: true }, mpDrawing: false, mpDrawNext: null, order: [] };
+  const c = { TPHost: { tick(){} }, mpState: { active: true }, mpDrawing: false, mpDrawNext: null, order: [] };
   c.mpDrawRoom = r => { c.order.push("<" + r); if (r === 1) c.mpRenderRoom(2); c.order.push(r + ">"); };
   vm.runInNewContext(fn(s, "mpRenderRoom"), c); c.mpRenderRoom(1);
   check(n + ": a room change during a drawing is drawn after it, not inside it", c.order.join() === "<1,1>,<2,2>");

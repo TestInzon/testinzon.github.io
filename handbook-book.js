@@ -120,7 +120,8 @@ var PARTS = [
         [["Invite", "초대하세요"], ["Send the invite, or tell friends the six letters and numbers of the room code.", "초대를 보내거나 여섯 자리 방 코드를 알려 주세요."]],
         [["Start", "시작하세요"], ["The host or a co-host starts when everyone is in.", "모두 들어오면 호스트나 공동 호스트가 시작해요."]] ] },
       { h: ["In the room", "방에서"], rows: [
-        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the settings. If the host leaves, a co-host takes over, or else whoever has been there longest.", "설정을 정해요. 호스트가 나가면 공동 호스트가, 없으면 가장 오래 있던 사람이 이어받아요."]],
+        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They start rounds and choose the settings. In the Host menu, the host shares the role or hands it over. If the host leaves, a co-host takes over, or else whoever has been there longest.", "라운드를 시작하고 설정을 정해요. 호스트는 호스트 메뉴에서 역할을 함께 맡기거나 넘겨줘요. 호스트가 나가면 공동 호스트가, 없으면 가장 오래 있던 사람이 이어받아요."]],
+        ["signout", ["Leaving and closing", "나가기와 닫기"], ["Leave takes only you out, and the game goes on. The host or a co-host can also close the whole game: everyone leaves, and what you've earned stays.", "나가기를 누르면 나만 나가고 게임은 계속돼요. 호스트나 공동 호스트는 게임 전체를 닫을 수도 있어요. 모두 나가지만 얻은 것은 그대로 남아요."]],
         ["hourglass", ["Coming in late", "늦게 왔다면"], ["You take a seat and watch. You play from the next match, and in Impostor from the next round.", "자리에 앉아 지켜보다가 다음 경기부터 함께해요. 임포스터는 다음 라운드부터예요."]],
         ["check", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious the results stay until everyone is ready, or the host goes on.", "말씀 도장과 빠른 승리에서는 모두 준비되거나 호스트가 넘길 때까지 결과가 그대로 있어요."]] ] },
       { h: ["Two teams", "두 팀"], rows: [

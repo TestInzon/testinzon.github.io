@@ -18,7 +18,7 @@
 [data-theme="dark"]{ --window-shadow:0 24px 60px rgba(0,0,0,.5); }
 /* the games set their pages in larger letters, Origin in its own: a shared window doesn't inherit that */
 :is(.topbar, .sidebar, .pp-panel, .status-menu, .cp-card, .tc-card, .rv-card){ font-size:16px; }
-:is(.tc-close, .sd-sheet-close, .rv-close, .cp-x, .lv3-pop-x) .tp-ic{ width:17px; height:17px; margin:0; color:var(--ink); }
+:is(.tc-close, .sd-sheet-close, .rv-close, .cp-x, .hm-x, .lv3-pop-x) .tp-ic{ width:17px; height:17px; margin:0; color:var(--ink); }
 
 /* v2.453.0: under an open window the shine on the pills and the logo waits (soft.js says when; the dots do too) */
 html.is-veiled :is(.tb-bell, .tb-pill-left, .tb-chip, .tb-session, .logo-shine)::after{ animation-play-state:paused !important; }

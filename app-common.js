@@ -3005,7 +3005,7 @@ function rrgSweepDeadInvites(){
     ref.once("value").then(function(snap){
       delete rrgSweepInFlight[code];
       const room = snap && snap.exists() ? snap.val() : null;
-      if (room && room.status !== "closed") return; // still live
+      if (!TPSeat.over(room)) return; // still live
       if (!RRG.user || RRG.user.uid !== uid) return;
       if (!(RRG.invites && RRG.invites[code])) return;
       try {
@@ -4167,7 +4167,32 @@ const RRG_STRINGS = {
   "sd.everyoneFinished": { en: "Everyone has finished — here are the results.", ko: "모두 끝났어요 — 결과예요." },
   "sd.resultIn":       { en: "Your result is in. Waiting for the other players to finish…", ko: "내 결과가 들어갔어요. 다른 플레이어가 끝나길 기다리는 중…" },
   "sd.matchFinishedNote": { en: "Match finished — the room heads back to the lobby on its own for the next game.", ko: "경기가 끝났어요. 다음 경기를 위해 방이 알아서 로비로 돌아갑니다." },
-  "sd.hostClosed":     { en: "The host closed this room, so the match has ended. Solo play is available as normal.", ko: "호스트가 이 방을 닫아 경기가 끝났어요. 혼자 플레이는 평소처럼 할 수 있어요." },
+  "sd.hostClosed":     { en: "The host closed the game. Thanks for playing!", ko: "호스트가 게임을 닫았어요. 함께해 줘서 고마워요!" },
+  /* ── v2.467.0 (the owner, 26 Dec 2026: "allow to give hosts / cohost while in the
+     lobby between rounds. and also to close the whole game itself"): host-menu.js ── */
+  "host.menu":         { en: "Host menu", ko: "호스트 메뉴" },
+  "host.roles":        { en: "Host and co-hosts", ko: "호스트와 공동 호스트" },
+  "host.rolesNote":    { en: "A co-host can start rounds and change the settings too.", ko: "공동 호스트도 라운드를 시작하고 설정을 바꿀 수 있어요." },
+  "host.onlyHost":     { en: "Only the host can change who hosts.", ko: "호스트와 공동 호스트는 호스트만 바꿀 수 있어요." },
+  "host.nobody":       { en: "Nobody else is here yet. Once a friend joins, you can share the hosting.", ko: "아직 다른 사람이 없어요. 친구가 들어오면 호스트를 함께 맡을 수 있어요." },
+  "host.giveQ":        { en: "Make {name} the host?", ko: "{name}님을 호스트로 할까요?" },
+  "host.giveP":        { en: "You stay on as a co-host. After that, only {name} can change who hosts.", ko: "나는 공동 호스트로 남아요. 그다음부터 호스트는 {name}님만 바꿀 수 있어요." },
+  "host.giveYes":      { en: "Hand it over", ko: "넘겨주기" },
+  "host.given":        { en: "{name} is the host now, and you're a co-host.", ko: "이제 {name}님이 호스트이고, 나는 공동 호스트예요." },
+  "host.close":        { en: "Close the whole game", ko: "게임 전체 닫기" },
+  "host.closeNote":    { en: "Everyone goes, and the room ends. To go on your own, press Leave.", ko: "모두 나가고 방이 끝나요. 나만 나가려면 나가기를 누르세요." },
+  "host.closeQ":       { en: "Close the game for everyone?", ko: "모두의 게임을 닫을까요?" },
+  "host.closeP":       { en: "Everyone goes back to the first page, and room {code} is gone. The shells and achievements you've all earned stay.", ko: "모두 첫 화면으로 돌아가고 {code} 방은 사라져요. 지금까지 모두가 얻은 조가비와 업적은 그대로 남아요." },
+  "host.closeRound":   { en: "This round won't count.", ko: "이번 라운드는 기록되지 않아요." },
+  "host.closeYes":     { en: "Close the game", ko: "게임 닫기" },
+  "host.closed":       { en: "{name} closed the game. Thanks for playing!", ko: "{name}님이 게임을 닫았어요. 함께해 줘서 고마워요!" },
+  "host.closedMe":     { en: "You closed the game. Thanks for hosting!", ko: "게임을 닫았어요. 진행해 줘서 고마워요!" },
+  "host.failed":       { en: "That didn't go through. Check your connection and try again.", ko: "처리하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
+  "host.leaveJust":    { en: "Leave this room? The game goes on without you.", ko: "이 방에서 나갈까요? 게임은 나 없이 계속돼요." },
+  "host.leaveCo":      { en: "Leave on your own? The game goes on without you.", ko: "나만 나갈까요? 게임은 나 없이 계속돼요." },
+  "host.leaveHost":    { en: "Leave on your own? {name} becomes the host.", ko: "나만 나갈까요? {name}님이 호스트가 돼요." },
+  "host.leaveRound":   { en: "Leave on your own? This round ends for everyone, and {name} becomes the host.", ko: "나만 나갈까요? 이번 라운드는 모두 끝나고, {name}님이 호스트가 돼요." },
+  "host.leaveLast":    { en: "Leave this room? Nobody else is here, so it closes.", ko: "이 방에서 나갈까요? 다른 사람이 없어서 방이 닫혀요." },
   "still.title":       { en: "Still here?", ko: "아직 계세요?" },
   "still.body":        { en: "13 Pages is full and someone is waiting to play. Your place goes to them in {n}s.", ko: "13 Pages가 꽉 차서 기다리는 분이 있어요. {n}초 뒤에 자리를 내어 드려요." },
   "still.yes":         { en: "I'm here", ko: "네, 있어요" },
@@ -4391,9 +4416,11 @@ const RRG_STRINGS = {
   "sd.endRound":       { en: "End round", ko: "라운드 종료" },
   "sd.endRoundAsk":    { en: "End the round for everyone?", ko: "모두의 라운드를 종료할까요?" },
   "sd.hostEndedRound": { en: "The host ended the round.", ko: "호스트가 라운드를 종료했어요." },
-  "sd.closeGame":      { en: "Close game", ko: "게임 닫기" },
-  "sd.closeGameAsk":   { en: "Close this game? It won't be recorded.", ko: "이 게임을 닫을까요? 기록되지 않아요." },
-  "sd.hostClosedGame": { en: "The host closed the game — it won't be recorded.", ko: "호스트가 게임을 닫았어요 — 이 게임은 기록되지 않아요." },
+  /* v2.467.0: it was called "Close game", but it never closed the game, only this round.
+     Closing the game for everybody is host.close (host-menu.js). */
+  "sd.closeGame":      { en: "Cancel round", ko: "라운드 취소" },
+  "sd.closeGameAsk":   { en: "Cancel this round? It won't count, and everyone goes back to the lobby.", ko: "이번 라운드를 취소할까요? 기록되지 않고, 모두 로비로 돌아가요." },
+  "sd.hostClosedGame": { en: "The host cancelled the round. It won't count.", ko: "호스트가 라운드를 취소했어요. 이번 라운드는 기록되지 않아요." },
   /* ── v2.38.0 (Wave 4a — the owner's testing notes #17, 22 Dec
      2026): Leave lives on every game screen and always asks
      twice. The ko lines are Muse's drafts, as elsewhere in
@@ -4862,7 +4889,6 @@ const RRG_STRINGS = {
   "imp.joinFailed":    { en: "Couldn't join that room — try again.", ko: "그 방에 들어가지 못했어요 — 다시 시도하세요." },
   "imp.lookupFailed":  { en: "Couldn't look that room up — try again.", ko: "그 방을 찾지 못했어요 — 다시 시도하세요." },
   "imp.lobbyExpired":  { en: "This lobby closed — no round was started within 30 minutes.", ko: "이 로비는 닫혔어요 — 30분 안에 라운드가 시작되지 않았어요." },
-  "imp.hostClosedRoom": { en: "The host closed this room.", ko: "호스트가 이 방을 닫았어요." },
   "imp.youClosed":     { en: "You closed the room.", ko: "내가 방을 닫았어요." },
   "imp.youLeft":       { en: "You left the room.", ko: "방을 나갔어요." },
   "imp.eventJoined":   { en: "{name} joined the room", ko: "{name}님이 방에 들어왔어요" },
@@ -6115,6 +6141,7 @@ RRG.hostedRoom = function(code, seat){
 };
 function rrgRoomLeftBehind(room, seat, now){
   if (!room || room.hostId !== seat) return false;
+  if (room.closing) return true;   // closed for everybody by a co-host while this one was away (host-menu.js)
   const seats = Object.keys(room.players || {}).map(function(k){ return room.players[k]; }).filter(function(p){ return p && !p.isBot; });
   return seats.every(function(p){ return p.online === false && typeof p.offlineSince === "number" && now - p.offlineSince > RRG_ROOM_IDLE_MS; });
 }
@@ -7961,7 +7988,7 @@ function rrgVerifySessionPill(s){
   try { if (window.TPConn) window.TPConn.need(15000); } catch(e){}
   RRG._db.ref("rooms/" + s.code).once("value").then(function(snap){
     const room = snap.val();
-    if (room && room.status !== "closed") return;
+    if (!TPSeat.over(room)) return;
     const now = rrgSessionGet();
     if (now && now.code === s.code){ rrgSessionClear(); rrgRenderSessionPill(); }
   }).catch(function(){});

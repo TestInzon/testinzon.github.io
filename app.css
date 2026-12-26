@@ -1996,6 +1996,7 @@ html[data-theme="dark"] .recap-row:not(.is-me).bdg-on{ --glint:rgba(255,226,138,
 .end-round-wrap[hidden]{ display:none; }
 .end-round-wrap .confirm-box{ display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; justify-content:center; }
 .end-round-wrap .confirm-box[hidden]{ display:none; }
+@media (max-width:374px){ body.game-page :is(#closeGameConfirm, #endRoundConfirm) button:is(#closeGameYes, #closeGameNo, #endRoundYes, #endRoundNo){ padding-left:10px; padding-right:10px; white-space:nowrap; } }   /* v2.467.0: "Cancel round" and "Keep going" stay side by side */
 #endRoundBtn[hidden]{ display:none; }
 /* ── Peek: the passage as an overlay inside the Round stage ── */
 .peek-overlay{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(148,163,184,.10); z-index:1300; background:rgba(148,163,184,.10);

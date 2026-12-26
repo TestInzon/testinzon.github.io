@@ -1,0 +1,59 @@
+/* host-menu.css · v2.467.0 · whoever runs the room: hand it over, share it, close it (host-menu.js).
+   The window is the site's own (.peek-overlay, .peek-card: frame, fade and dots are theirs);
+   sizes from selector.css. The :not(#hm#hm#hm) only outranks the games' own button rules. */
+
+/* ── the button: top right of the lobby's card and of the results' first card ── */
+button.hm-open:not(#hm#hm#hm){ flex:none; width:auto; min-width:0; height:44px; min-height:44px; margin:0; padding:0 14px 0 12px; gap:7px; border:2px solid var(--ink-line, #12305B); border-radius:999px;
+  background:var(--comic-paper, var(--panel)); color:var(--ink); box-shadow:none; font:700 .95rem/1 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; white-space:nowrap; cursor:pointer; }
+button.hm-open[hidden]:not(#hm#hm#hm){ display:none; }
+@media (hover:hover){ button.hm-open:not(#hm#hm#hm):hover{ background:var(--accent-tint); } }
+button.hm-open:focus-visible:not(#hm#hm#hm){ outline:3px solid var(--accent); outline-offset:2px; }
+#lobbyPanel.lv3 .lv3-title > .hm-open{ position:absolute; right:52px; top:0; }
+.hm-spot{ position:relative; height:0; margin:0 !important; z-index:3; }
+.hm-spot > .hm-open{ position:absolute; right:12px; top:12px; }
+button.hm-open::before{ color:#C98A00; } [data-theme="dark"] button.hm-open::before{ color:var(--comic-gold, #FFC21A); }
+/* Impostor: beside the round's speaker, in the panel's corner or the picture's, wherever that one stands (speakerSeat, impostor-cine.js) */
+body.imp-page .hm-spot{ position:static; } body.imp-page .hm-spot > .hm-open{ right:64px; } body.imp-page .i3-win > .hm-spot > .hm-open{ top:8px; right:60px; }
+.hm-spot:has(> .hm-open:not([hidden])) ~ #impRoundArea #impPhaseLabel{ display:flex; align-items:center; min-height:44px; padding-right:180px; }
+
+/* ── the window ── */
+.hm-sheet{ align-items:center; }
+.hm-sheet .hm-card{ display:flex; flex-direction:column; max-width:480px; max-height:calc(100dvh - 48px); margin:auto; padding:0; overflow:hidden; color:var(--ink); font-size:16px; text-align:left; }
+.hm-head{ flex:none; display:flex; align-items:center; gap:12px; padding:14px 14px 10px 20px; }
+.hm-head h2:not(#hm#hm#hm){ flex:1; min-width:0; margin:0; font:800 1.25rem/1.25 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); overflow-wrap:anywhere; word-break:keep-all; text-wrap:balance; outline:none; }
+button.hm-x:not(#hm#hm#hm){ flex:none; display:flex; align-items:center; justify-content:center; width:var(--close); height:var(--close); min-width:0; min-height:0; margin:0; padding:0; border:1px solid var(--border); border-radius:50%; background:var(--panel); box-shadow:none; cursor:pointer; }
+.hm-body{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px 4px; }
+.hm-body h3{ margin:0 0 8px; font:700 1rem/1.3 'Lexend','Noto Sans KR',sans-serif; color:var(--ink); }
+.hm-list{ list-style:none; margin:0; padding:0; }
+.hm-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:10px 0; border-top:1px solid var(--border); }
+.hm-row:first-child{ border-top:0; }
+.hm-face{ flex:none; display:flex; } .hm-face :is(.avatar-img, img){ width:40px; height:40px; }
+.hm-who{ flex:1 1 150px; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; font-size:1rem; line-height:1.3; }
+.hm-who b{ font-weight:700; min-width:0; overflow-wrap:anywhere; } .hm-who small{ color:var(--ink-mid); font-size:.88rem; }
+.hm-acts{ flex:0 1 auto; margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.hm-sheet .hm-acts button:not(#hm#hm#hm){ width:auto; min-width:0; min-height:var(--btn-small); margin:0; padding:6px 12px; font-size:.88rem; line-height:1.2; }
+.hm-say, .hm-ask{ margin:8px 0 0; color:var(--ink-mid); font-size:.95rem; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty; }
+.hm-ask{ margin-top:0; font-size:1.02rem; color:var(--ink); }
+.hm-note{ margin:0 0 12px; padding:10px 14px; border-radius:12px; background:var(--accent-tint); color:var(--ink); font-size:.95rem; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+.hm-ask + .hm-note{ margin:12px 0 0; } .hm-note.bad{ background:var(--danger-tint-2); }
+.hm-foot{ flex:none; padding:16px 20px 20px; }
+.hm-sheet[data-view="menu"] .hm-foot{ margin-top:12px; padding-top:14px; border-top:1px solid var(--border); }
+.hm-foot > button:not(#hm#hm#hm){ width:100%; } .hm-sheet .hm-foot button:not(#hm#hm#hm){ min-width:0; padding-left:14px; padding-right:14px; min-height:var(--btn); margin:0; }
+.hm-two{ display:flex; flex-wrap:wrap; gap:10px; } .hm-two > button{ flex:1 1 auto; white-space:nowrap; }
+/* closing for everybody is written in the danger's colour, but quietly: the full red is the answer to its question */
+button.hm-end:not(.danger):not(#hm#hm#hm){ background:var(--panel); color:var(--red); }
+button.hm-end[hidden]:not(#hm#hm#hm){ display:none; }
+@media (max-width:460px){
+  .hm-acts{ flex:1 1 100%; } .hm-sheet .hm-acts button:not(#hm#hm#hm){ flex:1 1 auto; white-space:nowrap; }
+  .hm-head{ padding-left:16px; } .hm-body{ padding:0 16px 4px; } .hm-foot{ padding:14px 16px 16px; }
+}
+/* a phone on its side: the whole window scrolls, so the list isn't one row high between head and foot */
+@media (max-height:480px){ .hm-sheet{ padding-top:12px; padding-bottom:12px; } .hm-sheet .hm-card{ max-height:none; overflow:visible; } .hm-body{ overflow:visible; flex:none; } }
+/* a narrow phone: the words alone, and the lobby's title a little smaller, so both stand in one line */
+@media (max-width:380px){
+  button.hm-open:not(#hm#hm#hm){ padding:0 11px; font-size:.86rem; } button.hm-open.lv3-ic::before{ display:none; }
+  #lobbyPanel.lv3 .lv3-title > .hm-open{ right:49px; }
+  body.game-page #stageMain > #lobbyPanel.lv3 .lv3-title:has(> .hm-open:not([hidden])) h2#mpLobbyTitle{ font-size:1.25rem; }
+  .hm-sheet .hm-acts button:not(#hm#hm#hm){ padding:6px 8px; font-size:.8rem; }
+  .hm-spot:has(> .hm-open:not([hidden])) ~ #impRoundArea #impPhaseLabel{ padding-right:154px; font-size:.95rem; }
+}

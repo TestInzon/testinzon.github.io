@@ -129,7 +129,7 @@
     if (!ref) return false;
     var look = ref.once("value").then(function(s){
       var room = s.val();
-      if (!room || room.status === "closed") return true;
+      if (TPSeat.over(room)) return true;
       if (people(room).length || room.hostId !== me) return false;
       return ref.remove().then(function(){ return true; });
     });

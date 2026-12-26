@@ -217,7 +217,7 @@ check("sd.codeOtherGame reads in both languages", !!dict["sd.codeOtherGame"] && 
 const pill = app.slice(app.indexOf("function rrgRenderSessionPill"), app.indexOf("function rrgRenderSessionPill") + 1500);
 check("the pill verifies its room before it stays", /rrgVerifySessionPill\(s\)/.test(pill));
 const ver = app.slice(app.indexOf("function rrgVerifySessionPill"), app.indexOf("function rrgVerifySessionPill") + 700);
-check("a missing or closed room clears the record and the pill", /room && room\.status !== "closed"/.test(ver) && /rrgSessionClear\(\); rrgRenderSessionPill\(\)/.test(ver));
+check("a missing or closed room clears the record and the pill", /if \(!TPSeat\.over\(room\)\) return;/.test(ver) && /rrgSessionClear\(\); rrgRenderSessionPill\(\)/.test(ver));
 
 // ── 14. Settings' visibility switches wait for the account (v2.62.0) ──
 ["setShowVerses", "setShowWords", "setShowAchievements"].forEach(id =>
