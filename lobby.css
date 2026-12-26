@@ -314,7 +314,7 @@ body.game-page .pg-bar #mpStartBtn.lv3-ic{ gap:12px; }
 html body.game-page .pg-bar .mute-btn.lv3-ic{ width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; box-shadow:none; }   /* the speaker beside it: a twin, not an egg */
 body.game-page:not(.gs) .sd-chat-pill{ border:var(--comic-line-w, 3px) solid var(--ink-line, #101114); box-sizing:border-box; }
 body.game-page.in-round:not(.gs) .sd-chat-pill{ box-shadow:var(--comic-shadow-sm); }   /* the black line of every button in these two games, in a round the shadow too, as the speaker and the cross beside it */
-.pg-bar .sd-chat-pill{ position:relative; right:auto; bottom:auto; z-index:1; flex:none; width:44px; height:44px; }
+.pg-bar .sd-chat-pill, body.gs.game-page .pg-bar .sd-chat-pill{ position:relative; right:auto; bottom:auto; z-index:1; flex:none; width:44px; height:44px; box-shadow:none; }
 .sd-chat-pill.at-bell{ right:auto; bottom:auto; left:var(--cb-x, 0); top:var(--cb-y, 0); width:40px; height:40px; z-index:71; }
 
 /* ══ 7 · BELOW THE DESKTOP LINE: one column ══ */

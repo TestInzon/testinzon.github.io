@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.546.0] — 2026-12-26 AEDT — Impostor's speaker clear of the clue box, and the music lines whole
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). Found by us in a round on Test, after the sweep in 2.539.0. No Firebase change.
+
+- 🕵️ Impostor, first round, without the 3D scene: the speaker's circle rested on the edge of the clue box. The heading's row is now as high as the speaker, so the box starts below it.
+- 🎵 Settings, music: what a tune sounds like is written out. In the narrow column on a computer and on an open Fold it was cut after a few words; now the buttons go under it there, as on phones.
+- 💬 In a lobby the chat button has no stray shadow any more; the speaker and Leave beside it have none.
+- 🧪 `tests/neat-kit.mjs` also finds a button that stands on a box to type in, and `tests/heads.mjs` measures it in every moment of Impostor's round, the first round too.
+
 ## 🎨 [2.545.0] — 2026-12-27 AEDT — Clean edges at the back of every hat
 
 - **Asked by:** the owner, 26 Dec 2026: a hat may be cut for a fin or ears "if

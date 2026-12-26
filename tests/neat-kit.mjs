@@ -7,6 +7,7 @@
 //   badge   a badge that sits on a corner is cut off by a box around it
 //   edge    words come closer than 3 px to the edge of the coloured box they stand in
 //   touch   a line of words stands less than 6 px above the button, box or switch that follows it
+//   near    a button stands on, or less than 4 px from, a box to type in or a big button it doesn't belong to
 //   gaps    three or more of one kind in a row, and the space between them differs
 // Meant to be so? Then into ON_PURPOSE, with the reason. neat.mjs (every page and window) and inside.mjs (rounds) use it.
 export const ON_PURPOSE = {
@@ -18,6 +19,8 @@ export const NEAT = (skip = []) => {
   const clear = c => /rgba\([^)]*, 0\)|transparent/.test(c), SIGN = ".tp-ic, .sh-ic, svg, img, .avatar-img, [class*=badge], [class*=-n], .pdot, .bot-ic";
   const all = [...document.body.querySelectorAll("*")].filter(e => !e.closest("svg, script, style, canvas, noscript, template") && seen(e));
   const PRESS = "button, a[href], [role=button], [role=option], [role=tab], [role=radio], select, input:not([type=checkbox]):not([type=radio]):not([type=range])";
+  // what is seen of it once every box that cuts or scrolls has had its say
+  const shown = k => { let { left, right, top, bottom } = q(k); for (let m = k.parentElement; m && m !== document.body; m = m.parentElement) if (!/visible/.test(cs(m).overflowX + cs(m).overflowY) ){ const b = q(m); left = Math.max(left, b.left); right = Math.min(right, b.right); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); } return right - left > 1 && bottom - top > 1 ? { left, right, top, bottom } : null; };
   const screen = r => r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth;
   for (const e of all){ const c = cs(e), r = q(e); if (!screen(r)) continue;
     // ring
@@ -43,6 +46,10 @@ export const NEAT = (skip = []) => {
     // touch
     if (e.matches("p, .note, h1, h2, h3, h4, label, .hint") && text(e) && !/inline/.test(c.display)){ let k = e.nextElementSibling; while (k && (!seen(k) || q(k).height < 2)) k = k.nextElementSibling; const boxed = k && !/absolute|fixed/.test(cs(k).position) && (k.matches("button, input, select, textarea, [role=group], [role=radiogroup], [role=tablist]") && (!clear(cs(k).backgroundColor) || n(cs(k).borderTopWidth)));
       if (boxed){ const g = document.createRange(); g.selectNodeContents(e); const t = [...g.getClientRects()].filter(x => x.width > 2), a = q(k), gap = t.length ? a.top - Math.max(...t.map(x => x.bottom)) : 9; if (gap > -1 && gap < 3.5 && a.left < r.right) say("touch", k, `only ${gap.toFixed(1)} px below the words "${text(e)}"`); } }
+    // near
+    if (e.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, button.primary") && r.width > 100 && !/fixed/.test(c.position)) for (const k of all){ if (k === e || !k.matches("button, [role=button]") || k.closest("button") !== k || clear(cs(k).backgroundColor) || cs(k).position === "fixed") continue; const a = shown(k); if (!a) continue;
+      if (a.left >= r.left - 1 && a.right <= r.right + 1 && a.top >= r.top - 1 && a.bottom <= r.bottom + 1) continue;   // a sign within the box, to clear it
+      const x = Math.max(a.left - r.right, r.left - a.right), y = Math.max(a.top - r.bottom, r.top - a.bottom); if (Math.max(x, y) < 4 && Math.max(x, y) > -30) { const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, (a.left + a.right) / 2)), (a.top + a.bottom) / 2); if (top && (top === k || k.contains(top))) say("near", k, `${Math.max(x, y).toFixed(1)} px from ${name(e)}`); } }
     // row and gaps
     if (/flex|grid/.test(c.display)){ const kids = [...e.children].filter(k => seen(k) && screen(q(k)) && !/absolute|fixed/.test(cs(k).position)), rows = []; for (const k of kids){ const a = q(k), mid = (a.top + a.bottom) / 2, row = rows.find(x => Math.abs(x.mid - mid) < 8); row ? row.k.push(k) : rows.push({ mid, k: [k] }); }
       for (const { k } of rows){ const press = k.map(x => x.matches(PRESS) ? x : null).filter(x => x && (!clear(cs(x).backgroundColor) || n(cs(x).borderTopWidth) && !clear(cs(x).borderTopColor))); for (let i = 1; i < press.length; i++){ const a = q(press[i - 1]), b = q(press[i]), d = Math.abs(a.height - b.height); if (d > .6 && d < 13) say("row", press[i], `${Math.round(b.height * 10) / 10} high beside ${name(press[i - 1])} "${text(press[i - 1])}", ${Math.round(a.height * 10) / 10} high`); }

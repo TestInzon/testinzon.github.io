@@ -717,7 +717,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .music-for .music-for-btn.on{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
 .music-for .music-for-btn.on > .tp-ic{ color:var(--accent); }
 [data-theme="dark"] .music-for .music-for-btn.on{ box-shadow:0 0 0 2px rgba(76,154,255,.35); }
-.track-list{ display:flex; flex-direction:column; gap:var(--space-2); margin-top:6px; }
+.track-list{ display:flex; flex-direction:column; gap:var(--space-2); margin-top:6px; container-type:inline-size; }
 .track-row{ display:flex; align-items:center; gap:10px; background:var(--inset-2);
   border:1px solid var(--border); border-radius:var(--radius-4); padding:9px var(--space-3); }
 .track-row.current{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 2px rgba(0,100,209,.25); }
@@ -733,11 +733,11 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .track-art{ width:100%; height:100%; object-fit:cover; display:block; image-rendering:pixelated; }
 .track-main{ flex:1; min-width:0; }
 .track-title{ font-weight:600; font-size:.97rem; }
-@media (max-width:480px){ /* v2.116.0: the name had 45px left and broke inside the word */
+@container (max-width:460px){ /* v2.116.0: the name had 45px left and broke inside the word. By the list's own width: beside two other columns on a computer it is as narrow as on a phone */
   .track-list .track-row{ flex-wrap:wrap; } .track-list .track-main{ flex:1 1 calc(100% - 60px); }
   .track-list .track-row > button:first-of-type{ margin-left:50px; }
 }
-.track-sub{ font-size:.83rem; color:var(--ink-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.track-sub{ font-size:.83rem; line-height:1.35; color:var(--ink-light); text-wrap:pretty; }   /* whole, on two lines if need be */
 .track-row .badge{ font-size:.75rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; }
 /* Collapsible tail of a music picker (v2.0.4): rows beyond the first
    three live in .track-more and expand with a smooth height animation —

@@ -18,7 +18,7 @@
 .imp-head .imp-phase small{ display:block; margin-top:3px; font-size:.86rem; font-weight:600; line-height:1.3; color:var(--ink-light); }
 #impPhaseLabel{ padding-right:0; }
 /* without a picture the speaker stands in the panel's corner */
-#impRoundPanel:not(:has(#imp3d:not([hidden]))) .imp-head{ padding-right:56px; }
+#impRoundPanel:not(:has(#imp3d:not([hidden]))) .imp-head{ padding-right:56px; align-items:flex-start; min-height:38px; }   /* and as high as the speaker beside it, or a short head lets the box under it slide up to the button */
 #impRoundPanel:not(:has(#imp3d:not([hidden]))){ --gs-dots:none; --gs-glow:none; }   /* the head stands at the very top there: nothing for its colour to cut off */
 html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.round-exit{ z-index:3; }
 #stageRoot #impHead #impPhaseLabel{ display:block; min-height:0; }   /* the host's button beside it keeps its room (host-menu.css) */
