@@ -133,7 +133,23 @@ body.imp-page.gs #stageMain #impStealPicks .imp-pick.picked, body.imp-page.gs #s
 /* ── said only where it's news ── */
 .imp-hush{ border-radius:14px; } #stageRoot #impHushNote:not(.hidden){ margin:0 0 24px; } #stageRoot:not([data-beat="clues"]) #impHushNote:not(.mine){ display:none; }   /* from the clues on it stands on their tile */
 .chat-wrap.in-play .chat-told{ display:none; }
-#impRail .chat-wrap.is-resting :is(.chat-row, #impChatNote), #impRail .chat-wrap.is-resting:not(:has(.chat-msg:not(.chat-told))){ display:none; }
+/* The chat box keeps its place in every moment of a round (the owner, 26 Dec 2026: "the lobby chat disappeared", "keep the chatbox at
+   all times"). While nobody can write, a button lies over it that says when it opens again; a press says why. Never hide .chat-row. */
+.chat-row{ position:relative; }
+html body.imp-page.game-page #chatWrap #impChatRest{ flex:1 1 0; min-width:0; height:44px; min-height:44px; margin:0; padding:0 10px; display:flex; align-items:center; justify-content:flex-start; gap:8px; text-align:left; white-space:normal;
+  font:600 min(.84rem, 15px)/1.18 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; text-wrap:balance; word-break:keep-all; color:var(--ink); background:var(--gs-sink, var(--inset)); border:2px solid #0A0D16; border-radius:12px; box-shadow:inset 0 3px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.2); }
+@media (hover:hover){ html body.imp-page.game-page #chatWrap #impChatRest:hover{ background:var(--gs-solid, var(--inset-2)); color:var(--ink); } }
+html body.imp-page.game-page #chatWrap #impChatRest[hidden]{ display:none; }
+.chat-rest .tp-ic{ flex:none; margin:0; color:var(--gs-word, var(--accent)); }
+.chat-wrap.is-resting .chat-row > input{ display:none; }
+@media (min-width:1080px){ #impRail .chat-row > input{ font-size:.92rem; padding-left:10px; padding-right:6px; } }   /* "Message the lobby…" whole */
+/* the reason stands over the messages for a moment, so the panel keeps its shape */
+.chat-wrap{ position:relative; }
+.chat-wrap.is-resting #impChatNote:not(:empty){ position:absolute; z-index:2; left:0; right:0; bottom:54px; margin:0; padding:10px 12px; font-size:.92rem; line-height:1.4; color:var(--ink); background:var(--gs-sink, var(--panel)); border:2px solid #0A0D16; border-radius:12px; box-shadow:4px 4px 0 #0A0D16; }
+/* it opens again: the box lights up */
+.chat-wrap.is-waking .chat-row > input{ animation:chatWake 1.1s ease-in-out 3; }
+@keyframes chatWake{ 0%, 100%{ box-shadow:0 0 0 0 rgba(255,201,51,0), inset 0 3px 0 rgba(0,0,0,.35); } 45%{ box-shadow:0 0 0 5px rgba(255,201,51,.85), inset 0 3px 0 rgba(0,0,0,.35); } }
+@media (prefers-reduced-motion:reduce){ .chat-wrap.is-waking .chat-row > input{ animation:none; box-shadow:0 0 0 4px var(--gs-act, #FFC933); } }
 #impChatNote:empty{ display:none; }
 .imp-round-leave{ margin-top:10px; padding-top:0; border-top:0; }
 html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn:hover{ background:none; border-color:transparent; padding-left:0; color:var(--ink); }
@@ -142,7 +158,9 @@ html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, h
 .seat-face{ position:relative; flex:none; display:inline-flex; }
 .sd-rail-players .seat-card .imp-seat-tick{ border-color:var(--gs-solid, var(--panel)); }
 @media (min-width:1100px){ #stageRoot[data-layout="rail"][data-rail="open"] :is(#impClueSeats, #impReadySeats, #impVoteSeats){ display:none; } }   /* the same ticks stand beside every name */
-#impRail:not(:has(.chat-wrap:not(.is-resting))) #impRailPlayersSlot{ max-height:none; flex:0 1 auto; }
+/* the panel has one height all round, so nothing jumps when a moment changes; ten names scroll, and the messages keep their room */
+#stageRoot[data-stage="round"][data-rail="open"] #impRail{ height:calc(100dvh - 100px - var(--tt-room, 0px)); }
+#impRail .chat-box{ min-height:clamp(60px, 100dvh - 31rem, 210px); } #impRail .chat-wrap:has(.imp-quick:not([hidden])) .chat-box{ min-height:clamp(60px, 100dvh - 38rem, 210px); } #impRail .chat-wrap:has(.imp-quick:not([hidden]) .imp-quick-ask) .chat-box{ min-height:60px; }
 body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card.is-hushed{ border:0; }
 body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed, .is-out){ border:0; background:var(--gs-tile, var(--inset)); }
 #impNightState{ margin:8px 0 22px; }

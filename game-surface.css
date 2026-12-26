@@ -81,7 +81,7 @@ html[data-theme] body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet,
   box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 6px 6px 0 #0A0D16;
 }
 #impSetupPanel #impStatus:empty{ display:none; }
-/* the village stands at the foot of Impostor's big panel, and of the players' panel while its chat rests: solid, from the front to the back.
+/* the village stands at the foot of Impostor's big panel (the side panel needs its foot for the chat box): solid, from the front to the back.
    "round" fits whole tiles into the panel, each with open ground at both ends, so no house is cut at any width. Nothing is written over it. */
 body.imp-page.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ --gs-land-h:84px; --gs-land:var(--gs-village) 0 100% / var(--gs-village-w) 76px round no-repeat; }
 body.imp-page.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ padding-bottom:var(--gs-land-h); }
@@ -89,8 +89,6 @@ body.imp-page.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ padding-bottom
   html[data-night="midnight"] body.imp-page.gs #stageMain{ --gs-village:url("assets/surface/village-night.svg"); } }
 html body.gs.game-page .sd-sheet{ border-bottom:0; border-radius:22px 22px 0 0; box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(4,8,20,.5); }
 html body.gs.game-page .sd-rail{ padding-bottom:16px; }
-@media (min-height:700px){ html body.imp-page.gs.game-page .sd-rail:has(.chat-wrap.is-resting){ --gs-land:var(--gs-village) 0 100% / var(--gs-village-w) 76px round no-repeat; padding-bottom:84px; } }
-html body.gs.game-page #stageRoot[data-rail="collapsed"] .sd-rail{ --gs-land:none; padding-bottom:16px; }   /* closed: no houses behind its button */
 html body.gs :is(.sd-badge-count, .sd-pill-count){ background:#C9241B; color:#FFF; }   /* the light red of danger words is no ground for a white number */
 html body.gs.game-page :is(.player-menu, .lv3-pop, .lv3-botmenu){ background:var(--gs-solid); border-color:#0A0D16; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 5px 5px 0 #0A0D16; }
 html body.gs.game-page .pg-bar{ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }

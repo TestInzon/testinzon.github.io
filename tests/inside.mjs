@@ -37,7 +37,7 @@ async function sizes(p, say){
   for (const h of H){ await p.setViewport({ width: 1440, height: h }); await sleep(120); const m = await measure(p); if (SAVE && [740, 650, 540, 480].includes(h)) await p.screenshot({ path: SAVE + "/" + say.replace(/[^a-z0-9]+/gi, "-") + "-" + h + ".png" });
     if (process.env.TP_SAY) console.log(say, h, JSON.stringify(m)); if (m.none){ check(say + ", " + h + " high: the panel is there", false); continue; }
     check(say + ", " + h + " high: nothing outside the panel", !m.out.length, m.out); check(say + ", " + h + " high: nothing cut", !m.cut.length, m.cut);
-    check(say + ", " + h + " high: the typing row is whole and on the screen (or away, while the chat rests)", m.rest ? /vote|clue|night|last guess/.test(say) : m.row[0] >= m.rail[0] && m.row[1] <= Math.min(m.rail[1], h), m); check(say + ", " + h + " high: messages and names keep room", m.box >= 56 && (m.seats >= 40 || /suspect/.test(say) && m.quick >= 90), m); }
+    check(say + ", " + h + " high: the typing row is whole and on the screen, in every moment", m.row[0] >= m.rail[0] && m.row[1] <= Math.min(m.rail[1], h), m); check(say + ", " + h + " high: messages and names keep room", m.box >= 56 && (m.seats >= 40 || /suspect/.test(say) && m.quick >= 90), m); }
   for (const w of [1440, 844, 360]){ await p.setViewport({ width: w, height: 800 }); await sleep(150); const f = await p.evaluate(FITS); check(say + ", " + w + " wide: every word and number fits its badge, box or button", !f.length, f); } await p.setViewport({ width: 1440, height: 800 });   // tests/fits-kit.mjs
 }
 // the panel closed to a strip (a window under 1280 starts that way): faces whole and round, the button a circle, nothing unread = no badge

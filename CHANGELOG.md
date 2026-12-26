@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.504.0] — 2026-12-26 AEDT — Impostor's chat box stays in its place all round
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "the lobby chat disappeared. how can we prevent that for next time?", and "I think we can keep the chatbox at all times". **Files:** impostor.html, impostor-ui.css, game-surface.css, app-common.js, tests/check-v2-chatbox.js, tests/inside.mjs. No Firebase change.
+
+- 💬 The typing box and Send stand in the side panel in every moment of a round. v2.477.0 had hidden them while nobody could write.
+- 🕐 While the chat rests, the box says so: "Chat opens for the debate", "Chat rests during the vote", "Chat rests at night". A press on it, or on Send, says why.
+- 🤫 Whoever is silenced or out reads the line that is true for them. Everybody sees that about them anyway, so nothing gives a role away.
+- ✨ When the debate opens, the box lights up in gold and says "You can talk now!". What somebody had typed is still in it.
+- 📏 The panel has one height all round, so nothing jumps. With ten players the names scroll first and the messages keep room for about eight lines on a laptop. The houses left the side panel for that.
+- When people can write stands in one place, `IMP_CHAT_WRITES` in impostor.html, and has not changed.
+- **Checks:** tests/check-v2-chatbox.js; tests/inside.mjs looks for the typing row in every moment.
+
 ## 🎨 [2.503.0] — 2026-12-26 AEDT — The ":" stays with the name in every chat
 
 - 🐛 In the chat beside a round of Impostor the ":" after a bot's name fell to a line
