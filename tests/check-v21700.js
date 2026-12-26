@@ -28,13 +28,14 @@ const B = {}; vm.createContext(B); vm.runInContext(pure + "\nObject.assign(this,
 const S = {}; vm.createContext(S); vm.runInContext(["targetTimeMs"].map(n => from(fv, n)).join("\n") + /const TARGET_TIME_WPM[^\n]+\n[^\n]+/.exec(fv)[0].replace(/const /g, "var ") + "\n" +
   (/const MP_GRACE_FRACTION[^\n]+\n[^\n]+/.exec(fv)[0]).replace(/const /g, "var ") + from(fv, "graceMsFor"), S);
 const clock = ms => Math.floor(Math.round(ms / 1000) / 60) + ":" + String(Math.round(ms / 1000) % 60).padStart(2, "0");
-check("200 English words: 10:00, 6:40 and 4:27", ["easy", "medium", "hard"].map(d => clock(B.dur(200, d, "niv2011"))).join() === "10:00,6:40,4:27");
+check("200 English words: 10:00, 6:40 and 3:38", ["easy", "medium", "hard"].map(d => clock(B.dur(200, d, "niv2011"))).join() === "10:00,6:40,3:38");
 for (const ver of vers){
   const raw = [].concat(...words(ver, P(1, 1, 22, 99))).map(t => t.raw), rate = d => raw.length / c.recite(raw, lang(ver), d) * 60000;
   const phone = rate("phone"), keys = rate("keyboard"), w = d => B.wpm(d, ver), say = ver + ": easy " + w("easy") + ", medium " + w("medium") + ", hard " + w("hard") + "; people " + phone.toFixed(1) + " on a phone, " + keys.toFixed(1) + " at a keyboard";
   check(say + ". Easy is slower than an average phone", w("easy") < phone * 0.75);
   check(say + ". Medium is an average phone", Math.abs(w("medium") / phone - 1) < 0.06);
-  check(say + ". Hard is quicker than an average keyboard, by a tenth at most", w("hard") > keys && w("hard") < keys * 1.1);
+  // (v2.458.0) The owner, "slightly harder": 55 and 51; it was a tenth quicker at most (45 and 42)
+  check(say + ". Hard is about a third quicker than an average keyboard", w("hard") > keys * 1.25 && w("hard") < keys * 1.35);
 }
 check("Korean keeps the same share of its typists", ["easy", "medium", "hard"].every(d => Math.abs(B.D[d].ko / B.D[d].wpm - 0.933) < 0.025));
 // the clocks: the target time, and what is left once somebody has finished

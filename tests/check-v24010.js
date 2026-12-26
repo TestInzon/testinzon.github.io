@@ -68,7 +68,9 @@ for (const [name, f] of GAMES){
   if (show) console.log(name.padEnd(52), Object.keys(r).map(w => w + " " + r[w].map(x => x + "%").join(" ")).join("   "));
   check(`${name}: a beginner beats Easy most of the time (${r.beginner[0]}%)`, r.beginner[0] >= 60 && r.beginner[0] <= 88);
   check(`${name}: Medium is a close match for an average player (${r.average[1]}%)`, r.average[1] >= 40 && r.average[1] <= 66);
-  check(`${name}: Hard pushes a strong player and can be beaten (${r.strong[2]}%)`, r.strong[2] >= 36 && r.strong[2] <= 78);
+  // (v2.458.0) The owner beat Fast & Victorious's Hard by 51 seconds and asked for it "slightly harder" (55 words a minute, was 45), so a
+  // strong player now wins less often there, least with a few words on a phone (about one in four); Stamp's Hard is as it was
+  check(`${name}: Hard pushes a strong player and can be beaten (${r.strong[2]}%)`, r.strong[2] >= (/^Fast/.test(name) ? 20 : 36) && r.strong[2] <= 78);
   check(`${name}: the levels stand in order for everybody`, Object.values(r).every(x => x[0] >= x[1] && x[1] >= x[2]) && r.average[0] >= 90 && r.average[2] <= 20);
 }
 

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.458.0] — 2026-12-26 AEDT — The hard bot in Fast & Victorious is faster
+
+- **Asked by:** the owner, 26 Dec 2026, after a round of Rev 1:1-3 in 0:57 with no mistake, the hard bot 51 seconds behind: "hard bot in fast & victorious can be slightly harder?"
+- The hard bot types 55 words a minute, was 45 (Korean 51, was 42): 1:28 on those 81 words, was 1:48. Its accuracy stays at 96 to 100 of 100 words, because more words right wins and a more exact bot would beat a quicker player over one or two slips. Easy, medium, Stamp the Word and Impostor stay as they are.
+- No Firebase change. Revert point: v2.457.0.
+- **Checks:** check-v21700 (speeds against people's), check-v24010 (pretend players: a strong one beats Hard 26 to 64 times in 100, was 40 to 72).
+
 ## 📡 [2.457.0] — 2026-12-26 AEDT — Finn's radar is whole again
 
 - My house, Finn's boathouse: the radar's lines and its turning sweep are whole now. The round glass leaned back and they didn't, so their lower half lay inside it. The third fish, which nobody ever saw, is there too, and the headphones are plugged in.
