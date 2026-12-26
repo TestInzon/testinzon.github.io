@@ -23,6 +23,8 @@ done
 # the podium and "We are one!" clear of every button, on small screens; whatever can be pressed answers a finger, in its own shape;
 # the bell and its list, and all that can stand beside the pill, at every width
 ( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs ) &
+# what a panel holds stays inside it, in a low window too
+( one node tests/inside.mjs ) &
 wait
 # Then what moves:
 # nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page;

@@ -1,0 +1,91 @@
+// tests/inside.mjs — whatever a panel holds stays inside the panel (the owner, 26 Dec 2026, on Impostor's debate on a
+// MacBook: "Message the lobby button is overlapping past the bottom there?"). Plays the three games with the network off
+// (tests/pretend-room.mjs) on a computer, in windows as low as a laptop really has and lower, with 3 to 10 players, in
+// English and Korean, with larger letters too, and measures the panel beside the round. Fails if: any part of a panel
+// lies outside it or nearer to its bottom than to its sides, the typing row is not whole and on the screen, a list is cut
+// without scrolling, or a list that goes on shows no sign of it.
+//   node tests/inside.mjs [game]   TP_SAVE=dir keeps pictures. Needs a browser, as tests/center.mjs does.
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
+const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SAVE = process.env.TP_SAVE;
+let puppeteer, chromium;
+for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
+  try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
+}
+if (!puppeteer || !chromium){ console.log("inside: NOT RUN, no browser here. After a change to a side panel, look at it in a window 600 high."); process.exit(0); }
+const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port, sleep = ms => new Promise(r => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : " " + JSON.stringify(x))); };
+const until = async (p, f, ms, ...a) => { try { await p.waitForFunction(f, { timeout: ms, polling: 100 }, ...a); return true; } catch(e){ return false; } };
+
+// what lies outside the panel, or is cut by it. A part inside a list that scrolls counts only as far as the list shows it.
+const measure = p => p.evaluate(() => {
+  const rail = document.querySelector(".sd-rail:not([hidden])"); if (!rail || !rail.checkVisibility()) return { none: true };
+  const R = rail.getBoundingClientRect(), cs = getComputedStyle(rail), side = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), low = R.bottom - side + 1, out = [], cut = [];
+  const say = e => (e.id ? "#" + e.id : e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : e.tagName) ;
+  const scroller = e => { for (let q = e.parentElement; q && q !== rail; q = q.parentElement){ if (/auto|scroll|hidden|clip/.test(getComputedStyle(q).overflowY)) return q; } return null; };
+  for (const e of rail.querySelectorAll("*")){ if (!e.checkVisibility({ checkOpacity: true }) || scroller(e)) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    if (r.bottom > low || r.right > R.right - side + 2 + 4 /* a button's drawn shadow */ || r.left < R.left + side - 2) out.push([say(e), Math.round(r.bottom - low), Math.round(r.right - R.right + side)]);
+    const o = getComputedStyle(e).overflowY; if (e.clientHeight && e.scrollHeight > e.clientHeight + 2 && !/auto|scroll/.test(o) && /hidden|clip/.test(o)) cut.push([say(e), e.scrollHeight - e.clientHeight]); }
+  const row = rail.querySelector(".chat-row"), q = row.getBoundingClientRect(), box = rail.querySelector(".chat-box").getBoundingClientRect(), seats = rail.querySelector(".sd-rail-players"), quick = rail.querySelector(".imp-quick:not([hidden])");
+  const more = [...rail.querySelectorAll(".imp-quick, .sd-rail-players")].filter(e => e.checkVisibility() && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2)).map(say);
+  return { out: out.slice(0, 6), cut, foot: Math.round(R.bottom - Math.max(...[...rail.querySelectorAll(".chat-wrap > *")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().bottom))), rail: [Math.round(R.top), Math.round(R.bottom), innerHeight], row: [Math.round(q.top), Math.round(q.bottom)], box: Math.round(box.height), seats: Math.round(seats.clientHeight), quick: quick ? Math.round(quick.clientHeight) : 0, more };
+});
+const H = [900, 800, 740, 700, 650, 600, 540, 480];
+async function sizes(p, say){
+  for (const h of H){ await p.setViewport({ width: 1440, height: h }); await sleep(120); const m = await measure(p); if (SAVE && [740, 650, 540, 480].includes(h)) await p.screenshot({ path: SAVE + "/" + say.replace(/[^a-z0-9]+/gi, "-") + "-" + h + ".png" });
+    if (process.env.TP_SAY) console.log(say, h, JSON.stringify(m)); if (m.none){ check(say + ", " + h + " high: the panel is there", false); continue; }
+    check(say + ", " + h + " high: nothing outside the panel", !m.out.length, m.out); check(say + ", " + h + " high: nothing cut", !m.cut.length, m.cut);
+    check(say + ", " + h + " high: the typing row is whole and on the screen", m.row[0] >= m.rail[0] && m.row[1] <= Math.min(m.rail[1], h), m); check(say + ", " + h + " high: messages and names keep room", m.box >= 56 && (m.seats >= 40 || /suspect/.test(say) && m.quick >= 90), m); }
+}
+async function visitor(o){ const c = await b.createBrowserContext(), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); await p.setViewport({ width: 1440, height: 800 }); await p.evaluateOnNewDocument(pretendFirebase);
+  await p.evaluateOnNewDocument(o => { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(k){ return /webgl/.test(k) ? null : gc.apply(this, arguments); };
+    localStorage.setItem("tp_lang", o.lang); localStorage.setItem("tp_theme", o.theme || "light"); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Mia", avatarId: "turtle", description: "" })); }, o); return p; }
+// a phone's sheet: the typing row stands whole on the screen, whatever is above it
+async function sheet(p, say){ for (const [w, h] of [[390, 844], [360, 640], [344, 560]]){ await p.setViewport({ width: w, height: h }); await sleep(500); await p.evaluate(() => { const c = document.querySelector("#impChatPill:not([hidden]), #sdChatPill:not([hidden])"); if (c && !document.querySelector(".sd-sheet.open")) c.click(); }); await sleep(500);
+  const m = await p.evaluate(() => { const r = [...document.querySelectorAll(".chat-row")].find(e => e.checkVisibility()), s = document.querySelector(".sd-sheet.open"); if (!r) return null; if (!s) return { inline: true }; const q = r.getBoundingClientRect(), z = s.getBoundingClientRect(), n = [...s.querySelectorAll(".chat-wrap > *")].filter(e => e.getClientRects().length).pop().getBoundingClientRect(); return { row: [Math.round(q.top), Math.round(q.bottom)], end: Math.round(n.bottom), sheet: [Math.round(z.top), Math.round(z.bottom)], right: Math.round(z.right - q.right), box: Math.round(s.querySelector(".chat-box").getBoundingClientRect().height), h: innerHeight }; });
+  if (SAVE) await p.screenshot({ path: SAVE + "/" + say.replace(/[^a-z0-9]+/gi, "-") + "-phone-" + w + ".png" }); if (process.env.TP_SAY) console.log(say, w, h, JSON.stringify(m));
+  check(say + ", on a phone " + w + " by " + h + ": the chat's typing row is whole", m && (m.inline || m.row[0] >= m.sheet[0] && m.end <= Math.min(m.sheet[1], m.h) - 6 && m.box >= 56), m); }
+  await p.setViewport({ width: 1440, height: 800 }); await sleep(300); }
+const bigger = p => p.evaluate(() => { document.documentElement.style.fontSize = "125%"; });
+
+async function debate(o){   // Impostor: the round is laid by hand, as in tests/hidden.mjs
+  const p = await visitor({ ...o, card: 1 }), say = "impostor " + o.lang + ", " + o.n + " players"; await p.goto(base + "/impostor.html", { waitUntil: "load" }); await sleep(700);
+  await p.evaluate(o => { const no = () => Promise.resolve(), ref = { child: () => ref, set: no, update: no, remove: no, push: () => ref, on(){}, off(){}, once: () => Promise.resolve({ val: () => null }), onDisconnect: () => ({ set: no, update: no, remove: no, cancel: no }), transaction: no };
+    const names = ["Mia", "Bartholomew", "Joel", "Grace", "Hannah Elizabeth", "Daniel", "Ruth", "Micah", "Thomas", "Priscilla"].slice(0, o.n), faces = ["turtle", "dolphin", "koala", "wombat", "magpie", "kangaroo", "wallaby", "platypus", "cockatoo", "kookaburra"], players = {}, clues = {};
+    names.forEach((n, i) => { players["p" + i] = { name: n, avatarId: faces[i], online: true, joinedAt: i + 1 }; }); const cat = IMPOSTOR_BANK.categories[0], grid = cat.words.map(w => w.w || w.word || w);
+    Object.assign(impState, { code: "ABCD", playerId: "p0", playerName: "Mia", roomRef: ref, serverOffsetMs: 0, myReveal: { round: 1, role: "faithful", word: grid[1] } }); const now = Date.now(), chat = {}; names.concat(names).forEach((n, i) => { chat["m" + i] = { from: "p" + i % o.n, name: n, text: "What did you mean by that clue?", at: now - 9e4 + i }; });
+    window.IN = { draw(phase){ impOnRoomValue({ val: () => ({ status: "playing", round: 1, hostId: "p1", host: "p1", players, createdAt: now - 9e5, chat, imp: { phase, categoryId: cat.id, grid, turnOrder: Object.keys(players), count: o.two ? 2 : 1, days: 1, day: 1, cinematic: false, turnEndsAt: now + 4e6, debateEndsAt: now + 6e6, voteEndsAt: now + 3e6 } }) }); impChatRender(chat); } }; IN.draw("debate"); }, o);
+  await sleep(500); if (o.big) await bigger(p); const x = o.big ? ", larger letters" : ""; await sizes(p, say + ", the debate" + x);
+  await p.evaluate(() => document.querySelector("#impQuick [data-who]").click()); await sleep(200); await sizes(p, say + ", whom I suspect" + x); await p.evaluate(() => document.querySelector("[data-imp-quick-back]").click());
+  await p.evaluate(() => IN.draw("vote")); await sleep(300); await sizes(p, say + ", the vote" + x); await p.evaluate(() => IN.draw("results")); await sleep(400); await sizes(p, say + ", the results" + x); await p.evaluate(() => IN.draw("vote")); await sheet(p, say + ", the vote"); await p.evaluate(() => IN.draw("debate")); await sheet(p, say + ", the debate"); check(say + ": no errors", !p.errs.length, p.errs); await p.browserContext().close();
+}
+async function typing(o){   // Fast & Victorious and Stamp the Word: a real round among bots
+  const p = await visitor(o), FV = o.game === "fast-victorious", say = o.game + " " + o.lang + ", " + o.n + " players" + (o.big ? ", larger letters" : "");
+  await p.goto(base + "/" + o.game + ".html?film=off", { waitUntil: "load" }); await until(p, () => typeof mpState !== "undefined" && mpState.enabled && mpState.serverOffsetMs !== null, 20000);
+  await p.evaluate(() => document.getElementById("modeMultiBtn").click()); await sleep(400);
+  await p.evaluate(() => { const set = (i, v) => { const e = document.getElementById(i); if (e){ e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); } }; set("chapterSel", 1); set("endChapterSel", 1); set("fromSel", 1); set("toSel", 2); document.getElementById("mpCreateBtn").click(); });
+  if (!await until(p, () => mpState.active && mpState.room && mpState.room.status === "lobby", 20000)){ check(say + ": a room opens", false, p.errs); return; }
+  await p.evaluate(async n => { for (let i = 1; i < n; i++){ mpAddBot(["easy", "medium", "hard"][i % 3]); await new Promise(r => setTimeout(r, 250)); } mpState.roomRef.child("settings/roundLenSec").set(300); }, o.n); await sleep(500); await p.evaluate(() => document.getElementById("mpStartBtn").click());
+  if (!await until(p, () => /^(round|recite)$/.test(document.getElementById("stageRoot").dataset.stage) && document.querySelector(".sd-rail:not([hidden])"), 40000)){ check(say + ": the round opens", false, p.errs); return; }
+  await sleep(1500); if (o.big) await bigger(p); await sizes(p, say + ", the round"); await p.evaluate(() => { document.getElementById("chatNote").textContent = document.documentElement.lang === "ko" ? "친절한 말로 다시 써 주세요. 모두가 함께 보고 있어요." : "Please keep it kind. Everyone in the lobby can read this."; }); await sizes(p, say + ", with a note"); await sheet(p, say); await p.browserContext().close();
+}
+// the windows every page shares, in a window as low as a phone on its side: each stays on the screen, and nothing hangs out of it
+const WINDOWS = [["your photo's window", "#profilePanelPop", () => document.getElementById("profileChipBtn").click()], ["the bell's list", ".bell-pop", () => document.querySelector(".tb-bell").click()], ["the menu on the left", ".sidebar", () => { if (!document.querySelector(".sidebar").checkVisibility({ visibilityProperty: true })) document.querySelector(".tb-menu").click(); }],
+  ["the change of character", ".cp-card", () => TPCharacter.open({ from: document.getElementById("profileChipBtn") })], ["a game's card", "#gameCard .tc-card", () => RRG.openGameCard("stamp")], ["the handbook", ".hb-card", () => TPHandbook.open()],
+  ["a person's window", "#friendProfileModal .tc-card", () => { const achievements = {}; RRG.friendInfo.ruth = { name: "Ruth", avatarId: "koala", description: "Master Revelation", trackers: { verses: 1204, holding: 887, words: 12960 }, achievements, presence: null }; RRG.openFriendProfile("ruth", { valid: () => true }); }]];
+async function windows(o){ for (const [w, h] of [[1280, 560], [1280, 420], [844, 390], [344, 560]]) for (const [n, sel, open] of WINDOWS){ const p = await visitor(o), say = `${n}, ${o.lang}, ${w} by ${h}`; await p.setViewport({ width: w, height: h }); await p.goto(base + "/home.html", { waitUntil: "load" }); await until(p, () => document.querySelector(".tb-bell") && window.TPCharacter, 15000); await sleep(400);
+  await p.addStyleTag({ content: "html *,html *::before,html *::after{ animation:none !important; transition:none !important; }" }); const err = await p.evaluate(open).then(() => "", e => e.message.split("\n")[0]); await until(p, q => [...document.querySelectorAll(q)].some(e => e.checkVisibility({ visibilityProperty: true })), 4000, sel); await sleep(400);
+  const m = await p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].find(e => e.checkVisibility({ visibilityProperty: true })); if (!e) return null; const R = e.getBoundingClientRect(), out = [], S = q => /auto|scroll/.test(getComputedStyle(q).overflowY), scrolls = S(e) || (e.parentElement && [e.parentElement, e.parentElement.parentElement].some(q => q && q !== document.body && S(q)));
+    for (const c of e.querySelectorAll("*")){ if (!c.checkVisibility({ checkOpacity: true, visibilityProperty: true }) || c.closest("svg, canvas")) continue; let q = c.parentElement, held = S(e); while (q && q !== e){ if (/auto|scroll|hidden|clip/.test(getComputedStyle(q).overflowY)) held = true; q = q.parentElement; } if (held) continue; const r = c.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && (r.bottom > R.bottom + 1 || r.right > R.right + 1)) out.push([c.id || c.className || c.tagName, Math.round(r.bottom - R.bottom), Math.round(r.right - R.right)]); }
+    const cut = [e, ...e.querySelectorAll("*")].filter(c => c.checkVisibility() && !c.closest("svg, button, a, .ach-name, .ach-clip" /* "Show more" stands under those */) && c.clientHeight > 40 && c.scrollHeight > c.clientHeight + 8 && /hidden|clip/.test(getComputedStyle(c).overflowY)).map(c => [c.id || c.className || c.tagName, c.scrollHeight - c.clientHeight]);
+    return { at: [R.top, R.bottom, R.left, R.right].map(Math.round), scrolls, out: out.slice(0, 5), cut: cut.slice(0, 5) }; }, sel);
+  if (SAVE) await p.screenshot({ path: SAVE + "/win-" + say.replace(/[^a-z0-9]+/gi, "-") + ".png" }); if (process.env.TP_SAY) console.log(say, JSON.stringify(m), err);
+  if (!m) check(say + ": it opens", false, err); else { check(say + ": it stays on the screen", (m.at[1] <= h && m.at[0] >= 0 || m.scrolls && m.at[0] >= 0) && m.at[3] <= w + 1 && m.at[2] >= -1, m); check(say + ": nothing hangs out of it", !m.out.length, m.out); check(say + ": nothing is cut without scrolling", !m.cut.length, m.cut); } await p.browserContext().close(); } }
+const only = process.argv[2], jobs = [["windows", () => windows({ lang: "en" })], ["windows", () => windows({ lang: "ko" })]];
+for (const lang of ["en", "ko"]) for (const n of [3, 6, 10]) jobs.push(["impostor", () => debate({ lang, n, two: n > 6 })]);
+jobs.push(["impostor", () => debate({ lang: "en", n: 10, big: 1 })], ["impostor", () => debate({ lang: "ko", n: 7, big: 1 })]);
+for (const game of ["fast-victorious", "stamp"]) jobs.push([game, () => typing({ game, lang: "en", n: 10 })], [game, () => typing({ game, lang: "ko", n: 4 })], [game, () => typing({ game, lang: "ko", n: 10, big: 1 })]);
+const todo = jobs.filter(j => !only || j[0] === only); await Promise.all([...Array(4)].map(async () => { let j; while ((j = todo.shift())) await j[1]().catch(e => check(j[0], false, e.message.slice(0, 200))); }));
+await b.close(); srv.close(); if (bad.length) console.log(bad.slice(0, 60).map(x => "  ✗ " + x.slice(0, 420)).join("\n")); console.log(`inside: ${pass}/${pass + bad.length}`); process.exit(bad.length ? 1 : 0);

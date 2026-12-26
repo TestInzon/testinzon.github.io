@@ -131,9 +131,10 @@
 .imp-quick .avatar-img{ width:26px; height:26px; }
 .imp-quick-ask{ flex-basis:100%; font-weight:700; }
 /* the side panel has ten names and the chat to hold as well */
-#impRail .imp-quick{ gap:5px; margin:6px 0 0; }
+#impRail .imp-quick{ gap:5px; margin:6px 0 0; flex:none; max-height:max(56px, 100dvh - 31rem); overflow-y:auto; }   /* v2.465.0: nine names to suspect scroll, the typing row stays */
+/* in a low window the names to pick stand where the same names stood in the list */
+@media (max-height:620px){ #impRail .sd-rail-body:has(.imp-quick-ask) .sd-rail-players{ display:none; } #impRail .imp-quick:has(.imp-quick-ask){ max-height:max(56px, 100dvh - 304px - 4rem); } }
 #impRail .imp-quick button{ min-height:32px; padding:3px 10px; font-size:.84rem; }
-#stageRoot[data-beat="debate"] #impRail .sd-rail-players{ min-height:84px; flex-shrink:3; }
 #stageRoot[data-beat="debate"] #impRail .chat-wrap{ margin-top:8px; padding-top:8px; }
 /* a tie: the faces come at each other, and the light hops between them */
 .cine-duel{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px 26px; padding:14px 0; }

@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.465.0] — 2026-12-26 AEDT — The panel beside a round holds all of its chat
+
+- **Why:** the owner's picture of Impostor's debate on a MacBook: "Message the
+  lobby" ran past the panel's bottom, and the line under it stood outside.
+- 🔎 **Root cause:** the chat had a fixed 230 pixels. With the six quick answers
+  it needs up to 360, and nothing above it gave way.
+- 🐛 The chat is now as tall as what it holds, in all three games. In a low
+  window the names scroll first, then the messages; the box to type in and Send
+  are always whole. Fast & Victorious and Stamp the Word had the same fault with
+  a note under the box, and ended 2 pixels below the window.
+- ✨ A list that goes on fades where it is cut: the names, the quick answers, the
+  people to suspect. A Mac shows no scroll bar until it is moved.
+- ✂️ "Debate time, say what you think, then vote" is gone from the panel: the same
+  stands beside the clock.
+- 🧪 tests/inside.mjs: panels, phone sheets and shared windows, from 900 down to
+  390 high, 3 to 10 players, both languages, larger letters.
+
 ## 🚀 [2.464.0] — 2026-12-26 AEDT — Night city lies in a whole city, with a harbour, a great tower and lit windows to the horizon
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("this is a whole world somehow, and I'm just entering into that one spot"; yes to the other five on 26 Dec; this one keeps its real road). With it all seven tracks lie in a world. **Files:** race-tracks/city.js, race-world.js, race-fly.js, assets/worlds/city*, assets/worlds/kit-city*, assets/tracks/city*, tests/check-v23980-worlds.js. No Firebase change.

@@ -1,9 +1,9 @@
 /* race-tracks/beach.js: along the sea, on the sand itself, between posts and painted stones; twice through the stream where it runs
    shallow over the beach (the owner, 25 and 26 Dec 2026: "let it be like shallow enough that they're like just splashing the water
    and going over it"). Surf, boats and paddlers on the far side, palms, huts and parasols. The land and the sea: race-world.js. */
-import { THREE, merge, rnd, clamp, lerp, TAU, C, tex, box, mix, slopes, bendsOf, order, ford, ledge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.464.0';
-import { thing } from '../race-world.js?v=2.464.0';
-import { bird, circling, FOLKS } from '../race-life.js?v=2.464.0';
+import { THREE, merge, rnd, clamp, lerp, TAU, C, tex, box, mix, slopes, bendsOf, order, ford, ledge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.465.0';
+import { thing } from '../race-world.js?v=2.465.0';
+import { bird, circling, FOLKS } from '../race-life.js?v=2.465.0';
 const SAND = mix('#ecd09a', '#fae6bb'), WET = C('#cfae78'), REED = mix('#a9ad62', '#c9c480'), SHOAL = mix('#8fd9d2', '#4fc0cd'), SEA = mix('#2fb0c8', '#249cc0'), OPEN = mix('#1f8fbd', '#1b7fb0'), gold = f => clamp((f - 0.4) / 0.5, 0, 1);
 /* made in Blender (assets/worlds/kit-beach.bin); without the world's files nothing stands there */
 const own = n => () => (thing(n) || new THREE.BoxGeometry(0.001, 0.001, 0.001)).clone(), gull = () => (thing('gull') || bird('#ffffff', '#cdd8e2', '#ffffff', 1.2)).clone();

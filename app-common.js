@@ -4924,7 +4924,6 @@ const RRG_STRINGS = {
   "imp.cardFrontAlt":  { en: "Card front: Koda, Sunny, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 써니, 월리, 루미" },
   "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, 임포스터" },
   "imp.resultWordLine": { en: "<p class=\"note imp-res-topic\">{category}</p><p>The word was <b>{word}</b>.</p>", ko: "<p class=\"note imp-res-topic\">{category}</p><p>정답은 <b>{word}</b>!</p>" },
-  "imp.chatDebate":    { en: "Debate time — say what you think, then vote.", ko: "토론 시간 — 생각을 말한 뒤 투표하세요." },
   "imp.chatPausesImp": { en: "Chat pauses while clues and votes are happening — it reopens for the debate.", ko: "단서와 투표 중에는 채팅이 멈춰요 — 토론 때 다시 열려요." },
   "imp.chatKind":      { en: "That message can't be sent — please keep it kind.", ko: "그 메시지는 보낼 수 없어요 — 다정하게 써 주세요." },
   "imp.eventAllClues": { en: "That's every clue. Talk it over for up to 90 seconds.", ko: "단서가 모두 공개됐어요. 최대 90초 동안 토론하세요." },

@@ -212,7 +212,14 @@ window.TPSoft = (function(){
   }
   var veilEye = null;
   function lookVeils(){ if (!veilEye) veilEye = new MutationObserver(veiled); Array.prototype.forEach.call(document.querySelectorAll(VEIL), function(e){ if (veils.indexOf(e) < 0){ veils.push(e); veilEye.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); } }); veiled(); }
-  function start(){ all(); backs(); lookVeils(); new MutationObserver(function(){ backs(); lookVeils(); }).observe(document.body, { childList: true }); }   // cards made when first needed
+  // ── a list that goes on says so ── (app.css, .goes-on)
+  var LONG = ".sd-rail-players, .imp-quick";
+  function goesOn(e){ e.classList.toggle("goes-on", e.scrollHeight - e.clientHeight - e.scrollTop > 6 && /auto|scroll/.test(getComputedStyle(e).overflowY)); }
+  function lists(){ Array.prototype.forEach.call(document.querySelectorAll(LONG), function(e){
+    var due = 0, look = function(){ if (!due) due = requestAnimationFrame(function(){ due = 0; goesOn(e); }); };
+    e.addEventListener("scroll", look, { passive: true }); if (window.ResizeObserver) new ResizeObserver(look).observe(e); new MutationObserver(look).observe(e, { childList: true, subtree: true });
+  }); }
+  function start(){ all(); backs(); lookVeils(); lists(); new MutationObserver(function(){ backs(); lookVeils(); }).observe(document.body, { childList: true }); }   // cards made when first needed
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   return { MS: MS, after: after, gone: gone, fill: fill, steady: steady, watch: watch };
 })();

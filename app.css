@@ -656,7 +656,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .chat-msg .chat-name{ font-weight:700; }
 .chat-event{ text-align:center; font-size:.85rem; color:var(--ink-light); font-style:italic; }
 .chat-row{ display:flex; gap:var(--space-2); margin-top:var(--space-2); }
-.chat-row input{ flex:1; min-width:0; }
+.chat-row input{ flex:1; min-width:0; text-overflow:ellipsis; }
 .chat-row button{ flex:none; }
 .chat-row input:disabled{ background:var(--inset); color:var(--ink-light); }
 /* v2.26.1 (the D7F7U4 investigation, Finding 2): every chat
@@ -1792,7 +1792,7 @@ html.sd-guest-setup #sdHold{ display:none; }
 /* ── The rail (desktop) ── */
 .sd-rail{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-5);
   box-shadow:var(--shadow); padding:var(--space-3); position:sticky; top:66px;
-  max-height:calc(100dvh - 82px); display:flex; flex-direction:column; min-height:0; }
+  max-height:calc(100dvh - 100px); display:flex; flex-direction:column; min-height:0; }   /* v2.465.0: 84 above it before the page is scrolled, 16 below, always */
 .sd-rail[hidden]{ display:none; }
 .sd-rail-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); margin-bottom:var(--space-2); }
 .sd-rail-title{ font-size:.95rem; font-weight:600; color:var(--ink); }
@@ -1801,15 +1801,20 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-rail-body{ display:flex; flex-direction:column; min-height:0; flex:1; }
 /* v2.92.0: ten seats took the whole panel and pushed the chat's own box out
    under its edge; the seats scroll now and the chat keeps its room. */
-.sd-rail-players{ overflow-y:auto; flex:0 1 auto; min-height:120px; }
+.sd-rail-players{ overflow-y:auto; flex:0 1 auto; min-height:clamp(48px, 100dvh - 28rem, 92px); }
 .sd-rail-players .mp-list{ margin-top:0; }
 .sd-rail-players .mp-list li{ padding:6px 0; }
 /* v2.92.0: the panel is 274px wide: the count alone ("23 words") leaves the
    name its room ("Jun…", "De…" before), and the note line stays home. */
 .sd-rail-players .p-long, .sd-rail-players .desc-line{ display:none; }
-.sd-rail-chat{ flex:1 0 230px; min-height:0; display:flex; flex-direction:column; }
-.sd-rail-chat .chat-wrap{ flex:1; min-height:0; display:flex; flex-direction:column; margin-top:var(--space-3); }
-.sd-rail-chat .chat-box{ flex:1; height:auto; min-height:110px; }
+/* v2.465.0: the chat is as tall as what it holds (the owner, 26 Dec 2026: "Message the lobby" ran past the panel's bottom: it had
+   230px, Impostor's debate needs up to 360). In a low window the names give way first (they scroll), then the messages; the
+   typing row never. rem, so larger letters count. tests/inside.mjs measures every panel from 900 down to 480 high. */
+.sd-rail-chat{ flex:1 0 auto; display:flex; flex-direction:column; }
+.sd-rail-chat .chat-wrap{ flex:1 0 auto; display:flex; flex-direction:column; margin-top:var(--space-3); }
+.sd-rail-chat .chat-box{ flex:1 1 0; height:auto; min-height:clamp(60px, 100dvh - 32rem, 110px); }
+/* a list that goes on fades where it is cut (soft.js says where): on a Mac no scroll bar shows until it is moved */
+.goes-on{ -webkit-mask-image:linear-gradient(#000 calc(100% - 26px), transparent); mask-image:linear-gradient(#000 calc(100% - 26px), transparent); }
 .sd-rail.slim .sd-rail-players{ max-height:none; }
 .sd-rail-strip{ display:none; }
 #stageRoot[data-rail="collapsed"] .sd-rail-body{ display:none; }
@@ -1845,7 +1850,7 @@ html.sd-guest-setup #sdHold{ display:none; }
 .sd-sheet-slot{ flex:1; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
 .sd-sheet-slot[hidden]{ display:none; }
 .sd-sheet-slot .chat-wrap{ flex:1; min-height:0; display:flex; flex-direction:column; margin-top:0; border-top:none; padding-top:0; }
-.sd-sheet-slot .chat-box{ flex:1; height:auto; min-height:120px; }
+.sd-sheet-slot .chat-box{ flex:1; height:auto; min-height:80px; }
 /* ── The countdown stage ── */
 .cd-wrap{ position:relative; text-align:center; padding:var(--space-6) var(--space-4) var(--space-5); overflow:hidden; }
 .cd-cloud{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); pointer-events:none; }
@@ -2012,7 +2017,7 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 /* The side panel is one screen tall: players and points scroll inside
    it, so ten players no longer push the chat box off the page. */
 #impRail{ height:calc(100dvh - 92px); top:76px; }
-#impRailPlayersSlot{ flex:none; max-height:46%; overflow-y:auto; }
+#impRailPlayersSlot{ max-height:46%; }
 #impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
 #impRail .chat-row input{ min-width:0; }
 #impRoundArea.imp-guessing > :is(#impCategoryLine, #impTopic), #impRoundArea.imp-guessing > #impGrid{ display:none; }
