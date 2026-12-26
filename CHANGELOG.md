@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.438.0] — 2026-12-26 AEDT — No more burnt out white spot when something new lands
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on the pictures of the show (the second one was burnt out). **Files:** house-show3d.js, tests/check-v24160-house.js. No Firebase change.
+
+- **Cause:** all sparks of a burst started from one single point. Their light adds up, so for a moment they were one solid white blob in front of the character.
+- **Now** they start on a ring and fly out from there. The same burst, and what is behind it stays visible.
+- **The face stays free, right after a cut too:** sparks before a face are left out, but the place of the face was one picture old. It is measured fresh now.
+- **Check:** the file check fails if a burst starts from one point again, or if the face's place isn't measured fresh.
 ## 🎨 [2.437.0] — 2026-12-26 AEDT — The show for something new has depth: a soft, hazy home behind a sharp character
 
 **Status: 🎨 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "introduce blur, fog, and shadows to create depth. goes for all maps and scenes". **Files:** house-show3d.js, house3d.js, lens.js (new here, shared by all films), tests/check-v24160-house.js, tests/house-light.mjs. No Firebase change.

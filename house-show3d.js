@@ -108,7 +108,7 @@ export function stage(H) {
   const headAt = V(0, 0, 0), ndc = V(0, 0, 0);
   /* is that point before the character's face, as the camera sees it? */
   function faces() {
-    const w = H.stage().who, b = w.bones.head; headAt.set(0, .32, .1).applyMatrix4(b.matrixWorld); const hd = headAt.distanceTo(C.position); ndc.copy(headAt).project(C); const nx = ndc.x, ny = ndc.y, r = .62 / (hd * Math.tan(C.fov * Math.PI / 360));
+    const w = H.stage().who, b = w.bones.head; b.updateWorldMatrix(true, false); headAt.set(0, .32, .1).applyMatrix4(b.matrixWorld); const hd = headAt.distanceTo(C.position); ndc.copy(headAt).project(C); const nx = ndc.x, ny = ndc.y, r = .62 / (hd * Math.tan(C.fov * Math.PI / 360));
     return p => { if (p.distanceTo(C.position) > hd + .35) return false; ndc.copy(p).project(C); return Math.hypot((ndc.x - nx) * C.aspect, ndc.y - ny) < r; };
   }
   const gold = [home.r === '#2F353D' ? '#4aa8ec' : home.r, home.w, '#ffd23f', '#ffffff', '#f4695c', '#4fcfa0', '#4aa8ec'];
@@ -116,7 +116,8 @@ export function stage(H) {
     if (calm) return; n = Math.round(n * (lite ? .5 : 1));
     for (let i = 0; i < n; i++) { const c = cols[i % cols.length], g = i % 3; if (g === 2) paper.add({ x: x + (Math.random() - .5) * 6, y: 3.2 + Math.random() * 1.2, z: z - .9 - Math.random() * .8, vy: -.4, g: .7, drag: .6, w: 5 + Math.random() * 5, life: 3.6, floor: .06 }, c); else { const q = g ? 1 : -1; paper.add({ x: x + q * 2.0, y: .3, z: z + .2 - Math.random() * .7, vx: -q * (Math.random() * 1.7 - .5), vy: 4.6 + Math.random() * 2.4, vz: -.5 + Math.random() * .7, g: 5.4, drag: .8, w: 6 + Math.random() * 6, life: 2.8, floor: .06 }, c); } }
   }
-  function burst(at, n, cols, sp = 3, size = .34) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.random() * .3, e = (Math.random() - .3) * 1.6, v = sp * (.5 + Math.random() * .7); spark.add({ x: at.x, y: at.y, z: at.z, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v + .8, vz: Math.sin(a) * Math.cos(e) * v, g: 2.2, drag: 2.2, size: size * (.6 + Math.random() * .7), life: .5 + Math.random() * .5 }, cols[i % cols.length]); } }
+  // they start on a ring: all from one point, they were one burnt out white spot (v2.437.0)
+  function burst(at, n, cols, sp = 3, size = .34) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.random() * .3, e = (Math.random() - .3) * 1.6, v = sp * (.5 + Math.random() * .7), r = v * .13; spark.add({ x: at.x + Math.cos(a) * Math.cos(e) * r, y: at.y + Math.sin(e) * r, z: at.z + Math.sin(a) * Math.cos(e) * r, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v + .8, vz: Math.sin(a) * Math.cos(e) * v, g: 2.2, drag: 2.2, size: size * (.6 + Math.random() * .7), life: .5 + Math.random() * .5 }, cols[i % cols.length]); } }
   function splash(at, n, col, sp = 3.4) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU, v = sp * (.55 + Math.random() * .6); drops.add({ x: at.x + Math.cos(a) * .25, y: at.y, z: at.z + Math.sin(a) * .25, vx: Math.cos(a) * v * .7, vy: 1.6 + Math.random() * 2.6, vz: Math.sin(a) * v * .7, g: 8, drag: .4, size: .5 + Math.random() * 1.1, life: 1.2, floor: .05 }, i % 5 === 4 ? '#ffffff' : col); } }
   const head = w => { w.bones.head.updateWorldMatrix(true, false); return V(0, .3, .12).applyMatrix4(w.bones.head.matrixWorld); };
 

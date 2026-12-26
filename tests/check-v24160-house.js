@@ -48,6 +48,8 @@ check("no arm is pushed into its own body", Object.values(PO).every(p => !inside
 check("a closed hand is up, or hangs, or lies at the side: never a thumb of its own choosing (check-v22760)", Object.values(PO).every(p => [p.L, p.R].every(q => !q || !q.thumb)));
 { const f = D.slice(D.indexOf("  let bag = [];"), D.indexOf("  const shine")), run = L => vm.runInNewContext("let last = ''; const id = 'koda', choices = () => L; " + f + "; const out = []; for (let i = 0; i < 400; i++) out.push(last = next(last)); out", { L }), a = run(["hero", "disco", "star", "koda", "trick"]);
   check("never the same pose twice running", a.every((k, i) => !i || a[i - 1] !== k)); check("all of them come round before one is back for a third time", new Set(a.slice(0, 5)).size >= 4 && new Set(a).size === 5); check("the first is this character's own joke", a[0] === "koda", a[0]); }
+check("a burst starts on a ring: from one single point its sparks were one burnt out white spot", !/spark\.add\(\{ x: at\.x, y: at\.y, z: at\.z,/.test(D) && /r = v \* \.13; spark\.add\(\{ x: at\.x \+/.test(D));
+check("no spark before a face, also right after a cut: where the head is gets measured fresh", /b = w\.bones\.head; b\.updateWorldMatrix\(true, false\); headAt/.test(D));
 check("pressed again and again: only the last press counts", /if \(n !== asked \|\| cur\) return;/.test(S));
 
 // 4. Both languages
