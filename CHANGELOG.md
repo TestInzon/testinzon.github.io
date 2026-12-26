@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🩹 [2.519.0] — 2026-12-27 AEDT — Your character keeps the eyes you chose, on Home too
+
+- **The owner, Dec 26:** "Also the new eyes are meant to be green but not showing in the homepage".
+- **Home's garage:** drew everybody with the usual eyes. It laid the look together from
+  parts and forgot the eyes, which live with the person and not in My house. Now the eyes
+  are there, and other eyes picked behind the photo show at once. The picture Home keeps
+  from last time knows them too, so the old ones don't come back first.
+- **At the root:** TPShells.look gives the whole look, eyes included. My house, Home,
+  the games' seats and Origin all take it from there; nobody adds the eyes by hand.
+- **Found on the way:** the list of accounts on a device showed everybody undressed. Each
+  now looks as that person is dressed (from the next time the account is opened).
+- **Looked over, already right:** My house and its shows, a friend's garage, the start line,
+  the race, both podiums, Stamp's hall and films, Impostor's table and rounds, and the
+  small pictures in lobbies, friends, chat and the bell.
+- **Checks:** tests/look.mjs opens every scene with a character that wears one of
+  everything, fails when a part doesn't arrive, and measures the eyes' colour in the drawn
+  picture. check-v2-look.js knows every file that draws a character.
+- No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.518.0] — 2026-12-26 AEDT — The clock never lies over a heading
 
 - 🐛 Opening the page again in the middle of an Impostor round put the big clock over

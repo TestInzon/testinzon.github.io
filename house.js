@@ -195,7 +195,7 @@
   function hold(p, c){ pick.wardrobe = p; pick.col = c || lastCol(p); }
   function mineP(p){ return p === "own" || T.owned("a-" + who + "-" + p); }
   function tried(p, c){      // the character with that piece on, beside what it wears anyway
-    var w = C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: (me().look || {}).eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
+    var w = C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: look().eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
     if (w.acc){ l.acc = {}; Object.keys(w.acc).forEach(function(q){ l.acc["a-" + who + "-" + q] = w.acc[q]; }); if (w.off) l.off = who; }
     return l;
   }
@@ -211,7 +211,7 @@
   // ── What stands in the room now: what is being tried ──
   function scene(){
     var f = furn(), g = tab === "garage" && !f, ride = g ? pick.garage : wornRide(), coat = C.PAINTS[g ? pick.paint : paintOn(ride)];
-    return { ride: ride, paint: coat || "", home: home(f && pick.thing), at: f ? (pick.thing ? placeOf(pick.thing) : "") : undefined, fresh: f ? pick.thing : "", look: tab === "wardrobe" ? tried(pick.wardrobe, pick.col) : Object.assign({}, look(), { eye: (me().look || {}).eye || "" }), close: tab === "wardrobe" || tab === "badges" };
+    return { ride: ride, paint: coat || "", home: home(f && pick.thing), at: f ? (pick.thing ? placeOf(pick.thing) : "") : undefined, fresh: f ? pick.thing : "", look: tab === "wardrobe" ? tried(pick.wardrobe, pick.col) : look(), close: tab === "wardrobe" || tab === "badges" };
   }
   function show(){
     var s = scene(), key = who + JSON.stringify(s), src = "assets/house/" + who + ((tab === "garage" && !furn() || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
@@ -390,7 +390,7 @@
   function showOff(p){
     var coat = p.item.charAt(0) === "p", kind = p.thing ? "thing" : coat || p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
     var after = function(){ size(); shown = "-"; paint(); var v = $("hsView"); v.classList.remove("hs-hooray"); void v.offsetWidth; v.classList.add("hs-hooray"); var f = document.querySelector('.hs-side [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); };
-    if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : { ride: on, paint: C.PAINTS[paintOn(on)] || "", home: home(), look: Object.assign({}, L, { eye: (me().look || {}).eye || "" }), close: kind !== "ride" }, k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
+    if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : { ride: on, paint: C.PAINTS[paintOn(on)] || "", home: home(), look: L, close: kind !== "ride" }, k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
     hush(true);
     TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
       piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", still: p.thing ? ["assets/house/things/" + p.thing + ".webp"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });

@@ -395,7 +395,7 @@ window.TPLook = {
   // v2.296.0: the eyes are free and belong to the person, not to a character
   // or the house: an account keeps them in profile/look, a guest beside the name.
   eye: function(){ return window.TPShellsCore ? TPShellsCore.eyeOf(RRG.user ? (RRG.profile || {}).look : (guestGet() || {}).look) : ""; },
-  of: function(id, eye){ return Object.assign({}, window.TPShells && RRG.user ? TPShells.look(id) : {}, eye ? { eye: eye } : {}); },
+  of: function(id, eye){ return window.TPShells && RRG.user ? TPShells.look(id, eye || "") : eye ? { eye: eye } : {}; },
   now: function(){ return TPLook.of((RRG.profile || {}).avatarId || "", TPLook.eye()); },
   same: function(a, b){ return TPShellsCore.lookKey(a) === TPShellsCore.lookKey(b); },
   some: function(l){ return l && TPShellsCore.lookKey(l) ? l : null; },
@@ -5905,7 +5905,7 @@ function rrgAccountsRead(){
     return list.filter(function(e){ return e && typeof e === "object"; })
       .map(function(e){
         return { slot: rrgNormalizeSlot(e.slot), email: String(e.email || ""), uid: String(e.uid || ""),
-          username: String(e.username || ""), avatarId: String(e.avatarId || "") };
+          username: String(e.username || ""), avatarId: String(e.avatarId || ""), look: e.look && typeof e.look === "object" ? e.look : null };
       })
       .filter(function(e){ if (seen[e.slot]) return false; seen[e.slot] = true; return true; })
       .sort(function(a, b){ return a.slot - b.slot; });
@@ -5949,7 +5949,7 @@ RRG.refreshActiveAccountEntry = function(){
   rrgAccountsUpsert({
     slot: (typeof RRG._slot === "number" ? RRG._slot : rrgBootSlot()),
     email: RRG.user.email || "", uid: RRG.user.uid,
-    username: RRG.username() || "", avatarId: (RRG.profile && RRG.profile.avatarId) || ""
+    username: RRG.username() || "", avatarId: (RRG.profile && RRG.profile.avatarId) || "", look: (RRG.profile && RRG.profile.look) || null   // v2.519.0: as they are dressed, eyes too
   });
 };
 // The slot an in-flight Add account is signing into, or null.
@@ -6049,7 +6049,7 @@ RRG.removeAccount = async function(slot){
 // by Origin's panel, so the two can never drift in shape.
 function rrgAccountRowHTML(entry){
   return '<button type="button" class="pp-action pp-acct" data-switch-slot="' + entry.slot + '">' +
-    avatarHTML({ avatarId: entry.avatarId || "" }) +
+    avatarHTML({ avatarId: entry.avatarId || "", look: entry.look }) +
     '<span class="pp-acct-name">' + escapeHTML(entry.username || entry.email || rrgT("shell.account")) + '</span></button>';
 }
 RRG.init = function(){

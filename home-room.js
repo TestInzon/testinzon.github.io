@@ -63,6 +63,7 @@
   window.addEventListener("resize", size); window.addEventListener("scroll", rest, { passive: true });
   new MutationObserver(function(){ size(); setTimeout(size, 240); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });      // the menu comes or goes
   if (RRG.onChange) RRG.onChange(paint); T.onChange(paint); document.addEventListener("tp-lang-change", paint);
+  document.addEventListener("tp-character", function(){ setTimeout(paint, 0); });      // another character or other eyes, from the window behind the photo: at once
   size(); paint(); if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   window.TPHomeRoom = { state: function(){ return { h3: H3, free: free(), quiet: quiet, lost: lost, still: still }; } };
 })();

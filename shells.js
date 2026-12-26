@@ -566,8 +566,8 @@
       if (boot.account && boot.account.uid) return { uid: boot.account.uid, avatarId: (boot.account.profile || {}).avatarId, look: (boot.account.profile || {}).look };
       return boot.guest ? { guest: true, avatarId: (read("rrgGuestProfile") || {}).avatarId, look: (read("rrgGuestProfile") || {}).look } : null;
     }
-    var idn = r.identity ? r.identity() : null;
-    return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: (idn || {}).avatarId, look: (idn || {}).look };
+    var idn = r.identity ? r.identity() : null, me = idn || (r._authResolved ? null : (boot.account || {}).profile) || {};      // signed in, but not heard from yet: as this device remembers them
+    return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: me.avatarId, look: me.look };
   }
   function clock(){ var p = who(), now = sure(p) ? p.now : webNow(); return { now: now, day: dayNo(now, new Date(now).getTimezoneOffset()) }; }
   /* v2.405.0: the time where no line to the database tells it (a guest, or a full site) is the web server's, from the head
@@ -1045,7 +1045,9 @@
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
     home: function(){ return homeOf(mine()); },
-    look: function(avatarId){ return lookOf(mine(), avatarId); },
+    // The whole look, for every scene: colour, accessories, vehicle, paint AND the eyes, which live with the person and not in the house (v2.519.0: Home's garage
+    // forgot them and drew brown ones). eye: only from who is just trying or saving another colour; "" is the usual one.
+    look: function(avatarId, eye){ var l = lookOf(mine(), avatarId), e = eyeOf(eye === undefined ? (who() || {}).look : { eye: eye }); if (e) l.eye = e; return l; },
     count: count, howHTML: howHTML, waysHTML: waysHTML, pays: PAYS, every: EVERY, repaint: function(){ mine(); paintLines(); paintGift(); }
   };
   // another character from the quick window (character.js): a picture of the room shows the new one's
