@@ -481,6 +481,20 @@ function rvLoad(){
     return base.child("review").update(add).then(function(){ return done; }, function(){ rv.saveFails++; return done; });
   });
 }
+// What the button is still worth today. The shells of the sitting just closed
+// arrive after the card is drawn, so the number is drawn again with them.
+function rvWorth(due){
+  var n = window.TPShells ? TPShells.worth(due) : 0;
+  return n ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: n })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + n + '</b></span>' : "";
+}
+function rvWorthAgain(){
+  var b = document.getElementById("rvStart"), was = b && b.parentNode.querySelector(".sh-worth"), now;
+  if (!b || !rv.store) return;
+  now = rvWorth(rvCounts(rv.store, rv.today).due);
+  if ((was ? was.outerHTML : "") === now) return;
+  if (was) was.outerHTML = now;
+  else b.insertAdjacentHTML("afterend", now);
+}
 function rvPaint(panel, store){
   var c = rvCounts(store, rv.today);
   var total = c.memorised + c.needsReview;
@@ -499,7 +513,7 @@ function rvPaint(panel, store){
     }
     html += '<p class="rv-counts">' + rvIc("shield") + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
     if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button>' +
-      (window.TPShells && TPShells.worth(c.due) ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: TPShells.worth(c.due) })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + TPShells.worth(c.due) + '</b></span>' : "") + '</div>';
+      rvWorth(c.due) + '</div>';
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
@@ -889,6 +903,7 @@ function rvBoot(){
     rvRenderCard();
   });
   document.addEventListener("tp-lang-change", rvRenderCard);
+  if (window.TPShells) TPShells.onChange(rvWorthAgain);
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });
   window.addEventListener("storage", function(e){ if (e.key === RV_GUEST_KEY) rvRenderCard(); });

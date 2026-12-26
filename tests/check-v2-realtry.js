@@ -23,6 +23,8 @@ check("nothing typed, one word, two words: no try", !tried(g(...m(20, "missed"))
 check("a very short verse: half of it", tried(g("correct", "correct", "missed", "missed")) && !tried(g("correct", "missed", "missed", "missed"))); check("nothing to grade: no", !tried(null) && !tried({ total: 0, marks: [] }));
 const grade = cut("rvGrade"), pay = cut("rvPay"); check("only a try is counted for shells, never the button", /if \(!gaveUp && \(ok \|\| rvTried\(grade\)\)\) rv\.tried\+\+;/.test(grade) && /n = rv\.tried - rv\.paid/.test(pay) && /seen: seen/.test(pay));
 check("a new sitting starts from nothing", /rv\.tried = 0; rv\.paid = 0; rv\.told = 0;/.test(review));
+// v2.461.0: Home's "+20" stayed after a sitting that had already brought 2 of them, until the page was opened again
+const start = cut("rvWorthAgain"); check("Home's number beside Start follows the shells as they come in", /TPShells\.onChange\(rvWorthAgain\)/.test(cut("rvBoot")) && /rvWorth\(rvCounts\(/.test(start) && /was\.outerHTML = now/.test(start) && /rvWorth\(c\.due\)/.test(cut("rvPaint")));
 // ── Nobody is told off ──
 check("not remembering: no buzz, no red, the verse plain", /ok \? "correct" : gaveUp \? "flick" : "wrong"/.test(grade) && /gaveUp \? "rv-here" : "rv-miss"/.test(grade) && /gaveUp \? esc\(target\.map/.test(grade) && /\.rv-here\{ color:inherit; \}/.test(read("review.css")));
 // ── Words ──

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.461.0] — 2026-12-26 AEDT — Home's shells beside "Start review" are right after a short sitting
+
+- **What a player saw.** Whoever closed a review half way got their shells, but the number beside "Start review" on Home still promised all twenty until the page was opened again.
+- **Cause.** The card was drawn the moment the review closed, and the shells came in just after.
+- **Now.** The number is drawn again whenever the shells change. Found while trying v2.459.0 on Test; tests/check-v2-realtry.js watches it.
+- No Firebase change. Revert point: v2.459.0.
+
 ## 🚀 [2.460.0] — 2026-12-26 AEDT — A track's preview moves after every switch, and starts again by itself if it ever stands still
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("some of the map preview scenes … when switched into it, the scene is paused or something. then I have to click out of that map's preview, then click back into it to resume it"). **Files:** race-track.js, race-fly.js, tests/previews.mjs (new), tests/run-all.sh. No Firebase change.
