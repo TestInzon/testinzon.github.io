@@ -56,7 +56,7 @@ html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.ro
 .imp-reveal{ border:0; background:none; padding:0; margin:0 0 16px; }
 .imp-reveal > button{ position:relative; }
 body.imp-page #stageMain .imp-reveal > button{ min-height:56px; padding:8px 18px 8px 66px; border-radius:14px; font-size:1rem; }
-.imp-reveal > button::before{ content:""; position:absolute; left:13px; bottom:7px; width:38px; height:51px; border:2px solid #0A0D16; border-radius:7px; background:#1FA2F5 url("assets/cards/impostor-front-accessories.webp") center / cover; transform:rotate(-7deg); box-shadow:2px 2px 0 rgba(10,13,22,.55); }
+.imp-reveal > button::before{ content:""; position:absolute; left:13px; bottom:7px; width:38px; height:51px; border:2px solid #0A0D16; border-radius:7px; background:#1FA2F5 url("assets/cards/impostor-front-accessories.webp") center / cover; transform:rotate(-7deg); will-change:transform; box-shadow:2px 2px 0 rgba(10,13,22,.55); }   /* drawn as a layer of its own: tilted within the button it came out a dot apart from one screen to the next, and nothing here may differ */
 .imp-reveal-body{ margin-top:10px; padding:14px 16px; border:3px solid #0A0D16; border-radius:16px; color:#FFF; background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); }
 .imp-reveal-body.imp-ghost{ background:var(--gs-tile, var(--inset)); border:0; }
 .imp-reveal-body .imp-card-text, .imp-reveal-body .imp-card-goal{ color:inherit; }

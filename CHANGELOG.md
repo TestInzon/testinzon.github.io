@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.491.0] — 2026-12-26 AEDT — The little card on Impostor's button is drawn the same on every screen
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-ui.css, tests/check-v2-surface.js. No Firebase change.
+
+- **Found by tests/hidden.mjs, which failed now and then:** one dot at the edge of the tilted card on "Show my card" came out a shade apart between two screens. It went either way, whoever was the impostor, so it gave nothing away. The card is now a layer of its own; six runs in a row without that dot.
+
 ## 🧪 [2.490.0] — 2026-12-26 AEDT — Two checks of Impostor no longer fail by luck
 
 - 🧪 tests/heard.mjs: the shells somebody earns come down their own screen a while
