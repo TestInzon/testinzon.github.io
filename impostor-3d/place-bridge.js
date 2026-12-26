@@ -8,7 +8,7 @@ import { lathe } from './kit.js';
 import { FLOOR, B, box, cyl } from './places.js';
 import { person, folkReady, way, walk, shades, traffic } from './folk.js';
 import { flock } from './scenery.js';
-import { coat, vest, shirt, cape, HATS, glasses, dark, knit, scarf, bucket, beanie, visor } from './wardrobe.js';
+import { coat, vest, shirt, cape, HATS, glasses, dark, knit, scarf, bucket, beanie, visor, overHead } from './wardrobe.js';
 import { world, makeWorld, halos, shape, PROP } from './world.js';
 let W = null, Q = null; const F0 = FLOOR, SEA = F0 - 30, LANE = 2.7, laneZ = i => -9.5 - i * LANE, RAIL = [-33.2, -36.6], mod = (v, n) => ((v % n) + n) % n;
 const WIDE = { fog: [160, 1300] }; // the air between here and the shore
@@ -70,7 +70,7 @@ export default Object.assign(bridge, {
     koki(T) { shirt(T, { c: '#d8443c', cuff: '#ffffff', on: p => { for (const s of [1, -1]) { p.line([[s * 58, 0], [s * 58, 1]], '#ffffff', 14); p.line([[s * 68, 0], [s * 68, 1]], '#ffffff', 14); } p.line([[0, 0], [0, 1]], '#8f2a22', 8); p.hem('#ffffff', 0, 0.05); } }); }, // the evening runner
     koda(T) { vest(T, { c: '#f4e04a', edge: '#e07a2a', btn: '#e07a2a', shirt: '#2f3a5a', cuff: '#24304a', on: p => { p.all('#e9eef4', 0.3, 0.38); for (const s of [1, -1]) p.line([[s * 40, 0.3], [s * 40, 1]], '#e9eef4', 20); } }); T.hat(HATS.cap('#2f3a5a', '#24304a', '#f4e04a', 0.27), -0.02); }, // the night watch
     paddy(T) { vest(T, { c: '#f08a2a', edge: '#b5601a', btn: '#e9eef4', shirt: '#4a6b8a', cuff: '#35506e', on: p => { p.all('#f4f0d0', 0.34, 0.42); p.all('#f4f0d0', 0.62, 0.69); } }); hard(T, '#ffd23e', 0.33); }, // the engineer
-    kiki(T) { coat(T, { c: '#3a5a8a', edge: '#e9e6df', lapel: '#2c4870', btn: '#f0b93a', belt: '#2c4870', buckle: '#f0b93a' }); const h = T.C.info.head, L = [], p = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; p.push(new THREE.Vector3(-0.1, Math.sin(a) * 0.3, Math.cos(a) * h.w * 1.02)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 30, 0.026, 8), '#2a2e3a'); for (const k of [1, -1]) P(L, S(0.12, 16, 12), '#d8443c', [-0.1, -0.04, k * h.w * 1.03], [0, 0, 0], [1, 1, 0.6]); rod(L, [-0.02, -0.1, h.w * 1.05], [0.3, -0.24, h.w * 0.62], 0.014, '#2a2e3a', 0.014, 5); P(L, S(0.045, 10, 8), '#2a2e3a', [0.31, -0.24, h.w * 0.6]); T.pin('head', L, new THREE.Vector3(0, h.top - 0.42, (h.front + h.back) / 2)); }, // the traffic reporter
+    kiki(T) { coat(T, { c: '#3a5a8a', edge: '#e9e6df', lapel: '#2c4870', btn: '#f0b93a', belt: '#2c4870', buckle: '#f0b93a' }); overHead(T, { c: '#d8443c', bar: '#2a2e3a', r: 0.12, w: 0.026, back: 0.1, down: 0.46, mic: '#2a2e3a' }); }, // the traffic reporter
     roo(T) { shirt(T, { c: '#5a6a80', cuff: '#404e62', len: 0.62, on: p => { p.line([[0, 0], [0, 1]], '#39455a', 9); p.all('#8a96a8', 0.68, 0.76); for (const s of [1, -1]) { p.line([[s * 12, 1], [s * 34, 0.3]], '#e07a2a', 16); } p.belt('#e07a2a', '#e9eef4', 0.24, 0.09); } }); T.hat(HATS.cap('#5a6a80', '#404e62', '#e07a2a', 0.2), -0.02); }, // the one who climbs the arch, harness on
     wally(T) { shirt(T, { c: '#eaf2f8', cuff: '#2f5d8a', on: p => { p.all('#2f5d8a', 0, 0.4); for (const s of [1, -1]) p.line([[s * 34, 0.38], [s * 36, 1.02]], '#d8a23e', 26); } }); T.tie('#8f2a38'); T.hat(bucket('#2f5d8a', '#d8a23e', 0.21), -0.02, { side: -0.02 }); }, // on the way home from school
     maggie(T) { vest(T, { c: '#7a2a3a', edge: '#e9b83b', btn: '#e9b83b', shirt: '#f3f1ea', cuff: '#7a2a3a' }); scarf(T, '#e9b83b', '#2b3140'); T.hat(HATS.fedora('#2b3140', '#e9b83b', 0.38), -0.06); } // the busker

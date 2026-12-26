@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.500.0] — 2026-12-26 AEDT — Glasses in Impostor sit on the head from every side
+
+- **Asked by:** a look at Impostor's exit up close, 26 Dec 2026: a ragged
+  brown band ran from Kiki's gold ring across the whole side of the head.
+- 🎨 The band is the kookaburra's own eye stripe, not a part of the glasses.
+  It is drawn like on the character sheet now: narrow beside the eye, wider
+  further back, with a soft round end instead of a square cut.
+- 🐛 Glasses had no arms and floated once seen from the side (Sunny, Lumi,
+  Koda, Kiki). They have two now, back along the head to the ears.
+- 🐛 The gold rings of Finn and Kiki rest on brow and cheek. Kiki's ski
+  goggles and headphones, Roo's ear muffs, Lumi's flower crown and the straps
+  underneath go round the head without sinking in or standing off.
+- No Firebase change. Revert point: v2.499.0.
+- **Checks:** check-v25000 (every piece measured round the head, every ten
+  degrees, for all who wear one).
+
 ## 🎨 [2.499.0] — 2026-12-26 AEDT — No yellow frame stays around a friend you ticked
 
 - 🎨 A box to tick, a switch, a slider, Impostor's categories and the lists to pick a

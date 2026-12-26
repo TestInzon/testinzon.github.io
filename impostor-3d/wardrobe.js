@@ -132,15 +132,22 @@ export function scarf(T, c, c2, v = 0.95) { T.ring(v, 0.075, c, { out: 0.02 }); 
 /* a long gown with a band down each side of the front */
 export function robe(T, o) { T.wear(p => { p.all(o.c); p.open(16, 4, o.edge); for (const s of [1, -1]) p.shape([[s * 4, -0.02], [s * 13, -0.02], [s * 27, 1.02], [s * 16, 1.02]], o.edge); p.hem(o.edge, 0, 0.05); if (o.on) o.on(p); p.sleeve(o.c, o.edge); }, { sleeve: wingy(T.C) ? 0.42 : 0.72, off: 0.05, flare: 0.07, cut: o.cut }); }
 /* a lamp on a strap round the brow */
-export function lampHat(T, metal, strap, k = 0.88) { const h = T.C.info.head, p = [], L = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4 * k, 0, Math.sin(a) * h.w * 0.95 * k)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.034, 8, true), strap); P(L, new THREE.CylinderGeometry(0.1, 0.08, 0.09, 18), metal, [0.44 * k, 0.02, 0], [0, 0, HP]); P(L, S(0.075, 14, 10), '#fff6cf', [0.44 * k + 0.045, 0.02, 0], [0, 0, 0], [0.4, 1, 1]); return T.pin('head', L, V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
+export function lampHat(T, metal, strap) { const L = [], h = T.C.info.head, b = strapped(T, L, h.top - 0.15, 0.034, strap); P(L, new THREE.CylinderGeometry(0.1, 0.08, 0.09, 18), metal, [b.x + 0.05, 0.02, 0], [0, 0, HP]); P(L, S(0.075, 14, 10), '#fff6cf', [b.x + 0.095, 0.02, 0], [0, 0, 0], [0.4, 1, 1]); return T.pin('head', L, b.o, [0, 0, LEAN]); }
 /* the scholar's square cap */
 export function mortar(T, c, tassel) { const L = [], r = 0.22; lathe(L, [[r, -0.02], [r * 1.02, 0.1], [0.001, 0.12]], c); P(L, RB(0.56, 0.035, 0.56, 0.012), c, [0, 0.14, 0], [0, 0.78, 0]); P(L, S(0.03, 10, 8), tassel, [0, 0.17, 0]); rod(L, [0, 0.165, 0], [0.2, 0.165, 0.26], 0.012, tassel, 0.012, 6); rod(L, [0.2, 0.165, 0.26], [0.2, 0.0, 0.27], 0.012, tassel, 0.03, 6); return T.hat(L, -0.02); }
 
 /* for the cold: a quilted jacket, a bobble hat, ear muffs, goggles pushed up */
 export function puffer(T, o) { T.wear(p => { p.all(o.c); p.all(o.c2, 0.66, 0.8); for (let v = 0.12; v < 1; v += 0.135) p.line([[-181, v], [181, v]], dark(o.c, 0.72), 7); p.line([[0, 0], [0, 1]], o.edge, 12); p.button(0, 0.93, o.edge, 12); for (const s of [1, -1]) p.line([[s * 34, 0.36], [s * 52, 0.18]], o.edge, 8); p.hem(o.edge, 0, 0.05); p.hem(o.edge, 0.93, 0.08); p.sleeve(o.c, o.edge); }, { sleeve: wingy(T.C) ? 0.42 : 0.68, off: 0.062, flare: 0.02, cut: o.cut }); }
 export function beanie(T, c, band, pom, r = 0.32, o = {}) { const L = []; lathe(L, [[r * 1.0, 0.02], [r * 1.0, 0.14], [r * 0.82, 0.27], [r * 0.45, 0.36], [0.001, 0.385]], v => new THREE.Color(Math.floor((Math.atan2(v.z, v.x) + 4) * 7) % 2 ? c : dark(c, 0.86))); lathe(L, [[r * 0.96, -0.05], [r * 1.09, -0.04], [r * 1.1, 0.07], [r * 0.98, 0.08]], band); P(L, S(r * 0.34, 16, 12), pom, [0, 0.42, 0]); return T.hat(L, o.up ?? -0.06, o); }
-export function muffs(T, c, bar) { const h = T.C.info.head, L = [], p = [], y = -0.05; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; p.push(V(0, Math.sin(a) * 0.36, Math.cos(a) * h.w * 1.02)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 30, 0.028, 8), bar); for (const k of [1, -1]) P(L, S(0.13, 18, 12), c, [0, y, k * h.w * 1.03], [0, 0, 0], [1, 1, 0.6]); return T.pin('head', L, V(0, h.top - 0.34, (h.front + h.back) / 2)); }
-export function goggles(T, strap, glass, k = 0.88, dy = 0) { const h = T.C.info.head, p = [], L = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4 * k, 0, Math.sin(a) * h.w * 0.95 * k)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.036, 8, true), strap); P(L, RB(0.09, 0.17, 0.44, 0.045), dark(strap, 0.7), [0.4 * k, 0.03, 0], [0, 0, 0.2]); P(L, RB(0.05, 0.12, 0.37, 0.025), glass, [0.4 * k + 0.04, 0.035, 0], [0, 0, 0.2]); return T.pin('head', L, V(0, h.top - 0.15 + dy, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
+export function muffs(T, c, bar) { return overHead(T, { c, bar }); }
+/* a bow over the head from ear to ear with a pad on each side, on the skin all the way; a microphone before the mouth on a thin arm */
+export function overHead(T, { c, bar, r = 0.13, w = 0.028, back = 0, down = 0.39, mic }) {
+  const h = T.C.info.head, L = [], o = V(0, h.top - down, (h.front + h.back) / 2 - back), A = Array.from({ length: 25 }, (_, i) => i / 24 * Math.PI), t = around(T, o, A.map(a => V(-Math.cos(a), Math.sin(a), 0))), q = A.map((a, i) => [-Math.cos(a) * (t[i] + w * 0.7), Math.sin(a) * (t[i] + w * 0.7)]);
+  P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(taut(q).map(([z, u]) => V(0, u, z)), false, 'centripetal'), 40, w, 8), bar); for (const k of [1, -1]) P(L, S(r, 18, 12), c, [0, 0, k * (t[0] + 0.03)], [0, 0, 0], [1, 1, 0.6]);
+  if (mic) { const p = []; for (let i = 0; i <= 8; i++) { const f = i / 8, a = (92 - 50 * f) / 360 * TAU, y = -0.05 - 0.17 * f, t = (leaves(T, V(0, o.y + y, o.z), V(-Math.sin(a), 0, Math.cos(a))) ?? h.w) + 0.03 + 0.03 * f; p.push(V(Math.cos(a) * t, y, Math.sin(a) * t)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 20, 0.014, 6), mic); P(L, S(0.045, 10, 8), mic, p[8].toArray()); }
+  return T.pin('head', L, o);
+}
+export function goggles(T, strap, glass, dy = 0) { const L = [], h = T.C.info.head, b = strapped(T, L, h.top - 0.15 + dy, 0.036, strap); P(L, RB(0.09, 0.17, 0.44, 0.045), dark(strap, 0.7), [b.x + 0.012, 0.03, 0], [0, 0, 0.2]); P(L, RB(0.05, 0.12, 0.37, 0.025), glass, [b.x + 0.052, 0.035, 0], [0, 0, 0.2]); return T.pin('head', L, b.o, [0, 0, LEAN]); }
 
 /* for a journey: a captain's cap, a bell hop's round cap, a nightcap with a bobble */
 export function peaked(T, c, band, badge, r = 0.32, o = {}) { const L = []; lathe(L, [[r * 0.94, 0], [r * 0.95, 0.09], [r * 1.22, 0.17], [r * 1.18, 0.21], [0.001, 0.23]], c); lathe(L, [[r * 0.93, -0.01], [r * 0.99, 0], [r * 0.99, 0.09], [r * 0.93, 0.1]], band); P(L, S(r * 0.6, 22, 12), dark(band, 0.6), [r * 0.8, -0.01, 0], [0, 0, -0.32], [0.95, 0.12, 1.15]); P(L, S(0.05, 12, 8), badge, [r * 1.02, 0.09, 0], [0, 0, 0], [0.4, 1.2, 1]); return T.hat(L, o.up ?? -0.05, o); }
@@ -152,16 +159,64 @@ export function bucket(c, band, r = 0.32) { const L = []; lathe(L, [[r * 1.34, -
 
 /* ---------- the outfits: the place, seen through each character ---------- */
 export const WEAR = {}; // filled by places.js, each place brings its own ten
+/* ---------- what sits on a face is measured on the skin itself ---------- */
+/* the head without ears and crest, and how far out its skin is along a line: from there everything on it is laid. An oval used to
+   stand for the head: glasses had no arms and floated beside it, a strap went in at the back */
+function skull(T) {
+  const C = T.C; if (C.entry.skull) return C.entry.skull; const G = C.mesh.geometry, p = G.attributes.position, si = G.attributes.skinIndex, N = C.skeleton.bones.map(b => b.name), I = G.index, on = i => /^(head|jaw)$/.test(N[si.getX(i)]), t = [];
+  for (let i = 0; i < I.count; i += 3) { const q = [0, 1, 2].map(k => I.getX(i + k)); if (q.every(on)) for (const k of q) t.push(p.getX(k) * 2.2, p.getY(k) * 2.2, p.getZ(k) * 2.2); }
+  return C.entry.skull = new Float32Array(t);
+}
+/* the last place where the line o + d t leaves the skin; null where it meets none */
+export function leaves(T, o, d) {
+  const t = skull(T); let best = null;
+  for (let i = 0; i < t.length; i += 9) {
+    const ax = t[i], ay = t[i + 1], az = t[i + 2], ux = t[i + 3] - ax, uy = t[i + 4] - ay, uz = t[i + 5] - az, vx = t[i + 6] - ax, vy = t[i + 7] - ay, vz = t[i + 8] - az, px = d.y * vz - d.z * vy, py = d.z * vx - d.x * vz, pz = d.x * vy - d.y * vx, det = ux * px + uy * py + uz * pz; if (Math.abs(det) < 1e-9) continue;
+    const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, a = (sx * px + sy * py + sz * pz) / det; if (a < -1e-4 || a > 1.0001) continue;
+    const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, b = (d.x * qx + d.y * qy + d.z * qz) / det; if (b < -1e-4 || a + b > 1.0001) continue;
+    const r = (vx * qx + vy * qy + vz * qz) / det; if (r > 0.02 && (best === null || r > best)) best = r;
+  }
+  return best;
+}
+/* the same for a row of lines; where an ear grows the skin has a hole, there it goes on evenly from one side of it to the other */
+function around(T, o, D) { const t = D.map(d => leaves(T, o, d)), h = T.C.info.head.w * 0.7, ok = i => t[i] !== null && t[i] > h * 0.4; return t.map((v, i) => { if (ok(i)) return v; let a = i, b = i; while (a >= 0 && !ok(a)) a--; while (b < t.length && !ok(b)) b++; return a < 0 && b >= t.length ? T.C.info.head.w : a < 0 ? t[b] : b >= t.length ? t[a] : t[a] + (t[b] - t[a]) * (i - a) / (b - a); }); }
+/* a thread pulled tight round some points of a level [a, b], from the first to the last: it goes from one to the next that stands out */
+function taut(q) { const out = []; for (const p of q) { while (out.length > 1) { const [a, b] = out.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0) break; out.pop(); } out.push(p); } return out; }
+/* a strap round the brow, a little higher in front: L gets it; where it is pinned, and how far in front of that the brow is */
+const LEAN = 0.12;
+function strapped(T, L, y, r, col) {
+  const h = T.C.info.head, o = V(0, y, (h.front + h.back) / 2), N = 40, A = Array.from({ length: N + 1 }, (_, i) => Math.PI * (1 - i / N)), q = around(T, o, A.map(a => V(Math.sin(a), Math.sin(LEAN) * Math.cos(a), Math.cos(LEAN) * Math.cos(a)))).map((t, i) => [Math.cos(A[i]) * (t + r * 0.45), Math.sin(A[i]) * (t + r * 0.45)]);
+  const half = taut(q), p = []; for (const [i, [x, z]] of half.entries()) { const n = half[i + 1], k = n ? Math.max(1, Math.round(Math.hypot(n[0] - x, n[1] - z) / 0.07)) : 1; for (let j = 0; j < k; j++) p.push(V(n ? x + (n[0] - x) * j / k : x, 0, n ? z + (n[1] - z) * j / k : z)); }
+  P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...p, ...p.slice(1, -1).reverse().map(v => V(v.x, 0, -v.z))], true), 60, r, 8, true), col); return { o, x: q[N][0] };
+}
 /* the skin in front of an eye: the point furthest forward there, and which way it faces. Glasses used to stand beside the eye, level with the beak's tip */
 function eyeSkin(T, side) {
   const f = T.C.info.face.eye, g = T.C.mesh.geometry, p = g.attributes.position, m = g.attributes.normal, r = Math.max(f.rx, f.ry) * 1.35, q = V(f.x * side, f.y, -9), n = V(0, 0, 0);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2, d = Math.hypot(x - f.x * side, y - f.y); if (d < r && z > 0 && m.getZ(i) > 0) { if (d < r * 0.5) q.z = Math.max(q.z, z); n.x += m.getX(i); n.y += m.getY(i); n.z += m.getZ(i); } }
   n.normalize(); return { p: q.addScaledVector(n, 0.035), a: Math.atan2(n.x, n.z) };
 }
-export function glasses(T, c) { const f = T.C.info.face.eye, r = Math.max(f.rx, f.ry) * 1.3, E = [1, -1].map(k => eyeSkin(T, k)), L = [], o = E[0].p.clone().setX(0), a = [0, 1].map(i => { const e = E[i], w = e.a * 0.6; P(L, new THREE.TorusGeometry(r, 0.014, 8, 34), c, [e.p.z - o.z, 0, -e.p.x], [0, HP + w, 0]); const k = i ? -1 : 1; return [e.p.z - o.z + Math.sin(w) * r * k, 0.02, -(e.p.x - k * Math.cos(w) * r)]; }); rod(L, a[0], a[1], 0.012, c); return T.pin('head', L, o); }
-export function monocle(T) { const f = T.C.info.face.eye, e = eyeSkin(T, 1), L = []; P(L, new THREE.TorusGeometry(Math.max(f.rx, f.ry) * 1.25, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP + e.a * 0.6, 0]); return T.pin('head', L, e.p); }
-export function visor(T, band, green) { const h = T.C.info.head, L = [], p = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; p.push(V(Math.cos(a) * 0.4, 0, Math.sin(a) * h.w * 0.93)); } P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 44, 0.03, 8, true), band); P(L, S(1, 26, 12), green, [0.47, -0.01, 0], [0, 0, -0.3], [0.17, 0.022, 0.28]); return T.pin('head', L, V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.05), [0, 0, 0.12]); }
-export function crown(T) { const h = T.C.info.head, L = []; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = Math.sin(a) * h.w * 0.78; if (z < -h.w * 0.2 && Math.cos(a) > -0.3) continue; flower(L, [Math.cos(a) * 0.36, 0, z], ['#ffffff', '#ffd76a', '#ff9db5'][i % 3], 0.075); } return T.pin('head', L, V(0, h.top - 0.13, (h.front + h.back) / 2 + 0.02), [0, 0, 0.06]); }
+/* two rings, the bridge, and an arm on each side: straight back to the widest place of the head, then along the skin to where an ear would be, its end a little down */
+export function glasses(T, c) {
+  const C = T.C, f = C.info.face.eye, h = C.info.head, r = Math.max(f.rx, f.ry) * 1.3, E = [1, -1].map(k => eyeSkin(T, k)), L = [], A = [], o = E[0].p.clone().setX(0), put = v => [v.z - o.z, v.y - o.y, -v.x], a = [0, 1].map(i => { const e = E[i], w = e.a * 0.6; P(L, new THREE.TorusGeometry(r, 0.014, 8, 34), c, [e.p.z - o.z, 0, -e.p.x], [0, HP + w, 0]); const k = i ? -1 : 1; return [e.p.z - o.z + Math.sin(w) * r * k, 0.02, -(e.p.x - k * Math.cos(w) * r)]; }); rod(L, a[0], a[1], 0.012, c);
+  for (const [i, k] of [[0, 1], [1, -1]]) {
+    const e = E[i], w = e.a * 0.6, y = f.y + 0.03, m = V(0, y, (h.front + h.back) / 2), hx = Math.abs(e.p.x + k * Math.cos(w) * r), hz = e.p.z - k * Math.sin(w) * r, turn = Array.from({ length: 36 }, (_, i) => (20 + i * 4) / 360 * TAU), row = dy => around(T, V(0, y + dy, m.z), turn.map(b => V(k * Math.sin(b), 0, Math.cos(b)))).map((t, j) => [Math.cos(turn[j]) * (t + 0.02) + m.z, Math.sin(turn[j]) * (t + 0.02)]);
+    const q = [[hz, hx], ...row(0).slice(0, 22).filter(p => p[0] < hz - 0.03)], way = taut(q.map(([z, x]) => [-z, x])).map(([z, x]) => V(k * x, y, -z)); for (const [j, dy] of [[23, -0.025], [24, -0.07]]) { const [z, x] = row(dy)[j]; way.push(V(k * x, y + dy, z)); }
+    P(A, S(0.02, 10, 8), c, put(way[0])); P(A, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(way.map(v => V(...put(v))), false, 'centripetal'), 40, 0.012, 7), c); P(A, S(0.0135, 8, 6), c, put(way[way.length - 1]));
+  }
+  const g = T.pin('head', L, o), arms = T.pin('head', A, o); T.onHead.pop(); arms.traverse(m => { m.userData.under = true; }); arms.position.set(0, 0, 0); g.add(arms); return g; // the arms go under a flower or a hat's brim, so nothing is taken off for them
+}
+/* one ring that rests on the skin round the eye, held by brow and cheek */
+export function monocle(T) {
+  const f = T.C.info.face.eye, L = [], r = Math.max(f.rx, f.ry) * 1.25, a0 = eyeSkin(T, 1).a, c = V(f.x, f.y, leaves(T, V(f.x, f.y, 0), V(0, 0, 1)) ?? 0); let best = null;
+  for (let k = 0.2; k < 1.15; k += 0.1) { const a = a0 * k, n = V(Math.sin(a), 0, Math.cos(a)), t = Array.from({ length: 16 }, (_, i) => { const b = i / 16 * TAU, q = leaves(T, c.clone().add(V(n.z * Math.cos(b) * r, Math.sin(b) * r, -n.x * Math.cos(b) * r)).addScaledVector(n, -0.3), n); return q === null ? -0.3 : q - 0.3; }), up = Math.max(...t), off = up - Math.min(...t); if (!best || off < best.off) best = { off, up, a, n }; }
+  P(L, new THREE.TorusGeometry(r, 0.016, 8, 34), '#e4b63c', [0, 0, 0], [0, HP + best.a, 0]); return T.pin('head', L, c.addScaledVector(best.n, best.up + 0.008));
+}
+export function visor(T, band, green) { const L = [], h = T.C.info.head, b = strapped(T, L, h.top - 0.15, 0.03, band); P(L, S(1, 26, 12), green, [b.x + 0.07, -0.01, 0], [0, 0, -0.3], [0.17, 0.022, 0.28]); return T.pin('head', L, b.o, [0, 0, LEAN]); }
+export function crown(T) {
+  const h = T.C.info.head, L = [], o = V(0, h.top - 0.15, (h.front + h.back) / 2 + 0.02), lean = 0.06;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, c = Math.cos(a), z = Math.sin(a); if (z < -0.26 && c > -0.3) continue; const t = (leaves(T, o, V(-z, Math.sin(lean) * c, Math.cos(lean) * c)) ?? h.w) + 0.014, F = []; flower(F, [0, 0, 0], ['#ffffff', '#ffd76a', '#ff9db5'][i % 3], 0.075); const m = new THREE.Matrix4().makeRotationY(-a).multiply(new THREE.Matrix4().makeTranslation(t, 0, 0)).multiply(new THREE.Matrix4().makeRotationZ(-0.95)); for (const p of F) { p.g.applyMatrix4(m); L.push(p); } }
+  return T.pin('head', L, o, [0, 0, lean]);
+}
 export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.92), 16, 10, 0.7); p.hem(edge, 0, 0.06); p.open(20, 62, edge); p.sleeve(c, edge); }, { sleeve: 0.5, off: 0.06, flare: 0.08 }); T.ring(0.97, 0.05, edge, { out: 0.04 }); }
 
 /* What somebody wears on their own avatar comes first (the owner, 26 Dec 2026: "the scenes in the games should reflect the
@@ -173,7 +228,7 @@ export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.9
    - the same for the clothes of the place and something worn over the whole body.
    Only the character, the place and what is worn decide, so it says nothing about anybody. */
 const NEEDS = { lodge: ['head', 'neck'] }, SOFT = 0.035, THIN = 0.007 / 2.2;
-const dots = (g, f) => g.traverseVisible(o => { if (!o.isMesh || !o.geometry.attributes.position) return; const p = o.geometry.attributes.position, v = V(0, 0, 0), k = o.isSkinnedMesh ? 2.2 : 0; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); k ? v.multiplyScalar(k) : v.applyMatrix4(o.matrixWorld); f(v); } });
+const dots = (g, f) => g.traverseVisible(o => { if (!o.isMesh || o.userData.under || !o.geometry.attributes.position) return; const p = o.geometry.attributes.position, v = V(0, 0, 0), k = o.isSkinnedMesh ? 2.2 : 0; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); k ? v.multiplyScalar(k) : v.applyMatrix4(o.matrixWorld); f(v); } });
 /* the points of some things, to be asked how far away they are, up to one cell */
 function near(things, cell) { const box = new Map(), key = (a, b, c) => (a + 64) * 16384 + (b + 64) * 128 + c + 64, P = []; for (const g of things) dots(g, v => { const k = key(Math.floor(v.x / cell), Math.floor(v.y / cell), Math.floor(v.z / cell)); let b = box.get(k); if (!b) box.set(k, b = []); b.push(P.length); P.push(v.x, v.y, v.z); });
   return (x, y, z) => { const a = Math.floor(x / cell), b = Math.floor(y / cell), c = Math.floor(z / cell); let d = cell * cell; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const l = box.get(key(a + p, b + q, c + r)); if (l) for (const i of l) { const s = (P[i] - x) ** 2 + (P[i + 1] - y) ** 2 + (P[i + 2] - z) ** 2; if (s < d) d = s; } } return Math.sqrt(d); }; }

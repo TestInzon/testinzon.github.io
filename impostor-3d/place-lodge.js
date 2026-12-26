@@ -71,7 +71,7 @@ export default Object.assign(lodge, {
     koki(T) { knit(T, { c: '#2f6ea8', c2: '#fdf8e6', cuff: '#fee23d', pat: 'snow', cut: 0.15 }); }, // the ski-school teacher, the crest left free
     koda(T) { knit(T, { c: '#7a8896', c2: '#f4f8fb', cuff: '#4d5a68', pat: 'snow' }); scarf(T, '#a9cf8f', '#5f8a4c'); }, // by the fire with eucalyptus tea
     paddy(T) { coat(T, { c: '#8a5a34', edge: '#efe2c8', lapel: '#efe2c8', btn: '#5b3420', belt: '#5b3420', buckle: '#e8c871', top: 26, bottom: 14 }); scarf(T, '#3b7fa6', '#dfe8ea'); }, // the trapper of nothing but good stories, in sheepskin
-    kiki(T) { puffer(T, { c: '#2f7a74', c2: '#e8c06a', edge: '#8a5a34' }); goggles(T, '#8a5a34', '#7fd0e8', 0.98, -0.13); }, // mountain rescue
+    kiki(T) { puffer(T, { c: '#2f7a74', c2: '#e8c06a', edge: '#8a5a34' }); goggles(T, '#8a5a34', '#7fd0e8', -0.13); }, // mountain rescue
     roo(T) { knit(T, { c: '#d8873a', c2: '#fff1dc', cuff: '#a8552b', pat: 'diamond' }); muffs(T, '#fff1dc', '#a8552b'); }, // the snowball champion
     wally(T) { puffer(T, { c: '#ffc83a', c2: '#e2873b', edge: '#8b4a26' }); scarf(T, '#c8503c', '#fff1dc'); }, // first time in the snow
     maggie(T) { coat(T, { c: '#2b3140', edge: '#f3f1ea', lapel: '#f3f1ea', btn: '#e9b83b', top: 28, bottom: 16 }); beanie(T, '#f3f1ea', '#2b3140', '#e9b83b', 0.33, { up: -0.08 }); } // the sleigh driver
