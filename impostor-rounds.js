@@ -25,7 +25,7 @@
 // TUNABLE, all of them:
 const IMP_TWO_MIN = 7;                  // a second impostor needs this many players
 const IMP_TWO_PEOPLE = 3;               // and this many people, when bots can't be impostors: with two, both would be known
-const IMP_DAYS = 3, IMP_DAYS_ONE = 2;   // votes in a round with two impostors, and with one
+const IMP_DAYS = 4, IMP_DAYS_ONE = 2;   // votes in a round with two impostors, and with one: 45, 50, 47, 40 of 100 for the civilians with 7 to 10 players (three votes: 42, 46, 40, 36), bots only
 const IMP_GUARD_MIN = 4;                // from here on, by who started the round, the night takes somebody out and one civilian is the Guardian
 const IMP_WATCH_MIN = 7;                // and from here on another one is the Watchman
 const IMP_NIGHT_MS = 15 * 1000, IMP_NIGHT_WATCH_MS = 20 * 1000;   // choosing in the night: always as long, so nothing tells who was quick

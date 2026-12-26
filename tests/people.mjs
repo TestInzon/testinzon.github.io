@@ -1,4 +1,4 @@
-// tests/people.mjs — four people and bots in one room, whole rounds of Impostor with their nights (vVERSION). Each page is a
+// tests/people.mjs — four people and bots in one room, whole rounds of Impostor with their nights (v2.552.0). Each page is a
 // person with an own account and an own memory; they share the pretend room (pretend-room.mjs), with a clock that runs
 // six times as fast. Everybody taps, writes and votes by themselves. It fails when a round doesn't reach its end; when the
 // room's data tells a role or a night's choice (words, sizes or times of what each page writes); when a role isn't on the one

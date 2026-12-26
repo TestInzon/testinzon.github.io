@@ -31,7 +31,7 @@ const T = JSON.stringify({ round: 3, status: "playing", players: { me: {}, a: {}
 check("out: not in the vote and not on it", V("impAliveIds(" + T + ").join()") === "me,b,c,d" && V("impVoterIds(" + T + ").join()") === "me,b,c,d");
 check("from four players a night takes somebody out, with fewer it is only a scene; the first night only when a Watchman has something to do", V("IMP_GUARD_MIN") === 4 && V("IMP_WATCH_MIN") === 7 && [[3, 2, true], [4, 1, true], [4, 2, false], [6, 1, true], [7, 1, false], [10, 5, false]].every(x => V("impDusk({}, 0, " + x[0] + ", " + x[1] + ")")["imp/quiet"] === x[2]));
 check("fast mode has no night; Cinematic is what a room starts with", V("impDayOpen({}, { imp: { cinematic: false } }, 0, 9, 1)")["imp/phase"] === "clues" && V("impDayOpen({}, { imp: {} }, 0, 9, 1)")["imp/phase"] === "night");
-check("two impostors from seven, three votes; one impostor, two", V("IMP_TWO_MIN") === 7 && V("IMP_DAYS") === 3 && V("IMP_DAYS_ONE") === 2 && /const count = impCountNow\(room\)\.n;/.test(html));
+check("two impostors from seven, four votes; one impostor, two", V("IMP_TWO_MIN") === 7 && V("IMP_DAYS") === 4 && V("IMP_DAYS_ONE") === 2 && /const count = impCountNow\(room\)\.n;/.test(html));
 V("impState.room = " + T + "; impMoment('morning-taken', { pid: 'b' })");
 check("a moment for the camera and the narrator says which round, day and mode, and no secret", N.sent.length === 1 && N.sent[0].name === "morning-taken" && N.sent[0].day === 2 && N.sent[0].cinematic === true && !/word|role|impostorId/.test(JSON.stringify(N.sent)) && !/impMoment\([^;]*(word|role\b|impostorIds)/.test(cine.replace(/impMoment\(wolf \?/g, "")));
 

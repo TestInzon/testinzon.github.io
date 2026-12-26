@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.573.0] — 27 December 2026 AEDT — Impostor with two impostors: four votes
+
+- **Four votes instead of three** in a round with two impostors (from 7 players). One impostor: two votes, as before. The lobby and the handbook
+  say so, English and Korean.
+- **Why**: the figures behind the three votes (v2.559.0) came from a simulation that made bots vote afresh every day and believe the Watchman
+  too easily. Measured again with the game's own rules, 1,500 rounds for each number of players, bots of mixed levels, wins of the civilians in 100:
+
+  | Players | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|
+  | Before | 35 | 52 | 57 | 58 | 42 | 46 | 40 | 36 |
+  | Now | 35 | 52 | 57 | 58 | 45 | 50 | 47 | 40 |
+
+- A round with two impostors takes about 10 to 12 minutes (it was 9 to 10). The Guardian from 4 players and the Watchman from 7 stay.
+- Bots only: how real groups fare isn't measured.
+- **Checks:** tests/check-v21330.js knows the four votes; tests/check-v2-handbook.js compares the handbook with the rule.
+
 ## ✨ [2.572.0] — 2026-12-27 AEDT — 13 Pages stays on the device, and "Download everything" in Settings
 
 The owner, 26 Dec: "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate
@@ -191,7 +207,7 @@ webpages?" and "Download everything button in settings and mention its benefits"
 - **Fast mode**: no speech, just the choice.
 
 ### Shorter and fairer
-- **Three votes** with two impostors (it was up to five). Simulated: 7 players 49 to 58 wins in 100 for the civilians, 8 players 50 to 59, 9 players
+- **Three votes** with two impostors (it was up to five). (Measured too simply: v2.573.0 has the right figures and four votes.) Simulated: 7 players 49 to 58 wins in 100 for the civilians, 8 players 50 to 59, 9 players
   40 to 58, 10 players 35 to 55; with five votes it went up to 77. A round is one to two minutes shorter, and whoever is out first waits less.
 
 ### Around it
