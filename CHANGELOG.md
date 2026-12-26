@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.470.0] — 2026-12-26 AEDT — The panel check waits until a phone's chat stands still
+
+- 🧪 tests/inside.mjs measured a phone's chat sheet half a second after it was
+  asked for. On a busy computer it was still sliding in, so the check failed by
+  luck. Now it measures once the sheet stands still.
+
 ## 🚀 [2.469.0] — 2026-12-26 AEDT — Impostor's vote has a clock nobody can miss
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("during voting time, timer needs to be dramatic and obvious! Not just in voting time but usually everywhere"). **Files:** timer.js, timer.css (new), impostor.html, impostor-cine.js, impostor-count.js, app-common.js (words), tests/check-v2-timer.js, tests/timer.mjs (new), tests/run-all.sh. No Firebase change.
