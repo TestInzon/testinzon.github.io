@@ -6,8 +6,8 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=5';
-import { Coat, HAIR } from './characters3d-fur.js?v=1';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=6';
+import { Coat, HAIR } from './characters3d-fur.js?v=2';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -56,7 +56,7 @@ const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0
 export const POSES = {
   stand: {},
   sit: { sit: 1, L: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 }, R: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 } },
-  talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1, thumb: [.3, 1, 0] }, R: { a: [.3, -.95, .1], f: [0, -.75, .65], curl: .2 }, fan: .2, anim: 'talk' },
+  talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1, thumb: [.3, 1, 0] }, R: { a: [.40, -.90, .12], f: [.12, -.72, .68], curl: .2 }, fan: .2, anim: 'talk' },
   wave: { R: { a: [.92, .05, .22], f: [.50, .85, .16], palm: 0, curl: 0 }, fan: 1, only: 'R', anim: 'wave' },
   point: { L: { a: [.86, -.28, .42], f: [.90, .10, .42], curl: 1 }, R: { a: [.45, -.72, .52], f: [-.55, -.10, .83], curl: .1 }, point: 1, fan: .8, only: 'L', anim: 'point' },
   present: { L: { a: [.85, -.35, .35], f: [.85, .12, .35], palm: 1.5, curl: 0, thumb: [0, 1, -.35] }, R: { a: [.35, -.85, .35], f: [-.7, -.2, .7], curl: .1 }, fan: .8, only: 'L' },
@@ -70,7 +70,7 @@ export const POSES = {
   fly: { L: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, R: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, fan: .25 },
   board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, legL: .06, legR: -.06 },
   shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
-  droop: { L: { a: [.08, -1, .12], f: [0, -1, .15] }, R: { a: [.08, -1, .12], f: [0, -1, .15] }, chest: .14, fan: 0 }
+  droop: { L: { a: [.30, -1, .14], f: [.12, -1, .18] }, R: { a: [.30, -1, .14], f: [.12, -1, .18] }, chest: .14, fan: 0 }
 };
 
 /* wings and fins reach differently from arms */
@@ -134,7 +134,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=6'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=7'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -453,8 +453,9 @@ class Character {
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
       const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; E.rotation.set(-this.face.up * .10 + this.face.hx * .3, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g); } }
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
-      if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
-      else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3, sw, 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+      if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat
+      else if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
+      else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3 + (this.aside || 0), sw * (this.aside ? .5 : 1), 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
   }
   /* no arm goes into its own body: an elbow or a hand that a pose would put inside comes out to the nearest place on the skin.
      How wide the body is at each height is read from the model once; what the sheet draws close to it stays close */
@@ -481,7 +482,14 @@ class Character {
   /* the hands hold something: a wheel, a handlebar, the bar of a glider. g: { L, R }, each an Object3D in the middle of the
      place to hold: its x runs along the bar, its y points from the bar to the back of the hand, userData.r is the bar's
      half thickness. The palm lies on the bar and never in it; the wheel turns, the hands go with it. null lets go */
-  hold(g) { this.grips = g; return this; }
+  hold(g) { this.grips = g; this.aside = null; for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
+  /* a band round the body at a height (a harness): lies on the skin, moves with the chest; the fur is pressed flat under it. make: turns a shape into a mesh */
+  band(y, h, make, bone = 'chest') {
+    const t = this.girth(), n = 40, P = [], N = [], I = [], at = V(0, 0, 0); for (let b = this.bones[bone]; b && b.isBone; b = b.parent) at.add(b.userData.rest);
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = Math.sin(a), z = Math.cos(a); for (const [d, o] of [[-.5, -.012], [-.42, .014], [.42, .014], [.5, -.012]]) { const q = clamp((y + d * h) / .05 - .5, 0, t.length - 1.001), k = Math.floor(q), u = q - k, r = [0, 1, 2].map(j => mix(t[k][j], t[k + 1][j], u)), c = (r[1] + r[2]) / 2; P.push(x * (r[0] + o) - at.x, y + d * h - at.y, c + z * ((r[1] - r[2]) / 2 + o) - at.z); N.push(x, d * .6, z); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = i * 4 + j, b = a + 4; I.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); const m = make(g); this.bones[bone].add(m); if (this.coat) { this.coat.on.push(m); this.coat.stale = true; } this.straps.push(m); return m;
+  }
   /* where the bar lies in a hand, read from the model once: how far from the wrist, and how far the palm's skin is from the bone */
   palm(s) {
     const m = this.entry, all = m.palms || (m.palms = {}); const key = s + (this.grips && this.grips.kind || ''); if (all[key]) return all[key]; const g = this.mesh.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, N = this.skeleton.bones.map(b => /^(hand|fingers|index|thumb|fan\d)/.test(b.name) && b.name.endsWith(s)), f = this.armRest[s].f, H = this.handAt[s], sg = s === 'L' ? 1 : -1;

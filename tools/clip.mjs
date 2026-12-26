@@ -16,7 +16,7 @@ await new Promise(f => srv.listen(0, "127.0.0.1", f));
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", protocolTimeout: 1800000, args: ["--no-sandbox", "--no-proxy-server"] }), p = await b.newPage();
 p.on("pageerror", e => console.log("page:", e.message.slice(0, 300))); await p.goto("http://127.0.0.1:" + srv.address().port + "/clip");
 await p.evaluate(async () => {
-  const T = await import("/vendor/three-0.160.0.module.min.js"), C3 = await import("/characters3d.js"); const S = await import("/characters3d-more.js?v=1").catch(() => null);
+  const T = await import("/vendor/three-0.160.0.module.min.js"), C3 = await import("/characters3d.js"); const S = await import("/characters3d-more.js?v=2").catch(() => null);
   const PART = n => /^(hand|fingers|index|thumb)/.test(n) ? "hand" + n.slice(-1) : /^(arm|fore|fan)/.test(n) ? "arm" + n.slice(-1) : /^(leg|foot)/.test(n) ? "leg" + n.slice(-1) : /^(head|jaw|ear|crest)/.test(n) ? "head" : /^tail/.test(n) ? "tail" : "body";
   const v = new T.Vector3(), n = new T.Vector3(), m = new T.Matrix4(), nm = new T.Matrix3();
   /* all points of a part, with the way the surface faces there */

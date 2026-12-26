@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.406.0] — 2026-12-26 AEDT — The ten characters remade, right from every side
+
+- **Asked by:** the owner, 26 Dec 2026: rebuild the characters in Blender so
+  that they look as intended from every side, and look nice with their
+  vehicles.
+- 🐨 All ten game characters are new, full and light: hairs drawn in Blender
+  into the fur, calmer plumage, the sheets' own light measured from the front,
+  the side and behind. Same bones, moves, faces and accessories.
+- 🎩 Cloth pieces (hat, beret, scarf, headband) have creases and a weave.
+- 🪂 The glider's wing is wide and right above the back; the pilot hangs in a
+  harness. 🏍️ Tails lie on or above the motorbike's seat, never through it.
+- 📸 My house's hundred pictures are drawn anew.
+- No Firebase change. Revert point: v2.405.0.
+- **Checks:** check-v24060 (wing, harness, faces in a race, tails), 23940,
+  22250, 22420, 21360. Real phones unchecked.
+
 ## 🚀 [2.405.0] — 2026-12-26 AEDT — No more shells for the same verses again
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "ensure that when users retry a round they can't keep racking up shells (Working against abuse of the system)". **Files:** shells.js, fast-victorious.html, stamp.html, impostor.html, origin.html, tests/check-v24050.js, tests/check-v21180.js, tests/check-v22790.js, tests/check-v23990.js. No Firebase change.

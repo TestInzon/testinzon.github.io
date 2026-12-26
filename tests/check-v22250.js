@@ -14,7 +14,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "77bf5a6a1e37" && /from '\.\/characters3d-own\.js\?v=5'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "fa9308f06bd6" && /from '\.\/characters3d-own\.js\?v=6'/.test(src));
   check("loadCharacter puts it on, so no game can forget it", /this\.own = putOn\(this, o\)/.test(src));
   check("exactly these seven are made here; the leaf, the hibiscus and the scarf are in the models", Object.keys(O.PIECES).sort().join() === Object.keys(WANT).sort().join());
 

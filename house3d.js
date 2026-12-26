@@ -7,7 +7,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.405.0';
+import { model } from './models3d.js?v=2.406.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -91,5 +91,5 @@ export const RIDES = VEHICLES;
 export async function thumb(canvas, R, avatar, ride, w = 520, h = 380) {
   const id = AVATAR_TO_CHARACTER[avatar], S = new THREE.Scene(), d = new THREE.DirectionalLight('#fff6e8', 1.9), g = new THREE.Group(), v = await vehicle(ride, id); S.add(new THREE.HemisphereLight('#ffffff', '#c3cfd8', 1.7)); d.position.set(-3, 8, 9); S.add(d);
   const air = ride === 'glider'; if (v.v) v.v.update({ dt: 0, t: 0, v: 0, calm: true }); if (air) v.g.rotation.set(0, 0, -.35); g.add(v.g); g.rotation.y = air ? -1.2 : -.55; S.add(g);
-  const B = new THREE.Box3().setFromObject(g), c = B.getCenter(new THREE.Vector3()), C = new THREE.PerspectiveCamera(22, w / h, .1, 60); C.position.set(c.x, c.y + (air ? 3.4 : 3), c.z + (/board/.test(ride) ? 5.6 : ride === 'car' ? 8.6 : air ? 6.9 : 6.6)); C.lookAt(c); R.setSize(w, h, false); R.setClearColor(0xffffff, 0); R.render(S, C);
+  const B = new THREE.Box3().setFromObject(g), c = B.getCenter(new THREE.Vector3()), C = new THREE.PerspectiveCamera(22, w / h, .1, 60); C.position.set(c.x, c.y + (air ? 4.4 : 3), c.z + (/board/.test(ride) ? 5.6 : ride === 'car' ? 8.6 : air ? 9.6 : 6.6)); C.lookAt(c); R.setSize(w, h, false); R.setClearColor(0xffffff, 0); R.render(S, C);
 }

@@ -110,17 +110,17 @@ export const at = (p, yaw = 0, pitch = 0, roll = 0, s = 1) => new THREE.Matrix4(
 export const PIECES = {
   /* purple bucket hat: a soft crown over the head, a sloping brim with rows of stitches; narrow where the ears come through */
   koda: { bone: 'head', spot: 'head', make(M) {
-    const f = F('koda'), c = '#a88dbd', s = '#87709c', n = M.light ? 26 : 50, ab = a => Math.abs(((a + 180) % 360 + 360) % 360 - 180);
-    const base = a => f.r(a, 0) + .022, ear = a => soft(72, 108, ab(a)) * (1 - soft(132, 168, ab(a))); // 1 where an ear comes through
-    const out = a => mix(mix(.150, .165, soft(10, 70, ab(a))), .105, soft(120, 170, ab(a))) * (1 - .55 * ear(a)), fall = a => mix(mix(.160, .200, soft(10, 75, ab(a))), .120, soft(120, 170, ab(a))) * (1 - .62 * ear(a));
+    const f = F('koda'), c = '#a88dbd', s = '#87709c', n = M.light ? 26 : 52, ab = a => Math.abs(((a + 180) % 360 + 360) % 360 - 180);
+    const base = a => f.r(a, 0) + .022, ear = a => soft(80, 108, ab(a)) * (1 - soft(132, 168, ab(a))); // 1 where an ear comes through
+    const out = a => mix(mix(.150, .165, soft(10, 70, ab(a))), .105, soft(120, 170, ab(a))) * (1 - .55 * ear(a)), fall = a => mix(mix(.170, .262, soft(15, 80, ab(a))), .120, soft(120, 170, ab(a))) * (1 - .62 * ear(a));
     const brim = t => u => { const a = u * 360, k = .010 * t * Math.cos(a * 3 * D); return f.p(a, Math.max(base(a) + out(a) * t * (1.10 - .10 * t), f.r(a, -fall(a) * t) + .014) + k * .5, -.004 - fall(a) * Math.pow(t, .92) + k); };
     const crown = (k, y) => u => { const a = u * 360; return f.p(a, Math.max(base(a) * k, k > .55 && y < .30 ? f.r(a, y) + .018 : 0), y); };
     const under = t => u => { const p = brim(t)(u); p.y -= .015; return p; };
-    const R = M.light ? [[under(0), s], [under(1)]] : [[under(0), s], [under(.5)], [under(1)]]; R.push([brim(1.02), c]);
+    const R = M.light ? [[under(0), s], [under(1)]] : [[under(0), s], [under(.5)], [under(1)]]; if (!M.light) R.push([u => { const p = brim(1.03)(u); p.y -= .008; return p; }]); R.push([brim(1.02), c]);
     for (const t of M.light ? [.62] : [.86, .68, .50, .32]) R.push([brim(t + .025)], [brim(t), s], [brim(t - .025), c]);
     R.push([brim(.03)], [crown(1.006, .004), s], [crown(1.002, .016), c]);
-    for (const [k, y] of M.light ? [[.99, .10], [.925, .21], [.84, .285], [.71, .338]] : [[.998, .06], [.985, .115], [.955, .17], [.915, .225], [.86, .275], [.795, .312], [.72, .336]]) R.push([crown(k, y)]);
-    R.push([crown(.69, .343), s], [crown(.665, .348), c], [crown(.44, .368)], [crown(.2, .378)], [crown(0, .380)]);
+    for (const [k, y] of M.light ? [[.975, .10], [.89, .21], [.79, .29], [.665, .346]] : [[.992, .06], [.965, .115], [.925, .17], [.875, .225], [.81, .280], [.735, .322], [.665, .346]]) R.push([crown(k, y)]);
+    R.push([crown(.64, .353), s], [crown(.615, .358), c], [crown(.44, .374)], [crown(.2, .386)], [crown(0, .388)]);
     M.rows(R, n, true);
   } },
   /* turquoise swimming goggles pushed up on the forehead, the strap round the back of the head under the ears */
@@ -180,9 +180,9 @@ export const PIECES = {
       M.rows([[row(0, -.004), dark(c, .8)], [row(-1, .002), c], [row(-.12, .010), dark(c, 1.25)], [row(.12, .010), c], [row(1, .002), dark(c, .8)], [row(0, -.004)]], k, false, .15); };
     leaf(-.03, .03, -.012, 122 * D, .165, .027, .0, '#657f33'); leaf(.02, .03, -.014, 68 * D, .135, .024, .0, '#516d29'); leaf(.03, -.02, -.012, -14 * D, .160, .027, -.015, '#657f33'); leaf(.01, -.04, -.014, -56 * D, .165, .027, -.025, '#516d29'); leaf(-.03, -.02, -.018, 182 * D, .06, .015, -.02, '#657f33');
     const puff = (x, y, z, r, k) => { const G = new THREE.IcosahedronGeometry(1, M.light ? 2 : 5), p = G.attributes.position, m = new Map(); let i = k; // every small bump of the blossom has its own height and shade
-      r *= 1.46; const hs = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)), key = q.toArray().map(v => v.toFixed(3)).join(); let h = m.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; m.set(key, h); } hs.push(h); q.multiplyScalar(r * (.86 + .28 * h)); p.setXYZ(j, q.x, q.y, q.z); }
-      const nn = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)).normalize(); nn.push(q.x, q.y, q.z); } G.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
-      const a = new THREE.Color('#dd8a07'), b = new THREE.Color('#ffca28'); M.geo(G, new THREE.Matrix4().setPosition(P(x, y, z)), j => a.clone().lerp(b, .25 + .75 * hs[j])); };
+      r *= 1.46; const hs = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)), key = q.toArray().map(v => v.toFixed(3)).join(); let h = m.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; m.set(key, h); } hs.push(h); q.multiplyScalar(r * (.80 + .36 * h)); p.setXYZ(j, q.x, q.y, q.z); }
+      G.computeVertexNormals(); const fn = G.attributes.normal, nn = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)).normalize().multiplyScalar(.55).add(V(fn.getX(j), fn.getY(j), fn.getZ(j)).multiplyScalar(.45)).normalize(); nn.push(q.x, q.y, q.z); } G.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
+      const a = new THREE.Color('#c87404'), b = new THREE.Color('#ffc922'); M.geo(G, new THREE.Matrix4().setPosition(P(x, y, z)), j => a.clone().lerp(b, .15 + .85 * Math.sqrt(hs[j]))); };
     puff(-.030, .034, .024, .042, 7); puff(.036, .022, .022, .032, 19); puff(.006, -.036, .024, .038, 31); puff(.030, -.078, .012, .020, 43);
   } },
   /* yellow neckerchief: rolled in front with a knot and two short ends, a triangle on the back */
@@ -201,23 +201,35 @@ export const PIECES = {
   } },
   /* red beret, pulled down to the left, with a small stalk */
   maggie: { bone: 'head', spot: 'head', make(M) {
-    const f = F('maggie'), c = '#bb2a22', d = '#8c1914', n = M.light ? 30 : 48, side = a => Math.cos((a - 118) * D);
-    const S = (k, y, dr = 0) => u => { const a = u * 360, m = side(a), r = (.312 + .046 * m) * k; return f.p(a, Math.max(r, y < .11 ? f.r(a, clamp(y, -.05, .12)) + .016 : 0), y - (.046 * m + .008) * dr + .004 * dr * Math.sin(a * 5 * D)); };
+    const f = F('maggie'), c = '#bb2a22', d = '#8c1914', n = M.light ? 30 : 64, side = a => Math.cos((a - 118) * D);
+    const S = (k, y, dr = 0) => u => { const a = u * 360, m = side(a), r = (.312 + .046 * m) * k; return f.p(a, Math.max(r, y < .11 ? f.r(a, clamp(y, -.05, .12)) + .016 : 0), y - (.046 * m + .008) * dr + .004 * dr * Math.sin(a * 5 * D) + (M.light ? 0 : .017) * (Math.sqrt(Math.abs(Math.sin((a + 9 * Math.sin(a * D)) * 4.5 * D))) - .75) * soft(.10, .50, k) * (1 - soft(.95, 1.14, k))); };
     const B = (o, y) => u => { const a = u * 360; return f.p(a, f.r(a, 0) + o, y); };
-    M.rows([[B(-.004, -.012), d], [B(.016, -.012)], [B(.020, .004)], [S(.95, .010, 1), c], [S(1.07, .022, 1)], [S(1.135, .050, 1)], [S(1.14, .084, 1)], [S(1.07, .122, .85)], [S(.92, .156, .6)], [S(.70, .182, .4)], [S(.44, .197, .2)], [S(.18, .203)], [S(0, .204)]], n, true);
+    M.rows([[B(-.004, -.012), d], [B(.016, -.012)], [B(.020, .004)], [S(.95, .008, 1), c], [S(1.09, .014, 1)], [S(1.17, .042, 1)], [S(1.19, .080, 1)], [S(1.14, .120, .88)], [S(1.02, .155, .66)], [S(.80, .186, .42)], [S(.52, .204, .2)], [S(.24, .209)], [S(0, .206)]], n, true);
     const p = f.p(0, 0, .19), q = f.p(120, .012, .235), r = f.p(120, .045, .262); M.geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p, q, r]), 6, .0125, 7), null, d); M.geo(new THREE.SphereGeometry(.0135, 8, 6), at(r), d);
   } }
 };
 
 /* ---------- the look: the same light as the skin (characters3d.js), a little weave on cloth, a shine on goggles ---------- */
+/* cloth: soft creases, uneven dye and a fine weave, all worked out in the model's own space, so they stay put when it moves */
+const CLOTH = `
+uniform mat3 normalMatrix;
+float dot3(vec3 p) { p = fract(p * .3183099 + vec3(.1, .2, .3)); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float soft3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(dot3(i), dot3(i + vec3(1, 0, 0)), f.x), mix(dot3(i + vec3(0, 1, 0)), dot3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(dot3(i + vec3(0, 0, 1)), dot3(i + vec3(1, 0, 1)), f.x), mix(dot3(i + vec3(0, 1, 1)), dot3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float weave3(vec3 p) { return .5 * soft3(p * vec3(60., 260., 60.)) + .5 * soft3(p * vec3(260., 60., 260.)); }
+`;
 let solid = null, glass = null;
 function materials() {
   if (solid) return; const look = (m, key) => {
     m.onBeforeCompile = s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vGloss;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vGloss = color.a;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vGloss;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying float vGloss;' + (key === 'glass' ? '' : CLOTH))
         .replace('#include <color_fragment>', key === 'glass' ? '#include <color_fragment>' : `diffuseColor.rgb *= vColor.rgb;
-          { vec3 q = vAt * 150.; float w = sin(q.x + sin(q.y * .7)) * sin(q.y + sin(q.z * .6)) * sin(q.z + sin(q.x * .8)); float lo = sin(vAt.x * 17. + sin(vAt.y * 13.) * 1.6) * sin(vAt.y * 15. + sin(vAt.z * 19.) * 1.4); diffuseColor.rgb *= 1. + (.050 * lo) * step(vGloss, .01); diffuseColor.rgb *= 1. + .055 * w * step(vGloss, .01) * smoothstep(1.2, .3, fwidth(q.x) + fwidth(q.y)); }`)
+          if (vGloss < .01) { float fine = smoothstep(1.4, .35, fwidth(vAt.x) * 150. + fwidth(vAt.y) * 150.);
+            diffuseColor.rgb *= 1. + .20 * (soft3(vAt * 11.) - .5) + .16 * (soft3(vAt * 34.) - .5) + .17 * fine * (weave3(vAt) - .45); }`)
+        .replace('#include <normal_fragment_maps>', key === 'glass' ? '#include <normal_fragment_maps>' : `#include <normal_fragment_maps>
+          if (vGloss < .01) { float e = .006; vec3 dent = vec3(soft3((vAt + vec3(e, 0., 0.)) * 16.), soft3((vAt + vec3(0., e, 0.)) * 16.), soft3((vAt + vec3(0., 0., e)) * 16.)) - soft3(vAt * 16.); normal = normalize(normal - normalMatrix * dent * 1.5);
+            diffuseColor.rgb *= mix(.62, 1., smoothstep(-.85, .25, dot(normal, normalize(normalMatrix * vec3(0., 1., 0.))))); /* darker underneath */ }   /* soft creases */`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.8, .24, vGloss);')
         .replace('#include <opaque_fragment>', `{ float fr = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
           outgoingLight += diffuseColor.rgb * (.05 + .05 * diffuseColor.rgb) + diffuseColor.rgb * (.14 * fr + .40 * fr * fr * fr); }
@@ -240,7 +252,7 @@ export function dyeOf(id, look) {
    look.off: 'koala' leaves what it always wears at home; so does a piece on the same place, or one that says so (alone) */
 export const MORE = {};
 let more = null;
-export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=1').then(m => Object.assign(MORE, m.PIECES))) : null;
+export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=2').then(m => Object.assign(MORE, m.PIECES))) : null;
 export function wearing(id, look) {
   const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && MORE[m[1] + '-' + m[2]]; return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
   const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));

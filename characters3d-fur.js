@@ -5,8 +5,8 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 
 /* how long the hair is, in the characters' own size (about 2 tall). The others have feathers or bare skin */
-export const HAIR = { wommy: .034, koda: .036, paddy: .028, wally: .024, roo: .020 };
-const MOST = 12, SCALE = 105;
+export const HAIR = { wommy: .025, koda: .029, paddy: .021, wally: .012, roo: .011 };
+const MOST = 12, SCALE = 150;
 const coats = new Set();
 let fine = false; // edges as soft as the rest, where the picture is drawn with several dots for each one
 /* a device that can't keep up gets fewer layers, then none: when the pictures come slowly, the coats go away for a moment. Only if that
@@ -67,7 +67,7 @@ export class Coat {
               if (uMouthB.w > .01) keep *= smoothstep(1.15, 1.45, length((vec2(vRest.x, vRest.y - uMouth.x) - vec2(0., uMouthC.z)) / (uMouthC.xy * uMouthB.w))); }
           }
           if (keep < .12) discard;
-          vec3 cp = vRest * uFS, ci = floor(cp), cf = fract(cp) - .5; float rnd = h31(ci), rr = length(cf + (vec3(rnd, fract(rnd * 7.3), fract(rnd * 13.7)) - .5) * .5);
+          vec3 cp = vRest * uFS * vec3(1., .40, 1.), ci = floor(cp), cf = fract(cp) - .5; float rnd = h31(ci), rr = length(cf + (vec3(rnd, fract(rnd * 7.3), fract(rnd * 13.7)) - .5) * .5);
           float edge = .72 * (1. - vLy / ((.45 + .6 * rnd) * keep)) - rr;
           #ifdef ALPHA_TO_COVERAGE
             float soft = clamp(edge / max(.02, length(fwidth(cp)) * .55) + .5, 0., 1.); if (soft < .04) discard;
@@ -81,7 +81,7 @@ export class Coat {
           float tipK = mix(.86, 1.14, vLy) * (.94 + .12 * rnd);`)
         .replace('#include <opaque_fragment>', 'outgoingLight *= tipK;\n#include <opaque_fragment>');
     };
-    m.customProgramCacheKey = () => 'tp-coat-2'; m.alphaToCoverage = fine; if (fine) m.defines.ALPHA_TO_COVERAGE = '';
+    m.customProgramCacheKey = () => 'tp-coat-4'; m.alphaToCoverage = fine; if (fine) m.defines.ALPHA_TO_COVERAGE = '';
     const k = this.mesh = new THREE.SkinnedMesh(g, m); k.name = C.id + '-coat'; k.bind(C.skeleton, new THREE.Matrix4()); k.frustumCulled = C.mesh.frustumCulled; k.receiveShadow = C.mesh.receiveShadow; k.raycast = () => {};
     /* as many layers as the crowd and the device allow; none where a hair would be thinner than a dot of the screen */
     const at = new THREE.Vector3(), size = new THREE.Vector2();

@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.405.0';
+import { fit, coated } from './models3d.js?v=2.406.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -46,13 +46,15 @@ class Wind {
 const GREY = '#c9ced6', INK = '#2b2f36';
 /* what the hands hold, set for each rider: the bar comes to them, not their arms to the bar. Measured on every one of the ten
    (tests/check-v23940.js): just within reach, clear of body and head. [how far ahead, how high, how far apart, and the glider's frame: half its width] */
-const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.25, 1.57, .44], maggie: [.40, 1.51, .53] };
-const FRAME = { none: [.22, .22, .42, .64], finn: [.07, .54, .37, .60], wommy: [.10, .48, .53, .70], lumi: [.22, .36, .34, .60], koki: [-.05, .27, .39, .80], koda: [.10, .48, .43, .62], paddy: [.19, .57, .45, .64], kiki: [.28, .33, .56, 1.0], roo: [.28, .33, .32, .60], wally: [.07, .45, .37, .60], maggie: [.40, .42, .47, .84] };
+const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.25, 1.57, .44], maggie: [.52, 1.50, .60] };
+const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.07, 0.54, 0.37, 0.7], wommy: [0.1, 0.48, 0.53, 0.8], lumi: [0.22, 0.36, 0.34, 0.66], koki: [-0.05, 0.27, 0.39, 0.76], koda: [0.1, 0.48, 0.43, 0.98], paddy: [0.19, 0.57, 0.45, 0.7], kiki: [0.28, 0.33, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.07, 0.45, 0.37, 0.68], maggie: [0.4, 0.42, 0.47, 0.84] };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), way = (a, b, r, n = 10) => new THREE.TubeGeometry(new THREE.LineCurve3(V3(...a), V3(...b)), 1, r, n), knob = (r, p) => new THREE.SphereGeometry(r, 12, 8).translate(...p);
 /* two places to hold on a bar that runs across: palms on it from above and behind */
 function places(o, x, y, z, r, back) {
   const h = {}; for (const [s, q] of [['L', -1], ['R', 1]]) { const g = new THREE.Group(), up = V3(-Math.sin(back), Math.cos(back), 0), al = V3(0, 0, 1); g.position.set(x, y, z * q); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(al, up, al.clone().cross(up))); g.userData.r = r; o.add(g); h[s] = g; } h.kind = back; return h;
 }
+/* where the glider's wing carries its pilot: right above the back */
+const HANG = [-.42, 2.44];
 /* o: the group the bar stands in; who: the rider's key, or none yet */
 const HOLDS = {
   motorbike(o, who, c) {
@@ -65,11 +67,19 @@ const HOLDS = {
   },
   glider(o, who, c) {
     const [x, y, z, w] = FRAME[who] || FRAME.none, L = [[way([x, y, -w], [x, y, w], .032, 12), '#c9ced6', 'metal']];
-    for (const s of [1, -1]) L.push([way([-1.13, 2.15, Math.min(w, .78) * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [-1.13, 2.15, Math.min(w, .78) * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal'], [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
+    for (const s of [1, -1]) L.push([way([HANG[0], HANG[1] - .02, w * .96 * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [HANG[0], HANG[1] - .02, w * .96 * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal'], [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
     o.add(coated(L)); return places(o, x, y, z, .044, .75);
   }
 };
 function bars(r, kind, c) { let o = null; const put = who => { if (o) { r.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } o = new THREE.Group(); r.add(o); return HOLDS[kind](o, who, c); }; put(); return put; }
+/* the pilot hangs in it: two bands round the body, four straps to one ring, one strap to the wing */
+function harness(r, who, c) {
+  const cloth = g => { g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return coated([[g, c.dark, 'cloth']]); };
+  const Y = who.bones.chest.userData.rest.y + who.bones.hips.userData.rest.y, A = who.band(Y + .10, .11, cloth), B = who.band(Math.max(.22, Y - .30), .11, cloth, 'hips'); r.updateMatrixWorld(true);
+  const inv = r.matrixWorld.clone().invert(), at = m => { const P = m.geometry.attributes.position, L = V3(0, 0, 0), R = V3(0, 0, 0), v = V3(0, 0, 0); let a = 9, b = 9; for (let i = 1; i < P.count; i += 4) { v.fromBufferAttribute(P, i).lerp(V3(P.getX(i + 1), P.getY(i + 1), P.getZ(i + 1)), .5).applyMatrix4(m.matrixWorld).applyMatrix4(inv); const l = Math.abs(v.z - .16) - v.y * .8, q = Math.abs(v.z + .16) - v.y * .8; if (l < a) { a = l; L.copy(v); } if (q < b) { b = q; R.copy(v); } } return [L, R]; };
+  const ends = [...at(A), ...at(B)], ring = V3(HANG[0], Math.min(HANG[1] - .22, Math.max(...ends.map(e => e.y)) + .34), 0), L = ends.map(e => [way(e.toArray(), ring.toArray(), .014, 7), c.dark, 'cloth']); L.push([way(ring.toArray(), [HANG[0], HANG[1], 0], .020, 8), c.dark, 'cloth'], [new THREE.TorusGeometry(.04, .012, 6, 16).translate(...ring.toArray()), '#dfe4ea', 'chrome']);
+  const m = coated(L); r.add(m); who.straps.push(m);
+}
 export const VEHICLES = {
   glider: { air: 'over', make(c) {
     const r = new THREE.Group(), wing = new THREE.Group(); r.add(wing);
@@ -81,11 +91,11 @@ export const VEHICLES = {
     for (const s of [1, -1]) { tube(F, [0, .25, .5, .75, 1].map(t => at(.5 + s * t * .5, .0)), .04, '#ffffff'); rod(F, [-.28, .02, 0], [-.42, .16, s * .72], .022, GREY); }
     rod(F, [.46, .04, 0], [-1.62, .02, 0], .032, GREY); ball(F, .06, c.dark, [.48, .04, 0]); rod(F, [-.42, .05, 0], [-.42, .52, 0], .022, GREY); ball(F, .035, c.dark, [-.42, .53, 0]);
     for (const p of [[.44, .05, 0], [-1.58, .04, 0], at(.03, .5), at(.97, .5)]) rod(F, [-.42, .52, 0], p, .007, '#8b94a1', 5);
-    fit(sail, 'glider', 'wing', c); const spars = mesh(F); wing.add(spars); fit(spars, 'glider', '', c); wing.position.set(-.72, 2.07, 0); wing.rotation.z = .20; wing.scale.set(1.12, 1.1, 1.0);
+    fit(sail, 'glider', 'wing', c); const spars = mesh(F); wing.add(spars); fit(spars, 'glider', '', c); { const [far, up, wide] = c.small ? [.12, .42, 1.22] : [.50, .10, 1.42]; /* seen from high up in a race: further back, nose up, so the pilot shows */ wing.position.set(HANG[0] + far * Math.cos(up), HANG[1] - .06 + far * Math.sin(up), 0); wing.rotation.z = up; wing.scale.set(1.18, 1.1, wide); }
     const holds = bars(r, 'glider', c);
     const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
     // light strings of air off the two wing tips
-    return { root: r, fly: .55, holds, seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .16, lean: 0 }, update({ dt, t, v, calm }) {
+    return { root: r, fly: .55, holds, harness: who => harness(r, who, c), seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .16, lean: 0 }, update({ dt, t, v, calm }) {
       const k = clamp(Math.abs(v) / 6, 0, 1); w.o.visible = !calm; if (!calm) w.update(dt, v);
       sail.scale.y = 1 + (calm ? 0 : Math.sin(t * 9) * .05 * (.4 + k)); r.rotation.x = calm ? 0 : Math.sin(t * 1.3) * .05; r.position.y = calm ? 0 : Math.sin(t * 1.9) * .06; } };
   } },
@@ -99,7 +109,7 @@ export const VEHICLES = {
     for (const [x, q] of [[1.12, .1], [-1.06, -.2]]) P(L, new THREE.TorusGeometry(.56, .1, 8, 20, 1.9), c.main, [x, .46, 0], [0, 0, .62 + q], [1, 1, 1.5]);
     P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, .325], [0, .1, 0], [1.2, .7, .3]); P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, -.325], [0, .1, 0], [1.2, .7, .3]);
     const body = fit(mesh(L), 'motorbike', 'body', c), glass = fit(mesh([]), 'motorbike', 'glass', c); r.add(body, glass); const f = fit(wheel(.48, .27, c.trim), 'motorbike', 'wf', c), b = fit(wheel(.48, .31, c.trim), 'motorbike', 'wf', c); f.position.set(1.12, .48, 0); b.position.set(-1.06, .48, 0); r.add(f, b);
-    return { root: r, wheels: [f, b], wr: .48, holds: bars(r, 'motorbike', c), seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .16, lean: -.16 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
+    return { root: r, wheels: [f, b], wr: .48, holds: bars(r, 'motorbike', c), tails: { finn: [1.3, 0, 0, .45, 0], koki: 1.0, paddy: .55, roo: .38, wally: .45, maggie: .45, lumi: .5 }, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .16, lean: -.16 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
   } },
   skateboard: { make(c) {
     const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2.2), 0, 1)) + .001;
@@ -140,6 +150,6 @@ export function helm(key, cy, wear) {
 /* put a character on it. who: a Character; car: null, or how the race turns drivers to the screen */
 export function mount(V, who) {
   const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / (h.head.top - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
-  who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? 0 : s.pose === 'fly' ? -.95 * k : -.32, 0);
-  g.position.set(...s.at); g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); return { g, spin };
+  if (V.holds && !s.stand && s.pose !== 'fly') s.lean = -.16 - (h.id === 'maggie' ? .20 : h.id === 'kiki' ? .08 : 0); who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? 0 : s.pose === 'fly' ? -.95 * k : -.32, 0);
+  g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); who.aside = V.tails && V.tails[who.id] || null; if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
 }
