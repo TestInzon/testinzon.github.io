@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.475.0] — 2026-12-26 AEDT — The big clock stands in the middle of the page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). Found while playing the version before on Test. **Files:** timer.js, tests/timer.mjs. No Firebase change.
+
+- **Before:** on a computer the clock stood in the middle between what is written left and right of it, so a long passage name pushed it off to the right.
+- **Now:** in the middle of the page, with a bar as long on the left as on the right. tests/timer.mjs measures it in every timed moment.
+
 ## 🚀 [2.474.0] — 2026-12-26 AEDT — All seven tracks have depth: haze, drifting cloud shadows, tree shadows and a soft background
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("introduce blur, fog, and shadows to create depth. goes for all maps and scenes"). **Files:** race-air.js (new), race-world.js, race-road.js, race-works.js, race-fly.js, race3d.js, assets/tracks/*, tests/check-v24650-depth.js (new), tests/check-v22900.js. No Firebase change.

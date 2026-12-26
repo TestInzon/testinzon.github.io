@@ -83,7 +83,8 @@
     if (!el || !o || el.hidden) return;
     laid = performance.now();
     var q = top(), H = window.innerHeight, small = doc().classList.contains("kb-open") || H < 430, gap = q.R - q.L, at, x0, x1, y, h, s = el.style;
-    if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .28, q.B / 2 - h * .42); }
+    if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; var half = Math.min(q.W / 2 - x0, x1 - q.W / 2); if (half >= 170){ x0 = q.W / 2 - half; x1 = q.W / 2 + half; }   // in the middle of the page, unless what stands beside it leaves too little
+      h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .28, q.B / 2 - h * .42); }
     else if (small){ at = "slim"; h = gap >= 104 ? 38 : 34; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
     else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .17 + 4; }
     el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
