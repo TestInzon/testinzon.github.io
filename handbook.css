@@ -16,8 +16,8 @@
 .hb-card:not(#hb#hb#hb) button.hb-back{ display:none; }
 .hb-card .tp-ic{ margin:0; }
 .hb-body{ flex:1; min-height:0; display:flex; }
-.hb-nav{ flex:none; width:272px; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; padding:12px; border-right:1px solid var(--line); }
-.hb-nav:not(#hb#hb#hb) button{ display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:6px 12px 6px 8px; border:0; border-radius:12px; background:none; color:var(--mid); font-size:.98rem; font-weight:500; line-height:1.25; text-align:left; }
+.hb-nav{ display:flex; flex-direction:column; gap:4px; flex:none; width:272px; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; padding:12px; border-right:1px solid var(--line); }
+.hb-nav:not(#hb#hb#hb) button{ display:flex; flex:none; align-items:center; gap:12px; width:100%; min-height:48px; padding:6px 12px 6px 8px; border:0; border-radius:12px; background:none; color:var(--mid); font-size:.98rem; font-weight:500; line-height:1.25; text-align:left; }
 .hb-nav button > .hb-name{ flex:1; } .hb-nav button > .tp-ic-right{ order:1; }
 .hb-nav button > .tp-ic-right{ display:none; }
 .hb-nav:not(#hb#hb#hb) button[aria-current]{ background:var(--go); color:var(--on-accent, #fff); font-weight:700; }
@@ -103,7 +103,7 @@
   .hb-head{ min-height:60px; padding:0 10px 0 64px; } .on-part .hb-head{ padding-left:10px; }
   .on-part .hb-card:not(#hb#hb#hb) button.hb-back{ display:flex; }
   .on-part .hb-t1{ display:none; } .on-part .hb-t2{ display:block; }
-  .hb-nav{ width:100%; border:0; padding:8px 12px 24px; } .on-part .hb-nav, .hb-sheet:not(.on-part):not(.is-waiting) .hb-page{ display:none; }
+  .hb-nav{ width:100%; border:0; gap:0; padding:8px 12px 24px; } .on-part .hb-nav, .hb-sheet:not(.on-part):not(.is-waiting) .hb-page{ display:none; }
   .hb-nav:not(#hb#hb#hb) button{ min-height:60px; font-size:1.06rem; font-weight:600; color:inherit; border-radius:0; border-bottom:1px solid var(--line); } .hb-nav:not(#hb#hb#hb) button:last-child{ border-bottom:0; }
   .hb-nav button > .tp-ic-right{ display:block; width:18px; height:18px; color:var(--mid); }
   .hb-part{ padding:18px 20px 32px; } .hb-part > .hb-h{ display:none; }

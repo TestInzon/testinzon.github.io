@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.502.0] — 2026-12-26 AEDT — Nothing that opens over Impostor is white any more
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with a picture: "when pressing "how to play" in the invite link sent for Impostor, I am flashbanged by a light themed Handbook while Impostor was such a dark screen (not good)". **Files:** impostor.html, app-common.js, game-surface.css, handbook.css, tests/night.mjs, tests/check-v2-night.js, tests/alike.mjs. No Firebase change.
+
+- 🌙 Impostor's page is dark from its first picture on, in both settings. A player's own choice picks the hour: light is the evening, dark is midnight.
+- 🪟 Every window over it wears the night blue: Handbook, photo, bell, menu, friends, change of character, host menu, "Still here?", "Leave your other lobby?", sound, tips and short messages. A new window does by itself, because the colours stand on the page.
+- 📖 On every other page the Handbook looks as before. Its colours are the page's.
+- ↕️ Rows in the Handbook's list no longer touch: the same small gap as in the menu on the left.
+- **Checks:** tests/night.mjs opens every window in both settings, English and Korean, computer and phone width, and measures the drawn picture: no bright ground, no bright moment while opening, words at least 4.5 to 1.
+
 ## 🐛 [2.501.0] — 2026-12-27 AEDT — Impostor's places stay when somebody is removed
 
 - 🐛 When somebody joined Impostor's lobby and was removed, the seven places, the

@@ -63,6 +63,8 @@ const sizes = LOW => { const name = e => (e.id ? "#" + e.id : e.tagName.toLowerC
   if (document.body.classList.contains("game-page")) for (const s of [".sd-sheet", ".peek-card", ".player-menu", ".lv3-pop", ".lv3-botmenu"]) for (const e of document.querySelectorAll(s)) show(e, (r, c) => ink.push([name(e).slice(0, 40), c.borderTopWidth, c.borderTopColor]));
   return { n, low, close, ink }; };
 
+// a game that plays by night gives the shared windows its own colours (tests/night.mjs measures those); shape, size and letters stay the same
+const HUES = /^(backgroundColor|borderTopColor|color|boxShadow)$/, NIGHT = new Set(fs.readdirSync(root).filter(f => f.endsWith(".html") && fs.readFileSync(path.join(root, f), "utf8").includes('setAttribute("data-night"')));
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(showdown|index|emailed)/.test(f)); let held = 0, buttons = 0, closers = 0;
 for (const [w, h, lang, theme] of [[390, 844, "en", "light"], [1280, 800, "ko", "dark"]]){
   const all = new Map(), one = async f => { const ctx = await b.createBrowserContext(); try { const p = await ctx.newPage(), phone = w < 800; await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
@@ -77,7 +79,7 @@ for (const [w, h, lang, theme] of [[390, 844, "en", "light"], [1280, 800, "ko", 
     } finally { await ctx.close(); } };
   for (let i = 0; i < pages.length; i += 4) await Promise.all(pages.slice(i, i + 4).map(one));
   for (const [n, by] of all){ const keys = new Set([...by.values()].flatMap(Object.keys)); for (const k of keys){ const at = [...by].filter(([, g]) => g[k]); if (at.length < 3) continue;
-      for (const p of new Set(at.flatMap(([, g]) => Object.keys(g[k])))){ const c = new Map(); at.forEach(([f, g]) => { const v = g[k][p] ?? "none"; c.set(v, [...(c.get(v) || []), f]); }); held++; if (c.size < 2) continue; const most = [...c].sort((x, y) => y[1].length - x[1].length)[0];
+      for (const p of new Set(at.flatMap(([, g]) => Object.keys(g[k])))){ const c = new Map(); at.forEach(([f, g]) => { if (HUES.test(p) && NIGHT.has(f)) return; const v = g[k][p] ?? "none"; c.set(v, [...(c.get(v) || []), f]); }); held++; if (c.size < 2) continue; const most = [...c].sort((x, y) => y[1].length - x[1].length)[0];
         for (const [v, f] of c) if (v !== most[0]) fault(`${n}: ${k} has ${p.replace(/[A-Z]/g, m => "-" + m.toLowerCase())} ${v}, on the other pages ${most[0]}`, `${f.join(", ")} at ${w}px`); } } }
 }
 await b.close(); srv.close();

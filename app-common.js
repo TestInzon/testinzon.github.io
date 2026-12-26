@@ -5668,8 +5668,10 @@ function themeResolved(pref){
 }
 function themeApply(){
   const resolved = themeResolved();
-  if (resolved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-  else document.documentElement.removeAttribute("data-theme");
+  const page = document.documentElement, night = !!(page.getAttribute && page.getAttribute("data-night")); // a game that plays by night is always dark: the choice picks its hour
+  if (night) page.setAttribute("data-night", resolved === "dark" ? "midnight" : "evening");
+  if (resolved === "dark" || night) page.setAttribute("data-theme", "dark");
+  else page.removeAttribute("data-theme");
   themeSyncControls();
   return resolved;
 }
