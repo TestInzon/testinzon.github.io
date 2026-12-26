@@ -34,8 +34,8 @@ const holds = (text, words) => words.filter(w => /[가-힣]/.test(w) ? text.repl
 check("no line holds a word from the list", all.every(([, l]) => !holds(l.join(" "), forms).length), all.map(([k, l]) => [k, holds(l.join(" "), forms)]).filter(x => x[1].length).map(x => x.join(": ")).join("; "));
 check("lines are short enough for a phone", all.every(([, l]) => l[0].length <= 95 && l[1].length <= 60));
 check("no line is unkind, swears, or takes the faith lightly", all.every(([, l]) => !/\b(stupid|idiot|dumb|loser|shut up|hate|god|jesus|lord|pray|hell|damn|liar)\b|바보|멍청|닥쳐|하나님|예수|주님|기도|거짓말쟁이/i.test(l.join(" "))));
-const roles = talk.split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => /impImpostorIds\(deal\)|deal\.(word|impostor)/.test(l)), a = talk.indexOf("function think("), b = talk.indexOf("\n}", a), at = n => talk.split("\n").slice(0, n - 1).join("\n").length;
-check("the word and the parts are read in one place only, think()", a > 0 && roles.length > 0 && roles.every(([n]) => at(n) > a && at(n) < b), roles.map(x => x[0]).join());
+const roles = talk.split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => /impImpostorIds\(deal\)|deal\.(word|impostor|guardian|watchman|known)/.test(l)), a = talk.indexOf("function think("), b = talk.indexOf("\n}", a), c = talk.indexOf("function nights("), d = talk.indexOf("\n}", c), at = n => talk.split("\n").slice(0, n - 1).join("\n").length;
+check("the word and the parts are read in two places only, nights() and think()", a > 0 && roles.length > 0 && roles.every(([n]) => at(n) > a && at(n) < b || at(n) > c && at(n) < d), roles.map(x => x[0]).join());
 check("a room is told of a bot's typing only where people's typing shows too", /\["vote", "night", "steal"\]\.indexOf\(phaseOf\(impState\.room\)\) === -1/.test(talk));
 
 // ── Understanding ──
@@ -54,15 +54,17 @@ const sorts = {}, sort = (g, wolf, k) => { const t = sorts[g] || (sorts[g] = [{}
 let leaked = [], twice = 0, most = 0, mostSoft = 0, wrongMouth = 0, votes = 0, agreed = 0, answeredHuman = [0, 0], empty = 0, shows = [];
 const byPhase = {}; lines.forEach(l => { (byPhase[l.phase] = byPhase[l.phase] || []).push(l); });
 const chatter = byPhase.debate.concat(byPhase.debate, byPhase.lobby || []).filter(l => !/letters|글자|shines|빛난|거룩|holy|하늘에|in the sky|첫 빛|first light/i.test(l.text));
+let PARTS = null; G.impPartsOf = () => PARTS || {};
 function game(i){
   kept = {}; queue = []; now += 1e7;
   const nb = 2 + Math.floor(R() * 4), np = Math.max(1, Math.min(4, i % 3 === 0 ? 1 : 1 + Math.floor(R() * 4))), bots = shuffle(BOTS).slice(0, nb), people = shuffle(PEOPLE).slice(0, Math.max(np, 4 - nb)), ids = shuffle(bots.concat(people)), count = ids.length >= 7 ? 2 : 1;
   const cat = G.impCategoryById(G.IMPOSTOR_BANK, pick(G.IMPOSTOR_BANK.categories).id), word = pick(cat.words), wolves = shuffle(ids).slice(0, count), players = {};
   ids.forEach((id, k) => { players[id] = { name: id, joinedAt: k + 1, isBot: bots.includes(id), difficulty: bots.includes(id) ? pick(LV) : undefined }; });
   const imp = { phase: "clues", day: 1, days: count > 1 ? 3 : 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues: {} };
-  const room = { status: "playing", round: i + 1, hostId: people[0], players, imp }, deal = { round: i + 1, word: word.w, impostorIds: wolves, impostorId: wolves[0] };
+  const room = { status: "playing", round: i + 1, hostId: people[0], players, imp }, deal = { round: i + 1, word: word.w, impostorIds: wolves, impostorId: wolves[0] }, civ = ids.filter(x => !wolves.includes(x)); if (i % 2 && ids.length > 3){ deal.guardianId = civ[0]; if (ids.length > 6) deal.watchmanId = civ[1]; }
   Object.assign(G.state, { room, code: "TEST", playerId: people[0], deal, botBrains: {}, roomRef: { child: () => ({ set: () => { shows.push(now); return { catch(){} }; } }) } });
   G.LANG = R() < 0.5 ? "en" : "ko";
+  PARTS = i % 2 && ids.length > 3 ? { guardian: true, watchman: ids.length > 6 } : null;   // half of the debates with the Guardian and the Watchman
   const isWolf = id => wolves.includes(id), log = [], saidKeys = {}; let phase = "clues", waiting = null;
   G.say(m => { m.at = now; log.push(m); const l = LINES[m.key], w = isWolf(m.from), kind = m.key.split(".")[2];
     if (!l) return; if (saidKeys[m.key]) twice++; saidKeys[m.key] = 1;

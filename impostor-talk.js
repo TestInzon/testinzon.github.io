@@ -14,8 +14,13 @@
    word (they carry only names and clues everybody has seen). tests/talk.mjs plays thousands of
    debates and compares the two roles; tests/check-v2-bot-talk.js reads this file for it.
 
-   A new moment of a round (a trial, another night role) goes into QUIET with a "later" and a "help"
-   line of its own; until then bots say nothing in it. A new role stays inside think().
+   A new moment of a round goes into QUIET with a "later" and a "help" line of its own; until then
+   bots say nothing in it. A new role stays inside think().
+
+   THE GUARDIAN AND THE WATCHMAN. Asked about a role, every bot has the same words and the same luck.
+   Now and then one tells: the real Guardian, the real Watchman, or an impostor with a made-up part
+   (cover). A civilian never claims one. An impostor's cover is as rare as a real part is among the
+   others, so whoever claims, denies or keeps still is an impostor no more often than anybody else.
 
    Bots never crowd people out: one or two answer, at most FLOOD lines a debate, none in talk
    between friends, none twice in a round. Asked whether it is a bot, a bot says yes.           */
@@ -24,7 +29,8 @@
 /* TUNABLE */
 var FLOOD = 14, MINE = 5, WINDOW_MS = 20000;            /* lines by all bots in one debate; by one bot of its own accord (4 more when it is named); how long a line counts as "just now" */
 var THINK = [900, 2300], PER_LETTER = 36, TYPE_TOP = 3600, APART = 1500;
-var QUIET = { clues: "Clues", reveal: "Clues", vote: "Vote", steal: "Steal", night: "Night" }, SOFT = 4;   /* moments in which a bot only answers whoever speaks to it, and how many lines all bots have in one of them */
+var QUIET = { clues: "Clues", reveal: "Clues", vote: "Vote", steal: "Steal", night: "Night", stand: "Stand", decide: "Stand" }, SOFT = 4;   /* moments in which a bot only answers whoever speaks to it, and how many lines all bots have in one of them */
+var TELLS = 0.3, STAND_TELLS = 0.5, SEES_BAD = 1.55;       /* how often whoever has a part, real or made up, is ready to tell: on a day, on the stand; how often a made-up night finds an impostor after the first one, against pure chance: the Watchman's bot does so 45 times in 100, chance 29 (check-v2-bot-roles.js) */
 var OPEN = [3000, 15000];                               /* the first word of a debate, by a bot of its own accord */
 
 /* ── The lines ── kind: { any, easy, medium, hard }, each [English, Korean].
@@ -273,7 +279,67 @@ var LINES = {
   helpNight: { any: [["just wait for the morning, then come new clues", "아침까지 기다리면 돼요. 그다음에 새 단서를 써요"]] },
   called: { any: [["yes? I'm here", "네? 저 여기 있어요"], ["yes, {name}?", "네, {name}님?"], ["mm? what is it?", "음? 왜요?"]] },
   lost: { any: [["sorry, I didn't get that one. I only know this game", "죄송해요, 잘 못 알아들었어요. 저는 이 게임밖에 몰라요"], ["hm, I don't know what to say to that", "음, 그건 뭐라고 해야 할지 모르겠어요"], ["I'm only good at clues, sorry", "저는 단서밖에 몰라요, 죄송해요"]] },
+  /* the Guardian and the Watchman */
+  partHush: {
+    any: [["I'm not answering that, the impostors read along", "그건 말 안 할래요. 임포스터도 보고 있잖아요"], ["whoever it is, they should keep quiet", "누구든 조용히 있는 게 좋아요"], ["nice try, {name}", "안 속아요, {name}님"], ["let's leave the roles out and talk about the clues", "역할 얘기는 빼고 단서 얘기해요"], ["you'll find out when the round is over", "판이 끝나면 알게 될 거예요"], ["why, who's asking?", "왜요, 누가 궁금해해요?"]],
+    easy: [["it's a secret!", "비밀이에요!"], ["I'd get in trouble if I told", "말하면 혼날 것 같아요"]],
+    medium: [["I'd rather not talk about roles", "역할 얘기는 안 할게요"], ["ask me about my clue instead", "그거 말고 제 단서를 물어봐 주세요"]],
+    hard: [["say yes and they come tonight, say no and they learn something", "맞다고 하면 오늘 밤 노릴 거고, 아니라고 해도 힌트가 되잖아요"], ["that question helps only one side, {name}", "그 질문은 한쪽에만 도움이 돼요, {name}님"]]
+  },
+  claimGuard: {
+    any: [["all right, I'm the Guardian. now you know", "좋아요, 저 수호자예요. 이제 아셨죠"], ["yes, I'm the Guardian. keep me in, please", "네, 제가 수호자예요. 저 남겨 주세요"], ["I'm the Guardian, and that's all I'll say", "저 수호자예요. 더는 말 안 할게요"]],
+    easy: [["okay okay, it's me, I'm the Guardian!", "네네, 저예요, 수호자!"]], hard: [["the Guardian. me. use it well", "수호자는 저예요. 잘 생각해 주세요"]]
+  },
+  claimWatch: {
+    any: [["I'm the Watchman. I'll tell you more when I've seen more", "제가 파수꾼이에요. 더 보고 나서 말할게요"], ["yes, I'm the Watchman. nothing to tell yet", "네, 저 파수꾼이에요. 아직 말할 건 없어요"], ["the Watchman, that's me", "파수꾼, 저예요"]]
+  },
+  foundBad: {
+    any: [["I'm the Watchman. I saw {name}, and {name} is an impostor", "저 파수꾼이에요. {name}님을 봤는데 임포스터예요"], ["listen, I'm the Watchman: it's {name}", "잠깐만요, 저 파수꾼인데 {name}님이에요"], ["I looked at {name} in the night. impostor", "밤에 {name}님을 봤어요. 임포스터였어요"]],
+    easy: [["guys, I'm the Watchman and {name} is one of them!", "여러분, 저 파수꾼인데 {name}님이 임포스터예요!"]], hard: [["Watchman here. {name} is an impostor, vote as you see fit", "파수꾼입니다. {name}님이 임포스터예요. 투표는 알아서 하세요"]]
+  },
+  foundGood: {
+    any: [["I'm the Watchman. {name} is clean", "저 파수꾼이에요. {name}님은 아니에요"], ["I'm the Watchman, and {name} is one of us", "제가 파수꾼인데 {name}님은 우리 편이에요"], ["I looked at {name} in the night. not an impostor", "밤에 {name}님을 봤어요. 임포스터 아니에요"]],
+    easy: [["I'm the Watchman and {name} is okay!", "저 파수꾼인데 {name}님은 괜찮아요!"]], hard: [["Watchman here. leave {name} be, look elsewhere", "파수꾼입니다. {name}님 말고 다른 쪽을 보세요"]]
+  },
+  toldYou: { any: [["I've told you what I am, that hasn't changed", "제가 누군지는 말했잖아요. 그대로예요"], ["same as before", "아까 말한 그대로예요"], ["I said it once, that's enough", "한 번 말했으면 됐죠"], ["you know that already, {name}", "이미 아시잖아요, {name}님"], ["still the same answer", "대답은 똑같아요"]] },
+  savedMe: {
+    any: [["I wish I knew. thank you, whoever you are!", "저도 궁금해요. 누군지 몰라도 고마워요!"], ["no idea, but I owe them one", "모르겠어요. 그래도 신세 졌네요"], ["nobody told me, and that's better so", "아무도 말 안 해 줬어요. 그게 낫죠"]],
+    easy: [["I don't know, I slept through it all!", "몰라요, 저는 쿨쿨 잤어요!"]], medium: [["the Guardian, that's all I know", "수호자요. 그것밖에 몰라요"]], hard: [["if I knew, I wouldn't say", "알아도 말 안 하죠"]]
+  },
+  savedThem: { any: [["only the Guardian knows that", "그건 수호자만 알아요"], ["whoever it was, well done", "누군지 몰라도 잘했어요"], ["let's not dig, the impostors want to know too", "캐묻지 말아요. 임포스터도 궁금할 거예요"], ["I'm just glad {name} is still here", "{name}님이 남아 있어서 다행이에요"]] },
+  sawNone: { any: [["if the Watchman's here, they'll say so when it counts", "파수꾼이 있으면 때가 되면 말하겠죠"], ["don't rush the Watchman, they'd be taken tonight", "파수꾼을 재촉하지 마요. 오늘 밤에 노려요"], ["I'd wait for a good moment too", "저라도 때를 기다릴 거예요"], ["let them choose their own time", "언제 말할지는 스스로 정하게 둬요"], ["maybe they saw nothing useful yet", "아직 쓸 만한 걸 못 봤을 수도 있죠"], ["until then we have the clues", "그때까지는 단서가 있잖아요"]], easy: [["I'd love to know as well!", "저도 진짜 궁금해요!"]], hard: [["silence says something too", "말이 없는 것도 단서예요"]] },
+  pleaded: { any: [["let's hope the Guardian reads this", "수호자가 이걸 보면 좋겠네요"], ["the Guardian decides that alone", "그건 수호자가 혼자 정하는 거예요"], ["we'll know in the morning", "아침이 되면 알겠죠"]] },
+  claimOkay: { any: [["if that's true, it helps a lot", "그게 진짜면 큰 도움이 돼요"], ["thank you for telling us, {name}", "말해 줘서 고마워요, {name}님"], ["then I'll go by what {name} says", "그럼 {name}님 말대로 볼게요"]], easy: [["wow, really?", "와, 진짜요?"]] },
+  claimDoubt: { any: [["anyone could say that, {name}", "그런 말은 누구나 할 수 있어요, {name}님"], ["an impostor would claim that too", "임포스터도 그렇게 말할걸요"], ["maybe. I'd like to see it hold until tomorrow", "글쎄요. 내일까지 맞는지 봐야죠"]], hard: [["convenient, right before a vote", "투표 직전이라 참 편리하네요"]] },
+  claimTwo: { any: [["two people say that now. one of them is lying", "이제 두 명이 그렇게 말해요. 한 명은 거짓말이네요"], ["there's only one of those. so who's lying?", "그 역할은 한 명뿐이에요. 그럼 누가 거짓말하죠?"]] },
+  wasWrong: { any: [["{name} told us it was {other}, and it wasn't", "{name}님이 {other}님이라고 했는데 아니었잖아요"], ["remember who pointed at {other}? {name} did", "{other}님을 지목한 사람 기억나요? {name}님이었어요"], ["I can't forget what {name} said about {other}", "{name}님이 {other}님에 대해 한 말을 못 잊겠어요"]] },
+  wasRight: { any: [["{name} was right about {other}, I trust that", "{name}님이 {other}님은 맞혔잖아요. 전 믿어요"], ["{name} saw it coming with {other}", "{other}님 일은 {name}님 말이 맞았어요"]] },
+  sureOf: { any: [["not {name}. somebody saved them for a reason", "{name}님은 아니에요. 괜히 살려 준 게 아니죠"], ["the impostors went after {name}, so {name} isn't one", "임포스터가 {name}님을 노렸으니까 {name}님은 아니에요"]] },
+  helpNightRoles: { any: [["the impostors choose somebody at night, and the Guardian may save them. in the morning we see", "밤에 임포스터가 한 명을 노리고, 수호자가 살릴 수 있어요. 아침에 알게 돼요"]] },
+  /* on the stand: the accused speaks, then everybody chooses */
+  standClue: { any: [["my clue was “{mine}”. hold it next to the word and you'll see", "제 단서는 “{mine}”였어요. 단어 옆에 놓고 보세요"], ["“{mine}”. read it again, that's all I ask", "“{mine}”. 한 번만 다시 봐 주세요"]], easy: [["but “{mine}” was a good clue, wasn't it?", "그런데 “{mine}”는 좋은 단서였잖아요?"]] },
+  standPlain: {
+    any: [["it isn't me. send me away and tomorrow you're one fewer", "저 아니에요. 저를 보내면 내일은 한 명 줄어요"], ["please think once more, I'm on your side", "한 번만 더 생각해 주세요. 저 여러분 편이에요"], ["you're about to make a mistake", "지금 실수하시는 거예요"]],
+    easy: [["no no no, it really isn't me!", "아니아니, 진짜 저 아니에요!"]], medium: [["I know how it looks, but it isn't me", "그렇게 보이는 건 알지만 저 아니에요"]], hard: [["ask yourselves who wanted me up here", "누가 저를 여기 세우고 싶어 했는지 생각해 보세요"]]
+  },
+  standBack: { any: [["look at {name} instead", "저 말고 {name}님을 보세요"], ["I'd have put {name} up here", "저라면 {name}님을 세웠을 거예요"], ["when I'm gone, ask {name} about “{clue}”", "제가 가고 나면 {name}님한테 “{clue}”를 물어보세요"]] },
+  standBye: { any: [["choose well, everyone", "다들 잘 골라 주세요"], ["thanks for hearing me out", "들어 줘서 고마워요"], ["that's all I have to say", "제 얘기는 여기까지예요"]] },
+  laterStand: { any: [["shh, let them speak", "쉿, 말하게 해 줘요"], ["let's hear it out first", "먼저 끝까지 들어 봐요"], ["wait, they only have a few seconds", "잠깐만요, 시간이 얼마 없어요"]] },
+  helpStand: { any: [["whoever stands there speaks first. then we all choose: send away or stay", "앞에 선 사람이 먼저 말해요. 그다음에 다 같이 보낼지 남길지 골라요"]] },
+  /* the last note, opened when its writer is out */
+  noteEye: { any: [["keep an eye on {name}", "{name}님을 잘 지켜보세요"], ["I'd have voted for {name} again", "저라면 또 {name}님에게 투표했을 거예요"], ["ask {name} about “{clue}” once more", "{name}님에게 “{clue}”를 한 번 더 물어보세요"]] },
+  noteFine: { any: [["trust {name}, I do", "{name}님을 믿으세요. 저는 믿어요"], ["leave {name} be, look at the others", "{name}님 말고 다른 분들을 보세요"]] },
+  noteBye: { any: [["good luck, everyone. find them for me", "모두 힘내세요. 저 대신 꼭 찾아 주세요"], ["it was fun. go by the clues!", "재밌었어요. 단서를 믿으세요!"], ["no hard feelings, I'll be watching", "괜찮아요, 지켜볼게요"]] },
+  noteGuard: { any: [["I was the Guardian. take care of each other now", "제가 수호자였어요. 이제 서로 잘 챙기세요"]] },
+  noteBad: { any: [["I was the Watchman. {name} is an impostor", "제가 파수꾼이었어요. {name}님이 임포스터예요"], ["the Watchman's last word: {name}", "파수꾼의 마지막 말이에요. {name}님이에요"]] },
+  noteGood: { any: [["I was the Watchman. {name} is clean", "제가 파수꾼이었어요. {name}님은 아니에요"]] },
+  /* from fewer people on no Watchman plays, and everybody can know that */
+  noWatch: { any: [["there's no Watchman in a group this small", "이 인원에는 파수꾼이 없어요"], ["no Watchman this time, we're too few", "이번엔 인원이 적어서 파수꾼이 없어요"], ["just the Guardian this round, no Watchman", "이번 판은 수호자만 있고 파수꾼은 없어요"], ["we'd need more people for a Watchman", "파수꾼이 있으려면 사람이 더 많아야 해요"]] },
   /* after the round, when everybody knows */
+  partWas: { any: [["it was {name}", "{name}님이었어요"], ["that was {name}, well hidden", "{name}님이었어요. 잘 숨었죠"], ["{name}, all along", "처음부터 {name}님이었죠"]] },
+  wasGuard: { any: [["that was me, all along", "저였어요, 처음부터요"], ["yes, I was the Guardian. it's hard to keep quiet!", "네, 제가 수호자였어요. 말 안 하기 힘들었어요!"]] },
+  wasWatch: { any: [["yes, I was the Watchman. I saw more than I said", "네, 제가 파수꾼이었어요. 본 걸 다 말하진 않았죠"], ["the Watchman, that was me", "파수꾼, 저였어요"]] },
+  wasNone: { any: [["no, I only had my clue", "아니요, 저는 단서밖에 없었어요"], ["not me, I slept every night", "저 아니에요. 매일 밤 잘 잤어요"]] },
   wasMe: { any: [["it was me, and you nearly had me", "맞아요, 저였어요. 거의 들킬 뻔했어요"], ["guilty! I was so nervous", "네, 저예요! 얼마나 떨렸는데요"]], hard: [["all part of the plan", "다 계획대로였죠"]] },
   wasntMe: { any: [["I told you it wasn't me!", "저 아니라고 했잖아요!"], ["see? innocent all along", "봤죠? 저는 처음부터 시민이었어요"]] },
   itWas: { any: [["it was {name}! I should have seen it", "{name}님이었어요! 알아챘어야 했는데"], ["{name}, all along", "처음부터 {name}님이었네요"]] },
@@ -289,19 +355,21 @@ function eachLine(fn){ Object.keys(LINES).forEach(function(k){ Object.keys(LINES
 function plan(T, h, m, rnd){
   var out = [], act = h.act, bots = T.bots.filter(function(b){ return b !== m.from; }), debate = T.phase === "debate", results = T.phase === "results";
   var may = function(p){ return rnd() < p; }, byBot = !!m.bot, busy = [];
-  var put = function(pid, kind, about, how){ if (pid && bots.indexOf(pid) !== -1 && busy.indexOf(pid) === -1){ busy.push(pid); out.push({ pid: pid, kind: kind, about: about || null, sure: rnd(), luck: rnd(), named: how === "named", from: m.from }); } };
+  var put = function(pid, kind, about, how){ if (pid && bots.indexOf(pid) !== -1 && busy.indexOf(pid) === -1){ busy.push(pid); out.push({ pid: pid, kind: kind, about: about || null, sure: rnd(), luck: rnd(), named: how === "named", from: m.from, part: h.part || "" }); } };
   /* whoever has said least speaks next, else by lot */
   var free = function(){ var l = bots.filter(function(b){ return busy.indexOf(b) === -1 && h.who.indexOf(b) === -1 && (T.spoke[b] || 0) < MINE; }); if (!l.length) return null;
     var least = Math.min.apply(null, l.map(function(b){ return T.spoke[b] || 0; })), pool = l.filter(function(b){ return (T.spoke[b] || 0) <= least + 1; }); return pool[Math.floor(rnd() * pool.length)]; };
   var one = function(kind, p, about, how){ if (may(p)) put(free(), kind, about, how); };   /* how "named": somebody waits for this answer, so it comes even when the bots have just talked a lot */
   var named = h.who.filter(function(id){ return bots.indexOf(id) !== -1; }), called = (h.named || []).filter(function(id){ return bots.indexOf(id) !== -1; }), about = h.who[0] || null;
+  var spare = function(part){ var l = (T.tell && T.tell[part] || []).filter(function(b){ return bots.indexOf(b) !== -1; }); return l.length ? l[Math.floor(rnd() * l.length)] : free(); };   /* a question to everybody: whoever is ready to tell, real or not, else by lot */
   if (byBot){   /* bots talk with each other a little: one answer to being named, never an answer to an answer */
+    if (debate && act === "claim"){ if (h.bad && named.length) put(named[0], "deny", m.from, "named"); else one(T.rivals ? "claimTwo" : "claimed", 0.45, m.from); return out; }
     if (debate && !m.answer && act === "accuse" && named.length && may(0.45)) put(named[0], "deny", m.from, "named");
     return out;
   }
   /* friends talking to each other */
   var folk = T.log.filter(function(x){ return !x.bot && m.at - x.at < 12000; }).map(function(x){ return x.from; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).length;
-  var between = h.human.length > 0 && !named.length && ["accuse", "trust", "vote", "agree", "disagree"].indexOf(act) === -1 || folk > 1 && !named.length && !called.length && ["accuse", "trust", "vote", "askwho", "askword", "help", "askbot", "tease"].indexOf(act) === -1 && !h.q;
+  var between = h.human.length > 0 && !named.length && ["accuse", "trust", "vote", "agree", "disagree"].indexOf(act) === -1 || folk > 1 && !named.length && !called.length && ["accuse", "trust", "vote", "askwho", "askword", "help", "askbot", "tease", "askpart", "asksaw", "asksaved", "claim", "plead"].indexOf(act) === -1 && !h.q;
   if (h.heavy) return out;
   if (between) return out;
   var alone = T.people <= 1, chime = alone ? 0.75 : folk > 1 ? 0.3 : 0.5;
@@ -309,7 +377,7 @@ function plan(T, h, m, rnd){
   if (QUIET[T.phase]){   /* clues, vote, night: only whoever is spoken to, one answer, and nothing about who it could be */
     var told = T.phase === "steal";   /* somebody has been caught, and everybody knows who */
     var to = named[0] || called[0] || (alone && !h.human.length && (h.q || ["greet", "howareyou", "askbot", "help", "askword"].indexOf(act) !== -1) ? free() : null);
-    var said = { accuse: named.length && !told ? "denyShort" : "later", askrole: told ? "later" : "role", askword: "word", trust: named.length && !told ? "trusted" : "later", call: "called", greet: "hello", howareyou: "howami", thanks: "welcome", sorry: "noWorry", askbot: "bot", tease: "teased", praise: "praised", help: "help" + QUIET[T.phase], bye: "bye", laugh: "", agree: "", disagree: "", ready: "", again: "" }[act];
+    var said = { accuse: named.length && !told ? "denyShort" : "later", askrole: told ? "later" : "role", askword: "word", trust: named.length && !told ? "trusted" : "later", call: "called", greet: "hello", howareyou: "howami", thanks: "welcome", sorry: "noWorry", askbot: "bot", tease: "teased", praise: "praised", help: T.phase === "night" && T.roles ? "helpNightRoles" : "help" + QUIET[T.phase], bye: "bye", laugh: "", agree: "", disagree: "", ready: "", again: "" }[act];
     if (to) put(to, said === undefined ? "later" + QUIET[T.phase] : said === "later" ? "later" + QUIET[T.phase] : said, m.from, "named");
     out = out.filter(function(s){ return s.kind; });
     return out;
@@ -332,9 +400,16 @@ function plan(T, h, m, rnd){
     else if (act === "askword"){ if (named.length || called.length) put(named[0] || called[0], "word", m.from, "named"); else one("word", 0.9, m.from, "named"); }
     else if (act === "agree"){ if (T.last && may(0.14)) put(T.last, "nod", m.from); }
     else if (act === "disagree"){ if (T.last && m.at - T.lastAt < WINDOW_MS && may(0.55)) put(T.last, "stand", m.from); }
+    else if (/^(askpart|asksaw|claim)$/.test(act) && h.part === "watch" && !T.watch){ if (named.length && act !== "claim") put(named[0], "noWatch", m.from, "named"); else if (act === "claim" || !h.who.length) one("noWatch", 1, m.from, "named"); }
+    else if (act === "askpart"){ if (named.length) named.slice(0, 2).forEach(function(b){ put(b, "part", m.from, "named"); }); else if (!h.who.length) put(spare(h.part || "guard"), "part", m.from, "named"); }
+    else if (act === "asksaw"){ if (named.length) put(named[0], "saw", m.from, "named"); else if (!h.who.length) put(spare("watch"), "saw", m.from, "named"); }
+    else if (act === "asksaved"){ var sv = T.saved || [], him = about || sv[sv.length - 1]; if (named.length && sv.indexOf(named[0]) !== -1) put(named[0], "savedMe", m.from, "named"); else if (him && sv.indexOf(him) !== -1) one("savedThem", 0.9, him, "named"); else if (named.length) put(named[0], "musing", m.from, "named"); }
+    else if (act === "claim"){ if (h.bad && named.length) put(named[0], "deny", m.from, "named"); one(T.rivals ? "claimTwo" : "claimed", 0.9, m.from, "named"); if (!T.rivals && about && h.bad) one("against", chime * 0.6, about); }
+    else if (act === "plead") one("pleaded", 0.6, m.from);
     else if (act === "unsure") one(may(0.5) ? "who" : "musing", chime * 0.55);
-    if (out.length || ["accuse", "vote", "trust", "selfdefend", "askwho", "askrole", "askclue", "why", "askword", "agree", "disagree", "unsure"].indexOf(act) !== -1) return out;
+    if (out.length || ["accuse", "vote", "trust", "selfdefend", "askwho", "askrole", "askclue", "why", "askword", "agree", "disagree", "unsure", "askpart", "asksaw", "asksaved", "claim", "plead"].indexOf(act) !== -1) return out;
   } else {
+    if (["askpart", "asksaw", "asksaved", "claim", "plead"].indexOf(act) !== -1){ if (!results || act === "claim" || act === "plead") return out; if (named.length) put(named[0], "wasPart", m.from, "named"); else if (act === "askpart" && !h.who.length){ var it = (T.was || {})[h.part || "guard"]; if (it && bots.indexOf(it) !== -1) put(it, "wasPart", m.from, "named"); else if (it) one("partWas", 1, it, "named"); } return out; }
     if (results && ["accuse", "askrole", "trust", "selfdefend"].indexOf(act) !== -1){ if (named.length) put(named[0], "after", m.from, "named"); return out; }
     if (results && act === "askwho"){ one("itWas", 0.8); return out; }
     if (results && act === "why"){ if (named.length || h.q) put(named[0] || free(), "whyVoted", m.from, named.length ? "named" : ""); return out; }
@@ -367,13 +442,21 @@ function choose(kind, level, used, rnd){
   ["any", level].forEach(function(v){ (set[v] || []).forEach(function(l, i){ var k = KEY + kind + "." + v[0] + i; if (!used[k]){ list.push(k); if (v === level) list.push(k); } }); });   /* its own voice counts double */
   return list.length ? list[Math.floor(rnd() * list.length)] : null;
 }
+/* What a bot would say of its part, if it is ready to tell. M.part: "guard", "watch" or null; M.finds: [{ id, bad }] what it saw, or says it saw. */
+function found(M){ var l = (M.finds || []).filter(function(f){ return !f.gone; }); return l.filter(function(f){ return f.bad; })[0] || l[l.length - 1] || null; }
+function tells(M, part){
+  if (!M.open || !M.part || part && part !== M.part && !M.told) return null;   /* once told, it stays with it, whatever it is asked */
+  if (M.part === "guard") return "claimGuard";
+  var f = found(M); return !f ? "claimWatch" : f.bad ? "foundBad" : "foundGood";
+}
 var TALKED = {};   /* English and Korean by key, to know whether a line needs a clue */
 eachLine(function(k, l){ TALKED[k] = l; });
 function against(id, P, luck){ return !P.clue(id) ? "Pass" : P.badVote(id) && luck < 0.35 ? "Vote" : P.loose(id) && luck < 0.7 ? "Loose" : "Odd"; }
 /* What was said may move a bot: the better it goes with its own view, the likelier. The same chances for both roles. */
 function moved(M, id, how, luck){
   if (M.target === id || how.spent) return false;   /* the same person saying it again adds nothing */
-  var p = (M.views[id] === "doubt" ? 0.45 : M.views[id] === "unsure" ? 0.22 : 0.08) + (how.reason ? 0.14 : 0) + Math.max(0, how.voices - 1) * 0.14;
+  if (how.sure) return false;
+  var p = (M.views[id] === "doubt" ? 0.45 : M.views[id] === "unsure" ? 0.22 : 0.08) + (how.claim || 0) + (how.reason ? 0.14 : 0) + Math.max(0, how.voices - 1) * 0.14;
   return luck < p * (how.bot ? 0.35 : 1) * (M.level === "easy" ? 1.3 : M.level === "hard" ? 0.8 : 1);
 }
 function turn(M, id){ if (M.target !== id){ M.second = M.target; M.target = id; } M.views[id] = "doubt"; }
@@ -383,6 +466,16 @@ function line(M, step, P, used, rnd, how){
   if (kind === "denyShort") k = (how.denied || 0) > 1 ? "denyAgain" : "deny";
   else if (kind === "deny"){ var n = how.denied || 0, back = M.target && M.target !== pid ? M.target : null, l = step.luck;
     if (n > 1) k = "denyAgain"; else if (l < 0.3) k = "deny"; else if (l < 0.55 && own) k = "denyClue"; else if (l < 0.82 && back && back !== about){ k = "denyBack"; about = back; } else k = own ? "denyAsk" : "deny"; }
+  else if (kind === "part") k = tells(M, step.part) || "partHush";
+  else if (kind === "saw") k = tells(M, "watch") || "sawNone";
+  else if (kind === "claimed") k = P.liar(about) ? "claimDoubt" : P.right(about) || step.luck < (view(about) === "fine" ? 0.75 : view(about) === "unsure" ? 0.5 : 0.25) ? "claimOkay" : "claimDoubt";
+  else if (kind === "wasPart"){ var was = P.part(pid); k = was === "guard" ? "wasGuard" : was === "watch" ? "wasWatch" : "wasNone"; }
+  else if (kind === "open" && how.tell && tells(M, "watch") === "foundBad") k = "foundBad";
+  else if (kind === "stand1") k = how.tell && tells(M, "") || (own && step.luck < 0.55 ? "standClue" : "standPlain");
+  else if (kind === "stand2"){ about = M.target && M.target !== pid ? M.target : null; k = about && step.luck < 0.65 ? "standBack" : "standBye"; }
+  else if (kind === "note"){ var told = M.part && !(M.part === "guard" && step.luck < 0.3) ? tells(Object.assign({}, M, { open: true }), "") : null;
+    k = { claimGuard: "noteGuard", foundBad: "noteBad", foundGood: "noteGood" }[told] || (M.target && step.luck < 0.6 ? "noteEye" : M.trust && step.luck < 0.8 ? "noteFine" : "noteBye"); about = k === "noteFine" ? M.trust : M.target; }
+  else if (kind === "against" && P.sure(about)) k = "sureOf";
   else if (kind === "open"){ if (step.luck < how.doubts && M.target){ about = M.target; k = "doubt" + against(about, P, step.sure); } else { about = how.fine; k = "fine"; } }
   else if (kind === "against"){ if (M.target === about) k = step.luck < 0.5 ? "sameDoubt" : "doubt" + against(about, P, step.sure); else if (moved(M, about, how, step.luck)){ turn(M, about); k = "change"; } else k = view(about) === "fine" ? "noDoubt" : view(about) === "doubt" ? "sameDoubt" : "unsureOf"; }
   else if (kind === "for") k = view(about) === "doubt" ? "noTrust" : view(about) === "fine" ? "fine" : "unsureOf";
@@ -397,21 +490,25 @@ function line(M, step, P, used, rnd, how){
   else if (kind === "praised" && (P.impostors || []).indexOf(pid) !== -1 && step.luck < 0.6) k = "fooled";
   else k = kind;
   if (/^(who|doubt|deny|sameDoubt|change|noDoubt|fine|noTrust|believe|unsure|vote|stand|nod)/.test(k) && !LINES[k]) k = "musing";
+  if (/^(found|note)(Bad|Good)$/.test(k)) about = found(M).id;
+  if (/^doubt/.test(k) && k !== "doubtYou" && P.liar(about) && step.sure < 0.6) k = "wasWrong";
   var clue = about && typeof about === "string" ? P.clue(about) : null, tries = 0, key = null, skip = {};
   while (tries++ < 12){
     key = choose(k, M.level, Object.assign({}, used, skip), rnd);
+    if (!key && /^(claim(Guard|Watch)|found(Bad|Good))$/.test(k)){ k = "toldYou"; about = step.from; clue = null; continue; }   /* everything of this kind has been said this round */
+    if (!key && (k === "sawNone" || k === "partHush") && !skip.other){ skip.other = true; k = k === "sawNone" ? "partHush" : "sawNone"; continue; }
     if (!key) return null;
     var s = TALKED[key][0] + TALKED[key][1];
     if (s.indexOf("{clue}") !== -1 && !clue || s.indexOf("{mine}") !== -1 && !own){ skip[key] = true; key = null; continue; }
     break;
   }
   if (!key) return null;
-  if (/^(doubt(?!You)|sameDoubt|change|who|voteYes|voteOther|denyBack|noTrust)/.test(k)) M.said = { id: about }; else if (/^(fine|noDoubt|believe)/.test(k)) M.said = { id: about, for: true };
+  if (/^(doubt(?!You)|sameDoubt|change|who|voteYes|voteOther|denyBack|noTrust|wasWrong|foundBad|standBack)/.test(k)) M.said = { id: about }; else if (/^(fine|noDoubt|believe)/.test(k)) M.said = { id: about, for: true };
   var p = {}, text = TALKED[key][0] + TALKED[key][1];
   if (text.indexOf("{name}") !== -1){ p.name = P.name(about); p.pid = about; }
   if (text.indexOf("{clue}") !== -1){ p.clueT = clue.t; p.clueK = clue.k || ""; }
   if (text.indexOf("{mine}") !== -1){ p.mineT = own.t; p.mineK = own.k || ""; }
-  if (text.indexOf("{other}") !== -1) p.other = P.badVote(about);
+  if (text.indexOf("{other}") !== -1) p.other = /^was(Wrong|Right)$/.test(k) ? P.name(P.liar(about) || P.right(about)) : P.badVote(about);
   return { key: key, params: p, kind: k, about: about };
 }
 /* How long a person would need: a thought, then typing it. */
@@ -431,19 +528,19 @@ if (typeof document === "undefined" || typeof RRG === "undefined") return;
 
 /* ── On the page ── the room's own names (impState, impAliveIds, ...) come from impostor.html and impostor-rounds.js. */
 eachLine(function(k, l){ RRG.strings[k] = { en: l[0], ko: l[1] }; });
-var S = { round: "", day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0, log: [], last: null, claim: null, nextAt: 0 };
+var S = { round: "", day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0, log: [], last: null, claim: null, nextAt: 0, claims: [], cover: {} };
 var rnd = Math.random;
 function phaseOf(room){ return room.status === "lobby" ? "lobby" : (room.imp || {}).phase; }
 function dayOf(room){ return impState.code + ":" + impDayKey(room); }
 function keyOf(room){ return dayOf(room) + ":" + phaseOf(room); }
-function save(){ try { sessionStorage.setItem("impTalk", JSON.stringify({ round: S.round, day: S.day, minds: S.minds, mindsOf: S.mindsOf, used: S.used, once: S.once, denied: S.denied, voices: S.voices, pushed: S.pushed, spoke: S.spoke, lines: S.lines })); } catch(e){} }
+function save(){ try { sessionStorage.setItem("impTalk", JSON.stringify({ round: S.round, day: S.day, minds: S.minds, mindsOf: S.mindsOf, used: S.used, once: S.once, denied: S.denied, voices: S.voices, pushed: S.pushed, spoke: S.spoke, lines: S.lines, claims: S.claims, cover: S.cover })); } catch(e){} }
 /* A round keeps what was said, a day its minds. A host who refreshes finds both again. */
 function table(room){
   var round = impState.code + ":" + (room.round || 0) + (room.status === "lobby" ? "L" : phaseOf(room) === "results" ? "R" : ""), day = keyOf(room);
   if (S.round !== round){
     var kept = null; try { kept = JSON.parse(sessionStorage.getItem("impTalk")); } catch(e){}
     if (kept && kept.round === round) Object.assign(S, kept);
-    else Object.assign(S, { round: round, day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0 });
+    else Object.assign(S, { round: round, day: "", minds: {}, mindsOf: "", used: {}, once: {}, denied: {}, voices: {}, pushed: {}, spoke: {}, lines: 0, claims: [], cover: {} });
   }
   if (S.day !== day){ S.day = day; S.voices = {}; S.pushed = {}; S.spoke = {}; S.lines = 0; S.denied = {}; }
   return S;
@@ -451,15 +548,28 @@ function table(room){
 function speakers(room){
   return (room.status === "lobby" || phaseOf(room) === "results" ? Object.keys(room.players || {}) : impVoterIds(room)).filter(function(pid){ return (room.players[pid] || {}).isBot && !(phaseOf(room) === "steal" && ((room.imp || {}).result || {}).accusedId === pid); });
 }
+/* The nights as the room and the host's sealed deal keep them, in one place: guard and watch say whether these parts play at all. */
+function nights(room){
+  var imp = room.imp || {}, none = { guard: false, watch: false, saved: [], taken: [], saw: [], start: 0 }, parts = room.status === "lobby" ? {} : impPartsOf(room), deal = impHostDeal();
+  if (!parts.guardian || !deal || deal.round !== room.round) return none;
+  var past = Object.keys(imp.nights || {}).map(function(d){ return imp.nights[d] || {}; }), known = deal.known || {}, res = imp.result || {}, some = function(x){ return !!x; };
+  return { guard: true, watch: !!parts.watchman, guardian: deal.guardianId || res.guardianId, watchman: deal.watchmanId || res.watchmanId, start: imp.size - impImpostorIds(deal).length,
+    saw: Object.keys(known).map(function(id){ return { id: id, bad: !!known[id] }; }), saved: past.map(function(n){ return n.s; }).filter(some), taken: past.map(function(n){ return n.t; }).filter(some) };
+}
 /* What everybody can see. */
 function publicly(room){
+  var N = nights(room), about = function(id, right){ var o = (room.imp || {}).out || {}, c = S.claims.filter(function(c){ return c.by === id && c.about && c.bad !== undefined && (o[c.about] || N.saved.indexOf(c.about) !== -1); }).filter(function(c){
+    var is = (o[c.about] || {}).role === "impostor", known = o[c.about] || N.saved.indexOf(c.about) !== -1; return known && (right ? c.bad && is : c.bad !== is); })[0]; return c ? c.about : null; };
   var imp = room.imp || {}, entries = room.status === "lobby" ? [] : impGridEntries(imp), out = imp.out || {}, past = imp.past || {};
   return {
     name: function(id){ return impPlayerName(room, id); },
     clue: function(id){ var c = room.status !== "lobby" && (imp.clues || {})[id]; return c && c.text ? { t: c.text, k: c.ko || "" } : null; },
     loose: function(id){ var c = (imp.clues || {})[id], t = c && c.text; if (!t) return false; return impLooseClue(t, entries) || entries.filter(function(e){ return impClueWordScore(t, e) > 0; }).length >= entries.length * 0.4; },
     badVote: function(id){ var hit = Object.keys(past).map(function(d){ return ((past[d] || {}).votes || {})[id]; }).filter(function(v){ return v && out[v] && out[v].role === "innocent"; })[0]; return hit ? impPlayerName(room, hit) : ""; },
-    impostors: phaseOf(room) === "results" ? impImpostorIds(imp.result) : []
+    impostors: phaseOf(room) === "results" ? impImpostorIds(imp.result) : [],
+    sure: function(id){ return N.saved.indexOf(id) !== -1; },                       /* the impostors went for them, so they aren't one */
+    liar: function(id){ return about(id, false); }, right: function(id){ return about(id, true); },   /* whom they told us something about that has since been shown false, or true */
+    part: function(id){ return phaseOf(room) !== "results" ? "" : id === N.guardian ? "guard" : id === N.watchman ? "watch" : ""; }
   };
 }
 /* THE ONE PLACE THAT KNOWS A ROLE. What this bot goes by: a civilian the word on its card, an
@@ -476,8 +586,60 @@ function think(room, deal, pid){
   others.forEach(function(id){ weigh[id] = word ? impClueSuspicion(said[id], word, entries) * (wolf && impImpostorIds(deal).indexOf(id) !== -1 ? 0.5 : 1) : 1; });
   var target = impBotPoints(room, deal, pid);
   if (old && old.target && others.indexOf(old.target) !== -1 && rnd() < 0.6) target = old.target;   /* yesterday's suspicion stays, more often than not */
-  return mind({ weigh: weigh, target: target, level: level }, rnd);
+  var N = nights(room), P = publicly(room), c = S.cover[pid] || (S.cover[pid] = cover(N, wolf, pid)), day = +(imp.day || 1);
+  var liar = others.filter(P.liar)[0]; if (liar && rnd() < 0.75) target = liar;
+  if (P.sure(target)) target = others.filter(function(id){ return !P.sure(id); }).sort(function(a, b){ return weigh[b] - weigh[a]; })[0] || null;
+  if (wolf && c.part === "watch" && c.day !== day){   /* a made-up night: as often "an impostor" as the real Watchman finds one, never the partner */
+    var left = others.filter(function(id){ return !P.sure(id) && !c.finds.some(function(f){ return f.id === id; }); }), pals = impImpostorIds(deal), bad = rnd() < (day > 1 ? SEES_BAD : 1) * pals.filter(function(id){ return impAliveIds(room).indexOf(id) !== -1; }).length / Math.max(1, others.length), pool = bad ? left.filter(function(id){ return pals.indexOf(id) === -1; }) : left;
+    if (pool.length) c.finds.push({ id: pool[Math.floor(rnd() * pool.length)], bad: bad });
+    c.day = day;
+  }
+  if (!wolf && c.part === "watch") c.finds = (N.saw || []).map(function(f){ return { id: f.id, bad: !!f.bad }; });
+  c.finds.forEach(function(f){ f.gone = others.indexOf(f.id) === -1 || f.bad && P.sure(f.id); });
+  c.told = c.told || S.claims.some(function(x){ return x.by === pid; });
+  var M = mind({ weigh: weigh, target: target, level: level }, rnd), f = found(c);
+  M.part = c.part; M.finds = c.finds; M.told = !!c.told; M.open = rnd() < TELLS || !!c.told;
+  if (f && f.bad){ turn(M, f.id); } else c.finds.forEach(function(x){ if (!x.bad && M.views[x.id]) M.views[x.id] = "fine"; if (!x.bad && M.target === x.id && M.second && M.second !== x.id && !P.sure(M.second)) M.target = M.second; });
+  Object.keys(M.views).forEach(function(id){ if (P.sure(id)) M.views[id] = "fine"; });
+  M.trust = Object.keys(M.views).filter(function(id){ return M.views[id] === "fine"; })[0] || null;
+  return M;
 }
+/* The part a bot would speak of. Its own; for an impostor now and then a made-up one, as rare as a real one among the others. */
+function cover(N, wolf, pid){
+  var part = null, u = rnd() * Math.max(1, N.start);
+  if (wolf){ if (N.guard && u < 1) part = "guard"; else if (N.watch && u >= 1 && u < 2) part = "watch"; }
+  else part = pid === N.guardian ? "guard" : pid === N.watchman ? "watch" : null;
+  return { part: part, finds: [], day: 0 };
+}
+/* On the stand: what the accused bot says, one or two lines. */
+function speech(room, pid){
+  table(room); if (!minds(room) || !S.minds[pid]) return [];
+  var P = publicly(room), M = S.minds[pid], out = [], how = { tell: rnd() < STAND_TELLS || !!M.told }; if (how.tell) M.open = true;
+  ["stand1", "stand2"].forEach(function(kind){ var s = line(M, { pid: pid, kind: kind, about: null, sure: rnd(), luck: rnd(), from: null }, P, S.used, rnd, how); if (s){ S.used[s.key] = 1; out.push(s); claimed(pid, s.key, s.params); } });
+  save(); return out;
+}
+/* Its last note, or null. */
+function note(room, pid){
+  table(room); if (!minds(room) || !S.minds[pid]) return null;
+  var s = line(S.minds[pid], { pid: pid, kind: "note", about: null, sure: rnd(), luck: rnd(), from: null }, publicly(room), S.used, rnd, {});
+  if (s){ S.used[s.key] = 1; save(); } return s;
+}
+/* Send away or Stay, by what this bot thinks and has said: true = stay, null = it can't say. */
+function stay(room, pid, id){
+  var M = S.mindsOf === dayOf(room) && S.minds[pid], P = publicly(room); if (!M || pid === id) return null;
+  var p = P.sure(id) ? 0.02 : M.target === id ? 0.9 : { doubt: 0.7, unsure: 0.48, fine: 0.2 }[M.views[id] || "unsure"];
+  if (S.claims.some(function(c){ return c.by === id; })) p += P.liar(id) ? 0.2 : P.right(id) ? -0.6 : -0.25;
+  return rnd() >= p;
+}
+/* Who has said they hold a part, people and bots alike. */
+function claimed(by, key, params, h){
+  var k = h ? "" : (String(key).split(".")[2] || ""), part = h ? h.part : /Guard$/.test(k) ? "guard" : /^(claimWatch|found|noteBad|noteGood)/.test(k) ? "watch" : "";
+  if (!part || !/^(claim(Guard|Watch)|found|note(Guard|Bad|Good))/.test(k) && !h) return;
+  if (S.minds[by]) S.minds[by].told = true;
+  var c = { by: by, part: part, about: h ? h.who[0] || null : (params || {}).pid || null, bad: h ? h.bad : /Bad$/.test(k) ? true : /Good$/.test(k) ? false : undefined };
+  if (!S.claims.some(function(x){ return x.by === c.by && x.part === c.part && x.about === c.about && x.bad === c.bad; })) S.claims.push(c);
+}
+function rivals(){ var l = S.claims[S.claims.length - 1]; return !!l && S.claims.some(function(c){ return c.part === l.part && c.by !== l.by; }); }
 function minds(room){
   var deal = impHostDeal();
   if (!deal || deal.round !== room.round) return false;
@@ -488,9 +650,9 @@ function minds(room){
   return true;
 }
 function busyTable(room){
-  var p = room.players || {};
+  var N = nights(room), p = room.players || {}, ready = function(part){ return Object.keys(S.minds).filter(function(id){ return tells(S.minds[id], part); }); };
   return { bots: speakers(room).filter(function(b){ return (S.spoke[b] || 0) < MINE + 4; }), people: Object.keys(p).filter(function(id){ return !p[id].isBot && p[id].online !== false && !impWatching(room, id); }).length, phase: phaseOf(room), log: S.log, spoke: S.spoke, once: S.once,
-    last: S.last && Date.now() - S.last.at < WINDOW_MS ? S.last.id : null, lastAt: S.last ? S.last.at : 0, lines: S.lines };
+    roles: N.guard, watch: N.watch, saved: N.saved, was: phaseOf(room) === "results" ? { guard: N.guardian, watch: N.watchman } : {}, rivals: rivals(), tell: { guard: ready("guard"), watch: ready("watch") }, last: S.last && Date.now() - S.last.at < WINDOW_MS ? S.last.id : null, lastAt: S.last ? S.last.at : 0, lines: S.lines };
 }
 function send(step, room, how, wait){
   var T = busyTable(room), now = Date.now(), M = S.minds[step.pid] || { target: null, views: {}, level: (room.players[step.pid] || {}).difficulty || "medium", said: null };
@@ -519,11 +681,12 @@ var READY = { "imp.qSuspect": "accuse", "imp.qWhy": "askclue", "imp.qTrust": "tr
 var BLAMES = /^imp\.tk\.(doubt(Odd|Loose|Pass|Vote)|who|whoOpen|sameDoubt|change|voteYes|voteOther|denyBack)\./;
 function heard(room, m, prior){
   var to = m.params && m.params.pid ? [m.params.pid] : [];
+  if (m.key && /^imp\.tk\.(claim(Guard|Watch)|foundBad|foundGood)\./.test(m.key)){ var bad = /foundBad/.test(m.key) ? true : /foundGood/.test(m.key) ? false : undefined; return { act: "claim", part: /Guard/.test(m.key) ? "guard" : "watch", who: to, by: "name", human: [], named: to, reason: true, q: false, bad: bad }; }
   if (m.key) return { act: BLAMES.test(m.key) ? "accuse" : READY[m.key] || "none", who: to, by: "name", human: [], named: to, reason: false, q: m.key === "imp.qWhy" };
   var p = room.players || {}, imp = room.imp || {}, clues = {}, on = room.status !== "lobby";
   if (on) Object.keys(imp.clues || {}).forEach(function(id){ var c = imp.clues[id]; if (c && c.text) clues[id] = [c.text].concat(c.ko ? [c.ko] : []); });
   var last = prior && Date.now() - prior.at < WINDOW_MS * 1.5 ? prior : null;
-  return root.ImpEars.hear(m.text, { me: m.from, players: Object.keys(p).map(function(id){ return { id: id, name: p[id].name, bot: !!p[id].isBot }; }), clues: clues, words: on ? [].concat.apply([], impGridEntries(imp).map(impWordForms)) : [], last: last, phase: phaseOf(room) });
+  return root.ImpEars.hear(m.text, { me: m.from, players: Object.keys(p).map(function(id){ return { id: id, name: p[id].name, bot: !!p[id].isBot }; }), clues: clues, roles: on && nights(room).guard, words: on ? [].concat.apply([], impGridEntries(imp).map(impWordForms)) : [], last: last, phase: phaseOf(room) });
 }
 function hear(msgs){
   var room = impState.room, phase = room && phaseOf(room);
@@ -536,15 +699,17 @@ function hear(msgs){
     /* "why?", "yes", "no": about the last thing a bot claimed, not about the one who only said "not me" */
     if (!bot && S.claim && S.claim !== S.last && /^(why|agree|disagree)$/.test(h.act) && !(h.named || []).length && now - S.claim.at < WINDOW_MS){ claim = S.claim; h = heard(room, m, claim); }
     S.log = S.log.filter(function(x){ return now - x.at < 60000; }); S.log.push({ at: now, from: m.from, bot: bot });
-    var about = h.who[0], blame = h.act === "accuse" || h.act === "vote";
+    var about = h.who[0], blame = h.act === "accuse" || h.act === "vote" || h.act === "claim" && h.bad === true;
     if (blame && about && phase === "debate"){ S.voices[about] = S.voices[about] || {}; S.voices[about][m.from] = 1; }
     var push = m.from + ">" + about, spent = blame && (S.pushed[push] || 0) >= (h.reason ? 2 : 1);
     if (blame && about) S.pushed[push] = (S.pushed[push] || 0) + 1;
+    var empty = h.act === "claim" && h.part === "watch" && !nights(room).watch;   /* a Watchman where none plays: nobody believes it */
+    if (h.act === "claim" && !empty) claimed(m.from, m.key || "", m.params, h);
     var T = busyTable(room);
     if (claim){ T.last = claim.id; T.lastAt = claim.at; }
     var steps = speakers(room).length ? plan(T, h, { from: m.from, at: now, bot: bot, answer: /denyBack/.test(m.key || "") }, rnd) : [];
     if (bot){ S.last = { id: m.from, about: about || null, at: now }; if (blame || h.act === "trust") S.claim = S.last; }
-    var how = function(pid){ return { denied: S.denied[pid] || 0, voices: Object.keys(S.voices[about] || {}).length, reason: h.reason, spent: spent, bot: bot }; };
+    var how = function(pid){ return { denied: S.denied[pid] || 0, voices: Object.keys(S.voices[about] || {}).length, reason: h.reason, spent: spent, bot: bot, claim: h.act === "claim" && !T.rivals && !empty ? 0.3 : 0, sure: !!about && publicly(room).sure(about) }; };
     steps.forEach(function(s){ send(s, room, how(s.pid)); });
     /* those who say nothing have heard it too */
     if (phase === "debate" && about) Object.keys(S.minds).forEach(function(pid){
@@ -566,7 +731,7 @@ function open(room, talk){
     setTimeout(function(){
       var r = impState.room;
       if (!r || !impIsHost() || keyOf(r) !== key || speakers(r).indexOf(pid) === -1 || S.spoke[pid]) return;   /* somebody has got it talking already */
-      send({ pid: pid, kind: "open", about: null, sure: rnd(), luck: rnd(), from: null }, r, { doubts: (talk[M.level] || talk.medium).doubts, fine: fine.length ? fine[Math.floor(rnd() * fine.length)] : M.target, voices: 1 });
+      send({ pid: pid, kind: "open", about: null, sure: rnd(), luck: rnd(), from: null }, r, { doubts: (talk[M.level] || talk.medium).doubts, fine: fine.length ? fine[Math.floor(rnd() * fine.length)] : M.target, voices: 1, tell: true });
     }, OPEN[0] + rnd() * (OPEN[1] - OPEN[0]));
   });
 }
@@ -582,5 +747,5 @@ function tidy(s){
   return impKo() ? s.replace(/([가-힣])”(가|는|를|와|로|라고)(?=[\s,.?!는])/g, function(m, end, j){ var n = (end.charCodeAt(0) - 0xAC00) % 28; return !n || j === "로" && n === 8 ? m : end + "”" + (j === "라고" ? "이라고" : PAIR[j]); }) : s;
 }
 function fill(p){ var ko = impKo(); if (p.clueT) p.clue = ko && p.clueK || p.clueT; if (p.mineT) p.mine = ko && p.mineK || p.mineT; return p; }
-root.ImpTalk = { hear: hear, open: open, vote: vote, fill: fill, tidy: tidy, blames: function(k){ return BLAMES.test(k || ""); }, _state: S };
+root.ImpTalk = { hear: hear, open: open, vote: vote, speech: speech, note: note, stay: stay, fill: fill, tidy: tidy, blames: function(k){ return BLAMES.test(k || ""); }, _state: S };
 })(typeof window !== "undefined" ? window : globalThis);

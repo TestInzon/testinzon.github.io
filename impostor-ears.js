@@ -11,6 +11,7 @@
      human   the people named in it (ids), so bots stay out of talk between friends
      q       whether it asks something;  named: every player named;  reason: whether it gives one
      heavy   grief, illness, prayer: nothing for a bot to answer
+     part    with askpart, asksaw and claim: "guard", "watch" or "" (any);  bad: what a claim says of somebody, true = impostor, false = clean
    view = { me, players: [{ id, name, bot }], clues: { id: [texts] }, words: [board words, both
             languages], last: { id, about } the bot that spoke just before, phase }
 
@@ -20,7 +21,7 @@
 (function(root){
 "use strict";
 var ACTS = ["accuse", "trust", "selfdefend", "vote", "askwho", "askrole", "askclue", "why", "askword", "agree", "disagree", "unsure",
-  "greet", "bye", "thanks", "sorry", "laugh", "praise", "howareyou", "tease", "askbot", "ready", "again", "help", "call", "none"];
+  "askpart", "asksaved", "asksaw", "claim", "plead", "greet", "bye", "thanks", "sorry", "laugh", "praise", "howareyou", "tease", "askbot", "ready", "again", "help", "call", "none"];
 var HAN = /[가-힣]/;
 
 /* ── Names ── */
@@ -206,6 +207,28 @@ function hear(text, view){
   /* nothing for a bot */
   if (!/[a-z0-9가-힣ㄱ-ㅎ?]/.test(low) && !/\u{1F602}|\u{1F923}|\u{1F480}|\u{1F44B}|\u{1F44D}|\u{1F914}|\u{1F44F}/u.test(raw)) return out;
   if (/^(asdf|sdf|qwer|zxcv|ㅁㄴㅇ|ㅂㅈㄷ)/.test(low)) return out;
+  /* the Guardian and the Watchman, where they play (view.roles) */
+  if (view.roles){
+    var G = E(/\b(gua?r[dt]\w*n|gaurd\w*|guard|guards|protector|doctor|doc|medic|healer)\b/) && !E(/\b(on|off|your|my) guard\b|\bguard (duty|dog)\b/) || K(/수호자|수호천사|수호신|가디언|가디안|의사(?!소통|표시)|힐러/), W = E(/\b(watch ?m[ae]n\w*|watcher|lookout|sheriff|detective|seer|cop)\b/) || K(/파수[꾼군]|파숫[꾼군]|워치맨|감시자|망꾼|경찰|탐정(?!님들)/);
+    var saves = E(/\b(sav(e|es|ed|ing)|rescu(e|ed|es)|protect(ed|s|ing)?|heal(ed|s)?|shield(ed)?)\b/) || K(/살(려|렸|린|릴|리)|구해|구했|구한|지켜(?!보|봐|봤|볼)|지켰|지킨|지킬|보호|막아(줬|준|줘)|세이브/), saw = E(/\b(see|saw|seen|found|find|check|checked|checking|look|looked|watch|watched|learn|learned|learnt|investigate|investigated|result|results|info|know|got|catch|caught)\b/) || K(/봤|봣|보셨|보았|확인|찾았|알아냈|알아낸|조사|지켜봤|결과|본사람|뭐나왔|뭐나옴|누구봄|누구본/);
+    q = q || E(/\b(did|have|are) (you|@)\b/); out.q = q;
+    var role = G ? "guard" : W ? "watch" : "", talk = function(act, who, part, bad){ var r = give(act, who); r.part = part || ""; if (bad !== undefined) r.bad = bad; return r; }, addressed = ids.length ? ids : (you || E(/\b(you|u)\b/) && !E(/\bif (you|your|you are)\b/) || K(/널|넌|너|어제|어젯|밤에|했어요|나왔어요/)) && lastId && !role ? [lastId] : [], asked = ids.length ? ids : (you || E(/\b(you|u)\b/) && !E(/\bif (you|your|you are)\b/)) && lastId ? [lastId] : [];
+    var not = E(/\b(im|i am|i) (really |definitely )?(not|isnt|never|aint|wasnt|dont)\b/) || K(/(수호자|파수꾼|가디언|의사)(는|은|가)?(아니|아님|아닌|ㄴㄴ)/);
+    var mineIs = role && !not && !E(/\b(if|when|wish|were|suppose|say|think|thought|let) (im|i am|i|me)\b|\b(do|should|can) i\b/) && (E(/\b(im|i am|its me|me)\b,?( \w+){0,3} (gua?r[dt]\w*n|gaurd\w*|guard|protector|doctor|doc|medic|healer|watch ?m[ae]n|watcher|lookout|sheriff|detective|seer|cop)\b/) || E(/^(guardian|watchman|doctor|sheriff) here\b|\b(as|speaking as) the (guardian|watchman|doctor|sheriff)\b|^i (have|got|was given|drew) the (guardian|watchman)\b|\bmy role is\b|\b(guardian|watchman|doctor|sheriff) is me\b|\bbeing the (guardian|watchman) i\b/) ||
+      K(/(^|[^가-힣])(나|난|내|제|저|전|사실|솔직히).{0,8}(수호자|가디언|의사|파수[꾼군]|워치맨|감시자|경찰)(임|이야|야|이에|예요|에요|입니다|다|인데|이거|라고|이라|이다|거든|$)|^(수호자|가디언|의사|파수[꾼군]|경찰)(인데|입니다|이에요|예요|임$|나(야|임|에요|예요|다)|저(예요|에요|입니다))/)) && !(q && E(/^(am i|do)\b/)) && !K(/(나|저|제|내)(를|을|좀)/);
+    var checked = !q && theirs.length === 0 && (E(/\bi (checked|watched|saw|looked at|looked into|investigated|found out|looked)\b/) && (E(NEG_EN) || E(POS_EN)) && ids.length && !E(/\bclue\b/) || K(/(확인|조사|지켜)(했|봤|해봤|해보)|(밤|어제|어젯).{0,14}봤(는데|더니|어|습니다)/) && (K(NEG_KO) || K(POS_KO) || K(/깨끗/)) && ids.length && !K(/단서|누구|\?/));
+    if (mineIs || checked){ var clean = K(/믿어도/) || E(/\b(not|isnt|never|cant be)( the| an| a)? (impostor|sus|bad|guilty)\b/) || K(/임포(는|가)?아니|임포아님/), bad = !clean && (E(/\b(impostor|bad|guilty|liar|lying|sus|wolf|evil|got (him|her|them))\b/) || K(/임포|범인|나쁜|늑대|거짓/)), good = clean || E(/\b(clean|clear|innocent|civilian|civ|safe|good|fine|ok|town)\b/) || K(/시민|결백|깨끗|아니|아님|안전|착한/);
+      return talk("claim", ids, role || "watch", !ids.length ? undefined : bad ? true : good ? false : undefined); }
+    if (saves && !K(/살려(줘|주세|주십)|살려달/) && (E(/\bwho\b/) || K(/누가|누구(야|지|\?|$|세요|신|실|예요|에요)|누군/)) && !E(/\bwho (should|do we|will|would|to|can)\b/) && !K(/누구(를|)?(살려야|지켜야|살릴|지킬)/) || saves && !role && E(/\b(how|why) (did|do|were|are) (you|@)( get)?\b/) || !saves && K(/(어떻게|왜|어케|어떠케)(안죽|살아났|살았|살아남|버텼)/) || E(/\bhow (did |are |is |do )?(you|@)( are| is| still)* (survive|survived|here|in|alive|make it|made it|not out)\b/) || saves && E(/^whoever\b/)) return talk("asksaved", addressed, "guard");
+    if (saves && ((E(/\b(did|have|was it|were) (you|u|@)\b/) || K(/누구(를)?(지켜|살려|구해)(줬|주셨|봤)|누구(를)?(살렸|지켰|구했)/)) || K(/(너|네|니|님|당신|@).{0,6}(살렸|지켰|구했|살린|지킨|구한).{0,4}(\?|야|어|죠|지|냐|나)/)) && q) return talk("askpart", asked.length ? asked : addressed, "guard");
+    if (W && saw && (q || E(/\b(who|what|tell|speak|anything|share|report)\b/) || K(/누구|뭐|말해|알려|나와/)) || !role && E(/\b(who|what|whom) ((did|have|d) )?(you|u|@|the watchman) (check|checked|investigate|investigated|inspect|inspected)\b|\b(who|what|whom) (did|have|d) (you|u|@|the watchman) (see|saw|find|found|watch|watched|look|learn)\b.*\b(night|last|yesterday|dark|find out)\b/) || !role && K(/밤에.*(봤|봣|확인|조사|지켜봤)|누구(를)?(확인|조사)|(확인|조사).*(결과|나왔)/) && q || W && (E(/\b(speak|say something|come out|come forward|step up|step forward|report|any news|anything|tell us|claim|time to say|say it)\b/) || K(/나와|나오|나서|말(좀)?해|알려|얘기|이야기|밝혀|정보|결과/))) return talk("asksaw", addressed, "watch");
+    if ((saves && !E(/\b(what a|praise|good|great|nice|well)\b/) || G && (E(/\bkeep @|\bplease\b|\bon me\b/) || K(/부탁/))) && (G || E(/\b(please|tonight|me|keep @|if)\b/) || K(/부탁|제발|오늘|밤|나좀|저좀|저를|나를|살려|지켜(줘|주)/)) && !E(/\bwho\b/)) return talk("plead", ids, "guard");
+    if (role && !E(/\bwho should\b/) && (q || E(/\bwho\b|\bcome (out|forward)\b|\bspeak up\b|\bhands? up\b|\bany(one|body)\b|\barent you\b/) || K(/누구|누군|나와|나오|밝혀|손(들|$|ㅋ)|(수호자|가디언|의사|파수[꾼군])(지|죠|맞)/) || ids.length && short)) return talk("askpart", asked, role);
+    if (!role && (E(/\b(what|whats|which|tell|have|has|got|any) .*\brole\b|\byour role\b/) || K(/(역할|직업|롤).*(뭐|있|알려|말해|\?)|무슨(역할|직업)/))) return talk("askpart", asked, "");
+    if (not && role) return give("selfdefend", [me]);
+    if (role && !ids.length) return out;   /* talk about a role that asks nothing of anybody */
+    if (role && ids.length && !not && !E(NEG_EN) && !K(NEG_KO)) return give("trust", ids);   /* "@ is the Guardian" */
+  }
   var sorry = (E(/\b(sorry|my bad|forgive|apolog\w*)\b/) && !E(/\bsorry but\b|\bwrong\b/) || K(/미안|죄송|ㅈㅅ|쏘리|용서|ㅁㅇ|사과(드|할)|잘못했|내탓|제탓/)) && !K(/임포|범인|수상/);
   if (E(/\b(hey|ok) (siri|google)\b|^alexa\b|\bset a timer\b|\bthis song\b|\blove your (hat|shirt|name|avatar|hair|outfit|picture)\b|\bnew hat\b/) || K(/시리야|빅스비/)) return out;
   var game = E(/\b(impostor|sus|suspicious|vote|clue|word|innocent|round|game|play|playing|trust|not me|i swear|@ or @|lying|liar)\b/) || K(/임포|범인|단서|투표|시민|의심|수상|단어|제시어|게임|한판|찍/);

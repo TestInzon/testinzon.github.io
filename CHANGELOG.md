@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.555.0] — 2026-12-27 AEDT — Impostor's bots talk about the Guardian and the Watchman
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-ears.js, impostor-talk.js, impostor.html, handbook-book.js, tests/check-v2-bot-roles.js (new), tests/impostor-role-lines.json (new), tests/check-v2-bot-talk.js.
+
+- **Ask them:** "are you the Guardian?", "Watchman, who did you see?", "who saved you?", "수호자야?", "파수꾼 누구 봤어?". Bots answer in English and Korean, and answer when a person says they hold a part.
+- **Not everybody is honest:** now and then the real Guardian or Watchman tells, and an impostor's bot sometimes makes a part up, nights and all. A civilian bot never claims one. So a claim is true about three times in four, and nobody can know which.
+- **What everybody saw counts:** a player who was saved isn't an impostor, so bots stop blaming them. Whoever pointed at somebody later shown innocent hears about it.
+- **Under seven players** a bot says that no Watchman plays. **After the round** the Guardian or the Watchman owns up when somebody asks.
+- **No role shows:** asked about a part, an impostor's bot tells, denies or keeps still as often as the others, in the same words, after the same pause (tests/check-v2-bot-roles.js plays whole rounds and counts).
+- Also: two bots no longer say the very same last word after a round.
+- Ready for later: a bot's words on the stand and its last note (`ImpTalk.speech`, `note`, `stay`), used once the stand is there.
+
 ## 🎨 [2.554.0] — 2026-12-26 AEDT — Koda's beanie, leaf crown, Sunny's raincoat and Lumi's sun hat look like their pictures
 
 - Four of the first accessories had another shape in 3D than in the wardrobe:
