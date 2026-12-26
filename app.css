@@ -2770,7 +2770,7 @@ body.game-page .podium-block[data-place="2"] .podium-step{ height:68px; }
 body.game-page .podium-block[data-place="3"] .podium-step{ height:52px; }
 body.game-page .podium-place{ font-family:var(--font-pixel); font-size:.95rem; color:var(--ink-mid); line-height:1; }
 body.game-page .podium-trophy{ line-height:0; color:var(--ink-light); opacity:.5; }
-body.game-page .podium-trophy .tp-ic{ width:30px; height:30px; }
+body.game-page .podium-trophy .tp-ic{ width:30px; height:30px; margin:0; }
 body.game-page .podium-block.revealed .podium-trophy{ opacity:1; }
 body.game-page .podium-block.revealed .podium-trophy.t-gold{ color:#D9930D; }
 body.game-page .podium-block.revealed .podium-trophy.t-silver{ color:#8FA3B8; }

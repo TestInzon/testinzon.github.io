@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.544.0] — 2026-12-26 AEDT — "Leave this room?" is easy to read over the results
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Seen by:** us, in a Stamp match on Test after v2.540.0. **Files:** game-surface.css, app.css, tests/night.mjs. No Firebase change.
+
+- 🪟 In Fast & Victorious and Stamp the question "Leave this room?" let the results shine through its words. It has a solid ground now, and so have "End round" and "Close" with their questions.
+- 🔘 The quieter buttons in the bar after a match, like "Play again from the beginning", look raised, like everything else that can be pressed.
+- 🏆 The cups on the winners' steps stand exactly in the middle. They were 4 px to the left.
+- **Checks:** tests/night.mjs opens the question after a round in both games and measures that nothing shines through it, and that every cup is in the middle. Its look at the phone's chat sheet moved to Impostor's lobby, because in a debate the button now leads to the chat on the page.
+
 ## ✨ [2.543.0] — 2026-12-27 AEDT — Impostor: the stand, the last note and two mornings are filmed
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-scenes.js, impostor-scenes.css, impostor-3d/ (stand.js new; film.js, actor.js, game.js), impostor-cine.js, impostor-cine.css, app-common.js, impostor.html
