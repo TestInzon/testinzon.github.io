@@ -3,6 +3,14 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=3'; // raise this number whenever a file in homes3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
+/* the floor lies whole: where the back wall was moved further back a board was missing, and from above one looked through (seen while arranging, 26 Dec 2026).
+   The gap gets the board before it once more. A home painted without a gap (floor_boards in kit.py) is left as it is */
+function whole(g) {
+  const P = g.attributes.position.array, U = g.attributes.uv.array, I = g.index.array, top = []; for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3]; if (Math.min(P[a + 1], P[b + 1], P[c + 1]) > -.004 && Math.max(P[a + 1], P[b + 1], P[c + 1]) < .004 && Math.max(P[a], P[b], P[c]) - Math.min(P[a], P[b], P[c]) > .5) top.push([Math.min(P[a + 2], P[b + 2], P[c + 2]), Math.max(P[a + 2], P[b + 2], P[c + 2])]); }
+  top.sort((a, b) => a[0] - b[0]); let end = 9, gap = null; for (const [a, b] of top) { if (a > -2.5 && a < -.9 && a - end > .2 && a - end < .5) { gap = [end, a, b]; break; } if (a > -2.6) end = Math.max(end === 9 ? -9 : end, b); } if (!gap) return;
+  const by = (gap[0] + gap[1]) / 2 - (gap[1] + gap[2]) / 2, more = [], at = new Map(), pos = [], uv = [], n = P.length / 3; for (let t = 0; t < I.length; t += 3) { const L = [I[t], I[t + 1], I[t + 2]]; if (L.every(i => P[i * 3 + 2] > gap[1] - .012 && P[i * 3 + 2] < gap[2] + .012 && P[i * 3 + 1] < .004 && P[i * 3 + 1] > -.4)) for (const i of L) { if (!at.has(i)) { at.set(i, n + at.size); pos.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2] + by); uv.push(U[i * 2], U[i * 2 + 1]); } more.push(at.get(i)); } }
+  if (n + at.size > 65535) return; const add = (a, b) => { const o = new a.constructor(a.length + b.length); o.set(a); o.set(b, a.length); return o; }; g.setAttribute('position', new THREE.BufferAttribute(add(P, pos), 3)); g.setAttribute('uv', new THREE.BufferAttribute(add(U, uv), 2)); g.setIndex(new THREE.BufferAttribute(add(I, more), 1));
+}
 function read(buf) {
   const B = new Uint8Array(buf), n = B[2] | B[3] << 8; if (B[0] !== 82 || B[1] !== 49) throw new Error('not a home');
   const head = JSON.parse(new TextDecoder().decode(B.subarray(4, 4 + n))), geo = {}, unit = head.unit || 2000; let at = 4 + n;
@@ -11,7 +19,7 @@ function read(buf) {
     const pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
     for (let k = 0; k < 5; k++) { const q = two(nv); let s = 0; for (let i = 0; i < nv; i++) { s = (s + q[i]) & 65535; if (k < 3) pos[i * 3 + k] = (s << 16 >> 16) / unit; else uv[i * 2 + k - 3] = s / 65535; } }
     const h = two(nf * 3), idx = new Uint16Array(nf * 3); for (let i = 0, top = 0; i < idx.length; i++) { idx[i] = top - h[i]; if (!h[i]) top++; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); geo[name] = g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); if (name === 'room') whole(g); geo[name] = g;
   }
   return { ...head, geo };
 }

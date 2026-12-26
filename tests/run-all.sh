@@ -56,6 +56,8 @@ wait
 wait
 ( one node tests/house-light.mjs ) &
 ( one node tests/furnish-fit.mjs ) &
+# a garage arranged by whoever lives there: nothing stands in anything, whatever an account says, with mouse, finger and keys
+( one node tests/arrange.mjs ) &
 # nothing has a side one sees through, and every foot stands on what lies there
 ( one node tests/holes.mjs; one node tests/feet.mjs ) &
 # every 3D picture has the shape of the box it stands in, through a whole round

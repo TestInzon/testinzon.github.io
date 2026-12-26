@@ -14,6 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.558.0] — 27 December 2026 AEDT — Arrange your garage
+
+### My house (the owner, 26 Dec 2026: "allowing the users a way to adjust where the furnishings go")
+- **Arrange** in My house, under Furnishings: a finger on a piece moves it, along the floor or the wall it belongs to. It glows red
+  where there is no room, and let go there it goes back. Two small buttons beside it turn it or put it away; Undo, and "As it was".
+  With a keyboard: the list picks a piece, arrow keys move it, R turns, Delete puts away, Escape lets go.
+- Only while Arrange is on does a drag move a piece. Beside the pieces it turns the view as always, and the page never scrolls.
+- Up to twelve pieces a garage (`MOST` in shells.js), more than one of a kind, and each character's garage keeps its own arrangement.
+  Friends who visit see it. A garage nobody arranged stands exactly as before.
+- A garage somebody arranged is shown whole: the eye steps back until every piece is in the picture.
+- Seven homes had a floorboard missing in front of the back wall, seen from above. It is there again (`whole` in homes3d.js), and the
+  workshop lays the floor whole from now on.
+- The lighthouse's paper boat is blue now and lies on its rock; it hung a little beside it, and its white looked like glass.
+
+### Nothing stands in anything (the owner, the same day: "How can we prevent this from happening moving forward? All this clipping")
+- New `room-map.js` measures every home and every piece from its own shape, on a grid of 3 cm. Kept free: the turning plate with
+  every vehicle, the car's way out, the badges, the home's best piece, and the character in every pose.
+- What an account says is only ever a wish: `house/rooms/<character>`, one short line, is read strictly, and what doesn't fit isn't shown.
+- New files: arrange.js (buttons, list, undo, saving), arrange3d.js (the piece in the hand). No Firebase change.
+
+### Checks
+- New `tests/arrange.mjs` in run-all.sh: every reach measured again, hostile lines in an account, mouse, finger and keys on the page.
+  `tests/furnish-fit.mjs` also tries thirty full garages, `tests/check-v24410-furnish.js` how a garage is written down.
+
 ## 🐛 [2.557.0] — 2026-12-27 AEDT — Whoever asks a bot in Impostor always gets an answer
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js, impostor.html, tests/check-v2-bot-roles.js, tests/check-v2-bot-talk.js.

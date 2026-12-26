@@ -41,6 +41,7 @@ def T(pos=(0,0,0),rot=(0,0,0),scl=(1,1,1)):
     return Matrix.Translation(pos) @ Matrix.Rotation(rot[0],4,'X') @ Matrix.Rotation(rot[1],4,'Y') @ Matrix.Rotation(rot[2],4,'Z') @ Matrix.Diagonal((*(scl if hasattr(scl,'__len__') else (scl,)*3),1))
 BACK=.35
 loose=lambda n:n[:2] in ('x-','m-')   # things the game can leave out: x- a furnishing, m- a badge on the shelf
+STAY=[False]   # floor_boards lays its boards where they belong, right to the wall that went back
 def deeper(P):
     """the back wall and what stands there go .35 further back, so that the plate turns clear of it"""
     z=[-p[1] for p in P]; a,b=min(z),max(z)
@@ -53,7 +54,7 @@ def pour(bm,m,M=None,smooth=True,tone=None,along=0,uv=None,vary=.12,behind=False
     """along: which of the thing's own axes the grain runs along. behind: only seen through joints, so it always stays and gets little paint. behind=2: a wall that always stays whole."""
     g=G[CUR[0]]; M=C @ (M or Matrix()); off=(rng.random()*9,rng.random()*9); k=(1+vary*(rng.random()*2-1)) if tone is None else tone; tn=k if hasattr(k,'__len__') else (k,k*(1+.02*(rng.random()-.5)),k)
     P=[(M @ v.co)[:] for v in bm.verts]
-    if CUR[0] in ('room','green') or loose(CUR[0]): P=deeper(P)
+    if (CUR[0] in ('room','green') or loose(CUR[0])) and not STAY[0]: P=deeper(P)
     flip=M.determinant()<0; bm.verts.ensure_lookup_table(); bm.verts.index_update(); bm.normal_update(); base=g['n']; g['v'].extend(P); g['n']+=len(bm.verts); o1,o2=[a for a in (0,1,2) if a!=along]
     for f in bm.faces:
         n=f.normal; ax=max(range(3),key=lambda a:abs(n[a])); idx=[v.index+base for v in f.verts]; 
@@ -185,12 +186,14 @@ def planks(m,x0,x1,y0,y1,z,up=False,w=.28,d=.1,gap=.012,axis='z',inside=None,M=N
 def box_M(m,b,M,r=.012,**k):
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bm.transform(Matrix.Diagonal((*b,1))); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(r,min(b)*.4),segments=1,affect='EDGES'); pour(bm,m,M,smooth=False,along=b.index(max(b)),**k)
 def floor_boards(m,w=.34,x=3.7,z0=-2.7,z1=4.2,y=-.09,d=.18,split=True,**k):
-    n=round((z1-z0)/w)
+    """right to the back wall, which stands BACK further back than the rest (deeper): boards moved with it left one missing (Dec 26)"""
+    STAY[0]=True; z0-=BACK; n=round((z1-z0)/w); w=(z1-z0)/n
     for i in range(n):
         z=z0+w*(i+.5); cut=-x+2*x*(.25+.5*rng.random()) if split else x
         if i: box(m,2*x,.02,.05,(0,y-d/2+.03,z-w/2),r=0,tone=.40,behind=True)
         for a,b in ((-x,cut),(cut,x)):
             if b-a>.05: box(m,b-a-.0005,d,w-.012,((a+b)/2,y,z),r=.012,vary=.14,**k)
+    STAY[0]=False
 def medals(x,y,z,wood,n=5,w=1.55):
     """the shelf with the badges: as many as somebody has, so each is a thing of its own"""
     box(wood,w,.07,.32,(x,y,z+.17),r=.02); gold=mat('#e8ae2a',rough=.28,metal=.85); cs=['#f7c531','#3f9fe6','#ee5f52','#3fc394','#9279d2']

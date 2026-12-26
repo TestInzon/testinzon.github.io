@@ -390,6 +390,31 @@
     return o;
   }
 
+  /* Where each thing stands (v2.558.0, the owner, 26 Dec 2026: "allowing the users a way to adjust where the furnishings go"). Every character's garage has its own
+     arrangement, one short line: house/rooms/koala = "cloud beanbag.-271.30.43". A name alone stands at its usual place; the numbers are whole centimetres and
+     degrees (x, z, turned; on a wall: which wall, along it, height). A garage nobody arranged yet is as it always was: what house/home says, one thing to a kind.
+     What comes from an account is read strictly here, and furnish3d.js asks room-map.js whether it fits before anything is put there. */
+  var MOST = 12;
+  function parseRoom(s){
+    var out = [], had = {}; if (typeof s !== "string" || s.length > 500) return out;
+    s.split(" ").forEach(function(p){
+      var m = /^([a-z]{2,20})(?:\.(-?\d{1,3})\.(-?\d{1,3})\.(\d{1,3}))?$/.exec(p); if (!m || !knows(THINGS, m[1]) || had[m[1]] || out.length >= MOST) return;
+      had[m[1]] = 1; out.push(m[2] === undefined ? [m[1]] : [m[1], +m[2], +m[3], +m[4]]);
+    });
+    return out;
+  }
+  function sayRoom(list){ return (list || []).slice(0, MOST).map(function(e){ return e.join("."); }).join(" "); }
+  // h: the whole house, or (all) what a friend's profile says of theirs
+  function roomOf(h, avatarId, all){
+    var own = (h && h.owned) || {}, r = all ? (h || {}).r : ((h || {}).rooms || {})[avatarId], o;
+    if (typeof r === "string") return parseRoom(r).filter(function(e){ return all || has(own, "h-" + e[0]); });
+    o = homeOf(h, all); return Object.keys(o).map(function(p){ return [o[p]]; });
+  }
+  function setRoom(h, avatarId, list){ h.rooms = h.rooms || {}; h.rooms[avatarId] = sayRoom(list); return h; }
+  // one thing more in it, or one less. at: where it was shown while it was being tried
+  function putIn(h, avatarId, k, at){ var L = roomOf(h, avatarId); if (!knows(THINGS, k) || L.length >= MOST || L.some(function(e){ return e[0] === k; })) return h; return setRoom(h, avatarId, L.concat([[k].concat(at || [])])); }
+  function takeOut(h, avatarId, k){ return setRoom(h, avatarId, roomOf(h, avatarId).filter(function(e){ return e[0] !== k; })); }
+
   /* The owner, 25 Dec 2026: "on the accounts before we go live, give us 7000
      shells to test with. obviously part of the full reset before go live".
      Test and Live share the accounts, so three locks: the shells exist at the
@@ -447,7 +472,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -1058,7 +1083,7 @@
     worth: function(n){ return reviewWorth(mine(), clock().day, n); },
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },
-    home: function(){ return homeOf(mine()); },
+    room: function(avatarId){ return roomOf(mine(), avatarId); },      // what stands in that character's garage, and where
     // The whole look, for every scene: colour, accessories, vehicle, paint AND the eyes, which live with the person and not in the house (v2.519.0: Home's garage
     // forgot them and drew brown ones). eye: only from who is just trying or saving another colour; "" is the usual one.
     look: function(avatarId, eye){ var l = lookOf(mine(), avatarId), e = eyeOf(eye === undefined ? (who() || {}).look : { eye: eye }); if (e) l.eye = e; return l; },

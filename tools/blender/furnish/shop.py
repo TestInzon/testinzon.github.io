@@ -70,7 +70,7 @@ THINGS=dict(wave=('rug',lambda:t.rug_wave(),.9,512),cloud=('rug',lambda:t.rug_cl
  fruit=('table',lambda:g.on_table(t.small_fruit),1,512),books=('table',lambda:g.on_table(t.small_books),1,512),goldfish=('table',lambda:g.on_table(g.goldfish),1,512),finder=('table',lambda:g.on_table(t.small_finder,.8),1,512),
  rainbow=('wall',t.wall_rainbow,1,512),biscuit=('wall',t.wall_biscuit,1,384),australia=('wall',t.wall_australia,1,512),singer=('wall',g.singer,1,512),
  star=('lamp',t.hang_star,1,256),doves=('lamp',t.hang_doves,1,256),lights=('door',g.lights,1,256),flags=('door',g.flags,1,512),
- beanbag=('seat',t.seat_beanbag,1,512),bath=('seat',t.seat_bath,1,640),alarm=('corner',g.alarm,1,640),lighthouse=('corner',t.corner_lighthouse,1,512))
+ beanbag=('seat',t.seat_beanbag,1,512),bath=('seat',t.seat_bath,1,640),alarm=('corner',g.alarm,1,640),lighthouse=('corner',t.corner_lighthouse,1,768))
 def shop(n):
     kind,fn,s,_=THINGS[n]; (x,y,z),q=SPOT[kind]; AT[:]=[Vector((x,y-(.8 if kind=='lamp' else 0),z)),q,kind in ('wall','door')]
     def mk():

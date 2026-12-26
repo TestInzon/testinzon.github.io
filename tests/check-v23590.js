@@ -47,7 +47,7 @@ check("a bot wears two at most, so a full room stays quick to fetch", bots.every
   let p = run.press(), h = {}; run.to("wardrobe", "koala", "car", "crown", "sun"); p.on(h); check("a late answer: the vehicle that was bought is the one that is ridden", h.ride === "glider" && Object.keys(h.worn || {}).length === 0 && !p.still(), h);
   run.to("wardrobe", "turtle", "car", "sunhat", "sky"); p = run.press(); h = { owned: { "c-turtle-sky": 40 } }; run.to("wardrobe", "turtle", "car", "garland", "lav"); p.on(h); check("a late answer: the piece and the colour of the press", JSON.stringify(h.worn) === '{"turtle":{"acc":{"sunhat":"sky"}}}', h);
   run.to("wardrobe", "turtle", "car", "sunhat", "own"); p = run.press(); run.to("garage", "koala", "car", "crown", "own"); p.off(h); check("a late answer: the piece of the press comes off", Object.keys(h.worn).length === 0, h); 
-  check("every answer goes through it", !/T\.(buy|wear)\([^;]*\b(pick|tab|who)\b/.test(ho) && (ho.match(/T\.(buy|wear)\(/g) || []).length === (ho.match(/T\.(buy\(it, p\.on\)|wear\(p\.(on|off)\))/g) || []).length);
+  check("every answer goes through it", !/T\.(buy|wear)\([^;]*\b(pick|tab|who)\b/.test(ho) && (ho.match(/T\.(buy|wear)\(/g) || []).length === (ho.match(/T\.(buy\(it, p\.on\)|wear\(p\.(on|off)\)|wear\(function\(h\)\{ C\.setRoom\(h, mine, list\); \}\))/g) || []).length);
 }
 
 // v2.362.0: the quick window in the room, each in front of its own home; and the face large where there is no 3D

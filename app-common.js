@@ -413,9 +413,9 @@ window.TPLook = {
   },
   // what stands in the garage, for friends who come by: beside the look, on the profile (v2.415.0)
   home: function(){
-    const now = TPShells.home(), had = TPShellsCore.homeOf(RRG.profile.home, true), key = function(o){ return Object.keys(o).sort().map(function(k){ return k + o[k]; }).join(); };
-    if (key(now) === key(had)) return;
-    RRG.profile.home = now; RRG._db.ref("users/" + RRG.user.uid + "/profile/home").set(Object.keys(now).length ? now : null).catch(function(){});
+    const C = TPShellsCore, now = C.sayRoom(TPShells.room(RRG.profile.avatarId)), had = C.sayRoom(C.roomOf(RRG.profile.home, "", true));      // v2.558.0: and where each thing stands
+    if (now === had) return;
+    RRG.profile.home = now ? { r: now } : null; RRG._db.ref("users/" + RRG.user.uid + "/profile/home").set(RRG.profile.home).catch(function(){});
   },
   told: {},
   // each game hands in its own seat whenever the room changes

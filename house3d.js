@@ -2,19 +2,21 @@
    house.js decides what is shown; this only draws it.
      const H = await open(canvas, { id: 'koala', calm, lite })
      H.show({ ride: 'glider' or 'car', look, close })   something else to ride, another colour, closer to the character
-     H.show({ ..., home: { rug: 'cloud', seat: 'bath' }, fresh: 'bath', at: 'seat' })   what stands in the garage (furnish3d.js), what of it is new, and which place to look at:
+     H.show({ ..., home: [['cloud'], ['bath', -268, -25, 45]], fresh: 'bath', at: 'bath' })   what stands in the garage (furnish3d.js), what of it is new, and which piece to look at:
                                                       '' the whole room. With at, a finger looks round the room instead of turning the plate
      H.size(w, h, free)   the canvas, and the part of it nothing lies over: { l, t, r, b } from its edges. The room fills all of it, whoever stands in it keeps to the free part
      H.react('happy')   H.end()
      H.take()   the picture as it is now and how all of it stands, for the next page: open(canvas, { ..., from: () => that }) or H.begin(that) goes on from there (garage-room.js)
+     await H.arrange(told)   the pieces can be moved now (arrange3d.js); what comes back moves them; H.arrange(null) ends it
      H.wander.on(true)  .turn(dx, dy)  .zoom(k)  .on(false)   looking round the whole room (look-around.js); o.looked: they did
      H.stage()   H.act(f)   all that stands here, and somebody else moving it: the show for something new and the silly poses (house-show3d.js)
    Nothing here knows about shells or accounts. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.557.0';
+import { model } from './models3d.js?v=2.558.0';
 import { spotOf, furnish } from './furnish3d.js';
+import { KEEP } from './room-map.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -22,10 +24,13 @@ const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { r
 const TINT = { finn: ['#2FA8EC', '#1874B4', '#ffffff'], wommy: ['#3f7d3a', '#8A5530', '#f1e3c8'], lumi: ['#27b3a6', '#16756d', '#ff8fa9'], koki: ['#2D92CE', '#1b5f8c', '#FEE23D'], koda: ['#7aa37a', '#4d6e4b', '#E8E8E8'], roo: ['#c8552b', '#7a3218', '#f2c230'], wally: ['#e2a33b', '#8a5a1e', '#F8EDE2'], maggie: ['#c22f2a', '#1F2226', '#F7F7F0'], paddy: ['#3b7fa6', '#6b4a2f', '#f2c230'], kiki: ['#A0522D', '#5e2f17', '#7db4ea'] };
 const AVATAR = Object.fromEntries(Object.entries(AVATAR_TO_CHARACTER).map(([a, c]) => [c, a]));
 /* where the camera stands: how wide and tall it must see, and what it looks at */
-const SHOT = { ride: { cx: .15, cy: 1.62, wide: 5.0, tall: 5.1 }, car: { cx: -.05, cy: 1.34, wide: 5.9, tall: 4.4 }, close: { cx: -1.35, cy: 1.36, wide: 3.1, tall: 3.4 }, low: { cx: -1.35, cy: .93, wide: 3.1, tall: 3.5 } }; // low: what is worn on the body, clear of the buttons in the picture
+const SHOT = { ride: { cx: .15, cy: 1.62, wide: 5.0, tall: 5.1 }, car: { cx: -.05, cy: 1.34, wide: 5.9, tall: 4.4 }, own: { cx: -.42, cy: 1.36, wide: 6.6, tall: 4.6 }, close: { cx: -1.35, cy: 1.36, wide: 3.1, tall: 3.4 }, low: { cx: -1.35, cy: .93, wide: 3.1, tall: 3.5 } }; // low: what is worn on the body, clear of the buttons in the picture
 /* and for each place of the garage: yaw turns the eye round the room, to the left wall */
 const LOOK = { '': { cx: -.55, cy: 1.62, wide: 6.6, tall: 4.7, yaw: .16 }, rug: { cx: -1.35, cy: .55, wide: 4.5, tall: 4.1, yaw: .12 }, seat: { cx: -2.15, cy: 1.22, wide: 4.2, tall: 3.8, yaw: .34 }, corner: { cx: -2.0, cy: 1.3, wide: 4.0, tall: 3.4, yaw: .10 }, wall: { cx: -2.7, cy: 2.0, wide: 3.7, tall: 3.1, yaw: .42 },
-  shelf: { cx: -2.3, cy: 1.8, wide: 3.7, tall: 3.1, yaw: .02 }, table: { cx: -2.6, cy: .95, wide: 3.0, tall: 2.5, yaw: .30 }, lamp: { cx: -2.4, cy: 2.35, wide: 4.2, tall: 3.4, yaw: .16 }, door: { cx: -.1, cy: 2.2, wide: 5.6, tall: 3.8, yaw: .04 } }, ROUND = .44;
+  arrange: { cx: -.95, cy: 1.35, wide: 6.4, tall: 4.6, yaw: .16, high: 1.7 }, shelf: { cx: -2.3, cy: 1.8, wide: 3.7, tall: 3.1, yaw: .02 }, table: { cx: -2.6, cy: .95, wide: 3.0, tall: 2.5, yaw: .30 }, lamp: { cx: -2.4, cy: 2.35, wide: 4.2, tall: 3.4, yaw: .16 }, door: { cx: -.1, cy: 2.2, wide: 5.6, tall: 3.8, yaw: .04 } }, ROUND = .44;
+/* a piece that somebody put elsewhere is looked at there */
+const lookAt = (F, name) => { const t = F.here[name]; if (!t || !LOOK[t.place]) return LOOK['']; const L = LOOK[t.place]; if (!t.at) return L; const u = F.usual(name), k = t.kind === 'wall' || t.kind === 'garland', w = t.pos.q > .1 ? 0 : t.pos.q < -.1 ? 2 : 1;
+  return k ? { ...L, cx: t.pos.x + [.7, 0, -.7][w], cy: Math.max(1.5, L.cy + t.pos.y - u.y), yaw: [.42, 0, -.3][w] } : { ...L, cx: Math.min(1.9, Math.max(-2.6, L.cx + t.pos.x - u.x)), wide: L.wide * (1 + Math.max(0, t.pos.z - u.z) * .06), yaw: Math.min(.4, Math.max(-.25, L.yaw - (t.pos.x - u.x) * .12)) }; };
 const cars = async () => { window.__raceCarsOnly = true; await import('./race3d.js' + V); return window.Race3D; };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), casts = o => o.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.material.transparent) m.castShadow = true; });
 
@@ -46,8 +51,8 @@ export async function open(canvas, o) {
   const apron = room.out.ground;   // the ground goes on towards whoever looks in, and all round
   const amb = new THREE.HemisphereLight('#fff8ee', '#c9b8a4', 1.55); S.add(amb); const d = new THREE.DirectionalLight('#fff3dc', 2.1); d.position.set(-3.5, 7.5, 6.5); d.target.position.set(0, 0, -1); S.add(d, d.target);
   if (!o.lite) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); d.shadow.bias = -.0012; d.shadow.normalBias = .03; d.shadow.radius = 5; }
-  const plate = room.plate, rug = room.rug, had = new Map(), things = furnish(S, room, { id: o.id, calm: o.calm }); let round = 0, roundTo = 0, near = 0, sat = false;   // where a finger has turned the eye, and how close
-  const aside = id === 'maggie' ? .3 : id === 'kiki' ? .15 : 0; rug.position.x -= aside;   // a wing held out stays clear of the car as it turns
+  const plate = room.plate, rug = room.rug, had = new Map(), aside = room.aside = id === 'maggie' ? .3 : id === 'kiki' ? .15 : 0, things = furnish(S, room, { id: o.id, calm: o.calm }); let round = 0, roundTo = 0, near = 0, sat = false;   // where a finger has turned the eye, and how close
+  rug.position.x -= aside;   // a wing held out stays clear of the car as it turns
   /* depth: a soft spot under the feet and under what stands on the plate; the lamp's own shadow alone leaves them floating */
   const feet = o.lite ? null : spotOf(1.15, .8, .8), under = o.lite ? null : spotOf(1, 1, .85), WIDE = { car: [3.5, 2.5], skateboard: [2.0, .8], hoverboard: [2.0, 1.0], motorbike: [2.7, .95] }; if (feet) { feet.position.y = .034; under.position.y = .116; S.add(feet); plate.add(under); }
   const ground = () => { if (!feet) return; feet.visible = !act && !!who && !spin && !sat; if (feet.visible) feet.position.set(who.root.position.x - .02, .034, who.root.position.z + .04); const w = car && (WIDE[car.ride] || (car.v ? null : WIDE.car)); under.visible = !!w && !act; if (w) under.scale.set(w[0], 1, w[1]); };
@@ -64,7 +69,7 @@ export async function open(canvas, o) {
     return w.soles = Object.entries(by).filter(e => e[1].length > 3).map(([k, L]) => [k, far(L)]); };
   const settle = digs => {
     risen = 0; if (!who) return; const B = who.bones, at0 = who.stood = who.stood || { x: B.root.position.x, z: B.root.position.z, L: B.footL && B.footL.position.y, R: B.footR && B.footR.position.y }; B.root.position.x = at0.x; B.root.position.z = at0.z; for (const k of ['L', 'R']) if (B['foot' + k]) B['foot' + k].position.y = at0[k];
-    if (sat && !digs) { const s = things.here.seat; if (!s || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let up = 0;      // its feet lie on the cushion, whoever's legs are too short to hang down
+    if (sat && !digs) { const s = things.sits && things.sits.thing; if (!s || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let up = 0;      // its feet lie on the cushion, whoever's legs are too short to hang down
       for (const [k, I] of soles(who)) if (k !== 'M') { let d = 0; for (const i of I) { who.mesh.getVertexPosition(i, p); p.applyMatrix4(who.mesh.matrixWorld); d += things.floor(p.x, p.z, 'seat') - p.y; } up = Math.max(up, d / I.length - .02); }
       if (up > 0) { p.set(0, Math.min(.17, up) / who.root.scale.y, 0).applyQuaternion(qi.copy(who.root.quaternion).invert()); B.root.position.add(p); } return; }
     if (digs || spin || sat || !things.root.visible || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let top = 0, deep = 0; const L = soles(who).map(([k, I]) => { let h = 0; for (const i of I) { who.mesh.getVertexPosition(i, p); p.applyMatrix4(who.mesh.matrixWorld); const y = things.floor(p.x, p.z); h = Math.max(h, y); deep = Math.max(deep, y + .004 - p.y); } top = Math.max(top, h); return [k, h]; });
@@ -72,6 +77,7 @@ export async function open(canvas, o) {
     for (const [k, h] of L) if (B['foot' + k] && top - h > .003) B['foot' + k].position.y -= Math.min(.07, top - Math.max(h, BARE - .004)) / s;
     if (feet) feet.position.y = .034 + Math.max(0, top - BARE + .004);
   };
+  const usual = kind => { const t = things.of(kind); return !!t && !t.at; }, arranged = () => Object.values(things.here).some(t => t.at);      // usual: that kind stands where it always stood
   /* The owner, 26 Dec 2026: "should the avatar be looking forward at the user instead of in another direction?" Whoever stands turns
      most of the way to the eye that looks in, whoever rides turns the head, and the plate is turned so that this is easy. Now and
      then a short glance aside, then back; with little motion simply at the eye */
@@ -81,13 +87,13 @@ export async function open(canvas, o) {
   const glance = now => { aside_.copy(C.position); if (o.calm) return aside_; const n = Math.floor(now / 11), u = now - n * 11 - 5.5 - (n * 37 % 10) * .3; if (u > 0 && u < 1.1) { const s = n % 2 ? 1 : -1, d = aside_.distanceTo(who.root.position) * .42; aside_.x += s * d; aside_.y += (n % 3 - 1) * d * .3; } return aside_; };
   const place = afoot => { spots = null; // the character on what they try, or beside their own car (afoot: beside this one too)
     if (!who || !car) return;
-    if (spin) { spin.parent.removeFromParent(); spin = null; } const close_ = narrow() && want.at === undefined && !want.close && !things.rug && !things.here.corner && !things.here.seat;      // in a tall, narrow window they stand closer together, so that both are large (v2.556.0)
+    if (spin) { spin.parent.removeFromParent(); spin = null; } const close_ = narrow() && want.at === undefined && !want.close && !things.rug && !things.of('corner') && !things.of('seat') && !want.arrange && !arranged();      // in a tall, narrow window they stand closer together, so that both are large (v2.556.0)
     who.root.removeFromParent();
-    const riding = !!(car.v && !want.close && want.at === undefined && !afoot), sits = want.at !== undefined && !afoot && things.sits;
+    const riding = !!(car.v && !want.close && want.at === undefined && !afoot), sits = want.at !== undefined && !want.arrange && !afoot && things.sits;
     if (riding) { const m = mount(car.v, who); spin = m.spin; car.v.root.add(m.g); spin.rotation.set(0, car.v.seat.stand ? 0 : -(car.v.seat.turn || 0) * .75, car.v.seat.lean || 0); who.express('happy', { instant: true }); }
     else if (sits) { const s = sits, k = 1.02 * s.k / 1.5; who.hold(null); S.add(who.root); who.root.scale.setScalar(k); who.root.position.copy(s.at).y -= (who.info.sitDrop ?? .16) * k * .55; who.root.rotation.set(0, s.q, 0); who.pose('sit', { instant: true }); who.express('happy', { instant: true }); }
-    else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (things.here.corner || id === 'paddy' && things.here.seat) who.root.position.set(-1.12 - aside, .02, 1.12); else if (close_) who.root.position.set(-.72 - aside * .5, .02, 1.42); else who.root.position.set(-1.5 - aside, .02, .95); /* a step aside for what stands in the corner; a wide tail needs the room beside a beanbag too */ who.root.rotation.set(0, facing_(), 0); who.pose(want.close ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
-    plate.position.set(riding ? .2 : close_ ? .62 : 1.12, 0, riding ? .35 : close_ ? -.55 : -.35); if (rug) { rug.visible = !riding && !things.rug; rug.position.set(close_ ? -.77 - aside * .5 : -1.55 - aside, rug.position.y, close_ ? 1.32 : .85); } things.root.visible = true; sat = !!sits; camTo = { yaw: 0, ...(want.at !== undefined ? (want.at === 'wall' && id === 'koda' ? LOOK.shelf : LOOK[want.at]) || LOOK[''] : want.close ? want.low ? SHOT.low : SHOT.close : riding ? SHOT.ride : SHOT.car) }; turnTo = riding && !car.v.seat.stand ? -.95 : close_ && !riding ? -1.02 : -.62;
+    else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (want.arrange) who.root.position.set(.16, .11, 1.14); else if (arranged()) who.root.position.set(KEEP.stand[0] - aside, .02, KEEP.stand[1]); else if (usual('corner') || id === 'paddy' && usual('seat')) who.root.position.set(-1.12 - aside, .02, 1.12); else if (close_) who.root.position.set(-.72 - aside * .5, .02, 1.42); else who.root.position.set(-1.5 - aside, .02, .95); /* before the car while the garage is being arranged, out of the way; a step aside for what stands in the corner; a wide tail needs the room beside a beanbag too */ who.root.rotation.set(0, facing_(), 0); who.pose(want.close || want.arrange ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
+    plate.position.set(riding ? .2 : close_ ? .62 : 1.12, 0, riding ? .35 : close_ ? -.55 : -.35); if (rug) { rug.visible = !riding && !things.rug; const mine = want.arrange || arranged(); rug.position.set(mine ? KEEP.stand[0] - aside - .05 : close_ ? -.77 - aside * .5 : -1.55 - aside, rug.position.y, mine ? KEEP.stand[1] - .1 : close_ ? 1.32 : .85); } things.root.visible = true; sat = !!sits; camTo = { yaw: 0, high: 0, ...(want.arrange ? LOOK.arrange : want.at !== undefined ? (things.here[want.at] && !things.here[want.at].at && things.here[want.at].place === 'wall' && id === 'koda' ? LOOK.shelf : lookAt(things, want.at)) : want.close ? want.low ? SHOT.low : SHOT.close : riding ? SHOT.ride : Object.keys(things.here).length > 1 ? SHOT.own : SHOT.car) }; turnTo = riding && !car.v.seat.stand ? -.95 : close_ && !riding ? -1.02 : -.62;
     car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; stale = true; if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
   const shed = () => { for (const [k, c] of had) if (c !== car) { had.delete(k); if (c.v && c.v.dispose) c.v.dispose(); break; } };   // tried on many colours: the oldest goes
@@ -96,14 +102,14 @@ export async function open(canvas, o) {
     const is = w.ride + '|' + (w.paint || ''); if (!had.has(is)) { if (had.size > 11) shed(); had.set(is, await vehicle(w.ride, id, w.paint)); } if (dead) return;
     let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; } }
     if (JSON.stringify(w.home || 0) !== things.was) { things.was = JSON.stringify(w.home || 0); await things.set(w.home || {}, things.shown && w.fresh); things.shown = true; if (dead) return; }
-    if (want && want.at !== w.at) roundTo = near = 0; want = w; const now = had.get(is); if (car !== now) { const other = !car || car.ride !== w.ride; if (car) car.g.removeFromParent(); car = now; plate.add(car.g); if (other) spun = o.calm ? 0 : -1.1; }
+    things.seat(w.at); if (want && want.at !== w.at) roundTo = near = 0; want = w; const now = had.get(is); if (car !== now) { const other = !car || car.ride !== w.ride; if (car) car.g.removeFromParent(); car = now; plate.add(car.g); if (other) spun = o.calm ? 0 : -1.1; }
     if (c !== who) { const old = who; if (spin) { spin.parent.removeFromParent(); spin = null; } who = c; dressed = dress; place(); if (old) old.dispose(); } else place();
     const f = o.from && o.from(); o.from = null; if (f) begin(f);
   }).catch(e => { if (!who) throw e; console.warn('house3d', e); });
 
   /* The page before this one showed the same room (garage-room.js): camera, plate, clock and character begin where they stood there, and go
      to their own places from there */
-  const begin = f => { cam = { ...cam, ...f.cam }; turn = f.plate; spun = moved = 0; round = f.round; near = f.near; fit = { ...f.fit }; goal = fit; first = false; at = f.at; if (f.dots > dots) { dots = f.dots; R.setPixelRatio(sharp()); R.setSize(W, H, false); } who.goOn(f.who); if (f.spots) shift(f.spots); free = { ...freeTo }; glide = null; held = 1.5; frame(); };
+  const begin = f => { cam = { ...cam, ...f.cam, high: 0 }; turn = f.plate; spun = moved = 0; round = f.round; near = f.near; fit = { ...f.fit }; goal = fit; first = false; at = f.at; if (f.dots > dots) { dots = f.dots; R.setPixelRatio(sharp()); R.setSize(W, H, false); } who.goOn(f.who); if (f.spots) shift(f.spots); free = { ...freeTo }; glide = null; held = 1.5; frame(); };
   const take = (seen = true) => { if (!W || !who || !car || !cam || act || party > 0 || mix > 0) return null; return { pic: seen ? shot(1600, .9) : '', id: o.id, free: { ...free }, cam: { ...cam }, plate: plate.rotation.y, round, near, fit: { ...fit }, at, dots, spots: spin || sat ? null : spot(), who: who.goesOn() }; };
   let sided = 0; const facing_ = () => facing() * (1 - sided) - .95 * sided;      // side: what sits beside the head comes into sight
   let party = 0;   // something new: the camera comes round it once, low and close
@@ -127,7 +133,7 @@ export async function open(canvas, o) {
     // a wide window sees no further than the walls: it comes closer, and looks a little lower
     const flat = clamp(C.aspect - 2, 0, 1) * clamp(1 - 6 * cam.yaw, 0, 1), cx = cam.cx * (1 - .5 * flat), cy = cam.cy - .24 * flat, vf = Math.tan(C.fov * Math.PI / 360), all = Math.max(cam.wide * (C.aspect < .9 ? .92 : 1) / 2 / (vf * C.aspect), cam.tall / 2 / vf), dist = Math.min(all, (6.5 + 1.9 * flat) / 2 / (vf * C.aspect)), low = (1 - dist / all) * 1.1;
     const u = 1 - party, w = party > 0 ? Math.sin(Math.PI * Math.min(1, u * 1.02)) : 0, a = clamp(cam.yaw + round, -.3, ROUND);
-    const stand = (f, a, w, n) => { const r = dist * f.k * (1 - .2 * w) * (1 - .42 * n), x = cx + f.x * Math.cos(a), z = -.4 - f.x * Math.sin(a), y = f.y; C.position.set(x + Math.sin(a) * r, 1.55 + y - low * .6 + dist * .16 - .75 * w, z + .4 + Math.cos(a) * r); seenAt.set(x, cy + y - low - .12 * w, z); C.lookAt(seenAt); };
+    const stand = (f, a, w, n) => { const r = dist * f.k * (1 - .2 * w) * (1 - .42 * n), x = cx + f.x * Math.cos(a), z = -.4 - f.x * Math.sin(a), y = f.y; C.position.set(x + Math.sin(a) * r, 1.55 + y - low * .6 + dist * .16 - .75 * w + (cam.high || 0), z + .4 + Math.cos(a) * r); seenAt.set(x, cy + y - low - .12 * w, z); C.lookAt(seenAt); };
     if (marks.length && mix < 1) fitTo(f => stand(f, a, 0, 0), vf);
     stand(fit, a + .42 * Math.sin(Math.PI * 2 * u) * w, w, near); if (mix > 0) tourist(vf);
   };
@@ -144,7 +150,10 @@ export async function open(canvas, o) {
   const measure = () => { stale = false; if (spots) stood(spots.to); const t = plate.rotation.y, best = WAYS.map(() => [-1e9, null]), v = new THREE.Vector3(); plate.rotation.y = turnTo; S.updateMatrixWorld(true);
     const take = g => g.traverseVisible(m => { if (!m.isMesh || m.isInstancedMesh || m.material.transparent || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position, st = Math.max(1, P.count / 700 | 0);
       for (let i = 0; i < P.count; i += st) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(P, i); v.applyMatrix4(m.matrixWorld); WAYS.forEach((w, n) => { const d = v.x * w[0] + v.y * w[1] + v.z * w[2]; if (d > best[n][0]) best[n] = [d, v.clone()]; }); } });
-    take(who.root); if (!want.close && !want.at) take(car.g); marks = best.map(b => b[1]).filter(Boolean); face.set(0, .3, .1).applyMatrix4(who.bones.head.matrixWorld); plate.rotation.y = t; if (spots) stood(spots.now); S.updateMatrixWorld(true); };
+    take(who.root); if (!want.close && !want.at) take(car.g); marks = best.map(b => b[1]).filter(Boolean);
+    /* a garage somebody arranged shows all that stands in it, and while it is being arranged the whole floor (v2.558.0) */
+    if (want.arrange) marks.push(new THREE.Vector3(-3.3, 0, 1.9), new THREE.Vector3(-3.3, 1.1, 1.9), new THREE.Vector3(3.2, 0, 1.2)); else if (!want.close && !want.at) for (const t of Object.values(things.here)) if (t.at && t.kind !== 'lamp' && t.kind !== 'rug') { const { min: a, max: b } = t.box; for (const x of [a.x, b.x]) for (const y of [a.y, b.y]) marks.push(new THREE.Vector3(x, y, (a.z + b.z) / 2)); }
+    face.set(0, .3, .1).applyMatrix4(who.bones.head.matrixWorld); plate.rotation.y = t; if (spots) stood(spots.now); S.updateMatrixWorld(true); };
   /* the whole window is the room; the shop lies over a part of it. The camera is set for the part left free, and sees on past its edges (v2.463.0) */
   const FULL = { l: 0, t: 0, r: 0, b: 0, nl: 0, nr: 0 }; let free = { ...FULL }, freeTo = FULL, framed = false, dots = 0, slow = 0, seen = 0, tired = 0, resting = false;
   const lens = () => { const w = Math.max(60, W - free.l - free.r), h = Math.max(60, H - free.t - free.b); C.aspect = w / h; if (free.l || free.t || free.r || free.b) C.setViewOffset(w, h, -free.l, -free.t, W, H); else C.clearViewOffset(); C.updateProjectionMatrix(); }, frame = () => { lens(); if (cam) aim(); };
@@ -158,7 +167,7 @@ export async function open(canvas, o) {
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); if (tour ? mix < 1 : mix > 0) mix = o.calm ? +!!tour : clamp(mix + (tour ? dt : -dt) / .55, 0, 1); if (tour) { const g = o.calm ? 1 : 1 - Math.exp(-dt * 11), t = tour.to; for (const q of ['yaw', 'pitch', 'd']) tour[q] += (t[q] - tour[q]) * g; tour.at.lerp(t.at, g); } if (glide) glide.t = Math.min(1, glide.t + dt / .7); aim(); things.update(dt, now);
     if (!drag) moved *= Math.pow(.02, dt * .5); if (want.at === undefined) near -= near * k; spun *= Math.pow(.01, dt); if (held <= 0) turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     sided += ((want.side ? 1 : 0) - sided) * k; if (!spin && !sat) who.root.rotation.y = facing_() + (want.close ? moved : 0);
-    if (!o.calm) room.live(now); who.lookAt(glance(now), !want.side); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
+    if (!o.calm) room.live(now); who.lookAt(moving && moving.eye() || glance(now), !want.side); if (moving) moving.step(dt); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : held > 0 ? 0 : Math.min(1, dt * 7); held -= dt; for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
   let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
@@ -169,13 +178,14 @@ export async function open(canvas, o) {
   /* a finger turns the plate; a tap on the character gets a wave */
   const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const spot_ = (x, y) => { const b = canvas.getBoundingClientRect(); return [(x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2]; };
-  const down = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = fingers.last = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
-  const move = e => { const old = fingers.get(e.pointerId); if (old) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  let moving = null; const rayAt = (x, y) => { const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(...spot_(x, y)), C); return ray; };
+  const down = e => { if (moving && !tour && !fingers.size && moving.down(e, rayAt)) { try { canvas.setPointerCapture(e.pointerId); } catch (x) {} return; } if (moving && moving.held()) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = fingers.last = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
+  const move = e => { if (moving && !tour && moving.move(e, rayAt)) return; const old = fingers.get(e.pointerId); if (old) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (tour) { if (!old) return; const size = Math.max(320, Math.min(canvas.clientWidth, canvas.clientHeight)); if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = gap(); wander.zoom(fingers.last / Math.max(1, g), ...spot_((a.x + b.x) / 2, (a.y + b.y) / 2)); fingers.last = g; } else if (fingers.size === 1) wander.turn((old.x - e.clientX) / size * 1.5, (e.clientY - old.y) / size * 1.1); if (o.looked) o.looked(); return; } if (fingers.size === 2 && want && want.at !== undefined) { near = clamp(fingers.near + (gap() / fingers.was - 1) * .9, 0, 1); return; } if (!drag) return;
     if (want && want.at !== undefined) roundTo = clamp(drag.r - (e.clientX - drag.x) / Math.max(200, canvas.clientWidth) * 1.1, -.3 - camTo.yaw, ROUND - camTo.yaw); else moved = drag.m + (e.clientX - drag.x) * .011; };
-  const touch = e => { const b = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), C); return things.tap(ray); };
-  const onThem = e => { const [x, y] = spot_(e.clientX, e.clientY), ray = new THREE.Raycaster(), box = new THREE.Box3().setFromPoints(marks); ray.setFromCamera(new THREE.Vector2(x, y), C); return marks.length > 0 && ray.ray.intersectsBox(box); };
-  const up = e => { fingers.delete(e.pointerId); if (drag && Math.abs(e.clientX - drag.x) < 6 && Math.abs(e.clientY - drag.y) < 6 && performance.now() - drag.t < 500 && e.type === 'pointerup') { const n = tour ? null : touch(e); if (n) { if (o.touched) o.touched(n); } else if (!tour || onThem(e)) react('hello'); } drag = null; };
+  const touch = e => things.tap(rayAt(e.clientX, e.clientY));
+  const onThem = e => { const ray = rayAt(e.clientX, e.clientY), box = new THREE.Box3().setFromPoints(marks); return marks.length > 0 && ray.ray.intersectsBox(box); };
+  const up = e => { if (moving && !tour && moving.up(e)) return; const only = fingers.size === 1; fingers.delete(e.pointerId); if (moving && !tour) { if (only && drag && Math.abs(e.clientX - drag.x) < 6 && Math.abs(e.clientY - drag.y) < 6) moving.pick(''); drag = null; return; } if (drag && Math.abs(e.clientX - drag.x) < 6 && Math.abs(e.clientY - drag.y) < 6 && performance.now() - drag.t < 500 && e.type === 'pointerup') { const n = tour ? null : touch(e); if (n) { if (o.touched) o.touched(n); } else if (!tour || onThem(e)) react('hello'); } drag = null; };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { if (!tour) return; e.preventDefault(); wander.zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160) * .0016), ...spot_(e.clientX, e.clientY)); if (o.looked) o.looked(); }, { passive: false });
   function react(kind) { if (!who || act) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin && !sat) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
@@ -186,7 +196,8 @@ export async function open(canvas, o) {
   }
   /* the whole of it as it is just now, smaller: Home shows it until the 3D is there again */
   function shot(wide, q = .82) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
-  return { wander, shot, take, begin, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
+  const arrange = async told => { if (moving) moving.end(); moving = null; if (!told) return null; const { arranger } = await import('./arrange3d.js'); if (dead) return null; return moving = arranger(things, { S, C, canvas, calm: !!o.calm, told, W: () => W, H: () => H, react: k => who && !act && who.express(k, { hold: 1.2 }) }); };
+  return { wander, arrange, shot, take, begin, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
     act(f) { act = f; if (room.out.blades) room.out.blades.visible = !f; /* a show looks in from low down, through the grass */ }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, settle, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),

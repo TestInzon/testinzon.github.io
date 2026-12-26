@@ -19,9 +19,9 @@
   function t(k, p){ var s = l(W[k]); return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
   function info(){ return (RRG.friends || {})[uid] ? (RRG.friendInfo || {})[uid] : null; }
   function avatar(i){ var a = avatarById(i.avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
-  function home(i){ return C.homeOf(i.home || {}, true); }
+  function home(i){ return C.roomOf(i.home || {}, "", true); }      // [["cloud"], ["beanbag", -271, 30, 43]]
   function ride(i){ return avatarRide({ look: i.look || {} }) || "car"; }
-  function scene(){ var i = info(), k = pick; return { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k ? C.THINGS[k][0] : "" }; }
+  function scene(){ var i = info(), k = pick; return { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k }; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   var look = window.TPLookRound && TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") ? H3 : null; }, size: function(){ size(); } });
   function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.toggle("short", $("hsOver").clientWidth < 300); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
@@ -47,9 +47,9 @@
   window.__rrgPanelMusicApply = function(){ music(); };
   function touched(k){ if (window.TPSfx) TPSfx.play(N.sound(k)); if (pick !== k){ pick = k; said = ""; paint(); } }
   function body(i, name){
-    var have = home(i), L = Object.keys(C.THINGS).filter(function(k){ return have[C.THINGS[k][0]] === k; }), waved = RRG.wavedToday(uid), h = "", r = ride(i);
+    var have = home(i), L = have.map(function(e){ return e[0]; }), waved = RRG.wavedToday(uid), h = "", r = ride(i);
     if (pick && L.indexOf(pick) < 0) pick = "";
-    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=3" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
+    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=4" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(pick ? N.thing[pick][ko() ? 3 : 2] : L.length ? t("look") : t("bare", { name: name })) + "</p></div>";
     var own = pick && TPShells.owned("h-" + pick);
     h += '<div class="hs-go vs-go">' + (pick && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +

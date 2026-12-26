@@ -53,7 +53,7 @@
     function begin(g){
       if (over) return; begun = Date.now(); var land = still ? 0 : W[0] * 1000;
       if (g){ el.insertBefore(o.canvas, el.firstChild); el.classList.add("is-3d"); size();
-        try { g.show({ kind: o.kind, col: o.dye, piece: o.piece, big: o.big, place: o.place }); } catch(e){ console.warn("house show", e); g.stop(); home.insertBefore(o.canvas, back); el.classList.remove("is-3d"); g = null; } }
+        try { g.show({ kind: o.kind, col: o.dye, piece: o.piece, big: o.big, place: o.place, thing: o.thing }); } catch(e){ console.warn("house show", e); g.stop(); home.insertBefore(o.canvas, back); el.classList.remove("is-3d"); g = null; } }
       if (!g){ el.classList.add("is-flat"); paper(el.querySelector(".hs-flat"), o); }
       if (!sting(o.who, o.kind) && sounds()) TPSfx.play("reveal"); if (o.big > 2) TPSfx && TPSfx.clip("hs-grand", { gain: 0.6 });
       T.push(setTimeout(function(){ el.classList.add("lit"); if (o.lit) o.lit(); }, land), setTimeout(function(){ end(false); }, W[1] * 1000));

@@ -100,10 +100,13 @@ def corner_lighthouse(split=lambda:0,whole=lambda:0):
     d=lambda y,w,h,m,z=.012: sheet(m,lambda u,v:((lambda a,q:(math.sin(a)*(R(q)+z),q,math.cos(a)*(R(q)+z)))((u-.5)*w/R(y),y+(v*(1 if abs(u-.5)<1e-9 else 1))*h*(1-.28*(2*u-1)**2*(v)))),10,8,uvs=(w,h),vary=0)
     d(.155,.20,.29,dk,.006); d(.16,.155,.25,mat('#2f8f9a',rough=.45,coat=.3),.014); ball(br,.012,(.045,.27,R(.27)+.022),u=8,v=6)
     for y,a in ((.72,.35),(1.06,-.3)): X=T((0,0,0),(0,a,0)); P=lambda u,v,z,w,h:(lambda q,t:(math.sin(t)*(R(q)+z),q,math.cos(t)*(R(q)+z)))(y+(v-.5)*h,(u-.5)*w/R(y)); sheet(dk,lambda u,v:P(u,v,.006,.105,.135),4,3,M=X,vary=0); sheet(gl,lambda u,v:P(u,v,.012,.075,.105),4,3,M=X,vary=0)
-    # the boat: folded paper, run aground on the rock, quite happy
-    pp=mat('#ffffff',None,.85); M=T((.33,.20,.27),(.10,-.55,.16),1.0); bm=bmesh.new(); V=[bm.verts.new(p) for p in ((-.17,.10,0),(.17,.10,0),(0,.075,.075),(0,.075,-.075),(-.085,0,0),(.085,0,0),(0,.19,0),(-.055,.07,0),(.055,.07,0))]
-    for f in ((0,2,4),(4,2,5),(5,2,1),(0,4,3),(4,5,3),(5,1,3),(7,8,6)): bm.faces.new([V[i] for i in f])
-    pour(bm,pp,M,smooth=False,vary=0)
+    # the boat: folded from blue paper, run aground on the rock, side on so that it reads as a boat
+    pp=mat('#4fb3e8',None,.8); pi=mat('#e9f6ff',None,.85); M=T((.315,.168,.265),(.06,.12,.10),1.35); bm=bmesh.new(); V=[bm.verts.new(p) for p in ((-.19,.115,0),(.19,.115,0),(0,.07,.075),(0,.07,-.075),(-.10,0,0),(.10,0,0))]
+    for f in ((0,2,4),(4,2,5),(5,2,1),(0,4,3),(4,5,3),(5,1,3)): bm.faces.new([V[i] for i in f])
+    pour(bm,pp,M,smooth=False,vary=0); bm=bmesh.new(); V=[bm.verts.new(p) for p in ((-.085,.05,.012),(.085,.05,.012),(0,.215,.004),(-.085,.05,-.012),(.085,.05,-.012),(0,.215,-.004))]
+    for f in ((0,1,2),(4,3,5),(0,2,5,3),(1,4,5,2),(0,3,4,1)): bm.faces.new([V[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])   # paper has two sides here: no face may look inwards
+    pour(bm,pi,M,smooth=False,vary=0)
 # ---- on the table, on the shelf ----
 def small_jar(): cyl(mat('#cfe5e0',None,.12),.12,.12,.28,(0,.14,0),seg=20,bev=.03); cyl(mat('#7fa66a',None,.6),.123,.123,.16,(0,.1,0),seg=20,bev=.02); cyl(mat('#c98a4f','wood',.6),.1,.1,.05,(0,.3,0),seg=16)
 def small_tin():

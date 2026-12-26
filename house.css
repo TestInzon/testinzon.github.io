@@ -153,3 +153,18 @@ body.house-page #projBg{ display:none; }
 .vs-go{ flex-direction:column-reverse; }      /* never static: its ::before would lay itself over the whole panel (v2.442.0) */
 .vs-go button.primary, .vs-go button:not(.primary), .vs-go .hs-now{ flex:none; width:100%; }
 .is-visit .hs-note{ margin-top:4px; }
+
+/* Every piece where its owner wants it (arrange.js): the garage gets the room, the panel keeps to what is needed */
+.hs-arranging :is(#hsTabs, #hsPose, #hsChange, .hs-grip, .hs-fold, .look-go){ display:none !important; }
+.hs-arranging .hs-canvas{ touch-action:none; }
+.hs-arr{ padding-top:2px; } .hs-arr .hs-keys{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.hs-arr .hs-keys{ margin:0; } @media (hover:hover) and (pointer:fine){ .house-page:has(:focus-visible) .hs-arr .hs-keys{ position:relative; width:auto; height:auto; clip-path:none; white-space:normal; font-size:.88rem; margin-top:4px; } }
+.hs-card.out img{ opacity:.72; }
+.hs-said i{ font-style:normal; font-weight:500; color:var(--ink-mid); } .hs-said.bad{ color:var(--ink); }
+.hs-grab{ position:absolute; z-index:4; left:0; top:0; display:flex; gap:10px; opacity:0; visibility:hidden; transition:opacity .16s ease, visibility 0s .16s; }
+.hs-grab.on{ opacity:1; visibility:visible; transition:opacity .16s ease; }
+:is(#hs#hs#hs, .hs-grab) > button{ display:flex; align-items:center; justify-content:center; width:48px; height:48px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:var(--pill-bg); color:var(--accent); box-shadow:var(--pill-shadow); cursor:pointer; }
+:is(#hs#hs#hs, .hs-grab) > button:hover{ background:var(--pill-bg); color:var(--ink); }
+.hs-grab .tp-ic{ width:23px; height:23px; margin:0; }
+@media (max-aspect-ratio:5/6), (max-width:639px){ .hs-arranging .hs-side{ height:auto !important; } .hs-arranging .hs-side{ padding-top:12px; } }
+@media (prefers-reduced-motion: reduce){ .hs-grab{ transition:none; } }

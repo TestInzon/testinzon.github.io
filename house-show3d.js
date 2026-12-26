@@ -180,7 +180,7 @@ export function stage(H) {
   }
   /* something for the garage: it hangs or falls in its own light in the dark, lands on the music, and its owner is the first to try it */
   function thing(a, o, lift) {
-    const w = a.who, W = WHEN.thing, T = W.land, h = H.stage().things.here[o.place]; if (!h) throw new Error('nothing stands there');
+    const w = a.who, W = WHEN.thing, T = W.land, h = H.stage().things.here[o.thing] || H.stage().things.of(o.place); if (!h) throw new Error('nothing stands there');
     const c = h.box.getCenter(V(0, 0, 0)), z = h.box.getSize(V(0, 0, 0)), I = h.inner, hangs = /wall|lamp|door/.test(o.place), sits = o.place === 'seat', seated = !!H.stage().things.sits, flat = o.place === 'rug', side0 = { rug: .1, seat: .3, corner: .14, wall: .62, table: .42, lamp: .1, door: .04 }[o.place] || 0, back = o.place === 'wall' && !h.g.rotation.y, side = back ? .1 : side0, aside = back ? .85 : o.place === 'corner' ? .75 : 0, P0 = w.root.position.clone(), q0 = w.root.rotation.y, tall = clamp(Math.max(z.y, flat ? 1.5 : 0) * 1.5, 1.25, 3), broad = clamp((o.place === 'wall' && !back ? z.z * .75 : z.x) * 1.3, 1.2, 4.4), mid = flat ? .6 : c.y;
     a.first = () => { h.in = 0; w.express('curious', { instant: true }); w.root.visible = calm; };      // whose it is comes into the picture afterwards, never before the thing
     a.undo = () => { I.position.y = 0; I.scale.setScalar(1); w.root.visible = true; w.root.position.copy(P0); w.root.rotation.y = q0; for (const e of Object.values(H.stage().things.here)) e.mat.color.setScalar(1); };
