@@ -30,6 +30,7 @@
         stay()   the page's own Leave question goes away
      TPHost.tick()          after each drawing of the room
      TPHost.closed(room)    a room arrived: is it over? Then the page is already out
+    TPHost.gone(words, code)   out of a room not by choice: says why, once; code when the room is over
      TPHost.ask(box, room)  the words in a Leave question
    Checked by tests/check-v2-host-menu.js and tests/host-menu.mjs. */
 (function(root){
@@ -157,9 +158,18 @@ function leave(room, code, me){
   close(false);
   sweep(code, me, room.hostId === me, by.by === me);
   try { if (RRG.user) RRG.clearGameInvitesForRoom(code); } catch(e){}
-  page.out(words);
-  [].forEach.call(document.querySelectorAll("#mpRoomCodeInput, #impRoomCodeInput"), function(i){ if (i.value.trim().toUpperCase() === code) i.value = ""; });   // a code that opens nothing now
+  page.out();
+  gone(words, code);
   try { if (root.TPSfx) TPSfx.play("leave"); } catch(e){}
+}
+/* On the game's first page after a room that was not left by choice: why, said once, in the
+   pop-up. The line under the code is the page's own again. A room that is over leaves its
+   code behind nowhere (code). Somebody looking elsewhere is told when they come back. */
+function gone(words, code){
+  page.fresh();
+  if (code) [].forEach.call(document.querySelectorAll("#mpRoomCodeInput, #impRoomCodeInput"), function(i){ if (i.value.trim().toUpperCase() === code) i.value = ""; });
+  if (!document.hidden) return RRG.toast(words);
+  document.addEventListener("visibilitychange", function back(){ document.removeEventListener("visibilitychange", back); if (!page.room()) RRG.toast(words); });
 }
 /* The room itself goes: the host's page deletes it. A moment later the closer looks once
    more: the role may have changed hands in the same instant, and with the host away for
@@ -211,5 +221,5 @@ document.addEventListener("click", function(e){
   else open("menu", b);
 });
 document.addEventListener("tp-lang-change", function(){ sig = ""; draw(); });
-root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; }, GONE_MS: GONE_MS };
+root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, gone: gone, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; }, GONE_MS: GONE_MS };
 })(typeof window !== "undefined" ? window : this);

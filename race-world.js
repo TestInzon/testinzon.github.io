@@ -15,7 +15,7 @@
      tufts(list, dark)  standing wheat that sways: [x, y, z, size, turn]
    Everything that moves is a function of the time it is given. */
 import { THREE, clamp, lerp } from './podium3d-kit.js?v=2';
-import { airy } from './race-air.js?v=2.481.0';
+import { airy } from './race-air.js?v=2.482.0';
 
 const HERE = new URL('./assets/worlds/', import.meta.url).href, V = new URL(import.meta.url).search, SQUEEZED = typeof DecompressionStream === 'function';
 const read = name => window.TPWorldFile ? window.TPWorldFile(name) : fetch(HERE + name + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(name + ' ' + r.status)));

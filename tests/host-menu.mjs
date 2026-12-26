@@ -46,8 +46,13 @@ async function play(game, lang){
   else { await tap("#pgLeaveNo"); await tap("#mpStartBtn"); check(say + "a round", await until(() => mpState.room && mpState.room.status === "playing", 45000)); check(say + "no button in a round", !await seen(".hm-open"));
     await p.evaluate(() => { if (typeof mpEndRound === "function") return mpEndRound(); }); check(say + "the results", await until(() => /finished|scoreboard/.test((mpState.room || {}).status) && [...document.querySelectorAll('[data-host-open="results"]')].some(e => e.getClientRects().length), 30000), await p.evaluate(() => (mpState.room || {}).status)); await sleep(600);
     await clear("results"); await tap(RO); await tap('[data-hm="close"]'); }
+  /* why the room is gone stands on the screen once, and its code nowhere */
+  const box = I ? "#impRoomCodeInput" : "#mpRoomCodeInput", once = async (n, k) => { const s = await p.evaluate((k, box, I) => { const w = RRG.t(k); return [document.body.innerText.split(w).length - 1, document.querySelector(box).value, document.getElementById(I ? "impStatus" : "mpStatus").textContent === RRG.t(I ? "imp.ready" : "sd.mpReady")]; }, k, box, I); check(say + n, s[0] === 1 && s[1] === "" && s[2], JSON.stringify(s)); };
+  await p.evaluate((q, c) => { document.querySelector(q).value = c; }, box, code);   /* as for somebody who came in with it */
   await inside("closing"); await tap('[data-hm="closeYes"]'); await sleep(500);
-  check(say + "out of the room, and told so", await p.evaluate(I => !(I ? impState.code : mpState.active) && document.getElementById(I ? "impStatus" : "mpStatus").textContent === RRG.t("host.closedMe") && !localStorage.getItem("rrgActiveSession"), I)); check(say + "the room is gone", await room() === null);
+  check(say + "out of the room, and told so", await p.evaluate(I => !(I ? impState.code : mpState.active) && document.getElementById("rrgToast").textContent === RRG.t("host.closedMe") && !localStorage.getItem("rrgActiveSession"), I)); check(say + "the room is gone", await room() === null); await once("closed: said once, no code left", "host.closedMe");
+  if (!I) await tap("#modeMultiBtn"); await tap(I ? "#impCreateBtn" : "#mpCreateBtn"); await until(I => { const s = I ? impState : mpState; return !!s.room && s.room.status === "lobby"; }, 12000, I); await sleep(500);
+  await p.evaluate((q, I) => { const c = I ? impState.code : mpState.roomCode; document.querySelector(q).value = c; return firebase.database().ref("rooms/" + c).remove(); }, box, I); await sleep(900); await once("the room vanishes: said once, no code left", "sd.hostClosed");
   check(say + "nothing broke on the page", !errs.length, errs.join(" | ")); await ctx.close();
 }
 await Promise.all([["fast-victorious", "en"], ["stamp", "ko"], ["impostor", "en"]].map(x => play(...x).catch(e => bad.push(x + " stopped short: " + e.message.slice(0, 300)))));

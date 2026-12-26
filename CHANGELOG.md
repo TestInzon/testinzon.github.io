@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.482.0] — 2026-12-26 AEDT — A closed game says goodbye once, and leaves no code behind
+
+- **Seen in the pictures of v2.467.0:** after the host closed a game in Impostor, "Grace
+  closed the game" stood under the code and in the pop-up at the same time, and the code of
+  the closed room could still stand beside "Join with code".
+- 🐛 Why somebody is out of a room is now said once, in the pop-up, in all three games: the
+  game was closed, the lobby ran out, the host took them out, they signed out or went on in
+  another lobby. The line under the code is the page's own again. Before, Fast & Victorious
+  and Stamp the Word said it a second time as soon as Multiplayer was pressed.
+- 🐛 The code of a room that is over goes from the box, also when the room vanished before the
+  page heard who closed it.
+- ✨ Somebody who is looking at another tab at that moment gets the pop-up when they come back.
+- **Checks:** tests/host-menu.mjs closes a game and lets a room vanish in all three games, and
+  counts the words and the code; tests/check-v2-host-menu.js, tests/check-v21031.js.
+- No Firebase change. Revert point: v2.481.0.
 ## 🧪 [2.481.0] — 2026-12-26 AEDT — The check for Impostor's secrets stays calm on a busy computer
 
 **Status: 🧪 Tests only** (nothing a player sees). **Files:** tests/hidden.mjs. No Firebase change.

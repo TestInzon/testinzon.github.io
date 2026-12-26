@@ -12,8 +12,8 @@ check("no page or script lets go of a database node with a bare off()",
 ["stamp.html", "fast-victorious.html"].forEach(f => {
   const s = read(f), i = s.indexOf("\nfunction mpResetLocal("), reset = s.slice(i, s.indexOf("\n}\n", i));
   check(f + ": leaving lets go of our own listener", /\.off\("value", mpOnRoomValue\)/.test(reset));
-  check(f + ": the reason goes on the page they land on", /if \(message\) mpSetStatus\(message\);/.test(reset));
-  check(f + ": and up front when leaving was not their choice", /message !== RRG\.t\("sd\.leftMatch"\)\) RRG\.toast\(message\)/.test(reset));
+  check(f + ": the reason goes on the page they land on", /else if \(message\) mpSetStatus\(message\);/.test(reset));
+  check(f + ": and up front, once, when leaving was not their choice", /message !== RRG\.t\("sd\.leftMatch"\)\) TPHost\.gone\(message, over\)/.test(reset));
 });
 const app = read("app-common.js");
 ["sd.hostClosed", "sd.lobbyTimeout", "sd.removedByHost"].forEach(k => {
