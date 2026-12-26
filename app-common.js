@@ -2731,8 +2731,9 @@ RRG.cancelGameInvite = async function(friendUid, game, code){
 // as host, writes the invite through RRG.writeGameInvite and
 // lands the host in the lobby. The friend's homepage card
 // does the rest.
-RRG.startGameInvite = function(fuid, game){
+RRG.startGameInvite = async function(fuid, game){
   if (!RRG.user || !RRG.friends[fuid]) return;
+  if (!(await TPRooms.first("", game))) return;   // v2.411.0: still in another lobby? (one-lobby.js)
   try {
     window.sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: game, friendUid: fuid, ts: Date.now() }));
   } catch(e){}
@@ -3049,8 +3050,10 @@ RRG.roomLinkDone = function(){
     window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
   } catch(e){}
 };
-function rrgInviteBannerJoin(code){
+async function rrgInviteBannerJoin(code){
   const st = inviteBannerState;
+  // v2.411.0: still in another lobby? Asked here, before the invite is used up (one-lobby.js).
+  if (!(RRG.invites || {})[code] || !(await TPRooms.first(code, RRG.invites[code].game))) return;
   const inv = (RRG.invites || {})[code];
   // v2.358.0: the first press takes the invite away, so a second one no longer
   // knew which game it was for and opened Fast & Victorious with an Impostor code.
@@ -4093,6 +4096,7 @@ const RRG_STRINGS = {
   "sd.cancelFailed":   { en: "The start could not be cancelled just then. Please check your connection.", ko: "방금 시작을 취소하지 못했어요. 연결을 확인해 주세요." },
   "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "seat.signedOut":    { en: "You're signed out, so you left the room.", ko: "로그아웃되어 방에서 나왔어요." },
+  "seat.moved":        { en: "You went on to another lobby, so you left room {code}.", ko: "다른 로비로 가서 {code} 방에서 나왔어요." },
   "seat.switched":     { en: "You switched accounts, so you left the room.", ko: "계정을 바꿔서 방에서 나왔어요." },
   "seat.signedIn":     { en: "You signed in, so you left the room as a guest. To go back in, join with the code {code}.", ko: "로그인해서 게스트로는 방에서 나왔어요. 다시 들어가려면 코드 {code}로 참가하세요." },
   "sd.leftMatch":      { en: "You left the match. Solo play is available as normal.", ko: "경기에서 나왔어요. 혼자 플레이는 평소처럼 할 수 있어요." },
@@ -7272,8 +7276,17 @@ function rrgSessionGet(){
 function rrgSessionSet(s){
   if (s && s.who === undefined) s.who = RRG.user ? RRG.user.uid : "";   // v2.173.0: whose room it is (leave-seat.js)
   try { lsSet(SESSION_KEY, s ? JSON.stringify(s) : ""); } catch(e){}
+  // v2.411.0: the pill hears it at once. It was drawn as the page opened, so whoever then made a
+  // lobby in another game still read "Return to Session", back to a room they had moved on from.
+  if (typeof document !== "undefined" && document.getElementById("tbSessionSlot")) rrgRenderSessionPill();
+  if (s && window.TPRooms) TPRooms.sat(s.code, s.game);   // v2.411.0: the account knows it too, for the person's other devices
 }
-function rrgSessionClear(){ rrgSessionSet(null); }
+// With a code: only if it is that room. The person may have gone on to another one, which is noted already.
+function rrgSessionClear(code){
+  const s = code && rrgSessionGet();
+  if (s && s.code !== code) return;
+  rrgSessionSet(null);
+}
 function rrgPageName(){
   const p = window.location.pathname || "";
   // v2.31.0: the game page is fast-victorious.html now (the
@@ -7799,13 +7812,14 @@ function rrgInstallPreloads(){
 // Showdown one — every record written before this release was
 // Showdown's), and the pill routes to that game's page.
 function rrgRenderSessionPill(){
+  // Never in a room on this very page: there is nowhere to go back to.
   const slot = $("tbSessionSlot");
   if (!slot) return;
   const s = window.TPSeat ? TPSeat.mine() : rrgSessionGet();   // v2.173.0: only for the person whose seat it is
   const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
-  const here = window.location.pathname.split("/").pop().toLowerCase();
-  const onOwnPage = (game === "impostor" && here === "impostor.html") || (game === "showdown" && here === "fast-victorious.html") || (game === "stamp" && here === "stamp.html");
-  if (!s || !game || onOwnPage){ slot.innerHTML = ""; return; }
+  const here = window.location.pathname.split("/").pop().toLowerCase().replace(/\.html$/, "");   // the site opens without .html too
+  const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");
+  if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = ""; return; }
   rrgVerifySessionPill(s);
   slot.innerHTML = game === "impostor"
     ? '<a class="tb-session" href="impostor.html" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
@@ -7835,7 +7849,7 @@ function rrgVerifySessionPill(s){
 }
 RRG.verifySessionPill = rrgVerifySessionPill;
 // v2.173.0: a game page whose player signed out somewhere else says why it let go.
-RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : "seat.signedOut", { code: code }); };
+RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : "seat.signedOut", { code: code }); };
 if (window.TPSeat) TPSeat.onChange(rrgRenderSessionPill);
 
 // ── Profile panel (v2.2.0, items 11+12) ──

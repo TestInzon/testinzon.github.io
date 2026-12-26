@@ -23,6 +23,10 @@ html[data-theme="dark"] .still-card{ background:#171C26; color:#FFF; box-shadow:
   background:#1450C8; color:#FFF; border:3px solid #101114; font-size:1.1rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .still-n:empty{ display:none; }
 .still-ask.late .still-n{ background:#D92D20; }
+/* one-lobby.js: the same card asks "Leave your other lobby?"; no clock, so the face stands in a plain ring */
+.still-face[hidden]{ display:none; }
+.one-ask .still-face{ width:104px; height:104px; margin:8px auto 24px; }
+.one-ask .still-av{ inset:0; border:4px solid #101114; box-shadow:0 0 0 5px #FFC21A, 0 0 0 8px #101114; }
 .still-t{ margin:0 0 8px; font-family:"Bangers", "Black Han Sans", "Noto Sans KR", "Lexend", sans-serif; font-weight:400; font-size:2rem; line-height:1.1; letter-spacing:.03em; }
 .still-p{ margin:0 0 18px; font-size:1rem; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
 .still-btns{ display:flex; flex-direction:column; gap:12px; }

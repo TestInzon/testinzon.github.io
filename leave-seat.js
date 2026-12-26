@@ -37,7 +37,7 @@
     // the room and the round they were in (this tab)
     room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impMyClue", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
-    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen"],
+    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tpRoomAgreed"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
     device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due"]
   };
@@ -202,18 +202,22 @@
     Object.keys(room.players || {}).forEach(function(k){ if (room.players[k] && room.players[k].spectator) up["players/" + k + "/spectator"] = false; });
     return up;
   }
-  // true = the seat is free (or was already).
-  function depart(code, id, token){
-    if (!db || !code || !token) return Promise.resolve(false);
-    var ask = function(path, method, body){
+  function plainWeb(token){
+    return function(path, method, body){
       var u = new URL(db.ref(path).toString());
       u.pathname += ".json"; u.searchParams.set("auth", token);
       return fetch(u.href, { method: method || "GET", body: body ? JSON.stringify(body) : undefined, cache: "no-store", keepalive: !!method });
     };
+  }
+  // true = the seat is free (or was already). before: the room has answered, so the line holds, and the seat goes next.
+  function depart(code, id, token, before){
+    if (!db || !code || !token) return Promise.resolve(false);
+    var ask = plainWeb(token);
     return ask("rooms/" + code).then(function(r){
       if (!r.ok) return false;
       return r.json().then(function(room){
         if (!room || !(room.players || {})[id]) return true;
+        if (before) before();
         var up = changes(room, id);
         if (up) return ask("rooms/" + code, "PATCH", up).then(function(x){ return x.ok; });
         // the room closes, and its invites go with it
@@ -283,8 +287,33 @@
     if (e.key === KEY) paint();
     if (e.key !== NOTE || !e.newValue || !page) return;
     var n = null; try { n = JSON.parse(e.newValue); } catch(err){}
-    if (n && n.id && n.id === page.id()){ var code = page.code(); page.quiet(); page.reset(n.why, code, false); }
+    if (n && n.id && n.id === page.id() && (!n.code || n.code === page.code())){
+      var code = page.code(), s = read();
+      page.quiet(); page.reset(n.why, code, false);
+      if (s && s.code !== code && !read()) put(KEY, JSON.stringify(s));   // the next room is remembered already: not ours to forget
+    }
   });
+
+  // ── For one-lobby.js ── the person's own token, plain web requests, and leaving a room for another one
+  function mine28(){ var u = auth && auth.currentUser; return u ? u.uid : ""; }
+  function token(){ var u = auth && auth.currentUser; return u ? timed(u.getIdToken(), 6000) : Promise.resolve(""); }
+  function look(path, method, body){   // what stands there; undefined = no answer
+    if (!db) return Promise.resolve(undefined);
+    return timed(token().then(function(t){
+      if (!t) return undefined;
+      return plainWeb(t)(path, method, body).then(function(r){ return r.ok ? r.json() : undefined; });
+    }), 6000);
+  }
+  function moveOut(code, id){
+    return timed(token().then(function(t){
+      return depart(code, id, t, function(){ put(NOTE, JSON.stringify({ id: id, code: code, why: "moved", at: Date.now() })); put(NOTE, ""); });
+    }), 9000).then(function(ok){
+      if (!ok) return false;
+      var s = read(); if (s && s.code === code) clear();
+      drop("sessionStorage", ["rrgSeatToken"]);
+      return true;
+    });
+  }
 
   window.TPSeat = {
     watch: function(a, database, at){
@@ -306,6 +335,9 @@
       });
     },
     page: function(o){ page = o; },
+    here: function(){ return page && page.id() ? { code: page.code(), playerId: page.id(), live: true } : null; },   // the room this very page sits in
+    letGo: function(){ return timed(page.leave(), 8000); },
+    uid: mine28, look: look, moveOut: moveOut,
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
     owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it

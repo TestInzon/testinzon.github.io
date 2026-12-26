@@ -9,7 +9,7 @@ let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, consol
 const same = (n, a, b) => check(n + ": " + JSON.stringify(a), JSON.stringify(a) === JSON.stringify(b));
 (async () => {
   const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /src="conn\.js/.test(read(f)));
-  check("pages that connect", pages.length >= 12); pages.forEach(f => check(f + " loads tally.js right after conn.js", /src="conn\.js[^\n]*\n(?:<script src="leave-seat[^\n]*\n)?<script src="tally\.js/.test(read(f))));
+  check("pages that connect", pages.length >= 12); pages.forEach(f => check(f + " loads tally.js right after conn.js", /src="conn\.js[^\n]*\n(?:<script src="leave-seat[^\n]*\n)?(?:<script src="one-lobby[^\n]*\n)?<script src="tally\.js/.test(read(f))));
   const T = JSON.parse(read("database.rules.json")).rules.tally, busy = read("busy.html"), code = read("tally.js");
   // private
   check("only the owner's account reads the notes", T.marks[".read"] === "auth != null && auth.uid === 'OWNER_ID'" && !T[".read"] && !T.pass[".read"] && !T.pass.$uid.$k[".read"]);

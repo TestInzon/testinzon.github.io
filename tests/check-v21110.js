@@ -40,7 +40,7 @@ const app = read("app-common.js"), games = ["stamp.html", "fast-victorious.html"
 for (const f of games){
   const s = read(f);
   check(f + ": heals through that", /RRG\.healSeat\(/.test(s) && !/update\(\{ online: true, offlineSince/.test(s));
-  check(f + ": a seat lost to a long drop leads back in, not to \"removed by the host\"", /const again = room\.status === "lobby" && TPConn\.cutOff\(\) \?/.test(s) && /if \(again\) (mp|imp)GoBackIn\(again\)/.test(s) && /rejoin: (mp|imp)GoBackIn\n/.test(s));
+  check(f + ": a seat lost to a long drop leads back in, not to \"removed by the host\"", /again = room\.status === "lobby" && TPConn\.cutOff\(\) \?/.test(s) && /if \(again && !moved\)\{ (mp|imp)GoBackIn\(again\)/.test(s) && /rejoin: (mp|imp)GoBackIn\n/.test(s));
 }
 { // conn.js: what counts as a long drop
   let T = 1e12; const ev = {}, iv = [], conned = [], win = { document: { hidden: false, documentElement: {}, addEventListener(){} }, navigator: { onLine: true }, addEventListener(){}, setTimeout: () => 0, clearTimeout(){}, setInterval: f => { iv.push(f); return 1; }, Math, Object, JSON, Promise, URL, Date: class extends Date { static now(){ return T; } } };
@@ -63,7 +63,7 @@ for (const f of games){
   c.impSweepSeats(); check("impostor.html: seen twice, only the seat past its minute goes", gone.join() === "players/old" && stamped[0] === "players/none/offlineSince");
   gone.length = 0; state.room.status = "playing"; c.impSweepSeats(); c.impSweepSeats(); state.room.status = "lobby"; state.playerId = "on"; c.impSweepSeats(); c.impSweepSeats();
   check("impostor.html: never in a round, and only by the host", !gone.length && /setInterval\(impSweepSeats, 5000\)/.test(s));
-  check("impostor.html: removed, it leaves no half seat for later", /impCancelDisconnect\(\);[^\n]*\n    impLeaveLocal\(again/.test(s));
+  check("impostor.html: removed, it leaves no half seat for later", /impCancelDisconnect\(\);[^\n]*\n    impLeaveLocal\(""/.test(s));
 }
 console.log("check-v21110: " + (fail ? fail + " failed, " : "") + pass + " passed");
 process.exit(fail ? 1 : 0);

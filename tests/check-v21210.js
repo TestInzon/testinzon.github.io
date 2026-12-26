@@ -21,7 +21,7 @@ for (const f of givers){ const s = read(f);
 function open(o){
   const box = { value: "" }, out = { joined: [], said: "" };
   const ctx = { impState: { db: 1, code: null }, window: { location: { search: o.search } }, $: () => box, rrgSessionGet: () => o.held || null,
-    sessionStorage: { getItem: k => (o.store || {})[k] || null, removeItem(){} }, impJoinRoom: () => out.joined.push(box.value), impCreateRoom(){},
+    sessionStorage: { getItem: k => (o.store || {})[k] || null, removeItem(){} }, impJoinRoom: () => out.joined.push(box.value), impCreateRoom(){}, impSeatTokenMatches: h => !h.otherTab, TPSeat: { mine: () => null },
     impSetStatus: t => { out.said = t; }, RRG: { ready: true, identity: () => o.name ? { name: o.name } : null, t: (k, p) => k + ":" + p.code }, JSON };
   vm.runInNewContext("let impIntentTried=false,impIntentConsumed=false;" + fn(imp, "function impLinkCode(") + fn(imp, "function impConsumeIntents(") + ";impConsumeIntents();impConsumeIntents();", ctx);
   out.box = box.value; return out;
@@ -30,6 +30,7 @@ check("somebody with a name goes straight in, once", open({ search: "?code=abc23
 { const r = open({ search: "?code=ABC234" });
   check("without a name: the code is filled in and the page asks for the name", !r.joined.length && r.box === "ABC234" && r.said === "imp.linkName:ABC234"); }
 check("a seat still held in that room is left to the restore", !open({ search: "?code=ABC234", name: "Grace", held: { code: "ABC234" } }).joined.length);
+check("a seat another tab sat down in: the link leads into it", open({ search: "?code=ABC234", name: "Grace", held: { code: "ABC234", otherTab: true } }).joined.join() === "ABC234");
 check("an accepted invite wins over the address", open({ search: "?code=ABC234", name: "Grace", store: { rrgJoinInvite: "XYZ789" } }).joined.join() === "XYZ789");
 check("no link, nothing happens", (r => !r.joined.length && !r.box && !r.said)(open({ search: "", name: "Grace" })));
 const w = (app.match(/"imp\.linkName":\s*\{ en: "([^"]+)", ko: "([^"]+)"/) || []);

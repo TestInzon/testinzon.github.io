@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.411.0] — 2026-12-26 AEDT — A new lobby asks before it takes you out of your old one
+
+- **Asked by:** the owner, 26 Dec 2026: "when I create a lobby, ask the user that
+  they will need to leave their existing lobby?"
+- 🚪 Whoever still sits in another lobby or match is asked first: "Leave your other
+  lobby?", with the game, the room code and what leaving costs, only where it costs
+  something (a match goes on without you, somebody becomes the host, the room
+  closes). Two answers: back to my lobby, or leave and create (or join).
+- The same for a code, a link, a friend's invite, the bell, Home and "Invite to a
+  game", in all three games and across them, from another tab, and from another
+  device of the same account.
+- 🐛 Across games the old seat used to stay behind with nobody in it. Leaving now
+  frees it, passes the host's place on and lets the person's other pages go, with
+  a word why, before the new lobby is made.
+- 🐛 "Return to Session" no longer stands at the top of a lobby you are in. It was
+  drawn as the page opened, so a lobby made there left it pointing at the old room.
+- 🛟 If the line is down, nobody leaves anything. If the new lobby fails after all,
+  the way back is offered. A full or closed lobby never costs the seat you have.
+- Quiet when the old room is gone, closed or empty for half an hour. Single player
+  never asks. A second tab no longer takes "Return to Session" from the first.
+- 💾 New in the account: users/<uid>/seat, the room it sat down in last, read and
+  written only by its owner. No Firebase rules change.
+- New files: one-lobby.js. Revert point: v2.410.0.
+- **Checks:** check-v2-one-lobby; on the private copy as host, co-host, player and
+  latecomer, waiting and mid match, with bots, the line dropped before and between
+  the two steps, double presses, two tabs, two devices, English and Korean.
 ## 🚀 [2.410.0] — 2026-12-26 AEDT — The bell sounds the same on every page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the bell sounds eerie still when im on fast & victorious, different to the updated sounds of the bell in the homescreen, how did this happen?" **Files:** sfx.js, bell.js, tests/bell.mjs, tests/check-v24100.js, tests/sounds.json. No Firebase change.

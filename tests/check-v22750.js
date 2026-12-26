@@ -35,7 +35,7 @@ for (const f of ["fast-victorious.html", "stamp.html"]){ const s = read(f), join
   check(f + ": where heldOut is cleared, so is the mark", (s.match(/\/heldOut"\] = null;/g) || []).length === (s.match(/\/late"\] = null;/g) || []).length);
   check(f + ": the count, the race and the results belong to the line at the top", /if \(room\.status === "starting"\) return TPLate\.is\(room, mpState\.playerId\) \? \{ stage: "round", beat: "waiting" \}/.test(s) && /id="lateNote" role="status"/.test(s) && /  mpLate\(room\);/.test(s) && /mpLateAlone\(mpState\.room\);/.test(s) && /TPLate\.reset\(\);/.test(s));
   check(f + ": every place where people stand together leaves them out", !/seats: mpPlayerEntries\(room\),/.test(s) && (f[0] === "f" || /TPLate\.seat\(room, p\) && \(p\.isBot \|\| p\.online !== false\)/.test(s)));
-  const leave = s.slice(s.indexOf("async function mpLeaveRoom("), s.indexOf("// ── Deliberate departure"));
+  const leave = s.slice(s.indexOf("async function mpLeaveRoom("), s.indexOf("// ── A seat given up on purpose"));
   check(f + ": who leaves hands over by the room as it is now, and tries again when the heir has gone", /ref\.once\("value"\)/.test(leave) && /for \(let i = 0; i < 4; i\+\+\)/.test(leave) && /mpDepartRemoteSeat\(ref, now, myId\)/.test(leave) && !/mpPickHeir\(room/.test(leave));
   check(f + ": a host's seat that goes during a sweep is seen at once", /if \(now && now !== room && now\.players && !now\.players\[now\.hostId\]\) mpSweepOffline\(now\);/.test(s));
   check(f + ": the watch over lost seats is always told which room", !/mpSweepOffline\(\)/.test(s));
