@@ -65,6 +65,7 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 .cine.film .cine-line, .cine.film .cine-sub, .cine.film .cine-kicker{ text-shadow:0 2px 0 #12081F, 0 0 16px #12081F, 0 0 5px #12081F; }
 .cine.film .cine-sub, .cine.film .cine-guess, .cine.film .cine-tally{ margin-top:auto; }
 .cine.film .cine-guess ~ .cine-word{ margin-top:0; }
+.cine.film .cine-sub:not(.big):not(:empty){ box-sizing:border-box; align-self:center; justify-self:center; width:max-content; max-width:min(92vw, 640px); padding:0 8px; border-radius:6px; background:rgba(3,8,20,.72); box-shadow:0 0 0 6px rgba(3,8,20,.72); text-wrap:balance; }   /* the small line lies over cards and paper: on the narrator's plate, or nobody could read it */
 @media (max-height:480px){ .cine-guess:not(:empty){ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 22px; } .cine-guess .long, .cine-guess .xlong, .cine-guess span{ font-size:1.25rem; line-height:1.3; } .cine .cine-scene > .cine-word, .cine-sub.big{ font-size:1.8rem; line-height:1.2; } }   /* a phone on its side: the guesses beside each other, or they ran into the line below */
 .cine.film .cine-tally + .cine-sub{ margin-top:0; }
 .cine.film .cine-tally-row{ background:rgba(12,9,30,.8); min-height:44px; padding:4px 10px; } .cine.film .cine-tally-row.top{ background:#B3200F; }

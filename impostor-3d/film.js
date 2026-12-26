@@ -11,7 +11,7 @@ import { PLACES, makeTable, makeLamp } from './places.js';
 export { ready } from './places.js';
 import { shades } from './folk.js';
 import { tieBands } from './tie.js';
-import { makeStand, makeNote, makeGuardian, DAWN, signs, UP as CALL, RISE, HIGH, WALK, OFF } from './stand.js';
+import { makeStand, makeNote, makeGuardian, DAWN, signs, SIDED, UP as CALL, RISE, HIGH, WALK, OFF } from './stand.js';
 
 /* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
    (rain outside a window) would ask at its first picture, and a chip that is stuck by then would hold the whole page */
@@ -42,7 +42,7 @@ export function makeFilm(canvas, opt) {
   const seat = i => { const a = -HP + (N > 1 ? (way[i] / way[N - 1] - 0.5) * spread : 0); return { a, x: Math.cos(a) * Rs, z: Math.sin(a) * Rs, ry: Math.PI - a }; };
   const seats = opt.cast.map((_, i) => seat(i)), top = 0.22;
   const room = PLACES[opt.place](kit); scene.add(room.group);
-  scene.add(makeTable(kit, Rt, opt.place)); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
+  const table = makeTable(kit, Rt, opt.place); scene.add(table); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
   const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
   const sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; scene.add(own.stools(kit, sat)); // a stool stands where its sitter needs it
   const spots = shades(sat.map(([x, z]) => ({ k: 1.35, g: { visible: true, position: V(x, room.floor, z) } }))); spots.tick(); scene.add(spots.mesh); // and a soft shade where it meets the floor, on every device
@@ -84,7 +84,7 @@ export function makeFilm(canvas, opt) {
      dawn { seat, kind: 'taken' | 'saved', hit }: what the night did; both begin alike, to the last second ·
      Any moment may say how light it is: day 0 (night) to 1. */
   let marks = [];
-  const F = { opt, scene, cam, renderer, seats, actors: A, N, room, lift: 0 };
+  const F = { opt, scene, cam, renderer, seats, actors: A, N, room, stand, at, table, note, lift: 0 }; // stand to note: for tests/flights.mjs
   // a moment that names somebody who isn't at this table (they left, or were removed, while it was on) is left out: no camera,
   // no eyes and no card can go to an empty place (tests/comings.mjs)
   const sits = s => s === undefined || s === null || (s >= 0 && s < N), here = m => sits(m.seat) && (m.tied || []).every(sits);
@@ -114,6 +114,7 @@ export function makeFilm(canvas, opt) {
     if (!c || !c.here) return; const w = at[c.seat], q = seats[c.seat], a = A[c.seat], ground = room.floor + a.feet; w.on = 1;
     const side = Math.abs(q.x) > 0.3 ? Math.sign(q.x) : c.seat % 2 ? 1 : -1, k = clamp((c.u - RISE) / 1.2, 0, 1), x0 = side * 2.9, z0 = Zs - 1.0; let g = 0;
     const fore = (FORE[(opt.people && opt.people[c.seat] || 0).id] || 0) * (opt.place === 'library' ? 0 : 1) * ease((k - 0.7) / 0.3);      // the library's stand is open behind, its lectern in front
+    if (SIDED[opt.place]) stand.scale.x = side;
     w.x = lerp(x0, 0, k); w.z = lerp(z0, Zs, k) + fore; w.y = ground + HIGH * (ease((k - 0.38) / 0.16) + ease((k - 0.62) / 0.16)) / 2; const go = headTo(-x0, Zs - z0); w.ry = go + near0(go, HP) * ease((c.u - RISE - 1.0) / 0.55); g = 1 - ease((c.u - RISE - 1.1) / 0.2);
     if (c.left && !c.guess) { const u = t - c.left.at, d = ease(u / 0.6), v = clamp((u - 0.35) / (WALK - 0.35), 0, 1), run = v * v * (1.6 - 0.6 * v); w.x = off[0] * run; w.z = Zs + fore + off[1] * run; const h = headTo(off[0], off[1]); w.ry = HP + near0(HP, h) * d; const far = run * offL; w.y = ground + HIGH * (2 - ease((far - 0.75) / 0.25) - ease((far - 1.1) / 0.25)) / 2; g = ease((u - 0.3) / 0.3); }
     w.step = Math.sin(t * 8.6) * g; w.hop = Math.abs(Math.sin(t * 8.6)) * 0.05 * g;
@@ -317,6 +318,9 @@ export function makeFilm(canvas, opt) {
   const mix = (a, b, k) => [a[0].clone().lerp(b[0], k), a[1].clone().lerp(b[1], k)], orbit = (a, R, y, ty) => [V(Math.cos(a) * R, y, Math.sin(a) * R), V(0, ty, 0)];
   const WW = Rs * 2 + 1.7, slow4 = u => { u = clamp(u, 0, 1); return u * 0.7 + u * u * (3 - 2 * u) * 0.3; }, WORD = tall => tall ? 0.14 : 0.42; // room for what they say, under the face
   const over = (c, dist) => { if (dist > 2.05) c[0].y = Math.max(c[0].y, 0.66 + (dist - 2.1) * 0.4); return c; }; // over the table, never through its edge, however small somebody is
+  // what stands on the table between an empty seat and the camera (a pile of books, a candle) makes room while a note lies there
+  const things = table.children.slice(1).map(o => { const b = new THREE.Box3().setFromObject(o); return b.max.y - b.min.y < 0.05 && b.max.x - b.min.x > 0.16 || b.max.y > 1.2 ? null : { o, x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, r: Math.min(b.max.x - b.min.x, b.max.z - b.min.z) / 2 }; }).filter(Boolean);
+  const makeRoom = i => { const s = i >= 0 && seats[i], d = s && Math.hypot(s.x, s.z), n = s && noteAt(i); for (const q of things) { let hit = false; if (s) { const x = q.x - n.x, z = q.z - n.z, along = -(x * s.x + z * s.z) / d, off = Math.abs(x * s.z - z * s.x) / d; hit = along > -0.25 - q.r && along < 1.2 && off < 0.42 + q.r; } q.hit = hit; } for (const q of things) q.o.visible = !things.some(o => o.hit && Math.hypot(o.x - q.x, o.z - q.z) < 0.15); };   // a flame goes with its candle
   const noteAt = i => { const s = seats[i], k = (Rs - 1.02) / Rs; return V(s.x * k, 0.24, s.z * k); };
   // nobody's empty place is worth a close look: the next one along who still sits there
   const there = (i, not = -1) => { for (let k = 0; k < N; k++) { const j = (i + k) % N; if (j !== not && !F.gone.has(j)) return j; } return i; };
@@ -355,10 +359,10 @@ export function makeFilm(canvas, opt) {
     stand(u, m, tall) {
       const id = n => 'stand' + m.i + n, side = seats[m.seat].x > 0 ? -1 : 1; let c, k;
       if (u < RISE) { k = u / RISE; c = near(m.seat, lerp(2.9, 2.6, k), 0.14, 1.2, 1.0, 0, 1); return { p: c[0], q: c[1], w: tall ? 2.0 : 3.4, h: 2.4, hand: 0.4, cut: 1, id: id('a') }; }
-      if (u < 5) { k = slow4((u - RISE) / (5 - RISE)); return { p: V(side * lerp(3.0, 1.9, k), lerp(3.7, 3.05, k), -lerp(Rs + 1.9, Rs + 1.0, k)), q: V(side * -0.1, lerp(0.1, -0.05, k), Zs), w: lerp(tall ? 4.4 : 8.2, tall ? 3.4 : 6.2, k), h: lerp(5.0, 3.9, k), hand: 0.4, cut: 1, drop: 0, id: id('b') }; }
+      if (u < 5) { k = slow4((u - RISE) / (5 - RISE)); return { p: V(side * (opt.place === 'train' ? lerp(1.9, 1.3, k) : lerp(3.0, 1.9, k)), lerp(3.7, 3.05, k), -lerp(Rs + 1.9, Rs + 1.0, k)), q: V(side * -0.1, lerp(0.1, -0.05, k), Zs), w: lerp(tall ? 4.4 : 8.2, tall ? 3.4 : 6.2, k), h: lerp(5.0, 3.9, k), hand: 0.4, cut: 1, drop: 0, id: id('b') }; }
       if (u < 9.4) { k = slow4((u - 5) / 4.4); c = over(near(m.seat, lerp(3.1, 2.4, k), side * lerp(0.42, 0.2, k), lerp(1.3, 1.1, k), lerp(0.75, 0.95, k)), lerp(3.1, 2.4, k)); return { p: c[0], q: c[1], w: tall ? lerp(2.2, 1.95, k) : 3.2, h: lerp(2.75, 2.4, k), hand: 0.5, cut: 1, drop: WORD(tall), id: id('c') }; }
       if (u < 12.6) { k = slow4((u - 9.4) / 3.2); const one = N < 6 ? seats[m.seat === (N >> 1) ? (N >> 1) - 1 : N >> 1].a : null, a = one !== null ? one + side * lerp(-0.07, 0.07, k) : lerp(seats[0].a, seats[N - 1].a, side > 0 ? lerp(0.28, 0.62, k) : lerp(0.72, 0.38, k)), d = Rs - 2.5; return { p: V(Math.cos(a) * d, 1.2, Math.sin(a) * d), q: V(Math.cos(a) * Rs, 0.98, Math.sin(a) * Rs), w: tall ? 1.9 : 3.6, h: 2.05, hand: 0.5, cut: 1, drop: WORD(tall), id: id('d') }; }
-      k = slow4((u - 12.6) / 6); c = near(m.seat, lerp(1.95, 1.78, k), side * lerp(-0.3, -0.05, k), lerp(0.62, 0.86, k), lerp(0.9, 1.02, k)); return { p: c[0], q: c[1], w: tall ? lerp(1.85, 1.5, k) : 2.7, h: tall ? lerp(2.15, 1.8, k) : lerp(2.4, 2.1, k), hand: 0.5, cut: 1, drop: WORD(tall), id: id('e') };
+      k = slow4((u - 12.6) / 6); c = near(m.seat, lerp(1.84, 1.74, k), side * lerp(-0.3, -0.05, k), lerp(0.62, 0.86, k), lerp(0.9, 1.02, k)); return { p: c[0], q: c[1], w: tall ? lerp(1.85, 1.5, k) : 2.7, h: tall ? lerp(2.15, 1.8, k) : lerp(2.4, 2.1, k), hand: 0.5, cut: 1, drop: WORD(tall), id: id('e') };
     },
     // over their shoulder: everybody they have to convince; then their face again
     decide(u, m, tall) {
@@ -368,10 +372,13 @@ export function makeFilm(canvas, opt) {
     // along the signs as they turn, one glide without a cut; the last one waits for its breath; then to whom it is about
     verdict(u, m, tall) {
       const n = m.order.length, last = n ? turnAt(m, n - 1) : 0; if (!n || u > last + 1.05) { const k = slow4((u - last - 1.05) / 3), c = near(m.seat, lerp(1.98, 1.85, k), 0.12, 0.95, 1.0); return { p: c[0], q: c[1], w: tall ? lerp(1.7, 1.45, k) : 2.7, h: lerp(2.0, 1.75, k), hand: 0.4, cut: 1, id: 'verb' + m.i }; }
-      /* one even glide: at each sign when it turns, its corners rounded off, coming to rest on the last */
-      const A0 = m.order.map(o => seats[o.seat].a), T0 = m.order.map((_, j) => turnAt(m, j) + 0.12), line = v => { if (v <= T0[0]) return A0[0]; for (let j = 1; j < n; j++) if (v < T0[j]) return lerp(A0[j - 1], A0[j], (v - T0[j - 1]) / (T0[j] - T0[j - 1])); return A0[n - 1]; };
-      let a = 0; for (let q = -4; q <= 4; q++) a += line(u + q * 0.11) / 9; const end = n > 1 ? slow4((u - T0[n - 2]) / (last + 1.05 - T0[n - 2])) : slow4(u / 2), d = Rs - lerp(2.75, 2.1, end);
-      return { p: V(Math.cos(a) * d, 1.18, Math.sin(a) * d), q: V(Math.cos(a) * Rs, 0.84, Math.sin(a) * Rs), w: tall ? lerp(2.25, 1.6, end) : 3.6, h: lerp(2.35, 1.9, end), hand: 0.3, cut: 1, id: 'ver' + m.i };
+      /* one even glide: at each sign when it turns, its corners rounded off, coming to rest on the last. Where the next one sits far off, across empty chairs, the picture cuts to them instead: a glide would show nobody on the way */
+      const A0 = m.order.map(o => seats[o.seat].a), T0 = m.order.map((_, j) => turnAt(m, j) + 0.12), gap = j => 2 * Rs * Math.sin(Math.min(Math.PI, Math.abs(A0[j] - A0[j - 1])) / 2), far = j => gap(j) > 3.0; let g = 0, z = n, from = -9, w0 = 0;
+      for (let j = 1; j < n; j++) if (far(j)) { const c = lerp(T0[j - 1], T0[j], 0.6); if (u >= c) { g = j; from = c; w0++; } else { z = j; break; } }
+      const line = v => { if (v <= T0[g]) return A0[g]; for (let j = g + 1; j < z; j++) if (v < T0[j]) return lerp(A0[j - 1], A0[j], (v - T0[j - 1]) / (T0[j] - T0[j - 1])); return A0[z - 1]; };
+      const more = v => { for (let j = g + 1; j < z; j++) if (v > T0[j - 1] && v < T0[j]) return Math.max(0, gap(j) - 2.1) * Math.sin(Math.PI * (v - T0[j - 1]) / (T0[j] - T0[j - 1])) ** 2; return 0; };   // over one empty chair: a little wider, so that one of the two is always there
+      let a = 0, wide = 0; for (let q = -4; q <= 4; q++) { a += line(u + q * 0.11) / 9; wide += more(u + q * 0.11) / 9; } const e0 = Math.max(from, n > 1 ? T0[n - 2] : 0), end = z < n ? 0 : slow4((u - e0) / (n > 1 ? last + 1.05 - e0 : 2)), d = Rs - lerp(2.75, 2.1, end);
+      return { p: V(Math.cos(a) * d, 1.18, Math.sin(a) * d), q: V(Math.cos(a) * Rs, 0.84, Math.sin(a) * Rs), w: tall ? lerp(2.25, 1.6, end) + wide * 2.2 : 3.6, h: lerp(2.35, 1.9, end), hand: 0.3, cut: 1, id: 'ver' + (w0 ? 'bcdefghi'[w0 - 1] + '_' : '') + m.i };
     },
     stays(u, m, tall) {
       if (u < BACK) { const k = slow4(u / BACK), c = near(m.seat, lerp(1.95, 1.85, k), 0.1, 0.95, 0.98); return { p: c[0], q: c[1], w: tall ? 1.6 : 2.7, h: 1.95, hand: 0.4, cut: 1, id: 'stay' + m.i }; }
@@ -386,7 +393,8 @@ export function makeFilm(canvas, opt) {
     },
     // down to the empty place, to the folded slip that lies there, until it fills the picture and opens
     note(u, m, tall) { const O = m.open || 2.2, k = ease(u / (O + 0.3)), z = ease((u - O) / 4), c = near(m.seat, lerp(2.9, 1.5, k) - z * 0.12, lerp(0.35, 0.05, k), lerp(2.3, 1.55, k), lerp(0.62, 0.24, k), 0, 1); c[1].lerp(noteAt(m.seat), k); return { p: c[0], q: c[1], w: lerp(tall ? 2.6 : 4.2, tall ? 0.95 : 1.7, k), h: lerp(3.0, 1.15, k), hand: 0.35, cut: 1, drop: 0.02, id: 'note' + m.i }; },
-    leave(u, m, tall) { if (at[m.seat].on || court(m.at + u)) { const k = slow4(u / WALK), s = off[0] > 0 ? -1 : 1; return { p: V(s * lerp(1.1, 1.35, k), lerp(1.25, 1.45, k), Zs - lerp(3.2, 3.5, k)), q: V(-s * lerp(0, 0.35, k) * Math.min(1, Math.abs(off[0])), lerp(0.05, -0.1, k), Zs + lerp(0, 1.2, k)), w: tall ? 3.0 : 5.4, h: 3.5, hand: 0.4, cut: 1, drop: 0.02, id: 'off' + m.i }; } const c = near(m.seat, 3.3, 0.3, 1.6, 0.85); return { p: c[0], q: c[1], w: tall ? 2.4 : 4, h: 2.9, hand: 0.4, cut: 1 }; },
+    leave(u, m, tall) { const c0 = court(m.at + u); if (c0 && c0.gone) return { ...LENS.note(u - WALK, m, tall), id: 'gone' + m.i };   // their walk is over: to the empty seat, so that nobody vanishes in view, note or no note
+      if (at[m.seat].on || c0) { const k = slow4(u / WALK), s = off[0] > 0 ? -1 : 1; return { p: V(s * lerp(1.1, 1.35, k), lerp(1.25, 1.45, k), Zs - lerp(3.2, 3.5, k)), q: V(-s * lerp(0, 0.35, k) * Math.min(1, Math.abs(off[0])) - (SIDED[opt.place] ? 0.34 * stand.scale.x : 0), lerp(0.05, -0.1, k), Zs + lerp(0, 1.2, k)), w: tall ? 3.0 : 5.4, h: 3.5, hand: 0.4, cut: 1, drop: 0.02, id: 'off' + m.i }; } const c = near(m.seat, 3.3, 0.3, 1.6, 0.85); return { p: c[0], q: c[1], w: tall ? 2.4 : 4, h: 2.9, hand: 0.4, cut: 1 }; },
     lobby: (u, m, tall) => running('lobby', u, tall, m.i + (opt.seed || 0)),
     hello: (u, m) => ({ ...close(m.seat, Math.min(1, u / 4.6), m.i), id: 'hello' + m.i }),
     open(u, m, tall) { if (m.sky && u < m.sky) return { br: 'sky', k: 0.25 + 0.75 * u / Math.max(m.sky, 3), cut: 1, id: 'sky' + m.i }; u -= m.sky || 0; const L = Math.min(5, m.end - m.at - (m.sky || 0)), k = ease(clamp((u + 0.4) / (L + 0.2), 0, 1)), c = mix([V(3.6, 4.6, 5.6), V(-0.6, 3.1, -7)], [V(0, tall ? 4.3 : 3.1, 7.4), V(0, tall ? 0.75 : 0.7, -0.6)], k); return { p: c[0], q: c[1], w: lerp(4.2, WW * (tall ? 0.92 : 1.2), k), h: lerp(4.6, 4.2, k), hand: 0.5, drop: 0.03 }; },
@@ -432,8 +440,8 @@ export function makeFilm(canvas, opt) {
 
   F.show = (t, o = {}) => {
     const m = nowAt(t); if (m.k === 'tie') { F.tie(t - m.at, m.tied, m.win, m.plan); F.last.m = m; return; }
-    const still = o.still, asp = F.w / F.h, tall = asp < 0.9, C0 = court(t); place(t, C0); stand.visible = !!C0 && C0.u >= RISE && !(C0.stays && t >= C0.stays.at + BACK) && m.k !== 'note' && !m.empty;
-    let s = LENS[m.k](t - m.at, m, tall); if (still && m.k !== 'verdict') { const held = F.held && F.held.id === (s.id || m.k + m.i) ? F.held : { id: s.id || m.k + m.i, s: LENS[m.k](Math.min(t - m.at + 2.5, Math.max(0, m.end - m.at - 0.01)), m, tall) }; F.held = held; if ((held.s.id || held.id) === held.id) s = held.s; }
+    const still = o.still, asp = F.w / F.h, tall = asp < 0.9, C0 = court(t); place(t, C0); stand.visible = !!C0 && C0.u >= RISE && !(C0.stays && t >= C0.stays.at + BACK) && m.k !== 'note' && !m.empty && !(m.k === 'leave' && C0.gone);
+    let s = LENS[m.k](t - m.at, m, tall); if (still && m.k !== 'verdict') { const held = F.held && F.held.id === (s.id || m.k + m.i) ? F.held : { id: s.id || m.k + m.i, s: LENS[m.k](Math.min(t - m.at + 2.5, Math.max(0, m.end - m.at - 0.01), m.k === 'leave' && C0 && !C0.gone ? WALK - 0.02 : 1e9), m, tall) }; F.held = held; if ((held.s.id || held.id) === held.id) s = held.s; }
     if (F.band && !s.br) { const q = s.q.clone(); q.y = Math.max(q.y, 1.2); s = { ...s, q, drop: 0, h: Math.max(s.h, 1.55 / (F.band[1] - F.band[0])) }; } // heads whole in the room between the words and the card
     if (s.id === 'dec' + m.i && opt.place === 'train') stand.visible = false; // the arch of the cart stands right before this lens
     const br = s.br ? room.broll[s.br] : null, inside = !br || !br.out;
@@ -449,7 +457,7 @@ export function makeFilm(canvas, opt) {
 
     /* whoever watched over them: there when the light comes back, a step back into the dark, and gone before the sun is up */
     { const u = m.k === 'dawn' && m.kind === 'saved' ? t - m.at - (m.hit || DAWN.hit) : -1; guard.visible = u > -0.7 && u < 3.3 && !(br && br.out); if (guard.visible) { const q = seats[m.seat], out = V(q.x, 0, q.z).normalize(), side = V(-out.z, 0, out.x), k = ease((u - 1.5) / 1.6), d = Rs + 1.60 + k * 0.9, fl = ease((u - 2.2) / 0.7), o = guard.userData.halo; guard.position.copy(out.clone().multiplyScalar(d)).addScaledVector(side, -0.35 - k * 0.5); guard.position.y = room.floor + Math.abs(Math.sin(k * 7)) * 0.05; const c = near(m.seat, 3, 0.1, 1.4, 1, 0, 1)[0], home = Math.atan2(c.x - guard.position.x, c.z - guard.position.z); guard.rotation.y = home + ease((u - 1.4) / 1.1) * 2.2; guard.scale.setScalar(1.3); const inL = ease((u - 2.15) / 0.75), gs = 1.3 * (1 - 0.985 * inL); if (inL) { o3.position.copy(o.position).multiplyScalar(1.3 - gs).applyAxisAngle(UP, guard.rotation.y); guard.position.add(o3.position); guard.scale.setScalar(gs); } guard.children.forEach(x => { if (x !== o) x.visible = inL < 1; }); o.scale.setScalar((1 + fl * 1.5 + 0.05 * Math.sin(t * 7)) * 1.3 / gs); o.material.opacity = (0.9 + fl * 0.5) * (1 - ease((u - 2.75) / 0.5)); o.quaternion.copy(cam.quaternion).premultiply(qB.copy(guard.quaternion).invert()); } }
-    note.visible = m.k === 'dawn' ? m.kind === 'taken' && !!m.note && t > m.at + (m.hit || DAWN.hit) - 0.7 : m.k === 'note' || m.k === 'reveal' && !!m.empty && marks[m.i - 1] && marks[m.i - 1].k === 'note'; if (note.visible) { const n = m.k === 'reveal' ? marks[m.i - 1] : m, u = m.k === 'dawn' ? -1 : t - n.at - (n.open || 2.2), q = noteAt(n.seat), k = ease(u / 0.8), s = seats[n.seat], shut = m.k === 'reveal' ? 1 : 0; note.position.copy(q).addScaledVector(V(-s.x, 0, -s.z).normalize(), shut * 0.02); note.position.y = (m.k === 'dawn' ? 0.262 : 0.262 - 0.02 * k) + k * 0.1 * (1 - shut); note.rotation.set(0, Math.atan2(-s.x, -s.z), 0); note.userData.open(m.k === 'reveal' ? 0.93 : m.k === 'note' ? k : 0); if (shut) note.position.addScaledVector(V(-s.z, 0, s.x).normalize(), 0.55); }
+    note.visible = m.k === 'dawn' ? m.kind === 'taken' && !!m.note && t > m.at + (m.hit || DAWN.hit) - 0.7 : m.k === 'note' || m.k === 'reveal' && !!m.empty && marks[m.i - 1] && marks[m.i - 1].k === 'note'; if (note.visible) { const n = m.k === 'reveal' ? marks[m.i - 1] : m, u = m.k === 'dawn' ? -1 : t - n.at - (n.open || 2.2), q = noteAt(n.seat), k = ease(u / 0.8), s = seats[n.seat], shut = m.k === 'reveal' ? 1 : 0; note.position.copy(q).addScaledVector(V(-s.x, 0, -s.z).normalize(), shut * 0.02); note.position.y = (m.k === 'dawn' ? 0.262 : 0.262 - 0.02 * k) + k * 0.1 * (1 - shut); note.rotation.set(0, Math.atan2(-s.x, -s.z), 0); note.userData.open(m.k === 'reveal' ? 0.93 : m.k === 'note' ? k : 0); if (shut) note.position.addScaledVector(V(-s.z, 0, s.x).normalize(), 0.55); } makeRoom(m.k === 'leave' && C0 && C0.gone || m.k === 'reveal' && m.empty ? m.seat : note.visible ? (m.k === 'reveal' ? marks[m.i - 1] : m).seat : -1);
 
     // votes: the string leaves each hand and reaches the chosen seat
     const cnt = lastOf(t, 'count'), cut = cnt && marks[cnt.i + 1] ? marks[cnt.i + 1].at : Infinity;
@@ -474,7 +482,7 @@ export function makeFilm(canvas, opt) {
     if (gloom) { key.intensity *= 1 - 0.62 * gloom; face.intensity *= 1 - 0.5 * gloom; fill.intensity *= 1 - 0.3 * gloom; beam.material.uniforms.a.value *= 1 - 0.7 * gloom; if (guard.visible) { key.intensity += Lt.keyK * 0.35 * gloom; } }
     /* the stand has the one light: it finds them at their place, waits for them on the stand, and comes back to the empty place for the note and the card */
     if (C0) {
-      if (stand.visible) stand.userData.tick(t); const back = C0.gone && m.k !== 'leave' || C0.u < RISE, e = seats[C0.seat], tx = back ? e.x : 0, tz = back ? e.z : Zs, ty = back ? 0.6 : -0.4, Q = ease((C0.u - 0.1) / 0.75) * (C0.stays ? 1 - ease((t - C0.stays.at - 0.35) / 1.7) : 1), seen4 = m.k === 'verdict' ? ease((t - m.at) / 0.6) * (t - m.at > (m.order.length ? turnAt(m, m.order.length - 1) : 0) + 1.05 ? 0 : 1) : 0, K0 = Q * (1 - bad * 0.6);
+      if (stand.visible) stand.userData.tick(t); const back = C0.gone || C0.u < RISE, e = seats[C0.seat], tx = back ? e.x : 0, tz = back ? e.z : Zs, ty = back ? 0.6 : -0.4, Q = ease((C0.u - 0.1) / 0.75) * (C0.stays ? 1 - ease((t - C0.stays.at - 0.35) / 1.7) : 1), seen4 = m.k === 'verdict' ? ease((t - m.at) / 0.6) * (t - m.at > (m.order.length ? turnAt(m, m.order.length - 1) : 0) + 1.05 ? 0 : 1) : 0, K0 = Q * (1 - bad * 0.6);
       key.position.lerp(o3.position.set(tx * 0.72, 5.3, back ? tz * 0.72 : Zs - 1.9), Q); key.target.position.set(tx * Q, ty * Q, tz * Q); key.angle = lerp(1.05, back ? 0.34 : 0.32, Q); key.intensity = lerp(key.intensity, Lt.keyK * (back && C0.gone ? 1.0 : 1.6), K0);
       hemi.intensity *= 1 - 0.62 * K0 + 0.3 * seen4; moon.intensity *= 1 - 0.6 * K0; fill.intensity *= 1 - 0.5 * K0 + 0.4 * seen4; face.intensity *= 1 - 0.55 * K0 + 0.75 * seen4; face.position.set(0, 1.15, 0.2);
       if (!back) { face.position.z = lerp(0.2, m.k === 'verdict' && seen4 ? 0.2 : Zs - 1.7, Q); face.position.y = lerp(1.15, 0.6, Q); }

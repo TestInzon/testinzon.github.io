@@ -19,14 +19,15 @@
   const name = function(room, pid){ return impPlayerName(room, pid); }, face = function(room, pid){ return avatarHTML((room.players || {})[pid] || {}); };
   /* the times of the film (impostor-3d/film.js, turnAt): a beat before the first, a beat between, a breath before the last */
   const FIRST = 1000, STEP = 900, BREATH = 900, HOLD = 1050, FACE = 1650, WALK = 2750, OPEN = 2200;
-  function turnAt(i, n){ return FIRST + i * STEP + (i && i === n - 1 ? BREATH : 0); }
+  const FEW = 1400; function pace(n){ return n <= 4 ? FEW : STEP; }   // few are left, often far apart: more time for each
+  function turnAt(i, n){ return FIRST + i * pace(n) + (i && i === n - 1 ? BREATH : 0); }
   // without the film: the light comes down on their face
   function light(room, pid, cls){ return '<div class="sc-light ' + (cls || "") + '"><i class="sc-beam" aria-hidden="true"></i><span class="sc-face">' + face(room, pid) + '</span><i class="sc-dais" aria-hidden="true"></i></div>'; }
 
   /* ── 1. The answers turn over ── */
   function verdict(room, d, done){
     const n = d.order.length, who = name(room, d.pid), said = [d.away ? "imp.scAway" : "imp.scStays", { name: who }];
-    const steps = [{ at: 0, fn: function(){ K.sfx("hush"); impMoment("verdict", { pid: d.pid, order: d.order, away: d.away, step: STEP }); } }]; let go = 0, stay = 0;
+    const steps = [{ at: 0, fn: function(){ K.sfx("hush"); impMoment("verdict", { pid: d.pid, order: d.order, away: d.away, step: pace(n) }); } }]; let go = 0, stay = 0;
     d.order.forEach(function(o, i){
       steps.push({ at: turnAt(i, n), fn: function(){
         const v = K.el().querySelector('[data-sc="' + i + '"]'); if (!v) return;

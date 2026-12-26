@@ -38,9 +38,11 @@ const SETS = {
   // the old library: a lectern with an open book on a round step, two tall candle stands
   library(L, G) {
     steps(L, '#6b3d22', '#7e4a2a'); P(L, ring(1.43, 0.045, 44), '#d2a24c', [0, HIGH / 2, 0], [HP, 0, 0]); P(L, ring(1.13, 0.04, 40), '#d2a24c', [0, HIGH, 0], [HP, 0, 0]);
-    const z = -1.1, b = HIGH / 2; P(L, cylG(0.28, 0.33, 0.1), '#5a321c', [0, b + 0.05, z]); P(L, cylG(0.1, 0.14, 1.12), '#7a4526', [0, b + 0.62, z]); P(L, S(0.17, 16, 10), '#d2a24c', [0, b + 0.5, z], [0, 0, 0], [1, 0.45, 1]);
+    /* the reading desk stands beside them, half turned to them, on the side they don't come from: film.js turns this stand round for them (SIDED) */
+    const n0 = L.length, z = 0, b = HIGH / 2; P(L, cylG(0.28, 0.33, 0.1), '#5a321c', [0, b + 0.05, z]); P(L, cylG(0.1, 0.14, 1.12), '#7a4526', [0, b + 0.62, z]); P(L, S(0.17, 16, 10), '#d2a24c', [0, b + 0.5, z], [0, 0, 0], [1, 0.45, 1]);
     P(L, RB(1.02, 0.07, 0.6, 0.03), '#5a321c', [0, b + 1.2, z], [0.4, 0, 0]); P(L, RB(1.06, 0.1, 0.06, 0.02), '#d2a24c', [0, b + 1.11, z + 0.29], [0.4, 0, 0]);
     for (const s of [-1, 1]) { P(L, RB(0.44, 0.06, 0.48, 0.025), '#f7eeda', [s * 0.22, b + 1.27, z], [0.4, 0, s * -0.1]); for (let k = 0; k < 5; k++) P(L, RB(0.3, 0.012, 0.022, 0.004), '#a89b86', [s * 0.215, b + 1.36 - k * 0.032, z - 0.13 + k * 0.066], [0.4, 0, s * -0.1]); } P(L, RB(0.05, 0.02, 0.56, 0.005), '#c0392b', [0.02, b + 1.31, z - 0.02], [0.4, 0, 0]);
+    const M = new THREE.Matrix4().makeRotationY(0.75).setPosition(-1.3, 0, -0.42); L.slice(n0).forEach(q => q.g.applyMatrix4(M));
     for (const x of [-2.15, 2.15]) { P(L, cylG(0.26, 0.32, 0.1), '#b98a3c', [x, 0.05, 0]); rod(L, [x, 0, 0], [x, 2.5, 0], 0.05, '#d2a24c'); P(L, S(0.1, 12, 8), '#d2a24c', [x, 1.3, 0]); for (const d of [-0.32, 0, 0.32]) { rod(L, [x, 2.3, 0], [x + d, 2.5 + (d ? 0 : 0.14), 0], 0.035, '#d2a24c'); const y = 2.52 + (d ? 0 : 0.14); P(L, cylG(0.055, 0.06, 0.34, 12), '#fff3da', [x + d, y + 0.15, 0]); P(G, S(0.055, 10, 8), '#ffd27a', [x + d, y + 0.4, 0], [0, 0, 0], [0.8, 1.6, 0.8]); } }
   },
   // the night train: the porter's brass luggage cart, with its carpet and its arch, and cases on both sides
@@ -78,6 +80,8 @@ function lantern(L, G, [x, y, z], c, k = 1) { P(L, cylG(0.13 * k, 0.15 * k, 0.05
 
 /* which way somebody goes from the stand, out of the light: to the door, the street, along the aisle or the path, never to an edge */
 export const OFF = { village: [-3.0, 0.9], study: [-2.7, 1.2], library: [0, 2.8], train: [-3.4, -0.35], lodge: [-3.2, -0.3], bridge: [-3.6, -0.1], camp: [0.2, 2.8] };
+
+export const SIDED = { library: 1 }; // stands with something on one side only
 
 export function makeStand(kit, place, z, floor) {
   const g = new THREE.Group(), L = [], G = []; SETS[place](L, G); g.add(solid(L, kit.set, kit.ink)); if (G.length) { const m = new THREE.Mesh(merge(G), kit.glow); g.add(m); }

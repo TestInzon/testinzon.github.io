@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.575.0] — 2026-12-27 AEDT — Impostor's new scenes, tidied after whole rounds
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js, impostor-3d/stand.js, impostor-3d.css, impostor-scenes.js, impostor-cine.js, tests/flights.mjs, tests/words.mjs, tests/goes.mjs.
+
+- **Nothing in the way.** Books and candles on the table make room for the last note. The library's reading desk stands beside the accused, not before them. On the night train the camera flies between the hanging straps.
+- **Small words can be read.** The line under the big one has a dark plate, because it lay over white cards and paper.
+- **Few players left.** While the answers turn, the picture cuts to the next player when they sit far off, instead of passing empty chairs, and up to four answers get 1.4 seconds each instead of 0.9.
+- **Nobody vanishes in view.** Whoever is sent away without a note walks to the end, then the picture goes to their empty seat, with less movement switched on too.
+- **A new round starts clean** on a phone that slept through the lobby: the last round's words no longer run on over the new film.
+- **Checks:** what stands before the camera, over the note or on the way of the answers, in all seven places; the end of the walk; a plate under every small line. No Firebase change.
 ## 🐛 [2.574.0] — 2026-12-27 AEDT — "Download everything" says at once that all is here
 
 - Whoever had everything saw "Looking up the size…" with Pause and Stop for a moment each time Settings opened. The device now remembers

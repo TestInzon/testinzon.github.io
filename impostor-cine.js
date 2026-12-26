@@ -658,7 +658,7 @@
     // a new screen
     if (is.phase === "lobby"){ reset(true); sfx("open"); return; }
     if (is.round !== was.round || was.lobby){
-      waiting = [];
+      if (!was.lobby) reset(true); waiting = [];   // a page that slept through the lobby: the last round's scene ends here, or its words ran on over the new round's film
       impMoment("deal");
       if (impWatching(room, impState.playerId)) title(["imp.cineRoundOnly", { round: room.round }], impCategoryLabel(imp.categoryId, imp.categoryName), "deal");
       else deal(room);
