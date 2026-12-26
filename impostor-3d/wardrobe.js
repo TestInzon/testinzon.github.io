@@ -151,20 +151,7 @@ export function nightcap(T, c, band) { const L = [], r = 0.27, pts = []; lathe(L
 export function bucket(c, band, r = 0.32) { const L = []; lathe(L, [[r * 1.34, -0.09], [r * 1.36, -0.07], [r * 0.96, 0.02], [r * 0.92, 0.13], [r * 0.82, 0.21], [r * 0.5, 0.235], [0.001, 0.24]], c); lathe(L, [[r * 0.94, 0.02], [r * 1.0, 0.025], [r * 0.97, 0.075], [r * 0.9, 0.08]], band); return L; }
 
 /* ---------- the outfits: the place, seen through each character ---------- */
-export const WEAR = {
-  study: {
-    finn(T) { coat(T, { c: '#1f4e86', edge: '#e9f1fb', lapel: '#173c69', btn: '#ffd76a' }); T.tie('#e8574a'); T.hat(HATS.fedora('#1f4e86', '#ffffff', 0.4), -0.06, { z: 0.12, nod: -0.22 }); }, // harbour detective
-    wommy(T) { coat(T, { c: '#4f6b3a', edge: '#c9a45c', lapel: '#3d5530', btn: '#6b4226', on: p => p.check('#5f7d47', 20, 0.45) }); T.tie('#c9a45c'); T.hat(HATS.cap('#4f6b3a', '#3d5530', '#c9a45c', 0.27), -0.03, { side: -0.04, z: 0.06 }); }, // bush inspector, the leaf left free
-    lumi(T) { vest(T, { c: '#167a72', edge: '#0f5a54', btn: '#ffd76a', shirt: '#eaf6f2', cuff: '#ff7aa2', span: 94, side: 64 }); T.bow('#ff7aa2', '#d81b60', 0.93, 1.1); T.hat(HATS.beret('#167a72', 0.33), -0.05, { side: -0.12, roll: 0.24 }); }, // reef investigator, the shell left free
-    koki(T) { coat(T, { c: '#35506e', edge: '#fee23d', lapel: '#263c54', btn: '#fee23d', top: 40, cut: 0.15 }); glasses(T, '#d9a514'); }, // sharp-eyed, the crest and scarf left free
-    koda(T) { coat(T, { c: '#3a3f4b', edge: '#59606e', lapel: '#2b2f39', btn: '#a9cf8f', on: p => p.stripes('#4d5463', 9, 3) }); T.tie('#7fae62'); T.hat(HATS.bowler('#3a3f4b', '#7fae62', 0.27), -0.04); }, // gentleman sleuth
-    paddy(T) { coat(T, { c: '#c89f63', edge: '#a87f45', lapel: '#b38a4f', btn: '#5a3a22', belt: '#8a6434', buckle: '#e8c871' }); T.tie('#3b7fa6'); T.hat(HATS.fedora('#c89f63', '#3b7fa6', 0.43), -0.05); }, // the trench coat, for a rainy river
-    kiki(T) { coat(T, { c: '#6d3a1f', edge: '#4a90e2', lapel: '#54290f', btn: '#ffd76a' }); T.bow('#4a90e2', '#2d6cb5', 0.95, 1.1); monocle(T); }, // chestnut coat, the crest left free
-    roo(T) { vest(T, { c: '#b5482a', edge: '#8c3219', btn: '#ffd76a', shirt: '#f1e6d2', cuff: '#d9c6a2' }); T.bow('#2f5d3a', '#1f4229', 0.95); visor(T, '#2f5d3a', '#3f8a50'); }, // outback reporter
-    wally(T) { vest(T, { c: '#e2a33b', edge: '#b97a1c', btn: '#7a3218', shirt: '#f4e3bd', cuff: '#e2a33b' }); T.bow('#8b2e1e', '#641c10', 0.95); T.hat(HATS.fedora('#8b4a26', '#ffd23e', 0.2), -0.02, { side: -0.03 }); }, // the keen apprentice
-    maggie(T) { coat(T, { c: '#f3f1ea', edge: '#1f2226', lapel: '#2f353d', btn: '#e9b83b' }); T.tie('#e9b83b'); T.hat(HATS.fedora('#f3f1ea', '#2f353d', 0.41), -0.06); } // black and white, like her feathers
-  }
-};
+export const WEAR = {}; // filled by places.js, each place brings its own ten
 /* the skin in front of an eye: the point furthest forward there, and which way it faces. Glasses used to stand beside the eye, level with the beak's tip */
 function eyeSkin(T, side) {
   const f = T.C.info.face.eye, g = T.C.mesh.geometry, p = g.attributes.position, m = g.attributes.normal, r = Math.max(f.rx, f.ry) * 1.35, q = V(f.x * side, f.y, -9), n = V(0, 0, 0);

@@ -8,8 +8,8 @@ const element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addE
 globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
 globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).split("?")[0])); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), json: async () => JSON.parse(b), text: async () => b.toString() }; };
 (async () => {
-  const load = f => import(pathToFileURL(path.join(root, f)).href), T = await load("vendor/three-0.160.0.module.min.js"), C3 = await load("characters3d.js"), W = await load("impostor-3d/wardrobe.js"), WEAR = { study: W.WEAR.study };
-  for (const p of ["village", "library", "lodge", "train", "camp", "bridge"]) WEAR[p] = W.WEAR[p] = (await load("impostor-3d/place-" + p + ".js")).default.wear;
+  const load = f => import(pathToFileURL(path.join(root, f)).href), T = await load("vendor/three-0.160.0.module.min.js"), C3 = await load("characters3d.js"), W = await load("impostor-3d/wardrobe.js"), WEAR = {};
+  for (const p of ["study", "village", "library", "lodge", "train", "camp", "bridge"]) WEAR[p] = W.WEAR[p] = (await load("impostor-3d/place-" + p + ".js")).default.wear;
   for (const k of ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"]) for (const detail of ["light", "full"]) for (const place of Object.keys(WEAR)) {
     if (detail === "full" && place !== "study") continue;
     const C = await C3.loadCharacter(k, { detail, seed: "x" }), had = new Set(); C.root.updateMatrixWorld(true); C.root.traverse(o => had.add(o)); W.dress(C, place, { cloth: new T.MeshStandardMaterial(), light: true });

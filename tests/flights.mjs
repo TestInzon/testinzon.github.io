@@ -22,7 +22,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const VER = (/\?v=[\d.]+/.exec(fs.readFileSync(path.join(root, "race-fly.js"), "utf8")) || [""])[0];
 
 // what runs in the page. Each film answers { shots: [{ name, T (s), at(t in s) -> camera, skip: [[from, to], ...] }] }
-const inPage = async (which, VER, tall) => {
+const inPage = async (which, VER, tall, PL) => {
   const w = tall ? 390 : 1280, h = tall ? 760 : 692, asp = w / h;
   const any = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "then" ? undefined : k in t ? t[k] : t[k] = any(), apply: () => any(), set: (t, k, v) => { t[k] = v; return true; } });
   const paint = () => { const g = { domElement: document.createElement("canvas"), shadowMap: {}, info: { render: {} }, capabilities: { getMaxAnisotropy: () => 1 } }; return new Proxy(g, { get: (t, k) => k in t ? t[k] : t[k] = () => {}, set: (t, k, v) => { t[k] = v; return true; } }); };
@@ -43,10 +43,23 @@ const inPage = async (which, VER, tall) => {
       const trip = F.trip(W, 5200); for (let i = 0; i < 3; i++) add("before the race", trip(i)); const roll = F.roll(W); for (let i = 0; i < 12; i++) add("in the lobby", roll(i)); }
   }
   const S0 = 1 / 60, out = [];
+  if (which === "impostor"){ // one whole round at the table, then the scenery shots of all seven places
+    const M = await import("/impostor-3d/film.js"), cast = [2, 3, 0, 5, 1], people = await M.cast(cast, true), cam = new THREE.PerspectiveCamera(), made = {}, keep = (o, name, t, c, free) => { const m = c.matrixWorld.elements; o.p.push([t - o.t0, m[8], m[9], m[10], m[1], m[5], m[12], m[13], m[14], c.fov]); if (free) o.skip.push([t - o.t0 - S0, t - o.t0 + S0]); };
+    const film = async (place, marks) => { await M.ready(place); const F = M.makeFilm(document.createElement("canvas"), { cast, people, place, light: true, renderer: paint(), pics: { front: "", wolf: "" }, marks, seed: 3, font: "sans-serif" }); F.size(w, h, 1); return F; };
+    const marks = []; let at = 0; const add = (k, d, o = {}) => { marks.push({ k, at, day: 0, dawn: .01, ...o }); at += d; };
+    add("lobby", 40); add("open", 5); add("deal", 7); add("write", 25); cast.forEach((c, i) => add("clue", 3.4, { seat: i, text: "a" })); add("debate", 19); add("say", 4, { seat: 1, talk: 1.6 }); add("choose", 26); add("count", 4.5, { votes: { 0: 1, 1: 2, 2: 1, 3: 1, 4: 0 } }); add("accused", 3.4, { seat: 1 }); add("reveal", 7, { seat: 1, d: 2.6, wolf: true }); add("after", 24, { win: "town", wolf: [1] });
+    const F = await film("village", marks); let cur = null;
+    for (let t = 0; t < at; t += S0){ F.show(t); const L = F.last, id = L.br ? "" : L.k + " " + L.shot; if (!id){ cur = null; continue; } if (!cur || cur.id !== id){ cur = { id, t0: t, name: "at the table, " + id, skip: [], p: [] }; out.push(cur); } F.cam.updateMatrixWorld(); keep(cur, id, t, F.cam, L.whip > .01 || L.pop > .02); }
+    for (const place of PL){
+      const B = (place === "village" ? F : await film(place, [{ k: "lobby", at: 0 }])).room.broll;
+      for (const n in B){ const o = { t0: 0, name: place + ", " + n, skip: [], p: [] }; for (let t = 0; t <= B[n].d; t += S0){ const [a, q, f] = B[n].at(t / B[n].d); cam.position.set(...a); cam.up.set(0, 1, 0); cam.lookAt(...q); cam.fov = f; cam.updateMatrixWorld(); keep(o, n, t, cam); } out.push(o); }
+    }
+    return out.filter(o => o.p.length > 20);
+  }
   for (const s of shots){ const p = []; for (let t = 0; t <= s.T; t += S0){ const c = s.at(t), m = c.matrixWorld.elements; p.push([t, m[8], m[9], m[10], m[1], m[5], m[12], m[13], m[14], c.fov]); } out.push({ name: s.name, rides: s.rides, skip: s.skip || [], p }); }
   return out;
 };
-const D = 180 / Math.PI;
+const D = 180 / Math.PI, PL = eval(/const PLACES = ([^;]+);/.exec(fs.readFileSync(path.join(root, "impostor-3d/game.js"), "utf8"))[1]);
 function judge(s){
   const n = s.p.length, yaw = [], pit = [], rol = []; let fov = 0;
   s.p.forEach(([, x, y, z, u1, u5, , , , f], i) => { let a = Math.atan2(-x, -z) * D; if (i) while (a - yaw[i - 1] > 180) a -= 360; if (i) while (a - yaw[i - 1] < -180) a += 360; yaw.push(a); pit.push(Math.asin(Math.max(-1, Math.min(1, -y))) * D); rol.push(Math.atan2(u1, u5) * D); fov += f / n; });
@@ -63,10 +76,10 @@ function judge(s){
   if (mv > .25) bad.push(`its speed jumps by ${(mv * 100).toFixed(0)} % at ${a2.toFixed(2)} s`);
   return { bad, note: `${A}/${B}/${C} turns, jerk ${most.toFixed(1)}, speed ${(mv * 100).toFixed(0)} %` };
 }
-const FILMS = ["stamp", "race"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];
+const FILMS = ["stamp", "race", "impostor"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];
 await Promise.all(FILMS.flatMap(f => [false, true].map(async tall => {
   const p = await (await b.createBrowserContext()).newPage(), errs = []; p.on("pageerror", e => errs.push(e.message.slice(0, 200)));
-  await p.goto(base + "/__fly.html"); let l = []; try { l = await p.evaluate(inPage, f, VER, tall); } catch (e){ wrong.push(`${f}${tall ? " (tall)" : ""}: can't be flown: ${String(e.message).slice(0, 300)}`); }
+  await p.goto(base + "/__fly.html"); let l = []; try { l = await p.evaluate(inPage, f, VER, tall, PL); } catch (e){ wrong.push(`${f}${tall ? " (tall)" : ""}: can't be flown: ${String(e.message).slice(0, 300)}`); }
   if (errs.length) wrong.push(f + ": " + errs[0]);
   for (const s of l){ const j = judge(s); if (process.env.TP_SAY) console.log(f, tall ? "tall" : "wide", s.name, j.note); if (j.bad.length) wrong.push(`${f}${tall ? " (tall)" : ""}, ${s.name}: ${j.bad.join("; ")}`); else pass++; }
 }))); await b.close(); srv.close();

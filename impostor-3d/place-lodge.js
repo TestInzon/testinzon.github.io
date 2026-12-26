@@ -43,7 +43,8 @@ function lodge(kit) {
   const rider = person(kit, 'rabbit', { kid: 1, n: 5, coat: '#d8503c' }), sledge = put('sledge'); rider.g.position.set(-0.05, 0.12, 0); rider.step(0, true); rider.sit?.(1.1); sledge.add(rider.g);
   const who = [], folk = WALK.slice(0, kit.light ? 5 : 6).map(([k, o, a, inside, b, side, laps, from]) => { const p = person(kit, k, o); g.add(p.g); who.push(p); return walk(p, way(W.roads, a, inside, b, side, FLOOR), LAP / laps, from); }), feet = shades(who); g.add(feet.mesh);
   const birds = flock(g, 5, { k: 1.3, glide: 1 }), a0 = new THREE.Vector3(), b0 = new THREE.Vector3();
-  return { group: g, wall: 6.9, floor: FLOOR, broll: BROLL, far: 900, cull(cam) { const p = cam.position; w.parts.skin.userData.away = Math.abs(p.x) < A && Math.abs(p.z) < A && p.y < 8; w.cull(cam); }, clear() { w.clear(); },
+  let stage = false;
+  return { group: g, wall: 6.9, floor: FLOOR, broll: BROLL, far: 900, cull(cam) { const p = cam.position; w.parts.skin.userData.away = stage || Math.abs(p.x) < A && Math.abs(p.z) < A && p.y < 8; w.cull(cam); }, clear() { w.clear(); stage = true; /* the winners' stage is always seen from inside */ },
     light: { sky: '#9fb0ea', ground: '#7a4a34', amb: 0.95, key: '#ffcf94', keyK: 34, moon: '#a9c4ff', moonK: 1.0, moonAt: [-4, 6, -9], fog: ['#4a5f9e', 40, 400], rim: '#bcd2ff', bg: '#31488c' }, day: { sky: '#eaf3ff', ground: '#c9a07c', amb: 1.45, moon: '#fff0cc', moonK: 2.0, at: [-10, 9, -9.5], fog: '#d3e4f4', bg: '#a9d5f2', lamp: 0.6 },
     update(t, o) {
       const D = o.day || 0, k = { day: D, dim: o.dim, bad: o.bad, cam: o.cam, vh: o.vh }, bt = o.bt ?? t; w.update(t, k); small.tick(t, k); puffs.tick(t, k); sparks.tick(t); tong.tick(t); if (glow) glow.intensity = 20 * flicker(t, 2) * (1 - 0.5 * (o.dim || 0)) * (1 - 0.35 * D);

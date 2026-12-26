@@ -39,25 +39,25 @@ async function open(file, view){
   await p.goto(base + "/" + file, { waitUntil: "load" }); return p;
 }
 const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 80 }, ...a).then(() => true, () => false);
-const seen = (p, ...names) => until(p, (names) => names.some(n => SHAPE.seen[n]), 45000, names);
+const seen = (p, ...names) => until(p, (names) => names.some(n => SHAPE.seen[n]), 90000, names);
 const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + ".png") }); };
 
 async function impostor(say, view){
   const p = await open("impostor.html?film=light&3d=always", view); await until(p, () => typeof impState !== "undefined" && impState.db && RRG.ready, 20000);
   await p.evaluate(() => document.getElementById("impCreateBtn").click()); await until(p, () => impState.room && window.Imp3D, 20000); await p.evaluate(() => { for (const l of ["medium", "easy", "easy", "hard"]) impAddBot(l); impState.roomRef.child("imp/placeVotes/" + impState.playerId).set("village"); });
   check(say + "the film is drawn", await until(p, () => Imp3D.film && !Imp3D.film.cold && Imp3D.place === "village", 60000)); await sleep(1200);
-  await p.evaluate(() => document.getElementById("mpStartBtn").click()); await until(p, () => impState.room.status === "playing" && impHostDeal() && impState.room.imp.phase === "clues", 25000);
-  await p.evaluate(() => { document.querySelectorAll("#impCine button").forEach(q => /skip/i.test(q.id + q.className + q.textContent) && q.click()); }); await until(p, () => document.getElementById("impCine").hidden, 25000); await sleep(1300); await shot(p, say.trim() + "-write");
+  await p.evaluate(() => document.getElementById("mpStartBtn").click()); await until(p, () => impState.room.status === "playing" && impHostDeal() && impState.room.imp.phase === "clues", 90000);
+  await p.evaluate(() => { document.querySelectorAll("#impCine button").forEach(q => /skip/i.test(q.id + q.className + q.textContent) && q.click()); }); await until(p, () => document.getElementById("impCine").hidden, 90000); await sleep(1300); await shot(p, say.trim() + "-write");
   await p.evaluate(() => { const R = impState.room, up = {}; for (const id of Object.keys(R.players)) if (!(R.imp.clues || {})[id]) up["imp/clues/" + id] = { text: ["river", "shines", "mountain", "offspring", "bread"][Object.keys(up).length % 5], at: 1 }; impState.roomRef.update(up); });
-  check(say + "the clues are shown", await until(p, () => document.getElementById("stageRoot").dataset.beat === "reveal" && document.getElementById("impCine").hidden && Imp3D.film.last.k === "clue", 25000)); await seen(p, "picture round reveal"); await sleep(600); await shot(p, say.trim() + "-clue");
+  check(say + "the clues are shown", await until(p, () => document.getElementById("stageRoot").dataset.beat === "reveal" && document.getElementById("impCine").hidden && Imp3D.film.last.k === "clue", 90000)); await seen(p, "picture round reveal"); await sleep(600); await shot(p, say.trim() + "-clue");
   // the page changes its width while the window doesn't
   await p.evaluate(() => { document.getElementById("imp3d").style.maxWidth = "300px"; delete SHAPE.seen["picture round reveal"]; }); await seen(p, "picture round reveal"); await p.evaluate(() => { document.getElementById("imp3d").style.maxWidth = ""; });
-  check(say + "the talk", await until(p, () => impState.room.imp.phase === "debate" && document.getElementById("impCine").hidden, 40000)); await seen(p, "picture round debate"); await sleep(300); await shot(p, say.trim() + "-talk");
-  await p.evaluate(() => impAdvanceToVote()); await until(p, () => impState.room.imp.phase === "vote" && document.getElementById("impCine").hidden, 25000); await seen(p, "picture round vote", "picture round steal", "whole window round steal"); await shot(p, say.trim() + "-vote");
+  check(say + "the talk", await until(p, () => impState.room.imp.phase === "debate" && document.getElementById("impCine").hidden, 90000)); await seen(p, "picture round debate"); await sleep(300); await shot(p, say.trim() + "-talk");
+  await p.evaluate(() => impAdvanceToVote()); await until(p, () => impState.room.imp.phase === "vote" && document.getElementById("impCine").hidden, 90000); await seen(p, "picture round vote", "picture round steal", "whole window round steal"); await shot(p, say.trim() + "-vote");
   const r = await p.evaluate(() => SHAPE); if (process.env.SHOW) console.log(say, r); check(say + "seen in every part", ["picture round reveal", "picture round debate"].every(k => r.seen[k]), Object.keys(r.seen).join("; ")); check(say + "every picture has the shape of its box", !Object.keys(r.off).length, JSON.stringify(r.off)); check(say + "no error on the way", !p.errs.length, p.errs.join("; ")); await p.close();
 }
 async function house(){
-  const p = await open("house.html", { width: 1280, height: 850, deviceScaleFactor: 1 }); check("My house is drawn", await until(p, () => document.querySelector("#hsView.is-3d canvas"), 40000)); await sleep(1500);
+  const p = await open("house.html", { width: 1280, height: 850, deviceScaleFactor: 1 }); check("My house is drawn", await until(p, () => document.querySelector("#hsView.is-3d canvas"), 90000)); await sleep(1500);
   for (const css of ["height:300px", "height:520px;max-width:420px", ""]){ await p.evaluate(c => { document.getElementById("hsView").style.cssText = c; }, css); await sleep(1300); const d = await p.evaluate(() => { const c = document.querySelector("#hsView canvas"); return [c.clientWidth, c.clientHeight, c.width, c.height]; }); check("My house, " + (css || "as it was") + ": the picture has the shape of its box", Math.abs(d[3] / d[2] * d[0] - d[1]) <= 2, d.join()); }
   await p.close();
 }

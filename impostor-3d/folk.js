@@ -1,6 +1,6 @@
 /* Passers-by, built in Blender (tools/blender/props.py → places3d/folk.w3d): six animals, never one of the ten players and never the
    five faces that may not be used. Each is one mesh that bends at the hips, the shoulders and the neck; placed by time alone. */
-import { THREE, rnd } from './stage.js';
+import { THREE, HP, rnd } from './stage.js';
 import { world, shape, PROP } from './world.js';
 const COATS = ['#5a7396', '#96605c', '#76855a', '#816c99', '#a5844e', '#4f7a78'], SCARF = ['#e0b04c', '#c8553d', '#e9dcc2', '#4f8a9a', '#8fae5a', '#d98a9a'], HATS = { fox: 'cap', rabbit: '', badger: 'cap', mouse: 'bonnet', frog: 'straw', hedgehog: '' };
 const AT = [[0, 0.46, 0], [0.02, 1.14, 0], [0, 1.01, 0.2], [0, 1.01, -0.2], [0, 0.48, 0.115], [0, 0.48, -0.115]]; let F = null;
@@ -19,7 +19,7 @@ export function person(kit, kind, o = {}) { // o: kid, police, lantern, basket, 
 /* a way through the place: in by one road, across, out by another. roads: [x, y, z, ...] each, from the square outwards; everybody keeps left; side: how far from the middle */
 export function way(roads, a, inside, b, side, y) {
   const L = (i, side) => { const r = roads[i], o = []; for (let k = 0; k < r.length; k += 3) { const j = Math.min(k, r.length - 6), dx = r[j + 3] - r[j], dz = r[j + 5] - r[j + 2], l = Math.hypot(dx, dz); o.push([r[k] - dz / l * side, r[k + 1] + y, r[k + 2] + dx / l * side]); } return o; };
-  const c = new THREE.CatmullRomCurve3([...L(a, side).reverse(), ...inside.map(([x, z]) => [x, y + 0.03, z]), ...L(b, -side)].map(p => new THREE.Vector3(...p)), false, 'centripetal'); c.arcLengthDivisions = 160; return c;
+  const c = new THREE.CatmullRomCurve3([...L(a, side).reverse(), ...inside.map(([x, z, up = 0]) => [x, y + up + 0.03, z]), ...L(b, -side)].map(p => new THREE.Vector3(...p)), false, 'centripetal'); c.arcLengthDivisions = 160; return c;
 }
 export function walk(p, c, round, from) { // round: seconds for the whole way
   const len = c.getLength(), a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -29,4 +29,12 @@ export function walk(p, c, round, from) { // round: seconds for the whole way
 export function shades(folk) {
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, vertexShader: 'varying vec2 v; void main(){ v = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 v; void main(){ float d = length(v) * 2.; gl_FragColor = vec4(.05, .04, .10, .5 * (1. - smoothstep(.15, 1., d))); }' }), folk.length), o = new THREE.Object3D(); m.frustumCulled = false; m.renderOrder = 1;
   return { mesh: m, tick() { folk.forEach((p, i) => { o.position.copy(p.g.position); o.position.y += 0.045; o.scale.setScalar(p.g.visible ? p.k : 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; } };
+}
+const PAINT = ['#c8443c', '#e9e6df', '#3f6e9a', '#d9a23e', '#5a7a62', '#39435a', '#a9b2c0', '#8a5a86', '#f3f1ea', '#5f7a86'];
+/* many of one thing, one draw for each of its parts */
+export function traffic(Q, g, n) { // Q: the file that holds 'car' and 'cartrim'
+  const mk = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; }, c = new THREE.Color(), o = new THREE.Object3D(), beam = new THREE.CircleGeometry(1, 16, -0.36, 0.72); beam.rotateX(-HP); beam.scale(5.2, 1, 4.4); beam.translate(1.3, 0.06, 0);
+  const glow = new THREE.BufferGeometry(), V = []; for (const [x, w] of [[1.44, 0], [-1.42, 1]]) for (const z of [0.45, -0.45]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) V.push(x, 0.67 + b * 0.10, z + a * 0.16 * (w ? -1 : 1) * -1); glow.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); glow.setAttribute('color', new THREE.Float32BufferAttribute(V.flatMap((_, i) => i % 3 ? [] : i < 36 ? [1, 0.93, 0.72] : [1, 0.16, 0.12]), 3));
+  const body = mk(shape(Q, ['car']), PROP), trim = mk(shape(Q, ['cartrim']), PROP), lamps = mk(glow, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })), beams = mk(beam, new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })), all = [body, trim, lamps, beams]; for (let i = 0; i < n; i++) body.setColorAt(i, c.set(PAINT[Math.floor(rnd(i + 3) * PAINT.length)]));
+  return (put, night) => { for (let i = 0; i < n; i++) { put(i, o); o.updateMatrix(); for (const m of all) m.setMatrixAt(i, o.matrix); } for (const m of all) m.instanceMatrix.needsUpdate = true; lamps.visible = beams.visible = night; };
 }

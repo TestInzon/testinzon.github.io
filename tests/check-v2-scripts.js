@@ -49,5 +49,10 @@ fs.readdirSync(".").filter(f => /\.html$/.test(f)).forEach(p => {
   const srcs = (fs.readFileSync(p, "utf8").match(/<script[^>]+src="([\w.-]+\.js)/g) || []).map(s => s.match(/src="([\w.-]+\.js)/)[1]);
   srcs.filter(s => s !== "race3d.js").forEach(s => check(p + " loads " + s + ", which this check runs", FILES.indexOf(s) !== -1));
 });
+// And the 3D's own files, which pages fetch later by themselves: a line of code swallowed by a comment made
+// impostor-3d/game.js unreadable once, and nothing would have said so: without its 3D the game goes on in its flat form.
+{ const os = require("os"), cp = require("child_process"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "tp-")), all = fs.readdirSync(".").filter(f => /\.js$/.test(f)).concat(fs.readdirSync("impostor-3d").filter(f => /\.js$/.test(f)).map(f => "impostor-3d/" + f)), mods = all.filter(f => /^(import|export) /m.test(fs.readFileSync(f, "utf8")));
+  check("the 3D's files are found (" + mods.length + ")", mods.length > 20);
+  for (const f of mods){ const t = path.join(dir, "x.mjs"); fs.copyFileSync(f, t); const r = cp.spawnSync(process.execPath, ["--check", t], { encoding: "utf8" }); check(f + " can be read by a browser: " + (r.stderr || "").split("\n").slice(0, 5).join(" ").slice(0, 200), r.status === 0); } fs.rmSync(dir, { recursive: true }); }
 console.log("check-v2-scripts: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

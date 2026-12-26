@@ -5,9 +5,11 @@
 import { THREE, clamp, lerp, ease, easeOut, back, rnd, wob, uni, toon, inkMat, glowMat, solid, canvasTex, shaft, P, merge, S, RB, rod, TAU, HP } from './stage.js';
 import { makeActor } from './actor.js';
 import { clearOf } from '../podium3d-kit.js?v=2';
+import { lens } from '../lens.js';
 export { cast, letGo } from './actor.js';
-import { PLACES, makeTable, makeLamp, stool } from './places.js';
+import { PLACES, makeTable, makeLamp } from './places.js';
 export { ready } from './places.js';
+import { shades } from './folk.js';
 import { tieBands } from './tie.js';
 
 /* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
@@ -39,7 +41,8 @@ export function makeFilm(canvas, opt) {
   const room = PLACES[opt.place](kit); scene.add(room.group);
   scene.add(makeTable(kit, Rt, opt.place)); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
   const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
-  const st = [], sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; if (own) scene.add(own.stools(kit, sat)); else { for (const [x, z] of sat) stool(st, x, z, opt.place); scene.add(solid(st, kit.set, kit.ink)); } // a stool stands where its sitter needs it
+  const sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; scene.add(own.stools(kit, sat)); // a stool stands where its sitter needs it
+  const spots = shades(sat.map(([x, z]) => ({ k: 1.35, g: { visible: true, position: V(x, room.floor, z) } }))); spots.tick(); scene.add(spots.mesh); // and a soft shade where it meets the floor, on every device
   // slips of paper with the clues, pencils
   const slips = A.map(a => { const g = new THREE.Group(), e = []; P(e, RB(0.74, 0.44, 0.012, 0.005), '#fff8e6'); g.add(solid(e, kit.set, kit.ink)); a.body.add(g); const pe = []; rod(pe, [0, 0, 0], [0, 0.42, 0], 0.028, '#f2b632', 0.028, 6); rod(pe, [0, 0, 0], [0, -0.08, 0], 0.028, '#f3dcb8', 0.004, 6); P(pe, S(0.03, 8, 6), '#e8657a', [0, 0.43, 0]); const p = solid(pe, kit.set, kit.ink); a.body.add(p); return { g, p, line: null }; });
   const writeSlip = c => { const S0 = slips[c.seat]; if (!S0 || !c.text || S0.text === c.text) return; if (S0.line) { S0.line.material.map.dispose(); S0.line.material.dispose(); S0.line.geometry.dispose(); S0.g.remove(S0.line); } S0.text = c.text; const tx = canvasTex(296, 176, (x, w, h) => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#9db4dd'; for (let k = 1; k < 5; k++) x.fillRect(10, k * 36, w - 20, 2); x.fillStyle = '#2a2140'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 62; do { x.font = `${f}px ${opt.font}`; f -= 2; } while (x.measureText(c.text).width > w - 30); x.fillText(c.text, w / 2, h / 2 + 4); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.416), new THREE.MeshBasicMaterial({ map: tx, color: '#efe6d8' })); m.position.z = 0.009; slips[c.seat].g.add(m); slips[c.seat].line = m; };
@@ -268,7 +271,7 @@ export function makeFilm(canvas, opt) {
     lobby: (u, m, tall) => running('lobby', u, tall, m.i + (opt.seed || 0)),
     hello: (u, m) => ({ ...close(m.seat, Math.min(1, u / 4.6), m.i), id: 'hello' + m.i }),
     open(u, m, tall) { if (m.sky && u < m.sky) return { br: 'sky', k: 0.25 + 0.75 * u / Math.max(m.sky, 3), cut: 1, id: 'sky' + m.i }; u -= m.sky || 0; const L = Math.min(5, m.end - m.at - (m.sky || 0)), k = ease(clamp((u + 0.4) / (L + 0.2), 0, 1)), c = mix([V(3.6, 4.6, 5.6), V(-0.6, 3.1, -7)], [V(0, tall ? 4.3 : 3.1, 7.4), V(0, tall ? 0.75 : 0.7, -0.6)], k); return { p: c[0], q: c[1], w: lerp(4.2, WW * (tall ? 0.92 : 1.2), k), h: lerp(4.6, 4.2, k), hand: 0.5, drop: 0.03 }; },
-    deal(u, m, tall) { return u < 2.35 ? SHOT.low(u / 2.35, tall) : u < 7.4 ? SHOT.faces(Math.min(1, (u - 2.35) / 5), tall) : running('write', u - 7.4, tall, m.i); },
+    deal(u, m, tall) { return u < 2.35 ? SHOT.low(u / 2.35, tall) : u < 7.4 ? { ...SHOT.faces(Math.min(1, (u - 2.35) / 5), tall), id: 'dealt' + m.i } : running('write', u - 7.4, tall, m.i); },
     write(u, m, tall) { return m.who !== undefined && u < 6 ? { ...solo(m.who, u / 6, m.i), id: 'solo' + m.i } : running('write', m.who !== undefined ? u - 6 : u, tall, m.i); },
     clue(v, m, tall) {
       const x = m.seat, n = m.i, u = clamp(v / CLUE, 0, 1), y0 = [0.42, -0.5, 0.3][n % 3];
@@ -296,10 +299,17 @@ export function makeFilm(canvas, opt) {
   F.size = (w, h, dpr) => { GL.size(renderer, w, h, dpr); uni.px.value = dpr * Math.max(0.8, Math.min(w, h) / 620); if (uni.vh) uni.vh.value = h * dpr; F.w = w; F.h = h; };
   F.shape = (w, h) => { F.w = w; F.h = h; }; // the camera alone: another shape at once, the same points until the box has come to rest
   const frame = asp => { cam.aspect = asp; if (F.lift) cam.setViewOffset(F.w, F.h, 0, F.h * F.lift, F.w, F.h); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); };
+  const soft = (v, most) => most - 0.22 * Math.log(1 + Math.exp((most - v) / 0.22)); // never quite reaches it, and never stops with a jerk
   const aim = (p, q, fov, roll = 0) => { cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(q); cam.rotateZ(roll); cam.fov = fov; };
   /* passers-by slow to a stroll while people write or talk */
   const strollT = t => { let s = 0; for (const m of marks) { if (m.at > t) break; if (CALM[m.k]) s += (Math.min(t, m.end) - m.at) * 0.6; } return t - s; };
   const K = room.key || {}; // a place may ask for another lamp
+
+  /* a lens that sees the faces sharp and lets the room behind them grow soft, as in a film (13pages/depth-check.md). It goes by the kind of shot alone, never by who somebody is,
+     and everything stays sharp while people write, talk or choose, and in the wide views, where the haze makes the depth. Whatever has to be read lies before the faces, so it is always sharp */
+  const glass = light ? null : lens(renderer), PLAIN = { write: 1, choose: 1, debate: 1, count: 1 };
+  const focus = (m, s, br, d) => br || PLAIN[m.k] || s.id && /^(write|debate|choose)/.test(s.id) ? null : s.w < 3.4 && s.h < 3 ? { from: 0.2, to: d + 0.9, open: 0.15 } : { from: 0.2, to: d + Rs + 1.6, open: 0.20 };
+  F.lens = glass;
 
   F.show = (t, o = {}) => {
     const m = nowAt(t); if (m.k === 'tie') { F.tie((t - m.at) * (m.speed || 1), m.tied, m.win, { seed: m.seed }); F.last.m = m; return; }
@@ -344,13 +354,14 @@ export function makeFilm(canvas, opt) {
     // lens
     if (br) { [scene.fog.near, scene.fog.far] = br.fog || (br.out ? [60, 170] : [30, 120]); cam.far = br.far || room.far || 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }
     else {
-      const hk = still ? 0 : (s.hand || 0), p = s.p.clone(), q = s.q.clone(), dist = p.distanceTo(q), drop = (s.drop ?? 0.09) * (tall ? 1 : 0.25), vh = Math.max(s.h, s.w / asp) * (m.k === 'clue' ? F.near || 1 : 1), fov = clamp(2 * Math.atan(vh / 2 / dist) * 180 / Math.PI, 12, 82); q.y -= vh * drop; p.y -= vh * drop * 0.35;
+      const hk = still ? 0 : (s.hand || 0), p = s.p.clone(), q = s.q.clone(); if (room.deep) p.lerp(q, clamp((p.z - soft(p.z, room.deep)) / Math.max(0.5, p.z - q.z), 0, 0.6)); // a narrow room: the camera stays this side of the wall, and sees wider instead
+      const dist = p.distanceTo(q), drop = (s.drop ?? 0.09) * (tall ? 1 : 0.25), vh = Math.max(s.h, s.w / asp) * (m.k === 'clue' ? F.near || 1 : 1), fov = clamp(2 * Math.atan(vh / 2 / dist) * 180 / Math.PI, 12, 82); q.y -= vh * drop; p.y -= vh * drop * 0.35;
       p.x += wob(t, 1) * 0.022 * hk; p.y += wob(t, 7) * 0.016 * hk; q.x += wob(t, 3) * 0.018 * hk; q.y += wob(t, 5) * 0.014 * hk; if (pop && !still) { p.x += Math.sin(t * 70) * 0.03 * pop; p.y += Math.cos(t * 83) * 0.03 * pop; }
       aim(p, q, fov, still ? 0 : (s.roll || 0)); scene.fog.near = Lt.fog[1]; scene.fog.far = Lt.fog[2]; cam.far = room.far || 140;
     }
     // the place moves last: rain and snow fall round the lens
     room.update(t, { still, calm: CALM[m.k], dim, day, bad, vh: F.h * renderer.getPixelRatio(), bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, k: br ? s.k : 0, door: br && br.door ? s.k * br.d : undefined, cuckoo: br && br.cuckoo, ski: br && br.ski || undefined, show: br && br.show ? s.k * br.d : undefined, bush: br && br.bush ? s.k * br.d : undefined, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
-    mute.quaternion.copy(cam.quaternion); frame(asp); if (room.cull) room.cull(cam); renderer.render(scene, cam);
+    mute.quaternion.copy(cam.quaternion); frame(asp); if (room.cull) room.cull(cam); if (glass) glass.draw(scene, cam, still ? null : focus(m, s, br, cam.position.distanceTo(br ? v3 : s.q))); else renderer.render(scene, cam);
     if (br) for (const c of scene.children) if (c.userData.set) c.visible = c.userData.was;
     F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, who: s.who, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };
   };
@@ -376,7 +387,8 @@ export function makeFilm(canvas, opt) {
   /* its instructions for the chip, asked for without waiting: isReady() never holds the page, a first picture does */
   F.compile = () => renderer.compile(scene, cam);
   F.compiled = () => asked(renderer.info.programs);
-  F.dispose = keep => {
+  F.warm = () => { if (glass) glass.draw(scene, cam, { from: 0.2, to: 4, open: 0.15 }); }; // the lens asks the chip for its few instructions now, while it answers
+  F.dispose = keep => { if (glass) glass.dispose();
     for (const a of A) a.dispose();
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
     if (key.shadow.map) key.shadow.map.dispose(); if (!keep) { GL.free(renderer); }

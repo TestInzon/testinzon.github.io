@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL " + n); } }
-const game = read("impostor-3d/game.js"), film = read("impostor-3d/film.js"), cast = read("impostor-3d/wardrobe.js"), kit = read("impostor-3d/actor.js"), places = read("impostor-3d/places.js"), folk = read("impostor-3d/townsfolk.js"), cine = read("impostor-cine.js"), html = read("impostor.html"), app = read("app-common.js"), css = read("impostor-3d.css"), sfx = read("sfx.js");
+const game = read("impostor-3d/game.js"), film = read("impostor-3d/film.js"), cast = read("impostor-3d/wardrobe.js"), kit = read("impostor-3d/actor.js"), places = read("impostor-3d/places.js"), folk = read("impostor-3d/folk.js"), cine = read("impostor-cine.js"), html = read("impostor.html"), app = read("app-common.js"), css = read("impostor-3d.css"), sfx = read("sfx.js");
 const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/.test(f));
 
 (async function(){
@@ -39,7 +39,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
   check("who is awake at night isn't in the night's shot", /night\(d\) \{[^\n]*k: 'sleep'/.test(game) && !/night\(d\) \{[^\n]*(pid|seat)/.test(game));
   check("nobody's chat turns the camera unless the whole room can read it", /phase !== 'debate'\) return/.test(game) && /!x\.ghost/.test(game) && /!impIsOut\(r, x\.from\)/.test(game));
 
-  // 4. The faces: the ten, never the five; the townsfolk are neither
+  // 4. The faces: the ten, never the five; the passers-by are neither
   const ten = ["finn", "wommy", "lumi", "koki", "koda", "paddy", "kiki", "roo", "wally", "maggie"];
   check("all ten characters, each with clothes of its own for each place", ten.every(n => new RegExp("\\b" + n + "\\b", "i").test(kit + cast + game)));
   const ids0 = eval(game.match(/const PLACES = ([^;]+);/)[1]), own = id => fs.existsSync(path.join(root, "impostor-3d/place-" + id + ".js")) ? read("impostor-3d/place-" + id + ".js") : "";

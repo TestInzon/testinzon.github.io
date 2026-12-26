@@ -28,7 +28,7 @@ def side(s): # s=-1 the wall at the back, 1 the one in front; made as the back o
     for a,b in zip(edges[::2],edges[1::2]): # between the windows
         w=b-a; p=Piece(); p.add(plain(w,WY1-WY0,.12),WOOD,M((0,(WY0+WY1)/2,-.05))); w>1 and p.add(box(w-.5,WY1-WY0-.6,.07,.04),'#8a4a2c',M((0,(WY0+WY1)/2,.03))); at((a+b)/2,p)
     for i in range(12): x=-LX+(i+.5)*2*LX/12; p=Piece(); p.add(plain(2*LX/12,TOP-WY1,.12),WOOD,M((0,(TOP+WY1)/2,-.05))); p.add(box(2*LX/12+.02,.10,.30,.03),GOLD,M((0,WY1+.22,.10))); p.add(box(2*LX/12+.02,.16,.22,.03),TRIM,M((0,WY1+.36,.06))); p.add(box(2*LX/12+.02,.12,.34,.04),GOLD,M((0,TOP-.03,.10))); at(x,p)
-    rod=Piece(); rod.add(tube([(-LX,1.99,.27),(LX,1.99,.27)],.032,6),GOLD); W['near%d'%(3 if s>0 else 9)].put(rod,m)
+    rod=Piece(); rod.add(tube([(-LX,1.99,.27),(LX,1.99,.27)],.032,6),GOLD); W['near%d'%(9 if s>0 else 3)].put(rod,m)
     for c in CX:
         p=Piece(); cy,h=(WY0+WY1)/2,WY1-WY0
         for e in (1,-1): p.add(box(.14,h+.2,.30,.03),TRIM,M((e*(HW+.03),cy,-.05)))
@@ -44,11 +44,12 @@ def side(s): # s=-1 the wall at the back, 1 the one in front; made as the back o
         p=Piece(); p.add(lathe([(.16,0),(.18,.03),(.10,.07),(0,.08)],12),GOLD,M((0,3.62,.04),(HP,0,0))); p.add(tube([(0,3.62,.08),(0,3.52,.26),(0,3.62,.42),(0,3.80,.42)],.026,6),GOLD); p.add(lathe([(.05,0),(.13,.05),(.17,.16),(.14,.28),(.19,.36)],12),'#ffe6b0',M((0,3.80,.42)),glow=('#ffb860',5.5,'#fff0cc',.35),var=0); p.add(lathe([(.19,.36),(.14,.28),(.165,.16),(.12,.06),(0,.04)],12),'#ffe6b0',M((0,3.80,.42)),glow=('#ffc070',7,'#fff0cc',.35),var=0); at(x*.985,p); wx=x*.985 if s<0 else -x*.985; W.glow_.append([round(wx,2),4.02,round(s*(WZ-.42),2),.62])
     r=Piece() # the rack and what lies on it
     for z in (.36,.80): r.add(tube([(-LX,WY1+.62,z),(LX,WY1+.62,z)],.028,5),GOLD)
-    W['near%d'%(3 if s>0 else 9)].put(r,m)
-    for i in range(10): p=Piece(); p.add(tube([(0,WY1+.30,.06),(0,WY1+.40,.5),(0,WY1+.62,.84),(0,WY1+.72,.84)],.026,5),GOLD); at(-12+i*2.67,p)
+    up=lambda x,p: W['rack'].put(p,m @ M((x,0,0))) if s>0 else at(x,p) # on the camera's side it can be put away
+    W['rack' if s>0 else 'near3'].put(r,m)
+    for i in range(10): p=Piece(); p.add(tube([(0,WY1+.30,.06),(0,WY1+.40,.5),(0,WY1+.62,.84),(0,WY1+.72,.84)],.026,5),GOLD); up(-12+i*2.67,p)
     CASE=((-9.8,1.3,.60,'#8a4a2c'),(-8.2,.9,.48,'#4f6e4b'),(-4.7,1.2,.54,'#2f5d8a'),(-.7,1.4,.58,'#c48a3a'),(3.7,1.0,.48,'#8f2a38'),(7.1,1.3,.58,'#5a3d6b'),(8.75,.8,.44,'#c9a06a'))
     for i,(x,w,h,c) in enumerate(CASE):
-        p=Piece(); y=WY1+.67; p.add(box(w,h,.52,.06),c,M((0,y+h/2,.55))); [p.add(box(.09,h+.02,.54,.02),'#d9b07a',M((k*w*.30,y+h/2,.55))) for k in (1,-1)]; [p.add(box(.12,.12,.12,.03),GOLD,M((k*(w/2-.05),y+.06,.79)),opt=1) for k in (1,-1)]; p.add(tube([(-.14,y+h*.72,.82),(-.10,y+h*.86,.86),(.10,y+h*.86,.86),(.14,y+h*.72,.82)],.022,5),'#5b3420'); at(x*s*-1,p)
+        p=Piece(); y=WY1+.67; p.add(box(w,h,.52,.06),c,M((0,y+h/2,.55))); [p.add(box(.09,h+.02,.54,.02),'#d9b07a',M((k*w*.30,y+h/2,.55))) for k in (1,-1)]; [p.add(box(.12,.12,.12,.03),GOLD,M((k*(w/2-.05),y+.06,.79)),opt=1) for k in (1,-1)]; p.add(tube([(-.14,y+h*.72,.82),(-.10,y+h*.86,.86),(.10,y+h*.86,.86),(.14,y+h*.72,.82)],.022,5),'#5b3420'); up(x*s*-1,p)
     # its outside: cream above, blue below, gold lines, rivets left out
     o=Piece(); z=-.18
     for i in range(12): x=-LX+(i+.5)*2*LX/12; wd=2*LX/12; o.add(plain(wd,2.35,.10),BLUE,M((x,.85,z))); o.add(plain(wd,.09,.16),GOLD,M((x,1.86,z))); o.add(plain(wd,.07,.16),GOLD,M((x,-.12,z))); o.add(plain(wd,TOP-WY1+.1,.10),CREAM,M((x,(TOP+WY1)/2,z))); o.add(plain(wd,.08,.16),GOLD,M((x,WY1+.30,z)))
@@ -182,19 +183,27 @@ SEA=-25.5
 def land_(x,z):
     x,z=np.asarray(x,float),np.asarray(z,float); a=np.abs(z+4); h=-7.2+3.2*pn(x,z,30)*smooth(26,60,a)+9*pn(x+90,z,66)*smooth(46,120,a)+30*smooth(70,195,a)*(.75+.35*pn(x,z,52)); d=np.abs(wrapd(x,riv(z))); h=h*smooth(16,62,d)+(SEA-2.6)*(1-smooth(16,62,d))+(-7.2)*0; return h
 def emb(x,z): # with the bank that carries the rails, but for the valley
-    h=land_(x,z); d=np.abs(wrapd(x,282)); t=np.asarray(z,float); e=GROUND-np.maximum(0,np.maximum(t-10.5,-29.5-t))*.62; k=smooth(50,60,d); return np.where(d>50,np.maximum(h,e*k+(-60)*(1-k)),h)
+    h=land_(x,z); d=np.abs(wrapd(x,282)); t=np.asarray(z,float); e=GROUND-np.maximum(0,np.maximum(t-10.5,-29.5-t))*.62; k=smooth(50,60,d); e=e-.45*smooth(11.2,9.0,np.abs(t+9.5)-9.5); return np.where(d>50,np.maximum(h,e*k+(-60)*(1-k)),h) # a little lower under the stones, which are a sheet of their own (bed)
 def seg(x): return int((x%L_)//60)
 def S_(x,z): return Q_['land%d%s'%(seg(x),'n' if abs(z+4)<44 else 'f')]
 def terrain():
     zs=[0]; 
     while zs[-1]<196: zs.append(zs[-1]+max(2.2,(zs[-1]-20)*.13))
-    zs=np.array(zs); zs=np.concatenate([-zs[:0:-1],zs])-4; nx=30
+    zs=np.array(zs); zs=np.concatenate([-zs[:0:-1],zs])-4
     def col(V):
-        x,z=V[:,0],V[:,2]; n=(pn(x,z,9)*.5+.5)[:,None]; o=hexc('#5f9a50')*(1-n)+hexc('#7db35a')*n; f=pn(x+40,z,38); fld=(np.floor((x+z*.3)/22)%3); wheat=((f>.18)&(np.abs(z+4)>40))[:,None]; o=np.where(wheat,hexc('#d8b95a')*(.92+.12*(fld[:,None]==1)),o); bank=smooth(.5,-.5,np.abs(z+9.5)-21.5)[:,None]; d=np.abs(wrapd(x,282)); bank=bank*(d>49)[:,None]; o=o*(1-bank)+hexc('#a39a92')*bank; sh=smooth(3.4,.4,V[:,1]-SEA)[:,None]; o=o*(1-sh)+hexc('#cdb98a')*sh; return o
+        x,z=V[:,0],V[:,2]; n=(pn(x,z,9)*.5+.5)[:,None]; o=hexc('#5f9a50')*(1-n)+hexc('#7db35a')*n; f=pn(x+40,z,38); fld=(np.floor((x+z*.3)/22)%3); wheat=((f>.18)&(np.abs(z+4)>40))[:,None]; o=np.where(wheat,hexc('#d8b95a')*(.92+.12*(fld[:,None]==1)),o); bank=smooth(2.6,.4,np.abs(z+9.5)-20.6)[:,None]*.55; d=np.abs(wrapd(x,282)); bank=bank*(d>49)[:,None]; o=o*(1-bank)+hexc('#a39a92')*bank; sh=smooth(3.4,.4,V[:,1]-SEA)[:,None]; o=o*(1-sh)+hexc('#cdb98a')*sh; return o
     for i in range(6):
         for far_ in (0,1):
-            cx=60*i; Z=zs if far_==0 else zs
+            cx=60*i; Z=zs; nx=30 if far_ else 42
             V,F=grid(nx,len(Z)-1,lambda u,v:(cx+60*u,0,Z[int(round(v*(len(Z)-1)))])); F=F[:,::-1]; V[:,1]=emb(V[:,0],V[:,2]); c=V[F].mean(1); m=(np.abs(c[:,2]+4)<44) if far_==0 else (np.abs(c[:,2]+4)>=44); Q_['land%d%s'%(i,'nf'[far_])].add((V,F[m]),col,var=0)
+def bed(): # the stones under the rails: rows between the sleepers, so that no point lies in the dark under one
+    zz=[11.0,10.1,7.6,5.8,2.6,0,-2.6,-5.8,-9.8,-13.8,-17,-19.6,-22.2,-25.4,-27.2,-29.1,-30.0]; xx=[0]+[60/26*j+1.1-60/52 for j in range(1,26)]+[60]
+    for i in range(6):
+        V=np.array([(60*i+x,GROUND+(.05 if 0<k<len(zz)-1 else -.75),z) for k,z in enumerate(zz) for x in xx],float); n=len(xx); F=[]; on=np.abs(wrapd(V[:,0],282))<60.1; V[on,2]=np.minimum(V[on,2],10.45) # between the walls of the stone bridge
+        for a in range(len(zz)-1):
+            for b in range(n-1): k=a*n+b; F+=[(k,k+1,k+n),(k+1,k+n+1,k+n)]
+        def col(V): x,z=V[:,0],V[:,2]; t=(pn(x*3,z,3.)*.5+.5)[:,None]; o=hexc('#8f857e')*(1-t)+hexc('#ada39a')*t; e=np.minimum(np.abs(z),np.abs(z+19.6))[:,None]; return o*(1-.14*(e<5.4))
+        F=np.array(F); F=F if np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])[:,1].sum()>0 else F[:,::-1]; Q_['land%dn'%i].add((V,F),col,var=0)
 def rails():
     for i in range(6):
         for t in (0,-19.6):
@@ -213,7 +222,7 @@ def viaduct():
     for i in range(n+1):
         px=x0+i*w; b=min(float(land_(px,Zc+dz)) for dz in (-18,0,18))-1.5; h=GROUND-.9-b; q=S_(px-.1 if i==n else px,0); q.add(plain(3.0,h,2*ZW_+.02),'#a89c96',M((px,b+h/2,Zc)),var=.04); [q.add(plain(3.7,h,1.6),'#bdb1a8',M((px,b+h/2,Zc+s*(ZW_+.4)))) for s in (1,-1)]; q.add(box(4.2,.6,2*ZW_+2.6,.12),'#cfc4ba',M((px,GROUND-6.6 if h>9 else GROUND-1.4,Zc)))
     for i in range(12):
-        cx=x0+5+i*10; q=S_(cx,0); q.add(plain(10.02,.95,2*ZW_+1.6),'#b3a79f',M((cx,GROUND-.45,Zc)),var=.03); [q.add(box(10,.5,1.1,.1),'#cfc4ba',M((cx,GROUND+.35,Zc+s*(ZW_+.4)))) for s in (1,-1)]; [q.add(plain(.8,1.2,.8),'#cfc4ba',M((cx-4,GROUND+.9,Zc+s*(ZW_+.4)))) for s in (1,-1)]
+        cx=x0+5+i*10; q=S_(cx,0); q.add(plain(10.02,.95,2*ZW_+1.6),'#b3a79f',M((cx,GROUND-.55,Zc)),var=.03); [q.add(box(10,.5,1.1,.1),'#cfc4ba',M((cx,GROUND+.35,Zc+s*(ZW_+.4)))) for s in (1,-1)]; [q.add(plain(.8,1.2,.8),'#cfc4ba',M((cx-4,GROUND+.9,Zc+s*(ZW_+.4)))) for s in (1,-1)]
 def lamp_(run,x,y,z,h=4.2,k=.9):
     q=S_(x,z); q.add(tube([(x,y,z),(x,y+h,z)],.11,6,.08),'#36404e'); q.add(lathe([(.12,0),(.26,.5),(.26,.54)],7),'#ffe0a0',M((x,y+h,z)),glow=('#ffb95a',7,'#fff2d0',.4),var=0); q.add(lathe([(.34,.54),(.10,.82),(0,.84)],7),'#36404e',M((x,y+h,z))); run['glow'].append([x,y+h-.2,z,1.6]); run['bulb'].append([round(x,1),round(y+h+.28,2),round(z,1),k])
 def country(run):
@@ -264,7 +273,7 @@ def country(run):
     V,F=grid(22,40,lambda u,v:(float(riv(-198+394*v))-34+68*u,SEA,-198+394*v)); Q_['water'].add((V,F[:,::-1] if normals(V,F)[0][1]<0 else F),'#3b6f9c',var=0)
     for z,e in ((44,1),(-52,-1),(86,-1)): x=float(riv(z))+e*13; q=S_(x,z); q.add(box(9,.3,2.2,.05),'#8a5a34',M((x+e*3,SEA+.8,z))); [q.add(tube([(x+e*k,SEA-2,z),(x+e*k,SEA+1.4,z)],.2,6),'#6b4226') for k in (-1,3,7)]; lamp_(run,x-e*1.0,SEA+.9,z,3.0,1.2)
 def layland():
-    run=dict(glow=[],bulb=[]); terrain(); rails(); viaduct(); country(run)
+    run=dict(glow=[],bulb=[]); terrain(); bed(); rails(); viaduct(); country(run)
     mountains(Q_,((244,64,96,'#5f8f7a','#7fa0a8',40),(312,112,110,'#6f86ac','#8fa3c6',52)),base=-6); return run
 if __name__=='__main__':
     out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 16; meta=layout(); run=layland(); nl=dict(sky=('#7a6aa6','#24357a',1.05),sun=((4,9,-8),'#a9bcff',2.6,.06)); dl=dict(sky=('#ffe9cc','#8ec5f2',1.0),sun=((-8,11,9),'#ffecc8',4.2,.03))

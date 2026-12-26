@@ -276,6 +276,80 @@ def train_():
     for k in (0,1): W['train%d'%k].put(traincar(1-k)); W['trainwin%d'%k].put(trainwin(1-k))
     return W
 SETS['train']=train_
+
+# ---------------------------------------------------------------- the detective's room
+def glassgreen(): # a wide green glass shade with a brass rim
+    p=Piece(); g='#d9a441'; p.add(lathe([(.86,-.03),(.88,.0),(.72,.17),(.50,.29),(.30,.38),(.20,.50),(.18,.56),(0,.57)],30),'#2f7a5a'); p.add(lathe([(.84,-.01),(.70,.14),(.46,.26),(.24,.33),(0,.36)][::-1],28),'#fff3d0'); p.add(ring(.87,.032,36,6),g,M((0,-.015,0))); p.add(ring(.31,.02,20,5),g,M((0,.38,0)))
+    for k in range(10): a=k/10*TAU; p.add(tube([(math.cos(a)*.88,.0,math.sin(a)*.88),(math.cos(a)*.725,.178,math.sin(a)*.725),(math.cos(a)*.505,.298,math.sin(a)*.505),(math.cos(a)*.305,.385,math.sin(a)*.305)],.010,4),'#256348')
+    p.add(lathe([(.19,.50),(.21,.56),(.09,.64),(.07,.74),(0,.75)],14),g); p.add(tube([(0,.7,0),(0,4.0,0)],.030,6),g); return p
+def disc(): p=Piece(); p.add(cyl(.42,.42,.026,30),'#17121c'); [p.add(ring(r,.004,28,3),'#3a3346',M((0,.026,0)),var=0) for r in (.22,.29,.36)]; p.add(cyl(.14,.14,.030,18),'#d83a3a'); p.add(box(.09,.004,.03,.001),'#fff3d0',M((.07,.031,0)),var=0); p.add(ball(.018,6,4),'#d9a441',M((0,.034,0))); return p
+def umbrella(): # held over a small head; white cloth takes the second colour
+    p=Piece(); n=8; R_=.62
+    for k in range(n):
+        a,b=k*TAU/n,(k+1)*TAU/n; f=lambda q,r,y:(math.cos(q)*r,y,math.sin(q)*r); m=(a+b)/2; V=[(0,.30,0),f(a,.34,.24),f(b,.34,.24),f(a,R_,.02),f(m,R_*.90,.055),f(b,R_,.02)]; F=[(0,2,1),(1,2,4),(1,4,3),(2,5,4)]; p.add((V,F),['#ffffff','#e6e6e6'][k%2],var=0,tint=1); p.add((np.array(V)-[0,.012,0],[g[::-1] for g in F]),'#b9b9b9',var=0,tint=1)
+    p.add(tube([(0,.36,0),(0,-.85,0)],.016,6),'#5b3420'); p.add(tube([(0,-.85,0),(.02,-.93,0),(.07,-.93,0),(.08,-.88,0)],.022,5),'#d9a441'); return p
+def moth(): p=Piece(); p.add(ball(1,7,5),'#8a7a5a',M((0,0,0),(0,0,0),(.030,.030,.070)),var=0); return p
+def wing_(): p=Piece(); V=[(0,0,-.03),(.13,0,-.09),(.19,0,-.02),(.12,0,.03),(.14,0,.09),(.06,0,.10),(0,0,.04)]; F=[(0,i,i+1) for i in range(1,6)]; p.add((V,F),'#fff4d8',var=0); p.add((np.array(V)-[0,.004,0],[f[::-1] for f in F]),'#fff4d8',var=0); return p
+def loupe(): p=Piece(); g='#d9a441'; p.add(ring(.17,.026,26,7),g,M((0,.03,0))); p.add(lathe([(.158,.026),(0,.040)],22),'#d9ecf4',var=0); p.add(tube([(.12,.03,.12),(.17,.032,.17)],.024,7),g); p.add(tube([(.17,.034,.17),(.36,.036,.36)],.036,8,.028),'#4a2a1a'); p.add(ball(.036,7,5),g,M((.365,.036,.365))); return p
+def photos(): # three pictures of nobody in particular, and a pencil
+    p=Piece()
+    for i,(x,z,r) in enumerate(((0,0,.3),(.22,.10,-.25),(-.05,.26,.05))): T=M((x,.004+i*.004,z),(0,r,0)); p.add(plain(.26,.004,.32),'#fbf6e8',T,var=0); p.add(plain(.21,.002,.21),['#7f95a8','#a88f7a','#8fa58a'][i],T @ M((0,.003,-.02)),var=0); p.add(ball(1,9,5),['#33404e','#4a382c','#35452f'][i],T @ M((0,.004,-.05),(0,0,0),(.045,.002,.05)),var=0); p.add(ball(1,9,5),['#33404e','#4a382c','#35452f'][i],T @ M((0,.004,.05),(0,0,0),(.08,.002,.055)),var=0)
+    p.add(tube([(-.30,.016,-.05),(-.12,.016,.22)],.014,6),'#e0a93a'); p.add(tube([(-.12,.016,.22),(-.10,.016,.25)],.014,5,.002),'#f0d8b0'); return p
+def doorleaf(): # hinged at x=0, runs to x=2.2, looks towards +z
+    p=Piece(); c,c2,g='#7a4a2e','#8f5a38','#d9a441'; p.add(box(2.18,2.32,.14,.03),c,M((1.10,1.18,0))); [p.add(box(1.7,1.6,.06,.03),c2,M((1.10,1.15,k*.075))) for k in (1,-1)]; [p.add(box(.32,2.30,.14,.03),c,M((1.10+k*.93,3.46,0))) for k in (1,-1)]; p.add(box(2.18,.30,.14,.03),c,M((1.10,4.70,0)))
+    for k in (1,-1): p.add(ball(.095,9,6),g,M((2.02,2.0,k*.15))); p.add(box(.12,.34,.03,.01),g,M((2.02,2.0,k*.08)))
+    return p
+def study_():
+    W=World(True); W['table'].put(top(['#7a4a2c','#6f4227','#84512f'],'#4f2d1a','#2f5a4a','#d9a441')).put(foot('turned','#5b3420','#d9a441')); W['stool'].put(stool_('cushion','#5b3420','#7d2230','#d9a441')); W['teapot'].put(teapot()); W['cup'].put(cup()); W['loupe'].put(loupe()); W['photos'].put(photos()); W['lantern'].put(glassgreen()); W['flame'].add(ball(.15,14,10),'#fffbe6',M((0,.10,0)),var=0)
+    W['disc'].put(disc()); W['hand0'].put(hand(.30,.030)); W['hand1'].put(hand(.44,.020)); p=Piece(); p.add(tube([(0,0,0),(0,-1.55,0)],.014,4),'#d9a441'); p.add(ball(1,16,7),'#e8c06a',M((0,-1.62,0),(0,0,0),(.20,.20,.035))); W['pend'].put(p); W['moth'].put(moth()); W['wing'].put(wing_()); W['umbrella'].put(umbrella()); W['door'].put(doorleaf())
+    a,b=car(); W['car'].put(a); W['cartrim'].put(b); return W
+SETS['study']=study_
+# ---------------------------------------------------------------- the library
+def book_(w,h,d,c,p,T): p.add(box(w,h,d,.012),c,T); p.add(plain(w*.95,h*.70,d*.97),'#f3ead6',T @ M((w*.035,0,0)),var=.03); [p.add(plain(.012,h*1.02,.03),'#d9a441',T @ M((-w/2,0,k*d*.3)),var=0) for k in (1,-1)]
+def books3(n=3,seed=0):
+    p=Piece(); y=0
+    for i in range(n): h=.062+.03*R(seed+i); w=.50-.04*i*R(seed+i+4); book_(w,h,.35,['#8f2a38','#2f5d6b','#c48a3a','#4d6e4b','#5a3d6b','#274060'][(seed+i)%6],p,M((0,y+h/2,0),(0,(R(seed+i*3)-.5)*.8,0))); y+=h
+    return p
+def ink(): p=Piece(); p.add(lathe([(0,0),(.075,0),(.085,.02),(.085,.06),(.045,.09),(.045,.105),(.03,.105),(.03,.08)],14),'#274060'); p.add(ring(.045,.008,12,4),'#d9a441',M((0,.105,0))); p.add(lathe([(.032,.092),(0,.092)],10),'#10142a',var=0); p.add(tube([(0,.08,0),(.07,.24,.03),(.18,.42,.08)],.007,4,.003),'#f6efe0'); V=[(.05,.20,.02),(.02,.33,.02),(.12,.47,.05),(.22,.52,.10),(.20,.40,.09),(.12,.26,.05)]; F=[(0,i,i+1) for i in range(1,5)]; p.add((V,F),'#fbf6e8',var=0); p.add((np.array(V)+[.003,0,-.006],[f[::-1] for f in F]),'#fbf6e8',var=0); return p
+def candle_(): p=Piece(); g='#d9a441'; p.add(lathe([(0,0),(.15,0),(.17,.02),(.16,.03),(.05,.02),(.045,.06),(.06,.075),(0,.075)],18,(2,)),g); p.add(tube([(.15,.03,0),(.22,.06,0),(.20,.11,0),(.14,.05,0)],.011,5),g); p.add(cyl(.036,.038,.20,10),'#f6efdc',M((0,.075,0))); p.add(tube([(0,.275,0),(.003,.30,0)],.005,3),'#3a2a20'); return p
+def brassring(): # a ring of six candles on chains
+    p=Piece(); g='#c99a4a'; p.add(ring(.98,.045,40,7),g,M((0,.02,0),(0,0,0),(1,1.5,1))); p.add(ball(.15,12,8),g,M((0,.12,0)))
+    for k in range(6):
+        a=k/6*TAU+.26; C,S_=math.cos(a),math.sin(a); p.add(tube([(0,.12,0),(C*.45,.02,S_*.45),(C*.96,.02,S_*.96)],.026,6),g); T=M((C*.98,0,S_*.98)); p.add(lathe([(0,-.05),(.03,-.04),(.05,.03),(.10,.06),(.115,.09),(.09,.085),(0,.08)],12),'#d9a441',T); p.add(cyl(.040,.043,.19,10),'#f6efdc',T @ M((0,.08,0))); p.add(tube([(C*.98,.05,S_*.98),(C*.40,1.1,S_*.40),(0,1.6,0)],.011,4),g)
+    p.add(tube([(0,.2,0),(0,5.6,0)],.026,6),g); p.add(ball(.07,8,6),'#d9a441',M((0,1.6,0))); p.add(lathe([(0,-.16),(.05,-.12),(.03,-.05),(.07,.0)],10),'#d9a441'); return p
+def ringflames(): p=Piece(); [p.add(ball(1,9,7),'#fff0b0',M((math.cos(k/6*TAU+.26)*.98,.335,math.sin(k/6*TAU+.26)*.98),(0,0,0),(.040,.082,.040)),var=0) for k in range(6)]; return p
+def planetarm(i):
+    r,s,c=[(.85,.12,'#c9a48a'),(1.25,.17,'#e8b45a'),(1.70,.20,'#4f9ad0'),(2.15,.16,'#d0603a'),(2.75,.38,'#d8a878'),(3.40,.31,'#e6cf96')][i]; p=Piece(); g='#d9a441'; y=.5-i*.07; p.add(tube([(0,y,0),(r,y,0),(r,s*.8,0)],.020,5),g)
+    f=(lambda V:np.where((np.sin(V[:,1]*22)>0)[:,None],hexc('#c98f5e'),hexc('#ead0a6'))) if i==4 else ((lambda V:np.where((noise(V[:,0]*7+3,V[:,2]*7+V[:,1]*9)>.12)[:,None],hexc('#7fb05a'),hexc('#3f8fd0'))) if i==2 else c); p.add(ball(s,20,14),f,M((r,0,0)),var=0)
+    if i==2: p.add(tube([(r,.0,0),(r+.36,.10,0)],.007,3),g); p.add(ball(.055,8,6),'#efeae0',M((r+.36,.10,0)))
+    if i==5: V,F=grid(28,1,lambda u,v:(math.cos(u*TAU)*(.42+.20*v),0,math.sin(u*TAU)*(.42+.20*v))); T=M((r,0,0),(.35,0,.12)); p.add((V,F),'#c9a45c',T,var=0); p.add((V,F[:,::-1]),'#a8844a',T,var=0)
+    return p
+def sun_(): p=Piece(); p.add(ball(.46,22,14),'#ffd76a',var=0); return p
+def ladder(): # leans back against its rail: foot at z .0, top at z -1.05, y 5.0
+    p=Piece(); c='#a5743c'; f=lambda y:(-1.05*y/5.0)
+    for k in (1,-1): p.add(tube([(k*.34,.10,f(.1)),(k*.30,5.05,f(5.05))],.050,6),c); p.add(cyl(.10,.10,.07,12),'#d9a441',M((k*.34-.035,.10,0),(0,0,-HP))); p.add(tube([(k*.30,5.0,f(5.0)),(k*.30,5.12,f(5.0)-.14)],.028,5),'#d9a441')
+    [p.add(box(.66,.05,.16,.02),'#c98f52',M((0,.45+i*.44,f(.45+i*.44)))) for i in range(11)]; return p
+def bookcart():
+    from lodge import books
+    p=Piece(); c='#8a5636'
+    for y in (.30,.82): p.add(box(1.20,.06,.56,.02),c,M((0,y,0))); books(p,-.54,.54,y+.03,0,.36,int(y*50),M((0,0,-.02)),0)
+    for x in (.58,-.58): p.add(box(.05,.75,.56,.02),c,M((x,.68,0))); [(p.add(tube([(x,.10,z),(x,1.14,z)],.024,5),'#d9a441'),p.add(ring(.065,.022,10,5),'#2a2030',M((x,.085,z),(HP,0,0)))) for z in (.25,-.25)]
+    p.add(tube([(-.58,1.12,-.25),(-.74,1.16,-.2),(-.74,1.16,.2),(-.58,1.12,.25)],.022,5),'#d9a441'); return p
+def globe_(): p=Piece(); p.add(ball(.78,26,17),lambda V:(lambda k:np.where((k>.22)[:,None],hexc('#7fa65a'),np.where((k>.12)[:,None],hexc('#d9c08a'),hexc('#3f86b0'))))(noise((V[:,0]+3)*1.9+V[:,1],(V[:,2]+V[:,1]*1.3)*1.9)),var=0); p.add(tube([(0,.86,0),(0,-.86,0)],.03,6),'#d9a441'); return p
+def secretcase(): # the case that is a door: hinged at x=0, z=.62
+    from library import case,BW
+    p=Piece(); case(p,BW/2,BW-.03,0,5,.94,4242); p.add(plain(BW-.06,5.1,.04),'#4d2c1b',M((BW/2,2.55,.03))); return Piece([(V-[0,0,.62],F,c,o) for V,F,c,o in p])
+def frontleaf(k): # one wing of the front door, hinged at x=0, runs to x=1.34, looks towards +z
+    p=Piece(); c,c2,g='#5b3420','#6d4229','#d9a441'; p.add(box(1.34,4.75,.16,.04),c,M((.67,2.39,0)))
+    for y,h in ((1.05,1.5),(2.95,1.5),(4.25,.6)): [p.add(box(1.02,h,.07,.04),c2,M((.67,y,q*.085))) for q in (1,-1)]
+    for q in (1,-1): p.add(ball(.10,9,6),g,M((1.20,2.02,q*.17))); p.add(box(.12,.40,.03,.01),g,M((1.20,2.02,q*.09)))
+    return p
+def rail_(): p=Piece(); p.add(tube([(-8.0,4.80,-7.74),(-2.0,4.80,-7.74)],.040,6),'#d9a441'); [p.add(tube([(x,4.80,-7.74),(x,4.80,-7.95)],.028,5),'#d9a441') for x in (-7.9,-5.1,-2.1)]; return p
+def leaf_(): p=Piece(); p.add(([(-.10,0,0),(0,.02,.05),(.12,0,0),(0,.02,-.05)],[(0,2,1),(0,3,2)]),'#ffffff',var=0); return p
+def library_():
+    W=World(True); W['table'].put(top(['#6d4229','#613a24','#784a2e'],'#472818','#2f6660','#d9a441')).put(foot('turned','#4d2c1b','#d9a441')); W['stool'].put(stool_('cushion','#4d2c1b','#2f6660','#d9a441')); W['books'].put(books3(3,0)); W['books1'].put(books3(2,7)); W['ink'].put(ink()); W['candle'].put(candle_()); W['wick'].add(ball(1,8,6),'#fff0b0',M((0,.335,0),(0,0,0),(.026,.052,.026)),var=0); W['lantern'].put(brassring()); W['flame'].put(ringflames())
+    [W['arm%d'%i].put(planetarm(i)) for i in range(6)]; W['sun'].put(sun_()); W['ladder'].put(ladder()); W['cart'].put(bookcart()); W['globe'].put(globe_()); W['leaf'].put(leaf_()); W['secret'].put(secretcase()); W['frontleaf'].put(frontleaf(0)); W['rail'].put(rail_()); return W
+SETS['library']=library_
 if __name__=='__main__':
     out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 48
     for n in sys.argv[3:] or list(SETS): save(out,SETS[n](),n+'-props',smp)

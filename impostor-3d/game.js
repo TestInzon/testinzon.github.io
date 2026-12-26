@@ -87,7 +87,7 @@ const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexO
 const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + JSON.stringify([(x.look || {}).col, (x.look || {}).eye, (x.look || {}).acc, (x.look || {}).off])).join(), level, w.fast ? 1 : 0].join('|');
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
-function wish(w, soon) { want = w; if (mod && keyOf(w) === have) return; clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
+function wish(w, soon) { want = w; covered(); if (mod && keyOf(w) === have) { clearTimeout(timer); return; } clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
 let keep = null, asked = '';
 const until = (done, ms) => new Promise(go => { const end = performance.now() + ms, look = () => done() || performance.now() > end ? go() : setTimeout(look, 40); look(); });
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
@@ -106,8 +106,8 @@ async function build(w) {
     const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast;
     F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
     have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; sound();
-    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { stop(); return; } f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
-    warm = 0; holder.classList.add('on'); size(); draw(performance.now(), true); run();
+    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { stop(); return; } f.warm(); f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
+    warm = 0; covered(); size(); draw(performance.now(), true); run();
   } catch (e) { console.warn('imp3d', e); stop(); }
 }
 /* slow: this device can't, for two weeks. A fault only counts for this visit: it may be an update that came while the page was open. */
@@ -136,26 +136,34 @@ function size() {
 }
 let lift = 0;
 function run() { if (!on) on = requestAnimationFrame(tick); }
+/* a picture that stands still for two seconds starts again by itself; after a third time the scene is made anew */
+let drew = 0, stuck = 0, behind = 0; // when the chip last said that it is behind: then it is left alone
+function alive() {
+  if (!F || F.cold || performance.now() - behind < 1500 || !shows() || (window.Podium3D && Podium3D.building()) || performance.now() - drew < 2000) return;
+  if (++stuck === 3) { have = ''; asked = ''; if (want) wish(want, 0); return; }
+  cancelAnimationFrame(on); on = 0; warm = 0; run();
+}
+setInterval(alive, 1000);
 function tick(ts) {
   on = 0; if (!F) return; on = requestAnimationFrame(tick); if (F.cold || (window.Podium3D && Podium3D.building())) return; // the podium is being made: the chip is all its own
   if (!shows()) { warm = 0; return; }
   if (due && level === STILLS) { due = false; size(); }
   if (level === STILLS) { if (ts - lastDraw > 160) { lastDraw = ts; draw(ts); } return; }
   const gap = inFull ? 15 : 31; if (ts - lastDraw < gap) return;
-  if (window.TPGL.awake && !window.TPGL.awake(keep)) return; // the chip is behind, or hangs: nothing more for it until it answers
+  if (window.TPGL.awake && !window.TPGL.awake(keep)) { behind = performance.now(); return; } // the chip is behind, or hangs: nothing more for it until it answers
   if (due) { due = false; size(); }
   // does the device keep up? judged over 2.5 seconds, after a second to settle
-  if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
+  if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (F.lens && !F.lens.off && fps < 24 && forced === undefined) { F.lens.off = true; slow = 0; return; } /* the soft background is the first thing a slow device gives up */ if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
   lastDraw = ts; draw(ts);
 }
 function draw(ts, first) {
   if (F.cold) return;
   const t = now(), a = performance.now();
   if (level === STILLS && !first) { // one picture a shot, and one more when something has just happened
-    const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) return; drawn = id;
+    const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) { drew = a; return; } drawn = id;
   }
   const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
-  F.show(t, { still: still() || level === STILLS }); words(t);
+  F.show(t, { still: still() || level === STILLS }); words(t); drew = a; stuck = 0;
   if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
   if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop(true);
 }
@@ -202,7 +210,10 @@ function lobby(room) {
 /* somebody has come in: as soon as they sit at the table, the picture goes to them and they wave */
 let met = null, comer = '';
 function greet(room) { const s = comer ? seat(comer) : -1; comer = ''; if (s < 0 || !room || room.status !== 'lobby') return; const t = now(); marks = marks.filter(m => m.at <= t); push({ k: 'hello', at: t + 0.1, seat: s }, false); push({ k: 'lobby', at: t + 4.7 }, false); }
-function picture(place) { const i = win.querySelector('.i3-still'), u = thumb(place); if (!i.src.endsWith(u)) i.src = u; if (have && have.split('|')[0] !== place) holder.classList.remove('on'); plate.textContent = T('imp3d.' + place); }
+/* the still picture lies over the film exactly while the film is of another place, or not ready. Back at the first place before the
+   second one was built, nothing is built any more, so it has to be looked at each time (tests/places.mjs). */
+function covered() { if (!F || !want || have.split('|')[0] !== want.place) holder.classList.remove('on'); else if (!F.cold) holder.classList.add('on'); }
+function picture(place) { const i = win.querySelector('.i3-still'), u = thumb(place); if (!i.src.endsWith(u)) i.src = u; covered(); plate.textContent = T('imp3d.' + place); }
 const text = (room, pid) => { const c = (((room || {}).imp || {}).clues || {})[pid] || {}; return c.text ? impClueText(c) : ''; };
 function texts(room) { if (!F || !room) return; for (const m of marks) if (m.k === 'clue' && m.pid) { const x = text(room, m.pid); if (x) F.write(m.seat, x); } }
 /* the vote is settled in the room before it is told on the screen: whoever it sent out keeps their seat through the count, the clash and the turned card, until they walk off */

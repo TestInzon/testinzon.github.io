@@ -110,13 +110,13 @@ function open(host, o){
   // too late for the winner's own moment: the flat podium takes over
   S.until = S.calm ? 1e12 : Math.max(S.first - 900, born + 1600);
   Promise.all([load(), o.set ? import("./podium3d-impostor.js" + V).then(function(X){ return X.ready(o.set.place).then(function(){ return X; }); }) : null]).then(function(got){
-    var m = got[0], X = got[1], set = X && (X.has(o.set.place) ? o.set.place : "study");
+    var m = got[0], X = got[1], set = X && X.has(o.set.place) ? o.set.place : ""; // its file never came: the fair's own stage
     if (S.dead) return null;
     return TPGL.quiet(6000).then(function(free){
     if (S.dead) return null;
     if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
     var d = detail(n), rect = S.view.getBoundingClientRect();
-    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null, gone: function(){ return S.dead; },
+    return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: set ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: set ? function(c){ X.dress(c, set, slim); } : null, gone: function(){ return S.dead; },
       character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
       cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
     });

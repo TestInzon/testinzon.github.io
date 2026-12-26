@@ -14,7 +14,7 @@ import { setQuality } from './impostor-3d/kit.js';
 /* ---------- the place ---------- */
 const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 export const has = id => !!PLACES[id];
-/* some places are files of their own: have it here before the podium is built (without it, the detective's room stands in) */
+/* every place is a file of its own: have it here before the podium is built (without it, the fair's stage stands in) */
 export const ready = id => fetchPlace(id).catch(() => {});
 export function room(id, day) {
   const D = day ? 1 : 0;

@@ -6,7 +6,7 @@
 import { THREE, P, S, RB, rod, TAU, HP, canvasTex, rnd, ease, lerp } from './stage.js';
 import { lathe } from './kit.js';
 import { FLOOR, B, box, cyl } from './places.js';
-import { person, folkReady, way, walk, shades } from './folk.js';
+import { person, folkReady, way, walk, shades, traffic } from './folk.js';
 import { flock } from './scenery.js';
 import { coat, vest, shirt, cape, HATS, glasses, dark, knit, scarf, bucket, beanie, visor } from './wardrobe.js';
 import { world, makeWorld, halos, shape, PROP } from './world.js';
@@ -25,21 +25,13 @@ const BROLL = {
 const LAP = 210;
 const WALK = [['badger', { police: 1, lantern: 1, n: 1 }, 1, [[-8.5, -5.5], [0, -5.5], [8.5, -5.5]], 0, 0.425, 2, 0.25], ['rabbit', { kid: 1, n: 4, coat: '#d8503c' }, 0, [[8.5, -4.65], [0, -4.65], [-8.5, -4.65]], 1, 0.425, 4, 0.57], ['frog', { n: 5, coat: '#5a6e8c' }, 1, [[-8.5, -5.5], [0, -5.5], [8.5, -5.5]], 0, 0.425, 2, 0.82],
   ['fox', { n: 2, coat: '#3f8a7a' }, 3, [[-8.5, 5.65], [0, 5.65], [8.5, 5.65]], 2, 0.425, 3, 0.28], ['hedgehog', { n: 6, coat: '#7a4a5a', basket: 1 }, 2, [[8.5, 6.5], [0, 6.5], [-8.5, 6.5]], 3, 0.425, 2, 0.55], ['mouse', { kid: 1, n: 3, coat: '#e0a93a' }, 2, [[8.5, 6.5], [0, 6.5], [-8.5, 6.5]], 3, 0.425, 2, 0.27]];
-const PAINT = ['#c8443c', '#e9e6df', '#3f6e9a', '#d9a23e', '#5a7a62', '#39435a', '#a9b2c0', '#8a5a86', '#f3f1ea', '#5f7a86'];
 const lit = color => new THREE.MeshBasicMaterial({ vertexColors: true, color });
-/* many of one thing, one draw for each of its parts */
-function traffic(g, n) {
-  const mk = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; }, c = new THREE.Color(), o = new THREE.Object3D(), beam = new THREE.CircleGeometry(1, 16, -0.36, 0.72); beam.rotateX(-HP); beam.scale(5.2, 1, 4.4); beam.translate(1.3, 0.06, 0);
-  const glow = new THREE.BufferGeometry(), V = []; for (const [x, w] of [[1.44, 0], [-1.42, 1]]) for (const z of [0.45, -0.45]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) V.push(x, 0.67 + b * 0.10, z + a * 0.16 * (w ? -1 : 1) * -1); glow.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); glow.setAttribute('color', new THREE.Float32BufferAttribute(V.flatMap((_, i) => i % 3 ? [] : i < 36 ? [1, 0.93, 0.72] : [1, 0.16, 0.12]), 3));
-  const body = mk(shape(Q, ['car']), PROP), trim = mk(shape(Q, ['cartrim']), PROP), lamps = mk(glow, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })), beams = mk(beam, new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })), all = [body, trim, lamps, beams]; for (let i = 0; i < n; i++) body.setColorAt(i, c.set(PAINT[Math.floor(rnd(i + 3) * PAINT.length)]));
-  return (put, night) => { for (let i = 0; i < n; i++) { put(i, o); o.updateMatrix(); for (const m of all) m.setMatrixAt(i, o.matrix); } for (const m of all) m.instanceMatrix.needsUpdate = true; lamps.visible = beams.visible = night; };
-}
 function bridge(kit) {
   const g = new THREE.Group(), w = makeWorld(W, kit, { haze: [60, 900, 0.74], night: '#4a4a86', day: '#cfe3ee', skyN: ['#101a4a', '#363c84', '#8a6a9c'], skyD: ['#4c9be2', '#a6d6f1', '#ffe9c9'], moon: [-0.30, 0.34, -0.9], sun: [-10, 12, 7.5], deep: ['#15244e', '#2f7f9e'] }), win = lit('#ffffff'), o3 = new THREE.Object3D(); w.group.position.y = F0; g.add(w.group);
   const put = (n, x = 0, y = 0, z = 0, up = g, mat = PROP) => { const m = new THREE.Mesh(shape(Q, [n]), mat); m.position.set(x, y, z); up.add(m); return m; };
   const small = halos(W.bulb.map(([x, y, z, k]) => [x, y, z, k]), { reach: 0.0022 }); small.points.position.y = F0; g.add(small.points);
   // what drives: cars in eight lanes, a bus that keeps its own gap, two trains
-  const n = kit.light ? 24 : 56, SPAN = 330, road = traffic(g, n), bus = new THREE.Group(); put('bus', 0, 0, 0, bus); put('buswin', 0, 0, 0, bus, win); g.add(bus);
+  const n = kit.light ? 24 : 56, SPAN = 330, road = traffic(Q, g, n), bus = new THREE.Group(); put('bus', 0, 0, 0, bus); put('buswin', 0, 0, 0, bus, win); g.add(bus);
   const trains = [0, 1].map(() => { const t = new THREE.Group(); for (let i = 0; i < 6; i++) { const s = i === 5 ? Math.PI : 0, k = i === 0 || i === 5 ? 0 : 1, c = new THREE.Group(); put('train' + k, 0, 0, 0, c); put('trainwin' + k, 0, 0, 0, c, win); c.position.x = -i * 10.4; c.rotation.y = s; t.add(c); } g.add(t); return t; });
   // what floats: three ferries with their wakes, sails
   const wakeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: w.u.uT, d: w.u.uDay }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float t, d; varying vec2 v; void main(){ float x = 1. - v.x, y = abs(v.y - .5) * 2., arm = smoothstep(.16, 0., abs(y - .12 - x * .8)), mid = smoothstep(.16 + x * .1, 0., y) * .7, k = (arm + mid) * pow(1. - x, 1.5) * (.75 + .25 * sin(x * 60. + t * 6. + y * 9.)); gl_FragColor = vec4(mix(vec3(.55, .62, .85), vec3(1.), d), k * .8);\n#include <colorspace_fragment>\n}' });

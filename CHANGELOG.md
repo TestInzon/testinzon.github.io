@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.472.0] — 2026-12-26 AEDT — Impostor's detective's room, old library and night train, and depth in every place
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; 26 Dec: "introduce blur, fog, and shadows to create depth. goes for all maps and scenes". No Firebase change.
+
+- **The detective's room** lies two floors above a rainy street in an old town. The great window looks down on the very street from which one sees the table: cars, a policeman, umbrellas, lit shops, the town hall's clock. Inside: the case board, the fire, the tall clock, the gramophone, a desk with a typewriter. The door opens for whoever comes.
+- **The old library** has two floors of books under a painted dome in which the planets turn, a gallery with readers, a ladder that rolls, a bookcase that opens a little when nobody is looking. Outside: an autumn park, a fountain, a lake with an island, the town.
+- **The night train** runs through a land that passes by: villages, a river, woods, mountains, a level crossing. Its engine works, the straps swing, passengers sit and stroll.
+- **All seven places are whole worlds now**, by day and by night, each fetched once, 0.6 to 0.8 MB, only when somebody looks at it. The detective's room came with every film before; now it does so only when it is picked.
+- **Depth:** in the close shots the room behind the faces grows soft, clue cards, names and faces stay sharp. By day the shadows of clouds wander over the land. Every stool has a soft shade where it meets the floor. A slow device gives up the soft background first, the light version never has it.
+- **Fair as before:** light, focus and camera go by the kind of shot alone, never by who somebody is.
+- **Camera moves** of a whole round and of all scenery shots are measured for jerks (tests/flights.mjs).
+- **The covers** in the vote are new pictures of the seven places, taken from a little outside.
+- **In the narrow train** the camera stood behind a wall for moments, found before it went out. Now it stays inside and sees wider instead, and tests/check-v24480.js looks at that in every room.
+- **A place's picture that stood still:** votes for one place, another and the first again within a second left the still picture lying over a running film until somebody voted anew (found by the check of the race's previews, same look, another cause). The still picture now lies there exactly while the film is of another place. A picture that stands still for two seconds starts again by itself. tests/places.mjs votes that way.
+- **Checks:** tests/check-v24480.js also looks whether anything of a place stands before a face or the winners; it found the gallery's railing in the old library. tests/check-v2-scripts.js reads every 3D file as a browser would: a line swallowed by a comment had made one unreadable on the way here.
+
 ## ✨ [2.471.0] — 2026-12-26 AEDT — Impostor: a silenced player has a mark nobody can miss, and it says who did it
 
 - **Asked by:** the owner, 26 Dec 2026: "make silenced have a more distinguished
