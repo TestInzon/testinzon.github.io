@@ -9,6 +9,7 @@
    the room's own two, turned down and up, because one lamp more would make a phone stop and think in the middle of the music. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
+import { lens } from './lens.js';
 
 const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
 const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, out = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3), part = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
@@ -82,7 +83,19 @@ export function stage(H) {
     if (!lamps) return; toEye.copy(C.position).sub(aim).setY(0).normalize(); left.set(-toEye.z, 0, toEye.x).negate(); amb.position.copy(toEye).multiplyScalar(.9).setY(.45); amb.groundColor.set('#ffb95e').multiplyScalar(lamps.edge);
     if (lamps.front) sun.position.copy(toEye).multiplyScalar(5.6).addScaledVector(left, 3.4).setY(4.6).add(sun.target.position);
   }
+  const sharp = (behind, open) => { if (focus) { focus.behind = behind; focus.open = open; } };
   const set = (roomK, soft, front, back, edge) => { light(roomK, soft, front, back); lamps = { front, edge }; };
+  /* depth (13pages/depth-check.md; the owner: "introduce blur, fog, and shadows to create depth"): whoever it is about is sharp from front to back, the room
+     behind grows soft and hazy, and a soft dark spot lies where feet and platform touch the ground. A light device gets no lens, and a slow one gives it up */
+  const glass = lite ? null : lens(R), haze = new THREE.Fog('#000000', 9, 60), thick = V(0, 0, 0); let focus = null, slow = 0, seen = 0;
+  const spot = (r, k) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, `rgba(58,30,8,${k})`); g.addColorStop(.45, `rgba(58,30,8,${k * .6})`); g.addColorStop(1, 'rgba(58,30,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 1; return m; };
+  const feet = spot(.74, .5), under = spot(1.75, .6); feet.position.y = .063; under.position.y = -.026; step.add(feet, under);
+  function deep(dt) {      // once a frame, when the camera stands
+    if (!focus) return; const d = C.position.distanceTo(aim); haze.near = d + focus.behind; haze.far = haze.near + 26; haze.color.copy(S.background).lerp(dark.set('#d9b88a').multiplyScalar(.55), .5);
+    if (glass && !glass.off && dt) { seen++; if (seen > 6) slow = slow * .85 + (dt > .034 ? .15 : 0); if (slow > .6) glass.off = true; }      // over 34 ms a picture, again and again
+  }
+  const through = (s, c) => glass.draw(s, c, focus && { from: 0, to: C.position.distanceTo(aim) + focus.behind, open: focus.open });
   const eye = V(0, 0, 0), aim = V(0, 0, 0);
   /* a shot: what it looks at, how high and wide that is, from which side, from how far below; lift: how much of the picture's foot stays free for the words; the camera steps back for it, so that no head leaves at the top */
   function shoot(o) {
@@ -114,14 +127,14 @@ export function stage(H) {
     const t = a.t = a.at != null ? a.at : (performance.now() - a.t0) / 1000; own = a.dt = Math.min(dt, .05);
     if (a.end && t >= a.end) { const f = a.done; stop(); if (f) f(); return false; }
     const once = (k, at, f) => { if (t >= at && !a.marks[k]) { a.marks[k] = 1; f(); } };
-    a.f(t, a.dt, once, s);
+    a.f(t, a.dt, once, s); deep((performance.now() - (a.was || 0)) / 1000 * (a.was ? 1 : 0)); a.was = performance.now();
     s.who.lookAt(a.look ? a.look(t) : C.position); s.who.update(a.dt * (a.slow ? a.slow(t) : 1), a.who.now + a.dt * (a.slow ? a.slow(t) : 1)); if (a.over) a.over(t, s.who);
     if (s.car.v) s.car.v.update({ dt: a.dt, t: clock, v: s.spin ? 4 : 0, calm });
     if (rays.visible) { rays.quaternion.copy(C.quaternion); rays.material.uniforms.t.value = calm ? 1 : t; }
     const keep = faces(); paper.step(a.dt, C, keep); spark.step(a.dt, C, a.near ? null : keep); drops.step(a.dt, C, keep); return true;
   }
   function stop() {
-    if (!now) return; const a = now; now = null; H.act(null); if (a.undo) a.undo(); paper.clear(); spark.clear(); drops.clear(); rays.visible = step.visible = false; light(1, 1, 1); C.fov = 30; C.updateProjectionMatrix();
+    if (!now) return; const a = now; now = null; H.act(null); if (a.undo) a.undo(); paper.clear(); spark.clear(); drops.clear(); rays.visible = step.visible = false; light(1, 1, 1); focus = null; S.fog = null; seen = slow = 0; if (glass) { H.glass(null); glass.resize(); } C.fov = 30; C.updateProjectionMatrix();
     const s = H.stage(); s.car.g.position.set(0, a.y, 0); s.car.g.rotation.set(0, 0, 0); s.car.g.visible = plate.visible = true; s.who.root.visible = true; s.who.anim = ''; s.place(); s.aim(); s.who.lookAt(C.position); s.who.update(.4, s.who.now);
   }
   const base = s => ({ who: s.who, car: s.car, y: s.car.g.position.y });
@@ -132,7 +145,7 @@ export function stage(H) {
     const lift = C.aspect < .8 ? .03 : .10; rays.visible = true; rays.material.uniforms.c.value.set(o.col || (o.big > 1 ? '#ffd36b' : '#ffe2a0'));
     if (calm) { a.t0 = 0; a.at = W.bow + .4; }      // less motion: one still, bright picture of the last bow
     if (o.kind === 'ride') ride(a, o, lift); else dress(a, o, cols, lift);
-    const S0 = s.spin; run(Object.assign(a, { S0 })); if (a.first) a.first(); H.step(.016, w.now + .016); H.draw(); return W;
+    const S0 = s.spin; run(Object.assign(a, { S0 })); focus = { behind: 1.6, open: .3 }; S.fog = haze; if (glass) H.glass(through); if (a.first) a.first(); H.step(.016, w.now + .016); H.draw(); return W;
   }
   function dress(a, o, cols, lift) {
     const w = a.who, W = WHEN[o.kind], T = W.land, colour = o.kind === 'col', at = [0, 0, .55]; let fly = null, bits = [], box = null;
@@ -145,7 +158,7 @@ export function stage(H) {
     a.f = (t, dt, once) => {
       const hit = t - T, k = hit < 0 ? 0 : 1;
       if (hit < 0) set(.05, .46 + .10 * part(t, 0, T), 0, .55, .5); else set(mix(.37, .31, ease(hit / .5)), mix(1.08, 1, ease(hit / .4)), mix(1.3, 1.2, ease(hit / .4)), 0, 1.8);
-      rays.position.set(at[0], hit < 0 ? 1.5 : 1.35, -.9); rays.scale.setScalar(hit < 0 ? 4.2 : 7.4); rays.material.uniforms.a.value = hit < 0 ? .34 * part(t, .05, T) : mix(.42, .38, ease(hit / .7)); rays.material.uniforms.r.value = hit < 0 ? 0 : 1;
+      rays.position.set(at[0], hit < 0 ? 1.5 : 1.35, -.9); rays.scale.setScalar(hit < 0 ? 4.2 : 7.4); rays.material.uniforms.a.value = hit < 0 ? .34 * part(t, .05, T) : mix(.46, .46, ease(hit / .7)); rays.material.uniforms.r.value = hit < 0 ? 0 : 1;
       if (colour) { if (hit < 0) for (let i = 0; i < 2; i++) { const q = t * 13 + i * Math.PI, h = .35 + t / T * 1.5; if (!calm) spark.add({ x: at[0] + Math.cos(q) * .85, y: h, z: at[2] + Math.sin(q) * .85, size: .3, life: .45, vy: .3 }, i ? '#ffffff' : o.col); } }
       else if (fly) {
         const f = part(t, T - .16, T); fly.visible = hit < 0 && !calm; home_.set(0, 0, 0); if (box) box.getCenter(home_); home_.applyMatrix4(place.matrixWorld);
@@ -158,7 +171,7 @@ export function stage(H) {
       once('tag', W.tag, () => w.express('happy'));
       const sp = spring(hit); w.root.scale.set(1.02 * (1 + sp * .06), 1.02 * (1 - sp * .09), 1.02 * (1 + sp * .06)); w.root.rotation.y = colour ? .1 + (hit > 0 ? -TAU * out(hit / .62) : 0) : .1;
       // three shots: close in the dark, round it in the light, then all of it for the bow
-      if (t < T) shoot(colour ? { at: [at[0], 1.15, at[2]], h: 2.5, w: 2.3, yaw: -.25, pitch: .02, lift } : { at: [at[0], top + .52 - .1 * out(t / T), at[2]], h: 2.35 - .15 * t, w: 2.0, yaw: -.42 + .3 * t / T, pitch: -.12, lift });
+      sharp(1.2, t < T ? .2 : t < poseAt || colour ? .2 : .3); if (t < T) shoot(colour ? { at: [at[0], 1.15, at[2]], h: 2.5, w: 2.3, yaw: -.25, pitch: .02, lift } : { at: [at[0], top + .52 - .1 * out(t / T), at[2]], h: 2.35 - .15 * t, w: 2.0, yaw: -.42 + .3 * t / T, pitch: -.12, lift });
       else if (t < poseAt || colour) { const u = part(t, T, colour ? W.end : poseAt); shoot({ at: [at[0], mix(colour ? 1.05 : mid, 1.12, colour ? out(u * 1.6) : 0), at[2]], h: (colour ? mix(1.9, 3.05, out(u * 1.5)) : high ? mix(1.95, 1.7, ease(u)) : mix(2.75, 2.5, ease(u))) - .3 * Math.exp(-hit * 6), w: colour ? 2.5 : 1.75, yaw: colour ? mix(-.34, .22, ease(u)) : mix(-.52, .42, ease(u)), pitch: colour ? .02 : -.06, lift, roll: sp * .02 }); }
       else { const u = part(t, poseAt, W.end); shoot({ at: [at[0], 1.18, at[2]], h: mix(3.35, 3.05, out(u * 1.4)), w: 2.9, yaw: mix(-.26, -.12, u), pitch: -.10, lift }); }
     };
@@ -173,23 +186,23 @@ export function stage(H) {
     car: (g, y, u) => { g.position.y = y + .34 * Math.abs(Math.sin(Math.PI * 2 * clamp(u, 0, 1))); g.rotation.z = .10 * Math.sin(TAU * clamp(u, 0, 1)); }
   };
   function ride(a, o, lift) {
-    const w = a.who, g = a.car.g, W = WHEN.ride, T = W.land, kind = a.car.ride, air = kind === 'glider', cut = 6 * BEAT, top = Math.max(air ? 3.75 : 0, head(w).y + .72), tall = top + .35, mid = top * .5 + .02, spin = H.stage().spin, k0 = spin ? spin.position.clone() : null, big = o.big || 1, own_ = kind === 'car', X = .2, WX = own_ ? 4.7 : 0;      // their own car: they stand beside it, a step nearer, and a tall screen shows both
+    const w = a.who, g = a.car.g, W = WHEN.ride, T = W.land, kind = a.car.ride, air = kind === 'glider', cut = 6 * BEAT, top = Math.max(air ? 3.75 : 0, head(w).y + .72), tall = top + .35, mid = top * .5 + .02, spin = H.stage().spin, k0 = spin ? spin.position.clone() : null, big = o.big || 1, own_ = kind === 'car', X = .2, WX = own_ ? 4.7 : 0, leap = lift > .05 && /board/.test(kind) ? 1 : 0;      // their own car: they stand beside it, a step nearer, and a tall screen shows both
     a.first = () => { if (own_) w.root.position.set(-.98, .02, 1.3); w.root.visible = calm; w.express('excited', { instant: true }); };
     a.undo = () => { if (spin) spin.position.copy(k0); };
     a.f = (t, dt, once) => {
       const hit = t - T; w.root.visible = calm || t > T - .3;
       if (hit < 0) set(.07, .14 + .08 * part(t, 0, T), 0, 2.2, .5); else set(mix(.36, .30, ease(hit / .6)), mix(1.08, 1, ease(hit / .4)), mix(1.3, 1.2, ease(hit / .4)), 0, 1.8);
-      rays.position.set(X, 1.7, -1.5); rays.scale.setScalar(hit < 0 ? 6 : 9.5 + big); rays.material.uniforms.a.value = hit < 0 ? .10 + .42 * part(t, .1, T) : mix(.38, .34 + .03 * big, ease(hit / .8)); rays.material.uniforms.r.value = hit < 0 ? .15 : 1;
+      rays.position.set(X, 1.7, -1.5); rays.scale.setScalar(hit < 0 ? 6 : 9.5 + big); rays.material.uniforms.a.value = hit < 0 ? .10 + .42 * part(t, .1, T) : mix(.42, .42 + .03 * big, ease(hit / .8)); rays.material.uniforms.r.value = hit < 0 ? .15 : 1;
       if (spin && !calm) { const f = 1 - part(t, T - .3, T); if (air) spin.position.set(k0.x - 2.2 * f * f, k0.y, k0.z); else spin.position.set(k0.x, k0.y + 2.6 * f * f - (hit > 0 ? spring(hit) * .06 : 0), k0.z); }      // it jumps on in the dark, and the light finds it there
       once('land', T, () => { w.express('cheering', { instant: true }); burst(V(.2, .5, .6), lite ? 16 : 30, ['#ffd36b', '#ffffff', gold[0]], 5.6, .32); confetti(80 + 40 * big, .2, .3); });
       once('mid', 3 * BEAT + 4 * BEAT, () => confetti(20 * big, .2, .3));
       once('bow', W.bow, () => { w.express('laughing'); confetti(60 + 50 * big, .2, .3); burst(V(.2, mid, -.8), lite ? 14 : 26, ['#ffd36b', '#ffffff', gold[0]], 5.5, .42); if (big > 2) for (const q of [-1.9, 2.3]) burst(V(q, 3, -.6), lite ? 8 : 18, ['#ffd36b', '#ff9ecb', '#9ad7ff'], 3.4, .4); });
       const u = part(t, W.bow - 1.5 * BEAT, W.bow); if (!calm) TRICK[kind](g, a.y, u); const down = spring(t - W.bow); if (!calm && t > W.bow) g.position.y = a.y - Math.abs(down) * .05;
       const turn = hit < 0 ? -1.25 + .25 * t / T : t < cut ? mix(-1.0, -.42, out(hit / (cut - T))) : -.5 + .06 * Math.sin((t - cut) * 1.4); plate.rotation.y = turn; const c = Math.cos(turn), n = Math.sin(turn);
-      if (hit < 0) shoot({ at: [own_ ? -.12 : X, mid - .25, .3], h: tall * .84, w: (WX || 3.3) - .3 * t / T, yaw: .42 - .16 * t / T, pitch: -.10, lift });
+      sharp(t >= cut && t < W.bow - 1.5 * BEAT ? .95 : 1.9, t >= cut && t < W.bow - 1.5 * BEAT ? .17 : .36); if (hit < 0) shoot({ at: [own_ ? -.12 : X, mid - .25, .3], h: tall * .84, w: (WX || 3.3) - .3 * t / T, yaw: .42 - .16 * t / T, pitch: -.10, lift });
       else if (t < cut) { const v = part(t, T, cut); shoot({ at: [own_ ? mix(-.12, X, ease(v * 1.4)) : X, mid, .3], h: own_ ? tall + .35 : tall - .5 * Math.exp(-hit * 5), w: WX || (air ? 3.7 : 3.5), yaw: mix(own_ ? .16 : .5, own_ ? -.2 : -.3, ease(v)), pitch: -.07, lift, roll: spring(hit) * .025 }); }
       else if (t < W.bow - 1.5 * BEAT) { const p = head(w), v = part(t, cut, W.bow - 1.5 * BEAT); shoot({ at: [p.x, p.y - .12, p.z], h: 1.75, w: 1.6, yaw: mix(.36, .16, v), pitch: -.04, lift }); }      // whose it is: the face
-      else { const v = part(t, W.bow - 1.5 * BEAT, W.end); shoot({ at: [X, mid + (air ? .1 : .3), .3], h: tall * 1.2 - .25 * out(v * 1.5), w: WX || (air ? 4.1 : 3.8), yaw: mix(-.22, .04, ease(v)), pitch: -.06, lift, roll: down * .02 }); }
+      else { const v = part(t, W.bow - 1.5 * BEAT, W.end); shoot({ at: [X, mid + (air ? .1 : .3) + leap * .3, .3], h: tall * 1.2 + leap * .6 - .25 * out(v * 1.5), w: WX || (air ? 4.1 : 3.8), yaw: mix(-.22, .04, ease(v)), pitch: -.06, lift, roll: down * .02 }); }
     };
   }
 
@@ -251,7 +264,7 @@ export function stage(H) {
     run(a); return key;
   }
   /* everything drawn once out of sight, so that the first burst doesn't make a phone think */
-  function warm() { const L = [paper.o, spark.o, drops.o, rays, step, shine, hole], v = L.map(o => o.visible); L.forEach(o => { o.visible = true; }); try { R.compile(S, C); } catch (e) {} L.forEach((o, i) => { o.visible = v[i]; }); }
+  function warm() { const L = [paper.o, spark.o, drops.o, rays, step, shine, hole], v = L.map(o => o.visible); L.forEach(o => { o.visible = true; }); try { R.compile(S, C); S.fog = haze; R.compile(S, C); if (glass) { glass.draw(S, C, { from: 0, to: 6, open: .2 }); glass.resize(); } S.fog = null; H.draw(); } catch (e) { S.fog = null; } L.forEach((o, i) => { o.visible = v[i]; }); }
   return { show, pose, stop, warm, choices, on: () => !!now, at(t) { if (now) now.at = t; }, POSE: Object.keys(POSE),
-    end() { stop(); paper.end(); spark.end(); drops.end(); for (const m of [rays, step, rim, shine, hole]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } } };
+    end() { stop(); if (glass) glass.dispose(); for (const m of [feet, under]) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } paper.end(); spark.end(); drops.end(); for (const m of [rays, step, rim, shine, hole]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } } };
 }

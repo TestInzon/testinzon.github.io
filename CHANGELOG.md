@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.437.0] — 2026-12-26 AEDT — The show for something new has depth: a soft, hazy home behind a sharp character
+
+**Status: 🎨 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "introduce blur, fog, and shadows to create depth. goes for all maps and scenes". **Files:** house-show3d.js, house3d.js, lens.js (new here, shared by all films), tests/check-v24160-house.js, tests/house-light.mjs. No Firebase change.
+
+- **Blur:** whoever the show is about is sharp from front to back, with everything they wear and ride. The home behind grows soft, a little more in the close shots.
+- **Haze:** what is further away turns to the warm colour of the evening light.
+- **Shadows:** a soft dark spot under the feet and under the round platform, so that both stand on the ground.
+- **For slower devices:** a light device gets haze and shadows but no blur; any other gives the blur up by itself when its pictures come too slowly.
+- **On a wide screen** the camera steps back when a board jumps, so that the head stays in the picture.
+- **Checked:** the light on every face again, for all ten characters and every kind of purchase, on a phone's and a computer's shape.
+
 ## 🐛 [2.436.0] — 2026-12-26 AEDT — Impostor's lobby stays alive if the graphics chip stops answering
 
 - **Asked by:** the owner, 26 Dec 2026: nothing in Impostor's lobby could be

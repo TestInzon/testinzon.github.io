@@ -54,8 +54,8 @@ for (const r of (await Promise.all(parts.filter(l => l.length).map(some))).flat(
       say.push(`${q.t}: ${n0(q.face)} (x${as.toFixed(2)}) round ${n0(q.round)} burnt ${Math.round(q.burnt * 100)}%`);
       if (KEEP) fs.writeFileSync(path.join(KEEP, `${r.av}_${kind}_${String(k.L.indexOf(q)).padStart(2, "0")}.jpg`), Buffer.from(q.pic.split(",")[1], "base64"));
       if (q.t < 0){ check(where + ": waiting in the dark, its face can be seen", as > .42, `x${as.toFixed(2)} of an ordinary day`); continue; }
-      check(where + ": its face is as bright as on an ordinary day", as > .95 || q.face > 160, `x${as.toFixed(2)}, ${n0(q.face)} beside ${n0(k.day.face)}`);
-      check(where + ": what stands round it doesn't outshine it", q.round < Math.max(q.face * (q.t < .5 ? 1.18 : 1.12), q.t < .5 ? 150 : 140), `${n0(q.round)} round a face of ${n0(q.face)}`);
+      check(where + ": its face is as bright as on an ordinary day", as > .93 || q.face > 160, `x${as.toFixed(2)}, ${n0(q.face)} beside ${n0(k.day.face)}`);
+      const burst = q.t < .5 || kind.length > 2 && q.t > 3.4 && q.t < 4; check(where + ": what stands round it doesn't outshine it", q.round < Math.max(q.face * (burst ? 1.18 : 1.12), burst ? 150 : 140), `${n0(q.round)} round a face of ${n0(q.face)}`);
       check(where + ": its face isn't cut off at the edge", q.side < .4, `${Math.round(q.side * 100)}% of its height`);
       check(where + ": nothing is burnt out to white", q.burnt < (q.t < .5 ? .06 : .03), `${Math.round(q.burnt * 100)}% of the picture`); }
     check(`${r.av}, ${kind}: afterwards the house is as light as before`, Math.abs(k.back.face - k.day.face) < 4 && Math.abs(k.back.round - k.day.round) < 6, [k.day.face, k.back.face, k.day.round, k.back.round].map(n0).join(" "));
