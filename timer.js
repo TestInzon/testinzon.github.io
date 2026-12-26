@@ -48,8 +48,15 @@
   function still(){ if (o && typeof o.still === "boolean") return o.still; try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
   function left(){ return ends - o.now(); }
 
-  function twice(d, gold){ return '<path class="w" d="' + d + '"/><path class="k' + (gold ? " g" : "") + '" d="' + d + '"/>'; }
-  var BELLS = '<svg class="tt-bells" viewBox="0 0 150 36"><g class="h">' + twice("M75 34V8M66 6h18") + '</g><g class="l">' + twice("M15 33a26 24 0 0 1 50-13z", 1) + '<path class="s" d="M26 20a17 15 0 0 1 12-7"/></g><g class="r">' + twice("M135 33a26 24 0 0 0-50-13z", 1) + '<path class="s" d="M102 12a17 15 0 0 1 8 0"/></g></svg>';
+  // Both bells stand whole on top of the box, each on its own neck, the hammer between them (the owner, 26 Dec 2026: "the alarm
+  // clocks bells can at least completely show"). 100 units are the height of the box; its upper edge lies at 60.
+  function line(d, w){ return '<path class="w" style="stroke-width:' + (w + 5) + '" d="' + d + '"/><path class="k" style="stroke-width:' + w + '" d="' + d + '"/>'; }
+  function bell(side, x, tilt){
+    var dome = "M-25 0a25 25 0 0 1 50 0z", rim = "M-29 4h58";
+    return '<g class="' + side + '"><g transform="translate(' + x + ' 37)rotate(' + tilt + ')">' + line("M0 6V32", 9) + '<circle class="k" cy="-28" r="3" style="stroke:#FFF;stroke-width:11"/><path class="w" style="stroke-width:10" d="' + dome + '"/><path class="w" style="stroke-width:16" d="' + rim + '"/>' +
+      '<circle cy="-28" r="6"/><path class="k g" style="stroke-width:5.5" d="' + dome + '"/><path class="o" d="M10 -20A22.5 22.5 0 0 1 22 -3H12A34 34 0 0 0 10 -20z"/><path class="s" d="M-15 -7a18 18 0 0 1 10-10"/><path class="k" style="stroke-width:11.5" d="' + rim + '"/><path class="y" d="' + rim + '"/></g></g>';
+  }
+  var BELLS = '<svg class="tt-bells" viewBox="0 0 190 66"><g class="h">' + line("M95 66V24", 6) + line("M85 20h20", 11) + '</g>' + bell("l", 48, -11) + bell("r", 142, 11) + '</svg>', UP = .6;   // how far they stand up, in heights of the box
   function build(){
     if (el) return;
     el = document.createElement("div"); el.className = "tt"; el.id = "tpTimer"; el.hidden = true; el.setAttribute("aria-hidden", "true");
@@ -71,9 +78,9 @@
     var W = doc().clientWidth, L = 0, R = W, B = 0, bar = document.getElementById("roundbar"), round = !!box(bar), kids = [];
     if (!round) bar = document.getElementById("topbar");
     if (bar && box(bar)) kids = [].slice.call(bar.children);
-    var pill = document.querySelector(".sd-chat-pill"); if (round && pill) kids.push(pill);
+    var pill = document.querySelector(round ? ".sd-chat-pill" : ".at-bell"); if (pill) kids.push(pill);
     kids.forEach(function(k){
-      var r = box(k); if (!r) return;
+      var r = box(k); if (!r || getComputedStyle(k).visibility === "hidden") return;   // the notification bell rests during a round: its place is free, or the chat button has it
       if (k.classList.contains("round-label")){ var q = document.createRange(); q.selectNodeContents(k); var x = q.getBoundingClientRect(); if (!x.width) return; r = { left: r.left, right: Math.min(r.right, x.right), top: r.top, bottom: r.bottom, width: x.width }; }
       else if (r.top > 80) return;   // the chat button at the foot of the page
       if (r.left + r.width / 2 < W / 2) L = Math.max(L, r.right); else R = Math.min(R, r.left);
@@ -86,16 +93,16 @@
     laid = performance.now();
     var q = top(), H = window.innerHeight, small = doc().classList.contains("kb-open") || H < 430, gap = q.R - q.L, at, x0, x1, y, h, s = el.style;
     if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; var half = Math.min(q.W / 2 - x0, x1 - q.W / 2); if (half >= 170){ x0 = q.W / 2 - half; x1 = q.W / 2 + half; }   // in the middle of the page, unless what stands beside it leaves too little
-      h = H < 430 ? 46 : H < 700 ? 56 : 62; y = Math.max(h * .34, q.B / 2 - h * .42); }
-    else if (small){ at = "slim"; h = gap >= 104 ? 41 : 36; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
-    else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .22 + 3; }
+      h = H < 430 ? 40 : H < 700 ? 50 : 56; y = Math.max(h * UP + 5, q.B / 2 - h * .5); }
+    else if (small){ at = "slim"; h = 33; x0 = 0; x1 = q.W; y = (gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h * (1 + UP) / 2) : q.B + 6) + h * UP; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
+    else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 56; var free = Math.min(q.W / 2 - q.L, q.R - q.W / 2) > h * 1.1; y = q.B + (free ? h * .22 + 3 : h * UP + 6); }   // the bells reach up between the logo and the name if there is room, else they stand under both
     el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
     s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttw", wide(h) + "px");   // the bar ends where the clock begins, also once that has grown
     doc().classList.add("tt-on"); doc().classList.toggle("tt-own", at === "own"); doc().style.setProperty("--tt-foot", Math.ceil(y + h * 1.14) + "px");
     make(at === "slim" ? 0 : y + h + 12);
   }
   // as wide as the longest time this moment can show, with clear space on both sides; it stays so to the end
-  function wide(h){ return Math.round(h * Math.max(2.08, ((longest - 1) * .54 + .3) * .84 + .52)); }
+  function wide(h){ return Math.round(h * Math.max(2.08, ((longest - 1) * .54 + .3) * .8 + .52)); }
   // the room the page makes: only what is missing between the clock and the first thing on the page
   function make(foot){
     var root = document.getElementById("stageRoot"), on = !!(o && o.room && root && foot), h = doc();
@@ -209,7 +216,7 @@
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && o){ sec = heat = -1; shownAt = performance.now(); burn(); beat(); } });
   // how far down it reaches at its biggest, for whoever wants to stay clear of it
-  function foot(){ if (!o || !el || el.hidden) return 0; var h = parseFloat(el.style.getPropertyValue("--tth")) || 0; return Math.ceil(parseFloat(el.style.top) + h * (el.dataset.place === "slim" ? 1 : el.dataset.place === "own" ? 1.31 : 1.5) + 8); }
+  function foot(){ if (!o || !el || el.hidden) return 0; var h = parseFloat(el.style.getPropertyValue("--tth")) || 0; return Math.ceil(parseFloat(el.style.top) + h * (el.dataset.place === "slim" ? 1 : el.dataset.place === "own" ? 1.36 : 1.6) + 8); }
   window.TPTimer = { foot: foot, show: show, over: over, stop: stop, on: function(){ return o ? key : ""; }, struck: function(){ return struck.slice(); } };
   if (window.TPSfx && TPSfx.preloadClips) TPSfx.preloadClips(["stTock", "stTockHi", "stTime"]);
 })();

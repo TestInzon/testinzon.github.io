@@ -103,12 +103,15 @@
 
   // The phone's chat button lies on nothing that can be pressed, however far somebody has scrolled: in a lobby it stands in the bar at
   // the bottom, in a round of Impostor in the place that the bell leaves free. (In the other two games' rounds the bar at the top keeps a place.)
+  var chatRO = null, chatChip = null;
   function chatPlace(){
     var p = $("impChatPill") || $("sdChatPill"); if (!p) return;
     var acts = document.querySelector("#pgBar .pg-bar-actions"), inBar = document.body.classList.contains("pgbar-on") && acts, home = inBar ? acts : document.body;
     if (p.parentNode !== home){ if (inBar){ var m = $("mpMuteBtn"); acts.insertBefore(p, m && m.parentNode === acts ? m.nextSibling : acts.firstChild); } else home.appendChild(p); }
     var bell = !inBar && !p.hidden && document.body.classList.contains("imp-page") && document.querySelector(".topbar .tb-bell"), r = bell && bell.getBoundingClientRect(), at = !!(r && r.width);
     p.classList.toggle("at-bell", at);
+    // the name beside it is drawn anew, or comes in its own letters a moment later: the bell moves, and the button with it
+    var chip = at && $("profileChipBtn"); if (chip && chip !== chatChip && window.ResizeObserver){ chatChip = chip; if (chatRO) chatRO.disconnect(); chatRO = new ResizeObserver(chatPlace); chatRO.observe(chip); }
     if (at){ p.style.setProperty("--cb-x", r.left + "px"); p.style.setProperty("--cb-y", r.top + "px"); }
   }
   if (window.MutationObserver && document.addEventListener){

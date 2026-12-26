@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.512.0] — 2026-12-26 AEDT — Both bells of the alarm clock stand whole on top of it
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). The owner, with pictures from a Fold: "Maybe the alarm clocks bells can at least completely show? Rather than partly missing", and "52" touched the top of the clock's white face.
+
+- **The bells:** two whole golden bells on short necks with the hammer between them. The box used to hide their lower half. They reach up between the logo and the name where there is room and stand under both where there isn't. Over a phone's keyboard, where the clock had no bells at all, it has them too: all its parts are smaller there.
+- **The numbers:** a little smaller, in the middle of the face, with clear room above and below. The black frame is now a share of the clock's height; before, it took more of a small clock than of a large one.
+- **Growing:** it still grows as the time runs out, now downwards from the top of its bells, so they never leave the screen.
+- **Found beside it:** in a round of Impostor on a phone the chat button could lie on your own photo when the name beside it was drawn a moment later. It moves with it now.
+- **Checks:** tests/timer.mjs measures the painted figures above and below, and both bells, at every length of time; tests/chat-button.mjs lets the name grow.
+
+**Files:** timer.css, timer.js, lobby.js, tests/timer.mjs, tests/fits-kit.mjs, tests/check-v2-timer.js, tests/chat-button.mjs. No Firebase change.
+
 ## 🚀 [2.511.0] — 2026-12-26 AEDT — The medium bot is an even match for an average player
 
 - **Asked by:** the owner, 26 Dec 2026, asked whether a level is missing between medium and hard: "No. Adjust medium to be 50/50 winning against average players."
