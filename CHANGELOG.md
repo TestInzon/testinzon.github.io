@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.570.0] — 2026-12-27 AEDT — The switch, tried out: the sleeping worker goes again
+
+- `node tools/files.js off`: release.js says off, sw.js is the one that clears up and removes itself, device.js lets none in. Whoever
+  has the worker from v2.566.0 on loses it at the next page. Seen on Test before anything is ever kept there; the next release
+  brings it back.
+- Nothing changes for players. No Firebase change. Revert point: v2.569.0.
+
 ## 🌏 [2.569.0] — 2026-12-27 AEDT — A Korean line of the bots says what it means
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js.
