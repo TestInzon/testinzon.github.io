@@ -54,6 +54,7 @@ var PARTS = [
         ["hourglass", ["Talking", "이야기"], ["Up to {imp.debate} seconds, in the chat.", "채팅에서 최대 {imp.debate}초 동안 해요."]],
         ["dice", ["A tie", "동점"], ["If two or more get the most votes, one of them is drawn at random.", "표를 가장 많이 받은 사람이 여럿이면, 그중 한 명을 무작위로 뽑아요."]] ] },
       { h: ["More ways to play", "다르게 즐기기"], rows: [
+        ["grid", ["Random and All", "무작위와 전체"], ["Random draws a category for every round. With All, any word can be the secret one, and only the results say which category it was from.", "무작위는 라운드마다 카테고리를 새로 뽑아요. 전체를 고르면 모든 단어 중 하나가 비밀 단어가 되고, 어느 카테고리였는지는 결과에서 알려 줘요."]],
         ["moon", ["Cinematic mode", "시네마틱 모드"], ["Each day begins with a night. With {imp.hush} or more players, an impostor can silence somebody, and only an impostor can: they still write a clue, but can't talk or vote that day.", "하루가 밤으로 시작해요. {imp.hush}명 이상이면 임포스터가 누군가를 침묵시킬 수 있어요. 임포스터만 할 수 있어요. 침묵한 사람은 단서는 쓰지만 그날은 말도 투표도 못 해요."]],
         ["users", ["Two impostors", "임포스터 두 명"], ["From {imp.two} players. The two know each other, and there are up to {imp.days} votes. They win if one stays hidden or if they match the others in number.", "{imp.two}명부터예요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번이에요. 한 명이라도 끝까지 숨거나 나머지와 수가 같아지면 임포스터가 이겨요."]],
         ["eye", ["If you're out", "탈락했다면"], ["You watch, you can see who the impostors are, and you chat with the others who are out.", "지켜보면서 임포스터가 누구인지 볼 수 있고, 탈락한 사람끼리 채팅해요."]] ] }

@@ -398,6 +398,10 @@ window.IMPOSTOR_BANK = {
       ]
     }
   ],
+  // Two more choices beside the four (the owner, 26 Dec 2026): Random draws one of
+  // them when a round is dealt, All deals from every word above. Their words are
+  // found by impCategoryById (impostor.html), so a new topic joins by itself.
+  mix: [{ id: "random", name: "Random", nameKo: "무작위" }, { id: "all", name: "All", nameKo: "전체" }],
   retired: [
     { w: "Mercy Seat", ko: "속죄소", tier: 2, tags: ["gold", "lid", "atonement", "cherubim", "blood"], tagsKo: ["금", "덮개", "속죄", "그룹", "피"] },
     { w: "Holy of Holies", ko: "지성소", tier: 2, tags: ["room", "innermost", "priest", "once", "sacred"], tagsKo: ["방", "가장 안쪽", "제사장", "한 번", "거룩"] },
@@ -420,3 +424,5 @@ window.IMPOSTOR_BANK = {
     { w: "144,000", ko: "십사만 사천", tier: 2, tags: ["number", "sealed", "tribes", "multitude", "standing"], tagsKo: ["수", "인맞음", "지파", "무리", "서 있음"] }
   ]
 };
+// Each word, and each clue, knows its own topic: for the bots, when all the words are on the board.
+window.IMPOSTOR_BANK.categories.forEach(function(c){ c.words.forEach(function(w){ w.home = c.id; w.clues.forEach(function(x){ x.home = c.id; }); }); });

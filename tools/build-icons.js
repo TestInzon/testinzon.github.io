@@ -87,6 +87,7 @@ const ICONS = {
   crown:    "<path d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z' fill='%23000'/>",
   hand:     "<path d='M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13'/><path d='M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.3a6 6 0 0 1-4.4-1.9L4 15.5a1.6 1.6 0 0 1 2.3-2.2L8 15'/>",
   dot:      "<circle cx='12' cy='12' r='6' fill='%23000' stroke='none'/>",
+  grid:     "<rect x='3.5' y='3.5' width='7' height='7' rx='1.6'/><rect x='13.5' y='3.5' width='7' height='7' rx='1.6'/><rect x='3.5' y='13.5' width='7' height='7' rx='1.6'/><rect x='13.5' y='13.5' width='7' height='7' rx='1.6'/>",
   letters:  "<path d='M3 18l4-11 4 11M4.5 14h5'/><path d='M14 7v11h3.5a3 3 0 0 0 0-6H14M14 12h3a2.5 2.5 0 0 0 0-5h-3'/>"
 };
 const enc = s => s.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23").replace(/"/g, "'");

@@ -40,7 +40,7 @@ async function open(o, card){
     const no = () => Promise.resolve(), ref = { child: () => ref, set: no, update: no, remove: no, push: () => ref, on(){}, off(){}, once: () => Promise.resolve({ val: () => null }), onDisconnect: () => ({ set: no, update: no, remove: no, cancel: no }), transaction: no };
     const names = ["Mia", "Nathan", "Joel", "Grace", "Hannah", "Daniel", "Ruth"], faces = ["turtle", "dolphin", "koala", "wombat", "magpie", "kangaroo", "wallaby"], players = {};
     names.forEach((n, i) => { players["p" + i] = { name: n, avatarId: faces[i], online: true, joinedAt: i + 1 }; });
-    const cat = window.IMPOSTOR_BANK.categories.slice().sort((a, b) => b.words.length - a.words.length)[0], grid = cat.words.map(w => w.w || w.word || w), word = o.long ? grid.slice().sort((a, b) => b.length - a.length)[0] : grid[1];
+    const cat = o.all ? impCategoryById(window.IMPOSTOR_BANK, "all") : window.IMPOSTOR_BANK.categories.slice().sort((a, b) => b.words.length - a.words.length)[0], grid = cat.words.map(w => w.w || w.word || w), word = o.long ? grid.slice().sort((a, b) => b.length - a.length)[0] : grid[1];
     Object.assign(impState, { code: "ABCD", playerId: "p0", playerName: "Mia", roomRef: ref, serverOffsetMs: 0 });
     window.HID = { word, clue: grid[1], card: Object.assign({ round: 1 }, card, card.role === "faithful" ? { word } : {}),
       draw(phase, more, lobby){
@@ -69,7 +69,7 @@ const where = (p, A, B) => p.evaluate(async (A, B) => { const im = async d => { 
 
 async function round(o){
   const cards = [{ role: "faithful" }, o.two ? { role: "impostor", partners: ["p3"] } : { role: "impostor" }], ps = await Promise.all(cards.map(c => open(o, c)));
-  const name = [o.w + "x" + o.h, o.lang, o.theme, o.two ? "two impostors" : "one impostor", o.fast ? "Fast" : "Cinematic", o.film && "over the 3D place", o.long && "the longest word"].filter(Boolean).join(", ");
+  const name = [o.w + "x" + o.h, o.lang, o.theme, o.two ? "two impostors" : "one impostor", o.fast ? "Fast" : "Cinematic", o.film && "over the 3D place", o.long && "the longest word", o.all && "all the words"].filter(Boolean).join(", ");
   const both = f => Promise.all(ps.map(f)), draw = (ph, more) => both(p => p.evaluate((a, c) => HID.draw(a, c), ph, more || {}));
   const step = async (what, more) => {
     looks++; let [x, y] = await both(look); const say = t => bad.push(name + ": " + what + ": " + t);
@@ -133,11 +133,13 @@ async function out(lang){
 }
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;   // --only 844,667: these widths
 const jobs = (ALL || ONLY ? [
+  { w: 344, h: 882, lang: "en", theme: "light", all: true, long: true }, { w: 1440, h: 900, lang: "ko", theme: "light", all: true, two: true },
   { w: 390, h: 844, lang: "en", theme: "light" }, { w: 390, h: 844, lang: "ko", theme: "dark", two: true }, { w: 390, h: 844, lang: "en", theme: "dark", two: true, film: true }, { w: 320, h: 568, lang: "en", theme: "light", two: true, long: true }, { w: 320, h: 568, lang: "ko", theme: "light", long: true },
   { w: 820, h: 1180, lang: "ko", theme: "light", two: true, fast: true }, { w: 1440, h: 900, lang: "en", theme: "light", two: true }, { w: 1440, h: 900, lang: "ko", theme: "dark", fast: true }, { w: 1440, h: 900, lang: "en", theme: "dark", film: true, long: true }, { w: 844, h: 390, lang: "en", theme: "light", two: true }, { w: 667, h: 375, lang: "ko", theme: "dark", two: true, film: true, long: true }, { w: 360, h: 640, lang: "en", theme: "light", two: true, film: true, long: true }
-] : [{ w: 390, h: 844, lang: "en", theme: "light", two: true }, { w: 1440, h: 900, lang: "ko", theme: "dark" }]);
+] : [{ w: 390, h: 844, lang: "en", theme: "light", two: true }, { w: 1440, h: 900, lang: "ko", theme: "dark" }, { w: 344, h: 882, lang: "en", theme: "light", all: true, long: true }]);
 if (ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => ONLY.includes(String(j.w))));
-for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map(o => round(o).catch(e => bad.push(JSON.stringify(o) + " broke: " + e.message))));
+const AT = ALL || ONLY ? 3 : 2;   // beside other checks three at a time are late for the card
+for (let i = 0; i < jobs.length; i += AT) await Promise.all(jobs.slice(i, i + AT).map(o => round(o).catch(e => bad.push(JSON.stringify(o) + " broke: " + e.message))));
 await Promise.all(["en", "ko"].map(l => out(l).catch(e => bad.push("out, " + l + " broke: " + e.message))));
 await b.close(); srv.close();
 bad.forEach(x => console.log("FAIL  " + x)); console.log(bad.length ? `hidden: ${bad.length} differences` : `hidden: ${looks} moments of the round look the same as the impostor and as anybody else`); process.exit(bad.length ? 1 : 0);

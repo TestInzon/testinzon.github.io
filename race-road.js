@@ -21,9 +21,9 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, tex, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
-import { makeLife } from './race-life.js?v=2.479.0';
-import { soil, tufts, thing, wind } from './race-world.js?v=2.479.0';
-import { airy } from './race-air.js?v=2.479.0';
+import { makeLife } from './race-life.js?v=2.480.0';
+import { soil, tufts, thing, wind } from './race-world.js?v=2.480.0';
+import { airy } from './race-air.js?v=2.480.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };

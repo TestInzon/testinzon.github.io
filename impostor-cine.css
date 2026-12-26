@@ -296,14 +296,50 @@ body.imp-page .game-bg{ background-color:#0B1433; }
 body.imp-page:has(#stageRoot:is([data-stage="pregame"], [data-stage="round"])) #sdHero{ display:none; }
 body.imp-page #impSetupPanel{ max-width:720px; margin:0 auto; }
 body.imp-page #joinFirst #impStatus{ margin:8px 0 0; }
-body.imp-page .lv3-set-main select{ width:100%; max-width:420px; margin-top:4px; }
-/* A list box can't break a line, so on a phone it cut long category names. The name is written over the box instead and wraps; the box keeps its frame, arrow and list. */
-.imp-sel:not(.hidden){ display:grid; max-width:420px; }
-.imp-sel > *{ grid-area:1 / 1; min-width:0; }
-body.imp-page .imp-sel > select{ height:100%; margin-top:0; color:transparent; }
-.imp-sel > select option{ color:var(--ink); background:var(--field-bg); }
-.imp-sel-text{ pointer-events:none; align-self:center; padding:11px 34px 11px 15px; font-size:1rem; line-height:1.3; color:var(--ink); overflow-wrap:anywhere; }
-@media (forced-colors:active){ .imp-sel-text{ visibility:hidden; } }
+/* The six choices of words, all in sight: three beside three, two beside two on a phone, all as tall as the tallest.
+   A name may take two or three lines, never be cut. The tile's corner = the card's (16) less its padding would be nought, so it takes the fields' own. */
+body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
+.imp-cats:not(.hidden){ flex:1 1 100%; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-auto-rows:1fr; gap:8px; }
+.imp-cat{ position:relative; display:block; margin:0; cursor:pointer; }
+.imp-cat input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.imp-cat > span{ box-sizing:border-box; height:100%; min-height:54px; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; border:2px solid var(--border); border-radius:14px;
+  background:var(--field-bg); color:var(--ink); font-size:.95rem; line-height:1.28; text-align:center; transition:background-color .15s, border-color .15s, color .15s; }
+.imp-cat b{ min-width:0; font-weight:600; text-wrap:balance; word-break:keep-all; overflow-wrap:break-word; }
+.imp-cat .tp-ic{ flex:none; margin:0; }
+.imp-cat:hover > span{ border-color:var(--accent); }
+.imp-cat input:checked + span{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.imp-cat input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:699px){ .imp-cats:not(.hidden){ grid-template-columns:repeat(2, minmax(0, 1fr)); } .imp-cat > span{ padding:8px; font-size:.9rem; } }
+/* All 55 words, in their topics, never folded: small enough that an eye takes in a topic at once. On a phone, and in the
+   debate and the vote, they are running text with a dot between, as chips they took more than a whole screen. */
+#impGrid.imp-groups{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; gap:14px 22px; }
+.imp-group h4{ margin:0 0 6px; font-size:.9rem; line-height:1.3; font-weight:700; color:var(--gs-word, var(--accent)); text-wrap:balance; }
+#impGrid .imp-group .imp-grid{ margin:0; gap:5px; }
+#impGrid .imp-group .imp-chip{ padding:4px 9px; font-size:.84rem; }
+#impGrid .imp-group .imp-chip:is(.long, .xlong){ border-radius:14px; }
+@media (max-width:699px){ #impGrid.imp-groups{ grid-template-columns:minmax(0, 1fr); gap:10px; } }
+#stageRoot #impGrid.imp-groups{ gap:12px 22px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group h4{ margin-bottom:1px; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-grid{ gap:0 7px; margin:0; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-chip{ padding:0; font-size:.86rem; line-height:1.5; }
+#stageRoot:is([data-beat="debate"], [data-beat="vote"], [data-beat="steal"]) #impGrid .imp-group .imp-chip:not(:last-child)::after{ content:"\00B7"; margin-left:7px; color:var(--ink-mid); font-weight:700; }
+@media (max-width:699px){
+  #impGrid .imp-group h4{ margin-bottom:1px; font-size:.86rem; }
+  #impGrid .imp-group .imp-grid{ gap:0 7px; }
+  #impGrid .imp-group .imp-chip{ padding:0; border-radius:0; background:none; font-size:.86rem; font-weight:500; line-height:1.5; }
+  #impGrid .imp-group .imp-chip:not(:last-child)::after{ content:"\00B7"; margin-left:7px; color:var(--ink-mid); font-weight:700; }
+}
+/* the last guess from all the words: the topics are doors, one open at a time, so the clues stay near and the word is two taps away */
+#stageRoot #impStealPicks.imp-groups{ display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+#impStealPicks .imp-group{ border:2px solid var(--border); border-radius:16px; overflow:clip; }
+#impStealPicks .imp-group h4{ margin:0; }
+html body.game-page.imp-page #stageMain .imp-group-btn{ all:unset; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:52px; padding:8px 14px; cursor:pointer; color:var(--ink); font-size:1rem; font-weight:700; line-height:1.3; }
+html body.game-page.imp-page #stageMain .imp-group-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:-4px; border-radius:16px; }
+.imp-group-btn::after{ content:""; flex:none; width:9px; height:9px; margin:-4px 3px 0 0; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .15s; }
+.imp-group.open .imp-group-btn::after{ transform:translateY(4px) rotate(225deg); }
+#impStealPicks .imp-group .imp-grid{ display:none; padding:4px 12px 12px; gap:8px; }
+#impStealPicks .imp-group.open .imp-grid{ display:flex; }
+body.imp-page #stageMain #impStealPicks .imp-group .imp-pick{ min-height:44px; padding:5px 13px; font-size:.95rem; border-radius:14px; }
 body.imp-page #impRoundPanel{ max-width:860px; margin-inline:auto; }
 body.imp-page #stageRoot[data-layout="rail"] #impRoundPanel{ max-width:none; }
 .imp-round-leave{ margin-top:22px; padding-top:14px; border-top:1px solid var(--border); }

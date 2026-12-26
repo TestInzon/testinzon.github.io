@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.480.0] — 2026-12-26 AEDT — Impostor has two more choices of words, Random and All
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "for category choosing for impostor, make 5th option “Random” so one of the categories are chosen at random. make 6th option “All” that combines all the words!". **Files:** impostor.html, impostor-bank.js, impostor-cine.css, impostor-3d.css, app-common.js, icons.css, handbook-book.js, tests/check-v2-mix.js, tests/hidden.mjs. No Firebase change.
+
+- Random / 무작위: the host's page draws one of the four topics at every deal, "Play again" included, never the same one three rounds running. From then on the round names it as usual.
+- All / 전체: any of the 55 words. The room, the card, the board, the sounds and the film say All; the word's own topic comes with the results.
+- The board of 55 stands under its four headings; on a phone as running text, and never folded (whoever opened it alone would give themselves away). The last guess has a door per heading, one open at a time.
+- Bots: with several topics on the board a slip lands in the wrong topic, so they slip less and look harder for a clue that suits several; one word in common with one of 55 lists is chance, not a sign.
+- The lobby's list box is gone: six tiles, three by two, two by three on a phone.
+- An older page in the room: as the host it can't deal these two, so nobody is offered them; as a guest it shows All with a plain board.
+
 ## 🐛 [2.479.0] — 2026-12-26 AEDT — "Finished first!" stands under the big clock
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). Found while playing a race on Test. **Files:** timer.js, timer.css, tests/timer.mjs, tests/hidden.mjs. No Firebase change.
