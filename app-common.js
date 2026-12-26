@@ -8523,10 +8523,8 @@ function initProjectBackground(){
       (shades[k] || (shades[k] = [])).push(d.x + dx, d.y + dy - parOff, 0.7 + n * 1.5);
     }
     shades.forEach(function(p, k){
-      ctx.beginPath();
-      for (let i = 0; i < p.length; i += 3){ ctx.moveTo(p[i] + p[i + 2], p[i + 1]); ctx.arc(p[i], p[i + 1], p[i + 2], 0, 6.2831853); }
       ctx.fillStyle = "rgba(" + rgb + "," + k / 250 + ")";
-      ctx.fill();
+      for (let i = 0; i < p.length; i += 3){ ctx.beginPath(); ctx.arc(p[i], p[i + 1], p[i + 2], 0, 6.2831853); ctx.fill(); }   /* one by one: hundreds in one path stopped the whole page wherever the graphics chip draws them */
     });
   }
 

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.489.0] — 2026-12-26 AEDT — No page stands still any more because of the dots that move behind it
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). Found while every vehicle was tried on every track: that check no longer came to an end. **Files:** app-common.js, grand.js, origin.html, tests/check-v2-dots.js (new). No Firebase change.
+
+- **The fault, since v2.453.0:** the dots behind the pages were drawn hundreds at a time in one shape. It looked like less work, but where the graphics chip draws the page, such a shape is cut up anew for every picture. On our computer the first page of Fast & Victorious showed no new picture for five seconds, and the 3D beside it waited too.
+- **Now:** one dot after another again, with one colour set for all of a shade. The same page draws sixty pictures a second.
+- **Same as before:** the look and the movement of the dots, and their rest under an open window.
+
 ## 🐛 [2.488.0] — 2026-12-26 AEDT — Impostor's lobby settings no longer stand on the roofs
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** game-surface.css, tests/check-v2-surface.js, tests/host-menu.mjs. No Firebase change.
