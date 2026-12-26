@@ -33,14 +33,15 @@ body.gs{
   --gs-word:#FFDA66;                                       /* the same light in words and signs */
   --gs-glow:radial-gradient(120% 340px at 88% -60px, rgba(255,226,150,.26) 0%, rgba(255,226,150,0) 70%);
   --gs-dots:url("assets/surface/halftone.svg");            /* a comic page's dots, where the light comes from */
-  --gs-land:url("assets/surface/village-roofs.svg"); --gs-land-h:96px; --gs-land-w:720px;
+  /* the village (tools/village.js): solid, the front row over the back row; whole tiles only, so no house is cut */
+  --gs-village:url("assets/surface/village-short.svg"); --gs-village-w:180px;
 }
 html[data-theme="dark"] body.gs{
   --gs-top:#1C2E5C; --gs-mid:#111E40; --gs-low:#0A132B; --gs-solid:#111E40;
   --gs-ink:#F3F6FD; --gs-ink-2:#C9D6F0; --gs-ink-3:#A3B5DA;
   --gs-raise:#263F78; --gs-raise-2:#315092; --gs-sink:#070E22;
   --gs-tile:rgba(255,255,255,.075); --gs-tile-2:rgba(255,255,255,.05); --gs-line:rgba(255,255,255,.17);
-  --gs-land:url("assets/surface/village-roofs-night.svg");
+  --gs-village:url("assets/surface/village-short-night.svg");
   --gs-glow:radial-gradient(120% 300px at 88% -60px, rgba(255,226,150,.15) 0%, rgba(255,226,150,0) 70%);
 }
 
@@ -59,7 +60,7 @@ body.gs :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leav
 }
 html[data-theme] body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask), html body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask){
   background:
-    var(--gs-land) 50% 100% / var(--gs-land-w) var(--gs-land-h) repeat-x,
+    var(--gs-land, none),
     var(--gs-dots, none) 100% 0 / 420px 260px no-repeat,
     var(--gs-glow, none),
     linear-gradient(180deg, var(--gs-top) 0, var(--gs-mid) min(420px, 55%), var(--gs-low) 100%);
@@ -68,10 +69,16 @@ html[data-theme] body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet,
   box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 6px 6px 0 #0A0D16;
 }
 #impSetupPanel #impStatus:empty{ display:none; }
-body.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ padding-bottom:calc(var(--gs-land-h, 0px) * .72); }   /* nothing is written over the roofs; the lobby's own sheet is stronger, so its name stands here */
+/* the village stands at the foot of Impostor's big panel, and of the players' panel while its chat rests: solid, from the front to the back.
+   "round" fits whole tiles into the panel, each with open ground at both ends, so no house is cut at any width. Nothing is written over it. */
+body.imp-page.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ --gs-land-h:84px; --gs-land:var(--gs-village) 0 100% / var(--gs-village-w) 76px round no-repeat; }
+body.imp-page.gs.game-page #stageMain > :is(.panel, #lobbyPanel){ padding-bottom:var(--gs-land-h); }
+@media (min-width:1000px){ body.imp-page.gs #stageMain{ --gs-village:url("assets/surface/village.svg"); --gs-village-w:360px; }
+  html[data-theme="dark"] body.imp-page.gs #stageMain{ --gs-village:url("assets/surface/village-night.svg"); } }
 html body.gs.game-page .sd-sheet{ border-bottom:0; border-radius:22px 22px 0 0; box-shadow:inset 0 2px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(4,8,20,.5); }
-html body.gs.game-page .sd-rail{ --gs-land-h:64px; --gs-land-w:480px; padding-bottom:16px; }
-html body.gs.game-page #stageRoot[data-rail="collapsed"] .sd-rail{ --gs-land:none; }   /* closed: no roofs behind its button */
+html body.gs.game-page .sd-rail{ padding-bottom:16px; }
+@media (min-height:700px){ html body.imp-page.gs.game-page .sd-rail:has(.chat-wrap.is-resting){ --gs-land:var(--gs-village) 0 100% / var(--gs-village-w) 76px round no-repeat; padding-bottom:84px; } }
+html body.gs.game-page #stageRoot[data-rail="collapsed"] .sd-rail{ --gs-land:none; padding-bottom:16px; }   /* closed: no houses behind its button */
 html body.gs :is(.sd-badge-count, .sd-pill-count){ background:#C9241B; color:#FFF; }   /* the light red of danger words is no ground for a white number */
 html body.gs.game-page :is(.player-menu, .lv3-pop, .lv3-botmenu){ background:var(--gs-solid); border-color:#0A0D16; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 5px 5px 0 #0A0D16; }
 html body.gs.game-page .pg-bar{ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }
@@ -95,13 +102,13 @@ body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, s
 body.gs .lv3-set-label{ color:var(--ink-mid); }
 body.gs #lobbyPanel.lv3 .lv3-scope-editor{ background:var(--gs-tile-2); border:0; }
 body.gs :is(.sd-rail, .sd-sheet, #stageMain) .chat-box, body.gs #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ background:var(--gs-tile-2); border:0; }
-@media (prefers-reduced-transparency:reduce), (forced-colors:active){ body.gs{ --gs-land:none; --gs-dots:none; --gs-glow:none; } }
+@media (prefers-reduced-transparency:reduce), (forced-colors:active){ body.gs, body.imp-page.gs.game-page :is(#stageMain > :is(.panel, #lobbyPanel), .sd-rail){ --gs-land:none !important; --gs-dots:none; --gs-glow:none; } }
 
 /* ── 3 · THE OTHER TWO, ready to wear: class "gs" on the page's <body> and this file last switches them on.
    Nothing above changes. Off until the owner says so. ── */
 body.gs.fv-page{   /* the red earth of the race, late in the afternoon */
   --gs-top:#86401F; --gs-mid:#743113; --gs-low:#52200B; --gs-solid:#743113;
-  --gs-ink-2:#FCE6D6; --gs-ink-3:#F6D3BB; --gs-raise:#A34C22; --gs-raise-2:#B05428; --gs-sink:#3B1607; --gs-land:none;
+  --gs-ink-2:#FCE6D6; --gs-ink-3:#F6D3BB; --gs-raise:#A34C22; --gs-raise-2:#B05428; --gs-sink:#3B1607;
 }
 html[data-theme="dark"] body.gs.fv-page{
   --gs-top:#5C2A13; --gs-mid:#3E1B0B; --gs-low:#241006; --gs-solid:#3E1B0B;
@@ -109,7 +116,7 @@ html[data-theme="dark"] body.gs.fv-page{
 }
 body.gs.stamp-page{   /* the Mountain's green, under the golden stamp */
   --gs-top:#1A5E47; --gs-mid:#13503B; --gs-low:#0B3527; --gs-solid:#13503B;
-  --gs-ink-2:#DDF4EA; --gs-ink-3:#C3E6D7; --gs-raise:#24775B; --gs-raise-2:#298063; --gs-sink:#07261B; --gs-land:none;
+  --gs-ink-2:#DDF4EA; --gs-ink-3:#C3E6D7; --gs-raise:#24775B; --gs-raise-2:#298063; --gs-sink:#07261B;
 }
 html[data-theme="dark"] body.gs.stamp-page{
   --gs-top:#134735; --gs-mid:#0C2F23; --gs-low:#061B14; --gs-solid:#0C2F23;

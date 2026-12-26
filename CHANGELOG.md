@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.497.0] — 2026-12-26 AEDT — Impostor's village is solid, and its first page no longer says who you are
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with pictures: "fix the anomalies in the houses in the imposter ui. the front houses shouldn't be translucent and show the houses behind it. there's also a floating grey box towards the left side", and "this "Playing as __" is not needed in the impostor pre-game right? unless it's a guest profile". **Files:** tools/village.js, assets/surface/village*.svg, game-surface.css, impostor-ui.css, impostor.html, app-common.js, tests/check-v2-village.js, tests/check-v2-surface.js. No Firebase change.
+
+- 🏠 The village is drawn anew by tools/village.js, in solid colours: a paler back row, a dark front row over it. Every chimney stands on its roof (the grey box was one without), every house has a window, and no window is half hidden.
+- 📐 No house is cut at a panel's side: the browser fits whole tiles into the panel, each with open ground at both ends. A house is drawn at most a quarter wider or narrower than planned.
+- ✍️ Words stand clear of the roofs on every screen. Pop-ups, the phone's sheet and the side panel with an open chat have no houses, because something always stood on them.
+- 👤 "Playing as …" is gone from the first page, for accounts and for guests with a profile. Their name stands at the top right.
+- Somebody without a name still gets the box, with its line under it, also when they come by an invite link.
+- At 320 px the room code's six letters fit into their box.
+- **Checks:** tests/check-v2-village.js reads the drawing's own measures: nothing see-through, nothing floating, nothing cut, nothing half hidden.
+
 ## 🐛 [2.496.0] — 2026-12-26 AEDT — A room open on two devices: the newest one plays on, no round is lost
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** leave-seat.js, impostor.html, impostor-rounds.js, fast-victorious.html, stamp.html, app-common.js. **Checks:** tests/check-v2-one-page.js, tests/two-pages.mjs. No Firebase change.

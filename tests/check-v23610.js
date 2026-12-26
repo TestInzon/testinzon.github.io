@@ -17,7 +17,7 @@ const KNOWN = [
   [/RRG\.t\("sd\.matchWinner"/, LATER], [/c\.txt = RRG\.t\(passed|txt = RRG\.t\("race\.level"/, LATER], [/return r\.team \? t\("rw\.with"/, LATER], [/"imp\.nightSees"|"imp\.nightMate"|const impName = ids\.map/, LATER], [/cast\.forEach\(\(x, i\) => \{ const e = tags/, LATER], [/people\[r\.id\] = \{ name:/, LATER],
   [/x\.fillText\(name, 256, 58\)|c\.fillText\(s\.name, W \/ 2/, LATER],
   [/escapeHTML\(g\.name\)/, "a team's name"], [/function chip\(team\)|escapeHTML\(name\(k\)\)|"tm\.(to|youAre|roundWin)"/, "a team's name"],
-  [/friend-main|invite\.waitingFor|imp\.playingAs|chat-name/, PERSON], [/fallback: \{ name: target/, "their card, which says Easy, Medium or Hard Bot"], [/imp\.hostAway|imp\.waitNext|sd\.stillReciting/, PERSON], [/b\.textContent !== \(p\.name/, PERSON], [/"rd\.waitMore"/, "a bot is always ready"],
+  [/friend-main|invite\.waitingFor|chat-name/, PERSON], [/fallback: \{ name: target/, "their card, which says Easy, Medium or Hard Bot"], [/imp\.hostAway|imp\.waitNext|sd\.stillReciting/, PERSON], [/b\.textContent !== \(p\.name/, PERSON], [/"rd\.waitMore"/, "a bot is always ready"],
   [/sd\.removePlayerTitle/, READ + " (the button beside a signed name)"], [/isBotSeat\(r\.id\) \? " \("|RRG\.isBot\(p\) \? ", "/, READ],
   [/esc\(o\.ask\)/, "a race track's name"], [/esc\(o\.name\) \+ \(o\.sign \|\| ""\)/, LATER],
   [/"imp\.cardImpTwo"/, "an impostor's card has to look like everybody's: a robot in its headline would be seen from the side"]

@@ -22,7 +22,7 @@ for (const [n, v] of Object.entries(looks)){ const low = [], grounds = ["top", "
 // ── one surface ──
 check("Impostor wears it; the other two not yet", /<body class="game-page imp-page gs">/.test(html) && ["fast-victorious.html", "stamp.html"].every(f => !/<body class="[^"]*\bgs\b/.test(read(f)) && !/game-surface\.css/.test(read(f))));
 const links = [...html.matchAll(/<link rel="stylesheet" href="([\w-]+)\.css/g)].map(m => m[1]); check("it comes after every other sheet, the round's own layout last", links.slice(-2).join() === "game-surface,impostor-ui", links.slice(-3));
-for (const f of ["village-roofs", "village-roofs-night", "halftone"]) check(f + ".svg is there and drawn by code", /^<svg /.test(read("assets/surface/" + f + ".svg")));
+for (const f of ["halftone"]) check(f + ".svg is there and drawn by code", /^<svg /.test(read("assets/surface/" + f + ".svg")));
 check("Settings shows the first card on the same surface", /impostor: "imp-page gs"/.test(read("backdrop-view.js")) && /impostor: \["impostor-cine", "game-surface"\]/.test(read("backdrop-view.js")));
 check("the round's layout names no colour of a panel of its own", !/background:\s*(#fff|white)/i.test(ui));
 
@@ -38,7 +38,9 @@ check("a count that isn't drawn is still said to a screen reader", /\.imp-sr\{[^
 // ── the lobby: who, where, which words; the rest behind one line that says how it stands ──
 const more = html.slice(html.indexOf('<details class="imp-more"'), html.indexOf("</details>")); check("the four rarer settings stand behind one line", ["impCineToggle", "impCountRow", "impBotsImpToggle", "impSeeToggle"].every(i => more.includes('id="' + i + '"')) && !/id="lobbyScopeWrap"/.test(more) && /<summary[\s\S]*id="impMoreSay"/.test(more));
 check("and that line tells mode and number, in both languages", /impMoreSay"\)\.textContent = \[RRG\.t\(cine/.test(html) && ["moreSettings", "fastMode", "impsOne", "impsTwo"].every(k => new RegExp('"imp\\.' + k + '": \\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app)));
-check("nothing stands on the roofs, in the lobby neither (seen on Test)", /#stageMain > :is\(\.panel, #lobbyPanel\)\{ padding-bottom:calc\(var\(--gs-land-h, 0px\) \* \.72\)/.test(read("game-surface.css")));
+check("nothing stands on the roofs, in the lobby neither (seen on Test)", /#stageMain > :is\(\.panel, #lobbyPanel\)\{ padding-bottom:var\(--gs-land-h\)/.test(css));
+check("nobody is told on Impostor's first page who they are: their name stands at the top right (the owner, 26 Dec 2026)", !/playingAs|impIdentityLine/.test(html + app.replace(/\/\/[^\n]*/g, "")));
+check("whoever has no name is asked for one, and only they: the line stands in the box's own row, and that row goes with the name", /<div class="row" id="impNameRow">(?:(?!<\/div>\s*<\/div>)[\s\S])*id="impNameInput"[\s\S]*?id="impNameNote" data-i18n="imp\.pickName"[\s\S]*?<\/div>\s*<\/div>/.test(html) && (html.match(/RRG\.nameField\(\$\("impNameInput"\), \$\("impNameRow"\)\)/g) || []).length === 2 && /row\.classList\.toggle\("hidden", known\)/.test(app));
 check("the small tilted card is a layer of its own (a dot at its edge differed between two screens)", /\.imp-reveal > button::before\{[^}]*will-change:transform/.test(ui));
 check("the number of unread messages stands white on a red dark enough", /:is\(\.sd-badge-count, \.sd-pill-count\)\{ background:#C9241B; color:#FFF; \}/.test(css) && con(rgb("#FFFFFF"), rgb("#C9241B")) >= 4.5);
 check("whoever is picked is gold, under the mouse too (on Test the tile looked like the others)", /html body\.imp-page\.gs\.game-page #stageMain \.imp-vote-btn\.picked:hover\{ background:var\(--gs-act\)/.test(ui));

@@ -169,3 +169,7 @@ body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place.mine{ border-color:
 @media (prefers-reduced-motion:reduce){ .imp-more[open] .imp-more-in{ animation:none; } .imp-more > summary::after{ transition:none; } }
 #lobbyPanel #shareCaption{ display:none; }   /* "Room code" over it says the same */
 .lv3-ic-gear{ --lv3-i:var(--tp-i-gear); }
+
+/* the first page: a name is asked for only from somebody who has none; everybody else sees theirs at the top right (the owner, 26 Dec 2026) */
+body.imp-page #impNameRow{ margin-bottom:22px; } #impNameNote{ margin:8px 0 0; }
+@media (max-width:359px){ body.imp-page .join-row{ flex-wrap:wrap; } body.imp-page .join-row > *{ flex:1 1 100%; } }   /* the code's six letters fit */
