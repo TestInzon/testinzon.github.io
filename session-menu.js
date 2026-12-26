@@ -127,7 +127,7 @@ function show(v){ view = v; at = Date.now(); draw(); el.scrollTop = 0; var first
 function place(){
   var p = pill(), w = el.offsetWidth, vw = document.documentElement.clientWidth, r = p && p.parentNode.getBoundingClientRect();
   if (r && r.width) el._r = r; else r = el._r; if (!r) return;
-  el.style.left = Math.round(Math.max(12, Math.min(r.right - w, vw - w - 12))) + "px"; el.style.right = "auto";
+  el.style.left = Math.round(Math.max(12, Math.min(r.left, vw - w - 12))) + "px"; el.style.right = "auto";
   var left = document.querySelector(".topbar .tb-pill-left"), low = Math.round(Math.max(r.bottom, left ? left.getBoundingClientRect().bottom : 0) + 8);   // under everything in the bar
   el.style.top = low + "px"; el.style.maxHeight = "calc(100dvh - " + (low + 12) + "px)";
 }

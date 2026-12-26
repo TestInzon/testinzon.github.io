@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.530.0] — 2026-12-27 AEDT — The menu on "Return to Session" hangs under its button
+
+- 🎨 On a computer the new menu lay over a part of the menu on the left. It starts at the left
+  edge of its own button now; on a phone it still keeps inside the screen.
+- **Checks:** tests/session-menu.mjs measures it. No Firebase change. Revert point: v2.529.0.
+
 ## 🎨 [2.529.0] — 2026-12-27 AEDT — The close look at a face is really close
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked for by the owner:** "the profile picture didnt zoom in enough and you can see the top left and top right of each portrait has colour where it's not meant to be". **Files:** character.js, character.css, tools/close.py, tests/check-v2-close.js, tests/corners-kit.mjs, tests/character.mjs, tests/alike.mjs, tests/pressable.mjs, tests/inside.mjs. No Firebase change.
