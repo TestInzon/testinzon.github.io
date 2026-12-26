@@ -6,6 +6,20 @@
 :root{ --off:.55; }
 :is(button, select, input[type="checkbox"], input[type="radio"], input[type="range"]):disabled{ opacity:var(--off); cursor:not-allowed; }
 
+/* v2.423.0 · the parts that are the same everywhere (the owner, 26 Dec 2026: "fix any
+   ui inconsistencies"). Every size of a kind of part stands here once, for all pages;
+   a rule elsewhere takes it from here and never types its own number:
+     --btn       a button's height, also of a field that stands beside it
+     --btn-small the small one in a row or a list
+     --close     the round button that closes a window
+     --window    the corner of a window that opens over the page, --window-shadow what it throws
+   tests/alike.mjs opens every shared window on every page and holds them against each other. */
+:root{ --btn:44px; --btn-small:36px; --close:44px; --window:20px; --window-shadow:0 24px 60px rgba(16,42,80,.14); }
+[data-theme="dark"]{ --window-shadow:0 24px 60px rgba(0,0,0,.5); }
+/* the games set their pages in larger letters, Origin in its own: a shared window doesn't inherit that */
+:is(.topbar, .sidebar, .pp-panel, .status-menu, .cp-card, .tc-card, .rv-card){ font-size:16px; }
+:is(.tc-close, .sd-sheet-close, .rv-close, .cp-x, .lv3-pop-x) .tp-ic{ width:17px; height:17px; margin:0; color:var(--ink); }
+
 /* v2.233.0 · one choice out of a few, in a frame (.tp-seg)
    The owner, 25 Dec 2026: the chosen side of Impostor's "1 | 2" didn't fill its
    half, and "the rounded corner should do the cool mathematical matching like we
@@ -28,7 +42,7 @@
 :is(#seg#seg#seg, .tp-seg).wide{ display:grid; width:100%; }
 :is(#seg#seg#seg, .tp-seg).hidden{ display:none; }
 :is(#seg#seg#seg, .tp-seg) > button{ display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--seg-h); margin:0; padding:4px var(--seg-pad); box-sizing:border-box;
-  border:0; border-radius:calc(var(--seg-r) - var(--seg-edge) - var(--seg-gap)); background:transparent; color:var(--seg-ink); box-shadow:none; transform:none;
+  border:0; border-radius:calc(var(--seg-r) - var(--seg-edge) - var(--seg-gap)); background:transparent; color:var(--seg-ink); box-shadow:none; transform:none; cursor:pointer;
   font:600 var(--seg-size)/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-align:center; white-space:normal; }
 :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on), :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on):hover{ background:var(--seg-on); color:var(--seg-on-ink); }
 :is(#seg#seg#seg, .tp-seg) > button:not(.active):not(.on):not(:disabled):hover{ background:color-mix(in srgb, var(--seg-on) 12%, transparent); }

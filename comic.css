@@ -87,13 +87,18 @@ html[data-theme="dark"] body.game-page #stageMain > .panel{ border-color:#000; }
 .game-tile .tile-title{ font-family:var(--font-comic); font-weight:400; font-size:1.6rem; letter-spacing:.03em; }
 
 /* ── 4 · BUTTONS: ink-outlined, hard shadow, press-down ── */
-button, .tile-cta span{
+/* v2.423.0: only a game's own buttons. This stood as "button", so it also reached
+   the windows the whole site shares when they opened over a game: "Sign out" and the
+   account rows got black shadows there and nowhere else (the owner's picture, 26 Dec
+   2026), and every new window had to fight it off by itself. A new shared window goes
+   into this list and wears the calm look on every page. */
+button:where(:not(:is(.pp-panel, .sidebar, .cp-sheet, .tc-backdrop, .bdv, .status-menu, .ach-pop, .rv-sheet, .tpc-note) *)), .tile-cta span{
   border:var(--comic-line-w) solid var(--ink-line);
   box-shadow:var(--comic-shadow-sm);
   font-weight:700;
   transition:transform .08s ease, box-shadow .08s ease;
 }
-button:hover{ border-color:var(--ink-line); }
+button:where(:not(:is(.pp-panel, .sidebar, .cp-sheet, .tc-backdrop, .bdv, .status-menu, .ach-pop, .rv-sheet, .tpc-note) *)):hover{ border-color:var(--ink-line); }
 button.primary, .tile-cta span,
 body.game-page .arc-start{
   background:var(--comic-blue); color:#FFF; border-color:var(--ink-line);
@@ -125,7 +130,13 @@ button.danger{ background:#D92D20; color:#FFF; border-color:var(--ink-line); } /
    it paper left its white (light) or dark (dark) label at 1:1. */
 .tb-pill-left, .tb-chip, .tb-session, .tb-bell{ background:var(--comic-paper); }
 .tb-pill-left button, .tb-menu{ box-shadow:none; border-width:2px; }
-.sidebar{ border:var(--comic-line-w) solid var(--ink-line); box-shadow:var(--comic-shadow); background:var(--comic-paper); backdrop-filter:none; }
+/* v2.423.0: the menu on the left looks as it does on every other page (it was the only
+   shared window with a comic frame). The windows that are the game's own have one: they
+   hold comic buttons, but had the calm pages' thin grey edge. */
+.sd-sheet{ border:var(--comic-line-w) solid var(--ink-line); border-bottom:0; border-radius:18px 18px 0 0; background:var(--comic-paper); }
+.peek-overlay .peek-card, body.in-round .leave-round-ask{ border:var(--comic-line-w) solid var(--ink-line); border-radius:18px; box-shadow:var(--comic-shadow); background:var(--comic-paper); }
+.player-menu{ border:var(--comic-line-w) solid var(--ink-line); border-radius:16px; box-shadow:var(--comic-shadow-sm); background:var(--comic-paper); }
+.sd-sheet-close{ border-width:2px; box-shadow:none; background:var(--comic-paper); }
 
 /* ── 5 · FIELDS ── */
 select, input[type="text"], input[type="email"], input[type="password"], textarea{
@@ -220,6 +231,9 @@ body.game-page #stClock, body.game-page #targetElapsed{ font-size:clamp(1.6rem, 
    the dark panel (the game-page selector outranked the dark override). */
 html[data-theme="dark"] body.game-page #stageMain > .panel h2,
 html[data-theme="dark"] .panel h2.px-h{ color:#FFF; }
+
+/* v2.423.0: who won stands on gold in both games (Stamp the Word said it on pale green) */
+body:is(.fv-page, .stamp-page) .winner-banner{ background:var(--comic-gold); color:#101318; border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); }
 
 /* v2.233.0: a choice in a frame (selector.css), in a game's own colours and ink edge */
 body.game-page #stageMain .tp-seg{ --seg-edge:2px; --seg-line:var(--ink-line); --seg-bg:var(--comic-paper); --seg-on:var(--comic-blue); --seg-on-ink:#fff; }

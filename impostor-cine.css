@@ -149,7 +149,6 @@
 @keyframes cineFromRight{ from{ transform:translateX(60vw) rotate(14deg); } }
 /* v2.133.0: the lobby's choices, the night, the clue being shown, out and silenced */
 .lv3-ic-moon{ --lv3-i:var(--tp-i-moon); } .lv3-ic-mask{ --lv3-i:var(--tp-i-mask); }
-body.imp-page #lobbyPanel .imp-set-name{ color:var(--ink); font-weight:700; }
 .imp-set-need:not(.hidden){ display:block; margin-top:3px; font-weight:700; color:var(--ink); }
 #impCountNote:empty{ display:none; }
 #impNightList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }

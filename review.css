@@ -11,17 +11,17 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
 /* v2.397.0: a short message shows above the open sheet. What is said about the typing box stands in the box's own
    foot (--rv-say, review.js): where the eyes are, over no other words, and no phone keyboard covers it. */
 html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-area-inset-top, 0px))); bottom:auto; }
-.rv-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(6,24,56,.55); z-index:1600; display:flex; align-items:flex-start; justify-content:center;
+.rv-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(148,163,184,.10); z-index:1600; display:flex; align-items:flex-start; justify-content:center;
   padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto;
-  background:rgba(6,24,56,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  background:rgba(148,163,184,.10); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }   /* v2.423.0: the same veil as behind every other window */
 .rv-sheet.hidden{ display:none; }
 .rv-card{ width:100%; max-width:640px; margin-top:6vh; background:var(--panel); color:var(--ink);
-  border:1px solid var(--border); border-radius:var(--radius-5, 18px); padding:20px 22px 22px;
-  box-shadow:0 18px 50px rgba(0,0,0,.28); }
+  border:1px solid var(--border); border-radius:var(--window, 20px); padding:20px 22px 22px;
+  box-shadow:var(--window-shadow); }
 .rv-top{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
 .rv-top h2{ font-size:1.1rem; font-weight:700; margin:0; }
 .rv-progress{ color:var(--ink-light); font-size:.9rem; font-variant-numeric:tabular-nums; }
-.rv-close{ margin-left:auto; width:44px; height:44px; padding:0; border-radius:50%; font-size:1.05rem; line-height:1; }
+.rv-close{ margin-left:auto; flex:none; width:var(--close, 44px); height:var(--close, 44px); padding:0; border-radius:50%; font-size:1.05rem; line-height:1; }
 .rv-ref{ font-size:1.45rem; font-weight:700; letter-spacing:-.01em; margin:4px 0 14px; color:var(--ink); }
 .rv-label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em;
   color:var(--ink-light); margin-bottom:6px; }

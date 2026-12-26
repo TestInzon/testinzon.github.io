@@ -35,7 +35,7 @@
 [data-shells-day][hidden]{ display:none; }
 [data-shells-day]:focus{ outline:none; }
 [data-shells-day="door"]{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px 20px; align-items:center; }
-html .pp-house{ display:flex; align-items:center; } .pp-house .sh-count{ margin-left:auto; }
+html .pp-house{ display:flex; align-items:center; box-sizing:border-box; min-height:40px; padding-top:7px; padding-bottom:7px; } .pp-house .sh-count{ margin-left:auto; }
 .sh-day{ min-width:0; }
 .sh-gift{ display:flex; align-items:center; gap:12px; }
 .sh-gift-t{ flex:1; min-width:0; }

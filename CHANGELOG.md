@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.423.0] — 2026-12-26 AEDT — The same window, button and word on every page
+
+- **Why:** the owner asked to "fix any ui inconsistencies": on the game pages
+  the window behind your photo had black shadows under two of its buttons, and
+  nowhere else. Every kind of part was then held against the others of its kind,
+  on every page and through whole rounds.
+- 🎨 Your photo's window, the menu, the online status, the bell's list, the
+  change of character, a game's card and a friend's window now look the same on
+  every page. **Root cause:** comic.css said "every button here has a black
+  edge", which also reached the windows the whole site shares. Now only a
+  game's own buttons do, and a game's own windows (chat, preview, a player's
+  menu) all have the comic frame.
+- 📏 One size for each kind, written once in selector.css: buttons 44, small
+  ones 36 (some were 24), fields 44, the round button that closes a window 44
+  (they were 34, 38, 41), one corner and one shadow for windows.
+- 🐛 A friend's window stayed empty when it was opened anywhere but on the
+  Friends page: it never painted the badges that arrived a moment later.
+- 🐛 On the page of busy times your photo's window was unstyled and tapping
+  the photo did nothing: two sheets and two scripts were missing.
+- 🏷️ One word for one thing: "Create a match", "Lobby chat", "Scoreboard",
+  "Rounds", "Copy link" in every game; in Korean 경기 만들기, 점수판, 번역본,
+  친구 추가, 라운드 수. Drawn signs in place of typed ones (x, ticks, arrows).
+- 🧪 tests/alike.mjs opens eight shared windows on thirteen pages and compares
+  every piece; it found 173 differences in the version before.
+  tests/check-v2-alike.js keeps their causes out.
+
 ## 🐛 [2.422.0] — 2026-12-26 AEDT — Silly poses keep the face in the picture on devices without 3D
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while pressing the pose button on Test. **Files:** house-show.css, tests/check-v24160-house.js. No Firebase change.

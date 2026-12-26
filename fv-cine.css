@@ -156,7 +156,6 @@ body.fv-page .recap-gather:empty{ min-height:0; margin:0; }
 body.fv-page #recapBoardWrap.pre{ transition:none; }
 
 /* the winner's line and the board: solid comic plates, not pale tinted boxes */
-body.fv-page .winner-banner{ background:var(--comic-gold); color:#101318; border:3px solid var(--ink-line); box-shadow:4px 4px 0 var(--ink-line); }
 body.fv-page .recap-row{ background:var(--comic-paper); border:2px solid var(--ink-line); }
 body.fv-page .recap-row.is-me{ background:#FFE28A; color:#101318; border-color:var(--ink-line); }
 body.fv-page .recap-row.is-me :is(.recap-name, .recap-total, .recap-rank, .title-line){ color:#101318; }

@@ -27,7 +27,7 @@ const block = sel => { const i = org.indexOf("\n" + sel + " {\n"); return org.sl
 const names = s => new Set([...s.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
 const sheets = [...org.matchAll(/href="([\w-]+\.css)\?/g)].map(m => m[1]);
 check("Origin's stylesheets were found", sheets.length >= 5);
-const own = names(org), miss = new Set();
+const own = names(org), miss = new Set(); sheets.forEach(f => names(read(f).replace(/\/\*[\s\S]*?\*\//g, "")).forEach(n => own.add(n)));   // v2.423.0: a name may stand in another sheet Origin loads (the shared sizes are in selector.css)
 sheets.forEach(f => { const c = read(f).replace(/\/\*[\s\S]*?\*\//g, ""), here = names(c);
   for (const m of c.matchAll(/var\((--[\w-]+)/g)) if (!own.has(m[1]) && !here.has(m[1]) && !app.includes('"' + m[1] + '"')) miss.add(f + " " + m[1]); });
 check("Origin names every colour its shared sheets use: " + [...miss].join(", "), miss.size === 0);

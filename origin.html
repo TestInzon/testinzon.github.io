@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.422.0"></script>
-<link rel="stylesheet" href="press.css?v=2.422.0">
-<script src="press.js?v=2.422.0"></script>
-<script src="soft.js?v=2.422.0" defer></script>
+<script src="keyboard.js?v=2.423.0"></script>
+<link rel="stylesheet" href="press.css?v=2.423.0">
+<script src="press.js?v=2.423.0"></script>
+<script src="soft.js?v=2.423.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -1791,8 +1791,8 @@ html.sb-resyncing .sidebar { transition: none !important; }
    rule, #EFF5FB action inset); the dark flips are this page's own
    tokens, as with the bar and drawer above. */
 .pp-panel { position: fixed; top: 70px; right: 12px; z-index: 340; /* v2.87.0: above the floating controls; was 80 */ width: min(332px, calc(100vw - 24px));
-  background: var(--panel-bg); border: 1px solid var(--rule); border-radius: 18px;
-  box-shadow: 0 22px 48px rgba(16,42,80,.20); padding: 16px;
+  background: var(--panel-bg); border: 1px solid var(--rule); border-radius: var(--window, 20px);
+  box-shadow: var(--window-shadow); padding: 16px;
   /* v2.37.0 (the owner's testing notes, 22 Dec 2026): the panel
      caps and scrolls internally — the hub's .pp-panel values,
      mirrored. */
@@ -1855,7 +1855,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
    whatever element carries the class. */
 .pp-action { display: block; width: 100%; text-align: left; margin-top: 8px;
   background: #EFF5FB; border: 1px solid var(--rule); border-radius: 12px;
-  padding: 8px 12px; font-size: .95rem; font-weight: 600; color: var(--ink);
+  padding: 9.5px 12px; min-height: 0; font-size: .95rem; font-weight: 600; color: var(--ink);
   line-height: 1.25;
   text-decoration: none; cursor: pointer; font-family: inherit; box-sizing: border-box; }
 .pp-action:hover { border-color: var(--gold); background: var(--parchment-dark); color: var(--ink); }
@@ -1876,7 +1876,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
    --parchment-dark resolves to #131D27 in dark — the hub's
    --inset-2, not its --inset — the same token trap D6 fixed. */
 /* The frame and its corners: .tp-seg in selector.css. */
-.pp-theme .theme-seg { width: 100%; }
+.pp-theme .theme-seg:not(.lang-seg) { width: 100%; }   /* v2.423.0: the two languages as wide as their words, as on every other page */
 /* The mirrored panel's tracker switches + guest note (hub app.css
    .switch-row / .pp-switch / .note, values verbatim). */
 /* v2.8.17: ASSESSED against hub v2.5.9's landed spacing system
@@ -1990,38 +1990,38 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.422.0">
-<script src="grand.js?v=2.422.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.422.0">
-<link rel="stylesheet" href="icons.css?v=2.422.0">
-<script src="icons.js?v=2.422.0"></script>
-<script src="ach-toast.js?v=2.422.0"></script>
-<script src="nav-groups.js?v=2.422.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.423.0">
+<script src="grand.js?v=2.423.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.423.0">
+<link rel="stylesheet" href="icons.css?v=2.423.0">
+<script src="icons.js?v=2.423.0"></script>
+<script src="ach-toast.js?v=2.423.0"></script>
+<script src="nav-groups.js?v=2.423.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.422.0">
-<link rel="stylesheet" href="status.css?v=2.422.0">
-<link rel="stylesheet" href="selector.css?v=2.422.0">
-<link rel="stylesheet" href="shells.css?v=2.422.0">
-<link rel="stylesheet" href="character.css?v=2.422.0">
-<link rel="stylesheet" href="handbook.css?v=2.422.0">
-<link rel="stylesheet" href="bell.css?v=2.422.0">
-<link rel="stylesheet" href="motion.css?v=2.422.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.422.0">
-<script src="sfx.js?v=2.422.0"></script>
-<script src="plain.js?v=2.422.0"></script>
-<script src="conn.js?v=2.422.0"></script>
-<script src="leave-seat.js?v=2.422.0"></script>
-<script src="one-lobby.js?v=2.422.0"></script>
-<script src="tally.js?v=2.422.0"></script>
-<script src="fresh.js?v=2.422.0"></script>
-<script src="shells.js?v=2.422.0"></script>
-<script src="character.js?v=2.422.0"></script>
-<script src="handbook.js?v=2.422.0"></script>
-<script src="bell.js?v=2.422.0"></script>
-<script src="status.js?v=2.422.0"></script>
-<script src="liquid-glass.js?v=2.422.0" defer></script>
-<script src="homescreen.js?v=2.422.0"></script>
-<script src="visits.js?v=2.422.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.423.0">
+<link rel="stylesheet" href="status.css?v=2.423.0">
+<link rel="stylesheet" href="selector.css?v=2.423.0">
+<link rel="stylesheet" href="shells.css?v=2.423.0">
+<link rel="stylesheet" href="character.css?v=2.423.0">
+<link rel="stylesheet" href="handbook.css?v=2.423.0">
+<link rel="stylesheet" href="bell.css?v=2.423.0">
+<link rel="stylesheet" href="motion.css?v=2.423.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.423.0">
+<script src="sfx.js?v=2.423.0"></script>
+<script src="plain.js?v=2.423.0"></script>
+<script src="conn.js?v=2.423.0"></script>
+<script src="leave-seat.js?v=2.423.0"></script>
+<script src="one-lobby.js?v=2.423.0"></script>
+<script src="tally.js?v=2.423.0"></script>
+<script src="fresh.js?v=2.423.0"></script>
+<script src="shells.js?v=2.423.0"></script>
+<script src="character.js?v=2.423.0"></script>
+<script src="handbook.js?v=2.423.0"></script>
+<script src="bell.js?v=2.423.0"></script>
+<script src="status.js?v=2.423.0"></script>
+<script src="liquid-glass.js?v=2.423.0" defer></script>
+<script src="homescreen.js?v=2.423.0"></script>
+<script src="visits.js?v=2.423.0" async></script>
 </head>
 <body class="grand">
 
@@ -2377,7 +2377,7 @@ var TP_STRINGS = {
   "banner.dismiss":    { en: "Dismiss", ko: "닫기" },
   "banner.more":       { en: "{n} more waiting — see all invites", ko: "{n}개 더 대기 중 — 모든 초대 보기" },
   "banner.ended":      { en: "That game has ended", ko: "그 게임은 종료됐어요" },
-  "sd.version": { en: "Version", ko: "역본" },
+  "sd.version": { en: "Version", ko: "번역본" },
   "sd.backHome": { en: "← Home", ko: "← 홈" },
   "org.level": { en: "Level", ko: "레벨" },
   "org.chapter": { en: "Chapter", ko: "장" },
@@ -2430,9 +2430,9 @@ var TP_STRINGS = {
   "org.syncSaving": { en: "Saving words…", ko: "단어 저장 중…" },
   "org.syncSaved": { en: "✓ Words saved", ko: "✓ 단어 저장됨" },
   "org.returnToSession": { en: "Return to Session", ko: "세션으로 돌아가기" },
-  "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "기다리고 있는 빠른 승리 세션이 있어요" },
-  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "기다리고 있는 임포스터 세션이 있어요" },
-  "org.sessionWaitingStamp": { en: "You have a Stamp the Word session waiting", ko: "기다리고 있는 말씀 도장 세션이 있어요" }
+  "org.sessionWaiting": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
+  "org.sessionWaitingImp": { en: "You have an Impostor session waiting", ko: "임포스터 세션이 기다리고 있어요" },
+  "org.sessionWaitingStamp": { en: "You have a Stamp the Word session waiting", ko: "말씀 도장 세션이 기다리고 있어요" }
 };
   function tpLangPref(){
     try {
@@ -4400,7 +4400,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.422.0"></script>
+<script src="safe.js?v=2.423.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5371,7 +5371,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0"; muted = localStorage.getItem("rrgMusicMuted") === "1";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.422.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.423.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));

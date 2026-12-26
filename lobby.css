@@ -146,7 +146,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .lv3-code-btns button:hover{ backgroun
 .lv3-pop[hidden]{ display:none; }
 .lv3-pop-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;
   font:800 1.05rem/1.2 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
-body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop-x{ min-height:0; width:34px; height:34px; padding:0; border-radius:50%;
+body.game-page .lv3-pop .lv3-pop-x, body.game-page #stageMain #lobbyPanel.lv3 .lv3-pop-x{ flex:none; min-height:0; width:var(--close, 44px); height:var(--close, 44px); padding:0; border-radius:50%;
   border-width:2px; box-shadow:none; font-size:.95rem; background:var(--comic-paper); color:var(--ink); }
 body.game-page #lobbyPanel.lv3 #lobbyInviteArea{ margin:0; padding:0; border:0; }
 body.game-page #lobbyPanel.lv3 .lv3-pop .note{ font-size:.9rem; }

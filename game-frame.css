@@ -92,7 +92,7 @@ body.game-page #stageMain button.primary,
 body.game-page .arc-start{ min-height:64px; font-size:1.2rem; font-weight:800; padding:12px 32px; border-radius:18px; }
 body.game-page #stageMain select,
 body.game-page #stageMain input[type="text"],
-body.game-page #stageMain textarea{ font-size:1.05rem; min-height:52px; border-radius:14px; }
+body.game-page #stageMain textarea{ font-size:1.05rem; min-height:52px; border-radius:12px; }   /* v2.423.0: the text boxes' corner, for the lists beside them too (they had 14) */
 /* Range sliders: full width and a visible track on the glass
    (the 6px --inset track vanished against the frosted panel —
    rendered walk, 23 Dec). */

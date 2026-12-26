@@ -41,7 +41,7 @@ body.rdbar-on .invite-banner{ bottom:calc(var(--rd-h, 120px) + 12px); }
      how far its foot is from the bar's), not on top of the board. While the
      podium plays there is no Ready yet, and they stand above the bar. */
   body.rdbar-on .leave-wrap:not(:has(.confirm-box:not([hidden]))), body.rdbar-on .sd-chat-pill{ bottom:var(--rd-b, 16px); }
-  body.game-page.rdbar-on .leave-wrap #leaveGameBtn{ width:48px; height:52px; padding:0; font-size:0; line-height:0; border-radius:16px; box-shadow:none; }
+  body.game-page.rdbar-on .leave-wrap #leaveGameBtn{ width:48px; height:52px; padding:0; font-size:0; line-height:0; border-radius:999px; box-shadow:none; }
   body.game-page.rdbar-on .leave-wrap #leaveGameBtn .tp-ic{ width:20px; height:20px; margin:0; vertical-align:middle; }
 }
 @media (max-width:760px){
