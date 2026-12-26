@@ -86,6 +86,6 @@ for (const [f, id] of [["account.html", "acctSignInBtn"], ["friends.html", "frie
 
 // ── 6 · The same thing looks the same ──
 check("every page title has the same colour", !pages.some(f => /<h1>[\s\S]{0,160}class="gold"/.test(bare(f))));
-check("a line of help never touches the control it explains", /\.note \+ \.theme-seg[^{]*\{ margin-top:12px/.test(css));
+check("a line of help never touches the control it explains", /\.note \+ \.tp-seg\{ --seg-top:12px/.test(css));
 console.log("check-v21160: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

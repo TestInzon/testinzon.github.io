@@ -394,7 +394,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
    v2.22.0 CHANGELOG entry. */
 .u-flat{ font-style:normal; }
 /* v2.116.0: a line of help never touches the control it explains. */
-.note + .theme-seg, .note + .music-controls, .note + .track-list, .note + .setting-row{ margin-top:12px; }
+.note + .music-controls, .note + .track-list, .note + .setting-row, .note + #deviceAccountsList, div:has(> .btn-row) + .note{ margin-top:12px; } .note + .tp-seg{ --seg-top:12px; }   /* selector.css sets its margin */
 .theme-seg + .note:not(:empty){ margin-top:12px; }
 .theme-seg + .note + .note, .theme-seg + .note:empty + .note{ margin-top:20px; }
 #ownCodeWrap{ margin-bottom:16px; }
@@ -747,7 +747,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .track-more-btn{ align-self:center; border:none; background:var(--inset-2); color:var(--accent);
   font-weight:600; font-size:.9rem; padding:7px var(--space-4); border-radius:var(--radius-pill); cursor:pointer; }
 .track-more-btn:hover{ background:var(--inset); border:none; }
-.music-controls{ display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap; margin-top:var(--space-3); }
+.music-controls{ display:flex; align-items:flex-end;   /* the number stands beside its slider, not between it and the label */ gap:var(--space-4); flex-wrap:wrap; margin-top:var(--space-3); }
 .music-controls input[type="range"]{ width:150px; }
 /* ── Owned control 2 of 3: the SLIDER (v2.22.0, audit finding
    4 — the volume control was a native range input with only
@@ -810,7 +810,7 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
 /* ── Settings (settings.html) ── */
 .setting-row{ display:flex; align-items:center; justify-content:space-between; gap:14px;
   padding:11px 0; border-bottom:1px solid var(--hairline); }
-.setting-row:last-child{ border-bottom:none; }
+.setting-row:not(:has(~ .setting-row, ~ :not([hidden]) > .setting-row)){ border-bottom:none; }   /* a line stands between two rows, never under the last */
 .setting-row .setting-text{ flex:1; min-width:0; }
 .setting-row .setting-text b{ display:block; font-size:.99rem; }
 .setting-row .setting-text span{ font-size:.87rem; color:var(--ink-light); }
@@ -1090,15 +1090,15 @@ body.in-round .sidebar{ display:none !important; }
   position:fixed; top:0; left:0; right:0; z-index:70; margin:0;
   background:var(--surface); border-bottom:1px solid var(--border); }
 .roundbar .round-label{ flex:1; font-weight:600; font-size:.97rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.roundbar .round-exit{ flex:none; width:38px; height:38px; min-height:0; padding:0; border-radius:50%; font-size:1rem; }
+.roundbar .round-exit{ flex:none; width:40px; height:40px; box-sizing:border-box; min-height:0; padding:0; border-radius:50%; font-size:1rem; }
 /* v2.92.0: the clock in the bar, on phones (the panel's clock scrolls away) */
 .roundbar .round-clock{ display:none; flex:none; font-weight:800; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--ink-mid); }
 @media (max-width:699px){ .roundbar .round-clock:not([hidden]){ display:block; } }
 /* v2.92.0: in a round the chat button moves up into the bar and the toasts
    sit under it: both covered the typing box and Finish on a phone. */
 @media (max-width:1099px){
-  body.in-round:has(.sd-chat-pill:not([hidden])) .roundbar{ padding-right:62px; }
-  body.in-round .sd-chat-pill{ top:5px; right:9px; bottom:auto; width:44px; height:44px; box-shadow:none; }
+  body.in-round:has(.sd-chat-pill:not([hidden])) .roundbar{ padding-right:66px; }
+  body.in-round .sd-chat-pill{ top:7px; right:14px; bottom:auto; width:40px; height:40px; box-shadow:none; }   /* one row with the speaker and the cross: as high, as far apart */
   body.in-round .sd-chat-pill .sd-pill-count{ top:-5px; right:-5px; }
 }
 .leave-round-ask{ display:none; }
@@ -1305,7 +1305,7 @@ body.game-page #inviteSendBtn.show{ visibility:visible; opacity:1; }
   gap:6px; font-size:.92rem; padding:7px 13px; }
 
 /* v2.219.0: the same button in the top bar, on a game's screens that have none of their own. */
-.tb-music{ margin-left:auto; flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:44px; padding:0;
+.tb-music{ margin-left:auto; flex:none; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; min-height:40px; box-sizing:border-box; padding:0;   /* as high as the bell and the photo beside it */
   border-radius:50%; color:var(--ink); background:var(--pill-bg); border:1px solid var(--border); box-shadow:var(--pill-shadow); backdrop-filter:blur(6px); pointer-events:auto; }
 .tb-music[hidden]{ display:none; }
 .tb-music.lv3-ic::before{ content:""; flex:none; width:1.25em; height:1.25em; background:currentColor; -webkit-mask:var(--tp-i-sound) center / contain no-repeat; mask:var(--tp-i-sound) center / contain no-repeat; }   /* its sign stands on pages without the games' lobby.css too (My house) */
@@ -1676,6 +1676,8 @@ body.game-page #stSettings .st-kind{ margin-bottom:12px; }   /* no line under it
    above the backdrop (1400), so tiles inside the modal
    keep their popovers — see home.html for the Esc /
    backdrop-press precedence that follows from that. */
+/* the card in this window has a frame: its close button stands inside that corner, 6 px from both sides, right above the three dots */
+#friendProfileModal .tc-close{ top:22px; right:24px; } .fp-who .preview-main > b{ padding-right:38px; } .fp-who.has-dots .preview-main > b{ padding-right:8px; }
 .fp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:16px 18px 18px; }
 /* a friend's badges and counts on their way (fetched as the card opens): their room, empty */
 .fp-coming{ visibility:hidden; }

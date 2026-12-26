@@ -14,7 +14,7 @@
      --close     the round button that closes a window
      --window    the corner of a window that opens over the page, --window-shadow what it throws
    tests/alike.mjs opens every shared window on every page and holds them against each other. */
-:root{ --btn:44px; --btn-small:36px; --close:44px; --window:20px; --window-shadow:0 24px 60px rgba(16,42,80,.14); }
+:root{ --btn:44px; --btn-small:36px; --seg-top:0px; --close:44px; --window:20px; --window-shadow:0 24px 60px rgba(16,42,80,.14); }
 [data-theme="dark"]{ --window-shadow:0 24px 60px rgba(0,0,0,.5); }
 /* the games set their pages in larger letters, Origin in its own: a shared window doesn't inherit that */
 :is(.topbar, .sidebar, .pp-panel, .status-menu, .cp-card, .tc-card, .rv-card){ font-size:16px; }
@@ -57,7 +57,7 @@ html.is-veiled :is(.tb-bell, .tb-pill-left, .tb-chip, .tb-session, .logo-shine):
 .tp-seg{ --seg-pad:14px; --seg-size:.92rem; --seg-edge:1px; --seg-gap:3px; --seg-h:40px; --seg-r:calc(var(--seg-h) / 2 + var(--seg-gap) + var(--seg-edge));
   --seg-line:var(--border, var(--rule, #DCE5EE)); --seg-bg:var(--inset, #EAF1F8); --seg-on:var(--accent, var(--gold, #0064D1)); --seg-on-ink:#fff; --seg-ink:var(--ink-mid, #3D4C5C); }
 [data-theme="dark"] .tp-seg{ --seg-on-ink:#0D141B; }
-:is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(min-content, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:0; padding:var(--seg-gap);
+:is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(min-content, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:var(--seg-top) 0 0; padding:var(--seg-gap);
   border:var(--seg-edge) solid var(--seg-line); border-radius:var(--seg-r); background:var(--seg-bg); overflow:visible; }
 :is(#seg#seg#seg, .tp-seg).wide{ display:grid; width:100%; }
 /* Too many names for one line: two of them above, the rest below. The pill slides across both (v2.427.0) */

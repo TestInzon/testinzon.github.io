@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.539.0] — 2026-12-26 AEDT — Small things that stood askew, on every page
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: the ring around a chosen colour "can go under the shell icon", and "Best to clean up simple ui issues like this without me". No Firebase change.
+
+- 🐚 My house: the ring around the colour one tries on runs under the shell, not across it.
+- 🔊 The speaker at the top is as high as the bell and the photo beside it, on every page. In a round the speaker, the cross and the chat button are one row of equal circles, and the chat button has the black line its neighbours have.
+- 👑 On a phone the leader's crown is whole on the low road of the race; its top was cut off.
+- 🖼️ My house: on an open Fold and on phones the big flat picture stands clear of the buttons and the edge.
+- 🚪 A friend's window: the close button stands inside the card, right above the three dots.
+- ⚙️ Settings: the volume's percentage stands beside its slider, no line under a card's last row, room above the Light / Dark and language switches, an icon on "Backgrounds" as on the other headings. My profile's "My house" button has its icon too.
+- 🕵️ Impostor: "Cancel" is as high as the names beside it.
+- 🧪 New check `tests/neat.mjs`: looks for a ring across a sign, a badge cut or off its corner, buttons of one row with different heights, signs off the middle, words touching an edge and uneven gaps, on every page and shared window, four screen sizes, English light and Korean dark; the rounds of all three games are measured in `tests/inside.mjs`.
+
 ## ✨ [2.538.0] — 26 December 2026 — A lighthouse for the living room
 
 ### My house (the owner, 26 Dec 2026: replace the golden lampstand)
