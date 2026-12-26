@@ -3,7 +3,10 @@
    page's theme, cinema bars, one card in the light. Loaded by impostor.html
    only. Motion is transform and opacity alone; .still (reduced motion)
    turns every scene into clean cuts. */
-.cine{ position:fixed; inset:0; box-shadow:0 160px 0 #02050E; /* also under a phone's address bar as it slides away */ z-index:1500; overflow:hidden; color:#F4F7FC; text-align:center; opacity:1;
+/* The room between the two bars, known in one place: how high they really are, with the phone's own edges and with the tip that
+   lies in the lower one (tips.js). Every scene is laid out inside it, so no word can stand under a bar (tests/words.mjs). */
+:root{ --cine-bar:clamp(34px, 7vh, 72px); --cine-top:calc(var(--cine-bar) + env(safe-area-inset-top, 0px)); --cine-foot:max(calc(var(--cine-bar) + env(safe-area-inset-bottom, 0px)), var(--tip-h, 0px)); }
+.cine{ position:fixed; inset:0; box-sizing:border-box; padding:var(--cine-top) 0 var(--cine-foot); box-shadow:0 160px 0 #02050E; /* also under a phone's address bar as it slides away */ z-index:1500; overflow:hidden; color:#F4F7FC; text-align:center; opacity:1;
   display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
 .cine[hidden], .cine-mood[hidden]{ display:none; }
 .cine.solid{ background:radial-gradient(circle at 50% 44%, #12305F 0%, #081634 46%, #030814 100%); cursor:pointer; }
@@ -13,9 +16,9 @@
 .cine.solid::after{ content:""; position:absolute; inset:0; opacity:0; background:radial-gradient(circle at 50% 44%, #7A1410 0%, #330A10 48%, #0B0307 100%); transition:opacity .35s ease; }
 .cine.solid.danger::after{ opacity:1; }
 /* the bars: they slide in over the first third of a second */
-.cine-bar{ position:absolute; left:0; right:0; height:clamp(34px, 7vh, 72px); background:#000; z-index:4; }
-.cine-bar.top{ top:0; animation:cineBarTop .42s cubic-bezier(.2,.8,.2,1) both; }
-.cine-bar.bottom{ bottom:0; animation:cineBarBottom .42s cubic-bezier(.2,.8,.2,1) both; }
+.cine-bar{ position:absolute; left:0; right:0; background:#000; z-index:4; }
+.cine-bar.top{ top:0; height:var(--cine-top); animation:cineBarTop .42s cubic-bezier(.2,.8,.2,1) both; }
+.cine-bar.bottom{ bottom:0; height:var(--cine-foot); animation:cineBarBottom .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes cineBarTop{ from{ transform:translateY(-100%); } to{ transform:none; } }
 @keyframes cineBarBottom{ from{ transform:translateY(100%); } to{ transform:none; } }
 @keyframes cineFade{ from{ opacity:0; } to{ opacity:1; } }
@@ -30,7 +33,7 @@
 .cine-flash{ position:absolute; inset:0; z-index:5; background:#FFF; opacity:0; pointer-events:none; }
 .cine-flash.on{ animation:cineFlash .36s ease-out; }
 @keyframes cineFlash{ 0%{ opacity:.6; } 100%{ opacity:0; } }
-.cine-scene{ position:relative; z-index:3; width:min(92vw, 640px); max-height:calc(100dvh - 2 * clamp(34px, 7vh, 72px)); padding:10px 0; box-sizing:border-box;
+.cine-scene{ position:relative; z-index:3; width:min(92vw, 640px); max-height:100%; padding:10px 0; box-sizing:border-box;
   display:flex; flex-direction:column; align-items:center; gap:clamp(8px, 1.8vh, 18px); }
 .cine-scene.shake{ animation:cineShake .42s linear; }
 @keyframes cineShake{ 0%,100%{ transform:none; } 15%{ transform:translate(-9px,5px); } 32%{ transform:translate(8px,-6px); } 50%{ transform:translate(-6px,-3px); } 68%{ transform:translate(5px,3px); } 85%{ transform:translate(-2px,1px); } }
@@ -405,12 +408,12 @@ body.imp-page #impSettings .lv3-set{ flex-wrap:nowrap; }
 
 /* The narrator's subtitle (v2.140.0, impostor-narrator.js): one low line over
    any scene or board, never in the way of a tap. */
-.imp-narrator{ position:fixed; z-index:1510; left:50%; bottom:calc(clamp(34px, 7vh, 72px) + env(safe-area-inset-bottom, 0px) + 12px); transform:translateX(-50%);
+.imp-narrator{ position:fixed; z-index:1510; left:50%; bottom:calc(var(--cine-foot) + 12px); transform:translateX(-50%);
   box-sizing:border-box; width:max-content; max-width:min(92vw, 640px); margin:0; padding:9px 16px; border-radius:12px; background:rgba(3,8,20,.86); color:#F4F7FC;
   font-size:clamp(1rem, 4.2vw, 1.2rem); font-weight:600; line-height:1.4; text-align:center; text-wrap:balance; word-break:keep-all; pointer-events:none; }
 .imp-narrator[hidden]{ display:none; }
 /* a message that is up when the narrator starts stands above the line (ach-toast.js holds the others back until it has been said) */
-body:not(.in-round):has(.imp-narrator:not([hidden])) .rrg-toast{ bottom:calc(clamp(34px, 7vh, 72px) + env(safe-area-inset-bottom, 0px) + 116px); }
+body:not(.in-round):has(.imp-narrator:not([hidden])) .rrg-toast{ bottom:calc(var(--cine-foot) + 116px); }
 .imp-narrator.on{ animation:cineFade .25s ease-out; }
 /* v2.505.0: private marks. A square tag at the top left of a face: the tick stands at the bottom right, the crossed bubble at
    the top right, an open door on the empty frame. The same two for every role. */

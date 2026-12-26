@@ -299,7 +299,9 @@ function impVoteOver(room, imp, deal, accusedId, tied){
     impChatPushEventT(isImp ? "imp.eventOutImp" : "imp.eventOutInnocent", { name: impPlayerName(room, accusedId) });
   }
   impSaveDeal();
-  if (over){ impState.roomRef.update(updates); impFinishRound(room, Object.assign({}, imp, { out: Object.assign(impOutLine(imp), accusedId ? { [accusedId]: deal.out[accusedId] } : {}) }), deal, accusedId, [], over, tied); return; }
+  // Who goes and how the round ended reach every screen in one piece: sent one after the other, the list said OUT
+  // and the seat stood empty for a moment before the count had begun (tests/goes.mjs).
+  if (over){ impFinishRound(room, Object.assign({}, imp, { out: Object.assign(impOutLine(imp), accusedId ? { [accusedId]: deal.out[accusedId] } : {}) }), deal, accusedId, [], over, tied, updates); return; }
   const clues = {};
   Object.keys(imp.clues || {}).forEach(function(pid){ if (imp.clues[pid].text) clues[pid] = { text: imp.clues[pid].text, ko: imp.clues[pid].ko || "" }; });
   Object.assign(updates, impClears(IMP_DAY_FIELDS));

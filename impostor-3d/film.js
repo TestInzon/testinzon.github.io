@@ -110,7 +110,7 @@ export function makeFilm(canvas, opt) {
   // looking about: at somebody, at the table, out into the place; a new look every few seconds
   const glance = (i, k, mood) => {
     const q = n => rnd(i * 31.7 + k * 7.31 + n), s = q(1); let to;
-    if (s < 0.6) { let o = Math.floor(q(2) * N) % N; if (o === i) o = (o + 1) % N; to = look(i, hd(o)); }
+    if (s < 0.6) { let o = Math.floor(q(2) * N) % N; if (o === i || F.gone.has(o)) o = there((o + 1) % N, i); to = look(i, hd(o)); }
     else to = s < 0.82 ? look(i, V(0, 0, 0), 0.3) : look(i, V((q(3) - 0.5) * 8, 0, 5));
     return { ...REST, ...to, ...MOOD[mood](q) };
   };
@@ -242,12 +242,15 @@ export function makeFilm(canvas, opt) {
   const near = (i, dist, yaw, y, ty = 1.12, side = 0) => { const s = seats[i], d = V(-s.x, 0, -s.z).normalize().applyAxisAngle(UP, yaw); const p = V(s.x, 0, s.z).add(d.clone().multiplyScalar(dist)); p.y = y; const q = V(s.x, ty, s.z).add(d.clone().applyAxisAngle(UP, HP).multiplyScalar(side)); return [p, q]; };
   const mix = (a, b, k) => [a[0].clone().lerp(b[0], k), a[1].clone().lerp(b[1], k)], orbit = (a, R, y, ty) => [V(Math.cos(a) * R, y, Math.sin(a) * R), V(0, ty, 0)];
   const WW = Rs * 2 + 1.7;
+  // nobody's empty place is worth a close look: the next one along who still sits there
+  const there = (i, not = -1) => { for (let k = 0; k < N; k++) { const j = (i + k) % N; if (j !== not && !F.gone.has(j)) return j; } return i; };
+  const pair = i => { for (let k = 0; k < N - 1; k++) { const j = (i + k) % (N - 1); if (!F.gone.has(j) && !F.gone.has(j + 1)) return j; } return i; };
   const SHOT = {
     front(u, tall) { const m = mix([V(0.7, tall ? 4.4 : 3.0, 7.8), V(0, tall ? 0.75 : 0.72, -0.6)], [V(-0.5, tall ? 4.2 : 2.8, 7.0), V(0, tall ? 0.75 : 0.72, -0.6)], u); return { p: m[0], q: m[1], w: WW * (tall ? 0.94 : 1.12) - u * 0.4, h: 4.0 - u * 0.2, hand: 0.4, cut: 1, drop: 0.03, tag: 1 }; },
     high(u, tall) { const o = orbit(HP + 0.5 - ease(u) * 0.7, 5.9 - u * 0.5, 4.5 - u * 0.3, 0.25); return { p: o[0], q: V(0, 0.25, -0.35), w: WW * (tall ? 0.88 : 0.95), h: 5.2, hand: 0.3, cut: 1, drop: 0.04, tag: 1 }; },
     faces(u, tall) { const a = seats[0].a + 0.35, b = seats[N - 1].a - 0.35, m = lerp(a, b, 0.1 + ease(u) * 0.8); return { p: V(-Math.cos(m) * Rt * 0.42, 1.05, -Math.sin(m) * Rt * 0.42), q: V(Math.cos(m) * Rs, 1.02, Math.sin(m) * Rs), w: tall ? 1.8 : 3.3, h: 1.9, hand: 0.5, cut: 1 }; },
     side(u, tall) { const a = HP - 0.85 + u * 0.62; return { p: V(Math.cos(a) * (Rs + 2.3), tall ? 3.1 : 2.0, Math.sin(a) * (Rs + 2.1)), q: V(-0.1, 0.75, -0.4), w: tall ? WW * 0.8 : WW * 0.88, h: 3, hand: 0.8, cut: 1, drop: 0.03, tag: 1 }; },
-    two(u, tall, n = 0) { const i = N < 3 ? 0 : (N - 2 + n * 3) % (N - 1), m = near(i, 2.7 - u * 0.4, 0.75 - u * 0.4, 1.25, 1.02, -0.62); return { p: m[0], q: m[1], w: tall ? 2.5 : 3.2, h: 1.9, hand: 0.8, cut: 1 }; },
+    two(u, tall, n = 0) { const i = pair(N < 3 ? 0 : (N - 2 + n * 3) % (N - 1)), m = near(i, 2.7 - u * 0.4, 0.75 - u * 0.4, 1.25, 1.02, -0.62); return { p: m[0], q: m[1], w: tall ? 2.5 : 3.2, h: 1.9, hand: 0.8, cut: 1 }; },
     low(u, tall) { const o = orbit(HP + 0.85 - u * 0.55, Rt * 0.72, 0.62 + u * 0.12, 0.62); o[1] = V(Math.cos(-HP + 0.35) * Rs * 0.7, 0.72, Math.sin(-HP + 0.35) * Rs * 0.7); return { p: o[0], q: o[1], w: tall ? 2.3 : 4.6, h: 2.2, hand: 0.6, cut: 1, drop: 0.02 }; }
   };
   const solo = (i, u, n) => { const m = near(i, 2.75 - u * 0.35, [0.5, -0.45][n % 2] * (1 - u * 0.5), 1.35, 0.95); return { p: m[0], q: m[1], w: 2.2, h: 2.2, hand: 0.5, cut: 1 }; };
@@ -280,7 +283,7 @@ export function makeFilm(canvas, opt) {
     clue(v, m, tall) {
       const x = m.seat, n = m.i, u = clamp(v / CLUE, 0, 1), y0 = [0.42, -0.5, 0.3][n % 3];
       if (v > CLUE + 0.1) return running('write', v - CLUE, tall, m.i);
-      if (u > 0.73) { const w = (x + (n % 2 ? N - 2 : 2)) % N, z = (u - 0.73) / 0.27, c = near(w, 1.95 - z * 0.12, -y0 * 0.6, 1.16, 1.1); return { p: c[0], q: c[1], w: 1.6, h: 1.65, hand: 0.6, cut: 1, roll: 0.03 * (n % 2 ? 1 : -1), id: 'look' + n }; }
+      if (u > 0.73) { const w = there((x + (n % 2 ? N - 2 : 2)) % N, x), z = (u - 0.73) / 0.27, c = near(w, 1.95 - z * 0.12, -y0 * 0.6, 1.16, 1.1); return { p: c[0], q: c[1], w: 1.6, h: 1.65, hand: 0.6, cut: 1, roll: 0.03 * (n % 2 ? 1 : -1), id: 'look' + n }; }
       const z = easeOut(u / 0.73), c = near(x, lerp(2.9, 2.15, z), lerp(y0, y0 * 0.35, z), lerp(1.45, 1.05, z), lerp(0.86, 0.84, z)), wh = 1 - ease(u / 0.1);
       if (wh > 0) c[1].lerp(near((x + 1) % N, 2.6, 0, 1.2, 0.9)[1], wh);
       return { p: c[0], q: c[1], w: lerp(2.4, 1.75, z), h: lerp(2.6, 2.02, z) * (tall ? 1 : 1.08), drop: tall ? 0.09 : 0.42, hand: 0.5, cut: 1, whip: wh, id: 'clue' + n };
@@ -323,7 +326,7 @@ export function makeFilm(canvas, opt) {
     for (const a of A) {
       const s0 = seats[a.seat], lv = m.k === 'leave' && m.seat === a.seat ? Math.max(0, t - m.at - 0.15) : 0, far = 1 + (ease(lv / 1.7) * 1.9 + ease(lv / 0.3) * 0.45) / Rs; a.root.visible = !F.gone.has(a.seat) && lv < 1.75;   /* gone just before OUT comes down on the empty place (impostor-cine.js: 1.9 s) */
       if (room.exit && lv) { const e = s0.x < 0 ? -1 : 1, b = 1 + ease(lv / 0.35) * 0.5 / Rs; a.root.position.set(s0.x * b + e * ease(lv / 1.75) * 4.6, 0, s0.z * b); a.root.rotation.y = lerp(s0.ry, e > 0 ? (s0.ry > Math.PI ? TAU : 0) : Math.PI, ease(lv / 0.5)); } // a step back, then along the path, behind the others
-      else { a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; } if (!a.root.visible) continue; // hops away from the table, back to the room
+      else { a.root.position.set(s0.x * far, 0, s0.z * far); a.root.rotation.y = s0.ry + ease(lv / 0.5) * Math.PI; } if (!a.root.visible) { a.card.visible = slips[a.seat].g.visible = slips[a.seat].p.visible = false; continue; }   /* their card and their slip go with them */  // hops away from the table, back to the room
       if (lv) a.root.position.y = 0.24 * ease(lv / 0.12) * (1 - ease((lv - 0.9) / 0.35)); // up off the stool first, so no tail is dragged through it
       a.pose(act(a.seat, t), t); cardAt(a, t); slipAt(a, t); if (lv) { a.card.visible = false; slips[a.seat].g.visible = false; }
     }

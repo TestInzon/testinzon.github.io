@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.510.0] — 2026-12-27 AEDT — Whoever was sent away is gone from the next scene at once
+
+- 🐛 In Impostor's film a player who had just walked off sat at the table again
+  when the next scene began, until the room sent its next word. Who sits there is
+  now asked before every single picture.
+- 🚪 Whoever leaves a round is gone from the table at once, whatever they were.
+- 📱 On a phone the round and its categories were cut by the black bar at the top
+  of the card scene: the tip in the lower bar had pushed the words up. Every
+  scene now lies between the bars, however high they are.
+- 🎬 Fast mode with two impostors ends on the last scene, not on one face.
+- 🤫 The last vote: nobody is marked OUT, and no seat is empty, before it is told.
+- 🧪 tests/goes.mjs looks at every picture from the first one of each scene on, and
+  at the other two games: whoever leaves is nowhere in the round or the result.
+
 ## ✨ [2.509.0] — 2026-12-26 AEDT — In Impostor you can chat all round
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on when people can write: "Can chat in all of those. As some people are playing online and we don't want to remove the chance to talk with the lobby". **Files:** impostor.html, app-common.js, impostor-ui.css, handbook-book.js, tests/check-v2-chatbox.js, tests/chat-button.mjs. No Firebase change.

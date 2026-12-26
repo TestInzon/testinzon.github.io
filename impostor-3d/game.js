@@ -108,7 +108,7 @@ async function build(w) {
     if (!keep) { keep = window.TPGL.renderer('film', mod.rendererFor); cv = keep.domElement; if (!cv.dataset.film) { cv.dataset.film = 1; cv.addEventListener('webglcontextlost', gone3d); } holder.firstChild.replaceChildren(cv); }
     const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast; reseat();
     F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
-    have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; sound();
+    have = key; greet(impState.room); F.setMarks(marks); texts(impState.room); size(); warm = 0; drawn = ''; sound();
     const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { fault('the chip is slow to get ready'); return; } f.warm(); f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
     warm = 0; covered(); size(); draw(performance.now(), true); ranAt = performance.now(); run();
   } catch (e) { fault(e); }
@@ -176,9 +176,9 @@ function tick(ts) {
 }
 function draw(ts, first) {
   if (F.cold) return;
-  const t = now(), a = performance.now();
+  const t = now(), a = performance.now(), empty = out(t);
   if (level === STILLS && !first) { // one picture a shot, and one more when something has just happened
-    const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) { drew = a; return; } drawn = id;
+    const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap + ':' + empty; if (id === drawn) { drew = a; return; } drawn = id;
   }
   const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
   try { F.show(t, { still: still() || level === STILLS }); words(t); } catch (e) { fault(e); return; } drew = a; stuck = 0;
@@ -221,7 +221,7 @@ function lobby(room) {
   dom(); if (level < 0) return; if (roundKey) { roundKey = dayKey = ''; marks = []; if (flat && !weak) { flat = false; slips = 0; } }
   document.documentElement.classList.add('i3'); home(true); win.hidden = false; const ids = impPlayerOrder(room), v = ((room.imp || {}).placeVotes || {})[impState.playerId] || mine;
   if (v) mine = v; const lead = countPlaces((room.imp || {}).placeVotes, inRoom(room)), best = PLACES.slice().sort((a, b) => lead[b].length - lead[a].length)[0], place = PLACES.includes(v) ? v : best;
-  if (!marks.length || marks[0].k !== 'lobby') { marks = [{ k: 'lobby', at: Math.min(0, now()) }]; if (F) { F.gone.clear(); F.setMarks(marks); } }
+  if (!marks.length || marks[0].k !== 'lobby') { marks = [{ k: 'lobby', at: Math.min(0, now()) }]; if (F) F.setMarks(marks); }
   if (met && met.code === impState.code) { const n = ids.filter(p => !met.ids.includes(p) && p !== impState.playerId).pop(); if (n) comer = n; } met = { code: impState.code, ids };
   picture(place); drawVotes(room); wish({ place, cast: castOf(room, ids), fast: false }, have.split('|')[0] === place ? 700 : 60);
 }
@@ -234,10 +234,22 @@ function covered() { if (!F || !want || have.split('|')[0] !== want.place) holde
 function picture(place) { const i = win.querySelector('.i3-still'), u = thumb(place); if (!i.src.endsWith(u)) i.src = u; covered(); plate.textContent = T('imp3d.' + place); }
 const text = (room, pid) => { const c = (((room || {}).imp || {}).clues || {})[pid] || {}; return c.text ? impClueText(c) : ''; };
 function texts(room) { if (!F || !room) return; for (const m of marks) if (m.k === 'clue' && m.pid) { const x = text(room, m.pid); if (x) F.write(m.seat, x); } }
-/* the vote is settled in the room before it is told on the screen: whoever it sent out keeps their seat through the count, the clash and the turned card, until they walk off */
+/* ---------- who sits at the table ----------
+   Asked anew before every single picture (draw), of the moment that is on, so no scene can begin with somebody who isn't there
+   any more. It used to be asked only when the room sent something: whoever had just walked off sat there again until then
+   (the owner, 26 December 2026: "they are there for about a second still"; tests/goes.mjs looks at every picture).
+     - whoever a moment is about is in it: their clue, the turned card, the walk away from the table
+     - the vote is settled in the room before it is told on the screen: whoever it sent out keeps their seat through the count,
+       the clash and the turned card, until they walk off
+     - from the last scene on everybody who was sent out is back; whoever left the game is not */
 const VOTED = ['choose', 'count', 'tie', 'accused', 'reveal'];
-const stays = (imp, pid, k) => (imp.last || {}).accusedId === pid && !['reveal', 'debate', 'vote'].includes(imp.phase) && VOTED.includes(k);
-function out(room) { if (!F || !room) return; F.gone.clear(); const imp = room.imp || {}; if (imp.phase === 'results') return; const o = imp.out || {}, k = (marks.filter(m => m.at <= now()).pop() || {}).k; cast.forEach((x, i) => { if (o[x.pid] && !stays(imp, x.pid, k) && !marks.some(m => m.k === 'leave' && m.seat === i && now() - m.at < 3.4)) F.gone.add(i); }); }
+const untold = (imp, pid) => ((imp.out || {})[pid] || {}).day === (imp.day || 1) || ((imp.last || {}).accusedId === pid && (imp.last || {}).day === (imp.day || 1) - 1 && ['night', 'clues'].includes(imp.phase));
+function absent(room, t) {
+  const l = []; if (!room || room.status === 'lobby') return l; const imp = room.imp || {}, o = imp.out || {}, been = marks.filter(m => m.at <= t), m = been[been.length - 1] || {}, end = been.some(x => x.k === 'hunt' || x.k === 'after');
+  cast.forEach((x, i) => { const left = !(room.players || {})[x.pid]; if ((!left && !o[x.pid]) || m.seat === i || (m.tied || []).includes(i)) return; if (left || !(end || (VOTED.includes(m.k) && !(o[x.pid].left) && untold(imp, x.pid)))) l.push(i); });
+  return l;
+}
+function out(t) { const l = absent(impState.room, t); F.gone.clear(); l.forEach(i => F.gone.add(i)); return l.join(); }
 const lights = { clues: 1, reveal: 0.9, debate: 0.45, vote: 0 }; // a day passes: morning when they write, evening when they talk, night when they vote
 const light = (room, k) => impCinematic(room) ? { day: lights[k] } : {};
 function playing(room, fresh) {
@@ -248,11 +260,11 @@ function playing(room, fresh) {
     cast = w.cast; picture(w.place); const t = now();
     if (fresh) { const o = opening(p.tied, w.fast); marks = [{ k: 'open', at: t + o.clash, sky: w.fast ? 0.7 : 1.8 }, { k: 'deal', at: t + o.wait }]; }
     else marks = [{ k: 'deal', at: t - 60 }, ...joined(room, t)];
-    if (F) { F.gone.clear(); F.setMarks(marks); } wish(w, fresh ? 40 : 0);
+    if (F) F.setMarks(marks); wish(w, fresh ? 40 : 0);
   }
-  if (phase === 'clues' && !marks.some(m => m.k === 'write' || m.k === 'silenced' || m.k === 'wake')) { const d = marks.find(m => m.k === 'deal'); push({ k: 'write', at: Math.max(now() + 0.05, d ? d.at + 5.5 : 0) }); } // fast mode writes straight after the cards
+  if (phase === 'clues' && !marks.some(m => m.k === 'write' || m.k === 'silenced' || m.k === 'wake' || VOTED.includes(m.k))) { const d = marks.find(m => m.k === 'deal'); push({ k: 'write', at: Math.max(now() + 0.05, d ? d.at + 5.5 : 0) }); } // fast mode writes straight after the cards
   if (phase === 'results' && (imp.result || {}).voided && !marks.some(m => m.k === 'after')) push(end(room, now()));
-  texts(room); out(room);
+  texts(room);
 }
 function opening(tied, fast) { const clash = tied && !still() ? 2.3 : 0; return { clash, wait: clash + (fast ? 1.4 : 3.4) }; }
 /* somebody who joins or refreshes in the middle lands where the others are */
@@ -268,15 +280,16 @@ function joined(room, t) {
 }
 function end(room, at) { const r = (room.imp || {}).result || {}; if (r.voided) return { k: 'after', at, win: 'none' }; const town = r.caught && !r.stealSuccess; return { k: 'after', at, win: town ? 'town' : 'wolf', wolf: impImpostorIds(r).map(seat), ...(town ? {} : { day: 0 }) }; }
 
+let lastFace = 0;
 const ON = {
   deal() {}, // playing() has opened the round
   night(d) { cut(now()); if (F) F.setMarks(marks); push({ k: 'sleep', at: now(), day: 0 }); },
   morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2 }); },   // its sound is the page's own, on the beat of the stamp, so a room hears one (v2.471.0)
   'morning-quiet'() { push({ k: 'wake', at: now(), day: 1, dawn: 2 }); },
-  clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal' || m.k === 'silenced' && now() - m.at < 30); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); out(r); },
+  clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal' || m.k === 'silenced' && now() - m.at < 30); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); },
   clue(d) { const r = impState.room, s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'write' && m.at <= now())) { marks = marks.filter(m => m.k !== 'write'); marks.push({ k: 'write', at: now() - 0.5 }); } push({ k: 'clue', at: now(), seat: s, pid: d.pid, n: d.n, total: d.total, ...light(r, 'reveal') }); texts(r); play('whip', 0.35); },
   debate() { push({ k: 'debate', at: now(), ...light(impState.room, 'debate'), dawn: 6 }); },
-  vote() { push({ k: 'choose', at: now(), ...light(impState.room, 'vote'), dawn: 6 }); },
+  vote() { cut(now()); push({ k: 'choose', at: now(), ...light(impState.room, 'vote'), dawn: 6 }); },
   'vote-last'() { ON.vote(); },
   count(d) { const v = {}; for (const pid in d.votes || {}) { const a = seat(pid), b = seat(d.votes[pid]); if (a >= 0 && b >= 0) v[a] = b; } push({ k: 'count', at: now(), votes: v, day: 0 }); play('whip', 0.35); Object.keys(v).forEach((_, i) => setTimeout(() => play('string', 0.35), 600 + i * 120)); },
   tie(d) { const s = d.pids.map(seat); if (s.some(x => x < 0)) return; push({ k: 'tie', at: now(), tied: s, win: d.pids.indexOf(d.pick), pids: d.pids, seed: hash(roundKey + d.day) % 97, speed: 3.7 / Math.max(1.2, (d.ms || 3700) / 1000) }); },
@@ -284,8 +297,9 @@ const ON = {
   hunt() { cut(now()); push({ k: 'hunt', at: now() }); },
   'was-impostor'(d) { turned(d.pid, true); },
   'was-innocent'(d) { turned(d.pid, false); },
-  unmasked(d) { d.pids.forEach((p, i) => { if (i) setTimeout(() => turned(p, true), i * 1300); else turned(p, true); }); },
-  'impostors-win'(d) { if (d.pid) turned(d.pid, true); setTimeout(() => finish(), d.pid ? 2600 : 400); },
+  // one face after the other, and only then the last scene: in Fast mode it began before the second face, which then stayed on to the end
+  unmasked(d) { const gap = want.fast ? 800 : 1300; lastFace = now() + (d.pids.length - 1) * gap / 1000; d.pids.forEach((p, i) => { if (i) setTimeout(() => turned(p, true), i * gap); else turned(p, true); }); },
+  'impostors-win'(d) { if (d.pid) turned(d.pid, true); setTimeout(() => finish(), d.pid ? 2600 : Math.max(400, (lastFace + 1.1 - now()) * 1000)); },
   out(d) { const s = seat(d.pid); if (s >= 0) push({ k: 'leave', at: now(), seat: s }); },
   guess() { const r = (impState.room.imp || {}).result || {}, s = seat(r.accusedId); if (s >= 0) push({ k: 'guess', at: now(), seat: s }); },
   'innocents-win'() { finish(); },
