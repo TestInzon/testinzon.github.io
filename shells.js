@@ -12,13 +12,16 @@
        worn   { koala: { col: "sky" } }, ride: "glider"   what is on now
        gift   { n, k, at, a, x }    step, day, when, how many, doubled
        rev    { n, d, nx, w, u }    review days in a row; next day with reviews; rests used
-       day    { k, solo, tog, verse, rv, p, done }   today's counts (rv: verses reviewed)
+       day    { k, solo, tog, tg, verse, rv, p, done, alone }   today's counts (rv: verses reviewed; tg: shells of rounds
+                together; alone: which verses the paid rounds alone were on)
        wk     { k, f }              friends met this week
        week   { <day>: 1 opened | 2 reviewed }   the row on Home
        v      { "20": bits }        verses that have paid;  ch, ach: the same
        keys   the last rounds paid (a refresh never pays twice);  owe: over the day's limit, comes tomorrow
    · Everything that decides a number is in core below, without a page or a
      clock of its own: tests/check-v22790.js runs it, and the plan's prices.
+   · v2.405.0, the owner: "when users retry a round they can't keep racking up shells". Alone, the same verses pay once
+     a day, in whatever game, version or settings: fresh() below. A try too low to be paid can still be made good.
    · Winning pays nothing extra. Bots are nobody. No shells for an open page.
    · v2.296.0, the owner: more shells for each the more people finish a round
      together, Reviews by how many verses are in them, Origin only for a whole
@@ -153,6 +156,21 @@
     day = dayOf(h, day);
     return n > 0 ? versesWorth(d.k === day ? d.rv : 0, n) + (rev.d === day ? 0 : Math.min(streakAfter(rev, day).n, P.streak)) : 0;
   }
+  // The verses of a round, "5:3" each, as bits by chapter: { "5": 4 }
+  function bitsOf(keys){
+    var o = {};
+    (keys || []).forEach(function(k){ var m = /^(\d+):(\d+)$/.exec(k), b; if (!m || +m[2] > 50) return; b = Math.pow(2, +m[2] - 1); if (!hasBit(o[m[1]], b)) o[m[1]] = num(o[m[1]]) + b; });
+    return o;
+  }
+  function hasBit(bits, bit){ return Math.floor(num(bits) / bit) % 2 === 1; }
+  /* Was a round alone on something new today? At least half of its verses must not have been paid for yet. So the same
+     verses again pay nothing, nor a part of them, nor the same with a few more; learning on, verse after verse, does. */
+  function newToday(d, bits){
+    var all = 0, old = 0, paid = list(d.alone);
+    Object.keys(bits).forEach(function(c){ for (var i = 0; i < 50; i++){ var bit = Math.pow(2, i); if (!hasBit(bits[c], bit)) continue; all++; if (paid.some(function(p){ return hasBit(p[c], bit); })) old++; } });
+    return !all || old * 2 <= all;
+  }
+  function list(v){ return (Array.isArray(v) ? v : Object.keys(v || {}).map(function(k){ return v[k]; })).filter(Boolean); }
   function togPays(others){ return P.tog[Math.min(others, P.tog.length) - 1]; }
   function mark(h, day, bit){
     var w = h.week = h.week || {};
@@ -177,15 +195,16 @@
       h.keys = Array.isArray(h.keys) ? h.keys : [];
       if (!ev.key || h.keys.indexOf(ev.key) >= 0) return null;
       h.keys = h.keys.concat(ev.key).slice(-20);
-      finished = true;
-      var people = (ev.people || []).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
-      if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = "low";
+      finished = num(ev.words) >= P.words || num(ev.pct) >= P.pct;      // v2.405.0: a round given up after a word or two is none
+      var bits = bitsOf(ev.verses), people = (ev.people || []).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
+      if (!people.length && !newToday(d, bits)) note = "";      // the same verses once more: not a word about shells
+      else if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = "low";
       else if (people.length){
         var pair = people.length === 1 ? String(people[0]).replace(/[.#$\/\[\]]/g, "") : "";
         if (num(d.tog) >= P.togDay) note = "togDay";
         else if (pair && num((d.p || {})[pair]) >= P.samePair) note = "pair";
         else {
-          d.tog = num(d.tog) + 1;
+          d.tog = num(d.tog) + 1; d.tg = num(d.tg) + togPays(people.length);
           if (pair){ d.p = d.p || {}; d.p[pair] = num(d.p[pair]) + 1; }
           add("together", togPays(people.length), { people: people.length + 1 });
         }
@@ -199,7 +218,7 @@
         });
       }
       else if (num(d.solo) >= P.soloDay) note = "soloDay";
-      else { d.solo = num(d.solo) + 1; add("solo", P.solo); }
+      else { d.solo = num(d.solo) + 1; if (Object.keys(bits).length) d.alone = list(d.alone).concat(bits); add("solo", P.solo); }
     }
     else if (ev.type === "verses"){
       var fresh = 0;
@@ -289,15 +308,22 @@
     h.keys = h.keys.concat(key).slice(-20);
     if (num(gg.k) && !ahead(gg.k, c.day)){
       if (num(gg.k) === num(mine.k)) n -= num(gg.a) * (gg.x ? 2 : 1);
-      else if (num(gg.k) > num(mine.k)) h.gift = Object.assign({ n: giftStep(mine, gg.k), k: gg.k, at: c.stamp, a: num(gg.a) }, gg.x ? { x: 1 } : {});
+      else if (num(gg.k) > num(mine.k) && c.now - num(mine.at) < GIFT_GAP) n -= num(gg.a) * (gg.x ? 2 : 1);      // the account's own comes in a few hours
+      else if (num(gg.k) > num(mine.k)) h.gift = Object.assign({ n: giftStep(mine, gg.k), k: gg.k, at: c.stamp, a: P.gift[giftStep(mine, gg.k)] }, gg.x ? { x: 1 } : {});
     }
     h.v = h.v || {};
     Object.keys(g.v || {}).forEach(function(k){
       for (var i = 0; i < 40; i++){ var bit = Math.pow(2, i), has = Math.floor(num(h.v[k]) / bit) % 2 === 1; if (Math.floor(num(g.v[k]) / bit) % 2 !== 1) continue; if (has) n -= P.verse; else h.v[k] = num(h.v[k]) + bit; }
     });
     var top = function(x){ return Math.min(P.reviewMax, P.review * x); };
-    n -= P.solo * Math.max(0, num(d.solo) + num(gd.solo) - P.soloDay) + top(num(d.rv)) + top(num(gd.rv)) - top(num(d.rv) + num(gd.rv));
-    ["solo", "tog", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
+    n -= top(num(d.rv)) + top(num(gd.rv)) - top(num(d.rv) + num(gd.rv));
+    // Rounds the account had been paid for, or was not going to be paid for any more (v2.405.0: the ones together too)
+    var alone = num(gd.solo), left = Math.max(0, P.soloDay - num(d.solo)), good = 0, tog = num(gd.tog);
+    list(gd.alone).forEach(function(b){ alone--; if (good < left && newToday(d, b)){ good++; d.alone = list(d.alone).concat(b); } });
+    n -= P.solo * (num(gd.solo) - good - Math.min(Math.max(0, alone), left - good));
+    if (tog) n -= Math.ceil(num(gd.tg || tog * P.tog[0]) * Math.max(0, Math.min(tog, num(d.tog) + tog - P.togDay)) / tog);
+    Object.keys(gd.p || {}).forEach(function(k){ d.p = d.p || {}; d.p[k] = num(d.p[k]) + num(gd.p[k]); });
+    ["solo", "tog", "tg", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
     if (gd.done) d.done = 1;
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
@@ -381,7 +407,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -465,7 +491,7 @@
     // How shells work. No figure is written here: {tog1} and the rest are P's own (NUM)
     h1: { en: "Finish a round together", ko: "함께 라운드 끝내기" }, h1n: { en: "{tog1} each with one other person, {tog2} with two, {tog3} with three, {tog4} with four or more", ko: "나 말고 한 명이면 {tog1}개씩, 두 명 {tog2}개, 세 명 {tog3}개, 네 명부터 {tog4}개" },
     h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "{friend} more, for up to {friendWeek} friends", ko: "{friend}개 더, 친구 {friendWeek}명까지" },
-    h4: { en: "Finish a round alone", ko: "혼자 라운드 끝내기" }, h4n: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
+    h4: { en: "Finish a round alone", ko: "혼자 라운드 끝내기" }, h4n: { en: "{solo}, up to {soloDay} times a day. The same verses count once a day", ko: "{solo}개, 하루 {soloDay}번까지. 같은 구절은 하루 한 번만" },
     h2: { en: "Do today's Reviews", ko: "오늘의 복습 하기" }, h2n: { en: "{review} a verse, up to {reviewMax}. Finish them days in a row for up to {streak} more", ko: "구절마다 {review}개, {reviewMax}개까지. 여러 날 이어서 다 끝내면 {streak}개까지 더" },
     h3: { en: "Get a new verse all right in a game, every word hidden", ko: "게임에서 모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "{verse} a verse", ko: "구절마다 {verse}개" },
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
@@ -513,7 +539,29 @@
     var idn = r.identity ? r.identity() : null;
     return { uid: r.user ? r.user.uid : !r._authResolved && boot.account ? boot.account.uid || "" : "", db: r._db, guest: !r.user && r._authResolved !== false && !!(idn && idn.guest), now: r.serverNow && r.serverNow(), friends: Object.keys(r.friends || {}), avatarId: (idn || {}).avatarId, look: (idn || {}).look };
   }
-  function clock(){ var p = who(), now = (p && p.now) || Date.now(); return { now: now, day: dayNo(now, new Date(now).getTimezoneOffset()) }; }
+  function clock(){ var p = who(), now = sure(p) ? p.now : webNow(); return { now: now, day: dayNo(now, new Date(now).getTimezoneOffset()) }; }
+  /* v2.405.0: the time where no line to the database tells it (a guest, or a full site) is the web server's, from the head
+     of this very page, or a device set a day ahead would open the next day's gift and rounds. Less than a quarter of an
+     hour off is the device's own. In between it is counted by the page's stopwatch, which no setting moves; when the two
+     drift apart (the clock was set, or the device slept) it is asked for again. */
+  var web = null, webAt = -1e9, webTries = 0;
+  function watch(){ return root.performance ? performance.now() : 0; }
+  function sure(p){ var r = R(); return !!p && !!p.now && (own ? p.sure !== false : !!r && typeof r._serverOffsetMs === "number"); }
+  function webNow(){
+    if (!web) return Date.now();
+    var now = web.t + watch() - web.w;
+    if (Math.abs(Date.now() - now - web.off) > 60000) askTime();
+    return Math.abs(Date.now() - now) < 900000 ? Date.now() : now;
+  }
+  function askTime(){
+    if (!root.fetch){ webTries = 9; return; }
+    if (watch() - webAt < 5000) return; webAt = watch();
+    fetch(root.location.pathname, { method: "HEAD", cache: "no-store" }).then(function(r){
+      var t = Date.parse(r.headers.get("date") || "") + 1000 * (Number(r.headers.get("age")) || 0);
+      if (t > 0){ web = { t: t, w: watch(), off: Date.now() - t }; tell(); } else webTries = 9;
+    }).catch(function(){ webTries++; });
+  }
+  function timed(p){ if (sure(p) || web || webTries > 1) return true; askTime(); return webTries > 1; }      // a line that is down a while: the device's own clock, so nobody waits for ever
   function tell(){ cbs.forEach(function(f){ try { f(house); } catch(e){} }); paintGift(); }
   function mine(){   // what is known now, first from this device
     var p = who(); if (!p) return house || {};
@@ -883,8 +931,9 @@
   function come(){
     clearTimeout(comeT); if (taking) return;
     var p = who(), some = !!(p && (p.uid || p.guest)), h = mine();
+    if (p && p.guest) timed(p);
     if (some && heard && !giftNow(h, clock()).open){ tries = 0; return; }      // here already, or not yet open: newDay looks again
-    if (!some || !canCome() || Date.now() - triedAt < 20000){ if (some || ++tries < 60) comeT = setTimeout(come, 1000); return; }
+    if (!some || !canCome() || !timed(p) || Date.now() - triedAt < 20000){ if (some || ++tries < 60) comeT = setTimeout(come, 1000); return; }
     taking = true; triedAt = Date.now(); if (atHome() && !still()) held = [];
     run({ type: "gift" }).then(function(r){
       taking = false;
@@ -916,7 +965,9 @@
     house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return !!((mine().owned || {})[item]); },
     guest: function(){ var p = who(); return !!(p && !p.uid && p.guest); },
     onChange: function(f){ cbs.push(f); },
-    // o: { key, people, pct, words }  people: the other real people's ids
+    // o: { key, people, pct, words, verses }  people: the other real people who took part (company, below); verses: "5:3" each
+    // what somebody must have got right to be company: as much as it takes to be paid oneself, so a page left idle is nobody
+    company: P.words,
     round: function(o){
       if (line && Date.now() - line.at > 600000) line = null;   // what its verses gave a moment ago stays on the line
       var p = who() || {};

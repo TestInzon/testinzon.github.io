@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.404.0"></script>
-<link rel="stylesheet" href="press.css?v=2.404.0">
-<script src="press.js?v=2.404.0"></script>
-<script src="soft.js?v=2.404.0" defer></script>
+<script src="keyboard.js?v=2.405.0"></script>
+<link rel="stylesheet" href="press.css?v=2.405.0">
+<script src="press.js?v=2.405.0"></script>
+<script src="soft.js?v=2.405.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -1990,35 +1990,35 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.404.0">
-<script src="grand.js?v=2.404.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.404.0">
-<link rel="stylesheet" href="icons.css?v=2.404.0">
-<script src="icons.js?v=2.404.0"></script>
-<script src="ach-toast.js?v=2.404.0"></script>
-<script src="nav-groups.js?v=2.404.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.405.0">
+<script src="grand.js?v=2.405.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.405.0">
+<link rel="stylesheet" href="icons.css?v=2.405.0">
+<script src="icons.js?v=2.405.0"></script>
+<script src="ach-toast.js?v=2.405.0"></script>
+<script src="nav-groups.js?v=2.405.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.404.0">
-<link rel="stylesheet" href="status.css?v=2.404.0">
-<link rel="stylesheet" href="selector.css?v=2.404.0">
-<link rel="stylesheet" href="shells.css?v=2.404.0">
-<link rel="stylesheet" href="character.css?v=2.404.0">
-<link rel="stylesheet" href="bell.css?v=2.404.0">
-<link rel="stylesheet" href="motion.css?v=2.404.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.404.0">
-<script src="sfx.js?v=2.404.0"></script>
-<script src="plain.js?v=2.404.0"></script>
-<script src="conn.js?v=2.404.0"></script>
-<script src="leave-seat.js?v=2.404.0"></script>
-<script src="tally.js?v=2.404.0"></script>
-<script src="fresh.js?v=2.404.0"></script>
-<script src="shells.js?v=2.404.0"></script>
-<script src="character.js?v=2.404.0"></script>
-<script src="bell.js?v=2.404.0"></script>
-<script src="status.js?v=2.404.0"></script>
-<script src="liquid-glass.js?v=2.404.0" defer></script>
-<script src="homescreen.js?v=2.404.0"></script>
-<script src="visits.js?v=2.404.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.405.0">
+<link rel="stylesheet" href="status.css?v=2.405.0">
+<link rel="stylesheet" href="selector.css?v=2.405.0">
+<link rel="stylesheet" href="shells.css?v=2.405.0">
+<link rel="stylesheet" href="character.css?v=2.405.0">
+<link rel="stylesheet" href="bell.css?v=2.405.0">
+<link rel="stylesheet" href="motion.css?v=2.405.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.405.0">
+<script src="sfx.js?v=2.405.0"></script>
+<script src="plain.js?v=2.405.0"></script>
+<script src="conn.js?v=2.405.0"></script>
+<script src="leave-seat.js?v=2.405.0"></script>
+<script src="tally.js?v=2.405.0"></script>
+<script src="fresh.js?v=2.405.0"></script>
+<script src="shells.js?v=2.405.0"></script>
+<script src="character.js?v=2.405.0"></script>
+<script src="bell.js?v=2.405.0"></script>
+<script src="status.js?v=2.405.0"></script>
+<script src="liquid-glass.js?v=2.405.0" defer></script>
+<script src="homescreen.js?v=2.405.0"></script>
+<script src="visits.js?v=2.405.0" async></script>
 </head>
 <body class="grand">
 
@@ -4395,7 +4395,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.404.0"></script>
+<script src="safe.js?v=2.405.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -4882,7 +4882,7 @@ init();
   /* v2.279.0: shells (shells.js) ask here who this is; a whole chapter hidden and
      revealed earns some, and a small line says so (v2.296.0: nothing else here does) */
   var tpHouseRef = null, tpHouseCb = null;
-  if (window.TPShells) TPShells.use(function(){ return uid ? { uid: uid, db: tpDB(), now: Date.now() + (tpFo && tpFo.offset || 0), friends: [], avatarId: (chipIdentity || {}).avatarId } : null; });
+  if (window.TPShells) TPShells.use(function(){ return uid ? { uid: uid, db: tpDB(), now: Date.now() + (tpFo && tpFo.offset || 0), sure: !!(tpFo && tpFo.told), friends: [], avatarId: (chipIdentity || {}).avatarId } : null; });
   var tpProgress = { chapters: {}, blackout: {} };
   var tpRecited = {}, tpRecitedRef = null, tpRecitedCb = null;   /* v2.190.0: verses recited with every word right */
   var tpProgressRef = null, tpProgressCb = null, tpProgressLoaded = false;
@@ -5366,7 +5366,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0"; muted = localStorage.getItem("rrgMusicMuted") === "1";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.404.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.405.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));
@@ -6710,7 +6710,7 @@ init();
     tpFoDetach();
     tpFo.uid = uid;
     var db = tpDB();
-    try { db.ref(".info/serverTimeOffset").once("value").then(function(s){ var v = s.val(); if (typeof v === "number") tpFo.offset = v; }).catch(function(){}); } catch(e){}
+    try { db.ref(".info/serverTimeOffset").once("value").then(function(s){ var v = s.val(); if (typeof v === "number"){ tpFo.offset = v; tpFo.told = true; } }).catch(function(){}); } catch(e){}
     tpFo.friendsRef = db.ref("users/" + uid + "/friends");
     tpFo.friendsCb = function(snap){
       var fr = snap.val() || {};

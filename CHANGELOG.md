@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.405.0] — 2026-12-26 AEDT — No more shells for the same verses again
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "ensure that when users retry a round they can't keep racking up shells (Working against abuse of the system)". **Files:** shells.js, fast-victorious.html, stamp.html, impostor.html, origin.html, tests/check-v24050.js, tests/check-v21180.js, tests/check-v22790.js, tests/check-v23990.js. No Firebase change.
+
+- **Alone, the same verses pay once a day.** It holds for Retry this round, Retry from beginning, the next round of a match on the same verses, leaving and choosing them again, another translation or language, the other game, bots, a refresh and a second device. A round counts as new when at least half of its verses haven't been paid for that day, so learning on, verse after verse, pays; a part of a passage, or the same with a few more, doesn't. Still five shells, still three times a day.
+- **A first try too low can be made good**, once. The end of a retry says nothing about shells: no zero, and no "get 60% right" that wouldn't be true.
+- **Company has to take part.** Somebody else in the room counts from five right words, as much as it takes to be paid oneself (one word was enough), and in Impostor with a clue or a vote (a page left idle in a seat counted).
+- **A round given up after a word or two** no longer doubles the day's gift. A few words right, or most of a tiny round, still do.
+- **A guest's clock.** With no line to the database, the time comes from the web server, not from the device, so setting the clock ahead opens no new day. A page whose own clock is wrong gets the right day too.
+- **A guest's day and the account's are one day:** what a guest brings along no longer counts on top of the account's own rounds, together or alone.
+- "How shells work" says it, in English and Korean. Rounds together, Reviews, new verses, chapters, achievements and the day's gift pay as before.
+- Played as a cheater on a private copy, before and after: ten retries of a verse gave 15 shells, now 5; a guest with the clock set three days ahead got three more days, now none.
+
 ## 🚀 [2.404.0] — 2026-12-26 AEDT — Two explanations move into a hold or a hover
 
 - **Asked by:** the owner, 26 Dec 2026, on the line above Next round and the long

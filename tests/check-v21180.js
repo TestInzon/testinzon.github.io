@@ -176,7 +176,7 @@ check("the study plan's screens say so, and a plan without a whole chapter isn't
 check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
 
 // ── 1d. Impostor: rounds judged by the page's own code (v2.132.0) ──
-const IMP = vm.createContext({}); vm.runInContext((imp.match(/^const IMP_ROUNDS_GOAL.*$/m) || [""])[0] + ["impTallyVotes", "impRoundFacts", "impRoundEarns", "impStoreMerge", "impStoreEarns"].map(n => fn(imp, n)).join("\n"), IMP);
+const IMP = vm.createContext({}); vm.runInContext((imp.match(/^const IMP_ROUNDS_GOAL.*$/m) || [""])[0] + ["impTallyVotes", "impTookPart", "impRoundFacts", "impRoundEarns", "impStoreMerge", "impStoreEarns"].map(n => fn(imp, n)).join("\n"), IMP);
 const SEATS = ["me", "a", "b", "c"], people = { me: {}, a: {}, b: {}, c: { isBot: true } };
 // o: who the impostor was, who voted for whom, who gave no clue, how it ended
 function impRoom(o){

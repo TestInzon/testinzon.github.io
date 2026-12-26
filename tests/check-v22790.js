@@ -78,7 +78,7 @@ const og = read("origin.html"); check("Origin: a whole chapter hidden and reveal
 check("a line of its own for each vehicle", Object.keys(C.RIDES).concat("car").every(k => W.some(m => m[1] === k + "P")) && new Set(W.filter(m => /P$/.test(m[1])).map(m => m[2])).size === W.filter(m => /P$/.test(m[1])).length);
 ["home.html", "profile.html", "settings.html", "friends.html", "account.html", "review.html", "house.html", "fast-victorious.html", "stamp.html", "impostor.html", "origin.html"].forEach(f => { const h = read(f), a = h.indexOf('src="shells.js?'), b = h.indexOf('src="app-common.js?'); check(f + ": shells.js first, and its sheet", a > 0 && (b < 0 || a < b) && /href="shells\.css\?/.test(h)); });
 check("the way in: the menu (Origin's too), the window at the top right, the bell, the profile", !/shellsPanel|data-shells-day/.test(read("home.html")) && /item\("house\.html"/.test(app) && /class="sb-item" href="house\.html"/.test(read("origin.html")) && /data-shells-day="door"/.test(read("bell.js")) && /house\.html/.test(read("profile.html")) && /href="house\.html"/.test(app));
-check("bots are never company", /!ps\[id\]\.isBot/.test(read("fast-victorious.html")) && /isBot\); \}\) \}\)|isBot; \}\) \}\)/.test(read("impostor.html")));
+check("bots are never company", /!ps\[id\]\.isBot/.test(read("fast-victorious.html")) && /people: impSeatedIds\(room\)\.filter\([^\n]*isBot/.test(read("impostor.html")));
 // 8. The one pop-up
 check("once for the account, never over a round", /if \(!first \|\| \(house \|\| \{\}\)\.told\)/.test(sh) && /if \(busy\(\) \|\| windowOpen\(\)\)/.test(sh) && /told = 1|told: 1/.test(sh));
 // v2.296.0: the eyes, free: every picture there, the same six everywhere, kept by the person and never by the house
