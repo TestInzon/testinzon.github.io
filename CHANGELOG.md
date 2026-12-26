@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.474.0] — 2026-12-26 AEDT — All seven tracks have depth: haze, drifting cloud shadows, tree shadows and a soft background
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("introduce blur, fog, and shadows to create depth. goes for all maps and scenes"). **Files:** race-air.js (new), race-world.js, race-road.js, race-works.js, race-fly.js, race3d.js, assets/tracks/*, tests/check-v24650-depth.js (new), tests/check-v22900.js. No Firebase change.
+
+- **Haze:** the farther the land, the more it takes the colour of the sky, warm colours first; thin mist lies in the valleys. Each place has its own air: clear at the sea, dusty in the Outback, misty in Blossom valley, violet over Night city.
+- **Shadows:** clouds drift over the land and darken it softly, by day. Trees and houses beside the track throw shadows in the preview and the flight, and everything that stands by the road has a soft dark spot at its foot, in the race too, so nothing seems to float.
+- **Blur:** in close views of the preview and the flight, what is behind the cars and the people grows soft, as in a film. Views of the whole map stay sharp.
+- **In the race** there is only a little haze and the clouds' shadows. Cars, names, the road ahead and the finish stay as clear as before, and nothing is blurred.
+- **Small and slow devices** go without the blur; a device that falls behind gives up the blur first. Nothing more is downloaded.
+- **The smooth camera:** every preview and flight passes the measure for jerks (tests/flights.mjs).
+- All pictures of the track choice are drawn anew.
+
 ## 🚀 [2.473.0] — 2026-12-26 AEDT — The big clock in every timed moment of all three games
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("timer needs to be dramatic and obvious! Not just in voting time but usually everywhere"). **Files:** timer.js, timer.css, impostor.html, impostor-cine.js, fast-victorious.html, stamp.html, stamp-film.js, stamp-film.css, app-common.js (words), icons.js, app.css, late.css, tests/check-v2-timer.js, tests/timer.mjs, tests/check-v21010.js, tests/check-v2760.js, tests/check-v2500.js, tests/hidden.mjs. No Firebase change.

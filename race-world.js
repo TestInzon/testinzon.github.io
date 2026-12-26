@@ -15,6 +15,7 @@
      tufts(list, dark)  standing wheat that sways: [x, y, z, size, turn]
    Everything that moves is a function of the time it is given. */
 import { THREE, clamp, lerp } from './podium3d-kit.js?v=2';
+import { airy } from './race-air.js?v=2.474.0';
 
 const HERE = new URL('./assets/worlds/', import.meta.url).href, V = new URL(import.meta.url).search, SQUEEZED = typeof DecompressionStream === 'function';
 const read = name => window.TPWorldFile ? window.TPWorldFile(name) : fetch(HERE + name + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(name + ' ' + r.status)));
@@ -45,7 +46,7 @@ export function soil(o = {}) {
   m.onBeforeCompile = s => { s.uniforms.feel = { value: pic('ground.webp', { color: false, tile: true }).t }; s.uniforms.uT = clock;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGround;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(position, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE.replace('WIND', wind)).replace('#include <color_fragment>', '#include <color_fragment>\nvec3 bare = diffuseColor.rgb; float ice = smoothstep(0.60, 0.88, min(bare.r, bare.b)) * smoothstep(0.80, 0.94, bare.b / max(bare.g, 0.001)); diffuseColor.rgb = soilOf(bare, vGround) * mix(vec3(1.0), vec3(1.02, 1.06, 1.14), ice); totalEmissiveRadiance += vec3(0.10, 0.125, 0.16) * ice;'); };
-  m.customProgramCacheKey = () => 'soil' + (o.wind ? 'w' : ''); return m;
+  m.customProgramCacheKey = () => 'soil' + (o.wind ? 'w' : ''); return airy(m);
 }
 
 /* the things of kit.bin, each one light mesh with its shade baked into the colours */
@@ -64,8 +65,8 @@ function tuftGeo() { if (tuft) return tuft; const pos = [], uv = [], ix = []; fo
 function strawMat() { if (straw) return straw; straw = new THREE.MeshLambertMaterial({ map: pic('wheat.webp').t, alphaTest: 0.42, side: THREE.DoubleSide });
   straw.onBeforeCompile = s => { s.uniforms.uT = clock; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; varying float vWind;')
       .replace('#include <project_vertex>', 'vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); float gust = sin(uT * 1.5 + mvPosition.x * 0.31 + mvPosition.z * 0.19) * 0.6 + sin(uT * 2.9 + mvPosition.x * 0.83 - mvPosition.z * 0.6) * 0.25 + 0.35; vWind = gust; float up = uv.y * uv.y; mvPosition.x += up * gust * 0.2; mvPosition.z += up * gust * 0.07; mvPosition.y -= up * gust * gust * 0.05; mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWind;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= (0.5 + 0.62 * vMapUv.y) * (1.0 + 0.16 * vWind);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); };
-  return straw; }
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWind;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= (0.5 + 0.62 * vMapUv.y) * (1.0 + 0.16 * vWind);').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); }; straw.customProgramCacheKey = () => 'straw';
+  return airy(straw); }
 const D = new THREE.Object3D();
 export function tufts(list) { const m = new THREE.InstancedMesh(tuftGeo(), strawMat(), list.length); list.forEach((p, i) => { D.position.set(p[0], p[1], p[2]); D.rotation.set(0, p[4], 0); D.scale.setScalar(p[3]); D.updateMatrix(); m.setMatrixAt(i, D.matrix); }); m.computeBoundingSphere(); m.userData.shared = true; return m; }
 export const wind = t => { clock.value = t; };
@@ -78,7 +79,7 @@ export function water(o = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D feel; uniform float uT, run; uniform vec3 sky; varying vec2 vFlow; varying float vSteep; varying vec3 vGround;').replace('#include <color_fragment>', `#include <color_fragment>
       vec2 f = vFlow * vec2(0.11, 0.055); float r1 = texture2D(feel, f + vec2(0.02 * sin(uT * 0.7), -uT * run)).g, r2 = texture2D(feel, f * 1.7 + vec2(0.3, -uT * run * 1.45)).r, r = r1 * 0.6 + r2 * 0.4 - 0.5; vec3 eye = normalize(cameraPosition - vGround); float flat_ = pow(1.0 - clamp(abs(eye.y), 0.0, 1.0), 2.4);
       diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 + r * 1.1), sky, clamp(flat_ * 0.62 + smoothstep(0.17, 0.32, r) * 0.55, 0.0, 0.92)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.985, 1.0), vSteep * clamp(0.5 + r * 2.6, 0.0, 0.95));   /* where it is steep it runs white */ diffuseColor.a = clamp(diffuseColor.a + flat_ * 0.12 + vSteep * 0.1, 0.0, 1.0);`); };
-  m.customProgramCacheKey = () => 'water'; return m;
+  m.customProgramCacheKey = () => 'water'; return airy(m);
 }
 
 /* water a wheel deep over a road: clear, turquoise towards the middle, light dancing on the bed, a ragged rim of foam, wet ground beside it. half: to its edge, in metres; the sheet itself is wider */
@@ -92,7 +93,7 @@ export function ford(half) {
       float deep = smoothstep(0.0, 2.8, lap), in_ = smoothstep(-0.05, 0.08, lap), rim = smoothstep(-0.06, 0.05, lap) * (1.0 - smoothstep(0.1, 0.42, lap)); vec3 w = mix(vec3(0.62, 0.86, 0.8), diffuseColor.rgb, deep) * (1.0 + r * 0.7); w = mix(w, vec3(0.93, 1.0, 1.0), clamp(net * 0.34 * deep + low * 0.5, 0.0, 0.95));
       float a = mix(0.3, 0.66, deep) + net * 0.06 + low * 0.2, foam = rim * (0.62 + 0.38 * sin(f.y * 3.1 + q + v1)); w = mix(w, vec3(1.0), foam); a = max(a, foam);
       float damp = 0.34 * smoothstep(-1.9, -0.1, e); diffuseColor.rgb = mix(vec3(0.17, 0.1, 0.045), w, in_); diffuseColor.a = mix(damp, clamp(a, 0.0, 0.94), in_) * smoothstep(-2.45, -1.0, vGround.y);`); };
-  m.customProgramCacheKey = () => 'ford'; return m;
+  m.customProgramCacheKey = () => 'ford'; return airy(m);
 }
 
 /* the sea: clear at the edge, the sky in it farther out, and waves that come in, break and run up the sand */
@@ -107,12 +108,12 @@ export function sea(o = {}) {
       /* the surf: three lines on their way in, thicker the shallower it gets; the last one runs up and draws back */
       float d = vDeep + r2 * 0.22 - 0.1, k = d * 2.1 + uT * 0.34 + n * 2.6, w = fract(k), band = smoothstep(0.0, 0.05, w) * (1.0 - smoothstep(0.07, 0.36, w)), on = smoothstep(1.55, 0.7, d) * smoothstep(-0.12, 0.05, d), edge = smoothstep(0.16, 0.05, abs(d - 0.07 - 0.07 * sin(uT * 0.8 + n * 9.0)));
       float foam = clamp(band * on * smoothstep(0.32, 0.56, r2 + band * 0.28) + edge * smoothstep(0.36, 0.55, r1 + 0.12) * 0.9, 0.0, 1.0) * (1.0 - smoothstep(350.0, 900.0, far_)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.98, 0.995, 1.0), foam); diffuseColor.a = max(diffuseColor.a * smoothstep(-0.04, 0.12, vDeep), foam * 0.92);`); };
-  m.customProgramCacheKey = () => 'sea'; return m;
+  m.customProgramCacheKey = () => 'sea'; return airy(m);
 }
 
 /* what stands high up is white on top */
 export const WHITE = new THREE.Color(0.93, 0.97, 1.0);
-function snowy() { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.uniforms.snowC = { value: WHITE }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float snow; varying float vSnow;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvSnow = clamp(snow * (0.72 + 0.5 * objectNormal.y) + (snow > 0.05 ? 0.25 * snow : 0.0), 0.0, 1.0);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 snowC; varying float vSnow;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, snowC * (0.72 + 0.5 * max(diffuseColor.g, diffuseColor.r)), vSnow);'); }; m.customProgramCacheKey = () => 'snowy'; return m; }
+function snowy() { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.uniforms.snowC = { value: WHITE }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float snow; varying float vSnow;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvSnow = clamp(snow * (0.72 + 0.5 * objectNormal.y) + (snow > 0.05 ? 0.25 * snow : 0.0), 0.0, 1.0);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 snowC; varying float vSnow;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, snowC * (0.72 + 0.5 * max(diffuseColor.g, diffuseColor.r)), vSnow);'); }; m.customProgramCacheKey = () => 'snowy'; return airy(m); }
 
 /* a city at night: dark walls are full of windows, some lit warm, some cool, whole floors here and there; what is bright shines by itself. Far away the windows run together into a glow */
 function nightly() { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => {
@@ -123,7 +124,7 @@ function nightly() { const m = new THREE.MeshLambertMaterial({ vertexColors: tru
         float pane = smoothstep(0.14 - w.x, 0.14 + w.x, f.x) * smoothstep(0.86 + w.x, 0.86 - w.x, f.x) * smoothstep(0.24 - w.y, 0.24 + w.y, f.y) * smoothstep(0.8 + w.y, 0.8 - w.y, f.y); float k = h2(c + 40.0); vec3 lamp = k < 0.42 ? vec3(1.0, 0.72, 0.34) : k < 0.72 ? vec3(1.0, 0.85, 0.58) : k < 0.9 ? vec3(0.5, 0.78, 1.0) : vec3(1.0, 0.5, 0.72); lamp *= 0.55 + 0.45 * h2(c + 9.0);
         float blur_ = smoothstep(0.35, 1.0, max(w.x, w.y)); shine += mix(lamp * on * pane, vec3(0.21, 0.145, 0.115) * (0.35 + 1.1 * h2(floor(q / vec2(3.0, 2.0)) + 3.0)) * (1.0 - 0.6 * smoothstep(4.0, 9.0, max(w.x, w.y))), blur_); diffuseColor.rgb = mix(base * (0.8 + 0.5 * pane), base, blur_); }
       totalEmissiveRadiance += shine;`); };
-  m.customProgramCacheKey = () => 'nightly'; return m; }
+  m.customProgramCacheKey = () => 'nightly'; return airy(m); }
 
 /* water that falls: thick at the lip, torn into strands farther down, so that whoever is behind it shows through. flow.x: across, 0 in the middle; flow.y: metres on the way */
 export function cascade() { const m = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, side: THREE.DoubleSide, depthWrite: false });
@@ -133,7 +134,7 @@ export function cascade() { const m = new THREE.MeshBasicMaterial({ color: '#fff
       float down = vFlow.y * 0.045 - uT * 0.55, a = texture2D(feel, vec2(vFlow.x * 0.13, down)).g, b = texture2D(feel, vec2(vFlow.x * 0.31 + 0.4, down * 1.5)).r, c = texture2D(feel, vec2(vFlow.x * 0.07 + 0.7, down * 0.6)).b, r = a * 0.45 + b * 0.35 + c * 0.2; float k = vFlow.z;
       diffuseColor.rgb = mix(vec3(0.16, 0.50, 0.68), vec3(0.96, 0.99, 1.0), smoothstep(0.40 - 0.10 * k, 0.62 - 0.08 * k, r)); float side = 1.0 - smoothstep(0.62, 1.0, abs(vFlow.x) / 2.9 + (r - 0.5) * 0.9);
       diffuseColor.a = side * mix(0.95, clamp(0.36 + (r - 0.42) * 3.0, 0.22, 0.92), k);`); };
-  m.customProgramCacheKey = () => 'cascade'; return m; }
+  m.customProgramCacheKey = () => 'cascade'; return airy(m); }
 
 const lands = new Map();
 /* the world of a track; the same one for the preview, the flight and the start line. null where there is none or it didn't come */
@@ -151,7 +152,7 @@ async function build(id, small) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return g; };
   const picN = pic(id + (small ? '-near-s.webp' : '-near.webp')), picF = pic(id + '-far.webp'), windy = !!things.wheat, group = new THREE.Group(), ground = soil({ map: picN.t, wind: windy }), afar = soil({ map: picF.t, wind: windy });
   const A = new THREE.Mesh(land(near, n, half), ground), B = new THREE.Mesh(small && m % 2 ? land(far.filter((_, i) => !(i % m % 2) && !(Math.floor(i / m) % 2)), (m + 1) / 2, reach) : land(far, m, reach), afar); A.receiveShadow = true; group.add(B, A);
-  const lit = H.snow ? snowy() : H.night ? nightly() : new THREE.MeshLambertMaterial({ vertexColors: true }), stand = (g0, l) => { let g = g0; if (H.snow) { g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere; g.setAttribute('snow', new THREE.InstancedBufferAttribute(new Float32Array(l.map(p => p[5])), 1)); } const im = new THREE.InstancedMesh(g, lit, l.length); l.forEach((p, i) => { D.position.set(p[0], p[1], p[2]); D.rotation.set(0, p[4], 0); D.scale.setScalar(p[3]); D.updateMatrix(); im.setMatrixAt(i, D.matrix); }); im.computeBoundingSphere(); im.name = 'things'; group.add(im); return im; };
+  const lit = H.snow ? snowy() : H.night ? nightly() : airy(new THREE.MeshLambertMaterial({ vertexColors: true })), stand = (g0, l) => { let g = g0; if (H.snow) { g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere; g.setAttribute('snow', new THREE.InstancedBufferAttribute(new Float32Array(l.map(p => p[5])), 1)); } const im = new THREE.InstancedMesh(g, lit, l.length); l.forEach((p, i) => { D.position.set(p[0], p[1], p[2]); D.rotation.set(0, p[4], 0); D.scale.setScalar(p[3]); D.updateMatrix(); im.setMatrixAt(i, D.matrix); }); im.computeBoundingSphere(); im.name = 'things'; group.add(im); return im; };
   // full trees near the track, light ones farther away
   const FAR = { oak: 'oakfar', oak2: 'oakfar', fruit0: 'oakfar', fruit1: 'oakfar', fruit2: 'oakfar', fruit3: 'oakfar', oakmid: 'oakfar', fruitmid: 'oakfar', poplar: 'poplarfar', fir: 'firfar', gum: 'gumfar', gum2: 'gumfar', mulga: 'mulgafar', spinifex: 'spinifexfar', palm: 'palmfar', palm2: 'palmfar', marram: 'marramfar', cherry: 'cherryfar', cherry2: 'cherryfar', pine: 'pinefar', hanok: 'hanokfar', hanok2: 'hanokfar', tower0: 'farblock0', tower1: 'farblock0', tower2: 'farblock1', tower3: 'farblock1', tower4: 'farblock0', low0: 'farblock2', low1: 'farblock2' }, close = small ? 65 : 110, l = {}; for (const name in things) things[name].forEach((p, i) => { const off = Math.hypot(p[0] - mx, p[2] - mz); if (small && (i % 2 && (/far$|bush/.test(name) || off > 170) || name === 'marram' && off > 70 && i % 3)) return; const n = FAR[name] && K[FAR[name]] && Math.hypot(p[0] - mx, p[2] - mz) > (/^(spinifex|marram)$/.test(name) ? close * 0.8 : /^hanok/.test(name) ? close * 1.6 : /^(tower|low)/.test(name) ? close * 1.8 : close) ? FAR[name] : name; (l[n] = l[n] || []).push(p); });
   for (const name in l) if (K[name]) stand(K[name], l[name]);

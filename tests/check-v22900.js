@@ -49,7 +49,7 @@ check("no file is left half merged", !marks.length, marks);
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
   global.document = { createElement: () => ({ getContext: () => ctx, width: 1, height: 1, style: {} }), hidden: false }; global.window = global; require("./worlds-for-node.js")(global); global.innerWidth = 1200; global.requestIdleCallback = f => setImmediate(f); global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
   const imp = f => import(url.pathToFileURL(path.join(root, f)).href), THREE = await imp("vendor/three-0.160.0.module.min.js"), { makeFilm } = await imp("race-fly.js");
-  const gl = { setPixelRatio(){}, setSize(){}, render(){}, setRenderTarget(){}, domElement: { height: 540, width: 960, parentNode: null } };
+  const gl = { setPixelRatio(){}, setSize(){}, render(){}, setRenderTarget(){}, clear(){}, shadowMap: {}, getDrawingBufferSize: v => v.set(960, 540), domElement: { height: 540, width: 960, parentNode: null } };
   const cars = Array.from({ length: 10 }, (_, i) => ({ me: i === 3, root: new THREE.Group(), lieDown(){}, feel(){}, x: 0 }));
   let film = null; const S = { renderer: gl, pMat: { uniforms: { uScale: { value: 1 } } }, busy: () => false, cars: () => cars.slice(), def: async id => (await imp("race-tracks/" + id + ".js")).default, paper: () => new THREE.Texture(), ratio: () => 1, clock: () => 5, always: () => true, calm: () => false, take(f){ film = f; }, give(){ film = null; },
     drive(){ for (const c of cars) if (c.root.visible){ const g = film.car(c, 0); c.x = g.x; film.stand(c); } } };

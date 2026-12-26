@@ -13,10 +13,12 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.473.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.473.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.473.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.474.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.474.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.474.0';
 import { makeRoad } from './race-road.js';
+import { AIR, airOf, airy } from './race-air.js?v=2.474.0';
+import { lens } from './lens.js?v=2.474.0';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -85,7 +87,7 @@ async function makeWorld(S, T, lite, alive) {
   const Z = PLACES[T.id] || PLACES.circuit, shape = T.id === 'mountain' ? spiralOf() : shapeOf(T.id) || shapeOf('circuit'), path = shape && lay(T, shape), bank = land ? land.wet : path && banks(path), track = { ...T, flyers: (T.flyers || []).filter(f => !f.level) }, ring = path ? path.ring : LAP, now = x => typeof x === 'function' ? x(0.15) : x;
   const scene = new THREE.Scene(), L = now(T.light), fog = now(T.fog), own = [];
   const dome = new THREE.HemisphereLight(L.sky, Z.ground || L.ground, L.amb), sun = new THREE.DirectionalLight(L.sun, L.sunK); sun.position.set(...L.at); scene.add(dome, sun);
-  scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]); const here = land && land.use(); if (land) { scene.add(here.group); scene.fog.color.set(Z.haze); }
+  scene.fog = new THREE.Fog(fog[0], fog[1], fog[2]); const here = land && land.use(); if (land) { scene.add(here.group); scene.fog.color.set(Z.haze); airOf(scene, { from: 60, near: 12, low: Z.base[1] + 2, ...AIR[T.id] }); }
   const air = sky(Z.sky, (c, w, h) => { if (T.id === 'city') { for (let i = 0; i < 160; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + rnd(i) * 0.6) + ')'; c.beginPath(); c.arc(rnd(i + 9) * w, rnd(i + 3) * h * 0.4, 0.7 + rnd(i + 5), 0, TAU); c.fill(); } return; }
     puffs('rgba(255,255,255,.8)', 14, 0.3, 0.44)(c, w, h); });
   air.scale.setScalar(land ? 70 : 9); scene.add(air);
@@ -102,14 +104,15 @@ async function makeWorld(S, T, lite, alive) {
   if (!land) { const g = new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2), m = new THREE.MeshLambertMaterial({ color: Z.base[0] }), q = new THREE.Mesh(g, m); q.position.set(mid.x, Math.min(Z.base[1], low - 0.4), mid.z); scene.add(q); own.push(g, m); }
   if (T.id !== 'city') { // the sun's shadows, laid once: nothing here moves but the cars, which bring their own
     const w = Math.max(...W.half) + 20, c = sun.shadow.camera, d = new THREE.Vector3(...L.at).normalize(); sun.position.copy(mid).addScaledVector(d, 170); sun.target.position.copy(mid); scene.add(sun.target); c.left = c.bottom = -w; c.right = c.top = w; c.near = 20; c.far = 330;
-    sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.normalBias = lite ? 0.4 : 0.25; sun.shadow.bias = -0.0006; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; own.push(sun.shadow); }
+    sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 1024 : 2048); sun.shadow.normalBias = lite ? 0.24 : 0.1; sun.shadow.bias = -0.0006; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; own.push(sun.shadow); }
   await rest(); if (!alive()) { W.dispose(); return null; }
-  { const lit = paint(), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1, !!land); if (!l.length) return g; g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); const was = W.move; W.move = t => { if (was) was(t); a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
+  { const lit = airy(paint()), lamp = glow(), all = W.round = new THREE.Group(), part = (f, at) => { const l = [], S1 = [], g = new THREE.Group(); g.position.set(at.x, 0, at.z); const move = f.call(Z, l, S1, !!land); if (!l.length) return g; g.add(new THREE.Mesh(merge(l), lit)); if (S1.length) g.add(new THREE.Mesh(merge(S1), lamp)); if (move) { const a = new THREE.Mesh(move.arms, lit); a.position.set(...move.at); g.add(a); const was = W.move; W.move = t => { if (was) was(t); a.rotation.z = -t * move.turn; }; } all.add(g); return g; };
     if (!land) part(Z.round, mid); if (Z.grand) { const g = part(Z.grand, W.heart), room = Math.min(...way.map(p => Math.hypot(p[0] - W.heart.x, p[1] - W.heart.z))) - H - 2; g.scale.setScalar(clamp(room / Z.big, 0.4, 1)); W.heartRoom = room; }
     if (path && path.river && !land) { const p = path.river, y = Z.deep || Math.max(Z.base[1] + 0.12, -3.32), pos = []; for (let i = 0; i + 1 < p.length; i++) { const q = [p[i], p[i + 1]].map((c, j) => { const a = p[Math.max(0, i + j - 1)], b = p[Math.min(p.length - 1, i + j + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 4.6 + Math.sin((i + j) * 0.5) * 0.7; return [[c[0] - (b[1] - a[1]) / m * w, y, c[1] + (b[0] - a[0]) / m * w], [c[0] + (b[1] - a[1]) / m * w, y, c[1] - (b[0] - a[0]) / m * w]]; }); pos.push(...q[0][0], ...q[1][0], ...q[0][1], ...q[1][0], ...q[1][1], ...q[0][1]); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); all.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: Z.river, side: THREE.DoubleSide }))); }
     all.traverse(x => { if (x.geometry) own.push(x.geometry, x.material); }); own.push(lit, lamp); scene.add(all); }
   if (T.id !== 'city') scene.traverse(x => { if (x.isMesh && !x.isInstancedMesh && x !== air && !x.userData.shared && x.material.type === 'MeshLambertMaterial') { x.receiveShadow = true; x.castShadow = x.renderOrder >= 0 && !x.material.transparent && !x.material.map; } });
+  if (land && T.id !== 'city') here.group.traverse(x => { if (x.isInstancedMesh && x.name === 'things') x.castShadow = true; });   // the trees and houses too: laid once, it costs nothing afterwards
   return W;
 }
 const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 300 }) : setTimeout(done, 30));
@@ -133,7 +136,7 @@ export function makeFilm(S) {
       if (shot.still) { // the camera on the ground turns after the cars as they burst past: an even turn over the road, for the point it follows comes close enough to jerk it round
         const p = cam.position, turn = v => Math.atan2(v.x - p.x, v.z - p.z), a0 = turn(A), y0 = (A.y - p.y) / Math.hypot(A.x - p.x, A.z - p.z), y1 = (X.y - p.y) / Math.hypot(X.x - p.x, X.z - p.z), a1 = turn(X); point(W, [shot.from[0], 0, 1], s, F0); const m = turn(F0), on1 = v => ((v % TAU) + TAU) % TAU, all = on1(a1 - a0), a = on1(m - a0) < all ? a0 + all * q : a0 - (TAU - all) * q; B.set(p.x + Math.sin(a) * 12, p.y + 12 * lerp(y0, y1, q), p.z + Math.cos(a) * 12); } }
     cam.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75)) * 180 / Math.PI; cam.aspect = asp; cam.up.set(0, 1, 0); cam.lookAt(B); cam.updateProjectionMatrix();
-    W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; } else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
+    W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; const a = W.scene.userData.air, own = AIR[W.id], r = shot.whole || shot.air ? cam.position.distanceTo(B) * 0.8 : 0; a.from = Math.max(60, r); a.thin = own.thin * (r ? 0.8 : 1); a.cloud = own.cloud * (r ? 1.25 : 1); }   // from high up the track itself keeps its full colour, and the land beyond it goes into the haze else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
     // what flies and drifts goes along with the picture
     F0.subVectors(cam.position, B); const d = Math.min(26, F0.length()); X.set(1, 0, 0).applyQuaternion(cam.quaternion).setY(0).normalize(); F0.setY(0).normalize(); A.copy(cam.position).addScaledVector(F0, -d); A.y = Math.max(B.y, cam.position.y - 4); W.road.eye(A, X, F0, d, 24);
   }
@@ -142,6 +145,15 @@ export function makeFilm(S) {
     stand(c) { const i = order.get(c) || 0, l = lat(PACK[i % 10][1]); on.W.road.stand(c.root, c.x, l); c.lieDown(on.W.road, l); },
     turn() { return 0; },
     eyes(c) { if (this.shot.eyes) c.who.lookAt(cam.position); else { on.W.road.at(c.x + 14, 0, 1.2, A); c.who.lookAt(A); } } };
+  /* The lens: what the picture is about stays sharp, the land behind it grows soft, as a camera sees it. Wide views stay sharp all
+     over (blurred, a country looks like a toy); there the air makes the depth. Small and slow devices do without it. */
+  let glass = null, plain = false;
+  const sight = { from: 0.3, to: 40, open: 0.16 };
+  function draw() {
+    const W = on.W, q = film.shot; let look = null;
+    if (!plain && W.whole && q && !lite() && !q.whole && !q.air) { let d = 0; if (q.car) { for (const c of S.cars()) if (c.root.visible) d = Math.max(d, Math.min(q.still ? 60 : 34, c.root.position.distanceTo(cam.position))); } else d = cam.position.distanceTo(B); if (d && d < 60) { sight.to = d + 7; sight.open = q.car ? 0.3 : 0.2; look = sight; } }
+    if (look && !glass) glass = lens(S.renderer); if (glass) glass.draw(W.scene, cam, look); else S.renderer.render(W.scene, cam);
+  }
   /* the five shots of the cars, each on a stretch of road that is clear; n: another round, other stretches */
   const cast = (W, n = 0) => CARS.map((c, i) => { const l = (SPOTS[W.id] || {})[c.name], s = l && l.length ? l[(n + i) % l.length] : clear(W, c.still ? 26 : SPEED * c.T + 16, n * 7 + i * 5 + 2); return place(c, s, W.id); });
   function field() { const l = S.cars(), me = l.findIndex(c => c.me), cap = on.few || film.shot && film.shot.few ? 4 : 10; if (me > 0) l.unshift(l.splice(me, 1)[0]); order.clear(); l.forEach((c, i) => { order.set(c, i); c.root.visible = i < cap; }); }
@@ -174,7 +186,7 @@ export function makeFilm(S) {
   function hold() {
     if (!on || !on.taken) return; const c = S.renderer.domElement; on.taken = false;
     if (on.left) { on.shown = false; if (on.off) on.off(); }   // in the flight the still pictures go on under it
-    else if (on.w && !on.snap) { const k = on.snap = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.className = 'fly-snap'; S.renderer.render(on.W.scene, cam); k.getContext('2d').drawImage(c, 0, 0); on.box.appendChild(k); }
+    else if (on.w && !on.snap) { const k = on.snap = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.className = 'fly-snap'; draw(); k.getContext('2d').drawImage(c, 0, 0); on.box.appendChild(k); }
     S.give();
   }
   function shotAt() { // the flight: which shot, and how far into it, from what is left of it
@@ -191,22 +203,22 @@ export function makeFilm(S) {
     if (i !== on.i) { on.i = i; film.shot = on.next(i); on.sum = on.n = 0; field(); for (const c of S.cars()) { c.lastSkidX = null; if (c.who && film.shot.eyes) c.feel(c.me ? 'overtake' : 'go'); } if (on.cut) { const p = pass(film.shot); on.cut(film.shot, i, p === null ? null : p - film.t); } }
     const w = on.box.clientWidth, h = on.box.clientHeight; if (!w || !h) return;
     if (w !== on.w || h !== on.h || on.ease !== ease) { on.w = w; on.h = h; on.ease = ease; S.renderer.setPixelRatio(Math.min(S.ratio(), Math.sqrt((lite() ? 0.8e6 : 1.5e6) / (w * h))) * ease); S.renderer.setSize(w, h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; }
-    const t = S.clock(); aim(on.W, film.shot, film.t, w, h); S.drive(dt, now / 1000); tick(on.W, t); S.renderer.render(on.W.scene, cam); on.moved = performance.now();
+    const t = S.clock(); aim(on.W, film.shot, film.t, w, h); S.drive(dt, now / 1000); tick(on.W, t); draw(); on.moved = performance.now();
     if (on.snap) { const k = on.snap; on.snap = null; k.classList.add('out'); setTimeout(() => k.remove(), 320); }
     if (!on.shown) { on.shown = true; if (on.on) on.on(); }
     if (on.i !== on.warmed) { on.warmed = on.i; return; }   // the first picture after a cut is not counted
-    on.n++; on.sum += real; if (on.n >= 24) { const ms = on.sum / on.n; on.n = on.sum = 0; on.slow = ms > 62 ? on.slow + 1 : 0; if (on.slow >= 2 && !S.always()) { on.slow = 0; if (ease > 0.7) ease = 0.66; else if (!thin) { on.few = thin = true; field(); } else if (on.fail) on.fail(); } }
+    on.n++; on.sum += real; if (on.n >= 24) { const ms = on.sum / on.n; on.n = on.sum = 0; on.slow = ms > 62 ? on.slow + 1 : 0; if (on.slow >= 2 && !S.always()) { on.slow = 0; if (glass && !plain) plain = true; else if (ease > 0.7) ease = 0.66; else if (!thin) { on.few = thin = true; field(); } else if (on.fail) on.fail(); } }
   }
   /* for how many ms the picture has stood still although somebody is looking (race-track.js asks and starts it again) */
   const idle = () => on ? performance.now() - on.moved : 1e9, held = () => !!on && S.busy();
-  function stop() { if (!on) return; cancelAnimationFrame(ask); const G = on; if (G.snap) G.snap.remove(); if (G.taken) S.give(); on = null; }
+  function stop() { if (!on) return; cancelAnimationFrame(ask); const G = on; if (G.snap) G.snap.remove(); if (G.taken) S.give(); if (glass) { glass.dispose(); glass = null; } on = null; }
   /* the loop of six in the lobby: the place, the cars, the place … the next time round the other three and other stretches of road */
   function roll(W, start = 0) { const got = new Map(); return i => { const n = Math.floor(i / 6) + start, j = i % 6; if (!got.has(n)) { got.clear(); const c = cast(W, n); got.set(n, [0, 1, 2].map(k => [W.views[(n * 3 + k) % W.views.length], c[(n * 3 + k) % c.length]]).flat()); } return got.get(n)[j]; }; }
   /* the flight before a race: the whole map, its heart, and the cars burst past */
   function trip(W, ms) { const c = cast(W, 1), k = ms / 5200, l = [{ ...W.views[0], T: 2 * k }, { ...W.views[1], T: 1.5 * k }, { ...c[0], T: 1.7 * k, at: c[0].at + 9 }]; if (l[1].at !== undefined) l[1].at += 12; return i => l[i]; }
   function still(o) {   // one frame, t seconds into a shot
     on = { W: o.W, few: false }; film.scene = o.W.scene; film.dust = o.W.dust; film.marks = o.W.marks; film.shot = o.shot; film.t = o.t; if (still.on !== o.W) { S.take(film); still.on = o.W; } field(); o.box.appendChild(S.renderer.domElement);
-    S.renderer.setPixelRatio(o.ratio || 1); S.renderer.setSize(o.w, o.h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; aim(o.W, o.shot, o.t, o.w, o.h); S.drive(0.04, performance.now() / 1000); aim(o.W, o.shot, o.t, o.w, o.h); tick(o.W, o.clock || 12); S.renderer.render(o.W.scene, cam);
+    S.renderer.setPixelRatio(o.ratio || 1); S.renderer.setSize(o.w, o.h, false); S.pMat.uniforms.uScale.value = S.renderer.domElement.height / 0.72; aim(o.W, o.shot, o.t, o.w, o.h); S.drive(0.04, performance.now() / 1000); aim(o.W, o.shot, o.t, o.w, o.h); tick(o.W, o.clock || 12); draw();
   }
   return { ready, still, worlds, cast, cam, play, stop, hold, roll, trip, has: id => worlds.has(id), idle, held, busy: () => !!on, get on() { return on; } };
 }

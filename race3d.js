@@ -7,11 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.473.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.473.0';
-import { fit, model } from './models3d.js?v=2.473.0';
-import { makeRoad, bump } from './race-road.js?v=2.473.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.473.0';
+import { loadCharacter } from './characters3d.js?v=2.474.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.474.0';
+import { fit, model } from './models3d.js?v=2.474.0';
+import { makeRoad, bump } from './race-road.js?v=2.474.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.474.0';
+import { AIR, airOf } from './race-air.js?v=2.474.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -729,7 +730,7 @@ const latOf = lane => (lane + 0.5) * RW - trackD / 2 + 0.6;
 function buildTrack(lanes) {
   if (road) { road.dispose(); scene.remove(trackGroup); trackGroup.traverse(o => { o.geometry?.dispose?.(); if (o.material?.map) o.material.map.dispose(); }); }
   RW = laneFor(lanes); const g = new THREE.Group(), D = lanes * RW + 1.2, now = x => typeof x === 'function' ? x(stretch[0]) : x, L = now(place.light), fog = now(place.fog);   // a place may change with how far on its map the race is: a day goes by
-  scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2];
+  scene.background.set(now(place.sky)); scene.fog.color.set(fog[0]); scene.fog.near = fog[1]; scene.fog.far = fog[2]; airOf(scene, place.world && !place.bare && AIR[place.id] ? { from: 42, thin: 0.24, mist: 0, cloud: AIR[place.id].cloud * 0.95, near: 0.4 } : null);   // cars and names stay as clear as ever
   dome.color.set(L.sky); dome.groundColor.set(L.ground); dome.intensity = L.amb; sun.color.set(L.sun); sun.intensity = L.sunK; sun.position.set(...L.at); shadeSun(); ROAD.set(place.road.base); MARK.set(place.road.dirt ? place.road.rut : '#1f2228'); if (place.road.dirt) MARK.multiplyScalar(0.55); if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust);
   road = makeRoad({ len: LEN, lanes, laneW: RW, track: place, from: stretch[0], to: stretch[1], words, lite: innerWidth < 700, tex: (u0, u1, o) => paintRoad(u0, u1, D, lanes, o) });
   scene.add(road.group); g.position.z = 0.6 - D / 2;   // the garages stand where the road is still straight
@@ -1282,7 +1283,7 @@ async function buildLine() {
   const o = { grid: true, lite: innerWidth < 700, half: 13, front: LINE_X + 0.4, cars: [], sign: '', from: stretch[0], to: stretch[1], paper: () => paintRoad(0, 24, 29.4, 10, {}, place.road, LANE_W) }, id = place.id;
   const at = place.line ? await place.line(o) : await (await import('./podium3d-places.js' + new URL(import.meta.url).search)).PLACES.finish(o);
   if (line) { if (line.place.end) line.place.end(); line.scene.traverse(o => { if (o.isMesh && o.geometry && !line.cars.getObjectById(o.id)) o.geometry.dispose(); const m = o.material; if (m && m.map && o.isMesh && !line.cars.getObjectById(o.id)) m.map.dispose(); }); }
-  const s = new THREE.Scene(), l = at.light; s.background = new THREE.Color(l.bg); gcam.far = l.far || 400; s.fog = new THREE.Fog(l.fog[0], ...(l.reach || [46, 130]));
+  const s = new THREE.Scene(), l = at.light; s.background = new THREE.Color(l.bg); gcam.far = l.far || 400; s.fog = new THREE.Fog(l.fog[0], ...(l.reach || [46, 130])); airOf(s, at.air);
   s.add(new THREE.HemisphereLight(l.sky, l.ground, l.amb)); const key = new THREE.DirectionalLight(l.key, l.keyK); key.position.set(...(l.from || [5, 11, 13])); s.add(key);
   s.add(at.group);
   const cars = new THREE.Group(); cars.rotation.y = -Math.PI / 2; s.add(cars);   // a car drives along x; here it faces the camera, along z
