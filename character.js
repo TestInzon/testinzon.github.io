@@ -74,10 +74,10 @@ window.TPCharacter = (function(){
     return Promise.all(order.slice(0, 3).map(function(o){ return load(face(o[1], me.eye)); })).then(function(){ order.slice(5).forEach(function(o){ load(face(o[1], me.eye)); }); });
   }
 
-  // ── 3D ── a chip of its own to draw with, and a line that isn't being saved (a check that wants it anyway sets TPRing3D)
+  // ── 3D ── a chip of its own to draw with, and a line that isn't being saved (?3d=always asks for it anyway, as in the games; a check sets TPRing3D)
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   function able(){
-    if (window.TPRing3D !== undefined) return !!window.TPRing3D; var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || able.not) return false;
+    if (window.TPRing3D !== undefined) return !!window.TPRing3D; if (/[?&]3d=always\b/.test(location.search)) return true; var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || able.not) return false;
     if (able.is === undefined) able.is = window.TPGL ? TPGL.can(true) : (function(){ try { return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); } catch(e){ return false; } })(); return able.is;
   }
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }

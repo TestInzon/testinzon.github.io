@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.553.0] — 2026-12-27 AEDT — The 3D character can be tried on a computer without a graphics chip
+
+- `?3d=always` at the end of an address, known from the games, now also brings
+  the 3D character in Change character, on any page. For trying things out on
+  Test; for players nothing changes. No Firebase change.
+
 ## ✨ [2.552.0] — 27 December 2026 AEDT — The night takes somebody out, and a Guardian can save them
 
 ### The owner: "Saving someone from being out is much more dramatic", "Silencing can we remove? And add a new role guardian", "Yes, add the Watchman"
