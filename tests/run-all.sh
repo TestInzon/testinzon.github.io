@@ -14,6 +14,10 @@ for f in tests/check-v2*.js; do
   n=$(basename "$f"); [ "$(cat "$side/$n.code")" = 0 ] || { fail=1; grep -v "^PASS" "$side/$n.out" | head -20; }
   tail -1 "$side/$n.out"
 done
+# nothing goes through anything: what changed since main, with everything players can put together (no browser; about a minute for one part, up to ten for a
+# change to every character; nothing when no shape has changed). A touch that is meant: tests/clip-allow.js
+( one node tests/clip.mjs ) &
+wait
 # The ones that need a browser (they say NOT RUN without one), three at a time: a fourth keeps the computer too busy to time anything.
 # First where things are and how they look:
 # every sign in its button, measured as painted

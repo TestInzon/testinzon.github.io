@@ -12,7 +12,7 @@
    Everything is a function of the ending's own clock (ms), so a slow device skips pictures, not time.
    It is shown only once the results are out; it is told which side won, and nothing before that. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, flags, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { plan, PARTY, BENCH, RISE, asked } from './podium3d-scene.js';
+import { plan, onBench, PARTY, BENCH, RISE, ROW, asked } from './podium3d-scene.js';
 import { go, round, fit, now, fireworks, rising, smoke } from './podium3d-show.js';
 import { lens } from './lens.js';
 
@@ -59,7 +59,7 @@ export async function make(o) {
   const spot = {};
   o.won.forEach((id, i) => { const s = lay.spots[id]; spot[id] = { won: 1, x: s.x, y: y0 + (s.y - step.h), z: s.z, i, n: o.won.length, run: s.x < 0 || !s.x && i % 2 ? -1 : 1 }; });
   /* those who lost: the caught ones beside the stage; the town, when it was fooled, before it, half on each side of the way */
-  o.lost.forEach((id, i) => { const k = Math.floor(i / 2), s = sideOf(i); spot[id] = wolf ? { x: s * (0.95 + k * (o.lost.length > 6 ? 1.02 : 1.2)), y: 0, z: L.front + 3.7 + (k % 2) * 0.35 - k * 0.12, i, n: o.lost.length, turn: Math.PI - s * 0.06 * k, run: s } : { x: s * (L.w / 2 + 1.15 + k * 1.05), y: 0, z: L.front - 0.3 + k * 0.5, i, n: o.lost.length, turn: -s * 0.45, run: s }; });
+  o.lost.forEach((id, i) => { const k = Math.floor(i / 2), s = sideOf(i); spot[id] = wolf ? { x: s * (0.95 + k * (o.lost.length > 6 ? 1.02 : 1.2)), y: 0, z: L.front + 3.0 + (k % 2) * 1.25 - k * 0.1, i, n: o.lost.length, turn: Math.PI - s * 0.06 * k, run: s } : { x: s * (L.w / 2 + 1.15 + k * 1.05), y: 0, z: L.front - 0.3 + k * 0.5, i, n: o.lost.length, turn: -s * 0.45, run: s }; });
 
   const place = await o.place({ lite, half: L.w / 2, front: L.front, back: L.back - (wolf ? 1.1 : 0.4), aisle, lead: wolf && o.lost.length ? 2.3 : 0 });
   if (gone()) { window.TPGL.free(gl); return null; }
@@ -100,7 +100,7 @@ export async function make(o) {
     const fl = flags(F, true); drop.add(fl); cloth.tick = t => fl.tick(t);
   }
   /* low benches for the last picture, so the rows behind can be seen */
-  const bench = new THREE.Group(); scene.add(bench); if (lay.rows > 1) { const A = []; for (let j = 1; j < lay.rows; j++) P(A, slab(lay.ow - 0.6, BENCH * j, 1.45, 0.14), v => v.y > BENCH * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * 0.75 - j * 1.5 + 0.55]); const m = new THREE.Mesh(merge(A), paint()); m.receiveShadow = !lite; bench.add(m); }
+  const bench = new THREE.Group(); scene.add(bench); if (lay.rows > 1) { const A = []; for (let j = 1; j < lay.rows; j++) P(A, slab(lay.ow - 0.6, BENCH * j, 1.45, 0.14), v => v.y > BENCH * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * ROW / 2 - j * ROW + 0.55]); const m = new THREE.Mesh(merge(A), paint()); m.receiveShadow = !lite; bench.add(m); }
 
   /* the people */
   const actors = [], everyone = o.won.concat(o.lost), shadowM = new THREE.MeshBasicMaterial({ map: soft('rgba(8,10,24,.6)', 0.1), transparent: true, depthWrite: false }), shadowG = new THREE.PlaneGeometry(2, 1.7).rotateX(-HP);
@@ -152,8 +152,8 @@ export async function make(o) {
       else if (e >= T.bow && e < T.party) { const v = (e - T.bow) / 1000, bow = ease((v - 0.15) / 0.4) - ease((v - 0.95) / 0.4); rx = 0.72 * bow; pose = v < 1.35 ? 'present' : 'wave'; face = v < 1.2 ? 'proud' : 'laughing'; y += v > 1.35 ? Math.abs(Math.sin((v - 1.35) * 6)) * 0.12 : 0; }
       else party(1.5, s.n > 1 ? 0.35 : 1);
     } else if (s.won) { /* the whole side at once, from both ends, a beat apart, and up */
-      const land = s.i * Math.min(70, 520 / s.n) / 1000, k = (u - land + 0.95) / 0.95; on = k > 0;
-      if (k < 1) { const q = clamp(k, 0, 1), X = s.x + s.run * (L.w / 2 + 2.6); face = 'excited'; pose = 'jump'; if (q < 0.45) { const v = q / 0.45; x = lerp(X, s.x + s.run * 1.9, v); z += 1.5; y = 0.7 * 4 * v * (1 - v); } else { const v = (q - 0.45) / 0.55; x = lerp(s.x + s.run * 1.9, s.x, v); z += 1.5 * (1 - v); y = lerp(0, s.y, v) + 1.9 * 4 * v * (1 - v) * 0.8; } ry = -s.run * 0.9 * (1 - ease((q - 0.6) / 0.4)); }
+      const lane = L.front + 1.1 + (L.rows > 1 && s.z > 0 ? 1.7 : 0), land = (L.rows > 1 ? s.n - 1 - s.i : s.i) * Math.min(70, 520 / s.n) / 1000,      /* the row at the back goes up first, and nearer to the stage */ k = (u - land + 0.95) / 0.95; on = k > 0;
+      if (k < 1) { const q = clamp(k, 0, 1), X = s.x + s.run * (L.w / 2 + 2.6); face = 'excited'; pose = 'jump'; if (q < 0.45) { const v = q / 0.45; x = lerp(X, s.x + s.run * 1.9, v); z = lane; y = 0.7 * 4 * v * (1 - v); } else { const v = (q - 0.45) / 0.55; x = lerp(s.x + s.run * 1.9, s.x, v); z = lerp(lane, s.z, v);      /* round the stage, then up onto it, not through it */ y = lerp(0, s.y, v) + 1.9 * 4 * v * (1 - v) * 0.8; } ry = -s.run * 0.9 * (1 - ease((q - 0.6) / 0.4)); }
       else if (e >= T.faces && e < T.party) { /* while the picture goes along their faces, nobody turns away or rolls on their back */
         const r = rnd(a.i + 5), v = (u * 0.85 + r * 3) % 2.7; ry = Math.sin(t * 2.1 + r * 9) * 0.16; if (v < 1.3) { y += hop(v, 0.65, 0.34); pose = 'cheer'; face = 'laughing'; } else { rz = Math.sin(t * 5 + r * 6) * 0.07; pose = r > 0.5 ? 'wave' : 'cheer'; face = v < 2 ? 'excited' : 'happy'; } }
       else party(land, 0.35);
@@ -162,18 +162,18 @@ export async function make(o) {
       else { look = cur && cur.rev ? (cur.soft ? cam.position : Q.set(0, y0 + 1.4, 0)) : Q.set(0, y0 + 1.4, 0); const v = u - r * 0.35; if (v < 1.5) { pose = v < 0.1 ? 'stand' : 'jump'; face = 'surprised'; y = hop(v, 0.5, 0.35); } else { const w = (v * 0.8 + r * 4) % 3.4; if (w < 1.1) { pose = 'cheer'; face = 'laughing'; y = hop(w, 0.55, 0.3); } else if (w < 1.9 && r > 0.45) { pose = 'shrug'; face = 'laughing'; } else { pose = 'clap'; face = w > 2.6 ? 'happy' : 'laughing'; rz = Math.sin(t * 3 + r * 6) * 0.05; } } }
     } else { /* found: a shrug, and then they clap for the others */
       const k = (u - 0.9) / 1.0; on = k > 0; const q = clamp(k, 0, 1); x = lerp(s.x + s.run * 4, s.x, easeOut(q)); y = q < 1 ? Math.abs(Math.sin(q * Math.PI * 3)) * 0.2 : 0; if (q < 1) { pose = 'stand'; face = 'worried'; ry = -s.run * 0.9; } else { const v = u - 1.9, w = v % 3.6; if (v < 1.5) { pose = 'shrug'; face = 'laughing'; } else { pose = w < 2.4 ? 'clap' : 'cheer'; face = 'happy'; } } }
-    function party(from, room) { const v = u - from, pt = PARTY[a.kind], w = v % (pt.len + 0.0001), m = v < 0.35 && !wolf ? { pose: 'cheer', face: 'excited' } : pt.at(clamp(w, 0, pt.len)), k = room < 1 ? 0.6 : 1; x += (m.x || 0) * room; z += (m.z || 0) * room; y += (m.y || 0) * k; rx = m.rx || 0; ry += m.ry || 0; rz = m.rz || 0; spin = m.spin || 0; pose = m.pose; face = m.face; sq = 1 - 0.24 * Math.exp(-7 * v) * Math.cos(v * 17); }
+    function party(from, room) { const v = u - from, pt = PARTY[a.kind], w = v % (pt.len + 0.0001), m = v < 0.35 && !wolf ? { pose: 'cheer', face: 'excited' } : pt.at(clamp(w, 0, pt.len)), k = room < 1 ? L.rows > 1 ? 0.35 : 0.6 : 1; x += (m.x || 0) * room; z += (m.z || 0) * room; y += (m.y || 0) * k; rx = (m.rx || 0) * (room < 1 && a.kind !== 'dolphin' && (a.kind !== 'turtle' || L.rows > 1) ? 0.45 : 1); ry += m.ry || 0; rz = m.rz || 0; spin = m.spin || 0; pose = m.pose; face = m.face; sq = 1 - 0.24 * Math.exp(-7 * v) * Math.cos(v * 17); }
     /* everybody, whichever side: run in, stand together, move as one */
-    const p = lay.one[a.id], k1 = (e - T.one + 160 - (a.i % 5) * 80) / 1150;
+    const p = lay.one[a.id], k1 = (e - T.one + 160 - Math.min(4, Math.abs(p.x) / 1.5) * 90) / 1150;
     if (e >= T.one) { on = k1 > 0 || calm; spin = rx = rz = 0; sq = 1; look = cam.position; const q = clamp(k1, 0, 1), s1 = p.x < 0 || !p.x && a.i % 2 ? -1 : 1;
-      if (q < 1) { const b = (q * 3) % 1; x = lerp(p.x + s1 * (5.5 + Math.abs(p.x) * 0.3), p.x, easeOut(q)); z = p.z; y = lerp(0, p.y, ease((q - 0.35) / 0.6)) + 0.45 * 4 * b * (1 - b) * (1 - q * 0.4); ry = -s1 * 0.9 * (1 - ease((q - 0.55) / 0.45)); pose = 'jump'; face = 'excited'; }
+      if (q < 1) { const b = (q * 3) % 1; x = lerp(p.x + s1 * (5.5 + Math.abs(p.x) * 0.3), p.x, easeOut(q)); z = p.z; y = p.y * onBench(lay, x) + 0.45 * 4 * b * (1 - b) * (1 - q * 0.4); ry = -s1 * 0.9 * (1 - ease((q - 0.55) / 0.45)); pose = 'jump'; face = 'excited'; }
       else { x = p.x; z = p.z; ry = -p.x * 0.05; const v = (e - T.photo) / 1000, w = v % 3.6; y = p.y; if (v < 0) { pose = 'wave'; face = 'happy'; } else if (w < 1.3) { y = p.y + hop(w, 0.65, 0.75); pose = 'cheer'; face = 'laughing'; } else { rz = Math.sin((w - 1.3) * TAU / 1.15) * 0.1; pose = w < 2.5 ? 'cheer' : 'wave'; face = 'happy'; } } }
     if (cur && (cur.out || wolf && !s.won && !cur.near && !cur.one)) on = false;   // nobody's back stands before the curtain when it opens
     a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
     a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
     const floor = e >= T.one ? p.y : s.y; a.blob.position.set(x, floor + 0.05, z); a.blob.scale.setScalar(clamp(1.1 - Math.abs(y - floor) * 0.25, 0.35, 1.1));
     const snap = !!a.fresh || calm; if (a.pose !== pose) { a.c.pose(pose, { hold: 9e9, instant: snap }); a.pose = pose; } if (a.face !== face) { a.c.express(face, { hold: 9e9, instant: snap }); a.face = face; }
-    a.c.lookAt(a.at.copy(look)); a.c.update(calm ? 0.0001 : dt, t); if (snap) a.c.update(0.4, t); a.fresh = false; a.run = e >= T.one && k1 < 1;
+    a.c.narrow = actors.length > 1 ? 1 : 0; a.c.lookAt(a.at.copy(look)); a.c.update(calm ? 0.0001 : dt, t); if (snap) a.c.update(0.4, t); a.fresh = false; a.run = e >= T.one && k1 < 1;
   }
   const hop = (u, len, h) => { const k = (u % len) / len; return u < 0 ? 0 : h * 4 * k * (1 - k); };
 

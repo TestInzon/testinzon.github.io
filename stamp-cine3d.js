@@ -130,9 +130,9 @@ export async function make(o) {
     if (!how) { if (a.how) { a.c.hold(null); a.how = ''; } return; }
     if (!a.grip) { a.grip = { L: new THREE.Object3D(), R: new THREE.Object3D(), kind: '' }; for (const k of ['L', 'R']) { a.grip[k].userData.r = .004; holder.add(a.grip[k]); } }
     const { L, R } = a.grip, s = a.s, top = s.y + DESK.h, z = s.z + EDGE + .07, wide = a.c.info.kind === 'wings' || a.c.id === 'wommy' ? .38 : .29; L.quaternion.copy(FLAT); R.quaternion.copy(FLAT); L.userData.curl = R.userData.curl = .12; R.userData.r = .004;
-    L.position.set(s.x + (how === 'desk' ? wide : .20), top + .002, z); R.position.set(s.x - wide, top + .002, z);
+    const wing = a.c.info.kind === 'wings'; L.position.set(s.x + (how === 'desk' ? wide : wing ? .36 : .20), top + .002, how === 'mark' && wing ? z + .07 : z);   /* a broad wing lies on the paper's corner, clear of the chest */ R.position.set(s.x - wide, top + .002, z);
     if (how === 'mark') { const k = ease((u + .80) / .34); if (k > 0) { tab.stampAt(a.i, u, SP); SP.p.y += .205; R.position.lerp(SP.p, k); R.quaternion.slerp(ROUND, k); R.userData.r = lerp(.004, .046, k); R.userData.curl = lerp(.12, .95, k); } }
-    if (how === 'show') { const b = a.c.bones, f = a.c.bones.foreR.userData.rest.length() + b.handR.userData.rest.length(), S = b.armR.userData.rest || b.armR.position; b.chest.updateWorldMatrix(true, false); R.position.copy(S).add(L0.set(-.74, .42, .52).multiplyScalar(f * (a.c.info.kind === 'wings' ? 1 : 1.05))); b.chest.localToWorld(R.position); R.quaternion.copy(UNDER); R.userData.r = .012; R.userData.curl = .8; }
+    if (how === 'show') { const b = a.c.bones, f = a.c.bones.foreR.userData.rest.length() + b.handR.userData.rest.length(), S = b.armR.userData.rest || b.armR.position; b.chest.updateWorldMatrix(true, false); R.position.copy(S).add(L0.set(-.74, .42, .52).multiplyScalar(f * (a.c.info.kind === 'wings' ? .6 : a.c.id === 'wally' ? .35 : 1))); b.chest.localToWorld(R.position); R.quaternion.copy(UNDER); R.userData.r = .012; R.userData.curl = .8; }
     a.grip.kind = how === 'show' ? 'sheet' : how === 'mark' && u > -.46 ? 'stamp' : 'flat'; if (a.how !== how) { a.c.hold(how === 'show' ? { R, kind: 'sheet' } : a.grip); a.how = how; }
   }
   function act(a, e, t, dt) {
@@ -218,7 +218,7 @@ export async function make(o) {
   const hands = [];
   function joy(a, e, t, dt) {
     const s = e / 1000, u = s - strike(a.i), r = rnd(a.i * 3.7 + 1); let pose = 'desk', face = 'smile', look = null, lean = 0, y = 0, roll = 0;
-    if (e < E.up) { face = u < -0.1 ? (r < 0.4 ? 'worried' : 'focused') : u < 0.25 ? 'surprised' : 'excited'; look = L1.set(a.s.x, a.s.y + DESK.h, a.s.z + DESK.z); if (u > 0.5) look = L1.copy(eye); lean = lerp(0.08, 0.15, ease((u + 0.6) / 0.3) * (1 - ease((u - 0.45) / 0.3))); y = u > 0 && u < 0.26 ? Math.sin(u / 0.26 * Math.PI) * 0.06 : 0; }
+    if (e < E.up) { face = u < -0.1 ? (r < 0.4 ? 'worried' : 'focused') : u < 0.25 ? 'surprised' : 'excited'; look = L1.set(a.s.x, a.s.y + DESK.h, a.s.z + DESK.z + .45); if (u > 0.5) look = L1.copy(eye); lean = lerp(0.08, 0.15, ease((u + 0.6) / 0.3) * (1 - ease((u - 0.45) / 0.3))) * (a.c.info.kind === 'wings' ? .6 : a.c.id === 'wally' ? .35 : 1); y = u > 0 && u < 0.26 ? Math.sin(u / 0.26 * Math.PI) * 0.06 : 0; }
     else { const w = 6.2 + r * 1.4; pose = 'deskShow'; face = r < 0.34 ? 'cheering' : r < 0.67 ? 'excited' : 'laughing'; look = L1.copy(eye); y = Math.abs(Math.sin(t * w + r * 6)) * (e < E.all ? 0.12 : 0.2); roll = Math.sin(t * w + r * 6) * 0.05; if (Math.abs(e - E.blow - 120) < 160) face = 'surprised'; }
     const instant = a.fresh || dt > 0.25; a.fresh = false;
     if (a.pose !== pose || instant) { a.c.pose(pose, { hold: 9e9, instant, speed: 12 }); a.pose = pose; } if (a.face !== face || instant) { a.c.express(face, { hold: 9e9, instant }); a.face = face; }

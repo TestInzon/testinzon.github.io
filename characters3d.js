@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=13';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=14';
 import { Coat, HAIR } from './characters3d-fur.js?v=4';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -485,12 +485,14 @@ class Character {
     return q;
   }
   outOf(s, g, a, f) {
-    const o = this.arms || (this.arms = { L: [0, 0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0, 0] }), r = o[s], S = this.armAt[s], B = this.bones; vb.set(a[0] * g, a[1], a[2]).normalize(); vc.set(f[0] * g, f[1], f[2]).normalize();
-    if (this.info.kind === 'paws' || this.info.kind === 'flippers') {
+    const o = this.arms || (this.arms = { L: [0, 0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0, 0] }), r = o[s], S = this.armAt[s], B = this.bones; vb.set(a[0] * g, a[1], a[2]).normalize(); vc.set(f[0] * g, f[1], f[2]); vc.z += Math.max(0, .9 - vc.length()) * 1.8; vc.normalize();      // from down to up a forearm swings round in front, not through the chest
+    if (this.info.kind !== 'fins') {
       const l1 = B['fore' + s].userData.rest.length(), l2 = B['hand' + s].userData.rest.length() + .07, E = vd, H = ve;
       const n = this.near || (this.near = {}); if (!n[s]) { E.copy(this.armRest[s].a).set(this.hang.a[0] * g, this.hang.a[1], this.hang.a[2]).normalize().multiplyScalar(l1).add(S); H.set(this.hang.f[0] * g, this.hang.f[1], this.hang.f[2]).normalize().multiplyScalar(l2).add(E); n[s] = [Math.min(1, this.round(E, .07, 1)), Math.min(1, this.round(H, .085, 1))]; }
       E.copy(vb).multiplyScalar(l1).add(S); H.copy(vc).multiplyScalar(l2).add(E); this.round(E, .07, n[s][0], true); vb.copy(E).sub(S).normalize(); E.copy(vb).multiplyScalar(l1).add(S); this.round(H, .085, n[s][1], true, true); vc.copy(H).sub(E).normalize();
     }
+    /* wings opened wide would go through whoever stands beside them. narrow (0 to 1): they go up instead of out, as arms do in a crowd */
+    if (this.narrow && (this.id === 'maggie' || this.id === 'kiki')) for (const v of [vb, vc]) if (v.x * g > .44 && v.y > -.6) { const x = mix(v.x * g, .44, this.narrow); v.y += (v.x * g - x) * .9 + .15 * this.narrow; v.x = x * g; v.normalize(); }
     r[0] = vb.x; r[1] = vb.y; r[2] = vb.z; r[3] = vc.x; r[4] = vc.y; r[5] = vc.z; return r;
   }
   /* the hands hold something: a wheel, a handlebar, the bar of a glider. g: { L, R }, each an Object3D in the middle of the

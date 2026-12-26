@@ -66,7 +66,7 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
     const grip = {};
     for (const [s, k, q] of [['R', 1, p.armA], ['L', -1, p.armB]]) { // the film's +z is the character's own right
       const g = -k, c = Math.cos(q[1]); let x = 0.1 + c * Math.cos(q[0]) * 0.66, y = 0.44 + Math.sin(q[1]) * 0.66, z = k * (0.5 - c * Math.sin(q[0]) * 0.66);
-      for (const n in GRIP) if (p[n] > 0) { const G = GRIP[n][k > 0 ? 0 : 1]; x = lerp(x, G[0], p[n]); y = lerp(y, G[1], p[n]); z = lerp(z, G[2], p[n]); }
+      for (const n in GRIP) if (p[n] > 0) { const G = GRIP[n][k > 0 ? 0 : 1]; x = lerp(x, G[0] + (n === 'hold' && C.id === 'paddy' ? .18 : 0), p[n]); y = lerp(y, G[1], p[n]); z = lerp(z, G[2], p[n]); }
       /* a hand is either short of the table or on top of it, never in it: 0.575 is where the edge begins, seen from the stool */
       const M = arm[s], [far, thick] = PALM[C.id], dip = Math.max(0, p.lean), rest = 0.2 + thick + dip * 0.5, edge = 0.575 - far - dip * 0.35; // leaning in brings the hands forward and down
       if (M.wing && x > edge && y < rest + 0.12) x = lerp(edge, x, clamp((y - rest) / 0.12, 0, 1)); // wings rest in the lap: up on the table they would cover the beak

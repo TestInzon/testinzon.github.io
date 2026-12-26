@@ -14,6 +14,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.565.0] — 2026-12-27 AEDT — Nothing goes through anything: one check for all of it, and what it found
+
+- **Asked by:** the owner, 26 Dec 2026, of a foot in the cloud rug: "How can we
+  prevent this from happening moving forward? All this clipping".
+- 🧪 **tests/clip.mjs** measures how deep things go into each other over whole
+  movements, for everything players can put together: characters, accessories
+  and allowed pairs, poses, vehicles, furnishings, garages somebody arranged,
+  race seats, both podiums, Stamp's hall, Impostor's seven places. It reads
+  the site's own lists, so a new piece is measured as soon as it exists. A
+  touch that is meant has a line of its own with a depth and a reason
+  (tests/clip-allow.js). It is part of tests/run-all.sh.
+- 🐛 On the podium of Fast & Victorious and on Impostor's winners' stage people
+  ran through each other, the steps and the bench. They come in from their own
+  side now, jump up from behind their step, and keep an arm's length apart.
+- 🐛 Arms that swing round go past the chest, not through it. Maggie's and
+  Kiki's wings go up instead of out when somebody stands beside them.
+- 🐛 Impostor's table has a little more room for ten, and broad ones get more
+  of it than slim ones. Paddy's long bill keeps off the card.
+- 🐛 Found by the check itself: Kiki's new butterfly and headset microphone sat
+  inside the head in the games and on phones; they sit beside it now, as in My
+  house. Paddy and Roo stand clear of what is behind Impostor's stand.
+- 🐛 In Stamp's ending no wing lies in a chest any more. The hang glider's frame
+  is wider for Lumi, Finn, Sunny, Koda and Paddy.
+- 🎨 Every hat looked at as close as Change character zooms: no fur comes
+  through Paddy's boater any more, Lumi's brow no longer peeks out below the
+  sun hat, Lumi's teacup and Maggie's paper hat sit on the head, not in it.
+- No Firebase change. Revert point: v2.564.0.
+- **Checks:** tests/clip.mjs, check-v21520, check-v2-side, check-v21360.
+
 ## 🐛 [2.564.0] — 27 December 2026 AEDT — A bot's Korean ending after a quoted clue
 
 - **Impostor, Korean**: on the stand a bot said “짐승의 왕”였어요 where it should be “짐승의 왕”이었어요. The ending after a quoted clue goes by the

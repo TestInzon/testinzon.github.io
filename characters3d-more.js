@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=13';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=14';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -151,9 +151,10 @@ export const PIECES = {
   } },
   /* Paddy: a flat straw boater with a plain ribbon */
   'platypus-boater': { bone: 'head', spot: 'head', place: 'head', through: { to: { ear: [[0, -.2, 0]] } }, dyes: ['#2456b8', '#183f8c'], make(M) {
-    const m = at(V(0, 1.872, .0), 0, 12 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
+    const m = at(V(0, 1.876, .0), 0, 9 * D, 0, 1), c = '#e8c07a', d = '#c99a52', L = p => p.map(([r, y]) => new THREE.Vector2(r, y)), n = M.light ? 26 : 52, oval = S3(1.06, 1, 1);
     const cols = (i, p, lo) => c, lathe = (P, col, g) => M.geo(new THREE.LatheGeometry(L(P), n), mul(m, oval), col, g);
     lathe([[.30, -.015], [.50, -.032], [.515, -.022], [.50, -.008]], d); lathe([[.50, -.010], [.42, .002], [.41, -.002], [.36, .006], [.345, .002], [.318, .008]], c); // as wide as the head asks for; the ears come through it
+    lathe([[.0001, .045], [.20, .040], [.300, .012], [.320, -.012], [.330, -.016]], '#8a6428');      // closed inside: seen from below there is straw, not the ribbon's back
     lathe([[.318, .004], [.316, .02]], c); lathe([[.314, .012], [.323, .016], [.322, .088], [.312, .092]], '#2456b8'); lathe([[.313, .012], [.324, .014], [.324, .022]], '#183f8c');
     lathe([[.313, .086], [.311, .150], [.300, .163], [.25, .167], [.24, .163], [.17, .169], [.16, .165], [.08, .170], [.0001, .170]], c);
   } },
@@ -221,7 +222,7 @@ export const PIECES = {
   } },
   /* Maggie: a hat folded from a sheet of paper */
   'magpie-paperhat': { bone: 'head', spot: 'head', place: 'head', dyes: ['#a9cfe4', '#86b4cd', '#c3e0ef'], make(M) {
-    const c = '#a9cfe4', d = '#86b4cd', e = '#c3e0ef', m = at(V(.01, 1.785, .115), 0, 8 * D, -5 * D, 1), W = .355, Z = .275, tri = (p, col) => { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); G.computeVertexNormals(); M.geo(G, m, col, .02); };
+    const c = '#a9cfe4', d = '#86b4cd', e = '#c3e0ef', m = at(V(.01, 1.800, .128), 0, 7 * D, -5 * D, 1), W = .370, Z = .318, tri = (p, col) => { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); G.computeVertexNormals(); M.geo(G, m, col, .02); };
     const ring = (h, k, o = 0) => { const L = []; for (let i = 0; i < 28; i++) { const t = i / 28 * TAU, s = Math.sin(t), q = Math.cos(t); L.push([Math.sign(s) * Math.pow(Math.abs(s), .92) * (W * k + o), h, Math.sign(q) * Math.pow(Math.abs(q), .92) * (Z * k + o) * (1 - .30 * Math.pow(Math.abs(s), 3))]); } return L; };
     const wall = (A, B, col) => { for (let i = 0; i < 28; i++) { const j = (i + 1) % 28; tri([A[i], A[j], B[j], A[i], B[j], B[i]], typeof col === 'function' ? col(i) : col); } };
     const lo = ring(-.045, 1, .012), hi = ring(.125, .985, .030), inn = ring(.125, .985, .010), sh = i => i < 7 || i > 20 ? (i % 14 < 7 ? c : e) : d;

@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.564.0';
+import { fit, coated } from './models3d.js?v=2.565.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -47,7 +47,7 @@ const GREY = '#c9ced6', INK = '#2b2f36';
 /* what the hands hold, set for each rider: the bar comes to them, not their arms to the bar. Measured on every one of the ten
    (tests/check-v23940.js): just within reach, clear of body and head. [how far ahead, how high, how far apart, and the glider's frame: half its width] */
 const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.25, 1.57, .44], maggie: [.52, 1.50, .60] };
-const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.07, 0.54, 0.37, 0.7], wommy: [0.1, 0.48, 0.53, 0.8], lumi: [0.22, 0.36, 0.34, 0.66], koki: [-0.05, 0.27, 0.39, 0.76], koda: [0.1, 0.48, 0.43, 0.98], paddy: [0.19, 0.57, 0.45, 0.7], kiki: [0.28, 0.33, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.07, 0.45, 0.37, 0.68], maggie: [0.4, 0.42, 0.47, 0.84] };
+const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.07, 0.54, 0.37, 0.76], wommy: [0.1, 0.48, 0.53, 0.84], lumi: [0.22, 0.36, 0.34, 0.86], koki: [-0.05, 0.27, 0.39, 1.0], koda: [0.1, 0.48, 0.43, 1.03], paddy: [0.19, 0.57, 0.45, 0.76], kiki: [0.28, 0.33, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.07, 0.45, 0.37, 0.68], maggie: [0.4, 0.42, 0.47, 0.84] };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), way = (a, b, r, n = 10) => new THREE.TubeGeometry(new THREE.LineCurve3(V3(...a), V3(...b)), 1, r, n), knob = (r, p) => new THREE.SphereGeometry(r, 12, 8).translate(...p);
 /* two places to hold on a bar that runs across: palms on it from above and behind */
 function places(o, x, y, z, r, back) {
