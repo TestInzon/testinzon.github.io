@@ -11,7 +11,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.475.0';
+import { model } from './models3d.js?v=2.476.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
@@ -98,7 +98,7 @@ export async function open(canvas, o) {
       for (let i = 0; i < P.count; i += st) { if (m.isSkinnedMesh) m.getVertexPosition(i, v); else v.fromBufferAttribute(P, i); v.applyMatrix4(m.matrixWorld); WAYS.forEach((w, n) => { const d = v.x * w[0] + v.y * w[1] + v.z * w[2]; if (d > best[n][0]) best[n] = [d, v.clone()]; }); } });
     take(who.root); if (!want.close && !want.at) take(car.g); marks = best.map(b => b[1]).filter(Boolean); face.set(0, .3, .1).applyMatrix4(who.bones.head.matrixWorld); plate.rotation.y = t; S.updateMatrixWorld(true); };
   /* the whole window is the room; the shop lies over a part of it. The camera is set for the part left free, and sees on past its edges (v2.463.0) */
-  const FULL = { l: 0, t: 0, r: 0, b: 0, nl: 0, nr: 0 }; let free = { ...FULL }, freeTo = FULL, framed = false, dots = 0, slow = 0, seen = 0;
+  const FULL = { l: 0, t: 0, r: 0, b: 0, nl: 0, nr: 0 }; let free = { ...FULL }, freeTo = FULL, framed = false, dots = 0, slow = 0, seen = 0, tired = 0, resting = false;
   const frame = () => { const w = Math.max(60, W - free.l - free.r), h = Math.max(60, H - free.t - free.b); C.aspect = w / h; if (free.l || free.t || free.r || free.b) C.setViewOffset(w, h, -free.l, -free.t, W, H); else C.clearViewOffset(); C.updateProjectionMatrix(); if (cam) aim(); };
   /* no more dots than a slow phone can paint: a full window has about three times those of the small picture it was */
   const sharp = () => Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2, Math.sqrt((o.lite ? 1.1e6 : 4.2e6) / (W * H))) * (1 - .18 * dots);
@@ -113,9 +113,10 @@ export async function open(canvas, o) {
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : Math.min(1, dt * 7); for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
   let glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
-  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite ? 30 : 14) || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite || o.slow ? 30 : 14) || resting || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
   /* measured while it runs: under 24 pictures a second for a second and a half, and it is drawn a little coarser, twice at most */
-  const pace = ms => { if (act || dots > 1 || ms > 400) return; seen++; if (seen < 20) return; slow = slow * .95 + ms * .05; if (seen > 60 && slow > 42) { dots++; seen = slow = 0; R.setPixelRatio(sharp()); R.setSize(W, H, false); } };
+  /* Home only (o.tired): two dozen pictures that took over a tenth of a second each, on a device that has other things to do: it stands still from then on */
+  const pace = ms => { if (o.tired && !act && (tired = ms > 110 ? tired + 1 : Math.max(0, tired - 2)) > 24) { tired = 0; resting = true; o.tired(); return; } if (act || dots > 1 || ms > 400) return; seen++; if (seen < 20) return; slow = slow * .95 + ms * .05; if (seen > 60 && slow > 42) { dots++; seen = slow = 0; R.setPixelRatio(sharp()); R.setSize(W, H, false); } };
   /* a finger turns the plate; a tap on the character gets a wave */
   const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const down = e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
@@ -130,7 +131,9 @@ export async function open(canvas, o) {
     if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, k = s.width / W, x = free.l * k, y = free.t * k, sw = s.width - x - free.r * k, sh = s.height - y - free.b * k, w = Math.min(sw, sh * 2), h = w / 2; c.width = 640; c.height = 320;
     c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
   }
-  return { show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); },
+  /* the whole of it as it is just now, smaller: Home shows it until the 3D is there again */
+  function shot(wide) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); }
+  return { shot, show, size, react, step, draw, picture, start() { if (!raf) raf = requestAnimationFrame(loop); }, rest(on) { resting = on; },
     awake: () => !!who && who.material.userData.u.uLidL.value.x < .02 && who.material.userData.u.uLidR.value.x < .02,
     act(f) { act = f; }, glass(f) { glass = f; }, stage: () => ({ S, C, R, plate, rug, room, apron, amb, sun: d, id, calm: !!o.calm, lite: !!o.lite, who, car, spin, want, things, place, aim, draw, ready: busy }),
     info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles }),

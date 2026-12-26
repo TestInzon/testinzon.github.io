@@ -15,7 +15,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port, sleep = ms => new Promise(r => setTimeout(r, ms));
 // a bar that takes room, as on his phone and on a computer; the browser hides it from robots otherwise
-const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", ignoreDefaultArgs: ["--hide-scrollbars"], args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", ignoreDefaultArgs: ["--hide-scrollbars"], args: ["--no-sandbox", "--disable-3d-apis", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : " " + JSON.stringify(x))); };
 // the pixels of a picture (PNG, eight bits, no interlace: what the browser makes)
 function pixels(buf){ let i = 8, w, h, n, d = []; while (i < buf.length){ const l = buf.readUInt32BE(i), k = buf.toString("latin1", i + 4, i + 8), v = buf.subarray(i + 8, i + 8 + l); if (k === "IHDR"){ w = v.readUInt32BE(0); h = v.readUInt32BE(4); n = v[9] === 6 ? 4 : 3; } if (k === "IDAT") d.push(v); i += 12 + l; }

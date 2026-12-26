@@ -5,7 +5,7 @@
 //   My house: at twelve window shapes, in every tab: the room fills the window edge to edge and never scrolls, what lies
 //   over it leaves enough of it free, the button at the foot stays in reach, only the list scrolls, nothing is cut off.
 //   And in 3D: all ten characters and their cars stand inside the part that is left free.
-//   node tests/whole-screen.mjs [house|3d]   Needs a browser, as tests/center.mjs does; tests/run-all.sh runs it.
+//   node tests/whole-screen.mjs [house|3d|home|pages]   Needs a browser, as tests/center.mjs does; tests/run-all.sh runs it.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv[2];
 let puppeteer, chromium;
@@ -84,6 +84,38 @@ if (!only || only === "3d"){
       // the name and the shells stand in the two upper corners, about 190 and 110 wide
       check(`${id}, ${name}: no pill stands over the face`, !(face[1] < f[1] + 52 && (face[0] < f[0] + f[4] || face[0] > f[2] - 122)), [face, f]); } }
   await b.close();
+}
+/* ── Home: the room behind it from edge to edge, the page beside it or below it, and nothing over the character ── */
+if (!only || only === "home"){
+  const b = await start(false, true);
+  await Promise.all([["en", "light", "koala"], ["ko", "dark", "cockatoo"]].map(async ([lang, theme, who]) => {
+    const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1440, height: 813 }); await p.evaluateOnNewDocument(guest, lang, theme, who); await p.goto(base + "/home.html", { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => window.TPHomeRoom && document.querySelector("#homeRoom.no-3d") && !document.querySelector("#homeMain.hidden"), { timeout: 30000 }).catch(() => check("Home opens with its room, " + lang, false)); await p.addStyleTag({ content: "*,*::before,*::after{ transition:none !important; animation:none !important; }" });
+    for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h }); await sleep(260); const at = `Home, ${lang}, ${w}x${h}`;
+      const r = await p.evaluate(() => { const q = e => { if (typeof e === "string") e = document.querySelector(e); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, W = document.documentElement.clientWidth, H = innerHeight, f = TPHomeRoom.state().free, L = [...document.querySelectorAll("#homeMain .panel, .logo-band")].filter(e => e.checkVisibility() && e.offsetWidth > 2), out = [...document.querySelectorAll("#homeMain *")].filter(e => e.checkVisibility() && !e.closest("svg") && e.offsetWidth > 2 && e.getBoundingClientRect().right > W + 1).map(e => e.className);
+        const tiles = [...document.querySelectorAll(".game-tile")].map(e => { const v = e.querySelector(".tile-visual").getBoundingClientRect(), t = e.querySelector(".tile-sub").getBoundingClientRect(); return [Math.round(v.width), Math.round(t.width)]; }), one = [...document.querySelectorAll(".tile-cta span")].filter(e => e.checkVisibility() && e.getClientRects().length && e.offsetHeight > 46).map(e => e.textContent);
+        return { W, H, room: q("#homeRoom"), door: q("#hrDoor"), free: { l: f.l, t: f.t, r: W - f.r, b: q("#homeRoom").h - f.b }, first: q(L[0]), left: Math.min(...L.map(e => e.getBoundingClientRect().left)), right: Math.max(...L.map(e => e.getBoundingClientRect().right)), out, tiles, one, over: document.documentElement.scrollWidth - W }; });
+      const F = r.free, fw = F.r - F.l, fh = F.b - F.t; check(at + ": the room fills the window", r.room && r.room.l === 0 && r.room.t === 0 && r.room.w >= r.W - 12 && r.room.h >= r.H, r.room); check(at + ": nothing pushes the page wider", r.over <= 0 && !r.out.length, [r.over, r.out]);
+      check(at + ": the room has a good part of the window to itself", fw * fh / r.W / r.H >= .16 && fw >= 215 && fh >= 100, [fw, fh]); check(at + ": the page reaches the window's edge, no empty strip beside it", r.W - r.right <= 24, [r.right, r.W]);
+      check(at + ": the page lies beside the free part or below it, never over it", r.left >= F.r - 1 || r.first.t >= F.b - 1, [r.first, F]); check(at + ": pictures and words of a card have room", r.tiles.every(t => t[0] >= 120 && t[1] >= 120), r.tiles); check(at + ": a button's words stay on one line", !r.one.length, r.one);
+      check(at + ": the way to My house stands on the room, clear of the page", r.door && r.door.l >= F.l && r.door.b <= Math.min(r.H, r.left >= F.r - 1 ? r.H : r.first.t) && r.door.r <= (r.left >= F.r - 1 ? r.left : r.W), [r.door, F]); }
+    await p.close(); })); await b.close();
+}
+/* ── Every other page: from edge to edge of the window, in as many columns as fit, and nothing cut off or squeezed ── */
+if (!only || only === "pages"){
+  const b = await start(false, true), PAGES = ["settings", "account", "profile", "friends", "review", "busy", "admin"], jobs = PAGES.flatMap(g => [[g, "en", "light"], [g, "ko", "dark"]]);
+  await Promise.all([0, 1, 2, 3].map(async () => { let j; while ((j = jobs.shift())){ const [g, lang, theme] = j, p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1440, height: 813 }); await p.evaluateOnNewDocument(guest, lang, theme, "koala"); await p.goto(base + "/" + g + ".html", { waitUntil: "domcontentloaded" }); await p.waitForSelector("#profileChipBtn", { timeout: 20000 }).catch(() => 0); await sleep(500);
+      await p.addStyleTag({ content: "*,*::before,*::after{ transition:none !important; animation:none !important; }" });
+      // what only a signed-in player sees stands there too
+      await p.evaluate(g => { const on = s => document.querySelectorAll(s).forEach(e => e.classList.remove("hidden")), off = s => document.querySelectorAll(s).forEach(e => e.classList.add("hidden")); if (g === "account"){ on("#acctMain, #passwordPanel"); off("#acctGuestPanel"); } if (g === "friends"){ on("#friendsMain, #friendsWrap"); off("#friendsGuestNote"); } if (g === "busy") on("#btWrap"); if (g === "admin"){ const w = document.getElementById("adWrap"); w.classList.remove("hidden"); w.innerHTML = '<div class="panel"><h2>One</h2><p>Words</p></div><div class="panel"><h2>Two</h2></div>'; } }, g);
+      let shut = null; for (const menu of ["closed", "open"]) for (const [w, h] of SIZES){ if (menu === "open" && w < 1024) continue; await p.setViewport({ width: w, height: h }); await p.evaluate(m => { if ((document.querySelector("#sbToggleBtn").getAttribute("aria-expanded") === "true") !== (m === "open")) document.querySelector("#sbToggleBtn").click(); }, menu); await sleep(90); const at = `${g}, ${lang}, ${w}x${h}, menu ${menu}`;
+        const r = await p.evaluate(() => { const W = document.documentElement.clientWidth, L = [...document.querySelectorAll(".panel")].filter(e => e.checkVisibility() && e.offsetHeight > 10).map(e => e.getBoundingClientRect()), s = document.querySelector(".sidebar"), sr = 0, menu = !!s && s.checkVisibility({ checkVisibilityCSS: true });
+          const out = [...document.querySelectorAll("body *")].filter(e => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !e.closest("svg, .sidebar, #projBg, .topbar, [aria-hidden=true]") && e.offsetWidth > 2 && getComputedStyle(e).position !== "fixed" && e.getBoundingClientRect().right > W + 1).map(e => e.id || e.className), hit = L.some((a, i) => L.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+          return { menu, at: L.map(q => [q.left, q.width].map(Math.round)).join(), W, l: Math.min(...L.map(q => q.left)), r: Math.max(...L.map(q => q.right)), sr, out, hit, slim: Math.min(...L.map(q => q.width)), wide: Math.max(...L.map(q => q.width)), n: L.length, cols: new Set(L.map(q => Math.round(q.left))).size, over: document.documentElement.scrollWidth - W }; });
+        shut = shut || {}; if (menu === "closed") shut[w] = r.at; else check(at + ": the menu lies over the page and nothing moves for it", r.menu && shut[w] === r.at, [r.menu, r.at, shut[w]]);
+        check(at + ": it reaches from edge to edge", r.n > 0 && r.l - r.sr <= 30 && r.W - r.r <= 34 && r.l >= r.sr + 8, r); check(at + ": nothing pushes the page wider or runs off it", r.over <= 0 && !r.out.length, [r.over, r.out.slice(0, 4)]); check(at + ": no panel lies on another", !r.hit, r); check(at + ": every panel has room for its words", r.slim >= Math.min(280, w - 40), r);
+        if (r.n > 2 && w >= 1200) check(at + ": side by side, not one long strip", r.cols >= 2, r); }
+      await p.close(); } })); await b.close();
 }
 bad.forEach(x => console.log("  ✗ " + x)); console.log("whole-screen: " + pass + " passed" + (bad.length ? ", " + bad.length + " failed, FAILED" : ", the window is used and the garage is always in sight"));
 srv.close(); process.exit(bad.length ? 1 : 0);

@@ -17,7 +17,7 @@ for (const p of ["home.html","origin.html"]){
   const h = head(p), at = h.lastIndexOf('href="grand.css"');
   check("grand: " + p + " loads grand.css", at > -1);
   check("grand: " + p + " loads it after its own styles", at > h.lastIndexOf('href="app.css"') && at > h.lastIndexOf("</style>"));
-  check("grand: " + p + " body is .grand", (read(p).match(/<body class="grand">/g) || []).length === 1);
+  check("grand: " + p + " body is .grand", (read(p).match(/<body class="grand[ "]/g) || []).length === 1);
 }
 for (const p of ["friends.html","profile.html","settings.html","index.html"]) check("grand: " + p + " stays plain calm", !/grand\.css/.test(read(p)));
 for (const p of ["fast-victorious.html","stamp.html"]) check("games: " + p + " keeps comic.css", /href="comic\.css"/.test(head(p)));

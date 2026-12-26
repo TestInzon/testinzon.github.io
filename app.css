@@ -174,6 +174,26 @@ header{ text-align:center; border-bottom:1px solid var(--border); padding-bottom
 h1{ font-weight:700; font-size:2rem; letter-spacing:-.02em; color:var(--ink); }
 h1 .gold{ color:var(--accent); }
 .tagline{ color:var(--ink-light); margin-top:5px; }
+/* ── The whole window (v2.476.0; the owner, 26 Dec 2026: "make the UI use the whole screen … just everything, like the games") ──
+   One frame for every page that isn't a game, Home or My house: body.whole, with .menu-drawer. The page reaches from one edge of
+   the window to the other and its panels stand in columns (.cols > .col), so a line of text stays short enough to read however wide
+   the window is. One under the other they keep the order of the page. How many columns goes by the window alone: a panel that opens
+   never sends another one to the next column, and the menu opens over the page, as in the games, so nothing moves when it comes or
+   goes (a press beside it closes it: the owner, 17 Dec 2026). tests/whole-screen.mjs fails when a page falls back into a strip. */
+body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; padding-left:var(--page-x); padding-right:var(--page-x); }
+.cols{ display:grid; grid-template-columns:minmax(0, 1fr); gap:0 20px; align-items:start; align-content:start; }
+.cols.hidden{ display:none; }
+.col{ min-width:0; } .col p{ max-width:72ch; }
+@media (min-width:760px){ body.whole{ --page-x:24px; max-width:none; } .cols{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  /* three: the third group of a page stands under the first two until there is room for it */
+  .cols.three > .col:nth-child(3){ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; align-items:start; } }
+@media (min-width:1300px){ .cols.three{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .cols.three > .col:nth-child(3){ grid-column:auto; display:block; } }
+@media (min-width:1200px){ #adWrap:not(.hidden){ display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:0 20px; align-items:start; } #adWrap > .ad-top{ grid-column:1 / -1; } }      /* reports beside who may read them; one report beside its answer */
+#friendsOnlineList, #friendsOfflineList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:0 20px; }
+#achPanel #profileAchievements > :first-child, #achPanel #profileAchievements > :first-child > :first-child{ margin-top:0; }
+#achPanel:has(#profileAchievements:empty){ display:none; }      /* a guest has none to show */
+/* friends: who you know gets the room, side by side */
+@media (min-width:1200px){ .friends-cols{ grid-template-columns:minmax(320px, 1fr) minmax(0, 2fr); } }
 /* Homescreen orientation line (v2.2.6): home.html's "📖 13 Pages" H1
    is gone — it repeated a brand the top bar already carries — and its
    tagline stays on its own as one slim, centred, muted line. */
@@ -812,7 +832,7 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
 input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase; }
 
 @media (max-width:560px){
-  body{ padding:68px 10px 48px; font-size:16px; }
+  body{ padding:68px 10px 48px; font-size:16px; } body.whole{ --page-x:10px; }
   .panel{ padding:var(--space-4); border-radius:var(--radius-5); }
   h1{ font-size:1.55rem; }
   .score-big{ font-size:2.4rem; }

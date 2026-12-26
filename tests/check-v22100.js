@@ -23,7 +23,7 @@ check("an arrival at #edit lands without moving", (code.match(/scrollToEditProfi
 const parts = vm.runInNewContext("(" + (html.match(/const CARD_PARTS = (\[[\s\S]*?\n\]);/) || [0, "[]"])[1] + ")"), ids = parts.map(p => p.id);
 const swapped = Array.from(fn("applyEditMode").matchAll(/"([a-zA-Z]+)"/g)).map(m => m[1]).filter(x => new RegExp('id="' + x + '"').test(html) && !/^(profileCard|edNameWrap|edDescWrap)$/.test(x));
 check("every part the switch shows or hides moves (" + swapped.length + ")", swapped.length >= 9 && swapped.every(x => ids.includes(x)));
-const card = html.slice(html.indexOf('<div class="panel" id="profilePanel">'), html.indexOf('<div class="panel" id="statsPanel">'));
+const card = html.slice(html.indexOf('<div class="panel" id="profilePanel">'), html.indexOf('<div class="panel" id="achPanel">'));
 check("everything with a name on the card is a part, or stands inside one", Array.from(card.matchAll(/\sid="([^"]+)"/g)).map(m => m[1]).every(x => ids.includes(x) || /^(profilePanel|editModeToggle|profileView|profileCard|edNameWrap|edDescWrap|profileCode|shareCodeBtn|houseBtn|edCarousel|edSaveBtn|edCancelBtn|signOutBtn|guestLeaveBtn|cementBtn)$/.test(x)));
 check("every part exists, once", ids.length === new Set(ids).size && ids.every(x => card.includes('id="' + x + '"')));
 check("partners name each other, and rides lead to a part", parts.every(p => (!p.with || parts.find(q => q.id === p.with && q.with === p.id)) && (!p.ride || ids.includes(p.ride))));

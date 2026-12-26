@@ -1,0 +1,42 @@
+/* home.css — v2.476.0 · Home over your garage (home-room.js).
+   The owner, 26 Dec 2026: "make the UI use the whole screen from home page to the my house, just everything, like the games", and
+   yes to the garage behind Home. The room fills the window and stays; the page scrolls over it: beside your character on a wide
+   window, from below on a phone. The room's own rules are My house's (room.css). tests/whole-screen.mjs measures both. */
+body.home-page{ --lay:side; --col:clamp(380px, 30vw + 180px, 1100px); max-width:none; width:auto; margin:0 0 0 auto; padding:72px 12px 24px 0; width:var(--col); box-sizing:content-box; background-image:none; }
+body.home-page::before, body.home-page #projBg{ display:none; }
+html:has(body.home-page){ background:#cfdbe6; scrollbar-width:thin; scrollbar-color:rgba(16,32,58,.42) transparent; }
+[data-theme="dark"]:has(body.home-page){ background:#1a2733; scrollbar-color:rgba(234,241,248,.4) transparent; }
+.home-page .hs-canvas{ touch-action:pan-y; }
+/* the room as it stood here last time, sharp and in the same place, until the 3D is there: nothing changes when it comes */
+.hr-kept{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.home-page > :is(.logo-band, #homeLoading, #homeMain){ position:relative; z-index:1; }
+/* the name of the page keeps its deep blue, as a card of its own */
+body.grand.home-page .logo-band.with-word{ height:148px; margin:0 0 14px; overflow:hidden; border-radius:22px; box-shadow:var(--grand-shadow);
+  background:radial-gradient(ellipse 60% 90px at 50% 78%, rgba(235,203,107,.28), rgba(235,203,107,0)), radial-gradient(ellipse 90% 150px at 50% 0, var(--grand-mid), rgba(11,74,168,0)), var(--grand-deep); }
+.home-page .logo-band img{ height:96px; }
+body.home-page .panel{ margin:0 0 14px; }
+body.home-page .panel:last-child{ margin-bottom:0; }
+/* a game to a row, its picture beside it, so that all of them are in sight; three abreast where there is room */
+.home-page #homeMain{ container-type:inline-size; }
+.home-page .game-tiles{ grid-template-columns:1fr; gap:10px; }
+@container (max-width:479px){ body.grand.home-page .game-tiles .game-tile, body.grand.home-page #studyPanel .game-tile:not(.no-cover){ display:flex; } body.grand.home-page .game-tile:not(.no-cover) .tile-visual{ width:100%; margin:0 0 10px; } }
+@container (min-width:480px) and (max-width:819px){
+  .home-page .game-tile{ display:grid; grid-template-columns:minmax(0, 46%) 1fr; grid-template-rows:auto 1fr auto; column-gap:16px; padding:10px; }
+  body.grand.home-page .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; align-self:center; }
+  body.grand.home-page #studyPanel .game-tile:not(.no-cover){ grid-template-columns:minmax(0, 1fr) minmax(212px, .85fr); }
+  .home-page .game-tile .tile-title{ margin-top:4px; } .home-page .game-tile .tile-cta{ padding-top:8px; }
+}
+@container (min-width:820px){ .home-page #gamesPanel .game-tiles{ grid-template-columns:repeat(3, 1fr); }
+  .home-page #studyPanel .game-tile{ display:grid; grid-template-columns:minmax(0, 40%) 1fr; grid-template-rows:auto 1fr auto; column-gap:20px; }
+  body.grand.home-page #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; } }
+/* the door to My house, on the picture itself */
+.home-door{ position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; white-space:nowrap; pointer-events:auto; }
+.home-door:hover{ color:var(--accent); } .home-door .tp-ic{ color:var(--accent); }
+/* a menu that stands open needs its own width: under 1200 it opens over the page, as in the games */
+@media (max-aspect-ratio:5/6), (max-width:639px){
+  body.home-page{ --lay:sheet; width:auto; margin:0; padding:max(300px, 50svh) 0 0; box-sizing:border-box; }
+  body.grand.home-page .logo-band.with-word{ position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); white-space:nowrap; }
+  .home-page #homeMain{ min-height:60svh; padding:0 12px max(20px, env(safe-area-inset-bottom)); }
+}
+/* a low window (a phone on its side): the name is in the corner already */
+@media (max-height:560px){ body.grand.home-page .logo-band.with-word{ position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); white-space:nowrap; } }

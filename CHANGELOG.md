@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.476.0] — 2026-12-26 AEDT — Home stands in your garage, and every page fills the window
+
+- **Asked by:** the owner, 26 Dec 2026: "make the UI use the whole screen from
+  home page to the my house, just everything, like the games", and yes to the
+  garage behind Home.
+- **Home:** your own character, dressed as it is, with its vehicle and what you
+  bought, fills the window behind the page. Study and the games lie beside it on
+  a wide window and below it on a phone. A button leads to My house. The room
+  comes after the page, draws thirty pictures a second at most, rests while it is
+  covered, and shows how it looked last time until it is there. With the phone's
+  data saver on, or on a device too slow to draw it, it stays a picture.
+- **Settings, Account, My profile, Friends, Reviews, Busy times, admin area:** one
+  frame for all (body.whole, .cols in app.css): from edge to edge of the window, in
+  one, two or three columns, in the same order as before on a phone. The menu opens
+  over the page, as in the games and My house, and is closed on arrival, so nothing
+  moves when it comes or goes.
+- **Origin:** larger letters and a wider page together on wide windows, so a line
+  keeps its length. The reader's own − and + come on top.
+- A new page wears body.whole, or tests/whole-screen.mjs fails.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/whole-screen.mjs: Home and seven pages at twelve window
+  shapes, menu open and closed, EN + KO. Real phones unchecked.
+
 ## 🐛 [2.475.0] — 2026-12-26 AEDT — The big clock stands in the middle of the page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). Found while playing the version before on Test. **Files:** timer.js, tests/timer.mjs. No Firebase change.

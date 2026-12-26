@@ -10,18 +10,6 @@ body.house-page{ width:auto; max-width:none; margin:0; padding:0; overflow:hidde
 body.house-page #projBg{ display:none; }
 .house-page header{ position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #houseLoading{ position:fixed; left:16px; right:16px; top:45%; margin:0; }
-.hs-view{ position:fixed; top:0; left:0; z-index:0; width:100%; height:100vh; height:100lvh; overflow:hidden; background:#cfdbe6; }
-.hs-back, .hs-canvas{ position:absolute; inset:0; display:block; width:100%; height:100%; }
-/* before the 3D is there, a soft picture of the room; where there is no 3D, the picture itself, sharp, in the free part, and the soft one behind it */
-.hs-back{ object-fit:cover; object-position:30% 50%; filter:blur(16px) brightness(.96); transform:scale(1.08); }
-.hs-still{ position:absolute; top:0; left:0; display:block; object-fit:cover; object-position:34% 62%; filter:blur(7px); }
-.no-3d .hs-still{ filter:none; -webkit-mask-image:linear-gradient(to left, transparent, #000 70px); mask-image:linear-gradient(to left, transparent, #000 70px); }
-@media (max-aspect-ratio:5/6), (max-width:639px){ .no-3d .hs-still{ -webkit-mask-image:none; mask-image:none; } }
-.hs-canvas{ opacity:0; transition:opacity .45s ease; touch-action:none; cursor:grab; }
-.hs-canvas:active{ cursor:grabbing; }
-.is-3d .hs-canvas{ opacity:1; }
-/* a quiet shade along the top and the foot of the room, so that whatever stands on it can be read in every home */
-.hs-view::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(rgba(12,24,44,.26), transparent 110px), linear-gradient(transparent 62%, rgba(12,24,44,.20)); }
 /* the part of the window nothing lies over: house.js sets its four edges */
 .hs-over{ container-type:inline-size; position:absolute; inset:58px 0 0; z-index:2; pointer-events:none; transition:right .34s cubic-bezier(.22,.61,.21,1), bottom .34s cubic-bezier(.22,.61,.21,1); }
 .hs-face{ position:absolute; top:50%; left:50%; height:min(74%, 96vw, 460px); aspect-ratio:1; transform:translate(-50%, -43%) scale(.94); overflow:hidden; border:5px solid #fff; border-radius:50%; background:#EEF0F5; box-shadow:0 10px 30px rgba(16,20,24,.28); opacity:0; visibility:hidden; transition:opacity .22s ease, transform .28s cubic-bezier(.2,1.2,.4,1), visibility 0s .22s; }

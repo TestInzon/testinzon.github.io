@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.475.0"></script>
-<link rel="stylesheet" href="press.css?v=2.475.0">
-<script src="press.js?v=2.475.0"></script>
-<script src="soft.js?v=2.475.0" defer></script>
+<script src="keyboard.js?v=2.476.0"></script>
+<link rel="stylesheet" href="press.css?v=2.476.0">
+<script src="press.js?v=2.476.0"></script>
+<script src="soft.js?v=2.476.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -243,6 +243,9 @@
   --panel-bg: #FFFFFF;
   --btn-bg: transparent;
   --read-scale: 1;
+  /* v2.476.0: a wide window gets larger letters and a wider page together, so a line keeps its sixty or so letters and stays easy to read
+     (the owner, 26 Dec 2026: "make the UI use the whole screen … just everything"). The reader's own − and + come on top. */
+  --read-wide: 1;
   --btn-text: var(--gold);
   --jesus-red: #C0272D;
   --btn-border: var(--gold);
@@ -519,7 +522,7 @@ select {
 .chapter-panel {
   flex: 0 0 100%;
   width: 100%;
-  max-width: 680px;
+  max-width: calc(680px * var(--read-wide));
   margin: 0 auto;
   padding: 1.2rem var(--space-6) 4rem;
   box-sizing: border-box;
@@ -528,10 +531,15 @@ select {
 /* Desktop: center the track */
 @media (min-width: 701px) {
   .reading-area {
-    max-width: 680px;
+    max-width: calc(680px * var(--read-wide));
     margin: 0 auto;
   }
 }
+@media (min-width: 1200px) { :root { --read-wide: 1.1; } }
+@media (min-width: 1400px) { :root { --read-wide: 1.2; } }
+@media (min-width: 1680px) { :root { --read-wide: 1.32; } }
+@media (min-width: 1900px) { :root { --read-wide: 1.45; } }
+@media (min-width: 2400px) { :root { --read-wide: 1.65; } }
 /* Chevrons drawn on a symmetric viewBox: the ‹ › glyphs sat off-centre
    because of their font side-bearings. */
 .side-arrow .gi { width: 18px; height: 18px; }
@@ -560,8 +568,8 @@ select {
 @media (hover: hover) {
   .side-arrow:hover { border-color: var(--gold); color: var(--gold); background: var(--panel-bg); }
 }
-.side-arrow.left { left: max(12px, calc(50% - 380px)); }
-.side-arrow.right { right: max(12px, calc(50% - 380px)); }
+.side-arrow.left { left: max(12px, calc(50% - 40px - 340px * var(--read-wide))); }
+.side-arrow.right { right: max(12px, calc(50% - 40px - 340px * var(--read-wide))); }
 .side-arrow.disabled { pointer-events: none; }
 
 /* ── CHAPTER CONTENT ── */
@@ -579,7 +587,7 @@ select {
 }
 .chapter-num-header .ch-num {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(clamp(2.5rem, 6vw, 3.5rem) * var(--read-scale));
+  font-size: calc(clamp(2.5rem, 6vw, 3.5rem) * var(--read-scale) * var(--read-wide));
   font-weight: 700;
   color: var(--heading-color);
   line-height: 1.1;
@@ -634,7 +642,7 @@ select {
 /* Section heading */
 .section-heading {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(1.1rem * var(--read-scale));
+  font-size: calc(1.1rem * var(--read-scale) * var(--read-wide));
   font-weight: 400;
   font-style: italic;
   color: var(--ink-light);
@@ -645,7 +653,7 @@ select {
 
 /* Verse */
 .verse {
-  font-size: calc(1.1rem * var(--read-scale));
+  font-size: calc(1.1rem * var(--read-scale) * var(--read-wide));
   line-height: 2;
   color: var(--ink);
   margin-bottom: 0.35rem;
@@ -653,7 +661,7 @@ select {
 
 .vnum {
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(0.55rem * var(--read-scale));
+  font-size: calc(0.55rem * var(--read-scale) * var(--read-wide));
   font-weight: 600;
   vertical-align: super;
   margin-right: 3px;
@@ -704,13 +712,13 @@ html.tp-turning .blank { transition: none; }
   top: -8px;
   right: -4px;
   font-family: 'Lexend', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(0.5rem * var(--read-scale));
+  font-size: calc(0.5rem * var(--read-scale) * var(--read-wide));
   font-weight: 700;
   background: var(--gold);
   color: #fff;
-  min-width: calc(13px * var(--read-scale));
-  height: calc(13px * var(--read-scale));
-  line-height: calc(13px * var(--read-scale));
+  min-width: calc(13px * var(--read-scale) * var(--read-wide));
+  height: calc(13px * var(--read-scale) * var(--read-wide));
+  line-height: calc(13px * var(--read-scale) * var(--read-wide));
   text-align: center;
   border-radius: var(--radius-1);
   padding: 0 2px;
@@ -879,7 +887,7 @@ body:not([data-wc="on"]) .wc-badge { display: none; }
 .float-cluster {
   position: fixed;
   top: 50%;
-  right: max(12px, calc(50% - 380px));
+  right: max(12px, calc(50% - 40px - 340px * var(--read-wide)));
   margin-top: 34px;          /* clears the 40px arrow centred on top:50% */
   z-index: 250;
   display: flex;
@@ -1372,8 +1380,8 @@ html[data-theme="dark"] .kb-touch .kb-bar { background: #3D7BD0; border-color: #
   .chapter-panel { padding: 1.2rem var(--space-4) 8.5rem; }
   .side-arrow { display: none; }
   .bottom-bar { display: flex; bottom: 0; }
-  .verse { font-size: calc(1rem * var(--read-scale)); line-height: 1.9; }
-  .section-heading { font-size: calc(1.05rem * var(--read-scale)); }
+  .verse { font-size: calc(1rem * var(--read-scale) * var(--read-wide)); line-height: 1.9; }
+  .section-heading { font-size: calc(1.05rem * var(--read-scale) * var(--read-wide)); }
   .save-indicator { bottom: 126px; right: 72px; }
   .wr-sync-indicator { bottom: 162px; right: 72px; }
   .zoom-desktop { display: none; }
@@ -1914,7 +1922,7 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .pp-switch { display: flex; padding: 4px 0; font-size: .95rem; }
 .note { font-size: .92rem; color: var(--ink-light); margin-top: 8px; }
 
-.home-link-wrap { max-width: 680px; margin: 0 auto; padding: 10px 2rem 0; }
+.home-link-wrap { max-width: calc(680px * var(--read-wide)); margin: 0 auto; padding: 10px 2rem 0; }
 .home-link { color: var(--ink); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
 /* Words-revealed display removed in v2.7.3 (the owner: the tracker belongs on the
@@ -1995,41 +2003,41 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring-
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.475.0">
-<script src="grand.js?v=2.475.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.475.0">
-<link rel="stylesheet" href="icons.css?v=2.475.0">
-<script src="icons.js?v=2.475.0"></script>
-<script src="ach-toast.js?v=2.475.0"></script>
-<script src="nav-groups.js?v=2.475.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.476.0">
+<script src="grand.js?v=2.476.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.476.0">
+<link rel="stylesheet" href="icons.css?v=2.476.0">
+<script src="icons.js?v=2.476.0"></script>
+<script src="ach-toast.js?v=2.476.0"></script>
+<script src="nav-groups.js?v=2.476.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.475.0">
-<link rel="stylesheet" href="status.css?v=2.475.0">
-<link rel="stylesheet" href="selector.css?v=2.475.0">
-<link rel="stylesheet" href="shells.css?v=2.475.0">
-<link rel="stylesheet" href="character.css?v=2.475.0">
-<link rel="stylesheet" href="handbook.css?v=2.475.0">
-<link rel="stylesheet" href="bell.css?v=2.475.0">
-<link rel="stylesheet" href="sound.css?v=2.475.0">
-<link rel="stylesheet" href="motion.css?v=2.475.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.475.0">
-<script src="sfx.js?v=2.475.0"></script>
-<script src="plain.js?v=2.475.0"></script>
-<script src="conn.js?v=2.475.0"></script>
-<script src="leave-seat.js?v=2.475.0"></script>
-<script src="one-lobby.js?v=2.475.0"></script>
-<script src="tally.js?v=2.475.0"></script>
-<script src="fresh.js?v=2.475.0"></script>
-<script src="shells.js?v=2.475.0"></script>
-<script src="character.js?v=2.475.0"></script>
-<script src="handbook.js?v=2.475.0"></script>
-<script src="desk.js?v=2.475.0"></script>
-<script src="bell.js?v=2.475.0"></script>
-<script src="sound.js?v=2.475.0"></script>
-<script src="status.js?v=2.475.0"></script>
-<script src="liquid-glass.js?v=2.475.0" defer></script>
-<script src="homescreen.js?v=2.475.0"></script>
-<script src="visits.js?v=2.475.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.476.0">
+<link rel="stylesheet" href="status.css?v=2.476.0">
+<link rel="stylesheet" href="selector.css?v=2.476.0">
+<link rel="stylesheet" href="shells.css?v=2.476.0">
+<link rel="stylesheet" href="character.css?v=2.476.0">
+<link rel="stylesheet" href="handbook.css?v=2.476.0">
+<link rel="stylesheet" href="bell.css?v=2.476.0">
+<link rel="stylesheet" href="sound.css?v=2.476.0">
+<link rel="stylesheet" href="motion.css?v=2.476.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.476.0">
+<script src="sfx.js?v=2.476.0"></script>
+<script src="plain.js?v=2.476.0"></script>
+<script src="conn.js?v=2.476.0"></script>
+<script src="leave-seat.js?v=2.476.0"></script>
+<script src="one-lobby.js?v=2.476.0"></script>
+<script src="tally.js?v=2.476.0"></script>
+<script src="fresh.js?v=2.476.0"></script>
+<script src="shells.js?v=2.476.0"></script>
+<script src="character.js?v=2.476.0"></script>
+<script src="handbook.js?v=2.476.0"></script>
+<script src="desk.js?v=2.476.0"></script>
+<script src="bell.js?v=2.476.0"></script>
+<script src="sound.js?v=2.476.0"></script>
+<script src="status.js?v=2.476.0"></script>
+<script src="liquid-glass.js?v=2.476.0" defer></script>
+<script src="homescreen.js?v=2.476.0"></script>
+<script src="visits.js?v=2.476.0" async></script>
 </head>
 <body class="grand">
 
@@ -4410,7 +4418,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.475.0"></script>
+<script src="safe.js?v=2.476.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5381,7 +5389,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.475.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.476.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));

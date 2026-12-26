@@ -35,6 +35,7 @@ FILES.splice(FILES.indexOf("race-bar.js") + 1, 0, "race-watch.js");
 FILES.splice(FILES.indexOf("character.js") + 1, 0, "handbook.js", "handbook-numbers.js", "handbook-try.js", "tips.js");
 FILES.splice(FILES.indexOf("bell.js"), 0, "desk.js"); FILES.splice(FILES.indexOf("review-page.js") + 1, 0, "report.js", "admin.js");
 FILES.splice(FILES.indexOf("soft.js") + 1, 0, "timer.js");
+FILES.splice(FILES.indexOf("shells.js") + 1, 0, "home-room.js");
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

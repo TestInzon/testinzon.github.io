@@ -619,13 +619,14 @@ function renderPage(){
   if (!main || !pg.store) return;
   pg.today = R.day(Date.now());
   var total = Object.keys(pg.store.r).length;
-  var h = goalPanel();
+  var h = '<div class="col">' + goalPanel();
   if (!total){
     h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
       '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>';
   } else h += pastPanel() + nowPanel();
-  h += nextPanel() + stampPanel();
+  h += '</div><div class="col">' + nextPanel() + stampPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
+  h += "</div>";
   main.innerHTML = h;
   // Panels rise in once, on the first paint; a redraw (language, a saved
   // plan, Remove) swaps them in place without replaying it.

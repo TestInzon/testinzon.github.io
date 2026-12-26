@@ -1,9 +1,9 @@
 /* race-tracks/circuit.js: race day at a racing park, and the track every other one falls back to. A real road with red and white kerbs, gravel
    where one runs wide, stands full of people, the pits, a big wheel by the lake, balloons over the woods and a town beyond them (the owner,
    25 and 26 Dec 2026: "this is a whole world somehow"). The land: race-world.js. */
-import { THREE, P, merge, rnd, clamp, lerp, TAU, ball, cyl, box, pole, mix, slopes, bendsOf, patch, parting, puffs, worldPlace } from '../race-works.js?v=2.475.0';
-import { thing } from '../race-world.js?v=2.475.0';
-import { bird, circling, FOLKS } from '../race-life.js?v=2.475.0';
+import { THREE, P, merge, rnd, clamp, lerp, TAU, ball, cyl, box, pole, mix, slopes, bendsOf, patch, parting, puffs, worldPlace } from '../race-works.js?v=2.476.0';
+import { thing } from '../race-world.js?v=2.476.0';
+import { bird, circling, FOLKS } from '../race-life.js?v=2.476.0';
 const GRASS = mix('#66a647', '#8fca5e'), GRAVEL = mix('#d9c28e', '#ecdcb4'), FLAG = ['#e2403c', '#ffc93c', '#1f78c1', '#4faf5f'];
 /* made in Blender (assets/worlds/kit-circuit.bin); without the world's files nothing stands there */
 const own = n => () => (thing(n) || new THREE.BoxGeometry(0.001, 0.001, 0.001)).clone(), gull = () => bird('#f4f6f8', '#cfd8e2');
