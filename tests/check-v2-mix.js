@@ -70,4 +70,5 @@ const ms = Number(process.hrtime.bigint() - t0) / 2e7; check("a bot impostor thi
 // 5.
 check("Random and All are offered only while the host's page knows them", /impRenderCategories\(impIsHost\(\) \|\| imp\.mix === room\.hostId\)/.test(html) && /child\("imp\/mix"\)\.set\(impState\.playerId\)/.test(html));
 check("what the room shows is what is dealt, whatever an older co-host's page names", /impDealRound\(null, impChoiceOk\(\(room\.imp \|\| \{\}\)\.nextCat\) \? room\.imp\.nextCat : cat\)/.test(html));
+check("a word chosen in the last guess looks chosen, says so, and stands on its closed door", /#impStealPicks \.imp-pick\.picked,[^{]*\{ background:var\(--gs-act\); color:var\(--gs-act-ink\)/.test(read("impostor-ui.css")) && /aria-pressed=\\"" \+ picked/.test(html) && /held \? "<small>"/.test(html));
 console.log((fail ? "FAILED" : "OK") + " check-v2-mix: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

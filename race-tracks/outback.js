@@ -1,9 +1,9 @@
 /* race-tracks/outback.js: red earth to the horizon, white gums along the creek, spinifex, a wind pump at its tank, kangaroos and emus.
    It is driven on the red dirt itself, between posts and stones that show the line (the owner, 26 Dec 2026). The land: race-world.js.
    The day goes by as you drive: morning at the start of the map, a red evening at its end. */
-import { THREE, merge, rnd, clamp, lerp, HP, TAU, box, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, ledge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.485.0';
-import { thing } from '../race-world.js?v=2.485.0';
-import { bird } from '../race-life.js?v=2.485.0';
+import { THREE, merge, rnd, clamp, lerp, HP, TAU, box, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, ledge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.486.0';
+import { thing } from '../race-world.js?v=2.486.0';
+import { bird } from '../race-life.js?v=2.486.0';
 const EARTH = mix('#a94a24', '#d2733c'), STRAW = mix('#b98a48', '#c9a862'), PALE = mix('#d99c6c', '#eec49b'), GREEN = mix('#77813f', '#a3a358'), evening = f => clamp((f - 0.35) / 0.5, 0, 1);
 /* made in Blender (assets/worlds/kit-outback.bin); without the world's files nothing stands there */
 const own = n => () => (thing(n) || new THREE.BoxGeometry(0.001, 0.001, 0.001)).clone(), corella = () => (thing('dove') || bird('#ffffff', '#fdf6e8', '#ffe27a', 1.1)).clone();

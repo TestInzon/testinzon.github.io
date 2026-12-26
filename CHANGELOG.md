@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.486.0] — 2026-12-26 AEDT — Impostor's chosen word stands out in the last guess
+
+- **Seen while playing v2.480.0 on Test:** with three players a caught impostor has two guesses,
+  but the first word they tapped stayed as blue as all the others.
+- 🐛 A chosen word turns yellow, like a vote. With All, it stands on its heading when that is
+  closed. Screen readers hear which words are chosen.
+- 🐛 A round of All opens at the first of the 55 words on a narrow phone, not halfway down them
+  at the clue box.
+- **Checks:** tests/check-v2-mix.js.
+
 ## 🚪 [2.485.0] — 2026-12-26 AEDT — Impostor: being voted out has a lead up, an exit and a mark of its own
 
 - **Asked by:** the owner, 26 Dec 2026: "being out should also have a dramatic
