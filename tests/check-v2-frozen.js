@@ -20,7 +20,7 @@ check("whether the device can draw 3D is asked in one place, once a page", !prob
 const P = read("podium3d.js"), S = read("podium3d-scene.js"), G = read("impostor-3d/game.js");
 check("a podium nobody waits for any more isn't built to the end", /gone: function\(\)\{ return S\.dead; \}/.test(P) && (S.match(/if \(gone\(\)\)/g) || []).length === 3);
 check("both 3D scenes of Impostor wait for the chip's instructions with the page alive", /scene\.compiled\(\)/.test(P) && /f\.compiled\(\)/.test(G) && /if \(F\.cold\) return/.test(G) && /Podium3D\.building\(\)/.test(G));
-check("a picture the device took away is made again twice, not for ever; a fault doesn't take the 3D away for two weeks", /\+\+losses > 2/.test(G) && /if \(slow\) step\(OFF/.test(G));
+check("a picture the device took away is made again twice, not for ever; a fault doesn't take the 3D away for two weeks", /\+\+losses > 2/.test(G) && /function stop\(\) \{ step\(OFF, 'slow'\)/.test(G) && !/step\(OFF/.test(G.slice(G.indexOf('function fault('), G.indexOf('function reseat('))));
 
 // ── TPGL with a pretend three.js ──
 const A = read("app-common.js"), from = A.indexOf("window.TPGL = (function(){"), code = A.slice(from, A.indexOf("\n})();", from) + 6);

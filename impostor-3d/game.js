@@ -80,20 +80,23 @@ function load() {
   if (loading) return loading;
   // the comic letters are the page's own (impostor.html loads them)
   loading = Promise.all([import('./film.js'), import('./kit.js'), Promise.race([Promise.all([document.fonts.load('40px Bangers'), document.fonts.load('40px "Black Han Sans"', '임포스터')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {})])
-    .then(([f, k]) => { mod = { ...f, setQuality: k.setQuality }; if (want) build(want); }).catch(e => { console.warn('imp3d', e); stop(); });
+    .then(([f, k]) => { mod = { ...f, setQuality: k.setQuality }; if (want) build(want); }).catch(e => { loading = null; fault(e); });
   return loading;
 }
 const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexOf((room.players[pid] || {}).avatarId || seenAvatar[pid])), look: (room.players[pid] || {}).look || null })); const seenAvatar = {};
 const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + JSON.stringify([(x.look || {}).col, (x.look || {}).eye, (x.look || {}).acc, (x.look || {}).off])).join(), level, w.fast ? 1 : 0].join('|');
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
-function wish(w, soon) { want = w; covered(); if (mod && keyOf(w) === have) { clearTimeout(timer); return; } clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
+function wish(w, soon) {
+  want = w; covered(); if (weak || flat && impState.room && impState.room.status !== 'lobby') return;
+  if (slips && keyOf(w) === badKey && performance.now() - badAt < (AGAIN[slips - 1] || 60000)) return; // it has just gone wrong: its own next try is on its way
+  if (mod && keyOf(w) === have) { clearTimeout(timer); return; } clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
 let keep = null, asked = '';
 const until = (done, ms) => new Promise(go => { const end = performance.now() + ms, look = () => done() || performance.now() > end ? go() : setTimeout(look, 40); look(); });
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
 /* the device took the picture away (another app, too much at once): made anew, but not again and again */
 let losses = 0;
-function gone3d(e) { e.preventDefault(); if (e.target !== cv) return; have = ''; F = null; keep = null; cv = null; if (++losses > 2) { stop(); return; } if (want && level >= 0) setTimeout(() => want && level >= 0 && build(want), 1500); }
+function gone3d(e) { e.preventDefault(); if (e.target !== cv) return; have = ''; F = null; keep = null; cv = null; if (++losses > 2) { losses = 0; fault('the picture was taken away three times'); return; } if (want && level >= 0) setTimeout(() => want && level >= 0 && build(want), 1500); }
 async function build(w) {
   clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
   try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit, w.cast.map(x => x.look)), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
@@ -103,15 +106,30 @@ async function build(w) {
   try {
     if (F) { F.dispose(true); F = null; }
     if (!keep) { keep = window.TPGL.renderer('film', mod.rendererFor); cv = keep.domElement; if (!cv.dataset.film) { cv.dataset.film = 1; cv.addEventListener('webglcontextlost', gone3d); } holder.firstChild.replaceChildren(cv); }
-    const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast;
+    const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast; reseat();
     F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
     have = key; greet(impState.room); F.setMarks(marks); out(impState.room); texts(impState.room); size(); warm = 0; drawn = ''; sound();
-    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { stop(); return; } f.warm(); f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
-    warm = 0; covered(); size(); draw(performance.now(), true); run();
-  } catch (e) { console.warn('imp3d', e); stop(); }
+    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { fault('the chip is slow to get ready'); return; } f.warm(); f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
+    warm = 0; covered(); size(); draw(performance.now(), true); ranAt = performance.now(); run();
+  } catch (e) { fault(e); }
 }
-/* slow: this device can't, for two weeks. A fault only counts for this visit: it may be an update that came while the page was open. */
-function stop(slow) { if (slow) step(OFF, 'slow'); else level = OFF; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; if (win) win.hidden = true; if (full) full.hidden = true; document.documentElement.classList.remove('i3'); const c = $('impCine'); if (c) c.classList.remove('film'); amb(''); }
+/* Whatever goes wrong with the film, the vote and the still picture of the place stay where they are, and the film is made anew by
+   itself: soon, then later and later. (The owner, 26 December 2026: "when someone joined and I removed them, the map preview
+   disappeared and I had to refresh": one slip of the camera had put the whole part away for the visit.) A round that starts after
+   three slips in a row is played without the film, as on a device without 3D; back in the lobby it is tried again. */
+let slips = 0, flat = false, weak = false, ranAt = 0, badKey = '', badAt = 0; const AGAIN = [600, 2500, 8000, 30000, 60000];
+function letFilm() { if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = asked = ''; keep = null; cv = null; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } }
+function fault(e) {
+  console.warn('imp3d', e); if (F && ranAt && performance.now() - ranAt > 20000) slips = 0; ranAt = 0; letFilm(); if (level < 0) return; badKey = want ? keyOf(want) : ''; badAt = performance.now();
+  const r = impState.room, lob = !!r && r.status === 'lobby'; if (lob) marks = [{ k: 'lobby', at: Math.min(0, now()) }];
+  if (++slips >= 3) { flat = true; if (!lob) { away(); stage(); } }
+  clearTimeout(timer); const wait = AGAIN[slips - 1]; if (wait) timer = setTimeout(() => { const at = impState.room; if (!want || level < 0 || F || flat && !(at && at.status === 'lobby')) return; if (mod) build(want); else load(); }, wait);
+}
+/* a greeting is for a person, not for a seat: whoever is still here is greeted where they sit now, and nobody who has gone */
+function reseat() { marks = marks.map(m => m.k === 'hello' ? { ...m, seat: seat(m.pid) } : m).filter(m => m.k !== 'hello' || m.seat >= 0); }
+/* this device can't draw it: remembered for two weeks. For this visit the vote and the still pictures stay, so nothing vanishes under somebody's eyes. */
+function stop() { step(OFF, 'slow'); level = STILLS; weak = flat = true; letFilm(); clearTimeout(timer); if (inFull) stage(); amb(''); if (impState.room && impState.room.status !== 'lobby') away(); }
+function away() { if (win) win.hidden = true; document.documentElement.classList.remove('i3'); } // a round without the film looks as it does on a device without 3D
 function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
 function push(m, sync = true) { marks = marks.filter(x => x.at < m.at || x.k !== m.k || x.at !== m.at); marks.push(m); if (F && sync) F.setMarks(marks); }
 const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned gives way to what happened
@@ -163,9 +181,9 @@ function draw(ts, first) {
     const m = marks.filter(x => x.at <= t).pop() || { at: 0 }, k = Math.min(3, Math.floor((t - m.at) / 1.3)), lap = Math.floor((t - m.at) / 8), id = m.k + m.at + ':' + k + ':' + lap; if (id === drawn) { drew = a; return; } drawn = id;
   }
   const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
-  F.show(t, { still: still() || level === STILLS }); words(t); drew = a; stuck = 0;
+  try { F.show(t, { still: still() || level === STILLS }); words(t); } catch (e) { fault(e); return; } drew = a; stuck = 0;
   if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
-  if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop(true);
+  if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop();
 }
 
 /* ---------- words over the picture ---------- */
@@ -190,7 +208,7 @@ function watch() {
   new MutationObserver(stage).observe(c, { attributes: true, attributeFilter: ['hidden', 'class'] }); stage();
 }
 function stage() {
-  const c = $('impCine'); if (!c || level < 0) return; const live = !c.hidden && !!want && !!impState.room;
+  const c = $('impCine'); if (!c || level < 0) return; const live = !c.hidden && !!want && !!impState.room && !flat;
   if (live !== c.classList.contains('film')) c.classList.toggle('film', live);
   if (live === inFull) { const l = liftOf(c); if (l !== lift) { lift = l; if (F) F.lift = l; } return; }
   inFull = live; full.hidden = !live; if (live) full.querySelector('.i3-still').src = thumb(want.place); (live ? full : win).querySelector('.i3-view').appendChild(holder); lift = live ? liftOf(c) : 0; size(); warm = 0; if (F) { draw(performance.now(), true); run(); }
@@ -200,7 +218,7 @@ const liftOf = c => c.querySelector('.cine-deal') ? 0.2 : c.querySelector('.cine
 /* ---------- the room → the film ---------- */
 let roundKey = '', dayKey = '';
 function lobby(room) {
-  dom(); if (level < 0) return; if (roundKey) { roundKey = dayKey = ''; marks = []; }
+  dom(); if (level < 0) return; if (roundKey) { roundKey = dayKey = ''; marks = []; if (flat && !weak) { flat = false; slips = 0; } }
   document.documentElement.classList.add('i3'); home(true); win.hidden = false; const ids = impPlayerOrder(room), v = ((room.imp || {}).placeVotes || {})[impState.playerId] || mine;
   if (v) mine = v; const lead = countPlaces((room.imp || {}).placeVotes, inRoom(room)), best = PLACES.slice().sort((a, b) => lead[b].length - lead[a].length)[0], place = PLACES.includes(v) ? v : best;
   if (!marks.length || marks[0].k !== 'lobby') { marks = [{ k: 'lobby', at: Math.min(0, now()) }]; if (F) { F.gone.clear(); F.setMarks(marks); } }
@@ -209,7 +227,7 @@ function lobby(room) {
 }
 /* somebody has come in: as soon as they sit at the table, the picture goes to them and they wave */
 let met = null, comer = '';
-function greet(room) { const s = comer ? seat(comer) : -1; comer = ''; if (s < 0 || !room || room.status !== 'lobby') return; const t = now(); marks = marks.filter(m => m.at <= t); push({ k: 'hello', at: t + 0.1, seat: s }, false); push({ k: 'lobby', at: t + 4.7 }, false); }
+function greet(room) { const pid = comer, s = pid ? seat(pid) : -1; comer = ''; if (s < 0 || !room || room.status !== 'lobby') return; const t = now(); marks = marks.filter(m => m.at <= t); push({ k: 'hello', at: t + 0.1, seat: s, pid }, false); push({ k: 'lobby', at: t + 4.7 }, false); }
 /* the still picture lies over the film exactly while the film is of another place, or not ready. Back at the first place before the
    second one was built, nothing is built any more, so it has to be looked at each time (tests/places.mjs). */
 function covered() { if (!F || !want || have.split('|')[0] !== want.place) holder.classList.remove('on'); else if (!F.cold) holder.classList.add('on'); }
@@ -224,7 +242,7 @@ const lights = { clues: 1, reveal: 0.9, debate: 0.45, vote: 0 }; // a day passes
 const light = (room, k) => impCinematic(room) ? { day: lights[k] } : {};
 function playing(room, fresh) {
   dom(); if (level < 0) return; const imp = room.imp || {}, key = impState.code + ':' + room.round, phase = imp.phase || 'clues';
-  document.documentElement.classList.add('i3'); home(false); win.hidden = false; drawVotes(room);
+  document.documentElement.classList.toggle('i3', !flat); home(false); win.hidden = flat; drawVotes(room);
   if (roundKey !== key) {
     roundKey = key; mine = ''; const p = roundPlace(room), ids = impPlayerOrder(room).filter(pid => (imp.names || {})[pid] || (imp.turnOrder || []).includes(pid)), w = { place: p.id, cast: castOf(room, ids.length ? ids : impPlayerOrder(room)), fast: !impCinematic(room), tied: p.tied };
     cast = w.cast; picture(w.place); const t = now();
@@ -327,7 +345,7 @@ function placeClash(tied, id) {
 }
 let started = '';
 export function opens() { // impostor-cine.js asks how long the opening is before the card is thrown in
-  const room = impState.room; if (level < 0 || !want || !room) return null; onRoom(room, true); const p = roundPlace(room), o = opening(p.tied, !impCinematic(room)); if (started !== roundKey) { started = roundKey; if (o.clash) placeClash(p.tied, p.id); play('sneak', 0.3, o.clash); } return { ms: Math.round(o.wait * 1000), clash: Math.round(o.clash * 1000), place: T('imp3d.' + p.id) };
+  const room = impState.room; if (level < 0 || flat || !want || !room) return null; onRoom(room, true); const p = roundPlace(room), o = opening(p.tied, !impCinematic(room)); if (started !== roundKey) { started = roundKey; if (o.clash) placeClash(p.tied, p.id); play('sneak', 0.3, o.clash); } return { ms: Math.round(o.wait * 1000), clash: Math.round(o.clash * 1000), place: T('imp3d.' + p.id) };
 }
 let was = '';
 function onRoom(room, fresh) {
@@ -338,12 +356,12 @@ function onRoom(room, fresh) {
 function join() {
   if (typeof impState === 'undefined' || !window.ImpCine) return;
   level = firstLevel(); if (level < 0) return; const C = window.ImpCine, sync = C.sync, reset = C.reset, say = C.chat;
-  C.sync = room => { sync(room); try { onRoom(room); } catch (e) { console.warn('imp3d', e); stop(); } };
+  C.sync = room => { sync(room); try { onRoom(room); } catch (e) { fault(e); } };
   C.reset = k => { reset(k); if (!k) { roundKey = dayKey = was = mine = started = ''; base = 0; rest(); } };
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
   addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(points, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
-  window.Imp3D = { opens, ahead, live: () => !!want && level >= 0, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
+  window.Imp3D = { opens, ahead, live: () => !!want && level >= 0 && !flat, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }
 join();

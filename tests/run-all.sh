@@ -52,7 +52,7 @@ wait
 ( one node tests/house-light.mjs ) &
 ( one node tests/furnish-fit.mjs ) &
 # every 3D picture has the shape of the box it stands in, through a whole round
-( one node tests/shape.mjs; one node tests/places.mjs ) &   # and the place one votes for runs, however the votes go
+( one node tests/shape.mjs; one node tests/places.mjs; one node tests/comings.mjs ) &   # and the place one votes for runs, however the votes go; whoever comes or is removed, the lobby keeps all its parts
 wait
 # every page uses the whole window, and the garage is in view the whole time, whoever stands in it clear of the panel
 ( one node tests/whole-screen.mjs ) &

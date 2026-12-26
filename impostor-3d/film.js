@@ -76,8 +76,12 @@ export function makeFilm(canvas, opt) {
      Any moment may say how light it is: day 0 (night) to 1. */
   let marks = [];
   const F = { opt, scene, cam, renderer, seats, actors: A, N, room, lift: 0 };
+  // a moment that names somebody who isn't at this table (they left, or were removed, while it was on) is left out: no camera,
+  // no eyes and no card can go to an empty place (tests/comings.mjs)
+  const sits = s => s === undefined || s === null || (s >= 0 && s < N), here = m => sits(m.seat) && (m.tied || []).every(sits);
+  const only = m => { if (Array.isArray(m.wolf) && !m.wolf.every(sits)) m.wolf = m.wolf.filter(sits); if (m.votes) for (const k in m.votes) if (!sits(+k) || !sits(m.votes[k])) delete m.votes[k]; return m; };
   F.setMarks = list => {
-    marks = list.slice().sort((a, b) => a.at - b.at);
+    marks = list.filter(here).map(only).sort((a, b) => a.at - b.at); if (!marks.length) marks = [{ k: 'lobby', at: 0 }];
     marks.forEach((m, i) => { m.i = i; m.end = i + 1 < marks.length ? marks[i + 1].at : Infinity; if (m.k === 'reveal' && m.d === undefined) m.d = 2.4; if (m.k === 'clue') writeSlip(m); });
     F.marks = marks;
   };
@@ -366,7 +370,7 @@ export function makeFilm(canvas, opt) {
     F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, who: s.who, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };
   };
   const v3 = V(0, 0, 0);
-  F.head = (i, dy = 0.78) => { v3.set(seats[i].x, 1.12 + dy, seats[i].z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2, v3.z < 1]; };
+  F.head = (i, dy = 0.78) => { if (!seats[i]) return null; v3.set(seats[i].x, 1.12 + dy, seats[i].z).project(cam); return [(v3.x + 1) / 2, (1 - v3.y) / 2, v3.z < 1]; };
 
   /* a tied vote: every tied player gets the same stare, the same light and the same turns; only the draw decides */
   const stare = t => { const b = Math.max(0, Math.sin(t * 5.2)) * 0.03, p = { ...REST, ay: 0.6, az: -0.42, by: 0.6, bz: -0.42, brow: -0.55, lid: 0.1, smile: 0.3, lean: 0.05 + b, bob: b * 0.6, tilt: Math.sin(t * 5.2) * 0.04 }, q = ease((t - 3.75) / 0.3); if (q > 0) { p.brow = lerp(p.brow, 0.8, q); p.lid = lerp(p.lid, 0, q); p.lean = 0; } p.armA = [p.ay, p.az]; p.armB = [p.by, p.bz]; return p; };

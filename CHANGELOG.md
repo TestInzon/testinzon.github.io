@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.501.0] — 2026-12-27 AEDT — Impostor's places stay when somebody is removed
+
+- 🐛 When somebody joined Impostor's lobby and was removed, the seven places, the
+  vote and the moving picture vanished until the page was refreshed. The camera
+  was still to greet the one who had gone, broke on the empty seat, and one break
+  put the whole part away for the visit.
+- 🎬 A greeting now belongs to a person, not to a seat, and the film leaves out
+  whatever names somebody who isn't at the table.
+- 🛟 Whatever breaks the film, the vote and the still picture stay, and the film
+  is made anew by itself. A round whose film breaks three times goes on without it.
+- 🧪 tests/comings.mjs: people and bots join, leave and are removed in all three
+  games, and every part of the lobby must still be there.
+
 ## 🎨 [2.500.0] — 2026-12-26 AEDT — Glasses in Impostor sit on the head from every side
 
 - **Asked by:** a look at Impostor's exit up close, 26 Dec 2026: a ragged
