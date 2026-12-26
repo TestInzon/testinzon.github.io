@@ -89,8 +89,9 @@
     clearTimeout(hideTimer);
     if (el.hidden){ back = document.activeElement; el.hidden = false; void el.offsetWidth; }
     el.dataset.mode = mode;
-    var me = opts.me && opts.me();
-    if (me) el.querySelector(".still-av").innerHTML = avatarHTML(me);
+    /* whoever comes by an old link has no seat, so no player: their own face all the same */
+    var me = (opts.me && opts.me()) || (RRG.identity && (RRG.identity() || rrgCachedIdentity()));
+    el.querySelector(".still-av").innerHTML = avatarHTML(me);
     el.classList.add("on");
     try { el.querySelector(".still-yes").focus({ preventScroll: true }); } catch(e){}
   }

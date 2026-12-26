@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.508.0] — 2026-12-26 AEDT — Whoever opens the link of a closed lobby sees their own face again
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** nobody, seen while trying v2.506.0 on Test. **Files:** still-here.js, tests/quiet.mjs. **No Firebase change.**
+
+- 🙂 A lobby that closed because nobody was active says so to everyone who comes later. Opened by its link, that window had an empty white circle where the reader's own character belongs, because they had no seat in it any more. Now the character is there, in all three games.
+- **Checks:** tests/quiet.mjs looks for the face in that window.
+
 ## 🐛 [2.507.0] — 2026-12-26 AEDT — The phone's chat button covers nothing, and Impostor says whom you voted for
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "yeah bring back 2" (the line "You voted for …"); the button was seen in the picture that came with another question. **Files:** lobby.js, lobby.css, app.css, impostor.html, impostor-ui.css, app-common.js, tests/chat-button.mjs. No Firebase change.
