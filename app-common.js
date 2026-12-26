@@ -4995,15 +4995,8 @@ const RRG_STRINGS = {
   "imp.cardFrontAlt":  { en: "Card front: Koda, Sunny, Wally and Lumi eye each other, wondering who the impostor is", ko: "카드 앞면: 누가 임포스터인지 서로 의심스럽게 바라보는 코다, 써니, 월리, 루미" },
   "imp.cardBackAlt":   { en: "Card back: the impostor, a wolf dressed in a sheep's wool", ko: "카드 뒷면: 양털을 뒤집어쓴 늑대, 임포스터" },
   "imp.resultWordLine": { en: "<p class=\"note imp-res-topic\">{category}</p><p>The word was <b>{word}</b>.</p>", ko: "<p class=\"note imp-res-topic\">{category}</p><p>정답은 <b>{word}</b>!</p>" },
-  // the chat box keeps its place all round (v2.504.0): a few words in it while it rests, the reason on a press
-  "imp.restClues":    { en: "Chat opens for the debate", ko: "토론 때 채팅이 열려요" },
-  "imp.restCluesWhy": { en: "Clues come first. Everyone can write here as soon as the debate begins.", ko: "먼저 단서를 써요. 토론이 시작되면 모두 여기에 쓸 수 있어요." },
-  "imp.restVote":     { en: "Chat rests during the vote", ko: "투표 중에는 채팅이 쉬어요" },
-  "imp.restVoteWhy":  { en: "Everyone votes on their own. The chat opens again for the next debate, or with the results.", ko: "투표는 각자 해요. 채팅은 다음 토론이나 결과 때 다시 열려요." },
-  "imp.restNight":    { en: "Chat rests at night", ko: "밤에는 채팅이 쉬어요" },
-  "imp.restNightWhy": { en: "It's night, so nobody talks. The chat opens again for the next debate.", ko: "밤에는 아무도 말하지 않아요. 채팅은 다음 토론 때 다시 열려요." },
-  "imp.restSteal":    { en: "Chat opens with the results", ko: "결과와 함께 채팅이 열려요" },
-  "imp.restStealWhy": { en: "This is the last guess. Everyone can write here again with the results.", ko: "마지막 추측이에요. 결과가 나오면 모두 다시 쓸 수 있어요." },
+  // the chat is open all round (v2.509.0); the box rests only for whoever is silenced or just out
+  "imp.chatWord":     { en: "That's a word on the board, so it stays out of the chat until the results. Hint at it instead!", ko: "단어 판에 있는 단어예요. 결과가 나올 때까지 채팅에 쓸 수 없어요. 돌려서 말해 보세요!" },
   "imp.restHush":     { en: "You're silenced today", ko: "오늘은 말할 수 없어요" },
   "imp.restOut":      { en: "Your chat opens in a moment", ko: "곧 채팅이 열려요" },
   "imp.restOutWhy":   { en: "You're out of this round. In a moment you can write to the others who are out.", ko: "이번 라운드에서 탈락했어요. 곧 다른 탈락자들에게 쓸 수 있어요." },

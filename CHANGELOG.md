@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.509.0] — 2026-12-26 AEDT — In Impostor you can chat all round
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on when people can write: "Can chat in all of those. As some people are playing online and we don't want to remove the chance to talk with the lobby". **Files:** impostor.html, app-common.js, impostor-ui.css, handbook-book.js, tests/check-v2-chatbox.js, tests/chat-button.mjs. No Firebase change.
+
+- 💬 The chat is open at night, while clues are written and read, in the debate, in the vote and in the last guess.
+- 🤫 Two rules of the game stay: whoever is silenced waits until the day ends and still reads along; whoever is out writes to those who are out. The box says which.
+- 🔤 The words on the board stay out of the chat until the results, all of them, in English and Korean. Refusing only the secret word would tell an impostor which one it is. "Amen!" by itself is fine.
+- ✍️ On a phone, opening the chat loses no clue somebody has begun; on a computer the clue box no longer takes the cursor from whoever is writing to the lobby.
+- 📖 The Handbook says so.
+- **Checks:** tests/check-v2-chatbox.js tries every word of the game in both languages, and what people simply say; tests/chat-button.mjs chats in the middle of a clue on a phone.
+
 ## 🐛 [2.508.0] — 2026-12-26 AEDT — Whoever opens the link of a closed lobby sees their own face again
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** nobody, seen while trying v2.506.0 on Test. **Files:** still-here.js, tests/quiet.mjs. **No Firebase change.**

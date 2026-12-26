@@ -51,7 +51,7 @@ var PARTS = [
       { h: ["The same for everyone", "모두에게 똑같아요"], rows: [
         ["book", ["The board", "단어 판"], ["The secret word is one of the words on it. Everybody sees the board.", "비밀 단어는 판에 있는 단어 중 하나예요. 판은 모두에게 보여요."]],
         ["pencil", ["Clues", "단서"], ["Everyone writes at once: up to {imp.words} words, in {imp.clue} seconds. Then the clues come up one by one.", "모두 동시에 써요. {imp.clue}초 안에 {imp.words}단어까지예요. 그다음 단서가 하나씩 나와요."]],
-        ["hourglass", ["Talking", "이야기"], ["Up to {imp.debate} seconds, in the chat.", "채팅에서 최대 {imp.debate}초 동안 해요."]],
+        ["hourglass", ["Talking", "이야기"], ["The debate takes up to {imp.debate} seconds. The chat is open all round, but the words on the board stay out of it until the results.", "토론은 최대 {imp.debate}초예요. 채팅은 라운드 내내 열려 있지만, 단어 판의 단어는 결과가 나올 때까지 쓸 수 없어요."]],
         ["eye", ["Private marks", "나만 보는 표시"], ["In a round, tap a player to mark them with an eye or a shield. Only you see your marks, and the results tell you how many were right.", "라운드 중에 플레이어를 누르면 눈이나 방패로 표시할 수 있어요. 표시는 나만 보고, 몇 개 맞았는지는 결과에서 알려 줘요."]],
         ["dice", ["A tie", "동점"], ["If two or more get the most votes, one of them is drawn at random.", "표를 가장 많이 받은 사람이 여럿이면, 그중 한 명을 무작위로 뽑아요."]] ] },
       { h: ["More ways to play", "다르게 즐기기"], rows: [
