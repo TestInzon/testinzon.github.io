@@ -14,7 +14,7 @@ import { setQuality } from './impostor-3d/kit.js';
 /* ---------- the place ---------- */
 const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 export const has = id => !!PLACES[id];
-/* some places are files of their own: have it here before the podium is built (without it, the village stands in) */
+/* some places are files of their own: have it here before the podium is built (without it, the detective's room stands in) */
 export const ready = id => fetchPlace(id).catch(() => {});
 export function room(id, day) {
   const D = day ? 1 : 0;
@@ -25,7 +25,7 @@ export function room(id, day) {
        nearer than the podium's front is left out, but for the ground */
     const inside = p.wall < 7.2, K = inside ? 1.55 : 1.3, cut = [new THREE.Plane(new THREE.Vector3(0, 0, -1), o.front + 2.6), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.2)];
     p.group.scale.setScalar(K); p.group.position.set(0, -p.floor * K - 0.02, inside ? -1.2 : -2.4); g.add(p.group);
-    if (p.apron) p.group.add(p.apron()); // ground right up to the camera, where a place has an edge
+    if (p.clear) p.clear(); if (p.apron) p.group.add(p.apron()); // ground right up to the camera, where a place has an edge
     p.group.traverse(m => { m.castShadow = false; if (m.isPointLight || m.isSpotLight) m.distance *= K; });
     p.group.traverse(m => { if (m.isMesh && m.material) for (const q of [].concat(m.material)) if (!q.uniforms && q.side !== THREE.BackSide) { q.clippingPlanes = cut; q.clipIntersection = true; } });
     /* the townsfolk stand behind the podium and cheer */
@@ -36,7 +36,7 @@ export function room(id, day) {
     const F = L.fog, bg = D ? N.bg : L.bg;
     return { group: g, clip: true,
       light: { bg, fog: [D ? N.fog || F[0] : F[0], F[1] * K + 12, F[2] * K + 24], sky: mix(L.sky, N.sky, D), ground: mix(L.ground, N.ground, D), amb: D ? 1.9 : 1.55, key: D ? '#fff1d2' : L.key, keyK: D ? 2.3 : 2.1, keyAt: [5, 11, 10], rim: D ? N.moon : L.moon, rimK: D ? 1.2 : 1.9, beam: '#ffe9b8', beamK: D ? 0.2 : 0.4 },
-      update(t, s) { p.update(t + 40, { calm: false, dim: 0, day: D, bt: t + 40, cam: s.cam && s.cam.position }); folk.tick(t, s.calm ? 0.4 : s.joy); },
+      update(t, s) { p.update(t + 40, { calm: false, dim: 0, day: D, bt: t + 40, cam: s.cam && s.cam.position }); if (p.cull && s.cam) p.cull(s.cam); folk.tick(t, s.calm ? 0.4 : s.joy); },
       lighter() { folk.visible = false; } };
   };
 }

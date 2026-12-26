@@ -14,6 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.417.0] — 2026-12-26 AEDT — Impostor's village square lies in a valley of its own
+
+- **Asked by:** the owner, 26 Dec 2026, on the 3D scenes: "like this is a
+  whole world somehow. And I'm just entering into that one spot", with
+  "nothing clipping". The first of the seven places, before the others.
+- 🏘️ **The square** has new half-timbered houses, market stalls, a well, a
+  chapel with its bell and strings of lights, all built in Blender.
+- 🏔️ **Around it** a village runs down to a river with a stone bridge, then
+  fields, farms, a mill, a castle and mountains, to every side. The night
+  has lit windows, stars and a moon, the day drifting clouds.
+- 🐾 **Passers-by** come up the roads, cross the square and leave by another
+  road. They keep left, walk through nothing and never into each other.
+- 🪑 The table, its supper, the stools and the lantern are new too, and the
+  slips with the clues lie on the cards and no longer half inside them.
+- 🏆 The winners' stage and the picture in the vote show the same place.
+- 🔒 Same films, same moments, and nothing shows who the impostor is.
+- 🧪 `tests/check-v24120-places.js`: land to every side, light enough for a phone,
+  no black corners, nobody through a wall or into anybody.
+- ⚠️ The place is fetched when somebody looks at it, about 1.2 MB, once.
+  Not yet on a real phone.
+
 ## 🚀 [2.416.0] — 2026-12-26 AEDT — My house has a tune, a show for everything new, and a button for silly poses
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "maybe the my house should have a background music?", "based on the avatar's theme", "when the user purchases something, there can be an animation where it showcases and celebrates the new purchase? with music and all", "and maybe a funny showcase button where the user poses with their new stuff?" **Files:** house-show.js, house-show3d.js, house-show.css (new), house.js, house.html, house3d.js, music.js, sfx.js, settings.html, app-common.js, app.css, shells.js, assets/sfx/hs-*.mp3 (new), music/art/own-house.png (new), tools/house-tune.py, tools/house-bands.py (new), tools/band.py, tools/music-art.py, tests/check-v24160-house.js (new), tests/check-v22380.js, tests/check-v2-scripts.js, tests/check-v23160.js, tests/sounds.json. No Firebase change.

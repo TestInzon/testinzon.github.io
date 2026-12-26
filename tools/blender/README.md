@@ -31,6 +31,24 @@ for every combination. Its colours are worked out from a black and a grey versio
 
 Then copy `new/avatars` over `avatars`, run `tools/heads.py` and `tools/looks.py`, and raise the `?v=` numbers of the heads.
 
+# Impostor's places
+
+`places/` builds a place as one spot of a whole world: the spot itself, the streets out of it, the land and the mountains.
+The light of the night and of the day is worked out here and written into the points, so a phone only mixes the two.
+
+- `world.py`: the workshop. Shapes, parts by direction, the light, and the file (`places3d/NAME.w3d.gz`, the plain `.w3d` for
+  browsers that can't unsqueeze). A piece marked `opt` is only for strong devices, `lo` stands in its place on a phone.
+- `village.py`: the village square. `props.py`: its table, stools, supper, bell, mill sails and owl, and the passers-by.
+
+To change one, edit it, then
+
+    python tools/blender/places/village.py places3d 24    # a quick look, two minutes
+    python tools/blender/places/village.py places3d 96    # the real one, seven minutes
+    python tools/blender/places/props.py places3d 96      # props and folk
+
+raise `VER` in `impostor-3d/world.js`, and run `node tests/check-v24120-places.js`: it says what to write down, and finds holes in the
+world, black corners, too much to draw, and passers-by who walk through a wall or into each other.
+
 # The Mountain and the hall
 
 `mountain/` builds the world of Stamp the Word's opening and ending films and writes it to `places3d/mountain/`. Nothing there

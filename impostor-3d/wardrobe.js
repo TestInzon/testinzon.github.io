@@ -158,18 +158,6 @@ export const WEAR = {
     roo(T) { vest(T, { c: '#b5482a', edge: '#8c3219', btn: '#ffd76a', shirt: '#f1e6d2', cuff: '#d9c6a2' }); T.bow('#2f5d3a', '#1f4229', 0.95); visor(T, '#2f5d3a', '#3f8a50'); }, // outback reporter
     wally(T) { vest(T, { c: '#e2a33b', edge: '#b97a1c', btn: '#7a3218', shirt: '#f4e3bd', cuff: '#e2a33b' }); T.bow('#8b2e1e', '#641c10', 0.95); T.hat(HATS.fedora('#8b4a26', '#ffd23e', 0.2), -0.02, { side: -0.03 }); }, // the keen apprentice
     maggie(T) { coat(T, { c: '#f3f1ea', edge: '#1f2226', lapel: '#2f353d', btn: '#e9b83b' }); T.tie('#e9b83b'); T.hat(HATS.fedora('#f3f1ea', '#2f353d', 0.41), -0.06); } // black and white, like her feathers
-  },
-  village: {
-    finn(T) { coat(T, { c: '#f2b632', edge: '#d18f16', lapel: '#d9a022', btn: '#1874b4', top: 26, bottom: 14 }); T.hat(HATS.sou('#f2b632', '#1874b4', 0.37), -0.09, { z: 0.1, nod: -0.24 }); }, // the fisherman
-    wommy(T) { shirt(T, { c: '#b43c2e', cuff: '#7d2419', on: p => { p.check('#7d2419', 22, 0.55); p.apron('#8a5a34', '#5f3b1f', 0.74); } }); T.kerchief('#6fae45'); }, // the woodcutter
-    lumi(T) { shirt(T, { c: '#fff3df', cuff: '#ff7aa2', on: p => { p.apron('#ff9db5', '#e8658a', 0.7, 54); only(94, '#e8658a')(p); } }); T.bow('#e8658a', '#d81b60', 0.93, 1.1); crown(T); }, // the flower seller
-    koki(T) { coat(T, { c: '#1f5f94', edge: '#fee23d', lapel: '#174a75', btn: '#fee23d', belt: '#8a6010', buckle: '#fee23d', cut: 0.15 }); const L = []; lathe(L, [[0.001, 0.1], [0.05, 0.09], [0.075, 0.0], [0.115, -0.08], [0.1, -0.085], [0.001, -0.06]], '#f0b92c'); P(L, S(0.03, 10, 8), '#8a6010', [0, -0.09, 0]); T.front(L, 0.5, 0.1, { k: 0.8 }); }, // the town crier, with his bell
-    koda(T) { cape(T, '#6f8f5f', '#4d6e4b'); const L = []; for (const s of [1, 0, -1]) leaf(L, [0.02, -0.05 - (s ? 0 : 0.03), 0.07 * s], [HP, 0, 0], 0.1, '#a9cf8f', '#5f8a4c'); P(L, S(0.035, 10, 8), '#e4c15a', [0.05, 0, 0]); T.front(L, 0.9, 0.09); }, // the herbalist
-    paddy(T) { vest(T, { c: '#3b7fa6', edge: '#275c7a', btn: '#f2c230', shirt: '#f1e6d2', cuff: '#d9c6a2' }); T.kerchief('#c0392b'); T.hat(HATS.boater('#e8cd8a', '#c0392b', 0.42), -0.03); }, // the ferryman
-    kiki(T) { coat(T, { c: '#2d5f9e', edge: '#f1d9a0', lapel: '#224a7d', btn: '#ffd76a', on: p => p.line([[-70, 1], [52, 0.2]], '#7a4a26', 26) }); const L = []; P(L, RB(0.12, 0.24, 0.3, 0.04), '#8f5a30'); P(L, RB(0.13, 0.1, 0.31, 0.04), '#7a4a26', [0, 0.07, 0]); P(L, RB(0.05, 0.05, 0.06, 0.012), '#ffd76a', [0.06, 0.03, 0]); T.pin('hips', L, T.fit.at(0.26, 56, 0.1), [0, -56 / 360 * TAU, 0]); T.bow('#f1d9a0', '#d8b46a', 0.95, 0.9); }, // the night post, with a satchel
-    roo(T) { shirt(T, { c: '#d9b98a', cuff: '#a8652f', on: p => p.apron('#5b4030', '#3c2a1f', 0.76, 56) }); T.kerchief('#c8552b'); }, // the blacksmith
-    wally(T) { shirt(T, { c: '#fff6e4', cuff: '#ffd23e', on: p => { p.stripes('#f1dfb4', 14, 4); p.apron('#ffe08a', '#e2a33b', 0.74, 52); } }); T.kerchief('#e2a33b'); T.hat(HATS.baker('#fffaf0', '#f1e3c6', 0.17), -0.03); }, // the baker
-    maggie(T) { shirt(T, { c: '#4a2f63', cuff: '#e9b83b', len: 0.4, on: p => { p.hem('#e9b83b', 0, 0.04); p.line([[0, 0], [0, 1]], '#e9b83b', 8); p.shape([[-62, 1.03], [-54, 0.8], [-30, 0.7], [-12, 0.76], [0, 0.66], [12, 0.76], [30, 0.7], [54, 0.8], [62, 1.03]], '#fbfaf4'); p.line([[-54, 0.8], [-30, 0.7], [-12, 0.76], [0, 0.66], [12, 0.76], [30, 0.7], [54, 0.8]], '#d9d3c0', 4); } }); T.ring(0.97, 0.06, '#fbfaf4', { out: 0.02 }); const L = []; P(L, S(0.045, 12, 10), '#e9b83b', [0, 0, 0], [0, 0, 0], [0.6, 1, 1]); T.front(L, 0.9, 0.07); } // the chapel singer
   }
 };
 /* the skin in front of an eye: the point furthest forward there, and which way it faces. Glasses used to stand beside the eye, level with the beak's tip */

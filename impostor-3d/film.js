@@ -33,7 +33,7 @@ export function makeFilm(canvas, opt) {
   const room = PLACES[opt.place](kit); scene.add(room.group);
   scene.add(makeTable(kit, Rt, opt.place)); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
   const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
-  const st = []; for (const a of A) { const k = 1 + a.back / Rs; stool(st, a.s.x * k, a.s.z * k, opt.place); } scene.add(solid(st, kit.set, kit.ink)); // a stool stands where its sitter needs it
+  const st = [], sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; if (own) scene.add(own.stools(kit, sat)); else { for (const [x, z] of sat) stool(st, x, z, opt.place); scene.add(solid(st, kit.set, kit.ink)); } // a stool stands where its sitter needs it
   // slips of paper with the clues, pencils
   const slips = A.map(a => { const g = new THREE.Group(), e = []; P(e, RB(0.74, 0.44, 0.012, 0.005), '#fff8e6'); g.add(solid(e, kit.set, kit.ink)); a.body.add(g); const pe = []; rod(pe, [0, 0, 0], [0, 0.42, 0], 0.028, '#f2b632', 0.028, 6); rod(pe, [0, 0, 0], [0, -0.08, 0], 0.028, '#f3dcb8', 0.004, 6); P(pe, S(0.03, 8, 6), '#e8657a', [0, 0.43, 0]); const p = solid(pe, kit.set, kit.ink); a.body.add(p); return { g, p, line: null }; });
   const writeSlip = c => { const S0 = slips[c.seat]; if (!S0 || !c.text || S0.text === c.text) return; if (S0.line) { S0.line.material.map.dispose(); S0.line.material.dispose(); S0.line.geometry.dispose(); S0.g.remove(S0.line); } S0.text = c.text; const tx = canvasTex(296, 176, (x, w, h) => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#9db4dd'; for (let k = 1; k < 5; k++) x.fillRect(10, k * 36, w - 20, 2); x.fillStyle = '#2a2140'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 62; do { x.font = `${f}px ${opt.font}`; f -= 2; } while (x.measureText(c.text).width > w - 30); x.fillText(c.text, w / 2, h / 2 + 4); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.416), new THREE.MeshBasicMaterial({ map: tx, color: '#efe6d8' })); m.position.z = 0.009; slips[c.seat].g.add(m); slips[c.seat].line = m; };
@@ -204,7 +204,7 @@ export function makeFilm(canvas, opt) {
   const ex = V(0, 0, 0), clear = (o, w, h, s = 1) => { let d = 0.012; for (const [x, y] of [[w, 0], [0, h]]) d += Math.abs(ex.set(x, y, 0).applyQuaternion(o.quaternion).y) * s; o.position.y = Math.max(o.position.y, 0.206 + d); };
   function cardAt(a, t) {
     const i = a.seat, c = a.card, dm = lastOf(t, 'deal'); c.visible = false; if (!dm) return;
-    const rx = 0.98, d = dm.at + 0.35 + i * 0.16, down = dm.at + 4.65; if (t <= d) return; c.visible = true;
+    const rx = 0.98, pile = i % 2 * 0.012, d = dm.at + 0.35 + i * 0.16, down = dm.at + 4.65; if (t <= d) return; c.visible = true;
     const k = easeOut((t - d) / 0.75), p = V(Rs, top + 0.03, 0).lerp(V(rx, top + 0.02, 0), k); p.y += Math.sin(k * Math.PI) * 0.08;
     Qe(qA, [-HP, 0, HP]); if (k < 1) { qB.setFromAxisAngle(UP, (1 - k) * 7); qA.premultiply(qB); }
     let h = ease((t - d - 1.15) / 0.45) - ease((t - down) / 0.4); const side = ease((t - down) / 0.4); p.z += side * 0.42; p.x += side * 0.05;
@@ -213,13 +213,13 @@ export function makeFilm(canvas, opt) {
     p.lerp(V(0.8, 0.38, 0), h); qA.slerp(Qe(qB, [-0.3, HP, 0]), h); let z = 1 - 0.12 * h;
     c.position.copy(p); c.quaternion.copy(qA);
     if (t > T - 0.45) { const f = ease((t - T + 0.45) / 0.55), g = back((t - T) / 0.5); qB.setFromAxisAngle(UP, f * Math.PI); c.quaternion.premultiply(qB); c.position.y += f * 0.02; c.position.x += 0.12 * g; z *= 1 + 0.1 * clamp(g, 0, 1.2); }
-    c.scale.setScalar(z); clear(c, 0.25, 0.328, z);
+    c.scale.setScalar(z); clear(c, 0.25, 0.328, z); c.position.y += pile * (1 - h);
     c.userData.inner.map = t > T - 0.45 && rv.wolf ? wolf : plain;
   }
   function slipAt(a, t) {
     const i = a.seat, { g, p } = slips[i], first = marks.find(m => m.k === 'write'), mine = marks.find(m => m.k === 'clue' && m.seat === i), w = !!first && t > first.at - 0.2; g.visible = w; p.visible = false; if (!w) return;
     const u = mine ? ease((t - mine.at - 0.15) / 0.45) - ease((t - mine.at - CLUE + 0.1) / 0.4) : 0, inK = easeOut((t - first.at + 0.2) / 0.4), up = shown(i, t), cl = up ? ease((t - up.at + 0.3) / 0.5) : 0;
-    g.position.set(lerp(lerp(1.5, 0.98, inK), 0.8, u), lerp(top + 0.03, 0.34, u), -0.04 - cl * 0.62); eu.set(lerp(-HP, -0.08, u), HP, 0, 'YXZ'); g.quaternion.setFromEuler(eu); clear(g, 0.37, 0.22);
+    g.position.set(lerp(lerp(1.5, 0.98, inK), 0.8, u), lerp(top + 0.03, 0.34, u), -0.04 - cl * 0.62); eu.set(lerp(-HP, -0.08, u), HP, 0, 'YXZ'); g.quaternion.setFromEuler(eu); clear(g, 0.37, 0.22); g.position.y += (0.03 + i % 2 * 0.012) * (1 - u);   // slips lie on the cards, never in them
     if (slips[i].line) slips[i].line.visible = !!mine && t > mine.at; // nobody's words show before their turn
     const cur = nowAt(t); p.visible = cur.k === 'write' && (cur.who === undefined || cur.who === i); p.position.set(0.86 + Math.sin(t * 13 + i * 2) * 0.05, top + 0.14, 0.16 + Math.sin(t * 6.5 + i) * 0.09); p.rotation.set(0.35, 0, -0.5);
   }
@@ -323,7 +323,7 @@ export function makeFilm(canvas, opt) {
     if (br) { const [p, q, fv] = br.at(still ? 0.6 : s.k); aim(V(...p), V(...q), asp < 1 ? clamp(fv * 1.22, 20, 62) : fv); }
     const bright = br && br.out ? 2.3 : br && br.lit ? 2.6 * (1 - day) + day : 1;
     key.intensity = Lt.keyK * mx(1, Dy.lamp) * (1 - 0.3 * dim - 0.42 * hush - zz * 0.45 + pop * 0.7) * (0.985 + 0.015 * Math.sin(t * 13)); hemi.intensity = mx(Lt.amb, Dy.amb) * (1 - 0.5 * dim - 0.2 * hush) * bright; moon.intensity = mx(Lt.moonK, Dy.moonK) * (1 - 0.2 * dim) * (br && br.out ? 1.6 : 1); fill.intensity = 0.55 * (1 - 0.6 * dim); face.intensity = 1.9 * (1 - 0.25 * hush);
-    key.color.set(Lt.key).lerp(cc.set('#ff6a8c'), bad * 0.45); hemi.color.set(Lt.sky).lerp(cc.set(Dy.sky), day).lerp(cc.set('#7a3cff'), bad * 0.8); hemi.groundColor.set(Lt.ground).lerp(cc.set(Dy.ground), day); moon.color.set(Lt.moon).lerp(cc.set(Dy.moon), day); scene.background.set(Lt.bg).lerp(cc.set(Dy.bg), day); scene.fog.color.set(Lt.fog[0]).lerp(cc.set(Dy.fog), day); face.color.copy(key.color); uni.rim.value.set(Lt.rim).lerp(cc.set('#ffb13a'), bad); uni.rimK.value = 0.3 + bad * 0.35;
+    key.color.set(Lt.key).lerp(cc.set('#ff6a8c'), bad * 0.45); hemi.color.set(Lt.sky).lerp(cc.set(Dy.sky), day).lerp(cc.set('#7a3cff'), bad * 0.8); hemi.groundColor.set(Lt.ground).lerp(cc.set(Dy.ground), day); moon.color.set(Lt.moon).lerp(cc.set(Dy.moon), day); if (Dy.at) moon.position.set(...Lt.moonAt).lerp(o3.position.set(...Dy.at), day); scene.background.set(Lt.bg).lerp(cc.set(Dy.bg), day); scene.fog.color.set(Lt.fog[0]).lerp(cc.set(Dy.fog), day); face.color.copy(key.color); uni.rim.value.set(Lt.rim).lerp(cc.set('#ffb13a'), bad); uni.rimK.value = 0.3 + bad * 0.35;
     beam.material.uniforms.a.value = (K.beam || (opt.place === 'study' ? 0.17 : 0.1)) * (1 - 0.4 * hush + pop) * (1 - 0.85 * day);
     const sw = still ? 0 : Math.sin(t * 1.15) * 0.018 + (rv && t > rv.at ? Math.sin((t - rv.at) * 3.1) * 0.1 * Math.exp(-(t - rv.at) * 0.45) : 0); lamp.rotation.z = beam.rotation.z = sw; key.position.x = Math.sin(sw) * 1.2;
 
@@ -335,15 +335,15 @@ export function makeFilm(canvas, opt) {
     conf.visible = !!won && !still && t - af.at < 9; if (conf.visible) { const clear = clearOf(cam, A.filter(a => a.root.visible).map(a => { a.C.root.getWorldPosition(o3.position); return { x: o3.position.x, y: o3.position.y, z: o3.position.z, h: a.C.height * a.C.root.scale.x }; })); for (let i = 0; i < 130; i++) { const u = t - af.at - rnd(i) * 0.5, y = u < 0 ? -9 : 0.6 + 5.2 * u - 2.1 * u * u; o3.position.set((rnd(i + 5) - 0.5) * 7 * (0.35 + Math.min(1, u) * 0.75), Math.max(-1.86, y + rnd(i + 2) * 1.2), (rnd(i + 8) - 0.6) * 6); o3.rotation.set(u * (2 + rnd(i) * 5), i, u * (1 + rnd(i + 1) * 4)); o3.scale.setScalar(Math.max(1e-4, clear(o3.position))); o3.updateMatrix(); conf.setMatrixAt(i, o3.matrix); } conf.instanceMatrix.needsUpdate = true; }
 
     // lens
-    if (br) { [scene.fog.near, scene.fog.far] = br.fog || (br.out ? [60, 170] : [30, 120]); cam.far = br.far || 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }
+    if (br) { [scene.fog.near, scene.fog.far] = br.fog || (br.out ? [60, 170] : [30, 120]); cam.far = br.far || room.far || 160; for (const c of scene.children) if (c.userData.set) { c.userData.was = c.visible; c.visible = inside && c.visible; } }
     else {
       const hk = still ? 0 : (s.hand || 0), p = s.p.clone(), q = s.q.clone(), dist = p.distanceTo(q), drop = (s.drop ?? 0.09) * (tall ? 1 : 0.25), vh = Math.max(s.h, s.w / asp) * (m.k === 'clue' ? F.near || 1 : 1), fov = clamp(2 * Math.atan(vh / 2 / dist) * 180 / Math.PI, 12, 82); q.y -= vh * drop; p.y -= vh * drop * 0.35;
       p.x += wob(t, 1) * 0.022 * hk; p.y += wob(t, 7) * 0.016 * hk; q.x += wob(t, 3) * 0.018 * hk; q.y += wob(t, 5) * 0.014 * hk; if (pop && !still) { p.x += Math.sin(t * 70) * 0.03 * pop; p.y += Math.cos(t * 83) * 0.03 * pop; }
-      aim(p, q, fov, still ? 0 : (s.roll || 0)); scene.fog.near = Lt.fog[1]; scene.fog.far = Lt.fog[2]; cam.far = 140;
+      aim(p, q, fov, still ? 0 : (s.roll || 0)); scene.fog.near = Lt.fog[1]; scene.fog.far = Lt.fog[2]; cam.far = room.far || 140;
     }
     // the place moves last: rain and snow fall round the lens
-    room.update(t, { still, calm: CALM[m.k], dim, day, bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, k: br ? s.k : 0, door: br && br.door ? s.k * br.d : undefined, cuckoo: br && br.cuckoo, ski: br && br.ski || undefined, show: br && br.show ? s.k * br.d : undefined, bush: br && br.bush ? s.k * br.d : undefined, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
-    mute.quaternion.copy(cam.quaternion); frame(asp); renderer.render(scene, cam);
+    room.update(t, { still, calm: CALM[m.k], dim, day, bad, vh: F.h * renderer.getPixelRatio(), bt: br && br.walk !== undefined ? br.walk + s.k * br.d : strollT(t), out: br && br.out, cam: cam.position, k: br ? s.k : 0, door: br && br.door ? s.k * br.d : undefined, cuckoo: br && br.cuckoo, ski: br && br.ski || undefined, show: br && br.show ? s.k * br.d : undefined, bush: br && br.bush ? s.k * br.d : undefined, bird: br && br.bird ? 3.4 + s.k * br.d : undefined });
+    mute.quaternion.copy(cam.quaternion); frame(asp); if (room.cull) room.cull(cam); renderer.render(scene, cam);
     if (br) for (const c of scene.children) if (c.userData.set) c.visible = c.userData.was;
     F.last = { k: m.k, m, shot: s.id || m.k + m.i, br: s.br, who: s.who, tag: !!s.tag, whip: still ? 0 : s.whip || 0, bad, pop: still ? 0 : pop, dim, hush };
   };
@@ -362,7 +362,7 @@ export function makeFilm(canvas, opt) {
       const m = near(tied[k], lerp(2.0, 2.5, big), (k % 2 ? -1 : 1) * 0.3 * (1 - big), 1.08, 1.06), dx = W.x[k] * w, Y = H - y - h, asp = w / h, vh = Math.max(1.5, 1.75 / asp);
       renderer.setViewport(dx, Y, w, h); renderer.setScissor(Math.max(0, dx), Y + gap, Math.max(0, w - Math.abs(dx)), h - gap * 2);
       for (const a of A) a.root.visible = a.seat === tied[k]; // each has their own light, nobody beside them
-      aim(m[0], m[1], clamp(2 * Math.atan(vh / 2 / m[0].distanceTo(m[1])) * 57.2958, 14, 70), (k % 2 ? -1 : 1) * 0.05 * (1 - big)); cam.aspect = asp; cam.updateProjectionMatrix(); if (Math.abs(dx) < w) renderer.render(scene, cam); y += h;
+      aim(m[0], m[1], clamp(2 * Math.atan(vh / 2 / m[0].distanceTo(m[1])) * 57.2958, 14, 70), (k % 2 ? -1 : 1) * 0.05 * (1 - big)); cam.aspect = asp; cam.updateProjectionMatrix(); if (Math.abs(dx) < w) { if (room.cull) room.cull(cam); renderer.render(scene, cam); } y += h;
     }
     renderer.setScissorTest(false); renderer.setViewport(0, 0, F.w, F.h); F.last = { k: 'tie', shot: 'tie', whip: 0, bad: 0, pop: W.hit * 0.5, dim: 0, hush: 0, bands: W };
   };
