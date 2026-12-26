@@ -425,7 +425,7 @@ body:not(.in-round):has(.imp-narrator:not([hidden])) .rrg-toast{ bottom:calc(var
    the top right, an open door on the empty frame. The same two for every role. */
 .imp-mark{ position:absolute; z-index:2; left:-7px; top:-7px; width:21px; height:21px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:2px solid #170F22; border-radius:7px; background:#CDA6FF; color:#170F22; font-size:13px; font-style:normal; line-height:1; pointer-events:none; }
 .imp-mark.shield{ background:#76E3F0; } .imp-mark .tp-ic{ margin:0; }
-html body.imp-page.game-page #mpPlayerList .seat-card .imp-mark-btn, html body.imp-page.game-page #mpPlayerList .seat-card .imp-mark-btn:is(:hover, :active, :focus){ position:absolute; inset:-6px; z-index:3; width:auto; min-width:0; height:auto; min-height:0; margin:0; padding:0; background:none; border:0; border-radius:16px; box-shadow:none; transform:none; cursor:pointer; }
+html body.imp-page.game-page #mpPlayerList .seat-card .imp-mark-btn, html body.imp-page.game-page #mpPlayerList .seat-card :is(.imp-mark-btn:hover, .imp-mark-btn:active, .imp-mark-btn:focus){ position:absolute; inset:-6px; z-index:3; width:auto; min-width:0; height:auto; min-height:0; margin:0; padding:0; background:none; border:0; border-radius:16px; box-shadow:none; transform:none; cursor:pointer; }
 html body.imp-page.game-page #mpPlayerList .imp-mark-btn:focus-visible{ outline:3px solid var(--gs-act, #FFC933); outline-offset:0; }
 .seat-card.can-mark{ cursor:pointer; }
 .imp-mark-tip{ list-style:none; padding:2px 4px 8px; font-size:.9rem; line-height:1.35; color:var(--ink-mid); }

@@ -20,10 +20,10 @@ for (const [n, v] of Object.entries(looks)){ const low = [], grounds = ["top", "
   check(n + ": every word at least 4.5 to 1", !low.length, low); }
 
 // ── one surface ──
-check("Impostor wears it; the other two not yet", /<body class="game-page imp-page gs">/.test(html) && ["fast-victorious.html", "stamp.html"].every(f => !/<body class="[^"]*\bgs\b/.test(read(f)) && !/game-surface\.css/.test(read(f))));
+check("all three games wear it, after every other sheet of their page (the owner's yes, 26 Dec 2026)", /<body class="game-page imp-page gs">/.test(html) && [["fast-victorious.html", "fv-page"], ["stamp.html", "stamp-page"]].every(([f, c]) => read(f).includes(`<body class="game-page ${c} gs">`) && /game-surface\.css\?v=[\d.]+">\s*<\/head>/.test(read(f))));
 const links = [...html.matchAll(/<link rel="stylesheet" href="([\w-]+)\.css/g)].map(m => m[1]); check("it comes after every other sheet, the round's own layout last", links.slice(-2).join() === "game-surface,impostor-ui", links.slice(-3));
 for (const f of ["halftone"]) check(f + ".svg is there and drawn by code", /^<svg /.test(read("assets/surface/" + f + ".svg")));
-check("Settings shows the first card on the same surface", /impostor: "imp-page gs"/.test(read("backdrop-view.js")) && /impostor: \["impostor-cine", "game-surface"\]/.test(read("backdrop-view.js")));
+check("Settings shows the first card on the same surface", ["fv-page gs", "stamp-page gs", "imp-page gs"].every(c => read("backdrop-view.js").includes(c)) && (read("backdrop-view.js").match(/"game-surface"/g) || []).length === 3);
 check("the round's layout names no colour of a panel of its own", !/background:\s*(#fff|white)/i.test(ui));
 
 // ── said once ──

@@ -8,7 +8,7 @@
    sheet and the game's own pop-ups.
 
    One surface, one set of values:
-     body.gs         puts it on (Impostor has it since v2.477.0)
+     body.gs         puts it on (Impostor since v2.477.0, the other two games v2.540.0)
      --gs-*          the values. Another game changes these and
                      nothing below them: see the end of the file.
    Three rules hold it together:
@@ -22,7 +22,7 @@
    (the owner, 26 Dec 2026, on a white Handbook over the night:
    "I am flashbanged"). The page is dark in both settings: "A game
    that plays by night" in its <head>; "light" is the evening,
-   "dark" midnight. Another game that wears this file needs those
+   "dark" midnight. Every page that wears this file needs those
    lines too. tests/night.mjs opens and measures every window.
    Loaded after comic.css and lobby.css.
    ═══════════════════════════════════════════════════════════ */
@@ -91,7 +91,7 @@ html body.gs.game-page .sd-sheet{ border-bottom:0; border-radius:22px 22px 0 0; 
 html body.gs.game-page .sd-rail{ padding-bottom:16px; }
 html body.gs :is(.sd-badge-count, .sd-pill-count){ background:#C9241B; color:#FFF; }   /* the light red of danger words is no ground for a white number */
 html body.gs.game-page :is(.player-menu, .lv3-pop, .lv3-botmenu){ background:var(--gs-solid); border-color:#0A0D16; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 5px 5px 0 #0A0D16; }
-html body.gs.game-page .pg-bar{ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }
+html body.gs.game-page :is(.pg-bar, .rd-bar){ background:linear-gradient(180deg, var(--gs-mid), var(--gs-low)); border-top:3px solid #0A0D16; box-shadow:inset 0 2px 0 rgba(255,255,255,.18); }
 
 /* words */
 html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .peek-card, .lv3-pop) :is(h1, h2, h3, .setup-ask){ color:var(--gs-ink); }
@@ -100,10 +100,10 @@ html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .peek-card, .lv3-pop)
 body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)){ background:var(--gs-raise); color:var(--gs-ink); border-color:#0A0D16; }
 @media (hover:hover){ body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)):not(:disabled):hover{ background:var(--gs-raise-2); color:var(--gs-ink); } }
 /* the one thing to do now: gold */
-html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary{ background:var(--gs-act); color:var(--gs-act-ink); border-color:#0A0D16; }
-@media (hover:hover){ html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary:not(:disabled):hover{ background:var(--gs-act-2); color:var(--gs-act-ink); } }
+html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .rd-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary{ background:var(--gs-act); color:var(--gs-act-ink); border-color:#0A0D16; }
+@media (hover:hover){ html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .rd-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary:not(:disabled):hover{ background:var(--gs-act-2); color:var(--gs-act-ink); } }
 body.gs.game-page .sd-chat-pill{ background:var(--gs-act); color:var(--gs-act-ink); border:3px solid #0A0D16; }
-body.gs.game-page #stageMain .tp-seg, body.gs .sd-sheet .tp-seg{ --seg-line:#0A0D16; --seg-bg:var(--gs-sink); --seg-on:var(--gs-act); --seg-on-ink:var(--gs-act-ink); --seg-ink:var(--gs-ink-2); }
+body.gs.game-page :is(#stageMain, #lobbyPanel) .tp-seg, body.gs .sd-sheet .tp-seg{ --seg-line:#0A0D16; --seg-bg:var(--gs-sink); --seg-on:var(--gs-act); --seg-on-ink:var(--gs-act-ink); --seg-ink:var(--gs-ink-2); }
 /* to type in: sunk */
 body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select){ background-color:var(--gs-sink); color:var(--gs-ink); border:2px solid #0A0D16; box-shadow:inset 0 3px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.2); }
 body.gs :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea)::placeholder{ color:var(--gs-ink-3); opacity:1; }
@@ -114,10 +114,11 @@ body.gs #lobbyPanel.lv3 .lv3-scope-editor{ background:var(--gs-tile-2); border:0
 body.gs :is(.sd-rail, .sd-sheet, #stageMain) .chat-box, body.gs #stageRoot[data-stage="pregame"] #lobbyPanel.lv3 #chatWrap .chat-box{ background:var(--gs-tile-2); border:0; }
 @media (prefers-reduced-transparency:reduce), (forced-colors:active){ body.gs, body.imp-page.gs.game-page :is(#stageMain > :is(.panel, #lobbyPanel), .sd-rail){ --gs-land:none !important; --gs-dots:none; --gs-glow:none; } }
 
-/* ── 3 · THE OTHER TWO, ready to wear: class "gs" on the page's <body> and this file last switches them on.
-   The "plays by night" lines from impostor.html go into its <head> too. Nothing above changes. Off until the owner says so. ── */
+/* ── 3 · THE OTHER TWO (the owner, 26 Dec 2026, on the picture: "Yes"). The same surface in their own colours; what follows
+   the values are the few parts that had a blue, a white or a grey of their own. ── */
 body.gs.fv-page{   /* the red earth of the race, late in the afternoon */
   --gs-top:#86401F; --gs-mid:#743113; --gs-low:#52200B; --gs-solid:#743113;
+  --red:#FFC6BE;   /* the light red of danger words needs to be lighter on a red ground */
   --gs-ink-2:#FCE6D6; --gs-ink-3:#F6D3BB; --gs-raise:#A34C22; --gs-raise-2:#B05428; --gs-sink:#3B1607;
 }
 html[data-night="midnight"] body.gs.fv-page{
@@ -132,3 +133,20 @@ html[data-night="midnight"] body.gs.stamp-page{
   --gs-top:#134735; --gs-mid:#0C2F23; --gs-low:#061B14; --gs-solid:#0C2F23;
   --gs-ink-2:#CDE9DD; --gs-ink-3:#A2CBB9; --gs-raise:#1B5F48; --gs-raise-2:#247359; --gs-sink:#04130D;
 }
+
+/* the big number of a result: the light of the game, not blue on red earth */
+body.gs.game-page .score-big{ color:var(--gs-act); text-shadow:4px 4px 0 #0A0D16; }
+/* who came where: only to read, so no frame; my own line is outlined in gold, as in the lists beside the round */
+body.gs.game-page .recap-row{ background:var(--gs-tile); border:2px solid transparent; color:var(--gs-ink); }
+body.gs.game-page .recap-row.is-me{ background:var(--gs-tile-2); border-color:var(--gs-act); color:var(--gs-ink); }
+body.gs.game-page .recap-row.is-me :is(.recap-name, .recap-total, .recap-rank, .title-line){ color:var(--gs-ink); } body.gs.game-page .recap-row.is-me .recap-gain{ color:var(--gs-word); }
+/* the verse in Stamp is a page of its own, sunk into the green */
+/* the version, the chapters and the verses are one row of choices: all three sunk */
+html body.gs.game-page #stageMain #vpHost .vp-field > button{ background:var(--gs-sink); }
+html[data-theme] body.gs.game-page.stamp-page .st-verse{ background:var(--gs-sink); color:var(--gs-ink); }
+/* small gold and green words on a tile */
+body.gs:is(.fv-page, .stamp-page){ --accent-tint:rgba(255,210,74,.05); }
+body.gs :is(.lv-say[data-k="done"], .rb-chase > span[data-k="up"]){ color:var(--green-text) !important; }
+/* back into a round that is going on: the one thing to do there */
+html body.gs.game-page .pg-bar #mpRejoinBtn{ background:var(--gs-act); color:var(--gs-act-ink); }
+@media (hover:hover){ html body.gs.game-page .pg-bar #mpRejoinBtn:hover{ background:var(--gs-act-2); } }

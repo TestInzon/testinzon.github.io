@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.540.0] — 2026-12-26 AEDT — Fast & Victorious and Stamp the Word get panels of their own world
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "make the whitebackground more game like? make it also consistent", and "Yes" to calm panels for the other two games as well. **Files:** game-surface.css, fast-victorious.html, stamp.html, backdrop-view.js, tests/night.mjs, tests/check-v2-surface.js. No Firebase change.
+
+- 🏁 **Fast & Victorious** stands on red earth, 🌿 **Stamp the Word** on the green of its mountain, from the first page to the results, with the side panel, the phone's sheet and the bars. White paper is gone in all three games.
+- 🎮 The same three rules as in Impostor: what can be pressed is raised, what is typed into is sunk, the one thing to do now is gold. The two team colours stay as they are.
+- 🌙 Every window that opens over the two games is dark as well, the Handbook first. Light mode is the evening, dark mode midnight.
+- 🖼️ Settings shows both games' first card in the new colours.
+- Nothing moved and nothing was taken away.
+- **Checks:** tests/night.mjs plays a round of both games, English and Korean, phone and computer, evening and midnight, and measures every panel and window: all dark, every word at least 4.5 to 1. tests/kept.mjs finds everything players use.
+
 ## 🎨 [2.539.0] — 2026-12-26 AEDT — Small things that stood askew, on every page
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: the ring around a chosen colour "can go under the shell icon", and "Best to clean up simple ui issues like this without me". No Firebase change.
