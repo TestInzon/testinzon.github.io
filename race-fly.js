@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.431.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.431.0';
-import { loadWorld, wind } from './race-world.js?v=2.431.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.432.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.432.0';
+import { loadWorld, wind } from './race-world.js?v=2.432.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -63,11 +63,7 @@ const PLACES = {
     strew(80, 33, 170, (i, x, z) => tree(L, '#3f9a46', '#7cc75a', x, z, 1.1 + rnd(i) * 0.9)); strew(16, 38, 160, (i, x, z) => { P(L, box, ['#fbf6ea', '#ffe3b3', '#ffd3c9', '#d8ecff'][i % 4], [x, 1.5, z], [0, i, 0], [5, 4, 4]); P(L, cone4, ['#d9584a', '#c2703c', '#5a7fae'][i % 3], [x, 4.6, z], [0, i + TAU / 8, 0], [4.2, 2.4, 3.6]); }, 40);
     strew(16, 130, 420, (i, x, z) => hill(L, i % 2 ? '#79bd66' : '#6fb48a', x, z, 45 + rnd(i) * 40, 12 + rnd(i + 3) * 16, -2), 70); } },
   mountain: { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e4f3f7'], [1, '#e9f4f0']], haze: '#dcebee', reach: [160, 5600], base: ['#58b04a', -14] },
-  outback: { sky: [[0, '#4f9fd8'], [0.55, '#f0c79a'], [1, '#f6d9b4']], base: ['#c96a34', -3.6], river: '#3f9fa8', far: 24, near: 18, big: 21, grand(L) {
-    // one great red rock in the middle of it all
-    const R = mix('#a5401f', '#e07a45'); hill(L, '#cf7440', 0, 0, 21, 4.4, 0); for (const [x, z, a, b, h] of [[0, 0, 12.5, 7.5, 12], [6, 2, 8, 6, 9.6], [-7, -1.5, 7.5, 6, 8.6], [1.5, 4, 7, 5, 7]]) P(L, monolith, v => R(v.y / 12 + 0.25 * Math.sin(v.x * 1.9 + v.z * 1.3)), [x, 2.6, z], undefined, [a, h, b]); }, round(L) {
-    strew(24, 42, 230, (i, x, z) => { const k = 5 + rnd(i) * 9; for (let j = 0; j < 3; j++) P(L, cyl, ['#a8431f', '#d97a42', '#b34e25'][j], [x, -3.2 + k * (0.16 + j * 0.24), z], [0, i, 0], [k * (1 - j * 0.16), k * 0.26, k * (0.75 - j * 0.12)]); });
-    strew(100, 27, 190, (i, x, z) => tree(L, '#5f7a3a', '#a9b45c', x, z, 0.8 + rnd(i) * 0.7, -3.6), 30); strew(12, 165, 430, (i, x, z) => hill(L, i % 2 ? '#c9744a' : '#b8674f', x, z, 60 + rnd(i) * 40, 9 + rnd(i + 3) * 12, -4), 70); } },
+  outback: { sky: [[0, '#3f8fd2'], [0.5, '#9fc6dc'], [0.86, '#f3d6b2'], [1, '#efc79c']], haze: '#eccba6', reach: [150, 4800], base: ['#c96a34', -3.6], river: '#4f9c92' },
   beach: { sky: [[0, '#3fa3ea'], [0.55, '#9fdcf8'], [1, '#e6f8fd']], base: ['#2aa9cf', -6], river: '#2aa9cf', deep: -5.86, shore: '#6cbb5c', far: 20, near: 18, rise: 5.2, big: 15, grand(L, S) {
     P(L, disc, '#2fb1d6', [0, -5.6, 0], undefined, [15, 1, 15]); for (let i = 0; i < 9; i++) P(L, rock, i % 2 ? '#8d8f94' : '#a9abae', [Math.cos(i * 0.7) * 3.6, -5.4, Math.sin(i * 0.7) * 3.6], [i, i, 0], [2, 1.4, 1.7]); hill(L, '#6fbf5c', 0, 0, 3.8, 1.2, -4.9);
     for (let i = 0; i < 6; i++) P(L, cyl, i % 2 ? '#e8414f' : '#ffffff', [0, -3 + i * 1.9, 0], undefined, [1.75 - i * 0.12, 1.9, 1.75 - i * 0.12]); P(L, cyl, '#39424f', [0, 7.6, 0], undefined, [1.5, 0.3, 1.5]); P(S, cyl, '#fff3b0', [0, 8.5, 0], undefined, [0.85, 1.6, 0.85]); P(L, cone, '#e8414f', [0, 10, 0], undefined, [1.3, 1.5, 1.3]); }, round(L) {
@@ -246,7 +242,7 @@ VIEWS.circuit = (m, W) => [over(), heart(W, 1), folk(W, 1), parted(all(m, 'split
 const leaping = (s, e = 1) => ({ name: 'fall', T: 4.4, from: [s - 17 * e, H + 13, 1.4], to: [s - 11 * e, H + 15, 3.4], look: [s, -1, 3.2], look2: [s + 1, -1, 3], fov: 50, at: s - 25, by: s });
 const behind = s => ({ name: 'behind', T: 4, from: [s - 17, -3.4, 2.3], to: [s + 6, -4.4, 2.1], look: [s + 4, 2.6, 2.2], look2: [s + 17, 5.4, 1.4], fov: 58, at: s - 6, few: 1 });
 VIEWS.mountain = (m, W) => { const f = all(m, 'fall'), top = W.ring - 3.1; return [over(0.22, 26, 12, 0.96, 15), leaping(f[0]), { name: 'summit', T: 4.4, from: [top - 14, 2.4, 2.2], to: [top - 7, 0.8, 3.6], look: [top - 1, -H - 3.4, 3.4], look2: [top - 1, -H - 3.6, 5], fov: 50 }, behind(f[1]), parted(all(m, 'split')[0]), rise(0.3, 230)]; };
-VIEWS.outback = (m, W) => [over(), heart(W, 7), folk(W, 0), bridge(W, all(m, 'bridge')[0]), through(all(m, 'tunnel')[0]), rise(0.35)];
+VIEWS.outback = (m, W) => [over(0.25, 34, 16, 1.02, 5), heart(W, 7), folk(W, 0), bridge(W, all(m, 'bridge')[0]), through(all(m, 'tunnel')[0]), rise(0.35)];
 VIEWS.beach = (m, W) => { const [s, d, y] = W.road.scenes[Math.floor(W.road.scenes.length * 0.6)]; return [over(), heart(W, 3), { name: 'surf', T: 4.4, from: [s - 4, d - 14, -4.4], to: [s + 3, d - 11, -3.6], look: [s, d, y], look2: [s + 4, d + 8, -1.4], fov: 46, at: s - 12 }, bridge(W, all(m, 'bridge')[1], -1), parted(all(m, 'split')[0]), rise(0.3)]; };
 VIEWS.harvest = (m, W) => [over(0.25, 36, 17, 1.05, 4), heart(W, 9), folk(W, 1), bridge(W, all(m, 'bridge')[0]), parted(all(m, 'split')[0]), rise(0.35)];
 VIEWS.city = (m, W) => { const x = m.find(q => q.over); return [over(), heart(W, 12), folk(W, 1), { name: 'cross', T: 4.4, from: [x.over - 34, H + 1.4, 2.2], to: [x.over - 22, H - 0.4, 3.4], look: [x.over, 0, 4.6], look2: [x.over + 4, 0, 5], fov: 54, at: x.over - 40, by: x.over - 24 }, through(all(m, 'tunnel')[0]), rise(0.35)]; };

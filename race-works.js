@@ -2,8 +2,8 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-import { cascade, thing, water, loadWorld, wind } from './race-world.js?v=2.431.0';
-export { bendsOf } from './race-shapes.js?v=2.431.0';
+import { cascade, thing, water, loadWorld, wind } from './race-world.js?v=2.432.0';
+export { bendsOf } from './race-shapes.js?v=2.432.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
@@ -43,7 +43,7 @@ export function gallery(c, m, o) { if (c.world && !o.in) return c.raw(() => gall
 /* where the lanes part: the ground between them, and the far lanes' ramp on arches when they go over */
 export function parting(c, m, o) { if (c.world && !o.in) return c.raw(() => parting(c, m, { ...o, in: 1 }));
   const u0 = Math.max(c.a, m.s - m.half), u1 = Math.min(c.b, m.s + m.half), edge = s => c.mid - c.gapAt(s) / 2; if (u1 <= u0) return;
-  (c.dirt && !c.world ? c.turf : c.strip)(u0, u1, 1.5, s => [edge(s) + Math.min(0.5, c.gapAt(s) / 4), 0.02], s => [c.mid + c.gapAt(s) / 2, 0.02], o.floor, true);
+  (c.dirt && !c.world ? c.turf : c.strip)(u0, u1, 1.5, s => [edge(s) + (m.high > 1 ? Math.min(0.5, c.gapAt(s) / 4) : -0.35), m.high > 1 ? 0.02 : -0.03], s => [c.mid + c.gapAt(s) / 2 + (m.high > 1 ? 0 : 0.35), m.high > 1 ? 0.02 : -0.03], o.floor, true);
   if (m.high > 1) { const y = s => c.liftAt(s, true), w = s => Math.min(0.42, c.gapAt(s) / 5), rail = s => y(s) + Math.min(0.6, y(s) * 0.5);
     c.strip(u0, u1, 1.5, s => [edge(s) - 0.05, y(s) + 0.02], s => [edge(s) - 0.04, rail(s)], o.wall, true); c.strip(u0, u1, 1.5, s => [edge(s) - 0.05, rail(s)], s => [edge(s) + w(s), rail(s)], o.cap, true); c.strip(u0, u1, 1.5, s => [edge(s) + w(s), rail(s)], s => [edge(s) + w(s), -0.1], o.wall, true);
     for (let s = Math.ceil(u0 / 2.6) * 2.6; s < u1; s += 2.6) { const h = y(s); if (h > 1.3) { c.P(box, o.arch, s, edge(s) + 0.4, h * 0.3, null, [1.5, h * 0.6, 0.1], false); c.P(ball, o.arch, s, edge(s) + 0.4, h * 0.6, null, [0.75, 0.6, 0.06], false); } } }
@@ -118,7 +118,7 @@ export async function worldPlace(o, id, p, dress) {
 
 /* a ledge of rock over the first lanes, open towards the camera: a tunnel that the mountain has made itself */
 export function ledge(c, m, o) { const { H, a, b } = c, u0 = Math.max(a, m.s - m.half), u1 = Math.min(b, m.s + m.half); if (u1 <= u0) return;
-  c.raw(() => { c.veil(u0, u1, o.shade || '#0d1524', 0.26); if (m.s >= a && m.s < b) c.kit('ledge', m.s, -H + Math.min(3, H * 0.5), 6.5, Math.PI, [m.half / 8, 1, 1], false, o.white || 0); }); }
+  c.raw(() => { c.veil(u0, u1, o.shade || '#0d1524', 0.26); if (m.s >= a && m.s < b) c.kit(o.kit || 'ledge', m.s, -H + Math.min(3, H * 0.5), 6.5, Math.PI, [m.half / 8, 1, 1], false, o.white || 0); }); }
 let runnel = null; const running = () => runnel || (runnel = water({ color: '#58aec6', run: 0.16, opacity: 0.92 }));
 /* f: 0 straight across under a bridge, d counted from the middle.
    a river across the slope beside the road, from d0 to d1 metres off its edge; f: -1 the far side, 1 the near one */

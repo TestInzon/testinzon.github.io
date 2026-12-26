@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.431.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.431.0';
-import { fit, model } from './models3d.js?v=2.431.0';
-import { makeRoad, bump } from './race-road.js?v=2.431.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.431.0';
+import { loadCharacter } from './characters3d.js?v=2.432.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.432.0';
+import { fit, model } from './models3d.js?v=2.432.0';
+import { makeRoad, bump } from './race-road.js?v=2.432.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.432.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1480,7 +1480,7 @@ for (const ch of CHARS) build(ch);
 const defs = { circuit: CIRCUIT }, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };
 function want(id, from = 0, to = 1) {
   wanted = { id, from, to }; if (defs[id] !== undefined) return defs[id];
-  return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(async m => { if (m.default.world) await (await import('./race-world.js' + new URL(import.meta.url).search)).ready(); return defs[id] = m.default; }).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
+  return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(async m => { if (m.default.world) await (await import('./race-world.js' + new URL(import.meta.url).search)).ready(id); return defs[id] = m.default; }).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
 }
 /* too heavy for this device: the circuit instead, with everybody in the same places on it */
 function settle() {

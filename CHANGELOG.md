@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.432.0] — 2026-12-26 AEDT — The Outback on red dirt, with a whole country around it
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("they can ride on the ground itself based on the theme, and just make it have markers", "this is a whole world somehow"; yes to the other five on 26 Dec). **Files:** race-tracks/outback.js, race-world.js, race-works.js, race-fly.js, race3d.js, assets/worlds/outback*, assets/worlds/kit-outback*, assets/tracks/outback*, tests/check-v23980-worlds.js. No Firebase change.
+
+- **The road** is red dirt with wheel ruts, between posts and painted stones that show the line. No asphalt, no kerbs.
+- **The country** goes on to the horizon: table mountains, dunes, pale clay pans, a creek with white gums, a station with a wind pump, a track that leads somewhere. The great red rock stands in the middle.
+- **What lives there:** kangaroos, emus and a flock of white corellas, made anew in Blender, as are the gums, the mulga, the spinifex and the brow of rock over the road.
+- **Lighter:** what only one track needs lies in its own file (kit-outback), fetched with that track alone.
+- **Found on the way:** where dirt lanes part on level ground, a gap showed the sky beside the lane; closed.
+- **Same as before:** the outline, the length, the lanes and the speed of every racer; ten cars on a phone's picture draw as fast as before.
+
 ## 🚀 [2.431.0] — 2026-12-26 AEDT — Report a bug, and an admin area to answer it
 
 **Status: 🚀 DEPLOYED to Test, the Firebase rules are in force since the same day** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "a way to receive bug reports with a Title, optional from who, Description, Screenshot is also required but they can tick a button saying no screenshot. perhaps this can be tucked away in the setting", handled "IN the 13 pages app itself. Kind of like an admin feature for me (and possibly can give to others)", and "guests cannot report bugs". **Files:** desk.js, report.js, report.css, admin.js, admin.html, bell.js, plain.js, app-common.js, origin.html, settings.html, friend-link.js, leave-seat.js, shells.js, icons, database.rules.json, tests/check-v2-reports.js.
