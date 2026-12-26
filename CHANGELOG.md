@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.487.0] — 2026-12-26 AEDT — Impostor's first page and lobby are calmer too
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "Also the UI for impostor too cluttered. also make the whitebackground more game like? make it also consistent". **Files:** impostor.html, impostor-ui.css, game-surface.css, app-common.js, tests/check-v2-surface.js. No Firebase change.
+
+- The seven places stand in one row under the big picture; on a phone the row slides.
+- Four settings that are rarely changed (cinematic mode, number of impostors, may bots be impostors, see each other live) stand behind "More settings" / 설정 더 보기. Its line says what is set, so nobody has to open it to know.
+- Gone: the first page's extra line about making or joining a match (the two buttons say it), and "Friends join with this code" under the code.
+- Whoever is picked in the vote is gold, under the mouse too. On Test the tile only looked a little lighter.
+- Nothing is written over the roofs at the bottom of a panel any more.
+
 ## 🐛 [2.486.0] — 2026-12-26 AEDT — Impostor's chosen word stands out in the last guess
 
 - **Seen while playing v2.480.0 on Test:** with three players a caught impostor has two guesses,

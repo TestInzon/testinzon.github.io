@@ -35,4 +35,9 @@ check("lines that said it twice stay away", !/imp\.(debatePre|debatePost|debateL
 const board = html.slice(html.indexOf('id="impBoard"'), html.indexOf('id="impRevealBox"')); check("the words never fold away behind a press", !/<details|<button/.test(board) && !/impBoard[^\n]*(open|fold|toggle\("(shut|open))/.test(html));
 const hides = [...ui.matchAll(/([^{}]*)\.imp-board\{ display:none; \}/g)].map(m => m[1]).join(" "); check("the words stand there while people talk, vote and guess", hides && !/data-beat="(debate|vote|clues)"/.test(hides), hides);
 check("a count that isn't drawn is still said to a screen reader", /\.imp-sr\{[^}]*clip-path/.test(ui) && /imp-sr/.test(fn("impRenderVote")));
+// ── the lobby: who, where, which words; the rest behind one line that says how it stands ──
+const more = html.slice(html.indexOf('<details class="imp-more"'), html.indexOf("</details>")); check("the four rarer settings stand behind one line", ["impCineToggle", "impCountRow", "impBotsImpToggle", "impSeeToggle"].every(i => more.includes('id="' + i + '"')) && !/id="lobbyScopeWrap"/.test(more) && /<summary[\s\S]*id="impMoreSay"/.test(more));
+check("and that line tells mode and number, in both languages", /impMoreSay"\)\.textContent = \[RRG\.t\(cine/.test(html) && ["moreSettings", "fastMode", "impsOne", "impsTwo"].every(k => new RegExp('"imp\\.' + k + '": \\{ en: "[^"]+", ko: "[^"]*[가-힣]').test(app)));
+check("whoever is picked is gold, under the mouse too (on Test the tile looked like the others)", /html body\.imp-page\.gs\.game-page #stageMain \.imp-vote-btn\.picked:hover\{ background:var\(--gs-act\)/.test(ui));
+check("every place in one row", /#lobbyPanel \.i3-places\{ display:flex;/.test(ui));
 console.log("check-v2-surface: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

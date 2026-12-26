@@ -118,7 +118,7 @@ body.imp-page.gs #stageMain #impEndDebateBtn{ background:none; border-color:tran
 .imp-vote-who small{ color:var(--ink-mid); }
 @media (max-width:420px){ body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn{ padding:8px; gap:7px; font-size:1rem; } body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn :is(.imp-seat, .avatar-img){ width:32px; height:32px; } .imp-vote-who small{ font-size:.86rem; } }
 .imp-vote-who, .imp-vote-who small{ overflow-wrap:break-word; }
-body.imp-page.gs #stageMain .imp-vote-btn.picked, body.imp-page.gs #stageMain .imp-vote-btn.picked:hover{ background:var(--gs-act); color:var(--gs-act-ink); }
+html body.imp-page.gs.game-page #stageMain .imp-vote-btn.picked, html body.imp-page.gs.game-page #stageMain .imp-vote-btn.picked:hover{ background:var(--gs-act); color:var(--gs-act-ink); }   /* chosen reads as chosen under the mouse too */
 /* the last guess: a chosen word looks chosen, like a vote; behind a closed door its name stands on the door */
 body.imp-page.gs #stageMain #impStealPicks .imp-pick.picked, body.imp-page.gs #stageMain #impStealPicks .imp-pick.picked:hover{ background:var(--gs-act); color:var(--gs-act-ink); opacity:1; }
 .imp-group-btn small{ margin-left:auto; min-width:0; padding:3px 10px; border-radius:999px; background:var(--gs-act); color:var(--gs-act-ink); font-size:.85rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
@@ -146,3 +146,26 @@ html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, h
 body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card.is-hushed{ border:0; }
 body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed, .is-out){ border:0; background:var(--gs-tile, var(--inset)); }
 #impNightState{ margin:8px 0 22px; }
+
+/* ═══ THE LOBBY (v2.487.0): who is here, where, which words. The rest behind one line. ═══ */
+/* every place in one row: a computer shows all seven, a phone slides them along, the next one half in sight */
+#lobbyPanel .i3-places{ display:flex; gap:8px; margin:0 -4px; padding:2px 4px 8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding:4px; scrollbar-width:none; }
+#lobbyPanel .i3-places::-webkit-scrollbar{ display:none; }
+body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place, body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place:hover{ flex:1 0 132px; min-width:0; aspect-ratio:1 / .92; scroll-snap-align:start; border:3px solid #0A0D16; border-radius:14px; background:var(--gs-sink); }
+#lobbyPanel .i3-place > img{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; }
+#lobbyPanel .i3-place b{ position:absolute; left:0; right:0; bottom:0; flex:none; padding:22px 9px 8px; font-size:.86rem; line-height:1.18; color:#FFF; text-wrap:balance; background:linear-gradient(180deg, rgba(8,13,30,0), rgba(8,13,30,.86) 46%); }
+body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place.mine{ border-color:var(--gs-act); box-shadow:0 0 0 1px var(--gs-act); }
+#lobbyPanel .i3-place.mine b{ color:#17130A; background:var(--gs-act); padding-top:7px; }
+@media (min-width:1000px){ body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place, body.imp-page.gs #stageMain #lobbyPanel .i3-places .i3-place:hover{ flex:1 1 0; } }
+/* one line that says how the round is set, and opens */
+.imp-more{ grid-column:1 / -1; }
+.imp-more > summary{ list-style:none; cursor:pointer; user-select:none; -webkit-user-select:none; } .imp-more > summary::-webkit-details-marker{ display:none; }
+.imp-more > summary .lv3-set-main{ cursor:pointer; } .imp-more > summary:focus-visible{ outline:3px solid var(--gs-act); outline-offset:2px; }
+.imp-more > summary::after{ content:""; flex:none; width:10px; height:10px; margin:-5px 6px 0 0; border:solid var(--ink); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); transition:transform .2s cubic-bezier(.2,.8,.2,1); }
+.imp-more[open] > summary::after{ transform:translateY(5px) rotate(225deg); }
+@media (hover:hover){ .imp-more > summary:hover{ background:var(--gs-tile-2); } }
+.imp-more-in{ display:grid; gap:10px; padding-top:10px; } .imp-more[open] .imp-more-in{ animation:impMoreIn .24s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes impMoreIn{ from{ opacity:0; transform:translateY(-6px); } }
+@media (prefers-reduced-motion:reduce){ .imp-more[open] .imp-more-in{ animation:none; } .imp-more > summary::after{ transition:none; } }
+#lobbyPanel #shareCaption{ display:none; }   /* "Room code" over it says the same */
+.lv3-ic-gear{ --lv3-i:var(--tp-i-gear); }
