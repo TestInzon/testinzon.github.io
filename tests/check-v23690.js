@@ -41,5 +41,5 @@ const at = fv.indexOf('TPTyped.watch($("typeInput")'); check("the game asks it b
 check("one box for every way of playing", (fv.match(/<textarea id="typeInput"/g) || []).length === 1);
 const m = app.match(/"sd\.typedOnly":\s*\{ en: "([^"]+)", ko: "([^"]+)"/); check("one short friendly line in both languages", !!m && m[1].length <= 60 && /[가-힣]/.test(m[2]) && m[2].length <= 40 && !/not allowed|cheat|block|forbid|금지|차단|부정/i.test(m[1] + m[2]) && fv.includes('RRG.t("sd.typedOnly")'));
 check("it sends and keeps nothing", !/localStorage|sessionStorage|fetch\(|firebase|\.ref\(|XMLHttp|sendBeacon/i.test(src));
-check("a real browser tries it too, with every release", /node tests\/typed\.mjs/.test(all) && /for n in [^;]*\btyped\b/.test(all));
+check("a real browser tries it too, with every release", /node tests\/typed\.mjs/.test(all) && /^\( one node tests\/typed\.mjs/m.test(all) && /for n in (\$want|[^;]*\btyped\b)/.test(all));
 console.log("check-v23690: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

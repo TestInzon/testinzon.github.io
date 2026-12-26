@@ -41,12 +41,14 @@ wait
 # every vehicle on every track, as everybody sees it, and fair
 ( one node tests/vehicles.mjs ) &
 wait
-for n in swaps center ending pressable hidden press bell lands glide opening moves still beats character ahead typed vehicles; do
-  if [ "$(cat "$side/$n.mjs.code")" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
+# every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
+want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)
+for n in $want; do
+  if [ "$(cat "$side/$n.mjs.code" 2>/dev/null)" = 0 ]; then tail -1 "$side/$n.mjs.out"; continue; fi
   cat "$side/$n.mjs.out"; echo "$n once more, alone:"
   if [ $n = center ]; then node tests/center.mjs --all 2>&1 || fail=1; else node "tests/$n.mjs" 2>&1 || fail=1; fi
 done
-ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq 17 ] || { fail=1; echo "only $ran of the 17 browser checks ran"; }
+ran=$(ls "$side"/*.mjs.code | wc -l); [ "$ran" -eq "$(echo $want | wc -w)" ] || { fail=1; echo "only $ran of the $(echo $want | wc -w) browser checks ran"; }
 rm -r "$side"
 [ $fail -eq 0 ] && echo "ALL PASS" || echo "SOME FAILED"
 exit $fail

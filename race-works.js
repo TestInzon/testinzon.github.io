@@ -2,8 +2,8 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-import { cascade, thing, water, loadWorld, wind } from './race-world.js?v=2.411.0';
-export { bendsOf } from './race-shapes.js?v=2.411.0';
+import { cascade, thing, water, loadWorld, wind } from './race-world.js?v=2.412.0';
+export { bendsOf } from './race-shapes.js?v=2.412.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
@@ -32,6 +32,10 @@ export function bridge(c, m, o) { if (c.world && !o.in) return c.raw(() => bridg
 /* a gallery: a roof over the first lane only, open towards the camera, so that no car is ever hidden */
 export function gallery(c, m, o) { if (c.world && !o.in) return c.raw(() => gallery(c, m, { ...o, in: 1 }));
   const { H, a, b } = c, u0 = Math.max(a, m.s - m.half), u1 = Math.min(b, m.s + m.half), top = 6.4, over = Math.min(3, H * 0.5); if (u1 <= u0) return;
+  if (c.world) { // seen from all sides, in the film: a whole shelter over the whole road, no half roof on posts that stop short
+    const e = H + 1.5, y = l => top + 0.5 + (1 - Math.abs(l) / e) * 2.6; for (const [p, q] of [[-e, 0], [0, e]]) { c.strip(u0 - 0.4, u1 + 0.4, 2, () => [p, y(p)], () => [q, y(q)], o.roof, true); c.strip(u0 - 0.4, u1 + 0.4, 2, () => [p, y(p) - 0.22], () => [q, y(q) - 0.22], o.edge, true); }
+    for (let x = -m.half; x <= m.half + 0.1; x += 4) { const s = m.s + x; if (s < a || s >= b) continue; for (const q of [-1, 1]) { c.P(box, o.post, s, q * (H + 0.8), top / 2, null, [0.6, top + 0.6, 0.5]); if (o.lamp) c.shine(ball, o.lamp, s + 2, q * (H + 0.5), 3.6, null, [0.3, 0.34, 0.3]); } c.P(box, o.beam || o.post, s, 0, top + 0.2, null, [0.45, 0.4, e * 2 - 0.6]); }
+    c.veil(u0, u1, o.shade || '#0d1524', 0.28); return; }
   c.strip(u0, u1, 2, () => [-H - 7, top + 2], s => [-H - 1.5, top + 1.2 + Math.sin(s * 1.7) * (o.rough || 0)], o.hill || o.roof); c.strip(u0, u1, 2, s => [-H - 1.5, top + 1.2 + Math.sin(s * 1.7) * (o.rough || 0)], s => [-H + over, top + Math.sin(s * 2.3) * (o.rough || 0)], o.roof);
   c.strip(u0, u1, 2, s => [-H + over, top + Math.sin(s * 2.3) * (o.rough || 0)], () => [-H + over - 0.2, top - 0.9], o.edge); c.strip(u0, u1, 2, () => [-H - 0.6, top + 1], () => [-H - 0.45, 0], o.wall); c.veil(u0, u1, o.shade || '#0d1524', 0.28);
   for (let x = -m.half; x <= m.half + 0.1; x += 4) { const s = m.s + x; if (s < a || s >= b) continue; c.P(box, o.post, s, -H - 0.35, 3, null, [0.7, 6, 0.5]); c.P(box, o.beam || o.post, s, -H + over / 2 - 0.5, top - 0.4, null, [0.7, 0.6, over + 1]); c.P(box, o.post, s, H + 0.7, 0.5, null, [0.7, 1, 0.6]); if (o.lamp) c.shine(ball, o.lamp, s + 2, -H - 0.1, 3.6, null, [0.3, 0.34, 0.3]); }

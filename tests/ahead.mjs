@@ -50,7 +50,7 @@ const dressed = p => p.evaluate(() => { const C = TPShellsCore; let n = 0;
 const own = async (p, say) => { await steady(say, p); const [plain, worn] = await p.evaluate(() => [__plain, window.__worn]).catch(() => [{}, 0]); check(say + ": all three are dressed", worn === 3, String(worn)); check(say + ": everybody wears their own look wherever they show", !Object.keys(plain).length, JSON.stringify(plain)); };
 
 function done(say, s, from, p, only){
-  const late = s.list.slice(from).filter(x => !/favicon/.test(x.u) && !(s.over && x.t >= s.over && /\/(race-tracks\/|race-works|race-life|assets\/tracks\/|assets\/sfx\/(rp-|fv2-race|fv2-last))/.test(x.u)));   // once a match is over the next one's track may come
+  const late = s.list.slice(from).filter(x => !/favicon/.test(x.u) && !(s.over && x.t >= s.over && /\/(race-tracks\/|race-works|race-life|race-world|mountain3d|assets\/worlds\/|assets\/tracks\/|assets\/sfx\/(rp-|fv2-race|fv2-last))/.test(x.u)));   // once a match is over the next one's track may come
   if (!only) check(say + ": nothing is left to download once the match starts", !late.length, names(late)); if (process.env.TP_SAY) late.forEach(x => console.log("   ", ((x.t - s.t0) / 1000).toFixed(1), x.u, (s.at || []).filter(a => a[0] <= x.t).map(a => a[1]).pop() || ""));
   check(say + ": every file that was asked for exists", !s.list.some(x => x.gone && !/favicon/.test(x.u)), names(s.list.filter(x => x.gone)));
   const by = {}; s.list.forEach(x => { const k = x.u.split("?")[0]; (by[k] = by[k] || new Set()).add(x.u); }); const two = Object.values(by).filter(x => x.size > 1 && !/\.html/.test([...x][0])).map(x => [...x].join(" and "));

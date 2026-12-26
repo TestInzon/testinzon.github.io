@@ -3,13 +3,13 @@
    white at the top (the owner, 25 Dec 2026: "nice fading from green to a white
    capped top", "with a river flowing through it"). way: 0 is the foot, 1 the top.
    Wherever the river passes, it leaps over the path as a waterfall, and the riders go behind it (26 Dec 2026). */
-import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.411.0';
+import { THREE, P, merge, rnd, clamp, lerp, TAU, slopes, ledge, parting, markers, patch, fall, worldPlace } from '../race-works.js?v=2.412.0';
 
 /* the tree with its twelve fruits, drawn for the film (mountain3d.js): it stands at the very top. Without it the top is the snow alone. */
-const grand = await import('../mountain3d.js?v=2.411.0').catch(() => null);
+const grand = await import('../mountain3d.js?v=2.412.0').catch(() => null);
 
-const C = h => new THREE.Color(h), LOW = [C('#4a7d33'), C('#6fa347'), C('#97bd5c')], TOP = [new THREE.Color(0.80, 0.90, 0.98), new THREE.Color(0.95, 0.99, 1.03), new THREE.Color(1.08, 1.09, 1.1)], t0 = new THREE.Color(), t1 = new THREE.Color();
-const soft = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, white = h => soft(h, 0.5, 0.86);
+const C = h => new THREE.Color(h), LOW = [C('#3f7a30'), C('#5f9f40'), C('#8cbc54')], TOP = [new THREE.Color(0.80, 0.90, 0.98), new THREE.Color(0.95, 0.99, 1.03), new THREE.Color(1.08, 1.09, 1.1)], t0 = new THREE.Color(), t1 = new THREE.Color();
+const soft = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, white = h => soft(h, 0.56, 0.96);
 /* the greenery at height h; n (0 to 1) picks darker or lighter leaves */
 export function shade(h, n = 0.5, out = new THREE.Color()) { const a = clamp(n, 0, 0.999) * 2, i = Math.floor(a), k = a - i; t0.copy(LOW[i]).lerp(LOW[i + 1], k); t1.copy(TOP[i]).lerp(TOP[i + 1], k); return out.copy(t0).lerp(t1, white(h)); }
 const stoneAt = (h, i) => C(['#8f887a', '#a59d8c', '#6f695e'][i]).lerp(C('#eef4f7'), white(h) * 0.72);
@@ -40,8 +40,8 @@ export default {
     const spot = (i, far, lo, hi) => { const s = a + rnd(i * 3.1 + a) * (b - a), d = lo + rnd(i * 5.3 + a + 9) * (hi - lo); return [s, (far ? -1 : 1) * (H + d), land(s, d, far), d]; }, open = s => bed(s) < 0.1, top = c.len + 2.5, last = grand && c.to > 0.97, clear = s => open(s) && !(last && Math.abs(s - top) < 7);
     if (!c.world) { // trees full of fruit, firs higher up, one clear of the other
       const got = [], stand = (n, i, far, lo, hi, r, k0, k1, sink = 0.2) => { const [s, l, y] = spot(i, far, lo, hi); if (!clear(s) || got.some(g => Math.hypot(g[0] - s, g[1] - l) < g[2] + r)) return; if (c.near(s, 'tunnel', 3) && far && l > -H - 11) return; got.push([s, l, r]); c.kit(typeof n === 'function' ? n(way(s) + (far ? 0.05 : -0.05), i) : n, s, l, y - sink, i * 2.4, k0 + rnd(i + a) * (k1 - k0), true, white(way(s) + (far ? 0.07 : -0.04) + (rnd(i + a * 3) - 0.5) * 0.12)); };
-      const tree = (h, i) => rnd(i * 7 + a) < 0.16 + h * 0.4 ? 'fir' : rnd(i + a) < 0.72 ? FRUITS[Math.floor(rnd(i * 3 + a) * 4)] : i % 2 ? 'oak' : 'oak2', N = c.lite ? 9 : 16;
-      for (let i = 0; i < N; i++) stand(tree, i, 1, 3.6, 21, 1.9, 0.7, 1.05); for (let i = 0; i < N * 0.6; i++) stand(tree, i + 40, 0, 6.5, 18, 1.9, 0.6, 0.85);
+      const tree = (h, i) => rnd(i * 7 + a) < 0.08 + h * 0.2 ? 'fir' : rnd(i + a) < 0.86 ? (i % 40 < 9 ? FRUITS[Math.floor(rnd(i * 3 + a) * 4)] : 'fruitmid') : 'oakmid', N = c.lite ? 16 : 30;
+      for (let i = 0; i < N; i++) stand(tree, i, 1, i < 9 ? 3.6 : 7, i < 9 ? 11 : 23, 1.75, 0.75, 1.1); for (let i = 0; i < N * 0.6; i++) stand(tree, i + 40, 0, 6.5, 19, 1.75, 0.6, 0.9);
       for (let i = 0; i < N * 0.9; i++) stand('bush', i + 70, i % 3 ? 1 : 0, 2.2, 14, 0.9, 0.6, 1.05); for (let i = 0; i < 6; i++) stand(i % 2 ? 'rock' : 'rock1', i + 120, i % 2, 2.4, 13, 0.8, 0.4, 0.9, 0.12); }
     for (let i = 0; i < 16; i++) { const [s, l, y] = spot(i + 160, i % 3, 1.3, 5), h = way(s); if (open(s)) c.kit('flowers' + (h > 0.72 ? 2 : i % 4), s, l, y, i, 1.1 + rnd(i) * 0.6); }
     if (last && top >= a && top < b) { // the end of the road up: the tree

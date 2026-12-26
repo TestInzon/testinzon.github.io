@@ -1,8 +1,8 @@
 /* race-tracks/harvest.js: wheat to both sides, wind in it, people bringing in
    the sheaves, a windmill, a river with a mill wheel. Late sun all day long. */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.411.0';
-import { tufts, thing } from '../race-world.js?v=2.411.0';
-import { bird } from '../race-life.js?v=2.411.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.412.0';
+import { tufts, thing } from '../race-world.js?v=2.412.0';
+import { bird } from '../race-life.js?v=2.412.0';
 const STUB = mix('#d9b25e', '#ecd08a'), GRASS = mix('#7f9d42', '#abbf5c'), EARTH = mix('#b98a3c', '#dcb054'), late = f => clamp((f - 0.4) / 0.5, 0, 1);
 /* the people of the harvest: fox, rabbit, badger and mouse in straw hats, a sheaf in their arms (made in Blender, assets/worlds/kit.bin) */
 const reaper = i => () => thing('reaper' + i).clone(), stook = () => thing('stook').clone();
@@ -36,7 +36,8 @@ export default {
     if (q === 3) for (let i = 0; i < 22; i++) { const s = a + 1 + i * 1.05, d = 2.8 + (i % 3) * 1.1; if (ok(s)) sun(add, s, H + d, land(s, d, 0), 0.8); }
     for (let i = 0; i < 18; i++) { const f = i % 2, s = a + rnd(i * 5 + a) * 24, d = 1.3 + rnd(i); if (ok(s)) c.kit('flowers' + [4, 2, 5][i % 3], s, (f ? -1 : 1) * (H + d), land(s, d, f), i, 1.1 + rnd(i) * 0.5); }
     for (const m of c.marks) {
-      if (m.kind === 'bridge') { bridge(c, m, { water: '#49b3dc', wall: '#cbb892', post: '#b8a47e', knob: '#e4d5b2' }); if (m.s >= a && m.s < b) { const s = m.s + m.half + 1.5; c.P(box, '#f7efe0', s + 2, -H - 7.2, 0, null, [3.4, 4, 3]); for (const e of [-1, 1]) c.P(box, '#b8473f', s + 2, -H - 7.2 + e * 0.9, 2.5, [e * 0.62, 0, 0], [3.9, 0.18, 2.2]); c.live('wheel', s, -H - 5.2, -1.6, 0, 1.15); } }
+      if (m.kind === 'bridge') { bridge(c, m, { water: '#49b3dc', wall: '#cbb892', post: '#b8a47e', knob: '#e4d5b2' }); if (m.s >= a && m.s < b) { let s = m.s + m.half + 1.5; if (c.world) { const p = new THREE.Vector3(), dry = q => { for (const e of [-1.9, 1.9]) for (const l of [-1.7, 1.7]) { c.at(q + 2 + e, -H - 7.2 + l, 0, p); if (c.world.river(p.x, p.z) < 6.4) return false; } return true; }; for (let i = 0; i < 40 && !dry(s); i++) s += 0.5; }   // the mill stands on the bank, whichever way the river comes
+          c.P(box, '#f7efe0', s + 2, -H - 7.2, 0, null, [3.4, 4, 3]); for (const e of [-1, 1]) c.P(box, '#b8473f', s + 2, -H - 7.2 + e * 0.9, 2.5, [e * 0.62, 0, 0], [3.9, 0.18, 2.2]); c.live('wheel', s, -H - 5.2, -1.6, 0, 1.15); } }
       if (m.kind === 'tunnel') { gallery(c, m, { roof: '#7a5638', hill: '#8f6845', edge: '#5f4129', wall: '#a0774f', post: '#8a6140', shade: '#3b2413', lamp: '#ffd98a' }); }
       if (m.kind === 'split') parting(c, m, { floor: (v, s) => GRASS(patch(v.x, v.z, 3)), wall: '#d8c39b', cap: '#efe0bd', arch: '#6b5334', dress: (s, l, i) => { const t = []; for (let j = 0; j < 12; j++) { const p = c.at(s + (rnd(i * 5 + j) - 0.5) * 3.4, l + (rnd(i * 7 + j) - 0.5) * 1.1, 0, new THREE.Vector3(), true); t.push([p.x, p.y, p.z, 0.62 + rnd(j + i) * 0.25, rnd(i + j) * 6]); } c.grow(t); } });
     }

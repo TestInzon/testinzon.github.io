@@ -21,8 +21,8 @@
        R.tick(t)                 what moves by itself (water, flags)
        R.group, R.width, R.dispose() */
 import { THREE, P, merge, paint, glow, rnd, clamp, lerp, HP } from './podium3d-kit.js?v=2';
-import { makeLife } from './race-life.js?v=2.411.0';
-import { soil, tufts, thing, wind } from './race-world.js?v=2.411.0';
+import { makeLife } from './race-life.js?v=2.412.0';
+import { soil, tufts, thing, wind } from './race-world.js?v=2.412.0';
 
 export const PIECE = 24, BEFORE = 60, AFTER = 90, STEP = 1;
 const smooth = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
@@ -84,7 +84,7 @@ export function makeRoad(o) {
   const group = new THREE.Group(), earth = c.world ? c.world.soil : soil(), solid = paint(), lit = glow(), live = new Map(), ticks = new Set();
   const life = makeLife({ track, group, lite: o.lite, crowd: o.crowd }), V = { look: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), F: new THREE.Vector3(0, 0, 1), d: 40, wide: 40, on: false };
   const m0 = 12.4, m1 = m0 + Math.floor((len - 6 - m0) / 2.4 + 1e-6) * 2.4, mats = {};
-  const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ ...(dirt ? { transparent: true, polygonOffset: true, polygonOffsetFactor: -1 } : {}), map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(0, 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
+  const roadMat = k => mats[k] || (mats[k] = new THREE.MeshLambertMaterial({ ...(dirt ? { transparent: true, polygonOffset: true, polygonOffsetFactor: -1 } : {}), map: k === 'start' ? o.tex(-14, m0, { start: true }) : k === 'finish' ? o.tex(m1, len + 12, { finish: true }) : (() => { const t = o.tex(m0, m0 + 24, {}); t.wrapS = THREE.RepeatWrapping; return t; })() }));
   const plain = track.road.base;
   /* a ribbon along the road between two edges; f(s) gives [lat, y] of either edge */
   function ribbon(u0, u1, step, fa, fb, uv, free) {

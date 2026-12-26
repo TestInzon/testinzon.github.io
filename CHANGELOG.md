@@ -14,6 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.412.0] — 2026-12-26 AEDT — The Mountain is lush again, and its river whole
+
+- **Why:** the owner's Mountain is "lush and green" with "just many fruitful
+  trees". Held beside the picture from before, the new one had lost both, and
+  its river broke off between the two waterfalls.
+- 🌳 Many more trees on the slopes, most of them full of fruit; green reaches
+  higher before it fades into the white top. A lighter tree for slopes far
+  from the camera keeps the drawing as quick as before.
+- 🌊 The river runs in one piece from its spring in the snow over both
+  waterfalls into the valley, and runs white where it is steep. No tree
+  stands where the water lands.
+- 🌾 Harvest from above: the watermill stands on the bank with its wheel in
+  the water (it had stood in the river), and the shelters over the track are
+  whole from every side. The check now also measures what the track itself
+  puts beside its road.
+- 🖼️ The pictures of all seven tracks show the remade characters.
+- 🟤 The path, on Harvest too, no longer has a small notch where its picture
+  begins again.
+- 🧪 Check: tests/check-v23980-worlds.js now follows the river all the way.
+  The full run counts its browser checks itself: two had been left out of its
+  list, so a fault in them went unseen.
+- The path, the other tracks and fairness are as before. No Firebase change.
+  Revert point: v2.403.0.
+
 ## 🚀 [2.411.0] — 2026-12-26 AEDT — A new lobby asks before it takes you out of your old one
 
 - **Asked by:** the owner, 26 Dec 2026: "when I create a lobby, ask the user that
