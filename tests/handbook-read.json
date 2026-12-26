@@ -20,8 +20,8 @@
  "imp": {
   "impostor.html impWinners": "71b70b6ee2",
   "impostor.html impClueError": "5a4bc1948c",
-  "impostor-rounds.js impSilenced": "5fe3807a25",
-  "impostor-rounds.js impVoterIds": "3e3c335535"
+  "impostor-rounds.js impNightCalls": "4451dc0af5",
+  "impostor-rounds.js impNightOver": "70e7ff8348"
  },
  "together": {
   "teams.js match": "bf4d763ba2",

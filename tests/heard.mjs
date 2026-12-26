@@ -83,7 +83,7 @@ function ear(o){
 async function open(o, card){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: o.w, height: o.w < 900 ? 844 : 900, isMobile: o.w < 900, hasTouch: o.w < 900 });
   if (o.still) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  p.on("pageerror", e => /firebase is not defined/.test(e.message) || bad.push("the page broke: " + e.message));
+  p.on("pageerror", e => /firebase is not defined/.test(e.message) || bad.push("the page broke: " + (process.env.STACK ? e.stack : e.message)));
   await p.evaluateOnNewDocument(ear, o); await p.goto(base + "/impostor.html", { waitUntil: "load" }); await p.evaluate(() => HEAR.run(2000));
   await p.evaluate((o, card) => {
     const no = () => Promise.resolve(), ref = { child: () => ref, set: no, update: no, remove: no, push: () => ref, on(){}, off(){}, once: () => Promise.resolve({ val: () => null }), onDisconnect: () => ({ set: no, update: no, remove: no, cancel: no }), transaction: no };
@@ -95,7 +95,7 @@ async function open(o, card){
       players, say(from, more){ HID.chat["m" + Object.keys(HID.chat).length] = Object.assign({ from, name: players[from].name, at: Date.now() }, more); HID.draw(...HID.last); },
       draw(phase, more, lobby){
         HID.last = [phase, more, lobby]; const now = Date.now(); HID.begun = HID.begun || now;
-        const room = { status: lobby ? "lobby" : "playing", round: lobby ? 0 : 1, hostId: "p1", host: "p1", players, createdAt: HID.begun - 9e5, chat: Object.assign({}, HID.chat), imp: lobby ? { cinematic: !o.fast } : Object.assign({ phase, categoryId: cat.id, grid, turnOrder: Object.keys(players), count: o.two ? 2 : 1, days: o.two ? 4 : 1, day: 1, cinematic: !o.fast }, more) };
+        const room = { status: lobby ? "lobby" : "playing", round: lobby ? 0 : 1, hostId: "p1", host: "p1", players, createdAt: HID.begun - 9e5, chat: Object.assign({}, HID.chat), imp: lobby ? { cinematic: !o.fast } : Object.assign({ phase, categoryId: cat.id, grid, turnOrder: Object.keys(players), count: o.two ? 2 : 1, days: o.two ? 5 : 2, size: o.two ? 7 : 5, day: 1, cinematic: !o.fast }, more) };
         impState.myReveal = lobby || (o.late && !HID.landed) ? null : HID.card; impOnRoomValue({ val: () => room });
       } };
     window.dispatchEvent(new Event("pointerdown")); document.dispatchEvent(new Event("pointerdown")); HID.draw("", {}, true);
@@ -103,11 +103,12 @@ async function open(o, card){
   await p.evaluate(() => HEAR.run(4000)); await p.evaluate(() => { HEAR.on = true; HEAR.list = []; }); return p;
 }
 
+const WHO = ["civilian", "impostor", "guardian", "watchman"];
 async function round(o){
   const name = [o.lang, o.w < 900 ? "phone" : "computer", o.two ? "two impostors" : "one impostor", o.fast ? "Fast" : "Cinematic", o.still && "still pictures", o.late && "the card lands late", o.long && "the longest word", o.skip && "the film tapped away"].filter(Boolean).join(", ");
-  const seats = [{ role: "faithful" }, o.two ? { role: "impostor", partners: ["p3"] } : { role: "impostor" }], ps = await Promise.all(seats.map(c => open(o, c)));
+  const seats = [{ role: "faithful" }, o.two ? { role: "impostor", partners: ["p3"] } : { role: "impostor" }].concat(o.fast ? [] : { role: "faithful", job: "guardian" }, o.two && !o.fast ? { role: "faithful", job: "watchman" } : []), ps = await Promise.all(seats.map(c => open(o, c)));
   const both = (f, ...a) => Promise.all(ps.map(p => p.evaluate(f, ...a))), run = ms => both(ms => HEAR.run(ms), ms);
-  const steps = [], from = [0, 0], fromM = [0, 0];
+  const steps = [], from = seats.map(() => 0), fromM = from.slice();
   const mark = async what => { const got = await both(() => [HEAR.list, HEAR.moments]); const now = got.map(([l, m], i) => { const x = [l.slice(from[i]), m.slice(fromM[i])]; from[i] = l.length; fromM[i] = m.length; return x; }); steps.push([what, now]); };
   const draw = async (ph, more, ms) => { await both((ph, more) => { const at = Date.now(), m = JSON.parse(JSON.stringify(more || {}), (k, v) => typeof v === "string" && /^\+-?\d+$/.test(v) ? at + Number(v) : v); HID.draw(ph, m); }, ph, more); await run(ms || 0); };
   const tap = async (sel, ms) => { await both(s => { const e = [...document.querySelectorAll(s)].find(x => x.checkVisibility()) || document.querySelector(s); if (!e) throw new Error("nothing to press: " + s); e.click(); }, sel); await run(ms || 300); };
@@ -115,17 +116,22 @@ async function round(o){
   const write = async (words, how) => { await both((w, how) => { const e = document.getElementById("impClueInput"); e.value = w === "word" ? HID.word : w === "half" ? HID.half : w; e.dispatchEvent(new Event("input", { bubbles: true })); if (how === "Enter") e.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); else [...document.querySelectorAll("#impClueRow button")].find(x => x.checkVisibility()).click(); }, words, how); await run(500); };
 
   // the deal, and the card turned over and back
-  const dark = { nightFrom: "+9000", nightEndsAt: "+49000" }, writing = { turnEndsAt: "+40000" };
-  await draw(o.two ? "night" : "clues", o.two ? dark : writing, 6000); await mark("the deal");
+  const dark = { quiet: !o.two, nightFrom: "+9000", nightEndsAt: "+29000" }, writing = { turnEndsAt: "+40000" };
+  await draw(o.fast ? "clues" : "night", o.fast ? writing : dark, 6000); await mark("the deal");
   await tap(".cine-deal", 1200); if (o.late){ await both(() => { HID.landed = true; HID.draw(...HID.last); }); await run(700); } await mark("the card, turned");
   await tap(".cine-deal", 400); await tap(".cine-deal", 900); await mark("the card, over and back"); await tap(".cine-go", 400); await film(); await mark("the card, put away");
-  if (o.two){
-    await draw("night", { nightFrom: "+-1000", nightEndsAt: "+30000" }, 9000); await mark("the night opens");
+  if (!o.fast){
+    const day = o.two ? 1 : 2, out = { p5: { day: 2, role: "innocent", night: true } }, sent = { morning: { p0: { p: "x", i: "x", box: "x" } } };
+    await draw("night", { day, nightFrom: "+-1000", nightEndsAt: "+30000" }, 9000); await mark("the night opens");
     // p3 is the other impostor: everybody can press everybody, once and twice, in any order
-    for (const [who, what] of [["p3", "the first press"], ["p3", "the same one again"], ["p2", "another"], ["p3", "back to the first"], ["p2", "and to the other"], ["p2", "the other again"], ["p5", "a third"]]){ await tap("[data-imp-night=" + who + "]", 700); await mark("night, " + what); }
-    await draw("night", { nightFrom: "+-20000", nightEndsAt: "+9000", night: { p1: { b: "x" }, p3: { p: "x", i: "x", a: "x", b: "x" } } }, 2500); await mark("night, others have picked");
-    await draw("night", { nightFrom: "+-20000", nightEndsAt: "+11000" }, 11500); await mark("night, its last seconds");
-    await draw("clues", Object.assign({ silenced: "p5" }, writing), 5600); await film(); await mark("the morning");
+    for (const [who, what] of [["p3", "the first press"], ["p3", "the same one again"], ["p2", "another"], ["p3", "back to the first"], ["p2", "and to the other"], ["p2", "the other again"], ["p5", "a third"], ["p0", "myself"], ["p2", "and somebody else"]]){ await tap("[data-imp-night=" + who + "]", 700); await mark("night, " + what); }
+    await draw("night", { day, nightFrom: "+-20000", nightEndsAt: "+9000", night: { p1: { p: "x", i: "x", a: "x" }, p3: { p: "x", i: "x", a: "x" } } }, 2500); await mark("night, others have picked");
+    await draw("night", { day, nightFrom: "+-20000", nightEndsAt: "+11000" }, 11500); await mark("night, its last seconds");
+    for (const [what, more] of [["somebody taken", { day: 2, taken: "p5", out }], ["somebody saved", { day: 3, saved: "p2" }], ["nobody", { day: 4 }]]){
+      await draw("night", { day: more.day, nightFrom: "+-1000", nightEndsAt: "+9000" }, 1500); await draw("clues", Object.assign({}, sent, more, writing), 400);
+      await both(d => { if (HID.card.job === "watchman"){ impNotes(impState.room).news[d] = { who: "p3", bad: true }; impRenderRound(); } }, more.day); await run(5600); await film(); await tap("#impRevealBtn", 500); await tap("#impRevealBtn", 500); await mark("the morning, " + what);
+    }
+    await draw("clues", writing, 9000); await film(); await run(6000); await mark("back at the clues");
   }
   // the card on the board, and every way a clue is turned down
   await run(1500); await tap("#impRevealBtn"); await tap("#impRevealBtn"); await mark("the card on the board");
@@ -133,7 +139,7 @@ async function round(o){
     if (w === "half" || w === "word") await both(() => { impState.clueSending = ""; });   // an impostor's guess is sent; let them write another
     await write(w, how); await mark(what + ", " + how); }
   await both(() => { impState.clueSending = ""; document.getElementById("impClueInput").value = ""; });
-  await draw("clues", { turnEndsAt: "+10500", silenced: null }, 5000); await mark("the clock runs out on a clue");
+  await draw("clues", { turnEndsAt: "+10500" }, 5000); await mark("the clock runs out on a clue");
   const clues = {}; ["p0", "p1", "p2", "p3", "p4", "p5", "p6"].forEach((p, i) => { clues[p] = { text: "clue " + (i + 1), at: 1 }; });
   await both(() => { impState.myClue = { key: "ABCD:" + impDayKey(impState.room), text: "clue 1" }; });
   await draw("clues", { turnEndsAt: "+9000", clues: { p2: clues.p2 } }, 600); await draw("clues", { turnEndsAt: "+8000", clues: { p0: clues.p0, p2: clues.p2 } }, 8500); await mark("the clues come in");
@@ -149,8 +155,8 @@ async function round(o){
   await tap("#impVoteList .imp-vote-btn", 700); await tap("#impVoteList .imp-vote-btn:nth-child(3)", 700); await draw("vote", Object.assign({}, said, votes, { votes: { p4: "p1" } }), 500); await draw("vote", Object.assign({}, said, votes, { votes: { p0: "p3", p4: "p1" } }), 12500); await mark("the vote");
   if (o.two){   // somebody goes, and a second night falls: this seat is still in
     const last = { day: 1, accusedId: "p5", role: "innocent", votes: { p1: "p5", p2: "p5" } }, past = { 1: { clues } };
-    await draw("night", { day: 2, last, past, out: { p5: { day: 1, role: "innocent" } }, nightFrom: "+12000", nightEndsAt: "+40000" }, 4000); await film(); await run(12000); await mark("somebody is out");
-    await tap("[data-imp-night=p3]", 700); await tap("[data-imp-night=p2]", 700); await tap("[data-imp-night=p2]", 700); await mark("the second night");
+    await draw(o.fast ? "clues" : "night", Object.assign({ day: 2, last, past, out: { p5: { day: 1, role: "innocent" } } }, o.fast ? { turnEndsAt: "+50000" } : { nightFrom: "+14000", nightEndsAt: "+34000" }), 4000); await film(); await run(12000); await mark("somebody is out");
+    if (!o.fast){ await tap("[data-imp-night=p3]", 700); await tap("[data-imp-night=p2]", 700); await tap("[data-imp-night=p2]", 700); await mark("the second night"); }
     await draw("clues", { day: 2, last, past, out: { p5: { day: 1, role: "innocent" } }, turnEndsAt: "+30000" }, 3000); await film(); await write("clue 2", "Send"); await mark("a clue somebody has given");
     await both(() => { impState.clueSending = ""; }); await draw("vote", Object.assign({}, said, { day: 2, last, past, out: { p5: { day: 1, role: "innocent" } }, voteEndsAt: "+20000", votes: { p1: "p2" } }), 2500); await film(); await mark("the second vote");
   }
@@ -165,21 +171,23 @@ async function round(o){
   await both(two => { const me = HID.card.role === "impostor", ids = two ? [me ? "p0" : "p6", "p3"] : [me ? "p0" : "p3"]; /* a scene waits until its names can be read, and here each page names somebody else */ ["p0", "p3", "p6"].forEach(p => { HID.players[p].name = "Miriam"; }); HID.draw("results", { day: two ? 2 : 1, votes: { p1: "p2", p4: "p2" }, clues: {}, out: two ? { p2: { day: 2, role: "innocent" } } : null, result: { accusedId: "p2", impostorId: ids[0], impostorIds: ids, caught: false, stealSuccess: false, word: HID.word, points: { p0: 1, p1: 1, p2: 1, p3: 1 } } }); }, !!o.two);
   if (o.skip) for (let i = 0; i < 7; i++){ await run(900); await both(() => { const c = document.querySelector(".cine"); if (c && !c.hidden) c.click(); }); }
   await film(); await run(5000); await mark("the results");
-  const shells = await both(() => HEAR.shells); if (shells[0] !== shells[1]) bad.push(`${name}: shells come down ${shells[0]} times with a word, ${shells[1]} times for the impostor`);
+  const shells = await both(() => HEAR.shells); if (new Set(shells).size > 1) bad.push(`${name}: shells come down ${shells.join(", ")} times, by seat`);
 
   rounds++;
-  for (const [what, [x, y]] of steps){
+  // two sounds in the same thousandth of a second are one moment: which file was read first says nothing and can't be heard
+  for (const [, all] of steps) for (const seat of all) seat[0].sort((a, z) => a[0] - z[0] || (a[1] < z[1] ? -1 : a[1] > z[1] ? 1 : 0));
+  for (const [what, [x, ...rest]] of steps){
     if (SHOW) console.log("\n" + name + " / " + what + "\n  " + x[0].map(e => e.join(" ")).filter(e => /PLAY|STOP|BUZZ|SAY/.test(e)).join("\n  "));
     sounds += x[0].filter(e => /^(PLAY|BUZZ|SAY)/.test(e[1])).length;
-    for (const k of [0, 1]){ const i = [...Array(Math.max(x[k].length, y[k].length)).keys()].find(i => String(x[k][i]) !== String(y[k][i])); if (i === undefined) continue;
+    rest.forEach((y, n) => { for (const k of [0, 1]){ const i = [...Array(Math.max(x[k].length, y[k].length)).keys()].find(i => String(x[k][i]) !== String(y[k][i])); if (i === undefined) continue;
       const near = l => l.slice(Math.max(0, i - 1), i + 4).map(String).join(" | ") || "nothing";
-      bad.push(`${name}: ${what}: ${k ? "the film and the narrator are told" : "one hears"}\n        with a word:  ${near(x[k])}\n        the impostor: ${near(y[k])}`); }
+      bad.push(`${name}: ${what}: ${k ? "the film and the narrator are told" : "one hears"}\n        with a word:  ${near(x[k])}\n        the ${WHO[n + 1]}: ${near(y[k])}`); } });
   }
-  for (const must of ["the card, turned", "the clues are shown", "the vote", "the results"].concat(o.two ? ["night, the first press"] : [])) if (!steps.find(s => s[0] === must)[1].every(x => x[0].some(e => /^PLAY/.test(e[1])))) bad.push(name + ": " + must + ": nothing is heard at all, so nothing was compared");
+  for (const must of ["the card, turned", "the clues are shown", "the vote", "the results"].concat(o.fast ? [] : ["night, the first press"])) if (!steps.find(s => s[0] === must)[1].every(x => x[0].some(e => /^PLAY/.test(e[1])))) bad.push(name + ": " + must + ": nothing is heard at all, so nothing was compared");
   await Promise.all(ps.map(p => p.browserContext().close()));
 }
 const jobs = []; for (const lang of ["en", "ko"]) for (const w of [390, 1440]) for (const two of [false, true]) for (const fast of [false, true]) jobs.push({ lang, w, two, fast, late: (w > 900) !== two && !fast, long: lang === "ko" && !fast, skip: lang === "en" === (w < 900), still: fast && lang === "ko" && w > 900 });
 const list = ONLY >= 0 ? [jobs[ONLY]] : jobs;
-for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(o => round(o).catch(e => bad.push(JSON.stringify(o) + " broke: " + e.message))));
+for (let i = 0; i < list.length; i += 2) await Promise.all(list.slice(i, i + 2).map(o => round(o).catch(e => bad.push(JSON.stringify(o) + " broke: " + (process.env.STACK ? e.stack : e.message)))));
 await b.close(); srv.close();
-bad.forEach(x => console.log("FAIL  " + x)); console.log(bad.length ? `heard: ${bad.length} differences` : `heard: ${rounds} rounds, ${sounds} sounds, the same ones at the same moments from the impostor's seat and from anybody else's`); process.exit(bad.length ? 1 : 0);
+bad.forEach(x => console.log("FAIL  " + x)); console.log(bad.length ? `heard: ${bad.length} differences` : `heard: ${rounds} rounds, ${sounds} sounds, the same ones at the same moments from the seat of a civilian, an impostor, the Guardian and the Watchman`); process.exit(bad.length ? 1 : 0);

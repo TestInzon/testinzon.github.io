@@ -57,7 +57,7 @@ function others(r){
 }
 
 /* v2.142.0: someone the page keeps quiet (Impostor: out of the round and
-   knowing who it is, or silenced for the day) points at nothing: nothing is
+   knowing who it is) points at nothing: nothing is
    sent for them, and nothing they sent is drawn. */
 function quiet(r, id){ return !!(page.quiet && page.quiet(r, id)); }
 

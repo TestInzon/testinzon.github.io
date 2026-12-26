@@ -2,8 +2,8 @@
    results (the owner, 25 Dec 2026: "prioritise the impostors being able to keep their
    identity hidden"). tests/hidden.mjs compares the two as painted, in a browser; this one
    needs none. Every card of every word, in both languages, is one text of about the same
-   length in one place; nothing but the words is chosen by the role; the night offers the
-   other impostor like everybody else and never takes the pick; what an error says doesn't
+   length in one place; nothing but the words is chosen by the role; the night offers
+   everybody to everybody, and no tap leaves the page; what an error says doesn't
    tell who has a word; and somebody who is out shows the names only when asked. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
@@ -16,13 +16,13 @@ const text = (k, lang, p) => { const l = app.split("\n").find(x => x.trim().star
 const bank = vm.createContext({ window: {} }); vm.runInContext(read("impostor-bank.js"), bank);
 const words = bank.window.IMPOSTOR_BANK.categories.flatMap(c => c.words);
 for (const lang of ["en", "ko"]) for (const nights of [false, true]){
-  const c = vm.createContext({ impHushes: () => nights, RRG: { t: (k, p) => text(k, lang, p) }, impKo: () => lang === "ko", impWordLabel: w => lang === "ko" ? w.ko : w.w, impPlayerName: (r, p) => p, escapeHTML: x => x });
+  const c = vm.createContext({ impPartsOf: () => ({ guardian: nights, watchman: nights }), RRG: { t: (k, p) => text(k, lang, p) }, impKo: () => lang === "ko", impWordLabel: w => lang === "ko" ? w.ko : w.w, impPlayerName: (r, p) => p, escapeHTML: x => x });
   vm.runInContext(html.match(/const IMP_HANGUL.*/)[0] + "\n" + html.match(/const IMP_CARD_LONG.*/)[0] + "\n" + ["impWide", "impCardText", "impCardHTML"].map(x => fn(html, x)).join("\n"), c);
-  const w = words.map(x => c.impCardText({}, { role: "faithful", word: x })), imp = [undefined, ["Mia"], ["Bartholomew the Younger"]].map(p => c.impCardText({}, { role: "impostor", partners: p })), long = x => c.impWide(x.key + " " + x.rest);
+  const jobs = nights ? [undefined, "guardian", "watchman"] : [undefined], w = jobs.flatMap(job => words.map(x => c.impCardText({}, { role: "faithful", word: x, job }))), imp = [undefined, ["Mia"], ["Bartholomew the Younger"]].map(p => c.impCardText({}, { role: "impostor", partners: p })), long = x => c.impWide(x.key + " " + x.rest);
   const all = w.map(long), lo = Math.min(...all), hi = Math.max(...all);
   check(`${lang}${nights ? ", with nights" : ""}: ${w.length} words, every card is about as long (${Math.round(lo)} to ${Math.round(hi)})`, w.length > 40 && hi / lo < 1.35 && !/MISSING/.test(JSON.stringify([w, imp])), [lo, hi]);
   check(`${lang}: the impostor's is one of them (${imp.map(x => Math.round(long(x))).join(", ")})`, imp.every(x => long(x) >= lo && long(x) <= hi), imp);
-  check(lang + ": the first sentence says it at once", imp.every(x => /impostor|임포스터/.test(x.key)) && w.every((x, i) => x.key.includes(lang === "ko" ? words[i].ko : words[i].w) && !/impostor|임포스터/i.test(x.key + x.rest)));
+  check(lang + ": the first sentence says it at once", imp.every(x => /impostor|임포스터/.test(x.key)) && w.every((x, i) => x.key.includes(lang === "ko" ? words[i % words.length].ko : words[i % words.length].w) && !/impostor|임포스터/i.test(x.key + x.rest)));
   for (const [k, l] of [["imp.markSuspicious", "imp.markTarget"], ["imp.markInnocent", "imp.markOnto"]]){ const [a, b] = [k, l].map(x => c.impWide(text(x, lang))); check(`${lang}: "${text(k, lang)}" and "${text(l, lang)}" fill the same small place`, a <= 12 && b <= 12, [a, b]); }
 }
 
@@ -46,11 +46,11 @@ for (const [f, src] of [["impostor.html", html], ["impostor-rounds.js", rounds],
 // 3. The night.
 { const drawn = [], sent = [], c = vm.createContext({ console, Object, Promise, impState: { playerId: "me", myReveal: { round: 1, role: "impostor", partners: ["b"] }, room: { round: 1, hostId: "a", players: { me: {}, a: {}, b: {}, c: {} }, imp: { phase: "night" } }, roomRef: { child: k => ({ set: v => { sent.push(k); return Promise.resolve(); } }) } }, impAliveIds: r => Object.keys(r.players), impWatching: () => false, impNoteDown(){}, impNowMs: () => 9, impDayKey: () => "1.1", ImpCine: { sfx(){} }, impRenderNight: () => drawn.push(1), impSubtle: () => ({}), IMP_PICK_BYTES: 64, impSeal: (v) => { sent.push(v.to); return Promise.resolve({ p: 1, i: 1, boxes: [1, 2] }); } });
   vm.runInContext(fn(rounds, "impNightTargets") + "\n" + fn(rounds, "impNightPick"), c);
-  check("as many tiles for the impostor as for anybody", c.impNightTargets(c.impState.room).join() === "a,b,c");
+  check("as many tiles for the impostor as for anybody", c.impNightTargets(c.impState.room).join() === "me,a,b,c");
   c.impNightPick("a"); const kept = c.impState.nightPick.pid; c.impNightPick("b");
-  check("the other impostor can be pressed, is answered in words, and is never picked", kept === "a" && c.impState.nightPick.pid === "a" && c.impState.nightMate === "1.1" && drawn.length === 2 && sent.filter(x => x === "b").length === 0, [c.impState.nightPick, sent]);
-  c.impNightPick("c"); check("then somebody else can be", c.impState.nightPick.pid === "c" && !c.impState.nightMate); }
-const night = fn(html, "impRenderNight"); check("one heading at night, and one line that counts", /!watching \? "imp\.nightAsk"/.test(fn(html, "impRenderHead")) && !/nightAsk"/.test(night) && !/nightAskImp/.test(html + app) && /RRG\.t\("imp\.nightCount"/.test(night));
+  check("the other impostor can be pressed like anybody, and nothing leaves the page for any tap", kept === "a" && c.impState.nightPick.pid === "b" && drawn.length === 2 && !sent.length, [c.impState.nightPick, sent]);
+  c.impNightPick("c"); check("then somebody else can be", c.impState.nightPick.pid === "c"); }
+const night = fn(html, "impRenderNight"); check("one heading at night, and nothing that counts", /!watching \? "imp\.nightAsk"/.test(fn(html, "impRenderHead")) && !/nightAsk"/.test(night) && !/nightAskImp/.test(html + app) && !/nightCount/.test(html + app));
 
 // 4. Errors, and what stays open.
 check("an error never says that this player has a word", /gives the word away"\) !== -1\) return RRG\.t\("imp\.clueTooClose"\)/.test(html) && !/your word|the word itself|gives the word/i.test(["imp.clueTooClose", "imp.clueWriteFirst", "imp.clueTooLong", "imp.clueDup"].map(k => text(k, "en")).join()));

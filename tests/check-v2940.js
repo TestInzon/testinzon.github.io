@@ -107,7 +107,7 @@ const lockCode = html.slice(html.indexOf("const IMP_KEY_STORE"), html.indexOf("f
   const glue = html.slice(html.indexOf("//__IMPOSTOR_PURE_END__")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   check("game lines are stored as keys, so each screen reads its own language", !/impChatPushEvent\(|impChatPush\([^)]*RRG\.t\(/.test(glue));
   check("no English sentence is written into the page by hand", !/(textContent|innerHTML|SetStatus\(|SetGameStatus\()[^;\n]*"[A-Z][a-z]+ [a-z]+ [a-z]+/.test(glue));
-  const evs = [...new Set([...glue.matchAll(/"(imp\.[A-Za-z0-9]+)"/g)].map(m => m[1]))], missing = evs.filter(k => !app.includes('"' + k + '":'));
+  const evs = [...new Set([...glue.matchAll(/"(imp\.[A-Za-z0-9]+)"/g)].map(m => m[1]))], missing = evs.filter(k => !["", "1", "None"].some(x => app.includes('"' + k + x + '":')));
   check("every text the page asks for exists" + (missing.length ? " — " + missing.join(", ") : ""), !missing.length);
   const koLatin = [...app.matchAll(/"(imp\.[A-Za-z0-9]+|nav\.impostor|page\.impostor)":\s*\{ en: "(?:[^"\\]|\\.)*", ko: "((?:[^"\\]|\\.)*)"/g)].filter(m => /Impostor/.test(m[2])).map(m => m[1]);
   check("Korean texts call the game 임포스터" + (koLatin.length ? " — " + koLatin.join(", ") : ""), !koLatin.length);

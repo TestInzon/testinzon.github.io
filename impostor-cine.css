@@ -28,7 +28,6 @@
   -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 52%); mask-image:radial-gradient(circle, #000 0%, transparent 52%);
   animation:cineTurn 70s linear infinite; }
 .cine.soft .cine-rays{ display:none; }
-.cine.sealed:not(.film){ background:#030814; animation:none; }
 @keyframes cineTurn{ to{ transform:rotate(360deg); } }
 .cine-flash{ position:absolute; inset:0; z-index:5; background:#FFF; opacity:0; pointer-events:none; }
 .cine-flash.on{ animation:cineFlash .36s ease-out; }
@@ -39,8 +38,9 @@
 @keyframes cineShake{ 0%,100%{ transform:none; } 15%{ transform:translate(-9px,5px); } 32%{ transform:translate(8px,-6px); } 50%{ transform:translate(-6px,-3px); } 68%{ transform:translate(5px,3px); } 85%{ transform:translate(-2px,1px); } }
 .cine-scene p{ margin:0; }
 .cine-kicker{ text-wrap:balance; font-size:.95rem; font-weight:600; color:#AFC6EA; animation:cineRise .5s cubic-bezier(.2,.8,.2,1) both; }
-.cine-line{ font-size:clamp(1.45rem, 5.6vw, 2.2rem); font-weight:800; line-height:1.2; letter-spacing:-.01em; min-height:1.2em; text-wrap:balance; }
+.cine-line{ font-size:clamp(1.45rem, 5.6vw, 2.2rem); font-weight:800; line-height:1.2; letter-spacing:-.01em; min-height:1.2em; text-wrap:balance; overflow-wrap:anywhere; }
 .cine-line.big{ font-size:clamp(2rem, 9vw, 3.6rem); }
+@media (max-width:339px){ .cine-line:not(.big){ font-size:1.32rem; } }   /* a name of twenty letters and its Korean ending stay on the smallest phone */
 .cine-line.hot{ color:#FFD24A; } .cine-line.good{ color:#7DE0B1; } .cine-line.cold{ color:#CFE2FF; }
 .cine-sub{ font-size:1.05rem; font-weight:500; color:#D5E1F5; min-height:1.5em; }
 .cine-sub.big{ font-size:clamp(1.9rem, 8.6vw, 3.4rem); font-weight:800; line-height:1.15; letter-spacing:-.01em; text-wrap:balance; color:#F4F7FC; animation:cinePop .5s cubic-bezier(.2,1.3,.4,1) both; } .cine-sub.hot{ color:#FFD24A; } .cine-sub.good{ color:#7DE0B1; }   /* which side won: the last thing said, and the largest */
@@ -104,7 +104,7 @@
 #stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
 #stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ order:5; }
 #stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impClueArea, #impChatInline){ order:3; }
-#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) :is(#impGhostBox, #impHushNote){ order:0; }
+#stageRoot:is([data-beat="vote"],[data-beat="steal"],[data-beat="results"]) #impGhostBox{ order:0; }
 #stageRoot[data-beat="results"] :is(#impCategoryLine, #impTopic, #impGrid, #impRevealBox){ display:none; }
 /* v2.130.0: ready, voted, the phrases, and who voted for whom */
 #impRoundPanel{ position:relative; }
@@ -153,7 +153,7 @@
 .cine-duel.two > span:last-child{ animation:cineFromRight .7s cubic-bezier(.2,1.2,.4,1) backwards; }
 @keyframes cineFromLeft{ from{ transform:translateX(-60vw) rotate(-14deg); } }
 @keyframes cineFromRight{ from{ transform:translateX(60vw) rotate(14deg); } }
-/* v2.133.0: the lobby's choices, the night, the clue being shown, out and silenced */
+/* v2.133.0: the lobby's choices, the night, the clue being shown, and out */
 .lv3-ic-moon{ --lv3-i:var(--tp-i-moon); } .lv3-ic-mask{ --lv3-i:var(--tp-i-mask); }
 .imp-set-need:not(.hidden){ display:block; margin-top:3px; font-weight:700; color:var(--ink); }
 #impCountNote:empty{ display:none; }
@@ -170,8 +170,6 @@
 .imp-before{ display:block; color:var(--ink-mid); font-size:.86rem; }
 .imp-ghost{ border:1px solid var(--border); border-radius:var(--radius-4); background:var(--inset); padding:12px 14px; margin:12px 0; }
 .imp-ghost.hidden{ display:none; } .imp-ghost p{ margin:4px 0; }
-.imp-hush{ font-weight:600; padding:9px 12px; border-radius:var(--radius-3); background:var(--inset); }
-.imp-hush.hidden{ display:none; }
 .chat-msg.chat-ghost{ font-style:italic; opacity:.85; }
 .cine-clear .avatar-img{ width:64%; height:auto; border-radius:50%; border:4px solid #FFF; }
 .imp-res-vote{ display:flex; align-items:center; gap:5px; font-size:.86rem; font-weight:500; color:var(--ink-mid); }
@@ -220,62 +218,11 @@
   .cine-scene:not(.is-title) > .cine-deal{ grid-column:1; grid-row:1 / span 4; margin:0; } .cine-scene:not(.is-title) > .cine-deal .cine-card{ --cw:min(32vw, 190px, 48vh); }
   .cine-scene:has(.cine-deal):not(.is-title) > :not(.cine-deal){ grid-column:2; margin:0; } .cine-scene:has(.cine-deal) .cine-under{ max-width:none; } .cine-scene:has(.cine-deal):not(.is-title) > .cine-line{ font-size:clamp(1.2rem, 3.6vw, 1.7rem); }
 }
-/* v2.471.0: silenced. (The owner, 26 Dec 2026: "make silenced have a more distinguished marking, dramatic".)
-   One mark wherever that player shows: night falls on the row and the portrait, the crossed speech bubble hangs over the
-   face (the one the 3D film hangs over their seat), and the word is stamped on in the games' letters. Midnight in light and
-   dark. It rests: only the morning's scene slams it down. Out has a mark of its own (below): gone for good, where this one is here and quiet. */
-:root{ --hush-sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 6 240 206'%3E%3Cg stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M62 14h132a46 46 0 0 1 46 46v48a46 46 0 0 1-46 46h-44l-38 46-14-46H62a46 46 0 0 1-46-46V60a46 46 0 0 1 46-46z' fill='%23FFFDF6' stroke='%23170F22' stroke-width='14'/%3E%3Cg fill='%23170F22'%3E%3Ccircle cx='78' cy='84' r='13'/%3E%3Ccircle cx='128' cy='84' r='13'/%3E%3Ccircle cx='178' cy='84' r='13'/%3E%3C/g%3E%3Cpath d='M54 134L202 34' stroke='%23170F22' stroke-width='38'/%3E%3Cpath d='M54 134L202 34' stroke='%23F2413B' stroke-width='22'/%3E%3C/g%3E%3C/svg%3E"); --hush-night:radial-gradient(circle at 88% -20%, rgba(150,186,255,.42) 0, rgba(150,186,255,0) 46%), linear-gradient(100deg, #1B3A7A 0%, #0D2150 48%, #070F2B 100%); }
-.hush-sign{ display:inline-block; flex:none; width:1.35em; height:1.16em; vertical-align:-.22em; margin-right:.3em; background:var(--hush-sign) center / contain no-repeat; }
-.hush-face{ position:relative; display:inline-block; flex:none; line-height:0; border-radius:50%; }
-.hush-face .avatar-img{ filter:grayscale(1) brightness(1.02) contrast(1.05); }
-.hush-face::after{ content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(180deg, rgba(34,72,168,.3), rgba(8,20,72,.62)); box-shadow:0 0 0 2px #9CC0FF; pointer-events:none; }
-.hush-face .hush-sign{ position:absolute; z-index:1; right:-16%; top:-14%; width:66%; height:57%; margin:0; }
-.hush-stamp{ display:inline-block; flex:none; font-family:var(--font-comic); font-style:normal; font-weight:400; font-size:1.45rem; line-height:1; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; color:#FFD24A;
-  padding:.16em .38em .12em; border:.11em solid currentColor; border-radius:.28em; transform:rotate(-5deg); text-shadow:.06em .07em 0 #02050E; box-shadow:.06em .07em 0 #02050E, inset .06em .07em 0 #02050E; }
-.is-hushed{ color:#F4F7FC; }
-/* the players' list */
-html body.game-page #mpPlayerList li.seat-card.is-hushed{ background:var(--hush-night); border-color:#02050E; }
-html body.game-page #mpPlayerList li.seat-card.is-hushed{ min-height:74px; box-sizing:border-box; display:flex; align-items:flex-start; }
-.seat-card.is-hushed .player-line{ position:relative; min-height:56px; align-items:center; } .seat-card.is-hushed .hush-face{ margin-right:7px; }
-.seat-card.is-hushed .lv-say{ color:#C9DAF7; } .seat-card.is-hushed .seat-main{ align-self:flex-start; } .seat-card.is-hushed .hush-stamp{ position:absolute; right:0; bottom:-3px; }   /* the name has its line to itself, however long */
-/* the clue board */
-html body.game-page #impClueList li.is-hushed{ background:var(--hush-night); border-color:#02050E; border-style:solid; color:#F4F7FC; }
-#impClueList li.is-hushed .hush-stamp{ font-size:1.05rem; margin-left:.7em; vertical-align:-.1em; }
-#impClueList li.is-hushed .imp-before{ color:#C9DAF7; }
-/* a vote tile */
-body.imp-page #stageMain .imp-vote-btn.is-hushed:not(.picked){ background:var(--hush-night); color:#F4F7FC; }
-.imp-vote-btn.is-hushed small{ color:#D5E1F5; }
-.imp-vote-btn .hush-stamp{ font-size:1.15rem; margin:6px 0 2px; }
-.imp-vote-who:has(.hush-stamp){ display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
-/* the faces in a row, the closed side panel */
-.imp-seat:has(.hush-face){ opacity:1; }
-.sd-strip-avatars .hush-face{ margin:0; }
-/* the line on the board: theirs, and everybody else's */
-#impHushNote:not(.hidden){ display:flex; align-items:center; gap:16px; padding:14px 16px; background:var(--hush-night); color:#F4F7FC; border:2px solid #02050E; line-height:1.4; }
-#impHushNote > .hush-face .avatar-img{ width:52px; height:52px; border-radius:50%; }
-#impHushNote > span:last-child{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:7px; text-wrap:balance; }
-#impHushNote:not(.mine){ padding:9px 14px; gap:14px; } #impHushNote:not(.mine) > .hush-face .avatar-img{ width:36px; height:36px; }
-#impHushNote.mine .hush-stamp{ font-size:1.9rem; margin:2px 0 4px; } #impHushNote.mine > .hush-face .avatar-img{ width:72px; height:72px; }
-/* the clue shown large, the chat, the results */
-.imp-spot .hush-stamp{ font-size:1.5rem; }
-.chat-msg.from-hushed > b:first-child::before{ content:""; display:inline-block; width:1.35em; height:1.16em; vertical-align:-.22em; margin-right:.25em; background:var(--hush-sign) center / contain no-repeat; }
-.chat-msg.chat-event.chat-hush{ position:relative; margin:6px 0; padding:9px 12px 9px 46px; border-radius:12px; background:var(--hush-night); color:#F4F7FC; font-style:normal; font-weight:600; text-align:left; }
-.chat-msg.chat-event.chat-hush::before{ content:""; position:absolute; left:11px; top:9px; width:26px; height:23px; margin:0; background:var(--hush-sign) center / contain no-repeat; }
-/* the morning's scene: the only time it moves */
-.cine-hush{ display:flex; flex-direction:column; align-items:center; } .cine-hush[hidden]{ display:none; }
-.cine-hush .hush-face{ margin-top:14px; } .cine-line .tp-nm, .cine-line .tp-nm > :first-child{ display:inline; white-space:normal; }
-.cine-hush .avatar-img{ width:clamp(120px, 38vw, 176px); height:auto; border-radius:50%; }
-.cine-hush .hush-face::after{ box-shadow:0 0 0 4px #9CC0FF, 0 0 60px rgba(120,166,255,.45); animation:cineFade .3s ease-out both; }
-.cine-hush .hush-sign{ animation:cinePop .42s cubic-bezier(.2,1.3,.4,1) .12s both; }
-.cine-hush .hush-stamp{ position:relative; z-index:2; font-size:clamp(3.2rem, 17vw, 6rem); margin-top:-.22em; background:rgba(4,9,28,.78); animation:hushSlam .28s cubic-bezier(.2,1.25,.35,1) both; }
-@keyframes hushSlam{ 0%{ transform:rotate(5deg) scale(3); opacity:0; } 55%{ transform:rotate(-6deg) scale(.93); opacity:1; } 100%{ transform:rotate(-5deg) scale(1); opacity:1; } }
-.cine.film .cine-hush{ margin-top:auto; } .cine.film .cine-hush .hush-stamp{ font-size:clamp(2.6rem, 13vmin, 5.2rem); } .cine.film .cine-hush .hush-face{ display:none; }   /* the picture shows them */
-.cine.film .cine-hush:not([hidden]) + .cine-sub{ margin-top:0; }
-@media (max-height:480px){ .cine-hush{ flex-direction:row; gap:18px; } .cine-hush .hush-face{ margin-top:0; } .cine-hush .avatar-img{ width:96px; } .cine-hush .hush-stamp{ font-size:3.4rem; margin-top:0; } }
-@media (prefers-reduced-motion:reduce){ .cine-hush .hush-sign, .cine-hush .hush-stamp, .cine-hush .hush-face::after{ animation:none; } }
-/* end silenced */
+/* a card with something new on it: the same dot for everybody */
+#impRevealBtn.has-news{ position:relative; } #impRevealBtn.has-news::after{ content:""; position:absolute; right:-4px; top:-4px; width:14px; height:14px; border-radius:50%; background:#FFD24A; border:2px solid #02050E; animation:cinePop .4s ease-out both; }
+.imp-res-part{ display:inline-block; padding:2px 8px; border-radius:999px; background:var(--inset); font-size:.78rem; font-weight:700; vertical-align:.1em; }
 /* v2.485.0: out. (The owner, 26 Dec 2026: "being out should also have a dramatic lead up, and end, and also should reflect in its
-   style in the ui".) The opposite of silenced, wherever that player shows: night, gold and a crossed bubble for a day; here an
+   style in the ui".) Wherever that player shows: an
    empty frame, an open door and OUT in red ink, for good, at the end of the list. The same whoever they were. */
 :root{ --out-sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M44 22h112v156H44z' fill='%23FFFDF6' stroke='%23FFFDF6' stroke-width='36'/%3E%3Cpath d='M44 22h112v156H44z' fill='%23FFD24A' stroke='%23170F22' stroke-width='16'/%3E%3Cpath d='M44 22l66 24v148l-66-16z' fill='%23F2413B' stroke='%23170F22' stroke-width='16'/%3E%3C/g%3E%3Ccircle cx='92' cy='122' r='9' fill='%23170F22'/%3E%3C/svg%3E"); --out-ink:#FF8A7D; --out-line:#8494AA; --out-paper:repeating-linear-gradient(135deg, rgba(150,166,190,.1) 0 7px, rgba(150,166,190,0) 7px 15px), #10151C; --out-text:#AEBACA; }   /* the page is a night in both themes */
 .out-sign{ display:inline-block; flex:none; width:1.3em; height:1.3em; vertical-align:-.3em; margin-right:.3em; background:var(--out-sign) center / contain no-repeat; }
@@ -432,3 +379,4 @@ html body.imp-page.game-page #mpPlayerList .imp-mark-btn:focus-visible{ outline:
 .player-menu.is-marks button{ display:flex; align-items:center; gap:10px; min-height:44px; } .player-menu.is-marks .imp-mark{ position:static; width:26px; height:26px; font-size:16px; }
 .player-menu.is-marks button[aria-checked="true"]{ background:var(--inset); font-weight:700; } .player-menu.is-marks button[aria-checked="true"]::after{ content:"\2713"; margin-left:auto; }
 .imp-mark-word{ font-size:.92rem; } .imp-mark-only{ margin:4px 10px 6px; font-size:.82rem; color:var(--ink-mid); }
+@media (max-width:359px) and (max-height:600px){ .cine-under .imp-card-goal{ display:none; } }   /* the smallest phones, a tip open: how a side wins stands on the card on the board too */

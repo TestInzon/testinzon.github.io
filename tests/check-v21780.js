@@ -17,6 +17,6 @@ check("the words written in the pages are the same as the ones in the list", htm
 check("each achievement's how-to reads the same in its two places", (app.match(/\{ id: "imp_\w+",[^\n]*?howto: "[^"]*"/g) || []).every(r => line("ach." + r.match(/imp_\w+/)[0] + ".howto")[0] === r.match(/howto: "([^"]*)"/)[1]));
 const two = vm.runInNewContext("(" + rounds.match(/function impTwoHidden[^\n]*/)[0] + ")");
 check("in a round the number is the one everybody can see", !two({}) && !two({ count: 1 }) && two({ count: 2 }) && two({ count: 2, out: { a: { role: "innocent" } } }) && !two({ count: 2, out: { a: { role: "impostor" } } }));
-check("the vote's question and the night's line follow it", line("imp.voteH2")[0] === "Who are the two impostors?" && line("imp.nightWatchOne")[0] === "The impostor is choosing." && (html + read("impostor-cine.js")).split(/impTwoHidden\(imp\) \? "imp\.(?:voteH2" : "imp\.voteH"|nightWatch" : "imp\.nightWatchOne")/).length === 4);
+check("the vote's question follows it", line("imp.voteH2")[0] === "Who are the two impostors?" && (html + read("impostor-cine.js")).split(/impTwoHidden\(imp\) \? "imp\.voteH2" : "imp\.voteH"/).length === 3);
 console.log("check-v21780: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

@@ -86,14 +86,15 @@
      Nobody can tell yet. Then it opens on somebody's place: empty, or safe, with the Guardian's lantern over it. */
   const SHUT = 3900, HIT = 5400;
   function morning(room, d, done){
-    if (d.kind === "quiet"){ C.kit.title(["imp.cineDawnQuiet"], ["imp.cineDawnQuietSub"], "reveal", undefined, undefined, done); if (!K.dry()) impMoment("morning-quiet", { first: !!d.first }); return; }
-    const who = { name: name(room, d.pid) }, saved = d.kind === "saved", line = [saved ? "imp.scSaved" : "imp.scTaken", who], sub = [saved ? "imp.scSavedSub" : "imp.scTakenSub"], left = ["imp.scNote", who];
+    if (d.kind === "quiet"){ C.kit.title(["imp.cineDawnQuiet"], [d.first ? "imp.cineDawnFirstSub" : "imp.cineDawnQuietSub"], "reveal", undefined, undefined, done); if (!K.dry()) impMoment("morning-quiet", { first: !!d.first }); return; }
+    const who = { name: name(room, d.pid) }, saved = d.kind === "saved", line = [saved ? "imp.scSaved" : "imp.scTaken", who], sub = [saved ? "imp.scSavedSub" : "imp.scTakenSub"], left = ["imp.scNote", who], longest = saved ? sub : ["imp.cineOutYou"];   // whoever was taken reads a line of their own: every page takes the time for the longer one
     let at = HIT; const steps = [
       { at: 0, fn: function(){ impMoment("dawn", { pid: d.pid, kind: d.kind, note: d.note ? 1 : 0, hit: HIT }); K.sfx("hush"); impRestTaps(HIT); } },
       { at: SHUT, fn: function(){ K.root().classList.add("sc-shut"); } }, { at: SHUT + 350, fn: function(){ K.sfx("heart"); } }, { at: SHUT + 1050, fn: function(){ K.sfx("heart"); } },
-      { at: HIT, turn: true, words: [line, sub], fn: function(){
+      { at: HIT, turn: true, words: [line, longest], fn: function(){
         K.root().classList.remove("sc-shut", "sc-early"); K.root().classList.add(saved ? "sc-safe" : "sc-missing"); K.sfx(saved ? "reveal" : "sus");
-        K.say("cine-line", t(line[0], line[1]), saved ? "good" : "hot"); K.say("cine-sub", t(sub[0])); impMoment(saved ? "morning-saved" : "morning-taken", { pid: d.pid });
+        if (!saved){ const f = K.part("sc-face"); if (f && f.insertAdjacentHTML) f.insertAdjacentHTML("beforeend", impOutStamp()); }   // the mark they carry from now on; with the film their empty place says it
+        K.say("cine-line", t(line[0], line[1]), saved ? "good" : "hot"); K.say("cine-sub", t(!saved && d.pid === impState.playerId ? "imp.cineOutYou" : sub[0])); impMoment(saved ? "morning-saved" : "morning-taken", { pid: d.pid });
       } }];
     at += saved ? 4200 : d.note ? 2600 : 3400;
     if (d.note && !saved){

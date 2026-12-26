@@ -1,7 +1,7 @@
 /* check-v24660.js: people play Impostor in one room, so no sound may tell who the impostor is
    (the owner, 26 Dec 2026). tests/heard.mjs listens to whole rounds from two seats; this one
    needs no browser and holds the three places where a sound told something:
-   the other impostor's tile at night, a clue that is turned down, the last note of a round. */
+   a tile at night, a clue that is turned down, the last note of a round. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 let bad = 0, n = 0; const check = (t, ok, x) => { n++; if (!ok) bad++; console.log((ok ? "PASS " : "FAIL ") + t + (ok || x === undefined ? "" : "  " + JSON.stringify(x).slice(0, 400))); };
@@ -19,10 +19,10 @@ const all = []; for (const x of "abc") for (const y of "abc") for (const z of "a
 const odd = all.filter(l => new Set([{ role: "faithful", word: "Ark" }, { role: "impostor", partners: ["b"] }, { role: "impostor", partners: ["c"] }, { role: "locked" }].map(k => night(k, l).heard)).size > 1);
 check(`the night: ${all.length} ways to press four times, each sounds the same whoever presses`, all.length === 81 && !odd.length, odd.slice(0, 3));
 check("a new tile answers, the same tile again doesn't", night({ role: "faithful" }, ["a", "a", "b", "a"]).heard === "ready - ready ready", night({ role: "faithful" }, ["a", "a", "b", "a"]));
-check("the other impostor is still never picked", all.every(l => night({ role: "impostor", partners: ["b"] }, l).pick !== "b"));
+check("the last tile pressed is the pick, for everybody", all.every(l => night({ role: "impostor", partners: ["b"] }, l).pick === l[3] && night({ role: "faithful" }, l).pick === l[3]));
 const show = fn(html, "impRenderNight");
-check("the tile that lights up is the one that was pressed, on every page", /const pick = \[impState\.nightTap, impState\.nightPick\]/.test(show));
-check("what the other impostor does stands in the small line alone, and the ticks are everybody's", /impPaint\("impNightState", imp\.quiet \? "" : /.test(show) && /const about = !mate/.test(show) && (show.match(/\babout\b/g) || []).length === 2);
+check("the tile that lights up is the one that was pressed, on every page", /b\.classList\.toggle\("picked", is\)/.test(show) && !/partners|mate/.test(show));
+check("nobody in the round is told who has picked, or that somebody has", /impPaint\("impNightState", imp\.quiet \|\| !watching \? "" : /.test(show) && !/imp\.night\b[^F]/.test(show));
 
 const clue = fn(rounds, "impSubmitClue");
 check("a clue that is turned down makes no sound, whatever is wrong with it", !/sfx\(/.test(clue) && /impClueErrText\(err\)/.test(clue));

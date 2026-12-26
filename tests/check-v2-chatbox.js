@@ -7,10 +7,10 @@ const hides = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(m => /display:\s
 check("no style hides the typing row, Send or the resting chat", !hides.length, hides);
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b)), S = "const IMP_CHAT_QUIET", src = cut(S, "function impChatSay(key)");
 check("one place says who can write, and no moment is quiet (the owner: \"Can chat in all of those\")", (html.match(/IMP_CHAT_QUIET/g) || []).length === 4 && /const IMP_CHAT_QUIET = \{\};/.test(html));
-const F = new Function("impState", "impIsOut", "impGhostTalks", "impSilenced", "impByWhom", src + "; return { open: impChatOpen, rests: impChatRests };"), at = o => F({ playerId: "me" }, () => !!o.out, () => !!o.ghost, () => !!o.hush, (i, a, b) => i.count === 1 ? b : a);
+const F = new Function("impState", "impIsOut", "impGhostTalks", "impByWhom", src + "; return { open: impChatOpen, rests: impChatRests };"), at = o => F({ playerId: "me" }, () => !!o.out, () => !!o.ghost, (i, a, b) => i.count === 1 ? b : a);
 const T = k => (new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)"').exec(app) || []).slice(1);
-for (const phase of ["night", "reveal", "clues", "debate", "vote", "steal", "results"]) for (const [who, o] of [["a player", {}], ["the silenced one", { hush: 1 }], ["just out", { out: 1 }], ["out, their chat ready", { out: 1, ghost: 1 }]]){
-  const g = at(o), open = g.open({}, { phase, count: 2 }, false), want = phase === "results" || !!o.ghost || !o.hush && !o.out; check(`${phase}, ${who}: ${want ? "can write" : "the box rests"}`, open === want);
+for (const phase of ["night", "reveal", "clues", "debate", "vote", "steal", "results"]) for (const [who, o] of [["a player", {}], ["just out", { out: 1 }], ["out, their chat ready", { out: 1, ghost: 1 }]]){
+  const g = at(o), open = g.open({}, { phase, count: 2 }, false), want = phase === "results" || !!o.ghost || !o.out; check(`${phase}, ${who}: ${want ? "can write" : "the box rests"}`, open === want);
   if (!open){ const [a, b] = g.rests({}, { phase, count: 2 }); check(`${phase}, ${who}: the box says so in a few words and gives the reason, English and Korean`, T(a).length === 2 && T(a)[0].length <= 30 && T(b).length === 2, [a, b]); } }
 { // the words on the board: all or none, so a refusal tells an impostor nothing
   const vm = require("vm"), ctx = { console, Math, window: {} }; vm.createContext(ctx); vm.runInContext(read("impostor-bank.js") + "\n;this.BANK = window.IMPOSTOR_BANK;", ctx);

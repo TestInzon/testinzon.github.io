@@ -47,13 +47,13 @@ function stage(lang, opt){
     impReducedMotion: () => !!opt.still, impIsDesktop: () => false, impNowMs: () => clock, impServerNow: () => clock, impRestTaps: ms => { ctx.rested = ms; }, musicPrefMuted: () => !!opt.muted, musicPrefEnabled: () => true, musicPrefVolume: () => .5,
     impSeatedIds: r => Object.keys(r.players), encodeURIComponent, botWords: s => ctx.escapeHTML(s), isBotSeat: () => false, impNameHTML: (r, pid) => ctx.escapeHTML(ctx.impPlayerName(r, pid)),
     impPlayerName: (r, pid) => (r.players[pid] || {}).name || "?", impWordLabel: w => w, impKo: () => lang === "ko", IMP_HANGUL: /[\uAC00-\uD7A3]/, IMP_CARD_LONG: { en: 100, ko: 88 }, impWordSize: () => "", impCategoryLabel: i => "CAT", impWatching: (r, pid) => !!opt.watching,
-    impGone: s => s, impOutStamp: () => "OUT", impHushed: s => s, impHushStamp: () => "HUSH",
+    impGone: s => s, impOutStamp: () => "OUT", 
     impState: { code: "ABC", playerId: "me", room: null, myReveal: null },
-    impMoment: n => moments.push(n), impWinners: r => r.voided || !r.impostorId ? "" : r.caught && !r.stealSuccess ? "civilians" : "impostors", impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impHushes: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, IMP_SILENCE_MIN: 5, IMP_DAYS: 4
+    impMoment: n => moments.push(n), impWinners: r => r.voided || !r.impostorId ? "" : r.caught && !r.stealSuccess ? "civilians" : "impostors", impCinematic: r => ((r || {}).imp || {}).cinematic !== false, impCanWrite: () => false, impTwoHidden: i => (i || {}).count > 1, impLong: i => ((i || {}).days || 1) > 1, impByWhom: (i, a, b) => (i || {}).count > 1 ? a : b, impPartsOf: r => ({ guardian: ((r.imp || {}).size || 0) >= 4, watchman: ((r.imp || {}).size || 0) >= 7 }), impNightCalls: () => [], impNightQuietSay: () => "QUIET", IMP_GUARD_MIN: 4, IMP_DAYS: 5
   });
   vm.runInContext(["impImpostorIds", "impWide", "impCardHTML", "impCardGoal", "impCardText"].map(n => html.slice(html.indexOf("function " + n + "("), html.indexOf("\n}", html.indexOf("function " + n + "(")) + 2).replace(/^(function impImpostorIds.*)[\s\S]*$/, "$1")).join("\n"), ctx);
   ctx.window.TPSfx = { play: (n) => { sounds.push({ at: clock, n }); } };
-  vm.runInContext(code, ctx);
+  vm.runInContext(code, ctx); { const was = ctx.document.addEventListener; ctx.document.addEventListener = () => {}; vm.runInContext(read("impostor-scenes.js"), ctx); ctx.document.addEventListener = was; ctx.ImpScenes = ctx.window.ImpScenes; }   // the mornings are played there
   const cine = ctx.window.ImpCine;
   return { ctx, cine, moments, log, sounds, handlers, els, get root(){ return body[0]; }, get clock(){ return clock; },
     draw(room){ ctx.impState.room = room; cine.sync(room); },
@@ -158,6 +158,6 @@ check("animations move transform and opacity only", moved.length > 20 && moved.e
 check("reduced motion switches every one off", /\.cine\.still, \.cine\.still \*, \.cine\.still::after\{ animation:none !important; transition:none !important; \}/.test(css));
 check("a film catches taps, a title doesn't", /\.cine\.soft\{[^}]*pointer-events:none/.test(css) && !/\.cine\.solid\{[^}]*pointer-events:none/.test(css));
 check("the page loads both files with its version", /impostor-cine\.css\?v=[\d.]+"/.test(html) && /impostor-cine\.js\?v=[\d.]+"/.test(html));
-check("the first night, or the first clue, gets its time back after the deal", /impDayOpen\(updates, room, IMP_DEAL_MS, seated\.length\)/.test(html));
+check("the first night, or the first clue, gets its time back after the deal", /impDayOpen\(updates, room, IMP_DEAL_MS, seated\.length, 1\)/.test(html));
 console.log("check-v21000: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

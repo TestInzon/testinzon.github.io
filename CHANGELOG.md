@@ -14,6 +14,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.552.0] — 27 December 2026 AEDT — The night takes somebody out, and a Guardian can save them
+
+### The owner: "Saving someone from being out is much more dramatic", "Silencing can we remove? And add a new role guardian", "Yes, add the Watchman"
+- **Silencing is gone**: marks, stamps, texts, narrator, handbook, tips, the bots' turn at it.
+- **The night**: from the second night on the impostors choose one player, who is out in the morning. The first night is safe for all.
+- **Guardian** (from 4 players): a civilian who protects one player each night, themselves and the same one as often as they like. If the
+  impostors chose the same player, everybody reads who was saved, never by whom.
+- **Watchman** (from 7 players): a civilian who watches one player each night, from the first on. In the morning their card, and only theirs,
+  says whether that player is an impostor. They read it also when they were taken that night.
+- **Two impostors who differ**: one of the two choices is drawn; a person's goes before a bot's.
+- **Votes**: up to five with two impostors, two with one (it was four and one).
+- **Fast mode** has no nights, so neither role. The lobby says who plays with this many.
+
+### "No one is meant to know who is the guardian while they're having their time to choose"
+- Everybody taps one player, at the same time, for as long: 15 seconds, 20 with a Watchman. Nothing says who has chosen, and a night never ends early.
+- A tap writes nothing. Every page sends one locked box of one size on the same beats, chosen or not, and only the host's page can open it.
+- In the morning everybody is sent a locked line of one size at the same moment. Only the Watchman's says something.
+- Bots play all four parts. Their choices are never written to the room.
+
+### The narrator
+- 25 moments, three or four versions each, in English and Korean, for the new nights and mornings. Nine older lines were read again.
+
+- **Why these sizes:** simulated rounds with eight kinds of players and bots. With 4 a Guardian brings the civilians from 57 to 62 wins in
+  100 to 45 to 55. With 7 the Guardian alone gives 34 to 50, with a Watchman 51 to 61. No real groups yet.
+- **Checks:** tests/check-v2-night.js (new, in place of check-v2-silenced.js) plays 6,000 nights; tests/hidden.mjs and tests/heard.mjs compare
+  four parts now, tests/words.mjs has the new mornings.
+- **The mornings** play as the scenes filmed in v2.543.0 (impostor-scenes.js): one opening for both, so nobody can tell taken from saved before
+  the picture opens. Without 3D the empty place carries the OUT mark.
+- No Firebase change.
+
 ## 🐨 [2.551.0] — 2026-12-27 AEDT — Your character in 3D when you choose it: turn it, zoom to its eyes
 
 - **Asked by:** the owner, 26 Dec 2026: "Better use your 3d models instead so

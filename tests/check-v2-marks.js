@@ -49,18 +49,17 @@ for (const [who, rev, words] of [["a civilian", { round: 1, role: "faithful", wo
   S.impState.myReveal = rev; const w = S.impMarkWords(R()); check("the words for " + who, w.eye + " " + w.shield === words, w); }
 check("the sign and what a screen reader says of it know no role", !/myReveal|role ===|partners/.test(fn(rounds, "impSignHTML") + fn(rounds, "impMarkHTML") + fn(rounds, "impMarkSet")) && ["imp.signEye", "imp.signShield", "imp.markWho", "imp.markTip", "imp.markOnly"].every(k => line(k).every(s => s && !/impostor|suspic|innocent|target|임포스터|의심|결백|표적|눈치/i.test(s))));
 check("by day the night's pick stands on the card alone", /impCardNote\(room\)/.test(fn(html, "impRenderReveal")) && !/\.day\b/.test(fn(rounds, "impMarkHTML")) && !/marks\[/.test(fn(rounds, "impNightPick")));
-check("an impostor who pressed only the other one shows a tick like everybody, and silences nobody", /to: impState\.nightMate \? me : pid/.test(fn(rounds, "impNightPick")) && /v\.to !== pid/.test(fn(rounds, "impNightPicks")));
 
 // 4. What was right, told at the results.
-const end = o => R(Object.assign({ phase: "results", votes: { a: "me", b: "c" }, past: { 1: { votes: { d: "me" } } }, out: { c: { day: 1, role: "innocent" } }, result: { accusedId: "a" } }, o));
-S.impState.notes = { key: "ABC:1", marks: { a: "eye", b: "shield", c: "eye", d: "shield" }, day: { 1: "a", 2: "b" }, hushed: { 1: "d" } };
+const end = o => R(Object.assign({ phase: "results", votes: { a: "me", b: "c" }, past: { 1: { votes: { d: "me" } } }, out: { c: { day: 1, role: "innocent" }, d: { day: 1, role: "innocent", night: true } }, result: { accusedId: "a" } }, o));
+S.impState.notes = { key: "ABC:1", marks: { a: "eye", b: "shield", c: "eye", d: "shield" }, day: { 1: "a", 2: "b" } };
 let q = S.impMarksRight(end(), ["a", "d"]); check("a civilian: an eye on an impostor, a shield on anybody else, and the nights", q.right === 2 && q.total === 4 && q.nights === 2 && q.nightsRight === 1, q);
-S.impState.notes = { key: "ABC:1", marks: { a: "shield", b: "shield", c: "eye", d: "eye" }, day: { 1: "d" }, hushed: { 1: "d" } };
-q = S.impMarksRight(end(), ["me", "x"]); check("an impostor: a target who is out or was silenced, somebody onto them who voted for them, and no guesses at night", q.right === 3 && q.total === 4 && q.nights === 0, q);
+S.impState.notes = { key: "ABC:1", marks: { a: "shield", b: "shield", c: "eye", d: "eye" }, day: { 1: "d" } };
+q = S.impMarksRight(end(), ["me", "x"]); check("an impostor: a target who is out, somebody onto them who voted for them, and no guesses at night", q.right === 3 && q.total === 4 && q.nights === 0, q);
 
 // 5. Found, and in both languages.
-check("every text in both languages", ["impsForNow", "countPeople", "nightNoted", "pickedMark", "cardPick", "cardPickNone", "marksRight", "nightsRight", "markSuspicious", "markInnocent", "markTarget", "markOnto", "markOnly", "markTip", "markWho", "signEye", "signShield"].every(k => line("imp." + k)[0] && /[가-힣]/.test(line("imp." + k)[1])));
+check("every text in both languages", ["impsForNow", "countPeople", "cardNightThought", "cardNightNone", "marksRight", "nightsRight", "markSuspicious", "markInnocent", "markTarget", "markOnto", "markOnly", "markTip", "markWho", "signEye", "signShield"].every(k => line("imp." + k)[0] && /[가-힣]/.test(line("imp." + k)[1])));
 check("a line says how, until the first mark; the tips and the handbook too", /imp\.markTip/.test(fn(html, "impRenderPlayers")) && /impostorMark: \["/.test(read("tips.js")) && /Private marks/.test(book));
 check("it can be reached and left by keyboard", /class="imp-mark-btn"/.test(html) && /"Escape"/.test(html.slice(html.indexOf('$("impPlayerMenu").addEventListener("keydown"'))) && /\.imp-mark-btn:focus-visible/.test(css));
-check("the mark has a corner of its own", /\.imp-mark\{[^}]*left:-7px; top:-7px/.test(css) && /\.imp-seat-tick\{ position:absolute; right:-5px; bottom:-4px/.test(css) && /\.hush-face \.hush-sign\{[^}]*right:-16%; top:-14%/.test(css));
+check("the mark has a corner of its own", /\.imp-mark\{[^}]*left:-7px; top:-7px/.test(css) && /\.imp-seat-tick\{ position:absolute; right:-5px; bottom:-4px/.test(css));
 console.log("check-v2-marks: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

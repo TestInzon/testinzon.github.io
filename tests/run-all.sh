@@ -59,7 +59,7 @@ wait
 # nothing has a side one sees through, and every foot stands on what lies there
 ( one node tests/holes.mjs; one node tests/feet.mjs ) &
 # every 3D picture has the shape of the box it stands in, through a whole round
-( one node tests/shape.mjs; one node tests/places.mjs; one node tests/comings.mjs; one node tests/goes.mjs; one node tests/words.mjs ) &   # and the place one votes for runs, however the votes go; whoever comes or is removed, the lobby keeps all its parts
+( one node tests/shape.mjs; one node tests/places.mjs; one node tests/comings.mjs; one node tests/goes.mjs; one node tests/words.mjs; one node tests/people.mjs ) &   # and the place one votes for runs, however the votes go; whoever comes or is removed, the lobby keeps all its parts
 wait
 # every page uses the whole window, and the garage is in view the whole time, whoever stands in it clear of the panel
 ( one node tests/whole-screen.mjs ) &

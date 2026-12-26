@@ -28,7 +28,7 @@ html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.ro
 #impRoundArea:not(.hidden), .i3 #stageRoot[data-beat="debate"] #impRoundArea:not(.hidden){ display:flex; flex-direction:column; }
 #impRoundArea > *{ order:4; }
 #impRoundArea > .imp-head{ order:0; }
-#stageRoot #impRoundArea > :is(#impGhostBox, #impHushNote){ order:1; }
+#stageRoot #impRoundArea > #impGhostBox{ order:1; }
 #stageRoot #impRoundArea > :is(#impNightArea, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea){ order:3; }
 #stageRoot[data-beat="debate"] #impRoundArea > #impClueArea{ order:2; }
 #stageRoot #impRoundArea > #impBoard{ order:6; }
@@ -75,9 +75,6 @@ body.imp-page #stageMain #impClueRow :is(input, button){ height:auto; min-height
 .imp-clue-list .avatar-img{ grid-row:1 / span 2; width:42px; height:42px; border-radius:50%; }
 .imp-cl-who{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; min-width:0; font-size:.86rem; line-height:1.25; color:var(--ink-mid); }
 .imp-cl-who b{ font-weight:600; min-width:0; overflow-wrap:anywhere; }
-/* who is silenced: their own mark (impostor-cine.css), in the size of a tile */
-.imp-clue-list .hush-face{ grid-row:1 / span 2; }
-#stageRoot #impClueList li.is-hushed .hush-stamp{ font-size:.92rem; margin:1px 0 2px; vertical-align:0; } #impClueList li.is-hushed .imp-cl-who{ color:#D5E1F5; }
 .imp-cl-text{ grid-column:2; font-size:1.12rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
 .imp-pending .imp-cl-text{ font-weight:500; color:var(--ink-light); }
 .imp-clue-list .imp-before{ grid-column:2; color:var(--ink-light); }
@@ -133,7 +130,6 @@ html body.imp-page.gs.game-page #stageMain #impVoteList.is-cast .imp-vote-btn{ p
 #impNextNote:empty{ display:none; }
 
 /* ── said only where it's news ── */
-.imp-hush{ border-radius:14px; } #stageRoot #impHushNote:not(.hidden){ margin:0 0 24px; } #stageRoot:not([data-beat="clues"]) #impHushNote:not(.mine){ display:none; }   /* from the clues on it stands on their tile */
 .chat-wrap.in-play .chat-told{ display:none; }
 /* The chat box keeps its place in every moment of a round (the owner, 26 Dec 2026: "the lobby chat disappeared", "keep the chatbox at
    all times"). While nobody can write, a button lies over it that says when it opens again; a press says why. Never hide .chat-row. */
@@ -163,8 +159,7 @@ html body.imp-page.gs.game-page #stageMain .imp-round-leave #impRoundLeaveBtn, h
 /* the panel has one height all round, so nothing jumps when a moment changes; ten names scroll, and the messages keep their room */
 #stageRoot[data-stage="round"][data-rail="open"] #impRail{ height:calc(100dvh - 100px - var(--tt-room, 0px)); }
 #impRail .chat-box{ min-height:clamp(60px, 100dvh - 31rem, 210px); } #impRail .chat-wrap:has(.imp-quick:not([hidden])) .chat-box{ min-height:clamp(60px, 100dvh - 38rem, 210px); } #impRail .chat-wrap:has(.imp-quick:not([hidden]) .imp-quick-ask) .chat-box{ min-height:60px; }
-body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card.is-hushed{ border:0; }
-body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-hushed, .is-out){ border:0; background:var(--gs-tile, var(--inset)); }
+body.imp-page.game-page :is(.sd-rail-players, #impSheetPlayersSlot) #mpPlayerList li.seat-card:not(.is-out){ border:0; background:var(--gs-tile, var(--inset)); }
 #impNightState{ margin:8px 0 22px; }
 
 /* ═══ THE LOBBY (v2.487.0): who is here, where, which words. The rest behind one line. ═══ */
@@ -201,8 +196,7 @@ body.imp-page #impNameRow{ margin-bottom:22px; } #impNameNote{ margin:8px 0 0; }
    - a low, wide window (a laptop, an open Fold, a phone on its side): the picture on the left, what's asked on the right.
    tests/still-round.mjs measures it and fails when the page moves without a hand. */
 #stageRoot[data-beat="clues"] #impRoundArea > #impClueArea{ order:1; margin-bottom:14px; } #stageRoot[data-beat="clues"] #impRoundArea > #impRevealBox{ order:2; }
-#stageRoot[data-beat="clues"] #impRoundArea > #impHushNote{ order:3; } #stageRoot[data-beat="clues"] #impRoundArea > #impBoard{ order:4; margin-top:4px; }
-#stageRoot[data-beat="clues"] #impHushNote:not(.hidden){ margin:0 0 14px; }
+#stageRoot[data-beat="clues"] #impRoundArea > #impBoard{ order:4; margin-top:4px; }
 #stageRoot[data-beat="debate"] #impRoundArea > #impDebateArea{ order:1; margin-bottom:14px; } #stageRoot[data-beat="debate"] #impReadyNote{ margin:6px 0 0; }   /* "Ready to vote" is seen from the start, the clues under it */
 #stageRoot[data-beat="steal"] #impRoundArea > #impStealArea{ order:1; margin-bottom:14px; }
 #stageRoot #impRoundPanel #imp3d{ position:sticky; top:var(--tt-foot, 66px); z-index:3; }
@@ -212,7 +206,8 @@ body.imp-page #impNameRow{ margin-bottom:22px; } #impNameNote{ margin:8px 0 0; }
   #stageRoot[data-stage="round"]:is([data-beat="night"], [data-beat="clues"], [data-beat="vote"], [data-beat="steal"]) .i3-win{ height:clamp(108px, 24vh, 260px); height:clamp(108px, 24svh, 260px); }
   #stageRoot[data-stage="round"][data-beat="reveal"] .i3-win{ height:clamp(150px, 40vh, 400px); height:clamp(150px, 40svh, 400px); }
 }
-@media (max-width:699px) and (max-height:500px){ #stageRoot[data-stage="round"]:is([data-beat="night"], [data-beat="clues"], [data-beat="vote"], [data-beat="steal"], [data-beat="debate"]) .i3-win{ height:84px; } }
+@media (max-width:699px) and (max-height:500px){ #stageRoot[data-stage="round"]:is([data-beat="night"], [data-beat="clues"], [data-beat="vote"], [data-beat="steal"], [data-beat="debate"]) .i3-win{ height:72px; }
+  #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head .imp-phase b{ font-size:1.15rem; } }
 @media (max-width:699px){
   #stageRoot[data-stage="round"]:not([data-beat="results"]) #impRoundPanel > #imp3d{ margin-bottom:10px; }
   #stageRoot[data-stage="round"]:not([data-beat="results"]) .imp-head{ margin:0 0 8px; }

@@ -8,7 +8,7 @@
    how it is shown. The page calls ImpCine.sync(room) after every draw,
    and this file compares it with the last one:
      a round starts   → the deal: your card, face down, tap to turn it
-     night, morning   → a title card, and in the morning who was silenced
+     night, morning   → a title card, and in the morning who was taken out, or saved
      a clue is shown  → its sound (the page itself draws it large)
      someone is out   → the count, then who they were, and the round goes on
      debate, vote     → a title card that never takes a tap
@@ -41,7 +41,7 @@
   let loadedSounds = false;
   // The stamped words are there at the hit: their letters are fetched before the first one falls.
   function warmStamps(){
-    try { document.fonts.load("40px " + getComputedStyle(document.documentElement).getPropertyValue("--font-comic"), t("imp.outTag") + t("imp.silencedTag") + "OUTSILENCED").catch(function(){}); } catch(e){}
+    try { document.fonts.load("40px " + getComputedStyle(document.documentElement).getPropertyValue("--font-comic"), t("imp.outTag") + "OUT").catch(function(){}); } catch(e){}
   }
   function sfx(name, opts){
     const S = window.TPSfx, c = CLIPS[name]; if (!S) return;
@@ -313,32 +313,17 @@
     play(s);
   }
 
-  // ── 2a. Morning: who was silenced (v2.471.0) ──
-  // Nothing says who until the film's camera is on them (impostor-3d/film.js hangs its bubble up
-  // 2.1 s in); then the night falls on their face and the word comes down like a stamp. One sound,
-  // on that beat, on every device. The same for every role: an impostor is never the one.
-  const DAWN_ASKS = [["imp.cineDawnComes"], ["imp.cineDawnMissing"]];
-  function dawnHit(){ return Math.max(2100, needs(DAWN_ASKS)); }   // the film is told too: it hangs up its bubble on the same beat
-  function dawn(room, pid){
-    const DAWN_HIT = dawnHit(), who2 = [impByWhom(room.imp, "imp.cineDawnWho", "imp.cineDawnWhoOne"), { name: impPlayerName(room, pid) }];
-    if (!dry) impRestTaps(DAWN_HIT + needs([who2, ["imp.cineDawnSub"]]) - 100);
-    play({
-      soft: true, tone: "sealed", words: DAWN_ASKS, done: function(){ if (impCanWrite(impState.room)) yourTurn(0); },   // the board underneath already knows who: nothing shines through before the hit
-      html: '<p class="cine-line big cine-in">' + esc(t("imp.cineDawnComes")) + '</p><div class="cine-hush" hidden>' + impHushed(avatarHTML((room.players || {})[pid] || {})) + impHushStamp() + '</div><p class="cine-sub cine-in">' + esc(t("imp.cineDawnMissing")) + "</p>",
-      steps: [
-        { at: DAWN_HIT, key: true, turn: true, words: [who2, ["imp.cineDawnSub"]], fn: function(){
-          root.classList.remove("sealed");
-          const who = part("cine-line"); who.innerHTML = botWords(t(who2[0], who2[1])); who.classList.remove("big"); part("cine-hush").hidden = false;
-          sfx("sus"); again(sceneEl(), "shake"); say("cine-sub", t("imp.cineDawnSub"));
-        } },
-        { at: DAWN_HIT + 1900, key: true, fn: function(){ close(); } }
-      ]
-    });
+  // ── 2a. Morning: taken, saved or a peaceful night (impostor-scenes.js) ──
+  // One opening for both: nobody can tell which it is, or who, before the picture opens. The same for every role, and
+  // never who the Guardian is.
+  function morning(room, imp, done){
+    const pid = imp.taken || imp.saved;
+    ImpScenes.morning(room, { pid: pid, kind: imp.taken ? "taken" : pid ? "saved" : "quiet", first: (imp.day || 1) === 1 }, done);
   }
 
   // ── 3. The count: who voted for whom, one face at a time ──
   function tally(room){
-    const imp = room.imp || {}, votes = imp.votes || {}, seats = impSeatedIds(room), by = {}, owed = seats.filter(function(v){ return votes[v] || !(((imp.out || {})[v] || {}).day < (imp.day || 1) || imp.silenced === v); }).length;
+    const imp = room.imp || {}, votes = imp.votes || {}, seats = impSeatedIds(room), by = {}, owed = seats.filter(function(v){ return votes[v] || !(((imp.out || {})[v] || {}).day < (imp.day || 1) || ((imp.out || {})[v] || {}).night);  }).length;
     seats.forEach(function(v){ if (votes[v]) (by[votes[v]] = by[votes[v]] || []).push(v); });
     const rows = Object.keys(by).sort(function(a, b){ return by[b].length - by[a].length || seats.indexOf(a) - seats.indexOf(b); });
     const cast = rows.reduce(function(n, id){ return n + by[id].length; }, 0), res = imp.result || {}, accused = res.accusedId, tied = res.tied || null;
@@ -627,10 +612,10 @@
   // starts, so nobody loses time to write or to choose, and nobody waits for nothing. On the device with the longest version.
   function lasts(go){ dry = 1; try { go(); return dry + 700; } finally { dry = 0; } }
   function dayEnds(room){ return lasts(function(){ endOfDay(room); if (room.imp.phase === "night") nightfall(room); }); }
-  function dawns(room, pid){ return lasts(function(){ if (pid) dawn(room, pid); else title(["imp.cineDawnQuiet"], ["imp.cineDawnQuietSub"], "reveal"); }); }
+  function dawns(room, imp){ return lasts(function(){ morning(room, imp); }); }
   // How the last day ended: the count, and whoever is sent away.
   function endOfDay(room){
-    const imp = room.imp, past = Object.assign({}, room, { imp: Object.assign({}, imp, { day: imp.last.day, silenced: imp.last.silenced || null, votes: imp.last.votes || {}, result: { accusedId: imp.last.accusedId, tied: imp.last.tied || null } }) });
+    const imp = room.imp, past = Object.assign({}, room, { imp: Object.assign({}, imp, { day: imp.last.day, votes: imp.last.votes || {}, result: { accusedId: imp.last.accusedId, tied: imp.last.tied || null } }) });
     tally(past);
     if (imp.last.accusedId) banish(room, imp.last); else title(["imp.cineNobodyOut"], null, "hush");
   }
@@ -675,9 +660,7 @@
       return;
     }
     if (is.phase === "clues"){
-      const pid = imp.silenced;
-      impMoment(pid ? "morning" : "morning-quiet", pid ? { pid: pid, hit: dawnHit() } : {});
-      if (pid) dawn(room, pid); else title(["imp.cineDawnQuiet"], ["imp.cineDawnQuietSub"], "reveal", "", null, function(){ if (impCanWrite(impState.room)) yourTurn(0); });
+      morning(room, imp, function(){ if (impCanWrite(impState.room)) yourTurn(0); });
       cue(function(){ impMoment("clues"); });
     }
     else if (is.phase === "debate"){ impMoment("debate"); title(["imp.cineDebate"], ["imp.cineDebateSub"], "debate"); }
@@ -688,7 +671,8 @@
       if (r.voided){ reset(true); sfx("leave"); return; }
       // The results wait under the film.
       const show = function(){ if (impState.room && (impState.room.imp || {}).phase === "results") results(impState.room); };
-      if (was.phase === "steal") lastGuess(room, show);
+      if (was.phase === "night"){ if (imp.taken) morning(room, imp); theyWin(room, show); }   // the night left as many impostors as others
+      else if (was.phase === "steal") lastGuess(room, show);
       else if (r.caught) show();   // both gone without a guess: the last one left
       else {
         if (was.phase === "vote" && r.accusedId){ impMoment("banished", { pid: r.accusedId }); }
@@ -700,8 +684,8 @@
   }
   function nightfall(room, first){
     const imp = room.imp || {};
-    cue(function(){ impMoment("night", { quiet: !!imp.quiet, first: !!first, from: imp.nightFrom || 0 }); });
-    title(["imp.cineNight"], imp.quiet ? ["imp.nightQuiet", { min: IMP_SILENCE_MIN }] : ["imp.cineNightSub"], "debate", "", [["imp.cineNight"], ["imp.cineNightSub"]]);   // why a night is quiet stays on the board
+    cue(function(){ impMoment("night", { quiet: !!imp.quiet, first: !!first, from: imp.nightFrom || 0, calls: impNightCalls(impPartsOf(room), imp.day || 1) }); });
+    title(["imp.cineNight"], imp.quiet ? impNightQuietSay(room) : ["imp.cineNightSub"], "debate", "", [["imp.cineNight"], ["imp.cineNightSub"]]);   // why a night is quiet stays on the board
   }
   function endTitle(){
     waiting = waiting.filter(function(s){ return !s.soft; });   // a title for a screen that is already gone

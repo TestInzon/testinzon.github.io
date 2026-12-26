@@ -36,12 +36,14 @@
 .cine:not(.sc-card) .sc-note ~ .cine-card, .cine:not(.sc-card) .sc-light + .cine-card{ display:none; }
 /* without the film nothing of the board shines through */
 .cine.soft:not(.film):has(.sc-light){ background:#050A18; }
+.cine.sc-early:not(.film){ background:#050A18; animation:none; }   /* the board underneath already knows who: it is covered from the first picture */
 /* the morning: the picture closes like an eye, and opens again on what happened */
 .sc-lid{ position:fixed; left:-15vw; right:-15vw; height:56vh; background:#02040C; pointer-events:none; z-index:0; transition:transform .8s cubic-bezier(.4,0,.2,1); } .sc-lid ~ p{ position:relative; z-index:1; }
 .sc-lid.top{ top:0; border-radius:0 0 50% 50% / 0 0 14vh 14vh; transform:translateY(-101%); } .sc-lid.low{ bottom:0; border-radius:50% 50% 0 0 / 9vh 9vh 0 0; transform:translateY(101%); }
 .cine.sc-shut .sc-lid{ transform:none; transition:transform .5s cubic-bezier(.6,0,.8,.4); }
 .cine.sc-early .sc-light.bed{ visibility:hidden; } .cine.sc-shut:not(.film){ background:#02040C; }
 .cine.sc-missing .sc-light .sc-face .avatar-img{ visibility:hidden; } .cine.sc-missing .sc-face{ border:4px dashed rgba(255,255,255,.55); border-radius:50%; } .cine.sc-missing .sc-beam{ filter:hue-rotate(170deg); opacity:.6; }
+.cine.sc-missing .sc-face .out-stamp{ position:absolute; color:#FF6A5C; background:rgba(14,8,12,.82); left:50%; top:50%; margin:0; font-size:clamp(2.2rem, 11vw, 3.4rem); translate:-50% -50%; animation:outSlam .28s cubic-bezier(.2,1.25,.35,1) .45s both; }
 .cine.sc-safe .sc-face .avatar-img{ border-color:#FFD98A; box-shadow:0 0 0 8px rgba(255,217,138,.28), 0 0 60px 18px rgba(255,206,120,.55); }
 /* over the film: the picture shows the person, the light and the card */
 .cine.film .sc-light{ display:none; } .cine.film .sc-foot{ margin-top:auto; padding-top:10px; }
@@ -61,4 +63,4 @@ html.i3-stand #stageRoot[data-stage] .i3-win{ height:min(56vh, 118vw); } html.i3
 /* the same without the film */
 .sc-stage{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:20px; min-height:min(50vh, 380px); padding:14px 16px 20px; margin-bottom:14px; border-radius:18px; overflow:hidden; box-sizing:border-box; background:radial-gradient(circle at 50% 46%, #2B2350 0%, #130E2A 58%, #0A0718 100%); color:#FFF; text-align:center; }
 .sc-says{ margin:14px 0 0; min-height:1.2em; font-size:clamp(1.35rem, 6vw, 2.1rem); font-weight:800; line-height:1.2; text-wrap:balance; overflow-wrap:anywhere; }
-@media (prefers-reduced-motion:reduce){ .sc-lid, .cine.sc-shut .sc-lid{ transition:none; } .sc-beam, .sc-face, .sc-v.on .sc-sign, .sc-bump, .sc-note.open, .i3-cap.stand.up{ animation:none; } .sc-face, .i3-film::after, .cine .sc-count > span{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ .cine.sc-missing .sc-face .out-stamp{ animation:none; } .sc-lid, .cine.sc-shut .sc-lid{ transition:none; } .sc-beam, .sc-face, .sc-v.on .sc-sign, .sc-bump, .sc-note.open, .i3-cap.stand.up{ animation:none; } .sc-face, .i3-film::after, .cine .sc-count > span{ transition:none; } }

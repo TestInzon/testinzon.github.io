@@ -19,7 +19,7 @@ class Clock extends Date { static now(){ return now; } }
 const G = vm.createContext({ console, document: {}, Date: Clock, Math: Object.create(Math, { random: { value: R } }), setTimeout: (f, ms) => { queue.push([now + Math.max(0, ms || 0), queue.length, f]); return queue.length; }, clearTimeout(){}, sessionStorage: { setItem: (k, v) => { kept[k] = v; }, getItem: k => kept[k] || null } });
 vm.runInContext("var window = globalThis, LANG = 'en'; var RRG = { strings: {}, langPref: () => LANG, t: (k, p) => { const s = RRG.strings[k]; return s ? s[LANG].replace(/\\{(\\w+)\\}/g, (m, n) => p && p[n] !== undefined ? p[n] : m) : k; } }; const impState = {}; let CHAT = null;", G);
 vm.runInContext(read("impostor-bank.js") + "\n" + html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0], G);
-vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impSilenced", "impVoterIds", "impPastClues"].map(n => of(rounds, n)).join("\n") + "\n" + ["impPlayerOrder", "impSeatedIds", "impWatching", "impPlayerName", "impKo", "impIsHost", "impGridEntries", "impBotBrainFor", "impBotPoints", "impChatText"].map(n => of(html, n)).join("\n") +
+vm.runInContext(["impDayKey", "impIsOut", "impAliveIds", "impVoterIds", "impPastClues"].map(n => of(rounds, n)).join("\n") + "\n" + ["impPlayerOrder", "impSeatedIds", "impWatching", "impPlayerName", "impKo", "impIsHost", "impGridEntries", "impBotBrainFor", "impBotPoints", "impChatText"].map(n => of(html, n)).join("\n") +
   "\nfunction impHostDeal(){ return impState.deal; }\nfunction impBotSays(id, name, key, params){ CHAT({ from: id, name, key, params: params || {}, event: false }); }\nfunction say(f){ CHAT = f; }\n" + /const IMP_BOT_TALK = [^\n]+/.exec(html)[0] + "\nthis.TALK = IMP_BOT_TALK; this.state = impState;", G);
 vm.runInContext(ears + "\n" + talk, G);
 const T = G.ImpTalkCore, LINES = {}; T.eachLine((k, l) => { LINES[k] = l; });
@@ -57,9 +57,9 @@ const chatter = byPhase.debate.concat(byPhase.debate, byPhase.lobby || []).filte
 function game(i){
   kept = {}; queue = []; now += 1e7;
   const nb = 2 + Math.floor(R() * 4), np = Math.max(1, Math.min(4, i % 3 === 0 ? 1 : 1 + Math.floor(R() * 4))), bots = shuffle(BOTS).slice(0, nb), people = shuffle(PEOPLE).slice(0, Math.max(np, 4 - nb)), ids = shuffle(bots.concat(people)), count = ids.length >= 7 ? 2 : 1;
-  const cat = G.impCategoryById(G.IMPOSTOR_BANK, pick(G.IMPOSTOR_BANK.categories).id), word = pick(cat.words), wolves = shuffle(ids).slice(0, count), silenced = count > 1 && R() < 0.5 ? pick(ids) : null, players = {};
+  const cat = G.impCategoryById(G.IMPOSTOR_BANK, pick(G.IMPOSTOR_BANK.categories).id), word = pick(cat.words), wolves = shuffle(ids).slice(0, count), players = {};
   ids.forEach((id, k) => { players[id] = { name: id, joinedAt: k + 1, isBot: bots.includes(id), difficulty: bots.includes(id) ? pick(LV) : undefined }; });
-  const imp = { phase: "clues", day: 1, days: count > 1 ? 3 : 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues: {}, silenced };
+  const imp = { phase: "clues", day: 1, days: count > 1 ? 3 : 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues: {} };
   const room = { status: "playing", round: i + 1, hostId: people[0], players, imp }, deal = { round: i + 1, word: word.w, impostorIds: wolves, impostorId: wolves[0] };
   Object.assign(G.state, { room, code: "TEST", playerId: people[0], deal, botBrains: {}, roomRef: { child: () => ({ set: () => { shows.push(now); return { catch(){} }; } }) } });
   G.LANG = R() < 0.5 ? "en" : "ko";
@@ -73,9 +73,9 @@ function game(i){
     G.ImpTalk.hear([m]); });
   const talkFor = (ms, gap, on) => { const end = now + ms, before = log.length; while (now < end){ run(now + gap * (0.5 + R()));
       if (waiting){ add((phase === "debate" ? "debate" : "beside") + " answers", isWolf(waiting.to), waiting.done ? 1 : 0); waiting = null; }
-      if (now >= end) break; const from = pick(people), l = pick(on), to = pick(bots.filter(b => b !== silenced).concat(bots.filter(b => b !== silenced).length ? [] : bots)), ask = R() < 0.55;
+      if (now >= end) break; const from = pick(people), l = pick(on), to = pick(bots), ask = R() < 0.55;
       let text = l.text, key = null;
-      if (ask){ const ways = G.LANG === "ko" ? ["{b} 의심스러워", "{b} 너지?", "{b} 단서 무슨 뜻이야?", "{b} 너 임포스터야?", "{b} 누구 의심해?", "{b} 단어 뭐야", "{b} 안녕"] : ["i think it's {b}", "{b} is sus", "{b} what does your clue mean?", "are you the impostor {b}?", "{b} who do you suspect?", "{b} what's the word", "hi {b}"]; text = pick(ways).replace("{b}", to); if (R() < 0.25) key = pick(["imp.qSuspect", "imp.qWhy", "imp.qTrust"]); if (to !== silenced && phase !== "steal") waiting = { to, at: now, done: false }; }
+      if (ask){ const ways = G.LANG === "ko" ? ["{b} 의심스러워", "{b} 너지?", "{b} 단서 무슨 뜻이야?", "{b} 너 임포스터야?", "{b} 누구 의심해?", "{b} 단어 뭐야", "{b} 안녕"] : ["i think it's {b}", "{b} is sus", "{b} what does your clue mean?", "are you the impostor {b}?", "{b} who do you suspect?", "{b} what's the word", "hi {b}"]; text = pick(ways).replace("{b}", to); if (R() < 0.25) key = pick(["imp.qSuspect", "imp.qWhy", "imp.qTrust"]); if (phase !== "steal") waiting = { to, at: now, done: false }; }
       const m = key ? { from, name: from, key, params: { name: to, pid: to }, event: false, at: now } : { from, name: from, text, event: false, at: now };
       log.push(m); if (now > end - 5200) waiting = null; G.ImpTalk.hear([m]); }
     return log.slice(before).filter(m => LINES[m.key]).length; };
@@ -84,10 +84,10 @@ function game(i){
   run(now + 9000); waiting = null; phase = imp.phase = "debate";
   G.ImpTalk.open(room, G.TALK); const start = log.length; run(now + 1500);
   const n = talkFor(75000, pick([3500, 6000, 12000]), chatter); most = Math.max(most, n);
-  bots.filter(b => b !== silenced).forEach(b => { const mine = log.slice(start).filter(m => m.from === b); add("debate lines", isWolf(b), mine.length); });
+  bots.forEach(b => { const mine = log.slice(start).filter(m => m.from === b); add("debate lines", isWolf(b), mine.length); });
   if (i % 5 === 0) G.ImpTalk._state.round = "";   // the host's page is loaded again
   phase = imp.phase = "vote"; waiting = null;
-  bots.filter(b => b !== silenced).forEach(b => { const v = G.ImpTalk.vote(room, b), blamed = log.filter(m => m.from === b && /(doubt(Odd|Loose|Pass|Vote)|\.(who|change|voteYes|voteOther))\./.test(m.key || "")).map(m => m.params.pid).filter(Boolean).pop(); if (blamed){ votes++; if (v === blamed) agreed++; } add("has a vote in mind", isWolf(b), v ? 1 : 0); });
+  bots.forEach(b => { const v = G.ImpTalk.vote(room, b), blamed = log.filter(m => m.from === b && /(doubt(Odd|Loose|Pass|Vote)|\.(who|change|voteYes|voteOther))\./.test(m.key || "")).map(m => m.params.pid).filter(Boolean).pop(); if (blamed){ votes++; if (v === blamed) agreed++; } add("has a vote in mind", isWolf(b), v ? 1 : 0); });
   mostSoft = Math.max(mostSoft, talkFor(20000, 6000, chatter));
   if (count === 1){ run(now + 9000); waiting = null; phase = imp.phase = "steal"; imp.result = { accusedId: wolves[0] }; const from = log.length; mostSoft = Math.max(mostSoft, talkFor(12000, 5000, chatter)); if (log.slice(from).some(m => m.key && LINES[m.key] && m.from === wolves[0])) wrongMouth++; }
   if (count > 1){ run(now + 9000); waiting = null; phase = imp.phase = "night"; imp.day = 2; imp.past = { 1: { clues: imp.clues, votes: {} } }; imp.clues = {}; mostSoft = Math.max(mostSoft, talkFor(20000, 6000, chatter)); }
@@ -153,7 +153,7 @@ const near = (k, most) => check("impostor and civilian alike: " + k, off(k, most
 near("debate lines", 0.12);   // a clue that fits badly is asked about more, whoever wrote it
 check("no bot ever says the word, whoever asks", !leaked.length, leaked[0]);
 check("no line has a hole in it", !empty, String(empty));
-check("whoever is silenced or out says nothing", !wrongMouth, String(wrongMouth));
+check("whoever is out says nothing", !wrongMouth, String(wrongMouth));
 check("nothing is said twice in a round", !twice, String(twice));
 check("a debate never fills up with bots", most <= T.FLOOD + 2 && mostSoft <= T.SOFT, most + ", " + mostSoft);
 check("a bot votes for whom it blamed last", votes > 100 && agreed / votes >= 0.9, agreed + " of " + votes);

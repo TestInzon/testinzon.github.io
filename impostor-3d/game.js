@@ -276,7 +276,7 @@ function playing(room, fresh) {
     else marks = [{ k: 'deal', at: t - 60 }, ...joined(room, t)];
     if (F) F.setMarks(marks); wish(w, fresh ? 40 : 0);
   }
-  if (phase === 'clues' && !marks.some(m => m.k === 'write' || m.k === 'silenced' || m.k === 'wake' || VOTED.includes(m.k))) { const d = marks.find(m => m.k === 'deal'); push({ k: 'write', at: Math.max(now() + 0.05, d ? d.at + 5.5 : 0) }); } // fast mode writes straight after the cards
+  if (phase === 'clues' && !marks.some(m => m.k === 'write' || m.k === 'dawn' || m.k === 'wake' || VOTED.includes(m.k))) { const d = marks.find(m => m.k === 'deal'); push({ k: 'write', at: Math.max(now() + 0.05, d ? d.at + 5.5 : 0) }); } // fast mode writes straight after the cards
   if (phase === 'results' && (imp.result || {}).voided && !marks.some(m => m.k === 'after')) push(end(room, now()));
   texts(room);
 }
@@ -284,7 +284,7 @@ function opening(tied, fast) { const clash = tied && !still() ? ImpCine.tiePlan(
 /* somebody who joins or refreshes in the middle lands where the others are */
 function joined(room, t) {
   const imp = room.imp, l = [], p = imp.phase, at = t - 30; const says = k => light(room, k);
-  if (p === 'night') return [{ k: 'sleep', at: t - 5, day: 0 }]; const quiet = p !== 'results' ? seat(imp.silenced) : -1; if (quiet >= 0) l.push({ k: 'silenced', at: at - 20, seat: quiet, day: 1 }); // whoever comes in later sees the bubble too
+  if (p === 'night') return [{ k: 'sleep', at: t - 5, day: 0 }];
   l.push({ k: 'write', at, ...says('clues') }); if (p === 'clues') return l;
   const order = (imp.revealOrder || []).slice(0, impShown(imp)); order.forEach((pid, i) => { if (cast.some(x => x.pid === pid)) l.push({ k: 'clue', at: at + 1 + i * 0.05, seat: seat(pid), pid, n: i + 1, total: imp.revealOrder.length }); });
   if (p === 'reveal') return l; const r = imp.result || {};
@@ -298,9 +298,8 @@ let lastFace = 0;
 const ON = {
   deal() {}, // playing() has opened the round
   night(d) { cut(now()); if (F) F.setMarks(marks); push({ k: 'sleep', at: now(), day: 0 }); },
-  morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2, hit: (d.hit || 2100) / 1000 }); },   // its sound is the page's own, on the beat of the stamp, so a room hears one (v2.471.0)
   'morning-quiet'() { push({ k: 'wake', at: now(), day: 1, dawn: 2 }); },
-  clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal' || m.k === 'silenced' && now() - m.at < 30); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); },
+  clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal'); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); },
   clue(d) { const r = impState.room, s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'write' && m.at <= now())) { marks = marks.filter(m => m.k !== 'write'); marks.push({ k: 'write', at: now() - 0.5 }); } push({ k: 'clue', at: now(), seat: s, pid: d.pid, n: d.n, total: d.total, ...light(r, 'reveal') }); texts(r); play('whip', 0.35); },
   debate() { push({ k: 'debate', at: now(), ...light(impState.room, 'debate'), dawn: 6 }); },
   vote() { cut(now()); push({ k: 'choose', at: now(), ...light(impState.room, 'vote'), dawn: 6 }); },
