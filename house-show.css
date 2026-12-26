@@ -51,8 +51,10 @@ html.hs-showing{ overflow:hidden; scrollbar-gutter:auto; }   /* the page keeps a
 /* a pose without 3D: the picture itself plays the fool */
 .hs-view.no-3d :is(.hs-still, .hs-face){ transform-origin:24% 60%; }
 .hs-view.no-3d .hs-face{ transform-origin:50% 50%; }
+.hs-view.no-3d .hs-still[src*="-on-"]{ transform-origin:70% 42%; }   /* on a vehicle the character is further right: its face, not its back */
+.hs-view.no-3d:is([data-flat="2"], [data-flat="5"]) .hs-still{ transform-origin:50% 50%; }   /* turned right round: about the middle, so that no edge of the picture shows */
 .hs-view[data-flat] :is(.hs-still, .hs-face.on){ transition:transform .34s cubic-bezier(.2,1.6,.4,1) !important; }
-.hs-view[data-flat="1"] .hs-still{ transform:scale(1.9) rotate(-9deg); } .hs-view[data-flat="2"] .hs-still{ transform:scale(1.35) rotate(180deg); } .hs-view[data-flat="3"] .hs-still{ transform:scale(2.2, 1.15); } .hs-view[data-flat="4"] .hs-still{ transform:scale(1.2, 1.9); } .hs-view[data-flat="5"] .hs-still{ transform:scale(-1.5, 1.5) rotate(8deg); }
+.hs-view[data-flat="1"] .hs-still{ transform:scale(1.9) rotate(-9deg); } .hs-view[data-flat="2"] .hs-still{ transform:scale(1.05) rotate(180deg); } .hs-view[data-flat="3"] .hs-still{ transform:scale(2.2, 1.15); } .hs-view[data-flat="4"] .hs-still{ transform:scale(1.2, 1.9); } .hs-view[data-flat="5"] .hs-still{ transform:scale(-1.05, 1.05); }
 .hs-view[data-flat="1"] .hs-face.on{ transform:translate(-50%, -43%) scale(1.25) rotate(-16deg); } .hs-view[data-flat="2"] .hs-face.on{ transform:translate(-50%, -43%) rotate(180deg); } .hs-view[data-flat="3"] .hs-face.on{ transform:translate(-50%, -43%) scale(1.6, .8); } .hs-view[data-flat="4"] .hs-face.on{ transform:translate(-50%, -43%) scale(.7, 1.2); } .hs-view[data-flat="5"] .hs-face.on{ transform:translate(-50%, -20%) scale(1.8); }
 @media (prefers-reduced-motion: reduce){
   .hs-show, .hs-show.out, .hs-show::after, .lit .hs-show-name, .hs-show button.hs-show-go, .lit .hs-flat-pic, .hs-view[data-flat] :is(.hs-still, .hs-face.on){ transition:none !important; }

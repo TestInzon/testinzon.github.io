@@ -1,7 +1,7 @@
 /* race-tracks/outback.js: red earth, white gums, a windmill at the waterhole.
    The day goes by as you drive: morning at the start of the map, a red evening at its end. */
-import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.421.0';
-import { bird } from '../race-life.js?v=2.421.0';
+import { THREE, P, merge, rnd, clamp, lerp, HP, TAU, C, box, ball, rock, cyl, cone, pole, mix, speck, slopes, gully, bendsOf, order, DEEP, bridge, gallery, parting, leaves, startPlace, puffs, beside } from '../race-works.js?v=2.422.0';
+import { bird } from '../race-life.js?v=2.422.0';
 const EARTH = mix('#c75b2c', '#e08a4a'), PALE = mix('#d98a4c', '#efb673'), evening = f => clamp((f - 0.35) / 0.5, 0, 1);
 const roo = () => { const L = [], c = '#a8683c', d = '#8a5230'; P(L, ball, c, [-0.1, 0.95, 0], [0, 0, 0.9], [0.62, 0.36, 0.34]); P(L, ball, c, [0.32, 1.5, 0], [0, 0, 1.2], [0.36, 0.2, 0.2]); P(L, ball, c, [0.5, 1.85, 0], undefined, [0.27, 0.17, 0.16]); for (const z of [-0.1, 0.1]) { P(L, cone, d, [0.38, 2.12, z], [0, 0, 0.15], [0.07, 0.36, 0.05]); P(L, ball, d, [-0.05, 0.5, z * 2.2], [0, 0, -0.5], [0.34, 0.16, 0.13]); P(L, box, d, [0.12, 0.1, z * 2.2], undefined, [0.6, 0.12, 0.12]); P(L, box, c, [0.52, 1.2, z * 1.6], [0, 0, -0.8], [0.34, 0.08, 0.08]); } P(L, cone, c, [-0.95, 0.5, 0], [0, 0, 1.9], [0.15, 1.3, 0.13]); return merge(L); };
 const emu = () => { const L = [], c = '#5d4a3b'; P(L, ball, c, [0, 1.2, 0], undefined, [0.62, 0.46, 0.44]); P(L, cyl, '#7a90a0', [0.5, 1.85, 0], [0, 0, -0.25], [0.08, 0.95, 0.08]); P(L, ball, '#3f3530', [0.64, 2.38, 0], undefined, [0.19, 0.14, 0.13]); P(L, cone, '#3b3330', [0.88, 2.36, 0], [0, 0, -HP], [0.06, 0.24, 0.06]); for (const z of [-0.17, 0.17]) P(L, cyl, '#8a7b63', [0.02, 0.45, z], undefined, [0.05, 0.9, 0.05]); return merge(L); };

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.422.0] — 2026-12-26 AEDT — Silly poses keep the face in the picture on devices without 3D
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while pressing the pose button on Test. **Files:** house-show.css, tests/check-v24160-house.js. No Firebase change.
+
+- **The face, not the back.** Where a device can't draw 3D, the picture of the home plays the fool instead: big, flat, tall, upside down, turned round. On a vehicle the character sits further right, so it grew out of the picture and its back filled it. It grows out of the face now.
+- **No empty edge.** Upside down and turned round left a blank strip in a wide window. Both turn about the middle now.
+- With 3D nothing changes.
+- **Checked:** all five poses, on foot and under the hang glider, at three window sizes; two new lines in the check.
+
 ## 🚀 [2.421.0] — 2026-12-26 AEDT — Arms in one soft line
 
 - **Asked by:** the owner, 26 Dec 2026: "make some of their elbows more
