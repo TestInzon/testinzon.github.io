@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.470.0';
+import { fit, coated } from './models3d.js?v=2.471.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);

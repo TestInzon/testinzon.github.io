@@ -229,7 +229,8 @@ function opening(tied, fast) { const clash = tied && !still() ? 2.3 : 0; return 
 /* somebody who joins or refreshes in the middle lands where the others are */
 function joined(room, t) {
   const imp = room.imp, l = [], p = imp.phase, at = t - 30; const says = k => light(room, k);
-  if (p === 'night') return [{ k: 'sleep', at: t - 5, day: 0 }]; l.push({ k: 'write', at, ...says('clues') }); if (p === 'clues') return l;
+  if (p === 'night') return [{ k: 'sleep', at: t - 5, day: 0 }]; const quiet = p !== 'results' ? seat(imp.silenced) : -1; if (quiet >= 0) l.push({ k: 'silenced', at: at - 20, seat: quiet, day: 1 }); // whoever comes in later sees the bubble too
+  l.push({ k: 'write', at, ...says('clues') }); if (p === 'clues') return l;
   const order = (imp.revealOrder || []).slice(0, impShown(imp)); order.forEach((pid, i) => { if (cast.some(x => x.pid === pid)) l.push({ k: 'clue', at: at + 1 + i * 0.05, seat: seat(pid), pid, n: i + 1, total: imp.revealOrder.length }); });
   if (p === 'reveal') return l; const r = imp.result || {};
   if (p === 'debate') l.push({ k: 'debate', at: t - 5, ...says('debate') }); else if (p === 'vote') l.push({ k: 'choose', at: t - 5, ...says('vote') });
@@ -241,7 +242,7 @@ function end(room, at) { const r = (room.imp || {}).result || {}; if (r.voided) 
 const ON = {
   deal() {}, // playing() has opened the round
   night(d) { cut(now()); if (F) F.setMarks(marks); push({ k: 'sleep', at: now(), day: 0 }); },
-  morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2 }); play('sting2', 0.5); },
+  morning(d) { push({ k: 'silenced', at: now(), seat: seat(d.pid), day: 1, dawn: 2 }); },   // its sound is the page's own, on the beat of the stamp, so a room hears one (v2.471.0)
   'morning-quiet'() { push({ k: 'wake', at: now(), day: 1, dawn: 2 }); },
   clues() { const r = impState.room; marks = marks.filter(m => m.k === 'deal' || m.k === 'silenced' && now() - m.at < 30); const last = F && F.last ? F.last : null; push({ k: 'write', at: now(), ...light(r, 'clues'), dawn: last && last.k === 'wake' ? 0.01 : 3 }); play('pencils', 0.5); out(r); },
   clue(d) { const r = impState.room, s = seat(d.pid); if (s < 0) return; if (!marks.some(m => m.k === 'write' && m.at <= now())) { marks = marks.filter(m => m.k !== 'write'); marks.push({ k: 'write', at: now() - 0.5 }); } push({ k: 'clue', at: now(), seat: s, pid: d.pid, n: d.n, total: d.total, ...light(r, 'reveal') }); texts(r); play('whip', 0.35); },
@@ -280,7 +281,7 @@ const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick
   train: [['whistle', 0.4], ['cups', 0.4], ['pass', 0.4], ['cups', 0.3]],
   camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]],
   bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
-const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'sting2', 'boom', 'sneak'];   // the film's own, wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
+const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'boom', 'sneak'];   // the film's own, wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 const told = () => !!(window.ImpNarrator && ImpNarrator.speaking()); // the narrator is talking: the place steps back so every word is heard

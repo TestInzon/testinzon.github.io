@@ -125,7 +125,7 @@ async function round(o){
     for (const [who, what] of [["p3", "the first press"], ["p3", "the same one again"], ["p2", "another"], ["p3", "back to the first"], ["p2", "and to the other"], ["p2", "the other again"], ["p5", "a third"]]){ await tap("[data-imp-night=" + who + "]", 700); await mark("night, " + what); }
     await draw("night", { nightFrom: "+-20000", nightEndsAt: "+9000", night: { p1: { b: "x" }, p3: { p: "x", i: "x", a: "x", b: "x" } } }, 2500); await mark("night, others have picked");
     await draw("night", { nightFrom: "+-20000", nightEndsAt: "+11000" }, 11500); await mark("night, its last seconds");
-    await draw("clues", Object.assign({ silenced: "p5" }, writing), 3000); await film(); await mark("the morning");
+    await draw("clues", Object.assign({ silenced: "p5" }, writing), 5600); await film(); await mark("the morning");
   }
   // the card on the board, and every way a clue is turned down
   await run(1500); await tap("#impRevealBtn"); await tap("#impRevealBtn"); await mark("the card on the board");

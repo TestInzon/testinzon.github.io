@@ -141,6 +141,7 @@
     if (!scene.paced && scene.tone !== "deal" && impState.room && !impCinematic(impState.room)) scene.steps.forEach(function(st){ st.at = Math.round(st.at * .62); });
     scene.paced = true;
     root.className = "cine" + (scene.soft ? " soft" : " solid") + (scene.tone ? " " + scene.tone : "") + (still() ? " still" : "");
+    sceneEl().className = "cine-scene";   // an opening left early must not hide the next scene's words
     sceneEl().innerHTML = scene.html;
     root.hidden = false;
     if (!scene.soft && document.activeElement && document.activeElement.blur && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();
@@ -283,6 +284,26 @@
       soft: true, tone: tone,
       html: '<p class="cine-line big cine-in">' + botWords(line) + '</p><p class="cine-sub cine-in">' + esc(sub) + "</p>",
       steps: [ { at: 0, fn: function(){ sfx(sound); } }, { at: 1500, key: true, fn: function(){ close(); } } ]
+    });
+  }
+
+  // ── 2a. Morning: who was silenced (v2.471.0) ──
+  // Nothing says who until the film's camera is on them (impostor-3d/film.js hangs its bubble up
+  // 2.1 s in); then the night falls on their face and the word comes down like a stamp. One sound,
+  // on that beat, on every device. The same for every role: an impostor is never the one.
+  const DAWN_HIT = 2100;
+  function dawn(room, pid){
+    impRestTaps(DAWN_HIT + 1500);
+    play({
+      soft: true,
+      html: '<p class="cine-line big cine-in">' + esc(t("imp.cineDawnComes")) + '</p><div class="cine-hush" hidden>' + impHushed(avatarHTML((room.players || {})[pid] || {})) + impHushStamp() + '</div><p class="cine-sub cine-in">' + esc(t("imp.cineDawnMissing")) + "</p>",
+      steps: [
+        { at: DAWN_HIT, key: true, fn: function(){
+          const who = part("cine-line"); who.innerHTML = botWords(t(impByWhom(room.imp, "imp.cineDawnWho", "imp.cineDawnWhoOne"), { name: impPlayerName(room, pid) })); who.classList.remove("big"); part("cine-hush").hidden = false;
+          sfx("sus"); again(sceneEl(), "shake"); say("cine-sub", t("imp.cineDawnSub"));
+        } },
+        { at: DAWN_HIT + 1900, key: true, fn: function(){ close(); } }
+      ]
     });
   }
 
@@ -603,9 +624,9 @@
     if (is.phase === "clues"){
       const pid = imp.silenced;
       impMoment(pid ? "morning" : "morning-quiet", pid ? { pid: pid } : {});
-      title(pid ? t("imp.cineDawn", { name: impPlayerName(room, pid) }) : t("imp.cineDawnQuiet"), t(pid ? "imp.cineDawnSub" : "imp.cineDawnQuietSub"), pid ? "sus" : "reveal");
+      if (pid) dawn(room, pid); else title(t("imp.cineDawnQuiet"), t("imp.cineDawnQuietSub"), "reveal");
       cue(function(){ impMoment("clues"); });
-      if (impCanWrite(room)) yourTurn(1700);
+      if (impCanWrite(room)) yourTurn(pid ? DAWN_HIT + 1700 : 1700);
     }
     else if (is.phase === "debate"){ impMoment("debate"); title(t("imp.cineDebate"), t("imp.cineDebateSub"), "debate"); }
     else if (is.phase === "vote"){ impMoment(is.day > 1 && is.day === imp.days ? "vote-last" : "vote"); title(t(impTwoHidden(imp) ? "imp.voteH2" : "imp.voteH"), t("imp.cineVoteSub"), "sting", "danger"); }

@@ -14,6 +14,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.471.0] — 2026-12-26 AEDT — Impostor: a silenced player has a mark nobody can miss, and it says who did it
+
+- **Asked by:** the owner, 26 Dec 2026: "make silenced have a more distinguished
+  marking, dramatic", with a picture of the small pale "Silenced" pill; and after
+  playing nights: "only imposters can silence".
+- One mark wherever that player shows: night falls on the row, the portrait
+  loses its color under a crossed speech bubble, and SILENCED (침묵) is stamped
+  on in gold comic letters. In the players' list, the closed side panel, the rows
+  of faces, the clue board, the clue shown large, the vote tiles, the names to
+  suspect, the chat and on their own page. In the results a small sign stands
+  beside "Silenced, no vote".
+- "Out" looks different at a glance: that portrait fades, with no stamp.
+- The morning builds up for two seconds, then the 3D camera is on the player, the
+  bubble pops up beside the face and the word slams down under the chin, on one
+  beat with one sound for everyone. The film's own sound at that moment is gone,
+  so every phone in a room plays the same. After that the mark stays still, and
+  it is gone when the next night falls.
+- The film's close-up stands a little further back: on a wide screen the bubble
+  used to be cut off at the top. Somebody who comes in later sees the bubble too.
+- It is said plainly that only impostors silence: at night both small lines end
+  "Only impostors can silence.", and the morning, the chat and the notes say "The
+  impostors silenced Mia." ("The impostor", when one is left). It was so before as
+  well: in 6,000 simulated nights with everybody picking, nobody but an impostor
+  ever silenced anyone, and nobody was silenced when no impostor picked in time.
+- Fixed on the way: leaving a round's opening early hid the words of every later
+  scene over the 3D, the vote's result too.
+- **Files:** impostor.html, impostor-rounds.js, impostor-cine.js/.css,
+  impostor-3d/film.js, impostor-3d/game.js, app-common.js, handbook-book.js,
+  tests/check-v2-silenced.js. No Firebase change.
+
 ## 🧪 [2.470.0] — 2026-12-26 AEDT — The panel check waits until a phone's chat stands still
 
 - 🧪 tests/inside.mjs measured a phone's chat sheet half a second after it was

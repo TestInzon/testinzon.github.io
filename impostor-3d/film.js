@@ -263,7 +263,7 @@ export function makeFilm(canvas, opt) {
   const LENS = {
     sleep(u, m, tall) { return u < 4.5 ? { ...SHOT.front(u / 4.5, tall), tag: 0 } : running('sleep', u - 4.5, tall, m.i); },
     wake: (u, m, tall) => SHOT.front(Math.min(1, u / 6), tall),
-    silenced(u, m, tall) { if (u < 1.8) return SHOT.front(u / 6, tall); const k = easeOut(Math.min(1, (u - 1.8) / 2.4)), c = near(m.seat, lerp(3.0, 2.3, k), 0.25 * (1 - k), 1.2, 1.02); return { p: c[0], q: c[1], w: tall ? 2.3 : 3.2, h: 2.5, drop: -0.1, hand: 0.5, cut: 1, id: 'hush' + m.i }; },
+    silenced(u, m, tall) { if (u < 1.8) return SHOT.front(u / 6, tall); const k = easeOut(Math.min(1, (u - 1.8) / 2.4)), c = near(m.seat, lerp(3.0, 2.3, k), 0.25 * (1 - k), 1.2, 0.74); return { p: c[0], q: c[1], w: tall ? 2.5 : 3.4, h: 3.2, drop: -0.1, hand: 0.5, cut: 1, id: 'hush' + m.i }; }, // room under the chin for the page's stamp, and over the head for the bubble
     leave(u, m, tall) { const c = near(m.seat, 3.3, 0.3, 1.6, 0.85); return { p: c[0], q: c[1], w: tall ? 2.4 : 4, h: 2.9, hand: 0.4, cut: 1 }; },
     lobby: (u, m, tall) => running('lobby', u, tall, m.i + (opt.seed || 0)),
     hello: (u, m) => ({ ...close(m.seat, Math.min(1, u / 4.6), m.i), id: 'hello' + m.i }),
@@ -335,7 +335,7 @@ export function makeFilm(canvas, opt) {
     const sw = still ? 0 : Math.sin(t * 1.15) * 0.018 + (rv && t > rv.at ? Math.sin((t - rv.at) * 3.1) * 0.1 * Math.exp(-(t - rv.at) * 0.45) : 0); lamp.rotation.z = beam.rotation.z = sw; key.position.x = Math.sin(sw) * 1.2;
 
     // not a word today
-    const hq = lastOf(t, 'silenced'), hk2 = hq ? back((t - hq.at - 2.1) / 0.4) : 0; mute.visible = !!hq && t > hq.at + 2.1 && !F.gone.has(hq.seat) && (m === hq || m.k === 'debate' || m.k === 'say' && m.seat !== hq.seat); if (mute.visible) { mute.position.set(seats[hq.seat].x * 0.98 + 0.62, 2.12, seats[hq.seat].z * 0.98); mute.scale.setScalar(Math.max(0.01, hk2) * (m === hq ? 0.8 : 0.95)); }
+    const hq = lastOf(t, 'silenced'), hk2 = hq ? back((t - hq.at - 2.1) / 0.4) : 0; mute.visible = !!hq && t > hq.at + 2.1 && !F.gone.has(hq.seat) && (m === hq || m.k === 'debate' || m.k === 'choose' || m.k === 'write' || m.k === 'say' && m.seat !== hq.seat); if (mute.visible) { if (m === hq) { o3.position.setFromMatrixColumn(cam.matrixWorld, 0); mute.position.set(seats[hq.seat].x * 0.98 + o3.position.x * (asp > 1 ? 0.62 : 0.5), asp > 1 ? 1.62 : 1.9, seats[hq.seat].z * 0.98 + o3.position.z * (asp > 1 ? 0.62 : 0.5)); } else mute.position.set(seats[hq.seat].x * 0.98 + 0.62, 2.12, seats[hq.seat].z * 0.98); mute.scale.setScalar(Math.max(0.01, hk2) * (m === hq ? 0.66 : 0.95)); }
 
     // the shadow on the wall behind the one who was caught
     wolfS.visible = bad > 0.01; if (wolfS.visible) { const e = seats[rv.seat], l = Math.hypot(e.x, e.z), g = back((t - T - 0.1) / 0.7); wolfS.position.set(e.x / l * room.wall, 3.0, e.z / l * room.wall); wolfS.lookAt(0, 3.0, 0); wolfS.scale.setScalar(Math.max(0.01, 0.35 + 0.65 * g)); wolfS.scale.x *= 1 + 0.02 * Math.sin(t * 3); wm.opacity = 0.94 * bad; wb.opacity = 0.75 * bad * (0.94 + 0.06 * Math.sin(t * 5)); we.opacity = bad * ease((t - T - 0.45) / 0.2); }

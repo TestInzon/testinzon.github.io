@@ -36,13 +36,21 @@ function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" +
 // ── Who is in, who is out ──
 // Two are still hidden (v2.178.0): the number is on every card, who was found is on every screen.
 function impTwoHidden(imp){ const out = (imp && imp.out) || {}; return ((imp && imp.count) || 1) > 1 && !Object.keys(out).some(function(o){ return out[o].role === "impostor"; }); }
+// "The impostors" or "The impostor": as many as every screen knows are still hidden (v2.471.0).
+function impByWhom(imp, two, one){ return impTwoHidden(imp) ? two : one; }
 function impLong(imp){ return ((imp && imp.days) || 1) > 1; }
 function impCinematic(room){ return ((room && room.imp) || {}).cinematic !== false; }
 function impDayKey(room){ return room.round + "." + (((room.imp || {}).day) || 1); }
 function impIsOut(room, pid){ return !!(room && room.status === "playing" && room.imp && (room.imp.out || {})[pid]); }
 function impAliveIds(room){ return impSeatedIds(room).filter(function(pid){ return !impIsOut(room, pid); }); }
 // Silenced by night: they write a clue, but don't talk or vote that day.
-function impSilenced(room, pid){ const imp = (room && room.imp) || {}; return !!imp.silenced && imp.silenced === pid && imp.phase !== "results" && imp.phase !== "night"; }
+function impSilenced(room, pid){ const imp = (room && room.imp) || {}; return !!imp.silenced && room.status !== "lobby" && imp.silenced === pid && imp.phase !== "results" && imp.phase !== "night"; }
+// The one mark of a silenced player (v2.471.0), the same wherever they show: the portrait at night
+// with the crossed speech bubble (the 3D film hangs the same one over their seat), and the word as a
+// stamp. impostor-cine.css draws both. Made anew with each list, so it is gone when the next night falls.
+function impHushed(img){ return '<span class="hush-face">' + img + '<i class="hush-sign" aria-hidden="true"></i></span>'; }
+function impFace(room, pid){ const img = avatarHTML(((room && room.players) || {})[pid] || {}); return impSilenced(room, pid) ? impHushed(img) : img; }
+function impHushStamp(){ return '<span class="hush-stamp">' + escapeHTML(RRG.t("imp.silencedTag").replace(/^[ ·]+/, "")) + "</span>"; }
 function impVoterIds(room){ return impAliveIds(room).filter(function(pid){ return !impSilenced(room, pid); }); }
 function impSaveDeal(){ try { sessionStorage.setItem("impDeal:" + impState.code, JSON.stringify(impState.deal)); } catch(e){} }
 function impOnce(key){ if (impState.hostProcessed[key]) return false; impState.hostProcessed[key] = true; return true; }
@@ -312,7 +320,7 @@ async function impNightOver(room, deal){
   const updates = impClears(["night", "gnight", "nightFrom", "nightEndsAt"]);
   updates["imp/silenced"] = to || null;
   impState.roomRef.update(impDawn(updates, IMP_DAWN_MS));
-  if (to) impChatPushEventT("imp.eventSilenced", { name: impPlayerName(room, to) });
+  if (to) impChatPushEventT(impByWhom(now.imp, "imp.eventSilenced", "imp.eventSilencedOne"), { name: impPlayerName(room, to) });
 }
 // The host's page in the night: the bots send what everyone sends, and those
 // who are out are shown the picks, on a steady beat that says nothing.
