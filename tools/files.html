@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+// ── Clean start on Live (v2.106.0) ──
+// The site that stood at 13pages.github.io before this one kept its
+// saves in the browser under the three keys below, and nothing else.
+// A visitor's first page here clears them, once, before any other
+// script reads storage; everything they do afterwards stays. It does
+// nothing at any other address, Test included. A sign-in is never
+// touched, nor a save this site made (only ours carries "nl"). The
+// snippet is identical in every page and stays the first script:
+// tests/check-v21060.js.
+(function(){
+  if (window.location.hostname !== "13pages.github.io") return;
+  try {
+    var ls = window.localStorage, done = "tp_clean_start";
+    if (ls.getItem(done)) return;
+    try { ls.setItem(done, "1"); } catch(e){}
+    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
+    ls.removeItem("thirteenPagesKbHint");
+    ls.removeItem("heavenlyExamBuddy");
+    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
+  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'">
+<meta name="robots" content="noindex">
+<title>What this device keeps of 13 Pages</title>
+<style>body{margin:0 auto;max-width:640px;padding:24px 16px;font:17px/1.5 system-ui,sans-serif;color:#14315c;background:#f4f7fc}li{margin:6px 0}button{min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:#194990;color:#fff;font:inherit}</style>
+</head>
+<body>
+<!-- For us: is the worker (sw.js) in on this device, and what does it keep? It reads this device only and sends nothing.
+     The button does by hand what "node tools/files.js off" does for everybody. -->
+<h1>What this device keeps</h1>
+<ul id="list"><li>Looking…</li></ul>
+<p><button type="button" id="again">Look again</button> <button type="button" id="gone">Take it off this device</button></p>
+<script>
+"use strict";
+const mb = n => (n / 1e6).toFixed(1) + " MB", rows = l => { document.getElementById("list").innerHTML = l.map(x => "<li>" + x.replace(/[<&]/g, "") + "</li>").join(""); };
+async function look(){
+  const out = [];
+  try {
+    const rel = await fetch("../release.js", { cache: "no-store" }).then(r => r.ok ? r.text() : "");
+    out.push("Release on the site: " + ((/\?v=([\d.]+)/.exec(rel) || [])[1] || "none") + ", files are " + ((/TPRelease = .*files:\s*"(\w+)"/.exec(rel) || [])[1] || "not kept"));
+    if (!navigator.serviceWorker) out.push("This browser has no service workers");
+    else { const l = await navigator.serviceWorker.getRegistrations(); out.push("Workers on this device: " + l.length + (l.length ? " (" + l.map(r => (r.active || r.waiting || r.installing || {}).state).join(", ") + ")" : "")); }
+    const ks = await caches.keys(); out.push("Stores on this device: " + ks.length + (ks.length ? " (" + ks.join(", ") + ")" : ""));
+    if (ks.includes("tp-files")) out.push("Files kept: " + (await (await caches.open("tp-files")).keys()).length);
+    if (ks.includes("tp-files-meta")){ const c = await caches.open("tp-files-meta"), k = (await c.keys()).find(x => /__state$/.test(x.url)); if (k){ const s = await (await c.match(k)).json(); out.push("Its newest release: " + (s.v || "none") + ", mode " + (s.mode || "none")); } }
+    if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); out.push("Used by this site: " + mb(e.usage) + " of " + mb(e.quota)); }
+  } catch(e){ out.push("Something couldn't be read: " + e.message); }
+  rows(out);
+}
+document.getElementById("again").onclick = look;
+document.getElementById("gone").onclick = async () => { try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of ["tp-files", "tp-files-meta"]) await caches.delete(k); } catch(e){} look(); };
+look();
+</script>
+</body>
+</html>

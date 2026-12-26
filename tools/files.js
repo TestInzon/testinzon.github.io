@@ -23,7 +23,8 @@ function line(f){
 }
 function release(){ const m = /\?v=(\d+\.\d+\.\d+)/.exec(read("release.js")); return m ? m[1] : ""; }
 function make(){ const l = names(); return '{"v":"' + release() + '","f":{\n' + l.map(f => JSON.stringify(f) + ":" + JSON.stringify(line(f))).join(",\n") + "\n}}\n"; }
-function mode(){ return (/files:\s*"(\w+)"/.exec(read("release.js")) || [])[1]; }
+const SAYS = /(TPRelease = \{[^}]*files:\s*")(\w+)"/;
+function mode(){ return (SAYS.exec(read("release.js")) || [])[2]; }
 
 // ── the switch ──
 const GONE = `/* sw.js, switched off (node tools/files.js off): whoever still has the worker gets this one in its place. It throws the
@@ -37,7 +38,7 @@ self.addEventListener("activate", function(e){
 });
 `;
 function turn(to){
-  fs.writeFileSync(at("release.js"), read("release.js").replace(/files:\s*"\w+"/, 'files: "' + to + '"'));
+  fs.writeFileSync(at("release.js"), read("release.js").replace(SAYS, "$1" + to + '"'));
   const on = to !== "off", sw = read("sw.js"), off = !/skipWaiting[\s\S]*addEventListener\("fetch"/.test(sw);
   if (!on && !off){ fs.writeFileSync(at("tools/sw-kept.js"), sw); fs.writeFileSync(at("sw.js"), GONE); }
   if (on && off){ fs.writeFileSync(at("sw.js"), read("tools/sw-kept.js")); fs.unlinkSync(at("tools/sw-kept.js")); }

@@ -52,7 +52,7 @@ function ask(){
     if (r.status === 404){ if (mem.gone && Date.now() - mem.gone > 60000) return retire(); mem.gone = mem.gone || Date.now(); aside = 1; return save(); }
     if (!r.ok) throw 0;
     return r.text().then(function(t){
-      var v = (/\?v=(\d+\.\d+\.\d+)/.exec(t) || [])[1], mode = (/files:\s*"(\w+)"/.exec(t) || [])[1];
+      var v = (/\?v=(\d+\.\d+\.\d+)/.exec(t) || [])[1], mode = (/TPRelease = \{[^}]*files:\s*"(\w+)"/.exec(t) || [])[1];
       if (!v || !mode) throw 0;
       if (mode === "off") return retire();
       mem.gone = 0; mem.mode = mode; mem.at = Date.now(); mem.with = (/plays_with:\s*"([\d.]+)"/.exec(t) || [])[1] || "";

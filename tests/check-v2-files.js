@@ -28,6 +28,7 @@ check("none of the first five faces is on it", !names.some(f => /(chick|eagle|li
 const rel = read("release.js"), v = F.release(), mode = F.mode(), pages = fs.readdirSync(root).filter(f => /\.html$/.test(f)), nums = new Set(pages.flatMap(f => read(f).match(/\?v=\d+\.\d+\.\d+/g) || []));
 check("release.js has the number of the pages", nums.size === 1 && nums.has("?v=" + v), [...nums].join() + " and " + v);
 check("release.js is small and says one number", rel.length < 1200 && (rel.match(/\?v=\d/g) || []).length === 1);
+check("release.js says once, and only where it counts, whether files are kept", (rel.match(/files:\s*"/g) || []).length === 1 && /^self\.TPRelease = \{[^}]*files: "\w+"/m.test(rel));   // a word in its note was taken for the switch once
 check("plays_with is a release that has been", /plays_with:\s*"2\.\d+\.\d+"/.test(rel));
 const sw = read("sw.js"), dev = read("device.js"), offs = [mode === "off", sw === F.GONE, /, ON = false;/.test(dev), fs.existsSync(path.join(root, "tools/sw-kept.js"))];
 check("the switch stands on, idle or off, in all its places", /^(on|idle|off)$/.test(mode) && offs.every(x => x === offs[0]), mode + " " + offs.join());

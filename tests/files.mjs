@@ -23,7 +23,7 @@ function release(name, v, change = {}){
   cp.execSync("git init -q", { cwd: to });
   fs.readdirSync(to, { recursive: true }).filter(f => /\.(js|html|css)$/.test(f) && !/^(tools|\.git)/.test(f)).forEach(f => put(p2(to, f), fs.readFileSync(p2(to, f), "utf8").replace(/\?v=2\.\d+\.\d+/g, "?v=" + v)));
   ["tools/files.js", "sw.js", "release.js", "files.json", "device.js"].forEach(f => { if (fs.existsSync(p2(to, f))) put(p2(to, f), fs.readFileSync(p2(to, f))); });
-  if (fs.readFileSync(path.join(to, "release.js"), "utf8").match(/files: "(\w+)"/)[1] !== "on") cp.execSync("node tools/files.js on", { cwd: to });
+  if (fs.readFileSync(path.join(to, "release.js"), "utf8").match(/TPRelease = .*files: "(\w+)"/)[1] !== "on") cp.execSync("node tools/files.js on", { cwd: to });
   Object.entries(change).forEach(([f, x]) => put(p2(to, f), x(fs.readFileSync(p2(to, f), "utf8"))));
   cp.execSync("node tools/files.js", { cwd: to }); return to;
 }

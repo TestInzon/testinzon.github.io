@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.568.0] — 2026-12-27 AEDT — A page that says what a device keeps
+
+- tools/files.html reads on this device alone whether the site's worker is in, which release it knows and how many files it keeps,
+  and can take it off by hand. For our own checks and for a look at a real phone; nothing links to it and it sends nothing.
+- The switch reads the line it is meant to read: the note above it in release.js named the same words, and was read first.
+- Nothing changes for players. No Firebase change. Revert point: v2.567.0.
+
 ## 🐛 [2.567.0] — 2026-12-27 AEDT — Bots on the stand: they choose, speak and leave a note that fits
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-talk.js, tests/check-v2-bot-roles.js, tests/check-v2-bot-talk.js.
