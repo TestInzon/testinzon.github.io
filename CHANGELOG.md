@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.484.0] — 2026-12-26 AEDT — The check for Impostor's secrets really looks at the big clock
+
+**Status: 🧪 Tests only** (nothing a player sees). **Files:** tests/hidden.mjs. No Firebase change.
+
+- **Before:** the check stopped every movement before its pictures, and in some moments that also left the big clock invisible, so it compared nothing there.
+- **Now:** the clock is in every picture, and the check fails if it isn't. A few dots along the clock's outline no longer count, another number or colour does. With the whole check on: no difference between the impostor and anybody else.
+
 ## 🐛 [2.483.0] — 2026-12-26 AEDT — No more dotted lines on faces
 
 - **Asked by:** the owner's picture of Impostor's clues, 26 Dec 2026: thin

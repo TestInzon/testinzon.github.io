@@ -56,16 +56,18 @@ const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel),
   const info = await p.evaluate(W => ({ title: document.title, tall: document.documentElement.scrollHeight, y: Math.round(scrollY),
     words: [...document.querySelectorAll(W)].filter(e => e.checkVisibility() && e.getClientRects().length).map(e => { const t = e.querySelector(".imp-same > :not([aria-hidden])") || e, c = getComputedStyle(t), q = document.createRange(); q.selectNodeContents(t); const r = e.getBoundingClientRect();
       return { sel: e.id || e.className, look: [c.fontSize, c.fontWeight, c.color, c.backgroundColor, e.closest(".cine") ? "" : Math.round(r.height)].join(" "), lines: new Set([...q.getClientRects()].map(x => Math.round(x.top / 6))).size, text: t.textContent.trim() }; }) }), WORDS);
+  info.box = await p.evaluate(() => { const c = document.querySelector("#tpTimer:not([hidden]) .tt-clock"); if (!c) return null; const q = c.getBoundingClientRect(); return [q.left - 6, q.right + 6, q.top - 14, q.bottom + 8]; });
   info.bar = await p.evaluate(() => { const f = document.querySelector("#tpTimer:not([hidden]) .tt-half.l .tt-fill"); return f ? new DOMMatrix(getComputedStyle(f).transform).e / Math.max(1, f.offsetWidth) : -1; });   // how far the big clock's bar has come: measured, and drawn full in the pictures that are compared
-  await p.evaluate(() => document.getAnimations().forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e){} }));   // what a script moves (the big clock's bar) stands still too: a few hundredths of a second are no difference
+  await p.evaluate(() => document.getAnimations().forEach(a => { try { const t = a.effect.target; if (!t || !t.closest("#tpTimer")){ a.pause(); a.currentTime = 0; } else if (!t.matches(".tt-fill, .tt-run")) a.finish(); } catch (e){} }));   // what a script moves (the big clock's bar) stands still too: a few hundredths of a second are no difference
+  info.gone = await p.evaluate(() => { const c = document.querySelector("#tpTimer:not([hidden], .gone)"); return !!c && getComputedStyle(c).opacity !== "1"; });
   const seen = await p.screenshot({ encoding: "base64" });
   await p.evaluate(W => { const s = document.createElement("style"); s.id = "hidBlank"; s.textContent = W.split(", ").map(x => x + "," + x + " *").join() + "{ color:transparent !important; text-shadow:none !important; } #tpTimer .tt-fill, #tpTimer .tt-run{ transform:none !important; }"; document.head.appendChild(s); }, WORDS);
   const blank = await p.screenshot({ encoding: "base64" }); await p.evaluate(() => document.getElementById("hidBlank").remove());
   return { info, seen, blank };
 };
-const where = (p, A, B) => p.evaluate(async (A, B) => { const im = async d => { const m = await createImageBitmap(await (await fetch("data:image/png;base64," + d)).blob()), c = new OffscreenCanvas(m.width, m.height), x = c.getContext("2d"); x.drawImage(m, 0, 0); return x.getImageData(0, 0, m.width, m.height); };
-  const a = await im(A), z = await im(B); let n = 0, l = 1e9, r = -1, t = 1e9, u = -1; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - z.data[i]) > 40 || Math.abs(a.data[i + 1] - z.data[i + 1]) > 40 || Math.abs(a.data[i + 2] - z.data[i + 2]) > 40){ n++; const x = i / 4 % a.width, y = i / 4 / a.width | 0; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); u = Math.max(u, y); }
-  return n /* an edge a shade apart is nothing anybody sees */ ? `${n} pixels, ${l},${t} to ${r},${u}` : ""; }, A, B).catch(e => "could not compare: " + e.message);
+const where = (p, A, B, box) => p.evaluate(async (A, B, box) => { const im = async d => { const m = await createImageBitmap(await (await fetch("data:image/png;base64," + d)).blob()), c = new OffscreenCanvas(m.width, m.height), x = c.getContext("2d"); x.drawImage(m, 0, 0); return x.getImageData(0, 0, m.width, m.height); };
+  const a = await im(A), z = await im(B); let n = 0, m = 0, l = 1e9, r = -1, t = 1e9, u = -1; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - z.data[i]) > 40 || Math.abs(a.data[i + 1] - z.data[i + 1]) > 40 || Math.abs(a.data[i + 2] - z.data[i + 2]) > 40){ const x = i / 4 % a.width, y = i / 4 / a.width | 0; if (box && x >= box[0] && x <= box[1] && y >= box[2] && y <= box[3]) m++; n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); u = Math.max(u, y); }
+  return n && (n > m || m > 40) /* an edge a shade apart is nothing anybody sees, nor a few dots along the big clock's own outline: another number or colour is hundreds */ ? `${n} pixels, ${l},${t} to ${r},${u}` : ""; }, A, B, box).catch(e => "could not compare: " + e.message);
 
 async function round(o){
   const cards = [{ role: "faithful" }, o.two ? { role: "impostor", partners: ["p3"] } : { role: "impostor" }], ps = await Promise.all(cards.map(c => open(o, c)));
@@ -74,11 +76,12 @@ async function round(o){
   const step = async (what, more) => {
     looks++; let [x, y] = await both(look); const say = t => bad.push(name + ": " + what + ": " + t);
     // a busy computer can be late with a frame or a clock: out only when it stays out
-    const same = async () => x.info.tall === y.info.tall && x.info.y === y.info.y && (x.blank === y.blank || !await where(ps[0], x.blank, y.blank));
+    const same = async () => x.info.tall === y.info.tall && x.info.y === y.info.y && (x.blank === y.blank || !await where(ps[0], x.blank, y.blank, x.info.box));
     for (let i = 0; i < 4 && !await same(); i++){ await sleep(400); [x, y] = await both(look); }
     if (SAVE) for (const [k, v] of [["word", x], ["impostor", y]]) fs.writeFileSync(path.join(SAVE, [o.w, o.lang, o.theme, o.two ? 2 : 1, o.fast ? "fast" : "cine", o.film ? "film" : "", what.replace(/\W+/g, "-"), k].filter(Boolean).join("_") + ".png"), Buffer.from(v.seen, "base64"));
-    if (x.blank !== y.blank){ const d = await where(ps[0], x.blank, y.blank);
+    if (x.blank !== y.blank){ const d = await where(ps[0], x.blank, y.blank, x.info.box);
       if (d) say("the pictures differ (" + d + ")"); }
+    if (x.info.gone || y.info.gone) say("the big clock isn't in the picture, so nothing was compared");
     if (Math.abs(x.info.bar - y.info.bar) > .03) say(`the big clock's bar is at ${x.info.bar.toFixed(3)} and ${y.info.bar.toFixed(3)}`);
     if (x.info.title !== y.info.title) say("the tab's title differs"); if (x.info.tall !== y.info.tall || x.info.y !== y.info.y) say(`the page is ${x.info.tall} and ${y.info.tall} px tall, at ${x.info.y} and ${y.info.y}`);
     if (x.info.words.length !== y.info.words.length) say("not the same lines of text on the card"); else x.info.words.forEach((w, i) => { const v = y.info.words[i]; if (w.look !== v.look || Math.abs(w.lines - v.lines) > 1) say(`${w.sel}: ${w.look}, ${w.lines} lines, and ${v.look}, ${v.lines} lines`); });

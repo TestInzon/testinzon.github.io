@@ -1,9 +1,9 @@
 /* race-tracks/blossom.js: a valley of cherry trees and tiled roofs, driven on the earth path itself between posts and pale stones: a palace
    in its courtyard, villages, rice in steps, a river under wooden bridges, people in hanbok, magpies, petals over all of it (the owner,
    25 and 26 Dec 2026: "cherry blossom petals flying across the screen", tracks "on the ground itself"). The land: race-world.js. */
-import { THREE, P, merge, rnd, clamp, lerp, TAU, ball, cyl, box, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.483.0';
-import { thing } from '../race-world.js?v=2.483.0';
-import { bird, circling } from '../race-life.js?v=2.483.0';
+import { THREE, P, merge, rnd, clamp, lerp, TAU, ball, cyl, box, pole, mix, slopes, gully, bendsOf, order, DEEP, bridge, parting, puffs, markers, patch, worldPlace } from '../race-works.js?v=2.484.0';
+import { thing } from '../race-world.js?v=2.484.0';
+import { bird, circling } from '../race-life.js?v=2.484.0';
 const GRASS = mix('#63a04c', '#9bcb68'), FALLEN = mix('#f09fbd', '#ffdbe7'), PATH = mix('#cdb48a', '#e2cfa8'), dusk = f => clamp((f - 0.45) / 0.45, 0, 1), wood = '#a23b2c';
 /* made in Blender (assets/worlds/kit-blossom.bin); without the world's files nothing stands there */
 const own = n => () => (thing(n) || new THREE.BoxGeometry(0.001, 0.001, 0.001)).clone(), magpie = () => (thing('magpie0') || bird('#23262e', '#f4f6fa', '#2f4f8a', 1)).clone();
