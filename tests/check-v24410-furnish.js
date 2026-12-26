@@ -21,6 +21,10 @@ const own = { "h-cloud": 80, "h-star": 160 }; const at = (home, all) => C.homeOf
 check("what isn't owned doesn't stand there", JSON.stringify(at({ rug: "cloud", lamp: "star", seat: "beanbag" })) === JSON.stringify({ rug: "cloud", lamp: "star" }), at({ rug: "cloud", lamp: "star", seat: "beanbag" }));
 check("a thing stands only in its own place", Object.keys(at({ seat: "cloud", rug: "star", door: "star" })).length === 0);
 check("somebody else's garage takes only what this page knows", JSON.stringify(at({ rug: "wave", seat: "throne", wall: 7, lamp: null, table: { a: 1 }, cellar: "star", door: "constructor" }, true)) === '{"rug":"wave"}', at({ rug: "wave", seat: "throne", wall: 7, lamp: null, table: { a: 1 }, cellar: "star", door: "constructor" }, true));
+// the lighthouse took another thing's place (the owner, 26 Dec 2026): whoever bought the old one has the new one, where it stood, and pays nothing
+{ const was = { owned: { "h-lampstand": 160 }, home: { corner: "lampstand" }, purse: { earned: 500, spent: 160 } }, now = '{"corner":"lighthouse"}';
+  check("who bought the old corner piece finds the new one in its place, at home and at a friend's", JSON.stringify(C.homeOf(was)) === now && JSON.stringify(C.homeOf({ corner: "lampstand" }, true)) === now && !T.lampstand && C.price("h-lampstand") === 0, C.homeOf(was));
+  check("and can't pay for it a second time", !C.buy(was, "h-lighthouse") && !!C.buy({ purse: { earned: 500, spent: 0 } }, "h-lighthouse")); check("the old one is in no list of the shop", !/lampstand/.test(ho + f3)); }
 // 3. The shapes
 const list = (/export const THINGS = \{([\s\S]*?)\n?\};/.exec(f3) || [])[1] || "", there = {}; for (const m of list.matchAll(/(\w+): \{ at: '(\w+)'/g)) there[m[1]] = m[2];
 check("the shop and the 3D agree on every thing and its place", K.length === Object.keys(there).length && K.every(k => there[k] === T[k][0]), K.filter(k => there[k] !== T[k][0]));

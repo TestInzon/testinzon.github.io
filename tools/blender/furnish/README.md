@@ -1,6 +1,6 @@
 # The things for the garage
 
-Eighteen things to buy in My house, shaped and lit like the homes (`../homes/`), each as one small file with its light painted in.
+The things to buy in My house, shaped and lit like the homes (`../homes/`), each as one small file with its light painted in.
 
 - `things.py`: the shapes. `garage_bits.py`: the little table, the lights, the bunting, and the parts that move (goldfish, singing fish).
 - `shop.py`: sets a thing where it will stand, paints its light, and writes `out/<thing>.thing`, `.thing.gz` and `.webp`.

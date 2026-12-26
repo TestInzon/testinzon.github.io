@@ -85,14 +85,25 @@ def corner_alarm():
     ring(st,.2,.035,(0,y+.84,0),u=22,v=8,arc=math.pi); rod(st,(0,y+.72,0),(0,y+.92,0),.028,8); ball(st,.07,(0,y+.94,0),u=12,v=9)
     # his nightcap hangs on one bell
     c=mat('#5f8fc4','knit',.97); tube(c,[(.46,y+.93,.02),(.56,y+1.12,.02),(.78,y+1.1,.05),(.86,y+.86,.08)],lambda t:.2*(1-t)+.03,14,6); ring(mat('#fff2d8','knit',.97),.2,.05,(.45,y+.92,.02),(HP,.35,0),u=22,v=8); ball(mat('#fff2d8','knit',1),.08,(.87,y+.8,.08),u=14,v=10)
-def corner_lampstand():
-    """the golden lampstand with seven lamps"""
-    g=mat('#e6ab2c',rough=.22,metal=.92); lathe(g,[(0,.0),(.36,0),(.37,.05),(.27,.09),(.24,.16),(.13,.2),(.08,.28)],seg=36); rod(g,(0,.2,0),(0,1.62,0),.045,14)
-    for y in (.62,.86,1.1): lathe(g,[(.045,-.05),(.09,-.015),(.1,.01),(.06,.045),(.045,.06)],(0,y,0),seg=20)
-    fl=mat('#ffd27a',glow=6)
-    for k,R in enumerate((.26,.48,.70)):
-        ring(g,R,.034,(0,1.62-.0,0),(0,0,math.pi),u=30,v=9,arc=math.pi); [lathe(g,[(.034,-.04),(.066,-.01),(.034,.04)],(s*R*math.sin(1.0),1.62-R*math.cos(1.0),0),(0,0,s*(HP-.57)),seg=14) for s in (-1,1)]
-    for x in (-.7,-.48,-.26,0,.26,.48,.7): lathe(g,[(.034,0),(.05,.02),(.095,.07),(.1,.1),(.085,.1),(.0,.07)],(x,1.6,0),seg=18); lathe(fl,[(0,.0),(.032,.045),(.036,.07),(.018,.13),(0,.17)],(x,1.69,0),seg=12,sharp=0)
+def corner_lighthouse(split=lambda:0,whole=lambda:0):
+    """a lighthouse for the living room, on its rock; a paper boat has found it"""
+    rk=mat('#8d9aa3',None,.9); r=random.Random(11); wh=mat('#fffaf0',rough=.42,coat=.35); rd=mat('#e5503f',rough=.38,coat=.45); br=gold(); dk=mat('#33414f',rough=.45,coat=.3)
+    for k in range(9): a=k*TAU/9+.2; ball(rk,.17+.05*r.random(),(math.cos(a)*(.31+.03*r.random()),.05,math.sin(a)*(.31+.03*r.random())),(1.15,.75,1),(0,a,.2),u=9,v=6,cut=-.2)
+    ball(rk,.40,(0,.02,0),(1,.42,1),u=20,v=10,cut=0)
+    y0,y1=.14,1.36; R=lambda y:.275-.105*((y-y0)/(y1-y0))**.85; n=6
+    for i in range(n): a=y0+(y1-y0)*i/n; b=y0+(y1-y0)*(i+1)/n; lathe((wh,rd)[i%2],[(R(a),a),(R((a+b)/2),(a+b)/2),(R(b),b)],seg=36,sharp=0)
+    # the gallery, its rail, and the room of the lamp
+    lathe(dk,[(.12,1.34),(.18,1.36),(.265,1.40),(.27,1.43),(.10,1.435)],seg=36); [rod(br,(math.sin(k*TAU/12)*.245,1.42,math.cos(k*TAU/12)*.245),(math.sin(k*TAU/12)*.245,1.55,math.cos(k*TAU/12)*.245),.008,6) for k in range(12)]; [ring(br,.245,.010,(0,y,0),(HP,0,0),u=40,v=6) for y in (1.55,1.49)]
+    gl=mat('#ffb63d',glow=1.15); lathe(gl,[(.118,1.435),(.126,1.55),(.126,1.60),(.118,1.70)],seg=28,sharp=0); [rod(dk,(math.sin(k*TAU/6)*.142,1.43,math.cos(k*TAU/6)*.142),(math.sin(k*TAU/6)*.142,1.71,math.cos(k*TAU/6)*.142),.011,6) for k in range(6)]; ring(dk,.142,.013,(0,1.70,0),(HP,0,0),u=32,v=6)
+    lathe(rd,[(.185,1.70),(.19,1.715),(.165,1.79),(.105,1.86),(.03,1.895),(0,1.9)],seg=32,sharp=0); lathe(rd,[(0,1.70),(.185,1.70)],seg=32); ball(br,.036,(0,1.92,0),u=14,v=9); rod(br,(0,1.92,0),(0,2.02,0),.008,6)
+    # a door, a doormat, two small windows with somebody at home
+    d=lambda y,w,h,m,z=.012: sheet(m,lambda u,v:((lambda a,q:(math.sin(a)*(R(q)+z),q,math.cos(a)*(R(q)+z)))((u-.5)*w/R(y),y+(v*(1 if abs(u-.5)<1e-9 else 1))*h*(1-.28*(2*u-1)**2*(v)))),10,8,uvs=(w,h),vary=0)
+    d(.155,.20,.29,dk,.006); d(.16,.155,.25,mat('#2f8f9a',rough=.45,coat=.3),.014); ball(br,.012,(.045,.27,R(.27)+.022),u=8,v=6)
+    for y,a in ((.72,.35),(1.06,-.3)): X=T((0,0,0),(0,a,0)); P=lambda u,v,z,w,h:(lambda q,t:(math.sin(t)*(R(q)+z),q,math.cos(t)*(R(q)+z)))(y+(v-.5)*h,(u-.5)*w/R(y)); sheet(dk,lambda u,v:P(u,v,.006,.105,.135),4,3,M=X,vary=0); sheet(gl,lambda u,v:P(u,v,.012,.075,.105),4,3,M=X,vary=0)
+    # the boat: folded paper, run aground on the rock, quite happy
+    pp=mat('#ffffff',None,.85); M=T((.33,.20,.27),(.10,-.55,.16),1.0); bm=bmesh.new(); V=[bm.verts.new(p) for p in ((-.17,.10,0),(.17,.10,0),(0,.075,.075),(0,.075,-.075),(-.085,0,0),(.085,0,0),(0,.19,0),(-.055,.07,0),(.055,.07,0))]
+    for f in ((0,2,4),(4,2,5),(5,2,1),(0,4,3),(4,5,3),(5,1,3),(7,8,6)): bm.faces.new([V[i] for i in f])
+    pour(bm,pp,M,smooth=False,vary=0)
 # ---- on the table, on the shelf ----
 def small_jar(): cyl(mat('#cfe5e0',None,.12),.12,.12,.28,(0,.14,0),seg=20,bev=.03); cyl(mat('#7fa66a',None,.6),.123,.123,.16,(0,.1,0),seg=20,bev=.02); cyl(mat('#c98a4f','wood',.6),.1,.1,.05,(0,.3,0),seg=16)
 def small_tin():

@@ -48,7 +48,7 @@
   function body(i, name){
     var have = home(i), L = Object.keys(C.THINGS).filter(function(k){ return have[C.THINGS[k][0]] === k; }), waved = RRG.wavedToday(uid), h = "", r = ride(i);
     if (pick && L.indexOf(pick) < 0) pick = "";
-    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
+    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=3" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(pick ? N.thing[pick][ko() ? 3 : 2] : L.length ? t("look") : t("bare", { name: name })) + "</p></div>";
     var own = pick && TPShells.owned("h-" + pick);
     h += '<div class="hs-go vs-go">' + (pick && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +

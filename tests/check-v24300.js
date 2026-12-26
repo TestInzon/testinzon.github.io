@@ -40,6 +40,6 @@ const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "ko
   check("Wally keeps his first home until his sheet is here, in the same form", /id === 'wally' \? await old\(id, o\) : await home\(/.test(h3) && /import\('\.\/garages3d\.js'\)/.test(h3) && !size("homes3d/wallaby.room"));
   const names = Function("return " + ho.match(/var HOME = (\{[\s\S]*?\});/)[1])(); check("a name for each, in English and Korean", Object.keys(names).length === 10 && Object.keys(names).every(id => names[id] && /^[A-Z][a-z]+'s /.test(names[id][0]) && /[가-힣]/.test(names[id][1])) && new Set(Object.values(names).map(n => n[0].replace(/^\w+'s /, ""))).size === 10);
   check("Home's door drops a picture kept from the old garage", /return \["home2", p\.uid/.test(read("shells.js")));
-  check("no name of a home that is gone", !/lighthouse|hangar|art studio|river shed|등대|격납고|화실/.test(ho));
+  check("no name of a home that is gone", !/lighthouse|hangar|art studio|river shed|등대|격납고|화실/i.test(JSON.stringify(names)) && !/hangar|art studio|river shed|격납고|화실/.test(ho));   // a lighthouse may be bought for the corner (v2.538.0), it is nobody's home any more
   console.log((fail ? "FAILED" : "OK") + " check-v24300: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL  " + (e && e.stack || e)); process.exit(1); });

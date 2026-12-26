@@ -79,7 +79,7 @@
     beanbag: ["Beanbag", "빈백", "Easy to get into. Nobody has ever got out in one go.", "앉기는 쉬워요. 한 번에 일어난 사람은 아직 없어요."],
     bath: ["Bathtub sofa", "욕조 소파", "The water is a cushion and the foam is a cushion. The duck is a duck.", "물도 쿠션, 거품도 쿠션이에요. 오리만 진짜 오리예요."],
     alarm: ["Giant alarm clock", "커다란 자명종", "As tall as a wardrobe, and fast asleep itself.", "옷장만큼 큰데, 정작 시계가 자고 있어요."],
-    lampstand: ["Golden lampstand", "금 등잔대", "Seven lamps on one stand. It makes the whole garage glow.", "한 등잔대에 등불이 일곱 개. 차고가 환해져요."],
+    lighthouse: ["Living room lighthouse", "거실 등대", "Since it came, no ship has run into the sofa.", "이게 온 뒤로 소파에 부딪힌 배가 한 척도 없어요."],
     cloud: ["Sleeping cloud rug", "잠든 구름 러그", "Walk softly, it has only just dropped off.", "살살 걸어요. 이제 막 잠들었거든요."],
     wave: ["Wave rug", "물결 러그", "The sea, without the sand between your toes.", "발가락 사이에 모래가 안 끼는 바다예요."],
     australia: ["Map of Australia", "호주 지도", "The kangaroo knows the way. Nobody else does.", "길은 캥거루만 알아요."],
@@ -305,7 +305,7 @@
   }
   function thingsHTML(){
     var k = pick.thing, it = item(), have = T.home(), owned = k && T.owned(it), stands = k && have[placeOf(k)] === k, other = k && !stands && have[placeOf(k)], cost = C.price(it), go = ["", ""];
-    var h = cards(Object.keys(C.THINGS), k, function(x){ return '<img src="assets/house/things/' + x + '.webp" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[placeOf(x)] === x ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
+    var h = cards(Object.keys(C.THINGS), k, function(x){ return '<img src="assets/house/things/' + x + '.webp?v=3" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[placeOf(x)] === x ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
     if (k){
       if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
       else go[1] = stands ? '<p class="hs-now">' + RRG.ic("check") + esc(t("stands")) + '</p><button type="button" data-hs="off">' + esc(t("away")) + "</button>" : '<button type="button" class="primary" data-hs="use">' + esc(t("put")) + "</button>";
@@ -336,7 +336,7 @@
     if (!pick.wardrobe) hold(top());
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
     $("hsName").textContent = l(HOME[who]);
-    var held = $("hsHeld"), hold_ = tab === "garage" && furn() && pick.thing ? "assets/house/things/" + pick.thing + ".webp" : ""; if (held._k !== hold_){ held._k = hold_; if (hold_) held.src = hold_; held.classList.toggle("on", !!hold_); }      // without 3D the thing they tapped lies on the picture of the garage
+    var held = $("hsHeld"), hold_ = tab === "garage" && furn() && pick.thing ? "assets/house/things/" + pick.thing + ".webp?v=3" : ""; if (held._k !== hold_){ held._k = hold_; if (hold_) held.src = hold_; held.classList.toggle("on", !!hold_); }      // without 3D the thing they tapped lies on the picture of the garage
     $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", l(HOME[who]) + ". " + t("try3"));
     var n = T.icon() + "<b>" + T.fmt(T.have()) + "</b>", hv = $("hsHave");
     if (hv._h !== n){ var had = hv._k ? hv._n : undefined; hv._h = n; hv._n = T.have(); hv.innerHTML = n; if (had !== undefined) T.count(hv.lastChild, had, hv._n); hv.setAttribute("aria-label", t("have", { n: T.fmt(T.have()) })); } hv._k = T.known();
@@ -393,7 +393,7 @@
     if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : TPGarage.scene(who, { ride: on, look: L, close: kind !== "ride" }), k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
     hush(true);
     TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
-      piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", still: p.thing ? ["assets/house/things/" + p.thing + ".webp"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
+      piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", still: p.thing ? ["assets/house/things/" + p.thing + ".webp?v=3"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
   }
   document.addEventListener("click", function(ev){
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;

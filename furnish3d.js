@@ -8,7 +8,7 @@
                        own shape, so a new one has it by itself. house3d.js sets every foot on it (settle); tests/feet.mjs looks
    What a thing costs and who owns it: shells.js. Knows nothing about either. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=2';      // raise this number whenever a file in furnish/ changes
+const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=3';      // raise this number whenever a file in furnish/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), HP = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /* where each place is, in metres: x right, y up, z towards us; q: turned; s: size. A home of its own shape says where instead */
 const SPOTS = { rug: { at: [-1.58, .004, .9], q: .2, s: .82 }, seat: { at: [-2.68, 0, -.25], q: .75, s: .8 }, corner: { at: [-2.36, 0, -1.74], q: .26, s: .72 }, wall: { at: [-3.4, 2.1, -.72], q: HP, s: .9 },
@@ -20,7 +20,7 @@ const HOMES = {      // only what differs. Measured, not only looked at: tests/f
   koala: { wall: { at: [-2.36, 2.02, -2.42], q: 0, s: .62 } }
 };
 /* the place each thing belongs to; w: how wide what hangs over the door was made; tap: what it does when touched */
-export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug', size: .83 }, beanbag: { at: 'seat', sit: { y: .62, z: .02, k: 1.5 }, tap: 'squash' }, bath: { at: 'seat', sit: { y: .80, z: .05, k: 1.4 }, tap: 'squash' }, alarm: { at: 'corner', tap: 'ring' }, lampstand: { at: 'corner' },
+export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug', size: .83 }, beanbag: { at: 'seat', sit: { y: .62, z: .02, k: 1.5 }, tap: 'squash' }, bath: { at: 'seat', sit: { y: .80, z: .05, k: 1.4 }, tap: 'squash' }, alarm: { at: 'corner', tap: 'ring' }, lighthouse: { at: 'corner', tap: 'beam' },
   biscuit: { at: 'wall' }, rainbow: { at: 'wall' }, australia: { at: 'wall' }, singer: { at: 'wall', tap: 'sing' }, fruit: { at: 'table' }, books: { at: 'table' }, goldfish: { at: 'table', tap: 'swim' }, finder: { at: 'table' },
   star: { at: 'lamp' }, doves: { at: 'lamp', tap: 'fly' }, lights: { at: 'door', w: 2.6 }, flags: { at: 'door', w: 2.9 } };
 export const PLACES = Object.keys(SPOTS);
@@ -48,6 +48,13 @@ function bowl() { // the goldfish's glass: seen through, so it isn't in the pain
   const top = new THREE.Mesh(new THREE.CircleGeometry(.252, 56).rotateX(-HP), new THREE.MeshBasicMaterial({ color: '#9fdcf2', transparent: true, opacity: .42, depthWrite: false })), rim = new THREE.Mesh(new THREE.TorusGeometry(.183, .009, 10, 56).rotateX(HP), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 }));
   const shine = new THREE.Mesh(new THREE.PlaneGeometry(.035, .16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); shine.position.set(-.15, .23, .205); shine.rotation.set(-.12, -.62, .18); top.position.y = .29; rim.position.y = .41; glass.renderOrder = 3; top.renderOrder = 2; shine.renderOrder = 4; g.add(glass, top, rim, shine); g.position.y = .68; return g;
 }
+/* the light of the lighthouse goes round: two soft fans and a glow, thinner than air, so nothing stands in their way */
+function beam() {
+  const g = new THREE.Group(), n = 20, P = [], C = [], I = []; for (const [x, r, a] of [[.13, .05, .5], [.55, .13, .2], [1.05, .24, 0]]) for (let i = 0; i <= n; i++) { const q = i / n * Math.PI * 2; P.push(x, Math.sin(q) * r * .8, Math.cos(q) * r); C.push(1, .84, .5, a); }
+  for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); G.setIndex(I);
+  const m = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .62, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }); for (const q of [0, Math.PI]) { const e = new THREE.Mesh(G.clone(), m()); e.rotation.y = q; e.renderOrder = 5; g.add(e); }
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), w = x.createRadialGradient(32, 32, 2, 32, 32, 32); w.addColorStop(0, 'rgba(255,214,130,.75)'); w.addColorStop(.4, 'rgba(255,196,96,.28)'); w.addColorStop(1, 'rgba(255,180,80,0)'); x.fillStyle = w; x.fillRect(0, 0, 64, 64); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.95); s.renderOrder = 6; g.add(s); g.position.y = 1.575; return g;
+}
 /* how high a rug is, every two centimetres: its own faces laid out on a grid, the highest one counts */
 function heights(m) {
   const [a, b] = m.box, k = 50, w = Math.ceil((b[0] - a[0]) * k) + 1, d = Math.ceil((b[2] - a[2]) * k) + 1, H = new Float32Array(w * d);
@@ -60,14 +67,14 @@ export function furnish(scene, room, o = {}) {
   function build(name, m) {
     const place = THINGS[name].at, s = spots(place), g = new THREE.Group(), inner = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: m.map }), parts = {}, wide = THINGS[name].w ? s.wide / THINGS[name].w : 1;
     for (const p of m.parts) { const e = new THREE.Mesh(p.g, mat); if (p.pivot) { const h = new THREE.Group(); h.position.fromArray(p.pivot); if (place === 'table') h.position.y += .68; e.position.copy(h.position).negate(); h.add(e); inner.add(h); parts[p.name] = h; parts[p.name].home = h.position.clone(); } else inner.add(e); }
-    if (name === 'goldfish') inner.add(bowl()); g.add(inner); g.position.fromArray(s.at); g.rotation.y = s.q || 0; g.scale.set(s.s * wide, s.s, s.s).multiplyScalar(THINGS[name].size || 1);
+    if (name === 'goldfish') inner.add(bowl()); const ray = name === 'lighthouse' ? beam() : null; if (ray) g.add(ray); g.add(inner); g.position.fromArray(s.at); g.rotation.y = s.q || 0; g.scale.set(s.s * wide, s.s, s.s).multiplyScalar(THINGS[name].size || 1);
     if (/seat|corner|table/.test(place)) { const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.35, (b[2] - a[2]) * 1.5).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2, .006, (a[2] + b[2]) / 2); g.add(q); }
     if (place === 'wall') { /* light comes from the upper left: what hangs darkens the wall a little below and to the right */
       const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.22, (b[1] - a[1]) * 1.26), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2 + .05, (a[1] + b[1]) / 2 - .07, a[2] + .006); g.add(q); }
     if (place === 'lamp') { const l = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, 5), new THREE.MeshBasicMaterial({ color: '#7a5636' })); l.position.y = m.box[1][1] + 2.49; g.add(l); }      // its string goes on up, out of the picture
-    root.add(g); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(inner); inner.traverse(e => { e.userData.thing = name; }); return { name, place, g, inner, parts, mat, box, high: /rug|seat/.test(place) ? m.high = m.high || heights(m) : null, in: 0, act: 0 };
+    root.add(g); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(inner); inner.traverse(e => { e.userData.thing = name; }); return { name, place, g, ray, inner, parts, mat, box, high: /rug|seat/.test(place) ? m.high = m.high || heights(m) : null, in: 0, act: 0 };
   }
-  const drop = t => { t.g.removeFromParent(); t.mat.dispose(); t.g.traverse(e => { if (e.isMesh && e.material !== t.mat) { e.material.dispose(); e.geometry.dispose(); } }); };
+  const drop = t => { t.g.removeFromParent(); t.mat.dispose(); t.g.traverse(e => { if (e.isSprite) { e.material.map.dispose(); e.material.dispose(); } if (e.isMesh && e.material !== t.mat) { e.material.dispose(); e.geometry.dispose(); } }); };
   /* what the home itself has standing just there makes room */
   const clear = () => { for (const p of Object.values(room.pieces || {})) { const was = p.visible; p.visible = true; const b = new THREE.Box3().setFromObject(p).expandByScalar(-.06); p.visible = !Object.values(here).some(t => t.place !== 'rug' && t.box.intersectsBox(b)); if (was !== p.visible && o.changed) o.changed(); } };
   async function set(want = {}, fresh) {
@@ -84,6 +91,7 @@ export function furnish(scene, room, o = {}) {
       I.position.y = y; if (!(h.in > 0 && /wall|lamp|door|rug/.test(p))) I.scale.y = sy; I.rotation.z = rz;
       if (o.calm) continue;
       if (h.name === 'doves') I.rotation.y = (h.spin = (h.spin || 0) + dt * (.22 + (k > 0 ? k * 2.2 : 0))); if (h.name === 'star') { I.rotation.z = Math.sin(t * .9) * .035; I.rotation.y = t * .12; } if (h.name === 'flags') I.rotation.x = Math.sin(t * 1.4) * .05; if (h.name === 'lights') I.rotation.x = Math.sin(t * 1.1) * .03;
+      if (h.ray) { h.spin = (h.spin === undefined ? .9 : h.spin) + dt * (.42 + (k > 0 ? k * 5 : 0)); h.ray.rotation.y = h.spin; h.ray.position.y = 1.575 + y; h.ray.scale.setScalar(h.in > 0 ? Math.max(.01, 1 - h.in * 2) : 1); }
       if (P.fish) { h.swim = (h.swim || 0) + dt * (.7 + (k > 0 ? k * 3.4 : 0)); const a = h.swim; P.fish.position.set(P.fish.home.x + Math.sin(a) * .06, P.fish.home.y + Math.sin(a * 1.7) * .02, P.fish.home.z + Math.cos(a) * .045); P.fish.rotation.y = a % TAU; }
       if (P.sings) { const u = k > 0 ? Math.min(1, k * 2) : 0; P.sings.rotation.z = u * Math.sin(t * 11) * .16; P.sings.rotation.y = u * -.55 * Math.abs(Math.sin(t * 5.5)); }
     }

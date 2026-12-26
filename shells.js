@@ -60,8 +60,12 @@
   /* For the garage (the owner, 25 Dec 2026: "purchase items for the house", "at least 10 items they can start to purchase
      for their garage"). Seven places, one thing to a place; what is bought comes along into every character's garage.
      The shapes: furnish3d.js. house/home keeps what stands where: { rug: "cloud" } */
-  var THINGS = { beanbag: ["seat", 80], bath: ["seat", 160], alarm: ["corner", 160], lampstand: ["corner", 160], cloud: ["rug", 80], wave: ["rug", 40], australia: ["wall", 80], singer: ["wall", 80], biscuit: ["wall", 40], rainbow: ["wall", 40],
+  var THINGS = { beanbag: ["seat", 80], bath: ["seat", 160], alarm: ["corner", 160], lighthouse: ["corner", 160], cloud: ["rug", 80], wave: ["rug", 40], australia: ["wall", 80], singer: ["wall", 80], biscuit: ["wall", 40], rainbow: ["wall", 40],
     goldfish: ["table", 40], fruit: ["table", 40], finder: ["table", 80], books: ["table", 40], star: ["lamp", 160], doves: ["lamp", 80], lights: ["door", 40], flags: ["door", 40] };
+  /* What another thing has taken the place of (the owner, 26 Dec 2026). Whoever bought the old one owns the new one, and it stands where the old one stood:
+     nothing in an account is written anew, the old name is only read as the new one, here and in a friend's garage. */
+  var ONCE = { lighthouse: "lampstand" };
+  function has(own, item){ var m = /^h-([a-z]+)$/.exec(item); return !!(own && (own[item] || m && knows(ONCE, m[1]) && own["h-" + ONCE[m[1]]])); }
   /* The accessories (v2.359.0, the owner: "allow them to have multiple accessories because some accessories take up only
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
@@ -349,7 +353,7 @@
   }
   function buyCore(was, item, wear){
     var h = copy(was), cost = price(item), owned = h.owned = h.owned || {};
-    if (!cost || owned[item]) return null;
+    if (!cost || has(owned, item)) return null;
     if (balance(h) < cost) return null;
     owned[item] = cost;
     var free = Math.min(cost, trial(h));      // the shells for testing go first: earned ones stay as they are
@@ -372,7 +376,7 @@
   // What stands in the garage: { seat: "bath" }, only what is owned and in its own place. The same for a friend's (all: nothing is asked about owning)
   function homeOf(h, all){
     var o = {}, own = (h && h.owned) || {}, home = all ? h : (h && h.home);
-    Object.keys(THINGS).forEach(function(k){ var p = THINGS[k][0]; if (home && home[p] === k && (all || own["h-" + k])) o[p] = k; });
+    Object.keys(THINGS).forEach(function(k){ var p = THINGS[k][0]; if (home && (home[p] === k || knows(ONCE, k) && home[p] === ONCE[k]) && (all || has(own, "h-" + k))) o[p] = k; });
     return o;
   }
 
@@ -1015,7 +1019,7 @@
   root.TPShells = {
     use: function(f){ own = f; }, hear: hear, core: root.TPShellsCore, icon: icon, words: w, fmt: fmt, amount: amount,
     gift: function(){ var h = mine(), g = giftNow(h, clock()), p = who(); g.known = heard; return p && (p.uid || p.guest) ? g : null; },   // v2.318.0: today's, for the bell's line
-    house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return !!((mine().owned || {})[item]); },
+    house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return has(mine().owned, item); },
     guest: function(){ var p = who(); return !!(p && !p.uid && p.guest); },
     onChange: function(f){ cbs.push(f); },
     // o: { key, people, pct, words, verses }  people: the other real people who took part (company, below); verses: "5:3" each

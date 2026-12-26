@@ -14,7 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
-## 🧪 [2.531.0] — 2026-12-27 AEDT — The check on 3D pictures knows Impostor's new ending
+## ✨ [2.538.0] — 26 December 2026 — A lighthouse for the living room
+
+### My house (the owner, 26 Dec 2026: replace the golden lampstand)
+- The golden lampstand has left the shop. A small red and white lighthouse stands in its corner, for the same 160 shells,
+  with a paper boat run aground on its rock. Its light goes round by itself, and quicker for a moment after a tap.
+- Whoever bought the lampstand has the lighthouse, standing where the lampstand stood. Nothing in an account is written
+  anew: `ONCE` in shells.js reads the old name as the new one, at home and in a friend's garage, and it can't be paid for twice.
+- The small pictures in the shop are asked for by a number now, so a new drawing shows at once.
+
+### Checks
+- `tests/check-v24410-furnish.js`: the old thing is read as the new one, isn't sold a second time, and is in no list.
+
+## 🧪 [2.537.0] — 2026-12-27 AEDT — The check on 3D pictures knows Impostor's new ending
 
 - 🧪 tests/shape.mjs stops at every new 3D picture until somebody has said who keeps it in the shape of its box. Impostor's ending (podium3d-side.js, v2.521.0) wasn't on its list; podium3d.js watches its box, as it does for the other podium. Nothing changes for players. No Firebase change.
 
