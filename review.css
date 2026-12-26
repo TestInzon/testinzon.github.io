@@ -12,7 +12,7 @@ html.rv-open, html.rv-open body{ overflow:hidden; }
    foot (--rv-say, review.js): where the eyes are, over no other words, and no phone keyboard covers it. */
 html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-area-inset-top, 0px))); bottom:auto; }
 .rv-sheet{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(148,163,184,.10); z-index:1600; display:flex; align-items:flex-start; justify-content:center;
-  padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto;
+  padding:max(16px, env(safe-area-inset-top)) 16px 16px; overflow-y:auto; scrollbar-gutter:stable both-edges;   /* v2.455.0: the window doesn't step aside when its scroll bar comes */
   background:rgba(148,163,184,.10); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }   /* v2.423.0: the same veil as behind every other window */
 .rv-sheet.hidden{ display:none; }
 .rv-card{ width:100%; max-width:640px; margin-top:6vh; background:var(--panel); color:var(--ink);
@@ -39,7 +39,7 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 @media (max-width:600px){
   /* Not stretch: a sheet longer than the screen then ran past its own
      background, with the page showing through its lower half (v2.114.0). */
-  .rv-sheet{ padding:0; }
+  .rv-sheet{ padding:0; scrollbar-gutter:auto; }
   .rv-card{ margin-top:0; max-width:none; min-height:100%; border-radius:0; border:0; padding:16px 16px 24px;
     padding-top:max(16px, env(safe-area-inset-top)); }
   .rv-ref{ font-size:1.3rem; }

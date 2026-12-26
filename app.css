@@ -1994,7 +1994,7 @@ html[data-theme="dark"] .recap-row:not(.is-me).bdg-on{ --glint:rgba(255,226,138,
 #endRoundBtn[hidden]{ display:none; }
 /* ── Peek: the passage as an overlay inside the Round stage ── */
 .peek-overlay{ position:fixed; inset:0; box-shadow:0 160px 0 rgba(148,163,184,.10); z-index:1300; background:rgba(148,163,184,.10);
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); overflow-y:auto;
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); overflow-y:auto; scrollbar-gutter:stable both-edges;
   display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; }
 .peek-overlay[hidden]{ display:none; }
 .peek-card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--window, 20px); box-shadow:var(--window-shadow, var(--shadow-3));

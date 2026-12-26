@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.455.0] — 2026-12-26 AEDT — The study plan's window opens without a step aside
+
+- 🐛 On a computer the study plan's window moved 4 pixels to the left half a
+  second after it opened, when its scroll bar came. Room for the bar is now kept
+  on both sides, so the window stays in the middle. The passage's window during
+  a round had the same fault.
+- 🧪 tests/check-v2-alike.js, point 9: such a window keeps that room.
+
 ## 🎨 [2.454.0] — 2026-12-26 AEDT — Block waits behind three dots, and numbers keep their words
 
 - **Why:** the owner: "block button maybe hide it, not so close to Visit their
