@@ -84,7 +84,7 @@ export const KIND_POSES = {
 const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; }, OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95) };
 
 /* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
-const CLAP = { wommy: [.048, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };
+const CLAP = { wommy: [.066, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };
 const TIPS = { finn: [-.75, .45, .50] }; // which way a fin points then
 
 /* ---------- which moment shows which face ----------
@@ -134,7 +134,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=7'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=8'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {

@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.421.0] — 2026-12-26 AEDT — Arms in one soft line
+
+- **Asked by:** the owner, 26 Dec 2026: "make some of their elbows more
+  natural so it doesn't look so sculpted but look like a continuous arm when
+  idle", for Wommy, Koda, Paddy and, slightly, Lumi.
+- 🐨 Their arms run in one soft curve from the shoulder to the paw and get
+  thinner evenly: no fold at the elbow, no bulge above it, and the fur and
+  the light run straight through. Roo's bent arms have a round elbow too.
+- Same skeleton, so waving, clapping, sitting, driving, riding and gliding
+  work as before; hands still touch wheel and bars. Light versions too.
+- 📸 The fifty pictures of these five in My house are drawn anew.
+- Wally stays as he is until his new character sheet comes.
+- No Firebase change. Revert point: v2.420.0.
+- **Checks:** v24210 (every arm's line and thickness, and an old arm fails
+  it), 23940, 24060, 22420. Real phones unchecked.
+
 ## 🎨 [2.420.0] — 2026-12-26 AEDT — No thin line beside the tip any more
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). Seen on Test right after v2.418.0. **Files:** tips.css. No Firebase change.
