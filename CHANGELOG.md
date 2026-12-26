@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.448.0] — 2026-12-26 AEDT — Impostor's film no longer stutters when the camera goes outside
+
+- **Asked by:** nobody; found by our own checks, where Impostor's lobby
+  failed about once in ten tries.
+- 🐛 In the study and the mountain lodge the fire's light went out when the
+  camera left the room, so the graphics chip prepared every surface again in
+  the middle of the picture. It is now only turned down.
+- 🐛 In the village and the forest camp a podium that closed threw away what
+  the lobby's film shares with it. It stays now.
+- No Firebase change. Revert point: v2.447.0.
+- **Checks:** check-v24480 (every place, two scenes at once), tests/frozen.mjs.
+  Real phones unchecked.
+
 ## 🎨 [2.447.0] — 2026-12-26 AEDT — The homes have depth, and nothing cuts into anything
 
 - **Asked by:** the owner, 26 Dec 2026: "introduce blur, fog, and shadows to

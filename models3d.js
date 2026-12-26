@@ -43,6 +43,7 @@ const mirror = s => {
 };
 COAT.onBeforeCompile = mirror; COAT.customProgramCacheKey = () => 'coat2';
 export const PANE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false }); PANE.onBeforeCompile = mirror; PANE.customProgramCacheKey = () => 'coat2';
+COAT.dispose = PANE.dispose = () => {}; // shared by every scene of a page: one that ends must not take it from another that still plays
 /* parts drawn by code in the same paint, chrome and rubber: [[geometry, colour, stuff], ...] becomes one mesh */
 export function coated(list) {
   const n = list.reduce((a, [g]) => a + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Uint8Array(n * 4), skin = new Uint8Array(n * 4), idx = []; let at = 0;

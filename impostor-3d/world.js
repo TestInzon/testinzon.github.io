@@ -24,6 +24,7 @@ export const HAZE = `float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)
 /* things that move or are moved, and the passers-by: the game's own lamps light them, the file holds colour and the shade in the corners */
 export const PROP = new THREE.MeshLambertMaterial({ vertexColors: true }), CLOTH2 = ['#ffffff', '#ffffff'];
 PROP.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', 'vColor.rgb = color.rgb * color.rgb;'); }; PROP.customProgramCacheKey = () => 'prop';
+PROP.dispose = () => {}; // the podium and the film stand in the same place and share it: whichever ends first must not take it from the other, or it is prepared again in the middle of the picture
 /* some parts of a file as one shape; tint: [main, second], for what is to take a colour; the same twice is made once */
 const made = new Map();
 export function shape(W, names, tint, light) { // light: without the smallest pieces
