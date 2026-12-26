@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.514.0] — 2026-12-26 AEDT — Impostor's round headings in the comic letters
+
+- 🎨 "Write your clue", "Talk it over", "Who is the impostor?" and every other heading
+  of a round have the letters and the size of the headings in Fast & Victorious and
+  Stamp the Word, in English and Korean (the owner's yes).
+- 🧪 tests/heads.mjs holds all twelve against the other games' from 320 wide on.
+
 ## 🎨 [2.513.0] — 2026-12-26 AEDT — You see when more places follow to the side
 
 - 🎨 Impostor's places on a phone: the next one always looks in, and a round button

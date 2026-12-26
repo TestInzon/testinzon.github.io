@@ -4901,7 +4901,7 @@ const RRG_STRINGS = {
   "imp.resIn": { en: "In to the end", ko: "끝까지 남음" },
   "imp.resSilenced": { en: "Silenced, no vote", ko: "침묵해서 투표 못 함" },
   "imp.voteH":         { en: "Who is the impostor?", ko: "누가 임포스터일까요?" },
-  "imp.voteH2": { en: "Who are the two impostors?", ko: "임포스터 두 명은 누구일까요?" },
+  "imp.voteH2": { en: "Who are the two impostors?", ko: "임포스터 두\u00a0명은 누구일까요?" },
   "imp.removed":       { en: "You were removed from the room by the host.", ko: "호스트가 나를 방에서 내보냈어요." },
   "imp.hostAway":      { en: "{name}, the host, lost connection. If they aren't back within a minute, someone else becomes host.", ko: "호스트 {name}님의 연결이 끊겼어요. 1분 안에 돌아오지 않으면 다른 사람이 호스트가 돼요." },
   "imp.eventHostGoneRound": { en: "The host left, so that round doesn't count. You're back in the lobby with your points.", ko: "호스트가 나가서 그 라운드는 무효예요. 점수는 그대로 로비로 돌아왔어요." },

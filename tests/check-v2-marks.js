@@ -24,7 +24,7 @@ check("a room made by an older page plays one until its host's page is new", C.i
 check("the deal and the lobby ask the same function", /const count = impCountNow\(room\)\.n;/.test(fn(html, "impDealRound")) && /now = impCountNow\(room\)/.test(fn(html, "impRenderSettings")));
 check("nobody is told in the chat when the seventh comes or goes", !/impChatPushEventT\("imp\.eventBackToOne"/.test(html));
 check("the first page says from how many there are two, the number the game uses", line("imp.how1").every(s => s.includes("7")) && /const IMP_TWO_MIN = 7;/.test(rounds) && html.includes(line("imp.how1")[0]) && html.includes(line("imp.how3")[0]));
-check("the vote asks for both while both hide", /two impostors/.test(line("imp.voteH2")[0]) && /두 명/.test(line("imp.voteH2")[1]));
+check("the vote asks for both while both hide", /two impostors/.test(line("imp.voteH2")[0]) && /두(\s|\\u00a0)명/.test(line("imp.voteH2")[1]));
 
 // 2. The night's pick and the marks never leave this tab.
 const store = {}, me = "me", ids = ["me", "a", "b", "c", "d"];
