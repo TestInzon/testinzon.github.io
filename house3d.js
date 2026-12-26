@@ -10,8 +10,8 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.446.0';
-import { furnish } from './furnish3d.js';
+import { model } from './models3d.js?v=2.447.0';
+import { spotOf, furnish } from './furnish3d.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -45,6 +45,9 @@ export async function open(canvas, o) {
   if (!o.lite) { d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 20 }); d.shadow.bias = -.0012; d.shadow.normalBias = .03; d.shadow.radius = 5; }
   const plate = room.plate, rug = room.rug, had = new Map(), things = furnish(S, room, { id: o.id, calm: o.calm }); let round = 0, roundTo = 0, near = 0, sat = false;   // where a finger has turned the eye, and how close
   const aside = id === 'maggie' ? .3 : id === 'kiki' ? .15 : 0; rug.position.x -= aside;   // a wing held out stays clear of the car as it turns
+  /* depth: a soft spot under the feet and under what stands on the plate; the lamp's own shadow alone leaves them floating */
+  const feet = o.lite ? null : spotOf(1.15, .8, .8), under = o.lite ? null : spotOf(1, 1, .85), WIDE = { car: [3.5, 2.5], skateboard: [2.0, .8], hoverboard: [2.0, 1.0], motorbike: [2.7, .95] }; if (feet) { feet.position.y = .034; under.position.y = .116; S.add(feet); plate.add(under); }
+  const ground = () => { if (!feet) return; feet.visible = !act && !!who && !spin && !sat; if (feet.visible) feet.position.set(who.root.position.x - .02, .034, who.root.position.z + .04); const w = car && (WIDE[car.ride] || (car.v ? null : WIDE.car)); under.visible = !!w && !act; if (w) under.scale.set(w[0], 1, w[1]); };
   let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0, act = null;
 
   const place = afoot => { // the character on what they try, or beside their own car (afoot: beside this one too)
@@ -77,7 +80,7 @@ export async function open(canvas, o) {
   };
   const size = (w, h) => { if (!w || !h) return; W = w; H = h; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2)); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); if (cam) aim(); };
   function step(dt, now) {
-    if (!who || !car || !cam || act && act(dt, now)) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
+    ground(); if (!who || !car || !cam || act && act(dt, now)) return; if (party > 0) party = Math.max(0, party - dt / 2.6);
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); aim(); things.update(dt, now);
     if (!drag) moved *= Math.pow(.02, dt * .5); spun *= Math.pow(.01, dt); turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     if (!spin && !sat) who.root.rotation.y = .22 + (want.close ? moved : 0);

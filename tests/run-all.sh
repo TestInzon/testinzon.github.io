@@ -44,6 +44,7 @@ wait
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
 ( one node tests/house-light.mjs ) &
+( one node tests/furnish-fit.mjs ) &
 wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)

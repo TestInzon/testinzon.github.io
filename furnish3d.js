@@ -9,14 +9,16 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=1';      // raise this number whenever a file in furnish/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), HP = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /* where each place is, in metres: x right, y up, z towards us; q: turned; s: size. A home of its own shape says where instead */
-const SPOTS = { rug: { at: [-1.5, .004, .9], q: .2, s: .82 }, seat: { at: [-2.92, 0, -.25], q: .75, s: .8 }, corner: { at: [-2.36, 0, -1.74], q: .26, s: .72 }, wall: { at: [-3.4, 2.1, -.72], q: HP, s: .9 },
+const SPOTS = { rug: { at: [-1.58, .004, .9], q: .2, s: .82 }, seat: { at: [-2.68, 0, -.25], q: .75, s: .8 }, corner: { at: [-2.36, 0, -1.74], q: .26, s: .72 }, wall: { at: [-3.4, 2.1, -.72], q: HP, s: .9 },
   table: { at: [-3.0, 0, 1.2], q: .5, s: .86 }, lamp: { at: [-2.56, 3.22, .3], q: .3, s: .5 }, door: { at: [.3, 2.98, -2.28], q: 0, s: 1, wide: 3.9 } };
-const HOMES = {      // only what differs
-  wombat: { seat: { at: [-2.8, 0, -.45], q: .7, s: .8 }, corner: { at: [-2.16, 0, -1.7], q: .2, s: .72 } }, kangaroo: { corner: { at: [-2.24, 0, -1.12], q: .22, s: .68 } },
+const HOMES = {      // only what differs. Measured, not only looked at: tests/furnish-fit.mjs counts where a thing cuts into a home, or into another thing
+  wombat: { wall: { at: [-3.33, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.8, 0, -.45], q: .7, s: .8 }, corner: { at: [-2.16, 0, -1.7], q: .2, s: .72 } }, kangaroo: { seat: { at: [-2.58, 0, -.02], q: .75, s: .8 }, corner: { at: [-2.1, 0, -1.14], q: .2, s: .66 } },
+  turtle: { seat: { at: [-2.62, 0, -.38], q: .75, s: .8 } }, platypus: { seat: { at: [-2.4, 0, .06], q: .75, s: .74 }, corner: { at: [-2.3, 0, -1.62], q: .26, s: .72 } },
+  wallaby: { corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },
   koala: { wall: { at: [-2.36, 2.02, -2.42], q: 0, s: .62 } }
 };
 /* the place each thing belongs to; w: how wide what hangs over the door was made; tap: what it does when touched */
-export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug' }, beanbag: { at: 'seat', sit: { y: .62, z: .02, k: 1.5 }, tap: 'squash' }, bath: { at: 'seat', sit: { y: .80, z: .05, k: 1.4 }, tap: 'squash' }, alarm: { at: 'corner', tap: 'ring' }, lampstand: { at: 'corner' },
+export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug', size: .88 }, beanbag: { at: 'seat', sit: { y: .62, z: .02, k: 1.5 }, tap: 'squash' }, bath: { at: 'seat', sit: { y: .80, z: .05, k: 1.4 }, tap: 'squash' }, alarm: { at: 'corner', tap: 'ring' }, lampstand: { at: 'corner' },
   biscuit: { at: 'wall' }, rainbow: { at: 'wall' }, australia: { at: 'wall' }, singer: { at: 'wall', tap: 'sing' }, fruit: { at: 'table' }, books: { at: 'table' }, goldfish: { at: 'table', tap: 'swim' }, finder: { at: 'table' },
   star: { at: 'lamp' }, doves: { at: 'lamp', tap: 'fly' }, lights: { at: 'door', w: 2.6 }, flags: { at: 'door', w: 2.9 } };
 export const PLACES = Object.keys(SPOTS);
@@ -37,6 +39,8 @@ export function thing(name) {
 }
 let shade = null;   // the soft shade under what stands on the floor
 const shadeTex = () => { if (shade) return shade; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(40,24,12,.55)'); g.addColorStop(.55, 'rgba(40,24,12,.36)'); g.addColorStop(1, 'rgba(40,24,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return shade = new THREE.CanvasTexture(c); };
+/* depth: a soft dark spot where something touches the ground, or hangs before a wall */
+export const spotOf = (w, d, k = 1) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, opacity: k, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); return q; };
 function bowl() { // the goldfish's glass: seen through, so it isn't in the painted part
   const g = new THREE.Group(), P = [[.0, .012], [.15, .012], [.24, .09], [.27, .21], [.23, .33], [.17, .39], [.185, .41]].map(p => new THREE.Vector2(...p)), G = new THREE.LatheGeometry(P, 32), glass = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: '#d5f1fb', transparent: true, opacity: .24, depthWrite: false, side: THREE.DoubleSide }));
   const top = new THREE.Mesh(new THREE.CircleGeometry(.25, 32).rotateX(-HP), new THREE.MeshBasicMaterial({ color: '#9fdcf2', transparent: true, opacity: .42, depthWrite: false })), rim = new THREE.Mesh(new THREE.TorusGeometry(.183, .009, 8, 32).rotateX(HP), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 }));
@@ -47,8 +51,10 @@ export function furnish(scene, room, o = {}) {
   function build(name, m) {
     const place = THINGS[name].at, s = spots(place), g = new THREE.Group(), inner = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: m.map }), parts = {}, wide = THINGS[name].w ? s.wide / THINGS[name].w : 1;
     for (const p of m.parts) { const e = new THREE.Mesh(p.g, mat); if (p.pivot) { const h = new THREE.Group(); h.position.fromArray(p.pivot); if (place === 'table') h.position.y += .68; e.position.copy(h.position).negate(); h.add(e); inner.add(h); parts[p.name] = h; parts[p.name].home = h.position.clone(); } else inner.add(e); }
-    if (name === 'goldfish') inner.add(bowl()); g.add(inner); g.position.fromArray(s.at); g.rotation.y = s.q || 0; g.scale.set(s.s * wide, s.s, s.s);
+    if (name === 'goldfish') inner.add(bowl()); g.add(inner); g.position.fromArray(s.at); g.rotation.y = s.q || 0; g.scale.set(s.s * wide, s.s, s.s).multiplyScalar(THINGS[name].size || 1);
     if (/seat|corner|table/.test(place)) { const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.35, (b[2] - a[2]) * 1.5).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2, .006, (a[2] + b[2]) / 2); g.add(q); }
+    if (place === 'wall') { /* light comes from the upper left: what hangs darkens the wall a little below and to the right */
+      const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.22, (b[1] - a[1]) * 1.26), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2 + .05, (a[1] + b[1]) / 2 - .07, a[2] + .006); g.add(q); }
     if (place === 'lamp') { const l = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, 5), new THREE.MeshBasicMaterial({ color: '#7a5636' })); l.position.y = m.box[1][1] + 2.49; g.add(l); }      // its string goes on up, out of the picture
     root.add(g); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(inner); inner.traverse(e => { e.userData.thing = name; }); return { name, place, g, inner, parts, mat, box, in: 0, act: 0 };
   }

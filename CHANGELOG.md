@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.447.0] — 2026-12-26 AEDT — The homes have depth, and nothing cuts into anything
+
+- **Asked by:** the owner, 26 Dec 2026: "introduce blur, fog, and shadows to
+  create depth. goes for all maps and scenes"; "nothing clipping over each other".
+- Outside every home the land lies in the haze of its own sky, thickest where
+  land and sky meet. The view was soft already.
+- Soft dark spots under feet, under what stands on the turning plate, and behind
+  what hangs on a wall. A light device keeps the ones it had.
+- Measured: bathtub and beanbag stood in the left wall of seven homes, the alarm
+  clock in Roo's ropes, in Paddy's corner and in Wally's plants. All moved clear.
+- Check: tests/furnish-fit.mjs, in run-all: 18 things, ten homes, 880 pairs.
+
 ## 🐛 [2.446.0] — 2026-12-26 AEDT — Settings waits with "Sign in" until it knows who you are
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** found while sending the first report on Test. **Files:** report.js, tests/check-v2-reports.js. No Firebase change.
