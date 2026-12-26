@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.426.0] — 2026-12-26 AEDT — Paint for every vehicle
+
+- **Asked by:** the owner, 26 Dec 2026: "also custom colours on the vehicles
+  should be purchaseable", then "yes" to building them.
+- In My house, the Garage shows a row of colours under each vehicle: cherry,
+  tangerine, sunshine, meadow, mint, midnight, grape and bubblegum, 60 shells
+  each. The usual colours stay free. Trying one on is free, as with everything.
+- One paint is for one kind of vehicle and stays on it whichever character
+  rides. The paint for "Your own car" is for the car of every character.
+- Everybody sees it: 3D race, flat road, podium, the picture on Home's door.
+  About two bots in five have painted theirs.
+- In the account: `house/owned/p-<vehicle>-<paint>`, `house/paint`, and beside
+  the rest of the look `look/paint`. Price and list: shells.js (PAINT, PAINTS).
+- Small pictures: `assets/house/paint/`. Flat cars: SD_COAT in race-bar.js.
+- 🐛 A pilot who left the race kept the glider's straps in the memory.
+- No Firebase change. Vehicles still all go the same speed.
+- **Checks:** check-v24260-paint; tests/vehicles.mjs races ten painted ones on all
+  seven tracks, in 3D and flat, and changes them 300 times.
+
 ## 🚀 [2.425.0] — 2026-12-26 AEDT — White doves on the Mountain, and no other animal
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the only animals allowed in the mountain map are white birds (like doves)". **Files:** race-life.js, race-fly.js, race-tracks/mountain.js, assets/worlds/kit.bin (two doves made in Blender), assets/tracks/mountain*, tests/check-v23980-worlds.js. No Firebase change.

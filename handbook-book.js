@@ -146,7 +146,7 @@ var PARTS = [
       { show: "house" },
       { h: ["How to get shells", "조가비 모으는 방법"], shells: 1 },
       { h: ["What they're for", "어디에 쓰나요"], rows: [
-        ["garage", ["Vehicles", "탈것"], ["For all your characters. They look different and go the same speed.", "내 캐릭터 모두가 탈 수 있어요. 모습은 달라도 속도는 같아요."]],
+        ["garage", ["Vehicles", "탈것"], ["For all your characters. They look different and go the same speed. Each has more colours to buy.", "내 캐릭터 모두가 탈 수 있어요. 모습은 달라도 속도는 같아요. 저마다 다른 색도 살 수 있어요."]],
         ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several can be worn at once.", "한 캐릭터의 것이에요. 여러 개를 함께 할 수 있어요."]],
         ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
     ] },

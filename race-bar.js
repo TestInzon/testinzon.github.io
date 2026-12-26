@@ -66,18 +66,34 @@ function sdWheel(cls, x, r, tyre, hub){
 }
 const SD_TINT = { dolphin: ["#2FA8EC", "#1874B4"], wombat: ["#3F7D3A", "#8A5530"], turtle: ["#27B3A6", "#16756D"], cockatoo: ["#2D92CE", "#1B5F8C"], koala: ["#4CAF50", "#2E7D32"],
   platypus: ["#3B7FA6", "#6B4A2F"], kookaburra: ["#A0522D", "#5E2F17"], magpie: ["#C22F2A", "#1F2226"], kangaroo: ["#E8772E", "#B5501A"], wallaby: ["#E2A33B", "#8A5A1E"] };
+/* which colours of a character's own car a paint changes: 0 the body, 1 the darker parts, 2 the thin lines (My house, shells.js) */
+const SD_COAT = { surf: { "#2FA8EC": 0, "#1874B4": 1 },
+  log: { "#8A5530": 0, "#B07A4C": 1 },
+  canoe: { "#27B3A6": 0, "#C48A4C": 1, "#FF6F91": 2 },
+  coast: { "#2D92CE": 0, "#FEE23D": 2 },
+  leafy: { "#4CAF50": 0, "#2E7D32": 1, "#3F9A3A": 1, "#7CC35A": 2 },
+  paddle: { "#3B7FA6": 0, "#C0392B": 1, "#F2C230": 2 },
+  wing: { "#A0522D": 0, "#7a3f20": 1, "#4A90E2": 2 },
+  swoop: { "#1F2226": 0, "#F7F7F0": 2 },
+  roo: { "#E8772E": 0, "#B5501A": 1, "#F3E3C4": 2 },
+  hopper: { "#E2A33B": 0, "#8A5A1E": 1 },
+  kart: { "#E8414F": 0, "#3A4250": 1 } };
 /* what this racer rides: their own car, or what they bought (app-common.js, avatarRide) */
-function sdVehicleKey(r){ const k = typeof avatarRide === "function" ? avatarRide(r) : ""; return k && SD_VEHICLES[k] ? k + "|" + (SD_TINT[r.avatarId] ? r.avatarId : "dolphin") : SD_VEHICLE_OF[r.avatarId] || "kart"; }
+function sdVehicleKey(r){
+  const k = typeof avatarRide === "function" ? avatarRide(r) : "", p = typeof avatarPaint === "function" ? avatarPaint(r) : "";
+  return (k && SD_VEHICLES[k] ? k + "|" + (SD_TINT[r.avatarId] ? r.avatarId : "dolphin") : (SD_VEHICLE_OF[r.avatarId] || "kart") + (p ? "|" : "")) + (p ? "|" + p.join() : "");
+}
 function sdVehicleHTML(key){
-  const k = String(key).split("|"), t = SD_TINT[k[1]] || [], v = SD_VEHICLES[k[0]] || SD_VEHICLES.kart, tint = function(s){ return s.replace(/"A"/g, '"' + t[0] + '"').replace(/"B"/g, '"' + t[1] + '"'); };
+  const k = String(key).split("|"), paint = k[2] ? k[2].split(",") : null, t = paint || SD_TINT[k[1]] || [], v = SD_VEHICLES[k[0]] || SD_VEHICLES.kart, coat = SD_COAT[k[0]] || {},
+    dye = function(s){ return paint ? s.replace(/"(#\w{6})"/g, function(m, c){ return coat[c] === undefined ? m : '"' + paint[coat[c]] + '"'; }) : s; }, tint = function(s){ return s.replace(/"A"/g, '"' + t[0] + '"').replace(/"B"/g, '"' + t[1] + '"'); };
   const w = v.w ? v.w.map(function(x){ return x === "A" ? t[0] : x; }) : null;
   const svg = function(inner, cls){ return '<svg class="' + cls + '" viewBox="0 0 52 36" width="52" height="36" aria-hidden="true">' + inner + '</svg>'; };
   if (k[1]) return (w ? sdWheel("far back", w[0] + 2, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 2, w[2] * 0.82, w[3], w[4]) : "") + '<span class="rb-body">' + svg(tint(v.back), "rb-vback") +
     '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(tint(v.cowl), "rb-vcowl") + "</span>" + (w ? sdWheel("near back", w[0], w[2], w[3], w[4]) + sdWheel("near front", w[1], w[2], w[3], w[4]) : "");
   return sdWheel("far back", w[0] + 3, w[2] * 0.82, w[3], w[4]) + sdWheel("far front", w[1] - 3, w[2] * 0.82, w[3], w[4]) +
-    '<span class="rb-body">' + svg(v.back, "rb-vback") +
-    '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(v.cowl, "rb-vcowl") + '</span>' +
-    (v.paddle ? sdWheel("near paddle", 6, 6.5, "#C0392B", "#8A5A3A") : "") +
+    '<span class="rb-body">' + svg(dye(v.back), "rb-vback") +
+    '<img class="rb-av" alt=""><span class="rb-crown tp-ic tp-ic-crown tp-c-gold" aria-hidden="true" hidden></span>' + svg(dye(v.cowl), "rb-vcowl") + '</span>' +
+    (v.paddle ? sdWheel("near paddle", 6, 6.5, paint ? paint[1] : "#C0392B", "#8A5A3A") : "") +
     sdWheel("near back", w[0], w[2], w[3], w[4]) + sdWheel("near front", w[1], w[2], w[3], w[4]);
 }
 /* v2.62.1 (the owner, 23 Dec 2026): "remove the racecar graphic, and just put

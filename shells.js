@@ -52,6 +52,11 @@
     koala: ["sun", "sky", "coral", "navy"], platypus: ["sun", "coral", "lav", "navy"], kookaburra: ["sky", "sun", "lav", "navy"], kangaroo: ["sky", "mint", "rose", "navy"],
     wallaby: ["rose", "sky", "coral", "cream"], magpie: ["sky", "sun", "mint", "navy"] };
   var RIDES = { skateboard: { price: 300, level: "fun" }, hoverboard: { price: 600, level: "wow" }, motorbike: { price: 600, level: "wow" }, glider: { price: 1200, level: "epic" } };
+  /* Paint (the owner, 26 Dec 2026: "also custom colours on the vehicles should be purchaseable"). One paint is for one
+     kind of vehicle, "p-glider-mint", and stays on it whichever character rides; "p-car-mint" is for every
+     character's own car. Body, darker parts, and the thin lines. A vehicle's usual colours never cost a thing. */
+  var PAINT = 60, PAINTS = { cherry: ["#d8323c", "#8e1c2a", "#fff1e0"], tangerine: ["#f5822a", "#a94d12", "#fff3dc"], sunshine: ["#f7c531", "#b07f12", "#3a3f4b"], meadow: ["#4fb24f", "#2a7034", "#fdf6e0"],
+    mint: ["#43cdb4", "#1f8577", "#ffffff"], midnight: ["#27407c", "#16244a", "#f7c531"], grape: ["#7d55c7", "#4a2e86", "#ffd6ef"], bubblegum: ["#f27bb0", "#b54079", "#fff6fb"] };
   /* The accessories (v2.359.0, the owner: "allow them to have multiple accessories because some accessories take up only
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
@@ -63,10 +68,12 @@
   function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || ""; }
   function apart(id, p, q){ var c = CLASH[id] || []; return at(id, p) !== at(id, q) && !(c.indexOf(p) >= 0 && c.indexOf(q) >= 0); }
   function pieces(id){ return Object.keys(ACC[id] || {}); }
+  function knows(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function price(item){
-    var m = /^([acv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
+    var m = /^([acpv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
     if (m[1] === "a" && at(m[2], m[3]) && m[3] !== "own") return 120;
     if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
+    if (m[1] === "p") return (m[2] === "car" || knows(RIDES, m[2])) && knows(PAINTS, m[3]) ? PAINT : 0;
     if (m[1] === "c" && COLS[m[2]] && COLS[m[2]].indexOf(m[3]) >= 0) return 40;
     return 0;
   }
@@ -77,6 +84,8 @@
   var EYES = ["brown", "light", "hazel", "green", "blue", "grey"];
   function colourOf(id, look){ var m = /^c-([a-z]+)-([a-z]+)$/.exec((look || {}).col || ""); return m && m[1] === id && COLS[id] && COLS[id].indexOf(m[2]) >= 0 ? m[2] : ""; }
   function eyeOf(look){ var e = (look || {}).eye; return EYES.indexOf(e) >= 0 ? e : ""; }
+  // The paint on what they ride: its name, or "" for the usual colours
+  function paintOf(look){ var p = (look || {}).paint; return typeof p === "string" && knows(PAINTS, p) ? p : ""; }
   // What is on, from the inside out: [["garland", "sun"], ["own", ""]]. Never two on one place, never nothing.
   function wearing(id, look){
     var acc = (look || {}).acc || {}, on = [];
@@ -94,7 +103,7 @@
     var src = "avatars/" + id + ".webp?v=8#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
     return root.TPWear && !plain ? root.TPWear.src(src) : src;
   }
-  function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || ""].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
+  function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || "", paintOf(l)].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
   // Dressing: w is what the house keeps for one character, { col, acc: { crown: "sky" }, off }
   function dress(w, id, p, c){
     w = copy(w); var a = w.acc = w.acc || {};
@@ -348,6 +357,7 @@
     Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (own[it] && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
     if (w.off && look.acc) look.off = avatarId;
     if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
+    var paint = ((h && h.paint) || {})[look.ride ? h.ride : "car"]; if (paint && own["p-" + (look.ride ? h.ride : "car") + "-" + paint]) look.paint = paint;
     return look;
   }
 
@@ -390,6 +400,7 @@
     if (w.col) look.col = "c-" + id + "-" + w.col;
     Object.keys(w.acc || {}).forEach(function(p){ (look.acc = look.acc || {})["a-" + id + "-" + p] = w.acc[p]; });
     if (w.off) look.off = id;
+    if (rand() < .4) look.paint = any(Object.keys(PAINTS));      // about two in five have painted what they ride
     return look;
   }
 
@@ -407,7 +418,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, PAINTS: PAINTS, paintOf: paintOf, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -501,7 +512,7 @@
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
-    hUse: { en: "A colour belongs to one character. A vehicle is for all your characters, and every vehicle goes the same speed.", ko: "색깔은 한 캐릭터의 것이에요. 탈것은 내 캐릭터 모두가 탈 수 있고, 속도는 모두 같아요." }
+    hUse: { en: "A colour belongs to one character. A vehicle and its paint are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔은 한 캐릭터의 것이에요. 탈것과 탈것의 색은 내 캐릭터 모두의 것이고, 속도는 모두 같아요." }
   };
   // Every figure a text can name, by its name in P: a price changed there is changed in every text
   var NUM = { gift1: P.gift[0], giftTop: P.gift[P.gift.length - 1] };

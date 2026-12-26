@@ -579,7 +579,7 @@ class Character {
     const J = this.bones.jaw; if (J) J.rotation.x = Math.max(f.jaw, f.open * .6, f.o * .4, tk * .6) * (this.info.jaw ?? .10);
   }
   dispose() {
-    this.root.removeFromParent(); if (this.coat) this.coat.dispose(); this.material.dispose(); this.skeleton.dispose();
+    this.hold(null); this.root.removeFromParent(); if (this.coat) this.coat.dispose(); this.material.dispose(); this.skeleton.dispose();
     if (--this.entry.users <= 0) { this.entry.geo?.dispose(); this.entry.tex?.dispose(); for (const [k, v] of cache) if (v === this.entry) cache.delete(k); }
   }
 }

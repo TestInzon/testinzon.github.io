@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.425.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.425.0';
-import { fit, model } from './models3d.js?v=2.425.0';
-import { makeRoad, bump } from './race-road.js?v=2.425.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.425.0';
+import { loadCharacter } from './characters3d.js?v=2.426.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.426.0';
+import { fit, model } from './models3d.js?v=2.426.0';
+import { makeRoad, bump } from './race-road.js?v=2.426.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.426.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -575,8 +575,10 @@ const lang = () => { try { const r = rrg(); return r && r.langPref && r.langPref
 const tr = (key, en) => { try { const r = rrg(), v = r && r.t ? r.t(key) : ''; return v && v !== key ? v : en; } catch (e) { return en; } };
 const charName = ch => lang() === 'ko' ? tr('avatar.' + AVATAR_OF[ch.key], ch.name) : ch.name;
 const signText = () => lang() === 'ko' ? tr('nav.showdown', '빠른 승리') : 'FAST & VICTORIOUS';
-function build(ch) {
-  const ck = ch.key + ':' + lang();
+/* the character's own car in a paint of their choice (My house, shells.js): the same car in other colours */
+const painted = (ch, paint) => paint ? { ...ch, th: { ...ch.th, main: paint[0], dark: paint[1], trim: paint[2] } } : ch;
+function build(plain, paint) {
+  const ch = painted(plain, paint), ck = ch.key + ':' + lang() + (paint || '');
   if (cache[ck]) return cache[ck];
   const L = [], spec = CARS[ch.car](L, ch.th);
   const X = []; if (ch.extra) ch.extra(X);
@@ -584,6 +586,7 @@ function build(ch) {
   const g = { key: ch.key, ink, wear: (m, part, near) => fit(m, ch.key, part === 'wr' ? 'wf' : part, near ? ink : tiny, part === 'wr' ? big : 1), body: merge(L), spec, extra: X.length ? merge(X) : null, figure: merge(ch.figure()), arm: armGeo(...ch.arm),
     wf: wheelGeo(spec.w.fr, ch.th, spec.w.knob), wr: wheelGeo(spec.w.rr, ch.th, spec.w.knob),
     paddle: spec.paddle ? paddleGeo(ch.th) : null, decal: decalTex(charName(ch), ch.th) };
+  if (paint) { g.paint = paint; g.users = 0; g.drop = () => { if (cache[ck] === g) delete cache[ck]; for (const k of ['body', 'extra', 'figure', 'arm', 'wf', 'wr', 'paddle', 'decal']) if (g[k]) g[k].dispose(); }; }   // a painted car goes with the last one who drives it
   return (cache[ck] = g);
 }
 
@@ -783,10 +786,11 @@ const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   //
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
   /* look: what the player wears, ride: what they ride instead of their car (My house, shells.js). Only looks: the place on the road, the shadow and the name stay the same */
-  constructor(ch, lane, label, me, id, team, look, ride) {
+  constructor(ch, lane, label, me, id, team, look, ride, paint) {
     this.id = id;
-    const G = build(ch), sp = G.spec, w = sp.w;
-    this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
+    const G = build(ch, ride ? '' : paint), sp = G.spec, w = sp.w;
+    if (G.users >= 0) { G.users++; this.shell = G; }
+    this.coat = paint ? paint[0] : ''; this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
     this.root = new THREE.Group(); this.yawG = new THREE.Group(); this.body = new THREE.Group();
     this.root.add(this.yawG); this.yawG.add(this.body);
     const sh = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); sh.position.y = 0.025; this.root.add(sh);
@@ -826,7 +830,7 @@ class Car {
     this.plain = [this.head]; if (G.extra) { const m = new THREE.Mesh(G.extra, MAT); this.body.add(m); this.plain.push(m); }
     for (const m of this.plain) m.visible = false;
     this.ride = new THREE.Group(); this.ride.rotation.order = 'YZX'; rider.add(this.ride);
-    if (ride && VEHICLES[ride]) this.mountUp(ride);
+    if (ride && VEHICLES[ride]) this.mountUp(ride, paint);
     const plain = () => { if (!this.who && !this.gone) for (const m of this.plain) m.visible = true; }, wait = setTimeout(plain, 6000);
     loadCharacter(ch.key, { detail: 'light', seed: id, calm: CALM, look }).then(c => {
       clearTimeout(wait); if (this.gone) { c.dispose(); return; }
@@ -844,9 +848,9 @@ class Car {
     this.reset();
   }
   /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
-  mountUp(ride) {
+  mountUp(ride, paint) {
     this.rode = ride;
-    const t = this.ch.th, V = this.V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: true }), seat = this.ride.parent;
+    const t = painted(this.ch, paint).th, V = this.V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: true }), seat = this.ride.parent;
     for (const m of [...this.body.children]) if (m !== seat) m.visible = false;
     for (const w of this.wheels) if (w.w.parent !== this.body) w.w.parent.visible = false;
     this.sp = { ...this.sp, ex: V.ex || [], chimney: null, springy: false, w: { ...this.sp.w, z: .2 } }; this.wheels = (V.wheels || []).map(w => ({ w, r: V.wr })); this.front = []; this.air = 0; this.plain = [];
@@ -917,6 +921,7 @@ class Car {
      parts. The body, wheels and figure stay: every car of the same character shares them. A vehicle that shares its parts
      between racers says so with a dispose() of its own. */
   leave() {
+    if (this.shell && !--this.shell.users) this.shell.drop(); this.shell = null;
     this.gone = true; this.root.removeFromParent(); if (this.who) { this.who.root.removeFromParent(); this.who.dispose(); }
     const free = m => { if (m.userData && m.userData.model) return; /* shared by all of its kind (models3d.js) */ if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); };
     const n = this.label3; n.material.map.dispose(); free(n); for (const d of this.stick) d.geometry.dispose(); this.stick[0].material.dispose();
@@ -1199,11 +1204,11 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
 function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
 /* what they wear and ride, only if it is something this page knows and it belongs to this character */
-const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', wears = r => (typeof avatarDress === 'function' ? avatarDress(r) : '') + '/' + rideOf(r);
+const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', paintOn = r => typeof avatarPaint === 'function' ? avatarPaint(r) : '', wears = r => (typeof avatarDress === 'function' ? avatarDress(r) : '') + '/' + rideOf(r);
 const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0) + ':' + wears(r)).join('|');
 const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0) && c.wears === wears(r);
 function newCar(r, i) {
-  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team, r.look, rideOf(r)); c.wears = wears(r);
+  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team, r.look, rideOf(r), paintOn(r)); c.wears = wears(r);
   c.look = r.look; c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
 }
 // v2.270.0: a lane is a racer's own for the round, also when somebody leaves
@@ -1483,12 +1488,12 @@ function settle() {
   if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
-window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, riding: id => { const c = byId.get(id); return c ? { ride: c.rode || 'car', seated: !!c.who, y: c.body.position.y, wheels: c.wheels.length } : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
+window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, riding: id => { const c = byId.get(id); return c ? { ride: c.rode || 'car', paint: c.coat || '', seated: !!c.who, y: c.body.position.y, wheels: c.wheels.length } : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js), with the race's light models, which are here already;
    near: the full ones, for My house (house3d.js) */
-function parked(id, ride, near) {
-  if (ride && VEHICLES[ride]) { const t = charFor(id).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: !near }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }
-  const G = build(charFor(id)), sp = G.spec, w = sp.w, g = new THREE.Group();
+function parked(id, ride, near, paint) {
+  if (ride && VEHICLES[ride]) { const t = painted(charFor(id), paint).th, V = VEHICLES[ride].make({ main: t.main, dark: t.dark, trim: t.trim, small: !near }), g = new THREE.Group(), s = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); V.update({ dt: 0, t: 0, v: 0, calm: true }); s.position.y = .03; if (V.fly && ride !== 'glider') V.root.position.y = V.fly; if (ride === 'glider') V.root.rotation.z = .3; g.add(s, V.root); return g; }
+  const G = build(charFor(id), paint), sp = G.spec, w = sp.w, g = new THREE.Group();
   const add = (geo, mat, x, y, z, part) => { const m = new THREE.Mesh(geo, mat); if (part) G.wear(m, part, near); m.position.set(x, y, z); g.add(m); return m; };
   add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0, 'body');
   for (const s of [1, -1]) { add(G.wf, MAT, w.fx, w.fr, w.z * s, 'wf'); add(G.wr, MAT, w.rx, w.rr, w.z * s, 'wr'); }

@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { garage } from './garages3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.425.0';
+import { model } from './models3d.js?v=2.426.0';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 
 const V = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -21,10 +21,10 @@ const cars = async () => { window.__raceCarsOnly = true; await import('./race3d.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), casts = o => o.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.material.transparent) m.castShadow = true; });
 
 /* a vehicle standing on the plate, and how high it floats */
-async function vehicle(ride, id) {
+async function vehicle(ride, id, paint) {
   const g = new THREE.Group(); let v = null;
-  if (ride === 'car' || !VEHICLES[ride]) { const R3 = await cars(); await R3.built(AVATAR[id]); const c = R3.parked(AVATAR[id], '', true); g.add(c); g.scale.setScalar(.84); }
-  else { await model(ride).catch(() => {}); const t = TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
+  if (ride === 'car' || !VEHICLES[ride]) { const R3 = await cars(); await R3.built(AVATAR[id]); const c = R3.parked(AVATAR[id], '', true, paint); g.add(c); g.scale.setScalar(.84); }
+  else { await model(ride).catch(() => {}); const t = paint || TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
   g.position.y = .1 + (v && v.fly || 0) * .94; casts(g); return { g, v, ride };
 }
 export async function open(canvas, o) {
@@ -47,11 +47,12 @@ export async function open(canvas, o) {
     plate.position.set(riding ? .2 : 1.12, 0, riding ? .35 : -.35); if (rug) rug.visible = !riding; camTo = want.close ? SHOT.close : riding ? SHOT.ride : SHOT.car; turnTo = riding ? -.5 : -.62;
     if (!cam) { cam = { ...camTo }; turn = turnTo; }
   };
+  const shed = () => { for (const [k, c] of had) if (c !== car) { had.delete(k); if (c.v && c.v.dispose) c.v.dispose(); break; } };   // tried on many colours: the oldest goes
   const show = w => busy = busy.then(async () => {
     if (dead) return; const n = ++seq, look = w.look || {}, dress = JSON.stringify([look.col || '', look.eye || '', look.acc || 0, look.off || '']);
-    if (!had.has(w.ride)) had.set(w.ride, await vehicle(w.ride, id)); if (dead) return;
+    const is = w.ride + '|' + (w.paint || ''); if (!had.has(is)) { if (had.size > 11) shed(); had.set(is, await vehicle(w.ride, id, w.paint)); } if (dead) return;
     let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; } }
-    want = w; if (car !== had.get(w.ride)) { if (car) car.g.removeFromParent(); car = had.get(w.ride); plate.add(car.g); spun = o.calm ? 0 : -1.1; }
+    want = w; const now = had.get(is); if (car !== now) { const other = !car || car.ride !== w.ride; if (car) car.g.removeFromParent(); car = now; plate.add(car.g); if (other) spun = o.calm ? 0 : -1.1; }
     if (c !== who) { const old = who; if (spin) { spin.parent.removeFromParent(); spin = null; } who = c; dressed = dress; place(); if (old) old.dispose(); } else place();
   }).catch(e => { if (!who) throw e; console.warn('house3d', e); });
 
@@ -91,8 +92,8 @@ export async function open(canvas, o) {
 }
 export const RIDES = VEHICLES;
 /* small pictures of the vehicles (tools only: assets/house/) */
-export async function thumb(canvas, R, avatar, ride, w = 520, h = 380) {
-  const id = AVATAR_TO_CHARACTER[avatar], S = new THREE.Scene(), d = new THREE.DirectionalLight('#fff6e8', 1.9), g = new THREE.Group(), v = await vehicle(ride, id); S.add(new THREE.HemisphereLight('#ffffff', '#c3cfd8', 1.7)); d.position.set(-3, 8, 9); S.add(d);
+export async function thumb(canvas, R, avatar, ride, w = 520, h = 380, paint) {
+  const id = AVATAR_TO_CHARACTER[avatar], S = new THREE.Scene(), d = new THREE.DirectionalLight('#fff6e8', 1.9), g = new THREE.Group(), v = await vehicle(ride, id, paint); S.add(new THREE.HemisphereLight('#ffffff', '#c3cfd8', 1.7)); d.position.set(-3, 8, 9); S.add(d);
   const air = ride === 'glider'; if (v.v) v.v.update({ dt: 0, t: 0, v: 0, calm: true }); if (air) v.g.rotation.set(0, 0, -.35); g.add(v.g); g.rotation.y = air ? -1.2 : -.55; S.add(g);
   const B = new THREE.Box3().setFromObject(g), c = B.getCenter(new THREE.Vector3()), C = new THREE.PerspectiveCamera(22, w / h, .1, 60); C.position.set(c.x, c.y + (air ? 4.4 : 3), c.z + (/board/.test(ride) ? 5.6 : ride === 'car' ? 8.6 : air ? 9.6 : 6.6)); C.lookAt(c); R.setSize(w, h, false); R.setClearColor(0xffffff, 0); R.render(S, C);
 }

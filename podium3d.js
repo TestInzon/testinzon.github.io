@@ -118,7 +118,7 @@ function open(host, o){
     var d = detail(n), rect = S.view.getBoundingClientRect();
     return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: X ? X.room(set, o.set.day) : m[1].PLACES[o.place] || m[1].PLACES.festival, dress: X ? function(c){ X.dress(c, set, slim); } : null, gone: function(){ return S.dead; },
       character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
-      cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "" }; }), epoch: 0 });
+      cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
     });
   }).then(function(scene){
     if (!scene) return;

@@ -371,6 +371,8 @@ function avatarRide(record){
   const m = /^v-([a-z]+)$/.exec((avatarLook(record) || {}).ride || "");
   return m && window.TPShellsCore && TPShellsCore.RIDES[m[1]] ? m[1] : "";
 }
+// the paint on it: "" for the usual colours, or [body, darker parts, thin lines]
+function avatarPaint(record){ const p = window.TPShellsCore ? TPShellsCore.paintOf(avatarLook(record)) : ""; return p ? TPShellsCore.PAINTS[p] : ""; }
 function avatarSrc(record){
   const av = avatarById(record && record.avatarId) || avatarById(DEFAULT_AVATAR_ID);
   return (record && record.avatarId === av.id && window.TPShellsCore && TPShellsCore.face(av.id, avatarLook(record))) || av.src;
