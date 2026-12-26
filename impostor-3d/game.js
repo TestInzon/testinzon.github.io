@@ -348,6 +348,7 @@ function sound() {
 /* v2.316.0: the place the next round will be drawn to, asked for while they wait (ahead.js): its script, its sounds. A tie or no votes at all would otherwise be fetched as the round begins. The same for everybody. */
 function ahead(room) {
   const S = window.TPSfx, id = drawPlace((room.imp || {}).placeVotes, inRoom(room), impState.code, (room.round || 0) + 1).id; if (level < 0 || !mod || id === ahead.of) return; ahead.of = id;
+  new Image().src = thumb(id);   // its still picture: in the row of places it is only fetched once somebody scrolls to it
   mod.ready(id).catch(() => { ahead.of = ''; }); if (S && S.preloadClips) S.preloadClips([...new Set(LIFE[id].map(x => x[0]).concat(CUES))].map(n => 'i3-' + n).concat('i3-bed-' + id));
 }
 /* before a match the preview has its sound on every cut: what one hears in the place when the place itself is seen, a soft

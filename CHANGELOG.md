@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.533.0] — 2026-12-27 AEDT — The new endings fetch each file once, before the match
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by our own full check after v2.524.0.** **Files:** ahead.js, impostor-3d/game.js
+
+- 🐛 In Fast & Victorious and Stamp the Word one script of the new ending was downloaded twice, once while everybody waits and once more as the podium opened. Cause: the list that fetches things ahead didn't read the page's own list of addresses (importmap) for the podium. It does now, as it already did in Impostor.
+- 🐛 In Impostor the still picture of the place could still be fetched after the round had started, when that place stood out of sight in the row of places (since v2.513.0). It comes in the lobby now.
+- **Checks:** tests/ahead.mjs (it found both). No Firebase change. Real phones not checked.
+
 ## 🧪 [2.532.0] — 2026-12-26 AEDT — Nothing players use disappears unnoticed
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the lobby chat disappeared. how can we prevent that for next time? It was there before you touched the impostor UI". **Files:** tests/kept.mjs, tests/kept.json (new), tests/run-all.sh, tests/chat-button.mjs, lobby.css, impostor.html. No Firebase change.

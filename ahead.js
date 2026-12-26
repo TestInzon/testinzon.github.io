@@ -200,7 +200,7 @@
     once("heads", function(){ add(heads()); });   // v2.368.0: a bot in other eyes or an accessory shows its plain head on the finish
     if (of === "stamp" && window.StampCine && StampCine.fetch) once("film", function(){ StampCine.fetch(add); });
     /* with others: the podium's scripts and sounds, whoever stands on it; then its characters, once the room has settled */
-    if ((mpState.enabled || room) && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ return imports("podium3d-scene.js" + VER, {}).then(function(){ return imports("podium3d-places.js" + VER, {}); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
+    if ((mpState.enabled || room) && window.Podium3D && Podium3D.ok()) once("stand", function(){ add(function(){ var map = readMap(); return imports("podium3d-scene.js" + VER, map).then(function(){ return imports("podium3d-places.js" + VER, map); }).then(function(){ clips(["roll", "boom", "fanfare", "cheer"]); }); }); });
     if (room && room.status === "lobby") podium(faces(room));
     if (window.Podium3D && Podium3D.ok()) worn(room);
     badges(of);
