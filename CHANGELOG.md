@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🩹 [2.478.0] — 2026-12-26 AEDT — My profile fills both columns, and Reviews loads in the middle
+
+- **Seen on Test** right after v2.476.0, on a computer.
+- **My profile:** the player's numbers stood below the long list of achievements,
+  with empty space under the player's own card. Now they stand under that card,
+  beside the achievements. On a phone the order is as before.
+- **Reviews:** the small line shown while the page loads stood over the left column.
+  Now it stands in the middle, as on every other page.
+- **Checks:** tests/whole-screen.mjs asks for both on every page with columns.
+- No Firebase change. Revert point: v2.476.0.
 ## 🎨 [2.477.0] — 2026-12-26 AEDT — Impostor: one thing at a time, on the village's own night
 
 - **Why:** the owner: "the UI for impostor too cluttered", "make the

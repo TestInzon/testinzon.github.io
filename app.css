@@ -183,7 +183,7 @@ h1 .gold{ color:var(--accent); }
 body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; padding-left:var(--page-x); padding-right:var(--page-x); }
 .cols{ display:grid; grid-template-columns:minmax(0, 1fr); gap:0 20px; align-items:start; align-content:start; }
 .cols.hidden{ display:none; }
-.col{ min-width:0; } .col p{ max-width:72ch; }
+.col{ min-width:0; } .col p{ max-width:72ch; } .cols > :not(.col){ grid-column:1 / -1; }   /* a line while the page loads stands in the middle of all columns */
 @media (min-width:760px){ body.whole{ --page-x:24px; max-width:none; } .cols{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
   /* three: the third group of a page stands under the first two until there is room for it */
   .cols.three > .col:nth-child(3){ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; align-items:start; } }
@@ -192,6 +192,9 @@ body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; paddin
 #friendsOnlineList, #friendsOfflineList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:0 20px; }
 #achPanel #profileAchievements > :first-child, #achPanel #profileAchievements > :first-child > :first-child{ margin-top:0; }
 #achPanel:has(#profileAchievements:empty){ display:none; }      /* a guest has none to show */
+/* the numbers stand under the player's own card, beside the long list of achievements; on a phone they come after it, as before */
+@media (min-width:760px){ #profileWrap:not(.hidden){ grid-template-rows:auto 1fr; } #profileWrap > .col:has(#achPanel){ display:contents; }
+  #profileWrap #achPanel{ grid-column:2; grid-row:1 / span 2; } #profileWrap #statsPanel{ grid-column:1; grid-row:2; } #profileWrap:not(:has(#profileAchievements > *)) #statsPanel{ grid-column:2; grid-row:1; } }
 /* friends: who you know gets the room, side by side */
 @media (min-width:1200px){ .friends-cols{ grid-template-columns:minmax(320px, 1fr) minmax(0, 2fr); } }
 /* Homescreen orientation line (v2.2.6): home.html's "📖 13 Pages" H1

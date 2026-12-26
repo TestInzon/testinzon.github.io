@@ -13,12 +13,12 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.477.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.477.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.477.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.478.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.478.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.478.0';
 import { makeRoad } from './race-road.js';
-import { AIR, airOf, airy } from './race-air.js?v=2.477.0';
-import { lens } from './lens.js?v=2.477.0';
+import { AIR, airOf, airy } from './race-air.js?v=2.478.0';
+import { lens } from './lens.js?v=2.478.0';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
