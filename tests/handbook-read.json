@@ -27,7 +27,9 @@
  "together": {
   "teams.js match": "bf4d763ba2",
   "late.js seat": "a8c63b0328",
-  "fast-victorious.html mpPickHeir": "435a476b86"
+  "fast-victorious.html mpPickHeir": "435a476b86",
+  "leave-seat.js stage": "c53c18e1b5",
+  "leave-seat.js quietAt": "1256378ce0"
  },
  "review": {
   "review.js rvPassed": "c969faa729",

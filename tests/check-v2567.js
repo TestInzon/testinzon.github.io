@@ -46,6 +46,7 @@ const NEVER_ONE = {
   "tm.last": "a team's name, not a count",
   "bd.progress": "a ratio (\"1 of 5 achievements\")",
   "bd.progressIn": "a ratio (\"1 of 5 achievements\")",
+  "quiet.ended": "TPSeat.QUIET_MS = 15 minutes",
   "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));

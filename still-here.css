@@ -15,10 +15,10 @@ html[data-theme="dark"] .still-card{ background:#171C26; color:#FFF; box-shadow:
 .still-track{ stroke:#101114; stroke-width:15; }
 .still-ring{ stroke:#FFC21A; stroke-width:9; stroke-dasharray:101; stroke-linecap:butt; transition:stroke-dashoffset 1s linear; }
 .still-ask.late .still-ring{ stroke:#E8352B; }
-.still-ask[data-mode="asked"] .still-ring{ stroke:#8A93A3; stroke-dashoffset:0 !important; transition:none; }
+.still-ask:is([data-mode="asked"], [data-mode="ended"]) .still-ring{ stroke:#8A93A3; stroke-dashoffset:0 !important; transition:none; }
 .still-av{ position:absolute; inset:18px; border-radius:50%; overflow:hidden; background:#FFF; }
 .still-av img{ display:block; width:100%; height:100%; object-fit:cover; }
-.still-ask[data-mode="asked"] .still-av img{ filter:grayscale(1); }
+.still-ask:is([data-mode="asked"], [data-mode="ended"]) .still-av img{ filter:grayscale(1); }
 .still-n{ position:absolute; right:-4px; bottom:-2px; min-width:40px; height:40px; box-sizing:border-box; padding:0 7px; line-height:35px; border-radius:20px;
   background:#1450C8; color:#FFF; border:3px solid #101114; font-size:1.1rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .still-n:empty{ display:none; }

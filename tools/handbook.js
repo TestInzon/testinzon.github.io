@@ -51,7 +51,7 @@ function numbers(){
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
   const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];
   if (new Set(all).size !== 1) throw new Error("The games hold different numbers of players now (" + all + "): the handbook says one for all");
-  N["room.bots"] = N["room.max"] - 1;
+  N["room.bots"] = N["room.max"] - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
   N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length;
   Object.keys(N).forEach(k => { if (typeof N[k] !== "number" || !isFinite(N[k])) throw new Error(k + " is no number: " + N[k]); });
   return N;
@@ -77,7 +77,7 @@ const RULES = {
   stamp: { "stamp.html": ["stWordPoints", "stStreakExtra", "stPauseMs", "stNextStart", "stClaimFirst", "stCompleteVerse", "stSkipVerse"] },
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
   imp: { "impostor.html": ["impScoreRound", "impStealAllowance", "impClueError"], "impostor-rounds.js": ["impSilenced", "impVoterIds"] },
-  together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"] },
+  together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   review: { "review.js": ["rvPassed", "rvTried", "rvApply"] },
   badges: { "backdrop.js": ["count", "open"] },
   shells: { "shells.js": ["apply", "togPays", "newToday", "price"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }

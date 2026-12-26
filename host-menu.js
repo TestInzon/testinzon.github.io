@@ -31,6 +31,8 @@
      TPHost.tick()          after each drawing of the room
      TPHost.closed(room)    a room arrived: is it over? Then the page is already out
     TPHost.gone(words, code)   out of a room not by choice: says why, once; code when the room is over
+     TPHost.late(room, code) coming to a room by code, link or an old tab: did it close because nobody
+                            was active (still-here.js)? Then that is said, and true
      TPHost.ask(box, room)  the words in a Leave question
    Checked by tests/check-v2-host-menu.js and tests/host-menu.mjs. */
 (function(root){
@@ -154,6 +156,12 @@ async function end(){
 }
 /* everybody's way out, the closer's too */
 function leave(room, code, me){
+  if ((room.closing || {}).why === "quiet"){   // nobody was active (still-here.js): the mark stays, for whoever comes back later
+    close(false);
+    try { if (RRG.user) RRG.clearGameInvitesForRoom(code); } catch(e){}
+    page.out(); late(room, code);
+    return;
+  }
   var by = room.closing || {}, words = by.by === me ? t("host.closedMe") : by.name ? t("host.closed", { name: by.name }) : t("sd.hostClosed");
   close(false);
   sweep(code, me, room.hostId === me, by.by === me);
@@ -165,9 +173,15 @@ function leave(room, code, me){
 /* On the game's first page after a room that was not left by choice: why, said once, in the
    pop-up. The line under the code is the page's own again. A room that is over leaves its
    code behind nowhere (code). Somebody looking elsewhere is told when they come back. */
+function late(room, code){
+  if (!room || !((room.closing || {}).why === "quiet" || (!room.closing && TPSeat.quiet(room)))) return false;
+  gone("", code); TPStill.ended(code);
+  return true;
+}
 function gone(words, code){
   page.fresh();
   if (code) [].forEach.call(document.querySelectorAll("#mpRoomCodeInput, #impRoomCodeInput"), function(i){ if (i.value.trim().toUpperCase() === code) i.value = ""; });
+  if (!words) return;
   if (!document.hidden) return RRG.toast(words);
   document.addEventListener("visibilitychange", function back(){ document.removeEventListener("visibilitychange", back); if (!page.room()) RRG.toast(words); });
 }
@@ -221,5 +235,5 @@ document.addEventListener("click", function(e){
   else open("menu", b);
 });
 document.addEventListener("tp-lang-change", function(){ sig = ""; draw(); });
-root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, gone: gone, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; }, GONE_MS: GONE_MS };
+root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, gone: gone, late: late, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; }, GONE_MS: GONE_MS };
 })(typeof window !== "undefined" ? window : this);

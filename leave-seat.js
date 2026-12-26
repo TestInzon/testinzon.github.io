@@ -204,9 +204,33 @@
     Object.keys(room.players || {}).forEach(function(k){ if (room.players[k] && room.players[k].spectator) up["players/" + k + "/spectator"] = false; });
     return up;
   }
-  // A room that is gone, was closed, or is being closed for everybody (host-menu.js):
-  // nobody goes into it, or back into it, any more. The one place that says so.
-  function over(room){ return !room || room.status === "closed" || !!room.closing; }
+  // ── A lobby where nobody is active any more ── (v2.506.0)
+  // The owner, 26 Dec 2026: a lobby with no activity for 15 minutes closes, and says why.
+  // The room carries when somebody was last active, and at which stage: quiet = { at, in }.
+  // still-here.js keeps it, warns and closes; what it means stands here, for every page:
+  // a lobby or results that have stood still for so long are over, also when every page in
+  // the room was asleep and nobody has closed them yet. A count or a round never is: there
+  // the stage has another name, so an old time says nothing. No time yet: not over.
+  var QUIET_MS = 15 * 60000;
+  function stage(room){
+    var st = (room || {}).status, on = room.game === "impostor" && st === "playing" && (room.imp || {}).phase === "results" ? "results" : /^(lobby|finished|scoreboard)$/.test(st) ? st : "";
+    return on && on + "|" + (room.round || 0);
+  }
+  function quietAt(room, now){   // when it closes; 0 = not at all
+    var s = room && stage(room), q = s && room.quiet, ps = (room || {}).players || {};
+    if (!q || q.in !== s || typeof q.at !== "number") return 0;
+    // somebody who sits down is active too, before their page has said so (a clock of their own that is wrong counts for nothing)
+    return Object.keys(ps).reduce(function(m, k){ var j = ps[k] && !ps[k].isBot && ps[k].joinedAt; return typeof j === "number" && j <= now + 3000 ? Math.max(m, j) : m; }, q.at) + QUIET_MS;
+  }
+  function quiet(room, now){   // by the server's clock only: without it nothing is over
+    if (now === undefined) now = window.TPConn && TPConn.serverNow ? TPConn.serverNow() : null;
+    var at = typeof now === "number" ? quietAt(room, now) : 0;
+    return !!at && now >= at;
+  }
+  // A room that is gone, was closed, is being closed for everybody (host-menu.js), or in
+  // which nobody has been active for 15 minutes: nobody goes into it, or back into it, any
+  // more. The one place that says so.
+  function over(room){ return !room || room.status === "closed" || !!room.closing || quiet(room); }
   function plainWeb(token){
     return function(path, method, body){
       var u = new URL(db.ref(path).toString());
@@ -385,7 +409,7 @@
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
     owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
-    over: over, open: function(seat){ return !!seat && seat.online !== false; },   // a page sits in it right now
+    over: over, stage: stage, quiet: quiet, quietAt: quietAt, QUIET_MS: QUIET_MS, open: function(seat){ return !!seat && seat.online !== false; },   // a page sits in it right now
     sit: sit, passed: passed,
     ofOther: function(name){ var w = get(OF + name); return !!w && w !== who(); },
     shows: function(){ return !!mine(); },

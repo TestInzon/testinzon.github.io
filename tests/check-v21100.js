@@ -59,10 +59,10 @@ GAMES.concat("impostor.html").forEach(f => {
 
 // ── 3 · conn.js + still-here.js, many pages against one server with few places ──
 const connSrc = read("conn.js"), stillSrc = read("still-here.js"), heirSrc = fn(read("stamp.html"), "mpPickHeir");
-const overSrc = "const TPSeat = { over: " + read("leave-seat.js").match(/function over\(room\)\{[^\n]*\}/)[0].replace("function over", "function") + " };\n";   // still-here.js asks it whether a room is over (v2.467.0)
+const overSrc = "const TPSeat = { over: " + read("leave-seat.js").match(/function over\(room\)\{[^\n]*\}/)[0].replace("function over", "function").replace(" || quiet(room)", "") + " };\n";   // still-here.js asks it whether a room is over (v2.467.0)
 function el(){ const e = { hidden: false, dataset: {}, style: {}, textContent: "", innerHTML: "", _c: {}, _l: {}, _cls: new Set(), isConnected: true, focus(){}, setAttribute(){},
   addEventListener(t, h){ this._l[t] = h; }, querySelectorAll(){ return []; }, querySelector(q){ return this._c[q] || (this._c[q] = el()); }, appendChild(){} };
-  e.classList = { add: x => e._cls.add(x), remove: x => e._cls.delete(x), toggle: (x, on) => on ? e._cls.add(x) : e._cls.delete(x) }; return e; }
+  e.classList = { add: x => e._cls.add(x), remove: x => e._cls.delete(x), contains: x => e._cls.has(x), toggle: (x, on) => on ? e._cls.add(x) : e._cls.delete(x) }; return e; }
 const clone = x => x === undefined || x === null ? null : JSON.parse(JSON.stringify(x));
 function site(places, rules){
   const S = { t: 1e12, places, open: new Set(), notes: {}, rooms: {}, timers: [], pages: [], most: 0, at: rules === "old" ? "rooms/-waiting" : "waiting" };
@@ -99,7 +99,7 @@ function site(places, rules){
     win.window = win; const c = vm.createContext(win);
     vm.runInContext(overSrc + connSrc + "\n" + heirSrc + "\n" + stillSrc, c);
     win.__tpConnHold = () => !!P.room;
-    if (P.game !== false) win.TPStill.watch({ inLobby: () => !!P.room && P.room.status === "lobby", ref: () => ({ once: async () => ({ val: () => clone(S.room) }), remove: async () => { S.room = null; } }),
+    if (P.game !== false) win.TPStill.watch({ room: () => null /* as if the others kept it open: tests/check-v2-quiet.js has a lobby nobody is active in */, inLobby: () => !!P.room && P.room.status === "lobby", ref: () => ({ once: async () => ({ val: () => clone(S.room) }), remove: async () => { S.room = null; } }),
       code: () => "ABC234", playerId: () => P.id, me: () => null, setStatus: s => { P.status = s; }, rejoin: async x => { P.rejoined = x; },
       leave: async () => { P.left++; if (P.leave) P.leave(); else if (S.room) delete S.room.players[P.id]; P.room = null; } });
     win.TPConn.attach(main.db, { wanted: () => !!P.who, who: () => P.who });

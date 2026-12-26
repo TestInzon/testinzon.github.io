@@ -18,7 +18,8 @@
      away meaning 15 minutes with no mouse movement, touch, scroll, key
      or typing on any of their 13 Pages tabs. If nobody has been, the new person keeps waiting.
      In a lobby the player is asked first (still-here.js). A running
-     match is never touched.
+     match is never touched. (A lobby where nobody at all has been active
+     for 15 minutes closes for everyone, full or not: still-here.js, v2.506.0.)
    · How a page knows: the one that can't connect keeps one of ten
      numbered notes fresh at waiting/0 to 9, with a plain web request,
      which needs no place. A note holds the server's time and, once an
@@ -464,6 +465,7 @@
     },
     need: function(ms){ gaveWay = false; needUntil = Math.max(needUntil, now() + (ms || 60000)); tick(); },
     lastInput: function(){ return lastInput; },
+    serverNow: serverNow,   /* the server's time, or null until it is known */
     /* v2.379.0: the line looks alive but nobody answers (live.js): take a new one. */
     again: function(){ if (online && connected) dbs.forEach(function(d){ try { d.db.goOffline(); d.db.goOnline(); } catch(e){} }); },
     /* For a press that needs the database: true once we're in, false after

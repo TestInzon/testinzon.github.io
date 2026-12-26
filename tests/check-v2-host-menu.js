@@ -30,7 +30,7 @@ for (const g of G){ const s = pages[g];
   check("Impostor: hands never change in the middle of a round", /function impHandsFree\(room\)\{ return !!room && \(room\.status === "lobby" \|\| \(room\.status === "playing" && \(room\.imp \|\| \{\}\)\.phase === "results"\)\); \}/.test(s) && /!impHandsFree\(room\)\) return;/.test(s)); }
 
 // ── Nobody goes into a room that is over ──
-const over = vm.runInNewContext("(" + read("leave-seat.js").match(/function over\(room\)\{[^\n]*\}/)[0] + ")");
+const over = vm.runInNewContext("(function(){ var window = {}; " + read("leave-seat.js").match(/  var QUIET_MS = [\s\S]*?function over\(room\)\{[^\n]*\}/)[0] + "\nreturn over; })()");
 check("over: gone, closed, being closed", over(null) && over({ status: "closed" }) && over({ status: "lobby", closing: { by: "a" } }) && !over({ status: "lobby" }) && !over({ status: "playing" }));
 fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "teams.js" && f !== "impostor-cine.js")   /* those two only look at the room the page is in */
   .forEach(f => read(f).split("\n").forEach((l, i) => {

@@ -11,8 +11,9 @@
    · Two answers. Staying leads back into the old lobby. Leaving really leaves:
      the seat, the host's place, the other tabs of the same person, and only
      when that has worked is the new lobby made.
-   · Nothing is asked when the old room is gone, closed or was left long ago
-     (everybody in it away for half an hour: it is tidied up in passing).
+   · Nothing is asked when the old room is gone, closed, or nobody has been
+     active in it for 15 minutes (still-here.js; everybody in it away for as
+     long, in a round too: then the seat is tidied up in passing).
      Nor when the lobby to join is full or closed: then nobody leaves anything.
    · Another tab knows by the device's own note (rrgActiveSession). Another
      device knows by users/<uid>/seat = { code, game, at }, which only its owner
@@ -28,7 +29,7 @@
      TPRooms.why(code, words, say)  the same, said: that, or the page's own words */
 (function(){
   "use strict";
-  var AGREED_KEY = "tpRoomAgreed", LONG = 30 * 60000, FULL = 10;
+  var AGREED_KEY = "tpRoomAgreed", LONG = 15 * 60000, FULL = 10;
   var S = {
     q: { en: "Leave your other lobby?", ko: "다른 로비에서 나갈까요?" },
     qOn: { en: "Leave your other game?", ko: "하던 게임에서 나갈까요?" },
@@ -59,7 +60,7 @@
   // "" = not in it any more; "old" = everybody has been away for long; "in" = still in it
   function state(room, id, now){
     var ps = (room || {}).players || {};
-    if (!room || room.status === "closed" || room.closing || !ps[id]) return "";
+    if (TPSeat.over(room) || !ps[id]) return "";
     return people(room).every(function(k){ return away(ps[k], now) > LONG; }) ? "old" : "in";
   }
   // Is a match on that I'd drop out of? Not while its last results stand, nor for someone waiting for the next one.

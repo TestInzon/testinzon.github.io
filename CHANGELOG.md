@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.506.0] — 2026-12-26 AEDT — A lobby where nobody is active any more closes, and says why
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "ensure when a lobby hasn't had activity in the past 15 minutes (no one moving their mouse in it or anything) please close the lobby and announce the lobby was closed due to inactivity". **Files:** still-here.js, still-here.css, leave-seat.js, host-menu.js, one-lobby.js, conn.js, app-common.js, stamp.html, fast-victorious.html, impostor.html, handbook-book.js. **Checks:** tests/check-v2-quiet.js, tests/quiet.mjs. No Firebase change.
+
+- **All three games, in the lobby and on the results.** After 15 minutes in which nobody in the room moved the mouse, touched, scrolled, typed, chatted or came in, the lobby closes for everyone. One active person keeps it open for all; bots don't count. A count or a round is never closed by it, and the wait starts afresh when a round ends.
+- **A minute before, it asks:** "Is anybody here?" with a countdown, in the look of "Still here?". Any movement, tap or key by anybody closes the window on every screen.
+- **Then everybody reads why,** in a window that stays until it is read: "Nobody was active in room … for 15 minutes, so it closed for everyone.", with "Make a new lobby". Whoever comes later by the code, a link, a tab that slept or a page that starts again reads the same.
+- **This takes the place of the rule of 24 Dec** (v2.110.0), when a lobby stayed open as long as anyone sat in it, and a place was freed only when the site was full. That question is still there, for somebody away in a lobby that others keep open.
+- **How:** rooms/CODE/quiet says when somebody was last active and at which stage of the room. A page writes there only when the time is two minutes old and it knows a newer one: at most one small write in two minutes in a busy lobby, none in a round but one at its start. The server's clock decides, so sleeping phones and hidden tabs change nothing. The room is closed in one step on the server and only if it is still quiet there, so a start, a movement or somebody sitting down in the same instant wins or loses as a whole.
+- **When every page was asleep** nobody is there to close it. The room then counts as over for whoever looks at it, from the moment the 15 minutes are full, and the first page to wake closes it. Waking up doesn't bring it back.
+- What stays of a closed room is a small mark without chat or settings. The host's device clears it away after a day.
+- "Leave your other lobby?" goes by the same 15 minutes (it was half an hour).
+- Two old lines that spoke of a 30-minute limit now only say that the lobby has closed.
+
 ## ✨ [2.505.0] — 26 December 2026 — Impostor: two impostors, an honest night, private marks
 
 ### Two impostors are where every room starts (the owner, 27 Dec: "default total impostors to two")
