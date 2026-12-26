@@ -28,19 +28,20 @@ const maskSrc = (css.match(/[^-]mask:url\(([^)]+)\)/) || [])[1];
 withLogo.filter(f => !hidden.includes(f)).forEach(f => {
   const s = read(f), head = s.slice(0, s.indexOf("</head>"));
   check(f + ": logo-shine.css is linked in the head", /<link rel="stylesheet" href="logo-shine\.css(\?v=[0-9.]+)?">/.test(head));
-  const m = s.match(/<div class="logo-band[^"]*"><span class="logo-shine"><img src="([^"]+)"/);
+  const m = s.match(/<div class="logo-band[^"]*"><span class="logo-shine">((?:<img [^>]*>)+)<\/span>/), shown = m ? [...m[1].matchAll(/src="([^"]+)"/g)].map(x => x[1]) : [];
   check(f + ": the hero logo sits inside .logo-shine", !!m);
-  check(f + ": the mask is the picture this page shows", m && m[1] === maskSrc);
+  // the blue one (light pages) has the same outline as the white one: tests/check-v2-wide-logo.js
+  check(f + ": the mask is the picture this page shows", shown.includes(maskSrc) && shown.every(p => p === maskSrc || p === "assets/logo-wide-blue.svg"));
   const v = (head.match(/shell-pills\.css(\?v=[0-9.]+)/) || [])[1];
   if (v) check(f + ": logo-shine.css carries the page's version", head.includes("logo-shine.css" + v));
 });
 
-// The picture has alpha (v2.127.0: a WebP at the size it is shown; VP8X flag 0x10, or VP8L).
-const pic = fs.readFileSync(path.join(root, maskSrc || "missing"));
-check("the mask picture is a WebP with an alpha channel", pic.slice(8, 12).toString() === "WEBP" && (pic.slice(12, 16).toString() === "VP8L" || (pic.slice(12, 16).toString() === "VP8X" && (pic[20] & 0x10) !== 0)));
+// The picture is clear around the letters: a drawing of shapes only, nothing laid behind them.
+const pic = read(maskSrc);
+check("the mask picture is a drawing without a ground", /^<svg /.test(pic) && !/<rect|<image|background/.test(pic));
 
 // Masked in both prefixed and plain form, covering the picture exactly.
-check("masked for WebKit and the standard", /-webkit-mask:url\(assets\/logo-full\.webp\) center \/ 100% 100% no-repeat/.test(css) && /\smask:url\(assets\/logo-full\.webp\) center \/ 100% 100% no-repeat/.test(css));
+check("masked for WebKit and the standard", /-webkit-mask:url\(assets\/logo-wide-white\.svg\) center \/ 100% 100% no-repeat/.test(css) && /\smask:url\(assets\/logo-wide-white\.svg\) center \/ 100% 100% no-repeat/.test(css));
 check("the band covers the logo box exactly and lets taps through", /\.logo-shine::after\{[^}]*inset:0[^}]*pointer-events:none/.test(css) && /\.logo-shine\{[^}]*position:relative/.test(css));
 check("the picture is a block, so the box is the picture (no baseline gap)", /\.logo-shine > img\{ display:block; \}/.test(css));
 

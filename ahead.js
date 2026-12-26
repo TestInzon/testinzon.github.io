@@ -142,7 +142,7 @@
     parts.forEach(function(p){ add(p, how); });
   }
   var at = here();
-  if (at === "index"){ add(function(){ return page("home.html"); }); add(["assets/logo-full.webp"]); }   // the covers follow (app-common.js, the game cards)
+  if (at === "index"){ add(function(){ return page("home.html"); }); add(["assets/logo-wide-white.svg"]); }   // the covers follow (app-common.js, the game cards)
   else if (at === "home"){
     add(engine); add(heads);
     add(function(){ if (last() && !thrifty()) game(last()); return []; });

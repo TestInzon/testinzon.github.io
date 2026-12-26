@@ -11,13 +11,19 @@
    crosses a coloured picture, not white glass. No sweep with reduced
    motion. The logo is the same picture in English and Korean, light
    and dark. */
+/* The wide "13 Pages" (the owner, 27 Dec 2026: "I like the #2 calm letters one"): white where the ground is dark, blue on a light
+   page. On a page whose ground follows the look (sign-in, after an email) both stand there and one of them shows. White light
+   can't be seen on a white logo, so there the band of light is sky blue. */
+.logo-shine{ --ray:rgba(255,255,255,.55); --ray-2:rgba(255,255,255,.12); }
+html[data-theme="dark"] .logo-shine, body:is(.grand, .game-page) .logo-shine{ --ray:rgba(72,156,255,.85); --ray-2:rgba(72,156,255,.2); }
+html:not([data-theme="dark"]) .logo-shine > img.on-dark, html[data-theme="dark"] .logo-shine > img.on-light{ display:none; }
 .logo-shine{ position:relative; display:inline-block; line-height:0; isolation:isolate; }
 .logo-shine > img{ display:block; }
 .logo-shine::after{
   content:""; position:absolute; inset:0; pointer-events:none;
-  -webkit-mask:url(assets/logo-full.webp) center / 100% 100% no-repeat;
-          mask:url(assets/logo-full.webp) center / 100% 100% no-repeat;
-  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(255,255,255,.12) 54%, transparent 62%) no-repeat;
+  -webkit-mask:url(assets/logo-wide-white.svg) center / 100% 100% no-repeat;
+          mask:url(assets/logo-wide-white.svg) center / 100% 100% no-repeat;
+  background:linear-gradient(105deg, transparent 35%, var(--ray) 48%, var(--ray-2) 54%, transparent 62%) no-repeat;
   background-size:250% 100%; background-position:120% 0;
   animation:logo-shine 7s ease-in-out 3.5s infinite;
 }

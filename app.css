@@ -214,11 +214,11 @@ body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; paddin
    grows by the same delta so the whitespace balance is unchanged
    (plain 160px → 188px, with-word 188px → 216px; small 130px →
    152px, 156px → 178px). The topbar/pill logo is untouched. */
-.logo-band{ height:188px; display:flex; align-items:center; justify-content:center;
+.logo-band{ height:148px; display:flex; align-items:center; justify-content:center;
   margin:14px 0 6px; }
-.logo-band img{ height:160px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
+.logo-band img{ height:104px; width:auto; aspect-ratio:1200 / 385; animation:bandfade .45s ease both; }
 @keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
-@media (max-width:640px){ .logo-band{ height:152px; } .logo-band img{ height:124px; } }
+@media (max-width:640px){ .logo-band{ height:120px; } .logo-band img{ height:86px; } }
 /* Showdown hero wordmark (v2.2.9, the owner: "let's do the same for the
    showdown with the word Showdown under it"): game.html's band
    carries the word "Showdown" under the lockup, mirroring the word
@@ -481,9 +481,10 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
    ten and the air around them give way, never the buttons. svh is the height with the
    browser's bars showing, so nothing jumps when they slide away. */
 .signin{ --sh:1vh; } @supports (height:1svh){ .signin{ --sh:1svh; } }
-.signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 188px); }
+/* the wide logo (the owner, 27 Dec 2026) is a third as high as it is wide: --lw is its height, the band is a little more */
+.signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 136px); --lw:108px; }
 .signin .logo-band{ height:var(--lb); margin:clamp(2px, 5 * var(--sh) - 20px, 14px) 0 clamp(4px, 2 * var(--sh) - 5px, 6px); }
-.signin .logo-band img{ height:calc(var(--lb) * .84); }
+.signin .logo-band img{ height:min(calc(var(--lb) * .84), var(--lw)); }
 .signin .home-tagline{ font-size:clamp(.8rem, 3.8vw, .98rem); white-space:nowrap; margin:0 0 clamp(6px, 2 * var(--sh) - 2px, 14px); }
 .signin .ob-card{ padding-top:clamp(12px, 4.5 * var(--sh) - 8px, 28px); }
 #stepChoice .ob-glow{ padding-top:0; margin-bottom:clamp(2px, 1 * var(--sh) - 2px, 6px); }
@@ -492,7 +493,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 #stepChoice .ob-after{ margin-top:var(--space-3); }
 #stepChoice .ob-after + .ob-note{ margin-top:6px; }
 #stepChoice .ob-benefits{ margin-top:20px; }
-@media (max-width:640px){ .signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 152px); } }
+@media (max-width:640px){ .signin{ --lb:clamp(64px, 44 * var(--sh) - 130px, 112px); --lw:87px; } }
 /* on its side: the ten and the title at the left, the ways in at the right */
 @media (min-width:560px) and (max-height:480px){
   .signin .logo-band{ display:none; } /* the corner shows it */

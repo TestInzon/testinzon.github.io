@@ -97,10 +97,10 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="keyboard.js?v=2.570.0"></script>
-<link rel="stylesheet" href="press.css?v=2.570.0">
-<script src="press.js?v=2.570.0"></script>
-<script src="soft.js?v=2.570.0" defer></script>
+<script src="keyboard.js?v=2.571.0"></script>
+<link rel="stylesheet" href="press.css?v=2.571.0">
+<script src="press.js?v=2.571.0"></script>
+<script src="soft.js?v=2.571.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -379,14 +379,16 @@ body *::-webkit-scrollbar-thumb { border: 2px solid transparent; background-clip
    160px (102px → 124px small), band height grown by the same
    delta (188px → 216px; small 156px → 178px), mirroring app.css
    exactly. The topbar/pill logo is untouched. */
-.logo-band{ height:216px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+.logo-band{ height:172px; display:flex; flex-direction:column; align-items:center; justify-content:center;
   margin:14px 0 6px; }
-.logo-band img{ height:160px; width:auto; aspect-ratio:1152 / 928; animation:bandfade .45s ease both; }
+.logo-band img{ height:112px; width:auto; aspect-ratio:1200 / 385; animation:bandfade .45s ease both; }
 .logo-band-word{ display:block; margin-top:4px; font-size:1.08rem; font-weight:600;
   letter-spacing:0.42em; text-indent:0.42em; color:var(--gold); line-height:1.3;
   animation:bandfade .45s ease both; }
 @keyframes bandfade{ from{ opacity:0; } to{ opacity:1; } }
-@media (max-width:640px){ .logo-band{ height:178px; } .logo-band img{ height:124px; } .logo-band-word{ font-size:0.98rem; } }
+/* the wide logo is lower than the old one, so the deep blue behind it ends that much earlier and the line under it stands on the same pale ground as before */
+html body.grand{ --grand-hero-end:124px; } @media (max-width:640px){ html body.grand{ --grand-hero-end:110px; } }
+@media (max-width:640px){ .logo-band{ height:140px; } .logo-band img{ height:84px; } .logo-band-word{ font-size:0.98rem; } }
 
 /* ── HEADER ──
    v2.8.4: the page's own banner header is gone — the only top bar on
@@ -2002,44 +2004,44 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.570.0">
-<script src="grand.js?v=2.570.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.570.0">
-<link rel="stylesheet" href="icons.css?v=2.570.0">
-<script src="icons.js?v=2.570.0"></script>
-<script src="ach-toast.js?v=2.570.0"></script>
-<script src="nav-groups.js?v=2.570.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.571.0">
+<script src="grand.js?v=2.571.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.571.0">
+<link rel="stylesheet" href="icons.css?v=2.571.0">
+<script src="icons.js?v=2.571.0"></script>
+<script src="ach-toast.js?v=2.571.0"></script>
+<script src="nav-groups.js?v=2.571.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.570.0">
-<link rel="stylesheet" href="status.css?v=2.570.0">
-<link rel="stylesheet" href="selector.css?v=2.570.0">
-<link rel="stylesheet" href="shells.css?v=2.570.0">
-<link rel="stylesheet" href="character.css?v=2.570.0">
-<link rel="stylesheet" href="handbook.css?v=2.570.0">
-<link rel="stylesheet" href="bell.css?v=2.570.0">
-<link rel="stylesheet" href="session-menu.css?v=2.570.0">
-<link rel="stylesheet" href="sound.css?v=2.570.0">
-<link rel="stylesheet" href="motion.css?v=2.570.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.570.0">
-<script src="sfx.js?v=2.570.0"></script>
-<script src="plain.js?v=2.570.0"></script>
-<script src="conn.js?v=2.570.0"></script>
-<script src="leave-seat.js?v=2.570.0"></script>
-<script src="one-lobby.js?v=2.570.0"></script>
-<script src="tally.js?v=2.570.0"></script>
-<script src="session-menu.js?v=2.570.0"></script>
-<script src="fresh.js?v=2.570.0"></script>
-<script src="shells.js?v=2.570.0"></script>
-<script src="character.js?v=2.570.0"></script>
-<script src="handbook.js?v=2.570.0"></script>
-<script src="desk.js?v=2.570.0"></script>
-<script src="bell.js?v=2.570.0"></script>
-<script src="sound.js?v=2.570.0"></script>
-<script src="status.js?v=2.570.0"></script>
-<script src="liquid-glass.js?v=2.570.0" defer></script>
-<script src="homescreen.js?v=2.570.0"></script>
-<script src="device.js?v=2.570.0"></script>
-<script src="visits.js?v=2.570.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.571.0">
+<link rel="stylesheet" href="status.css?v=2.571.0">
+<link rel="stylesheet" href="selector.css?v=2.571.0">
+<link rel="stylesheet" href="shells.css?v=2.571.0">
+<link rel="stylesheet" href="character.css?v=2.571.0">
+<link rel="stylesheet" href="handbook.css?v=2.571.0">
+<link rel="stylesheet" href="bell.css?v=2.571.0">
+<link rel="stylesheet" href="session-menu.css?v=2.571.0">
+<link rel="stylesheet" href="sound.css?v=2.571.0">
+<link rel="stylesheet" href="motion.css?v=2.571.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.571.0">
+<script src="sfx.js?v=2.571.0"></script>
+<script src="plain.js?v=2.571.0"></script>
+<script src="conn.js?v=2.571.0"></script>
+<script src="leave-seat.js?v=2.571.0"></script>
+<script src="one-lobby.js?v=2.571.0"></script>
+<script src="tally.js?v=2.571.0"></script>
+<script src="session-menu.js?v=2.571.0"></script>
+<script src="fresh.js?v=2.571.0"></script>
+<script src="shells.js?v=2.571.0"></script>
+<script src="character.js?v=2.571.0"></script>
+<script src="handbook.js?v=2.571.0"></script>
+<script src="desk.js?v=2.571.0"></script>
+<script src="bell.js?v=2.571.0"></script>
+<script src="sound.js?v=2.571.0"></script>
+<script src="status.js?v=2.571.0"></script>
+<script src="liquid-glass.js?v=2.571.0" defer></script>
+<script src="homescreen.js?v=2.571.0"></script>
+<script src="device.js?v=2.571.0"></script>
+<script src="visits.js?v=2.571.0" async></script>
 </head>
 <body class="grand">
 
@@ -2093,7 +2095,7 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
   </nav>
 </aside>
 
-<div class="logo-band"><span class="logo-shine"><img src="assets/logo-full.webp" data-i18n-alt="signin.logoAlt" alt="13 Pages — Alpha and Omega over an open book" width="1152" height="928"></span><span class="logo-band-word" data-i18n="nav.origin">Origin</span></div>
+<div class="logo-band"><span class="logo-shine"><img src="assets/logo-wide-white.svg" data-i18n-alt="signin.logoAlt" alt="13 Pages, the 1 is a dove" width="1200" height="385"></span><span class="logo-band-word" data-i18n="nav.origin">Origin</span></div>
 
 <p class="kb-hints-line"><span data-i18n="org.hintClick">Tap a blacked-out word to reveal it</span><span class="kb-hint"><span class="kb-sep">·</span> <b>→</b> <span data-i18n="org.hintNext">next</span> <span class="kb-sep">·</span> <b>←</b> <span data-i18n="org.hintUndo">undo</span> <span class="kb-sep">·</span> <b>R</b> <span data-i18n="org.hintRandomise">randomise</span></span></p>
 
@@ -2358,7 +2360,7 @@ var TP_STRINGS = {
   "sound.btn": { en: "Sound", ko: "소리" },
   "sound.btnOff": { en: "Sound, all off", ko: "소리, 모두 꺼짐" },
   "set.sfxOnOff": { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
-  "signin.logoAlt": { en: "13 Pages — Alpha and Omega over an open book", ko: "13페이지 — 열린 책 위의 알파와 오메가" },   /* v2.54.1: the hero picture's description in Korean */
+  "signin.logoAlt": { en: "13 Pages, the 1 is a dove", ko: "13페이지, 숫자 1은 비둘기 모양" },   /* v2.54.1: the hero picture's description in Korean */
   "home.studyH": { en: "Study", ko: "공부" },
   "home.gamesH": { en: "Games", ko: "게임" },
   "panel.guestNote": { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
@@ -4458,7 +4460,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.570.0"></script>
+<script src="safe.js?v=2.571.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5433,7 +5435,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.570.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.571.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));

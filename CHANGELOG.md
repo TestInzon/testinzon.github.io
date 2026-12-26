@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.571.0] — 2026-12-27 AEDT — The wide "13 Pages" with the dove is the big logo
+
+- **The owner, Dec 26:** "make an extended version of our icon to make it longer and possibly a replacement of the hero icon. But the
+  black needs to be alpha", "Better if '13 Pages' in the same style without changing the style of the 13". Dec 27, of three
+  versions: "I like the #2 calm letters one".
+- **Where:** sign-in, Home (on a computer and an opened fold), Origin, and the page after an email. The three games keep hiding it
+  behind their own name, as before. The small open book at the top left stays as it is; the owner is being asked about that one.
+- **The picture:** `assets/logo-wide-white.svg` and `-blue.svg`, 3 KB each instead of 140. The 13 is `tools/dove-solid.svg`, number
+  for number; nothing lies behind the letters. White on the blue pages and in the dark look, blue on a light page.
+- **Room:** it is a third as high as it is wide, so the bands are lower and what comes after stands about 40 px higher. On Origin the
+  deep blue ends that much earlier, so the line under the logo stands on the same pale ground as before.
+- **The passing light** (v2.69.0) is sky blue on the white logo, where white light couldn't be seen, and white on the blue one.
+- **Kept:** `assets/logo-full.png` and `.webp`, the open book, should the owner want it back.
+- Checks: `tests/check-v2-wide-logo.js` (new); 2690 and 2730 follow the new picture.
+- No Firebase change. Not tried: a real phone.
+
 ## 🧪 [2.570.0] — 2026-12-27 AEDT — The switch, tried out: the sleeping worker goes again
 
 - `node tools/files.js off`: release.js says off, sw.js is the one that clears up and removes itself, device.js lets none in. Whoever

@@ -828,8 +828,9 @@ one shared rule set in `app.css`, used by every page that carries
 it — never a per-page copy.
 
 - **Markup:** `<div class="logo-band with-word">` holding the
-  `assets/logo-full.png` lockup (`width="1152" height="928"`, alt
-  "13 Pages — Alpha and Omega over an open book") and a
+  wide logo, `assets/logo-wide-white.svg` on a dark ground (blue,
+  `assets/logo-wide-blue.svg`, on a light page; `width="1200"
+  height="385"`, alt "13 Pages, the 1 is a dove"; v2.571.0) and a
   `<span class="logo-band-word">` carrying the page's word. The
   page's `.home-tagline` follows verbatim as the slim line under
   the band. The sign-in page (index.html) uses the plain

@@ -38,7 +38,7 @@
 <p id="s">Asking…</p>
 <table><thead><tr><th>File</th><th>KB on the line</th><th>Kept for</th><th>Mark</th><th>From</th><th>Since last time</th></tr></thead><tbody id="t"></tbody></table>
 <script>
-var FILES = ["home.html", "app-common.js", "app.css", "avatars/dolphin.webp", "assets/logo-full.webp", "assets/covers/cover-stamp-accessories-en.webp", "assets/sfx/st2-play.mp3", "music/pixelland.mp3", "characters3d/finn-lite.glb.gz", "vendor/three-0.160.0.module.min.js"];
+var FILES = ["home.html", "app-common.js", "app.css", "avatars/dolphin.webp", "assets/logo-wide-white.svg", "assets/covers/cover-stamp-accessories-en.webp", "assets/sfx/st2-play.mp3", "music/pixelland.mp3", "characters3d/finn-lite.glb.gz", "vendor/three-0.160.0.module.min.js"];
 (async function(){
   var was = {}, now = {}, body = document.getElementById("t"), changed = 0, t0 = Date.now();
   try { was = JSON.parse(localStorage.getItem("tool_weight") || "{}"); } catch(e){}

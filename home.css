@@ -14,7 +14,7 @@ html:has(body.home-page){ background:#cfdbe6; scrollbar-width:thin; scrollbar-co
 /* the name of the page keeps its deep blue, as a card of its own */
 body.grand.home-page .logo-band.with-word{ height:148px; margin:0 0 14px; overflow:hidden; border-radius:22px; box-shadow:var(--grand-shadow);
   background:radial-gradient(ellipse 60% 90px at 50% 78%, rgba(235,203,107,.28), rgba(235,203,107,0)), radial-gradient(ellipse 90% 150px at 50% 0, var(--grand-mid), rgba(11,74,168,0)), var(--grand-deep); }
-.home-page .logo-band img{ height:96px; }
+.home-page .logo-band img{ height:92px; }
 body.home-page .panel{ margin:0 0 14px; }
 body.home-page .panel:last-child{ margin-bottom:0; }
 /* a game to a row, its picture beside it, so that all of them are in sight; three abreast where there is room */
