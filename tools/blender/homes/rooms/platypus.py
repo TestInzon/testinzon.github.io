@@ -29,7 +29,7 @@ def make():
     tube(st,[(hx,2.7,hz+.06),(hx+.045,2.66,hz+.06),(hx,2.6,hz+.06),(hx,2.5,hz+.03)],.012,6,5); tube(WD,[(hx-.26,2.38,hz),(hx,2.5,hz),(hx+.26,2.38,hz)],.025,7,4)
     lathe(bk,[(.0,1.02),(.09,1.0),(.13,.96),(.27,.86),(.30,.7),(.29,.35),(.33,.12),(.30,.0),(.0,-.02)],(hx,1.42,hz),scl=(1,1,.5),seg=26); lathe(tl,[(.302,.42),(.306,.44),(.306,.62),(.304,.64)],(hx,1.42,hz),scl=(1,1,.52),seg=26)
     for s in (-1,1): tube(bk,[(hx+s*.22,2.26,hz),(hx+s*.36,2.1,hz),(hx+s*.42,1.86,hz+.02)],lambda t:.085-.02*t,10,4,flat=.8); lathe(tl,[(.075,0),(.078,.03),(.075,.06)],(hx+s*.425,1.84,hz+.02),(0,0,s*.2),seg=14); tube(bk,[(hx+s*.15,1.46,hz),(hx+s*.17,1.2,hz),(hx+s*.18,1.05,hz+.01)],lambda t:.12-.02*t,12,3,flat=.8); lathe(tl,[(.103,0),(.106,.03),(.103,.06)],(hx+s*.18,1.03,hz+.01),scl=(1,1,.8),seg=14)
-    rod(mat('#f2c230',None,.5),(hx,1.62,hz+.158),(hx,2.36,hz+.09),.012,5)
+    tube(mat('#f2c230',None,.5),[(hx,1.42+h,hz+d) for h,d in ((.12,.172),(.35,.155),(.42,.163),(.63,.165),(.70,.157),(.86,.142),(.96,.073))],.012,6,1)   # the zip goes over the belly and the belt
     for q,c in ((2.02,'#f2c230'),(2.38,'#e8574d')): tank(q,1.02,-2.32,c,.98)
     sh=mat('#8a5a34','wood',.65); box(sh,1.0,.06,.42,(2.2,.99,-2.36),r=.015); [box(sh,.06,1.0,.36,(q,.48,-2.38),r=.015) for q in (1.76,2.64)]; box(sh,.86,.05,.36,(2.2,.45,-2.38),r=.012)
     tube(mat('#23262d',None,.6),[(2.02,1.93,-2.25),(2.2,2.05,-2.1),(2.24,1.75,-2.08),(2.2,1.5,-2.11)],.018,6,6); lathe(mat('#23262d',None,.5),[(0,-.03),(.055,-.03),(.06,.02),(0,.035)],(2.2,1.45,-2.1),(HP,0,0),seg=16)
@@ -40,7 +40,8 @@ def make():
     # the copper helmet on its barrel
     cx,cz=-2.95,-1.65; WB=mat('#9a6a3c','wood',.7); lathe(WB,[(.26,0),(.33,.24),(.34,.4),(.33,.56),(.26,.8),(0,.8)],(cx,0,cz),seg=22); [lathe(mat('#5b636f',rough=.4,metal=.8),[(r,-.025),(r+.012,-.02),(r+.012,.02),(r,.025)],(cx,h,cz),seg=22) for r,h in ((.297,.13),(.297,.67))]
     cu=mat('#d08a4e',rough=.25,metal=.95); hy=1.18; ball(cu,.25,(cx,hy,cz),(1,1.05,1),u=26,v=16); lathe(cu,[(.24,-.30),(.33,-.34),(.34,-.38),(0,-.38)],(cx,hy+.0,cz),seg=28); lathe(cu,[(.2,-.18),(.24,-.31)],(cx,hy,cz),seg=28)
-    q=.25; c=Vector((cx+math.sin(q)*.2,hy+.02,cz+math.cos(q)*.2)); ring(br,.115,.028,c,(0,q,0),u=26,v=8); cyl(mat('#17343f',rough=.08,coat=.9),.11,.11,.02,c,(HP,0,-q),seg=24); [rod(br,c+Vector((a*.05,-.1,.03)),c+Vector((a*.05,.1,.03)),.008,5) for a in (-1,0,1)]; [ball(br,.02,(cx+math.sin(a)*.315,hy-.335,cz+math.cos(a)*.315),u=7,v=5) for a in [i/10*TAU for i in range(10)]]; ring(br,.07,.02,(cx-.23,hy+.05,cz+.09),(0,-1.2,0),u=16,v=6)
+    q=.25; n_=Vector((math.sin(q),0,math.cos(q))); c=Vector((cx,hy+.02,cz))+n_*.25; ring(br,.115,.03,c-n_*.012,(0,q,0),u=26,v=8); cyl(mat('#17343f',rough=.08,coat=.9),.112,.112,.03,c,(HP,0,-q),seg=24)   # glass and bars stand before the round copper, not in it
+    b_=Vector((math.cos(q),0,-math.sin(q))); [rod(br,c+n_*.022+b_*a*.05+Vector((0,-g_,0)),c+n_*.022+b_*a*.05+Vector((0,g_,0)),.008,6) for a,g_ in ((-1,.1),(0,.113),(1,.1))]; [ball(br,.02,(cx+math.sin(a)*.315,hy-.335,cz+math.cos(a)*.315),u=7,v=5) for a in [i/10*TAU for i in range(10)]]; ring(br,.07,.02,(cx-.23,hy+.05,cz+.09),(0,-1.2,0),u=16,v=6)
     # reeds, and a duck of rubber
     for i in range(12): a=-3.42+.05*i; h=.7+.45*rng.random(); g=mat('#6f9a4a',None,.8); tube(g,[(a,0,-.35+.09*(i%3)),(a-.03,h*.6,-.35+.09*(i%3)),(a-.08+.05*(i%4),h,-.33+.09*(i%3))],.012,5,3); i%2 or cyl(mat('#7d5130','knit',.95),.035,.035,.2,(a-.08+.05*(i%4),h+.08,-.33+.09*(i%3)),seg=9,bev=.02)
     lamp=swinging((-1.28,3.2,-1.5),'#3b7fa6',.75); [box(MO,.12,3.6,.22,(s*3.66,1.7,-2.68),r=0) for s in (-1,1)]; lantern((1.95,3.05,-1.2),'#3b7fa6',.8)

@@ -44,19 +44,22 @@ def make():
     group('room')
     # THE SONAR DESK: a round green screen that has found lunch, headphones, and a table laid
     M_=mat('#33536f',rough=.4,coat=.35); M2=mat('#e6ecef',rough=.35,coat=.4); dx,dz=2.55,-2.28
-    box(M_,1.5,.92,.5,(dx,.46,dz),r=.05,seg=3); box(M2,1.6,.07,.6,(dx,.95,dz+.03),r=.025,seg=2); box(M_,1.08,1.12,.34,(dx-.13,1.62,dz-.06),(-.05,0,0),r=.09,seg=3)
-    sx,sy,sz=dx-.13,1.66,dz+.125; ring(M2,.45,.055,(sx,sy,sz),(-.05,0,0),u=44,v=9); cyl(mat('#0c3a2c',rough=.2,glow=.5),.44,.44,.02,(sx,sy,sz-.005),(HP-.05,0,0),seg=44,vary=0); g1=mat('#39c98a',glow=.9); [ring(g1,r_,.006,(sx,sy,sz+.014),(-.05,0,0),u=36,v=4,flat=.4,vary=0) for r_ in (.14,.28,.41)]; rod(g1,(sx-.42,sy,sz+.012),(sx+.42,sy,sz+.012),.004,4,vary=0); rod(g1,(sx,sy-.42,sz-.01),(sx,sy+.42,sz+.034),.004,4,vary=0)
-    g2=mat('#c9ffd9',glow=2.2); fish(g2,sx+.2,sy+.17,sz+.03,.95,.25); fish(g2,sx-.2,sy+.08,sz+.024,.7,-.3); fish(g2,sx+.08,sy-.23,sz+.006,.8,math.pi+.2)
+    # the screen stands upright, and what is drawn on it lies in front of the glass, one thin layer after another: glass, sweep, rings and lines, fish.
+    # (It leaned once, and the lines sank into it below the middle; python sunk.py finds that kind.)
+    box(M_,1.5,.92,.5,(dx,.46,dz),r=.05,seg=3); box(M2,1.6,.07,.6,(dx,.95,dz+.03),r=.025,seg=2); box(M_,1.08,1.20,.34,(dx-.13,1.58,dz-.06),r=.09,seg=3)
+    sx,sy,sz=dx-.13,1.66,dz+.125; ring(M2,.45,.055,(sx,sy,sz),u=44,v=9); cyl(mat('#0c3a2c',rough=.2,glow=.5),.44,.44,.02,(sx,sy,sz-.005),(HP,0,0),seg=44,vary=0); g1=mat('#39c98a',glow=.9); R_=.392
+    [ring(g1,r_,.007,(sx,sy,sz+.017),u=40,v=6,flat=.5,vary=0) for r_ in (.13,.255,.38)]; [rod(g1,(sx-a_*R_,sy-b_*R_,sz+.017),(sx+a_*R_,sy+b_*R_,sz+.017),.005,6,vary=0) for a_,b_ in ((1,0),(0,1))]
+    g2=mat('#c9ffd9',glow=2.2); fish(g2,sx+.17,sy+.17,sz+.027,.9,.25); fish(g2,sx-.2,sy+.08,sz+.027,.7,-.3); fish(g2,sx+.06,sy-.2,sz+.027,.75,math.pi+.2)
     # (the sweep turns)
     group('sweep'); m=mat('#7dffb8',glow=1.3)
-    for i in range(7): a0=HP-.09*i; a1=a0-.092; bm=bmesh.new(); bm.faces.new([bm.verts.new((0,0,0)),bm.verts.new((math.cos(a1)*.425,math.sin(a1)*.425,0)),bm.verts.new((math.cos(a0)*.425,math.sin(a0)*.425,0))]); pour(bm,mat(mix('#7dffb8','#0f4a37',i/7),glow=1.3-1.0*i/7),smooth=False,vary=0)
+    for i in range(7): a0=HP-.09*i; a1=a0-.092; bm=bmesh.new(); bm.faces.new([bm.verts.new((0,0,0)),bm.verts.new((math.cos(a1)*.392,math.sin(a1)*.392,0)),bm.verts.new((math.cos(a0)*.392,math.sin(a0)*.392,0))]); pour(bm,mat(mix('#7dffb8','#0f4a37',i/7),glow=1.3-1.0*i/7),smooth=False,vary=0)
     group('room')
-    kn=mat('#23303c',rough=.45); [ (cyl(kn,.045,.05,.05,(sx-.33+.165*i,1.135,dz+.13),(HP,0,0),seg=16),box(M2,.008,.035,.008,(sx-.33+.165*i+.012*(i-1),1.145,dz+.16),(0,0,.5*(i-2)),r=0)) for i in range(5)]; [ball(mat(c,glow=2),.022,(dx+.43,1.95-.12*i,dz+.115),u=9,v=7) for i,c in enumerate(('#ff6a5c','#ffd54a','#6be58f'))]
+    kn=mat('#23303c',rough=.45); [ (cyl(kn,.045,.05,.05,(sx-.33+.165*i,1.078,dz+.13),(HP,0,0),seg=16),box(M2,.008,.035,.008,(sx-.33+.165*i+.012*(i-1),1.086,dz+.16),(0,0,.5*(i-2)),r=0)) for i in range(5)]; [ball(mat(c,glow=2),.022,(sx+(.43,.365,.43)[i],(2.09,2.09,2.02)[i],dz+.113),u=9,v=7) for i,c in enumerate(('#ff6a5c','#ffd54a','#6be58f'))]
     # headphones on a hook, big enough for a melon
-    hx,hy,hz=3.24,1.92,-2.42; rod(WH,(hx,hy+.3,-2.6),(hx,hy+.3,-2.34),.03,8); ring(kn,.25,.03,(hx,hy,hz),u=24,v=8,arc=math.pi,flat=1.6); [ (lathe(kn,[(0,-.05),(.12,-.05),(.135,-.02),(.135,.03),(.1,.06),(0,.06)],(hx+s*.25,hy-.08,hz),(0,0,-s*HP),seg=22),lathe(Y,[(.0,.062),(.075,.062),(.08,.05)],(hx+s*.25,hy-.08,hz),(0,0,-s*HP),seg=20)) for s in (-1,1)]; tube(kn,[(hx-.25,hy-.2,hz),(hx-.2,hy-.5,hz+.03),(hx-.02,hy-.45,hz+.03),(hx-.1,hy-.85,hz+.05)],.013,6,6)
+    hx,hy,hz=3.24,1.92,-2.42; rod(WH,(hx,hy+.3,-2.6),(hx,hy+.3,-2.34),.03,8); ring(kn,.25,.03,(hx,hy,hz),u=24,v=8,arc=math.pi,flat=1.6); [ (lathe(kn,[(0,-.05),(.12,-.05),(.135,-.02),(.135,.03),(.1,.06),(0,.06)],(hx+s*.25,hy-.08,hz),(0,0,-s*HP),seg=22),lathe(Y,[(.0,.062),(.075,.062),(.08,.05)],(hx+s*.25,hy-.08,hz),(0,0,-s*HP),seg=20)) for s in (-1,1)]; tube(kn,[(hx-.25,hy-.2,hz),(hx-.19,hy-.42,hz+.02),(hx-.12,hy-.66,hz+.04),(hx-.18,hy-.77,hz+.05),(hx-.3,hy-.74,hz+.05)],.013,6,6)
     # lunch: plate, knife, fork, a napkin, half a lemon
     st=mat('#dfe5ea',rough=.18,metal=.95); X,Z_=3.02,-2.12; lathe(mat('#ffffff',rough=.2,coat=.8),[(0,.006),(.09,.004),(.155,.03),(.16,.036),(.09,.016),(0,.018)],(X,.985,Z_),seg=28); lathe(mat('#2f7fc2',rough=.3,coat=.6),[(.128,.031),(.14,.034)],(X,.985,Z_),seg=28)
-    lathe(mat('#ffd633',rough=.5),[(0,-.045),(.04,-.03),(.055,0),(0,0)],(X,1.05,Z_),(.5,0,0),seg=16); rod(st,(X+.21,.995,Z_+.1),(X+.21,.995,Z_-.12),.010,5); [rod(st,(X-.22+.016*q,.995,Z_-.03),(X-.22+.016*q,.995,Z_-.13),.0045,4) for q in (-1,0,1)]; rod(st,(X-.22,.995,Z_+.11),(X-.22,.995,Z_-.03),.009,5)
+    lathe(mat('#ffd633',rough=.5),[(0,-.045),(.04,-.03),(.055,0),(0,0)],(X,1.05,Z_),(.5,0,0),seg=16); rod(st,(X+.21,.995,Z_+.1),(X+.21,.995,Z_-.12),.010,5); [rod(st,(X-.2+.016*q,.995,Z_+.03),(X-.2+.016*q,.995,Z_-.035),.0045,4) for q in (-1,0,1)]; rod(st,(X-.2,.995,Z_+.14),(X-.2,.995,Z_+.03),.009,5)
     lantern((-1.35,3.15,-1.5),'#2f7fc2',1.0); lantern((1.8,2.95,-1.2),'#2f7fc2',1.0)
     [ball(mat('#ffd9c7',rough=.4,coat=.3),.055,(3.05+math.sin(i*.34)*.14,.05+math.cos(i*.34)*.11,.75),(.72,2.0,.7),(0,0,-i*.34),u=10,v=7) for i in range(-3,4)]
     turntable(mat('#eef4f7','wood',.5),mat('#2f7fc2','wood',.45),mat('#f7c531',None,.5),True); rug_round('#2f7fc2','#fffaf0','#f7c531')

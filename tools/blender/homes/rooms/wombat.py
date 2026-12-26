@@ -36,15 +36,15 @@ def make():
     medals(-2.44,2.52,-2.42,mat('#8f5f38','wood',.6),5,1.4); [rod(WD,(-2.44+s*.55,2.5,-2.5),(-2.44+s*.55,2.5,-2.1),.03,7) for s in (-1,1)]
     # THE PLAN: a blueprint with bedrooms, a pool, a garage, one more garage
     bx,by,bz=2.62,1.90,-2.18; box(W2,1.62,1.26,.06,(bx,by,bz),r=.015); box(mat('#2563a8','linen',.8),1.5,1.14,.02,(bx,by,bz+.035),r=0,vary=0); ln=mat('#eaf4ff',None,.7); dk=mat('#4d8fd6',None,.8); z=bz+.05
-    [rod(dk,(bx-.75+.15*i,by-.56,z-.004),(bx-.75+.15*i,by+.56,z-.004),.0022,3,vary=0) for i in range(1,10)]; [rod(dk,(bx-.74,by-.57+.143*i,z-.004),(bx+.74,by-.57+.143*i,z-.004),.0022,3,vary=0) for i in range(1,8)]
+    [rod(dk,(bx-.75+.15*i,by-.56,z-.0028),(bx-.75+.15*i,by+.56,z-.0028),.0022,3,vary=0) for i in range(1,10)]; [rod(dk,(bx-.74,by-.57+.143*i,z-.0028),(bx+.74,by-.57+.143*i,z-.0028),.0022,3,vary=0) for i in range(1,8)]
     Q=[(-.50,.33,.19,.14),(-.02,.37,.19,.13),(.50,.33,.19,.14),(.50,-.03,.18,.13),(.02,.02,.20,.14),(-.50,-.05,.18,.13),(-.44,-.39,.20,.13),(.04,-.37,.17,.12),(.50,-.39,.20,.13)]
     for a,b in ((0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(1,4),(6,7),(7,8),(4,7)):
-        A,B=Vector((bx+Q[a][0],by+Q[a][1],z)),Vector((bx+Q[b][0],by+Q[b][1],z)); m_=(A+B)/2+Vector((.03,.05,0)); tube(ln,[A,m_,B],.017,5,4,vary=0,flat=.3)
+        A,B=Vector((bx+Q[a][0],by+Q[a][1],z)),Vector((bx+Q[b][0],by+Q[b][1],z)); m_=(A+B)/2+Vector((.03,.05,0)); e_=lambda P_,i:P_+(m_-P_)*(.97/math.hypot((m_-P_).x/Q[i][2],(m_-P_).y/Q[i][3])); tube(ln,[e_(A,a),m_,e_(B,b)],.017,5,4,vary=0,flat=.3)
     for x,y,a,b in Q: ball(ln,1,(bx+x,by+y,z),(a,b,.008),u=22,v=8,vary=0); ball(mat('#2563a8',None,.8),1,(bx+x,by+y,z+.004),(a-.016,b-.016,.009),u=22,v=8,vary=0)
     ic=lambda i:(bx+Q[i][0],by+Q[i][1],z+.012)
-    for i in (0,2,5): x,y,q=ic(i); box(ln,.2,.035,.006,(x,y-.035,q),r=0,vary=0); box(ln,.024,.11,.006,(x-.1,y-.01,q),r=0,vary=0); box(ln,.055,.032,.006,(x-.055,y,q),r=0,vary=0); [box(ln,.02,.03,.006,(x+s*.08,y-.065,q),r=0,vary=0) for s in (-1,1)]
+    for i in (0,2,5): x,y,q=ic(i); box(ln,.2,.035,.006,(x,y-.035,q),r=0,vary=0); box(ln,.024,.11,.006,(x-.1,y-.01,q+.002),r=0,vary=0); box(ln,.055,.032,.006,(x-.055,y,q),r=0,vary=0); [box(ln,.02,.03,.006,(x+s*.08,y-.065,q),r=0,vary=0) for s in (-1,1)]
     for i in (4,6,8): x,y,q=ic(i); plate(ln,[(-.13,-.03),(.13,-.03),(.12,.015),(.065,.022),(.03,.065),(-.065,.065),(-.09,.018),(-.13,.012)],.006,(x,y-.0,q),vary=0); [ball(ln,.028,(x+s*.072,y-.038,q),(1,1,.3),u=8,v=5,vary=0) for s in (-1,1)]
-    x,y,q=ic(1); [tube(ln,[(x-.12+.06*k,y+j,q+.003*(k%2)+.012*(k%2)) for k in range(5)],.008,4,1,vary=0) for j in (-.045,0,.045)]; x,y,q=ic(3); cyl(ln,.055,.04,.08,(x-.01,y-.01,q),seg=10,scl=(1,1,.2)); ring(ln,.028,.009,(x+.058,y-.005,q),u=12,v=4); x,y,q=ic(7); star=[(math.sin(k*TAU/10)*(.085 if k%2==0 else .036),math.cos(k*TAU/10)*(.085 if k%2==0 else .036)) for k in range(10)]; plate(ln,star,.006,(x,y,q),vary=0)
+    x,y,q=ic(1); [tube(ln,[(x-.12+.06*k,y+j,q+.003*(k%2)+.012*(k%2)) for k in range(5)],.008,4,1,vary=0) for j in (-.045,0,.045)]; x,y,q=ic(3); cyl(ln,.055,.04,.08,(x-.01,y-.01,q),seg=10,scl=(1,1,.2)); ring(ln,.028,.009,(x+.058,y-.005,q+.006),u=14,v=5); x,y,q=ic(7); star=[(math.sin(k*TAU/10)*(.085 if k%2==0 else .036),math.cos(k*TAU/10)*(.085 if k%2==0 else .036)) for k in range(10)]; plate(ln,star,.006,(x,y,q),vary=0)
     [cyl(mat('#e8574d',rough=.4,coat=.5),.02,.02,.03,(bx+a_*.7,by+b_*.52,bz+.055),(HP,0,0),seg=10) for a_ in (-1,1) for b_ in (-1,1)]
     # hard hats: one for the day, one for the night (with a lamp)
     def hat(x,y,z,c,lamp=False,q=0):

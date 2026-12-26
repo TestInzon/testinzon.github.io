@@ -7,6 +7,8 @@ room's light into one picture and writes the files for `homes3d/`.
     pip install bpy pillow numpy scipy      # Blender without its window
     python textures.py                      # once: the grains
     python make.py koala look 640 640 car   # 15 seconds, to look at (car, ride or close)
+    python sunk.py koala                    # must say fine: no thin drawing (a clock's hands, a radar's lines) sinks into what it lies on
+    python near.py koala 2.4 1.7 -2.5 1.2   # one corner enlarged: x y z and how wide
     python make.py koala bake 2048 20       # 3 minutes: out/koala.webp, koala-view.webp, koala.room, koala.room.gz
     python refill.py koala                  # the picture again, clean along every edge
     python slim.py out/koala.room           # a sixth smaller

@@ -1,7 +1,7 @@
 /* homes3d.js : the ten homes, built in Blender (tools/blender/homes/). One home is three small files in homes3d/: its shapes,
    one picture with the room's own light painted in, and the view through its door. Only the home that shows is fetched. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=1'; // raise this number whenever a file in homes3d/ changes
+const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=2'; // raise this number whenever a file in homes3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
 function read(buf) {
   const B = new Uint8Array(buf), n = B[2] | B[3] << 8; if (B[0] !== 82 || B[1] !== 49) throw new Error('not a home');

@@ -331,7 +331,7 @@ def birdhouse(wall,side,roof,trim,rim,cx=-.05,cy=1.30,r=1.62,eave=2.75,ridge=5.0
 def rod_box(m,a,b,h,d,**k):
     a,b=Vector(a),Vector(b); l=(b-a).length; q=(b-a).normalized(); y=Vector((0,1,0)); y=(y-q*y.dot(q)).normalized() if abs(q.y)<.98 else Vector((1,0,0)); z=q.cross(y); R=Matrix((q,y,z)).transposed().to_4x4(); box_M(m,(l,h,d),Matrix.Translation((a+b)/2) @ R,r=.015,**k)
 def frame(gold,back,x,y,z,w,h,b=.06,tilt=0):
-    for s in (-1,1): box(gold,w+b*2,b,.07,(x,y+s*(h+b)/2,z),r=.02,seg=2); box(gold,b,h+b*2,.07,(x+s*(w+b)/2,y,z),r=.02,seg=2)
+    for s in (-1,1): box(gold,w+b*2,b,.07,(x,y+s*(h+b)/2,z),r=.02,seg=2); box(gold,b-.002,h+b*2-.002,.074,(x+s*(w+b)/2,y,z),r=.02,seg=2)
     box(back,w,h,.02,(x,y,z-.02),r=0,vary=0)
 def small_birdhouse(x,y,z,s,wall,roof,rim,pole=5):
     wm,rm,tm=mat(wall,'wood',.7),mat(roof,'wood',.7),mat(rim,None,.6); cyl(mat('#a8794e','wood',.8),.09*s,.09*s,pole,(x,y-pole/2,z),seg=10)

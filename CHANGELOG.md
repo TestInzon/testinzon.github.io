@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📡 [2.457.0] — 2026-12-26 AEDT — Finn's radar is whole again
+
+- My house, Finn's boathouse: the radar's lines and its turning sweep are whole now. The round glass leaned back and they didn't, so their lower half lay inside it. The third fish, which nobody ever saw, is there too, and the headphones are plugged in.
+- Looked for the same fault in all nine homes, and found it in five more places: the window and bars of Paddy's diving helmet, the zip on Paddy's wet suit, the bars around Kiki's microphone, the tunnels on Wommy's plan, and the coloured rims of Lumi's plates. Maggie's gold frames close neatly at the corners.
+- New pictures of these six homes on Home and in the character window.
+- New: `tools/blender/homes/sunk.py` finds thin drawings that sink into what they lie on, and `tests/check-v2-sunk.js` fails when a home was changed and not looked at, or when something that turns goes under a surface.
+
 ## 🚀 [2.456.0] — 2026-12-26 AEDT — The Circuit in a whole racing park, with a big wheel, a lake and full stands
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("this is a whole world somehow, and I'm just entering into that one spot"; yes to the other five on 26 Dec; this one keeps its real road). **Files:** race-tracks/circuit.js, race3d.js, race-world.js, race-works.js, race-fly.js, assets/worlds/circuit*, assets/worlds/kit-circuit*, assets/tracks/circuit*, tests/check-v23980-worlds.js. No Firebase change.
