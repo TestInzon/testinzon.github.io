@@ -744,9 +744,9 @@ function vote(room, pid){
 }
 /* A clue inside a line, in the reader's language. */
 /* Korean: the ending of the word after a quoted clue goes by the clue's last sound ("왕관"이, "머리"가). */
-var PAIR = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로" };
+var PAIR = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로", "였": "이었" };
 function tidy(s){
-  return impKo() ? s.replace(/([가-힣])”(가|는|를|와|로|라고)(?=[\s,.?!는])/g, function(m, end, j){ var n = (end.charCodeAt(0) - 0xAC00) % 28; return !n || j === "로" && n === 8 ? m : end + "”" + (j === "라고" ? "이라고" : PAIR[j]); }) : s;
+  return impKo() ? s.replace(/([가-힣])”(가|는|를|와|로|라고|였|랑)(?=[\s,.?!는어도])/g, function(m, end, j){ var n = (end.charCodeAt(0) - 0xAC00) % 28; return !n || j === "로" && n === 8 ? m : end + "”" + (PAIR[j] || "이" + j); }) : s;
 }
 function fill(p){ var ko = impKo(); if (p.clueT) p.clue = ko && p.clueK || p.clueT; if (p.mineT) p.mine = ko && p.mineK || p.mineT; return p; }
 root.ImpTalk = { hear: hear, open: open, vote: vote, speech: speech, note: note, stay: stay, fill: fill, tidy: tidy, blames: function(k){ return BLAMES.test(k || ""); }, _state: S };

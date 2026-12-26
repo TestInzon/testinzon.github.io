@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.564.0] — 27 December 2026 AEDT — A bot's Korean ending after a quoted clue
+
+- **Impostor, Korean**: on the stand a bot said “짐승의 왕”였어요 where it should be “짐승의 왕”이었어요. The ending after a quoted clue goes by the
+  clue's last sound here too now, and so does 랑도. Found while playing on Test.
+- **Checks:** tests/check-v2-bot-talk.js knows both endings.
+
 ## 🐛 [2.563.0] — 27 December 2026 AEDT — A round's end is told once, with who left in it
 
 - **Impostor's results**: when a vote or a night ended the round by even numbers, the host's page finished the round twice: once with the

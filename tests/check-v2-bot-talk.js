@@ -129,11 +129,11 @@ check("why? is answered by whoever blamed somebody", whyAll >= 80 && whyRight / 
 
 // ── Korean: the ending after a quoted clue goes by the clue's last sound ──
 vm.runInContext("LANG = 'ko'", G);
-const after = /”(가|이|는|은|를|을|와|과|로|으로|라고|이라고)(?=[\s,.?!는])/, ends = {};
-all.forEach(([k, l]) => { const j = /[}]”(가|는|를|와|로|라고)(?=[\s,.?!는])/.exec(l[1]); if (j) ends[j[1]] = k; if (/[}]”(이|은|을|과|으로|이라고)(?=[\s,.?!])/.test(l[1])) ends.written = k; });
+const after = /”(가|이|는|은|를|을|와|과|로|으로|라고|이라고|였|이었|랑|이랑)(?=[\s,.?!는어도])/, ends = {};
+all.forEach(([k, l]) => { const j = /[}]”(가|는|를|와|로|라고|였|랑)(?=[\s,.?!는어도])/.exec(l[1]); if (j) ends[j[1]] = k; if (/[}]”(이|은|을|과|으로|이라고|이었|이랑)(?=[\s,.?!어도])/.test(l[1])) ends.written = k; });
 const said = (k, c) => after.exec(G.ImpTalk.tidy(LINES[k][1].replace(/\{(clue|mine|other)\}/g, c)) || "")[1];
 check("the lines are written with the ending after a vowel, tidy() does the rest", !ends.written && Object.keys(ends).length >= 5, JSON.stringify(ends));
-const want = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로", "라고": "이라고" }, wrong = Object.keys(ends).filter(j => said(ends[j], "머리") !== j || said(ends[j], "왕관") !== want[j] || said(ends[j], "별") !== (j === "로" ? "로" : want[j]));
+const want = { "가": "이", "는": "은", "를": "을", "와": "과", "로": "으로", "라고": "이라고", "였": "이었", "랑": "이랑" }, wrong = Object.keys(ends).filter(j => said(ends[j], "머리") !== j || said(ends[j], "왕관") !== want[j] || said(ends[j], "별") !== (j === "로" ? "로" : want[j]));
 check("“머리”가 but “왕관”이, in every line", !wrong.length, wrong.join());
 const loose = read("app-common.js").split("\n").filter(l => /[}]”(가|는|를|와|로|라고)(?=[\s,.?!])/.test(l));
 check("no other line quotes a player's clue with a fixed ending", !loose.length, (loose[0] || "").slice(0, 120));
