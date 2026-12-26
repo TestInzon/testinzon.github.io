@@ -11,7 +11,7 @@
 // A new shared window: add how it opens to SHARED, and its class to the list in comic.css. A new kind of part: one size in
 // selector.css (--btn, --btn-small, --close, --window), never a number of its own.
 // tests/run-all.sh runs it.   node tests/alike.mjs   Needs a browser, as tests/center.mjs does.
-import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendSession } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Lower than the others for a reason, each with it:
 const LOW = {
@@ -45,7 +45,8 @@ const SHARED = [
   ["the menu on the left", "#projSidebar, .sidebar", () => { if (!document.querySelector(".sidebar").checkVisibility({ visibilityProperty: true })) document.querySelector(".tb-menu").click(); }],
   ["the change of character", ".cp-card", () => TPCharacter.open({ from: document.getElementById("profileChipBtn") })],
   ["a game's card", "#gameCard .tc-card", () => RRG.openGameCard("stamp"), /^origin/],   // Origin opens no such card
-  ["a person's window", "#friendProfileModal .tc-card", () => { RRG.friendInfo.ruth = { name: "Ruth", avatarId: "koala", description: "", trackers: { verses: 3, words: 4 }, achievements: {}, presence: null }; RRG.openFriendProfile("ruth", { valid: () => true }); }, /^origin/]
+  ["a person's window", "#friendProfileModal .tc-card", () => { RRG.friendInfo.ruth = { name: "Ruth", avatarId: "koala", description: "", trackers: { verses: 3, words: 4 }, achievements: {}, presence: null }; RRG.openFriendProfile("ruth", { valid: () => true }); }, /^origin/],
+  ["the menu on Return to Session", ".sess-pop", "(" + pretendSession + ")({ n: 3 })"], ["its people", ".sess-pop", "(" + pretendSession + ")({ n: 3, view: 'co' })"], ["its question", ".sess-pop", "(" + pretendSession + ")({ n: 3, view: 'close' })"]
 ];
 const pieces = sel => { const R = [...document.querySelectorAll(sel)].find(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })); if (!R) return null;
   const BOX = ["backgroundColor", "borderTopWidth", "borderTopLeftRadius", "borderBottomRightRadius", "boxShadow", "opacity", "cursor", "paddingTop", "paddingLeft"], TXT = ["color", "fontFamily", "fontSize", "fontWeight", "letterSpacing", "textTransform", "textShadow"], out = {};

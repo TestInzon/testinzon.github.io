@@ -25,7 +25,9 @@
      TPRooms.first(code, game)    a page with an invite, before it goes to the game
      TPRooms.stranded()           the new room failed: the way back to the old one
      TPRooms.sat(code, game)      a seat was taken here
-     TPRooms.goneFrom(code)       my seat is gone: did I move on to another lobby?
+     TPRooms.goneFrom(code)       my seat is gone: did I go myself? "moved" on to another
+                                  lobby, "left" from another page or device, or ""
+     TPRooms.out(code, id)        leaving from another page (session-menu.js): no question here
      TPRooms.why(code, words, say)  the same, said: that, or the page's own words */
 (function(){
   "use strict";
@@ -77,7 +79,7 @@
     if (!heir) return "ends";
     return room.game === "impostor" && room.status === "playing" && (room.imp || {}).phase !== "results" ? "round" : on ? "onHeir" : "heir";
   }
-  window.TPRoomsCore = { state: state, matchOn: matchOn, cost: cost, S: S, GAMES: GAMES, LONG: LONG };
+  window.TPRoomsCore = { state: state, matchOn: matchOn, cost: cost, say: w, S: S, GAMES: GAMES, LONG: LONG };
   if (!document.body && !document.head) return;
 
   // ── Still in another room? ── this page's own, the device's note, the account's
@@ -151,11 +153,11 @@
 
   // ── Leaving the old one ──
   var last = null;
-  async function leave(h){
-    if (TPSeat.who()) await TPSeat.look("users/" + TPSeat.uid() + "/seat", "PUT", { code: "", from: h.code, at: Date.now() });   // another device in that room says why it let go
+  async function leave(h, why){
+    if (TPSeat.who()) await TPSeat.look("users/" + TPSeat.uid() + "/seat", "PUT", { code: "", from: h.code, why: why || "moved", at: Date.now() });   // another device in that room says why it let go
     if (h.live){ await TPSeat.letGo(); last = h; return true; }
-    if (!(await TPSeat.moveOut(h.code, h.playerId))) return false;
-    last = h; return true;
+    if (!(await TPSeat.moveOut(h.code, h.playerId, why))) return false;
+    last = why ? null : h; return true;
   }
   var busy = false;
   // One question at a time: a second press while it stands does nothing.
@@ -196,15 +198,16 @@
     TPSeat.look("users/" + TPSeat.uid() + "/seat", "PUT", { code: code, game: game || "showdown", at: Date.now() });
   }
   async function goneFrom(code){
-    if (!window.TPSeat || !TPSeat.who()) return false;
+    if (!window.TPSeat || !TPSeat.who()) return "";
     var s = await TPSeat.look("users/" + TPSeat.uid() + "/seat");
-    return !!s && s.code !== code && (s.from === code || !!s.code);
+    return !s || s.code === code ? "" : s.from === code ? (s.why === "left" ? "left" : "moved") : s.code ? "moved" : "";
   }
 
   window.TPRooms = {
     move: function(code, say){ return once(function(){ return move(code || "", say); }); },
     first: function(code, game){ return once(function(){ return first(code || "", game); }); },
-    why: function(code, words, say){ return goneFrom(code).catch(function(){ return false; }).then(function(moved){ say(moved && typeof RRG !== "undefined" ? RRG.leftWords("moved", code) : words); }); },
+    why: function(code, words, say){ return goneFrom(code).catch(function(){ return ""; }).then(function(why){ say(why && typeof RRG !== "undefined" ? RRG.leftWords(why, code) : words); }); },
+    out: function(code, id){ return leave({ code: code, playerId: id }, "left"); },
     stranded: stranded, sat: sat, goneFrom: goneFrom, held: held
   };
 })();

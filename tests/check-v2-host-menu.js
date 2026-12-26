@@ -46,6 +46,8 @@ check("a round that is stopped isn't called closing the game", !/close/i.test(di
 
 // ── Closing, run for real against a pretend database ──
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const seatJs = read("leave-seat.js"), endJs = seatJs.slice(seatJs.indexOf("  function shut("), seatJs.indexOf("  // Hands may change in a lobby"));
+const ending = look => new Function("TPSeat", "setTimeout", endJs + "\nreturn { shut: shut, sweep: sweep };")({ look }, (f, ms) => setTimeout(f, Math.min(ms, 5)));
 function site(o){   // one page; the server refuses what the rules in force refuse
   const S = { room: o.room, asked: [], out: [], me: o.me }, el = () => ({ dataset: {}, hidden: true, style: {}, _c: {}, classList: { add(){}, contains: () => false }, setAttribute(){}, addEventListener(t, f){ this["on" + t] = f; }, contains: () => false, isConnected: false, focus(){}, appendChild(){}, getClientRects: () => [], getAttribute(){ return null; }, querySelectorAll: () => [], querySelector(q){ return this._c[q] || (this._c[q] = el()); } });
   const root = el(), doc = { createElement: () => root, body: { appendChild(){} }, addEventListener(){}, querySelectorAll: () => [], contains: () => true, activeElement: null, getElementById: () => null };
@@ -54,7 +56,7 @@ function site(o){   // one page; the server refuses what the rules in force refu
     if (m === "GET") return r === null ? null : /hostId$/.test(p) ? r.hostId : JSON.parse(JSON.stringify(r));
     if (!r){ return undefined; } if (m === "DELETE"){ if (!host() && r.status !== "closed") return undefined; S.room = null; return null; }
     if (b.status === "closed" && !host() && !gone()) return undefined; S.room = Object.assign({}, r, b); return b; };
-  const w = { document: doc, setTimeout: (f, ms) => setTimeout(f, Math.min(ms, 5)), Promise, Date, JSON, Object, String, Array, RRG: { t: (k, p) => { const d = dict[k]; if (!d) throw new Error("no words " + k); return d.en.replace(/\{(\w+)\}/g, (_, x) => p[x]); }, user: null, clearGameInvitesForRoom(){}, toast: x => S.out.push(x) }, TPSeat: { look, _heirOf: (r, me) => Object.keys(r.players).find(x => x !== me && !r.players[x].isBot) || null }, console };
+  const w = { document: doc, setTimeout: (f, ms) => setTimeout(f, Math.min(ms, 5)), Promise, Date, JSON, Object, String, Array, RRG: { t: (k, p) => { const d = dict[k]; if (!d) throw new Error("no words " + k); return d.en.replace(/\{(\w+)\}/g, (_, x) => p[x]); }, user: null, clearGameInvitesForRoom(){}, toast: x => S.out.push(x) }, TPSeat: { look, ...ending(look), _heirOf: (r, me) => Object.keys(r.players).find(x => x !== me && !r.players[x].isBot) || null }, console };
   w.window = w; vm.runInNewContext(src, w); S.w = w; let inIt = JSON.parse(JSON.stringify(o.room));
   w.TPHost.setup({ room: () => inIt, me: () => S.me, code: () => inIt ? "ABCDEF" : "", now: Date.now, manage: () => !!inIt && (inIt.hostId === S.me || !!inIt.players[S.me].isCoHost), place: () => "lobby", hand: () => true, face: () => "", name: p => p.name, cohost(){}, give(){}, stay(){}, out: () => { inIt = null; }, fresh(){ S.fresh = true; } });
   S.end = async () => { w.TPHost.open("close"); if (!w.TPHost.isOpen()) return false; root.onclick({ target: { closest: () => ({ classList: { contains: () => false }, getAttribute: a => a === "data-hm" ? "closeYes" : null }) } }); await wait(60); return true; };

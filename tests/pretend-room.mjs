@@ -36,3 +36,20 @@ export function pretendFirebase(){
     line.postMessage({ ask: 1 });
   }
 }
+
+// A room of mine waits in another game, on any page and with no database at all: "Return to Session" stands in the bar, and
+// its menu (session-menu.js) reads and writes this room. In the page: await pretendSession({ me: "host" | "cohost" | "player", n: people beside me, view: "" | "co" | "give" | "giveQ" | "leave" | "close" }).
+export async function pretendSession(o){
+  o = o || {}; const names = ["Bartholomew the Third", "민호", "Christopher Lee", "Ruth", "하은", "Naomi", "Amos", "Lydia", "준서"], imp = /impostor/.test(location.pathname), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const R = window.__session = { code: "AB2CDE", asked: [], down: false, room: { status: "lobby", round: 1, game: imp ? "stamp" : "impostor", hostId: o.me === "host" || !o.me ? "me" : "p0", players: { me: { name: "Grace", avatarId: "dolphin", online: false, offlineSince: Date.now(), joinedAt: 5, isCoHost: o.me === "cohost" } } } };
+  for (let i = 0; i < (o.n === undefined ? 2 : o.n); i++) R.room.players["p" + i] = { name: names[i], avatarId: ["koala", "turtle", "kangaroo", "magpie", "wombat"][i % 5], online: true, joinedAt: 10 + i, isCoHost: i === 1 };
+  R.room.players.bot = { name: "Bot", isBot: true, joinedAt: 1 };
+  if (window.__tree) (window.__tree.rooms = window.__tree.rooms || {})[R.code] = R.room;   // the bar looks once whether it still stands
+  const lay = up => Object.keys(up).forEach(k => { const ks = k.split("/"), last = ks.pop(); let at = R.room; ks.forEach(x => { at = at[x] = at[x] || {}; }); if (up[k] === null) delete at[last]; else at[last] = up[k]; });
+  TPSeat.look = async (p, m, v) => { R.asked.push((m || "GET") + " " + p); await sleep(o.slow || 30); if (R.down) return undefined; if (!/^rooms\//.test(p)) return null; if (m === "DELETE"){ R.room = null; return null; } if (m === "PATCH"){ if (!R.room) return undefined; lay(v); return v; } return R.room && JSON.parse(JSON.stringify(R.room)); };
+  TPSeat.moveOut = async (code, id, why) => { await sleep(30); if (R.down) return false; R.why = why; const up = R.room.hostId === id && !TPSeat._heirOf(R.room, id) ? null : { ["players/" + id]: null }; if (up) lay(up); else R.room = null; TPSeat.clear(); return true; };
+  localStorage.setItem("rrgActiveSession", JSON.stringify({ code: R.code, playerId: "me", game: R.room.game })); window.dispatchEvent(new StorageEvent("storage", { key: "rrgActiveSession" }));
+  if (o.shut) return true; const b = document.querySelector(".sess-more"); if (!b) return false; b.click(); await sleep(400);
+  for (const s of { co: ["co"], give: ["give"], giveQ: ["give", "pick"], leave: ["leave"], close: ["close"] }[o.view] || []){ document.querySelector('#sessionMenu [data-sess="' + s + '"]').click(); await sleep(60); }
+  return true;
+}

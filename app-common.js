@@ -4182,6 +4182,20 @@ const RRG_STRINGS = {
   "sd.hostClosed":     { en: "The host closed the game. Thanks for playing!", ko: "호스트가 게임을 닫았어요. 함께해 줘서 고마워요!" },
   /* ── v2.467.0 (the owner, 26 Dec 2026: "allow to give hosts / cohost while in the
      lobby between rounds. and also to close the whole game itself"): host-menu.js ── */
+  // the menu on Return to Session (session-menu.js)
+  "sess.menu":         { en: "Room menu", ko: "방 메뉴" },
+  "sess.room":         { en: "Room {code}", ko: "{code} 방" },
+  "sess.open":         { en: "Open the room", ko: "방 열기" },
+  "sess.co":           { en: "Make a co-host", ko: "공동 호스트 정하기" },
+  "sess.give":         { en: "Hand over the host", ko: "호스트 넘겨주기" },
+  "sess.stays":        { en: "Everyone else stays.", ko: "다른 사람들은 그대로 남아요." },
+  "sess.back":         { en: "Back", ko: "뒤로" },
+  "sess.wait":         { en: "Checking on the room…", ko: "방을 확인하고 있어요…" },
+  "sess.noAnswer":     { en: "The room isn't answering. Check your connection.", ko: "방에서 응답이 없어요. 연결을 확인해 주세요." },
+  "sess.again":        { en: "Check again", ko: "다시 확인" },
+  "sess.gone":         { en: "This room has closed.", ko: "이 방은 닫혔어요." },
+  "sess.out":          { en: "You're no longer in room {code}.", ko: "이제 {code} 방에 있지 않아요." },
+  "sess.changed":      { en: "The room has just changed, so that can't be done now.", ko: "방금 방 상황이 바뀌어서 지금은 할 수 없어요." },
   "host.menu":         { en: "Host menu", ko: "호스트 메뉴" },
   "host.roles":        { en: "Host and co-hosts", ko: "호스트와 공동 호스트" },
   "host.rolesNote":    { en: "A co-host can start rounds and change the settings too.", ko: "공동 호스트도 라운드를 시작하고 설정을 바꿀 수 있어요." },
@@ -4252,6 +4266,7 @@ const RRG_STRINGS = {
   "sd.rematchFailed":  { en: "The rematch could not be set up. Please check your connection and try again.", ko: "다음 경기를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "seat.signedOut":    { en: "You're signed out, so you left the room.", ko: "로그아웃되어 방에서 나왔어요." },
   "seat.moved":        { en: "You went on to another lobby, so you left room {code}.", ko: "다른 로비로 가서 {code} 방에서 나왔어요." },
+  "seat.left":         { en: "You left room {code}.", ko: "{code} 방에서 나왔어요." },
   "seat.elsewhere":    { en: "You opened room {code} in another tab or on another device, so it closed here.", ko: "{code} 방을 다른 탭이나 다른 기기에서 열어서, 여기서는 닫혔어요." },
   "seat.busy":         { en: "You have room {code} open in another tab or on another device. To play here instead, press Join with code.", ko: "{code} 방이 다른 탭이나 다른 기기에서 열려 있어요. 여기서 하려면 ‘코드로 참가’를 누르세요." },
   "seat.switched":     { en: "You switched accounts, so you left the room.", ko: "계정을 바꿔서 방에서 나왔어요." },
@@ -8027,14 +8042,17 @@ function rrgRenderSessionPill(){
   const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase().replace(/\.html$/, "");   // the site opens without .html too
   const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");
-  if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = ""; return; }
+  if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = slot._pill = ""; return; }
   rrgVerifySessionPill(s);
   const at = /^[A-Z2-9]{6}$/.test(s.code) ? "?code=" + s.code : "";   // v2.494.0: with its code, or a room open on another page of mine said "not from this tab"
-  slot.innerHTML = game === "impostor"
+  const html = game === "impostor"
     ? '<a class="tb-session" href="impostor.html' + at + '" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
     : game === "stamp"
     ? '<a class="tb-session" href="stamp.html' + at + '" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
     : '<a class="tb-session" href="fast-victorious.html' + at + '" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
+  // the same button stays the same button: one drawn anew under a held finger, or under its open menu, is another one
+  if (slot._pill !== html || !slot.firstElementChild){ slot._pill = html; slot.innerHTML = html; }
+  if (window.TPSession) TPSession.dress(slot);
 }
 
 // v2.62.0 (consistency audit): the pill used to outlive its match —
@@ -8058,7 +8076,7 @@ function rrgVerifySessionPill(s){
 }
 RRG.verifySessionPill = rrgVerifySessionPill;
 // v2.173.0: a game page whose player signed out somewhere else says why it let go.
-RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : why === "elsewhere" ? "seat.elsewhere" : "seat.signedOut", { code: code }); };
+RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : why === "left" ? "seat.left" : why === "elsewhere" ? "seat.elsewhere" : "seat.signedOut", { code: code }); };
 if (window.TPSeat) TPSeat.onChange(rrgRenderSessionPill);
 
 // ── Profile panel (v2.2.0, items 11+12) ──

@@ -16,8 +16,9 @@
    every page that sees it lets go of the room, and nothing takes anybody in any more
    (TPSeat.over: codes, links, invites, the bell, Return to Session, a refresh). Then
    the room itself is deleted. The rules in force let only the host do that, so when a
-   co-host closes, the host's page deletes it as it leaves (sweep). No rule changes.
-   It goes by a plain web request (TPSeat.look), never through the open line: a write
+   co-host closes, the host's page deletes it as it leaves (TPSeat.sweep,
+   leave-seat.js: the menu on Return to Session, session-menu.js, closes a room the same way). No rule changes.
+   It goes by a plain web request (TPSeat.shut), never through the open line: a write
    that waits for a lost line would close somebody's next match minutes later.
    In Impostor it knows nothing of the round but that one is on: no word here may
    depend on a role.
@@ -37,7 +38,6 @@
    Checked by tests/check-v2-host-menu.js and tests/host-menu.mjs. */
 (function(root){
 "use strict";
-var GONE_MS = 46000;   // the rules let others end a room once its host has been away for 45 seconds
 var page = null, el = null, view = "", who = "", from = null, seat = "", sig = "", busy = false, note = "", at = 0;
 function $(id){ return document.getElementById(id); }
 function t(k, p){ return RRG.t(k, p); }
@@ -144,14 +144,9 @@ async function end(){
   var room = page.room(), code = page.code(), me = page.me();
   if (!room || !code || !page.manage()){ close(true); return; }
   busy = true; note = ""; draw();
-  var up = { closing: { by: me, name: String(named(room, me)).slice(0, 40), at: Date.now() } };
-  /* closed for pages that were opened before v2.467.0 too; only the host may write that */
-  if (isHost(room)){ up.status = "closed"; up.closeReason = up.closedReason = "closed"; }
-  var ok = await TPSeat.look("rooms/" + code, "PATCH", up);
-  /* handed over in the same instant: then it is a co-host's word */
-  if (ok === undefined && up.status && page.code() === code) ok = await TPSeat.look("rooms/" + code, "PATCH", { closing: up.closing });
+  var up = await TPSeat.shut(code, room, me, named(room, me), function(){ return page.code() === code; });
   if (page.code() !== code) return;   // this page has seen it and is out already
-  if (ok === undefined){ busy = false; note = t("host.failed"); sig = ""; draw(); return; }
+  if (!up){ busy = false; note = t("host.failed"); sig = ""; draw(); return; }
   leave(Object.assign({}, room, up), code, me);
 }
 /* everybody's way out, the closer's too */
@@ -164,7 +159,7 @@ function leave(room, code, me){
   }
   var by = room.closing || {}, words = by.by === me ? t("host.closedMe") : by.name ? t("host.closed", { name: by.name }) : t("sd.hostClosed");
   close(false);
-  sweep(code, me, room.hostId === me, by.by === me);
+  TPSeat.sweep(code, me, room.hostId === me, by.by === me, page.now);
   try { if (RRG.user) RRG.clearGameInvitesForRoom(code); } catch(e){}
   page.out();
   gone(words, code);
@@ -184,22 +179,6 @@ function gone(words, code){
   if (!words) return;
   if (!document.hidden) return RRG.toast(words);
   document.addEventListener("visibilitychange", function back(){ document.removeEventListener("visibilitychange", back); if (!page.room()) RRG.toast(words); });
-}
-/* The room itself goes: the host's page deletes it. A moment later the closer looks once
-   more: the role may have changed hands in the same instant, and with the host away for
-   more than 45 seconds the rules let the others. Until then what is left is only a mark that
-   lets nobody in; a host's page that comes back clears it too (hostedRoom, app-common.js). */
-function sweep(code, me, host, closer){
-  var path = "rooms/" + code, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, drop = function(){ return TPSeat.look(path, "DELETE"); };
-  var now = page.now, away = function(room){ var h = (room.players || {})[room.hostId]; return !h ? GONE_MS : h.online === false && typeof h.offlineSince === "number" ? now() - h.offlineSince : -1; };
-  var again = async function(){
-    var room = await TPSeat.look(path), gone; if (!room || !room.closing) return;   // the code may be somebody else's room by now
-    if (room.hostId === me) return drop();
-    gone = away(room); if (!closer || gone < 0) return;
-    if (gone < GONE_MS){ await wait(GONE_MS - gone); room = await TPSeat.look(path); if (!room || !room.closing || away(room) < GONE_MS) return; }
-    await TPSeat.look(path, "PATCH", { status: "closed" }); return drop();
-  };
-  Promise.resolve(host ? drop() : 0).then(function(){ return wait(1500); }).then(again).catch(function(){});
 }
 /* Has this room been closed? Then this page lets go of it here. */
 function closed(room){
@@ -235,5 +214,5 @@ document.addEventListener("click", function(e){
   else open("menu", b);
 });
 document.addEventListener("tp-lang-change", function(){ sig = ""; draw(); });
-root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, gone: gone, late: late, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; }, GONE_MS: GONE_MS };
+root.TPHost = { setup: function(p){ page = p; }, tick: tick, closed: closed, gone: gone, late: late, ask: ask, open: open, close: close, isOpen: function(){ return !!el && !el.hidden; } };
 })(typeof window !== "undefined" ? window : this);

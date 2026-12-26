@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.528.0] — 2026-12-27 AEDT — Leave, hand over or close a room without going back into it
+
+- ✨ **"Return to Session" has a small menu** (the owner: "Allow to close a session without
+  re-entering it (perhaps like a right click on the "return to session" button opens a context
+  menu to either open, give host/co-host (if applicable), leave, close, etc). And for mobile, a
+  tap and hold"). It opens by a right click, by tap and hold, by the menu key or Shift+F10, and by
+  three dots at the button's end, for everybody who doesn't guess the rest. A plain tap goes
+  straight back into the room, as before. On every page with the button, Origin too, all three games.
+- 🚪 In it: Open the room; for the host, Make a co-host and Hand over the host, with everybody's
+  face and name; Leave room; and for the host and co-hosts, set apart, Close the whole game.
+- 👀 It offers only what is true at that moment. The room is read when the menu opens, every four
+  seconds while it stands, and once more before anything is done. Hands don't change in a round.
+  Leaving says what it costs, in the words of "Leave your other lobby?".
+- 🔗 Everybody else, your other tabs and your other devices let go at once and read why. Leaving
+  from there says "You left room …", no longer "You went on to another lobby".
+- 🔌 No line: it says so and nothing is pretended. The room has gone meanwhile: it says who closed
+  it, and the button goes.
+- 🔒 It takes none of the 100 places and doesn't make the seat look active. In Impostor it knows
+  nothing of a round but that one is on.
+- 🔧 Closing, handing over and sharing the hosting are written once, in leave-seat.js, for the Host
+  menu and this one. Origin's button leads into the room itself now, with its code.
+- 📖 The Handbook has a line about it, in "Playing together".
+- **Checks:** tests/check-v2-session-menu.js and tests/session-menu.mjs (new); the menu stands in
+  tests/alike.mjs, inside.mjs, night.mjs and, with its dots, in bell.mjs.
+- No Firebase change. Revert point: v2.527.0.
+
 ## 🐛 [2.527.0] — 2026-12-26 AEDT — Impostor's page stands still as a step opens
 
 - 🐛 Each time the clues or the talk began, the page moved up 14 pixels by itself and its

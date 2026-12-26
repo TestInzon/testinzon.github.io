@@ -5,7 +5,7 @@
 // painted bright for a moment while it opens, if a word stands under 4.5 to 1 (3 to 1 for large ones), if the page is bright
 // before its first picture, or if a window nobody knows yet would come out white. A new window: one line in WINDOWS.
 //   node tests/night.mjs [part of a name]   TP_SAVE=dir keeps pictures, TP_SAY=1 says every number. Needs a browser, as tests/center.mjs does.
-import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase, pretendSession } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SAVE = process.env.TP_SAVE, SAY = process.env.TP_SAY, only = process.argv[2] || "";
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -29,6 +29,7 @@ const WINDOWS = [
   ["the bell's list", ".bell-pop", () => document.querySelector(".tb-bell").click(), "first lobby"],
   ["the menu on the left", ".sidebar", () => { if (!document.querySelector(".sidebar").checkVisibility({ visibilityProperty: true })) document.querySelector(".tb-menu").click(); }, "first lobby"],
   ["the change of character", ".cp-card", () => TPCharacter.open({ from: document.getElementById("profileChipBtn") }), "first lobby"],
+  ...["", "co", "giveQ", "close"].map(v => ["the menu on Return to Session" + (v ? ", " + v : ""), ".sess-pop", "(" + pretendSession + ")({ n: 3, view: '" + v + "' })", "first"]),
   ["a game's card", "#gameCard .tc-card", () => RRG.openGameCard("stamp"), "first"],
   ["a person's window", "#friendProfileModal .tc-card", friend, "first lobby"],
   ["friends online", ".fo-pop", () => { const d = document.createElement("div"); d.className = "pp-panel fo-pop open"; d.style.cssText = "display:block;top:90px;right:20px;visibility:visible;opacity:1"; d.innerHTML = '<div class="pp-section-title fo-pop-title">Friends online · 2</div><div class="fo-list"><button type="button" class="fo-item"><span>Ruth</span><span class="st-doing">In a lobby</span></button><button type="button" class="fo-item"><span>Joel</span><span class="note">Online</span></button></div><a class="pp-action fo-all" href="#">All friends</a>'; document.body.appendChild(d); }, "first"],

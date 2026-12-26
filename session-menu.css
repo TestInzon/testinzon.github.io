@@ -1,0 +1,54 @@
+/* session-menu.css · v2.528.0 · the dots on "Return to Session" and the small menu they open (session-menu.js).
+   The menu wears the frame of the site's other panels (.pp-panel: edge, corner, shadow, how it opens) and the
+   bell's rows. Corners inside = the frame's corner minus the gap. Sizes from selector.css. */
+
+/* ── the button's end: a hairline, then the dots; 44 px to press, as high as the bar lets it ── */
+.tb-session-slot{ position:relative; }
+.tb-session{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+html .tb-session-slot .tb-session:has(+ .sess-more){ padding-right:50px; }
+html body .tb-session-slot > button.sess-more:not(#s#s#s){ position:absolute; right:0; top:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:44px; height:44px; min-width:0; min-height:0; margin:-22px 0 0; padding:0 3px 0 0;
+  border:0; border-radius:999px; background:none; box-shadow:none; color:#A8380A; cursor:pointer; pointer-events:auto; animation:sessionIn .3s ease both; touch-action:manipulation; }
+html[data-theme="dark"] body .tb-session-slot > button.sess-more:not(#s#s#s){ color:#F79009; }
+.sess-more::before{ content:""; position:absolute; left:3px; top:50%; width:1px; height:20px; margin-top:-10px; background:currentColor; opacity:.35; }
+.sess-more .tp-ic{ width:18px; height:18px; margin:0; position:relative; }
+.sess-more::after{ content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -16px; border-radius:50%; background:currentColor; opacity:0; transition:opacity .15s ease; }
+@media (hover:hover){ .sess-more:hover::after{ opacity:.12; } }
+.sess-more:active::after, .tb-session-slot.is-open .sess-more::after{ opacity:.16; }
+html body .tb-session-slot > button.sess-more:focus-visible:not(#s#s#s){ outline:3px solid var(--accent, #0064D1); outline-offset:-5px; }
+@media (max-width:560px){ html .tb-session-slot .tb-session:has(+ .sess-more){ padding-right:46px; } }
+/* the narrowest bar (bell.js): the words in two lines, the dots whole */
+html .topbar.fit-tight .tb-session-slot .tb-session:has(+ .sess-more){ max-width:122px; padding:0 42px 0 10px; }
+
+/* ── the menu ── */
+.pp-panel.sess-pop{ --scroll-in:var(--window, 20px); --sess-gap:8px; --sess-r:calc(var(--window, 20px) - 1px - var(--sess-gap)); width:min(296px, calc(100vw - 24px)); box-sizing:border-box; padding:var(--sess-gap); color:var(--ink, #101418); font-family:'Lexend','Noto Sans KR',sans-serif; line-height:1.4; text-align:left; overscroll-behavior:contain; outline:none; }
+.sess-pop .sess-head{ padding:6px 10px 8px; }
+.sess-pop .sess-head h2, .sess-pop h2.sess-q{ margin:0; font:700 1.05rem/1.3 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; color:inherit; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+.sess-pop .sess-head p{ margin:2px 0 0; display:flex; align-items:center; gap:8px; font-size:.88rem; line-height:1.35; color:var(--ink-mid, #3D4C5C); }
+.sess-badge{ padding:1px 9px; border-radius:999px; background:var(--inset, #EAF1F8); color:var(--accent, #0064D1); font-size:.78rem; font-weight:700; }
+.sess-pop .sess-head.has-back{ display:flex; align-items:center; gap:4px; padding:0 10px 4px 0; }
+.sess-pop :is(a, button).sess-row:not(#s#s#s), .sess-pop button.sess-back:not(#s#s#s){ box-sizing:border-box; margin:0; border:0; border-radius:var(--sess-r); background:none; box-shadow:none; color:inherit; font:600 .98rem/1.3 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; text-decoration:none; cursor:pointer; }
+.sess-pop :is(a, button).sess-row:not(#s#s#s){ display:flex; align-items:center; gap:12px; width:100%; min-height:var(--btn, 44px); padding:8px 10px; text-align:left; justify-content:flex-start; }
+.sess-pop button.sess-back:not(#s#s#s){ flex:none; display:flex; align-items:center; justify-content:center; width:var(--btn, 44px); height:var(--btn, 44px); min-width:0; min-height:0; padding:0; }
+@media (hover:hover){ .sess-pop :is(.sess-row, .sess-back):not(:disabled):not(#s#s#s):hover{ background:var(--inset-2, #EFF5FB); } }
+.sess-pop :is(.sess-row, .sess-back):not(:disabled):not(#s#s#s):active{ background:var(--inset, #EAF1F8); }
+.sess-pop :is(a, button):not(#s#s#s):focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:-3px; }
+.sess-row > .tp-ic{ flex:none; width:19px; height:19px; margin:0 2px; color:var(--accent, #0064D1); }
+.sess-back .tp-ic{ width:18px; height:18px; margin:0; }
+.sess-row > span:last-child{ min-width:0; overflow-wrap:anywhere; word-break:keep-all; }
+.sess-line{ height:1px; margin:6px 10px; background:var(--border, #DCE5EE); }
+.sess-pop .sess-row.is-end:not(#s#s#s), .sess-row.is-end > .tp-ic{ color:var(--red, #D92D20); } html[data-theme="dark"] .sess-pop .sess-row.is-end:not(#s#s#s), html[data-theme="dark"] .sess-row.is-end > .tp-ic{ color:var(--red, #F97066); }
+.sess-face{ flex:none; display:flex; } .sess-face :is(.avatar-img, img){ width:38px; height:38px; margin:0; }
+.sess-t{ display:flex; flex-direction:column; } .sess-t b{ font-weight:600; } .sess-t small{ font-size:.86rem; font-weight:400; color:var(--ink-mid, #3D4C5C); }
+.sess-pop .sess-q{ padding:8px 10px 0; }
+.sess-pop .sess-p{ margin:0; padding:6px 10px 8px; font-size:.95rem; line-height:1.45; color:var(--ink-mid, #3D4C5C); word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty; }
+.sess-pop .sess-p.is-small{ font-size:.86rem; }
+.sess-pop .sess-end{ margin:0; padding:10px; font-size:1rem; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+.sess-pop .sess-note{ margin:2px 2px 8px; padding:9px 12px; border-radius:calc(var(--sess-r) - 1px); background:var(--inset, #EAF1F8); font-size:.92rem; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; } .sess-pop .sess-note.is-bad{ color:#A3260F; } html[data-theme="dark"] .sess-pop .sess-note.is-bad{ color:#FFB4A8; }
+.sess-two{ display:flex; flex-wrap:wrap; gap:8px; padding:6px 2px 2px; }
+.sess-pop .sess-two button:not(#s#s#s){ flex:1 1 auto; min-width:0; min-height:var(--btn, 44px); margin:0; padding:6px 14px; border-radius:calc(var(--sess-r) - 1px); box-shadow:none; font:600 .95rem/1.2 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; white-space:nowrap; cursor:pointer; }
+.sess-pop .sess-two .primary:not(#s#s#s){ border:1px solid var(--accent, #0064D1); background:var(--accent, #0064D1); color:var(--on-accent, #fff); }
+.sess-pop .sess-two .danger:not(#s#s#s){ border:1px solid #D92D20; background:#D92D20; color:#fff; }
+.sess-pop .sess-two .sess-no:not(#s#s#s){ border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:inherit; }
+.sess-pop .is-wait{ animation:sessWait 1.6s ease-in-out infinite; }
+@keyframes sessWait{ 50%{ opacity:.55; } }
+@media (prefers-reduced-motion:reduce){ .sess-pop .is-wait, html body .tb-session-slot > button.sess-more{ animation:none; } .sess-more::after{ transition:none; } }

@@ -190,9 +190,13 @@
     }
     Object.keys(up).forEach(function(k){ if (k.indexOf("players/" + id + "/") === 0) delete up[k]; });
     up["players/" + id] = null;
+    return told(up, room, lines);
+  }
+  // what everybody reads in the lobby's chat goes with the change itself
+  function told(up, room, lines){
     lines.forEach(function(l){
       var m = { key: l[0], params: l[1], text: l[2], at: { ".sv": "timestamp" } };
-      if (imp){ m.from = "system"; m.name = ""; m.event = true; } else m.kind = "event";
+      if (room.game === "impostor"){ m.from = "system"; m.name = ""; m.event = true; } else m.kind = "event";
       up["chat/" + db.ref("rooms").push().key] = m;
     });
     return up;
@@ -250,14 +254,15 @@
         var up = changes(room, id);
         if (up) return ask("rooms/" + code, "PATCH", up).then(function(x){ return x.ok; });
         // the room closes, and its invites go with it
-        var sent = json("rrgSentInvites") || {};
-        return ask("rooms/" + code, "DELETE").then(function(x){
-          return Promise.all(Object.keys(sent).filter(function(k){ return sent[k] === code; }).map(function(k){
-            return ask("users/" + k.split("|")[0] + "/invites/" + code, "DELETE").catch(function(){});
-          })).then(function(){ return x.ok; });
-        });
+        return ask("rooms/" + code, "DELETE").then(function(x){ return uninvite(code, ask).then(function(){ return x.ok; }); });
       });
     }).catch(function(){ return false; });
+  }
+  function uninvite(code, ask){
+    var sent = json("rrgSentInvites") || {};
+    return Promise.all(Object.keys(sent).filter(function(k){ return sent[k] === code; }).map(function(k){
+      return Promise.resolve(ask("users/" + k.split("|")[0] + "/invites/" + code, "DELETE")).catch(function(){});
+    }));
   }
 
   // Before a sign-out, while the person may still write to their own seat.
@@ -372,15 +377,60 @@
       return plainWeb(t)(path, method, body).then(function(r){ return r.ok ? r.json() : undefined; });
     }), 6000);
   }
-  function moveOut(code, id){
+  function moveOut(code, id, why){   // why: "moved" on to another lobby, or "left" by the menu on Return to Session
     return timed(token().then(function(t){
-      return depart(code, id, t, function(){ put(NOTE, JSON.stringify({ id: id, code: code, why: "moved", at: Date.now() })); put(NOTE, ""); });
+      return depart(code, id, t, function(){ put(NOTE, JSON.stringify({ id: id, code: code, why: why || "moved", at: Date.now() })); put(NOTE, ""); });
     }), 9000).then(function(ok){
       if (!ok) return false;
       var s = read(); if (s && s.code === code) clear();
       drop("sessionStorage", ["rrgSeatToken"]);
       return true;
     });
+  }
+
+  // ── Whoever runs the room ── from inside it (host-menu.js) and from any other page (session-menu.js)
+  // The words a room is closed by. Closed for pages opened before v2.467.0 too: only the host may write
+  // that; handed over in the same instant, it is a co-host's word. undefined = no answer.
+  function shut(code, room, id, name, still){
+    var up = { closing: { by: id, name: String(name || "").slice(0, 40), at: Date.now() } };
+    if (room.hostId === id){ up.status = "closed"; up.closeReason = up.closedReason = "closed"; }
+    return TPSeat.look("rooms/" + code, "PATCH", up).then(function(ok){
+      return ok === undefined && up.status && (!still || still()) ? TPSeat.look("rooms/" + code, "PATCH", { closing: up.closing }) : ok;
+    }).then(function(ok){ return ok === undefined ? undefined : up; });
+  }
+  /* The room itself goes: the host's page deletes it. A moment later the closer looks once
+     more: the role may have changed hands in the same instant, and with the host away for
+     more than 45 seconds the rules let the others. Until then what is left is only a mark that
+     lets nobody in; a host's page that comes back clears it too (hostedRoom, app-common.js). */
+  var GONE_MS = 46000;
+  function sweep(code, id, host, closer, now){
+    var path = "rooms/" + code, wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, drop = function(){ return TPSeat.look(path, "DELETE"); };
+    var gone = function(room){ var h = (room.players || {})[room.hostId]; return !h ? GONE_MS : h.online === false && typeof h.offlineSince === "number" ? now() - h.offlineSince : -1; };
+    var again = async function(){
+      var room = await TPSeat.look(path), ms; if (!room || !room.closing) return;   // the code may be somebody else's room by now
+      if (room.hostId === id) return drop();
+      ms = gone(room); if (!closer || ms < 0) return;
+      if (ms < GONE_MS){ await wait(GONE_MS - ms); room = await TPSeat.look(path); if (!room || !room.closing || gone(room) < GONE_MS) return; }
+      await TPSeat.look(path, "PATCH", { status: "closed" }); return drop();
+    };
+    return Promise.resolve(host ? drop() : 0).then(function(){ return wait(1500); }).then(again).catch(function(){});
+  }
+  // Hands may change in a lobby and on results, never in a round: there the host's page runs it.
+  function handsFree(room){ return !!room && !!stage(room); }
+  // The games' own two changes of roles, line in the chat included. null = not now, or not for them.
+  function sharing(room, me, id, on){
+    var p = (room.players || {})[id], up = {}, name = String((p || {}).name || "");
+    if (!p || p.isBot || id === me || room.hostId !== me || !!p.isCoHost === on) return null;
+    up["players/" + id + "/isCoHost"] = on; up["players/" + id + "/coHostSince"] = on ? Date.now() : null;
+    return told(up, room, [[on ? "sd.nowCoHost" : "sd.noLongerCoHost", { name: name }, name + (on ? " is now a co-host" : " is no longer a co-host")]]);
+  }
+  function giving(room, me, id){
+    var p = (room.players || {})[id], up = { hostId: id }, name = String((p || {}).name || "");
+    if (!p || p.isBot || p.online === false || id === me || room.hostId !== me || !handsFree(room)) return null;
+    up["players/" + id + "/isHost"] = true; up["players/" + id + "/isCoHost"] = false; up["players/" + id + "/coHostSince"] = null;
+    up["players/" + me + "/isHost"] = false; up["players/" + me + "/isCoHost"] = true; up["players/" + me + "/coHostSince"] = Date.now();
+    if (room.game === "impostor") up["imp/ask"] = null;
+    return told(up, room, [["sd.nowHost", { name: name }, name + " is now the host"]]);
   }
 
   window.TPSeat = {
@@ -406,6 +456,7 @@
     here: function(){ return page && page.id() ? { code: page.code(), playerId: page.id(), live: true } : null; },   // the room this very page sits in
     letGo: function(){ return timed(page.leave(), 8000); },
     uid: mine28, look: look, moveOut: moveOut,
+    shut: shut, sweep: sweep, uninvite: function(code){ return uninvite(code, look); }, handsFree: handsFree, sharing: sharing, giving: giving, GONE_MS: GONE_MS,
     leave: leave, mine: mine, who: who, settled: settled, claim: claim, clear: clear,
     owe: owe, owed: owed, paid: paid, same: same,
     leaving: function(){ return onWay; },   // a seat being given up: the page moves on after it
