@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.435.0] — 2026-12-26 AEDT — Paddy, Sunny, Koda, Maggie and Kiki in finer 3D
+
+- **Asked by:** the owner, 25 and 26 Dec 2026: the avatars recreated in
+  Blender, with the shadows of the originals. All ten are done with these.
+- 🐨 Five faces are drawn from 3D models, each with its accessories, every
+  colour and eye colour. The soft light and shade is measured on the
+  originals. Calmer plumage for Kiki, a wool beret for Maggie, stitching on
+  Koda's brim, a knotted scarf for Sunny.
+- No Firebase change. Revert point: v2.434.0.
+- **Checks:** check-v23500, 23590, 22080, 21730; every hat and colour looked
+  at, small sizes on light and dark. Real phones unchecked.
+
 ## 🚀 [2.434.0] — 2026-12-26 AEDT — A flying jacket under the glider, rounder cheeks for Koda
 
 - **Asked by:** the owner, 26 Dec 2026: "why does it look like koda is wearing

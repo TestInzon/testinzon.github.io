@@ -338,16 +338,16 @@ const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
   /* v2.208.0: raise ?v= here, in index.html, origin.html, stamp.html and fast-victorious.html
      whenever a picture in avatars/ changes, so nobody keeps the old one (check-v22080). */
-  { id: "dolphin", name: "Finn", src: "avatars/dolphin.webp?v=8" },
-  { id: "wombat", name: "Wommy", src: "avatars/wombat.webp?v=8" },
-  { id: "turtle", name: "Lumi", src: "avatars/turtle.webp?v=8" },
-  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.webp?v=8" },
-  { id: "koala", name: "Koda", src: "avatars/koala.webp?v=8" },
-  { id: "platypus", name: "Paddy", src: "avatars/platypus.webp?v=8" },
-  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.webp?v=8" },
-  { id: "magpie", name: "Maggie", src: "avatars/magpie.webp?v=8" },
-  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.webp?v=8" },
-  { id: "wallaby", name: "Wally", src: "avatars/wallaby.webp?v=8" }
+  { id: "dolphin", name: "Finn", src: "avatars/dolphin.webp?v=9" },
+  { id: "wombat", name: "Wommy", src: "avatars/wombat.webp?v=9" },
+  { id: "turtle", name: "Lumi", src: "avatars/turtle.webp?v=9" },
+  { id: "cockatoo", name: "Sunny", src: "avatars/cockatoo.webp?v=9" },
+  { id: "koala", name: "Koda", src: "avatars/koala.webp?v=9" },
+  { id: "platypus", name: "Paddy", src: "avatars/platypus.webp?v=9" },
+  { id: "kookaburra", name: "Kiki", src: "avatars/kookaburra.webp?v=9" },
+  { id: "magpie", name: "Maggie", src: "avatars/magpie.webp?v=9" },
+  { id: "kangaroo", name: "Roo", src: "avatars/kangaroo.webp?v=9" },
+  { id: "wallaby", name: "Wally", src: "avatars/wallaby.webp?v=9" }
 ];
 // v2.279.0 (the owner, 25 Dec 2026: "different colours purchaseable for an
 // avatar's accessory"): what somebody wears travels beside their avatarId as

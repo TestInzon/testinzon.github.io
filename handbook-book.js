@@ -183,9 +183,9 @@ function part(id){ return PARTS.filter(function(p){ return p.id === id; })[0] ||
 /* small pictures, made of what the games themselves show */
 var SHOW = {
   fv: function(){
-    return '<div class="hb-road">' + [["kangaroo", "motorbike", 60], ["turtle", "car", 32], ["koala", "skateboard", 6]].map(function(r){ return '<div><span style="left:' + r[2] + '%"><img src="avatars/' + r[0] + '.webp?v=8" alt="" loading="lazy"><img src="assets/house/' + r[0] + "-" + r[1] + '.webp" alt="" loading="lazy"></span></div>'; }).join("") + "</div>";
+    return '<div class="hb-road">' + [["kangaroo", "motorbike", 60], ["turtle", "car", 32], ["koala", "skateboard", 6]].map(function(r){ return '<div><span style="left:' + r[2] + '%"><img src="avatars/' + r[0] + '.webp?v=9" alt="" loading="lazy"><img src="assets/house/' + r[0] + "-" + r[1] + '.webp" alt="" loading="lazy"></span></div>'; }).join("") + "</div>";
   },
-  cast: function(){ return '<div class="hb-cast">' + ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"].map(function(a){ return '<img src="avatars/' + a + '.webp?v=8" alt="" loading="lazy">'; }).join("") + "</div>"; },
+  cast: function(){ return '<div class="hb-cast">' + ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"].map(function(a){ return '<img src="avatars/' + a + '.webp?v=9" alt="" loading="lazy">'; }).join("") + "</div>"; },
   house: function(){ return '<div class="hb-rooms">' + ["dolphin-on-skateboard", "kangaroo-on-motorbike"].map(function(a){ return '<img src="assets/house/' + a + '.webp" alt="" loading="lazy">'; }).join("") + "</div>"; },
   badges: function(){ return '<div class="hb-line hb-badges">' + ["st_first", "perfect", "imp_catch", "first_light", "all_one"].map(function(a){ return '<img src="badges/' + a + '.svg" alt="" loading="lazy">'; }).join("") + "</div>"; }
 };
