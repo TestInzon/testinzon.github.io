@@ -24,7 +24,7 @@ done
 # the bell and its list, and all that can stand beside the pill, at every width
 ( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs ) &
 # what a panel holds stays inside it, in a low window too
-( one node tests/inside.mjs ) &
+( one node tests/inside.mjs; one node tests/chat-button.mjs ) &
 wait
 # Then what moves:
 # nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page;

@@ -4981,7 +4981,7 @@ const RRG_STRINGS = {
   "imp.clueDup":       { en: "That clue's already been given — try another.", ko: "이미 나온 단서예요 — 다른 단서를 써 보세요." },
   "imp.voteSpectators": { en: "{cast} of {total} have voted.", ko: "{total}명 중 {cast}명 투표했어요." },
   "imp.voteLocked": { en: "You voted for {name}.", ko: "{name}님에게 투표했어요." },
-  "imp.voteTap": { en: "Tap a player, then tap again to vote. {cast} of {total} have voted.", ko: "플레이어를 누르고, 한 번 더 누르면 투표돼요. {total}명 중 {cast}명 투표." },
+  "imp.voteTap": { en: "Tap a player, then tap again to vote.", ko: "플레이어를 누르고, 한 번 더 누르면 투표돼요." },
   "imp.stealSelfPre":  { en: "Guess the word: ", ko: "단어를 맞혀 보세요. " },
   "imp.stealGuessesN": { en: "you get {n} guesses at this player count. ", ko: "이 인원에서는 {n}번 맞힐 수 있어요. " },
   "imp.stealGuessOne": { en: "one guess only. ", ko: "기회는 한 번뿐이에요. " },

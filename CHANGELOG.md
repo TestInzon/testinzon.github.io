@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.507.0] — 2026-12-26 AEDT — The phone's chat button covers nothing, and Impostor says whom you voted for
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "yeah bring back 2" (the line "You voted for …"); the button was seen in the picture that came with another question. **Files:** lobby.js, lobby.css, app.css, impostor.html, impostor-ui.css, app-common.js, tests/chat-button.mjs. No Firebase change.
+
+- 💬 On a phone the chat button stands in the bar at the bottom of a lobby, beside the speaker, in all three games. It used to float over the page and covered "Add bot". In a round of Impostor it stands where the bell was.
+- ⚪ It is a circle everywhere. Its padding had been made for a word that is long gone, so it was an egg.
+- 🗳️ In Impostor's vote one line under the title says what to do, "Tap a player, then tap again to vote.", and then "You voted for Daniel."
+- The names stay where they are after a vote, the pick in gold. They used to be swapped for the list of clues, so the page jumped and the gold name was gone.
+- **Checks:** tests/chat-button.mjs plays lobby and round of all three games, 320 to 768 wide, scrolls the whole page and fails if anything to press lies under the button.
+
 ## ✨ [2.506.0] — 2026-12-26 AEDT — A lobby where nobody is active any more closes, and says why
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "ensure when a lobby hasn't had activity in the past 15 minutes (no one moving their mouse in it or anything) please close the lobby and announce the lobby was closed due to inactivity". **Files:** still-here.js, still-here.css, leave-seat.js, host-menu.js, one-lobby.js, conn.js, app-common.js, stamp.html, fast-victorious.html, impostor.html, handbook-book.js. **Checks:** tests/check-v2-quiet.js, tests/quiet.mjs. No Firebase change.

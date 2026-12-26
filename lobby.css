@@ -309,8 +309,10 @@ body.game-page .pg-bar #mpStartBtn.lv3-ic{ gap:12px; }
    seats are on the page) — the phone chat opens straight to Chat */
 #stageRoot[data-stage="pregame"] ~ #sdSheet #sheetTabPlayers,
 #stageRoot[data-stage="pregame"] ~ #impSheet #impSheetTabPlayers{ display:none; }
-/* the chat button sits above the bottom bar */
-body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
+/* the chat button has a place of its own and lies on nothing (the owner's picture, 26 Dec 2026: it covered "Add bot"): in a lobby it stands
+   in the bar at the bottom, beside the speaker; in a round of Impostor where the bell stood (lobby.js puts it there) */
+.pg-bar .sd-chat-pill{ position:relative; right:auto; bottom:auto; z-index:1; flex:none; width:44px; height:44px; }
+.sd-chat-pill.at-bell{ right:auto; bottom:auto; left:var(--cb-x, 0); top:var(--cb-y, 0); width:40px; height:40px; z-index:71; }
 
 /* ══ 7 · BELOW THE DESKTOP LINE: one column ══ */
 @media (max-width:1099px){
@@ -363,7 +365,6 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.game-page .pg-bar #mpLeaveBtn{ order:-1; flex:none; padding:0 14px; }
   body.game-page .pg-bar .lv3-wait{ flex:1 1 auto; justify-content:center; min-height:56px; padding:0 10px; font-size:.9rem; text-align:center; }
   body.game-page .pg-bar #mpMuteBtn{ flex:none; }
-  body.pgbar-on .sd-chat-pill{ bottom:calc(96px + env(safe-area-inset-bottom)); }
   /* v2.92.0: Start match stays on one line, and a bot's ✕ sits on the card's
      corner instead of taking the name's room ("Debo…") */
   body.game-page .pg-bar #mpStartBtn{ white-space:nowrap; padding-left:14px; padding-right:14px; font-size:1.1rem; }
@@ -386,7 +387,10 @@ body.pgbar-on .sd-chat-pill{ bottom:calc(112px + env(safe-area-inset-bottom)); }
 /* v2.360.0: "Waiting for the host to start" in two lines on the narrow phones too, not three of two words */
 @media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(.lv3-wait){ gap:8px; } body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn.hidden){ gap:8px; } body.game-page .pg-bar-main:has(#mpStartBtn.hidden) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar .lv3-wait{ gap:6px; padding:0 6px; font-size:.86rem; } }
 /* v2.114.0: on the narrowest phones Start match ran off the screen. */
+@media (max-width:430px){ body.game-page .pg-bar-main:has(.sd-chat-pill:not([hidden])) .lv3-wait{ min-height:48px; padding:4px 8px; font-size:.84rem; line-height:1.25; text-wrap:balance; } body.game-page .pg-bar-main:has(.sd-chat-pill:not([hidden])) .lv3-wait::before{ display:none; } }
+@media (max-width:400px){ body.game-page .pg-bar .pg-bar-main, body.game-page .pg-bar .pg-bar-actions{ gap:8px; } body.game-page .pg-bar-main:has(.sd-chat-pill:not([hidden])) #mpLeaveBtn::before{ display:none; } body.game-page .pg-bar-main:has(.sd-chat-pill:not([hidden])) #mpLeaveBtn{ padding:0 12px; } }
 @media (max-width:350px){
+  body.game-page .pg-bar-main:has(.sd-chat-pill:not([hidden])) #mpStartBtn::before{ display:none; }
   body.game-page .pg-bar #mpStartBtn{ min-width:0; gap:6px; padding-left:8px; padding-right:8px; font-size:.95rem; }
   #lobbyPanel.lv3 #stLobbyKindModes{ white-space:normal; }
   body.game-page #stageMain #lobbyPanel.lv3 #stLobbyLenModes button{ padding:4px 0; font-size:.82rem; }
