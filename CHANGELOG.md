@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.549.0] — 2026-12-27 AEDT — Impostor: no flicker of light in the new scenes, and the Guardian leaves softly
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Found by our own look at the finished clip, picture by picture.** **Files:** impostor-3d/film.js
+
+- 🏮 The Guardian vanished from one picture to the next. The hooded figure now melts into the light of the lantern.
+- 🔦 When somebody walked out of the light it went out for a blink before the next picture, and when the last answer had turned the first picture of the face was too bright. Both light changes now fall exactly on the cut.
+- 💬 The mouth of whoever speaks on the stand opens softly instead of snapping open.
+- 🧪 **So it can't come back:** tests/flights.mjs now also watches every lamp and every big thing of Impostor's film, sixty times a second, and fails when one goes on, off or elsewhere in the middle of a picture. It found the first two by itself.
+- **Checks:** tests/flights.mjs, tests/check-v2-stand.js. No Firebase change. Seen on our own copy only, real phones not checked.
+
 ## 🎨 [2.548.0] — 2026-12-27 AEDT — Impostor: more of the hat in the picture on the stand
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js

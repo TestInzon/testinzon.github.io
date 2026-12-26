@@ -67,8 +67,10 @@ const inPage = async (which, VER, tall, PL) => {
     add("leave", 2.75, { seat: 1 }); add("note", 6.5, { seat: 1, open: 2.2 }); add("reveal", 5, { seat: 1, empty: true, d: 1.6, wolf: false }); add("guess", 6, { seat: 1 });   // on the stand, away, the note, the card, and the last guess
     for (const kind of ["saved", "taken"]){ add("sleep", 3); add("dawn", 9.6, { seat: 2, kind, note: kind === "taken" }); } add("note", 6, { seat: 2, open: 2.2 }); add("write", 6);   // the two mornings
     add("accused", 3.4, { seat: 1 }); add("reveal", 7, { seat: 1, d: 2.6, wolf: true }); add("after", 24, { win: "town", wolf: [1] });
-    const F = await film("village", marks); let cur = null;
-    for (let t = 0; t < at; t += S0){ F.show(t); const L = F.last, id = L.br ? "" : L.k + " " + L.shot; if (!id){ cur = null; continue; } if (!cur || cur.id !== id){ cur = { id, t0: t, name: "at the table, " + id, skip: [], p: [] }; out.push(cur); } F.cam.updateMatrixWorld(); keep(cur, id, t, F.cam, L.whip > .01 || L.pop > .02); }
+    const F = await film("village", marks); let cur = null, was = null; const lamps = []; F.scene.traverse(o => { if (o.isLight && !o.isAmbientLight) lamps.push(o); });
+    // within one picture no lamp goes on, off or elsewhere at once, and nothing big comes or goes in the middle of the frame
+    const calm = (o, t) => { const now = { id: o.id, on: lamps.map(l => l.intensity), at: lamps.map(l => l.position.clone()), up: F.scene.children.map(c => c.visible ? Math.min(1, c.scale.x) : 0) }; if (was && was.id === o.id) lamps.forEach((l, i) => { if (Math.abs(now.on[i] - was.on[i]) > .2 * Math.max(1, was.on[i]) || now.at[i].distanceTo(was.at[i]) > .6) (o.jumps = o.jumps || []).push(l.type + " at " + (t - o.t0).toFixed(2) + " s: " + was.on[i].toFixed(1) + " to " + now.on[i].toFixed(1)); }), now.up.forEach((v, i) => { if (Math.abs(v - was.up[i]) > .3 && F.scene.children[i].isGroup) (o.jumps = o.jumps || []).push("part " + i + (v ? " comes" : " goes") + " at " + (t - o.t0).toFixed(2) + " s"); }); was = now; };
+    for (let t = 0; t < at; t += S0){ F.show(t); const L = F.last, id = L.br ? "" : L.k + " " + L.shot; if (!id){ cur = null; continue; } if (!cur || cur.id !== id){ cur = { id, t0: t, name: "at the table, " + id, skip: [], p: [] }; out.push(cur); } F.cam.updateMatrixWorld(); keep(cur, id, t, F.cam, L.whip > .01 || L.pop > .02); if (!/^(reveal|after)/.test(id) && !(L.k === "dawn" && t - L.m.at < 5.4 && t - L.m.at > 4.5)) calm(cur, t); else was = null; }   // a card that turns may flash, and while the lids are closed nobody sees
     for (const place of PL){
       const B = (place === "village" ? F : await film(place, [{ k: "lobby", at: 0 }])).room.broll;
       for (const n in B){ const o = { t0: 0, name: place + ", " + n, skip: [], p: [] }; for (let t = 0; t <= B[n].d; t += S0){ const [a, q, f] = B[n].at(t / B[n].d); cam.position.set(...a); cam.up.set(0, 1, 0); cam.lookAt(...q); cam.fov = f; cam.updateMatrixWorld(); keep(o, n, t, cam); } out.push(o); }
@@ -93,6 +95,7 @@ function judge(s){
   /* and its speed: a jump against the speed it flies at */
   let mv = 0, top = 0, a2 = 0; const v = i => [6, 7, 8].map(k => (s.p[i][k] - s.p[i - 1][k]) * 60); for (let i = 1; i < n; i++) top = Math.max(top, Math.hypot(...v(i))); for (let i = 3; i < n; i++){ const t = s.p[i][0]; if (free(t) || free(s.p[i - 3][0])) continue; const q = v(i), r = v(i - 2), d = Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) / Math.max(top, 1); if (d > mv){ mv = d; a2 = t; } }
   if (mv > .25) bad.push(`its speed jumps by ${(mv * 100).toFixed(0)} % at ${a2.toFixed(2)} s`);
+  if (s.jumps) bad.push(`in the middle of the picture: ${[...new Set(s.jumps)].slice(0, 4).join(", ")}`);
   if (long < .88) bad.push(`it is over after ${long.toFixed(2)} s`);
   return { bad, note: `${A}/${B}/${C} turns, jerk ${most.toFixed(1)}, speed ${(mv * 100).toFixed(0)} %` };
 }
