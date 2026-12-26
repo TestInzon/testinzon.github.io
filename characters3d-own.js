@@ -252,7 +252,7 @@ export function dyeOf(id, look) {
    look.off: 'koala' leaves what it always wears at home; so does a piece on the same place, or one that says so (alone) */
 export const MORE = {};
 let more = null;
-export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=2').then(m => Object.assign(MORE, m.PIECES))) : null;
+export const needs = look => look && look.acc && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=3').then(m => Object.assign(MORE, m.PIECES))) : null;
 export function wearing(id, look) {
   const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && MORE[m[1] + '-' + m[2]]; return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
   const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));
@@ -300,7 +300,8 @@ function piece(C, key, P, hex, o) {
    left off; the others are in C.acc */
 export function putOn(C, o = {}) {
   const on = wearing(C.id, o.look), P = PIECES[C.id], to = dyeOf(C.id, o.look);
-  C.acc = on.acc.map(a => piece(C, a.key, a.P, a.hex, o));
+  const put = (key, P, hex) => { const q = piece(C, key, P, hex, o); q.userData.place = P.place || P.spot; return q; };      // its place, for a game that brings clothes of its own
+  C.acc = on.acc.map(a => put(a.key, a.P, a.hex));
   if (!on.own && !P) C.mesh.geometry = bare(C.mesh.geometry, C.id);
-  return on.own && P ? piece(C, C.id, P, to && to.hex, o) : null;
+  return on.own && P ? put(C.id, P, to && to.hex) : null;
 }

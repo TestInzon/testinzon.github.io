@@ -3,7 +3,7 @@
    Nothing here knows who the impostor is. */
 import { THREE, clamp, lerp, P, merge, RB } from './stage.js';
 import { loadCharacter, CHARACTER_IDS } from '../characters3d.js';
-import { dress } from './wardrobe.js';
+import { dress, room } from './wardrobe.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), SIZE = { koki: 1.3 }, SEAT = -0.42; // the characters are about 2 tall; a stool's top is at -0.42
 const hold = new Map(); // one of each stays loaded while somebody is in a room, so another place or another film finds it at once
@@ -44,7 +44,7 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
   const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
   for (const b of Object.values(B)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } C.root.updateMatrixWorld(true);
   for (const s of ['L', 'R']) { const a = wp('arm' + s), f = wp('fore' + s), l1 = f.distanceTo(a), full = TIP[C.id] * 0.9 - l1, size = Math.min(1, 0.5 / full); arm[s] = { at: a.clone(), l1, l2: full * size, size, wing: C.info.kind === 'wings', fore: B['fore' + s].userData.rest.clone(), hand: B['hand' + s].userData.rest.clone() }; }
-  const clothes = dress(C, place, kit); // measured and dressed standing up, as the characters were drawn
+  const clothes = dress(C, place, kit), free = room(C); // measured and dressed standing up, as the characters were drawn
   C.root.rotation.y = r0; C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); body.add(C.root);
   C.pose('sit', { instant: true });
   const wings = C.info.kind === 'wings' || C.info.kind === 'fins', F = C.face, b = C.body, drop = C.info.sitDrop ?? 0.16;
@@ -56,7 +56,8 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
     F.up = up * 0.75 - down * 0.3; F.tilt = -down * 0.75 + (p.worry || 0) * 0.7; F.upR = p.arch * 0.5; F.tiltR = -p.arch * 0.18; F.gx = p.gx; F.gy = p.gy; F.big = up > 0.6 ? (up - 0.6) * 0.15 : 0;
     F.lid = 0; F.low = p.mouth > 0.5 && !p.oh ? 0.12 : 0; F.arc = p.glad > 0.5 ? -0.42 : 0.38; F.shift = p.glad > 0.5 ? -0.12 : -0.28;
     const oh = p.oh || 0, open = p.mouth * (1 - oh); F.o = oh * Math.min(1, p.mouth * 1.4); F.open = open; F.curve = lerp(p.smile, 0.8, Math.min(1, open)); F.wide = lerp(lerp(0.72, 1, clamp(p.smile, 0, 1)), 0.86, Math.min(1, open)); F.jaw = p.mouth * 0.85; F.teeth = clamp(p.smile * 1.6 - 0.4, 0, 1); F.skew = p.arch * 0.05; F.spark = p.glad || 0;
-    F.hx = -p.pitch; F.hy = p.yaw; F.hz = p.tilt; F.blush = 1;
+    F.hx = free ? Math.min(-p.pitch, free.nod) : -p.pitch; // a chin stops where a scarf begins
+    F.hy = p.yaw; F.hz = p.tilt; F.blush = 1;
     /* body: arms reach for where the hands are wanted, given as a turn and a height from the shoulder */
     b.sit = 1; b.lean = p.lean * 0.8; b.turn = p.turn; b.y = p.bob; b.legL = b.legR = 0; b.chest = 0; b.tail = 0; b.roll = 0;
     const grip = {};
@@ -69,6 +70,7 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
       const on = clamp((x - edge + 0.075) / 0.1, 0, 1); if (y < rest && !M.wing) y = lerp(y, rest, on);
       target.set(-z / K, (y - SY) / K + drop - p.bob, (x + BX) / K); const fit = C.entry.fit, v = (target.y - fit.y0) / (fit.y1 - fit.y0);
       if (v < 1.05) { const deg = Math.atan2(target.x, target.z) * 57.3, r = Math.hypot(target.x, target.z) || 1e-3, q = fit.at(clamp(v, 0, 1), deg, M.wing ? 0.24 : 0.15), R = Math.hypot(q.x, q.z); if (r < R) { target.x *= R / r; target.z *= R / r; } } // never inside the tummy
+      const Z = free && free.at(target.x, target.z); if (Z) { const r = Math.hypot(target.x, target.z) || 1e-3, R = Z.r + thick * (M.wing ? 1.3 : 0.7) + 0.02, under = Z.lo - thick - 0.03; if (free.ring) target.y = Math.min(target.y, under); else { if (r < R && target.y > under && target.y < Z.hi + thick) { const z = M.wing && y < rest + 0.12 ? Math.max(target.z, (edge + BX) / K) : 9; target.x *= R / r; target.z = Math.min(z, target.z * R / r); } } } // nor through what is worn round the neck
       const w = reach(M, target, g, M.wing ? 0 : on * clamp((1 - y) / 0.25, 0, 1));
       b['a' + s][0] = w.up.x * g; b['a' + s][1] = w.up.y; b['a' + s][2] = w.up.z; b['f' + s][0] = w.fore.x * g; b['f' + s][1] = w.fore.y; b['f' + s][2] = w.fore.z;
       b['curl' + s] = p.curl ?? 0.35; b['point' + s] = p.point ? 1 : 0; b['palm' + s] = 0; b['fan' + s] = wings ? 0.1 : 0; grip[s] = w.far;

@@ -1,6 +1,6 @@
 // check-v22250 — v2.225.0 · what the 3D characters always wear (characters3d-own.js): the seven pieces from the
 // character sheets are on in every game, fit the skin, keep eyes, brows and beaks clear, are crossed by no hand, wing
-// or beak in any pose, stay light, and step aside for Impostor's clothes. node tests/check-v22250.js
+// or beak in any pose, stay light, and stay on in Impostor's places. node tests/check-v22250.js
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { pathToFileURL } = require("url"), { registerHooks } = require("module"), root = path.join(__dirname, "..");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -14,7 +14,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "fa9308f06bd6" && /from '\.\/characters3d-own\.js\?v=6'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "7c02a767ba02" && /from '\.\/characters3d-own\.js\?v=7'/.test(src));
   check("loadCharacter puts it on, so no game can forget it", /this\.own = putOn\(this, o\)/.test(src));
   check("exactly these seven are made here; the leaf, the hibiscus and the scarf are in the models", Object.keys(O.PIECES).sort().join() === Object.keys(WANT).sort().join());
 
@@ -61,15 +61,16 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
   }
   check("all seven light ones together stay under 6,500 triangles (" + light + ")", light <= 6500);
 
-  /* Impostor's seven places: the piece makes way for clothes on the same spot, and only the character and the place decide */
+  /* Impostor's seven places: whoever wears nothing else keeps the piece on everywhere; the place leaves its own hat or tie off instead
+     (the owner, 26 Dec 2026; check-v2-dressed.js tries every accessory) */
   const { THREE: T2 } = await import(url("impostor-3d/stage.js")), { cast } = await import(url("impostor-3d/actor.js")), { dress, WEAR } = await import(url("impostor-3d/wardrobe.js")), { ready } = await import(url("impostor-3d/places.js"));
-  const places = eval(read("impostor-3d/game.js").match(/const PLACES = ([^;]+);/)[1]), KEEP = { study: "", village: "koda,roo,maggie", library: "koda", train: "roo", lodge: "koda,paddy,wally", camp: "roo,wally", bridge: "" };
+  const places = eval(read("impostor-3d/game.js").match(/const PLACES = ([^;]+);/)[1]), KEEP = Object.keys(WANT);
   for (const place of places) {
     await ready(place); const kit = { light: true, cloth: new T2.MeshStandardMaterial({ vertexColors: true }) }, kept = [], people = await cast([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], true); let clash = "";
     for (const c of people) { c.root.removeFromParent(); for (const b of Object.values(c.bones)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } c.root.updateMatrixWorld(true); const before = new Set(); c.bones.head.traverse(o => before.add(o)); dress(c, place, kit);
       if (!c.own || !c.own.visible) continue; kept.push(c.id); c.root.updateMatrixWorld(true); const mine = c.own.children.flatMap(m => tris(m.geometry)), hats = []; c.bones.head.traverse(o => { if (o.isMesh && !before.has(o)) hats.push(...tris(o.geometry, p => p.applyMatrix4(o.matrixWorld))); });
       if (hats.some(t => mine.some(m => [0, 1, 2].some(e => hit(t[e], t[(e + 1) % 3], ...m))))) clash += " " + c.id; }
-    if (place in KEEP) check(place + ": worn where the clothes leave room (" + (kept.join() || "nobody") + ")", kept.join() === KEEP[place]);
+    check(place + ": all seven keep it on (" + (kept.join() || "nobody") + ")", KEEP.every(id => kept.includes(id)));
     check(place + ": nothing worn goes through a hat or glasses" + clash, !clash);
   }
   check("a look down stays off the bow tie and the neckerchief", /userData\.spot === 'neck'\) \? \.16 : \.5\)/.test(src));

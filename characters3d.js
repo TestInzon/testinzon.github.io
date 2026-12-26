@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=6';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=7';
 import { Coat, HAIR } from './characters3d-fur.js?v=2';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -383,8 +383,8 @@ class Character {
   talk(on) { this.talkTo = on ? 1 : 0; return this; }
   lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
-  /* the character's own piece makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck' */
-  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) q.visible = !spots.includes(q.userData.spot); if (this.coat) this.coat.stale = true; return this; }
+  /* what is worn makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck', or the very pieces */
+  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (this.coat) this.coat.stale = true; return this; }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {

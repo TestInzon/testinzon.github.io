@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.429.0] — 2026-12-26 AEDT — A player's own accessories show in Impostor's seven places
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "the scenes in the games should reflect the user's accessories on their avatars. but if the map calls for a specific clothing then it can replace that piece! But have at least some of the accessories visible if possible". No Firebase change.
+
+- **Cause:** any clothes of a place took off everything worn round the neck, and any hat took off what was on the head.
+- **Now a player's own piece stays**, and the place leaves its own hat, tie or trinket off where the two would meet. Clothes lie flat under a necklace, a scarf or a bow tie.
+- **A place has its way only where it needs to:** warm hats and scarves in the snowy lodge, the engineer's helmet on the bridge, clothes over something worn on the whole body; and only while another piece picked in My house still shows.
+- **At the table** a chin stops where a scarf begins, and hands stay in front of it, or below Finn's swimming ring.
+- **Collars and cuffs** of every outfit end in a clean line.
+- Only the character, the place and what is worn decide, never the role. Stamp's films, the race and the podium already showed everything.
+- tests/check-v2-dressed.js tries every character, place and accessory; a new accessory is tried by itself.
+
 ## 🚀 [2.428.0] — 2026-12-26 AEDT — Pick music or sound effects at every speaker
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, three times with a picture: "the sound button that appears at the top there should share state as the sound in the top right pill's modal"; on the speaker in the lobby's bar: "Maybe when selecting it, users can select to mute/unmute background OR sfx"; on Impostor's: "Same with this speaker button". **Files:** sound.js, sound.css (NEW), sfx.js (TPSound), app-common.js, comic.css, music.js, fast-victorious.html, stamp.html, house.html, house.js, impostor.html, impostor-cine.js/.css, impostor-3d/game.js, origin.html, settings.html, app.css, bell.css, status.css, character.css, lobby.css, still-here.css, tests/check-v24280.js, tests/speaker.mjs, tests/scrollers.mjs (NEW, both in run-all). No Firebase change.
