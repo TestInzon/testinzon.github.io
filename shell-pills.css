@@ -328,3 +328,15 @@ html[data-theme="dark"] a.tb-session.tb-session, html[data-theme="dark"] a.tb-se
    letters beside the friends count was cut in two ("Anna0990 / 4"). */
 html .tb-chip{ min-width:0; }
 html .tb-chip > span:last-child{ min-width:0; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+
+/* v2.556.0: what scrolls under the bar melts away before it reaches the pills.
+   The owner, 26 Dec 2026 (a picture from the phone): the bell lay on the words
+   of a card, glass on white with nothing between. bell.js sets body.is-under
+   while something is there. One blurred strip with a soft lower edge, on every
+   page alike; in the room of Home only over the cards' side. */
+html .topbar{ --veil-l:0px; --veil-side:linear-gradient(#000, #000); }
+html .topbar::before{ content:""; position:absolute; z-index:-1; inset:0 0 auto var(--veil-l); height:98px; pointer-events:none; opacity:0; transition:opacity .2s ease;
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); --veil:linear-gradient(#000 58px, transparent);
+  -webkit-mask-image:var(--veil), var(--veil-side); mask-image:var(--veil), var(--veil-side); -webkit-mask-composite:source-in; mask-composite:intersect; }
+html body.is-under .topbar::before{ opacity:1; }
+html body.in-round .topbar::before{ display:none; }

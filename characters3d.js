@@ -389,7 +389,8 @@ class Character {
     return this;
   }
   talk(on) { this.talkTo = on ? 1 : 0; return this; }
-  lookAt(v) { this.lookTarget = v ? v.clone() : null; return this; }
+  /* keen: whoever is looked at is met face to face, head and eyes; without it the head goes most of the way, as in a crowd */
+  lookAt(v, keen) { this.lookTarget = v ? v.clone() : null; this.keen = !!keen; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
   /* what is worn makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck', or the very pieces */
   stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) { q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (q.userData.crest) this.bones.crest.scale.setScalar(q.visible ? q.userData.crest : 1); } if (this.coat) this.coat.stale = true; return this; }
@@ -412,7 +413,7 @@ class Character {
     now = this.now = now ?? this.now + dt;
     for (const a of this.after.slice()) if (now >= a.at) { this.after.splice(this.after.indexOf(a), 1); a.run(); }
     const F = this.face, T = this.faceTo, k = 1 - Math.exp(-dt * 13), kb = 1 - Math.exp(-dt * this.speed);
-    for (const n in F) F[n] += (T[n] - F[n]) * k;
+    for (const n in F) F[n] += (T[n] - F[n]) * (n === 'lid' && T.lid < F.lid ? 1 - (1 - k) ** 2.5 : k);   // eyes open quickly after a laugh: half shut they look cross
     const b = this.body, t = this.bodyTo;
     for (const n in b) if (Array.isArray(b[n])) for (let i = 0; i < 3; i++) b[n][i] += (t[n][i] - b[n][i]) * kb; else b[n] += (t[n] - b[n]) * kb;
     this.talking += (this.talkTo - this.talking) * k;
@@ -443,7 +444,7 @@ class Character {
     let yaw = 0, pit = 0;
     if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; yaw = clamp(Math.atan2(vb.x, vb.z), -1.15, 1.15); pit = clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, [this.own, ...this.acc].some(q => q && q.visible && q.userData.spot === 'neck') ? .16 : .5); } // a chin stays off a bow tie
     const lk = 1 - Math.exp(-(dt || 0) * 7); this.look.x += (yaw - this.look.x) * lk; this.look.y += (pit - this.look.y) * lk;
-    const hx = this.face.hx + nod + this.look.y * .75 - b.chest * .4, hy = this.face.hy + this.look.x * .72 + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
+    const keen = this.keen ? .94 : .72, hx = this.face.hx * (this.keen ? .5 : 1) + nod + this.look.y * (this.keen ? .9 : .75) - b.chest * .4, hy = this.face.hy * (this.keen ? .3 : 1) + this.look.x * keen + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
     B.head.rotation.set(hx, hy, hz, 'YXZ');
     /* arms */
     for (const s of ['L', 'R']) {
@@ -602,7 +603,7 @@ class Character {
     const slot = Math.floor(now / 3.7), at = slot * 3.7 + hash(this.seed, slot) * 2.9, d = now - at, bl = d > 0 && d < .17 ? Math.sin(d / .17 * Math.PI) : 0, lid = Math.max(f.lid, bl);
     const arc = f.lid > .3 ? f.arc : .38, sh = f.lid > .3 ? f.shift : -.28;
     u.uLidL.value.set(lid, f.low, arc, sh); u.uLidR.value.set(lid, f.low, arc, sh); u.uTeeth.value.set(...(m && m.teeth || [0, 0]), f.teeth);
-    const gx = clamp(f.gx * .05 + this.look.x * .035, -.055, .055), gy = clamp(f.gy * .05 - this.look.y * .035, -.05, .05);
+    const gx = clamp(f.gx * .05 * (this.keen ? .2 : 1) + this.look.x * (this.keen ? .008 : .035), -.055, .055), gy = clamp(f.gy * .05 - this.look.y * .035, -.05, .05);
     u.uGaze.value.set(gx, gy, f.big); u.uSpark.value = f.spark;
     if (b) { const R = f.up * .055; const T = b.t * (b.auto ? clamp(Math.abs(f.tilt) * 2.2 + Math.abs(f.tiltR) * 2 - .15, 0, 1) : 1); u.uBrowL.value.set(R, b.rot - f.tilt * .75, b.h, T); u.uBrowR.value.set(R + f.upR * .05, b.rot - (f.tilt + f.tiltR) * .75, b.h, T); }
     const tk = this.talking * (.35 + .65 * Math.abs(Math.sin(now * 9.1 + Math.sin(now * 3.3) * 2)));

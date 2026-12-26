@@ -9,7 +9,7 @@ globalThis.document = { createElement: element, createElementNS: element }; glob
 globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).split("?")[0])); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
 (async () => {
   const load = f => import(pathToFileURL(path.join(root, f)).href), T = await load("vendor/three-0.160.0.module.min.js"), { home } = await load("homes3d.js"), dir = path.join(root, "tools/blender/homes");
-  const ids = fs.readdirSync(path.join(root, "homes3d")).filter(f => f.endsWith(".room")).map(f => f.slice(0, -5)), from = [new T.Vector3(0, 1.95, 7.4), new T.Vector3(-1.6, 1.5, 6), new T.Vector3(1.8, 2.3, 6)], ray = new T.Raycaster(), p = new T.Vector3(), d = new T.Vector3(); let turning = 0;
+  const ids = fs.readdirSync(path.join(root, "homes3d")).filter(f => /^[a-z]+\.room$/.test(f)).map(f => f.slice(0, -5)), from = [new T.Vector3(0, 1.95, 7.4), new T.Vector3(-1.6, 1.5, 6), new T.Vector3(1.8, 2.3, 6)], ray = new T.Raycaster(), p = new T.Vector3(), d = new T.Vector3(); let turning = 0;
   // a surface, not a line of the drawing: no side of the triangle lies closer than 1.8 cm to its corner
   const broad = o => { const P = o.object.geometry.attributes.position, [a, b, c] = [o.face.a, o.face.b, o.face.c].map(i => new T.Vector3().fromBufferAttribute(P, i)); return new T.Triangle(a, b, c).getArea() * 2 / Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) > .018; };
   const stamp = JSON.parse(fs.readFileSync(path.join(dir, "sunk.json"), "utf8")), h = f => crypto.createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex").slice(0, 16);

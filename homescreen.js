@@ -85,7 +85,16 @@
   // ── the status bar's colour ──
   // Each page writes its two colours, light and dark, in the meta tag.
   var bar = d.querySelector('meta[name="theme-color"]');
-  function tint(){ if (bar) bar.setAttribute("content", bar.getAttribute(root.getAttribute("data-theme") === "dark" ? "data-dark" : "data-light")); }
+  // The owner, 26 Dec 2026 (a picture): on an Android phone the same colour paints the strip under
+  // the site once it stands on the home screen, and Home's was a strong blue under a brown room.
+  // There it takes what the page ends with at the bottom (data-foot), and in the garage the
+  // ground just above it (TPBar, garage-room.js).
+  var ground = "";
+  function tint(){
+    if (!bar) return; var dark = root.getAttribute("data-theme") === "dark", foot = android && inside && (ground || bar.getAttribute(dark ? "data-foot-dark" : "data-foot"));
+    bar.setAttribute("content", foot || bar.getAttribute(dark ? "data-dark" : "data-light"));
+  }
+  w.TPBar = { ground: function(c){ ground = c || ""; tint(); } };
   tint();
   if (bar && w.MutationObserver) new w.MutationObserver(tint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 

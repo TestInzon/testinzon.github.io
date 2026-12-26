@@ -18,11 +18,16 @@
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
 
+  // The strip a phone paints under the site goes on in the ground's colour where the room reaches the bottom of the window (homescreen.js)
+  var GROUND = { dolphin: "#E0C690", wombat: "#A9CE77", turtle: "#FDDE89", cockatoo: "#A0D47A", koala: "#6B944A", platypus: "#92C26D", kookaburra: "#9EAD63", magpie: "#D9A07A", kangaroo: "#C57D52", wallaby: "#93D169" }, footOf = "";
+  function foot(who){ footOf = who || footOf; if (window.TPBar) TPBar.ground(window.matchMedia && matchMedia("(min-aspect-ratio:5/6) and (min-width:640px)").matches ? GROUND[footOf] : ""); }
+  window.addEventListener("resize", function(){ if (footOf) foot(); });
+
   // ── what stands in it ──
   function scene(who, x){
     var T = window.TPShells, C = window.TPShellsCore, look = T.look(who), ride = (look.ride || "").slice(2) || "car", at = function(r){ var p = (T.house().paint || {})[r]; return p && T.owned("p-" + r + "-" + p) && C.PAINTS[p] ? C.PAINTS[p] : ""; };
     var s = { ride: ride, paint: "", home: T.home(), at: undefined, fresh: "", look: look, close: false }; if (x) Object.keys(x).forEach(function(k){ if (x[k] !== undefined) s[k] = x[k]; });
-    if (!x || x.paint === undefined) s.paint = at(s.ride); return s;
+    if (!x || x.paint === undefined) s.paint = at(s.ride); foot(who); return s;
   }
   // how many of your badges stand on the shelf: from the account, and until it has answered as many as last time
   function badges(){ var r = typeof RRG === "undefined" ? null : RRG, a = r && r.user ? r.achievements : r && r.ready ? {} : null, k = "tp_garage_badges", n = a ? Math.min(5, Object.keys(a).length) : 0; try { if (a) localStorage.setItem(k, n); else n = Math.min(5, +localStorage.getItem(k) || 0); } catch(e){} return n; }
@@ -66,5 +71,5 @@
     window.addEventListener("pageswap", function(e){ var a = e.activation, u = a && a.entry && a.entry.url; if (!u) return; if (!there(u)) drop(); else if (!put || Date.now() - put > 1500) pack(); });      // the back button and a swipe too
     window.addEventListener("pageshow", function(e){ if (e.persisted){ var v = sessionStorage.getItem(KEY); stay(); if (v){ try { sessionStorage.setItem(KEY, v); } catch(x){} late(); } } });
   }
-  window.TPGarage = { scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
+  window.TPGarage = { foot: foot, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
 })();

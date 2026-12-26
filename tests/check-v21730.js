@@ -143,6 +143,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_report_wait: 1, tp_to_report: 1, tp_last_page: 1,
     // whether the line on Impostor's private marks has been read on this device; the marks themselves go with the room (impNotes)
     impMarkKnown: 1,
+    // how often the line on how to look around a garage was shown on this device (look-around.js)
+    tp_looked: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

@@ -14,6 +14,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.556.0] — 2026-12-27 AEDT — Every home has land round it, your character looks at you, and there is an eye to look around
+
+- **The owner, Dec 26,** on two pictures from an open folding phone: "On tall screens the
+  garage seems to partly show nothing there see at the bottom?", "Wow wommys place looks
+  very not filled for my fold 8 in the open screen".
+- **Land all round:** each of the ten homes stands somewhere now: Wommy's burrow in a green
+  hill, Finn's boathouse on the beach, Koda's deck high among the gum trees, Maggie's
+  museum on its square with a red carpet, and so on. Ground, plants and things go on in every
+  direction, so no shape of window comes to an end of it. Grass moves a little in the wind.
+- **Larger, and in the middle:** in a tall window the camera comes closer and keeps whoever
+  lives there in the middle of the free part.
+- **They look at you:** "should the avatar be looking forward at the user instead of in
+  another direction?" Head, eyes and the vehicle's angle turn to you on Home, in My house and
+  at a friend's, with a short glance aside now and then.
+- **Look around:** "having like a way to look at the room more would be nice!" The eye in the
+  picture puts everything else away: drag to turn, pinch or scroll to come closer, Done,
+  Escape or Back to return. On Home, in My house and at a friend's.
+- **Cards under the bar:** what scrolls under the top bar melts away there, on every page;
+  the bell lay on the words of a card.
+- **The strip below:** on an Android phone's home screen version the strip under the site
+  takes the ground's colour, or the page's, instead of a strong blue.
+- **Seen while at it:** eyes open quickly after a laugh; half shut they looked cross.
+- **Smoother in:** coming from Home the view goes straight to its place, without a
+  bounce, and no white pill flashes in the corner while Home opens.
+- **Checks:** tests/outside.mjs draws all ten homes in ten windows and finds the smallest
+  empty spot; tests/look-round.mjs goes in and out of looking around on all three pages.
+- No Firebase change. Revert point: the version before.
 ## ✨ [2.555.0] — 2026-12-27 AEDT — Impostor's bots talk about the Guardian and the Watchman
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-ears.js, impostor-talk.js, impostor.html, handbook-book.js, tests/check-v2-bot-roles.js (new), tests/impostor-role-lines.json (new), tests/check-v2-bot-talk.js.

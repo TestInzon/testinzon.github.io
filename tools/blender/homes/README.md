@@ -17,6 +17,14 @@ room's light into one picture and writes the files for `homes3d/`.
 Then copy the four files to `homes3d/`, raise `version` in `homes3d.js`, make the pictures in `assets/house/` anew, and run
 `node tests/check-v24300.js`.
 
+What lies round a home, right to every edge of every window, is a second file, painted on its own:
+
+    python yards.py koala bake              # four files: what stands outside, its picture, the ground's, and land and sky all round
+    python yards.py tiles                   # the four small pictures the ground is made of close by
+    node tests/outside.mjs koala            # ten windows, five vehicles: no empty spot, no flat colour, nothing black
+
+`yard_homes.py` says what each home has round it. A cloth laid on the ground must face up, or it is painted black.
+
 Rules: x to the right, y up, z towards whoever looks in; the back wall stands at z = -2.62 and `deeper()` moves it and what is
 beside it .35 further back. The plate (2 m round, at 1.12, -.35) and the character (-1.5, .95) need their place free, and the door a
 way out more than 2 m wide (cars are 1.9 to 2.05 m across, Lumi's canoes 2.65). The eye goes to the right of the door, above the vehicle: the joke of the home belongs there. A thing in a group named `x-<name>` is loose: the room is painted without it, and the game can

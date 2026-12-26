@@ -392,8 +392,16 @@
   // ── When to look again ──
   var due = 0;
   function sync(){ if (due) return; due = 1; Promise.resolve().then(function(){ due = 0; follow(); paint(); }); }
+  // ── What scrolls under the bar (v2.556.0) ──
+  // The owner, 26 Dec 2026, on his phone: the bell lay on the words of a card. Once something
+  // is under the bar, body.is-under lets it melt away there (shell-pills.css), on every page.
+  function under(){
+    var home = document.body.classList.contains("home-page"), first = home ? [].concat.apply([], [".logo-band", "#homeMain"].map(function(q){ var e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height > 10 ? [r.top] : []; })) : [];
+    document.body.classList.toggle("is-under", home ? first.length > 0 && Math.min.apply(null, first) < 64 : window.scrollY > 8);
+  }
   function start(){
     follow(); paint(); room();
+    var late = 0; window.addEventListener("scroll", function(){ if (!late) late = requestAnimationFrame(function(){ late = 0; under(); }); }, { passive: true }); under();
     if (root.TPShells) TPShells.onChange(sync);
     var st = document.getElementById("stageRoot");
     if (root.MutationObserver){ new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] }); if (st) new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ["data-stage", "data-beat"] }); }

@@ -1,15 +1,15 @@
 /* homes3d.js : the ten homes, built in Blender (tools/blender/homes/). One home is three small files in homes3d/: its shapes,
-   one picture with the room's own light painted in, and the view through its door. Only the home that shows is fetched. */
+   one picture with the room's own light painted in, and what lies round it (yard). Only the home that shows is fetched. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=2'; // raise this number whenever a file in homes3d/ changes
+const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=3'; // raise this number whenever a file in homes3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
 function read(buf) {
   const B = new Uint8Array(buf), n = B[2] | B[3] << 8; if (B[0] !== 82 || B[1] !== 49) throw new Error('not a home');
-  const head = JSON.parse(new TextDecoder().decode(B.subarray(4, 4 + n))), geo = {}; let at = 4 + n;
+  const head = JSON.parse(new TextDecoder().decode(B.subarray(4, 4 + n))), geo = {}, unit = head.unit || 2000; let at = 4 + n;
   const two = c => { const o = new Uint16Array(c); for (let i = 0; i < c; i++) o[i] = B[at + i] | B[at + c + i] << 8; at += 2 * c; return o; };
   for (const [name, nv, nf] of head.parts) {
     const pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-    for (let k = 0; k < 5; k++) { const q = two(nv); let s = 0; for (let i = 0; i < nv; i++) { s = (s + q[i]) & 65535; if (k < 3) pos[i * 3 + k] = (s << 16 >> 16) / 2000; else uv[i * 2 + k - 3] = s / 65535; } }
+    for (let k = 0; k < 5; k++) { const q = two(nv); let s = 0; for (let i = 0; i < nv; i++) { s = (s + q[i]) & 65535; if (k < 3) pos[i * 3 + k] = (s << 16 >> 16) / unit; else uv[i * 2 + k - 3] = s / 65535; } }
     const h = two(nf * 3), idx = new Uint16Array(nf * 3); for (let i = 0, top = 0; i < idx.length; i++) { idx[i] = top - h[i]; if (!h[i]) top++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); geo[name] = g;
   }
@@ -17,19 +17,47 @@ function read(buf) {
 }
 const got = (f, as) => fetch(BASE + f + version).then(r => { if (!r.ok) throw new Error('home missing: ' + f); return r[as](); });
 const picture = f => new Promise((ok, no) => { const t = new THREE.TextureLoader().load(BASE + f + version, () => ok(t), undefined, no); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; });
+const shape = f => (SQUEEZED ? got(f + '.room.gz', 'arrayBuffer').then(b => new Uint8Array(b, 0, 2)[0] === 82 ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).catch(() => got(f + '.room', 'arrayBuffer')) : got(f + '.room', 'arrayBuffer')).then(read);
 function load(id) {
   let p = files.get(id); if (p) return p;
-  const shapes = (SQUEEZED ? got(id + '.room.gz', 'arrayBuffer').then(b => new Uint8Array(b, 0, 2)[0] === 82 ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).catch(() => got(id + '.room', 'arrayBuffer')) : got(id + '.room', 'arrayBuffer')).then(read);
-  p = Promise.all([shapes, picture(id + '.webp'), picture(id + '-view.webp')]); files.set(id, p); p.catch(() => files.delete(id)); return p;
+  p = Promise.all([shape(id), picture(id + '.webp')]); files.set(id, p); p.catch(() => files.delete(id)); return p;
 }
 /* a soft dark spot, for devices that throw no real shadows */
 let spot = null; const blot = (w, d) => { if (!spot) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), k = x.createRadialGradient(32, 32, 2, 32, 32, 31); k.addColorStop(0, 'rgba(38,24,14,.55)'); k.addColorStop(.6, 'rgba(38,24,14,.28)'); k.addColorStop(1, 'rgba(38,24,14,0)'); x.fillStyle = k; x.fillRect(0, 0, 64, 64); spot = new THREE.CanvasTexture(c); } return new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spot, transparent: true, depthWrite: false })); };
 let mist = null; const puff = () => { if (!mist) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), k = x.createRadialGradient(16, 16, 0, 16, 16, 16); k.addColorStop(0, 'rgba(255,255,255,.9)'); k.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = k; x.fillRect(0, 0, 32, 32); mist = new THREE.CanvasTexture(c); } return new THREE.Sprite(new THREE.SpriteMaterial({ map: mist, transparent: true, depthWrite: false, opacity: 0 })); };
-/* depth (13pages/depth-check.md): the land outside lies in the haze of its own sky, thickest where land and sky meet. One thin sheet before the picture, so it costs nothing */
-function haze(sight, w, h, x, y, z) {
-  const c = document.createElement('canvas'); c.width = 1; c.height = 64; const q = c.getContext('2d', { willReadFrequently: true }), I = sight.image; q.drawImage(I, 0, 0, I.width, I.height * .3, 0, 0, 1, 1); const [r, gr, b] = q.getImageData(0, 0, 1, 1).data.map(v => Math.round(v + (255 - v) * .35)), at = k => `rgba(${r},${gr},${b},${k})`;
-  q.clearRect(0, 0, 1, 64); const k = q.createLinearGradient(0, 0, 0, 64); k.addColorStop(0, at(0)); k.addColorStop(.45, at(.30)); k.addColorStop(.62, at(.27)); k.addColorStop(1, at(.04)); q.fillStyle = k; q.fillRect(0, 0, 1, 64);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.position.set(x, y, z + .03); m.name = 'haze'; return m;
+/* What lies round a home (v2.556.0; the owner, 26 Dec 2026: "On tall screens the garage seems to partly show nothing there see at the bottom?"): the
+   ground out to seventeen metres, all that grows and stands there, and round about one picture of the land and the sky. So whatever the
+   shape of a window, and wherever somebody looks, there is no end to it (tools/blender/homes/yards.py). */
+const tiles = new Map(), tile = n => { if (!tiles.has(n)) { const p = picture('tile-' + n + '.webp'); tiles.set(n, p); p.catch(() => tiles.delete(n)); p.then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; }); } return tiles.get(n); };
+const yards = new Map(), land = id => { let p = yards.get(id); if (!p) { p = Promise.all([shape(id + '-yard'), picture(id + '-yard.webp'), picture(id + '-ground.webp'), picture(id + '-land.webp')]).then(async L => [...L, ...await Promise.all([tile(L[0].tile), tile('grass')])]); yards.set(id, p); p.catch(() => yards.delete(id)); } return p; };
+const LOW = -30, HIGH = 60, FAR = 70;      // the picture round about: how far down and up it reaches, in degrees, and how far away it hangs
+function dome(t, eye) {
+  const P = [], U = [], I = [], n = 72, rows = [-75, LOW, -15, -7, 0, 8, 18, 32, HIGH, 89.9]; t.wrapS = THREE.RepeatWrapping;
+  rows.forEach((d, j) => { const b = d * Math.PI / 180, v = Math.min(1, Math.max(0, (d - LOW) / (HIGH - LOW))); for (let i = 0; i <= n; i++) { const a = (i / n - .5) * Math.PI * 2; P.push(Math.sin(a) * Math.cos(b) * FAR, Math.sin(b) * FAR, -Math.cos(a) * Math.cos(b) * FAR); U.push(i / n, v); if (j && i) { const q = j * (n + 1) + i, k = q - n - 1; I.push(k - 1, q - 1, k, k, q - 1, q); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, fog: false, side: THREE.DoubleSide, depthWrite: false })); m.position.set(...eye); m.renderOrder = -9; m.name = 'land'; m.frustumCulled = false; return m;
+}
+function soil(g, Y, light, bare, lawn) {
+  const P = g.attributes.position, W = Y.reach * 2, n = P.count, one = new Float32Array(n * 2), two = new Float32Array(n * 2), c = new Float32Array(n * 4).fill(1), green = new Float32Array(n), a = g.attributes.uv;
+  for (let i = 0; i < n; i++) { const x = P.getX(i), z = P.getZ(i); one[i * 2] = x / Y.size; one[i * 2 + 1] = -z / Y.size; two[i * 2] = (x - Y.mid[0]) / W + .5; two[i * 2 + 1] = .5 - (z - Y.mid[1]) / W; c[i * 4 + 3] = a.getX(i); green[i] = a.getY(i); }
+  g.setAttribute('uv', new THREE.BufferAttribute(one, 2)); g.setAttribute('uv1', new THREE.BufferAttribute(two, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 4)); light.channel = 1; g.setAttribute('green', new THREE.BufferAttribute(green, 1));
+  const M = new THREE.MeshBasicMaterial({ map: bare, lightMap: light, lightMapIntensity: Math.PI / .2140, vertexColors: true, transparent: true, side: THREE.DoubleSide }), m = new THREE.Mesh(g, M); m.renderOrder = -5; m.name = 'ground';      // both grains are an even grey, so the colour is the light picture's own
+  M.onBeforeCompile = s => { s.uniforms.lawn = { value: lawn }; s.uniforms.turf = { value: Y.size / 1.5 }; s.vertexShader = 'attribute float green; varying float vGreen;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGreen = green;'); s.fragmentShader = 'uniform sampler2D lawn; uniform float turf; varying float vGreen;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= mix(texture2D(map, vMapUv), texture2D(lawn, vMapUv * turf), smoothstep(.25, .75, vGreen));'); };
+  return m;
+}
+/* grass that stands up, in the ground's own colour just there; a breath of wind goes through it */
+function grass(Y, light, few) {
+  const L = few ? Y.blades.filter((x, i) => i % 2) : Y.blades; if (!L.length) return null; const [tall, wide] = Y.blade, P = [], C = [], K = 6;
+  for (let i = 0; i < K; i++) { const a = i / K * 6.283 + .4, x = Math.cos(a), z = Math.sin(a), r = .05 + .03 * (i % 3), h = tall * (.72 + .28 * ((i * 7) % 4) / 3), b = r + tall * .34; for (const [u, v, s, k] of [[r, 0, -1, .74], [r, 0, 1, .74], [b, h, 0, 1.26]]) { P.push(x * u - z * s * wide * .5, v, z * u + x * s * wide * .5); C.push(k, k, k); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  const now = { value: 0 }, M = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); M.onBeforeCompile = s => { s.uniforms.uNow = now; s.vertexShader = 'uniform float uNow;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 at = instanceMatrix[3].xyz; transformed.xz += position.y * (vec2(.16, .07) * sin(uNow * 1.3 + at.x * .55 + at.z * .4) + .05 * sin(uNow * 3.1 + at.x * 3.));'); };
+  const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(light.image, 0, 0, 256, 256); const px = q.getImageData(0, 0, 256, 256).data, W = Y.reach * 2, m = new THREE.InstancedMesh(g, M, L.length), t = new THREE.Object3D(), col = new THREE.Color();
+  L.forEach(([x, y, z, k], i) => { t.position.set(x, y - .012, z); t.rotation.y = i * 2.4; t.scale.set(1, k, 1); t.updateMatrix(); m.setMatrixAt(i, t.matrix); const u = Math.min(255, Math.max(0, ((x - Y.mid[0]) / W + .5) * 256 | 0)), v = Math.min(255, Math.max(0, ((z - Y.mid[1]) / W + .5) * 256 | 0)), o = (v * 256 + u) * 4; m.setColorAt(i, col.setRGB(px[o] / 255, px[o + 1] / 255, px[o + 2] / 255, THREE.SRGBColorSpace).multiplyScalar(.94 + .2 * ((i * 37) % 10) / 10)); });
+  m.frustumCulled = false; m.name = 'grass'; m.wind = s => { now.value = s; }; return m;
+}
+export async function yard(avatar, o = {}) {
+  const [Y, paint, light, round, bare, lawn] = await land(avatar), g = new THREE.Group(), near = new THREE.Mesh(Y.geo.yard, new THREE.MeshBasicMaterial({ map: paint, side: THREE.DoubleSide })), G = Y.geo.ground.clone(), ground = soil(G, Y, light, bare, lawn), blades = grass(Y, light, o.lite); near.name = 'yard'; g.name = 'outside';
+  g.add(dome(round, Y.eye), ground, near); if (blades) g.add(blades); return { group: g, ground, blades, sky: Y.sky, live: blades ? blades.wind : () => {} };
 }
 /* one thing in each home is alive: a clock that nobody hears, a ball that can't stop, tea that steams */
 const LIFE = {
@@ -44,7 +72,7 @@ const OWN = { dolphin: ['#8cc4e8', '#dfe9f2', '#2f7fc2'], wombat: ['#c08a5c', '#
   platypus: ['#b9d6d8', '#6b4a2f', '#3b7fa6'], kookaburra: ['#e8d6b4', '#A0522D', '#d2323c'], kangaroo: ['#c9785a', '#7a3218', '#e0483e'], magpie: ['#f1e8da', '#2F353D', '#2F353D'] };
 /* the light is in the picture; what stands in the room throws its shadow on floor and plate */
 export async function home(avatar, o = {}) {
-  const [R, paint, sight] = await load(avatar), g = new THREE.Group(), M = new THREE.MeshBasicMaterial({ map: paint, side: THREE.DoubleSide }), alive = [], flat = -Math.PI / 2, pieces = {};
+  const [[R, paint], out] = await Promise.all([load(avatar), yard(avatar, o)]), g = new THREE.Group(), M = new THREE.MeshBasicMaterial({ map: paint, side: THREE.DoubleSide }), alive = [out.live], flat = -Math.PI / 2, pieces = {};
   /* a loose piece can be left out (o.without: ['stool']) or shown and hidden later (pieces.stool.visible): the room is painted without it, so its own soft shade goes with it */
   const loose = (id, m) => { const p = pieces[id] = new THREE.Group(); p.name = 'x-' + id; p.visible = !(o.without || []).includes(id); const P = m.geometry.attributes.position, low = []; for (let i = 0; i < P.count; i++) if (P.getY(i) < .12) low.push([P.getX(i), P.getZ(i)]); low.sort((a, b) => a[0] - b[0]);
     for (let i = 0, k = 0; i < low.length; i = k) { for (k = i + 1; k < low.length && low[k][0] - low[k - 1][0] < .4; k++); const c = low.slice(i, k), x0 = c[0][0], x1 = c[c.length - 1][0], z0 = Math.min(...c.map(q => q[1])), z1 = Math.max(...c.map(q => q[1])), d = blot(Math.max(.2, x1 - x0) * 1.7, Math.max(.2, z1 - z0) * 1.7); d.position.set((x0 + x1) / 2 - .04, .029, (z0 + z1) / 2 + .03); p.add(d); }
@@ -55,7 +83,6 @@ export async function home(avatar, o = {}) {
   if (o.lite) { const a = blot(2.9, 1.9), b = blot(1.25, .85); a.position.y = .112; b.position.set(.05, .03, .08); plate.add(a); rug.add(b); }
   else { const dark = new THREE.ShadowMaterial({ color: '#24160c', opacity: .36, transparent: true, depthWrite: false }), a = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 6.2).rotateX(flat), dark), b = new THREE.Mesh(new THREE.CircleGeometry(1.94, 48).rotateX(flat), dark); a.position.set(0, .027, 1.0); b.position.y = .112; a.receiveShadow = b.receiveShadow = true; g.add(a); plate.add(b); }
   (R.steam || []).forEach(([x, y, z], j) => { for (let i = 0; i < 4; i++) { const p = puff(); g.add(p); alive.push(t => { const u = (t * .32 + i / 4 + j * .13) % 1; p.position.set(x + Math.sin(u * 5 + i + j) * .035 * (1 + u), y + u * .42, z); p.scale.setScalar(.07 + .16 * u); p.material.opacity = .42 * Math.sin(Math.PI * u); }); } });
-  const [w, h, x, y, z] = R.view, wide = new THREE.PlaneGeometry(w * 3, h * 3, 3, 3), far = new THREE.Mesh(wide, new THREE.MeshBasicMaterial({ map: sight, fog: false })); far.position.set(x, y, z); g.add(far);
-  { sight.wrapS = THREE.MirroredRepeatWrapping; g.add(haze(sight, w * 3, h, x, y, z)); const u = wide.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 3 - 1, Math.min(1, Math.max(0, u.getY(i) * 3 - 1))); }   // past its edges the land goes on mirrored, and the sky as it is: a show looks in from the side
-  return { group: g, floor: R.floor, home: { f: R.floor, w: OWN[avatar][0], d: OWN[avatar][1], r: OWN[avatar][2] }, plate, rug, pieces, live: t => { for (const f of alive) f(t); } };
+  g.add(out.group);
+  return { group: g, floor: R.floor, home: { f: R.floor, w: OWN[avatar][0], d: OWN[avatar][1], r: OWN[avatar][2] }, plate, rug, pieces, out, wide: !!R.wide, live: t => { for (const f of alive) f(t); } };
 }

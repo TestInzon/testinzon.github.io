@@ -23,16 +23,17 @@
   function ride(i){ return avatarRide({ look: i.look || {} }) || "car"; }
   function scene(){ var i = info(), k = pick; return { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k ? C.THINGS[k][0] : "" }; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
+  var look = window.TPLookRound && TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") ? H3 : null; }, size: function(){ size(); } });
+  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.toggle("short", $("hsOver").clientWidth < 300); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
   function show(){ if (!H3 || !info()) return; var s = scene(), k = JSON.stringify(s); if (k === shown) return; shown = k; H3.show(s); }
   function open(){
     var i = info(), who = avatar(i), badge = RRG.achievementsVisibleFor(i);
     if (room === who || (badge && !i.achievements && Date.now() - since < 1800)) return;      // their badges a moment later: they stand on the shelf
     room = who; if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); $("hsView").classList.remove("is-3d"); }
     var lite = Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;
-    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched }); }).then(function(h){
+    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched, looked: function(){ if (look) look.used(); } }); }).then(function(h){
       if (room !== who){ h.end(); return; } H3 = h; size(); shown = JSON.stringify(scene());
-      return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); }); }); });
+      return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); size(); }); }); });
     }).catch(function(e){ console.warn("visit", e); $("hsView").classList.add("no-3d"); paint(); });
   }
   // the tune of whoever lives here, as in your own (house.js)
@@ -65,7 +66,7 @@
     $("hsView").classList.remove("hidden"); $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");
     var name = i.name, who = avatar(i), title = t("of", { name: name }), h1 = document.querySelector(".house-page h1"); if (h1.textContent !== title) h1.textContent = title;
     document.title = title; $("hsName").textContent = title; $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", title);
-    var src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; TPHouseFrame.still(src);
+    var src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; TPHouseFrame.still(src); TPGarage.foot(who);
     RRG.friendMore(uid); var b = $("hsBody"), h = body(i, name), sh = b.querySelector(".hs-shelf"), at = sh ? sh.scrollLeft : 0, f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-vs-pick") || f.getAttribute("data-vs") : "";
     if (h !== html){ html = h; b.innerHTML = h; sh = b.querySelector(".hs-shelf"); if (sh){ if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); sh.scrollLeft = at; var on = sh.querySelector(".on"); if (on && b._on !== pick) sh.scrollTo({ left: on.offsetLeft - sh.clientWidth / 2 + on.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" }); b._on = pick; }
       if (keep){ var to = b.querySelector('[data-vs-pick="' + keep + '"], [data-vs="' + keep + '"]'); if (to) to.focus({ preventScroll: true }); } }

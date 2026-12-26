@@ -3248,6 +3248,10 @@ const RRG_STRINGS = {
   "nav.home":        { en: "Home", ko: "홈" },
   "nav.friends":     { en: "Friends", ko: "친구" },
   "nav.house":       { en: "My house", ko: "내 집" },
+  "look.go":         { en: "Look around", ko: "둘러보기" },
+  "look.done":       { en: "Done", ko: "완료" },
+  "look.touch":      { en: "Drag to look around, pinch to come closer.", ko: "끌어서 둘러보고, 두 손가락으로 가까이 보세요." },
+  "look.mouse":      { en: "Drag to look around, scroll to come closer.", ko: "끌어서 둘러보고, 스크롤로 가까이 보세요." },
   "nav.origin":      { en: "Origin", ko: "Origin" },
   "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
   /* v2.30.2: Stamp the Word joins the sidebar (the owner, 22 Dec

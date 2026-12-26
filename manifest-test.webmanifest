@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#194990",
+  "theme_color": "#F7FAFC",
   "icons": [
     {
       "src": "assets/homescreen/line-black-icon-192.png?i=3",

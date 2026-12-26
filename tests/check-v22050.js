@@ -44,7 +44,7 @@ check("all of them differ in name and icon only", new Set(ALL.map(a => same(a[0]
 pages.forEach(f => {
   const s = read(f), one = r => (s.match(r) || []).length === 1;
   check(f + ": the manifest, the iPhone's name and icon, once each, plain", one(/<link rel="manifest" href="manifest\.webmanifest">/g) && one(/<meta name="apple-mobile-web-app-title" content="13 Pages">/g) && one(/<link rel="apple-touch-icon" href="assets\/homescreen\/line-black-apple\.png">/g));
-  check(f + ": two colours for the status bar", /<meta name="theme-color" content="(#\w{6})" data-light="\1" data-dark="#\w{6}">/.test(s));
+  check(f + ": two colours for the status bar", /<meta name="theme-color" content="(#\w{6})" data-light="\1" data-dark="#\w{6}"(?: data-foot="#\w{6}" data-foot-dark="#\w{6}")?>/.test(s));
   const h = s.indexOf('<script src="homescreen.js?v=');
   check(f + ": homescreen.js in the head, after those", h > s.indexOf('name="theme-color"') && h < s.indexOf("</head>") && !/<script src="homescreen\.js[^>]*(defer|async)/.test(s));
   check(f + ": a way on without the browser's bars", /id="topbar"|id="sbToggleBtn"|href="home\.html"/.test(s));
