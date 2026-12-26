@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.456.0] — 2026-12-26 AEDT — The Circuit in a whole racing park, with a big wheel, a lake and full stands
+
+**Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 and 26 Dec 2026 ("this is a whole world somehow, and I'm just entering into that one spot"; yes to the other five on 26 Dec; this one keeps its real road). **Files:** race-tracks/circuit.js, race3d.js, race-world.js, race-works.js, race-fly.js, assets/worlds/circuit*, assets/worlds/kit-circuit*, assets/tracks/circuit*, tests/check-v23980-worlds.js. No Firebase change.
+
+- **The place:** stands full of people, the pits, a tower, a big wheel that turns by a lake with a fountain, striped tents, rows of parked cars, a camp, balloons, and beyond them a river, a town, fields, woods and mountains. In the preview, the flight, the race and behind the start line.
+- **The road** stays a real one with red and white kerbs, and now has gravel on the outside of its bends.
+- **Made anew in Blender:** stands, pits, tower, wheel, cars, tents, balloons, tyres and boards.
+- **While its files load, and on devices that are too slow for more,** the same Circuit is there at once with trees, people and flags (race3d.js, LIGHT), as it was before.
+- **Same as before:** the outline, the length, the lanes, the speed of every racer.
+
 ## 🐛 [2.455.0] — 2026-12-26 AEDT — The study plan's window opens without a step aside
 
 - 🐛 On a computer the study plan's window moved 4 pixels to the left half a

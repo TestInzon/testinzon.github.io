@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.455.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.455.0';
-import { loadWorld, wind } from './race-world.js?v=2.455.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.456.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.456.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.456.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -57,11 +57,9 @@ const pink = (L, x, z, k, y, i) => { P(L, cyl, '#6b4a3a', [x, y + 1.3 * k, z], u
    is on either side before it is level; grand(L, S): the grand thing of the place (L is lit, S shines), big metres
    round itself; it may return what moves; round(L, S): the land about, in metres from the middle of the map. */
 const PLACES = {
-  circuit: { sky: [[0, '#4aa3e8'], [0.6, '#a9dcf7'], [1, '#e9f7fd']], base: ['#86cb5a', -0.62], far: 24, near: 22, big: 19, grand(L) {
-    P(L, disc, '#3fb6e8', [0, 0.02, 0], undefined, [19, 1, 19]); hill(L, '#8dcf62', 0, 0, 4.5, 0.7); P(L, cyl, '#f4f7fa', [0, 1, 0], undefined, [1.5, 0.7, 1.5]);
-    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.4, x = Math.cos(a) * 11, z = Math.sin(a) * 11; P(L, box, '#ffffff', [x, 0.25, z], [0, a, 0], [2.2, 0.5, 0.8]); P(L, cone, ['#e8414f', '#ffd24a', '#ffffff', '#2f8fe0', '#ff8a3c'][i], [x, 1.8, z], [0, a, 0], [1, 2.6, 0.12]); } }, round(L) {
-    strew(80, 33, 170, (i, x, z) => tree(L, '#3f9a46', '#7cc75a', x, z, 1.1 + rnd(i) * 0.9)); strew(16, 38, 160, (i, x, z) => { P(L, box, ['#fbf6ea', '#ffe3b3', '#ffd3c9', '#d8ecff'][i % 4], [x, 1.5, z], [0, i, 0], [5, 4, 4]); P(L, cone4, ['#d9584a', '#c2703c', '#5a7fae'][i % 3], [x, 4.6, z], [0, i + TAU / 8, 0], [4.2, 2.4, 3.6]); }, 40);
-    strew(16, 130, 420, (i, x, z) => hill(L, i % 2 ? '#79bd66' : '#6fb48a', x, z, 45 + rnd(i) * 40, 12 + rnd(i + 3) * 16, -2), 70); } },
+  circuit: { sky: [[0, '#4aa3e8'], [0.55, '#a9dcf7'], [0.88, '#e4f3fa'], [1, '#dcedf2']], haze: '#d6e9f1', reach: [230, 4800], base: ['#3f97b8', -7], river: '#3f97b8', far: 24, near: 22, big: 13, grand(L) {
+    // a big wheel by the lake: its legs stand, the rest turns
+    const q = n => (thing(n) || new THREE.BoxGeometry(0.01, 0.01, 0.01)).clone(), b = q('wheelbase').toNonIndexed(), a = b.attributes.color, c = new THREE.Color(); let i = 0; L.push({ g: b, col: () => a ? c.fromBufferAttribute(a, i++) : c }); return { arms: q('wheel'), at: [0, 12.6, 0], turn: 0.12 }; }, round() {} },
   mountain: { sky: [[0, '#4fa8e8'], [0.55, '#a9dcf6'], [0.9, '#e4f3f7'], [1, '#e9f4f0']], haze: '#dcebee', reach: [160, 5600], base: ['#58b04a', -14] },
   outback: { sky: [[0, '#3f8fd2'], [0.5, '#9fc6dc'], [0.86, '#f3d6b2'], [1, '#efc79c']], haze: '#eccba6', reach: [150, 4800], base: ['#c96a34', -3.6], river: '#4f9c92' },
   beach: { sky: [[0, '#2f93e2'], [0.5, '#8fd2f4'], [0.86, '#dcf2fa'], [1, '#e4f4f8']], haze: '#d9eff6', reach: [220, 5200], base: ['#2aa9cf', -6], river: '#7fd0d6' },
@@ -232,7 +230,7 @@ const rise = (a, r = 66) => ({ name: 'rise', T: 4.6, air: [a, a + 0.07, r, r + 2
 const heart = (W, y) => { const v = new THREE.Vector3(); let b = null; for (let s = 30; s < W.ring - 30; s += 2) { if (W.marks.some(m => m.kind !== 'hump' && Math.abs(m.s - s) < m.half + 5)) continue; W.road.point(s, 0, 0, v); const d = v.distanceTo(W.heart), e = W.road.point(s, 1, 0, new THREE.Vector3()).distanceTo(W.heart) < d ? 1 : -1; if (W.road.room(s, e > 0) > H + 4 && (!b || d < b.d)) b = { s, d, e }; } const { s, e } = b; return { name: 'heart', T: 4.4, from: [s - 3, -e * (H + 2.4), 1.7], to: [s + 4, -e * (H + 3), 3.2], look: [y], fov: 48, at: s - 24, by: s }; };
 /* along what stands at the far side of the road (road.scenes, noted by the track itself): the n-th of them */
 const folk = (W, n, o = {}) => { const l = W.road.scenes.filter(([s]) => s > 24 && s < W.ring - 60 && !W.marks.some(m => m.kind !== 'hump' && Math.abs(m.s - s) < m.half + 6)).sort((a, b) => a[0] - b[0]), [s, d, y] = l[n % l.length] || [100, -H - 4, 1.4]; return { name: 'folk', T: 4.2, from: [s - 8, -H + 2.6, 1.9], to: [s + 1, -H + 1.4, 1.7], look: [s, d, y], look2: [s + 5, d, y], fov: 46, ...o }; };
-VIEWS.circuit = (m, W) => [over(), heart(W, 1), folk(W, 1), parted(all(m, 'split')[0]), rise(0.62), { ...folk(W, 2), name: 'stand', from: [folk(W, 2).look[0] - 14, H + 1.6, 1.4], to: [folk(W, 2).look[0] - 3, H + 1.2, 1.9], at: folk(W, 2).look[0] - 32, by: folk(W, 2).look[0] - 6 }];
+VIEWS.circuit = (m, W) => [over(0.22, 34, 17, 1.04, 0), { ...heart(W, 10), fov: 56 }, folk(W, 3), parted(all(m, 'split')[0]), rise(0.62), { ...folk(W, 2), name: 'stand', from: [folk(W, 2).look[0] - 14, H + 1.6, 1.4], to: [folk(W, 2).look[0] - 3, H + 1.2, 1.9], at: folk(W, 2).look[0] - 32, by: folk(W, 2).look[0] - 6 }];
 /* the river leaps over the road: seen from the valley side, and from behind the water with the cars */
 const leaping = (s, e = 1) => ({ name: 'fall', T: 4.4, from: [s - 17 * e, H + 13, 1.4], to: [s - 11 * e, H + 15, 3.4], look: [s, -1, 3.2], look2: [s + 1, -1, 3], fov: 50, at: s - 25, by: s });
 const behind = s => ({ name: 'behind', T: 4, from: [s - 17, -3.4, 2.3], to: [s + 6, -4.4, 2.1], look: [s + 4, 2.6, 2.2], look2: [s + 17, 5.4, 1.4], fov: 58, at: s - 6, few: 1 });

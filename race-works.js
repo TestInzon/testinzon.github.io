@@ -2,8 +2,8 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-import { cascade, thing, water, ford as ford_, loadWorld, wind } from './race-world.js?v=2.455.0';
-export { bendsOf } from './race-shapes.js?v=2.455.0';
+import { cascade, thing, water, ford as ford_, loadWorld, wind } from './race-world.js?v=2.456.0';
+export { bendsOf } from './race-shapes.js?v=2.456.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
@@ -112,9 +112,10 @@ export async function worldPlace(o, id, p, dress) {
   const road = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, transparent: true })); road.position.set(0, 0, 14); road.renderOrder = -1; g.add(road);
   const chk = tex(1024, 64, (x, W, H) => { x.fillStyle = '#fbf6ea'; for (let q = 0; q < 4; q++) for (let r = 0; r < 64; r++) if ((r + q) % 2) x.fillRect(r * 16, q * 16, 16, 16); for (let i = 0; i < 700; i++) { x.clearRect(rnd(i) * W, rnd(i + 900) * H, 2 + rnd(i + 5) * 5, 1 + rnd(i + 7) * 2); } });   // chalk on the earth
   const start = new THREE.Mesh(new THREE.PlaneGeometry(28.2, 1.9).rotateX(-HP), new THREE.MeshLambertMaterial({ map: chk, transparent: true })); start.position.set(0, 0.012, o.front); g.add(start);
-  for (let i = -8; i < 14; i++) for (const e of [-1, 1]) { const z = i * 3 + 1, x = e * 15.4; P(L, cyl, '#8a6140', [x, 0.42, z], [0, 0, (rnd(i + 9) - 0.5) * 0.12], [0.085, 1.1, 0.085]); P(L, cyl, i % 2 ? '#e8414f' : '#fffaf0', [x, 0.86, z], undefined, [0.12, 0.3, 0.12]); P(L, cyl, i % 2 ? '#fffaf0' : '#e8414f', [x, 1.06, z], undefined, [0.12, 0.12, 0.12]); P(L, rock, i % 2 ? '#e8414f' : '#f6f1e6', [e * 14.9, 0.1, z + 1.5], [i, i * 2, 0], [0.28, 0.2, 0.24]); }
+  if (p.kerb) for (let i = -14; i < 22; i++) for (const e of [-1, 1]) P(L, box, p.kerb[(i + 90) % 2], [e * 14.95, 0.05, i * 2 + 1], undefined, [0.7, 0.16, 2]); else for (let i = -8; i < 14; i++) for (const e of [-1, 1]) { const z = i * 3 + 1, x = e * 15.4; P(L, cyl, '#8a6140', [x, 0.42, z], [0, 0, (rnd(i + 9) - 0.5) * 0.12], [0.085, 1.1, 0.085]); P(L, cyl, i % 2 ? '#e8414f' : '#fffaf0', [x, 0.86, z], undefined, [0.12, 0.3, 0.12]); P(L, cyl, i % 2 ? '#fffaf0' : '#e8414f', [x, 1.06, z], undefined, [0.12, 0.12, 0.12]); P(L, rock, i % 2 ? '#e8414f' : '#f6f1e6', [e * 14.9, 0.1, z + 1.5], [i, i * 2, 0], [0.28, 0.2, 0.24]); }
   const kit = (name, x, z, size = 1, turn = 0, y = 0) => { const q = thing(name); if (!q) return; const m = q.index ? q.toNonIndexed() : q.clone(), a = m.attributes.color, c = new THREE.Color(); let i = 0; m.rotateY(turn); m.scale(size, size, size); m.translate(x, y, z); L.push({ g: m, col: () => c.fromBufferAttribute(a, i++) }); };
-  const moves = dress(L, g, { kit, whole: !!here }) || (() => {}); g.add(new THREE.Mesh(merge(L), paint()));
+  const spot = (px, pz) => { if (!here) return null; const [x, z, , lx, lz] = land.info.grid, a = Math.PI - Math.atan2(lx - x, lz - z), C = Math.cos(a), S = Math.sin(a); return [(px - x) * C + (pz - z) * S, (z - pz) * -C - (px - x) * S]; };   // where a place of the world stands, seen from the start line
+  const moves = dress(L, g, { kit, spot, whole: !!here }) || (() => {}); g.add(new THREE.Mesh(merge(L), paint()));
   return { group: g, light: { bg: p.haze, fog: [p.haze], reach: here ? p.reach || [120, 5200] : [90, 330], far: here ? 7500 : 0, ...p.light }, update(t, s) { const k = s && s.calm ? 0 : t; wind(k); moves(k); }, end() { if (here) { here.group.removeFromParent(); here.end(); } } };
 }
 

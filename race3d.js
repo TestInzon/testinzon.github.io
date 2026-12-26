@@ -7,11 +7,11 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.455.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.455.0';
-import { fit, model } from './models3d.js?v=2.455.0';
-import { makeRoad, bump } from './race-road.js?v=2.455.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.455.0';
+import { loadCharacter } from './characters3d.js?v=2.456.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.456.0';
+import { fit, model } from './models3d.js?v=2.456.0';
+import { makeRoad, bump } from './race-road.js?v=2.456.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.456.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -721,7 +721,8 @@ function paintRoad(u0, u1, D, lanes, o, C = place.road, RW = laneNow()) {
 }
 /* The place raced in (race-tracks/), and which stretch of it: from and to are
    shares of its whole map, so round after round goes further up. */
-let place = CIRCUIT, stretch = [0, 1], road = null, RW = LANE_W;
+const LIGHT = { ...CIRCUIT, bare: true };   // the same circuit with little beside it: until the files of the chosen place are here, and for slow devices
+let place = LIGHT, stretch = [0, 1], road = null, RW = LANE_W;
 const laneNow = () => RW;
 const laneFor = n => n <= 4 ? LANE_W : LANE_W - (Math.min(10, n) - 4) * 0.08;   // ten lanes leave room for the land beside them
 const latOf = lane => (lane + 0.5) * RW - trackD / 2 + 0.6;
@@ -1443,7 +1444,7 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > SLOW_MS && !ALWAYS) { if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== CIRCUIT) { heavy.add(place.id); return; } giveUp(); return; }
+    if (times[1] > SLOW_MS && !ALWAYS) { if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
     warmed = fieldSig(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
   } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === rows.length) document.dispatchEvent(new CustomEvent('race3d-line')); }
@@ -1494,14 +1495,14 @@ function paint(shell, rows, total) {
 for (const ch of CHARS) build(ch);
 /* another place, or another stretch of the same one. It is fetched first; until
    it is here, and while a race is on, the road stays as it is. */
-const defs = { circuit: CIRCUIT }, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };
+const defs = {}, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };
 function want(id, from = 0, to = 1) {
   wanted = { id, from, to }; if (defs[id] !== undefined) return defs[id];
   return defs[id] = import('./race-tracks/' + id + '.js' + new URL(import.meta.url).search).then(async m => { if (m.default.world) await (await import('./race-world.js' + new URL(import.meta.url).search)).ready(id); return defs[id] = m.default; }).catch(() => { defs[id] = null; setTimeout(() => { delete defs[id]; }, 8000); });
 }
 /* too heavy for this device: the circuit instead, with everybody in the same places on it */
 function settle() {
-  const def = heavy.has(wanted.id) ? CIRCUIT : defs[wanted.id]; if (!def || def.then || running || grid) return;
+  let def = heavy.has(wanted.id) ? LIGHT : defs[wanted.id]; if (wanted.id === 'circuit' && (!def || def.then)) def = LIGHT; if (!def || def.then || running || grid) return;
   if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
