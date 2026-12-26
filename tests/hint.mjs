@@ -40,4 +40,10 @@ for (const [lang, w, h] of [["en", 344, 882], ["ko", 390, 664], ["en", 844, 390]
     await p.keyboard.press("Enter"); await sleep(100); check(say + "Enter still chooses", await kind() === "whole"); }
   check(say + "no error on the page", !errs.length, errs[0]); await ctx.close();
 }
+// Fast & Victorious: the hint whose words are a key of the site's, also on the page where RRG is only a const
+for (const lang of ["en", "ko"]){ const ctx = await b.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await p.evaluateOnNewDocument(pretendFirebase); await p.evaluateOnNewDocument(l => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); } catch(e){} }, lang);
+  await p.goto(base + "/fast-victorious.html", { waitUntil: "load" }); await p.waitForFunction(() => typeof mpState !== "undefined" && !!window.TPHint && mpState.enabled, { timeout: 20000 }); await sleep(400); await p.evaluate(() => document.querySelector("#modeSoloBtn").click()); await sleep(600);
+  const at = await p.evaluate(() => { const e = document.getElementById("passSourceRandom"); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), c = await p.createCDPSession(); await sleep(300);
+  await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] }); await sleep(700); const k = await p.evaluate(card); await c.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(100);
+  check(lang + ": Random draw explains itself, and a hold doesn't choose it", !!k && (lang === "ko" ? /[가-힣]/ : /verses/).test(k.say) && await p.evaluate(() => passageSource === "chosen"), JSON.stringify(k)); await ctx.close(); }
 await b.close(); srv.close(); bad.forEach(x => console.log("  \u2717 " + x)); console.log(`hint: ${pass} checks, ` + (bad.length ? bad.length + " FAILED" : "a held or hovered button explains itself, passed")); process.exit(bad.length ? 1 : 0);

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.408.0] — 2026-12-26 AEDT — Random draw explains itself when held or hovered
+
+- **Asked by:** the owner, 26 Dec 2026, "yes" to moving "Each round draws 1 or 2
+  verses from the range above, the same for everyone." into the button's hint.
+- 🎨 Fast & Victorious, Random draw: the line below it is gone; hold the button or
+  rest the mouse on it and the words show, in English and Korean, alone and in a
+  lobby. Letting go after a hold chooses nothing.
+- 🐛 hint.js now also finds a hint that is simply one of the site's words; so far
+  only sentences made by a page could be shown.
+- No Firebase change. Revert point: v2.407.0.
+- **Checks:** check-v2-hint (every button that promises a hint has one),
+  tests/hint.mjs.
+
 ## 🚀 [2.407.0] — 2026-12-26 AEDT — A round played without a connection still counts
 
 - **Asked by:** the owner, 26 Dec 2026: "Stress test those single player bots. As

@@ -18,7 +18,7 @@
 "use strict";
 var HOLD_MS = 450, REST_MS = 700, SLIP = 10;
 var said = {}, card = null, on = null, wait = null, swallow = null, over = null, at = { x: -1, y: -1 }, tab = 0;
-function text(b){ var n = b.getAttribute("data-hint"), v = ""; try { v = said[n] ? said[n]() : root.RRG.t(n); } catch(e){} return v && v !== n ? String(v) : ""; }   /* a page still opening has nothing to say yet */
+function text(b){ var n = b.getAttribute("data-hint"), v = ""; try { v = said[n] ? said[n]() : RRG.t(n); } catch(e){} return v && v !== n ? String(v) : ""; }   /* a page still opening has nothing to say yet */
 function playing(){ var s = document.getElementById("stageRoot"); return !!s && s.dataset.stage === "round"; }
 function of(e){ return e.target && e.target.closest ? e.target.closest("[data-hint]") : null; }
 function drop(){ if (wait) clearTimeout(wait.timer); wait = null; }
