@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.498.0] — 2026-12-26 AEDT — The big clock reads as an alarm clock, and every number fits
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("the timer looks a bit off don't you think?", "the time numbers cant all be seen", "what is the blue thing above the timer's box?"). **Files:** timer.js, timer.css, tests/fits-kit.mjs (new), tests/timer.mjs, tests/pressable.mjs, tests/inside.mjs, tests/hidden.mjs. No Firebase change.
+
+- **Numbers:** from ten minutes on (a race over a whole chapter) the first and last figure were cut off. The box is now as wide as the longest time of its moment and keeps that width down to zero.
+- **The blue slivers on top** were meant as the two bells. Now they are golden, whole, with a hammer between them, and the clock has a white face with dark figures. In the last ten seconds it is red and the bells shake.
+- **The bar:** arrows run towards the clock, a white edge shows where the time has got to, and the used up part is plainly empty. The glowing sparks, which said nothing, are gone. What is left never hides behind the clock when it grows.
+- **Checks:** tests/timer.mjs shows every length of time up to eight hours in every place the clock can stand. New for the whole site: no words and no number may be wider than the badge, box or button that holds them (tests/fits-kit.mjs, on every page and in every moment of a round).
+
 ## 🐛 [2.497.0] — 2026-12-26 AEDT — Impostor's village is solid, and its first page no longer says who you are
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, with pictures: "fix the anomalies in the houses in the imposter ui. the front houses shouldn't be translucent and show the houses behind it. there's also a floating grey box towards the left side", and "this "Playing as __" is not needed in the impostor pre-game right? unless it's a guest profile". **Files:** tools/village.js, assets/surface/village*.svg, game-surface.css, impostor-ui.css, impostor.html, app-common.js, tests/check-v2-village.js, tests/check-v2-surface.js. No Firebase change.

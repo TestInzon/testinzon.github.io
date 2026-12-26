@@ -39,7 +39,7 @@
    A moment with a time limit that doesn't use it fails tests/check-v2-timer.js. */
 (function(){
   "use strict";
-  var WARN = 30, LAST = 10, FINAL = 3;
+  var WARN = 30, LAST = 10, FINAL = 3, longest = 4;
   var o = null, key = "", ends = 0, shownAt = 0, sec = -1, heat = -1, tickT = 0, shutT = 0, lastEnds = 0, full = 0, closing = false, gone = "", goneEnds = 0, introT = 0, looks = 0, roomFor = "";
   var el = null, clock, inner, num, ring, edge = null, say, runs = [], anims = [], laid = 0, struck = [];
   function doc(){ return document.documentElement; }
@@ -48,13 +48,15 @@
   function still(){ if (o && typeof o.still === "boolean") return o.still; try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
   function left(){ return ends - o.now(); }
 
+  function twice(d, gold){ return '<path class="w" d="' + d + '"/><path class="k' + (gold ? " g" : "") + '" d="' + d + '"/>'; }
+  var BELLS = '<svg class="tt-bells" viewBox="0 0 150 36"><g class="h">' + twice("M75 34V8M66 6h18") + '</g><g class="l">' + twice("M15 33a26 24 0 0 1 50-13z", 1) + '<path class="s" d="M26 20a17 15 0 0 1 12-7"/></g><g class="r">' + twice("M135 33a26 24 0 0 0-50-13z", 1) + '<path class="s" d="M102 12a17 15 0 0 1 8 0"/></g></svg>';
   function build(){
     if (el) return;
     el = document.createElement("div"); el.className = "tt"; el.id = "tpTimer"; el.hidden = true; el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="tt-bar"><span class="tt-half l"><i class="tt-fill"></i></span><span class="tt-half r"><i class="tt-fill"></i></span></div><span class="tt-run l"><i></i></span><span class="tt-run r"><i></i></span>' +
-      '<div class="tt-clock"><i class="tt-ring"></i><div class="tt-in"><i class="tt-bell l"></i><i class="tt-bell r"></i><div class="tt-plate"><span class="tt-num"></span></div></div></div>';
+    el.innerHTML = '<div class="tt-bar"><span class="tt-half l"><i class="tt-fill"></i></span><span class="tt-half r"><i class="tt-fill"></i></span></div>' +
+      '<div class="tt-clock"><i class="tt-ring"></i><div class="tt-in">' + BELLS + '<div class="tt-plate"><i class="tt-face"></i><span class="tt-num"></span></div></div></div>';
     clock = el.querySelector(".tt-clock"); inner = el.querySelector(".tt-in"); num = el.querySelector(".tt-num"); ring = el.querySelector(".tt-ring");
-    runs = [[el.querySelector(".tt-half.l .tt-fill"), 1], [el.querySelector(".tt-half.r .tt-fill"), -1], [el.querySelector(".tt-run.l"), 1], [el.querySelector(".tt-run.r"), -1]];
+    runs = [[el.querySelector(".tt-half.l .tt-fill"), 1], [el.querySelector(".tt-half.r .tt-fill"), -1]];
     say = document.createElement("p"); say.className = "tt-say"; say.setAttribute("role", "status");
     document.body.appendChild(el); document.body.appendChild(say);
     window.addEventListener("resize", again); window.addEventListener("orientationchange", again);
@@ -84,14 +86,16 @@
     laid = performance.now();
     var q = top(), H = window.innerHeight, small = doc().classList.contains("kb-open") || H < 430, gap = q.R - q.L, at, x0, x1, y, h, s = el.style;
     if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; var half = Math.min(q.W / 2 - x0, x1 - q.W / 2); if (half >= 170){ x0 = q.W / 2 - half; x1 = q.W / 2 + half; }   // in the middle of the page, unless what stands beside it leaves too little
-      h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .28, q.B / 2 - h * .42); }
-    else if (small){ at = "slim"; h = gap >= 104 ? 38 : 34; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
-    else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .17 + 4; }
+      h = H < 430 ? 46 : H < 700 ? 56 : 62; y = Math.max(h * .34, q.B / 2 - h * .42); }
+    else if (small){ at = "slim"; h = gap >= 104 ? 41 : 36; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
+    else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .22 + 3; }
     el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
-    s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttgap", (at === "slim" ? 0 : Math.round(h * 1.24)) + "px");   // the bar ends where the clock begins, also once that has grown
+    s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttw", wide(h) + "px");   // the bar ends where the clock begins, also once that has grown
     doc().classList.add("tt-on"); doc().classList.toggle("tt-own", at === "own"); doc().style.setProperty("--tt-foot", Math.ceil(y + h * 1.14) + "px");
     make(at === "slim" ? 0 : y + h + 12);
   }
+  // as wide as the longest time this moment can show, with clear space on both sides; it stays so to the end
+  function wide(h){ return Math.round(h * Math.max(2.08, ((longest - 1) * .54 + .3) * .84 + .52)); }
   // the room the page makes: only what is missing between the clock and the first thing on the page
   function make(foot){
     var root = document.getElementById("stageRoot"), on = !!(o && o.room && root && foot), h = doc();
@@ -122,8 +126,9 @@
   }
 
   // ── The number ──
+  function asText(s){ return s >= 60 ? Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) : String(s); }
   function figures(s){
-    var txt = s >= 60 ? Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) : String(s);
+    var txt = asText(s);
     num.innerHTML = txt.split("").map(function(c){ return c === ":" ? '<b class="c">:</b>' : "<b>" + c + "</b>"; }).join(""); num.classList.toggle("big", s < 60);
   }
   function words(text, tick){ el.classList.add("tt-words"); num.classList.remove("big"); num.innerHTML = (tick ? '<span class="tp-ic tp-ic-check"></span>' : "") + "<span></span>"; num.lastChild.textContent = text; }
@@ -173,6 +178,8 @@
     if (fresh && opts.ends - opts.now() <= 0) return;
     o = opts; if (!fresh && Math.abs(opts.ends - ends) < 40 && Math.abs(performance.now() + opts.ends - opts.now() - lastEnds) < 150){ el.classList.toggle("calm", !!opts.calm); return; }
     ends = opts.ends;
+    var most = asText(Math.ceil(Math.max(opts.total || 0, ends - opts.now()) / 1000)).length, wider = most > longest; longest = fresh ? Math.max(4, most) : Math.max(longest, most);
+    if (wider && !fresh) place();
     if (fresh){
       clearTimeout(shutT); looks = 0; key = opts.key; full = opts.ends - opts.now(); sec = heat = -1; struck = []; el.className = "tt"; el.hidden = false;
       el.classList.toggle("still", still()); el.classList.toggle("lit", opts.edge === false); el.classList.toggle("calm", !!opts.calm); place(); follow();

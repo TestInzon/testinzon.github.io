@@ -45,6 +45,7 @@ const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
 check("it never takes a tap", /\.tt\{[^}]*pointer-events:none/.test(bare) && /\.tt-edge\{[^}]*pointer-events:none/.test(bare));
 check("only transform and opacity run by themselves", [...bare.matchAll(/@keyframes [^{]+\{((?:[^{}]*\{[^{}]*\})*)/g)].every(m => !/[{;]\s*(?!transform|opacity)[a-z-]+\s*:/.test(m[1])));
 check("less movement stops all of it", /prefers-reduced-motion: reduce\)\{ \.tt \*, \.tt\{ animation:none !important; transition:none !important/.test(bare));
+check("struck, it swells downwards, or its bells leave the screen", /\.tt-in\{ transform-origin:50% -30%/.test(bare) && /transform-origin:50% -30%; transition/.test(bare));
 check("every figure has the same room, so the clock doesn't twitch", /\.tt-num b\{[^}]*width:\.54em/.test(bare));
 check("it knows no role", !/impostor(?!-count\.js)|role(?!=)|reveal|partners/i.test(js.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").replace(/setAttribute\("role", "status"\)/, "")));
 ["tm.left", "tm.in", "imp.allVoted", "imp.allClues", "imp.timeToVote", "imp.guessIn", "imp.nightOver", "sd.firstHome"].forEach(k => check(k + " in both languages", new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]+"').test(app)));

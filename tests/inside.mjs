@@ -5,7 +5,7 @@
 // lies outside it or nearer to its bottom than to its sides, the typing row is not whole and on the screen, a list is cut
 // without scrolling, or a list that goes on shows no sign of it.
 //   node tests/inside.mjs [game]   TP_SAVE=dir keeps pictures. Needs a browser, as tests/center.mjs does.
-import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs"; import { ROUND } from "./round-kit.mjs";
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs"; import { ROUND } from "./round-kit.mjs"; import { FITS } from "./fits-kit.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SAVE = process.env.TP_SAVE;
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -38,6 +38,7 @@ async function sizes(p, say){
     if (process.env.TP_SAY) console.log(say, h, JSON.stringify(m)); if (m.none){ check(say + ", " + h + " high: the panel is there", false); continue; }
     check(say + ", " + h + " high: nothing outside the panel", !m.out.length, m.out); check(say + ", " + h + " high: nothing cut", !m.cut.length, m.cut);
     check(say + ", " + h + " high: the typing row is whole and on the screen (or away, while the chat rests)", m.rest ? /vote|clue|night|last guess/.test(say) : m.row[0] >= m.rail[0] && m.row[1] <= Math.min(m.rail[1], h), m); check(say + ", " + h + " high: messages and names keep room", m.box >= 56 && (m.seats >= 40 || /suspect/.test(say) && m.quick >= 90), m); }
+  for (const w of [1440, 844, 360]){ await p.setViewport({ width: w, height: 800 }); await sleep(150); const f = await p.evaluate(FITS); check(say + ", " + w + " wide: every word and number fits its badge, box or button", !f.length, f); } await p.setViewport({ width: 1440, height: 800 });   // tests/fits-kit.mjs
 }
 // the panel closed to a strip (a window under 1280 starts that way): faces whole and round, the button a circle, nothing unread = no badge
 async function folded(p, say, n){ await p.setViewport({ width: 1200, height: 740 }); await p.evaluate(() => { const r = document.getElementById("stageRoot"); if (r.dataset.rail !== "collapsed") document.querySelector(".sd-rail .sd-rail-toggle").click(); }); await sleep(250);

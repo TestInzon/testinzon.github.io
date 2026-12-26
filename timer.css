@@ -2,53 +2,54 @@
    closes in on it from both sides. The owner, 26 Dec 2026: "timer needs to be dramatic and obvious!"
    What is left shows three ways, so nobody needs the colour: the number, the length of the bar, the size of the clock.
    Only transform and opacity move. It takes no tap, and its layers over the whole screen are 100lvh high (check-v22220). */
-.tt{ --ttc:#0A5FD6; --tti:#FFF; --ttk:1; position:fixed; left:0; top:0; z-index:72; pointer-events:none; height:0; contain:layout style; transition:opacity .2s ease; }
+.tt{ --ttc:#0A5FD6; --ttf:#2F86FF; --tti:#0A0D14; --ttk:1; position:fixed; left:0; top:0; z-index:72; pointer-events:none; height:0; contain:layout style; transition:opacity .2s ease; }
 .tt[hidden]{ display:none; }
+.tt:not([data-place="slim"]){ --ttgap:calc(var(--ttw) * .5 * var(--ttk)); }   /* the bar ends where the clock begins, also when that has grown: what is left never hides behind it */
 .tt.lit{ z-index:1103; }   /* a night or a last guess is dark at its edges from the start */
-.tt[data-heat="1"]{ --ttc:#FFC21A; --tti:#0A0D14; --ttk:1.12; }
-.tt[data-heat="2"]{ --ttc:#E3262E; --ttk:1.26; z-index:1103; }   /* over the dark edges, or they dim it too */
-.tt[data-heat="3"]{ --ttc:#E3262E; --ttk:1.5; z-index:1103; }
-/* in a strip of its own it grows both ways, clear of the words under it */
-.tt[data-place="own"] .tt-clock{ transform-origin:50% 38%; }
+.tt[data-heat="1"]{ --ttc:#F5A300; --ttf:#FFC21A; --ttk:1.12; }
+.tt[data-heat="2"]{ --ttc:#E3262E; --ttf:#FF3B3F; --tti:#FFF; --ttk:1.26; z-index:1103; }   /* over the dark edges, or they dim it too */
+.tt[data-heat="3"]{ --ttc:#E3262E; --ttf:#FF3B3F; --tti:#FFF; --ttk:1.5; z-index:1103; }
+/* in a strip of its own it grows downwards, clear of the logo above it; where people type or tap words both ways, clear of the words under it too */
+.tt[data-place="own"] .tt-clock{ transform-origin:50% -20%; } .tt.calm[data-place="own"] .tt-clock{ transform-origin:50% 50%; } .tt[data-place="own"][data-heat="3"]:not(.calm){ --ttk:1.38; }
 /* where people type or tap words it never grows out of its own strip */
 .tt.calm[data-heat="1"]{ --ttk:1.05; } .tt.calm:is([data-heat="2"], [data-heat="3"]){ --ttk:1.12; }
-.tt-bar{ position:absolute; left:0; right:0; top:calc(var(--tth) * .5); height:var(--ttb); margin-top:calc(var(--ttb) * -.5); box-sizing:border-box; border:3px solid #0A0D14; border-radius:999px; background:rgba(10,13,20,.72); overflow:hidden; box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(4,10,22,.4); }
-.tt-half{ position:absolute; top:0; bottom:0; width:calc(50% - var(--ttgap) + 3px); overflow:hidden; } .tt-half.l{ left:0; } .tt-half.r{ right:0; }
-.tt-fill{ position:absolute; inset:0; background:var(--ttc) repeating-linear-gradient(115deg, rgba(255,255,255,.26) 0 9px, transparent 9px 20px); will-change:transform; transition:background-color .3s ease; }
-.tt-half.r .tt-fill{ background-image:repeating-linear-gradient(65deg, rgba(255,255,255,.26) 0 9px, transparent 9px 20px); }
-/* the burning ends */
-.tt-run{ position:absolute; top:calc(var(--tth) * .5); height:0; width:calc(50% - var(--ttgap)); will-change:transform; } .tt-run.l{ left:0; } .tt-run.r{ right:0; }
-.tt-run i{ position:absolute; top:calc(var(--ttb) * -.95); width:calc(var(--ttb) * 1.9); height:calc(var(--ttb) * 1.9); background:radial-gradient(circle, #FFF 0 22%, #FFE58A 34%, rgba(255,176,46,.75) 50%, rgba(255,120,40,0) 70%); }
-.tt-run.l i{ left:calc(var(--ttb) * -.95); } .tt-run.r i{ right:calc(var(--ttb) * -.95); }
-.tt[data-heat="0"] .tt-run i{ opacity:.55; }
+.tt-bar{ position:absolute; left:0; right:0; top:calc(var(--tth) * .5); height:var(--ttb); margin-top:calc(var(--ttb) * -.5); box-sizing:border-box; border:3px solid #0A0D14; border-radius:999px; background:#1A2133; overflow:hidden; box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(4,10,22,.4); }
+.tt-half{ position:absolute; top:0; bottom:0; width:calc(50% - var(--ttgap)); overflow:hidden; } .tt-half.l{ left:0; } .tt-half.r{ right:0; }
+/* what is left: arrows run towards the clock, and a white edge shows where the time has got to */
+.tt-fill{ position:absolute; inset:0; box-sizing:border-box; background:var(--ttf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M3 0h8l8 10-8 10H3l8-10z' fill='%23fff' fill-opacity='.34'/%3E%3C/svg%3E") 100% 50%/auto 100% repeat-x; will-change:transform; transition:background-color .3s ease; }
+.tt-half.r .tt-fill{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M23 0h-8L7 10l8 10h8l-8-10z' fill='%23fff' fill-opacity='.34'/%3E%3C/svg%3E"); background-position:0 50%; }
+.tt-half.l .tt-fill{ border-left:4px solid #FFF; } .tt-half.r .tt-fill{ border-right:4px solid #FFF; }
 /* the clock */
-.tt-clock{ position:absolute; left:50%; top:0; width:calc(var(--tth) * 2.08); height:var(--tth); margin-left:calc(var(--tth) * -1.04); transform:scale(var(--ttk)); transform-origin:50% 0; transition:transform .34s cubic-bezier(.2,1.5,.35,1); }
-.tt-in, .tt-plate{ position:absolute; inset:0; }
+.tt-clock{ position:absolute; left:50%; top:0; width:var(--ttw); height:var(--tth); margin-left:calc(var(--ttw) * -.5); transform:scale(var(--ttk)); transform-origin:50% -30%; transition:transform .34s cubic-bezier(.2,1.5,.35,1); }
+.tt-in, .tt-plate{ position:absolute; inset:0; } .tt-in{ transform-origin:50% -30%; }   /* struck, it swells downwards: the bells stay on the screen */
 .tt-plate{ box-sizing:border-box; border:4px solid #0A0D14; border-radius:calc(var(--tth) * .36); background:var(--ttc); color:var(--tti); box-shadow:0 0 0 2px #FFF, 4px 5px 0 1px #0A0D14; display:flex; align-items:center; justify-content:center; overflow:hidden; transition:background-color .3s ease; }
-.tt-plate::before{ content:""; position:absolute; left:6%; right:6%; top:5%; height:34%; border-radius:999px; background:rgba(255,255,255,.22); }
-.tt-num{ position:relative; top:.005em; display:flex; align-items:center; justify-content:center; font-family:var(--font-comic); font-weight:400; font-size:calc(var(--tth) * .92); line-height:1; }
+/* its face: white with dark figures, so that they read on any page; in the last ten seconds the whole clock is red */
+.tt-face{ position:absolute; inset:calc(var(--tth) * .075); border-radius:calc(var(--tth) * .24); background:#FFF; box-shadow:0 0 0 2px #0A0D14, inset 0 calc(var(--tth) * .05) 0 rgba(10,13,20,.12); transition:opacity .2s ease; }
+.tt[data-heat="1"] .tt-face{ background:#FFF1BF; } .tt:is([data-heat="2"], [data-heat="3"], .tt-words) .tt-face{ opacity:0; }
+.tt-num{ position:relative; top:.005em; left:-.05em; display:flex; align-items:center; justify-content:center; font-family:var(--font-comic); font-weight:400; font-size:calc(var(--tth) * .84); line-height:1; }
 .tt-num b{ font-weight:400; width:.54em; text-align:center; } .tt-num b.c{ width:.3em; }   /* every figure has the same room: the clock doesn't twitch */
-.tt-num.big{ font-size:calc(var(--tth) * 1.03); }
+.tt-num.big{ font-size:calc(var(--tth) * .92); } .tt:is([data-heat="2"], [data-heat="3"]) .tt-num.big{ font-size:calc(var(--tth) * .97); }
 .tt-num .tp-ic{ width:1em; height:1em; }
-.tt:not(.in, .up):is([data-heat="0"], [data-heat="2"], [data-heat="3"]) .tt-num{ -webkit-text-stroke:.09em #0A0D14; paint-order:stroke fill; }
-/* its two bells, and the feet it stands on */
-.tt-bell{ position:absolute; top:calc(var(--tth) * -.17); width:calc(var(--tth) * .5); height:calc(var(--tth) * .32); box-sizing:border-box; border:3px solid #0A0D14; border-radius:999px 999px 5px 5px; background:var(--ttc); box-shadow:0 0 0 2px #FFF; transform-origin:50% 120%; }
-.tt-bell.l{ left:8%; transform:rotate(-20deg); } .tt-bell.r{ right:8%; transform:rotate(20deg); }
+.tt:not(.in, .up):is([data-heat="2"], [data-heat="3"], .tt-words) .tt-num{ --tti:#FFF; color:#FFF; -webkit-text-stroke:.09em #0A0D14; paint-order:stroke fill; }
+/* its two golden bells with the hammer between them: they stand whole on top of it and shake in the last ten seconds */
+.tt-bells{ position:absolute; left:50%; top:calc(var(--tth) * -.3); width:calc(var(--tth) * 1.5); height:calc(var(--tth) * .36); margin-left:calc(var(--tth) * -.75); overflow:visible; }
+.tt-bells .w{ stroke:#FFF; stroke-width:10; } .tt-bells .k{ stroke:#0A0D14; stroke-width:5.5; } .tt-bells path{ fill:none; stroke-linejoin:round; stroke-linecap:round; } .tt-bells .g{ fill:#FFC21A; } .tt-bells .s{ stroke:#FFF; stroke-width:4; opacity:.8; }
+.tt-bells .l{ transform-origin:48px 36px; } .tt-bells .r{ transform-origin:102px 36px; } .tt-bells .h{ transform-origin:75px 36px; }
 .tt-ring{ position:absolute; left:50%; top:50%; width:calc(var(--tth) * 2.4); height:calc(var(--tth) * 2.4); margin:calc(var(--tth) * -1.2) 0 0 calc(var(--tth) * -1.2); box-sizing:border-box; border:6px solid var(--ttc); border-radius:50%; opacity:0; }
-.tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bell.l{ animation:ttBellL .16s linear infinite; } .tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bell.r{ animation:ttBellR .16s linear infinite; }
-@keyframes ttBellL{ 0%,100%{ transform:rotate(-27deg); } 50%{ transform:rotate(-13deg); } }
-@keyframes ttBellR{ 0%,100%{ transform:rotate(13deg); } 50%{ transform:rotate(27deg); } }
+.tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bells :is(.l, .r){ animation:ttBell .16s linear infinite; } .tt:is([data-heat="2"], [data-heat="3"]):not(.still) .tt-bells .h{ animation:ttHammer .16s linear infinite; }
+@keyframes ttBell{ 0%,100%{ transform:rotate(-5deg); } 50%{ transform:rotate(5deg); } }
+@keyframes ttHammer{ 0%,100%{ transform:rotate(-20deg); } 50%{ transform:rotate(20deg); } }
 /* everybody was in before the time was up: a tick, and the bar has closed */
-.tt.in{ --ttc:#12875A; --tti:#FFF; --ttk:1.16; z-index:1520; } .tt:is(.in, .up) .tt-run{ opacity:0; } .tt:is(.in, .up) .tt-bar{ opacity:0; transition:opacity .2s ease .24s; }
+.tt.in{ --ttc:#12875A; --tti:#FFF; --ttk:1.16; z-index:1520; } .tt:is(.in, .up) .tt-bar{ opacity:0; transition:opacity .2s ease .24s; }
 .tt.up{ --ttc:#E3262E; --tti:#FFF; --ttk:1.3; z-index:1520; }
 .tt.gone{ opacity:0; }
-.tt.tt-words .tt-clock{ width:max-content; min-width:calc(var(--tth) * 2.08); left:0; right:0; margin:0 auto; }
+.tt.tt-words .tt-clock{ width:max-content; min-width:var(--ttw); left:0; right:0; margin:0 auto; }
 .tt.tt-words .tt-in{ position:relative; inset:auto; height:100%; }
 .tt.tt-words .tt-plate{ position:relative; inset:auto; height:100%; padding:0 calc(var(--tth) * .34) 0 calc(var(--tth) * .26); }
-.tt.tt-words .tt-num{ font-size:calc(var(--tth) * .5); gap:.28em; white-space:nowrap; letter-spacing:.02em; }
+.tt.tt-words .tt-num{ left:0; font-size:calc(var(--tth) * .5); gap:.28em; white-space:nowrap; letter-spacing:.02em; }
 /* a phone with its keyboard up, or one lying on its side: small, in the bar at the top, and the time runs along that bar's lower edge */
-.tt[data-place="slim"] .tt-bar, .tt[data-place="slim"] .tt-run{ top:var(--ttline); } .tt[data-place="slim"] .tt-bar{ border-width:2px; border-radius:0; box-shadow:none; }
-.tt[data-place="slim"] .tt-bell{ display:none; } .tt[data-place="slim"]{ --ttk:1 !important; } .tt[data-place="slim"] .tt-plate{ border-width:3px; box-shadow:0 0 0 2px #FFF, 2px 3px 0 1px #0A0D14; }
+.tt[data-place="slim"] .tt-bar{ top:var(--ttline); } .tt[data-place="slim"] .tt-bar{ border-width:2px; border-radius:0; box-shadow:none; }
+.tt[data-place="slim"] .tt-bells{ display:none; } .tt[data-place="slim"]{ --ttk:1 !important; --ttgap:0px; } .tt[data-place="slim"] .tt-plate{ border-width:3px; box-shadow:0 0 0 2px #FFF, 2px 3px 0 1px #0A0D14; }
 .tt[data-place="slim"] .tt-clock{ left:var(--ttx); } .tt[data-place="slim"]:is(.in, .up) .tt-clock{ left:var(--ttx); right:auto; margin-left:0; transform:translateX(-50%); }
 /* its own room at the top of the page, for as long as a round has a timer from its start */
 /* what else stays at the top of the page while it scrolls stands under the clock's strip */
