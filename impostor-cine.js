@@ -538,8 +538,8 @@
   }
 
   // ── The mood under a vote and a last guess: the edges close in, and a
-  // heart beats at the start and again in the last ten seconds. ──
-  let heartAt = 0, beats = 0, warnedAt = 0, bedOn = false;
+  // heart beats at the start. The last ten seconds belong to the timer and the vote's film. ──
+  let heartAt = 0, beats = 0, bedOn = false;
   function setMood(kind){
     el();
     if (mood.getAttribute("data-mood") === (kind || "")) return;
@@ -561,13 +561,10 @@
       if (left <= (impCinematic(room) ? 10200 : 3200)) return;
     }
     if (phase === "vote" || phase === "steal"){
-      const every = last ? 620 : 1150, t0 = performance.now();
-      if (t0 - heartAt >= every && (last || beats < (phase === "steal" ? 8 : 5))){ heartAt = t0; beats++; sfx("heart", { soft: !last }); }
-      return;
+      const every = 1150, t0 = performance.now();
+      if (t0 - heartAt >= every && beats < (phase === "steal" ? 8 : 5)){ heartAt = t0; beats++; sfx("heart", { soft: true }); }
     }
-    // Your own clock, and the debate's: one tick a second at the end.
-    const s = Math.ceil(left / 1000), mine = phase === "debate" || (phase === "clues" && impCanWrite(room));
-    if (mine && last && s !== warnedAt){ warnedAt = s; sfx("warn"); }
+    // The last seconds of every other moment are struck by the timer itself (timer.js).
   }
   let ticking = null;
 
@@ -587,8 +584,8 @@
     bed();
     const was = last && last.code === impState.code ? last : null, is = last = snap(room), imp = room.imp || {};
     if (window.ImpCount && was && was.phase === "vote" && is.phase !== "vote") ImpCount.over();
-    // the timer of a moment that is over: a tick if everyone was in, before the next scene begins
-    if (window.TPTimer && was && was.phase !== is.phase) TPTimer.over({ text: was.phase === "vote" ? t("imp.allVoted") : "" });
+    // the timer of a moment that is over closes before the next scene begins
+    if (window.TPTimer && was && (was.phase !== is.phase || was.day !== is.day || was.round !== is.round)) TPTimer.over({ key: [was.code, was.round, was.day, was.phase].join(":"), stay: /^(night|clues|debate|vote|steal)$/.test(is.phase) });
     setMood(is.phase === "night" ? "night" : is.phase === "vote" ? "vote" : is.phase === "steal" ? "steal" : "");
     if (now && now.refresh) now.refresh();
     if (!was) return;   // the first draw is never a scene

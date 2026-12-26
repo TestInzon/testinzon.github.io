@@ -4,10 +4,6 @@
 .sf-bar{ position:absolute; left:0; right:0; height:max(9vh, 58px); background:#05070D; transition:transform .5s cubic-bezier(.7,0,.2,1); }
 .sf-top{ top:0; transform:translateY(-101%); } .sf-bottom{ bottom:0; transform:translateY(101%); }
 body.sf-wide .sf-bar, body.stamp-page:has(#stageRoot[data-stage="countdown"]) .sf-bar{ transform:none; }
-/* beside the layer, not in it: as high as the screen gets when a phone's address bar slides away */
-.sf-edge{ position:fixed; top:0; left:0; width:100%; height:100vh; height:100lvh; z-index:1390; pointer-events:none; will-change:opacity; contain:strict; opacity:0; background:radial-gradient(ellipse at center, transparent 66%, rgba(226,38,38,.5) 100%); transition:opacity .4s; }
-body.sf-last .sf-edge{ animation:sfEdge 1s ease-in-out infinite; }
-@keyframes sfEdge{ 0%,100%{ opacity:.25; } 15%{ opacity:.85; } }
 
 /* ── the title card and the count: no card, the art itself ── */
 body.game-page.stamp-page #stageMain > #countdownPanel.panel{ background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
@@ -86,11 +82,7 @@ body.stamp-page .st-verse::after{ content:""; position:absolute; inset:-3px; bor
 body.stamp-page .st-verse[data-heat="1"]::after{ opacity:.55; }
 body.stamp-page .st-verse[data-heat="2"]::after{ opacity:1; animation:sfGlow 1.1s ease-in-out infinite; }
 @keyframes sfGlow{ 50%{ opacity:.6; } }
-body.sf-last #stClock{ color:var(--red); }
-#stClock.sf-beat{ animation:sfBeat .42s ease-out; }
-@keyframes sfBeat{ 0%{ transform:scale(1.55); } 100%{ transform:none; } }
 body.stamp-page #stClock{ display:inline-block; transform-origin:100% 60%; }
-body.sf-last #stClockFill{ background:var(--red); }
 
 /* ── the end: the score lands, then the rest follows ── */
 body.stamp-page #resultPanel{ text-align:center; }
@@ -145,8 +137,8 @@ body.game-page.stamp-page .podium-block.revealed .podium-top{ animation:sfPlace 
 }
 /* reduced motion: the words and seals show, still; the edge glow stays lit */
 @media (prefers-reduced-motion: reduce){
-  .sf-layer *, body.sf-last .sf-edge, .sf-shake, .sf-shake-hard, #stClock.sf-beat, .score-big.sf-landed, .st-bank.sf-deal .st-chip,
+  .sf-layer *, .sf-shake, .sf-shake-hard, .score-big.sf-landed, .st-bank.sf-deal .st-chip,
   body.stamp-page .st-verse, body.stamp-page .st-verse::after, body.stamp-page #testPanel .st-verse.sf-in, body.stamp-page #countdownPanel .cd-ref, body.stamp-page #sdHero .logo-band-word,
   body.stamp-page #resultPanel #stWordsBox li, body.stamp-page .podium-block.revealed .podium-top, body.stamp-page .sf-seal{ animation:none !important; transition:none !important; }
-  .sf-bar{ display:none; } .sf-pts{ display:none; } body.sf-last .sf-edge{ opacity:.35; }
+  .sf-bar{ display:none; } .sf-pts{ display:none; }
 }

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.473.0] — 2026-12-26 AEDT — The big clock in every timed moment of all three games
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026 ("timer needs to be dramatic and obvious! Not just in voting time but usually everywhere"). **Files:** timer.js, timer.css, impostor.html, impostor-cine.js, fast-victorious.html, stamp.html, stamp-film.js, stamp-film.css, app-common.js (words), icons.js, app.css, late.css, tests/check-v2-timer.js, tests/timer.mjs, tests/check-v21010.js, tests/check-v2760.js, tests/check-v2500.js, tests/hidden.mjs. No Firebase change.
+
+- **Impostor:** the night, the clues, the talk and the last guess have the same clock as the vote. When everybody is done early it closes with a tick: "All clues are in!", "Time to vote!".
+- **Fast & Victorious:** when the first one is home the clock drops in with "First one home!", then counts, for those still racing and those already home. The small ring, its line and the number in the bar are gone. Nothing on the page moves.
+- **Stamp the Word:** the clock is there from the start of a round, also alone, and the last ten seconds ring. The small bar went from the card; a whole passage keeps the line that counts up.
+- **While people type or tap words** it stays calm inside its strip, and with a phone's keyboard up it is small, in the bar at the top.
+- **Same seconds for everyone,** each struck within a few hundredths of a second of the room's clock, and no page has ticks or a red edge of its own any more.
+- **Prevention:** a new deadline in a game fails tests/check-v2-timer.js until it has the clock; tests/timer.mjs opens every timed moment at up to six sizes.
+
 ## 🐨 [2.472.0] — 2026-12-26 AEDT — Impostor's detective's room, old library and night train, and depth in every place
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "like this is a whole world somehow. And I'm just entering into that one spot"; 26 Dec: "introduce blur, fog, and shadows to create depth. goes for all maps and scenes". No Firebase change.

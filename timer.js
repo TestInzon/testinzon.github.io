@@ -6,18 +6,27 @@
    scrolled and whether a phone's keyboard is open or not. Calm and blue at
    first; at thirty seconds it jumps, turns yellow and grows; in the last ten it
    is red, bigger, rings and beats once a second; the last three are the biggest.
-     TPTimer.show({ key, ends, total, now, still, calm, room, film, mine, start })
+     TPTimer.show({ key, ends, total, now, early, intro, still, calm, room, film, slam, edge, mine })
        again and again while the moment lasts (a few times a second is right)
        key    which moment this is; another key is another timer
        ends   when it is over, on the room's own clock; now() reads that clock
-       total  how long it was from the start, so that the bar begins full
+       total  how long it was from the start, so that the bar begins full (left
+              out: as long as it still was when this page first saw it)
+       early  the words, by their key, for everybody being in before the time
+       intro  the words, by their key, that it opens with where it comes in the
+              middle of something ("The first one is home!"), then the number
        calm   people type or tap words now: it stays inside its strip
        room   the page makes room for it at the top (only from a moment's start)
        film   the last ten seconds have a film and sounds of their own
               (impostor-count.js): this only strikes with it, and leaves zero to it
+       slam   zero alone belongs to the page (Stamp's own stamp): this just goes
+       edge   false: the page has dark edges of its own for this moment
        mine   false: this person is done, or only watches, and hears nothing
-     TPTimer.over({ key, text })   the moment is over. Before time: a tick and
-              "text", the bar snaps shut. At zero: "Time's up!".
+     TPTimer.over({ key, stay })   the moment is over. Before time: a tick and those
+              words, the bar snaps shut. At zero: "Time's up!". A show() with
+              another key says the same, and so does an end that is suddenly a
+              second or two away because everybody is done; the next timer waits until this one closed.
+              stay: another timed moment follows, so the page keeps the room.
      TPTimer.stop()   gone at once: a room left, a round called off.
    Rules it keeps:
      · one clock for everyone: it strikes on the room's seconds, never on this
@@ -31,7 +40,7 @@
 (function(){
   "use strict";
   var WARN = 30, LAST = 10, FINAL = 3;
-  var o = null, key = "", ends = 0, shownAt = 0, sec = -1, heat = -1, tickT = 0, shutT = 0, lastEnds = 0;
+  var o = null, key = "", ends = 0, shownAt = 0, sec = -1, heat = -1, tickT = 0, shutT = 0, lastEnds = 0, full = 0, closing = false, gone = "", goneEnds = 0, introT = 0, looks = 0, roomFor = "";
   var el = null, clock, inner, num, ring, edge = null, say, runs = [], anims = [], laid = 0, struck = [];
   function doc(){ return document.documentElement; }
   function t(k, p){ return RRG.t(k, p); }
@@ -74,17 +83,20 @@
     if (!el || !o || el.hidden) return;
     laid = performance.now();
     var q = top(), H = window.innerHeight, small = doc().classList.contains("kb-open") || H < 430, gap = q.R - q.L, at, x0, x1, y, h, s = el.style;
-    if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .2, q.B / 2 - h * .42); }
+    if (gap >= 380 && !(small && q.W < 700)){ at = "row"; x0 = q.L + 14; x1 = q.R - 14; h = H < 430 ? 46 : H < 700 ? 58 : 64; y = Math.max(h * .28, q.B / 2 - h * .42); }
     else if (small){ at = "slim"; h = gap >= 104 ? 38 : 34; x0 = 0; x1 = q.W; y = gap >= 104 ? Math.max(4, (q.round ? q.B : q.B + 8) / 2 - h / 2) : q.B + 8; s.setProperty("--ttx", (gap >= 104 ? (q.L + q.R) / 2 : q.W / 2) + "px"); s.setProperty("--ttline", (q.B - y) + "px"); }
     else { at = "own"; x0 = 12; x1 = q.W - 12; h = q.W < 700 ? 50 : 60; y = q.B + h * .17 + 4; }
     el.dataset.place = at; s.left = x0 + "px"; s.width = (x1 - x0) + "px"; s.top = y + "px";
     s.setProperty("--tth", h + "px"); s.setProperty("--ttb", (at === "slim" ? 9 : Math.round(h * .42)) + "px"); s.setProperty("--ttgap", (at === "slim" ? 0 : Math.round(h * 1.24)) + "px");   // the bar ends where the clock begins, also once that has grown
+    doc().classList.toggle("tt-own", at === "own"); doc().style.setProperty("--tt-foot", Math.ceil(y + h * 1.14) + "px");
     make(at === "slim" ? 0 : y + h + 12);
   }
   // the room the page makes: only what is missing between the clock and the first thing on the page
   function make(foot){
     var root = document.getElementById("stageRoot"), on = !!(o && o.room && root && foot), h = doc();
     if (!on){ if (h.classList.contains("tt-room")){ h.classList.remove("tt-room"); h.style.removeProperty("--tt-room"); } return; }
+    var size = key + "|" + h.clientWidth + "x" + window.innerHeight; if (size === roomFor && h.classList.contains("tt-room")) return;   // once made it stays: the words below may not move
+    roomFor = size;
     var had = h.classList.contains("tt-room") ? parseFloat(h.style.getPropertyValue("--tt-room")) || 0 : 0, need = Math.max(0, Math.ceil(foot - (root.getBoundingClientRect().top + window.pageYOffset - had)));
     if (need !== had || !h.classList.contains("tt-room")){ h.style.setProperty("--tt-room", need + "px"); h.classList.add("tt-room"); }
   }
@@ -96,7 +108,7 @@
   // ── The bar: from here to zero in one go, moved by the browser itself ──
   function burn(){
     anims.forEach(function(a){ a.cancel(); }); anims = [];
-    var l = Math.max(0, left()), gone = Math.min(100, Math.max(0, 100 - l / Math.max(1000, o.total || l) * 100)), calm = still();
+    var l = Math.max(0, left()), gone = Math.min(100, Math.max(0, 100 - l / Math.max(1000, o.total || full) * 100)), calm = still();
     runs.forEach(function(r){
       r[0].style.transform = "translateX(" + (gone * r[1]).toFixed(2) + "%)";
       if (!calm && r[0].animate) anims.push(r[0].animate([{ transform: "translateX(" + gone * r[1] + "%)" }, { transform: "translateX(" + 100 * r[1] + "%)" }], { duration: Math.max(1, l), fill: "forwards", easing: "linear" }));
@@ -113,21 +125,22 @@
     var txt = s >= 60 ? Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) : String(s);
     num.innerHTML = txt.split("").map(function(c){ return c === ":" ? '<b class="c">:</b>' : "<b>" + c + "</b>"; }).join(""); num.classList.toggle("big", s < 60);
   }
-  function hot(s){ return s <= FINAL ? 3 : s <= LAST ? 2 : s <= WARN && (o.total || 0) >= 45000 ? 1 : 0; }
+  function words(text, tick){ el.classList.add("tt-words"); num.classList.remove("big"); num.innerHTML = (tick ? '<span class="tp-ic tp-ic-check"></span>' : "") + "<span></span>"; num.lastChild.textContent = text; }
+  function hot(s){ return s <= FINAL ? 3 : s <= LAST ? 2 : s <= WARN && Math.max(o.total || 0, full) >= 45000 ? 1 : 0; }
   function kick(big){   // the clock is struck
     if (still() || !inner.animate) return;
     inner.animate([{ transform: "scale(" + big + ")" }, { transform: "scale(.96)", offset: .55 }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.3,1)" });
   }
   function wave(){ if (!still() && ring.animate) ring.animate([{ opacity: .9, transform: "scale(.45)" }, { opacity: 0, transform: "scale(1.25)" }], { duration: 620, easing: "cubic-bezier(.15,.7,.3,1)" }); }
   function glow(s, hit){
-    if (o.film || s > LAST){ if (edge) edge.style.opacity = 0; return; }
+    if (o.film || o.edge === false || s > LAST){ if (edge) edge.style.opacity = 0; return; }
     if (!edge){ edge = document.createElement("div"); edge.className = "tt-edge"; edge.setAttribute("aria-hidden", "true"); document.body.appendChild(edge); }
     var k = o.calm ? .5 : .55 + .45 * (LAST - s) / LAST; edge.style.opacity = k;
     if (hit && !still() && edge.animate) edge.animate([{ opacity: Math.min(1, k + .3) }, { opacity: k }], { duration: 700, easing: "ease-out" });
   }
   function tell(k, p){ say.textContent = ""; say.textContent = t(k, p); }
   function draw(s, hit){
-    var h = hot(s), rose = h > heat && heat >= 0; sec = s; heat = h; figures(s); el.dataset.heat = h;
+    var h = hot(s), rose = h > heat && heat >= 0; sec = s; heat = h; if (!introT) figures(s); el.dataset.heat = h;
     if (still()) burn();
     glow(s, hit);
     if (!hit) return;
@@ -144,39 +157,47 @@
     // struck at the start of its second; whoever comes in the middle of one sees it without the blow
     if (s !== sec) draw(s, !document.hidden && sec > s && s * 1000 - l < 300);
     if (performance.now() - shownAt > 4000 && !document.hidden){ stop(); return; }   // nobody has asked for it for a while: its moment is gone
-    if (performance.now() - laid > 5000 && !o.calm) place();
+    if (performance.now() - laid > (++looks < 4 ? 700 : 5000)) place();   // what stands beside it can come a moment later
     if (l > 0) tickT = setTimeout(beat, Math.max(20, l - (s - 1) * 1000 + 4));
   }
 
   function show(opts){
     if (typeof opts.ends !== "number" || !document.body) return;
-    build(); shownAt = performance.now();
+    build();
+    if (o && opts.key !== key) over({ stay: !!opts.room });   // the next moment has begun
+    if (closing || (opts.key === gone && Math.abs(opts.ends - goneEnds) < 40)) return;   // it is asked for again in a moment; one that has closed stays closed
+    if (o && opts.ends < ends - 3000 && opts.ends - opts.now() > 0 && opts.ends - opts.now() < 2500){ ends = opts.ends; over({ early: true, stay: true }); return; }
+    shownAt = performance.now();
     var fresh = opts.key !== key || !o;
     if (fresh && opts.ends - opts.now() <= 0) return;
     o = opts; if (!fresh && Math.abs(opts.ends - ends) < 40 && Math.abs(performance.now() + opts.ends - opts.now() - lastEnds) < 150){ el.classList.toggle("calm", !!opts.calm); return; }
     ends = opts.ends;
     if (fresh){
-      clearTimeout(shutT); key = opts.key; sec = heat = -1; struck = []; el.className = "tt"; el.hidden = false;
-      el.classList.toggle("still", still()); el.classList.toggle("calm", !!opts.calm); place(); follow();
+      clearTimeout(shutT); looks = 0; key = opts.key; full = opts.ends - opts.now(); sec = heat = -1; struck = []; el.className = "tt"; el.hidden = false;
+      el.classList.toggle("still", still()); el.classList.toggle("lit", opts.edge === false); el.classList.toggle("calm", !!opts.calm); place(); follow();
       if (!still() && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 }), clock.animate && inner.animate([{ transform: "translateY(-60px)" }, { transform: "translateY(4px)", offset: .6 }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" });
-      if (opts.start !== false) tell("tm.left", { n: Math.ceil(left() / 1000) });
+      tell("tm.left", { n: Math.ceil(left() / 1000) }); clearTimeout(introT); introT = 0;
+      if (opts.intro && left() > 12000){ el.classList.add("say"); words(t(opts.intro)); introT = setTimeout(function(){ introT = 0; el.classList.remove("say", "tt-words"); if (o){ figures(sec); kick(1.3); } }, 1700); }
     }
     burn(); beat();
   }
   function over(opts){
     if (!o || (opts && opts.key && opts.key !== key)) return;
-    var early = left() > 700, film = o.film, watch = o.mine === false, text = early ? (opts && opts.text) || t("tm.in") : t("sd.cnTime");
+    var early = !!(opts && opts.early) || left() > 700, film = o.film || o.slam, watch = o.mine === false, text = early ? t(o.early || "tm.in") : t("sd.cnTime");
     clearTimeout(tickT); if (edge) edge.style.opacity = 0;
-    if (document.hidden || (film && !early)){ stop(); return; }
+    gone = key; goneEnds = ends; clearTimeout(introT); introT = 0; el.classList.remove("say", "tt-words");
+    if (document.hidden || (film && !early)){ var slam = o.slam; o = null; key = ""; rest(); if (slam) shutT = setTimeout(stop, 2500); else make(0); return; }   // under the page's own hit nothing moves yet
+
     snapShut(); sec = -1; el.dataset.heat = 0; el.classList.add(early ? "in" : "up");
-    num.classList.remove("big"); num.innerHTML = (early ? '<span class="tp-ic tp-ic-check"></span>' : "") + "<span></span>"; num.lastChild.textContent = text; say.textContent = text;
+    words(text, early); say.textContent = text;
     kick(1.35); wave(); if (!watch || early) sound(early ? "ready" : "stTime");
-    o = null; key = ""; clearTimeout(shutT); shutT = setTimeout(function(){ el.classList.add("gone"); shutT = setTimeout(stop, 220); }, 1150);
+    o = null; key = ""; closing = true; if (!opts || !opts.stay) make(0);
+    clearTimeout(shutT); shutT = setTimeout(function(){ el.classList.add("gone"); shutT = setTimeout(function(){ rest(); shutT = setTimeout(stop, 1500); }, 220); }, 1150);
   }
+  function rest(){ closing = false; doc().classList.remove("tt-own"); anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; }
   function stop(){
-    clearTimeout(tickT); clearTimeout(shutT); o = null; key = ""; sec = heat = -1;
-    if (!el) return;
-    anims.forEach(function(a){ a.cancel(); }); anims = []; el.hidden = true; el.className = "tt"; if (edge) edge.style.opacity = 0; say.textContent = ""; make(0);
+    clearTimeout(tickT); clearTimeout(shutT); clearTimeout(introT); introT = 0; o = null; key = ""; sec = heat = -1;
+    if (el){ rest(); make(0); }
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && o){ sec = heat = -1; shownAt = performance.now(); burn(); beat(); } });
   // how far down it reaches at its biggest, for whoever wants to stay clear of it

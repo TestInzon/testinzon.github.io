@@ -95,7 +95,7 @@ for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
   check(n + ": the winner hears win, the rest finish", /sfx\(\w+(\[0\])?\.playerId === mpState\.playerId \? "win" : "finish"\);/.test(s) || /FVCine\.winner\(\{[\s\S]{0,300}me: top\.playerId === mpState\.playerId/.test(s));
 }
 check("F&V: words settle right or wrong, streaks at 5/10/20", /function sdSfxLiveGrade\(\)/.test(fv) && /streak === 5 \|\| streak === 10 \|\| streak === 20/.test(fv) && /sdSettledText\(inp\.value\)/.test(fv));
-check("F&V: last-ten-seconds tick", /remain > 0 && remain <= 10000\) sfx\("warn"\)/.test(fv));
+check("F&V: the last ten seconds are struck by the big clock (timer.js), for those racing and those home", /TPTimer\.show\(\{ key: key, ends: room\.graceEndsAt/.test(fv) && !/sfx\("warn"\)/.test(fv));
 check("F&V: hand-in, then a solo result", /sfx\("handin"\);\s*sdCineCross\(grade, !!late\);\s*sdCineResult\(grade\);/.test(fv) && /sfx\(grade\.pct >= 80 \? "win" : "finish"\);/.test(fv));
 check("F&V and Stamp: each badge lands with a soft stamp (v2.273.0; round-badges.js since v2.304.0)", /S\.clip\("stamp", \{ gain: gain \}\)/.test(read("round-badges.js")) && /stamp\(me \? \.5 : \.28\)/.test(read("round-badges.js")) && [fv, read("stamp.html")].every(h => /TPBadges\.make\(/.test(h)));
 check("Stamp: stamp, wrong stamp and a broken run", /else sfx\("stamp"\);/.test(st) && /sfx\(stSfx\.run >= 5 \? "streakLost" : "stampBad"\);/.test(st));

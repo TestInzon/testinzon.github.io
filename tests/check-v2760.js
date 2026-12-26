@@ -61,11 +61,11 @@ check("Back to the round restarts the round clock", /mpRejoinBtn"\)\.addEventLis
 check("a new solo round empties the typing box", /soloRoundStartedAt = Date\.now\(\);[\s\S]{0,200}\$\("typeInput"\)\.value = "";/.test(fv));
 
 // 3. Strings, EN + KO.
-for (const k of ["sd.reciteRef", "sd.targetTimeOver", "st.timeLeft"]){
+for (const k of ["sd.reciteRef", "sd.targetTimeOver", "st.timeSoFar"]){
   const m = app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "([^"]+)", ko: "([^"]+)" \\}'));
   check(k + " has English and Korean", !!(m && m[1] && m[2]));
 }
-check("Stamp's round clock says Time left (it counts down)", /data-i18n="st\.timeLeft">Time left</.test(st));
+check("Stamp's line that counts up says so (what counts down is the big clock, timer.js)", /data-i18n="st\.timeSoFar">Time so far</.test(st));
 
 // 4. Run the code: RRG.verName, reciteRefText, targetPaint.
 const el = () => ({ style:{}, hidden:false, textContent:"", classList:{ _s:{}, add(c){ this._s[c]=1; }, remove(c){ delete this._s[c]; }, toggle(c, on){ if (on) this._s[c]=1; else delete this._s[c]; }, contains(c){ return !!this._s[c]; } },

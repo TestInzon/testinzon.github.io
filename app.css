@@ -1062,7 +1062,6 @@ body.in-round .sidebar{ display:none !important; }
 .roundbar .round-exit{ flex:none; width:38px; height:38px; min-height:0; padding:0; border-radius:50%; font-size:1rem; }
 /* v2.92.0: the clock in the bar, on phones (the panel's clock scrolls away) */
 .roundbar .round-clock{ display:none; flex:none; font-weight:800; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--ink-mid); }
-.roundbar .round-clock.is-left{ color:var(--orange-text); }
 @media (max-width:699px){ .roundbar .round-clock:not([hidden]){ display:block; } }
 /* v2.92.0: in a round the chat button moves up into the bar and the toasts
    sit under it: both covered the typing box and Finish on a phone. */
@@ -1363,7 +1362,6 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
 .plan-pick[hidden]{ display:none; }
 @media (max-width:600px){ .recite-ref{ font-size:1.1rem; } }
 /* The finish-line grace countdown line. */
-.grace-line{ color:var(--orange-text); font-weight:600; }
 /* The random-draw scaffold: visible prompt words with blanks. */
 .scaffold-text{ font-size:1.05rem; line-height:1.9; margin:0 0 var(--space-3); }
 .scaffold-text .w-blank{ color:var(--ink-light); letter-spacing:.08em; }
@@ -1544,7 +1542,6 @@ button.imp-chip:hover{ border-color:var(--accent); }
   background:var(--panel); margin:0 0 6px; }
 .imp-clue-list li.imp-pending{ color:var(--ink-mid); border-style:dashed; }
 .imp-debate-line{ font-weight:600; margin:var(--space-3) 0 6px; }
-#impDebateTimer{ color:var(--accent); font-weight:800; }
 .imp-vote-list{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin:var(--space-2) 0; }
 .imp-vote-btn{ display:inline-flex; align-items:center; gap:var(--space-2); padding:var(--space-2) 14px var(--space-2) var(--space-2);
   border:1px solid var(--border); border-radius:var(--radius-pill); background:var(--panel); color:var(--ink);
@@ -1898,12 +1895,6 @@ html.sd-guest-setup #sdHold{ display:none; }
 .lg-chip.shake{ animation:sdShake .3s ease-in-out; }
 @keyframes sdSettle{ 0%{ transform:scale(1.2); } 100%{ transform:scale(1); } }
 @keyframes sdShake{ 25%{ transform:translateX(-3px); } 75%{ transform:translateX(3px); } }
-.grace-wrap{ display:flex; align-items:center; gap:10px; margin:0 0 10px; }
-.grace-wrap[hidden]{ display:none; }
-.grace-wrap .grace-line{ margin:0; }
-.grace-ring{ width:36px; height:36px; flex:none; transform:rotate(-90deg); }
-.grace-ring .gr-bg{ fill:none; stroke:var(--inset); stroke-width:3.5; }
-.grace-ring .gr-fg{ fill:none; stroke:var(--orange); stroke-width:3.5; stroke-linecap:round; }
 .mp-list li.row-pop{ animation:sdPop .35s cubic-bezier(0.22,0.61,0.21,1); }
 @keyframes sdPop{ 0%{ opacity:0; transform:scale(.92); } 60%{ transform:scale(1.03); } 100%{ opacity:1; transform:scale(1); } }
 /* v2.26.1 (the owner, 20 Dec 2026 — the D7F7U4 investigation):
@@ -2023,13 +2014,12 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
 #impRail .chat-row input{ min-width:0; }
 #impRoundArea.imp-guessing > :is(#impCategoryLine, #impTopic), #impRoundArea.imp-guessing > #impGrid{ display:none; }
 .imp-notice{ font-weight:600; color:var(--ink); }
-.imp-steal-suspense{ display:inline-block; white-space:pre; font-weight:700; animation:sdPulse 1s ease-in-out infinite; }
 /* ── Reduced motion: clean cuts, the model unchanged ── */
 @media (prefers-reduced-motion: reduce){
   .stage-enter, .mp-list li.row-pop, .mp-list li.row-crown .player-line,
   .title-line.bdg *, .recap-row.bdg-on::before, .recap-row.bdg-on::after, .cd-num.slam,
   .lg-chip.settle, .lg-chip.shake, .leaderboard tr.winner-row td, .winner-banner.burst,
-  .imp-phase-in, .imp-steal-suspense, .sd-announce.pop .sd-announce-content, .sd-rail.pulse-once .sd-rail-strip{ animation:none !important; }
+  .imp-phase-in, .sd-announce.pop .sd-announce-content, .sd-rail.pulse-once .sd-rail-strip{ animation:none !important; }
   .sd-sheet, .sd-travelling, .stage-leave, .sd-announce.flying .sd-announce-content{ transition:none !important; }
   /* v2.26.0: the live pulse stands still but lit (the marker
      without the motion), and the round panel does not breathe. */
@@ -2613,6 +2603,7 @@ body.game-page .rb-w.paddle{ bottom:6px; z-index:0; border-width:2px; background
    The clock readout is pixel type at display size — the
    glanceable version of the same grace clock the recite
    panel's ring already draws. */
+body.game-page .wait-clock[hidden]{ display:none; }
 body.game-page .wait-clock{ display:flex; align-items:baseline; gap:14px; margin:8px 0 2px; min-height:44px; }
 body.game-page .wait-clock-label{ font-weight:700; color:var(--ink-mid); white-space:nowrap; }
 body.game-page .wait-clock-num{ font-family:var(--font-pixel); font-size:1.9rem; line-height:1.2; color:var(--ink); }

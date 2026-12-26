@@ -5,7 +5,7 @@
 // tests/timer.mjs looks at it on real screens.
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x === undefined ? "" : " " + JSON.stringify(x))); } };
-const js = read("timer.js"), css = read("timer.css"), app = read("app-common.js"), imp = read("impostor.html"), cine = read("impostor-cine.js");
+const js = read("timer.js"), css = read("timer.css"), app = read("app-common.js"), fv = read("fast-victorious.html"), st = read("stamp.html"), imp = read("impostor.html"), cine = read("impostor-cine.js");
 
 // ── a page and a clock of our own ──
 function world(o = {}){
@@ -30,7 +30,7 @@ function world(o = {}){
   const loud = a.log.map(x => Math.ceil((a.t0 + 90000 - x[0]) / 1000) + x[1]); check("silent before 30; two knocks there; one tock a second in the last ten, higher in the last three", !a.log.some(x => a.t0 + 90000 - x[0] > 30000) && loud.slice(0, 2).join() === "30stTock,30stTockHi" && [10, 9, 8, 7, 6, 5, 4].every(s => loud.includes(s + "stTock")) && [3, 2, 1].every(s => loud.includes(s + "stTockHi")), loud);
   check("a screen reader hears the start, 30 and 10, not every second", a.said.join() === "tm.left:90,tm.left:30,tm.left:10", a.said);
   a.w.TPTimer.over({}); check("at zero it says so", a.box().className.includes("up") && a.said[a.said.length - 1] === "sd.cnTime" && a.log[a.log.length - 1][1] === "stTime", a.said); a.run(a.now() + 2500); check("and goes", a.box().hidden); }
-{ const a = world(); a.play(20000); a.w.TPTimer.over({ text: "All votes are in!" }); check("everybody early: a tick and the word, a good sound, then gone", a.box().className.includes("in") && a.said.includes("All votes are in!") && a.log[a.log.length - 1][1] === "ready"); a.run(a.now() + 900); check("it can be read for a while", !a.box().hidden); a.run(a.now() + 1200); check("then it is gone", a.box().hidden && !a.w.TPTimer.on()); }
+{ const a = world(); a.play(20000, { early: "All votes are in!" }); a.w.TPTimer.over(); check("everybody early: a tick and the word, a good sound, then gone", a.box().className.includes("in") && a.said.includes("All votes are in!") && a.log[a.log.length - 1][1] === "ready"); a.run(a.now() + 900); check("it can be read for a while", !a.box().hidden); a.run(a.now() + 1200); check("then it is gone", a.box().hidden && !a.w.TPTimer.on()); }
 { const a = world(); a.play(85000, { film: true }); check("where a film has the last ten seconds, it makes no sound of its own then", !a.log.some(x => a.t0 + 90000 - x[0] <= 10000), a.log); a.play(4900, { film: true }); a.w.TPTimer.over({}); check("and leaves zero to the film", a.box().hidden); }
 { const a = world(); a.play(89000, { mine: false }); check("who is done, or watches, hears nothing", !a.log.length, a.log); }
 { const a = world(); a.show(); a.run(a.now() + 1000); a.w.TPTimer.stop(); a.run(a.now() + 5000); check("a room left: gone at once, for good", a.box().hidden && !a.log.length); }
@@ -47,10 +47,25 @@ check("only transform and opacity run by themselves", [...bare.matchAll(/@keyfra
 check("less movement stops all of it", /prefers-reduced-motion: reduce\)\{ \.tt \*, \.tt\{ animation:none !important; transition:none !important/.test(bare));
 check("every figure has the same room, so the clock doesn't twitch", /\.tt-num b\{[^}]*width:\.54em/.test(bare));
 check("it knows no role", !/impostor(?!-count\.js)|role(?!=)|reveal|partners/i.test(js.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").replace(/setAttribute\("role", "status"\)/, "")));
-["tm.left", "tm.in", "imp.allVoted"].forEach(k => check(k + " in both languages", new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]+"').test(app)));
+["tm.left", "tm.in", "imp.allVoted", "imp.allClues", "imp.timeToVote", "imp.guessIn", "imp.nightOver", "sd.firstHome"].forEach(k => check(k + " in both languages", new RegExp('"' + k.replace(".", "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]+"').test(app)));
 
 // ── who uses it ──
 check("Impostor loads it, before its film", /timer\.css\?v=/.test(imp) && imp.indexOf('src="timer.js?v=') > 0 && imp.indexOf('src="timer.js?v=') < imp.indexOf('src="impostor-count.js?v='));
-check("Impostor's vote uses it, and has no small seconds of its own", /vote: \{ ends: imp\.voteEndsAt, total: IMP_VOTE_MS, film: true \}/.test(imp) && !/impVoteClock/.test(imp));
-check("a moment that ends closes it, a room left stops it", /was\.phase !== is\.phase\) TPTimer\.over\(/.test(cine) && /TPTimer\.stop\(\)/.test(cine));
+{ const a = world(); a.play(3000, { key: "a", early: "one" }); a.show({ key: "b" }); check("the next moment closes this one first", a.box().className.includes("in") && a.said.includes("one") && !a.w.TPTimer.on()); a.play(1700, { key: "b" }); check("then it has its own", a.w.TPTimer.on() === "b"); }
+{ const a = world(); a.play(3000); a.w.TPTimer.over(); a.play(3000); check("one that has closed stays closed, however often it is asked for", a.box().hidden && !a.w.TPTimer.on()); a.play(500, { ends: a.now() + 60000 }); check("the same moment in the next match opens again", a.w.TPTimer.on() === "a"); }
+{ const a = world(); a.play(10000); a.play(250, { ends: a.now() + 1200 }); check("an end that is suddenly a second away: everybody is done, no alarm", a.box().className.includes("in") && !a.log.some(x => /Tock|Time/.test(x[1])), a.log); }
+{ const a = world(); a.play(500, { intro: "sd.firstHome" }); check("it can open with words", a.box().className.includes("say") && a.num() !== "1:30"); a.play(2000, { intro: "sd.firstHome" }); check("and then the number", !a.box().className.includes("say") && a.num() === "1:28", a.num()); }
+{ const a = world(); a.play(89500, { slam: true }); a.w.TPTimer.over(); check("where the page has its own hit at zero, it ticks to the end and just goes", a.box().hidden && a.log.filter(x => /stTock/.test(x[1])).length >= 11 && !a.log.some(x => x[1] === "stTime")); }
+{ const a = world(); a.play(500, { room: true }); const h = a.doc.documentElement; a.w.TPTimer.over({ stay: true }); check("another timed moment follows: the page keeps the room", h.classList.contains("tt-room")); a.run(a.now() + 4000); check("none came: it takes it back", !h.classList.contains("tt-room")); }
+
+const plain = s => s.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, "").replace(/(^|[^:"'])\/\/[^\n]*/g, "$1"), pages = { "impostor.html": imp, "fast-victorious.html": fv, "stamp.html": st };
+Object.keys(pages).forEach(f => check(f + " loads it", /timer\.css\?v=/.test(pages[f]) && /src="timer\.js\?v=/.test(pages[f])));
+// every deadline a round has: a new one fails here until it has the clock too (startAt is the 3, 2, 1)
+const KNOWN = { "impostor.html": ["nightEndsAt", "turnEndsAt", "debateEndsAt", "voteEndsAt", "stealEndsAt"], "fast-victorious.html": ["graceEndsAt"], "stamp.html": ["endsAt"] };
+Object.keys(KNOWN).forEach(f => { const s = plain(pages[f]), found = [...new Set([...s.matchAll(/\b([a-z]*[eE]ndsAt)\b/g)].map(m => m[1]))].filter(k => !/^(recap|beat)EndsAt$/.test(k) /* how long a scene of the results stays, on this page alone */), at = s.indexOf({ "impostor.html": "function impTimer(", "fast-victorious.html": "function fvTimer(", "stamp.html": "function stRenderClock(" }[f]), body = s.slice(at, s.indexOf("\n}", at));
+  check(f + ": each of its deadlines is known here", found.every(k => KNOWN[f].includes(k)), found); check(f + ": and has the big clock", at > 0 && /TPTimer\.show\(/.test(body) && (f === "stamp.html" ? /ends: ends/.test(body) : KNOWN[f].every(k => body.includes(k)))); });
+check("Stamp's clock is given the round's deadline, in a room and alone", /stRenderClock\(\[[^\]]*\]\.join\(":"\), ends, mpNowEst/.test(st) && /ends = room\.stampRound\.endsAt/.test(st) && /stRenderClock\("solo:" \+ stSolo\.endsAt, stSolo\.endsAt, Date\.now/.test(st));
+check("nobody's time left is a small number in the text any more", !/impClueClock|impNightClock|impDebateTimer|impStealClock|impVoteClock/.test(imp) && !/graceLine|graceRing|waitingClock/.test(fv) && !/"st\.timeLeft"|"sd\.graceLeft"|"imp\.clueClock"/.test(app + st + fv + imp));
+check("nor does anything else tick or glow for the last ten", !/sfx\("warn"\)/.test(plain(fv) + plain(cine)) && !/edge\("hot"\)/.test(plain(fv)) && !/sf-last/.test(read("stamp-film.js") + read("stamp-film.css")));
+check("a moment that ends closes it, a room left stops it", /was\.phase !== is\.phase \|\|[^\n]*TPTimer\.over\(/.test(cine) && /TPTimer\.stop\(\)/.test(cine) && /TPTimer\.stop\(\)/.test(fv) && /TPTimer\.stop\(\)/.test(st));
 console.log((fail ? "FAILED" : "OK") + " check-v2-timer: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

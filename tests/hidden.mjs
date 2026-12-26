@@ -56,6 +56,7 @@ const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel),
   const info = await p.evaluate(W => ({ title: document.title, tall: document.documentElement.scrollHeight, y: Math.round(scrollY),
     words: [...document.querySelectorAll(W)].filter(e => e.checkVisibility() && e.getClientRects().length).map(e => { const t = e.querySelector(".imp-same > :not([aria-hidden])") || e, c = getComputedStyle(t), q = document.createRange(); q.selectNodeContents(t); const r = e.getBoundingClientRect();
       return { sel: e.id || e.className, look: [c.fontSize, c.fontWeight, c.color, c.backgroundColor, e.closest(".cine") ? "" : Math.round(r.height)].join(" "), lines: new Set([...q.getClientRects()].map(x => Math.round(x.top / 6))).size, text: t.textContent.trim() }; }) }), WORDS);
+  await p.evaluate(() => document.getAnimations().forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e){} }));   // what a script moves (the big clock's bar) stands still too: a few hundredths of a second are no difference
   const seen = await p.screenshot({ encoding: "base64" });
   await p.evaluate(W => { const s = document.createElement("style"); s.id = "hidBlank"; s.textContent = W.split(", ").map(x => x + "," + x + " *").join() + "{ color:transparent !important; text-shadow:none !important; }"; document.head.appendChild(s); }, WORDS);
   const blank = await p.screenshot({ encoding: "base64" }); await p.evaluate(() => document.getElementById("hidBlank").remove());

@@ -23,7 +23,7 @@ check("reduced motion stills all of it", /prefers-reduced-motion: reduce\)\{\s*\
 check("the next verse is live under the sealed one", /stFilm\("sealed"[^\n]*\n\s*stCompleteVerse\(\);/.test(fn("stStampWord")));
 check("leaving a round clears it", /stage === "pregame"\) stFilm\("clear"\)/.test(fn("stFilmStage")) && /stFilmStage\(d\.stage\)/.test(st));
 check("time is called once, then the score", /stPlay\.over\) return;/.test(fn("stSoloTimeUp")) && /stSoloEndRound\(\)/.test(fn("stSoloTimeUp")) && /stSoloTimeUp\(\)/.test(fn("stSoloClockTick")));
-check("the last ten seconds are only for someone still stamping", /!stPlay\.finished && secs <= 10/.test(fn("stRenderClock")));
+check("the last ten seconds are only for someone still stamping", /calm: !!stPlay && !done, mine: !done/.test(fn("stRenderClock")));
 { // v2.315.0: played with the sums still on their way, then there
   const f = st.slice(st.indexOf("function stRecapBannerHeld(room){")), src = f.slice(0, f.indexOf("\n}") + 2);
   const held = new Function("stRecapData", "stRecap", "RRG", "mpServerNow", src + "\nreturn stRecapBannerHeld;")(() => ({ groups: [{ place: 1 }] }), {}, { podiumAt: () => ({ 1: 3000 }), recapMs: 9000 }, () => 100000);

@@ -14,7 +14,7 @@
 (function(){
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
-var layer = null, lastSec = 0;
+var layer = null;
 function calm(){ try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
 function sound(name, o){ try { if (window.TPSfx) window.TPSfx.play(name, o); } catch(e){} }
 function make(cls, parent, text){
@@ -29,7 +29,7 @@ function L(){
   if (layer) return layer;
   layer = make("sf-layer", document.body);
   layer.setAttribute("aria-hidden", "true");
-  make("sf-bar sf-top", layer); make("sf-bar sf-bottom", layer); make("sf-edge", document.body).setAttribute("aria-hidden", "true");
+  make("sf-bar sf-top", layer); make("sf-bar sf-bottom", layer);
   return layer;
 }
 function again(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -134,17 +134,8 @@ window.StampFilm = {
     setTimeout(function(){ if (!calm()) flecks(r.left + r.width / 2, r.top + r.height / 2, 12, 150); if (last) shake(document.getElementById("testPanel")); }, LANDS);
     gone(g, ms);
   },
-  /* the last ten seconds: once a second; 0 puts everything back */
-  last: function(sec){
-    if (sec === lastSec) return;
-    lastSec = sec;
-    document.body.classList.toggle("sf-last", sec > 0);
-    if (!sec) return;
-    sound("stTock", { hi: sec <= 3 });
-    if (!calm()) again(document.getElementById("stClock"), "sf-beat");
-  },
+  /* time is called; the last ten seconds before it belong to the clock at the top (timer.js) */
   over: function(text, sealedAll){
-    this.last(0);
     document.body.classList.add("sf-wide");
     setTimeout(function(){ document.body.classList.remove("sf-wide"); }, 1250);
     slam(text, { hold: 950, sound: sealedAll ? "win" : "stTime", shake: document.getElementById("testPanel") });
@@ -192,7 +183,6 @@ window.StampFilm = {
   },
   /* leaving a round by any door: nothing of it may stay on screen */
   clear: function(){
-    this.last(0);
     document.body.classList.remove("sf-wide");
     if (layer) Array.prototype.slice.call(layer.querySelectorAll(".sf-ghost, .sf-call, .sf-pts")).forEach(function(n){ n.parentNode.removeChild(n); });
   }
