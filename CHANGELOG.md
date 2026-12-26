@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.414.0] — 2026-12-26 AEDT — "10 in a row!" now really comes in Fast & Victorious
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner's standing rule that clear faults are fixed, found while the verse in Stamp the Word was made to stand still. **Files:** fast-victorious.html, app.css, live.css, tests/check-v24140.js (new), tests/still.mjs. No Firebase change.
+
+- **From 10 right words on, "10 in a row!" stands beside the counts**, one more with each word, until a wrong one. It has its place there from the start, so the box you type in doesn't move.
+- **Sounds:** each right word is a note higher than the last, with a chime at 5, 10 and 20 in a row.
+- **In a room** the others see a flame on your car and "12 in a row" under your name. In teams nobody is singled out, as before.
+- **It had never worked.** It was written in v2.25.0 (20 Dec 2026), its sounds in v2.50.0, and both waited for a mark that nothing in the page gives. The old check only looked whether the lines were there. The new one plays every verse in every translation, word by word.
+- **The flame** and the other signs on a car in the upper lane stood on the player's name. They stand beside the driver now.
+- **On the smallest phones** the three counts fit beside each other.
+
 ## 🚀 [2.413.0] — 2026-12-26 AEDT — Achievements earned without a connection still count
 
 - **Asked by:** the owner, 26 Dec 2026: "Stress test those single player bots. As

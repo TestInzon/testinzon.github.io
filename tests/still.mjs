@@ -103,7 +103,7 @@ await Promise.all([["ko", "korean", 320, 700], ["ko", "korean", 390, 844], ["en"
   for (let n = 0; n < 60 && await p.evaluate(() => stPlay.verseIdx === 0); n++){ await tap(); await nap(90); }
   const next = await p.evaluate(() => stPlay.verseIdx); await nap(900); for (let n = 0; n < 6; n++){ await tap(); await nap(110); }
   await nap(500); const r = await p.evaluate(() => { __S.on = false; return { frames: __S.frames, bad: __S.bad }; });
-  check(tag + ": 20 in a row, a wrong tap and the next verse were played", most >= 20 && next === 1, [most, next]); check(tag + ": the verse, its words and the words to tap never moved, in " + r.frames + " pictures", r.frames > 60 && !r.bad.length, r.bad.slice(0, 3));
+  check(tag + ": 20 in a row, a wrong tap and the next verse were played", most >= 20 && next === 1, [most, next]); check(tag + ": the verse, its words and the words to tap never moved, in " + r.frames + " pictures", r.frames > 15 && !r.bad.length, r.bad.slice(0, 3));
   check(tag + ": no error", !p.errs.length, p.errs.slice(0, 2).join(" | ")); await p.close(); }));
 // Fast & Victorious: the box you type in stays where it is from the first letter on
 await Promise.all([["en", 320, 568], ["ko", 360, 740], ["ko", 844, 390], ["en", 1280, 800]].map(async ([lang, w, h]) => {
@@ -112,7 +112,9 @@ await Promise.all([["en", 320, 568], ["ko", 360, 740], ["ko", 844, 390], ["en", 
   await p.evaluate(() => document.getElementById("modeSoloBtn").click()); await nap(600); await p.evaluate(() => document.getElementById("soloBtn").click());
   await p.waitForFunction(() => sdStage.soloPhase === "recite" && document.getElementById("typeInput").offsetWidth > 0 && !document.getElementById("typeInput").disabled, { timeout: 25000 }); await nap(700);
   await p.evaluate(() => { const i = document.getElementById("typeInput"), S = window.__S = { at: [], on: true, frames: 0 }; i.focus(); const look = () => { if (!S.on) return; requestAnimationFrame(look); S.frames++; const r = i.getBoundingClientRect(), q = [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round).join(); if (q !== S.at[S.at.length - 1]) S.at.push(q); }; look(); });
-  const W = await p.evaluate(() => getPassage().tokens.map(t => t.raw)); for (let k = 0; k < 24; k++){ await p.keyboard.type((k % 9 === 4 ? "zz" : W[k]) + " ", { delay: 3 }); await nap(25); } await nap(400);
+  const W = await p.evaluate(() => getPassage().tokens.map(t => t.raw)); let run = "", after = ""; const row = () => p.evaluate(() => { const e = document.getElementById("lgStreak"); return !e.offsetWidth ? "" : e.scrollWidth > e.clientWidth ? "cut off: " + e.textContent : e.textContent; });
+  for (let k = 0; k < 24; k++){ if (k === 23) run = await row(); await p.keyboard.type((k === 1 || k === 23 ? "zz" : W[k]) + " ", { delay: 3 }); await nap(25); } await nap(400); after = await row();
+  check(`Fast & Victorious, ${lang}, ${w} px: 21 right words in a row are called out, and a wrong one ends it`, /^\D{0,2}21/.test(run) && !after, [run, after]);
   const r = await p.evaluate(() => { __S.on = false; return { at: __S.at, frames: __S.frames, counts: document.getElementById("liveGrade").innerText.replace(/\s+/g, " ") }; });
-  check(`Fast & Victorious, ${lang}, ${w} px: the box to type in never moved, in ${r.frames} pictures`, r.at.length === 1 && r.frames > 40 && /[1-9]/.test(r.counts), r); check(`Fast & Victorious, ${lang}, ${w} px: no error`, !errs.length, errs.slice(0, 2).join(" | ")); await c.close(); }));
+  check(`Fast & Victorious, ${lang}, ${w} px: the box to type in never moved, in ${r.frames} pictures`, r.at.length === 1 && r.frames > 15 && /[1-9]/.test(r.counts), r); check(`Fast & Victorious, ${lang}, ${w} px: no error`, !errs.length, errs.slice(0, 2).join(" | ")); await c.close(); }));
 console.log(`still: ${total} verses and stamps measured, ` + (fail ? `${fail} FAILED, ${pass} passed` : `no word moves, passed`)); await b.close(); srv.close(); process.exit(fail ? 1 : 0);

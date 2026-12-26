@@ -94,6 +94,7 @@ body.game-page .racebar.rb-slim .rb-marker.is-me{ z-index:3; }
 body.game-page .racebar.rb-slim .rb-marker.is-me .rb-av{ border-color:#FFC21A; }
 body.game-page .racebar.rb-slim .rb-name{ display:none; }
 body.game-page .racebar.rb-slim .rb-say{ top:1px; }
+body.game-page .racebar:not(.rb-slim) .rb-marker.lane-a .rb-say{ top:0; left:38px; }   /* v2.414.0: beside the driver; above him it lay on the name, which stands over the car in this lane */
 body.game-page .racebar.rb-slim .rb-say[data-k="hot"]{ display:none; }
 body.game-page .racebar.rb-slim .rb-finish{ border-radius:0; right:auto; left:0; }
 
