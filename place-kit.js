@@ -17,11 +17,11 @@ export async function file(name) {   // a browser that can't open squeezed files
     faces(c) { const h = two(c * 3), idx = new Uint32Array(c * 3); for (let i = 0, top = 0; i < idx.length; i++) { idx[i] = top - h[i]; if (!h[i]) top++; } return idx; } };
 }
 export const picture = (n, o = {}) => new Promise((ok, no) => new THREE.TextureLoader().load(where(n), t => { t.colorSpace = THREE.SRGBColorSpace; Object.assign(t, { anisotropy: 4 }, o); ok(t); }, undefined, no));
-/* o.tint: the whole thing a little lighter or warmer; o.lift under 1: shade grows lighter, light stays. o.least: how dark the darkest corner may be (0 to 1). o.warm: the room's own light in what shines (inside), else the sky's */
+/* o.tint: the whole thing a little lighter or warmer; o.lift under 1: shade grows lighter, light stays. o.least: how dark the darkest corner may be (0 to 1). o.warm: the room's own light in what shines (inside), else the sky's. o.fog: the scene's own haze lies over it too */
 export function bakedMaterial(o = {}) {
   const lift = o.lift ? ` diffuseColor.rgb = pow(diffuseColor.rgb, vec3(${o.lift.toFixed(3)}));` : '';
   const tint = (o.tint || [1, 1, 1]).map(v => v.toFixed(3)).join(', ');
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, ...(o.side ? { side: o.side } : {}) });
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: !!o.fog, ...(o.side ? { side: o.side } : {}) });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float shine; varying float vSh; varying vec3 vN, vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSh = shine; vN = normalize(mat3(modelMatrix) * normal); vW = (modelMatrix * vec4(position, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSh; varying vec3 vN, vW;').replace('#include <color_fragment>', `diffuseColor.rgb = vColor.rgb * vColor.rgb * vec3(${tint});${lift}
@@ -32,7 +32,7 @@ export function bakedMaterial(o = {}) {
 }
 /* a flat wall or floor whose light is a picture, brightened the same way as baked() does it */
 export function lit(map, o = {}) {
-  const m = new THREE.MeshBasicMaterial({ map, side: o.side || THREE.FrontSide, fog: false }), tint = (o.tint || [1, 1, 1]).map(v => v.toFixed(3)).join(', '), lift = (o.lift || 1).toFixed(3);
+  const m = new THREE.MeshBasicMaterial({ map, side: o.side || THREE.FrontSide, fog: !!o.fog }), tint = (o.tint || [1, 1, 1]).map(v => v.toFixed(3)).join(', '), lift = (o.lift || 1).toFixed(3);
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb * vec3(${tint}), vec3(${lift}));`); }; m.customProgramCacheKey = () => 'lit' + tint + lift; return m;
 }
 export async function baked(name, o = {}) {
@@ -62,6 +62,7 @@ export function leafTree(o) {
     const o6 = k * 6, V = k * 4; I[o6] = V; I[o6 + 1] = V + 1; I[o6 + 2] = V + 2; I[o6 + 3] = V; I[o6 + 4] = V + 2; I[o6 + 5] = V + 3; k++;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('col', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I.subarray(0, k * 6), 1));
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: { value: 0 }, k: { value: 1 } }, vertexShader: 'attribute vec4 col; uniform float t; varying vec3 c; void main(){ c = col.rgb * col.rgb; vec3 p = position; float w = sin(t * 1.9 + p.x * 1.3 + p.y + col.a * 3.) ; p += vec3(.020, .010, .012) * w * (.4 + col.a); vec4 q = vec4(p, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\ngl_Position = projectionMatrix * modelViewMatrix * q; }', fragmentShader: 'uniform float k; varying vec3 c; void main(){ gl_FragColor = vec4(c * k, 1.);\n#include <colorspace_fragment>\n}' });
-  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.tick = t => { m.uniforms.t.value = t; }; return mesh;
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: { value: 0 }, k: { value: 1 }, mist: { value: new THREE.Vector3(1, 1, 1) }, mz: { value: new THREE.Vector2(1e6, 2e6) } }, vertexShader: 'attribute vec4 col; uniform float t; uniform vec2 mz; varying float mk; varying vec3 c; void main(){ c = col.rgb * col.rgb; vec3 p = position; float w = sin(t * 1.9 + p.x * 1.3 + p.y + col.a * 3.) ; p += vec3(.020, .010, .012) * w * (.4 + col.a); vec4 q = vec4(p, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nq = modelViewMatrix * q; mk = smoothstep(mz.x, mz.y, -q.z); gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform float k; uniform vec3 mist; varying float mk; varying vec3 c; void main(){ gl_FragColor = vec4(mix(c * k, mist, mk), 1.);\n#include <colorspace_fragment>\n}' });
+  /* haze(colour, begins, ends): the same as THREE.Fog lays over the rest */
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.tick = t => { m.uniforms.t.value = t; }; mesh.haze = (col, a, b) => { const q = new THREE.Color(col); m.uniforms.mist.value.set(q.r, q.g, q.b); m.uniforms.mz.value.set(a, b); }; return mesh;
 }

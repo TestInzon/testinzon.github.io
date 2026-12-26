@@ -16,7 +16,7 @@ globalThis.fetch = async u => { const f = String(u).split("?")[0]; asked.add(f.s
   const TL = T.TextureLoader.prototype, was = TL.load; TL.load = function(u, ...a){ asked.add(String(u).split("?")[0].split("/places3d/")[1]); return was.call(this, u, ...a); };
 
   // 1. The hands, the bellies, the arms
-  const gl = { shadowMap: {}, info: {}, setPixelRatio(){}, setSize(){}, render(){}, getContext: quiet, dispose(){} }, F = await M.make({ people: [{ id: "a", name: "A", avatarId: "dolphin", me: true }, { id: "b", name: "B", avatarId: "wombat" }, { id: "c", name: "C", avatarId: "turtle" }], character: C3.loadCharacter, gl, font: "x", rest: () => Promise.resolve() }), v = new T.Vector3(), w = new T.Vector3(), got = {};
+  const gl = { shadowMap: {}, info: {}, setPixelRatio(){}, setSize(){}, render(){}, getContext: quiet, dispose(){}, getDrawingBufferSize(v){ return v.set(64, 32); }, setRenderTarget(){}, clear(){} }, F = await M.make({ people: [{ id: "a", name: "A", avatarId: "dolphin", me: true }, { id: "b", name: "B", avatarId: "wombat" }, { id: "c", name: "C", avatarId: "turtle" }], character: C3.loadCharacter, gl, font: "x", rest: () => Promise.resolve() }), v = new T.Vector3(), w = new T.Vector3(), got = {};
   const play = (f, from, to) => { for (let e = from; e <= to; e += 40) F[f](e); }, D = M.EDGE, each = f => F.actors().forEach(f), list = {};
   const names = a => a.of || (a.of = (() => { const G = a.c.mesh.geometry.attributes, N = a.c.skeleton.bones.map(b => b.name); return Array.from({ length: G.position.count }, (_, i) => { let q = 0; for (let j = 1; j < 4; j++) if (G.skinWeight.getComponent(i, j) > G.skinWeight.getComponent(i, q)) q = j; return N[G.skinIndex.getComponent(i, q)]; }); })());
   const measure = (a, when, sides) => { const g = a.c.grips, r = got[a.c.id] = got[a.c.id] || { far: 0, deep: 9, long: 0, belly: -9, let: "" }, n = names(a), inv = {}; a.g.updateMatrixWorld(true);
@@ -38,6 +38,16 @@ globalThis.fetch = async u => { const f = String(u).split("?")[0]; asked.add(f.s
   check("land all the way to the horizon", size.x > 3500 && size.z > 3500, size); check("the Mountain is the highest thing near, and as high as the hall stands", Math.abs(W.riverAt(0)[1] - W.H) < 1 && W.H > 100, [W.riverAt(0), W.H]);
   let fallen = 0; for (let s = 1; s < 390; s++) if (W.riverAt(s)[1] > W.riverAt(s - 1)[1] + .02) fallen++; check("the river never runs uphill", fallen === 0, fallen); check("and ends in the lake", Math.abs(W.riverAt(395)[1] - W.LAKE) < .3, W.riverAt(395));
   check("twelve fruits, twelve colours, the same as before", top.FRUITS.length === 12 && new Set(top.FRUITS).size === 12 && top.FRUITS.every(f => read("mountain3d.js").includes(f)));
+
+  // 2b. Depth (the owner, 26 Dec 2026: "introduce blur, fog, and shadows to create depth"): what has to be read or followed is always sharp, and a slow device gives things up in the right order
+  { const cine = read("stamp-cine3d.js"), hallJs = read("stamp-hall.js"), topJs = read("mountain-top.js");
+    check("every shot says what stays sharp", (cine.match(/\bsee\(/g) || []).length >= 8 && !/gl\.render\(/.test(cine));
+    let soft = ""; for (let e = M.T.desk + 50; e < M.T.count; e += 150) F.draw(e), F.actors().filter(a => a.s.row === 0).forEach(a => { const d = Math.abs(F.cam.position.z - a.s.z), k = F.look(); if (d + .4 > k.to || d - 1.6 < k.from) soft = e + " " + a.c.id; });
+    for (let e = M.T.count; e < M.T.end; e += 200) F.draw(e), F.actors().forEach(a => { const d = Math.abs(F.cam.position.z - a.s.z), k = F.look(); if (d + .4 > k.to || d - 1.6 < k.from) soft = e + " " + a.c.id; }); for (let e = 0; e < 6000; e += 200) F.finale(e), F.actors().filter(a => a.s.row === 0 || e > 2000).forEach(a => { const d = Math.abs(F.cam.position.z - a.s.z), k = F.look(); if (d + .4 > k.to || d - 1.6 < k.from) soft = "ending " + e + " " + a.c.id; });
+    check("faces, names and papers of a shot are always sharp", !soft, soft);
+    globalThis.window = globalThis.window || globalThis; const pool = window.TPGL; window.TPGL = pool || { size(){}, free(){} }; const gave = []; for (let i = 0; i < 9 && F.lighter(); i++) gave.push([F.blurs(), gl.shadowMap.enabled]); check("a slow device gives up the blur first and the shadows last", gave.length >= 2 && gave[0][0] === false && gave[0][1] === true && gave[gave.length - 1][1] === false && gave.slice(0, -1).every(g => g[1]), gave);
+    check("a soft dark spot where desks and the tree meet the ground, on every device", /const under = many/.test(hallJs) && /const shade = new THREE\.Mesh/.test(topJs) && !/if \(!lite\)[^\n]*const under/.test(hallJs));
+    check("the hall's banners and the flags outside are light blue", !/#b3231b|#e8372a/.test(hallJs + topJs) && /#a5dcfb/.test(hallJs) && /LIGHTBLUE = '#6cc4f4'/.test(topJs)); }
 
   // 3. What a device fetches
   const dir = path.join(root, "places3d/mountain"), all = fs.readdirSync(dir), used = new Set(), kb = o => M.places(o).reduce((s, u) => { const f = path.basename(u.split("?")[0]); used.add(f); return s + (all.includes(f) ? fs.statSync(path.join(dir, f)).size : 1e9); }, 0) / 1024;

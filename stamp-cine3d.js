@@ -9,7 +9,9 @@
    film began. All screens show the same moment, a slow one only shows fewer. */
 import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft, clearOf } from './podium3d-kit.js?v=2';
 import { petals, puffs, cloudTex } from './mountain3d.js';
-import { world, riverAt, H, LAKE } from './mountain-world.js';
+import { glide } from './flight-path.js';
+import { lens } from './lens.js';
+import { world, H, LAKE } from './mountain-world.js';
 import { where } from './place-kit.js';
 import { top as summit, LIFE, HALL } from './mountain-top.js';
 import { hall, desks, numbers, bigStamp, medal, DESK, ROOM, HELD, PAPER } from './stamp-hall.js';
@@ -68,23 +70,21 @@ export function places({ lite, hand, tall }) {
 }
 export async function make(o) {
   const lite = !!o.lite;
-  const gl = o.gl || window.TPGL.renderer('hall' + (lite ? 0 : 1) + (o.keep ? 'k' : ''), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep })), canvas = gl.domElement;
+  const gl = o.gl || window.TPGL.renderer('hall' + (lite ? 0 : 1) + (o.keep ? 'k' : ''), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite && !o.hand, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep })), canvas = gl.domElement;
+  /* on a phone the lens (lens.js) smooths the edges, so the screen needn't do it a second time */
   let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2), Wd = 1, Ht = 1, asp = 1.6, dead = false; const cam = new THREE.PerspectiveCamera(45, 1, 0.3, 3200);
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
-  const rest = o.rest || (() => Promise.resolve());
+  const rest = o.rest || (() => Promise.resolve()), glass = lens(gl); glass.off = lite; let look = null;
 
   /* ---------- outside ---------- */
-  let out = null, mt = null, way = null;
+  let out = null, mt = null;
   async function buildOut() {
     const w = await world({ lite, hand: !!o.hand }); await rest(); const s = await summit({ lite, hand: !!o.hand }); await rest(); if (dead) return;
-    /* up the river: the lens follows its bends, a little straighter than they are, always above the next fall */
-    const N = 44, P = []; for (let i = 0; i <= N; i++) { const q = lerp(172, 15, i / N), n = [0, 0, 0]; let hi = -99; for (let k = -9; k <= 9; k++) { const p = riverAt(q + k * 1.6); n[0] += p[0] / 19; n[2] += p[2] / 19; } for (let k = -4; k <= 14; k++) hi = Math.max(hi, riverAt(q - k)[1]); P.push([n[0], hi, n[2]]); }
-    way = P.map((p, i) => { let y = 0, t = 0; for (let k = -4; k <= 4; k++) { const v = P[clamp(i + k, 0, N)][1], g = 5 - Math.abs(k); y += v * g; t += g; } return new THREE.Vector3(p[0], Math.max(y / t, p[1] - 1.2) + 8.6, p[2]); });
     const T = cloudTex(), mist = [], sea = []; for (const f of w.falls) for (let k = 0; k < (lite ? 2 : 4); k++) mist.push([f[0] + (rnd(k + f[1]) - .5) * f[4] * 1.6, f[1] + 1 + rnd(k + f[2]) * f[3] * .22, f[2] + 1 + rnd(k + 5) * 1.5, 5 + f[3] * .5, 2.4 + f[3] * .28, .34, 0, 0]);
     for (let i = 0; i < (lite ? 5 : 12); i++) sea.push([(rnd(i + .2) - .5) * 330, 58 + rnd(i + .4) * 46, 70 + rnd(i + .6) * 60, 60 + rnd(i) * 50, 9 + rnd(i + .7) * 9, .34, 0, .5]);
     const fog = puffs(mist.concat(sea), T); fog.renderOrder = 3; const pet = petals(lite ? 50 : 150, 26, .16); s.group.position.y = H;
     const S = new THREE.Scene(), sun = new THREE.DirectionalLight('#fff0cf', 2.4); sun.position.set(46, 60, 58); S.add(w.group, s.group, fog, pet, new THREE.HemisphereLight('#e3f3ff', '#c6dcc8', 2.2), sun);
-    mt = { w, tick(t, q) { w.tick(t, q); s.tick(t); s.doors(q.doors || 0); fog.tick(t); pet.tick(t, q.eye); }, twin(cam) { s.group.visible = fog.visible = pet.visible = false; w.mirror(gl, S, cam); s.group.visible = fog.visible = pet.visible = true; }, dispose() { w.dispose(); } }; out = S;
+    mt = { w, tick(t, q) { w.tick(t, q); s.tick(t); s.doors(q.doors || 0); fog.tick(t); pet.tick(t, q.eye); }, twin(cam, k) { if (!k) return w.still(); s.group.visible = fog.visible = pet.visible = false; w.mirror(gl, S, cam, k); s.group.visible = fog.visible = pet.visible = true; }, dispose() { w.dispose(); } }; out = S;
   }
 
   /* ---------- inside ---------- */
@@ -114,7 +114,8 @@ export async function make(o) {
      one looks over at the next desk, one drops a pencil, one prays, one thinks,
      one can't sit still. Classmates first: a player's own character is only
      given one of these when nobody else sits in front */
-  function roles() {
+  let deep = 3;   // how far behind the front row the last one sits
+  function roles() { deep = Math.max(...actors.map(a => -a.s.z));
     const front = actors.filter(a => a.s.row === 0), byCol = front.slice().sort((a, b) => a.s.col - b.s.col); mine = actors[0];
     const pick = (from, not) => from.find(a => !not.includes(a) && !a.s.name) || from.find(a => !not.includes(a) && !a.s.me) || null, near = byCol.filter(a => Math.abs(a.s.col - mine.s.col) === 1), row2 = actors.filter(a => a.s.row > 0);
     peek = pick(near, []); drop = pick(byCol, [peek, mine]) || pick(actors, [peek, mine]); pray = pick(row2, [drop]); think = pick(row2, [drop, pray]); glee = pick(row2, [drop, pray, think]);
@@ -160,21 +161,22 @@ export async function make(o) {
   /* ---------- the camera ---------- */
   const fov = f => { if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } };
   function outside(e) {
-    if (e < T.river) { // low over the lake, and there it stands, twice: above the water and in it
-      const k = e / T.river, u = ease(k); fov(tall ? 58 : 35); eye.set(lerp(-52, -14, k), LAKE + lerp(3.2, 30, u * u), lerp(tall ? 520 : 470, tall ? 420 : 362, easeOut(k))); L0.set(lerp(-6, 0, k), lerp(tall ? 46 : 52, tall ? 64 : 62, u), 0); cam.lookAt(L0); cam.rotation.z += .02 * (1 - u);
-      return;
-    }
-    if (e < T.tree) { // up the river, over one fall after the other
-      const k = seg(e, T.river, T.tree), u = k * .80 + .20 * ease(k); fov(tall ? 64 : 54); const p = along(u * .97), q = along(Math.min(1, u * .97 + .20)), f = ease((k - .55) / .45); eye.copy(p); eye.z += 5; L0.copy(q); L0.y -= lerp(9, 5, k); L0.lerp(V(-1.8, H + 5.2, 0), f * .92); cam.lookAt(L0); cam.rotation.z += .05 * Math.sin(k * 6.5) * (1 - f);
-      return;
-    }
-    const gy = H;
-    if (e < T.door) { // the tree of life beside the spring, its twelve fruits
-      const k = seg(e, T.tree, T.door), u = easeOut(k); fov(tall ? 60 : 42); const far = Math.max(12.6, 2 + 4.3 / (Math.tan(cam.fov * Math.PI / 360) * asp)); eye.set(LIFE.x + lerp(5.4, 1.6, u), gy + lerp(2.4, 4.4, u), LIFE.z + far + lerp(3.2, 0, u)); L0.set(LIFE.x + lerp(1.6, tall ? 0.1 : 1.1, u), gy + 4.95, LIFE.z); cam.lookAt(L0); return;
-    }
-    const k = seg(e, T.door, T.hall), u = k * k; fov(tall ? 56 : 46); eye.set(lerp(-0.5, 0, u), gy + lerp(4.8, 2.9, ease(k)), lerp(19.5, HALL.z + HALL.front + 1.0, u)); L0.set(0, gy + lerp(5.0, 2.9, ease(k)), HALL.z); cam.lookAt(L0);
+    const v = fly(e); eye.set(v[0], v[1], v[2]); L0.set(v[3], v[4], v[5]); fov(v[6]); cam.lookAt(L0);
+    /* the wide country stays sharp, haze gives it its depth; tree tops passing close by are soft. At the tree of life what lies behind it
+       softens, and then the sharpness goes over to the doors */
+    const at = ease(seg(e, 4700, 5700)); if (at <= 0) { see(18, 1e4, .24, true); return; }
+    const k = ease(seg(e, 6250, 6800)), d = Math.hypot(eye.x - LIFE.x, eye.y - H - 4.9, eye.z - LIFE.z), dd = eye.z - HALL.z - HALL.front; see(lerp(Math.max(4, d - 5.4), Math.max(1.5, dd * .5), k), lerp(d + 1.5, dd + 14, k), .24 * at, true);
   }
-  const along = k => { const x = clamp(k, 0, 1) * (way.length - 1), i = Math.min(way.length - 2, Math.floor(x)), g = n => way[clamp(n, 0, way.length - 1)], t = x - i, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), h = n => .5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t); return V(h('x'), h('y'), h('z')); };
+  const see = (from, to, open, near) => { look = look || {}; look.from = from; look.to = to; look.open = open; look.near = !!near; };
+  /* one flight, without a cut: low over the lake, where the Mountain stands twice, above the water and in it; up beside the falls,
+     over the white edge, a rest at the tree of life with its twelve fruits, and on through the doors */
+  let line = null, lineOf = 0;
+  function fly(e) {
+    if (!line || lineOf !== asp) { lineOf = asp; const f = tall ? 60 : 42, far = Math.max(12.6, 2 + 4.3 / (Math.tan(f * Math.PI / 360) * asp)), x = LIFE.x, z = LIFE.z, d = tall ? .55 : 1.1, w = tall ? 10 : 0;
+      line = glide([[0, -52, LAKE + 3.4, 430, -4, 50, 0, tall ? 56 : 38], [1300, -66, 7.5, 344, -1, 53, 20, tall ? 58 : 41], [T.river, -68, 26, 226, 0, 58, 42, 48 + w], [3500, -50, 54, 152, 0, 76, 40, 50 + w], [4300, -31, 101, 92, -2, 107, 24, 49 + w], [5000, -14, 135, 50 + far - 12.6, -5, 133, 10, 45 + w], [5650, x + 2.6, H + 5.6, z + far + 3, x + d, H + 5, z, f], [6300, x + 1.9, H + 4.4, z + far, x + d + .3, H + 4.9, z, f], [6800, -2.4, H + 3.7, 13, -2.6, H + 4.2, -4, f + 2], [T.hall, 0, H + 2.9, HALL.z + HALL.front + 1, 0, H + 3.4, -14, tall ? 56 : 46]],
+        { from: [-8, .6, -40, 0, 1, 0, 1], to: [0, 0, -18, 0, 0, 0, 0] }); }
+    return line(e);
+  }
   const fitH = w => w / (2 * Math.tan(cam.fov * Math.PI / 360) * asp);                 // how far away w fits across
   const last = { p: V(0, 0, 0), t: V(0, 0, 0) };
   function countView(k) { // the front row below, the stone and its number above; k: how far it has settled
@@ -185,13 +187,13 @@ export async function make(o) {
   }
   function inside(e) {
     if (e < T.desk) { // over all the desks, down the middle
-      const k = seg(e, T.hall, T.desk), u = easeOut(k); fov(tall ? 60 : 48); eye.set(lerp(3.4, 1.2, u), lerp(8.2, 4.3, u), lerp(17, 10.2, u)); L0.set(0, lerp(3.4, tall ? 4.6 : 2.4, u), -3.5); cam.lookAt(L0); return;
+      const k = seg(e, T.hall, T.desk), u = easeOut(k); fov(tall ? 60 : 48); eye.set(lerp(3.4, 1.2, u), lerp(8.2, 4.3, u), lerp(17, 10.2, u)); L0.set(0, lerp(3.4, tall ? 4.6 : 2.4, u), -3.5); cam.lookAt(L0); see(3, eye.z + deep + 1.5, .20); return;
     }
     if (e < T.count) { // along the front row, face to face, ending on my own
-      const k = seg(e, T.desk, T.count), u = ease(k * 0.96 + 0.04); fov(tall ? 46 : 34); const side = peek ? Math.sign(peek.s.x - mine.s.x) || 1 : 1, x = lerp(mine.s.x + side * (tall ? 1.35 : 1.9), mine.s.x + side * (tall ? 0.42 : 0.6), u), d = clamp(fitH(tall ? 3.1 : 5.2), 5.0, 8); eye.set(x + side * 0.7 * (1 - u), 2.05 - 0.15 * u, DESK.z + d * lerp(1, 0.88, k)); L0.set(x, 1.62, 0); cam.lookAt(L0); return;
+      const k = seg(e, T.desk, T.count), u = ease(k * 0.96 + 0.04); fov(tall ? 46 : 34); const side = peek ? Math.sign(peek.s.x - mine.s.x) || 1 : 1, x = lerp(mine.s.x + side * (tall ? 1.35 : 1.9), mine.s.x + side * (tall ? 0.42 : 0.6), u), d = clamp(fitH(tall ? 3.1 : 5.2), 5.0, 8); eye.set(x + side * 0.7 * (1 - u), 2.05 - 0.15 * u, DESK.z + d * lerp(1, 0.88, k)); L0.set(x, 1.62, 0); cam.lookAt(L0); see(1, eye.z + .9, .15); return;
     }
     const s = (e - T.count) / 1000, k = easeOut(s / 0.5); countView(ease(k)); eye.copy(last.p); L0.copy(last.t); eye.z -= 0.22 * s;
-    const n = s / (T.beat / 1000), u = (n - Math.floor(n)) * T.beat / 1000, q = Math.exp(-u * 9) * (e < T.end ? 1 : 0); eye.y += Math.sin(u * 70) * 0.11 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
+    const n = s / (T.beat / 1000), u = (n - Math.floor(n)) * T.beat / 1000, q = Math.exp(-u * 9) * (e < T.end ? 1 : 0); eye.y += Math.sin(u * 70) * 0.11 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80);
   }
 
   /* ---------- the stamp and the numbers ---------- */
@@ -235,10 +237,10 @@ export async function make(o) {
     cam.updateProjectionMatrix();
     if (e < E.up) { // low along the front desks, from the far side to my own
       const k = seg(e, 0, E.up), u = ease(k * 0.94 + 0.03), front = actors.filter(a => a.s.row === 0), far = front.reduce((p, a) => Math.abs(a.s.x - mine.s.x) > Math.abs(p.s.x - mine.s.x) ? a : p, mine), x = lerp(far.s.x * 0.8, mine.s.x, u); fov(tall ? 48 : 36); const d = clamp(fitH(tall ? 3.3 : 5.0), 4.9, 8);
-      eye.set(x + (far.s.x > mine.s.x ? 0.5 : -0.5) * (1 - u), lerp(3.35, 2.9, u), DESK.z + d * lerp(0.98, 0.86, k)); L0.set(x, tall ? 2.0 : 1.28, 0.3); cam.lookAt(L0); return; }
+      eye.set(x + (far.s.x > mine.s.x ? 0.5 : -0.5) * (1 - u), lerp(3.35, 2.9, u), DESK.z + d * lerp(0.98, 0.86, k)); L0.set(x, tall ? 2.0 : 1.28, 0.3); cam.lookAt(L0); see(1, eye.z + 1.1, .13); return; }
     if (e < E.all) { // everybody's paper goes up
-      const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); lift(words); return; }
-    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; cam.lookAt(L0); lift(words); eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q;
+      const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); lift(words); see(2, eye.z + deep + 1.5, .18); return; }
+    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; cam.lookAt(L0); lift(words); eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80);
   }
   function crowned(e) { // the great stamp once more; what it leaves standing is the seal
     const u = (e - E.blow) / 1000, hi = tall ? 13 : 10.5; for (const n in num) num[n].visible = false; crown.visible = sp.visible = ring.visible = false; for (const m of dust) m.visible = false; press.visible = e >= E.all; if (e < E.all) return 0;
@@ -255,7 +257,7 @@ export async function make(o) {
     if (dead) return; e = clamp(e, 0, E.end); const t = 60 + e / 1000, cut = e < E.up ? 'x' : e < E.all ? 'y' : 'z', dt = was === null || still || spot.length > 1 || !'xyz'.includes(spot) || !spot ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
     if (cut !== spot) { spot = cut; if (cut !== 'z') for (const a of actors) a.fresh = true; } if (here) tab.plates.forEach((p, i) => { p.visible = !actors[i].s.name || here.includes(actors[i].s.id); });
     stage.visible = true; const hit = crowned(e); endCam(e, words); cam.updateMatrixWorld(); for (const a of actors) joy(a, e, t, dt);
-    tab.marks(i => e / 1000 - strike(i), e >= E.up ? i => hands[i] : null); toss(e); room.update(t, { hit: hit + (e >= E.blow ? 0.25 : 0) }); pet.tick(t, eye); gl.render(inn, cam); L1.set(0, 0, 0);
+    tab.marks(i => e / 1000 - strike(i), e >= E.up ? i => hands[i] : null); toss(e); room.update(t, { hit: hit + (e >= E.blow ? 0.25 : 0) }); pet.tick(t, eye); glass.draw(inn, cam, look); L1.set(0, 0, 0);
   }
   /* the hall as it was before the test, for the next match */
   function reset() { cam.updateProjectionMatrix(); crown.visible = conf.visible = false; tab.plates.forEach(p => { p.visible = true; }); was = null; spot = ''; }
@@ -263,13 +265,13 @@ export async function make(o) {
   let was = null, spot = '';
   function draw(e, still, clean) {   // clean: the hall without the stamp and its numbers, for the still pictures
     if (dead) return; e = Math.min(e, T.end); const t = 40 + e / 1000, dt = was === null || still ? 1 : clamp((e - was) / 1000, 0, 1); was = e;
-    if (e < T.hall) { if (!out) return; outside(e); cam.updateMatrixWorld(); mt.tick(t, { eye, doors: ease(seg(e, T.door + 60, T.door + 620)) }); if (e < T.river) mt.twin(cam); else mt.w.still(); gl.render(out, cam); return; }
+    if (e < T.hall) { if (!out) return; outside(e); cam.updateMatrixWorld(); mt.tick(t, { eye, doors: ease(seg(e, T.door + 60, T.door + 620)) }); mt.twin(cam, 1 - ease(seg(e, 1900, T.river))); glass.draw(out, cam, look); return; }
     const cut = e < T.desk ? 'a' : e < T.count ? 'b' : 'c'; if (cut !== spot) { if (spot && 'xyz'.includes(spot)) reset(); spot = cut; for (const a of actors) a.fresh = a.fresh || cut !== 'c'; }
     const hit = blow(e); stage.visible = !clean; inside(e); cam.updateMatrixWorld(); for (const a of actors) act(a, e, t, dt);
     tab.update(t, { jump: e >= T.count ? (() => { const u = ((e - T.count) % T.beat) / 1000; return u < 0.34 ? Math.sin(u / 0.34 * Math.PI) : 0; })() : 0, who: drop ? drop.i : -1, drop: drop ? (e - T.hall - 1050) / 1000 : -1 });
-    room.update(t, { hit }); pet.tick(t, eye); gl.render(inn, cam);
+    room.update(t, { hit }); pet.tick(t, eye); glass.draw(inn, cam, look);
   }
-  function resize(w, h) { Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); }
+  function resize(w, h) { glass.resize(); Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); }
   /* everything drawn once ahead, piece by piece, so that nothing is made during the film. Gives back how long one picture takes */
   async function warm(all) {
     const lost = 260, g = gl.getContext(), buf = new Uint8Array(4), one = async e => { await rest(); let best = 1e9; for (let i = 0; i < 2; i++) { const a = performance.now(); draw(e, true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, buf); best = Math.min(best, performance.now() - a); if (best > lost) break; } return best; }, ms = [];
@@ -277,10 +279,11 @@ export async function make(o) {
       ms.push(await one(5600)); await one(6900); }
     if (gl.compileAsync) await gl.compileAsync(inn, cam); await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); for (const e of [900, E.up + 300, E.blow + 300]) { await rest(); finale(e, true); } reset(); was = null; spot = ''; return Math.max(...ms);
   }
-  function lighter() { px = Math.max(0.6, Math.min(px, 1) * 0.75); gl.shadowMap.enabled = false; key.castShadow = false; resize(Wd, Ht); }
+  /* what a slow device gives up, one thing at a time: first the soft blur, then some of the picture's size, last the shadows. False: nothing left to give */
+  function lighter() { if (!glass.off) { glass.off = true; glass.resize(); return true; } if (px > .62) { px = Math.max(0.6, Math.min(px, 1.25) * 0.72); resize(Wd, Ht); return true; } if (key.castShadow) { gl.shadowMap.enabled = false; key.castShadow = false; return true; } return false; }
   /* the outside is only needed once */
   function endOut() { if (!out) return; mt.dispose(); out.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); if (q.uniforms) for (const k in q.uniforms) { const x = q.uniforms[k].value; if (x && x.isTexture) x.dispose(); } q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = mt = null; }
-  function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; window.TPGL.free(gl); }
+  function dispose() { if (dead) return; endOut(); dead = true; for (const a of actors) try { a.c.dispose(); } catch (x) {} out = inn; mt = null; const s = inn; s.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); }); out = null; glass.dispose(); window.TPGL.free(gl); }
   if (!await seat(o.people)) return null;
-  return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, actors: () => actors, strike, plates: () => tab.plates, cam };
+  return { canvas, draw, finale, resize, warm, lighter, endOut, dispose, seat, hasOut: () => !!out, tall, lite, info: () => gl.info.render, look: () => look, blurs: () => !glass.off, pose: (e, ending) => { if (ending) endCam(e, .17); else if (e < T.hall) outside(e); else inside(e); cam.updateMatrixWorld(); return cam; }, actors: () => actors, strike, plates: () => tab.plates, cam };
 }

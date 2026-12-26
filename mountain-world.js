@@ -9,8 +9,12 @@ import { THREE, clamp, lerp, ease } from './podium3d-kit.js?v=2';
 import { file, picture } from './place-kit.js';
 export const H = 130.5, TOP = 15, LAKE = -7, SUN = new THREE.Vector3(.46, .60, .58).normalize(), HAZE = '#cde2f6';
 const M = 'mountain/';
-/* the air: far things lose their warm colours first and turn to the haze of the horizon */
-const AIR = `uniform vec3 air; vec3 far_(vec3 c, vec3 w){ float d = distance(w, cameraPosition), hi = exp(-max(0., w.y) / 260.); vec3 k = exp(-pow(d * .00078, 1.30) * vec3(1.42, 1.04, .78) * mix(.62, 1., hi)); return c * k + air * (1. - k); }`;
+/* the air: far things lose their warm colours first and turn to the haze of the horizon; low down in the valleys a thin mist lies, so
+   that one ridge stands clear of the next */
+const AIR = `uniform vec3 air; vec3 far_(vec3 c, vec3 w){ float d = distance(w, cameraPosition), hi = exp(-max(0., w.y) / 260.); vec3 k = exp(-pow(d * .00090, 1.25) * vec3(1.42, 1.04, .78) * mix(.62, 1., hi)); float m = .34 * (1. - exp(-d * .0021 * exp(-max(0., w.y + 2.) / 24.))); return mix(c * k + air * (1. - k), vec3(.90, .95, 1.), m); }`;
+/* the soft shadows of clouds, drifting slowly over the country; the white top stays in the sun */
+const CLOUD = `float hc_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); } float nc_(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hc_(i), hc_(i + vec2(1, 0)), f.x), mix(hc_(i + vec2(0, 1)), hc_(i + vec2(1, 1)), f.x), f.y); }
+  float cl_(vec2 w, float t){ vec2 p = w / 92. + vec2(.055, .03) * t; return smoothstep(.50, .66, nc_(p) * .68 + nc_(p * 2.3 + 7.) * .32) * smoothstep(44., 84., length(w)); }`, SHADE = 'mix(vec3(1.), vec3(.62, .69, .79), ';
 const END = '\n#include <colorspace_fragment>\n', NOISE = `float h_(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); } float n_(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h_(i), h_(i + vec2(1, 0)), f.x), mix(h_(i + vec2(0, 1)), h_(i + vec2(1, 1)), f.x), f.y); }`;
 const SKY = `uniform sampler2D sky; vec3 sky_(vec3 d){ float a = atan(d.x, -d.z) / 3.14159265, u = abs(mod(a + 1.5, 2.) - 1.), e = asin(clamp(d.y, -1., 1.)) / 1.2566; vec3 c = texture2D(sky, vec2(u, clamp(e, .004, .995))).rgb; return c; }`;
 const col = h => ({ value: new THREE.Color(h) });
@@ -26,26 +30,26 @@ export async function world(o = {}) {
   /* ---------- the land ---------- */
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(L.points(L.n, [16, 100, 16]), 3)); lg.setIndex(new THREE.BufferAttribute(L.faces(L.f), 1)); lg.computeVertexNormals(); skin.colorSpace = THREE.NoColorSpace;
   const lm = new THREE.ShaderMaterial({ uniforms: { near: { value: near }, far: { value: far }, skin: { value: skin }, ...U, cut: { value: -1e4 } }, vertexShader: 'varying vec3 w, nn; void main(){ w = position; nn = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: AIR + `uniform sampler2D near, far, skin; uniform float cut; varying vec3 w, nn; void main(){ if (w.y < cut) discard; vec2 a = (w.xz - vec2(0., 130.)) / 600. + .5, b = w.xz / 3000. + .5; a.y = 1. - a.y; b.y = 1. - b.y;
+    fragmentShader: CLOUD + AIR + `uniform sampler2D near, far, skin; uniform float cut, t; varying vec3 w, nn; void main(){ if (w.y < cut) discard; vec2 a = (w.xz - vec2(0., 130.)) / 600. + .5, b = w.xz / 3000. + .5; a.y = 1. - a.y; b.y = 1. - b.y;
       vec3 F = texture2D(far, clamp(b, .001, .999)).rgb, N = texture2D(near, clamp(a, .001, .999)).rgb; float e = max(abs(w.x), abs(w.z - 130.)); vec3 c = mix(N, F, smoothstep(284., 298., e));
       float d = distance(w, cameraPosition), up = normalize(nn).y, st = smoothstep(.80, .55, up), q = smoothstep(95., 8., d), q2 = smoothstep(420., 60., d);
       float gr = texture2D(skin, w.xz * .21).r * .62 + texture2D(skin, w.xz * .047 + .3).r * .38; vec3 an = abs(normalize(nn)); an.y = 0.; an /= an.x + an.z + .001; vec2 h = vec2(w.x * an.z + w.z * an.x, w.y);
       float rk = (texture2D(skin, vec2(w.z, w.y) * .062).g * an.x + texture2D(skin, vec2(w.x, w.y) * .062).g * an.z) * .7 + (texture2D(skin, w.zy * .19).b * an.x + texture2D(skin, w.xy * .19).b * an.z) * .3;
       c *= mix(1., mix(1., .30 + gr * 1.40, q), 1. - st); c *= mix(1., mix(1., .22 + rk * 1.56, q2), st);
-      gl_FragColor = vec4(far_(c, w), 1.);` + END + '}' });
+      c *= ${SHADE}cl_(w.xz, t)); gl_FragColor = vec4(far_(c, w), 1.);` + END + '}' });
   const land = new THREE.Mesh(lg, lm); land.frustumCulled = false; g.add(land);
   /* ---------- the forest: each tree a picture that turns to the lens, white where the top is white ---------- */
   const n = T.n, tp = T.points(n, [16, 50, 16]), kind = T.bytes(n), size = T.bytes(n), pale = T.bytes(n), lit = T.bytes(n);
   { const q = new THREE.PlaneGeometry(1, 1), ig = new THREE.InstancedBufferGeometry(), k = new Uint8Array(n * 4); q.translate(0, .5, 0); ig.index = q.index; ig.attributes.position = q.attributes.position; ig.attributes.uv = q.attributes.uv; for (let i = 0; i < n; i++) k.set([kind[i], size[i], pale[i], lit[i]], i * 4);
     ig.setAttribute('at', new THREE.InstancedBufferAttribute(tp, 3)); ig.setAttribute('k', new THREE.InstancedBufferAttribute(k, 4)); ig.instanceCount = n;
     const tm = new THREE.ShaderMaterial({ uniforms: { map: { value: trees }, ...U, cell: { value: trees.image.width / 4 } }, side: THREE.DoubleSide,
-      vertexShader: `attribute vec3 at; attribute vec4 k; uniform float t; varying vec2 u; varying vec3 w; varying float white, li, sh; void main(){ float s = k.y / 80. * (k.x == 5. ? 1.75 : 4.2), r = fract(sin(at.x * 12.9 + at.z * 78.2) * 43758.5), f = r < .5 ? -1. : 1.;
+      vertexShader: CLOUD + `attribute vec3 at; attribute vec4 k; uniform float t; varying vec2 u; varying vec3 w; varying float white, li, sh, cs; void main(){ float s = k.y / 80. * (k.x == 5. ? 1.75 : 4.2), r = fract(sin(at.x * 12.9 + at.z * 78.2) * 43758.5), f = r < .5 ? -1. : 1.;
         vec3 e = cameraPosition - at; float l = length(e.xz); vec2 dir = l > .001 ? e.xz / l : vec2(0., 1.); vec3 rt = vec3(dir.y, 0., -dir.x), up = normalize(vec3(-dir.x, 0., -dir.y) * clamp(e.y / max(l, 1.), -.2, .7) * .55 + vec3(0., 1., 0.));
         float x = position.x * f, y = position.y; vec3 p = at + rt * position.x * s * (.92 + r * .16) + up * (y - .032) * s * (.90 + fract(r * 7.) * .22); p.xz += vec2(.022, .012) * sin(t * 1.3 + at.x * .21 + r * 6.3) * y * y * s;
-        u = vec2((mod(k.x, 4.) + x + .5) / 4., 1. - (floor(k.x / 4.) + 1. - y) / 2.); w = p; white = k.z / 255.; li = k.w / 255.; sh = y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: AIR + `uniform sampler2D map; varying vec2 u; varying vec3 w; varying float white, li, sh; void main(){ vec4 c = texture2D(map, u); float aa = fwidth(c.a) + .001, a = (c.a - .42) / aa + .5; if (a < .5) discard;
+        u = vec2((mod(k.x, 4.) + x + .5) / 4., 1. - (floor(k.x / 4.) + 1. - y) / 2.); w = p; white = k.z / 255.; li = k.w / 255.; sh = y; cs = cl_(at.xz, t); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+      fragmentShader: AIR + `uniform sampler2D map; varying vec2 u; varying vec3 w; varying float white, li, sh, cs; void main(){ vec4 c = texture2D(map, u); float aa = fwidth(c.a) + .001, a = (c.a - .42) / aa + .5; if (a < .5) discard;
         float g = dot(c.rgb, vec3(.30, .59, .11)); vec3 snow = mix(vec3(.46, .60, .62), vec3(1.0, .995, .965), smoothstep(.02, .32, g)); c.rgb = mix(c.rgb, mix(vec3(.55, .75, .30) * (.35 + g * 2.6), snow, smoothstep(.25, .8, white)), smoothstep(0., .45, white));
-        c.rgb *= mix(.50, 1.06, li) * mix(.70, 1., smoothstep(0., .45, sh)); gl_FragColor = vec4(far_(c.rgb, w), 1.);` + END + '}' });
+        c.rgb *= mix(.50, 1.06, li) * mix(.70, 1., smoothstep(0., .45, sh)); c.rgb *= ${SHADE}cs); gl_FragColor = vec4(far_(c.rgb, w), 1.);` + END + '}' });
     const im = new THREE.Mesh(ig, tm); im.frustumCulled = false; g.add(im); }
   /* ---------- the lakes: they mirror the sky, and on strong devices the Mountain itself ---------- */
   const mir = { value: null }, mk = { value: 0 }, wm = new THREE.ShaderMaterial({ transparent: true, uniforms: { sky: { value: sky }, mir, mk, ...U }, vertexShader: 'varying vec3 w; varying vec4 q; void main(){ w = (modelMatrix * vec4(position, 1.)).xyz; q = projectionMatrix * viewMatrix * vec4(w, 1.); gl_Position = q; }',
@@ -68,11 +72,11 @@ export async function world(o = {}) {
   const falls = []; for (let i = 1, top = null; i < N; i++) { const d = RIVER[i - 1][1] - RIVER[i][1]; if (d > .8 && top === null) top = RIVER[i - 1][1]; else if (d <= .8 && top !== null) { falls.push([RIVER[i][0], RIVER[i][1], RIVER[i][2], top - RIVER[i][1], RIVER[i][3]]); top = null; } }
   /* the Mountain upside down in the lake: drawn small, only while the lens is low over the water */
   let rt = null; const mc = new THREE.PerspectiveCamera(), flip = new THREE.Matrix4().makeScale(1, -1, 1).setPosition(0, 2 * LAKE, 0);
-  function mirror(gl, scene, cam) {
+  function mirror(gl, scene, cam, k = 1) {
     if (small) return; if (!rt) { rt = new THREE.WebGLRenderTarget(768, 432, { samples: 0 }); rt.texture.colorSpace = THREE.LinearSRGBColorSpace; mir.value = rt.texture; }
     mc.projectionMatrix.copy(cam.projectionMatrix); mc.matrixWorld.copy(flip).multiply(cam.matrixWorld); mc.matrixWorldInverse.copy(mc.matrixWorld).invert(); mc.matrixAutoUpdate = mc.matrixWorldAutoUpdate = false;
     const h = [lake, flow].map(m => { const v = m.visible; m.visible = false; return [m, v]; }), sides = []; lm.uniforms.cut.value = LAKE - .05; g.traverse(m => { if (m.isMesh && m.material.side === THREE.BackSide) { sides.push(m); m.material.side = THREE.FrontSide; } }); land.material.side = THREE.BackSide;
-    const old = gl.getRenderTarget(); gl.setRenderTarget(rt); gl.clear(); gl.render(scene, mc); gl.setRenderTarget(old); h.forEach(([m, v]) => { m.visible = v; }); sides.forEach(m => { m.material.side = THREE.BackSide; }); land.material.side = THREE.FrontSide; lm.uniforms.cut.value = -1e4; mk.value = 1;
+    const old = gl.getRenderTarget(); gl.setRenderTarget(rt); gl.clear(); gl.render(scene, mc); gl.setRenderTarget(old); h.forEach(([m, v]) => { m.visible = v; }); sides.forEach(m => { m.material.side = THREE.BackSide; }); land.material.side = THREE.FrontSide; lm.uniforms.cut.value = -1e4; mk.value = k;
   }
   return { group: g, falls, mirror, still() { mk.value = 0; }, uniforms: U, sky, tick(t, q = {}) { U.t.value = t; if (q.eye) dome.position.copy(q.eye); },
     dispose() { g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); [near, far, skin, sky, trees].forEach(t => t.dispose()); if (rt) rt.dispose(); } };

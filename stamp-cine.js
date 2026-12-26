@@ -29,10 +29,10 @@
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
-var PV = "?v=3";                                                                    // the pictures' own number
+var PV = "?v=4";                                                                    // the pictures' own number
 var T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };   // as in stamp-cine3d.js
 var E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };                                               // the ending's, as in stamp-cine3d.js
-var SOUNDS = ["st-end", "st-film", "st-press", "st-press-last"];
+var SOUNDS = ["st-end2", "st-film", "st-press", "st-press-last"];
 var CUTS = [0, T.river, T.tree, T.hall, T.desk, T.count], AHEAD = 7900, SLOW = 45;
 var TX = { en: { skip: "Skip", cancel: "Cancel", ready: "Get ready…", well: "Well done!", wellAll: "Well done, everyone!" }, ko: { skip: "건너뛰기", cancel: "취소", ready: "준비하세요…", well: "참 잘했어요!", wellAll: "모두 참 잘했어요!" } };
 function lang(){ try { return RRG.langPref() === "ko" ? "ko" : "en"; } catch(e){ return "en"; } }
@@ -112,8 +112,9 @@ function needOut(){ return !Cine.later(); }
 /* too slow at full size: first a lighter picture, then a lighter world, then the pictures from the film */
 function fit(f, ms){
   if (forced() || ms <= 34) return;
-  f.lighter();
-  return f.warm(true).then(function(ms2){ if (ms2 <= SLOW) return; if (!f.lite){ slim = true; f.dispose(); throw "again"; } giveUp(); });
+  if (f.lighter()) return f.warm(true).then(function(ms2){ return ms2 <= SLOW ? undefined : fit(f, ms2); });   // first without the soft blur, then smaller, then without shadows
+  if (!f.lite){ slim = true; f.dispose(); throw "again"; }
+  giveUp();
 }
 function drop(){ if (F){ var f = F; F = null; fKey = ""; try { f.dispose(); } catch(e){} } }
 
@@ -146,7 +147,7 @@ function show(o){
   if (now && now.fin) end(true);
   if (now) return;
   build(); clearTimeout(dom.bye);
-  now = { o: o, heard: {}, mode: "", shot: -1, lang: "", at: 0, n: 0, sum: 0, eased: false, lastCard: "" };
+  now = { o: o, heard: {}, mode: "", shot: -1, lang: "", at: 0, n: 0, sum: 0, lastCard: "" };
   dom.root.className = "sc" + (calm() ? " sc-calm" : ""); dom.root.hidden = false; dom.root.setAttribute("data-mode", "");
   var p = o.people(); if (p && p.length){ if (o.first) near(p); else if (ok() && !making && F && fKey !== keyOf(p)) { wish = p; } }
   if (o.first && window.TPTips) TPTips.show("stamp");
@@ -174,6 +175,11 @@ function sounds(e){
   if (!h.card && e >= 700){ h.card = 1; if (e < 1000 && window.TPSfx) TPSfx.play("stOpen", { soft: true }); }
   if (e >= T.count - 12){ var n = Math.min(2, Math.floor((e - T.count + 12) / T.beat)); if (h.n !== n){ h.n = n; if (e - T.count - n * T.beat < 260 && !clip(n === 2 ? "st-press-last" : "st-press", 1) && window.TPSfx) TPSfx.play("stSlam", { soft: true }); } }
 }
+/* what is drawn goes with the screen's own clock and leans softly towards the room's time: when the room's clock is put right by a few
+   hundredths in the middle of a flight, nobody sees a jerk. What opens or ends at a moment goes by the room's time itself */
+function even(S, e, at){
+  var x = S.drawn === undefined ? e : S.drawn + at - S.drawnAt; S.drawn = Math.abs(e - x) > 250 ? e : x + (e - x) * .08; S.drawnAt = at; return S.drawn;
+}
 function tick(){
   if (!now) return; var S = now, at = performance.now(); S.raf = 0;
   try {
@@ -184,8 +190,8 @@ function tick(){
     var n = e >= T.count ? 3 - Math.min(2, Math.floor((e - T.count) / T.beat)) : 0; if (n !== S.num){ S.num = n; dom.num.textContent = n || ""; if (S.mode === "pic" && n) slam(); }
     /* the last picture stands: from here on the device belongs to the round that opens */
     if (S.mode === "film" && F && e < T.end - 110){
-      size(); F.draw(Math.max(0, e));
-      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (!S.eased){ S.eased = true; F.lighter(); S.skipN = 4; } else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
+      size(); F.draw(Math.max(0, even(S, e, at)));
+      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
       S.at = at;
     }
   } catch(x){ if (window.console && console.warn) console.warn("stamp-cine", x); S.weak = true; giveUp(); if (S.mode === "film"){ S.mode = ""; choose(T.end - S.o.left(), S.shot); } }
@@ -231,17 +237,17 @@ function choose2(e){
 }
 function closing(){
   if (!now || !now.fin) return; var S = now, at = performance.now(), left = S.o.left(); S.raf = 0;
-  if (!(left > 0)){ if (S.e < E.end - 500 && window.TPSfx && TPSfx.stopClip) TPSfx.stopClip("st-end"); end(true); return; }   // skipped: its sound goes with it
+  if (!(left > 0)){ if (S.e < E.end - 500 && window.TPSfx && TPSfx.stopClip) TPSfx.stopClip("st-end2"); end(true); return; }   // skipped: its sound goes with it
   var e = S.e = Math.max(0, E.end - left), i = e < E.up ? 0 : e < E.all ? 1 : 2;
   try {
     if (i !== S.shot){ S.shot = i; choose2(e); if (i < 2 && !calm()) flash(); S.at = 0; S.skipN = 3; }   // on coming in, and as the papers go up
     if (S.mode === "none" && endPic(e)) choose2(e);
     var L = lang(), many = S.o.people().length > 1; if (S.k !== L + many){ S.k = L + many; dom.well.textContent = t(many ? "wellAll" : "well"); dom.skip.textContent = t("skip"); }
     on(dom.well, "sc-in", e >= E.up + 250 || S.mode === "none"); dom.skip.hidden = !(S.o.may() && left > 700);
-    if (!S.heard.end && e < E.blow - 300 && window.TPSfx && TPSfx.clipReady && TPSfx.clipReady("st-end")) S.heard.end = clip("st-end", 1, e / 1000);
+    if (!S.heard.end && e < E.blow - 300 && window.TPSfx && TPSfx.clipReady && TPSfx.clipReady("st-end2")) S.heard.end = clip("st-end2", 1, e / 1000);
     if (S.mode === "film" && F){
-      size(); F.finale(e, false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })), wordsRoom());
-      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (!S.eased){ S.eased = true; F.lighter(); S.skipN = 4; } else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
+      size(); F.finale(even(S, e, at), false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })), wordsRoom());
+      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
       S.at = at;
     }
   } catch(x){ if (window.console && console.warn) console.warn("stamp-cine", x); S.weak = true; giveUp(); if (S.mode === "film") choose2(e); }

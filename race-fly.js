@@ -13,9 +13,9 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.438.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.438.0';
-import { loadWorld, wind } from './race-world.js?v=2.438.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves } from './race-works.js?v=2.439.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.439.0';
+import { loadWorld, wind } from './race-world.js?v=2.439.0';
 import { makeRoad } from './race-road.js';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
@@ -140,10 +140,12 @@ export function makeFilm(S) {
   const lead = (W, shot, t) => (shot.at === undefined ? 60 : shot.at) + SPEED * t;
   function aim(W, shot, t, w, h) {
     const k = soft(t / shot.T), q = lerp(t / shot.T, k, 0.6), s = shot.car ? (shot.still ? shot.s : lead(W, shot, t)) : 0, f = shot.fov || 42, asp = w / h;
-    if (shot.whole) { const [a0, a1, e0, e1, n0, n1] = shot.whole, a = lerp(a0, a1, q) * TAU, e = lerp(e0, e1, q) * Math.PI / 180, vt = Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75), w = Math.abs(Math.sin(a)) * W.half[0] + Math.abs(Math.cos(a)) * W.half[1], h = Math.abs(Math.sin(a)) * W.half[1] + Math.abs(Math.cos(a)) * W.half[0];
-      const r = Math.max(w / (vt * asp) + h * Math.cos(e) * 0.8, h * Math.sin(e) / vt + h * Math.cos(e)) / lerp(n0, n1, q); B.copy(W.mid); B.y = shot.up || 0; cam.position.set(B.x + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, B.z + Math.sin(a) * Math.cos(e) * r); }
+    if (shot.whole) { const [a0, a1, e0, e1, n0, n1] = shot.whole, a = lerp(a0, a1, q) * TAU, e = lerp(e0, e1, q) * Math.PI / 180, vt = Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75), side = v => Math.sqrt(v * v + 0.03), w = side(Math.sin(a)) * W.half[0] + side(Math.cos(a)) * W.half[1], h = side(Math.sin(a)) * W.half[1] + side(Math.cos(a)) * W.half[0];   // without a corner, or the camera jerks as it comes round
+      const wide = w / (vt * asp) + h * Math.cos(e) * 0.8, high = h * Math.sin(e) / vt + h * Math.cos(e), r = Math.pow(Math.pow(wide, 9) + Math.pow(high, 9), 1 / 9) / lerp(n0, n1, q); B.copy(W.mid); B.y = shot.up || 0; cam.position.set(B.x + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, B.z + Math.sin(a) * Math.cos(e) * r); }
     else if (shot.air) { const [a0, a1, r0, r1, y0, y1, ly = 0] = shot.air, a = lerp(a0, a1, q) * TAU, r = lerp(r0, r1, q); cam.position.set(W.mid.x + Math.cos(a) * r, W.mid.y + lerp(y0, y1, q), W.mid.z + Math.sin(a) * r); B.copy(W.mid); B.y += ly; }
-    else { point(W, shot.from, s, A); point(W, shot.to || shot.from, s, X); cam.position.lerpVectors(A, X, q); point(W, shot.look, s, A); point(W, shot.look2 || shot.look, s, X); B.lerpVectors(A, X, q); }
+    else { point(W, shot.from, s, A); point(W, shot.to || shot.from, s, X); cam.position.lerpVectors(A, X, q); point(W, shot.look, s, A); point(W, shot.look2 || shot.look, s, X); B.lerpVectors(A, X, q);
+      if (shot.still) { // the camera on the ground turns after the cars as they burst past: an even turn over the road, for the point it follows comes close enough to jerk it round
+        const p = cam.position, turn = v => Math.atan2(v.x - p.x, v.z - p.z), a0 = turn(A), y0 = (A.y - p.y) / Math.hypot(A.x - p.x, A.z - p.z), y1 = (X.y - p.y) / Math.hypot(X.x - p.x, X.z - p.z), a1 = turn(X); point(W, [shot.from[0], 0, 1], s, F0); const m = turn(F0), on1 = v => ((v % TAU) + TAU) % TAU, all = on1(a1 - a0), a = on1(m - a0) < all ? a0 + all * q : a0 - (TAU - all) * q; B.set(p.x + Math.sin(a) * 12, p.y + 12 * lerp(y0, y1, q), p.z + Math.cos(a) * 12); } }
     cam.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75)) * 180 / Math.PI; cam.aspect = asp; cam.up.set(0, 1, 0); cam.lookAt(B); cam.updateProjectionMatrix();
     W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; } else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
     // what flies and drifts goes along with the picture

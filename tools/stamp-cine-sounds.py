@@ -1,12 +1,12 @@
 # stamp-cine-sounds.py: the sound of Stamp the Word's opening film (assets/sfx/st-film.mp3)
 # and the heavy stamp under its 3, 2, 1 (st-press.mp3, st-press-last.mp3), and of its ending
-# (st-end.mp3: five papers stamped, all of them held up, the great stamp once more; marks: E there).
+# (st-end2.mp3: five papers stamped, all of them held up, the great stamp once more; marks: E there).
 #   python3 tools/stamp-cine-sounds.py PACKS_DIR [outdir]
 # st-film is one piece, ten seconds, cut to the film's own marks (T in stamp-cine3d.js): wind
 # and a choir-like air over the clouds, the river, birds, twelve notes of a harp for the twelve
 # fruits, the doors, the hall, the pencil that falls. In F, like the game's music. No voices.
 # Steps, paper, wood and the stamp are Kenney's (CC0, no credit needed); the rest is made here.
-# Needs numpy and ffmpeg.
+# The call at the end is played by the band of tools/band.py: set BAND_SAMPLES as it says there (vsco-2-ce is enough). Needs numpy and ffmpeg.
 import numpy as np, subprocess, sys, os
 here=os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(here,'kenney-sounds.py')).read().split('# ── Stamp the Word ──')[0])   # the same knives and glue
@@ -84,12 +84,37 @@ for i,n in enumerate([53,57,60,65,69,72,77,81,84,89,93,96]): add(m,pluck(440*2**
 chord([53,60,65,69,72,77],1.95,1.35,.95); chord([55,58,62,67,74,79],3.0,1.3,.9)
 chord([53,60,65,69,77,81],4.13,2.5,1.35)
 add(m,whoosh(.55,160,2400,.5),3.63,.55); at=4.15
-for x,g in ((hit('impactPlank_medium_001',d=.3,rate=.72),.85),(hit('impactPunch_heavy_000',d=.3,rate=.8),.7),(hit('impactWood_heavy_001',d=.3,rate=.7),.45),(thud(150,41,.6,6.5),.9),(hit('impactPlate_heavy_002',d=.4,rate=.75,hi=2600),.18)): add(h,x,at,g*.62)
+for x,g in ((hit('impactPlank_medium_001',d=.3,rate=.72),.85),(hit('impactPunch_heavy_000',d=.3,rate=.8),.7),(hit('impactWood_heavy_001',d=.3,rate=.7),.45),(thud(150,41,.6,6.5),.9),(hit('impactPlate_heavy_002',d=.4,rate=.75,hi=2600),.18)): add(h,x,at,g*1.0)
 for i,n in enumerate([65,72,77,81,84,89,93,96,101]): add(m,pluck(440*2**((n-69)/12),2.0),4.24+i*.04,.19-.008*i,-.5+i*.12)      # and there it stands
 for i,n in enumerate([89,93,96,101,96,101]): add(m,pluck(440*2**((n-69)/12),1.3),4.95+i*.11,.075,.5-.2*i)
+# "cheerful celebration sound at the end like in fast & victorious" (the owner, 26 Dec 2026): as "Well done, everyone!" comes, real trumpets,
+# horns, trombones and timpani play a short call that lands with the golden seal, and the same crowd as there cheers, a little higher and
+# nearer, so that it isn't one recording twice when the podium's own fanfare follows. In F, over the choir
+import importlib.util as _u; _s=_u.spec_from_file_location('band',os.path.join(here,'band.py')); B=_u.module_from_spec(_s); _s.loader.exec_module(B)
+j=S(L)
+def horn(k,n,at,d,g=1.,pan=0.,v=.95,rel=.10):
+    x=B.note(k,n,v)[:int((d+rel)*SR)].astype(float).copy(); r=int(rel*SR); q=np.arange(len(x))/SR; x*=(np.clip((d+rel-q)/rel,0,1)**1.5)[:,None]; add(j,x,at-.012,g,pan)
+CALL=((2.26,.10,72),(2.41,.10,72),(2.56,.10,72),(2.71,.26,77),(3.01,.26,79),(3.31,.26,82),(3.61,.10,79),(3.76,.10,79),(3.91,.18,82))
+UNDER={72:(69,65),77:(72,69),79:(74,70),82:(79,74)}
+for at,d,n in CALL:
+    k='tpts' if d<.2 else 'tpt'
+    horn(k,n,at,d,1.0,-.15); horn(k,UNDER[n][0],at,d,.62,.30); horn('tbs' if d<.2 else 'tb',UNDER[n][1]-12,at,d,.50,.12)
+for n,g,p in ((84,.80,-.15),(81,.85,-.30),(77,.80,.28)): horn('tpt',n,4.15,1.25,g,p,rel=.5)
+for n,g,p in ((65,.62,-.45),(69,.55,.45),(53,.60,.12),(60,.50,.05)): horn('hn' if n>60 else 'tb',n,4.15,1.35,g,p,rel=.5)
+_q=B.Song(120,8); 
+for at,n,v in ((2.71,41,.7),(3.01,43,.55),(3.31,43,.6),(3.91,48,.7),(4.03,48,.75),(4.15,41,1.)): B.timp(_q,'t',n,at/_q.beat,v,1.5)
+_t=_q.bus('t')[:len(j)].astype(float); j[:len(_t)]+=_t*.55
+crash=B.load(B.V+'VSCO 1 Percussion/varMetal/Cymbals/clash/crash_hit_ff_loose.wav',3).astype(float); crash/=np.abs(crash).max(); add(j,crash*np.exp(-np.arange(len(crash))/SR*1.5)[:,None],4.15,.16)
+for c in (0,1): j[:,c]=hall(j[:,c],1.5,.22,5200)
+j*=.33/np.sqrt((j[int(4.2*SR):int(5.0*SR)]**2).mean())
+def crowd(frm,semi,at,g,pts,swap):   # Fast & Victorious' own cheer
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',os.path.join(HERE,'cheer.mp3'),'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)[int(frm*SR):]
+    x=B.shift(x,semi).astype(float); x=x[:,::-1] if swap else x; x/=np.sqrt((x[:SR]**2).mean()); q=np.arange(len(x))/SR; add(m,x*np.interp(q,*zip(*pts))[:,None],at,g)
+m*=np.interp(t,[0,2.0,2.35,L],[1,1,.42,.42])[:,None]      # the choir makes room for them
+crowd(.05,2.2,2.12,.140,((0,.5),(.3,1),(1.5,.75),(2.1,.55),(2.7,0),(9,0)),0); crowd(.35,1.1,4.12,.165,((0,.4),(.18,1),(1.1,.8),(2.3,0),(9,0)),1)
 for c in (0,1): h[:,c]=hall(h[:,c],1.4,.20,3000)
-m+=h*1.7
+m+=h*1.7+j
 m[:,0]=band(m[:,0],45); m[:,1]=band(m[:,1],45); m*=np.interp(t,[0,.05,5.7,6.6,L],[0,1,1,0,0])[:,None]
 db=loud2(m); m*=10**((-19.5-np.percentile(db[int(.4*SR):int(5.8*SR)],90))/20); m=np.tanh(m*1.25)/1.25
-subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-b:a','96k','-map_metadata','-1',os.path.join(OUT,'st-end.mp3')],input=m[:int(6.6*SR)].astype('<f4').tobytes(),check=True)
-db=loud2(m); print('st-end peak %.2f bytes %d'%(np.abs(m).max(),os.path.getsize(os.path.join(OUT,'st-end.mp3'))),' '.join('%.1f:%.0f'%(k/2,db[int(k/2*SR)]) for k in range(0,14)))
+subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-b:a','96k','-map_metadata','-1',os.path.join(OUT,'st-end2.mp3')],input=m[:int(6.6*SR)].astype('<f4').tobytes(),check=True)
+db=loud2(m); print('st-end2 peak %.2f bytes %d'%(np.abs(m).max(),os.path.getsize(os.path.join(OUT,'st-end2.mp3'))),' '.join('%.1f:%.0f'%(k/2,db[int(k/2*SR)]) for k in range(0,14)))

@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚀 [2.439.0] — 2026-12-26 AEDT — Stamp the Word: one smooth flight up the Mountain, more depth, and a cheer at the end
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, after watching the films: "perhaps the flags in the hall can be light blue like fin. Also the 2nd flying up scene felt very jaggy, better to be smoother. And introduce blur, fog, and shadows to create depth. goes for all maps and scenes", "cheerful celebration sound at the end like in fast & victorious".
+
+- **Cause of the jerks:** the camera had followed every bend of the river, so the picture swung left and right twice in two seconds and up and down nine times.
+- **One flight, without a cut:** low over the lake, over the tree tops, up beside the falls, over the white edge to the tree of life, a rest there, and in at the doors (flight-path.js). A correction of the room's clock in the middle of it is no longer seen as a jerk either.
+- **A check for every flight:** tests/flights.mjs flies both films and all previews of the seven race tracks at sixty pictures a second and fails when a camera swings to and fro or turns or speeds up with a jerk. The old climb fails it at once. It also found, on the race tracks: the view of a whole map jerked as it came round a corner, and the camera on the ground was whipped round as the cars burst past. Both are even now.
+- **Depth:** haze that takes the sky's colour, a thin mist in the valleys, slow cloud shadows over the land, the shadow of the tree of life on the grass, a soft dark spot under every desk, stronger sunbeams, and sunlit haze towards the far end of the hall.
+- **Light blur (lens.js):** what lies far behind, or passes close by, softens; names, papers, numbers and the faces of a shot always stay sharp (measured in tests/check-v2-mountain.js). A wide view over the country is never blurred.
+- **Slow devices** give things up one at a time: first the blur, then some of the picture's size, last the shadows. The lightest version never had the blur. Nothing new is downloaded for any of it.
+- **Light blue like Finn:** the banners in the hall, and the two flags on the towers, with a golden edge so that they stand out from the sky.
+- **The ending's sound (st-end2.mp3, as light as before):** as "Well done, everyone!" comes, real trumpets, horns, trombones and timpani play a short call that lands with the golden seal, and Fast & Victorious' own crowd cheers, a little higher and nearer. The podium's own fanfare follows as before, so nothing is heard twice in a row. Recordings by Versilian Studios (CC0, no credit needed).
+- **The ten still pictures** for devices without 3D are drawn again.
+- **Not tried:** a real phone, and nobody has listened yet.
+
 ## 🐛 [2.438.0] — 2026-12-26 AEDT — No more burnt out white spot when something new lands
 
 **Status: 🐛 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026, on the pictures of the show (the second one was burnt out). **Files:** house-show3d.js, tests/check-v24160-house.js. No Firebase change.

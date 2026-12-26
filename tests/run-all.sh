@@ -28,7 +28,7 @@ wait
 # nothing within a page changes at once: presses everything a guest can reach; two of one kind look the same on every page
 ( one node tests/swaps.mjs; one node tests/alike.mjs ) &
 # Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
-( one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs ) &
+( one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
 # the words of a verse, the words to tap and the box to type in stay where they are, through a whole round
 ( one node tests/still.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs ) &

@@ -1,0 +1,73 @@
+// tests/flights.mjs — every film of ours flown from end to end, sixty pictures a second, with nothing painted.
+// The owner, 26 December 2026, of the flight up the Mountain: "felt very jaggy, better to be smoother". It had followed
+// a river's bends, so the picture swung left and right twice in two seconds. Fails when, within one shot, the camera
+//   · swings to and fro: more than one change of direction left and right, or up and down, or leaning over
+//     (what a hand would do, under 1.5 degrees, doesn't count). A long flight may turn once every two seconds,
+//     and a camera that rides along with a car goes where the road goes;
+//   · starts, stops or changes its turning with a jerk, or its speed over the ground in the picture.
+// A shake that belongs to a blow (a stamp comes down, a winner lands) is named here and left out.
+//   node tests/flights.mjs [stamp] [podium] [race] [impostor]   Needs a browser, as tests/center.mjs does.
+// A new film: add it to FILMS. How to fly well: flight-path.js, and 13pages/depth-check.md.
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
+const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv.slice(2);
+let puppeteer, chromium;
+for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
+  try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
+}
+if (!puppeteer || !chromium){ console.log("flights: NOT RUN, no browser here. After a change to a film's camera, film it at sixty pictures a second and watch it."); process.exit(0); }
+const T = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".mp3": "audio/mpeg" };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]); if (u === "/__fly.html"){ r.writeHead(200, { "content-type": "text/html" }); return r.end("<!doctype html><meta charset=utf-8><body>"); } const f = path.join(root, u); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", protocolTimeout: 240000, args: ["--no-sandbox", "--no-proxy-server", "--disable-gpu", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+const VER = (/\?v=[\d.]+/.exec(fs.readFileSync(path.join(root, "race-fly.js"), "utf8")) || [""])[0];
+
+// what runs in the page. Each film answers { shots: [{ name, T (s), at(t in s) -> camera, skip: [[from, to], ...] }] }
+const inPage = async (which, VER, tall) => {
+  const w = tall ? 390 : 1280, h = tall ? 760 : 692, asp = w / h;
+  const any = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "then" ? undefined : k in t ? t[k] : t[k] = any(), apply: () => any(), set: (t, k, v) => { t[k] = v; return true; } });
+  const paint = () => { const g = { domElement: document.createElement("canvas"), shadowMap: {}, info: { render: {} }, capabilities: { getMaxAnisotropy: () => 1 } }; return new Proxy(g, { get: (t, k) => k in t ? t[k] : t[k] = () => {}, set: (t, k, v) => { t[k] = v; return true; } }); };
+  window.TPGL = { renderer: paint, free(){}, size(){}, can: () => true }; window.requestIdleCallback = f => setTimeout(f, 0);
+  const K = await import("/podium3d-kit.js?v=2"), THREE = K.THREE;
+  const somebody = () => ({ root: new THREE.Group(), height: 2, id: "", info: { kind: "arms" }, bones: any(), bodyTo: {}, pose(){}, express(){}, lookAt(){}, hold(){}, update(){}, dispose(){}, feel(){} });
+  const shots = [];
+  if (which === "stamp"){
+    const M = await import("/stamp-cine3d.js"), Tm = M.T, E = M.E, F = await M.make({ people: ["dolphin", "wombat", "turtle"].map((a, i) => ({ id: "p" + i, name: "P" + i, avatarId: a, me: !i })), character: async () => somebody(), gl: paint(), lite: true, tall, font: "sans-serif" }); F.resize(w, h);
+    const add = (name, a, z, end, skip) => shots.push({ name, T: (z - a) / 1000 - .001, at: t => F.pose(a + t * 1000, end), skip });
+    add("up the Mountain and in at the doors", 0, Tm.hall); add("over the desks", Tm.hall, Tm.desk); add("along the front row", Tm.desk, Tm.count); add("three, two, one", Tm.count, Tm.end, false, [0, 1, 2].map(n => [n * Tm.beat / 1000, n * Tm.beat / 1000 + .5]));
+    add("papers marked", 0, E.up, true); add("papers up", E.up, E.all, true); add("the seal", E.all, E.end, true, [[(E.blow - E.all) / 1000, (E.blow - E.all) / 1000 + .6]]);
+  }
+  if (which === "race"){
+    const R = await import("/race-fly.js" + VER), S = await import("/race-shapes.js" + VER), ids = Object.keys(window.TPRace && TPRace.maps || {}).concat(["circuit", "mountain", "outback", "beach", "harvest", "city", "blossom"]);
+    const F = R.makeFilm({ renderer: paint(), scene: new THREE.Scene(), MAT: any(), pMat: { uniforms: { uScale: {}, uDust: { value: new THREE.Color() } } }, calm: () => false, clock: () => 1, always: () => true, ratio: () => 1, cars: () => [], def: async id => { const m = await import("/race-tracks/" + id + ".js" + VER); return m.default || m.track || Object.values(m)[0]; }, busy: () => false, paper: () => new THREE.Texture(), take(){}, give(){}, drive(){} });
+    for (const id of ids){ await F.ready(id); const W = F.worlds.get(id); if (!W) throw new Error("no world " + id); const add = (n, q) => { if (q) shots.push({ rides: !!q.car, name: id + ", " + n + " " + (q.name || ""), T: Math.min(q.T, 9), at: t => { F.still({ W, shot: q, t, w, h, box: document.body }); F.cam.updateMatrixWorld(); return F.cam; } }); };
+      const trip = F.trip(W, 5200); for (let i = 0; i < 3; i++) add("before the race", trip(i)); const roll = F.roll(W); for (let i = 0; i < 12; i++) add("in the lobby", roll(i)); }
+  }
+  const S0 = 1 / 60, out = [];
+  for (const s of shots){ const p = []; for (let t = 0; t <= s.T; t += S0){ const c = s.at(t), m = c.matrixWorld.elements; p.push([t, m[8], m[9], m[10], m[1], m[5], m[12], m[13], m[14], c.fov]); } out.push({ name: s.name, rides: s.rides, skip: s.skip || [], p }); }
+  return out;
+};
+const D = 180 / Math.PI;
+function judge(s){
+  const n = s.p.length, yaw = [], pit = [], rol = []; let fov = 0;
+  s.p.forEach(([, x, y, z, u1, u5, , , , f], i) => { let a = Math.atan2(-x, -z) * D; if (i) while (a - yaw[i - 1] > 180) a -= 360; if (i) while (a - yaw[i - 1] < -180) a += 360; yaw.push(a); pit.push(Math.asin(Math.max(-1, Math.min(1, -y))) * D); rol.push(Math.atan2(u1, u5) * D); fov += f / n; });
+  const cy = Math.cos(pit.reduce((a, v) => a + v, 0) / n / D), size = fov / 45, free = t => s.skip.some(([a, z]) => t >= a - .02 && t <= z + .02), bad = [];
+  /* changes of direction, each at least `least` degrees back */
+  const turns = (v, least) => { let dir = 0, top = v[0], low = v[0], k = 0; for (let i = 1; i < n; i++){ if (free(s.p[i][0])){ top = low = v[i]; continue; } if (v[i] > top) top = v[i]; if (v[i] < low) low = v[i]; if (dir >= 0 && top - v[i] > least){ if (dir) k++; dir = -1; low = v[i]; } else if (dir <= 0 && v[i] - low > least){ if (dir) k++; dir = 1; top = v[i]; } } return k; };
+  const long = s.p[n - 1][0], may = Math.max(1, Math.floor(long / 2)) + (s.rides ? 1 : 0), A = turns(yaw.map(v => v * cy), 1.5 * size), B = turns(pit, 1.5 * size), C = turns(rol, 1);
+  if (A > may) bad.push(`swings left and right ${A} times`); if (B > may) bad.push(`swings up and down ${B} times`); if (C > 1) bad.push(`leans to and fro ${C} times`);
+  /* a jerk: how much the turning (degrees a second) changes within two pictures */
+  let most = 0, at = 0; for (let i = 3; i < n; i++){ const t = s.p[i][0]; if (free(t) || free(s.p[i - 3][0])) continue; const w = (v, i) => (v[i] - v[i - 1]) * 60, j = Math.hypot((w(yaw, i) - w(yaw, i - 2)) * cy, w(pit, i) - w(pit, i - 2), (w(rol, i) - w(rol, i - 2)) * .6) / size; if (j > most){ most = j; at = t; } }
+  if (most > 12) bad.push(`its turning jumps by ${most.toFixed(0)} degrees a second at ${at.toFixed(2)} s`);
+  /* and its speed: a jump against the speed it flies at */
+  let mv = 0, top = 0, a2 = 0; const v = i => [6, 7, 8].map(k => (s.p[i][k] - s.p[i - 1][k]) * 60); for (let i = 1; i < n; i++) top = Math.max(top, Math.hypot(...v(i))); for (let i = 3; i < n; i++){ const t = s.p[i][0]; if (free(t) || free(s.p[i - 3][0])) continue; const q = v(i), r = v(i - 2), d = Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) / Math.max(top, 1); if (d > mv){ mv = d; a2 = t; } }
+  if (mv > .25) bad.push(`its speed jumps by ${(mv * 100).toFixed(0)} % at ${a2.toFixed(2)} s`);
+  return { bad, note: `${A}/${B}/${C} turns, jerk ${most.toFixed(1)}, speed ${(mv * 100).toFixed(0)} %` };
+}
+const FILMS = ["stamp", "race"].filter(f => !only.length || only.includes(f)); let pass = 0; const wrong = [];
+await Promise.all(FILMS.flatMap(f => [false, true].map(async tall => {
+  const p = await (await b.createBrowserContext()).newPage(), errs = []; p.on("pageerror", e => errs.push(e.message.slice(0, 200)));
+  await p.goto(base + "/__fly.html"); let l = []; try { l = await p.evaluate(inPage, f, VER, tall); } catch (e){ wrong.push(`${f}${tall ? " (tall)" : ""}: can't be flown: ${String(e.message).slice(0, 300)}`); }
+  if (errs.length) wrong.push(f + ": " + errs[0]);
+  for (const s of l){ const j = judge(s); if (process.env.TP_SAY) console.log(f, tall ? "tall" : "wide", s.name, j.note); if (j.bad.length) wrong.push(`${f}${tall ? " (tall)" : ""}, ${s.name}: ${j.bad.join("; ")}`); else pass++; }
+}))); await b.close(); srv.close();
+wrong.forEach(w => console.log("FAIL  " + w)); console.log(`flights: ${pass}/${pass + wrong.length}`); process.exit(wrong.length ? 1 : 0);
