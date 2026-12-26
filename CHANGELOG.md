@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.527.0] — 2026-12-26 AEDT — Impostor's page stands still as a step opens
+
+- 🐛 Each time the clues or the talk began, the page moved up 14 pixels by itself and its
+  panel touched the clock. It now stays where it is, under the clock.
+- 🧪 `node tests/timer.mjs again` looks at both steps on three screen sizes.
+
 ## ✨ [2.526.0] — 2026-12-26 AEDT — In a round of Impostor the page stays where you leave it
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 26 Dec 2026: "sometimes in impostor rounds, the site scrolls me down somewhere, but I just want to be free and watch the animations", and "Maybe if Im too invested watching the scenes, I can receive a reminder to do my duty". **Files:** turn.js, turn.css (new), impostor.html, impostor-ui.css, app-common.js, timer.js, tests. No Firebase change.

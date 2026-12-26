@@ -2035,7 +2035,7 @@ html[data-theme="dark"] .recap-row:not(.is-me).bdg-on{ --glint:rgba(255,226,138,
    "share the code" pushed a phone player's own turn off the page), the
    reveal has a clean backdrop, and the chat sits in the page on phones. */
 .imp-page .imp-phase{ margin-top:0; }
-#impRoundArea, #impClueArea, #impClueRow, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea{ scroll-margin:84px 0 24px; }
+#impRoundPanel, #impRoundArea, #impClueArea, #impClueRow, #impDebateArea, #impVoteArea, #impStealArea, #impResultArea{ scroll-margin:84px 0 24px; }
 body.menu-drawer:not(.sb-drawer-open) #sidebar{ display:none; }
 body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
 /* The side panel is one screen tall: players and points scroll inside
