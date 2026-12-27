@@ -1483,6 +1483,7 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
    Muse blue, in the cover's place (the title card and Home's tile). */
 .tc-cover.cover-icon, body.grand .game-tile:not(.no-cover) .tile-visual.cover-icon{ background:#0A4DB3; }
 .tc-cover.cover-icon img, body.grand .game-tile:not(.no-cover) .tile-visual.cover-icon .tile-cover{ object-fit:contain; padding:10px 0 0; box-sizing:border-box; }
+@media (max-height:480px){ .tc-cover img{ object-fit:contain; } }   /* a phone held sideways: the whole picture, its title too */
 .tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:var(--space-3); }
 .tc-icon{ width:52px; height:52px; flex:none; position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }

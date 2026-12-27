@@ -24,7 +24,7 @@ const S = page("/home.html").S, live = (a, x) => Object.assign({ pv: 2, status: 
 
 // 1. The reader
 S.DOINGS.forEach(d => { check(d + " is read", S.doing(live(d), NOW, true, true) === d); check(d + ": both languages, not the plain word", ["en", "ko"].every(l => S.seenLabel("available", l, d) !== S.seenLabel("available", l)) && S.seenLabel("available", "en", d) !== S.seenLabel("available", "ko", d)); });
-const EN = { origin: "Studying in Origin", showdown: "Being Fast & Victorious", stamp: "Stamping the Word", impostor: "Not being an Impostor" };
+const EN = { origin: "Studying in Origin", where: "Finding where it is written", showdown: "Being Fast & Victorious", stamp: "Stamping the Word", impostor: "Not being an Impostor" };
 check("the owner's words", Object.keys(EN).every(d => S.seenLabel("available", "en", d) === EN[d]));
 let leak = "";
 for (const st of ["available", "away", "busy", "offline", undefined]) for (const show of [true, false, undefined]) for (const idle of [undefined, { a: { at: NOW } }]) for (const t of [NOW, NOW - 3600e3]){
@@ -39,7 +39,7 @@ check("anything else written there is ignored", ["x", 7, {}, "__proto__", "<b>"]
 check("an older page still reads the entry as a live one", S.connLive({ t: NOW, a: "stamp" }, NOW) && S.read(live("stamp"), NOW, true, true) === "available");
 
 // 2. The writer
-const pages = { "/origin.html": "origin", "/origin": "origin", "/stamp.html": "stamp", "/fast-victorious.html": "showdown", "/impostor.html": "impostor" };
+const pages = { "/origin.html": "origin", "/origin": "origin", "/where.html": "where", "/stamp.html": "stamp", "/fast-victorious.html": "showdown", "/impostor.html": "impostor" };
 Object.keys(pages).forEach(u => { const p = page(u); p.arrive(); check(u + ": goes along with the connection entry, no write of its own", p.conns().length === 1 && p.last().a === pages[u] && p.last().t); });
 ["/home.html", "/friends.html", "/profile.html", "/review.html", "/"].forEach(u => { const p = page(u); p.arrive(); check(u + ": nothing", !("a" in p.last())); });
 ["away", "busy"].forEach(st => { const p = page("/stamp.html"); p.arrive(st); p.beat(); check(st + ": never written down", !p.log.some(w => /stamp/.test(JSON.stringify(w[1])))); });

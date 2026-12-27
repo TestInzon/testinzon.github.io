@@ -16,7 +16,7 @@ window.TPHandbook = (function(){
     title: ["Handbook", "안내서"], close: ["Close", "닫기"], list: ["Contents", "차례"], next: ["Next: {x}", "다음: {x}"], back: ["Back to contents", "차례로 돌아가기"], play: ["Go to {x}", "{x} 하러 가기"], see: ["Go to {x}", "{x} 보러 가기"],
     wait: ["Opening…", "여는 중이에요…"], fail: ["The handbook couldn't be loaded. Check your connection.", "안내서를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."], again: ["Try again", "다시 시도"]
   };
-  var MINE = { "origin.html": "origin", "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "review.html": "review", "house.html": "shells", "profile.html": "badges", "friends.html": "together", "add.html": "together" };
+  var MINE = { "origin.html": "origin", "where.html": "where", "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "review.html": "review", "house.html": "shells", "profile.html": "badges", "friends.html": "together", "add.html": "together" };
   var VER = ((document.currentScript || {}).src || "").split("?")[1] || "", ROOT = ((document.currentScript || {}).src || "").replace(/[^\/]*$/, "");
   var sheet = null, st = null, kept = null, at = {}, tick = 0;
   function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }

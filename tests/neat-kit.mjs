@@ -11,6 +11,7 @@
 //   gaps    three or more of one kind in a row, and the space between them differs
 // Meant to be so? Then into ON_PURPOSE, with the reason. neat.mjs (every page and window) and inside.mjs (rounds) use it.
 export const ON_PURPOSE = {
+  "edge|.wh-verse": "Where is it written?: the found verse is marked like with a highlighter pen, right behind its words",
 };
 export const NEAT = (skip = []) => {
   const out = new Set(), seen = e => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, visibilityProperty: true }), q = e => e.getBoundingClientRect(), cs = (e, p) => getComputedStyle(e, p), n = v => parseFloat(v) || 0;

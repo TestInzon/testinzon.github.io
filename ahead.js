@@ -39,6 +39,7 @@
     showdown: { page: "fast-victorious.html", back: "fv", music: "fv2-pit", mods: [], says: /^rd\.go/ },
     stamp:    { page: "stamp.html", back: "stamp", music: "st2-calm", mods: ["stamp-cine3d.js"], says: /^st\.(sealed|allSealed|time)$|^rd\.go/ },
     origin:   { page: "origin.html" },
+    where:    { page: "where.html" },
     impostor: { page: "impostor.html", back: "impostor", music: "imp-bed-lobby", mods: ["impostor-3d/film.js", "impostor-3d/kit.js"], says: /^imp\.(cine|ready|night|bot|clue|vote)/, pics: ["assets/cards/impostor-front-accessories.webp", "assets/cards/impostor-back-wolf-smirk.webp"] }
   };
   /* Somebody who has music off, or picked another track, never hears a game's own. */

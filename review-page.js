@@ -182,6 +182,9 @@ var S = {
   backNone:   { en: "A verse you miss and then pass again shows here.", ko: "놓쳤다가 다시 통과한 구절이 여기에 보여요." },
   // Now
   nowH:       { en: "Now", ko: "지금" },
+  whereH:     { en: "Where is it written?", ko: "어디에 기록되었을까?" },
+  whereDue:   { en: "{n} verses are ready to be found again in the book.", ko: "책에서 다시 찾아볼 구절이 {n}개 있어요.", one: "{n} verse is ready to be found again in the book.", count: "n" },
+  whereGo:    { en: "Find them", ko: "찾아보기" },
   tStrong:    { en: "Holding strong", ko: "굳건한 구절" },
   tDue:       { en: "Due today", ko: "오늘 복습" },
   tShaky:     { en: "Getting shaky", ko: "흔들리는 구절" },
@@ -481,6 +484,12 @@ function nowPanel(){
   return h + '</div>';
 }
 
+// ── Places to find again (where.html, where-places.js) ── one line, only while something is due; a verse's place has a record of its own
+function whereLine(){
+  var P = window.TPPlaces, n = P ? P.due(P.store(), pg.today).length : 0;
+  return n ? '<div class="panel rs-where"><h2>' + icon("search") + esc(T("whereH")) + '</h2><p class="rs-lead-sm">' + esc(T("whereDue", { n: n })) + '</p><div class="btn-row"><a class="rs-link" href="where.html">' + esc(T("whereGo")) + R.CHEVRON + '</a></div></div>' : "";
+}
+
 // ── Missed in Stamp the Word (v2.98.0, stamp-words.js) ──
 // Verses with words missed there, the words marked. It sits apart from the
 // reviews: a verse here may not be memorised yet.
@@ -624,7 +633,7 @@ function renderPage(){
     h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
       '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>';
   } else h += pastPanel() + nowPanel();
-  h += '</div><div class="col">' + nextPanel() + stampPanel();
+  h += whereLine() + '</div><div class="col">' + nextPanel() + stampPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
   h += "</div>";
   main.innerHTML = h;

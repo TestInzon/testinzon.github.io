@@ -41,7 +41,7 @@ const film = async (sel, back) => { const tile = document.querySelector(sel), do
 const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2];
 await Promise.all([{ n: "phone, Korean, dark", w: 390, h: 844, ko: 1, dark: 1 }, { n: "computer", w: 1280, h: 800 }, { n: "small phone", w: 320, h: 568 }].map(async o => {
   const p = await home(o), tiles = await p.evaluate(() => [...document.querySelectorAll(".game-tile.has-cover")].map((t, i) => { t.id = t.id || "tpTile" + i; return "#" + t.id; }));
-  check(o.n + ": the games are there", tiles.length === 4, tiles);
+  check(o.n + ": the games are there", tiles.length === 5, tiles);
   for (const t of tiles) for (const back of [false, true]){
     const f = await p.evaluate(film, t, back), n = o.n + " " + t + (back ? " closes" : " opens"), c = f.at.map(mid), m = f.at.map(x => x[2]), sway = c.length ? Math.max(...[0, 1].map(i => Math.max(...c.map(x => x[i])) - Math.min(...c.map(x => x[i])))) : 0;
     check(n + ": no picture travels, no copy", !f.came.length && !f.beside && !f.names, f); check(n + ": the card keeps its own place", f.at.length > 1 && sway <= 24 && Math.max(...m) - Math.min(...m) <= Math.max(...m) * .1, [sway, Math.min(...m), Math.max(...m)]);

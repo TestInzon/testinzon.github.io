@@ -86,8 +86,8 @@
   }
   var PARK_CAP_MS = 60 * 60 * 1000;
   /* What can be shown, the first one winning when several pages are open. */
-  var DOINGS = ["impostor", "showdown", "stamp", "origin"];
-  var DOING_PAGES = { "impostor": "impostor", "fast-victorious": "showdown", "stamp": "stamp", "origin": "origin" };
+  var DOINGS = ["impostor", "showdown", "stamp", "where", "origin"];
+  var DOING_PAGES = { "impostor": "impostor", "fast-victorious": "showdown", "stamp": "stamp", "where": "where", "origin": "origin" };
   var HID_MS = 60 * 1000;
   var CACHE_PREFIX = "tp_online_status_";
   var STR = {
@@ -97,6 +97,7 @@
     "status.offline":       { en: "Appear offline", ko: "오프라인으로 표시" },
     "status.seen.offline":  { en: "Offline", ko: "오프라인" },
     "status.doing.origin":   { en: "Studying in Origin", ko: "Origin에서 공부하는 중" },
+    "status.doing.where":    { en: "Finding where it is written", ko: "어디에 기록되었는지 찾는 중" },
     "status.doing.showdown": { en: "Being Fast & Victorious", ko: "빠르게 승리하는 중" },
     "status.doing.stamp":    { en: "Stamping the Word", ko: "말씀에 도장 찍는 중" },
     "status.doing.impostor": { en: "Not being an Impostor", ko: "절대 임포스터 아님" },

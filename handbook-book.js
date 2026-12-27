@@ -19,13 +19,14 @@ window.TPBook = (function(){
 var COVER = function(n){ return function(ko){ return "assets/covers/cover-" + n + "-accessories" + (ko ? "" : "-en") + ".webp"; }; };
 var PARTS = [
   { id: "start", icon: "home", name: ["Where to start", "어디서 시작할까요"],
-    lead: ["Four ways into the book of Revelation. Begin with the one that looks fun.", "요한계시록으로 들어가는 네 가지 길이에요. 재미있어 보이는 것부터 해 보세요."],
+    lead: ["Five ways into the book of Revelation. Begin with the one that looks fun.", "요한계시록으로 들어가는 다섯 가지 길이에요. 재미있어 보이는 것부터 해 보세요."],
     blocks: [
       { doors: [
         ["impostor", ["Find who doesn't know the word. There's nothing to learn first.", "단어를 모르는 사람을 찾아요. 미리 외울 것은 없어요."]],
         ["stamp", ["Tap the words that are missing from a verse.", "구절에서 빠진 단어를 눌러요."]],
         ["fv", ["Type verses by heart and race the others.", "외운 구절을 입력하며 함께 달려요."]],
-        ["origin", ["Read, hide words and learn at your own pace.", "읽고, 단어를 가리며 내 속도로 익혀요."]] ] },
+        ["origin", ["Read, hide words and learn at your own pace.", "읽고, 단어를 가리며 내 속도로 익혀요."]],
+        ["where", ["See a verse and find its chapter and number.", "말씀을 보고 몇 장 몇 절인지 찾아요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["user", ["Guests can play", "게스트도 할 수 있어요"], ["With an account, what you learn and earn follows you to every device.", "계정이 있으면 외운 것과 모은 것이 어느 기기에서나 이어져요."]],
         ["globe", ["Two languages", "두 가지 언어"], ["Change the language in the window behind your picture. The Bible version is picked in each game.", "언어는 내 사진을 누르면 나오는 창에서 바꿔요. 번역본은 게임마다 따로 골라요."]] ] }
@@ -123,6 +124,28 @@ var PARTS = [
         ["eye", ["See where your friends are", "친구가 어디를 보는지"], ["Their cursors stand on the same words on your page. Press a name to go where that friend is.", "친구의 커서가 내 화면의 같은 단어 위에 보여요. 이름을 누르면 그 친구가 있는 곳으로 가요."]],
         ["lock", ["Friends' cursors", "친구들의 커서"], ["Turn them off at any time. Then nobody sees yours either.", "언제든지 끌 수 있어요. 그러면 내 커서도 아무에게도 안 보여요."]],
         ["heart", ["Your progress stays yours", "내 기록은 그대로"], ["Nothing a friend taps changes what you have learned.", "친구가 무엇을 눌러도 내가 익힌 기록은 바뀌지 않아요."]] ] }
+    ] },
+  { id: "where", icon: "search", name: ["Where is it written?", "어디에 기록되었을까?"], pic: COVER("where"), go: "where.html",
+    lead: ["Get to know where each verse stands. No clock, and a wrong tap only shows you the way.", "말씀이 어디에 있는지 익히는 곳이에요. 시간 제한이 없고, 틀리면 길을 알려 줘요."],
+    blocks: [
+      { h: ["How it goes", "이렇게 해요"], steps: [
+        [["Read the verse", "말씀을 읽으세요"], ["They come from the chapters you choose, {wh.round} a round unless you change it. Fewer chapters make it easier.", "내가 고른 장에서 나와요. 바꾸지 않으면 한 판은 {wh.round}절이에요. 장이 적을수록 쉬워요."]],
+        [["Tap the chapter", "장을 누르세요"], ["If it isn't that one, you're told whether to look earlier or later, and what that chapter is about.", "그 장이 아니면 더 앞인지 뒤인지, 그 장이 무슨 내용인지 알려 줘요."]],
+        [["Then the verse number", "그다음 절을 누르세요"], ["When it's found, the book opens at that page: the verse, and those around it. Read on as far as you like.", "찾으면 책이 그곳에서 펼쳐져요. 앞뒤 구절도 원하는 만큼 읽을 수 있어요."]] ] },
+      { h: ["How hard", "난이도"], rows: [
+        ["dot d-easy", ["Easy", "쉬움"], ["The chapter is given, you find the verse number.", "장은 알려 주고, 몇 절인지만 찾아요."]],
+        ["dot d-medium", ["Medium", "보통"], ["You find both.", "장과 절을 모두 찾아요."]],
+        ["dot d-hard", ["Hard", "어려움"], ["You see only a few words of the verse.", "구절에서 몇 단어만 보여 줘요."]] ] },
+      { h: ["Study together", "함께 공부하기"], rows: [
+        ["users", ["Up to {room.max} of you", "{room.max}명까지"], ["Press Study together, make a room and share its link. Everybody gets the same verse and gives an answer.", "‘함께 공부하기’를 누르고 방을 만들어 링크를 보내세요. 모두 같은 말씀을 보고 각자 답해요."]],
+        ["eye", ["The answers open together", "답은 함께 열려요"], ["Nobody sees who said what, only how many found it. What one of you finds, all have found.", "누가 뭐라고 답했는지는 보이지 않고, 몇 명이 찾았는지만 보여요. 한 명이 찾으면 모두 찾은 거예요."]],
+        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses and how hard it is, and can open the answer or go on if somebody is slow.", "본문과 난이도를 정하고, 늦어지면 답을 열거나 다음으로 넘어갈 수 있어요."]],
+        ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
+      { h: ["Good to know", "알아 두면 좋아요"], rows: [
+        ["repeat", ["It comes back", "다시 나와요"], ["A verse you didn't find at the first tap returns a little later, and again the next day. One you did find comes back after {wh.g1}, {wh.g2}, {wh.g3}, {wh.g4} and {wh.g5} days.", "한 번에 찾지 못한 구절은 조금 뒤에, 그리고 다음 날 다시 나와요. 한 번에 찾은 구절은 {wh.g1}일, {wh.g2}일, {wh.g3}일, {wh.g4}일, {wh.g5}일 뒤에 나와요."]],
+        ["search", ["Hints", "힌트"], ["A hint leaves fewer numbers and tells you more. The verse then comes back the next day.", "힌트를 누르면 숫자가 줄고 단서가 나와요. 그 구절은 다음 날 다시 나와요."]],
+        ["check", ["The same words twice", "똑같은 말씀"], ["Some verses stand in more than one place, word for word. Every one of those places is right.", "여러 곳에 똑같이 기록된 말씀이 있어요. 그중 어디를 골라도 맞아요."]],
+        ["star", ["Places you know", "내가 아는 자리"], ["Each verse you find at the first tap fills its chapter a little.", "한 번에 찾은 구절마다 그 장이 조금씩 채워져요."]] ] }
     ] },
   { id: "together", icon: "users", name: ["Playing together", "함께하기"],
     lead: ["Up to {room.max} players in a room. We are one, whoever wins.", "한 방에 {room.max}명까지 할 수 있어요. 누가 이겨도 우리는 하나예요."],

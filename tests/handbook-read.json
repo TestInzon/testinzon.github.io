@@ -54,5 +54,16 @@
   "study-room.js set": "192e5badfc",
   "study-room.js pointers": "5bc5db03c4",
   "study-origin.js spotOf": "1d68e827a6"
+  },
+ "where": {
+  "where-places.js whApply": "9c1f5fe4e2",
+  "where-places.js whRound": "33c75f24a0",
+  "where-places.js whSame": "52703079ae",
+  "where.js tap": "fa5ca9ebc2",
+  "where.js help": "e5e6d6d6aa",
+  "where.js got": "3916e2304c",
+  "where-together.js step": "191b42e498",
+  "where-together.js record": "391b501edd",
+  "where-together.js over": "949f3985af"
  }
 }

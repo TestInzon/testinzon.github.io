@@ -1,0 +1,125 @@
+/* where.css · "Where is it written?" (where.html, where.js). The owner's picture of 27 Dec 2026 sets the mood: a calm library, an open
+   book, one line of it aglow. The round is that book: the verse on the left page, the numbers on the right; on a phone one page. */
+.wh-main{ --leaf:#FCF6E6; --leaf-2:#F6ECD2; --leaf-edge:#E2D1A8; --leaf-ink:#33261A; --leaf-soft:#6E5A41; --tile:#FFFDF6; --tile-edge:#D3BF93; --glow:#FFD54A; --glow-soft:rgba(255,205,60,.42); --cover:#7A4A22; }
+[data-theme="dark"] .wh-main{ --leaf:#2A2219; --leaf-2:#231C14; --leaf-edge:#4B3C29; --leaf-ink:#F4E9D3; --leaf-soft:#C2AE8E; --tile:#372D20; --tile-edge:#5E4C34; --glow:#F2B632; --glow-soft:rgba(242,182,50,.30); --cover:#120D08; }
+
+/* ── choosing ── */
+.wh-lead{ font-size:1.12rem; font-weight:600; line-height:1.5; color:var(--ink); margin:0; }
+.wh-slots i{ font-style:normal; display:inline-grid; place-items:center; box-sizing:border-box; border-radius:12px; font-variant-numeric:tabular-nums; }
+.wh-goes{ margin:14px 0 18px; }
+.wh-due{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; margin:0 0 16px; padding:10px 12px 10px 16px; border-radius:16px; background:var(--accent-tint); border:1px solid var(--accent-border); color:var(--ink); font-weight:600; }
+.wh-pick{ margin:0; padding:0; max-width:none; min-height:0; background:none; border:0; border-radius:0; box-shadow:none; }      /* the study plan's picker, without its window */
+.wh-pick .vp, .wh-pick .tp-seg{ margin-bottom:16px; } .wh-pick .tp-seg#whLv{ margin-bottom:8px; } .wh-pick .note{ margin:8px 0 16px; }
+.wh-two{ display:flex; flex-wrap:wrap; gap:16px; } .wh-two > div{ flex:2 1 150px; min-width:0; } .wh-two > div + div{ flex:3 1 270px; } .wh-two .tp-seg{ margin-bottom:0; }
+.wh-go{ min-width:min(220px, 100%); min-height:52px; font-size:1.05rem; }
+.wh-map h2{ margin-top:0; }
+.wh-count{ margin:0 0 12px; color:var(--ink-mid); }
+.wh-chs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:8px; }
+.wh-chs .wh-ch{ position:relative; overflow:hidden; min-width:0; min-height:52px; padding:0; border-radius:14px; background:var(--field-bg); font-size:1.05rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.wh-ch::before{ content:""; position:absolute; inset:auto 0 0; height:var(--fill, 0%); background:var(--glow-soft); }
+.wh-ch.has::before{ min-height:6px; } .wh-ch.all::before{ background:var(--glow); }
+.wh-ch span{ position:relative; } .wh-ch.all span{ color:#33261A; }
+.wh-ch.in{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.wh-pic{ display:none; }      /* a wide window has room for it under the chapters; a phone has just come from the card that shows it */
+@media (min-width:760px){ .wh-pic{ display:block; box-sizing:border-box; width:100%; height:auto; max-height:min(46vh, 520px); object-fit:cover; object-position:57% 8%; border-radius:22px; box-shadow:var(--grand-shadow); } }
+.wh-fail{ max-width:520px; }
+
+/* ── the book ── */
+body[data-wh="round"] > header{ display:none; }
+body[data-wh="round"] #whMain{ display:block; }
+.wh-book{ position:relative; box-sizing:border-box; max-width:1180px; margin:0 auto; border-radius:22px; background:var(--leaf); color:var(--leaf-ink); border:1px solid var(--leaf-edge); box-shadow:0 2px 0 var(--leaf-2), 0 5px 0 var(--leaf-edge), 0 24px 50px -22px rgba(60,35,10,.55); }
+.wh-page{ box-sizing:border-box; min-width:0; padding:14px 16px 16px; }
+.wh-right{ padding-top:0; }
+.wh-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wh-dots{ display:flex; gap:7px; }
+.wh-dots i{ box-sizing:border-box; width:12px; height:12px; border-radius:50%; border:2px solid var(--tile-edge); }
+.wh-dots i.ok{ background:var(--green); border-color:var(--green); }
+.wh-dots i.back{ background:var(--glow); border-color:#B98512; }
+.wh-dots i.now{ box-shadow:0 0 0 3px var(--glow-soft); border-color:var(--leaf-soft); }
+.wh-bar .wh-stop{ flex:none; width:44px; height:44px; min-height:44px; padding:0; margin:-4px -8px 0 0; border-radius:50%; background:transparent; border-color:transparent; color:var(--leaf-soft); }
+.wh-bar .wh-stop:hover{ background:var(--leaf-2); color:var(--leaf-ink); }
+.wh-verse{ margin:6px 0 14px; line-height:1.6; font-weight:500; text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere; }
+.wh-verse.is-s{ font-size:1.32rem; } .wh-verse.is-m{ font-size:1.18rem; } .wh-verse.is-l{ font-size:1.06rem; } .wh-verse.is-xl{ font-size:1rem; line-height:1.55; }
+/* the line that glows: only once its place is found */
+.wh-verse span{ background:linear-gradient(var(--glow-soft), var(--glow-soft)) 0 0 / 0% 100% no-repeat; -webkit-box-decoration-break:clone; box-decoration-break:clone; border-radius:4px; }
+.wh-found .wh-verse span{ background-size:100% 100%; transition:background-size .7s cubic-bezier(.3,.7,.3,1); }
+.wh-slots{ display:flex; align-items:center; gap:9px; font-size:1.15rem; font-weight:700; }
+.wh-slots i{ min-width:58px; height:52px; padding:0 6px; font-size:1.5rem; font-weight:800; background:var(--tile); border:2px solid var(--tile-edge); }
+.wh-slots i.now{ border-color:#D49A15; box-shadow:0 0 0 4px var(--glow-soft); }
+.wh-slots i.set{ background:var(--glow); border-color:#D49A15; color:#33261A; }
+.wh-say{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; box-sizing:border-box; height:132px; padding:12px 0 6px; border-top:1px solid var(--leaf-edge); }
+.wh-words{ min-width:0; line-height:1.4; } .wh-words b{ display:block; font-weight:700; font-size:1.04rem; } .wh-words > span{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; margin-top:3px; font-size:.93rem; line-height:1.38; color:var(--leaf-soft); }
+.wh-say button{ flex:none; min-width:92px; min-height:46px; }
+.wh-say button.wh-hint{ background:var(--tile); border-color:var(--tile-edge); color:var(--leaf-ink); }
+.wh-say button[hidden]{ display:none; }
+.wh-board{ display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:7px; align-content:start; }
+.wh-board button{ min-width:0; min-height:46px; padding:0; border-radius:12px; font-size:1.12rem; font-weight:700; font-variant-numeric:tabular-nums; background:var(--tile); border:1px solid var(--tile-edge); color:var(--leaf-ink); box-shadow:0 1px 0 var(--tile-edge); }
+.wh-board button:not(:disabled):hover{ background:var(--leaf-2); border-color:#D49A15; }
+.wh-board button:disabled{ background:transparent; border-color:transparent; box-shadow:none; color:var(--leaf-soft); opacity:var(--off); }
+.wh-board button.glow{ background:var(--glow); border-color:#D49A15; color:#33261A; box-shadow:0 0 0 5px var(--glow-soft); }
+.wh-board.few{ grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); } .wh-board.few button{ min-height:60px; font-size:1.35rem; }
+.wh-board.is-read{ display:block; }
+/* the page of the book where the verse stands: it marked, its neighbours quieter */
+.wh-read h3{ margin:2px 0 10px; font-size:.8rem; font-weight:700; letter-spacing:.06em; color:var(--leaf-soft); }
+.wh-read h4{ margin:16px 0 8px; font-size:1.02rem; font-weight:700; color:var(--leaf-ink); } .wh-read h3 + h4{ margin-top:0; }
+.wh-read p{ position:relative; margin:0 0 6px; padding:5px 10px 5px 34px; line-height:1.62; color:var(--leaf-soft); word-break:keep-all; overflow-wrap:anywhere; }
+.wh-read p.me{ margin:4px 0 10px; padding-top:10px; padding-bottom:10px; border-radius:12px; background:var(--glow-soft); box-shadow:inset 4px 0 0 #D49A15; color:var(--leaf-ink); font-weight:600; }
+.wh-read sup{ position:absolute; left:10px; top:.62em; font-size:.78rem; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; } .wh-read .me sup{ top:.95em; }
+.wh-board .wh-on{ display:flex; align-items:center; gap:7px; min-height:40px; margin:0 0 8px; padding:4px 14px 4px 10px; border-radius:999px; background:transparent; border-color:var(--tile-edge); box-shadow:none; font-size:.9rem; font-weight:600; color:var(--leaf-soft); } .wh-board .wh-on[hidden]{ display:none; } .wh-read + .wh-on{ margin:8px 0 0; }
+.wh-on .tp-ic{ transform:rotate(90deg); }
+/* what to press stays in reach, however far somebody reads on */
+.wh-found .wh-say{ position:sticky; top:66px; z-index:2; height:auto; min-height:74px; background:var(--leaf); }
+@media (max-width:899px){ .wh-found .wh-verse{ display:none; } .wh-found .wh-slots{ margin:8px 0 14px; } }      /* the verse stands in its place below, with those around it */
+@media (min-width:900px){
+  /* two pages, and the fold between them */
+  .wh-book{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); min-height:min(600px, calc(100vh - 150px)); margin-top:12px; }
+  .wh-page{ padding:22px 34px 28px; }
+  .wh-left{ display:flex; flex-direction:column; }
+  .wh-book::before{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(90deg, transparent 42%, rgba(90,60,20,.13) 50%, rgba(90,60,20,.11) 50%, transparent 56%); }
+  .wh-page{ position:relative; }
+  .wh-left .wh-verse{ margin:auto 0; padding:18px 0; } .wh-left .wh-slots{ margin-bottom:8px; }
+  .wh-found .wh-left{ position:sticky; top:66px; align-self:start; box-sizing:border-box; height:min(560px, calc(100vh - 160px)); }      /* read on as far as you like: the verse stays beside it */
+  .wh-verse.is-s{ font-size:1.75rem; } .wh-verse.is-m{ font-size:1.5rem; } .wh-verse.is-l{ font-size:1.32rem; } .wh-verse.is-xl{ font-size:1.2rem; }
+  .wh-say{ border-top:0; padding-top:4px; } .wh-words b{ font-size:1.15rem; }
+  .wh-board{ grid-template-columns:repeat(auto-fill, minmax(56px, 1fr)); gap:9px; } .wh-board button{ min-height:56px; font-size:1.25rem; }
+}
+@media (max-width:380px){ .wh-page{ padding-left:13px; padding-right:13px; } .wh-board{ gap:6px; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); } .wh-board button{ min-height:44px; } .wh-slots i{ min-width:52px; height:46px; } }
+@media (prefers-reduced-motion: no-preference){
+  .wh-found .wh-board{ transform-origin:0 0; animation:whOpen .5s cubic-bezier(.2,.75,.25,1) both; }
+  .wh-verse{ animation:whTurn .32s ease-out both; }
+  .wh-slots i.set{ animation:whSet .28s cubic-bezier(.2,1.5,.4,1); }
+  .wh-board button.glow{ animation:whGlow 1.4s ease-in-out infinite alternate; }
+  .wh-ch.lit::before{ animation:whFill .9s .25s cubic-bezier(.2,.8,.2,1) backwards; }
+}
+@media (prefers-reduced-motion: reduce){ .wh-found .wh-verse span{ transition:none; } }
+@keyframes whTurn{ from{ opacity:0; transform:translateX(14px); } }
+@keyframes whOpen{ from{ opacity:0; transform:perspective(1100px) rotateY(-38deg); } }
+@keyframes whSet{ from{ transform:scale(.7); } }
+@keyframes whGlow{ to{ box-shadow:0 0 0 9px var(--glow-soft); } }
+@keyframes whFill{ from{ height:0; min-height:0; } }
+
+/* ── how it went ── */
+.wh-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+.wh-chips span{ padding:7px 13px; border-radius:999px; font-weight:700; font-variant-numeric:tabular-nums; }
+.wh-chips .ok{ background:var(--green-tint); border:1px solid var(--green-border); color:var(--green-text); }
+.wh-chips .back{ background:var(--glow-soft); border:1px solid #D49A15; color:var(--ink); }
+.wh-done .rv-label{ margin-top:14px; }
+
+/* ── with friends (where-together.js) ── */
+#studyDock{ display:none; }      /* who is here stands in the page itself, and the way to the room too */
+.wh-here{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:14px 0 6px; } .wh-here .rd-seat{ opacity:1; } .wh-here button{ min-height:40px; padding:4px 14px; font-size:.92rem; } .wh-here button b{ letter-spacing:.06em; }
+.wh-line{ margin:0 0 16px; }
+#whFaces{ min-height:40px; } #whFaces .rd-seats, .wh-here .rd-seats{ gap:5px 6px; justify-content:flex-start; } #whFaces .rd-seat, #whFaces .rd-seat .avatar-img{ width:28px; height:28px; } #whFaces .rd-tick{ width:13px; height:13px; font-size:8px; border-color:var(--leaf); } #whFaces .rd-seat{ transition:opacity .2s; }
+.with .wh-say{ height:112px; } .wh-found .with .wh-say{ height:auto; min-height:84px; }
+.wh-btns{ flex:none; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.wh-board .wh-back{ grid-column:1 / -1; justify-self:start; margin:0; } .wh-back .tp-ic{ transform:none; }
+.wh-chat{ box-sizing:border-box; } .wh-chat h2{ margin-top:0; } .wh-chat .chat-box{ height:clamp(150px, 30vh, 260px); }
+.with .wh-chat{ margin-top:22px; }
+@media (max-width:560px){ .wh-btns{ flex-direction:column; } }
+@media (min-width:1100px){
+  body[data-wh="round"] #whMain.with{ display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:20px; max-width:1500px; margin:12px auto 0; align-items:start; } #whMain.with > *{ grid-column:auto; }
+  .with .wh-book{ width:100%; margin-top:0; } .with .wh-chat{ position:sticky; top:66px; margin:0; } .with .wh-chat .chat-box{ height:min(380px, calc(100vh - 340px)); }
+  .with .wh-page{ padding-left:26px; padding-right:26px; }
+}
+.wh-in{ animation:whIn .28s ease-out both; } @keyframes whIn{ from{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .wh-in{ animation-duration:.1s; } }

@@ -574,7 +574,7 @@
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
-    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_review: { en: "Reviews", ko: "복습" },
+    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "Where is it written?", ko: "어디에 기록되었을까?" }, in_review: { en: "Reviews", ko: "복습" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you did your Reviews.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 복습한 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
@@ -1037,9 +1037,9 @@
   /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
-  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], review: ["h2"] }, EVERY = ["h8", "h5"];
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"] }, EVERY = ["h8", "h5"];
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
-  var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "review.html": "review" }[location.pathname.split("/").pop()] || "stamp";
+  var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
   function actHTML(list, note){ return '<ul class="' + list + '">' + lines(PAYS[act]) + "</ul>" + (NOTES[act] ? '<p class="' + note + '">' + NOTES[act].map(function(k){ return esc(w(k)); }).join(" ") + "</p>" : ""); }
   function waysHTML(list, note){

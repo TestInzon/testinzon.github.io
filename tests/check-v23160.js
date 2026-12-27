@@ -20,7 +20,7 @@ function load(page, o){ o = o || {}; const asked = [], ls = Object.assign({}, o.
 const quietly = ms => new Promise(f => setTimeout(f, ms));
 (async () => {
   const L = load("profile.html"), G = L.A.GAMES, music = read("music.js"), g3 = read("impostor-3d/game.js");
-  check("the games on the list are the four of the site", Object.keys(G).join() === "showdown,stamp,origin,impostor");
+  check("the games on the list are the five of the site", Object.keys(G).join() === "showdown,stamp,origin,where,impostor");
   for (const k of Object.keys(G)){ const g = G[k]; check(k + ": its page is there", there(g.page)); if (!g.back) continue;
     for (const l of ["en", "ko"]) for (const s of ["inked", "soft"]){ const f = "assets/backdrops/bg-" + g.back + "-" + s + "-" + l + ".webp"; check(k + ": " + f + " is there", there(f)); }
     const own = new RegExp('of: "' + k + '"[\\s\\S]*?calm: \\["([^"]+)"').exec(music); check(k + ": its first music is the one the page starts with", own && own[1] === g.music && there("assets/sfx/" + g.music + ".mp3"), own && own[1]);

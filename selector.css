@@ -61,6 +61,7 @@ html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left:not(:disabled), htm
 /* Too many names for one line: two of them above, the rest below. The pill slides across both (v2.427.0) */
 :is(#seg#seg#seg, .tp-seg).rows{ --seg-pad:6px; display:grid; width:100%; grid-auto-flow:row; grid-template-columns:repeat(6, minmax(0, 1fr)); }
 :is(#seg#seg#seg, .tp-seg).rows > button{ grid-column:span 2; } :is(#seg#seg#seg, .tp-seg).rows > button:nth-child(-n+2){ grid-column:span 3; }
+:is(#seg#seg#seg, .tp-seg).rows:has(> :nth-child(6)) > button{ grid-column:span 3; }   /* six stand two and two */
 /* what belongs to the choice, right below: it comes in softly */
 .tp-side.is-new{ animation:tpSide .22s ease-out; } @keyframes tpSide{ from{ opacity:0; transform:translateY(5px); } } @media (prefers-reduced-motion:reduce){ .tp-side.is-new{ animation:none; } }
 :is(#seg#seg#seg, .tp-seg).hidden{ display:none; }

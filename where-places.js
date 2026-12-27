@@ -1,0 +1,144 @@
+/* where-places.js · what somebody knows about where a verse stands (Where is it written?, where.html; Reviews shows it too).
+   ─────────────────────────────────────────────────────────────────────
+   The owner, 27 Dec 2026: "I also need one more item on the study section other than Origin", and of three ideas this one.
+
+   · It fits in with Reviews: the same gaps (1, 3, 7, 14, 30 days), a miss brings a verse back tomorrow, being late never
+     fades it. It is a record of its own, because saying a verse and knowing its place are two things: nothing here
+     touches a review, a count or a study plan.
+   · A verse's record is one short text, "2.20453.0.20450": how many times in a row it was found (up to 5), the day it is due,
+     1 when it was missed last time, the day of the last answer. Days are Reviews' own (local calendar days since 1970).
+     Signed in at users/<uid>/stats/where/<ch:v>, which today's rules allow; a guest's stay on the device.
+   · The first answer of a day counts. Found again before it is due changes nothing, so practice is free; a miss always counts.
+   · An answer waits on the device until the account has it (RRG.kept), also while the account is still loading.
+     Sent twice, or from two devices on one day, it is counted once.
+   · Asked the easy way (the chapter was given), a found verse comes back after three days at the most: half of its place is known.
+   TPPlaces.store(), answer(key, ok), due(store, today), known(store), who() */
+(function(){
+"use strict";
+//__WH_PURE_START__
+var WH_GAPS = [1, 3, 7, 14, 30], WH_ROUND = 7, WH_AGAIN = 5, WH_LIKE = 0.55, WH_EASY = 2;
+function whKey(k){ return /^\d{1,2}:\d{1,2}$/.test(String(k)); }
+function whRead(s){
+  var m = /^([0-5])\.(\d{1,6})\.([01])\.(\d{1,6})$/.exec(String(s));
+  return m ? { b: +m[1], d: +m[2], n: m[3] === "1", a: +m[4] } : null;
+}
+function whSay(r){ return r.b + "." + r.d + "." + (r.n ? 1 : 0) + "." + r.a; }
+// One answer onto one record. Gives the record back as it was when the answer changes nothing.
+function whApply(was, ok, today, easy){
+  var r = whRead(was), top = easy ? Math.max(WH_EASY, r ? r.b : 0) : WH_GAPS.length;
+  if (r && r.a >= today) return was;                 // answered today already, here or on another device
+  if (r && ok && r.d > today) return was;            // found again before its day: practice
+  var b = ok ? Math.min((r ? r.b : 0) + 1, top) : 0;
+  return whSay({ b: b, d: today + (ok ? WH_GAPS[b - 1] : WH_GAPS[0]), n: !ok, a: today });
+}
+function whOrder(a, b){ var x = a.split(":"), y = b.split(":"); return x[0] - y[0] || x[1] - y[1]; }
+// What is ready to be found again, the oldest first.
+function whDue(store, today){
+  return Object.keys(store).filter(function(k){ var r = whRead(store[k]); return whKey(k) && r && r.d <= today; })
+    .sort(function(a, b){ return whRead(store[a]).d - whRead(store[b]).d || whOrder(a, b); });
+}
+function whKnown(store){ return Object.keys(store).filter(function(k){ var r = whRead(store[k]); return whKey(k) && r && !r.n && r.b > 0; }); }
+
+// ── Words that read alike ── the same kind of words as in the games, without marks and capitals
+function whWords(s){ return String(s).toLowerCase().split(/[\s\-–—]+/).map(function(w){ return w.replace(/[^\p{L}\p{N}]/gu, ""); }).filter(Boolean); }
+function whSame(a, b){ return whWords(a).join(" ") === whWords(b).join(" "); }
+// How much two verses share, in order: 1 the same words, 0 none.
+function whLike(a, b){
+  var x = whWords(a), y = whWords(b), d = [], i, j, up, t;
+  if (!x.length || !y.length) return 0;
+  for (j = 0; j <= y.length; j++) d.push(0);
+  for (i = 1; i <= x.length; i++) for (up = 0, j = 1; j <= y.length; j++){ t = d[j]; d[j] = x[i - 1] === y[j - 1] ? up + 1 : Math.max(d[j], d[j - 1]); up = t; }
+  return 2 * d[y.length] / (x.length + y.length);
+}
+/* The verses of a round. First what is ready to be found again, five at most while there is something new; then new ones, those
+   the player has learned by heart before the others; then what is known already, the next one due first. Never the same words twice.
+   pool: keys, text(key), heart: { "5:9": true }, rand: 0 to 1 */
+function whRound(pool, store, today, text, heart, rand, size){
+  size = size || WH_ROUND;
+  var mix = function(l){ l = l.slice(); for (var i = l.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; };
+  var inPool = {}; pool.forEach(function(k){ inPool[k] = 1; });
+  var due = whDue(store, today).filter(function(k){ return inPool[k]; });
+  var fresh = mix(pool.filter(function(k){ return !whRead(store[k]); }));
+  fresh = fresh.filter(function(k){ return heart[k]; }).concat(fresh.filter(function(k){ return !heart[k]; }));
+  var rest = mix(pool.filter(function(k){ var r = whRead(store[k]); return r && r.d > today; })).sort(function(a, b){ return whRead(store[a]).d - whRead(store[b]).d; });
+  var out = [], said = {};
+  var take = function(list, most){ list.some(function(k){ if (most <= 0 || out.length >= size) return true; var w = whWords(text(k)).join(" "); if (!w || said[w] || out.indexOf(k) >= 0) return false; said[w] = 1; out.push(k); most--; return false; }); };
+  take(due, WH_AGAIN); take(fresh, size); take(due, size); take(rest, size);
+  return mix(out);
+}
+/* The hard way shows a few words out of the verse. The run that fewest other verses have, so there is one place to find; where
+   several verses hold it all the same, each of them is right. { say, run }: as it is shown, and the bare words. */
+function whHolds(text, run){ return (" " + whWords(text).join(" ") + " ").indexOf(" " + run + " ") >= 0; }
+function whPart(k, keys, text, rand, few){
+  var raw = String(text(k)).split(/\s+/).filter(Boolean), n = raw.length, len = Math.max(few ? 3 : 5, Math.min(few ? 6 : 9, Math.round(n * 0.35))), best = 1e9, at = [];
+  if (n <= len + 2) return { say: raw.join(" "), run: whWords(raw.join(" ")).join(" ") };
+  var others = keys.filter(function(x){ return x !== k; }).map(function(x){ return " " + whWords(text(x)).join(" ") + " "; });
+  for (var i = 0; i + len <= n; i++){
+    var run = " " + whWords(raw.slice(i, i + len).join(" ")).join(" ") + " ", m = others.filter(function(o){ return o.indexOf(run) >= 0; }).length;
+    if (m < best){ best = m; at = [i]; } else if (m === best) at.push(i);
+  }
+  var s = at[Math.floor(rand() * at.length)], cut = raw.slice(s, s + len).join(" ");
+  return { say: (s ? "… " : "") + cut + (s + len < n ? " …" : ""), run: whWords(cut).join(" ") };
+}
+//__WH_PURE_END__
+var pure = { GAPS: WH_GAPS, ROUND: WH_ROUND, AGAIN: WH_AGAIN, LIKE: WH_LIKE, read: whRead, apply: whApply, due: whDue, known: whKnown, same: whSame, like: whLike, words: whWords, round: whRound, part: whPart, holds: whHolds, order: whOrder, isKey: whKey };
+if (typeof window === "undefined"){ if (typeof module !== "undefined") module.exports = pure; return; }
+
+// ── Whose, and where it is kept ──
+var GUEST_KEY = "rrgGuestWhere";
+function has(){ return typeof RRG !== "undefined" && !!RRG; }
+// "" for a guest, a uid, or that of whoever this device remembers while the account loads
+function who(){
+  var boot = (window.__rrgBoot || {}).account;
+  if (has() && RRG.user) return RRG.user.uid;
+  return has() && !RRG._authResolved && boot && boot.uid ? boot.uid : "";
+}
+function guest(){ try { var s = JSON.parse(localStorage.getItem(GUEST_KEY) || "null"); return s && s.r && typeof s.r === "object" ? s.r : {}; } catch(e){ return {}; } }
+// What waits here for the account: one entry a day, { d: day, a: { "5:9": 1, … } } (0 missed, 1 found, 2 found the easy way), so a long evening never pushes a game's result out of the list.
+function waiting(uid){ return has() && RRG.kept ? RRG.kept.of(uid, "where").filter(function(x){ return x.data && x.data.a; }) : []; }
+function lay(onto, data){ Object.keys(data.a).forEach(function(k){ if (whKey(k)) onto[k] = whApply(onto[k], !!data.a[k], data.d, data.a[k] === 2); }); return onto; }
+// Everything known now: what the account says, and on top what is still on its way there.
+function store(){
+  var uid = who(); if (!uid) return guest();
+  var st = has() && RRG.user ? RRG.stats : ((window.__rrgBoot || {}).account || {}).stats, out = {}, of = (st || {}).where || {};
+  Object.keys(of).forEach(function(k){ if (whKey(k) && whRead(of[k])) out[k] = of[k]; });
+  waiting(uid).forEach(function(x){ lay(out, x.data); });
+  return out;
+}
+var going = {};
+function send(uid, data, ref){
+  if (going[ref]) return Promise.resolve();
+  going[ref] = true;
+  // the account has answered, yes or no: what was answered here meanwhile is still owed
+  var over = function(){
+    delete going[ref];
+    var now = waiting(uid).filter(function(x){ return x.ref === ref; })[0], left = {}, more = false;
+    Object.keys(now ? now.data.a : {}).forEach(function(k){ if (!(k in data.a)){ left[k] = now.data.a[k]; more = true; } });
+    if (!more) return RRG.kept.done(uid, ref);
+    var rest = { d: data.d, a: left };
+    RRG.kept.keep(uid, "where", ref, rest);
+    return send(uid, rest, ref);
+  }, wait = function(){ delete going[ref]; RRG.kept.later(ref); };
+  try {
+    return RRG._db.ref("users/" + uid + "/stats/where").transaction(function(cur){ return lay(Object.assign({}, cur), data); })
+      .then(over, function(e){ if (/permission/i.test((e && (e.code || e.message)) || "")) return over(); wait(); });
+  } catch(e){ wait(); return Promise.resolve(); }
+}
+if (has() && RRG.kept) RRG.kept.kind("where", send);
+function answer(key, ok, today, easy){
+  var uid = who(), now = store(), to = whApply(now[key], ok, today, easy);
+  if (to === now[key]) return whRead(to);
+  if (!uid){
+    var g = guest(); g[key] = to;
+    try { localStorage.setItem(GUEST_KEY, JSON.stringify({ v: 1, r: g })); } catch(e){}
+  } else {
+    var ref = "where|" + today, was = waiting(uid).filter(function(x){ return x.ref === ref; })[0], a = Object.assign({}, was && was.data.a);
+    a[key] = ok ? easy ? 2 : 1 : 0;
+    var data = { d: today, a: a };
+    RRG.kept.keep(uid, "where", ref, data);
+    if (RRG.user && RRG._db) send(uid, data, ref); else RRG.kept.later(ref);      // the account hasn't loaded yet: it is sent as soon as it has
+  }
+  return whRead(to);
+}
+window.TPPlaces = Object.assign(pure, { who: who, store: store, answer: answer, GUEST: GUEST_KEY });
+})();

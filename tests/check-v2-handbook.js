@@ -33,7 +33,7 @@ check("everything is there in Korean", pairs.every(([, v]) => same.test(v[1]) ||
 check("no long dash, short lines", !pairs.some(([, v]) => /[—–]/.test(v.join()) || v[0].length > 210), pairs.filter(([, v]) => /[—–]/.test(v.join()) || v[0].length > 210));
 // 4. what a button is called, it is called here
 const site = read("app-common.js"), all = [0, 1].map(i => pairs.map(p => p[1][i]).join("\n")), label = k => { const m = new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{\\s*en: "([^"]*)", ko: "([^"]*)"').exec(site); return m && [m[1], m[2]]; };
-for (const k of ["nav.showdown", "nav.stamp", "nav.impostor", "nav.origin", "nav.house", "sd.modeMulti", "sd.createMatch", "imp.createRoom", "sd.previewPassage", "sd.gradeMe", "st.kindTimed", "st.kindWhole", "st.skipBtn", "imp.cineMode", "org.sealedBtn", "org.randomiseBtn", "org.wordCount", "sd.lv.easy", "sd.lv.medium", "sd.lv.hard", "ach.title", "nav.settings"]){
+for (const k of ["nav.showdown", "nav.stamp", "nav.impostor", "nav.origin", "nav.where", "nav.house", "sd.modeMulti", "sd.createMatch", "imp.createRoom", "sd.previewPassage", "sd.gradeMe", "st.kindTimed", "st.kindWhole", "st.skipBtn", "imp.cineMode", "org.sealedBtn", "org.randomiseBtn", "org.wordCount", "sd.lv.easy", "sd.lv.medium", "sd.lv.hard", "ach.title", "nav.settings"]){
   const l = label(k); check(k + " is called the same here as on its button", !!l && l.every((s, i) => all[i].includes(s)), l || "no such word any more"); }
 // 5. pictures, signs, parts
 const ids = win.TPBook.PARTS.map(p => p.id), icons = read("icons.css");
@@ -54,14 +54,14 @@ check("the examples write nothing, pay nothing and know no room", !/localStorage
 // 5c. shells, by activity: each names what its page really asks to be paid
 const shells = read("shells.js"), js = s => new Function("return " + s)(), PAYS = js(/var PAYS = (\{[^}]*\})/.exec(shells)[1]), EVERY = js(/EVERY = (\[[^\]]*\]);/.exec(shells)[1]);
 const asks = f => new Set([...read(f).matchAll(/TPShells\.(round|verses|chapter|review)\(/g)].map(m => m[1])), LINES = { round: ["h1", "h7"], verses: ["h3"], chapter: ["h6"], review: ["h2"] };
-const PAGES = { stamp: ["stamp.html"], fv: ["fast-victorious.html"], impostor: ["impostor.html"], origin: ["origin.html"], review: ["review.js"] };
+const PAGES = { stamp: ["stamp.html"], fv: ["fast-victorious.html"], impostor: ["impostor.html"], origin: ["origin.html"], where: ["where.js", "where-together.js"], review: ["review.js"] };
 check("the activities are the ones there are", Object.keys(PAYS).join() === Object.keys(PAGES).join(), Object.keys(PAYS));
 for (const a of Object.keys(PAGES)){
   const got = new Set(PAGES[a].flatMap(f => [...asks(f)])); if (a === "fv" && /guestVerseAdd\(.*allHidden|RRG\.recordGame\(/.test(read("fast-victorious.html")) && asks("app-common.js").has("verses")) got.add("verses");   // its verses are paid in app-common.js
   const want = [...got].flatMap(k => LINES[k]).concat(got.has("round") ? [a === "impostor" ? "h4b" : "h4"] : []).sort().join(); check("shells: " + a + " names what it pays and nothing else", want === PAYS[a].slice().sort().join(), [want, PAYS[a]]); }
 check("Impostor's round has no verses, so its line about playing alone names none", !/TPShells\.round\(\{ key: "imp\|[^\n]*verses:/.test(read("impostor.html")) && !/verse|구절/.test(/h4b: [^\n]*/.exec(shells)[0])); check("what every day and every achievement pays stays in sight", EVERY.join() === "h8,h5");
 check("the handbook and My house show the same selector and lines", /TPShells\.waysHTML\(/.test(read("handbook-book.js")) && /waysHTML\("sh-how"/.test(shells) && /howHTML\(\)/.test(read("house.js")));
-for (const [k, key] of [["in_stamp", "nav.stamp"], ["in_fv", "nav.showdown"], ["in_impostor", "nav.impostor"], ["in_origin", "nav.origin"]]){ const m = new RegExp(k + ': \\{ en: "([^"]*)", ko: "([^"]*)"').exec(shells); check("shells call " + key + " by its name", !!m && label(key).join() === m.slice(1).join(), m && m.slice(1)); }
+for (const [k, key] of [["in_stamp", "nav.stamp"], ["in_fv", "nav.showdown"], ["in_impostor", "nav.impostor"], ["in_origin", "nav.origin"], ["in_where", "nav.where"]]){ const m = new RegExp(k + ': \\{ en: "([^"]*)", ko: "([^"]*)"').exec(shells); check("shells call " + key + " by its name", !!m && label(key).join() === m.slice(1).join(), m && m.slice(1)); }
 { const at = shells.indexOf("var S = {"), keys = [...shells.slice(at, shells.indexOf("\n  };", at)).matchAll(/(?:^\s+|\}, )(\w+): \{ en:/gm)].map(m => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i); check("no text of the shells is there twice", keys.length > 60 && !twice.length, twice); }
 // 5d. Impostor's two sides
 const imp1 = win.TPBook.part("impostor").blocks[0].sides; check("Impostor opens with a side for whoever knows the word and one for the impostor", !!imp1 && imp1.map(x => x.id).join() === "civilian,impostor");

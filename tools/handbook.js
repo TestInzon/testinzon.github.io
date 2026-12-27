@@ -49,6 +49,7 @@ function numbers(){
     "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.days1": rounds("IMP_DAYS_ONE"), "imp.stand": rounds("IMP_STAND_MS") / 1000, "imp.guard": rounds("IMP_GUARD_MIN"), "imp.watch": rounds("IMP_WATCH_MIN"),
     "imp.guess": imp("IMP_STEAL_MS") / 1000 });
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
+  const wh = require("../where-places.js"); N["wh.round"] = wh.ROUND; wh.GAPS.forEach((n, i) => { N["wh.g" + (i + 1)] = n; });
   const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];
   if (new Set(all).size !== 1) throw new Error("The games hold different numbers of players now (" + all + "): the handbook says one for all");
   N["room.bots"] = N["room.max"] - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
@@ -79,6 +80,7 @@ const RULES = {
   imp: { "impostor.html": ["impWinners", "impClueError"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },
+  where: { "where-places.js": ["whApply", "whRound", "whSame"], "where.js": ["tap", "help", "got"], "where-together.js": ["step", "record", "over"] },
   review: { "review.js": ["rvPassed", "rvTried", "rvApply"] },
   badges: { "backdrop.js": ["count", "open"] },
   shells: { "shells.js": ["apply", "togPays", "newToday", "price"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }

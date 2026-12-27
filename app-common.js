@@ -3272,6 +3272,8 @@ const RRG_STRINGS = {
   "look.padEyes":   { en: "Stick to look with", ko: "둘러보는 스틱" },
   "look.touch":      { en: "Drag to look around, pinch to come closer.", ko: "끌어서 둘러보고, 두 손가락으로 가까이 보세요." },
   "look.mouse":      { en: "Drag to look around, scroll to come closer.", ko: "끌어서 둘러보고, 스크롤로 가까이 보세요." },
+  "nav.where":       { en: "Where is it written?", ko: "어디에 기록되었을까?" },
+  "where.title":     { en: "Where is it written?", ko: "어디에 기록되었을까?" },
   "nav.origin":      { en: "Origin", ko: "Origin" },
   "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
   /* v2.30.2: Stamp the Word joins the sidebar (the owner, 22 Dec
@@ -3642,6 +3644,7 @@ const RRG_STRINGS = {
   "google.inApp":   { en: "Google doesn't allow signing in from inside another app, like KakaoTalk or Instagram. Open this page in Safari or Chrome, or use your email and a password.", ko: "Google은 카카오톡이나 인스타그램 같은 앱 안에서는 로그인을 허용하지 않아요. Safari나 Chrome에서 이 페이지를 열거나, 이메일과 비밀번호를 써 주세요." },
   "google.failed":   { en: "Google sign-in didn't work just then. Please try again, or use your email and a password.", ko: "Google 로그인이 방금 실패했어요. 다시 시도하거나 이메일과 비밀번호로 들어와 주세요." },
   /* ── game title cards ── */
+  "game.where.desc": { en: "You see a verse. Find its chapter, then its verse number.", ko: "말씀이 나오면 몇 장 몇 절인지 찾아보세요." },
   "game.origin.desc": { en: "Read the words of Revelation, hide them, and let them rise back to you.", ko: "계시록의 말씀을 읽고, 숨기고, 다시 떠오르게 하세요." },
   "game.showdown.desc": { en: "Recite the passage from memory — fastest and most faithful wins.", ko: "본문을 외워서 암송하세요 — 가장 빠르고 정확하게 외우는 사람이 이겨요." },
   /* v2.28.0: Stamp the Word joins the cards (the owner, 21 Dec 2026). */
@@ -3772,6 +3775,8 @@ const RRG_STRINGS = {
      "Activities" label it carried. */
   "home.studyH":       { en: "Study", ko: "공부" },
   "home.gamesH":       { en: "Games", ko: "게임" },
+  "home.tileWhereSub": { en: "See a verse and find its place: first the chapter, then the verse number.", ko: "말씀을 보고 어디에 있는지 찾아요. 먼저 몇 장인지, 그다음 몇 절인지요." },
+  "home.whereGo":      { en: "Start looking", ko: "찾아보기" },
   "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
@@ -7942,7 +7947,8 @@ function renderShell(){
           // Settings is a plain row at the same level as Home and
           // Friends. Origin's drawer carries the same markup.
           group("study", rrgIc("book"), rrgT("nav.study"),
-            item(READ_URL, rrgIc("book"), rrgT("nav.origin"), "read")) +
+            item(READ_URL, rrgIc("book"), rrgT("nav.origin"), "read") +
+            item("where.html", rrgIc("search"), rrgT("nav.where"), "where")) +
           group("games", rrgIc("gamepad"), rrgT("nav.games"),
             item("fast-victorious.html", rrgIc("gamepad"), rrgT("nav.showdown"), "game") +
             item("stamp.html", rrgIc("stamp"), rrgT("nav.stamp"), "stamp") +
@@ -9259,6 +9265,16 @@ const GAME_CARDS = {
     music: false,   // reading has no music
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
+  // the owner, 27 Dec 2026: "one more item on the study section other than Origin" (where.js); the cover is his
+  where: {
+    title: "Where is it written?",
+    url: "where.html",
+    cover: "assets/covers/cover-where-accessories.webp",
+    coverEn: "assets/covers/cover-where-accessories-en.webp",
+    icon: "assets/icons/icon-where.webp",
+    music: false,
+    desc: "You see a verse. Find its chapter, then its verse number."
+  },
   showdown: {
     title: "Fast & Victorious",
     url: "fast-victorious.html",
@@ -9407,6 +9423,7 @@ function rrgGameKeyForLink(a){
   if (marked && GAME_CARDS[marked]) return marked;
   if (a.tagName !== "A") return null;
   const href = a.getAttribute("href") || "";
+  if (href === "where.html") return "where";
   if (href === "origin.html") return "origin";
   if (href === "fast-victorious.html") return "showdown";
   if (href === "stamp.html") return "stamp";

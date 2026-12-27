@@ -1,0 +1,468 @@
+/* where.js · "Where is it written?" (where.html), beside Origin in Study.
+   ─────────────────────────────────────────────────────────────────────
+   The owner, 27 Dec 2026: "I also need one more item on the study section other than Origin", then "let's do 1": you see a
+   verse and find its place, first the chapter, then the verse number. His picture sets the mood: a calm library, an open
+   book, one line of it aglow. So the page IS an open book: the verse on the left page, the numbers on the right (on a phone
+   one under the other), and a verse that is found lights up.
+
+   · A wrong tap teaches: is it earlier or later, and what does stand where you tapped. The numbers on the wrong side go out.
+     After three wrong taps the right one glows, so nobody is ever stuck. Nothing runs against a clock.
+   · Verses with the very same words count wherever they stand (2:29, 3:6, 3:13, 3:22); nearly the same words: "almost", no mark.
+   · A verse not found at the first tap comes once more two or three verses later, and again tomorrow (where-places.js).
+   · Everything is saved as it is tapped; the round itself waits in this tab, so a refresh goes on where it was.
+   Alone, on the device: none of the 100 places. Shells: a round pays what a round alone pays (shells.js).
+   The headings are Origin's, word for word: tests/check-v2-where.js compares them. */
+(function(){
+"use strict";
+//__WH_PAGE_START__
+var HEADINGS = {
+  1: {1:"Prologue",4:"Greetings and Doxology",9:"John\u2019s Vision of Christ"},
+  2: {1:"To the Church in Ephesus",8:"To the Church in Smyrna",12:"To the Church in Pergamum",18:"To the Church in Thyatira"},
+  3: {1:"To the Church in Sardis",7:"To the Church in Philadelphia",14:"To the Church in Laodicea"},
+  4: {1:"The Throne in Heaven"},
+  5: {1:"The Scroll and the Lamb"},
+  6: {1:"The Seals",9:"The Fifth Seal",12:"The Sixth Seal"},
+  7: {1:"144,000 Sealed",9:"The Great Multitude in White Robes"},
+  8: {1:"The Seventh Seal and the Golden Censer",6:"The Trumpets"},
+  9: {1:"The Fifth Trumpet",13:"The Sixth Trumpet"},
+  10: {1:"The Angel and the Little Scroll"},
+  11: {1:"The Two Witnesses",15:"The Seventh Trumpet"},
+  12: {1:"The Woman and the Dragon",7:"Satan Thrown Out of Heaven"},
+  13: {1:"The Beast out of the Sea",11:"The Beast out of the Earth"},
+  14: {1:"The Lamb and the 144,000",6:"The Three Angels",14:"Harvesting the Earth and Trampling the Winepress"},
+  15: {1:"Seven Angels With Seven Plagues"},
+  16: {1:"The Seven Bowls of God\u2019s Wrath",17:"The Seventh Bowl"},
+  17: {1:"Babylon, the Prostitute on the Beast"},
+  18: {1:"Lament Over Fallen Babylon",9:"Threefold Woe Over Babylon\u2019s Fall"},
+  19: {1:"Threefold Hallelujah Over Babylon\u2019s Fall",6:"The Wedding Supper of the Lamb",11:"The Heavenly Warrior Defeats the Beast"},
+  20: {1:"The Thousand Years",7:"The Judgment of Satan",11:"The Judgment of the Dead"},
+  21: {1:"A New Heaven and a New Earth",9:"The New Jerusalem, the Bride of the Lamb"},
+  22: {1:"Eden Restored",6:"John and the Angel"}
+};
+var HEADINGS_KO = {
+  1: {1:"서문",4:"인사와 송영",9:"요한이 본 그리스도"},
+  2: {1:"에베소 교회에",8:"서머나 교회에",12:"버가모 교회에",18:"두아디라 교회에"},
+  3: {1:"사데 교회에",7:"빌라델비아 교회에",14:"라오디게아 교회에"},
+  4: {1:"하늘의 보좌"},
+  5: {1:"책과 어린 양"},
+  6: {1:"인",9:"다섯째 인",12:"여섯째 인"},
+  7: {1:"인 맞은 십사만 사천",9:"흰 옷 입은 큰 무리"},
+  8: {1:"일곱째 인과 금 향로",6:"나팔"},
+  9: {1:"다섯째 나팔",13:"여섯째 나팔"},
+  10: {1:"천사와 작은 책"},
+  11: {1:"두 증인",15:"일곱째 나팔"},
+  12: {1:"여자와 용",7:"하늘에서 쫓겨난 사단"},
+  13: {1:"바다에서 나온 짐승",11:"땅에서 올라온 짐승"},
+  14: {1:"어린 양과 십사만 사천",6:"세 천사",14:"땅의 추수와 포도주 틀"},
+  15: {1:"일곱 재앙을 가진 일곱 천사"},
+  16: {1:"하나님의 진노의 일곱 대접",17:"일곱째 대접"},
+  17: {1:"짐승을 탄 음녀 바벨론"},
+  18: {1:"무너진 바벨론을 위한 애가",9:"바벨론의 멸망과 세 번의 화"},
+  19: {1:"바벨론의 멸망과 세 번의 할렐루야",6:"어린 양의 혼인 잔치",11:"짐승을 이긴 하늘의 용사"},
+  20: {1:"천 년",7:"사단의 심판",11:"죽은 자들의 심판"},
+  21: {1:"새 하늘과 새 땅",9:"어린 양의 신부 새 예루살렘"},
+  22: {1:"회복된 에덴",6:"요한과 천사"}
+};
+// The heading a verse stands under, and all of a chapter's.
+function whHeads(ch, ko){ var h = (ko ? HEADINGS_KO : HEADINGS)[ch] || {}; return Object.keys(h).map(function(v){ return h[v]; }); }
+function whHead(ch, v, ko){
+  var h = (ko ? HEADINGS_KO : HEADINGS)[ch] || {}, at = Object.keys(h).map(Number).filter(function(n){ return n <= v; });
+  return at.length ? h[Math.max.apply(null, at)] : "";
+}
+// The numbers that stay lit after a wrong one: all on the right side of it.
+function whLeft(open, tapped, goals){
+  return open.filter(function(n){ return n !== tapped && goals.some(function(g){ return g > tapped ? n > tapped : n < tapped; }); });
+}
+// A hint leaves five, the right ones among them, and never says which end it is on.
+function whNarrow(open, goals, rand){
+  if (open.length <= 5) return open;
+  var i = open.indexOf(goals[0]), from = Math.max(0, Math.min(open.length - 5, i - Math.floor(rand() * 5)));
+  return open.slice(from, from + 5);
+}
+//__WH_PAGE_END__
+if (typeof window === "undefined"){ if (typeof module !== "undefined") module.exports = { HEADINGS: HEADINGS, HEADINGS_KO: HEADINGS_KO, heads: whHeads, head: whHead, left: whLeft, narrow: whNarrow }; return; }
+
+// ── Words, English and Korean together ──
+var S = {
+  lead:     { en: "You see a verse. Tap its chapter, then its verse number.", ko: "말씀이 나오면 몇 장인지, 그다음 몇 절인지 눌러 보세요." },
+  loading:  { en: "Opening the book…", ko: "책을 펴는 중…" },
+  loadFail: { en: "The verses couldn't load just now.", ko: "지금은 말씀을 불러오지 못했어요." },
+  retry:    { en: "Reload", ko: "다시 불러오기" },
+  pass:     { en: "Verses from", ko: "본문" },
+  many:     { en: "How many verses", ko: "구절 수" },
+  hard:     { en: "How hard", ko: "난이도" },
+  easy:     { en: "Easy", ko: "쉬움" }, medium: { en: "Medium", ko: "보통" }, tough: { en: "Hard", ko: "어려움" },
+  easyD:    { en: "The chapter is given. You find the verse number.", ko: "장은 알려 줘요. 몇 절인지만 찾아요." },
+  mediumD:  { en: "You find the chapter and the verse number.", ko: "몇 장인지, 몇 절인지 모두 찾아요." },
+  toughD:   { en: "You see only a few words of the verse.", ko: "구절에서 몇 단어만 보여 줘요." },
+  ver:      { en: "Version", ko: "번역본" },
+  start:    { en: "Start", ko: "시작" },
+  with:     { en: "Study together", ko: "함께 공부하기" },
+  due:      { en: "{n} verses are ready to be found again.", ko: "다시 찾아볼 구절이 {n}개 있어요.", one: "{n} verse is ready to be found again." },
+  dueGo:    { en: "Find them", ko: "찾아보기", one: "Find it" },
+  mapH:     { en: "Places you know", ko: "내가 아는 자리" },
+  mapNone:  { en: "Find a verse at the first tap and its chapter starts to fill.", ko: "한 번에 찾은 구절이 생기면 그 장이 채워지기 시작해요." },
+  mapN:     { en: "{n} of {t} verses", ko: "{t}절 중 {n}절", one: "{n} of {t} verses" },
+  mapCh:    { en: "Chapter {c}, {n} of {t} verses known. Choose this chapter", ko: "{c}장, {t}절 중 {n}절을 알아요. 이 장 고르기" },
+  book:     { en: "Revelation", ko: "요한계시록" },
+  whichC:   { en: "Which chapter?", ko: "몇 장일까요?" },
+  whichV:   { en: "Chapter {c}. Which verse?", ko: "{c}장이에요. 몇 절일까요?" },
+  onlyC:    { en: "It stands in chapter {c}. Which verse?", ko: "{c}장에 있어요. 몇 절일까요?" },
+  again:    { en: "Once more:", ko: "한 번 더:" },
+  chN:      { en: "Chapter {n}", ko: "{n}장" },
+  vN:       { en: "Verse {n}", ko: "{n}절" },
+  laterC:   { en: "It comes later than chapter\u00a0{n}.", ko: "{n}장보다 뒤에 있어요." },
+  earlierC: { en: "It comes earlier than chapter\u00a0{n}.", ko: "{n}장보다 앞에 있어요." },
+  laterV:   { en: "It comes later than verse\u00a0{n}.", ko: "{n}절보다 뒤에 있어요." },
+  earlierV: { en: "It comes earlier than verse\u00a0{n}.", ko: "{n}절보다 앞에 있어요." },
+  chIs:     { en: "Chapter {n}: {h}", ko: "{n}장: {h}" },
+  vIs:      { en: "Verse {n}: “{w}”", ko: "{n}절: “{w}”" },
+  near:     { en: "Almost! Nearly the same words are in Rv {r}.", ko: "아까워요! 계 {r}에 거의 같은 말씀이 있어요." },
+  glow:     { en: "Tap the one that glows.", ko: "빛나는 숫자를 눌러 보세요." },
+  hint:     { en: "Hint", ko: "힌트" },
+  show:     { en: "Show me", ko: "알려 주세요" },
+  hintC:    { en: "This part is called “{h}”.", ko: "이 부분의 제목은 “{h}”이에요." },
+  hintV:    { en: "This stands right before it:", ko: "바로 앞에 이 말씀이 있어요." },
+  hintV1:   { en: "Nothing stands before it in this chapter.", ko: "이 장에서 이 구절 앞에는 아무것도 없어요." },
+  found:    { en: "Rv {r}, at the first tap!", ko: "계 {r}, 한 번에 찾았어요!" },
+  foundTo:  { en: "Rv {r}. It comes back tomorrow.", ko: "계 {r}. 내일 다시 나와요." },
+  foundAg:  { en: "Rv {r}. Now you know it.", ko: "계 {r}. 이제 알겠죠?" },
+  same:     { en: "The very same words are in Rv {r} too.", ko: "계 {r}에도 똑같은 말씀이 있어요." },
+  under:    { en: "Under “{h}”", ko: "“{h}” 부분" },
+  before:   { en: "Read on before", ko: "앞 구절 더 보기" },
+  after:    { en: "Read on after", ko: "뒤 구절 더 보기" },
+  bookCh:   { en: "Revelation {n}", ko: "요한계시록 {n}장" },
+  asked:    { en: "The verse you looked for", ko: "찾은 구절" },
+  next:     { en: "Next", ko: "다음" },
+  finish:   { en: "Finish", ko: "마치기" },
+  stop:     { en: "Stop this round", ko: "이번 판 그만하기" },
+  prog:     { en: "Verse {n} of {t}", ko: "{t}절 중 {n}번째" },
+  progAg:   { en: "Once more", ko: "한 번 더" },
+  doneAll:  { en: "Every verse found at the first tap!", ko: "모든 구절을 한 번에 찾았어요!" },
+  doneN:    { en: "{n} of {t} found at the first tap", ko: "{t}절 중 {n}절을 한 번에 찾았어요" },
+  done0:    { en: "You went through {t} verses", ko: "{t}절을 살펴봤어요" },
+  firstH:   { en: "At the first tap", ko: "한 번에 찾은 구절" },
+  tomH:     { en: "Back tomorrow", ko: "내일 다시 나올 구절" },
+  more:     { en: "Another round", ko: "한 판 더" },
+  choose:   { en: "Choose verses", ko: "본문 고르기" },
+  guest:    { en: "As a guest, this is kept on this device only.", ko: "게스트의 기록은 이 기기에만 저장돼요." }
+};
+var R, P = window.TPPlaces, WHERE_KEEP = "tpWhereRound", VERS = ["niv2011", "niv1984", "korean"], MANY = [5, 7, 10], LEVELS = ["easy", "medium", "tough"], AROUND = 2, MORE = 5;
+var wh = { view: "", tr: "", n: P.ROUND, lv: "medium", set: null, chs: null, text: {}, r: null, api: null, mem: null, touched: false, open: null, owner: null };
+function $(id){ return document.getElementById(id); }
+function ko(){ return R.lang() === "ko"; }
+function T(k, p){
+  var row = S[k], s = row[ko() ? "ko" : "en"]; p = p || {};
+  if (!ko() && row.one && Number(p.n) === 1) s = row.one;
+  Object.keys(p).forEach(function(x){ s = s.split("{" + x + "}").join(p[x]); });
+  return s;
+}
+function esc(s){ return R.esc(s); }
+function ic(n){ return typeof RRG.ic === "function" ? RRG.ic(n) : ""; }
+function sfx(n, o){ try { if (window.TPSfx) window.TPSfx.play(n, o); } catch(e){} }
+function today(){ return R.day(Date.now()); }
+function chOf(k){ return +k.split(":")[0]; }
+function vOf(k){ return +k.split(":")[1]; }
+function short(s, n){ s = String(s).replace(/^[“"‘\s]+|[”"’\s]+$/g, ""); if (s.length <= n) return s; var cut = s.slice(0, n), at = cut.lastIndexOf(" "); return (at > n * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.–—-]+$/, "") + "…"; }
+function count(ch){ var c = (wh.chs || []).filter(function(x){ return x.chapter === ch; })[0]; return c ? c.verses.length : 0; }
+function chapters(){ return (wh.chs || []).map(function(c){ return c.chapter; }); }
+function inSet(k, s){ var c = chOf(k), v = vOf(k); return (c > s.c1 || (c === s.c1 && v >= s.v1)) && (c < s.c2 || (c === s.c2 && v <= s.v2)); }
+function pool(s){ return Object.keys(wh.text).filter(function(k){ return inSet(k, s); }).sort(P.order); }
+
+// ── The verses of a version ──
+function load(tr){
+  return R.loadText(tr).then(function(chs){
+    wh.chs = chs; wh.text = {};
+    chs.forEach(function(c){ c.verses.forEach(function(v){ wh.text[c.chapter + ":" + v[0]] = String(v[1]); }); });
+  });
+}
+// What the player has by heart, or is reviewing: those verses come first among the new ones.
+function byHeart(){
+  var out = {}, st = (RRG.user ? RRG.stats : P.who() ? (((window.__rrgBoot || {}).account || {}).stats) : null) || {};
+  if (!P.who()) try { st = { review: (JSON.parse(localStorage.getItem("rrgGuestReview") || "null") || {}).r }; } catch(e){}
+  [st.versesMemorised, st.review].forEach(function(m){ Object.keys(m || {}).forEach(function(k){ if (P.isKey(k)) out[k] = true; }); });
+  return out;
+}
+// Where to begin when nothing was chosen yet: the passage of the study plan, else the chapters known by heart, else the first three.
+function firstSet(){
+  var g = null, st = (P.who() ? (RRG.user ? RRG.stats : (((window.__rrgBoot || {}).account || {}).stats)) : null) || {}, all = st.goals;
+  if (!P.who()) try { all = (JSON.parse(localStorage.getItem("rrgGuestGoals") || "null") || {}).g; } catch(e){}
+  Object.keys(all || {}).forEach(function(i){ var x = all[i]; if (x && x.c1 && x.c2 && !x.done && x.end >= today() && (!g || x.end < g.end)) g = x; });
+  if (g) return { c1: g.c1, v1: g.v1 || 1, c2: g.c2, v2: g.v2 || count(g.c2) };
+  var has = {}; Object.keys(byHeart()).forEach(function(k){ has[chOf(k)] = 1; });
+  var c = Object.keys(has).map(Number).sort(function(a, b){ return a - b; });
+  if (c.length && c[c.length - 1] - c[0] < 6) return { c1: c[0], v1: 1, c2: c[c.length - 1], v2: count(c[c.length - 1]) };
+  return { c1: 1, v1: 1, c2: 3, v2: count(3) };
+}
+function goodSet(s){ return !!s && s.c1 >= 1 && s.c2 <= 22 && (s.c1 < s.c2 || (s.c1 === s.c2 && s.v1 <= s.v2)) && s.v1 >= 1 && s.v1 <= count(s.c1) && s.v2 >= 1 && s.v2 <= count(s.c2); }
+
+// ── Choosing ──
+function draw(view, html){
+  var changed = wh.view !== view; wh.view = view;
+  document.body.setAttribute("data-wh", view);
+  var m = $("whMain"); m.innerHTML = html;
+  if (changed){ [].forEach.call(m.children, function(e){ e.classList.add("wh-in"); }); window.scrollTo(0, 0); }      // another view comes in softly
+}
+function mapHTML(fresh){
+  var st = P.store(), n = {}, all = 0, sum = 0, lit = {};
+  P.known(st).forEach(function(k){ n[chOf(k)] = (n[chOf(k)] || 0) + 1; all++; });
+  (fresh || []).forEach(function(k){ lit[chOf(k)] = 1; });
+  var tiles = chapters().map(function(c){ var t = count(c), k = Math.min(t, n[c] || 0); sum += t;
+    return '<button type="button" class="wh-ch' + (k ? " has" : "") + (k === t ? " all" : "") + (lit[c] ? " lit" : "") + '" data-ch="' + c + '" style="--fill:' + Math.round(100 * k / t) + '%" aria-label="' + esc(T("mapCh", { c: c, n: k, t: t })) + '"><span>' + c + "</span></button>"; }).join("");
+  return '<section class="panel wh-map"><h2>' + esc(T("mapH")) + '</h2><p class="wh-count">' + esc(all ? T("mapN", { n: all, t: sum }) : T("mapNone")) + '</p><div class="wh-chs">' + tiles + "</div>" +
+    (P.who() ? "" : '<p class="note">' + esc(T("guest")) + "</p>") + "</section>";
+}
+function wireMap(){ [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ b.onclick = function(){
+  var c = +b.getAttribute("data-ch"); wh.set = { c1: c, v1: 1, c2: c, v2: count(c) }; wh.touched = true; saveSet(); sfx("tap");
+  if (wh.view === "start"){ if (wh.api) wh.api.refresh(); say(); } else start(); }; }); }
+function say(){ var on = wh.set; [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ var c = +b.getAttribute("data-ch"); b.classList.toggle("in", c >= on.c1 && c <= on.c2); }); }
+function start(){
+  if (wh.room){ forget(); return wh.room(); }
+  forget();
+  if (!goodSet(wh.set)) wh.set = firstSet();
+  var due = P.due(P.store(), today()).filter(function(k){ return wh.text[k]; });
+  draw("start", '<div class="col"><section class="panel wh-choose"><p class="wh-lead">' + esc(T("lead")) + "</p>" +
+    '<div class="btn-row wh-goes"><button type="button" class="primary wh-go" id="whGo">' + esc(T("start")) + "</button>" + (window.TPStudy ? '<button type="button" id="whWith" aria-haspopup="dialog">' + ic("users") + esc(T("with")) + "</button>" : "") + "</div>" +
+    (due.length ? '<div class="wh-due"><span>' + esc(T("due", { n: due.length })) + '</span><button type="button" id="whDue">' + esc(T("dueGo", { n: due.length })) + "</button></div>" : "") +
+    setHTML() + "</section></div>" +
+    '<div class="col">' + mapHTML() + '<img class="wh-pic" src="assets/covers/cover-where-accessories' + (ko() ? "" : "-en") + '.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></div>');
+  wireSet(); wireMap(); say();
+  $("whGo").onclick = function(){ begin(pool(wh.set)); };
+  if ($("whWith")) $("whWith").onclick = function(){ TPStudy.open($("whWith")); };
+  if ($("whDue")) $("whDue").onclick = function(){ begin(due, true); };
+}
+// The settings, with the controls the games have: what to draw from, how hard, how many, which Bible.
+function seg(id, items, on){ return '<div class="tp-seg wide" role="group" aria-labelledby="' + id + 'L" id="' + id + '">' + items.map(function(x){ return '<button type="button" data-v="' + x[0] + '" class="' + (String(x[0]) === String(on) ? "active" : "") + '" aria-pressed="' + (String(x[0]) === String(on)) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>"; }
+function lab(id, k){ return '<span class="rv-label" id="' + id + 'L">' + esc(T(k)) + "</span>"; }
+function setHTML(){
+  return '<div class="rv-card wh-pick">' + lab("whVp", "pass") + '<div class="vp" id="whVp"></div>' +
+    lab("whLv", "hard") + seg("whLv", LEVELS.map(function(l){ return [l, T(l)]; }), wh.lv) + '<p class="note" id="whLvD">' + esc(T(wh.lv + "D")) + "</p>" +
+    '<div class="wh-two"><div>' + lab("whN", "many") + seg("whN", MANY.map(function(n){ return [n, n]; }), wh.n) + "</div><div>" +
+    lab("whVer", "ver") + seg("whVer", VERS.map(function(v){ return [v, R.verName(v)]; }), wh.tr) + "</div></div></div>";
+}
+function wireSet(){
+  wh.api = RRG.versePicker({ host: $("whVp"), chapters: chapters, verses: function(ch){ var o = []; for (var i = 1; i <= count(ch); i++) o.push(i); return o; },
+    get: function(){ return wh.set; }, set: function(r){ wh.set = { c1: r.c1, v1: r.v1, c2: r.c2, v2: r.v2 }; wh.touched = true; saveSet(); say(); },
+    words: function(){ return pool(wh.set).reduce(function(n, k){ return n + P.words(wh.text[k]).length; }, 0); } });
+  wh.api.refresh();
+  var on = function(id, f){ $(id).onclick = function(ev){ var b = ev.target.closest("button[data-v]"); if (!b || b.classList.contains("active")) return;
+    [].forEach.call($(id).children, function(x){ x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); }); wh.touched = true; f(b.getAttribute("data-v")); }; };
+  on("whLv", function(v){ wh.lv = v; $("whLvD").textContent = T(v + "D"); saveSet(); });
+  on("whN", function(v){ wh.n = +v; saveSet(); });
+  on("whVer", function(v){ version(v, true); });
+}
+function version(tr, theirs){
+  if (theirs) wh.touched = true;
+  return load(tr).then(function(){ wh.tr = tr; if (theirs) saveSet(); if (wh.view !== "round") start(); }, fail);
+}
+function saveSet(){ if (wh.share && wh.share()) return; if (wh.mem) wh.mem.save(); }
+function fail(){
+  draw("fail", '<div class="panel wh-fail"><p>' + esc(T("loadFail")) + '</p><div class="btn-row"><button type="button" class="primary" id="whRetry">' + esc(T("retry")) + "</button></div></div>");
+  $("whRetry").onclick = function(){ draw("load", '<p class="note u-center grand-chip">' + esc(T("loading")) + "</p>"); version(wh.tr); };
+}
+
+// ── A round ──
+function begin(keys, ripe){
+  var picked = P.round(keys, P.store(), today(), function(k){ return wh.text[k]; }, byHeart(), Math.random, wh.n);
+  if (!picked.length) return;
+  var ask = {}; keys.concat(picked).forEach(function(k){ ask[chOf(k)] = 1; });
+  // verses that came back stand in any chapter: with only one or two of them, some neighbours stand beside the right one
+  if (ripe) picked.forEach(function(k){ [-2, -1, 1, 2].forEach(function(d){ if (count(chOf(k) + d)) ask[chOf(k) + d] = 1; }); });
+  wh.r = { id: Date.now(), who: P.who(), day: today(), tr: wh.tr, lv: wh.lv, keys: picked, chs: Object.keys(ask).map(Number).sort(function(a, b){ return a - b; }), q: picked.map(item), at: 0, res: {}, ripe: !!ripe };
+  sfx("confirm"); ask1();
+}
+function item(k){ var a = { k: k }; if (wh.lv === "tough"){ var p = P.part(k, Object.keys(wh.text), function(x){ return wh.text[x]; }, Math.random, wh.tr === "korean"); a.say1 = p.say; a.run = p.run; } return a; }
+function keep(){ try { sessionStorage.setItem(WHERE_KEEP, JSON.stringify(wh.r)); } catch(e){} }
+function forget(){ wh.r = null; try { sessionStorage.removeItem(WHERE_KEEP); } catch(e){} }
+// Where else the shown words stand: the whole verse word for word, or, the hard way, the few words of it.
+function twins(a){ return Object.keys(wh.text).filter(function(x){ return x !== a.k && (a.run ? P.holds(wh.text[x], a.run) : P.same(wh.text[x], wh.text[a.k])); }).sort(P.order); }
+function given(r){ return r.lv === "easy" || r.chs.length === 1; }
+// The numbers that are right at this step.
+function goals(){
+  var r = wh.r, a = r.q[r.at], same = [a.k].concat(twins(a));
+  if (a.step === "c") return same.map(chOf).filter(function(c, i, l){ return l.indexOf(c) === i && r.chs.indexOf(c) >= 0; });
+  return same.filter(function(k){ return chOf(k) === a.ch; }).map(vOf);
+}
+function verses(ch){ var o = []; for (var i = 1; i <= count(ch); i++) o.push(i); return o; }
+function ask1(){
+  var r = wh.r, a = r.q[r.at];
+  if (!a.step){ a.miss = 0; a.near = []; if (given(r)){ a.step = "v"; a.ch = chOf(a.k); a.open = verses(a.ch); } else { a.step = "c"; a.open = r.chs.slice(); } }
+  if (!$("whBoard")) board();
+  paint();
+}
+function board(){
+  draw("round", '<div class="wh-book" data-glide="off"><section class="wh-page wh-left"><div class="wh-bar"><div class="wh-dots" id="whDots" role="img"></div><button type="button" class="wh-stop" id="whStop" aria-label="' + esc(T("stop")) + '">' + ic("x") + '</button></div>' +
+    '<p class="wh-verse" id="whVerse" lang="' + (wh.tr === "korean" ? "ko" : "en") + '"></p>' +
+    '<div class="wh-slots" id="whSlots"></div></section>' +
+    '<section class="wh-page wh-right"><div class="wh-say"><div class="wh-words" id="whSay" role="status"></div><button type="button" id="whBtn"></button></div><div class="wh-board" id="whBoard"></div></section></div>');
+  $("whStop").onclick = function(){ sfx("tap"); start(); };
+  $("whBtn").onclick = function(){ var a = wh.r.q[wh.r.at]; if (a.step === "f"){ if (Date.now() - (a.t || 0) > 350) next(); } else help(); };
+  $("whBoard").addEventListener("click", function(ev){ var b = ev.target.closest("button[data-n]"); if (b && !b.disabled) tap(+b.getAttribute("data-n"), b); });
+  $("whBoard").addEventListener("keydown", arrows);
+}
+// Arrow keys go over the numbers that are still lit, up and down by rows.
+function arrows(ev){
+  var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key], on = document.activeElement;
+  if (!d || !on || !on.hasAttribute("data-n")) return;
+  var l = [].filter.call($("whBoard").querySelectorAll("button[data-n]"), function(b){ return !b.disabled; }), i = l.indexOf(on), go = null;
+  ev.preventDefault();
+  if (d[0]) go = l[i + d[0]];
+  else { var a = on.getBoundingClientRect(), best = 1e9; l.forEach(function(b){ var r = b.getBoundingClientRect(), dy = (r.top - a.top) * d[1]; if (dy < 4) return; var far = dy * 10 + Math.abs(r.left - a.left); if (far < best){ best = far; go = b; } }); }
+  if (go) go.focus();
+}
+function verseSize(s, tr){ var n = String(s).length * (tr === "korean" ? 1.75 : 1); return n < 110 ? "s" : n < 200 ? "m" : n < 290 ? "l" : "xl"; }
+function paint(){
+  var r = wh.r, a = r.q[r.at], found = a.step === "f", txt = !found && a.say1 || wh.text[a.k], g = found ? [] : goals();
+  document.body.classList.toggle("wh-found", found);
+  // how far
+  $("whDots").innerHTML = r.keys.map(function(k){ var x = r.res[k], now = k === a.k; return '<i class="' + (x ? (x.ok ? "ok" : "back") : "") + (now ? " now" : "") + '"></i>'; }).join("");
+  $("whDots").setAttribute("aria-label", a.again ? T("progAg") : T("prog", { n: r.keys.indexOf(a.k) + 1, t: r.keys.length }));
+  var v = $("whVerse"), key = a.k + "|" + (a.again ? 1 : 0) + (a.say1 && found ? "f" : "");
+  if (v.getAttribute("data-k") !== key){ var nv = v.cloneNode(false); nv.setAttribute("data-k", key); nv.className = "wh-verse is-" + verseSize(txt, r.tr); nv.innerHTML = '<span>' + esc(txt) + "</span>"; v.replaceWith(nv); }
+  $("whSlots").innerHTML = "<span>" + esc(T("book")) + '</span><i class="' + (a.step === "c" ? "now" : "set") + '">' + (a.ch || "?") + '</i><b>:</b><i class="' + (found ? "set" : a.step === "v" ? "now" : "") + '">' + (found ? vOf(a.k) : a.step === "v" ? "?" : "") + "</i>";
+  $("whSay").innerHTML = sayHTML(a, found, g);
+  var btn = $("whBtn"); btn.className = found ? "primary" : "wh-hint"; btn.textContent = found ? T(r.at >= r.q.length - 1 ? "finish" : "next") : T(a.hint ? "show" : "hint"); btn.hidden = !found && !!a.shown;
+  var bd = $("whBoard");
+  if (found){ bd.className = "wh-board is-read"; read(bd, a.k); }
+  else {
+    var list = a.step === "c" ? r.chs : verses(a.ch), was = document.activeElement && document.activeElement.getAttribute("data-n");
+    bd.className = "wh-board" + (list.length < 7 ? " few" : ""); bd.setAttribute("role", "group"); bd.setAttribute("aria-label", a.step === "c" ? T("whichC") : T("whichV", { c: a.ch }));
+    bd.innerHTML = list.map(function(n){ var glow = a.shown && g.indexOf(n) >= 0; return '<button type="button" data-n="' + n + '" aria-label="' + esc(T(a.step === "c" ? "chN" : "vN", { n: n })) + '"' + (a.open.indexOf(n) < 0 ? " disabled" : "") + (glow ? ' class="glow"' : "") + ">" + n + "</button>"; }).join("");
+    if (was){ var f = bd.querySelector('button[data-n="' + was + '"]:not(:disabled)') || bd.querySelector("button:not(:disabled)"); if (f) f.focus({ preventScroll: true }); }
+  }
+  keep();
+}
+function sayHTML(a, found, g){
+  var r = wh.r, big = "", small = "";
+  if (found){
+    var tw = twins(a), x = r.res[a.k];
+    big = T(a.again ? "foundAg" : x.ok ? "found" : "foundTo", { r: a.k });
+    small = tw.length ? T("same", { r: tw.join(", ") }) : T("under", { h: whHead(chOf(a.k), vOf(a.k), ko()) });
+  } else if (a.say){
+    var s = a.say, c = s.c;
+    if (s.near) big = T("near", { r: s.near });
+    else if (s.hint) big = s.step === "c" ? T("hintC", { h: whHead(chOf(a.k), vOf(a.k), ko()) }) : T(vOf(a.k) > 1 ? "hintV" : "hintV1");
+    else if (s.step === "c"){ big = T(s.later ? "laterC" : "earlierC", { n: s.n }); small = T("chIs", { n: s.n, h: whHeads(s.n, ko()).join(" · ") }); }
+    else { big = T(s.later ? "laterV" : "earlierV", { n: s.n }); small = T("vIs", { n: s.n, w: short(wh.text[a.ch + ":" + s.n], 90) }); }
+    if (s.hint && s.step === "v" && vOf(a.k) > 1) small = "“" + short(wh.text[chOf(a.k) + ":" + (vOf(a.k) - 1)], 110) + "”";
+    if (a.shown) small = T("glow");
+  } else {
+    big = (a.again ? T("again") + " " : "") + (a.step === "c" ? T("whichC") : T(given(r) ? "onlyC" : "whichV", { c: a.ch }));
+  }
+  return "<b>" + esc(big) + "</b>" + (small ? "<span>" + esc(small) + "</span>" : "");
+}
+/* Found: the book opens at that page. The verse in its place, two before it and two after, over the edge of a chapter too, and
+   as many more as somebody wants to read. The owner, 27 Dec 2026: "when revealing the answer, show the verse and verses around
+   it to help the user get context". Nothing is cut short, and it stays until Next is pressed. */
+function read(bd, k){
+  var all = Object.keys(wh.text).sort(P.order), i = all.indexOf(k), from = Math.max(0, i - AROUND), to = Math.min(all.length - 1, i + AROUND);
+  var verse = function(x, first){
+    var c = chOf(x), v = vOf(x), h = (ko() ? HEADINGS_KO : HEADINGS)[c][v], o = "";
+    if (first || v === 1) o += '<h3>' + esc(T("bookCh", { n: c })) + "</h3>";
+    if (h) o += '<h4 lang="' + (ko() ? "ko" : "en") + '">' + esc(h) + "</h4>";
+    return o + '<p' + (x === k ? ' class="me" aria-label="' + esc(T("asked")) + '"' : "") + '><sup>' + v + "</sup><span>" + esc(wh.text[x]) + "</span></p>";
+  };
+  var body = function(){ var o = ""; for (var j = from; j <= to; j++) o += verse(all[j], j === from); return o; };
+  bd.innerHTML = '<button type="button" class="wh-on" id="whBefore">' + ic("left") + esc(T("before")) + '</button><div class="wh-read" id="whRead" lang="' + (wh.tr === "korean" ? "ko" : "en") + '">' + body() + '</div><button type="button" class="wh-on" id="whAfter">' + ic("right") + esc(T("after")) + "</button>";
+  var ends = function(){ $("whBefore").hidden = from === 0; $("whAfter").hidden = to === all.length - 1; }; ends();
+  $("whBefore").onclick = function(){ var me = $("whRead").querySelector(".me"), was = me.getBoundingClientRect().top; from = Math.max(0, from - MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); window.scrollBy(0, $("whRead").querySelector(".me").getBoundingClientRect().top - was); };   // what they were reading stays under their eyes
+  $("whAfter").onclick = function(){ to = Math.min(all.length - 1, to + MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); };
+}
+// The first miss or hint on a verse: it comes back tomorrow, also when the page is closed right now.
+function slip(a){ if (a.again || a.slip) return; a.slip = true; P.answer(a.k, false, today(), false); }
+function tap(n){
+  var r = wh.r, a = r.q[r.at], g = goals();
+  if (g.indexOf(n) >= 0){
+    a.say = null;
+    if (a.step === "c"){ a.ch = n; a.step = "v"; a.open = verses(n); a.miss2 = 0; a.shown = false; a.hint = 0; sfx("correct", { step: 0 }); return paint(); }
+    return got(a, n);
+  }
+  // nearly the same words where they tapped: say so, and count nothing
+  var near = Object.keys(wh.text).filter(function(k){ return (a.step === "c" ? chOf(k) === n : chOf(k) === a.ch && vOf(k) === n) && P.like(wh.text[k], wh.text[a.k]) >= P.LIKE; }).sort(P.order);
+  if (near.length && a.near.length < 3){
+    a.near.push(n); a.open = a.open.filter(function(x){ return x !== n; }); a.say = { near: near.join(", ") }; sfx("tap");
+    return paint();
+  }
+  slip(a); a.miss++;
+  var later = g.every(function(x){ return x > n; }) || (!g.every(function(x){ return x < n; }) && chOf(a.k) > n);
+  a.open = whLeft(a.open, n, g); a.say = { step: a.step, n: n, later: later };
+  a.wrong = (a.wrong || {}); a.wrong[a.step] = (a.wrong[a.step] || 0) + 1;
+  if (a.wrong[a.step] >= 3){ a.shown = true; a.helped = true; }
+  sfx("wrong"); paint();
+}
+function help(){
+  var a = wh.r.q[wh.r.at], g = goals(); slip(a); sfx("tap");
+  if (!a.hint){ a.hint = 1; a.open = whNarrow(a.open, g, Math.random); a.say = { hint: true, step: a.step }; }
+  else { a.shown = true; a.helped = true; a.say = a.say || { hint: true, step: a.step }; }
+  paint();
+  if ($("whBtn").hidden){ var b = $("whBoard").querySelector(".glow"); if (b) b.focus({ preventScroll: true }); }
+}
+function got(a, n){
+  var r = wh.r, k = a.k, there = a.ch + ":" + n;
+  if (there !== k && !a.again){ r.keys = r.keys.map(function(x){ return x === k ? there : x; }); a.k = k = there; }   // the same words, found where the player knows them
+  a.step = "f"; a.t = Date.now();
+  if (!a.again){
+    var ok = !a.slip; r.res[k] = { ok: ok, right: !a.helped };
+    if (ok) P.answer(k, true, today(), given(r));
+    else { var to = Math.min(r.at + 3, r.q.length); if (to > r.at + 1) r.q.splice(to, 0, { k: k, again: true, say1: a.say1, run: a.run }); }
+  }
+  sfx("correct", { step: a.again ? 1 : 2 + (r.at % 3) });
+  paint(); var b = $("whBtn"); if (b) b.focus({ preventScroll: true });
+}
+function next(){ var r = wh.r; r.at++; if (r.at >= r.q.length) return done(); sfx("flick"); ask1(); window.scrollTo(0, 0); }
+function chips(l, cls){ return '<div class="wh-chips">' + l.map(function(k){ return '<span class="' + cls + '">' + k + "</span>"; }).join("") + "</div>"; }
+function done(quiet){
+  var r = wh.r, first = r.keys.filter(function(k){ return r.res[k].ok; }).sort(P.order), back = r.keys.filter(function(k){ return !r.res[k].ok; }).sort(P.order), right = r.keys.filter(function(k){ return r.res[k].right; }).length, t = r.keys.length;
+  if (!r.paid && window.TPShells){ r.paid = true; TPShells.round({ key: "where-" + r.id, pct: Math.round(100 * right / t), words: right, verses: r.keys, people: [] }); }
+  r.over = true; keep(); document.body.classList.remove("wh-found");
+  draw("done", '<div class="col"><section class="panel wh-done"><h2>' + esc(first.length === t ? T("doneAll") : first.length ? T("doneN", { n: first.length, t: t }) : T("done0", { t: t })) + "</h2>" +
+    '<p class="sh-line" data-shells-line role="status" hidden></p>' +
+    (first.length ? '<p class="rv-label">' + esc(T("firstH")) + "</p>" + chips(first, "ok") : "") + (back.length ? '<p class="rv-label">' + esc(T("tomH")) + "</p>" + chips(back, "back") : "") +
+    '<div class="btn-row"><button type="button" class="primary wh-go" id="whMore">' + esc(T("more")) + '</button><button type="button" id="whChoose">' + esc(T("choose")) + "</button></div></section></div>" +
+    '<div class="col">' + mapHTML(first) + "</div>");
+  if (window.TPShells && TPShells.repaint) TPShells.repaint();
+  wireMap();
+  $("whMore").onclick = function(){ begin(pool(wh.set)); }; $("whChoose").onclick = function(){ sfx("tap"); start(); };
+  if (quiet) return;
+  $("whMore").focus({ preventScroll: true });
+  sfx(first.length === t ? "milestone" : "finish");
+}
+// A round this tab still holds: the same player, the same day.
+function held(){
+  try { var r = JSON.parse(sessionStorage.getItem(WHERE_KEEP) || "null"); return r && r.q && r.q[r.at < r.q.length ? r.at : 0] && !r.over && r.who === P.who() && r.day === today() && VERS.indexOf(r.tr) >= 0 ? r : null; } catch(e){ return null; }
+}
+
+// ── The page ──
+function boot(){
+  R = window.TPReview;
+  if (!R || !P || typeof RRG === "undefined") return;
+  wh.owner = P.who(); wh.tr = R.defaultTr();
+  wh.mem = rrgSetupMemory("whereSetup", { canApply: function(){ return true; },
+    read: function(){ return wh.set ? Object.assign({ tr: wh.tr, n: wh.n, lv: wh.lv }, wh.set) : null; },
+    apply: function(v){
+      if (wh.touched) return;
+      wh.set = { c1: +v.c1, v1: +v.v1, c2: +v.c2, v2: +v.v2 };
+      if (MANY.indexOf(+v.n) >= 0) wh.n = +v.n;
+      if (LEVELS.indexOf(v.lv) >= 0) wh.lv = v.lv;
+      var tr = VERS.indexOf(v.tr) >= 0 ? v.tr : wh.tr;
+      if (!wh.chs) wh.tr = tr; else if (wh.view === "start"){ if (tr !== wh.tr) version(tr); else start(); }
+    } });
+  var r = held(); if (r) wh.tr = r.tr;
+  load(wh.tr).then(function(){ if (wh.room) wh.room(); else if (r){ wh.r = r; ask1(); } else start(); }, fail);
+  // somebody else is here now, or the account's own numbers have come
+  var sig = "";
+  RRG.onChange(function(){
+    var o = P.who(), now = JSON.stringify(P.store());
+    if (wh.room){ sig = now; wh.owner = o; return; }
+    // signed in, and only now known: a round already begun goes on, and is theirs
+    if (o && !wh.owner && wh.r && wh.view === "round"){ wh.owner = wh.r.who = o; sig = now; keep(); return; }
+    if (o !== wh.owner){ wh.owner = o; wh.set = null; wh.touched = false; sig = now; if (wh.chs){ if (wh.mem) wh.mem.restore(); start(); } return; }
+    if (now === sig) return; sig = now;
+    if (wh.view === "start" && !(wh.api && $("whVp").querySelector('[aria-expanded="true"]'))) start();
+  });
+  document.addEventListener("tp-lang-change", function(){ if (wh.room) wh.room(true); else if (wh.view === "round"){ $("whBoard") && ($("whStop").setAttribute("aria-label", T("stop"))); paint(); } else if (wh.view === "done") done(true); else if (wh.view === "start"){ if (!wh.touched && !rrgPrefGet("whereSetup", null)) version(R.defaultTr()); else start(); } else if (wh.view === "fail") fail(); });
+}
+// What where-together.js draws with: the same book, the same settings, the same page around a verse.
+window.TPWhere = { boot: boot, state: wh, words: S, kit: { $: $, T: T, esc: esc, ic: ic, sfx: sfx, ko: ko, today: today, chOf: chOf, vOf: vOf, count: count, verses: verses, pool: pool, goodSet: goodSet, firstSet: firstSet, draw: draw, board: board, arrows: arrows,
+  size: verseSize, read: read, setHTML: setHTML, wireSet: wireSet, load: load, forget: forget, start: start, mapHTML: mapHTML, chips: chips, head: whHead, twins: twins, MANY: MANY, LEVELS: LEVELS, VERS: VERS } };
+})();

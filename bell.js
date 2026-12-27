@@ -242,7 +242,7 @@
   }
   function pic(i){ return '<span class="bell-p">' + face(i) + "</span>"; }
   function face(i){
-    if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor", origin: "origin" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
+    if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor", origin: "origin", written: "where" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
     if (i.kind === "request" || i.kind === "wave") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
     if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.of[0]] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
     var art = i.kind === "badges" ? badgePic(i) : "";

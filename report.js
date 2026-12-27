@@ -18,7 +18,7 @@
 (function(root){
   "use strict";
   var MAX = { name: 80, text: 1500, from: 40 }, SHOT = 205000, WAIT_KEY = "tp_report_wait", DRAFT_KEY = "tp_report_draft", WEEK = 7 * 864e5, MOST_WAIT = 3;
-  var PAGES = ["home", "origin", "fast-victorious", "stamp", "impostor", "house", "friends", "profile", "review", "settings", "account", "index", "other"];
+  var PAGES = ["home", "origin", "where", "fast-victorious", "stamp", "impostor", "house", "friends", "profile", "review", "settings", "account", "index", "other"];
   /* The two counts, one step on: a day begins with its first report and lasts 24 hours. */
   function step(old, now, day, max){
     if (!old || old.at <= now - day) return { at: 0, n: 1 };
@@ -51,7 +51,7 @@
   function t(k, p){ return escapeHTML(raw(k, p)); }
   function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
   function write(k, v){ try { if (!v || !v.length) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
-  var KEYS = { home: "nav.home", origin: "nav.origin", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
+  var KEYS = { home: "nav.home", origin: "nav.origin", where: "nav.where", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
   function pageName(p){ return S["p_" + p] ? raw("p_" + p) : KEYS[p] ? RRG.t(KEYS[p]) : raw("other"); }
 
   // ── The device, in a few words ──

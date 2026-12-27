@@ -42,7 +42,7 @@ check("css: the pop is off for reduced motion", /no-preference\)\{\n  :is\([^)]*
 const plan = read("review-page.js");
 check("study plan: the same tap picker, no from/to dropdowns", /RRG\.versePicker\(\{/.test(plan) && !/edC1|edV1|edC2|edV2/.test(plan));
 check("study plan: a redraw of the sheet keeps the picker as it stands", /if \(host\) slot\.replaceWith\(host\);/.test(plan));
-for (const f of ["stamp.html", "fast-victorious.html", "review.html"]) check(f + ": loads the picker's look", /href="verse-picker\.css"/.test(read(f)));
+for (const f of ["stamp.html", "fast-victorious.html", "review.html", "where.html"]) check(f + ": loads the picker's look", /href="verse-picker\.css"/.test(read(f)));
 check("css: one look for the games and the study plan's sheet", frame.split("\n").filter(l => /\.vp-(ref|ch|v|box|boxes|fold|acts|chapters|verses|hint)\b/.test(l) && /\{/.test(l)).every(l => /, \.rv-card\)|^\.rv-card/.test(l)));
 check("css: a sheet longer than the phone keeps its background to the end", !/\.rv-sheet\{[^}]*align-items:stretch/.test(read("review.css")));
 

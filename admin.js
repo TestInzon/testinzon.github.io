@@ -61,7 +61,7 @@
     who: { en: "Admins", ko: "관리자" }, whoD: { en: "Helpers read, answer and delete reports. Only the owner chooses who helps.", ko: "도우미는 신고를 읽고 답하고 삭제할 수 있어요. 도우미는 주인만 정해요." }, owner: { en: "Owner", ko: "주인" }, helper: { en: "Helper", ko: "도우미" }, you: { en: "you", ko: "나" }, add: { en: "Add a helper", ko: "도우미 추가" }, pick: { en: "Pick a friend", ko: "친구 고르기" }, addBtn: { en: "Add", ko: "추가" }, noFriends: { en: "Add them as a friend first, then they show here.", ko: "먼저 친구로 추가하면 여기에 보여요." },
     out1: { en: "Remove", ko: "빼기" }, outQ: { en: "Remove {name} as a helper?", ko: "{name}님을 도우미에서 뺄까요?" }, step: { en: "Stop helping", ko: "도우미 그만하기" }, stepQ: { en: "Stop being a helper?", ko: "도우미를 그만할까요?" }, added: { en: "{name} is a helper now. They find the admin area behind their photo.", ko: "{name}님은 이제 도우미예요. 사진을 누르면 관리자 공간이 보여요." }, removed: { en: "Removed.", ko: "뺐어요." }
   };
-  var KEYS = { home: "nav.home", origin: "nav.origin", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
+  var KEYS = { home: "nav.home", origin: "nav.origin", where: "nav.where", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
   function ko(){ return RRG.langPref() === "ko"; }
   function raw(k, p){ return S[k][ko() ? "ko" : "en"].replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : ""; }); }
   function t(k, p){ return escapeHTML(raw(k, p)); }

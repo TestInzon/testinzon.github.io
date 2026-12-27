@@ -134,7 +134,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     // which accounts are here; each has its own copy or says whose it is
     tp_accounts: 1, tp_active_slot: 1, tp_add_slot: 1, rrgAccountCache: 1, rrgGoogleRedirect: 1, "tpWordsRevealed:": 1, "tpWordsPending:": 1, tp_online_status_: 1, stWholeKeep: 1, tp_turned: 1, tp_rooms_hosted: 1, tp_hs_steps: 1,
     // a guest's own, kept on this device alone (deleting it would lose their only copy)
-    rrgGuestProfile: 1, rrgGuestVerses: 1, rrgGuestReview: 1, rrgGuestGoals: 1, tpAchGuestTold: 1,
+    rrgGuestProfile: 1, rrgGuestVerses: 1, rrgGuestReview: 1, rrgGuestGoals: 1, rrgGuestWhere: 1, tpAchGuestTold: 1,
     // My house: a guest's shells (they come along to an account made here), the picture on Home's door (it says whose it is)
     tp_house_guest: 1, tp_house_pic: 1, "tp_house|": 1, "tp_kept|": 1, "tp_face|5|": 1,   // v2.359.0: faces as they are put together, nobody's name on them
     // a friend's invite somebody opened here: it waits up to a week for whoever signs in, and signing in is exactly what must not clear it (friend-link.js)

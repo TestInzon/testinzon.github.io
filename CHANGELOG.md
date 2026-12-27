@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.607.0] — 2026-12-28 AEDT — Where is it written? A second item in Study, alone or with friends
+
+- **The owner:** "I also need one more item on the study section other than Origin", of three ideas "let's do 1 and 3", then
+  "allow it for friends to do together up to 10 as well", "put both on test at the same time", "allow customisation",
+  "when revealing the answer, show the verse and verses around it", "allow cohosts as well".
+- **How it goes:** a verse of Revelation stands in an open book. Tap its chapter, then its verse number. A wrong tap says
+  earlier or later and what stands in the chapter that was tapped; a hint is always there. Then the book opens at that
+  page: the verse among its neighbours, across the edge of a chapter too, and one reads on as far as one likes.
+- **Settings:** which verses, how hard (Easy gives the chapter, Hard shows a few words), 5, 7 or 10 verses, the version.
+- **What one knows** is kept in the account (users/…/stats/where; a guest's on the device). A missed verse comes back the
+  next day, a found one after 3, 7, 14 and 30 days. Study shows how many verses are due.
+- **Together** (where-together.js on study-room.js): up to ten, everybody in their own version. The answers open at the
+  same time, only how many found it is said, never who. Host and co-hosts choose, open and go on; Ready for everybody.
+- **Lessons:** RRG._authResolved is undefined, never false, until the account has answered: a round begun early was thrown
+  out. A room's page must read the code an invite leaves in the tab (rrgJoinInvite), and only once it knows who is here.
+- Handbook, shells, the bell, invites, status, reports and the reset know it. Checks: tests/check-v2-where.js, tests/where.mjs.
+- No Firebase change. Revert point: the version before.
+
 ## ✨ [2.606.0] — 2026-12-28 AEDT — Walk around like in a first person game, with a shadow that goes with you to the end of the garden
 
 - **Your own shadow is whole wherever you go.** It fell on one flat sheet round the garage, and where that ended it was cut off
