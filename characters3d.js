@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=14';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=15';
 import { Coat, HAIR } from './characters3d-fur.js?v=4';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -53,7 +53,8 @@ export const EXPRESSIONS = {
    clap: both palms meet in front of the chest, again and again. fan: how far wings open. leg: legs swung forward (radians). y: body height change. lean/turn/roll: whole body. */
 const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; // null: hanging just as the sheet draws it
 /* arms at rest are easy, never at attention: a little away from the body and a little forward, the fingers loose (Koda and Lumi hang so as drawn) */
-const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 } };
+const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 },
+  wally: { a: [.34, -.90, .10], f: [-.16, -.62, .77], curl: .35 } }; // a wallaby carries its short arms in front of the chest, the paws hanging
 const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},
@@ -83,7 +84,7 @@ export const KIND_POSES = {
 };
 
 /* wings clap in their own way: flat sides facing, tips together in front, below the face, the lighter feathers in sight */
-const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; }, OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95) };
+const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; }, OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95), wally: { droop: { L: { a: [.36, -.92, .16], f: [.02, -.86, .52] }, R: { a: [.36, -.92, .16], f: [.02, -.86, .52] } } } }; // Wally's paws hang in front of his broad thighs, not in them
 
 /* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
 const CLAP = { wommy: [.066, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .86, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };
@@ -136,7 +137,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=10'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=11'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {
@@ -464,7 +465,7 @@ class Character {
     if (this.acc.some(q => q.userData.thick)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; for (const q of this.acc) if (q.userData.thick && !q.userData.legs) q.visible = !on; if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
-    for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * .5; }
+    for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * (this.id === 'wally' ? .35 : .5) + (this.id === 'wally' ? Math.min(0, s === 'L' ? b.legL : b.legR) * .7 : 0); } // long feet stay level when he goes down in the knees, and when a leg goes back
       const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; const k = this.earsHeld ? .3 : 1; /* in a hat's opening they move less */ E.rotation.set((-this.face.up * .10 + this.face.hx * .3) * k, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g * k); } }
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
       if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat

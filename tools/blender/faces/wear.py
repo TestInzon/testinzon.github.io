@@ -3,21 +3,21 @@ from animal import *
 import kit
 def fr(at,tx=0,ty=0):
     """a frame: at = place, tx = lean back (degrees, + = front up), ty = lean to the right of the picture"""
-    a,b=math.radians(-tx),math.radians(-ty); Rx=np.array([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]); Ry=np.array([[math.cos(b),0,-math.sin(b)],[0,1,0],[math.sin(b),0,math.cos(b)]]); return Rx @ Ry,np.array(at,float)
-def loc(p,F): return (p-F[1]) @ F[0]
+    a,b=math.radians(-tx),math.radians(-ty); Rx=np.array([[1,0,0],[0,math.cos(a),-math.sin(a)],[0,math.sin(a),math.cos(a)]]); Ry=np.array([[math.cos(b),0,-math.sin(b)],[0,1,0],[math.sin(b),0,math.cos(b)]]); return Rx@Ry,np.array(at,float)
+def loc(p,F): return (p-F[1])@F[0]
 def turned(name,prof,F,mat,colour,disp=None,n=420,k=360,squash=(1,1),round_=12,warp=None):
     """a turned shape (hats): prof = (radius, height) from the top middle to the end; colour(a,s,r,z,d) ; s = way along the profile"""
     p=np.array(prof,float); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; t=np.linspace(0,d[-1],n); q=smoothline(np.c_[np.interp(t,d,p[:,0]),np.interp(t,d,p[:,1])],round_); a=np.linspace(0,2*np.pi,k,endpoint=False); T=np.gradient(q,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-9; N2=np.c_[-T[:,1],T[:,0]]; A,S=np.meshgrid(a,t); h=disp(A,S,q[:,0][:,None],q[:,1][:,None]) if disp else 0*A
     r=q[:,0][:,None]+N2[:,0][:,None]*h*-1; z=q[:,1][:,None]+N2[:,1][:,None]*h*-1; r=np.maximum(r,1e-4); V=np.stack([r*np.sin(A)*squash[0],-r*np.cos(A)*squash[1],z*np.ones_like(A)],-1)
     if warp: V=warp(V,A,S)
-    V=V.reshape(-1,3); I=np.arange(n*k).reshape(n,k); Q=np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4); o=mesh(name,V @ F[0].T+F[1],Q,mat); vcol(o,'Col',np.clip(colour(A,S,r,z,d).reshape(-1,3),0,1)); return o
+    V=V.reshape(-1,3); I=np.arange(n*k).reshape(n,k); Q=np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4); o=mesh(name,V@F[0].T+F[1],Q,mat); vcol(o,'Col',np.clip(colour(A,S,r,z,d).reshape(-1,3),0,1)); return o
 def clothmat(name='cloth',rough=.7,bump=.18,scale=40): return mat_plain(name,'',rough=rough,spec=.2,bump=bump,scale=scale,attrn='Col')
 def straw(A,S,r,z,w=.085):
     """plaited straw: rows along the profile, slanting stitches in turn"""
     row=np.floor(S/w); u=S/w-row; rr=np.maximum(r,.25); m=np.round(rr*2*np.pi/ (w*1.9)); x=A/(2*np.pi)*m+np.where(row%2>0,.5,0)+np.where(row%2>0,1,-1)*u*.55; f=x-np.floor(x); g=np.clip(np.sin(np.pi*f),0,1)**.55*np.clip(np.sin(np.pi*u),0,1)**.45; return g,np.sin(row*12.9+np.floor(x)*78.2)
 def tuckhead(c,F,rcap,hcap,z0=0.):
     """the head gives way inside a stiff hat"""
-    q=loc(c.HV,F); r=np.hypot(q[:,0],q[:,1]); k=ss(z0-.25,z0+.15,q[:,2]); s=np.minimum(1,(rcap(q[:,2]) if callable(rcap) else rcap)/np.maximum(r,1e-6)); q[:,:2]*=(1-k+k*s)[:,None]; q[:,2]=np.where(q[:,2]>hcap,hcap+.05*np.tanh((q[:,2]-hcap)),q[:,2]); V=q @ F[0].T+F[1]; o=bpy.data.objects['head']; o.data.vertices.foreach_set('co',V.astype(np.float32).ravel()); o.data.update()
+    q=loc(c.HV,F); r=np.hypot(q[:,0],q[:,1]); k=ss(z0-.25,z0+.15,q[:,2]); s=np.minimum(1,(rcap(q[:,2]) if callable(rcap) else rcap)/np.maximum(r,1e-6)); q[:,:2]*=(1-k+k*s)[:,None]; q[:,2]=np.where(q[:,2]>hcap,hcap+.05*np.tanh((q[:,2]-hcap)),q[:,2]); V=q@F[0].T+F[1]; o=bpy.data.objects['head']; o.data.vertices.foreach_set('co',V.astype(np.float32).ravel()); o.data.update()
 def front(c,px,py,head=False,both=False):
     """the point on the body (or head) that shows at this place of the picture"""
     ms=[(c.HV,c.HF)] if head else ([(c.BV,c.BF),(c.HV,c.HF)] if both else [(c.BV,c.BF)]); best=None
@@ -41,7 +41,7 @@ def necklace(c,col='F0907E'):
         p,n=front(c,x,y); n=n*.6+np.array([0,-1,.10])*.6; n/=np.linalg.norm(n); up=np.array([0,0,1.])-n*n[2]; up/=np.linalg.norm(up); s=np.cross(up,n)*1.; a=np.linspace(-1.18,1.18,120); t=np.linspace(0,1,50); A,T=np.meshgrid(a,t); rib=np.abs(np.cos(A*7.2)); R=r*(1.02+.05*rib)*T; o=p-n*0+n*.05+up*r*.62; H=r*(.42*np.sin(np.pi*np.clip(T,0,1)**.8*.96)+.055*rib*ss(.1,.5,T)); V=o+(R*np.sin(A)*1.0)[...,None]*s-(R*np.cos(A)*1.18)[...,None]*up+H[...,None]*n; I=np.arange(50*120).reshape(50,120); F=np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4); cl=lin(col)*(.72+.34*rib*ss(.05,.4,T))[...,None]*(1+.16*T)[...,None]; ob=mesh('shell',V.reshape(-1,3),F,m); vcol(ob,'Col',np.clip(cl.reshape(-1,3),0,1)); md=ob.modifiers.new('t','SOLIDIFY'); md.thickness=.05
         D,Q=cubesphere(12); g=np.sign(D)*np.abs(D)**.7; ob=mesh('hinge',o+n*.05+up*r*.05+(g[:,:1]*r*.42*s+g[:,1:2]*r*.14*n+g[:,2:]*r*.17*up),Q,m); vcol(ob,'Col',np.tile(lin(col)*.9,(len(D),1)))
 def ring(c,col='E0201C'):
-    F=fr((.0,-.02,float(Z(842))),-7); a=np.linspace(0,2*np.pi,360,endpoint=False); b=np.linspace(0,2*np.pi,72,endpoint=False); A,B=np.meshgrid(a,b,indexing='ij'); R,r=1.98,.62; rr=R+r*np.cos(B); V=np.stack([rr*np.sin(A)*1.0,-rr*np.cos(A),r*np.sin(B)*.86],-1).reshape(-1,3); I=np.arange(360*72).reshape(360,72); J=np.roll(I,-1,0); Q=np.stack([I,J,np.roll(J,-1,1),np.roll(I,-1,1)],-1).reshape(-1,4); x=(A/(2*np.pi)*12+.5)%2; k=ss(.985,1.015,x)*ss(2.0,1.97,x)+ss(.015,.0,x)*0; seam=np.exp(-((np.abs(np.cos(B))*0+np.abs(B-np.pi*0-0.0)%np.pi)/.02)**2)*.12; ob=mesh('ring',V @ F[0].T+F[1],Q,mat_plain('vinyl','',rough=.28,spec=.5,coat=.3,attrn='Col')); cl=(lin(col)*(1-k[...,None])+lin('F4F1EF')*k[...,None])*(1-seam)[...,None]; vcol(ob,'Col',cl.reshape(-1,3))
+    F=fr((.0,-.02,float(Z(842))),-7); a=np.linspace(0,2*np.pi,360,endpoint=False); b=np.linspace(0,2*np.pi,72,endpoint=False); A,B=np.meshgrid(a,b,indexing='ij'); R,r=1.98,.62; rr=R+r*np.cos(B); V=np.stack([rr*np.sin(A)*1.0,-rr*np.cos(A),r*np.sin(B)*.86],-1).reshape(-1,3); I=np.arange(360*72).reshape(360,72); J=np.roll(I,-1,0); Q=np.stack([I,J,np.roll(J,-1,1),np.roll(I,-1,1)],-1).reshape(-1,4); x=(A/(2*np.pi)*12+.5)%2; k=ss(.985,1.015,x)*ss(2.0,1.97,x)+ss(.015,.0,x)*0; seam=np.exp(-((np.abs(np.cos(B))*0+np.abs(B-np.pi*0-0.0)%np.pi)/.02)**2)*.12; ob=mesh('ring',V@F[0].T+F[1],Q,mat_plain('vinyl','',rough=.28,spec=.5,coat=.3,attrn='Col')); cl=(lin(col)*(1-k[...,None])+lin('F4F1EF')*k[...,None])*(1-seam)[...,None]; vcol(ob,'Col',cl.reshape(-1,3))
 # ---------- Lumi ----------
 def garland(c,col='F2697F'):
     m=mat_plain('blooms','',rough=.55,spec=.25,sss=.1,attrn='Col'); w='FBF3E4'; g=mat_plain('gleaf','',rough=.5,spec=.3,attrn='Col')
@@ -143,15 +143,16 @@ def rbandana(c,col='D21F22'):
 # ---------- Wally ----------
 def bottlebrush(c,col='F0568C'):
     g=mat_plain('bleaf','',rough=.5,spec=.3,attrn='Col'); tw=mat_plain('btwig','7A5A2A',rough=.7); f=mat_fur()
-    def at(x,y,o=.10): p,n=front(c,x,y,head=True); return p+n*o
+    W=lambda x,y:(512+(x-516)*.90,(y-294)*.92+346)   # his head since December 27: smaller, a little lower
+    def at(x,y,o=.10): p,n=front(c,*W(x,y),head=True); return p+n*o
     arc=[(372,345),(420,325),(470,314),(520,312),(570,316),(620,328),(660,345)]; L=np.array([at(*q,.07) for q in arc]); from scipy.interpolate import CubicSpline; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))]; L=CubicSpline(d,L)(np.linspace(0,d[-1],90)); tubeline('btwig',L,np.full(90,.05),tw,res=10)
     for i,(a,b) in enumerate((((432,322),(399,211)),((492,316),(480,186)),((546,316),(572,189)),((604,328),(659,237)))):
-        p=at(*a,.12); q=np.array([X(b[0]),p[1]-.10,Z(b[1])]); D,F=cubesphere(30); ax=q-p; Ln=np.linalg.norm(ax); ax/=Ln; e1=np.cross(ax,[0,-1,0]); e1/=np.linalg.norm(e1); e2=np.cross(ax,e1); V=p+ax*Ln*.5+D[:,:1]*e1*.07+D[:,1:2]*e2*.07+D[:,2:]*ax*Ln*.46; vcol(mesh('core',V,F,mat_plain('core','',rough=.8,attrn='Col')),'Col',np.tile(lin('B8406A'),(len(V),1)))
+        p=at(*a,.12); b=W(*b); q=np.array([X(b[0]),p[1]-.10,Z(b[1])]); D,F=cubesphere(30); ax=q-p; Ln=np.linalg.norm(ax); ax/=Ln; e1=np.cross(ax,[0,-1,0]); e1/=np.linalg.norm(e1); e2=np.cross(ax,e1); V=p+ax*Ln*.5+D[:,:1]*e1*.07+D[:,1:2]*e2*.07+D[:,2:]*ax*Ln*.46; vcol(mesh('core',V,F,mat_plain('core','',rough=.8,attrn='Col')),'Col',np.tile(lin('B8406A'),(len(V),1)))
         fur('brush',V,F,c.n(15000),lambda p,n,ax=ax:np.tile(ax,(len(p),1)),lambda p:np.full(len(p),.27),lambda p,n:np.tile(lin(col),(len(p),1)),f,None,tilt=.42,rad=.0085,clump=.0,seed=40+i); fur('brushtip',V,F,c.n(1300),lambda p,n,ax=ax:np.tile(ax,(len(p),1)),lambda p:np.full(len(p),.32),lambda p,n:np.tile(lin('FFE27A'),(len(p),1)),f,None,tilt=.42,rad=.010,clump=.0,seed=50+i); petal('bud',q-ax*.02,q+ax*.16,.06,.8,(0,-1,0),'EBD36A','F6E89A',k=(16,12))
     for a,b,w in (((430,326),(352,305),.09),((440,326),(358,342),.10),((470,320),(395,352),.10),((520,316),(436,340),.08),((540,316),(560,248),.09),((478,316),(440,200),.08),((520,314),(516,250),.08),((560,320),(612,352),.10),((590,322),(676,335),.10),((600,330),(668,306),.09),((548,318),(496,345),.08)):
-        p=at(*a,.10); e=np.array([X(b[0]),p[1]-.16,Z(b[1])]); blade('bleaf',p,e,w,(0,-1,.35),'3F7A2C','6FA33E',bend=.05,mat=g,k=(26,10))
+        p=at(*a,.10); b=W(*b); e=np.array([X(b[0]),p[1]-.16,Z(b[1])]); blade('bleaf',p,e,w,(0,-1,.35),'3F7A2C','6FA33E',bend=.05,mat=g,k=(26,10))
 def daisy(c,col='FBF7EE'):
-    m=mat_plain('daisy','',rough=.55,spec=.25,attrn='Col'); v=mat_plain('vine','5C8A34',rough=.6); D=[(330,815,.20),(366,842,.27),(429,866,.31),(512,880,.37),(594,866,.31),(657,842,.27),(693,815,.20)]; pts=[]
+    m=mat_plain('daisy','',rough=.55,spec=.25,attrn='Col'); v=mat_plain('vine','5C8A34',rough=.6); D=[(378,822,.18),(402,848,.24),(450,869,.28),(512,880,.33),(574,869,.28),(622,848,.24),(646,822,.18)]; pts=[]
     for x,y,r in D: p,n=front(c,x,y,both=False); n=n*.5+np.array([(x-512)/420.,-1,.25])*.7; n/=np.linalg.norm(n); pts.append((p+n*.10,n,r))
     L=np.array([p for p,_,_ in pts]); L=np.r_[[L[0]+[0,.8,.15]],L,[L[-1]+[0,.8,.15]]]; from scipy.interpolate import CubicSpline; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))]; t=np.linspace(0,d[-1],200); Q=CubicSpline(d,L)(t); Q[:,2]+=.03*np.sin(t*14); Q[:,1]+=.0; tubeline('vine',Q,np.full(200,.035),v,res=10)
     for i,(p,n,r) in enumerate(pts): bloom('daisy',p+n*.05,n,r,9,col,'F3EDDC',m,wide=.24,cup=.06,turn=i*.5,midr=.27,midcol='F4B81E',k=(20,9))
@@ -163,7 +164,7 @@ def paperhat(c,col='86A8BA'):
     def sheet(z0,z1,off,name,shade):
         t=np.linspace(0,1,n); z=z0+(z1-z0)*t; R=[]
         for h in z: f=max(0.,1-h/H); w=2.42*f**.92; dp=1.95*f**.80; x=np.sin(a); lens=np.sign(np.cos(a))*np.abs(np.cos(a))**1.25; R.append(np.stack([x*(w+off),-(dp+off)*lens*(1-.10*np.exp(-(x/.05)**2)*0),np.full(k,h)-.32*(1-np.abs(x))**1.1*0+.34*np.exp(-(x/.55)**2)*(1-t[0])*max(0,1-h/1.2)*(np.cos(a)>0)],1))
-        V=np.array(R); A=np.tile(a,(n,1)); X_=V[...,0]; Zz=V[...,2]; g=shade(X_,Zz,np.cos(A)); ob=mesh(name,V.reshape(-1,3) @ PAP[0].T+PAP[1],(lambda I:np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4))(np.arange(n*k).reshape(n,k)),m); vcol(ob,'Col',lin(col)*g.reshape(-1,1)); md=ob.modifiers.new('t','SOLIDIFY'); md.thickness=.035; return ob
+        V=np.array(R); A=np.tile(a,(n,1)); X_=V[...,0]; Zz=V[...,2]; g=shade(X_,Zz,np.cos(A)); ob=mesh(name,V.reshape(-1,3)@PAP[0].T+PAP[1],(lambda I:np.stack([I[:-1],np.roll(I[:-1],-1,1),np.roll(I[1:],-1,1),I[1:]],-1).reshape(-1,4))(np.arange(n*k).reshape(n,k)),m); vcol(ob,'Col',lin(col)*g.reshape(-1,1)); md=ob.modifiers.new('t','SOLIDIFY'); md.thickness=.035; return ob
     cr=lambda d,w=.018:np.exp(-(d/w)**2)
     sheet(.15,H-.02,0.,'cone',lambda x,z,f:1-.28*cr(x)*(z>1.)-.22*cr(np.abs(x)-.78+.30*(z-1.2),.02)*(z<2.3)*(z>1.1)+.05*(x<0))
     sheet(-.12,1.18,.085,'fold',lambda x,z,f:1-.20*cr(x)-.35*ss(1.10,1.19,z)*0+.06*cr(z-1.14,.03))
@@ -171,10 +172,10 @@ def scarf(c,col='F0AE2C'):
     m=mat_plain('wool','',rough=.88,spec=.1,attrn='Col'); w='F7ECD6'
     kn=lambda u,v:np.abs(np.sin(np.pi*u))**.6*(.65+.35*np.abs(np.sin(np.pi*(v+.5*np.abs(np.cos(np.pi*u)))))**.5)
     top=lambda a:P(np.array([0,.6,1.2,1.8,3.2]),np.array([770,752,728,722,722.]))(abs(a)); bot=lambda a:P(np.array([0,.6,1.2,1.8,3.2]),np.array([878,872,850,835,830.]))(abs(a))
-    def cl(V,A,v): k=stripes(A,.36,.09,.05)[:,None]; g=(.62+.42*kn(A*2.6/.075,v*13))*(1-.30*np.exp(-((v-.45-.05*np.sin(A*2))/.05)**2)); return (lin(w)*(1-k)+lin(col)*k)*g[:,None]
+    def cl(V,A,v): k=stripes(A,.36,.09,.05)[:,None]; g=(.80+.22*kn(A*2.6/.075,v*13))*(1-.30*np.exp(-((v-.45-.05*np.sin(A*2))/.05)**2)); return (lin(w)*(1-k)+lin(col)*k)*g[:,None]
     drape(c,'scarf',top,bot,.14,m,cl,folds=lambda a,v:.13*np.sin(np.pi*v)**.6-.11*np.exp(-((v-.45-.05*np.sin(a*2))/.07)**2)+.02*kn(a*2.6/.075,v*13),center=(-.01,0),also_head=True,flare=.0,thick=.06,n=1100,m=120,soft=26)
     y=min(front(c,512,820,both=True)[0][1],front(c,512,860)[0][1])-.42
     for (x0,y0,x1,y1,wd,dy,ph) in ((478,850,420,1003,.50,.0,.25),(540,800,543,1016,.60,-.16,.0)):
-        n,q=180,90; t=np.linspace(0,1,n); u=np.linspace(-1,1,q); T,U=np.meshgrid(t,u,indexing='ij'); d=np.array([X(x1)-X(x0),Z(y1)-Z(y0)]); L_=np.hypot(*d); d/=L_; s=np.array([-d[1],d[0]]); s*=np.sign(s[0]); ww=wd*(.86+.16*T); kk=kn(U*wd/.075,T*L_/.085); Y=y+dy-.10*np.cos(U*4.2)*(1-.3*T)-.03*kk-.10*np.sqrt(np.clip(1-U**2,0,1)); V=np.stack([X(x0)+d[0]*T*L_+s[0]*U*ww,Y,Z(y0)+d[1]*T*L_+s[1]*U*ww],-1); I=np.arange(n*q).reshape(n,q); F=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4); ob=mesh('end',V.reshape(-1,3),F,m); k=stripes(T*L_,.72,ph,.05)[...,None]; vcol(ob,'Col',((lin(w)*(1-k)+lin(col)*k)*(.62+.42*kk)[...,None]*(1-.18*np.exp(-((np.abs(U)-.38)/.05)**2))[...,None]).reshape(-1,3)); md=ob.modifiers.new('t','SOLIDIFY'); md.thickness=.09; md.offset=-1
+        n,q=180,90; t=np.linspace(0,1,n); u=np.linspace(-1,1,q); T,U=np.meshgrid(t,u,indexing='ij'); d=np.array([X(x1)-X(x0),Z(y1)-Z(y0)]); L_=np.hypot(*d); d/=L_; s=np.array([-d[1],d[0]]); s*=np.sign(s[0]); ww=wd*(.86+.16*T); kk=kn(U*wd/.075,T*L_/.085); Y=y+dy-.10*np.cos(U*4.2)*(1-.3*T)-.03*kk-.10*np.sqrt(np.clip(1-U**2,0,1)); V=np.stack([X(x0)+d[0]*T*L_+s[0]*U*ww,Y,Z(y0)+d[1]*T*L_+s[1]*U*ww],-1); I=np.arange(n*q).reshape(n,q); F=np.stack([I[:-1,:-1],I[1:,:-1],I[1:,1:],I[:-1,1:]],-1).reshape(-1,4); ob=mesh('end',V.reshape(-1,3),F,m); k=stripes(T*L_,.72,ph,.05)[...,None]; vcol(ob,'Col',((lin(w)*(1-k)+lin(col)*k)*(.80+.22*kk)[...,None]*(1-.18*np.exp(-((np.abs(U)-.38)/.05)**2))[...,None]).reshape(-1,3)); md=ob.modifiers.new('t','SOLIDIFY'); md.thickness=.09; md.offset=-1
 def inside_hat(F,r,z0): return lambda p:(lambda q:~((q[:,2]>z0)&(np.hypot(q[:,0],q[:,1])<r)))(loc(p,F))
 def covered(rows,pad=.0): return None

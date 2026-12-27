@@ -4,6 +4,7 @@ import numpy as np,os; from PIL import Image; from scipy import ndimage as ni
 BG=np.array([239,240,244])/255; ORIG=os.environ.get('ORIG','originals/')
 # where the original bare picture still holds bits of what lay over it
 STAINS=dict(koala=('own','beanie','crown'),dolphin=('own','necklace','ring'),cockatoo=('own','binoculars'),platypus=('lily','lily2'),kookaburra=('own','bell','flyscarf'))
+TIGHT=[False]
 def load(p): return np.asarray(Image.open(p).convert('RGBA')).astype(float)/255
 def flat(i): return i[...,:3]*i[...,3:]+BG*(1-i[...,3:])
 def inside(I): d=np.abs(I-BG).max(2)>.05; d=ni.binary_fill_holes(ni.binary_opening(d,iterations=2)); return ni.binary_erosion(d,iterations=3)
@@ -15,9 +16,14 @@ def ratio(O,D,skip,sig=9.,lo=.5,hi=1.8,far=45.):
     a,n=R(sig); b,m=R(far); f=np.clip(n/.16,0,1)[...,None]; q=np.clip(m/.02,0,1)[...,None]; b=1+(b-1)*q*.7; return np.clip(a*f+b*(1-f),lo,hi)
 def lit(raw,R,skip,detail=0.):
     """raw = the drawing with its see-through edge; only its colours change"""
+    k=np.clip(G(ni.binary_dilation(skip>.08,iterations=14).astype(float),5),0,1)[...,None]; R=R*(1-k)+R*np.minimum(1,1.04/np.maximum(R.mean(2,keepdims=True),.1))*k
+    if TIGHT[0]: skip=np.clip(G(ni.binary_erosion(skip>.5,iterations=8).astype(float),1.5),0,1)   # pale down: its warm tint goes right up to the eye, else a cold ring shows   # round an eye no spot gets lighter: its lid lies a little elsewhere than on the original
     s=skip[...,None]; a=raw[...,3:]; e=np.clip(ni.distance_transform_edt(a[...,0]>.5)/14,0,1)[...,None]; R=np.where(R>1,1+(R-1)*(.25+.75*e),R); X=raw[...,:3]*(R*(1-s)+s)
     if detail: F=X*a; n=G(a[...,0],2.2)[...,None]+1e-4; h=X-G(F,(2.2,2.2,0))/n; X=X+detail*h*(1-s)*(a>.98)
     return np.concatenate([np.clip(X,0,1),a],2)
+def calm(I,skip,k=.45):
+    """down on pale places: the strands stay, their light and dark is halved (white strands beside dark gaps looked speckled)"""
+    n=np.stack([G(I[...,c],2.4) for c in range(3)],2); w=np.clip((n.min(2)-.42)/.2,0,1)*(1-skip); w=w[...,None]; return n+(I-n)*(1-w*(1-k))
 def eyes(blue,own):
     e=ni.binary_opening(np.abs(flat(blue)-flat(own)).max(2)>.03,iterations=1); e=ni.binary_dilation(ni.binary_fill_holes(ni.binary_closing(e,iterations=6)),iterations=9).astype(float); return np.clip(G(e,2.5),0,1)
 def stains(ID):

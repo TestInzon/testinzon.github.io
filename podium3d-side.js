@@ -55,11 +55,11 @@ export async function make(o) {
 
   /* where everybody stands: the winning side together on one stage, the others by it, and all of them in the last picture */
   const lay = plan([{ place: 1, ids: o.won }], [], true, o.narrow, o.order, o.narrow ? 3 : 5), step = lay.steps[0], y0 = wolf ? 1.15 : 1.0, L = { w: Math.max(step.w, wolf ? 3.6 : 3.2) + 0.5, h: y0, back: -step.d / 2 - 0.35, front: step.d / 2 + 0.35, rows: step.rows, n: o.won.length, lose: o.lost.length, ow: lay.ow, many: lay.rows };
-  const aisle = o.narrow ? 1.35 : 1.7, sideOf = i => i % 2 ? 1 : -1; L.arc = 1.2 + Math.max(0, Math.ceil(o.lost.length / 2) - 1) * (o.lost.length > 6 ? 1.02 : 1.2);
+  const aisle = o.narrow ? 1.35 : 1.7, sideOf = i => i % 2 ? 1 : -1; L.arc = 1.2 + Math.max(0, Math.ceil(o.lost.length / 2) - 1) * (o.lost.length > 6 ? 1.14 : 1.2);
   const spot = {};
   o.won.forEach((id, i) => { const s = lay.spots[id]; spot[id] = { won: 1, x: s.x, y: y0 + (s.y - step.h), z: s.z, i, n: o.won.length, run: s.x < 0 || !s.x && i % 2 ? -1 : 1 }; });
   /* those who lost: the caught ones beside the stage; the town, when it was fooled, before it, half on each side of the way */
-  o.lost.forEach((id, i) => { const k = Math.floor(i / 2), s = sideOf(i); spot[id] = wolf ? { x: s * (0.95 + k * (o.lost.length > 6 ? 1.02 : 1.2)), y: 0, z: L.front + 3.0 + (k % 2) * 1.25 - k * 0.1, i, n: o.lost.length, turn: Math.PI - s * 0.06 * k, run: s } : { x: s * (L.w / 2 + 1.15 + k * 1.05), y: 0, z: L.front - 0.3 + k * 0.5, i, n: o.lost.length, turn: -s * 0.45, run: s }; });
+  o.lost.forEach((id, i) => { const k = Math.floor(i / 2), s = sideOf(i); spot[id] = wolf ? { x: s * (0.95 + k * (o.lost.length > 6 ? 1.14 : 1.2)), y: 0, z: L.front + 3.0 + (k % 2) * 1.25 - k * 0.1, i, n: o.lost.length, turn: Math.PI - s * 0.06 * k, run: s } : { x: s * (L.w / 2 + 1.15 + k * 1.2), y: 0, z: L.front - 0.3 + k * 0.72, i, n: o.lost.length, turn: -s * 0.45, run: s }; });
 
   const place = await o.place({ lite, half: L.w / 2, front: L.front, back: L.back - (wolf ? 1.1 : 0.4), aisle, lead: wolf && o.lost.length ? 2.3 : 0 });
   if (gone()) { window.TPGL.free(gl); return null; }

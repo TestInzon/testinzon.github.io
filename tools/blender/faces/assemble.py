@@ -8,7 +8,13 @@ DYES=dict(sky='4aa8ec',mint='4fcfa0',sun='f7c531',coral='f4695c',rose='f291b8',l
 import re,relight as RL
 DETAIL=dict(finn=0,lumi=0,wommy=.4,koda=.6,roo=.8,wally=.8,paddy=.7,maggie=.9,kiki=.7,sunny=.6)[n]; _q=re.search(r'chinrow=\((\d+),(\d+)\)',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),n+'.py')).read()); ROW=(int(_q[1]),int(_q[2])) if _q else (765,812)
 dec=lambda v:np.where(v<=.04045,v/12.92,((v+.055)/1.055)**2.4); enc=lambda v:np.where(v<=.0031308,v*12.92,1.055*np.clip(v,0,None)**(1/2.4)-.055)
-raw=lambda f:np.asarray(Image.open(f'{lay}/{f}.png').convert('RGBA')).astype(float)/255
+def raw(f):
+    i=np.asarray(Image.open(f'{lay}/{f}.png').convert('RGBA')).astype(float)/255
+    if n=='maggie' and f=='own':   # the red of her beret: as deep as on the original where the light bleached it, and softer from light to dark
+        r,g,b=i[...,0],i[...,1],i[...,2]; m=ni.gaussian_filter(((r>1.7*g+.06)&(np.arange(i.shape[0])[:,None]<i.shape[0]*.52)).astype(float),.8); q=g/np.maximum(r,.05); R_=np.where(r>.05,.76*(r/.80)**1.05,r); t=np.stack([R_,.055+R_*.13,.05+R_*.09],-1); i=i.copy(); i[...,:3]=i[...,:3]*(1-m[...,None])+t*m[...,None]
+    if n=='wally' and f=='own':   # his wattle as golden as on his sheet, not lemon yellow
+        r,g,b=i[...,0],i[...,1],i[...,2]; m=ni.gaussian_filter(((r>.30)&(g>r*.62)&(g<r*1.02)&(b<g*.72)&(np.arange(i.shape[0])[:,None]<i.shape[0]*.5)&(np.arange(i.shape[1])[None]>i.shape[1]*.55)).astype(float),.8)[...,None]; i=i.copy(); i[...,:3]=i[...,:3]*(1-m)+i[...,:3]*np.array([1.,.86,.55])*m
+    return i
 def flat(i): return i[...,:3]*i[...,3:]+BG*(1-i[...,3:])
 def dyed(f,c):
     D,K,M=raw(f),raw(f+'_K'),raw(f+'_M'); on=(K[...,3]>0)|(M[...,3]>0); a=D[...,3:]; l=dec(np.array([int(c[i:i+2],16) for i in (0,2,4)])/255); g=dec(0xBC/255); k,m=dec(K[...,:3]),dec(M[...,:3]); q=enc(np.clip(k+(m-k)*l/g,0,1)); return np.where(on[...,None],np.concatenate([q,a],2),D)
@@ -26,7 +32,14 @@ def size(i,s): return np.stack([np.asarray(Image.fromarray(i[...,k].astype(np.fl
 def rgb(i,s): return Image.fromarray((np.clip(size(i,s),0,1)*255+.5).astype(np.uint8),'RGB')
 def rgba(L,s):
     q=size(L,s); a=np.clip(q[...,3:],0,1); c=np.where(a>1/255,q[...,:3]/np.maximum(a,1e-4),0); return Image.fromarray((np.clip(np.concatenate([c,a],2),0,1)*255+.5).astype(np.uint8),'RGBA')
-def save(im,f,q=90): p=f'{out}/avatars/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True); im.save(p,'WEBP',quality=q,method=6,use_sharp_yuv=True) if f.endswith('webp') else im.save(p,optimize=True)
+def save(im,f,q=90):
+    p=f'{out}/avatars/{f}'; os.makedirs(os.path.dirname(p),exist_ok=True)
+    if not f.endswith('webp'): im.save(p,optimize=True); return
+    for sharp in (True,True,False):   # now and then the encoder hands back an empty file without a word
+        im.save(p,'WEBP',quality=q,method=6,use_sharp_yuv=sharp)
+        if os.path.getsize(p)>200: Image.open(p).load(); return
+    raise SystemExit('empty picture '+p)
+RL.TIGHT[0]=ID=='kookaburra'
 SK=RL.eyes(raw('eye_blue'),raw('eye_own')); RB=RL.bare(ID,raw('bare'),SK,ROW,0); lum=lambda R:(R @ np.array([.3,.59,.11]))[...,None]
 def lamp(p,W,under=None):
     """the light map with a piece on: round the piece the original's own shade with that piece on; elsewhere the bare face's"""
@@ -35,8 +48,12 @@ def lamp(p,W,under=None):
     O=RL.flat(o); st=RL.stains(ID)
     if under: u=RL.load(RL.ORIG+f"{ID}-{under}.webp"); O=O*(1-u[...,3:])+u[...,:3]*u[...,3:]
     q=RL.load(f); O=O*(1-q[...,3:])+q[...,:3]*q[...,3:]; st=st*(q[...,3]<.5); w=flat(W); R=RL.ratio(O,w,np.maximum(SK,st),7.,.76,1.45); R=np.where(R>1,1+(R-1)*.3,R); m=near(w,flat(raw('bare')),np.ones(w.shape[:2]),p); m=np.clip(ni.gaussian_filter(ni.binary_dilation(m>.3,iterations=10).astype(float),6),0,1)[...,None]; return RB*(1-m)+m*lum(R)*(RB/lum(RB))**.35
-def shine(W,R): return flat(RL.lit(W,R,SK,DETAIL))
-B=shine(raw('bare'),RB); LP={}; LP['own']=lamp('own',raw('own')); own=shine(raw('own'),LP['own']); worst=[]
+def shine(W,R): I=flat(RL.lit(W,R,SK,DETAIL)); return RL.calm(I,SK) if n in('maggie','kiki','sunny') else I
+B=shine(raw('bare'),RB); LP={}; LP['own']=lamp('own',raw('own'))
+if ID=='magpie':   # the beret keeps its own shade: the original's sits in another place, so its shadow drew hard lines across the red
+    w=raw('own'); red=ni.gaussian_filter(((w[...,0]>1.7*w[...,1]+.06)&(np.arange(768)[:,None]<400)&(w[...,3]>.5)).astype(float),1.2)[...,None]; LP['own']=LP['own']*(1-red)+1.0*red
+if ID in ('kookaburra','wallaby'): LP['own']=RB   # the ribbon sits a little lower than on the original: its shade there made the throat grey
+own=shine(raw('own'),LP['own']); worst=[]
 def err(W,L,b,name): e=np.abs(b*(1-L[...,3:])+L[...,:3]-W).max(2); worst.append((round(float(ni.uniform_filter(e,8).max()*255),1),name))
 rgb(own,256).save(f'{out}/avatars/{ID}.png',optimize=True); save(rgb(own,768),f'big/{ID}.webp'); save(rgb(B,256),f'wear/{ID}.webp',92); save(rgb(B,768),f'wear/big/{ID}.webp')
 eyes={}

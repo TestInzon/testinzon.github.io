@@ -125,8 +125,8 @@
   function face(id, look, plain){
     var on = wearing(id, look), e = eyeOf(look), c = on.length === 1 && on[0][0] === "own" ? on[0][1] : null;
     if (!COLS[id]) return "";
-    if (c !== null) return c || e ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=5" : "";
-    var src = "avatars/" + id + ".webp?v=9#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
+    if (c !== null) return c || e ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=6" : "";
+    var src = "avatars/" + id + ".webp?v=10#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
     return root.TPWear && !plain ? root.TPWear.src(src) : src;
   }
   function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || "", paintOf(l)].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
@@ -516,10 +516,10 @@
     // the same, large, for the close look at a face (character.js): the pictures to lay over each other, or null where the usual ones do
     function big(id, look){
       var p = parts(root.TPShellsCore.face(id, look, true)), e = eyeOf(look); if (!p) return null; if (e) p.pop();
-      return p.map(function(f){ return f.replace("wear/", "wear/big/"); }).concat(e ? "avatars/big/" + id + "-e-" + e + ".webp?v=5" : []);
+      return p.map(function(f){ return f.replace("wear/", "wear/big/"); }).concat(e ? "avatars/big/" + id + "-e-" + e + ".webp?v=6" : []);
     }
     // always a list, also for somebody who wears only what the character always had
-    function large(id, look){ var c = colourOf(id, look), e = eyeOf(look), p = "avatars/big/" + id; return big(id, look) || [p + ".webp?v=5"].concat(c ? p + "-" + c + ".webp?v=5" : [], e ? p + "-e-" + e + ".webp?v=5" : []); }
+    function large(id, look){ var c = colourOf(id, look), e = eyeOf(look), p = "avatars/big/" + id; return big(id, look) || [p + ".webp?v=6"].concat(c ? p + "-" + c + ".webp?v=6" : [], e ? p + "-e-" + e + ".webp?v=6" : []); }
     return { parts: parts, big: big, large: large, src: function(src){
       if (known[src]) return known[src];
       var k = src.split("#wear=").join("|").replace(/^.*\/|\.webp[^|]*/g, ""), was = get(k);
@@ -912,7 +912,7 @@
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
-  function saying(){ return '<li><img src="avatars/turtle.webp?v=9" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=5" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
+  function saying(){ return '<li><img src="avatars/turtle.webp?v=10" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=6" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
   function popShow(){
     var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
     el.className = "tc-backdrop sh-pop"; el.id = "shPop";

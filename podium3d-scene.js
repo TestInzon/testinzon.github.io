@@ -42,8 +42,8 @@ export function plan(groups, others, team, narrow, order, most = 5) { // most: h
     const sh = stagger(s.rows > 1 ? [s.cols, g.ids.length - s.cols] : [1]);
     g.ids.forEach((id, i) => {
       const r = Math.floor(i / s.cols), inRow = r === 0 ? Math.min(s.cols, g.ids.length) : g.ids.length - s.cols, c = i % s.cols;
-      /* the row behind stands in the gaps of the row in front */
-      spots[id] = { place: g.place, x: x + (c - (inRow - 1) / 2 + sh[r]) * GAP, y: h + (s.rows > 1 ? r * RISE : 0), z: z + (s.rows === 1 ? 0.1 : r === 0 ? s.d / 2 - 1.1 : -s.d / 2 + 0.95), i, n: g.ids.length, lift: r };
+      /* the row behind stands in the gaps of the row in front, which leaves room behind it for a long tail */
+      spots[id] = { place: g.place, x: x + (c - (inRow - 1) / 2 + sh[r]) * GAP, y: h + (s.rows > 1 ? r * RISE : 0), z: z + (s.rows === 1 ? 0.1 : r === 0 ? s.d / 2 - 0.92 : -s.d / 2 + 0.95), i, n: g.ids.length, lift: r };
     });
   };
   if (one) add(one, 0, 0, s1);

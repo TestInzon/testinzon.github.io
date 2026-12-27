@@ -20,7 +20,7 @@ const SPOTS = { rug: { at: [-1.58, .004, .9], q: .2, s: .82 }, seat: { at: [-2.6
 const HOMES = {      // only what differs. Measured, not only looked at: tests/furnish-fit.mjs counts where a thing cuts into a home, or into another thing
   wombat: { wall: { at: [-3.33, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.8, 0, -.45], q: .7, s: .8 }, corner: { at: [-2.16, 0, -1.7], q: .2, s: .72 } }, kangaroo: { seat: { at: [-2.58, 0, -.02], q: .75, s: .8 }, corner: { at: [-2.1, 0, -1.14], q: .2, s: .66 } },
   turtle: { wall: { at: [-3.37, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.62, 0, -.38], q: .75, s: .8 } }, platypus: { seat: { at: [-2.28, 0, .04], q: .75, s: .7 }, corner: { at: [-2.3, 0, -1.62], q: .26, s: .72 } },
-  wallaby: { seat: { at: [-2.44, 0, -.05], q: .75, s: .8 }, corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },
+  wallaby: { seat: { at: [-2.36, 0, .02], q: .75, s: .8 }, corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },
   ...Object.fromEntries(['magpie', 'cockatoo', 'kookaburra'].map(k => [k, { seat: { at: [-2.62, 0, -.25], q: .75, s: .8 } }])),      // a rail runs along the foot of their walls
   koala: { wall: { at: [-2.36, 2.02, -2.42], q: 0, s: .62 } }
 };

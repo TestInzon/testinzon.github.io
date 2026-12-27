@@ -61,7 +61,7 @@ function raysMesh() {
 }
 
 export function stage(H) {
-  const s0 = H.stage(), { S, C, R, room, plate, rug, apron, amb, sun, calm, lite } = s0, id = s0.id, home = room.home;
+  const s0 = H.stage(), { S, C, R, room, plate, rug, apron, amb, sun, calm, lite } = s0, id = s0.id, home = room.home, glassy = home.kind === 'glass';
   const paper = new Bits(lite ? 70 : 150, new THREE.PlaneGeometry(.075, .13), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), spark = new Bits(lite ? 40 : 70, new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), { flat: true, order: 5 });
   const drops = new Bits(lite ? 24 : 46, new THREE.SphereGeometry(.09, 12, 9), new THREE.MeshStandardMaterial({ roughness: .3 })), rays = raysMesh(), step = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.2, .12, 48), new THREE.MeshStandardMaterial({ color: '#b3bac6', roughness: .6 })), rim = new THREE.Mesh(new THREE.TorusGeometry(1.14, .022, 8, 64).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd36b' }));
   step.add(rim); rim.position.y = .062; step.receiveShadow = true; step.visible = false; S.add(paper.o, spark.o, drops.o, rays, step);
@@ -73,6 +73,7 @@ export function stage(H) {
   /* room: how bright the walls are; soft: the light all round, front: the lamp on whoever is in it; back: a lamp from behind, for the shape alone */
   let lamps = null;
   function light(roomK, soft, front, back) {
+    if (glassy && roomK < 1) roomK *= .82;      // white frames and a bright meadow outshine a red face: his garage goes a little darker for a show
     for (const [m, c] of mats) m.color.copy(c).multiplyScalar(roomK); for (const h of Object.values(H.stage().things.here)) h.mat.color.setScalar(roomK);      // the things carry their own light: theirs goes down with the room's
     S.background.copy(WAS.bg).lerp(dark.set(home.d === '#ffffff' ? home.r : home.d).multiplyScalar(roomK < .2 ? .05 : .22), clamp((1 - roomK) * 2, 0, 1)); amb.intensity = WAS.amb * soft; sun.intensity = WAS.sun * (front || back); lamps = null;
     amb.position.copy(WAS.up); amb.groundColor.copy(WAS.low); sun.position.copy(WAS.at); sun.color.copy(WAS.col); if (!front) { sun.position.set(1.5, 4.5, -7); sun.color.set('#bcd6ff'); }

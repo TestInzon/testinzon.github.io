@@ -203,7 +203,7 @@ window.TPCharacter = (function(){
       var s = close.querySelector(".car-big").style, w = h[2] - h[0], t = h[3] - h[1]; [["--x", (h[0] + h[2]) / 2], ["--w", w], ["--t", h[1]], ["--h", t]].forEach(function(v){ s.setProperty(v[0], (v[1] / 768).toFixed(4)); });
     }
     function layers(){
-      var id = ids[sel], l = H().look(id, eye), col = core ? core.colourOf(id, l) : "", p = H().root + "avatars/big/" + id, list = [p + ".webp?v=5"]; if (col) list.push(p + "-" + col + ".webp?v=5"); if (eye) list.push(p + "-e-" + eye + ".webp?v=5");
+      var id = ids[sel], l = H().look(id, eye), col = core ? core.colourOf(id, l) : "", p = H().root + "avatars/big/" + id, list = [p + ".webp?v=6"]; if (col) list.push(p + "-" + col + ".webp?v=6"); if (eye) list.push(p + "-e-" + eye + ".webp?v=6");
       var on = window.TPWear && TPWear.big(id, l); if (on) list = on.map(function(f){ return H().root + f; });      // v2.359.0: with everything that is on
       frame(list); var key = list.join(), pic = close.querySelector(".car-big"), first = pic.querySelector("img"), small = face(id, eye); if (first.getAttribute("src") !== small) first.src = small; close._key = key;
       Promise.all(list.map(load)).then(function(ok){

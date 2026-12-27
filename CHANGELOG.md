@@ -14,6 +14,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.588.0] — 2026-12-27 AEDT — Wally made anew, so that everybody sees he is a wallaby
+
+- **Asked by:** the owner, 26 Dec 2026: "it's not obvious he's a wallaby",
+  and his new character sheet of 27 December.
+- 🦘 **Body** (characters3d/wally*, made in Blender): long tapered tail,
+  strong thighs, long feet, short arms held in front, a longer neck, tall
+  oval ears, darker paws and feet, golden wattle with olive leaves by his
+  left ear. Beside Roo the two are easy to tell apart, small and from behind.
+- 🐨 **Face** (avatars/wallaby*, big, looks, wear): heads, seven eye colours
+  and every accessory drawn again from the same model.
+- 🏠 His pictures in My house and his cars in all paints are new; everything he
+  wears is fitted again.
+- 🐛 **In the race, feet, legs and tails no longer show through the side or the
+  floor of a car.** Seen first on Wally's long feet, then found on Kiki,
+  Maggie, Wommy, Lumi, Koda, Sunny and Paddy too: they are drawn in under the
+  rim now. The side of Wally's car is closed.
+- 🏠 In his garage furnishings keep clear of the longer tail: what he reaches at
+  rest, in poses and on the hang glider is measured anew (room-map.js).
+- 🐛 On Impostor's winners' stage the ones beside it stand further apart: Sunny's
+  crest went into Paddy's head, Koda's ear into Lumi's.
+- 🧪 **tests/clip.mjs** has a new question for every car: does anything of the
+  driver show outside it? It asked nothing about that before, which is how the
+  feet were missed.
+- Not changed: names, words, shells, who wins, Firebase. Wally's own pose in My
+  house, his garage and Stamp's film follow.
+
+**Files:** characters3d.js, characters3d-own.js, characters3d-more.js, characters3d/, avatars/, assets/house/, vehicles3d.js, vehicles3d/wally*, race3d.js, podium3d-side.js, podium3d-scene.js, room-map.js, furnish3d.js, impostor-3d/actor.js, tools/blender/faces/, tests/clip-race.mjs, tests/clip-allow.js, tests/arrange.mjs
+
 ## 🌏 [2.587.0] — 2026-12-27 AEDT — Impostor: the first page tells about the nights
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** app-common.js, impostor.html, backdrop-view.js, tests/check-v2-marks.js, tests/check-v21780.js.

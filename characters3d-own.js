@@ -186,16 +186,21 @@ export const PIECES = {
   } },
   /* a sprig of wattle by the left ear: three yellow blossoms and five leaves */
   wally: { bone: 'head', spot: 'ear', make(M) {
-    const o = V(.318, 1.625, -.035), A = at(o, 56 * D, 30 * D, 0, 1.46), P = (x, y, z) => V(x, y, z).applyMatrix4(A);
-    const leaf = (x, y, z, ang, len, wd, bend, c) => { const k = 6, L = t => { const s = Math.sin(Math.PI * Math.pow(t, .8)); return { x: x + Math.cos(ang) * len * t, y: y + Math.sin(ang) * len * t, z: z + bend * t * t, w: wd * s }; };
+    const o = V(.238, 1.682, .040), A = at(o, 48 * D, 32 * D, 0, 1.30), P = (x, y, z) => V(x, y, z).applyMatrix4(A);
+    const leaf = (x, y, z, ang, len, wd, bend, c) => { const k = 8, L = t => { const s = Math.pow(Math.sin(Math.PI * Math.pow(t, .85)), .7); return { x: x + Math.cos(ang) * len * t, y: y + Math.sin(ang) * len * t, z: z + bend * t * t, w: wd * s }; };
       const row = (e, h) => t => { const q = L(t); return P(q.x - Math.sin(ang) * q.w * e, q.y + Math.cos(ang) * q.w * e, q.z + h * Math.sin(Math.PI * t)); };
       M.rows([[row(0, -.004), dark(c, .8)], [row(-1, .002), c], [row(-.12, .010), dark(c, 1.25)], [row(.12, .010), c], [row(1, .002), dark(c, .8)], [row(0, -.004)]], k, false, .15); };
-    leaf(-.03, .03, -.012, 122 * D, .165, .027, .0, '#657f33'); leaf(.02, .03, -.014, 68 * D, .135, .024, .0, '#516d29'); leaf(.03, -.02, -.012, -14 * D, .160, .027, -.015, '#657f33'); leaf(.01, -.04, -.014, -56 * D, .165, .027, -.025, '#516d29'); leaf(-.03, -.02, -.018, 182 * D, .06, .015, -.02, '#657f33');
-    const puff = (x, y, z, r, k) => { const G = new THREE.IcosahedronGeometry(1, M.light ? 2 : 5), p = G.attributes.position, m = new Map(); let i = k; // every small bump of the blossom has its own height and shade
-      r *= 1.46; const hs = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)), key = q.toArray().map(v => v.toFixed(3)).join(); let h = m.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; m.set(key, h); } hs.push(h); q.multiplyScalar(r * (.80 + .36 * h)); p.setXYZ(j, q.x, q.y, q.z); }
-      G.computeVertexNormals(); const fn = G.attributes.normal, nn = []; for (let j = 0; j < p.count; j++) { const q = V(p.getX(j), p.getY(j), p.getZ(j)).normalize().multiplyScalar(.55).add(V(fn.getX(j), fn.getY(j), fn.getZ(j)).multiplyScalar(.45)).normalize(); nn.push(q.x, q.y, q.z); } G.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
-      const a = new THREE.Color('#c87404'), b = new THREE.Color('#ffc922'); M.geo(G, new THREE.Matrix4().setPosition(P(x, y, z)), j => a.clone().lerp(b, .15 + .85 * Math.sqrt(hs[j]))); };
-    puff(-.030, .034, .024, .042, 7); puff(.036, .022, .022, .032, 19); puff(.006, -.036, .024, .038, 31); puff(.030, -.078, .012, .020, 43);
+    leaf(-.03, .03, -.006, 125 * D, .135, .025, .0, '#7d8f3c'); leaf(.02, .03, -.006, 62 * D, .085, .021, .0, '#66792f'); leaf(.03, -.02, -.006, -16 * D, .110, .024, -.012, '#7d8f3c'); leaf(.01, -.04, -.008, -58 * D, .130, .025, -.020, '#66792f');
+    /* each blossom is a ball of many short yellow threads, darker towards its middle */
+    const puff = (x, y, z, r, k) => { const c = P(x, y, z), n = 300, w = r * .15, m = new THREE.Matrix4(), cols = ['#f0a80c', '#ffc526', '#f8b714', '#ffd038'].map(e => new THREE.Color(e)), low = new THREE.Color('#dc980c'); let i = k;
+      if (M.light) { const G = new THREE.IcosahedronGeometry(1, 2), p = G.attributes.position, H = new Map(), hs = []; for (let j = 0; j < p.count; j++) { const v = V(p.getX(j), p.getY(j), p.getZ(j)), key = v.toArray().map(e => e.toFixed(3)).join(); let h = H.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; H.set(key, h); } hs.push(h); v.multiplyScalar(r * (.92 + .24 * h)); p.setXYZ(j, v.x, v.y, v.z); }
+        G.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from(p.array, e => e / r), 3)); const a = new THREE.Color('#dc970c'), b = new THREE.Color('#ffcf34'); M.geo(G, m.setPosition(c), j => a.clone().lerp(b, .2 + .8 * hs[j])); return; }
+      M.geo(new THREE.IcosahedronGeometry(r * .84, 1), m.setPosition(c), '#e2a010');
+      const G = new THREE.BufferGeometry(), pos = [], nor = [], idx = [], col = [];
+      for (let j = 0; j < n; j++) { i = (i * 16807 + 11) % 2147483647; const h = (i % 1000) / 1000, e = (i % 7919) / 7919, t = clamp(1 - 2 * (j + .5) / n + (e - .5) * .16, -1, 1), a = j * 2.39996 + (h - .5) * 1.1, d = V(Math.cos(a) * Math.sqrt(1 - t * t), t, Math.sin(a) * Math.sqrt(1 - t * t)), u = V(d.y, d.z, d.x).cross(d).normalize(), v = u.clone().cross(d), o = pos.length / 3, put = (q, f) => { pos.push(q.x, q.y, q.z); nor.push(d.x, d.y, d.z); col.push(f); };
+        put(c.clone().addScaledVector(d, r * (1.0 + .24 * e)), cols[i % 4]); for (let b = 0; b < 3; b++) { const g = b * TAU / 3 + h * 6; put(c.clone().addScaledVector(d, r * .62).addScaledVector(u, w * Math.cos(g)).addScaledVector(v, w * Math.sin(g)), low); idx.push(o, o + 1 + (b + 1) % 3, o + 1 + b); } }
+      G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setIndex(idx); M.geo(G, null, j => col[j]); };
+    puff(-.026, .026, .024, .052, 7); puff(.030, .020, .018, .040, 19); puff(.008, -.030, .024, .046, 31);
   } },
   /* yellow neckerchief: rolled in front with a knot and two short ends, a triangle on the back */
   finn: { bone: 'chest', spot: 'neck', make(M) {
@@ -268,7 +273,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=10').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=11').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for

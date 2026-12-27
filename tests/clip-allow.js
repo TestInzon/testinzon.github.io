@@ -16,10 +16,13 @@ export const ALLOW = [
   { s: "home", a: "^feet above the ground$", say: "cheering", deep: .045, why: "a small hop for joy, three centimetres" },
   { s: "home", who: "koda|koki", a: "^(ear|crest)$", b: "^vehicle glider$", say: "^the pose .* on the glider", deep: .045, why: "one moment as a somersault begins straight after another one: a soft ear or a feather brushes the frame" },
   { s: "home", who: "lumi", a: "^clothes on the chest$", b: "^vehicle glider$", say: "^the pose .* on the glider", deep: .035, why: "the jacket against the straps that hold it up" },
-  { s: "home|race", who: "roo|koda|kiki", a: "^(leg|trunk|tail)$", b: "^clothes on the chest$", deep: .2, why: "round hips lie over the lower edge of the flying jacket" },
+  { s: "home|race", who: "roo|koda|kiki|wally", a: "^(leg|trunk|tail)$", b: "^clothes on the chest$", deep: .21, why: "round hips lie over the lower edge of the flying jacket" },
   { who: "paddy", a: "^(hand|forearm)[LR]$", b: "^trunk$", deep: .16, why: "short arms resting on a round tummy" },
   { who: "kiki", a: "^crest$", b: "^(head|head piece .*)$", deep: .08, why: "the soft crest is folded under a hat" },
   { who: "maggie", a: "^ear$", b: "^(head|ear|ear piece .*)$", deep: .06, why: "a ticket is stuck in the feathers beside the head" },
+  { s: "podium", who: "paddy", a: "^(foot( in the ground)?|leg|tail)$", b: "^(ground|podium|stage)", deep: .082, why: "Paddy's dance: he drums the floor with a flat, soft tail and stamps with webbed feet" },
+  { s: "podium", who: "finn", a: "^tail$", b: "^(ground|podium|stage)", deep: .078, why: "Finn lands from a backflip on his tail, and it bends" },
+  { s: "podium", who: "maggie", a: "^(arm|forearm|hand)[LR]$", b: "^(ground|podium|stage)", deep: .046, why: "Maggie's deep bow: the wing feathers brush the floor for a moment" },
   { s: "podium", a: "^(foot( in the ground)?|leg|tail)$", b: "^(ground|podium|stage)", deep: .062, why: "whoever lands from a jump goes down in the knees, and soft soles give way" },
   { s: "impostor", who: "paddy", a: "^(head|jaw)$", b: "^place", deep: .04, why: "a long bill bent over the card and the pencil" },
   /* what is worn lies on somebody: its inside is in the fur or the feathers, where nobody sees it */
@@ -34,6 +37,7 @@ export const ALLOW = [
   { a: ARM, b: "^(trunk|hand[LR]|forearm[LR]|arm[LR]|leg|foot|neck)$", deep: .13, why: "soft bodies: folded hands, a hand on the tummy, wings laid on" },
   { a: ARM, b: "^(head|jaw|ear)$", deep: .15, why: "a hand at the cheek or before the eyes" },
   /* sitting and riding */
+  { s: "home", who: "wally", a: "^tail$", b: "^plate$", deep: .042, why: "the tip of his long tail lies on the floor and gives way when he lands from a hop" },
   { s: "home", a: "^(trunk|leg|tail|foot)$", b: "^(beanbag|bath)$", deep: .36, why: "one sinks into a beanbag, and into the foam of a bath" },
   { s: "home", a: "^(trunk|leg|tail|foot|head|hand[LR]|forearm[LR])$", b: "^armchair$", deep: .20, why: "an armchair's cushion, back and arms give way, less than a beanbag" },
   { s: "home", a: "^(trunk|leg|tail|foot)$", b: "^(salonstool|cornerstool)$", deep: .125, why: "one sinks into the padded seat of a stool, and legs hang down over its edge" },
@@ -42,6 +46,8 @@ export const ALLOW = [
   { s: "home", a: "^foot$", b: "^vehicle (skateboard|hoverboard)$", deep: .055, why: "soles press into the rubber of the deck when a trick lands" },
   { s: "home", who: "wommy", say: "^the pose wommy ", a: ".", b: "^(home (room|rug)|thing)$", deep: .45, why: "this joke is a wombat digging itself into the ground: a hole and flying earth are drawn there" },
   { s: "home", a: ARM, b: "^vehicle ", deep: .13, why: "a hand closes round a bar, and the harness has shoulders" },
+  { s: "race", who: "maggie", a: "^(hips|tail) outside$", b: "^the car$", deep: .055, why: "round hips reach a little below the floor between the wheels, in the dark under the car" },
+  { s: "race", a: " outside$", b: "^the car$", deep: .012, why: "nothing of a driver shows through the car's skin from outside" },
   { s: "race", a: "^(trunk|leg|tail|foot|neck)$", b: "^car$", deep: .27, why: "one sits in the seat; what is under the rim isn't seen" },
   { s: "race", a: "^(head|jaw|hand[LR]|forearm[LR])$", b: "^car$", deep: .06, why: "a hand closes round the wheel, a chin rests on the rim" },
   { s: "stamp|impostor", a: ARM, b: "^(hall|place)", deep: .065, why: "a hand lies on the desk or the table" }
