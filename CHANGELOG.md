@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.617.0] — 2026-12-28 AEDT — Two checks close Origin's keyboard window first
+
+- **Why:** Origin greets a first visitor at a computer with its keyboard shortcuts. That window lay over the page, so the checks for changing the
+  character and for the session menu pressed on it and failed, though nothing was wrong on the site.
+- **Check:** tests/character.mjs, tests/session-menu.mjs. Nothing to see on the site, no Firebase change. Revert point: the version before.
+
 ## 🐛 [2.616.0] — 2026-12-28 AEDT — Reviews are kinder to whoever struggles, and start where one can see it
 
 - **The owner:** "stress test review. one who does reviews well and doesn't do reviews well. mobile and desktop ui", "and user journey".
