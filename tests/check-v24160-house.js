@@ -43,6 +43,8 @@ check("less motion: no flash, no paper, nothing turning", /prefers-reduced-motio
 // 3. The poses
 const PO = vm.runInNewContext("(()=>{" + D.slice(D.indexOf("const up = "), D.indexOf("Object.assign(POSES, NEW)")) + ";return NEW;})()"), used = [...D.matchAll(/(?:pose|free): '(hs\w+)'|pose\('(hs\w+)'/g)].map(m => m[1] || m[2]);
 check("every pose that is struck exists", used.length > 10 && used.every(k => PO[k]), used.filter(k => !PO[k]));
+check("each of the ten has one joke of its own", ["koda", "koki", "kiki", "maggie", "paddy", "lumi", "finn", "wommy", "roo", "wally"].every(k => new RegExp("^    " + k + ": \\{ pose: '", "m").test(D)));
+{ const w = D.slice(D.indexOf("    wally: { pose:"), D.indexOf("    roo: { pose:")); check("Wally leaves the ground on the spring in his music (1.04 s) and is back before the camera goes home (2.25 s)", /once\('off', 1\.04,/.test(w) && +(/once\('back', ([\d.]+)/.exec(w) || [])[1] < 2.2 && /tag: 1\.8 \* BEAT/.test(D)); check("nothing can hang above him: his way up is kept free as high as things hang", /wallaby: \[(?:\d+, ){12}[1-9]\d*\]/.test(read("room-map.js"))); }
 const inside = q => q && q.a && q.a[1] < -.5 && q.a[0] < .45 && q.f[0] < -.1 && q.f[1] < -.5;
 check("no arm is pushed into its own body", Object.values(PO).every(p => !inside(p.L) && !inside(p.R)), Object.keys(PO).filter(k => inside(PO[k].L) || inside(PO[k].R)));
 check("a closed hand is up, or hangs, or lies at the side: never a thumb of its own choosing (check-v22760)", Object.values(PO).every(p => [p.L, p.R].every(q => !q || !q.thumb)));

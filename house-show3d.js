@@ -26,6 +26,8 @@ const NEW = {
   hsLean: { L: low, R: low, fan: .2, lean: .22 }, hsNap: { sit: 1, L: { a: [.62, -.74, .24], f: [.46, -.78, .42], curl: .3 }, R: { a: [.62, -.74, .24], f: [.46, -.78, .42], curl: .3 }, chest: .10 },
   hsCrawlL: { L: up, R: { a: [.76, -.62, .12], f: [.72, -.68, .12] }, fan: .8 }, hsCrawlR: { R: up, L: { a: [.76, -.62, .12], f: [.72, -.68, .12] }, fan: .8 },
   hsJabL: { L: { a: [.34, .02, .94], f: [.02, .04, 1], curl: 1 }, R: { a: [.45, -.62, .55], f: [-.10, .72, .62], curl: 1 }, fan: .2 }, hsJabR: { R: { a: [.34, .02, .94], f: [.02, .04, 1], curl: 1 }, L: { a: [.45, -.62, .55], f: [-.10, .72, .62], curl: 1 }, fan: .2 },
+  hsReady: { L: { a: [.66, -.34, -.62], f: [.42, -.52, -.74], curl: .3 }, R: { a: [.66, -.34, -.62], f: [.42, -.52, -.74], curl: .3 }, lean: .42, legL: -.42, legR: -.42, chest: .10 },
+  hsLeap: { L: { a: [.74, .62, .1], f: [.66, .74, .1], curl: 0 }, R: { a: [.74, .62, .1], f: [.66, .74, .1], curl: 0 }, legL: -.34, legR: -.12, lean: -.06 },
   hsHug: { L: { a: [.48, -.55, .68], f: [-.62, .10, .78], curl: .5 }, R: { a: [.48, -.55, .68], f: [-.62, .10, .78], curl: .5 }, fan: 0 }
 };
 Object.assign(POSES, NEW);
@@ -119,7 +121,7 @@ export function stage(H) {
   }
   // they start on a ring: all from one point, they were one burnt out white spot (v2.437.0)
   function burst(at, n, cols, sp = 3, size = .34) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.random() * .3, e = (Math.random() - .3) * 1.6, v = sp * (.5 + Math.random() * .7), r = v * .13; spark.add({ x: at.x + Math.cos(a) * Math.cos(e) * r, y: at.y + Math.sin(e) * r, z: at.z + Math.sin(a) * Math.cos(e) * r, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v + .8, vz: Math.sin(a) * Math.cos(e) * v, g: 2.2, drag: 2.2, size: size * (.6 + Math.random() * .7), life: .5 + Math.random() * .5 }, cols[i % cols.length]); } }
-  function splash(at, n, col, sp = 3.4) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU, v = sp * (.55 + Math.random() * .6); drops.add({ x: at.x + Math.cos(a) * .25, y: at.y, z: at.z + Math.sin(a) * .25, vx: Math.cos(a) * v * .7, vy: 1.6 + Math.random() * 2.6, vz: Math.sin(a) * v * .7, g: 8, drag: .4, size: .5 + Math.random() * 1.1, life: 1.2, floor: .05 }, i % 5 === 4 ? '#ffffff' : col); } }
+  function splash(at, n, col, sp = 3.4, big = 1) { if (calm) return; for (let i = 0; i < n; i++) { const a = i / n * TAU, v = sp * (.55 + Math.random() * .6); drops.add({ x: at.x + Math.cos(a) * .25, y: at.y, z: at.z + Math.sin(a) * .25, vx: Math.cos(a) * v * .7, vy: 1.6 + Math.random() * 2.6, vz: Math.sin(a) * v * .7, g: 8, drag: .4, size: (.5 + Math.random() * 1.1) * big, life: 1.2, floor: .05 }, i % 5 === 4 ? '#ffffff' : col); } }
   const head = w => { w.bones.head.updateWorldMatrix(true, false); return V(0, .3, .12).applyMatrix4(w.bones.head.matrixWorld); };
 
   /* ---------- one frame of whatever is on ---------- */
@@ -240,7 +242,7 @@ export function stage(H) {
     hero: { pose: 'hsHero', face: 'determined', gag: w => w.express('laughing'), cam: { h: 2.9, yaw: -.35, pitch: -.16 } },
     muscles: { pose: 'hsMuscles', face: 'determined', gag: w => w.express('proud'), f: (t, w) => { const k = Math.sin(t * 22) * .035 * (t < 1.1 ? 1 : .2); w.root.rotation.z = k; }, cam: { h: 2.3, y: 1.35, yaw: .25, pitch: -.12 } },
     disco: { pose: 'hsDisco', face: 'excited', gag: w => { w.pose('hsWide', { speed: 14 }); w.express('laughing'); }, f: (t, w) => { w.root.rotation.y = .22 + (t > 1.04 ? TAU * out((t - 1.04) / .55) : 0); w.root.rotation.z = Math.sin(t * TAU / BEAT / 2) * .05; }, cam: { h: 2.9, yaw: .3, pitch: -.05, roll: .08 } },
-    model: { pose: 'hsModel', face: 'proud', f: (t, w) => { w.root.rotation.y = mix(2.45, -.2, t > 1.04 ? out((t - 1.04) / .4) : 0); }, gag: w => w.express('happy'), cam: { h: 2.6, yaw: -.1, pitch: 0 } },
+    model: { pose: 'hsModel', face: 'proud', f: (t, w) => { w.root.rotation.y = mix(2.45, -.2, t > 1.04 ? out((t - 1.04) / .4) : 0); }, gag: w => w.express('happy'), cam: id === 'wally' ? { h: 3.1, w: 2.75, x: -.22, y: 1.12, yaw: -.1, pitch: 0 } : { h: 2.6, yaw: -.1, pitch: 0 } },      // his long tail and feet stay in the picture
     star: { pose: 'hsStar', face: 'laughing', f: (t, w, y) => { const u = part(t, .1, 1.04); w.root.position.y = y + 1.0 * Math.sin(Math.PI * Math.pow(u, .7)); w.root.rotation.z = .12 * Math.sin(t * 9) * (1 - u); }, gag: w => { w.pose('cheer', { speed: 16 }); }, cam: { h: 3.5, y: 1.55, yaw: .1, pitch: -.2 } },
     lean: { pose: 'hsLean', face: 'curious', gag: w => w.express('surprised'), cam: { h: 1.95, w: 1.7, y: 'eyes', yaw: .02, pitch: .06, fov: 66 }, near: 1 },
     /* one that only this one would do: the joke of its home */
@@ -252,6 +254,15 @@ export function stage(H) {
     lumi: { pose: 'stand', face: 'smile', slow: t => t < .29 ? 1 : .16, f: (t, w, y, once) => { once('late', .42, () => { w.pose('hsStar', { speed: 9 }); w.express('excited'); }); w.root.position.y = y + .22 * ease(part(t, .5, 2.6)); }, gag: () => 0, cam: { h: 2.9, yaw: -.3, pitch: -.08 }, push: .35 },
     finn: { pose: 'hsStar', face: 'excited', f: (t, w, y, once) => { const u = part(t, .05, 1.04), h = Math.sin(Math.PI * u); w.root.position.y = y + 1.15 * h; w.root.rotation.y = .22 + TAU * 2 * ease(u); w.root.rotation.z = .5 * Math.sin(TAU * u) * h; once('wet', 1.02, () => splash(V(w.root.position.x, .15, w.root.position.z), 30, '#7ccdf5', 4)); }, gag: w => { w.pose('hsWide', { speed: 16 }); w.express('laughing'); }, cam: { h: 3.6, y: 1.6, yaw: .1, pitch: -.1 } },
     wommy: { pose: 'cheer', face: 'determined', f: (t, w, y, once) => { const d = t < 1.04 ? ease(part(t, .15, .95)) : 1 - out((t - 1.04) / .32); w.root.position.y = y - 1.55 * d + (t > 1.04 ? .35 * Math.sin(Math.PI * part(t, 1.1, 1.6)) : 0); w.root.rotation.y = .22 + (t < 1.04 ? t * 9 : 0); for (let i = 0; i < 8; i++) once('d' + i, .16 + i * .1, () => splash(V(w.root.position.x, .05, w.root.position.z), 7, i % 2 ? '#8a5a34' : '#a97446', 3)); }, dirt: 1, gag: w => { w.express('laughing', { instant: true }); w.pose('hsWide', { speed: 18 }); splash(V(w.root.position.x, .1, w.root.position.z), 16, '#8a5a34', 4); }, cam: { h: 2.9, y: 1.05, yaw: .1, pitch: .10 } },
+    /* he takes his time, and then he jumps so high that the picture is empty for a while, but for the wattle he shook loose up there */
+    wally: { pose: 'hsReady', face: 'determined', f: (t, w, y, once) => {
+      const R = w.root, wind = t < 1.04 ? ease(part(t, .02, .30)) : 0, go = part(t, 1.04, 1.54), fall = part(t, 1.80, 2.02); w.aside = t < 1.04 ? .34 * wind : t < 2.02 ? -.30 : 0;
+      R.position.y = y + (t < 1.04 ? 0 : t < 1.6 ? 8 * go : 8 * (1 - fall * fall)); R.visible = t < 1.54 || t > 1.78; R.rotation.y = .22 + .62 * wind;
+      const sq = t < 1.04 ? .17 * wind + .06 * part(t, .75, 1.02) + .010 * Math.sin(t * 46) * part(t, .5, .8) : t < 2.02 ? -.10 : .22 * Math.exp(-(t - 2.02) * 7) * Math.cos((t - 2.02) * 19); R.scale.set(1.02 * (1 + sq * .5), 1.02 * (1 - sq), 1.02 * (1 + sq * .5));
+      once('off', 1.04, () => { w.pose('hsLeap', { speed: 30 }); w.express('excited', { instant: true }); splash(V(R.position.x, .06, R.position.z), 14, '#f2b51d', 2.6, .5); });
+      for (let i = 0; i < 9; i++) once('w' + i, 1.26 + i * .06, () => drops.add({ x: R.position.x + Math.sin(i * 2.4) * .75, y: 3, z: R.position.z + Math.cos(i * 2.4) * .35, vx: Math.sin(i * 4) * .3, vy: -1.8, g: 2.4, drag: .8, size: .45 + (i % 3) * .2, life: 1.5, floor: .05 }, i % 4 === 3 ? '#7fb24a' : '#f2b51d'));
+      once('back', 2.02, () => { w.pose('hsWide', { speed: 24 }); w.express('laughing', { instant: true }); splash(V(R.position.x, .06, R.position.z), 22, '#f2b51d', 3.2, .55); }); },
+      look: t => t < .95 && t > .3 ? 'up' : null, gag: () => 0, cam: { h: 2.9, y: 1.15, yaw: .10, pitch: -.03 } },
     roo: { pose: 'hsJabL', face: 'determined', f: (t, w, y, once) => { for (let i = 0; i < 4; i++) once('j' + i, .3 + i * .18, () => w.pose(i % 2 ? 'hsJabL' : 'hsJabR', { speed: 24 })); w.root.position.y = y + .05 * Math.abs(Math.sin(t * 9)); }, shake: 1.04, gag: w => { w.pose('hsMuscles', { speed: 14 }); w.express('laughing'); burst(head(w).add(V(.5, .1, -.4)), 12, ['#ffd23f', '#ffffff'], 3, .3); }, cam: { h: 2.3, y: 'head', yaw: .28, pitch: -.02, fov: 44 } },
     /* and with what they ride */
     trick: { on: 1, pose: '', face: 'cheering', f2: (t, g, y, kind) => TRICK[kind](g, y, part(t, .2, 1.04)), gag: w => w.express('laughing'), cam: { h: 4.3, w: 4.6, y: 1.75, x: 'plate', yaw: -.2, pitch: -.08 } },
@@ -271,10 +282,10 @@ export function stage(H) {
     s.aim(); const p0 = C.position.clone(), q0 = C.quaternion.clone(), turn0 = plate.rotation.y, ry = w.root.rotation.y, moveCar = riding && !p.on;
     x = w.root.position.x; y = w.root.position.y; z = w.root.position.z; w.userX = x; const on = H.stage().spin;
     if (moveCar) plate.rotation.y = -.62;
-    a.undo = () => { shine.visible = hole.visible = false; w.root.rotation.set(0, ry, 0); w.root.rotation.order = 'XYZ'; };
+    a.undo = () => { shine.visible = hole.visible = false; w.root.rotation.set(0, ry, 0); w.root.rotation.order = 'XYZ'; w.aside = null; };
     const pq = new THREE.Quaternion(), pp = V(0, 0, 0);
     if (calm) a.at = 1.6;
-    a.look = t => { const l = p.look && p.look(t); return l === 'down' ? V(w.root.position.x, -.6, w.root.position.z + 1.6) : l === 'shine' ? shine.position : C.position; };
+    a.look = t => { const l = p.look && p.look(t); return l === 'up' ? V(w.root.position.x + .5, 5, w.root.position.z + 1.2) : l === 'down' ? V(w.root.position.x, -.6, w.root.position.z + 1.6) : l === 'shine' ? shine.position : C.position; };
     a.over = calm ? null : p.over || (p.prop ? (t, w) => { if (t > 1.42) { w.root.updateMatrixWorld(true); shine.position.copy(V(0, -.10, .32).applyMatrix4(w.sockets.face.matrixWorld)); } } : null);      // found, and carried off in the beak let clock = 0, real = performance.now(); if (calm) { a.end = 0; a.stopAt = real + 2600; }
     a.f = (t, dt, once) => {
       if (calm && performance.now() > a.stopAt) { a.end = .01; return; }

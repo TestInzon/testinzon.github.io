@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.590.0] — 2026-12-28 AEDT — Wally has a silly pose of his own: a jump right out of the picture
+
+**Status: ✨ DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe a funny showcase button where the user poses with their new stuff?"; Wally's own pose waited for his new character sheet, which came on 27 Dec. **Files:** house-show3d.js, room-map.js, tests/check-v24160-house.js, tests/arrange.mjs. No Firebase change.
+
+- **The pose:** Wally goes down in the knees, arms back, tail up. On the spring in his music he shoots straight up and out of the picture. The place stays empty for half a second, wattle blossoms fall, and he lands laughing. The first press on "Strike a pose!" shows it.
+- **It works in his garage as it is today** and needs nothing in it, so it goes on working when the garage is rebuilt.
+- **The model's turn** leaves him more room: his long tail and feet were cut off at the edge.
+- **Arrange:** nothing can be hung right above where Wally stands, so he never jumps through a lamp.
+- **Looked at again on his new body, unchanged:** the five other shared poses, the tricks on all four vehicles, and his band (a hopping xylophone with a spring).
 ## 🐨 [2.589.0] — 2026-12-27 AEDT — Wally's new look in the race track pictures, and his name back on his car
 
 - **Asked by:** the owner, 27 December 2026, with Wally's new character sheet.
