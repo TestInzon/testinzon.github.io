@@ -2832,7 +2832,7 @@ body.emailed{ min-height:100vh; min-height:100dvh; margin:0 auto; padding:var(--
    html.kb-open: the page got shorter for it. What stands at the bottom stays out of sight, as when
    the keyboard covered it, and the wallpaper keeps its shade. */
 html.kb-open body.game-page .pg-bar, html.kb-open .sd-chat-pill, html.kb-open body.game-page .leave-wrap,
-html.kb-open body.game-page .rd-bar, html.kb-open .bottom-bar, html.kb-open .float-cluster, html.kb-open .reveal-shield, html.kb-open .reveal-pad{ visibility:hidden; }
+html.kb-open body.game-page .rd-bar, html.kb-open .bottom-bar, html.kb-open .float-cluster, html.kb-open .reveal-shield, html.kb-open .reveal-pad, html.kb-open .home-keys{ visibility:hidden; }
 html.kb-open .sd-sheet{ height:100dvh; }
 html.kb-open body.game-page .game-bg::after{ background:var(--kb-wash) !important; }
 /* html.typing: a browser that slides the page instead can slide it past its end (Brave on Android),

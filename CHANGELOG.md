@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.598.0] — 2026-12-28 AEDT — Home without the garage, and a switch to bring it
+
+- **The owner:** "make it toggleable to hide and show the garage in the homescreen. make without garage the default", the
+  switch beside "My house", and "ensure the whole page is being tastefully used up with the UI being very easy on the eyes".
+- **Home begins without the garage,** for everybody, also for who has seen it there until now. Nothing of it is fetched
+  or drawn then: about 2 MB less and no 3D on Home.
+- **The switch** stands at the bottom left beside My house, in both states: "Show garage", "Hide garage" (차고 보이기, 차고
+  숨기기). Home changes at once and softly. The choice belongs to the account and goes to every device; a guest's stays on the device.
+- **The page without it** is laid out anew for the whole window: the blue with the name over it, Study as one wide card, the games
+  three abreast, on a phone one under the other. Tried beside a second arrangement, Study and Games side by side, which
+  squeezed the words on a laptop. Study is right with one card and with two.
+- My house and the switch stay in reach at the foot; what scrolls melts away under them, as it does under the bar.
+- **Found on the way:** with the menu standing open, the first press beside it closed the menu and moved everything
+  under the finger, so the press missed. Now it lands. Without the garage the menu lies over the page, as on every other page.
+- **Check:** tests/home-room.mjs (both states, the default, keys, two devices, a guest, into My house and back) and
+  tests/whole-screen.mjs plain (twelve window shapes, English and Korean, light and dark, one and two cards to study).
+- No Firebase change. Revert point: the version before.
 ## 🎨 [2.597.0] — 2026-12-28 AEDT — The app icon is as large as other apps' icons
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 28 Dec 2026: "13 pages logo looks small on the homescreen of my fold8 compared to other apps". **Files:** tools/build-app-icons.py, homescreen.js, assets/homescreen/*.png, assets/favicon.svg, favicon.ico, favicon-192.png, sixteen manifests, the icon line in every page, tests/check-v22950.js, check-v22050.js.

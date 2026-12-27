@@ -71,7 +71,7 @@ wait
 ( one node tests/shape.mjs; one node tests/places.mjs; one node tests/comings.mjs; one node tests/goes.mjs; one node tests/words.mjs; one node tests/people.mjs ) &   # and the place one votes for runs, however the votes go; whoever comes or is removed, the lobby keeps all its parts
 wait
 # every page uses the whole window, and the garage is in view the whole time, whoever stands in it clear of the panel
-( one node tests/whole-screen.mjs ) &
+( one node tests/whole-screen.mjs; one node tests/home-room.mjs ) &
 wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)

@@ -3249,6 +3249,8 @@ const RRG_STRINGS = {
   "nav.home":        { en: "Home", ko: "홈" },
   "nav.friends":     { en: "Friends", ko: "친구" },
   "nav.house":       { en: "My house", ko: "내 집" },
+  "home.roomShow":   { en: "Show garage", ko: "차고 보이기" },
+  "home.roomHide":   { en: "Hide garage", ko: "차고 숨기기" },
   "look.go":         { en: "Look around", ko: "둘러보기" },
   "look.done":       { en: "Done", ko: "완료" },
   "look.walk":      { en: "Walk around", ko: "걸어 다니기" },

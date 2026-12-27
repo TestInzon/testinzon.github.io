@@ -20,7 +20,9 @@
 
   // The strip a phone paints under the site goes on in the ground's colour where the room reaches the bottom of the window (homescreen.js)
   var GROUND = { dolphin: "#E0C690", wombat: "#A9CE77", turtle: "#FDDE89", cockatoo: "#A0D47A", koala: "#6B944A", platypus: "#92C26D", kookaburra: "#9EAD63", magpie: "#D9A07A", kangaroo: "#C57D52", wallaby: "#93D169" }, footOf = "";
-  function foot(who){ footOf = who || footOf; if (window.TPBar) TPBar.ground(window.matchMedia && matchMedia("(min-aspect-ratio:5/6) and (min-width:640px)").matches ? GROUND[footOf] : ""); }
+  // Home has the garage only for who wants it there (home-room.js)
+  function athome(){ try { return localStorage.getItem("tp_acct_homeRoom") === "true"; } catch(e){ return false; } }
+  function foot(who){ footOf = who === false ? "" : who || footOf; if (window.TPBar) TPBar.ground(window.matchMedia && matchMedia("(min-aspect-ratio:5/6) and (min-width:640px)").matches && footOf ? GROUND[footOf] : ""); }
   window.addEventListener("resize", function(){ if (footOf) foot(); });
 
   // ── what stands in it ──
@@ -35,6 +37,7 @@
   // ── coming in ──
   function read(){
     var v = null; try { v = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY); } catch(e){}
+    if (page === "home" && !athome()) return;
     if (!v || v.to !== page || Math.abs(Date.now() - v.t) > 12000 || v.iw !== window.innerWidth || /^#visit/.test(location.hash) || !/^data:image\/jpeg;base64,[\w+\/=]+$/.test(v.pic || "")) return;
     got = v; img = new Image(); img.className = "room-over"; img.alt = ""; img.decoding = "sync"; img.src = got.pic; img.style.cssText = "left:" + got.x + "px;top:" + got.y + "px;width:" + got.w + "px;height:" + got.h + "px"; root.classList.add("from-room"); clearTimeout(read.t); read.t = setTimeout(function(){ came(); }, 15000); set();
   }
@@ -55,7 +58,7 @@
 
   // ── going out ──
   function pack(){
-    var h = mine && mine.h3(), v = h && h.take && h.take(true); if (!v || !v.pic) return false; var r = document.querySelector(mine.canvas).getBoundingClientRect();
+    if (OTHER === "home" && !athome()) return false; var h = mine && mine.h3(), v = h && h.take && h.take(true); if (!v || !v.pic) return false; var r = document.querySelector(mine.canvas).getBoundingClientRect();
     try { sessionStorage.setItem(KEY, JSON.stringify(Object.assign(v, { to: OTHER, t: Date.now(), iw: window.innerWidth, x: r.left, y: r.top, w: r.width, h: r.height }))); } catch(e){ return false; } put = Date.now(); return true;
   }
   function drop(){ if (!put) return; put = 0; try { sessionStorage.removeItem(KEY); } catch(e){} }

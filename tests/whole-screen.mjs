@@ -5,7 +5,7 @@
 //   My house: at twelve window shapes, in every tab: the room fills the window edge to edge and never scrolls, what lies
 //   over it leaves enough of it free, the button at the foot stays in reach, only the list scrolls, nothing is cut off.
 //   And in 3D: all ten characters and their cars stand inside the part that is left free.
-//   node tests/whole-screen.mjs [house|3d|home|pages]   Needs a browser, as tests/center.mjs does; tests/run-all.sh runs it.
+//   node tests/whole-screen.mjs [house|3d|home|plain|pages]   Needs a browser, as tests/center.mjs does; tests/run-all.sh runs it.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv[2];
 let puppeteer, chromium;
@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port, sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : " " + JSON.stringify(x))); };
 const start = async (gl, bars) => puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", protocolTimeout: 120000, ignoreDefaultArgs: bars ? ["--hide-scrollbars"] : [], args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"].concat(gl ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--disable-gpu", "--disable-3d-apis"]) });
-const guest = (l, t, a) => { try { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Annabelle", avatarId: a, description: "" })); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 900, spent: 0, today: 0, dayAt: 1 }, gift: { n: 3, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), at: 1, a: 8 } })); } catch(e){} };
+const guest = (l, t, a, room) => { try { if (room) localStorage.setItem("tp_acct_homeRoom", "true"); localStorage.setItem("tp_lang", l); localStorage.setItem("tp_theme", t); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Annabelle", avatarId: a, description: "" })); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 900, spent: 0, today: 0, dayAt: 1 }, gift: { n: 3, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5), at: 1, a: 8 } })); } catch(e){} };
 const SIZES = [[1440, 813], [1920, 1080], [2560, 1080], [1280, 577], [1024, 768], [884, 790], [820, 1180], [390, 664], [360, 560], [320, 454], [844, 390], [640, 360]];
 
 /* ── My house, without 3D: where everything stands ── */
@@ -85,11 +85,11 @@ if (!only || only === "3d"){
       check(`${id}, ${name}: no pill stands over the face`, !(face[1] < f[1] + 52 && (face[0] < f[0] + f[4] || face[0] > f[2] - 122)), [face, f]); } }
   await b.close();
 }
-/* ── Home: the room behind it from edge to edge, the page beside it or below it, and nothing over the character ── */
+/* ── Home with the garage: the room behind it from edge to edge, the page beside it or below it, and nothing over the character ── */
 if (!only || only === "home"){
   const b = await start(false, true);
   await Promise.all([["en", "light", "koala"], ["ko", "dark", "cockatoo"]].map(async ([lang, theme, who]) => {
-    const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1440, height: 813 }); await p.evaluateOnNewDocument(guest, lang, theme, who); await p.goto(base + "/home.html", { waitUntil: "domcontentloaded" });
+    const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1440, height: 813 }); await p.evaluateOnNewDocument(guest, lang, theme, who, true); await p.goto(base + "/home.html", { waitUntil: "domcontentloaded" });
     await p.waitForFunction(() => window.TPHomeRoom && document.querySelector("#homeRoom.no-3d") && !document.querySelector("#homeMain.hidden"), { timeout: 30000 }).catch(() => check("Home opens with its room, " + lang, false)); await p.addStyleTag({ content: "*,*::before,*::after{ transition:none !important; animation:none !important; }" });
     for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h }); await sleep(260); const at = `Home, ${lang}, ${w}x${h}`;
       const r = await p.evaluate(() => { const q = e => { if (typeof e === "string") e = document.querySelector(e); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, W = document.documentElement.clientWidth, H = innerHeight, f = TPHomeRoom.state().free, L = [...document.querySelectorAll("#homeMain .panel, .logo-band")].filter(e => e.checkVisibility() && e.offsetWidth > 2), out = [...document.querySelectorAll("#homeMain *")].filter(e => e.checkVisibility() && !e.closest("svg") && e.offsetWidth > 2 && e.getBoundingClientRect().right > W + 1).map(e => e.className);
@@ -99,6 +99,27 @@ if (!only || only === "home"){
       check(at + ": the room has a good part of the window to itself", fw * fh / r.W / r.H >= .16 && fw >= 215 && fh >= 100, [fw, fh]); check(at + ": the page reaches the window's edge, no empty strip beside it", r.W - r.right <= 24, [r.right, r.W]);
       check(at + ": the page lies beside the free part or below it, never over it", r.left >= F.r - 1 || r.first.t >= F.b - 1, [r.first, F]); check(at + ": pictures and words of a card have room", r.tiles.every(t => t[0] >= 120 && t[1] >= 120), r.tiles); check(at + ": a button's words stay on one line", !r.one.length, r.one);
       check(at + ": the way to My house stands on the room, clear of the page", r.door && r.door.l >= F.l && r.door.b <= Math.min(r.H, r.left >= F.r - 1 ? r.H : r.first.t) && r.door.r <= (r.left >= F.r - 1 ? r.left : r.W), [r.door, F]); }
+    await p.close(); })); await b.close();
+}
+/* ── Home without the garage, as everybody begins: the cards use the window, none narrow in an empty page and none so wide that a line is hard to read ── */
+if (!only || only === "plain"){
+  const b = await start(false, true);
+  await Promise.all([["en", "light", "koala", 1], ["ko", "dark", "cockatoo", 1], ["en", "dark", "wombat", 2]].map(async ([lang, theme, who, cards]) => {
+    const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({ width: 1440, height: 813 }); await p.evaluateOnNewDocument(guest, lang, theme, who); await p.goto(base + "/home.html", { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => window.TPHomeRoom && document.querySelector("#hrSwitch span") && !document.querySelector("#homeMain.hidden"), { timeout: 30000 }).catch(() => check("Home opens, " + lang, false)); await p.addStyleTag({ content: "*,*::before,*::after{ transition:none !important; animation:none !important; }" });
+    // a second thing to study will come: the shelf is right with one card and with two
+    if (cards === 2) await p.evaluate(() => { const t = document.querySelector("#studyPanel .game-tiles"); t.appendChild(t.firstElementChild.cloneNode(true)); });
+    for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h }); await sleep(200); await p.evaluate(() => window.scrollTo(0, 0)); const at = `Home without the garage, ${lang}, ${cards} to study, ${w}x${h}`;
+      const r = await p.evaluate(async () => { const q = e => { if (typeof e === "string") e = document.querySelector(e); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, W = document.documentElement.clientWidth, m = document.querySelector(".sidebar"), menu = m && !document.body.classList.contains("menu-drawer") && m.checkVisibility({ checkVisibilityCSS: true }) ? m.getBoundingClientRect().right : 0;
+        const tiles = [...document.querySelectorAll(".game-tile")].map(e => { const v = e.querySelector(".tile-visual").getBoundingClientRect(), t = e.querySelector(".tile-sub").getBoundingClientRect(), c = e.querySelector(".tile-cta").getBoundingClientRect(), b = e.getBoundingClientRect(); return { pic: Math.round(v.width), words: Math.round(t.width), out: v.right > b.right || t.right > b.right || c.right > b.right || c.bottom > b.bottom, over: v.left < t.right - 1 && t.left < v.right - 1 && v.top < t.bottom - 1 && t.top < v.bottom - 1 }; });
+        const line = Math.max(...[...document.querySelectorAll(".tile-sub")].map(e => e.getBoundingClientRect().width / parseFloat(getComputedStyle(e).fontSize))), one = [...document.querySelectorAll(".tile-cta span, .home-keys span")].filter(e => e.checkVisibility() && e.offsetHeight > 46).map(e => e.textContent), main = q("#homeMain"), first = [q("#hrDoor"), q("#hrSwitch")];
+        window.scrollTo(0, 1e6); await new Promise(f => requestAnimationFrame(f)); const last = q("#gamesPanel"), keys = [q("#hrDoor"), q("#hrSwitch")]; return { W, H: innerHeight, menu, room: q("#homeRoom"), main, first, last, keys, tiles, line, one, over: document.documentElement.scrollWidth - W, abreast: new Set([...document.querySelectorAll("#gamesPanel .game-tile")].map(e => Math.round(e.getBoundingClientRect().left))).size, study: new Set([...document.querySelectorAll("#studyPanel .game-tile")].map(e => Math.round(e.getBoundingClientRect().left))).size }; });
+      const free = r.W - r.menu, apart = (a, c) => a.r <= c.l || c.r <= a.l || a.b <= c.t || c.b <= a.t; check(at + ": no garage", !r.room, r.room); check(at + ": nothing pushes the page wider", r.over <= 0, r.over);
+      check(at + ": the cards use the width there is", r.main.w >= Math.min(free * .92, free > 2000 ? free * .68 : 1480) - 30 && r.main.l >= r.menu, [r.main, free]); check(at + ": and stand in its middle", Math.abs((r.main.l - r.menu) - (r.W - r.main.r)) <= 26, [r.main, r.menu, r.W]);
+      check(at + ": pictures and words of a card have room and lie apart", r.tiles.every(t => t.pic >= 120 && t.words >= 120 && !t.out && !t.over), r.tiles); check(at + ": no line too long to read", r.line <= 46, r.line); check(at + ": buttons on one line", !r.one.length, r.one);
+      if (r.main.w >= 830) check(at + ": three games abreast" + (cards === 2 ? ", two to study" : ""), r.abreast === 3 && r.study === cards, [r.abreast, r.study]);
+      check(at + ": My house and the switch side by side in the corner at the foot, whole", r.keys.every(k => k && k.l >= r.menu + 8 && k.r <= r.W - 8 && k.b <= r.H - 8 && k.h >= 44) && apart(...r.keys) && Math.abs(r.keys[0].t - r.keys[1].t) < 1 && (h <= 480 || r.first.every(k => k.b <= r.H && k.t > r.H - 90)), [r.keys, r.first]);
+      check(at + ": at the end of the page nothing lies under them", r.keys.every(k => apart(k, r.last)), [r.keys, r.last]); }
     await p.close(); })); await b.close();
 }
 /* ── Every other page: from edge to edge of the window, in as many columns as fit, and nothing cut off or squeezed ── */

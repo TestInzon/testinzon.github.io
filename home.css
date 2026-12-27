@@ -1,7 +1,8 @@
 /* home.css — v2.476.0 · Home over your garage (home-room.js).
    The owner, 26 Dec 2026: "make the UI use the whole screen from home page to the my house, just everything, like the games", and
    yes to the garage behind Home. The room fills the window and stays; the page scrolls over it: beside your character on a wide
-   window, from below on a phone. The room's own rules are My house's (room.css). tests/whole-screen.mjs measures both. */
+   window, from below on a phone. The room's own rules are My house's (room.css). tests/whole-screen.mjs measures both.
+   .home is the page, .home-page is the page with the garage behind it, for who switched it on (home-room.js, v2.598.0). */
 body.home-page{ --lay:side; --col:clamp(380px, 30vw + 180px, 1100px); max-width:none; width:auto; margin:0 0 0 auto; padding:72px 12px 24px 0; width:var(--col); box-sizing:content-box; background-image:none; }
 @media (min-aspect-ratio:5/6) and (min-width:640px){ body.home-page .topbar{ --veil-l:calc(100% - var(--col) - 44px); --veil-side:linear-gradient(90deg, transparent, #000 32px); } }      /* the veil under the bar (shell-pills.css) only over the cards' side */
 body.home-page::before, body.home-page #projBg{ display:none; }
@@ -15,24 +16,27 @@ html:has(body.home-page){ background:#cfdbe6; scrollbar-width:thin; scrollbar-co
 body.grand.home-page .logo-band.with-word{ height:148px; margin:0 0 14px; overflow:hidden; border-radius:22px; box-shadow:var(--grand-shadow);
   background:radial-gradient(ellipse 60% 90px at 50% 78%, rgba(235,203,107,.28), rgba(235,203,107,0)), radial-gradient(ellipse 90% 150px at 50% 0, var(--grand-mid), rgba(11,74,168,0)), var(--grand-deep); }
 .home-page .logo-band img{ height:92px; }
-body.home-page .panel{ margin:0 0 14px; }
-body.home-page .panel:last-child{ margin-bottom:0; }
+body.home .panel{ margin:0 0 14px; }
+body.home .panel:last-child{ margin-bottom:0; }
 /* a game to a row, its picture beside it, so that all of them are in sight; three abreast where there is room */
-.home-page #homeMain{ container-type:inline-size; }
-.home-page .game-tiles{ grid-template-columns:1fr; gap:10px; }
-@container (max-width:479px){ body.grand.home-page .game-tiles .game-tile, body.grand.home-page #studyPanel .game-tile:not(.no-cover){ display:flex; } body.grand.home-page .game-tile:not(.no-cover) .tile-visual{ width:100%; margin:0 0 10px; } }
+.home #homeMain{ container-type:inline-size; }
+.home .game-tiles{ grid-template-columns:1fr; gap:10px; }
+@container (max-width:479px){ body.grand.home .game-tiles .game-tile, body.grand.home #studyPanel .game-tile:not(.no-cover){ display:flex; } body.grand.home .game-tile:not(.no-cover) .tile-visual{ width:100%; margin:0 0 10px; } }
 @container (min-width:480px) and (max-width:819px){
-  .home-page .game-tile{ display:grid; grid-template-columns:minmax(0, 46%) 1fr; grid-template-rows:auto 1fr auto; column-gap:16px; padding:10px; }
-  body.grand.home-page .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; align-self:center; }
-  body.grand.home-page #studyPanel .game-tile:not(.no-cover){ grid-template-columns:minmax(0, 1fr) minmax(212px, .85fr); }
-  .home-page .game-tile .tile-title{ margin-top:4px; } .home-page .game-tile .tile-cta{ padding-top:8px; }
+  .home .game-tile{ display:grid; grid-template-columns:minmax(0, 46%) 1fr; grid-template-rows:auto 1fr auto; column-gap:16px; padding:10px; }
+  body.grand.home .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; align-self:center; }
+  body.grand.home #studyPanel .game-tile:not(.no-cover){ grid-template-columns:minmax(0, 1fr) minmax(212px, .85fr); }
+  .home .game-tile .tile-title{ margin-top:4px; } .home .game-tile .tile-cta{ padding-top:8px; }
 }
-@container (min-width:820px){ .home-page #gamesPanel .game-tiles{ grid-template-columns:repeat(3, 1fr); }
-  .home-page #studyPanel .game-tile{ display:grid; grid-template-columns:minmax(0, 40%) 1fr; grid-template-rows:auto 1fr auto; column-gap:20px; }
-  body.grand.home-page #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; } }
-/* the door to My house, on the picture itself */
-.home-door{ position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; white-space:nowrap; pointer-events:auto; }
-.home-door:empty{ visibility:hidden; }      /* the first moments, before its words are in: no white pill in the corner */
+@container (min-width:820px){ .home #gamesPanel .game-tiles{ grid-template-columns:repeat(3, 1fr); }
+  .home #studyPanel .game-tile{ display:grid; grid-template-columns:minmax(0, 40%) 1fr; grid-template-rows:auto 1fr auto; column-gap:20px; }
+  body.grand.home #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; } }
+/* the door to My house, on the picture itself, and beside it the switch that brings the garage and puts it away */
+.home-door, .home :is(#homeRoom, .home-keys) .home-switch{ position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; white-space:nowrap; pointer-events:auto; }
+.home :is(#homeRoom, .home-keys) .home-switch{ box-sizing:border-box; height:44px; margin:0; padding:0 16px 0 13px; border:0; font-family:inherit; font-size:1rem; cursor:pointer; } .home :is(#homeRoom, .home-keys) .home-switch .tp-ic{ width:20px; height:20px; margin:0; color:var(--accent); }
+.home :is(#homeRoom, .home-keys) .home-switch:hover{ background:var(--pill-bg); color:var(--accent); }
+.home #homeRoom .home-switch.short{ width:44px; padding:0; justify-content:center; } .home-switch.short span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+:is(.home-door, .home-switch):empty{ visibility:hidden; }      /* the first moments, before its words are in: no white pill in the corner */
 .home-door:hover{ color:var(--accent); } .home-door .tp-ic{ color:var(--accent); }
 /* a menu that stands open needs its own width: under 1200 it opens over the page, as in the games */
 @media (max-aspect-ratio:5/6), (max-width:639px){
@@ -42,3 +46,32 @@ body.home-page .panel:last-child{ margin-bottom:0; }
 }
 /* a low window (a phone on its side): the name is in the corner already */
 @media (max-height:560px){ body.grand.home-page .logo-band.with-word{ position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); white-space:nowrap; } }
+
+/* ── Without the garage, as everybody begins (v2.598.0; the owner, 27 Dec 2026: "make without garage the default") ──
+   The blue with the name of the page over it, as on Origin, and the cards across the window: a game to a row on a phone, three abreast
+   where there is room. My house and the switch stay in reach at the foot, in the same corner as on the garage; what scrolls melts away under them */
+.home:not(.home-page){ max-width:none; margin:0; padding:72px 24px calc(max(12px, env(safe-area-inset-bottom)) + 72px); }
+.home:not(.home-page) :is(#homeRoom, .hs-view){ display:none; }
+.home:not(.home-page) #homeMain{ max-width:1480px; margin:0 auto; }
+.home-page > .home-keys{ display:none; }
+/* Study: one card lies along the shelf, its picture as wide as a game below it, its words together in the middle; two cards share the shelf in halves */
+@container (min-width:820px){
+  .home:not(.home-page) #studyPanel .game-tiles:has(> :nth-child(2)){ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .home:not(.home-page) #studyPanel .game-tile{ grid-template-rows:1fr auto 1fr; row-gap:4px; min-height:0; padding-bottom:12px; } .home:not(.home-page) #studyPanel .tile-title{ align-self:end; margin:0; } .home:not(.home-page) #studyPanel .tile-sub{ max-width:52ch; } .home:not(.home-page) #studyPanel .tile-cta{ align-self:start; margin:0; padding-top:12px; }
+  body.grand.home:not(.home-page) #studyPanel .game-tile:not(.no-cover) .tile-visual{ align-self:center; }
+  .home:not(.home-page) #studyPanel .game-tile:only-child{ grid-template-columns:minmax(0, calc((100% - 20px) / 3)) 1fr; column-gap:28px; }
+}
+/* picture, words, and what to press at the far end, over the picture of the last game */
+@container (min-width:1000px){ .home:not(.home-page) #studyPanel .game-tile:only-child{ grid-template-columns:minmax(0, calc((100% - 20px) / 3)) minmax(0, 1fr) auto; grid-template-rows:1fr 1fr; padding-right:28px; }
+  .home:not(.home-page) #studyPanel .game-tile:only-child .tile-title{ font-size:1.45rem; } .home:not(.home-page) #studyPanel .game-tile:only-child .tile-sub{ align-self:start; max-width:44ch; font-size:1.02rem; line-height:1.55; }
+  .home:not(.home-page) #studyPanel .game-tile:only-child .tile-cta{ grid-column:3; grid-row:1 / 3; align-self:center; display:flex; flex-direction:column; align-items:stretch; padding:0; } .home:not(.home-page) #studyPanel .game-tile:only-child .tile-cta a > span{ display:block; text-align:center; } }
+@media (min-width:2000px){ .home:not(.home-page) #homeMain{ max-width:1760px; } }
+/* a laptop's window: a smaller name leaves the height to the cards */
+@media (min-width:900px) and (max-height:900px){ body.grand.home:not(.home-page){ --grand-hero-end:132px; --grand-fade:260px; } .home:not(.home-page) .logo-band.with-word{ height:126px; margin-bottom:18px; } .home:not(.home-page) .logo-band img{ height:78px; } }
+.home-keys{ position:fixed; z-index:5; left:0; right:0; bottom:0; display:flex; gap:8px; box-sizing:border-box; padding:34px 24px max(12px, env(safe-area-inset-bottom)); pointer-events:none; }
+.home-keys::before{ content:""; position:absolute; inset:0; background:linear-gradient(transparent, var(--paper, var(--parchment)) 62%); }
+.home.home > .home-keys :is(#hrDoor, #hrSwitch){ position:relative; pointer-events:auto; }
+@media (max-width:640px){ .home:not(.home-page){ padding-left:10px; padding-right:10px; } .home-keys{ padding-left:12px; padding-right:12px; } }
+/* a low window needs its height for the cards: there the two stand at the end of the page */
+@media (max-height:480px){ .home:not(.home-page){ padding-bottom:12px; } .home-keys{ position:relative; margin-top:14px; padding:0; } .home-keys::before{ display:none; } }
+@media (max-width:350px){ .home.home > .home-keys :is(#hrDoor, #hrSwitch){ padding:0 12px 0 10px; font-size:.94rem; gap:5px; } }
