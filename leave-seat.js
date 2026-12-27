@@ -170,7 +170,7 @@
   // Impostor's round lives on its host's device, so it ends with them and
   // counts for nobody (impLobbyUpdates: the round's fields, cleared).
   var ROUND = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning", "stand", "standFrom", "standEndsAt", "decideFrom", "decideEndsAt", "choice", "will",
-    "day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "turnPid", "clueNudge", "lastImpostorId", "categoryId", "categoryName", "grid", "turnOrder", "names"];
+    "day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "guess", "turnPid", "clueNudge", "lastImpostorId", "categoryId", "categoryName", "grid", "turnOrder", "names"];
   function changes(room, id){
     var ps = room.players || {}, imp = room.game === "impostor", up = {}, lines = [], name = String((ps[id] || {}).name || "");
     lines.push([imp ? "imp.eventLeft" : "sd.leftRoom", { name: name }, name + " left the room"]);

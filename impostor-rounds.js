@@ -40,7 +40,7 @@ const IMP_CLUE_LATE_MS = 1500;          // a clue sent on the last second still 
 // is never sent: 180 bytes lost a clue of 57 Korean letters, 256 the night picks of four people (tests/check-v2-boxes.js measures them all).
 const IMP_CLUE_BYTES = 196, IMP_PICK_BYTES = 640, IMP_NEWS_BYTES = 96, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200, IMP_GNIGHT_BYTES = 384;
 const IMP_DAY_FIELDS = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning", "stand", "standFrom", "standEndsAt", "decideFrom", "decideEndsAt", "choice", "will"];
-const IMP_ROUND_FIELDS = ["day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "turnPid", "clueNudge", "lastImpostorId"];
+const IMP_ROUND_FIELDS = ["day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "guess", "turnPid", "clueNudge", "lastImpostorId"];
 function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" + f] = null; }); return u; }
 
 // ── Who is in, who is out ──
@@ -88,7 +88,7 @@ async function impHand(room, to){
   if (!impSubtle() || !pk || !ref) return;
   const on = room.status === "playing", keys = impOldKeys(me), deal = on && impIsHost() ? impHostDeal() : null;
   try { const k = JSON.parse(sessionStorage.getItem(IMP_KEY_STORE + me)); if (k) keys.unshift(k); } catch(e){}
-  const what = { keys: keys.slice(0, 4), clue: on && impMyClue(room) ? impState.myClue : null, deal: deal && deal.round === room.round ? deal : null, note: on ? impNotes(room).last || "" : "" };
+  const what = { keys: keys.slice(0, 4), clue: on && impMyClue(room) ? impState.myClue : null, deal: deal && deal.round === room.round ? deal : null, note: on ? impNotes(room).last || "" : "", guess: on && impNotes(room).guess || null };
   const size = new TextEncoder().encode(JSON.stringify(what)).length, s = await impSeal(what, Math.ceil(size / IMP_HAND_BYTES) * IMP_HAND_BYTES, [pk]);
   ref.child("players/" + me + "/hand").set({ to: to, p: s.p, i: s.i, box: s.boxes[0] }).catch(function(){});
 }
@@ -131,6 +131,7 @@ function impTakeHand(room){
     if (v.clue && v.clue.key){ impState.myClue = v.clue; try { sessionStorage.setItem("impMyClue", JSON.stringify(v.clue)); } catch(e){} }
     if (v.note && impState.room && !impNotes(impState.room).last){ impNotes(impState.room).last = v.note; impNotesKeep(); }
     if (v.deal && v.deal.round === (impState.room || {}).round){ impState.deal = v.deal; impState.dealFound = true; impSaveDeal(); }
+    if (v.guess && impState.room && !impNotes(impState.room).guess){ impNotes(impState.room).guess = v.guess; impNotesKeep(); }
     ref.child("players/" + me + "/hand").remove().catch(function(){});
     impState.ghost = null; impState.news = null;   // tried before the key was here
     impReadCard();
@@ -491,13 +492,43 @@ function impWillBeat(room){
   impState.willSent = { key: key, beat: beat };
   impSeal({ n: impNoteMine(room) }, IMP_PICK_BYTES, [(room.players[room.hostId] || {}).cardKey]).then(function(s){ if (impState.roomRef === ref && ((impState.room || {}).imp || {}).phase === "decide") return ref.child("imp/will").set({ p: s.p, i: s.i, a: s.boxes[0] }); }).catch(function(){});
 }
-// The round is over: every note may be read. Each player's page puts its own there, the host's the bots'.
+// ── A guess in secret (v2.579.0) ──
+// Whoever is out may say who they think it is, once, before they look. Only civilians: an impostor who is out
+// knows, and that they are one is on every screen by then. It stays on their own device and is never answered: no sign,
+// no sound and nothing in the room tells that somebody guessed, or whether it was right, until the results.
+function impHiddenCount(imp){ const out = (imp && imp.out) || {}; return Math.max(0, ((imp && imp.count) || 1) - Object.keys(out).filter(function(o){ return out[o].role === "impostor"; }).length); }
+function impMayGuess(room){
+  const imp = (room && room.imp) || {}, me = impState.playerId, mine = (imp.out || {})[me], n = impHiddenCount(imp);
+  return impIsOut(room, me) && mine.role === "innocent" && imp.phase !== "results" && imp.phase !== "steal" && !impNotes(room).guess && n > 0 && impAliveIds(room).length > n;
+}
+// Who is picked so far: only players still in, never more than are hidden.
+function impGuessPicks(room){ const g = impNotes(room).guessing || [], n = impHiddenCount(room.imp); return g.filter(function(pid){ return impAliveIds(room).indexOf(pid) !== -1; }).slice(-n); }
+function impGuessTap(room, pid){
+  if (!impMayGuess(room) || impAliveIds(room).indexOf(pid) === -1) return false;
+  const had = impGuessPicks(room), n = impHiddenCount(room.imp);
+  impNotes(room).guessing = had.indexOf(pid) !== -1 ? had.filter(function(x){ return x !== pid; }) : had.concat(pid).slice(-n); impNotesKeep(); return true;
+}
+// Sealed: from here on it can't be changed. With nobody picked it only says that they looked first.
+function impGuessSeal(room, look){
+  const pids = look ? [] : impGuessPicks(room);
+  if (!impMayGuess(room) || (!look && pids.length !== impHiddenCount(room.imp))) return false;
+  const n = impNotes(room); n.guess = { pids: pids }; delete n.guessing; impNotesKeep(); return true;
+}
+// At the results: what somebody guessed, or nothing. It came from another page, so only real players count.
+function impGuessOf(room, pid){
+  const imp = (room && room.imp) || {}, g = (imp.guess || {})[pid], seated = impSeatedIds(room);
+  if (imp.phase !== "results" || !g || typeof g !== "object") return [];
+  return Object.keys(g).map(function(k){ return g[k]; }).filter(function(x, i, all){ return typeof x === "string" && x !== pid && seated.indexOf(x) !== -1 && all.indexOf(x) === i; }).slice(0, imp.count || 1);
+}
+// The round is over: every note and every guess may be read. Each player's page puts its own there, the host's the bots'.
 function impNotesOpenAll(room){
   const imp = room.imp || {}, me = impState.playerId, have = imp.notes || {}, key = "notes:" + impState.code + ":" + room.round, u = {};
   if (imp.phase !== "results" || !imp.result || imp.result.voided || impState.notesSent === key) return;
   impState.notesSent = key;
   const mine = impNotes(room).last || "";
   if (mine && !have[me] && impSeatedIds(room).indexOf(me) !== -1 && !containsProfanity(mine)) u["imp/notes/" + me] = { text: mine.slice(0, IMP_NOTE_MAX) };
+  const guess = (impNotes(room).guess || {}).pids || [];
+  if (guess.length && !(imp.guess || {})[me]) u["imp/guess/" + me] = guess;
   if (Object.keys(u).length) impState.roomRef.update(u).catch(function(){ impState.notesSent = ""; });
 }
 

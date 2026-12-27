@@ -64,7 +64,7 @@ var PARTS = [
         ["shield", ["Guardian", "수호자"], ["A civilian who protects one player each night, themselves included. If the impostors pick the same one, everyone learns who was saved, but never by whom.", "매일 밤 한 명을 지키는 시민이에요. 자신을 지켜도 돼요. 임포스터가 같은 사람을 고르면 누가 구해졌는지 모두 알지만, 누가 지켰는지는 비밀이에요."]],
         ["eye", ["Watchman", "파수꾼"], ["From {imp.watch} players. A civilian who watches one player each night. In the morning their card tells if that player is an impostor.", "{imp.watch}명부터 있어요. 매일 밤 한 명을 지켜보는 시민이에요. 아침에 그 사람이 임포스터인지 내 카드가 알려 줘요."]],
         ["users", ["One or two impostors", "임포스터 한 명 또는 두 명"], ["Two from {imp.two} players, unless the host picks one. The two know each other, and there are up to {imp.days} votes, with one impostor up to {imp.days1}. They also win if they match the others in number.", "{imp.two}명부터 두 명이고, 호스트가 한 명으로 바꿀 수 있어요. 두 사람은 서로를 알고, 투표는 최대 {imp.days}번, 한 명일 때는 {imp.days1}번이에요. 나머지와 수가 같아져도 임포스터가 이겨요."]],
-        ["eye", ["If you're out", "탈락했다면"], ["You watch, you can see who the impostors are, and you chat with the others who are out.", "지켜보면서 임포스터가 누구인지 볼 수 있고, 탈락한 사람끼리 채팅해요."]] ] }
+        ["eye", ["If you're out", "탈락했다면"], ["Guess in secret who the impostors are; the results open it. Then you can see who they are, and chat with the others who are out.", "임포스터가 누구인지 몰래 맞혀 보세요. 추측은 결과에서 열려요. 그다음 누구인지 볼 수 있고, 탈락한 사람끼리 채팅해요."]] ] }
     ] },
   { id: "stamp", icon: "stamp", name: ["Stamp the Word", "말씀 도장"], pic: COVER("stamp"), go: "stamp.html",
     lead: ["A verse has gaps. Tap the missing words in order, before the time is up.", "구절에 빈칸이 있어요. 시간이 끝나기 전에 빠진 단어를 순서대로 누르세요."],

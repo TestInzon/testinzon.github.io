@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.584.0] — 27 December 2026 AEDT — Impostor: whoever is out guesses in secret who it is
+
+- The owner said "Yes" to the idea, and "Make look good". **Out, and a civilian?** Before you look who the impostors are, "Guess in secret" opens a
+  paper with the faces of everybody still in. A tap draws a red ring, "Seal it" presses wax on it. It can't be changed after that. Whoever
+  looks first ("Show who it is") can't guess any more.
+- As many as are still hidden: one, or two. Somebody who goes out before the seal is taken off the paper.
+- **At the results** each guess is opened in its writer's own row, for everybody, with a tick or a cross at each name. No points, no list of the best.
+- **Nothing gives anything away before that.** The guess stays on the player's device; the room only gets it at the results. The sound of the seal is the
+  same whoever was picked, and nobody is told that somebody guessed. An impostor who is out knows already and isn't asked. Everybody can see
+  that they were an impostor by then, so that tells nothing new.
+- The paper is the one of the last note; the ring and the wax are drawn in code. English and Korean, light and dark, less motion too. The handbook says it.
+- No Firebase change.
+- **Checks:** tests/check-v2-guess.js runs the rules; tests/guess.mjs goes through it on eight screen sizes; tests/people.mjs now guesses in whole
+  rounds, and holds that no page reads a guess before the results and every page reads the same ones there.
+
 ## 🐛 [2.583.0] — 2026-12-27 AEDT — The site as one app: the covers on Home are always there
 
 - Seen while playing on Test: going to My house and back quickly, the games' covers on Home could stay empty, for good. The covers
