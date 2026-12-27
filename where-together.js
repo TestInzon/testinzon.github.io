@@ -236,7 +236,7 @@ document.addEventListener("click", function(ev){
   send(k + (ok ? "+" : ""));
 }, true);
 // My own record, as alone: what I found, or what comes back to me tomorrow. Whoever came after the answer opened has none for it.
-function record(x, a, sent){ if (!sent || told[x.id + x.i]) return; told[x.id + x.i] = 1; P.answer(a.k, right(sent), K.today(), given()); }
+function record(x, a, sent){ if (!sent || told[x.id + x.i]) return; told[x.id + x.i] = 1; P.answer(a.k, right(sent), K.today(), given(), set().lv === "tough"); }
 
 function over(x, whole){
   if (!whole && wh.view === "withdone") return people();

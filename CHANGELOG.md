@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.618.0] — 2026-12-28 AEDT — Where is it written? Three achievements
+
+- **Found the place!** 기록한 데를 찾았다! (Luke 4:17): on Hard, 10 different verses in a row at the first tap.
+- **Through all the land!** 온 땅을 두루 다녔다! (Joshua 18:9): a verse in each of the 22 chapters, each one on 2 different days.
+- **Measured the city!** 성을 척량했다! (Revelation 21:16): every verse of one chapter, each one on 2 different days.
+- **How far along:** a bar for each under the chapters, before a round and after it. Gold is known for good, pale was found once
+  and wants another day. For the city it is the chapter that is nearest to whole.
+- **Fair:** a wrong tap or a hint is no find; the same verse again on the same day, or before its day, brings nothing; the ten in a row
+  must be ten different verses, and one hard miss begins again. Alone and in a room both count, and over all devices of an account.
+- **One line more in the record:** `users/<uid>/stats/where/hard`, the verses of the run. Today's Firebase rules allow it.
+- The note that explains shells no longer comes over an open book; it waits for the results.
+- Badges: an orange rim for this page (tools/build-badges.js). tests/check-v2-where.js, check-v21180.js and tests/where.mjs play all three.
 ## 🧪 [2.617.0] — 2026-12-28 AEDT — Two checks close Origin's keyboard window first
 
 - **Why:** Origin greets a first visitor at a computer with its keyboard shortcuts. That window lay over the page, so the checks for changing the

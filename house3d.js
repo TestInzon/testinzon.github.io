@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model, COAT } from './models3d.js?v=2.617.0';
+import { model, COAT } from './models3d.js?v=2.618.0';
 import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
@@ -137,7 +137,7 @@ export async function open(canvas, o) {
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     press() { const b = canvas.getBoundingClientRect(), e = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }; if (legs && legs.inside && !touch(e)) legs.to(rayAt(e.clientX, e.clientY)); },      // on whatever the dot in the middle lies
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.617.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.618.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)

@@ -143,6 +143,7 @@ var PARTS = [
         ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["repeat", ["It comes back", "다시 나와요"], ["A verse you didn't find at the first tap returns a little later, and again the next day. One you did find comes back after {wh.g1}, {wh.g2}, {wh.g3}, {wh.g4} and {wh.g5} days.", "한 번에 찾지 못한 구절은 조금 뒤에, 그리고 다음 날 다시 나와요. 한 번에 찾은 구절은 {wh.g1}일, {wh.g2}일, {wh.g3}일, {wh.g4}일, {wh.g5}일 뒤에 나와요."]],
+        ["trophy", ["Three achievements", "업적 세 가지"], ["You see how far along you are before each round. Alone and together both count.", "시작하기 전 화면에서 얼마나 왔는지 볼 수 있어요. 혼자 해도, 함께 해도 쌓여요."]],
         ["search", ["Hints", "힌트"], ["A hint leaves fewer numbers and tells you more. The verse then comes back the next day.", "힌트를 누르면 숫자가 줄고 단서가 나와요. 그 구절은 다음 날 다시 나와요."]],
         ["check", ["The same words twice", "똑같은 말씀"], ["Some verses stand in more than one place, word for word. Every one of those places is right.", "여러 곳에 똑같이 기록된 말씀이 있어요. 그중 어디를 골라도 맞아요."]],
         ["star", ["Places you know", "내가 아는 자리"], ["Each verse you find at the first tap fills its chapter a little.", "한 번에 찾은 구절마다 그 장이 조금씩 채워져요."]] ] }

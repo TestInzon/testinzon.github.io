@@ -168,6 +168,11 @@ function mock(passed, oneChapter, p){
   return got;
 }
 EARN.goal_kept = () => mock(3);
+// Where is it written? (where-places.js): the second day of a verse from every chapter, of a whole chapter, and ten hard ones
+{ const W = require("../where-places.js"), got = l => l.reduce((o, id) => { o[id] = 1; return o; }, {}), two = l => l.reduce((s, k) => { s[k] = W.apply(W.apply(undefined, true, 20000), true, 20001); return s; }, {});
+  EARN.wh_land = () => got(W.earns(two(W.VERSES.map((_, i) => (i + 1) + ":1"))));
+  EARN.wh_city = () => got(W.earns(two(Array.from({ length: W.VERSES[14] }, (_, i) => "15:" + (i + 1)))));
+  EARN.wh_place = () => got(W.earns({ hard: Array.from({ length: 10 }, (_, i) => "5:" + (i + 1)).reduce((s, k) => W.hard(s, k, true), "") })); }
 EARN.all_one = () => { const got = {}, me = {}, RRG = { unlockAchievement: id => { got[id] = 1; } }, seats = Array.from({ length: 9 }, () => ({})).concat(me);   // the whole of it: check-v21660.js
   vm.runInNewContext(app.slice(app.indexOf("RRG.allTogether = "), app.indexOf("\n};", app.indexOf("RRG.allTogether = ")) + 3) + "RRG.allTogether(seats, me, 0);", { RRG, seats, me, window: {}, Math }); return got; };
 check("just short: a plan of one verse, of a chapter without its last or first verse, or of two part chapters", [plan(15, 3, 15, 3), plan(15, 1, 15, 7), plan(15, 2, 15, 8), plan(14, 2, 15, 7)].every(p => !mock(3, false, p).goal_kept));

@@ -564,9 +564,37 @@ G.allOne = function(){ // We are one!: ten friends in one ring, one heart betwee
     '<path data-k="1" d="M64 80 C50 70 47 63 48.5 57 C50.5 49.5 60 49 64 56 C68 49 77.5 49.5 79.5 57 C81 63 78 70 64 80 Z" fill="#E8384F"/><path d="M53.5 59 C54 56 56 54.6 58.4 54.8" fill="none" stroke="#fff" stroke-width="2.6"/>';
 };
 
+// ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole city ----------
+G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
+  return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
+    '<path data-under="1" d="M64 57 C54 49 40 48 27 52 V87 C40 83 54 84 64 92 Z" fill="#FFF6E0"/><path data-under="1" d="M64 57 C74 49 88 48 101 52 V87 C88 83 74 84 64 92 Z" fill="#FFEBC2"/>' +
+    '<path d="M34 60 C42 58 50 59 57 62 M34 68 C42 66 50 67 57 70 M34 76 C42 74 50 75 57 78 M71 62 C78 59 86 58 94 60 M71 78 C78 75 86 74 94 76" fill="none" stroke="#B99A66" stroke-width="2.6"/>' +
+    '<path d="M71 70.5 C78 67.5 86 66.5 94 68.5" fill="none" stroke="' + INK + '" stroke-width="8.4"/><path d="M71 70.5 C78 67.5 86 66.5 94 68.5" fill="none" stroke="#FFC21F" stroke-width="4.6"/>' +
+    '<path data-k="1" d="M82 65 C73 53 67 47 67 38.5 C67 30 74 24 82 24 C90 24 97 30 97 38.5 C97 47 91 53 82 65 Z" fill="#E8384F"/><path d="M72.5 38 C73 33.5 76 30.8 80 30" fill="none" stroke="#FF9AA6" stroke-width="2.8"/><circle cx="82" cy="39" r="6" fill="#fff" stroke-width="2.4"/>' +
+    sparkle(43, 37, 7) + sparkle(56, 27, 4);
+};
+G.whCity = function(){ // Measured the city!: the golden city, and the golden rod beside it
+  let o = '<g transform="translate(0 -6)"><path data-under="1" d="M52 48 V34 H47 V28 H54 V32 H60 V28 H67 V32 H73 V28 H80 V34 H75 V48 Z" fill="#FFE27A"/>' +
+    '<path d="M58.5 48 V41 A5 5 0 0 1 68.5 41 V48 Z" fill="#7A3E10" stroke-width="2.4"/>' +
+    '<path data-k="1" d="M29 92 V50 H37 V55 H44 V50 H52 V55 H59 V50 H68 V55 H75 V50 H83 V55 H90 V50 H98 V92 Z" fill="#FFC83D"/><path d="M31 61 H96" stroke="#C98A00" stroke-width="2.4"/>';
+  [[36, "#5FD4FF"], [82, "#FF7FA6"]].forEach(function(w){ o += '<path d="M' + w[0] + ' 92 V76 A5.6 5.6 0 0 1 ' + (w[0] + 11.2) + ' 76 V92 Z" fill="' + w[1] + '" stroke-width="2.6"/>'; });
+  o += '<path data-under="1" d="M54 92 V77 A10 10 0 0 1 74 77 V92 Z" fill="#fff"/><path d="M64 68 V92" stroke-width="2.2"/><circle cx="60.4" cy="82" r="1.4" fill="' + INK + '" stroke="none"/><circle cx="67.6" cy="82" r="1.4" fill="' + INK + '" stroke="none"/></g>';
+  o += '<rect data-k="1" x="26" y="88.5" width="76" height="11" rx="2.5" fill="#FFE27A"/>';
+  for (let i = 1; i < 12; i++) o += '<path d="M' + (26 + i * 6.333).toFixed(1) + ' 89 V' + (i % 3 ? 92.8 : 95.6) + '" stroke-width="2"/>';
+  return o + sparkle(92, 32, 6) + sparkle(35, 34, 5);
+};
+G.whLand = function(){ // Through all the land!: the way through every town, drawn on one map
+  const way = 'M35 86 C35 74 48 80 50 70 C52 60 42 58 47 50 C52 43 63 50 65 60 C67 71 77 76 82 68 C85 63 83 58 84 53';
+  return '<path data-k="1" d="M25 47 L51 38 V90 L25 98 Z" fill="#BFE89A"/><path data-k="1" d="M51 38 L77 47 V98 L51 90 Z" fill="#8FD06A"/><path data-k="1" d="M77 47 L103 38 V90 L77 98 Z" fill="#BFE89A"/>' +
+    '<path d="M78.5 87 C84 82 92 84 101.5 79 V89 L78.5 96.4 Z" fill="#5FC4F5" stroke="none"/><path d="M64 90 V83" stroke-width="3"/><circle cx="64" cy="79.5" r="5" fill="#2FA04B" stroke-width="2.2"/><path d="M35.5 69 V63" stroke-width="3"/><circle cx="35.5" cy="59.5" r="5" fill="#2FA04B" stroke-width="2.2"/>' +
+    '<path d="' + way + '" fill="none" stroke="#fff" stroke-width="7"/><path d="' + way + '" fill="none" stroke="#E8384F" stroke-width="3.6" stroke-dasharray="0.1 7"/><path d="' + way + '" fill="none" stroke="#E8384F" stroke-width="3" stroke-dasharray="4 5.5"/>' +
+    '<circle cx="35" cy="86" r="4.6" fill="#FFD23F" stroke-width="2.4"/><circle cx="50" cy="70" r="4.6" fill="#FFD23F" stroke-width="2.4"/><circle cx="65" cy="60" r="4.6" fill="#FFD23F" stroke-width="2.4"/>' +
+    '<path d="M84 56 V25" stroke-width="4"/><path data-k="1" d="M85 24 L104 30.5 L85 38 Z" fill="#E8384F"/>' + sparkle(39, 32, 6) + sparkle(62, 28, 4);
+};
+
 // ---------- the badge frame ----------
 const RIMS = {
-  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"], together: ["#FFFFFF", "#8FB4E8"],
+  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"], together: ["#FFFFFF", "#8FB4E8"], where: ["#FFC48A", "#E2560C"],
   bronze: ["#F2B989", "#9C5524"], silver: ["#F4F7FB", "#8794A8"], gold: ["#FFE27A", "#C98A00"], diamond: ["#C8F6FF", "#1E9BD7"]
 };
 function badgeSVG(id, glyphFn, disc, rim, size, fit){
@@ -649,6 +677,9 @@ const SET = [
   { key: "st_heart", name: "Sweet as honey!", glyph: G.stHeart, disc: "#6A3DE8", rim: "stamp", fit: { s: 0.96, dy: 1 }, used: "st_heart" },
   { key: "st_days", name: "Day and night!", glyph: G.stDays, disc: "#FF9A6B", rim: "stamp", used: "st_days" },
   { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" },
+  { key: "wh_place", name: "Found the place!", glyph: G.whPlace, disc: "#3B4BB8", rim: "where", fit: { s: 0.87, dy: 1 }, used: "wh_place" },
+  { key: "wh_land", name: "Through all the land!", glyph: G.whLand, disc: "#2FA8C9", rim: "where", fit: { s: 0.84, dy: 1 }, used: "wh_land" },
+  { key: "wh_city", name: "Measured the city!", glyph: G.whCity, disc: "#6A3DE8", rim: "where", fit: { s: 0.86, dy: 2 }, used: "wh_city" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },

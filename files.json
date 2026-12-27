@@ -1,4 +1,4 @@
-{"v":"2.617.0","f":{
+{"v":"2.618.0","f":{
 "account.html":"ceJ-Gyhcmus",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"ihcn0stFhso",
@@ -6,7 +6,7 @@
 "admin.js":"pfMB7qr_-o7b",
 "ahead.js":"2_do8eBYfn3",
 "alone.js":"37Fo8MZEbey",
-"app-common.js":"A946V_2Hdne2",
+"app-common.js":"fkjSPtRMdoo7",
 "app.css":"-yFCiNfQ4gk6",
 "arrange.js":"vAOFb9v37xi",
 "arrange3d.js":"J5EHJuDX9x5",
@@ -2445,6 +2445,9 @@
 "badges/str_whole.svg":"wVIToewr2ty",
 "badges/tongue.svg":"yRgo4uyG294",
 "badges/tracks.svg":"2VhkiYld2n8",
+"badges/wh_city.svg":"0489A4NW305",
+"badges/wh_land.svg":"mGmKsOc-2ys",
+"badges/wh_place.svg":"dFg0fD7d2pa",
 "badges/words_100.svg":"cDD-toZn2mr",
 "badges/words_1000.svg":"dcKF5kGQ2se",
 "badges/words_500.svg":"yiBJe-NV2ox",
@@ -2969,7 +2972,7 @@
 "goals.js":"Fx0j-Zcbe0j",
 "grand.css":"rtrowbBI9fi",
 "grand.js":"GQVW03Sc5kg",
-"handbook-book.js":"kC_VHYTWuz2",
+"handbook-book.js":"1lwN8BQqv6c",
 "handbook-numbers.js":"w9JmckEXrn",
 "handbook-try.js":"0bLI7wnt8v4",
 "handbook.css":"sazui-xpgai",
@@ -3287,7 +3290,7 @@
 "sfx.js":"27BnvaPb102k",
 "shell-pills.css":"SZpM135riev",
 "shells.css":"uSUq3bS669e",
-"shells.js":"WzkRTMmH1yug",
+"shells.js":"ddaWGXKq1yys",
 "showdown.html":"Q-keeBd2-2in",
 "smooth.css":"6nHZm4TY1vn",
 "smooth.js":"onDkuVdOg4h",
@@ -3387,9 +3390,9 @@
 "verse-picker.css":"1Bomk0r44m7",
 "visits.js":"ngR3CouH2kl",
 "walk3d.js":"I7bHXUGVlmq",
-"where-places.js":"vFfiVzWr82s",
-"where-together.js":"2qlzij1Mlic",
-"where.css":"30vLIiSxa8s",
+"where-places.js":"F3T28D15adw",
+"where-together.js":"6MF6gJ93liy",
+"where.css":"1EpJtb0Mb2s",
 "where.html":"b-NSbXERcge",
-"where.js":"stY6-Znmtcq"
+"where.js":"jEmMMk8Kupg"
 }}

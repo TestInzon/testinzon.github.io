@@ -900,6 +900,7 @@
   function busy(){
     var bd = root.TPBackdrop, d = document.documentElement;
     if (pop || document.getElementById("flowCard") || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
+    if (document.body.getAttribute("data-wh") === "round") return true;      // an open book (where.html): an achievement can come in the middle of a round
     return d.classList.contains("rv-open");      // v2.616.0: the whole review, not only while typing: it opened unseen behind the card and took the keyboard's place there
   }
   function inRoom(){

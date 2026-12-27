@@ -106,6 +106,10 @@ var S = {
   mapNone:  { en: "Find a verse at the first tap and its chapter starts to fill.", ko: "한 번에 찾은 구절이 생기면 그 장이 채워지기 시작해요." },
   mapN:     { en: "{n} of {t} verses", ko: "{t}절 중 {n}절", one: "{n} of {t} verses" },
   mapCh:    { en: "Chapter {c}, {n} of {t} verses known. Choose this chapter", ko: "{c}장, {t}절 중 {n}절을 알아요. 이 장 고르기" },
+  aimPlace: { en: "{n} of {t} in a row", ko: "연달아 {t}절 중 {n}절" },
+  aimLand:  { en: "{n} of {t} chapters", ko: "{t}장 중 {n}장" },
+  aimCity:  { en: "Chapter {c}: {n} of {t} verses", ko: "{c}장: {t}절 중 {n}절" },
+  aimOnce:  { en: ", {n} found once", ko: ", 한 번 찾은 곳 {n}" },
   book:     { en: "Revelation", ko: "요한계시록" },
   whichC:   { en: "Which chapter?", ko: "몇 장일까요?" },
   whichV:   { en: "Chapter {c}. Which verse?", ko: "{c}장이에요. 몇 절일까요?" },
@@ -214,6 +218,15 @@ function mapHTML(fresh){
   return '<section class="panel wh-map"><h2>' + esc(T("mapH")) + '</h2><p class="wh-count">' + esc(all ? T("mapN", { n: all, t: sum }) : T("mapNone")) + '</p><div class="wh-chs">' + tiles + "</div>" +
     (P.who() ? "" : '<p class="note">' + esc(T("guest")) + "</p>") + "</section>";
 }
+// The three achievements of this page and how far along they are: gold is known for good, pale is found once and wants another day.
+function aimsHTML(){
+  var st = P.store(), p = P.progress(st), got = RRG.achievements || {}, city = p.city || { c: (wh.set || {}).c1 || 1, n: 0, once: 0, t: count((wh.set || {}).c1 || 1) };
+  return '<section class="panel wh-aims"><h2>' + esc(RRG.t("ach.title")) + "</h2><ul>" + [["wh_place", p.place, T("aimPlace", p.place)], ["wh_land", p.land, T("aimLand", p.land)], ["wh_city", city, T("aimCity", city)]].map(function(x){
+    var id = x[0], a = x[1], on = !!got[id], pc = function(n){ return Math.min(100, Math.round(100 * n / a.t)); };
+    return '<li class="wh-aim' + (on ? " got" : "") + '">' + RRG.badge(id) + "<div><b>" + esc(RRG.t("ach." + id + ".name")) + "</b><span>" + esc(RRG.t("ach." + id + ".howto")) + "</span>" +
+      (on ? '<em><span class="tp-ic tp-ic-check" aria-hidden="true"></span> ' + esc(RRG.t("ach.earned")) + "</em>"
+        : '<i style="--sure:' + pc(a.n) + "%;--once:" + pc(a.n + a.once) + '%"></i><em>' + esc(x[2] + (a.once ? T("aimOnce", { n: a.once }) : "")) + "</em>") + "</div></li>"; }).join("") + "</ul></section>";
+}
 function wireMap(){ [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ b.onclick = function(){
   var c = +b.getAttribute("data-ch"); wh.set = { c1: c, v1: 1, c2: c, v2: count(c) }; wh.touched = true; saveSet(); sfx("tap");
   if (wh.view === "start"){ if (wh.api) wh.api.refresh(); say(); } else start(); }; }); }
@@ -233,7 +246,7 @@ function start(){
     '<div class="btn-row wh-goes"><button type="button" class="primary wh-go" id="whGo">' + esc(T("start")) + "</button>" + (window.TPStudy ? '<button type="button" id="whWith" aria-haspopup="dialog">' + ic("users") + esc(T("with")) + "</button>" : "") + "</div>" +
     (due.length ? '<div class="wh-due"><span>' + esc(T("due", { n: due.length })) + '</span><button type="button" id="whDue">' + esc(T("dueGo", { n: due.length })) + "</button></div>" : "") +
     setHTML() + "</section></div>" +
-    '<div class="col">' + mapHTML() + '<img class="wh-pic" src="assets/covers/cover-where-accessories' + (ko() ? "" : "-en") + '.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></div>');
+    '<div class="col">' + mapHTML() + '<img class="wh-pic" src="assets/covers/cover-where-accessories' + (ko() ? "" : "-en") + '.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></div>' + aimsHTML());
   wireSet(); wireMap(); say();
   $("whGo").onclick = function(){ begin(pool(wh.set)); };
   if ($("whWith")) $("whWith").onclick = function(){ TPStudy.open($("whWith")); };
@@ -377,7 +390,7 @@ function read(bd, k){
   $("whAfter").onclick = function(){ to = Math.min(all.length - 1, to + MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); };
 }
 // The first miss or hint on a verse: it comes back tomorrow, also when the page is closed right now.
-function slip(a){ if (a.again || a.slip) return; a.slip = true; P.answer(a.k, false, today(), false); }
+function slip(a){ if (a.again || a.slip) return; a.slip = true; P.answer(a.k, false, today(), false, wh.r.lv === "tough"); }
 function tap(n){
   var r = wh.r, a = r.q[r.at], g = goals();
   if (g.indexOf(n) >= 0){
@@ -411,7 +424,7 @@ function got(a, n){
   a.step = "f"; a.t = Date.now();
   if (!a.again){
     var ok = !a.slip; r.res[k] = { ok: ok, right: !a.helped };
-    if (ok) P.answer(k, true, today(), given(r));
+    if (ok) P.answer(k, true, today(), given(r), r.lv === "tough");
     else { var to = Math.min(r.at + 3, r.q.length); if (to > r.at + 1) r.q.splice(to, 0, { k: k, again: true, say1: a.say1, run: a.run }); }
   }
   sfx("correct", { step: a.again ? 1 : 2 + (r.at % 3) });
@@ -427,7 +440,7 @@ function done(quiet){
     '<p class="sh-line" data-shells-line role="status" hidden></p>' +
     (first.length ? '<p class="rv-label">' + esc(T("firstH")) + "</p>" + chips(first, "ok") : "") + (back.length ? '<p class="rv-label">' + esc(T("tomH")) + "</p>" + chips(back, "back") : "") +
     '<div class="btn-row"><button type="button" class="primary wh-go" id="whMore">' + esc(T("more")) + '</button><button type="button" id="whChoose">' + esc(T("choose")) + "</button></div></section></div>" +
-    '<div class="col">' + mapHTML(first) + "</div>");
+    '<div class="col">' + mapHTML(first) + "</div>" + aimsHTML());
   if (window.TPShells && TPShells.repaint) TPShells.repaint();
   wireMap();
   $("whMore").onclick = function(){ begin(pool(wh.set)); }; $("whChoose").onclick = function(){ sfx("tap"); start(); };
@@ -460,7 +473,8 @@ function boot(){
   // somebody else is here now, or the account's own numbers have come
   var sig = "";
   RRG.onChange(function(){
-    var o = P.who(), now = JSON.stringify(P.store());
+    var o = P.who(), now = JSON.stringify(P.store()) + Object.keys(RRG.achievements || {}).filter(function(id){ return /^wh_/.test(id); });
+    if (RRG.user && now !== sig) P.award();      // found on another device, or before the account was there
     if (wh.room){ sig = now; wh.owner = o; return; }
     // signed in, and only now known: a round already begun goes on, and is theirs
     if (o && !wh.owner && wh.r && wh.view === "round"){ wh.owner = wh.r.who = o; sig = now; keep(); return; }

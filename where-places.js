@@ -12,7 +12,10 @@
    · An answer waits on the device until the account has it (RRG.kept), also while the account is still loading.
      Sent twice, or from two devices on one day, it is counted once.
    · Asked the easy way (the chapter was given), a found verse comes back after three days at the most: half of its place is known.
-   TPPlaces.store(), answer(key, ok), due(store, today), known(store), who() */
+   · Three achievements come out of the same record (whEarns), so they count alone and in a room, on every device, and nothing
+     new is kept but one line, "hard": the different verses found in a row the hard way, "5:9,2:17". Only an answer that counts
+     for its verse counts here, so the same few verses again, on the same day or before they are due, never bring one closer.
+   TPPlaces.store(), answer(key, ok, today, easy, hard), due(store, today), known(store), progress(store), who() */
 (function(){
 "use strict";
 //__WH_PURE_START__
@@ -36,6 +39,29 @@ function whOrder(a, b){ var x = a.split(":"), y = b.split(":"); return x[0] - y[
 function whDue(store, today){
   return Object.keys(store).filter(function(k){ var r = whRead(store[k]); return whKey(k) && r && r.d <= today; })
     .sort(function(a, b){ return whRead(store[a]).d - whRead(store[b]).d || whOrder(a, b); });
+}
+// ── The three achievements ── known for good: found on two different days, one after the other, without a miss between them
+var WH_SURE = 2, WH_ROW = 10, WH_VERSES = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21];
+function whRow(s){ return String(s || "").split(",").filter(whKey).slice(0, WH_ROW); }
+function whHard(s, k, ok){ var l = whRow(s); if (!ok) return ""; if (l.length < WH_ROW && l.indexOf(k) < 0) l.push(k); return l.join(","); }
+/* How far along: land { n, once } of 22 chapters, city the chapter nearest to whole { c, n, once, t }, or null, place { n } of ten.
+   "once" is what was found one time: it needs one more day. */
+function whProgress(store){
+  var sure = {}, once = {}, land = { n: 0, once: 0, t: WH_VERSES.length }, city = null, best = 0;
+  Object.keys(store).forEach(function(k){ var r = whRead(store[k]), c = k.split(":")[0], v = +k.split(":")[1]; if (!whKey(k) || !r || r.n || !r.b || !(v >= 1 && v <= WH_VERSES[c - 1])) return; var on = r.b >= WH_SURE ? sure : once; on[c] = (on[c] || 0) + 1; });
+  WH_VERSES.forEach(function(t, i){
+    var c = i + 1, n = sure[c] || 0, o = once[c] || 0, far = (2 * n + o) / (2 * t);
+    if (n) land.n++; else if (o) land.once++;
+    if (far > best){ best = far; city = { c: c, n: n, once: o, t: t }; }
+  });
+  return { land: land, city: city, place: { n: whRow(store.hard).length, once: 0, t: WH_ROW } };
+}
+function whEarns(store){
+  var p = whProgress(store), out = [];
+  if (p.place.n >= p.place.t) out.push("wh_place");
+  if (p.land.n >= p.land.t) out.push("wh_land");
+  if (p.city && p.city.n >= p.city.t) out.push("wh_city");
+  return out;
 }
 function whKnown(store){ return Object.keys(store).filter(function(k){ var r = whRead(store[k]); return whKey(k) && r && !r.n && r.b > 0; }); }
 
@@ -81,7 +107,7 @@ function whPart(k, keys, text, rand, few){
   return { say: (s ? "… " : "") + cut + (s + len < n ? " …" : ""), run: whWords(cut).join(" ") };
 }
 //__WH_PURE_END__
-var pure = { GAPS: WH_GAPS, ROUND: WH_ROUND, AGAIN: WH_AGAIN, LIKE: WH_LIKE, read: whRead, apply: whApply, due: whDue, known: whKnown, same: whSame, like: whLike, words: whWords, round: whRound, part: whPart, holds: whHolds, order: whOrder, isKey: whKey };
+var pure = { progress: whProgress, earns: whEarns, hard: whHard, VERSES: WH_VERSES, ROW: WH_ROW, GAPS: WH_GAPS, ROUND: WH_ROUND, AGAIN: WH_AGAIN, LIKE: WH_LIKE, read: whRead, apply: whApply, due: whDue, known: whKnown, same: whSame, like: whLike, words: whWords, round: whRound, part: whPart, holds: whHolds, order: whOrder, isKey: whKey };
 if (typeof window === "undefined"){ if (typeof module !== "undefined") module.exports = pure; return; }
 
 // ── Whose, and where it is kept ──
@@ -94,14 +120,22 @@ function who(){
   return has() && !RRG._authResolved && boot && boot.uid ? boot.uid : "";
 }
 function guest(){ try { var s = JSON.parse(localStorage.getItem(GUEST_KEY) || "null"); return s && s.r && typeof s.r === "object" ? s.r : {}; } catch(e){ return {}; } }
-// What waits here for the account: one entry a day, { d: day, a: { "5:9": 1, … } } (0 missed, 1 found, 2 found the easy way), so a long evening never pushes a game's result out of the list.
+// What waits here for the account: one entry a day, { d: day, a: { "5:9": 1, … } } (0 missed, 1 found, 2 found the easy way, 3 found the hard way, 4 the hard way with the chapter given, false missed the hard way), so a long evening never pushes a game's result out of the list.
 function waiting(uid){ return has() && RRG.kept ? RRG.kept.of(uid, "where").filter(function(x){ return x.data && x.data.a; }) : []; }
-function lay(onto, data){ Object.keys(data.a).forEach(function(k){ if (whKey(k)) onto[k] = whApply(onto[k], !!data.a[k], data.d, data.a[k] === 2); }); return onto; }
+function lay(onto, data){
+  Object.keys(data.a).forEach(function(k){
+    if (!whKey(k)) return;
+    var a = data.a[k], was = onto[k]; onto[k] = whApply(was, !!a, data.d, a === 2 || a === 4);
+    if (onto[k] !== was && (a === false || a >= 3)) onto.hard = whHard(onto.hard, k, !!a);
+  });
+  return onto;
+}
 // Everything known now: what the account says, and on top what is still on its way there.
 function store(){
   var uid = who(); if (!uid) return guest();
   var st = has() && RRG.user ? RRG.stats : ((window.__rrgBoot || {}).account || {}).stats, out = {}, of = (st || {}).where || {};
   Object.keys(of).forEach(function(k){ if (whKey(k) && whRead(of[k])) out[k] = of[k]; });
+  if (typeof of.hard === "string") out.hard = of.hard;
   waiting(uid).forEach(function(x){ lay(out, x.data); });
   return out;
 }
@@ -125,20 +159,27 @@ function send(uid, data, ref){
   } catch(e){ wait(); return Promise.resolve(); }
 }
 if (has() && RRG.kept) RRG.kept.kind("where", send);
-function answer(key, ok, today, easy){
+// What the record has earned goes to the account, or tells a guest once that an account keeps it. Asked again it does nothing.
+function award(was){
+  if (!has() || !RRG.unlockAchievement || (who() && !RRG.user)) return;      // the account is still loading: asked again once it is there
+  whEarns(store()).forEach(function(id){ if (RRG.user || (was && was.indexOf(id) < 0)) RRG.unlockAchievement(id); });
+}
+function answer(key, ok, today, easy, hard){
   var uid = who(), now = store(), to = whApply(now[key], ok, today, easy);
   if (to === now[key]) return whRead(to);
+  var had = whEarns(now);
   if (!uid){
-    var g = guest(); g[key] = to;
+    var g = guest(); g[key] = to; if (hard) g.hard = whHard(g.hard, key, ok);
     try { localStorage.setItem(GUEST_KEY, JSON.stringify({ v: 1, r: g })); } catch(e){}
   } else {
     var ref = "where|" + today, was = waiting(uid).filter(function(x){ return x.ref === ref; })[0], a = Object.assign({}, was && was.data.a);
-    a[key] = ok ? easy ? 2 : 1 : 0;
+    a[key] = ok ? (hard ? 3 : 1) + (easy ? 1 : 0) : hard ? false : 0;
     var data = { d: today, a: a };
     RRG.kept.keep(uid, "where", ref, data);
     if (RRG.user && RRG._db) send(uid, data, ref); else RRG.kept.later(ref);      // the account hasn't loaded yet: it is sent as soon as it has
   }
+  award(had);
   return whRead(to);
 }
-window.TPPlaces = Object.assign(pure, { who: who, store: store, answer: answer, GUEST: GUEST_KEY });
+window.TPPlaces = Object.assign(pure, { award: award, who: who, store: store, answer: answer, GUEST: GUEST_KEY });
 })();

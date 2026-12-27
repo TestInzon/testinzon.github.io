@@ -18,12 +18,35 @@ check("late never fades it", f(go(undefined, [true, D], [true, D + 90])).b === 2
 check("what isn't a record is none", ["", "x", "9.1.0.1", "1.2.3", null, 7, {}].every(x => P.read(x) === null) && f(P.apply("junk", true, D)).b === 1);
 check("due: the oldest first, nothing else", P.due({ "1:1": "1.20449.0.20448", "5:9": "0.20440.1.20439", "2:2": "1.20451.0.20450", bad: "1.1.0.1", "3:3": 7 }, D).join() === "5:9,1:1");
 
+// 1b. the three achievements: known for good, on two days, and ten different ones in a row the hard way
+{ const T = P.VERSES, ch = c => Array.from({ length: T[c - 1] }, (_, i) => c + ":" + (i + 1)), all = T.map((_, i) => (i + 1) + ":1"), has = (s, id) => P.earns(s).includes(id);
+  // a day of answers onto a store, as where-places.js lays them (a: 1 found, 3 found the hard way, false missed the hard way)
+  const day = (s, d, l) => l.forEach(([k, a]) => { const was = s[k]; s[k] = P.apply(was, !!a, d, a === 2 || a === 4); if (s[k] !== was && (a === false || a >= 3)) s.hard = P.hard(s.hard, k, !!a); }) || s, on = (l, a) => l.map(k => [k, a]);
+  check("404 verses in 22 chapters", T.length === 22 && T.reduce((a, b) => a + b) === 404);
+  for (const [id, l] of [["wh_land", all], ["wh_city", ch(15)]]){
+    const s = day({}, D, on(l, 1)), p = x => id === "wh_land" ? P.progress(x).land : P.progress(x).city;
+    check(id + ": one day is not enough, and says how far", !has(s, id) && p(s).n === 0 && p(s).once === l.length);
+    check(id + ": the same day again, or before the day, brings nothing", !has(day({ ...s }, D, on(l, 1)), id));
+    check(id + ": one verse short is short", !has(day({ ...s }, D + 1, on(l.slice(1), 1)), id));
+    check(id + ": a miss on the way is no second time", !has(day({ ...s }, D + 1, on(l.slice(1), 1).concat([[l[0], 0]])), id));
+    check(id + ": the second day earns it", has(day({ ...s }, D + 1, on(l, 1)), id) && p(day({ ...s }, D + 1, on(l, 1))).n === l.length);
+  }
+  check("the city is the chapter nearest to whole", P.progress(day({}, D, on(ch(1).slice(0, 9), 1).concat(on(ch(15).slice(0, 6), 1)))).city.c === 15);
+  check("a verse that no chapter holds counts nowhere", P.progress({ "15:9": "2.1.0.1", "23:1": "2.1.0.1", "0:1": "2.1.0.1" }).city === null);
+  const ten = ch(5).slice(0, 10), run = l => P.progress(l).place.n;
+  check("ten in a row the hard way", run(day({}, D, on(ten.slice(0, 9), 3))) === 9 && !has(day({}, D, on(ten.slice(0, 9), 3)), "wh_place") && has(day({}, D, on(ten, 3)), "wh_place") && has(day({}, D, on(ten, 4)), "wh_place"));
+  check("a miss begins again, and only a hard one does", run(day({}, D, on(ten.slice(0, 9), 3).concat([["6:1", false], ["6:2", 3]]))) === 1 && run(day({}, D, on(ten.slice(0, 9), 3).concat([["6:1", 0]]))) === 9);
+  check("the same few again never make ten", run([0, 1, 4, 11, 25].reduce((s, d) => day(s, D + d, on(ten.slice(0, 4), 3)), {})) === 4 && run(day(day({}, D, on(ten.slice(0, 9), 3).concat([["6:1", false]])), D, on(ten.slice(0, 9), 3))) === 0);
+  check("found the medium way doesn't count for ten", run(day({}, D, on(ten, 1))) === 0);
+}
+
 // 2. all three Bibles
 const TEXT = {}; for (const [f0, k] of [["translations-niv2011.js", "niv2011"], ["translations-niv1984.js", "niv1984"], ["translations-korean.js", "korean"]]){ const w = {}; new Function("window", read(f0))(w); TEXT[k] = {}; w.__TRANS_PARTS[k].forEach(c => c.verses.forEach(v => { TEXT[k][c.chapter + ":" + v[0]] = v[1]; })); }
 let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (const k in TEXT){
   const t = x => TEXT[k][x], keys = Object.keys(TEXT[k]);
   check(k + ": 404 verses", keys.length === 404);
+  check(k + ": as many in each chapter as the achievements ask for", P.VERSES.every((n, i) => keys.filter(x => +x.split(":")[0] === i + 1).length === n));
   check(k + ": the four that stand word for word in four churches' letters", ["3:6", "3:13", "3:22"].every(x => P.same(t("2:29"), t(x))));
   let wrong = []; for (let i = 0; i < 150; i++){ const r = P.round(keys, {}, D, t, {}, rand); if (r.length !== 7 || new Set(r.map(x => P.words(t(x)).join(" "))).size !== 7) wrong.push(r); }
   check(k + ": seven verses a round, never the same words twice", !wrong.length, wrong[0]);
@@ -96,6 +119,17 @@ const tick = ms => new Promise(r => setTimeout(r, ms || 0));
   { const tree = { u: { where: { "7:7": "2.20460.0.20457" } } }, a = page({ uid: "u", gate: now, tree }), b = page({ uid: "u", gate: now, tree }); a.P.answer("1:1", true, D); b.P.answer("2:2", true, D); b.P.answer("1:1", false, D); await tick(10); check("two devices: both stay, the first answer of the day stands, the rest is untouched", f(tree.u.where["1:1"]).b === 1 && !!tree.u.where["2:2"] && tree.u.where["7:7"] === "2.20460.0.20457", tree); }
   { const tree = {}, a = page({ uid: "", resolved: false, boot: { uid: "u", stats: { where: { "3:3": "1.20449.0.20448" } } }, gate: now, tree }); check("before the account has loaded: its places are known", a.P.who() === "u" && !!a.P.store()["3:3"]); a.P.answer("4:4", true, D); check("and what is found waits for it, not among a guest's", !a.ls.rrgGuestWhere && a.kept.u.length === 1); a.RRG.user = { uid: "u" }; await a.due("u"); await tick(5); check("then it is sent", !!tree.u.where["4:4"]); }
   { const tree = {}, a = page({ uid: "u", gate: () => Promise.reject(new Error("network")), tree }); a.P.answer("1:1", true, D); await tick(5); check("no line: it waits", a.kept.u.length === 1); const b = page({ uid: "u", gate: () => Promise.reject(new Error("PERMISSION_DENIED")), tree, kept: a.kept }); await b.due("u"); await tick(5); check("refused for good: it doesn't ask for ever", !b.kept.u.length); }
+
+  // the achievements on their way: over two devices, closed at once, and a guest's
+  { const ten = Array.from({ length: 10 }, (_, i) => "5:" + (i + 1)), got = pg => { const l = []; pg.RRG.unlockAchievement = id => { l.push(id); return true; }; return l; };
+    const tree = {}, a = page({ uid: "u", gate: now, tree }); got(a); for (const k of ten.slice(0, 6)) a.P.answer(k, true, D, false, true); await tick(10);
+    check("six hard ones here", tree.u.where.hard === ten.slice(0, 6).join());
+    const b = page({ uid: "u", gate: now, tree, stats: { where: JSON.parse(JSON.stringify(tree.u.where)) } }), l = got(b); for (const k of ten.slice(6)) b.P.answer(k, true, D, false, true);
+    check("the other four on another device: it arrives, once the tenth is found", l.join() === "wh_place", l); await tick(10); check("and the account knows all ten", tree.u.where.hard === ten.join(), tree.u.where.hard);
+    const c1 = page({ uid: "u", gate: now, tree: {}, stats: { where: tree.u.where } }), l1 = got(c1); c1.P.award(); check("closed before it was told: told the next time", l1.join() === "wh_place");
+    const boot = page({ uid: "", resolved: false, boot: { uid: "u", stats: { where: tree.u.where } }, gate: now, tree: {} }), l2 = got(boot); boot.P.award(); check("nothing is asked for while the account loads", !l2.length);
+    const g = page({ gate: now, tree: {} }), l3 = got(g); for (const k of ten) g.P.answer(k, true, D, false, true); check("a guest is told once that an account keeps it", l3.join() === "wh_place" && JSON.parse(g.ls.rrgGuestWhere).r.hard === ten.join()); g.P.answer("6:1", true, D, false, true); g.P.award(); check("and not at every verse", l3.length === 1);
+    const tm = {}, m = page({ uid: "u", gate, tree: tm }); got(m); m.P.answer("5:1", true, D, false, true); const first = open; m.P.answer("5:2", false, D, false, true); check("a hard miss begins again here at once", m.P.progress(m.P.store()).place.n === 0); first(); await tick(5); open(); await tick(5); check("and in the account", tm.u.where.hard === "" && f(tm.u.where["5:2"]).n, tm); }
 
   // 7. the ways in and what has to know the page
   const app = read("app-common.js"), html = read("where.html"), has = (f0, re) => check(f0 + " knows the page: " + re, re.test(read(f0)));
