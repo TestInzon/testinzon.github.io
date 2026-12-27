@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.580.0] — 2026-12-27 AEDT — The site runs as one app
+
+- **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate
+  webpages?", "Step 1 and 2 now".
+- one-app.js is awake for everybody now (ON = "all"): the first page opened stays, and the site's pages change inside it. No bare
+  screen between two pages, a game is there the moment Play is pressed, the garage on Home and in My house is one room, and a tune is
+  handed from page to page or fades out where there is none.
+- A refresh comes back to where one had scrolled to.
+- iPhones and iPads keep the separate pages until this has been tried on a real one (?one=1 tries it there).
+- **To switch it off for everybody:** ON = "off" in one-app.js and a release. Whoever is inside comes out at the next page. For one
+  device: any address with ?one=0.
+- Checked inside, on the private copy: over 40 of the site's browser checks, nine whole matches of the three games with lost lines,
+  refreshes, latecomers and up to ten seats. What still failed fails without the app too, or expects the browser's own change of
+  pages (tests/moves.mjs, tests/smooth.mjs) or a touch screen that browser hasn't (tests/still.mjs). Not on a real phone.
+- No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.579.0] — 2026-12-27 AEDT — Impostor's new rounds, played hard: what broke is fixed
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-rounds.js, impostor-cine.js, impostor.html, impostor-ui.css, app-common.js, tests/check-v2-boxes.js, tests/check-v21570.js.

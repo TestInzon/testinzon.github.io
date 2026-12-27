@@ -19,10 +19,11 @@ You can go on writing pages as before. What to know:
 
 ## The switch
 `ON` at the top of one-app.js: `"all"`, `"ask"` or `"off"`. One push. Whoever is inside comes out at the next page.
+iPhones and iPads keep the separate pages, also at `"all"`, until somebody has tried it on a real one with `?one=1`: they don't shorten a page for the keyboard, and only the page outside would hear of it.
 On one device: open any address with `?one=1` (inside) or `?one=0` (separate pages).
 If the frame can't open, that tab goes on with the separate pages by itself.
 
 ## Checks
 - `node tests/check-v2-one-app.js` reads the pages and says at once if a new page or script would break it.
 - `node tests/one-app.mjs` plays it in a browser.
-- Checks of ours see the separate pages, so nothing changes for them. To run one inside: set localStorage `tp_one` to "1" first and talk to the frame `TPOne.now().f`.
+- Checks of ours on their own computer (127.0.0.1) see the separate pages, so nothing changes for them. On Test our browser is inside like everybody. To run one inside: set localStorage `tp_one` to "1" first and talk to the frame `TPOne.now().f`.

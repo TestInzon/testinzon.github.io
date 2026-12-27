@@ -13,7 +13,7 @@
    For everybody who changes a page: docs/ONE-APP.md. Checks: tests/check-v2-one-app.js, tests/one-app.mjs. */
 (function(){
   "use strict";
-  var ON = "ask";
+  var ON = "all";
   /* The pages that live inside. The others (sign-in with Google's own page behind it, the page an email opens) are opened as ever. */
   var PAGES = ["home", "house", "profile", "friends", "settings", "account", "review", "origin", "fast-victorious", "stamp", "impostor"];
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
@@ -22,7 +22,10 @@
   try { if (w.top !== w && w.top.location.origin === w.location.origin && w.top.TPOne && w.frameElement && w.frameElement.tpPage){ top = w.top.TPOne; box = w.frameElement; } } catch(e){ return; }
   function ls(k, v){ try { if (v === undefined) return w.localStorage.getItem(k); if (v === null) w.localStorage.removeItem(k); else w.localStorage.setItem(k, v); } catch(e){} return null; }
   function ss(k, v){ try { if (v === undefined) return w.sessionStorage.getItem(k); if (v === null) w.sessionStorage.removeItem(k); else w.sessionStorage.setItem(k, v); } catch(e){} return null; }
-  function on(){ var me = ls("tp_one"); return ON === "all" ? (me !== "0" && (!navigator.webdriver || me === "1")) : ON === "ask" && me === "1"; }
+  /* An iPhone or iPad keeps the separate pages until this was seen on a real one: it doesn't make a page shorter for its keyboard, and only the page
+     outside would hear of it. ?one=1 tries it there */
+  var APPLE = typeof navigator.standalone === "boolean" && navigator.maxTouchPoints > 0;
+  function on(){ var me = ls("tp_one"); return ON === "all" ? me === "1" || (me !== "0" && !APPLE && !(navigator.webdriver && /^(localhost|127\.)/.test(w.location.hostname))) : ON === "ask" && me === "1"; }
   function name(u){ var m = /^\/(?:([a-z-]+)(?:\.html)?)?$/.exec(u.pathname); return m ? m[1] || "index" : ""; }
   function ours(u){ return u.origin === w.location.origin && PAGES.indexOf(name(u)) >= 0; }
   function abs(u, base){ try { return new URL(u, base || w.location.href); } catch(e){ return null; } }
@@ -142,7 +145,9 @@
       push: function(p, u, s){ if (p !== now) return; p.url = u; put(p, "pushState", s); }, replace: function(p, u, s){ if (p !== now) return; p.url = u; put(p, "replaceState", s); }
     };
     var kind = ""; try { kind = w.performance.getEntriesByType("navigation")[0].type; } catch(e){}
-    var was = w.history.state; now = frame(here, { how: kind || "navigate", key: was && was.tp });
+    var was = w.history.state, y = (ss("tp_one_y") || "").split(" "); ss("tp_one_y", null);      // a refresh comes back to where one had scrolled to, as in any page
+    now = frame(here, { how: kind || "navigate", key: was && was.tp, y: was && was.tp && was.tp === y[0] ? +y[1] || 0 : 0 });
+    w.addEventListener("pagehide", function(){ try { ss("tp_one_y", now.key + " " + Math.round(now.f.contentWindow.scrollY || 0)); } catch(e){} });
     if (!(was && was.tp)) put(now, "replaceState");
     setTimeout(function(){ if (!now.alive && navigator.onLine !== false) lost(now); }, 20000);
   }
