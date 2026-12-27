@@ -24,6 +24,8 @@ check("a room made by an older page plays one until its host's page is new", C.i
 check("the deal and the lobby ask the same function", /const count = impCountNow\(room\)\.n;/.test(fn(html, "impDealRound")) && /now = impCountNow\(room\)/.test(fn(html, "impRenderSettings")));
 check("nobody is told in the chat when the seventh comes or goes", !/impChatPushEventT\("imp\.eventBackToOne"/.test(html));
 check("the first page says from how many there are two, the number the game uses", line("imp.how1").every(s => s.includes("7")) && /const IMP_TWO_MIN = 7;/.test(rounds) && html.includes(line("imp.how1")[0]) && html.includes(line("imp.how3")[0]));
+const guardMin = +(rounds.match(/const IMP_GUARD_MIN = (\d+);/) || [])[1];
+check("and it tells of the nights: from the number the game uses, with the first one safe, the same in the page and in both languages", guardMin > 1 && line("imp.how4")[0].startsWith("At night,") && line("imp.how4")[1].startsWith("밤에는 ") && line("imp.how4")[0].includes("(from " + guardMin + " players)") && line("imp.how4")[1].includes("(" + guardMin + "명부터)") && /\. The first night is safe\.$/.test(line("imp.how4")[0]) && /첫날 밤은 안전해요\.$/.test(line("imp.how4")[1]) && html.includes('data-i18n="imp.how4">' + line("imp.how4")[0] + "<"));
 check("the vote asks for both while both hide", /two impostors/.test(line("imp.voteH2")[0]) && /두(\s|\\u00a0)명/.test(line("imp.voteH2")[1]));
 
 // 2. The night's pick and the marks never leave this tab.

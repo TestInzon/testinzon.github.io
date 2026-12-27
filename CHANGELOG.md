@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.587.0] — 2026-12-27 AEDT — Impostor: the first page tells about the nights
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** app-common.js, impostor.html, backdrop-view.js, tests/check-v2-marks.js, tests/check-v21780.js.
+
+- **A fourth short step** under "Create a match", the owner's yes: "At night, the impostor(s) can take somebody out (from 4 players). The first night is safe." 밤에는 임포스터(들)가 한 명을 탈락시킬 수 있어요(4명부터). 첫날 밤은 안전해요. The three steps before it are as they were, and so are the rules.
+- The Guardian, the Watchman and fast mode without nights stay in "How to play".
+- **Checks:** check-v2-marks compares the step with the number the game uses, in both languages, and fails when one of them changes alone. No Firebase change.
+
 ## 🐛 [2.586.0] — 27 December 2026 AEDT — Impostor: a long bot name stands whole on the guess paper
 
 - Seen in a round on Test: "Barnabas" and his robot didn't fit under his face, and the end of the name was cut off. The name stands whole now, and the

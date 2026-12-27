@@ -1,4 +1,4 @@
-{"v":"2.586.0","f":{
+{"v":"2.587.0","f":{
 "account.html":"n1peCT5Dmu4",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"4SOT-RCohs0",
@@ -6,7 +6,7 @@
 "admin.js":"5R-24F2R-o6r",
 "ahead.js":"_Q81_mPOfm1",
 "alone.js":"37Fo8MZEbey",
-"app-common.js":"0V5TGutfdhvv",
+"app-common.js":"sLcZNulfdi2h",
 "app.css":"3rgpTmn54ge8",
 "arrange.js":"vAOFb9v37xi",
 "arrange3d.js":"J5EHJuDX9x5",
@@ -2307,7 +2307,7 @@
 "avatars/wombat.png":"edmKCBe_-130n",
 "avatars/wombat.webp":"QTlrMWcW7x0",
 "backdrop-view.css":"kXQ_lcyL4yq",
-"backdrop-view.js":"9qIuGNSkao4",
+"backdrop-view.js":"QI8j5Z4Vaog",
 "backdrop.css":"SBkajQCf4xa",
 "backdrop.js":"3pt-olB_czt",
 "badges/all_chapters.svg":"KfppC91k2fa",
@@ -2986,7 +2986,7 @@
 "impostor-scenes.js":"2wOg7ee3aqw",
 "impostor-talk.js":"m64nvzf11smc",
 "impostor-ui.css":"k1cxG_ojjm7",
-"impostor.html":"3RbSxknf68ad",
+"impostor.html":"QhYtfDZ768du",
 "index.html":"LYPuh4kf13xv",
 "keyboard.js":"CpdbEIu-2u9",
 "late.css":"IqP2exT3vq",

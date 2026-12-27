@@ -41,7 +41,7 @@
         '<button type="button" class="mode-choice">' + ONE + "<span>" + esc(t("sd.modeSolo")) + '</span></button><button type="button" class="mode-choice">' + TWO + "<span>" + esc(t("sd.modeMulti")) + "</span></button></div></div>";
     return '<div class="panel" id="impSetupPanel"><h2 class="px-h">' + esc(t("imp.setupH")) + '</h2><div class="join-first"><span class="setup-ask">' + esc(t("sd.joinH")) + '</span><div class="join-row"><input type="text" placeholder="ABC234"><button type="button">' + esc(t("sd.joinWithCode")) + "</button></div></div>" +
       '<p class="setup-ask">' + esc(t("sd.orMake")) + '</p><div class="btn-row"><button type="button" class="primary">' + esc(t("imp.createRoom")) + "</button></div>" +
-      '<ol class="imp-how">' + ["imp.how1", "imp.how2", "imp.how3"].map(function(k){ return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ol></div>";
+      '<ol class="imp-how">' + ["imp.how1", "imp.how2", "imp.how3", "imp.how4"].map(function(k){ return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ol></div>";
   }
   function game(of, look){
     var link = function(h){ return '<link rel="stylesheet" href="' + h + '">'; }, a = root.getAttribute("data-theme");

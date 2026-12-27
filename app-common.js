@@ -4736,6 +4736,7 @@ const RRG_STRINGS = {
   "imp.how1": { en: "Everyone gets the secret word except the impostor(s). From 7 players there are two.", ko: "임포스터(들)만 빼고 모두 비밀 단어를 받아요. 7명부터는 임포스터가 두\u00a0명이에요." },
   "imp.how2": { en: "Everyone writes a clue at once. Read them one by one, then debate.", ko: "모두 동시에 단서를 써요. 하나씩 읽어 본 뒤 토론하세요." },
   "imp.how3": { en: "Vote, hear them out, then decide together: send them away or not?", ko: "투표하고, 뽑힌 사람의 말을 들은 뒤 내보낼지 함께 결정하세요." },
+  "imp.how4": { en: "At night, the impostor(s) can take somebody out (from 4 players). The first night is safe.", ko: "밤에는 임포스터(들)가 한\u00a0명을 탈락시킬 수 있어요(4명부터). 첫날 밤은 안전해요." },
   "imp.cineRound":     { en: "Round {round} · {name}", ko: "라운드 {round} · {name}" },
   "imp.cineRoundOnly": { en: "Round {round}", ko: "라운드 {round}" },
   "imp.cineOne":       { en: "One of you is the impostor.", ko: "우리 중 한 명은 임포스터예요." },
