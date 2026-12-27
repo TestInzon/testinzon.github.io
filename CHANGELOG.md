@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.609.0] — 2026-12-28 AEDT — Origin and "Where is it written?" share Home's Study shelf without an empty field
+
+- With the second card (v2.607.0) both cards on a wide window had an empty strip over their words and small pictures. Now the pictures
+  are larger, words and buttons stand in the middle, and the shelf is a third lower, so the games are in sight.
+- On a narrower window the two lie one under the other, each as tall as what it holds.
+- **Check:** tests/whole-screen.mjs plain measures the empty space over and under what a study card holds, with one card and with two.
+- No Firebase change. Revert point: the version before.
 ## 🧪 [2.608.0] — 2026-12-28 AEDT — The check of the two sticks begins on open ground
 
 - tests/walk.mjs turned a walker's face to wherever chance had put it, once towards a post, and took the post for a fault of the
