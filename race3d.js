@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.588.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.588.0';
-import { fit, model } from './models3d.js?v=2.588.0';
-import { makeRoad, bump } from './race-road.js?v=2.588.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.588.0';
-import { AIR, airOf } from './race-air.js?v=2.588.0';
+import { loadCharacter } from './characters3d.js?v=2.589.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.589.0';
+import { fit, model } from './models3d.js?v=2.589.0';
+import { makeRoad, bump } from './race-road.js?v=2.589.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.589.0';
+import { AIR, airOf } from './race-air.js?v=2.589.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -483,7 +483,7 @@ const CARS = {
     P(L, new THREE.ConeGeometry(0.16, 0.7, 14), th.dark, [-1.45, 1.4, 0], [0, 0, 0.9], [1, 1, 0.4]);
     for (let i = 0; i < 9; i++) P(L, S(0.075, 10, 8), '#f6d32d', [-1.62 + Math.cos(i * 2.4) * 0.12, 1.55 + Math.sin(i * 1.7) * 0.08, Math.sin(i * 2.4) * 0.16]);
     pipes(L, [[-1.5, 0.78, 0.35]]);
-    return { w: W({ fx: 1.02, rx: -0.98, rr: 0.44, z: 0.95 }), ex: [[-1.71, 0.66, 0.32]], decal: [0.05, 0.78, 0.595, 1.0, 0.25], cy: 0.98, springy: true };
+    return { w: W({ fx: 1.02, rx: -0.98, rr: 0.44, z: 0.95 }), ex: [[-1.71, 0.66, 0.32]], decal: [0.05, 0.78, 0.695, 1.0, 0.25], cy: 0.98, springy: true };
   },
   swooper(L, th) { // magpie swooper: sleek black and white, yellow beak nose with a black tip
     P(L, RB(3.2, 0.42, 1.35, 0.18), th.main, [0, 0.56, 0]);

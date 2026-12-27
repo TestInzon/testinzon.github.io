@@ -2,7 +2,7 @@
    A file holds shapes only: points, faces, how open each point is to the sky, and which ink it takes. The three inks of a
    character's own car (main, dark, trim) are filled in here, so one motorbike suits everybody. Knows nothing about a game. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./vehicles3d/', import.meta.url).href, version = '?v=3'; // raise this number whenever a file in vehicles3d/ changes
+const BASE = new URL('./vehicles3d/', import.meta.url).href, version = '?v=4'; // raise this number whenever a file in vehicles3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), done = new Map();
 /* how each stuff takes the light: roughness, how much of a mirror it is, how much of its own colour it keeps */
 const STUFF = { paint: [.38, .30, 1], plastic: [.55, .10, 1], rubber: [.9, .03, 1], metal: [.42, .55, .8], glass: [.1, .5, 1], cloth: [1, 0, 1], wood: [.6, .08, 1], light: [.25, .35, 1.12], chrome: [.2, 1, .5] };

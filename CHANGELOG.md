@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.589.0] — 2026-12-27 AEDT — Wally's new look in the race track pictures, and his name back on his car
+
+- **Asked by:** the owner, 27 December 2026, with Wally's new character sheet.
+- 🖼️ The Outback's two pictures with cars and Night city's (assets/tracks, wide and tall) are drawn again: he sits there
+  as the wallaby he is now, feet and tail inside the car. Taken from the game itself, so the others show their newest look too.
+- 🐛 **His name is back on the side of his car.** In v2.588.0 the car was made wider and its side stood before the plate with
+  the name, in every race. The plate moved out with it (race3d.js, vehicles3d/wally*, tools/blender/cars.py).
+- 🧪 check-v23900 now looks at all ten cars from the side: the name lies on the paint, never behind it. It fails on v2.588.0.
+- 🔒 The tracks themselves, speeds and places in the car are unchanged. No Firebase change.
+
 ## 🐨 [2.588.0] — 2026-12-27 AEDT — Wally made anew, so that everybody sees he is a wallaby
 
 - **Asked by:** the owner, 26 Dec 2026: "it's not obvious he's a wallaby",
