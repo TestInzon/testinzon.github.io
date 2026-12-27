@@ -104,9 +104,10 @@ function rrgGo(url){
   // Page navigation in one place (the test harness hooks window.__rrgTestGo).
   if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo(url); return; }
   // v2.173.0: someone's seat is being given up from this page: that first.
-  const way = window.TPSeat && TPSeat.leaving();
-  if (way){ way.then(function(){ window.location.replace(url); }); return; }
-  window.location.replace(url);
+  // The site as one app (one-app.js): only the page inside changes.
+  const way = window.TPSeat && TPSeat.leaving(), go = function(){ if (window.TPInside) TPInside.go(url, true); else window.location.replace(url); };
+  if (way){ way.then(go); return; }
+  go();
 }
 function rrgReload(){
   // A forced reload of THIS page (account switch, active-slot
@@ -8056,6 +8057,7 @@ function rrgPreloadAllowed(){
 function rrgInstallPreloads(){
   if (rrgPreloadsInstalled) return;
   rrgPreloadsInstalled = true;
+  if (window.TPInside) return;   // the page that stays makes the next one ready itself (one-app.js)
   if (!rrgPreloadAllowed()) return;
   const targets = rrgPreloadTargets();
   if (typeof HTMLScriptElement !== "undefined" && typeof HTMLScriptElement.supports === "function" &&
@@ -9326,6 +9328,7 @@ RRG.openGameCard = function(key){
   if (!def) return false;
   const el = rrgGameCardEl();
   if (window.TPAhead && def.url) TPAhead.game(key, true);   // v2.316.0: its files start coming while the card is read
+  if (window.TPInside && def.url) setTimeout(function(){ if (!el.hidden && el._gameKey === key) TPInside.ahead(def.url); }, 450);   // and the page itself stands ready for Play (one-app.js), once the card has opened
   el._gameKey = key;
   if (rrgGameCardTimer){ clearTimeout(rrgGameCardTimer); rrgGameCardTimer = null; }
   el.querySelector("#tcCover").src = rrgGameCover(def);

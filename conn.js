@@ -430,6 +430,7 @@
     else takeNoteBack();
     tell(); tick();
   });
+  if (document.prerendering) document.addEventListener("prerenderingchange", function(){ wantedSince = offSince = now(); if (GAME) needUntil = Math.max(needUntil, now() + BOOT_GRACE_MS); tick(); }, { once: true });   /* made ready beforehand: it begins now */
   window.addEventListener("online", function(){ setBusyText(); retryStep = 0; retryNow(); });
   window.addEventListener("offline", setBusyText);
   setInterval(tick, 5000);

@@ -27,7 +27,7 @@
   // An iPad calls itself a Mac, a big Android tablet calls itself Linux; both have fingers on the glass.
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
   var android = /Android/i.test(ua) || (/Linux/.test(ua) && touch > 1 && mq("(pointer: coarse)"));
-  var inside = n.standalone === true || mq("(display-mode: standalone)");
+  var inside = n.standalone === true || !!(w.TPInside && w.TPInside.standalone) || mq("(display-mode: standalone)");
   // Another app's own browser can't add anything. On an iPhone every real browser says "Safari/".
   function inApp(){
     if (inside) return false;

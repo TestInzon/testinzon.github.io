@@ -91,8 +91,21 @@
   // An extra: two audio elements that hand over to each other, so the end of a
   // track runs into its start. Volume is always level × share, so volume and
   // mute hold in the middle of a crossfade too.
-  var E = { els: [null, null], shares: [1, 0], at: 0, cross: null, crossT: null, level: 0, levelT: null, id: "" };
+  var E = { els: [null, null], shares: [1, 0], at: 0, cross: null, crossT: null, level: 0, levelT: null, id: "", ears: [] };
   var want = null, unlocked = false, heardAs = "";
+  /* The site as one app (one-app.js): a track that plays is handed over to the next page and plays on there, or fades out if that page has no music */
+  var stay = window.TPStay || null; if (stay && ((stay.ctx && stay.ctx.state === "running") || stay.extra)) unlocked = true;
+  function take(){
+    var x = stay && !document.prerendering && !E.id && stay.extra; if (!x) return; stay.extra = null;
+    ["els", "shares", "at", "level", "goal", "id"].forEach(function(k){ E[k] = x[k]; }); E.got = Date.now(); unlocked = true; [0, 1].forEach(hear); mix();
+  }
+  if (stay) stay.hand(function(){
+    if (!E.id || !E.els[E.at] || E.els[E.at].paused) return;
+    [E.levelT, E.crossT, roomT].forEach(clearInterval); if (E.cross) halt(E.els[E.cross.from]); room = 1; E.shares = [0, 0]; E.shares[E.at] = 1; mix();
+    E.els.forEach(function(el, i){ if (el) (E.ears[i] || []).forEach(function(f){ el.removeEventListener(f[0], f[1]); }); });
+    stay.extra = { els: E.els, shares: E.shares, at: E.at, level: E.level, goal: E.goal, id: E.id };
+    E.els = [null, null]; E.cross = E.crossT = E.levelT = null; E.level = 0; E.id = ""; want = null;
+  });
   function mix(){
     for (var i = 0; i < 2; i++){ var el = E.els[i]; if (!el) continue;
       el.volume = Math.min(1, Math.max(0, E.level * E.shares[i] * room));
@@ -112,13 +125,16 @@
       if (k >= 1){ clearInterval(E.levelT); E.levelT = null; if (done) done(); }
     }, 30);
   }
-  function start(el){ if (!unlocked || !el) return; var p = el.play(); if (p && p.catch) p.catch(function(){}); }
+  function start(el){ if (!unlocked || !el) return; var p = window.HTMLMediaElement ? HTMLMediaElement.prototype.play.call(el) : el.play();   // this page's own play: it knows to stop when the page is left (homescreen.js)
+    if (p && p.catch) p.catch(function(){}); }
   function halt(el){ if (el) try { el.pause(); } catch(e){} }
   function ensure(){
-    [0, 1].forEach(function(i){ if (E.els[i]) return; var el = E.els[i] = new Audio(); el.preload = "auto"; if (!el.addEventListener) return;
-      el.addEventListener("timeupdate", function(){ nearEnd(i); });
-      el.addEventListener("ended", function(){ if (E.cross || i !== E.at || !E.id) return; try { el.currentTime = 0; } catch(e){} start(el); });   // a tab whose timers were held back
-    });
+    [0, 1].forEach(function(i){ if (E.els[i]) return; var el = E.els[i] = stay ? new stay.Audio() : new Audio(); el.preload = "auto"; hear(i); });
+  }
+  function hear(i){
+    var el = E.els[i]; if (!el || !el.addEventListener) return;
+    E.ears[i] = [["timeupdate", function(){ nearEnd(i); }], ["ended", function(){ if (E.cross || i !== E.at || !E.id) return; try { el.currentTime = 0; } catch(e){} start(el); }]];   // the second: a tab whose timers were held back
+    E.ears[i].forEach(function(f){ el.addEventListener(f[0], f[1]); });
   }
   function crossTo(src, sec){
     ensure(); var to = 1 - E.at, el = E.els[to]; halt(el); el.src = src; try { el.currentTime = 0; } catch(e){} start(el);
@@ -136,6 +152,7 @@
   }
   function extraStop(){
     if (!E.id && E.level === 0) return;
+    if (E.got && !want && Date.now() - E.got < 1200){ setTimeout(apply, 1220 - (Date.now() - E.got)); return; }   // just handed over: this page may still say what it plays
     levelTo(0, 450, function(){ halt(E.els[0]); halt(E.els[1]); E.cross = null; if (E.crossT){ clearInterval(E.crossT); E.crossT = null; } E.shares = [1, 0]; E.at = 0; E.id = ""; });
   }
   function extra(t, vol){
@@ -151,7 +168,7 @@
   /* On an iPhone with its ring switch off, sounds drawn by a page are silent
      while a track isn't. Background music has always been a track here, so the
      page says it is playing one for as long as music sounds. */
-  function session(on){ try { var s = navigator.audioSession; if (s && s.type !== (on ? "playback" : "auto")) s.type = on ? "playback" : "auto"; } catch(e){} }
+  function session(on){ try { var s = (stay ? stay.navigator : navigator).audioSession; if (s && s.type !== (on ? "playback" : "auto")) s.type = on ? "playback" : "auto"; } catch(e){} }
   /* whose home: the one that is shown; anywhere else (Settings, a game that borrowed the tune) the player's own */
   function home(t, id){
     if (t.homes.indexOf(id) >= 0) return id;
@@ -172,6 +189,7 @@
     TPSfx.letGo([""].concat(t.maps).filter(function(m){ return m !== (t.maps.indexOf(map) < 0 ? "" : map); }).reduce(function(l, m){ return l.concat(["play", "last"].map(function(s){ return part(t, s, m)[0]; })); }, []));
   }
   function apply(){
+    if (stay) take(); if (E.id && want) E.got = 0;
     var S = window.TPSfx, t = want ? want.sample || (enabled() ? track(want.of) : null) : null, vol = volume() * (want && want.still ? 0 : want && want.behind ? BEHIND : want && want.soft ? SOFT : 1);
     session(!!t && vol > 0 && !document.hidden);
     if (t && t.loops && S && S.bed){
@@ -191,8 +209,10 @@
     var t = enabled() && track(of), l = t && t.loops && part(t, scene, map);
     if (l && window.TPSfx && TPSfx.preloadClips){ if (map) tidy(t, map); TPSfx.preloadClips([l[0]]); if (TPSfx.open) TPSfx.open([l[0]]); }
   }
-  function arrive(){
+  /* again: a page made ready before the press on Play asks once more as it is shown */
+  function arrive(again){
     var came = false;
+    if (document.prerendering){ if (again) document.addEventListener("prerenderingchange", function(){ again(); }, { once: true }); return false; }
     try { if (window.sessionStorage.getItem("rrgMusicPlayNow") === "1"){ window.sessionStorage.removeItem("rrgMusicPlayNow"); came = true; } } catch(e){}
     if (came){ unlocked = true; if (window.TPSfx && TPSfx.wake) TPSfx.wake(apply); }
     return came;

@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.577.0] — 2026-12-27 AEDT — The site as one app, first part: built in, and asleep for everybody but us
+
+- **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate
+  webpages?", and of the two steps offered: "Step 1 and 2 now". Step 1 is v2.572.0 (the files stay on the device); this is step 2.
+- **How:** one-app.js. The first page opened stays, and holds a frame; every page of the site runs in that frame just as it does by
+  itself. The next one is made ready out of sight, then the two change places. Nothing goes white, the music is handed from page to
+  page, and address, title, back, forward and refresh follow along. Every page stays its own file: nobody has to write pages differently.
+- **The switch:** ON in one-app.js, "all", "ask" or "off". It is "ask": only whoever opens an address with ?one=1 is inside (?one=0
+  ends it). One push turns it on or off for everybody, and a tab where the frame can't open goes on with the separate pages by itself.
+- **Kept out of every page made ready beforehand:** a game no longer opens its line to Firebase before it is shown (fast-victorious,
+  stamp, impostor), and a tune asked for by Play still starts when the page was ready before the press.
+- Measured on the private copy, phone width, a processor four times slower, press to whole page: today 1.0 to 1.5 s, most of it bare
+  (Origin 3.5 s); inside 0.9 to 1.1 s with nothing bare, 0.2 to 0.3 s when the page was made ready as the finger came.
+- **For everybody who changes a page:** docs/ONE-APP.md. **Checks:** tests/check-v2-one-app.js, tests/one-app.mjs (in run-all).
+- No Firebase change. Revert point: the version before.
+
 ## 🏠 [2.576.0] — 27 December 2026 AEDT — Emptier garages, and a shop with fifty furnishings
 
 ### My house (the owner, 26 Dec 2026: "remove more of the existing furnishings from the rooms to encourage customisation and move those removed furnishings to the shop. Allow only 1 major signature piece on the room for each avatar's garage")

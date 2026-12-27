@@ -49,7 +49,7 @@ wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
 # pasted and spoken words stay out of a race, typed ones never do
 # and who runs a room: handed over, shared, and the whole game closed, in all three games, and the same from any other page by the menu on Return to Session; and one person with the room open on two pages; and a lobby nobody is active in
-( one node tests/ahead.mjs; one node tests/host-menu.mjs; one node tests/session-menu.mjs; one node tests/two-pages.mjs; one node tests/quiet.mjs ) &
+( one node tests/ahead.mjs; one node tests/host-menu.mjs; one node tests/session-menu.mjs; one node tests/two-pages.mjs; one node tests/quiet.mjs; one node tests/one-app.mjs ) &   # and the site as one app
 # back to the lobby while a 3D scene is still being made: the page stays alive, and every tap reaches its button;
 # and matches alone with bots, which never reach Firebase
 ( one node tests/typed.mjs; one node tests/alone.mjs; one node tests/hint.mjs; one node tests/scrollers.mjs; one node tests/speaker.mjs; one node tests/frozen.mjs ) &

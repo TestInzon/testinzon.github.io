@@ -29,12 +29,15 @@
   function volume(){ var v = parseFloat(lsGet(LS_VOL)); return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.6; }
 
   var ctx = null, master = null, unlocked = false;
+  /* The site as one app (one-app.js): the speaker belongs to the page that stays, so a tune goes on while the page inside changes,
+     and nobody has to touch each new page first. Without it there is no stay, and each page has a speaker of its own. */
+  var stay = window.TPStay || null; if (stay && stay.ctx && stay.ctx.state === "running") unlocked = true;
   function ensure(){
     if (ctx) return ctx;
-    var AC = window.AudioContext || window.webkitAudioContext;
+    var AC = stay ? stay.AC : window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     try {
-      ctx = new AC();
+      ctx = stay && stay.ctx && stay.ctx.state !== "closed" ? stay.ctx : new AC(); if (stay) stay.ctx = ctx;
       master = ctx.createGain();
       /* A gentle limiter so stacked sounds never clip. */
       var comp = ctx.createDynamicsCompressor();
@@ -65,7 +68,7 @@
     if (unlocked || document.prerendering) return;
     var c = ensure(); if (!c) return;
     var on = function(){ if (c.state !== "running" || unlocked) return; unlocked = true; if (done) done(); };
-    try { c.addEventListener("statechange", on); } catch(e){}
+    try { c.addEventListener("statechange", on); if (stay) stay.hand(function(){ c.removeEventListener("statechange", on); }); } catch(e){}      // the speaker outlives this page
     resume(); on();
   }
 
@@ -83,7 +86,7 @@
   /* And these are heard alone: the music steps back for them and comes up again. Laid over Impostor's tune, which is in A minor,
      the bell's C and E are two thirds of a minor chord. */
   var ALONE = { bell: 1, bellOff: 1, shell: 1 }, floor = null;
-  function underMusic(){ if (!floor){ floor = ctx.createGain(); floor.connect(ctx.destination); } return floor; }
+  function underMusic(){ if (!floor){ floor = stay && stay.floor; if (!floor){ floor = ctx.createGain(); floor.connect(ctx.destination); if (stay) stay.floor = floor; } } return floor; }
   function stepBack(name){
     if (!ALONE[name]) return;
     if (floor) try { var t = ctx.currentTime; floor.gain.cancelScheduledValues(t); floor.gain.setTargetAtTime(0.04, t, 0.012); floor.gain.setTargetAtTime(1, t + 0.42, 0.13); } catch(e){}
@@ -491,7 +494,13 @@
       want = name && vol > 0 ? { name: name, vol: Math.min(1.5, vol), sec: loopSec, how: how || {} } : null;   /* over 1: a loop mastered quiet (peaks at .62) */
       sync();
     }
+    /* From one page of the app to the next: the tune that runs is handed over, and the next page goes on with it, lets it run into
+       its own, or, if it has none, lets it fade out. It gets a moment to say so. */
+    function hand(){ if (on){ stay.bed = on; stay.line = line; } on = want = null; }
+    function take(){ if (on || document.prerendering || !stay.bed) return; on = stay.bed; stay.bed = null; line = stay.line; on.got = Date.now(); if (ensure()){ underMusic(); voiceBuf[clipKey(on.name)] = voiceBuf[clipKey(on.name)] || on.s.buffer; } }
+    if (stay && !effects) stay.hand(hand);
     function sync(){
+      if (stay && !effects){ take(); if (on && on.got && !want && !document.hidden){ var left = 1200 - (Date.now() - on.got); if (left > 0){ setTimeout(sync, left + 20); return; } } if (on && want) on.got = 0; }
       try {
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */
@@ -527,6 +536,7 @@
   var veil = null;
   function veiled(){ if (!veil){ veil = ctx.createBiquadFilter(); veil.type = "lowpass"; veil.frequency.value = 20000; veil.Q.value = 0.4; veil.connect(master); } return veil; }
   function dull(k){ if (veil) veil.frequency.setTargetAtTime(20000 * Math.pow(0.034, Math.min(1, Math.max(0, +k || 0))), ctx.currentTime, 0.07); }
+  if (stay) stay.hand(function(){ if (master){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.06); } catch(e){} stay.drop(master, 900); } });
   var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
   function stopClip(name){
     clipOn.forEach(function(x){ if (name && x.name !== name) return;

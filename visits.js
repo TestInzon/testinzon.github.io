@@ -24,11 +24,11 @@
     var host = window.location.hostname;
     var site = host === "13pages.github.io" ? "13pages" : /^[a-z0-9-]+\.github\.io$/.test(host) ? "revelation-reciting-game" : "";
     var m = /^\/([a-z-]*)(?:\.html)?$/.exec(window.location.pathname), page = m && (m[1] || "index");
-    if (!site || !page || !Object.prototype.hasOwnProperty.call(PAGES, page) || window.top !== window) return;
+    if (!site || !page || !Object.prototype.hasOwnProperty.call(PAGES, page) || (window.top !== window && !window.TPInside)) return;   // inside our own page that stays (one-app.js) each page counts as ever
     window.tpVisit = true;
     try { if (window.localStorage.getItem("skipgc") === "t") return; } catch(e){}   // this browser asked GoatCounter not to be counted
     var from = "";
-    try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== host) from = u.origin; } catch(e){}
+    try { var u = new URL(window.TPInside ? TPInside.from : document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== host) from = u.origin; } catch(e){}
     var url = "https://" + site + ".goatcounter.com/count?p=" + encodeURIComponent(page === "index" ? "/" : "/" + page + ".html") +
       "&t=" + encodeURIComponent(PAGES[page]) + (from ? "&r=" + encodeURIComponent(from) : "") +
       "&s=" + (Number(window.screen && window.screen.width) || 0) + (navigator.webdriver ? "&b=153" : "") +

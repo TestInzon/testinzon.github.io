@@ -90,7 +90,7 @@
   };
   // Called once, when the page is ready: did they come by Play?
   function arrive(){
-    if (window.TPMusic && TPMusic.arrive()) playNow = true;
+    if (window.TPMusic && TPMusic.arrive(arrive)) playNow = true;
     bed();
   }
   function t(key, p){ return RRG.t(key, p); }
