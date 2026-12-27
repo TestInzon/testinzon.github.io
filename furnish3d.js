@@ -1,5 +1,5 @@
 /* furnish3d.js : what somebody bought for the garage (My house, the owner, 25 Dec 2026: "purchase items for the house").
-   Fifty things built in Blender (tools/blender/furnish/), their light painted in like the homes' own (homes3d.js), as small
+   Fifty-six things built in Blender (tools/blender/furnish/), their light painted in like the homes' own (homes3d.js), as small
    files in furnish/, fetched only when somebody has one or looks at one.
      const F = furnish(scene, room, { id: 'koala', calm })
      await F.set([['cloud'], ['beanbag', -268, -25, 45]], 'beanbag')     what stands there; the second: this one is new, it drops in. A name alone stands at the
@@ -20,7 +20,7 @@ const SPOTS = { rug: { at: [-1.58, .004, .9], q: .2, s: .82 }, seat: { at: [-2.6
 const HOMES = {      // only what differs. Measured, not only looked at: tests/furnish-fit.mjs counts where a thing cuts into a home, or into another thing
   wombat: { wall: { at: [-3.33, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.8, 0, -.45], q: .7, s: .8 }, corner: { at: [-2.16, 0, -1.7], q: .2, s: .72 } }, kangaroo: { seat: { at: [-2.58, 0, -.02], q: .75, s: .8 }, corner: { at: [-2.1, 0, -1.14], q: .2, s: .66 } },
   turtle: { wall: { at: [-3.37, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.62, 0, -.38], q: .75, s: .8 } }, platypus: { seat: { at: [-2.28, 0, .04], q: .75, s: .7 }, corner: { at: [-2.3, 0, -1.62], q: .26, s: .72 } },
-  wallaby: { seat: { at: [-2.36, 0, .02], q: .75, s: .8 }, corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },
+  wallaby: { wall: { at: [-3.4, 1.78, -1.94], q: HP, s: .9 }, seat: { at: [-2.36, 0, .02], q: .75, s: .8 }, corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },      // his windows are where others have a bare wall
   ...Object.fromEntries(['magpie', 'cockatoo', 'kookaburra'].map(k => [k, { seat: { at: [-2.62, 0, -.25], q: .75, s: .8 } }])),      // a rail runs along the foot of their walls
   koala: { wall: { at: [-2.36, 2.02, -2.42], q: 0, s: .62 } }
 };
@@ -31,6 +31,7 @@ export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug', size: .83 }, be
   oars: { at: 'wall', size: 1.1 }, lifering: { at: 'wall', size: 1.1 }, clocks: { at: 'wall', size: 1.1, tap: 'ring' }, jars: { at: 'wall', size: 1.1 }, signs: { at: 'wall', size: 1.1 }, mask: { at: 'wall', size: 1.1, tap: 'laugh' }, goldkey: { at: 'wall', size: 1.1 }, bikehelmet: { at: 'wall', size: 1.1 }, porthole: { at: 'wall', size: 1.1 },
   flippers: { at: 'wall', size: 1.1 }, hardhats: { at: 'wall', size: 1.1 }, gloves: { at: 'wall', size: 1.1 }, belt: { at: 'wall', size: 1.1 }, ringbell: { at: 'wall', size: 1.1, tap: 'ring' }, tins: { at: 'table', size: 1.1 }, gumleaves: { at: 'table', size: 1.1 }, popcorn: { at: 'table', size: 1.1 }, nest: { at: 'table', size: 1.16 }, cake: { at: 'table' },
   mushrooms: { at: 'table', size: 1.16 }, cones: { at: 'table', size: 1.16 }, weights: { at: 'table', size: 1.16 }, cap: { at: 'corner', size: 1.3 }, tanks: { at: 'corner', size: 1.3 }, divinghelmet: { at: 'corner', size: 1.3 }, plant: { at: 'corner', size: 1.38 }, oldclock: { at: 'corner', size: 1.3 }, barrow: { at: 'corner', size: 1.3 },
+  /* and from Wally's glasshouse, 27 Dec 2026 */ hedge: { at: 'corner', size: 1.2 }, pogo: { at: 'wall', size: 1.1 }, wattle: { at: 'table' }, wateringcan: { at: 'table', size: 1.16 }, flowerpots: { at: 'table', size: 1.1 }, basket: { at: 'lamp', size: 1.6 },
   salonstool: { at: 'seat', size: 1.2, sit: { y: .69, z: 0, k: 1.5 }, tap: 'squash' }, cornerstool: { at: 'seat', size: 1.2, sit: { y: .55, z: 0, k: 1.5 }, tap: 'squash' }, armchair: { at: 'seat', size: 1.5, sit: { y: .60, z: .17, k: 1.4 }, tap: 'squash' }, mirrorball: { at: 'lamp', size: 1.6, tap: 'fly' },
   star: { at: 'lamp' }, doves: { at: 'lamp', tap: 'fly' }, lights: { at: 'door', w: 2.6 }, flags: { at: 'door', w: 2.9 } };
 export const PLACES = Object.keys(SPOTS), KIND = { rug: 'rug', seat: 'floor', corner: 'floor', table: 'floor', wall: 'wall', lamp: 'lamp', door: 'garland' };      // how each kind is moved: room-map.js

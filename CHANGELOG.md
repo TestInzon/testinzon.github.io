@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.592.0] — 2026-12-28 AEDT — Wally's new garage: a glasshouse full of golden wattle, with a trampoline
+
+**Status: ✨ DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 27 Dec 2026, with Wally's new character sheet; and 26 Dec: "Allow only 1 major signature piece on the room for each avatar's garage", "move those removed furnishings to the shop". **Files:** homes3d/wallaby*, homes3d.js, house3d.js, house-show3d.js, room-map.js, furnish3d.js, furnish/, shells.js, house.js, assets/house/, tools/blender/homes, tools/blender/furnish, tests. No Firebase change.
+
+- **The garage:** painted in Blender like the other nine. Sage green boards, tall white windows, a roof of white bars with the sky behind it, and golden wattle climbing round the door. Outside, a stone path between two round bushes, and fuller wattle trees in the garden.
+- **One great piece:** the trampoline, with a net, little flags, a ladder, and a ball that can't stop hopping.
+- **In the shop, for every garage:** hedge with a hole (160 shells; the hole has his new shape, tall ears, long feet, long tail), pogo sticks (80), hanging basket (80), golden wattle in a pot, watering can and two flower pots (40 each). Whoever plays already buys them, as with the other nine.
+- **His long tail** has its room: nothing that is bought or arranged stands where it reaches.
+- **In a show** his garage goes a little darker than the others, or the white bars and the sunny garden would outshine his face.
+- **Gone:** garages3d.js, the first kit of garages; he was the last one who lived in it.
 ## 🐝 [2.591.0] — 2026-12-27 AEDT — Wally's six new accessories, so everybody has eight
 
 - **Asked by:** the owner, 26 December 2026: "at least 2 accessories per category", and "everyone has the same amount".

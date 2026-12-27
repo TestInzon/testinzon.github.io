@@ -16,7 +16,7 @@ globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).spli
   for (const id of ids){
     check(id + ": changed since it was last looked at for sunk drawings (python sunk.py " + id + " in tools/blender/homes, then bake it)", stamp[id] === h("rooms/" + id + ".py") + h("kit.py"));
     const g = await home(id, { lite: true }), all = []; g.group.traverse(m => { if (m.isMesh && m.geometry.index && m.name) { m.material = new T.MeshBasicMaterial({ side: T.DoubleSide }); all.push(m); } });
-    const before = all.map(m => m.rotation.z), moves = new Set(); for (const t of [.3, .9, 2.1]){ g.live(t); all.forEach((m, i) => { if (Math.abs(m.rotation.z - before[i]) > .25) moves.add(m); }); }
+    const before = all.map(m => m.rotation.z), moves = new Set(), air = new Set(); for (const t of [.3, .9, 2.1]){ g.live(t); all.forEach((m, i) => { if (Math.abs(m.rotation.z - before[i]) > .25) moves.add(m); if (Math.abs(m.position.y - (m.userData.y || 0)) > .1) air.add(m); }); } air.forEach(m => moves.delete(m));      // a ball in the air lies on nothing
     for (const m of moves){ turning++; const P = m.geometry.attributes.position, I = m.geometry.index.array, rest = all.filter(x => x !== m); let sunk = 0, seen = 0;
       for (let k = 0; k < 24; k++){ m.rotation.z = k / 24 * Math.PI * 2; g.group.updateMatrixWorld(true);
         for (let i = 0; i < I.length; i += 3) for (const [x, y, w] of [[.34, .33, .33], [.1, .45, .45], [.05, .9, .05], [.05, .05, .9]]){

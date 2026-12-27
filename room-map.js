@@ -21,7 +21,7 @@ export const REACH = { dolphin: [48, 49, 64, 72, 73, 100, 104, 107, 105, 93, 75,
 /* who reaches further than KEEP.b on a vehicle: Wally's long tail behind him on the glider */
 export const LONG = { wallaby: { 4: 205, 5: 209 } };
 /* the one piece each home is known by: nothing hangs or stands before it. Left, right, low, high, and how far it reaches into the room */
-export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [1.85, 3.4, .45, 2.85, -2.25], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.85, 3.45, 0, 2.85, -1.95] };
+export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [1.85, 3.4, .45, 2.85, -2.25], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.85, 3.45, 0, 2.85, -1.95], wallaby: [2.2, 3.55, 0, 2.25, -1.6] };
 /* every point of a mesh's faces, closer together than the grid is fine */
 function points(mesh, M, put) {
   const P = mesh.geometry.attributes.position, I = mesh.geometry.index, n = I ? I.count : P.count, W = new Float64Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); W[i * 3] = v.x; W[i * 3 + 1] = v.y; W[i * 3 + 2] = v.z; }

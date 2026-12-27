@@ -129,8 +129,6 @@ def scene(name):
         if g in info.get('pivot',{}): O[g].location=C @ Vector(info['pivot'][g])
     for o in bpy.data.objects:
         if o.type=='LIGHT' and o.name.startswith('fill'): o.hide_render=True
-    if name=='wallaby': # his room is not one of ours: only its floor keeps the sun off, never the boathouse that stands in for it
-        import bmesh as bm_; b=bm_.new(); r=O['room']; b.from_mesh(r.data); I=(C.inverted() @ r.matrix_world) if hasattr(C,'inverted') else r.matrix_world; bm_.ops.delete(b,geom=[v for v in b.verts if (I @ v.co).y>.06 or (I @ v.co).z<-2.5],context='VERTS'); b.to_mesh(r.data); b.free()
     D=H[name](); rng.seed(5); group('yard'); D['stuff'](D); warp('yard'); group('land'); D['land'](D); warp('land'); Y=M.build('yard','yard'); N=M.build('land','land'); gr=ground(D)
     bg=S.world.node_tree.nodes; rp=[n for n in bg if n.type=='VALTORGB'][0]; sk=D.get('sky'); 
     if sk: rp.color_ramp.elements[0].color=(*lin(sk[1]),1); rp.color_ramp.elements[1].color=(*lin(sk[0]),1)
@@ -178,7 +176,7 @@ def bake(name,size=1536,spp=18):
     bm=bmesh.new(); bm.from_mesh(Y.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for f in bm.faces if not ok[f.index]],context='FACES'); bm.to_mesh(Y.data); bm.free(); print('seen %d of %d, %.0f s'%(ok.sum(),own,time.time()-t0),flush=True)
     K.ANGLE=60; K.unwrap([Y],size); im=bpy.data.images.new('yb',size,size,float_buffer=True)
     for m in MATS.values(): n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; m.node_tree.nodes.active=n
-    bpy.ops.object.select_all(action='DESELECT'); Y.select_set(True); bpy.context.view_layer.objects.active=Y; bpy.ops.object.bake(type='COMBINED',use_clear=False); a=np.empty(size*size*4,'f'); im.pixels.foreach_get(a); a=a.reshape(size,size,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-yard.webp',70); print('yard %.0f s'%(time.time()-t0),flush=True)
+    bpy.ops.object.select_all(action='DESELECT'); Y.select_set(True); bpy.context.view_layer.objects.active=Y; bpy.ops.object.bake(type='COMBINED',use_clear=False); a=np.empty(size*size*4,'f'); im.pixels.foreach_get(a); a=a.reshape(size,size,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-yard.webp',60 if name=='wallaby' else 70); print('yard %.0f s'%(time.time()-t0),flush=True)
     # 4. the file: same way of writing as a room's, in millimetres
     parts=[];body=b''
     def two(a): a=np.asarray(a).astype('int64')&65535; return bytes((a&255).astype('uint8'))+bytes((a>>8).astype('uint8'))

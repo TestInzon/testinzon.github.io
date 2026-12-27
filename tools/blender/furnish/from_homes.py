@@ -235,3 +235,69 @@ def ringbell():
     go=mat('#e9b02c',rough=.22,metal=.95); WD=mat('#7f4a2c','old',.8); st=mat('#c9d0d8',rough=.3,metal=.9)
     with moved(-2.62,1.9,-2.565):
         lathe(go,[(0,.06),(.06,.055),(.13,.025),(.15,0),(.14,-.005)],(-2.62,1.92,-2.5),(HP,0,0),seg=24); box(WD,.4,.46,.05,(-2.62,1.95,-2.54),r=.012); ball(go,.03,(-2.62,1.92,-2.43),u=10,v=7); rod(st,(-2.62,2.12,-2.48),(-2.62,1.99,-2.42),.012,5); tube(mat('#e3c38a','thatch',.9),[(-2.62,1.86,-2.44),(-2.6,1.7,-2.42),(-2.64,1.55,-2.42)],.012,5,3)
+WALLY=[(-0.181,0.5),(-0.146,0.485),(-0.125,0.45),(-0.112,0.412),(-0.107,0.372),(-0.108,0.331),(-0.101,0.298),(-0.061,0.305),(-0.02,0.301),(0.017,0.302),(0.026,0.341),(0.043,0.378),(0.065,0.412),(0.093,0.441),(0.128,0.461),(0.164,0.451),(0.172,0.412),(0.165,0.372),(0.149,0.335),(0.127,0.3),(0.1,0.271),(0.073,0.243),(0.084,0.204),(0.08,0.164),(0.061,0.129),(0.056,0.104),(0.095,0.114),(0.13,0.133),(0.164,0.155),(0.196,0.18),(0.219,0.214),(0.255,0.229),(0.286,0.206),(0.283,0.168),(0.251,0.143),(0.217,0.12),(0.186,0.095),(0.153,0.07),(0.119,0.048),(0.083,0.03),(0.046,0.013),(0.027,-0.016),(0.037,-0.055),(0.046,-0.095),(0.078,-0.118),(0.105,-0.148),(0.125,-0.183),(0.145,-0.218),(0.168,-0.251),(0.194,-0.283),(0.221,-0.313),(0.254,-0.336),(0.289,-0.357),(0.327,-0.37),(0.366,-0.38),(0.352,-0.405),(0.312,-0.408),(0.271,-0.406),(0.232,-0.396),(0.193,-0.384),(0.156,-0.367),(0.121,-0.347),(0.087,-0.325),(0.053,-0.322),(0.043,-0.362),(0.025,-0.398),(0.007,-0.434),(-0.007,-0.472),(-0.034,-0.5),(-0.072,-0.49),(-0.081,-0.453),(-0.064,-0.416),(-0.045,-0.38),(-0.028,-0.344),(-0.045,-0.308),(-0.085,-0.309),(-0.12,-0.317),(-0.129,-0.357),(-0.15,-0.391),(-0.167,-0.428),(-0.183,-0.465),(-0.219,-0.481),(-0.249,-0.457),(-0.243,-0.418),(-0.224,-0.382),(-0.203,-0.348),(-0.213,-0.312),(-0.239,-0.281),(-0.256,-0.244),(-0.259,-0.204),(-0.25,-0.165),(-0.228,-0.13),(-0.205,-0.098),(-0.19,-0.06),(-0.172,-0.024),(-0.158,0.013),(-0.19,0.037),(-0.224,0.059),(-0.254,0.086),(-0.28,0.118),(-0.305,0.15),(-0.331,0.181),(-0.358,0.211),(-0.366,0.249),(-0.338,0.275),(-0.301,0.265),(-0.284,0.228),(-0.264,0.194),(-0.236,0.164),(-0.208,0.135),(-0.177,0.131),(-0.188,0.17),(-0.189,0.21),(-0.174,0.247),(-0.178,0.281),(-0.2,0.314),(-0.213,0.353),(-0.219,0.393),(-0.219,0.433),(-0.209,0.472)]      # one who jumps: tall ears, arms up, long feet, a long tail (after the character sheet of 27 Dec 2026). One metre from ear to toe
+def hedge():
+    """a hedge that was in the way: the hole has just the shape of the one who hopped through"""
+    r=random.Random(9); BX=mat('#fff6e0','wood',.6); core=mat('#3f6e33','grass',.95); hd=[mat(c,None,.65) for c in ('#5f9a48','#4f893d','#74ad56','#6aa14f')]; w,y0,y1,d,s,cy=.475,.26,1.56,.080,1.02,.905; H=[(x*s-.045,y*s+cy) for x,y in WALLY]
+    box(BX,1.04,.222,.36,(0,.180,0),r=.006); [box(BX,1.10,.05,.42,(0,y,0),r=.015) for y in (.045,.315)]; [ball(BX,.05,(a*.5,.03,b*.16),(1,.7,1),u=10,v=6) for a in (-1,1) for b in (-1,1)]
+    from mathutils.geometry import tessellate_polygon
+    O=[(-w,y0),(w,y0),(w,y1-.06),(w-.06,y1),(-w+.06,y1),(-w,y1-.06)]; F=tessellate_polygon([[Vector((x,y,0)) for x,y in O],[Vector((x,y,0)) for x,y in H]]); A=O+H; bm=bmesh.new(); f=[bm.verts.new((x,y,d)) for x,y in A]; b=[bm.verts.new((x,y,-d)) for x,y in A]
+    for t in F: bm.faces.new([f[i] for i in t]); bm.faces.new([b[i] for i in t[::-1]])
+    L=list(range(len(O))); [bm.faces.new((f[i],f[k],b[k],b[i])) for i,k in zip(L,L[1:]+L[:1])]
+    pour(bm,core,smooth=False,vary=0); bm=bmesh.new(); f=[bm.verts.new((x,y,d)) for x,y in H]; b=[bm.verts.new((x,y,-d)) for x,y in H]; [bm.faces.new((b[i],b[k],f[k],f[i])) for i,k in [(i,(i+1)%len(H)) for i in range(len(H))]]; pour(bm,mat('#8fc266','grass',.95),smooth=False,vary=0)      # the cut edge is lighter, so that the shape stands out
+    def near(x,y):      # how far from the hole's edge, and whether inside it
+        ins=False; best=9; c=None
+        for (ax,ay),(bx,by) in zip(H,H[1:]+H[:1]):
+            if (ay>y)!=(by>y) and x<(bx-ax)*(y-ay)/(by-ay)+ax: ins=not ins
+            k=max(0,min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2+1e-9))); px,py=ax+k*(bx-ax),ay+k*(by-ay); q=math.hypot(x-px,y-py)
+            if q<best: best,c=q,(px,py)
+        return -best if ins else best,c
+    for side in (1,-1):
+        for i in range(330 if side>0 else 250):
+            x=-w+2*w*r.random(); y=y0+.06+(y1-y0-.05)*r.random(); q,c=near(x,y)
+            if q<.022: continue
+            k=min(1,q/.10); l=.065+.085*k; v=Vector((x-c[0],y-c[1],0)).normalized()*(1-k)*1.4+Vector(((r.random()-.5)*1.3,(r.random()-.3)*1.3,0))*(.25+.75*k); v.z=side*(.30+.35*r.random()); leaf2(r.choice(hd),(x,y,side*(d-.004)),v,l,l*.62,vary=.4)
+    for i in range(64): x=-w+2*w*r.random(); leaf2(r.choice(hd),(x,y1-.01,-d+2*d*r.random()),((r.random()-.5),.8,(r.random()-.5)),.11,.068,vary=.4)
+    for i in range(84): e=1 if i%2 else -1; leaf2(r.choice(hd),(e*(w-.005),y0+.05+(y1-y0-.08)*r.random(),-d+2*d*r.random()),(e*.7,(r.random()-.3),(r.random()-.5)),.11,.068,vary=.4)
+def pogo():
+    """three pogo sticks on their rail"""
+    st=mat('#cfd6dd',rough=.2,metal=.95); bk=mat('#23262d',None,.6); WD=mat('#a5703f','wood',.65); box(WD,1.06,.12,.045,(0,.34,.024),r=.015); box(WD,1.06,.08,.045,(0,-.22,.024),r=.015)
+    for i,(c,q) in enumerate((('#ee5f52',.04),('#4aa8ec',-.03),('#f7c531',.05))):
+        m=mat(c,rough=.3,coat=.6); x=-.34+.34*i; M=T((x,-.62,.145),(0,0,q)); P=lambda a,b,d=0:(M @ Vector((a,b,d)))[:]; [rod(bk,(x+e*.045,.34,.04),(x+e*.045,.36,.175),.011,6) for e in (-1,1)]
+        rod(st,P(0,.05),P(0,.52),.016,8); ball(bk,.036,P(0,.03),(1,.8,1),u=12,v=8); tube(st,[P(math.cos(a)*.034,.14+.30*k/60,math.sin(a)*.034) for k,a in [(k,k/60*TAU*6) for k in range(61)]],.0065,4,1); rod(m,P(0,.44),P(0,1.12),.032,12); ball(m,.034,P(0,1.12),u=12,v=8)
+        rod(m,P(-.135,1.06),P(.135,1.06),.017,8); [rod(bk,P(e*.075,1.06),P(e*.15,1.06),.026,10) for e in (-1,1)]; [box_M2(bk,(.10,.03,.09),M @ Matrix.Translation((e*.075,.46,0)),.01) for e in (-1,1)]
+def bloom(r,ye,p,q,n=5):
+    for k in range(n): ball(ye[k%3],q*(.8+.5*r.random()),Vector(p)+Vector((r.random()-.5,r.random()-.5,r.random()-.5))*q*3.2,u=6,v=4,vary=.18)
+YE=lambda:[mat(c,None,.8,glow=.10) for c in ('#ffcf2e','#f6b51b','#ffdc55')]
+def wattle():
+    """a pot of golden wattle in full bloom"""
+    r=random.Random(4); ye=YE(); lf=[mat(c,None,.55) for c in ('#6fa348','#5c9040','#86b558')]; TC=mat('#d07f52','plaster',.8); s=1.0
+    lathe(TC,[(0,0),(.155,0),(.205,.27),(.235,.27),(.235,.34),(.195,.34),(.19,.30),(0,.30)],seg=26); ball(mat('#6b4a30','soil',.98),.19,(0,.29,0),(1,.16,1),u=14,v=6); tube(mat('#7d6248','bark',.95),[(0,.28,0),(.02,.46,.01),(-.01,.66,0)],lambda t:.026-.010*t,7,3)
+    for i in range(20):
+        t=(i+.5)/20; e=.25+1.45*t; a=i*2.4; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.9+.12,math.sin(a)*math.sin(e))); p=Vector((0,.60,0)); c=p+d*.17; b=p+d*(.36+.05*r.random()); rod(lf[0],c,b,.006,4)
+        for k in range(3): leaf2(lf[k%3],c.lerp(b,.25+.28*k),d+Vector((r.random()-.5,r.random()-.5,r.random()-.5))*1.3,.18,.060,vary=.25)
+        bloom(r,ye,c.lerp(b,.62+.38*r.random()),.034,7)
+def wateringcan():
+    """a blue watering can"""
+    m=mat('#4aa8ec',rough=.3,coat=.7); k_=mat('#fffaf0',rough=.35,coat=.5); lathe(m,[(0,0),(.17,0),(.178,.02),(.165,.16),(.155,.30),(.14,.315),(.135,.30),(.145,.16),(0,.05)],seg=30); lathe(k_,[(.172,.19),(.1735,.195),(.1665,.235),(.165,.235)],seg=30,vary=0)
+    tube(m,[(.14,.08,0),(.29,.17,0),(.40,.36,0)],lambda t:.036-.012*t,12,5); q=Vector((.11,.19,0)).normalized(); lathe(k_,[(.022,-.01),(.066,.05),(.066,.062),(0,.075)],(.40,.36,0),(0,0,-math.atan2(q.x,q.y)),seg=20); [ball(mat('#3a7fb5',None,.6),.006,(.40+q.x*.076+c*q.y*.6,.36+q.y*.076-c*q.x*.6,e),u=6,v=4) for c,e in ((0,0),(.06,0),(-.06,0),(0,.038),(0,-.038),(.045,.028),(-.045,.028),(.045,-.028),(-.045,-.028))]
+    tube(m,[(-.155,.07,0),(-.30,.17,0),(-.24,.33,0),(-.145,.29,0)],.018,9,6); tube(m,[(-.12,.31,0),(-.05,.44,0),(.06,.43,0),(.12,.31,0)],.017,9,6)
+def flowerpots():
+    """two pots with a flower for every day"""
+    lf=[mat(c,None,.6) for c in ('#6fa857','#5b9449','#86bb63')]
+    def pot(x,z,s,c,fl,mid,seed):
+        r=random.Random(seed); m=mat(c,'plaster',.8); lathe(m,[(0,0),(.14*s,0),(.185*s,.25*s),(.21*s,.25*s),(.21*s,.31*s),(.175*s,.31*s),(.17*s,.27*s),(0,.27*s)],(x,0,z),seg=24); C0=Vector((x,.46*s,z)); ball(mat('#4f8544',None,.9),.17*s,C0,(1,.85,1),u=12,v=8,vary=0)
+        for i in range(37): t=(i+.5)/37; e=math.acos(1-1.55*t); a=i*2.4; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.85,math.sin(a)*math.sin(e))); leaf2(lf[i%3],C0+d*.13*s,d+Vector((0,.25,0)),.18*s,.095*s,vary=.25)
+        for i in range(11):
+            t=(i+.4)/11; e=math.acos(1-1.15*t); a=i*2.4+.6; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.9,math.sin(a)*math.sin(e))).normalized(); u=d.cross(Vector((.3,.1,1))).normalized(); v=d.cross(u); p=C0+d*.285*s; rod(lf[0],C0+d*.12*s,p,.006,4)
+            for k in range(5): b=k/5*TAU; o=u*math.cos(b)+v*math.sin(b); ball(fl,.031*s,p+o*.034*s,(1,1,.75),u=6,v=3)
+            ball(mid,.018*s,p+d*.022*s,u=8,v=5)
+    pot(-.16,-.05,1.15,'#e8b06a',mat('#f4695c',None,.6),mat('#ffd23f',None,.6),2); pot(.23,.11,.86,'#7fb3c8',mat('#fffaf0',None,.6),mat('#f7b81c',None,.6),5)
+def basket():
+    """a hanging basket full of wattle"""
+    r=random.Random(7); ye=YE(); lf=[mat(c,None,.55) for c in ('#6fa348','#5c9040','#86b558')]; bk=mat('#6b4a2f',None,.7); W=mat('#c9975c','thatch',.9); y=-.62
+    ball(bk,.02,(0,-.01,0),u=8,v=6); [rod(bk,(0,-.01,0),(math.cos(a)*.24,y+.10,math.sin(a)*.24),.007,5) for a in (.5,.5+TAU/3,.5+2*TAU/3)]; lathe(W,[(0,-.15),(.10,-.145),(.19,-.08),(.24,.04),(.25,.09),(.235,.10),(.22,.05),(0,.05)],(0,y,0),seg=26); ring(W,.245,.02,(0,y+.09,0),(HP,0,0),u=30,v=7); ball(mat('#4f8544',None,.9),.20,(0,y+.09,0),(1,.6,1),u=12,v=7,vary=0)
+    for i in range(26):
+        t=(i+.5)/26; a=i*2.4; e=.2+1.5*t; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.55+.10,math.sin(a)*math.sin(e))); c=Vector((0,y+.11,0))+d*.16; b=c+d*.17+Vector((0,-.20*max(0,t-.45),0)); rod(lf[0],c,b,.006,4)
+        for k in range(3): leaf2(lf[k],c.lerp(b,.3+.3*k),d+Vector((r.random()-.5,r.random()-.8,r.random()-.5))*1.2,.18,.060,vary=.25)
+        bloom(r,ye,c.lerp(b,.8+.2*r.random()),.028,5)

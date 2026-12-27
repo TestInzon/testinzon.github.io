@@ -1,7 +1,7 @@
 /* homes3d.js : the ten homes, built in Blender (tools/blender/homes/). One home is three small files in homes3d/: its shapes,
    one picture with the room's own light painted in, and what lies round it (yard). Only the home that shows is fetched. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=5'; // raise this number whenever a file in homes3d/ changes
+const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=6'; // raise this number whenever a file in homes3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
 /* the floor lies whole: where the back wall was moved further back a board was missing, and from above one looked through (seen while arranging, 26 Dec 2026).
    The gap gets the board before it once more. A home painted without a gap (floor_boards in kit.py) is left as it is */
@@ -86,7 +86,9 @@ const LIFE = {
 };
 /* each home's own colours, for the paper and the dark of a show (house-show3d.js): walls, doorway, the one that is only theirs */
 const OWN = { dolphin: ['#8cc4e8', '#dfe9f2', '#2f7fc2'], wombat: ['#c08a5c', '#7a4d2e', '#6b8f3e'], turtle: ['#e3b679', '#a4683a', '#3fae9c'], cockatoo: ['#fff4dc', '#2D92CE', '#f2b81f'], koala: ['#c69566', '#7f5636', '#6f9f63'],
-  platypus: ['#b9d6d8', '#6b4a2f', '#3b7fa6'], kookaburra: ['#e8d6b4', '#A0522D', '#d2323c'], kangaroo: ['#c9785a', '#7a3218', '#e0483e'], magpie: ['#f1e8da', '#2F353D', '#2F353D'] };
+  platypus: ['#b9d6d8', '#6b4a2f', '#3b7fa6'], kookaburra: ['#e8d6b4', '#A0522D', '#d2323c'], kangaroo: ['#c9785a', '#7a3218', '#e0483e'], magpie: ['#f1e8da', '#2F353D', '#2F353D'], wallaby: ['#a9c79a', '#6b9a60', '#e9ae1c'] };
+/* white bars, golden blossom and a sunny garden outshine a red face: Wally's glasshouse goes a little darker than the others for a show (tests/house-light.mjs) */
+const SHOW = { wallaby: .85 };
 /* the light is in the picture; what stands in the room throws its shadow on floor and plate */
 export async function home(avatar, o = {}) {
   const [[R, paint], out] = await Promise.all([load(avatar), yard(avatar, o)]), g = new THREE.Group(), M = new THREE.MeshBasicMaterial({ map: paint, side: THREE.DoubleSide }), alive = [out.live], flat = -Math.PI / 2, pieces = {};
@@ -101,5 +103,5 @@ export async function home(avatar, o = {}) {
   else { const dark = new THREE.ShadowMaterial({ color: '#24160c', opacity: .36, transparent: true, depthWrite: false }), a = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 6.2).rotateX(flat), dark), b = new THREE.Mesh(new THREE.CircleGeometry(1.94, 48).rotateX(flat), dark); a.position.set(0, .027, 1.0); b.position.y = .112; a.receiveShadow = b.receiveShadow = true; g.add(a); plate.add(b); }
   (R.steam || []).forEach(([x, y, z], j) => { for (let i = 0; i < 4; i++) { const p = puff(); g.add(p); alive.push(t => { const u = (t * .32 + i / 4 + j * .13) % 1; p.position.set(x + Math.sin(u * 5 + i + j) * .035 * (1 + u), y + u * .42, z); p.scale.setScalar(.07 + .16 * u); p.material.opacity = .42 * Math.sin(Math.PI * u); }); } });
   g.add(out.group);
-  return { group: g, floor: R.floor, home: { f: R.floor, w: OWN[avatar][0], d: OWN[avatar][1], r: OWN[avatar][2] }, plate, rug, pieces, out, wide: !!R.wide, live: t => { for (const f of alive) f(t); } };
+  return { group: g, floor: R.floor, home: { f: R.floor, w: OWN[avatar][0], d: OWN[avatar][1], r: OWN[avatar][2], show: SHOW[avatar] || 1 }, plate, rug, pieces, out, wide: !!R.wide, live: t => { for (const f of alive) f(t); } };
 }

@@ -1,4 +1,4 @@
-// check-v24300 — v2.430.0 · nine homes of My house are built in Blender (Wally's waits for his new character sheet) (homes3d.js, homes3d/, tools/blender/homes/): every file is
+// check-v24300 — v2.430.0 · the ten homes of My house are built in Blender (Wally's since 27 Dec 2026, when his new character sheet was there) (homes3d.js, homes3d/, tools/blender/homes/): every file is
 // there and whole, light enough for a phone, nothing stands where a vehicle turns or where the character stands, a car fits through
 // every door, one thing in each home is alive, and all have their name in both languages.   node tests/check-v24300.js
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), { pathToFileURL } = require("url"), { registerHooks } = require("module"), root = path.join(__dirname, "..");
@@ -7,7 +7,7 @@ registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(pa
 const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : quiet(), apply: () => quiet(), set: () => true }), element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addEventListener(k, f){ if (k === "load") setTimeout(() => f.call(this)); }, removeEventListener(){} });
 globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
 globalThis.fetch = async u => { const b = fs.readFileSync(new URL(String(u).split("?")[0])); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
-const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "magpie"];
+const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "magpie", "wallaby"];
 (async () => {
   const load = f => import(pathToFileURL(path.join(root, f)).href), T = await load("vendor/three-0.160.0.module.min.js"), { home } = await load("homes3d.js"); let all = 0;
   for (const id of IDS){
@@ -36,10 +36,10 @@ const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "ko
   const js = read("homes3d.js").replace(/\/\*[\s\S]*?\*\//g, ""), h3 = read("house3d.js"), ho = read("house.js"), page = read("house.html");
   check("with calm movement everything rests", /if \(!o\.calm\) room\.live\(now\)/.test(h3)); check("a home that can't be fetched leaves the picture, and no open canvas", /catch \(e\) \{ R\.dispose\(\)/.test(h3));
   { const own = Function("return " + js.match(/const OWN = (\{[\s\S]*?\});/)[1])(); check("each home has colours of its own for a show", IDS.every(a => own[a] && own[a].length === 3 && own[a].every(c => /^#[0-9a-f]{6}$/i.test(c))) && /home: \{ f: R\.floor, w: /.test(js)); }
-  check("a character without a pose of its own (Wally, for now) is never asked for one", /L = POSE\[id\] \? SHARED\.concat\(id, id\) : SHARED\.slice\(\)/.test(read("house-show3d.js")));
+  check("a character without a pose of its own is never asked for one", /L = POSE\[id\] \? SHARED\.concat\(id, id\) : SHARED\.slice\(\)/.test(read("house-show3d.js")));
   check("nobody hangs up pictures of themselves: Sunny's frames show the salon's tools", !/def crest/.test(read("tools/blender/homes/rooms/cockatoo.py")));
-  check("it knows no role, no room of players, no chance", !/impost|\brole|firebase|Math\.random/i.test(js)); check("the page asks for this version of it", /"\.\/homes3d\.js": "\.\/homes3d\.js\?v=/.test(page) && /"\.\/garages3d\.js": "\.\/garages3d\.js\?v=/.test(page));
-  check("Wally keeps his first home until his sheet is here, in the same form", /id === 'wally' \? await old\(id, o\) : await home\(/.test(h3) && /import\('\.\/garages3d\.js'\)/.test(h3) && !size("homes3d/wallaby.room")); check("and what lies round Wally's is there too", ["-yard.room", "-yard.room.gz", "-yard.webp", "-ground.webp", "-land.webp"].every(x => size("homes3d/wallaby" + x)) && ["grass", "sand", "soil", "cobble"].every(x => size("homes3d/tile-" + x + ".webp")));
+  check("it knows no role, no room of players, no chance", !/impost|\brole|firebase|Math\.random/i.test(js)); check("the page asks for this version of it", /"\.\/homes3d\.js": "\.\/homes3d\.js\?v=/.test(page));
+  check("all ten come from the same workshop, and the first kit is gone", /room = await home\(AVATAR\[id\], o\)/.test(h3) && !size("garages3d.js") && !/garages3d/.test(h3 + page + read("home.html")) && ["grass", "sand", "soil", "cobble"].every(x => size("homes3d/tile-" + x + ".webp")));
   const names = Function("return " + ho.match(/var HOME = (\{[\s\S]*?\});/)[1])(); check("a name for each, in English and Korean", Object.keys(names).length === 10 && Object.keys(names).every(id => names[id] && /^[A-Z][a-z]+'s /.test(names[id][0]) && /[가-힣]/.test(names[id][1])) && new Set(Object.values(names).map(n => n[0].replace(/^\w+'s /, ""))).size === 10);
   check("Home's door drops a picture kept from the old garage", /return \["home2", p\.uid/.test(read("shells.js")));
   check("no name of a home that is gone", !/lighthouse|hangar|art studio|river shed|등대|격납고|화실/i.test(JSON.stringify(names)) && !/hangar|art studio|river shed|격납고|화실/.test(ho));   // a lighthouse may be bought for the corner (v2.538.0), it is nobody's home any more

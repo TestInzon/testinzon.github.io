@@ -67,7 +67,9 @@
     armchair: ["seat", 160], salonstool: ["seat", 40], cornerstool: ["seat", 40], oldclock: ["corner", 160], divinghelmet: ["corner", 160], barrow: ["corner", 160], tanks: ["corner", 80], cap: ["corner", 80], plant: ["corner", 40],
     cake: ["table", 80], popcorn: ["table", 40], tins: ["table", 40], gumleaves: ["table", 40], mushrooms: ["table", 40], nest: ["table", 40], cones: ["table", 40], weights: ["table", 40],
     clocks: ["wall", 80], porthole: ["wall", 80], mask: ["wall", 80], belt: ["wall", 80], goldkey: ["wall", 80], signs: ["wall", 40], gloves: ["wall", 40], ringbell: ["wall", 40], oars: ["wall", 40], lifering: ["wall", 40], flippers: ["wall", 40], jars: ["wall", 40], hardhats: ["wall", 40], bikehelmet: ["wall", 40],
-    mirrorball: ["lamp", 160] };
+    mirrorball: ["lamp", 160],
+    /* and from Wally's, once his new character sheet was there (27 Dec 2026) */
+    hedge: ["corner", 160], pogo: ["wall", 80], wattle: ["table", 40], wateringcan: ["table", 40], flowerpots: ["table", 40], basket: ["lamp", 80] };
   /* What another thing has taken the place of (the owner, 26 Dec 2026). Whoever bought the old one owns the new one, and it stands where the old one stood:
      nothing in an account is written anew, the old name is only read as the new one, here and in a friend's garage. */
   var ONCE = { lighthouse: "lampstand" };

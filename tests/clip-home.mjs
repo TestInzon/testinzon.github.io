@@ -1,6 +1,6 @@
 // stage "home": My house, every character, on and beside every vehicle, with every furnishing, sitting on every seat, reacting
 import { load, read, Look, T, under } from "./clip-kit.mjs";
-export const files = /^(characters3d|house|homes3d|garages3d|furnish|vehicles3d|models3d|race3d|tests\/clip)/;
+export const files = /^(characters3d|house|homes3d|furnish|vehicles3d|models3d|race3d|tests\/clip)/;
 export const parts = async () => (await load("characters3d.js")).CHARACTER_IDS;
 export async function run(id, o = {}) {
   const C3 = await load("characters3d.js"), H3 = await load("house3d.js"), F3 = await load("furnish3d.js"), av = Object.entries(C3.AVATAR_TO_CHARACTER).find(([, c]) => c === id)[0], L = new Look(), acc = o.acc ? Object.keys((await import("./clip-wear.mjs").then(m => m.pieces())).MORE).filter(k => k.startsWith(av + "-")) : [];

@@ -37,7 +37,7 @@ ANY=(-99,99); RIGHT=[('','room',(-1,1),(0,.2),ANY,'the edge of the garage door b
  ('wombat','room',(-3.1,-2.7),(1.9,2.2),ANY,'the ridge of a helmet'),('wombat','room',(2,3.4),(1.2,2.5),ANY,'lines of the grid behind the drawn rooms'),
  ('platypus','room',(-3.3,-3.1),(1.1,1.4),ANY,'the side window of the helmet, seen from its edge'),('cockatoo','room',(-2.8,-2.5),(1.8,2),ANY,'the handles of the scissors in their screw'),
  ('kookaburra','room',(2.6,2.9),(1.5,1.8),ANY,'rings around the microphone: their inner half'),('kookaburra','x-popcorn',ANY,ANY,ANY,'the stripe at the back of the tub'),
- ('kangaroo','x-weights',ANY,ANY,ANY,'a bar through its discs'),('kangaroo','x-stool',ANY,ANY,ANY,'cloth on the legs')]
+ ('wallaby','green',ANY,ANY,ANY,'blossoms and leaves of the wattle grow through each other'),('wallaby','room',(2.3,3.5),(.75,1.95),ANY,'ropes of the net where they cross its poles'),('wallaby','room',ANY,ANY,(-4.3,-3.5),'leaves in the round bushes outside'),('kangaroo','x-weights',ANY,ANY,ANY,'a bar through its discs'),('kangaroo','x-stool',ANY,ANY,ANY,'cloth on the legs')]
 # pieces that lie in something on purpose, told by their size (thin, wide): the dark strip in the joint of two boards (kit.boards), and the knots of canes that stand side by side
 SHAPES=[('',(.049,.051),(.087,.089)),('turtle',(.027,.036),(.13,.2))]
 def meant(home,g,s): return g=='room' and any(h in ('',home) and t[0]<=s[0]<=t[1] and w[0]<=s[1]<=w[1] for h,t,w in SHAPES)

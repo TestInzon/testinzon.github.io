@@ -75,6 +75,7 @@ THINGS=dict(wave=('rug',lambda:t.rug_wave(),.9,512),cloud=('rug',lambda:t.rug_cl
  mask=('wall',f.mask_,1,384),popcorn=('table',f.popcorn,1,512),goldkey=('wall',f.goldkey,1,384),cap=('corner',f.cap,1,384),nest=('table',f.nest_,1,512),bikehelmet=('wall',f.bikehelmet,1,384),mirrorball=('lamp',f.mirrorball,1,384),
  porthole=('wall',f.porthole,1,384),tanks=('corner',f.tanks,1,384),flippers=('wall',f.flippers,1,256),divinghelmet=('corner',f.divinghelmet,1,512),armchair=('seat',f.armchair,1,640),plant=('corner',f.plant,1,384),cake=('table',lambda:g.on_table(f.cake_),1,512),oldclock=('corner',f.oldclock,1,512),
  barrow=('corner',f.barrow,1,512),mushrooms=('table',f.mushrooms,1,384),hardhats=('wall',f.hardhats,1,384),cones=('table',f.cones,1,384),gloves=('wall',f.gloves,1,384),belt=('wall',f.belt,1,384),cornerstool=('seat',f.cornerstool,1,384),weights=('table',f.weights,1,256),ringbell=('wall',f.ringbell,1,256),
+ hedge=('corner',f.hedge,1,512),pogo=('wall',f.pogo,1,384),wattle=('table',f.wattle,1,448),wateringcan=('table',f.wateringcan,1,384),flowerpots=('table',f.flowerpots,1,448),basket=('lamp',f.basket,1,448),
  beanbag=('seat',t.seat_beanbag,1,512),bath=('seat',t.seat_bath,1,640),alarm=('corner',g.alarm,1,640),lighthouse=('corner',t.corner_lighthouse,1,768))
 def shop(n):
     kind,fn,s,_=THINGS[n]; (x,y,z),q=SPOT[kind]; AT[:]=[Vector((x,y-(.8 if kind=='lamp' else 0),z)),q,kind in ('wall','door')]

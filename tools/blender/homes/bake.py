@@ -120,7 +120,7 @@ def view(home,O,L,far,info,spp):
     r=bpy.data.images.load('/tmp/far.exr'); b=np.empty(1216*768*4,'f'); r.pixels.foreach_get(b); from PIL import Image, ImageFilter
     v=Image.fromarray((tone(b.reshape(768,1216,4)[:,:,:3])[::-1]*255+.5).astype('uint8')).filter(ImageFilter.GaussianBlur(info.get('blur',1.6))); v.save(f'{OUT}/{home}-view.webp',quality=70,method=6)
 def bake(home,size=2048,spp=48,q=74):
-    if home=='wallaby': q=62   # so many leaves: the picture would be twice the others'
+    if home=='wallaby': q=55   # so many leaves: the picture would be twice the others'
     global ANGLE; ANGLE=44 if home in FLAT else 60
     t0=time.time(); O,info=M.start(home); S=bpy.context.scene; pv=info.get('pivot',{}); O['plate'].location=C @ Vector((1.12,0,-.35)); O['rug'].location=C @ Vector((-1.55,0,.85))
     for g in O:

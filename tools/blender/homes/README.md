@@ -46,4 +46,4 @@ A room is looked at from everywhere (`around()` in `bake.py`), so a lamp's cord 
 | Finn | finds lunch by sonar | the sonar desk with a table laid |
 | Wommy | digs all night | the plan for three garages |
 | Roo | boxes | the punch bag |
-| Wally | | waits for his new character sheet; he keeps his room in `garages3d.js` |
+| Wally | never walks where it can hop | the trampoline, with a ball that cannot stop either |

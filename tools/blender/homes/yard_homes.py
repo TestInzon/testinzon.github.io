@@ -247,16 +247,20 @@ def kangaroo(): # red earth, cushions of spinifex, a long fence
 def roo_sign(x,y,z): d=mat('#23262d',None,.7); ball(d,.09,(x+.01,y-.02,z),(1.2,1,.2)); ball(d,.05,(x+.10,y+.12,z),(1,.8,.2)); rod(d,(x-.06,y-.04,z),(x-.2,y-.12,z),.014,5); rod(d,(x+.02,y-.08,z),(x+.08,y-.17,z),.016,5); rod(d,(x+.06,y+.04,z),(x+.10,y+.12,z),.03,5); [rod(d,(x+.09+.02*k,y+.14,z),(x+.08+.03*k,y+.21,z),.012,4) for k in (0,1)]
 @home
 def wallaby(): # a meadow of wattle
-    D=dict(sky=('#7cc6f0','#e8f6ee'),tile='grass',blades=2000,hide=DECK); D['h']=lambda x,z:level(x,z,-.30,.12)
+    D=dict(sky=('#7cc6f0','#e8f6ee'),tile='grass',blades=2000,hide=DECK); D['h']=lambda x,z:level(x,z,FLOOR,.12)
     D['col']=lambda x,z:blend(lawn(x,z,L3('#8fbd58'),L3('#a8cd6a'),L3('#79aa4b')),L3('#d9c39a'),path(x,z,.62)); D['green']=lambda x,z:around_path(x,z)*(1-under(x,z,3.8,3.9))
     def stuff(G):
         steps(G,'#d9cbb0',0,.5,z0=4.6)
         for x,z,h,k in ((-6.2,2.2,3.6,3),(6.6,1.4,4.0,5),(-7.2,8.2,3.0,7),(7.4,8.8,3.2,9)):
             y=at(x,z,G); q=random.Random(k); tube(mat('#7d6248','bark',.95),[(x,y-.1,z),(x+.1,y+h*.35,z),(x,y+h*.6,z)],lambda t:.10-.04*t,8,3)
-            for i in range(6): a=i*TAU/5; c=Vector((x+math.cos(a)*h*.22*(i<5),y+h*(.66+.12*q.random()+.1*(i==5)),z+math.sin(a)*h*.22*(i<5))); ball(mat('#6f9f4a',None,.9),h*.15,c,(1,.8,1),u=10,v=7); tuft(mat('#7fae52',None,.65),c,h*.18,40,.22,.06,(1,.8,1)); [ball(mat('#ffd23f',None,.8),.055+.03*q.random(),c+Vector((math.cos(t*2.4)*math.sin(t),math.cos(t)*.8,math.sin(t*2.4)*math.sin(t)))*h*.20,u=6,v=4) for t in [j/16*math.pi for j in range(16)]]
+            for i in range(6):
+                a=i*TAU/5; c=Vector((x+math.cos(a)*h*.22*(i<5),y+h*(.66+.12*q.random()+.1*(i==5)),z+math.sin(a)*h*.22*(i<5))); ball(mat('#5f8f42',None,.9),h*.135,c,(1,.8,1),u=9,v=6,vary=0); W_=[mat(c_,None,.8) for c_ in ('#ffd23f','#f7b81c','#ffe066')]; lv=[mat(c_,None,.65) for c_ in ('#7fae52','#6f9f45','#90bd60')]
+                for j in range(60): t=(j+.5)/60; e=math.acos(1-2*t); b_=j*2.4; d=Vector((math.cos(b_)*math.sin(e),math.cos(e),math.sin(b_)*math.sin(e))); leaf2(lv[j%3],c+Vector((d.x,d.y*.8,d.z))*h*.125,d+Vector((q.random()-.5,q.random()-.2,q.random()-.5))*.9,.40,.135,vary=.25)
+                for j in range(10):      # its blossoms grow in clusters
+                    t=(j+.5)/10; e=math.acos(1-1.7*t); b_=j*2.4+i; d=Vector((math.cos(b_)*math.sin(e),math.cos(e)*.8,math.sin(b_)*math.sin(e))); [ball(W_[(j+n_)%3],.050+.030*q.random(),c+d*h*.185+Vector((q.random()-.5,q.random()-.5,q.random()-.5))*.21,u=6,v=3) for n_ in range(4)]
         fence(G,[(-8.6,0),(-8.4,3.4)],'#ffffff'); fence(G,[(8.6,0),(8.5,3.4),(8.0,6.4)],'#ffffff')
         for x,z,r,f in ((-5.0,4.2,.55,'#ffd23f'),(5.0,4.0,.55,'#ffd23f'),(-5.6,10.6,.5,'#ffffff'),(5.8,11.2,.5,'#ffd23f')): bush(x,z,G,r,'#7fae52',60,f,.07)
-        flowers(G,110,('#ffd23f','#ffffff','#ffb703','#ffd23f'),(-8,8,4.8,15),.28,.065); [stone(x,z,G,r,'#b5ada0',seed=int(r*100)) for x,z,r in ((-2.7,6.4,.2),(3.0,7.6,.24),(2.4,11,.2))]
+        flowers(G,72,('#ffd23f','#ffffff','#ffb703','#ffd23f'),(-8,8,4.8,15),.28,.065); [stone(x,z,G,r,'#b5ada0',seed=int(r*100)) for x,z,r in ((-2.7,6.4,.2),(3.0,7.6,.24),(2.4,11,.2))]
     def land(G): farground('#8fbd58',16,64); around(40,3,18,40,lambda x,z,q,i:round_tree(x,z,-.2,3+2*q.random(),q.choice(('#86b35a','#d9b93a','#7ba84f')),i)); ringhill(46,6.5,1.6,1,3,'#8cc665',.12); ringhill(82,16,3,1,5,'#a9d57e',.35); clouds(((-150,17,8),(-60,14,8),(-16,19,9),(30,13,7),(74,20,9),(130,15,8)))
     D.update(grain=lambda x,z:1-path(x,z,.62),bare='sand')
     D.update(stuff=stuff,land=land); return D
