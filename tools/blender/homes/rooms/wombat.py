@@ -1,4 +1,5 @@
-"""Wommy: a burrow under the bush. A wombat digs all night: a building site, with a plan for far more rooms than anyone needs."""
+"""Wommy: a burrow under the bush. A wombat digs all night: a building site, with a plan for far more rooms than anyone needs.
+One great piece stays (the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage"); the rest is sold in the shop: tools/blender/furnish/from_homes.py"""
 from kit import *
 def make():
     E=mat('#a06d45','soil',.98); E2=mat('#8a5b38','soil',.98); WD=mat('#8f5f38','old',.8); W2=mat('#b98350','wood',.7); F=mat('#b07c50','soil',.95); ROOT=mat('#6f4a2e','bark',.95); ye=mat('#f7b718',rough=.35,coat=.5); st=mat('#c9d0d8',rough=.3,metal=.9); or_=mat('#f0762b',None,.5,coat=.3); wh=mat('#fffaf0',None,.5)
@@ -46,29 +47,6 @@ def make():
     for i in (4,6,8): x,y,q=ic(i); plate(ln,[(-.13,-.03),(.13,-.03),(.12,.015),(.065,.022),(.03,.065),(-.065,.065),(-.09,.018),(-.13,.012)],.006,(x,y-.0,q),vary=0); [ball(ln,.028,(x+s*.072,y-.038,q),(1,1,.3),u=8,v=5,vary=0) for s in (-1,1)]
     x,y,q=ic(1); [tube(ln,[(x-.12+.06*k,y+j,q+.003*(k%2)+.012*(k%2)) for k in range(5)],.008,4,1,vary=0) for j in (-.045,0,.045)]; x,y,q=ic(3); cyl(ln,.055,.04,.08,(x-.01,y-.01,q),seg=10,scl=(1,1,.2)); ring(ln,.028,.009,(x+.058,y-.005,q+.006),u=14,v=5); x,y,q=ic(7); star=[(math.sin(k*TAU/10)*(.085 if k%2==0 else .036),math.cos(k*TAU/10)*(.085 if k%2==0 else .036)) for k in range(10)]; plate(ln,star,.006,(x,y,q),vary=0)
     [cyl(mat('#e8574d',rough=.4,coat=.5),.02,.02,.03,(bx+a_*.7,by+b_*.52,bz+.055),(HP,0,0),seg=10) for a_ in (-1,1) for b_ in (-1,1)]
-    # hard hats: one for the day, one for the night (with a lamp)
-    def hat(x,y,z,c,lamp=False,q=0):
-        m=mat(c,rough=.3,coat=.7); ball(m,.19,(x,y,z),(1,.82,1.1),(0,q,0),cut=0,u=24,v=14); lathe(m,[(.19,0),(.235,-.012),(.235,.004),(.18,.02)],(x,y,z),scl=(1,1,1.18),seg=26); ring(m,.158,.018,(x,y,z),(0,HP,0),(1.22,1,1),u=22,v=6,arc=math.pi)
-        if lamp: cyl(mat('#23262d',None,.5),.05,.055,.06,(x,y+.075,z+.22),(HP,0,0),seg=16); cyl(mat('#fff3c4',glow=7),.042,.042,.012,(x,y+.075,z+.255),(HP,0,0),seg=16)
-    sh=mat('#8f5f38','wood',.7); box(sh,1.3,.06,.36,(-2.56,1.92,-2.2),r=.015); [box(sh,.06,.18,.26,(x,1.82,-2.26),r=.012) for x in (-3.05,-2.08)]; hat(-2.92,1.97,-2.16,'#f7b718'); hat(-2.42,1.97,-2.16,'#ffffff',True); cyl(mat('#35b5a5',rough=.3,coat=.6),.06,.055,.2,(-2.08,2.05,-2.16),seg=16)
-    # a barrow full of earth, a shovel in it; cones; pick and shovel on the wall
-    group('x-barrow')   # loose: can be left out (sold as a furnishing)
-    gx,gz=-2.72,-1.55; bw=mat('#3f8f4e',rough=.4,coat=.4); bm=bmesh.new(); T_=[(-.42,.62,-.3),(.48,.62,-.3),(.48,.62,.3),(-.42,.62,.3)]; B_=[(-.2,.28,-.17),(.26,.28,-.17),(.26,.28,.17),(-.2,.28,.17)]; vt=[bm.verts.new(p) for p in T_]; vb=[bm.verts.new(p) for p in B_]; bm.faces.new(vb); [bm.faces.new((vb[i],vb[(i+1)%4],vt[(i+1)%4],vt[i])) for i in range(4)]; pour(bm,bw,T((gx,0,gz),(0,.35,0)),smooth=False,vary=0); M=T((gx,0,gz),(0,.35,0)); rm=lambda p:(M @ Vector(p))[:]
-    tube(bw,[rm(p) for p in T_],.022,6,1,closed=True); ball(E,1,rm((.03,.6,0)),(.40,.22,.27),(0,.35,0),u=18,v=10); [ball(mat('#8a5b38','soil',.95),.05+.04*r.random(),rm((.03+.6*(r.random()-.5),.74+.05*r.random(),.36*(r.random()-.5))),u=8,v=6) for _ in range(9)]
-    ring(mat('#2b2e33',None,.85),.15,.055,rm((-.38,.2,0)),(0,.35,0),u=24,v=8); cyl(st,.05,.05,.14,rm((-.38,.2,0)),(HP,.35,0),seg=10); [tube(W2,[rm((-.38,.22,s*.1)),rm((.1,.3,s*.2)),rm((.85,.56,s*.27))],.024,7,3) for s in (-1,1)]; [rod(st,rm((.36,.36,s*.23)),rm((.42,.0,s*.25)),.02,6) for s in (-1,1)]
-    A,B=Vector(rm((.12,.62,-.04))),Vector(rm((.42,1.62,-.12))); rod(W2,A,B,.022,8); ring(mat('#c0563c',None,.5),.06,.018,B+Vector((.02,.05,0)),u=14,v=6)
-    group('room')
-    def cone(x,z,s=1):
-        box(or_,.34*s,.035*s,.34*s,(x,.018*s,z),r=.012); lathe(or_,[(.13*s,.03*s),(.04*s,.5*s),(.03*s,.52*s),(0,.52*s)],(x,0,z),seg=20); [lathe(wh,[(.13*s-.18*s*a_+.003,.03*s+.94*a_*.5*s),(.13*s-.18*s*b_+.003,.03*s+.94*b_*.5*s)],(x,0,z),seg=20,vary=0) for a_,b_ in ((.16,.25),(.33,.40))]
-    cone(3.22,-1.35,1.15); cone(-3.15,.35,.95); cone(2.0,-2.28,1.1)
-    # mushrooms: the lodgers
-    group('x-mushrooms')   # loose: can be left out (sold as a furnishing)
-    for x,z,s in ((-2.05,-2.2,1.1),(-1.9,-2.05,.7),(3.42,-.95,.9),(3.36,-1.15,.6),(-3.3,-.6,1.1),(-3.12,-.45,.7)): lathe(mat('#f6ead6',None,.7),[(.05*s,0),(.035*s,.12*s),(.045*s,.2*s)],(x,0,z),seg=12); ball(mat('#cf5a41',rough=.4,coat=.4),.13*s,(x,.18*s,z),(1,.8,1),cut=0,u=18,v=12); [ball(wh,.02*s,(x+math.cos(a)*.085*s,.24*s,z+math.sin(a)*.085*s),(1,.6,1),u=7,v=5) for a in (0.4,1.6,2.8,4.1,5.3)]
-    group('room')
     lamp=swinging((-1.95,2.95,-1.1),'#6b8f3e',1.0); lantern((1.95,3.0,-1.3),'#6b8f3e',.9)
     turntable(mat('#c69460','wood',.65),mat('#6d4a2d','bark',.95),mat('#f7b718',None,.5),'slice'); rug_round('#6b8f3e','#f3e3c3','#c46a4a')
-    group('far'); sheet(mat('#8fbf5f','grass',.95),lambda u,v:((u-.5)*60,.4+1.2*v+.2*math.sin(u*30),-9.4-14*v),40,4,vary=0); hills('#7fb07a',-34,4.0,1.5,3,2,110,haze=.3); q=random.Random(3)
-    for i in range(12): gumtree(-14+28*(i+q.random())/12,1.0,-20-3*q.random(),4.6+1.6*q.random(),i,q.choice(('#7c9c62','#8dab70')))
-    for i in range(60): x=6*(q.random()-.5); leaf(mat(q.choice(('#7fb653','#96c864')),None,.7),(x+.4,.55+.2*q.random(),-9.6-1.5*q.random()),((q.random()-.5)*.6,1,0),.4+.3*q.random(),.06,.2)
-    puff(-6,9,-50,2.6)
-    return dict(floor='#b07c50',lamps=[(-1.95,2.9,-1.0,26,'#ffd08a'),(1.95,2.95,-1.2,26,'#ffd08a'),(2.62,2.5,-1.4,8,'#ffe6bf'),(-.05,1.9,-4.6,16,'#ffd08a'),(.2,2.3,-7.0,14,'#fff0c8')],sun=3.8,air=1.5,fill=430,pivot=dict(lamp=lamp),move=dict(lamp=dict(sway=.06,pace=1.6,z=1)))
+    return dict(wide=True,floor='#b07c50',lamps=[(-1.95,2.9,-1.0,26,'#ffd08a'),(1.95,2.95,-1.2,26,'#ffd08a'),(2.62,2.5,-1.4,8,'#ffe6bf'),(-.05,1.9,-4.6,16,'#ffd08a'),(.2,2.3,-7.0,14,'#fff0c8')],sun=3.8,air=1.5,fill=430,pivot=dict(lamp=lamp),move=dict(lamp=dict(sway=.06,pace=1.6,z=1)))

@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏠 [2.576.0] — 27 December 2026 AEDT — Emptier garages, and a shop with fifty furnishings
+
+### My house (the owner, 26 Dec 2026: "remove more of the existing furnishings from the rooms to encourage customisation and move those removed furnishings to the shop. Allow only 1 major signature piece on the room for each avatar's garage")
+- Nine garages painted anew, each with one great piece: Koda's hammock, Sunny's mirror table, Kiki's stage, Maggie's silver spoon,
+  Paddy's diving suit, Lumi's teapot, Finn's sonar, Wommy's dig plan, Roo's punch bag. Wally waits for his new character sheet.
+- What makes an empty garage friendly belongs to the house: panels and rails along the walls, round windows, a lamp that sways.
+- One can look much further round now (`"wide": true` in a home's file): backs, undersides and outer walls are painted too.
+- 32 pieces that stood there are in the shop, for everybody and every garage: 40, 80 or 160 shells, nineteen of them for 40.
+- The furnishings are sorted: Floor, Wall, Rugs, Overhead. A dot says where something of yours stands already.
+- The laughing mask laughs, the mirror ball turns, the grandfather clock ticks. One can sit on the armchair and both stools.
+
+### Workshop
+- tools/blender/furnish/from_homes.py: the pieces, in the shape they had. tools/blender/homes: `around()` in bake.py are the new places
+  to look from, `skirting` and round windows in kit.py. Homes have no view of their own behind the door any more: yards.py makes that.
+- bake.py turned a face over when it was only glimpsed past the rim of a window. It doesn't now.
+
+### Checks
+- `tests/check-v24300.js`: nothing loose stands in a home any more, one can look all the way round, one thing moves.
+- Everybody sits in the new seats as deep as a cushion gives way (tests/clip.mjs found them sunk in): the armchair is larger.
+- What came from the homes finds a place that fits by itself, after what stood there before, so nothing people own moves.
+  A low sill in Wally's garden house is no floor any more: a dumb-bell lay in it.
+- `tests/arrange.mjs mouse` or `finger` tries the page by one hand only. `tests/check-v24410-furnish.js`: every new piece has its price, place, shape, picture, name and line in both languages.
+
 ## 🎨 [2.575.0] — 2026-12-27 AEDT — Impostor's new scenes, tidied after whole rounds
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js, impostor-3d/stand.js, impostor-3d.css, impostor-scenes.js, impostor-cine.js, tests/flights.mjs, tests/words.mjs, tests/goes.mjs.

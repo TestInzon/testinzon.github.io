@@ -4,7 +4,7 @@ import sys,os,time,types,json,gzip,struct,math,numpy as np
 sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 
 import bpy; import bmesh; from mathutils.bvhtree import BVHTree; import kit,make as M; from kit import *
-import bake as B, things as t, garage_bits as g
+import bake as B, things as t, garage_bits as g, from_homes as f
 OUT=HERE+'/out'
 def eyes():
     """everywhere one could look at it from. What hangs on a wall or over the door: from all sides in front. Everything else: all the way
@@ -70,6 +70,11 @@ THINGS=dict(wave=('rug',lambda:t.rug_wave(),.9,512),cloud=('rug',lambda:t.rug_cl
  fruit=('table',lambda:g.on_table(t.small_fruit),1,512),books=('table',lambda:g.on_table(t.small_books),1,512),goldfish=('table',lambda:g.on_table(g.goldfish),1,512),finder=('table',lambda:g.on_table(t.small_finder,.8),1,512),
  rainbow=('wall',t.wall_rainbow,1,512),biscuit=('wall',t.wall_biscuit,1,384),australia=('wall',t.wall_australia,1,512),singer=('wall',g.singer,1,512),
  star=('lamp',t.hang_star,1,256),doves=('lamp',t.hang_doves,1,256),lights=('door',g.lights,1,256),flags=('door',g.flags,1,512),
+ # from the homes themselves (from_homes.py)
+ oars=('wall',f.oars,1,384),lifering=('wall',f.lifering,1,256),tins=('table',f.tins,1,512),clocks=('wall',f.clocks,1,512),jars=('wall',f.jars,1,384),gumleaves=('table',f.gumleaves,1,512),signs=('wall',f.signs,1,512),salonstool=('seat',f.salonstool,1,256),
+ mask=('wall',f.mask_,1,384),popcorn=('table',f.popcorn,1,512),goldkey=('wall',f.goldkey,1,384),cap=('corner',f.cap,1,384),nest=('table',f.nest_,1,512),bikehelmet=('wall',f.bikehelmet,1,384),mirrorball=('lamp',f.mirrorball,1,384),
+ porthole=('wall',f.porthole,1,384),tanks=('corner',f.tanks,1,384),flippers=('wall',f.flippers,1,256),divinghelmet=('corner',f.divinghelmet,1,512),armchair=('seat',f.armchair,1,640),plant=('corner',f.plant,1,384),cake=('table',lambda:g.on_table(f.cake_),1,512),oldclock=('corner',f.oldclock,1,512),
+ barrow=('corner',f.barrow,1,512),mushrooms=('table',f.mushrooms,1,384),hardhats=('wall',f.hardhats,1,384),cones=('table',f.cones,1,384),gloves=('wall',f.gloves,1,384),belt=('wall',f.belt,1,384),cornerstool=('seat',f.cornerstool,1,384),weights=('table',f.weights,1,256),ringbell=('wall',f.ringbell,1,256),
  beanbag=('seat',t.seat_beanbag,1,512),bath=('seat',t.seat_bath,1,640),alarm=('corner',g.alarm,1,640),lighthouse=('corner',t.corner_lighthouse,1,768))
 def shop(n):
     kind,fn,s,_=THINGS[n]; (x,y,z),q=SPOT[kind]; AT[:]=[Vector((x,y-(.8 if kind=='lamp' else 0),z)),q,kind in ('wall','door')]
@@ -79,7 +84,7 @@ def shop(n):
         else: box(fl,9,.1,9,(-1,-.052 if kind!='rug' else -.05,0),r=0); box(wl,9,5,.1,(-1,2.5,-2.5),r=0)
         kit.group('x-'+n); XF[0]=T((x,y,z),(0,q,0),s); g.PART[0]='x-'+n; fn(); XF[0]=Matrix(); kit.group('room'); return dict(lamps=[],fill=330,sun=3.0)
     m=types.ModuleType('rooms.'+n); m.make=mk; sys.modules['rooms.'+n]=m; return T((x,y,z),(0,q,0),1)
-TURNS=dict(goldfish='x-goldfish-fish',star='x-star',doves='x-doves')
+TURNS=dict(goldfish='x-goldfish-fish',star='x-star',doves='x-doves',mirrorball='x-mirrorball-spins')
 def mid_of(n,o): p=o.name.split('-')[2:]; return Vector(g.PIVOT[(n,p[0])]) if p else Vector((0,0,0))
 def run(n,spp):
     t0=time.time(); size=THINGS[n][3]; at=shop(n); G.clear(); MATS.clear(); IMGS=[bpy.data.images.remove(i) for i in list(bpy.data.images) if i.name.startswith('bake')]; O,info=M.start(n); S=bpy.context.scene; L=[o for k,o in O.items() if loose(k)]

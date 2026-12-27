@@ -1,5 +1,5 @@
 /* furnish3d.js : what somebody bought for the garage (My house, the owner, 25 Dec 2026: "purchase items for the house").
-   Eighteen things built in Blender (tools/blender/furnish/), their light painted in like the homes' own (homes3d.js), as small
+   Fifty things built in Blender (tools/blender/furnish/), their light painted in like the homes' own (homes3d.js), as small
    files in furnish/, fetched only when somebody has one or looks at one.
      const F = furnish(scene, room, { id: 'koala', calm })
      await F.set([['cloud'], ['beanbag', -268, -25, 45]], 'beanbag')     what stands there; the second: this one is new, it drops in. A name alone stands at the
@@ -21,11 +21,17 @@ const HOMES = {      // only what differs. Measured, not only looked at: tests/f
   wombat: { wall: { at: [-3.33, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.8, 0, -.45], q: .7, s: .8 }, corner: { at: [-2.16, 0, -1.7], q: .2, s: .72 } }, kangaroo: { seat: { at: [-2.58, 0, -.02], q: .75, s: .8 }, corner: { at: [-2.1, 0, -1.14], q: .2, s: .66 } },
   turtle: { wall: { at: [-3.37, 2.1, -.72], q: HP, s: .9 }, seat: { at: [-2.62, 0, -.38], q: .75, s: .8 } }, platypus: { seat: { at: [-2.28, 0, .04], q: .75, s: .7 }, corner: { at: [-2.3, 0, -1.62], q: .26, s: .72 } },
   wallaby: { seat: { at: [-2.44, 0, -.05], q: .75, s: .8 }, corner: { at: [-2.04, 0, -1.64], q: .26, s: .72 } },
+  ...Object.fromEntries(['magpie', 'cockatoo', 'kookaburra'].map(k => [k, { seat: { at: [-2.62, 0, -.25], q: .75, s: .8 } }])),      // a rail runs along the foot of their walls
   koala: { wall: { at: [-2.36, 2.02, -2.42], q: 0, s: .62 } }
 };
 /* the place each thing belongs to; w: how wide what hangs over the door was made; tap: what it does when touched */
 export const THINGS = { wave: { at: 'rug' }, cloud: { at: 'rug', size: .83 }, beanbag: { at: 'seat', sit: { y: .62, z: .02, k: 1.5 }, tap: 'squash' }, bath: { at: 'seat', sit: { y: .80, z: .05, k: 1.4 }, tap: 'squash' }, alarm: { at: 'corner', tap: 'ring' }, lighthouse: { at: 'corner', tap: 'beam' },
   biscuit: { at: 'wall' }, rainbow: { at: 'wall' }, australia: { at: 'wall' }, singer: { at: 'wall', tap: 'sing' }, fruit: { at: 'table' }, books: { at: 'table' }, goldfish: { at: 'table', tap: 'swim' }, finder: { at: 'table' },
+  /* what stood in the homes themselves until 26 Dec 2026, as large as it was there */
+  oars: { at: 'wall', size: 1.1 }, lifering: { at: 'wall', size: 1.1 }, clocks: { at: 'wall', size: 1.1, tap: 'ring' }, jars: { at: 'wall', size: 1.1 }, signs: { at: 'wall', size: 1.1 }, mask: { at: 'wall', size: 1.1, tap: 'laugh' }, goldkey: { at: 'wall', size: 1.1 }, bikehelmet: { at: 'wall', size: 1.1 }, porthole: { at: 'wall', size: 1.1 },
+  flippers: { at: 'wall', size: 1.1 }, hardhats: { at: 'wall', size: 1.1 }, gloves: { at: 'wall', size: 1.1 }, belt: { at: 'wall', size: 1.1 }, ringbell: { at: 'wall', size: 1.1, tap: 'ring' }, tins: { at: 'table', size: 1.1 }, gumleaves: { at: 'table', size: 1.1 }, popcorn: { at: 'table', size: 1.1 }, nest: { at: 'table', size: 1.16 }, cake: { at: 'table' },
+  mushrooms: { at: 'table', size: 1.16 }, cones: { at: 'table', size: 1.16 }, weights: { at: 'table', size: 1.16 }, cap: { at: 'corner', size: 1.3 }, tanks: { at: 'corner', size: 1.3 }, divinghelmet: { at: 'corner', size: 1.3 }, plant: { at: 'corner', size: 1.38 }, oldclock: { at: 'corner', size: 1.3 }, barrow: { at: 'corner', size: 1.3 },
+  salonstool: { at: 'seat', size: 1.2, sit: { y: .69, z: 0, k: 1.5 }, tap: 'squash' }, cornerstool: { at: 'seat', size: 1.2, sit: { y: .55, z: 0, k: 1.5 }, tap: 'squash' }, armchair: { at: 'seat', size: 1.5, sit: { y: .60, z: .17, k: 1.4 }, tap: 'squash' }, mirrorball: { at: 'lamp', size: 1.6, tap: 'fly' },
   star: { at: 'lamp' }, doves: { at: 'lamp', tap: 'fly' }, lights: { at: 'door', w: 2.6 }, flags: { at: 'door', w: 2.9 } };
 export const PLACES = Object.keys(SPOTS), KIND = { rug: 'rug', seat: 'floor', corner: 'floor', table: 'floor', wall: 'wall', lamp: 'lamp', door: 'garland' };      // how each kind is moved: room-map.js
 function read(buf) {
@@ -102,12 +108,14 @@ export function furnish(scene, room, o = {}) {
   /* the numbers are rounded first, so that what was let go here stands in the same place, and fits, wherever it is read again */
   function put(name, m, a, L, B, far) { const P = solid(name, m), s = sizeOf(name).k, kind = KIND[THINGS[name].at], M = rules(), test = x => { const n = say(name, x), q = M.fits(kind, P, s, from(name, n), B), w = q && under(name, m, q, L); return w && { ...w, at: n }; }; const p = test(a); if (p || !far) return p; return M.near(kind, P, s, a, B, far, test); }
   async function set(want = [], fresh) {
-    const n = ++seq, L = (Array.isArray(want) ? want : Object.values(want).map(k => [k])).filter((e, i, all) => THINGS[e[0]] && all.findIndex(x => x[0] === e[0]) === i).sort((a, b) => (THINGS[b[0]].at === 'rug') - (THINGS[a[0]].at === 'rug')), M = await Promise.all(L.map(e => thing(e[0]).catch(() => null))); if (dead || n !== seq) return;
+    /* those from the homes come in all sizes: each is asked whether it fits at the usual place of its kind, or where it does. After the others, so that nothing makes way for a new one */
+    const asks = k => !!THINGS[k].size && THINGS[k].at !== 'rug' && !!room.group, last = e => THINGS[e[0]].at === 'rug' ? 0 : e.length < 2 && asks(e[0]) ? 2 : 1;
+    const n = ++seq, L = (Array.isArray(want) ? want : Object.values(want).map(k => [k])).filter((e, i, all) => THINGS[e[0]] && all.findIndex(x => x[0] === e[0]) === i).sort((a, b) => last(a) - last(b)), M = await Promise.all(L.map(e => thing(e[0]).catch(() => null))); if (dead || n !== seq) return;
     const keep = new Set(L.filter((e, i) => M[i]).map(e => e[0])); for (const k in here) if (!keep.has(k)) { drop(here[k]); delete here[k]; }
-    /* the usual places are measured beforehand and simply taken; as soon as one piece stands elsewhere, each is asked for its place, one after the other */
-    const free = L.some((e, i) => e.length > 1 || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; F.left = [];
+    /* the usual places are measured beforehand and simply taken (two of different kinds never meet there); as soon as one piece stands elsewhere, each is asked for its place, one after the other */
+    const free = L.some((e, i) => e.length > 1 || asks(e[0]) || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; F.left = [];
     L.forEach((e, i) => { const name = e[0], m = M[i]; if (!m) return; let p = usual(name); if (free) { const B = one(done), kind = KIND[THINGS[name].at], flat = kind === 'wall' || kind === 'garland', a = e.length > 1 ? from(name, e.slice(1)) : flat ? { w: Math.abs(p.q) > .1 ? 0 : 1, a: Math.abs(p.q) > .1 ? p.z : p.x, y: p.y } : p;
-        if (e.length > 1 || done.some(t => t.place !== 'rug' && THINGS[name].at !== 'rug' && near(t, name, m, p) || t.place === 'rug' && THINGS[name].at === 'rug')) p = put(name, m, a, done, B, e.length > 1 ? .5 : 5) || flat && [0, 1, 2].filter(w => w !== a.w).reduce((q, w) => q || put(name, m, { w, a: 0, y: a.y }, done, B, 3.4), null); else p = under(name, m, p, done) || p; }
+        if (e.length > 1 || asks(name) || done.some(t => t.place !== 'rug' && THINGS[name].at !== 'rug' && (t.at || t.place === THINGS[name].at) && near(t, name, m, p) || t.place === 'rug' && THINGS[name].at === 'rug')) p = put(name, m, a, done, B, e.length > 1 ? .5 : 5) || flat && [0, 1, 2].filter(w => w !== a.w).reduce((q, w) => q || put(name, m, { w, a: 0, y: a.y }, done, B, 3.4), null); else p = under(name, m, p, done) || p; }
       if (!p) { F.left.push(name); if (here[name]) { drop(here[name]); delete here[name]; } return; } if (here[name]) stand(here[name], p); else { here[name] = build(name, m, p); if (name === fresh && !o.calm) here[name].in = 1; } done.push(here[name]); });
     after();
   }
@@ -129,6 +137,8 @@ export function furnish(scene, room, o = {}) {
       if (h.name === 'doves') I.rotation.y = (h.spin = (h.spin || 0) + dt * (.22 + (k > 0 ? k * 2.2 : 0))); if (h.name === 'star') { I.rotation.z = Math.sin(t * .9) * .035; I.rotation.y = t * .12; } if (h.name === 'flags') I.rotation.x = Math.sin(t * 1.4) * .05; if (h.name === 'lights') I.rotation.x = Math.sin(t * 1.1) * .03;
       if (h.ray) { h.spin = (h.spin === undefined ? .9 : h.spin) + dt * (.42 + (k > 0 ? k * 5 : 0)); h.ray.rotation.y = h.spin; h.ray.position.y = 1.575 + y; h.ray.scale.setScalar(h.in > 0 ? Math.max(.01, 1 - h.in * 2) : 1); }
       if (P.fish) { h.swim = (h.swim || 0) + dt * (.7 + (k > 0 ? k * 3.4 : 0)); const a = h.swim; P.fish.position.set(P.fish.home.x + Math.sin(a) * .06, P.fish.home.y + Math.sin(a * 1.7) * .02, P.fish.home.z + Math.cos(a) * .045); P.fish.rotation.y = a % TAU; }
+      if (P.laughs) { const u = k > 0 ? Math.min(1, k * 2) : .25 * Math.max(0, Math.sin(t * .7) * 4 - 3); P.laughs.rotation.z = Math.sin(t * 17) * .07 * u; P.laughs.position.y = P.laughs.home.y + Math.abs(Math.sin(t * 17)) * .03 * u; }
+      if (P.spins) P.spins.rotation.y = (h.spin = (h.spin || 0) + dt * (.32 + (k > 0 ? k * 3 : 0))) % TAU; if (P.swing) P.swing.rotation.z = Math.sin(t * 3.1) * .16;
       if (P.sings) { const u = k > 0 ? Math.min(1, k * 2) : 0; P.sings.rotation.z = u * Math.sin(t * 11) * .16; P.sings.rotation.y = u * -.55 * Math.abs(Math.sin(t * 5.5)); }
     }
   }

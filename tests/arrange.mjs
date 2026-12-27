@@ -8,10 +8,10 @@
 //  · on the page, with a finger and with a mouse: outside Arrange a drag never moves a piece; in it, a drag on a piece moves the piece
 //    and not the view, a drag beside it moves the view and no piece, and the page never scrolls; let go on a taken place it goes back;
 //    keys, undo, "As it was", putting away and bringing in; all of it is still there after the page was opened again; each character's own.
-//   node tests/arrange.mjs [reach|lines|page] [koala,magpie]
+//   node tests/arrange.mjs [reach|lines|page|mouse|finger] [koala,magpie]
 // tests/run-all.sh runs it; without a browser it says NOT RUN (see center.mjs).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
-const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), ARG = process.argv.slice(2), PART = ARG.find(a => /^(reach|lines|page)$/.test(a)) || "";
+const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), ARG = process.argv.slice(2), PART = ARG.find(a => /^(reach|lines|page|mouse|finger)$/.test(a)) || "";
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
   try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
@@ -41,7 +41,7 @@ async function three(list, reach){
       }
       else {
         const T = H.stage().things, all = Object.keys(F.THINGS); { const R = T.rules().raw, holes = []; for (let j = 0; j < R.NZ; j++) for (let i = 0; i < R.NX; i++){ const x = R.X0 + i * .03, z = R.Z0 + j * .03; if (Math.abs(x) < 3.3 && z > -2.3 && z < M.KEEP.front && !R.ground[j * R.NX + i] && Math.hypot(x - 1.12, z + .35) > 2.05) holes.push([+x.toFixed(2), +z.toFixed(2)]); } res.push([av + ": the floor lies whole, no board is missing", !holes.length, holes.slice(0, 4)]); } await Promise.all(all.map(F.thing)); let seed = av.length * 977 + av.charCodeAt(0); const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, by = {}; for (const k of all) (by[F.THINGS[k].at] = by[F.THINGS[k].at] || []).push(k);
-        for (let n = 0; n < 4; n++){ const home = {}; for (const [a, l] of Object.entries(by)) home[a] = l[n % l.length]; await show(C.roomOf({ owned: Object.fromEntries(all.map(k => ["h-" + k, 1])), home }, av)); for (const [a, k] of Object.entries(home)){ const h = T.here[k], u = T.usual(k); res.push([`${av}: ${k} stands where it always stood`, !!h && !h.at && Math.hypot(h.pos.x - u.x, h.pos.z - u.z) < .001 && Math.abs(h.pos.q - u.q) < .001 && Math.abs(h.pos.y - u.y) < (/seat|corner|table/.test(a) ? .13 : .001), h && h.pos]); } }
+        for (let n = 0; n < 4; n++){ const home = {}; for (const [a, l] of Object.entries(by)) home[a] = l[n % l.length]; await show(C.roomOf({ owned: Object.fromEntries(all.map(k => ["h-" + k, 1])), home }, av)); for (const [a, k] of Object.entries(home)){ const h = T.here[k], u = T.usual(k); if (F.THINGS[k].size){ res.push([`${av}: ${k}, from one of the homes, finds a place by itself`, !!h]); continue; } res.push([`${av}: ${k} stands where it always stood`, !!h && !h.at && Math.hypot(h.pos.x - u.x, h.pos.z - u.z) < .001 && Math.abs(h.pos.q - u.q) < .001 && Math.abs(h.pos.y - u.y) < (/seat|corner|table/.test(a) ? .13 : .001), h && h.pos]); } }
         /* what somebody could write into their own account */
         const any = () => Math.round((rnd() - .5) * [1998, 800, 500][rnd() * 3 | 0]), lines = [all.join(" ") + " " + "x".repeat(400), all.slice(0, 12).map(k => k + ".0.0.0").join(" "), "beanbag.112.-35.0 alarm.-150.95.0 bath.0.-280.0 australia.1.30.120 lights.1.20.100 star.112.-35.0 cloud.112.-35.0", "beanbag.999.999.999 alarm.-999.-999.0 star.0.0.0"]; for (let n = 0; n < 14; n++) lines.push([...all].sort(() => rnd() - .5).slice(0, 12).map(k => [k, any(), any(), Math.floor(rnd() * 400)].join(".")).join(" "));
         for (const line of lines){ const L = C.parseRoom(line); await show(L); const here = Object.values(T.here), wrong = []; res.push([av + ": at most twelve things", here.length <= C.MOST && L.length <= C.MOST, here.length]);
@@ -76,7 +76,7 @@ async function page(touch){
   await press("[data-hs=arrange]", 1500); await press("[data-arr-pick=goldfish]"); await press(".hs-grab [data-arr=away]"); await press("[data-arr=was]"); s = await state(); check(say + "As it was: the garage as it stood", s.list === "cloud beanbag australia goldfish" && s.here.goldfish && s.kept.dolphin === last, s);
   await b.close();
 }
-if (!PART || PART === "page") for (const t of [false, true]) try { await page(t); } catch (e){ check((t ? "finger" : "mouse") + ": the page", false, String(e.message || e)); }
+if (/^(|page|mouse|finger)$/.test(PART)) await Promise.all([false, true].filter(t => !/mouse|finger/.test(PART) || t === (PART === "finger")).map(t => page(t).catch(e => check((t ? "finger" : "mouse") + ": the page", false, String(e.message || e)))));
 for (const reach of [true, false]) if (!PART || PART === (reach ? "reach" : "lines")) for (const r of (await Promise.all([0, 1, 2].map(n => WHO.filter((a, i) => i % 3 === n)).filter(l => l.length).map(l => three(l, reach)))).flat()) check(...r);
 srv.close(); for (const x of bad.slice(0, 30)) console.log("  \u2717 " + x);
 console.log(bad.length ? `arrange: ${looked} looked at, ${bad.length} failed, FAILED` : `arrange: ${looked} looked at, everything stands where it was put, passed`); process.exit(bad.length ? 1 : 0);

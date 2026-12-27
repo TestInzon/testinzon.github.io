@@ -1,4 +1,5 @@
-"""Roo: a tin shed in the red centre. A kangaroo boxes: here with gloves, a bag, a bell and the belt."""
+"""Roo: a tin shed in the red centre. A kangaroo boxes: here the bag hangs, and there is room.
+One great piece stays (the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage"); the rest is sold in the shop: tools/blender/furnish/from_homes.py"""
 from kit import *
 def tin(m,x0,x1,y0,top,z,hole=lambda x:None,M=None,p=.13,d=.035,**k):
     """corrugated iron: one long wave"""
@@ -23,39 +24,16 @@ def make():
     [box(WD,.2,dh+.1,.2,(x,dh/2,-2.5),r=.02) for x in (hw0-.05,hw1+.05)]; box(WD,hw1-hw0+.6,.24,.22,(0,dh+.12,-2.5),r=.02); cyl(gal,.24,.24,3.3,(0,dh+.38,-2.36),(0,0,HP),seg=20); [cyl(st,.27,.27,.05,(s*1.68,dh+.38,-2.36),(0,0,HP),seg=20) for s in (-1,1)]; sheet(gal,lambda u,v:(-1.52+3.04*u,dh+.14-.26*v+.0,-2.13-.03*math.sin(v*18)),2,14,vary=0); box(bk,3.06,.05,.05,(0,dh-.13,-2.13),r=.01)
     for x in (-3.4,-1.2,1.2,3.4): rod_box(WD,(x,top(x)+.02,-2.7),(x,top(x)+.1,-.35),.18,.14)
     tin(gal,-3.9,3.9,0,lambda x:2.5,0,M=Matrix.Translation((0,4.42,-.3)) @ Matrix.Rotation(-math.atan(.16),4,'Z') @ Matrix.Rotation(-HP-.03,4,'X'),vary=0); rod_box(WD,(-3.8,top(-3.8)+.06,-.42),(3.8,top(3.8)+.06,-.42),.2,.12)
+    for s in (-1,1): box(WD,1.6,.14,.05,(s*2.68,.07,-2.555),r=.015); box(WD,1.6,.09,.05,(s*2.68,1.02,-2.555),r=.015); box(WD,.05,.14,3.0,(s*3.49,.07,-1.05),r=.015); box(WD,.05,.09,3.0,(s*3.49,1.02,-1.05),r=.015)
     medals(-2.6,2.72,-2.5,mat('#a5673c','wood',.6),5,1.4)
     # THE GYM: the heavy bag
     group('bag'); lathe(rd,[(0,-1.62),(.2,-1.6),(.26,-1.54),(.265,-.55),(.24,-.5),(0,-.48)],(0,0,0),seg=28); [lathe(rdd,[(.268,y-.03),(.274,y-.02),(.274,y+.02),(.268,y+.03)],(0,0,0),seg=28) for y in (-.68,-1.44)]; lathe(wh,[(.268,-1.18),(.272,-1.17),(.272,-.95),(.268,-.94)],(0,0,0),seg=28); [box(mat('#d9dde2',None,.6),.15,.045,.012,(.05,-1.10+.0*q,.272),(0,.18,q),r=.004) for q in (.7,-.7)]
     [rod(st,(math.cos(a)*.2,-.5,math.sin(a)*.2),(0,-.16,0),.011,5) for a in (.5,2.1,3.7,5.2)]; ring(st,.045,.014,(0,-.12,0),u=14,v=6); rod(st,(0,-.08,0),(0,0,0),.014,6); group('room'); rod_box(WD,(2.36,top(2.36)-.12,-2.72),(2.36,top(2.36)-.05,-1.4),.16,.14); cyl(st,.05,.05,.05,(2.36,3.06,-1.93),seg=12)
-    # gloves on their nail, a towel
-    def glove(x,y,z,s,q): 
-        M=T((x,y,z),(0,0,q),(s,1,1)); P=lambda p:(M @ Vector(p))[:]
-        ball(rd,1,P((0,-.17,.02)),(.135,.165,.115),(0,0,q),u=20,v=13); ball(rd,1,P((.115,-.10,.055)),(.052,.10,.06),(0,0,q-s*.35),u=14,v=9); tube(wh,[P((0,.0,0)),P((0,.14,0))],lambda t:.085+.012*t,16,1); [rod(mat('#c9c3b6',None,.8),P((-.035,.03+.035*k,.093)),P((.035,.05+.035*k,.093)),.006,4) for k in range(3)]
-    glove(2.98,1.72,-2.36,1,.18); glove(3.24,1.60,-2.32,-1,-.12); rod(st,(3.1,2.08,-2.62),(3.1,2.08,-2.4),.018,6); [tube(wh,[(3.1,2.08,-2.42),(3.05-.05*(1-k),1.98,-2.4),((2.98,1.86,-2.36) if k==0 else (3.23,1.74,-2.32))],.009,4,4) for k in (0,1)]
-    # the belt, in gold, over it all
-    g=mat('#e9b02c',rough=.22,metal=.95); bx,by,bz=2.98,2.52,-2.44; belt=mat('#8f1d22','leather',.5,coat=.3); sheet(belt,lambda u,v:(bx-.52+1.04*u,by-.105+.21*v-.05*(2*u-1)**2,bz+.05-.09*(2*u-1)**2),16,2,vary=0); lathe(g,[(.19,0),(.18,.03),(.15,.03),(.145,.02),(0,.03)],(bx,by,bz+.05),(HP,0,0),seg=28); [lathe(g,[(.085,0),(.08,.022),(0,.028)],(bx+s*.31,by-.018,bz+.035),(HP,0,0),seg=18) for s in (-1,1)]; star=[(math.sin(k*TAU/10)*(.10 if k%2==0 else .045),math.cos(k*TAU/10)*(.10 if k%2==0 else .045)) for k in range(10)]; plate(mat('#c22f2a',rough=.3,coat=.7),star,.02,(bx,by,bz+.09),vary=0)
-    # one corner of the ring: post, pads, three ropes, a stool and the bell
-    px,pz=-2.02,-2.2; cyl(bk,.055,.055,1.62,(px,.81,pz),seg=14); ball(g,.07,(px,1.66,pz),u=14,v=9)
-    for y,c in ((.5,'#ffffff'),(.92,'#d2342f'),(1.34,'#2f6fc2')): m=mat(c,'cord',.85); tube(m,[(px,y,pz),(px-.75,y-.02,pz+.05),(-3.5,y,pz+.02)],.034,8,4); tube(m,[(px-.02,y,pz),(-2.4,y-.015,-1.6),(-3.05,y,-.75),(-3.5,y,-.3)],.034,8,4); box(rd if c!='#ffffff' else wh,.17,.2,.17,(px-.05,y,pz+.05),(0,.785,0),r=.04,seg=2)
-    group('x-stool')   # loose: can be left out (sold as a furnishing)
-    cyl(st,.03,.03,.42,(-2.85,.22,-1.68),seg=10); [rod(st,(-2.85,.18,-1.68),(-2.85+math.cos(a)*.2,.01,-1.68+math.sin(a)*.2),.018,6) for a in (.4,1.97,3.54,5.1)]; lathe(bl,[(0,-.04),(.19,-.04),(.21,0),(.2,.04),(0,.05)],(-2.85,.46,-1.68),seg=22); tube(mat('#fffaf0','knit',.95),[(-2.98,.52,-1.56),(-2.85,.55,-1.55),(-2.72,.52,-1.52),(-2.68,.36,-1.47),(-2.69,.2,-1.46)],.05,7,4,flat=.4)
-    group('room')
-    lathe(g,[(0,.06),(.06,.055),(.13,.025),(.15,0),(.14,-.005)],(-2.62,1.92,-2.5),(HP,0,0),seg=24); box(WD,.4,.46,.05,(-2.62,1.95,-2.54),r=.012); ball(g,.03,(-2.62,1.92,-2.43),u=10,v=7); rod(st,(-2.62,2.12,-2.48),(-2.62,1.99,-2.42),.012,5); tube(mat('#e3c38a','thatch',.9),[(-2.62,1.86,-2.44),(-2.6,1.7,-2.42),(-2.64,1.55,-2.42)],.012,5,3)
-    # weights
-    group('x-weights')   # loose: can be left out (sold as a furnishing)
-    for x,z,q in ((3.28,-1.2,.3),(-3.2,-.05,-.3)): d=Vector((math.cos(q),0,-math.sin(q))); c=Vector((x,.11,z)); rod(st,c-d*.2,c+d*.2,.022,7); [cyl(bk,.105,.105,.09,(c+d*s*.17)[:],(0,q,HP),seg=8,bev=.015) for s in (-1,1)]
-    group('room')
-    lantern((-1.4,3.15,-1.5),'#7a3218',1.1); lantern((1.85,3.1,-1.5),'#7a3218',1.0)
+    lantern((-1.4,3.15,-1.5),'#7a3218',1.42); lantern((1.85,3.1,-1.5),'#7a3218',1.0)
     turntable(mat('#d99b6b','wood',.6),mat('#7a3218','wood',.55),mat('#f2c230',None,.5),True); rug_round('#c8552b','#fbeedd','#2f6fc2')
-    # the way out: red earth, a track, posts
-    sheet(F,lambda u,v:(-9+18*u,-.012-.22*v+.03*math.sin(u*60)*math.sin(v*25),-3.1-6.4*v),50,16,uvs=(18,7.6),vary=0); [sheet(mat('#b0613a','red',.95),lambda u,v,s=s:(s*.55+(-.16+.32*u)+.5*v*v,.035-.22*v,-2.75-6.7*v),2,18,uvs=(.3,7),vary=0) for s in (-1,1)]
-    for i in range(16): x=(1 if i%2 else -1)*(1.5+3.4*rng.random()); z=-4.2-5.5*rng.random(); [leaf(mat(('#b3a552','#9d9a50')[i%2],None,.8),(x,-.1,z),(math.cos(a)*.6,1,math.sin(a)*.6),.34+.2*rng.random(),.035,.3) for a in [q*TAU/11 for q in range(11)]]
-    group('far'); Y=lambda z:-.25-5.2*(-z-10)/60; sheet(mat('#c4683c','red',.95),lambda u,v:((u-.5)*170,Y(-10-60*v),-10-60*v),30,8,vary=0)
-    m1=mat(mix('#c4562f','#ffd9b5',.18),'soil',.95); lathe(m1,[(9.5,-3),(8.8,-.2),(8.0,1.1),(7.4,1.9),(6.2,2.35),(0,2.5)],(6.5,Y(-62)+.3,-62),seg=40,scl=(1.2,1.5,.7),vary=0,sharp=0); hills(mix('#b5664a','#ffd9b5',.3),-76,Y(-70)+.8,.7,3,4,170)
-    # a windmill for the bore, and its tank
-    x,z=-1.35,-17; y=Y(z)-.1; k0=.78; tw=mat('#8b94a1',rough=.5,metal=.6); [rod(tw,(x+a*.5,y,z+b*.4),(x+a*.07,y+2.2,z+b*.06),.05,5) for a in (-1,1) for b in (-1,1)]; [rod(tw,(x-.38+.1*k,y+.6+.5*k,z+.3),(x+.38-.1*k,y+.6+.5*k,z+.3),.035,5) for k in range(3)]
-    for i in range(14): a=i/14*TAU; box(mat('#e3e7ec' if i%2 else '#c8552b',rough=.5),.22,.66,.03,(x+math.sin(a)*.54,y+2.3+math.cos(a)*.54,z+.35),(0,.4,-a),r=0)
-    plate(mat('#c8552b',rough=.5),[(.2,-.05),(1.1,-.27),(1.1,.27),(.2,.05)],.04,(x,y+2.3,z-.2)); [ring(gal,.8,.105,(1.55,Y(-15)+.08+.2*k,-15),(HP,0,0),u=30,v=7) for k in range(5)]; lathe(gal,[(.8,0),(.8,1.0),(0,1.28)],(1.55,Y(-15),-15),seg=30); r=random.Random(4)
-    for i in range(56): x=-16+32*r.random(); z=-12-26*r.random(); tuft(mat(r.choice(('#a9a24e','#8d9a4a','#b8b069')),None,.8),(x,Y(z)+.1,z),.34,26,.34,.06,(1.2,.7,1),up=.8)
-    puff(-5,1.4,-90,2.4); puff(9,3.5,-90,3)
-    return dict(floor='#c97b4e',sky=('#5fb2ea','#ffe9cf'),suncol='#ffe2b8',lamps=[(-1.4,3.10,-1.4,12,'#ffe0b0'),(1.85,3.05,-1.4,12,'#ffe0b0')],sun=3.5,air=1.1,pivot=dict(bag=(2.36,3.02,-2.28)),move=dict(bag=dict(sway=.05,pace=2.4,z=1)))
+    # the way out: a low bank of red earth with a track. It lies over the yard's own ground (yards.py), which is up to 8 cm high here and dark beneath it, and goes under it further out
+    st=lambda a,b,x:(lambda k:k*k*(3-2*k))(min(1,max(0,(x-a)/(b-a)))); up=lambda x,z:-.05+.155*st(2.27,2.56,-z-.42*st(1.36,1.56,abs(x)))-.33*st(5.4,8.6,-z)+.012*math.sin(x*1.9)*math.sin(z*2.3)*st(2.7,3.4,-z)
+    sheet(F,lambda u,v:(-9+18*u,up(-9+18*u,-2.27-7*v*v**.35),-2.27-7*v*v**.35),90,34,uvs=(18,7.6),vary=0)
+    [sheet(mat('#b0613a','red',.95),lambda u,v,s=s:(s*.55+(-.16+.32*u)+.5*v*v,up(s*.55+.5*v*v,-2.75-5*v)+.006+.008*math.sin(math.pi*u),-2.75-5*v),4,26,uvs=(.3,7),vary=0) for s in (-1,1)]
+    for i in range(16): x=(1 if i%2 else -1)*(1.5+3.4*rng.random()); z=-4.2-5.5*rng.random(); [leaf(mat(('#b3a552','#9d9a50')[i%2],None,.8),(x,up(x,z)-.03 if z>-6.4 else -.06,z),(math.cos(a)*.6,1,math.sin(a)*.6),.34+.2*rng.random(),.035,.3) for a in [q*TAU/11 for q in range(11)]]
+    return dict(wide=True,floor='#c97b4e',sky=('#5fb2ea','#ffe9cf'),suncol='#ffe2b8',lamps=[(-1.4,3.10,-1.4,12,'#ffe0b0'),(1.85,3.05,-1.4,12,'#ffe0b0')],sun=3.5,air=1.1,pivot=dict(bag=(2.36,3.02,-2.28)),move=dict(bag=dict(sway=.05,pace=2.4,z=1)))

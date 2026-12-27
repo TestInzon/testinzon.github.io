@@ -27,6 +27,7 @@
     arrange: ["Arrange", "배치하기"], full: ["{n} things stand here already. Put one away to make room.", "벌써 {n}개가 있어요. 하나를 치우면 자리가 나요."], tight: ["No free place for it just now. Move something with Arrange.", "지금은 놓을 자리가 없어요. 배치하기로 자리를 만들어 보세요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
+    floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"],
     head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],
     get: ["Get it for {n}", "{n}개로 받기"], getFor: ["Get for {who}, {n}", "{n}개로 {who}에게 주기"],
@@ -151,7 +152,40 @@
     star: ["Morning star lamp", "샛별 등", "The first light of the day, hung from the ceiling.", "하루의 첫 빛을 천장에 달았어요."],
     doves: ["Doves", "비둘기 모빌", "Four doves, always about to land.", "네 마리 모두 늘 막 내려앉으려는 참이에요."],
     lights: ["String of lights", "꼬마전구", "Every evening looks like a party now.", "이제 저녁마다 잔칫날 같아요."],
-    flags: ["Flags", "깃발 장식", "For no reason. That is the best reason.", "이유는 없어요. 그게 제일 좋은 이유예요."]
+    flags: ["Flags", "깃발 장식", "For no reason. That is the best reason.", "이유는 없어요. 그게 제일 좋은 이유예요."],
+    // out of the characters' own garages
+    armchair: ["Armchair", "안락의자", "The blanket was meant to be finished in a week.", "담요는 원래 일주일이면 다 뜰 줄 알았어요."],
+    salonstool: ["Salon stool", "미용실 의자", "Sit up straight. The crest shows.", "허리를 펴고 앉아 보세요. 머리가 살아나요."],
+    cornerstool: ["Corner stool", "코너 의자", "Sixty seconds of rest, and a towel.", "딱 60초 쉬는 자리예요. 수건도 있어요."],
+    oldclock: ["Grandfather clock", "괘종시계", "It has seen it all, and still keeps time.", "볼 것 다 봤지만 시간은 아직도 잘 맞아요."],
+    divinghelmet: ["Old diving helmet", "옛날 잠수 헬멧", "Heavy on land. Under water, nobody complains.", "땅에서는 무거운데, 물속에서는 아무도 불평이 없어요."],
+    barrow: ["Barrow", "손수레", "Moving house, one load at a time.", "이사 중이에요. 한 번에 한 수레씩요."],
+    tanks: ["Air tanks", "공기통", "One to breathe, and one to lend a friend.", "하나는 내가 쓰고, 하나는 친구에게 빌려줘요."],
+    cap: ["The bottle cap", "병뚜껑 하나", "Found it, kept it, built it a pillar.", "주워서 간직하다가 받침대까지 만들었어요."],
+    plant: ["Potted plant", "화분", "It grows a little whenever nobody is looking.", "아무도 안 볼 때 조금씩 자라요."],
+    cake: ["Birthday cake", "생일 케이크", "One candle for every year. It may need a bigger cake.", "한 살에 초 하나씩이에요. 케이크가 더 커야겠어요."],
+    popcorn: ["Popcorn", "팝콘", "It never lasts until the good part.", "재미있는 장면이 나오기 전에 늘 다 없어져요."],
+    tins: ["Crate of tinned fish", "생선 통조림 상자", "Best before lunch.", "점심 전까지가 제일 맛있어요."],
+    gumleaves: ["Bucket of gum leaves", "유칼립투스 잎 한 통", "A snack for the four hours a day somebody is awake.", "하루에 깨어 있는 네 시간 동안 먹을 간식이에요."],
+    mushrooms: ["Mushrooms", "버섯 가족", "They moved in one rainy night and never left.", "비 오는 밤에 들어와서 그대로 살아요."],
+    nest: ["Nest of shiny things", "반짝이 둥지", "Everything that sparkles ends up here.", "반짝이는 건 결국 다 여기로 모여요."],
+    cones: ["Two traffic cones", "안전 고깔 두 개", "Careful. Something great is being built.", "조심하세요. 멋진 걸 만드는 중이에요."],
+    weights: ["Dumb-bells", "아령", "Lifted every day, mostly to clean under them.", "날마다 들어요. 대개는 바닥을 닦으려고요."],
+    clocks: ["Four alarm clocks", "자명종 네 개", "They all ring, and nobody has ever heard them.", "넷 다 울리는데, 들은 사람은 아직 없어요."],
+    porthole: ["Round window to the sea", "바닷속 둥근 창", "The fish come by to look at you.", "물고기들이 여러분을 구경하러 와요."],
+    mask: ["Laughing mask", "웃는 가면", "It got the joke before you told it.", "농담을 하기도 전에 벌써 웃고 있어요."],
+    belt: ["Champion's belt", "챔피언 벨트", "For whoever gets up one more time.", "한 번 더 일어나는 사람의 것이에요."],
+    goldkey: ["Golden key", "황금 열쇠", "It opens something. We are still looking.", "무언가를 여는 열쇠예요. 아직 찾는 중이에요."],
+    signs: ["Comb, scissors, brush", "빗과 가위와 브러시", "In that order, please.", "꼭 이 순서대로 부탁해요."],
+    gloves: ["Boxing gloves", "권투 글러브", "Hung up. For five minutes.", "잠깐 걸어 뒀어요. 딱 5분만요."],
+    ringbell: ["Ring bell", "링 종", "Ding. Everybody gets another round.", "땡! 모두에게 한 라운드가 더 있어요."],
+    oars: ["Crossed oars", "엇갈린 노", "One alone only goes round in circles.", "하나만 저으면 제자리에서 빙빙 돌아요."],
+    lifering: ["Life ring", "구명 튜브", "For whoever falls off the sofa.", "소파에서 떨어진 사람을 위해 준비했어요."],
+    flippers: ["Flippers", "오리발", "Best worn walking backwards.", "신으면 뒤로 걷는 게 편해요."],
+    jars: ["Three jars of leaves", "나뭇잎 세 병", "Leaves, leaves, and for special days, leaves.", "잎, 또 잎, 그리고 특별한 날에도 잎이에요."],
+    hardhats: ["Two hard hats", "안전모 두 개", "One for the day, one with a lamp for the night.", "하나는 낮에, 등이 달린 하나는 밤에 써요."],
+    bikehelmet: ["Helmet with eyes", "눈 달린 헬멧", "The spikes are for the birds. So are the eyes.", "뾰족한 것도 눈도 새들한테 보이려고 달았어요."],
+    mirrorball: ["Mirror ball", "미러볼", "One lamp goes in, a hundred come out.", "불빛 하나가 들어가면 백 개가 나와요."]
   };
   var RIDES = ["car", "skateboard", "hoverboard", "motorbike", "glider"];
   // A friend's garage stands on this page too: garage-visit.js shows it, with these words
@@ -357,6 +391,14 @@
       var side = pl === "ear" && NO_EARS[who], w = wornAt(pl);
       return '<button type="button" role="tab" aria-selected="' + (pl === on) + '" class="' + (pl === on ? "active" : "") + '" data-hs-place="' + pl + '" aria-label="' + esc(t(side ? "sideL" : pl) + (w ? ", " + t("onHere") : "")) + '">' + esc(t(side ? "side" : pl)) + (w ? '<i class="hs-wears"></i>' : "") + "</button>"; }).join("") + "</div>";
   }
+  // The furnishings, by where they go: what stands on the floor, hangs on a wall, lies there, or hangs overhead
+  var AREA = { seat: "floor", corner: "floor", table: "floor", wall: "wall", rug: "rugs", lamp: "over", door: "over" }, area = "floor";
+  function areaOf(k){ return AREA[C.THINGS[k][0]]; }
+  function areasHTML(have){
+    return '<div class="tp-seg wide hs-places" role="tablist" aria-label="' + esc(t("where")) + '">' + ["floor", "wall", "rugs", "over"].map(function(a){
+      var w = Object.keys(have).some(function(k){ return areaOf(k) === a; });
+      return '<button type="button" role="tab" aria-selected="' + (a === area) + '" class="' + (a === area ? "active" : "") + '" data-hs-area="' + a + '" aria-label="' + esc(t(a) + (w ? ", " + t("stands") : "")) + '">' + esc(t(a)) + (w ? '<i class="hs-wears"></i>' : "") + "</button>"; }).join("") + "</div>";
+  }
   function costHTML(n){ return T.icon() + T.fmt(n); }
   function bodyHTML(){
     if (TPArrange.on()) return TPArrange.html();
@@ -378,8 +420,8 @@
   }
   function thingsHTML(){
     var k = pick.thing, it = item(), have = {}, owned = k && T.owned(it), L = T.room(who), full = L.length >= C.MOST, can = !!H3 && !flat() && L.length > 0, cost = C.price(it), go = ["", ""], stands, arr = function(main){ return can ? '<button type="button"' + (main ? ' class="primary"' : "") + ' data-hs="arrange">' + RRG.ic("hand") + esc(t("arrange")) + "</button>" : ""; };
-    L.forEach(function(e){ have[e[0]] = 1; }); stands = k && have[k];
-    var h = cards(Object.keys(C.THINGS), k, function(x){ return '<img src="assets/house/things/' + x + '.webp?v=4" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[x] ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
+    L.forEach(function(e){ have[e[0]] = 1; }); stands = k && have[k]; if (k) area = areaOf(k);
+    var h = areasHTML(have) + cards(Object.keys(C.THINGS).filter(function(x){ return areaOf(x) === area; }), k, function(x){ return '<img src="assets/house/things/' + x + '.webp?v=4" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[x] ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
     if (k){
       if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
       else go[1] = stands ? '<button type="button" data-hs="off">' + esc(t("away")) + "</button>" + (arr(true) || '<p class="hs-now">' + RRG.ic("check") + esc(t("stands")) + "</p>") : full || tight ? arr(true) : '<button type="button" class="primary" data-hs="use">' + esc(t("put")) + "</button>";
@@ -421,9 +463,9 @@
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
     var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-arr-pick") || f.getAttribute("data-arr") || f.getAttribute("data-hs-place") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") : "";
     if (painted !== html){
-      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : "") ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part + TPArrange.on() ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part + TPArrange.on();
+      var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : furn() ? area : "") ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part + area + TPArrange.on() ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part + area + TPArrange.on();
       painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
-      if (sh){ sh._tab = tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : ""); if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
+      if (sh){ sh._tab = tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : furn() ? area : ""); if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
         var of_ = sh._tab + part + (c ? c.getAttribute("data-hs-pick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
         sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
       if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
@@ -483,6 +525,7 @@
     var q = function(s){ return ev.target.closest && ev.target.closest(s); }, b;
     if ((b = q("[data-hs-tab]"))){ tab = b.getAttribute("data-hs-tab"); asking = said = ""; roll(wornRide()); hold(top()); paint(); return; }
     if ((b = q("[data-hs-part]"))){ part = b.getAttribute("data-hs-part"); asking = said = ""; pick.thing = ""; roll(wornRide()); paint(); return; }
+    if ((b = q("[data-hs-area]"))){ var to = b.getAttribute("data-hs-area"); if (to !== area){ area = to; asking = said = ""; pick.thing = ""; paint(); } return; }
     if ((b = q("[data-hs-place]"))){ var pl = b.getAttribute("data-hs-place"); if (pl !== spotOf(pick.wardrobe)){ hold(wornAt(pl) || inPlace(pl)[0]); asking = said = ""; paint(); } return; }
     if ((b = q("[data-hs-col]"))){ pick[tab === "garage" ? "paint" : "col"] = b.getAttribute("data-hs-col"); asking = said = ""; paint(); return; }
     if ((b = q("[data-hs-pick]"))){

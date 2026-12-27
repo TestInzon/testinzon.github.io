@@ -1,21 +1,40 @@
-"""Finn: a boathouse with its feet in the sea. A dolphin finds lunch by listening: a sonar desk, with knife and fork laid out."""
+"""Finn: a boathouse with its feet in the sea. A dolphin finds lunch by listening: a sonar desk, with knife and fork laid out.
+The desk is the one great piece here (the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage"). Oars, life ring and the crate
+of tinned fish are sold in the shop now (tools/blender/furnish/). What makes the empty room friendly belongs to the house: white boards below, a blue rail, round windows to the sea."""
 from kit import *
 def fish(m,x,y,z,s,q=0,ey=None):
     P=[(.16,0),(.1,.055),(0,.075),(-.09,.03),(-.17,.075),(-.145,0),(-.17,-.075),(-.09,-.03),(0,-.075),(.1,-.055)]; plate(m,P,.012,(x,y,z),(0,0,q),s,sub=3,vary=0)
 def make():
     W=mat('#a9d3ee','wood',.65); S=mat('#93c2e2','wood',.7); WH=mat('#fbfaf4','wood',.5,coat=.2); B=mat('#2f7fc2','wood',.5,coat=.2); F=mat('#d3ae7c','wood',.65); Y=mat('#f7c531',rough=.35,coat=.6); ROOF=mat('#e9f2f6','wood',.6)
+    LOW=mat('#f4f7f6','wood',.6)
     floor_boards(F); hw=1.62; sp=1.62; ar=arch_hole(0,hw,sp,.62); eave,ridge=3.1,4.9; top=lambda x:ridge-(ridge-eave)*abs(x)/3.55
     # boards lying down, as on a boat shed
     n=15; h=.33
     xl=lambda y:hw+.05 if y<=sp else (hw+.05)*math.sqrt(max(0,1-((y-sp)/(hw*.62+.05))**2)); xe=lambda y:3.6 if y<=eave else max(.02,(ridge+.02-y)/(ridge-eave)*3.55)
     for i in range(n):
-        y=h*i; y1=min(y+h-.012,ridge); tn=1+.09*(rng.random()*2-1)
+        y=h*i; y1=min(y+h-.010,ridge); tn=1+.09*(rng.random()*2-1)
         if y>=ridge-.05: continue
         if xl(y)<=.01: pc=[[(-xe(y),y),(xe(y),y),(xe(y1),y1),(-xe(y1),y1)]]
         else:
             ys=[y+(y1-y)*k/4 for k in range(5)]; pc=[[(-xe(y),y)]+[(-xl(v),v) for v in ys]+[(-xe(y1),y1)],[(xe(y1),y1)]+[(xl(v),v) for v in ys[::-1]]+[(xe(y),y)]]
-        for q in pc: plate(W,q,.1,(0,0,-2.62),tone=tn)
-        if y<eave-.1: [box_M(S,(3.1,h-.012,.1),Matrix.Translation((s*3.55,y+h/2,-1.05)) @ Matrix.Rotation(HP,4,'Y'),tone=tn) for s in (-1,1)]
+        # a darker strip behind every joint, so that no daylight shows between two boards
+        jt=mat('#7fb0d4','wood',.8) if i>2 else mat('#c9d3d6','wood',.8); v=y1+.005
+        if v<ridge-.1:
+            for a,b in ([(-xe(v),-xl(v)-.02),(xl(v)+.02,xe(v))] if xl(v)>.01 else [(-xe(v),xe(v))]): box(jt,b-a,.05,.088,((a+b)/2,v,-2.62),r=0,behind=True)
+            if y<eave-.1:
+                k=math.sqrt(max(0,.44*.44-(v-1.78)**2)); [box(jt,.088,.05,b-a,(s*3.55,v,-1.05-(a+b)/2),r=0,behind=True) for s in (-1,1) for a,b in ([(-1.54,-.30-k-.02),(-.30+k+.02,1.54)] if k else [(-1.54,1.54)])]
+        for q in pc: plate(LOW if i<3 else W,q,.1,(0,0,-2.62),tone=tn)
+        if y<eave-.1:
+            # the side walls, each with a round window: the boards end where the glass begins
+            wu,wv,wr=-.30,1.78,.44; cut=lambda v:math.sqrt(max(0,wr*wr-(v-wv)**2)); ys=[y+(y1-y)*k/6 for k in range(7)]
+            sides=[[(-1.55,y),(1.55,y),(1.55,y1),(-1.55,y1)]] if y1<=wv-wr or y>=wv+wr else [[(-1.55,y)]+[(wu-cut(v),v) for v in ys]+[(-1.55,y1)],[(1.55,y1)]+[(wu+cut(v),v) for v in ys[::-1]]+[(1.55,y)]]
+            for s in (-1,1):
+                for q in sides: plate(LOW if i<3 else S,q,.1,(s*3.55,0,-1.05),(0,HP,0),tone=tn)
+    # the rail where white meets blue, flat enough for a picture to hang over it, and the rings round the windows
+    for s in (-1,1):
+        box(B,1.66,.085,.03,(s*2.72,.99,-2.557),r=.012); box(B,.03,.085,3.08,(s*3.493,.99,-1.05),r=.012); box(B,1.66,.12,.03,(s*2.72,.06,-2.557),r=.012); box(B,.03,.12,3.08,(s*3.493,.06,-1.05),r=.012)
+        for t in (3.485,3.615): ring(WH,.465,.05,(s*t,1.78,-.75),(0,HP,0),u=40,v=9)
+        for k in range(8): ball(mat('#c98d3a',rough=.3,metal=.9),.02,(s*3.437,1.78+.465*math.sin(k*TAU/8+.39),-.75+.465*math.cos(k*TAU/8+.39)),u=8,v=6)
     # the arch of the boat door
     N=22; Pt=lambda k,r:(-math.cos(math.pi*k/N)*(hw+r),sp+math.sin(math.pi*k/N)*(hw*.62+r))
     for k in range(N): a,b,c,d=Pt(k,-.02),Pt(k+1,-.02),Pt(k+1,.24),Pt(k,.24); plate(WH,[a,b,c,d][::-1],.24,(0,0,-2.56),tone=1)
@@ -25,23 +44,12 @@ def make():
         for i in range(11): u=(i+.5)/11*L; plate_M(ROOF,[(-1.17,-L/22+.006),(1.17,-L/22+.006),(1.17,L/22-.006),(-1.17,L/22-.006)],.09,Matrix.Translation((s*u*math.cos(a),ridge+.06-u*math.sin(a),-1.5)) @ Matrix.Rotation(-s*a,4,'Z') @ Matrix.Rotation(HP,4,'X') @ Matrix.Rotation(HP,4,'Z'),tone=.94+.1*rng.random())
         for z in (-2.45,-.42): rod_box(B,(0,ridge-.02,z),(s*3.75,eave-.15,z),.18,.13)
     sun_tight(ROOF,ridge,eave); rod_box(B,(-3.5,3.12,-2.42),(3.5,3.12,-2.42),.16,.16)
-    # a ring to jump through hangs in the door, over the water; the slipway goes down into it
+    # the slipway goes down into it
     for i in range(18): box(mat('#c9a06c','old',.7),2.55,.08,.36,(0,-.0-.05*i,-2.8-.39*i),(.13,0,0),r=.014,vary=.16)
     for s in (-1,1):
         for z,d in ((-3.5,0),(-6.3,-.4)): rod(WH,(s*1.5,-2,z),(s*1.5,.75+d,z),.1,12); lathe(B,[(.105,.0),(.108,.02),(.108,.16),(.105,.18)],(s*1.5,.45+d,z),seg=14); ball(WH,.115,(s*1.5,.77+d,z),(1,.55,1),u=12,v=7)
         tube(mat('#f0e0bd','thatch',.95),[(s*1.5,.6,-3.5),(s*1.5,.1,-4.9),(s*1.5,.2,-6.3)],.035,7,5)
     medals(-2.62,2.72,-2.55,mat('#c9975c','wood',.6),5,1.4)
-    # left: oars, a ring, and a crate of tinned fish
-    O=mat('#d9ab6c','wood',.55)
-    group('x-oars')   # loose: can be left out (sold as a furnishing)
-    for s,c in ((1,'#f7c531'),(-1,'#2f7fc2')): rod(O,(-2.62-s*.38,.62,-2.46),(-2.62+s*.27,2.0,-2.46+.02*s),.028,8); ball(mat(c,rough=.4,coat=.4),1,(-2.62+s*.34,2.16,-2.46+.02*s),(.10,.27,.025),(0,0,-s*.44),u=16,v=10)
-    group('room')
-    ring(mat('#e8414f',None,.55),.3,.085,(-2.62,1.35,-2.36),u=34,v=10); [ring(mat('#ffffff',None,.55),.3,.088,(-2.62,1.35,-2.36),(0,0,q),u=7,v=10,arc=.7) for q in (.44,.44+HP,.44+math.pi,.44-HP)]
-    group('x-tins')   # loose: can be left out (sold as a furnishing)
-    CR=mat('#c79a63','wood',.7); cx,cz=-2.95,-1.7; [box(CR,.74,.17,.05,(cx,.1+.2*k,cz+.31),r=.012) for k in range(3)]; [box(CR,.05,.17,.6,(cx+.35,.1+.2*k,cz),r=.012) for k in range(3)]; [box(mat('#a67c4a','wood',.7),.09,.6,.07,(cx+a_*.33,.3,cz+.32),r=.012) for a_ in (-1,1)]; box(CR,.7,.05,.56,(cx,.5,cz),r=.01)
-    tins=('#ee5f52','#f7c531','#35b5a5')
-    for i,(a_,b_) in enumerate(((-.2,0),(.02,0),(.24,0),(-.09,1),(.13,1))): c=mat(tins[i%3],rough=.35,coat=.5); st=mat('#d5dae1',rough=.25,metal=.95); y=.525+.17*b_; lathe(st,[(0,.0),(.105,0),(.11,.01),(.11,.02)],(cx+a_,y,cz+.12),seg=20); lathe(c,[(.107,.02),(.107,.14)],(cx+a_,y,cz+.12),seg=20); lathe(st,[(.11,.14),(.11,.155),(.1,.16),(0,.152)],(cx+a_,y,cz+.12),seg=20); fish(mat('#fffaf0',None,.5),cx+a_,y+.08,cz+.12+.108,.42)
-    group('room')
     # THE SONAR DESK: a round green screen that has found lunch, headphones, and a table laid
     M_=mat('#33536f',rough=.4,coat=.35); M2=mat('#e6ecef',rough=.35,coat=.4); dx,dz=2.55,-2.28
     # the screen stands upright, and what is drawn on it lies in front of the glass, one thin layer after another: glass, sweep, rings and lines, fish.
@@ -61,11 +69,5 @@ def make():
     st=mat('#dfe5ea',rough=.18,metal=.95); X,Z_=3.02,-2.12; lathe(mat('#ffffff',rough=.2,coat=.8),[(0,.006),(.09,.004),(.155,.03),(.16,.036),(.09,.016),(0,.018)],(X,.985,Z_),seg=28); lathe(mat('#2f7fc2',rough=.3,coat=.6),[(.128,.031),(.14,.034)],(X,.985,Z_),seg=28)
     lathe(mat('#ffd633',rough=.5),[(0,-.045),(.04,-.03),(.055,0),(0,0)],(X,1.05,Z_),(.5,0,0),seg=16); rod(st,(X+.21,.995,Z_+.1),(X+.21,.995,Z_-.12),.010,5); [rod(st,(X-.2+.016*q,.995,Z_+.03),(X-.2+.016*q,.995,Z_-.035),.0045,4) for q in (-1,0,1)]; rod(st,(X-.2,.995,Z_+.14),(X-.2,.995,Z_+.03),.009,5)
     lantern((-1.35,3.15,-1.5),'#2f7fc2',1.0); lantern((1.8,2.95,-1.2),'#2f7fc2',1.0)
-    [ball(mat('#ffd9c7',rough=.4,coat=.3),.055,(3.05+math.sin(i*.34)*.14,.05+math.cos(i*.34)*.11,.75),(.72,2.0,.7),(0,0,-i*.34),u=10,v=7) for i in range(-3,4)]
     turntable(mat('#eef4f7','wood',.5),mat('#2f7fc2','wood',.45),mat('#f7c531',None,.5),True); rug_round('#2f7fc2','#fffaf0','#f7c531')
-    group('far'); Yy=seaview('#1a78c2',-.95,-8,1.45,rough=.4); hills('#4f9f70',-72,Yy(-72)+.4,1.4,2,4,150,haze=.15)
-    # the hoop out at sea, and a ball for the nose
-    z=-15; y=Yy(z); [rod(WH,(q,y-1,z),(q,y+3.9,z),.09,9) for q in (-1.55,1.15)]; rod(WH,(-1.7,y+3.9,z),(1.3,y+3.9,z),.08,9); ring(Y,.78,.1,(-.2,y+2.75,z),u=36,v=9); [ring(mat('#ee5f52',None,.5),.78,.104,(-.2,y+2.75,z),(0,0,q),u=6,v=9,arc=.52) for q in [k*TAU/6 for k in range(6)]]; rod(WH,(-.2,y+3.5,z),(-.2,y+3.9,z),.03,6)
-    for k in range(6): lathe(mat(('#ffffff','#ee5f52','#f7c531')[k%3],None,.4),[(.42*math.sin(t),-.42*math.cos(t)) for t in [i/8*math.pi for i in range(9)]],(2.1,Yy(-13)+.3,-13),(.3,k*TAU/6,.4),seg=4,arc=TAU/6)
-    puff(-4,2.2,-78,3.2); puff(6,5,-79,4); puff(-14,13,-78,4); puff(17,14,-78,5)
-    return dict(floor='#d3ae7c',sky=('#5fb4ee','#cfeafa'),lamps=[(-1.35,3.10,-1.4,11,'#ffe3ae'),(1.8,2.9,-1.1,11,'#ffe3ae'),(2.42,1.66,-1.75,2.5,'#7dffb8')],sun=3.3,air=1.1,pivot=dict(sweep=(2.42,1.66,-2.28-.35+.125+.012)),move=dict(sweep=dict(turn=-.9)))
+    return dict(wide=True,floor='#d3ae7c',sky=('#5fb4ee','#cfeafa'),lamps=[(-1.35,3.10,-1.4,11,'#ffe3ae'),(1.8,2.9,-1.1,11,'#ffe3ae'),(2.42,1.66,-1.75,2.5,'#7dffb8')],sun=3.3,air=1.1,pivot=dict(sweep=(2.42,1.66,-2.28-.35+.125+.012)),move=dict(sweep=dict(turn=-.9)))

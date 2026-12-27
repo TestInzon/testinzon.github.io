@@ -61,7 +61,13 @@
      for their garage"). Seven places, one thing to a place; what is bought comes along into every character's garage.
      The shapes: furnish3d.js. house/home keeps what stands where: { rug: "cloud" } */
   var THINGS = { beanbag: ["seat", 80], bath: ["seat", 160], alarm: ["corner", 160], lighthouse: ["corner", 160], cloud: ["rug", 80], wave: ["rug", 40], australia: ["wall", 80], singer: ["wall", 80], biscuit: ["wall", 40], rainbow: ["wall", 40],
-    goldfish: ["table", 40], fruit: ["table", 40], finder: ["table", 80], books: ["table", 40], star: ["lamp", 160], doves: ["lamp", 80], lights: ["door", 40], flags: ["door", 40] };
+    goldfish: ["table", 40], fruit: ["table", 40], finder: ["table", 80], books: ["table", 40], star: ["lamp", 160], doves: ["lamp", 80], lights: ["door", 40], flags: ["door", 40],
+    /* What stood in the characters' own garages (the owner, 26 Dec 2026: "remove more of the existing furnishings from the rooms to encourage customisation and move those
+       removed furnishings to the shop"). Everybody can buy them, for any garage. Small ones cost little, so that a new player has the first one within days */
+    armchair: ["seat", 160], salonstool: ["seat", 40], cornerstool: ["seat", 40], oldclock: ["corner", 160], divinghelmet: ["corner", 160], barrow: ["corner", 160], tanks: ["corner", 80], cap: ["corner", 80], plant: ["corner", 40],
+    cake: ["table", 80], popcorn: ["table", 40], tins: ["table", 40], gumleaves: ["table", 40], mushrooms: ["table", 40], nest: ["table", 40], cones: ["table", 40], weights: ["table", 40],
+    clocks: ["wall", 80], porthole: ["wall", 80], mask: ["wall", 80], belt: ["wall", 80], goldkey: ["wall", 80], signs: ["wall", 40], gloves: ["wall", 40], ringbell: ["wall", 40], oars: ["wall", 40], lifering: ["wall", 40], flippers: ["wall", 40], jars: ["wall", 40], hardhats: ["wall", 40], bikehelmet: ["wall", 40],
+    mirrorball: ["lamp", 160] };
   /* What another thing has taken the place of (the owner, 26 Dec 2026). Whoever bought the old one owns the new one, and it stands where the old one stood:
      nothing in an account is written anew, the old name is only read as the new one, here and in a friend's garage. */
   var ONCE = { lighthouse: "lampstand" };

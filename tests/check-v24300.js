@@ -27,7 +27,8 @@ const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "ko
     check(id + ": whole, and no more than a phone draws easily (" + faces + " faces, " + out + " round it)", whole && faces < 62000 && out > 9000 && out < 41000);
     check(id + ": nothing stands where the plate turns" + (close.length ? " (" + close[0] + ")" : ""), !close.length); check(id + ": nothing stands where the character stands", !near);
     gate.push(-3.6, 3.6); gate.sort((x, y) => x - y); let wide = 0; for (let i = 1; i < gate.length; i++) if (gate[i - 1] < 1.2 && gate[i] > -1.2) wide = Math.max(wide, gate[i] - gate[i - 1]); check(id + ": a car fits through the door (" + wide.toFixed(2) + " m)", wide > (id === "turtle" ? 2.8 : 2));
-    const P0 = Object.keys(h.pieces); check(id + ": a loose piece can be left out, and has its own shade", P0.length > 0 && P0.every(p => /^[a-z]+$/.test(p) && h.pieces[p].children.length) && !(await home(id, { lite: true, without: [P0[0]] })).pieces[P0[0]].visible);
+    // the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage": what stood there besides is sold in the shop
+    check(id + ": nothing loose stands in the room any more, and one can look all the way round it", Object.keys(h.pieces).length === 0 && h.wide === true);
     const shelf = async n => { let c = 0; (await home(id, { lite: true, badges: n })).group.traverse(m => { if (/^m-\d$/.test(m.name) && m.visible) c++; }); return c; }; check(id + ": as many badges on the shelf as somebody has, five at most", await shelf(0) === 0 && await shelf(2) === 2 && await shelf(9) === 5);
     const at = [], look = () => { const o = []; h.group.traverse(m => o.push(m.position.toArray().concat(m.rotation.x, m.rotation.y, m.rotation.z))); return JSON.stringify(o); }; for (const t of [0, .4, .8, 1.3]){ h.live(t); at.push(look()); } check(id + ": one thing in the home is alive", new Set(at).size > 2);
   }

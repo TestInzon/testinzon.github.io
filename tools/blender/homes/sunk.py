@@ -38,6 +38,9 @@ ANY=(-99,99); RIGHT=[('','room',(-1,1),(0,.2),ANY,'the edge of the garage door b
  ('platypus','room',(-3.3,-3.1),(1.1,1.4),ANY,'the side window of the helmet, seen from its edge'),('cockatoo','room',(-2.8,-2.5),(1.8,2),ANY,'the handles of the scissors in their screw'),
  ('kookaburra','room',(2.6,2.9),(1.5,1.8),ANY,'rings around the microphone: their inner half'),('kookaburra','x-popcorn',ANY,ANY,ANY,'the stripe at the back of the tub'),
  ('kangaroo','x-weights',ANY,ANY,ANY,'a bar through its discs'),('kangaroo','x-stool',ANY,ANY,ANY,'cloth on the legs')]
+# pieces that lie in something on purpose, told by their size (thin, wide): the dark strip in the joint of two boards (kit.boards), and the knots of canes that stand side by side
+SHAPES=[('',(.049,.051),(.087,.089)),('turtle',(.027,.036),(.13,.2))]
+def meant(home,g,s): return g=='room' and any(h in ('',home) and t[0]<=s[0]<=t[1] and w[0]<=s[1]<=w[1] for h,t,w in SHAPES)
 def right(home,g,p): return any(h in ('',home) and q in ('',g) and all(a<=v<=b for v,(a,b) in zip(p,(x,y,z))) for h,q,x,y,z,_ in RIGHT)
 bad_all=0; ARG=[a for a in ARG if a[0]!='-']
 for home in ARG:
@@ -86,7 +89,7 @@ for home in ARG:
                     for b_ in q0: z_=B.setdefault(b_,[0,0]); z_[0]+=hid-h0; z_[1]+=vis-v0
             cut=[b_ for b_,(h_,v_) in B.items() if h_>=3 and h_>.9*(h_+v_)]   # a whole stretch of it is under
             if cut and hid/(hid+vis)>.16: rows.append((hid/(hid+vis),hid+vis,g,None if a is None else round(math.degrees(a)),[round(x,2) for x in (C.inverted() @ Vector(c))],[round(float(x),3) for x in s]))
-    rows=[r for r in rows if not right(home,r[2],r[4])]; rows.sort(key=lambda r:-r[0]*r[1]); bad_all+=len(rows); print('SUNK' if rows else 'fine',home,len(rows),'of',len(P),flush=True); [print('  %3d%% of %4d %s turn %s at %s size %s'%(100*r[0],*r[1:])) for r in rows[:40]]
+    rows=[r for r in rows if not right(home,r[2],r[4]) and not meant(home,r[2],r[5])]; rows.sort(key=lambda r:-r[0]*r[1]); bad_all+=len(rows); print('SUNK' if rows else 'fine',home,len(rows),'of',len(P),flush=True); [print('  %3d%% of %4d %s turn %s at %s size %s'%(100*r[0],*r[1:])) for r in rows[:40]]
 if not bad_all:      # tests/check-sunk.js reads it: a room changed after its last good look fails there
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'sunk.json'); J=json.load(open(p)) if os.path.exists(p) else {}
     h=lambda f:hashlib.sha256(open(os.path.join(os.path.dirname(p),f),'rb').read()).hexdigest()[:16]

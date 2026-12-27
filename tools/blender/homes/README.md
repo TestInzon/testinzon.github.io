@@ -9,12 +9,12 @@ room's light into one picture and writes the files for `homes3d/`.
     python make.py koala look 640 640 car   # 15 seconds, to look at (car, ride or close)
     python sunk.py koala                    # must say fine: no thin drawing (a clock's hands, a radar's lines) sinks into what it lies on
     python near.py koala 2.4 1.7 -2.5 1.2   # one corner enlarged: x y z and how wide
-    python make.py koala bake 2048 20       # 3 minutes: out/koala.webp, koala-view.webp, koala.room, koala.room.gz
+    python make.py koala bake 2048 20       # 3 minutes: out/koala.webp, koala.room, koala.room.gz
     python refill.py koala                  # the picture again, clean along every edge
     python slim.py out/koala.room           # a sixth smaller
     python fold.py koala                    # must say 0 or close to it: faces painted over each other show as streaks
 
-Then copy the four files to `homes3d/`, raise `version` in `homes3d.js`, make the pictures in `assets/house/` anew, and run
+Then copy the three files to `homes3d/`, raise `version` in `homes3d.js`, make the pictures in `assets/house/` anew, and run
 `node tests/check-v24300.js`.
 
 What lies round a home, right to every edge of every window, is a second file, painted on its own:
@@ -27,19 +27,23 @@ What lies round a home, right to every edge of every window, is a second file, p
 
 Rules: x to the right, y up, z towards whoever looks in; the back wall stands at z = -2.62 and `deeper()` moves it and what is
 beside it .35 further back. The plate (2 m round, at 1.12, -.35) and the character (-1.5, .95) need their place free, and the door a
-way out more than 2 m wide (cars are 1.9 to 2.05 m across, Lumi's canoes 2.65). The eye goes to the right of the door, above the vehicle: the joke of the home belongs there. A thing in a group named `x-<name>` is loose: the room is painted without it, and the game can
-leave it out. `behind=2` keeps a wall whole behind what stands before it. `pivot` and `move` in
+way out more than 2 m wide (cars are 1.9 to 2.05 m across, Lumi's canoes 2.65). The eye goes to the right of the door, above the vehicle: its one great piece stands there. `behind=2` keeps a wall whole behind what stands before it. `pivot` and `move` in
 what `make()` returns are for the one thing that moves (spin, turn, sway, ring, giggle, hop, steam).
 
-| Home | The animal | How a person would do it |
+**One great piece a home** (the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage"). Everything
+else is sold in the shop (`../furnish/from_homes.py`). What keeps an empty room friendly belongs to the house: panels and rails
+(`skirting`), round windows (`win` in `birdhouse`), lamps. Nothing on a wall stands out more than 3 cm, or no picture can hang there.
+A room is looked at from everywhere (`around()` in `bake.py`), so a lamp's cord must end below the roof.
+
+| Home | The animal | Its one great piece |
 |---|---|---|
-| Koda | sleeps twenty hours | a hammock, and alarm clocks nobody hears |
-| Sunny | proud of the crest | a hair salon in a nesting box |
-| Kiki | laughs all day | a comedy stage in a nesting box |
-| Maggie | loves what shines | a museum with a spoon as its great work, and the helmet people wear when magpies swoop |
-| Paddy | dives | the full scuba kit, and a helmet of the good old days |
-| Lumi | lives very long | tea is always on, and a cake for all the candles |
-| Finn | finds lunch by sonar | a sonar desk with a table laid |
-| Wommy | digs all night | a building site with a plan for three garages |
-| Roo | boxes | gloves, a bag, a bell and the belt |
+| Koda | sleeps twenty hours | the hammock in the tree house |
+| Sunny | proud of the crest | the mirror table, in a nesting box |
+| Kiki | laughs all day | the comedy stage, with red curtains |
+| Maggie | loves what shines | the silver spoon, hung like an old master |
+| Paddy | dives | the diving suit, on a board of its own |
+| Lumi | lives very long | the teapot, and tea is always on |
+| Finn | finds lunch by sonar | the sonar desk with a table laid |
+| Wommy | digs all night | the plan for three garages |
+| Roo | boxes | the punch bag |
 | Wally | | waits for his new character sheet; he keeps his room in `garages3d.js` |

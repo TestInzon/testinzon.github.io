@@ -35,6 +35,8 @@ export const ALLOW = [
   { a: ARM, b: "^(head|jaw|ear)$", deep: .15, why: "a hand at the cheek or before the eyes" },
   /* sitting and riding */
   { s: "home", a: "^(trunk|leg|tail|foot)$", b: "^(beanbag|bath)$", deep: .36, why: "one sinks into a beanbag, and into the foam of a bath" },
+  { s: "home", a: "^(trunk|leg|tail|foot|head|hand[LR]|forearm[LR])$", b: "^armchair$", deep: .20, why: "an armchair's cushion, back and arms give way, less than a beanbag" },
+  { s: "home", a: "^(trunk|leg|tail|foot)$", b: "^(salonstool|cornerstool)$", deep: .125, why: "one sinks into the padded seat of a stool, and legs hang down over its edge" },
   { s: "home", a: ARM, b: "^(beanbag|bath)$", deep: .34, why: "arms lie in the beanbag, or in the foam" },
   { s: "home", a: "^(trunk|leg|tail|foot)$", b: "^vehicle (motorbike|glider)$", deep: .26, why: "a saddle and a harness give way" },
   { s: "home", a: "^foot$", b: "^vehicle (skateboard|hoverboard)$", deep: .055, why: "soles press into the rubber of the deck when a trick lands" },

@@ -1,7 +1,7 @@
 /* homes3d.js : the ten homes, built in Blender (tools/blender/homes/). One home is three small files in homes3d/: its shapes,
    one picture with the room's own light painted in, and what lies round it (yard). Only the home that shows is fetched. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=4'; // raise this number whenever a file in homes3d/ changes
+const BASE = new URL('./homes3d/', import.meta.url).href, version = '?v=5'; // raise this number whenever a file in homes3d/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
 /* the floor lies whole: where the back wall was moved further back a board was missing, and from above one looked through (seen while arranging, 26 Dec 2026).
    The gap gets the board before it once more. A home painted without a gap (floor_boards in kit.py) is left as it is */

@@ -281,6 +281,12 @@ def gumtree(x,y,z,h,seed=1,leafcol='#7c9c62',bark='#d9cdbb',leaves=60,near=False
         a=i/5*TAU+r.random(); e=top+Vector((math.cos(a)*h*.27,h*(.12+.22*r.random()),math.sin(a)*h*.2)); s0=top-Vector((lean*.3,h*.2*r.random(),0)); tube(b,[s0,(s0+e)/2+Vector((0,-.02*h,0)),e],lambda t:.018*h*s*(1-.6*t),5,3)
         for j in range(3): c=e+Vector(((r.random()-.5)*h*.25,(r.random()-.2)*h*.14,(r.random()-.5)*h*.2)); (tuft(lf,c,h*.12,leaves//3,h*.055,h*.016,(1.25,.7,1),up=-.5) if near else ball(lf,h*.115,c,(1.3,.72,1),u=12,v=8,vary=.25))
 # ---- walls made of standing boards, with any top line and any opening ----
+def skirting(m,h,line=None,x=1.8,z=-2.57,side=3.47,d=.03,z1=.5):
+    """along the foot of the walls, with a rail on top of it if there is a stuff for one: flat enough for a picture to hang over it"""
+    w=side+.02-x
+    for s in (-1,1):
+        box(m,w,h,d,(s*(x+w/2),h/2,z+d/2-.002),r=.006); box(m,d,h,z1-z-.01,(s*(side-d/2+.002),h/2,(z1+z)/2),r=.006)
+        if line: box(line,w,.05,d+.012,(s*(x+w/2),h+.02,z+d/2),r=.012); box(line,d+.012,.05,z1-z-.01,(s*(side-d/2),h+.02,(z1+z)/2),r=.012)
 def boards(m,x0,x1,z,top,hole=lambda x:None,w=.34,d=.1,gap=.012,low=0,n=6,vary=.1,M=None,behind=False,**k):
     """top(x): how high; hole(x): (from, to) or None. M turns the wall (a side wall)."""
     N=max(1,round((x1-x0)/w)); ww=(x1-x0)/N
@@ -294,10 +300,10 @@ def boards(m,x0,x1,z,top,hole=lambda x:None,w=.34,d=.1,gap=.012,low=0,n=6,vary=.
                 if side==0:
                     if any(y>low+.02 for _,y in pt): pcs.append([(x,low) for x in xs]+[(x,max(low+.001,y)) for x,y in pt[::-1]])
                 else: pcs.append(pt+[(x,top(x)) for x in xs[::-1]])
-        if i and gap>.004:   # a dark strip behind the joint, so that no daylight shows through
+        if i and gap>.004:   # a dark strip within the joint, so that no daylight shows through, from neither side
             h=hole(a-gap/2); t=top(a)-.03
             for y0,y1 in ([(low,t)] if not h else [(low,h[0]-.03),(h[1]+.03,t)]):
-                if y1-y0>.05: box_M(m,(.05,y1-y0,.02),(M or Matrix()) @ Matrix.Translation((a-gap/2,(y1+y0)/2,z-d/2-.005)),r=0,tone=.42,behind=True)
+                if y1-y0>.05: box_M(m,(.05,y1-y0,d*.88),(M or Matrix()) @ Matrix.Translation((a-gap/2,(y1+y0)/2,z)),r=0,tone=.42,behind=True)
         for s in pcs: plate_M(m,s,d,(M or Matrix()) @ Matrix.Translation((0,0,z)),tone=tn,behind=behind)
 def plate_M(m,s,d,M,**k):
     bm=bmesh.new(); F=[bm.verts.new((*p,d/2)) for p in s]; B=[bm.verts.new((*p,-d/2)) for p in s]
@@ -312,11 +318,14 @@ SIDE=lambda s:T((s*3.52,0,0),(0,s*HP,0))      # a wall's x runs along the room's
 def sun_tight(m,ridge,eave):   # one sheet over the roof boards, so that no thin streaks of sun fall on the wall
     a=math.atan2(ridge-eave,3.55); L=math.hypot(ridge-eave,3.55)+.3
     for s in (-1,1): plate_M(m,[(-1.6,-L/2),(1.12,-L/2),(1.12,L/2),(-1.6,L/2)],.02,Matrix.Translation((s*L/2*math.cos(a),ridge+.13-L/2*math.sin(a),-1.5)) @ Matrix.Rotation(-s*a,4,'Z') @ Matrix.Rotation(HP,4,'X') @ Matrix.Rotation(HP,4,'Z'))
-def birdhouse(wall,side,roof,trim,rim,cx=-.05,cy=1.30,r=1.62,eave=2.75,ridge=5.05,floor=None):
+def birdhouse(wall,side,roof,trim,rim,cx=-.05,cy=1.30,r=1.62,eave=2.75,ridge=5.05,floor=None,win=None):
     """the inside of a nesting box: boards, a steep roof, and the round hole with its perch"""
     top=lambda x:ridge-(ridge-eave)*abs(x)/3.55; hole=round_hole(cx,cy,r)
     boards(wall,-3.55,3.55,-2.62,top,hole)
-    for s in (-1,1): side_wall(side,s,eave)
+    for s in (-1,1):
+        side_wall(side,s,eave,hole=round_hole(*win) if win else (lambda x:None))
+        if win:   # a round window in each side wall: its middle (depth, height) and how large
+            for t in (3.455,3.585): ring(rim,win[2]+.02,.05,(s*t,win[1],win[0]),(0,HP,0),u=40,v=9)
     a=math.atan2(ridge-eave,3.55); L=math.hypot(ridge-eave,3.55)+.35
     for s in (-1,1):
         n=11

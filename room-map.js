@@ -18,7 +18,7 @@ export const WALLS = [{ q: HP, min: -2.8, max: 2 }, { q: 0, min: -3.6, max: 3.6 
 export const KEEP = { a: { at: [1.12, -.35], r: [175, 214, 212, 203, 188, 159, 133, 196, 192, 166] }, b: { at: [.2, .35], r: [143, 153, 163, 166, 182, 182, 146, 134, 179, 196, 188, 96, 36] }, plate: 2.02, way: [-1.35, 1.95, 2.3], front: 2.75, left: -3.6, right: 3.6, stand: [-1.15, 1.5], before: .62 };
 export const REACH = { dolphin: [48, 49, 64, 72, 73, 100, 104, 107, 105, 93, 75, 0], cockatoo: [55, 71, 74, 82, 92, 89, 79, 69, 74, 73, 30, 0], kookaburra: [91, 106, 128, 125, 123, 119, 123, 125, 101, 44, 2, 0], wallaby: [77, 77, 80, 80, 75, 83, 84, 78, 77, 69, 43, 0], wombat: [85, 77, 95, 97, 92, 86, 92, 90, 67, 77, 57, 0], koala: [57, 74, 94, 95, 108, 110, 106, 103, 98, 97, 47, 0], kangaroo: [96, 95, 94, 94, 93, 77, 79, 72, 71, 64, 63, 0], turtle: [52, 72, 87, 94, 89, 81, 84, 88, 72, 75, 57, 0], platypus: [110, 110, 108, 126, 111, 86, 88, 93, 79, 72, 22, 0], magpie: [99, 128, 158, 164, 165, 164, 158, 166, 155, 117, 32, 0] };
 /* the one piece each home is known by: nothing hangs or stands before it. Left, right, low, high, and how far it reaches into the room */
-export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [2.3, 3.55, .9, 2.75, -2.3], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.6, 3.35, 0, 2.6, -2.1] };
+export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [1.85, 3.4, .45, 2.85, -2.25], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.85, 3.45, 0, 2.85, -1.95] };
 /* every point of a mesh's faces, closer together than the grid is fine */
 function points(mesh, M, put) {
   const P = mesh.geometry.attributes.position, I = mesh.geometry.index, n = I ? I.count : P.count, W = new Float64Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); W[i * 3] = v.x; W[i * 3 + 1] = v.y; W[i * 3 + 2] = v.z; }
@@ -40,7 +40,8 @@ export function map(room, id) {
   const N = NX * NZ, lo = new Uint32Array(N), hi = new Uint32Array(N), kl = new Uint32Array(N), kh = new Uint32Array(N), ground = new Uint8Array(N), roof = new Float32Array(N).fill(9), front = [0, 1, 2].map(() => new Float32Array(NZ > NX ? NZ * TOP * 2 : NX * TOP * 2).fill(-9)), g = room.group; g.updateMatrixWorld(true);
   const bit = (L, H, i, y) => { const k = Math.floor(y / STEP); if (k < 0 || k >= TOP) return; if (k < 32) L[i] |= 1 << k; else H[i] |= 1 << (k - 32); };
   const put = (x, y, z, flat) => { const i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); if (i < 0 || j < 0 || i >= NX || j >= NZ) return; const c = j * NX + i;
-    if (y < .04) { if (flat && y > -.05) ground[c] = 1; return; } bit(lo, hi, c, y); if (y > 3.3 && y < roof[c]) roof[c] = y;
+    if (y < .04) { if (flat && y > -.05) { if (y > .03) ground[c] = 2; else if (!ground[c]) ground[c] = 1; } return; }      // 2: a sill or a step, too low to be in the way of feet, and nothing stands on it
+    bit(lo, hi, c, y); if (y > 3.3 && y < roof[c]) roof[c] = y;
     const r = Math.floor(y / CELL); if (r < TOP * 2) { if (x < -2.9 && x > front[0][j * TOP * 2 + r]) front[0][j * TOP * 2 + r] = x; if (z < -2.35 && z > front[1][i * TOP * 2 + r]) front[1][i * TOP * 2 + r] = z; if (x > 2.9 && -x > front[2][j * TOP * 2 + r]) front[2][j * TOP * 2 + r] = -x; } };
   const loose = Object.values(room.pieces || {}), inside = (o, p) => { for (let q = o; q; q = q.parent) if (q === p) return true; return false; };
   g.traverse(m => { if (!m.isMesh || !m.material || m.material.transparent || m.geometry.parameters || !m.geometry.attributes.position || inside(m, room.plate) || inside(m, room.rug) || loose.some(p => inside(m, p)) || !seen(m, g) && !/^m-/.test(m.name)) return;
@@ -58,7 +59,7 @@ export function map(room, id) {
   function free(kind, P, s, at, B) {
     const C = Math.cos(at.q) * s, S = Math.sin(at.q) * s, L = P.P, rug = kind === 'rug', floor = rug || kind === 'floor';
     for (let i = 0; i < L.length; i += 3) { const x = at.x + L[i] * C + L[i + 2] * S, z = at.z - L[i] * S + L[i + 2] * C, y = at.y + L[i + 1] * s, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) return false; const c = b * NX + a;
-      if ((floor || kind === 'lamp') && (z > KEEP.front || x < KEEP.left || x > KEEP.right) || floor && L[i + 1] * s < .06 && !ground[c]) return false; if (rug) { if (B.rug[c] || lo[c] & 7 || plate(c)) return false; continue; }
+      if ((floor || kind === 'lamp') && (z > KEEP.front || x < KEEP.left || x > KEEP.right) || floor && L[i + 1] * s < .06 && ground[c] !== 1) return false; if (rug) { if (B.rug[c] || lo[c] & 7 || plate(c)) return false; continue; }
       const k = Math.floor(Math.max(y, .001) / STEP), own = i < P.soft; if (k >= TOP) continue; if (k < 32 ? (lo[c] | (own ? kl[c] : 0) | B.lo[c]) & 1 << k : (hi[c] | (own ? kh[c] : 0) | B.hi[c]) & 1 << (k - 32)) return false; }
     return true;
   }

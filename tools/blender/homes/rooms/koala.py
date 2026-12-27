@@ -1,12 +1,6 @@
-"""Koda: a tree house high in a gum tree. Koalas sleep twenty hours a day: a hammock, and a row of alarm clocks nobody hears."""
+"""Koda: a tree house high in a gum tree. Koalas sleep twenty hours a day: a hammock.
+One great piece stays (the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage"); the rest is sold in the shop: tools/blender/furnish/from_homes.py"""
 from kit import *
-def clock(x,y,z,col,h,mi,s=1,q=0):
-    m=mat(col,rough=.3,coat=.7); st=mat('#d9dde2',rough=.25,metal=.9); wh=mat('#fffaf0',rough=.5); bk=mat('#2a2f38',rough=.5); M=lambda a,b,c:(x+(a*math.cos(q)+c*math.sin(q))*s,y+b*s,z+(c*math.cos(q)-a*math.sin(q))*s)
-    cyl(m,.15*s,.15*s,.1*s,M(0,.19,0),(HP,0,0) if not q else (HP,0,-q),seg=22,bev=.02); cyl(wh,.122*s,.122*s,.01,M(0,.19,.052),(HP,0,0),seg=20)
-    for a in (-1,1): ball(st,.062*s,M(a*.1,.35,0),(1,.8,1),(0,0,-a*.6),u=12,v=8,cut=0); rod(m,M(a*.09,.08,0),M(a*.14,0,.01),.016*s,5)
-    ring(st,.05*s,.011*s,M(0,.41,0),u=12,v=5,arc=math.pi); rod(st,M(0,.35,0),M(0,.4,0),.012*s,5)
-    for a,l,w in ((h/12*TAU+mi/720*TAU,.06,.012),(mi/60*TAU,.095,.008)): rod(bk,M(0,.19,.062),M(math.sin(a)*l,.19+math.cos(a)*l,.062),w*s,4)
-    ball(bk,.012*s,M(0,.19,.066),u=8,v=6)
 def make():
     wood=mat('#b9834f','wood',.7); dark=mat('#7d5433','old',.8); pale=mat('#d6a870','wood',.7); bark=mat('#cfc1ad','gum',.85); lf=mat('#7fa66a',None,.55); lf2=mat('#94b57c',None,.55); lf3=mat('#5f8a58',None,.6); rope=mat('#d9bf8f','thatch',.95); stem=mat('#8a6a4a',None,.8)
     floor_boards(wood,x=4.6,z0=-2.75,z1=4.4)
@@ -40,34 +34,12 @@ def make():
     def over(u,s):   # a blanket that lies in it and hangs over the front
         u=.42+.42*u; x,y,z=P(u,.18+.82*min(1,s/.6)); d=max(0,s-.6)/.4; return (x+.012*math.sin(d*7+u*9),y+.035-.25*d+.012*math.sin(u*60)*d,z+.05*min(1,s/.6)+.05*math.sin(math.pi*min(1,d))+.012*math.cos(u*70)*d)
     sheet(bl,over,20,16,uvs=(.9,1.2)); [rod(mat('#fff2d8','knit',.95),over((i+.5)/13,1),(Vector(over((i+.5)/13,1))-Vector((0,.08,0)))[:],.012,4) for i in range(13)]
-    # the alarm clocks, each with its own idea of the time, on a plank along the rail
-    sh=mat('#a06c3f','wood',.65); box(sh,1.86,.055,.34,(1.61,1.2,-2.5),r=.015)
-    group('clock'); clock(0,0,0,'#e8574d',7,0,.95); group('room')
-    for x,c,h,mi in ((1.38,'#f2b632',7,30),(1.74,'#3f9fe6',8,15),(2.16,'#9279d2',10,40)): clock(x,1.225,-2.44,c,h,mi,.95)
-    # snacks for the short time awake: gum leaves in jars
-    for x in (-2.72,-2.04): box(sh,.05,.16,.2,(x,1.89,-2.3),r=.01)
-    box(sh,.92,.055,.3,(-2.38,1.98,-2.24),r=.015); gl=mat('#cfe5e0',None,.12)
-    group('x-jars')   # loose: can be left out (sold as a furnishing)
-    for i,x in enumerate((-2.66,-2.38,-2.1)): cyl(gl,.105,.105,.26,(x,2.14,-2.22),seg=18,bev=.03); cyl(mat('#c98a4f','wood',.6),.09,.09,.05,(x,2.29,-2.22),seg=14); cyl(mat(('#5f8a58','#94b57c','#7fa66a')[i],None,.6),.108,.108,.15,(x,2.10,-2.22),seg=18,bev=.02)
-    group('room')
-    # a bucket of gum leaves for a midnight snack, and slippers
-    group('x-bucket')   # loose: can be left out (sold as a furnishing)
-    cyl(mat('#d9dde2',rough=.35,metal=.8),.2,.27,.42,(-2.95,.21,-1.5),seg=20); tuft(lf2,(-2.95,.52,-1.5),.26,46,.27,.07,(1,.8,1),up=.5)
-    group('room')
     # leaves: overhead, and hanging into the picture
     r=random.Random(4)
     for x,y,z,s in ((-3.3,4.5,-1.6,.95),(-2.2,4.75,-1.2,.85),(-1.1,4.9,-1.3,.8),(.1,4.75,-1.4,.85),(1.2,4.75,-1.4,.9),(2.3,4.4,-1.6,.95),(3.3,4.6,-1.5,1.0),(3.4,3.6,-1.3,.55),(-3.5,3.7,-1.3,.6)): tuft(r.choice((lf,lf2,lf3)),(x,y,z),s,70,.44,.10,(1.15,.62,.8),up=-.6)
     for i in range(20):
         x=-3.4+6.9*i/19; y=4.35+.2*r.random()+.15*math.sin(i); z=-1.5+.7*r.random(); z=-1.75-.3*r.random() if abs(x-.2)<1.95 else z; spray(r.choice((lf,lf2,lf3)),stem,(x,y,z),(x+.5*(r.random()-.5),y-.55-.4*r.random(),z+.25*r.random()),9,.38,.085)
     for i in range(9): x=r.random()*6.4-3.2; leaf(lf2,(x,.012,-2.2+4*r.random()),(r.random()-.5,0,r.random()-.5),.3,.08,0,.0)
-    lantern((-1.0,3.2,-1.4),'#5f8a58',1.2); lantern((.35,3.5,-1.7),'#5f8a58',.9)
-    # the next tree house, far enough to be small
+    lamp=swinging((-1.0,3.2,-1.4),'#5f8a58',1.2); lantern((.35,3.5,-1.7),'#5f8a58',.9)
     turntable(mat('#d9b07a','wood',.7),mat('#8a6340','bark',.9),mat('#7fa66a',None,.6),'slice'); rug_round('#6f9f63','#f6ecd2','#8fb77e')
-    group('far'); hills('#4f7f58',-14,-3.2,.5,3,1,60); hills('#6c9c86',-34,.6,1.6,3,2,110,haze=.35); hills('#7ea6b8',-60,4.0,2.6,2.4,3,220,haze=.5); hills('#93b4cc',-90,8,4,2,5,320,haze=.6)
-    for i in range(46): d=r.random(); gumtree(-17+34*r.random(),-6.4+2.2*d,-9.5-16*d,4.6+1.6*r.random(),i,r.choice(('#7c9c62','#6b9060','#8dab70','#a2b87c')))
-    # the next tree house, where the bridge ends
-    x,y,z=-1.75,-.9,-13; tube(bark,[(x+1.3,-8,z-.9),(x+1.2,0,z-.9),(x+1.0,5.5,z-.9)],lambda t:.5-.25*t,10,4); box(wood,3.4,.18,2.4,(x,y,z)); planks(mat('#c08a56','old',.8),x-1.2,x+1.0,y,y+1.7,z-.6,up=True,w=.26); plate(dark,[(-.42,0),(.42,0),(.42,.9),(.2,1.15),(-.2,1.15),(-.42,.9)],.06,(x-.1,y+.1,z-.5))
-    for s_ in (-1,1): box(mat('#8a5c36','bark',.9),1.75,.12,2.3,(x-.1+s_*.68,y+2.05,z-.1),(0,0,-s_*.6))
-    for q in range(5): tuft(lf,(x+1.0+(q-2)*.8,y+4.3+.5*(q%2),z-.7),1.0,60,.55,.14,(1.2,.7,1),up=-.5)
-    puff(-12,15,-70,3.6); puff(18,18,-75,4.4); puff(4,22,-80,3)
-    return dict(floor='#b9834f',lamps=[(-1.0,3.15,-1.35,14,'#ffd99a'),(.35,3.45,-1.6,10,'#ffd99a')],sun=3.6,air=1.05,pivot=dict(clock=(1.04,1.2275,-2.79)),move=dict(clock=dict(ring=1)))
+    return dict(wide=True,floor='#b9834f',lamps=[(-1.0,3.15,-1.35,14,'#ffd99a'),(.35,3.45,-1.6,10,'#ffd99a')],sun=3.6,air=1.05,pivot=dict(lamp=lamp),move=dict(lamp=dict(sway=.055,pace=1.5,z=1)))

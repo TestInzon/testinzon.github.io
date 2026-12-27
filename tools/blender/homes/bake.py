@@ -3,7 +3,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 import kit; from kit import *
 import make as M; OUT=M.OUT
-FLAT=('cockatoo','kookaburra','magpie')   # walls of boards: a wide angle would lay a board's side over its face; everything round stays smoother with one
+FLAT=('cockatoo','kookaburra','magpie','dolphin')   # walls of boards: a wide angle would lay a board's side over its face; everything round stays smoother with one
 ANGLE=60
 def eyes():
     L=[]
@@ -14,7 +14,16 @@ def eyes():
     # the show for something new and the silly poses (house-show3d.js) go round the character, low and from both sides
     for tx,tz in ((-1.5,.95),(.1,.4)):
         for yaw,d,y in ((-.42,5.2,.45),(.46,5.2,.7),(.30,3.4,1.25),(-.25,3.4,1.0),(.46,7.4,.6),(-.42,7.4,1.3)): L.append(Vector((max(-3.4,tx+math.sin(yaw)*d),y,tz+math.cos(yaw)*d)))
+    L+=around()
     return [C @ p for p in L]
+def around():
+    """Whoever looks round the garage or walks through it (the owner, 26 Dec 2026: "can even go in the POV of the avatar and move around"): backs of shelves, the inner side of the beam in front, the underside of the roof"""
+    A=[]
+    for d in (3.2,7,14):
+        for q in (0,-35,35,-70,70):
+            for h in (.6,2,5): A.append(Vector((math.sin(math.radians(q))*d,h,math.cos(math.radians(q))*d)))
+    for h in (.8,1.3,1.9): A+=[Vector((x,h,z)) for x in (-2.8,-1.2,.3,1.8,3.0) for z in (-1.8,-.4,1.0,2.6,4.0)]
+    return A+[Vector(p) for p in ((-7,1.3,5),(7,1.3,5),(0,1.3,10),(-9,2.5,2),(9,2.5,2))]
 def T_n(c): return (c[1]-c[0]).cross(c[2]-c[1])
 def seen(O):
     parts(({g:o for g,o in O.items() if g not in ('far','plate','rug') and not loose(g)})); [parts({g:O[g]}) for g in O if g in ('plate','rug') or loose(g)]   # plate and rug move about: they hide nothing
@@ -26,6 +35,14 @@ def parts(O):
     for o,_ in obs: stay+=[v.value==2 for v in o.data.attributes['behind'].data]; keep+=[v.value==1 for v in o.data.attributes['behind'].data]
     T=BVHTree.FromPolygons(V,F,epsilon=0); E=eyes(); ok=np.zeros(len(F),bool); back=np.zeros(len(F),bool); r=random.Random(1)
     MID=C @ Vector((-.05,1.3,0))
+    # closed shapes (a ring, a box) are only ever seen from outside: a ray that slips through between two faces must not turn one over, or it is painted from within, black
+    up=list(range(len(V))); ec={}
+    def top_(i):
+        while up[i]!=i: up[i]=up[up[i]]; i=up[i]
+        return i
+    for f in F:
+        for a,b in zip(f,f[1:]+f[:1]): up[top_(a)]=top_(b); q=(min(a,b),max(a,b)); ec[q]=ec.get(q,0)+1
+    open_={top_(a) for (a,b),n in ec.items() if n!=2}; shut=[top_(f[0]) not in open_ for f in F]
     for k,f in enumerate(F):
         if stay[k]: c=[V[i] for i in f]; mid=sum(c,Vector())/len(c); ok[k]=True; back[k]=T_n(c).dot(MID-mid)<0; continue   # its face is the side that looks into the room
         c=[V[i] for i in f]; mid=sum(c,Vector())/len(c)
@@ -36,8 +53,12 @@ def parts(O):
         for e in E:
             for p in pts:
                 d=p-e; n=d.length; h=T.ray_cast(e,d/n,n+.02)
-                if h[2]==k or h[0] is None or h[3]>n-.012: ok[k]=True; back[k]=(T_n(c)).dot(e-mid)<0; break
-            if ok[k]: break
+                if h[2]==k or h[0] is None or h[3]>n-.012:
+                    b_=T_n(c).dot(e-mid)<0
+                    if b_ and h[2]!=k and h[0] is not None: continue   # past the rim of a window one comes close to the outer face from behind: that is not seeing it
+                    ok[k]=True; back[k]=b_
+                    if not b_ or not shut[k]: break
+            if ok[k] and not (back[k] and shut[k]): break
     if len(obs)==1 and loose(obs[0][0].name):   # a loose thing is small: all that looks at a camera stays
         for k,f in enumerate(F):
             if not ok[k]: c=[V[i] for i in f]; mid=sum(c,Vector())/len(c); n_=T_n(c); ok[k]=any(n_.dot(e-mid)>0 for e in E)
@@ -91,6 +112,13 @@ def tone(a):
     a=np.maximum(a,0); k=.80; a=np.where(a>k,k+(1-k)*(1-np.exp(-(a-k)/(1-k))),a); return np.clip(np.where(a<=.0031308,a*12.92,1.055*a**(1/2.4)-.055),0,1)
 def save(a,p,q):
     from PIL import Image; Image.fromarray((a[::-1]*255+.5).astype('uint8')).save(p,quality=q,method=6)
+def view(home,O,L,far,info,spp):
+    S=bpy.context.scene
+    VW,VH=19.,12.; zp=-10.; e=Vector((0,2.7,8)); cy=1.5
+    for o in L: o.hide_render=True
+    cam=M.camera(e,Vector((0,2.7,zp)),2*math.degrees(math.atan(VH/2/(e.z-zp))),VW/VH,'far'); cam.data.shift_y=(cy-e.y)/VW if VW>VH else 0; cam.data.sensor_fit='VERTICAL'; cam.data.shift_y=(cy-e.y)/VH; S.camera=cam; S.render.resolution_x,S.render.resolution_y=1216,768; O['far'].hide_render=bool(os.environ.get('FAST')); S.cycles.samples=max(24,spp//2); S.render.image_settings.file_format='OPEN_EXR'; S.render.filepath='/tmp/far.exr'; S.render.resolution_percentage=100; bpy.ops.render.render(write_still=True)
+    r=bpy.data.images.load('/tmp/far.exr'); b=np.empty(1216*768*4,'f'); r.pixels.foreach_get(b); from PIL import Image, ImageFilter
+    v=Image.fromarray((tone(b.reshape(768,1216,4)[:,:,:3])[::-1]*255+.5).astype('uint8')).filter(ImageFilter.GaussianBlur(info.get('blur',1.6))); v.save(f'{OUT}/{home}-view.webp',quality=70,method=6)
 def bake(home,size=2048,spp=48,q=74):
     if home=='wallaby': q=62   # so many leaves: the picture would be twice the others'
     global ANGLE; ANGLE=44 if home in FLAT else 60
@@ -99,12 +127,8 @@ def bake(home,size=2048,spp=48,q=74):
         if g in pv: O[g].location=C @ Vector(pv[g])
     bpy.context.view_layer.update(); far=O.get('far'); seen(O); L=[o for g,o in O.items() if g!='far' and len(o.data.polygons)]; unwrap(L,size); print('unwrapped %.0f s'%(time.time()-t0))
     # the view first: what is seen through the door
-    fast=os.environ.get('FAST')
-    VW,VH=19.,12.; zp=-10.; e=Vector((0,2.7,8)); cy=1.5
-    for o in L: o.hide_render=True
-    cam=M.camera(e,Vector((0,2.7,zp)),2*math.degrees(math.atan(VH/2/(e.z-zp))),VW/VH,'far'); cam.data.shift_y=(cy-e.y)/VW if VW>VH else 0; cam.data.sensor_fit='VERTICAL'; cam.data.shift_y=(cy-e.y)/VH; S.camera=cam; S.render.resolution_x,S.render.resolution_y=1216,768; O['far'].hide_render=bool(fast); S.cycles.samples=max(24,spp//2); S.render.image_settings.file_format='OPEN_EXR'; S.render.filepath='/tmp/far.exr'; S.render.resolution_percentage=100; bpy.ops.render.render(write_still=True)
-    r=bpy.data.images.load('/tmp/far.exr'); b=np.empty(1216*768*4,'f'); r.pixels.foreach_get(b); from PIL import Image, ImageFilter
-    v=Image.fromarray((tone(b.reshape(768,1216,4)[:,:,:3])[::-1]*255+.5).astype('uint8')).filter(ImageFilter.GaussianBlur(info.get('blur',1.6))); v.save(f'{OUT}/{home}-view.webp',quality=70,method=6); print('view %.0f s'%(time.time()-t0))
+    VW,VH,zp,cy=19.,12.,-10.,1.5
+    if far: view(home,O,L,far,info,spp); print('view %.0f s'%(time.time()-t0))   # homes with a yard of their own (yards.py) need none
     # then the room's own light
     for o in L: o.hide_render=False
     p,t=M.eye('car',1.2); S.camera=M.camera(p,t); im=bpy.data.images.new('bake',size,size,float_buffer=True)
@@ -131,5 +155,5 @@ def bake(home,size=2048,spp=48,q=74):
         for i in I: H.append(top-i); top=max(top,i+1)
         def two(a): a=np.asarray(a).astype('int64')&65535; return bytes((a&255).astype('uint8'))+bytes((a>>8).astype('uint8'))
         pc=b''.join(two(np.diff(P[:,k],prepend=0)) for k in range(5))+two(H); body+=pc; parts.append([o.name,nv,nf,pv.get(o.name)])
-    hd=json.dumps(dict(parts=parts,view=[VW,VH,0,cy,zp],floor=info.get('floor','#caa'),move=info.get('move',{}),steam=info.get('steam',[]))).encode(); hd+=b' '*(-len(hd)%2); raw=b'R1'+struct.pack('<H',len(hd))+hd+body; open(f'{OUT}/{home}.room','wb').write(raw); open(f'{OUT}/{home}.room.gz','wb').write(gzip.compress(raw,9,mtime=0))
-    print('faces',{o.name:len(o.data.polygons) for o in L}); print(home,parts,{f.split('/')[-1]:os.path.getsize(f) for f in (f'{OUT}/{home}.webp',f'{OUT}/{home}-view.webp',f'{OUT}/{home}.room.gz',f'{OUT}/{home}.room')})
+    hd=json.dumps(dict(parts=parts,view=[VW,VH,0,cy,zp],floor=info.get('floor','#caa'),move=info.get('move',{}),steam=info.get('steam',[]),**(dict(wide=True) if info.get('wide') else {}))).encode(); hd+=b' '*(-len(hd)%2); raw=b'R1'+struct.pack('<H',len(hd))+hd+body; open(f'{OUT}/{home}.room','wb').write(raw); open(f'{OUT}/{home}.room.gz','wb').write(gzip.compress(raw,9,mtime=0))
+    print('faces',{o.name:len(o.data.polygons) for o in L}); print(home,parts,{f.split('/')[-1]:os.path.getsize(f) for f in (f'{OUT}/{home}.webp',f'{OUT}/{home}.room.gz',f'{OUT}/{home}.room')})
