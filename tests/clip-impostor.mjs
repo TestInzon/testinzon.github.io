@@ -12,6 +12,7 @@ export async function run(place, o = {}) {
   add("sleep", 3, { day: 0 }); add("hunt", 3); add("dawn", 9, { seat: 8, kind: "saved", hit: 5.4, day: 1 }); /* a long tail before the Guardian */ add("silenced", 3, { seat: 8, day: 1 }); add("wake", 2, { day: 1 });
   for (const i of [0, 6, 9]) { add("accused", 1.2, { seat: i }); add("reveal", 1.8, { seat: i, wolf: false, d: .9 }); } add("guess", 2, { seat: 0 }); add("after", 4, { win: "town", wolf: [0] }); add("after", 4, { win: "wolf", wolf: [1] });
   add("stand", 6, { seat: 7, says: [], text: "", day: 0 }); add("leave", 3, { seat: 7 }); add("note", 4, { seat: 7, open: 2.2 }); for (const s of [8, 5]) { add("stand", 3, { seat: s, says: [], text: "", day: 0 }); add("leave", 3, { seat: s }); } add("dawn", 9, { seat: 1, kind: "taken", note: true, hit: 5.4, day: 1 });
+  if (place === "village") for (const s of ids) add("dawn", 4.2, { seat: s, kind: "saved", hit: .8, day: 1 }); // the same figure behind everybody
   { const has = read("impostor-3d/game.js"); for (const m of marks.slice()) if (!has.includes(`k: '${m.k}'`)) marks.splice(marks.indexOf(m), 1); }      // an older game, or a kind that is gone
   /* a new kind of moment in the game has to be in this list too */
   for (const k of new Set([...read("impostor-3d/game.js").matchAll(/push\(\{ k: '([a-z]+)'/g)].map(m => m[1]))) if (!marks.some(m => m.k === k)) L.missing(`Impostor's moment "${k}" isn't measured: add it to the round in tests/clip-impostor.mjs`);

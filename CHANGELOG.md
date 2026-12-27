@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌅 [2.595.0] — 2026-12-28 AEDT — Impostor: the Guardian's cloak keeps clear of everybody
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js, tests/clip-impostor.mjs.
+
+- 🌅 In the morning after somebody was saved, the hooded figure stood too close behind most of the ten: backs, shells and tails were inside the cloak. It stands as far back as each of them needs, and is the same figure for every player.
+- 🪜 The way up onto the stand and down again rises and falls clear of its edge. 🪑 Koda has a little more room at the table.
+- **Checks:** tests/clip-impostor.mjs puts all ten before the Guardian (nine finds on the version before, none now). No Firebase change.
+
 ## 🐨 [2.594.0] — 2026-12-27 AEDT — Stamp the Word: the new Wally sits in the front row
 
 - **Asked by:** the owner, 27 Dec 2026, with Wally's new character sheet.
