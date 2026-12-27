@@ -54,6 +54,12 @@ body.home .panel:last-child{ margin-bottom:0; }
 .home:not(.home-page) :is(#homeRoom, .hs-view){ display:none; }
 .home:not(.home-page) #homeMain{ max-width:1480px; margin:0 auto; }
 .home-page > .home-keys{ display:none; }
+/* Today lies along the window too: what is due, and beside it the study plan; how it all stands in the corner, so that Study and Games stay in sight */
+@container (min-width:600px){
+  .home:not(.home-page) #todayPanel:not(.hidden){ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:min-content; column-gap:28px; } .home:not(.home-page) #todayPanel > *{ grid-column:1; }
+  .home:not(.home-page) #todayPanel > .rv-more{ grid-column:2; grid-row:1; justify-self:end; align-self:start; margin:0; padding:0; min-height:0; }
+  .home:not(.home-page) #todayPanel > .rv-goal-slot:not(:empty){ grid-column:2; grid-row:2 / span 8; margin:0; padding:0 0 0 28px; border-top:0; border-left:1px solid var(--hairline); }
+}
 /* Study: one card lies along the shelf, its picture as wide as a game below it, its words together in the middle; two cards share the shelf in halves */
 @container (min-width:820px){
   .home:not(.home-page) #studyPanel .game-tiles:has(> :nth-child(2)){ grid-template-columns:repeat(2, minmax(0, 1fr)); }

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.599.0] — 2026-12-28 AEDT — Today lies along Home's window, so Study and Games stay in sight
+
+- **Seen on Test right after v2.598.0:** on a wide window the Today card was a tall white field with a few words at its left,
+  and it pushed Study to the foot of the window.
+- **Now** what is due stands at the left and the study plan beside it, the way to your reviews in the corner: half as high.
+  On a phone it stays one under the other.
+- The place held for it while the account loads is measured anew for Home with and without the garage.
+- **Check:** tests/whole-screen.mjs plain now looks at Home with a full Today card, as a signed-in player has it. It
+  was only looked at empty before, which is why this was missed.
+- No Firebase change. Revert point: the version before.
 ## ✨ [2.598.0] — 2026-12-28 AEDT — Home without the garage, and a switch to bring it
 
 - **The owner:** "make it toggleable to hide and show the garage in the homescreen. make without garage the default", the
