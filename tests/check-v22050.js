@@ -18,8 +18,8 @@ const files = fs.readdirSync(root), pages = files.filter(f => /\.html$/.test(f) 
 const png = f => { const b = fs.readFileSync(path.join(root, f.split("?")[0])); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: b[25], clear: b.includes("tRNS") }; };
 const solid = (f, n) => { const p = png(f); check(f + ": " + n + " px, nothing see-through", p.w === n && p.h === n && (p.kind === 2 || p.kind === 3) && !p.clear); };
 const man = {};
-// v2.295.0: four icons to pick from, so four manifests for each site
-const LOOKS = ["", "-line-blue", "-solid-black", "-solid-blue"], ALL = LOOKS.flatMap(k => [["manifest" + k + ".webmanifest", "13 Pages", k, ""], ["manifest" + k + "-test.webmanifest", "13 Pages Test", k, "-test"]]);
+// v2.295.0: four icons to pick from, so four manifests for each site; v2.597.0: each once more for browsers that make a shortcut
+const LOOKS = ["", "-line-blue", "-solid-black", "-solid-blue"], CUTS = ["", "-shortcut"], ALL = LOOKS.flatMap(k => CUTS.flatMap(c => [["manifest" + k + c + ".webmanifest", "13 Pages", k, ""], ["manifest" + k + c + "-test.webmanifest", "13 Pages Test", k, "-test"]]));
 check("no manifest that nobody checks", files.filter(f => /webmanifest$/.test(f)).length === ALL.length);
 for (const [f, name, look, tag] of ALL){
   const s = read(f), m = man[f] = JSON.parse(s);
@@ -31,13 +31,13 @@ for (const [f, name, look, tag] of ALL){
   check(f + ": its name", m.name === name && m.short_name === name);
   check(f + ": opens without the browser's bars", m.display === "standalone");
   check(f + ": its colours", /^#[0-9A-F]{6}$/i.test(m.background_color) && /^#[0-9A-F]{6}$/i.test(m.theme_color));
-  check(f + ": lets Chrome say it is there already, never sends to a shop", m.related_applications.map(r => r.platform + r.url).sort().join() === LOOKS.map(k => "webappmanifest" + k + tag + ".webmanifest").sort().join() && !m.prefer_related_applications);
+  check(f + ": lets Chrome say it is there already, never sends to a shop", m.related_applications.map(r => r.platform + r.url).sort().join() === LOOKS.flatMap(k => CUTS.map(c => "webappmanifest" + k + c + tag + ".webmanifest")).sort().join() && !m.prefer_related_applications);
   for (const p of ["any", "maskable"]) for (const n of [192, 512]) check(f + ": a " + p + " icon of " + n, m.icons.some(i => i.purpose === p && i.sizes === n + "x" + n));
   check(f + ": every icon is the picked one, the same on Test and Live (v2.306.0)", m.icons.length === 4 && m.icons.every(i => i.src.startsWith("assets/homescreen/" + (look.slice(1) || "line-black") + "-") && !/-test\.png$/.test(i.src)));
   m.icons.forEach(i => solid(i.src, +i.sizes.split("x")[0]));
   solid("assets/homescreen/" + (look.slice(1) || "line-black") + "-apple.png", 180);
 }
-const same = (f, k) => JSON.stringify(man[f]).replace(/"icons":\[.*?\]/, x => x.split((k.slice(1) || "line-black") + "-").join("")).replace(/ Test"/g, '"').replace(/-test\./g, ".");
+const same = (f, k) => JSON.stringify(man[f]).replace(/"icons":\[.*?\]/, x => x.split((k.slice(1) || "line-black") + "-").join("").split("shortcut-").join("android-")).replace(/ Test"/g, '"').replace(/-test\./g, ".");
 check("all of them differ in name and icon only", new Set(ALL.map(a => same(a[0], a[2]))).size === 1);
 
 // ── every page ──
@@ -119,8 +119,8 @@ is("opened from an iPhone's home screen", "inside", "someAppIos", { iosApp: true
   // Test and Live
   { const t = open(UA.iphone, { touch: 5 }).tags, l = open(UA.iphone, { touch: 5, host: "13pages.github.io" }).tags, x = open(UA.iphone, { touch: 5, host: "example.org" }).tags;
     const all = q => Object.values(q).slice(0, 3).map(e => e.a.href || e.a.content).join();
-    check("on Test it wears Test's name, under the same icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple.png?i=3,13 Pages Test");
-    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png?i=3,13 Pages" && all(x) === all(l)); }
+    check("on Test it wears Test's name, under the same icon", all(t) === "manifest-test.webmanifest,assets/homescreen/line-black-apple.png?i=4,13 Pages Test");
+    check("on Live, and anywhere else, it is plainly 13 Pages", all(l) === "manifest.webmanifest,assets/homescreen/line-black-apple.png?i=4,13 Pages" && all(x) === all(l)); }
   // the status bar
   { const w = open(UA.android, { dark: true }), c = () => w.tags['meta[name="theme-color"]'].a.content; check("the status bar follows light and dark", c() === "#0D141B" && (w.theme(""), c() === "#F7FAFC") && (w.theme("dark"), c() === "#0D141B")); }
   // music

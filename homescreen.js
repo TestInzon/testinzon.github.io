@@ -46,9 +46,15 @@
     var l = ((n.userAgentData || {}).brands || []).map(function(b){ return b.brand; });
     return /Firefox\/|EdgA\/|OPR\//.test(ua) || (l.length > 0 && l.indexOf("Google Chrome") < 0);
   }
+  // The owner, 28 Dec 2026: the "logo looks small on the homescreen of my fold8 compared to other
+  // apps". An app from Chrome shows more of the picture than a shortcut does, so each gets a picture
+  // of its own (tools/build-app-icons.py). Whoever isn't surely Chrome gets the one for shortcuts,
+  // where no feather is cut off.
+  var cut = "";
   if (android){
     logo = putsLogo();
-    try { if (!logo && n.brave && n.brave.isBrave) n.brave.isBrave().then(function(y){ if (y === true){ logo = true; tell(); } }, function(){}); } catch(e){}
+    if (!((n.userAgentData || {}).brands || []).some(function(b){ return b.brand === "Google Chrome"; })) cut = "-shortcut";
+    try { if (n.brave && n.brave.isBrave) n.brave.isBrave().then(function(y){ if (y === true && !(logo && cut)){ logo = true; cut = "-shortcut"; anew(); } }, function(){}); } catch(e){}
   }
   // Before iOS 16.4 only Safari could add to the home screen.
   function oldIosBrowser(){
@@ -62,8 +68,11 @@
   // manifest of its own, because the browser takes name and icon from there. The pick
   // is kept like the other choices (tp_acct_appIcon, prefs/appIcon on the account).
   // The tab's icon is the same for all and stands in the page. An icon that is on a
-  // phone already stays (iPhone) or changes when Chrome likes to ask (Android).
-  var PICS = "?i=3";   // raised when the pictures change (tools/build-app-icons.py)
+  // phone already stays, on an iPhone and as a shortcut (web.dev, "Installation"), until it is
+  // taken off and added again. An app from Chrome looks once a day when it is opened and takes
+  // the new one by itself if no more than a tenth of the picture has changed, colour by colour
+  // (Chromium, WebApkUpdateManager.java).
+  var PICS = "?i=4";   // raised when the pictures change (tools/build-app-icons.py)
   var ICONS = ["line-black", "line-blue", "solid-black", "solid-blue"];
   var test = /^testinzon\./.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
   function icon(){
@@ -76,7 +85,7 @@
   function dress(){
     var m = d.querySelector('link[rel="manifest"]'), a = d.querySelector('link[rel="apple-touch-icon"]'), t = d.querySelector('meta[name="apple-mobile-web-app-title"]');
     worn = icon();
-    if (m) m.setAttribute("href", "manifest" + (worn === ICONS[0] ? "" : "-" + worn) + tag + ".webmanifest");
+    if (m) m.setAttribute("href", "manifest" + (worn === ICONS[0] ? "" : "-" + worn) + cut + tag + ".webmanifest");
     if (a) a.setAttribute("href", "assets/homescreen/" + worn + "-apple.png" + PICS);
     if (t && test) t.setAttribute("content", "13 Pages Test");
   }
@@ -106,7 +115,9 @@
   // Another icon is picked: Chrome's offer was for the one before, so it goes, and
   // Chrome looks at the new manifest and offers again. Until then the button stays as it is.
   function wear(){
-    if (icon() === worn) return;
+    if (icon() !== worn) anew();
+  }
+  function anew(){
     dress();
     if (offer || due){ offer = null; clearTimeout(due); due = setTimeout(came, 4000); }
     tell();

@@ -10,25 +10,25 @@
   "theme_color": "#F7FAFC",
   "icons": [
     {
-      "src": "assets/homescreen/line-black-icon-192.png?i=3",
+      "src": "assets/homescreen/line-black-icon-192.png?i=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/line-black-icon-512.png?i=3",
+      "src": "assets/homescreen/line-black-icon-512.png?i=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/homescreen/line-black-android-192.png?i=3",
+      "src": "assets/homescreen/line-black-android-192.png?i=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "assets/homescreen/line-black-android-512.png?i=3",
+      "src": "assets/homescreen/line-black-android-512.png?i=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -50,6 +50,22 @@
     {
       "platform": "webapp",
       "url": "manifest-solid-blue-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-shortcut-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-line-blue-shortcut-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-black-shortcut-test.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-blue-shortcut-test.webmanifest"
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "name": "13 Pages",
+  "short_name": "13 Pages",
+  "description": "A community page for sealing the Word.",
+  "id": "/",
+  "start_url": "home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#F7FAFC",
+  "icons": [
+    {
+      "src": "assets/homescreen/solid-blue-icon-192.png?i=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/homescreen/solid-blue-icon-512.png?i=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/homescreen/solid-blue-shortcut-192.png?i=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/homescreen/solid-blue-shortcut-512.png?i=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "manifest.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-line-blue.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-black.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-blue.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-shortcut.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-line-blue-shortcut.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-black-shortcut.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "manifest-solid-blue-shortcut.webmanifest"
+    }
+  ]
+}

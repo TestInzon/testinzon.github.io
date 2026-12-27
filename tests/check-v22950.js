@@ -5,19 +5,27 @@
 //   · the first icon isn't the black line dove, or a pick isn't what gets installed (Android, iPhone, Test, Live)
 //   · Chrome's offer for the icon before is still used after another is picked, or the button goes grey meanwhile
 //   · an iPhone shows the steps on a page that came with another icon
-//   · a dove is cut off by a phone's icon shape, or lost in the white, or its 13 doesn't stand in the middle
+//   · a dove is cut off by a phone's icon shape, or its 13 doesn't stand in the middle
+//   · a dove looks smaller or larger than other apps' marks, once the phone has cut its picture (v2.597.0)
+//   · a browser that adds a shortcut gets the picture made for an app from Chrome, or the other way round
 //   · the pick doesn't follow the account, or stays for the next person
 //   · a drawing leaves its picture, a thing's name or a line is missing in either language
 // node tests/check-v22950.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x === undefined ? "" : " " + JSON.stringify(x))); } };
+// v2.597.0, the owner, 28 Dec 2026: the "logo looks small on the homescreen of my fold8 compared to other apps".
+// His other apps, measured on his picture, width by height of the mark in parts of its circle: .63 x .62, .69 x .65,
+// .75 x .74, .75 x .75, .75 x .58, .75 x .51, .85 x .67. Taken together (the root of width times height) .62 to .75,
+// the old dove .49. The dove is tall and narrow, so it is held to that and not to its height alone.
+const OTHERS = [[.63, .62], [.69, .65], [.75, .74], [.75, .75], [.75, .58], [.75, .51], [.85, .67]].map(m => Math.sqrt(m[0] * m[1]));
+const level = (w, h) => Math.sqrt(w * h) >= Math.min(...OTHERS) && Math.sqrt(w * h) <= Math.max(...OTHERS);
 const src = read("homescreen.js"), app = read("app-common.js"), set = read("settings.html"), css = read("app.css");
 
 // ── the tab ──
 for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html")){
   const s = read(f), icons = s.match(/<link rel="(?:shortcut )?icon"[^>]*>/g) || [];
-  check(f + ": the dove in its tab, drawn, and a picture for browsers that take none", icons.length === 2 && /href="assets\/favicon\.ico\?i=5" sizes="32x32"/.test(icons[0]) && /type="image\/svg\+xml" href="assets\/favicon\.svg\?i=5"/.test(icons[1]), icons);
+  check(f + ": the dove in its tab, drawn, and a picture for browsers that take none", icons.length === 2 && /href="assets\/favicon\.ico\?i=6" sizes="32x32"/.test(icons[0]) && /type="image\/svg\+xml" href="assets\/favicon\.svg\?i=6"/.test(icons[1]), icons);
 }
 for (const f of fs.readdirSync(root).filter(f => /\.(html|js|css|webmanifest)$/.test(f))) check(f + ": no icon that is gone", !/favicon-(16|32|48|512)|apple-touch-icon(-test)?\.png|homescreen\/(icon|maskable)-/.test(read(f)));
 // v2.306.0, the owner, 26 Dec 2026: "maybe the favicon can be white circle with the logos on top"
@@ -26,12 +34,13 @@ check("a white circle that fills the tab's square, first, the blue dove on it, t
 { const ends = [...tab.matchAll(/ d="([^"]+)"/g)].flatMap(m => { let x = 0, y = 0; return [...m[1].matchAll(/([MLHVC])([^MLHVCZ]*)/g)].flatMap(([, c, r]) => { const n = r.match(/\d+(\.\d+)?/g).map(Number); if (c === "H") x = n[0]; else if (c === "V") y = n[0]; else return Array.from({ length: n.length / (c === "C" ? 6 : 2) }, (_, k) => { const at = c === "C" ? 6 * k + 4 : 2 * k; x = n[at]; y = n[at + 1]; return [x, y]; }); return [[x, y]]; }); });
   const far = Math.max(...ends.map(p => Math.hypot(p[0] - cx, p[1] - cy))) / cr; check("the dove fills the circle well, and no feather touches the edge", ends.length > 30 && far > .78 && far < .96, far);
   const xs = ends.map(p => p[0]), ys = ends.map(p => p[1]), foot = Math.max(...ys);
+  const w = (Math.max(...xs) - Math.min(...xs)) / vw, h = (foot - Math.min(...ys)) / vw; check("in the tab the dove is as large as in the app icons", level(w, h), [w, h]);
   // the 3 without its feather tips: outside the hole of its lower bowl (1088.4) as thick as at its foot (from 1156.4 down)
   check("in the tab the 13 stands in the middle, as in the app icons", Math.abs((Math.min(...xs) + 1088.4 + foot - 1156.4) / 2 - cx) < 1 && Math.abs((Math.min(...ys) + foot) / 2 - cy) < 1, [cx, cy]);
-  for (const n of [16, 32, 48]){ const at = (460.5 - vx) / vw * n; check("the 1 stands on a whole pixel at " + n, Math.abs(at - Math.round(at)) < .02, at); } }
+  for (const n of [32]){ const at = (460.5 - vx) / vw * n; check("the 1 stands on a whole pixel at " + n, Math.abs(at - Math.round(at)) < .02, at); } }
 const ico = fs.readFileSync(path.join(root, "assets/favicon.ico")); check("the picture has 16, 32 and 48", ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).sort((a, b) => a - b).join() === "16,32,48");
 check("the tab's icon doesn't follow the pick", !/rel="icon"|favicon/.test(src));
-check("a notice wears the dove too", [app, read("origin.html")].every(s => /icon: "assets\/favicon-192\.png\?i=5"/.test(s)) && fs.existsSync(path.join(root, "assets/favicon-192.png")));
+check("a notice wears the dove too", [app, read("origin.html")].every(s => /icon: "assets\/favicon-192\.png\?i=6"/.test(s)) && fs.existsSync(path.join(root, "assets/favicon-192.png")));
 
 // ── the drawings: his two doves, whole ──
 for (const [f, n] of [["dove-line.svg", 3], ["dove-solid.svg", 2]]){ const d = (read("tools/" + f).match(/<path d="[^"]+"/g) || []), num = d.join(" ").match(/\d+(\.\d+)?/g).map(Number); check(f + ": its parts, inside the sheet", d.length === n && num.every(v => v >= 0 && v <= 1600)); }
@@ -41,8 +50,11 @@ check("no TEST band: Test and Live share the pictures, the name tells them apart
 
 // ── nothing cut off on a phone ──
 // v2.313.0, the owner's phone, 26 Dec 2026: "so they can at least not have the edges cropped out by being
-// too zoomed in". Android cuts a home screen shortcut's picture to the middle 72 of 108 and only a circle
-// of 66 of 108 (radius 0.305) is sure to stay. Measured in the pictures themselves.
+// too zoomed in". Android cuts a home screen shortcut's picture to the middle 72 of 108, a square of .667 of it.
+// An app from Chrome gets a border first: it shows .83 (measured on his phone) to .87 (72 of 83, Chromium's
+// webapk_adaptive_icon_size). The plain ones and the iPhone's are shown whole. Phones put a circle, a square with
+// round corners or a shape in between into what is left; the circle is the smallest of them, so what stays inside
+// it, with air, is whole in all. Measured in the pictures themselves, every file.
 const inkOf = f => {
   const b = fs.readFileSync(path.join(root, f)), n = b.readUInt32BE(16), bits = b[24], kind = b[25]; let i = 8, pal = null; const idat = [];
   while (i < b.length){ const len = b.readUInt32BE(i), t = b.toString("latin1", i + 4, i + 8), dta = b.subarray(i + 8, i + 8 + len); if (t === "PLTE") pal = dta; if (t === "IDAT") idat.push(dta); i += 12 + len; }
@@ -55,15 +67,22 @@ const inkOf = f => {
   const at = (x, y) => dark[Math.round(y) * n + Math.round(x)], h = y1 - y0 + 1; let left = x0, right = x1 + 1, top = y0;
   if (/solid/.test(f)){ const y = y0 + .729 * h, foot = x0 + .5 * h; let x = Math.round(x0 + .05 * h), thick = 2; while (at(x, y)) x++; while (!at(x, y) && x < n) x++; while (at(foot, y1 - thick)) thick++; right = x + thick; }
   else { const y = y1 - .013 * h; left = 0; while (!at(left, y) && left < n) left++; const stem = left + .111 * h; top = 0; while (!at(stem, top) && top < n) top++; }
-  return { far: far / n, side: (left + right) / 2 / n - .5, up: (top + y1 + 1) / 2 / n - .5, weight: (sum / all - n / 2) / (x1 - x0 + 1), tall: h / n };
+  return { far: far / n, side: (left + right) / 2 / n - .5, up: (top + y1 + 1) / 2 / n - .5, weight: (sum / all - n / 2) / (x1 - x0 + 1), tall: h / n, wide: (x1 - x0 + 1) / n };
 };
-for (const v of ["line-black", "line-blue", "solid-black", "solid-blue"]) for (const [w, least, most] of [["android-192", .24, .295], ["android-512", .24, .295], ["icon-192", .38, .47], ["icon-512", .38, .47], ["apple", .38, .47]]){
-  const m = inkOf("assets/homescreen/" + v + "-" + w + ".png"); check(v + "-" + w + ": the dove whole after the phone's cut, not lost either", m.far >= least && m.far <= most, m);
+const SHOWN = { android: [.83, 72 / 83], shortcut: [72 / 108], icon: [1], apple: [1] };
+for (const f of fs.readdirSync(path.join(root, "assets/homescreen"))){
+  const [, v, w] = /^(\w+-\w+)-(.+)\.png$/.exec(f), shown = SHOWN[w.replace(/-\d+$/, "")], m = inkOf("assets/homescreen/" + f);
+  check(f + ": how the phone cuts it is known", !!shown);
+  for (const s of shown || []){ const at = " (" + Math.round(s * 100) + "% of it shown)";
+    check(f + ": the dove whole inside a circle, with air" + at, m.far / s <= .46, m.far / s);
+    check(f + ": as large as other apps' marks" + at, level(m.wide / s, m.tall / s), [m.wide / s, m.tall / s, Math.sqrt(m.wide * m.tall) / s]); }
+  if (/^shortcut/.test(w)) check(f + ": inside the 66 of 108 that are sure to stay", m.far <= .3056, m.far);
+  if (/^android/.test(w)) check(f + ": inside the 80 % that the web's own rule keeps", m.far <= .4, m.far);
   // The owner, 26 Dec 2026: "it feels misaligned and pushing left", then: "if it can actually prioritise putting 13 in the middle". So the number is centred, not the dove's outline.
   check(v + "-" + w + ": the 13 stands in the middle, sideways and up and down", Math.abs(m.side) < .008 && Math.abs(m.up) < .008, m);
   check(v + "-" + w + ": and neither side weighs more", Math.abs(m.weight) < .02, m);
 }
-for (const f of fs.readdirSync(root).filter(f => /webmanifest$/.test(f))) check(f + ": the picture that Android cuts is the one made for it", JSON.parse(read(f)).icons.every(i => (i.purpose === "maskable") === /-android-\d+\.png\?i=\d+$/.test(i.src)));
+for (const f of fs.readdirSync(root).filter(f => /webmanifest$/.test(f))) check(f + ": the picture that Android cuts is the one made for it", JSON.parse(read(f)).icons.every(i => (i.purpose === "maskable" ? /-shortcut/.test(f) ? "shortcut" : "android" : "icon") === /-(\w+)-\d+\.png\?i=\d+$/.exec(i.src)[1]));
 
 // ── what gets installed ──
 const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1", DROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36";
@@ -71,7 +90,7 @@ function page(o = {}){
   const ls = o.ls || {}, tags = {}, on = {}, timers = [], el = a => ({ a, getAttribute: k => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = v; } });
   tags['link[rel="manifest"]'] = el({ href: "manifest.webmanifest" }); tags['link[rel="apple-touch-icon"]'] = el({ href: "assets/homescreen/line-black-apple.png" }); tags['meta[name="apple-mobile-web-app-title"]'] = el({ content: "13 Pages" });
   const document = { documentElement: el({}), hidden: false, querySelector: q => tags[q] || null, addEventListener(){} };
-  const w = { document, location: { hostname: o.host || "testinzon.github.io" }, localStorage: { getItem: k => (k in ls ? ls[k] : null) }, addEventListener: (t, f) => { on[t] = f; }, matchMedia: () => ({ matches: false }), navigator: { userAgent: o.ua || DROID, maxTouchPoints: 5 }, TPSeat: { ofOther: () => !!o.other } };
+  const w = { document, location: { hostname: o.host || "testinzon.github.io" }, localStorage: { getItem: k => (k in ls ? ls[k] : null) }, addEventListener: (t, f) => { on[t] = f; }, matchMedia: () => ({ matches: false }), navigator: { userAgent: o.ua || DROID, maxTouchPoints: 5, userAgentData: o.brands === null ? undefined : { brands: (o.brands || ["Chromium", "Google Chrome"]).map(b => ({ brand: b })) }, brave: o.brave ? { isBrave: () => Promise.resolve(true) } : undefined }, TPSeat: { ofOther: () => !!o.other } };
   w.rrgPrefSet = (k, v) => { ls["tp_acct_" + k] = JSON.stringify(v); };
   vm.runInNewContext(src, { window: w, document, Promise, String, Number, JSON, Date, setTimeout: f => timers.push(f), clearTimeout: i => { timers[i - 1] = null; } });
   return { T: w.TPHomeScreen, on, ls, o, late: () => timers.splice(0).forEach(f => f && f()), gets: () => tags['link[rel="manifest"]'].a.href + " " + tags['link[rel="apple-touch-icon"]'].a.href };
@@ -98,6 +117,14 @@ check("the account keeps it", /rrgWatchPref\("appIcon", function\(v\)\{ rrgPrefA
     const r = p.T.add(); p.on.beforeinstallprompt(neu); check("a tap meanwhile waits for the new offer, never takes the old", (await r) === "accepted" && old.asked === 0 && neu.asked === 1); }
   { const p = page(), old = offer("old"); p.on.beforeinstallprompt(old); p.T.choose("solid-blue"); const r = p.T.add(); p.late(); check("no new offer: the steps instead", (await r) === "none" && old.asked === 0 && p.T.state() === "android"); }
   { const p = page(), a = offer("a"); p.on.beforeinstallprompt(a); p.T.choose("line-black"); check("the same one again changes nothing", p.T.state() === "ready" && (await p.T.add()) === "accepted" && a.asked === 1); }
+  // v2.597.0: an app from Chrome shows more of the picture than a shortcut from another browser, so each has its own
+  const cutOf = async o => { const p = page(o); await null; await null; return [p.gets().split(" ")[0], (p.T.choose("solid-blue"), p.gets().split(" ")[0])].join(" "); };
+  const forApp = "manifest-test.webmanifest manifest-solid-blue-test.webmanifest", forShortcut = "manifest-shortcut-test.webmanifest manifest-solid-blue-shortcut-test.webmanifest";
+  for (const [who, o, is] of [["Chrome", {}, forApp], ["an iPhone", { ua: IOS, brands: null }, forApp], ["a computer", { ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/159 Safari/537.36", brands: null }, forApp],
+    ["Brave", { brands: ["Chromium", "Brave"], brave: true }, forShortcut], ["a Brave that says it is Chrome", { brave: true }, forShortcut], ["Edge", { ua: DROID + " EdgA/159", brands: ["Chromium", "Microsoft Edge"] }, forShortcut],
+    ["Firefox", { ua: "Mozilla/5.0 (Android 16; Mobile; rv:150.0) Gecko/150.0 Firefox/150.0", brands: null }, forShortcut], ["Samsung Internet", { ua: DROID + " SamsungBrowser/30", brands: ["Chromium", "Samsung Internet"] }, forShortcut], ["one that doesn't say", { brands: null }, forShortcut]]){
+    const got = await cutOf(o); check(who + " gets the picture made for the way it is cut there", got === is, got); check(who + ": those manifests are there", got.split(" ").every(f => fs.existsSync(path.join(root, f)))); }
+  { const p = page({ brave: true }), old = offer("old"); p.on.beforeinstallprompt(old); await null; await null; const r = p.T.add(); p.late(); check("Brave: an offer made for the other picture isn't used", (await r) === "none" && old.asked === 0); }
   { const p = page({ ua: IOS }); const before = p.T.stale(); p.T.choose("line-blue"); check("an iPhone's page is out of date after a pick, not before, not once loaded anew", !before && p.T.stale() && !page({ ua: IOS, ls: p.ls }).T.stale() && !page().T.stale()); }
   check("Settings loads anew before it shows the steps", /if \(!hs\.open && hsAnew\(\)\) return;/.test(set) && /if \(hs\.open\) hsAnew\(\);/.test(set) && /sessionStorage\.removeItem\("tp_hs_steps"\); hs\.open = true/.test(set));
 

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.597.0] — 2026-12-28 AEDT — The app icon is as large as other apps' icons
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 28 Dec 2026: "13 pages logo looks small on the homescreen of my fold8 compared to other apps". **Files:** tools/build-app-icons.py, homescreen.js, assets/homescreen/*.png, assets/favicon.svg, favicon.ico, favicon-192.png, sixteen manifests, the icon line in every page, tests/check-v22950.js, check-v22050.js.
+
+- 📏 On his phone the dove took 49 % of its circle, width and height taken together, and his other apps' marks 62 to 75 %. Now it takes 64 to 71 % in every icon, line and solid, black and blue.
+- ✂️ **Two pictures for Android.** An app from Chrome shows the middle 83 to 87 % of its picture, a shortcut from another browser only 67 %. One picture for both was either small in the first or cut off in the second. Chrome now gets the larger dove, every other browser the one that stays whole there.
+- 🔖 **The tab:** the dove grew from 65 to 73 % of the height of its white circle. The 1 stands on whole pixels at 32, the size of today's screens; on an old screen with 16 its left edge is a little softer.
+- 🎯 The 13 stays exactly in the middle (the owner, 26 Dec 2026), so the feathers reach a little further out on the right.
+- 📲 **On a phone already:** an app from Chrome takes the new icon by itself, as less than a tenth of the picture changes. A shortcut and an iPhone keep the old one until it is taken off and added again.
+- **Checks:** tests/check-v22950.js measures every icon file as each phone cuts it: its share beside the other apps', its middle, nothing cut. The pictures of the version before fail. No Firebase change.
+
 ## 🐛 [2.596.0] — 2026-12-28 AEDT — The hang glider stays when you walk around your garage
 
 - **The owner:** "intermittent hang glider missing during looking around mode in garage", and only its shadow

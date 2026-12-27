@@ -4,11 +4,15 @@
 # (nowhere more than 2 of 1600 px beside his line). To change a picture, change those.
 # · The tab icon is the solid dove in blue on a white circle, for everybody and every tab.
 # · App icons: line or solid, black or blue (homescreen.js, "ICONS"), on plain white, a full
-#   square: the phone rounds it. The "android" ones are for Android, which cuts them. The web's
-#   own rule keeps a circle of 80 % free, but a home screen shortcut is cut like
-#   an app's icon: the middle 72 of 108 is seen and only 66 of 108, a circle of radius 0.305, is
-#   sure to stay (the owner's phone, 26 Dec 2026). The dove stays inside that, with some air, and
-#   is still large enough where the picture is cut less, as in an app from Chrome.
+#   square: the phone rounds it.
+# · Android cuts its picture, and not everywhere alike, so there are two. An app from Chrome
+#   ("android") gets a border first and shows the middle 83 to 87 % (measured on the owner's phone,
+#   28 Dec 2026; Chromium's webapk_adaptive_icon_size). A shortcut from any other browser
+#   ("shortcut") shows the middle 72 of 108, and only 66 of 108, a circle of radius 0.305, is sure
+#   to stay. homescreen.js picks the manifest that has the right one.
+# · How big (the owner, 28 Dec 2026: the "logo looks small on the homescreen of my fold8 compared
+#   to other apps"): his other apps' marks take 62 to 75 % of their circle, width and height taken
+#   together. HIGH gives the dove the same share after the cut. tests/check-v22950.js measures it.
 # · His line is 14 of 1600 wide and fades to grey on a phone, so the icons draw it twice as
 #   wide; the 1 then starts a little lower, to keep the gap under the dove's neck.
 # · Test and Live share the pictures; only the name under them differs.
@@ -18,13 +22,15 @@
 #   number's own box in each drawing. tests/check-v22950.js finds it again in the pictures.
 # · Other pictures under an old name? Raise PICS here and in homescreen.js, and "?i=" of the
 #   tab's icon in the pages, or phones and browsers keep the ones they have.
-# It also writes the eight manifests, which differ in name and icons only.
+# It also writes the sixteen manifests, which differ in name and icons only.
 import json, os, re
 from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..")
 out = os.path.join(root, "assets", "homescreen"); os.makedirs(out, exist_ok=True)
 BLACK, BLUE, WHITE = (0x23, 0x1F, 0x20), (0x00, 0x64, 0xD1), (255, 255, 255)
-WIDE = 28; S = 2048; PICS = "?i=3"
+WIDE = 28; S = 2048; PICS = "?i=4"
+# how much of each picture the dove is high
+HIGH = {"solid": {"icon": .72, "android": .60, "shortcut": .465}, "line": {"icon": .74, "android": .62, "shortcut": .49}}
 # left, top, right, bottom of the 13:
 # solid: the stem and the head that closes it; the 3 as a round one, without its feather tips: its
 #   lower bowl is 162.1 thick at the foot (1156.4 to 1318.5), and as thick at the side, outside 1088.4.
@@ -73,25 +79,27 @@ def save(im, n, name): im.resize((n, n), Image.LANCZOS).quantize(64, dither=Imag
 
 for kind in ("line", "solid"):
     for tone, colour in (("black", BLACK), ("blue", BLUE)):
-        plain, mask = dove(kind, colour, .74 if kind == "line" else .72), dove(kind, colour, .48 if kind == "line" else .45)
-        for name, im, n in (("icon-192", plain, 192), ("icon-512", plain, 512), ("android-192", mask, 192), ("android-512", mask, 512), ("apple", plain, 180)):
-            save(im, n, "homescreen/%s-%s-%s.png" % (kind, tone, name))
-        for tag in ("", "-test"):
-            file = lambda k, t, g: "manifest%s%s.webmanifest" % ("" if (k, t) == ("line", "black") else "-" + k + "-" + t, g)
+        for use, high in HIGH[kind].items():
+            im = dove(kind, colour, high)
+            for n in (192, 512): save(im, n, "homescreen/%s-%s-%s-%d.png" % (kind, tone, use, n))
+            if use == "icon": save(im, 180, "homescreen/%s-%s-apple.png" % (kind, tone))
+        for tag, cut in (("", "android"), ("-test", "android"), ("", "shortcut"), ("-test", "shortcut")):
+            file = lambda k, t, c, g: "manifest%s%s%s.webmanifest" % ("" if (k, t) == ("line", "black") else "-" + k + "-" + t, "-shortcut" if c == "shortcut" else "", g)
             name = "13 Pages" + (" Test" if tag else "")
             json.dump({
                 "name": name, "short_name": name, "description": "A community page for sealing the Word.",
-                "id": "/", "start_url": "home.html", "scope": "./", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#194990",
-                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png%s" % (kind, tone, w, n, PICS), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), ("android", "maskable")) for n in (192, 512)],
-                # any of the four may be the one on the phone, so Chrome is asked about all of them
-                "related_applications": [{"platform": "webapp", "url": file(k, t, tag)} for k in ("line", "solid") for t in ("black", "blue")]
-            }, open(os.path.join(root, file(kind, tone, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, tag)), "a").write("\n")
+                "id": "/", "start_url": "home.html", "scope": "./", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#F7FAFC",
+                "icons": [{"src": "assets/homescreen/%s-%s-%s-%d.png%s" % (kind, tone, w, n, PICS), "sizes": "%dx%d" % (n, n), "type": "image/png", "purpose": p} for w, p in (("icon", "any"), (cut, "maskable")) for n in (192, 512)],
+                # any of them may be the one on the phone, so Chrome is asked about all (it takes ten at most)
+                "related_applications": [{"platform": "webapp", "url": file(k, t, c, tag)} for c in ("android", "shortcut") for k in ("line", "solid") for t in ("black", "blue")]
+            }, open(os.path.join(root, file(kind, tone, cut, tag)), "w"), indent=2); open(os.path.join(root, file(kind, tone, cut, tag)), "a").write("\n")
 
 # ── the tab ──
 # A white circle, the 13 in its middle as in the app icons. The circle is just so large
-# that the stem stands on whole pixels at 16, 32 and 48: a quarter of its width from the left.
+# that the dove takes the same share of it as in the app icons and the stem stands on a whole
+# pixel at 32, the size of today's screens: 7 of 32 from the left.
 hexa = lambda c: "#%02X%02X%02X" % c
-b = BOX["solid"]; (mx, my) = MID["solid"]; R = 2 * (mx - b[0])
+b = BOX["solid"]; (mx, my) = MID["solid"]; R = (mx - b[0]) / (1 - 2 * 7 / 32)
 open(os.path.join(root, "assets", "favicon.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.1f %.1f %.1f %.1f"><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFFFFF"/><g fill="%s">%s</g></svg>\n' % (mx - R, my - R, 2 * R, 2 * R, mx, my, R, hexa(BLUE), "".join('<path d="%s"/>' % d for d in paths("dove-solid.svg"))))
 def tab(n):   # for browsers that take no SVG, and the picture on a notice
     many = max(8, 2048 // n) * n; z = many / (2 * R); disc, m = Image.new("L", (many, many), 0), Image.new("L", (many, many), 0)
