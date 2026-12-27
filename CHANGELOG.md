@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.615.0] — 2026-12-28 AEDT — A check that stops 13 Pages getting heavier without anybody noticing
+
+- **The owner:** "finding bit of lag here and there on my fold8 … any way we can optimise?" Each new thing weighs little, and together they were a lot.
+- **New check, tests/light.mjs**, in every full run. It counts, so a busy computer changes nothing: for each of eleven pages the pictures asked for
+  while nobody touches it, the layers that blur, how much they cover, the things on the page and the code; for seven 3D scenes the parts and triangles
+  of a picture, the shaders and the memory on the graphics chip. And all pages twice in the one app: nothing may stay behind.
+- **The budgets** stand in tests/light.json, a little above today's weight. Something may weigh more if it is worth it: node tests/light.mjs write, and the
+  commit says why.
+- **Tried on the version of the morning before:** it fails there on every page that never rested.
+- No Firebase change, nothing to see on the site. Revert point: the version before.
+
 ## ⚡ [2.614.0] — 2026-12-28 AEDT — My house gets ready on the side while its picture stands
 
 - **The owner:** "bit of lag here and there on my fold8 even after Downloading the files".
