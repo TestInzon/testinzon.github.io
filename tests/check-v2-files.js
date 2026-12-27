@@ -41,7 +41,13 @@ check("sw.js carries no release number, so it changes only when it is meant to",
 check("it answers for this site alone", /q\.url\.indexOf\(HERE\) !== 0\) return;/.test(kept) && !/https?:\/\//.test(kept));
 check("only for what is read, never for what is sent", /q\.method !== "GET"/.test(kept));
 check("nothing that somebody wants fresh comes from the store", /no-store\|reload\|no-cache/.test(kept) && /testing\\\.json/.test(kept));
-check("a script is looked at before anybody gets it", /right: s === sum/.test(kept) && /if \(x\.right\) return made/.test(kept));
+check("a script is looked at before anybody gets it", /right: s === sum/.test(kept) && /if \(x\.right\) return asked [^;]*made\(x\.body, path, v\)/.test(kept));
+/* 28 December 2026, "bit of lag … even after downloading the files", "just switching between pages": what the worker handed out didn't say how long it
+   holds, so every page asked it for all of its sixty files anew. Played in a browser: tests/files.mjs moves */
+check("what is handed out says how long it holds, a page never", /max-age=31536000, immutable/.test(kept) && /\\\.html\$\/\.test\(path\) \|\| \(isCode\(path\) && !v\) \? "no-cache"/.test(kept));
+check("a move within the one app waits for no line", /move = q\.destination === "iframe"/.test(kept) && /if \(move && mem\.v && !aside\) return;/.test(kept));
+{ const l = require("fs").readdirSync(require("path").join(__dirname, "..")).filter(f => /\.html$/.test(f)).filter(f => /fonts\.googleapis\.com\/css2[^"]*wght@\d+;/.test(require("fs").readFileSync(require("path").join(__dirname, "..", f), "utf8")));
+  check("the letters are asked for as one range (400..700), not weight by weight: the same files, but a third of the entries each page has to go through", !l.length, l.join()); }
 check("no names, no mail", !/@\w+\.\w+/.test(sw + dev + rel));
 
 // ── the pages ──

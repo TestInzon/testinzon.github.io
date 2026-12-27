@@ -10,6 +10,12 @@
    · A file is known by its CONTENT, a short sum in files.json, not by its ?v= number. A release fetches what changed, and
      nothing is kept that doesn't match the list.
    · An open page stays with its own release, a lobby and a round too: its files come from that release until it is closed.
+   Moving from page to page (one-app.js) never waits for any of it. The owner, 28 Dec 2026: "bit of lag here and there … even after
+   downloading the files", "just switching between pages". So:
+   · What is handed out says how long it holds (made()), and a script the last page had isn't asked for again by the next one. Without
+     that every move asked here for some sixty files, one by one, and took two to three times as long as with no worker at all.
+   · Only opening the site waits for the newest release. A move asks on the side.
+   · A new release is brought in first, quietly; until it is all here (or ten minutes long) moves stay in the one before (mem.was).
    · When in doubt it steps aside, and the site is what it is without it: no list, a list of another release, no room on the
      device, a store that doesn't answer. Pages that don't finish opening three times running have the kept scripts thrown away (device.js).
    The way out: node tools/files.js off, and push. This file is then replaced by one that clears up and removes itself, and
@@ -34,7 +40,7 @@ function find(name, k){ return caches.match(k, { cacheName: name }); }
 function key(path, sum){ return HERE + "__kept/" + sum + "/" + path; }
 
 /* ---------- what is remembered between two lives of this worker ---------- */
-var mem = { v: "", at: 0, mode: "", who: {}, gone: 0, with: "" }, lists = {}, loaded = null, aside = 0, room = true;
+var mem = { v: "", at: 0, mode: "", who: {}, gone: 0, with: "", was: null }, lists = {}, loaded = null, aside = 0, room = true;
 function ready(){
   return loaded || (loaded = soon(find(META, HERE + "__state").then(function(r){ return r && r.json(); }))
     .then(function(s){ if (s) Object.keys(s).forEach(function(k){ mem[k] = s[k]; }); }, function(){}));
@@ -73,11 +79,13 @@ function ask(){
   }).catch(function(){}).then(function(x){ asking = null; return x; }));
 }
 function take(v){
-  var news = mem.v && mem.v !== v; aside = 0; mem.v = v;
+  var news = mem.v && mem.v !== v; aside = 0;
+  if (news) mem.was = mem.was || { v: mem.v, t: Date.now() };   // two releases soon after each other: the one that is all here
+  mem.v = v; if (mem.was && mem.was.v === v) mem.was = null;
   return save().then(function(){ if (news) tell({ tp: "new", v: v }); });
 }
 function tell(m){ return self.clients.matchAll({ type: "window" }).then(function(l){ l.forEach(function(c){ c.postMessage(m); }); }).catch(function(){}); }
-function wipe(){ lists = {}; mem.v = ""; mem.who = {}; return Promise.all([caches.delete(STORE), caches.keys().then(function(ks){ return ks.indexOf(META) < 0 ? 0 : caches.delete(META); })]).catch(function(){}); }
+function wipe(){ lists = {}; mem.v = ""; mem.who = {}; mem.was = null; return Promise.all([caches.delete(STORE), caches.keys().then(function(ks){ return ks.indexOf(META) < 0 ? 0 : caches.delete(META); })]).catch(function(){}); }
 /* The browser keeps a page for ten minutes of its own: the ones it had from here are asked for anew, so that nobody goes back to an old one. */
 function anew(){ return held().then(function(h){ return Promise.all([""].concat(Object.keys(h).filter(function(p){ return /\.html$/.test(p); })).map(function(p){ return fetch(HERE + p, { cache: "reload" }).catch(function(){}); })); }).catch(function(){}); }
 function retire(){ aside = 1; mem.mode = "off"; return anew().then(wipe).then(function(){ return tell({ tp: "off" }); }).then(function(){ return self.registration.unregister(); }).then(wipe).catch(function(){}); }
@@ -89,13 +97,16 @@ function sumOf(buf){
 function plain(t){ return t.replace(VN, "?v="); }
 function made(body, path, v){
   var h = { "content-type": TYPES[ext(path)] || "application/octet-stream", "x-tp": v || "" };
-  if (/\.html$/.test(path)) h["cache-control"] = "no-cache";
+  /* how long the next page may use it without asking here: what carries a release's number never changes under it, a picture as long as GitHub says */
+  h["cache-control"] = /\.html$/.test(path) || (isCode(path) && !v) ? "no-cache" : isCode(path) ? "max-age=31536000, immutable" : "max-age=600";
+  if (v && isCode(path) && typeof body === "string" && body.search(VN) < 0) h["x-tp"] = "any";   // no number in it: the same for every release, and what the browser has worked out from it is kept, too
   return new Response(body, { status: 200, headers: h });
 }
 /* out of the store, with the ?v= numbers of the release that asks */
 function kept(path, sum, v){
   return soon(find(STORE, key(path, sum))).then(function(r){
-    if (!r || !isCode(path) || r.headers.get("x-tp") === v) return r || null;
+    if (!r || !r.headers.get("cache-control") && !isCode(path)) return r && made(r.body, path, v);
+    if (!isCode(path) || (r.headers.get("cache-control") && (r.headers.get("x-tp") === v || (v && r.headers.get("x-tp") === "any")))) return r;
     return r.text().then(function(t){
       t = t.replace(VN, "?v=" + v);
       if (v === mem.v) put(path, sum, made(t, path, v));
@@ -139,21 +150,25 @@ function pathOf(url){
 }
 function pageName(p, l){ if (p === "" || /\/$/.test(p)) return p + "index.html"; return l && !l[p] && l[p + ".html"] ? p + ".html" : p; }
 function line(q){ return fetch(q.url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" }); }   // asked anew: the browser keeps a page for ten minutes, a new one mustn't wait that long
+var STAGE = 10 * 60000;
 function open(e){
-  var q = e.request;
+  var q = e.request, move = q.destination === "iframe", v;      // a move within the one app: the site is open already
   return ready().then(function(){
     var again = q.cache === "no-cache" || q.cache === "reload";
     if (!again && mem.v && !aside && Date.now() - mem.at < FRESH && Date.now() >= mem.at) return;
-    var a = ask(); e.waitUntil(a); return Promise.race([a, sleep(WAIT)]);
-  }).then(function(){ return aside ? null : listOf(mem.v); }).then(function(l){
-    var v = mem.v, path = l && pageName(pathOf(q.url), l);
+    var a = ask(); e.waitUntil(a); if (move && mem.v && !aside) return; return Promise.race([a, sleep(WAIT)]);
+  }).then(function(){
+    if (mem.was && (!move || Date.now() - mem.was.t > STAGE || Date.now() < mem.was.t)){ mem.was = null; save(); }      // opened anew: from here on it is the new one
+    v = mem.was ? mem.was.v : mem.v; return aside ? null : listOf(v).then(function(l){ if (l || !mem.was) return l; mem.was = null; v = mem.v; return listOf(v); });
+  }).then(function(l){
+    var path = l && pageName(pathOf(q.url), l);
     if (!l || !l[path]) return line(q);
     var sum = l[path].slice(0, 8);
     return kept(path, sum, v).then(function(r){
       if (r){ note(e.resultingClientId, v); return r; }
       return bring(path, sum, v, HERE + path, "no-cache").then(function(x){
         if (x.right){ note(e.resultingClientId, v); return made(x.body, path, v); }
-        mem.at = 0; return line(q);
+        mem.at = 0; mem.was = null; return line(q);
       }, function(){ return line(q); });
     });
   }).catch(function(){ return line(q); });
@@ -170,11 +185,11 @@ function answer(e){
       if (!l || !l[path]) return fetch(q);
       var sum = l[path].slice(0, 8), range = q.headers.get("range");
       return kept(path, sum, v).then(function(r){
-        if (r) return range ? part(r, range) : r;
+        if (r) return range ? part(r, range) : isCode(path) && !asked && !/^vendor\//.test(path) ? again(r) : r;
         if (range) return fetch(q);
         if (!isCode(path)) return stream(e, path, sum, v);
         return bring(path, sum, v, q.url).then(function(x){
-          if (x.right) return made(x.body, path, v);
+          if (x.right) return asked || /^vendor\//.test(path) ? made(x.body, path, v) : again(made(x.body, path, v));
           if (x.status !== 200) return fetch(q);
           return other(e, path, v, x);
         });
@@ -182,12 +197,14 @@ function answer(e){
     });
   }).catch(function(){ return fetch(q); });
 }
+/* a script or list asked for without a release's number: the next page has to ask again, or it would get this release's. three.js has its number in its name. */
+function again(r){ var h = new Headers(r.headers); h.set("cache-control", "no-cache"); return new Response(r.body, { status: 200, headers: h }); }
 function newer(a, b){ a = a.split("."); b = (b || "0.0.0").split("."); for (var i = 0; i < 3; i++) if (+a[i] !== +b[i]) return +a[i] > +b[i]; return false; }
 /* The site has moved on, and this page still wants a script of its own release. A page that is just opening opens once more
    (the snippet "A file that didn't come" in every page does it) and is then the new one. One that stands open gets the file as
    it is now, as it would without this worker, under its own numbers. device.js fetches all scripts of a release early, so this is rare. */
 function other(e, path, v, x){
-  mem.at = 0; e.waitUntil(ask());
+  mem.at = 0; mem.was = null; e.waitUntil(ask());
   var w = mem.who[e.clientId];
   if (/^(script|style)$/.test(e.request.destination) && w && Date.now() - w.t < 30000 && !w.up) return Response.error();
   return made(x.body, path, "");
@@ -257,13 +274,15 @@ var JOBS = {
     if (!m.code) return caches.delete(STORE).then(function(){ return {}; });
     return store().then(function(c){ return held().then(function(h){ var l = []; Object.keys(h).filter(isCode).forEach(function(p){ h[p].forEach(function(s){ l.push(c.delete(key(p, s))); }); }); return Promise.all(l); }); }).then(function(){ return {}; });
   },
+  /* the newest release is all here: the next move is into it */
+  whole: function(m){ if (mem.was && m.v === mem.v){ mem.was = null; save(); } return {}; },
   tidy: function(){ return tidy().then(function(){ return {}; }); }
 };
 var stop = null;
 /* What no open page and no newest release needs goes. An old copy of a file that has changed stays until the new one is in: it is the sign that this device had it. */
 function tidy(){
   return self.clients.matchAll({ includeUncontrolled: true }).then(function(cs){
-    var who = {}, live = {}, sure = true; if (mem.v) live[mem.v] = 1;
+    var who = {}, live = {}, sure = true; if (mem.v) live[mem.v] = 1; if (mem.was) live[mem.was.v] = 1;
     cs.forEach(function(c){ var w = mem.who[c.id]; if (w){ who[c.id] = w; live[w.v] = 1; } else sure = false; });
     if (!sure || aside || !mem.v) return;
     mem.who = who; save();

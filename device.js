@@ -12,7 +12,7 @@
      TPDevice.release          this page's release, "2.540.0"
      TPDevice.newest()         the newest known, or ""
      TPDevice.on(what, f)      "new": a newer release is out. "change": the download has moved on
-     TPDevice.fresh()          true if the next move between pages must be a real one (a newer release is out)
+     TPDevice.fresh()          true if a newer release is out than this page's
      TPDevice.all              the download: state(), start(), pause(), stop(), drop(), look()                                */
 (function(){
   "use strict";
@@ -91,9 +91,11 @@
         if (!p || !p.v) return;
         var all = want() && !held(), l = [];
         if (all) l = p.need.slice(); else if (allowed()){ l = p.news.slice(); if (thrifty()) l = cap(l, 1500000); else l = l.concat(p.code.filter(function(x){ return !p.news.some(function(y){ return y[0] === x[0]; }); })); }
+        if (!p.news.length) ask({ tp: "whole", v: p.v });
         if (!l.length) return ask({ tp: "tidy" }, 20000);
         l.sort(function(a, b){ return rank(a) - rank(b); });
-        return lanes(l, all).then(function(){ if (!again) return ask({ tp: "tidy" }, 20000); }).then(look);
+        var news = p.news.map(function(x){ return x[0]; });
+        return lanes(l, all).then(function(){ if (plan && plan.v === p.v && !plan.need.some(function(x){ return news.indexOf(x[0]) >= 0; })) return ask({ tp: "whole", v: p.v }); }).then(function(){ if (!again) return ask({ tp: "tidy" }, 20000); }).then(look);
       });
     }).catch(function(){}).then(function(){ going = false; change(); if (again) run(); });
   }

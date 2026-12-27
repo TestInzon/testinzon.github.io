@@ -1,7 +1,7 @@
 // tests/files.mjs: the files that stay on the device (sw.js, device.js), rehearsed with releases of its own on a little server that
 // behaves like GitHub Pages. Nobody may be left with an old version, no page may get a mix of two releases, and the switch must take
 // the worker off again. (The owner, 26 December 2026: "preload as much of everything so that the game runs like a seamless app")
-//   node tests/files.mjs [part ...]    parts: update lobby tabs slow wrong off alone before idle full cleared none down half panel range
+//   node tests/files.mjs [part ...]    parts: moves update lobby tabs slow wrong off alone before idle full cleared none down half panel range
 // Needs a browser, as tests/center.mjs does.
 import http from "http"; import fs from "fs"; import os from "os"; import path from "path"; import cp from "child_process"; import crypto from "crypto"; import zlib from "zlib"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv.slice(2);
@@ -65,6 +65,20 @@ const news = async p => { await p.evaluate(() => TPDevice.check()); return until
 const left = p => p.evaluate(async () => ({ workers: (await navigator.serviceWorker.getRegistrations()).length, stores: await caches.keys() }));
 
 const PARTS = {
+  /* moving from page to page in the one app (one-app.js), 28 December 2026: nothing is asked for twice, no line is waited for, and a release changes over unseen */
+  async moves(){ const S = await site(A), p = await (await person()).tab(); await p.evaluateOnNewDocument(() => { try { localStorage.tp_one = "1"; } catch(e){} }); await go(p, S);
+    const F = async () => (await p.evaluateHandle(() => TPOne.now().f)).asElement().contentFrame(), inn = async f => { for (let i = 0; ; i++) try { return await (await F()).evaluate(f); } catch(e){ if (i > 20) throw e; await sleep(100); } };
+    const move = async u => { const n = S.list.length; await (await F()).evaluate(u => { rrgGo(u); }, u).catch(() => {}); const ok = await until(p, u => !TPOne.moving() && TPOne.now().ready && TPOne.now().url.includes(u), 15000, u); await sleep(400); return { ok, ms: await p.evaluate(() => TPOne.log.at(-1).ms), asked: S.list.slice(n) }; };
+    const all = () => inn(() => TPDevice.all.look().then(x => x && { v: x.v, code: x.code.length, news: x.news.length }));
+    check("the worker comes in", await until(p, () => navigator.serviceWorker.getRegistration().then(r => !!r && !!r.active), 45000)); for (let i = 0; i < 100; i++){ const x = await all(); if (x && x.v && !x.code) break; await sleep(300); }
+    await move("friends.html"); await move("home.html"); await move("friends.html"); const born = await p.evaluate(() => performance.timeOrigin); await move("home.html");
+    const again = await inn(() => performance.getEntriesByType("resource").filter(e => /\.(js|css)\?v=/.test(e.name) && e.renderBlockingStatus === "blocking" && e.workerStart > 0).map(e => e.name.split("/").pop())); check("a script the last page had isn't asked for again", again.length < 4, again.length + ": " + again.join());
+    const past = async () => { await stopWorker(p); await inn(async () => { const c = await caches.open("tp-files-meta"), k = (await c.keys()).find(x => /__state$/.test(x.url)), s = await (await c.match(k)).json(); s.at = 1; await c.put(k, new Response(JSON.stringify(s))); }); };
+    let asked = 0; S.hook = async u => { if (u === "release.js"){ asked++; await sleep(4000); } }; await past(); let x = await move("friends.html"); check("a line that takes four seconds to answer isn't waited for", x.ok && x.ms < 1000, x.ms + " ms"); check("but the newest release was asked for", asked > 0); await sleep(4200);
+    S.hook = async u => { if (/\.(html|js|css)$/.test(u) && !/^(release|sw)\.js$/.test(u)) await sleep(1500); }; S.dir = B; await inn(() => { TPDevice.check(); }); await until(p, () => TPOne.now().f.contentWindow.TPDevice.fresh()); x = await move("home.html");
+    check("a release is out and still on its way: the move stays in the one before, whole and at once", await inn(() => TPDevice.release + " " + document.getElementById("mark").textContent + " " + window.__mark) === "2.900.0 A A" && x.ms < 1000, x.ms + " ms"); S.hook = null;
+    for (let i = 0; i < 60; i++){ const y = await all(); if (y && !y.news) break; await sleep(300); } await sleep(1500); await move("friends.html"); x = await move("home.html"); check("then the next one is the new one", await inn(() => TPDevice.release + " " + document.getElementById("mark").textContent + " " + window.__mark) === "2.901.0 B B", await inn(() => TPDevice.release + " " + window.__mark));
+    check("and the page that stays was never opened anew", await p.evaluate(() => performance.timeOrigin) === born); check("no error", !p.errs.length, p.errs.join()); S.srv.close(); },
   /* a release: the next page is the new one, only what changed comes, and nothing else is thrown away */
   async update(){ const S = await site(A), p = await (await person()).tab(); await settle(p, S); let x = await go(p, S); check("second visit: nothing is downloaded", x.asked.filter(q => q.st === 200 && !/^(sw|release)\.js/.test(q.u)).length === 0, x.asked.map(q => q.u).join()); check("it is release A", await made(p) === IS.A, await made(p));
     S.dir = B; check("the open page hears of B", await news(p)); check("and stays A", await made(p) === IS.A); x = await go(p, S); check("the next page is B, all of it", await made(p) === IS.B, await made(p));

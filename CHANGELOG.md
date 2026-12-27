@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.600.0] — 2026-12-28 AEDT — Moving from page to page takes less than half as long
+
+- **The owner:** "finding bit of lag here and there on my fold8 even after 'Downloading' the files already to my phone",
+  and "sometimes just switching between pages".
+- **Why, three things, all from the files kept on the device (sw.js):**
+  1. What was handed out didn't say how long it holds. So each page asked for all of its forty to sixty files anew, one by
+     one. With the files on the device a move took two to three times as long as without them.
+  2. Once a minute a move waited for the internet to say which release is the newest, up to a second on a poor line.
+  3. After a release the next move opened the whole site anew, in the middle of using it, and fetched what had changed right then.
+- **Now:** a file the last page had is there at once. Only opening the site waits for the newest release, a move asks on the
+  side. A release is brought in quietly first, and the change-over is an ordinary move that nobody sees; after ten
+  minutes it comes in any case. Opening the site or refreshing still gives the newest at once.
+- **Letters:** the Korean and English letters are asked for as one range instead of weight by weight. The same files and the
+  same look, but each page goes through 127 entries instead of 390.
+- **Measured** on our own computer, slowed down four times, everything downloaded, from the finger to the new page:
+  Friends 1.69 to 0.62 s, Home 1.61 to 0.68, Settings 1.70 to 0.90, My house 1.74 to 0.77. Only his phone can say how it feels.
+- **Check:** tests/files.mjs moves (nothing asked twice, no line waited for, a release that changes over unseen), tests/check-v2-files.js.
+- No Firebase change. Revert point: the version before.
 ## 🎨 [2.599.0] — 2026-12-28 AEDT — Today lies along Home's window, so Study and Games stay in sight
 
 - **Seen on Test right after v2.598.0:** on a wide window the Today card was a tall white field with a few words at its left,

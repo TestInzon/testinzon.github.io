@@ -18,6 +18,9 @@
   var PAGES = ["home", "house", "profile", "friends", "settings", "account", "review", "origin", "fast-victorious", "stamp", "impostor"];
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
 
+  /* What the page that stays is made of. A page of a later release compares: only if this has changed must the page that stays be opened anew */
+  var SELF = [API, PAGES, outside, ls, ss, on, name, ours, abs, bare].join("\n");
+
   var w = window, d = document, top = null, box = null, V = (/\?v=([\d.]+)/.exec((d.currentScript || {}).src || "") || [])[1] || "";
   try { if (w.top !== w && w.top.location.origin === w.location.origin && w.top.TPOne && w.frameElement && w.frameElement.tpPage){ top = w.top.TPOne; box = w.frameElement; } } catch(e){ return; }
   function ls(k, v){ try { if (v === undefined) return w.localStorage.getItem(k); if (v === null) w.localStorage.removeItem(k); else w.localStorage.setItem(k, v); } catch(e){} return null; }
@@ -70,9 +73,10 @@
     }
     /* it can't run in the frame: this tab goes back to separate pages */
     function room(){ try { var S = now.f.contentWindow.TPSeat; return !!(S && S.here && S.here()); } catch(e){ return false; } }
-    /* A newer release is out (device.js says so, or the page inside is already of a newer one than this): the next move opens it for real, so
-       nobody stays on an old one because the page never closed. Never out of a room or in a match */
-    function old(){ try { var W = now.f.contentWindow, D = W.TPDevice; return ((now.v && V && now.v !== V) || !!(D && D.fresh && D.fresh())) && !room(); } catch(e){ return false; } }
+    /* A newer release needs nothing here: each page inside comes from the newest one that is all on the device (sw.js), and nobody sees the change-over.
+       Until 28 December 2026 every move after a release opened the whole site anew, in the middle of using it. Only if THIS file has changed what the
+       page that stays does is the next move a real one, and never out of a room or in a match */
+    function old(){ try { return !!now.self && now.self !== SELF && !room(); } catch(e){ return false; } }
     function lost(p){ if (p === now || p === next){ ss("tp_one_off", "1"); w.location.replace(p.url); if (abs(p.url).hash) w.location.reload(); } }
     function real(u, replace){ if (replace) w.location.replace(u); else w.location.href = u; }
     function put(p, how, s){ var st = { tp: p.key, s: s === undefined ? null : s }; try { w.history[how](st, "", p.url); } catch(e){} }
@@ -156,7 +160,7 @@
   function inside(){
     var p = box.tpPage, H = w.history, native = { push: H.pushState, replace: H.replaceState }, raf = w.requestAnimationFrame, caf = w.cancelAnimationFrame, gone = false, first = !p.alive;
     if (!on()){ if (p === top.now() || !p.ready){ top.real(w.location.href, true); } return; }   // switched off meanwhile
-    p.alive = true; p.ready = false; p.v = V;
+    p.alive = true; p.ready = false; p.v = V; p.self = String(SELF);
     if (p === top.now() && p.url !== w.location.href) top.replace(p, w.location.href, null);      // a browser that can't tell us beforehand that a page goes somewhere (no Navigation API): the frame went by itself
     /* What a page made ready writes down ("the last page was me") waits until somebody sees it, and is forgotten if nobody does */
     var kept = [];
