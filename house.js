@@ -292,7 +292,7 @@
   function placeOf(k){ return C.THINGS[k][0]; }
   function home(k){ var L = T.room(who); return k && L.length < C.MOST && !L.some(function(e){ return e[0] === k; }) ? L.concat([[k]]) : L; }      // what stands there, with this one tried: it finds a free place by itself
   function spot(k){ var h = H3 && H3.things.here[k]; return h && h.at || []; }      // and there it stays
-  function roll(ride){ pick.garage = ride; pick.paint = paintOn(ride); }
+  var rode = ""; function roll(ride){ rode = wornRide(); pick.garage = ride; pick.paint = paintOn(ride); }
   // The wardrobe: pick.wardrobe is the piece in the hand, pick.col its colour. On at once in the picture and in the room; bought or put on by the button.
   function wornCol(p){ return C.wearing(who, look()).reduce(function(c, q){ return q[0] === p ? q[1] || "own" : c; }, ""); }      // "" when it isn't on
   function lastCol(p){ return wornCol(p) || (p === "own" ? (look().col || "").split("-")[2] : "") || "own"; }
@@ -461,7 +461,7 @@
     if (!RRG.identity() && !rrgCachedIdentity()) return;
     if (avatar() !== who){ TPArrange.stop(); who = avatar(); pick = { garage: "", wardrobe: "", col: "", paint: "", thing: "" }; asking = ""; }
     if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : "garage";
-    if (!pick.garage) roll(wornRide());
+    if (!pick.garage || pick.garage === rode && rode !== wornRide()) roll(wornRide());      // the account came later than the page: what they really ride
     var wish = /^#thing-([a-z]+)$/.exec(location.hash); if (wish){ if (C.THINGS[wish[1]]){ tab = "garage"; part = "things"; pick.thing = wish[1]; } history.replaceState(history.state, "", location.pathname + location.search); }      // seen at a friend's
     if (!pick.wardrobe) hold(top());
     $("houseLoading").classList.add("hidden"); $("houseWrap").classList.remove("hidden");

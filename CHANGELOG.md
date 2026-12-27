@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.596.0] — 2026-12-28 AEDT — The hang glider stays when you walk around your garage
+
+- **The owner:** "intermittent hang glider missing during looking around mode in garage", and only its shadow
+  was left on the plate; "I am not casting a shadow".
+- **Why:** while you walk your own body isn't drawn, only its shadow. The jacket of a glider's pilot is painted
+  with the same paint as the glider, and the paint was what was switched off, so the glider went with its pilot.
+  Whoever was riding also stayed on the vehicle, shadow and all. Standing beside it, all was well: "intermittent".
+- **Now:** you walk on your own feet with your vehicle standing beside you, whichever of the five it is, and only
+  the body itself is left out. Something new put in the room meanwhile, or other clothes, changes nothing about that.
+- **Found on the way:** on a device where the account came later than the page, My house showed the car instead of
+  what you ride. It follows the account now.
+- **Check:** tests/walk.mjs asks in all ten homes, with every vehicle in turn, whether the vehicle is drawn whole,
+  whether your body isn't, and whether your shadow goes with you.
+- No Firebase change. Revert point: the version before.
 ## 🌅 [2.595.0] — 2026-12-28 AEDT — Impostor: the Guardian's cloak keeps clear of everybody
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/film.js, tests/clip-impostor.mjs.

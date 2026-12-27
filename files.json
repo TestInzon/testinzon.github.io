@@ -1,4 +1,4 @@
-{"v":"2.595.0","f":{
+{"v":"2.596.0","f":{
 "account.html":"n1peCT5Dmu4",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"4SOT-RCohs0",
@@ -3059,8 +3059,8 @@
 "house-show3d.js":"s4FlyrTT1237",
 "house.css":"8Mc78bUIdvg",
 "house.html":"PRnnrtkpdbd",
-"house.js":"j433L3Ix1lpb",
-"house3d.js":"yruzkBlLubv",
+"house.js":"uMxBw6DT1ltg",
+"house3d.js":"qZjhF0yvuk6",
 "icons.css":"gWgRo4gPpi5",
 "icons.js":"86bxwuvJ4xz",
 "impostor-3d.css":"1LQb8bZd83x",
@@ -3357,5 +3357,5 @@
 "vendor/three-0.160.0.module.min.js":"PmkKx9GAedi1",
 "verse-picker.css":"1Bomk0r44m7",
 "visits.js":"AH15feSh2jq",
-"walk3d.js":"MYLaIz-Z98n"
+"walk3d.js":"qDTY--N19wl"
 }}

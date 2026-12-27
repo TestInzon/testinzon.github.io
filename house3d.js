@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.595.0';
+import { model } from './models3d.js?v=2.596.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
@@ -83,7 +83,7 @@ export async function open(canvas, o) {
   const narrow = () => W > 0 && (W - freeTo.l - freeTo.r) / (H - freeTo.t - freeTo.b) < .82;
   const aside_ = new THREE.Vector3(), facing = () => who && cam ? clamp(Math.atan2(C.position.x - who.root.position.x, C.position.z - who.root.position.z) * .8, -.5, .7) : .2;
   const glance = now => { aside_.copy(C.position); if (o.calm) return aside_; const n = Math.floor(now / 11), u = now - n * 11 - 5.5 - (n * 37 % 10) * .3; if (u > 0 && u < 1.1) { const s = n % 2 ? 1 : -1, d = aside_.distanceTo(who.root.position) * .42; aside_.x += s * d; aside_.y += (n % 3 - 1) * d * .3; } return aside_; };
-  const place = afoot => { spots = null; // the character on what they try, or beside their own car (afoot: beside this one too)
+  const place = afoot => { spots = null; const inside = !!legs && legs.inside; if (inside) afoot = true; // the character on what they try, or beside their own car (afoot: beside this one too)
     if (!who || !car) return;
     if (spin) { spin.parent.removeFromParent(); spin = null; } const close_ = narrow() && want.at === undefined && !want.close && !things.rug && !things.of('corner') && !things.of('seat') && !want.arrange && !arranged();      // in a tall, narrow window they stand closer together, so that both are large (v2.556.0)
     who.root.removeFromParent();
@@ -92,7 +92,7 @@ export async function open(canvas, o) {
     else if (sits) { const s = sits, k = 1.02 * s.k / 1.5; who.hold(null); S.add(who.root); who.root.scale.setScalar(k); who.root.position.copy(s.at).y -= (who.info.sitDrop ?? .16) * k * .55; who.root.rotation.set(0, s.q, 0); who.pose('sit', { instant: true }); who.express('happy', { instant: true }); }
     else { who.hold(null); S.add(who.root); who.root.scale.setScalar(1.02); if (want.arrange) who.root.position.set(.16, .11, 1.14); else if (arranged()) who.root.position.set(KEEP.stand[0] - aside, .02, KEEP.stand[1]); else if (usual('corner') || id === 'paddy' && usual('seat')) who.root.position.set(-1.12 - aside, .02, 1.12); else if (close_) who.root.position.set(-.72 - aside * .5, .02, 1.42); else who.root.position.set(-1.5 - aside, .02, .95); /* before the car while the garage is being arranged, out of the way; a step aside for what stands in the corner; a wide tail needs the room beside a beanbag too */ who.root.rotation.set(0, facing_(), 0); who.pose(want.close || want.arrange ? 'stand' : 'present', { instant: true }); who.express('smile', { instant: true }); }
     plate.position.set(riding ? .2 : close_ ? .62 : 1.12, 0, riding ? .35 : close_ ? -.55 : -.35); if (rug) { rug.visible = !riding && !things.rug; const mine = want.arrange || arranged(); rug.position.set(mine ? KEEP.stand[0] - aside - .05 : close_ ? -.77 - aside * .5 : -1.55 - aside, rug.position.y, mine ? KEEP.stand[1] - .1 : close_ ? 1.32 : .85); } things.root.visible = true; sat = !!sits; camTo = { yaw: 0, high: 0, ...(want.arrange ? LOOK.arrange : want.at !== undefined ? (things.here[want.at] && !things.here[want.at].at && things.here[want.at].place === 'wall' && id === 'koda' ? LOOK.shelf : lookAt(things, want.at)) : want.close ? want.low ? SHOT.low : SHOT.close : riding ? SHOT.ride : Object.keys(things.here).length > 1 ? SHOT.own : SHOT.car) }; turnTo = riding && !car.v.seat.stand ? -.95 : close_ && !riding ? -1.02 : -.62;
-    car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; stale = true; if (!cam) { cam = { ...camTo }; turn = turnTo; }
+    car.g.position.y = car.v && !riding ? (car.ride === 'hoverboard' ? .34 : .1) : .1 + (car.v && car.v.fly || 0) * .94; stale = true; if (!cam) { cam = { ...camTo }; turn = turnTo; } if (inside) { who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.again(); }
   };
   const shed = () => { for (const [k, c] of had) if (c !== car) { had.delete(k); if (c.v && c.v.dispose) c.v.dispose(); break; } };   // tried on many colours: the oldest goes
   const show = w => busy = busy.then(async () => {
@@ -121,16 +121,16 @@ export async function open(canvas, o) {
     if (who) { headAt.setFromMatrixPosition(who.bones.head.matrixWorld); const far = eyeAt.distanceTo(headAt); if (far < 1.7) eyeAt.sub(headAt).setLength(1.7).add(headAt); }
     C.position.lerp(eyeAt, m); seenAt.lerp(T.at, m); C.lookAt(seenAt);
   };
-  const wander = { on(yes) { if (!!tour === !!yes) return; if (yes) { const d = farthest(); tour = { yaw: 0, pitch: .20, d, at: MIDDLE.clone(), to: { yaw: 0, pitch: .20, d, at: MIDDLE.clone() } }; } else { tour = null; if (legs) legs.on(false); } drag = null; fingers.clear(); if (o.calm) { mix = yes ? 1 : 0; frame(); } },
+  const wander = { on(yes) { if (!!tour === !!yes) return; if (yes) { const d = farthest(); tour = { yaw: 0, pitch: .20, d, at: MIDDLE.clone(), to: { yaw: 0, pitch: .20, d, at: MIDDLE.clone() } }; } else { tour = null; home_(); } drag = null; fingers.clear(); if (o.calm) { mix = yes ? 1 : 0; frame(); } },
     turn(dx, dy) { if (!tour) return; const t = tour.to; t.yaw = clamp(t.yaw + dx, -TURN, TURN); t.pitch = clamp(t.pitch + dy, -.06, .62); },
     zoom(k, x = 0, y = 0) { if (!tour) return; const t = tour.to, most = farthest(), d = clamp(t.d * k, NEAR, most), vf = Math.tan(C.fov * Math.PI / 360), g = t.d - d, c = Math.cos(t.yaw), s = Math.sin(t.yaw), wide = 1 - (d - NEAR) / (most - NEAR); t.at.x += (x * vf * C.aspect * c) * g; t.at.z -= (x * vf * C.aspect * s) * g; t.at.y += y * vf * g; t.d = d;      // what is under the finger stays there
       t.at.x = clamp(t.at.x, -3.1 * wide, 3.1 * wide); t.at.y = clamp(t.at.y, MIDDLE.y - 1.0 * wide, MIDDLE.y + 1.7 * wide); t.at.z = clamp(t.at.z, -1.1 * wide, 1.0 * wide + .1); },
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { if (legs) legs.on(false); if (thin !== null && who && car && !sat && !act && narrow() !== thin) { place(); step(0, at); } thin = null; frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.595.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; plate.rotation.y = turn = turnTo; thin = narrow(); legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.596.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
-  let legs = null, thin = null; const FOV = C.fov;      // their own steps through it (walk3d.js)
+  let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)
   const aim_ = () => { if (legs && C.fov !== FOV) { C.fov = FOV; C.near = .1; C.updateProjectionMatrix(); }
     // a wide window sees no further than the walls: it comes closer, and looks a little lower
     const flat = clamp(C.aspect - 2, 0, 1) * clamp(1 - 6 * cam.yaw, 0, 1), cx = cam.cx * (1 - .5 * flat), cy = cam.cy - .24 * flat, vf = Math.tan(C.fov * Math.PI / 360), all = Math.max(cam.wide * (C.aspect < .9 ? .92 : 1) / 2 / (vf * C.aspect), cam.tall / 2 / vf), dist = Math.min(all, (6.5 + 1.9 * flat) / 2 / (vf * C.aspect)), low = (1 - dist / all) * 1.1;
