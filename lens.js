@@ -6,6 +6,7 @@
           open,                        how wide the lens is open: 0.03 gentle, 0.06 a portrait
           near: true }                 things nearer than `from` grow soft too (only where nothing near has to be read)
      eye.off = true                    from now on always sharp: the first thing a slow device gives up
+     eye.ready()                       its shaders begun before its first picture (TPGL.built says when they are there)
      eye.resize(), eye.dispose()
    How much a thing blurs follows real glass: open x |1 / its distance - 1 / the nearest sharp distance|, as a share of the
    picture's height, and never more than MOST. So a wide view over a country stays sharp by itself (blurred, it would look
@@ -44,6 +45,7 @@ export function lens(gl) {
       U.map.value = sharp.texture; U.deep.value = sharp.depthTexture; U.z.value.set(c.near, c.far, look.from, Math.max(look.from + .01, look.to)); U.open.value = look.open; U.px.value.set(1 / w, 1 / h); U.side.value = -1; pass(down, A); soften(A, B); U.bl.value = A.texture;
       U.hasNear.value = look.near ? 1 : 0; if (look.near) { C = C || small(); U.side.value = 1; pass(down, C); soften(C, B); U.fr.value = C.texture; }
       pass(last, null); gl.shadowMap.autoUpdate = auto;
-    }, resize() { if (sharp) drop(); }, dispose() { drop(); quad.geometry.dispose(); [down, blur, last].forEach(m => m.dispose()); } };
+    }, ready() { sizes(); for (const [m, to] of [[down, A], [blur, B], [last, null]]) { quad.material = m; gl.setRenderTarget(to); gl.compile(S, cam); } gl.setRenderTarget(null); },
+    resize() { if (sharp) drop(); }, dispose() { drop(); quad.geometry.dispose(); [down, blur, last].forEach(m => m.dispose()); } };
   return me;
 }

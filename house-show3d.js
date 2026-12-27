@@ -90,7 +90,7 @@ export function stage(H) {
   const set = (roomK, soft, front, back, edge) => { light(roomK, soft, front, back); lamps = { front, edge }; };
   /* depth (13pages/depth-check.md; the owner: "introduce blur, fog, and shadows to create depth"): whoever it is about is sharp from front to back, the room
      behind grows soft and hazy, and a soft dark spot lies where feet and platform touch the ground. A light device gets no lens, and a slow one gives it up */
-  const glass = lite ? null : lens(R), haze = new THREE.Fog('#000000', 9, 60), thick = V(0, 0, 0); let focus = null, slow = 0, seen = 0;
+  const glass = lite ? null : lens(R), haze = new THREE.Fog('#000000', 9, 60), thick = V(0, 0, 0); let focus = null, slow = 0, seen = 0, over = false;
   const spot = (r, k) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, `rgba(58,30,8,${k})`); g.addColorStop(.45, `rgba(58,30,8,${k * .6})`); g.addColorStop(1, 'rgba(58,30,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 1; return m; };
   const feet = spot(.74, .5), under = spot(1.75, .6); feet.position.y = .063; under.position.y = -.026; step.add(feet, under);
@@ -303,7 +303,11 @@ export function stage(H) {
     run(a); return key;
   }
   /* everything drawn once out of sight, so that the first burst doesn't make a phone think */
-  function warm() { const L = [paper.o, spark.o, drops.o, rays, step, shine, hole], v = L.map(o => o.visible); L.forEach(o => { o.visible = true; }); try { R.compile(S, C); S.fog = haze; R.compile(S, C); if (glass) { glass.draw(S, C, { from: 0, to: 6, open: .2 }); glass.resize(); } S.fog = null; H.draw(); } catch (e) { S.fog = null; } L.forEach((o, i) => { o.visible = v[i]; }); }
+  async function warm() {      // first with the haze, then without: what the room is drawn with in the meantime is what it was
+    const L = [paper.o, spark.o, drops.o, rays, step, shine, hole], all = f => { const v = L.map(o => o.visible); L.forEach(o => { o.visible = true; }); try { f(); } catch (e) {} S.fog = null; L.forEach((o, i) => { o.visible = v[i]; }); };
+    all(() => { S.fog = haze; R.compile(S, C); S.fog = null; R.compile(S, C); }); if (glass) glass.ready(); await window.TPGL.built(R); if (over || now) return;
+    all(() => { if (glass) { S.fog = haze; glass.draw(S, C, { from: 0, to: 6, open: .2 }); glass.resize(); S.fog = null; } H.draw(); });
+  }
   return { show, pose, stop, warm, choices, on: () => !!now, at(t) { if (now) now.at = t; }, POSE: Object.keys(POSE),
-    end() { stop(); if (glass) glass.dispose(); for (const m of [feet, under]) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } paper.end(); spark.end(); drops.end(); for (const m of [rays, step, rim, shine, hole]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } } };
+    end() { over = true; stop(); if (glass) glass.dispose(); for (const m of [feet, under]) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } paper.end(); spark.end(); drops.end(); for (const m of [rays, step, rim, shine, hole]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } } };
 }

@@ -19,7 +19,7 @@
     if (!h3) return Promise.resolve(null);
     if (of === h3 && G) return Promise.resolve(G);
     mod = mod || import("./house-show3d.js" + VER).catch(function(e){ mod = null; throw e; });
-    return mod.then(function(m){ if (of !== h3 || !G){ var g = m.stage(h3); of = h3; G = g; try { g.warm(); } catch(e){} } return G; });
+    return mod.then(function(m){ if (of !== h3 || !G){ var g = m.stage(h3); of = h3; G = g; g.warm().catch(function(){}); } return G; });
   }
   function soon(p, ms){ return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok(null); }, ms); })]).catch(function(e){ console.warn("house show", e); return null; }); }
   function sounds(){ return !!window.TPSfx && TPSfx.enabled(); }

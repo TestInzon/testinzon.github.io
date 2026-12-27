@@ -361,7 +361,7 @@
     clearTimeout(snapT);
     snapT = setTimeout(function(){
       if (!H3 || (tab !== "garage" && tab !== "shells") || furn() || pick.garage !== wornRide() || pick.paint !== paintOn(pick.garage) || document.hidden) return;
-      T.picture(H3.picture());
+      var h = H3, as = VER + who + JSON.stringify(scene()); if (T.pictured(as)) return; Promise.resolve(h.picture()).then(function(d){ if (d && h === H3) T.picture(d, as); });
     }, 3600);
   }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }

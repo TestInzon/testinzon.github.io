@@ -84,6 +84,29 @@ window.TPGL = (function(){
       } catch(e){}
       return true;
     },
+    // Everything a scene needs is made ready BEFORE its first picture, on the side, so that the page doesn't stand still for it (v2.614.0): the pictures on
+    // its surfaces are unpacked away from the page, the shaders put together by the chip while the page goes on, the surfaces handed over one at a
+    // time. o: the scene, or something on its way into it (then to: the scene). gone: says that nobody wants it any more. Never rejects, and never waits
+    // longer than ms. A chip that hasn't answered by then is handed nothing.
+    built: function(r, ms){      // every shader asked for so far is there: asked in a way nobody has to wait for
+      const end = performance.now() + (ms || 6000); return new Promise(function(go){ (function look(){ let yes = true; try { yes = r.info.programs.every(function(p){ return !p.isReady || p.isReady(); }); } catch(e){} if (yes || performance.now() > end) go(yes); else setTimeout(look, 12); })(); });
+    },
+    ready: function(r, o, cam, to, ms, gone){
+      const maps = new Set(), wait = new Promise(function(go){ setTimeout(go, ms || 6000); }), breathe = function(){ return new Promise(function(go){ setTimeout(go, 0); }); };
+      o.traverse(function(x){ (Array.isArray(x.material) ? x.material : x.material ? [x.material] : []).forEach(function(m){ for (const k in m) if (m[k] && m[k].isTexture) maps.add(m[k]); for (const k in m.uniforms || {}){ const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) maps.add(u.value); } }); });
+      const open = window.createImageBitmap ? Array.from(maps).map(function(t){
+        const pic = t.image; if (!(pic instanceof HTMLImageElement) || !pic.complete || !pic.naturalWidth || t.__open === t.version) return null; t.__open = t.version;
+        return createImageBitmap(pic, { imageOrientation: t.flipY ? "flipY" : "none", premultiplyAlpha: t.premultiplyAlpha ? "premultiply" : "none", colorSpaceConversion: "none" }).then(function(b){
+          const was = t.onUpdate; t.image = b; t.onUpdate = function(x){ t.image = pic; t.onUpdate = was; b.close(); if (was) was(x); };      // handed over: the packed picture is all that is kept
+        }).catch(function(){});
+      }) : [];
+      const all = (async function(){
+        r.compile(o, cam, to || null); const there = TPGL.built(r, ms); await Promise.all(open); if (!await there) return;
+        let t0 = performance.now(); for (const p of Array.from(r.info.programs)){ p.getUniforms(); p.getAttributes(); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
+        for (const t of maps){ if (gone && gone()) return; if (t.isRenderTargetTexture || t.isVideoTexture) continue; r.initTexture(t); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
+      })().catch(function(e){ console.warn("3D made ready", e); });
+      return Promise.race([all, wait]);
+    },
     // A window over the page draws a scene of its own (the ring of characters, avatar3d.js): whatever stands behind it
     // waits, so that the one looked at has the chip to itself. only(null): everybody again.
     only: function(r){ front = r || null; },

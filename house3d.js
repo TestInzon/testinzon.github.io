@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model, COAT } from './models3d.js?v=2.613.0';
+import { model, COAT } from './models3d.js?v=2.614.0';
 import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
@@ -44,7 +44,7 @@ async function vehicle(ride, id, paint) {
 }
 shaded(COAT);      // whoever walks past their vehicle darkens it too
 export async function open(canvas, o) {
-  const id = AVATAR_TO_CHARACTER[o.id] || o.id, R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!o.still, powerPreference: 'low-power' });
+  const id = AVATAR_TO_CHARACTER[o.id] || o.id, R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!o.still, powerPreference: 'low-power' }); R.debug.checkShaderErrors = false;      // four questions to the chip for each material, and the page waits for every answer
   let room; try { room = await home(AVATAR[id], o); } catch (e) { R.dispose(); window.TPGL.free(R); throw e; }
   R.shadowMap.enabled = !o.lite; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(30, 1, .1, 160); S.background = new THREE.Color(room.out.sky[0]); S.add(room.group);
@@ -103,6 +103,12 @@ export async function open(canvas, o) {
     const is = w.ride + '|' + (w.paint || ''); if (!had.has(is)) { if (had.size > 11) shed(); had.set(is, await vehicle(w.ride, id, w.paint)); } if (dead) return;
     let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; } }
     if (JSON.stringify(w.home || 0) !== things.was) { things.was = JSON.stringify(w.home || 0); await things.set(w.home || {}, things.shown && w.fresh); things.shown = true; if (dead) return; }
+    /* what is new comes in once the chip has it: until then the picture, or whoever stands there, stays, and the page never waits (TPGL.ready) */
+    const next = had.get(is), ready = window.TPGL.ready; if (ready) {
+      if (!who) { S.add(c.root); plate.add(next.g); lens(); await ready(R, S, C, null, 6000, () => dead); next.g.removeFromParent(); c.root.removeFromParent(); }
+      else { if (c !== who) await ready(R, c.root, C, S, 2500, () => dead); if (next !== car) await ready(R, next.g, C, S, 2500, () => dead); }
+      if (dead) { if (c !== who) c.dispose(); return; }
+    }
     things.seat(w.at); if (want && want.at !== w.at) roundTo = near = 0; want = w; const now = had.get(is); if (car !== now) { const other = !car || car.ride !== w.ride; if (car) car.g.removeFromParent(); car = now; plate.add(car.g); if (other) spun = o.calm ? 0 : -1.1; }
     if (c !== who) { const old = who; if (spin) { spin.parent.removeFromParent(); spin = null; } who = c; dressed = dress; place(); if (old) old.dispose(); } else place();
     const f = o.from && o.from(); o.from = null; if (f) begin(f);
@@ -131,7 +137,7 @@ export async function open(canvas, o) {
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     press() { const b = canvas.getBoundingClientRect(), e = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }; if (legs && legs.inside && !touch(e)) legs.to(rayAt(e.clientX, e.clientY)); },      // on whatever the dot in the middle lies
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.613.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.614.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)
@@ -197,8 +203,8 @@ export async function open(canvas, o) {
   function react(kind) { if (!who || act) return; if (kind === 'got' && !o.calm) party = 1; who.express(kind === 'got' ? 'cheering' : 'laughing', { hold: 1.8 }); if (!spin && !sat) who.pose(kind === 'got' ? 'cheer' : 'wave', { hold: 1.8 }); }
   /* the room as it stands now, twice as wide as high: Home's door shows it */
   function picture() {
-    if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, k = s.width / W, x = free.l * k, y = free.t * k, sw = s.width - x - free.r * k, sh = s.height - y - free.b * k, w = Math.min(sw, sh * 2), h = w / 2; c.width = 640; c.height = 320;
-    c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320); return c.toDataURL('image/jpeg', .84);
+    if (!W || !who || act || party > 0) return Promise.resolve(''); draw(); const c = document.createElement('canvas'), s = canvas, k = s.width / W, x = free.l * k, y = free.t * k, sw = s.width - x - free.r * k, sh = s.height - y - free.b * k, w = Math.min(sw, sh * 2), h = w / 2; c.width = 640; c.height = 320;
+    c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320); return new Promise(ok => c.toBlob(b => { if (!b) return ok(''); const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ok(''); f.readAsDataURL(b); }, 'image/jpeg', .84));      // packed on the side, the page goes on
   }
   /* the whole of it as it is just now, smaller: Home shows it until the 3D is there again */
   function shot(wide, q = .82) { if (!W || !who || act) return ''; draw(); const c = document.createElement('canvas'), k = Math.min(1, wide / canvas.width); c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }

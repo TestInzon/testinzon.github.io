@@ -7,19 +7,19 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.613.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.613.0';
-import { fit, model } from './models3d.js?v=2.613.0';
-import { makeRoad, bump } from './race-road.js?v=2.613.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.613.0';
-import { AIR, airOf } from './race-air.js?v=2.613.0';
+import { loadCharacter } from './characters3d.js?v=2.614.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.614.0';
+import { fit, model } from './models3d.js?v=2.614.0';
+import { makeRoad, bump } from './race-road.js?v=2.614.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.614.0';
+import { AIR, airOf } from './race-air.js?v=2.614.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
 host.className = 'r3d-host';
 let renderer;
 // My house (house3d.js) only wants the cars, and draws them itself
-try { renderer = window.__raceCarsOnly ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = window.__raceCarsOnly ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); if (renderer) renderer.debug.checkShaderErrors = false; }
 catch (e) { renderer = null; }
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 if (renderer) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap /* as the starting grid's: another kind would have every material built anew */; renderer.setPixelRatio(pixelRatio); host.appendChild(renderer.domElement); }

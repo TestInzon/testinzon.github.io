@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.614.0] — 2026-12-28 AEDT — My house gets ready on the side while its picture stands
+
+- **The owner:** "bit of lag here and there on my fold8 even after Downloading the files".
+- **Why:** as My house opened, the page stood still while the graphics chip put together what every surface needs, was asked four
+  questions about each, and a picture of the room was packed for next time, on every visit.
+- **Now:** the chip gets everything ready on the side, the pictures on the walls are unpacked away from the page, and the room comes in once it is all
+  there; until then its picture stands, as before. The same when a character, a colour or a vehicle is changed. The picture for next time is
+  only taken when something in the room has changed.
+- **Not to be measured here:** our own computer draws 3D without a chip, and there My house opens about as slowly as before (7.1 s of standing still
+  before and 7.5 now on a first visit, 6.4 and 5.6 on a second). What went away are waits for a real chip, which every maker of one advises against.
+- **The same to see:** the room side by side with the version before.
+- **For whoever builds 3D:** before a scene's first picture, await TPGL.ready(renderer, scene, camera) (app-common.js).
+- **Check:** tests/house-light.mjs, tests/home-room.mjs, tests/frozen.mjs. No Firebase change. Revert point: the version before.
+
 ## 🔊 [2.613.0] — 2026-12-28 AEDT — Impostor's narrator has every day's lines ready before the round
 
 - **Found by our own check** (tests/ahead.mjs, in two other runs before): once a round could have a second day, its spoken lines were fetched in the middle of the round, 23 files with one impostor, 48 with two. On a slow line a sentence could come late or not at all, because a voice that isn't ready is skipped.
