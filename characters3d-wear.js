@@ -4,7 +4,7 @@
    for what lies on the body, which bones it follows, so cloth bends with whoever wears it.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./characters3d/wear/', import.meta.url).href, version = '?v=3'; // raise this number whenever a file in characters3d/wear/ changes
+const BASE = new URL('./characters3d/wear/', import.meta.url).href, version = '?v=4'; // raise this number whenever a file in characters3d/wear/ changes
 /* the place of each; what sits on 'body' follows the skin, the others one bone */
 export const LIST = {
   'dolphin-coral': 'head', 'dolphin-fishhat': 'head', 'dolphin-net': 'body', 'dolphin-lifevest': 'body', 'dolphin-starfish': 'ear', 'dolphin-headphones': 'ear',
@@ -15,7 +15,8 @@ export const LIST = {
   'platypus-duck': 'head', 'platypus-stones': 'neck', 'platypus-whistle': 'neck', 'platypus-fishvest': 'body', 'platypus-wetsuit': 'body', 'platypus-dragonfly': 'ear',
   'kookaburra-tophat': 'head', 'kookaburra-partyhat': 'head', 'kookaburra-waistcoat': 'body', 'kookaburra-sash': 'body', 'kookaburra-butterfly': 'ear', 'kookaburra-mic': 'ear',
   'kangaroo-laurel': 'head', 'kangaroo-towel': 'neck', 'kangaroo-robe': 'body', 'kangaroo-pouch': 'body', 'kangaroo-desertpea': 'ear', 'kangaroo-plaster': 'ear',
-  'magpie-helmet': 'head', 'magpie-spoon': 'neck', 'magpie-smock': 'body', 'magpie-buttons': 'body', 'magpie-jewels': 'ear', 'magpie-ticket': 'ear'
+  'magpie-helmet': 'head', 'magpie-spoon': 'neck', 'magpie-smock': 'body', 'magpie-buttons': 'body', 'magpie-jewels': 'ear', 'magpie-ticket': 'ear',
+  'wallaby-pot': 'head', 'wallaby-strawberry': 'neck', 'wallaby-bee': 'body', 'wallaby-runner': 'body', 'wallaby-olive': 'ear', 'wallaby-pinwheel': 'ear'
 };
 /* how each stuff takes the light: roughness, how much it mirrors the sky, how much cloth there is in it */
 const STUFF = { cloth: [.85, 0, 1], knit: [.9, 0, 1], straw: [.8, 0, .5], leaf: [.6, .06, 0], petal: [.7, .02, .15], wood: [.6, .06, 0], stone: [.55, .10, 0], paper: [.8, 0, .25], rubber: [.42, .16, 0], plastic: [.34, .22, 0], shell: [.35, .22, 0], pearl: [.18, .45, 0], glass: [.12, .6, 0], silver: [.24, 1, 0], gold: [.26, .95, 0], light: [.4, .1, 0] };

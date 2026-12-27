@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐝 [2.591.0] — 2026-12-27 AEDT — Wally's six new accessories, so everybody has eight
+
+- **Asked by:** the owner, 26 December 2026: "at least 2 accessories per category", and "everyone has the same amount".
+  Wally waited for his new character sheet; it came on 27 December.
+- ✨ **Six new pieces for Wally**, 120 shells each, in his own colour and four more: Flowerpot hat 화분 모자, Strawberry necklace
+  딸기 목걸이, Honorary bee jumper 명예 꿀벌 스웨터, Number 13 vest 13번 달리기 조끼, Olive sprig 올리브 가지, Pinwheel 바람개비.
+  Picture and 3D figure come from one description (tools/blender/wear/pieces_wally.py).
+- 🌼 His wattle counts as beside the ear now, so it stays on with the flowerpot; olive sprig and pinwheel take its place.
+  With the bottlebrush crown it goes, as before.
+- 🔧 His daisy chain lies over the shoulders: four daisies had been under them. One leaf of the wattle no longer touches his ear.
+- 🧪 check-v23590 asks for the same number from all ten again, check-v25200 (nothing touches an ear) looks at Wally again.
+- 🔒 No Firebase change; prices, shells and what somebody owns stay as they are. **Revert point: v2.590.0.**
 ## ✨ [2.590.0] — 2026-12-28 AEDT — Wally has a silly pose of his own: a jump right out of the picture
 
 **Status: ✨ DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 25 Dec 2026: "maybe a funny showcase button where the user poses with their new stuff?"; Wally's own pose waited for his new character sheet, which came on 27 Dec. **Files:** house-show3d.js, room-map.js, tests/check-v24160-house.js, tests/arrange.mjs. No Firebase change.

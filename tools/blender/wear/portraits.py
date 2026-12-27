@@ -81,7 +81,7 @@ if __name__=='__main__':
         for m_ in [x for x in bpy.data.materials if x.name.startswith('ink_')]: bpy.data.materials.remove(m_)
         print(key,'hairs aside',g,'%.0f s'%(time.time()-t0),box,flush=True)
     if mask and '--old' in A:      # the same outline for what tools/blender/faces draws: the first twenty and what a character always wore
-        OWN=dict(finn='neckerchief',wommy='leaf',lumi='flower',sunny='bandana',koda='hat',paddy='goggles',kiki='bowtie',roo='headband',maggie='beret')[name]; sig=lambda o:(o.name.split('.')[0],len(o.data.vertices) if o.type=='MESH' else len(o.data.points) if o.type=='CURVES' else 0)
+        OWN=dict(finn='neckerchief',wommy='leaf',lumi='flower',sunny='bandana',koda='hat',paddy='goggles',kiki='bowtie',roo='headband',maggie='beret',wally='wattle')[name]; sig=lambda o:(o.name.split('.')[0],len(o.data.vertices) if o.type=='MESH' else len(o.data.points) if o.type=='CURVES' else 0)
         from collections import Counter; bare=Counter(sig(o) for o in bpy.data.objects if o.type in('MESH','CURVES','CURVE'))
         for w in M.WEAR:
             M.build(wear=(w,),density=1.); L=[]; c=Counter(bare)

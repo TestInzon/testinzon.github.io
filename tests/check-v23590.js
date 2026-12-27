@@ -9,8 +9,8 @@ const all = IDS.flatMap(id => C.pieces(id).map(p => [id, p]));
 
 // 1. The same number for everybody, at one price, each with a name, a line and its colour, in both languages
 // v2.547.0, the owner: "everyone has the same amount of available accessories", "at least 2 accessories per category". What a character
-// always wears for free doesn't count. Wally waits for a new character sheet: take him out of WAITS when his six are here.
-const WAITS = ["wallaby"], AT = ["head", "neck", "body", "ear"], many = (id, q) => C.pieces(id).filter(p => C.at(id, p) === q).length, few = IDS.filter(id => !WAITS.includes(id)).flatMap(id => AT.filter(q => many(id, q) < 2).map(q => id + " " + q));
+// always wears for free doesn't count.
+const WAITS = [], AT = ["head", "neck", "body", "ear"], many = (id, q) => C.pieces(id).filter(p => C.at(id, p) === q).length, few = IDS.filter(id => !WAITS.includes(id)).flatMap(id => AT.filter(q => many(id, q) < 2).map(q => id + " " + q));
 check("at least two to buy for every place, for each character", IDS.length === 10 && !few.length, few);
 check("as many for one as for another", new Set(IDS.filter(id => !WAITS.includes(id)).map(id => C.pieces(id).length)).size === 1 && WAITS.every(id => C.pieces(id).length >= 2));
 check("no two have the same name in the code", new Set(all.map(a => a[1])).size === all.length);

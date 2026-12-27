@@ -141,6 +141,6 @@ def relax(M,it=6,lam=.5):
     return dict(M,V=V,N=nrm(N))
 def wear(K,M,off,ink=None,hem=None,soft=75,inner=.0):
     """puts the cut skin on the body: pushed out by off, with a turned-in edge (hem = the ink of the edge)"""
-    if K.q==0 and len(M['F'])>1300: M=lighten(M,1300)
+    if K.q==0 and len(M['F'])>1300 and not M.get('kept'): M=lighten(M,1300)
     V,N,F=M['V'],M['N'],M['F']; o=off(V,M) if callable(off) else np.full(len(V),off); U=V+N*o[:,None]; ik=M['ink'] if 'ink' in M else np.full(len(F),ink,object); e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); fe=np.tile(np.arange(len(F)),3); key=np.sort(e,1); _,inv,cnt=np.unique(key[:,0]*len(V)+key[:,1],return_inverse=True,return_counts=True); bd=cnt[inv]==1; E=e[bd]; fe=fe[bd]; n=len(V); I=V+N*inner
     VV=np.concatenate([U,I]); Q=np.c_[E[:,1],E[:,0],E[:,0]+n,E[:,1]+n]; p=K.add(VV,np.r_[np.c_[F,F[:,2]],Q],np.r_[ik,np.full(len(Q),hem,object) if hem else ik[fe]],soft); p['J']=np.r_[M['J'],M['J']]; p['W']=np.r_[M['W'],M['W']]; p['edge']=(U,E); return p

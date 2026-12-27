@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=15';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=16';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -216,7 +216,7 @@ export const PIECES = {
   } },
   /* a chain of daisies */
   'wallaby-daisy': { bone: 'chest', spot: 'neck', place: 'neck', dyes: ['#fffaf0'], make(M) {
-    const f = F('wallyN'), y = a => mix(-.095, .0, soft(5, 130, side(a))), n = M.light ? 11 : 13;
+    const f = F('wallyN'), y = a => mix(-.095, .022, soft(5, 78, side(a))), n = M.light ? 11 : 13;
     loop(M, f, { y, out: .012, r: .009, c: '#5f8f3d' });
     for (let i = 0; i < n; i++) { const a = i / n * 360, m = on(f, a, y(a), .028, { up: 10, roll: i * 25 }), k = M.light ? 6 : 9; for (let j = 0; j < k; j++) blade(M, mul(m, RZ(j / k * TAU), T(0, .010, 0)), .048, .0135, '#fffaf0', { tip: 0, bend: .004, cup: 0, q: M.light ? [4, 3] : [6, 4] }); ball(M, mul(m, T(0, 0, .006), S3(1, 1, .6)), .0185, '#f4c02e', 0, .8); }
   } },

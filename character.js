@@ -95,8 +95,8 @@ window.TPCharacter = (function(){
     "koala-beanie": [84, 0, 659], "koala-crown": [138, 81, 623], "koala-gumflower": [575, 351, 706], "koala-own": [116, 115, 667], "koala-sign": [577, 372, 671], "platypus-boater": [139, 147, 632],
     "platypus-dragonfly": [541, 189, 652], "platypus-duck": [302, 33, 462], "platypus-lily": [388, 142, 563], "platypus-own": [184, 182, 600], "kookaburra-butterfly": [487, 250, 608], "kookaburra-mic": [168, 394, 607],
     "kookaburra-partyhat": [248, 0, 496], "kookaburra-tophat": [185, 51, 620], "kangaroo-bushhat": [68, 199, 696], "kangaroo-desertpea": [517, 174, 673], "kangaroo-laurel": [160, 264, 605], "kangaroo-own": [191, 307, 573],
-    "kangaroo-plaster": [545, 188, 648], "wallaby-bottlebrush": [217, 110, 566], "wallaby-own": [433, 144, 667], "magpie-helmet": [112, 0, 632], "magpie-jewels": [501, 284, 604], "magpie-own": [206, 123, 621],
-    "magpie-paperhat": [181, 15, 598], "magpie-ticket": [475, 278, 616] };
+    "kangaroo-plaster": [545, 188, 648], "wallaby-bottlebrush": [263, 156, 550], "wallaby-olive": [446, 146, 629], "wallaby-own": [419, 192, 629], "wallaby-pinwheel": [463, 202, 641], "wallaby-pot": [279, 90, 489],
+    "magpie-helmet": [112, 0, 632], "magpie-jewels": [501, 284, 604], "magpie-own": [206, 123, 621], "magpie-paperhat": [181, 15, 598], "magpie-ticket": [475, 278, 616] };
   var FAN = [[0, 0, 0, 1, 1], [56, 38, 78, .86, 1], [90, 44, 84, .72, .72], [104, 46, 88, .62, 0], [104, 47, 88, .6, 0], [104, 48, 88, .59, 0]];
   function carousel(box, o){
     o = o || {}; var solid = able();

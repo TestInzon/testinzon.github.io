@@ -76,7 +76,7 @@
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
      is on it. In 3D they are in characters3d-more.js and characters3d-wear.js, in the pictures avatars/wear/. */
-  // v2.547.0, the owner: "maybe we can give everyone at least 2 accessories per category?" (Wally waits for a new character sheet.)
+  // v2.547.0, the owner: "maybe we can give everyone at least 2 accessories per category?" Wally's six came with the new character sheet.
   var ACC = {
     dolphin: { coral: "head", fishhat: "head", necklace: "neck", ring: "neck", net: "body", lifevest: "body", starfish: "ear", headphones: "ear" },
     wombat: { cap: "head", lamp: "head", clover: "neck", key: "neck", dungarees: "body", builder: "body", ladybird: "ear", pencil: "ear" },
@@ -86,10 +86,10 @@
     platypus: { boater: "head", duck: "head", stones: "neck", whistle: "neck", fishvest: "body", wetsuit: "body", lily: "ear", dragonfly: "ear" },
     kookaburra: { tophat: "head", partyhat: "head", flyscarf: "neck", bell: "neck", waistcoat: "body", sash: "body", butterfly: "ear", mic: "ear" },
     kangaroo: { bushhat: "head", laurel: "head", bandana: "neck", towel: "neck", robe: "body", pouch: "body", desertpea: "ear", plaster: "ear" },
-    wallaby: { bottlebrush: "head", daisy: "neck" },
+    wallaby: { bottlebrush: "head", pot: "head", daisy: "neck", strawberry: "neck", bee: "body", runner: "body", olive: "ear", pinwheel: "ear" },
     magpie: { paperhat: "head", helmet: "head", scarf: "neck", spoon: "neck", smock: "body", buttons: "body", jewels: "ear", ticket: "ear" } };
-  var OWN_AT = { dolphin: "neck", wombat: "ear", turtle: "ear", cockatoo: "neck", kookaburra: "neck" }, PLACES = ["body", "neck", "head", "ear"], SHOWN = ["head", "neck", "body", "ear"];      // from the inside out; and as the wardrobe has them
-  var CLASH = { platypus: ["own", "lily"], cockatoo: ["own", "raincoat"] };      // two places, and still one in the other's way
+  var OWN_AT = { dolphin: "neck", wombat: "ear", turtle: "ear", cockatoo: "neck", kookaburra: "neck", wallaby: "ear" }, PLACES = ["body", "neck", "head", "ear"], SHOWN = ["head", "neck", "body", "ear"];      // from the inside out; and as the wardrobe has them
+  var CLASH = { platypus: ["own", "lily"], cockatoo: ["own", "raincoat"], wallaby: ["own", "bottlebrush"] };      // two places, and still one in the other's way
   function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || ""; }
   function apart(id, p, q){ var c = CLASH[id] || []; return at(id, p) !== at(id, q) && !(c.indexOf(p) >= 0 && c.indexOf(q) >= 0); }
   function pieces(id){ return Object.keys(ACC[id] || {}); }
@@ -485,7 +485,7 @@
      avatars/wear/ (the bare character, each piece in each colour, each colour of eyes), and kept on this device. Until it
      is there the <img> asks for an address that ends in #wear=..., which shells.css keeps unseen: never a bare head. */
   root.TPWear = (function(){
-    var FACE_KEEP = "tp_face|4|", MOST = 40, V = "?v=5", known = {}, asked = {};
+    var FACE_KEEP = "tp_face|5|", MOST = 40, V = "?v=6", known = {}, asked = {};
     function get(k){ try { return localStorage.getItem(FACE_KEEP + k); } catch(e){ return null; } }
     function put(k, v){
       for (var tries = 0; tries < 3; tries++) try {

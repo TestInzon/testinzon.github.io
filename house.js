@@ -67,7 +67,7 @@
     daisy: ["Daisy chain", "데이지 목걸이", "Made one daisy at a time, on a very good day.", "아주 좋은 날, 데이지를 한 송이씩 엮었어요."],
     paperhat: ["Folded paper hat", "종이접기 모자", "Folded from yesterday's sketch. It was a good sketch.", "어제 그린 그림으로 접었어요. 꽤 잘 그린 그림이었는데요."],
     scarf: ["Artist's scarf", "화가 목도리", "Long enough to wipe a brush on. Don't tell anyone.", "붓을 닦아도 될 만큼 길어요. 비밀이에요."],
-    // v2.547.0: fifty-four more, built in Blender: two for each place, but for Wally, who waits for a new sheet
+    // v2.547.0: fifty-four more, built in Blender: two for each place
     coral: ["Coral crown", "산호 왕관", "It grew by itself. Finn only had to hold still for a while.", "저절로 자랐어요. 핀은 한참 가만히 있기만 했어요."],
     fishhat: ["Fish hat", "물고기 모자", "Lunch got its own back.", "점심거리의 귀여운 복수예요."],
     net: ["Fisher's net", "어부의 그물", "Cast it on the other side of the boat, and see.", "배 오른편에 던져 보세요. 놀라운 일이 생길 거예요."],
@@ -121,11 +121,18 @@
     smock: ["Painter's smock", "화가 작업복", "The spots are part of the work.", "물감 자국까지 작품이에요."],
     buttons: ["Button waistcoat", "단추 조끼", "Everybody is missing one button. Nobody knows why.", "다들 단추가 하나씩 없어졌대요. 이상한 일이지요."],
     jewels: ["Jewel clip", "보석 핀", "Jasper, sapphire, emerald. Maggie knows all twelve by heart.", "벽옥, 남보석, 녹보석. 매기는 열두 보석을 다 외워요."],
-    ticket: ["Museum ticket", "박물관 입장권", "Admits one. Maggie checks it twice.", "한 분 입장이요. 매기가 두 번 확인해요."]
+    ticket: ["Museum ticket", "박물관 입장권", "Admits one. Maggie checks it twice.", "한 분 입장이요. 매기가 두 번 확인해요."],
+    // and Wally's six, for the Wally of the new sheet
+    pot: ["Flowerpot hat", "화분 모자", "Something is coming up.", "뭔가 쑥쑥 자라고 있어요."],
+    strawberry: ["Strawberry necklace", "딸기 목걸이", "One is missing. Nobody saw anything.", "하나가 없어졌어요. 아무도 못 봤대요."],
+    bee: ["Honorary bee jumper", "명예 꿀벌 스웨터", "The bees voted. It wasn't even close.", "꿀벌들이 투표로 뽑아 준 명예 꿀벌이에요."],
+    runner: ["Number 13 vest", "13번 달리기 조끼", "Hop, skip and jump. Mostly hop.", "폴짝, 깡충, 껑충! 거의 폴짝이에요."],
+    olive: ["Olive sprig", "올리브 가지", "A fresh green leaf. The water has gone down.", "싱싱한 새 잎이에요. 물이 빠졌다는 소식이에요."],
+    pinwheel: ["Pinwheel", "바람개비", "One hop, and round it goes.", "폴짝 뛰면 빙글빙글 돌아요."]
   };
   var OWN = { own: { dolphin: "#f2c743", wombat: "#8cc63a", turtle: "#f0507c", cockatoo: "#2f86d0", koala: "#a88dbd", platypus: "#1fb0a8", kookaburra: "#d2391f", kangaroo: "#fb7220", wallaby: "#f0b41e", magpie: "#bb2a22" },
     necklace: "#f2938a", ring: "#e2342b", cap: "#7f946c", lamp: "#2fb7c6", garland: "#f0708f", sunhat: "#f0695a", binoculars: "#1f7f93", raincoat: "#d8322a", crown: "#fff3da", beanie: "#5ea6dc", boater: "#2456b8", lily: "#f59bb0", flyscarf: "#7db9e2", bell: "#cf3a24", bushhat: "#2f6b45", bandana: "#c8281f", bottlebrush: "#ee6a86", daisy: "#fffaf0", paperhat: "#a9cfe4", scarf: "#dfa02a",
-    coral: "#f2776b", fishhat: "#f59042", net: "#4fbfa8", lifevest: "#ff8a34", starfish: "#ff8f6b", headphones: "#3d6fd1", clover: "#63b14b", key: "#c9453c", dungarees: "#5b86c4", builder: "#f6e04a", ladybird: "#ee4b3c", pencil: "#f6b63c", teacup: "#6fb7e0", watch: "#2f9c8d", apron: "#f7a8b8", satchel: "#c98a4e", pearl: "#f7b7c2", snail: "#f2a65a", star: "#3d5fa8", rollers: "#ee7fae", ruff: "#e2564c", jumper: "#3f5f96", sunflower: "#ffc531", comb: "#f291b8", moon: "#f7d46a", pillow: "#7f93d6", blanket: "#5b86b8", pyjamas: "#a9c8f0", gumflower: "#ff7f8e", sign: "#4c78c4", duck: "#f8cd35", stones: "#8a5a34", whistle: "#e0493b", fishvest: "#b9a36c", wetsuit: "#22b8a6", dragonfly: "#2aa7c9", tophat: "#d8453a", partyhat: "#4aa3df", waistcoat: "#7d4fb0", sash: "#f8c640", butterfly: "#ff9f43", mic: "#3a4050", laurel: "#8fae45", towel: "#3f8fd6", robe: "#d9443c", pouch: "#57b38c", desertpea: "#f0413a", plaster: "#f7c9a0", helmet: "#36a3d9", spoon: "#2f8fa8", smock: "#f6ead6", buttons: "#3f8f94", jewels: "#3f74d8", ticket: "#ffe3a6" };
+    coral: "#f2776b", fishhat: "#f59042", net: "#4fbfa8", lifevest: "#ff8a34", starfish: "#ff8f6b", headphones: "#3d6fd1", clover: "#63b14b", key: "#c9453c", dungarees: "#5b86c4", builder: "#f6e04a", ladybird: "#ee4b3c", pencil: "#f6b63c", teacup: "#6fb7e0", watch: "#2f9c8d", apron: "#f7a8b8", satchel: "#c98a4e", pearl: "#f7b7c2", snail: "#f2a65a", star: "#3d5fa8", rollers: "#ee7fae", ruff: "#e2564c", jumper: "#3f5f96", sunflower: "#ffc531", comb: "#f291b8", moon: "#f7d46a", pillow: "#7f93d6", blanket: "#5b86b8", pyjamas: "#a9c8f0", gumflower: "#ff7f8e", sign: "#4c78c4", duck: "#f8cd35", stones: "#8a5a34", whistle: "#e0493b", fishvest: "#b9a36c", wetsuit: "#22b8a6", dragonfly: "#2aa7c9", tophat: "#d8453a", partyhat: "#4aa3df", waistcoat: "#7d4fb0", sash: "#f8c640", butterfly: "#ff9f43", mic: "#3a4050", laurel: "#8fae45", towel: "#3f8fd6", robe: "#d9443c", pouch: "#57b38c", desertpea: "#f0413a", plaster: "#f7c9a0", helmet: "#36a3d9", spoon: "#2f8fa8", smock: "#f6ead6", buttons: "#3f8f94", jewels: "#3f74d8", ticket: "#ffe3a6", pot: "#efa583", strawberry: "#e8393f", bee: "#f9c433", runner: "#38a9b8", olive: "#6c8f2f", pinwheel: "#9067dc" };
   var DYE = { sky: "#4aa8ec", mint: "#4fcfa0", sun: "#f7c531", coral: "#f4695c", rose: "#f291b8", lav: "#9d84d8", navy: "#33508f", cream: "#f6ead6" };
   var COLOUR = { own: ["Its own colour", "원래 색"], sky: ["Sky blue", "하늘색"], mint: ["Mint", "민트색"], sun: ["Sunny yellow", "노란색"], coral: ["Coral", "산호색"], rose: ["Rose pink", "분홍색"], lav: ["Lavender", "연보라색"], navy: ["Navy", "남색"], cream: ["Cream", "크림색"] };
   /* v2.411.0: paint for what they ride (the owner: "custom colours on the vehicles should be purchaseable"). Its colours: shells.js, PAINTS */

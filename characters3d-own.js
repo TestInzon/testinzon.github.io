@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=3';
+import * as Wear from './characters3d-wear.js?v=4';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -190,7 +190,7 @@ export const PIECES = {
     const leaf = (x, y, z, ang, len, wd, bend, c) => { const k = 8, L = t => { const s = Math.pow(Math.sin(Math.PI * Math.pow(t, .85)), .7); return { x: x + Math.cos(ang) * len * t, y: y + Math.sin(ang) * len * t, z: z + bend * t * t, w: wd * s }; };
       const row = (e, h) => t => { const q = L(t); return P(q.x - Math.sin(ang) * q.w * e, q.y + Math.cos(ang) * q.w * e, q.z + h * Math.sin(Math.PI * t)); };
       M.rows([[row(0, -.004), dark(c, .8)], [row(-1, .002), c], [row(-.12, .010), dark(c, 1.25)], [row(.12, .010), c], [row(1, .002), dark(c, .8)], [row(0, -.004)]], k, false, .15); };
-    leaf(-.03, .03, -.006, 125 * D, .135, .025, .0, '#7d8f3c'); leaf(.02, .03, -.006, 62 * D, .085, .021, .0, '#66792f'); leaf(.03, -.02, -.006, -16 * D, .110, .024, -.012, '#7d8f3c'); leaf(.01, -.04, -.008, -58 * D, .130, .025, -.020, '#66792f');
+    leaf(-.03, .03, -.006, 125 * D, .135, .025, .0, '#7d8f3c'); leaf(.02, .03, .000, 62 * D, .085, .021, .042, '#66792f'); leaf(.03, -.02, -.006, -16 * D, .110, .024, -.012, '#7d8f3c'); leaf(.01, -.04, -.008, -58 * D, .130, .025, -.020, '#66792f');
     /* each blossom is a ball of many short yellow threads, darker towards its middle */
     const puff = (x, y, z, r, k) => { const c = P(x, y, z), n = 300, w = r * .15, m = new THREE.Matrix4(), cols = ['#f0a80c', '#ffc526', '#f8b714', '#ffd038'].map(e => new THREE.Color(e)), low = new THREE.Color('#dc980c'); let i = k;
       if (M.light) { const G = new THREE.IcosahedronGeometry(1, 2), p = G.attributes.position, H = new Map(), hs = []; for (let j = 0; j < p.count; j++) { const v = V(p.getX(j), p.getY(j), p.getZ(j)), key = v.toArray().map(e => e.toFixed(3)).join(); let h = H.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; H.set(key, h); } hs.push(h); v.multiplyScalar(r * (.92 + .24 * h)); p.setXYZ(j, v.x, v.y, v.z); }
@@ -273,7 +273,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=11').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=12').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for
