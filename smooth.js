@@ -54,6 +54,7 @@
   }
   function read(k, S){ try { return JSON.parse(S.getItem(k) || "null"); } catch(e){ return null; } }
   function write(k, S, v){ try { if (v) S.setItem(k, JSON.stringify(v)); else S.removeItem(k); } catch(e){} }
+  function over(){ var x = read(KEY, sessionStorage); return !x || !x.left; }      // no check yet, or one that is through: ?smooth begins a new one
   function abs(){ return perf.timeOrigin + perf.now(); }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 
@@ -65,7 +66,7 @@
 
   function counter(){
     var s = null, prev = 0, long = [], at = { scroll: 0, touch: 0 }, shown = 0, saved = 0, first = true, name = "", heard = false;
-    if (/[?&]smooth\b/.test(root.location.search) && !read(KEY, sessionStorage)) write(KEY, sessionStorage, fresh());
+    if (/[?&]smooth\b/.test(root.location.search) && over()) write(KEY, sessionStorage, fresh());
     function where(){ if (alone) return page; try { return (/([a-z-]+)(?:\.html)?$/.exec(root.TPOne.now().f.contentWindow.location.pathname) || [0, "index"])[1]; } catch(e){ return name || "home"; } }
     /* what the browser itself says about a stop: whose script, or the drawing */
     function why(from, to){
@@ -84,16 +85,16 @@
     function tick(now){
       if (!s) return;
       if (d.hidden || d.prerendering){ prev = 0; s.seen = 0; raf(tick); return; }
-      var w = where(); if (w !== name){ if (one && s.left) moved(); name = s.on = w; shown = now; }
-      if (first && alone && s.seen && abs() - s.seen < 15000 && s.left) add(s, w, Math.max(1, abs() - s.seen), function(){ return { w: "change", a: 0, b: now, o: perf.timeOrigin }; });      // pages of their own: the stop between the last picture of one and the first of the next
+      var w = where(), was = s.on; if (w !== name){ if (one && s.left) moved(); name = s.on = w; shown = now; }
+      if (first && alone && s.seen && abs() - s.seen < 15000 && s.left){ var way = Math.max(1, abs() - s.seen); add(s, w, way, function(){ return { w: "change", a: 0, b: now, o: perf.timeOrigin }; }); s.moves = s.moves.concat([{ f: was || "", t: w, ms: Math.round(way) }]).slice(-30); }      // pages of their own: the stop between the last picture of one and the first of the next
       else if (prev && s.left){ var gap = now - prev, from = prev; if (gap > 0) add(s, w, gap, function(){ return { w: doing(now), a: from, b: now, o: perf.timeOrigin }; }); }
       first = false; prev = now; s.seen = abs(); if (now - saved > 2000){ saved = now; keep(); }
-      if (!s.left && !s.end){ s.end = 1; if (one) moved(); finish(); } raf(tick);
+      if (!s.left && !s.end){ s.end = abs(); if (one) moved(); finish(); } raf(tick);
     }
     function finish(){
       tell(); s.stops.forEach(function(x){ delete x.a; delete x.b; delete x.o; });
       var c = navigator.userAgent.match(/Chrome\/(\d+)/), m = perf.memory; s.v = (String(src || "").split("v=")[1] || "");
-      s.dev = [root.innerWidth + "x" + root.innerHeight + " @" + Math.round(root.devicePixelRatio * 100) / 100, c ? "Chrome " + c[1] : "", navigator.brave ? "Brave" : "", /Android/.test(navigator.userAgent) ? "Android" : "", root.matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches ? "app" : "tab", (perf.getEntriesByType("navigation")[0] || {}).workerStart ? "kept" : "", m ? Math.round(m.usedJSHeapSize / 1e6) + " MB" : ""].filter(Boolean).join(", ");
+      s.dev = [root.innerWidth + "x" + root.innerHeight + " @" + Math.round(root.devicePixelRatio * 100) / 100, c ? "Chrome " + c[1] : "", navigator.brave ? "Brave" : "", /Android/.test(navigator.userAgent) ? "Android" : "", root.matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)").matches ? "app" : "tab", (perf.getEntriesByType("navigation")[0] || {}).workerStart ? "kept" : "", alone ? "separate pages" : "one app", m ? Math.round(m.usedJSHeapSize / 1e6) + " MB" : ""].filter(Boolean).join(", ");
       keep(); write(LAST, localStorage, s);
     }
     function run(){
@@ -124,8 +125,8 @@
     };
   }
   var lit = false, was = false;
-  function look(){      // as often as the page makes a picture, while a check is on
-    var s = got(); if (!s){ lit = false; if (pill) pill.remove(); return; } hook(); show(s); if (was !== !!s.left){ was = !!s.left; panel(); } raf(look);
+  function look(){      // as often as the page makes a picture, while a check is on. Nobody opened the result for ten minutes: the pill goes, Settings keeps the result
+    var s = got(); if (s && s.end > 1 && abs() - s.end > 600000){ R.end(); s = null; } if (!s){ lit = false; if (pill) pill.remove(); return; } hook(); show(s); if (was !== !!s.left){ was = !!s.left; panel(); } raf(look);
   }
   function watch(){ if (!lit){ lit = true; said = ""; raf(look); } }
   function mind(){
@@ -138,7 +139,7 @@
     if (alone || one.TPSmoothCount) return go();
     var x = one.document.createElement("script"); x.src = src; x.onload = go; one.document.head.appendChild(x);
   }
-  if (/[?&]smooth\b/.test(root.location.search) && !read(KEY, sessionStorage)) write(KEY, sessionStorage, fresh());
+  if (/[?&]smooth\b/.test(root.location.search) && over()) write(KEY, sessionStorage, fresh());
   if (read(KEY, sessionStorage)) ready(function(){ R.run(); watch(); });
   /* the pill: at the left edge, over everything, small */
   function show(s){

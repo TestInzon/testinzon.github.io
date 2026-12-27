@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.605.0] — 2026-12-28 AEDT — One lost file no longer makes every change of page slow
+
+- **The owner:** "sometimes just switching between pages".
+- **Why:** 13 Pages runs as one app that stays while the pages inside it change. When a page once couldn't open in it, a lift or a tunnel
+  is enough, the tab went back to separate pages until the app was closed, and every change of page was slow from then on.
+- **Now:** it goes back for five minutes and then tries again; for good only after the third time in one sitting.
+- **The smoothness check** says whether it ran as one app or as separate pages, times the changes of page in both, its button goes by
+  itself ten minutes after the end (Settings keeps the result), and ?smooth begins a new check once the last one is through.
+- **Check:** tests/check-v2-one-app.js, tests/smooth-check.mjs. No Firebase change. Revert point: the version before.
+
 ## ⚡ [2.604.0] — 2026-12-28 AEDT — A page nobody touches rests: the same dots and shine for a fifth of the work
 
 - **The owner:** "finding bit of lag here and there on my fold8". A screen of 120 pictures a second was given 120 of them, all the time, on every page.

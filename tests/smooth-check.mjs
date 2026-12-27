@@ -48,12 +48,20 @@ async function use(name, lang, theme, view, one){
     await f.evaluate(() => document.getElementById("tpSmoothPill").click()); await sleep(150); if (process.env.OUT) await p.screenshot({ path: process.env.OUT + "/smooth-" + name.replace(/\W+/g, "-") + ".png" });
     const g = await f.evaluate(() => { const e = document.getElementById("tpSmoothSheet"), s = JSON.parse(localStorage.getItem("tp_smooth_last")); return { s, hangs: e.scrollHeight - innerHeight, wide: e.scrollWidth - e.clientWidth, cut: [...e.querySelectorAll(".ts-row b,button")].filter(x => x.scrollWidth > x.clientWidth + 1 || x.getBoundingClientRect().right > innerWidth).length, small: [...e.querySelectorAll("button")].filter(x => x.offsetHeight < 44).length, un: /undefined|null|NaN|\{/.test(e.innerText), text: e.innerText }; });
     check(say + "every page is in it", ["settings", "friends", "origin", "home"].every(x => g.s.pages[x]), Object.keys(g.s.pages).join());
-    check(say + "every change of page is timed", one !== "1" || ["friends", "origin", "home"].every(x => g.s.moves.some(m => m.t === x && m.ms > 0)), JSON.stringify(g.s.moves));
+    check(say + "every change of page is timed", ["friends", "origin", "home"].every(x => g.s.moves.some(m => m.t === x && m.ms > 0)), JSON.stringify(g.s.moves));
     const hit = g.s.stops.find(x => /busyOnPurpose/.test(x.by)); check(say + "the stop made on purpose is found, with its name", hit && hit.p === "home" && hit.ms >= 1350 && hit.w === "still", JSON.stringify(g.s.stops));
     check(say + "fits its screen", view.height < 700 || g.hangs <= 0, g.hangs + " px more"); check(say + "nothing cut, nothing empty, buttons big enough", g.wide <= 0 && !g.cut && !g.small && !g.un, JSON.stringify([g.wide, g.cut, g.small, g.un]));
     check(say + "nothing about the player", !/Grace|koala/i.test(JSON.stringify(g.s) + g.text)); check(say + "its language", (lang === "ko") === /[가-힣]/.test(g.text));
     await p.keyboard.press("Escape"); await sleep(500);
     check(say + "closed, and no trace is left", await f.evaluate(() => !document.getElementById("tpSmoothSheet") && !document.getElementById("tpSmoothPill") && !sessionStorage.getItem("tp_smooth") && !TPSmooth.state()));
+    check(say + "says whether it runs as one app", g.s.dev.includes(one === "1" ? "one app" : "separate pages"), g.s.dev);
+    const old = x => { const s = TPSmooth.fresh(); s.left = 0; s.end = performance.timeOrigin + performance.now() - x; sessionStorage.setItem("tp_smooth", JSON.stringify(s)); };      // one that is through and was never opened
+    if (one !== "1"){
+      await f.evaluate(old, 700000); await f.evaluate(() => { location.href = "home.html"; }).catch(() => {}); f = await there("home"); await sleep(900);
+      check(say + "ten minutes after the end its button goes by itself", await f.evaluate(() => !document.getElementById("tpSmoothPill") && !sessionStorage.getItem("tp_smooth")));
+      await f.evaluate(old, 1000); await f.evaluate(() => { location.href = "home.html?smooth"; }).catch(() => {}); await sleep(300); f = await there("home"); await f.waitForSelector("#tpSmoothPill"); await sleep(500);
+      check(say + "?smooth begins a new check", await f.evaluate(() => TPSmooth.state().left > 40000)); await f.evaluate(() => TPSmooth.end()); await sleep(200);
+    }
     await f.evaluate(() => { location.href = "friends.html"; }).catch(() => {}); f = await there("friends"); await sleep(400); check(say + "the next page doesn't even load it", await f.evaluate(() => !window.TPSmooth && !document.getElementById("tpSmoothPill")));
   } catch(e){ bad.push(say + String(e.message).slice(0, 200)); }
   check(say + "no fault on the way", !errs.length, errs[0]); await p.close();

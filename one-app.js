@@ -36,11 +36,13 @@
 
   if (box) inside(); else if (w.top === w) outside();
 
+  function off(){ var x = (ss("tp_one_off") || "").split(":"); return +x[0] >= 3 || Date.now() - (+x[1] || 0) < 3e5; }      // how often a page was lost in this tab, and when last
+
   // ═══ outside: the page that stays ═══
   function outside(){
     var here = abs(w.location.href), ask = /[?&]one=([01])\b/.exec(here.search);
     if (ask){ ls("tp_one", ask[1]); here = abs(here.href.replace(/([?&])one=[01]&?/, "$1").replace(/[?&](?=#|$)/, "")); try { w.history.replaceState(w.history.state, "", here.href); } catch(e){} }
-    if (!on() || !ours(here) || ss("tp_one_off") || !w.history.pushState || !("inert" in d.documentElement)) return;
+    if (!on() || !ours(here) || off() || !w.history.pushState || !("inert" in d.documentElement)) return;
     d.write('<plaintext id="tpRest" style="display:none">');      // the rest of this page's file is let through as mere text: it runs inside
 
     var root = d.documentElement, now = null, next = null, ahead = null, count = 0, places = {}, reduce = w.matchMedia ? w.matchMedia("(prefers-reduced-motion: reduce)") : {};
@@ -71,13 +73,14 @@
       f.addEventListener("load", function(){ var ok = false; try { ok = f.contentWindow.location.href !== "about:blank"; } catch(e){} if (!p.alive && ok !== null) lost(p); });
       return p;
     }
-    /* it can't run in the frame: this tab goes back to separate pages */
+    /* it can't run in the frame: this tab goes back to separate pages for five minutes, and for good only after the third time. Until
+       28 December 2026 one lost file, a lift or a tunnel, was enough to make every change of page slow until the app was closed */
     function room(){ try { var S = now.f.contentWindow.TPSeat; return !!(S && S.here && S.here()); } catch(e){ return false; } }
     /* A newer release needs nothing here: each page inside comes from the newest one that is all on the device (sw.js), and nobody sees the change-over.
        Until 28 December 2026 every move after a release opened the whole site anew, in the middle of using it. Only if THIS file has changed what the
        page that stays does is the next move a real one, and never out of a room or in a match */
     function old(){ try { return !!now.self && now.self !== SELF && !room(); } catch(e){ return false; } }
-    function lost(p){ if (p === now || p === next){ ss("tp_one_off", "1"); w.location.replace(p.url); if (abs(p.url).hash) w.location.reload(); } }
+    function lost(p){ if (p === now || p === next){ ss("tp_one_off", ((parseInt(ss("tp_one_off"), 10) || 0) + 1) + ":" + Date.now()); w.location.replace(p.url); if (abs(p.url).hash) w.location.reload(); } }
     function real(u, replace){ if (replace) w.location.replace(u); else w.location.href = u; }
     function put(p, how, s){ var st = { tp: p.key, s: s === undefined ? null : s }; try { w.history[how](st, "", p.url); } catch(e){} }
 
