@@ -8,6 +8,7 @@
 //   a clue's box is longer than the database takes (300 letters)
 //   a card is ever put into the room unlocked
 //   the host's own list of who is out goes on differing from the room's after a new page
+//   a name and its clue are pulled apart in a tile that a long clue beside it has made tall
 //   the last notes stand above the clues while those are shown one by one (two long ones push a clue off a phone)
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -49,5 +50,6 @@ const lock = html.slice(html.indexOf("async function impLockCards("), html.index
   const night = rounds.slice(rounds.indexOf("async function impNightOver("), rounds.indexOf("\n}", rounds.indexOf("async function impNightOver("))); check("the night's end notes who was taken after its last wait", night.indexOf("deal.out[taken] =") > night.lastIndexOf("await "), night.lastIndexOf("await "));
   const ui = read("impostor-ui.css"), rest = +(/#impRoundArea > \*\{ order:(\d+)/.exec(ui) || [])[1], notes = +(/data-beat="reveal"\] #impRoundArea > #impLastNotes\{ order:(\d+)/.exec(ui) || [])[1];
   check("while the clues are shown the last notes stand under them", rest > 0 && notes > rest && !/data-beat="reveal"\][^{]*#impClueArea[^{]*\{[^}]*order/.test(ui), [rest, notes]);
+  check("beside a very long clue, a name and its short clue stay together", /\.imp-clue-list li, \.imp-clue-list li\.imp-pending\{[^}]*align-content:center/.test(ui));
   console.log((fail ? "FAILED" : "ok") + " check-v2-boxes: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

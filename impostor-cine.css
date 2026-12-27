@@ -149,6 +149,10 @@
 .cine-duel > span.lit{ opacity:1; transform:scale(1.12); }
 .cine-duel > span.lit .avatar-img{ border-color:#FFD24A; box-shadow:0 0 0 6px rgba(255,210,74,.25); }
 .cine-duel.done > span:not(.lit){ opacity:.25; }
+/* five or more level: smaller faces, so that whom the draw picked stands above the lower bar on a small phone and on one lying on its side */
+@media (max-height:760px){ .cine-duel:has(> :nth-child(5)){ gap:8px 20px; padding:6px 0; } .cine-duel:has(> :nth-child(5)) > span{ gap:5px; } .cine-duel:has(> :nth-child(5)) .avatar-img{ width:64px; height:64px; } .cine-duel:has(> :nth-child(5)) b{ font-size:.95rem; line-height:1.2; }
+  .cine-duel:has(> :nth-child(7)){ gap:6px 8px; } .cine-duel:has(> :nth-child(7)) > span{ width:96px; } .cine-duel:has(> :nth-child(7)) .avatar-img{ width:46px; height:46px; border-width:3px; } }
+@media (max-height:480px){ .cine-duel{ gap:6px 14px; padding:4px 0; } .cine-duel .avatar-img{ width:72px; height:72px; } .cine-duel:has(> :nth-child(5)) .avatar-img{ width:52px; height:52px; } .cine-duel > span{ gap:4px; } .cine-duel:has(> :nth-child(6)) .avatar-img{ width:44px; height:44px; } .cine-duel:has(> :nth-child(6)){ gap:2px 8px; } .cine-duel:has(> :nth-child(6)) b{ font-size:.85rem; } }
 .cine-duel.two > span:first-child{ animation:cineFromLeft .7s cubic-bezier(.2,1.2,.4,1) backwards; }
 .cine-duel.two > span:last-child{ animation:cineFromRight .7s cubic-bezier(.2,1.2,.4,1) backwards; }
 @keyframes cineFromLeft{ from{ transform:translateX(-60vw) rotate(-14deg); } }
@@ -212,6 +216,8 @@
   .cine-under{ min-height:0; font-size:.92rem; gap:5px; }
   .cine-tally{ gap:4px; } .cine-tally-row{ min-height:40px; padding:3px 10px; } .cine-tally-row > .avatar-img{ width:30px; height:30px; } .cine-tally-votes .avatar-img{ width:22px; height:22px; }
 }
+/* the count on a phone on its side: two rows side by side once there are more than four */
+@media (max-height:480px){ .cine-tally:has(> :nth-child(5)){ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); width:min(94vw, 720px); gap:4px 18px; } }
 /* a phone on its side: the dealt card at the left, everything said beside it */
 @media (max-height:480px) and (orientation:landscape){
   .cine .cine-scene:has(.cine-deal):not(.is-title){ display:grid; grid-template-columns:auto minmax(0, 1fr); align-content:center; align-items:center; gap:6px 24px; padding:8px 0; }
@@ -257,7 +263,7 @@ html body.game-page #mpPlayerList li.seat-card.is-out{ background:var(--out-pape
 @keyframes outSlam{ 0%{ transform:rotate(-5deg) scale(3); opacity:0; } 55%{ transform:rotate(8deg) scale(.93); opacity:1; } 100%{ transform:rotate(7deg) scale(1); opacity:1; } }
 .cine.film .cine-exit{ margin-top:auto; min-height:0; } .cine.film .cine-exit .out-stamp{ font-size:clamp(3rem, 16vmin, 6.4rem); margin-top:0; } .cine.film .cine-exit .out-face{ display:none; }   /* the picture shows them go */
 .cine-plate .out-stamp{ position:absolute; font-size:3rem; color:#FF6A5C; background:rgba(14,8,12,.86); animation:outSlam .28s cubic-bezier(.2,1.25,.35,1) both; } .cine-plate.gone .out-stamp{ opacity:1; }
-@media (max-height:480px){ .cine-exit{ flex-direction:row; gap:18px; } .cine-exit .out-face{ margin-top:0; } .cine-exit .avatar-img{ width:96px; } .cine-exit .out-stamp{ font-size:3.6rem; margin-top:0; } }
+@media (max-height:480px){ .cine-exit{ flex-direction:row; gap:18px; min-height:calc(var(--cw) * 158 / 118 + 24px); } .cine-exit .out-face{ margin-top:0; } .cine-exit .avatar-img{ width:80px; } .cine-exit .out-stamp{ font-size:3rem; margin-top:0; } }
 @media (prefers-reduced-motion:reduce){ .cine-exit .out-sign, .cine-exit .out-stamp, .cine-exit .out-face::after, .cine-exit .avatar-img{ animation:none; } }
 /* end out */
 /* reduced motion: the same scenes, as clean cuts */

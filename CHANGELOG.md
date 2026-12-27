@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.582.0] — 2026-12-27 AEDT — Impostor: every name stands whole when many are level
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-cine.css, impostor-ui.css, tests/words.mjs, tests/check-v2-boxes.js.
+
+- **Five or more with the same votes.** On a small phone, and on one lying on its side, "The draw picks …" stood under the black bar, and with seven names the last ones too. Faces are smaller then, and the count stands in two columns on a phone on its side.
+- **Sent away, on a phone on its side:** the line under the stamp stands whole.
+- **Clues:** beside a very long clue, somebody's name and their short clue were pulled apart. They stay together. Seen in a whole round on Test.
+- **Checks:** a seven way tie is played on every size of tests/words.mjs; the clue's tile is in check-v2-boxes. No Firebase change.
+
 ## 🎨 [2.581.0] — 2026-12-27 AEDT — The small logo at the top left is the dove 13
 
 - The owner: "Yes" to the dove 13 at the top left as well, and "Make look good". It stands there on every page, in place of the open

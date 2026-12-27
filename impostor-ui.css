@@ -74,7 +74,7 @@ body.imp-page #stageMain #impClueRow :is(input, button){ height:auto; min-height
 /* ── the clues, a tile each: the clue is what counts ── */
 .imp-clue-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin:0 0 16px; }
 .imp-clue-list:empty{ display:none; }
-.imp-clue-list li, .imp-clue-list li.imp-pending{ display:grid; grid-template-columns:42px minmax(0, 1fr); align-items:center; column-gap:11px; margin:0; padding:9px 12px 10px; border:0; border-radius:14px; background:var(--gs-tile, var(--inset)); }
+.imp-clue-list li, .imp-clue-list li.imp-pending{ display:grid; grid-template-columns:42px minmax(0, 1fr); align-items:center; align-content:center; column-gap:11px; margin:0; padding:9px 12px 10px; border:0; border-radius:14px; background:var(--gs-tile, var(--inset)); }
 .imp-clue-list .avatar-img{ grid-row:1 / span 2; width:42px; height:42px; border-radius:50%; }
 .imp-cl-who{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; min-width:0; font-size:.86rem; line-height:1.25; color:var(--ink-mid); }
 .imp-cl-who b{ font-weight:600; min-width:0; overflow-wrap:anywhere; }
