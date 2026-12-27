@@ -97,11 +97,11 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="one-app.js?v=2.580.0"></script>
-<script src="keyboard.js?v=2.580.0"></script>
-<link rel="stylesheet" href="press.css?v=2.580.0">
-<script src="press.js?v=2.580.0"></script>
-<script src="soft.js?v=2.580.0" defer></script>
+<script src="one-app.js?v=2.581.0"></script>
+<script src="keyboard.js?v=2.581.0"></script>
+<link rel="stylesheet" href="press.css?v=2.581.0">
+<script src="press.js?v=2.581.0"></script>
+<script src="soft.js?v=2.581.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=5" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=5">
@@ -1542,7 +1542,9 @@ sup.vnum:empty { display: none; }
   font-size: 1.02rem; padding: 4px 10px 4px 12px; border-radius: 999px; }
 .tb-mark:hover { background: #EFF5FB; }
 [data-theme="dark"] .tb-mark:hover { background: var(--parchment-dark); }
-.tb-logo { height: 36px; width: auto; display: block; }
+.tb-logo { flex: none; width: 30px; height: 36px; display: block; overflow: visible; fill: currentColor; }
+/* the bar lies on this page's deep blue, so in the light look the dove takes the deeper blue of "Project" (the bright one was 2.7 to 1) */
+html:not([data-theme="dark"]) body .tb-logo { color: #063279; }
 .tb-word b { color: var(--gold); }
 .tb-session-slot { display: flex; align-items: center; min-height: 34px; }
 .tb-session { border: 1.5px solid #A8380A; color: #A8380A; /* v2.53.1: deeper orange, 6.2:1 */ background: var(--pill-bg);
@@ -2005,44 +2007,44 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.580.0">
-<script src="grand.js?v=2.580.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.580.0">
-<link rel="stylesheet" href="icons.css?v=2.580.0">
-<script src="icons.js?v=2.580.0"></script>
-<script src="ach-toast.js?v=2.580.0"></script>
-<script src="nav-groups.js?v=2.580.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.581.0">
+<script src="grand.js?v=2.581.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.581.0">
+<link rel="stylesheet" href="icons.css?v=2.581.0">
+<script src="icons.js?v=2.581.0"></script>
+<script src="ach-toast.js?v=2.581.0"></script>
+<script src="nav-groups.js?v=2.581.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.580.0">
-<link rel="stylesheet" href="status.css?v=2.580.0">
-<link rel="stylesheet" href="selector.css?v=2.580.0">
-<link rel="stylesheet" href="shells.css?v=2.580.0">
-<link rel="stylesheet" href="character.css?v=2.580.0">
-<link rel="stylesheet" href="handbook.css?v=2.580.0">
-<link rel="stylesheet" href="bell.css?v=2.580.0">
-<link rel="stylesheet" href="session-menu.css?v=2.580.0">
-<link rel="stylesheet" href="sound.css?v=2.580.0">
-<link rel="stylesheet" href="motion.css?v=2.580.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.580.0">
-<script src="sfx.js?v=2.580.0"></script>
-<script src="plain.js?v=2.580.0"></script>
-<script src="conn.js?v=2.580.0"></script>
-<script src="leave-seat.js?v=2.580.0"></script>
-<script src="one-lobby.js?v=2.580.0"></script>
-<script src="tally.js?v=2.580.0"></script>
-<script src="session-menu.js?v=2.580.0"></script>
-<script src="fresh.js?v=2.580.0"></script>
-<script src="shells.js?v=2.580.0"></script>
-<script src="character.js?v=2.580.0"></script>
-<script src="handbook.js?v=2.580.0"></script>
-<script src="desk.js?v=2.580.0"></script>
-<script src="bell.js?v=2.580.0"></script>
-<script src="sound.js?v=2.580.0"></script>
-<script src="status.js?v=2.580.0"></script>
-<script src="liquid-glass.js?v=2.580.0" defer></script>
-<script src="homescreen.js?v=2.580.0"></script>
-<script src="device.js?v=2.580.0"></script>
-<script src="visits.js?v=2.580.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.581.0">
+<link rel="stylesheet" href="status.css?v=2.581.0">
+<link rel="stylesheet" href="selector.css?v=2.581.0">
+<link rel="stylesheet" href="shells.css?v=2.581.0">
+<link rel="stylesheet" href="character.css?v=2.581.0">
+<link rel="stylesheet" href="handbook.css?v=2.581.0">
+<link rel="stylesheet" href="bell.css?v=2.581.0">
+<link rel="stylesheet" href="session-menu.css?v=2.581.0">
+<link rel="stylesheet" href="sound.css?v=2.581.0">
+<link rel="stylesheet" href="motion.css?v=2.581.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.581.0">
+<script src="sfx.js?v=2.581.0"></script>
+<script src="plain.js?v=2.581.0"></script>
+<script src="conn.js?v=2.581.0"></script>
+<script src="leave-seat.js?v=2.581.0"></script>
+<script src="one-lobby.js?v=2.581.0"></script>
+<script src="tally.js?v=2.581.0"></script>
+<script src="session-menu.js?v=2.581.0"></script>
+<script src="fresh.js?v=2.581.0"></script>
+<script src="shells.js?v=2.581.0"></script>
+<script src="character.js?v=2.581.0"></script>
+<script src="handbook.js?v=2.581.0"></script>
+<script src="desk.js?v=2.581.0"></script>
+<script src="bell.js?v=2.581.0"></script>
+<script src="sound.js?v=2.581.0"></script>
+<script src="status.js?v=2.581.0"></script>
+<script src="liquid-glass.js?v=2.581.0" defer></script>
+<script src="homescreen.js?v=2.581.0"></script>
+<script src="device.js?v=2.581.0"></script>
+<script src="visits.js?v=2.581.0" async></script>
 </head>
 <body class="grand">
 
@@ -2051,7 +2053,7 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
 <header class="topbar">
   <span class="tb-pill-left">
   <button type="button" class="tb-menu" id="sbToggleBtn" aria-label="Show or hide the sidebar" data-i18n-aria="shell.menu" aria-expanded="false" aria-controls="projSidebar"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>
-  <a class="tb-mark" href="home.html"><img class="tb-logo" src="assets/logo-icon.webp" alt=""><span class="tb-word">13 Pages <b>Project</b></span></a>
+  <a class="tb-mark" href="home.html" aria-label="13 Pages Project"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg><span class="tb-word">Pages <b>Project</b></span></a>
   </span>
   <span class="tb-session-slot" id="projSession"></span>
   <!-- v2.238.0: only while music is chosen for reading (Settings, Music) -->
@@ -4461,7 +4463,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.580.0"></script>
+<script src="safe.js?v=2.581.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5436,7 +5438,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.580.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.581.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));

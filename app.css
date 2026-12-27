@@ -988,7 +988,7 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
 .tb-mark{ display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink);
   font-size:1.02rem; padding:4px 10px 4px 12px; border-radius:999px; }
 .tb-mark:hover{ background:var(--inset-2); }
-.tb-logo{ height:36px; width:auto; display:block; }
+.tb-logo{ flex:none; width:30px; height:36px; display:block; overflow:visible; fill:currentColor; }
 .tb-word b{ color:var(--accent); }
 .tb-signin{ margin-left:auto; text-decoration:none; color:#fff; background:var(--accent);
   font-weight:600; font-size:.93rem; padding:8px 16px; border-radius:999px;

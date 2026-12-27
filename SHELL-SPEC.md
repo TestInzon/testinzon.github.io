@@ -57,8 +57,9 @@ Implementations of this spec:
    - `button.tb-menu#sbToggleBtn` — "☰", `aria-label="Show or hide the sidebar"`
      (until v2.318.0 it carried the door badge; what waits is the bell's now,
      see The bell below).
-   - `a.tb-mark` → hub home — `img.tb-logo` (`assets/logo-icon.png`, alt "")
-     + `span.tb-word` = `13 Pages <b>Project</b>`.
+   - `a.tb-mark` → hub home — `svg.tb-logo` (the dove 13 of
+     tools/dove-solid.svg, drawn into the bar, the same in origin.html)
+     + `span.tb-word` = `Pages <b>Project</b>`; read out as "13 Pages Project".
 2. `span.tb-session-slot#tbSessionSlot` — the Return to Session pill slot;
    **always present** (empty when no pill) so the pill fading in moves nothing.
 3. Right side, pushed by `margin-left:auto`, each a floating pill:
@@ -271,7 +272,8 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.tb-mark` | padding / border-radius / font-size | 4px 10px 4px 12px / 999px / 1.02rem | same |
 | `.tb-mark` | color | #101418 | #EAF1F8 |
 | `.tb-mark:hover` | background | #EFF5FB | #182635 |
-| `.tb-logo` | height | 36px | 36px |
+| `.tb-logo` | width / height | 30px / 36px | same |
+| `.tb-logo` | color | #0064D1 | #FFFFFF |
 | `.tb-word b` | color | #0064D1 | #4C9AFF |
 | `.tb-signin` | background | #0064D1 | #4C9AFF |
 | `.tb-signin` | color | #FFFFFF | #0D141B |

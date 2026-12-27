@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.581.0] — 2026-12-27 AEDT — The small logo at the top left is the dove 13
+
+- The owner: "Yes" to the dove 13 at the top left as well, and "Make look good". It stands there on every page, in place of the open
+  book, and is the owner's own drawing number for number (tools/dove-solid.svg).
+- The dove is the 13, and the words go on from it: "13 Pages Project". With the old words it would have said "13 13 Pages Project".
+  Whoever listens to the page hears the whole name, also on a phone, where only the dove fits (it had no name there before).
+- Blue on the light bar and white on the dark one, as the big logo. On Origin, whose bar lies on deep blue, it takes the deeper blue
+  of "Project" in the light look, because the bright one was hard to see there.
+- It is drawn into the bar itself, so it is there with the first picture and there is one file less to fetch. The old logo's files are kept.
+- Check: tests/check-v2-small-logo.js. No Firebase change. Revert point: the version before.
+
 ## ✨ [2.580.0] — 2026-12-27 AEDT — The site runs as one app
 
 - **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate

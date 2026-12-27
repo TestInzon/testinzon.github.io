@@ -13,7 +13,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto"), cp
 const root = process.env.TP_ROOT || path.join(__dirname, ".."), at = f => path.join(root, f), read = f => fs.readFileSync(at(f), "utf8");
 const KINDS = /\.(html|js|css|json|webmanifest|svg|png|webp|ico|mp3|gz|glb|v3d|w3d|p3d|bin|thing|room)$/, CODE = /\.(html|js|css|json|webmanifest)$/;
 const NOT = /^(tests|tools|docs)\/|^(sw|release)\.js$|^(files|testing|database\.rules)\.json$|(^|\/)\./;
-const LEFT = /^(avatars\/[a-z]+\.png|assets\/logo-(full|icon)\.png|assets\/logo-full\.webp|assets\/icons\/.*\.png|admin\.(html|js)|busy\.html|showdown\.html|translations\.json)$/;
+const LEFT = /^(avatars\/[a-z]+\.png|assets\/logo-(full|icon)\.png|assets\/logo-(full|icon)\.webp|assets\/icons\/.*\.png|admin\.(html|js)|busy\.html|showdown\.html|translations\.json)$/;
 const VN = /\?v=\d+\.\d+\.\d+/g;
 
 function names(){ return cp.execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, maxBuffer: 1 << 26 }).toString().split("\0").filter(f => f && KINDS.test(f) && !NOT.test(f) && fs.existsSync(at(f))).filter((f, i, a) => a.indexOf(f) === i).sort(); }
