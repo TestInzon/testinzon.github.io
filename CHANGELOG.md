@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.593.0] — 2026-12-28 AEDT — Impostor: Wally's clothes and tail fit in every scene
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/wardrobe.js, impostor-3d/film.js, impostor-3d/stand.js, impostor-3d/place-lodge.js, tests/check-v24400.js, tests/clip-impostor.mjs, tests/clip-allow.js.
+
+- **Why:** the new Wally (v2.588.0) was looked at in all seven places, at the table, on the stand, going, with his last note and in both mornings.
+- 👕 **No torn hems.** His shirts, coats and jumpers ended in strips at the back and the sides, because thighs and tail reach up under the hem and the cloth stopped where they began. The cloth goes on over them now and ends in one line, its border level. Roo and Finn had the same.
+- 🦘 **Wally, Roo and Paddy hop off the stand.** Before, a long tail sank into the stand on the way down. Everybody else steps down a little later, clear of the edge.
+- 🏮 The lanterns at the forest camp hang higher and the bridge's telescope stands aside, clear of every ear. 🌅 The Guardian stands a step further back behind a long tail. 🧣 Sunny's jumper in the lodge closes at the neck.
+- **Checks:** check-v24400 finds torn hems on all ten in every outfit (24 on the version before, none now); tests/clip.mjs looks closely at everybody who goes, and two allowances for Roo are gone. The pictures of the places show no player, so none had to be drawn again. No Firebase change.
+
 ## 🐨 [2.592.0] — 2026-12-28 AEDT — Wally's new garage: a glasshouse full of golden wattle, with a trampoline
 
 **Status: ✨ DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 27 Dec 2026, with Wally's new character sheet; and 26 Dec: "Allow only 1 major signature piece on the room for each avatar's garage", "move those removed furnishings to the shop". **Files:** homes3d/wallaby*, homes3d.js, house3d.js, house-show3d.js, room-map.js, furnish3d.js, furnish/, shells.js, house.js, assets/house/, tools/blender/homes, tools/blender/furnish, tests. No Firebase change.

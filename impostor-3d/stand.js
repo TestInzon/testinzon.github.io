@@ -64,7 +64,7 @@ const SETS = {
   // the harbour bridge: the lookout, a round of paving with a compass rose, and the telescope for looking over the water
   bridge(L, G) {
     steps(L, '#6f7892', '#8b93ab'); P(L, ring(1.13, 0.04, 40), '#e0b04c', [0, HIGH, 0], [HP, 0, 0]); P(L, cylG(0.92, 0.92, 0.02, 32), '#3d5f86', [0, HIGH + 0.005, 0]); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, g = new THREE.ConeGeometry(i % 2 ? 0.08 : 0.12, i % 2 ? 0.45 : 0.72, 4); g.rotateX(HP); P(L, g, i % 2 ? '#c8d4e6' : '#e0b04c', [Math.sin(a) * (i % 2 ? 0.24 : 0.38), HIGH + 0.015, Math.cos(a) * (i % 2 ? 0.24 : 0.38)], [0, a, 0], [1, 0.16, 1]); }
-    P(L, cylG(0.3, 0.38, 0.12), '#39425c', [1.72, 0.06, 0.75]); rod(L, [1.72, 0, 0.75], [1.72, 1.95, 0.75], 0.09, '#4d5876', 0.07); P(L, S(0.17, 14, 10), '#e0b04c', [1.72, 1.98, 0.75]); const T = [[-0.62, 0.17, 0.5], [-0.1, 0.21, 0.62], [0.55, 0.27, 0.72]]; for (const [d, r, h] of T) P(L, cylG(r, r * 0.94, h, 20), d > 0.4 ? '#e0b04c' : '#5c6a8e', [1.72 + d * 0.35, 2.18 + d * 0.2, 0.75 + d * 0.92], [HP - 0.2, 0, 0]);
+    P(L, cylG(0.3, 0.38, 0.12), '#39425c', [1.84, 0.06, 0.9]); rod(L, [1.84, 0, 0.9], [1.84, 1.95, 0.9], 0.09, '#4d5876', 0.07); P(L, S(0.17, 14, 10), '#e0b04c', [1.84, 1.98, 0.9]); const T = [[-0.62, 0.17, 0.5], [-0.1, 0.21, 0.62], [0.55, 0.27, 0.72]]; for (const [d, r, h] of T) P(L, cylG(r, r * 0.94, h, 20), d > 0.4 ? '#e0b04c' : '#5c6a8e', [1.84 + d * 0.35, 2.18 + d * 0.2, 0.9 + d * 0.92], [HP - 0.2, 0, 0]);
     const z = 1.75; for (const x of [-1.95, -0.65, 0.65, 1.95]) rod(L, [x, 0, z], [x, 1.55, z], 0.055, '#5c6a8e'); for (const y of [0.55, 1.05, 1.55]) rod(L, [-2.1, y, z], [2.1, y, z], y > 1.5 ? 0.075 : 0.035, y > 1.5 ? '#e0b04c' : '#5c6a8e');
     for (const x of [-1.95]) { rod(L, [x, 1.5, z], [x, 3.2, z], 0.06, '#4d5876'); P(L, cylG(0.1, 0.24, 0.2, 18), '#39425c', [x, 3.42, z]); P(G, S(0.2, 16, 12), '#ffe7b0', [x, 3.24, z]); }
   },
@@ -72,14 +72,14 @@ const SETS = {
   camp(L, G) {
     P(L, cylG(1.24, 1.5, HIGH, 22), '#6b4a2f', [0, HIGH / 2, 0]); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.2; P(L, S(0.32, 12, 8), '#5d3f28', [Math.cos(a) * 1.42, 0.08, Math.sin(a) * 1.42], [0, -a, 0], [1.5, 0.6, 0.6]); } P(L, cylG(1.2, 1.2, 0.03, 26), '#dcb27a', [0, HIGH + 0.002, 0]); for (const r of [0.28, 0.55, 0.82, 1.04]) P(L, new THREE.TorusGeometry(r, 0.012, 4, 36), '#b5854e', [0.05, HIGH + 0.016, 0.03], [HP, 0, 0]);
     P(L, cylG(0.62, 0.72, HIGH / 2, 16), '#6b4a2f', [0, HIGH / 4, -1.55]); P(L, cylG(0.6, 0.6, 0.03, 18), '#dcb27a', [0, HIGH / 2, -1.55]);
-    const z = 1.45; for (const x of [-1.95, 1.95]) { rod(L, [x, 0, z], [x * 0.98, 3.35, z], 0.09, '#e9e2d4', 0.07); for (let k = 0; k < 7; k++) P(L, RB(0.13, 0.03, 0.05, 0.01), '#574b45', [x * 0.99 + (k % 2 ? 0.03 : -0.03), 0.4 + k * 0.42, z - 0.08]); }
-    const line = u => [lerp(-1.9, 1.9, u), 3.3 - Math.sin(u * Math.PI) * 0.42, z]; for (let k = 0; k < 14; k++) rod(L, line(k / 14), line((k + 1) / 14), 0.014, '#4a3b33', 0.014, 5); ['#ffb45a', '#ff8a6a', '#ffd36e', '#ff9c5c', '#ffc65f'].forEach((c, i) => { const [x, y] = line((i + 1) / 6); P(G, S(0.17, 14, 10), c, [x, y - 0.24, z], [0, 0, 0], [1, 1.15, 1]); for (const s of [-1, 1]) P(L, cylG(0.07, 0.07, 0.04, 12), '#4a3b33', [x, y - 0.24 + s * 0.2, z]); });
+    const z = 1.45; for (const x of [-1.95, 1.95]) { rod(L, [x, 0, z], [x * 0.98, 4.15, z], 0.09, '#e9e2d4', 0.07); for (let k = 0; k < 8; k++) P(L, RB(0.13, 0.03, 0.05, 0.01), '#574b45', [x * 0.99 + (k % 2 ? 0.03 : -0.03), 0.4 + k * 0.42, z - 0.08]); }
+    const line = u => [lerp(-1.9, 1.9, u), 4.1 - Math.sin(u * Math.PI) * 0.4, z]; /* high enough for long ears that hop out under it */ for (let k = 0; k < 14; k++) rod(L, line(k / 14), line((k + 1) / 14), 0.014, '#4a3b33', 0.014, 5); ['#ffb45a', '#ff8a6a', '#ffd36e', '#ff9c5c', '#ffc65f'].forEach((c, i) => { const [x, y] = line((i + 1) / 6); P(G, S(0.17, 14, 10), c, [x, y - 0.24, z], [0, 0, 0], [1, 1.15, 1]); for (const s of [-1, 1]) P(L, cylG(0.07, 0.07, 0.04, 12), '#4a3b33', [x, y - 0.24 + s * 0.2, z]); });
   }
 };
 function lantern(L, G, [x, y, z], c, k = 1) { P(L, cylG(0.13 * k, 0.15 * k, 0.05 * k, 14), c, [x, y - 0.19 * k, z]); P(G, cylG(0.1 * k, 0.1 * k, 0.28 * k, 14), '#ffd38a', [x, y, z]); for (let i = 0; i < 4; i++) { const a = i * HP + 0.4; rod(L, [x + Math.cos(a) * 0.12 * k, y - 0.18 * k, z + Math.sin(a) * 0.12 * k], [x + Math.cos(a) * 0.12 * k, y + 0.17 * k, z + Math.sin(a) * 0.12 * k], 0.014 * k, c, 0.014 * k, 5); } P(L, new THREE.ConeGeometry(0.19 * k, 0.16 * k, 14), c, [x, y + 0.24 * k, z]); P(L, new THREE.TorusGeometry(0.07 * k, 0.014 * k, 5, 12), c, [x, y + 0.36 * k, z]); }
 
 /* which way somebody goes from the stand, out of the light: to the door, the street, along the aisle or the path, never to an edge */
-export const OFF = { village: [-3.0, 0.9], study: [-2.7, 1.2], library: [0, 2.8], train: [-3.4, -0.35], lodge: [-3.2, -0.3], bridge: [-3.6, -0.1], camp: [0.2, 2.8] };
+export const OFF = { village: [-3.0, 0.9], study: [-2.7, 1.2], library: [0, 2.8], train: [-3.4, -0.35], lodge: [-3.2, -0.8], bridge: [-3.6, -0.1], camp: [0.2, 2.8] };
 
 export const SIDED = { library: 1 }; // stands with something on one side only
 

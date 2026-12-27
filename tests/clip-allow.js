@@ -6,8 +6,6 @@ export const ALLOW = [
   /* one character, one place: these come first */
   { s: "impostor|podium", a: "^head$", b: "^clothes on the head$", deep: .3, why: "a cap and a roll are closed bodies: their lower half is in the head. That none sinks in too far is measured by check-v25200" },
   { s: "impostor|podium", who: "wommy", a: "^ear$", b: "^clothes on the head$", deep: .17, why: "the same cap goes round the root of an ear; its edge keeps clear (check-v25200)" },
-  { s: "impostor", who: "roo", say: "^camp, leave,", a: "^(foot|ear)$", b: "^place", deep: .18, why: "long feet come down from the tree stump with one big step, and an ear brushes a paper lantern" },
-  { s: "impostor", who: "roo", say: ", leave,", a: "^(trunk|head)$", b: "^place", deep: .045, why: "on the way out between the posts, close by" },
   { s: "impostor", say: ", (stand|stays|leave),", a: "^(foot|leg|tail)$", b: "^(place|ground)", deep: .13, why: "on the way up and down the steps of the stand a sole passes the edge of a step for a moment" },
   { s: "impostor|podium", who: "koda", a: "^ear$", b: "^clothes on the head$", deep: .085, why: "big round ears come out through the openings of a hat and touch the hem when the head turns" },
   { s: "impostor|podium", a: ARM, b: "^clothes on the head$", deep: .07, why: "a hand goes up to the brim" },
