@@ -700,7 +700,7 @@ function heard(room, m, prior){
   var p = room.players || {}, imp = room.imp || {}, clues = {}, on = room.status !== "lobby";
   if (on) Object.keys(imp.clues || {}).forEach(function(id){ var c = imp.clues[id]; if (c && c.text) clues[id] = [c.text].concat(c.ko ? [c.ko] : []); });
   var last = prior && Date.now() - prior.at < WINDOW_MS * 1.5 ? prior : null;
-  return root.ImpEars.hear(m.text, { me: m.from, players: Object.keys(p).map(function(id){ return { id: id, name: p[id].name, bot: !!p[id].isBot }; }), clues: clues, roles: on && nights(room).guard, words: on ? [].concat.apply([], impGridEntries(imp).map(impWordForms)) : [], last: last, phase: phaseOf(room) });
+  return root.ImpEars.hear(m.text, { me: m.from, players: Object.keys(p).map(function(id){ return { id: id, name: p[id].name, bot: !!p[id].isBot }; }), clues: clues, roles: on && nights(room).guard, words: on ? [].concat.apply([], impGridEntries(imp).map(impWordForms)).filter(function(w){ return !impIsSomebody(room, w); }) : [], last: last, phase: phaseOf(room) });
 }
 function hear(msgs){
   var room = impState.room, phase = room && phaseOf(room);

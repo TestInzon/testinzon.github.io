@@ -233,7 +233,7 @@ function impSubmitClue(quiet){
   if (!impCanWrite(room) || impState.clueSending === key) return;
   const text = $("impClueInput").value.trim().replace(/\s+/g, " ");
   const mine = impState.myReveal && impState.myReveal.round === room.round && impState.myReveal.role === "faithful" ? impState.myReveal.word : null;
-  const rude = containsProfanity(text), err = rude ? "" : impClueError(text, mine ? impWordFormsOf(mine) : null, impPastClues(room.imp));
+  const rude = containsProfanity(text), err = rude ? "" : impClueError(text, mine ? impClueFormsOf(mine) : null, impPastClues(room.imp));
   if (rude || err){
     if (!quietly){ $("impClueNote").textContent = rude ? RRG.t("imp.chatKind") : impClueErrText(err); }   // v2.466.0: every no is read, not heard. Only those who know the word can meet "too close", and while that one was silent and the others weren't, the silence said it
     return;

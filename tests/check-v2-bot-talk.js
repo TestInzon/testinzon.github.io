@@ -99,7 +99,7 @@ for (let i = 0; i < N; i++) game(i);
 // ── Somebody who says the same thing over and over ── (the impostor, say, against an honest player)
 let led = 0, heads = 0, asked = 0, told = 0; 
 for (let i = 0; i < 300; i++){
-  kept = {}; queue = []; now += 1e7; const cat = G.IMPOSTOR_BANK.categories[i % 4], word = pick(cat.words), ids = ["Mia", "Daniel"].concat(BOTS.slice(0, 4)), players = {}, clues = {};
+  kept = {}; queue = []; now += 1e7; const cat = G.IMPOSTOR_BANK.categories[i % G.IMPOSTOR_BANK.categories.length], word = pick(cat.words), ids = ["Mia", "Daniel"].concat(BOTS.slice(0, 4)), players = {}, clues = {};
   ids.forEach((id, k) => { players[id] = { name: id, joinedAt: k + 1, isBot: k > 1, difficulty: "medium" }; const c = G.impBotFaithfulClue(word, "medium", Object.values(clues), R, cat.words); clues[id] = { text: c.t, ko: c.k }; });
   const room = { status: "playing", round: 1e6 + i, hostId: "Mia", players, imp: { phase: "debate", day: 1, days: 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues } };
   Object.assign(G.state, { room, playerId: "Mia", deal: { round: 1e6 + i, word: word.w, impostorIds: ["Mia"], impostorId: "Mia" }, botBrains: {} }); G.say(m => { m.at = now; G.ImpTalk.hear([m]); });
@@ -115,7 +115,7 @@ check("nobody wins the bots over by saying the same thing twelve times", led / h
 // ── "Why?" goes to the bot that blamed somebody, not to the one that only said "not me" (seen on Test) ──
 let whyRight = 0, whyAll = 0;
 for (let i = 0; i < 120; i++){
-  kept = {}; queue = []; now += 1e7; const cat = G.IMPOSTOR_BANK.categories[i % 4], word = pick(cat.words), ids = ["Mia"].concat(BOTS.slice(0, 3)), players = {}, clues = {};
+  kept = {}; queue = []; now += 1e7; const cat = G.IMPOSTOR_BANK.categories[i % G.IMPOSTOR_BANK.categories.length], word = pick(cat.words), ids = ["Mia"].concat(BOTS.slice(0, 3)), players = {}, clues = {};
   ids.forEach((id, k) => { players[id] = { name: id, joinedAt: k + 1, isBot: k > 0, difficulty: "medium" }; const c = G.impBotFaithfulClue(word, "medium", Object.values(clues), R, cat.words); clues[id] = { text: c.t, ko: c.k }; });
   const room = { status: "playing", round: 5e6 + i, hostId: "Mia", players, imp: { phase: "debate", day: 1, days: 1, categoryId: cat.id, grid: cat.words.map(e => e.w), turnOrder: ids, clues } }, [a, b] = ids.slice(1);
   Object.assign(G.state, { room, playerId: "Mia", deal: { round: 5e6 + i, word: word.w, impostorIds: [b], impostorId: b }, botBrains: {} }); G.say(() => {});

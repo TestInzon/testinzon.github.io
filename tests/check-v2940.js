@@ -18,7 +18,7 @@ const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
 
 // 1. The bank.
 check("every category has a Korean name", G.BANK.categories.every(c => /[가-힣]/.test(c.nameKo || "")));
-check("55 words, each with a Korean word of its own", words.length === 55 && new Set(words.map(w => w.ko)).size === 55 && words.every(w => /[가-힣]/.test(w.ko)));
+check("110 words, each with a Korean word of its own", words.length === 110 && new Set(words.map(w => w.ko)).size === 110 && words.every(w => /[가-힣]/.test(w.ko)));
 check("five tags each, in both languages", words.every(w => w.tags.length === 5 && (w.tagsKo || []).length === 5));
 const badClues = [];
 words.forEach(w => w.clues.forEach(c => {
@@ -46,7 +46,7 @@ const OWN = ["he is always near", "what we hope for", "my favourite", "a great c
 function solo(bots, level, n){
   let human = 0, caught = 0;
   for (let i = 0; i < n; i++){
-    const E = G.BANK.categories[i % 4].words, w = G.impPickRandom(E), imp = 1 + Math.floor(Math.random() * bots);
+    const E = G.BANK.categories[i % G.BANK.categories.length].words, w = G.impPickRandom(E), imp = 1 + Math.floor(Math.random() * bots);
     const brain = G.impMakeImpostorBrain({ entries: E }, level), by = {}, prior = [];
     for (let p = 0; p <= bots; p++){
       const c = p === 0 ? { t: G.impPickRandom(OWN) } : p === imp ? brain.giveClue([]) : G.impBotFaithfulClue(w, level, prior);

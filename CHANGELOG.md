@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.611.0] — 2026-12-28 AEDT — Impostor: five new topics, 55 new secret words
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 27 Dec 2026: "also we need more categories for Impostor", with the list of words. **Files:** impostor-bank.js, impostor.html, impostor-rounds.js, impostor-talk.js, impostor-cine.css, handbook-book.js, tools/handbook.js.
+
+- **New topics:** People of the Bible, Animals in the Bible, Places in the Bible, Food and Drink in the Bible (12 words each), and the seven churches of Revelation 2–3. Nine topics and 110 words now, English and Korean. Random and All take them in by themselves.
+- **Every word was read again in the Korean Revised Version (개역한글)** on the Korean Bible Society's own site. Two are written as one word there (요단강, 감람산), so here too. Each word keeps its verse in the file; it is never shown.
+- **Six clues a word,** 330 in all, for the bots and for whoever lets the time run out. No clue holds its word or a part of it.
+- **The choice in the lobby:** topics two by two on a phone, three in a row on wide screens, Random and All together below them. Measured from 320 to 1440 wide, both languages.
+- **The last guess with every topic in play has 40 seconds** (30 before): 110 words take longer to look through. A single topic keeps its 20. The handbook says both.
+- **Names of people in the room:** a word can now be somebody's name too. Whoever is called like a word can be named in the chat, by everybody alike.
+- **Clues refused by mistake, and let through by mistake:** short words are compared whole now, so "every" is fine for a word that is only its beginning, and in Korean a word made of the secret word and one more is caught.
+- **Fair?** Bots played each new topic hundreds of times: the civilians win 45 to 60 of 100, the older topics 49 to 60. The seven churches lean a little to the impostor, because there are only seven to guess from.
+- **How to add a topic:** the top of impostor-bank.js says it, and check-v22350, check-v2940, check-v2-bot-talk and check-v2-mix hold every topic to the same rules.
+- **Check found and mended on the way:** tests/heads.mjs never looked at the four headings of the stand (since 2.559.0); it does now, 320 to 1440 wide, both languages, all fine. tests/frames.mjs took a rule for the two buttons of the stand for one about every box; the rule names buttons now, nothing looks different.
+- No Firebase change.
+
 ## 🐛 [2.610.0] — 2026-12-28 AEDT — Where is it written? Calmer with friends, and clear about what to find
 
 - **Seen while playing it on Test** with two guests, a whole round in Korean and English.

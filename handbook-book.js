@@ -48,7 +48,7 @@ var PARTS = [
           [["Talk it over", "이야기하세요"], ["The others' clues lead you to the word. Ask questions too, as if you knew it.", "다른 사람들의 단서를 보면 단어를 짐작할 수 있어요. 아는 사람처럼 질문도 하세요."]],
           [["Vote", "투표하세요"], ["Vote like everyone else, and choose with them who is sent away.", "다른 사람들처럼 투표하고, 누구를 내보낼지 함께 고르세요."]],
           [["If they pick you", "내가 뽑히면"], ["You have {imp.stand} seconds on the stand. If no more than half send you away, you stay.", "{imp.stand}초 동안 해명할 수 있어요. 나를 내보내려는 사람이 절반을 넘지 않으면 남아요."]],
-          [["A last guess", "마지막 추측"], ["The last one caught may guess the word: once, in {imp.guess} seconds, without the clues. It decides the round.", "마지막에 잡힌 임포스터는 단어를 한 번 맞혀 볼 수 있어요. 단서 없이 {imp.guess}초 안에 골라야 하고, 그걸로 승부가 나요."]] ],
+          [["A last guess", "마지막 추측"], ["The last one caught may guess the word: once, in {imp.guess} seconds ({imp.guessAll} when every topic is in play), without the clues. It decides the round.", "마지막에 잡힌 임포스터는 단어를 한 번 맞혀 볼 수 있어요. 단서 없이 {imp.guess}초(모든 주제로 할 때는 {imp.guessAll}초) 안에 골라야 하고, 그걸로 승부가 나요."]] ],
           foot: ["Impostors win together too: stay hidden, or name the word at the end.", "임포스터도 함께 이겨요. 끝까지 숨거나, 마지막에 단어를 맞히세요."] } ] },
       { h: ["The same for everyone", "모두에게 똑같아요"], rows: [
         ["book", ["The board", "단어 판"], ["The secret word is one of the words on it. Everybody sees the board.", "비밀 단어는 판에 있는 단어 중 하나예요. 판은 모두에게 보여요."]],

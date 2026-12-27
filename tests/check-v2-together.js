@@ -34,7 +34,7 @@ check("the board shows two sides and no name", /\["users", "civilians"\], \["mas
 
 // 4. The last guess decides: one, short, from memory, and the same length for a room on an older page
 check("one guess ends it", /impState\.stealSel = \[word\]/.test(html) && /brain\.steal\(clues, botId, 1\)/.test(html) && !/impStealAllowance/.test(code));
-{ const v = k => Number((html.match(new RegExp(k + " = (\\d+) \\* 1000")) || [])[1]); check("it is 20 seconds, 30 with every topic", v("IMP_STEAL_MS") === 20 && v("IMP_STEAL_ALL_MS") === 30); }
+{ const v = k => Number((html.match(new RegExp(k + " = (\\d+) \\* 1000")) || [])[1]); check("it is 20 seconds, 40 with every topic", v("IMP_STEAL_MS") === 20 && v("IMP_STEAL_ALL_MS") === 40); }
 check("the hunted one guesses without the clues, everybody else keeps them", /impClueArea"\)\.classList\.toggle\("hidden", phase === "night" \|\| phase === "steal" && \(imp\.result \|\| \{\}\)\.accusedId === impState\.playerId\)/.test(html));
 check("the clock begins after the film", /IMP_STEAL_FILM_MS \+ \(tied \?/.test(fn(html, "impStealDeadline")) && /impNowMs\(\) >= imp\.stealEndsAt - impStealMs\(imp\)/.test(html));
 

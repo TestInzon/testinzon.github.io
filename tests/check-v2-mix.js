@@ -1,4 +1,4 @@
-// check-v2-mix — Impostor's fifth and sixth choice (the owner, 26 December 2026: "make 5th option “Random” so one of the categories
+// check-v2-mix — Impostor's two choices beside the topics (the owner, 26 December 2026: "make 5th option “Random” so one of the categories
 // are chosen at random. make 6th option “All” that combines all the words!").
 //   1. the names, and All holds every word once, found the same way by the deal, the board, the bots and the last guess;
 //   2. Random draws every topic about as often, and never the same one three rounds running;
@@ -27,7 +27,7 @@ check("every word knows its own topic, for the results", topics.every(c => c.wor
 // 2.
 const drawn = [], many = {}; let three = 0;
 for (let i = 0; i < 8000; i++){ const c = G.impDrawCategory(B, drawn.slice(-2), R); drawn.push(c.id); many[c.id] = (many[c.id] || 0) + 1; if (i > 1 && drawn[i - 1] === c.id && drawn[i - 2] === c.id) three++; }
-check("Random draws every topic about as often (" + topics.map(c => Math.round(many[c.id] / 80) + "%").join(", ") + ")", topics.every(c => many[c.id] > 1800 && many[c.id] < 2200));
+check("Random draws every topic about as often (" + topics.map(c => Math.round(many[c.id] / 80) + "%").join(", ") + ")", topics.every(c => many[c.id] > 0.85 * 8000 / topics.length && many[c.id] < 1.15 * 8000 / topics.length));
 check("never the same topic three rounds running, twice may happen", three === 0 && drawn.some((x, i) => x === drawn[i - 1]));
 const deal = fn("impDealRound"), again = fn("impPlayAgain");
 check("the draw is made once, by the page that deals, and remembered", /choice === "random" \? impDrawCategory\(window\.IMPOSTOR_BANK, drawn\)/.test(deal) && /"imp\/drawn": choice === "random" \? drawn\.concat\(cat\.id\)\.slice\(-2\) : null/.test(deal) && (html.match(/impDrawCategory\(/g) || []).length === 2);

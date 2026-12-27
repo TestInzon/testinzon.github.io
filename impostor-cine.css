@@ -296,11 +296,16 @@ body.imp-page .game-bg{ background-color:#0B1433; }
 body.imp-page:has(#stageRoot:is([data-stage="pregame"], [data-stage="round"])) #sdHero{ display:none; }
 body.imp-page #impSetupPanel{ max-width:720px; margin:0 auto; }
 body.imp-page #joinFirst #impStatus{ margin:8px 0 0; }
-/* The six choices of words, all in sight: three beside three, two beside two on a phone, all as tall as the tallest.
+/* The choices of words, all in sight: the topics three beside three, two beside two on a phone, and under them Random and All, half the
+   width each. Each row is as tall as its tallest. However many topics there are, no row stays half empty: on a phone the first one (the longest name) takes a
+   row for itself when they are odd, on a wide page the last one or two share theirs.
    A name may take two or three lines, never be cut. The tile's corner = the card's (16) less its padding would be nought, so it takes the fields' own. */
 body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
-.imp-cats:not(.hidden){ flex:1 1 100%; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-auto-rows:1fr; gap:8px; }
-.imp-cat{ position:relative; display:block; margin:0; cursor:pointer; }
+.imp-cats:not(.hidden){ flex:1 1 100%; display:grid; gap:8px; }
+.imp-cat-row{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; }
+.imp-cat{ position:relative; display:block; grid-column:span 2; margin:0; cursor:pointer; }
+.imp-cat:nth-child(3n + 1):nth-last-child(2), .imp-cat:nth-child(3n + 2):last-child{ grid-column:span 3; }
+.imp-cat:nth-child(3n + 1):last-child{ grid-column:1 / -1; }
 .imp-cat input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
 .imp-cat > span{ box-sizing:border-box; height:100%; min-height:54px; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; border:2px solid var(--border); border-radius:14px;
   background:var(--field-bg); color:var(--ink); font-size:.95rem; line-height:1.28; text-align:center; transition:background-color .15s, border-color .15s, color .15s; }
@@ -309,8 +314,8 @@ body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
 @media (hover:hover){ .imp-cat:hover > span{ border-color:var(--accent); } }
 .imp-cat input:checked + span{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .imp-cat input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
-@media (max-width:699px){ .imp-cats:not(.hidden){ grid-template-columns:repeat(2, minmax(0, 1fr)); } .imp-cat > span{ padding:8px; font-size:.9rem; } }
-/* All 55 words, in their topics, never folded: small enough that an eye takes in a topic at once. On a phone, and in the
+@media (max-width:699px){ .imp-cat-row .imp-cat:nth-child(n){ grid-column:span 3; } .imp-cat-row .imp-cat:first-child:nth-last-child(odd){ grid-column:1 / -1; } .imp-cat > span{ min-height:48px; padding:6px 8px; font-size:.9rem; } }
+/* All the words, in their topics, never folded: small enough that an eye takes in a topic at once. On a phone, and in the
    debate and the vote, they are running text with a dot between, as chips they took more than a whole screen. */
 #impGrid.imp-groups{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; gap:14px 22px; }
 .imp-group h4{ margin:0 0 6px; font-size:.9rem; line-height:1.3; font-weight:700; color:var(--gs-word, var(--accent)); text-wrap:balance; }
@@ -330,10 +335,11 @@ body.imp-page #impSettings .lv3-set:has(.imp-cats){ flex-wrap:wrap; }
   #impGrid .imp-group .imp-chip:not(:last-child)::after{ content:"\00B7"; margin-left:7px; color:var(--ink-mid); font-weight:700; }
 }
 /* the last guess from all the words: the topics are doors, one open at a time, so the clues stay near and the word is two taps away */
-#stageRoot #impStealPicks.imp-groups{ display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+#stageRoot #impStealPicks.imp-groups{ display:grid; grid-template-columns:minmax(0, 1fr); align-items:start; gap:7px; }
+@media (min-width:700px){ #stageRoot #impStealPicks.imp-groups{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 10px; } }   /* nine doors on one screen */
 #impStealPicks .imp-group{ border:2px solid var(--border); border-radius:16px; overflow:clip; }
 #impStealPicks .imp-group h4{ margin:0; }
-html body.game-page.imp-page #stageMain .imp-group-btn{ all:unset; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:52px; padding:8px 14px; cursor:pointer; color:var(--ink); font-size:1rem; font-weight:700; line-height:1.3; }
+html body.game-page.imp-page #stageMain .imp-group-btn{ all:unset; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; padding:5px 14px; cursor:pointer; color:var(--ink); font-size:1rem; font-weight:700; line-height:1.3; }
 html body.game-page.imp-page #stageMain .imp-group-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:-4px; border-radius:16px; }
 .imp-group-btn::after{ content:""; flex:none; width:9px; height:9px; margin:-4px 3px 0 0; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .15s; }
 .imp-group.open .imp-group-btn::after{ transform:translateY(4px) rotate(225deg); }
