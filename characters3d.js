@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=16';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=17';
 import { Coat, HAIR } from './characters3d-fur.js?v=4';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -194,7 +194,7 @@ function fetchModel(id, light) {
 const FACE_GLSL = /* glsl */`
 uniform vec4 uEye, uIris, uGlint, uLidL, uLidR, uBrow, uBrowL, uBrowR, uMouth, uMouthB, uMouthC;
 uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uBrowC, uLine, uInner, uTongue, uRim;
-uniform float uFaceZ, uHasMouth, uSpark, uPhil; uniform vec4 uDye, uDyeH;
+uniform float uFaceZ, uHasMouth, uSpark, uPhil; uniform vec4 uDye, uDyeH; uniform vec4 uPress[4];
 varying vec3 vRest; varying vec4 vMask;
 float cGloss = 0.;
 /* how wide one dot of the screen is on the face: asked once, before any if. A chip may answer anything to fwidth() where four
@@ -210,6 +210,8 @@ vec3 dyed(vec3 c) {
   float k = smoothstep(uDyeH.y, uDyeH.y * .7, h) * smoothstep(uDyeH.z, uDyeH.z + .12, s);
   return mix(c, min(uDye.rgb * dot(c, vec3(.3, .55, .15)) / uDyeH.w, vec3(1.)), k);
 }
+/* the soft shade on fur where something small is pressed into it: a flower at the root of an ear (press in characters3d-own.js) */
+vec3 pressed(vec3 c) { float k = 0.; for (int i = 0; i < 4; i++) if (uPress[i].w > 0.) k = max(k, exp(-max(length(vRest - uPress[i].xyz) - uPress[i].w, 0.) * 15.)); return c * mix(vec3(1.), vec3(.36, .27, .24), k); }
 vec3 drawFace(vec3 base) {
   gDot = max(.6 * (fwidth(vRest.x) + fwidth(vRest.y)), 1e-5);
   if (vMask.r < .5 || vRest.z < uFaceZ) return base;
@@ -294,14 +296,14 @@ function makeMaterial(tex, F, opts) {
     uBrow: { value: new THREE.Vector4(b ? b.x : 0, b ? b.y : 0, b ? b.w : 1, 0) }, uBrowL: { value: new THREE.Vector4() }, uBrowR: { value: new THREE.Vector4() }, uBrowC: { value: col(b ? b.col : '#000') },
     uHasMouth: { value: k ? 1 : 0 }, uMouth: { value: new THREE.Vector4() }, uMouthB: { value: new THREE.Vector4() }, uMouthC: { value: new THREE.Vector4(k ? (k.ow || .035) : 1, k ? (k.oh || .046) : 1, k ? (k.oy || -.035) : 0, 0) },
     uLine: { value: col(k ? k.line : '#000') }, uInner: { value: col(k ? k.inner : '#000') }, uTongue: { value: col(k ? k.tongue : '#000') },
-    uTeeth: { value: V(0, 0, 0) }, uFaceZ: { value: F.z }, uSpark: { value: 0 }, uPhil: { value: k && k.phil || 0 }, uRim: { value: col(F.rim || '#ffffff') }, uDye: { value: new THREE.Vector4(1, 1, 1, 0) }, uDyeH: { value: new THREE.Vector4(0, 1, 1, 1) }
+    uTeeth: { value: V(0, 0, 0) }, uFaceZ: { value: F.z }, uSpark: { value: 0 }, uPhil: { value: k && k.phil || 0 }, uRim: { value: col(F.rim || '#ffffff') }, uDye: { value: new THREE.Vector4(1, 1, 1, 0) }, uDyeH: { value: new THREE.Vector4(0, 1, 1, 1) }, uPress: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }
   };
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cmask; varying vec3 vRest; varying vec4 vMask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * 2.2; vMask = cmask;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FACE_GLSL)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = drawFace(dyed(diffuseColor.rgb));')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pressed(drawFace(dyed(diffuseColor.rgb)));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .26, max(vMask.g, cGloss * .2));')
       /* soft edge light and a little glow through the skin, as on the sheets */
       .replace('#include <opaque_fragment>', `{ /* shade on the sheets is warm and full of colour, never grey */
@@ -312,7 +314,7 @@ function makeMaterial(tex, F, opts) {
           outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'tp-character-2';
+  m.customProgramCacheKey = () => 'tp-character-3';
   return m;
 }
 
@@ -354,6 +356,7 @@ class Character {
     const iris = IRIS[(o.look || {}).eye]; if (iris){ const u = this.material.userData.u; u.uIrisC.value.set(iris[0]); u.uIrisLow.value.set(iris[1]); }
     const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, 1); u.uDyeH.value.set(...dye.skin); }
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
+    this.shadePressed();
     this.coat = o.detail !== 'light' && o.fur !== false && HAIR[this.id] ? new Coat(this) : null; // short fur, where the animal has it
     this.update(0, 0);
   }
@@ -394,7 +397,8 @@ class Character {
   lookAt(v, keen) { this.lookTarget = v ? v.clone() : null; this.keen = !!keen; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
   /* what is worn makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck', or the very pieces */
-  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) { q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (q.userData.crest) this.bones.crest.scale.setScalar(q.visible ? q.userData.crest : 1); } if (this.coat) this.coat.stale = true; return this; }
+  stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) { q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (q.userData.crest) this.bones.crest.scale.setScalar(q.visible ? q.userData.crest : 1); } if (this.coat) this.coat.stale = true; this.shadePressed(); return this; }
+  shadePressed() { const L = [this.own, ...this.acc].filter(q => q && q.visible).flatMap(q => q.userData.press || []).slice(0, 4); this.material.userData.u.uPress.value.forEach((v, i) => v.set(...(L[i] || [0, 0, 0, 0]))); }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {

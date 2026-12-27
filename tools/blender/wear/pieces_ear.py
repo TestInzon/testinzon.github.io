@@ -44,7 +44,7 @@ def ladybird(K):
 @piece('wombat-pencil','head')
 def pencil(K):
     K.ink('wood','#f6b63c','wood',True); K.ink('wood2','#de9a26','wood',True); K.ink('bare','#f3d8ae','wood'); K.ink('lead','#3a3640','plastic'); K.ink('rub','#f08a93','rubber'); silver(K)
-    h=K.b.head.ray_cast(Vector((2,1.655,.06)),Vector((-1,0,0)))[0]; x=h.x+.030; P0,P1=(np.array([x+.055,1.800,-.230]),np.array([x-.032,1.605,.190])) if K.b.kind!='face' else (np.array([x+.100,1.850,-.10]),np.array([x-.075,1.590,.240])); ax=nrm(P1-P0); m=np.eye(4); u=nrm(np.cross(ax,[0,1,0])); m[:3,:3]=np.c_[np.cross(ax,u),ax,u]; m[:3,3]=P0; L=np.linalg.norm(P1-P0); r=.026
+    h=K.b.head.ray_cast(Vector((2,1.655,.06)),Vector((-1,0,0)))[0]; x=h.x+.030; P0,P1=(np.array([x,1.755,-.230]),np.array([x-.015,1.620,.190])) if K.b.kind!='face' else (np.array([x+.100,1.850,-.10]),np.array([x-.075,1.590,.240])); ax=nrm(P1-P0); m=np.eye(4); u=nrm(np.cross(ax,[0,1,0])); m[:3,:3]=np.c_[np.cross(ax,u),ax,u]; m[:3,3]=P0; L=np.linalg.norm(P1-P0); r=.026
     n=6; an=np.arange(n)*2*np.pi/n; ring=lambda r,y:np.c_[np.cos(an)*r,np.full(n,y),np.sin(an)*r]; V=np.concatenate([ring(r,.045),ring(r,L-.085)]); F=grid(2,n,True); K.add(ap(m,V),F[:,::-1],np.array(['wood','wood2']*3,object),20)
     K.lathe([(.001,-.018),(.018,-.018),(.025,-.010),(.026,.008)],m,'rub',14); K.lathe([(.027,.006),(.0285,.012),(.0265,.020),(.0285,.028),(.0265,.036),(.0275,.046),(.001,.046)],m,'silver',14); K.lathe([(.0255,L-.086),(.0095,L-.026)],m,'bare',12); K.lathe([(.0097,L-.027),(.001,L)],m,'lead',10)
 @piece('turtle-pearl','head')
@@ -107,7 +107,7 @@ def dragonfly(K):
         for d,L,w in ((76,.205,.030),(106,.185,.034)): g=m@T(s*.014,.006 if d<90 else -.018,.028)@R('z',-s*d)@R('x',14); K.blade(g,L,w,'wing',.0,-.1,.05,.07,(8,5)); K.tube(ap(g,np.array([[-w*.25*s,.012,.004],[-w*.45*s,L*.5,.005],[-w*.15*s,L*.92,.004]])),.0026,'vein',4); K.ball(g@T(-w*.30*s,L*.86,.004)@S(.6,1.4,.4),.0085,'body2',6)
 @piece('kookaburra-butterfly','head')
 def butterfly(K):
-    K.ink('wing','#ff9f43','petal',True); K.ink('wing2','#f07c22','petal',True); K.ink('edge','#4a2c38','petal'); K.ink('dot','#fff6e6','petal'); K.ink('body','#4a2c38','cloth'); m=beside(K,.016,-16)
+    K.ink('wing','#ff9f43','petal',True); K.ink('wing2','#f07c22','petal',True); K.ink('edge','#4a2c38','petal'); K.ink('dot','#fff6e6','petal'); K.ink('body','#4a2c38','cloth'); m=beside(K,.016,-16) if K.b.kind=='face' else beside(K,-.003,-16)@R('x',-13)
     def wing(g,pts,s):
         o=spline(np.array(pts),K.n(26,14,70),closed=True)*[s,1]; c=o.mean(0); K.slab(o,g,.008,'edge',.003); K.slab(c+(o-c)*.80,g@T(0,0,.0045),.006,'wing',.0025); K.slab(c+(o-c)*[.42,.42]+[-s*.010,0],g@T(0,0,.0085),.005,'wing2',.002); return o,c
     for s in (1,-1):
@@ -145,7 +145,7 @@ def plaster(K):
                 for b in (-.4,.4): a_=int(np.argmin(np.abs(u-s*t))); b_=int(np.argmin(np.abs(v-b))); p=top[a_,b_]; K.ball(T(*p)@S(1,1,.35),.0050,'hole',5)
 @piece('magpie-jewels','head')
 def jewels(K):
-    gold(K); g=[('a','#e9503f'),('b','#3f74d8'),('c','#2fae72'),('d','#8d5fd0'),('e','#f2b53a'),('f','#35b6c4')]; [K.ink(n,c,'glass',n=='b') for n,c in g]; K.ink('pearl','#fff6ea','pearl'); m=beside(K,.020,-20); a=np.linspace(0,2*np.pi,K.n(26,14),endpoint=False); K.slab(np.c_[np.cos(a)*.128,np.sin(a)*.058*(1+.0*a)],m,.018,'gold',.006)
+    gold(K); g=[('a','#e9503f'),('b','#3f74d8'),('c','#2fae72'),('d','#8d5fd0'),('e','#f2b53a'),('f','#35b6c4')]; [K.ink(n,c,'glass',n=='b') for n,c in g]; K.ink('pearl','#fff6ea','pearl'); m=beside(K,.020 if K.b.kind=='face' else .013,-20); a=np.linspace(0,2*np.pi,K.n(26,14),endpoint=False); K.slab(np.c_[np.cos(a)*.128,np.sin(a)*.058*(1+.0*a)],m,.018,'gold',.006)
     def gem(q,r,h,n,ink): K.lathe([(r*1.20,.0),(r*1.22,.005),(r*1.04,.009)],q@R('x',90),'gold',[8,n*2,n*4][K.q]); a=(np.arange(n)+.5)*2*np.pi/n; ring=lambda k,z,o=0:np.c_[np.cos(a+o)*k,np.sin(a+o)*k,np.full(n,z)]; V=np.r_[ring(r,.006),ring(r*.86,h*.6,np.pi/n),ring(r*.52,h),[[0,0,h]]]; F=[]; F+=[[i,(i+1)%n,n+i,n+i] for i in range(n)]+[[(i+1)%n,n+(i+1)%n,n+i,n+i] for i in range(n)]; F+=[[n+i,n+(i+1)%n,2*n+(i+1)%n,2*n+(i+1)%n] for i in range(n)]+[[n+i,2*n+(i+1)%n,2*n+i,2*n+i] for i in range(n)]; F+=[[2*n+i,2*n+(i+1)%n,3*n,3*n] for i in range(n)]; K.add(ap(q,V),np.array(F),ink,4)
     gem(m@T(0,0,.008),.040,.030,8,'b')
     for x,r,i in ((-.060,.0235,'a'),(.060,.0235,'c'),(-.099,.0165,'d'),(.099,.0165,'e')): gem(m@T(x,0,.008),r,r*.78,6,i)
@@ -153,7 +153,7 @@ def jewels(K):
     for i,(x,L) in enumerate(((-.050,.050),(.0,.066),(.050,.050))): K.tube(ap(m,np.array([[x,-.050,.008],[x,-.050-L*.55,.008]])),.0035,'gold',4); gem(m@T(x,-.056-L*.62,.004),.0125,.012,6,'fea'[i])
 @piece('magpie-ticket','head')
 def ticket(K):
-    K.ink('paper','#ffe3a6','paper',True); K.ink('paper2','#f1c97a','paper',True); K.ink('ink','#8a4f3a','paper'); K.ink('stamp','#d8574a','paper'); m=beside(K,.026,24,-4,-.01); w,h,r=.150,.078,.018; o=[]; 
+    K.ink('paper','#ffe3a6','paper',True); K.ink('paper2','#f1c97a','paper',True); K.ink('ink','#8a4f3a','paper'); K.ink('stamp','#d8574a','paper'); m=beside(K,.026 if K.b.kind=='face' else .013,24,-4,-.01)@R('x',0 if K.b.kind=='face' else 5); w,h,r=.150,.078,.018; o=[]; 
     for (x0,y0,x1,y1) in ((-w,-h,w,-h),(w,h,-w,h)): o+= [(x0,y0)]+[(x0+(x1-x0)*.0,y0)][:0]; o+=[(x1,y1)]; t=np.linspace(-90,90,K.n(7,5))*D; s=np.sign(x1); o+=[(s*(w-np.cos(q)*r),s*np.sin(q)*r) for q in t]
     K.slab(np.array(o),m,.010,'paper',.003,back='paper2'); q=m@T(0,0,.0060); f_=np.array([[-w*.86,-h*.78],[w*.86,-h*.78],[w*.86,h*.78],[-w*.86,h*.78]]); K.tube(ap(q,np.c_[f_,0*f_[:,0]]),.0028,'ink',4,closed=True)
     for i in range(7): K.box(q@T(.066,-h*.62+i*h*.205,.000),.0050,.0085,.003,'ink',.001)

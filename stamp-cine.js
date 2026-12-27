@@ -29,7 +29,7 @@
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
 var V = (function(){ var s = document.currentScript, m = s && /\?v=[\d.]+/.exec(s.src || ""); return m ? m[0] : ""; })();
-var PV = "?v=5";                                                                    // the pictures' own number
+var PV = "?v=6";                                                                    // the pictures' own number
 var T = { river: 2700, tree: 4900, door: 6400, hall: 7300, desk: 8700, count: 10000, beat: 800, end: 12400 };   // as in stamp-cine3d.js
 var E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };                                               // the ending's, as in stamp-cine3d.js
 var SOUNDS = ["st-end2", "st-film", "st-press", "st-press-last"];

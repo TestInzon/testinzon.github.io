@@ -4,7 +4,7 @@
    for what lies on the body, which bones it follows, so cloth bends with whoever wears it.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-const BASE = new URL('./characters3d/wear/', import.meta.url).href, version = '?v=4'; // raise this number whenever a file in characters3d/wear/ changes
+const BASE = new URL('./characters3d/wear/', import.meta.url).href, version = '?v=5'; // raise this number whenever a file in characters3d/wear/ changes
 /* the place of each; what sits on 'body' follows the skin, the others one bone */
 export const LIST = {
   'dolphin-coral': 'head', 'dolphin-fishhat': 'head', 'dolphin-net': 'body', 'dolphin-lifevest': 'body', 'dolphin-starfish': 'ear', 'dolphin-headphones': 'ear',

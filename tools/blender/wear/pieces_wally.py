@@ -79,7 +79,7 @@ def runner(K):
 @piece('wallaby-olive','head')
 def olive(K):
     """a fresh sprig of olive, the leaf the dove came home with"""
-    K.ink('leaf','#7f9d62','leaf'); K.ink('leaf2','#a9c08c','leaf'); K.ink('twig','#86704a','wood'); K.ink('olive','#6c8f2f','shell',True); K.ink('olive2','#4f6f24','shell',True); m=T(.006,.012,.050)@by_ear(K,.016,17,42,-14)@S(1.25) if K.b.kind!='face' else T(.012,.020,.030)@by_ear(K,.012,14)@S(1.22)
+    K.ink('leaf','#7f9d62','leaf'); K.ink('leaf2','#a9c08c','leaf'); K.ink('twig','#86704a','wood'); K.ink('olive','#6c8f2f','shell',True); K.ink('olive2','#4f6f24','shell',True); m=T(-.012,.004,.032)@by_ear(K,.004,17,48,-23)@S(1.25) if K.b.kind!='face' else T(.012,.020,.030)@by_ear(K,.012,14)@S(1.22)
     C=spline(np.array([[-.100,-.085,-.004],[-.050,-.030,.012],[.010,.030,.018],[.050,.110,.012]]),K.n(16,8)); K.tube(ap(m,C),np.linspace(.0085,.0050,len(C)),'twig',K.n(7,5))
     L=[(.10,-150,.105),(.12,-20,.100),(.30,128,.118),(.34,-22,.120),(.55,112,.120),(.60,-30,.118),(.80,92,.105),(.84,-34,.100),(.99,28,.105)]
     for i,(t,d,l) in enumerate(L): c=np.array([np.interp(t*(len(C)-1),np.arange(len(C)),C[:,j]) for j in range(3)]); K.blade(m@T(*c)@R('z',d-90)@R('x',12 if i%2 else 7)@R('y',18 if i%2 else -14),l,.0235,'leaf' if i%3 else 'leaf2',.010,.75,.30,.16,(8,5))
@@ -88,7 +88,7 @@ def olive(K):
 @piece('wallaby-pinwheel','head')
 def pinwheel(K):
     """a paper windmill on its stick, tucked in by the ear"""
-    K.ink('p1','#9067dc','paper',True); K.ink('p2','#7750c0','paper',True); K.ink('q1','#fff0c2','paper'); K.ink('q2','#f0d589','paper'); K.ink('stick','#e0bd88','wood'); K.ink('pin','#ffd04a','gold'); face=K.b.kind=='face'; m=T(.020,-.010,.020)@by_ear(K,.066,8,30,-20); r=.150
+    K.ink('p1','#9067dc','paper',True); K.ink('p2','#7750c0','paper',True); K.ink('q1','#fff0c2','paper'); K.ink('q2','#f0d589','paper'); K.ink('stick','#e0bd88','wood'); K.ink('pin','#ffd04a','gold'); face=K.b.kind=='face'; m=T(.020,-.010,.020)@by_ear(K,.066,8,30,-20) if face else T(-.004,-.006,.004)@by_ear(K,.007,8,50,-34); r=.150
     e=ap(m,np.array([[0,-.200,-.03]]))[0]; h,no=K.b.head.find_nearest(Vector(e))[:2]; h=np.array(h)+.004*np.array(no); a=ap(m,np.array([[0,.006,-.014]]))[0]
     K.tube(np.array([a,(a+h)/2,h]),.0085,'stick',K.n(8,5)); K.ball(T(*h),.0110,'stick',8)
     n,k=K.n(8,4),K.n(9,5); u=np.linspace(.0,1,n); v=np.linspace(0,1,k)

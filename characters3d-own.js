@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=4';
+import * as Wear from './characters3d-wear.js?v=5';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -184,23 +184,23 @@ export const PIECES = {
     const S = (k, o) => u => { const a = u * 360, h = y(a) + hw(a) * k; return f.p(a, f.r(a, h) + o, h); };
     M.rows([[S(-1, -.006), c], [S(-1, .014)], [S(-.82, .024)], [S(-.22, .029), w], [S(.22, .029), c], [S(.82, .025)], [S(1, .016)], [S(1, -.006)]], n, true);
   } },
-  /* a sprig of wattle by the left ear: three yellow blossoms and five leaves */
-  wally: { bone: 'head', spot: 'ear', make(M) {
-    const o = V(.238, 1.682, .040), A = at(o, 48 * D, 32 * D, 0, 1.30), P = (x, y, z) => V(x, y, z).applyMatrix4(A);
-    const leaf = (x, y, z, ang, len, wd, bend, c) => { const k = 8, L = t => { const s = Math.pow(Math.sin(Math.PI * Math.pow(t, .85)), .7); return { x: x + Math.cos(ang) * len * t, y: y + Math.sin(ang) * len * t, z: z + bend * t * t, w: wd * s }; };
-      const row = (e, h) => t => { const q = L(t); return P(q.x - Math.sin(ang) * q.w * e, q.y + Math.cos(ang) * q.w * e, q.z + h * Math.sin(Math.PI * t)); };
-      M.rows([[row(0, -.004), dark(c, .8)], [row(-1, .002), c], [row(-.12, .010), dark(c, 1.25)], [row(.12, .010), c], [row(1, .002), dark(c, .8)], [row(0, -.004)]], k, false, .15); };
-    leaf(-.03, .03, -.006, 125 * D, .135, .025, .0, '#7d8f3c'); leaf(.02, .03, .000, 62 * D, .085, .021, .042, '#66792f'); leaf(.03, -.02, -.006, -16 * D, .110, .024, -.012, '#7d8f3c'); leaf(.01, -.04, -.008, -58 * D, .130, .025, -.020, '#66792f');
+  /* a sprig of wattle at the root of the left ear, as on the sheet: three round blossoms pressed into the corner between ear and head, four
+     leaves that begin behind them on the fur. press: where the skin lies in their shade (characters3d.js) */
+  wally: { bone: 'head', spot: 'ear', press: [[.190, 1.706, .014, .056], [.212, 1.700, -.046, .045], [.236, 1.642, -.018, .050], [.205, 1.680, -.012, .050]], make(M) {
+    const leaf = (a, b, out, wd, bow, c) => { const k = M.light ? 7 : 12, A = V(...a), B = V(...b), d = B.clone().sub(A), n = V(...out), s = d.clone().cross(n).normalize(); n.crossVectors(s, d).normalize();
+      const row = (e, h) => u => { const t = Math.sin(u * Math.PI / 2), w = wd * Math.pow(Math.sin(Math.PI * Math.pow(mix(.06, 1, t), 1.08)), .54) * e; return A.clone().addScaledVector(d, t).addScaledVector(n, bow * Math.sin(Math.PI * t) + h * Math.sin(Math.PI * clamp(t * .96 + .04)) - Math.abs(e) * wd * .16).addScaledVector(s, w); };
+      M.rows([[row(0, -.007), dark(c, .72)], [row(-1, 0), dark(c, .86)], [row(-.94, .005), c], [row(-.40, .012)], [row(-.10, .008), dark(c, 1.12)], [row(0, .003), dark(c, .74)], [row(.10, .008), dark(c, 1.12)], [row(.40, .012), c], [row(.94, .005)], [row(1, 0), dark(c, .86)], [row(0, -.007), dark(c, .72)]], k, false, .12); };
+    leaf([.180, 1.722, -.004], [.074, 1.838, .052], [.45, .25, .86], .030, .010, '#8f9240'); leaf([.204, 1.706, -.060], [.262, 1.812, -.036], [.66, -.20, .72], .024, .006, '#84863a'); leaf([.228, 1.640, -.028], [.346, 1.606, -.092], [.62, .55, .56], .028, .012, '#8f9240'); leaf([.232, 1.632, -.014], [.346, 1.528, -.056], [.66, .40, .64], .030, .008, '#84863a');
     /* each blossom is a ball of many short yellow threads, darker towards its middle */
-    const puff = (x, y, z, r, k) => { const c = P(x, y, z), n = 300, w = r * .15, m = new THREE.Matrix4(), cols = ['#f0a80c', '#ffc526', '#f8b714', '#ffd038'].map(e => new THREE.Color(e)), low = new THREE.Color('#dc980c'); let i = k;
+    const puff = (x, y, z, r, k) => { const c = V(x, y, z), n = 420, w = r * .135, m = new THREE.Matrix4(), cols = ['#f3a80c', '#ffc526', '#f9b513', '#ffd038'].map(e => new THREE.Color(e)), low = new THREE.Color('#cf8608'); let i = k;
       if (M.light) { const G = new THREE.IcosahedronGeometry(1, 2), p = G.attributes.position, H = new Map(), hs = []; for (let j = 0; j < p.count; j++) { const v = V(p.getX(j), p.getY(j), p.getZ(j)), key = v.toArray().map(e => e.toFixed(3)).join(); let h = H.get(key); if (h === undefined) { i = (i * 16807 + 11) % 2147483647; h = (i % 1000) / 1000; H.set(key, h); } hs.push(h); v.multiplyScalar(r * (.92 + .24 * h)); p.setXYZ(j, v.x, v.y, v.z); }
         G.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from(p.array, e => e / r), 3)); const a = new THREE.Color('#dc970c'), b = new THREE.Color('#ffcf34'); M.geo(G, m.setPosition(c), j => a.clone().lerp(b, .2 + .8 * hs[j])); return; }
       M.geo(new THREE.IcosahedronGeometry(r * .84, 1), m.setPosition(c), '#e2a010');
       const G = new THREE.BufferGeometry(), pos = [], nor = [], idx = [], col = [];
       for (let j = 0; j < n; j++) { i = (i * 16807 + 11) % 2147483647; const h = (i % 1000) / 1000, e = (i % 7919) / 7919, t = clamp(1 - 2 * (j + .5) / n + (e - .5) * .16, -1, 1), a = j * 2.39996 + (h - .5) * 1.1, d = V(Math.cos(a) * Math.sqrt(1 - t * t), t, Math.sin(a) * Math.sqrt(1 - t * t)), u = V(d.y, d.z, d.x).cross(d).normalize(), v = u.clone().cross(d), o = pos.length / 3, put = (q, f) => { pos.push(q.x, q.y, q.z); nor.push(d.x, d.y, d.z); col.push(f); };
-        put(c.clone().addScaledVector(d, r * (1.0 + .24 * e)), cols[i % 4]); for (let b = 0; b < 3; b++) { const g = b * TAU / 3 + h * 6; put(c.clone().addScaledVector(d, r * .62).addScaledVector(u, w * Math.cos(g)).addScaledVector(v, w * Math.sin(g)), low); idx.push(o, o + 1 + (b + 1) % 3, o + 1 + b); } }
+        put(c.clone().addScaledVector(d, r * (.99 + .10 * e)), cols[i % 4]); for (let b = 0; b < 3; b++) { const g = b * TAU / 3 + h * 6; put(c.clone().addScaledVector(d, r * .62).addScaledVector(u, w * Math.cos(g)).addScaledVector(v, w * Math.sin(g)), low); idx.push(o, o + 1 + (b + 1) % 3, o + 1 + b); } }
       G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setIndex(idx); M.geo(G, null, j => col[j]); };
-    puff(-.026, .026, .024, .052, 7); puff(.030, .020, .018, .040, 19); puff(.008, -.030, .024, .046, 31);
+    puff(.190, 1.706, .014, .058, 7); puff(.212, 1.700, -.046, .045, 19); puff(.236, 1.642, -.018, .051, 31);
   } },
   /* yellow neckerchief: rolled in front with a knot and two short ends, a triangle on the back */
   finn: { bone: 'chest', spot: 'neck', make(M) {
@@ -273,7 +273,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=12').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=13').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for
@@ -417,7 +417,7 @@ function over(q, cloth) { const f = 1 + cloth / .30, z = .04; q.position.x *= f;
    left off; the others are in C.acc */
 export function putOn(C, o = {}) {
   const on = wearing(C.id, o.look), P = PIECES[C.id], to = dyeOf(C.id, o.look);
-  const put = (key, P, hex) => { const q = piece(C, key, P, hex, o); q.userData.place = P.place || P.spot; return q; };      // its place, for a game that brings clothes of its own
+  const put = (key, P, hex) => { const q = piece(C, key, P, hex, o); q.userData.place = P.place || P.spot; q.userData.press = P.press; return q; };      // its place, for a game that brings clothes of its own
   C.acc = on.acc.map(a => put(a.key, a.P, a.hex));
   if (!on.own && !P) C.mesh.geometry = bare(C.mesh.geometry, C.id);
   const own = on.own && P ? put(C.id, P, to && to.hex) : null, cloth = Math.max(0, ...C.acc.map(q => q.userData.thick || 0));

@@ -64,7 +64,7 @@ class Body:
         f=lambda m:(W*m[J]).sum(1); s.warm,s.wear,s.whead=f(arm),f(ear),f(hd|ear|crest); T=g['F']; t=lambda v,F:v[F].mean(1)
         ix,Fw=weld(g['P'],T); lab=comps(len(ix),Fw)[Fw[:,0]]
         if kind!='face':
-            s.P,s.N,s.F=g['P'],nrm(g['N']),T; H=t(s.whead,T)>.5; E=t(f(ear|crest),T)>.35; hl=np.bincount(lab[H]).argmax(); s.headF=T[H&~E&(lab==hl)]; B=~H&(t(s.warm,T)<.30); bl=np.bincount(lab[~H]).argmax(); s.bodyF=T[B&(lab==bl)]; s.allF=T; s.earF=T[E]
+            s.P,s.N,s.F=g['P'],nrm(g['N']),T; H=t(s.whead,T)>.5; ar=np.linalg.norm(np.cross(s.P[T[:,1]]-s.P[T[:,0]],s.P[T[:,2]]-s.P[T[:,0]]),axis=1); E=t(f(ear|crest),T)>.35; hl=np.bincount(lab[H],ar[H]).argmax(); s.headF=T[H&~E&(lab==hl)]; B=~H&(t(s.warm,T)<.30); bl=np.bincount(lab[~H]).argmax(); s.bodyF=T[B&(lab==bl)]; s.allF=T; s.earF=T[E]
             s.head=BVHTree.FromPolygons(s.P.tolist(),s.headF.tolist()); s.body=BVHTree.FromPolygons(s.P.tolist(),s.bodyF.tolist()); s.whole=BVHTree.FromPolygons(s.P.tolist(),T.tolist())
         else:
             z=np.load(FACE+n+'-face.npz'); e=s.info['face']['eye']; H=z['head|V']; L,R=z['eyeL|V'],z['eyeR|V']; ez=(L[:,2].min()+L[:,2].max())/2; s.cx=(L[:,0].mean()+R[:,0].mean())/2; gx=(R[:,0].mean()-L[:,0].mean())/2/e['x']

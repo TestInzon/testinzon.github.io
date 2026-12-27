@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.612.0] — 2026-12-28 AEDT — Wally's flower sits on his head, and nothing worn floats
+
+**Asked by:** the owner, 28 Dec 2026, on the new Wally in 3D: "the flower looks slightly detached from wally?" **Status: 🚀 DEPLOYED to Test** (revert point: the version before). No Firebase change.
+
+- 🌼 **Wally's wattle** (characters3d-own.js) is pressed into the corner between ear and head, as on his sheet: three round blossoms in the fur, four olive leaves that begin behind them. Before, only the edge of one leaf touched him and the blossoms hung in the air. Full and light.
+- 🌗 **A soft shade under it** (`press` beside the piece, characters3d.js): up to four round places on the fur get darker towards what is pressed into it, on every device, and go when the piece goes.
+- 📎 **Six more pieces stood off and now sit:** Wally's pinwheel and olive sprig, Wommy's pencil, Kiki's butterfly, Maggie's ticket and brooch (characters3d/wear/, tools/blender/wear/). The light butterfly could no longer be built: the workshop took Kiki's beak for the head, because it has more triangles; now the larger surface counts.
+- 🧪 **tests/clip.mjs asks the other half too:** not only what goes into something, but whether what is worn touches. For all accessories of all ten, in every pose, how much air is under the middle of a small piece, or round a hat or a cord. Tried on the version before it finds these seven and no other.
+- 🖼️ Pictures with the old seat drawn again: his garage with every vehicle, Outback and Night city, the hall and the cheer in Stamp the Word. The head pictures had the flower right already.
+
+**Files:** characters3d.js, characters3d-own.js, characters3d-more.js, characters3d-wear.js, characters3d/wear/, impostor-3d/wardrobe.js, ahead.js, stamp-cine.js, assets/house/, assets/tracks/, assets/stamp-film/, tools/blender/wear/, tests/clip-kit.mjs, clip-wear.mjs, clip-allow.js, clip.mjs, check-v22250.js
+
 ## ✨ [2.611.0] — 2026-12-28 AEDT — Impostor: five new topics, 55 new secret words
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 27 Dec 2026: "also we need more categories for Impostor", with the list of words. **Files:** impostor-bank.js, impostor.html, impostor-rounds.js, impostor-talk.js, impostor-cine.css, handbook-book.js, tools/handbook.js.

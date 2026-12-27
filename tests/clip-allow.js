@@ -3,6 +3,15 @@
 // parts as narrowly as you can, write the depth that looks right and the reason. Never a whole piece let off, never more than what is there now.
 const ARM = "^(hand|forearm|arm)[LR]$", BODY = "^(trunk|neck|head|jaw)$";
 export const ALLOW = [
+  /* air under what somebody wears: how far it may stand off (seats in clip-kit.mjs); these come first */
+  { a: "^stands off$", who: "wally", b: "^own$", deep: .012, why: "the wattle is pressed into the corner between ear and head" },
+  { a: "^stands off$", b: "^ear piece koala-sign$", deep: .030, why: "a sign swings on its string, and the string hangs over the ear" },
+  { a: "^stands off$", b: "^ear piece turtle-snail$", deep: .019, why: "a snail with a round house stands on its narrow foot" },
+  { a: "^stands off$", who: "finn", b: "^own$", say: "^dolphin-lifevest", deep: .043, why: "the neckerchief lies over the collar of the life vest" },
+  { a: "^stands off$", b: "^ear piece ", deep: .016, why: "a flower, a pin or a pencil touches with its middle" },
+  { a: "^stands off$", who: "koda", b: "^own$", deep: .058, why: "the wide brim of a bucket hat is cut open round big ears" },
+  { a: "^stands off$", who: "maggie", b: "^head piece magpie-paperhat$", deep: .052, why: "a folded paper hat is long and narrow, a head is round: it touches in front and behind" },
+  { a: "^stands off$", deep: .034, why: "a brim or a cord with a little room, less than the thickness of a finger", b: "." },
   /* one character, one place: these come first */
   { s: "impostor|podium", a: "^head$", b: "^clothes on the head$", deep: .3, why: "a cap and a roll are closed bodies: their lower half is in the head. That none sinks in too far is measured by check-v25200" },
   { s: "impostor|podium", who: "wommy", a: "^ear$", b: "^clothes on the head$", deep: .17, why: "the same cap goes round the root of an ear; its edge keeps clear (check-v25200)" },
