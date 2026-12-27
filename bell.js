@@ -105,6 +105,7 @@
 
   // ── Whose news ── the hub's app-common.js, or what Origin hands in
   var own = null;
+  function studied(g){ var c = root.TPRoomsCore; return c && c.studied ? c.studied(g) : null; }   // friends studying together: a room, not a game (one-lobby.js)
   function R(){ return typeof RRG !== "undefined" ? RRG : null; }
   var hub = {
     me: function(){ var r = R(); if (!r) return null; var idn = r.identity ? r.identity() : null; return { uid: r.user ? r.user.uid : "", guest: !r.user && !!(idn && idn.guest), db: r._db, now: r.serverNow && r.serverNow() }; },
@@ -241,7 +242,7 @@
   }
   function pic(i){ return '<span class="bell-p">' + face(i) + "</span>"; }
   function face(i){
-    if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
+    if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor", origin: "origin" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
     if (i.kind === "request" || i.kind === "wave") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
     if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.of[0]] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
     var art = i.kind === "badges" ? badgePic(i) : "";
@@ -254,7 +255,7 @@
     if (k && k.done) return pic(i) + text(k.done);
     if (i.kind === "invite" || i.kind === "request"){
       var inv = i.kind === "invite", name = i.who || w(inv ? "friend" : "someone");
-      t = inv ? w("invite", { name: name, game: src().game(i.game) }) : w("request", { name: name });
+      t = inv ? (studied(i.game) ? root.TPRoomsCore.study("invited", { name: "<b>" + name + "</b>", game: studied(i.game).name }) : w("invite", { name: name, game: src().game(i.game) })) : w("request", { name: name });
       return pic(i) + text(t, esc(ago(i.ts))) + '<span class="bell-do"><button type="button" class="primary" data-bell="' + (inv ? "join" : "accept") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "join" : "accept") + '</button><button type="button" class="bell-no" data-bell="' + (inv ? "dismiss" : "decline") + '"' + (k && k.busy ? " disabled" : "") + ">" + w(inv ? "dismiss" : "decline") + "</button></span>" + note;
     }
     if (i.kind === "wave") return '<button type="button" class="bell-go" data-visit="' + esc(i.id) + '">' + pic(i) + text(w("wave", { name: i.who || w("friend") }), w("waveD")) + ic("right") + "</button>";

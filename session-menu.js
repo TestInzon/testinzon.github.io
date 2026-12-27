@@ -28,7 +28,8 @@
 var HOLD_MS = 450, SLIP = 10, LOOK_MS = 4000, GUARD_MS = 450, SAID_MS = 3600;
 var el = null, view = "", seat = null, room, who = "", note = null, busy = false, at = 0, sig = "", timer = 0, asked = 0, bye = 0, watcher = null, hand = {};
 
-function t(k, p){ return typeof rrgT === "function" ? rrgT(k, p) : tpT(k, p); }
+function studying(){ var g = seat && core().GAMES[seat.game]; return !!(g && g.study); }   // friends studying together: a room, not a game (one-lobby.js)
+function t(k, p){ if (core().STUDY[k] && studying()) return core().study(k, p); return typeof rrgT === "function" ? rrgT(k, p) : tpT(k, p); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function ic(n){ return '<span class="tp-ic tp-ic-' + n + '" aria-hidden="true"></span>'; }
 function core(){ return root.TPRoomsCore; }

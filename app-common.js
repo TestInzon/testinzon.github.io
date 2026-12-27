@@ -2710,7 +2710,7 @@ function rrgNotifyObserveInvites(){
     rrgNotifyFire({
       kind: "inv", tag: "inv:" + code,
       title: name,
-      body: rrgT("notify.inviteBody", { game: game }),
+      body: rrgStudied(entry.game) ? TPRoomsCore.study("invitedYou", { game: game }) : rrgT("notify.inviteBody", { game: game }),
       url: "home.html#invitesPanel",
       viewing: rrgNotifyViewingInvites()
     });
@@ -2859,7 +2859,11 @@ RRG.startGameInvite = async function(fuid, game){
 // the game value stays "showdown" everywhere it is stored.
 // v2.58.1: names come from the string table, so Korean shows
 // 말씀 도장 / 빠른 승리 (they were fixed English before).
+// Friends studying together have a room too (study-room.js): what it is called, its page and its icon
+// stand in one-lobby.js, with the words of its invites.
+function rrgStudied(game){ return typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied ? TPRoomsCore.studied(game) : null; }
 RRG.gameName = function(game){
+  const together = typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(game); if (together) return together.name;
   return rrgT(game === "impostor" ? "nav.impostor" : game === "stamp" ? "nav.stamp" : "nav.showdown");
 };
 // v2.116.0: what Copy invite puts on the clipboard, the same for every game.
@@ -2878,6 +2882,10 @@ RRG.inviteText = function(game, code){
 // name and character go along to the sign-in page. A plain link to it sent a
 // guest straight back to Home, so nothing seemed to happen.
 // how: "create" or "signin" opens that form at once. A friend's invite that waits goes along (friend-link.js).
+RRG.invitedWords = function(inv, key){   // safe for markup; key: the games' own sentence
+  const who = escapeHTML(inv.from || rrgT(key === "banner.invited" ? "notify.aFriend" : "invite.fromFallback")), game = RRG.gameName(inv.game);
+  return rrgStudied(inv.game) ? TPRoomsCore.study("invited", { name: "<b>" + who + "</b>", game: game }) : rrgT(key, { name: who, from: who, game: game });
+};
 RRG.goSignIn = function(how){
   const g = guestComplete() ? guestGet() : null;
   try {
@@ -2887,6 +2895,7 @@ RRG.goSignIn = function(how){
   rrgGo(window.TPFriendLink ? TPFriendLink.signIn(how) : "index.html");
 };
 RRG.gameUrl = function(game){
+  const together = typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(game); if (together) return together.at;
   return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html";
 };
 // v2.28.0: the owner's scoreboard-beat formula, shared by Stamp
@@ -2986,6 +2995,7 @@ RRG.verName = function(ver){
 };
 // v2.67.0: a drawn icon (was an emoji); callers put it in markup.
 RRG.gameEmoji = function(game){
+  const together = typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(game); if (together) return rrgIc(together.ic);
   return rrgIc(game === "impostor" ? "mask" : game === "stamp" ? "stamp" : "gamepad");
 };
 // ── Invite liveness sweep + the invite banner (v2.22.1 — the owner,
@@ -3139,7 +3149,7 @@ function rrgInviteBannerSync(){
   const el = rrgInviteBannerEl();
   el.innerHTML =
     '<div class="ib-text">' + RRG.gameEmoji(inv.game) +
-      rrgT("banner.invited", { name: escapeHTML(inv.from || rrgT("notify.aFriend")), game: RRG.gameName(inv.game) }) + "</div>" +
+      RRG.invitedWords(inv, "banner.invited") + "</div>" +
     '<div class="ib-actions">' +
       '<button type="button" class="primary" data-ib-join="' + escapeHTML(code) + '">' + rrgT("banner.join") + "</button>" +
       '<button type="button" data-ib-dismiss="' + escapeHTML(code) + '">' + rrgT("banner.dismiss") + "</button>" +
@@ -8136,13 +8146,16 @@ function rrgRenderSessionPill(){
   const slot = $("tbSessionSlot");
   if (!slot) return;
   const s = window.TPSeat ? TPSeat.mine() : rrgSessionGet();   // v2.173.0: only for the person whose seat it is
-  const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : "showdown") : "";
+  const together = s && typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(s.game);   // friends studying together
+  const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : together ? s.game : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase().replace(/\.html$/, "");   // the site opens without .html too
-  const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");
+  const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");   // where friends study, a page isn't always in the room: the pill stays until it is (TPSeat.here)
   if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = slot._pill = ""; return; }
   rrgVerifySessionPill(s);
   const at = /^[A-Z2-9]{6}$/.test(s.code) ? "?code=" + s.code : "";   // v2.494.0: with its code, or a room open on another page of mine said "not from this tab"
-  const html = game === "impostor"
+  const html = together
+    ? '<a class="tb-session" href="' + together.at + at + '" title="' + TPRoomsCore.study("session") + '">' + rrgT("shell.session") + '</a>'
+    : game === "impostor"
     ? '<a class="tb-session" href="impostor.html' + at + '" title="' + rrgT("shell.sessionTitleImp") + '">' + rrgT("shell.session") + '</a>'
     : game === "stamp"
     ? '<a class="tb-session" href="stamp.html' + at + '" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'

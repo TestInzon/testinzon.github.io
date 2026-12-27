@@ -51,7 +51,8 @@
   var el = null, title = "", hideTimer = null, back = null;
 
   function now(){ return Date.now(); }
-  function t(k, p){ return RRG.t(k, p); }
+  function hub(){ return typeof RRG !== "undefined" ? RRG : window.TPRoomHub; }   /* Origin loads no app-common.js: there study-room.js stands in for it */
+  function t(k, p){ return opts && opts.t ? opts.t(k, p) : hub().t(k, p); }
   function sound(n){ try { if (window.TPSfx) TPSfx.play(n); } catch(e){} }
   function here(room, id){ var p = ((room || {}).players || {})[id]; return !!p && !p.isBot && p.online !== false; }
   function people(room){ return Object.keys((room || {}).players || {}).filter(function(id){ return here(room, id); }); }
@@ -90,8 +91,8 @@
     if (el.hidden){ back = document.activeElement; el.hidden = false; void el.offsetWidth; }
     el.dataset.mode = mode;
     /* whoever comes by an old link has no seat, so no player: their own face all the same */
-    var me = (opts.me && opts.me()) || (RRG.identity && (RRG.identity() || rrgCachedIdentity()));
-    el.querySelector(".still-av").innerHTML = avatarHTML(me);
+    var me = (opts.me && opts.me()) || (hub().identity && (hub().identity() || (typeof rrgCachedIdentity === "function" && rrgCachedIdentity())));
+    el.querySelector(".still-av").innerHTML = (typeof avatarHTML === "function" ? avatarHTML : hub().face)(me);
     el.classList.add("on");
     try { el.querySelector(".still-yes").focus({ preventScroll: true }); } catch(e){}
   }

@@ -40,7 +40,8 @@
 "use strict";
 var page = null, el = null, view = "", who = "", from = null, seat = "", sig = "", busy = false, note = "", at = 0;
 function $(id){ return document.getElementById(id); }
-function t(k, p){ return RRG.t(k, p); }
+function hub(){ return typeof RRG !== "undefined" ? RRG : root.TPRoomHub; }   // Origin loads no app-common.js: there study-room.js stands in for it
+function t(k, p){ return page && page.t ? page.t(k, p) : hub().t(k, p); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function plain(k){ var s = t(k); return root.TPLobby ? TPLobby.plainLabel(s) : s; }
 function people(room){ var p = (room && room.players) || {}; return Object.keys(p).filter(function(id){ return p[id] && !p[id].isBot; }).sort(function(a, b){
@@ -153,14 +154,14 @@ async function end(){
 function leave(room, code, me){
   if ((room.closing || {}).why === "quiet"){   // nobody was active (still-here.js): the mark stays, for whoever comes back later
     close(false);
-    try { if (RRG.user) RRG.clearGameInvitesForRoom(code); } catch(e){}
+    try { if (hub().user) hub().clearGameInvitesForRoom(code); } catch(e){}
     page.out(); late(room, code);
     return;
   }
   var by = room.closing || {}, words = by.by === me ? t("host.closedMe") : by.name ? t("host.closed", { name: by.name }) : t("sd.hostClosed");
   close(false);
   TPSeat.sweep(code, me, room.hostId === me, by.by === me, page.now);
-  try { if (RRG.user) RRG.clearGameInvitesForRoom(code); } catch(e){}
+  try { if (hub().user) hub().clearGameInvitesForRoom(code); } catch(e){}
   page.out();
   gone(words, code);
   try { if (root.TPSfx) TPSfx.play("leave"); } catch(e){}
@@ -177,8 +178,8 @@ function gone(words, code){
   page.fresh();
   if (code) [].forEach.call(document.querySelectorAll("#mpRoomCodeInput, #impRoomCodeInput"), function(i){ if (i.value.trim().toUpperCase() === code) i.value = ""; });
   if (!words) return;
-  if (!document.hidden) return RRG.toast(words);
-  document.addEventListener("visibilitychange", function back(){ document.removeEventListener("visibilitychange", back); if (!page.room()) RRG.toast(words); });
+  if (!document.hidden) return hub().toast(words);
+  document.addEventListener("visibilitychange", function back(){ document.removeEventListener("visibilitychange", back); if (!page.room()) hub().toast(words); });
 }
 /* Has this room been closed? Then this page lets go of it here. */
 function closed(room){

@@ -1,0 +1,106 @@
+/* study-room.css · friends studying together (study-room.js): the window, the dock, one line by itself.
+   The window's frame is host-menu.css's; sizes from selector.css; in and out: motion.css. */
+
+#studySheet, #hostSheet{ font-family:'Lexend','Noto Sans KR',sans-serif; line-height:1.45; }
+:is(#studySheet, #hostSheet) p{ margin:0; }
+:is(#studySheet, #hostSheet) .hm-say{ margin-top:8px; }
+:is(#studySheet, #hostSheet) .hm-note{ margin:0 0 14px; }
+#studySheet .hm-body{ padding-bottom:20px; } #studySheet .hm-body:has(+ .hm-foot:not([hidden])){ padding-bottom:4px; }
+#studySheet .hm-foot[hidden]{ display:none; }
+:is(#studySheet, #hostSheet) button:not(#st#st#st):not(.hm-x):not(.st-go):not(.st-switch):not(.st-x):not([role="radio"]){ display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; min-height:var(--btn); margin:0; padding:8px 16px;
+  border:1px solid var(--border-strong); border-radius:12px; background:var(--panel); color:var(--ink); font:600 .98rem/1.25 'Lexend','Noto Sans KR',sans-serif; text-align:center; cursor:pointer; transition:background .15s, border-color .15s; }
+:is(#studySheet, #hostSheet) button.primary:not(#st#st#st#st){ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+:is(#studySheet, #hostSheet) button.danger:not(#st#st#st#st){ background:var(--st-red); border-color:var(--st-red); color:var(--on-accent); }
+:is(#studySheet, #hostSheet){ --st-red:#B3261E; --red:#B3261E; --danger-tint-2:#FDECEA; --accent-tint:#E8F1FC; }
+[data-theme="dark"] :is(#studySheet, #hostSheet){ --st-red:#FF9B92; --red:#FF9B92; --danger-tint-2:#3A1E20; --accent-tint:#17304C; }
+#hostSheet button.hm-end:not(#st#st#st#st):not(.hm-x){ color:var(--st-red); }
+#hostSheet .hm-acts button:not(#st#st#st#st):not(.hm-x){ min-height:var(--btn-small); padding:6px 12px; font-size:.88rem; }
+:is(#studySheet, #hostSheet) button.hm-x:not(#st#st#st){ color:var(--ink); }
+:is(#studySheet, #hostSheet) button[hidden]:not(#st#st#st#st){ display:none; }
+:is(#studySheet, #hostSheet) button:disabled{ cursor:default; }
+:is(#studySheet, #hostSheet) :is(button, input):focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+@media (hover:hover){
+  :is(#studySheet, #hostSheet) button:not(#st#st#st):not(.primary):not(.danger):not(.st-switch):not([role="radio"]):hover{ background:var(--inset); }
+  :is(#studySheet, #hostSheet) button.primary:not(#st#st#st):hover{ filter:brightness(1.08); }
+}
+:is(#studySheet, #hostSheet) .avatar-img{ display:block; border-radius:50%; background:#EFF0F4; }
+#studySheet h2, #studySheet .hm-ask, #studySheet .hm-say, #studySheet .hm-note{ word-break:keep-all; overflow-wrap:anywhere; }
+#studySheet .hm-head:has(.st-back:not([hidden])){ padding-left:14px; }
+
+:is(#studySheet, #hostSheet, .st-dock) :not(.hm-x) > .tp-ic{ margin-right:0; }
+
+/* ── the way in ── */
+#studySheet button.st-main:not(#st#st#st#st){ width:100%; margin-top:16px; }
+.st-form{ margin-top:18px; } .st-form :is(label, .st-l){ display:block; margin:0 0 8px; font-weight:600; font-size:.95rem; color:var(--ink); }
+.st-line{ display:flex; gap:10px; } .st-line input{ flex:1; }
+#studySheet input{ min-width:0; width:100%; height:var(--btn); box-sizing:border-box; padding:0 14px; border:1px solid var(--border-strong); border-radius:12px; background:var(--paper); color:var(--ink); font:500 1rem/1 'Lexend','Noto Sans KR',sans-serif; }
+#studySheet #stCode{ letter-spacing:.18em; text-transform:uppercase; font-weight:700; }
+#studySheet .st-form .st-l{ margin:18px 0 8px; }
+.st-faces{ display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+#studySheet .st-faces button{ aspect-ratio:1; min-width:0; margin:0; padding:3px; border:3px solid transparent; border-radius:50%; background:none; cursor:pointer; }
+#studySheet .st-faces button[aria-checked="true"]{ border-color:var(--accent); }
+#studySheet .st-faces .avatar-img{ width:100%; height:100%; }
+#studySheet[data-view="who"] .hm-foot button:not(#st#st#st){ width:100%; }
+.st-wait{ padding:18px 0 10px; text-align:center; }
+
+/* ── in the room ── */
+.st-code{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:14px; background:var(--inset-2); }
+.st-code span{ color:var(--ink-mid); font-size:.92rem; } .st-code b{ font-size:1.3rem; font-weight:800; letter-spacing:.14em; margin-right:-.14em; user-select:all; -webkit-user-select:all; }
+.st-ways{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; } .st-ways > button{ flex:1 1 auto; }
+#studySheet h3{ margin:20px 0 4px; font-size:1rem; }
+.st-row{ display:flex; align-items:center; gap:4px; border-top:1px solid var(--border); list-style:none; } .st-row:first-child{ border-top:0; }
+#studySheet .st-go{ flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:60px; margin:0; padding:8px 0; border:0; border-radius:12px; background:none; color:inherit; font:inherit; text-align:left; }
+#studySheet button.st-go{ cursor:pointer; margin:0 0 0 -8px; padding:8px 0 8px 8px; } #studySheet button.st-go > .tp-ic{ flex:none; color:var(--ink-light); width:18px; height:18px; }
+.st-row.is-off :is(.avatar-img){ filter:grayscale(1); opacity:.7; }
+.st-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .st-n{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; } .st-t b{ font-weight:700; overflow-wrap:anywhere; }
+.st-t small{ color:var(--ink-mid); font-size:.86rem; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere; }
+#studySheet button.st-x{ flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0 -14px 0 0; padding:0; border:0; border-radius:50%; background:none; color:var(--ink-mid); cursor:pointer; }
+#studySheet .st-x .tp-ic{ width:16px; height:16px; }
+.st-did{ display:inline-flex; align-items:center; gap:6px; color:var(--ink-mid); font-size:.9rem; font-weight:600; }
+#studySheet button.st-small:not(#st#st#st):not(.hm-x){ min-height:var(--btn-small); padding:6px 14px; font-size:.9rem; }
+
+/* ── the switch for pointers ── */
+#studySheet button.st-switch{ display:flex; align-items:center; gap:12px; width:100%; min-height:60px; margin:18px 0 0; padding:10px 14px; border:1px solid var(--border); border-radius:14px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.st-cur-ic{ flex:none; position:relative; width:22px; height:22px; } .st-cur-ic::before{ content:""; position:absolute; inset:0; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3.2 19.4 12 12.6 13.6 9.6 20.2Z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3.2 19.4 12 12.6 13.6 9.6 20.2Z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+.st-cur-ic::after{ content:""; position:absolute; left:50%; top:-1px; width:2.5px; height:24px; margin-left:-1px; border-radius:2px; background:currentColor; box-shadow:0 0 0 1.5px var(--panel); transform:rotate(-45deg) scaleY(0); transition:transform .18s cubic-bezier(.22,.61,.21,1); }
+[aria-checked="false"] > .st-cur-ic::after{ transform:rotate(-45deg) scaleY(1); }
+.st-knob{ flex:none; position:relative; width:46px; height:28px; border-radius:14px; background:var(--ink-light); transition:background .18s; } .st-knob::after{ content:""; position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .18s cubic-bezier(.22,.61,.21,1); }
+[aria-checked="true"] > .st-knob{ background:var(--accent); } [aria-checked="true"] > .st-knob::after{ transform:translateX(18px); }
+
+/* ── the dock ── at the left edge, as the text size and Randomise stand at the right one */
+.st-dock{ position:fixed; z-index:250; top:50%; left:max(12px, calc(50% - 40px - 340px * var(--read-wide, 1))); margin-top:34px; display:flex; flex-direction:column; width:44px; box-sizing:border-box; overflow:hidden;
+  border:1px solid var(--btn-border, var(--border-strong)); border-radius:22px; background:var(--panel-bg, var(--panel)); box-shadow:var(--shadow-2); transition:bottom .3s ease; }
+.st-dock[hidden]{ display:none; }
+.st-dock button{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:42px; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--btn-text, var(--ink)); font:700 .78rem/1 'Lexend','Noto Sans KR',sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.st-dock .st-who{ padding:6px 0; } .st-dock .st-cur{ border-top:1px solid var(--rule, var(--border)); }
+.st-f{ display:block; width:30px; height:30px; border-radius:50%; background:var(--panel); box-shadow:0 0 0 2px var(--panel); transition:opacity .2s; } .st-f + .st-f{ margin-top:-8px; } .st-f.is-off{ opacity:.45; }
+.st-f .avatar-img{ display:block; width:30px; height:30px; border-radius:50%; background:#EFF0F4; }
+.st-more{ margin-top:4px; }
+.st-dock button:focus-visible{ outline:3px solid var(--accent); outline-offset:-3px; border-radius:20px; }
+@media (hover:hover){ .st-dock button:hover{ background:var(--inset); } }
+@media (max-width:1024px){ .st-dock{ top:auto !important; margin-top:0; left:16px; bottom:72px; } .float-cluster.bb-away ~ .st-dock{ bottom:20px; } }
+.st-dock [hidden]{ display:none; }
+/* a page that gives it a place: a row in the page instead */
+.st-dock.is-in{ position:static; flex-direction:row; width:max-content; min-width:44px; margin:0; transition:none; }
+.st-dock.is-in button{ flex-direction:row; width:auto; min-width:42px; height:42px; min-height:42px; } .st-dock.is-in .st-who{ padding:0 10px; } .st-dock.is-in .st-cur{ width:44px; border-top:0; border-left:1px solid var(--rule, var(--border)); }
+.st-dock.is-in .st-f + .st-f{ margin:0 0 0 -8px; } .st-dock.is-in .st-more{ margin:0 0 0 5px; }
+.study-open.is-on > .tp-ic{ color:var(--accent); }
+
+/* ── the pointers ── smaller than in a game, for they stand on the words somebody is reading; at rest only the face stays */
+.studying .lv-who{ height:24px; left:10px; top:13px; gap:4px; padding-right:7px; border-width:1.5px; box-shadow:none; } .studying .lv-who img{ width:21px; height:21px; } .studying .lv-who b{ font-size:.72rem; }
+.studying .lv-cur.lv-rest{ opacity:.7; } .studying .lv-cur.lv-rest .lv-who{ padding-right:0; } .studying .lv-cur.lv-rest .lv-who b{ display:none; }
+
+/* ── one line by itself ── */
+.st-say{ position:fixed; z-index:1290; left:50%; top:74px; box-sizing:border-box; width:max-content; max-width:min(440px, calc(100vw - 32px)); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 14px; padding:11px 18px; border:1px solid var(--border); border-radius:22px;
+  background:var(--panel); color:var(--ink); box-shadow:var(--window-shadow, var(--shadow-3)); font:600 .95rem/1.4 'Lexend','Noto Sans KR',sans-serif; text-align:center; word-break:keep-all; overflow-wrap:anywhere;
+  opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%, -8px); transition:opacity .22s, transform .28s cubic-bezier(.22,.61,.21,1), visibility 0s .28s; }
+.st-say.on{ opacity:1; visibility:visible; transform:translate(-50%, 0); transition:opacity .22s, transform .28s cubic-bezier(.22,.61,.21,1); }
+.st-say.on:has(button){ pointer-events:auto; }
+.st-say button{ position:relative; margin:0; min-height:var(--btn-small); padding:4px 14px; border:0; border-radius:18px; background:var(--accent); color:var(--on-accent); font:inherit; cursor:pointer; } .st-say button::after{ content:""; position:absolute; inset:-5px; }
+
+@media (max-width:460px){ .st-ways > button{ flex:1 1 100%; } }
+@media (max-width:360px){ .st-faces{ gap:4px; } }
+@media (prefers-reduced-motion:reduce){ .st-say, .st-say.on, .st-knob, .st-knob::after, .st-cur-ic::after, .st-dock{ transition:none; } }
+@media print{ .st-dock, .st-say, .lv-layer{ display:none !important; } }

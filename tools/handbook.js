@@ -78,6 +78,7 @@ const RULES = {
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
   imp: { "impostor.html": ["impWinners", "impClueError"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
+  origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },
   review: { "review.js": ["rvPassed", "rvTried", "rvApply"] },
   badges: { "backdrop.js": ["count", "open"] },
   shells: { "shells.js": ["apply", "togPays", "newToday", "price"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }

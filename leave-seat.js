@@ -41,7 +41,7 @@
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tpRoomAgreed", "tp_report_draft", "tp_errs", "tp_visit"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_desk", "tp_mine"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_desk", "tp_mine", "tp_study_cursors"]
   };
   // A choice made here that the account has not confirmed yet (OWED below) is theirs too.
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
@@ -193,7 +193,10 @@
     return told(up, room, lines);
   }
   // what everybody reads in the lobby's chat goes with the change itself
+  // Friends studying together (study-room.js) have no chat: their own pages say who came and went.
+  function study(game){ var g = window.TPRoomsCore && TPRoomsCore.GAMES[game]; return !!(g && g.study); }
   function told(up, room, lines){
+    if (study(room.game)) return up;
     lines.forEach(function(l){
       var m = { key: l[0], params: l[1], text: l[2], at: { ".sv": "timestamp" } };
       if (room.game === "impostor"){ m.from = "system"; m.name = ""; m.event = true; } else m.kind = "event";
@@ -362,7 +365,7 @@
       if (s && s.code === code && !read()){ if (t && t.token === s.seat) s.away = true; put(KEY, JSON.stringify(s)); }
       paint();
       // The pop-up was for whoever was looking. On a device left lying about, the reason still stands there later.
-      setTimeout(function(){ if (!page.id() && page.say) page.say(RRG.leftWords("elsewhere", code)); }, 7000);
+      setTimeout(function(){ if (!page.id() && page.say) page.say((typeof RRG !== "undefined" ? RRG : window.TPRoomHub).leftWords("elsewhere", code)); }, 7000);
     });
     return true;
   }

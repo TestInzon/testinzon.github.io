@@ -33,14 +33,15 @@
 (function(){
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
-var FORM = /^(?:([a-z]{1,2}\d?)\.(\d{1,3})\.(\d{1,3})([tp]?)|(z)|h(\d{1,3})|(o)\d{1,3})$/;
+var FORM = /^(?:([a-z]{1,2}\d?|w\d{1,2}-\d{1,3}-\d{1,3})\.(\d{1,3})\.(\d{1,3})([tp]?)|(z)|h(\d{1,3})|(o)\d{1,3})$/;
 var THINK_MS = 5000, TYPE_MS = 2600, FADE_MS = 14000, SLIP_MS = 1800;
 var COLOUR = { dolphin: "#1874B4", wombat: "#8A5530", turtle: "#2F7F2C", cockatoo: "#A85B08", koala: "#4A4F57",
   platypus: "#5A3A22", kookaburra: "#1F5FA8", magpie: "#2F353D", kangaroo: "#B5501A", wallaby: "#8B2E1E" };
 var page = null, layer = null, seen = {}, cursors = {}, lastSig = "", lastSeat = {}, ticker = 0;
 var out = { want: "", sent: "", at: 0, timer: 0, typingTill: 0, slips: 0, hot: 0 };
 
-function t(k, p){ return RRG.t(k, p); }
+/* Origin loads no app-common.js: there study-room.js stands in for it. */
+function t(k, p){ return (typeof RRG !== "undefined" ? RRG : window.TPRoomHub).t(k, p); }
 function parse(v){
   var m = typeof v === "string" ? FORM.exec(v) : null;
   if (!m) return {};
@@ -85,8 +86,9 @@ function ride(){
   if (out.timer){ clearTimeout(out.timer); out.timer = 0; }
   return v || null;
 }
-function spotOf(el){
+function spotOf(el, x, y){
   if (!el || !el.closest) return null;
+  if (page.spotOf) return page.spotOf(el, x, y);   /* Origin: the word under the pointer ("w0-3-7": chapter, verse, word) */
   for (var i = 0; i < page.spots.length; i++){
     var s = page.spots[i], hit = el.closest(s.sel);
     if (!hit) continue;
@@ -99,7 +101,7 @@ function spotOf(el){
 }
 function point(el, x, y, flag, soon){
   if (!page || zone() !== "free") return;
-  var s = spotOf(el);
+  var s = spotOf(el, x, y);
   if (!s) return;
   var b = s.el.getBoundingClientRect();
   if (!b.width || !b.height) return;
@@ -129,7 +131,7 @@ document.addEventListener("input", function(e){
 document.addEventListener("visibilitychange", function(){
   if (!page || zone() === "off") return;
   if (document.hidden){ out.back = out.want; out.at = 0; send("z", true); }
-  else { out.at = 0; send(out.want === "z" ? (/^[a-z]+\d?\./.test(out.back || "") ? out.back.replace(/[tp]$/, "") : "") : out.want, true); refresh(); }
+  else { out.at = 0; send(out.want === "z" ? (/^[a-z]+[\d-]*\./.test(out.back || "") ? out.back.replace(/[tp]$/, "") : "") : out.want, true); refresh(); }
 });
 
 /* ── what this player sees ── */
@@ -236,8 +238,8 @@ function cursor(id, p){
     L().appendChild(c);
     cursors[id] = c;
   }
-  var rec = avatarById(p.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = c.querySelector("img"), b = c.querySelector("b");
-  if (rec && img.getAttribute("src") !== avatarSrc(p)) img.setAttribute("src", avatarSrc(p));
+  var src = page.src ? page.src(p) : avatarById(p.avatarId) || avatarById(DEFAULT_AVATAR_ID) ? avatarSrc(p) : "", img = c.querySelector("img"), b = c.querySelector("b");
+  if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
   if (b.textContent !== (p.name || "")) b.textContent = p.name || "";
   c.style.setProperty("--lv", COLOUR[p.avatarId] || "#1450C8");
   return c;
@@ -249,7 +251,8 @@ function shown(el){
 }
 /* Where a named part is on THIS screen; on a phone the chat may be folded
    into its button. */
-function find(key){
+function find(key, id){
+  if (page.find) return page.find(key, id);
   for (var i = 0; i < page.spots.length; i++){
     var s = page.spots[i], el = null;
     if (s.each){
@@ -279,8 +282,8 @@ function paint(){
   var r = room(), z = zone(), keep = {}, now = Date.now(), pl = (r && r.players) || {}, me = page && page.me();
   if (r && z === "free") others(r).forEach(function(id){
     var s = seen[id], v = s && parse(s.v);
-    if (!v || !v.spot || now - s.at > FADE_MS || quiet(r, id)) return;
-    var at = find(v.spot);
+    if (!v || !v.spot || now - s.at > (page.fade || FADE_MS) || quiet(r, id)) return;
+    var at = find(v.spot, id);
     if (!at) return;
     var c = cursor(id, pl[id]);
     keep[id] = true;
@@ -383,6 +386,7 @@ function known(){ if (typeof mpState !== "undefined" && mpState.alone) return tr
   if (Date.now() - beat > AWAY_GAP_MS){ doubt(); beat = Date.now(); } return fresh; }
 function here(){
   var mp = typeof mpState !== "undefined", s = mp ? mpState : typeof impState !== "undefined" ? impState : null, r = s && s.room;
+  if (!s) return page && page.here ? page.here() : null;   /* Origin */
   if (!r || !s.roomRef || !s.playerId || s.leaving || s.alone) return null;
   var imp = r.imp || {};
   return { ref: s.roomRef.child("players/" + s.playerId + "/tk"), lobby: r.status === "lobby", at: [mp ? s.roomCode : s.code, r.status, r.round || 1, !!r.gate, imp.phase || "", imp.day || 0].join("|") };
@@ -438,7 +442,7 @@ function when(fn){
 
 window.TPLive = {
   /* { me, room, ref: functions; always: no room can switch it off (Stamp the Word); zone(room): "free" | "play" | "off";
-       spots: [{ key, sel, each, no, fold, say }], quiet(room, id), carets(room), done(room, id), typing(el), painted(), united(room): teams } */
+       spots: [{ key, sel, each, no, fold, say }] (or spotOf(el), find(key, id), src(player), here(), fade: Origin), quiet(room, id), carets(room), done(room, id), typing(el), painted(), united(room): teams } */
   attach: function(o){
     page = o;
     if (!ticker) ticker = setInterval(function(){ if (room() && !document.hidden) refresh(); }, 1000);

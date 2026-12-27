@@ -49,10 +49,31 @@
     lost: { en: "The new lobby didn't open", ko: "새 로비가 열리지 않았어요" }, lostP: { en: "You've left room {code}, but you can still go back.", ko: "{code} 방에서는 나왔지만, 다시 들어갈 수 있어요." },
     back: { en: "Go back to {code}", ko: "{code} 방으로 돌아가기" }, no: { en: "Not now", ko: "나중에" }
   };
-  var GAMES = { showdown: { en: "Fast & Victorious", ko: "빠른 승리", at: "fast-victorious.html" }, stamp: { en: "Stamp the Word", ko: "말씀 도장", at: "stamp.html" }, impostor: { en: "Impostor", ko: "임포스터", at: "impostor.html" } };
+  // Friends studying together (study-room.js) are in a room too, but it isn't a game: the words of the
+  // host's menu, of the menu on "Return to Session" and of an invite for them, on every page.
+  var STUDY = {
+    invited: { en: "{name} invited you to study {game} together", ko: "{name}님이 함께 공부하자고 초대했어요: {game}" },
+    invitedYou: { en: "Invited you to study {game} together", ko: "함께 공부하자고 초대했어요: {game}" },
+    session: { en: "Your friends are studying together. Tap to go back in", ko: "친구들이 함께 공부하고 있어요. 누르면 다시 들어가요" },
+    line1: { en: "📖 Study {game} with me!", ko: "📖 {game}, 나랑 같이 공부해요!" },
+    line2: { en: "🔑 Or open {game}, press Study together and enter the code {code}.", ko: "🔑 {game}에서 ‘함께 공부하기’를 누르고 코드 {code}를 입력해도 돼요." },
+    "host.close": { en: "Close the room for everyone", ko: "모두의 방 닫기" },
+    "host.closeQ": { en: "Close the room for everyone?", ko: "모두의 방을 닫을까요?" },
+    "host.closeP": { en: "Everyone goes on studying alone, and room {code} is gone. Nobody loses any progress.", ko: "모두 혼자 공부하는 화면으로 돌아가고 {code} 방은 사라져요. 지금까지 공부한 것은 그대로 남아요." },
+    "host.closeYes": { en: "Close the room", ko: "방 닫기" },
+    "host.closed": { en: "{name} closed the room. Thanks for studying together!", ko: "{name}님이 방을 닫았어요. 함께 공부해 줘서 고마워요!" },
+    "host.closedMe": { en: "You closed the room. Thanks for hosting!", ko: "방을 닫았어요. 진행해 줘서 고마워요!" },
+    "host.rolesNote": { en: "A co-host can close the room too.", ko: "공동 호스트도 방을 닫을 수 있어요." },
+    "quiet.ended": { en: "Nobody was active in room {code} for {min} minutes, so the study room closed.", ko: "{code} 방에서 {min}분 동안 아무 움직임이 없어서 함께 공부하는 방이 닫혔어요." }
+  };
+  // What is studied together there: { name, at, ic }, or null for a game.
+  function studied(game){ var g = GAMES[game]; return g && g.study ? { name: g[lang()], at: g.at, ic: g.ic } : null; }
+  function study(k, p){ return fill(STUDY[k][lang()], p); }
+  var GAMES = { showdown: { en: "Fast & Victorious", ko: "빠른 승리", at: "fast-victorious.html" }, stamp: { en: "Stamp the Word", ko: "말씀 도장", at: "stamp.html" }, impostor: { en: "Impostor", ko: "임포스터", at: "impostor.html" }, origin: { en: "Origin", ko: "Origin", at: "origin.html", ic: "book", study: true } };
 
   function lang(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0 ? "ko" : "en"; }
-  function w(k, p){ return S[k][lang()].replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : ""; }); }
+  function fill(s, p){ return s.replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : ""; }); }
+  function w(k, p){ return fill(S[k][lang()], p); }
   function gameOf(room){ return GAMES[(room || {}).game] ? room.game : "showdown"; }
   function store(v){ try { if (v === undefined) return sessionStorage.getItem(AGREED_KEY) || ""; if (v) sessionStorage.setItem(AGREED_KEY, v); else sessionStorage.removeItem(AGREED_KEY); } catch(e){} return ""; }
 
@@ -79,7 +100,7 @@
     if (!heir) return "ends";
     return room.game === "impostor" && room.status === "playing" && (room.imp || {}).phase !== "results" ? "round" : on ? "onHeir" : "heir";
   }
-  window.TPRoomsCore = { state: state, matchOn: matchOn, cost: cost, say: w, S: S, GAMES: GAMES, LONG: LONG };
+  window.TPRoomsCore = { state: state, matchOn: matchOn, cost: cost, say: w, S: S, GAMES: GAMES, STUDY: STUDY, study: study, studied: studied, LONG: LONG };
   if (!document.body && !document.head) return;
 
   // ── Still in another room? ── this page's own, the device's note, the account's

@@ -42,7 +42,7 @@ function htmlCode(src){
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g, (a, o, b, c) => o + cssCode(b) + c);
 }
 // v2.154.0: the copied invite is a message to a friend, not the page, and the owner asked for emojis in it.
-const ALLOW = [/\bemoji:\s*"[^"]*"/g, /"sd\.inviteLine[^\n]*/g];
+const ALLOW = [/\bemoji:\s*"[^"]*"/g, /"sd\.inviteLine[^\n]*/g, /\bline[12]: \{ en: "[^\n]*/g];
 const site = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f) && !/^translations-/.test(f));
 check("site files found", site.length > 25);
 let exempt = 0;

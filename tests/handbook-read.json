@@ -49,5 +49,10 @@
   "stamp.html stShells": "e3f76ac2af",
   "fast-victorious.html sdRoomShells": "f6c211de93",
   "review.js rvPay": "e6ed93a743"
+ },
+ "origin": {
+  "study-room.js set": "192e5badfc",
+  "study-room.js pointers": "5bc5db03c4",
+  "study-origin.js spotOf": "1d68e827a6"
  }
 }

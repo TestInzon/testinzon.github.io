@@ -97,11 +97,11 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="one-app.js?v=2.600.0"></script>
-<script src="keyboard.js?v=2.600.0"></script>
-<link rel="stylesheet" href="press.css?v=2.600.0">
-<script src="press.js?v=2.600.0"></script>
-<script src="soft.js?v=2.600.0" defer></script>
+<script src="one-app.js?v=2.601.0"></script>
+<script src="keyboard.js?v=2.601.0"></script>
+<link rel="stylesheet" href="press.css?v=2.601.0">
+<script src="press.js?v=2.601.0"></script>
+<script src="soft.js?v=2.601.0" defer></script>
 <title>13 Pages Origin — 13 Pages Project</title>
 <link rel="icon" href="assets/favicon.ico?i=6" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=6">
@@ -1925,7 +1925,14 @@ html.sb-resyncing .sidebar { transition: none !important; }
 .pp-switch { display: flex; padding: 4px 0; font-size: .95rem; }
 .note { font-size: .92rem; color: var(--ink-light); margin-top: 8px; }
 
-.home-link-wrap { max-width: calc(680px * var(--read-wide)); margin: 0 auto; padding: 10px 2rem 0; }
+.home-link-wrap { max-width: calc(680px * var(--read-wide)); margin: 0 auto; padding: 10px 2rem 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Study together (study-room.js): the one thing Origin alone shows of it, as quiet as "Home" beside it */
+.study-open { position: relative; display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 600 .88rem/1.3 'Lexend', 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap; }
+.study-open[hidden] { display: none; } .study-open .tp-ic { margin: 0; }
+.study-open::after { content: ""; position: absolute; inset: -12px -8px; }
+.study-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; border-radius: 6px; }
+.study-open[aria-busy="true"] { opacity: .6; }
+@media (hover: hover) { .study-open:hover { color: var(--accent); } }
 .home-link { color: var(--ink); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
 @media (hover: hover) { .home-link:hover { color: var(--gold); } }
 /* Words-revealed display removed in v2.7.3 (the owner: the tracker belongs on the
@@ -2007,44 +2014,44 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
   html[data-theme="dark"] .invite-banner .ib-more { color: #4C9AFF; }
 </style>
 <!-- v2.46.0: the grand calm look for Home and Origin (the owner, 23 Dec 2026, "more grander and expensive"). -->
-<link rel="stylesheet" href="grand.css?v=2.600.0">
-<script src="grand.js?v=2.600.0" defer></script>
-<link rel="stylesheet" href="nav-groups.css?v=2.600.0">
-<link rel="stylesheet" href="icons.css?v=2.600.0">
-<script src="icons.js?v=2.600.0"></script>
-<script src="ach-toast.js?v=2.600.0"></script>
-<script src="nav-groups.js?v=2.600.0" defer></script>
+<link rel="stylesheet" href="grand.css?v=2.601.0">
+<script src="grand.js?v=2.601.0" defer></script>
+<link rel="stylesheet" href="nav-groups.css?v=2.601.0">
+<link rel="stylesheet" href="icons.css?v=2.601.0">
+<script src="icons.js?v=2.601.0"></script>
+<script src="ach-toast.js?v=2.601.0"></script>
+<script src="nav-groups.js?v=2.601.0" defer></script>
 <!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="logo-shine.css?v=2.600.0">
-<link rel="stylesheet" href="status.css?v=2.600.0">
-<link rel="stylesheet" href="selector.css?v=2.600.0">
-<link rel="stylesheet" href="shells.css?v=2.600.0">
-<link rel="stylesheet" href="character.css?v=2.600.0">
-<link rel="stylesheet" href="handbook.css?v=2.600.0">
-<link rel="stylesheet" href="bell.css?v=2.600.0">
-<link rel="stylesheet" href="session-menu.css?v=2.600.0">
-<link rel="stylesheet" href="sound.css?v=2.600.0">
-<link rel="stylesheet" href="motion.css?v=2.600.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.600.0">
-<script src="sfx.js?v=2.600.0"></script>
-<script src="plain.js?v=2.600.0"></script>
-<script src="conn.js?v=2.600.0"></script>
-<script src="leave-seat.js?v=2.600.0"></script>
-<script src="one-lobby.js?v=2.600.0"></script>
-<script src="tally.js?v=2.600.0"></script>
-<script src="session-menu.js?v=2.600.0"></script>
-<script src="fresh.js?v=2.600.0"></script>
-<script src="shells.js?v=2.600.0"></script>
-<script src="character.js?v=2.600.0"></script>
-<script src="handbook.js?v=2.600.0"></script>
-<script src="desk.js?v=2.600.0"></script>
-<script src="bell.js?v=2.600.0"></script>
-<script src="sound.js?v=2.600.0"></script>
-<script src="status.js?v=2.600.0"></script>
-<script src="liquid-glass.js?v=2.600.0" defer></script>
-<script src="homescreen.js?v=2.600.0"></script>
-<script src="device.js?v=2.600.0"></script>
-<script src="visits.js?v=2.600.0" async></script>
+<link rel="stylesheet" href="logo-shine.css?v=2.601.0">
+<link rel="stylesheet" href="status.css?v=2.601.0">
+<link rel="stylesheet" href="selector.css?v=2.601.0">
+<link rel="stylesheet" href="shells.css?v=2.601.0">
+<link rel="stylesheet" href="character.css?v=2.601.0">
+<link rel="stylesheet" href="handbook.css?v=2.601.0">
+<link rel="stylesheet" href="bell.css?v=2.601.0">
+<link rel="stylesheet" href="session-menu.css?v=2.601.0">
+<link rel="stylesheet" href="sound.css?v=2.601.0">
+<link rel="stylesheet" href="motion.css?v=2.601.0">
+<link rel="stylesheet" href="shell-pills.css?v=2.601.0">
+<script src="sfx.js?v=2.601.0"></script>
+<script src="plain.js?v=2.601.0"></script>
+<script src="conn.js?v=2.601.0"></script>
+<script src="leave-seat.js?v=2.601.0"></script>
+<script src="one-lobby.js?v=2.601.0"></script>
+<script src="tally.js?v=2.601.0"></script>
+<script src="session-menu.js?v=2.601.0"></script>
+<script src="fresh.js?v=2.601.0"></script>
+<script src="shells.js?v=2.601.0"></script>
+<script src="character.js?v=2.601.0"></script>
+<script src="handbook.js?v=2.601.0"></script>
+<script src="desk.js?v=2.601.0"></script>
+<script src="bell.js?v=2.601.0"></script>
+<script src="sound.js?v=2.601.0"></script>
+<script src="status.js?v=2.601.0"></script>
+<script src="liquid-glass.js?v=2.601.0" defer></script>
+<script src="homescreen.js?v=2.601.0"></script>
+<script src="device.js?v=2.601.0"></script>
+<script src="visits.js?v=2.601.0" async></script>
 </head>
 <body class="grand">
 
@@ -2153,7 +2160,7 @@ html:not(.by-hand) select:focus-visible { border-color: var(--gold); box-shadow:
 <button class="side-arrow left" id="arrowLeft" aria-label="Previous chapter" data-i18n-aria="org.prevChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.9 6.2 9.1 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="side-arrow right" id="arrowRight" aria-label="Next chapter" data-i18n-aria="org.nextChapter"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 6.2 14.9 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<div class="home-link-wrap"><a class="home-link" href="home.html" data-i18n="sd.backHome">← Home</a></div>
+<div class="home-link-wrap"><a class="home-link" href="home.html" data-i18n="sd.backHome">← Home</a><button type="button" class="study-open" id="studyOpen" aria-haspopup="dialog" hidden><span class="tp-ic tp-ic-users" aria-hidden="true"></span><span data-i18n="st.title">Study together</span></button></div>
 
 <div class="reading-area" id="readingArea" tabindex="-1">
   <div class="swipe-track" id="swipeTrack"></div>
@@ -2292,6 +2299,8 @@ const KW=new Set(['god','lord','jesus','christ','lamb','spirit','angel','angels'
 var TP_STRINGS = {
   "nav.home": { en: "Home", ko: "홈" },
   /* the menu on Return to Session (session-menu.js), word for word as in app-common.js */
+  "st.title": { en: "Study together", ko: "함께 공부하기" },
+  "st.noLoad": { en: "That didn't load. Check your connection and try again.", ko: "불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
   "sess.menu": { en: "Room menu", ko: "방 메뉴" },
   "sess.room": { en: "Room {code}", ko: "{code} 방" },
   "sess.open": { en: "Open the room", ko: "방 열기" },
@@ -4091,7 +4100,7 @@ function sideArrowsClear(){
   });
   const half=window.innerHeight/2, ARROW_HALF=20, GAP=12;
   const centre=Math.max(half,bottom+GAP+ARROW_HALF);
-  ['arrowLeft','arrowRight'].forEach(id=>{
+  ['arrowLeft','arrowRight','studyDock'].forEach(id=>{   // the dock of a study room hangs under the left arrow (study-room.css)
     const a=document.getElementById(id);
     if(a)a.style.top=centre>half?centre+'px':'';
   });
@@ -4463,7 +4472,7 @@ init();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.600.0"></script>
+<script src="safe.js?v=2.601.0"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ── 13 Pages project shell — identity chip + words-revealed counter (v2.7.0, TEST copy) ──
@@ -5131,11 +5140,13 @@ init();
      Stamp the Word session or invite read "Fast & Victorious" here
      and opened that game's page, and the names stayed English in
      Korean. */
-  function tpGameUrl(game){ return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html"; }
-  function tpGameName(game){ return tpT(game === "impostor" ? "nav.impostor" : game === "stamp" ? "nav.stamp" : "nav.showdown"); }
+  function tpStudied(game){ return TPRoomsCore.studied(game); }   /* friends studying together (one-lobby.js) */
+  function tpGameUrl(game){ const together = typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(game); if (together) return together.at; return game === "impostor" ? "impostor.html" : game === "stamp" ? "stamp.html" : "fast-victorious.html"; }
+  function tpGameName(game){ const together = typeof TPRoomsCore !== "undefined" && TPRoomsCore.studied(game); if (together) return together.name; return tpT(game === "impostor" ? "nav.impostor" : game === "stamp" ? "nav.stamp" : "nav.showdown"); }
   function renderSessionPill(){
     if (!sessionSlot) return;
     var s = TPSeat.mine();   /* v2.173.0: only for the person whose seat it is */
+    if (s && TPSeat.here() && TPSeat.here().code === s.code) s = null;   /* in it already, on this very page (study-room.js) */
     var now = s ? s.code + "|" + s.game + "|" + tpLangPref() : "";
     if (sessionSlot._pill === now) return;   /* the same button stays the same button (session-menu.js) */
     sessionSlot._pill = now;
@@ -5147,7 +5158,7 @@ init();
       a.className = "tb-session";
       a.href = HUB + tpGameUrl(s.game) + (/^[A-Z2-9]{6}$/.test(s.code) ? "?code=" + s.code : "");
       a.textContent = tpT("org.returnToSession");
-      a.title = tpT(s.game === "impostor" ? "org.sessionWaitingImp" : s.game === "stamp" ? "org.sessionWaitingStamp" : "org.sessionWaiting");
+      a.title = tpStudied(s.game) ? TPRoomsCore.study("session") : tpT(s.game === "impostor" ? "org.sessionWaitingImp" : s.game === "stamp" ? "org.sessionWaitingStamp" : "org.sessionWaiting");
       sessionSlot.innerHTML = ""; sessionSlot.appendChild(a);
     } else {
       sessionSlot.innerHTML = "";
@@ -5438,7 +5449,7 @@ init();
       on = localStorage.getItem("rrgMusicEnabled") !== "0";
     } catch(e){}
     if (pick && on && !window.TPMusic) {
-      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.600.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
+      if (!tpReadingMusic.asked) { tpReadingMusic.asked = true; var s = document.createElement("script"); s.src = "music.js?v=2.601.0"; s.onload = tpReadingMusic; document.head.appendChild(s); }
       return;
     }
     var plays = !!(on && window.TPMusic && TPMusic.track("origin"));
@@ -6212,8 +6223,8 @@ init();
     var others = tpBanner.queue.length - 1;
     var el = tpInviteBannerEl();
     el.innerHTML =
-      '<div class="ib-text">' + (window.TPIcons ? TPIcons.html(isImp ? "mask" : inv.game === "stamp" ? "stamp" : "gamepad") : "") +
-        tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: tpGameName(inv.game) }) + "</div>" +
+      '<div class="ib-text">' + (window.TPIcons ? TPIcons.html(isImp ? "mask" : inv.game === "stamp" ? "stamp" : tpStudied(inv.game) ? tpStudied(inv.game).ic : "gamepad") : "") +
+        (tpStudied(inv.game) ? TPRoomsCore.study("invited", { name: "<b>" + tpEsc(inv.from || tpT("notify.aFriend")) + "</b>", game: tpGameName(inv.game) }) : tpT("banner.invited", { name: tpEsc(inv.from || tpT("notify.aFriend")), game: tpGameName(inv.game) })) + "</div>" +
       '<div class="ib-actions">' +
         '<button type="button" class="ib-join" data-ib-join="' + tpEsc(code) + '">' + tpT("banner.join") + "</button>" +
         '<button type="button" class="ib-dismiss" data-ib-dismiss="' + tpEsc(code) + '">' + tpT("banner.dismiss") + "</button>" +
@@ -6235,6 +6246,7 @@ init();
     if (uid && window.firebase){
       try { tpDB().ref("users/" + uid + "/invites/" + code).remove(); } catch(e){}
     }
+    if (inv.game === "origin"){ tpInviteBannerHide(); tpStudy(function(S){ S.join(code); }); return; }   /* already here */
     try { window.sessionStorage.setItem("rrgJoinInvite", code); } catch(e){}
     tpInviteBannerHide();
     try { window.location.replace(tpGameUrl(inv.game)); } catch(e){}
@@ -6442,7 +6454,7 @@ init();
       rrgNotifyFire({
         kind: "inv", tag: "inv:" + code,
         title: name,
-        body: tpT("notify.inviteBody", { game: game }),
+        body: tpStudied(entry.game) ? TPRoomsCore.study("invitedYou", { game: game }) : tpT("notify.inviteBody", { game: game }),
         url: "home.html#invitesPanel",
         viewing: rrgNotifyViewingInvites()
       });
@@ -7092,10 +7104,54 @@ init();
       var g2 = guestIdentity();
       if (g2) applyIdentity(g2);
     }
+    studyBoot();
     /* A flush that knocked while the gate was shut goes out now
        that the boot has run (uid/refs exist from here on). */
     if (wrFlushHeld) { wrFlushHeld = false; scheduleFlush(0); }
   }
+  /* ── Study together ── friends in Origin at the same time (study-room.js).
+     Origin alone fetches nothing of it and shows one quiet button. The rest
+     comes when somebody presses it, opens a friend's link or invite, or
+     refreshes a page that sat in a room. STUDY_ON = false takes all of it off. */
+  var STUDY_ON = true;
+  var STUDY_CSS = ["host-menu.css?v=2.601.0", "live.css?v=2.601.0", "still-here.css?v=2.601.0", "study-origin.css?v=2.601.0", "study-room.css?v=2.601.0"];
+  var STUDY_JS = ["live.js?v=2.601.0", "host-menu.js?v=2.601.0", "still-here.js?v=2.601.0", "study-room.js?v=2.601.0", "study-origin.js?v=2.601.0"];
+  window.TPOrigin = {
+    t: tpT, lang: tpLangPref, auth: tpAuth, db: tpDB, uid: function(){ return uid; }, me: function(){ return chipIdentity; }, face: tpAvatarHTML, src: chipAvatarSrc, faces: AVATAR_IDS, faceName: tpAvatarName, pill: function(){ if (sessionSlot) sessionSlot._pill = null; renderSessionPill(); },
+    guest: function(g){ try { localStorage.setItem(LS_GUEST, JSON.stringify(g)); } catch(e){} var now = guestIdentity(); if (now && !uid) applyIdentity(now); },
+    friends: function(){
+      var on = {}; tpFoList().forEach(function(x){ on[x.fuid] = x.st; });
+      return !uid ? [] : Object.keys(tpFo.info).map(function(f){ var i = tpFo.info[f]; return { id: f, name: i.name || tpT("shell.player"), info: i, st: on[f] || "offline" }; })
+        .sort(function(a, b){ return (a.st === "offline" ? 1 : 0) - (b.st === "offline" ? 1 : 0) || a.name.localeCompare(b.name); });
+    }
+  };
+  var studyWait = null;
+  function studyFetch(){
+    if (studyWait) return studyWait;
+    var one = function(tag, at){ return new Promise(function(yes, no){
+      var e = document.createElement(tag); e.onload = yes; e.onerror = function(){ e.remove(); no(); };
+      if (tag === "link"){ e.rel = "stylesheet"; e.href = at; } else { e.async = false; e.src = at; }
+      document.head.appendChild(e); }); };
+    studyWait = Promise.all(STUDY_CSS.map(function(f){ return one("link", f); }).concat(STUDY_JS.map(function(f){ return one("script", f); }))).then(function(){ return window.TPStudy; });
+    studyWait.catch(function(){ studyWait = null; });
+    return studyWait;
+  }
+  function tpStudy(then){
+    var b = document.getElementById("studyOpen"); if (!STUDY_ON) return;
+    b.setAttribute("aria-busy", "true");
+    studyFetch().then(function(S){ b.removeAttribute("aria-busy"); then(S); }, function(){ b.removeAttribute("aria-busy"); tpToast(tpEsc(tpT("st.noLoad")), [], 4000); });
+  }
+  function studyBoot(){
+    var b = document.getElementById("studyOpen"), at = window.location.search.match(/[?&]code=([A-Z2-9]{6})(?:&|$)/i), code = at ? at[1].toUpperCase() : "", s = null;
+    if (!b || !STUDY_ON) return;
+    b.hidden = false;
+    b.addEventListener("click", function(){ tpStudy(function(S){ S.open(b); }); });
+    try { code = window.sessionStorage.getItem("rrgJoinInvite") || code; window.sessionStorage.removeItem("rrgJoinInvite"); } catch(e){}
+    try { s = JSON.parse(localStorage.getItem("rrgActiveSession") || "null"); } catch(e){}
+    if (code) tpStudy(function(S){ S.join(code, true); });
+    else if (s && s.game === "origin") tpStudy(function(S){ S.back(); });
+  }
+
   /* ── Prerender gate (v2.8.16 — mirrors hub v2.5.4's RRG.init
      deferral) ──
      If the browser is PRERENDERING this page in the background

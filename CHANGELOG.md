@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.601.0] — 2026-12-28 AEDT — Friends study Origin together
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before; or one line, `STUDY_ON = false` in origin.html). **Asked by:** the owner, 23 Dec 2026 (friends study Origin together, seeing each other's cursors) and 27 Dec 2026: "allow to toggle seeing friend cursors (it also hides them from friends if disabled)", "you should be able to have a host and co-host. No matter what game it is", "Or study activity". **Files:** study-room.js, study-room.css, study-origin.js, study-origin.css, name-words.js, tools/name-words.js (new), origin.html, live.js, host-menu.js, still-here.js, leave-seat.js, one-lobby.js, session-menu.js, app-common.js, bell.js, home.html, handbook-book.js, tools/handbook.js, tests/check-v2-study-room.js, tests/study.mjs (new).
+
+- 👥 **"Study together" beside "Home" on Origin** opens a room for up to ten: a code, a link, an invite to a friend's bell. A first visitor picks a name and a character there. Alone, Origin is as before and loads nothing of it.
+- 🖱️ **Cursors stand on the same words for everybody**, whatever the Bible version, language or size of the window. In another version a cursor stands as far along the verse.
+- 👁️ **One switch, seeing and being seen:** at the left edge and in the window. Off takes your cursor from their screens and theirs from yours at once; the list says "cursor off" beside your name. The choice stays with the account.
+- 📍 **The list says where everybody is**, chapter and verse; a press on a friend goes there.
+- 👑 **Host and co-host as in the games:** hand over, share, take somebody out, close the room for all. A host who leaves hands over at once, one who vanishes after a minute. A room with nobody active for 15 minutes closes, after asking.
+- 🌱 **Everybody's page stays their own:** version, level, covered words and progress. A friend's tap changes nothing there.
+- 🧩 The room (study-room.js) knows nothing about Origin, so another study activity can use it: study-origin.js is all that Origin adds.
+- **Numbers:** a person in a room takes one of the 100 places, a person alone none. Measured on the private copy: ten people who never stop moving use about 17 MB in an hour together, of the 10 GB a month that are free.
+- **Checks:** tests/check-v2-study-room.js, tests/study.mjs (two people, English on a computer and Korean on a phone, five sizes). Private copy: ten people and an eleventh, a lost line, a second tab, taking out, signing out, a host who vanishes. No Firebase change. Real phones unchecked.
+
 ## ⚡ [2.600.0] — 2026-12-28 AEDT — Moving from page to page takes less than half as long
 
 - **The owner:** "finding bit of lag here and there on my fold8 even after 'Downloading' the files already to my phone",
