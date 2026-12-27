@@ -14,6 +14,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.606.0] — 2026-12-28 AEDT — Walk around like in a first person game, with a shadow that goes with you to the end of the garden
+
+- **Your own shadow is whole wherever you go.** It fell on one flat sheet round the garage, and where that ended it was cut off
+  (the owner: "my shadow is cut off when I reach too far end of the rocks"). Now a small picture of your body as the sun sees it
+  walks along with you, and floor, grass, steps, walls and the vehicle each ask it (ownshade.js): the same size, dark and
+  sharpness in the garage and at the end of the garden, and no line anywhere.
+- **Its head no longer twitches.** The head looked at the eye it looks out of, a hand's width away; now it looks far out along the view.
+- **Arms, body and feet move by themselves** (stride in walk3d.js): a foot that stands stays where it stands until the other is down,
+  the head turns first and the body follows with small steps, the arms swing against the legs and stay behind in a turn.
+- **Two sticks on a phone:** the left one walks, the right one looks, right is right and up is up, both at once. **On a computer** the
+  mouse or trackpad looks round with nothing held down; Esc shows the pointer again, a second Esc goes out.
+- **The further the stick, the faster:** still in the middle, a stroll half way, a run at the rim. Shift runs on a keyboard.
+- **Thirteen metres out instead of three,** in all ten homes, with seventeen metres of land beyond that; Koda climbs down the ladder to the
+  forest. Nobody walks into the water, and the last steps grow short instead of bumping.
+- A stepping stone right at your feet was a flat pale patch: stones and planks have a fine grain close by now.
+- **Checks:** tests/walk.mjs measures the shadow in three places, the head's turn, the feet, five speeds, both thumbs at once, Shift, the
+  mouse, Esc, seven ways out in each home, and looks all round for a hole out there.
+- The ten yards were painted anew (tools/blender/homes/yards.py). No Firebase change. Revert point: the version before.
 ## 🐛 [2.605.0] — 2026-12-28 AEDT — One lost file no longer makes every change of page slow
 
 - **The owner:** "sometimes just switching between pages".

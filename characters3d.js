@@ -471,6 +471,7 @@ class Character {
       if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat
       else if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
       else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3 + (this.aside || 0), sw * (this.aside ? .5 : 1), 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+    if (this.step) this.step();      // somebody who walks for themselves: feet, arms and body on top of all this (walk3d.js)
   }
   /* no arm goes into its own body: an elbow or a hand that a pose would put inside comes out to the nearest place on the skin.
      How wide the body is at each height is read from the model once; what the sheet draws close to it stays close */

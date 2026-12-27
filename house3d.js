@@ -14,7 +14,8 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.605.0';
+import { model, COAT } from './models3d.js?v=2.606.0';
+import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
@@ -41,6 +42,7 @@ async function vehicle(ride, id, paint) {
   else { await model(ride).catch(() => {}); const t = paint || TINT[id]; v = VEHICLES[ride].make({ main: t[0], dark: t[1], trim: t[2] }); g.add(v.root); g.scale.setScalar(.94); }
   g.position.y = .1 + (v && v.fly || 0) * .94; casts(g); return { g, v, ride };
 }
+shaded(COAT);      // whoever walks past their vehicle darkens it too
 export async function open(canvas, o) {
   const id = AVATAR_TO_CHARACTER[o.id] || o.id, R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!o.still, powerPreference: 'low-power' });
   let room; try { room = await home(AVATAR[id], o); } catch (e) { R.dispose(); window.TPGL.free(R); throw e; }
@@ -53,7 +55,7 @@ export async function open(canvas, o) {
   rug.position.x -= aside;   // a wing held out stays clear of the car as it turns
   /* depth: a soft spot under the feet and under what stands on the plate; the lamp's own shadow alone leaves them floating */
   const feet = o.lite ? null : spotOf(1.15, .8, .8), under = o.lite ? null : spotOf(1, 1, .85), WIDE = { car: [3.5, 2.5], skateboard: [2.0, .8], hoverboard: [2.0, 1.0], motorbike: [2.7, .95] }; if (feet) { feet.position.y = .034; under.position.y = .116; S.add(feet); plate.add(under); }
-  const ground = () => { if (!feet) return; feet.visible = !act && !!who && !spin && !sat; if (feet.visible) feet.position.set(who.root.position.x - .02, .034, who.root.position.z + .04); const w = car && (WIDE[car.ride] || (car.v ? null : WIDE.car)); under.visible = !!w && !act; if (w) under.scale.set(w[0], 1, w[1]); };
+  const ground = () => { if (!feet) return; feet.visible = !act && !!who && !spin && !sat && !(legs && legs.inside); if (feet.visible) feet.position.set(who.root.position.x - .02, .034, who.root.position.z + .04); const w = car && (WIDE[car.ride] || (car.v ? null : WIDE.car)); under.visible = !!w && !act; if (w) under.scale.set(w[0], 1, w[1]); };
   let who = null, dressed = '', car = null, spin = null, want = null, turn = 0, turnTo = 0, spun = 0, cam = null, camTo = SHOT.car, W = 0, H = 0, dead = false, at = 0, last = 0, raf = 0, busy = Promise.resolve(), seq = 0, drag = null, moved = 0, act = null;
 
   /* Every foot stands ON what lies there (the owner, 26 Dec 2026: "1 foot is clipping through the cloud rug. How can we prevent this from
@@ -75,6 +77,7 @@ export async function open(canvas, o) {
     for (const [k, h] of L) if (B['foot' + k] && top - h > .003) B['foot' + k].position.y -= Math.min(.07, top - Math.max(h, BARE - .004)) / s;
     if (feet) feet.position.y = .034 + Math.max(0, top - BARE + .004);
   };
+  const standing = () => { const B = who.bones, a = who.stood; if (a) for (const k of ['L', 'R']) if (B['foot' + k]) B['foot' + k].position.y = a[k]; if (a) { B.root.position.x = a.x; B.root.position.z = a.z; } };      // who walks sets their own feet down (walk3d.js)
   const usual = kind => { const t = things.of(kind); return !!t && !t.at; }, arranged = () => Object.values(things.here).some(t => t.at);      // usual: that kind stands where it always stood
   /* The owner, 26 Dec 2026: "should the avatar be looking forward at the user instead of in another direction?" Whoever stands turns
      most of the way to the eye that looks in, whoever rides turns the head, and the plate is turned so that this is easy. Now and
@@ -126,8 +129,9 @@ export async function open(canvas, o) {
     zoom(k, x = 0, y = 0) { if (!tour) return; const t = tour.to, most = farthest(), d = clamp(t.d * k, NEAR, most), vf = Math.tan(C.fov * Math.PI / 360), g = t.d - d, c = Math.cos(t.yaw), s = Math.sin(t.yaw), wide = 1 - (d - NEAR) / (most - NEAR); t.at.x += (x * vf * C.aspect * c) * g; t.at.z -= (x * vf * C.aspect * s) * g; t.at.y += y * vf * g; t.d = d;      // what is under the finger stays there
       t.at.x = clamp(t.at.x, -3.1 * wide, 3.1 * wide); t.at.y = clamp(t.at.y, MIDDLE.y - 1.0 * wide, MIDDLE.y + 1.7 * wide); t.at.z = clamp(t.at.z, -1.1 * wide, 1.0 * wide + .1); },
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
+    press() { const b = canvas.getBoundingClientRect(), e = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }; if (legs && legs.inside && !touch(e)) legs.to(rayAt(e.clientX, e.clientY)); },      // on whatever the dot in the middle lies
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.605.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.606.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)
@@ -169,10 +173,10 @@ export async function open(canvas, o) {
     const k = o.calm ? 1 : Math.min(1, dt * 6); for (const q in cam) cam[q] += (camTo[q] - cam[q]) * k; round += (roundTo - round) * (o.calm ? 1 : Math.min(1, dt * 9)); if (tour ? mix < 1 : mix > 0) mix = o.calm ? +!!tour : clamp(mix + (tour ? dt : -dt) / .55, 0, 1); if (tour) { const g = o.calm ? 1 : 1 - Math.exp(-dt * 11), t = tour.to; for (const q of ['yaw', 'pitch', 'd']) tour[q] += (t[q] - tour[q]) * g; tour.at.lerp(t.at, g); } if (glide && legs && legs.inside) { glide = null; free = { ...freeTo }; } if (glide) glide.t = Math.min(1, glide.t + dt / .7); if (legs) legs.step(dt); aim(); things.update(dt, now);
     if (!drag) moved *= Math.pow(.02, dt * .5); if (want.at === undefined) near -= near * k; spun *= Math.pow(.01, dt); if (held <= 0) turn += (turnTo - turn) * k; plate.rotation.y = turn + spun + (want.close || want.at !== undefined ? 0 : moved);
     sided += ((want.side ? 1 : 0) - sided) * k; if (!spin && !sat && !(legs && legs.inside)) who.root.rotation.y = facing_() + (want.close ? moved : 0);
-    if (!o.calm) room.live(now); who.lookAt(moving && moving.eye() || glance(now), !want.side); if (moving) moving.step(dt); who.update(dt, now); settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
+    if (!o.calm) room.live(now); who.lookAt(legs && legs.view() || moving && moving.eye() || glance(now), !want.side); if (moving) moving.step(dt); who.update(dt, now); if (legs && legs.inside) standing(); else settle(); if (car.v) car.v.update({ dt, t: now, v: spin ? 4 : 0, calm: !!o.calm });
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : held > 0 ? 0 : Math.min(1, dt * 7); held -= dt; for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
-  let shown = false, glass = null; const draw = () => { if (!W || !who) return; if (glass) glass(S, C); else R.render(S, C); };
+  let shown = false, glass = null; const draw = () => { if (!W || !who) return; if (legs) legs.print(R); if (glass) glass(S, C); else R.render(S, C); };
   const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite || o.slow ? 30 : 14) || resting || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
   /* measured while it runs: under 24 pictures a second for a second and a half, and it is drawn a little coarser, twice at most */
   /* Home only (o.tired): two dozen pictures that took over a tenth of a second each, on a device that has other things to do: it stands still from then on */
@@ -183,7 +187,7 @@ export async function open(canvas, o) {
   let moving = null; const rayAt = (x, y) => { const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(...spot_(x, y)), C); return ray; };
   const down = e => { if (moving && !tour && !fingers.size && moving.down(e, rayAt)) { try { canvas.setPointerCapture(e.pointerId); } catch (x) {} return; } if (moving && moving.held()) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = fingers.last = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
   const move = e => { if (moving && !tour && moving.move(e, rayAt)) return; const old = fingers.get(e.pointerId); if (old) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (tour) { if (!old) return; const size = Math.max(320, Math.min(canvas.clientWidth, canvas.clientHeight)); if (legs && legs.inside) { if (e.pointerId === [...fingers.keys()][0]) legs.look((e.clientX - old.x) / size * 2.1, (e.clientY - old.y) / size * 1.7); if (o.looked) o.looked(); return; } if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = gap(); wander.zoom(fingers.last / Math.max(1, g), ...spot_((a.x + b.x) / 2, (a.y + b.y) / 2)); fingers.last = g; } else if (fingers.size === 1) wander.turn((old.x - e.clientX) / size * 1.5, (e.clientY - old.y) / size * 1.1); if (o.looked) o.looked(); return; } if (fingers.size === 2 && want && want.at !== undefined) { near = clamp(fingers.near + (gap() / fingers.was - 1) * .9, 0, 1); return; } if (!drag) return;
+    if (tour) { if (!old) return; const size = Math.max(320, Math.min(canvas.clientWidth, canvas.clientHeight)); if (legs && legs.inside) { if (e.pointerId === [...fingers.keys()][0]) legs.look((old.x - e.clientX) / size * 2.1, (old.y - e.clientY) / size * 1.7); if (o.looked) o.looked(); return; } if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = gap(); wander.zoom(fingers.last / Math.max(1, g), ...spot_((a.x + b.x) / 2, (a.y + b.y) / 2)); fingers.last = g; } else if (fingers.size === 1) wander.turn((old.x - e.clientX) / size * 1.5, (e.clientY - old.y) / size * 1.1); if (o.looked) o.looked(); return; } if (fingers.size === 2 && want && want.at !== undefined) { near = clamp(fingers.near + (gap() / fingers.was - 1) * .9, 0, 1); return; } if (!drag) return;
     if (want && want.at !== undefined) roundTo = clamp(drag.r - (e.clientX - drag.x) / Math.max(200, canvas.clientWidth) * 1.1, -.3 - camTo.yaw, ROUND - camTo.yaw); else moved = drag.m + (e.clientX - drag.x) * .011; };
   const touch = e => things.tap(rayAt(e.clientX, e.clientY));
   const onThem = e => { const ray = rayAt(e.clientX, e.clientY), box = new THREE.Box3().setFromPoints(marks); return marks.length > 0 && ray.ray.intersectsBox(box); };

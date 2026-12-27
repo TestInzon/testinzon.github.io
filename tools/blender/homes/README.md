@@ -19,6 +19,7 @@ Then copy the three files to `homes3d/`, raise `version` in `homes3d.js`, make t
 
 What lies round a home, right to every edge of every window, is a second file, painted on its own:
 
+    NOLAND=1 python yards.py koala bake     # the same without painting land and sky anew (half the time)
     python yards.py koala bake              # four files: what stands outside, its picture, the ground's, and land and sky all round
     python yards.py tiles                   # the four small pictures the ground is made of close by
     node tests/outside.mjs koala            # ten windows, five vehicles: no empty spot, no flat colour, nothing black

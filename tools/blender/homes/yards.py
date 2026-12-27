@@ -1,4 +1,4 @@
-"""What lies round each home: the ground it stands on out to seventeen metres, what grows and stands there, and all the land and sky
+"""What lies round each home: the ground it stands on out to thirty metres, what grows and stands there, and all the land and sky
 beyond as one picture round about. Made for every shape of window, for looking round and for walking about.
    python yards.py <home> look [w h x y z tx ty tz fov]   a quick picture, from anywhere
    python yards.py <home> bake            out/<home>-yard.room(.gz), -yard.webp, -ground.webp, -land.webp
@@ -9,7 +9,12 @@ sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 import bpy, bmesh
 from mathutils import Matrix, Vector
 import kit; from kit import *; import make as M
-OUT=M.OUT; MID=(0.,4.); REACH=17.; EYE=Vector((0,2.4,4)); SLOPE=.17; UNIT=1000
+OUT=M.OUT; MID=(0.,4.); REACH=30.; FINE=(17.,.80); EYE=Vector((0,2.4,4)); SLOPE=.17; UNIT=1000
+# somebody can walk thirteen metres out (walk3d.js), and there must be land beyond that too. The near part keeps its fine picture: the inner
+# seventeen metres take four fifths of its width, the rest what is left. pack: metres out to share of the half width; unpack: back again
+def pack(r): r=np.asarray(r,float); a,b=FINE; return np.where(r<a,r/a*b,b+(r-a)/(REACH-a)*(1-b))
+def unpack(k): k=np.asarray(k,float); a,b=FINE; return np.where(k<b,k/b*a,a+(k-b)/(1-b)*(REACH-a))
+def spot(x,z): x,z=np.asarray(x,float)-MID[0],np.asarray(z,float)-MID[1]; d=np.maximum(np.hypot(x,z),1e-6); k=pack(d)/d; return x*k*.5+.5,.5-z*k*.5      # where on the ground's picture
 def fall(d): d=np.asarray(d,float)-7; return SLOPE*np.where(d>0,d*d/(d+5),0)
 def away(x,z): return np.hypot(np.asarray(x,float)-MID[0],np.asarray(z,float)-MID[1])
 def sm(a,b,x): k=np.clip((np.asarray(x,float)-a)/(b-a),0,1); return k*k*(3-2*k)
@@ -105,17 +110,18 @@ SEA=('#1a78c2','#5fb4ee','#cfeafa')
 exec(open(HERE+'/yard_homes.py').read())
 # ---- building it
 def warp(g): d=G[g]; P=np.array(d['v']); s=fall(np.hypot(P[:,0]-MID[0],-P[:,1]-MID[1])); P[:,2]-=s; d['v']=[tuple(p) for p in P]
-def ground(D,size=1024):
+GROUND=1280
+def ground(D,size=GROUND):
     """a round net, finer near the middle, and its colour as a picture"""
-    nr,na=46,120; R=[REACH*(i/nr)**1.25 for i in range(nr+1)]; V=[];F=[];U=[]
+    nr,na=54,132; R=[17.*(i/42)**1.25 for i in range(43)]+[17.+(REACH-17.)*(i/12)**1.1 for i in range(1,13)]; V=[];F=[];U=[]
     pt=lambda r,a:(MID[0]+math.sin(a)*r,MID[1]-math.cos(a)*r)
     V.append(pt(0,0)); [V.append(pt(r,j/na*TAU)) for r in R[1:] for j in range(na)]
     V=np.array(V); F=[(0,1+j,1+(j+1)%na) for j in range(na)]+[(1+i*na+j,1+(i+1)*na+j,1+(i+1)*na+(j+1)%na,1+i*na+(j+1)%na) for i in range(nr-1) for j in range(na)]
     y=D['h'](V[:,0],V[:,1])-fall(away(V[:,0],V[:,1])); co=np.c_[V[:,0],-V[:,1],y]; me=bpy.data.meshes.new('ground'); me.from_pydata([tuple(c) for c in co],[],[f[::-1] for f in F]); uv=me.uv_layers.new(name='A'); q=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',q)
-    W=2*REACH; uv.data.foreach_set('uv',np.c_[(V[q,0]-MID[0])/W+.5,.5-(V[q,1]-MID[1])/W].ravel()); me.polygons.foreach_set('use_smooth',[True]*len(F)); me.update(); 
+    uv.data.foreach_set('uv',np.c_[spot(V[q,0],V[q,1])].ravel()); me.polygons.foreach_set('use_smooth',[True]*len(F)); me.update(); 
     if sum(p.normal.z for p in me.polygons)<0: me.flip_normals()
     o=bpy.data.objects.new('ground',me); bpy.context.collection.objects.link(o)
-    g=(np.arange(size)+.5)/size; X,Z=np.meshgrid(MID[0]+(g-.5)*W,MID[1]-(g-.5)*W); A=np.clip(D['col'](X,Z),0,1); im=bpy.data.images.new('albedo',size,size,float_buffer=True); im.colorspace_settings.name='Linear Rec.709'; im.pixels.foreach_set(np.dstack([A,np.ones((size,size))]).astype('f').ravel()); im.update()
+    g=(np.arange(size)+.5)/size; a,b=np.meshgrid((g-.5)*2,(.5-g)*2); d=np.maximum(np.hypot(a,b),1e-6); k=unpack(np.minimum(d,1.2))/d; X,Z=MID[0]+a*k,MID[1]+b*k; A=np.clip(D['col'](X,Z),0,1); im=bpy.data.images.new('albedo',size,size,float_buffer=True); im.colorspace_settings.name='Linear Rec.709'; im.pixels.foreach_set(np.dstack([A,np.ones((size,size))]).astype('f').ravel()); im.update()
     m=bpy.data.materials.new('ground'); m.use_nodes=True; N,L=m.node_tree.nodes,m.node_tree.links; t=N.new('ShaderNodeTexImage'); t.image=im; B=N['Principled BSDF']; B.inputs['Roughness'].default_value=1; B.inputs['Specular IOR Level'].default_value=0; L.new(t.outputs[0],B.inputs['Base Color']); me.materials.append(m); return o,m,V,F,y
 def scene(name):
     try: O,info=M.start(name)
@@ -136,6 +142,7 @@ def scene(name):
 def view(name,w=560,h=700,*p,spp=20,to=None):
     S,O,D,Y,N,gr,info=scene(name); p=[float(x) for x in p] or [0,5.0,13.5,0,1.5,-.4,30]; S.camera=M.camera(Vector(p[:3]),Vector(p[3:6]),p[6] if len(p)>6 else 30,w/h); S.render.resolution_x,S.render.resolution_y=w,h; S.cycles.samples=spp; S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'; S.render.filepath=to or f'{OUT}/{name}-yard-look.png'; bpy.ops.render.render(write_still=True); from PIL import Image; i_=Image.open(S.render.filepath); a_=np.array([[(1-t)*np.array(srgb(D['sky'][0]))+t*np.array(srgb(D['sky'][1])) for t in np.clip(np.linspace(0,2.4,h),0,1)]]).transpose(1,0,2).repeat(w,1); q_=Image.fromarray(a_.astype('uint8')); q_.paste(i_,(0,0),i_); q_.save(S.render.filepath); print(name,'yard',sum(len(f)-2 for f in G['yard']['f']),'land',sum(len(f)-2 for f in G['land']['f']))
 SEEN=[(x,y,z) for x,y,z in ((0,3.2,9),(0,5,14),(-5,3,10),(5,3,10),(-7,2.2,5),(7,2.2,5),(-3,1.2,3),(3,1.2,3),(0,1.2,7),(0,1.4,0),(-6,1.3,8),(6,1.3,8),(0,7,18),(-3,1.5,12),(3,1.5,12))]
+SEEN+=[(MID[0]+d*math.sin(a),1.45,MID[1]-d*math.cos(a)) for d,n in ((8.5,9),(12.8,11)) for a in [HP*.92+(2*math.pi-HP*1.84)*i/(n-1) for i in range(n)]]      # and from all the land somebody walks on
 def joins(a): # where the near ground ends under the far one there's a thin dark line all along the horizon: the rows above and below close it
     from scipy.ndimage import grey_closing; B=slice(812,850); q=a[B].astype(float); l=q.sum(2)/3; c=grey_closing(l,size=(13,1)); bad=c-l>7; out=q.copy()
     for x in np.where(bad.any(0))[0]:
@@ -150,14 +157,15 @@ def bake(name,size=1536,spp=18):
     c=bpy.data.cameras.new('pano'); o=bpy.data.objects.new('pano',c); bpy.context.collection.objects.link(o); o.location=C @ EYE; o.rotation_euler=(HP,0,0); c.type='PANO'
     try: P=c; P.panorama_type='EQUIRECTANGULAR'
     except Exception: P=c.cycles; P.panorama_type='EQUIRECTANGULAR'
-    P.latitude_min=math.radians(-30); P.latitude_max=math.radians(60); P.longitude_min=-math.pi; P.longitude_max=math.pi; c.clip_end=600; S.camera=o; w,h=4096,1024; S.render.resolution_x,S.render.resolution_y=w,h; S.cycles.samples=12; S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'; S.render.filepath='/tmp/%s-pano.exr'%name; bpy.ops.render.render(write_still=True)
-    r=bpy.data.images.load(S.render.filepath); b=np.empty(w*h*4,'f'); r.pixels.foreach_get(b); b=b.reshape(h,w,4)[::-1]; e=np.linspace(60,-30,h); lo,hi=np.array(srgb(D['sky'][1])),np.array(srgb(D['sky'][0])); g=sm(-8,42,e)[:,None,None]; g=lo*(1-g)+hi*g; al=np.clip(b[:,:,3:],0,1); T0=K.tone(np.where(al>1e-3,b[:,:,:3]/np.maximum(al,1e-3),0))*255
-    Image.fromarray((joins if name!='koala' else np.asarray)((T0*al+g*(1-al)+.5).clip(0,255).astype('uint8'))).filter(ImageFilter.GaussianBlur(1.1)).save(f'{OUT}/{name}-land.webp',quality=72,method=6); print('land %.0f s'%(time.time()-t0),flush=True)
+    if not os.environ.get('NOLAND'):      # the far picture hardly changes when only what stands near does
+        P.latitude_min=math.radians(-30); P.latitude_max=math.radians(60); P.longitude_min=-math.pi; P.longitude_max=math.pi; c.clip_end=600; S.camera=o; w,h=4096,1024; S.render.resolution_x,S.render.resolution_y=w,h; S.cycles.samples=12; S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'; S.render.filepath='/tmp/%s-pano.exr'%name; bpy.ops.render.render(write_still=True)
+        r=bpy.data.images.load(S.render.filepath); b=np.empty(w*h*4,'f'); r.pixels.foreach_get(b); b=b.reshape(h,w,4)[::-1]; e=np.linspace(60,-30,h); lo,hi=np.array(srgb(D['sky'][1])),np.array(srgb(D['sky'][0])); g=sm(-8,42,e)[:,None,None]; g=lo*(1-g)+hi*g; al=np.clip(b[:,:,3:],0,1); T0=K.tone(np.where(al>1e-3,b[:,:,:3]/np.maximum(al,1e-3),0))*255
+        Image.fromarray((joins if name!='koala' else np.asarray)((T0*al+g*(1-al)+.5).clip(0,255).astype('uint8'))).filter(ImageFilter.GaussianBlur(1.1)).save(f'{OUT}/{name}-land.webp',quality=72,method=6); print('land %.0f s'%(time.time()-t0),flush=True)
     [setattr(o,'hide_render',False) for o in keep]
-    # 2. the ground's light
-    N.visible_shadow=False; p,t=Vector((0,5,14)),Vector((0,1,0)); S.camera=M.camera(p,t); im=bpy.data.images.new('gb',1024,1024,float_buffer=True); n=gm.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; gm.node_tree.nodes.active=n
+    # 2. the ground's light; the far land lies over it from sixteen metres on and would shade it
+    N.visible_shadow=False; N.hide_render=True; p,t=Vector((0,5,14)),Vector((0,1,0)); S.camera=M.camera(p,t); im=bpy.data.images.new('gb',GROUND,GROUND,float_buffer=True); n=gm.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; gm.node_tree.nodes.active=n
     S.cycles.use_denoising=False; S.cycles.samples=spp; B=S.render.bake; B.use_clear=False; B.margin=4; B.view_from='ABOVE_SURFACE'; bpy.ops.object.select_all(action='DESELECT'); gr.select_set(True); bpy.context.view_layer.objects.active=gr; bpy.ops.object.bake(type='COMBINED',use_clear=False)
-    a=np.empty(1024*1024*4,'f'); im.pixels.foreach_get(a); a=a.reshape(1024,1024,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-ground.webp',80); print('ground %.0f s'%(time.time()-t0),flush=True)
+    a=np.empty(GROUND*GROUND*4,'f'); im.pixels.foreach_get(a); a=a.reshape(GROUND,GROUND,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-ground.webp',80); N.hide_render=False; print('ground %.0f s'%(time.time()-t0),flush=True)
     # 3. what stands near: only what somebody can see, unwrapped and painted
     from mathutils.bvhtree import BVHTree
     dep=bpy.context.evaluated_depsgraph_get(); VV=[];FF=[];own=0
@@ -176,7 +184,7 @@ def bake(name,size=1536,spp=18):
     bm=bmesh.new(); bm.from_mesh(Y.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[f for f in bm.faces if not ok[f.index]],context='FACES'); bm.to_mesh(Y.data); bm.free(); print('seen %d of %d, %.0f s'%(ok.sum(),own,time.time()-t0),flush=True)
     K.ANGLE=60; K.unwrap([Y],size); im=bpy.data.images.new('yb',size,size,float_buffer=True)
     for m in MATS.values(): n=m.node_tree.nodes.new('ShaderNodeTexImage'); n.image=im; m.node_tree.nodes.active=n
-    bpy.ops.object.select_all(action='DESELECT'); Y.select_set(True); bpy.context.view_layer.objects.active=Y; bpy.ops.object.bake(type='COMBINED',use_clear=False); a=np.empty(size*size*4,'f'); im.pixels.foreach_get(a); a=a.reshape(size,size,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-yard.webp',60 if name=='wallaby' else 70); print('yard %.0f s'%(time.time()-t0),flush=True)
+    bpy.ops.object.select_all(action='DESELECT'); Y.select_set(True); bpy.context.view_layer.objects.active=Y; bpy.ops.object.bake(type='COMBINED',use_clear=False); a=np.empty(size*size*4,'f'); im.pixels.foreach_get(a); a=a.reshape(size,size,4)[:,:,:3]; ok=a.max(2)>1e-4; a=K.fill(K.denoise(a),ok); K.save(K.tone(a),f'{OUT}/{name}-yard.webp',48 if name=='wallaby' else 70); print('yard %.0f s'%(time.time()-t0),flush=True)
     # 4. the file: same way of writing as a room's, in millimetres
     parts=[];body=b''
     def two(a): a=np.asarray(a).astype('int64')&65535; return bytes((a&255).astype('uint8'))+bytes((a>>8).astype('uint8'))
@@ -196,15 +204,15 @@ def bake(name,size=1536,spp=18):
             k=(*co[me.loops[l].vertex_index],*uv[l])
             if k not in see: see[k]=len(P); P.append(k)
             I.append(see[k])
-    part('yard',P,I); al=D.get('fade',lambda x,z:1+0*x)(V[:,0],V[:,1])*sm(REACH-.2,REACH-3.4,away(V[:,0],V[:,1])); hide=D.get('hide',lambda x,z:(np.abs(x)<3.4)&(z>-2.2)&(z<3.6))(V[:,0],V[:,1])
+    part('yard',P,I); al=D.get('fade',lambda x,z:1+0*x)(V[:,0],V[:,1])*sm(REACH-.3,REACH-6,away(V[:,0],V[:,1])); hide=D.get('hide',lambda x,z:(np.abs(x)<3.4)&(z>-2.2)&(z<3.6))(V[:,0],V[:,1])
     GP=np.c_[np.round(np.c_[V[:,0],gy,V[:,1]]*UNIT),np.round(np.clip(al,0,1)*65535),np.round(np.clip(D.get('grain',D['green'])(V[:,0],V[:,1]),0,1)*65535)].astype(int); GI=[i for f in F for t in ([(f[0],f[1],f[2])] if len(f)==3 else [(f[0],f[1],f[2]),(f[0],f[2],f[3])]) if not all(hide[j] for j in t) for i in t[::-1]]; part('ground',*order([tuple(p) for p in GP],GI))
     q=random.Random(9); B_=[]      # the grass that stands up: where, how high, how thick
-    for i in range(D.get('blades',1500)*3):
-        r=REACH*.80*math.sqrt(q.random()); a=q.random()*TAU; x,z=MID[0]+math.sin(a)*r,MID[1]-math.cos(a)*r; k=float(D['green'](x,z))
+    for i in range(D.get('blades',1500)*4):
+        r=16.5*math.sqrt(q.random()); a=HP*.8+(TAU-HP*1.6)*q.random(); x,z=MID[0]+math.sin(a)*r,MID[1]-math.cos(a)*r; k=float(D['green'](x,z))
         if q.random()<k: B_.append([round(x,2),round(float(D['h'](x,z)-fall(away(x,z))),3),round(z,2),round((.75+.5*q.random())*(.5+.5*k),2)])
         if len(B_)>=D.get('blades',1500): break
-    hd=json.dumps(dict(sky=D['sky'],move={},parts=parts,unit=UNIT,reach=REACH,mid=MID,eye=list(EYE),tile=D['bare'],size=D.get('tilesize',1.6),blade=D.get('blade',[.16,.03]),blades=B_),separators=(',',':')).encode(); hd+=b' '*(-len(hd)%2); assert len(hd)<65536; raw=b'R1'+struct.pack('<H',len(hd))+hd+body; open(f'{OUT}/{name}-yard.room','wb').write(raw); open(f'{OUT}/{name}-yard.room.gz','wb').write(gzip.compress(raw,9,mtime=0))
-    print(name,parts,len(B_),{f:os.path.getsize(f'{OUT}/{name}-{f}') for f in ('yard.room.gz','yard.webp','ground.webp','land.webp')},'%.0f s'%(time.time()-t0))
+    hd=json.dumps(dict(sky=D['sky'],move={},parts=parts,unit=UNIT,reach=REACH,fine=FINE,mid=MID,eye=list(EYE),tile=D['bare'],size=D.get('tilesize',1.6),blade=D.get('blade',[.16,.03]),blades=B_),separators=(',',':')).encode(); hd+=b' '*(-len(hd)%2); assert len(hd)<65536; raw=b'R1'+struct.pack('<H',len(hd))+hd+body; open(f'{OUT}/{name}-yard.room','wb').write(raw); open(f'{OUT}/{name}-yard.room.gz','wb').write(gzip.compress(raw,9,mtime=0))
+    print(name,parts,len(B_),{f:os.path.getsize(f'{OUT}/{name}-{f}') for f in ('yard.room.gz','yard.webp','ground.webp')},'%.0f s'%(time.time()-t0))
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='tiles': import tiles; tiles.make()

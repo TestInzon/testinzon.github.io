@@ -50,6 +50,18 @@ html.looking, html.looking body{ overflow:hidden !important; }
 /* the round pad to walk with, under the left thumb */
 .walk-pad{ position:absolute; z-index:3; left:max(18px, env(safe-area-inset-left)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + 62px); width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.26); box-shadow:inset 0 0 0 2px rgba(255,255,255,.62), 0 4px 18px rgba(16,32,58,.18); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); touch-action:none; cursor:grab; animation:lookIn .3s .12s cubic-bezier(.22,.61,.21,1) backwards; }
 .walk-pad i{ position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:var(--pill-bg); box-shadow:var(--pill-shadow); transition:transform .16s cubic-bezier(.22,.61,.21,1); } .walk-pad.held i{ transition:none; }
+/* the second one looks, under the right thumb: an eye on its knob tells them apart. On a phone held sideways both go down beside the buttons */
+.walk-pad.look-pad{ left:auto; right:max(18px, env(safe-area-inset-right)); }
+.walk-pad::before{ content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, transparent 46%, rgba(255,255,255,.62)); opacity:calc(var(--push, 0) * .9); transition:opacity .14s ease; }
+.walk-pad i .tp-ic{ position:absolute; left:50%; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px; color:var(--accent); }
+@media (orientation:landscape) and (min-width:640px){ .walk-pad{ bottom:max(18px, env(safe-area-inset-bottom)); } }
+@media (max-width:339px){ .walk-pad{ width:108px; height:108px; } }
+/* a computer: the pointer is in the room, a small dot stands where a press goes, and the way out stays in view */
+.walk-dot{ position:absolute; z-index:3; inset:0; pointer-events:none; } .walk-dot[hidden]{ display:none; }
+.walk-dot > i{ position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 1.5px rgba(16,32,58,.45); }
+.walk-dot p{ position:absolute; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:9px; height:44px; box-sizing:border-box; margin:0; padding:0 18px 0 10px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:1rem; font-weight:600; white-space:nowrap; }
+.walk-dot kbd{ min-width:28px; box-sizing:border-box; padding:4px 8px; border-radius:9px; background:var(--accent); color:var(--on-accent, #fff); font:inherit; font-size:.85rem; line-height:1.2; text-align:center; }
+.look-bar.mine .look-row{ visibility:hidden; }
 /* the eyes close for a moment: from looking at the character to looking through its eyes */
 .walk-lids{ position:absolute; z-index:4; inset:0; overflow:hidden; pointer-events:none; } .walk-lids[hidden]{ display:none; }
 .walk-lids i{ position:absolute; left:-25%; right:-25%; height:64%; background:#1c1622; transition:transform .34s cubic-bezier(.3,.1,.3,1); } .walk-lids.shut i{ transition:transform .2s cubic-bezier(.5,0,.6,1); transform:none; }

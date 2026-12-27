@@ -13,7 +13,7 @@ const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "ko
   for (const id of IDS){
     const z = size("homes3d/" + id + ".room.gz"), p = size("homes3d/" + id + ".webp"), v = ["-yard.room.gz", "-yard.webp", "-ground.webp", "-land.webp"].map(x => size("homes3d/" + id + x)); all += z + p + v.reduce((a, b) => a + b, 0);
     check(id + ": the room's two files, light (" + Math.round((z + p) / 1024) + " KB)", z && p && z + p < 640e3 && size("homes3d/" + id + ".room") > 0);
-    { const n = v.reduce((a, b) => a + b, 0); check(id + ": what lies round it is there, and light too (" + Math.round(n / 1024) + " KB)", v.every(Boolean) && n < 640e3 && zlib.gunzipSync(fs.readFileSync(path.join(root, "homes3d", id + "-yard.room.gz"))).equals(fs.readFileSync(path.join(root, "homes3d", id + "-yard.room")))); }
+    { const n = v.reduce((a, b) => a + b, 0); check(id + ": what lies round it is there, and light too (" + Math.round(n / 1024) + " KB)", v.every(Boolean) && n < 660e3 && zlib.gunzipSync(fs.readFileSync(path.join(root, "homes3d", id + "-yard.room.gz"))).equals(fs.readFileSync(path.join(root, "homes3d", id + "-yard.room")))); }
     if (!z) continue; check(id + ": squeezed and plain are the same", zlib.gunzipSync(fs.readFileSync(path.join(root, "homes3d", id + ".room.gz"))).equals(fs.readFileSync(path.join(root, "homes3d", id + ".room"))));
     const h = await home(id, { lite: true }), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), q = new T.Vector3(); let whole = true, faces = 0, out = 0, close = [], near = 0, gate = [];
     h.group.updateMatrixWorld(true);
@@ -24,7 +24,7 @@ const IDS = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "ko
         for (const [x, y, w] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [.5, .5, 0], [0, .5, .5], [.5, 0, .5]]){ q.set(0, 0, 0).addScaledVector(a, x).addScaledVector(b, y).addScaledVector(c, w);
           if (q.y > .05 && q.y < 1.35){ const r = Math.min(Math.hypot(q.x - 1.12, q.z + .35), Math.hypot(q.x - .2, q.z - .35)); if (r < 2) close.push(r.toFixed(2) + " at " + [q.x, q.y, q.z].map(n => n.toFixed(1))); if (Math.hypot(q.x + 1.5, q.z - .95) < .85) near++; }
           if (q.z < -2.7 && q.z > -3.3 && q.y > .3 && q.y < 1.2) gate.push(q.x); } } });
-    check(id + ": whole, and no more than a phone draws easily (" + faces + " faces, " + out + " round it)", whole && faces < 62000 && out > 9000 && out < 41000);
+    check(id + ": whole, and no more than a phone draws easily (" + faces + " faces, " + out + " round it)", whole && faces < 62000 && out > 9000 && out < 47000)      /* since 27 Dec 2026 somebody walks out there: seen from every side, and thirty metres of land */;
     check(id + ": nothing stands where the plate turns" + (close.length ? " (" + close[0] + ")" : ""), !close.length); check(id + ": nothing stands where the character stands", !near);
     gate.push(-3.6, 3.6); gate.sort((x, y) => x - y); let wide = 0; for (let i = 1; i < gate.length; i++) if (gate[i - 1] < 1.2 && gate[i] > -1.2) wide = Math.max(wide, gate[i] - gate[i - 1]); check(id + ": a car fits through the door (" + wide.toFixed(2) + " m)", wide > (id === "turtle" ? 2.8 : 2));
     // the owner, 26 Dec 2026: "Allow only 1 major signature piece on the room for each avatar's garage": what stood there besides is sold in the shop

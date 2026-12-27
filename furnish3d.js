@@ -11,6 +11,7 @@
                        own shape, so a new one has it by itself. house3d.js sets every foot on it (settle); tests/feet.mjs looks
    What a thing costs and who owns it: shells.js. Knows nothing about either. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
+import { shaded } from './ownshade.js';
 import { map, shape, OFF } from './room-map.js';
 const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=4';      // raise this number whenever a file in furnish/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), HP = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -84,7 +85,7 @@ export function furnish(scene, room, o = {}) {
     return m[key] = shape(L, { round: THINGS[name].at === 'lamp' });
   }
   function build(name, m, p) {
-    const place = THINGS[name].at, { k, wide } = sizeOf(name), g = new THREE.Group(), inner = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: m.map }), parts = {};
+    const place = THINGS[name].at, { k, wide } = sizeOf(name), g = new THREE.Group(), inner = new THREE.Group(), mat = shaded(new THREE.MeshBasicMaterial({ map: m.map })), parts = {};
     for (const p of m.parts) { const e = new THREE.Mesh(p.g, mat); if (p.pivot) { const h = new THREE.Group(); h.position.fromArray(p.pivot); if (place === 'table') h.position.y += .68; e.position.copy(h.position).negate(); h.add(e); inner.add(h); parts[p.name] = h; parts[p.name].home = h.position.clone(); } else inner.add(e); }
     if (name === 'goldfish') inner.add(bowl()); const ray = name === 'lighthouse' ? beam() : null; if (ray) g.add(ray); g.add(inner); g.scale.set(k * wide, k, k);
     if (/seat|corner|table/.test(place)) { const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.35, (b[2] - a[2]) * 1.5).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2, .006, (a[2] + b[2]) / 2); g.add(q); }

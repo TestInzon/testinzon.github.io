@@ -7,6 +7,10 @@
                                       null; size(free): measure again, with free the whole window; after: they came back
      own: their own garage. There they can also walk about in it, in the eyes of their character (walk3d.js; the owner, 26 Dec 2026: "can even go
      in the POV of the avatar and move around. For people viewing another person profile just the regular look around")
+     Walking (the owner, 27 Dec 2026: "let's include a right joy stick for phones (true direction, not inverted), and a way for desktop users to use their
+     mouse/trackpad non inverted (like first person game)"): two round pads, the left one walks, the right one looks, each with its own thumb. On a computer the
+     pointer goes into the room: moving it looks round with nothing held down, a press walks to the dot in the middle, Escape gives the pointer back (then the
+     buttons can be pressed; a press on the room takes it in again) and a second Escape goes out. Where a browser won't lend it, dragging looks round
      .paint()   the button's words and place: after a change of language or size */
 (function(){
   "use strict";
@@ -15,32 +19,41 @@
     if (!o.view) return { paint: function(){}, on: function(){ return false; }, start: function(){}, stop: function(){}, used: function(){} };
     var view = o.view, on = false, hid = [], back = null, pushed = false, timer = 0, go = document.createElement("button"), bar = document.createElement("div");
     go.type = "button"; go.className = "look-go"; go.hidden = true; bar.className = "look-bar"; bar.hidden = true;
-    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" hidden></button><button type="button" class="look-done"></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pad = document.createElement("div"), feet = false, busy = false, late = false, keys = {}, lids = document.createElement("div");
-    lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i></i>"; pad.setAttribute("role", "img"); (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(lids);
+    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" hidden></button><button type="button" class="look-done"></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pad = document.createElement("div"), feet = false, busy = false, late = false, keys = {}, lids = document.createElement("div"), eyes = document.createElement("div"), dot = document.createElement("div"), mine = false, freed = 0;
+    eyes.className = "walk-pad look-pad"; eyes.hidden = true; eyes.innerHTML = "<i>" + RRG.ic("eye") + "</i>"; eyes.setAttribute("role", "img"); dot.className = "walk-dot"; dot.hidden = true; dot.innerHTML = '<i></i><p><kbd>Esc</kbd><span></span></p>';
+    lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i>" + RRG.ic("walk") + "</i>"; pad.setAttribute("role", "img"); (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(eyes); view.appendChild(dot); view.appendChild(lids);
     function paint(){
       var g = RRG.ic("eye") + "<span>" + escapeHTML(RRG.t("look.go")) + "</span>", d = RRG.ic("x") + "<span>" + escapeHTML(RRG.t("look.done")) + "</span>";
       if (go._h !== g){ go._h = g; go.innerHTML = g; go.setAttribute("aria-label", RRG.t("look.go")); go.title = RRG.t("look.go"); } if (done._h !== d){ done._h = d; done.innerHTML = d; }
-      var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.go" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad"));
-      bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pad.hidden = !(on && feet && touchy());
+      var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.go" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad")); eyes.setAttribute("aria-label", RRG.t("look.padEyes")); dot.querySelector("span").textContent = RRG.t("look.free");
+      bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pad.hidden = eyes.hidden = !(on && feet && touchy()); dot.hidden = !mine; bar.classList.toggle("mine", mine);
     }
     // everything on the page but the way down to the room; not to be pressed or read while it is away
     function clear(){
       for (var n = view; n && n !== document.body; n = n.parentNode) [].forEach.call(n.parentNode.children, function(e){ if (e !== n && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName) && !e.contains(view)) away(e); });
-      [].forEach.call(view.children, function(e){ if (e !== bar && e !== pad && e !== lids && !/^(CANVAS|IMG)$/.test(e.tagName)) away(e); });
+      [].forEach.call(view.children, function(e){ if (e !== bar && e !== pad && e !== eyes && e !== dot && e !== lids && !/^(CANVAS|IMG)$/.test(e.tagName)) away(e); });
     }
     function away(e){ hid.push([e, e.inert]); e.classList.add("look-away"); e.inert = true; }
     function touchy(){ return !!(window.matchMedia && matchMedia("(any-pointer: coarse)").matches); }
     function hint(key, a, b){ var told = 0; try { told = +localStorage.getItem(key) || 0; localStorage.setItem(key, told + 1); } catch(e){} said(told < 2 ? RRG.t(matchMedia("(pointer: coarse)").matches ? a : b) : ""); }
     // into the character's eyes and out again; the room stays, only the way of looking changes
-    function walk(yes){ var h = o.h3(); if (!h || feet === yes || busy) return; busy = true; said(""); if (yes) TPSfx.preload(["walk", "walkOut"]); blink(function(){ return h.wander.walk(yes); }, function(){ busy = false; feet = yes; keys = {}; paint(); if (late){ late = false; stop(true); return; } if (yes) hint("tp_walked", "look.walkTouch", "look.walkMouse"); }); }
+    function walk(yes){ var h = o.h3(); if (!h || feet === yes || busy) return; busy = true; said(""); if (yes) TPSfx.preload(["walk", "walkOut"]); blink(function(){ return h.wander.walk(yes); }, function(){ busy = false; feet = yes; keys = {}; if (!yes) give(); paint(); if (late){ late = false; stop(true); return; } if (yes) hint("tp_walked", "look.walkTouch", "look.walkMouse"); }); }
     // the eyes close and open again, and it is somebody else who looks: no flight through the furniture, and nobody waits while the room is measured
     function blink(then, open){
       if (matchMedia("(prefers-reduced-motion: reduce)").matches){ Promise.resolve(then()).then(open, open); return; }
       lids.hidden = false; void lids.offsetWidth; lids.classList.add("shut");
       setTimeout(function(){ Promise.resolve(then()).catch(function(){}).then(function(){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ open(); lids.classList.remove("shut"); setTimeout(function(){ if (!lids.classList.contains("shut")) lids.hidden = true; }, 420); }); }); }); }, 230);
     }
-    function push(){ var h = o.h3(), f = h && h.wander.legs; if (f && feet && !busy) f.push((keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (keys.x || 0), (keys.w ? 1 : 0) - (keys.s ? 1 : 0) + (keys.y || 0), (keys.r ? 1 : 0) - (keys.l ? 1 : 0)); }
-    function said(x){ how.textContent = x; how.classList.toggle("on", !!x); clearTimeout(timer); if (x) timer = setTimeout(function(){ how.classList.remove("on"); }, 6000); }
+    function push(){ var h = o.h3(), f = h && h.wander.legs, stick = keys.x || keys.y; if (!f || !feet || busy) return;
+      if (stick) f.push(keys.x, keys.y, null); else f.push((keys.d ? 1 : 0) - (keys.a ? 1 : 0), (keys.w ? 1 : 0) - (keys.s ? 1 : 0), !!keys.shift); f.swing(clip((keys.r ? .8 : 0) - (keys.l ? .8 : 0) + (keys.u || 0)), keys.v || 0); }
+    function clip(x){ return Math.max(-1, Math.min(1, x)); }
+    // the pointer goes into the room and comes back
+    function take(){ if (mine || !view.requestPointerLock) return; try { var q = view.requestPointerLock(); if (q && q.catch) q.catch(function(){}); } catch(e){} }
+    function give(){ if (document.pointerLockElement === view) document.exitPointerLock(); }
+    document.addEventListener("pointerlockchange", function(){ var now = document.pointerLockElement === view; if (now === mine) return; if (now && !(on && (feet || busy))){ document.exitPointerLock(); return; } mine = now; if (!now){ freed = Date.now(); if (on && feet && !busy) said(RRG.t("look.again")); } paint(); });
+    document.addEventListener("mousemove", function(e){ if (!mine || !feet || busy) return; var h = o.h3(), f = h && h.wander.legs, x = e.movementX || 0, y = e.movementY || 0; if (!f || Math.abs(x) > 400 || Math.abs(y) > 400) return; f.look(-x * .0022, -y * .0022); used(); });      // now and then a browser reports one leap that nobody made
+    view.addEventListener("pointerdown", function(e){ if (!on || !feet || busy || e.pointerType !== "mouse" || e.button) return; if (mine){ e.preventDefault(); e.stopPropagation(); var h = o.h3(); if (h) h.wander.press(); used(); } else if (/^(CANVAS|IMG)$/.test(e.target.tagName) && document.pointerLockElement !== view)take(); }, true);
+    function said(x){ how._soon = false; how.textContent = x; how.classList.toggle("on", !!x); clearTimeout(timer); if (x) timer = setTimeout(function(){ how.classList.remove("on"); }, 6000); }
     function start(){
       var h = o.h3(); if (on || !h) return; on = true; back = document.activeElement; 
       clear(); root.classList.add("looking"); bar.hidden = false; go.hidden = true; paint(); o.size({ l: 0, t: 0, r: 0, b: 0 }); h.wander.on(true); if (h.rest) h.rest(false);
@@ -48,27 +61,31 @@
       try { history.pushState({ look: 1 }, ""); pushed = true; } catch(e){ pushed = false; }
     }
     function stop(fromBack){
-      if (!on || busy) return; if (feet){ feet = false; busy = true; blink(function(){ return o.h3() && o.h3().wander.walk(false); }, function(){ busy = false; stop(fromBack || late); late = false; }); return; }
+      if (!on || busy) return; if (feet){ feet = false; give(); busy = true; blink(function(){ return o.h3() && o.h3().wander.walk(false); }, function(){ busy = false; stop(fromBack || late); late = false; }); return; }
       on = false; keys = {}; var h = o.h3(); if (h) h.wander.on(false); root.classList.remove("looking"); hid.splice(0).forEach(function(x){ x[0].classList.remove("look-away"); x[0].inert = x[1]; }); bar.hidden = true; said("");
       o.size(); if (o.after) o.after(); paint(); var b = back && back.isConnected && back !== document.body ? back : go; b.focus({ preventScroll: true }); if (pushed && !fromBack){ pushed = false; history.back(); } pushed = false;
     }
-    go.addEventListener("click", start); done.addEventListener("click", function(){ stop(); }); step.addEventListener("click", function(){ walk(!feet); });
-    // the round pad: how far the thumb is from its middle is how fast
-    var knob = pad.firstChild; function thumb(e){ var b = pad.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left) / r - 1, y = (e.clientY - b.top) / r - 1, l = Math.hypot(x, y) || 1, m = Math.min(1, l), dead = m < .16 ? 0 : (m - .16) / .84; knob.style.transform = "translate(" + x / l * m * r * .56 + "px," + y / l * m * r * .56 + "px)"; keys.x = x / l * dead; keys.y = -y / l * dead; push(); used(); }
-    function lift(){ if (!pad._id) return; pad._id = 0; pad.classList.remove("held"); knob.style.transform = ""; keys.x = keys.y = 0; push(); }
-    pad.addEventListener("pointerdown", function(e){ e.preventDefault(); pad._id = e.pointerId || 1; pad.classList.add("held"); try { pad.setPointerCapture(e.pointerId); } catch(x){} thumb(e); }); pad.addEventListener("pointermove", function(e){ if (pad._id && (e.pointerId || 1) === pad._id) thumb(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ pad.addEventListener(n, lift); });
+    go.addEventListener("click", start); done.addEventListener("click", function(){ stop(); }); step.addEventListener("click", function(e){ if (!feet && !busy && (e.pointerType ? e.pointerType === "mouse" : !matchMedia("(pointer: coarse)").matches)) take(); walk(!feet); });
+    // the round pads: how far the thumb is from the middle is how fast. Each keeps its own finger, so both thumbs work at once
+    var sticks = [[pad, "x", "y"], [eyes, "u", "v"]].map(function(q){ var p = q[0], knob = p.firstChild, id = 0;
+      function thumb(e){ var b = p.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left) / r - 1, y = (e.clientY - b.top) / r - 1, l = Math.hypot(x, y) || 1, m = Math.min(1, l / .92); knob.style.transform = "translate(" + x / l * m * r * .56 + "px," + y / l * m * r * .56 + "px)"; p.style.setProperty("--push", m.toFixed(2)); keys[q[1]] = x / l * m; keys[q[2]] = -y / l * m; push(); used(); }
+      function lift(e){ if (!id || e && (e.pointerId || 1) !== id) return; id = 0; p.classList.remove("held"); knob.style.transform = ""; p.style.setProperty("--push", 0); keys[q[1]] = keys[q[2]] = 0; push(); }
+      p.addEventListener("pointerdown", function(e){ e.preventDefault(); if (id) return; id = e.pointerId || 1; p.classList.add("held"); try { p.setPointerCapture(e.pointerId); } catch(x){} thumb(e); }); p.addEventListener("pointermove", function(e){ if (id && (e.pointerId || 1) === id) thumb(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ p.addEventListener(n, lift); }); p.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      return lift; });
+    function lift(){ sticks.forEach(function(f){ f(); }); }
     var WAY = { KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d", ArrowUp: "w", ArrowDown: "s", ArrowLeft: "l", ArrowRight: "r" };
-    document.addEventListener("keyup", function(e){ var k = WAY[e.code]; if (k && keys[k]){ keys[k] = 0; push(); } }, true);
+    document.addEventListener("keyup", function(e){ if (e.key === "Shift" && keys.shift){ keys.shift = 0; push(); } var k = WAY[e.code]; if (k && keys[k]){ keys[k] = 0; push(); } }, true);
     window.addEventListener("blur", function(){ keys = {}; lift(); push(); });
     window.addEventListener("popstate", function(){ if (!on) return; pushed = false; if (busy) late = true; else stop(true); });
     // turning a phone or folding it changes the window: the room fills the new one too
     document.addEventListener("keydown", function(e){
       if (!on || e.altKey || e.ctrlKey || e.metaKey) return; var h = o.h3(), k = e.key, s = e.shiftKey ? .24 : .1; if (!h) return;
-      if (feet && WAY[e.code]){ keys[WAY[e.code]] = 1; push(); e.preventDefault(); e.stopPropagation(); used(); return; }
-      if (k === "Escape") stop(); else if (feet) return; else if (k === "ArrowLeft") h.wander.turn(-s, 0); else if (k === "ArrowRight") h.wander.turn(s, 0); else if (k === "ArrowUp") h.wander.turn(0, s * .7); else if (k === "ArrowDown") h.wander.turn(0, -s * .7); else if (k === "+" || k === "=") h.wander.zoom(.86); else if (k === "-" || k === "_") h.wander.zoom(1.16); else return;
+      if (feet && k === "Shift"){ keys.shift = 1; push(); return; }
+      if (feet && WAY[e.code]){ keys[WAY[e.code]] = 1; keys.shift = e.shiftKey ? 1 : 0; push(); e.preventDefault(); e.stopPropagation(); used(); return; }
+      if (k === "Escape"){ if (mine) give(); else if (Date.now() - freed > 350) stop(); } else if (feet) return; else if (k === "ArrowLeft") h.wander.turn(-s, 0); else if (k === "ArrowRight") h.wander.turn(s, 0); else if (k === "ArrowUp") h.wander.turn(0, s * .7); else if (k === "ArrowDown") h.wander.turn(0, -s * .7); else if (k === "+" || k === "=") h.wander.zoom(.86); else if (k === "-" || k === "_") h.wander.zoom(1.16); else return;
       e.preventDefault(); e.stopPropagation(); used();
     }, true);
-    function used(){ if (how.classList.contains("on")){ clearTimeout(timer); timer = setTimeout(function(){ how.classList.remove("on"); }, 900); } }
+    function used(){ if (how.classList.contains("on") && !how._soon){ how._soon = true;      /* once: whoever keeps steering would keep the line there for ever */ clearTimeout(timer); timer = setTimeout(function(){ how.classList.remove("on"); }, 2600); } }
     document.addEventListener("tp-lang-change", paint);
     return window.TPLookRound.last = { paint: paint, on: function(){ return on; }, start: start, stop: stop, used: used, h3: o.h3 };
   };
