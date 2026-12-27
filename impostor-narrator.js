@@ -184,16 +184,17 @@
     // A day that ends with someone voted out is told once the next has begun.
     const next = Object.assign({}, o, { turn: o.turn + 1 });
     const other = o.watch === undefined ? /^$/ : o.watch ? /^(tonight|night-first)$/ : /-watch$/;   // the other size's nights
-    TPSfx.preloadClips(Object.keys(LINES).filter(function(m){ return !other.test(m); }).map(function(m){ return line(m, o); })
+    TPSfx.preloadClips(Object.keys(LINES).filter(function(m){ return !other.test(m) && (o.first || !/^(clues|night-first)/.test(m)); }).map(function(m){ return line(m, o); })
       .concat(["tied", "stand", "decide", "stays", "banished", "note", "was-impostor", "was-innocent", "one-more"].map(function(m){ return line(m, next); }))
       .filter(function(x){ return x.voiced; }).map(function(x){ return x.clip; }));
   }
   function big(room){ return Object.keys((room || {}).players || {}).length >= 7; }   // a guess, for fetching only: the night says which roles there are
-  /* v2.316.0: the first day's lines of the round to come, while everybody waits in the lobby (ahead.js). */
+  /* v2.316.0: the lines of the round to come, while everybody waits in the lobby (ahead.js). Since a round can have more than one day,
+     every day's: the second day's 23 files were fetched in the middle of the round, and on a slow line a sentence came late or not at all. */
   function ahead(room){
-    const turn = ((room.round || 0) + 1) * 5 + 1, k = impState.code + turn + lang();
+    const turn = ((room.round || 0) + 1) * 5 + 1, days = impCountNow(room).n > 1 ? IMP_DAYS : IMP_DAYS_ONE, k = impState.code + turn + lang() + days;
     if (ahead.for === k || !impCinematic(room)) return;
-    ahead.for = k; preload({ code: impState.code, turn: turn, first: true, watch: big(room) });
+    ahead.for = k; for (let d = 0; d < days; d++) preload({ code: impState.code, turn: turn + d, first: !d, watch: big(room) });
   }
   document.addEventListener("imp:moment", onMoment);
   window.ImpNarrator = { ahead: ahead, line: line, lines: function(){ return LINES; }, stop: stop, speaking: speaking };

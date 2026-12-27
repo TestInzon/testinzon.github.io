@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.613.0] — 2026-12-28 AEDT — Impostor's narrator has every day's lines ready before the round
+
+- **Found by our own check** (tests/ahead.mjs, in two other runs before): once a round could have a second day, its spoken lines were fetched in the middle of the round, 23 files with one impostor, 48 with two. On a slow line a sentence could come late or not at all, because a voice that isn't ready is skipped.
+- **Now** the lobby gets the lines of every day the round can have, in quiet moments as before (about 0.2 MB more with one impostor). Nothing more is fetched with data saver on.
+- **The same for everybody in the room:** the list goes by the room's code and size, never by a role.
+- **Check:** tests/check-v21400.js plays every day of a round with 3, 5, 8 and 10 players and fails if a line is fetched late; it failed on the version before.
+- No Firebase change.
+
 ## 🐨 [2.612.0] — 2026-12-28 AEDT — Wally's flower sits on his head, and nothing worn floats
 
 **Asked by:** the owner, 28 Dec 2026, on the new Wally in 3D: "the flower looks slightly detached from wally?" **Status: 🚀 DEPLOYED to Test** (revert point: the version before). No Firebase change.

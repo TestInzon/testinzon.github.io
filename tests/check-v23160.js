@@ -50,7 +50,7 @@ const quietly = ms => new Promise(f => setTimeout(f, ms));
   const body = (s, n) => { const i = s.search(new RegExp("function " + n + "\\s*\\(")); let d = 0, j = s.indexOf("{", i); for (let k = j; k < s.length; k++){ if (s[k] === "{") d++; else if (s[k] === "}" && !--d) return s.slice(i, k + 1); } return ""; };
   const parts = { "ahead.js": code, "impostor-3d/game.js, ahead": body(g3, "ahead"), "impostor-narrator.js, ahead": body(read("impostor-narrator.js"), "ahead") };
   for (const k of Object.keys(parts)) check(k + " knows no role and no word", parts[k].length > 60 && !/myReveal|role|partners|impostorIds|faithful|secret|impKey|impDeal|playerId/.test(parts[k]));
-  check("what the narrator gets ready is the same first day for all, from the room's code", /first: true/.test(parts["impostor-narrator.js, ahead"]));
+  check("what the narrator gets ready is the same days for all, from the room's code", /first: !d/.test(parts["impostor-narrator.js, ahead"]));
 
   // ── what the film plays is on its list ──
   { const cues = JSON.parse(/const CUES = (\[[^\]]+\])/.exec(g3)[1].replace(/'/g, '"')), life = (/const LIFE = \{[\s\S]*?\n?\};/.exec(g3) || [""])[0]; const said = [...new Set([...g3.matchAll(/\bplay\('([a-z0-9]+)'/g)].map(m => m[1]))];

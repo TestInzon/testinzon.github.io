@@ -6,11 +6,11 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 function check(n, ok){ if (ok) pass++; else { fail++; console.log("FAIL  " + n); } }
-function world(lang){
+function world(lang, count){
   const w = { t: 0, q: [], played: [], stopped: [], fetched: [], on: null, bar: null };
   const later = (f, ms, every) => { const j = { f, at: w.t + (ms || 0), every }; w.q.push(j); return j; }, drop = j => { w.q = w.q.filter(x => x !== j); };
   const node = () => ({ textContent: "", hidden: true, offsetWidth: 0, classList: { add(){}, remove(){} }, setAttribute(){} });
-  const c = { RRG: { langPref: () => lang }, impState: { code: "ABC234", room: { status: "playing", imp: { phase: "night" } } }, Date: { now: () => w.t },
+  const c = { IMP_DAYS: 4, IMP_DAYS_ONE: 2, impCinematic: () => true, impCountNow: () => ({ n: count || 1 }), RRG: { langPref: () => lang }, impState: { code: "ABC234", room: { status: "playing", imp: { phase: "night" } } }, Date: { now: () => w.t },
     TPSfx: { clip: n => { w.played.push([w.t, n]); return true; }, stopClip: n => w.stopped.push([w.t, n]), preloadClips: a => w.fetched.push(...a) },
     document: { createElement: () => (w.bar = node()), body: { appendChild(){} }, addEventListener: (e, f) => { if (e === "imp:moment") w.on = f; } },
     setTimeout: (f, ms) => later(f, ms), clearTimeout: drop, setInterval: (f, ms) => later(f, ms, ms), clearInterval: drop };
@@ -109,6 +109,13 @@ const html = read("impostor.html"), app = read("app-common.js"), css = read("imp
 check("impostor.html loads it after the film", html.indexOf("impostor-narrator.js?v=") > html.indexOf("impostor-cine.js?v=") && html.indexOf("impostor-cine.js?v=") > 0);
 check("the subtitle never takes a tap", /\.imp-narrator\{[^}]*pointer-events:none/.test(css));
 check("the music steps back while it speaks", /const behind = [^;]*ImpNarrator\.speaking\(\)\)[^;]*;/.test(read("impostor-cine.js")) && /want\.behind \? BEHIND/.test(read("music.js")));
+// Whatever a night of any day asks for was fetched in the lobby already: with one impostor (two days) and with two (four).
+[["en", 3, 1], ["ko", 5, 1], ["en", 8, 2], ["ko", 10, 2]].forEach(([l, n, count]) => {
+  const w = world(l, count), R = read("impostor-rounds.js"), days = +new RegExp(count > 1 ? "IMP_DAYS = (\\d+)" : "IMP_DAYS_ONE = (\\d+)").exec(R)[1], players = {}; for (let i = 0; i < n; i++) players["p" + i] = { name: "x" };
+  Object.assign(w.state.room, { round: 0, players }); w.N.ahead(w.state.room); const ready = new Set(w.fetched), late = [];
+  for (let day = 0; day <= days; day++){ w.fetched.length = 0; w.moment(day ? "night" : "deal", { round: 1, day: day || 1, first: day < 2, calls: n >= 7 ? ["guardian", "watchman"] : n >= 4 ? ["guardian"] : [] }); late.push(...w.fetched.filter(x => !ready.has(x))); }
+  check(`${l}, ${n} players, ${days} days: no line of the narrator is fetched during the round` + (late.length ? ": " + late.length + ", " + late.slice(0, 3) : ""), ready.size > 25 && !late.length);
+});
 // The voices' credit: the foot of the page, tests/check-v21600.js
 console.log("check-v21400: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
