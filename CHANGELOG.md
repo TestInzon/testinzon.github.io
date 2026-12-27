@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.585.0] — 2026-12-27 AEDT — Impostor: the last notes stand newest first
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor.html, impostor-rounds.js, tests/check-v2-boxes.js, tests/check-v2940.js.
+
+- **Last notes.** With three people out, their notes stood in no order at all (by the players' ids). Now the newest is on top, so the note somebody left this morning is the first one read. Seen in a whole round on Test, seven players, two impostors.
+- **Checks:** the order is in check-v2-boxes; check-v2940 failed now and then by chance, it plays three times as many rounds now. No Firebase change.
+
 ## ✨ [2.584.0] — 27 December 2026 AEDT — Impostor: whoever is out guesses in secret who it is
 
 - The owner said "Yes" to the idea, and "Make look good". **Out, and a civilian?** Before you look who the impostors are, "Guess in secret" opens a

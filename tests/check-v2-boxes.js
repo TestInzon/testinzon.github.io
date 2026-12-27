@@ -9,6 +9,7 @@
 //   a card is ever put into the room unlocked
 //   the host's own list of who is out goes on differing from the room's after a new page
 //   a name and its clue are pulled apart in a tile that a long clue beside it has made tall
+//   the last notes stand in any other order than the newest first
 //   the last notes stand above the clues while those are shown one by one (two long ones push a clue off a phone)
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
@@ -51,5 +52,8 @@ const lock = html.slice(html.indexOf("async function impLockCards("), html.index
   const ui = read("impostor-ui.css"), rest = +(/#impRoundArea > \*\{ order:(\d+)/.exec(ui) || [])[1], notes = +(/data-beat="reveal"\] #impRoundArea > #impLastNotes\{ order:(\d+)/.exec(ui) || [])[1];
   check("while the clues are shown the last notes stand under them", rest > 0 && notes > rest && !/data-beat="reveal"\][^{]*#impClueArea[^{]*\{[^}]*order/.test(ui), [rest, notes]);
   check("beside a very long clue, a name and its short clue stay together", /\.imp-clue-list li, \.imp-clue-list li\.imp-pending\{[^}]*align-content:center/.test(ui));
+  // in the order they went: a night comes before the vote of its day (they stood by the players' ids, so in any order)
+  const at = {}; vm.createContext(at); vm.runInContext(/function impOutAt\(o\)\{.*\}/.exec(rounds)[0], at); const went = [["b", { day: 1 }], ["a", { day: 2, night: true }], ["d", { day: 2 }], ["c", { day: 3, night: true }]];
+  check("the last notes stand newest first", went.map(x => at.impOutAt(x[1])).every((n, i, all) => !i || n > all[i - 1]) && /impNoteLine\(notes\[pid\]\); \}\)\.sort\(function\(a, b\)\{ return impOutAt\(imp\.out\[b\]\) - impOutAt\(imp\.out\[a\]\); \}\)/.test(html), went.map(x => at.impOutAt(x[1])));
   console.log((fail ? "FAILED" : "ok") + " check-v2-boxes: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

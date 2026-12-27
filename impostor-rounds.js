@@ -69,6 +69,8 @@ function impNightCalls(parts, day){ return !parts.guardian || (day === 1 && !par
 function impMyPart(room){ const v = impState.myReveal || {}; return v.round !== room.round || !v.role || v.role === "locked" ? "" : v.role === "faithful" ? v.job || "civilian" : "impostor"; }
 function impDayKey(room){ return room.round + "." + (((room.imp || {}).day) || 1); }
 function impIsOut(room, pid){ return !!(room && room.status === "playing" && room.imp && (room.imp.out || {})[pid]); }
+// When somebody went, as a number to sort by: a night comes before the vote of its day.
+function impOutAt(o){ return ((o && o.day) || 0) * 2 + (o && o.night ? 0 : 1); }
 function impAliveIds(room){ return impSeatedIds(room).filter(function(pid){ return !impIsOut(room, pid); }); }
 // Out, for good (v2.485.0): the frame they stood in is empty, a door stands open on it, and OUT is stamped on.
 function impGone(img){ return '<span class="out-face">' + img + '<i class="out-sign" aria-hidden="true"></i></span>'; }

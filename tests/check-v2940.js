@@ -60,7 +60,7 @@ function solo(bots, level, n){
   return { human: human / n, caught: caught / n };
 }
 ["easy", "medium", "hard"].forEach(level => {
-  const r = solo(4, level, 400);
+  const r = solo(4, level, 1200);   // 400 were too few: it failed now and then by chance
   check(level + ": an honest human using their own words is rarely accused (" + Math.round(r.human * 100) + "%, was 84 to 99%)", r.human < 0.3);
   check(level + ": the impostor is caught more often than the human (" + Math.round(r.caught * 100) + "%)", r.caught > r.human);
 });
