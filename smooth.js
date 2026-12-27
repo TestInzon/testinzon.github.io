@@ -23,7 +23,7 @@
     change: { en: "as the page changed", ko: "페이지가 바뀔 때" }, open: { en: "as the page opened", ko: "페이지가 열릴 때" }, scroll: { en: "while scrolling", ko: "스크롤할 때" }, touch: { en: "after a tap", ko: "탭한 뒤" }, still: { en: "while nothing was pressed", ko: "아무것도 안 누를 때" },
     draw: { en: "drawing", ko: "그리는 중" }, foot: { en: "Take a screenshot to show somebody how it runs here. Nothing about you is in it.", ko: "여기서 어떻게 돌아가는지 보여주려면 스크린샷을 찍으세요. 개인 정보는 들어 있지 않아요." },
     close: { en: "Close", ko: "닫기" }, again: { en: "Check again", ko: "다시 점검" },
-    p: { home: ["Home", "홈"], house: ["My house", "내 집"], profile: ["My profile", "내 프로필"], friends: ["Friends", "친구"], settings: ["Settings", "설정"], account: ["Account", "계정"], review: ["Reviews", "복습"], origin: ["Origin", "Origin"], "fast-victorious": ["Fast & Victorious", "Fast & Victorious"], stamp: ["Stamp the Word", "말씀 도장"], impostor: ["Impostor", "임포스터"], index: ["Sign-in", "로그인"], add: ["Friend link", "친구 링크"] }
+    p: { profile: ["My profile", "내 프로필"], account: ["Account", "계정"], review: ["Reviews", "복습"], index: ["Sign-in", "로그인"], add: ["Friend link", "친구 링크"] }
   };
   var KEY = "tp_smooth", LAST = "tp_smooth_last", FULL = 60000, STOP = 50;      // from 50 ms on a stop can be seen
 
@@ -47,7 +47,11 @@
   var d = document, perf = root.performance, raf = root.requestAnimationFrame.bind(root), page = (/([a-z-]+)(?:\.html)?$/.exec(root.location.pathname) || [0, "index"])[1];
   function ko(){ return /^ko/.test(d.documentElement.lang || ""); }
   function t(k, p){ return W[k][ko() ? "ko" : "en"].replace(/\{(\w+)\}/g, function(m, x){ return p[x]; }); }
-  function named(p){ return (W.p[p] || [p, p])[ko() ? 1 : 0]; }
+  var NAV = { home: 1, house: 1, friends: 1, settings: 1, origin: 1, stamp: 1, impostor: 1, "fast-victorious": 1 };      // the site's own words for them (app-common.js, and Origin's own list)
+  function named(p){
+    if (NAV[p]){ var say = typeof rrgT === "function" ? rrgT : root.TPOrigin ? root.TPOrigin.t : null; if (say) return say("nav." + (p === "fast-victorious" ? "showdown" : p)); }
+    return (W.p[p] || [p, p])[ko() ? 1 : 0];
+  }
   function read(k, S){ try { return JSON.parse(S.getItem(k) || "null"); } catch(e){ return null; } }
   function write(k, S, v){ try { if (v) S.setItem(k, JSON.stringify(v)); else S.removeItem(k); } catch(e){} }
   function abs(){ return perf.timeOrigin + perf.now(); }

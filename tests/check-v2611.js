@@ -72,7 +72,7 @@ if (fns){
   c = run("en", "korean");
   check("Origin en/개역한글: unchanged", c.b() === "요한계시록" && c.t({ title: "요한계시록 1" }, true) === "계 1");
 }
-check("Origin: no chapter name drawn straight from the title", !/textContent=chs\(\)\[currentChapterIdx\]\.title/.test(org) && !/o\.textContent=ch\.title/.test(org) && (org.match(/const bookName=orgBookName\(\);/g) || []).length === 2);
+check("Origin: no chapter name drawn straight from the title", !/textContent=chs\(\)\[currentChapterIdx\]\.title/.test(org) && !/o\.textContent=ch\.title/.test(org) && /ch-label">'\+orgBookName\(\)/.test(org));
 check("Origin: a language switch redraws the chapter list, bar and headings", /tp-lang-change',function\(\)\{[\s\S]{0,400}buildNav\(\);[\s\S]{0,300}bbTitle[\s\S]{0,300}ch-label/.test(org));
 
 // ── 2. Units: the round-length buttons are translated ──

@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.603.0] — 2026-12-28 AEDT — Origin opens without standing still
+
+- **The owner:** "sometimes just switching between pages". The new smoothness check named it at once: on the way to Origin everything
+  stood still for half a second, on our own computer at full speed.
+- **Why:** as Origin opened it made all 22 chapters, more than 10,000 words, each a button of its own, and laid out all of them
+  twice, before the first picture.
+- **Now:** the chapter on screen is made at once, its neighbours right after, the others one by one in quiet moments. Only the
+  chapter on screen and the two beside it are laid out. The same goes for every change that builds the book anew: another Bible, another
+  percentage, another level, bigger letters.
+- **The same to see:** all 22 chapters compared word by word with the version before, at 30%, at 100% in lines, in an exam level, in English
+  and Korean: the same words hidden, joined and counted, and the chapters look the same. An exam level's total now counts what was
+  opened in its later chapters from the start; before, only after the next tap.
+- **A shorter page:** below a short chapter there is no longer the empty length of the longest one.
+- **Measured** on our own computer: work as it opens 770 to 250 ms.
+- **For whoever changes Origin:** ask chapterPanel(ci) for a chapter's words, never panels[ci]: a chapter may not have its words yet.
+- **Also:** the smoothness check calls the games by the site's own names (it said Fast & Victorious in Korean too).
+- **Check:** tests/origin-light.mjs. No Firebase change. Revert point: the version before.
 ## ✨ [2.602.0] — 2026-12-28 AEDT — A smoothness check in Settings: one minute of use, one screen that says how it ran
 
 - **The owner:** "finding bit of lag here and there on my fold8". Our own computer has no graphics chip and never gets warm, so

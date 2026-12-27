@@ -10,5 +10,5 @@ check("study plan and reviews", /return rvLang\(\) === "ko" \? "korean" : "niv20
   check(f + ": a saved choice comes later, so it wins", s.indexOf('rrgSetControl($("versionSel"), v.ver)') > i); });
 { const s = read("origin.html"), get = n => new Function(new RegExp("const " + n + " = (\\{[\\s\\S]*?\\n\\});").exec(s)[0] + "return " + n + ";")(), en = get("HEADINGS"), ko = get("HEADINGS_KO");
   check("every section heading in the Korean Bible is in Korean", Object.keys(en).every(c => Object.keys(en[c]).join() === Object.keys(ko[c]).join() && Object.values(ko[c]).every(h => /[가-힣]/.test(h) && !/[A-Za-z]/.test(h))));
-  check("and shown there", (s.match(/currentTranslation==='korean'\?HEADINGS_KO:HEADINGS/g) || []).length === 2); }
+  check("and shown there", (s.match(/currentTranslation==='korean'\?HEADINGS_KO:HEADINGS/g) || []).length >= 1 && !/=HEADINGS\[ch/.test(s)); }
 console.log((fail ? "FAILED" : "OK") + " check-v21280: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
