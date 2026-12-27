@@ -27,7 +27,7 @@
 #studySheet h2, #studySheet .hm-ask, #studySheet .hm-say, #studySheet .hm-note{ word-break:keep-all; overflow-wrap:anywhere; }
 #studySheet .hm-head:has(.st-back:not([hidden])){ padding-left:14px; }
 
-:is(#studySheet, #hostSheet, .st-dock) :not(.hm-x) > .tp-ic{ margin-right:0; }
+:is(#studySheet, #hostSheet, .st-dock) :not(.hm-x) > .tp-ic{ margin:0; }
 
 /* ── the way in ── */
 #studySheet button.st-main:not(#st#st#st#st){ width:100%; margin-top:16px; }

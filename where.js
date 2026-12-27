@@ -93,6 +93,8 @@ var S = {
   hard:     { en: "How hard", ko: "난이도" },
   easy:     { en: "Easy", ko: "쉬움" }, medium: { en: "Medium", ko: "보통" }, tough: { en: "Hard", ko: "어려움" },
   easyD:    { en: "The chapter is given. You find the verse number.", ko: "장은 알려 줘요. 몇 절인지만 찾아요." },
+  oneLead:  { en: "You see a verse. Tap its verse number.", ko: "말씀이 나오면 몇 절인지 눌러 보세요." },
+  oneD:     { en: "Only one chapter is chosen, so you find just the verse number.", ko: "한 장만 골랐으니 몇 절인지만 찾아요." },
   mediumD:  { en: "You find the chapter and the verse number.", ko: "몇 장인지, 몇 절인지 모두 찾아요." },
   toughD:   { en: "You see only a few words of the verse.", ko: "구절에서 몇 단어만 보여 줘요." },
   ver:      { en: "Version", ko: "번역본" },
@@ -215,13 +217,19 @@ function mapHTML(fresh){
 function wireMap(){ [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ b.onclick = function(){
   var c = +b.getAttribute("data-ch"); wh.set = { c1: c, v1: 1, c2: c, v2: count(c) }; wh.touched = true; saveSet(); sfx("tap");
   if (wh.view === "start"){ if (wh.api) wh.api.refresh(); say(); } else start(); }; }); }
-function say(){ var on = wh.set; [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ var c = +b.getAttribute("data-ch"); b.classList.toggle("in", c >= on.c1 && c <= on.c2); }); }
+// What there is to find, in words that stay true: with one chapter chosen, or the easy way, only the number is asked.
+function told(){
+  var on = wh.set || {}, one = on.c1 === on.c2;
+  if ($("whLvD")) $("whLvD").textContent = T(one && wh.lv === "medium" ? "oneD" : wh.lv + "D");
+  if ($("whLead")) $("whLead").textContent = T(one || wh.lv === "easy" ? "oneLead" : "lead");
+}
+function say(){ told(); var on = wh.set; [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ var c = +b.getAttribute("data-ch"); b.classList.toggle("in", c >= on.c1 && c <= on.c2); }); }
 function start(){
   if (wh.room){ forget(); return wh.room(); }
   forget();
   if (!goodSet(wh.set)) wh.set = firstSet();
   var due = P.due(P.store(), today()).filter(function(k){ return wh.text[k]; });
-  draw("start", '<div class="col"><section class="panel wh-choose"><p class="wh-lead">' + esc(T("lead")) + "</p>" +
+  draw("start", '<div class="col"><section class="panel wh-choose"><p class="wh-lead" id="whLead">' + esc(T("lead")) + "</p>" +
     '<div class="btn-row wh-goes"><button type="button" class="primary wh-go" id="whGo">' + esc(T("start")) + "</button>" + (window.TPStudy ? '<button type="button" id="whWith" aria-haspopup="dialog">' + ic("users") + esc(T("with")) + "</button>" : "") + "</div>" +
     (due.length ? '<div class="wh-due"><span>' + esc(T("due", { n: due.length })) + '</span><button type="button" id="whDue">' + esc(T("dueGo", { n: due.length })) + "</button></div>" : "") +
     setHTML() + "</section></div>" +
@@ -236,7 +244,7 @@ function seg(id, items, on){ return '<div class="tp-seg wide" role="group" aria-
 function lab(id, k){ return '<span class="rv-label" id="' + id + 'L">' + esc(T(k)) + "</span>"; }
 function setHTML(){
   return '<div class="rv-card wh-pick">' + lab("whVp", "pass") + '<div class="vp" id="whVp"></div>' +
-    lab("whLv", "hard") + seg("whLv", LEVELS.map(function(l){ return [l, T(l)]; }), wh.lv) + '<p class="note" id="whLvD">' + esc(T(wh.lv + "D")) + "</p>" +
+    lab("whLv", "hard") + seg("whLv", LEVELS.map(function(l){ return [l, T(l)]; }), wh.lv) + '<p class="note" id="whLvD"></p>' +
     '<div class="wh-two"><div>' + lab("whN", "many") + seg("whN", MANY.map(function(n){ return [n, n]; }), wh.n) + "</div><div>" +
     lab("whVer", "ver") + seg("whVer", VERS.map(function(v){ return [v, R.verName(v)]; }), wh.tr) + "</div></div></div>";
 }
@@ -244,10 +252,10 @@ function wireSet(){
   wh.api = RRG.versePicker({ host: $("whVp"), chapters: chapters, verses: function(ch){ var o = []; for (var i = 1; i <= count(ch); i++) o.push(i); return o; },
     get: function(){ return wh.set; }, set: function(r){ wh.set = { c1: r.c1, v1: r.v1, c2: r.c2, v2: r.v2 }; wh.touched = true; saveSet(); say(); },
     words: function(){ return pool(wh.set).reduce(function(n, k){ return n + P.words(wh.text[k]).length; }, 0); } });
-  wh.api.refresh();
+  wh.api.refresh(); told();
   var on = function(id, f){ $(id).onclick = function(ev){ var b = ev.target.closest("button[data-v]"); if (!b || b.classList.contains("active")) return;
     [].forEach.call($(id).children, function(x){ x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); }); wh.touched = true; f(b.getAttribute("data-v")); }; };
-  on("whLv", function(v){ wh.lv = v; $("whLvD").textContent = T(v + "D"); saveSet(); });
+  on("whLv", function(v){ wh.lv = v; told(); saveSet(); });
   on("whN", function(v){ wh.n = +v; saveSet(); });
   on("whVer", function(v){ version(v, true); });
 }

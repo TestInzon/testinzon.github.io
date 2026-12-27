@@ -162,7 +162,7 @@ function book(x, whole){
   v.setAttribute("lang", wh.tr === "korean" ? "ko" : "en");
   if (v.getAttribute("data-k") !== vk){ var nv = v.cloneNode(false); nv.setAttribute("data-k", vk); nv.className = "wh-verse is-" + K.size(txt, wh.tr); nv.innerHTML = "<span>" + esc(txt) + "</span>"; v.replaceWith(nv); }
   var waiting = !opened && sent && !my.edit, c = opened ? K.chOf(a.k) : waiting && plain(sent) !== "-" ? K.chOf(plain(sent)) : my.ch, n = opened ? K.vOf(a.k) : waiting && plain(sent) !== "-" ? K.vOf(plain(sent)) : 0;
-  $("whSlots").innerHTML = "<span>" + esc(K.T("book")) + '</span><i class="' + (c ? "set" : waiting ? "" : "now") + '">' + (c || (waiting ? "" : "?")) + '</i><b>:</b><i class="' + (n ? "set" : waiting ? "" : my.step === "v" ? "now" : "") + '">' + (n || (!waiting && my.step === "v" ? "?" : "")) + "</i>";
+  put($("whSlots"), "<span>" + esc(K.T("book")) + '</span><i class="' + (c ? "set" : waiting ? "" : "now") + '">' + (c || (waiting ? "" : "?")) + '</i><b>:</b><i class="' + (n ? "set" : waiting ? "" : my.step === "v" ? "now" : "") + '">' + (n || (!waiting && my.step === "v" ? "?" : "")) + "</i>");
   say(x, a, sent, opened, waiting, may);
   var bd = $("whBoard");
   if (opened){ if (whole || !$("whRead")){ bd.className = "wh-board is-read"; K.read(bd, a.k); record(x, a, sent); } }
@@ -175,6 +175,14 @@ function book(x, whole){
     bd._sig = sig;
   }
   if (opened || waiting) bd._sig = "";
+}
+// Written only when it says something new: nobody's tap makes the others' page blink or its words be read out again. Of the faces,
+// only the one that has just answered moves.
+function put(e, h, seats){
+  if (e._h === h) return;
+  var ticked = function(){ return [].map.call(e.querySelectorAll(".rd-seat.done"), function(s){ return s.getAttribute("aria-label"); }); }, was = seats ? ticked() : [];
+  e._h = h; e.innerHTML = h;
+  if (seats) [].forEach.call(e.querySelectorAll(".rd-seat.done"), function(s){ if (was.indexOf(s.getAttribute("aria-label")) >= 0) s.style.animation = "none"; });
 }
 function waitWords(ids){ return ids.length === 1 ? T("wait1", { name: name(ids[0]) }) : T("waitN", { n: ids.length }); }
 function say(x, a, sent, opened, waiting, may){
@@ -201,8 +209,8 @@ function say(x, a, sent, opened, waiting, may){
     }
     row = faces(ids, function(id){ return !!said[id]; });
   }
-  $("whSay").innerHTML = "<b>" + esc(big) + "</b>" + (small ? "<span>" + esc(small) + "</span>" : "");
-  var fc = $("whFaces"); if (!fc){ fc = document.createElement("div"); fc.id = "whFaces"; $("whSay").parentNode.insertAdjacentElement("afterend", fc); } if (fc._h !== row){ fc._h = row; fc.innerHTML = row; }
+  put($("whSay"), "<b>" + esc(big) + "</b>" + (small ? "<span>" + esc(small) + "</span>" : ""));
+  var fc = $("whFaces"); if (!fc){ fc = document.createElement("div"); fc.id = "whFaces"; $("whSay").parentNode.insertAdjacentElement("afterend", fc); } put(fc, row, true);
   var box = $("whBtns"); if (!box){ box = document.createElement("div"); box.id = "whBtns"; box.className = "wh-btns"; $("whBtn").replaceWith(box); box.onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; }
   var h = btns.map(function(b){ return '<button type="button" data-w="' + b[0] + '" class="' + b[2] + '">' + esc(b[1]) + "</button>"; }).join("");
   if (box._h !== h + key){ box._h = h + key; box._at = Date.now(); box.innerHTML = h; }
@@ -231,7 +239,7 @@ document.addEventListener("click", function(ev){
 function record(x, a, sent){ if (!sent || told[x.id + x.i]) return; told[x.id + x.i] = 1; P.answer(a.k, right(sent), K.today(), given()); }
 
 function over(x, whole){
-  if (!whole && wh.view === "withdone") return;
+  if (!whole && wh.view === "withdone") return people();
   var ks = keys(x), me = TPStudy.me(), any = function(i){ return Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); };
   var got = ks.filter(function(k, i){ return any(i); }), rest = ks.filter(function(k, i){ return !any(i); }), mine = ks.filter(function(k, i){ return ans(i)[me] && !right(ans(i)[me]); }), may = TPStudy.manages();
   document.body.classList.remove("wh-found"); $("whMain").classList.remove("with");
@@ -243,10 +251,10 @@ function over(x, whole){
     (got.length ? '<p class="rv-label">' + esc(T("foundH")) + "</p>" + K.chips(got.slice().sort(P.order), "ok") : "") + (rest.length ? '<p class="rv-label">' + esc(T("nextH")) + "</p>" + K.chips(rest.slice().sort(P.order), "back") : "") +
     (mine.length ? '<p class="rv-label">' + esc(T("tomH")) + "</p>" + K.chips(mine.slice().sort(P.order), "back") : "") +
     (may ? '<div class="btn-row"><button type="button" class="primary wh-go" id="whMoreAll">' + esc(T("more")) + '</button><button type="button" id="whSetAll">' + esc(T("change2")) + "</button></div>" : '<p class="wh-count">' + esc(T("hostMore")) + "</p>") +
-    '</section></div><div class="col">' + chatHTML() + "</div>");
+    '<div class="wh-here" id="whHere"></div></section></div><div class="col">' + chatHTML() + "</div>");
   if (may){ $("whMoreAll").onclick = begin; $("whSetAll").onclick = function(){ K.sfx("tap"); write({ "play/run": null, "play/a": null, "play/rd": null }); }; }
   if (root.TPShells && TPShells.repaint) TPShells.repaint();
-  chatDraw(); if (whole) K.sfx(got.length === ks.length ? "milestone" : "finish");
+  people(); chatDraw(); if (whole) K.sfx(got.length === ks.length ? "milestone" : "finish");
 }
 
 // ── The talk ── the games' chat, its look, its lines and its filter

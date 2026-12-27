@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.610.0] — 2026-12-28 AEDT — Where is it written? Calmer with friends, and clear about what to find
+
+- **Seen while playing it on Test** with two guests, a whole round in Korean and English.
+- **Words that stay true:** with one chapter chosen the page still said "You find the chapter and the verse number", though
+  the chapter is given then. It says now that only the verse number is asked.
+- **Nothing blinks:** each answer of a friend made the numbers, all faces and the line above them come in anew on everybody's
+  page, and a screen reader read the line out again. Only the face that has just answered moves now.
+- **A way out at the results:** the room's code with "Invite, or leave" stands under the results too, for guests as well.
+- **Small things:** no pale patch in the fold of the open book; the cross beside a name in "Study together" stands in the middle
+  of its button (it hung over the edge, in Origin's room too).
+- tests/where.mjs watches all of these.
 ## 🎨 [2.609.0] — 2026-12-28 AEDT — Origin and "Where is it written?" share Home's Study shelf without an empty field
 
 - With the second card (v2.607.0) both cards on a wide window had an empty strip over their words and small pictures. Now the pictures

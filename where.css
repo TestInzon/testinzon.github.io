@@ -76,7 +76,7 @@ body[data-wh="round"] #whMain{ display:block; }
   .wh-page{ padding:22px 34px 28px; }
   .wh-left{ display:flex; flex-direction:column; }
   .wh-book::before{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:linear-gradient(90deg, transparent 42%, rgba(90,60,20,.13) 50%, rgba(90,60,20,.11) 50%, transparent 56%); }
-  .wh-page{ position:relative; }
+  .wh-page{ position:relative; } .wh-found .wh-book::before{ z-index:3; }      /* over the words that stay in reach, or their ground leaves a pale patch in the fold */
   .wh-left .wh-verse{ margin:auto 0; padding:18px 0; } .wh-left .wh-slots{ margin-bottom:8px; }
   .wh-found .wh-left{ position:sticky; top:66px; align-self:start; box-sizing:border-box; height:min(560px, calc(100vh - 160px)); }      /* read on as far as you like: the verse stays beside it */
   .wh-verse.is-s{ font-size:1.75rem; } .wh-verse.is-m{ font-size:1.5rem; } .wh-verse.is-l{ font-size:1.32rem; } .wh-verse.is-xl{ font-size:1.2rem; }
