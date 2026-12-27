@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.579.0] — 2026-12-27 AEDT — Impostor's new rounds, played hard: what broke is fixed
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-rounds.js, impostor-cine.js, impostor.html, impostor-ui.css, app-common.js, tests/check-v2-boxes.js, tests/check-v21570.js.
+
+Whole rounds with 3 to 10 players on a private copy, with pages refreshed, closed, cut off and frozen at the worst moments. Found and fixed:
+
+- **A round that ends in the night keeps its secret until the end.** The impostors' last pick can decide a round, and then the shells, the achievements and the winners' stage came two seconds into the morning scene, before anybody had been told who was gone. They wait for every scene now.
+- **A long Korean clue could never be sent.** The locked box for a clue holds 180 bytes; 57 to 60 Korean letters need more, so the page only said "Try again". It holds the longest clue now.
+- **Whoever was out saw no night choices** when two impostors, the Guardian and the Watchman were all people: that box was too small as well, and the error was silent.
+- **The host's page opened anew at a bad moment.** If the line died just as somebody was sent away or taken, the host's own list said they were out while the room never heard it. They kept playing, but could have been handed the word and every part. The host's list now follows the room, and the step is taken once more. The other way round, a host who opened the page anew just as everybody chose could keep a list without the one who went; the list is read once now.
+- **A seat without its key** gets a card nobody can open. Before, that card would have gone into the room unlocked. Today's database rules already refuse such a seat, so nobody has seen this.
+- **The clues come first.** While they are shown one by one, the last notes of whoever is out stand under them, not above: two long notes pushed the clue off a phone.
+- **The card says how the impostors win** when two are hidden: matching the others in number, too. About half of the pretend rounds with two impostors ended that way, and only the handbook said so. Korean: a number no longer parts from its word on the first page.
+- **Checks:** every locked box is measured against the longest thing that can go into it, in Korean, emoji and quotes; a new kind of box has to be added there. No Firebase change.
+
 ## 🐛 [2.578.0] — 2026-12-27 AEDT — The site as one app: one scroll bar, no trace of a page nobody opened, a tune that holds on a slow phone
 
 - Seen on Test, with the switch on for this browser alone: beside the page's own scroll bar stood a second one. The line that reads

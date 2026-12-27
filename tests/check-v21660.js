@@ -28,7 +28,7 @@ const judge = (seats, me, have) => { const log = []; vm.runInNewContext(RULE + "
 // 3. Impostor, run as shipped: nothing before the film is over
 const play = o => { const log = [], timers = []; let busy = !!o.film; const seats = o.seats, players = {}; seats.forEach((p, i) => players["p" + i] = p);
   const c = { log, Math, Date, room: { round: 4, players, imp: { phase: o.phase || "results", result: o.result || { impostorId: "p1", word: "w" } } }, impState: { code: "C", playerId: o.me || "p3" }, impSeatedIds: () => Object.keys(players), impRoundFacts: () => o.idle ? null : {}, impRoundEarns: () => ["imp_first"],
-    ImpCine: { busy: () => busy }, setTimeout: f => timers.push(f), window: { Podium3D: 1, TPAch: 1 }, Podium3D: { ok: () => o.gl !== false, lasts: () => 23000 }, impEnding: r => ({ win: r.caught ? "town" : "wolf" }), TPAch: { covered: ms => log.push("hold" + ms) }, RRG: { recapMs: 13200, achievements: {}, unlockAchievement: id => log.push(id) } };
+    ImpCine: { playing: () => busy }, setTimeout: f => timers.push(f), window: { Podium3D: 1, TPAch: 1 }, Podium3D: { ok: () => o.gl !== false, lasts: () => 23000 }, impEnding: r => ({ win: r.caught ? "town" : "wolf" }), TPAch: { covered: ms => log.push("hold" + ms) }, RRG: { recapMs: 13200, achievements: {}, unlockAchievement: id => log.push(id) } };
   vm.createContext(c); vm.runInContext(RULE + "\n" + fn(imp, "impBankRound") + "\nimpBankRound(room); impBankRound(room);", c);
   for (let i = 0; i < 5 && timers.length; i++) timers.shift()(); const during = log.join(); busy = false; for (let i = 0; i < 9 && timers.length; i++) timers.shift()(); return { during, after: log.join() }; };
 { const ten = crew(10), r = play({ seats: ten, film: true });

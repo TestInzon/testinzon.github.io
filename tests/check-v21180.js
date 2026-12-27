@@ -222,7 +222,7 @@ check("Impostor: 19 rounds are not 20; two wins on one side are not both", !impP
   check("Impostor: the one never found, or one who left, was not caught", !free.includes("imp_caught") && free.includes("imp_escape") && !left.includes("imp_caught"));
 }
 IMP.b = impRoom(good); check("Impostor: a refresh on the results never counts a round twice", vm.runInContext("(function(){ var f = impRoundFacts(b, 'me', ['me','a','b','c']), s = impStoreMerge(null, f, 'R:1', 1); return s.n === 1 && impStoreMerge(s, f, 'R:1', 1) === undefined; })()", IMP));
-check("Impostor: judged after the film, from the room as it stood at the results", /if \(ImpCine\.busy\(\)\)/.test(fn(imp, "impBankRound")) && /if \(!inLobby\) impBankRound\(room\);/.test(imp));
+check("Impostor: judged after the film, from the room as it stood at the results", /if \(ImpCine\.playing\(\)\)/.test(fn(imp, "impBankRound")) && /if \(!inLobby\) impBankRound\(room\);/.test(imp));
 // A second impostor, or a new way to end a round, changes who "the impostor"
 // is and what a win is: this fails until impRoundFacts is told about it.
 check("Impostor: with more than one impostor in the code, the achievements know it too", !/impostorIds|impostor2/.test(imp) || /impostorIds|impostor2/.test(fn(imp, "impRoundFacts")));

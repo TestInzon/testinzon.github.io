@@ -8,10 +8,13 @@ const P = read("podium3d.js"), I = read("podium3d-impostor.js"), html = read("im
 
 // 2. it gives nothing away and holds nobody up
 const pod = fn(html, "impPodium");
-check("it waits until the film is over, and stays with its own round", /ImpCine\.busy\(\)\)\{ setTimeout\(go, 200\)/.test(pod) && /r\.round === key/.test(pod));
+check("it waits until the film is over, and stays with its own round", /ImpCine\.playing\(\)\)\{ setTimeout\(go, 200\)/.test(pod) && /r\.round === key/.test(pod));
+// the morning is a soft scene, so busy() said no while it played, and about half of the rounds end there: the ending,
+// the shells and the achievements came over it and gave the winner away
+check("nothing of the ending comes while any scene plays, the soft ones too", /playing: function\(\)\{ return !!now; \}/.test(read("impostor-cine.js")) && /ImpCine\.playing\(\)/.test(fn(html, "impBankRound")) && !/ImpCine\.busy\(\)/.test(fn(html, "impBankRound") + pod));
 check("only for a round seen to its end here; none after a round that was called off", /impState\.podiumKey !== key\) return/.test(pod) && /if \(!impWinners\(r\)\) return/.test(pod));
 check("it never writes to the room", !/roomRef|\.set\(|\.update\(/.test(pod));
-check("it is told who won only once everybody can read it: inside the results, after the film", pod.indexOf("impEnding(") > pod.indexOf("ImpCine.busy()") && !/impEnding|impostorId/.test(pod.slice(0, pod.indexOf("const go = "))) && !/impostorId|isImpostor|\brole\b/.test(I + fn(P, "round")));
+check("it is told who won only once everybody can read it: inside the results, after the film", pod.indexOf("impEnding(") > pod.indexOf("ImpCine.playing()") && !/impEnding|impostorId/.test(pod.slice(0, pod.indexOf("const go = "))) && !/impostorId|isImpostor|\brole\b/.test(I + fn(P, "round")));
 check("before the results only files are fetched", /"vote"[^\n]*Podium3D\.warm\([^\n]*return false/.test(pod));
 check("it goes when the next round starts, and when somebody leaves", /if \(!on\)\{\s*if \(!host\.hidden\)\{ Podium3D\.close\(\)/.test(pod) && /Podium3D\.close\(\)/.test(fn(html, "impLeaveLocal")));
 check("the results and Play again stand under it", html.indexOf('id="impPodium"') < html.indexOf('id="impResultBody"') && html.indexOf('id="impPodium"') < html.indexOf('id="impAgainBtn"'));

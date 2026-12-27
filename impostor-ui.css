@@ -38,6 +38,8 @@ html body.imp-page.gs.game-page #stageMain #impRoundPanel > button#impMuteBtn.ro
 #stageRoot[data-beat="clues"] #impRoundArea > #impBoard{ order:1; }
 #stageRoot[data-beat="clues"] #impRoundArea > #impRevealBox{ order:2; }
 #stageRoot[data-beat="clues"] #impRoundArea > #impClueArea{ order:3; }
+/* while the clues come one by one they are what everybody looks at: the notes of whoever is out stand under them, or two long ones push a clue off a phone */
+#stageRoot[data-beat="reveal"] #impRoundArea > #impLastNotes{ order:5; margin-top:14px; }
 
 /* ── the words ── */
 .imp-board{ margin:0 0 16px; }

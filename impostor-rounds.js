@@ -36,7 +36,9 @@ const IMP_CHOICE_BYTES = 32, IMP_CHOICE_IN_MS = 1500;   // a choice, locked for 
 const IMP_NIGHT_QUIET_MS = 4 * 1000;    // the night that is only a scene
 const IMP_FALL_MS = 3500;               // room for: the first night falls. Every other scene says itself how long it lasts (ImpCine.dayEnds, dawns)
 const IMP_CLUE_LATE_MS = 1500;          // a clue sent on the last second still arrives
-const IMP_CLUE_BYTES = 180, IMP_PICK_BYTES = 640, IMP_NEWS_BYTES = 96, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200;   // padding: a length says nothing
+// Padding: a length says nothing. Each box must hold the longest thing that can go into it, in Korean too (three bytes a letter), or it
+// is never sent: 180 bytes lost a clue of 57 Korean letters, 256 the night picks of four people (tests/check-v2-boxes.js measures them all).
+const IMP_CLUE_BYTES = 196, IMP_PICK_BYTES = 640, IMP_NEWS_BYTES = 96, IMP_GHOST_BYTES = 512, IMP_GCHAT_BYTES = 1200, IMP_GNIGHT_BYTES = 384;
 const IMP_DAY_FIELDS = ["clues", "open", "revealOrder", "revealAt", "votes", "tie", "tiePick", "ready", "result", "stealPicks", "debateEndsAt", "voteEndsAt", "turnEndsAt", "stealEndsAt", "night", "gnight", "nightFrom", "nightEndsAt", "quiet", "taken", "saved", "morning", "stand", "standFrom", "standEndsAt", "decideFrom", "decideEndsAt", "choice", "will"];
 const IMP_ROUND_FIELDS = ["day", "days", "count", "size", "nights", "past", "last", "out", "ghost", "gchat", "notes", "turnPid", "clueNudge", "lastImpostorId"];
 function impClears(fields){ const u = {}; fields.forEach(function(f){ u["imp/" + f] = null; }); return u; }
@@ -105,6 +107,16 @@ function impCardsAgain(room, deal){
     }).catch(function(){ locks[pid] = was; });
   });
 }
+// The host's page was opened anew (or the seat came over from another page): what it wrote last may never have reached the
+// room, because the line died in that moment. The room is what everybody saw, so the host's own list follows it, and the
+// same step is taken once more. Without this somebody was out for the host alone: they got the card of those who are out,
+// with the word and every part on it, while they went on playing, and the night could take a second person.
+function impDealAgrees(room, deal){
+  const shown = (room.imp || {}).out || {}, days = ((room.imp || {}).day || 1) - 1;
+  Object.keys(deal.out).forEach(function(pid){ if (!shown[pid]) delete deal.out[pid]; });
+  if (deal.votes.length > days) deal.votes.length = days;
+  impSaveDeal();
+}
 function impHandComes(seat){ return seat && seat.page && seat.online !== false ? Date.now() + IMP_HAND_MS : 0; }
 function impHandWaits(){ return impState.handBy > Date.now(); }
 // It has come: from here on this page can do what the other one could.
@@ -118,7 +130,7 @@ function impTakeHand(room){
     impKeepKeys(me, v.keys || []);
     if (v.clue && v.clue.key){ impState.myClue = v.clue; try { sessionStorage.setItem("impMyClue", JSON.stringify(v.clue)); } catch(e){} }
     if (v.note && impState.room && !impNotes(impState.room).last){ impNotes(impState.room).last = v.note; impNotesKeep(); }
-    if (v.deal && v.deal.round === (impState.room || {}).round){ impState.deal = v.deal; impSaveDeal(); }
+    if (v.deal && v.deal.round === (impState.room || {}).round){ impState.deal = v.deal; impState.dealFound = true; impSaveDeal(); }
     ref.child("players/" + me + "/hand").remove().catch(function(){});
     impState.ghost = null; impState.news = null;   // tried before the key was here
     impReadCard();
@@ -606,8 +618,7 @@ async function impNightOver(room, deal){
     const n = night[taken], v = !(room.players[taken] || {}).isBot && n ? await impUnseal(n.p, n.i, n.a) : null;
     after.notes = Object.assign({}, now.imp.notes, { [taken]: impNoteOpens(updates, now, taken, v && v.n) });
   }
-  if (taken){ deal.out[taken] = { day: day, role: "innocent", night: true }; updates["imp/out/" + taken] = deal.out[taken]; after.out = Object.assign(impOutLine(now.imp), { [taken]: deal.out[taken] }); }
-  impSaveDeal();
+  if (taken){ updates["imp/out/" + taken] = { day: day, role: "innocent", night: true }; after.out = Object.assign(impOutLine(now.imp), { [taken]: updates["imp/out/" + taken] }); }
   updates["imp/taken"] = after.taken = taken; updates["imp/saved"] = after.saved = saved;
   if (taken || saved) updates["imp/nights/" + day] = taken ? { t: taken } : { s: saved };
   // Everybody who was in gets a morning's word, locked for them: the same size, at the same moment. Only the Watchman's says something.
@@ -619,6 +630,8 @@ async function impNightOver(room, deal){
   }
   const again = impState.room;   // the boxes took a moment
   if (!again || !impIsHost() || !again.imp || again.imp.phase !== "night" || impDayKey(again) !== impDayKey(room)) return;
+  if (taken) deal.out[taken] = updates["imp/out/" + taken];   // only now: from here to the room nothing waits any more
+  impSaveDeal();
   if (taken) impChatPushEventT(impByWhom(now.imp, "imp.eventTaken", "imp.eventTakenOne"), { name: impPlayerName(room, taken) });
   if (saved) impChatPushEventT("imp.eventSaved", { name: impPlayerName(room, saved) });
   const over = taken && impRoundOver(alive.filter(function(pid){ return pid !== taken; }), deal.impostorIds, 0, now.imp.days);
@@ -631,7 +644,7 @@ function impNightHost(room, deal){
   const imp = room.imp, key = impDayKey(room), now = impNowMs();
   if (!imp.quiet && deal.ghostKey && Object.keys(deal.out).length && now - (impState.gnightAt || 0) > 2500 && now > imp.nightFrom + IMP_BEAT_MS + 1000){
     impState.gnightAt = now;
-    impNightPicks(room, deal).then(function(picks){ return impRawKey(deal.ghostKey).then(function(k){ return impBoxWith(k, { picks: picks }, 256); }); }).then(function(b){
+    impNightPicks(room, deal).then(function(picks){ return impRawKey(deal.ghostKey).then(function(k){ return impBoxWith(k, { picks: picks }, IMP_GNIGHT_BYTES); }); }).then(function(b){
       if (((impState.room || {}).imp || {}).phase === "night") impState.roomRef.child("imp/gnight").set(b);
     }).catch(function(){});
   }

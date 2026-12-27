@@ -743,5 +743,5 @@
   }
   // What the scenes in impostor-scenes.js are made with: the same stage, the same reading times, the same sounds.
   const kit = { play: play, close: close, say: say, again: again, part: part, sfx: sfx, flip: flip, cardHTML: cardHTML, wolfHTML: wolfHTML, untilFlip: untilFlip, lasts: lasts, title: title, dry: function(){ return !!dry; }, el: el, root: function(){ return el(); } };
-  window.ImpCine = { kit: kit, sync: sync, called: called, guessOpens: guessOpens, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; } };
+  window.ImpCine = { kit: kit, sync: sync, called: called, guessOpens: guessOpens, tiePlan: tiePlan, dayEnds: dayEnds, dawns: dawns, clue: clue, reset: reset, chat: chat, sfx: sfx, bed: bed, arrive: arrive, busy: function(){ return !!now && !now.soft; }, playing: function(){ return !!now; } };
 })();
