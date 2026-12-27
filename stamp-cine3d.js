@@ -43,7 +43,7 @@ KIND_POSES.wings.deskHands = { sit: 1, L: { a: [.80, .45, .20], f: [.72, .66, .2
 
 /* who sits where: the players in front, my own character in the middle, then
    whoever of the ten isn't playing, so the hall is always full */
-export const IDS = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie'];
+export const IDS = ['dolphin', 'wombat', 'turtle', 'koala', 'wallaby', 'platypus', 'kookaburra', 'kangaroo', 'cockatoo', 'magpie'];
 export function seating(people, tall) {
   const ps = people.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0)).slice(0, 12), used = new Set(ps.map(p => p.avatarId));
   for (const id of IDS) if (!used.has(id)) ps.push({ id: 'class-' + id, avatarId: id, name: '', me: false });
@@ -135,6 +135,8 @@ export async function make(o) {
     if (how === 'show') { const b = a.c.bones, f = a.c.bones.foreR.userData.rest.length() + b.handR.userData.rest.length(), S = b.armR.userData.rest || b.armR.position; b.chest.updateWorldMatrix(true, false); R.position.copy(S).add(L0.set(-.74, .42, .52).multiplyScalar(f * (a.c.info.kind === 'wings' ? .6 : a.c.id === 'wally' ? .35 : 1))); b.chest.localToWorld(R.position); R.quaternion.copy(UNDER); R.userData.r = .012; R.userData.curl = .8; }
     a.grip.kind = how === 'show' ? 'sheet' : how === 'mark' && u > -.46 ? 'stamp' : 'flat'; if (a.how !== how) { a.c.hold(how === 'show' ? { R, kind: 'sheet' } : a.grip); a.how = how; }
   }
+  /* long feet hang down under the desk: sitting, they would point up, and come through its top as soon as somebody hops */
+  const FEET = { wally: .95, roo: .7 }, droop = a => { const k = FEET[a.c.id]; if (k) for (const q of [a.c.bones.footL, a.c.bones.footR]) if (q) q.rotation.x += k; };
   function act(a, e, t, dt) {
     const h = e - T.hall, n = (e - T.count) / T.beat, u = n >= 0 ? (n - Math.floor(n)) * T.beat / 1000 : 9, nr = n < 0 ? 0 : 3 - Math.floor(n); let pose = 'desk', face = 'smile', look = null, lean = 0, turn = 0, roll = 0, y = 0;
     const r = rnd(a.i * 3.7 + 1);
@@ -155,7 +157,7 @@ export async function make(o) {
     const instant = a.fresh || dt > 0.25; a.fresh = false;
     if (a.pose !== pose || instant) { a.c.pose(pose, { hold: 9e9, instant, speed: 12 }); a.pose = pose; } if (a.face !== face || instant) { a.c.express(face, { hold: 9e9, instant }); a.face = face; }
     a.g.position.y = a.s.y + DESK.seat + a.s.lift + y; a.g.rotation.set(0, turn, roll); const b = a.c.bodyTo; b.lean = pose === 'desk' ? Math.max(lean, 0.08) : lean;
-    hands_(a, pose === 'desk' && y < .02 ? 'desk' : ''); a.c.lookAt(look || L1.set(a.s.x, a.s.y + 1.4, a.s.z + 6)); a.c.update(instant ? 0.5 : dt, t);
+    hands_(a, pose === 'desk' && y < .02 ? 'desk' : ''); a.c.lookAt(look || L1.set(a.s.x, a.s.y + 1.4, a.s.z + 6)); a.c.update(instant ? 0.5 : dt, t); droop(a);
   }
 
   /* ---------- the camera ---------- */
@@ -222,7 +224,7 @@ export async function make(o) {
     else { const w = 6.2 + r * 1.4; pose = 'deskShow'; face = r < 0.34 ? 'cheering' : r < 0.67 ? 'excited' : 'laughing'; look = L1.copy(eye); y = Math.abs(Math.sin(t * w + r * 6)) * (e < E.all ? 0.12 : 0.2); roll = Math.sin(t * w + r * 6) * 0.05; if (Math.abs(e - E.blow - 120) < 160) face = 'surprised'; }
     const instant = a.fresh || dt > 0.25; a.fresh = false;
     if (a.pose !== pose || instant) { a.c.pose(pose, { hold: 9e9, instant, speed: 12 }); a.pose = pose; } if (a.face !== face || instant) { a.c.express(face, { hold: 9e9, instant }); a.face = face; }
-    a.g.position.y = a.s.y + DESK.seat + a.s.lift + y; a.g.rotation.set(0, 0, roll); a.c.bodyTo.lean = lean; if (instant) { a.c.lookAt(look); a.c.update(0.5, t); } hands_(a, e < E.up ? 'mark' : 'show', u); a.c.lookAt(look); a.c.update(instant ? 0 : dt, t);
+    a.g.position.y = a.s.y + DESK.seat + a.s.lift + y; a.g.rotation.set(0, 0, roll); a.c.bodyTo.lean = lean; if (instant) { a.c.lookAt(look); a.c.update(0.5, t); } hands_(a, e < E.up ? 'mark' : 'show', u); a.c.lookAt(look); a.c.update(instant ? 0 : dt, t); droop(a);
     if (e >= E.up) { const q = hands[a.i] = hands[a.i] || { p: V(0, 0, 0), k: 1, z: 0 }, p = a.grip.R.position; q.z = 0.10 + 0.10 * Math.sin(t * 7 + r * 9); const x = -PAPER.w * HELD * .36, y = PAPER.d * HELD * .5 - .02;   // it stands on the hand, by its inner corner
       q.p.set(p.x + x * Math.cos(q.z) - y * Math.sin(q.z), p.y + x * Math.sin(q.z) + y * Math.cos(q.z), p.z); }
   }

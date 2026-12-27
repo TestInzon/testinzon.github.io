@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.594.0] — 2026-12-27 AEDT — Stamp the Word: the new Wally sits in the front row
+
+- **Asked by:** the owner, 27 Dec 2026, with Wally's new character sheet.
+- 🎬 **The ten still pictures** (assets/stamp-film/, for devices without 3D) are drawn again: the new Wally, everybody's
+  newer neckwear, and Kiki's mended eye stripe.
+- 🪑 **Wally sits in the front row** when nobody has taken that seat. Sunny moves to the row behind. Whoever plays still
+  sits in front, as before.
+- 🐛 **Long feet hang down under the desk.** Wally's and Roo's feet pointed up while they sat, and Wally's came through
+  the top of the desk when he cheered at the end.
+- 🧪 **Why no check saw it:** the desks and stools are drawn as many of one kind, and the clipping check
+  (tests/clip.mjs) didn't look into those. In Stamp's hall it now measures every desk and stool, and says so if it finds none.
+- **Not tried:** a real phone.
+
 ## 🐨 [2.593.0] — 2026-12-28 AEDT — Impostor: Wally's clothes and tail fit in every scene
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-3d/wardrobe.js, impostor-3d/film.js, impostor-3d/stand.js, impostor-3d/place-lodge.js, tests/check-v24400.js, tests/clip-impostor.mjs, tests/clip-allow.js.

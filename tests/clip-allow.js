@@ -48,6 +48,9 @@ export const ALLOW = [
   { s: "race", a: " outside$", b: "^the car$", deep: .012, why: "nothing of a driver shows through the car's skin from outside" },
   { s: "race", a: "^(trunk|leg|tail|foot|neck)$", b: "^car$", deep: .27, why: "one sits in the seat; what is under the rim isn't seen" },
   { s: "race", a: "^(head|jaw|hand[LR]|forearm[LR])$", b: "^car$", deep: .06, why: "a hand closes round the wheel, a chin rests on the rim" },
+  { s: "stamp", a: "^(trunk|leg|tail|foot)$", b: "^stool$", deep: .14, why: "one sinks into the thick red cushion, down there nobody sees it" },
+  { s: "stamp", a: "^(trunk|neck)$", b: "^desk$", deep: .04, why: "a round soft tummy leans against the edge of the desk" },
+  { s: "stamp", a: ARM, b: "^desk$", deep: .045, why: "a hand and the soft tip of a wing lie on the desk" },
   { s: "stamp|impostor", a: ARM, b: "^(hall|place)", deep: .065, why: "a hand lies on the desk or the table" }
 ];
 /* faults that are known and wait for somebody: no deeper than when they were found. Mended: take the line out */

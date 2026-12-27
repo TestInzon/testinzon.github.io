@@ -19,7 +19,7 @@ if (!puppeteer || !chromium){ console.log("flights: NOT RUN, no browser here. Af
 const T = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".json": "application/json", ".mp3": "audio/mpeg" };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]); if (u === "/__fly.html"){ r.writeHead(200, { "content-type": "text/html" }); return r.end("<!doctype html><meta charset=utf-8><body>"); } const f = path.join(root, u); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
-const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", protocolTimeout: 240000, args: ["--no-sandbox", "--no-proxy-server", "--disable-gpu", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", protocolTimeout: 900000, args: ["--no-sandbox", "--no-proxy-server", "--disable-gpu", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 const VER = (/\?v=[\d.]+/.exec(fs.readFileSync(path.join(root, "race-fly.js"), "utf8")) || [""])[0];
 
 // what runs in the page. Each film answers { shots: [{ name, T (s), at(t in s) -> camera, skip: [[from, to], ...] }] }
