@@ -14,6 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.616.0] — 2026-12-28 AEDT — Reviews are kinder to whoever struggles, and start where one can see it
+
+- **The owner:** "stress test review. one who does reviews well and doesn't do reviews well. mobile and desktop ui", "and user journey".
+- **How:** two pretend people went through six weeks of Reviews on a private copy with a clock that can be moved, every answer typed and
+  pressed on the page: one nearly always right, one who forgets, guesses, gives up half way and stays away for two weeks.
+- **A verse comes back the next day.** With an account a verse joined the reviews only when Home or Reviews was opened next: learned on
+  Monday, back on Thursday, first review on Friday. Now it joins as it is learned, as a guest's did. Ten new ones a day at most, for
+  guests too: seventeen verses learned at once came back whole on one day.
+- **One slip of the finger costs nothing:** Check on an empty box counted as a miss, all red, and set the verse back to the first day.
+  Now it asks for what one remembers. Mock tests too.
+- **A miss says how close it was:** "25 of 26 words right. It comes back tomorrow." It said the same for one missing word as for none right.
+- **Mock tests:** "I don't remember" shows the verse without red, as in a review since v2.459.0, and the end doesn't buzz for 21 of 22 verses.
+- **The end** says "All 5 passed" or "All 4 come back tomorrow", no "0 passed" and no "0 need review", and its button goes where it says: from the
+  Reviews page it read "Back to Home" and went nowhere.
+- **Where things are:** on Reviews what is for today comes first and Start review stands above the list; on a phone it was three screens
+  down, under the plan and the past. With a phone's keyboard up, Check and "I don't remember" stay in sight. The empty box says how it is judged.
+- **Behind the card:** the pop-up that explains shells opened unseen behind an open review and took the keyboard there; now it waits.
+- **As before:** what counts as a pass, the days between reviews, what shells are paid for.
+- **Check:** tests/check-v2-reviews-kind.js, tests/review-day.mjs (fails on the version before). No Firebase change. Revert point: the version before.
+- ⚠️ Pretend people only; real phones and their keyboards unchecked.
+
 ## 🧪 [2.615.0] — 2026-12-28 AEDT — A check that stops 13 Pages getting heavier without anybody noticing
 
 - **The owner:** "finding bit of lag here and there on my fold8 … any way we can optimise?" Each new thing weighs little, and together they were a lot.

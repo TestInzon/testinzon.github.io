@@ -21,7 +21,9 @@
    · Being late never fades a verse: an overdue verse simply waits.
    · Verses that join in one go (the first visit after this ships,
      or a big passage) are spread at 10 a day from tomorrow, in Bible
-     order, so nobody opens Home to 100 reviews.
+     order, so nobody opens Home to 100 reviews. Since v2.616.0 a verse
+     joins as it is learned (reviewJoin in app-common.js); here only
+     what was learned before that.
 
    Days are this device's LOCAL calendar days (a day number counted
    from 1 Jan 1970 local time), so "tomorrow" means after midnight
@@ -189,8 +191,13 @@ function rvEnrol(store, memorisedKeys, today, trFor){
   var fresh = rvSortKeys((memorisedKeys || []).filter(function(k){
     return rvValidKey(k) && !store.r[k];
   }));
-  fresh.forEach(function(k, i){
-    store.r[k] = { b: 1, d: today + 1 + Math.floor(i / RV_SPREAD_PER_DAY), n: false, l: 0, t: 0 };
+  // v2.616.0: the ones still waiting for their first review count too, as in reviewJoin (app-common.js).
+  var on = {}, day = today + 1;
+  Object.keys(store.r).forEach(function(k){ var r = store.r[k]; if (r && !r.t && r.d > today) on[r.d] = (on[r.d] || 0) + 1; });
+  fresh.forEach(function(k){
+    while ((on[day] || 0) >= RV_SPREAD_PER_DAY) day++;
+    on[day] = (on[day] || 0) + 1;
+    store.r[k] = { b: 1, d: day, n: false, l: 0, t: 0 };
     // Only a known version is stored (Firebase refuses undefined).
     var tr = trFor ? trFor(k) : null;
     if (rvValidTr(tr)) store.r[k].tr = tr;
@@ -329,9 +336,15 @@ var RV_STR = {
   hereItIs:    { en: "Here it is. Read it once more, and it comes back tomorrow.", ko: "이 구절이에요. 한 번 더 읽어 보세요. 내일 다시 나와요." },
   missedV:     { en: "This one needs review. It comes back tomorrow.", ko: "이 구절은 복습이 필요해요. 내일 다시 나와요." },
   doneH:       { en: "Review done", ko: "복습 완료" },
+  missedN:     { en: "{k} of {t} words right. It comes back tomorrow.", ko: "{t}단어 중 {k}개 맞았어요. 내일 다시 나와요." },
+  emptyBox:    { en: "Type what you remember first.", ko: "기억나는 만큼 먼저 써 보세요." },
+  rule:        { en: "Every word counts. Small spelling slips are fine.", ko: "모든 단어가 맞아야 해요. 작은 철자 실수는 괜찮아요." },
+  doneAll:     { en: "All {p} passed", ko: "{p}개 모두 통과", one: "Passed", count: "p" },
+  doneNone:    { en: "All {r} come back tomorrow", ko: "{r}개 모두 내일 다시 나와요", one: "It comes back tomorrow", count: "r" },
   doneLine:    { en: "{p} passed · {r} need review", ko: "통과 {p}개 · 복습 필요 {r}개", one: "{p} passed · {r} needs review", count: "r" },
   doneNext:    { en: "Your next review is on {date}.", ko: "다음 복습은 {date}에 있어요." },
   backHome:    { en: "Back to Home", ko: "홈으로" },
+  backHere:    { en: "Back to your reviews", ko: "복습 현황으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
   saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
   verLabel:    { en: "Version", ko: "번역본" },
@@ -726,7 +739,7 @@ function rvWireVer(key){
       var r = rv.store && rv.store.r[key];
       var was = r && rvValidTr(r.tr) ? r.tr : rvTranslation();
       var h = document.getElementById("rvVerHint");
-      if (h) h.textContent = t === was ? rvT("verHint") : rvT("verSaved", { name: rvVerName(t) });
+      if (h){ h.textContent = t === was ? rvT("verHint") : rvT("verSaved", { name: rvVerName(t) }); h.classList.toggle("is-news", t !== was); }
       rvText(t).catch(function(){});
     };
   });
@@ -739,7 +752,7 @@ function rvShowVerse(){
     '<p class="rv-ref">' + esc(rvT("ref", { c: p[0], v: p[1] })) + '</p>' +
     rvVerHTML(key) +
     '<label class="rv-label" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
-    '<textarea id="rvInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
+    '<textarea id="rvInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="' + esc(rvT("rule")) + '"></textarea>' +
     '<div id="rvResult" class="rv-result hidden" aria-live="polite"></div>' +
     '<div class="btn-row rv-actions" id="rvActions">' +
       '<button type="button" class="primary" id="rvCheck">' + esc(rvT("check")) + '</button>' +
@@ -809,8 +822,17 @@ function rvSave(key, ok, tr){
   } catch(e){ rv.saveFails++; }
   return rec;
 }
+// v2.616.0: Check on an empty box used to count as a miss, all red, and set the verse back to the first day: one slip of the
+// finger. Now it asks. Mock tests do the same.
+function rvEmptyBox(box){
+  if (!box || tokeniseWords(box.value).length) return false;
+  document.documentElement.style.setProperty("--rv-say", Math.round(box.getBoundingClientRect().bottom - 58) + "px");
+  RRG.toast(rvT("emptyBox"));
+  try { box.focus(); } catch(e){}
+  return true;
+}
 function rvCheck(gaveUp){
-  if (rv.checked) return;
+  if (rv.checked || (!gaveUp && rvEmptyBox(document.getElementById("rvInput")))) return;
   rv.checked = true;
   var key = rv.queue[rv.i], tr = rvTrOf(key);
   if (rv.texts[tr]) return rvGrade(key, tr, gaveUp);
@@ -836,7 +858,7 @@ function rvGrade(key, tr, gaveUp){
   RV_VERSIONS.forEach(function(u){ var x = document.getElementById("rvVer_" + u); if (x) x.disabled = true; });
   var res = document.getElementById("rvResult");
   res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : gaveUp ? "rv-here" : "rv-miss") + '">' +
-      esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : rvT(gaveUp ? "hereItIs" : "missedV")) + '</p>' +
+      esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : gaveUp ? rvT("hereItIs") : rvTried(grade) ? rvT("missedN", { k: grade.correct + grade.misspelt, t: grade.total }) : rvT("missedV")) + '</p>' +
     '<p class="rv-text">' + (gaveUp ? esc(target.map(function(t){ return t.raw; }).join(" ")) : rvMarksHTML(target, grade)) + '</p>' +
     (gaveUp || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT("legend")) + '</p>');
   res.classList.remove("hidden");
@@ -858,10 +880,10 @@ function rvDone(){
   var el = rvSheet();
   rvFill(el, '<div class="rv-card">' + rvTop() +
     '<p class="rv-ref">' + esc(rvT("doneH")) + '</p>' +
-    '<p class="rv-lead">' + esc(rvT("doneLine", { p: rv.passed, r: rv.failed })) + '</p>' +
-    (nd !== null ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
+    '<p class="rv-lead">' + esc(rvT(!rv.failed ? "doneAll" : !rv.passed ? "doneNone" : "doneLine", { p: rv.passed, r: rv.failed })) + '</p>' +
+    (nd !== null && (rv.passed || nd > today + 1) ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
     '<p class="sh-line" data-shells-line role="status" hidden></p>' +
-    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT("backHome")) + '</button></div></div>');
+    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT(document.getElementById("todayPanel") ? "backHome" : "backHere")) + '</button></div></div>');
   rvWireClose();
   document.getElementById("rvBack").onclick = rvClose;
   rvPay(true, nd);
@@ -922,7 +944,7 @@ window.TPReview = {
   day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
-  goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped,
+  goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped, emptyBox: rvEmptyBox,
   hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").

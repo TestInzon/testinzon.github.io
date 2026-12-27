@@ -27,7 +27,7 @@ check("recordGame memorises only when allHidden isn't false", /grade\.pct >= 100
   const store = {}, ls = {};
   const c = { lsGet: k => ls[k] || null, lsSet: (k, v) => { ls[k] = v; }, ssGet: k => store[k] || null, ssSet: (k, v) => { store[k] = v; } };
   const src = ["const GUEST_VERSES_KEY = \"rrgGuestVerses\";", fn(app, "guestVersesGet"), fn(app, "guestVerseAdd"), "const GUEST_REVIEW_KEY = \"rrgGuestReview\";",
-    fn(app, "guestReviewGet"), fn(app, "guestReviewEnrol"), fn(app, "guestHoldingCount"), fn(app, "guestVersesCount")].join("\n");
+    fn(app, "guestReviewGet"), "const REVIEW_NEW_A_DAY = 10;", fn(app, "reviewJoin"), fn(app, "guestReviewEnrol"), fn(app, "guestHoldingCount"), fn(app, "guestVersesCount")].join("\n");
   vm.runInNewContext(src + ";this.add=guestVerseAdd;this.hold=guestHoldingCount;this.cnt=guestVersesCount;this.rev=guestReviewGet;", c);
   c.add(["1:1", "1:2"], 100, { allHidden: false, translation: "niv1984" });
   check("guest: 100% with words showing memorises nothing", c.cnt() === 0 && c.hold() === 0);

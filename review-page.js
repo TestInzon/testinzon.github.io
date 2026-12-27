@@ -288,6 +288,7 @@ var S = {
   tsNext:     { en: "Next verse", ko: "다음 구절" },
   tsFinish:   { en: "See results", ko: "결과 보기" },
   tsPass:     { en: "Passed", ko: "통과" },
+  tsHere:     { en: "Here it is", ko: "이 구절이에요" },
   tsMiss:     { en: "Missed", ko: "놓침" },
   tsScore:    { en: "{p} of {t} verses passed", ko: "{t}개 중 {p}개 통과", one: "{p} of {t} verse passed", count: "t" },
   tsKept:     { en: "Every verse passed. Study plan completed.", ko: "모든 구절을 통과했어요. 공부 계획을 마쳤어요." },
@@ -473,8 +474,8 @@ function nowPanel(){
     '<div class="rs-tiles">' + tile("shield", n.strong.length, T("tStrong"), "good") + tile("clock", n.due.length, T("tDue"), "accent") +
     tile("wave", n.shaky.length, T("tShaky"), "warn") + '</div>';
   h += '<p class="rs-label">' + esc(T("dueH")) + '</p>' +
-    (n.due.length ? chips(n.due.map(function(k){ return chip(k, R.verName(trOf(k))); })) +
-      '<div class="btn-row"><button type="button" class="primary" id="rsStart">' + esc(T("startRv")) + '</button></div>'
+    (n.due.length ? '<div class="btn-row rs-start"><button type="button" class="primary" id="rsStart">' + esc(T("startRv")) + '</button></div>' +
+      chips(n.due.map(function(k){ return chip(k, R.verName(trOf(k))); }))   // the button first: with a hundred due the list had pushed it off a phone's screen
       : '<p class="note">' + esc(T("dueNone")) + '</p>');
   h += '<p class="rs-label">' + esc(T("shakyH")) + '</p>' +
     (n.shaky.length ? chips(n.shaky.map(function(s){ return chip(s.k, s.why === "missed" ? T("whyMissed") : T("whyLate", { n: s.days }), "rs-chip-warn"); }))
@@ -628,12 +629,13 @@ function renderPage(){
   if (!main || !pg.store) return;
   pg.today = R.day(Date.now());
   var total = Object.keys(pg.store.r).length;
-  var h = '<div class="col">' + goalPanel();
+  // v2.616.0: what is for today stands first. On a phone Start review was three screens down, under the plan and the past.
+  var h = '<div class="col">';
   if (!total){
     h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
-      '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>';
-  } else h += pastPanel() + nowPanel();
-  h += whereLine() + '</div><div class="col">' + nextPanel() + stampPanel();
+      '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>' + whereLine() + goalPanel();
+  } else h += nowPanel() + whereLine() + goalPanel() + pastPanel();
+  h += '</div><div class="col">' + nextPanel() + stampPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
   h += "</div>";
   main.innerHTML = h;
@@ -1078,7 +1080,7 @@ function testVerse(){
     // v2.76.0: each verse card names its translation too, not only the intro.
     '<p class="rv-ref">' + esc(R.T("ref", { c: p[0], v: p[1] })) + (ts.tr ? ' <span class="rv-ref-ver">· ' + esc(R.verName(ts.tr)) + '</span>' : '') + '</p>' +
     '<label class="rv-label" for="tsInput">' + esc(T("tsPrompt")) + '</label>' +
-    '<textarea id="tsInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
+    '<textarea id="tsInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="' + esc(R.T("rule")) + '"></textarea>' +
     '<div id="tsResult" class="rv-result hidden" aria-live="polite"></div>' +
     '<div class="btn-row rv-actions" id="tsActions"><button type="button" class="primary" id="tsCheck">' + esc(T("tsCheck")) + '</button>' +
     '<button type="button" id="tsSkip">' + esc(T("tsSkip")) + '</button></div>');
@@ -1092,7 +1094,7 @@ function testVerse(){
 }
 function testGrade(gaveUp){
   var ts = pg.ts;
-  if (ts.checked) return;
+  if (ts.checked || (!gaveUp && R.emptyBox($("tsInput")))) return;
   ts.checked = true;
   var k = ts.keys[ts.i], target = R.tokenise(R.verseText(ts.text, k)), input = $("tsInput");
   var grade = R.grade(target, R.tokenise(gaveUp ? "" : input.value), "type");
@@ -1100,7 +1102,8 @@ function testGrade(gaveUp){
   if (ok) ts.pass++; else ts.missed.push(k);
   input.readOnly = true;
   var res = $("tsResult");
-  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : "rv-miss") + '">' + icon(ok ? "check" : "wave") + esc(ok ? T("tsPass") : T("tsMiss")) + '</p><p class="rv-text">' + R.marksHTML(target, grade) + '</p>';
+  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : gaveUp ? "rv-here" : "rv-miss") + '">' + (gaveUp ? "" : icon(ok ? "check" : "wave")) + esc(gaveUp ? T("tsHere") : ok ? T("tsPass") : T("tsMiss")) + '</p>' +
+    '<p class="rv-text">' + (gaveUp ? esc(target.map(function(t){ return t.raw; }).join(" ")) : R.marksHTML(target, grade)) + '</p>';   // v2.616.0: not remembering shows no red, as in a review
   res.classList.remove("hidden");
   var last = ts.i >= ts.keys.length - 1;
   $("tsActions").innerHTML = '<button type="button" class="primary" id="tsNext">' + esc(last ? T("tsFinish") : T("tsNext")) + '</button>';
@@ -1126,7 +1129,7 @@ function testDone(){
   G.patch(g, fields).then(function(){
     if (kept && whole && RRG.user && RRG.unlockAchievement) RRG.unlockAchievement("goal_kept");
   }, function(){ var f = $("tsSaveFail"); if (f) f.classList.remove("hidden"); });
-  try { if (window.TPSfx) window.TPSfx.play(all ? "finish" : "wrong"); } catch(e){}
+  try { if (window.TPSfx) window.TPSfx.play("finish"); } catch(e){}
 }
 
 // ── Boot ──

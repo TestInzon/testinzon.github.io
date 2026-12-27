@@ -44,8 +44,8 @@ one node tests/kept.mjs
 # Edit mode on Profile, held still at every moment; a game opens whole, never half built; cards that stay in place, pages that fade
 ( one node tests/smooth.mjs; one node tests/look.mjs; one node tests/outside.mjs; one node tests/look-round.mjs; one node tests/walk.mjs; one node tests/glide.mjs; one node tests/opening.mjs; one node tests/moves.mjs; one node tests/flights.mjs ) &
 # what lands, lands once, however often the room changes; each recorded hit against what lands on screen; the quick change of character, its close look, the taps into Edit mode
-# the words of a verse, the words to tap and the box to type in stay where they are, through a whole round
-( one node tests/still.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs; one node tests/ring3d.mjs ) &
+# the words of a verse, the words to tap and the box to type in stay where they are, through a whole round; and a day's reviews on small screens
+( one node tests/still.mjs; one node tests/review-day.mjs; one node tests/lands.mjs; one node tests/beats.mjs; one node tests/character.mjs; one node tests/ring3d.mjs ) &
 wait
 # Last, whole matches with the 3D on: a count or a round downloads nothing that wasn't there before;
 # pasted and spoken words stay out of a race, typed ones never do

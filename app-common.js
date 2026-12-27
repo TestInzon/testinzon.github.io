@@ -648,18 +648,27 @@ function guestReviewGet(){
     return st && typeof st === "object" && st.r && typeof st.r === "object" ? st : { v: 1, r: {} };
   } catch(e){ return { v: 1, r: {} }; }
 }
-function guestReviewEnrol(verseKeys, translation){
-  const st = guestReviewGet();
-  const now = Date.now(), d = new Date(now);
-  const today = Math.floor((now - d.getTimezoneOffset() * 60000) / 86400000);
-  let added = 0;
-  verseKeys.forEach(function(k){
-    if (!/^\d{1,2}:\d{1,2}$/.test(String(k)) || st.r[k]) return;
-    st.r[k] = { b: 1, d: today + 1, n: false, l: 0, t: 0 };
-    if (["niv2011", "niv1984", "korean"].indexOf(translation) >= 0) st.r[k].tr = translation;
+// v2.616.0: the same for guests and accounts, and counted from the day the verse was learned. An account's verses used to
+// join only when Home or Reviews was opened next: learned on Monday, back on Thursday, first review on Friday. And ten new
+// ones a day at most: a guest's long passage came back whole on one day. review.js (rvEnrol) counts the same way.
+const REVIEW_NEW_A_DAY = 10;
+function reviewJoin(recs, verseKeys, translation, at){
+  const d = new Date(at), first = Math.floor((at - d.getTimezoneOffset() * 60000) / 86400000) + 1, on = {};
+  let added = 0, day = first;
+  Object.keys(recs).forEach(function(k){ const r = recs[k]; if (r && !r.t && r.d >= first) on[r.d] = (on[r.d] || 0) + 1; });
+  (verseKeys || []).forEach(function(k){
+    if (!/^\d{1,2}:\d{1,2}$/.test(String(k)) || recs[k]) return;
+    while ((on[day] || 0) >= REVIEW_NEW_A_DAY) day++;
+    on[day] = (on[day] || 0) + 1;
+    recs[k] = { b: 1, d: day, n: false, l: 0, t: 0 };
+    if (["niv2011", "niv1984", "korean"].indexOf(translation) >= 0) recs[k].tr = translation;
     added++;
   });
-  if (added) try { lsSet(GUEST_REVIEW_KEY, JSON.stringify(st)); } catch(e){}
+  return added;
+}
+function guestReviewEnrol(verseKeys, translation){
+  const st = guestReviewGet();
+  if (reviewJoin(st.r, verseKeys, translation, Date.now())) try { lsSet(GUEST_REVIEW_KEY, JSON.stringify(st)); } catch(e){}
 }
 // Holding strong (the owner, 23 Dec 2026): memorised verses that are not
 // marked "needs review" — the same count Home's Today card shows.
@@ -7484,6 +7493,7 @@ function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
         stats.versesMemorised = stats.versesMemorised || {};
         verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
         rrgGoalRelearn(stats.goals, verseKeys, passageInfo.translation);
+        reviewJoin(stats.review = stats.review || {}, verseKeys, passageInfo.translation, at);
       }
       let history = [];
       if (Array.isArray(stats.history)) history = stats.history.slice();

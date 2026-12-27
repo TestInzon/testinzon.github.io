@@ -53,6 +53,20 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rv-ver-btn.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .rv-ver-btn.on:hover{ background:var(--accent-hover); border-color:var(--accent-hover); color:var(--on-accent); }
 .rv-ver-hint{ margin-top:6px; }
+/* v2.616.0: with a phone's keyboard up, Check and "I don't remember" stay in sight (they lay under it on small phones and on an open Fold). */
+@media (max-height:600px) and (max-width:900px){
+  .rv-card{ margin-top:0; }
+  .rv-top{ margin-bottom:4px; }
+  .rv-ref{ margin:0 0 8px; }
+  .rv-ver{ margin-bottom:10px; }
+  .rv-ver-hint:not(.is-news){ display:none; }
+  .rv-card textarea{ height:96px; min-height:96px; }
+  .rv-card .rv-actions{ margin-top:12px; }
+}
+@media (max-height:380px) and (max-width:900px){   /* the smallest phones: what the boxes are for can be read in them */
+  .rv-card .rv-label{ display:none; }
+  .rv-card textarea{ height:76px; min-height:76px; }
+}
 
 /* v2.70.0: the Today card opens the summary page (review.html). */
 #todayPanel{ cursor:pointer; transition:box-shadow .18s ease, transform .18s ease; }
@@ -95,6 +109,8 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-good .rs-ic{ color:var(--green); }
 .rs-warn .rs-ic{ color:var(--orange); }
 .rs-accent .rs-ic{ color:var(--accent); }
+
+.rs-now .rs-start{ margin:0 0 14px; }
 
 /* Verse chips: the reference, and the version it's tested in. */
 .rs-chips{ display:flex; flex-wrap:wrap; gap:6px; }

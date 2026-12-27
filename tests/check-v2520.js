@@ -295,7 +295,7 @@ function fakePage(opts){
   p.els.rvStart.click(); await p.flush();
   p.els.rvInput.value = V24_11;
   p.els.rvCheck.click(); await p.flush();
-  check("NIV 2011 wording against NIV 1984 isn't a pass (shows why switching matters)", /needs review/.test(p.els.rvResult.innerHTML));
+  check("NIV 2011 wording against NIV 1984 isn't a pass (shows why switching matters)", /words right\. It comes back tomorrow/.test(p.els.rvResult.innerHTML));
   // A verse with no known version: the site language's.
   p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) }, trans: TR });
   await p.flush(); await p.flush();
@@ -336,7 +336,7 @@ function fakePage(opts){
   p.els.rvNext.click();
   p.els.rvInput.value = "볼찌어다 내가 문밖에 서서 두드리노니";
   p.els.rvCheck.click();
-  check("Korean: half the verse is a miss", /복습이 필요해요/.test(p.els.rvResult.innerHTML) && /w-missed/.test(p.els.rvResult.innerHTML));
+  check("Korean: half the verse is a miss", /맞았어요\. 내일 다시/.test(p.els.rvResult.innerHTML) && /w-missed/.test(p.els.rvResult.innerHTML));
   check("Korean: the marks show the Korean words", /먹으리라/.test(p.els.rvResult.innerHTML));
   p.els.rvNext.click();
   check("Korean results line", /통과 1개 · 복습 필요 1개/.test(p.els.rvSheet.innerHTML) && /홈으로/.test(p.els.rvSheet.innerHTML));

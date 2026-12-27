@@ -44,6 +44,7 @@ const NEVER_ONE = {
   "tm.last": "a team's name, not a count",
   "bd.progress": "a ratio (\"1 of 5 achievements\")",
   "bd.progressIn": "a ratio (\"1 of 5 achievements\")",
+  "missedN": "a ratio (\"3 of 12 words right\")",
   "quiet.ended": "TPSeat.QUIET_MS = 15 minutes",
   "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
