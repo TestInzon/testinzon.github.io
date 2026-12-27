@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.602.0] — 2026-12-28 AEDT — A smoothness check in Settings: one minute of use, one screen that says how it ran
+
+- **The owner:** "finding bit of lag here and there on my fold8". Our own computer has no graphics chip and never gets warm, so
+  only the phone itself can say what it feels like there.
+- **New, Settings, "Smoothness check"** (부드러움 점검): Start, then use 13 Pages as usual. A small pill counts down sixty
+  seconds over every page and lets every press through. Then "Done. See the result": how many pictures a second, how many came on
+  time, the slowest changes of page, page by page, the longest stops with what was going on and which script it was, the slowest
+  answer to a tap, and what the 3D had to draw. It fits one screenshot. `?smooth` at the end of an address starts it too.
+- **It costs nothing when it is off** (no page but Settings loads it), sends nothing anywhere, and holds nothing about the player.
+- **How:** smooth.js, and smooth.css, fetched only when the pill or the result is shown. In the one app the window that stays does the counting, so nothing is missed between two pages.
+- **Check:** tests/smooth-check.mjs: the reckoning, three whole checks over four pages each, a stop made on purpose that must be found.
+- No Firebase change. Revert point: the version before.
 ## ✨ [2.601.0] — 2026-12-28 AEDT — Friends study Origin together
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before; or one line, `STUDY_ON = false` in origin.html). **Asked by:** the owner, 23 Dec 2026 (friends study Origin together, seeing each other's cursors) and 27 Dec 2026: "allow to toggle seeing friend cursors (it also hides them from friends if disabled)", "you should be able to have a host and co-host. No matter what game it is", "Or study activity". **Files:** study-room.js, study-room.css, study-origin.js, study-origin.css, name-words.js, tools/name-words.js (new), origin.html, live.js, host-menu.js, still-here.js, leave-seat.js, one-lobby.js, session-menu.js, app-common.js, bell.js, home.html, handbook-book.js, tools/handbook.js, tests/check-v2-study-room.js, tests/study.mjs (new).

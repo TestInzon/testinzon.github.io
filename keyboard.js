@@ -19,6 +19,9 @@
   if (/[?&]numbers\b/.test(window.location.search)){
     var s = document.createElement("script"); s.src = "tools/numbers.js" + (document.currentScript ? document.currentScript.src.replace(/^[^?]*/, "") : ""); document.head.appendChild(s);
   }
+  /* a smoothness check is on, or asked for with ?smooth: it goes on over all pages (smooth.js) */
+  var check = /[?&]smooth\b/.test(window.location.search); try { check = check || !!window.sessionStorage.getItem("tp_smooth"); } catch(e){}
+  if (check && !/\/settings(\.html)?$/.test(window.location.pathname)){ var c = document.createElement("script"); c.src = "smooth.js" + (document.currentScript ? document.currentScript.src.replace(/^[^?]*/, "") : ""); document.head.appendChild(c); }
   if (!window.matchMedia || !window.matchMedia("(pointer:coarse)").matches) return;   // a finger: a phone or a tablet
   // what the wallpaper looks like with no keyboard, in plain pixels
   function look(){

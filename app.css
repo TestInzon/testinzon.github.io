@@ -844,6 +844,7 @@ input[type="range"]:focus-visible{ outline:2px solid var(--accent); outline-offs
 .dl-line{ margin:0; font-weight:600; font-variant-numeric:tabular-nums; } .dl-line + .target-track{ margin-top:10px; }
 .dl-now .note{ margin:8px 0 0; } .dl-now > [hidden]:first-child + .target-track{ margin-top:0; } .dl-now > .dl-line[hidden] ~ .btn-row{ margin-top:0; }
 #downloadPanel .btn-row[hidden]{ display:none; } #downloadPanel .btn-row button{ margin:0; min-height:44px; }
+#smoothPanel .btn-row button{ margin:0; min-height:44px; }
 .field-error.hint{ color:var(--ink-light); }
 /* v2.73.1: the Account page's delete section is a danger panel of its own. */
 .panel.panel-danger{ border-color:var(--danger-border); background:linear-gradient(var(--danger-tint), var(--danger-tint)), var(--panel); }
