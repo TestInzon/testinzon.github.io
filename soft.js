@@ -210,7 +210,8 @@ window.TPSoft = (function(){
   var VEIL = ".tc-backdrop, .peek-overlay, .rv-sheet, .cp-sheet, .hb-sheet, .still-ask, .bdv", veils = [];
   function veiled(){
     veils = veils.filter(function(e){ return e.isConnected; });
-    document.documentElement.classList.toggle("is-veiled", veils.some(function(e){ return !e.hidden && !e.classList.contains("hidden") && (!e.classList.contains("tc-backdrop") || e.classList.contains("show")); }));
+    var on = veils.some(function(e){ return !e.hidden && !e.classList.contains("hidden") && (!e.classList.contains("tc-backdrop") || e.classList.contains("show")); });
+    document.documentElement.classList.toggle("is-veiled", on); if (on && window.TPRest) TPRest.hush();      // the shine that is on its way
   }
   var veilEye = null;
   function lookVeils(){ if (!veilEye) veilEye = new MutationObserver(veiled); Array.prototype.forEach.call(document.querySelectorAll(VEIL), function(e){ if (veils.indexOf(e) < 0){ veils.push(e); veilEye.observe(e, { attributes: true, attributeFilter: ["hidden", "class"] }); } }); veiled(); }

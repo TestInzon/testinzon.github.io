@@ -46,17 +46,17 @@ check("the band covers the logo box exactly and lets taps through", /\.logo-shin
 check("the picture is a block, so the box is the picture (no baseline gap)", /\.logo-shine > img\{ display:block; \}/.test(css));
 
 // Same look and rhythm as the pills.
-const kf = s => (s.match(/@keyframes [\w-]+\{([^\n]*)\}/) || [])[1];
-check("same keyframes as the pills' lg-shine", kf(css) && kf(css) === kf(pills.slice(pills.indexOf("@keyframes lg-shine"))));
-check("same 105° band and size as the pills", /linear-gradient\(105deg, transparent 35%[^;]*48%[^;]*54%, transparent 62%\)/.test(css) && /background-size:250% 100%/.test(css) && /animation:lg-shine 7s ease-in-out infinite/.test(pills));
-const d = parseFloat((css.match(/animation:logo-shine 7s ease-in-out ([\d.]+)s infinite/) || [])[1]);
-// pills sweep in [0.62, 1.0] of each 7s turn; the logo's must not overlap
-const a0 = 0.62 * 7, sweep = [[a0 + d, 7 + d]].map(([x, y]) => [x % 7, y % 7]);
-const overlaps = (() => { for (let t = 0; t < 7; t += 0.05) { const p = t >= a0, l = ((t - d) % 7 + 7) % 7 >= a0; if (p && l) return true; } return false; })();
-check("the logo's sweep is offset from the pills' and never at the same time", d > 0 && !overlaps);
+const rest = read("rest.js"), num = n => +(new RegExp("\\b" + n + " = (\\d+)").exec(rest) || [])[1], TURN = num("TURN"), SWEEP = num("SWEEP");
+check("same 105° band and size as the pills", /linear-gradient\(105deg, transparent 35%[^;]*48%[^;]*54%, transparent 62%\)/.test(css) && /background-size:250% 100%/.test(css) && /background-size:250% 100%; background-position:120% 0/.test(pills));
+check("one sweep for both, once every 7 seconds (rest.js)", TURN === 7000 && SWEEP === 2660 && /backgroundPosition: "120% 0" \}, \{ backgroundPosition: "-20% 0"/.test(rest) && /duration: SWEEP, easing: "ease-in-out", pseudoElement: "::after"/.test(rest));
+check("in between nothing runs: no endless animation in the sheets", !/animation:/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) && !/::after\{[^}]*infinite/.test(pills));
+// the pills start at TURN - SWEEP of each turn, the logo half a turn later: never at the same time
+const from = { pills: TURN - SWEEP, logo: (TURN + TURN / 2 - SWEEP) % TURN };
+check("both starts are in rest.js", /every\(TURN - SWEEP, PILLS\); every\(TURN \+ TURN \/ 2 - SWEEP, LOGO\);/.test(rest));
+check("the logo's sweep is offset from the pills' and never at the same time", Math.abs(from.pills - from.logo) >= SWEEP && TURN - Math.abs(from.pills - from.logo) >= SWEEP);
 
 // Reduced motion
-check("no sweep with reduced motion", /@media \(prefers-reduced-motion: reduce\)\{ \.logo-shine::after\{ animation:none; display:none; \} \}/.test(css));
+check("no sweep with reduced motion", /@media \(prefers-reduced-motion: reduce\)\{ \.logo-shine::after\{ display:none; \} \}/.test(css));
 
 console.log(fail ? `check-v2690: ${pass} passed, ${fail} FAILED` : `check-v2690: all ${pass} passed`);
 process.exit(fail ? 1 : 0);

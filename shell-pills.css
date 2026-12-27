@@ -101,17 +101,16 @@ html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
   background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 48%, rgba(255,255,255,.08) 54%, transparent 62%) no-repeat;
   background-size:250% 100%; background-position:120% 0;
-  animation:lg-shine 7s ease-in-out infinite;
 }
 html.lg-on[data-theme="dark"] .tb-bell::after,
 html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{
   background-image:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.14) 48%, rgba(255,255,255,.03) 54%, transparent 62%);
 }
-@keyframes lg-shine{ 0%, 62%{ background-position:120% 0; } 100%{ background-position:-20% 0; } }
+/* rest.js sends the band across, once every 7s. As an endless animation it kept every page drawing the whole time, the 62% in which it waits too */
 @media (prefers-reduced-motion: reduce){
   html.lg-on:not([data-theme="dark"]) .tb-bell::after, html.lg-on[data-theme="dark"] .tb-bell::after,
 html.lg-on:not([data-theme="dark"]) .tb-pill-left::after, html.lg-on:not([data-theme="dark"]) .tb-chip::after, html.lg-on:not([data-theme="dark"]) .tb-session::after,
-  html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{ animation:none; opacity:0; }
+  html.lg-on[data-theme="dark"] .tb-pill-left::after, html.lg-on[data-theme="dark"] .tb-chip::after, html.lg-on[data-theme="dark"] .tb-session::after{ opacity:0; }
 }
 
 /* v2.71.0 · the pills' shine in every browser
@@ -132,7 +131,6 @@ html[data-theme="dark"]:not(.lg-on) .tb-pill-left::after, html[data-theme="dark"
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
   background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.38) 48%, rgba(255,255,255,.08) 54%, transparent 62%) no-repeat;
   background-size:250% 100%; background-position:120% 0;
-  animation:lg-shine 7s ease-in-out infinite;
 }
 html[data-theme="dark"]:not(.lg-on) .tb-bell::after,
 html[data-theme="dark"]:not(.lg-on) .tb-pill-left::after, html[data-theme="dark"]:not(.lg-on) .tb-chip::after, html[data-theme="dark"]:not(.lg-on) .tb-session::after{

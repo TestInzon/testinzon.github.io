@@ -26,6 +26,7 @@ function run(opts){
     requestAnimationFrame(){ calls.raf++; return 1; }, cancelAnimationFrame(){}, addEventListener(){} };
   const ctx = { window: win, document: { body, hidden: false, createElement: () => canvas, documentElement: { getAttribute: () => null }, addEventListener(){} }, setTimeout, clearTimeout };
   win.document = ctx.document;
+  ctx.TPRest = { next(f){ calls.raf++; return {}; }, stop(){} };      // rest.js, when a picture is due
   vm.createContext(ctx); vm.runInContext(js, ctx);
   return { calls, classes, api: win.__grandDots };
 }

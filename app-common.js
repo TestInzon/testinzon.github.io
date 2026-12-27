@@ -8715,24 +8715,25 @@ function initProjectBackground(){
     /* v2.453.0: with a window open over the page (soft.js marks it) the dots rest where they are. Nobody sees
        them through the blur, but every move made the browser blur the whole screen again, and the colour under
        the mouse stuttered (the owner, on Reviews). They go on from the same place. */
-    if (document.documentElement.classList.contains("is-veiled")){ startT += now - (lastFrame || now); lastFrame = now; raf = window.requestAnimationFrame(frame); return; }
+    if (document.documentElement.classList.contains("is-veiled")){ startT += now - (lastFrame || now); lastFrame = now; raf = TPRest.next(frame); return; }
     /* Glide the parallax offset toward its target every frame (the
        draw itself stays throttled to ~30 fps below). */
-    parCur += (scrollPos() * PARALLAX - parCur) * PAR_LERP;
+    const to = scrollPos() * PARALLAX; parCur += (to - parCur) * PAR_LERP;
+    const glides = Math.abs(to - parCur) > 0.05; if (!glides) parCur = to;
     /* v2.207.0: when frames come slowly the page has better things to draw */
-    if (now - lastFrame > 60) tired = Math.min(20, tired + 1); else if (tired) tired -= 0.25;
+    if (TPRest.late(raf)) tired = Math.min(20, tired + 1); else if (tired) tired -= 0.25;
     lastFrame = now;
-    if (now - lastDraw >= (tired >= 5 ? 250 : 33)) { draw(now - startT); lastDraw = now; } /* ~30 fps is plenty */
-    raf = window.requestAnimationFrame(frame);
+    if (now - lastDraw >= (tired >= 5 ? 250 : 33)) { draw(now - startT); lastDraw = now; } /* ~30 fps is plenty while it glides */
+    raf = TPRest.next(frame, glides);      // and twelve while only the wave moves, a pixel a second (rest.js)
   }
   function start(){
     if (running || reduced()) return;
     running = true;
-    raf = window.requestAnimationFrame(frame);
+    raf = TPRest.next(frame, true);
   }
   function stop(){
     running = false;
-    if (raf !== null && window.cancelAnimationFrame) window.cancelAnimationFrame(raf);
+    TPRest.stop(raf);
     raf = null;
   }
   function fadeIn(){

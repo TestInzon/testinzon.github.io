@@ -37,8 +37,6 @@ html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left, html body :is(#tr#
 html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left:not(:disabled), html body :is(#tr#tr#tr, .tp-row.more-right) > button.is-right:not(:disabled){ opacity:1; }
 @media (prefers-reduced-motion:reduce){ html body :is(#tr#tr#tr, .tp-row) > button.tp-row-go{ transition:none; } }
 
-/* v2.453.0: under an open window the shine on the pills and the logo waits (soft.js says when; the dots do too) */
-html.is-veiled :is(.tb-bell, .tb-pill-left, .tb-chip, .tb-session, .logo-shine)::after{ animation-play-state:paused !important; }
 
 /* v2.233.0 · one choice out of a few, in a frame (.tp-seg)
    The owner, 25 Dec 2026: the chosen side of Impostor's "1 | 2" didn't fill its

@@ -21,7 +21,7 @@ P.forEach(p => {
   check(p + ": still shines with liquid glass (Chromium)", css.includes('html.lg-on:not([data-theme="dark"]) .' + p + '::after'));
 });
 check("same band, size, start and 7s rhythm as the liquid-glass shine", !!after && after.replace(/\s+/g, " ").trim() === lgAfter.replace(/\s+/g, " ").trim());
-check("uses the shared lg-shine keyframes", /animation:lg-shine 7s ease-in-out infinite/.test(after) && (css.match(/@keyframes lg-shine/g) || []).length === 1);
+check("the band waits out of sight until rest.js sends it across, all pills by name", /background-position:120% 0/.test(after) && P.every(p => require("fs").readFileSync(require("path").join(__dirname, "../rest.js"), "utf8").includes("." + p)));
 check("under the text, lets taps through", /z-index:-1/.test(after) && /pointer-events:none/.test(after));
 const darkBand = pre => (css.match(new RegExp(pre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\.tb-session::after\\{([^}]*background-image[^}]*)\\}")) || [])[1];
 check("the dark band matches liquid glass's dark band", !!darkBand('html[data-theme="dark"]:not(.lg-on)') && darkBand('html[data-theme="dark"]:not(.lg-on)').trim() === (darkBand('html.lg-on[data-theme="dark"]') || "").trim());

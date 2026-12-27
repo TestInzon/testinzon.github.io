@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.604.0] — 2026-12-28 AEDT — A page nobody touches rests: the same dots and shine for a fifth of the work
+
+- **The owner:** "finding bit of lag here and there on my fold8". A screen of 120 pictures a second was given 120 of them, all the time, on every page.
+- **Why:** the dots behind each page asked for every picture the screen could show, though a dot moves about one pixel a second. And the
+  shine on the pills and the logo was an endless animation: for the 62% of its seven seconds in which the band waits out of sight, the
+  browser worked out the whole page's looks again for each picture all the same. That keeps a phone warm, and a warm phone gets slow.
+- **Now (rest.js):** while nobody scrolls, all dots move together twelve times a second, a seventh of a pixel each time; a scroll wakes them at once and they
+  glide as before. The band of light goes across once every seven seconds, pills and logo taking turns as before, and in between nothing runs.
+- **The same to see:** the same dots, the same band, angle, light, speed and rhythm.
+- **Measured** on our own computer, a page standing still, pictures asked for a second: Home, Origin and Reviews 120 to 24, all other pages 60 to 12.
+- **RULE:** something new that moves by itself all the time asks through TPRest.next (rest.js), never with a loop of its own.
+- **Check:** tests/check-v2690.js (the two sweeps never meet, no endless animation in the sheets), tests/check-v2466.js.
+- No Firebase change. Revert point: the version before.
 ## ⚡ [2.603.0] — 2026-12-28 AEDT — Origin opens without standing still
 
 - **The owner:** "sometimes just switching between pages". The new smoothness check named it at once: on the way to Origin everything

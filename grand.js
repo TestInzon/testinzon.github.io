@@ -98,22 +98,23 @@
     if (!running) return;
     if (!startT) startT = now;
     // v2.453.0: under an open window the dots rest where they are, as the page's own do (app-common.js)
-    if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains("is-veiled")){ startT += now - (lastSeen || now); lastSeen = now; raf = window.requestAnimationFrame(frame); return; }
+    if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains("is-veiled")){ startT += now - (lastSeen || now); lastSeen = now; raf = TPRest.next(frame); return; }
     lastSeen = now;
     // ~30 fps for the wave; every frame while the page scrolls, so the
     // parallax stays glued to the scroll.
     var sy = scrollPos();
-    if (now - lastDraw >= 33 || sy !== lastScroll){ draw(now - startT); lastDraw = now; lastScroll = sy; }
-    raf = window.requestAnimationFrame(frame);
+    var moved = sy !== lastScroll;
+    if (now - lastDraw >= 33 || moved){ draw(now - startT); lastDraw = now; lastScroll = sy; }
+    raf = TPRest.next(frame, moved);      // twelve a second while only the wave moves, a pixel a second (rest.js)
   }
   function start(){
     if (running || reduced() || document.hidden || !visible) return;
     running = true;
-    raf = window.requestAnimationFrame(frame);
+    raf = TPRest.next(frame, true);
   }
   function stop(){
     running = false;
-    if (raf !== null && window.cancelAnimationFrame) window.cancelAnimationFrame(raf);
+    TPRest.stop(raf);
     raf = null;
   }
   function still(){ stop(); draw(1400); }
