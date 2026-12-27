@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.608.0] — 2026-12-28 AEDT — The check of the two sticks begins on open ground
+
+- tests/walk.mjs turned a walker's face to wherever chance had put it, once towards a post, and took the post for a fault of the
+  stick. It looks for open ground first now. Nothing on the site changes.
 ## ✨ [2.607.0] — 2026-12-28 AEDT — Where is it written? A second item in Study, alone or with friends
 
 - **The owner:** "I also need one more item on the study section other than Origin", of three ideas "let's do 1 and 3", then
