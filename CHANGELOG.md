@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.586.0] — 27 December 2026 AEDT — Impostor: a long bot name stands whole on the guess paper
+
+- Seen in a round on Test: "Barnabas" and his robot didn't fit under his face, and the end of the name was cut off. The name stands whole now, and the
+  robot goes under it when there is no room beside it, as on the vote's tiles.
+- **Checks:** tests/guess.mjs plays with bots among the people now, and fails if any name is cut. No Firebase change.
+
 ## 🐛 [2.585.0] — 2026-12-27 AEDT — Impostor: the last notes stand newest first
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor.html, impostor-rounds.js, tests/check-v2-boxes.js, tests/check-v2940.js.

@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model } from './models3d.js?v=2.585.0';
+import { model } from './models3d.js?v=2.586.0';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
@@ -129,7 +129,7 @@ export async function open(canvas, o) {
       t.at.x = clamp(t.at.x, -3.1 * wide, 3.1 * wide); t.at.y = clamp(t.at.y, MIDDLE.y - 1.0 * wide, MIDDLE.y + 1.7 * wide); t.at.z = clamp(t.at.z, -1.1 * wide, 1.0 * wide + .1); },
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { if (legs) legs.on(false); if (thin !== null && who && car && !sat && !act && narrow() !== thin) { place(); step(0, at); } thin = null; frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.585.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; plate.rotation.y = turn = turnTo; thin = narrow(); legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { if (legs) legs.on(false); if (thin !== null && who && car && !sat && !act && narrow() !== thin) { place(); step(0, at); } thin = null; frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.586.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], calm: o.calm, stepped: out => window.TPSfx && TPSfx.play(out ? 'walkOut' : 'walk') }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; plate.rotation.y = turn = turnTo; thin = narrow(); legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null, thin = null; const FOV = C.fov;      // their own steps through it (walk3d.js)
