@@ -97,7 +97,7 @@
   var stay = window.TPStay || null; if (stay && ((stay.ctx && stay.ctx.state === "running") || stay.extra)) unlocked = true;
   function take(){
     var x = stay && !document.prerendering && !E.id && stay.extra; if (!x) return; stay.extra = null;
-    ["els", "shares", "at", "level", "goal", "id"].forEach(function(k){ E[k] = x[k]; }); E.got = Date.now(); unlocked = true; [0, 1].forEach(hear); mix();
+    ["els", "shares", "at", "level", "goal", "id"].forEach(function(k){ E[k] = x[k]; }); E.got = E.had = Date.now(); unlocked = true; [0, 1].forEach(hear); mix();
   }
   if (stay) stay.hand(function(){
     if (!E.id || !E.els[E.at] || E.els[E.at].paused) return;
@@ -152,6 +152,7 @@
   }
   function extraStop(){
     if (!E.id && E.level === 0) return;
+    if (E.got && !want && document.readyState !== "complete" && Date.now() - E.had < 8000) E.got = Date.now();      // still being read, on a slow phone
     if (E.got && !want && Date.now() - E.got < 1200){ setTimeout(apply, 1220 - (Date.now() - E.got)); return; }   // just handed over: this page may still say what it plays
     levelTo(0, 450, function(){ halt(E.els[0]); halt(E.els[1]); E.cross = null; if (E.crossT){ clearInterval(E.crossT); E.crossT = null; } E.shares = [1, 0]; E.at = 0; E.id = ""; });
   }

@@ -497,10 +497,10 @@
     /* From one page of the app to the next: the tune that runs is handed over, and the next page goes on with it, lets it run into
        its own, or, if it has none, lets it fade out. It gets a moment to say so. */
     function hand(){ if (on){ stay.bed = on; stay.line = line; } on = want = null; }
-    function take(){ if (on || document.prerendering || !stay.bed) return; on = stay.bed; stay.bed = null; line = stay.line; on.got = Date.now(); if (ensure()){ underMusic(); voiceBuf[clipKey(on.name)] = voiceBuf[clipKey(on.name)] || on.s.buffer; } }
+    function take(){ if (on || document.prerendering || !stay.bed) return; on = stay.bed; stay.bed = null; line = stay.line; on.got = on.had = Date.now(); if (ensure()){ underMusic(); voiceBuf[clipKey(on.name)] = voiceBuf[clipKey(on.name)] || on.s.buffer; } }
     if (stay && !effects) stay.hand(hand);
     function sync(){
-      if (stay && !effects){ take(); if (on && on.got && !want && !document.hidden){ var left = 1200 - (Date.now() - on.got); if (left > 0){ setTimeout(sync, left + 20); return; } } if (on && want) on.got = 0; }
+      if (stay && !effects){ take(); if (on && on.got && !want && !document.hidden){ if (document.readyState !== "complete" && Date.now() - on.had < 8000) on.got = Date.now(); var left = 1200 - (Date.now() - on.got); if (left > 0){ setTimeout(sync, left + 20); return; } } if (on && want) on.got = 0; }
       try {
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */

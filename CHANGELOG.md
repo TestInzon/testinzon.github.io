@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.578.0] — 2026-12-27 AEDT — The site as one app: one scroll bar, no trace of a page nobody opened, a tune that holds on a slow phone
+
+- Seen on Test, with the switch on for this browser alone: beside the page's own scroll bar stood a second one. The line that reads
+  out the new page's title lay one pixel below the window. The private copy's browser hides scroll bars, so tests/one-app.mjs now
+  measures that nothing outside can scroll and that the frame fills the window to the pixel.
+- The frame stands inside the body now, where tools that read a page aloud look for it.
+- A page made ready beforehand wrote "the last page was me" although nobody had seen it, and Back in Settings believed it. What such a
+  page writes down now waits until it is shown, and is forgotten if it never is.
+- On a very busy phone the next page needed longer than a second to say that it plays the same tune, and the tune broke off. It now
+  waits until the page is read.
+- Still asleep for players. No Firebase change. Revert point: the version before.
+
 ## 🧪 [2.577.0] — 2026-12-27 AEDT — The site as one app, first part: built in, and asleep for everybody but us
 
 - **The owner, Dec 26:** "Possibility to preload as much of everything so that the game runs like a seamless app instead of separate

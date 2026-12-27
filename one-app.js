@@ -43,12 +43,12 @@
       + ".tp-page{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;z-index:1}.tp-page.wait{visibility:hidden;z-index:0;pointer-events:none}.tp-page.come{z-index:2;animation:tpCome .2s cubic-bezier(.22,.61,.21,1) both}"
       + "@keyframes tpCome{from{opacity:0}}@media (prefers-reduced-motion:reduce){.tp-page.come{animation:none}}"
       + "#tpBusy{position:fixed;left:0;top:0;height:3px;width:100%;z-index:3;pointer-events:none;background:#3B82F6;transform-origin:0 0;transform:scaleX(0);opacity:0;transition:opacity .2s}#tpBusy.on{opacity:1;transform:scaleX(.85);transition:opacity .2s,transform 6s cubic-bezier(.1,.7,.2,1)}"
-      + "#tpSay{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}";
+      + "#tpSay{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}";
     /* The frame fills the window to the pixel and nothing here scrolls or cuts: that is what lets a phone's address bar go away as the page inside is scrolled */
     (d.head || root).appendChild(css);
     var stage = d.createElement("div"), busy = d.createElement("div"), say = d.createElement("div");
     busy.id = "tpBusy"; busy.setAttribute("aria-hidden", "true"); say.id = "tpSay"; say.setAttribute("aria-live", "polite"); stage.append(busy, say);
-    root.appendChild(stage);      // body belongs to the text let through; the stage stands beside it
+    (d.body || root).insertBefore(stage, d.body ? d.body.firstChild : null);      // before the text let through, which the browser goes on writing
     d.addEventListener("DOMContentLoaded", function(){ var t = d.getElementById("tpRest"); if (t) t.remove(); });
 
     /* What a page reads as it opens and what another page may have put there since: a page made ready before is only used if it is all still so */
@@ -153,8 +153,17 @@
     if (!on()){ if (p === top.now() || !p.ready){ top.real(w.location.href, true); } return; }   // switched off meanwhile
     p.alive = true; p.ready = false; p.v = V;
     if (p === top.now() && p.url !== w.location.href) top.replace(p, w.location.href, null);      // a browser that can't tell us beforehand that a page goes somewhere (no Navigation API): the frame went by itself
-    /* What the page made ready writes itself doesn't make it an old one */
-    if (!p.shown) ["setItem", "removeItem"].forEach(function(n){ var f = w.Storage.prototype[n]; w.Storage.prototype[n] = function(){ if (p.shown || p.stamp === undefined) return f.apply(this, arguments); var same = p.stamp === top.stamp(); try { return f.apply(this, arguments); } finally { if (same) p.stamp = top.stamp(); } }; });
+    /* What a page made ready writes down ("the last page was me") waits until somebody sees it, and is forgotten if nobody does */
+    var kept = [];
+    if (!p.shown) ["localStorage", "sessionStorage"].forEach(function(n){ var S; try { S = w[n]; } catch(e){ return; } kept.push({ S: S, m: Object.create(null) }); });
+    if (kept.length) (function(P){
+      var get = P.getItem, set = P.setItem, rem = P.removeItem;
+      function mine(S, k){ var x = !p.shown && kept.find(function(x){ return x.S === S; }); return x && (k === undefined || k in x.m) ? x.m : null; }
+      P.getItem = function(k){ var m = mine(this, String(k)); return m ? m[k] : get.apply(this, arguments); };
+      P.setItem = function(k, v){ var m = mine(this); if (m) m[k] = String(v); else set.apply(this, arguments); };
+      P.removeItem = function(k){ var m = mine(this); if (m) m[k] = null; else rem.apply(this, arguments); };
+      kept.write = function(){ kept.splice(0).forEach(function(x){ for (var k in x.m) try { if (x.m[k] === null) rem.call(x.S, k); else set.call(x.S, k, x.m[k]); } catch(e){} }); };
+    })(w.Storage.prototype);
     w.TPInside = { from: first && top.log.length === 0 ? w.top.document.referrer : "", standalone: w.top.navigator.standalone === true, go: function(u, replace){ top.go(u, { api: API, replace: !!replace }, p); }, ahead: function(u){ top.ahead(u, p); } };
 
     /* Made ready out of sight: everything a page asks about that says what it says in a page the browser prepares in advance */
@@ -166,6 +175,7 @@
       w.requestAnimationFrame = function(f){ if (p.shown) return raf.call(w, f); held.push([++id, f]); return id; };
       w.cancelAnimationFrame = function(n){ held = held.filter(function(h){ return h[0] !== n; }); caf.call(w, n); };
       p.show = function(){
+        if (kept.write) kept.write();
         held.splice(0).forEach(function(h){ raf.call(w, h[1]); });
         d.dispatchEvent(new Event("prerenderingchange")); d.dispatchEvent(new Event("visibilitychange")); top.heads(p);
       };
