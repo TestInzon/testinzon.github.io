@@ -181,9 +181,21 @@
       w.cancelAnimationFrame = function(n){ held = held.filter(function(h){ return h[0] !== n; }); caf.call(w, n); };
       p.show = function(){
         if (kept.write) kept.write();
+        begin();
         held.splice(0).forEach(function(h){ raf.call(w, h[1]); });
         d.dispatchEvent(new Event("prerenderingchange")); d.dispatchEvent(new Event("visibilitychange")); top.heads(p);
       };
+    }
+    /* Fades of a page made ready out of sight. What had begun there is over. And one that begins just as the page appears can wait for ever for
+       the browser's word to start (seen on Test: the games' covers on Home stayed empty, for good): whatever still hasn't begun a moment later is begun here */
+    function begin(){
+      if (!d.getAnimations || !w.CSSTransition) return; var before = [], n = 0;
+      d.getAnimations().forEach(function(a){ if (a instanceof w.CSSTransition) try { a.finish(); } catch(e){} });
+      (function look(){
+        if (gone) return; var now = d.getAnimations().filter(function(a){ return a.pending && a.playState === "running"; }), t = d.timeline.currentTime;
+        now.forEach(function(a){ if (t !== null && before.indexOf(a) >= 0) try { a.startTime = t; } catch(e){} });
+        before = now; if (++n < 12) setTimeout(look, 300);
+      })();
     }
     /* What a page asks about how it was opened: a refresh and the back button mean something to a match played alone */
     if (first && p.how !== "navigate"){ var ask = w.performance.getEntriesByType; w.performance.getEntriesByType = function(t){ var l = ask.call(w.performance, t); return t === "navigation" && l[0] ? [{ __proto__: l[0], type: p.how, toJSON: function(){ return Object.assign(l[0].toJSON(), { type: p.how }); } }] : l; }; }

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.583.0] — 2026-12-27 AEDT — The site as one app: the covers on Home are always there
+
+- Seen while playing on Test: going to My house and back quickly, the games' covers on Home could stay empty, for good. The covers
+  fade in as Home gets ready out of sight, and the browser sometimes never began that fade.
+- one-app.js, begin(): a fade that had begun before a page is shown is over when it appears, and whatever still waits for its start
+  0.3 s later is begun by us, on every page.
+- Tests: tests/one-app.mjs, "a fade begun out of sight is over, one that waits for ever is begun".
+- No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.582.0] — 2026-12-27 AEDT — Impostor: every name stands whole when many are level
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Files:** impostor-cine.css, impostor-ui.css, tests/words.mjs, tests/check-v2-boxes.js.
