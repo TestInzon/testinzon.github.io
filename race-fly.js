@@ -13,12 +13,12 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.642.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.642.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.642.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.643.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.643.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.643.0';
 import { makeRoad } from './race-road.js';
-import { AIR, airOf, airy } from './race-air.js?v=2.642.0';
-import { lens } from './lens.js?v=2.642.0';
+import { AIR, airOf, airy } from './race-air.js?v=2.643.0';
+import { lens } from './lens.js?v=2.643.0';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -207,7 +207,7 @@ export function makeFilm(S) {
     if (on.snap) { const k = on.snap; on.snap = null; k.classList.add('out'); setTimeout(() => k.remove(), 320); }
     if (!on.shown) { on.shown = true; if (on.on) on.on(); }
     if (on.i !== on.warmed) { on.warmed = on.i; return; }   // the first picture after a cut is not counted
-    on.n++; on.sum += real; if (on.n >= 24) { const ms = on.sum / on.n; on.n = on.sum = 0; on.slow = ms > 62 ? on.slow + 1 : 0; if (on.slow >= 2 && !S.always()) { on.slow = 0; if (glass && !plain) plain = true; else if (ease > 0.7) ease = 0.66; else if (!thin) { on.few = thin = true; field(); } else if (on.fail) on.fail(); } }
+    on.n++; on.sum += real; if (on.n >= 24) { const ms = on.sum / on.n; on.n = on.sum = 0; on.slow = ms > (window.TPGL.held && window.TPGL.held() ? 160 : 62) ? on.slow + 1 : 0; if (on.slow >= 2 && !S.always()) { on.slow = 0; if (glass && !plain) plain = true; else if (ease > 0.7) ease = 0.66; else if (!thin) { on.few = thin = true; field(); } else if (on.fail) on.fail(); } }
   }
   /* for how many ms the picture has stood still although somebody is looking (race-track.js asks and starts it again) */
   const idle = () => on ? performance.now() - on.moved : 1e9, held = () => !!on && S.busy();

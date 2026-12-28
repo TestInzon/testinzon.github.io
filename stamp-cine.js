@@ -111,7 +111,7 @@ function prepare(){
 function needOut(){ return !Cine.later(); }
 /* too slow at full size: first a lighter picture, then a lighter world, then the pictures from the film */
 function fit(f, ms){
-  if (forced() || ms <= 34) return;
+  if (forced() || ms <= (window.TPGL && TPGL.held && TPGL.held() ? 160 : 34)) return;
   if (f.lighter()) return f.warm(true).then(function(ms2){ return ms2 <= SLOW ? undefined : fit(f, ms2); });   // first without the soft blur, then smaller, then without shadows
   if (!f.lite){ slim = true; f.dispose(); throw "again"; }
   giveUp();
@@ -191,7 +191,7 @@ function tick(){
     /* the last picture stands: from here on the device belongs to the round that opens */
     if (S.mode === "film" && F && e < T.end - 110){
       size(); F.draw(Math.max(0, even(S, e, at)));
-      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
+      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > (window.TPGL && TPGL.held && TPGL.held() ? 160 : SLOW) && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
       S.at = at;
     }
   } catch(x){ if (window.console && console.warn) console.warn("stamp-cine", x); S.weak = true; giveUp(); if (S.mode === "film"){ S.mode = ""; choose(T.end - S.o.left(), S.shot); } }
@@ -247,7 +247,7 @@ function closing(){
     if (!S.heard.end && e < E.blow - 300 && window.TPSfx && TPSfx.clipReady && TPSfx.clipReady("st-end2")) S.heard.end = clip("st-end2", 1, e / 1000);
     if (S.mode === "film" && F){
       size(); F.finale(even(S, e, at), false, S.here || (S.here = S.o.people().map(function(p){ return p.id; })), wordsRoom());
-      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > SLOW && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
+      if (S.at && !document.hidden){ if (S.skipN > 0) S.skipN--; else { S.n++; S.sum += Math.min(400, at - S.at); if (S.n >= 14){ var ms = S.sum / S.n; S.n = S.sum = 0; if (ms > (window.TPGL && TPGL.held && TPGL.held() ? 160 : SLOW) && !forced()){ if (F.lighter()) S.skipN = 4; else if (ms > SLOW * 1.6){ S.weak = true; giveUp(); } } } } }
       S.at = at;
     }
   } catch(x){ if (window.console && console.warn) console.warn("stamp-cine", x); S.weak = true; giveUp(); if (S.mode === "film") choose2(e); }

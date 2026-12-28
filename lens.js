@@ -39,7 +39,7 @@ export function lens(gl) {
   const pass = (m, to) => { quad.material = m; gl.setRenderTarget(to); gl.render(S, cam); };
   function soften(from, tmp) { for (let i = 0; i < 2; i++) { const k = (h / 4) * MOST / 3.29 * (i ? 1.15 : .75); blur.uniforms.map.value = from.texture; blur.uniforms.px.value.set(k / from.width, 0); pass(blur, tmp); blur.uniforms.map.value = tmp.texture; blur.uniforms.px.value.set(0, k / from.height); pass(blur, from); } }
   /* a device that can't keep up gives the softness up (TPGL.eased, app-common.js): it fades within a second, and only then the pass is left out */
-  let faint = 0, faintAt = 0; const easy = () => { const T = globalThis.TPGL, e = !!(T && T.eased) && T.eased() >= 4, t = performance.now(); faint = e ? faintAt ? Math.min(1, faint + Math.min(.1, (t - faintAt) / 1000)) : 1 : 0; faintAt = t; return 1 - faint; };
+  let faint = 0, faintAt = 0; const easy = () => { const T = globalThis.TPGL, e = !!(T && T.eased) && T.eased() >= 4, t = performance.now(); const by = Math.min(.1, (t - faintAt) / 1000); faint = !faintAt ? +e : e ? Math.min(1, faint + by) : Math.max(0, faint - by); faintAt = t; return 1 - faint; };
   const me = { off: false,
     draw(scene, c, look) {
       const k = easy(); if (!look || me.off || !(look.open * k > 0)) { gl.render(scene, c); return; }

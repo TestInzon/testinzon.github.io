@@ -58,12 +58,17 @@
   // Chrome's kind says "Android 10; K" on every phone; asked nicely it tells the real version and model.
   var hint = null;
   try { navigator.userAgentData.getHighEntropyValues(["platformVersion", "model"]).then(function(h){ hint = h; if (st.open && !st.busy){ take(); render(); } }).catch(function(){}); } catch(e){}
-  function device(){
+  /* which graphics level they were playing on (the owner, 28 Dec 2026): what was picked, what was in use, and the lightest of this visit; and the chip. ko: for the form, which shows all that goes along */
+  function graphics(ko){
+    var T = window.TPGL; if (!T || !T.gfx) return ""; if (!T.can()) return ko ? "3D 없음" : "no 3D"; if (!T.can(true)) return ko ? "3D 대신 그림" : "3D as still pictures"; var g = T.gfx(), n = function(k){ return ko ? { auto: "자동", high: "높음", medium: "보통", low: "낮음" }[k] : k.charAt(0).toUpperCase() + k.slice(1); };
+    return (ko ? "그래픽 " : "graphics ") + n(g.pick) + (g.pick === "auto" ? ko ? " (지금 " + n(g.now) + ")" : ", " + n(g.now) + " in use" : "") + (g.least !== g.now ? ko ? ", 가장 가벼울 때 " + n(g.least) : ", " + n(g.least) + " at its lightest" : "");
+  }
+  function device(ko){
     var u = navigator.userAgent, m, os = (m = /Android ([\d.]+)(?:; ([^;)]+))?/.exec(u)) ? m[2] === "K" ? "Android" + (hint && hint.platformVersion ? " " + parseInt(hint.platformVersion, 10) : "") + (hint && hint.model ? " (" + hint.model + ")" : "") : "Android " + m[1] + (m[2] ? " (" + m[2].replace(/ Build.*/, "") + ")" : "") :
       /iPhone|iPod/.test(u) ? "iPhone, iOS " + ((/OS (\d+[_\d]*)/.exec(u) || [])[1] || "").replace(/_/g, ".") : /iPad/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? "iPad" : /Windows/.test(u) ? "Windows" : /Mac OS X/.test(u) ? "Mac" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "?";
     var b = navigator.brave ? "Brave" : (m = /(Edg|OPR|SamsungBrowser|Firefox|FxiOS|CriOS|KAKAOTALK|Instagram|Chrome)[\/ ]([\d]+)?/.exec(u.replace(/Chrome(?=.*(?:Edg|OPR|SamsungBrowser)\/)/, ""))) ? ({ Edg: "Edge", OPR: "Opera", SamsungBrowser: "Samsung Internet", FxiOS: "Firefox", CriOS: "Chrome", KAKAOTALK: "KakaoTalk" }[m[1]] || m[1]) + (m[2] ? " " + m[2] : "") : (m = /Version\/([\d.]+).*Safari/.exec(u)) ? "Safari " + m[1] : "?";
     var app = false; try { app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){}
-    return (os + ", " + b + (app ? ", from the home screen" : "") + (document.documentElement.getAttribute("data-theme") === "dark" ? ", dark" : ", light")).slice(0, 200);
+    return (os + ", " + b + (app ? ", from the home screen" : "") + [graphics(ko), window.TPGL && TPGL.chip ? TPGL.chipName(TPGL.chip()) : ""].map(function(x){ return x && ", " + x; }).join("") + (document.documentElement.getAttribute("data-theme") === "dark" ? ", dark" : ", light")).slice(0, 200);
   }
   function screenSize(){ return innerWidth + "x" + innerHeight + " of " + screen.width + "x" + screen.height + " @" + (Math.round(devicePixelRatio * 100) / 100); }
 
@@ -103,7 +108,7 @@
   function form(){
     var d = draft(), mac = /Mac/.test(navigator.platform || ""), desk = false; try { desk = matchMedia("(hover: hover) and (pointer: fine)").matches; } catch(e){}
     var from = d.from === null ? RRG.username() || "" : d.from, page = d.page || (PAGES.indexOf(TPDesk.from()) >= 0 ? TPDesk.from() : "other");
-    var along = [raw("version", { v: TPDesk.ver }), device(), raw("screen"), raw("language")].concat(TPDesk.errors() ? [raw("errs")] : []).join(", ");
+    var along = [raw("version", { v: TPDesk.ver }), device(lang() === "ko"), raw("screen"), raw("language")].concat(TPDesk.errors() ? [raw("errs")] : []).join(", ");
     return '<form class="rp-form" id="rpForm" novalidate>' +
       '<div class="field"><label for="rpName">' + t("name") + '</label><input type="text" id="rpName" maxlength="' + MAX.name + '" autocomplete="off" placeholder="' + t("namePh") + '" value="' + escapeHTML(d.name) + '"' + desc("name") + ">" + err("name") + "</div>" +
       '<div class="field"><label for="rpText">' + t("text") + '</label><textarea id="rpText" maxlength="' + MAX.text + '" placeholder="' + t("textPh") + '"' + desc("text") + ">" + escapeHTML(d.text) + "</textarea>" + err("text") + "</div>" +

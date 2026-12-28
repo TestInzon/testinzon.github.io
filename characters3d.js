@@ -7,7 +7,7 @@
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { putOn, dyeOf, needs } from './characters3d-own.js?v=18';
-import { Coat, HAIR } from './characters3d-fur.js?v=5';
+import { Coat, HAIR } from './characters3d-fur.js?v=6';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */

@@ -27,8 +27,7 @@ function reckon(){
   s = T.fresh(); for (let i = 0; i < 40; i++) T.add(s, "home", 50 + i); check("only the longest stops are kept", s.stops.length === 5 && s.stops[0].ms === 89, JSON.stringify(s.stops));
   const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
   check("the browser and the computer by name", T.browser(ua) === "Chrome 159, Windows" && T.browser(ua + " Edg/159.0") === "Edge 159, Windows" && T.browser("Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1") === "Safari 26, iPhone or iPad", T.browser(ua));
-  const chips = { "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)": "Intel Iris Plus Graphics", "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)": "Apple M2", "ANGLE (Qualcomm, Adreno (TM) 830, OpenGL ES 3.2)": "Adreno 830", "Mali-G78": "Mali-G78" };
-  for (const k in chips) check("the chip by name", T.chip(k) === chips[k] && !T.soft(k), T.chip(k)); check("drawn without a chip", T.soft("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)") && T.soft("Microsoft Basic Render Driver"));
+  check("drawn without a chip", T.soft("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)") && T.soft("Microsoft Basic Render Driver"));
   const leaf = (o, p) => Object.keys(o).forEach(k => o[k].en ? check("Korean for " + p + k, /\S/.test(o[k].ko) && (o[k].en.match(/\{\w+\}/g) || []).sort().join() === (o[k].ko.match(/\{\w+\}/g) || []).sort().join()) : Array.isArray(o[k]) ? check("Korean name of " + k, o[k].length === 2) : leaf(o[k], p + k + ".")); leaf(W, "");
 }
 reckon();

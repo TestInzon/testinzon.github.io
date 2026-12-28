@@ -14,6 +14,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.643.0] — 2026-12-28 AEDT — Settings: Graphics, with Auto, High, Medium and Low, and bug reports say which was in use
+
+- **The owner:** "should we have a low, medium, high (default) graphics selection", then "make it automatically select and change depending on the device
+  they own", and "for the bug report that notes their devices specifications, note what graphics settings they were playing on".
+- **Settings, Appearance, Graphics:** Auto (for everybody at first), High, Medium, Low. A line below says what the choice means, and with Auto what it
+  comes to on this device just now. Kept on this device, not with the account: a laptop and a phone each have their own. English and Korean.
+- **High:** everything, as before. **Medium:** shorter fur, a little less sharp. **Low:** no fur, no soft backgrounds, 30 pictures a second, and nothing
+  is blurred behind panels and windows any more; they cover a little more instead, on every page.
+- **Auto** walks the small steps of v2.639.0 and starts where it stood last time. New: it also goes up again when the chip has had plenty to spare for ten
+  minutes (a laptop that has cooled down), and waits twice as long each time that turned out too much, so it doesn't go to and fro. Steps still wait for a cut.
+- **What was picked is held** in Impostor, the races, Stamp the Word's hall, the podium, My house, Home's garage and close-ups. Two things go on whatever is picked:
+  pictures instead of 3D where a device can't draw 3D, and leaving out pictures for a chip that hangs.
+- **Fair:** only looks change. The same people, places, names and times at every level, whoever plays which part.
+- **Bug reports** (Settings, Found a bug?) name the graphics in the line on the device: what was picked, what was in use, the lightest of that visit, and the
+  graphics chip if it fits. The form shows it before sending. No Firebase change. The smoothness check names it too.
+- **For whoever changes the 3D:** TPGL.gfx() {pick, now, step, least}, TPGL.setGfx(name), TPGL.held(): what was picked; no scene may then make itself lighter on its
+  own. html.gfx-low (motion.css) for what stands on a blur: a new see-through panel needs its fuller colour there.
+- **Check:** tests/check-v2-pace.js (Auto with pretend chips that warm up and cool down), tests/light.mjs (each level takes less than the one before), tests/smooth-check.mjs.
+  Revert point: the version before.
+- ⚠️ No real laptop or phone yet: whether Auto settles at the right level there only they can say.
+
 ## 🌏 [2.642.0] — 2026-12-28 AEDT — "What's that verse again?" says 2장을, not 2장를
 
 - In one's own list a missed chapter stood with the wrong Korean ending. Seen while playing a round of three on Test.

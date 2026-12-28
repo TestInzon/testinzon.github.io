@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.642.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.642.0';
-import { fit, model } from './models3d.js?v=2.642.0';
-import { makeRoad, bump } from './race-road.js?v=2.642.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.642.0';
-import { AIR, airOf } from './race-air.js?v=2.642.0';
+import { loadCharacter } from './characters3d.js?v=2.643.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.643.0';
+import { fit, model } from './models3d.js?v=2.643.0';
+import { makeRoad, bump } from './race-road.js?v=2.643.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.643.0';
+import { AIR, airOf } from './race-air.js?v=2.643.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1501,7 +1501,7 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > SLOW_MS && !ALWAYS) { if (rows.length !== real(rows).length) { plain = true; return; } if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
+    if (times[1] > (window.TPGL.held && window.TPGL.held() ? 160 : SLOW_MS) && !ALWAYS) { if (rows.length !== real(rows).length) { plain = true; return; } if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
     warmed = fieldSig(real(rows)); full = whole(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
   } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === lanesFor(rows)) document.dispatchEvent(new CustomEvent('race3d-line')); }
@@ -1524,6 +1524,7 @@ function loop(now) {
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
     if (crawl >= 2 && pixelRatio <= 1 && !plain && !ALWAYS && [...byId.values()].some(c => c.ghost)) { plain = true; slow = crawl = 0; if (shellNow && shellNow._args) rrgRacePaint(...shellNow._args); return; }   // the first to go is the one who isn't there
     if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
+    if (window.TPGL.held && window.TPGL.held()) slow = 0;
     if (slow >= 2 && SHADE.on && !ALWAYS) { noShade(); slow = 0; }
     else if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
   // nothing to draw once the shell is hidden: stop until the next paint

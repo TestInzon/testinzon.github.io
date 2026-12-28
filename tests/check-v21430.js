@@ -19,7 +19,7 @@ check("3D gives up in the middle of a round: the flat road takes over", drawn[3]
 const w = fn(r3, "warm");
 check("every heavy piece waits for a quiet moment and stops once somebody types", (w.match(/await rest\(\)/g) || []).length >= 5 && (w.match(/!free\(\)/g) || []).length >= 5);
 check("shaders and one whole drawing are done ahead", /compileAsync/.test(w) && /frustumCulled = false/.test(w));
-check("a device that draws too slowly keeps the flat road, before a round and during one", /> SLOW_MS && !ALWAYS/.test(w) && /crawl >= 2 && pixelRatio <= 1 && !ALWAYS\) \{ giveUp\(\)/.test(r3));
+check("a device that draws too slowly keeps the flat road, before a round and during one", /> \(window\.TPGL\.held && window\.TPGL\.held\(\) \? 160 : SLOW_MS\) && !ALWAYS/.test(w) && /crawl >= 2 && pixelRatio <= 1 && !ALWAYS\) \{ giveUp\(\)/.test(r3));
 const f = fn(rb, "rrgRaceWarm");
 check("never while typing, and not near the end of the count", /stage\.dataset\.stage !== "round"/.test(f) && /> 2500/.test(f));
 { const row = s => (s.match(/\{ id: p\.playerId[\s\S]*?\}\);/) || [""])[0], keys = ["id", "name", "avatarId", "me", "team"];

@@ -75,3 +75,13 @@ body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ transition:opacity .2
   :is(.lv3-botmenu, .lv3-pop, .player-menu, .row-menu, .leave-round-ask){ transform:none !important; }
   body:is(.game-page, .menu-drawer).sb-drawer-open .sidebar{ transition:none; }
 }
+
+/* Graphics at Low (v2.643.0; TPGL in app-common.js puts gfx-low on <html>, Origin does so itself): nothing behind a panel is blurred. A blur is worked out
+   anew for every picture that moves behind it, on a small chip that alone can take as long as the scene. What stood on the blur covers more instead,
+   so that words on it read as well as before: the pills, the strip behind them, and the veil behind a window. */
+html.gfx-low *, html.gfx-low *::before, html.gfx-low *::after{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.gfx-low:not([data-theme="dark"]) .tb-bell, html.gfx-low:not([data-theme="dark"]) .tb-chip, html.gfx-low:not([data-theme="dark"]) .tb-music, html.gfx-low:not([data-theme="dark"]) .tb-pill-left, html.gfx-low:not([data-theme="dark"]) .tb-session, html.gfx-low:not([data-theme="dark"]) .tb-friends{ background-color:rgba(255,255,255,.93) !important; }
+html.gfx-low[data-theme="dark"] .tb-bell, html.gfx-low[data-theme="dark"] .tb-chip, html.gfx-low[data-theme="dark"] .tb-music, html.gfx-low[data-theme="dark"] .tb-pill-left, html.gfx-low[data-theme="dark"] .tb-session, html.gfx-low[data-theme="dark"] .tb-friends{ background-color:rgba(13,20,27,.91) !important; }
+html.gfx-low:not([data-theme="dark"]) .topbar::before{ background:rgba(246,249,253,.86); }
+html.gfx-low[data-theme="dark"] .topbar::before{ background:rgba(13,20,27,.8); }
+html.gfx-low .tc-backdrop, html.gfx-low .peek-overlay, html.gfx-low .rv-sheet, html.gfx-low .cp-sheet, html.gfx-low .hb-sheet{ background:rgba(13,20,27,.52); box-shadow:0 160px 0 rgba(13,20,27,.52); }

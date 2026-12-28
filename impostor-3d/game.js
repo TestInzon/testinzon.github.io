@@ -22,8 +22,10 @@ const now = () => (impNowMs() - base) / 1000; let base = 0;
 /* ---------- strength ---------- */
 const FULL = 2, LIGHT = 1, STILLS = 0, OFF = -1, KEY = 'tp_imp3d';
 const forced = { full: FULL, light: LIGHT, stills: STILLS, off: OFF }[q.get('film')];
+const held = () => !!(window.TPGL.held && window.TPGL.held()); let byChip = false;
 function firstLevel() {
   if (forced !== undefined) return forced;
+  if (window.TPGL.eased && window.TPGL.can(true)) { if (held()) return FULL; if (window.TPGL.eased() >= 5) return LIGHT; }   // what was picked in Settings, or what this device settled at (TPGL)
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Date.now() - s.at < 14 * 864e5) return s.level; } catch (e) {}
   if (window.TPGL.can(true)) return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency || 8) <= 2 ? LIGHT : FULL;
   return window.TPGL.can() ? STILLS : OFF;
@@ -183,9 +185,9 @@ function tick(ts) {
   const gap = inFull ? 10 : 26; if (ts - lastDraw < gap) return;   // 60 a second in full, 30 in the window; a little under, so that a screen of 75 or 90 doesn't miss every second one
   if (window.TPGL.awake && !window.TPGL.awake(keep, inFull ? 17 : 33)) { behind = performance.now(); return; } // the chip is behind, or hangs: nothing more for it until it answers
   if (due) { due = false; size(); }
-  if (level === FULL && forced === undefined && window.TPGL.eased && window.TPGL.eased() >= 5) { step(LIGHT, 'the chip'); if (want) wish(want, 0); }
+  if (forced === undefined && window.TPGL.eased) { const e = window.TPGL.eased(); if (level === FULL && e >= 5) { level = LIGHT; byChip = true; if (want) wish(want, 0); } else if (byChip && level === LIGHT && e < 5) { level = FULL; byChip = false; if (want) wish(want, 0); } }
   // does the device keep up? judged over 2.5 seconds, after a second to settle
-  if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (F.lens && !F.lens.off && fps < 24 && forced === undefined) { F.lens.off = true; slow = 0; return; } /* the soft background is the first thing a slow device gives up */ if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
+  if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still() && !held()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (F.lens && !F.lens.off && fps < 24 && forced === undefined) { F.lens.off = true; slow = 0; return; } /* the soft background is the first thing a slow device gives up */ if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
   lastDraw = ts; draw(ts);
 }
 function draw(ts, first) {

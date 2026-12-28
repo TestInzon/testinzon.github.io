@@ -281,8 +281,9 @@ function pace(S, at){
   if (S.frames < 14) return;
   var avg = S.slow / S.frames; S.frames = 0; S.slow = 0; S.fps = Math.round(1000 / avg);
   if (Podium3D.keep) return;
-  if (avg > 48 && !S.lighter){ S.lighter = 1; S.scene.lighter(); }
-  else if (avg > 60 && S.lighter === 1){ S.lighter = 2; S.scene.lighter(); }
+  var held = window.TPGL && TPGL.held && TPGL.held(); if (held && avg > 170) S.lighter = 2;      // what was picked in Settings is kept, but nobody waits for a slide show
+  if (avg > 48 && !S.lighter && !held){ S.lighter = 1; S.scene.lighter(); }
+  else if (avg > 60 && S.lighter === 1 && !held){ S.lighter = 2; S.scene.lighter(); }
   else if (avg > 170 && S.lighter){ if (S.o.side) { S.weak = true; skip(); } else if (time(S) < S.first - 300) flat(S); else S.weak = true; }   // Impostor: straight to everybody together
 }
 function skip(){

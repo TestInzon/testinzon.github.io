@@ -43,7 +43,7 @@ function ssSet(key, value){
    may throw a place away (tests/check-v2-frozen.js). */
 window.TPGL = (function(){
   const kept = {}, marks = new WeakMap();
-  let can = null, strict = null, front = null;
+  let can = null, strict = null, front = null, said = null;
   /* How much a device's chip can do is found out by the site itself, with no setting (v2.639.0; the owner's friend's laptop, 28 Dec 2026: a chip that is part of the
      processor). While a scene runs, every sixth picture is timed on the chip itself. Pictures that come late AND keep the chip busy for more than half of their time
      make the scenes one step lighter, for all of them and for two weeks. What costs most for what it shows goes first:
@@ -52,19 +52,39 @@ window.TPGL = (function(){
      It asks nothing but the clock, so it is the same whoever plays which part. A step is taken where the film cuts (cut()), or else after some seconds; fur and
      softness fade. A device that keeps up is never touched. ?ease=2 in the address: that step, to look at it. tests/check-v2-pace.js */
   const MOST = 5, DOTS = [1, 1, .88, .88, .74, .74], loads = new WeakMap(), sized = new Map();
-  let ease = 0, next = 0, nextAt = 0, watching = true;
-  try { const l = new URLSearchParams(location.search), f = l.get("ease"), s = JSON.parse(localStorage.getItem("tp_ease") || "null"); if (f !== null){ ease = Math.min(MOST, Math.max(0, +f || 0)); watching = false; } else { if (l.get("film") || l.get("3d")) watching = false; else if (s && Date.now() - s.at < 14 * 864e5 && s.n > 0) ease = Math.min(MOST, s.n | 0); } next = ease; } catch(e){}
-  function worse(){ if (next !== ease || ease >= MOST) return; next = ease + 1; nextAt = performance.now() + 5000; try { localStorage.setItem("tp_ease", JSON.stringify({ n: next, at: Date.now() })); } catch(e){} }
-  function apply(){ ease = next; nextAt = 0; sized.forEach(function(s, r){ if (!lost(r) && r.domElement.isConnected) resize(r, s); else sized.delete(r); }); }
+  /* The owner, 28 Dec 2026: "should we have a low, medium, high (default) graphics selection", then "make it automatically select and change depending on the
+     device they own" (v2.643.0). tp_gfx: what was picked in Settings, for this device and not for the account: high, medium, low, or nothing: Auto, which
+     walks the five steps itself. It begins where it stood last time. It goes back up when the chip has had plenty to spare for a while (a laptop that has
+     cooled down): only if the richer step, by what it cost here before, would take less than half of a picture's time, ten minutes after the last change at the
+     earliest, and twice as long each time that turned out too much, so it never goes to and fro. What was picked is held, whatever the clock says. */
+  const PICK = { high: 0, medium: 2, low: 4 }, name = function(n){ return n >= 4 ? "low" : n ? "medium" : "high"; };
+  let ease = 0, next = 0, nextAt = 0, watching = true, pick = "auto", fixed = false, forced = false, own = { n: 0, at: 0, r: {}, hold: 6e5, up: 0 }, most = 0;
+  function remember(){ try { localStorage.setItem("tp_ease", JSON.stringify(own)); } catch(e){} }
+  function shown(){ if (ease > most) try { sessionStorage.setItem("tp_ease_most", most = ease); } catch(e){} try { document.documentElement.classList.toggle("gfx-low", ease >= 4); document.dispatchEvent(new Event("tp-gfx")); } catch(e){} }      // app.css: no blur behind the panels
+  function learned(){      // what this device settled at, and what was picked
+    try { const g = localStorage.getItem("tp_gfx"); pick = g in PICK ? g : "auto"; } catch(e){ pick = "auto"; }
+    try { const s = JSON.parse(localStorage.getItem("tp_ease") || "null"); if (s && s.n >= 0) own = { n: Math.min(MOST, s.n | 0), at: s.at || 0, r: s.r || {}, hold: Math.max(6e5, s.hold || 0), up: s.up || 0 }; else own = { n: 0, at: 0, r: {}, hold: 6e5, up: 0 }; } catch(e){}
+    if (own.n && Date.now() - own.at > 14 * 864e5){ own.n--; own.at = Date.now(); own.hold = 6e5; }      // two weeks: one step up, to see
+  }
+  function settle(){ if (fixed) return; watching = pick === "auto"; next = watching ? own.n : PICK[pick]; if (next !== ease) apply(); }
+  try {
+    const l = new URLSearchParams(location.search), f = l.get("ease"); learned(); try { most = +sessionStorage.getItem("tp_ease_most") || 0; } catch(e){}
+    forced = f !== null; if (f !== null || l.get("film") || l.get("3d")){ fixed = true; watching = false; ease = Math.min(MOST, Math.max(0, +f || 0)); } else { watching = pick === "auto"; ease = watching ? own.n : PICK[pick]; } next = ease; shown();
+    window.addEventListener("storage", function(e){ if (e.key === "tp_gfx" || e.key === null){ learned(); settle(); } });      // picked in Settings while another page stands open
+  } catch(e){}
+  function step(n){ if (next !== ease || n < 0 || n > MOST) return; next = n; nextAt = performance.now() + 5000; own.n = n; own.at = Date.now(); remember(); }
+  function worse(L){ if (next !== ease || ease >= MOST) return; if (own.up && Date.now() - own.up < 18e5) own.hold = Math.min(144e5, own.hold * 2); L.was = { e: ease, ms: L.is }; step(ease + 1); }
+  function better(L){ own.up = Date.now(); L.good = 0; step(ease - 1); }
+  function apply(){ ease = next; nextAt = 0; shown(); sized.forEach(function(s, r){ if (!lost(r) && r.domElement.isConnected) resize(r, s); else sized.delete(r); }); }
   function resize(r, s){
     const c = r.domElement, px = s[2] * DOTS[ease], k = [s[0], s[1], px].join();
     if (c.dataset.size === k && c.width === Math.floor(s[0] * px)) return;
     c.dataset.size = k; r.setDrawingBufferSize(s[0], s[1], px);
   }
   /* aim: how many milliseconds a picture of this scene may take */
-  function load(r, gl, aim, now){
+  function load(r, gl, aim, now, full){
     let L = loads.get(r); if (!L) loads.set(r, L = { n: 0, ms: [], gaps: [], last: 0, from: now, on: null, ext: gl.getExtension && gl.getExtension("EXT_disjoint_timer_query_webgl2") });
-    const gap = now - L.last; L.last = now; if (gap > 400 || L.ease !== ease || L.aim !== aim){ L.from = now; L.ms = []; L.gaps = []; L.ease = ease; L.aim = aim; }
+    const gap = now - L.last; L.last = now; if (gap > 400 || L.ease !== ease || L.aim !== aim){ L.from = now; L.ms = []; L.gaps = []; L.good = 0; L.ease = ease; L.aim = aim; } L.full = full;
     if (L.on && L.on.q && L.on.done && gl.getQueryParameter(L.on.q, gl.QUERY_RESULT_AVAILABLE)){ if (!gl.getParameter(L.ext.GPU_DISJOINT_EXT)) told(L, gl.getQueryParameter(L.on.q, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(L.on.q); L.on = null; }
     if (now - L.from < 1500) return;      // the first pictures fetch things
     L.gaps.push(gap); if (L.gaps.length > 60) L.gaps.shift();
@@ -75,7 +95,9 @@ window.TPGL = (function(){
   function told(L, ms){
     L.ms.push(ms); if (L.ms.length > 7) L.ms.shift(); L.is = L.ms.slice().sort(function(a, b){ return a - b; })[L.ms.length >> 1];
     if (L.ms.length < 7 || L.gaps.length < 40) return; const late = L.gaps.filter(function(g){ return g > L.aim * 1.4; }).length / L.gaps.length;
-    if (late > .25 && L.is > L.aim * .55){ L.ms = []; L.gaps = []; worse(); }
+    if (L.was && L.was.e === ease - 1){ own.r[ease] = Math.max(1, Math.round(100 * L.was.ms / L.is) / 100); L.was = null; remember(); }      // how much dearer the step before was, here
+    if (late > .25 && L.is > L.aim * .55){ L.ms = []; L.gaps = []; worse(L); return; }
+    if (!ease || late > .05 || Date.now() - own.at < own.hold || L.is * (own.r[ease] || 1.6) > (ease - 1 >= 3 ? Math.max(33, L.full) : L.full) * .45){ L.good = 0; return; } if (++L.good > 20) better(L);
   }
   // the pictures on its surfaces, unpacked away from the page: a promise for each
   function unpack(maps){
@@ -120,18 +142,23 @@ window.TPGL = (function(){
     // aim: how long a picture of this scene may take, in ms (17, or 33 where it asks for 30 a second)
     awake: function(r, aim){
       if (front && r !== front) return false;
-      aim = aim || 17; if (next !== ease && performance.now() > nextAt) apply();
+      aim = aim || 17; const full = aim; if (next !== ease && performance.now() > nextAt) apply();
       const half = ease >= 3 && aim < 30; if (half){ const L = loads.get(r), t = performance.now(); if (L && t - L.last < 26) return false; aim = 33; }
       try {
         const gl = r.getContext(), m = marks.get(r); if (!gl.fenceSync || gl.isContextLost()) return true;
         if (m && gl.getSyncParameter(m.s, gl.SYNC_STATUS) !== gl.SIGNALED) return performance.now() - m.at < 250;
         if (m) gl.deleteSync(m.s);
         marks.set(r, { s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), at: performance.now() }); gl.flush();
-        if (watching) load(r, gl, aim, performance.now()); else if (half) loads.set(r, { last: performance.now() });
+        if (watching) load(r, gl, aim, performance.now(), full); else if (half) loads.set(r, { last: performance.now() });
       } catch(e){}
       return true;
     },
     eased: function(){ return ease; },
+    // picked in Settings: then no scene makes itself lighter on its own. What saves a page from a chip that hangs goes on all the same
+    held: function(){ return forced || pick !== "auto" && !fixed; },
+    // pick: auto, high, medium, low; now: what that comes to at this moment; least: the lightest of this visit
+    gfx: function(){ return { pick: pick, now: name(ease), step: ease, least: name(Math.max(most, ease)) }; },
+    setGfx: function(g){ try { if (g in PICK) localStorage.setItem("tp_gfx", g); else localStorage.removeItem("tp_gfx"); } catch(e){} learned(); pick = g in PICK ? g : "auto"; settle(); shown(); },
     cut: function(){ if (next !== ease) apply(); },      // the film cuts to another view: the moment for a step nobody sees
     dots: function(){ return DOTS[ease]; },      // for a scene that sets its size itself
     took: function(r){ const L = loads.get(r); return L && L.is || 0; },      // ms the chip needs for a picture of this scene, 0: not known
@@ -180,9 +207,11 @@ window.TPGL = (function(){
       sized.set(r, [w, h, px]); resize(r, sized.get(r));
     },
     // the graphics chip, as the browser calls it; "" where it doesn't say
-    chip: function(){
-      try { let gl = null; for (const k in kept) if (!lost(kept[k].r)) gl = kept[k].r.getContext(); if (!gl) gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return ""; const i = gl.getExtension("WEBGL_debug_renderer_info"); return String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ""); } catch(e){ return ""; }
+    chip: function(){ if (said === null) said = asked(); return said;
+      function asked(){ try { let gl = null; for (const k in kept) if (!lost(kept[k].r)) gl = kept[k].r.getContext(); if (!gl) gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return ""; const i = gl.getExtension("WEBGL_debug_renderer_info"); return String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ""); } catch(e){ return ""; } }
     },
+    // the same in the words of whoever sells it: "Intel Iris Plus Graphics"
+    chipName: function(n){ const m = /^ANGLE \([^,]*, (.*?)(?:, [^,]*)?\)$/.exec(n = String(n || "")); return (m ? m[1] : n).replace(/\((?:R|TM)\)/gi, "").replace(/\(0x[0-9a-f]+\)/gi, "").replace(/ANGLE Metal Renderer: |\b(?:Direct3D|OpenGL|Vulkan).*$|\b[vp]s_\d.*$/g, "").replace(/\s+/g, " ").trim().slice(0, 60); },
     // can this device draw 3D? asked once a page; strict: with a chip of its own, not by the processor
     can: function(own){
       if (own){ if (strict === null && (strict = probe({ failIfMajorPerformanceCaveat: true }))) can = true; return strict; }
@@ -3433,6 +3462,17 @@ const RRG_STRINGS = {
   "theme.light":     { en: "Light", ko: "라이트" },
   "theme.dark":      { en: "Dark", ko: "다크" },
   "theme.auto":      { en: "Auto", ko: "자동" },
+  "gfx.label":       { en: "Graphics", ko: "그래픽" },
+  "gfx.note":        { en: "Graphics: how much detail the 3D shows. Kept on this device, not with your account.", ko: "그래픽: 3D를 얼마나 자세히 보여줄지 정해요. 계정이 아니라 이 기기에만 저장돼요." },
+  "gfx.auto":        { en: "Auto", ko: "자동" },
+  "gfx.high":        { en: "High", ko: "높음" },
+  "gfx.medium":      { en: "Medium", ko: "보통" },
+  "gfx.low":         { en: "Low", ko: "낮음" },
+  "gfx.autoIs":      { en: "Auto picks what this device can keep smooth. Right now: {name}.", ko: "자동은 이 기기가 부드럽게 보여줄 수 있는 만큼 골라요. 지금은 {name}이에요." },
+  "gfx.highIs":      { en: "Everything: thick fur, soft backgrounds, every detail.", ko: "모두 보여줘요. 폭신한 털, 부드러운 배경, 세밀한 표현까지요." },
+  "gfx.mediumIs":    { en: "Shorter fur and a little less sharp. Backgrounds stay soft.", ko: "털이 조금 짧아지고 살짝 덜 선명해요. 부드러운 배경은 그대로예요." },
+  "gfx.lowIs":       { en: "No fur, no soft backgrounds, 30 pictures a second. Easiest on this device.", ko: "털과 부드러운 배경 없이 1초에 30장으로 보여줘요. 기기가 가장 편해요." },
+  "gfx.none":        { en: "This device doesn't draw the 3D itself, so still pictures stand in for it.", ko: "이 기기에서는 3D가 돌아가지 않아서 그림으로 보여줘요." },
   "theme.section":   { en: "Theme", ko: "테마" },
   "lang.heldNote":    { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." },
   "lang.label":      { en: "Language", ko: "언어" },

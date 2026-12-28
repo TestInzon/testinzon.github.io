@@ -96,7 +96,7 @@ export function stage(H) {
   const feet = spot(.74, .5), under = spot(1.75, .6); feet.position.y = .063; under.position.y = -.026; step.add(feet, under);
   function deep(dt) {      // once a frame, when the camera stands
     if (!focus) return; const d = C.position.distanceTo(aim); haze.near = d + focus.behind; haze.far = haze.near + 26; haze.color.copy(S.background).lerp(dark.set('#d9b88a').multiplyScalar(.55), .5);
-    if (glass && !glass.off && dt) { seen++; if (seen > 6) slow = slow * .85 + (dt > .045 ? .15 : 0); if (slow > .6) glass.off = true; }      // over 45 ms a picture, again and again
+    if (glass && !glass.off && dt && !(window.TPGL.held && window.TPGL.held())) { seen++; if (seen > 6) slow = slow * .85 + (dt > .045 ? .15 : 0); if (slow > .6) glass.off = true; }      // over 45 ms a picture, again and again
   }
   const through = (s, c) => glass.draw(s, c, focus && { from: 0, to: C.position.distanceTo(aim) + focus.behind, open: focus.open });
   const eye = V(0, 0, 0), aim = V(0, 0, 0);

@@ -15,7 +15,7 @@ let fine = true; // edges as soft as the rest, where the picture is drawn with s
 const eased = () => { const T = globalThis.TPGL; return T && T.eased ? T.eased() : 0; };
 let gone = eased() >= 4 ? 1 : 0, goneAt = 0;   // 1: no fur
 const layers = () => {
-  const e = eased(), now = performance.now(), dt = Math.min(.1, (now - goneAt) / 1000); if (dt > .004) { goneAt = now; gone = e >= 4 ? Math.min(1, gone + dt * .8) : 0; }
+  const e = eased(), now = performance.now(), dt = Math.min(.1, (now - goneAt) / 1000); if (dt > .004) { goneAt = now; gone = e >= 4 ? Math.min(1, gone + dt * .8) : Math.max(0, gone - dt * .8); }
   if (gone >= 1) return 0; let n = 0; for (const c of coats) if (c.C.root.parent) n++; const l = n <= 2 ? 12 : n <= 5 ? 8 : 5; return e ? Math.max(3, l - Math.min(2, e) * 3) : l;
 };
 

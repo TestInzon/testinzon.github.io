@@ -10,7 +10,7 @@
    Turned away, it comes round again by itself after a little while, and it looks at whoever looks at it.
    Nothing here knows about accounts, shells or rooms. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { loadCharacter } from './characters3d.js?v=2.642.0';
+import { loadCharacter } from './characters3d.js?v=2.643.0';
 
 export const FACE = .7;
 const FOV = 22, TAN = Math.tan(FOV * Math.PI / 360), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -86,7 +86,7 @@ export async function open(stage, o = {}) {
   function loop(t) {
     raf = 0; if (dead || !on || !who) return; raf = requestAnimationFrame(loop); const gone = t - last; if (document.hidden || gone < (busy() ? 7 : 30) || !seen && !loop.first || !GL.awake(R, busy() ? 17 : 33)) return;
     last = t; loop.first = false; if (o.only && GL.only) GL.only(R); draw(Math.min(.05, gone / 1000 || .016));
-    if (gone < 400 && ++n > 15) { slow = slow * .93 + gone * .07; if (n > 50 && slow > 48) { n = slow = 0; if (dots < 2) { dots++; fit.now = true; fit(); } else if (slow > 90 || ++still > 1) { if (o.tired) o.tired(); } } }
+    if (gone < 400 && ++n > 15) { slow = slow * .93 + gone * .07; if (n > 50 && slow > 48) { n = slow = 0; if (dots < 2 && !(GL.held && GL.held())) { dots++; fit.now = true; fit(); } else if (slow > 90 || ++still > 1) { if (o.tired) o.tired(); } } }
   }
   const go = () => { if (!raf && !dead && on && who) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   const eyes = window.IntersectionObserver ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : (seen = true, null); if (eyes) eyes.observe(stage);

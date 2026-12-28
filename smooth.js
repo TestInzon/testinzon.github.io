@@ -20,7 +20,7 @@
     heat: { en: "Every quarter of the time", ko: "시간을 넷으로 나누면" }, moves: { en: "Slowest page changes", ko: "가장 느린 페이지 이동" }, stops: { en: "Longest stops", ko: "가장 길게 멈춘 순간" }, none: { en: "None", ko: "없음" },
     pages: { en: "Page by page", ko: "페이지별" }, d3: { en: "3D", ko: "3D" }, tap: { en: "Slowest answer to a tap", ko: "가장 느린 탭 반응" }, dev: { en: "This device", ko: "이 기기" },
     per: { en: "{n}/s", ko: "{n}장/초" }, drew: { en: "{n}/s, {c} parts, {t} triangles, {s}", ko: "{n}장/초, 조각 {c}개, 삼각형 {t}개, {s}" },
-    chip: { en: "{n} ms on the chip", ko: "칩에서 {n} ms" }, easy: { en: "made lighter, step {n} of 5", ko: "가볍게 함, 5단계 중 {n}단계" },
+    chip: { en: "{n} ms on the chip", ko: "칩에서 {n} ms" }, gfx: { en: "graphics {a}", ko: "그래픽 {a}" }, gfxAuto: { en: "graphics Auto ({a} now)", ko: "그래픽 자동 (지금 {a})" }, high: { en: "High", ko: "높음" }, medium: { en: "Medium", ko: "보통" }, low: { en: "Low", ko: "낮음" },
     soft: { en: "This browser draws without the graphics chip, so 3D is slow here. Look for \"graphics acceleration\" or \"hardware acceleration\" in its settings and turn it on.", ko: "이 브라우저는 그래픽 칩 없이 그리고 있어서 3D가 느려요. 브라우저 설정에서 ‘그래픽 가속’이나 ‘하드웨어 가속’을 찾아 켜 보세요." },
     change: { en: "as the page changed", ko: "페이지가 바뀔 때" }, open: { en: "as the page opened", ko: "페이지가 열릴 때" }, scroll: { en: "while scrolling", ko: "스크롤할 때" }, touch: { en: "after a tap", ko: "탭한 뒤" }, still: { en: "while nothing was pressed", ko: "아무것도 안 누를 때" },
     draw: { en: "drawing", ko: "그리는 중" }, foot: { en: "Take a screenshot to show somebody how it runs here. Nothing about you is in it.", ko: "여기서 어떻게 돌아가는지 보여주려면 스크린샷을 찍으세요. 개인 정보는 들어 있지 않아요." },
@@ -48,9 +48,8 @@
     var b = [["Edge", /Edg\w*\/(\d+)/], ["Opera", /OPR\/(\d+)/], ["Samsung Internet", /SamsungBrowser\/(\d+)/], ["Firefox", /(?:Firefox|FxiOS)\/(\d+)/], ["Chrome", /(?:Chrome|CriOS)\/(\d+)/], ["Safari", /Version\/(\d+)[^]*Safari/]].reduce(function(a, x){ var m = !a && x[1].exec(ua); return m ? x[0] + " " + m[1] : a; }, "");
     var o = /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iPhone or iPad" : /Windows/.test(ua) ? "Windows" : /CrOS/.test(ua) ? "ChromeOS" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : ""; return [b, o].filter(Boolean).join(", ");
   }
-  function chip(n){ var m = /^ANGLE \([^,]*, (.*?)(?:, [^,]*)?\)$/.exec(n = String(n || "")); return (m ? m[1] : n).replace(/\((?:R|TM)\)/gi, "").replace(/\(0x[0-9a-f]+\)/gi, "").replace(/ANGLE Metal Renderer: |\b(?:Direct3D|OpenGL|Vulkan).*$|\b[vp]s_\d.*$/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
   function soft(n){ return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n || ""); }
-  root.TPSmoothWords = W; root.TPSmooth = { fresh: fresh, add: add, sum: sum, browser: browser, chip: chip, soft: soft, FULL: FULL };
+  root.TPSmoothWords = W; root.TPSmooth = { fresh: fresh, add: add, sum: sum, browser: browser, soft: soft, FULL: FULL };
   if (typeof document === "undefined" || root.__tpSmooth) return; root.__tpSmooth = 1;
 
   var d = document, perf = root.performance, raf = root.requestAnimationFrame.bind(root), page = (/([a-z-]+)(?:\.html)?$/.exec(root.location.pathname) || [0, "index"])[1];
@@ -128,7 +127,7 @@
       try {
         if (!r.__smooth){ r.__smooth = 1; var draw = r.render; r.render = function(){ var x = draw.apply(r, arguments); three.c += r.info.render.calls; three.t += r.info.render.triangles; return x; }; }
         var o = s.d3[page] = s.d3[page] || { n: 0, ms: 0, c: 0, t: 0, s: "" }, now = perf.now(), gap = now - (three.at || 0);
-        if (gap < 1000){ o.n++; o.ms += gap; } three.at = now; if (three.c){ o.c = Math.max(o.c, three.c); o.t = Math.max(o.t, three.t); } three.c = three.t = 0; o.m = root.TPGL.took ? Math.round(root.TPGL.took(r)) || o.m || 0 : 0; o.e = root.TPGL.eased ? root.TPGL.eased() : 0; o.s = r.domElement.width + "x" + r.domElement.height;
+        if (gap < 1000){ o.n++; o.ms += gap; } three.at = now; if (three.c){ o.c = Math.max(o.c, three.c); o.t = Math.max(o.t, three.t); } three.c = three.t = 0; o.m = root.TPGL.took ? Math.round(root.TPGL.took(r)) || o.m || 0 : 0; o.e = root.TPGL.gfx ? root.TPGL.gfx().now : ""; o.s = r.domElement.width + "x" + r.domElement.height;
       } catch(e){}
       return yes;
     };
@@ -136,7 +135,7 @@
   var lit = false, was = false;
   function look(){      // as often as the page makes a picture, while a check is on. Nobody opened the result for ten minutes: the pill goes, Settings keeps the result
     var s = got(); if (s && s.end > 1 && abs() - s.end > 600000){ R.end(); s = null; } if (!s){ lit = false; if (pill) pill.remove(); return; } hook(); show(s);
-    if (s.end > 1 && s.dev && s.gpu === undefined && root.TPGL && root.TPGL.chip){ s.gpu = root.TPGL.chip(); s.soft = soft(s.gpu); if (s.gpu) s.dev += ", " + chip(s.gpu); write(LAST, localStorage, s); }      // which graphics chip: asked once the minute is over, it takes a moment
+    if (s.end > 1 && s.dev && s.gpu === undefined && root.TPGL && root.TPGL.chip){ s.gpu = root.TPGL.chip(); s.soft = soft(s.gpu); if (s.gpu) s.dev += ", " + root.TPGL.chipName(s.gpu); s.gfx = root.TPGL.gfx ? root.TPGL.gfx() : null; write(LAST, localStorage, s); }      // which graphics chip: asked once the minute is over, it takes a moment
     if (was !== !!s.left){ was = !!s.left; panel(); } raf(look);
   }
   function watch(){ if (!lit){ lit = true; said = ""; raf(look); } }
@@ -175,8 +174,8 @@
       row(t("heat"), r.q.filter(Boolean).join(" · ")) + "</div><div>" +
       "<h3>" + esc(t("stops")) + "</h3>" + (x.stops.map(function(p){ return row(named(p.p) + ", " + t(p.w || "still"), p.ms + " ms", p.by === "~" ? t("draw") : p.by); }).join("") || none) +
       "<h3>" + esc(t("tap")) + "</h3>" + (x.taps.map(function(p){ return row(named(p.p), p.ms + " ms", p.by); }).join("") || none) +
-      (Object.keys(x.d3).length ? "<h3>" + esc(t("d3")) + "</h3>" + Object.keys(x.d3).map(function(p){ var o = x.d3[p]; return row(named(p), "", t("drew", { n: o.ms ? Math.round(1000 * o.n / o.ms) : 0, c: o.c, t: big(o.t), s: o.s }) + (o.m ? ", " + t("chip", { n: o.m }) : "") + (o.e ? ", " + t("easy", { n: o.e }) : "")); }).join("") : "") +
-      "<h3>" + esc(t("dev")) + "</h3><p>" + esc(x.dev || "") + "</p>" + (x.soft ? "<p>" + esc(t("soft")) + "</p>" : "") + '</div></div><p class="ts-foot">' + esc(t("foot")) + '</p><div class="ts-btns"><button type="button" data-sm="close">' + esc(t("close")) + '</button><button type="button" data-sm="again">' + esc(t("again")) + "</button></div></div>";
+      (Object.keys(x.d3).length ? "<h3>" + esc(t("d3")) + "</h3>" + Object.keys(x.d3).map(function(p){ var o = x.d3[p]; return row(named(p), "", t("drew", { n: o.ms ? Math.round(1000 * o.n / o.ms) : 0, c: o.c, t: big(o.t), s: o.s }) + (o.m ? ", " + t("chip", { n: o.m }) : "") + (o.e ? ", " + t("gfx", { a: t(o.e) }) : "")); }).join("") : "") +
+      "<h3>" + esc(t("dev")) + "</h3><p>" + esc((x.dev || "") + (x.gfx ? ", " + t(x.gfx.pick === "auto" ? "gfxAuto" : "gfx", { a: t(x.gfx.now) }) : "")) + "</p>" + (x.soft ? "<p>" + esc(t("soft")) + "</p>" : "") + '</div></div><p class="ts-foot">' + esc(t("foot")) + '</p><div class="ts-btns"><button type="button" data-sm="close">' + esc(t("close")) + '</button><button type="button" data-sm="again">' + esc(t("again")) + "</button></div></div>";
     function shut(){ e.remove(); d.removeEventListener("keydown", esc2, true); var s = got(); if (s && !s.left){ R.end(); if (pill) pill.remove(); } panel(); try { if (back && back.isConnected) back.focus(); } catch(x){} }
     function esc2(k){ if (k.key === "Escape"){ k.stopPropagation(); shut(); } }
     e.addEventListener("click", function(k){ var b = k.target.closest && k.target.closest("[data-sm]"); if (!b) return; shut(); if (b.getAttribute("data-sm") === "again") begin(); }); d.addEventListener("keydown", esc2, true);

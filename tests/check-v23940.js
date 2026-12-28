@@ -26,7 +26,7 @@ globalThis.fetch = async u => { if (miss) return { ok: false }; const b = fs.rea
     if (process.env.SHOW) console.log(k, kind, "gap", far.toFixed(3), "in", deep.toFixed(3), "arm", long.toFixed(2), "body", body.toFixed(3));
     check(`${k}, ${kind}: both hands touch it (${far.toFixed(3)})`, far < .045); check(`${k}, ${kind}: and stay out of it (${deep.toFixed(3)})`, deep > (B.fan1L ? -.03 : -.025)); check(`${k}, ${kind}: no arm grows by more than a sixth (${long.toFixed(2)})`, long < 1.17); check(`${k}, ${kind}: it stays clear of the body (${body.toFixed(3)})`, body > .012);
   }
-  check("in a race the body turns only as far as the arms allow", /const held = a => clamp\(a, -\.12, \.12\)/.test(src) && (src.match(/held\(/g) || []).length === 3 && /\.hold\(this\.helm\.holds\)/.test(src));
+  check("in a race the body turns only as far as the arms allow", /const held = a => clamp\(a, -\.12, \.12\)/.test(src) && (src.match(/(?<![.\w])held\(/g) || []).length === 3 && /\.hold\(this\.helm\.holds\)/.test(src));
   check("whoever gets off lets go", /who\.hold\(null\); S\.add/.test(read("house3d.js")));
   console.log((fail ? "FAILED" : "OK") + " check-v23940: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL  " + (e && e.stack || e)); process.exit(1); });
