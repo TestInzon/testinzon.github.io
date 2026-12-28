@@ -10,11 +10,15 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : (fail++, console.log("FAIL  " + n + (x === undefined ? "" : ": " + x))); };
 const W = read("assets/logo-wide-white.svg"), B = read("assets/logo-wide-blue.svg"), paths = s => [...s.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
 
+const bare = s => s.replace(/<defs>[\s\S]*?<\/defs>/, ""), stops = s => [...s.matchAll(/<stop offset="([\d.]+)" stop-color="#(\w{6})"/g)].map(m => [+m[1], parseInt(m[2].slice(0, 2), 16) * .2126 + parseInt(m[2].slice(2, 4), 16) * .7152 + parseInt(m[2].slice(4), 16) * .0722]);
 const dove = paths(read("tools/dove-solid.svg"));
 check("the 13 is the owner's dove, number for number", dove.length === 2 && paths(W)[0] === dove[0] && paths(W)[1] === dove[1]);
 check("five letters follow it", paths(W).length === 7, paths(W).length);
-check("the blue one has the same outline", W.replace("#FFFFFF", "#0064D1") === B && W !== B);
-check("one colour, nothing behind it", [W, B].every(s => (s.match(/fill="/g) || []).length === 1 && !/<rect|<image|<style|background/.test(s)));
+check("the blue one has the same outline", bare(W) === bare(B) && W !== B);
+// the owner, 28 Dec 2026: "should we add a slight overhead lighting?": one soft lamp above
+[["white", W], ["blue", B]].forEach(([n, s]) => { const l = stops(s); check("the " + n + " one is lightest at the top and only gets deeper on the way down", l.length > 3 && l[0][0] === 0 && l[l.length - 1][0] === 1 && l.every((x, i) => !i || (x[0] > l[i - 1][0] && x[1] < l[i - 1][1])), JSON.stringify(l)); });
+check("the light is slight: the foot of the white one is still a light colour", stops(W).pop()[1] > 195, stops(W).pop()[1]);
+check("one fill for all letters, nothing behind it", [W, B].every(s => (s.match(/fill="/g) || []).length === 1 && !/<rect|<image|<style|background/.test(s)));
 
 // how far the ink reaches, walked along every curve
 let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -44,4 +48,6 @@ check("its files are kept, the owner may want it back", ["assets/logo-full.png",
 const css = read("logo-shine.css");
 check("one of the two shows, by the look", /html:not\(\[data-theme="dark"\]\) \.logo-shine > img\.on-dark, html\[data-theme="dark"\] \.logo-shine > img\.on-light\{ display:none; \}/.test(css) && css.indexOf("img.on-dark") < css.indexOf("prefers-reduced-motion"));
 check("the light that crosses a white logo is blue", /html\[data-theme="dark"\] \.logo-shine, body:is\(\.grand, \.game-page\) \.logo-shine\{ --ray:rgba\(72,156,255/.test(css) && /var\(--ray\) 48%/.test(css));
+check("a small shade beneath, on every ground; a pool of light only where it can be seen", /\.logo-shine > img\{ filter:drop-shadow\(/.test(css) && !/(^|\n)\.logo-shine::before/.test(css) && /body:is\(\.grand, \.game-page\) \.logo-shine::before\{/.test(css));
+check("the pool stays inside a small phone (271 px of logo in 320)", /@media \(max-width:400px\)\{ [^}]*\.logo-shine::before\{ left:-6%; right:-6%; \}/.test(css));
 console.log(fail ? `check-v2-wide-logo: ${pass} passed, ${fail} FAILED` : `check-v2-wide-logo: all ${pass} passed`); process.exit(fail ? 1 : 0);

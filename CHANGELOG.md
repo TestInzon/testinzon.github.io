@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.624.0] — 2026-12-28 AEDT — A soft light from above on the big "13 Pages" logo
+
+- The owner: "for the 13 pages logo, should we add a slight overhead lighting?" The letters are lightest at the top and go softly over
+  to pale blue at the foot (on the light pages from a clear blue to a deeper one), with a small shade beneath. On blue and dark grounds a
+  faint pool of light lies on the wall behind.
+- The light was painted once in ElevenLabs and measured there; here it lies as a gradient on the logo's own shapes, so not a line of the
+  13 has changed and it stays sharp at every size. The two pictures weigh 0.2 KB more each.
+- On Home with and without the garage, Origin, the sign-in page and the page after an email, light and dark. The passing sky blue light
+  runs over it as before. The small dove at the top left and the app icons stay flat.
+- Check: tests/check-v2-wide-logo.js. No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.623.0] — 2026-12-28 AEDT — Impostor: bots no longer blame honest players for everyday words, and every word has a line that says what it is
 
 - **Found by our own check:** in Places in the Bible, hard bots blamed an honest player with a vague clue ("a great comfort", "what we hope for") in 46 of 100 rounds, twice as often as in other topics. Two of the new clues held "great" and "what", so such a clue seemed to point at the wrong place. The same had been true of the tabernacle for longer (36 of 100, "always").

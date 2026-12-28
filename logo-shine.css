@@ -19,6 +19,15 @@ html[data-theme="dark"] .logo-shine, body:is(.grand, .game-page) .logo-shine{ --
 html:not([data-theme="dark"]) .logo-shine > img.on-dark, html[data-theme="dark"] .logo-shine > img.on-light{ display:none; }
 .logo-shine{ position:relative; display:inline-block; line-height:0; isolation:isolate; }
 .logo-shine > img{ display:block; }
+/* One soft lamp above (the owner, 28 Dec 2026: "should we add a slight overhead lighting?"): the letters are lighter at the top and
+   deeper at the foot, which is in the two pictures themselves; here is the small shade beneath them, and on a blue or dark ground
+   the faint pool of light on the wall behind. On a light page such a pool can't be seen, so there is none. */
+.logo-shine > img{ filter:drop-shadow(0 1.5px 1.5px var(--shade)) drop-shadow(0 4px 5px var(--shade-2)); }
+.logo-shine{ --shade:rgba(8,40,96,.26); --shade-2:rgba(8,40,96,.16); }
+html[data-theme="dark"] .logo-shine, body:is(.grand, .game-page) .logo-shine{ --shade:rgba(0,14,48,.45); --shade-2:rgba(0,14,48,.3); }
+html[data-theme="dark"] .logo-shine::before, body:is(.grand, .game-page) .logo-shine::before{ content:""; position:absolute; z-index:-1; left:-16%; right:-16%; top:-75%; height:190%;
+  pointer-events:none; background:radial-gradient(closest-side, rgba(130,185,255,.24), transparent); }
+@media (max-width:400px){ html[data-theme="dark"] .logo-shine::before, body:is(.grand, .game-page) .logo-shine::before{ left:-6%; right:-6%; } }      /* never past the edge of a small phone, or the page could be pushed sideways */
 .logo-shine::after{
   content:""; position:absolute; inset:0; pointer-events:none;
   -webkit-mask:url(assets/logo-wide-white.svg) center / 100% 100% no-repeat;
