@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.734.0] — 2026-12-29 AEDT — The mill's flour is fine and warm, and stays off faces
+
+- **Before:** when the mill started, bright white blots of flour lay over eyes and noses and over the shutter in the roof.
+- **Now** a thin, cream coloured stream runs down the chute, with a light haze over the sacks. Nothing flies at the two players any more. They still cheer and laugh.
+- **For the code:** two-mill3d.js (`sackDust`, `haze`), two3d.js; tests/check-v2-two.js fails if flour starts anywhere but at the chute and the sacks.
+- **Also:** the places' files have a new number, so a browser that was here before fetches the river of 2.729.0 too.
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried.
+
 ## 🐛 [2.733.0] — 2026-12-29 AEDT — The village opens again
 
 - For a few minutes the village page did not open: two changes to it had been put together wrongly. It opens again, with the vehicles and with friends arriving side by side

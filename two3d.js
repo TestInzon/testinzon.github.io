@@ -4,13 +4,13 @@
    (two-mill3d.js) and knows nothing of people: it says where the two stand, where their hands go, and shows whatever is so far done.
      const D = await duo({ V, make, clock, calm, lite, sound(name, o), told(line), on: { stand(), left(), slip(id), hit(id), done(friend) } })
        V      the place (square-walk.js)          make(ctx) → a thing: { id, need, spots: [{ of(character) → { at: [x, z], lift }, q, lamp: [x, z] }, …], middle: [x, z],
-              hand(side) "L" or "R", hands(side, bar, turn) puts the bar where the hand of whoever stands at that side is, set({ t, dt, day, n, turn, at, u, slip }), view(tall, wide) → { eye, at }, length: seconds, dust: [from, to] }
+              hand(side) "L" or "R", hands(side, bar, turn) puts the bar where the hand of whoever stands at that side is, set({ t, dt, day, n, turn, at, u, slip }), view(tall, wide) → { eye, at }, length: seconds }
      D.take(side)  I walk to a handle; without a side to the nearer free one           D.leave()       D.press() → "hit", "slip" …     D.mine   my line or null
      D.told(id, line, at)   somebody else's                                          D.partner()  "", "helper" or their id            D.away(id)
      D.step(dt)    before the company's step       D.state   { ids, n, at, u }        D.end()
    "me" is mine, "~helper" my helper, "~helper:ID" somebody else's. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import './two-core.js?v=2.733.0';
+import './two-core.js?v=2.734.0';
 const C = window.TPTwoCore || globalThis.TPTwoCore, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export async function duo(o) {
   const V = o.V, G = V.G, M = V.map, T = await o.make({ THREE, sq: V.sq, map: M, calm: o.calm, lite: o.lite, sound: o.sound }); if (!T) return null; V.rebuilt();
@@ -57,7 +57,7 @@ export async function duo(o) {
       jolt = Math.max(0, jolt - dt * 2.2); const back = state.at ? smooth(T.length - 6, T.length - 1, state.u) : 0, to = Math.PI * state.n * (1 - back) + Math.sin(jolt * 9) * jolt * .3; turn += (to - turn) * (1 - Math.exp(-dt * (o.calm ? 20 : 6.5)));
       helpers(); for (const s of [0, 1]) { const p = G.people.get(state.ids[s]); if (p && (person(s) || p.act && p.act.two) && !(state.at && state.u > .7)) { if (!p.going && near(p, s, .5)) hold(p, s); } T.hands(s, arms[s], turn); arms[s].updateMatrixWorld(true); }
       if (state.at) { /* hands off, both cheer, and the flour flies */ const u = state.u; if (u > .7 && u < T.length - 1 && cheered < 1) { cheered = 1; for (const s of [0, 1]) free(G.people.get(state.ids[s])); } if (u > 1.7 && u < 6 && cheered < 2) { cheered = 2; for (const s of [0, 1]) { const p = G.people.get(state.ids[s]); if (p && !p.going) p.do('cheer', now); } } if (u > 4 && u < 7 && cheered < 3) { cheered = 3; for (const s of [0, 1]) { const p = G.people.get(state.ids[s]); if (p) p.w.express('laughing'); } if (o.on.done && mine) o.on.done(D.partner()); } if (u > 6 && mine) { mine = null; lines.delete('me'); say(); } }
-      T.set({ t, dt, day: V.time, n: state.n, turn, at: state.at, u: state.u, slip: jolt, stands: [0, 1].map(s => { const p = G.people.get(state.ids[s]); return p && p.lift ? { at: [p.x, p.z], lift: p.lift } : null; }), heads: state.at ? [0, 1].map(s => { const p = G.people.get(state.ids[s]); return p ? [p.x, p.y + p.tall, p.z] : null; }) : null });
+      T.set({ t, dt, day: V.time, n: state.n, turn, at: state.at, u: state.u, slip: jolt, stands: [0, 1].map(s => { const p = G.people.get(state.ids[s]); return p && p.lift ? { at: [p.x, p.z], lift: p.lift } : null; }) });
     },
     idle: 0, view() { const c = V.ground.flat; return T.view(c.fov, c.aspect, state.u); },
     end() { dead = true; mine = null; for (const [id, j] of jobs) { const h = V.aid && V.aid.all.get(id); if (h && h.job === j) h.work(null); } for (const p of G.people.values()) free(p); T.end(); }
