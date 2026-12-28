@@ -417,9 +417,14 @@
     if (TPArrange.on()) return TPArrange.html();
     if (tab === "shells") return '<div class="hs-roll"><div class="hs-day" data-shells-day></div><h2 class="hs-how">' + esc(t("howT")) + "</h2>" + T.howHTML() + "</div>";
     if (tab === "badges") return RRG.user ? '<div class="hs-roll"><div id="hsBadges"></div></div>' : '<p class="hs-line">' + esc(t("guestB")) + '</p><div class="hs-go"><button type="button" class="primary" data-hs="signin">' + RRG.label("panel.signin") + "</button></div>";
-    if (tab === "garage") return '<div class="tp-seg wide hs-part" role="tablist" aria-label="' + esc(t("garage")) + '">' + ["rides", "things"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === part) + '" class="' + (k === part ? "active" : "") + '" data-hs-part="' + k + '">' + esc(t(k)) + "</button>"; }).join("") + "</div>" + (furn() ? thingsHTML() : shopHTML());
+    if (tab === "garage") return '<div class="tp-seg wide hs-part" role="tablist" aria-label="' + esc(t("garage")) + '">' + ["rides", "things"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === part) + '" class="' + (k === part ? "active" : "") + '" data-hs-part="' + k + '">' + esc(t(k)) + "</button>"; }).join("") + "</div>" + (furn() ? thingsHTML() : shopHTML()) + homeHTML();
     return shopHTML();
   }
+  // the garage behind Home is switched on here, where their garage is, and in Settings (home-room.js; the owner, 28 Dec 2026: not on Home itself)
+  function homeHTML(){ return '<label class="switch-row hs-home"><span>' + esc(RRG.t("home.roomOn")) + '</span><input type="checkbox" data-hs-home></label>'; }
+  function homeOn(){ var c = document.querySelector("[data-hs-home]"); if (c) c.checked = rrgPrefGet("homeRoom", false) === true; }
+  document.addEventListener("change", function(e){ if (e.target.hasAttribute && e.target.hasAttribute("data-hs-home")) rrgPrefSet("homeRoom", e.target.checked); });
+  rrgWatchPref("homeRoom", function(x){ rrgPrefAdopt("homeRoom", x); homeOn(); });
   function goHTML(it, cost, label){      // what the button at the foot says for something not yet owned: enough shells, a guest, the second press
     var have = T.have(), h = "", go;
     if (have < cost){
@@ -474,7 +479,7 @@
     var cb = $("hsChange"), ct = RRG.ic("users") + "<span>" + esc(t("change")) + "</span>"; if (cb._h !== ct){ cb._h = ct; cb.innerHTML = ct; }
     var tabs = ["garage", "wardrobe", "badges", "shells"].map(function(k){ return '<button type="button" role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? "active" : "") + '" data-hs-tab="' + k + '">' + esc(t(k)) + "</button>"; }).join("");
     if ($("hsTabs")._h !== tabs){ $("hsTabs")._h = tabs; $("hsTabs").innerHTML = tabs; }
-    var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-arr-pick") || f.getAttribute("data-arr") || f.getAttribute("data-hs-place") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") : "";
+    var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-arr-pick") || f.getAttribute("data-arr") || f.getAttribute("data-hs-place") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") || (f.hasAttribute("data-hs-home") ? "home" : "") : "";
     if (painted !== html){
       var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : furn() ? area : "") ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part + area + TPArrange.on() ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part + area + TPArrange.on();
       painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
@@ -482,8 +487,9 @@
         var of_ = sh._tab + part + (c ? c.getAttribute("data-hs-pick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
         sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
       if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
-      if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"], [data-arr-pick="' + keep + '"], [data-arr="' + keep + '"]') || b.querySelector('[data-hs-place="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
+      if (keep === "home") b.querySelector("[data-hs-home]") && b.querySelector("[data-hs-home]").focus({ preventScroll: true }); else if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"], [data-arr-pick="' + keep + '"], [data-arr="' + keep + '"]') || b.querySelector('[data-hs-place="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }
+    homeOn();
     if (tab === "badges" && $("hsBadges")){ var a = RRG.achievementsHTML(RRG.achievements); if ($("hsBadges")._h !== a){ $("hsBadges")._h = a; $("hsBadges").innerHTML = a; if (RRG.enhanceAchievements) RRG.enhanceAchievements($("hsBadges")); } }
     show(); open(); music();
   }

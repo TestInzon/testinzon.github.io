@@ -17,7 +17,7 @@
 (function(root){
 "use strict";
 var HOLD_MS = 450, REST_MS = 700, SLIP = 10;
-var said = {}, card = null, on = null, wait = null, swallow = null, over = null, at = { x: -1, y: -1 }, tab = 0;
+var said = {}, card = null, on = null, wait = null, swallow = null, over = null, at = { x: -1, y: -1 }, tab = 0, down = 0;
 function text(b){ var n = b.getAttribute("data-hint"), v = ""; try { v = said[n] ? said[n]() : RRG.t(n); } catch(e){} return v && v !== n ? String(v) : ""; }   /* a page still opening has nothing to say yet */
 function playing(){ var s = document.getElementById("stageRoot"); return !!s && s.dataset.stage === "round"; }
 function of(e){ return e.target && e.target.closest ? e.target.closest("[data-hint]") : null; }
@@ -54,12 +54,12 @@ function paint(){
     var id = b._hint || (b._hint = "tpHint" + i + "-" + b.getAttribute("data-hint").replace(/\W/g, "")), s = document.getElementById(id), words = text(b);
     if (!s){ s = document.createElement("span"); s.id = id; box.appendChild(s); }
     if (s.textContent !== words) s.textContent = words;
-    if (words) b.setAttribute("aria-describedby", id); else b.removeAttribute("aria-describedby");
+    if (words && words !== b.getAttribute("aria-label")) b.setAttribute("aria-describedby", id); else b.removeAttribute("aria-describedby");
   });
   if (on){ var w = text(on); if (!w) close(); else if (card.textContent !== w) open(on); }
 }
 document.addEventListener("pointerdown", function(e){
-  var b = of(e); swallow = null; close(); over = b;
+  var b = of(e); swallow = null; close(); over = b; down = e.timeStamp;
   if (b && e.pointerType !== "mouse" && e.isPrimary !== false) soon(b, HOLD_MS, true, e.clientX, e.clientY);
 }, true);
 document.addEventListener("pointermove", function(e){
@@ -70,7 +70,8 @@ document.addEventListener("pointermove", function(e){
   over = b; if (on && on !== b || wait) close();
   if (b) soon(b, REST_MS, false);
 }, { passive: true });
-["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(e){ if (e.pointerType !== "mouse") drop(); }, true); });
+["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(e){ if (e.pointerType === "mouse") return; drop();
+  if (swallow && e.timeStamp - down < HOLD_MS){ swallow = null; close(); } }, true); });   /* a quick tap on a busy page: the clock ran on while the finger was long gone, so it is a tap and presses */
 document.addEventListener("pointerout", function(e){ if (e.pointerType === "mouse" && !e.relatedTarget){ over = null; close(); } });
 /* the press that ends a hold */
 document.addEventListener("click", function(e){ if (!swallow) return; var b = swallow; swallow = null; if (of(e) === b){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);

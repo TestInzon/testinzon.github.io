@@ -6,7 +6,9 @@
    Since v2.598.0 it is a choice, and away until somebody makes it (the owner, 27 Dec 2026: "make it toggleable to hide and show the garage in the
    homescreen. make without garage the default"). The choice belongs to the account and goes to every device; a guest's stays on the device. Without
    the garage nothing of it is fetched or drawn, and the page is laid out for the whole window (home.css, .home without .home-page).
-     TPHomeRoom.show(true|false)   as the switch does      TPHomeRoom.on()      where the two buttons stand without the garage: home.css, .home-keys */
+   Shown again in My house (house.js) or in Settings, no longer here (the owner, 28 Dec 2026: "hide "Show garage" button elsewhere other than home", "to make
+   the home page cleaner and less cluttery").
+     TPHomeRoom.show(true|false)   as the switches do      TPHomeRoom.on()      where the way to My house stands without the garage: home.css, .home-keys */
 (function(){
   "use strict";
   var v = document.getElementById("homeRoom"); if (!v || !window.TPShells) return;
@@ -28,11 +30,13 @@
     var f = free(), p = $("hrStill").style, d = $("hrDoor").style; p.objectPosition = TPGarage.middle($("hrStill"), (window.innerWidth - f.l - f.r) / Math.max(1, v.clientHeight - f.b)); p.left = f.l + "px"; p.width = window.innerWidth - f.l - f.r + "px"; p.height = v.clientHeight - (f.b > 150 ? f.b - 82 : 0) + "px";
     d.left = f.l + 12 + "px"; d.bottom = (f.b - 48) + "px"; place(f); if (H3){ H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); once(); } rest();
   }
-  // the eye beside the door, in one line with it
+  // one line: the door at the left; the eye and the switch, icons alone, at the right end, over the card's edge or up to the cards beside the room
+  // (the owner, 28 Dec 2026: "The look around button can just be the icon. Move that and the hide button to the right end")
   function place(f){
-    var g = v.querySelector(".look-go"), d = $("hrDoor"), s = $("hrSwitch"), L = [d, g, s].filter(Boolean), room = window.innerWidth - f.l - f.r; if (g) look.paint();
-    var wide = function(){ return L.reduce(function(n, e){ return n + (e.offsetWidth ? e.offsetWidth + 8 : 0); }, 16); }; [g, s].forEach(function(e){ if (e) e.classList.remove("short"); }); if (wide() > room) s.classList.add("short"); if (g && wide() > room) g.classList.add("short");
-    var x = f.l + 12; L.forEach(function(e){ e.style.left = x + "px"; e.style.bottom = (f.b - 48) + "px"; if (e.offsetWidth) x += e.offsetWidth + 8; });
+    var g = v.querySelector(".look-go"), d = $("hrDoor"), s = $("hrSwitch"), m = $("homeMain"), x = f.l + 12, up = (f.b - 48) + "px"; if (g) look.paint();
+    [g, s].forEach(function(e){ if (e) e.classList.add("short"); }); d.style.left = x + "px"; d.style.bottom = up; x += d.offsetWidth + 8;
+    var end = f.r ? window.innerWidth - f.r - 4 : Math.round(m.getBoundingClientRect().right - parseFloat(getComputedStyle(m).paddingRight));
+    s.style.left = Math.max(x + (g ? 52 : 0), end - 44) + "px"; s.style.bottom = up; if (g){ g.style.left = Math.max(x, end - 96) + "px"; g.style.bottom = up; }
   }
   var look = window.TPLookRound && TPLookRound({ view: v, own: true, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
   // too slow a device to go on drawing (house3d.js measures it): the room stays as a picture, drawn anew only when something about it changes
@@ -46,22 +50,37 @@
   // covered all but a strip of it (a phone, scrolled down): nobody sees it move
   function rest(){ if (!with_ || look && look.on()) return; var m = $("homeMain").getBoundingClientRect(), hid = m.left < 60 && m.top < 90 && m.height > 200; if (hid !== quiet){ quiet = hid; if (H3 && !still) H3.rest(hid); } }
   function door(){
-    var d = $("hrDoor"), t = RRG.ic("garage") + "<span>" + escapeHTML(RRG.t("nav.house")) + "</span>", s = $("hrSwitch"), w = RRG.t(with_ ? "home.roomHide" : "home.roomShow"), u = RRG.ic(with_ ? "pictureoff" : "picture") + "<span>" + escapeHTML(w) + "</span>";
-    if (d._h !== t){ d._h = t; d.innerHTML = t; } if (s._h !== u){ s._h = u; s.innerHTML = u; s.setAttribute("aria-label", w); s.title = w; }
-    // on the garage, or at the foot of the page: whoever just pressed the switch still has it under the finger
-    var to = with_ ? v : $("homeKeys"), had = document.activeElement === s; if (s.parentNode !== to){ to.appendChild(d); to.appendChild(s); [d, s].forEach(function(e){ e.style.left = e.style.bottom = ""; }); s.classList.remove("short"); if (had) s.focus({ preventScroll: true }); }
+    var d = $("hrDoor"), t = RRG.ic("garage") + "<span>" + escapeHTML(RRG.t("nav.house")) + "</span>", s = $("hrSwitch"), w = RRG.t("home.roomHide"), u = RRG.ic("pictureoff") + "<span>" + escapeHTML(w) + "</span>";
+    if (d._h !== t){ d._h = t; d.innerHTML = t; } if (s._h !== u){ s._h = u; s.innerHTML = u; s.setAttribute("aria-label", w); }
+    // the door stands on the garage, or at the foot of the page
+    var to = with_ ? v : $("homeKeys"); if (d.parentNode !== to){ to.insertBefore(d, with_ ? s : to.firstChild); d.style.left = d.style.bottom = ""; }
   }
-  /* The switch. Home changes at once and softly, with nothing loaded again: the browser fades from the page as it was to the page as it is */
+  /* Hidden or shown. Home changes at once and softly, with nothing loaded again: the browser fades from the page as it was to the page as it is */
   function wants(){ return rrgPrefGet("homeRoom", false) === true; }
-  function change(on){
-    with_ = on; body.classList.toggle("home-page", on); TPHomeMenu(); if (!on) close(); door(); window.scrollTo(0, 0);
+  function change(on, back){
+    var at = $("hrSwitch").getBoundingClientRect(); with_ = on; body.classList.toggle("home-page", on); TPHomeMenu(); if (!on && !back) close(); if (on) settle(false); door(); window.scrollTo(0, 0); if (back) offer(at);
     if (on){ size(); paint(); size(); later(); } else TPGarage.foot(false); document.dispatchEvent(new CustomEvent("tp-home-room", { detail: { on: on } }));
   }
-  function show(on, quietly){
-    on = !!on; if (on === with_) return; if (look && look.on()) look.stop();
-    if (quietly || !document.startViewTransition || TPGarage.calm() || document.hidden){ change(on); return; }
-    try { var t = document.startViewTransition(function(){ change(on); }); [t.ready, t.finished].forEach(function(q){ q.catch(function(){}); }); } catch(e){ if (with_ !== on) change(on); }
+  var aim = with_;      // where it is going: the page follows a moment later, and the account answers in between
+  function show(on, quietly, back){
+    on = !!on; if (on === aim) return; aim = on; if (look && look.on()) look.stop();
+    if (quietly || !document.startViewTransition || TPGarage.calm() || document.hidden){ change(on, back); return; }
+    try { var t = document.startViewTransition(function(){ change(on, back); }); [t.ready, t.finished].forEach(function(q){ q.catch(function(){}); }); } catch(e){ if (with_ !== on) change(on, back); }
   }
+  /* Undo, for a while after somebody put the garage away (the owner, 28 Dec 2026: "Once they hide it, show a temporary Undo button"). It stands in the row at
+     the foot, right under where the switch was pressed and over nothing else, and says where the garage can be had back later. Six seconds,
+     longer while a mouse or the keyboard rests on it, twenty at most. Until then the garage only sleeps, so it is back as it was, with nothing built again. */
+  var U = null, STAY = 6000, MOST = 20000;
+  function offer(at){
+    if (room && !H3 && !lost) close(); else { quiet = true; if (H3 && !still) H3.rest(true); }      // still on its way: it begins anew
+    var k = $("homeKeys"), u = $("hrUndo"), b = u.querySelector("button"), t0 = performance.now(), left = STAY, was = t0; k.classList.add("undoing"); u.hidden = false; words();
+    u.style.marginRight = ""; var r = u.getBoundingClientRect(), gap = Math.min(r.right - at.right, r.left - $("hrDoor").getBoundingClientRect().right - 8); if (gap > 0) u.style.marginRight = Math.round(gap) + "px";
+    b.focus({ preventScroll: true }); clearInterval(U);
+    U = setInterval(function(){ var t = performance.now(), held = document.hidden || u.matches(":hover, :active") || b.matches(":focus-visible"); if (!held) left -= Math.min(400, t - was); was = t; if (left <= 0 || t - t0 > MOST && !document.hidden) settle(true); }, 250);
+  }
+  // over: the garage is back, or it goes for good
+  function settle(gone){ if (!U) return; clearInterval(U); U = null; var u = $("hrUndo"), had = u.contains(document.activeElement); $("homeKeys").classList.remove("undoing"); u.hidden = true; if (gone) close(); if (had) $(with_ ? "hrSwitch" : "hrDoor").focus({ preventScroll: true }); }
+  function words(){ var u = $("hrUndo"); u.querySelector("span").innerHTML = "<b>" + escapeHTML(RRG.t("home.roomGone")) + "</b> <small>" + escapeHTML(RRG.t("home.roomBack")) + "</small>"; u.querySelector("button").textContent = RRG.t("home.roomUndo"); }
   // all of it goes: the drawing, the memory it took, and its pictures
   function close(){
     room = shown = ""; quiet = still = lost = false; if (H3){ H3.end(); H3 = null; var c = $("hrCanvas"), n = c.cloneNode(); c.replaceWith(n); } v.classList.remove("is-3d", "no-3d"); $("hrKept").hidden = true; ["hrBack", "hrStill", "hrKept"].forEach(function(i){ $(i).removeAttribute("src"); });
@@ -94,11 +113,14 @@
   var down = false; document.addEventListener("pointerdown", function(){ down = true; }, true); ["pointerup", "pointercancel"].forEach(function(n){ document.addEventListener(n, function(){ setTimeout(function(){ if (down){ down = false; if (moved){ moved = false; size(); } } }, 60); }, true); });
   // the menu goes at a press beside it: what is under the finger stays there until the press has landed
   var moved = false; new MutationObserver(function(){ if (down){ moved = true; return; } size(); setTimeout(size, 240); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });      // the menu comes or goes
-  if (RRG.onChange) RRG.onChange(paint); T.onChange(paint); document.addEventListener("tp-lang-change", function(){ paint(); size(); });
+  if (RRG.onChange) RRG.onChange(paint); T.onChange(paint); document.addEventListener("tp-lang-change", function(){ paint(); size(); if (U) words(); });
   document.addEventListener("tp-character", function(){ setTimeout(paint, 0); });      // another character or other eyes, from the window behind the photo: at once
-  TPGarage.from({ canvas: "#hrCanvas", h3: function(){ return v.classList.contains("is-3d") ? H3 : null; }, who: avatar, size: size, on: function(){ if (H3 && !still) H3.rest(quiet); } });
-  $("hrSwitch").addEventListener("click", function(){ var on = !with_; rrgPrefSet("homeRoom", on); show(on); });
+  TPGarage.from({ canvas: "#hrCanvas", h3: function(){ return with_ && v.classList.contains("is-3d") ? H3 : null; }, who: avatar, size: size, on: function(){ if (H3 && !still) H3.rest(quiet); } });
+  $("hrSwitch").addEventListener("click", function(){ if (!aim) return; show(false, false, true); rrgPrefSet("homeRoom", false); });
+  $("hrUndo").querySelector("button").addEventListener("click", function(){ show(true); rrgPrefSet("homeRoom", true); });
+  window.addEventListener("resize", function(){ $("hrUndo").style.marginRight = ""; });
   rrgWatchPref("homeRoom", function(x){ rrgPrefAdopt("homeRoom", x); show(wants()); });      // chosen on another device, or by who is signed in here now
+  window.addEventListener("pageshow", function(e){ if (e.persisted) show(wants(), true); });      // back from My house or Settings to the page as it was kept
   if (wants() !== with_) show(wants(), true); door(); if (!with_) TPGarage.foot(false);
   size(); paint(); if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   window.TPHomeRoom = { on: function(){ return with_; }, show: show, state: function(){ return { h3: H3, free: free(), quiet: quiet, lost: lost, still: still }; } };

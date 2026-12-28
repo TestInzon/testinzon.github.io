@@ -9,7 +9,8 @@ for (const f of files.filter(f => /\.html$/.test(f))){
   const s = read(f), names = [...new Set([...code(f).matchAll(/data-hint="([^"]+)"/g)].map(m => m[1]))]; if (!names.length) continue;
   check(f + " loads hint.js", /<script src="hint\.js\?v=/.test(s));
   for (const n of names){ const line = app.split("\n").find(l => l.includes(`"${n}":`)) || "";
-    const own = new RegExp(`"${n.replace("Room", "")}"[\\s\\S]{0,120}(TPHint\\.words|function\\()`).test(s) || shared.includes(`TPHint.words("${n}"`); check(`${f}: ${n} has words, English and Korean`, own || /en:\s*"[^"]{16,}"/.test(line) && /ko:\s*"[^"]*[가-힣]/.test(line)); } }
+    const icon = new RegExp(`class="[^"]*\\bshort\\b[^"]*"[^>]*data-hint="${n}"`).test(s);      // an icon alone: the hint is its name
+    const own = new RegExp(`"${n.replace("Room", "")}"[\\s\\S]{0,120}(TPHint\\.words|function\\()`).test(s) || shared.includes(`TPHint.words("${n}"`); check(`${f}: ${n} has words, English and Korean`, own || (icon ? /en:\s*"[^"]{4,}"/ : /en:\s*"[^"]{16,}"/).test(line) && /ko:\s*"[^"]*[가-힣]/.test(line)); } }
 // RRG is a const of app-common.js: a page's window doesn't have it, so asking there finds nothing and says nothing
 const lost = files.filter(f => /\b(window|root|self|globalThis)\.RRG\b/.test(code(f))); check("nobody looks for RRG on the window", !lost.length, lost);
 const fv = read("fast-victorious.html"); check("Random draw's sentence is a hint, not a line", /id="passSourceRandom"[^>]*data-hint="sd\.randomNote"/.test(fv) && !/data-i18n="sd\.randomNote"/.test(fv) && !/passSourceNote/.test(fv));

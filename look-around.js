@@ -24,7 +24,7 @@
     lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i>" + RRG.ic("walk") + "</i>"; pad.setAttribute("role", "img"); (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(eyes); view.appendChild(dot); view.appendChild(lids);
     function paint(){
       var g = RRG.ic("eye") + "<span>" + escapeHTML(RRG.t("look.go")) + "</span>", d = RRG.ic("x") + "<span>" + escapeHTML(RRG.t("look.done")) + "</span>";
-      if (go._h !== g){ go._h = g; go.innerHTML = g; go.setAttribute("aria-label", RRG.t("look.go")); go.title = RRG.t("look.go"); } if (done._h !== d){ done._h = d; done.innerHTML = d; }
+      if (go._h !== g){ go._h = g; go.innerHTML = g; go.setAttribute("aria-label", RRG.t("look.go")); if (window.TPHint) go.setAttribute("data-hint", "look.go"); else go.title = RRG.t("look.go"); } if (done._h !== d){ done._h = d; done.innerHTML = d; }
       var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.go" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad")); eyes.setAttribute("aria-label", RRG.t("look.padEyes")); dot.querySelector("span").textContent = RRG.t("look.free");
       bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pad.hidden = eyes.hidden = !(on && feet && touchy()); dot.hidden = !mine; bar.classList.toggle("mine", mine);
     }

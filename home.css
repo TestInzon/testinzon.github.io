@@ -32,10 +32,17 @@ body.home .panel:last-child{ margin-bottom:0; }
   .home #studyPanel .game-tile{ display:grid; grid-template-columns:minmax(0, 40%) 1fr; grid-template-rows:auto 1fr auto; column-gap:20px; }
   body.grand.home #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 4; margin:0; } }
 /* the door to My house, on the picture itself, and beside it the switch that brings the garage and puts it away */
-.home-door, .home :is(#homeRoom, .home-keys) .home-switch{ position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; white-space:nowrap; pointer-events:auto; }
-.home :is(#homeRoom, .home-keys) .home-switch{ box-sizing:border-box; height:44px; margin:0; padding:0 16px 0 13px; border:0; font-family:inherit; font-size:1rem; cursor:pointer; } .home :is(#homeRoom, .home-keys) .home-switch .tp-ic{ width:20px; height:20px; margin:0; color:var(--accent); }
-.home :is(#homeRoom, .home-keys) .home-switch:hover{ background:var(--pill-bg); color:var(--accent); }
+.home-door, .home #homeRoom .home-switch{ position:absolute; z-index:2; display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; white-space:nowrap; pointer-events:auto; }
+.home #homeRoom .home-switch{ box-sizing:border-box; height:44px; margin:0; padding:0 16px 0 13px; border:0; font-family:inherit; font-size:1rem; cursor:pointer; } .home #homeRoom .home-switch .tp-ic{ width:20px; height:20px; margin:0; color:var(--accent); }
+.home #homeRoom .home-switch:hover{ background:var(--pill-bg); color:var(--accent); }
 .home #homeRoom .home-switch.short{ width:44px; padding:0; justify-content:center; } .home-switch.short span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* after hiding it: what happened and the way back, in the row at the foot, and where to have it back later (home-room.js, offer) */
+.home-undo{ position:relative; order:1; display:flex; align-items:center; gap:12px; box-sizing:border-box; height:44px; margin-left:auto; padding:0 4px 0 18px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:500; white-space:nowrap; pointer-events:auto; animation:home-undo .28s ease-out both; }
+.home-undo[hidden]{ display:none; } .home-undo > span{ display:grid; line-height:1.2; } .home-undo b{ font-weight:600; font-size:.92rem; } .home-undo small{ font-size:.78rem; color:var(--ink-mid); }
+@media (max-width:439px){ .home-keys.undoing .home-door{ flex:none; width:44px; padding:0 !important; justify-content:center; } .undoing .home-door .tp-ic{ margin:0; } .undoing .home-door span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }      /* a narrow phone: the house alone, beside the words that name it */
+ @keyframes home-undo{ from{ opacity:0; transform:translateY(8px); } } @media (prefers-reduced-motion:reduce){ .home-undo{ animation:none; } }
+.home .home-undo button{ position:static; box-sizing:border-box; height:36px; min-height:0; margin:0; padding:0 14px; border:0; border-radius:999px; background:var(--accent); color:var(--on-accent, #fff); font-family:inherit; font-size:1rem; font-weight:600; line-height:1; cursor:pointer; box-shadow:none; }
+.home .home-undo button::after{ content:""; position:absolute; inset:0; border-radius:999px; }      /* the whole pill answers: 44 px under a thumb */
 :is(.home-door, .home-switch):empty{ visibility:hidden; }      /* the first moments, before its words are in: no white pill in the corner */
 .home-door:hover{ color:var(--accent); } .home-door .tp-ic{ color:var(--accent); }
 /* a menu that stands open needs its own width: under 1200 it opens over the page, as in the games */
@@ -80,8 +87,10 @@ body.home .panel:last-child{ margin-bottom:0; }
 @media (min-width:900px) and (max-height:900px){ body.grand.home:not(.home-page){ --grand-hero-end:132px; --grand-fade:260px; } .home:not(.home-page) .logo-band.with-word{ height:126px; margin-bottom:18px; } .home:not(.home-page) .logo-band img{ height:78px; } }
 .home-keys{ position:fixed; z-index:5; left:0; right:0; bottom:0; display:flex; gap:8px; box-sizing:border-box; padding:34px 24px max(12px, env(safe-area-inset-bottom)); pointer-events:none; }
 .home-keys::before{ content:""; position:absolute; inset:0; background:linear-gradient(transparent, var(--paper, var(--parchment)) 62%); }
-.home.home > .home-keys :is(#hrDoor, #hrSwitch){ position:relative; pointer-events:auto; }
+.home.home > .home-keys #hrDoor{ position:relative; pointer-events:auto; }
 @media (max-width:640px){ .home:not(.home-page){ padding-left:10px; padding-right:10px; } .home-keys{ padding-left:12px; padding-right:12px; } }
 /* a low window needs its height for the cards: there the two stand at the end of the page */
-@media (max-height:480px){ .home:not(.home-page){ padding-bottom:12px; } .home-keys{ position:relative; margin-top:14px; padding:0; } .home-keys::before{ display:none; } }
-@media (max-width:350px){ .home.home > .home-keys :is(#hrDoor, #hrSwitch){ padding:0 12px 0 10px; font-size:.94rem; gap:5px; } }
+@media (max-height:480px){ .home:not(.home-page){ padding-bottom:12px; } .home-keys{ position:relative; margin-top:14px; padding:0; } .home-keys::before{ display:none; }
+  /* but the way back is there at once, where the finger is */
+  .home > .home-keys.undoing{ position:fixed; margin:0; padding:24px 12px max(8px, env(safe-area-inset-bottom)); } .home-keys.undoing::before{ display:block; } }
+@media (max-width:350px){ .home.home > .home-keys #hrDoor{ padding:0 12px 0 10px; font-size:.94rem; gap:5px; } .home .home-undo{ gap:8px; padding-left:13px; } .home .home-undo button{ padding:0 10px; font-size:.92rem; } .home .home-undo small{ font-size:.71rem; } }

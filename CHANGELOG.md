@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.627.0] — 2026-12-28 AEDT — Home is calmer: the garage's buttons are two icons at the right, Undo after hiding it, and its switch lives in My house
+
+- Over the garage on Home, My house stands at the left; Look around and Hide garage are icons at the right end of the row, in line with the card's edge. A mouse resting on one, or a finger held on it, reads its name
+- After hiding the garage, "Undo" stands at the foot for six seconds, right under where the finger was, and says where to show it again later. It brings the same garage back at once
+- A quick tap on a button that also has a hint always presses it, also while the page is busy (all games)
+- "Show garage" is gone from Home. The switch "Show garage on Home" is in My house under Garage, and in Settings under Appearance. Everybody keeps what they had chosen
 ## ✨ [2.626.0] — 2026-12-28 AEDT — Reviews: ten at a time, nearly right counts, and "True Grit!"
 
 - **Ten at a time:** a day asks for ten verses, then it says "Done for today". The rest can wait, and ten more are one press away. With more
