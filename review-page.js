@@ -274,6 +274,51 @@ var S = {
   easedWd:    { en: "You study every day.", ko: "날마다 공부해요." },
   easedSkip:  { en: "The verses you've learned are left out.", ko: "이미 외운 구절은 건너뛰어요." },
   undo:       { en: "Undo", ko: "되돌리기" },
+  // v2.651.0: a plan said in plain words (plan-words.js reads it)
+  sayL:       { en: "Say it in your own words", ko: "말하듯이 적어 보세요" },
+  sayEx:      { en: "For example: {ex}", ko: "예: {ex}" },
+  sayExE:     { en: "Revelation 1 to 3 by Easter, 20 minutes a day, not on Sundays", ko: "1장부터 3장까지, 부활절까지 하루 20분, 일요일은 빼고" },
+  sayExM:     { en: "Revelation 1 to 3 by the end of {m}, 20 minutes a day, not on Sundays", ko: "1장부터 3장까지, {m} 말까지 하루 20분, 일요일은 빼고" },
+  sayBy:      { en: "by {date}", ko: "{date}까지" },
+  sayVerses:  { en: "{n} verses a day, about {time}", ko: "하루 {n}절 (약 {time})", one: "{n} verse a day, about {time}" },
+  sayBut:     { en: "every day but {d}", ko: "{d} 빼고 매일" },
+  sayWeek:    { en: "weekdays", ko: "평일" },
+  sayEnds:    { en: "weekends", ko: "주말" },
+  sayDaily:   { en: "every day", ko: "매일" },
+  sayMock:    { en: "mock tests from {n} days before", ko: "모의시험은 {n}일 전부터", one: "mock tests from {n} day before" },
+  sayMock0:   { en: "the mock test on the date itself", ko: "모의시험은 정한 날짜에" },
+  sayAgain:   { en: "learned verses again", ko: "이미 외운 구절도 다시" },
+  sayNoEnd:   { en: "No date in there yet, so it stays at {v}.", ko: "날짜가 아직 없어서 {v} 그대로예요." },
+  sayNoPass:  { en: "No passage in there yet, so it stays at {v}.", ko: "본문이 아직 없어서 {v} 그대로예요." },
+  sayKept:    { en: "You picked {v} below, so that stays.", ko: "아래에서 고른 {v} 그대로 둘게요." },
+  sayStart:   { en: "A plan starts on the day you save it.", ko: "계획은 저장하는 날부터 시작해요." },
+  sayPace:    { en: "The date and your study days decide how much there is each day.", ko: "하루에 얼마나 할지는 날짜와 요일에 맞춰 정해져요." },
+  sayRest:    { en: "Not understood: {q}", ko: "알아듣지 못한 부분: {q}" },
+  sayNone:    { en: "There is no passage, date or study day in that. Try it like the example, or fill in the plan below.", ko: "본문이나 날짜, 요일을 찾지 못했어요. 예처럼 적거나 아래에서 골라 주세요." },
+  sayQ_passage_two:    { en: "Which passage?", ko: "어느 본문으로 할까요?" },
+  sayQ_passage_gap:    { en: "A plan holds one passage without a gap. Which one?", ko: "계획 하나에는 끊기지 않고 이어진 본문만 담을 수 있어요. 어느 쪽으로 할까요?" },
+  sayQ_passage_beyond: { en: "Revelation has {n} chapters. Pick yours below.", ko: "요한계시록은 {n}장까지예요. 아래에서 골라 주세요." },
+  sayQ_passage_verses: { en: "Chapter {c} has {n} verses. Pick yours below.", ko: "{c}장은 {n}절까지예요. 아래에서 골라 주세요." },
+  sayQ_passage_versesO:{ en: "Chapter {c} has {n} verses. Is it this?", ko: "{c}장은 {n}절까지예요. 이렇게 할까요?" },
+  sayQ_passage_book:   { en: "A plan here is for Revelation. Pick its chapters below.", ko: "여기서는 요한계시록만 계획할 수 있어요. 아래에서 장을 골라 주세요." },
+  sayQ_passage_which:  { en: "Which chapters? Name them here, or pick them below.", ko: "몇 장이에요? 여기에 적거나 아래에서 골라 주세요." },
+  sayQ_passage_half:   { en: "Up to which chapter?", ko: "몇 장까지예요?" },
+  sayQ_passage_scene:  { en: "Which chapters is that in? Name them here, or pick them below.", ko: "몇 장에 있는 말씀이에요? 여기에 적거나 아래에서 골라 주세요." },
+  sayQ_end_two:        { en: "Which date?", ko: "어느 날짜예요?" },
+  sayQ_end_past:       { en: "That date has passed. Pick a later one below.", ko: "이미 지난 날짜예요. 아래에서 앞으로의 날짜를 골라 주세요." },
+  sayQ_end_noDay:      { en: "The calendar has no {q}. Pick the date below.", ko: "{q}: 달력에 없는 날짜예요. 아래에서 골라 주세요." },
+  sayQ_end_when:       { en: "When is {q}? Pick the date below.", ko: "{q}: 며칠이에요? 아래에서 날짜를 골라 주세요." },
+  sayQ_min_two:        { en: "How long a day?", ko: "하루에 얼마나 할까요?" },
+  sayQ_min_week:       { en: "How long on one study day? Pick it below.", ko: "공부하는 날 하루에 얼마나 할까요? 아래에서 골라 주세요." },
+  sayQ_min_least:      { en: "A study day has at least {n} minutes.", ko: "공부하는 날은 적어도 {n}분이에요." },
+  sayQ_min_most:       { en: "A study day has at most 8 hours.", ko: "공부하는 날은 길어도 8시간이에요." },
+  sayQ_days_two:       { en: "Which days?", ko: "어느 요일이에요?" },
+  sayQ_days_which:     { en: "Which days? Pick them below.", ko: "무슨 요일이에요? 아래에서 골라 주세요." },
+  sayQ_days_none:      { en: "That leaves no day to study. Pick your days below.", ko: "공부할 요일이 남지 않아요. 아래에서 골라 주세요." },
+  sayQ_tr_two:         { en: "Which version?", ko: "어느 번역본이에요?" },
+  sayQ_tr_other:       { en: "That version isn't here yet. Which one of these?", ko: "그 번역본은 아직 없어요. 이 중에서 어느 것으로 할까요?" },
+  sayQ_mock_two:       { en: "When do the mock tests start?", ko: "모의시험은 언제부터 볼까요?" },
+  sayQ_mock_when:      { en: "Mock tests start some days before your date. Pick how many below.", ko: "모의시험은 정한 날짜 며칠 전부터예요. 아래에서 골라 주세요." },
   edHuge:     { en: "That's more than a day can hold. You can still save it and go as far as you can.", ko: "하루에 다 하기는 어려운 양이에요. 그래도 저장하고 할 수 있는 만큼 해도 돼요." },
   edBetterP:  { en: "At {min} a day, it fits by {date}.", ko: "하루 {min}이면 {date}까지 할 수 있어요." },
   edBetterM:  { en: "With {n} days of mock tests, it fits by {date}.", ko: "모의시험을 {n}일 두면 {date}까지 할 수 있어요.", one: "With {n} day of mock tests, it fits by {date}." },
@@ -359,6 +404,8 @@ function chips(list, all){
     '<div class="rs-chips">' + list.slice(CHIPS_FIRST).join("") + '</div></details>';
 }
 // Minutes as people say them: past an hour and a half, in hours.
+// The minutes somebody chose, as they are (timeText rounds what a plan needs to half hours).
+function minText(m){ return m >= 90 && m % 30 === 0 ? timeText(m) : T("factMin", { n: m }); }
 function timeText(m){ return m < 90 ? T("factMin", { n: m }) : T("factHr", { n: Math.round(m / 30) / 2 }); }
 // The button that hands new verses to the game, saying how many when it
 // is not all of them (one round takes a few; TPGoals.nextRound).
@@ -400,7 +447,7 @@ function goalPanel(){
     '<p class="rs-goal-by">' + icon("cal") + esc(T("goalBy", { date: R.fmtDay(g.end) })) + '</p>' +
     '<div class="rs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '"><span style="width:' + pct + '%"></span></div>' +
     '<p class="rs-bar-l">' + esc(T(g.again ? "goalProgA" : "goalProg", { n: plan.learned, t: plan.total })) + '</p>';
-  var tight = { time: timeText(plan.minutesNeeded), min: timeText(g.min) }, going = T("stOnTrack", { n: aDay(plan) });
+  var tight = { time: timeText(plan.minutesNeeded), min: minText(g.min) }, going = T("stOnTrack", { n: aDay(plan) });
   var st = { onTrack: going, behind: T("stBehind", { n: plan.behind }),
     // v2.646.0: a tough plan keeps a quiet sign here, for whoever thinks of moving the date
     tight: plan.tough ? T(plan.tough > 2 ? "stTough3" : plan.tough > 1 ? "stTough" : "stTight", tight) : plan.behind ? T("stBehind", { n: plan.behind }) : going,
@@ -836,19 +883,22 @@ function openEditor(goal){
   pg.ed = {
     id: g.id || null, tr: g.tr || R.defaultTr(), c1: g.c1 || 1, v1: g.v1 || 1, c2: g.c2 || 1, v2: g.v2 || 0,
     end: g.end && g.end > pg.today ? g.end : pg.today + 30, mock: typeof g.mock === "number" ? g.mock : 7,
-    custom: typeof g.mock === "number" && G.RUNUPS.indexOf(g.mock) < 0, again: !!g.again, undo: null, wd: g.wd || "0123456", min: g.min || 15, chapters: null
+    custom: typeof g.mock === "number" && G.RUNUPS.indexOf(g.mock) < 0, again: !!g.again, undo: null, wd: g.wd || "0123456", min: g.min || 15, chapters: null,
+    say: "", hand: {}, picks: {}, base: null, told: null   // v2.651.0: what was typed, what was set by hand, what was chosen on a question
   };
   openSheet(top(T("edH")) + '<p class="rv-loading">' + esc(T("edLoading")) + '</p>');
   loadEdText();
 }
 function loadEdText(){
   var tr = pg.ed.tr;
-  R.loadText(tr).then(function(ch){
+  Promise.all([R.loadText(tr), edReader()]).then(function(got){
+    var ch = got[0];
     if (!pg.ed || pg.ed.tr !== tr) return;
     pg.ed.chapters = ch;
     var c2 = edCount(pg.ed.c2);
     if (!pg.ed.v2 || pg.ed.v2 > c2) pg.ed.v2 = c2;
     if (pg.ed.v1 > edCount(pg.ed.c1)) pg.ed.v1 = 1;
+    if (!pg.ed.base) pg.ed.base = edNow(pg.ed);
     drawEditor();
   }, function(){
     if (pg.ed) openSheet(top(T("edH")) + '<p class="rv-lead">' + esc(T("loadFail")) + '</p>');
@@ -902,7 +952,7 @@ function edPicker(){
       chapters: function(){ return (e.chapters || []).map(function(c){ return c.chapter; }); },
       verses: function(ch){ var out = []; for (var i = 1; i <= edCount(ch); i++) out.push(i); return out; },
       get: function(){ return { c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2 }; },
-      set: function(r){ e.c1 = r.c1; e.v1 = r.v1; e.c2 = r.c2; e.v2 = r.v2; edPreview(); },
+      set: function(r){ e.hand.passage = 1; e.c1 = r.c1; e.v1 = r.v1; e.c2 = r.c2; e.v2 = r.v2; edPreview(); },
       words: edWords
     });
   }
@@ -924,8 +974,8 @@ function drawEditor(){
   var seg = function(id, items){ return '<div class="' + (id === "wd" ? "rv-ver-seg" : "tp-seg wide") + '" role="group">' + items.map(function(it){
     return '<button type="button" class="rv-ver-btn' + (it.on ? " on" : "") + '" data-' + id + '="' + it.v + '" aria-pressed="' + !!it.on + '">' + esc(it.label) + '</button>';
   }).join("") + '</div>'; };
-  var h = top(T("edH")) +
-    '<span class="rv-label">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
+  var h = top(T("edH")) + edSayBox(e) +
+    '<span class="rv-label' + (window.TPPlanWords ? " rs-ed-gap" : "") + '">' + esc(T("edVer")) + '</span>' + seg("tr", R.VERSIONS.map(function(t){ return { v: t, label: R.verName(t), on: t === e.tr }; })) +
     '<span class="rv-label rs-ed-gap">' + esc(T("edPassage")) + '</span>' +
     '<button type="button" class="rv-ver-btn rs-ed-whole' + (edWhole() ? " on" : "") + '" id="edWhole" aria-pressed="' + edWhole() + '">' + esc(T("edWhole")) + '</button>' +
     '<div id="edVp"' + (vpTall ? ' style="min-height:' + vpTall + 'px"' : '') + '></div>' +
@@ -935,12 +985,12 @@ function drawEditor(){
     '<span class="rv-label rs-ed-gap">' + esc(T("edRunup")) + '</span>' +
     seg("mock", [{ v: 3, label: T("edRunupN", { n: 3 }), on: !e.custom && e.mock === 3 }, { v: 7, label: T("edWeek1"), on: !e.custom && e.mock === 7 },
       { v: 14, label: T("edWeek2"), on: !e.custom && e.mock === 14 }, { v: "c", label: T("edCustom"), on: e.custom }]) +
-    (e.custom ? '<label class="rs-ed-sub rs-ed-custom" for="edMockN">' + esc(T("edCustomL")) + '</label><input type="number" id="edMockN" min="0" max="' + G.MOCK_MAX + '" inputmode="numeric" value="' + e.mock + '">' : '') +
+    '<div id="edMockW"' + (e.custom ? '' : ' class="hidden"') + '><label class="rs-ed-sub rs-ed-custom" for="edMockN">' + esc(T("edCustomL")) + '</label><input type="number" id="edMockN" min="0" max="' + G.MOCK_MAX + '" inputmode="numeric" value="' + e.mock + '"></div>' +
     '<span class="rv-label rs-ed-gap">' + esc(T("edDays")) + '</span>' +
     seg("wd", WEEK_ORDER.map(function(w){ return { v: w, label: weekdayName(w), on: e.wd.indexOf(String(w)) >= 0 }; })) +
     '<p class="rs-ed-why hidden" id="edDaysWhy"></p>' +
     '<label class="rv-label rs-ed-gap" for="edMin">' + esc(T("edMinutes")) + '</label>' +
-    '<select id="edMin">' + G.MINUTES.map(function(m){ return '<option value="' + m + '"' + (m === e.min ? " selected" : "") + '>' + esc(T("factMin", { n: m })) + '</option>'; }).join("") + '</select>' +
+    '<select id="edMin">' + edMinutes(e) + '</select>' +
     '<div id="edTough" aria-live="polite"></div>' +
     '<div class="rs-ed-plan"><div id="edPlan" aria-live="polite"></div><div id="edPlanMore"></div></div>' +
     (edReplacing() ? '<p class="rs-status rs-status-warn" id="edReplaceN">' + esc(T("edReplaceN", { passage: R.goalPassage(pg.goal) })) + '</p>' : '') +
@@ -948,34 +998,204 @@ function drawEditor(){
   openSheet(h);
   edPicker();
   edPreview();
+  edSayWire();
   var el = sheet();
   $("edVp").style.minHeight = ""; if (open && el.scrollTop !== at) el.scrollTop = at;
-  el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
+  el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.hand.tr = 1; e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
   el.querySelectorAll("[data-mock]").forEach(function(b){ b.onclick = function(){
-    var v = this.getAttribute("data-mock"), had = e.custom, me = this;
+    var v = this.getAttribute("data-mock");
+    e.hand.mock = 1;
     if (v === "c"){ e.custom = true; } else { e.custom = false; e.mock = parseInt(v, 10); }
-    // v2.453.0: only the choice moves, as with the days; the window is built anew only when the field for another number comes or goes
-    if (had === e.custom){ el.querySelectorAll("[data-mock]").forEach(function(o){ o.classList.toggle("on", o === me); o.setAttribute("aria-pressed", String(o === me)); }); edPreview(); return; }
-    drawEditor();
+    // v2.453.0: only the choice moves, as with the days, never the window; the field for another number comes and goes
+    edMock(e); edPreview(); edSayNow();
     if (e.custom && $("edMockN")) $("edMockN").focus();
   }; });
   el.querySelectorAll("[data-wd]").forEach(function(b){ b.onclick = function(){
     var w = this.getAttribute("data-wd");
+    e.hand.days = 1;
     e.wd = e.wd.indexOf(w) >= 0 ? e.wd.replace(w, "") : (e.wd + w).split("").sort().join("");
     this.classList.toggle("on", e.wd.indexOf(w) >= 0); this.setAttribute("aria-pressed", String(e.wd.indexOf(w) >= 0));
-    edPreview();
+    edPreview(); edSayNow();
   }; });
   $("edEnd").onchange = function(){ // An emptied field is no date: the plan must never show one the field doesn't.
-    e.end = isoToDay(this.value); edPreview(); };
+    e.hand.end = 1; e.end = isoToDay(this.value); edPreview(); edSayNow(); };
   if ($("edMockN")){
-    $("edMockN").oninput = function(){ var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, G.MOCK_MAX) : 0; edPreview(); };
+    $("edMockN").oninput = function(){ e.hand.mock = 1; var n = parseInt(this.value, 10); e.mock = n > 0 ? Math.min(n, G.MOCK_MAX) : 0; edPreview(); };
     // On leaving it, the field shows the number the plan uses.
-    $("edMockN").onchange = function(){ this.value = e.mock; };
+    $("edMockN").onchange = function(){ this.value = e.mock; edSayNow(); };
   }
-  $("edMin").onchange = function(){ e.min = +this.value; edPreview(); };
-  $("edWhole").onclick = function(){ var n = (e.chapters || []).length; e.c1 = 1; e.v1 = 1; e.c2 = n; e.v2 = edCount(n); drawEditor(); };
+  $("edMin").onchange = function(){ e.hand.min = 1; e.min = +this.value; edPreview(); edSayNow(); };
+  $("edWhole").onclick = function(){ e.hand.passage = 1; var n = (e.chapters || []).length; e.c1 = 1; e.v1 = 1; e.c2 = n; e.v2 = edCount(n); drawEditor(); };
   $("edCancel").onclick = closeSheet;
   $("edSave").onclick = edSave;
+}
+// ── v2.651.0: a plan said in plain words (the owner, 28 Dec 2026: "can we allow plain english input that creates study
+// plan according to it?", "Yes, build the reader"). plan-words.js reads the sentence; here it fills the fields below the
+// box, each time from the start: what the sentence says, else what was chosen on a question, else what stood there when
+// the window opened. A field somebody set by hand (e.hand) is theirs, the sentence never moves it. What was typed stays
+// in this window: never saved, sent or counted. Nothing is saved before Save is pressed.
+var SAY = ["passage", "end", "days", "min", "mock", "tr", "again"], SAY_FILL = 450, SAY_ASK = 1300;
+// The reader's rules come with the plan's window, so Reviews itself gets no heavier. Without them (no line, never opened before) the
+// window is there all the same, with its fields and without the box.
+function edReader(){
+  if (window.TPPlanWords) return Promise.resolve();
+  return pg.reader = pg.reader || new Promise(function(ok){
+    var s = document.createElement("script"), me = document.querySelector('script[src*="review-page.js"]');
+    s.src = "plan-words.js" + (me ? me.getAttribute("src").replace(/^[^?]*/, "") : "");
+    s.onload = ok; s.onerror = function(){ s.remove(); pg.reader = null; ok(); };
+    document.head.appendChild(s); setTimeout(ok, 5000);
+  });
+}
+function edNow(e){ return { passage: { c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2 }, end: e.end, days: e.wd, min: e.min, mock: e.mock, custom: e.custom, tr: e.tr, again: e.again }; }
+function edSayKey(o){ return o.f + JSON.stringify(o.o); }
+function edSayExample(){
+  if (pg.sayEx && pg.sayEx.day === pg.today && pg.sayEx.l === L()) return pg.sayEx.text;
+  var ex = T("sayExE"), r = edSayRead(ex, R.defaultTr()), d = r.f.end;
+  // Easter while it is some weeks away, else the end of a month
+  if (!d || d < pg.today + 21 || d > pg.today + 120) ex = T("sayExM", { m: R.dayToDate(pg.today + 45).toLocaleDateString(L() === "ko" ? "ko-KR" : "en-AU", { month: "long" }) });
+  pg.sayEx = { day: pg.today, l: L(), text: ex };
+  return ex;
+}
+function edSayBox(e){
+  if (!window.TPPlanWords) return "";
+  return '<label class="rv-label" for="edSay">' + esc(T("sayL")) + '</label>' +
+    '<textarea id="edSay" class="rs-say" rows="2" maxlength="600" autocomplete="off" enterkeyhint="done" aria-describedby="edSayEx">' + esc(e.say) + '</textarea>' +
+    '<p class="note rs-say-ex" id="edSayEx">' + esc(T("sayEx", { ex: edSayExample() })) + '</p>' +
+    '<div class="rs-say-now" id="edSayNow" aria-live="polite" tabindex="-1"></div>';
+}
+function edMinutes(e){
+  var list = G.MINUTES.slice();
+  [e.min, e.base && e.base.min].forEach(function(m){ if (m && list.indexOf(m) < 0) list.push(m); });
+  return list.sort(function(a, b){ return a - b; }).map(function(m){ return '<option value="' + m + '"' + (m === e.min ? " selected" : "") + '>' + esc(minText(m)) + '</option>'; }).join("");
+}
+function edMock(e){
+  sheet().querySelectorAll("[data-mock]").forEach(function(b){ var on = b.getAttribute("data-mock") === (e.custom ? "c" : String(e.mock)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  $("edMockW").classList.toggle("hidden", !e.custom);
+}
+function edSayRead(text, tr){
+  var counts = (pg.ed.chapters || []).map(function(c){ return edCount(c.chapter); });
+  return TPPlanWords.read(text, { today: pg.today, day: R.day, date: R.dayToDate, weekday: G.weekday, counts: counts, minutes: G.minutes, tr: tr });
+}
+// Read it and fill what it says. ask: the typing has stopped, so what is still open may be asked.
+function edSayFill(ask){
+  var e = pg.ed;
+  if (!e || !$("edSay") || !e.chapters) return;
+  pg.today = R.day(Date.now());
+  var r = edSayRead(e.say, e.base.tr), said = {}, was = edNow(e), v = Object.assign({}, e.base), moved = [];
+  SAY.forEach(function(k){ if (r.f[k === "days" ? "wd" : k] !== undefined) said[k] = r.f[k === "days" ? "wd" : k]; });
+  r.open.forEach(function(o){ var p = e.picks[edSayKey(o)]; if (p !== undefined && said[o.f] === undefined) said[o.f] = p; });
+  Object.assign(v, said);
+  if (said.mock !== undefined) v.custom = G.RUNUPS.indexOf(said.mock) < 0;
+  if (!e.hand.passage){ e.c1 = v.passage.c1; e.v1 = v.passage.v1; e.c2 = v.passage.c2; e.v2 = v.passage.v2; }
+  if (!e.hand.end) e.end = v.end;
+  if (!e.hand.days) e.wd = v.days;
+  if (!e.hand.min) e.min = v.min;
+  if (!e.hand.mock){ e.mock = v.mock; e.custom = v.custom; }
+  if (!e.hand.tr) e.tr = v.tr;
+  if (!e.hand.again) e.again = v.again;
+  e.told = { r: r, said: said, ask: !!ask || !!(e.told && e.told.ask && e.told.say === e.say), say: e.say };
+  var now = edNow(e);
+  Object.keys(now).forEach(function(k){ if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) moved.push(k); });
+  if (moved.length) edShow(moved);
+  edSayNow();
+}
+// The fields that moved show it where they stand; the window isn't drawn again, so the typing and a phone's keyboard stay.
+function edShow(moved){
+  var e = pg.ed, el = sheet(), glow = [], on = function(name, val){ el.querySelectorAll("[data-" + name + "]").forEach(function(b){ var y = val(b.getAttribute("data-" + name)); b.classList.toggle("on", y); b.setAttribute("aria-pressed", String(y)); }); };
+  moved.forEach(function(k){
+    if (k === "passage"){ e.vpApi.refresh(); glow.push($("edVp")); }
+    else if (k === "end"){ $("edEnd").value = e.end === null ? "" : dayToISO(e.end); glow.push($("edEnd")); }
+    else if (k === "days"){ on("wd", function(w){ return e.wd.indexOf(w) >= 0; }); glow.push(el.querySelector("[data-wd]").parentNode); }
+    else if (k === "min"){ $("edMin").innerHTML = edMinutes(e); glow.push($("edMin")); }
+    else if (k === "mock" || k === "custom"){ $("edMockN").value = e.mock; edMock(e); glow.push(el.querySelector("[data-mock]").parentNode); }
+    else if (k === "tr"){ on("tr", function(t){ return t === e.tr; }); glow.push(el.querySelector("[data-tr]").parentNode); edSwap(e.tr); }
+  });
+  glow.forEach(function(x){ x.classList.remove("rs-said"); void x.offsetWidth; x.classList.add("rs-said"); });
+  edPreview();
+}
+// Another version said: its text comes in behind the open window.
+function edSwap(tr){
+  var e = pg.ed;
+  R.loadText(tr).then(function(ch){
+    if (pg.ed !== e || e.tr !== tr) return;
+    e.chapters = ch;
+    e.v1 = Math.min(e.v1, edCount(e.c1)); e.v2 = Math.min(e.v2, edCount(e.c2));
+    e.vpApi.refresh(); edPreview();
+  }, function(){ if (pg.ed === e && e.tr === tr) loadEdText(); });
+}
+function edSayPassage(p){
+  var vc = []; for (var c = p.c1; c <= p.c2; c++) vc.push(edCount(c));
+  return R.goalPassage(Object.assign({ vc: vc.join(",") }, p));
+}
+// A value in words. short: alone on a button or in a sentence, else as part of the line of what was understood.
+function edSayVal(k, v, short){
+  if (k === "passage") return edSayPassage(v);
+  if (k === "end") return short ? R.fmtDay(v) : T("sayBy", { date: R.fmtDay(v) });
+  if (k === "min") return short ? minText(v) : T("toughDay", { time: minText(v) });
+  if (k === "mock") return v ? T("sayMock", { n: v }) : T("sayMock0");
+  if (k === "tr") return R.verName(v);
+  if (k === "again") return T("sayAgain");
+  var off = WEEK_ORDER.filter(function(w){ return v.indexOf(String(w)) < 0; });
+  return !off.length ? T("sayDaily") : off.length === 1 ? T("sayBut", { d: weekdayName(off[0], true) }) : v === "12345" ? T("sayWeek") : v === "06" ? T("sayEnds") : daysText(v);
+}
+// Under the box: one line of what was understood, then what is still open, each with its choices.
+function edSayNow(){
+  var box = $("edSayNow"), e = pg.ed, t = e && e.told;
+  if (!box) return;
+  if (!t || !e.say.trim()){ box._h = box.innerHTML = ""; $("edSayEx").classList.remove("hidden"); return; }
+  var r = t.r, note = function(s){ return '<p class="note">' + esc(s) + '</p>'; }, btn = function(a, label){ return '<button type="button" class="rv-ver-btn" ' + a + '>' + esc(label) + '</button>'; };
+  var got = SAY.filter(function(k){ return t.said[k] !== undefined && !e.hand[k]; }).map(function(k){
+    return k === "min" && r.f.verses && t.said.min === r.f.min ? T("sayVerses", { n: r.f.verses, time: minText(r.f.min) }) : edSayVal(k, t.said[k]); });
+  var h = got.length ? '<p class="rs-say-got">' + icon("check") + '<span>' + got.map(function(s){ return '<span>' + esc(s) + '</span>'; }).join(" · ") + '</span></p>' : "";
+  if (t.ask){
+    r.open.slice().sort(function(a, b){ return SAY.indexOf(a.f) - SAY.indexOf(b.f); }).forEach(function(o){   // in the order of the fields below
+      var i = r.open.indexOf(o);
+      if (e.hand[o.f] || t.said[o.f] !== undefined) return;
+      var ch = o.k === "other" ? R.VERSIONS : o.k === "verses" && o.o.length && edSayPassage(o.o[0]) === R.goalPassage({ c1: o.p.c, v1: o.p.n, c2: o.p.c, v2: o.p.n, vc: String(o.p.n) }) ? [] : o.o;
+      var k = "sayQ_" + o.f + "_" + (o.f === "end" && o.k === "two" && !ch.length ? "past" : o.k) + (o.k === "verses" && ch.length ? "O" : "");
+      h += '<div class="rs-say-q"><p>' + esc(T(k, { n: o.p.n || (o.o.length === 1 ? o.o[0] : e.chapters.length), c: o.p.c || "", q: "\u201c" + String(o.p.q || "").replace(/[\s.,!?]+$/, "") + "\u201d" })) + '</p>' +
+        (ch.length ? '<div class="rv-ver-seg" role="group">' + ch.map(function(v, j){ return btn('data-say="' + i + "," + j + '"', edSayVal(o.f, v, true)); }).join("") + '</div>' : "") + '</div>';
+    });
+    SAY.forEach(function(k){
+      if (k === "again" || !e.hand[k] || t.said[k] === undefined) return;
+      var n = k === "days" ? e.wd : edNow(e)[k];
+      if (n === null || n === "" || JSON.stringify(n) === JSON.stringify(t.said[k])) return;
+      h += '<div class="rs-say-q"><p>' + esc(T("sayKept", { v: edSayVal(k, n, true) })) + '</p><div class="rv-ver-seg">' + btn('data-use="' + k + '"', T("edBetter", { date: edSayVal(k, t.said[k], true) })) + '</div></div>';
+    });
+    var asked = function(f){ return t.said[f] !== undefined || e.hand[f] || r.open.some(function(o){ return o.f === f; }); };
+    if (r.any && !e.id){
+      if (!asked("passage")) h += note(T("sayNoPass", { v: edSayPassage(edNow(e).passage) }));
+      if (!asked("end") && e.end) h += note(T("sayNoEnd", { v: R.fmtDay(e.end) }));
+    }
+    if (r.start) h += note(T("sayStart"));
+    if (r.pace) h += note(T("sayPace"));
+    if (r.rest.length) h += note(T("sayRest", { q: r.rest.map(function(q){ return "\u201c" + q + "\u201d"; }).join(", ") }));
+    if (!r.any && e.say.trim().length > 2) h += note(T("sayNone"));
+  }
+  $("edSayEx").classList.toggle("hidden", r.any);   // understood: what it says and asks takes the place of the example
+  if (box._h === h) return;
+  box._h = h; box.innerHTML = h;
+  box.querySelectorAll("[data-say]").forEach(function(b){ b.onclick = function(){
+    var at = this.getAttribute("data-say").split(","), o = r.open[at[0]];
+    e.picks[edSayKey(o)] = (o.k === "other" ? R.VERSIONS : o.o)[at[1]];
+    edSayFill(true); edSayFocus();
+  }; });
+  box.querySelectorAll("[data-use]").forEach(function(b){ b.onclick = function(){ delete e.hand[this.getAttribute("data-use")]; edSayFill(true); edSayFocus(); }; });
+}
+// The button pressed is gone: on to the next question, else to the line that says what was understood.
+function edSayFocus(){ var b = $("edSayNow"); if (b) try { (b.querySelector("button") || b).focus({ preventScroll: true }); } catch(err){} }
+function edSayWire(){
+  var ta = $("edSay"), e = pg.ed, stop = function(){ clearTimeout(e.t1); clearTimeout(e.t2); };
+  if (!ta) return;
+  var settle = function(){ if (pg.ed !== e || (e.told ? e.told.ask && e.told.say === e.say : !e.say)) return; stop(); edSayFill(true); };
+  ta.oninput = function(){
+    e.say = this.value; stop();
+    e.t1 = setTimeout(function(){ if (pg.ed === e) edSayFill(false); }, SAY_FILL);
+    e.t2 = setTimeout(settle, SAY_ASK);
+  };
+  ta.onkeydown = function(ev){ if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229){ ev.preventDefault(); settle(); } };
+  ta.onblur = settle;
+  edSayNow();
 }
 var PB = { passage: "pbPassage", noEnd: "pbNoEnd", endPast: "pbEndPast", endFar: "pbFar", noDays: "pbNoDays" };
 // The date that fits everything the player chose (0 = none).
@@ -1034,11 +1254,11 @@ function edToughBox(g, plan, had){
   if (plan.tough < 2){
     if (!u || u.now !== edSig(e) || plan.tough) return "";
     return '<div class="rs-tough rs-eased"><p class="rs-tough-h">' + icon("check") + esc(T("easedH")) + '</p><div class="rs-eased-row"><p>' +
-      esc({ End: T("easedEnd", { date: R.fmtDay(g.end) }), Min: T("easedMin", { time: timeText(g.min) }), Wd: T("easedWd"), Skip: T("easedSkip") }[u.k]) + '</p><button type="button" class="rs-quiet" id="edUndo">' + esc(T("undo")) + '</button></div></div>';
+      esc({ End: T("easedEnd", { date: R.fmtDay(g.end) }), Min: T("easedMin", { time: minText(g.min) }), Wd: T("easedWd"), Skip: T("easedSkip") }[u.k]) + '</p><button type="button" class="rs-quiet" id="edUndo">' + esc(T("undo")) + '</button></div></div>';
   }
-  var very = plan.tough > 2, ways = edEase(g, plan, had), num = function(label, m){ return '<div><dt>' + esc(T(label)) + '</dt><dd>' + esc(T("toughDay", { time: timeText(m) })) + '</dd></div>'; };
+  var very = plan.tough > 2, ways = edEase(g, plan, had), num = function(label, m, say){ return '<div><dt>' + esc(T(label)) + '</dt><dd>' + esc(T("toughDay", { time: say(m) })) + '</dd></div>'; };
   return '<div class="rs-tough' + (very ? " rs-very" : "") + '"><p class="rs-tough-h">' + icon("wave") + esc(T(very ? "toughH3" : "toughH2")) + '</p>' +
-    '<dl class="rs-tough-n">' + num("toughNeed", plan.minutesNeeded) + num("toughHave", g.min) + '</dl>' +
+    '<dl class="rs-tough-n">' + num("toughNeed", plan.minutesNeeded, timeText) + num("toughHave", g.min, minText) + '</dl>' +
     '<p>' + esc(T(plan.minutesNeeded > 480 ? "edHuge" : very ? "toughP3" : "toughP2")) + '</p>' +
     (ways.length ? '<p class="rs-tough-l" id="edEaseL">' + esc(T("toughEase")) + '</p><div class="rs-ease" role="group" aria-labelledby="edEaseL">' + ways.map(function(w){
       return '<button type="button" data-ease="' + w.k + '" data-v="' + w.v + '">' + esc(w.label) + '</button>'; }).join("") + '</div>' : "") + '</div>';
@@ -1047,7 +1267,8 @@ function edToughBox(g, plan, had){
 function edSig(e){ return [e.c1, e.v1, e.c2, e.v2, e.tr, e.end, e.mock, e.wd, e.min, !!e.again].join(); }
 // One way out taken: the field above shows it, the box says it, Undo brings back what was there.
 function edTake(k, v){
-  var e = pg.ed, was = { end: e.end, wd: e.wd, min: e.min, again: e.again };
+  var e = pg.ed, was = { end: e.end, wd: e.wd, min: e.min, again: e.again, hand: Object.assign({}, e.hand) };
+  e.hand[{ End: "end", Min: "min", Wd: "days", Skip: "again" }[k]] = 1;
   if (k === "End") e.end = +v; else if (k === "Min") e.min = +v; else if (k === "Wd") e.wd = v; else e.again = false;
   e.undo = { k: k, was: was, now: edSig(e) };
   drawEditor();
@@ -1065,7 +1286,7 @@ function edPlanText(g, plan, had){
     var said = plan.tough > 1;   // the box has said the minutes
     h += p(days > 1 ? T(said ? "edPlanBs" : "edPlanB", { d: days, n: aDay(plan), time: time }) : T(said ? "edPlanB1s" : "edPlanB1", { date: R.fmtDay(last), time: time }));
     if (plan.everyDay) h += p(T("edEvery", { date: R.fmtDay(g.end) }));
-    if (plan.tough === 1) h += p(T("edTight", { min: timeText(g.min) }));
+    if (plan.tough === 1) h += p(T("edTight", { min: minText(g.min) }));
     if (days > 1 && !plan.tough && !plan.fitted) h += p(T("edEarly", { date: R.fmtDay(last), n: g.end - last }));
   }
   var md = R.fmtDay(plan.mockStart);
@@ -1081,7 +1302,7 @@ function edPlanMore(g, plan, had){
   var h = "", e = pg.ed;
   if (plan.tough === 1 || plan.tough < 2 && (plan.fitted || plan.everyDay)){
     var day = edBetterDay(g);
-    if (day > g.end) h += '<p class="note rs-ed-better">' + esc(plan.tough ? T("edBetterP", { date: R.fmtDay(day), min: timeText(g.min) }) :
+    if (day > g.end) h += '<p class="note rs-ed-better">' + esc(plan.tough ? T("edBetterP", { date: R.fmtDay(day), min: minText(g.min) }) :
       plan.everyDay ? T("edBetterW", { date: R.fmtDay(day) }) : T("edBetterM", { date: R.fmtDay(day), n: g.mock })) + '</p>' + edMoveBtn(day);
   }
   if (!had.length) return h;
@@ -1107,7 +1328,7 @@ function edWireMore(){
   if (wh) wh.ontoggle = function(){ e.which = wh.open; };
   more.querySelectorAll("[data-again]").forEach(function(b){ b.onclick = function(){
     var v = this.getAttribute("data-again");
-    e.again = v === "1";
+    e.hand.again = 1; e.again = v === "1";
     edPreview();
     try { more.querySelector('[data-again="' + v + '"]').focus({ preventScroll: true }); } catch(err){}
   }; });

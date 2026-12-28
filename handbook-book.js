@@ -200,6 +200,7 @@ var PARTS = [
         ["clock", ["Getting there", "익히는 중"], ["On the way. A miss brings a verse back here, and it goes on from there.", "외우는 중이에요. 놓친 구절도 여기로 돌아와서 다시 시작해요."]] ] },
       { h: ["Study plan", "공부 계획"], rows: [
         ["flag", ["You name the passage and the date", "본문과 날짜를 정하세요"], ["Verses are shared out over your study days. Miss a day, and the plan works itself out again. If it will be tough, it says so and shows easier ways. A verse is added to Your verses once typed right.", "공부하는 날에 맞춰 구절을 나눠 줘요. 하루 빠져도 다시 맞춰 줘요. 벅찬 계획이면 알려 주고, 더 쉬운 길도 보여 줘요. 구절은 다 맞게 쓴 뒤에 ‘내 구절’에 더해져요."]],
+        ["pencil", ["Or say it in your own words", "말하듯이 적어도 돼요"], ["Type which chapters, by when, how long a day and on which days into the box at the top. The plan below fills itself in, for you to check and save.", "맨 위 칸에 몇 장을 언제까지, 하루에 얼마나, 무슨 요일에 할지 적으면 아래 계획이 저절로 채워져요. 확인하고 저장하면 돼요."]],
         ["trophy", ["Mock tests at the end", "마지막은 모의시험"], ["In the last days you type the whole passage from memory.", "마지막 며칠은 본문 전체를 기억나는 대로 입력해요."]],
         ["turnoff", ["Only want the plan?", "계획만 보고 싶다면"], ["Switch off “Bring verses back for review” on Your verses or in Settings. What you learned is kept, and comes back when you switch it on again.", "‘내 구절’이나 설정에서 ‘외운 구절 복습하기’를 끄세요. 외운 구절은 그대로 남아 있고, 다시 켜면 또 나와요."]] ] }
     ] },

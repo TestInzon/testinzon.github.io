@@ -1,4 +1,4 @@
-{"v":"2.650.0","f":{
+{"v":"2.651.0","f":{
 "account.html":"dqqMfxUvmuk",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"O3Xk8EBFhs0",
@@ -2980,7 +2980,7 @@
 "goals.js":"FVDKKnlLg16",
 "grand.css":"3Md6rEVw8vs",
 "grand.js":"GQVW03Sc5kg",
-"handbook-book.js":"FfUzqR6Yy6y",
+"handbook-book.js":"-AJmNcwhyid",
 "handbook-numbers.js":"vn0gjBm0wb",
 "handbook-try.js":"0bLI7wnt8v4",
 "handbook.css":"sazui-xpgai",
@@ -3249,6 +3249,7 @@
 "places3d/village.w3d":"wpwGrAm32dm81",
 "places3d/village.w3d.gz":"yWmfBm-clavw",
 "plain.js":"fLnSdmY18vp",
+"plan-words.js":"FlE4fi_b217y",
 "podium3d-impostor.js":"FayNt6qs874",
 "podium3d-kit.js":"0It5g3-791z",
 "podium3d-places.js":"tdeRNYxUl1p",
@@ -3286,8 +3287,8 @@
 "report.css":"adtujg715o9",
 "report.js":"-vacBI--odq",
 "rest.js":"85x6tC-H2pw",
-"review-page.js":"1OfX5iMN21l9",
-"review.css":"HDBebtN4pgh",
+"review-page.js":"2ae-RTIY2fgr",
+"review.css":"UCg0asAgqgn",
 "review.html":"BEq4gcC-c7d",
 "review.js":"6iHCmtlR1ozd",
 "room-map.js":"bVqgApzxba7",

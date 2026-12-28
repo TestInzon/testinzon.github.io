@@ -269,6 +269,16 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 
 /* Goal editor */
 .rs-ed-gap{ margin-top:16px; }
+/* v2.651.0: a plan said in plain words: two lines to type in, an example, what was understood, and a question with its choices where one
+   is open. A field that the sentence filled lights up once. */
+.rv-card .rs-say{ display:block; width:100%; height:auto; min-height:72px; field-sizing:content; max-height:200px; resize:vertical; line-height:1.45; }
+.rs-say-ex{ margin:6px 0 0; } .rv-card .rs-say-now:focus-visible{ outline:none; } .rs-say-now > *{ margin:12px 0 0; }
+.rs-say-got{ display:flex; gap:8px; font-weight:600; line-height:1.45; color:var(--green-text); } .rs-say-got .rs-ic{ flex:none; margin-top:.12em; color:inherit; } .rs-say-got span span{ display:inline-block; }
+.rs-say-q p{ margin:0 0 6px; line-height:1.45; } .rs-say-q .rv-ver-seg{ margin:0; }
+@media (max-height:600px) and (max-width:900px){ .rv-card .rs-say{ height:auto; min-height:60px; } }
+@media (max-height:380px) and (max-width:900px){ .rv-card .rv-label[for="edSay"], .rv-card .rv-label.rs-ed-gap{ display:block; } }
+@media (prefers-reduced-motion:no-preference){ .rs-said{ animation:rsSaid 1.1s ease-out; } .rv-card :is(.vp, .rv-ver-seg).rs-said{ border-radius:12px; } }
+@keyframes rsSaid{ 0%, 35%{ box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); } 100%{ box-shadow:0 0 0 10px transparent; } }
 .rs-ed-whole{ margin:0 0 10px; }
 .rs-ed-sub{ font-size:.9rem; color:var(--ink-mid); }
 .rs-ed-custom{ display:block; margin:10px 0 6px; }

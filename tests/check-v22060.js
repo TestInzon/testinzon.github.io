@@ -120,7 +120,7 @@ const prev = cut(page, "function edPreview(", "\n}\n");
 check("the date's and the days' reasons stand at their fields", /id="edEndWhy"/.test(page) && /id="edDaysWhy"/.test(page) && /\["edEndWhy", \/\^\(noEnd\|endPast\|endFar\)\$\/\], \["edDaysWhy", \/\^noDays\$\/\]/.test(prev));
 check("Save closes only with a reason", /if \(save\) save\.disabled = !!pb;/.test(prev) && (page.match(/\$\("edSave"\)/g) || []).length >= 3 && !/save\.disabled = true/.test(page));
 check("an emptied date is no date (the plan never shows one the field doesn't)", /e\.end = isoToDay\(this\.value\); edPreview\(\);/.test(page));
-check("the mock-days field shows the number the plan uses", /onchange = function\(\)\{ this\.value = e\.mock; \}/.test(page));
+check("the mock-days field shows the number the plan uses", /onchange = function\(\)\{ this\.value = e\.mock; edSayNow\(\); \}/.test(page));
 check("midnight with the editor open: checked again on Save", /pg\.today = R\.day\(Date\.now\(\)\);\n  var g = edGoal\(\);\n  if \(G\.problem\(g, pg\.today\)\)\{ edPreview\(\); return; \}/.test(page));
 
 // ── 4. Lived day by day: on time, half the days, never ──

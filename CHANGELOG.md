@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.651.0] — 2026-12-28 AEDT — A study plan from a plain sentence
+
+- **The owner:** "can we allow plain english input that creates study plan according to it? (like an AI)", then "Yes, build the reader". No AI service: rules of our own, free, the same answer every time, also without a connection.
+- **A box at the top of the study plan**, English and Korean, also mixed: "Revelation 1 to 3 by Easter, 20 minutes a day, not on Sundays". The fields below fill in while somebody types; one line says back what was understood. Saving stays theirs.
+- **It reads** chapters and verses, the letters to the churches, the whole book; dates, days of the week, "in six weeks", feasts in both calendars; minutes, hours or verses a day; study days and days off; mock tests; the version; learning again; number words and small slips.
+- **It asks where it can't be sure**, with a button for each answer: 3/4, "20 to 30 minutes", chapters with a gap, a date gone by, a chapter there isn't, another version or another book. What it didn't understand is named.
+- **What was set by hand stays**; one press takes the sentence's value again. An emptied box brings everything back.
+- What is typed stays in the window: not saved, sent or counted. The plan's own rules, saved plans and Firebase don't change.
+- 240 sentences it had never seen: 219 read wholly right the first time, 587 of the 609 things said in them, 6 filled in wrongly. All of about 1,200 sentences are in tests/plan-words-en.txt and -ko.txt now; seven are taken as the reader reads them.
+- Checks: check-v2-plan-words.js (the sentences, the example of 760 days, seven time zones, long texts), tests/plan-say.mjs (in a browser).
+
 ## ✨ [2.650.0] — 2026-12-28 AEDT — Reviews or only the study plan: the player chooses
 
 - **Learned verses coming back can be switched off**, with a small icon at the corner of Home's Today card. The card then holds only the study plan: its new verses and its mock tests. The bell and a round's result say nothing about reviews either.

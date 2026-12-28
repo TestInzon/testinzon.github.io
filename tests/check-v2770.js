@@ -84,7 +84,7 @@ check("1:1–22:21 is labelled the whole book", rvp(whole) === "wholeBook");
 check("1:1 to 3:22 is still a chapter range", rvp({ c1: 1, v1: 1, c2: 3, v2: 22, vc: "20,29,22" }) === "chapRange");
 check("2:1 to 22:21 is not the whole book", rvp({ c1: 2, v1: 1, c2: 22, v2: 21, vc: all.slice(1).join(",") }) === "chapRange");
 check("the whole-book label exists in English and Korean", /wholeBook:\s*\{ en: "All of Revelation", ko: "요한계시록 전체" \}/.test(rv));
-check("the editor has a whole-book button that fills 1:1 to the last verse", /\$\("edWhole"\)\.onclick = function\(\)\{ var n = \(e\.chapters \|\| \[\]\)\.length; e\.c1 = 1; e\.v1 = 1; e\.c2 = n; e\.v2 = edCount\(n\);/.test(page)
+check("the editor has a whole-book button that fills 1:1 to the last verse", /\$\("edWhole"\)\.onclick = function\(\)\{ e\.hand\.passage = 1; var n = \(e\.chapters \|\| \[\]\)\.length; e\.c1 = 1; e\.v1 = 1; e\.c2 = n; e\.v2 = edCount\(n\);/.test(page)
   && /edWhole:\s*\{ en: "All of Revelation", ko: "요한계시록 전체" \}/.test(page));
 check("the whole-book button shows when the range is the whole book", /wb\.classList\.toggle\("on", edWhole\(\)\)/.test(page));
 

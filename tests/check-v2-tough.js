@@ -13,10 +13,10 @@ const V = { lang: "en" }; vm.createContext(V);
 vm.runInContext(cut(goals, "//__GOAL_ENGINE_START__", "//__GOAL_ENGINE_END__") + cut(goals, "var TPGoals = {", "if (typeof window") + "\nvar G = TPGoals, D = {};" +
   "\nvar R = { fmtDay: function(d){ return 'D' + d; }, esc: function(s){ return String(s); }, goalPassage: function(){ return 'P'; }, verName: function(){ return 'V'; }, VERSIONS: ['niv2011'], day: Date.now };" +
   cut(page, "var S = {", "function L(){") + "function L(){ return lang; }" + cut(page, "function T(key", "var R = null") + "function esc(s){ return R.esc(s); } function icon(n){ return '<i>' + n + '</i>'; } function planHow(){ return ''; } function chips(){ return ''; } function chip(){ return ''; } function trOf(){ return ''; }" +
-  cut(page, "function timeText(", "\n") + "\n" + cut(page, "function aDay(", "\n") + "\n" + cut(page, "function edBetterDay(", "\n}\n") + "\n}\nvar pg = {}, drawn = 0; function drawEditor(){ drawn++; } function $(){ return null; }" + cut(page, "function edMoveBtn(", "// What the player can do about it"), V);
+  cut(page, "function minText(", "\n") + "\n" + cut(page, "function timeText(", "\n") + "\n" + cut(page, "function aDay(", "\n") + "\n" + cut(page, "function edBetterDay(", "\n}\n") + "\n}\nvar pg = {}, drawn = 0; function drawEditor(){ drawn++; } function $(){ return null; }" + cut(page, "function edMoveBtn(", "// What the player can do about it"), V);
 const C = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21], T = 20815;   // T: a Monday
 const box = (g, had) => { V.g = g; V.had = had; return vm.runInContext("PL = G.plan(g, pg.today, G.learned(g, pg.store)); [PL, edToughBox(g, PL, had), edPlanText(g, PL, had)]", V); };
-const ed = (g) => ({ c1: g.c1, v1: g.v1, c2: g.c2, v2: g.v2, tr: g.tr, end: g.end, mock: g.mock, wd: g.wd, min: g.min, again: !!g.again, undo: null });
+const ed = (g) => ({ c1: g.c1, v1: g.v1, c2: g.c2, v2: g.v2, tr: g.tr, end: g.end, mock: g.mock, wd: g.wd, min: g.min, again: !!g.again, undo: null, hand: {} });
 // The limits, and the plan in the owner's picture: 71 verses, 17 study days, 15 minutes
 V.pg = { today: T, store: { r: {} }, ed: {} };
 const tough = V.gTough;

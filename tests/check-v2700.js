@@ -222,7 +222,7 @@ Object.keys(S).map(k => ["review-page.js", k, S[k]]).concat(NEW_RV.map(k => ["re
   check(f + " " + k + ": no emoji", !!e && !EMOJI.test(e.en + e.ko + (e.one || "")));
 });
 check("summary strings read", Object.keys(S).length > 100);
-const used = k => new RegExp('T\\("' + k + '"').test(pageSrc) || new RegExp('"' + k + '"').test(pageSrc.replace(/var S = \{[\s\S]*?\n\};/, ""));
+const used = k => new RegExp('T\\("' + k + '"').test(pageSrc) || new RegExp('"' + k + '"').test(pageSrc.replace(/var S = \{[\s\S]*?\n\};/, "")) || /^sayQ_(\w+?)_/.test(k) && /"sayQ_" \+ o\.f \+ "_"/.test(pageSrc);   // a question on a plan said in words: check-v2-plan-words
 Object.keys(S).forEach(k => check("review-page.js " + k + " is shown somewhere", used(k)));
 NEW_RV.forEach(k => check("review.js " + k + " is shown somewhere", new RegExp('rvT\\([^{]*"' + k + '"').test(rvSrc)));
 check("the page draws its icons from the site's kit", /RRG\.ic\(n\)/.test(pageSrc) && !/<svg class="rs-ic/.test(pageSrc));

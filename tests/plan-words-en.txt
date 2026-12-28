@@ -1,0 +1,601 @@
+# What people type into the study plan's box, and what plan-words.js makes of it (tests/check-v2-plan-words.js runs it).
+# Today is Tuesday 12 January 2027. After the tab: the passage, end, min, days (0 is Sunday), mock (days before), tr, again; "?end" = it is asked, not guessed.
+# Nothing after the tab = nothing about a plan. When a sentence is read wrongly on the site, put it here first, then mend the reader.
+revelation from the start of chapter twelve to the end of chapter fifteen by april ninth i'll study tuesday to saturday	12:1-15:8 end=2027-04-09 days=23456
+Our test on chapters 1 to 4 is on 3/4 and I can study 40 minutes a day.	1:1-4:11 min=40 ?end
+For the next month I'm free at lunch for 20 minutes a day, so I'd like to learn chapter 3.	3:1-3:22 end=2027-02-12 min=20
+Every other day I have 30 minutes. I'd like to learn chapter 8 by 7 March.	8:1-8:13 end=2027-03-07 min=30 ?days
+1984 NIV, ch 19, 20 mins, 1 March	19:1-19:21 end=2027-03-01 min=20 tr=niv1984
+can i do rev 8 on mon tue wed thu fri AND sat, 600 seconds a day, by 7 feb	8:1-8:13 end=2027-02-07 min=10 days=123456
+chapter 13, twnety minutes a day, by valentines	13:1-13:18 end=2027-02-14 min=20
+by good friday i want to know revelation five and i can do a quarter of an hour on mondays and thursdays	5:1-5:14 end=2027-03-26 min=15 days=14
+I have thirteen weeks, 22 chapters and a full-time job. 45 minutes a day, let's go.	1:1-22:21 end=2027-04-13 min=45
+Not chapter 1, I know that one. Start me at chapter 2 and go up to 5. 30 minutes a day until Palm Sunday.	2:1-5:14 end=2027-03-21 min=30
+I get nervous in exams, so I'd really like some mock tests with this one. Chapter 3 by 8 March.	3:1-3:22 end=2027-03-08
+ch. 1:4-8 by fri	1:4-1:8 end=2027-01-15
+my brother is ahead of me already!! i want chapters 1 thru 6 by 11 april and i can do 75 minutes a day, not saturdays	1:1-6:17 end=2027-04-11 min=75 days=012345
+No Sundays and no Wednesdays, because of church. Otherwise 30 minutes a day on chapter 9 by 19 February.	9:1-9:21 end=2027-02-19 min=30 days=12456
+my dog ate my homework and now he's got 5 stars at the vet haha	
+the test is on the 7th of march and also my teacher says its the 14th of march. chapters 1-4, 30 min a day	1:1-4:11 min=30 ?end
+hello? is anyone there	
+I'd like the Korean Bible for chapters 21 and 22, 30 minutes a day, and I want to go over the verses I've already learned as well.	21:1-22:21 min=30 tr=korean again
+Rev 1 / 10 min / every day / 31 Jan	1:1-1:20 end=2027-01-31 min=10 days=0123456
+my small group picked the letter to sardis and we're saying it out loud on the thirty first of january so let's do ten minutes a day	3:1-3:6 end=2027-01-31 min=10
+I would be very grateful for a plan covering Revelation 1:1 to 3:22 by 12 March.	1:1-3:22 end=2027-03-12
+I want to refresh the verses I already know in chapters 1-3 as well, so please include them again. 15 minutes a day until 27 February.	1:1-3:22 end=2027-02-27 min=15 again
+start me tomorrow with revelation thirteen and get me through it in ten days i can do thirty five minutes a day	13:1-13:18 end=2027-01-22 min=35
+let's do chapter seven in the korean bible twenty minutes on tuesdays and thursdays	7:1-7:17 min=20 days=24 tr=korean
+I can give this 20 to 30 minutes a day. Chapters 2 and 3, and the exam is on March 14.	2:1-3:22 end=2027-03-14 ?min
+Quiz Thurs, Rev 1:1-11	1:1-1:11 end=2027-01-14
+Daniel 7 to 12 on weekends, an hour a day, until 30 April	end=2027-04-30 min=60 days=06 ?passage
+i want to learn revelation chapter one to three by easter and i can do twenty minutes a day but not on sundays	1:1-3:22 end=2027-03-28 min=20 days=123456
+Just 2 minutes a day for chapter 1, by 1 March.	1:1-1:20 end=2027-03-01 ?min
+im hoping to have the first three chapters of revelations learned within two months	1:1-3:22 end=2027-03-12
+rev 1-3 by 14 feb, 30 min/day	1:1-3:22 end=2027-02-14 min=30
+Half of an hour, all of the week, chapter the fourth, till March the first.	4:1-4:11 end=2027-03-01 min=30 days=0123456
+i'm driving so i'll be quick chapter nineteen by friday the fifth of february thirty minutes a day	19:1-19:21 end=2027-02-05 min=30
+so i have this test on 14 march and it's about	end=2027-03-14
+not on sundays	days=123456
+My exam is on 28th Febuary , its chapters 1-5 , i can do an hour evryday	1:1-5:14 end=2027-02-28 min=60 days=0123456
+Set the plan to Revelation 1:1 to 1:20, NIV 2011, and I want to be ready by the 6th of February.	1:1-1:20 end=2027-02-06 tr=niv2011
+no mocks, ch 8, 15/2	8:1-8:13 end=2027-02-15 mock=0
+our youth leader wants us to know revelation three verse fourteen to twenty two by saturday	3:14-3:22 end=2027-01-16
+thirty minutes no wait make that forty minutes a day on chapter eleven by the sixteenth of february	11:1-11:19 end=2027-02-16 min=40
+I forgot my password, please help.	
+i want to memorize revelation three twenty by tomorrow	3:20-3:20 end=2027-01-13
+I've got around 3 hours a week for this and I want to know Revelation 1 by the end of January.	1:1-1:20 end=2027-01-31 ?min
+i'd say ten to fifteen minutes a day not more for chapter fifteen before the first of february	15:1-15:8 end=2027-01-31 ?min
+my church has a big bible exam coming up and i was wondering if	
+chapters 3-4, 8 weeks, Mon Tue Thu	3:1-4:11 end=2027-03-09 days=124
+three times a week for half an hour chapter fourteen by the twenty first of february	14:1-14:20 end=2027-02-21 min=30 ?days
+Rev 6, 20 min, 3x/week, by 28 Feb	6:1-6:17 end=2027-02-28 min=20 ?days
+Smyrna and Pergamum, both letters, by this coming Friday	2:8-2:17 end=2027-01-15
+chapters 1 to 5 by palm sunday which is the 28th of march forty minutes a day	1:1-5:14 min=40 ?end
+a couple of days a week, 30 min, chapters 1-3, by 1 May	1:1-3:22 end=2027-05-01 min=30 ?days
+Thyatira, Sun only, 30 min	2:18-2:29 min=30 days=0
+I'm preparing for the youth Bible quiz on 13 February. It's chapters 1-4 and I can give it an hour a day.	1:1-4:11 end=2027-02-13 min=60
+niv 2o11, rev 1-2, 20 min, end of janaury	1:1-2:29 end=2027-01-31 min=20 tr=niv2011
+No mock tests, please. Mock tests should start a week before. Chapter 12, 14 March.	12:1-12:17 end=2027-03-14 ?mock
+2o min a day,, chapter 21 ,, exam 13th fo march ,, mocks 1 wek before	21:1-21:27 end=2027-03-13 min=20 mock=7
+by 5 Feb: Rev 3. Daily limit 20 min, Sundays off	3:1-3:22 end=2027-02-05 min=20 days=123456
+by the 10th i want rev 2, 0.5 hours a day	2:1-2:29 end=2027-02-10 min=30
+Our church's Revelation exam has been set for Saturday 20 March. Everything up to chapter 10 is on it. I can study for an hour every day.	1:1-10:11 end=2027-03-20 min=60 days=0123456
+My pastor asked our group to have Revelation 7 ready by Sunday. I can spare 50 minutes a day until then.	7:1-7:17 end=2027-01-17 min=50
+lettr to ephsus, 1 week, 10 mins a day	2:1-2:7 end=2027-01-19 min=10
+7 churches, 6 weeks, 15 min a day, NIV 2011	2:1-3:22 end=2027-02-23 min=15 tr=niv2011
+I need to have Revelation chapter 2 memorised by this Saturday, and I've got 90 minutes a day for it.	2:1-2:29 end=2027-01-16 min=90
+tuesdays and fridays for an hour because	min=60 days=25
+so the final's on april seventeenth and it's all twenty two chapters and i can do two hours a day but i need sundays off	1:1-22:21 end=2027-04-17 min=120 days=123456
+mock tests a week before and	mock=7
+TEST SUNDAY. CH 3. 60 MIN A DAY	3:1-3:22 end=2027-01-17 min=60
+Mocks 2 weeks before the exam, mocks 3 days before the exam, exam 27 Feb, ch 7	7:1-7:17 end=2027-02-27 ?mock
+Could I study chapters 1 to 5 in the 1984 edition of the NIV, 20 minutes a day, up until 21 March?	1:1-5:14 end=2027-03-21 min=20 tr=niv1984
+where's the button to turn the music off	
+i need chapters two through seven done in three months mondays tuesdays and wednesdays only	2:1-7:17 end=2027-04-12 days=123
+i'd like to learn the bit with the seven bowls by the first of march fifteen minutes a day	end=2027-03-01 min=15 ?passage
+I'd like to study chapter 10 three times a week for half an hour and finish by February 20.	10:1-10:11 end=2027-02-20 min=30 ?days
+Revelation chapter 25 by Easter, 20 minutes a day	end=2027-03-28 min=20 ?passage
+can i use the king james version for revelation twenty two and finish by the end of february	22:1-22:21 end=2027-02-28 ?tr
+good morning i would like to study chapter eight and nine and ten every day but not on friday for fifty minutes a day thank you	8:1-10:11 min=50 days=012346
+I'd like to learn chapters 2 to 4 by the weekend of our retreat, which is the 13th of March. Weekday mornings, 25 minutes.	2:1-4:11 end=2027-03-13 min=25 days=12345
+Hi! Could I please have a plan for the letter to Ephesus? 10 minutes a day until the end of January.	2:1-2:7 end=2027-01-31 min=10
+test = 28.03.2027; scope = Rev 1–5; time = 40 min per day; days = Mon–Sat	1:1-5:14 end=2027-03-28 min=40 days=123456
+revalation 1-3 by eastr, 20 mins a day	1:1-3:22 end=2027-03-28 min=20
+no mok tests please. chapter 20 by feburary 15, 20 min a dya	20:1-20:15 end=2027-02-15 min=20 mock=0
+I have dyslexia, so I need more time. Chapter 1, 30 minutes a day, by Anzac Day, with no mock tests please.	1:1-1:20 end=2027-04-25 min=30 mock=0
+The assessment at Bible college is on 14 April. It's on Revelation 1-11, and I want mock exams from three weeks before.	1:1-11:19 end=2027-04-14 mock=21
+ch 22, Sat & Sun, 1h, by 14/2	22:1-22:21 end=2027-02-14 min=60 days=06
+rev 4	4:1-4:11
+Mock tests should start 3 days before the exam. The exam is on Sunday, January 31, and it's on chapter 2.	2:1-2:29 end=2027-01-31 mock=3
+REV 1-3. EASTER. 20 MIN. NO SUNDAYS. THANK YOU.	1:1-3:22 end=2027-03-28 min=20 days=123456
+Because of my job I can study only on Wednesday evenings, for two hours. I'd like to cover chapters 17 and 18 by the end of June.	17:1-18:24 end=2027-06-30 min=120 days=3
+Ch 4+5, end of Feb, 15 min	4:1-5:14 end=2027-02-28 min=15
+let me do chapters one to three by my birthday i have an hour a day	1:1-3:22 min=60 ?end
+Can I do twenty minutes on weekdays to learn chapter 17 by the start of March?	17:1-17:18 end=2027-03-01 min=20 days=12345
+i need ot know the leters to the 7 churchs by 1st of march. 20 mins a day	2:1-3:22 end=2027-03-01 min=20
+I WANT TO FINISH REVELATION 11 BY JANUARY 31, AND I WANT THE MOCK TESTS TO BEGIN 5 DAYS BEFORE THAT.	11:1-11:19 end=2027-01-31 mock=5
+I'd like to memorize Revelation 7:9-17 for a funeral reading on Thursday.	7:9-7:17 end=2027-01-14
+How much does this website cost?	
+I commute by train on weekdays, 55 minutes, and I'd like to use that time to learn chapters 12 to 16 by the end of May.	12:1-16:21 end=2027-05-31 min=55 days=12345
+i already learnt chapters one two and three but i want to do them again by the twenty eighth of february	1:1-3:22 end=2027-02-28 again
+Please use the NASB for chapters 2-3, 20 min, by 21 March.	2:1-3:22 end=2027-03-21 min=20 ?tr
+the exam is on march twenty eighth and it's chapters one through eleven i'm free monday wednesday and friday for an hour	1:1-11:19 end=2027-03-28 min=60 days=135
+i'm new here and i don't know what i'm doing but i'd like to learn chapter three by the twenty eighth of january	3:1-3:22 end=2027-01-28
+the hole of chapter 11 by thirsday, two hours a day	11:1-11:19 end=2027-01-14 min=120
+I'd love to learn all 22 chapters by the end of the year, 35 minutes a day with Saturdays off.	1:1-22:21 end=2027-12-31 min=35 days=012345
+so basically i've got a bible test this sunday on revelation chapter two and i haven't started yet so maybe two hours a day	2:1-2:29 end=2027-01-17 min=120
+Chapters1to6,by30April,on weekends only,1.5hours a day	1:1-6:17 end=2027-04-30 min=90 days=06
+whole book, dec 31, 1 hr/day	1:1-22:21 end=2027-12-31 min=60
+Plaese make a plann for chapter 18, monday too friday 35 min, endding 26 february	18:1-18:24 end=2027-02-26 min=35 days=12345
+rev 6, korean, niv 1984, 15 min, 20 feb	6:1-6:17 end=2027-02-20 min=15 ?tr
+Could you set me up with six verses a day on chapters 1 to 7? The final test is on 9 May.	1:1-7:17 end=2027-05-09 min=40
+um can i study only on saturdays and sundays like an hour and a half each day for chapters fifteen and sixteen until the first of may	15:1-16:21 end=2027-05-01 min=90 days=06
+one hour a day but only 10 minutes a day, ch 3, mon-fri, by 13 feb	3:1-3:22 end=2027-02-13 days=12345 ?min
+put me down for the whole book by the end of the year three verses a day	1:1-22:21 end=2027-12-31 min=18
+chaptre 5, un hour a day no, i mean half an our a day, by 31 jan	5:1-5:14 end=2027-01-31 min=30
+I want it in the 1984 NIV and in the 2011 NIV, chapters 1 and 2, by Pentecost	1:1-2:29 end=2027-05-16 ?tr
+ch 20 ... 25 Jan ... 30 min	20:1-20:15 end=2027-01-25 min=30
+One hundred and twenty minutes per day, chapters 1 through 22, forty days from today.	1:1-22:21 end=2027-02-21 min=120
+the day before easter is our youth night so thats when i need ch 1-2 done lol 15 min	1:1-2:29 end=2027-03-27 min=15
+Rv 21:1-8, 1 wk, 10 min/day	21:1-21:8 end=2027-01-19 min=10
+I need something to do on my days off, which are Thursday and Friday. An hour a day on Revelation 22 until February 26.	22:1-22:21 end=2027-02-26 min=60 days=45
+Revelation 1 to 3 by the 7th of February, and I'd like	1:1-3:22 end=2027-02-07
+28/3 - ch 1-7 - weekdays - 25 mins	1:1-7:17 end=2027-03-28 min=25 days=12345
+The exam is on Sunday 18 January and it's chapter 2. I have an hour a day.	2:1-2:29 min=60 ?end
+I work shifts, so I can only study on Tuesdays and Thursdays. An hour and a half each time. I need chapters 15 and 16 by April 10.	15:1-16:21 end=2027-04-10 min=90 days=24
+As a night nurse I can only study on Sundays, Mondays and Tuesdays. Put me down for an hour, chapters 9 to 11, by 28 April.	9:1-11:19 end=2027-04-28 min=60 days=012
+ch 16-18, 30 min, mar 31, mock on the day itself	16:1-18:24 end=2027-03-31 min=30 mock=0
+i can do maybe two hours a week and i want chapters one and two by easter	1:1-2:29 end=2027-03-28 ?min
+seals, 20 min/day, mid march	end=2027-03-15 min=20 ?passage
+How do I change my avatar	
+First Saturday in March is the big quiz: Rev 13. I'm good for 20 min a day.	13:1-13:18 end=2027-03-06 min=20
+the test covers the first four chapters and it's on the twenty first of march can i have mock tests two weeks before	1:1-4:11 end=2027-03-21 mock=14
+chapters 20 to 24, half an hour on weekdays, 1 may	end=2027-05-01 min=30 days=12345 ?passage
+Everyone in my cell group is learning Revelation 14:1-5. We meet again in ten days, so that's when I need to know it.	14:1-14:5 end=2027-01-22
+I'm looking for a gentle pace: 8 minutes a day, seven days a week, for Revelation 21:1-7.	21:1-21:7 min=8 days=0123456
+Starting Monday,	
+Rev 7, 2 weeks, 12 min	7:1-7:17 end=2027-01-26 min=12
+Chapters 4 and 5, Sundays included, never on a Sunday, half an hour, until 6 March	4:1-5:14 end=2027-03-06 min=30 ?days
+nineteen eighty four niv chapter five please ten minutes a day monday to friday	5:1-5:14 min=10 days=12345 tr=niv1984
+I'd like to memorise the letters to the seven churches by the end of March.	2:1-3:22 end=2027-03-31
+I already know chapter 1 but I'd like to learn it all over again, together with chapters 2 and 3, by 30 April.	1:1-3:22 end=2027-04-30 again
+Help me learn the part about the seven trumpets by February 28, please.	end=2027-02-28 ?passage
+chapters 16 nad 17 by Pentacost, 30mn a day, mock tets 2 weeks befroe	16:1-17:18 end=2027-05-16 min=30 mock=14
+have it done by yesterday lol, chapter 7, 1 hour a day	7:1-7:17 min=60 ?end
+what if i do five verses a day could we get chapters one to ten finished by the twentieth of june	1:1-10:11 end=2027-06-20 min=35
+by the end of february (30 april), revelation 14, weekdays	14:1-14:20 days=12345 ?end
+Rev 12, Mon/Wed/Fri, 40m, test 6 March	12:1-12:17 end=2027-03-06 min=40 days=135
+When is Easter this year?	
+Everything from chapter 12 right through to the end of the book, finished by the last day of May, 50 minutes a day.	12:1-22:21 end=2027-05-31 min=50
+Who wrote the book of Revelation?	
+HELP exam on teh 21st of Mrach chapters 1-8!!! i have 90 min a dya	1:1-8:13 end=2027-03-21 min=90
+Can you recommend a good recipe for banana bread	
+Please make me a plan for Revelation 1-3 to be finished by Easter, 20 minutes a day, Monday to Friday.	1:1-3:22 end=2027-03-28 min=20 days=12345
+psalm 23, ten minutes a day, by valentine's day	end=2027-02-14 min=10 ?passage
+tell me a joke about noah's ark	
+ch 16, 15-20 min, 20 Feb	16:1-16:21 end=2027-02-20 ?min
+Rev 13-14 | 24 Feb | Wed + Sat | 1hr 15min	13:1-14:20 end=2027-02-24 min=75 days=36
+Good Fri, rev 5+6, mocks from 1 wk out	5:1-6:17 end=2027-03-26 mock=7
+We're going on a mission trip on 5 April, and before then the whole team should know Revelation 14. Let's say 10 minutes a day.	14:1-14:20 end=2027-04-04 min=10
+rev 14-15 forthy minutes per day, finnish by 3 april	14:1-15:8 end=2027-04-03 min=40
+i hav to no chapter 22 of by hart by eester sunday, i can do 25 mins a day not mondays	22:1-22:21 end=2027-03-28 min=25 days=023456
+Teach me the very last chapter of the Bible, five minutes a day, with New Year's Eve as the deadline.	22:1-22:21 end=2027-12-31 min=5
+6 verses/day, ch 1-5, end apr	1:1-5:14 end=2027-04-30 min=40
+Revelation chapter 5 is my favourite. I'd like to know it by Valentine's Day, ten minutes a day is all I can manage.	5:1-5:14 end=2027-02-14 min=10
+wanna finsih ch 19 b4 easter 10 mins a day	19:1-19:21 end=2027-03-27 min=10
+Exam's on March 31st, chapters 12 thru 14, and I want mock tests to start two weeks before.	12:1-14:20 end=2027-03-31 mock=14
+04/04, Rev 1-8, 50 min, off Fridays	1:1-8:13 end=2027-04-04 min=50 days=012346
+We are doing Revelation 12:1-17 for our dramatic reading on March 7. Four verses a day should be fine.	12:1-12:17 end=2027-03-07 min=26
+Finish chapters 1-2 by 10 December 2026, 20 min a day.	1:1-2:29 min=20 ?end
+I've promised my grandmother to recite the letter to Philadelphia at her church on February 21.	3:7-3:13 end=2027-02-21
+Next month is busy for me, but I'd still like to finish chapters 1 to 4 by 20 March with 25 minutes a day.	1:1-4:11 end=2027-03-20 min=25
+Our final is on the 17th of April, chapters 1-20. I'd like to have the practice tests start 30 days before that.	1:1-20:15 end=2027-04-17 mock=30
+revalations 4 by nxt sunday 30 mins	4:1-4:11 min=30 ?end
+Hangul Bible, ch 4, and I'd like it word perfect by Chuseok. Two verses a day.	4:1-4:11 end=2027-09-15 min=11 tr=korean
+I want to learn Revelation from chapter 3 to	?passage
+I've got a test at church on 28 March and it covers chapters 1 to 5. I can do about half an hour a day but never on Sundays because we're there all day.	1:1-5:14 end=2027-03-28 min=30 days=123456
+a quarter of an hour a day chapter twenty by the end of january	20:1-20:15 end=2027-01-31 min=15
+5 minutes a day is plenty!! i just want to know the first chapter by the first of march 😅	1:1-1:20 end=2027-03-01 min=5
+I'm teaching Sunday school on the 24th of January and need to know Revelation 1:9-20 by then.	1:9-1:20 end=2027-01-24
+There's no rush, but I'd like to learn chapter 20 with 12 minutes a day, and please leave out the mock tests.	20:1-20:15 min=12 mock=0
+okay so um i need to know the letters to the seven churches by the end of february and i've got like fifteen minutes a day	2:1-3:22 end=2027-02-28 min=15
+Seven letters, seven weeks, seven minutes a day. The ones to the churches of course.	2:1-3:22 end=2027-03-02 min=7
+could you give me chapters six to nine in eight weeks with mock tests starting one week before the end	6:1-9:21 end=2027-03-09 mock=7
+Three verses a day from Revelation 20 to 22, please. Our baptism class ends on 2 May.	20:1-22:21 end=2027-05-02 min=18
+I was going to say chapter 5, but sorry, no, I mean chapter 6. By 20 February, 25 min a day.	6:1-6:17 end=2027-02-20 min=25
+i think i can manage one verse a day so please make it chapter four and the finish date is the fifteenth of march	4:1-4:11 end=2027-03-15 min=5
+i'd like to	
+Chapter 1 thru 4 in 2 moths, 5 verses a daay	1:1-4:11 end=2027-03-12 min=35
+???	
+my name is grace and i'm eighty one years old i'd like to learn chapter twenty two before easter fifteen minutes a day please	22:1-22:21 end=2027-03-27 min=15
+My leader says we must know Revelation 6:1-17 by Friday, so I'll do two hours a day.	6:1-6:17 end=2027-01-15 min=120
+Rev 12:7-12, T/Th, 10 min, 9 Feb	12:7-12:12 end=2027-02-09 min=10 days=24
+I'd like to learn Revelation 3:40 by the end of January.	end=2027-01-31 ?passage
+Hi, could you please make me a plan that	
+asdfghjkl	
+please learn me revelation chapter nine i am from brazil my english is small twenty minutes for day until ten of march	9:1-9:21 end=2027-03-10 min=20
+I need chapter 9 in three weeks, on 31 March, with 25 min a day.	9:1-9:21 min=25 ?end
+How about one chapter a week? I want to go through Revelation 1 to 10 by April 4th, 20 minutes a day.	1:1-10:11 end=2027-04-04 min=20
+Only on weekends, please. Chapter 13, one hour each time, done by the end of February.	13:1-13:18 end=2027-02-28 min=60 days=06
+By Pentecost, I'd like to be able to say chapters 1 to 8 without looking, and I want to use the NIV from 2011.	1:1-8:13 end=2027-05-16 tr=niv2011
+2/3, ch 9, 25 min	9:1-9:21 min=25 ?end
+chaptes 1 adn 9 befroe easter, 30 min a day	end=2027-03-27 min=30 ?passage
+The Lamb and the 144,000: Revelation 14:1-5. A week from Sunday I'm reciting it.	14:1-14:5 end=2027-01-24
+rev 5 vv 1-14, 3 verses/day	5:1-5:14 min=18
+six verses a day weekdays only chapters twelve to twenty two and we finish on the thirtieth of july	12:1-22:21 end=2027-07-30 min=40 days=12345
+Three quarters of an hour a day, Rev 20:11 to 21:8, up to and including 17 February	20:11-21:8 end=2027-02-17 min=45
+My evenings are free on Monday, Tuesday and Thursday, about 45 minutes. I'd like to cover Revelation 16 to 18 by 25 April.	16:1-18:24 end=2027-04-25 min=45 days=124
+teh hole book of revelations by chrismas, 30 min a day	1:1-22:21 end=2027-12-25 min=30
+My church is doing the letters to the churches this term. I need them by the end of next month, 20 minutes a day.	2:1-3:22 end=2027-02-28 min=20
+only on weekdays, 30 mins, and	min=30 days=12345
+revelation chapter 17 verse 1 to 6 for	17:1-17:6
+I would like to study in Korean: chapters 1 to 3, 25 minutes a day, finishing by Seollal.	1:1-3:22 end=2027-02-07 min=25 tr=korean
+100 days from now I'd like to be finished with chapters 1 to 9. Forty minutes a day?	1:1-9:21 end=2027-04-22 min=40
+We have a memory verse competition on Palm Sunday. I'm doing Rev. 5 vv. 9-14 and I'll practise ten minutes a day.	5:9-5:14 end=2027-03-21 min=10
+Give me the last two chapters of Revelation, half an hour on Saturdays and Sundays, until Easter.	21:1-22:21 end=2027-03-28 min=30 days=06
+revelation zero to three by the fourteenth of february twenty minutes a day	end=2027-02-14 min=20 ?passage
+twenty five minutes a day everyday chapter ten until january thirty first no mock tests	10:1-10:11 end=2027-01-31 min=25 days=0123456 mock=0
+rev 15, 1 verse per day, not wkends	15:1-15:8 min=5 days=12345
+revelashun 1 by janurary 31st	1:1-1:20 end=2027-01-31
+hey can you make me a plan for chapters four and five i have half an hour every day and the test is on the seventh of march	4:1-5:14 end=2027-03-07 min=30 days=0123456
+would it be possible to do revelations 19 before easter with a quarter of an hour a day?	19:1-19:21 end=2027-03-27 min=15
+chaper 7 by satuday, 1 huor a day pls	7:1-7:17 end=2027-01-16 min=60
+weekdys only plz, chaptrs 8 to 10, 45 minits a day, untill 10 april	8:1-10:11 end=2027-04-10 min=45 days=12345
+forty five minutes a day on weekdays for chapters twelve thirteen and fourteen and i need to be done by the tenth of april	12:1-14:20 end=2027-04-10 min=45 days=12345
+Two weeks before Pentecost is our recital, so that's my date. Chapter 5, 10 min a day.	5:1-5:14 end=2027-05-02 min=10
+use the two thousand and eleven niv for chapters seventeen and eighteen by march sixth	17:1-18:24 end=2027-03-06 tr=niv2011
+Let's aim for chapters 6, 7 and 8 by the end of April, with practice tests starting a week before.	6:1-8:13 end=2027-04-30 mock=7
+Revelation 9 -10 , 3 vereses a day , evey day exept saterday	9:1-10:11 min=18 days=012345
+Rev 21 by Friday 14 February, ten minutes a day, no Sundays	21:1-21:27 min=10 days=123456 ?end
+redo 1-3 (know them already), 10 min/day, by 2/28	1:1-3:22 end=2027-02-28 min=10 again
+I'd rather read it in 개역한글. Revelation 14, by the 28th of February, 20 minutes a day.	14:1-14:20 end=2027-02-28 min=20 tr=korean
+One verse. That's all. Revelation 3:20. By Friday.	3:20-3:20 end=2027-01-15
+Rev 2:12-17 tmrw, 1 hour	2:12-2:17 end=2027-01-13 min=60
+On Easter Monday we have a family Bible quiz and I want to win it. It's on chapters 4 to 7. Can I have mock tests in the two weeks before?	4:1-7:17 end=2027-03-29 mock=14
+I go to a Korean church but my Korean isn't good, so chapter 1 in English please, by 16 February.	1:1-1:20 end=2027-02-16
+Starting on Monday, I'd like to do 20 minutes a day on chapter 15 and be finished by 5 February.	15:1-15:8 end=2027-02-05 min=20
+rev 1 + rev 22, by apr 11, 20m	end=2027-04-11 min=20 ?passage
+on the twentieth of march there's a competition at church and i've been given chapter thirteen verses one to ten	13:1-13:10 end=2027-03-20
+When the new year of 2028 begins I want to know all of Revelation. So: deadline 31.12.2027, every single day, 30 min.	1:1-22:21 end=2027-12-31 min=30 days=0123456
+verses 5 to 10 by friday, 20 minutes a day	end=2027-01-15 min=20 ?passage
+I will study the letter to Smyrna in the next 7 days for 10 minutes a day.	2:8-2:11 end=2027-01-19 min=10
+my microphone isn't working can you fix it	
+3/13 is the test (chapters 1 to 3), 1h30 a day, no study on 3 days: Fri, Sat, Sun	1:1-3:22 end=2027-03-13 min=90 days=1234
+Let me learn the message to Laodicea by next Sunday, 20 minutes a day.	3:14-3:22 min=20 ?end
+twenty-two chapters / one year / 20 min each day / sat + sun off	1:1-22:21 end=2028-01-12 min=20 days=12345
+I want to learn chapters 1 to 3 before the summer, 30 minutes a day.	1:1-3:22 min=30 ?end
+study days: sat and sun. study days: mon and fri. one verse a day, chapter 1	1:1-1:20 min=5 days=0156
+yeah hi chapters eighteen to twenty two twenty minutes each day the exam is the second of may	18:1-22:21 end=2027-05-02 min=20
+Mar 13 / Rev 9 & 10 / 5 verses a day	9:1-10:11 end=2027-03-13 min=35
+Starting tomorrow, give me an hour a day on chapters 19-20 until the 30th of January.	19:1-20:15 end=2027-01-30 min=60
+Reveltion 12 to 14, evry day, 30 minuts, test on 14 Marhc	12:1-14:20 end=2027-03-14 min=30 days=0123456
+I'm thinking of starting on 1 February and finishing on 1 April. The passage is Revelation 2:1 to 3:6.	2:1-3:6 end=2027-04-01
+Two verses a day, no Sundays, chapter 18, and I'd like to be done by June 1.	18:1-18:24 end=2027-06-01 min=11 days=123456
+i alredy know 1-3 but want too lern them agian, 15 min a day till 20 febuary	1:1-3:22 end=2027-02-20 min=15 again
+KJV, rev 22, 10 min, 14 Feb	22:1-22:21 end=2027-02-14 min=10 ?tr
+koraen bible, chapters 1 an 2, 20 minuts, tusday and thrusday	1:1-2:29 min=20 days=24 tr=korean
+ch 14-16, 90 mins, Sats only, by 30/4	14:1-16:21 end=2027-04-30 min=90 days=6
+englsh standerd version, chapter 3, 15 min a day till end of march	3:1-3:22 end=2027-03-31 min=15 ?tr
+my exam on chapter 4 was on 3 January 2027 and i can do 30 min a day	4:1-4:11 min=30 ?end
+i wnat to lern chapters 4 adn 5 by teh end of febuary, 15 min a day	4:1-5:14 end=2027-02-28 min=15
+Thirty minutes a day, every day of the week, Revelation 6 to 9, and the test is on 18 April.	6:1-9:21 end=2027-04-18 min=30 days=0123456
+20 min on weekdays but 1 hour on Saturdays, chapter 12, end of March, no Sundays	12:1-12:17 end=2027-03-31 days=123456 ?min
+Rev 17-18. By May 1st. Weekdays, 35 minutes.	17:1-18:24 end=2027-05-01 min=35 days=12345
+what's the weather like in Sydney today	
+exam 21 mar, rev 1-9, mocks 2 wks before	1:1-9:21 end=2027-03-21 mock=14
+i want to do a chapter a week from chapter one to chapter eight by the end of march	1:1-8:13 end=2027-03-31
+My daughter and I want to do the whole book of Revelation before Christmas, 45 minutes a day.	1:1-22:21 end=2027-12-24 min=45
+15 minutes in the morning and another 15 at night, chapter 6, by 11 February	6:1-6:17 end=2027-02-11 min=30
+I want to memorise the Gospel of John chapter 3 by Easter, 15 minutes a day	end=2027-03-28 min=15 ?passage
+Weekends only, Tuesday and Thursday only, chapter 10, 20 min.	10:1-10:11 min=20 ?days
+what time does the service start on sunday	
+Never on Mondays. Just Mondays and Tuesdays. Chapter 13, 40 min, end of April.	13:1-13:18 end=2027-04-30 min=40 ?days
+My wife and I would like to go through chapters 2 to 5 together, Fridays and Saturdays only, by 15 May.	2:1-5:14 end=2027-05-15 days=56
+🙏 ch 21 ✨ by 28 Feb 📅 10 min a day ⏰	21:1-21:27 end=2027-02-28 min=10
+REVELATIONS 13 AND 14 IN THREE WEEKS PLEASE	13:1-14:20 end=2027-02-02
+in two weeks i have to say chapter one from memory at church so give me an hour every day	1:1-1:20 end=2027-01-26 min=60 days=0123456
+I want to learn chapters 1 and 5 by Easter, 20 minutes a day.	end=2027-03-28 min=20 ?passage
+Can you help me learn chapters 4 and 5 in the next six weeks? I have 15 minutes each day.	4:1-5:14 end=2027-02-23 min=15
+Rev. 13, KRV Korean, 20min, Tue+Thu	13:1-13:18 min=20 days=24 tr=korean
+I need Romans 8 for my confirmation on 16 May, five verses a day, Mondays to Fridays	end=2027-05-16 min=35 days=12345 ?passage
+by easter	end=2027-03-28
+The seminary entrance test is on 22 February and covers Revelation 1 to 22, so I'll need three hours a day.	1:1-22:21 end=2027-02-22 min=180
+20 minutes a day	min=20
+rev 15:1-12, by 6 feb, 10 min a day	end=2027-02-06 min=10 ?passage
+I'd like to have Revelation 4 memorised by my mum's birthday. Fifteen minutes a day, weekdays.	4:1-4:11 min=15 days=12345 ?end
+My goal is five verses a day, weekdays only, chapters 1 through 6, done by May 31.	1:1-6:17 end=2027-05-31 min=35 days=12345
+Korean. Ch 1. 5 min a day.	1:1-1:20 min=5 tr=korean
+ch4 v1-11 - this sat - 45min	4:1-4:11 end=2027-01-16 min=45
+play the racing game with me	
+I read the ESV at home. Can I do Revelation 7 with it by 1 March, ten minutes a day?	7:1-7:17 end=2027-03-01 min=10 ?tr
+i want to be ready with chapter six by next sunday twenty minutes a day	6:1-6:17 min=20 ?end
+I'm a slow learner, so just one verse a day. I'd like chapter 1, and there's no deadline.	1:1-1:20 min=5
+2027-03-20. Rev 1-6. 1 h/day.	1:1-6:17 end=2027-03-20 min=60
+Revelation XII by the ides of March (that's the 15th), 30 min a day	12:1-12:17 end=2027-03-15 min=30
+45 min, everyday except mon, ch 11, 27 Feb	11:1-11:19 end=2027-02-27 min=45 days=023456
+the whole book, 40 minutes a day, my plan is to	1:1-22:21 min=40
+The kids and I would like to learn three chapters by Easter. We have 15 minutes after dinner every day.	end=2027-03-28 min=15 days=0123456 ?passage
+our small group test is this sunday and its on ch 3 v 14-22. I can put in two hours a day.	3:14-3:22 end=2027-01-17 min=120
+testing testing one two three	
+uh i want to go over everything i know from chapters one to five one more time with twenty minutes a day until the thirteenth of march	1:1-5:14 end=2027-03-13 min=20 again
+chs 6-8; 45 min; no Sun; by 4/18	6:1-8:13 end=2027-04-18 min=45 days=123456
+rev 1-2, 2 hrs/wk, easter	1:1-2:29 end=2027-03-28 ?min
+CHAPTER 99 BY SATURDAY!!! 480 MINUTES A DAY!!!	end=2027-01-16 min=480 ?passage
+Chapters 21 and 22 by March, please, twenty-five minutes a day.	21:1-22:21 min=25 ?end
+The test on chapters 8-9 is on 31 April. I've got 45 minutes a day.	8:1-9:21 min=45 ?end
+Use the 1984 NIV please, since that's the one I grew up with. Chapters 19 to 22 by Pentecost.	19:1-22:21 end=2027-05-16 tr=niv1984
+i will study 12 hours a day chapters 1 to 22 by the end of january	1:1-22:21 end=2027-01-31 ?min
+exam on 21 February, chapters 2 and 3, let me think about the	2:1-3:22 end=2027-02-21
+lol this is so cool	
+I can only study on days that start with T, so Tuesday and Thursday. Chapter 16, one hour, before 1 April.	16:1-16:21 end=2027-03-31 min=60 days=24
+Mock tests from 1 March, real test on 15 March, chapters 11 to 13.	11:1-13:18 end=2027-03-15 mock=14
+Revelaton chpter 2 verces 1-7, befor sunday, 15 min a day	2:1-2:7 end=2027-01-16 min=15
+well the thing is i work weekends so weekdays only and i get about forty minutes on the bus and i need chapters one to six by pentecost	1:1-6:17 end=2027-05-16 min=40 days=12345
+I have to recite Revelation 22 in front of the congregation on Easter Sunday, so start the mock tests ten days before that.	22:1-22:21 end=2027-03-28 mock=10
+Rev 3;14-22 by the 24th of januray, ten minuets a day	3:14-3:22 end=2027-01-24 min=10
+i want to redo the verses i already know in chapter 5, um	5:1-5:14 again
+my friend and i are learning revelation two one to seven for the service on the seventeenth of january	2:1-2:7 end=2027-01-17
+I failed the last test on chapter 12, so I need to pass the retake on February 3.	12:1-12:17 end=2027-02-03
+Are you a real person or a robot?	
+Revelatoin 21 & 22 in 6 weks. 25 mintes a day. No sundys	21:1-22:21 end=2027-02-23 min=25 days=123456
+M-F, half hr, rev 10-12, due 19 Feb	10:1-12:17 end=2027-02-19 min=30 days=12345
+in korean please, 15 minutes a day, but	min=15 tr=korean
+Thanks heaps, God bless you all 😊	
+Could the mock tests happen only on the day of the exam itself? That's 27 March. Chapters 7 to 9.	7:1-9:21 end=2027-03-27 mock=0
+By Good Friday I want to know Revelation 21 and 22 off by heart. I can study on Mondays, Wednesdays and Fridays for 40 minutes.	21:1-22:21 end=2027-03-26 min=40 days=135
+I'm in Year 11 and I've got exams in June, so I need to have chapters 1-2 done by 1 May. 15 minutes a day on school days, Monday to Friday.	1:1-2:29 end=2027-05-01 min=15 days=12345
+Easter's when the test is. Quarter of an hour's what I've got. Twelve's the chapter.	12:1-12:17 end=2027-03-28 min=15
+I need to finish chapter 6 by next week, with 30 minutes a day.	6:1-6:17 min=30 ?end
+Ash Wednesday (10 February) is my deadline for ch. 9, a dozen minutes a day will do	9:1-9:21 end=2027-02-10 min=12
+8 hours a day!!! I'm on leave. Chapters 1-10 by the end of January.	1:1-10:11 end=2027-01-31 min=480
+Help me get through chapters 10 and 11 by mid February, no mock tests needed.	10:1-11:19 end=2027-02-15 mock=0
+I've read Revelation many times but never memorised any of it. Let me begin with chapter 21, 20 minutes a day on Tuesdays, Thursdays and Saturdays.	21:1-21:27 min=20 days=246
+I want to study every day except Wednesday, 30 minutes, and be finished with chapters 8 and 9 by March 5th.	8:1-9:21 end=2027-03-05 min=30 days=012456
+i can do 20 minutes a day, chapter 8, 45 minutes a day, by 28 feb	8:1-8:13 end=2027-02-28 ?min
+remind me what day easter is never mind just make it by easter chapters twenty and twenty one half an hour	20:1-21:27 end=2027-03-28 min=30
+Easter. Ch 2-3. 20 min.	2:1-3:22 end=2027-03-28 min=20
+Chapters 3, 2 and 1, in whatever order you like, before May, 20 min on Fridays.	1:1-3:22 end=2027-04-30 min=20 days=5
+finish date 1 may. chapter 16. 20 min a day. finish date 1 june.	16:1-16:21 min=20 ?end
+I'll be sitting an exam on chapters 1 to 12 on 23 May. Forty-five minutes a day, but Friday is my day off.	1:1-12:17 end=2027-05-23 min=45 days=012346
+my kids are nine and twelve and we want to learn chapter twenty one together ten minutes a day at breakfast by mid april	21:1-21:27 end=2027-04-15 min=10
+rev1-3by31march20minaday	1:1-3:22 end=2027-03-31 min=20
+i'd like to do a chapter a day, only on weekdays, and be done with the whole of revelation by 26 february	1:1-22:21 end=2027-02-26 days=12345
+okay chapter nineteen twenty minutes a day and i'll tell you the	19:1-19:21 min=20
+Chapters 1-4 by the last Sunday of February, please, and give me mock tests for the last 10 days.	1:1-4:11 end=2027-02-28 mock=10
+Mondays to Saturdays suit me. I'd like to finish chapters 8 to 11 by 10 May, two verses a day.	8:1-11:19 end=2027-05-10 min=11 days=123456
+chapter 10, 3 tmies a week, 20 min, by 28 feb	10:1-10:11 end=2027-02-28 min=20 ?days
+chapters 6 to 8 and then maybe	6:1-8:13
+order me a pizza with extra cheese please	
+Can I learn Revelation 6 in Spanish? 20 minutes a day, Easter is the goal.	6:1-6:17 end=2027-03-28 min=20 ?tr
+final 11 june, ch 1-22, 40 min/day, mocks 21 days before	1:1-22:21 end=2027-06-11 min=40 mock=21
+Sundays are for church, Saturdays are for footy, so the other five days: 20 min, chapters 1-2, end of Feb.	1:1-2:29 end=2027-02-28 min=20 days=12345
+I am 74 and my memory isn't what it was. Could we do chapter 4 only, 15 minutes a day, by the middle of March?	4:1-4:11 end=2027-03-15 min=15
+Revelation 1-3 by Easter, so by 4 April, 20 minutes a day	1:1-3:22 min=20 ?end
+I want the last five verses of Revelation 22 in my head by the 20th.	22:17-22:21 end=2027-01-20
+chapter two and chapter twelve by the end of april thirty minutes a day	end=2027-04-30 min=30 ?passage
+1.5 hrs/day, rev 1-14, pentecost	1:1-14:20 end=2027-05-16 min=90
+revelation twenty one verses one to eight by valentine's day ten minutes a day	21:1-21:8 end=2027-02-14 min=10
+ch 5, 30 february, 15 min	5:1-5:14 min=15 ?end
+sunday monday and thursday are good for me one hour chapters nine to twelve by easter monday	9:1-12:17 end=2027-03-29 min=60 days=014
+i don't want any mock tests just chapter seventeen for twelve minutes a day until the end of march	17:1-17:18 end=2027-03-31 min=12 mock=0
+no mock tests, chap 11, wait my phone is	11:1-11:19 mock=0
+moday wensday and friday, chapter 6, 40 min, by 5 march	6:1-6:17 end=2027-03-05 min=40 days=135
+make the mock tests start ten days before the exam which is on the fourteenth of march and it's chapters one two three four	1:1-4:11 end=2027-03-14 mock=10
+I'd like to memorise Revelation 4 and 5 before Good Friday, about 25 minutes a day, Monday to Saturday.	4:1-5:14 end=2027-03-25 min=25 days=123456
+Our small group is being tested on the seven churches on 14 March, so can I please have mock tests from five days before?	2:1-3:22 end=2027-03-14 mock=5
+Could you set up a plan for the whole book of Revelation, finishing on New Year's Eve? I'm retired so an hour a day is fine.	1:1-22:21 end=2027-12-31 min=60
+Chapters 21 and 22, please. They were read at my nan's funeral and I'd love to know them by heart by Palm Sunday.	21:1-22:21 end=2027-03-21
+Hi! I learned chapter 1 last year but it's gotten rusty, so I want to do those verses over again, 15 minutes a day until January 31st.	1:1-1:20 end=2027-01-31 min=15 again
+Revelation 12 in Korean, every day for the next three weeks.	12:1-12:17 end=2027-02-02 days=0123456 tr=korean
+We have a quiz at youth on the 19th of February covering chapters 6 through 8. I can do Tuesdays and Thursdays, 40 mins each time.	6:1-8:13 end=2027-02-19 min=40 days=24
+Please don't give me any mock tests, they stress me out. I just want to learn Revelation 22 slowly, ten minutes a day.	22:1-22:21 min=10 mock=0
+My English is not so good so I take the Korean Bible. I study chapter 14, always Monday to Friday, 30 minutes in one day.	14:1-14:20 min=30 days=12345 tr=korean
+I want to know Revelation 1:4-8 by this Sunday because I'm reading it out in church.	1:4-1:8 end=2027-01-17
+Exam is March 20. Chapters 15, 16 and 17. NIV 2011. I can give it three quarters of an hour a day, but not on Wednesdays because of band practice.	15:1-17:18 end=2027-03-20 min=45 days=012456 tr=niv2011
+The kids and I are learning the letter to Philadelphia together on weekends, twenty minutes a day, hopefully done by the end of February.	3:7-3:13 end=2027-02-28 min=20 days=06
+I grew up on the 1984 NIV, so could I use that one for chapters 19 to 22? There's no rush, say by 30 June.	19:1-22:21 end=2027-06-30 tr=niv1984
+How do I get a plan for Revelation 7:9-17 that ends in two weeks and leaves out Saturdays and Sundays?	7:9-7:17 end=2027-01-26 days=12345
+Is it possible to do chapters 2 to 3 at four verses a day, with the mock tests starting a week before the exam on 10 April?	2:1-3:22 end=2027-04-10 min=26 mock=7
+We leave for our mission trip in May and I'd love to have Revelation 5 down by May 3rd. I'm only free on Fridays.	5:1-5:14 end=2027-05-03 days=5
+I work night shift Sunday to Wednesday, so I can only study Thursday, Friday and Saturday. Half an hour a day on chapters 8 and 9 would be good.	8:1-9:21 min=30 days=456
+Need the ESV if you have it. Revelation 3:14-22, test on the 5th of Feb.	3:14-3:22 end=2027-02-05 ?tr
+I'm hoping to learn chapters 1 and 20 by Pentecost, and I could study 35 minutes a day.	end=2027-05-16 min=35 ?passage
+Can I do chapter 13 by next week? I have about 50 minutes a day.	13:1-13:18 min=50 ?end
+My pastor asked us to know the seven seals before Easter. I'll study every day, 20 minutes or so.	end=2027-03-27 min=20 days=0123456 ?passage
+I'm after Revelation 10 and 11 in the NIV, finishing some time before summer.	10:1-11:19 ?end ?tr
+I've only got two hours a week, on Mondays and Wednesdays, for chapter 18.	18:1-18:24 days=13 ?min
+We'll be camping over Australia Day, so I'd want to be finished with the first two chapters by the 24th.	1:1-2:29 end=2027-01-24
+Start me on Monday please. I want to get through Revelation 16 by 28/2, studying every day except Tuesday and Sunday.	16:1-16:21 end=2027-02-28 days=13456
+I know most of chapter 4 already, but please put those verses in again too; 20 minutes a day will do, with the mock tests starting two days before.	4:1-4:11 min=20 mock=2 again
+My daughter is sitting her Bible knowledge exam on Saturday 6 March, and she needs Revelation 2:1-11. She can manage three verses a day.	2:1-2:11 end=2027-03-06 min=18
+Everything from chapter 12 to the end of the book by Christmas, three times a week.	12:1-22:21 end=2027-12-25 ?days
+Would it be okay to go for 90 minutes a day, weekdays only, until the middle of March? I'm preparing chapters 6 to 11.	6:1-11:19 end=2027-03-15 min=90 days=12345
+I prefer the 개역한글 text, and I'd take the mock test on the day of the exam itself, which is 25 April.	end=2027-04-25 mock=0 tr=korean
+Just one verse a day for me, I'm 83! Chapter 1, verses 1 to 8, and never on a Sunday.	1:1-1:8 min=5 days=123456
+Let's say ten days from now for Revelation 21:1-7, an hour and a quarter a day.	21:1-21:7 end=2027-01-22 min=75
+ch 5. 20 min/day. mon-fri. due 26 feb	5:1-5:14 end=2027-02-26 min=20 days=12345
+Rev 17, 12 Apr, NIV84, mocks 3 days prior	17:1-17:18 end=2027-04-12 mock=3 tr=niv1984
+whole book, 31/12, 1 hr a day, no mocks	1:1-22:21 end=2027-12-31 min=60 mock=0
+3:1-6 / by fri / 10min per day	3:1-3:6 end=2027-01-15 min=10
+tue thu sat 45m — 19:1 to 20:15	19:1-20:15 min=45 days=246
+rev 2 + 3 b4 easter, everyday	2:1-3:22 end=2027-03-27 days=0123456
+Smyrna by the weekend, 2 verses a day	2:8-2:11 end=2027-01-16 min=11
+chap 9 - 3/4 - 30 mins a day	9:1-9:21 min=30 ?end
+exam 4/25, chs 10-14, weekends only	10:1-14:20 end=2027-04-25 days=06
+redo ch 6 (know it already), 15 min a day, by end of jan	6:1-6:17 end=2027-01-31 min=15 again
+KJV, 22:1-5, in 1 month	22:1-22:5 end=2027-02-12 ?tr
+laodicea. korean. mocks off.	3:14-3:22 mock=0 tr=korean
+5 verses/day, not thurs, ch 11	11:1-11:19 min=35 days=012356
+test 2nd March: ch 1-3. niv 2011. every other day	1:1-3:22 end=2027-03-02 tr=niv2011 ?days
+Study goal: 14:6-13; finish 13 Feb; Sun/Wed/Fri	14:6-14:13 end=2027-02-13 days=035
+ch 7 & 8, 20-30 mins a day, by mid feb	7:1-8:13 end=2027-02-15 ?min
+hey i want to learn revelation chapter six verses nine through eleven by the twenty first of march and i have like fifteen minutes a day	6:9-6:11 end=2027-03-21 min=15
+okay so um my test is on sunday and it's on revelation two verses one to seven can you make it every day please	2:1-2:7 end=2027-01-17 days=0123456
+i need to finish chapters four five and six in six weeks monday wednesday and friday for half an hour	4:1-6:17 end=2027-02-23 min=30 days=135
+good morning dear i would like to study the whole of revelation with my husband by the end of the year we have an hour and a half a day	1:1-22:21 end=2027-12-31 min=90
+can you do the korean one for me chapter thirteen verse one to ten and no mock tests thanks	13:1-13:10 mock=0 tr=korean
+i'm driving right now so just put down chapter twenty two for twenty five minutes a day until easter	22:1-22:21 end=2027-03-28 min=25
+so basically i've already memorised chapter three but i wanna go through it all again before the tenth of february	3:1-3:22 end=2027-02-09 again
+start the mock exams four days before the date and the date is april the eighteenth oh and skip sundays	end=2027-04-18 days=123456 mock=4
+let me think revelation one to five i guess by the end of march forty minutes a day weekdays	1:1-5:14 end=2027-03-31 min=40 days=12345
+my grandson set this up for me i want to learn the letter to sardis and i can do ten minutes a day not on tuesdays because that's bowls	3:1-3:6 min=10 days=013456
+revelation twenty one verses one to four by saturday please	21:1-21:4 end=2027-01-16
+we've got bible bowl on may fifteenth and it covers chapters eight to eleven use the nineteen eighty four niv	8:1-11:19 end=2027-05-15 tr=niv1984
+yeah nah just weekends mate chapter sixteen about an hour a day and wrap it up by the end of feb	16:1-16:21 end=2027-02-28 min=60 days=06
+i want to do two verses a day of chapter nineteen in the twenty eleven niv	19:1-19:21 min=11 tr=niv2011
+uh it's only the one revelation eleven verse nineteen by tomorrow night	11:19-11:19 end=2027-01-13
+teacher said we must know chapters one two and three by next month and i am free every saturday	1:1-3:22 days=6 ?end
+i'd like to finish chapter fifteen within ten days and practise it in korean	15:1-15:8 end=2027-01-22 tr=korean
+revelation seventeen and eighteen for twenty to thirty minutes a day by anzac day	17:1-18:24 end=2027-04-25 ?min
+revelaton chpater 3 by the 22nd of febuary, 20 minuets a day	3:1-3:22 end=2027-02-22 min=20
+i wnat to lern chapters 1-4 befor easter, mon tue wed thur	1:1-4:11 end=2027-03-27 days=1234
+Plese make plan for Revalation 20, 30 min evry day	20:1-20:15 min=30 days=0123456
+chatper 12 adn 13, wekdays only, finsh by 5 march	12:1-13:18 end=2027-03-05 days=12345
+mok tests start 6 days befroe the exam on 18 april, chapters 14 too 16	14:1-16:21 end=2027-04-18 mock=6
+the seven chruches by palm sundya, 3 verss a day	2:1-3:22 end=2027-03-21 min=18
+hi can u do rev 5 wiht korean bibel, half an huor a day	5:1-5:14 min=30 tr=korean
+Revelations 21 & 22 untill the end of Januray, execpt fridays	21:1-22:21 end=2027-01-31 days=012346
+no mokc tests plz. rev 9:1-12, 15 mins a day, due thrusday	9:1-9:12 end=2027-01-14 min=15 mock=0
+i alredy know chp 2 but want too learn it agian, by 1st aprl	2:1-2:29 end=2027-04-01 again
+Im studing chaptr 18 on satudays and sundays, 1 houre a day, exma 30 jan	18:1-18:24 end=2027-01-30 min=60 days=06
+letter to thyatria (2:18-29), NIV2011, 4 verses a dya	2:18-2:29 min=26 tr=niv2011
+10 mintues evreyday, chaper 1 verse 9 to 20, done in too weeks	1:9-1:20 end=2027-01-26 min=10 days=0123456
+reveltion 6-7 by teh 13th of Mrach, NIV, tuseday n thrusday	6:1-7:17 end=2027-03-13 days=24 ?tr
+Saturday week is my test (yes, I'm Australian): Rev 4, half an hour a day	4:1-4:11 end=2027-01-23 min=30
+T minus 30 days! Chapters 1 through 3, blood, sweat and tears, 45 min a day	1:1-3:22 end=2027-02-11 min=45
+All of Revelation except the last chapter, by Chuseok, weekdays	1:1-21:27 end=2027-09-15 days=12345
+Quarter of an hour a day. The final ten verses of chapter 22. Done a fortnight before Easter.	22:12-22:21 end=2027-03-14 min=15
+Not chapter 1, not chapter 2: begin at 3 and stop at the end of 5. I'll study any day ending in y	3:1-5:14 days=0123456
+My wife picked the date (7 March), I picked the passage (14:1 to 14:13), our pastor picked the NIV 2011, and the dog leaves me 25 minutes a day	14:1-14:13 end=2027-03-07 min=25 tr=niv2011
+Exactly 100 days from today I sit my ordination exam. Full book, two hours a day, Sunday is rest	1:1-22:21 end=2027-04-22 min=120 days=123456
+the verse with 666 (13:18), nothing else, by lunchtime on Friday	13:18-13:18 end=2027-01-15
+Dear Sir/Madam, kindly arrange chapters IX and X, 20 minutes a day, to conclude on the last day of April. Yours faithfully, Harold	9:1-10:11 end=2027-04-30 min=20
+me: lazy. chapter: 8. time: 5 min a day. days: sun + mon. mocks: nope	8:1-8:13 min=5 days=01 mock=0
+30 minutes a day, sorry, I meant 40, for chapter 11, up to and including the 2nd of May	11:1-11:19 end=2027-05-02 min=40
+I fast on Wednesdays and Fridays and those are the two days I'd study. Rev 15, ready for the Sunday after Easter	15:1-15:8 end=2027-04-04 days=35
+chapters 8 and 9, 25 minutes a day and	8:1-9:21 min=25
+i want to learn revelation 19 by the end of april but i'm not sure if	19:1-19:21 end=2027-04-30
+Could you please make me a	
+mock tests starting two days before the	mock=2
+so it's for our church camp quiz on 9 april and we	end=2027-04-09
+every monday and thursday for 35 minutes, and what i really want is	min=35 days=14
+Rev 3:20 in korean, 10 min a day, then maybe	3:20-3:20 min=10 tr=korean
+i already know 1:1-3 and want to go over it again, also	1:1-1:3 again
+The exam is on Easter Sunday, 4 April, and covers chapters 1 to 7. Thirty-five minutes a day.	1:1-7:17 min=35 ?end
+Need rev 10 done by Friday the 6th of March, NIV 2011	10:1-10:11 tr=niv2011 ?end
+I can study weekdays only, so Tuesday, Thursday and Saturday, for chapter 20 by 15 Feb.	20:1-20:15 end=2027-02-15 ?days
+15 minutes a day is my limit, so put me down for 30 minutes a day on the letter to Ephesus	2:1-2:7 ?min
+just chapter 4, that is 5:1 to 5:14, every day please	days=0123456 ?passage
+NIV 2011 please, the 1984 edition, with chapter 22 finished by 21 feb	22:1-22:21 end=2027-02-21 ?tr
+Can chapter 24 be done by the end of February on 20 minutes a day?	end=2027-02-28 min=20 ?passage
+I'd like to memorise Revelation 14 verses 25 to 30, weekdays, before Easter	end=2027-03-27 days=12345 ?passage
+finish chapters 1 and 2 by 5 January 2027, mock tests 1 day before	1:1-2:29 mock=1 ?end
+due 30 february, rev 6, 20 min a day	6:1-6:17 min=20 ?end
+hardcore mode: 10 hours a day, whole book, done by valentines day	1:1-22:21 end=2027-02-14 ?min
+I want to study Daniel 7 to 12 instead, by 1 May, on Sundays	end=2027-05-01 days=0 ?passage
+On weekdays I've got 15 minutes a day but on weekends a full hour a day. Chapters 17 to 19.	17:1-19:21 days=0123456 ?min
+how do i reset my password, it keeps saying wrong email	
+What time does the 10am service finish on Sundays?	
+can you order me two large pepperoni pizzas for 7pm	
+who won the cricket last night	
+My koala's hat has vanished and I'd like it back please	
+lol this site is so slow on my phone	
+remind my husband to pick up milk by friday	
+Hi! I'd like to learn chapters 1 to 4 before Easter please, I can manage about 25 minutes a day	1:1-4:11 end=2027-03-27 min=25
+rev 6, 15 min/day, mon wed fri	6:1-6:17 min=15 days=135
+whole book by christmas, half an hour a day	1:1-22:21 end=2027-12-25 min=30
+i want to memorise revelation chapter twenty one by the end of february	21:1-21:27 end=2027-02-28
+Revelation 14, exam on 27 February, 40 mins a day, no Sundays	14:1-14:20 end=2027-02-27 min=40 days=123456
+chapters 2 and 3 in the 2011 NIV by valentines day	2:1-3:22 end=2027-02-14 tr=niv2011
+Can I do the letters to the seven churches by Good Friday? weekdays only, 20 min	2:1-3:22 end=2027-03-26 min=20 days=12345
+our test is on sunday and its on chapter 5	5:1-5:14 end=2027-01-17
+ch 10-11, 6 weeks, 30 mins	10:1-11:19 end=2027-02-23 min=30
+im doing rev 1:1-8 this week, ten minutes a day	1:1-1:8 end=2027-01-17 min=10
+Need to know chapters 7 through 9 by the 20th of March. An hour every Saturday and Sunday is what I've got.	7:1-9:21 end=2027-03-20 min=60 days=06
+korean bible, chapter 1, by 7 february	1:1-1:20 end=2027-02-07 tr=korean
+I am a slow learner so three verses a day of chapter 12 please	12:1-12:17 min=18
+rev 22 by friday!!	22:1-22:21 end=2027-01-15
+we have a test at church on March 14 covering revelation 1 to 5, I'd want the mock tests to start a week before	1:1-5:14 end=2027-03-14 mock=7
+rev 13 tues & thurs 45 min end of march	13:1-13:18 end=2027-03-31 min=45 days=24
+okay so I would like to study chapter four and chapter five for the next three weeks about fifteen minutes a day	4:1-5:14 end=2027-02-02 min=15
+just the letter to Philadelphia, by this Saturday	3:7-3:13 end=2027-01-16
+1984 NIV, ch 19-20, mid february, every day	19:1-20:15 end=2027-02-15 days=0123456 tr=niv1984
+Learn Rev 3:20 by tomorrow	3:20-3:20 end=2027-01-13
+I'd like to go through all of Revelation by the end of the year, 20 minutes a day, any day except Sunday	1:1-22:21 end=2027-12-31 min=20 days=123456
+My daughter and I are learning chapter 2 together, 10 minutes a day after school, Monday to Friday	2:1-2:29 min=10 days=12345
+i learnt ch 1-3 last year but forgot most of it, want to learn them again by palm sunday	1:1-3:22 end=2027-03-21 again
+rev 17 + 18, 2 april, 35min, mocks 5 days before	17:1-18:24 end=2027-04-02 min=35 mock=5
+Finish chapter 8 in ten days	8:1-8:13 end=2027-01-22
+chapters 15 and 16 by the end of the month, no mock tests thanks	15:1-16:21 end=2027-01-31 mock=0
+Hello, I am 72 and would like to learn Revelation 21 and 22 by Pentecost. I have an hour a day.	21:1-22:21 end=2027-05-16 min=60
+rev 20 niv 2011 28/2	20:1-20:15 end=2027-02-28 tr=niv2011
+i can study on mondays wednesdays and saturdays for thirty minutes and i want to finish revelation six to eight by the tenth of april	6:1-8:13 end=2027-04-10 min=30 days=136
+Chapter 9 before Sunday, 1 hour a day	9:1-9:21 end=2027-01-16 min=60
+exam 31 march on ch 1-11. weekdays 50 min	1:1-11:19 end=2027-03-31 min=50 days=12345
+I'm hoping to get Rev 4 done in two weeks, doing 4 verses a day	4:1-4:11 end=2027-01-26 min=26
+letter to ephesus by thursday	2:1-2:7 end=2027-01-14
+revelation 11 in korean, 20 mins a day, not wednesdays because we have service	11:1-11:19 min=20 days=012456 tr=korean
+The last three chapters by 1 May please, with mock tests starting two weeks before	20:1-22:21 end=2027-05-01 mock=14
+rev 12:1-6, 5 min a day	12:1-12:6 min=5
+so basically i have a month to learn chapters 1 and 2 and i've got like 20 min on the train every weekday	1:1-2:29 end=2027-02-12 min=20 days=12345
+Starting Monday I'd like to do chapter 16, 25 minutes a day, finishing by 6 Feb	16:1-16:21 end=2027-02-06 min=25
+ch 18 by feb 21, weekends	18:1-18:24 end=2027-02-21 days=06
+I already know chapter 5 but want to go over it again from scratch, the test is on February 14th	5:1-5:14 end=2027-02-14 again
+teach me rev 21:1-4 by wednesday	21:1-21:4 end=2027-01-13
+I want to learn Revelation chapters 4 to 7 in time for our Bible exam on Sunday 7 March. 30 min a day, with Fridays off.	4:1-7:17 end=2027-03-07 min=30 days=012346
+rev 1-22, end of november, 1hr	1:1-22:21 end=2027-11-30 min=60
+quarter of an hour a day on chapter 10, want it done by the first of february	10:1-10:11 end=2027-02-01 min=15
+Laodicea letter, tues thurs sat, by end of jan	3:14-3:22 end=2027-01-31 days=246
+two verses a day from chapter 14 every day no days off	14:1-14:20 min=11 days=0123456
+me and my small group are doing chapters 6 and 7 by 2027-02-20. mock tests the day before	6:1-7:17 end=2027-02-20 mock=1
+chapter 13 vs 1 to 10 by next month 5th february, 15 mins	13:1-13:10 end=2027-02-05 min=15
+Please set me up for revelation 19, NIV 1984, 45 minutes, Monday to Thursday, exam on 18 March	19:1-19:21 end=2027-03-18 min=45 days=1234 tr=niv1984
+i only have sundays. chapter 2 by easter	2:1-2:29 end=2027-03-28 days=0
+rev 8-9 in 40 days 20min/day	8:1-9:21 end=2027-02-21 min=20
+90 minutes a day, chapters 1-10, test on the 28th of February, mocks from 10 days before	1:1-10:11 end=2027-02-28 min=90 mock=10
+I'd like to learn one chapter a week and get through chapters 1 to 6 by the end of April	1:1-6:17 end=2027-04-30
+ch5 v1-10 by the weekend	5:1-5:10 end=2027-01-16
+Learning Revelation for the first time! Chapter 1 to begin with, 10 min a day	1:1-1:20 min=10
+half an hour on tuesdays and fridays for chapter seventeen until the end of march	17:1-17:18 end=2027-03-31 min=30 days=25
+chapter 12 to 14 by mid march. skip saturdays. 40 minutes	12:1-14:20 end=2027-03-15 min=40 days=012345
+I want to finish the book of revelation in 3 months with an hour and a half a day	1:1-22:21 end=2027-04-12 min=90
+Rev 15, one verse a day	15:1-15:8 min=5
+could you do me a plan for rev 2:8-11 (smyrna), by jan 23, five days a week mon to fri	2:8-2:11 end=2027-01-23 days=12345
+gotta know chapters 3 and 4 by the 24th, 25 mins every day	3:1-4:11 end=2027-01-24 min=25 days=0123456
+Working nights so I can only do Mon, Tue and Sun, about 40 min. Chapters 20-21 by 11 April.	20:1-21:27 end=2027-04-11 min=40 days=012
+chapter 11 english, 5 weeks from today, 20 minutes a day	11:1-11:19 end=2027-02-16 min=20
+Mocks on the day itself is fine. Rev 7 by 13 feb	7:1-7:17 end=2027-02-13 mock=0
+from chapter 4 to the end of the book, by 30 june, 45 mins a day	4:1-22:21 end=2027-06-30 min=45
+rev 3 no sorry rev 4, by 20 feb	4:1-4:11 end=2027-02-20
+chaptrs 1 too 3 by eastr, 20 mins a dya	1:1-3:22 end=2027-03-28 min=20
+Everything except chapter 17, by the end of May	end=2027-05-31 ?passage
+rev 25 by march 6	end=2027-03-06 ?passage
+chapter 6 by february 30, 20 min a day	6:1-6:17 min=20 ?end
+I want ch 1 and ch 5 by 14 March, half hour a day	end=2027-03-14 min=30 ?passage
+20 mins on weekdays and an hour on weekends, chapters 1 to 3	1:1-3:22 days=0123456 ?min
+exam is on 5/3, chapters 8 to 10	8:1-10:11 ?end
+i missed the test on 10 january 2027 but still want to do chapter 9 for it	9:1-9:21 ?end
+Revalation chaptr 13 evry day exept sundy, 15 mintues	13:1-13:18 min=15 days=123456
+by 1 march, actually make that 15 march, rev 18 and 19, 30min	18:1-19:21 end=2027-03-15 min=30
+Can you make it 12 hours a day? I want the whole book by Sunday lol	1:1-22:21 end=2027-01-17 ?min
+NIV please, chapter 21, three times a week, by 12 march	21:1-21:27 end=2027-03-12 ?days ?tr
+whole book but not the first 3 chapters, i know those. by 1 august	4:1-22:21 end=2027-08-01
+rev 2:35 by friday 10 minutes	end=2027-01-15 min=10 ?passage
+Matthew 24 by end of feb, 20 min a day	end=2027-02-28 min=20 ?passage
+test on Monday 17 February, chapters 2-3	2:1-3:22 ?end
+KJV if you have it. Chapter 22 before Good Friday	22:1-22:21 end=2027-03-25 ?tr
+ch 5 or maybe ch 6, havent decided, 20 min mon-fri	min=20 days=12345 ?passage
+2 hours a week on the seven trumpets, by my birthday	?end ?min ?passage
+weekdays. well not thursdays actually, choir. rev 1 25mins	1:1-1:20 min=25 days=1235
+rve 14 by teh 30th of janury, 3 verses a day	14:1-14:20 end=2027-01-30 min=18
+The exam's 21 March and I'd like mocks to start on 14 March, chapters 1 to 8	1:1-8:13 end=2027-03-21 mock=7
+20 minutes a day chapter 4 by next sunday and mum says it has to be 45 minutes a day	4:1-4:11 ?end ?min
+every other day, 10 to 15 minutes, rev 10, sometime in spring	10:1-10:11 ?days ?end ?min
+rev 12	12:1-12:17
+20 min a day	min=20
+i want to learn chapters 3 to	?passage
+chapter 7 by the end of	7:1-7:17
+so i was thinking chapter 4 and 5 and then maybe	4:1-5:14
+hi can you make me a plan	
+rev 1-3, 30 mins a day, and i also want	1:1-3:22 min=30
+not sundays	days=123456
+a few chapters by march	?end ?passage
+the one about the beast, 20 mins	min=20 ?passage
+test on 27 feb	end=2027-02-27
+Chapter 16. I'm free on Tuesdays and	16:1-16:21 days=2
+Korean please	tr=korean
+I would like to start with revelation chapter two and my exam is on the	2:1-2:29
+verses 1 to 8	?passage
+mock tests a week before	mock=7
+um i need to learn some of revelation soon	?end ?passage
+weekends only and maybe like 45 minutes but	min=45 days=06
+rev 19 by	19:1-19:21
+how do i change my avatar	
+Is anyone driving to the picnic on Saturday? I need a lift	
+thank you so much, this site is lovely	
+lol my cat just walked across the keyboard	
+the sound isnt working on my phone	
+who won the race last night??	
+can you recommend a good recipe for banana bread	
+I forgot my password	
+Happy new year everyone! See you all at choir practice	
