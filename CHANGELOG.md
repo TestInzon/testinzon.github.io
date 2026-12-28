@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.739.0] — 2026-12-29 AEDT — The new Wally on Stamp the Word's cover and backgrounds, and on Impostor's card
+
+- **Asked by:** the owner, 28 Dec 2026, who drew the four pictures.
+- **Four pictures showed the taller Wally with the old face.** Now he is the wallaby everybody sees in the games (v2.696.0): small and sturdy, the eyes level with the forehead, a darker nose, wide ears, the wattle close to his head.
+  - Stamp the Word's cover, English and Korean: he laughs over the edge of the desk, his tail up behind him.
+  - Stamp the Word's backgrounds, 2D and 3D, English and Korean: he stands and looks up at the great stamp. Before, he sat.
+  - Impostor's card: the same sly look to the side, with half closed eyes.
+- **Only Wally was taken from the new pictures**, laid exactly over the old ones. Kiki, Maggie, Koda, Sunny, Lumi, the words, the paper and the stamp are the same as before. On the 3D background the brown of his eyes is a little larger than it was drawn, so he doesn't stare.
+- The small pictures for the choice in Settings and the full size ones went along.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2532.js (his new place on Stamp's backgrounds: no face is cut on any shape of screen).
+- **Status:** On Test. Real phones unchecked.
 ## 🐛 [2.738.0] — 2026-12-29 AEDT — The village opens again
 
 - **For a few minutes** the village square didn't open on Test: 2.736.0 went up with two files half joined (square.js, square-water.js). Both sides are joined properly now: the bag knows the fish, and vehicles, boats and the helper know each other.

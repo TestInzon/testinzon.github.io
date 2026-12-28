@@ -27,7 +27,7 @@ const imp = fs.readFileSync(path.join(root, "impostor.html"), "utf8"), cine = fs
 check("Impostor has the backdrop", /<div class="game-bg" aria-hidden="true">/.test(imp));
 check("Impostor: nothing paints over its picture (no background shorthand; the wash is a see-through one)", !/body\.imp-page \.game-bg\{[^}]*background:/.test(cine) && [...cine.matchAll(/\.imp-page \.game-bg::after\{([^}]*)\}/g)].every(m => /^ background:linear-gradient\((180deg|rgba\([\d,.]+\)|[\d%, ])+\); $/.test(m[1])));
 // On no shape of screen is a face cut in two. Faces with hats and ears, both looks, in the 1280x720 picture (left, right).
-const FACES = { fv: [[115, 262], [355, 465], [625, 750], [920, 1060]], stamp: [[150, 292], [335, 485], [898, 1008]], impostor: [[86, 236], [298, 552], [735, 892], [1026, 1190]] };
+const FACES = { fv: [[115, 262], [355, 465], [625, 750], [920, 1060]], stamp: [[150, 292], [326, 487], [898, 1008]], impostor: [[86, 236], [298, 552], [735, 892], [1026, 1190]] };
 const SHAPES = { fv: 6, stamp: 5, impostor: 10 };
 for (const g in FACES){
   const cutAt = [], from_ = g === "impostor" ? cine : css;
