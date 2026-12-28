@@ -26,14 +26,14 @@
    · nothing is sent when nobody else is there to see it, when the page is
      hidden, or when nothing changed;
    · a pointer is sent at most every 0.8 to 1.9 seconds (longer in a fuller
-     room) and glides between; during a round the state rides along with
+     room, and with more than ten only a tap or typing is) and glides between; during a round the state rides along with
      the progress the game writes anyway;
    · "lv" alone never redraws the page (take() below).
    Everything moves by transform. With reduced motion nothing glides. */
 (function(){
 "use strict";
 if (typeof document === "undefined" || !document.createElement) return;
-var FORM = /^(?:([a-z]{1,2}\d?|w\d{1,2}-\d{1,3}-\d{1,3})\.(\d{1,3})\.(\d{1,3})([tp]?)|(z)|h(\d{1,3})|(o)\d{1,3})$/;
+var FORM = /^(?:([a-z]{1,2}\d{0,2}|w\d{1,2}-\d{1,3}-\d{1,3})\.(\d{1,3})\.(\d{1,3})([tp]?)|(z)|h(\d{1,3})|(o)\d{1,3})$/;
 var THINK_MS = 5000, TYPE_MS = 2600, FADE_MS = 14000, SLIP_MS = 1800;
 var COLOUR = { dolphin: "#1874B4", wombat: "#8A5530", turtle: "#2F7F2C", cockatoo: "#A85B08", koala: "#4A4F57",
   platypus: "#5A3A22", kookaburra: "#1F5FA8", magpie: "#2F353D", kangaroo: "#B5501A", wallaby: "#8B2E1E" };
@@ -94,13 +94,15 @@ function spotOf(el, x, y){
     if (!hit) continue;
     if (s.no && el.closest(s.no)) return null;
     if (!s.each) return { key: s.key, el: hit };
-    var n = Array.prototype.indexOf.call(hit.parentNode.children, hit);
-    return n >= 0 && n < 10 ? { key: s.key + n, el: hit } : null;
+    if (s.key === "s" && window.TPBig && TPBig.big(room()) && (room() || {}).status !== "lobby") return null;   // v2.652.0: there each page has its own team first (teams.js), so the third row is somebody else on another page
+    var n = Array.prototype.indexOf.call(document.querySelectorAll(s.sel), hit);   // as find() below counts them; two digits since v2.652.0 (big-room.js)
+    return n >= 0 && n < 100 ? { key: s.key + n, el: hit } : null;
   }
   return null;
 }
 function point(el, x, y, flag, soon){
   if (!page || zone() !== "free") return;
+  if (!flag && window.TPBig && TPBig.big(room())) return;   // v2.652.0: with more than ten, thirty arrows would wander over the page: only where somebody taps or types
   var s = spotOf(el, x, y);
   if (!s) return;
   var b = s.el.getBoundingClientRect();
@@ -145,7 +147,7 @@ function take(r){
     delete pl[id].lv; delete pl[id].tk;   /* tk: a clock being set (tuneClock) */
     var s = seen[id];
     if (!s){ seen[id] = { v: v, at: v ? now - FADE_MS + 6000 : 0, step: now }; moved = moved || !!v; }
-    else if (s.v !== v){ s.v = v; s.at = now; s.fresh = true; moved = true; }
+    else if (s.v !== v){ s.v = v; s.at = now; s.fresh = true; moved = true; news(id); }
   });
   Object.keys(seen).forEach(function(id){ if (!pl[id]) delete seen[id]; });
   var sig = JSON.stringify(r), same = sig === lastSig;
@@ -158,6 +160,9 @@ function take(r){
    knows the newest room; when drawing one takes long, and nothing but counts
    has changed, the next drawing waits (half a second at most). Your own seat,
    who is here, who is done and every change of stage are drawn at once. */
+/* v2.652.0: in a room of more than ten somebody's news comes every moment, so the line is
+   plainly there: the page needn't ask, and thirty pages asking were a third of the traffic. */
+function news(id){ if (window.TPBig && page && id !== page.me() && TPBig.big(room())) lineAt = Date.now(); }
 var calm = { at: 0, cost: 0, sig: "", timer: 0 };
 var COUNTS = /^(progressWords|stRound|stVerse|stWord|stWords|stBackW|claims|chat)$/;
 function matters(r){
@@ -179,7 +184,7 @@ function drew(from){
 /* The page says how far a player has got; a change means they are at it. */
 function step(id, n){
   var s = seen[id] || (seen[id] = { v: "", at: 0, step: Date.now() });
-  if (s.n !== n){ s.n = n; s.step = Date.now(); }
+  if (s.n !== n){ s.n = n; s.step = Date.now(); news(id); }
 }
 function botHand(id, now){
   var n = 0;
@@ -256,8 +261,9 @@ function find(key, id){
   for (var i = 0; i < page.spots.length; i++){
     var s = page.spots[i], el = null;
     if (s.each){
-      if (!/\d$/.test(key) || key.slice(0, -1) !== s.key) continue;
-      el = document.querySelectorAll(s.sel)[+key.slice(-1)];
+      var no = /^([a-z]+)(\d+)$/.exec(key);
+      if (!no || no[1] !== s.key) continue;
+      el = document.querySelectorAll(s.sel)[+no[2]];
     } else if (s.key === key) el = document.querySelector(s.sel);
     else continue;
     var b = shown(el);
@@ -379,6 +385,7 @@ function tuneClock(ref, set){
    everything that was missed), then says whether the room is where it was: the
    same room, round and stage. when(fn): does fn at once, or then, or never. */
 var AWAY_GAP_MS = 2500;
+var lineAt = 0;   /* v2.652.0: when a big room's news last came in (news) */
 var fresh = true, beat = Date.now(), naps = 0, asking = null, askedFor = "", heardAt = Date.now(), restUntil = 0;
 function heard(){ fresh = true; beat = heardAt = Date.now(); }
 function doubt(){ fresh = false; naps++; }
@@ -421,7 +428,7 @@ function ask(ref){
 }
 function settle(ref){ return known() ? Promise.resolve(true) : ask(ref); }
 function watchLine(){
-  var ok = known(), at = document.hidden ? null : here(), quiet = Date.now() - heardAt;
+  var ok = known(), at = document.hidden ? null : here(), quiet = Date.now() - Math.max(heardAt, lineAt);
   beat = Date.now();
   if (!at || Date.now() < restUntil) return;
   if (ok && quiet < (at.lobby ? ASK_LOBBY_MS : ASK_EVERY_MS)) return;

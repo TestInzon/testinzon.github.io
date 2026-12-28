@@ -21,7 +21,7 @@ check("the 3D card too", /if \(x\.team\) c\.setAttribute\("data-team", x\.team\)
 const hex = v => { const m = /var\((--[\w-]+)/.exec(v); if (m) v = (comic.match(new RegExp(m[1] + ":(#[0-9A-Fa-f]{6})")) || [])[1] || ""; if (/^#[0-9a-f]{3}$/i.test(v)) v = "#" + [...v.slice(1)].map(c => c + c).join(""); return v.toUpperCase(); };
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 const own = { 1: hex("var(--comic-blue)"), 2: hex("var(--comic-gold)") };
-for (const [what, sel] of [["the line", t => ".winner-banner.tm-" + (t === 3 ? 0 : t) + "{"], ["the drawn podium", t => ".tm-pod.tm-" + t + " .podium-names{"], ["the 3D card", t => '.p3-card[data-team="' + t + '"]{']]) for (const t of [1, 2, 3]){
+for (const [what, sel] of [["the line", t => ".winner-banner.tm-" + (t === 3 ? 0 : t) + "{"], ["the drawn podium", t => ".tm-pod.tm-" + (t === 3 ? 9 : t) + " .podium-names{"], ["the 3D card", t => '.p3-card[data-team="' + (t === 3 ? 9 : t) + '"]{']]) for (const t of [1, 2, 3]){
   const i = css.lastIndexOf(sel(t)), rule = i < 0 ? "" : css.slice(i, css.indexOf("}", i)), bg = hex((rule.match(/background:([^;]+)/) || [])[1] || ""), ink = hex((rule.match(/[;{ ]color:([^;]+)/) || [])[1] || "");
   check(what + ", " + (t === 3 ? "a draw" : "team " + t) + ": its colour, readable (" + bg + " " + ink + ")", bg && ink && (t === 3 ? bg !== own[1] && bg !== own[2] : bg === own[t]) && ratio(bg, ink) >= 4.5); }
 console.log("check-v22660: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

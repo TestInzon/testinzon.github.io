@@ -1,9 +1,11 @@
-/* teams.css — v2.138.0 · two teams (teams.js), in both games: Blue in the site's blue, Gold in
+/* teams.css — v2.138.0 · two teams, since v2.652.0 up to six (teams.js), in both games: Blue in the site's blue, Gold in
    the comic gold. Every place that shows a team also says its name in words. */
+/* v2.652.0: the colour of a team and what reads on it, once, for everything that wears tm-1 to tm-6 */
+.tm-1{ --tm:var(--comic-blue); --tm-ink:#fff; } .tm-2{ --tm:var(--comic-gold); --tm-ink:#101318; } .tm-3{ --tm:#1B7F45; --tm-ink:#fff; }
+.tm-4{ --tm:#C7261D; --tm-ink:#fff; } .tm-5{ --tm:#6B35B5; --tm-ink:#fff; } .tm-6{ --tm:#FF9CCB; --tm-ink:#101318; }
 .tm-chip{ display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:var(--radius-pill); border:2px solid var(--ink-line);
   font:700 .78rem/1.35 "Lexend","Noto Sans KR",sans-serif; white-space:nowrap; vertical-align:middle; }
-.tm-chip.tm-1{ background:var(--comic-blue); color:#fff; }
-.tm-chip.tm-2{ background:var(--comic-gold); color:#101318; }
+.tm-chip{ background:var(--tm); color:var(--tm-ink); }
 html[data-theme="dark"] .tm-chip{ border-color:#000; }
 /* lobby */
 .tm-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 18px; }
@@ -32,13 +34,13 @@ body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px
 .tm-row.is-win .tm-num{ font-size:1.5rem; }
 .tm-track{ grid-column:1 / -1; height:16px; border:2px solid var(--ink-line); border-radius:9px; background:var(--inset); overflow:hidden; }
 .tm-track i{ display:block; height:100%; transform-origin:0 50%; animation:tmGrow .8s cubic-bezier(.2,.9,.3,1) both; }
-.tm-1 .tm-track i{ background:var(--comic-blue); }
-.tm-2 .tm-track i{ background:var(--comic-gold); }
+.tm-row .tm-track i{ background:var(--tm); }
 @keyframes tmGrow{ from{ transform:scaleX(0); } }
 /* the race: a name in its team's colour, mine with a white rim */
 body.game-page .rb-marker.tm-1 .rb-name, body.game-page .rb-marker.tm-1.is-me .rb-name{ background:var(--comic-blue); color:#fff; }
 body.game-page .rb-marker.tm-2 .rb-name, body.game-page .rb-marker.tm-2.is-me .rb-name{ background:var(--comic-gold); color:#101318; }
-body.game-page .rb-marker.is-me.tm-2 .rb-name::before{ border-left-color:#101318; }
+body.game-page .rb-marker:is(.tm-3, .tm-4, .tm-5, .tm-6) .rb-name, body.game-page .rb-marker:is(.tm-3, .tm-4, .tm-5, .tm-6).is-me .rb-name{ background:var(--tm); color:var(--tm-ink); }
+body.game-page .rb-marker.is-me:is(.tm-2, .tm-6) .rb-name::before{ border-left-color:#101318; }
 .wb-name .tm-chip{ margin-left:7px; font-size:.68rem; padding:1px 7px; border-width:1.5px; }
 .recap-runners .tm-one{ font-family:var(--font-comic); font-size:1.4rem; line-height:1.2; letter-spacing:.02em; color:var(--comic-gold); text-align:center; }
 body.stamp-page .recap-runners .tm-one{ color:var(--ink); }   /* on paper there, not on a dark stage */
@@ -56,14 +58,37 @@ body.stamp-page .podium-block.tm-pod .podium-avatars img:not(:only-child){ width
 body:is(.fv-page, .stamp-page) .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
 body:is(.fv-page, .stamp-page) .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
 body:is(.fv-page, .stamp-page) .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
+body:is(.fv-page, .stamp-page) .winner-banner:is(.tm-3, .tm-4, .tm-5, .tm-6){ background:var(--tm); color:var(--tm-ink); }
 body:is(.fv-page, .stamp-page) .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
 body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
 body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-3 .podium-names{ background:#FFFDF4; color:#101318; }
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-9 .podium-names{ background:#FFFDF4; color:#101318; }   /* a draw: everybody's step */
+body:is(.fv-page, .stamp-page) .podium-block.tm-pod:is(.tm-3, .tm-4, .tm-5, .tm-6) .podium-names{ background:var(--tm); color:var(--tm-ink); }
 .cn-slash.tm-2{ background:var(--comic-gold); }
-.cn-words.tm-1 .cn-who .cn-pre{ color:#FFF; }
+.cn-slash:is(.tm-3, .tm-4, .tm-5, .tm-6){ background:var(--tm); }
+.cn-words:is(.tm-1, .tm-3, .tm-4, .tm-5) .cn-who .cn-pre{ color:#FFF; }
 /* the round winner's scene, with a whole team */
 .cn-who .cn-faces{ display:inline-flex; }
 .cn-who.many .cn-faces{ flex-wrap:wrap; justify-content:center; max-width:min(46vw, 340px); gap:4px; }
 .cn-who.many img{ width:clamp(46px, 11vw, 84px) !important; height:clamp(46px, 11vw, 84px) !important; }
 @media (prefers-reduced-motion: reduce){ .tm-track i{ animation:none; } }
+
+/* ── v2.652.0: three to six teams ── */
+/* each team has a shape of its own besides its colour */
+.tm-mk{ flex:none; display:inline-block; width:.78em; height:.78em; background:currentColor; clip-path:circle(50%); }
+.tm-mk.tm-2{ clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.tm-mk.tm-3{ clip-path:polygon(50% 4%, 100% 96%, 0 96%); }
+.tm-mk.tm-4{ clip-path:polygon(6% 6%, 94% 6%, 94% 94%, 6% 94%); }
+.tm-mk.tm-5{ clip-path:polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 97%, 50% 76%, 19% 97%, 29% 60%, 0 37%, 37% 34%); }
+.tm-mk.tm-6{ clip-path:polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
+.tm-name .tm-mk, .tm-to .tm-mk{ width:.95em; height:.95em; margin-right:7px; vertical-align:-.09em; background:var(--tm); box-shadow:none; }
+/* the results: one row a team, in their places */
+.tm-many{ gap:7px; }
+.tm-many .tm-row{ grid-template-columns:1.5em 1fr auto; }
+.tm-many .tm-place{ font:800 1.05rem/1 "Lexend",sans-serif; color:var(--ink-mid); font-variant-numeric:tabular-nums; }
+.tm-many .tm-row.is-win .tm-place{ color:var(--ink); }
+.tm-many .tm-track{ height:12px; }
+.tm-many .tm-row.is-mine .tm-name{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-color:var(--tm); }
+.tm-many .tm-row.is-mine .tm-you{ display:inline-block; text-decoration:none; }
+.tm-sofar{ display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+.tm-sofar .tm-chip b{ font-variant-numeric:tabular-nums; }

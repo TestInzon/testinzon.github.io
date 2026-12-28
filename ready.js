@@ -100,10 +100,13 @@ function set(el, prop, v){ if (el && el[prop] !== v) el[prop] = v; }
 function html(el, v){ if (el && el._rd !== v){ el._rd = v; el.innerHTML = v; } }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 function faces(room, st){
-  return st.need.map(function(id){
+  // v2.652.0: of more than ten, those we still wait for, me first, eight at most: the line above has the count
+  var list = st.need, more = 0;
+  if (list.length > 10){ list = list.filter(function(id){ return st.ready.indexOf(id) < 0; }).sort(function(a, b){ return (b === page.me() ? 1 : 0) - (a === page.me() ? 1 : 0); }); more = Math.max(0, list.length - 8); list = list.slice(0, 8); }
+  return list.map(function(id){
     var p = room.players[id], is = st.ready.indexOf(id) !== -1, name = (p.name || t("shell.player")) + (RRG.isBot(p) ? ", " + t("sd.botSign") : ""), label = esc(is ? name + ": " + t("imp.readyMark") : name);
     return '<span class="rd-seat' + (is ? " done" : "") + '" role="img" aria-label="' + label + '" title="' + label + '">' + page.face(p) + (is ? '<span class="rd-tick">' + RRG.ic("check") + "</span>" : "") + "</span>";
-  }).join("");
+  }).join("") + (more ? '<b class="rd-more">+' + more + "</b>" : "");
 }
 function lift(){   /* what else stands at the bottom goes above the bar */
   var bar = $("rdBar"), on = !!bar && !bar.hidden;

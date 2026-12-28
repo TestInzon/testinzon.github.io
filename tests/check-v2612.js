@@ -41,7 +41,7 @@ for (const p of ["fast-victorious.html", "stamp.html"]){
         classList: { toggle(c, on){ on ? this._s.add(c) : this._s.delete(c); }, add(c){ this._s.add(c); }, remove(c){ this._s.delete(c); }, contains(c){ return this._s.has(c); }, _s: null },
         querySelectorAll: () => [] });
       const ctx = { $: id => { const e = el(id); e.classList._s = e.cls; return e; },
-        mpCanManage: () => st.host || st.coHost, MP_MAX_PLAYERS: 10,
+        mpCanManage: () => st.host || st.coHost, MP_MAX_PLAYERS: 10, TPBig: { SMALL: 10 },
         RRG: { t: (k, o) => { const e = APP[k]; let s = e ? (e[lang] || e.en) : k; if (o) Object.keys(o).forEach(x => { s = s.split("{" + x + "}").join(o[x]); }); return s; } } };
       vm.createContext(ctx); vm.runInContext(fn, ctx);
       const players = Array.from({ length: st.n }, (_, i) => ({ playerId: "p" + i }));

@@ -97,8 +97,8 @@ html body.gs.game-page :is(.pg-bar, .rd-bar){ background:linear-gradient(180deg,
 html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .peek-card, .lv3-pop) :is(h1, h2, h3, .setup-ask){ color:var(--gs-ink); }
 
 /* to press: raised */
-body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)){ background:var(--gs-raise); color:var(--gs-ink); border-color:#0A0D16; }
-@media (hover:hover){ body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .tp-seg > *)):not(:disabled):hover{ background:var(--gs-raise-2); color:var(--gs-ink); } }
+body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .rw-face, .tp-seg > *)){ background:var(--gs-raise); color:var(--gs-ink); border-color:#0A0D16; }
+@media (hover:hover){ body.gs.game-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .pg-bar, .peek-card, .leave-round-ask, .lv3-pop) button:where(:not(.primary, .danger, .linklike, .share-code, .seat-open-btn, .hb-open, .i3-place, .rw-face, .tp-seg > *)):not(:disabled):hover{ background:var(--gs-raise-2); color:var(--gs-ink); } }
 /* the one thing to do now: gold */
 html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .rd-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary{ background:var(--gs-act); color:var(--gs-act-ink); border-color:#0A0D16; }
 @media (hover:hover){ html body.gs.game-page :is(#stageMain > .panel, .sd-sheet, .pg-bar, .rd-bar, .lv3-pop, .peek-card, .leave-round-ask) button.primary:not(:disabled):hover{ background:var(--gs-act-2); color:var(--gs-act-ink); } }

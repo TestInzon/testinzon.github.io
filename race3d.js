@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.651.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.651.0';
-import { fit, model } from './models3d.js?v=2.651.0';
-import { makeRoad, bump } from './race-road.js?v=2.651.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.651.0';
-import { AIR, airOf } from './race-air.js?v=2.651.0';
+import { loadCharacter } from './characters3d.js?v=2.652.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.652.0';
+import { fit, model } from './models3d.js?v=2.652.0';
+import { makeRoad, bump } from './race-road.js?v=2.652.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.652.0';
+import { AIR, airOf } from './race-air.js?v=2.652.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -553,7 +553,7 @@ function nameTex(label, col, me, team, bot) {
   /* v2.97.0: at its smallest size a 20-letter name is still too wide (Korean letters twice over) and lost its beginning: end it with … */
   if (x.measureText(txt).width > W) { let n = txt.length; while (n > 1 && x.measureText(txt.slice(0, n) + '…').width > W) n--; txt = txt.slice(0, n).trim() + '…'; }
   x.textAlign = 'right'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  const plate = { 1: ['#1450C8', '#FFFFFF'], 2: ['#FFC21A', '#101318'] }[team];
+  const plate = { 1: ['#1450C8', '#FFFFFF'], 2: ['#FFC21A', '#101318'], 3: ['#1B7F45', '#FFFFFF'], 4: ['#C7261D', '#FFFFFF'], 5: ['#6B35B5', '#FFFFFF'], 6: ['#FF9CCB', '#101318'] }[team];
   if (plate) {
     const w = Math.min(600, x.measureText(txt).width) + gap, r = 598 - w - (me ? fs * 0.5 + 14 : 0), h = fs * 1.12, y = 100 - h / 2;
     const left = Math.max(8 - gap, r - 26); x.beginPath(); x.roundRect(left, y, 632 - left, h, h * 0.24); x.fillStyle = plate[0]; x.fill(); x.lineWidth = 9; x.strokeStyle = me ? '#ffffff' : '#101318'; x.stroke();
@@ -1203,7 +1203,7 @@ const SOUND = {
 const CHAR_BY_AVATAR = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', magpie: 'maggie', kangaroo: 'roo', wallaby: 'wally' };
 const charFor = id => CHARS.find(c => c.key === (CHAR_BY_AVATAR[id] || 'finn')) || CHARS[0];
 const style = document.createElement('style');
-style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}.r3d-strip{position:absolute;left:10px;right:10px;bottom:5px;height:20px;pointer-events:none}.r3d-host .rb-edges>div{top:44%}.r3d-strip[hidden]{display:none}.r3d-strip i{position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(16,19,24,.72);border:1.5px solid #fff}.r3d-strip i::after{content:"";position:absolute;right:-2px;top:-7px;width:9px;height:17px;border:1.5px solid #fff;border-radius:2px;background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px}.r3d-strip img{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#eff0f4}.r3d-strip img.t1{border-color:#1450c8}.r3d-strip img.t2{border-color:#ffc62e}.r3d-strip img.me{z-index:2;width:22px;height:22px;top:-1px;left:-2px;border-color:#ffc62e;box-shadow:0 0 0 1.5px #101318}';
+style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}.r3d-strip{position:absolute;left:10px;right:10px;bottom:5px;height:20px;pointer-events:none}.r3d-host .rb-edges>div{top:44%}.r3d-strip[hidden]{display:none}.r3d-strip i{position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(16,19,24,.72);border:1.5px solid #fff}.r3d-strip i::after{content:"";position:absolute;right:-2px;top:-7px;width:9px;height:17px;border:1.5px solid #fff;border-radius:2px;background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px}.r3d-strip img{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#eff0f4}.r3d-strip img.t1{border-color:#1450c8}.r3d-strip img.t2{border-color:#ffc62e}.r3d-strip img.t3{border-color:#1b7f45}.r3d-strip img.t4{border-color:#c7261d}.r3d-strip img.t5{border-color:#6b35b5}.r3d-strip img.t6{border-color:#ff9ccb}.r3d-strip img.me{z-index:2;width:22px;height:22px;top:-1px;left:-2px;border-color:#ffc62e;box-shadow:0 0 0 1.5px #101318}';
 document.head.appendChild(style);
 const byId = new Map(); // seat id -> Car
 const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1299,7 +1299,7 @@ function syncField(rows, total) {
     i = slotOf(r, i);
     if (sameCar(c, r, i)) { keep.delete(r.id); byId.set(r.id, c); return; }
     c = spare.get(r.id); spare.delete(r.id);
-    if (!sameCar(c, r, i)) { if (c) c.leave(); c = newCar(r, i); }
+    if (!sameCar(c, r, i)) { if (c) c.leave(); c = newCar(r, i); if (running && r.rank !== undefined && !CALM) { c.come = 0.02; c.home = !!r.finished; } }   // v2.652.0: it comes nearer in the middle of the race (rrgCast): it grows in, it doesn't pop up
     scene.add(c.root); byId.set(r.id, c);
   });
   for (const c of keep.values()) c.leave();
@@ -1517,7 +1517,7 @@ function loop(now) {
   if (!running) return;
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; const t = now / 1000;
-  for (const c of byId.values()) c.update(dt, t);
+  for (const c of byId.values()) { c.update(dt, t); if (c.come) { c.come = Math.min(1, c.come + dt * 3.2); c.root.scale.setScalar(c.come * (2 - c.come)); if (c.come === 1) c.come = 0; } }
   road.tick(CALM ? 1 : clock(), mood()); updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
   if (awake()) { renderer.render(scene, camera); frames++; } fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < (window.TPGL.eased && window.TPGL.eased() >= 3 ? 24 : 45) ? slow + 1 : 0;   // a steady 30 on purpose is no fault (TPGL)
@@ -1541,13 +1541,16 @@ function paint(shell, rows, total) {
   // race, and the race keeps its height when the keyboard shrinks the window.
   if (innerWidth !== tallW) { tallW = innerWidth; tallH = 0; } tallH = Math.max(tallH, innerHeight);
   const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
-  const hh = Math.round(Math.min(Math.max(200, 200 + (lanesFor(rows) - 4) * 20), Math.max(200, tallH * share)));
+  // v2.652.0: the lines of a big room's teams (race-bar.js, rrgPack) take their height from the picture, so the typing box stays where it is with ten.
+  const pack = shell._pack && !shell._pack.hidden ? shell._pack.offsetHeight + 14 : 0;
+  const hh = Math.max(140, Math.round(Math.min(Math.max(200, 200 + (pack ? 6 : lanesFor(rows) - 4) * 20), Math.max(200, tallH * share))) - pack);
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; if (!grid) resize(); }
   rows = crew(rows); syncField(rows, total); rowsNow = rows;
   for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : Math.min(r.p, 0.9999)); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   // passed, or passed by: the same face for the same moment in every game
   const order = real(rows).slice().sort((a, b) => b.p - a.p).map(r => r.id);
-  order.forEach((id, i) => { const c = byId.get(id); if (!c) return; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
+  const far = {}; for (const r of rows) if (r.rank !== undefined) far[r.id] = r.rank;   // v2.652.0: of more than ten, the place among all
+  order.forEach((id, i) => { const c = byId.get(id); if (!c) return; i = far[id] ?? i; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
   if (!running && !grid) { running = true; requestAnimationFrame(loop); }
   return true;
 }

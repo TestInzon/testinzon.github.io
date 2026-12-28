@@ -1,0 +1,86 @@
+/* big-room.css — v2.652.0 · a room of more than ten (big-room.js), in both games' lobbies, rails and
+   results. A room of up to ten has none of these classes and looks as before. */
+/* ── the seats: small rows, face at the left, instead of cards ── */
+body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big{ grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:10px; }
+body.game-page #lobbyPanel.lv3 :is(#mpPlayerList.is-big, .tm-seats) li.seat-card{ min-height:52px; padding:6px 8px; border-radius:12px; margin:0; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .player-line{ flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:7px; flex-wrap:nowrap; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:36px; height:36px; padding:2px; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-main{ flex:1 1 0; width:auto; min-width:0; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-name{ display:block; -webkit-line-clamp:unset; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; font-size:.92rem; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-badge{ top:-9px; left:8px; transform:none; font-size:.68rem; padding:1px 7px; z-index:1; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-badge.is-cohost{ background:var(--comic-paper); }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .lv-say{ height:1.25em; margin-right:0; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .lv-say:empty{ display:none; }   /* the row's height stands, so nothing jumps */
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .row-menu-btn{ position:static; flex:none; width:26px; height:26px; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button[data-addfriend]{ position:static; flex:none; width:28px; height:28px; min-height:0; padding:0; font-size:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; --lv3-i:var(--lv3-i-userplus); }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button[data-addfriend]::before{ content:""; width:15px; height:15px; background:currentColor;
+  -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .bot-remove{ position:static; flex:none; width:26px; height:26px; }
+body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:not(#x):has(button) .seat-main{ padding-right:0; }
+body.game-page #lobbyPanel.lv3 .is-big li.seat-open{ min-height:52px; }
+body.game-page #stageMain #lobbyPanel.lv3 .is-big .seat-open-btn{ min-height:48px; flex-direction:row; justify-content:flex-start; padding:0 10px; }
+body.game-page #lobbyPanel.lv3 .is-big .seat-ghost{ width:34px; height:34px; }
+/* ── three to six teams: a card each, its seats inside ── */
+body.game-page #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group){ display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; }
+.tm-group{ list-style:none; flex:1 1 190px; min-width:0; }
+body.game-page #lobbyPanel.lv3 li.tm-group{ border:2px solid var(--ink-line); border-radius:16px; background:var(--comic-paper); padding:0 10px 12px; overflow:clip; }
+html[data-theme="dark"] body.game-page #lobbyPanel.lv3 li.tm-group{ border-color:#000; background:var(--inset); }
+.tm-head{ display:flex; align-items:center; gap:8px; min-height:46px; }
+body.game-page #lobbyPanel.lv3 .tm-group > .tm-head{ margin:0 -10px 12px; padding:0 10px; background:var(--tm); color:var(--tm-ink); }
+body.game-page #lobbyPanel.lv3 .tm-group > .tm-head .tm-chip{ border:0; padding:0; background:none; color:inherit; font-size:1rem; }
+.tm-head .tm-n{ font:800 .95rem/1 "Lexend",sans-serif; font-variant-numeric:tabular-nums; opacity:.92; }
+body.game-page #lobbyPanel.lv3 .tm-head .tm-you{ color:inherit; margin-left:auto; font-size:.86rem; }
+body.game-page #stageMain #lobbyPanel.lv3 .tm-head button[data-tm-join]{ margin-left:auto; min-height:32px; padding:3px 12px; font-size:.84rem; border-radius:10px; border-width:2px; box-shadow:none; background:var(--comic-paper); color:var(--ink); }
+.tm-seats{ list-style:none; margin:0; padding:0; display:grid; gap:11px 8px; grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); align-content:start; }
+body.game-page #lobbyPanel.lv3 .tm-group .seat-card .seat-main > .tm-chip{ display:none; }   /* the card says it */
+body.game-page #lobbyPanel.lv3 .tm-group li.seat-card{ box-shadow:none; }
+/* how many teams, and the offer before there are any */
+.tm-many-set{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.tm-many-set[hidden]{ display:none; }
+.tm-many-set .tm-count-t{ font-weight:600; color:var(--ink-mid); }
+.tm-many-set .tm-count{ --seg-top:0; margin:0; }
+body.game-page #stageMain .tm-many-set .tm-count > button{ min-width:42px; }
+.tm-offer{ font-weight:600; color:var(--ink); }
+.tm-bar.is-offer .tm-acts, .tm-bar.is-offer .tm-mine:empty{ display:none; }
+/* ── the rail and the sheet in a round: names only, one line each ── */
+body.game-page :is(.sd-rail-players, #sheetPlayers) .is-big li.seat-card, body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-seats li.seat-card{ min-height:0; padding:4px 8px; margin-top:4px; }
+body.game-page :is(.sd-rail-players, #sheetPlayers) :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:26px; height:26px; }
+body.game-page :is(.sd-rail-players, #sheetPlayers) li.tm-group{ border:0; padding:0 0 6px; }
+body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-seats{ gap:0; }
+body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-group .seat-main > .tm-chip{ display:none; }
+body.game-page :is(.sd-rail-players, #sheetPlayers) .is-big .seat-card .lv-say{ display:none; }   /* the pill beside it says enough of thirty */
+body.game-page .sd-rail-players:has(.is-big){ max-height:min(46%, 400px); }   /* the rest is the chat's: thirty people talk */
+@media (max-width:699px){
+  body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:11px 8px; }
+  .tm-group{ flex-basis:100%; }
+  .tm-seats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  body.game-page #lobbyPanel.lv3 li.tm-group{ padding:0 8px 10px; }
+  body.game-page #lobbyPanel.lv3 .tm-group > .tm-head{ margin:0 -8px 12px; }
+  body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:32px; height:32px; }
+  body.game-page #lobbyPanel.lv3 :is(#mpPlayerList.is-big, .tm-seats) li.seat-card{ padding:6px; }
+  .tm-many-set, .tm-many-set .tm-count{ width:100%; }
+}
+/* ── the race: eight on the road, everybody on the lines under it ── */
+.rb-pack{ display:grid; gap:3px; margin:2px 0 10px; }
+.rb-lane{ display:flex; align-items:center; gap:7px; }
+.rb-lane > .tm-mk{ width:13px; height:13px; background:var(--tm); }
+.rb-way{ position:relative; flex:1 1 0; height:18px; border-radius:9px; background:var(--inset, #E8ECF2); border:1.5px solid var(--ink-line, #101318); --face:16px; }
+.rb-fill{ position:absolute; inset:0; border-radius:9px; background:var(--tm); opacity:.55; transform:scaleX(0); transform-origin:0 50%; transition:transform 1.8s linear; }
+.rb-lane:not([class*="tm-"]) .rb-fill{ display:none; }
+.rb-lane.is-mine .rb-fill{ opacity:.9; }
+.rb-lane.is-mine .rb-way{ height:22px; border-radius:11px; border-width:2px; --face:18px; }
+.rb-pf{ position:absolute; inset:0 var(--face) 0 0; pointer-events:none; transform:translateX(var(--x, 0%)); transition:transform 1.8s linear; }   /* as wide as the way less one face, so 100% is the end */
+.rb-pf img{ position:absolute; left:0; top:50%; width:var(--face); height:var(--face); margin-top:calc(var(--face) / -2); border-radius:50%; background:#EFF0F4; border:1.5px solid var(--tm, #6B7684); box-sizing:border-box; display:block; }
+.rb-pf.me{ z-index:3; } .rb-pf.me img{ width:calc(var(--face) + 6px); height:calc(var(--face) + 6px); margin:calc(var(--face) / -2 - 3px) 0 0 -3px; border:2.5px solid #FFC21A; box-shadow:0 0 0 1.5px #101318; }
+.rb-pf.off img{ opacity:.4; }
+.racebar.rb-big .r3d-strip{ display:none !important; }
+.racebar.rb-big .rw-line{ margin-top:0; }
+body.game-page .racebar.rb-big.rb-slim .rb-track{ display:none; }   /* a phone in the middle of a round: the lines are the road, and the typing box stays in reach */
+@media (max-width:699px){ body.game-page #raceBarRound.rb-big .rb-track{ display:none; } }
+.racebar.rb-slim .rb-pack{ gap:2px; margin:3px 0 7px; } .racebar.rb-slim .rb-way{ height:14px; border-width:1px; --face:13px; } .racebar.rb-slim .rb-lane.is-mine .rb-way{ height:18px; border-width:1.5px; --face:16px; } .racebar.rb-slim .rb-lane > .tm-mk{ width:10px; height:10px; }
+@media (prefers-reduced-motion: reduce){ .rb-fill, .rb-pf{ transition:none; } }
+/* ── the results ── */
+.podium-more{ align-self:center; padding:1px 9px; border-radius:var(--radius-pill, 999px); background:#101318; color:#fff; font:800 .9rem/1.5 "Lexend",sans-serif; }
+.rd-more{ align-self:center; font:800 .92rem/1 "Lexend",sans-serif; color:var(--ink-mid); font-variant-numeric:tabular-nums; }
+.recap-runners .tm-rest{ justify-content:center; margin-top:8px; }

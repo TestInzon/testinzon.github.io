@@ -81,7 +81,7 @@ check("the card with only a heading is gone between rounds", /#leaderboardPanel:
 { const run = (team, want) => { let wrote = null; const r = room({ status: "lobby" }); r.players.b.team = team; const P = load({ RRG: { t: k => k }, document: { getElementById: () => ({}) }, mpCanManage: () => true, mpState: { playerId: "a", room: r, roomRef: { update: () => Promise.resolve(), child: p => ({ set: t => { wrote = p.split("/")[1] + t; return Promise.resolve(); } }) } } }); P.move("b", want); return wrote; };
   check("Move to Gold moves to Gold", run(1, 2) === "b2"); check("Move to Gold does nothing when somebody was quicker", run(2, 2) === null); check("Switch team switches", run(2) === "b1"); }
 const sw = read("stamp.html");
-check("the menu keeps the team it named, in both games", [fv, sw].every(fv => /playerMenu\.moveTo = TPTeams\.of\(room, playerId\) === 1 \? 2 : 1;/.test(fn(fv, "mpOpenPlayerMenu")) && /const moveTo = playerMenu\.moveTo;\s*mpClosePlayerMenu\(\);/.test(fn(fv, "mpMenuDispatch")) && /TPTeams\.move\(playerId, moveTo\)/.test(fn(fv, "mpMenuDispatch"))));
+check("the menu keeps the team it named, in both games", [fv, sw].every(fv => /playerMenu\.moveTo = TPTeams\.of\(room, playerId\) === 1 \? 2 : 1;/.test(fn(fv, "mpOpenPlayerMenu")) && /const moveTo = playerMenu\.moveWant \|\| playerMenu\.moveTo; playerMenu\.moveWant = 0;[^\n]*\s*mpClosePlayerMenu\(\);/.test(fn(fv, "mpMenuDispatch")) && /TPTeams\.move\(playerId, moveTo\)/.test(fn(fv, "mpMenuDispatch"))));
 check("whoever was moved is told", /RRG\.toast\(t\("tm\.now"/.test(read("teams.js")) && [fv, sw].every(s => /TPTeams\.paint\(room, canManage\);/.test(s)));
 
 // ── 5 · a setting shows the room ──

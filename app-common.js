@@ -1895,7 +1895,7 @@ const ACHIEVEMENT_DEFS = [
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
   // Every game (v2.166.0, the owner, 25 Dec 2026): one for all of them, since the
   // group picture that ends a game is the same everywhere. RRG.allTogether below.
-  { id: "all_one", art: "all_one", name: "We are one!", program: "together", howto: "Finish any game with ten people and no bots. Everyone in the group picture gets it." },   // John 17:22
+  { id: "all_one", art: "all_one", name: "We are one!", program: "together", howto: "Finish any game with ten people or more and no bots. Everyone who is there gets it." },   // John 17:22
   // v2.636.0 (the owner, 28 Dec 2026: "can do badge on beating own ghost?"). Judged in ghost.js (real, win): a run that was worth beating,
   // the same first verse once a day, in either race.
   { id: "best_self", art: "best_self", name: "Put on the new self!", program: "together", howto: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day." },   // Ephesians 4:24
@@ -2426,13 +2426,13 @@ RRG.unlockAchievement = function(id){
   } catch(e){ delete RRG._achPending[id]; RRG._achOnWay--; return false; }
   return true;
 };
-// The end of a game with a group picture of ten (v2.166.0). seats: everybody in
+// The end of a game with a group picture of ten (v2.166.0), or of more (v2.652.0, big-room.js). seats: everybody in
 // the picture, as the room has them; me: my own seat; hold: how long the picture
 // still needs, so the message comes after it. Judged by who is there, never by
 // what this device could draw or whether its player skipped it.
 RRG.allTogether = function(seats, me, hold){
   const real = (seats || []).filter(function(p){ return p && !p.isBot; });
-  if (real.length !== 10 || real.length !== seats.length || !me || seats.indexOf(me) < 0) return false;
+  if (real.length < 10 || real.length !== seats.length || !me || seats.indexOf(me) < 0) return false;
   if ((RRG.achievements || {}).all_one) return false;
   if (window.TPAch) TPAch.covered(Math.max(0, hold || 0));
   return RRG.unlockAchievement("all_one");
@@ -3661,7 +3661,7 @@ const RRG_STRINGS = {
   "ach.all_one.name": { en: "We are one!", ko: "우리는 하나!" },
   "ach.best_self.name": { en: "Put on the new self!", ko: "새 사람을 입었다!" },
   "ach.best_self.howto": { en: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day.", ko: "혼자 달리며 최고의 나를 5번 넘어서세요. 20단어 이상이어야 하고, 개역한글은 12단어부터예요. 같은 구절은 하루에 한 번만 세요." },
-  "ach.all_one.howto": { en: "Finish any game with ten people and no bots. Everyone in the group picture gets it.", ko: "어떤 게임이든 봇 없이 열 명이 끝까지 함께하세요. 단체 사진에 나온 모두가 받아요." },
+  "ach.all_one.howto": { en: "Finish any game with ten people or more and no bots. Everyone who is there gets it.", ko: "어떤 게임이든 봇 없이 열 명 이상이 끝까지 함께하세요. 함께한 모두가 받아요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
   "ach.imp_vote.name": { en: "Found them false!", ko: "거짓을 드러냈다!" },
@@ -4517,6 +4517,7 @@ const RRG_STRINGS = {
   "sd.changeSaveFailed": { en: "That change could not be saved just then. Please check your connection.", ko: "그 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
   "sd.hostChangeFailed": { en: "The host change could not be saved just then. Please check your connection.", ko: "호스트 변경을 저장하지 못했어요. 연결을 확인해 주세요." },
   "sd.removePlayerFailed": { en: "That player could not be removed just then. Please check your connection.", ko: "그 플레이어를 내보내지 못했어요. 연결을 확인해 주세요." },
+  "sd.botsTen":        { en: "Bots only fill a room up to {n}. The other seats are for people.", ko: "봇은 {n}명까지만 채워요. 나머지 자리는 사람들을 위한 자리예요." },
   "sd.roomFullNote":   { en: "The room is full — {max} players is the limit.", ko: "방이 가득 찼어요 — {max}명이 한계예요." },
   "sd.botNote":        { en: "Bots join as players with a Bible name, a character picture and a small robot beside the name. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 들어오고, 이름 옆에 작은 로봇이 있어요. 봇마다 난이도를 고르세요." },
   "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name} ({label})이(가) 방에 들어왔어요." },
@@ -4628,6 +4629,8 @@ const RRG_STRINGS = {
   "sd.descOptional":  { en: "Description (you can skip this)", ko: "소개 (건너뛰어도 돼요)" },
   "sd.guestSetupSignIn": { en: "Sign in / create an account instead", ko: "대신 로그인 / 계정 만들기" },
   "sd.waitingTitle":   { en: "Waiting for the others…", ko: "다른 사람들을 기다리는 중…" },
+  "sd.stillMany":     { en: "{n} are still reciting", ko: "아직 {n}명이 암송 중이에요" },
+  "sd.joinedMany":    { en: "{name} and {n} more joined the room", ko: "{name}님 외 {n}명이 방에 들어왔어요" },
   "sd.stillReciting":  { en: "Still reciting: {names}", ko: "아직 암송 중: {names}" },
   /* v2.39.0 (Wave 4b — the owner's testing notes #18/#19): the
      live race bar's heading and the waiting screen's big
@@ -4739,6 +4742,32 @@ const RRG_STRINGS = {
   "tm.setSubPts":     { en: "Win as one: the better average score wins", ko: "하나 되어 겨뤄요: 평균 점수가 높은 팀이 이겨요" },
   "tm.blue":           { en: "Blue team", ko: "파랑 팀" },
   "tm.gold":           { en: "Gold team", ko: "노랑 팀" },
+  "tm.green":          { en: "Green team", ko: "초록 팀" },
+  "tm.red":            { en: "Red team", ko: "빨강 팀" },
+  "tm.purple":         { en: "Purple team", ko: "보라 팀" },
+  "tm.pink":           { en: "Pink team", ko: "분홍 팀" },
+  // v2.652.0: three to six teams, in rooms of up to thirty
+  "tm.setMany":        { en: "Teams", ko: "팀으로 겨루기" },
+  "tm.offer":          { en: "{n} of you now. In teams, everyone counts!", ko: "지금 {n}명이에요. 팀으로 겨루면 모두의 점수가 힘이 돼요!" },
+  "tm.offerBtn":       { en: "Make {n} teams", ko: "{n}팀으로 나누기" },
+  "tm.howMany":        { en: "How many teams", ko: "팀 수" },
+  "tm.join":           { en: "Join", ko: "참가" },
+  "tm.joinThe":        { en: "Join the {team}", ko: "{team}에 참가" },
+  "tm.and":            { en: "{a} and {b}", ko: "{a}과 {b}" },
+  "tm.teamsN":        { en: "{n} teams", ko: "{n}개 팀" },
+  "tm.chatOnMany":     { en: "The match is now {n} teams.", ko: "이제 {n}팀으로 겨뤄요." },
+  "tm.soFarMany":      { en: "· match so far {a}, place {x} of {k}", ko: "· 지금까지 {a}, {k}팀 중 {x}위" },
+  "tm.matchSoFarMany": { en: "Match so far", ko: "지금까지" },
+  "tm.roundWinMany":   { en: "{team} wins the round with {a}", ko: "{team} 라운드 승리, {a}" },
+  "tm.roundShare":     { en: "{team} share the round, {a} each", ko: "{team} 공동 승리, 똑같이 {a}" },
+  "tm.matchShare":     { en: "{team} share the win!", ko: "{team} 공동 우승!" },
+  "tm.chatMany1":      { en: "Round {round}: Blue team, {a}", ko: "라운드 {round}: 파랑 팀 승리, {a}" },
+  "tm.chatMany2":      { en: "Round {round}: Gold team, {a}", ko: "라운드 {round}: 노랑 팀 승리, {a}" },
+  "tm.chatMany3":      { en: "Round {round}: Green team, {a}", ko: "라운드 {round}: 초록 팀 승리, {a}" },
+  "tm.chatMany4":      { en: "Round {round}: Red team, {a}", ko: "라운드 {round}: 빨강 팀 승리, {a}" },
+  "tm.chatMany5":      { en: "Round {round}: Purple team, {a}", ko: "라운드 {round}: 보라 팀 승리, {a}" },
+  "tm.chatMany6":      { en: "Round {round}: Pink team, {a}", ko: "라운드 {round}: 분홍 팀 승리, {a}" },
+  "tm.chatManyDraw":   { en: "Round {round}: a shared win, {a} each", ko: "라운드 {round}: 공동 승리, 똑같이 {a}" },
   "tm.youAre":         { en: "We are the {team}", ko: "우리는 {team}" },
   "tm.yours":          { en: "our team", ko: "우리 팀" },
   "tm.switch":         { en: "Switch team", ko: "팀 바꾸기" },
@@ -4769,6 +4798,10 @@ const RRG_STRINGS = {
   "tm.chatBlue":       { en: "Round {round}: Blue team, {a} to {b}", ko: "라운드 {round}: 파랑 팀 승리, {a} 대 {b}" },
   "tm.chatGold":       { en: "Round {round}: Gold team, {a} to {b}", ko: "라운드 {round}: 노랑 팀 승리, {a} 대 {b}" },
   "tm.chatDraw":       { en: "Round {round}: a draw, {a} each", ko: "라운드 {round}: 무승부, 똑같이 {a}" },
+  "race.teamPlace":    { en: "Place {x} of {k}, {n} words behind", ko: "{k}팀 중 {x}위, {n}단어 뒤", one: "Place {x} of {k}, {n} word behind" },
+  "race.teamFirst":    { en: "Our team is in front, by {n} words!", ko: "우리 팀이 {n}단어 앞서요!", one: "Our team is in front, by {n} word!" },
+  "race.teamLevelMany": { en: "Our team is level with the front!", ko: "우리 팀이 선두와 나란히 달려요!" },
+  "race.packAll":      { en: "Everybody on the road: {n} racers", ko: "함께 달리는 {n}명" },
   "race.teamLead":     { en: "We're {n} words ahead, together", ko: "우리 팀이 {n}단어 앞서 있어요", one: "We're {n} word ahead, together" },
   "race.teamChase":    { en: "We're {n} words behind. We can do this!", ko: "우리 팀이 {n}단어 뒤예요. 할 수 있어요!", one: "We're {n} word behind. We can do this!" },
   "race.teamLevel":    { en: "Both teams are level", ko: "두 팀이 나란히 달려요" },

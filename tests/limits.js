@@ -10,12 +10,12 @@
 // share one Firebase project, so they share its limits too.
 "use strict";
 // The crowd the figures are held against. Nobody knows the real one yet: a guess.
-const crowd = { atOnce: 100, inOneHour: 100, inOneDay: 300, roundsEach: 20, nightsInMonth: 8 };
+const crowd = { atOnce: 100, inOneHour: 100, inOneDay: 300, roundsEach: 20, nightsInMonth: 8, bigRooms: 1 };   // bigRooms: rooms of thirty an evening, on top
 // The day 13 Pages is announced in church (January 3, 2027): everybody opens it
 // and signs up in the same few minutes, at worst all on the church's Wi-Fi.
 // A guess on the high side. Where it goes past a limit, "beyond" says what a
 // person can still do; check-v21530.js fails when that is missing.
-const launch = { atOnce: 300, inOneHour: 300, inOneDay: 1000, roundsEach: 10, nightsInMonth: 1 };
+const launch = { atOnce: 300, inOneHour: 300, inOneDay: 1000, roundsEach: 10, nightsInMonth: 1, bigRooms: 1 };
 const R = "2026-12-25";
 // What one person downloads from GitHub Pages, MB, packed as it is sent (tests/evening.mjs, Dec 28, 2026, v2.637.0). first: an evening with nothing on the
 // device: signing up, Home, a match of each game with 3D and music, a study activity, My house. 23.5 on a phone, 28.8 on a computer. again: a later
@@ -38,9 +38,11 @@ const limits = [
     // v2.131.0, seeing each other live (live.js), measured the same day in a full room, seven people pointing a third of the time: a round
     // goes from 24.0 to 25.4 KB in 30 s (Stamp 30.5 to 33.5), so 10% more at most; a lobby adds 24 KB a minute, two minutes for every five rounds.
     // v2.182.0, counting the places taken (tally.js): 4.5 KB for each page opened with 99 others there, measured; ten pages each.
-    need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * (0.087 * 1.1 + 0.024 * 2 / 5) / 1000 + c.inOneDay * c.nightsInMonth * 10 * 0.0045 / 1000, source: PLAN, read: R, says: "Playing together is closed until early next month" },
+    // v2.652.0, rooms of up to thirty (big-room.js), measured Dec 28, 2026: a round for the whole room, 30 people in five teams, is 4.8 MB in Fast & Victorious
+    // (0.54 with ten) and 3.7 MB in Stamp the Word (0.73 with ten, 2.0 with twenty); it was 8.8 before it was made leaner. A department evening is 12 rounds.
+    need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * (0.087 * 1.1 + 0.024 * 2 / 5) / 1000 + c.inOneDay * c.nightsInMonth * 10 * 0.0045 / 1000 + c.nightsInMonth * c.bigRooms * 12 * 4.8 / 1000, source: PLAN, read: R, says: "Playing together is closed until early next month" },
   { id: "stored", what: "Database size, GB", max: 1, need: c => c.inOneDay * 0.0001, source: PLAN, read: R, quiet: "Rooms are cleared after a day; an account is a few KB (0.1 MB allowed for here)." },
-  { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second." },
+  { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second, a room of thirty 15 to 20 (36 in the second a round closes)." },
   { id: "new-ids", what: "New accounts and new guests an hour from one network address", max: 100, need: c => c.inOneHour, source: AUTH, read: R,
     calls: ["signInAnonymously", "createUserWithEmailAndPassword"], seen: ["sd.guestLimit", "pw.errManyNew"], plan: "The owner, Dec 25, 2026: leave it, people come on their own mobile data. A phone company can put many phones behind one address, so the words work both ways round.",
     beyond: "Switch between Wi-Fi and mobile data, or start as a guest: a guest alone needs no new id, and becomes an account later." },

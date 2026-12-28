@@ -154,7 +154,7 @@ function steps(S, slim, n){
       if (S.dead) return null;
       if (!free){ flat(S); return null; }   // the chip hangs: the drawn podium
       var d = detail(n);
-      return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team, sched: { revealAt: o.at }, place: raced || m[1].PLACES[o.place] || m[1].PLACES.festival, gone: function(){ return S.dead; },
+      return m[0].make({ groups: o.groups, others: o.others, order: o.order, people: o.people, team: o.team && !o.groups.some(function(g){ return g.place === 3; }), sched: { revealAt: o.at }, place: raced || m[1].PLACES[o.place] || m[1].PLACES.festival, gone: function(){ return S.dead; },
         character: function(id, c){ c.detail = d; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.2, sign: o.sign,
         cars: o.order.map(function(id){ return { id: o.people[id].avatarId, ride: typeof avatarRide === "function" ? avatarRide(o.people[id]) : "", paint: typeof avatarPaint === "function" ? avatarPaint(o.people[id]) : "" }; }), epoch: 0 });
     });
@@ -313,10 +313,11 @@ function close(){
    match (groups of rows with a place, and when each place is shown). */
 function recap(host, plan, x){
   var people = {}, seats = x.seats.map(function(p){ return p.playerId; }), has = {}, top = plan.groups.filter(function(g){ return g.place <= 3; });
-  plan.rows.forEach(function(r){ has[r.id] = 1; people[r.id] = { name: r.player.name || RRG.t("shell.player"), avatarId: r.player.avatarId, look: r.player.look || null, me: r.id === x.me }; });
-  var order = seats.filter(function(id){ return has[id]; }); plan.rows.forEach(function(r){ if (order.indexOf(r.id) < 0) order.push(r.id); });
+  var cast = plan.cast || plan.rows;   // v2.652.0: of more than ten, those who stand there (big-room.js)
+  cast.forEach(function(r){ has[r.id] = 1; people[r.id] = { name: r.player.name || RRG.t("shell.player"), avatarId: r.player.avatarId, look: r.player.look || null, me: r.id === x.me }; });
+  var order = seats.filter(function(id){ return has[id]; }); cast.forEach(function(r){ if (order.indexOf(r.id) < 0) order.push(r.id); });
   var bySeat = function(rows){ return order.filter(function(id){ return rows.some(function(r){ return r.id === id; }); }); };
-  return open(host, { key: x.key, groups: top.map(function(g){ return { place: g.place, ids: bySeat(g.rows), team: g.team, rows: g.rows, total: x.total(g), title: x.title ? x.title(g) : "" }; }),
+  return open(host, { key: x.key, groups: top.map(function(g){ return { place: g.place, ids: bySeat(g.rows), team: g.team, name: g.name, rows: g.rows, total: x.total(g), title: x.title ? x.title(g) : "" }; }),
     others: bySeat(plan.groups.filter(function(g){ return g.place > 3; }).reduce(function(a, g){ return a.concat(g.rows); }, [])),
     order: order, people: people, at: plan.sched.revealAt, clock: function(){ return x.now() - plan.startAt; }, place: x.place, track: x.track, team: !!plan.teams, teamName: x.teamName, sign: x.sign || "", sounds: x.sounds, onSkip: x.onSkip, onFlat: x.onFlat });
 }

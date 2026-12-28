@@ -31,8 +31,9 @@
     return "";
   }
   function openSeatsHTML(n, max){
-    var out = "";
-    for (var i = n; i < max; i++){
+    // v2.652.0: up to ten as ever. In a room for thirty the rest isn't drawn, there is one seat to invite with.
+    var out = "", to = n < 10 ? Math.min(10, max) : Math.min(n + 1, max);
+    for (var i = n; i < to; i++){
       if (i === n){
         out += '<li class="seat-open seat-invite"><button type="button" class="seat-open-btn" data-lv-invite="1">' +
           '<span class="seat-ghost" aria-hidden="true"></span><span class="seat-open-t">' + t("sd.lv.invite") + "</span></button></li>";

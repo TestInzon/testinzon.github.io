@@ -14,7 +14,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}]/u;
 for (const p of ["fast-victorious.html", "stamp.html"]){
   const s = read(p);
   check(p + ": menu head role uses the shared badge (reader's language)", /const role = target\.isBot \? "" : TPLobby\.badgeHTML\(target\);/.test(s) && !/" 👑 Host"/.test(s));
-  check(p + ": menu buttons come from TPLobby.menuButtonHTML", /return TPLobby\.menuButtonHTML\(a, labels\[a\]\);/.test(s));
+  check(p + ": menu buttons come from TPLobby.menuButtonHTML", /return (a === "moveTeam" && TPTeams\.count\(room\) > 2 \? TPTeams\.moveHTML\(room, playerId\) : )?TPLobby\.menuButtonHTML\(a, labels\[a\]\);/.test(s));
   const title = (s.match(/<div class="chat-title[^"]*" data-i18n="sd\.lobbyChat">[^<]*<\/div>/) || [""])[0];
   check(p + ": lobby chat title has a drawn icon and no emoji", /lv3-ic-chat/.test(title) && !EMOJI.test(title));
   for (const id of ["mpMuteBtn", "roundMuteBtn"]){

@@ -477,6 +477,8 @@ function rrgRacePaint(shell, rows, total){
   const racers = rows; if (window.TPGhost) rows = TPGhost.along(rows);   // v2.636.0: alone, your best run beside you (ghost.js)
   rrgRaceMove(rows, total);
   if (!rbSeen(shell)){ shell._round = ""; return; }
+  const crowd = !!window.TPBig && racers.length > TPBig.SMALL;   // v2.652.0: more than ten: the nearest on the road, everybody on the line under it
+  if (crowd) rows = rrgCast(racers);
   if (!shell.firstChild){
     shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
       '<div class="rb-track"><div class="rb-finish"></div></div>';
@@ -487,16 +489,18 @@ function rrgRacePaint(shell, rows, total){
     line.innerHTML = '<span></span>';
     shell.insertBefore(line, shell.children[1] || null);
   }
-  rrgChase(shell, rows, total);
+  rrgChase(shell, crowd ? racers : rows, total);
+  shell.classList.toggle("rb-big", crowd);
   const slim = shell.hasAttribute("data-slim") && rbPhone();
   shell.classList.toggle("rb-slim", slim);
   /* v2.270.0: a lane is yours for the whole round. It went by the order of the
      seats, so a player who left moved the cars behind them across the road. */
   const key = RB_SLOTS.key;
   if (window.TPGhost && !RB_SLOTS.n && (racers !== rows || rrgGhostLane(rows))) RB_SLOTS.n = 1;   // the far lane is your best run's
-  racers.forEach(function(r){ if (RB_SLOTS.of[r.id] === undefined) RB_SLOTS.of[r.id] = RB_SLOTS.n++; });
+  if (!crowd) racers.forEach(function(r){ if (RB_SLOTS.of[r.id] === undefined) RB_SLOTS.of[r.id] = RB_SLOTS.n++; });
   if (racers !== rows) RB_SLOTS.of[rows[0].id] = 0;
-  rows.forEach(function(r){ r.slot = RB_SLOTS.of[r.id]; r.lane = r.slot % 2; r.lanes = RB_SLOTS.n; });
+  if (!crowd) rows.forEach(function(r){ r.slot = RB_SLOTS.of[r.id]; r.lane = r.slot % 2; r.lanes = RB_SLOTS.n; });
+  if (crowd || shell._pack) rrgPack(shell, crowd ? racers : null);
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
   if (shell._round !== key){ shell._round = key; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
@@ -504,6 +508,66 @@ function rrgRacePaint(shell, rows, total){
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
   if (window.RaceWatch) RaceWatch.paint(shell, racers, total);   // v2.320.0: who is home can look along the race
+}
+/* v2.652.0: a room of more than ten (big-room.js). The road, 3D or flat, has eight
+   places: yours and those of the seven nearest to you, or to whoever you look at once
+   you are home. At first it is you and a few of every team. As the race goes on one
+   racer at a time gives their place to somebody who has come nearer, never two at once,
+   so the picture stays calm and no device has to build several cars in one moment. */
+const RB_CAST = { key: "", of: {}, at: 0, eye: "" };
+function rrgCast(racers){
+  const key = typeof mpState !== "undefined" && mpState.room && mpState.room.status !== "playing" ? "next" : rrgRaceKey(), now = performance.now(), n = TPBig.NEAR;
+  const by = {}; racers.forEach(function(r){ by[r.id] = r; });
+  const eye = window.RaceWatch ? (RaceWatch.state().mode === "follow" && by[RaceWatch.state().id] ? RaceWatch.state().id : "") : "";
+  const begin = function(){ RB_CAST.of = {}; TPBig.few(racers, n, function(r){ return r.team || 0; }).forEach(function(r, i){ RB_CAST.of[r.id] = i; }); RB_CAST.at = now; };
+  if (RB_CAST.key !== key){ RB_CAST.key = key; RB_CAST.eye = ""; begin(); }
+  else if (key === "next") begin();   // the lobby: people come and go
+  const free = function(){ const used = {}; Object.keys(RB_CAST.of).forEach(function(id){ used[RB_CAST.of[id]] = 1; }); for (let i = 0; i < n; i++) if (!used[i]) return i; return -1; };
+  Object.keys(RB_CAST.of).forEach(function(id){ if (!by[id]) delete RB_CAST.of[id]; });
+  if (key !== "next"){
+    const list = racers.map(function(r){ return { id: r.id, p: r.finished ? 1 : r.p, me: r.me }; }), want = TPBig.cast(list, n, eye, RB_CAST.of), cut = eye !== RB_CAST.eye;
+    const at = list.filter(function(r){ return eye ? r.id === eye : r.me; })[0], off = function(r){ return at ? Math.abs(r.p - at.p) : 0; };
+    let come = want.filter(function(r){ return RB_CAST.of[r.id] === undefined; }).sort(function(a, b){ return off(a) - off(b); });
+    let go = list.filter(function(r){ return RB_CAST.of[r.id] !== undefined && !want.some(function(w){ return w.id === r.id; }); }).sort(function(a, b){ return off(b) - off(a); });
+    RB_CAST.eye = eye;
+    while (come.length && free() >= 0) RB_CAST.of[come.shift().id] = free();   // somebody left the room
+    if (come.length && (cut || now - RB_CAST.at > 1200)){
+      if (!cut){ come = come.slice(0, 1); go = go.slice(0, 1); }
+      come.forEach(function(r, i){ if (!go[i]) return; const s = RB_CAST.of[go[i].id]; delete RB_CAST.of[go[i].id]; RB_CAST.of[r.id] = s; });
+      RB_CAST.at = now;
+    }
+  }
+  const order = racers.slice().sort(function(a, b){ return b.p - a.p; });
+  return racers.filter(function(r){ return RB_CAST.of[r.id] !== undefined; }).map(function(r){ r.slot = RB_CAST.of[r.id]; r.lane = r.slot % 2; r.lanes = n; r.rank = order.indexOf(r); return r; });
+}
+/* Everybody, as small faces on a line for each team, filled as far as the team is on
+   average; without teams on three lines, so that they don't hide each other. */
+function rrgPack(shell, racers){
+  let box = shell._pack;
+  if (!racers){ if (box){ box.remove(); shell._pack = null; } return; }
+  if (!box){ box = shell._pack = document.createElement("div"); box.className = "rb-pack"; box.setAttribute("role", "img"); box._faces = {}; box._lanes = ""; shell.appendChild(box); }
+  const teams = [], me = racers.filter(function(r){ return r.me; })[0], of = function(r){ return r.team || 0; };
+  racers.forEach(function(r){ if (of(r) && teams.indexOf(of(r)) < 0) teams.push(of(r)); });
+  teams.sort();
+  const lanes = teams.length ? teams : [0, 0, 0], sig = lanes.join() + "|" + (me ? of(me) : "") + "|" + (document.documentElement.lang || "");
+  if (box._lanes !== sig){
+    box._lanes = sig; box._faces = {};
+    box.innerHTML = lanes.map(function(k){ return '<div class="rb-lane' + (k ? " tm-" + k + (me && of(me) === k ? " is-mine" : "") : "") + '">' + (k ? TPTeams.mark(k) : "") + '<span class="rb-way"><i class="rb-fill"></i></span></div>'; }).join("");
+  }
+  const seen = {}, count = {};
+  racers.forEach(function(r, i){
+    const lane = teams.length ? Math.max(0, teams.indexOf(of(r))) : i % 3, way = box.children[lane].querySelector(".rb-way"), p = r.finished ? 1 : Math.max(0, Math.min(1, r.p));
+    seen[r.id] = 1; const c = count[lane] || (count[lane] = { n: 0, s: 0 }); if (!r.offline){ c.n++; c.s += p; }
+    let f = box._faces[r.id];
+    if (!f || f.parentNode !== way){ if (f) f.remove(); f = box._faces[r.id] = document.createElement("span"); f.innerHTML = '<img alt="">'; way.appendChild(f); }
+    const rec = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), img = f.firstChild, src = rec ? avatarSrc(r) : ""; if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+    const cls = "rb-pf" + (r.me ? " me" : "") + (r.finished ? " home" : "") + (r.offline ? " off" : ""); if (f.className !== cls) f.className = cls;
+    const x = (p * 100).toFixed(1) + "%"; if (f._x !== x){ f._x = x; f.style.setProperty("--x", x); }
+  });
+  Object.keys(box._faces).forEach(function(id){ if (!seen[id]){ box._faces[id].remove(); delete box._faces[id]; } });
+  if (teams.length) teams.forEach(function(k, i){ const c = count[i], v = c && c.n ? c.s / c.n : 0, el = box.children[i].querySelector(".rb-fill"); el.style.transform = "scaleX(" + v.toFixed(3) + ")"; });
+  const list = teams.length ? teams.map(function(k, i){ return TPTeams.name(k) + " " + Math.round(100 * (count[i] && count[i].n ? count[i].s / count[i].n : 0)) + "%"; }).join(", ") : RRG.t("race.packAll", { n: racers.length });
+  if (box.getAttribute("aria-label") !== list) box.setAttribute("aria-label", list);
 }
 /* Who is next to you on the road, in words: the one ahead, or, in front, the
    one behind. Passing someone, or being passed, is said first for a moment.
@@ -548,6 +612,7 @@ function rrgRaceWarm(room){
   if (window.RaceTrack) RaceTrack.want();   // the track that is voted for, or the next stretch of it
   let rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
   if (mpState.alone) rows = rrgNextRows(rows);
+  if (window.TPBig && rows.length > TPBig.SMALL) rows = rrgCast(rows.map(function(r){ r.p = 0; return r; }));   // v2.652.0: only the cars the race begins with
   if (rows.length) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }
 if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
@@ -583,9 +648,16 @@ function rrgChase(shell, rows, total){
     else if (me.team){
       // v2.138.0: two teams: how far mine is on the whole, against theirs
       const of = function(us){ const l = rows.filter(function(r){ return !r.offline && (r.team === me.team) === us; }); return l.length ? l.reduce(function(n, r){ return n + w(r); }, 0) / l.length : 0; };
+      const sides = {}; rows.forEach(function(r){ if (!r.offline && r.team){ const s = sides[r.team] || (sides[r.team] = { n: 0, s: 0 }); s.n++; s.s += w(r); } });
+      const list = Object.keys(sides).map(function(k){ return { k: +k, v: sides[k].s / sides[k].n }; }).sort(function(a, b){ return b.v - a.v; }), many = list.length > 2, us = list.filter(function(x){ return x.k === me.team; })[0];
       const gap = Math.round(of(true) - of(false)), alone = !rows.some(function(r){ return !r.offline && r.team !== me.team; });   // nobody to be ahead of
-      txt = alone ? RRG.t("tm.forTeam") : !of(true) && !of(false) ? RRG.t("race.off") : gap > 0 ? RRG.t("race.teamLead", { n: gap }) : gap < 0 ? RRG.t("race.teamChase", { n: -gap }) : RRG.t("race.teamLevel");
-      if (gap > 0) kind = "lead";
+      if (many && us){   // v2.652.0: three to six: which place, and how far to the next one
+        const ahead = list.filter(function(x){ return x.v > us.v + .05; }), next = ahead[ahead.length - 1], second = list.filter(function(x){ return x !== us; })[0], d = Math.max(1, Math.round(next ? next.v - us.v : us.v - second.v));
+        txt = !list[0].v ? RRG.t("race.off") : next ? RRG.t("race.teamPlace", { x: ahead.length + 1, k: list.length, n: d }) : us.v - second.v < .05 ? RRG.t("race.teamLevelMany") : RRG.t("race.teamFirst", { n: d });
+        if (!next && list[0].v) kind = "lead";
+      }
+      else txt = alone ? RRG.t("tm.forTeam") : !of(true) && !of(false) ? RRG.t("race.off") : gap > 0 ? RRG.t("race.teamLead", { n: gap }) : gap < 0 ? RRG.t("race.teamChase", { n: -gap }) : RRG.t("race.teamLevel");
+      if (gap > 0 && !many) kind = "lead";
       c.ahead = null;
     }
     else {
@@ -600,7 +672,7 @@ function rrgChase(shell, rows, total){
           c.txt = RRG.t(passed ? "race.passed" : "race.passedBy", { name: (passed || passedBy).name });
           if (own) c.txt = RRG.t(passed ? "gh.passed" : "gh.passedBy");
           c.kind = passed ? "up" : "down"; c.till = now + RB_PASS_MS;
-          if (!own && now - c.said > 3000 && shell.offsetParent){ c.said = now; try { if (window.TPSfx) window.TPSfx.play(passed ? "racePass" : "racePassed"); } catch(e){} }
+          if (!own && now - c.said > (rows.length > 10 ? 9000 : 3000) && shell.offsetParent){ c.said = now; try { if (window.TPSfx) window.TPSfx.play(passed ? "racePass" : "racePassed"); } catch(e){} }
         }
       }
       // level pegging keeps the side each was last on, so a pass is told once

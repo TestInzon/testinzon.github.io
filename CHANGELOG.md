@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.652.0] — 2026-12-28 AEDT — The ground for bigger rooms, and a lighter end of every Stamp round
+
+- **The owner:** "suggest the activities we can allow up to 30 users", then "do all". Fast & Victorious and Stamp the Word get rooms of up to thirty, in teams. This release lays the ground and leaves every room at ten; the next one opens them.
+- **Lighter for everybody, now:** as a Stamp round closed, each page said "my round is in" again whenever somebody else had said so. Ten people wrote about a hundred times in that second, now ten.
+- **While you wait for the others in a race,** the faces on the line under the road stand by themselves again; each had a brown box behind it.
+- **For more than ten** (big-room.js, big-room.css, not used yet): two to six teams with a colour, a name and a shape; compact seats; eight cars on the road and everybody on a line per team; three teams on the podium with the others beside it; places told less often the larger the room.
+- **A room of up to ten looks and plays as before.** The size stands in one table (TPSeat.ROOMS in leave-seat.js), so ten there is also the way back.
+- No change to the Firebase rules. Check: `check-v2-big-room.js`.
+
 ## ✨ [2.651.0] — 2026-12-28 AEDT — A study plan from a plain sentence
 
 - **The owner:** "can we allow plain english input that creates study plan according to it? (like an AI)", then "Yes, build the reader". No AI service: rules of our own, free, the same answer every time, also without a connection.

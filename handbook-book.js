@@ -169,7 +169,7 @@ var PARTS = [
         ["clock", ["When nobody is there", "아무도 없을 때"], ["If nobody has moved, tapped or typed for {room.quiet} minutes, the lobby closes for everyone. It asks first, and any movement keeps it open. A round is never closed by this.", "{room.quiet}분 동안 아무도 움직이거나 누르거나 글자를 치지 않으면 로비가 닫혀요. 닫히기 전에 먼저 물어보고, 누구든 움직이면 계속 열려 있어요. 라운드 중에는 이 때문에 닫히지 않아요."]],
         ["hourglass", ["Coming in late", "늦게 왔다면"], ["You take a seat and watch. You play from the next match, and in Impostor from the next round.", "자리에 앉아 지켜보다가 다음 경기부터 함께해요. 임포스터는 다음 라운드부터예요."]],
         ["check", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious the results stay until everyone is ready, or the host goes on.", "말씀 도장과 빠른 승리에서는 모두 준비되거나 호스트가 넘길 때까지 결과가 그대로 있어요."]] ] },
-      { h: ["Two teams", "두 팀"], rows: [
+      { h: ["Teams", "팀"], rows: [
         ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp and Fast & Victorious. The better average wins, so everybody's words count and teams needn't be the same size. A team wins or loses as one.", "말씀 도장과 빠른 승리에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두의 단어가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]] ] }
     ] },
   { id: "bots", icon: "bot", name: ["Bots", "봇"],
@@ -224,7 +224,7 @@ var PARTS = [
         ["trophy", ["Achievements", "업적"], ["You earn each one once, and it stays on your profile. Hold a finger or rest the mouse on one to see how to get it.", "하나씩 한 번만 받고, 프로필에 계속 남아요. 길게 누르거나 마우스를 올리면 받는 방법이 나와요."]],
         ["medal", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious everybody gets a badge for that round, not only the winner. In a team it's the same one for all.", "말씀 도장과 빠른 승리에서는 이긴 사람만이 아니라 모두가 그 라운드의 배지를 받아요. 팀은 모두 같은 배지예요."]],
         ["star", ["A 3D background", "3D 배경"], ["Earn {bd.need} of a game's own achievements to open its 3D background. Choose it in Settings.", "게임마다 그 게임의 업적 {bd.need}개를 얻으면 3D 배경이 열려요. 설정에서 고르세요."]],
-        ["heart", ["We are one!", "우리는 하나!"], ["The rarest one: finish any game with {all.people} people and no bots.", "가장 귀한 배지예요. 어떤 게임이든 봇 없이 {all.people}명이 함께 끝까지 하세요."]] ] }
+        ["heart", ["We are one!", "우리는 하나!"], ["The rarest one: finish any game with {all.people} people or more and no bots.", "가장 귀한 배지예요. 어떤 게임이든 봇 없이 {all.people}명 이상이 함께 끝까지 하세요."]] ] }
     ] }
 ];
 

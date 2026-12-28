@@ -16,7 +16,7 @@ const KNOWN = [
   [/chatPushEventT\(|impChatPushEvent(T|Direct)\(|push\(\{ kind: "event"/i, LATER], [/mpSetGameStatus\(RRG\.t\("sd\.botInRoom"/, LATER], [/RRG\.toast\(.*, null, (true|!team)\);/, LATER], [/^say\(|\bsay\("cine-|\bflip\(t\(|\btitle\(pid/, LATER],
   [/RRG\.t\("sd\.matchWinner"/, LATER], [/c\.txt = RRG\.t\(passed|txt = RRG\.t\("race\.level"/, LATER], [/return r\.team \? t\("rw\.with"/, LATER], [/"imp\.nightSees"|"imp\.nightMate"|const impName = ids\.map/, LATER], [/data-imp-mark="/, READ], [/cast\.forEach\(\(x, i\) => \{ const e = tags/, LATER], [/people\[r\.id\] = \{ name:/, LATER],
   [/x\.fillText\(name, 256, 58\)|c\.fillText\(s\.name, W \/ 2/, LATER],
-  [/escapeHTML\(g\.name\)/, "a team's name"], [/function chip\(team\)|escapeHTML\(name\(k\)\)|"tm\.(to|youAre|roundWin)"/, "a team's name"],
+  [/escapeHTML\(g\.name\)|escapeHTML\(r\.name\) \+ " <b>" \+ r\.num/, "a team's name"], [/function (chip|names)\((team|list)\)|escapeHTML\(name\((k|r\.team)\)\)|"tm\.(to|youAre|roundWin|joinThe)|"tm\.move"/, "a team's name"],
   [/friend-main|invite\.waitingFor|chat-name/, PERSON], [/fallback: \{ name: target/, "their card, which says Easy, Medium or Hard Bot"], [/imp\.hostAway|imp\.waitNext|sd\.stillReciting/, PERSON], [/b\.textContent !== \(p\.name/, PERSON], [/"rd\.waitMore"/, "a bot is always ready"],
   [/sd\.removePlayerTitle/, READ + " (the button beside a signed name)"], [/isBotSeat\(r\.id\) \? " \("|RRG\.isBot\(p\) \? ", "/, READ],
   [/esc\(o\.ask\)/, "a race track's name"], [/esc\(o\.name\) \+ \(o\.sign \|\| ""\)/, LATER],

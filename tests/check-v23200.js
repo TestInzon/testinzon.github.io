@@ -40,6 +40,7 @@ check("both roads ask it where to look", /RaceWatch\.view\(shell\)/.test(rb) && 
 // yes-or-no was "undefined" there. Runs the very line for a road nobody has looked along yet.
 { const line = (/back = (!!\([^;]+\));/.exec(rb) || [])[1]; let v; try { v = vm.runInNewContext("(" + line + ")", { watch: null, shell: {}, plain: 300, view: 300 }); } catch(e){ v = e; } check("a road nobody looks along is told yes or no, never nothing", v === false && /far = len > view \+ 1 \|\| back;/.test(rb)); }
 check("both games have it, after the race", [fv, st].every(h => h.indexOf("race-watch.js?v=") > h.indexOf("race-bar.js?v=")));
+check("a face on the line is only a face: the games' button colour leaves it alone", (require("fs").readFileSync(require("path").join(__dirname, "../game-surface.css"), "utf8").match(/\.i3-place, \.rw-face,/g) || []).length === 2);
 check("the page still scrolls up and down under a finger", /\.rw-on \.rb-track, \.rw-on \.r3d-host\{[^}]*touch-action:pan-y/.test(css) && /\.rw-line\{[^}]*touch-action:pan-y/.test(css) && /button\.rw-face\{[^}]*touch-action:pan-y/.test(css));
 check("faces and the line are 44 high", /button\.rw-face\{[^}]*width:44px; height:44px/.test(css) && /\.rw-line\{[^}]*height:44px/.test(css));
 check("keys and what is said aloud", /role="slider" tabindex="0"/.test(src) && ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].every(k => src.includes(k)) && /aria-valuetext/.test(src) && /aria-pressed/.test(src));

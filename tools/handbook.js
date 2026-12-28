@@ -52,7 +52,7 @@ function numbers(){
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
   const wh = require("../where-places.js"); N["wh.round"] = wh.ROUND; wh.GAPS.forEach((n, i) => { N["wh.g" + (i + 1)] = n; });
   const rooms = value("leave-seat.js", "ROOMS"); Object.keys(rooms).forEach(k => { N["room." + k] = rooms[k].most; }); N["imp.min"] = rooms.impostor.fewest;   // how many can play: one table for the whole site
-  const ten = /real\.length !== (\d+)/.exec(file("app-common.js")); if (!ten) throw new Error("RRG.allTogether has another rule now: read the handbook's word on We are one!"); N["all.people"] = +ten[1];
+  const ten = /real\.length < (\d+)/.exec(file("app-common.js")); if (!ten) throw new Error("RRG.allTogether has another rule now: read the handbook's word on We are one!"); N["all.people"] = +ten[1];
   N["room.bots"] = value("alone.js", "MAX") - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
   N["imp.ownMin"] = value("own-lists.js", "MIN"); N["imp.ownMax"] = value("own-lists.js", "MAX"); N["imp.ownPeople"] = value("own-lists.js", "COUNTS");
   N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length;

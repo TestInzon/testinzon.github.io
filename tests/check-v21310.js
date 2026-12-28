@@ -19,7 +19,7 @@ check("a pointer moving draws nothing again", L.take(room("s.60.20")) === true);
 const r = room("s.61.20"); L.take(r); check("and never reaches the rest of the page", r.players.b.lv === undefined);
 const said = room("s.61.20"); said.players.b.name = "C"; check("anything else does draw", L.take(said) === false);
 ["<img>", "s.10", "hello", "s.10.20x", "", 7, null].forEach(v => check("not a place: " + v, !Object.keys(L._parse(v)).length));
-check("what is sent can hold a place (in a game, or a word of Origin), away, a streak or a slip, and no text", /var FORM = \/\^\(\?:\(\[a-z\]\{1,2\}\\d\?\|w\\d\{1,2\}-\\d\{1,3\}-\\d\{1,3\}\)\\\.\(\\d\{1,3\}\)\\\.\(\\d\{1,3\}\)\(\[tp\]\?\)\|\(z\)\|h\(\\d\{1,3\}\)\|\(o\)\\d\{1,3\}\)\$\//.test(live));
+check("what is sent can hold a place (in a game, or a word of Origin), away, a streak or a slip, and no text", /var FORM = \/\^\(\?:\(\[a-z\]\{1,2\}\\d\{0,2\}\|w\\d\{1,2\}-\\d\{1,3\}-\\d\{1,3\}\)\\\.\(\\d\{1,3\}\)\\\.\(\\d\{1,3\}\)\(\[tp\]\?\)\|\(z\)\|h\(\\d\{1,3\}\)\|\(o\)\\d\{1,3\}\)\$\//.test(live));
 check("nothing reads what somebody types", !/e\.target\.value|\.innerText|e\.key\b/.test(fn(live, "point")) && !/\.value\b/.test(live.replace(/firebase[^\n]*/g, "")));
 check("the more people, the fewer messages from each", /return 600 \+ 230 \* others\(room\(\)\)\.length/.test(live));
 check("nothing is sent alone, hidden away or switched off", /zone\(\) === "off" \|\| quiet\(r, page\.me\(\)\) \|\| !others\(r\)\.length/.test(live) && /r\.liveSee !== false/.test(live));

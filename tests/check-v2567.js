@@ -50,7 +50,12 @@ const NEVER_ONE = {
   "near": "a ratio, and two days at least (rvApply)",
   "gritN": "the smallest three chapters have 42 verses",
   "quiet.ended": "TPSeat.QUIET_MS = 15 minutes",
-  "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
+  "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5",
+  "tm.offerBtn": "teams are two to six",
+  "tm.teamsN": "teams are two to six",
+  "tm.chatOnMany": "teams are two to six",
+  "tm.roundWinMany": "teams are two to six",
+  "race.packAll": "teams are two to six"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));
 check("Impostor's minimum is still above 1", /impostor: \{ fewest: ([2-9]|\d\d)/.test(read("leave-seat.js")));
