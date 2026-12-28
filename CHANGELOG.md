@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.626.0] — 2026-12-28 AEDT — Reviews: ten at a time, nearly right counts, and "True Grit!"
+
+- **Ten at a time:** a day asks for ten verses, then it says "Done for today". The rest can wait, and ten more are one press away. With more
+  waiting, half are verses missed last time and half the oldest. Up to three more join when that empties the pile. The bell counts the same.
+- **Once more at the end:** a missed verse, or one not remembered, comes back at the end of the same review. That try is for learning: it isn't
+  saved and pays nothing. The next day is still set by the first try.
+- **Nearly right:** a slip or two in a longer verse isn't a miss. One word for every 12 in English, every 7 in Korean, three at most, none in a
+  very short verse. The word is named, without red, and the verse comes back sooner than a pass and later than a miss (2 to 14 days). A "not", a
+  number, or another being or place in its stead is still a miss.
+- **Spaces:** in Korean and English, spacing alone is never a miss. One space left out used to fail all 404 verses. Mock tests too.
+- **Any Bible version here counts:** NIV 2011, NIV 1984 or 개역한글. The verse is reviewed in the version it was typed in from then on.
+- **True Grit!** 진짜 끈기!: a new achievement for every verse of three chapters in a row, each passed on 2 different days. A bar on the
+  Reviews page shows the three chapters that are furthest along. Its group on a profile is now "Reviews and study plans" 복습과 공부 계획.
+- **Played:** six weeks each as a strong and a struggling learner. Strong: 301 of 319 right, 17 nearly, True Grit! after four weeks. Struggling:
+  about 40 of 120 right and 30 nearly; ten a day cuts the typing by more than a third, but the pile stays about as large.
+- The handbook says all of it. tests/check-v2-five.js, tests/review-five.mjs. No Firebase change. Revert point: the version before.
+
 ## 📝 [2.625.0] — 2026-12-28 AEDT — Impostor: every word's hint line fits two lines on the smallest phone
 
 - The lines that say what a word is (`hint`, `hintKo`) were up to 59 letters long in English and 32 in Korean. On the card that will show them they have to be as short as everybody else's line, or a neighbour could tell the cards apart. All 116 are now 24 to 40 letters in English and 12 to 20 in Korean; 78 were written again.

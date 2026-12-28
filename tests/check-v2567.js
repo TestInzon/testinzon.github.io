@@ -44,7 +44,9 @@ const NEVER_ONE = {
   "tm.last": "a team's name, not a count",
   "bd.progress": "a ratio (\"1 of 5 achievements\")",
   "bd.progressIn": "a ratio (\"1 of 5 achievements\")",
-  "missedN": "a ratio (\"3 of 12 words right\")",
+  "missedAgain": "a ratio (\"3 of 12 words right\")",
+  "near": "a ratio, and two days at least (rvApply)",
+  "gritN": "the smallest three chapters have 42 verses",
   "quiet.ended": "TPSeat.QUIET_MS = 15 minutes",
   "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
@@ -92,8 +94,8 @@ const rv = read("review.js"), rvSrc = sliceFn(rv, "rvT");
 ["en", "ko"].forEach(lang => {
   const ctx = { RV_STR: files["review.js"], rvLang: () => lang };
   vm.runInNewContext(rvSrc + ";this.t = rvT;", ctx);
-  if (lang === "en") check("review rvT en: 1 needs review / 2 need review", ctx.t("doneLine", { p: 2, r: 1 }) === "2 passed · 1 needs review" && ctx.t("doneLine", { p: 1, r: 2 }) === "1 passed · 2 need review");
-  else check("review rvT ko: Korean unchanged", ctx.t("doneLine", { p: 2, r: 1 }) === "통과 2개 · 복습 필요 1개");
+  if (lang === "en") check("review rvT en: 1 needs review / 2 need review", ctx.t("doneR", { n: 1 }) === "1 needs review" && ctx.t("doneR", { n: 2 }) === "2 need review");
+  else check("review rvT ko: Korean unchanged", ctx.t("doneR", { n: 1 }) === "복습 필요 1개");
 });
 console.log("check-v2567: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

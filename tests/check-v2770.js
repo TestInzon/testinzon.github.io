@@ -35,7 +35,7 @@ check("the panel is called Study plan / 공부 계획", /goalH:\s*\{ en: "Study 
 check("the Today card says Study plan / 공부 계획", /gCardH:\s*\{ en: "Study plan: \{passage\} by \{date\}", ko: "공부 계획: /.test(rv));
 check("the achievement speaks of a study plan (EN and KO)", /"ach.goal_kept.howto": \{ en: "[^"]*study plan[^"]*", ko: "[^"]*공부 계획[^"]*" \}/.test(common)
   && /howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it\." \}/.test(common));
-check("the achievement group is Study plans / 공부 계획", /"ach.groupGoal":\s*\{ en: "Study plans", ko: "공부 계획" \}/.test(common));
+check("the achievement group names Reviews and study plans, EN and KO", /"ach.groupGoal":\s*\{ en: "Reviews and study plans", ko: "복습과 공부 계획" \}/.test(common));
 // Saved goals keep working: the same storage paths and record shape.
 const goals = read("goals.js");
 check("plans are still stored where goals were (account and guest)", goals.includes('"users/" + uid + "/stats/goals"') && goals.includes('"rrgGuestGoals"'));

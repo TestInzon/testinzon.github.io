@@ -37,8 +37,13 @@
   // A key may not hold . # $ / [ ] (it is a name in the database).
   function key(kind, id, ts){ return kind + ":" + String(id).replace(/[.#$\/\[\]\s]/g, "-") + (ts ? "_" + num(ts).toString(36) : ""); }
   function latest(map){ return Object.keys(map || {}).map(function(k){ return [k, map[k] || {}]; }).sort(function(a, b){ return num(b[1].ts) - num(a[1].ts) || (a[0] < b[0] ? -1 : 1); }); }
-  function dueNow(h, day){ var n = 0; Object.keys(h || {}).forEach(function(d){ if (+d <= day) n += num(h[d]); }); return n; }
-  function histogram(r){ var h = {}; Object.keys(r || {}).forEach(function(k){ var d = r[k] && r[k].d; if (/^\d+:\d+$/.test(k) && typeof d === "number") h[d] = (h[d] || 0) + 1; }); return h; }
+  // v2.626.0: a day asks for ten, and three more if that empties the pile; the rest can wait. The same sum as rvPortion in review.js.
+  function dueNow(h, day){
+    var n = 0, left = Math.max(0, 10 - num((h || {})["t" + day])); Object.keys(h || {}).forEach(function(d){ if (+d <= day) n += num(h[d]); });
+    return n <= left + 3 ? n : left;
+  }
+  function histogram(r){ var h = {}, last = 0, did = 0; Object.keys(r || {}).forEach(function(k){ var d = r[k] && r[k].d; if (!/^\d+:\d+$/.test(k) || typeof d !== "number") return; h[d] = (h[d] || 0) + 1;
+      var t = num(r[k].t), on = t ? dayNo(t, new Date(t).getTimezoneOffset()) : 0; if (on > last) last = on, did = 0; if (on && on === last) did++; }); if (did) h["t" + last] = did; return h; }      // t…: answered on the last day with reviews
   /* s: { now, day, account, invites, requests, ach, told, gift, due, seen }
      ach: null until it is known; gift: TPShells.gift(); due: verses; told: backgrounds the player has heard of; card: this page tells it itself */
   function items(s){

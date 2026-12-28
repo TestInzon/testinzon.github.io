@@ -1803,7 +1803,9 @@ const ACHIEVEMENT_DEFS = [
   { id: "wh_place", art: "wh_place", name: "Found the place!", program: "where", howto: "On Hard, find 10 different verses in a row at the first tap." },   // Luke 4:17
   { id: "wh_land", art: "wh_land", name: "Through all the land!", program: "where", howto: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days." },   // Joshua 18:9
   { id: "wh_city", art: "wh_city", name: "End of that chapter!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // the owner's name for it, 28 Dec 2026; the id is older
-  { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." }
+  { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." },
+  // 28 Dec 2026, the owner's: three chapters in a row learned by heart. Judged in review.js (rvGrit), from the reviews' own record.
+  { id: "rv_grit",                    art: "rv_grit",   name: "True Grit!",           program: "goal",   howto: "In Reviews, pass every verse of three chapters in a row, each one on 2 different days." }
 ];
 // The groups on a profile, in order (v2.118.0: one list; a new game or study
 // page with achievements is added here and nowhere else).
@@ -3449,7 +3451,7 @@ const RRG_STRINGS = {
   "ach.notYetEarned": { en: "Not yet earned", ko: "아직 획득 전" },
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
-  "ach.groupGoal":   { en: "Study plans", ko: "공부 계획" },
+  "ach.groupGoal":   { en: "Reviews and study plans", ko: "복습과 공부 계획" },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
   "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
   "ach.andMore":     { en: " and {n} more", ko: " 외 {n}개" },
@@ -3563,6 +3565,8 @@ const RRG_STRINGS = {
   "ach.wh_land.howto": { en: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days.", ko: "22장 모두에서 한 절 이상을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
   "ach.wh_city.name": { en: "End of that chapter!", ko: "그 장 끝!" },
   "ach.wh_city.howto": { en: "Find every verse of one chapter at the first tap, each one on 2 different days.", ko: "한 장의 모든 절을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
+  "ach.rv_grit.name": { en: "True Grit!", ko: "진짜 끈기!" },
+  "ach.rv_grit.howto": { en: "In Reviews, pass every verse of three chapters in a row, each one on 2 different days.", ko: "복습에서 이어지는 세 장의 모든 절을 통과하세요. 절마다 서로 다른 이틀에 통과해야 해요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
   "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it.", ko: "한 장 전체 이상이 든 공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },
   /* ── relative time ── */

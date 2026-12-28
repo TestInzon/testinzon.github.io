@@ -168,6 +168,14 @@ function mock(passed, oneChapter, p){
   return got;
 }
 EARN.goal_kept = () => mock(3);
+// True Grit! (review.js, rvGrit): the last verse of three neighbouring chapters passes on its second day, through the page's own save
+EARN.rv_grit = () => { const s = read("review.js"), got = {}, W = require("../where-places.js"), r = {}, D = 20000, cut = (a, b) => s.slice(s.indexOf(a), s.indexOf(b));
+  [4, 5, 6].forEach(c => { for (let v = 1; v <= W.VERSES[c - 1]; v++) r[c + ":" + v] = { b: 2, d: D, t: 1, h: (D - 3) + "pa" + (c === 6 && v === 17 ? "" : "," + (D - 1) + "pa") }; });
+  const ctx = { Date, JSON, Math, window: {}, console, RRG: { user: null, unlockAchievement: id => { got[id] = 1; } } }; vm.createContext(ctx);
+  vm.runInContext(cut("//__RV_ENGINE_START__", "//__RV_ENGINE_END__") + "var rv = {};" + cut("function rvAnswered(", "// v2.616.0: Check on an empty box"), ctx); ctx.r = r;
+  vm.runInContext("rv.store = { v: 1, r: r }; function rvGuestLoad(){ return rv.store; } function rvGuestSave(){} rvDay = function(){ return " + D + "; };", ctx);
+  vm.runInContext('rvSave("6:16", true, "niv2011");', ctx); if (got.rv_grit) return {}; vm.runInContext('rvSave("6:17", "near", "niv2011");', ctx); if (got.rv_grit) return {};
+  vm.runInContext('rv.store.r["6:17"].d = ' + D + '; rv.store.r["6:17"].t = 1; rvSave("6:17", true, "niv2011");', ctx); return got; };
 // Where is it written? (where-places.js): the second day of a verse from every chapter, of a whole chapter, and ten hard ones
 { const W = require("../where-places.js"), got = l => l.reduce((o, id) => { o[id] = 1; return o; }, {}), two = l => l.reduce((s, k) => { s[k] = W.apply(W.apply(undefined, true, 20000), true, 20001); return s; }, {});
   EARN.wh_land = () => got(W.earns(two(W.VERSES.map((_, i) => (i + 1) + ":1"))));

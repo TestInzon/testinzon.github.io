@@ -18,6 +18,18 @@
    · A miss marks it "needs review" (not counted as memorised), puts
      it back in box 1 and brings it back the next day. Its next pass
      makes it memorised again and moves it on to the 3-day gap.
+   · v2.626.0, nearly (rvNearly): a slip or two in a long verse. The verse
+     keeps its box and comes back after the same days once more, 2 in
+     box 1 and 14 in box 5: later than a miss, sooner than a pass.
+     (Anki's "Hard" does the same: about the same gap again.)
+   · v2.626.0, ten at a time (rvPortion): a sitting is ten verses and has
+     an end; what else is due can wait. Three more join if that empties
+     the pile. With more waiting, half are verses missed last time, the
+     newest first, so a few are worked at until they hold; the other
+     half are the oldest, so none is left behind.
+   · v2.626.0: what was missed comes once more at the end of the sitting.
+     That helps the learner (successive relearning) and changes nothing
+     in the record: the first try, made after days, says what is known.
    · Being late never fades a verse: an overdue verse simply waits.
    · Verses that join in one go (the first visit after this ships,
      or a big passage) are spread at 10 a day from tomorrow, in Bible
@@ -30,7 +42,8 @@
    where the player is.
 
    Record per verse ("chapter:verse"): { b: box 1–5, d: due day,
-   n: true while it needs review, l: misses so far, t: last review ms }.
+   n: true while it needs review, l: misses so far, t: last review ms,
+   h: how the last ones went (rvLogStr) }.
    Store: { v: 1, r: { "<ch:v>": record } }.
 
    Signed-in players (v2.55.0, the owner's "yes", 23 Dec 2026): their
@@ -213,6 +226,20 @@ function rvDueKeys(store, today){
     return x[0] - y[0] || x[1] - y[1];
   });
 }
+// How much a day asks for, and what can wait. more: the player wants another ten.
+var RV_PORTION = 10, RV_PORTION_OVER = 3;
+function rvDoneToday(store, today){ return Object.keys(store.r).filter(function(k){ var t = store.r[k].t; return !!t && rvDay(t) === today; }).length; }
+function rvPortion(store, today, more){
+  var due = rvDueKeys(store, today), left = more ? RV_PORTION : Math.max(0, RV_PORTION - rvDoneToday(store, today));
+  if (due.length <= left + RV_PORTION_OVER) return { now: due, wait: 0 };
+  var missed = due.filter(function(k){ return store.r[k].n && store.r[k].t; }).sort(function(a, b){ return store.r[b].t - store.r[a].t; }),
+      others = due.filter(function(k){ return missed.indexOf(k) < 0; }), now = [];
+  while (now.length < left){
+    var from = (now.length % 2 ? missed : others).length ? (now.length % 2 ? missed : others) : (now.length % 2 ? others : missed);
+    now.push(from.shift());
+  }
+  return { now: now, wait: due.length - now.length };
+}
 function rvNextDay(store, today){
   var best = null;
   Object.keys(store.r).forEach(function(k){
@@ -237,7 +264,7 @@ function rvTried(grade){
 // reviews went in the past): each record keeps its recent results as
 // h, a short string of entries "<day><p|m><version>" joined by commas
 // (p = passed, m = missed; a = NIV 2011, b = NIV 1984, k = 개역한글),
-// newest last, at most RV_LOG_MAX. A record from before v2.70.0 has no
+// newest last, at most RV_LOG_MAX; since v2.626.0 n = nearly, which an older page skips. A record from before v2.70.0 has no
 // h; its last review (t, and n for how it went) becomes the first entry.
 var RV_LOG_MAX = 40;
 var RV_TR_CODE = { niv2011: "a", niv1984: "b", korean: "k" };
@@ -249,16 +276,20 @@ function rvLogStr(r){
 }
 function rvLog(r){
   return rvLogStr(r).split(",").map(function(s){
-    var m = /^(\d+)([pm])([abk]?)$/.exec(s);
-    return m ? { d: +m[1], ok: m[2] === "p", tr: RV_CODE_TR[m[3]] || null } : null;
+    var m = /^(\d+)([pmn])([abk]?)$/.exec(s);
+    return m ? { d: +m[1], ok: m[2] === "p", near: m[2] === "n", tr: RV_CODE_TR[m[3]] || null } : null;
   }).filter(Boolean);
 }
+// passed: true, false, or "near".
 function rvApply(store, key, passed, today, nowMs, tr){
   var r = store.r[key] || { b: 1, d: today, n: false, l: 0, t: 0 };
   var log = rvLogStr(r).split(",").filter(Boolean);
-  log.push(today + (passed ? "p" : "m") + (RV_TR_CODE[tr] || RV_TR_CODE[r.tr] || ""));
+  log.push(today + (passed === "near" ? "n" : passed ? "p" : "m") + (RV_TR_CODE[tr] || RV_TR_CODE[r.tr] || ""));
   r.h = log.slice(-RV_LOG_MAX).join(",");
-  if (passed){
+  if (passed === "near"){
+    r.b = Math.min(r.b || 1, RV_GAPS.length - 1);
+    r.d = today + Math.max(2, RV_GAPS[r.b - 1]);
+  } else if (passed){
     r.b = Math.min((r.b || 1) + 1, RV_GAPS.length);
     r.n = false;
     r.d = today + RV_GAPS[r.b - 1];
@@ -283,7 +314,121 @@ function rvCounts(store, today){
   });
   return { memorised: memorised, needsReview: needs, due: due };
 }
+/* v2.626.0, the achievement "True Grit!" (the owner, 28 Dec 2026: "memorising 3 chapters in a row"): every verse of three chapters
+   that follow each other, each passed on two different days. Nearly doesn't count, and neither does the second try of a sitting; a
+   miss later takes nothing away. Read from each verse's own log, so it is the same on every device. The three chapters shown are
+   those that are furthest along: { c first chapter, t verses, n sure, once passed on one day so far }. */
+var RV_VERSES = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21];
+var RV_GRIT_CHAPTERS = 3, RV_GRIT_DAYS = 2;
+function rvGrit(store){
+  var ch = RV_VERSES.map(function(t){ return { t: t, n: 0, once: 0, has: 0 }; }), best = null, far = -1;
+  Object.keys(store.r).forEach(function(k){
+    var p = rvKeyParts(k), c = ch[p[0] - 1], days = {};
+    if (!c || !(p[1] >= 1 && p[1] <= c.t)) return;
+    rvLog(store.r[k]).forEach(function(e){ if (e.ok) days[e.d] = 1; });
+    var n = Object.keys(days).length;
+    c.has++;
+    if (n >= RV_GRIT_DAYS) c.n++; else if (n) c.once++;
+  });
+  for (var i = 0; i + RV_GRIT_CHAPTERS <= ch.length; i++){
+    var w = { c: i + 1, t: 0, n: 0, once: 0 }, has = 0;
+    for (var j = i; j < i + RV_GRIT_CHAPTERS; j++){ w.t += ch[j].t; w.n += ch[j].n; w.once += ch[j].once; has += ch[j].has; }
+    var f = (2 * w.n + w.once + has / 1000) / w.t;
+    if (f > far + 1e-9){ far = f; best = w; }
+  }
+  return best;
+}
+function rvGritDone(store){ var g = rvGrit(store); return g.n >= g.t; }
 //__RV_ENGINE_END__
+//__RV_JUDGE_START__
+/* v2.626.0: how a review judges what was typed (the owner's yes, 28 Dec 2026, to five changes). The marker itself stays Fast &
+   Victorious's, word for word; this stands around it:
+   · Spacing alone never makes a miss: "하나님의말씀" and "하나님의 말씀" are the same words (rvRespace cuts what was typed where
+     the verse is cut, before it is marked).
+   · A verse typed right in any of the three versions is right. The closest version marks it.
+   · Nearly: a slip or two in a long verse isn't a miss. How many grows with the length (people keep the meaning and lose single
+     words): one for every 12 words in English, every 7 in Korean, where a word holds more; three at most, none in a very short
+     verse. What turns the meaning round is never nearly: a "not" or a number that is missing, new or another one, and one
+     being, place or opposite in place of another (the Lamb and the beast, first and last). */
+var RV_RUN = 8, RV_CUT = 4;   // up to eight words run together, or one cut into four
+function rvRespace(target, said){
+  var n = target.length, m = said.length, T = target.map(function(t){ return t.norm; }), S = said.map(function(s){ return s.norm; });
+  if (!n || !m) return said;
+  if (T.join("") === S.join("")) return target;      // typed without any space at all
+  var best = [], from = [], i, j, a, b;
+  for (i = 0; i <= n; i++){ best.push([]); from.push([]); for (j = 0; j <= m; j++){ best[i][j] = i && j ? 1e9 : i + j; from[i][j] = i ? (j ? null : [1, 0]) : [0, 1]; } }
+  for (i = 1; i <= n; i++) for (j = 1; j <= m; j++){
+    var put = function(c, f){ if (c < best[i][j]){ best[i][j] = c; from[i][j] = f; } };
+    put(best[i-1][j-1] + (T[i-1] === S[j-1] ? 0 : isMisspelt(T[i-1], S[j-1]) ? .5 : 1), [1, 1]);
+    put(best[i-1][j] + 1, [1, 0]);
+    put(best[i][j-1] + 1, [0, 1]);
+    for (a = 1; a <= RV_RUN && a <= i; a++) for (b = 1; b <= RV_CUT && b <= j; b++){
+      if (a === 1 && b === 1) continue;
+      var t = T.slice(i - a, i), s = S.slice(j - b, j).join("");
+      if (s.length !== t.join("").length) continue;
+      var off = 0, at = 0;
+      t.forEach(function(w){ var x = s.slice(at, at + w.length); at += w.length; if (x !== w) off += isMisspelt(w, x) ? .5 : 9; });
+      if (off <= .5) put(best[i-a][j-b] + .01 + off, [a, b, s]);
+    }
+  }
+  var out = [];
+  for (i = n, j = m; i > 0 || j > 0;){
+    var f = from[i][j];
+    if (f[2] !== undefined){
+      var end = f[2].length;
+      for (a = 0; a < f[0]; a++){ var w = T[i - 1 - a]; out.push({ raw: f[2].slice(end - w.length, end), norm: f[2].slice(end - w.length, end) }); end -= w.length; }
+    } else if (f[1]) out.push(said[j-1]);
+    i -= f[0]; j -= f[1];
+  }
+  return out.reverse();
+}
+var RV_NOT = /^(not|no|never|neither|nor|none|nothing|nobody|without|cannot|(do|does|did|is|are|was|were|has|have|had|ca|wo|would|could|should|must)nt)$|않|못|없|아니|말라|말고|말지/;
+var RV_NUMBER = /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|forty|hundred|thousands?|million|half|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|twice|double)$|^(한|두|둘|세|셋|네|넷|열|십|백|천|만|반|배나)$|^(다섯|여섯|일곱|여덟|아홉|열두|열둘|열한|이십|사십|육백|이백|일백|천이백|일천|이천|십사만|만만|천천|이만만|첫째|둘째|셋째|넷째|삼분|사분)/;
+var RV_WHO = /^(god|gods|lord|jesus|christ|spirits?|lamb|lion|satan|devil|dragon|beasts?|serpent|angels?|demons?|john|babylon|jerusalem|jezebel|balaam|michael|abaddon|death|hades|life|living|dead|alive|heaven|heavens|earth|sea|first|last|beginning|end|alpha|omega|east|west|north|south|right|left|white|black|red|green|hot|cold|lukewarm|day|night|light|darkness|open|opened|shut|before|after|old|new|holy|unclean|evil|good|righteous|wicked|blessed|woe|worthy|unworthy|true|false|king|kings|priests?|prophets?|prostitute|bride|men|women|man|woman|great|small|free|slave|slaves|love|hate|win|lose|saved?|lost)s?$|^(하나님|주|예수|그리스도|성령|어린|사자|사단|마귀|짐승|뱀|천사|귀신|요한|바벨론|예루살렘|사망|음부|생명|산|죽|살|하늘|땅|바다|처음|나중|시작|끝|알파|오메가|동|서|남|북|오른|왼|흰|검은|붉은|청황|차|덥|더웁|미지근|낮|밤|빛|어두|열|닫|옛|새|거룩|더러|악|선|의로|불의|복|화|합당|참|거짓|왕|제사장|선지자|음녀|신부|남자|여자|큰|작은|자유|종|사랑|미워|이기)/;
+function rvNot(w){ return RV_NOT.test(w); }
+function rvSameRoot(a, b){
+  var n = 0, short = Math.min(a.length, b.length); while (n < short && a[n] === b[n]) n++;
+  return /[가-힣]/.test(a + b) ? n >= Math.min(2, short) && n * 2 >= short : n >= 4 || n >= short && short >= 3;
+}
+function rvAllowance(words, ko){ return words < (ko ? 4 : 6) ? 0 : Math.min(3, Math.max(1, Math.floor(words / (ko ? 7 : 12)))); }
+// The words to look at again when a try was nearly right; null when it was right, or a miss.
+function rvNearly(target, grade, ko){
+  if (!grade || rvPassed(grade) || !(grade.total > 0)) return null;
+  var room = rvAllowance(grade.total, ko); if (!room) return null;
+  var extra = grade.extras.map(normWord).filter(Boolean), pool = extra.slice(), look = [], slips = 0, moved = 0, ok = true;
+  grade.marks.forEach(function(m){ if (m.status === "wrong") pool.push(normWord(m.said)); });
+  var wrote = grade.marks.map(function(m){ return m.said ? normWord(m.said) : ""; });
+  grade.marks.forEach(function(m, i){
+    if (m.status !== "missed" && m.status !== "wrong") return;
+    var t = target[i].norm, s = m.status === "wrong" ? normWord(m.said) : "", at = pool.indexOf(t);
+    look.push(target[i].raw);
+    if (at >= 0){ pool.splice(at, 1); moved++; return; }      // there, but in another place
+    if (rvNot(t) || RV_NUMBER.test(t)) ok = false;
+    else if (s && target.every(function(x){ return x.norm !== s; })){
+      if (rvNot(s) || RV_NUMBER.test(s)) ok = false;
+      else if ((RV_WHO.test(t) || RV_WHO.test(s)) && !rvSameRoot(t, s)) ok = false;
+    }
+    slips++;
+  });
+  var nots = function(l){ return l.filter(rvNot).length; };
+  if (nots(extra) > nots(look.map(normWord))) ok = false;      // a "not" that isn't in the verse
+  slips += Math.ceil(moved / 2);
+  return ok && slips <= room ? look : null;
+}
+// texts: { version: the verse }, own first. { tr, target, grade, ok, look }: look holds the words of a nearly.
+function rvJudge(typed, texts, own){
+  var said = tokeniseWords(typed), best = null;
+  [own].concat(Object.keys(texts).filter(function(t){ return t !== own; })).forEach(function(tr){
+    if (!texts[tr]) return;
+    var target = tokeniseWords(texts[tr]), grade = gradeRecitation(target, said, "type");
+    if (!rvPassed(grade)) grade = gradeRecitation(target, rvRespace(target, said), "type");
+    var ok = rvPassed(grade), look = ok ? null : rvNearly(target, grade, tr === "korean");
+    var share = (ok ? 2 : look ? 1 : 0) + (grade.correct + grade.misspelt) / Math.max(1, grade.total);
+    if (!best || share > best.share) best = { tr: tr, target: target, grade: grade, ok: ok, look: look, share: share };
+  });
+  return best;
+}
+//__RV_JUDGE_END__
 
 if (typeof window === "undefined" || typeof document === "undefined") return;
 
@@ -333,22 +478,38 @@ var RV_STR = {
   next:        { en: "Next verse", ko: "다음 구절" },
   finish:      { en: "See results", ko: "결과 보기" },
   passed:      { en: "Passed. It comes back in {n} days.", ko: "통과했어요. {n}일 뒤에 다시 나와요.", one: "Passed. It comes back in {n} day." },
-  hereItIs:    { en: "Here it is. Read it once more, and it comes back tomorrow.", ko: "이 구절이에요. 한 번 더 읽어 보세요. 내일 다시 나와요." },
-  missedV:     { en: "This one needs review. It comes back tomorrow.", ko: "이 구절은 복습이 필요해요. 내일 다시 나와요." },
+  passedIn:    { en: "Passed, in {name}. It comes back in {n} days.", ko: "{name}(으)로 통과했어요. {n}일 뒤에 다시 나와요.", one: "Passed, in {name}. It comes back in {n} day." },
+  near:        { en: "Nearly! {k} of {t} words right. It comes back in {n} days.", ko: "거의 다 맞았어요! {t}단어 중 {k}개예요. {n}일 뒤에 다시 나와요." },
+  nearLook:    { en: "Look at {list} once more.", ko: "이 단어를 한 번 더 보세요: {list}" },
+  nearLegend:  { en: "Tap a marked word to see what you put.", ko: "표시된 단어를 누르면 내가 넣은 단어가 보여요." },
+  hereAgain:   { en: "Here it is. Read it once more, and try it again at the end.", ko: "이 구절이에요. 한 번 더 읽어 보고, 마지막에 다시 해 봐요." },
+  missedAgain: { en: "{k} of {t} words right. Try it once more at the end.", ko: "{t}단어 중 {k}개 맞았어요. 마지막에 한 번 더 해 봐요." },
+  missedVA:    { en: "This one needs review. Try it once more at the end.", ko: "이 구절은 복습이 필요해요. 마지막에 한 번 더 해 봐요." },
+  againH:      { en: "Once more", ko: "한 번 더" },
+  againP:      { en: "You saw this one just now. This try doesn't count, it only helps you keep it.", ko: "방금 본 구절이에요. 이번에는 점수에 들어가지 않고, 외우는 데 도움만 돼요." },
+  againGo:     { en: "Try the missed one again", ko: "놓친 구절 다시 하기" },
+  againGoN:    { en: "Try the missed {n} again", ko: "놓친 {n}개 다시 하기" },
+  againYes:    { en: "That's it! It comes back another day.", ko: "맞았어요! 다른 날 다시 나와요." },
+  againNo:     { en: "It comes back another day, so there's time.", ko: "다른 날 다시 나오니 괜찮아요." },
+  wait:        { en: "{n} more can wait for another day.", ko: "나머지 {n}개는 다음에 해도 돼요.", one: "{n} more can wait for another day." },
+  moreN:       { en: "Review {n} more", ko: "{n}개 더 복습하기", one: "Review {n} more" },
+  dayDone:     { en: "Done for today", ko: "오늘 복습을 마쳤어요" },
+  doneP:       { en: "{n} passed", ko: "통과 {n}개" },
+  doneQ:       { en: "{n} nearly", ko: "거의 맞음 {n}개" },
+  doneR:       { en: "{n} need review", ko: "복습 필요 {n}개", one: "{n} needs review" },
+  doneAllQ:    { en: "All {n} nearly right", ko: "{n}개 모두 거의 맞았어요", one: "Nearly right" },
   doneH:       { en: "Review done", ko: "복습 완료" },
-  missedN:     { en: "{k} of {t} words right. It comes back tomorrow.", ko: "{t}단어 중 {k}개 맞았어요. 내일 다시 나와요." },
   emptyBox:    { en: "Type what you remember first.", ko: "기억나는 만큼 먼저 써 보세요." },
   rule:        { en: "Every word counts. Small spelling slips are fine.", ko: "모든 단어가 맞아야 해요. 작은 철자 실수는 괜찮아요." },
   doneAll:     { en: "All {p} passed", ko: "{p}개 모두 통과", one: "Passed", count: "p" },
   doneNone:    { en: "All {r} come back tomorrow", ko: "{r}개 모두 내일 다시 나와요", one: "It comes back tomorrow", count: "r" },
-  doneLine:    { en: "{p} passed · {r} need review", ko: "통과 {p}개 · 복습 필요 {r}개", one: "{p} passed · {r} needs review", count: "r" },
   doneNext:    { en: "Your next review is on {date}.", ko: "다음 복습은 {date}에 있어요." },
   backHome:    { en: "Back to Home", ko: "홈으로" },
   backHere:    { en: "Back to your reviews", ko: "복습 현황으로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
   saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
   verLabel:    { en: "Version", ko: "번역본" },
-  verHint:     { en: "The version you learned it in. Tap another if you remember it in a different one.", ko: "외울 때 쓴 번역본이에요. 다른 번역본으로 기억하면 눌러서 바꾸세요." },
+  verHint:     { en: "The version you learned it in. Right in another one counts too.", ko: "외울 때 쓴 번역본이에요. 다른 번역본으로 맞혀도 통과예요." },
   verSaved:    { en: "From now on this verse is reviewed in {name}.", ko: "이제부터 이 구절은 {name}(으)로 복습해요." },
   loadCardFail:{ en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
   retry:       { en: "Reload", ko: "다시 불러오기" },
@@ -485,6 +646,7 @@ function rvLoad(){
     Object.keys(store.r).forEach(function(k){ had[k] = true; });
     var hist = sn[2].val();
     var joined = rvEnrol(store, Object.keys(mem).filter(function(k){ return mem[k]; }), today, function(k){ return rvLearnedIn(hist, k); });
+    if (rvGritDone(store) && RRG.unlockAchievement) RRG.unlockAchievement("rv_grit");      // finished with the line down, or half on another device
     if (!joined) return { store: store, owner: "uid:" + uid };
     var add = {};
     Object.keys(store.r).forEach(function(k){ if (!had[k]) add[k] = store.r[k]; });
@@ -503,14 +665,14 @@ function rvWorth(due){
 function rvWorthAgain(){
   var b = document.getElementById("rvStart"), was = b && b.parentNode.querySelector(".sh-worth"), now;
   if (!b || !rv.store) return;
-  now = rvWorth(rvCounts(rv.store, rv.today).due);
+  now = rvWorth(rvPortion(rv.store, rv.today).now.length);
   if ((was ? was.outerHTML : "") === now) return;
   if (was) was.outerHTML = now;
   else b.insertAdjacentHTML("afterend", now);
 }
 function rvPaint(panel, store){
-  var c = rvCounts(store, rv.today);
-  var total = c.memorised + c.needsReview;
+  var c = rvCounts(store, rv.today), now = rvPortion(store, rv.today), again = !now.now.length && now.wait ? rvPortion(store, rv.today, true) : null;
+  var total = c.memorised + c.needsReview; c.due = now.now.length;
   // v2.307.0: no verse learned yet and no plan: nothing for today, so no card
   if (!total && !rv.goalHTML && !rv.saveFails){ panel.innerHTML = ""; panel.classList.add("hidden"); return; }
   var html = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2>';
@@ -520,13 +682,17 @@ function rvPaint(panel, store){
   } else {
     if (c.due){
       html += '<p class="rv-lead rv-due">' + esc(c.due === 1 ? rvT("dueOne") : rvT("dueMany", { n: c.due })) + '</p>';
+    } else if (again){
+      html += '<p class="rv-lead">' + esc(rvT("dayDone")) + '</p>';
     } else {
       var nd = rvNextDay(store, rv.today);
       html += '<p class="rv-lead">' + esc(rvT(c.needsReview ? "nothingDue" : "caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
     }
     html += '<p class="rv-counts">' + rvIc("shield") + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
+    if (now.wait) html += '<p class="rv-counts rv-wait">' + esc(rvT("wait", { n: now.wait })) + '</p>';
     if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button>' +
       rvWorth(c.due) + '</div>';
+    else if (again) html += '<div class="btn-row"><button type="button" id="rvStart">' + esc(rvT("moreN", { n: again.now.length })) + '</button></div>';
     if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
   }
   if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
@@ -538,7 +704,7 @@ function rvPaint(panel, store){
   rvWireGoal();
   panel.classList.remove("hidden");
   var b = document.getElementById("rvStart");
-  if (b) b.onclick = rvOpen;
+  if (b) b.onclick = function(){ rvOpen(); };
 }
 function rvRenderCard(){
   var panel = document.getElementById("todayPanel");
@@ -684,12 +850,15 @@ function rvSheet(){
 }
 // The sheet's card, new or changed: in one quiet movement (soft.js).
 function rvFill(el, html){ if (window.TPSoft) TPSoft.fill(el, html); else el.innerHTML = html; }
-function rvOpen(){
+function rvOpen(more){
   if (!rv.store) return;
   rv.today = rvDay(Date.now());
-  rv.queue = rvDueKeys(rv.store, rv.today);
+  more = more === true || !rvPortion(rv.store, rv.today).now.length;
+  rv.queue = rvPortion(rv.store, rv.today, more).now;
   if (!rv.queue.length) return;
-  rv.i = 0; rv.passed = 0; rv.failed = 0; rv.tried = 0; rv.paid = 0; rv.told = 0; rv.checked = false; rv.trSel = {};
+  rv.sitting = (rv.sitting || 0) + 1;
+  rv.n = rv.queue.length; rv.again = []; rv.second = false;
+  rv.i = 0; rv.passed = 0; rv.near = 0; rv.failed = 0; rv.tried = 0; rv.paid = 0; rv.told = 0; rv.checked = false; rv.trSel = {};
   var el = rvSheet();
   rvFill(el, '<div class="rv-card"><p class="rv-loading">…</p></div>');
   el.classList.remove("hidden");
@@ -706,7 +875,7 @@ function rvText(tr){
   return rvLoadText(tr).then(function(ch){ rv.texts[tr] = ch; return ch; });
 }
 function rvTop(i, n){
-  return '<div class="rv-top"><h2 id="rvSheetH">' + esc(rvT("sheetH")) + '</h2>' +
+  return '<div class="rv-top"><h2 id="rvSheetH">' + esc(rvT(rv.second && n ? "againH" : "sheetH")) + '</h2>' +
     (n ? '<span class="rv-progress">' + esc(rvT("progress", { i: i, n: n })) + '</span>' : '') +
     '<button type="button" class="rv-close" id="rvClose" aria-label="' + esc(rvT("close")) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>';
 }
@@ -750,7 +919,7 @@ function rvShowVerse(){
   var el = rvSheet();
   rvFill(el, '<div class="rv-card">' + rvTop(rv.i + 1, rv.queue.length) +
     '<p class="rv-ref">' + esc(rvT("ref", { c: p[0], v: p[1] })) + '</p>' +
-    rvVerHTML(key) +
+    (rv.second ? '<p class="note rv-again">' + esc(rvT("againP")) + '</p>' : rvVerHTML(key)) +
     '<label class="rv-label" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
     '<textarea id="rvInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="' + esc(rvT("rule")) + '"></textarea>' +
     '<div id="rvResult" class="rv-result hidden" aria-live="polite"></div>' +
@@ -791,7 +960,14 @@ function rvMarksHTML(targetTokens, grade){
 // answer stands. The second one used to move the verse up once more, so it
 // came back in 7 days after one good day in place of 3.
 function rvAnswered(r, today){ return !!r && typeof r.d === "number" && r.d > today && !!r.t && rvDay(r.t) === today; }
+// Earned: an account gets it, a guest hears that an account keeps such things (app-common.js says it once a visit).
+function rvEarn(had){ if (!had && RRG.unlockAchievement && rvGritDone(rv.store)) RRG.unlockAchievement("rv_grit"); }
 function rvSave(key, ok, tr){
+  var had = rvGritDone(rv.store || rvEmpty()), rec = rvSaveOne(key, ok, tr);
+  rvEarn(had);
+  return rec;
+}
+function rvSaveOne(key, ok, tr){
   var today = rvDay(Date.now()), now = Date.now();
   if (!RRG.user){
     rv.store = rvGuestLoad();
@@ -834,70 +1010,101 @@ function rvEmptyBox(box){
 function rvCheck(gaveUp){
   if (rv.checked || (!gaveUp && rvEmptyBox(document.getElementById("rvInput")))) return;
   rv.checked = true;
-  var key = rv.queue[rv.i], tr = rvTrOf(key);
-  if (rv.texts[tr]) return rvGrade(key, tr, gaveUp);
-  rvText(tr).then(function(){ rvGrade(key, tr, gaveUp); }).catch(function(){
+  var key = rv.queue[rv.i], tr = rvTrOf(key), sitting = rv.sitting, mark = function(){
+    if (gaveUp || rvJudgeKey(key, tr).ok) return rvGrade(key, tr, gaveUp);
+    // Not right in its own version: the other two are fetched, once, and may say otherwise. Without a line its own decides.
+    var rest = RV_VERSIONS.filter(function(u){ return !rv.texts[u]; }), once = false, go = function(){ if (!once && rv.sitting === sitting){ once = true; rvGrade(key, tr, false); } };      // closed meanwhile: the verse simply stays due
+    if (!rest.length) return go();
+    setTimeout(go, 2500);
+    Promise.all(rest.map(function(u){ return rvText(u).catch(function(){}); })).then(go);
+  };
+  if (rv.texts[tr]) return mark();
+  rvText(tr).then(mark).catch(function(){
     rv.checked = false;
     var res = document.getElementById("rvResult");
     if (res){ res.innerHTML = '<p class="note rv-save-fail" role="alert">' + esc(rvT("loadFail")) + '</p>'; res.classList.remove("hidden"); }
   });
 }
+function rvJudgeKey(key, tr){
+  var texts = {}; RV_VERSIONS.forEach(function(u){ if (rv.texts[u]) texts[u] = rvVerseText(rv.texts[u], key); });
+  return rvJudge((document.getElementById("rvInput") || {}).value || "", texts, tr);
+}
+function rvWait(){ return rvPortion(rv.store || rvEmpty(), rvDay(Date.now()), true); }
 function rvGrade(key, tr, gaveUp){
-  var text = rvVerseText(rv.texts[tr], key);
-  var input = document.getElementById("rvInput");
-  var typed = gaveUp ? "" : (input ? input.value : "");
-  var target = tokeniseWords(text);
-  // The same grader mode ("type") as Fast & Victorious, in every version.
-  var grade = gradeRecitation(target, tokeniseWords(typed), "type");
-  var ok = !gaveUp && rvPassed(grade);
-  var rec = rvSave(key, ok, tr);
-  if (ok) rv.passed++; else rv.failed++;
-  if (!gaveUp && (ok || rvTried(grade))) rv.tried++;
-  sfx(ok ? "correct" : gaveUp ? "flick" : "wrong");   // v2.459.0: not remembering is no mistake: no buzz, no red, the verse as it is
+  var input = document.getElementById("rvInput"), second = rv.second;
+  var j = gaveUp ? { tr: tr, ok: false, look: null, target: tokeniseWords(rvVerseText(rv.texts[tr], key)) } : rvJudgeKey(key, tr);
+  var ok = j.ok, near = !!j.look, grade = j.grade, tried = !gaveUp && (ok || rvTried(grade)), rec = null, say;
+  if (!second){
+    // Right in another version: from now on it is reviewed in that one. A slip or a miss changes no version.
+    rec = rvSave(key, ok || (near ? "near" : false), ok ? j.tr : tr);
+    if (ok) rv.passed++; else if (near) rv.near++; else { rv.failed++; rv.again.push(key); }
+    if (tried) rv.tried++;
+  }
+  sfx(ok ? "correct" : gaveUp || near || second ? "flick" : "wrong");   // v2.459.0: not remembering is no mistake: no buzz, no red, the verse as it is
   if (input) input.readOnly = true;
   RV_VERSIONS.forEach(function(u){ var x = document.getElementById("rvVer_" + u); if (x) x.disabled = true; });
-  var res = document.getElementById("rvResult");
-  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : gaveUp ? "rv-here" : "rv-miss") + '">' +
-      esc(ok ? rvT("passed", { n: RV_GAPS[rec.b - 1] }) : gaveUp ? rvT("hereItIs") : rvTried(grade) ? rvT("missedN", { k: grade.correct + grade.misspelt, t: grade.total }) : rvT("missedV")) + '</p>' +
-    '<p class="rv-text">' + (gaveUp ? esc(target.map(function(t){ return t.raw; }).join(" ")) : rvMarksHTML(target, grade)) + '</p>' +
-    (gaveUp || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT("legend")) + '</p>');
+  if (second) say = rvT(ok ? "againYes" : "againNo");
+  else if (ok) say = rvT(j.tr === tr ? "passed" : "passedIn", { n: RV_GAPS[rec.b - 1], name: rvVerName(j.tr) });
+  else if (near) say = rvT("near", { k: grade.correct + grade.misspelt, t: grade.total, n: rec.d - rvDay(Date.now()) });
+  else say = gaveUp ? rvT("hereAgain") : tried ? rvT("missedAgain", { k: grade.correct + grade.misspelt, t: grade.total }) : rvT("missedVA");
+  var soft = near || second, res = document.getElementById("rvResult");
+  res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : near ? "rv-near" : gaveUp || second ? "rv-here" : "rv-miss") + '">' + esc(say) + '</p>' +
+    (near && !second ? '<p class="rv-look">' + esc(rvT("nearLook", { list: j.look.map(function(w){ return "“" + w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") + "”"; }).join(", ") })) + '</p>' : '') +
+    '<p class="rv-text' + (soft ? " rv-soft" : "") + '">' + (gaveUp ? esc(j.target.map(function(t){ return t.raw; }).join(" ")) : rvMarksHTML(j.target, grade)) + '</p>' +
+    (gaveUp || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT(soft ? "nearLegend" : "legend")) + '</p>');
   res.classList.remove("hidden");
-  var last = rv.i >= rv.queue.length - 1;
+  var last = rv.i >= rv.queue.length - 1, more = last && !second ? rv.again.length : 0;
   document.getElementById("rvActions").innerHTML =
-    '<button type="button" class="primary" id="rvNext">' + esc(last ? rvT("finish") : rvT("next")) + '</button>';
+    '<button type="button" class="primary" id="rvNext">' + esc(more ? rvT(more === 1 ? "againGo" : "againGoN", { n: more }) : last ? rvT("finish") : rvT("next")) + '</button>';
   var nb = document.getElementById("rvNext");
   nb.onclick = function(){
-    if (last) return rvDone();
-    rv.i++;
+    if (last && !more) return rvDone();
+    if (more){ rv.queue = rv.again.slice(); rv.i = 0; rv.second = true; } else rv.i++;
     var nt = rvTrOf(rv.queue[rv.i]);
     if (rv.texts[nt]) rvShowVerse(); else rvText(nt).then(rvShowVerse, rvShowVerse);
   };
   try { nb.focus(); } catch(e){}
 }
+// What the sitting came to, in kind words and without a 0.
+function rvSum(){
+  var p = rv.passed, q = rv.near, r = rv.failed;
+  if (!q && !r) return rvT("doneAll", { p: p });
+  if (!p && !q) return rvT("doneNone", { r: r });
+  if (!p && !r) return rvT("doneAllQ", { n: q });
+  return [p ? rvT("doneP", { n: p }) : "", q ? rvT("doneQ", { n: q }) : "", r ? rvT("doneR", { n: r }) : ""].filter(Boolean).join(" · ");
+}
+// The next day with reviews: tomorrow, while something still waits.
+function rvNextOf(){ var today = rvDay(Date.now()); return rvWait().now.length ? today + 1 : rvNextDay(rv.store || rvEmpty(), today); }
 function rvDone(){
-  var store = rv.store || rvEmpty(), today = rvDay(Date.now());
-  var nd = rvNextDay(store, today);
+  var today = rvDay(Date.now()), w = rvWait(), wait = w.now.length + w.wait, nd = rvNextOf();
   var el = rvSheet();
+  rv.second = false;
   rvFill(el, '<div class="rv-card">' + rvTop() +
     '<p class="rv-ref">' + esc(rvT("doneH")) + '</p>' +
-    '<p class="rv-lead">' + esc(rvT(!rv.failed ? "doneAll" : !rv.passed ? "doneNone" : "doneLine", { p: rv.passed, r: rv.failed })) + '</p>' +
-    (nd !== null && (rv.passed || nd > today + 1) ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
+    '<p class="rv-lead">' + esc(rvSum()) + '</p>' +
+    (wait ? '<p class="rv-counts">' + esc(rvT("wait", { n: wait })) + '</p>' :
+      nd !== null && (rv.passed || rv.near || nd > today + 1) ? '<p class="rv-counts">' + esc(rvT("doneNext", { date: rvFmtDay(nd) })) + '</p>' : '') +
     '<p class="sh-line" data-shells-line role="status" hidden></p>' +
-    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT(document.getElementById("todayPanel") ? "backHome" : "backHere")) + '</button></div></div>');
+    '<div class="btn-row"><button type="button" class="primary" id="rvBack">' + esc(rvT(document.getElementById("todayPanel") ? "backHome" : "backHere")) + '</button>' +
+      (wait ? '<button type="button" id="rvMore">' + esc(rvT("moreN", { n: w.now.length })) + '</button>' : '') + '</div></div>');
   rvWireClose();
   document.getElementById("rvBack").onclick = rvClose;
+  if (wait) document.getElementById("rvMore").onclick = function(){ rvOpen(true); };
   rvPay(true, nd);
   sfx("finish");
 }
 // Shells by the verse (shells.js): a sitting closed half way pays for what was
 // done, the rest pays when it is done, and nothing is counted twice.
 function rvPay(all, next){
-  var seen = rv.passed + rv.failed - rv.told, n = rv.tried - rv.paid;
+  var seen = rv.passed + rv.near + rv.failed - rv.told, n = rv.tried - rv.paid;
   if (!window.TPShells || seen < 1) return;
   rv.told += seen; rv.paid += n; TPShells.review({ n: n, seen: seen, all: all, next: next });
 }
 function rvClose(){
-  rvPay(false, null);
+  rv.sitting = (rv.sitting || 0) + 1;
+  // Every verse has had its answer: the day's reviews are done, also when somebody leaves in the second round.
+  var all = rv.n > 0 && rv.passed + rv.near + rv.failed >= rv.n;
+  rvPay(all, all ? rvNextOf() : null);
   var el = document.getElementById("rvSheet");
   if (el) el.classList.add("hidden");
   document.documentElement.classList.remove("rv-open");
@@ -941,14 +1148,14 @@ function rvBoot(){
 // v2.70.0: what the summary page (review-page.js) reuses.
 window.TPReview = {
   GAPS: RV_GAPS, SPREAD: RV_SPREAD_PER_DAY, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
-  day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys,
+  day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys, portion: rvPortion, grit: rvGrit, judge: rvJudge,
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
   goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped, emptyBox: rvEmptyBox,
   hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").
-  openReview: function(store, owner){ if (!store) return; rv.store = store; rv.owner = owner; rvOpen(); },
+  openReview: function(store, owner, more){ if (!store) return; rv.store = store; rv.owner = owner; rvOpen(more === true); },
   trOf: function(store, key){ var r = store && store.r[key]; return r && rvValidTr(r.tr) ? r.tr : rvTranslation(); }
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rvBoot);

@@ -68,7 +68,7 @@ DEFS.filter(d => d.program === "origin").forEach(d => {
 check("every achievement belongs to a group shown on the profile", DEFS.every(d => PROGRAMS.some(p => p.id === d.program)));
 // v2.70.0: the study-goal achievement is earned when a mock test passes every verse.
 DEFS.filter(d => d.program === "goal").forEach(d => {
-  check("study goal " + d.id + ": review-page.js unlocks it", read("review-page.js").indexOf('RRG.unlockAchievement("' + d.id + '")') !== -1);
+  check("study goal " + d.id + ": Reviews unlocks it", (read("review-page.js") + read("review.js")).indexOf('RRG.unlockAchievement("' + d.id + '")') !== -1);
 });
 check("ids are unique", new Set(DEFS.map(d => d.id)).size === DEFS.length);
 check("Origin's mirror matches the registry's Origin entries",

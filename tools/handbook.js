@@ -48,6 +48,7 @@ function numbers(){
   Object.assign(N, { "imp.min": imp("IMP_MIN_PLAYERS"), "imp.words": imp("IMP_MAX_CLUE_WORDS"), "imp.clue": imp("IMP_CLUE_MS") / 1000, "imp.debate": deb / 1000, "imp.vote": imp("IMP_VOTE_MS", { IMP_DEBATE_MS: deb }) / 1000,
     "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.days1": rounds("IMP_DAYS_ONE"), "imp.stand": rounds("IMP_STAND_MS") / 1000, "imp.guard": rounds("IMP_GUARD_MIN"), "imp.watch": rounds("IMP_WATCH_MIN"),
     "imp.guess": imp("IMP_STEAL_MS") / 1000, "imp.guessAll": imp("IMP_STEAL_ALL_MS") / 1000 });
+  N["rv.sit"] = value("review.js", "RV_PORTION");
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
   const wh = require("../where-places.js"); N["wh.round"] = wh.ROUND; wh.GAPS.forEach((n, i) => { N["wh.g" + (i + 1)] = n; });
   const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];

@@ -142,10 +142,10 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   check("a review adds one entry: day, pass, version", store.r["1:1"].h === t + "pa");
   rx.rvApply(store, "1:1", false, t + 3, 2, "korean");
   check("the next adds to the end", store.r["1:1"].h === t + "pa," + (t + 3) + "mk");
-  check("the log reads back", JSON.stringify(rx.rvLog(store.r["1:1"])) === JSON.stringify([{ d: t, ok: true, tr: "niv2011" }, { d: t + 3, ok: false, tr: "korean" }]));
+  check("the log reads back", JSON.stringify(rx.rvLog(store.r["1:1"])) === JSON.stringify([{ d: t, ok: true, near: false, tr: "niv2011" }, { d: t + 3, ok: false, near: false, tr: "korean" }]));
   const ms = Date.UTC(2026, 11, 20, 12) + new Date(Date.UTC(2026, 11, 20, 12)).getTimezoneOffset() * 60000;   // noon local, 20 Dec
   const old = { v: 1, r: { "2:1": { b: 3, d: t + 2, n: false, l: 1, t: ms, tr: "niv1984" } } };
-  check("a record from before the log reads its last review", JSON.stringify(rx.rvLog(old.r["2:1"])) === JSON.stringify([{ d: rx.rvDay(ms), ok: true, tr: "niv1984" }]));
+  check("a record from before the log reads its last review", JSON.stringify(rx.rvLog(old.r["2:1"])) === JSON.stringify([{ d: rx.rvDay(ms), ok: true, near: false, tr: "niv1984" }]));
   rx.rvApply(old, "2:1", true, t, 3, "niv1984");
   check("its first new review keeps that last one", old.r["2:1"].h === rx.rvDay(ms) + "pb," + t + "pb");
   const s3 = { v: 1, r: {} };

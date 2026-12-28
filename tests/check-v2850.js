@@ -99,7 +99,7 @@ check("the achievement and 'plan completed' need the whole passage", /var kept =
 check("chapter tests show as chapter lines in the list", /t\.c \? T\("testLineCh"/.test(page));
 check("estimates and catch-up days are drawn and named", /rs-m-est/.test(page) && /rs-spareday/.test(page) && /rs-k-est/.test(page) && /rs-k-spare/.test(page) && /rs-chip-est/.test(page));
 check("estimate and catch-up days can be tapped", /\(c\.est \|\| \[\]\)\.length > 0/.test(block(page, "function dayHas(", "\n}")) && /!!c\.spare/.test(block(page, "function dayHas(", "\n}")));
-check("the calendar uses review.js's spread", /pgCalendar\(pg\.store, pg\.today, R\.GAPS, trOf, plan, pg\.goal, R\.SPREAD\)/.test(page) && /SPREAD: RV_SPREAD_PER_DAY/.test(rvSrc));
+check("the calendar uses review.js's spread", /pgCalendar\(pg\.store, pg\.today, R\.GAPS, trOf, plan, pg\.goal, R\.SPREAD, wait\)/.test(page) && /SPREAD: RV_SPREAD_PER_DAY/.test(rvSrc));
 check("estimates look different from confirmed reviews (dashed outline, no fill)", /\.rs-m-est\{[^}]*background:transparent[^}]*dashed/.test(css) && /\.rs-chip-est\{[^}]*dotted/.test(css));
 check("catch-up days have their own look", /\.rs-spareday\{[^}]*radial-gradient/.test(css) && /\.rs-k-spare\{/.test(css));
 

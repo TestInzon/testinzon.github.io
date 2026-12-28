@@ -184,8 +184,9 @@ var PARTS = [
     blocks: [
       { h: ["Reviews", "복습"], steps: [
         [["Learn a verse", "구절을 외우세요"], ["Get it all right in Fast & Victorious with every word hidden.", "빠른 승리에서 모든 단어를 가린 채 전부 맞히세요."]],
-        [["It comes back", "다시 나와요"], ["Type it once more on the day it's due. Small spelling slips are fine, missing words aren't.", "정해진 날에 한 번 더 입력해요. 작은 철자 실수는 괜찮지만, 빠진 단어는 안 돼요."]],
-        [["If you miss it", "틀렸다면"], ["No harm done. It simply comes back the next day. Trying earns shells even so; “I don't remember” shows you the verse and earns none.", "괜찮아요. 다음 날 다시 나올 뿐이에요. 틀려도 써 보면 조가비를 받아요. ‘기억이 안 나요’를 누르면 구절을 보여 주고, 조가비는 없어요."]] ] },
+        [["It comes back", "다시 나와요"], ["Type it from memory on the day it's due, about {rv.sit} verses a day. The rest can wait. Small spelling slips and spaces don't matter, and each of the Bible versions here counts.", "정해진 날에 기억해서 입력해요. 하루에 {rv.sit}절쯤이면 되고, 나머지는 다음에 해도 돼요. 작은 철자 실수와 띄어쓰기는 괜찮고, 여기 있는 어느 번역본으로 써도 맞아요."]],
+        [["If it's nearly right", "거의 맞았다면"], ["A word or two out in a longer verse isn't a miss. It just comes back a little sooner.", "긴 구절에서 한두 단어가 다른 건 틀린 게 아니에요. 조금 더 일찍 다시 나와요."]],
+        [["If you miss it", "틀렸다면"], ["No harm done. You try it once more at the end, and it comes back the next day. Trying earns shells even so; “I don't remember” shows you the verse and earns none.", "괜찮아요. 마지막에 한 번 더 해 보고, 다음 날 다시 나와요. 틀려도 써 보면 조가비를 받아요. ‘기억이 안 나요’를 누르면 구절을 보여 주고, 조가비는 없어요."]] ] },
       { h: ["Days until the next time", "다음 복습까지"], tiles: [
         ["{rv.g1}", ["day at first", "일, 처음에는"]], ["{rv.g2}", ["days", "일"]], ["{rv.g3}", ["days", "일"]], ["{rv.g4}", ["days", "일"]], ["{rv.g5}", ["days from then on", "일, 그 뒤로 계속"]] ], arrows: 1 },
       { h: ["Study plan", "공부 계획"], rows: [

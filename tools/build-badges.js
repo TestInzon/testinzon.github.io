@@ -576,6 +576,17 @@ G.allOne = function(){ // We are one!: ten friends in one ring, one heart betwee
     '<path data-k="1" d="M64 80 C50 70 47 63 48.5 57 C50.5 49.5 60 49 64 56 C68 49 77.5 49.5 79.5 57 C81 63 78 70 64 80 Z" fill="#E8384F"/><path d="M53.5 59 C54 56 56 54.6 58.4 54.8" fill="none" stroke="#fff" stroke-width="2.6"/>';
 };
 
+// ---------- Reviews (review.js) ----------
+G.grit = function(){ // True Grit!: a shoot that broke through solid rock, one leaf for each of the three chapters
+  return '<path data-k="1" d="M24 98 L30 74 L44 63 L58 70 L64 82 L71 68 L86 61 L99 73 L104 98 Z" fill="#8D99B0"/>' +
+    '<path d="M30 74 L44 63 L58 70 L52 79 L37 82 Z" fill="#B9C3D6" stroke-width="2.4"/><path d="M71 68 L86 61 L99 73 L88 80 L76 78 Z" fill="#B9C3D6" stroke-width="2.4"/>' +
+    '<path d="M58 70 L64 82 L71 68 L74 84 L67 98 H61 L54 86 Z" fill="#3A2A1C" stroke-width="2.4"/><path d="M37 82 L41 91 M88 80 L85 90 M52 79 L47 88" fill="none" stroke-width="2.4"/>' +
+    '<path d="M64 92 C66 78 60 66 64 48" fill="none" stroke="' + INK + '" stroke-width="10"/><path d="M64 92 C66 78 60 66 64 48" fill="none" stroke="#4FB848" stroke-width="5.4"/>' +
+    '<path data-k="1" d="M64 50 C50 44 47 30 64 16 C81 30 78 44 64 50 Z" fill="#8BE05F"/><path d="M64 45 V27" fill="none" stroke="#2F9E3A" stroke-width="2.6"/>' +
+    '<path data-k="1" d="M62 60 C50 64 36 58 33 41 C50 38 61 46 62 60 Z" fill="#5FCB4D"/><path d="M57 55 C51 50 46 47 41 46" fill="none" stroke="#2F9E3A" stroke-width="2.6"/>' +
+    '<path data-k="1" d="M65 60 C77 64 91 58 95 41 C78 38 66 46 65 60 Z" fill="#5FCB4D"/><path d="M70 55 C76 50 81 47 87 46" fill="none" stroke="#2F9E3A" stroke-width="2.6"/>' +
+    sparkle(36, 27, 6) + sparkle(94, 27, 5);
+};
 // ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
@@ -667,6 +678,7 @@ const SET = [
   { key: "all_chapters",  name: "Rv 22:18-19!",              glyph: G.allChapters,   disc: "#3B3F9A", rim: "origin",   fit: { s: 0.9 }, used: "origin_all_chapters" },
   { key: "second_translation", name: "Another tongue!",          glyph: G.secondTranslation, disc: "#FFD15C", rim: "origin", used: "origin_second_translation" },
   { key: "goal_kept",     name: "Kept my word!",             glyph: G.key,           disc: "#6C3FD9", rim: "goal",     fit: { s: 0.86 }, used: "goal_kept" },
+  { key: "rv_grit",       name: "True Grit!",                glyph: G.grit,          disc: "#FF8A4C", rim: "goal",     fit: { s: 0.88, dy: 1 }, used: "rv_grit" },
   { key: "imp_first", name: "Come and see!", glyph: G.impFirst, disc: "#3A2A7A", rim: "impostor", used: "imp_first" },
   { key: "imp_vote", name: "Found them false!", glyph: G.impVote, disc: "#2B5BD7", rim: "impostor", fit: { s: 0.84, dx: -1, dy: -1 }, used: "imp_vote" },
   { key: "imp_catch", name: "Hurled down!", glyph: G.impCatch, disc: "#2E3A8C", rim: "impostor", fit: { s: 0.92 }, used: "imp_catch" },

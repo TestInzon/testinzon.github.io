@@ -45,22 +45,22 @@ function pgNow(store, today){
 // (Monday first) and the verses that slipped and came back (missed at
 // least once, holding strong now).
 function pgPast(store, today, logOf){
-  var reviews = 0, passes = 0, first = null;
+  var reviews = 0, passes = 0, nearly = 0, first = null;
   var start = pgMonday(today) - (PG_WEEKS - 1) * 7;
   var weeks = [];
-  for (var w = 0; w < PG_WEEKS; w++) weeks.push({ start: start + w * 7, p: 0, m: 0 });
+  for (var w = 0; w < PG_WEEKS; w++) weeks.push({ start: start + w * 7, p: 0, q: 0, m: 0 });
   var cameBack = [];
   pgSort(Object.keys(store.r)).forEach(function(k){
     var r = store.r[k];
     logOf(r).forEach(function(e){
-      reviews++; if (e.ok) passes++;
+      reviews++; if (e.ok) passes++; if (e.near) nearly++;
       if (first === null || e.d < first) first = e.d;
       var i = Math.floor((e.d - start) / 7);
-      if (i >= 0 && i < PG_WEEKS){ if (e.ok) weeks[i].p++; else weeks[i].m++; }
+      if (i >= 0 && i < PG_WEEKS){ if (e.ok) weeks[i].p++; else if (e.near) weeks[i].q++; else weeks[i].m++; }
     });
     if ((r.l || 0) > 0 && !r.n) cameBack.push(k);
   });
-  return { reviews: reviews, passes: passes, rate: reviews ? Math.round(100 * passes / reviews) : null, first: first, weeks: weeks, cameBack: cameBack };
+  return { reviews: reviews, passes: passes, nearly: nearly, rate: reviews ? Math.round(100 * passes / reviews) : null, first: first, weeks: weeks, cameBack: cameBack };
 }
 // Next: a calendar from this week's Monday, PG_CAL_WEEKS weeks long, or
 // long enough to reach the goal's date (at most PG_CAL_MAX weeks).
@@ -76,14 +76,15 @@ function pgPast(store, today, logOf){
 //   the days after), then again by the same gaps if each review passes.
 //   These are estimates, kept apart from rv so they never count as due.
 // · spare: a study day with no new verses planned (plan.spare).
-function pgCalendar(store, today, gaps, trOf, plan, goal, perDay){
+// v2.626.0: what can wait (review.js, rvPortion) stands on the days after today, perDay a day.
+function pgCalendar(store, today, gaps, trOf, plan, goal, perDay, wait){
   var start = pgMonday(today), weeks = PG_CAL_WEEKS, cells = [], later = 0;
   perDay = perDay > 0 ? perDay : 10;
   if (goal && !goal.done && goal.end >= start + weeks * 7) weeks = Math.min(PG_CAL_MAX, Math.ceil((goal.end - start + 1) / 7));
   var n = weeks * 7;
   for (var i = 0; i < n; i++) cells.push({ d: start + i, rv: [], est: [], add: [], mock: false, end: false, spare: false });
   pgSort(Object.keys(store.r)).forEach(function(k){
-    var r = store.r[k], day = Math.max(r.d, today), b = r.b || 1, proj = false;
+    var r = store.r[k], w = (wait || []).indexOf(k), day = w < 0 ? Math.max(r.d, today) : today + 1 + Math.floor(w / perDay), b = r.b || 1, proj = false;
     if (day >= start + n){ later++; return; }
     while (day < start + n){
       cells[day - start].rv.push({ k: k, tr: trOf(k), proj: proj });
@@ -168,6 +169,9 @@ var S = {
   removeArm:  { en: "Tap again to remove", ko: "한 번 더 누르면 삭제돼요" },
   newGoal:    { en: "New study plan", ko: "새 공부 계획" },
   saveFail:   { en: "The study plan couldn't be saved. Check your connection and try again.", ko: "공부 계획을 저장하지 못했어요. 연결을 확인하고 다시 해 보세요." },
+  // True Grit!
+  gritN:      { en: "Chapters {a} to {b}: {n} of {t} verses", ko: "{a}~{b}장: {t}절 중 {n}절" },
+  gritOnce:   { en: ", {n} passed once", ko: ", 한 번 통과한 절 {n}" },
   // Past
   pastH:      { en: "Past", ko: "지난 기록" },
   tReviews:   { en: "Reviews", ko: "복습 횟수" },
@@ -175,6 +179,7 @@ var S = {
   tBack:      { en: "Came back", ko: "다시 굳건해짐" },
   chartLabel: { en: "Reviews per week for the last 8 weeks: passed and missed", ko: "최근 8주 동안 주별 복습: 통과와 놓침" },
   keyPass:    { en: "Passed", ko: "통과" },
+  keyNear:    { en: "Nearly", ko: "거의 맞음" },
   keyMiss:    { en: "Missed", ko: "놓침" },
   pastNone:   { en: "Your review history starts with your next review.", ko: "복습 기록은 다음 복습부터 쌓여요." },
   pastFrom:   { en: "Counted from {date}, the first review on record.", ko: "기록된 첫 복습인 {date}부터 셌어요." },
@@ -438,16 +443,16 @@ function pastPanel(){
     tile("rise", p.cameBack.length, T("tBack"), "accent") + '</div>';
   if (!p.reviews) h += '<p class="note">' + esc(T("pastNone")) + '</p>';
   else {
-    h += chart(p.weeks);
+    h += chart(p.weeks, p.nearly);
     h += '<p class="note">' + esc(T("pastFrom", { date: R.fmtDay(p.first) })) + '</p>';
   }
   h += '<p class="rs-label">' + esc(T("backH")) + '</p>' +
     (p.cameBack.length ? chips(p.cameBack.map(function(k){ return chip(k, R.verName(trOf(k))); })) : '<p class="note">' + esc(T("backNone")) + '</p>');
   return h + '</div>';
 }
-function chart(weeks){
+function chart(weeks, near){
   var W = 560, H = 190, padL = 28, padB = 30, padT = 10, max = 1;
-  weeks.forEach(function(w){ if (w.p + w.m > max) max = w.p + w.m; });
+  weeks.forEach(function(w){ max = Math.max(max, w.p + w.q + w.m); });
   var step = Math.max(1, Math.ceil(max / 4)), top = step * Math.ceil(max / step);
   var bw = (W - padL) / weeks.length, inner = H - padB - padT, s = '';
   for (var y = 0; y <= top; y += step){
@@ -456,27 +461,31 @@ function chart(weeks){
   }
   weeks.forEach(function(w, i){
     var x = padL + i * bw + bw * 0.2, bwi = bw * 0.6;
-    var hp = inner * w.p / top, hm = inner * w.m / top, base = padT + inner;
+    var hp = inner * w.p / top, hq = inner * w.q / top, hm = inner * w.m / top, base = padT + inner;
     if (w.p) s += '<rect class="rs-bar-p" x="' + x + '" y="' + (base - hp) + '" width="' + bwi + '" height="' + hp + '" rx="3"><title>' + esc(T("keyPass")) + ': ' + w.p + '</title></rect>';
-    if (w.m) s += '<rect class="rs-bar-m" x="' + x + '" y="' + (base - hp - hm) + '" width="' + bwi + '" height="' + hm + '" rx="3"><title>' + esc(T("keyMiss")) + ': ' + w.m + '</title></rect>';
+    if (w.q) s += '<rect class="rs-bar-q" x="' + x + '" y="' + (base - hp - hq) + '" width="' + bwi + '" height="' + hq + '" rx="3"><title>' + esc(T("keyNear")) + ': ' + w.q + '</title></rect>';
+    if (w.m) s += '<rect class="rs-bar-m" x="' + x + '" y="' + (base - hp - hq - hm) + '" width="' + bwi + '" height="' + hm + '" rx="3"><title>' + esc(T("keyMiss")) + ': ' + w.m + '</title></rect>';
     var lab = "";
     try { lab = R.dayToDate(w.start).toLocaleDateString(L() === "ko" ? "ko-KR" : "en-AU", { day: "numeric", month: "short" }); } catch(e){}
     if (i % 2 === 0 || weeks.length <= 6) s += '<text class="rs-axis" x="' + (x + bwi / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(lab) + '</text>';
   });
   return '<figure class="rs-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T("chartLabel")) + '">' + s + '</svg>' +
-    '<figcaption class="rs-key"><span class="rs-key-p"></span>' + esc(T("keyPass")) + '<span class="rs-key-m"></span>' + esc(T("keyMiss")) + '</figcaption></figure>';
+    '<figcaption class="rs-key"><span class="rs-key-p"></span>' + esc(T("keyPass")) + (near ? '<span class="rs-key-q"></span>' + esc(T("keyNear")) : '') + '<span class="rs-key-m"></span>' + esc(T("keyMiss")) + '</figcaption></figure>';
 }
 
 // ── Now ──
 function nowPanel(){
-  var n = pgNow(pg.store, pg.today);
+  var n = pgNow(pg.store, pg.today), por = R.portion(pg.store, pg.today), again = !por.now.length && por.wait ? R.portion(pg.store, pg.today, true) : null;
+  n.due = por.now;
   var h = '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2>' +
     '<div class="rs-tiles">' + tile("shield", n.strong.length, T("tStrong"), "good") + tile("clock", n.due.length, T("tDue"), "accent") +
     tile("wave", n.shaky.length, T("tShaky"), "warn") + '</div>';
   h += '<p class="rs-label">' + esc(T("dueH")) + '</p>' +
     (n.due.length ? '<div class="btn-row rs-start"><button type="button" class="primary" id="rsStart">' + esc(T("startRv")) + '</button></div>' +
-      chips(n.due.map(function(k){ return chip(k, R.verName(trOf(k))); }))   // the button first: with a hundred due the list had pushed it off a phone's screen
-      : '<p class="note">' + esc(T("dueNone")) + '</p>');
+      chips(R.sortKeys(n.due).map(function(k){ return chip(k, R.verName(trOf(k))); }))   // the button first: with a hundred due the list had pushed it off a phone's screen
+      : '<p class="note">' + esc(again ? R.T("dayDone") : T("dueNone")) + '</p>') +
+    (por.wait ? '<p class="note rs-wait">' + esc(R.T("wait", { n: por.wait })) + '</p>' : '') +
+    (again ? '<div class="btn-row"><button type="button" id="rsMore">' + esc(R.T("moreN", { n: again.now.length })) + '</button></div>' : '');
   h += '<p class="rs-label">' + esc(T("shakyH")) + '</p>' +
     (n.shaky.length ? chips(n.shaky.map(function(s){ return chip(s.k, s.why === "missed" ? T("whyMissed") : T("whyLate", { n: s.days }), "rs-chip-warn"); }))
       : '<p class="note">' + esc(T("shakyNone")) + '</p>');
@@ -489,6 +498,14 @@ function nowPanel(){
 function whereLine(){
   var P = window.TPPlaces, n = P ? P.due(P.store(), pg.today).length : 0;
   return n ? '<div class="panel rs-where"><h2>' + icon("search") + esc(T("whereH")) + '</h2><p class="rs-lead-sm">' + esc(T("whereDue", { n: n })) + '</p><div class="btn-row"><a class="rs-link" href="where.html">' + esc(T("whereGo")) + R.CHEVRON + '</a></div></div>' : "";
+}
+
+// ── True Grit! (v2.626.0) ── the achievement of this page and how far along it is: green is sure, pale was passed once and wants another day
+function gritPanel(){
+  var g = R.grit(pg.store), on = !!(RRG.achievements || {}).rv_grit, pc = function(n){ return Math.min(100, Math.round(100 * n / g.t)); };
+  return '<div class="panel rs-aim' + (on ? " got" : "") + '">' + RRG.badge("rv_grit") + '<div><h2>' + esc(RRG.t("ach.rv_grit.name")) + '</h2><p>' + esc(RRG.t("ach.rv_grit.howto")) + '</p>' +
+    (on ? '<p class="rs-aim-n"><span class="tp-ic tp-ic-check" aria-hidden="true"></span> ' + esc(RRG.t("ach.earned")) + '</p>'
+      : '<i style="--sure:' + pc(g.n) + '%;--once:' + pc(g.n + g.once) + '%"></i><p class="rs-aim-n">' + esc(T("gritN", { a: g.c, b: g.c + 2, n: g.n, t: g.t }) + (g.once ? T("gritOnce", { n: g.once }) : "")) + '</p>') + '</div></div>';
 }
 
 // ── Missed in Stamp the Word (v2.98.0, stamp-words.js) ──
@@ -534,7 +551,8 @@ function wireStamp(){
 // ── Next ──
 function nextPanel(){
   var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)) : null;
-  var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal, R.SPREAD);
+  var now = R.portion(pg.store, pg.today).now, wait = R.dueKeys(pg.store, pg.today).filter(function(k){ return now.indexOf(k) < 0; });
+  var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal, R.SPREAD, wait);
   // v2.77.0 (the owner, 23 Dec): only days with something on them can be tapped.
   // The day box shows the tapped day, or else the first day from today
   // that holds something (none: no box).
@@ -635,7 +653,7 @@ function renderPage(){
     h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
       '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>' + whereLine() + goalPanel();
   } else h += nowPanel() + whereLine() + goalPanel() + pastPanel();
-  h += '</div><div class="col">' + nextPanel() + stampPanel();
+  h += '</div><div class="col">' + nextPanel() + (total ? gritPanel() : "") + stampPanel();
   if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
   h += "</div>";
   main.innerHTML = h;
@@ -667,6 +685,7 @@ function wire(){
   };
   if ((b = $("rsTest"))) b.onclick = openTest;
   if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
+  if ((b = $("rsMore"))) b.onclick = function(){ R.openReview(pg.store, pg.owner, true); };
   wireDay();
   wireStamp();
   var cal = document.querySelector(".rs-cal");
@@ -1097,8 +1116,8 @@ function testGrade(gaveUp){
   if (ts.checked || (!gaveUp && R.emptyBox($("tsInput")))) return;
   ts.checked = true;
   var k = ts.keys[ts.i], target = R.tokenise(R.verseText(ts.text, k)), input = $("tsInput");
-  var grade = R.grade(target, R.tokenise(gaveUp ? "" : input.value), "type");
-  var ok = !gaveUp && R.passed(grade);
+  var j = gaveUp ? null : R.judge(input.value, { it: R.verseText(ts.text, k) }, "it"), grade = j && j.grade;   // as in a review: spacing alone never makes a miss
+  var ok = !gaveUp && j.ok;
   if (ok) ts.pass++; else ts.missed.push(k);
   input.readOnly = true;
   var res = $("tsResult");

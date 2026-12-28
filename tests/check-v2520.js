@@ -174,9 +174,11 @@ function fakePage(opts){
   p.els.rvNext.click();
   check("verse 2 of 2 is Revelation 3:20", /2 of 2/.test(sheet().innerHTML) && /Revelation 3:20/.test(sheet().innerHTML));
   p.els.rvDontKnow.click();
-  check("I don't remember: here it is, back tomorrow", /Here it is\. .*comes back tomorrow/.test(p.els.rvResult.innerHTML));
+  check("I don't remember: here it is, once more at the end (v2.626.0)", /Here it is\. .*try it again at the end/.test(p.els.rvResult.innerHTML));
   check("and it shows the verse plainly, not in red (v2-realtry)", !/w-missed|rv-miss/.test(p.els.rvResult.innerHTML) && /rv-text/.test(p.els.rvResult.innerHTML));
   p.els.rvNext.click();
+  check("the second round brings back only what was missed", /Once more/.test(sheet().innerHTML) && /1 of 1/.test(sheet().innerHTML) && /Revelation 3:20/.test(sheet().innerHTML));
+  p.els.rvDontKnow.click(); p.els.rvNext.click();
   check("results: 1 passed, 1 needs review", /1 passed · 1 needs review/.test(sheet().innerHTML));
   const after = JSON.parse(p.store.get("rrgGuestReview"));
   check("saved: 1:3 box 2, due in 3 days", after.r["1:3"].b === 2 && after.r["1:3"].d - saved.r["1:3"].d === 3 && !after.r["1:3"].n);
@@ -219,7 +221,7 @@ function fakePage(opts){
   check("versesMemorised is never changed", JSON.stringify(p.tree.users.uB.stats.versesMemorised) === '{"3:20":true,"1:3":true}');
   check("trackers, profile and the rest are never changed", JSON.stringify(p.tree.users.uB.trackers) === '{"verses":2,"words":5}' && p.tree.users.uB.profile.name === "TesterB" && p.tree.users.uB.stats.gamesPlayed === 4);
   check("the device's guest store is not touched by an account", !p.store.has("rrgGuestReview"));
-  p.els.rvNext.click(); p.els.rvBack.click(); await p.flush(); await p.flush();
+  p.els.rvNext.click(); p.els.rvDontKnow.click(); await p.flush(); check("the second round writes nothing", p.writes.length === 2); p.els.rvNext.click(); p.els.rvBack.click(); await p.flush(); await p.flush();
   check("signed in: card after review reads 1 memorised · 1 need review", /1 holding strong · 1 needs review/.test(p.panel.innerHTML));
   // A refused write is reported, not hidden.
   p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(day0Tree)), writeFail: true });
@@ -289,13 +291,13 @@ function fakePage(opts){
   check("the NIV 2011 wording passes after switching", /Passed/.test(p.els.rvResult.innerHTML));
   check("the switch is saved on the verse for future reviews", p.tree.users.uB.stats.review["2:4"].tr === "niv2011");
   check("after checking, the version can't change under the result", p.els.rvVer_niv1984.disabled === true);
-  // Without switching, the other edition's wording is marked as it is.
+  // v2.626.0: right in another edition is right, and the verse is reviewed in that one from then on.
   p = fakePage({ now: day1, user: { uid: "uB" }, tree: JSON.parse(JSON.stringify(t8b)), trans: TR });
   await p.flush(); await p.flush();
   p.els.rvStart.click(); await p.flush();
   p.els.rvInput.value = V24_11;
   p.els.rvCheck.click(); await p.flush();
-  check("NIV 2011 wording against NIV 1984 isn't a pass (shows why switching matters)", /words right\. It comes back tomorrow/.test(p.els.rvResult.innerHTML));
+  check("NIV 2011 wording passes without switching, and is kept (v2.626.0)", /Passed, in NIV 2011/.test(p.els.rvResult.innerHTML) && p.tree.users.uB.stats.review["2:4"].tr === "niv2011");
   // A verse with no known version: the site language's.
   p = fakePage({ now: day1, local: { rrgGuestReview: JSON.stringify(saved) }, trans: TR });
   await p.flush(); await p.flush();
@@ -323,7 +325,7 @@ function fakePage(opts){
   const KO320 = "볼찌어다 내가 문밖에 서서 두드리노니 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그로 더불어 먹고 그는 나로 더불어 먹으리라";
   const KO = (() => { const ctxK = { window: {} }; vm.createContext(ctxK); vm.runInContext(read("translations-korean.js"), ctxK); return ctxK.window.__TRANS_PARTS.korean; })();
   check("the Korean Bible file has 3:20 as tested", KO[2].verses[19][1] === KO320);
-  p = fakePage({ now: day1, lang: "ko", trans: { korean: KO }, local: { rrgGuestReview: JSON.stringify(saved) } });
+  p = fakePage({ now: day1, lang: "ko", trans: Object.assign({}, TR, { korean: KO }), local: { rrgGuestReview: JSON.stringify(saved) } });
   await p.flush(); await p.flush();
   check("Korean card: due count in Korean", /오늘 복습할 구절 2개/.test(p.panel.innerHTML) && /복습 시작/.test(p.panel.innerHTML));
   check("Korean card: no English sentence on it", !/[A-Za-z]{3,}/.test(p.panel.innerHTML.replace(/<[^>]+>/g, "")));
@@ -335,10 +337,10 @@ function fakePage(opts){
   check("Korean: the exact Korean verse passes", /통과했어요\. 3일 뒤에/.test(p.els.rvResult.innerHTML));
   p.els.rvNext.click();
   p.els.rvInput.value = "볼찌어다 내가 문밖에 서서 두드리노니";
-  p.els.rvCheck.click();
-  check("Korean: half the verse is a miss", /맞았어요\. 내일 다시/.test(p.els.rvResult.innerHTML) && /w-missed/.test(p.els.rvResult.innerHTML));
+  p.els.rvCheck.click(); await p.flush(); await p.flush();
+  check("Korean: half the verse is a miss", /맞았어요\. 마지막에 한 번 더/.test(p.els.rvResult.innerHTML) && /w-missed/.test(p.els.rvResult.innerHTML));
   check("Korean: the marks show the Korean words", /먹으리라/.test(p.els.rvResult.innerHTML));
-  p.els.rvNext.click();
+  p.els.rvNext.click(); check("Korean second round", /한 번 더/.test(p.els.rvSheet.innerHTML)); p.els.rvDontKnow.click(); p.els.rvNext.click();
   check("Korean results line", /통과 1개 · 복습 필요 1개/.test(p.els.rvSheet.innerHTML) && /홈으로/.test(p.els.rvSheet.innerHTML));
   check("Korean date on the results", /12월 \d+일 \(.\)/.test(p.els.rvSheet.innerHTML));
   console.log("check-v2520: " + pass + "/" + (pass + fail));
