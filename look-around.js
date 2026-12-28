@@ -66,7 +66,7 @@
       setTimeout(function(){ Promise.resolve(then()).catch(function(){}).then(function(){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ open(); lids.classList.remove("shut"); setTimeout(function(){ if (!lids.classList.contains("shut")) lids.hidden = true; }, 420); }); }); }); }, 230);
     }
     function push(){ var h = o.h3(), f = h && h.wander.legs, stick = keys.x || keys.y; if (!f || !feet || busy) return;
-      if (stick) f.push(keys.x, keys.y, null); else f.push((keys.d ? 1 : 0) - (keys.a ? 1 : 0), (keys.w ? 1 : 0) - (keys.s ? 1 : 0), !!keys.shift); f.swing(clip((keys.r ? .8 : 0) - (keys.l ? .8 : 0) + (keys.u || 0)), keys.v || 0); }
+      if (stick) f.push(keys.x, keys.y, null); else f.push((keys.d ? 1 : 0) - (keys.a ? 1 : 0), (keys.w ? 1 : 0) - (keys.s ? 1 : 0), !!(fast && fast.on)); f.swing(clip((keys.r ? .8 : 0) - (keys.l ? .8 : 0) + (keys.u || 0)), keys.v || 0); }
     function clip(x){ return Math.max(-1, Math.min(1, x)); }
     // the pointer goes into the room and comes back
     function take(){ if (mine || !view.requestPointerLock) return; try { var q = view.requestPointerLock(); if (q && q.catch) q.catch(function(){}); } catch(e){} }
@@ -105,15 +105,17 @@
       p.addEventListener("pointerdown", function(e){ e.preventDefault(); if (id) return; id = e.pointerId || 1; p.classList.add("held"); try { p.setPointerCapture(e.pointerId); } catch(x){} thumb(e); }); p.addEventListener("pointermove", function(e){ if (id && (e.pointerId || 1) === id) thumb(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ p.addEventListener(n, lift); }); p.addEventListener("contextmenu", function(e){ e.preventDefault(); });
       return lift; });
     function lift(){ sticks.forEach(function(f){ f(); }); }
+    /* Shift, tapped or held (sprint.js); a tap lasts until they stand still */
+    var fast = window.TPSprint({ changed: function(){ push(); } }); setInterval(function(){ if (!feet){ if (fast.on) fast.stop(); return; } fast.moving(!!(keys.w || keys.a || keys.s || keys.d)); }, 200);
     var WAY = { KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d", ArrowUp: "w", ArrowDown: "s", ArrowLeft: "l", ArrowRight: "r" };
-    document.addEventListener("keyup", function(e){ if (e.key === "Shift" && keys.shift){ keys.shift = 0; push(); } var k = WAY[e.code]; if (k && keys[k]){ keys[k] = 0; push(); } }, true);
-    window.addEventListener("blur", function(){ keys = {}; lift(); push(); });
+    document.addEventListener("keyup", function(e){ fast.key(e, false); var k = WAY[e.code]; if (k && keys[k]){ keys[k] = 0; push(); } }, true);
+    window.addEventListener("blur", function(){ keys = {}; fast.stop(); lift(); push(); });
     window.addEventListener("popstate", function(){ if (!on) return; pushed = false; if (cam){ cam.back(); try { history.pushState({ look: 1 }, ""); pushed = true; } catch(e){} return; } if (busy) late = 1; else stop(true); });
     // turning a phone or folding it changes the window: the room fills the new one too
     document.addEventListener("keydown", function(e){
       if (!on || e.altKey || e.ctrlKey || e.metaKey) return; var h = o.h3(), k = e.key, s = e.shiftKey ? .24 : .1; if (!h) return;
-      if (feet && k === "Shift"){ keys.shift = 1; push(); return; }
-      if (feet && WAY[e.code]){ keys[WAY[e.code]] = 1; keys.shift = e.shiftKey ? 1 : 0; if (hand !== "mouse") hand = "key"; push(); e.preventDefault(); e.stopPropagation(); used(); return; }
+      if (feet) fast.key(e, true); if (feet && k === "Shift") return;
+      if (feet && WAY[e.code]){ keys[WAY[e.code]] = 1; if (hand !== "mouse") hand = "key"; push(); e.preventDefault(); e.stopPropagation(); used(); return; }
       if (cam && (k === "Enter" || k === " " || e.code === "KeyE" || cam.el.classList.contains("shows") && k !== "Escape")) return;      // the camera's own buttons
       if (e.code === "KeyE"){ if (!e.repeat){ hand = hand === "mouse" && !feet ? hand : "key"; var at = where(); if (at){ aim.look(); pressed(at); } } e.preventDefault(); e.stopPropagation(); return; }      // for whoever uses no mouse
       if (k === "Escape"){ if (cam) cam.back(); else if (mine) give(); else if (Date.now() - freed > 350) stop(); } else if (feet) return; else if (k === "ArrowLeft") h.wander.turn(-s, 0); else if (k === "ArrowRight") h.wander.turn(s, 0); else if (k === "ArrowUp") h.wander.turn(0, s * .7); else if (k === "ArrowDown") h.wander.turn(0, -s * .7); else if (k === "+" || k === "=") h.wander.zoom(.86); else if (k === "-" || k === "_") h.wander.zoom(1.16); else return; if (k !== "Escape") hand = "key";

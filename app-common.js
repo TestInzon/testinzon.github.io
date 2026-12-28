@@ -3463,7 +3463,7 @@ const RRG_STRINGS = {
   "look.walk":      { en: "Walk around", ko: "걸어 다니기" },
   "look.view":      { en: "Change view", ko: "시점 바꾸기" },      // out of the character's eyes and into them, wherever one walks (the owner, 28 Dec 2026)
   "look.walkTouch": { en: "Left stick to walk, right stick to look. Push further to go faster.", ko: "왼쪽 스틱으로 걷고, 오른쪽 스틱으로 둘러봐요. 더 밀면 빨라져요." },
-  "look.walkMouse": { en: "Move the mouse to look, walk with W A S D or the arrow keys, hold Shift to run.", ko: "마우스로 둘러보고, W A S D나 화살표 키로 걸어요. Shift를 누르면 달려요." },
+  "look.walkMouse": { en: "Move the mouse to look, walk with W A S D or the arrow keys, tap or hold Shift to run.", ko: "마우스로 둘러보고, W A S D나 화살표 키로 걸어요. Shift를 톡 치거나 누르고 있으면 달려요." },
   "look.free":      { en: "Show the pointer", ko: "포인터 보이기" },
   "look.again":     { en: "Press the room to go on looking around.", ko: "방을 누르면 다시 둘러볼 수 있어요." },
   "look.use":       { en: "Turns gold? You can use it, with a press or the E key.", ko: "금색으로 바뀌면 만져 볼 수 있어요. 눌러 보거나 E 키를 쓰세요." },

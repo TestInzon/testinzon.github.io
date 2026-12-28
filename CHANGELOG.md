@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏃 [2.764.0] — 2026-12-29 AEDT — Sprinting: tap or hold Shift, or push the stick to its edge
+
+- **On a computer:** a short tap on Shift switches sprinting on and off, holding it sprints for as long as it's held. Standing still, sitting, fishing, riding or leaving the window ends it; it never starts while somebody types.
+- **On a phone:** the stick sprints at its edge, and its ring turns blue. No new button.
+- **How it looks:** 4.6 metres a second for all ten, walking is 2.6. Roo and Wally leap off both feet, the birds patter, Finn hops faster, everybody else springs from foot to foot. A little dust behind them, drops in water, the view opens a touch.
+- **Also:** said once after the first few steps, in English and Korean. The garage walks with the same Shift, at its own speed.
+- **Fixed:** whoever ran at the stick's edge stood still on everybody else's screen, because faster lines than 4 metres a second were thrown away. The limit is 6 now.
+- **For the code:** sprint.js (`TPSprint`), sprint-dust.js, `o.fast`, `o.hurry` and `o.foot` in together3d.js, `V.sprint(on)`.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🪂 [2.763.0] — 2026-12-29 AEDT — The glider never hangs on a wall, and lands almost anywhere
 
 - **Asked by:** the owner, 28 Dec 2026, after the first real flight: "I got stuck flying to this windmill. Also in the village square there was nowhere I was allowed to land my hang glider", "Allow landing in most places"

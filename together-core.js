@@ -35,10 +35,10 @@
     if (typeof line !== "string" || line.length > 420) return null;
     var p = line.split("|"), t = /^[0-9a-z]{6,9}$/.test(p[1] || "") ? parseInt(p[1], 36) : NaN, a, b, q; if (!isFinite(t)) return null;
     if (p[0] === "h" && p.length === 4){ a = pair(p[2]); q = num(p[3]); return a && isFinite(q) ? stands(a[0], a[1], q, t) : null; }
-    if (p[0] === "s" && p.length === 4){ a = pair(p[2]); b = pair(p[3]); return a && b && Math.hypot(b[0], b[1]) <= 4 ? pushed(a[0], a[1], b[0], b[1], t) : null; }
+    if (p[0] === "s" && p.length === 4){ a = pair(p[2]); b = pair(p[3]); return a && b && Math.hypot(b[0], b[1]) <= 6 ? pushed(a[0], a[1], b[0], b[1], t) : null; }
     if (p[0] !== "p" || p.length < 4 || p.length > 5) return null;
     var v = num(p[2]), pts = p[3].split(";").map(pair); q = p.length === 5 ? num(p[4]) : null;
-    return v >= .3 && v <= 4 && pts.length > 1 && pts.length <= MOST && pts.every(Boolean) && (q === null || isFinite(q)) ? walks(pts, v, t, q) : null;
+    return v >= .3 && v <= 6 && pts.length > 1 && pts.length <= MOST && pts.every(Boolean) && (q === null || isFinite(q)) ? walks(pts, v, t, q) : null;
   }
   function turn(dx, dz){ return Math.atan2(dx, dz); }
   function at(m, now){

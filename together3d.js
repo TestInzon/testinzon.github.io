@@ -17,16 +17,16 @@
      G.line(ids, [x, z], at), G.snap(ids)     everybody in a row for a photo at that moment, and the photo
      o.ways: near, passes and route of another place   o.soft: people never stop anybody (a crowd)   o.camera(C, me, dt, G) in place of the camera here
      o.also: others who stand there and belong into the picture, [{ x, z }] (the people of a photo, photo-in.js)
-     o.speed: a wide place, everybody walks that much faster (1.6 at most)
+     o.speed: a wide place, everybody walks that much faster (1.6 at most)      o.fast: how fast a sprint is there, in metres a second, the same for all (sprint.js), and o.hurry(): do they sprint just now, for a way that was tapped
      o.rest(p): true for whoever needn't move their limbs just now       add/dress(id, { detail: 'full' | 'light' })
      G.doing(id)           what they are at: "dance", …           G.tapAt(x, y)   the same as tap, from -1 to 1 across the picture
      G.end()
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.763.0';
-import './house-show3d.js?v=2.763.0';
-import { MOVES, span } from './together-moves.js?v=2.763.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.764.0';
+import './house-show3d.js?v=2.764.0';
+import { MOVES, span } from './together-moves.js?v=2.764.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -53,7 +53,7 @@ export function company(o) {
     constructor(id, w, i) {
       this.id = id; this.w = w; this.info = i; const at = i.at || [0, 2, 0]; this.x = at[0]; this.z = at[1]; this.q = at[2] || 0; this.y = M.y(this.x, this.z); this.vx = this.vz = this.ax = this.az = 0; this.way = W.stands(this.x, this.z, this.q, now()); this.act = null; this.in = o.calm ? 1 : 0; this.tall = (EYES[w.id] || 1.4) * SIZE;
       w.root.scale.setScalar(SIZE); this.spot = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: SPOT(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.spot.renderOrder = 1;
-      this.body = stride(w, o.calm, v => { if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2); });
+      this.body = stride(w, o.calm, v => { if (o.foot) o.foot(this, v); if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2); });
       w.step = () => { if (!(this.act && this.act.free)) this.body.wear(this.x + this.ax, this.z + this.az, this.q); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
     }
     set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; r.position.set(x, this.y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, this.y + .035, z); }
@@ -79,7 +79,7 @@ export function company(o) {
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */
   const free = (x, z, y) => M.clear(x, z) && Math.abs(M.y(x, z) - y) <= .30, crowd = (x, z) => { if (o.soft) return false; for (const p of P.values()) if (p && p !== me && Math.hypot(p.x - x, p.z - z) < ROOMY * .8 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - me.x, p.z - me.z)) return true; return false; };
   let mx = 0, mz = 0;
-  const pushed = (dt, t) => { const s = stick, l = Math.hypot(s.a, s.b), v = l > 0 ? (s.run === null ? pace(Math.min(1, l)) : s.run ? 2.4 : 1.6) * (o.speed || 1) : 0, c = Math.cos(look.yaw), n = Math.sin(look.yaw), a = l ? s.a / l * v : 0, f = l ? s.b / l * v : 0, tx = c * a - n * f, tz = -n * a - c * f, k = 1 - Math.exp(-dt * (l ? 7 : 11)); mx += (tx - mx) * k; mz += (tz - mz) * k;
+  const pushed = (dt, t) => { const s = stick, l = Math.hypot(s.a, s.b), v = l > 0 ? s.run && o.fast ? o.fast : (s.run === null ? pace(Math.min(1, l)) * (o.fast ? .66 : 1) : s.run ? 2.4 : 1.6) * (o.speed || 1) : 0, c = Math.cos(look.yaw), n = Math.sin(look.yaw), a = l ? s.a / l * v : 0, f = l ? s.b / l * v : 0, tx = c * a - n * f, tz = -n * a - c * f, k = 1 - Math.exp(-dt * (l ? 7 : 11)); mx += (tx - mx) * k; mz += (tz - mz) * k;
     let x = me.x, z = me.z; const N = Math.max(1, Math.ceil(Math.hypot(mx, mz) * dt / .05)); for (let i = 0; i < N; i++) { const y = M.y(x, z), p = x + mx * dt / N, q = z + mz * dt / N; if (free(p, q, y) && !crowd(p, q)) { x = p; z = q; } else if (free(p, z, y) && !crowd(p, z)) { x = p; mz *= .6; } else if (free(x, q, y) && !crowd(x, q)) { z = q; mx *= .6; } else { mx = mz = 0; break; } }
     const rx = (x - me.x) / Math.max(dt, .004), rz = (z - me.z) / Math.max(dt, .004), rest = !l && Math.hypot(mx, mz) < .06, was = me.way;
     if (rest) { stick = null; mx = mz = 0; tell(W.stands(x, z, me.q, t)); }
@@ -91,7 +91,7 @@ export function company(o) {
     for (let r = .12; r < 3; r += .12) for (let i = 0, n = Math.ceil(r * 24); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (ok(p, q)) return [p, q]; } return W3.near(x, z); };
   const to = (x, z, q = null) => { if (!me) return false; const e = spotFor(x, z, me); if (!e) return false; if (Math.hypot(e[0] - me.x, e[1] - me.z) < .06) { tell(W.stands(me.x, me.z, q == null ? me.q : q, now())); return 0; } G.rise();
     const L0 = o.soft ? [] : [...P.values()].filter(p => p && p !== me && !p.going).map(p => [p.x, p.z, Math.min(.98, Math.hypot(p.x - me.x, p.z - me.z) - .06, Math.hypot(p.x - e[0], p.z - e[1]) - .06)]), there = w => w.length && Math.hypot(w[w.length - 1][0] - e[0], w[w.length - 1][1] - e[1]) < .4; let round = L0, way = W3.passes(me.x, me.z, ...e, L0) ? [e] : W3.route(me.x, me.z, ...e, L0); if (!there(way)) { round = null; way = W3.route(me.x, me.z, ...e); }      // round whoever stands in the way; where a friend fills the only path, past them
-    if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
+    if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, o.fast && o.hurry && o.hurry() ? o.fast : Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
 
   /* ── the camera ── before whoever is me, a little above, and with whoever stands near in the picture too. It never goes behind the house,
      and inside it turns only as far as the walls allow (o.wide: this room was painted for more) */
@@ -126,6 +126,7 @@ export function company(o) {
     /* before a seat (a bench): the last steps may be where nobody walks, and the way out of it again as soon as one wants to go; `via`: the way round to its front */
     seat(x, z, q, via = []) { if (!me) return 0; if (M.clear(me.x, me.z)) me.front = [me.x, me.z]; stick = null; mx = mz = 0; const m = W.walks([[me.x, me.z], ...via, [x, z]], 1.7, now(), q); tell(m); return m.T; },
     rise() { if (!me || M.clear(me.x, me.z)) return; const f = me.front, n = f && Math.hypot(f[0] - me.x, f[1] - me.z) < 2 ? f : W3.near(me.x, me.z); if (n) { me.ax += me.x - n[0]; me.az += me.z - n[1]; me.x = n[0]; me.z = n[1]; } },
+    /* is a stick or a key pushed just now; null for whoever goes nowhere, or a way they tapped */ get pushed() { return stick ? !!(stick.a || stick.b) : null; },
     push(a, b, run = null) { if (!me) return; if (a || b) G.rise(); if (a || b) { if (me.act && me.act.still) me.stop(); if (!stick) { mx = me.vx; mz = me.vz; } stick = { a, b, run }; } else if (stick) stick = { a: 0, b: 0, run }; },
     do(id, what, t, x) { const p = P.get(id); return p ? p.do(what, t, x) : null; }, stop(id) { const p = P.get(id); if (p) p.stop(); },
     turn(dx, dy) { look.to.yaw += dx; look.to.pitch = clamp(look.to.pitch + dy, .04, .75); }, zoom(k) { look.to.k = clamp(look.to.k * k, .62, 1.5); }, shot(L) { shot = L; },
