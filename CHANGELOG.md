@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.742.0] — 2026-12-29 AEDT — "Change view" can be pressed on phones again
+
+- Walking about in the garage on a phone, the left joystick lay over "Change view" since "Go outside" joined the row. The way out is its door icon alone there now, so all three stand in one row under the joysticks
 ## 🐛 [2.741.0] — 2026-12-29 AEDT — The first hint goes once you ride
 
 - Whoever comes to the village for the first time and rides along with a friend, or calls their own vehicle, no longer keeps "Push the stick to walk" on the screen while riding
