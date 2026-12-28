@@ -32,7 +32,7 @@ check("Stamp: the road is drawn at the start and after every word", (st.match(/s
   check(lang + ": never 0 words, never a word about others", !L.some(x => /\b0\b|ahead|behind|앞서|뒤/.test(x))); });
 // a lane is yours for the round
 { const seen = [], C = { RRG: { ic: () => "", t: () => "" }, window: {}, RB_SLOTS: { key: "", n: 0, of: {}, home: {}, zoom: {} }, rbSeen: () => true, performance, RaceMotion: { clear(){}, set(){}, at: () => ({ x: 0 }) }, rbPhone: () => false, rrgChase(){}, rrgRaceBarPaint: (s, rows) => seen.push(rows.map(x => x.id + x.slot + x.lane + x.lanes).join()), rrgRaceKey: () => C.key, key: "1", escapeHTML: x => x };
-  vm.createContext(C); vm.runInContext(fn(rb, "rrgRaceMove") + "\n" + fn(rb, "rrgRacePaint"), C); const sh = { hidden: false, firstChild: 1, querySelector: () => ({}), hasAttribute: () => false, classList: { toggle(){}, remove(){} } }, rows = s => s.split("").map(id => ({ id }));
+  vm.createContext(C); vm.runInContext(fn(rb, "rrgRaceMove") + "\n" + fn(rb, "rrgRacePaint"), C); const sh = { style: {}, hidden: false, firstChild: 1, querySelector: () => ({}), hasAttribute: () => false, classList: { toggle(){}, remove(){} } }, rows = s => s.split("").map(id => ({ id }));
   C.rrgRacePaint(sh, rows("abcd"), 9); C.rrgRacePaint(sh, rows("bd"), 9); C.rrgRacePaint(sh, rows("d"), 9); C.key = "2"; C.rrgRacePaint(sh, rows("d"), 9);
   check("who leaves moves nobody: " + seen.join(" / "), seen.join("/") === "a004,b114,c204,d314/b114,d314/d314/d001"); }
 check("the 3D road goes by the same lanes", /const slotOf = /.test(r3) && /n = lanesFor\(rows\)/.test(r3) && !/buildTrack\(rows\.length\)/.test(r3));

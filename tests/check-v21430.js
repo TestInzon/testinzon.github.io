@@ -6,7 +6,7 @@ const fn = (s, name) => { const i = s.indexOf("function " + name + "("); let d =
 const rb = read("race-bar.js"), r3 = read("race3d.js");
 // the choice, run as shipped
 const drawn = [], cls = () => ({ toggle(){}, remove(){}, add(){} });
-const shell = { hidden: false, firstChild: {}, offsetParent: {}, classList: cls(), hasAttribute: () => false, querySelector: () => ({}), children: [] };
+const shell = { hidden: false, firstChild: {}, offsetParent: {}, style: {}, classList: cls(), hasAttribute: () => false, querySelector: () => ({}), children: [] };
 const c = { window: { innerWidth: 1200, Race3D: { ok: true, ready: () => c.isReady, paint: () => { drawn.push("3d"); return true; } } }, mpState: { room: { startedAt: 1 } }, isReady: false, rrgChase(){}, rrgRaceMove(){ c.RB_KEY(); }, rrgRaceBarPaint(){ drawn.push("flat"); } };
 vm.createContext(c); vm.runInContext(fn(rb, "rbSeen") + "\nconst RB_PHONE = null, RB_SLOTS = {};\n" + fn(rb, "rrgSoloRound") + "\n" + fn(rb, "rrgRaceKey") + "\n" + fn(rb, "rbPhone") + "\nfunction RB_KEY(){ RB_SLOTS.key = rrgRaceKey(); RB_SLOTS.n = 0; RB_SLOTS.of = {}; }\n" + fn(rb, "rrgRacePaint"), c);   // v2.207.0
 c.rrgRacePaint(shell, [{}, {}], 9); c.isReady = true; c.rrgRacePaint(shell, [{}, {}], 9);

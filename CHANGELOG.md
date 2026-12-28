@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.719.0] — 2026-12-28 AEDT — Three quick checks know the newest code again
+
+- **check-v21430.js, check-v22700-alone.js:** the pretend race has a style, as the real one, since the flat road takes the 3D picture's room (v2.717.0).
+- **check-v22790.js:** "3D" is a word, not a figure somebody typed into a text.
+- **impostor-3d/world.js:** a 3D place changed again with v2.718.0, so the number of the places is raised: nobody keeps the old one.
+- **Status:** On Test.
+
 ## ✨ [2.718.0] — 2026-12-29 AEDT — The village's own screen: stick, map, bag, Jump and one blue button, and day and night
 
 - **Asked by:** the owner, Dec 28 (on a call): "let's make sure to ... audit everything so that the UI feels clean, the UX UI journey is clean, and things that are hidden can be hidden without being too hard to spot"; to the plan of the screen: "All of it."; "Maybe allow everyone like telescope an adjustable telescope."; "Where you can sit down and take pictures there as well."
