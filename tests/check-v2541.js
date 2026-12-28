@@ -63,7 +63,7 @@ for (const f of JS.filter(f => fs.existsSync(path.join(root, f)))){
   check(f + ": every key it uses is in app-common.js" + (bad.length ? " — " + bad.join(", ") : ""), !bad.length);
 }
 // Visible English that no translation reaches (text, aria-label, alt, title, placeholder).
-const TEXT_OK = [/^13 Pages$/, /^Pages$/, /^Project$/, /^13 Pages Project$/, /^NIV (2011|1984)$/, /개역한글/, /^Revelation 1$/, /^Player$/,
+const TEXT_OK = [/^13 Pages$/, /^Pages$/, /^NIV (2011|1984)$/, /개역한글/, /^Revelation 1$/, /^Player$/,
   /^Music: "Pixelland"/, /creativecommons\.org/, /^ABC234$/, /@example\.com$/, /^DELETE$/, /^Your email$/];
 for (const p of PAGES){
   const src = read(p).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<head[\s\S]*?<\/head>/, "").replace(/<!DOCTYPE[^>]*>/i, "");

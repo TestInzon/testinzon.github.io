@@ -1,6 +1,6 @@
-# 13 Pages Project — Shared Shell Spec (top bar)
+# 13 Pages — Shared Shell Spec (top bar)
 
-**The one spec for the Project's top bar** (v2.5.0, 16 Dec 2026 — the owner's standing
+**The one spec for the site's top bar** (v2.5.0, 16 Dec 2026 — the owner's standing
 rule after the Origin titlebar drift: shared components are defined ONCE here,
 ports copy values **verbatim** — no token remapping, no "equivalent"
 substitutions — and automated checks extract both implementations
@@ -59,7 +59,8 @@ Implementations of this spec:
      see The bell below).
    - `a.tb-mark` → hub home — `svg.tb-logo` (the dove 13 of
      tools/dove-solid.svg, drawn into the bar, the same in origin.html)
-     + `span.tb-word` = `Pages <b>Project</b>`; read out as "13 Pages Project".
+     + `span.tb-word` = `Pages` (one name with the dove in front of it: "13 Pages",
+     which is also what is read out; until v2.638.0 it was "13 Pages Project").
 2. `span.tb-session-slot#tbSessionSlot` — the Return to Session pill slot;
    **always present** (empty when no pill) so the pill fading in moves nothing.
 3. Right side, pushed by `margin-left:auto`, each a floating pill:
@@ -274,7 +275,7 @@ Resolved values (variables resolved; light / dark). Dark is
 | `.tb-mark:hover` | background | #EFF5FB | #182635 |
 | `.tb-logo` | width / height | 30px / 36px | same |
 | `.tb-logo` | color | #0064D1 | #FFFFFF |
-| `.tb-word b` | color | #0064D1 | #4C9AFF |
+| `.tb-word` | color, weight | #0064D1 (on the glass #063279), 600 | #4C9AFF (on the glass #FFFFFF), 600 |
 | `.tb-signin` | background | #0064D1 | #4C9AFF |
 | `.tb-signin` | color | #FFFFFF | #0D141B |
 | `.tb-signin` | padding / border-radius / font-size / font-weight | 8px 16px / 999px / .93rem / 600 | same |

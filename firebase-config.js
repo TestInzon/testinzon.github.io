@@ -1,4 +1,4 @@
-// Firebase configuration for the 13 Pages Project hub + 13 Pages Showdown.
+// Firebase configuration for the 13 Pages hub + 13 Pages Showdown.
 //
 // Project: thirteen-pages-project (free Spark plan), created 16 Dec 2026
 // under the site owner's test Google account, project name

@@ -34,7 +34,7 @@ const Lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const cr = (a, b) => { const x = Lum(a), y = Lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const over = (fg, a, bg) => fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)));
 check("light: name >= 4.5:1 over the dark game stage", cr([16, 20, 24], over([255, 255, 255], .60, [5, 7, 13])) >= 4.5);
-check("light: 'Project' >= 3:1 (large bold) over the dark game stage", cr([6, 50, 121], over([255, 255, 255], .60, [5, 7, 13])) >= 3);
+check("light: 'Pages' >= 3:1 (large bold) over the dark game stage", cr([6, 50, 121], over([255, 255, 255], .60, [5, 7, 13])) >= 3);
 check("dark: name >= 4.5:1 even over pure white", cr([234, 241, 248], over([13, 20, 27], .66, [255, 255, 255])) >= 4.5);
 console.log("check-v2490: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

@@ -159,7 +159,7 @@
   }
   var drawn = "";
   function draw(){
-    $("adH").textContent = raw("title"); document.title = "13 Pages Project — " + raw("title");
+    $("adH").textContent = raw("title"); document.title = "13 Pages — " + raw("title");
     var msg = A.state === "ok" ? "" : raw(A.state); $("adMsg").textContent = msg; $("adMsg").classList.toggle("hidden", !msg); $("adWrap").classList.toggle("hidden", !!msg);
     if (msg){ drawn = ""; $("adWrap").innerHTML = ""; return; }
     var gs = group(A.items), html = V.open && A.items[V.open] ? oneHTML(gs) : listHTML(gs); if (html === drawn) return;

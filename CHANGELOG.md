@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.638.0] — 2026-12-28 AEDT — The site is called 13 Pages
+
+- **The owner:** "Also I was thinking if we can overall change to just “13 Pages” rather than “13 Pages Project”"
+- **The top bar** of every page says 13 Pages: the dove 13 and one word, in one weight, so the two read as one name. On light pages the word keeps the deep blue
+  that "Project" had, in the dark it is white like the dove. The pill is 62 px shorter. On phones the dove stands alone, as before.
+- **The tabs:** "13 Pages — Home", "Stamp the Word — 13 Pages" and so on. Origin's said the name twice and is now "13 Pages — Origin".
+- **Four sentences** that called the site the Project: under Origin on Home, on the sign-in page, and after choosing a look or a language in Settings, which now
+  say "on every page" (모든 페이지).
+- **Korean** wrote 13페이지 in four places and 13 Pages everywhere else; now always 13 Pages.
+- **What a screen reader says** for the logo and the side menu follows.
+- **Stays:** the address accounts and emails run on (thirteen-pages-project) is the name of the Firebase project and can't be changed.
+- **Check:** tests/check-v2-site-name.js reads every text of every page, script and app file and fails when the old name, or Project / 프로젝트 for the site, comes back.
+- **An older check** (tests/corners-kit.mjs) took a button on Home for a part of the friend's window that lay over it; it now keeps the two apart.
+- **Files:** app-common.js, origin.html, every page's title, app.css, shell-pills.css, SHELL-SPEC.md
+- **Status:** On Test. Real phones not tried.
+- **Asked by:** the owner
+
 ## 🎨 [2.637.0] — 2026-12-28 AEDT — Invite friends is as tall as the screen allows
 
 - **The owner:** "invite friends modal that appears can be taller if affordable (on desktop at least too short)"

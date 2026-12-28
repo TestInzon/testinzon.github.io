@@ -1,5 +1,5 @@
 "use strict";
-/* 13 Pages Project — shared code for the multi-page site (v2.0.0).
+/* 13 Pages — shared code for the multi-page site (v2.0.0).
    (The game was renamed 13 Pages Showdown and the reading site
    13 Pages Origin in v2.2.0, the owner, 16 Dec 2026.)
    Loaded by index.html (sign-in), home.html (hub), fast-victorious.html (the
@@ -3275,7 +3275,7 @@ function rrgInviteBannerRoomEnded(code){
 document.addEventListener("tp-lang-change", function(){ rrgInviteBannerSync(); });
 // ── Language (v2.21.0 — the owner, commissioned 18 Dec 2026: a Korean
 // global language selector for the whole Project) ──
-// ONE language preference for the whole 13 Pages Project, following
+// ONE language preference for the whole 13 Pages, following
 // the theme contract's shape exactly: localStorage "tp_lang" holds
 // "en" | "ko"; signed-in players sync through Firebase
 // users/<uid>/prefs/lang (the stored account value wins on sign-in
@@ -3353,9 +3353,9 @@ const RRG_STRINGS = {
   "shell.sessionTitleImp": { en: "You have an Impostor session waiting", ko: "임포스터 세션이 기다리고 있어요" },
   /* v2.28.0: a Stamp the Word session's pill carries its own title. */
   /* v2.58.1: the two game pages' browser-tab titles. */
-  "page.stamp":      { en: "Stamp the Word — 13 Pages Project", ko: "말씀 도장 — 13 Pages Project" },
-  "page.impostor":   { en: "Impostor — 13 Pages Project", ko: "임포스터 — 13 Pages Project" },
-  "page.showdown":   { en: "Fast & Victorious — 13 Pages Project", ko: "빠른 승리 — 13 Pages Project" },
+  "page.stamp":      { en: "Stamp the Word — 13 Pages", ko: "말씀 도장 — 13 Pages" },
+  "page.impostor":   { en: "Impostor — 13 Pages", ko: "임포스터 — 13 Pages" },
+  "page.showdown":   { en: "Fast & Victorious — 13 Pages", ko: "빠른 승리 — 13 Pages" },
   "shell.sessionTitleStamp": { en: "You have a Stamp the Word session waiting", ko: "말씀 도장 세션이 기다리고 있어요" },
   /* ── theme + language controls ── */
   "theme.label":     { en: "Theme", ko: "테마" },
@@ -3713,7 +3713,7 @@ const RRG_STRINGS = {
   "game.playNow":    { en: "Play now", ko: "지금 플레이" },
   "game.soon":       { en: "In development", ko: "개발 중" },
   /* ── sign-in page (index.html) ── */
-  "signin.logoAlt":    { en: "13 Pages, the 1 is a dove", ko: "13페이지, 숫자 1은 비둘기 모양" },
+  "signin.logoAlt":    { en: "13 Pages, the 1 is a dove", ko: "13 Pages, 숫자 1은 비둘기 모양" },
   "signin.addMode":    { en: "<b>Adding another account</b> — sign in with the new account below. Your current account stays signed in on this device.", ko: "<b>다른 계정 추가 중</b> — 아래에서 새 계정으로 로그인하세요. 현재 계정은 이 기기에 그대로 로그인되어 있어요." },
   "signin.addCancel":  { en: "← Cancel adding an account", ko: "← 계정 추가 취소" },
   "signin.loading":    { en: "Loading…", ko: "불러오는 중…" },
@@ -3723,7 +3723,7 @@ const RRG_STRINGS = {
   "signin.benefit1":   { en: "<b>Save your stats</b> — every score, your best %, and your history", ko: "<b>내 기록 저장</b> — 모든 점수, 최고 기록 %와 플레이 내역" },
   "signin.benefit2":   { en: "<b>Your personal trackers</b> — verses memorised and words revealed, growing with you", ko: "<b>나만의 진도표</b> — 외운 구절과 드러낸 단어가 나와 함께 자라요" },
   "signin.benefit3":   { en: "<b>Keep your friends</b> — add them once, play together any time", ko: "<b>친구 유지</b> — 한 번 추가하면 언제든 함께 플레이" },
-  "signin.benefit4":   { en: "<b>Your name & character</b> — recognised everywhere in the project", ko: "<b>내 이름과 캐릭터</b> — 프로젝트 어디서든 알아볼 수 있어요" },
+  "signin.benefit4":   { en: "<b>Your name & character</b> — recognised everywhere on 13 Pages", ko: "<b>내 이름과 캐릭터</b> — 13 Pages 어디서든 알아볼 수 있어요" },
   "signin.guest":      { en: "Continue as guest", ko: "게스트로 계속하기" },
   "signin.guestNote":  { en: "Guests play in full — just no saved stats, friends or personal trackers. You can sign in any time.", ko: "게스트도 온전히 플레이할 수 있어요 — 다만 기록, 친구, 진도표는 저장되지 않아요. 언제든 로그인할 수 있어요." },
   "signin.cementNote": { en: "Making your guest profile into an account: sign in or create your account below, and your name, character and description carry across. Your stats start fresh.", ko: "게스트 프로필을 계정으로 만드는 중이에요: 아래에서 로그인하거나 계정을 만들면 이름, 캐릭터, 설명이 그대로 이어져요. 기록은 새로 시작해요." },
@@ -3837,7 +3837,7 @@ const RRG_STRINGS = {
   "home.gamesH":       { en: "Games", ko: "게임" },
   "home.tileWhereSub": { en: "See a verse and find its place: first the chapter, then the verse number.", ko: "말씀을 보고 어디에 있는지 찾아요. 먼저 몇 장인지, 그다음 몇 절인지요." },
   "home.whereGo":      { en: "Start looking", ko: "찾아보기" },
-  "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
+  "home.tileOriginSub": { en: "The main part of 13 Pages: read Revelation and hide the words as you learn them.", ko: "13 Pages의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
   "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
@@ -3896,7 +3896,7 @@ const RRG_STRINGS = {
   "home.noneOnline":   { en: "No friends online right now.", ko: "지금 온라인인 친구가 없어요." },
   "home.allOnline":    { en: "Everyone is online", ko: "모두 온라인이에요" },
   "home.inviteNote":   { en: "Invite {name} to a game — a lobby opens with you as host, and the invite lands on their homepage.", ko: "{name}님을 게임에 초대하세요 — 내가 호스트인 로비가 열리고, 초대가 상대 홈페이지에 도착해요." },
-  "home.invitedYou":   { en: "<b>{from}</b> invited you to a 13 Pages {game} room", ko: "<b>{from}</b>님이 13페이지 {game} 방에 초대했어요" },
+  "home.invitedYou":   { en: "<b>{from}</b> invited you to a 13 Pages {game} room", ko: "<b>{from}</b>님이 13 Pages {game} 방에 초대했어요" },
   "home.roomCodeLine": { en: "Room code: ", ko: "방 코드: " },
   "home.join":         { en: "Join", ko: "참가" },
   "home.dismiss":      { en: "Dismiss", ko: "닫기" },
@@ -3955,8 +3955,8 @@ const RRG_STRINGS = {
   "set.appearanceH":   { en: "Appearance", ko: "화면" },
   "set.themeNote": { en: "The look of every page. Auto follows your device.", ko: "모든 페이지의 모습이에요. 자동은 기기 설정을 따라요." },
   "set.langNote": { en: "Buttons, menus and messages. The Bible version is picked in Origin and in each game.", ko: "버튼, 메뉴, 메시지의 언어예요. 성경 역본은 Origin과 각 게임에서 골라요." },
-  "set.themeSaved":    { en: "Theme saved — {name} it is, across the whole Project.", ko: "테마를 저장했어요 — 프로젝트 전체가 {name} 모드예요." },
-  "set.langSaved":     { en: "Language saved — {name} it is, across the whole Project.", ko: "언어를 저장했어요 — 프로젝트 전체가 {name}로 표시돼요." },
+  "set.themeSaved":    { en: "Theme saved — {name} it is, on every page.", ko: "테마를 저장했어요 — 모든 페이지가 {name} 모드예요." },
+  "set.langSaved":     { en: "Language saved — {name} it is, on every page.", ko: "언어를 저장했어요 — 모든 페이지가 {name}로 표시돼요." },
   "set.musicH":        { en: "Music", ko: "음악" },
   "set.musicNote": { en: "Each game and My house have their own music, and Origin has none. Tap one to choose something else for it.", ko: "게임마다, 그리고 내 집에도 고유의 음악이 있고, Origin에는 없어요. 하나를 눌러 다른 곡으로 바꿔 보세요." },
   "set.volume":        { en: "Volume", ko: "음량" },
@@ -4027,7 +4027,7 @@ const RRG_STRINGS = {
   "set.versesT":       { en: "Verses memorised", ko: "외운 구절" },
   "set.versesSub":     { en: "Friends can see how many verses you've memorised.", ko: "친구가 내가 외운 구절 수를 볼 수 있어요." },
   "set.wordsT":        { en: "Words revealed", ko: "드러낸 단어" },
-  "set.wordsSub":      { en: "Friends can see how many words you've revealed in 13 Pages Origin.", ko: "친구가 13페이지 Origin에서 내가 드러낸 단어 수를 볼 수 있어요." },
+  "set.wordsSub":      { en: "Friends can see how many words you've revealed in 13 Pages Origin.", ko: "친구가 13 Pages Origin에서 내가 드러낸 단어 수를 볼 수 있어요." },
   "set.achT":          { en: "Achievements", ko: "업적" },
   "set.achSub":        { en: "Friends can see your achievements on your profile.", ko: "친구가 내 프로필에서 업적을 볼 수 있어요." },
   "set.shown":         { en: "shown", ko: "보임" },
@@ -4089,7 +4089,7 @@ const RRG_STRINGS = {
   "set.reportH":     { en: "Found a bug?", ko: "문제를 발견했나요?" },
   "set.reportNote":  { en: "Tell us what went wrong, and we'll look into it.", ko: "무엇이 잘못됐는지 알려 주시면 살펴볼게요." },
   "set.accountH":      { en: "Account", ko: "계정" },
-  "set.followNote":    { en: "Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.", ko: "설정, 기록, 친구, 복습 진도, 마지막 게임 설정, 개인 최고 기록, 13페이지 Origin 진도가 계정에 저장되어, 로그인하는 어느 기기에서나 그대로 이어져요." },
+  "set.followNote":    { en: "Your settings, stats, friends, review progress, last game setups, personal bests and 13 Pages Origin progress are saved to your account, so they follow you to any device you sign in on.", ko: "설정, 기록, 친구, 복습 진도, 마지막 게임 설정, 개인 최고 기록, 13 Pages Origin 진도가 계정에 저장되어, 로그인하는 어느 기기에서나 그대로 이어져요." },
   "set.accountMoved":  { en: "Adding and switching accounts, signing out and deleting your account are on the Account page.", ko: "계정 추가와 전환, 로그아웃, 계정 삭제는 계정 페이지에 있어요." },
   "set.openAccount":   { en: "Open Account", ko: "계정 열기" },
   /* ── account page (account.html, v2.73.1) ── */
@@ -5904,7 +5904,7 @@ try {
 // ── Project theme (v2.3.0 — the owner: "make the dark mode part of the
 // settings and mini settings", "and take it away from the 13 pages
 // origin toolbar") ──
-// ONE theme preference for the whole 13 Pages Project, shared with
+// ONE theme preference for the whole 13 Pages, shared with
 // Origin by contract: localStorage "tp_theme" holds
 // "light" | "dark" | "auto" (auto = follow the device's
 // prefers-color-scheme; unset reads as auto). Both sites live on the
@@ -7926,10 +7926,10 @@ function renderShell(){
       // remembered sidebar state on desktop), not a hard-coded
       // placeholder that a later sync has to correct.
       '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgT("shell.menu") + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>' +
-      // The owner's dove is the 13, and the words go on from it: "13 Pages Project". It is drawn right here, so it stands there with
+      // The owner's dove is the 13, and the words go on from it: "13 Pages". It is drawn right here, so it stands there with
       // the bar's first picture and takes its colour from the look (.tb-logo). Origin has a bar of its own: change both.
-      '<a class="tb-mark" href="home.html" aria-label="13 Pages Project"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg>' +
-      '<span class="tb-word">Pages <b>Project</b></span></a>' +
+      '<a class="tb-mark" href="home.html" aria-label="13 Pages"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg>' +
+      '<span class="tb-word">Pages</span></a>' +
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
       rrgMusicTopHTML() +
@@ -8006,7 +8006,7 @@ function renderShell(){
       // v2.5.7 (audit D8/D3): the aside carries Origin's id,
       // projSidebar — the menu button's aria-controls names it, and
       // both sides now expose the same DOM hook to the contract test.
-      '<aside class="sidebar" id="projSidebar" aria-label="13 Pages Project">' +
+      '<aside class="sidebar" id="projSidebar" aria-label="13 Pages">' +
         '<nav class="sb-nav">' +
           item("home.html", rrgIc("home"), rrgT("nav.home"), "home") +
           // v2.32.0: the Friends item points at the Friends page
@@ -8051,7 +8051,7 @@ function renderShell(){
     // sidebar") — the top-bar menu button does everything (show/hide
     // on desktop, drawer toggle on mobile). Esc closes the drawer too;
     // wired once, however often renderShell fires.
-    // v2.2.6: the sidebar head (logo + "13 Pages Project" wordmark) is
+    // v2.2.6: the sidebar head (logo + "13 Pages" wordmark) is
     // gone too — with the sidebar open it duplicated the top bar's mark
     // right beside it (the owner's screenshot: the logo four times on one
     // screen; the owner: "Yes, declutter the sidebar head"). The head was
@@ -8677,7 +8677,7 @@ function rrgToggleProfilePanel(){
   else rrgOpenProfilePanel();
 }
 
-// ── 13 Pages Project background: animated halftone dot wave ──
+// ── 13 Pages background: animated halftone dot wave ──
 // The shared Project background pattern, first built for the reading
 // page (13pages-test v2.7.6) and adopted here for the hub pages in
 // v2.1.0: a fixed canvas behind everything paints a grid of pale

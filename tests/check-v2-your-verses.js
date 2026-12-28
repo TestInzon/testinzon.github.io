@@ -56,7 +56,7 @@ check("a plan can be made from Home by everybody", !/planLink/.test(home) && /#n
 // ── 4. One name ──
 const pair = (s, k) => (s.match(new RegExp('"?' + k.replace(/\./g, "\\.") + '"?: +\\{ en: "([^"]+)", ko: "([^"]+)"')) || []).slice(1).join("|"), NAME = "Your verses|내 구절";
 check("the page, the card's way to it, the achievements: Your verses, 내 구절", [pair(page, "title"), pair(rv, "more"), pair(app, "ach.groupGoal")].every(x => x === NAME), [pair(page, "title"), pair(rv, "more"), pair(app, "ach.groupGoal")]);
-check("the tab and the heading too", /<title>13 Pages Project — Your verses</.test(html) && /data-rs-title[^>]*>Your verses</.test(html)); check("both ways back say it", pair(page, "tsBack") === pair(rv, "backHere") && pair(rv, "backHere") === "Back to your verses|내 구절로");
+check("the tab and the heading too", /<title>13 Pages — Your verses</.test(html) && /data-rs-title[^>]*>Your verses</.test(html)); check("both ways back say it", pair(page, "tsBack") === pair(rv, "backHere") && pair(rv, "backHere") === "Back to your verses|내 구절로");
 check("the handbook calls it so", /Your verses/.test(book) && /내 구절/.test(book) && !/on Reviews|Reviews page|복습 현황/.test(book));
 const old = []; fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f)).forEach(f => read(f).split("\n").forEach((l, i) => { const t = /the owner/.test(l) ? "" : l.replace(/^\s*(\/\/|\*|<!--).*/, "").replace(/ \/\/ .*$/, ""); if (/"Reviews"(?!, ko: "복습(?: 횟수)?")|복습 현황|Reviews page|on Reviews\b|Review summary/.test(t)) old.push(f + ":" + (i + 1)); }));
 check("nobody calls the page by its old name", !old.length, old);

@@ -20,11 +20,11 @@ check("the comic hard shadow is replaced by a soft one", !/0 0 var\(--ink-line\)
 function lum(c){ return c.map(v => v / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); }
 function cr(a, b){ const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 const glass = bg => bg.map(v => Math.round(.72 * 255 + .28 * v));
-const ink = [16,20,24], project = [6,50,121];
+const ink = [16,20,24], word = [6,50,121];
 for (const [n, bg] of [["hero blue", [6,36,94]], ["dark game stage", [5,7,13]]]){
   check("name text on glass over " + n + " >= 4.5:1", cr(ink, glass(bg)) >= 4.5);
-  check("'Project' on glass over " + n + " >= 4.5:1", cr(project, glass(bg)) >= 4.5);
+  check("'Pages' beside the dove, on glass over " + n + " >= 4.5:1", cr(word, glass(bg)) >= 4.5);
 }
-check("'Project' uses the deeper blue", /\.tb-word b\{ color:#063279; \}/.test(css));
+check("'Pages' uses the deeper blue", /\.tb-word\{ color:#063279; \}/.test(css));
 console.log("check-v2470: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
