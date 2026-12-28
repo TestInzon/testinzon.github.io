@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.690.0] — 2026-12-28 AEDT — Impostor: a quick tap opens the card on a slow phone, too
+
+- **Asked by:** the owner's list before Live: every check has to be green.
+- **Impostor's card:** a tap opens it and it stays, a hold shows it only while held. On a slow phone turning the card took longer than a tap, so a quick tap counted
+  as a hold and the card shut again at once. Now the finger's own time counts, not the moment the page got round to it (impostor.html, impPeek).
+- **card.mjs:** taps like a finger and looks at the finger's own time, too.
+- **Status:** On Test. A real slow phone not tried.
+
 ## 🧪 [2.689.0] — 2026-12-28 AEDT — Seven checks no longer slip on a busy computer
 
 - **Asked by:** the owner's list before Live: every check has to be green, and red only when something is wrong.

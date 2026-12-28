@@ -82,7 +82,9 @@ async function run(o){
     const down = () => o.w < 900 ? p.touchscreen.touchStart(...at) : p.mouse.move(...at).then(() => p.mouse.down()), up = () => o.w < 900 ? p.touchscreen.touchEnd() : p.mouse.up();
     await down(); await up(); await sleep(150); check("a tap closes an open card", !(await open_()));
     await down(); await sleep(150); check("a press opens it at once", await open_()); await sleep(700); check("it stays as long as it is held", await open_()); await up(); await sleep(150); check("let go, it is closed", !(await open_()));
-    await down(); await sleep(60); await up(); await sleep(250); check("a tap opens it, and it stays", await open_());
+    // a tap is short: on a busy computer the finger can come up late, and then it was a hold, so by the page's own clock it has to have been one
+    await p.evaluate(() => { let t = 0; addEventListener("pointerdown", e => { t = e.timeStamp; }, true); for (const k of ["pointerup", "pointercancel"]) addEventListener(k, e => { window.LONG = e.timeStamp - t; }, true); });
+    for (let i = 0; i < 8; i++){ await down(); await sleep(60); await up(); await sleep(250); if (await open_() || await p.evaluate(() => LONG < 250)) break; } check("a tap opens it, and it stays", await open_());
   }
   if (o.lines === "own"){   // the line above the names at night
     const asks = await ps[0].evaluate(() => { const area = document.getElementById("impNightArea"), note = document.getElementById("impNightNote"), was = [area.className, note.innerHTML], f = document.createRange(); area.classList.remove("hidden"); area.style.setProperty("display", "block", "important");
