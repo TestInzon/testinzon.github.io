@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.735.0] — 2026-12-29 AEDT — Nothing stands on your character's feet
+
+- In tall windows, "Go outside" in My house takes the corner and the silly pose is its star above it, as on small phones, so that the character is seen whole
 ## 🐛 [2.734.0] — 2026-12-29 AEDT — The mill's flour is fine and warm, and stays off faces
 
 - **Before:** when the mill started, bright white blots of flour lay over eyes and noses and over the shutter in the roof.

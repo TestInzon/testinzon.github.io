@@ -6,8 +6,8 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.734.0';
-import { riding, rideFloor } from './ride.js?v=2.734.0';
+import { THREE } from './square3d.js?v=2.735.0';
+import { riding, rideFloor } from './ride.js?v=2.735.0';
 const EDGE = 104;
 export async function rides(V, o) {
   const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0;
