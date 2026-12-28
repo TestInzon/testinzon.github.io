@@ -127,10 +127,14 @@ def slab(shape,d,c=.02): # a flat outline (x, y), turning left, thick along z, i
         j=(i+1)%n
         for a in (0,n): F+=[(a+i,a+n+i,a+n+j),(a+i,a+n+j,a+j)]
     return np.array(V),np.array(F)
-def tri(P): # an outline into triangles
+def tri(P,again=False): # an outline into triangles
     from mathutils.geometry import tessellate_polygon
     L=tessellate_polygon([[Vector((*p,0)) for p in P]]); o=[]
     for a,b,c in L: u,v=P[b]-P[a],P[c]-P[a]; o.append((a,b,c) if u[0]*v[1]-u[1]*v[0]>0 else (a,c,b))
+    # now and then it leaves a hole (the front of the golden 1 stood open for a day): then the same outline mirrored, which it cuts another way
+    size=lambda T:sum(abs((P[b][0]-P[a][0])*(P[c][1]-P[a][1])-(P[c][0]-P[a][0])*(P[b][1]-P[a][1])) for a,b,c in T); x,y=np.array(P)[:,0],np.array(P)[:,1]; want=abs(np.dot(x,np.roll(y,-1))-np.dot(y,np.roll(x,-1)))
+    if abs(size(o)-want)>.01*want and not again:
+        n=len(P); q=[(n-1-c,n-1-b,n-1-a) for a,b,c in tri(np.array([(-p[0],p[1]) for p in P[::-1]]),True)]; o=min(o,q,key=lambda T:abs(size(T)-want)); assert abs(size(o)-want)<.05*want,('an outline that cannot be filled',size(o),want)
     return o
 def blob(balls,fine=.09,tris=400,smoothen=4,rough=0,seed=1): # balls melted into one, a tree's crown, a bush, a cloud
     K.PARTS.clear(); L=[K._ball(T(p,(0,0,0),s if hasattr(s,'__len__') else (s,)*3),16,10) for p,s in balls]; o=K.soft('#fff',L,(),fine,smoothen,tris if not rough else 10**9)

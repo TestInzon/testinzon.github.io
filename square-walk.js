@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.755.0';
-import { planet } from './planet3d.js?v=2.755.0';
-import { openLand } from './planet-land.js?v=2.755.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.756.0';
+import { planet } from './planet3d.js?v=2.756.0';
+import { openLand } from './planet-land.js?v=2.756.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.755.0';
-import { dab, bare } from './world-shadow.js?v=2.755.0';
-import { company, topOf } from './together3d.js?v=2.755.0';
+import { dazzle } from './water-sun.js?v=2.756.0';
+import { dab, bare } from './world-shadow.js?v=2.756.0';
+import { company, topOf } from './together3d.js?v=2.756.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -27,7 +27,7 @@ export async function village(o) {
   const lite = !!o.light, gl = window.TPGL.renderer('square' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), cv = gl.domElement; gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#9fd3f3'); cv.className = 'sq-canvas'; cv.setAttribute('aria-hidden', 'true'); o.box.prepend(cv);
   const S = new THREE.Scene(), flat = new THREE.PerspectiveCamera(44, 1, .1, 200), cam = new THREE.PerspectiveCamera(44, 1, .15, 700), P = planet({ R: 400, places: PLACES }); P.here(HERE);
   const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
-  const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, tall = roofs(sq);
+  const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, poor = false, tall = roofs(sq);
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
   const near = (x, z) => { if (map.free(x, z)) return [x, z]; for (let r = .5; r < 9; r += .5) for (let i = 0, n = Math.ceil(r * 8); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (map.free(p, q)) return [p, q]; } return null; };
@@ -70,7 +70,7 @@ export async function village(o) {
   const v = new THREE.Vector3(), q0 = new THREE.Quaternion(), rides = p => !!(p.riding && p.riding.V), /* on a vehicle (square-ride.js), which puts itself on the ball and has a shadow of its own; whoever sits in a boat is put here */ lift = () => { for (const p of G.people.values()) if (p) { if (rides(p)) { p.over = p.riding.h || 0; continue; } const r = p.w.root; p.over = r.position.y - map.height(p.x + p.ax, p.z + p.az); P.put(r, HERE, r.position.x, r.position.y, r.position.z, p.q); } }, lower = () => { for (const p of G.people.values()) if (p && !rides(p)) { p.w.root.rotation.set(0, p.q, 0); p.spot.rotation.set(0, 0, 0); p.set(); } };
   function light(dt) { const N = NIGHT, D = DAY; amb.color.set(N.sky).lerp(v3(D.sky), day); amb.groundColor.set(N.ground).lerp(v3(D.ground), day); amb.intensity = N.amb + (D.amb - N.amb) * day; sun.color.set(N.sun).lerp(v3(D.sun), day); sun.intensity = N.sunK + (D.sunK - N.sunK) * day; const me = G.me; v.set(...(day > .5 ? D.at : N.at)).applyQuaternion(me ? P.turn(HERE, me.x, me.z, 0, q0) : q0.identity()); sun.position.copy(v); }
   const c3 = new THREE.Color(), v3 = c => c3.set(c);
-  let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
+  let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, poor ? .95 : lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
   let t = 0, last = 0, raf = 0, on = false, dead = false, inHouse = '', quiet = 0; const up = new THREE.Quaternion();
   /* whoever wades in the river, or rides through its edge on foot of their own: a ring every other step, and a bigger one where they went in (the owner: "ripples that appear when you're walking through them") */
   const wading = new Map(), deep = p => map.kind(p.x, p.z) === 'sand' ? WATER - map.height(p.x, p.z) : -1; function wade() {
@@ -78,7 +78,7 @@ export async function village(o) {
       if (Math.hypot(p.x - was[0], p.z - was[1]) < .5) continue; was[0] = p.x; was[1] = p.z; w_.ripple(p.x, p.z, .55 + .35 * Math.min(1, d / .4), 1.3 + d * 2.2); } }
   function picture(dt, blind) {
     size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); wade(); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
-    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
+    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam, h * pr);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
     /* everybody and everything that moves has a shadow: here, for all of them (world-shadow.js) */
@@ -110,7 +110,7 @@ export async function village(o) {
   /* the telescope: 0 puts it down, else how many times nearer */
   let was = null; const spy = z => { if (!z) { if (!K.tele) return 1; K.tele = false; K.tz = 1; eyes(was); return 1; } if (!K.tele) { was = K.eyes; K.tele = true; eyes(true); } K.tz = clamp(z, 1, 12); quiet = performance.now(); if (o.spied) o.spied(K.tz); return K.tz; };
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', lift_); el.addEventListener('pointercancel', lift_); el.addEventListener('wheel', wheel, { passive: false });
-  const grade = () => { const e = window.TPGL.eased(); low = lite || e >= 2; sq.light = low; fine = !lite && e < 1 && o.blur !== false; }; document.addEventListener('tp-gfx', grade); grade();
+  const grade = () => { const e = window.TPGL.eased(); low = lite || e >= 2; sq.light = low; sq.poor = poor = window.TPGL.flat(); /* Ultra low: one walks all the same */ fine = !lite && e < 1 && o.blur !== false; }; document.addEventListener('tp-gfx', grade); grade();
   await window.TPGL.ready(gl, S, cam, S, 5000, () => dead).catch(() => {}); raf = requestAnimationFrame(loop);
   const api = { light: lite, gl, also, first, S, cam, ways, floor, tall: (x, z) => tall(x, z), level: WATER, here: HERE,      // what vehicles need (square-ride.js); whoever rides stands on their ride, which puts itself on the ball
     /* the character's own eyes, or from behind */

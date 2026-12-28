@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🪶 [2.756.0] — 2026-12-29 AEDT — The village is lighter for slow devices, and Ultra low can walk in it
+
+- **Slow devices:** at Low the village draws a third less and fetches a third less before one can walk (644 KB, it was 881), and side by side it looks the same: bunting, grass and lamps are all there. The owner, Dec 28: "optimisation so that slow devices don't miss out on the experience".
+- **Ultra low** showed a still picture of the village. Now one walks in it like everybody else, in a plainer one: half of what Low drew before. The still picture is only for a device that has no 3D at all.
+- **Every device:** what is far away is drawn plainer, as plain as nobody can see; what is behind one isn't drawn at all in more cases; the sky is worked out only where nothing stands before it.
+- **The golden 13** on the fountain: the front of its 1 stood open, one looked into it. Closed, and a check looks at it from now on.
+- **For the code:** `tools/lighten.mjs` is the last step after Blender: it adds plainer versions of every part to places3d/square*.w3d (`away`, read in impostor-3d/world.js) and writes places3d/square*-light.w3d for weak devices. square3d.js `cull(cam, high)` picks by how many dots of the screen the fault would be. `sq.poor` is Ultra low. world.py `tri()` refuses an outline it can't fill. Budgets stand in tests/check-v2-square.js.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## ✨ [2.755.0] — 2026-12-29 AEDT — Dance and sit down with your helper, and a high five that feels good
 
 - **On the helper's card:** High five, Dance, Sit with me and Photo (Korean: 하이파이브, 함께 춤추기, 함께 앉기, 사진 찍기). While you do one, its button says Stop or Stand up. In a vehicle or a boat it sits beside you already, so only Photo is left.

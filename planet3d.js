@@ -34,7 +34,9 @@ export function planet(o) {
       const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null, key = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : ''; m.onBeforeCompile = s => { if (own) own(s); Object.assign(s.uniforms, U); s.vertexShader = fix(s.vertexShader); }; m.customProgramCacheKey = () => 'ball' + key; return m; },
     dip(h) { return Math.sqrt(1 - ((R - 6) / (R + Math.max(h, 0))) ** 2); },          // how far the horizon lies under eye level: for the sky
     sees(cam) { cam.updateMatrixWorld(); E.fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); E.at.copy(cam.position).setY(cam.position.y + R); const h = E.at.length(); E.dir.copy(E.at).divideScalar(h); E.cap = Math.acos(Math.min(1, (R - 9) / h)); return P; },
-    seen(id, box) { box.getCenter(n); const l = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2, y1 = box.max.y; P.show(id, n.x, n.y, n.z, b); E.s.center.copy(b); E.s.radius = Math.hypot(l, (box.max.y - box.min.y) / 2) * 1.04; if (!E.fr.intersectsSphere(E.s)) return false; b.y += R; const g = b.normalize().angleTo(E.dir) - l / R; return g < E.cap + Math.acos(Math.min(1, (R - 9) / (R + Math.max(y1, -9)))); }
-  }, E = { fr: new THREE.Frustum(), at: V(), dir: V(), s: new THREE.Sphere(), cap: 0 };
+    seen(id, box) { box.getCenter(n); const l = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2, y1 = box.max.y; P.show(id, n.x, n.y, n.z, b); E.s.center.copy(b); E.s.radius = Math.hypot(l, (box.max.y - box.min.y) / 2) * 1.04; if (!E.fr.intersectsSphere(E.s)) return false;
+      /* its eight corners on the ball: all of them outside one side of the picture, and it is not in it (the ground bulges a little between them) */
+      for (let i = 0; i < 8; i++) P.show(id, i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z, E.c[i]); const bulge = l * l / 2 / R * 1.1 + .1; for (const p of E.fr.planes) if (E.c.every(v => p.distanceToPoint(v) < -bulge)) return false; b.y += R; const g = b.normalize().angleTo(E.dir) - l / R; return g < E.cap + Math.acos(Math.min(1, (R - 9) / (R + Math.max(y1, -9)))); }
+  }, E = { fr: new THREE.Frustum(), at: V(), dir: V(), s: new THREE.Sphere(), c: Array.from({ length: 8 }, () => V()), cap: 0 };
   return P;
 }

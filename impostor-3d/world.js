@@ -2,16 +2,16 @@
    the land and the mountains. The light of the night and of the day is already in the points, so a phone only mixes
    the two: no lamps to work out, no pictures, and one draw for hundreds of houses and trees. Everything moves by time alone. */
 import { THREE, merge, rnd, TAU, lerp } from './stage.js';
-const BASE = new URL('../places3d/', import.meta.url).href, VER = '?v=114131338'; // node tools/files.js, part of every release, gives a changed place a new number by itself
+const BASE = new URL('../places3d/', import.meta.url).href, VER = '?v=54324393'; // node tools/files.js, part of every release, gives a changed place a new number by itself
 const files = new Map(), SQUEEZED = typeof DecompressionStream === 'function';
 /* the file: see write() in world.py */
 function read(buf) {
   const V = new DataView(buf), n = V.getUint32(4, true), B = new Uint8Array(buf); if (B[0] !== 87 || B[1] !== 51) throw new Error('not a world'); const head = JSON.parse(new TextDecoder().decode(B.subarray(8, 8 + n))), parts = {}, [fine, tint] = head.fine; let at = 8 + n;
-  for (const [name, nv, nf, core, scale, mid] of head.parts) {
+  for (const [name, nv, nf, core, scale, mid, away] of head.parts) { // away: [[first face, end, how many metres off], ...]: the same part plainer, for the distance (tools/lighten.mjs)
     const pos = new Int16Array(nv * 4); for (let k = 0; k < 3; k++) { const a = at + k * nv, b = a + 3 * nv; for (let i = 0, s = 0; i < nv; i++) { s = (s + (B[a + i] | B[b + i] << 8)) << 16 >> 16; pos[i * 4 + k] = s; } } at += nv * 6;
     const tone = () => { const c = new Uint8ClampedArray(nv * 4), g = at, r = at + nv, b = at + 2 * nv; for (let i = 0, G = 0, R = 0, L = 0; i < nv; i++) { G = (G + B[g + i]) & 255; R = (R + B[r + i]) << 24 >> 24; L = (L + B[b + i]) << 24 >> 24; const v = G * fine; c[i * 4] = v + R * tint; c[i * 4 + 1] = v; c[i * 4 + 2] = v + L * tint; } at += 3 * nv; return new Uint8Array(c.buffer); }, night = tone(), day = head.props ? null : tone(), more = B.subarray(at, at += nv); if (day) for (let i = 0; i < nv; i++) night[i * 4 + 3] = more[i];
-    const m = nf * 3, idx = new (nv > 65535 ? Uint32Array : Uint16Array)(m); for (let i = 0, top = 0; i < m; i++) { const h = B[at + i] | B[at + m + i] << 8; idx[i] = top - h; if (!h) top++; } at += m * 2;
-    parts[name] = { pos, night, day, more, idx, core, scale, mid };
+    const m = nf * 3, idx = new (nv > 65535 ? Uint32Array : Uint16Array)(m); const base = away ? away[0][0] * 3 : m; for (let i = 0, top = 0; i < base; i++) { const h = B[at + i] | B[at + m + i] << 8; idx[i] = top - h; if (!h) top++; } for (let i = base, q = 0; i < m; i++) { const h = B[at + i] | B[at + m + i] << 8; idx[i] = q += h & 1 ? -(h + 1) >> 1 : h >> 1; } at += m * 2;
+    parts[name] = { pos, night, day, more, idx, core, scale, mid, away, end: away ? away[0][0] : nf };
   }
   return { ...head, parts };
 }
@@ -58,7 +58,7 @@ export function makeWorld(W, kit, o = {}) {
   const g = new THREE.Group(), all = {};
   for (const n in W.parts) {
     const p = W.parts[n], G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(p.pos, 4)); G.setAttribute('night', new THREE.BufferAttribute(p.night, 4, true)); G.setAttribute('dayc', new THREE.BufferAttribute(p.day, 4, true)); G.setIndex(new THREE.BufferAttribute(p.idx, 1));
-    kit.light ? G.setDrawRange(p.core[0] * 3, p.idx.length - p.core[0] * 3) : G.setDrawRange(0, p.core[1] * 3);
+    kit.light ? G.setDrawRange(p.core[0] * 3, (p.end - p.core[0]) * 3) : G.setDrawRange(0, p.core[1] * 3);
     const flat = !o.still && !o.with && n.startsWith('ground'); if (flat) { const f = new Float32Array(p.pos.length / 4 * 3); G.setAttribute('normal', new THREE.BufferAttribute(up(p, f), 3)); }
     const m = new THREE.Mesh(G, n === 'water' ? water : flat ? floor : plain); m.scale.setScalar(1 / p.scale); m.position.set(...p.mid); m.receiveShadow = flat; const q = p.pos, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < q.length; i += 4) for (let k = 0; k < 3; k++) { const v = q[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } m.name = n; m.userData.at = p.mid[0]; m.userData.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.frustumCulled = false; g.add(m); all[n] = m;
   }
@@ -79,14 +79,14 @@ function up(p, out) { // the normals of the ground, from its own faces
 export function heaven(o, u) {
   const g = new THREE.Group(), c = x => ({ value: new THREE.Color(x) }), N = o.skyN || ['#141b52', '#3a3f8c', '#7a5f9e'], D = o.skyD || ['#4c9be2', '#a6d6f1', '#ffe9c9'], moon = new THREE.Vector3(...(o.moon || [0.22, 0.36, -0.9])).normalize(), sun = new THREE.Vector3(...(o.sun || [-10, 12, 7.5])).normalize();
   const uu = { uDay: u.uDay, uBad: u.uBad, uDim: u.uDim, uT: u.uT, n0: c(N[0]), n1: c(N[1]), n2: c(N[2]), d0: c(D[0]), d1: c(D[1]), d2: c(D[2]), mo: { value: moon }, su: { value: sun }, dip: { value: 0 } };
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(430, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: uu, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(430, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: uu, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);' + (o.skyLast ? ' gl_Position.z = gl_Position.w;' : '') + ' }',
     fragmentShader: `varying vec3 d; uniform vec3 n0, n1, n2, d0, d1, d2, mo, su; uniform float uDay, uBad, uDim, uT, dip;
       float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1.)), f.x), f.y); }
       void main(){ vec3 v = normalize(d); v = normalize(vec3(v.x, (v.y + dip) / (1. + dip), v.z)); float y = max(v.y, 0.); vec3 n = mix(n2, mix(n1, n0, smoothstep(.12, .7, y)), smoothstep(0., .16, y)), a = mix(d2, mix(d1, d0, smoothstep(.1, .75, y)), smoothstep(0., .2, y));
       float m = dot(v, mo), disc = smoothstep(.99895, .9992, m); vec3 r = v - mo * m; float sp = ns(r.xy * 95. + 7.); n += vec3(.55, .52, .42) * pow(max(m, 0.), 90.) * .55 + vec3(1., .9, .7) * pow(max(m, 0.), 900.) * .5; n = mix(n, vec3(1., .95, .80) * (.86 + .14 * smoothstep(.35, .6, sp)), disc);
       a += vec3(1., .8, .5) * pow(max(dot(v, su), 0.), 24.) * .5; vec2 q = v.xz / (v.y + .22) * 1.5 + vec2(uT * .006, 0.); float w = ns(q) * .55 + ns(q * 2.3 + 3.) * .3 + ns(q * 5.1) * .15, k = smoothstep(.50, .74, w) * smoothstep(.02, .16, v.y); a = mix(a, mix(vec3(1., .97, .93), vec3(1., .86, .74), smoothstep(.2, 0., y)), k * .85); n = mix(n, n * .72 + vec3(.16, .15, .30), k * .5 * (1. - disc));
       vec3 col = mix(n, a, uDay); col = mix(col, vec3(.32, .10, .42) + n * .2, uBad * .7); gl_FragColor = vec4(col, 1.);\n#include <colorspace_fragment>\n}` }));
-  dome.renderOrder = -5; dome.frustumCulled = false; g.add(dome);
+  dome.renderOrder = o.skyLast ? 90 : -5; /* skyLast: after everything solid, only where nothing stands, so that no dot of its clouds is worked out for nothing */ dome.frustumCulled = false; g.add(dome);
   const n = 260, P = new Float32Array(n * 3), S = new Float32Array(n); for (let i = 0; i < n; i++) { const a = rnd(i) * TAU, y = 0.1 + rnd(i + 40) * 0.85, r = Math.sqrt(1 - y * y); P[i * 3] = Math.cos(a) * r * 400; P[i * 3 + 1] = y * 400; P[i * 3 + 2] = Math.sin(a) * r * 400; S[i] = rnd(i + 90); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('s', new THREE.BufferAttribute(S, 1)); const stars = new THREE.Points(G, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: u.uT, uDay: u.uDay }, vertexShader: 'attribute float s; uniform float t; varying float a; void main(){ a = .45 + .55 * sin(t * (1. + s * 2.) + s * 60.); a = mix(1., a, .5) * (.4 + .6 * s); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = 1.5 + s * s * 3.5; }', fragmentShader: 'uniform float uDay; varying float a; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1., .96, .85, (1. - smoothstep(.1, .5, d)) * a * (1. - uDay)); }' })); stars.renderOrder = -4; stars.frustumCulled = false; g.add(stars);
   return { group: g, tick(t, k) { stars.visible = k.day < 0.8; uu.dip.value = k.dip || 0; if (k.up) { g.quaternion.copy(k.up); g.position.copy(k.cam); } else if (k.cam) g.position.set(k.cam.x * 0.9, 0, k.cam.z * 0.9); } };

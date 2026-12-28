@@ -33,11 +33,11 @@ function world(o){
   // 1. The files
   const size = f => { try { return fs.statSync(path.join(dir, f + ".mp3")).size; } catch(e){ return 0; } }, bad = all.filter(f => size(f) < 1500 || size(f) > 20000);
   check("every recorded sound has its file, light enough for a phone" + (bad.length ? ": " + bad : ""), all.length > 20 && !bad.length);
-  const world_ = f => /^[ke]-ride-/.test(f), water = f => /^k-(fish|boat)-/.test(f), tree = f => /^k-tree-/.test(f), kb = L => [...new Set(L)].reduce((s, f) => s + size(f), 0) /* a file used twice is fetched once */;      // riding has its own, fetched only in the world (ride.js)
+  const world_ = f => /^([ke]-ride-|w-)/.test(f), water = f => /^k-(fish|boat)-/.test(f), tree = f => /^k-tree-/.test(f), kb = L => [...new Set(L)].reduce((s, f) => s + size(f), 0) /* a file used twice is fetched once */;      // riding has its own, fetched only in the world (ride.js)
   check("all of them together stay under 260 kB", kb(all.filter(f => !world_(f) && !water(f) && !tree(f))) < 260000); check("those at the water (fetched only there) under 140", kb(all.filter(water)) < 140000); check("the two at the village's tree (fetched only there) under 40", kb(all.filter(tree)) < 40000); check("riding's own hits stay under 120 kB", kb(all.filter(world_)) < 120000, kb(all.filter(world_)));
   check("the loops of the vehicles stay under 90 kB each", ["car", "motorbike", "hoverboard", "skateboard", "glider", "water"].every(k => { const s = fs.readdirSync(dir).filter(f => f.startsWith("e-ride-" + k + "-")).reduce((n, f) => n + size(f.slice(0, -4)), 0); return s > 5000 && s < 90000; }));
   check("none lies there unused", fs.readdirSync(dir).filter(f => /^(k-|e-ride-(open|splash))/.test(f)).every(f => all.includes(f.replace(/\.mp3$/, ""))));
-  check("each is cut by the script in tools/", all.filter(f => !/^e-ride-/.test(f)).every(f => { const s = read("tools/kenney-sounds.py"); return s.includes("'" + f + "'") || s.includes("f'" + f.replace(/\d$/, "{")); }));
+  check("each is cut by the script in tools/", all.filter(f => !/^e-ride-/.test(f)).every(f => { if (/^w-/.test(f)) return read("tools/world-sounds.py").includes(f.replace(/-\d$/, "-")); const s = read("tools/kenney-sounds.py"); return s.includes("'" + f + "'") || s.includes("f'" + f.replace(/\d$/, "{")); }));
   // 2. Every moment still has our own sound under it
   const under = n => n === "stTockHi" ? true : BOOK.includes(n) || size(n) > 0;
   check("every moment keeps the sound we made as its stand-in", Object.keys(REC).every(under));

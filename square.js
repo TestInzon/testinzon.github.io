@@ -56,9 +56,9 @@ function kept(){ try { var k = JSON.parse(sessionStorage.getItem("tp_sq_at") || 
 function keep(){ var p = V && V.G.me; if (p) try { sessionStorage.setItem("tp_sq_at", JSON.stringify({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), q: +(p.q + (door ? Math.PI : 0)).toFixed(2), t: Date.now() })); } catch(e){} }
 
 async function enter(){
-  if (opening || V || flat) return; if (TPGL.flat()) return laid(); opening = true;
+  if (opening || V || flat) return; opening = true;      // Ultra low walks here too, in a plainer village (the owner, 28 Dec 2026: "so that slow devices don't miss out on the experience"); the picture is only for a device without any 3D
   try {
-    var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
+    var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.flat() || TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
     V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, steps: steps, waded: function(){ play("rideSplash", { soft: true }); }, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
     var k = kept(), at = k && V.map.free(k.x, k.z) ? [k.x, k.z, k.q] : arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
     screen(); wheels(); meet(); var laid_ = water().then(guide, guide); two(); tree(laid_); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
@@ -346,7 +346,6 @@ function still(){ keys = {}; push(); } root.addEventListener("blur", still); doc
 /* ── the page ── */
 function all(){ renderShell(); if (!guard()) return; var n = who(); if (n) enter(); meet(); if (S.tree && S._u !== (RRG.user ? RRG.user.uid : "")){ S._u = RRG.user ? RRG.user.uid : ""; S.tree.changed(); } if (V && n && me && JSON.stringify(n) !== JSON.stringify(me)){ me = n; V.G.dress(ME, n); if (S.net) S.net.dress({ a: n.avatarId, l: n.look ? JSON.stringify(n.look) : null }); } if (flat) paint(); }
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); document.title = "13 Pages — " + w("title"); paint(); });
-document.addEventListener("tp-gfx", function(){ if (TPGL.flat() === flat) return; if (flat) return location.reload(); dry(); if (S.tree){ S.tree.end(); S.tree = null; } if (S.guide){ S.guide.end(); S.guide = null; } if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); });
 root.addEventListener("pagehide", function(){ keep(); ashore(); if (S.net) S.net.leave(); });
 root.addEventListener("pageshow", function(e){ if (e.persisted) location.reload(); });
 renderShell(); RRG.applyI18n(document); paint(); if (S.ON && (rrgCachedIdentity() || guestComplete())) enter(); RRG.init(); RRG.onChange(all);
