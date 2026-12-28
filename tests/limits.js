@@ -17,6 +17,11 @@ const crowd = { atOnce: 100, inOneHour: 100, inOneDay: 300, roundsEach: 20, nigh
 // person can still do; check-v21530.js fails when that is missing.
 const launch = { atOnce: 300, inOneHour: 300, inOneDay: 1000, roundsEach: 10, nightsInMonth: 1 };
 const R = "2026-12-25";
+// What one person downloads from GitHub Pages, MB, packed as it is sent (tests/evening.mjs, Dec 28, 2026, v2.637.0). first: an evening with nothing on the
+// device: signing up, Home, a match of each game with 3D and music, a study activity, My house. 23.5 on a phone, 28.8 on a computer. again: a later
+// evening, at most: 3.0 for tracks and scenes not seen before (a second phone evening) and 3.1 for a day of releases (the middle of 71 releases in 30 hours).
+// all: "Download everything" in Settings. most: a first evening may grow to this before check-v2-evening.js asks for a look.
+const evening = { first: 28.8, again: 6.1, all: 176, most: 35 };
 const AUTH = "https://firebase.google.com/docs/auth/limits";
 const RTDB = "https://firebase.google.com/docs/database/usage/limits";
 const PLAN = "https://firebase.google.com/pricing";
@@ -46,9 +51,9 @@ const limits = [
     calls: ["sendEmailVerification"], seen: ["pw.errManyConfirm"], beyond: "Only sent when somebody asks for it on Account, and nothing waits for it. Signing up sends none." },
   { id: "reset", what: "Emails to set a new password a day", max: 150, need: c => c.inOneDay * 0.1, source: AUTH, read: R, calls: ["sendPasswordResetEmail"], seen: ["pw.errManyMail"] },
   { id: "tries", what: "Sign-in tries (Firebase gives no figure: it pauses an address after many wrong ones)", max: null, source: AUTH, read: R, calls: ["signInWithEmailAndPassword"], seen: ["pw.errManyTries"] },
-  { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * c.nightsInMonth * 0.0041, source: PAGES, read: R,
-    quiet: "Beyond it GitHub may not serve the site, or writes to the owner. A first visit to every page is 4.1 MB (measured Dec 25, 2026; 7.1 before v2.127.0)." },
-  { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.09, source: PAGES, read: R, quiet: "Ours is 0.09 GB." },
+  { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * (evening.first + evening.again * (c.nightsInMonth - 1)) / 1000, source: PAGES, read: R,
+    quiet: "Beyond it GitHub may not serve the site, or writes to the owner. Everybody new counted as if on a computer; tests/evening.mjs measures it again." },
+  { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.26, source: PAGES, read: R, quiet: "Ours was 0.25 GB on Dec 28, 2026; check-v2-evening.js counts it at every release." },
   { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Dec 25, 2026 had nine in 80 minutes; in the launch hour, make as few as possible." },
   { id: "goatcounter", what: "GoatCounter visits a second from one address with the same browser (free, \"reasonable public usage\")", max: 4, need: () => 1, source: "https://www.goatcounter.com/help/pixel", read: R,
     quiet: "Only the owner's figures: past it a visit goes uncounted, the page goes on. The figure is from GoatCounter's own code (v2.7.0). It also takes two people behind one address with the same browser for one visitor." },
@@ -62,5 +67,5 @@ const hosts = {
   "www.gstatic.com": ["sdk"], "fonts.googleapis.com": ["fonts"], "fonts.gstatic.com": ["fonts"],
   "goatcounter.com": ["goatcounter"]
 };
-module.exports = { crowd, launch, limits, hosts };
+module.exports = { crowd, launch, limits, hosts, evening };
 if (require.main === module) limits.forEach(l => console.log((l.max === null ? "   -" : (l.need(crowd) / l.max * 100).toFixed(0).padStart(4) + "%") + "  " + l.what + (l.max === null ? "" : ": " + +l.need(crowd).toFixed(2) + " of " + l.max)));
