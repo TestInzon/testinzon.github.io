@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.748.0] — 2026-12-28 AEDT — A second press on a bouncing vehicle never makes you walk off
+
+- **house3d.js:** in the garage a pressed vehicle bounces. Something thin, a tube or a spoke, moved from under the circle while it did, so a second press walked you there instead. It is pointed at as if it stood now.
+- **tests/aim.mjs:** holds that in the middle of a bounce, and waits for the circle's colour however slow the computer is.
+- **Status:** On Test. No Firebase change.
+
 ## 🏞️ [2.747.0] — 2026-12-29 AEDT — A river through the village, and you choose who sees you
 
 - **Asked by:** the owner, Dec 28: "it'll be nice if there's a running water, running river throughout the um the village in the middle as well"; "the maximum amount of trees to have is 12". And to the choice of everyone or friends only: "Yeah, we can do that, and even a completely hidden one as well."
