@@ -216,7 +216,7 @@ html body.gs.game-page #stageMain .wh-done-top .wh-head{ flex:1 1 300px; }
   .wh-found .wh-pages > .wh-right{ order:4; } .wh-found .wh-pages > .wh-left > .wh-say{ position:static; margin:0; padding:0; min-height:0; background:none; box-shadow:none; }
   .wh-found .wh-left:not(:has(.wh-us)) .wh-btns{ position:fixed; z-index:6; left:0; right:0; bottom:0; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--gs-solid); box-shadow:0 -2px 0 var(--rim); } .wh-found .wh-left:not(:has(.wh-us)) .wh-btns button{ flex:1; min-height:52px; }
   /* with friends: what to press stands right under the verse, the friends below it; once it is found, the friends come first */
-  .wh-pages > .wh-left:has(.wh-us) > .wh-say{ position:static; margin:0; padding:0; min-height:0; background:none; box-shadow:none; } .wh-pages > .wh-left:has(.wh-us) .wh-btns{ justify-content:flex-start; }   /* the round button of the chat stands at the right */ .wh-left > .wh-us{ order:3; } .wh-us > p{ margin-bottom:8px; }
+  .wh-pages > .wh-left:has(.wh-us) > .wh-say{ position:static; margin:0; padding:0; min-height:0; background:none; box-shadow:none; } body:not(.wh-found):not(.wh-closed) .wh-pages > .wh-left:has(.wh-us) .wh-btns{ order:-1; margin-right:auto; }   /* the round button of the chat stands at the right */ .wh-left > .wh-us{ order:3; } .wh-us > p{ margin-bottom:8px; }
 }
 @media (max-width:560px){
   body.where-page[data-wh="round"]:not(.rdbar-on){ padding-bottom:92px; } .wh-film{ padding-top:max(13vh, 96px); }
@@ -256,3 +256,5 @@ html body.gs.game-page #stageMain .wh-done-top .wh-head{ flex:1 1 300px; }
 @keyframes whCome{ from{ opacity:0; transform:translateY(34px) scale(.8); } }
 @keyframes whPop{ from{ opacity:.2; transform:scale(1.7); } }
 @keyframes whFill{ from{ height:0; min-height:0; } }
+/* a line of the lobby whose choices leave its words no room puts the choices under them */
+#whSets .lv3-set.wide{ flex-wrap:wrap; } #whSets .lv3-set.wide > .lv3-set-main{ flex:1 1 172px; } #whSets .lv3-set.wide > .lv3-seg, #whSets .lv3-set.wide > .lv3-set-acts{ margin-left:auto; }

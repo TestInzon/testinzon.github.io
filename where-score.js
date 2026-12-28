@@ -61,7 +61,8 @@ function lamp(box, o){
     if (lit !== me || !box.isConnected) return clearInterval(me.t);
     var ms = performance.now() - from, v = Q.worth(ms, o.read, o.win), s = ms < o.read ? "reading" : ms < o.read + o.win ? "falling" : "outNow", left = Math.ceil((o.read + o.win - ms) / 1000);
     if (v !== was){ was = v; n.textContent = v; box.setAttribute("aria-label", T("worth", { n: v })); }
-    if (s !== st){ st = s; w.textContent = T(s); box.setAttribute("data-s", s); }
+    if (s !== st){ st = s; box.setAttribute("data-s", s); }
+    if (w.textContent !== T(s)){ w.textContent = T(s); box.setAttribute("aria-label", T("worth", { n: v })); }      // the language can change while it burns
     if (s === "falling" && left <= 3 && left !== me.left){ me.left = left; K.sfx("tick"); }
     if (s === "outNow"){ dark(); if (o.out) o.out(); }
   };
@@ -114,14 +115,14 @@ function card(t){
    people every face stands under it. */
 var pod = null, CREW = 10;
 function podium(host, o){
-  if (pod && pod.key === o.key) return; stop();
+  if (pod && pod.key === o.key && pod.host === host) return; stop();      // drawn anew, as when the language is switched: it goes on from where it was
   if (o.teams) return podiumTeams(host, o);
   var by = {}, tops = [], crew = []; o.list.forEach(function(x){ by[x.id] = x; }); [1, 2, 3].forEach(function(p){ var l = o.list.filter(function(x){ return x.place === p; }); if (l.length) tops.push({ place: p, rows: l }); });
   tops.forEach(function(g){ g.rows.forEach(function(x){ if (crew.length < CREW) crew.push(x.id); }); }); o.list.forEach(function(x){ if (x.me && crew.indexOf(x.id) < 0){ if (crew.length >= CREW) crew.pop(); crew.push(x.id); } });
   o.seats.forEach(function(id){ if (by[id] && crew.length < CREW && crew.indexOf(id) < 0) crew.push(id); });
   var into = function(l){ return l.filter(function(x){ return crew.indexOf(x.id) >= 0; }); }, groups = tops.map(function(g){ return { place: g.place, rows: into(g.rows) }; }).filter(function(g){ return g.rows.length; }), rest = into(o.list).filter(function(x){ return x.place > 3; }); if (rest.length) groups.push({ place: 4, rows: rest });
   var reveal = RRG.podiumAt(tops.map(function(g){ return g.place; })), plan = { rows: into(o.list), groups: groups, sched: { revealAt: reveal }, startAt: o.at };
-  var me = pod = { key: o.key, t: 0 };
+  var me = pod = { key: o.key, t: 0, host: host };
   host.innerHTML = '<div class="recap-podium">' + [2, 1, 3].map(function(p){ var g = tops.filter(function(x){ return x.place === p; })[0]; return !g ? "" : '<div class="podium-block" data-place="' + p + '"><div class="podium-top"><span class="podium-avatars">' + g.rows.slice(0, 3).map(function(x){ return avatarHTML(x.player); }).join("") + '</span><span class="podium-names">' + g.rows.map(function(x){ return RRG.nameHTML(x.player); }).join(" &\u00a0") + '</span><span class="podium-total">' + esc(T("pn", { n: g.rows[0].sum })) + '</span></div><div class="podium-step"><span class="podium-place">' + p + "</span></div></div>"; }).join("") + "</div>" +
     '<p class="wh-one-line">' + esc(root.Podium3D ? Podium3D.text[K.ko() ? "ko" : "en"].one : "") + "</p>";
   play(host, o, me, plan, reveal, function(g){ return T("pn", { n: g.rows[0].sum }); });
@@ -130,7 +131,7 @@ function podium(host, o){
 function podiumTeams(host, o){
   var t = o.teams, caps = t.groups.length < 2 ? [10] : t.groups.length < 3 ? [5, 5] : [4, 3, 3], isMe = function(x){ return x.me; };
   var groups = t.groups.map(function(g, i){ return Object.assign({}, g, { rows: root.TPBig ? TPBig.few(g.rows, caps[i] || 3, null, isMe) : g.rows }); }), reveal = RRG.podiumAt(groups.map(function(g){ return g.place; })), shown = groups.reduce(function(l, g){ return l.concat(g.rows); }, []);
-  var plan = { rows: shown, groups: groups, teams: t.teams, sched: { revealAt: reveal }, startAt: o.at }, me = pod = { key: o.key, t: 0 };
+  var plan = { rows: shown, groups: groups, teams: t.teams, sched: { revealAt: reveal }, startAt: o.at }, me = pod = { key: o.key, t: 0, host: host };
   host.innerHTML = '<div class="recap-podium">' + [2, 1, 3].map(function(p){ var g = groups.filter(function(x){ return x.place === p; })[0]; return !g ? "" : '<div class="podium-block tm-pod tm-' + g.team + '" data-place="' + p + '"><div class="podium-top"><span class="podium-avatars">' + g.rows.map(function(x){ return avatarHTML(x.player); }).join("") + '</span><span class="podium-names">' + esc(g.name) + '</span><span class="podium-total">' + esc(g.total) + '</span></div><div class="podium-step"><span class="podium-place">' + p + "</span></div></div>"; }).join("") + "</div>" +
     '<p class="wh-one-line">' + esc(root.Podium3D ? Podium3D.text[K.ko() ? "ko" : "en"].one : "") + "</p>";
   play(host, o, me, plan, reveal, function(g){ return g.total; }, function(g){ return g.name; });

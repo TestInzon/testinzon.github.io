@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.687.0] — 2026-12-28 AEDT — "What's that verse again?" after a stress test
+
+- A language switched on the podium no longer leaves an empty page: it stands there in the new language.
+- Alone, a language switched beside the open book turns every word on the page, the points too. The candle's words turn with it.
+- Phones, in a room: "Not sure" stands at the left, clear of the round chat button.
+- A Fold opened: "Version" keeps its room beside the three choices.
+- Teams, all games: small teams stand fewer beside each other, so a bot's name can be read. A bot's level no longer touches its team.
+- Korean: "Josiah님(쉬움)이 방에 들어왔어요" in place of "이(가)".
 ## 🎨 [2.686.0] — 2026-12-28 AEDT — Home glides when reviews are switched off or on again
 
 - "Turn off reviews" on Home's Today card made Study and Games stand higher at once. Now the card closes upwards and they glide after it, and down again on Undo. With less motion asked for it just changes.

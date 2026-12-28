@@ -1,4 +1,4 @@
-{"v":"2.686.0","f":{
+{"v":"2.687.0","f":{
 "account.html":"Q16nuP1gmvu",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"O3Xk8EBFhs0",
@@ -6,7 +6,7 @@
 "admin.js":"JwvQrFCH-pqj",
 "ahead.js":"b3LGZcOjg96",
 "alone.js":"37Fo8MZEbey",
-"app-common.js":"jfuizF-Eec3f",
+"app-common.js":"Sscz1KGKec3c",
 "app.css":"1WktylHB4j4k",
 "arrange.js":"vAOFb9v37xi",
 "arrange3d.js":"J5EHJuDX9x5",
@@ -2601,7 +2601,7 @@
 "badges/words_5000.svg":"gCALmknB2uk",
 "bell.css":"7LaAPAhQ6fx",
 "bell.js":"kwfcYra415ca",
-"big-room.css":"dxtMoflr8gb",
+"big-room.css":"k26JVolM8rd",
 "big-room.js":"K33ibD3S48p",
 "busy.html":"sCoWGAVP-236",
 "capacity.js":"9OO0gbnV87u",
@@ -3576,7 +3576,7 @@
 "study-room.css":"uzeQI-9o9ch",
 "study-room.js":"xLj2JhAh195z",
 "tally.js":"pisFXKHT6o4",
-"teams.css":"qVSYmpBU6iv",
+"teams.css":"vdwOH14F6mf",
 "teams.js":"FzNtMk1Escl",
 "timer.css":"8ER4uPJH75x",
 "timer.js":"cazTlnoxfgd",
@@ -3655,9 +3655,9 @@
 "where-bots.js":"v8eKfuTo5bv",
 "where-places.js":"t3NnljOHc84",
 "where-points.js":"9Es8AvIr6js",
-"where-score.js":"DLg05oC5cnm",
+"where-score.js":"XTYn2IQXcuy",
 "where-together.js":"-aTNqTJv1u7n",
-"where.css":"pHCbTLtAwps",
+"where.css":"LyNqN41awyo",
 "where.html":"B9D7WO8zhwa",
-"where.js":"SUHTCsTf18wn"
+"where.js":"mAL5fmc-18wj"
 }}

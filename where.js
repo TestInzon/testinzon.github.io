@@ -410,13 +410,14 @@ function goals(){
   return same.filter(function(k){ return chOf(k) === a.ch; }).map(vOf);
 }
 function verses(ch){ var o = []; for (var i = 1; i <= count(ch); i++) o.push(i); return o; }
+function track(){ var r = wh.r, p = r.pts; if (p) X.rail($("whRail"), { me: me(), sum: p.sums[p.sums.length - 1] || 0, best: X.best(p.key), i: p.sums.length, n: r.keys.length }); }
 function ask1(){
   var r = wh.r, a = r.q[r.at];
   if (!a.step){ a.miss = 0; a.near = []; if (given(r)){ a.step = "v"; a.ch = chOf(a.k); a.open = verses(a.ch); } else { a.step = "c"; a.open = r.chs.slice(); } }
   wh.asked = Date.now(); if (!$("whBoard")) board();
   if (r.pts && a.step !== "f" && !a.born) a.born = Date.now();
   paint();
-  if (r.pts){ X.rail($("whRail"), { me: me(), sum: r.pts.sums[r.pts.sums.length - 1] || 0, best: X.best(r.pts.key), i: r.pts.sums.length, n: r.keys.length });
+  if (r.pts){ track();
     if (a.step !== "f") X.lamp($("whLamp"), { gone: Date.now() - a.born, read: TPPoints.read(a.k, TPPoints.tag(r.tr), r.lv), win: TPPoints.win(r.lv), out: function(){ if (wh.r === r && r.q[r.at] === a && a.step !== "f") settle(a, false, ""); } }); else X.gone(); }
 }
 /* With points: one pick, or the candle is out, and the book opens. pick: "" none, "-" not sure */
@@ -428,7 +429,7 @@ function settle(a, ok, pick){
   r.res[a.k] = { ok: ok, right: ok, pick: a.first, gain: a.gain };
   P.answer(a.k, ok, today(), given(r), r.lv === "tough"); if (ok && base >= P.FAST_AT && !given(r)) P.note(["f " + a.k], today());
   if (ok){ sfx("correct", { step: 2 + (r.at % 3) }); setTimeout(function(){ sfx("stSeal"); }, 260); } else sfx("stPage");
-  paint(); X.rail($("whRail"), { me: me(), sum: was + a.gain, best: X.best(p.key), i: p.sums.length, n: r.keys.length });
+  paint(); track();
   window.scrollTo(0, 0); var b = $("whBtn"); if (b) b.focus({ preventScroll: true });
 }
 function board(){
@@ -621,7 +622,7 @@ function boot(){
     if (now === sig) return; sig = now;
     if (wh.view === "start" && wh.step !== "multi" && !(wh.api && $("whVp") && $("whVp").querySelector('[aria-expanded="true"]'))) start();
   });
-  document.addEventListener("tp-lang-change", function(){ if (wh.room) wh.room(true); else if (wh.view === "round"){ $("whBoard") && ($("whStop").setAttribute("aria-label", T("stop"))); paint(); } else if (wh.view === "done") done(true); else if (wh.view === "count" || wh.view === "load") return; else if (wh.view === "start"){ if (!wh.touched && !rrgPrefGet("whereSetup", null)) version(R.defaultTr()); else start(); } else if (wh.view === "fail") fail(); });
+  document.addEventListener("tp-lang-change", function(){ if (wh.room) wh.room(true); else if (wh.view === "round"){ if ($("whBoard")){ $("whStop").setAttribute("aria-label", T("stop")); if ($("whRead")) $("whBoard")._sig = ""; track(); } paint(); } else if (wh.view === "done") done(true); else if (wh.view === "count" || wh.view === "load") return; else if (wh.view === "start"){ if (!wh.touched && !rrgPrefGet("whereSetup", null)) version(R.defaultTr()); else start(); } else if (wh.view === "fail") fail(); });
 }
 // What where-together.js draws with: the same book, the same settings, the same page around a verse.
 window.TPWhere = { boot: boot, state: wh, words: S, kit: { $: $, T: T, esc: esc, ic: ic, sfx: sfx, ko: ko, today: today, chOf: chOf, vOf: vOf, count: count, verses: verses, pool: pool, goodSet: goodSet, firstSet: firstSet, draw: draw, board: board, arrows: arrows,

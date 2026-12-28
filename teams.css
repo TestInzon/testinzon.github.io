@@ -19,6 +19,7 @@ body.game-page #stageMain #lobbyPanel.lv3 .tm-acts button:hover{ background:var(
 .tm-bar .note{ flex:1 1 100%; margin:0; }
 .tm-bar .note:empty{ display:none; }
 body.game-page .seat-card .seat-main .tm-chip{ align-self:center; margin-top:3px; }
+body.game-page .seat-card .seat-main .tm-chip + .al-level{ margin-left:7px; }   /* a bot: its team and its level never touch */
 /* the round, and the wait */
 .tm-line{ margin:2px 0 8px; font-weight:600; color:var(--ink-mid); }
 .tm-line[hidden]{ display:none; }

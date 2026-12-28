@@ -4558,7 +4558,7 @@ const RRG_STRINGS = {
   "sd.botsTen":        { en: "Bots only fill a room up to {n}. The other seats are for people.", ko: "봇은 {n}명까지만 채워요. 나머지 자리는 사람들을 위한 자리예요." },
   "sd.roomFullNote":   { en: "The room is full — {max} players is the limit.", ko: "방이 가득 찼어요 — {max}명이 한계예요." },
   "sd.botNote":        { en: "Bots join as players with a Bible name, a character picture and a small robot beside the name. Pick a difficulty for each one.", ko: "봇은 성경 이름과 캐릭터 사진으로 들어오고, 이름 옆에 작은 로봇이 있어요. 봇마다 난이도를 고르세요." },
-  "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name} ({label})이(가) 방에 들어왔어요." },
+  "sd.botInRoom":      { en: "{name} ({label}) is in the room.", ko: "{name}님({label})이 방에 들어왔어요." },
   "sd.diff.easy":      { en: "Easy", ko: "쉬움" },
   "sd.diff.medium":    { en: "Medium", ko: "보통" },
   "sd.diff.hard":      { en: "Hard", ko: "어려움" },

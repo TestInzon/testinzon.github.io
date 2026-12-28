@@ -37,6 +37,8 @@ body.game-page #lobbyPanel.lv3 .tm-group > .tm-head .tm-chip{ border:0; padding:
 body.game-page #lobbyPanel.lv3 .tm-head .tm-you{ color:inherit; margin-left:auto; font-size:.86rem; }
 body.game-page #stageMain #lobbyPanel.lv3 .tm-head button[data-tm-join]{ margin-left:auto; min-height:32px; padding:3px 12px; font-size:.84rem; border-radius:10px; border-width:2px; box-shadow:none; background:var(--comic-paper); color:var(--ink); }
 .tm-seats{ list-style:none; margin:0; padding:0; display:grid; gap:11px 8px; grid-template-columns:repeat(auto-fill, minmax(136px, 1fr)); align-content:start; }
+@media (min-width:700px){ .tm-seats:not(:has(> :nth-child(4))){ grid-template-columns:repeat(auto-fill, minmax(min(100%, 216px), 1fr)); } }   /* up to three people: room for the whole name of a bot too */
+@media (min-width:700px){ #mpPlayerList:not(:has(.tm-seats > :nth-child(4))) > .tm-group{ flex-basis:236px; } }   /* small teams: fewer beside each other, or a bot's name is one letter long */
 body.game-page #lobbyPanel.lv3 .tm-group .seat-card .seat-main > .tm-chip{ display:none; }   /* the card says it */
 body.game-page #lobbyPanel.lv3 .tm-group li.seat-card{ box-shadow:none; }
 /* how many teams, and the offer before there are any */
