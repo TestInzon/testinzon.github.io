@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.683.0] — 2026-12-29 AEDT — Korean: a little word no longer breaks off after a quotation mark
+
+- **Found in** the stress test of everything new, on a 360 px phone after a race: "새 구절 1개가 ‘내 구절’" and, alone at the start of the next line, "에 더해졌어요".
+- **Cause:** browsers may break a line after a closing quote or bracket, also where a Korean particle belongs to the word before it.
+- **Now** the two stay together in every text of the site's common word list, also when the word is a name or a clue put in by the game. English is untouched.
+- **Check:** `check-v2-ko-hold.js`.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## ✨ [2.682.0] — 2026-12-28 AEDT — One way back on the whole site: every page knows where you came from
 
 - **A step from one page to another brings its way back along**: a button under the page's name says where from, "Stamp the Word", "My profile", "Settings", "Friend's garage", and leads there. It stays at hand while a long page is scrolled. In My house it stands in the room, in Origin above "← Home".

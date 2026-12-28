@@ -5546,7 +5546,9 @@ function rrgT(key, params){
       s = s.split("{" + k + "}").join(String(params[k]));
     });
   }
-  return s;
+  // Korean: what follows a closing mark belongs to its word (‘내 구절’에, “은혜”는). Browsers break the line there, and 에 stood
+  // alone at the start of the next one (28 Dec 2026). U+2060 has no width and only holds the two together.
+  return langPref() === "ko" ? s.replace(/([’”)」])(?=[가-힣])/g, "$1\u2060") : s;
 }
 RRG.t = rrgT; RRG.both = rrgBoth;
 // v2.65.4: a drawn label icon from the site's icon kit (tp-icons in
