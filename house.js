@@ -7,6 +7,7 @@
 (function(){
   "use strict";
   var W = {
+    photoNo: ["The garage doesn't show in 3D here, so no photo can be taken.", "여기서는 차고가 3D로 보이지 않아서 사진을 찍을 수 없어요."],
     garage: ["Garage", "차고"], wardrobe: ["Wardrobe", "옷장"], badges: ["Badges", "배지"], shells: ["Shells", "조가비"],
     fun: ["Fun", "신나는"], wow: ["Wow", "놀라운"], epic: ["Epic", "굉장한"],
     yours: ["Yours", "내 것"], on: ["In use", "사용 중"], onWear: ["Wearing it", "쓰는 중"],
@@ -354,7 +355,7 @@
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); TPGarage.came(size); size(); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600);  if (/^#photo$/.test(location.hash) && eye_){ try { history.replaceState(history.state, "", location.pathname + location.search); } catch(e){} setTimeout(function(){ if (H3 === h && !live()) eye_.start(true); }, 700); } });      // from the album: straight to the camera
-    }).catch(function(e){ if (e) console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); TPGarage.came(); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
+    }).catch(function(e){ if (e) console.warn("house", e); if (who === mine){ if (/^#photo$/.test(location.hash)){ try { history.replaceState(history.state, "", location.pathname + location.search); } catch(x){} RRG.toast(t("photoNo")); } $("hsView").classList.add("no-3d"); TPGarage.came(); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
   }
   // Ultra low picked, or taken back, while this page is open: the picture of the garage, or the 3D again
   var laid = !!(window.TPGL && TPGL.flat && TPGL.flat()); document.addEventListener("tp-gfx", function(){ if (!window.TPGL || !TPGL.flat || TPGL.flat() === laid) return; laid = !laid; if (!opening) return; opening = ""; if (eye_ && eye_.on()) eye_.stop(); open(); paint(); });

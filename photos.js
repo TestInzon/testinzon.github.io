@@ -10,7 +10,9 @@
 if (!document.getElementById("phMain")) return;
 var W = {
   n1: ["1 photo, only on this device", "사진 1장, 이 기기에만 있어요"], n: ["{n} photos, only on this device", "사진 {n}장, 이 기기에만 있어요"], take: ["Take a photo", "사진 찍기"], safe: ["Keep them safe", "안전하게 보관하기"],
-  none: ["No photos yet", "아직 사진이 없어요"], noneP: ["Take one in your garage. Later you can step back into that very moment, from the angle you took it.", "차고에서 한 장 찍어 보세요. 나중에 그 순간으로, 찍은 각도 그대로 다시 들어갈 수 있어요."], first: ["Take my first photo", "첫 사진 찍기"], have: ["I have photos in a file", "파일로 가진 사진이 있어요"],
+  none: ["No photos yet", "아직 사진이 없어요"], noneP: ["Take one in your garage. Later you can step back into that very moment, from the angle you took it.", "차고에서 한 장 찍어 보세요. 나중에 그 순간으로, 찍은 각도 그대로 다시 들어갈 수 있어요."], first: ["Take my first photo", "첫 사진 찍기"],
+  // without 3D nothing can be taken: no button that leads nowhere (28 Dec 2026, seen on Test)
+  noneLow: ["Photos are taken in 3D, and Graphics is on Ultra low. Choose another level to take one.", "사진은 3D로 찍어요. 지금은 그래픽이 ‘매우 낮음’이에요. 다른 단계로 바꾸면 찍을 수 있어요."], toGfx: ["Open Settings", "설정 열기"], noneNo: ["Photos are taken in 3D, which this browser can't show. Photos from a file open here as pictures.", "사진은 3D로 찍는데, 이 브라우저에서는 3D가 보이지 않아요. 파일로 가진 사진은 여기서 그림으로 볼 수 있어요."], have: ["I have photos in a file", "파일로 가진 사진이 있어요"],
   with_: ["with {who}", "{who}와 함께"], and: [" and ", ", "], close: ["Close", "닫기"], play: ["Play", "재생"], playing: ["Playing", "재생 중"], angle: ["First angle", "처음 각도"], keep: ["Save", "저장"], del: ["Delete", "삭제"], bring: ["Bring a friend", "친구 데려오기"],
   saveH: ["Save this photo", "이 사진 저장하기"], flat: ["Save the picture", "사진 저장"], flatP: ["For your photos and chats", "사진첩과 채팅에 쓸 수 있는 평범한 사진"], deep: ["Save the 3D photo", "3D 사진 저장"], deepP: ["A small file you can bring back here on any device", "다른 기기에서도 여기로 가져올 수 있는 작은 파일"], share: ["Share the picture", "사진 공유"], shareP: ["Send it to somebody", "누군가에게 보내기"],
   delH: ["Delete this photo?", "이 사진을 삭제할까요?"], delP: ["It's only on this device. A file you saved elsewhere stays.", "이 기기에만 있는 사진이에요. 다른 곳에 저장한 파일은 그대로 남아요."], cancel: ["Cancel", "취소"], deleted: ["Photo deleted", "사진을 삭제했어요"], gone: ["That photo isn't on this device.", "그 사진은 이 기기에 없어요."],
@@ -29,6 +31,7 @@ function w(k, p){ var s = W[k][ko() ? 1 : 0]; return p ? s.replace(/\{(\w+)\}/g,
 function esc(s){ return escapeHTML(String(s == null ? "" : s)); }
 function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function sound(k){ if (window.TPSfx) TPSfx.play(k); }
+function low(){ return !!(window.TPGL && TPGL.flat && TPGL.flat()); }      // Ultra low, picked in Settings
 function flat(){ return !(window.TPGL && TPGL.can()) || !!(TPGL.flat && TPGL.flat()); }
 function btn(a, ic, words, cls){ return '<button type="button" data-ph="' + a + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + (ic ? RRG.ic(ic) : "") + "<span>" + esc(words) + "</span></button>"; }
 function has(L0, id){ return (L0 || []).filter(function(o){ return o.id === id; })[0] || null; }
@@ -41,8 +44,8 @@ function home(){ var i = RRG.identity(), a = avatarById(i.avatarId); return "ass
 /* ---------- the album ---------- */
 function paint(){
   if (!L) return; var h;
-  if (!L.length) h = '<section class="ph-none"><img src="' + home() + '" alt="" width="520" height="380"><h2>' + esc(w("none")) + "</h2><p>" + esc(w(broken ? "nostore" : "noneP")) + '</p>' + btn("take", "picture", w("first"), "primary") + btn("safe", "folder", w("have"), "ph-quiet") + "</section>";
-  else h = '<div class="ph-head"><p>' + esc(L.length > 1 ? w("n", { n: L.length }) : w("n1")) + '</p><div>' + btn("safe", "folder", w("safe")) + '' + btn("take", "picture", w("take"), "primary") + '</div></div><div class="ph-grid">' + L.map(function(o){ var m = withWho(o); return '<a class="ph-card" href="#' + o.id + '"><span class="ph-pic"><img src="' + pic(o) + '" alt="" loading="lazy" decoding="async">' + RRG.ic("cube") + "</span><b>" + esc(P.called(o.r, ko())) + "</b><small>" + (m ? "<span>" + esc(m) + "</span> " : "") + esc(P.when(o.at, ko(), true)) + "</small></a>"; }).join("") + "</div>";
+  if (!L.length) h = '<section class="ph-none"><img src="' + home() + '" alt="" width="520" height="380"><h2>' + esc(w("none")) + "</h2><p>" + esc(w(broken ? "nostore" : !flat() ? "noneP" : low() ? "noneLow" : "noneNo")) + '</p>' + (!flat() ? btn("take", "picture", w("first"), "primary") : low() ? btn("gfx", "gear", w("toGfx"), "primary") : "") + btn("safe", "folder", w("have"), flat() && !low() ? "primary" : "ph-quiet") + "</section>";
+  else h = '<div class="ph-head"><p>' + esc(L.length > 1 ? w("n", { n: L.length }) : w("n1")) + '</p><div>' + btn("safe", "folder", w("safe")) + '' + (flat() ? "" : btn("take", "picture", w("take"), "primary")) + '</div></div><div class="ph-grid">' + L.map(function(o){ var m = withWho(o); return '<a class="ph-card" href="#' + o.id + '"><span class="ph-pic"><img src="' + pic(o) + '" alt="" loading="lazy" decoding="async">' + RRG.ic("cube") + "</span><b>" + esc(P.called(o.r, ko())) + "</b><small>" + (m ? "<span>" + esc(m) + "</span> " : "") + esc(P.when(o.at, ko(), true)) + "</small></a>"; }).join("") + "</div>";
   if (h !== html){ html = h; main.innerHTML = h; } main.classList.remove("hidden"); $("#phLoading").classList.add("hidden");
 }
 function load(){ return TPPhotos.list().then(function(x){ L = x; broken = false; }, function(e){ console.warn("photos", e); L = []; broken = true; }).then(function(){ var now = {}; L.forEach(function(o){ now[o.id] = 1; }); Object.keys(urls).forEach(function(k){ if (!now[k]){ URL.revokeObjectURL(urls[k]); delete urls[k]; } }); paint(); sheet(); route(); }); }
@@ -68,7 +71,7 @@ function work(k, p){ busy = k; said = ""; sheet(); return p.then(function(x){ bu
 function choose(){ var i = document.createElement("input"); i.type = "file"; i.multiple = true; i.accept = ".jpg,.jpeg,.zip,image/jpeg,application/zip"; i.style.display = "none"; i.className = "ph-files"; document.body.appendChild(i); i.addEventListener("change", function(){ var f = [].slice.call(i.files); i.remove(); if (f.length) work("in", TPPhotos.bring(f)).then(function(s){ if (s){ said = count(s); if (s.added) sound("confirm"); sheet(); } }); }); i.addEventListener("cancel", function(){ i.remove(); }); i.click(); }
 function pressed(e){
   var b = e.target.closest("[data-ph]"), a = b && b.getAttribute("data-ph"), o = S && S.o || V && V.o; if (!a) return;
-  if (a === "take"){ sound("tap"); return void rrgGo("house.html#photo", true); } if (a === "shut") return sheet(""); if (a === "safe"){ said = ""; sheet("safe"); return void folder(); }
+  if (a === "take"){ sound("tap"); return void rrgGo("house.html#photo", true); } if (a === "gfx"){ sound("tap"); return void rrgGo("settings.html#gfxSeg", true); } if (a === "shut") return sheet(""); if (a === "safe"){ said = ""; sheet("safe"); return void folder(); }
   if (a === "flat" || a === "share"){ sheet(""); var p = new Image(); p.onload = function(){ C.framed(p, P.called(o.r, ko()), o.at).then(function(x){ return a === "flat" ? C.save(x, o.at) : C.share(x, o.at); }).catch(function(){ RRG.toast(w("failed")); }); URL.revokeObjectURL(p.src); }; p.src = URL.createObjectURL(o.pic); }
   if (a === "deep"){ sheet(""); TPPhotos.file(o).then(function(f){ return C.save(f, o.at); }).catch(function(){ RRG.toast(w("failed")); }); }
   if (a === "sure"){ sheet(""); var id = o.id; leave(); TPPhotos.remove(id).then(function(){ sound("leave"); RRG.toast(w("deleted")); }, function(){ RRG.toast(w("failed")); }); }
@@ -113,6 +116,7 @@ document.addEventListener("keydown", function(e){
 var going = "", began = false;
 function begin(){ var u = RRG.user ? RRG.user.uid : RRG.ready ? "guest" : ""; if (!u || u === going) return; going = u; load().then(function(){ if (!began){ began = true; TPPhotos.on(load); if (TPPhotos.folder.can()) TPPhotos.folder.sync(); } }); }
 renderShell(); RRG.applyI18n(document);
+document.addEventListener("tp-gfx", paint);
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderShell(); html = ""; paint(); sheet(); dock(); });
 RRG.init(); RRG.onChange(function(){ renderShell(); begin(); dock(); }); begin();
 window.TPAlbum = { state: function(){ return { L: L, V: V, S: S, F: F }; }, play: play };

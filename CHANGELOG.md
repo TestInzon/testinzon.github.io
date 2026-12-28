@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.709.0] — 2026-12-29 AEDT — Photos: no button that leads nowhere on a device without 3D
+
+- **Seen on Test** right after Photos went up: in a browser without 3D "Take my first photo" led to the garage, and nothing came.
+- **Now:** the empty album says that photos are taken in 3D. On Ultra low it offers the way to Graphics in Settings, elsewhere bringing in photos from a file. Whoever still comes to the garage for a photo is told there.
+- **For the code:** photos.js (low, flat), house.js (photoNo), settings.html#gfxSeg; tests/photos.mjs looks for it. No Firebase change.
+- **Status:** On Test, not on Live.
+
 ## ✨ [2.708.0] — 2026-12-29 AEDT — Every good gift! A badge for a sticker of all ten characters
 
 - **"Every good gift!" 각양 좋은 선물!** (James 1:17, stk_all, group "Friends" on My profile): a sticker of each of the ten characters, from any friends, over any number of days.
