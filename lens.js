@@ -38,11 +38,13 @@ export function lens(gl) {
   function drop() { for (const r of [sharp, A, B, C]) if (r) { if (r.depthTexture) r.depthTexture.dispose(); r.dispose(); } sharp = A = B = C = null; w = h = 0; }
   const pass = (m, to) => { quad.material = m; gl.setRenderTarget(to); gl.render(S, cam); };
   function soften(from, tmp) { for (let i = 0; i < 2; i++) { const k = (h / 4) * MOST / 3.29 * (i ? 1.15 : .75); blur.uniforms.map.value = from.texture; blur.uniforms.px.value.set(k / from.width, 0); pass(blur, tmp); blur.uniforms.map.value = tmp.texture; blur.uniforms.px.value.set(0, k / from.height); pass(blur, from); } }
+  /* a device that can't keep up gives the softness up (TPGL.eased, app-common.js): it fades within a second, and only then the pass is left out */
+  let faint = 0, faintAt = 0; const easy = () => { const T = globalThis.TPGL, e = !!(T && T.eased) && T.eased() >= 4, t = performance.now(); faint = e ? faintAt ? Math.min(1, faint + Math.min(.1, (t - faintAt) / 1000)) : 1 : 0; faintAt = t; return 1 - faint; };
   const me = { off: false,
     draw(scene, c, look) {
-      if (!look || me.off || !(look.open > 0)) { gl.render(scene, c); return; }
+      const k = easy(); if (!look || me.off || !(look.open * k > 0)) { gl.render(scene, c); return; }
       sizes(); const auto = gl.shadowMap.autoUpdate; gl.setRenderTarget(sharp); gl.clear(); gl.render(scene, c); gl.shadowMap.autoUpdate = false;
-      U.map.value = sharp.texture; U.deep.value = sharp.depthTexture; U.z.value.set(c.near, c.far, look.from, Math.max(look.from + .01, look.to)); U.open.value = look.open; U.px.value.set(1 / w, 1 / h); U.side.value = -1; pass(down, A); soften(A, B); U.bl.value = A.texture;
+      U.map.value = sharp.texture; U.deep.value = sharp.depthTexture; U.z.value.set(c.near, c.far, look.from, Math.max(look.from + .01, look.to)); U.open.value = look.open * k; U.px.value.set(1 / w, 1 / h); U.side.value = -1; pass(down, A); soften(A, B); U.bl.value = A.texture;
       U.hasNear.value = look.near ? 1 : 0; if (look.near) { C = C || small(); U.side.value = 1; pass(down, C); soften(C, B); U.fr.value = C.texture; }
       pass(last, null); gl.shadowMap.autoUpdate = auto;
     }, ready() { sizes(); for (const [m, to] of [[down, A], [blur, B], [last, null]]) { quad.material = m; gl.setRenderTarget(to); gl.compile(S, cam); } gl.setRenderTarget(null); },

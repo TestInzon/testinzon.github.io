@@ -93,27 +93,38 @@ function wish(w, soon) {
   want = w; covered(); if (weak || flat && impState.room && impState.room.status !== 'lobby') return;
   if (slips && keyOf(w) === badKey && performance.now() - badAt < (AGAIN[slips - 1] || 60000)) return; // it has just gone wrong: its own next try is on its way
   if (mod && keyOf(w) === have) { clearTimeout(timer); return; } clearTimeout(timer); if (mod) timer = setTimeout(() => build(want), soon); else load(); }
-let keep = null, asked = '';
-const until = (done, ms) => new Promise(go => { const end = performance.now() + ms, look = () => done() || performance.now() > end ? go() : setTimeout(look, 40); look(); });
+let keep = null, asked = '', strength = OFF;   // strength: the level the film that runs was made at
 /* the characters come first (all are kept while somebody is in the room), then the film is made */
 /* the device took the picture away (another app, too much at once): made anew, but not again and again */
 let losses = 0;
 function gone3d(e) { e.preventDefault(); if (e.target !== cv) return; have = ''; F = null; keep = null; cv = null; if (++losses > 2) { losses = 0; fault('the picture was taken away three times'); return; } if (want && level >= 0) setTimeout(() => want && level >= 0 && build(want), 1500); }
+/* A film is made anew whenever somebody comes in, goes, changes their looks, or another place is picked. It used to be made in one go, with the old one
+   thrown away first: a quarter of a second to almost a whole one in which nothing moved and no press was answered (the owner, 28 December 2026: "Animation in
+   the impostor and what not lags on my friend's computer"). Now the one that runs goes on until the next is ready; the next is made in pieces of a few
+   milliseconds, shares all the chip already knows with the old one, and takes its place from one picture to the next. tests/stops.mjs measures the longest stop. */
 async function build(w) {
-  clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL; let people;
-  try { people = await Promise.race([Promise.all([mod.cast(w.cast.map(x => x.c), lit, w.cast.map(x => x.look)), mod.ready(w.place)]).then(r => r[0]), new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); if (asked === key) asked = ''; if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
-  const free = await window.TPGL.quiet(8000); // the podium's last pictures first
-  if (asked === key) asked = ''; if (!want || level < 0 || keyOf(want) !== key || have === key) { people.forEach(c => c.dispose()); return; }
-  if (!free) { people.forEach(c => c.dispose()); if ((build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture stays
+  clearTimeout(timer); const key = keyOf(w); if (!mod || level < 0 || key === have || asked === key) return; asked = key; const lit = level < FULL, rest = window.TPGL.breather ? window.TPGL.breather(6) : () => null; let people, N = null;
+  const gone = () => asked !== key || !want || level < 0 || keyOf(want) !== key, back = () => { if (asked === key) asked = ''; }, drop = () => { if (N) { try { N.dispose(true); } catch (e) {} N = null; } else if (people) people.forEach(c => c.dispose()); people = null; };
+  try { const all = Promise.all([mod.cast(w.cast.map(x => x.c), lit, w.cast.map(x => x.look), rest), mod.ready(w.place)]).then(r => r[0]); people = await Promise.race([all, new Promise((_, no) => setTimeout(() => no(new Error('the characters are slow to come')), 20000))]); } catch (e) { console.warn('imp3d', e); back(); if (want && level >= 0 && (build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } // the still picture of the place stays, and it is tried again
+  if (window.Podium3D && Podium3D.building() || !F) { const free = await window.TPGL.quiet(8000); // the podium's last pictures first
+    if (!free) { drop(); back(); if ((build.n = (build.n || 0) + 1) < 3) timer = setTimeout(() => want && build(want), 4000); return; } } // the still picture stays
+  if (gone()) { drop(); back(); return; }
   try {
-    if (F) { F.dispose(true); F = null; }
-    if (!keep) { keep = window.TPGL.renderer('film', mod.rendererFor); cv = keep.domElement; if (!cv.dataset.film) { cv.dataset.film = 1; cv.addEventListener('webglcontextlost', gone3d); } holder.firstChild.replaceChildren(cv); }
-    const ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1); cast = w.cast; reseat();
-    F = mod.makeFilm(cv, { cast: cast.map(x => x.c), people, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } });
-    have = key; greet(impState.room); F.setMarks(marks); texts(impState.room); size(); warm = 0; drawn = ''; sound();
-    const f = F; f.cold = true; f.compile(); await until(() => F !== f || f.compiled(), 15000); if (F !== f) return; if (!f.compiled()) { fault('the chip is slow to get ready'); return; } f.warm(); f.cold = false; // the chip gets its instructions ready by itself; the page stays alive meanwhile, over the still picture
-    warm = 0; covered(); size(); draw(performance.now(), true); ranAt = performance.now(); run();
-  } catch (e) { fault(e); }
+    await new Promise(go => setTimeout(go, 0));
+    if (F && strength !== level) { F.dispose(true); F = null; have = ''; covered(); }      // another strength: nothing to share
+    if (!keep) { keep = window.TPGL.renderer('film', mod.rendererFor); cv = keep.domElement; if (!cv.dataset.film) { cv.dataset.film = 1; cv.addEventListener('webglcontextlost', gone3d); } holder.firstChild.replaceChildren(cv); await new Promise(go => setTimeout(go, 0)); if (gone()) { drop(); back(); return; } }
+    const gl = keep, ko = RRG.langPref() === 'ko', light = level < FULL; mod.setQuality(light ? 0.55 : w.cast.length > 6 ? 0.78 : 1);
+    const folk = people; people = null;   // from here on they belong to the film
+    N = await mod.filmed(cv, { cast: w.cast.map(x => x.c), people: folk, place: w.place, font: ko ? '"Black Han Sans",Bangers,sans-serif' : 'Bangers,"Black Han Sans",sans-serif', light, fast: w.fast, seed: hash(impState.code || '') % 997, renderer: keep, marks, pics: { front: 'assets/cards/impostor-front-accessories.webp', wolf: 'assets/cards/impostor-back-wolf-smirk.webp' } }, rest, gone);
+    if (!N) { back(); return; }
+    /* the chip gets its instructions ready by itself; the page stays alive meanwhile, over the film that runs or the still picture */
+    await N.compileAsWeGo(rest, gone); const end = performance.now() + 15000, wait = () => gone() || keep !== gl || N.compiled(); while (!wait() && performance.now() < end) await new Promise(go => setTimeout(go, 8));
+    if (!gone() && keep === gl && !N.compiled()) { drop(); back(); fault('the chip is slow to get ready'); return; }
+    if (!gone() && keep === gl) await N.handOver(() => gone() || keep !== gl);
+    if (gone() || keep !== gl) { drop(); back(); return; }
+    const old = F; F = N; N = null; asked = ''; have = key; strength = level; cast = w.cast; reseat(); greet(impState.room); F.setMarks(marks); texts(impState.room); size(); warm = 0; drawn = ''; sound(); if (!old) F.warm(); F.cold = false;
+    warm = 0; covered(); size(); draw(performance.now(), true); ranAt = performance.now(); run(); if (old) setTimeout(() => { try { old.dispose(true); } catch (e) {} }, 60);
+  } catch (e) { drop(); back(); fault(e); }
 }
 /* Whatever goes wrong with the film, the vote and the still picture of the place stay where they are, and the film is made anew by
    itself: soon, then later and later. (The owner, 26 December 2026: "when someone joined and I removed them, the map preview
@@ -169,9 +180,10 @@ function tick(ts) {
   if (!shows()) { warm = 0; return; }
   if (due && level === STILLS) { due = false; size(); }
   if (level === STILLS) { if (ts - lastDraw > 160) { lastDraw = ts; draw(ts); } return; }
-  const gap = inFull ? 15 : 31; if (ts - lastDraw < gap) return;
-  if (window.TPGL.awake && !window.TPGL.awake(keep)) { behind = performance.now(); return; } // the chip is behind, or hangs: nothing more for it until it answers
+  const gap = inFull ? 10 : 26; if (ts - lastDraw < gap) return;   // 60 a second in full, 30 in the window; a little under, so that a screen of 75 or 90 doesn't miss every second one
+  if (window.TPGL.awake && !window.TPGL.awake(keep, inFull ? 17 : 33)) { behind = performance.now(); return; } // the chip is behind, or hangs: nothing more for it until it answers
   if (due) { due = false; size(); }
+  if (level === FULL && forced === undefined && window.TPGL.eased && window.TPGL.eased() >= 5) { step(LIGHT, 'the chip'); if (want) wish(want, 0); }
   // does the device keep up? judged over 2.5 seconds, after a second to settle
   if (!warm) { warm = ts + 1200; t0 = 0; } else if (ts > warm && !still()) { if (!t0) { t0 = ts; got = 0; } got++; if (ts - t0 > 2500) { const fps = got / (ts - t0) * 1000; slow = fps < 17 ? slow + 1 : 0; t0 = 0; if (F.lens && !F.lens.off && fps < 24 && forced === undefined) { F.lens.off = true; slow = 0; return; } /* the soft background is the first thing a slow device gives up */ if (slow >= 2 && forced === undefined) { slow = 0; const ok = level === FULL ? LIGHT : STILLS; step(ok, Math.round(fps) + ' fps'); if (want) wish(want, 0); return; } } }
   lastDraw = ts; draw(ts);
@@ -184,7 +196,7 @@ function draw(ts, first) {
   }
   const B = inFull ? band() : null; F.band = B; const c = !inFull && (F.last || {}).k === 'clue' ? 0.055 : B ? 0.5 - (B[0] + B[1]) / 2 : inFull ? lift : 0; F.lift = c; F.near = c && !inFull ? 1.46 : 1; // whole heads, ears and crests too, and room for the words under the slip
   try { F.show(t, { still: still() || level === STILLS }); words(t); } catch (e) { fault(e); return; } drew = a; stuck = 0;
-  if (first || F.last.shot !== cutWas) { cutWas = F.last.shot; onCut(first); }
+  if (first || F.last.shot !== cutWas) { if (window.TPGL.cut) window.TPGL.cut(); cutWas = F.last.shot; onCut(first); }
   if (level === STILLS && performance.now() - a > 350 && forced === undefined && !first) stop();
 }
 
@@ -201,7 +213,7 @@ function words(t) {
   const lob = room && room.status === 'lobby', show = L.tag && !inFull && (lob || m.k === 'debate' || m.k === 'choose' || m.k === 'write'), roomy = cast.length * 56 <= W;
   if (tags.childElementCount !== cast.length) tags.replaceChildren(...cast.map(() => document.createElement('span')));
   const one = lob && L.who !== undefined ? L.who : -1; tags.classList.toggle('one', one >= 0);   // close to somebody: their name alone, in the corner
-  cast.forEach((x, i) => { const e = tags.children[i], me = x.pid === impState.playerId; if (one >= 0) { e.style.visibility = i === one ? 'visible' : 'hidden'; if (i !== one) return; if (e.textContent !== name(x.pid)) e.innerHTML = named(x.pid); e.classList.toggle('me', me); e.style.transform = ''; return; } const s = show && (roomy || me) && !F.gone.has(i) ? F.head(i) : null, ok = s && s[2] && s[0] > 0.02 && s[0] < 0.98 && s[1] > 0.02 && s[1] < 0.9; e.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return; if (e.textContent !== name(x.pid)) e.innerHTML = named(x.pid); e.classList.toggle('me', me); const edge = !lob && !inFull && s[1] * H < 82 ? 58 : 4; e.style.transform = `translate(max(50% + 4px, min(${W - edge}px - 50%, ${(s[0] * W).toFixed(1)}px)),${(s[1] * H).toFixed(1)}px) translate(-50%,-100%)`; });   // never cut at an edge, never under the round's speaker in the corner
+  cast.forEach((x, i) => { const e = tags.children[i], me = x.pid === impState.playerId; if (one >= 0) { e.style.visibility = i === one && !F.gone.has(i) ? 'visible' : 'hidden'; if (i !== one) return; if (e.textContent !== name(x.pid)) e.innerHTML = named(x.pid); e.classList.toggle('me', me); e.style.transform = ''; return; } const s = show && (roomy || me) && !F.gone.has(i) ? F.head(i) : null, ok = s && s[2] && s[0] > 0.02 && s[0] < 0.98 && s[1] > 0.02 && s[1] < 0.9; e.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return; if (e.textContent !== name(x.pid)) e.innerHTML = named(x.pid); e.classList.toggle('me', me); const edge = !lob && !inFull && s[1] * H < 82 ? 58 : 4; e.style.transform = `translate(max(50% + 4px, min(${W - edge}px - 50%, ${(s[0] * W).toFixed(1)}px)),${(s[1] * H).toFixed(1)}px) translate(-50%,-100%)`; });   // never cut at an edge, never under the round's speaker in the corner
   // a tie: whose band is whose
   const B = L.bands; bands.hidden = !B; if (B) { const n = m.pids || []; if (bands.childElementCount !== n.length) bands.replaceChildren(...n.map(p => { const e = document.createElement('b'); e.innerHTML = named(p); return e; })); let y = 0; n.forEach((p, k) => { const h = B.h[k], e = bands.children[k]; e.style.transform = `translate(${(B.x[k] * W).toFixed(1)}px,${((y + h) * H).toFixed(1)}px) translateY(-125%)`; e.style.opacity = h * H > 46 ? 1 : 0; y += h; }); }
 }
@@ -259,7 +271,7 @@ function texts(room) { if (!F || !room) return; for (const m of marks) if (m.k =
 const VOTED = ['choose', 'count', 'tie', 'accused', 'reveal', 'stand', 'decide', 'verdict'];
 const untold = (imp, pid) => ((imp.out || {})[pid] || {}).day === (imp.day || 1) || ((imp.last || {}).accusedId === pid && (imp.last || {}).day === (imp.day || 1) - 1 && ['night', 'clues'].includes(imp.phase));
 function absent(room, t) {
-  const l = []; if (!room || room.status === 'lobby') return l; const imp = room.imp || {}, o = imp.out || {}, been = marks.filter(m => m.at <= t), m = been[been.length - 1] || {}, end = been.some(x => x.k === 'hunt' || x.k === 'after');
+  const l = []; if (!room) return l; if (room.status === 'lobby') { cast.forEach((x, i) => { if (!(room.players || {})[x.pid]) l.push(i); }); return l; } /* the table without them is on its way (build): until then their chair is empty */ const imp = room.imp || {}, o = imp.out || {}, been = marks.filter(m => m.at <= t), m = been[been.length - 1] || {}, end = been.some(x => x.k === 'hunt' || x.k === 'after');
   cast.forEach((x, i) => { const left = !(room.players || {})[x.pid]; if ((!left && !o[x.pid]) || m.seat === i || (m.tied || []).includes(i)) return; if (left || !(end || (VOTED.includes(m.k) && !(o[x.pid].left) && untold(imp, x.pid)))) l.push(i); });
   return l;
 }
@@ -399,7 +411,7 @@ function join() {
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
   addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(points, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
-  window.Imp3D = { opens, ahead, live: () => !!want && level >= 0 && !flat, get film() { return F; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
+  window.Imp3D = { opens, ahead, live: () => !!want && level >= 0 && !flat, get film() { return F; }, get making() { return !!asked; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }
 join();

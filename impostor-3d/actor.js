@@ -3,15 +3,15 @@
    Nothing here knows who the impostor is. */
 import { THREE, clamp, lerp, P, merge, RB } from './stage.js';
 import { loadCharacter, CHARACTER_IDS, POSES, KIND_POSES } from '../characters3d.js';
-import { dress, room } from './wardrobe.js';
+import { dressing, room } from './wardrobe.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), SIZE = { koki: 1.3 }, SEAT = -0.42; // the characters are about 2 tall; a stool's top is at -0.42
 const hold = new Map(); // one of each stays loaded while somebody is in a room, so another place or another film finds it at once
 /* the characters of a film; it waits for these before it is made */
-export async function cast(ids, light, looks = []) {
+export async function cast(ids, light, looks = [], rest = () => null) {   // rest: asked after each of them, so that the page has its turn
   const opt = { detail: light ? 'light' : 'full', shadows: !light };
   await Promise.all([...new Set(ids)].map(i => { const k = i + '|' + opt.detail; if (!hold.has(k)) { const p = loadCharacter(CHARACTER_IDS[i], opt); hold.set(k, p); p.catch(() => hold.delete(k)); } return hold.get(k); }));
-  return Promise.all(ids.map((i, n) => loadCharacter(CHARACTER_IDS[i], { ...opt, seed: 'seat' + n, look: looks[n] })));
+  const l = []; try { for (let n = 0; n < ids.length; n++) { l.push(await loadCharacter(CHARACTER_IDS[ids[n]], { ...opt, seed: 'seat' + n, look: looks[n] })); const w = rest(); if (w) await w; } } catch (e) { l.forEach(c => c.dispose()); throw e; } return l;
 }
 export function letGo() { for (const p of hold.values()) p.then(c => c.dispose()).catch(() => {}); hold.clear(); }
 
@@ -35,7 +35,8 @@ function reach(M, target, g, on) { // on: how far the hand is over the table, 0 
   return { up: bx.clone(), fore: tmp.clone().addScaledVector(bx, -a).normalize(), far };
 }
 
-export function makeActor(i, place, kit, C) { // C: a character from cast(); kit: { cloth, card }
+export const makeActor = (i, place, kit, C) => { const g = acting(i, place, kit, C); for (;;) { const r = g.next(); if (r.done) return r.value; } };
+export function* acting(i, place, kit, C) { // in steps, as dressing() is; C: a character from cast(); kit: { cloth, card }
   const root = new THREE.Group(), body = new THREE.Group(), hand = new THREE.Group(); root.add(body); body.add(hand);
   const K = SIZE[C.id] || 1.2, lift = clamp(0.98 - (C.info.face.eye.y - (C.info.sitDrop ?? 0.16)) * K - SEAT, 0, 0.3) + (UP[C.id] || 0), SY = SEAT + lift, BX = BACK[C.id] || 0; // somebody small sits on a cushion, so every face is at the same height
   let cushion = null; if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = cushion = new THREE.Mesh(merge(L), kit.cloth); m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
@@ -44,7 +45,7 @@ export function makeActor(i, place, kit, C) { // C: a character from cast(); kit
   const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
   for (const b of Object.values(B)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } C.root.updateMatrixWorld(true);
   for (const s of ['L', 'R']) { const a = wp('arm' + s), f = wp('fore' + s), l1 = f.distanceTo(a), full = TIP[C.id] * 0.9 - l1, size = Math.min(1, 0.5 / full); arm[s] = { at: a.clone(), l1, l2: full * size, size, wing: C.info.kind === 'wings', fore: B['fore' + s].userData.rest.clone(), hand: B['hand' + s].userData.rest.clone() }; }
-  const clothes = dress(C, place, kit), free = room(C); // measured and dressed standing up, as the characters were drawn
+  yield; const clothes = yield* dressing(C, place, kit), free = room(C); yield; // measured and dressed standing up, as the characters were drawn
   C.root.rotation.y = r0; C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); body.add(C.root);
   C.pose('sit', { instant: true });
   const wings = C.info.kind === 'wings' || C.info.kind === 'fins', F = C.face, b = C.body, drop = C.info.sitDrop ?? 0.16;

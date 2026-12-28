@@ -145,6 +145,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     impMarkKnown: 1,
     // how often the line on how to look around a garage was shown on this device (look-around.js)
     tp_looked: 1, tp_walked: 1,
+    // how light the 3D has to be on this device (TPGL in app-common.js)
+    tp_ease: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

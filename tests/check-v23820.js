@@ -10,7 +10,7 @@ check("only the five with fur: feathers and bare skin have none", (fur.match(/HA
 check("it knows no role, no room, no page, no chance", !/\bimp[A-Z_]/.test(fur) && !/impost|\brole|secret|\bspy|firebase|localStorage|\broom\b|\bwindow\b|document\.|Math\.random|Date\.now/i.test(fur));
 check("whatever is put on, taken off or sewn on flattens it anew", ["  wear(obj", "  stepAside(", "  garment("].every(k => /this\.coat/.test(src.slice(src.indexOf(k), src.indexOf(k) + 1500))) && /this\.coat && this\.coat\.stale/.test(src));
 check("no hair over the eyes and the mouth", /uEye\.xy\) \/ uEye\.zw/.test(fur) && /keep < \.12\) discard/.test(fur));
-check("a slow device gets fewer layers, then none", /step > 2 \? 0/.test(fur));
+check("a slow device gets fewer layers, then none", /if \(gone >= 1\) return 0/.test(fur) && /Math\.max\(3, l - Math\.min\(2, e\) \* 3\)/.test(fur));
 (async () => {
   const T = await import(pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href), { Coat } = await import(pathToFileURL(path.join(root, "characters3d-fur.js")).href);
   // a ball with hair all over, in stored size (1/2.2), a ring round it like a headband, a stick in the hand

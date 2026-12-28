@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.639.0] — 2026-12-28 AEDT — Impostor no longer stands still when somebody joins, and 3D finds its own pace
+
+- **The owner:** "Animation in the impostor and what not lags on my friend's computer": a laptop whose graphics chip is part of its processor.
+  A smoothness check showed 56 pictures a second, but five stops of a quarter of a second to almost a whole one, all in Impostor.
+- **What the stops were:** each time somebody came in or left, or another place was picked, the whole 3D table was thrown away and made anew in one go.
+- **Now** the table that runs goes on until the next one is ready. The next one is made in pieces of a few milliseconds, a press is answered in between,
+  and everything is handed to the graphics chip before the first picture needs it. What was made once (a hat cut open for the ears, fur laid flat
+  under a scarf) is kept and used again. Every hat and coat is the same as before, compared point by point.
+- **Measured** on our computer, the page's own work: the longest piece as somebody joins 0.64 s before, about 0.1 to 0.15 s now; after
+  another place was picked, until the round runs, 0.49 s before, 0.09 s now; the first table of a visit 0.54 s, now about 0.27 s.
+- **3D finds its own pace** on every page, with no setting. While a scene runs, the chip is timed now and then. Only if pictures come late and the chip is the
+  reason, all scenes grow lighter by one step: thinner fur, a few dots less, a steady 30 pictures a second, then no fur and no soft background, last the
+  scene's own light version. Fur and softness fade, and a step waits for a cut. Kept on the device for two weeks. A device that keeps up sees no change.
+- **A fault mended on the way:** the fur was meant to thin out by itself on slow devices, but in Impostor's window it took 30 pictures a second on
+  purpose for a slow device, tried once, and then stayed for good.
+- **Fair:** it knows nothing but the clock, so it is the same whoever plays which part, and no time limit or rule changes.
+- **The smoothness check** (Settings) also names the graphics chip, the browser and the computer, says how long the chip needs for a picture and
+  which step it is on, and says so when the browser draws without the chip, with where to turn that on. English and Korean.
+- **For whoever changes the 3D:** say in TPGL.awake(renderer, ms) how long a picture may take; ?ease=0 to 5 in the address shows a step. A scene
+  that is made while the page is in use goes through TPGL.breather and TPGL.handOver. Pictures painted for a surface: canvasTex.
+- **Check:** tests/stops.mjs (Impostor's longest piece of work, in tests/run-all.sh), tests/check-v2-pace.js, tests/smooth-check.mjs. Revert point: the version before.
+- ⚠️ The laptop itself, and any real phone: not yet tried. Our computer has no graphics chip, so how quickly pictures come there only it can say.
+
 ## 🌏 [2.638.0] — 2026-12-28 AEDT — The site is called 13 Pages
 
 - **The owner:** "Also I was thinking if we can overall change to just “13 Pages” rather than “13 Pages Project”"

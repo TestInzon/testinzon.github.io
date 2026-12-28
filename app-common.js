@@ -44,6 +44,49 @@ function ssSet(key, value){
 window.TPGL = (function(){
   const kept = {}, marks = new WeakMap();
   let can = null, strict = null, front = null;
+  /* How much a device's chip can do is found out by the site itself, with no setting (v2.639.0; the owner's friend's laptop, 28 Dec 2026: a chip that is part of the
+     processor). While a scene runs, every sixth picture is timed on the chip itself. Pictures that come late AND keep the chip busy for more than half of their time
+     make the scenes one step lighter, for all of them and for two weeks. What costs most for what it shows goes first:
+       1 thinner fur   2 thinner still, a few dots less   3 a steady 30 pictures a second instead of an uneven 45   4 no fur, everything sharp, fewer dots
+       5 the scene's own light version (eased() says so)
+     It asks nothing but the clock, so it is the same whoever plays which part. A step is taken where the film cuts (cut()), or else after some seconds; fur and
+     softness fade. A device that keeps up is never touched. ?ease=2 in the address: that step, to look at it. tests/check-v2-pace.js */
+  const MOST = 5, DOTS = [1, 1, .88, .88, .74, .74], loads = new WeakMap(), sized = new Map();
+  let ease = 0, next = 0, nextAt = 0, watching = true;
+  try { const l = new URLSearchParams(location.search), f = l.get("ease"), s = JSON.parse(localStorage.getItem("tp_ease") || "null"); if (f !== null){ ease = Math.min(MOST, Math.max(0, +f || 0)); watching = false; } else { if (l.get("film") || l.get("3d")) watching = false; else if (s && Date.now() - s.at < 14 * 864e5 && s.n > 0) ease = Math.min(MOST, s.n | 0); } next = ease; } catch(e){}
+  function worse(){ if (next !== ease || ease >= MOST) return; next = ease + 1; nextAt = performance.now() + 5000; try { localStorage.setItem("tp_ease", JSON.stringify({ n: next, at: Date.now() })); } catch(e){} }
+  function apply(){ ease = next; nextAt = 0; sized.forEach(function(s, r){ if (!lost(r) && r.domElement.isConnected) resize(r, s); else sized.delete(r); }); }
+  function resize(r, s){
+    const c = r.domElement, px = s[2] * DOTS[ease], k = [s[0], s[1], px].join();
+    if (c.dataset.size === k && c.width === Math.floor(s[0] * px)) return;
+    c.dataset.size = k; r.setDrawingBufferSize(s[0], s[1], px);
+  }
+  /* aim: how many milliseconds a picture of this scene may take */
+  function load(r, gl, aim, now){
+    let L = loads.get(r); if (!L) loads.set(r, L = { n: 0, ms: [], gaps: [], last: 0, from: now, on: null, ext: gl.getExtension && gl.getExtension("EXT_disjoint_timer_query_webgl2") });
+    const gap = now - L.last; L.last = now; if (gap > 400 || L.ease !== ease || L.aim !== aim){ L.from = now; L.ms = []; L.gaps = []; L.ease = ease; L.aim = aim; }
+    if (L.on && L.on.q && L.on.done && gl.getQueryParameter(L.on.q, gl.QUERY_RESULT_AVAILABLE)){ if (!gl.getParameter(L.ext.GPU_DISJOINT_EXT)) told(L, gl.getQueryParameter(L.on.q, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(L.on.q); L.on = null; }
+    if (now - L.from < 1500) return;      // the first pictures fetch things
+    L.gaps.push(gap); if (L.gaps.length > 60) L.gaps.shift();
+    if (L.on || ++L.n % 6) return; const on = L.on = { q: null, done: false };
+    if (L.ext){ on.q = gl.createQuery(); gl.beginQuery(L.ext.TIME_ELAPSED_EXT, on.q); queueMicrotask(function(){ gl.endQuery(L.ext.TIME_ELAPSED_EXT); on.done = true; }); }      // the picture is drawn before anything else gets its turn
+    else queueMicrotask(function(){ const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); (function look(){ const d = performance.now() - t; if (gl.isContextLost()) return; if (d < 200 && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED){ setTimeout(look, 2); return; } gl.deleteSync(s); L.on = null; told(L, d); })(); });
+  }
+  function told(L, ms){
+    L.ms.push(ms); if (L.ms.length > 7) L.ms.shift(); L.is = L.ms.slice().sort(function(a, b){ return a - b; })[L.ms.length >> 1];
+    if (L.ms.length < 7 || L.gaps.length < 40) return; const late = L.gaps.filter(function(g){ return g > L.aim * 1.4; }).length / L.gaps.length;
+    if (late > .25 && L.is > L.aim * .55){ L.ms = []; L.gaps = []; worse(); }
+  }
+  // the pictures on its surfaces, unpacked away from the page: a promise for each
+  function unpack(maps){
+    return window.createImageBitmap ? Array.from(maps).map(function(t){
+      const pic = t.image; if (!(pic instanceof HTMLImageElement) || !pic.complete || !pic.naturalWidth || t.__open === t.version) return null; t.__open = t.version;
+      return createImageBitmap(pic, { imageOrientation: t.flipY ? "flipY" : "none", premultiplyAlpha: t.premultiplyAlpha ? "premultiply" : "none", colorSpaceConversion: "none" }).then(function(b){
+        const was = t.onUpdate; t.image = b; t.onUpdate = function(x){ t.image = pic; t.onUpdate = was; b.close(); if (was) was(x); };      // handed over: the packed picture is all that is kept
+      }).catch(function(){});
+    }) : [];
+  }
+  function mapsOf(o){ const maps = new Set(); o.traverse(function(x){ (Array.isArray(x.material) ? x.material : x.material ? [x.material] : []).forEach(function(m){ for (const k in m) if (m[k] && m[k].isTexture) maps.add(m[k]); for (const k in m.uniforms || {}){ const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) maps.add(u.value); } }); }); return maps; }
   function lost(r){ try { return r.getContext().isContextLost(); } catch(e){ return true; } }
   function probe(o){ try { const c = document.createElement("canvas"); c.width = c.height = 1; return !!(c.getContext("webgl2", o) || c.getContext("webgl", o)); } catch(e){ return false; } }
   return {
@@ -57,7 +100,7 @@ window.TPGL = (function(){
       return r;
     },
     free: function(r){
-      let mine = false; for (const kind in kept) if (kept[kind].r === r){ kept[kind].used = false; mine = true; }
+      sized.delete(r); let mine = false; for (const kind in kept) if (kept[kind].r === r){ kept[kind].used = false; mine = true; }
       try { r.setRenderTarget(null); r.setScissorTest(false); r.renderLists.dispose(); if (mine) r.domElement.remove(); } catch(e){}
     },
     // Has the chip done all it was given? The page goes on meanwhile. false = it hasn't, after ms: then nothing
@@ -74,16 +117,24 @@ window.TPGL = (function(){
     // Before every picture of a running scene (v2.451.0): has the chip done what it was given a quarter of a second
     // ago? false = leave this picture out. A chip that hangs is then given nothing more: every order it can't take
     // piles up, and once the pile is full, or a picture asks it something, the page would stand still, for good.
-    awake: function(r){
+    // aim: how long a picture of this scene may take, in ms (17, or 33 where it asks for 30 a second)
+    awake: function(r, aim){
       if (front && r !== front) return false;
+      aim = aim || 17; if (next !== ease && performance.now() > nextAt) apply();
+      const half = ease >= 3 && aim < 30; if (half){ const L = loads.get(r), t = performance.now(); if (L && t - L.last < 26) return false; aim = 33; }
       try {
         const gl = r.getContext(), m = marks.get(r); if (!gl.fenceSync || gl.isContextLost()) return true;
         if (m && gl.getSyncParameter(m.s, gl.SYNC_STATUS) !== gl.SIGNALED) return performance.now() - m.at < 250;
         if (m) gl.deleteSync(m.s);
         marks.set(r, { s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), at: performance.now() }); gl.flush();
+        if (watching) load(r, gl, aim, performance.now()); else if (half) loads.set(r, { last: performance.now() });
       } catch(e){}
       return true;
     },
+    eased: function(){ return ease; },
+    cut: function(){ if (next !== ease) apply(); },      // the film cuts to another view: the moment for a step nobody sees
+    dots: function(){ return DOTS[ease]; },      // for a scene that sets its size itself
+    took: function(r){ const L = loads.get(r); return L && L.is || 0; },      // ms the chip needs for a picture of this scene, 0: not known
     // Everything a scene needs is made ready BEFORE its first picture, on the side, so that the page doesn't stand still for it (v2.614.0): the pictures on
     // its surfaces are unpacked away from the page, the shaders put together by the chip while the page goes on, the surfaces handed over one at a
     // time. o: the scene, or something on its way into it (then to: the scene). gone: says that nobody wants it any more. Never rejects, and never waits
@@ -92,14 +143,8 @@ window.TPGL = (function(){
       const end = performance.now() + (ms || 6000); return new Promise(function(go){ (function look(){ let yes = true; try { yes = r.info.programs.every(function(p){ return !p.isReady || p.isReady(); }); } catch(e){} if (yes || performance.now() > end) go(yes); else setTimeout(look, 12); })(); });
     },
     ready: function(r, o, cam, to, ms, gone){
-      const maps = new Set(), wait = new Promise(function(go){ setTimeout(go, ms || 6000); }), breathe = function(){ return new Promise(function(go){ setTimeout(go, 0); }); };
-      o.traverse(function(x){ (Array.isArray(x.material) ? x.material : x.material ? [x.material] : []).forEach(function(m){ for (const k in m) if (m[k] && m[k].isTexture) maps.add(m[k]); for (const k in m.uniforms || {}){ const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) maps.add(u.value); } }); });
-      const open = window.createImageBitmap ? Array.from(maps).map(function(t){
-        const pic = t.image; if (!(pic instanceof HTMLImageElement) || !pic.complete || !pic.naturalWidth || t.__open === t.version) return null; t.__open = t.version;
-        return createImageBitmap(pic, { imageOrientation: t.flipY ? "flipY" : "none", premultiplyAlpha: t.premultiplyAlpha ? "premultiply" : "none", colorSpaceConversion: "none" }).then(function(b){
-          const was = t.onUpdate; t.image = b; t.onUpdate = function(x){ t.image = pic; t.onUpdate = was; b.close(); if (was) was(x); };      // handed over: the packed picture is all that is kept
-        }).catch(function(){});
-      }) : [];
+      const maps = mapsOf(o), wait = new Promise(function(go){ setTimeout(go, ms || 6000); }), breathe = function(){ return new Promise(function(go){ setTimeout(go, 0); }); };
+      const open = unpack(maps);
       const all = (async function(){
         r.compile(o, cam, to || null); const there = TPGL.built(r, ms); await Promise.all(open); if (!await there) return;
         let t0 = performance.now(); for (const p of Array.from(r.info.programs)){ p.getUniforms(); p.getAttributes(); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
@@ -107,14 +152,36 @@ window.TPGL = (function(){
       })().catch(function(e){ console.warn("3D made ready", e); });
       return Promise.race([all, wait]);
     },
+    // The same in small pieces, for a scene that is made while the page is in use (v2.639.0; the owner, 28 Dec 2026: "Animation in the impostor and what not lags
+    // on my friend's computer": five stops of a quarter to almost a whole second, each a scene made in one go).
+    // breathe(): has this piece of work held the page long enough? Then its turn, else straight on. A page out of sight has all the time.
+    breather: function(ms){ let t0 = performance.now(); return function(){ if (performance.now() - t0 < (ms || 6)) return null; return new Promise(function(go){ const c = new MessageChannel(); c.port1.onmessage = function(){ c.port1.close(); t0 = performance.now(); go(); }; if (document.hidden) c.port2.postMessage(0); else setTimeout(function(){ c.port2.postMessage(0); }, 1); }); }; },
+    // all that is known about the shaders so far, asked a few at a time: true once every one has been asked
+    asked: function(r, ms){ const t0 = performance.now(), l = r.info.programs || []; for (const p of l){ if (p.__asked) continue; if (!p.isReady()) return false; p.getUniforms(); p.getAttributes(); p.__asked = true; if (performance.now() - t0 > (ms || 5)) return false; } return true; },
+    // Shapes and pictures reach the chip with the first picture they are in: hundreds at once, and the page waits. So each part is drawn once ahead by itself,
+    // into a few dots nobody sees (T: a render target with the screen's own colours), also what only shows later. The scene is left as it was.
+    handOver: async function(r, scene, cam, T, gone){
+      const all = [], breathe = TPGL.breather(5), eye = cam.clone(), ON = 31; eye.layers.set(ON);
+      await Promise.race([Promise.all(unpack(mapsOf(scene))), new Promise(function(go){ setTimeout(go, 3000); })]); if (gone && gone()) return;
+      scene.updateMatrixWorld(true); scene.traverse(function(o){ if (o.isLight) o.layers.enable(ON); else if (o.isMesh || o.isPoints || o.isLine || o.isSprite) all.push(o); });
+      for (const o of all){
+        if (gone && gone()) break; const up = []; for (let p = o; p; p = p.parent) if (!p.visible){ up.push(p); p.visible = true; }
+        const cut = o.frustumCulled, was = r.getRenderTarget(), auto = scene.matrixWorldAutoUpdate; o.frustumCulled = false; o.layers.enable(ON); scene.matrixWorldAutoUpdate = false;
+        try { r.setRenderTarget(T); r.render(scene, eye); } finally { r.setRenderTarget(was); scene.matrixWorldAutoUpdate = auto; o.layers.disable(ON); o.frustumCulled = cut; up.forEach(function(p){ p.visible = false; }); }
+        const w = breathe(); if (w) await w;
+      }
+      scene.traverse(function(o){ if (o.isLight) o.layers.disable(ON); });
+    },
     // A window over the page draws a scene of its own (the ring of characters, avatar3d.js): whatever stands behind it
     // waits, so that the one looked at has the chip to itself. only(null): everybody again.
     only: function(r){ front = r || null; },
     // another size, only when it is another one: that waits for the chip too
     size: function(r, w, h, px){
-      const c = r.domElement, k = [w, h, px].join();
-      if (c.dataset.size === k && c.width === Math.floor(w * px)) return;
-      c.dataset.size = k; r.setDrawingBufferSize(w, h, px);
+      sized.set(r, [w, h, px]); resize(r, sized.get(r));
+    },
+    // the graphics chip, as the browser calls it; "" where it doesn't say
+    chip: function(){
+      try { let gl = null; for (const k in kept) if (!lost(kept[k].r)) gl = kept[k].r.getContext(); if (!gl) gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return ""; const i = gl.getExtension("WEBGL_debug_renderer_info"); return String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ""); } catch(e){ return ""; }
     },
     // can this device draw 3D? asked once a page; strict: with a chip of its own, not by the processor
     can: function(own){

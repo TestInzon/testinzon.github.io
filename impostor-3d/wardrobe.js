@@ -4,7 +4,7 @@
    The same clothes for everybody in the room to see: nothing here knows who the impostor is. */
 import { THREE, P, merge, S, RB, rod, TAU, HP, canvasTex, rnd, clamp } from './stage.js';
 import { lathe, xf, leaf, extrude } from './kit.js';
-import { through } from '../characters3d-own.js?v=17';
+import { opening } from '../characters3d-own.js?v=18';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */
@@ -103,7 +103,8 @@ const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 function tailor(C, fit, kit) {
   const made = [], B = C.bones, at = n => B[n].getWorldPosition(V(0, 0, 0));
   /* what grows out of the head comes through */
-  const open = (g, o) => { C.root.updateMatrixWorld(true); g.traverse(m => { if (!m.isMesh) return; const M = new THREE.Matrix4().copy(C.root.matrixWorld).invert().multiply(m.matrixWorld), q = m.geometry.clone().applyMatrix4(M), S = shellOf(m, M), r = through(C, q, { both: !!S, shell: S, hem: o.hem || m.geometry.userData.hem, to: o.to || { fin: [[0, -0.2, 0], [0, 0, -0.4]], ear: [[0, -0.3, 0], [0.25, 0, 0]] } }); if (r !== q) { if (S) lining(m, S); r.applyMatrix4(M.invert()); r.computeBoundingSphere(); m.geometry.dispose(); m.geometry = r; } else q.dispose(); }); return g; };
+  const cuts = [], open = (g, o) => { cuts.push([g, o]); return g; };      // cut once all is on (dressing), one after the other
+  const cutOne = function* (m, o) { const M = new THREE.Matrix4().copy(C.root.matrixWorld).invert().multiply(m.matrixWorld), q = m.geometry.clone().applyMatrix4(M), S = shellOf(m, M), r = yield* opening(C, q, { both: !!S, shell: S, hem: o.hem || m.geometry.userData.hem, to: o.to || { fin: [[0, -0.2, 0], [0, 0, -0.4]], ear: [[0, -0.3, 0], [0.25, 0, 0]] } }); if (r !== q) { if (S) lining(m, S); r.applyMatrix4(M.invert()); r.computeBoundingSphere(); m.geometry.dispose(); m.geometry = r; } else q.dispose(); }, cut = function* () { for (const [g, o] of cuts) { C.root.updateMatrixWorld(true); const l = []; g.traverse(m => { if (m.isMesh) l.push(m); }); for (const m of l) { yield* cutOne(m, o); yield; } } };
   /* behind an opening one sees a dark lining, never through an empty hat to the other side */
   const lining = (m, S) => { const u = m.geometry.userData, L = [], n = 20, roof = S.roof * 0.95, pts = [], wide = y => { const k = clamp((y - S.y0) / (S.y1 - S.y0) * S.nk, 0, S.nk), a = Math.floor(k), b = Math.min(S.nk, a + 1), low = c => { let r = 9; for (let i = 0; i < S.na; i++) r = Math.min(r, S.r[c * S.na + i]); return r; }; return low(a) + (low(b) - low(a)) * (k - a); }; for (let k = 0; k <= n; k++) { const y = roof * k / n; pts.push([Math.max(0.001, Math.min(wide(y), wide(y / 0.95)) * 0.89), y]); } pts.push([0.001, roof]); lathe(L, pts, dark(u.hem, 0.2)); const g = new THREE.Mesh(merge(L), m.material); g.name = 'lining'; g.position.copy(m.position); g.rotation.copy(m.rotation); g.scale.copy(m.scale); m.parent.add(g); made.push(() => g.geometry.dispose()); };
   /* a hat's outermost surface without its brim, as a table: r by direction and height */
@@ -113,7 +114,7 @@ function tailor(C, fit, kit) {
     const inv = M.clone().invert(), v = V(0, 0, 0); return { r, na, nk, y0, y1, roof, brim: q => { v.set(q[0], q[1], q[2]).applyMatrix4(inv); return Math.hypot(v.x, v.z) > u.rim * (u.most - 0.1); }, foot: q => { v.set(q[0], q[1], q[2]).applyMatrix4(inv); return v.y < 0.02 && Math.hypot(v.x, v.z) > u.rim * 0.97; }, at: (a, k) => { const w = (a % na) / na * TAU, q = r[k * na + a % na]; return V(Math.sin(w) * q, y0 + (y1 - y0) * k / nk, Math.cos(w) * q).applyMatrix4(M); } }; };
   const solid = L => { const g = merge(L), m = new THREE.Mesh(g, kit.cloth); g.userData.hem = L.hem; g.userData.rim = L.rim; g.userData.most = L.most || 1.2; g.userData.foot = L.foot; m.castShadow = m.receiveShadow = !kit.light; made.push(() => m.geometry.dispose()); return m; };
   const T = {
-    C, fit, kit, made, thick: 0, later: [], onHead: [], onNeck: [], small: [], cloths: [], need: {},
+    C, fit, kit, made, cut, thick: 0, later: [], onHead: [], onNeck: [], small: [], cloths: [], need: {},
     /* a piece fixed to a bone, at a point of the standing body; pieces are built looking along x */
     pin(bone, L, p, rot = [0, 0, 0], k = 1) { const m = solid(L), g = new THREE.Group(), q = new THREE.Group(); q.rotation.y = -HP; m.rotation.set(...rot); m.scale.setScalar(k); q.add(m); g.add(q); g.position.copy(p).sub(at(bone)); B[bone].add(g); (bone === 'head' ? T.onHead : T.small).push(g); return g; },
     neck(g) { T.small = T.small.filter(x => x !== g); T.onNeck.push(g); return g; },
@@ -317,7 +318,9 @@ function settle(C, T, place) {
   const over = mine.filter(q => !away.has(q) && q.userData.place === 'neck'); if (over.length) for (const m of T.cloths) tuck(m, over);
   return [...away];
 }
-export function dress(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; C.stepAside([]); if (on) { on(T); C.stepAside(settle(C, T, place)); C.root.updateMatrixWorld(true); for (const f of T.later) f(); } return T.made; }
+/* in steps: a hat with an opening is a piece of work of its own, and the page has its turn in between (v2.639.0) */
+export function* dressing(C, place, kit) { const fit = measure(C), T = tailor(C, fit, kit), on = WEAR[place] && WEAR[place][C.id]; C.stepAside([]); try { if (on) { on(T); yield; yield* T.cut(); C.stepAside(settle(C, T, place)); yield; C.root.updateMatrixWorld(true); for (const f of T.later) f(); } T.whole = true; } finally { if (!T.whole) T.made.forEach(f => f()); } return T.made; }
+export const dress = (C, place, kit) => { const g = dressing(C, place, kit); for (;;) { const r = g.next(); if (r.done) return r.value; } };
 /* the room that is left with something of one's own round the neck: how far a chin or a beak can come down before it would go in (a little
    always, or a head would look stiff), and, for each direction, where hands have to stay: in front of a scarf, below a ring that stands
    out all round. Measured standing up, once dressed */

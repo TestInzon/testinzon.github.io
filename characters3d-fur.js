@@ -8,18 +8,16 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 export const HAIR = { wommy: .025, koda: .029, paddy: .021, wally: .012, roo: .011 };
 const MOST = 12, SCALE = 150;
 const coats = new Set();
-let fine = false; // edges as soft as the rest, where the picture is drawn with several dots for each one
-/* a device that can't keep up gets fewer layers, then none: when the pictures come slowly, the coats go away for a moment. Only if that
-   makes it quicker are they the cause, and stay thinner; a game that draws slowly on purpose keeps them */
-let step = 0, lead = null, last = 0, sum = 0, seen = 0, off = false, was = 0, sure = false;
-const layers = () => { let n = 0; for (const c of coats) if (c.C.root.parent) n++; const l = n <= 2 ? 12 : n <= 5 ? 8 : 5; return off || step > 2 ? 0 : Math.max(3, l - step * 3); };
-function beat(coat) {
-  const t = performance.now(), d = t - last; if (coat !== lead) { if (d < 400) return; lead = coat; }
-  last = t; if (sure || d > 250) { seen = sum = 0; return; } // a start, a pause, another page
-  if (++seen <= (off ? 6 : 30)) return; sum += d; if (seen < (off ? 22 : 90)) return;
-  const mean = sum / (seen - (off ? 6 : 30)); seen = sum = 0;
-  if (off) { off = false; if (mean < was * .8) step++; else sure = true; } else if (mean > 26 && step < 3) { was = mean; off = true; }
-}
+let fine = true; // edges as soft as the rest, where the picture is drawn with several dots for each one
+/* A device that can't keep up gets fewer layers, then none, and the last ones grow shorter until they are gone. Whether it keeps up is found out in one place for
+   all 3D (TPGL.eased in app-common.js, v2.639.0). Until then the coats judged it themselves by the time between two pictures: a scene that draws
+   30 a second on purpose always looked slow, the coats went away for a moment, nothing got quicker, and from then on they stayed for good, on slow devices too. */
+const eased = () => { const T = globalThis.TPGL; return T && T.eased ? T.eased() : 0; };
+let gone = eased() >= 4 ? 1 : 0, goneAt = 0;   // 1: no fur
+const layers = () => {
+  const e = eased(), now = performance.now(), dt = Math.min(.1, (now - goneAt) / 1000); if (dt > .004) { goneAt = now; gone = e >= 4 ? Math.min(1, gone + dt * .8) : 0; }
+  if (gone >= 1) return 0; let n = 0; for (const c of coats) if (c.C.root.parent) n++; const l = n <= 2 ? 12 : n <= 5 ? 8 : 5; return e ? Math.max(3, l - Math.min(2, e) * 3) : l;
+};
 
 /* points on what a character wears, where they are while it stands at rest; things in the hands don't count */
 function points(C, list) {
@@ -41,6 +39,9 @@ function points(C, list) {
   }
   return out;
 }
+
+/* what was fitted before, by the body's shape: then by where the things on it are */
+const FITS = new WeakMap(), mark = (h, l) => { for (let i = 0; i < l.length; i++) h = Math.imul(h ^ Math.round(l[i] * 8192), 16777619); return h >>> 0; };
 
 export class Coat {
   constructor(C) {
@@ -88,30 +89,38 @@ export class Coat {
     /* as many layers as the crowd and the device allow; none where a hair would be thinner than a dot of the screen */
     const at = new THREE.Vector3(), size = new THREE.Vector2();
     k.onBeforeRender = (R, S, cam) => {
-      beat(this);
       const q = R.getContextAttributes(), f = R.getRenderTarget() ? R.getRenderTarget().samples > 0 : !!q.antialias; if (f !== m.alphaToCoverage) { fine = m.alphaToCoverage = f; if (f) m.defines.ALPHA_TO_COVERAGE = ''; else delete m.defines.ALPHA_TO_COVERAGE; m.needsUpdate = true; }
       let n = layers(); R.getDrawingBufferSize(size); const T = R.getRenderTarget(), h = T ? T.height : size.y, d = at.setFromMatrixPosition(C.root.matrixWorld).distanceTo(cam.position), px = h * cam.projectionMatrix.elements[5] * .5 / (cam.isPerspectiveCamera ? Math.max(.1, d) : 1) * C.root.matrixWorld.getMaxScaleOnAxis() / SCALE;
-      if (px < .9) n = 0; else if (px < 1.4) n = Math.min(n, 5); this.u.uFN.value = Math.max(1, n); this.u.uFL.value = HAIR[C.id] / 2.2 * Math.min(1, .12 + n * .075); // fewer layers, shorter hair: no gaps between them
+      if (px < .9) n = 0; else if (px < 1.4) n = Math.min(n, 5); this.u.uFN.value = Math.max(1, n); this.u.uFL.value = HAIR[C.id] / 2.2 * Math.min(1, .12 + n * .075) * (1 - gone); // fewer layers, shorter hair: no gaps between them
       g.instanceCount = n;
     };
     C.root.add(k); coats.add(this);
   }
-  /* flat where something lies on it: hats, bands, scarves, clothes. Worked out once, when what is worn has changed */
+  /* flat where something lies on it: hats, bands, scarves, clothes. Worked out once, when what is worn has changed, and kept: the same animal in the
+     same things comes back with every scene (v2.639.0: five coats in one picture held Impostor's page for a fifth of a second) */
   fit() {
-    this.stale = false; const C = this.C, g = C.mesh.geometry, P = g.attributes.position, K = g.attributes.cmask, H = this.hair, n = P.count, cell = .12, near = .035, far = .11, box = new Map();
-    const pts = points(C, [C.own, ...C.acc, ...this.on]), key = (x, y, z) => (x + 64) * 16384 + (y + 64) * 128 + z + 64;
-    for (let i = 0; i < pts.length; i += 3) { const k = key(Math.floor(pts[i] / cell), Math.floor(pts[i + 1] / cell), Math.floor(pts[i + 2] / cell)); let b = box.get(k); if (!b) box.set(k, b = []); b.push(i); }
-    for (let i = 0; i < n; i++) {
-      let h = K.getZ(i); if (h > 0 && this.cloth.some(c => c[i])) h = 0;
-      if (h > 0 && pts.length) {
-        const x = P.getX(i) * 2.2, y = P.getY(i) * 2.2, z = P.getZ(i) * 2.2, a = Math.floor(x / cell), b = Math.floor(y / cell), c = Math.floor(z / cell); let best = far * far;
-        for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const l = box.get(key(a + p, b + q, c + r)); if (l) for (const j of l) { const dx = pts[j] - x, dy = pts[j + 1] - y, dz = pts[j + 2] - z, s = dx * dx + dy * dy + dz * dz; if (s < best) best = s; } }
-        h *= Math.min(1, Math.max(0, (Math.sqrt(best) - near) / (far - near)));
+    this.stale = false; const C = this.C, g = C.mesh.geometry, P = g.attributes.position, K = g.attributes.cmask, H = this.hair, n = P.count, cell = .12, near = .035, far = .11, S = 4096;
+    const pts = points(C, [C.own, ...C.acc, ...this.on]); let q = mark(2166136261, pts); for (const c of this.cloth) for (let i = 0; i < n; i++) q = Math.imul(q ^ (c[i] ? i + 1 : 0), 16777619);
+    let kept = FITS.get(g); if (!kept) FITS.set(g, kept = new Map()); const key = q + '|' + pts.length + '|' + this.cloth.length; let F = kept.get(key);
+    if (!F) {
+      const box = new Map(), by = new Set(), at = (x, y, z) => ((x + 64) * S + y + 64) * S + z + 64;
+      for (let i = 0; i < pts.length; i += 3) { const k = at(Math.floor(pts[i] / cell), Math.floor(pts[i + 1] / cell), Math.floor(pts[i + 2] / cell)); let b = box.get(k); if (!b) box.set(k, b = []); b.push(i); }
+      for (const k of box.keys()) for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) by.add(k + (x * S + y) * S + z);      // every room something reaches into: most of the body is in none
+      const A = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        let h = K.getZ(i); if (!(h > 0) || this.cloth.some(c => c[i])) continue;
+        const x = P.getX(i) * 2.2, y = P.getY(i) * 2.2, z = P.getZ(i) * 2.2, k0 = at(Math.floor(x / cell), Math.floor(y / cell), Math.floor(z / cell));
+        if (by.has(k0)) {
+          let best = far * far;
+          for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const l = box.get(k0 + (p * S + q) * S + r); if (l) for (const j of l) { const dx = pts[j] - x, dy = pts[j + 1] - y, dz = pts[j + 2] - z, s = dx * dx + dy * dy + dz * dz; if (s < best) best = s; } }
+          h *= Math.min(1, Math.max(0, (Math.sqrt(best) - near) / (far - near)));
+        }
+        A[i] = Math.round(h * 255);
       }
-      H.array[i] = Math.round(h * 255);
+      const I = g.index.array, J = []; for (let i = 0; i < I.length; i += 3) if (A[I[i]] > 30 || A[I[i + 1]] > 30 || A[I[i + 2]] > 30) J.push(I[i], I[i + 1], I[i + 2]);
+      if (kept.size > 11) kept.delete(kept.keys().next().value); kept.set(key, F = { A, J: n > 65535 ? new Uint32Array(J) : new Uint16Array(J) });
     }
-    H.needsUpdate = true; const I = g.index.array, J = []; for (let i = 0; i < I.length; i += 3) if (H.array[I[i]] > 30 || H.array[I[i + 1]] > 30 || H.array[I[i + 2]] > 30) J.push(I[i], I[i + 1], I[i + 2]);
-    this.geo.setIndex(J); this.mesh.visible = J.length > 0;
+    H.array.set(F.A); H.needsUpdate = true; this.geo.setIndex(new THREE.BufferAttribute(F.J, 1)); this.mesh.visible = F.J.length > 0;
   }
-  dispose() { coats.delete(this); if (lead === this) lead = null; this.geo.dispose(); this.material.dispose(); }
+  dispose() { coats.delete(this); this.geo.dispose(); this.material.dispose(); }
 }

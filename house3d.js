@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model, COAT } from './models3d.js?v=2.638.0';
+import { model, COAT } from './models3d.js?v=2.639.0';
 import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
@@ -137,7 +137,7 @@ export async function open(canvas, o) {
     /* in the eyes of whoever lives here; the parts for it come when somebody asks */
     press() { const b = canvas.getBoundingClientRect(), e = { clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }; if (legs && legs.inside && !touch(e)) legs.to(rayAt(e.clientX, e.clientY)); },      // on whatever the dot in the middle lies
     walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.638.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.639.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)
@@ -170,7 +170,7 @@ export async function open(canvas, o) {
   const FULL = { l: 0, t: 0, r: 0, b: 0, nl: 0, nr: 0 }; let free = { ...FULL }, freeTo = FULL, framed = false, dots = 0, slow = 0, seen = 0, tired = 0, resting = false;
   const lens = () => { const w = Math.max(60, W - free.l - free.r), h = Math.max(60, H - free.t - free.b); C.aspect = w / h; if (free.l || free.t || free.r || free.b) C.setViewOffset(w, h, -free.l, -free.t, W, H); else C.clearViewOffset(); C.updateProjectionMatrix(); }, frame = () => { lens(); if (cam) aim(); };
   /* no more dots than a slow phone can paint: a full window has about three times those of the small picture it was */
-  const sharp = () => Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2, Math.sqrt((o.lite ? 1.1e6 : 4.2e6) / (W * H))) * (1 - .18 * dots);
+  const sharp = () => Math.min(window.devicePixelRatio || 1, o.lite ? 1.5 : 2, Math.sqrt((o.lite ? 1.1e6 : 4.2e6) / (W * H))) * (1 - .18 * dots) * (window.TPGL.dots ? window.TPGL.dots() : 1);
   const size = (w, h, f) => { if (!w || !h) return; const same = w === W && h === H, was = W ? narrow() : null; W = w; H = h; if (!same) { R.setPixelRatio(sharp()); R.setSize(w, h, false); } freeTo = { ...FULL, ...f }; if (!framed || !f || !same || o.calm) { free = { ...freeTo }; glide = null; } else if (Object.keys(freeTo).some(q => Math.abs(freeTo[q] - free[q]) > .5) && !(glide && Object.keys(freeTo).every(q => glide.sent[q] === freeTo[q]))) held = 0, glide = { t: 0, free: { ...free }, eye: C.position.clone(), to: seenAt.clone(), sent: { ...freeTo } }; framed = !!f; if (who && car && !spin && !sat && !act && !tour && narrow() !== was) { const from = spot(); place(); shift(from); step(0, at); } frame(); };
   let held = 0;      // a view taken over from the page before stays as it is until the page has come in
   let glide = null;      // the shop folds away or comes back: the eye follows
@@ -183,7 +183,7 @@ export async function open(canvas, o) {
     if (stale) { measure(); aim(); } const g = o.calm ? 1 : held > 0 ? 0 : Math.min(1, dt * 7); held -= dt; for (const q in fit) fit[q] += (goal[q] - fit[q]) * g;
   }
   let shown = false, glass = null; const draw = () => { if (!W || !who) return; if (legs) legs.print(R); if (glass) glass(S, C); else R.render(S, C); };
-  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite || o.slow ? 30 : 14) || resting || window.TPGL.awake && !window.TPGL.awake(R)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || t - last < (o.lite || o.slow ? 30 : 14) || resting || window.TPGL.awake && !window.TPGL.awake(R, o.lite || o.slow ? 33 : 17)) return; const gone = t - last, dt = Math.min(.05, gone / 1000 || .016); last = t; at += dt; step(dt, at); draw(); pace(gone); };
   /* measured while it runs: under 24 pictures a second for a second and a half, and it is drawn a little coarser, twice at most */
   /* Home only (o.tired): two dozen pictures that took over a tenth of a second each, on a device that has other things to do: it stands still from then on */
   const pace = ms => { if (o.tired && !act && !tour && (tired = ms > 110 ? tired + 1 : Math.max(0, tired - 2)) > 24) { tired = 0; resting = true; o.tired(); return; } if (act || dots > 1 || ms > 400) return; seen++; if (seen < 20) return; slow = slow * .95 + ms * .05; if (seen > 60 && slow > 42) { dots++; seen = slow = 0; R.setPixelRatio(sharp()); R.setSize(W, H, false); } };

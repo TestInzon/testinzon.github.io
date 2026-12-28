@@ -496,7 +496,7 @@
         localStorage.setItem(FACE_KEEP + k, v); return;
       } catch(e){}
     }
-    function pic(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = no; i.src = src; }); }
+    function pic(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ if (!i.decode) return ok(i); i.decode().then(function(){ ok(i); }, function(){ ok(i); }); }; i.onerror = no; i.src = src; }); }      // unpacked on the side too
     function parts(src){
       var m = /avatars\/([a-z]+)\.webp[^#]*#wear=([^~]*)(?:~([a-z]+))?$/.exec(src); if (!m) return null;
       var on = m[2].split("+").map(function(x){ return x.split("."); }), has = function(p){ return on.some(function(q){ return q[0] === p; }); };
@@ -507,9 +507,11 @@
       var key = src.split("#wear=").join("|").replace(/^.*\/|\.webp[^|]*/g, "");
       asked[src] = 1;
       Promise.all(parts(src).map(pic)).then(function(L){
-        var c = document.createElement("canvas"), g; c.width = c.height = 256; g = c.getContext("2d");
+        var c = document.createElement("canvas"), g; c.width = c.height = 256; g = c.getContext("2d", { willReadFrequently: true });
         L.forEach(function(i){ g.drawImage(i, 0, 0, 256, 256); });
-        var out = c.toDataURL("image/jpeg", .92); put(key, out); return out;
+        return new Promise(function(ok, no){      // packed on the side: as toDataURL it held the page, once for each face (v2.639.0)
+          c.toBlob(function(b){ if (!b) return no(); var r = new FileReader(); r.onload = function(){ put(key, r.result); ok(r.result); }; r.onerror = no; r.readAsDataURL(b); }, "image/jpeg", .92);
+        });
       }).catch(function(){ delete asked[src]; return src.split("#")[0]; }).then(function(out){      // no line just now: the usual picture
         known[src] = out; if (!asked[src]) setTimeout(function(){ delete known[src]; }, 20000);
         [0, 60, 400, 1500].forEach(function(ms){ setTimeout(function(){ swap(src, out); }, ms); });      // also those that came onto the page meanwhile

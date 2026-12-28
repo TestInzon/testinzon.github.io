@@ -33,7 +33,7 @@ export function inkMat(w = 0.011, col = '#170f22') {
 }
 export const glowMat = () => new THREE.MeshBasicMaterial({ vertexColors: true });
 export function solid(list, mat, ink, shadow = true) { const g = merge(list), m = new THREE.Mesh(g, mat); m.receiveShadow = shadow; m.castShadow = shadow; if (ink) m.add(new THREE.Mesh(g, ink)); return m; }
-export function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+export function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), w, h); /* painted by the page itself: handing it to the chip then waits for nothing */ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
 /* soft light shaft: brightest near the lamp, gone at the floor */
 export function shaft(r0, r1, h, col, a) {

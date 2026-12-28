@@ -76,7 +76,7 @@ const files = fs.readdirSync(path.join(root, "impostor-3d")).filter(f => /\.js$/
     check("asked before every picture, never only when the room sends something", /empty = out\(t\);/.test(game) && (game.match(/F\.gone\.add/g) || []).length === 1 && !/F\.gone\.clear\(\)/.test(game.replace(/function out\(t\)[^\n]*/, ""))); }
   { const b = fs.readFileSync(path.join(__dirname, "..", "impostor-3d/place-bridge.js"), "utf8"), pod = fs.readFileSync(path.join(__dirname, "..", "podium3d-impostor.js"), "utf8");
     check("the bridge: nobody leaves over the edge, no open edge on the podium (the high fence: check-v24120-places.js)", /exit: 1,/.test(b) && /\bapron\(\) \{/.test(b) && /paving = p\.apron \? p\.apron\(\) : null; if \(paving\) p\.group\.add\(paving\)/.test(pod) && /room\.exit && lv/.test(film)); }
-  check("one picture at a time: the last place is thrown away before the next is made", /if \(F\) \{ F\.dispose\(true\); F = null; \}/.test(game));
+  check("the last place runs on until the next is ready, then it is thrown away (v2.639.0; tests/stops.mjs)", /const old = F; F = N; N = null;/.test(game) && /if \(old\) setTimeout\(\(\) => \{ try \{ old\.dispose\(true\); \}/.test(game) && /if \(F && strength !== level\) \{ F\.dispose\(true\); F = null;/.test(game));
   check("leaving the room frees it all", /if \(!k\) \{ roundKey = [^}]*rest\(\); \}/.test(game));
   check("less movement when asked for: no ride, no clash, still words", /tied && !still\(\)/.test(game) && /show\(t, \{ still: still\(\)/.test(game) && /prefers-reduced-motion/.test(css));
   check("the card can be opened without waiting for the opening", /run\(scene, 0\); run\(scene, 1\); schedule\(scene, wait\)/.test(cine));

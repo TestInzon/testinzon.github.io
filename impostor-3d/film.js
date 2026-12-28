@@ -3,7 +3,7 @@
    late lands on the right one, and a slow phone only draws fewer frames.
    Nothing here knows who the impostor is until the moment "reveal" says so: tests/check compares the pixels. */
 import { THREE, clamp, lerp, ease, easeOut, back, rnd, wob, uni, toon, inkMat, glowMat, solid, canvasTex, shaft, P, merge, S, RB, rod, TAU, HP } from './stage.js';
-import { makeActor } from './actor.js';
+import { acting } from './actor.js';
 import { clearOf } from '../podium3d-kit.js?v=2';
 import { lens } from '../lens.js';
 export { cast, letGo } from './actor.js';
@@ -15,21 +15,29 @@ import { makeStand, makeNote, makeGuardian, DAWN, signs, SIDED, UP as CALL, RISE
 
 /* The chip's instructions are ready, and all it knows about them is asked now, while it answers: whatever shows only later
    (rain outside a window) would ask at its first picture, and a chip that is stuck by then would hold the whole page */
-const asked = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
+const askedAll = all => { all = all || []; if (!all.every(p => p.isReady())) return false; for (const p of all) { p.getUniforms(); p.getAttributes(); } return true; };
 export const CLUE = 3.3; // seconds a clue stays in close-up
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), WIDE = { finn: .9, wommy: .95, lumi: .98, koki: 1, koda: 1.06, paddy: 1.2, kiki: 1.2, roo: 1, wally: .95, maggie: 1.03 }, FORE = { paddy: -.38, roo: -.2, wally: -.2 }, ROOM = { roo: .72, wally: .72, paddy: .75, maggie: .68, kiki: .68, wommy: .38, lumi: .32, koda: .24, finn: .1 }, HOPS = { roo: 1, wally: 1, paddy: 2 };      // broad ones at the table, tails on the stand, the room a back, a shell or a tail needs before the Guardian's cloak, and who hops off the stand: a long tail would be dragged through its edge (1: it goes up in the air, 2: flat and stiff)
 
 /* a page opened before v2.424.0 has no TPGL yet: it does without */
 const GL = { size(r, w, h, px) { if (globalThis.TPGL) return globalThis.TPGL.size(r, w, h, px); r.setPixelRatio(px); r.setSize(w, h, false); }, free(r) { if (globalThis.TPGL) globalThis.TPGL.free(r); else r.dispose(); } };
 export const rendererFor = (canvas, keep) => new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!keep });
-export function makeFilm(canvas, opt) {
+/* A film is made in pieces, so that whoever waits for it can give the page its turn in between (v2.639.0). makeFilm: all of it at once;
+   filmed: piece by piece, with rest() asked after each: null, or something to wait for. gone(): nobody wants it any more, then what is there goes away again. */
+export function makeFilm(canvas, opt) { const g = making(canvas, opt); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+export async function filmed(canvas, opt, rest, gone = () => false) {
+  const bin = {}, g = making(canvas, opt, bin); try { for (;;) { const r = g.next(); if (r.done) { bin.done = 1; return r.value; } const w = rest(); if (w) await w; if (gone()) return null; } }
+  finally { if (!bin.done) { g.return(); if (bin.glass) bin.glass.dispose(); const done = (bin.actors || []).length; for (const a of bin.actors || []) a.dispose(); (opt.people || []).slice(done).forEach(c => c.dispose()); if (bin.scene) wipe(bin.scene); } }
+}
+const wipe = scene => scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
+function* making(canvas, opt, bin = {}) {
   // opt: cast [character numbers], people [the loaded characters, from cast()], place, font, pics { front, wolf }, light, marks. Who the impostor is, it is told only at the reveal.
   const N = opt.cast.length, light = opt.light || false;
   const renderer = opt.renderer || rendererFor(canvas, opt.keep);
   renderer.shadowMap.enabled = !light; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 140);
+  const scene = bin.scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 140);
   const kit = { mat: toon({ rim: 1 }), set: toon({}), ink: light ? null : inkMat(), glow: glowMat(), win: glowMat(), light, cloth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) };
-  const texL = new THREE.TextureLoader(); const pic = u => { const t = texL.load(u, () => { t.ok = 1; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const texL = new THREE.TextureLoader(), coming = []; const pic = u => { let go = 0; coming.push(new Promise(f => { go = f; })); const t = texL.load(u, () => { t.ok = 1; go(); }, undefined, () => go()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const front = pic(opt.pics.front), wolf = pic(opt.pics.wolf);
   const cardG = new THREE.PlaneGeometry(0.46, 0.616), edgeG = RB(0.5, 0.656, 0.02, 0.01); edgeG.deleteAttribute('uv'); const edgeL = []; P(edgeL, edgeG, '#fffaf0'); const edgeM = merge(edgeL);
   const plain = canvasTex(128, 170, (c, w, h) => { c.fillStyle = '#e9edf8'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9d3ea'; c.beginPath(); c.roundRect(12, 12, w - 24, h - 24, 12); c.fill(); });
@@ -41,18 +49,18 @@ export function makeFilm(canvas, opt) {
   const wide = opt.cast.map((_, i) => WIDE[(opt.people && opt.people[i] || 0).id] || 1), way = [0]; for (let i = 1; i < N; i++) way.push(way[i - 1] + (wide[i - 1] + wide[i]) / 2);
   const seat = i => { const a = -HP + (N > 1 ? (way[i] / way[N - 1] - 0.5) * spread : 0); return { a, x: Math.cos(a) * Rs, z: Math.sin(a) * Rs, ry: Math.PI - a }; };
   const seats = opt.cast.map((_, i) => seat(i)), top = 0.22;
-  const room = PLACES[opt.place](kit); scene.add(room.group);
+  yield; const room = PLACES[opt.place](kit); scene.add(room.group); yield;
   const table = makeTable(kit, Rt, opt.place); scene.add(table); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
-  const A = opt.cast.map((c, i) => { const a = makeActor(c, opt.place, kit, opt.people[i]); a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; return a; });
+  yield; const A = bin.actors = []; for (let i = 0; i < opt.cast.length; i++) { const a = yield* acting(opt.cast[i], opt.place, kit, opt.people[i]); A.push(a); yield; a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; if (a.C.coat && a.C.coat.stale) { a.C.coat.fit(); yield; } }
   const sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; scene.add(own.stools(kit, sat)); // a stool stands where its sitter needs it
   const spots = shades(sat.map(([x, z]) => ({ k: 1.35, g: { visible: true, position: V(x, room.floor, z) } }))); spots.tick(); scene.add(spots.mesh); // and a soft shade where it meets the floor, on every device
   /* where everybody is just now: at their place, or at the stand in front of the table (stand.js). Every look, camera and card goes by this, never by the chair */
   const at = seats.map(s => ({ ...s, y: 0, on: 0 })), Zs = Rs + 1.5, stand = makeStand(kit, opt.place, Zs, room.floor), note = makeNote(kit), sign = signs(), guard = makeGuardian(kit); scene.add(stand, note, guard);
-  const paddles = A.map(a => { const g = sign(kit); a.body.add(g); return g; });
+  yield; const paddles = A.map(a => { const g = sign(kit); a.body.add(g); return g; });
   // slips of paper with the clues, pencils
   const slips = A.map(a => { const g = new THREE.Group(), e = []; P(e, RB(0.74, 0.44, 0.012, 0.005), '#fff8e6'); g.add(solid(e, kit.set, kit.ink)); a.body.add(g); const pe = []; rod(pe, [0, 0, 0], [0, 0.42, 0], 0.028, '#f2b632', 0.028, 6); rod(pe, [0, 0, 0], [0, -0.08, 0], 0.028, '#f3dcb8', 0.004, 6); P(pe, S(0.03, 8, 6), '#e8657a', [0, 0.43, 0]); const p = solid(pe, kit.set, kit.ink); a.body.add(p); return { g, p, line: null }; });
   const writeSlip = c => { const S0 = slips[c.seat]; if (!S0 || !c.text || S0.text === c.text) return; if (S0.line) { S0.line.material.map.dispose(); S0.line.material.dispose(); S0.line.geometry.dispose(); S0.g.remove(S0.line); } S0.text = c.text; const tx = canvasTex(296, 176, (x, w, h) => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#9db4dd'; for (let k = 1; k < 5; k++) x.fillRect(10, k * 36, w - 20, 2); x.fillStyle = '#2a2140'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 62; do { x.font = `${f}px ${opt.font}`; f -= 2; } while (x.measureText(c.text).width > w - 30); x.fillText(c.text, w / 2, h / 2 + 4); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.416), new THREE.MeshBasicMaterial({ map: tx, color: '#efe6d8' })); m.position.z = 0.009; slips[c.seat].g.add(m); slips[c.seat].line = m; };
-  // red string: who voted for whom
+  yield; // red string: who voted for whom
   const strG = new THREE.CylinderGeometry(0.034, 0.034, 1, 8); strG.translate(0, 0.5, 0); const strM = new THREE.MeshBasicMaterial({ color: '#ff3b46' }); const pinL = []; P(pinL, S(0.075, 12, 8), '#ff3b46'); const pinG = merge(pinL);
   const strings = A.map(() => { const m = new THREE.Mesh(strG, strM); const h = new THREE.Mesh(pinG, kit.set); scene.add(m, h); return { m, h }; });
   // the wolf's shadow, seen only after the reveal
@@ -63,7 +71,7 @@ export function makeFilm(canvas, opt) {
   const mute = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.8), new THREE.MeshBasicMaterial({ map: canvasTex(256, 216, (c) => { c.lineJoin = c.lineCap = 'round'; c.fillStyle = '#fffdf6'; c.strokeStyle = '#170f22'; c.lineWidth = 12; c.beginPath(); c.roundRect(16, 14, 224, 140, 46); c.fill(); c.stroke(); c.beginPath(); c.moveTo(98, 150); c.lineTo(112, 200); c.lineTo(150, 150); c.fill(); c.stroke(); c.fillStyle = '#fffdf6'; c.fillRect(100, 138, 48, 14); c.fillStyle = '#170f22'; for (const x of [80, 128, 176]) { c.beginPath(); c.arc(x, 84, 12, 0, TAU); c.fill(); } c.strokeStyle = '#e2322f'; c.lineWidth = 20; c.beginPath(); c.moveTo(62, 128); c.lineTo(194, 40); c.stroke(); }), transparent: true, depthWrite: false, fog: false })); mute.visible = false; mute.renderOrder = 4; scene.add(mute);
   // confetti for the ending
   const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.11, 0.17), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 130), o3 = new THREE.Object3D(), cc = new THREE.Color(); for (let i = 0; i < 130; i++) conf.setColorAt(i, cc.set(['#ffd23e', '#ff5f8f', '#4fb8ff', '#7ddf7a', '#ffffff', '#b98aff'][i % 6])); conf.frustumCulled = false; scene.add(conf);
-  // light: the lamp above the table is the same in every place
+  yield; // light: the lamp above the table is the same in every place
   const Lt = room.light, hemi = new THREE.HemisphereLight(Lt.sky, Lt.ground, Lt.amb); scene.add(hemi);
   const key = new THREE.SpotLight(Lt.key, Lt.keyK, 26, 1.05, 0.55, 1.5); key.position.set(0, 5.2, 0.4); key.target.position.set(0, 0, 0); key.castShadow = !light; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.camera.near = 1.9; key.shadow.camera.far = 14; scene.add(key, key.target);
   const face = new THREE.PointLight(Lt.key, 1.9, 7, 1.2); face.position.set(0, 1.15, 0.2); scene.add(face); // bounce from the table, so faces under the lamp stay readable
@@ -436,7 +444,7 @@ export function makeFilm(canvas, opt) {
 
   /* a lens that sees the faces sharp and lets the room behind them grow soft, as in a film (13pages/depth-check.md). It goes by the kind of shot alone, never by who somebody is,
      and everything stays sharp while people write, talk or choose, and in the wide views, where the haze makes the depth. Whatever has to be read lies before the faces, so it is always sharp */
-  const glass = light ? null : lens(renderer), PLAIN = { write: 1, choose: 1, debate: 1, count: 1 };
+  const glass = bin.glass = light ? null : lens(renderer), PLAIN = { write: 1, choose: 1, debate: 1, count: 1 };
   const focus = (m, s, br, d) => br || PLAIN[m.k] || s.id && /^(write|debate|choose)/.test(s.id) ? null : s.w < 3.4 && s.h < 3 ? { from: 0.2, to: d + 0.9, open: 0.15 } : { from: 0.2, to: d + Rs + 1.6, open: 0.20 };
   F.lens = glass;
 
@@ -533,11 +541,15 @@ export function makeFilm(canvas, opt) {
   };
   /* its instructions for the chip, asked for without waiting: isReady() never holds the page, a first picture does */
   F.compile = () => renderer.compile(scene, cam);
-  F.compiled = () => asked(renderer.info.programs);
+  let lensed = !glass;   // the lens comes last: getting it ready asks the chip something, and that waits for all that was given to it before
+  F.compiled = () => { if (!(globalThis.TPGL && globalThis.TPGL.asked ? globalThis.TPGL.asked(renderer) : askedAll(renderer.info.programs))) return false; if (lensed) return true; lensed = true; glass.ready(); return false; };
+  /* the same as compile, a part at a time; then every shape and picture handed to the chip, one by one, before the first picture needs them all at once */
+  F.compileAsWeGo = async (rest, gone) => { for (const o of scene.children.slice()) { if (gone()) return; let lamp = false; o.traverse(x => { lamp = lamp || x.isLight; }); if (lamp) continue; /* a light would count twice */ renderer.compile(o, cam, scene); const w = rest(); if (w) await w; } renderer.compile(scene, cam); };
+  F.handOver = async gone => { await Promise.race([Promise.all(coming), new Promise(go => setTimeout(go, 2500))]); if (gone()) return; const T = new THREE.WebGLRenderTarget(4, 4, { samples: 4, colorSpace: THREE.SRGBColorSpace }); T.isXRRenderTarget = true; T.texture.internalFormat = 'RGBA8'; try { await globalThis.TPGL.handOver(renderer, scene, cam, T, gone); } finally { T.dispose(); } };
   F.warm = () => { if (glass) glass.draw(scene, cam, { from: 0.2, to: 4, open: 0.15 }); }; // the lens asks the chip for its few instructions now, while it answers
   F.dispose = keep => { if (glass) glass.dispose();
     for (const a of A) a.dispose();
-    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { for (const k of ['map', 'gradientMap']) if (m[k]) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
+    wipe(scene);
     if (key.shadow.map) key.shadow.map.dispose(); if (!keep) { GL.free(renderer); }
   };
   F.verdictAt = j => { const m = marks.filter(x => x.k === 'verdict').pop(); return m ? turnAt(m, j) : 0; };

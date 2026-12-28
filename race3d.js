@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.638.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.638.0';
-import { fit, model } from './models3d.js?v=2.638.0';
-import { makeRoad, bump } from './race-road.js?v=2.638.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.638.0';
-import { AIR, airOf } from './race-air.js?v=2.638.0';
+import { loadCharacter } from './characters3d.js?v=2.639.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.639.0';
+import { fit, model } from './models3d.js?v=2.639.0';
+import { makeRoad, bump } from './race-road.js?v=2.639.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.639.0';
+import { AIR, airOf } from './race-air.js?v=2.639.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1266,7 +1266,7 @@ function drawStrip(now) {
 function resize() {
   if (!renderer || grid) return;
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-  renderer.setDrawingBufferSize(w, h, pixelRatio);   // one step: each change of size waits for what is still being drawn
+  renderer.setDrawingBufferSize(w, h, pixelRatio * (window.TPGL.dots ? window.TPGL.dots() : 1));   // one step: each change of size waits for what is still being drawn
   pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   fitCamera();
 }
@@ -1520,7 +1520,7 @@ function loop(now) {
   for (const c of byId.values()) c.update(dt, t);
   road.tick(CALM ? 1 : clock(), mood()); updateSmoke(dt); updateMarks(dt); fitCamera(dt); drawStrip(now); engineSounds(dt, [...byId.values()]);
   if (awake()) { renderer.render(scene, camera); frames++; } fpsT += dt;
-  if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
+  if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < (window.TPGL.eased && window.TPGL.eased() >= 3 ? 24 : 45) ? slow + 1 : 0;   // a steady 30 on purpose is no fault (TPGL)
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
     if (crawl >= 2 && pixelRatio <= 1 && !plain && !ALWAYS && [...byId.values()].some(c => c.ghost)) { plain = true; slow = crawl = 0; if (shellNow && shellNow._args) rrgRacePaint(...shellNow._args); return; }   // the first to go is the one who isn't there
     if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
