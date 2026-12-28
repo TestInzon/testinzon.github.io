@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.713.0] — 2026-12-29 AEDT — A helper comes along in the village
+
+- **Asked by:** the owner, Dec 28: a helper bot in the world, "you can summon them and make them disappear at once as well. But it must be clear that they're a bot so that people don't think people are just disappearing", "let's not make it point out objectives", "it sees aesthetic things".
+- **Helper, in the row at the bottom (H on a keyboard):** the first press asks who shall come along, one of the ten; after that one press calls it and one sends it off. It comes and goes in a puff of sparkles with the robot in the middle, waves, and carries the robot beside its name ("Grace's helper", "Grace님의 도우미") and on the panes of a small lantern, which glows at night.
+- **On the way:** it walks beside its player a little behind, takes the same steps through gates and over bridges, never stands in a doorway, stands aside when somebody walks at it, and comes after in a puff when it was left far behind. It waves back, dances along, cheers and stands in the photo.
+- **It speaks seldom, and only of what is beautiful and really in the picture:** 7 lines for each of the ten in their own way of talking, English and Korean; never the same twice in a visit, never of anything to do, find or win; silent near other people. One switch on its card turns it off.
+- **Touch it:** high five, photo for two, talk on or off, another one, send off. The camera shows both.
+- **It is no player:** no shells, no verses, none of the 100 places; it walks on its player's own device.
+- **Until the new line is in Firebase** only its own player sees it. With it, others see it too; it says no more than which of the ten it is.
+- **Mended on the way, for everybody in the village and in a friend's garage:** whoever walked for a while drifted up to 60 cm off their own feet and shadow; names lay on hats, ears and each other, and stayed in the air when somebody had left.
+- **For the code:** helper.js (TPHelper, `ON` is the one switch), helper-core.js, helper-words.js, helper3d.js; `world/p/S/h`; tests/check-v2-helper.js, tests/clip-helper.mjs.
+- **Status:** On Test, not on Live. Firebase change needed for others to see it, NOT made: it waits for the owner's yes. Riding along in vehicles comes with the vehicles. Real phones not tried.
 ## 🐨 [2.712.0] — 2026-12-29 AEDT — Koda's stickers show the new head, and the leaf crown lies close at the back
 
 - **Follows:** v2.710.0 (Koda's rounder head).

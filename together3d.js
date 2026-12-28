@@ -24,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.712.0';
-import './house-show3d.js?v=2.712.0';
-import { MOVES, span } from './together-moves.js?v=2.712.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.713.0';
+import './house-show3d.js?v=2.713.0';
+import { MOVES, span } from './together-moves.js?v=2.713.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -35,6 +35,12 @@ export const CROWN = { lumi: .92, wally: .74, roo: .38, sunny: .64, koki: .64 };
 const LATE = 160;      // others are shown this much later than they say, so that a line is mostly there before its first step (ms)
 const SPOT = (() => { let t = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(40,34,40,.42)'); g.addColorStop(.5, 'rgba(40,34,40,.24)'); g.addColorStop(1, 'rgba(40,34,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return t = new THREE.CanvasTexture(c); }; })();
 
+/* how high somebody reaches above their feet, with whatever stands on the head: a hat, a flower, a crown (measured once, in the first picture they stand in) */
+const TOPS = new WeakMap(); export function topOf(w) {
+  if (TOPS.has(w)) return TOPS.get(w); let top = ((EYES[w.id] || 1.4) + (CROWN[w.id] || .62)) * SIZE; const m = new THREE.Matrix4(), q = new THREE.Vector3(); w.root.updateWorldMatrix(true, true); const inv = new THREE.Matrix4().copy(w.root.matrixWorld).invert(), k = w.root.scale.x || 1;
+  w.root.traverse(n => { if (!n.isMesh || n.isSkinnedMesh || !n.visible || !n.geometry.attributes.position) return; const P = n.geometry.attributes.position, step = Math.max(1, Math.floor(P.count / 400)); m.multiplyMatrices(inv, n.matrixWorld); for (let i = 0; i < P.count; i += step) { q.fromBufferAttribute(P, i).applyMatrix4(m); if (q.y * k > top) top = q.y * k; } });
+  top = Math.min(top, 3); TOPS.set(w, top); return top;
+}
 export function company(o) {
   const W = window.TPWay, { S, C } = o, P = new Map(), W3 = o.ways || ways(o.floor), M = o.floor; let me = null, seen = 0, real = 0, wasT = 0, dead = false, shot = null, stick = null, sentAt = 0;
   const now = () => o.clock(), open = q => o.round || q == null ? q : clamp(turnTo(0, q), -OPEN, OPEN);
@@ -125,7 +131,7 @@ export function company(o) {
     /* the picture itself: what the camera sees now, as large as it is drawn */
     awake() { if (real > .12) return true; for (const p of P.values()) if (p && p.what === 'pose' && p.act && !p.act.shut) { const u = p.w.material.userData.u; if (u && u.uLidL.value.x > .05) return false; } return true; },
     snap(ids) { if (!o.R) return null; settle(ids || shot || []); if (o.draw) o.draw(); else o.R.render(S, C); const s = o.R.domElement, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; },
-    heads(w, h, f = { l: 0, t: 0 }) { const L = []; for (const p of P.values()) if (p) { v.set(p.x, p.y + p.tall + (CROWN[p.w.id] || .62) + (p.act && p.act.high ? p.act.high : 0), p.z).project(C); L.push({ id: p.id, x: f.l + (v.x + 1) / 2 * w, y: f.t + (1 - v.y) / 2 * h, away: v.z > 1, far: C.position.distanceTo(p.w.root.position) }); } return L.sort((a, b) => b.far - a.far); },
+    heads(w, h, f = { l: 0, t: 0 }) { const L = []; for (const p of P.values()) if (p) { v.set(p.x, p.y + topOf(p.w) + (p.act && p.act.high ? p.act.high : 0), p.z).project(C); L.push({ id: p.id, x: f.l + (v.x + 1) / 2 * w, y: f.t + (1 - v.y) / 2 * h, away: v.z > 1, far: C.position.distanceTo(p.w.root.position) }); } return L.sort((a, b) => b.far - a.far); },
     step(dt) { if (dead) return; const t = now(); real = clamp((t - wasT) / 1000, dt, .6); wasT = t; seen++; for (const p of P.values()) if (p) p.step(dt, t); camera(real); },
     end() { dead = true; for (const p of P.values()) if (p) p.out(); P.clear(); me = null; }
   };

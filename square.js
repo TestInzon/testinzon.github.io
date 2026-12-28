@@ -20,7 +20,7 @@ var W = {
   pick: ["What would you like to do?", "무엇을 해 볼까요?"], pickP: ["Every house in the village is one of our activities.", "마을의 집마다 활동이 하나씩 있어요."], go: ["Go in", "들어가기"], walk: ["Walk there", "걸어서 가기"],
   ride: ["The workshop", "탈것 가게"], rideP: ["Cars, motorbikes and everything that rolls or flies.", "자동차, 오토바이, 구르고 나는 모든 것."], wear: ["The clothes stall", "옷 가게"], wearP: ["Hats, scarves and more for your character.", "내 캐릭터의 모자, 목도리와 여러 가지."], home: ["The home stall", "살림 가게"], homeP: ["Things that make your garage a home.", "차고를 집처럼 꾸며 줄 물건들."], see: ["See what there is", "구경하기"],
   save: ["Save", "저장하기"], share: ["Share", "공유하기"], again: ["Once more", "한 번 더 찍기"], photoOf: ["Your photo", "내 사진"], photoAt: ["In the village", "마을에서"],
-  flat: ["This device shows the village as a picture. The houses are open all the same.", "이 기기에서는 마을을 그림으로 보여 줘요. 집들은 그대로 열려 있어요."], noway: ["There's no way to walk there", "거기로 가는 길이 없어요"],
+  flat: ["This device shows the village as a picture. The houses are open all the same.", "이 기기에서는 마을을 그림으로 보여 줘요. 집들은 그대로 열려 있어요."], noway: ["There's no way to walk there", "거기로 가는 길이 없어요"], noroom: ["There's too little room here. Take a few steps and try again.", "여기는 자리가 좁아요. 조금 걸어가서 다시 해 보세요."],
   here: ["{n} here", "{n}명 있어요"], five: ["High five", "하이파이브"], hello: ["Say hello", "인사하기"], add: ["Add as a friend", "친구 추가"], asked: ["Friend request sent", "친구 요청을 보냈어요"], isFriend: ["Your friend", "내 친구"], met: ["Walking through the village", "마을을 거닐고 있어요"], block: ["Block", "차단하기"], blockAsk: ["Block {name}? You won't see each other any more, and {name} isn't told.", "{name}님을 차단할까요? 서로 보이지 않게 되고, {name}님에게는 알리지 않아요."], blockYes: ["Block", "차단하기"], no: ["Not now", "나중에"],
   fiveAsk: ["{name} wants a high five!", "{name}님이 하이파이브하재요!"], fiveGo: ["High five!", "하이파이브!"], fiveSent: ["Waiting for {name}'s hand…", "{name}님의 손을 기다리는 중…"],
   alone: ["Create an account to meet the others here", "계정을 만들면 여기서 다른 사람들을 만날 수 있어요"], full: ["The village is full just now, so you walk on your own.", "지금은 마을이 꽉 차서 혼자 거닐어요."], tab: ["You're in the village on another page", "다른 페이지에서 마을에 있어요"], lost: ["The line is gone. Connecting again…", "연결이 끊어졌어요. 다시 연결하는 중…"],
@@ -59,10 +59,24 @@ async function enter(){
     var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
     V = await M.village({ box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net) S.net.way(m); }, steps: steps, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
     var k = kept(), at = k && V.map.free(k.x, k.z) ? [k.x, k.z, k.q] : arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
-    meet(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask, .vl-line.on")); } }).start(); V.more(); hint(); music();
+    meet(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask, .vl-line.on")); } }).start(); V.more(); hint(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
     setInterval(function(){ if (V && !document.hidden) V.day(day()); }, 60000);
   } catch(e){ console.warn("village", e); if (V){ V.end(); V = null; } laid(); }
 }
+/* ── the helper ── (helper.js: who it is, helper3d.js: how one sees it) fetched the first time somebody has one */
+var aiding = null; function aide(){
+  if (!root.TPHelper || !TPHelper.ON || !V) return Promise.resolve(null); return aiding || (aiding = import("./helper3d.js" + VER).then(function(M){
+    var g = V.ground, H = M.helpers({ G: V.G, S: V.S, C: g.flat, view: V.cam, map: V.map, near: g.near, passes: g.passes, tall: g.tall, eye: g.eye, aim: g.aim, put: g.put, show: g.show, doors: V.doors.concat(V.shops).map(function(d){ return d.front; }), place: "village", been: function(p){ return p === "village"; },
+      day: function(){ return V.time; }, clock: function(){ return RRG.serverNow(); }, lang: RRG.langPref, calm: calm(), lite: V.light, shot: function(){ return V.look.shot ? V.look : null; }, busy: function(){ return !!(open_ || dozing || document.hidden || says[ME]); },
+      words: function(id, t, ms){ speak(id, t, ms); }, sound: function(k){ play(k === "come" ? "helperCome" : "helperGo"); } });
+    V.aid = H; TPHelper.join(H, { me: function(){ return me; }, told: function(a){ if (S.net) S.net.dress({ h: a || null }); S.h = a; }, paint: function(){ dock(); if (open_.indexOf("hp:") === 0 && !TPHelper.here() && open_ !== "hp:pick") overDraw(""); }, line: line });
+    Object.keys(S.people).forEach(function(id){ theirs(id); }); return H;
+  }).catch(function(e){ aiding = null; console.warn("helper", e); line(w("noway")); return null; }));
+}
+function theirs(id){ var p = S.people[id], h = p && p.h || ""; if (!h && !aiding) return; aide().then(function(H){ if (!H) return; p = S.people[id]; h = p && p.h || ""; if (H.avatar(id) !== h){ if (h) H.call(id, h); else H.send(id); } }); }
+/* where my helper stands, for a picture of the two */ function pair(){ var h = V && V.aid && V.aid.all.get("me"); return h && h.p && !h.seat ? [h.p.x, h.p.z] : null; }
+function hp(a){ if (a === "five" || a === "photo"){ overDraw(""); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"); if (!h) return; if (!h.high(function(){ play("clap"); })) return line(w("noroom")); var K = V.look, k = K.to.k, on = setInterval(function(){ if (V && (h.meeting || V.G.doing(ME) === "five")) return; clearInterval(on); if (!V || K.shot) return; K.mid = null; K.to.k = k; }, 400); K.mid = pair; K.to.k = Math.max(k, .85); }); }
+  aide().then(function(H){ if (!H) return; var r = TPHelper.press(a); if (r === "") overDraw(""); else if (r) overDraw("hp:" + r); play("tap"); }); }
 /* not everybody on one stone: somewhere on the south side, turned to the fountain */
 function arrive(){ for (var i = 0; i < 20; i++){ var a = (Math.random() - .5) * 2.2, r = 9.5 + Math.random() * 5, x = Math.sin(a) * r, z = Math.cos(a) * r; if (V.map.free(x, z)) return [x, z, Math.atan2(-x, -z)]; } return [0, 12, Math.PI]; }
 function laid(){ flat = true; document.body.classList.add("is-flat"); $("sqFlat").classList.remove("hidden"); paint(); }
@@ -73,9 +87,9 @@ var stepAt = 0; function steps(mine){ var n = performance.now(); if (n - stepAt 
 /* ── the others ── (square-net.js); without an account, or before the rules for it are in force, one walks about alone */
 function meet(){
   if (S.net || !V || !RRG.user || !root.TPSquareNet) return; var names = blockedNames();
-  S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null }, blocked: names, may: function(n){ return S.WHO !== "friends" || friend(n); }, on: {
-    in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (S.people[id] && ways[id]) V.G.told(id, ways[id]); }).catch(function(){}); },
-    out: function(id){ delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); },
+  S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null, h: S.h || null }, blocked: names, may: function(n){ return S.WHO !== "friends" || friend(n); }, on: {
+    in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (S.people[id] && ways[id]) V.G.told(id, ways[id]); theirs(id); }).catch(function(){}); },
+    out: function(id){ if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
     way: function(id, m){ ways[id] = m; V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ var p = V.G.me; if (p) S.net.here(p.x, p.z); },
     alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000); }, end: function(why){ S.net = null; gather(); if (why === "tab") line(w("tab"), 6000); } } });
   if (!S.unwatch && root.TPOpen) S.unwatch = TPOpen.watch(RRG._db, blockedNames, atDoors);
@@ -97,7 +111,7 @@ function atDoors(list){
   if (/^(at:|play)/.test(open_)) overDraw(open_);
 }
 function hail(g){ var id = "w:" + g + ":0"; if (V && waiting[id]) V.G.do(id, "wave", RRG.serverNow() + 200); }
-function gather(){ Object.keys(S.people).forEach(function(id){ delete S.people[id]; if (V) V.G.leave(id); }); ways = {}; crowd = 1; paint(); }
+function gather(){ Object.keys(S.people).forEach(function(id){ if (V && V.aid) V.aid.send(id); delete S.people[id]; if (V) V.G.leave(id); }); ways = {}; crowd = 1; paint(); }
 function friend(n){ var F = RRG.friendInfo || {}; return Object.keys(RRG.friends || {}).some(function(u){ return (F[u] || RRG.friends[u] || {}).name === n; }); }
 function acted(id, what, at, x){
   var p = S.people[id], mine = S.net && S.net.id, to = x === mine ? ME : x; if (!p) return;
@@ -125,7 +139,7 @@ function paint(){
   put($("sqTop"), btn("leave", "signout", w("leave"), "vl-pill vl-out", ' data-fades') + '<p class="vl-pill vl-who" data-fades><span>' + esc(w("title")) + "</span>" + (crowd > 1 ? '<b aria-label="' + esc(w("here", { n: crowd })) + '">' + RRG.ic("users") + crowd + "</b>" : "") + "</p>" + (RRG.ready && !RRG.user ? btn("join", "userplus", w("alone"), "vl-pill sq-join", ' data-fades') : "") + (flat ? "" : btn("view", "eye", rrgT("look.view"), "vl-pill sq-eye", ' data-fades'))); dock(); overDraw(open_);
   if (flat) put($("sqFlat"), '<img src="assets/square/village-square.webp" alt="" width="1600" height="900"><p>' + esc(w("flat")) + '</p><div class="vl-games">' + HOUSES.map(function(g){ return '<a href="' + RRG.GAME_CARDS[g].url + '"><img src="' + RRG.gameCover(RRG.GAME_CARDS[g]) + '" alt="" width="640" height="360"><span>' + esc(game(g)) + "</span></a>"; }).join("") + "</div>");
 }
-function dock(){ var on = V && V.G.doing(ME) === "dance"; put($("sqDock"), btn("wave", "hand", w("wave")) + btn("dance", on ? "stop" : "music", w(on ? "stop" : "dance"), on ? "on" : "") + btn("say", "chat", w("say")) + btn("photo", "picture", w("photo")) + btn("play", "gamepad", w("play"), "vl-play")); }
+function dock(){ var hb = root.TPHelper && !flat ? TPHelper.button() : null, on = V && V.G.doing(ME) === "dance"; put($("sqDock"), btn("wave", "hand", w("wave")) + btn("dance", on ? "stop" : "music", w(on ? "stop" : "dance"), on ? "on" : "") + btn("say", "chat", w("say")) + (hb ? '<button type="button" data-hp="go" class="' + (hb.on ? "on" : "") + '" aria-label="' + esc(hb.full) + '">' + RRG.ic("bot") + "<span>" + esc(hb.words) + "</span></button>" : "") + btn("photo", "picture", w("photo")) + btn("play", "gamepad", w("play"), "vl-play")); }
 function line(words, ms){ var e = $("sqLine"); clearTimeout(lineT); e.textContent = words; e.classList.toggle("on", !!words); lineT = setTimeout(function(){ e.classList.remove("on"); }, ms || 3000); }
 function overDraw(what){
   open_ = what; var h = "", x = btn("shut", "x", "", "vl-shut", ' aria-label="' + esc(w("close")) + '"');
@@ -137,6 +151,7 @@ function overDraw(what){
   if (what.indexOf("who:") === 0){ var q = S.people[what.slice(4)]; if (!q) return overDraw(""); var fr = friend(q.name);
     h = '<div class="vl-card" role="dialog" aria-label="' + esc(q.name) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML(q) + "</span><div><h2>" + esc(q.name) + "</h2><p>" + esc(w(fr ? "isFriend" : "met")) + '</p></div></div><div class="vl-two">' + btn("five", "hand", w("five")) + btn("hello", "chat", w("hello")) + "</div>" + (fr ? "" : asked[q.name] ? '<p class="sq-asked">' + RRG.ic("check") + esc(asked[q.name]) + "</p>" : btn("add", "userplus", w("add"), "primary wide")) + btn("block", "", w("block"), "vl-quiet") + "</div>"; }
   if (what.indexOf("block:") === 0){ var z = S.people[what.slice(6)]; if (!z) return overDraw(""); h = '<div class="vl-card" role="alertdialog"><p class="sq-ask">' + esc(w("blockAsk", { name: z.name })) + '</p><div class="vl-two">' + btn("shut", "", w("no")) + btn("blockYes", "", w("blockYes"), "danger") + "</div></div>"; }
+  if (what.indexOf("hp:") === 0) h = TPHelper.card(what.slice(3).split(":")[0], (S.people[what.split(":")[2]] || {}).name);
   if (what === "out") h = '<div class="vl-veil"></div><div class="vl-card sq-out" role="dialog"><h2>' + esc(w("out")) + "</h2><p>" + esc(w("outP")) + "</p>" + btn("back", "", w("back"), "primary wide") + "</div>";
   if (what === "photo") h = '<div class="vl-veil" data-sq="shut"></div><div class="vl-pick vl-photo" role="dialog" aria-label="' + esc(w("photoOf")) + '">' + x + "<h2>" + esc(w("photoOf")) + '</h2><img src="' + photoUrl + '" alt=""><div class="vl-two">' + btn("photo", "repeat", w("again")) + (navigator.canShare && photo && navigator.canShare({ files: [new File([photo], "a.jpg", { type: "image/jpeg" })] }) ? btn("share", "share", w("share")) : "") + btn("save", "download", w("save"), "primary") + "</div></div>";
   put(over, h); over.classList.toggle("on", !!h);
@@ -149,30 +164,33 @@ function whoWaits(g){
 function atDoor(id){ door = id; if (!id){ shutDoor = ""; if (open_.indexOf("at:") === 0) overDraw(""); return; } if (id !== shutDoor && (!open_ || open_.indexOf("at:") === 0)){ overDraw("at:" + id); play("tap", { soft: true }); hail(id); } }
 /* names over the heads, what they say above, and the houses' names as one comes near */
 function tagsDraw(){
-  if (!V || el.classList.contains("snap")) return; var W0 = el.clientWidth, H0 = el.clientHeight, box = $("sqTags"), now = performance.now(), seen = {};
-  V.heads(W0, H0).forEach(function(q, i){
+  if (!V || el.classList.contains("snap")) return; var W0 = el.clientWidth, H0 = el.clientHeight, box = $("sqTags"), now = performance.now(), seen = {}, ln = $("sqLine"), lid = ln.classList.contains("on") ? Math.max(64, ln.offsetTop + ln.offsetHeight + 8) : 64;   // no name on a line at the top
+  /* the nearest first: whoever stands behind has the name a little higher, so no two lie on each other */
+  var put_ = [], heads = V.heads(W0, H0); heads.slice().reverse().forEach(function(q, k){ var i = heads.length - 1 - k;
     if (q.id === ME && !says[ME]){ if (tags[ME]) tags[ME].hidden = true; return; } seen[q.id] = 1; var t = tags[q.id]; if (!t){ t = tags[q.id] = document.createElement("div"); t.className = "vl-tag"; t.innerHTML = '<div class="vl-says" hidden></div><div class="vl-name"></div>'; box.appendChild(t); }
-    var s = says[q.id], b = t.firstChild, n = t.lastChild, name = q.id === ME ? "" : (S.people && S.people[q.id] || (waiting[q.id] || {}).p || {}).name || ""; if (n.textContent !== name) n.textContent = name; n.hidden = !name; t.classList.toggle("away", !!(S.people[q.id] || {}).doze); if (s && s.end < now){ delete says[q.id]; s = null; }
-    b.hidden = !s; if (s && b.textContent !== s.t) b.textContent = s.t; var half = t.offsetWidth / 2 + 6, x = Math.max(half, Math.min(W0 - half, q.x)); t.style.transform = "translate(" + x.toFixed(1) + "px," + Math.max(64 + t.offsetHeight, q.y).toFixed(1) + "px) translate(-50%,-100%)"; b.style.setProperty("--tip", (q.x - x).toFixed(0) + "px"); t.style.zIndex = i + 5; t.hidden = q.away || (q.id !== ME && q.far > 34);
+    var s = says[q.id], b = t.firstChild, n = t.lastChild, aid = V.aid && q.id.charAt(0) === "~" ? V.aid.ownerOf(q.id) : "", name = q.id === ME ? "" : aid ? TPHelper.tag(aid === "me" ? me.name : (S.people[aid] || {}).name) : esc((S.people && S.people[q.id] || (waiting[q.id] || {}).p || {}).name || ""); if (n._n !== name){ n._n = name; n.innerHTML = name; } n.hidden = !name; t.classList.toggle("bot", !!aid); t.classList.toggle("away", !!(S.people[q.id] || {}).doze); if (s && s.end < now){ delete says[q.id]; s = null; }
+    b.hidden = !s; if (s && b.textContent !== s.t) b.textContent = s.t; var half = t.offsetWidth / 2 + 6, x = Math.max(half, Math.min(W0 - half, q.x)); var th = t.offsetHeight, y = Math.max(lid + th, q.y); if (!t.hidden && th) { for (var c = 0; c < 4; c++) { var on = put_.filter(function(o){ return Math.abs(o.x - x) < o.w + half - 8 && y > o.y - o.h - 3 && y - th < o.y + 3; })[0]; if (!on) break; y = on.y - on.h - 4; } y = Math.max(lid + th, y); put_.push({ x: x, y: y, w: half - 6, h: th }); } t.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)"; b.style.setProperty("--tip", (q.x - x).toFixed(0) + "px"); t.style.zIndex = i + 5; t.hidden = q.away || (q.id !== ME && q.far > 34);
   });
+  Object.keys(tags).forEach(function(id){ if (!seen[id] && id !== ME){ tags[id].remove(); delete tags[id]; } });   // whoever has gone takes the name along
   V.signs(W0, H0).forEach(function(q){ var t = signs[q.id]; if (!t){ t = signs[q.id] = document.createElement("div"); t.className = "sq-sign"; t.innerHTML = '<img src="' + RRG.GAME_CARDS[q.id].icon + '" alt=""><span></span>'; box.appendChild(t); } var c = crowdAt(q.id), nm = game(q.id) + (c ? " · " + w("waiting", { n: c }) : ""); if (t.lastChild.textContent !== nm) t.lastChild.textContent = nm; var on = !q.away && q.far < 34 && q.far > 5 && open_ !== "at:" + q.id && q.y > 70; t.classList.toggle("on", on); if (on || t._on){ t.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px) translate(-50%,-100%)"; } t._on = on; });
   var d = V.G.doing(ME) === "dance"; if (S._d !== d){ S._d = d; dock(); }
 }
 
 /* ── what I do ── */
 function does(what, x, late){ var at = RRG.serverNow() + (late || 0); moved = true; if (S.net) S.net.act(what, at, x || ""); V.G.do(ME, what, at, { to: x }); }
-function speak(id, words){ says[id] = { t: words, end: performance.now() + 4200 }; }
+function speak(id, words, ms){ says[id] = { t: words, end: performance.now() + (ms || 4200) }; }
 function tap(p){
   if (!p || el.classList.contains("snap")) return; if (open_ && open_.indexOf("at:") !== 0){ overDraw(""); return; }
   if (p.id && waiting[p.id]) p = { house: waiting[p.id].g, x: p.x, z: p.z };
   if (p.house || p.shop){ var id = p.house || p.shop; shutDoor = ""; if (door === id) overDraw("at:" + id); else if (V.toDoor(id) === false) line(w("noway")); play("tap"); return; }
+  if (p.id && p.id.charAt(0) === "~"){ var hw = V.aid ? V.aid.ownerOf(p.id) : ""; if (hw) overDraw(hw === "me" ? "hp:card" : "hp:theirs:" + hw); play("tap"); return; }
   if (p.id && S.people[p.id]){ overDraw("who:" + p.id); play("tap"); return; } if (V.walk(p.x, p.z) !== false) moved = true;
 }
 /* the camera stays where it is, so that what one was looking at is behind: whoever is in the picture turns round to it */
 function snap(){
-  overDraw(""); var G = V.G, p = G.me, K = V.look, was = [K.to.yaw, K.to.pitch, K.to.k]; el.classList.add("snap"); K.shot = true; K.to.yaw = K.yaw; K.to.pitch = .13; K.to.k = .68; G.to(p.x, p.z, K.yaw); setTimeout(function(){ V.G.do(ME, "pose", RRG.serverNow() + 1900, { k: 0, n: 1 }); }, 800); snapT.forEach(clearTimeout);
+  overDraw(""); var G = V.G, p = G.me, K = V.look, was = [K.to.yaw, K.to.pitch, K.to.k]; el.classList.add("snap"); K.shot = true; K.to.yaw = K.yaw; K.to.pitch = .13; K.to.k = V.aid && V.aid.with("me") ? .8 : .68; K.mid = pair; G.to(p.x, p.z, K.yaw); setTimeout(function(){ V.G.do(ME, "pose", RRG.serverNow() + 1900, { k: 0, n: V.aid && V.aid.with("me") ? 2 : 1 }); }, 800); snapT.forEach(clearTimeout);
   snapT = [3, 2, 1].map(function(n){ return setTimeout(function(){ count(n); play("tick"); }, 2700 - n * 900 + 300); }).concat(setTimeout(function(){
-    count(0); var pic = V.photo(); el.classList.add("flash"); play("shutter"); setTimeout(function(){ el.classList.remove("flash", "snap"); K.shot = null; K.to.yaw = was[0]; K.to.pitch = was[1]; K.to.k = was[2]; G.stop(ME); }, 800); setTimeout(function(){ framed(pic); }, 650); }, 3000));
+    count(0); var pic = V.photo(); el.classList.add("flash"); play("shutter"); setTimeout(function(){ el.classList.remove("flash", "snap"); K.shot = K.mid = null; K.to.yaw = was[0]; K.to.pitch = was[1]; K.to.k = was[2]; G.stop(ME); }, 800); setTimeout(function(){ framed(pic); }, 650); }, 3000));
 }
 function count(n){ var e = el.querySelector(".vl-count"); if (e) e.remove(); if (n){ e = document.createElement("div"); e.className = "vl-count"; e.textContent = n; el.appendChild(e); } }
 /* a white frame, where it was, the day. Made on this device, sent nowhere */
@@ -188,6 +206,7 @@ function leave(){ play("leave"); if (S.net) S.net.leave(); try { sessionStorage.
 
 /* ── hands ── */
 el.addEventListener("click", function(e){
+  var hb = e.target.closest("[data-hp]"); if (hb){ if (V) hp(hb.getAttribute("data-hp")); return; }
   var b = e.target.closest("[data-sq]"), a = b && b.getAttribute("data-sq"), g = b && b.getAttribute("data-g"); if (!b) return; if (a === "leave") return leave(); if (a === "join") return go("index.html"); if (!V) return; if (a === "back") return location.reload(); if (a === "view"){ V.view(!V.eyes); el.classList.toggle("in-eyes", V.eyes); play("tap"); return; }
   if (a === "shut"){ if (open_.indexOf("at:") === 0) shutDoor = door; return overDraw(""); } if (a === "wave"){ overDraw(""); does("wave"); play("tap"); } if (a === "dance"){ overDraw(""); if (V.G.doing(ME) === "dance"){ if (S.net) S.net.act("dance", RRG.serverNow(), "off"); V.G.stop(ME); } else does("dance"); }
   if (a === "say" || a === "play") overDraw(open_ === a ? "" : a); if (a === "line"){ overDraw(""); var i = +b.getAttribute("data-i"); speak(ME, l(SAYS[i])); V.G.do(ME, "talk", RRG.serverNow()); if (S.net) S.net.act("say", RRG.serverNow(), i); }
@@ -198,7 +217,7 @@ el.addEventListener("click", function(e){
 });
 var keys = {}, WAY = { KeyW: "u", KeyS: "d", KeyA: "l", KeyD: "r", ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
 function push(){ if (V) V.stick((keys.r ? 1 : 0) - (keys.l ? 1 : 0), (keys.u ? 1 : 0) - (keys.d ? 1 : 0), !!keys.shift); }
-document.addEventListener("keydown", function(e){ if (!V || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === "Escape"){ if (open_){ if (door) shutDoor = door; overDraw(""); } return; } if (e.key === "Shift") keys.shift = 1; var k = WAY[e.code]; if (k && (!open_ || open_.indexOf("at:") === 0) && !(e.target.closest && e.target.closest("button") && /^Arrow/.test(e.code) && open_)){ keys[k] = 1; e.preventDefault(); } push(); });
+document.addEventListener("keydown", function(e){ if (!V || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === "Escape"){ if (open_){ if (door) shutDoor = door; overDraw(""); } return; } if (e.key === "Shift") keys.shift = 1; if (e.code === "KeyH" && !e.repeat && (!open_ || open_.indexOf("at:") === 0)) hp("go"); var k = WAY[e.code]; if (k && (!open_ || open_.indexOf("at:") === 0) && !(e.target.closest && e.target.closest("button") && /^Arrow/.test(e.code) && open_)){ keys[k] = 1; e.preventDefault(); } push(); });
 document.addEventListener("keyup", function(e){ if (e.key === "Shift") keys.shift = 0; var k = WAY[e.code]; if (k) keys[k] = 0; push(); });
 function still(){ keys = {}; push(); } root.addEventListener("blur", still); document.addEventListener("visibilitychange", function(){ if (document.hidden) still(); });
 (function(){ var s = $("sqStick"), i = s.firstChild, id = null; function at(e){ s.classList.add("held"); var r = s.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / 40, y = (e.clientY - r.top - r.height / 2) / 40, d = Math.max(1, Math.hypot(x, y)); x /= d; y /= d; i.style.transform = "translate(" + x * 34 + "px," + y * 34 + "px)"; if (V) V.stick(Math.abs(x) < .12 ? 0 : x, Math.abs(y) < .12 ? 0 : -y); }

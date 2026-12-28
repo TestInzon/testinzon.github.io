@@ -211,6 +211,9 @@
     rideSkateboard:[300, function(t, j){ noise(t, 0.05, { freq: 1500 * j, gain: 0.26, q: 1.4 }); noise(t + 0.09, 0.05, { freq: 1100 * j, gain: 0.2, q: 1.4 }); noise(t + 0.14, 0.62, { freq: 520 * j, to: 900 * j, gain: 0.13, q: 0.9, attack: 0.08 }); }],
     rideHoverboard:[300, function(t, j){ tone(110 * j, t, 0.9, { type: "sine", gain: 0.16, to: N.C4 * j }); tone(N.A3 * j, t, 0.9, { type: "triangle", gain: 0.06, to: N.C5 * j }); noise(t + 0.1, 0.8, { freq: 900, to: 2600, gain: 0.05, q: 0.8, attack: 0.3 }); }],
     rideGlider:    [300, function(t, j){ noise(t, 0.16, { freq: 420 * j, gain: 0.16, q: 1 }); noise(t + 0.12, 1.2, { freq: 500 * j, to: 1300 * j, gain: 0.17, q: 0.8, attack: 0.45 }); }],
+    /* a helper comes in its puff of sparkles, and goes (helper3d.js): small glass notes up, and down again */
+    helperCome: [200, function(t, j){ noise(t, 0.3, { freq: 2400, to: 6200, gain: 0.05, q: 0.8, attack: 0.06 }); [N.G5, N.C6, N.E6, N.G5 * 2].forEach(function(f, i){ tone(f * j, t + i * 0.055, 0.22, { type: "sine", gain: 0.09 }); }); }],
+    helperGo:   [200, function(t, j){ noise(t, 0.34, { freq: 5200, to: 1800, gain: 0.05, q: 0.8, attack: 0.05 }); [N.G5 * 2, N.E6, N.C6].forEach(function(f, i){ tone(f * j, t + i * 0.06, 0.2, { type: "sine", gain: 0.075 }); }); }],
     shell:    [500, function(t, j){ tone(N.G5 * j, t, 0.16, { type: "sine", gain: 0.16 }); tone(N.G5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.C6 * j, t + 0.1, 0.24, { type: "sine", gain: 0.13 }); tone(N.E5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.08 }); tone(N.C6 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
     /* The bell at the top right opens and closes its list: only ever the recorded pair (KEN below), up the C major
        chord, and up again onto the high C, softer. v2.410.0: nothing stands in for them (null). A stand-in in triangle tones played for the first press on every

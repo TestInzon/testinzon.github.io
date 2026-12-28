@@ -56,7 +56,7 @@ const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.
    away from it, it is lifted, carried on and set down ahead. Legs reach for their feet, hips sink a little as they stride, and arms, chest and
    a spring do the rest. So nothing slides, whatever way and however fast somebody goes, and a turn on the spot is a shuffle */
 export function stride(w, calm, landed) {
-  const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0;
+  const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0; const px = B.root.position.x;
   const hip = k => rest[k] || (rest[k] = (() => { const p = new THREE.Vector3(); let b = B['leg' + k]; while (b && b !== w.root) { p.add(b.position); b = b.parent; } const s = w.root.scale.y; return { x: p.x * s, z: p.z * s, y: Math.max(.12, p.y * s), at: B['leg' + k].position.clone() }; })());
   const under = (k, x, z, yaw) => { const h = hip(k), c = Math.cos(yaw), s = Math.sin(yaw); return [x + h.x * c + h.z * s, z - h.x * s + h.z * c]; };
   const G = {
@@ -82,14 +82,14 @@ export function stride(w, calm, landed) {
     wear(x, z, yaw) { const R = w.root, s = R.scale.y, c = Math.cos(yaw), n = Math.sin(yaw), W = {}; if (!was) return; let far = 0, fly = 1;
       for (const k of L) { const f = F[k], [hx, hz] = under(k, x, z, yaw), dx = f.x - hx, dz = f.z - hz, side = dx * c - dz * n, ahead = dx * n + dz * c; W[k] = { side, ahead }; if (f.t >= 1) { far = Math.max(far, Math.hypot(side, ahead)); fly = 0; } }
       const leg = L.length ? hip(L[0]).y : .3, sink = leg - Math.sqrt(Math.max(.2 * leg * leg, leg * leg - Math.min(far, leg * .8) ** 2)); low += (sink - low) * .5; const k0 = calm ? .5 : 1, bob = fly && L.length ? .028 * k0 : 0;
-      B.root.position.y += (bob - low + hop * k0) / s; B.root.rotation.x += lean * k0; B.root.rotation.z -= (bank + sway) * k0; B.root.position.x -= sway * .55 * k0 / s;      // the weight goes over the foot that stands
+      B.root.position.y += (bob - low + hop * k0) / s; B.root.rotation.x += lean * k0; B.root.rotation.z -= (bank + sway) * k0; B.root.position.x = px - sway * .55 * k0 / s;  // the weight goes over the foot that stands, from its own place each time, or a walker drifts off their feet
       if (B.chest) B.chest.rotation.y += twist; if (B.head) B.head.rotation.y -= twist;
       for (const k of L) { const l = B['leg' + k], f = F[k], h = hip(k), g = W[k], foot = B['foot' + k], reach = Math.max(.1, h.y - low), a = Math.atan2(g.ahead, reach), b = Math.atan2(g.side, reach); l.position.copy(h.at); l.position.y += f.up / s; l.rotation.set(-a, clamp(turnTo(yaw, f.q), -.6, .6), b, 'YXZ'); if (foot) { foot.rotation.x = a * .85 - (f.t < 1 ? .30 * Math.sin(Math.PI * f.t) * Math.min(1, go) : 0); foot.rotation.z = -b * .8; } }
       const run = clamp((go - 1.6) / 1.1, 0, 1), swing = Math.min(1, go / 1.1) * (.95 + .35 * run) * k0;
       for (const k of ['L', 'R']) { const m = B['arm' + k], e = B['fore' + k], g = k === 'L' ? 1 : -1, o = W[k] ? Math.atan2(W[k].ahead, hip(k).y) : -.34 * Math.cos(Math.PI * ph) * g * Math.sign(hop); if (!m) continue; const r = o * swing - (ts + sway * 2.6 * (1 - Math.min(1, go))) * g * k0;      // the arm goes back as its own leg goes ahead
         _a.setFromEuler(_e.set(r, 0, os * g * k0)); _b.copy(m.quaternion); m.quaternion.premultiply(_a);
         if (e && run > .01) { _c.setFromAxisAngle(_x, -.85 * run); e.quaternion.copy(_b.multiply(e.quaternion).premultiply(_c)).premultiply(_b.copy(m.quaternion).premultiply(_a.invert()).invert()); } } },
-    off() { for (const k of L) { const l = B['leg' + k]; if (rest[k]) l.position.copy(rest[k].at); l.rotation.order = 'XYZ'; const f = B['foot' + k]; if (f) f.rotation.z = 0; } if (B.head) B.head.rotation.z = 0; }
+    off() { B.root.position.x = px; for (const k of L) { const l = B['leg' + k]; if (rest[k]) l.position.copy(rest[k].at); l.rotation.order = 'XYZ'; const f = B['foot' + k]; if (f) f.rotation.z = 0; } if (B.head) B.head.rotation.z = 0; }
   };
   return G;
 }

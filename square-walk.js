@@ -6,12 +6,12 @@
      const V = await village({ box, clock, said, steps, calm, light, tap(what), door(id), ready() })      what: { id } somebody, { house }, { shop }, null
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.712.0';
-import { planet } from './planet3d.js?v=2.712.0';
-import { openLand } from './planet-land.js?v=2.712.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.713.0';
+import { planet } from './planet3d.js?v=2.713.0';
+import { openLand } from './planet-land.js?v=2.713.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.712.0';
-import { company, CROWN } from './together3d.js?v=2.712.0';
+import { dazzle } from './water-sun.js?v=2.713.0';
+import { company, topOf } from './together3d.js?v=2.713.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -40,7 +40,7 @@ export async function village(o) {
     const T = K.to, h = K.first || o.calm ? 1 : 1 - Math.exp(-dt * 10), f = K.first ? 1 : 1 - Math.exp(-dt * 7); K.held += dt; K.first = false;
     if (K.held > 1.6 && me.going && !K.shot) { const back = me.q + Math.PI, a = turnTo(T.yaw, back), v = Math.min(1, Math.hypot(me.vx, me.vz) / 2.2); if (Math.abs(a) < 2.5) T.yaw += a * (1 - Math.exp(-dt * .9 * v)); }
     K.yaw += turnTo(K.yaw, T.yaw) * h; K.pitch += (T.pitch - K.pitch) * h; K.k += (T.k - K.k) * h; const wide = C.aspect < 1 ? 1.62 : 1.08;
-    const own = K.eyes && !K.shot; at.set(me.x + me.ax, me.y + (own ? me.tall : 1.32), me.z + me.az); if (me.act && me.act.high) at.y += me.act.high * .3; K.at.lerp(at, f === 1 || K.at.distanceTo(at) > 6 ? 1 : f); const n = Math.sin(K.yaw), c = Math.cos(K.yaw), want = own ? 0 : 6.1 * K.k * wide;
+    const own = K.eyes && !K.shot; at.set(me.x + me.ax, me.y + (own ? me.tall : 1.32), me.z + me.az); if (me.act && me.act.high) at.y += me.act.high * .3; const two = K.mid ? K.mid() : null; if (two && Math.hypot(two[0] - at.x, two[1] - at.z) < 2.8) { at.x = (at.x + two[0]) / 2; at.z = (at.z + two[1]) / 2; } /* a photo or a high five for two: the middle between them */ K.at.lerp(at, f === 1 || K.at.distanceTo(at) > 6 ? 1 : f); const n = Math.sin(K.yaw), c = Math.cos(K.yaw), want = own ? 0 : 6.1 * K.k * wide;
     /* a house in the way: the eye comes closer, and where that would be too close it goes up and looks over it */
     const free = e => { if (own) return 0; const cp = Math.cos(e), sp = Math.sin(e); for (let r = .8; r < want + .5; r += .25) if (tall(K.at.x + n * cp * r, K.at.z + c * cp * r) > K.at.y + sp * r - .1) return Math.max(1.9, r - .7); return want; };
     let d = free(K.pitch + K.up), up = 0; if (!own && free(K.pitch) < Math.min(want, 3.6)) { let best = free(K.pitch) + .4; for (const u of [.3, .6, .9]) { const f = K.pitch + u < 1.25 ? free(K.pitch + u) : 0; if (f > best + .5) { best = f; up = u; if (f >= want) break; } } } K.up += (up - K.up) * (1 - Math.exp(-dt * 4)); const cp = Math.cos(K.pitch + K.up), sp = Math.sin(K.pitch + K.up);
@@ -51,7 +51,7 @@ export async function village(o) {
     C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(K.aim); C.updateMatrixWorld();
   }
   const G = company({ S, C: flat, floor, ways, soft: true, round: true, camera, speed: 1.6, lite, calm: o.calm, clock: o.clock, said: o.said, stepped: o.steps ? (mine, v) => o.steps(mine, v) : null, rest: p => { const m = G && G.me; return !!m && (Math.hypot(p.x - m.x, p.z - m.z) > (low ? 16 : 30)) && (seen + p.id.length) % 4 !== 0; } });
-  let seen = 0; const also = [] /* what is drawn along with the people: fishing, boats */, WATER = sq.map.w.water ?? -6.3, blind_ = dazzle({ water: (x, z) => sq.map.kind(x, z) === 'water', tall }); S.add(blind_.sprite);
+  let seen = 0, aid = null /* the helpers (helper3d.js), led here and drawn with everybody */; const also = [] /* what is drawn along with the people: fishing, boats */, WATER = sq.map.w.water ?? -6.3, blind_ = dazzle({ water: (x, z) => sq.map.kind(x, z) === 'water', tall }); S.add(blind_.sprite);
   /* the farther away, the softer (the owner, 28 Dec 2026, about the world): only on High graphics; everybody else has the haze alone. All one meets people at
      is sharp, and from high up, where the view is what one came for, sharpness reaches farther */
   const glass = lens(gl), SHARP = 20; let fine = false;
@@ -62,7 +62,7 @@ export async function village(o) {
   let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
   let t = 0, last = 0, raf = 0, on = false, dead = false, inHouse = '', quiet = 0; const up = new THREE.Quaternion();
   function picture(dt, blind) {
-    size(); seen++; t += dt; lower(); G.step(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
+    size(); seen++; t += dt; lower(); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
     const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
@@ -92,16 +92,18 @@ export async function village(o) {
   const api = { light: lite, gl, also, S, cam,
     /* the character's own eyes, or from behind */
     view(v) { K.eyes = !!v; K.to.pitch = v ? .02 : .3; K.held = 0; quiet = performance.now(); return K.eyes; }, get eyes() { return K.eyes; },
+    /* what a helper has to know of the place (helper3d.js) */
+    set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     G, map, P, doors, shops, canvas: cv, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => { tall = roofs(sq); }), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,
-    /* names stand over the heads as they are seen on the ball */
-    heads(W, H) { const L = []; for (const p of G.people.values()) if (p) { P.show(HERE, p.x + p.ax, p.y + p.tall + (CROWN[p.w.id] || .62) * .8 + (p.act && p.act.high ? p.act.high : 0), p.z + p.az, v); const far = v.distanceTo(cam.position); v.project(cam); L.push({ id: p.id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, away: v.z > 1 || Math.abs(v.x) > 1.2, far }); } return L.sort((a, b) => b.far - a.far); },
+    /* names stand over the heads as they are seen on the ball, clear of a hat or a flower, and higher the more one looks down: then the back of a head stands above its front */
+    heads(W, H) { const L = [], up = .04 + .3 * Math.max(0, Math.sin(K.pitch + K.up)); for (const p of G.people.values()) if (p) { P.show(HERE, p.x + p.ax, p.y + topOf(p.w) + up + (p.act && p.act.high ? p.act.high : 0), p.z + p.az, v); const far = v.distanceTo(cam.position); v.project(cam); L.push({ id: p.id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, away: v.z > 1 || Math.abs(v.x) > 1.2, far }); } return L.sort((a, b) => b.far - a.far); },
     /* signs of the houses: where they stand in the window, for the words over them */
     signs(W, H) { return doors.map(s => { P.show(HERE, s.x, map.height(...s.front) + s.top + .4, s.z, v); const far = v.distanceTo(cam.position); v.project(cam); return { id: s.id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, away: v.z > 1 || Math.abs(v.x) > 1.05 || v.y > 1.1, far }; }); },
     photo() { picture(0); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; },
-    end() { dead = true; cancelAnimationFrame(raf); document.removeEventListener('tp-gfx', grade); for (const [k, f] of [['pointerdown', down], ['pointermove', move], ['pointerup', lift_], ['pointercancel', lift_], ['wheel', wheel]]) el.removeEventListener(k, f); G.end(); glass.dispose(); sq.dispose(); land.end(); mark.geometry.dispose(); mark.material.dispose(); window.TPGL.free(gl); }
+    end() { dead = true; cancelAnimationFrame(raf); if (aid) aid.end(); document.removeEventListener('tp-gfx', grade); for (const [k, f] of [['pointerdown', down], ['pointermove', move], ['pointerup', lift_], ['pointercancel', lift_], ['wheel', wheel]]) el.removeEventListener(k, f); G.end(); glass.dispose(); sq.dispose(); land.end(); mark.geometry.dispose(); mark.material.dispose(); window.TPGL.free(gl); }
   };
   return api;
 }

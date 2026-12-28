@@ -4,7 +4,7 @@
    (together.js); this is one place for a hundred strangers, so it has rules of its own, and nobody hears more than they need:
      world/seats/S = uid        whose seat it is. Nobody can read it
      world/mine/UID = "S"       one seat for each person. Only they read it
-     world/p/S = { n, a, l, t } the name, the character, what it wears, when it last moved. Everybody in the village hears this
+     world/p/S = { n, a, l, h, t } the name, the character, what it wears, which character its helper is (none: not there), when it last moved. Everybody in the village hears this
      world/f/S = "x,z"          about where: told again after 7 m, at most every 15 s
      world/m/S = { w, d }       a line of TPWay, and what they do. Heard only from the nearest NEAR people
      world/hide/S/FROM = true   whoever blocked S: S's page leaves FROM out. Only S reads it
@@ -17,7 +17,7 @@
 var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
-function clean(id, v){ if (!v || typeof v.n !== "string" || !FACE.test(v.a)) return null; var l = null; try { l = v.l ? JSON.parse(v.l) : null; } catch(e){} return { id: id, name: v.n.slice(0, 20), avatarId: v.a, look: l && typeof l === "object" ? l : null, t: +v.t || 0 }; }
+function clean(id, v){ if (!v || typeof v.n !== "string" || !FACE.test(v.a)) return null; var l = null; try { l = v.l ? JSON.parse(v.l) : null; } catch(e){} return { id: id, name: v.n.slice(0, 20), avatarId: v.a, look: l && typeof l === "object" ? l : null, h: FACE.test(v.h) ? v.h : "", t: +v.t || 0 }; }
 function act(s){ var a = typeof s === "string" && s.length < 60 ? s.split("|") : [], t = parseInt(a[1], 36); return a.length >= 2 && ACTS.test(a[0]) && isFinite(t) ? { what: a[0], at: t, x: a[2] || "" } : null; }
 function join(o){
   var W = o.db.ref("world"), on = o.on, me = "", live = true, P = {}, F = {}, H = {}, sub = {}, off = [], pos = null, told = null, toldAt = 0, stamped = 0, out = null, timer = 0, last = 0, near = o.near || NEAR, N, TS = root.firebase.database.ServerValue.TIMESTAMP;
@@ -25,7 +25,7 @@ function join(o){
   function hear(at, type, f){ var cb = at.on(type, function(s){ if (live) f(s.key, s.val()); }, function(){ if (live) lone("refused"); }); var u = function(){ at.off(type, cb); }; return u; }
   function lone(why){ if (!live) return; stop(); if (on.alone) on.alone(why); }
   function stop(){ live = false; clearTimeout(timer); clearInterval(N.clock); off.splice(0).forEach(function(f){ f(); }); Object.keys(sub).forEach(function(k){ sub[k](); }); sub = {}; }
-  function mine(s){ var up = {}; up["seats/" + s] = o.uid; up["mine/" + o.uid] = s; up["p/" + s] = { n: o.seat.n, a: o.seat.a, l: o.seat.l || null, t: TS }; up["f/" + s] = pos ? txt(pos) : "0,9"; up["m/" + s] = null; return up; }
+  function mine(s){ var up = {}; up["seats/" + s] = o.uid; up["mine/" + o.uid] = s; up["p/" + s] = { n: o.seat.n, a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS }; up["f/" + s] = pos ? txt(pos) : "0,9"; up["m/" + s] = null; return up; }
   function none(s){ var up = {}; up["seats/" + s] = up["mine/" + o.uid] = up["p/" + s] = up["f/" + s] = up["m/" + s] = up["hide/" + s] = null; return up; }
   function txt(p){ return Math.round(p[0]) + "," + Math.round(p[1]); }
   /* a seat nobody has, or one whose owner has been silent too long; two who reach for the same one at the same moment: the second tries another */
@@ -37,7 +37,7 @@ function join(o){
     for (var k = 0; k < Math.min(6, L.length); k++) try { var up = mine(L[k]); if (had){ up["seats/" + had] = up["p/" + had] = up["f/" + had] = up["m/" + had] = up["hide/" + had] = null; } await W.update(up); return L[k]; } catch(e){ if (!live) return ""; }
     return L.length ? "refused" : "full";
   }
-  function person(k, v){ var p = clean("s" + k, v), was = P[k]; if (k === me) return; if (!p || now() - p.t > STALE || (o.blocked || {})[p.name] || (o.may && !o.may(p.name))){ if (p && (o.blocked || {})[p.name] && me) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); return; } if (was && was.name !== p.name) gone(k); var seen = was && sub[k]; P[k] = p; if (seen && (was.avatarId !== p.avatarId || JSON.stringify(was.look) !== JSON.stringify(p.look))) call("dress", p.id, p); if (!was){ count(); pick(); } }
+  function person(k, v){ var p = clean("s" + k, v), was = P[k]; if (k === me) return; if (!p || now() - p.t > STALE || (o.blocked || {})[p.name] || (o.may && !o.may(p.name))){ if (p && (o.blocked || {})[p.name] && me) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); return; } if (was && was.name !== p.name) gone(k); var seen = was && sub[k]; P[k] = p; if (seen && (was.avatarId !== p.avatarId || JSON.stringify(was.look) !== JSON.stringify(p.look) || was.h !== p.h)) call("dress", p.id, p); if (!was){ count(); pick(); } }
   function gone(k){ if (!P[k]) return; drop(k); delete P[k]; count(); }
   function count(){ call("count", Object.keys(P).length + 1); }
   function drop(k){ if (!sub[k]) return; sub[k](); delete sub[k]; if (on.out) on.out("s" + k); }
@@ -53,7 +53,7 @@ function join(o){
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ send("d", what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     here: function(x, z){ pos = [x, z]; if (!me || !live) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet(W.child("f/" + me).set(txt(pos))); } pick(); },
     alive: function(){ if (me && live && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet(W.child("p/" + me + "/t").set(TS)); } },
-    dress: function(s){ Object.assign(o.seat, s); if (me && live) quiet(W.child("p/" + me).update({ a: o.seat.a, l: o.seat.l || null, t: TS })); },
+    dress: function(s){ Object.assign(o.seat, s); if (me && live) quiet(W.child("p/" + me).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },
     hide: function(name){ o.blocked = o.blocked || {}; o.blocked[name] = true; Object.keys(P).forEach(function(k){ if (P[k].name === name){ quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); } }); },
     /* how many are heard: none while I doze */
     near: function(n){ near = n == null ? o.near || NEAR : n; pick(); },
