@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.701.0] — 2026-12-29 AEDT — My house shows its Stickers part
+
+- **Seen on Test right after v2.697.0:** the part "Stickers" was missing in My house and a friend's garage had no button to leave one. While two changes were joined,
+  stickers.js had slipped behind the scripts that ask for it as they load. It stands before them again (house.html, home.html).
+- **check-v2-stickers.js** now fails when one of these scripts stands in the wrong order, on Home and in My house.
+- **Status:** On Test.
+
 ## 🏅 [2.700.0] — 2026-12-29 AEDT — Two or three gathered! A badge for the first visit
 
 - **The owner's yes:** "Sounds good." (to a badge for the first garage visit, from Matthew 18:20).
