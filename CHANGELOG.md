@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.661.0] — 2026-12-28 AEDT — "What's that verse again?": three small things seen while playing on Test
+
+- After a round the line about oneself reads clearly now: "2nd, 192 points. You found 2 verses yourself."
+- The bar with "Create a room" stays inside the panel's gold line.
+- The question before leaving the room stands on a light ground, so its words are easy to read.
 ## ✨ [2.660.0] — 2026-12-28 AEDT — "What's that verse again?": points for speed, rooms of 30, white and gold
 
 - Points: a verse is worth 100. A candle burns beside it, and the points only begin to fall once there has been time to read the verse in peace, down to 50. The right chapter alone brings 20, verses found in a row bring a little more. Longer verses and Korean get their own reading time.

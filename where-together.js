@@ -75,7 +75,7 @@ var S = {
   sum:      { en: "Together you found|{n} of {t}!", ko: "함께 {t}절 중|{n}절을 찾았어요!" },
   sum0:     { en: "{t} verses,|looked up together", ko: "함께 {t}절을|살펴봤어요" },
   endSub:   { en: "What one of you finds, you all have.", ko: "한 사람이 찾으면 모두가 찾은 거예요." },
-  own:      { en: "You found {n} of them yourself.", ko: "그중 {n}절은 내가 찾았어요." },
+  own:      { en: "You found {n} verses yourself.", ko: "{n}절은 내가 찾았어요.", one: "You found {n} verse yourself." },
   rowOk:    { en: "You found it", ko: "찾았어요" },
   rowPick:  { en: "You picked {r}", ko: "{r}{eul} 골랐어요" },
   rowPass:  { en: "You weren't sure", ko: "잘 몰랐어요" },
@@ -517,7 +517,7 @@ function ended(x, whole){
   var every = '<h3 class="wh-lab">' + esc(X.T("every")) + "</h3>" + X.rows(l), own2 = '<h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" + ownRows(x, ks, mine);
   var show = !seenOut(x), heart = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|").join(" ");
   K.draw("withdone", '<section class="panel wh-done wh-pod' + (show ? " is-show" : "") + '" id="whPod"><div class="lv3-title wh-done-top"><h2 class="wh-head">' + esc(heart) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="results" aria-haspopup="dialog" hidden>' + esc(RRG.t("host.menu")) + '</button></div><div id="gameRecap"></div>' +
-    '<div class="wh-after"><div class="wh-crowd small">' + ids.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + esc(name(id)) + "</b></span>"; }).join("") + '</div><p class="wh-sub">' + (i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + "</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
+    '<div class="wh-after"><div class="wh-crowd small">' + ids.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + esc(name(id)) + "</b></span>"; }).join("") + '</div><p class="wh-sub">' + (i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + ".</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
   if (root.TPHost) TPHost.tick(); if (root.TPShells && TPShells.repaint) TPShells.repaint();
   if (show) X.podium($("gameRecap"), { key: x.id, list: l, seats: ids, me: me(), at: x.over, now: function(){ return TPStudy.now(); }, done: function(){ told["pod" + x.id] = 2; if ($("whPod")) $("whPod").classList.remove("is-show"); beat(); } });
 }

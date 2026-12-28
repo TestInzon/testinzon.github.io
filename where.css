@@ -29,6 +29,8 @@ html body.gs.game-page.where-page #stageRoot #stageMain > .panel{ animation-name
 body.gs.where-page.game-page .seat-badge.is-cohost{ background:#CFE6FF; color:var(--line); border-color:var(--line); }
 body.gs.where-page.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ background:#FFF1C6; border-radius:14px; } body.gs.where-page.game-page #stageMain #lobbyPanel.lv3 .is-big .seat-open-btn{ border-radius:10px; } body.gs.where-page :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select){ border-color:var(--line); box-shadow:inset 0 2px 0 rgba(20,38,74,.12); }
 /* the bar on top is the same dark glass as in the games */
+body.gs.where-page.game-page #stageMain .setup-go{ --in:calc(clamp(20px, 3vw, 40px) - 4px); margin:14px calc(-1 * var(--in)) calc(-1 * var(--in)); padding-inline:var(--in); background:var(--gs-solid); border-radius:0 0 11px 11px; }   /* inside the gold line */
+body.gs.where-page .confirm-box{ background:color-mix(in srgb, #FFF 90%, #C62828); border-color:#D98A86; }
 body.gs.where-page #stageMain .how-many{ color:var(--gs-word); text-shadow:none; }   /* the pale gold of the dark pages can't be read on white */
 body.gs.where-page #topbar{ --ink:#FFF; --ink-mid:#E3EAF6; --ink-light:#C6D2E6; }
 
