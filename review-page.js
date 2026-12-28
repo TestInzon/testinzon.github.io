@@ -1001,7 +1001,9 @@ function drawEditor(){
   edSayWire();
   var el = sheet();
   $("edVp").style.minHeight = ""; if (open && el.scrollTop !== at) el.scrollTop = at;
-  el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.hand.tr = 1; e.tr = this.getAttribute("data-tr"); e.chapters = null; loadEdText(); }; });
+  el.querySelectorAll("[data-tr]").forEach(function(b){ b.onclick = function(){ e.hand.tr = 1; e.tr = this.getAttribute("data-tr");
+    el.querySelectorAll("[data-tr]").forEach(function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });   // answers at once, the text may take a moment
+    e.chapters = null; loadEdText(); }; });
   el.querySelectorAll("[data-mock]").forEach(function(b){ b.onclick = function(){
     var v = this.getAttribute("data-mock");
     e.hand.mock = 1;

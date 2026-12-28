@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎯 [2.671.0] — 2026-12-28 AEDT — A choice moves its own marker, nobody else's
+
+- "What's that verse again?": changing the version no longer makes "How many verses" jump to 10 and slide back.
+- The same mix-up can't happen in any set-up, lobby, study plan or window: a row is known by what it holds, not by where it stands.
+- My house: the marker slides between Garage, Wardrobe, Badges and Shells. It jumped before.
+- Study plan: a new version is marked the moment it is pressed, also while its text is still being fetched.
 ## 🐛 [2.670.0] — 2026-12-29 AEDT — After a round alone on a phone, "Leave game" no longer lies on "Try again"
 
 - **Found in** the stress test of everything new (the owner: "stress test anything new we haven't tried yet"): Fast & Victorious in Korean on a 360 x 640 phone, after beating the best self.

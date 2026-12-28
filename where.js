@@ -374,7 +374,9 @@ function wireSet(){
 }
 function version(tr, theirs){
   if (theirs) wh.touched = true;
-  return load(tr).then(function(){ wh.tr = tr; if (theirs) saveSet(); if (wh.view !== "round") start(); }, fail);
+  return load(tr).then(function(){ wh.tr = tr; if (theirs) saveSet(); if (wh.view === "round") return;
+    if (theirs && !wh.room && wh.view === "start" && $("whVer") && wh.api){ wh.api.refresh(); return say(); }   // only the count of words speaks of the version: the other choices stay as they stand
+    start(); }, fail);
 }
 function saveSet(){ if (wh.share && wh.share()) return; if (wh.mem) wh.mem.save(); }
 function fail(){

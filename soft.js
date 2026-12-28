@@ -29,6 +29,15 @@ window.TPSoft = (function(){
   function on(b){ return b.classList.contains("active") || b.classList.contains("on"); }
   function sides(seg){ return Array.prototype.filter.call(seg.children, function(b){ return b.tagName === "BUTTON"; }); }
   function chosen(seg){ return sides(seg).filter(on)[0] || null; }
+  // Which frame it is: its id and what its sides stand for, never how many there are or where it stands. "How many verses" and "Version"
+  // have three sides each, one above the other; by place, a page drawn anew handed the pill to the wrong one, and a choice nobody had
+  // touched slid there and back (the owner, 28 Dec 2026: "the above options to twitch their selection"; tests/twitch.mjs).
+  function side(b){ var d = b.dataset, k = Object.keys(d).filter(function(n){ return !/^(i18n|hint)/.test(n); }).sort(); return b.id || k.map(function(n){ return n + "=" + d[n]; }).join() || b.textContent; }
+  function who(seg){ return seg.id + "|" + sides(seg).map(side).join("|"); }
+  function twin(name, box, far, fresh){   // the same frame, drawn anew: of two alike (the language in the panel and in Settings) the nearest
+    var near = function(e){ var q = e.getBoundingClientRect(); return q.width && Math.abs(q.left - box.left) < far && Math.abs(q.top - box.top) < 160 ? Math.abs(q.top - box.top) + Math.abs(q.left - box.left) : Infinity; };
+    return Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(e){ return !(fresh && known.has(e)) && !e.closest("[data-glide-copy]") && near(e) < Infinity && who(e) === name; }).sort(function(a, b){ return near(a) - near(b); })[0];
+  }
   // the pill's hole, measured from the frame's inside
   function hole(seg, b){
     var s = seg.getBoundingClientRect(), r = b.getBoundingClientRect(), x = r.left - s.left - seg.clientLeft, y = r.top - s.top - seg.clientTop;
@@ -45,15 +54,15 @@ window.TPSoft = (function(){
       if (!st.seg.isConnected) return moved(st);
       st.t += st.now ? Math.min(STEP, now - st.now) : 0; st.now = now;
       if (st.t >= st.ms) return end(st);
-      st.anims.forEach(function(a){ a.currentTime = st.t; }); st.hole = getComputedStyle(st.over).clipPath;
+      st.anims.forEach(function(a){ a.currentTime = st.t; }); if (st.over.isConnected) st.hole = getComputedStyle(st.over).clipPath;
     });
     if (live.length) go();
   }
   function go(){ if (!clock) clock = requestAnimationFrame(tick); }
   // drawn anew on the way (the panel, when the account answers): the new frame takes the pill over where it is
   function moved(st){
-    var at = st.hole, left = st.ms - st.t, n = sides(st.seg).length, name = st.seg.className, box = st.box; end(st);
-    var t = Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(e){ var q = e.getBoundingClientRect(); return e.className === name && sides(e).length === n && q.width && Math.abs(q.left - box.left) < 40 && Math.abs(q.top - box.top) < 160; })[0];
+    var at = st.hole, left = st.ms - st.t, name = who(st.seg), box = st.box; end(st);
+    var t = twin(name, box, 40);
     if (t && chosen(t) && !still()) slide(watch(t, true), null, chosen(t), at, Math.max(120, left));
   }
   function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; if (st.t >= st.ms) st.held = null; }
@@ -67,7 +76,7 @@ window.TPSoft = (function(){
     requestAnimationFrame(function wait(){ if (later && live.length && performance.now() - from < 1500) return requestAnimationFrame(wait); var f = later; later = null; if (f) f(); });
   }
   function slide(st, from, to, at, ms){
-    var seg = st.seg, start = at || (st.over ? getComputedStyle(st.over).clipPath : hole(seg, from)), all = sides(seg);
+    var seg = st.seg, start = at || (st.over ? (st.over.isConnected ? getComputedStyle(st.over).clipPath : st.hole) : hole(seg, from)), all = sides(seg);
     end(st);
     var ink = "var(--seg-on-ink)", off = "var(--seg-ink)", over = document.createElement("span");
     over.setAttribute("aria-hidden", "true"); over.setAttribute("data-glide-copy", ""); over.className = "tp-seg-pill";
@@ -92,13 +101,14 @@ window.TPSoft = (function(){
   }
   function watch(seg, seen){
     var st = known.get(seg); if (st){ if (seen) st.seen = true; return st; }
-    st = { seg: seg, last: chosen(seg), seen: !!seen, over: null, anims: [] }; known.set(seg, st);
+    st = { seg: seg, last: chosen(seg), at: sides(seg).indexOf(chosen(seg)), who: who(seg), seen: !!seen, over: null, anims: [] }; known.set(seg, st);
     new MutationObserver(function(){
-      var was = st.last, now = chosen(seg); if (now === was) return;
-      st.last = now;
+      var was = st.last, now = chosen(seg), all = sides(seg), i = all.indexOf(now), old = st.at, same = st.who; if (now === was) return;
+      st.last = now; st.at = i; st.who = who(seg);
+      if (was && !was.isConnected && same === st.who){ if (i === old) return st.over ? slide(st, null, now, st.hole, Math.max(120, st.ms - st.t)) : undefined; was = all[old]; }   // its sides were written anew (My house's tabs)
       if (!now || !was || !st.seen || !was.isConnected || !seg.getClientRects().length || still()) return end(st);
       slide(st, was, now);
-    }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }).observe(seg, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
     // only what somebody could see slides: not a choice restored while the page opens
     if (window.IntersectionObserver) new IntersectionObserver(function(l){ st.seen = l[l.length - 1].isIntersecting; }).observe(seg); else st.seen = true;
     return st;
@@ -109,12 +119,12 @@ window.TPSoft = (function(){
   document.addEventListener("pointerdown", function(ev){ var s = ev.target && ev.target.closest && ev.target.closest(".tp-seg"); if (s) watch(s, true); }, true);
   document.addEventListener("click", function(ev){
     var s = ev.target && ev.target.closest && ev.target.closest(".tp-seg"); if (!s) return;
-    var st = watch(s, true), i = sides(s).indexOf(chosen(s)), r = s.getBoundingClientRect(), n = sides(s).length;
+    var st = watch(s, true), i = sides(s).indexOf(chosen(s)), r = s.getBoundingClientRect(), name = who(s);
     requestAnimationFrame(function(){
       if (s.isConnected || still()) return;
-      var twin = Array.prototype.filter.call(document.querySelectorAll(".tp-seg"), function(t){ var q = t.getBoundingClientRect(); return !known.has(t) && sides(t).length === n && Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2 && Math.abs(q.top - r.top) < 160; })[0];
-      if (!twin) return;
-      var t2 = watch(twin, true), now = chosen(twin), was = sides(twin)[i]; if (now && was && now !== was) slide(t2, was, now);
+      var t = twin(name, r, 40, true);
+      if (!t) return;
+      var t2 = watch(t, true), now = chosen(t), was = sides(t)[i]; if (now && was && now !== was) slide(t2, was, now);
     });
   }, true);
 

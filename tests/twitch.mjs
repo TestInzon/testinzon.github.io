@@ -1,0 +1,74 @@
+// tests/twitch.mjs — a choice moves its own marker and nobody else's (the owner, 28 Dec 2026, with a recording of "What's that
+// verse again?": "Swapping the language in whats that verse sometimes triggers the above options to twitch their selection").
+// A page that is drawn anew by a press gets new frames, and soft.js carries the sliding marker over to the new one. It looked for it
+// by place and number of sides, so it took the row above it: "How many verses" slid from 10 to 5 when "Version" left Korean.
+// In a real browser with the network off (tests/pretend-room.mjs): every page a guest can see, the set-ups, the lobbies of all
+// activities, the study plan, My house, the handbook, the windows with choices. In every selector (.tp-seg) it presses every side
+// from every other side, slowly, then quickly one after the other, with the verses arriving at once and late, and looks
+// at each picture on the way. Fails if a selector that keeps its choice shows a marker on its way, shows another side as
+// chosen for a moment, or gets sides of another width; if the one pressed doesn't slide from its own old side.
+//   node tests/twitch.mjs [part of a view's name]   TP_ROOT=another copy.   A NEW selector is found by itself where a view opens it;
+// one that stands behind a new button: add the way to it to VIEWS. Not reached: the admin pages (signed in only; same soft.js).
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
+const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+let puppeteer, chromium;
+for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
+  try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
+}
+if (!puppeteer || !chromium){ console.log("twitch: NOT RUN, no browser here. After a change to a selector, press each side in turn and watch the other rows."); process.exit(0); }
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" }, sleep = ms => new Promise(r => setTimeout(r, ms));
+const srv = http.createServer((q, r) => { const [u, how] = q.url.split("?"), f = path.join(root, decodeURIComponent(u)), late = /tp_late=(\d+)/.exec(q.headers.referer || ""); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  setTimeout(() => { r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }, late && /\.json$/.test(f) ? +late[1] : 0); });
+await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--mute-audio", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+let pass = 0, presses = 0; const bad = new Map(), seen = new Set(), check = (n, ok, x) => { if (ok) pass++; else if (!bad.has(n)) bad.set(n, x); };
+
+// ── in the page ──
+const KIT = () => { const W = ms => new Promise(r => setTimeout(r, ms)), F = () => new Promise(requestAnimationFrame);
+  const own = e => [...e.children].filter(x => x.tagName === "BUTTON"), name = x => x.id || Object.entries(x.dataset).filter(([k]) => !/^(i18n|hint)/.test(k)).map(([k, v]) => k + "=" + v).join() || x.textContent.trim(), on = x => x.classList.contains("active") || x.classList.contains("on");
+  const all = window.TWL = () => { const n = {}, m = new Map(); for (const e of document.querySelectorAll(".tp-seg")){ if (e.closest("[data-glide-copy]") || !e.checkVisibility({ checkVisibilityCSS: true }) || !own(e).length) continue; let k = (e.id ? "#" + e.id + " " : "") + own(e).map(name).join(" / "); n[k] = (n[k] || 0) + 1; if (n[k] > 1) k += " (" + n[k] + ")"; m.set(k, e); } return m; };
+  const look = e => { const p = e.querySelector(":scope > .tp-seg-pill"), l = own(e), i = l.findIndex(on), z = e.getBoundingClientRect(); return { i, slides: !!p, x: p ? Math.round((l => l[3] === undefined ? l[1] || 0 : l[3])(getComputedStyle(p).clipPath.split("round")[0].match(/-?[\d.]+(?=px)/g)?.map(Number) || (window.TWX = 1, [0]))) : null, w: l.map(x => Math.round(x.getBoundingClientRect().left - z.left)).join() }; };
+  const rest = async () => { for (let k = 0; k < 60; k++){ await W(40); if (!document.querySelector(".tp-seg-pill") && !(window.TPGlide && TPGlide.busy())) return; } };
+  // presses the sides in a row and watches all selectors. Gives what the others did, and where the pressed one's marker began.
+  window.TWP = async (key, order, gap, ms) => { const rec = new Map(), was = new Map([...all()].map(([k, e]) => [k, look(e)])), here = location.href; let run = true, first = null; if (!was.has(key)) return null;
+    (async () => { while (run){ await F(); for (const [k, e] of all()){ const v = look(e); if (k === key){ if (v.slides && first === null) first = v.x; continue; } if (!rec.has(k)) rec.set(k, []); rec.get(k).push(v); } } })();
+    for (const i of order){ const e = all().get(key), x = e && own(e)[i]; if (!x || x.disabled) break; x.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); x.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })); x.click(); await W(gap); }
+    await W(ms); run = false; await F(); const end = new Map([...all()].map(([k, e]) => [k, look(e)])), out = [];
+    for (const [k, l] of rec){ const a = was.get(k), z = end.get(k); if (!a || !z || a.i !== z.i) continue;   // new here, gone, or it was changed on purpose
+      if (l.some(v => v.slides)) out.push(k + ": its marker is on its way, " + l.filter(v => v.slides).length + " pictures"); if (l.some(v => v.i !== a.i)) out.push(k + ": another side is chosen for a moment"); if (l.some(v => v.w !== a.w) && !/(theme|lang)Value/.test(key)) out.push(k + ": its sides change their width " + a.w + " to " + (l.find(v => v.w !== a.w) || {}).w); }
+    if (window.TWX){ out.push(key + ": its marker covers the whole row for a moment"); window.TWX = 0; } await rest(); return { out, first, from: was.get(key), left: here !== location.href, now: end.get(key) && end.get(key).i }; }; };
+
+const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const PLAN = { rrgGuestReview: JSON.stringify({ v: 1, r: { "1:1": { b: 1, d: day + 1, n: false, l: 0, t: 0, tr: "niv2011" }, "1:2": { b: 1, d: day + 1, n: true, l: 1, t: 0, tr: "korean" } } }), rrgGuestGoals: JSON.stringify({ v: 1, g: { gtest: { v: 1, id: "gtest", c1: 1, v1: 1, c2: 1, v2: 20, vc: "20", tr: "niv2011", end: day + 9, mock: 7, wd: "0123456", min: 15, made: day, at: Date.now(), tests: "", done: 0, today: { d: day, k: "1:3,1:4,1:5" } } } }) };
+const js = s => "js:" + s, up = 'mpState.active && mpState.room && mpState.room.status === "lobby"';
+const LOBBY = ["#modeMultiBtn", js('(()=>{const set=(i,v)=>{const e=document.getElementById(i);if(e){e.value=String(v);e.dispatchEvent(new Event("change",{bubbles:true}))}};set("chapterSel",1);set("endChapterSel",1);set("fromSel",1);set("toSel",8);document.getElementById("mpCreateBtn").click()})()'), "?" + up, js("mpAddBot('easy');mpAddBot('hard')"), js('document.getElementById("lobbyScopeBtn")&&document.getElementById("lobbyScopeBtn").click()')];
+// [name, page, steps to it, what the device holds, room]. A step: a button, "js:" what to do, "?" what to wait for
+const VIEWS = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(emailed|showdown|busy|admin|index)\.html$/.test(f)).map(f => [f, f, []]).concat([
+  ["where, alone", "where.html", ["?document.getElementById('modeSoloBtn')", "#modeSoloBtn"]], ["where, verses arrive late", "where.html?tp_late=70", ["?document.getElementById('modeSoloBtn')", "#modeSoloBtn"]], ["where, together", "where.html", ["?document.getElementById('modeMultiBtn')", "#modeMultiBtn"], null, 1],
+  ["where, lobby", "where.html", ["?document.getElementById('modeMultiBtn')", "#modeMultiBtn", "#whMake", "?TPStudy.room() && document.getElementById('lobbyScopeBtn')", "#lobbyScopeBtn"], null, 1],
+  ["stamp, alone", "stamp.html", ["#modeSoloBtn"]], ["stamp, together", "stamp.html", ["#modeMultiBtn"], null, 1], ["stamp, lobby", "stamp.html?film=off", LOBBY, null, 1],
+  ["fast, alone", "fast-victorious.html", ["#modeSoloBtn"]], ["fast, together", "fast-victorious.html", ["#modeMultiBtn"], null, 1], ["fast, lobby", "fast-victorious.html?film=off", LOBBY, null, 1],
+  ["impostor, lobby", "impostor.html", ["#impCreateBtn", "?typeof impState !== 'undefined' && impState.code", js("['easy','medium','hard'].forEach(l=>window.impAddBot&&impAddBot(l))"), js("document.getElementById('impMore').open = true")], null, 1],
+  ["the study plan", "review.html", [js("location.hash='#plan'"), "#rsGoalEdit"], PLAN], ["a new study plan", "review.html", [js("location.hash='#new'")]], ["reviews' versions", "review.html", [".td-go", "?document.getElementById('rvVerOpen')", "#rvVerOpen"], { rrgGuestReview: PLAN.rrgGuestReview.replace(/"d":\d+/g, '"d":' + (day - 1)) }],
+  ["two rows drawn anew by a press", "settings.html", [js(`(()=>{const S={a:[0,1,2],b:[5,7,10]},on={a:0,b:0},d=document.createElement("div");document.querySelector(".tp-seg").parentElement.prepend(d);const draw=()=>{d.innerHTML=Object.keys(S).map(k=>'<p>'+k+'</p><div class="tp-seg wide">'+S[k].map((v,i)=>'<button type="button" data-tw="'+k+v+'" class="'+(on[k]===i?"active":"")+'">'+v+'</button>').join("")+'</div>').join("")};d.onclick=e=>{const x=e.target.closest("[data-tw]");if(!x)return;const k=x.dataset.tw[0];on[k]=S[k].indexOf(+x.dataset.tw.slice(1));draw()};draw()})()`)]],
+  ["the photo's window", "home.html", ["#profileChipBtn"]], ["the photo's window in Origin", "origin.html", ["#profileChipBtn"]], ["the handbook", "home.html", [js("TPHandbook.open('impostor')")]], ["how shells work", "house.html", [js("document.querySelector('[data-sh-how],[data-shells-how],#hsHow')&&document.querySelector('[data-sh-how],[data-shells-how],#hsHow').click()")]]]);
+const SIZES = [{ w: 412, h: 860 }, { w: 704, h: 800, ko: 1 }, { w: 1280, h: 800 }], only = process.argv[2];
+async function open(v, o){ const c = await b.createBrowserContext(), p = await c.newPage(); p.shut = () => c.close().catch(() => 0); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); await p.setViewport({ width: o.w, height: o.h, isMobile: o.w < 800, hasTouch: o.w < 800 });
+  if (v[4]) await p.evaluateOnNewDocument(pretendFirebase);
+  await p.evaluateOnNewDocument((l, ls) => { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(k){ return /webgl/.test(k) ? null : gc.apply(this, arguments); }; try { if (!localStorage.getItem("tp_lang")) localStorage.setItem("tp_lang", l); localStorage.setItem("rrgGuestProfile", '{"name":"Mia","avatarId":"turtle","description":""}'); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })); for (const k in ls) localStorage.getItem(k) || localStorage.setItem(k, ls[k]); } catch (e){}
+    addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href"))) e.preventDefault(); }, true); }, o.ko ? "ko" : "en", v[3] || {});
+  await p.goto(base + "/" + v[1], { waitUntil: "load" }); await sleep(700);
+  for (const s of v[2]){ if (s[0] === "?") await p.waitForFunction(s.slice(1), { timeout: 25000, polling: 100 }).catch(() => check(v[0] + ": it opens", false, s)); else await p.evaluate(q => /^js:/.test(q) ? void (0, eval)(q.slice(3)) : document.querySelector(q) && document.querySelector(q).click(), s).catch(e => check(v[0] + ": it opens", false, s + " " + e.message)); await sleep(500); }
+  await p.evaluate(KIT); return p; }
+const jobs = VIEWS.flatMap((v, i) => (/where|lobby|plan|settings|house/.test(v[0]) ? SIZES : [SIZES[i % 3]]).map(o => [v, o])).filter(([v]) => !only || v[0].includes(only)), count = {};
+await Promise.all([...Array(+process.env.TW_N || 5)].map(async () => { let j; while ((j = jobs.shift())){ const [v, o] = j, at = v[0] + " " + o.w; let p; try { p = await open(v, o); const keys = await p.evaluate(() => [...TWL()].map(([k, e]) => [k, [...e.children].filter(x => x.tagName === "BUTTON" && !x.disabled).length, [...e.children].filter(x => x.tagName === "BUTTON").length])); count[v[0]] = Math.max(count[v[0]] || 0, keys.length); keys.forEach(([k]) => seen.add(k));
+    for (const [k, free, n] of keys){ const say = r => { presses++; for (const x of r.out) check(at + ': "' + k + '" pressed: ' + x.replace(/, \d+ pictures$/, "").replace(/ width .*/, " width"), false, x); if (!r.out.length) pass++; };
+      if (free < 2) continue; const walk = []; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if (x !== y && walk.length < 12) walk.push([x, y]);
+      for (const [x, y] of walk){ await p.evaluate((k, x) => TWP(k, [x], 0, 350), k, x); const r = await p.evaluate((k, y) => TWP(k, [y], 0, 420), k, y); if (!r || r.left) break; say(r); if (r.now === y && r.from.i === x && !/(theme|lang)Value/.test(k)) check(at + ': "' + k + '" slides from its own old side', r.first !== null, "from side " + (x + 1) + " to " + (y + 1)); }
+      for (const gap of [30, 90, 170]){ const r = await p.evaluate((k, l, g) => TWP(k, l, g, 500), k, [...Array(n * 3).keys()].map(q => (q * 2 + 1) % n === q % n ? q % n : (n - 1 - q % n)), gap); if (r) say(r); } }
+    check(at + ": no errors", !p.errs.length, p.errs.slice(0, 3));
+  } catch (e){ check(at + ": it can be pressed through", false, e.message.slice(0, 160)); } if (p) await p.shut(); } }));
+if (process.env.TP_SAY) console.log(count, [...seen]);
+if (!only){ for (const v of VIEWS) if (/, (alone|together)|late$|(stamp|where|impostor), lobby|plan|window|handbook|versions|settings/.test(v[0])) check(v[0] + ": has selectors to press", count[v[0]] > 0); }
+[...bad].slice(0, 40).forEach(([k, x]) => console.log("FAIL  twitch: " + k + (x === undefined ? "" : "  " + JSON.stringify(x)))); if (bad.size > 40) console.log("… and " + (bad.size - 40) + " more");
+console.log("twitch: " + pass + "/" + (pass + bad.size) + " (" + presses + " presses, " + seen.size + " selectors)"); await b.close(); srv.close(); process.exit(bad.size ? 1 : 0);
