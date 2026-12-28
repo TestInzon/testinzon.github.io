@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎣 [2.721.0] — 2026-12-29 AEDT — One can fish from the end of the jetty, and the map shows where the water is
+
+- **Found while walking it as a newcomer,** from the square to the first fish: at the end of the jetty the blue button said "Get in" for the boats on both sides, so nobody could fish there. Now a boat has the button where one stands right at it or looks at it; elsewhere it's "Fish here".
+- **On the map:** a small boat at the jetty. One tap and one walks there.
+- No Firebase change. Revert point: v2.720.0.
+- **Checks:** check-v2-fish.js, world-screen.mjs; the whole way from the square to the verse, English and Korean, phone and computer size.
+- **Status:** On Test. Real phones unchecked.
+
 ## ✨ [2.720.0] — 2026-12-29 AEDT — Fish for verses, and rental boats, in the village
 
 - **Asked by:** the owner, Dec 28: "Maybe allow them to fish as well ... a little mini game where they have to tug a fish, then they have to recite a random verse in Revelation, and that verse will be in 20% hidden, stamp the word style", "How about six?", "you can catch 10 a day", "rental boats ... going around the sea and then fishing together", "one of the shells can go to the driver", "they'll have to fish on just the other side of the boat. Sometimes", "let's make sure that models don't clip other models".

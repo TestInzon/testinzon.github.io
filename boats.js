@@ -65,7 +65,7 @@ root.TPBoats = function(o){
   /* ── the one blue button ── getting in where a boat lies; aboard: out where there is land, the wheel where nobody has it, else fishing */
   function button(){
     var p = me(), w = null; if (!p || !o.near) return;
-    if (!id){ var best = null, d = 2.7; B.all.forEach(function(b, i){ if (b.leaving || !b.whole) return; var g = T.gap(b, p.x, p.z); if (g < d && !(away[i] && now() - away[i] < 900)){ d = g; best = i; } }); if (best) w = { id: "boat", word: W.get, icon: ICON.boat, at: function(){ var b = B.of(best); return b ? [b.x, b.z] : null; }, far: function(){ var b = B.of(best), q = me(); return b ? T.gap(b, q.x, q.z) : 99; }, r: 3, go: function(){ board(best); }, key: "in" + best }; }
+    if (!id){ var best = null, d = 2.7, cast = o.fishing && o.fishing.near; B.all.forEach(function(b, i){ if (b.leaving || !b.whole) return; var g = T.gap(b, p.x, p.z), to = Math.atan2(b.x - p.x, b.z - p.z) - p.q; /* where one can fish as well, only the boat one stands right at, or looks at: else nobody could fish from the end of the jetty between two boats */ if (cast && g > 1.35 && Math.cos(to) < .64) return; if (g < d && !(away[i] && now() - away[i] < 900)){ d = g; best = i; } }); if (best) w = { id: "boat", word: W.get, icon: ICON.boat, at: function(){ var b = B.of(best); return b ? [b.x, b.z] : null; }, far: function(){ var b = B.of(best), q = me(); return b ? T.gap(b, q.x, q.z) : 99; }, r: 3, go: function(){ board(best); }, key: "in" + best }; }
     else { var b = B.of(id), x = X[id], slow = Math.abs(b.v) < 1.1, free = seat > 0 && (!x || !x.s || offeredBy(x.s)); if (o.fishing && o.fishing.on) w = null; else if (slow && land(b)) w = { id: "boat", word: W.out, icon: ICON.out, in: true, go: leave, key: "out" }; else if (free) w = { id: "boat", word: W.take, icon: ICON.wheel, in: true, go: take, key: "take" }; }
     var k = w ? w.key : ""; if (k !== word){ word = k; if (w) o.near.add(w); else o.near.drop("boat"); }
   }
@@ -124,6 +124,7 @@ root.TPBoats = function(o){
 };
 /* ── the boats as everybody shares them ── world/t/ID = { s: whose seat steers, v: where it was left, t: when, c: { 0..5: seats } }. In the world every person has a seat of
    their own (0 to 99, square-net.js); only that number stands here. A boat that lies at its berth isn't written down at all */
+root.TPBoats.ICON = ICON;
 root.TPBoats.shared = function(o){ // { at: db.ref("world/t"), seat: () => my seat, time: ServerValue.TIMESTAMP }
   var A = o.at, X = {}, f = null, cb = A.on("value", function(s){ X = s.val() || {}; var Y = {}; Object.keys(X).forEach(function(k){ if (root.TPBoat.kindOf(k)) Y[k] = X[k]; }); if (f) f(Y); }, function(){ if (o.refused) o.refused(); }), last = 0, was = "";
   function quiet(p){ return p.then(function(){ return true; }, function(){ return false; }); }
