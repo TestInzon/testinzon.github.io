@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.723.0] — 2026-12-29 AEDT — Everybody who moves in the village has a shadow
+
+- **Asked by:** the owner, Dec 28: "Will there be shadows".
+- **By day** a shadow away from the sun, in the shape of whoever throws it: ears, tails, crests and all. It runs over stones, steps, bridges and slopes, and ends where a house already keeps the sun away.
+- **By night** a fainter one from the moon. Near a lamp the lamp decides: the shadow turns round one while one walks past, and is longer the further one stands from it.
+- **Under the feet** a dark spot always holds one to the ground. In a jump it shrinks and fades.
+- **The rental boats** and whoever sits in them have theirs on the water.
+- **Weak devices** (Low, Ultra low, and anybody too far off for the fine one) have a soft spot under the feet and a long soft one away from the sun or moon.
+- **For the code:** world-shadow.js, one part for all. People have theirs by themselves. Whatever else moves calls V.shadow(root, { foot, high, ground }) once and says root.userData.moves = 1; V.bare() names what has none, and tests/world-screen.mjs fails when something does. Other materials ask with the same lines (X.wear), the water does already.
+- **Fixed:** day and night went by the device's own clock, so two people could stand in different light. It is the server's clock now, the same for everybody (world-day.js).
+- **Cost:** on our computer without a graphics chip a picture with twenty people takes about a fifth longer. The picture of the shadows is made at every other frame when a device runs smoothly. Real phones not measured yet.
+- **Status:** On Test, not on Live. No Firebase change.
 ## 28 Dec 2026 [2.722.0] The helper sits down when you stand still
 
 - **Your helper sits down beside you when you stand still for a while**, with its lantern next to it, and gets up as soon as you walk on. It only does so where the ground is level, and with "Reduce motion" on it simply sits.

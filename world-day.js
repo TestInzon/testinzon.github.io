@@ -1,4 +1,4 @@
-/* world-day.js — v2.718.0 · day and night in the world
+/* world-day.js — v2.723.0 · day and night in the world
    ─────────────────────────────────────────────────────────────────
    The owner, 28 Dec 2026 (on a call): "let's do a day and night cycle. Which can also change what activities are available."; "every 30 minutes it changes";
    "according to Australian Eastern Standard Time"; "And every 12 a.m. is nighttime."
@@ -10,7 +10,7 @@
 (function(root){
 "use strict";
 var H = 3600e3, M = 60e3, TURN = 1.5, held = null, L = [], was = null, clock = 0;
-function time(){ return root.RRG && RRG.serverNow ? RRG.serverNow() || Date.now() : Date.now(); }
+function time(){ return typeof RRG !== "undefined" && RRG.serverNow ? RRG.serverNow() || Date.now() : Date.now(); }   // RRG is a const: it never stands on window
 function ease(x){ x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }
 function now(t){
   if (held !== null && t === undefined) return { light: held, dark: held < .5, part: held < .5 ? "night" : "day", till: 30 * M };

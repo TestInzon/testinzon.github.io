@@ -5,8 +5,9 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.722.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.722.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.723.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.723.0';
+import { shadows } from './world-shadow.js?v=2.723.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -48,7 +49,8 @@ export async function makeSquare(o = {}) {
     A.fragmentShader = 'uniform float uFine; varying vec3 vP; varying float vGr;' + NEAR_GROUND + must(must(A.fragmentShader, 'void main(){', 'void main(){ vec3 dX = dFdx(vP), dY = dFdy(vP); if (vD < 3.4) { vec3 nn_ = cross(dX, dY); if (abs(nn_.y) < .8 * length(nn_) && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > (vD - 1.5) / 1.9) discard; }'), 'gl_FragColor', 'if (uFine > .01 && vGr > .9) col = nearGround(col, vP, dX, dY, vD / uFine); gl_FragColor');
     B.fragmentShader = SUN_ON_WATER + must(must(B.fragmentShader, 'void main(){', 'uniform vec3 uEye, uLow; uniform float uGlare; void main(){'), 'gl_FragColor', 'col = sunOnWater(col, vW, uEye, uLow, uT, uGlare * uDay * (1. - hz * .6)); gl_FragColor'); }
   const Z = o.planet, id = o.place || 'village', onto = m => Z ? Z.round(m, id) : m; if (Z) { onto(P.mats.plain); onto(P.mats.water); }
-  const worlds = [P], parts = []; const take = w => { for (const n in w.parts) { const m = w.parts[n]; m.name = n; if (/^hills|^water/.test(n)) m.userData.whole = 1; m.updateWorldMatrix(true, false); m.userData.world = m.userData.box.clone().applyMatrix4(m.matrixWorld); const f = w.file.parts[n]; m.userData.core = f.core; m.userData.end = f.idx.length / 3; parts.push(m); } }; P.file = W; take(P);
+  const worlds = [P], parts = [], shade = o.gl ? shadows({ gl: o.gl, map, parts: () => parts, lamps: W.glow, sun: DAY.at, moon: NIGHT.at, ...(Z ? { back: v => Z.back(id, v), lay: (x, z, q, out) => Z.turn(id, x, z, q, out) } : {}) }) : null; if (shade) { shade.wear(P.mats.plain, 'vP'); shade.wear(P.mats.water, 'vW', true); Object.assign(P.u, shade.uniforms); }
+  const take = w => { for (const n in w.parts) { const m = w.parts[n]; m.name = n; if (/^hills|^water/.test(n)) m.userData.whole = 1; m.updateWorldMatrix(true, false); m.userData.world = m.userData.box.clone().applyMatrix4(m.matrixWorld); const f = w.file.parts[n]; m.userData.core = f.core; m.userData.end = f.idx.length / 3; parts.push(m); } }; P.file = W; take(P);
   const blades = tufts({ map, day: P.u.uDay, time: P.u.uT }); blades.group.visible = false; group.add(blades.group); onto(blades.material);
   /* a part that comes later: points of a fine grid first, then all of it */
   const u = P.u, veil = new THREE.ShaderMaterial({ uniforms: { ...u, uIn: { value: 0 } }, vertexShader: P.mats.plain.vertexShader, fragmentShader: P.mats.plain.fragmentShader.replace('void main(){', 'uniform float uIn; float bay(vec2 p){ p = floor(mod(p, 4.)); vec2 h = floor(p * .5), l = mod(p, 2.); return (4. * (l.x == l.y ? l.x * 1. : l.y * 3. + l.x * 2. - l.x * l.y * 5.) + (h.x == h.y ? h.x * 1. : h.y * 3. + h.x * 2. - h.x * h.y * 5.) + .5) / 16.; } void main(){ if (bay(gl_FragCoord.xy) > uIn) discard;') });
@@ -65,7 +67,7 @@ export async function makeSquare(o = {}) {
   const C = new THREE.Vector3(), D = new THREE.Object3D(), fr = new THREE.Frustum(), pj = new THREE.Matrix4(); let low = !!o.light, near = 1; group.traverse(m => { if (Z && m.isMesh) m.frustumCulled = false; });
   const add = async n => { const F = await world(n), w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
   const api = { haze(a, b, k) { P.u.uHz.value.set(a, b, k); },
-    group, map, file: W, u, parts, shops: W.shops, get light() { return low; }, set light(v) { low = !!v; },
+    group, map, file: W, u, parts, shade, shops: W.shops, get light() { return low; }, set light(v) { low = !!v; },
     /* the later files, one after the other, only once somebody asks for them */
     async more(upTo = 2) { for (const n of ['square-park', 'square-far'].slice(0, upTo)) { if (api.gone) return; await add(n); } },
     whole() { for (const m of coming.splice(0)) m.userData.away = false; inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; },
@@ -78,7 +80,7 @@ export async function makeSquare(o = {}) {
       P.update(t, k); S.tick(t, k); mill.hub.rotation.z = t * .35; const q = .28 + .72 * k.day; mill.mats[0].color.set('#8a6644').multiplyScalar(q); mill.mats[1].color.set('#f3e8d2').multiplyScalar(q);
       for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a + Math.PI, .25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); } bird.instanceMatrix.needsUpdate = true;
       if (coming.length && inAt < 0) { inNow = coming.splice(0, 4); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
-    dispose() { api.gone = true; blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
+    dispose() { api.gone = true; if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
   };
   return api;
 }

@@ -24,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.722.0';
-import './house-show3d.js?v=2.722.0';
-import { MOVES, span } from './together-moves.js?v=2.722.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.723.0';
+import './house-show3d.js?v=2.723.0';
+import { MOVES, span } from './together-moves.js?v=2.723.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -69,7 +69,7 @@ export function company(o) {
       if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
     do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
     stop() { const a = this.act; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
-    out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
+    out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); if (this.spot.userData.long) { this.spot.userData.long.removeFromParent(); this.spot.userData.long.material.dispose(); } this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */
   const free = (x, z, y) => M.clear(x, z) && Math.abs(M.y(x, z) - y) <= .30, crowd = (x, z) => { if (o.soft) return false; for (const p of P.values()) if (p && p !== me && Math.hypot(p.x - x, p.z - z) < ROOMY * .8 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - me.x, p.z - me.z)) return true; return false; };

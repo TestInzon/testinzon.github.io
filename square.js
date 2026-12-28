@@ -71,7 +71,7 @@ async function water(){ if (S.WATER === false || !V || !near) return; dry(); var
   if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, net: S.net && S.net.id ? S.net : null, near: near, line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; } catch(e){ console.warn("water", e); } }
 function wet(k){ var W0 = S.water; return !!(W0 && W0[k]); }
 /* ── the helper ── (helper.js: who it is, helper3d.js: how one sees it) fetched the first time somebody has one */
-var aiding = null; function aide(){
+var aiding = null; S.helper = function(){ return aide(); }; function aide(){
   if (!root.TPHelper || !TPHelper.ON || !V) return Promise.resolve(null); return aiding || (aiding = import("./helper3d.js" + VER).then(function(M){
     var g = V.ground, H = M.helpers({ G: V.G, S: V.S, C: g.flat, view: V.cam, map: V.map, near: g.near, passes: g.passes, tall: g.tall, eye: g.eye, aim: g.aim, put: g.put, show: g.show, doors: V.doors.concat(V.shops).map(function(d){ return d.front; }), place: "village", been: function(p){ return p === "village"; },
       day: function(){ return V.time; }, clock: function(){ return RRG.serverNow(); }, lang: function(){ return RRG.langPref(); }, calm: calm(), lite: V.light, shot: function(){ return V.look.shot ? V.look : null; }, busy: function(){ return !!(open_ || dozing || document.hidden || says[ME]); },

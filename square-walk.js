@@ -5,13 +5,15 @@
    of the planet. No page and no words in here: square.js.
      const V = await village({ box, clock, said, steps, calm, light, tap(what), door(id), ready() })      what: { id } somebody, { house }, { shop }, null
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
+     V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.722.0';
-import { planet } from './planet3d.js?v=2.722.0';
-import { openLand } from './planet-land.js?v=2.722.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.723.0';
+import { planet } from './planet3d.js?v=2.723.0';
+import { openLand } from './planet-land.js?v=2.723.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.722.0';
-import { company, topOf } from './together3d.js?v=2.722.0';
+import { dazzle } from './water-sun.js?v=2.723.0';
+import { dab, bare } from './world-shadow.js?v=2.723.0';
+import { company, topOf } from './together3d.js?v=2.723.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -24,7 +26,7 @@ function roofs(sq) {
 export async function village(o) {
   const lite = !!o.light, gl = window.TPGL.renderer('square' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), cv = gl.domElement; gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#9fd3f3'); cv.className = 'sq-canvas'; cv.setAttribute('aria-hidden', 'true'); o.box.prepend(cv);
   const S = new THREE.Scene(), flat = new THREE.PerspectiveCamera(44, 1, .1, 200), cam = new THREE.PerspectiveCamera(44, 1, .15, 700), P = planet({ R: 400, places: PLACES }); P.here(HERE);
-  const sq = await makeSquare({ planet: P, place: HERE, light: lite }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5);
+  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, tall = roofs(sq);
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
@@ -56,7 +58,15 @@ export async function village(o) {
      is sharp, and from high up, where the view is what one came for, sharpness reaches farther */
   const glass = lens(gl), SHARP = 20; let fine = false;
   /* onto the ball for the picture, and flat again before the next step */
-  const v = new THREE.Vector3(), q0 = new THREE.Quaternion(), lift = () => { for (const p of G.people.values()) if (p) { const r = p.w.root; P.put(r, HERE, r.position.x, r.position.y, r.position.z, p.q); P.put(p.spot, HERE, p.x + p.ax, p.y + .035, p.z + p.az); } }, lower = () => { for (const p of G.people.values()) if (p) { p.w.root.rotation.set(0, p.q, 0); p.spot.rotation.set(0, 0, 0); p.set(); } };
+  /* V.shadow(root, { foot: [wide, long], high, ground(x, z) }): whatever else moves here (a car, a boat, a merchant that isn't one of the company) says so once and has a
+     shadow on every device; it goes by itself when the thing leaves the scene. People need nothing, they have theirs */
+  const things = new Map(), shadow = (root, k = {}) => { if (things.has(root)) return; const p = { w: { root }, x: 0, z: 0, ax: 0, az: 0, over: 0, turn: 0, foot: k.foot, high: k.high, ground: k.ground, spot: new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })) }; p.spot.renderOrder = 1; S.add(p.spot); things.set(root, p); if (shade) shade.add(root, k); };
+  /* whoever sits in a boat throws their shadow on the water, not on the bed a metre below, and the boat's spot does for them too */
+  const sea = () => sq.map.w.water ?? -6.3, afloat = p => !!p.riding && map.kind(p.x, p.z) === 'water';
+  const shadows_ = () => { for (const [r, p] of things) { if (!r.parent) { p.spot.removeFromParent(); if (p.spot.userData.long) { p.spot.userData.long.removeFromParent(); p.spot.userData.long.material.dispose(); } p.spot.material.dispose(); things.delete(r); if (shade) shade.drop(r); continue; } v.setFromMatrixPosition(r.matrixWorld); if (v.lengthSq() < 1) continue; const a = P.back(HERE, v); [p.x, , p.z] = a; p.over = a[1] - (p.ground || map.height)(p.x, p.z); const e = r.matrixWorld.elements; p.turn = Math.atan2(e[8], e[10]); }
+    for (const L of [G.people.values(), things.values()]) for (const p of L) if (p) { FLAT.off = !!shade && !!(shade.all.get(p.w.root) || {}).in; FLAT.day = day; FLAT.map = p.ground ? { height: p.ground } : map; if (p.riding && afloat(p)) { p.spot.visible = false; if (p.spot.userData.long) p.spot.userData.long.visible = false; continue; } dab(p, FLAT); if (p.spot.userData.long && !p.spot.visible) p.spot.userData.long.visible = false; } };
+  const FLAT = { map, put: (m, x, y, z, q, n) => P.put(m, HERE, x, y, z, q, n), off: false, day: 1, sun: DAY.at, moon: NIGHT.at, tall: (x, z) => tall(x, z) };
+  const v = new THREE.Vector3(), q0 = new THREE.Quaternion(), lift = () => { for (const p of G.people.values()) if (p) { const r = p.w.root; p.over = r.position.y - map.height(p.x + p.ax, p.z + p.az); P.put(r, HERE, r.position.x, r.position.y, r.position.z, p.q); } }, lower = () => { for (const p of G.people.values()) if (p) { p.w.root.rotation.set(0, p.q, 0); p.spot.rotation.set(0, 0, 0); p.set(); } };
   function light(dt) { const N = NIGHT, D = DAY; amb.color.set(N.sky).lerp(v3(D.sky), day); amb.groundColor.set(N.ground).lerp(v3(D.ground), day); amb.intensity = N.amb + (D.amb - N.amb) * day; sun.color.set(N.sun).lerp(v3(D.sun), day); sun.intensity = N.sunK + (D.sunK - N.sunK) * day; const me = G.me; v.set(...(day > .5 ? D.at : N.at)).applyQuaternion(me ? P.turn(HERE, me.x, me.z, 0, q0) : q0.identity()); sun.position.copy(v); }
   const c3 = new THREE.Color(), v3 = c => c3.set(c);
   let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
@@ -66,6 +76,9 @@ export async function village(o) {
     const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
+    /* everybody and everything that moves has a shadow: here, for all of them (world-shadow.js) */
+    if (shade) for (const p of G.people.values()) if (p) { const e = shade.has(p.w.root) ? shade.all.get(p.w.root) : shade.add(p.w.root); e.ground = afloat(p) ? sea : map.height; } S.updateMatrixWorld(); if (shade) { if (seen % 30 === 0) for (const r of shade.all.keys()) if (!r.parent) shade.drop(r); const a = K.aim.x - eye.x, b = K.aim.z - eye.z, l = Math.hypot(a, b) || 1; shade.draw(dt, { x: K.at.x + a / l * 4.5, z: K.at.z + b / l * 4.5, day, on: rich, many: window.TPGL.eased() < 1 ? 16 : 10, me: me && me.w.root }); }
+    shadows_();
     if (!blind) glass.draw(S, cam, fine && K.z < 1.05 ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
     if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
   }
@@ -101,7 +114,7 @@ export async function village(o) {
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
     roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
-    G, map, P, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
+    G, map, P, shade, shadow, bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => { tall = roofs(sq); }), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,
