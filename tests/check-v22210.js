@@ -25,7 +25,7 @@ function heard(lang, o, card){
   s.draw(first); s.run(1500);
   const turned = s.clock; s.tap(); s.run(200);
   if (o.late){ s.ctx.impState.myReveal = mine; s.draw(first); }
-  s.run(1500); s.tap(); s.run(900);
+  s.run(1500); s.ready(); s.run(900);
   s.draw(room("clues")); s.run(3000);
   s.ctx.document.querySelector = () => null; s.draw(room("reveal")); s.cine.clue("a", 1, 7); s.run(2000);
   s.draw(room("debate")); s.run(3000); s.draw(room("vote", { votes: {} })); s.run(3000);

@@ -235,7 +235,6 @@ check("no Korean string drops a particle after 호스트 (호스트은/호스트
 // behind. A key counts as used if any page names it in quotes, or it
 // sits under a prefix built in code (each listed with its builder).
 const DYN = [
-  [/^imp\.card(Imp|Word|Guard|Watch|ImpNight|WordNight)\d$/, /RRG\.t\(kind \+ i\)/],          // the card's small words, the length that fits
   [/^imp\.cardNight(Took|Kept|Saw|Thought|None)$/, /say\("imp\.cardNight" \+ k/],     // what I picked last night
   [/^st\.b\./, /RRG\.t\("st\.b\." \+ key\)/],   // v2.304.0: Stamp's badges after a round (stamp-titles.js)
   [/^eyes\./, /rrgT\("eyes\." \+/],

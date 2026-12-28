@@ -244,8 +244,8 @@
       steps: [
         { at: open3d ? open3d.clash : 0, fn: function(){ sceneEl().classList.toggle("is-title", !!open3d); } },
         { at: wait, fn: function(){ sceneEl().classList.remove("is-title"); sfx("deal"); } },
-        { at: wait + 900, fn: function(){ const b = part("cine-deal"); if (b){ b.classList.add("ready"); try { b.focus({ preventScroll: true }); } catch(e){} } } },
-        { at: wait + 20000, key: true, fn: function(){ close(); } }   // left alone: the board still has "Show my card"
+        { at: wait + 900, fn: function(){ const b = part("cine-deal"); if (b){ b.classList.add("ready"); own = impPeek(b, shown, function(up){ if (now !== scene) return false; if (scene.opened) return turnTo(up); if (up) open(); return up; }); try { b.focus({ preventScroll: true }); } catch(e){} } } },
+        { at: wait + 20000, key: true, fn: function(){ away(); } }   // left alone: the board still has "Show my card"
       ],
       tap: function(e){
         if (!scene.opened){
@@ -253,14 +253,17 @@
           if (scene.next >= 3 || still()) open();
           return;
         }
-        // v2.255.0: a tap on the card turns it over and back, so nobody beside you reads it; a tap anywhere else goes on.
-        if (e && e.target && e.target.closest && e.target.closest(".cine-deal")){
-          const down = part("cine-card").classList.toggle("is-open") === false;
-          sfx("flip"); label(down); return;
-        }
-        if (performance.now() > scene.openedAt + 700) close();
+        // v2.255.0: a tap on the card turns it over and back, so nobody beside you reads it. Only "I'm ready" goes on: a tap
+        // beside the card took it away from whoever hadn't read it yet.
+        const on = function(q){ return e && e.target && e.target.closest && e.target.closest(q); };
+        if (on(".cine-deal")){ if (!own || !own()) turnTo(!shown()); return; }
+        if (on(".cine-go")) close();
       }
     };
+    let own = null;
+    function shown(){ const c = part("cine-card"); return !!c && c.classList.contains("is-open"); }
+    function turnTo(up){ part("cine-card").classList.toggle("is-open", up); sfx("flip"); label(!up); return true; }
+    function away(){ if (now !== scene) return; const left = scene.opened ? scene.openedAt + 20000 - performance.now() : 0; if (left > 0) scene.timers.push(setTimeout(away, left)); else close(); }
     function open(){
       scene.opened = true; scene.openedAt = performance.now();
       paint();
@@ -273,7 +276,7 @@
     }
     function label(down){
       const b = part("cine-deal"), s = t(down ? "imp.showCard" : "imp.hideCard").replace(/<[^>]*>/g, "");
-      if (b) b.setAttribute("aria-label", down ? s : (part("cine-role").textContent || "") + " " + s);
+      if (b) b.setAttribute("aria-label", down ? s : (scene.said || "") + " " + s);
     }
     function paint(){
       const rev = impState.myReveal, box = part("cine-role"), under = part("cine-under");
@@ -287,7 +290,8 @@
       // on the role but the words, which impCardText writes.
       if (!mine) box.innerHTML = "<p>" + esc(t("imp.cardOnWay")) + "</p>";
       else if (mine.role === "locked") box.innerHTML = "<p>" + esc(t("imp.cardLocked")) + "</p>";
-      else box.innerHTML = '<p class="imp-card-text">' + impCardHTML(impCardText(impState.room, mine)) + "</p>";
+      else box.innerHTML = '<span class="imp-card-text">' + impCardHTML(impState.room, mine) + "</span>";
+      scene.said = mine && mine.role !== "locked" ? impCardSay(impState.room, mine) : box.textContent;
       under.innerHTML = (mine && mine.role !== "locked" ? impCardGoal(impState.room) + '<p class="cine-turn">' + esc(t("imp.cardTurn")) + "</p>" : "") +
         '<button type="button" class="primary cine-go">' + esc(t("imp.cineReady")) + "</button>";
       again(under, "cine-in"); label(false);

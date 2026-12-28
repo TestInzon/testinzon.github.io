@@ -1573,7 +1573,13 @@ button.imp-chip:hover{ border-color:var(--accent); }
   padding:var(--space-3) 14px; margin:14px 0; }
 .imp-reveal-body{ text-align:center; padding:10px var(--space-1) 2px; }
 /* v2.255.0: one size for every card, the impostor's too, small enough not to be read from across a table */
-.imp-card-text{ font-size:1.05rem; line-height:1.4; text-wrap:balance; margin:2px 0 6px; color:var(--ink); } .imp-card-text b{ font-weight:700; }
+.imp-card-text{ display:block; font-size:1.05rem; line-height:1.27; text-align:center; margin:2px 0 6px; color:var(--ink); }
+/* a card, line by line (28 Dec 2026): what I am, what I do at night, the word, what it is, the reminder. By the line, never by the role: one size and one colour for each. */
+.imp-card-text > span{ display:block; font-weight:500; text-wrap:balance; } .imp-card-text :is(.ic-you, .ic-at, .ic-clue){ color:#CFE4FF; }
+.imp-card-text .imp-same > *{ align-self:start; } .imp-card-text .ic-word .imp-same > *{ align-self:end; }
+.imp-card-text .ic-part{ font-size:1.55em; font-weight:700; line-height:1.15; white-space:nowrap; } .imp-card-text .ic-at{ margin-top:.3em; }
+.imp-card-text .ic-word{ margin-top:.5em; padding-top:.5em; border-top:1.5px solid rgba(255,255,255,.34); font-size:1.12em; font-weight:700; line-height:1.2; } .imp-card-text .ic-word.long{ font-size:1em; } .imp-card-text .ic-clue{ margin-top:.45em; }
+.imp-card-text :is(.ic-is, .ic-clue){ max-width:12.6em; margin-left:auto; margin-right:auto; }   /* two rows on every card, not one on some */ @media (max-width:359px){ .imp-reveal-body .imp-card-text{ font-size:.93rem; } }
 .imp-same{ display:grid; } .imp-same > *{ grid-area:1 / 1; align-self:center; } .imp-same > [aria-hidden]{ visibility:hidden; }
 .imp-card-goal{ margin:4px 0; font-size:.92rem; }
 .imp-clue-list{ list-style:none; margin:6px 0 10px; padding:0; }

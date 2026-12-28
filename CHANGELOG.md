@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.630.0] — 28 December 2026 AEDT — Impostor: your card says at once who you are
+
+- **The card is read from the top now:** who you are (a civilian, the Guardian, the Watchman, an impostor) comes first and is the largest thing on it, then
+  what you do at night, then the word, and a short reminder for the clue. Before, "You're the Watchman" stood in the middle of a long sentence.
+- **Nobody beside you can tell.** Every card has the same lines in the same places, sizes and colours, with as many rows. No picture for a role: we measured
+  it, and a picture can be told from a metre away, long before a word can be read. An impostor's line about the word is as long as the words of the board.
+- **A quick look:** press and hold the card (or "Show my card") and it closes when you let go. A tap opens it as before.
+- **Nobody loses the card by accident:** only "I'm ready" puts it away, no longer a tap beside it.
+- **The night says it again:** "Guardian, who do you protect tonight?"
+- **A small line under the word** says what it is, for whoever has never heard of it (the bank's `hint` and `hintKo`); an impostor has a tip for bluffing in the
+  same place, and a word somebody typed says that it was added by a player.
+- **Checks:** tests/card.mjs deals four cards on nine screen sizes, English and Korean, and compares them line by line; check-v22550. No Firebase change.
+
 ## 🐛 [2.629.0] — 2026-12-28 AEDT — Reviews in Korean: "개역한글로 통과했어요", without the brackets
 
 - A verse passed in another Bible version read "개역한글(으)로 통과했어요". All three names take 로, so the brackets are gone, here and where a

@@ -48,14 +48,15 @@ async function open(o, card){
         impState.myReveal = lobby ? null : HID.card; impOnRoomValue({ val: () => room });
       } };
     HID.draw("", {}, true);
+    setInterval(() => { if (window.TPTimer && impState.room && impState.room.status === "playing") impTimer(impState.room); }, 250);   // the round goes on asking for its big clock, as in a real one: a page that never showed the one before (it was still closing) took this one for it, the same moment of the same day twice
   }, o, card, SAME);
   await sleep(200); return p;
 }
 const tap = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel), look = async p => {
   await sleep(60);
   const info = await p.evaluate(W => ({ said: (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()){ const e = w.currentNode.parentElement, t = w.currentNode.data.trim(); if (t && !e.closest(W) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) out.push(t); } return out.join(" | "); })(), title: document.title, tall: document.documentElement.scrollHeight, y: Math.round(scrollY),
-    words: [...document.querySelectorAll(W)].filter(e => e.checkVisibility() && e.getClientRects().length).map(e => { const t = e.querySelector(".imp-same > :not([aria-hidden])") || e, c = getComputedStyle(t), q = document.createRange(); q.selectNodeContents(t); const r = e.getBoundingClientRect();
-      return { sel: e.id || e.className, look: [c.fontSize, c.fontWeight, c.color, c.backgroundColor, e.closest(".cine") ? "" : Math.round(r.height)].join(" "), lines: new Set([...q.getClientRects()].map(x => Math.round(x.top / 6))).size, text: t.textContent.trim() }; }) }), WORDS);
+    words: [...document.querySelectorAll(W)].filter(e => e.checkVisibility() && e.getClientRects().length).map(e => { const card = [...e.querySelectorAll(".imp-same > :not([aria-hidden])")], t = card[0] || e, c = getComputedStyle(t), q = document.createRange(); q.selectNodeContents(t); const r = e.getBoundingClientRect();
+      return { sel: e.id || e.className, look: [...(card.length ? card : [t]).map(x => { const c = getComputedStyle(x), r = x.closest(".imp-same") && x.closest(".imp-same").getBoundingClientRect(); return [c.fontSize, c.fontWeight, c.color, r && Math.round(r.height)].join("/"); }), c.backgroundColor, e.closest(".cine") ? "" : Math.round(r.height)].join(" "), lines: new Set([...q.getClientRects()].map(x => Math.round(x.top / 6))).size, text: (card.length ? card : [t]).map(x => x.textContent.trim()).join(" ") }; }) }), WORDS);
   info.box = await p.evaluate(() => { const c = document.querySelector("#tpTimer:not([hidden]) .tt-clock"); if (!c) return null; const q = c.getBoundingClientRect(); return [q.left - 6, q.right + 6, q.top - q.height * .4, q.bottom + 8]; });
   info.bar = await p.evaluate(() => { const f = document.querySelector("#tpTimer:not([hidden]) .tt-half.l .tt-fill"); return f ? new DOMMatrix(getComputedStyle(f).transform).e / Math.max(1, f.offsetWidth) : -1; });   // how far the big clock's bar has come: measured, and drawn full in the pictures that are compared
   await p.evaluate(() => document.getAnimations().forEach(a => { try { const t = a.effect.target; if (!t || !t.closest("#tpTimer")){ a.pause(); a.currentTime = 0; } else if (!t.matches(".tt-fill")) a.finish(); } catch (e){} }));   // what a script moves (the big clock's bar) stands still too: a few hundredths of a second are no difference

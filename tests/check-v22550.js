@@ -12,31 +12,37 @@ const html = read("impostor.html"), rounds = read("impostor-rounds.js"), cine = 
 const fn = (src, name) => { const i = src.search(new RegExp("function " + name + "\\(")), one = src.slice(i, src.indexOf("\n", i)); return one.split("{").length === one.split("}").length && one.includes("{") ? one : src.slice(i, src.indexOf("\n}", i) + 2); };
 const text = (k, lang, p) => { const l = app.split("\n").find(x => x.trim().startsWith('"' + k + '"')); return l ? vm.runInNewContext("({" + l.trim().replace(/,\s*$/, "") + "})")[k][lang].replace(/\{(\w+)\}/g, (_, x) => (p || {})[x]) : "MISSING " + k; };
 
-// 1. Every card: as long as every other one.
+// 1. Every card: line by line as long as every other one, what I am first (the owner, 28 Dec 2026: "make it clearer when someone
+// receives their card", "without making it obvious for the person next to them"). tests/card.mjs measures them in a browser.
 const bank = vm.createContext({ window: {} }); vm.runInContext(read("impostor-bank.js"), bank);
-const words = bank.window.IMPOSTOR_BANK.categories.flatMap(c => c.words);
-for (const lang of ["en", "ko"]) for (const nights of [false, true]){
-  const c = vm.createContext({ impPartsOf: () => ({ guardian: nights, watchman: nights }), RRG: { t: (k, p) => text(k, lang, p) }, impKo: () => lang === "ko", impWordLabel: w => lang === "ko" ? w.ko : w.w, impPlayerName: (r, p) => p, escapeHTML: x => x });
-  vm.runInContext(html.match(/const IMP_HANGUL.*/)[0] + "\n" + html.match(/const IMP_CARD_LONG.*/)[0] + "\n" + ["impWide", "impCardText", "impCardHTML"].map(x => fn(html, x)).join("\n"), c);
-  const jobs = nights ? [undefined, "guardian", "watchman"] : [undefined], w = jobs.flatMap(job => words.map(x => c.impCardText({}, { role: "faithful", word: x, job }))), imp = [undefined, ["Mia"], ["Bartholomew the Younger"]].map(p => c.impCardText({}, { role: "impostor", partners: p })), long = x => c.impWide(x.key + " " + x.rest);
-  const all = w.map(long), lo = Math.min(...all), hi = Math.max(...all);
-  check(`${lang}${nights ? ", with nights" : ""}: ${w.length} words, every card is about as long (${Math.round(lo)} to ${Math.round(hi)})`, w.length > 40 && hi / lo < 1.35 && !/MISSING/.test(JSON.stringify([w, imp])), [lo, hi]);
-  check(`${lang}: the impostor's is one of them (${imp.map(x => Math.round(long(x))).join(", ")})`, imp.every(x => long(x) >= lo && long(x) <= hi), imp);
-  check(lang + ": the first sentence says it at once", imp.every(x => /impostor|임포스터/.test(x.key)) && w.every((x, i) => x.key.includes(lang === "ko" ? words[i % words.length].ko : words[i % words.length].w) && !/impostor|임포스터/i.test(x.key + x.rest)));
-  for (const [k, l] of [["imp.markSuspicious", "imp.markTarget"], ["imp.markInnocent", "imp.markOnto"]]){ const [a, b] = [k, l].map(x => c.impWide(text(x, lang))); check(`${lang}: "${text(k, lang)}" and "${text(l, lang)}" fill the same small place`, a <= 12 && b <= 12, [a, b]); }
+const topics = bank.window.IMPOSTOR_BANK.categories, words = topics.flatMap(c => c.words), IS = { en: /^(a civilian|the Guardian|the Watchman|(the|an) impostor)$/, ko: /^(시민|수호자|파수꾼|임포스터)(이에요|예요)$/ };
+for (const lang of ["en", "ko"]) for (const nights of [false, true]) for (const topic of topics){
+  const c = vm.createContext({ Math, impPartsOf: () => ({ guardian: nights, watchman: nights }), RRG: { t: (k, p) => text(k, lang, p) }, impKo: () => lang === "ko", impWordLabel: w => { const e = words.find(x => x.w === w); return lang === "ko" ? e.ko : w; }, impPlayerName: (r, p) => p, impBankEntry: (b, w) => words.find(x => x.w === w), window: {}, escapeHTML: x => x });
+  vm.runInContext(html.match(/const IMP_HANGUL.*/)[0] + "\n" + ["impWide", "impCardFit", "impWordIs", "impCardText"].map(x => fn(html, x)).join("\n"), c);
+  const grid = topic.words.map(w => w.w), room = count => ({ round: 1, imp: { count, grid } }), wide = x => c.impWide(x), at = `${lang}${nights ? ", with nights" : ""}, ${topic.id}: `;
+  const good = (nights ? [undefined, "guardian", "watchman"] : [undefined]).flatMap(job => grid.map(word => c.impCardText(room(2), { role: "faithful", word, job }))), imp = [[1], [2, ["Mia"]], [2, ["Bartholomew the Younger"]]].map(([n, partners]) => c.impCardText(room(n), { role: "impostor", partners })), all = good.concat(imp);
+  check(at + "every card has the same lines", !/MISSING/.test(JSON.stringify(all)) && all.every(x => Object.keys(x).every(k => !!x[k] === !!all[0][k])));
+  check(at + "it says what I am at once, and in no other card's words", good.concat(imp).every(x => IS[lang].test(x.part)) && good.every(x => !/impostor|임포스터/i.test(Object.values(x).join())) && imp.every(x => /impostor|임포스터/.test(x.part)));
+  for (const k of ["part", "night", "clue"]) if (all[0][k]){ const l = all.filter(x => !/Bartholomew/.test(x[k])).map(x => wide(x[k])), lo = Math.min(...l), hi = Math.max(...l); check(`${at}${k} is about as long on every card (${Math.round(lo)} to ${Math.round(hi)})`, hi / lo < 1.5, [...new Set(all.map(x => x[k]))]); }
+  { const l = good.map(x => wide(x.word)); check(at + "the impostor's line about the word is as long as a word's could be", imp.every(x => wide(x.word) >= Math.min(...l) - 3 && wide(x.word) <= Math.max(...l) + 6 && !grid.some(w => x.word.includes(w))), imp.map(x => x.word)); }
 }
+for (const lang of ["en", "ko"]) for (const [k, l] of [["imp.markSuspicious", "imp.markTarget"], ["imp.markInnocent", "imp.markOnto"]]){ const c = vm.createContext({}); vm.runInContext(html.match(/const IMP_HANGUL.*/)[0] + "\n" + fn(html, "impWide"), c); const [a, b] = [k, l].map(x => c.impWide(text(x, lang))); check(`${lang}: "${text(k, lang)}" and "${text(l, lang)}" fill the same small place`, a <= 12 && b <= 12, [a, b]); }
+// The small line under the word (`hint`, `hintKo` in the bank): short enough for two rows on the smallest phone. What it says is looked at in check-v22350.
+{ const long = words.filter(w => !w.hint || !w.hintKo || w.hint.length > 40 || w.hintKo.length > 20).map(w => [w.w, w.hint, w.hintKo]), t = ["imp.cardOwn", "imp.cardTip1", "imp.cardTip2"].flatMap(k => [[text(k, "en"), 40], [text(k, "ko"), 21]]).filter(([x, n]) => x.length > n);
+  check("the small line under a word, a typed word's and an impostor's tip fit in two rows", !long.length && !t.length, long.concat(t)); }
 
 // 2. One place for both, and nothing else asks for the role.
 const deal = cine.slice(cine.indexOf("function deal("), cine.indexOf("// ── 2. Title cards"));
-check("the film turns one card for everyone: no picture, class or color by the role", !/wolf|danger|\brole\s*===\s*"impostor"/.test(deal) && /impCardHTML\(impCardText\(/.test(deal));
-check("the board's card is as tall as the tallest any player could have", /any = \(imp\.grid/.test(fn(html, "impRenderReveal")) && /impSameSize\(impCardHTML\(mine\), any\.map\(impCardHTML\)\)/.test(fn(html, "impRenderReveal")));
-check("one rule for how a card's words look", !/\.imp-word\b|\.cine-face\.wolf|\.cine-role \.(cine-word|imp-role)/.test(css) && (css.match(/\.imp-card-text\{/g) || []).length === 2);
-check("the first sentence stands out by its weight alone", /impCardHTML\(c\)\{ return "<b>"/.test(html) && /\.imp-card-text b\{ font-weight:700; \}/.test(css) && (css.match(/\.imp-card-text b\b/g) || []).length === 1);
+check("the film turns one card for everyone: no picture, class or color by the role", !/wolf|danger|\brole\s*===\s*"impostor"/.test(deal) && /impCardHTML\(impState\.room, mine\)/.test(deal));
+check("every line of a card is as tall as the tallest any player could have there", /impCardHTML\(room, rev\)/.test(fn(html, "impRenderReveal")) && /impSameSize\(escapeHTML\(mine\[k\]\), others/.test(fn(html, "impCardHTML")) && /const mine = impCardText\(room, rev\), all = impCardsOf\(room\)/.test(fn(html, "impCardHTML")));
+check("how a card's words look goes by the line, never by the role", !/\.imp-word\b|\.cine-face\.wolf|\.cine-role \.(cine-word|imp-role)|\.ic-(imp|guard|watch|civ|wolf)/.test(css) && /\["you", "part", "at", "night", "word", "is", "clue"\]/.test(fn(html, "impCardHTML")) && !/role|job|impostor/.test(fn(html, "impCardHTML")));
+check("no picture on a card: it could be told from across a table", !/<img|<svg|RRG\.ic|avatarHTML/.test(fn(html, "impCardHTML") + fn(html, "impCardText")));
+check("what I am is the largest line", /\.imp-card-text \.ic-part\{ font-size:1\.55em; font-weight:700;/.test(css));
 // Every line that reads a card's role, each with its reason. A new one has to be looked at, then listed.
 const KNOWN = [
   [/rev\.role === "locked"/, "a card this device can't open"], [/const imp = rev\.role === "impostor", mate/, "impCardText: the words"], [/wolf = rev\.role === "impostor" && !watching/, "the night's small question"],
   [/wolf = rev\.round === room\.round/, "the marks' two small words in their little window"], [/const mate = wolf &&/, "the night: the other one's pick, in the line that counts"], [/mate = rev\.role === "impostor" && \(rev\.partners/, "sealing a pick for the other one"], [/role === "faithful" \? impState\.myReveal\.word/, "a clue may not be the word"],
-  [/deal\.out\[pid\] = \{ day/, "an impostor who left, told to all"], [/any = \(imp\.grid/, "the board's card, as tall as any"], [/const with2 =/, "the night: the other one is no target"], [/mine\.role/, "the film: the words, or a card that is locked"], [/role: "impostor", partners: deal\.impostorIds/, "the deal"], [/reveals\[pid\] = /, "the deal"], [/: \{ round: deal\.round, role: "faithful"/, "the deal"]
+  [/return grid\.map\(function\(w\)\{ return \{ role: "faithful", word: w \}/, "impCardsOf: every card there could be, for the room each line takes"], [/\{ role: "impostor", partners: \(room\.imp \|\| \{\}\)\.count > 1 && long/, "the same"], [/deal\.out\[pid\] = \{ day/, "an impostor who left, told to all"], [/any = \(imp\.grid/, "the board's card, as tall as any"], [/const with2 =/, "the night: the other one is no target"], [/mine\.role/, "the film: the words, or a card that is locked"], [/role: "impostor", partners: deal\.impostorIds/, "the deal"], [/reveals\[pid\] = /, "the deal"], [/: \{ round: deal\.round, role: "faithful"/, "the deal"]
 ];
 for (const [f, src] of [["impostor.html", html], ["impostor-rounds.js", rounds], ["impostor-cine.js", cine], ["impostor-narrator.js", read("impostor-narrator.js")], ["live.js", read("live.js")]]){
   const l = src.split("\n").map((x, i) => [i + 1, x.replace(/\/\/ .*$/, "")]).filter(([, x]) => /(\brev|\bmine|myReveal(?: \|\| \{\})?\)?)\.(role|partners)\b|role: "(impostor|faithful)"/.test(x) && !KNOWN.some(([k]) => k.test(x)));

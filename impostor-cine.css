@@ -59,7 +59,8 @@
 .cine-face.back.role{ background:repeating-conic-gradient(from 0deg at 50% 46%, #0A4DB3 0deg 9deg, #0E5CD0 9deg 18deg); display:flex; }
 .cine-role{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px; color:#FFF; }
 /* v2.255.0: one block of text in one size on every card, the impostor's too: read in the hand, not from across a table */
-.cine-role .imp-card-text{ color:inherit; font-size:max(12.5px, calc(var(--cw) * .074)); line-height:1.3; overflow-wrap:anywhere; }
+.cine-role .imp-card-text{ width:100%; margin:0; color:inherit; font-size:max(12px, calc(var(--cw) * .063)); overflow-wrap:anywhere; }
+.cine-deal .cine-card{ --cw:min(62vw, 248px, 36vh); } .cine-deal .cine-role{ padding:8px; } .cine-deal, #impRevealBtn{ touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .cine-card.tremble{ animation:cineTremble .16s linear infinite; }
 @keyframes cineTremble{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,1px) rotate(-.6deg); } 75%{ transform:translate(2px,-1px) rotate(.6deg); } }
 .cine-card.beat{ animation:cineBeat .5s ease-out; }
@@ -73,7 +74,7 @@
 .cine-deal.ready .cine-card:not(.is-open){ animation:cineBreathe 1.7s ease-in-out infinite; }
 @keyframes cineBreathe{ 0%,100%{ transform:none; } 50%{ transform:translateY(-7px) rotate(1.2deg); } }
 .cine-under{ min-height:150px; display:flex; flex-direction:column; align-items:center; gap:8px; max-width:440px; font-size:1rem; line-height:1.4; }
-.cine-under .imp-card-goal{ margin:0; } .cine-turn{ font-size:.92rem; color:#AFC6EA; }
+.cine-under .imp-card-goal{ margin:0; } .cine-turn{ font-size:.92rem; color:#AFC6EA; text-wrap:balance; }
 .cine-hint{ font-weight:700; color:#FFD24A; opacity:0; animation:cineFade .4s ease-out 1s both; }
 .cine-go, .cine-go:hover{ margin-top:4px; min-width:170px; }
 /* who the room chose */
@@ -212,7 +213,7 @@
 .imp-how li{ margin:3px 0; }
 .cine-confetti{ position:fixed; z-index:1300; left:0; top:0; width:10px; height:14px; border-radius:2px; pointer-events:none; }
 @media (max-height:640px){
-  .cine-card{ --cw:min(34vw, 150px, 30vh); } .cine-deal .cine-card{ --cw:min(44vw, 170px, 34vh); }   /* the dealt card holds all its words */
+  .cine-card{ --cw:min(34vw, 150px, 30vh); } .cine-deal .cine-card{ --cw:min(50vw, 180px, 38vh); }   /* the dealt card holds all its words */
   .cine-under{ min-height:0; font-size:.92rem; gap:5px; }
   .cine-tally{ gap:4px; } .cine-tally-row{ min-height:40px; padding:3px 10px; } .cine-tally-row > .avatar-img{ width:30px; height:30px; } .cine-tally-votes .avatar-img{ width:22px; height:22px; }
 }
@@ -391,4 +392,5 @@ html body.imp-page.game-page #mpPlayerList .imp-mark-btn:focus-visible{ outline:
 .player-menu.is-marks button{ display:flex; align-items:center; gap:10px; min-height:44px; } .player-menu.is-marks .imp-mark{ position:static; width:26px; height:26px; font-size:16px; }
 .player-menu.is-marks button[aria-checked="true"]{ background:var(--inset); font-weight:700; } .player-menu.is-marks button[aria-checked="true"]::after{ content:"\2713"; margin-left:auto; }
 .imp-mark-word{ font-size:.92rem; } .imp-mark-only{ margin:4px 10px 6px; font-size:.82rem; color:var(--ink-mid); }
-@media (max-width:359px) and (max-height:600px){ .cine-under .imp-card-goal{ display:none; } }   /* the smallest phones, a tip open: how a side wins stands on the card on the board too */
+@media (max-width:359px) and (max-height:600px){ .cine-under .imp-card-goal, .cine-under .cine-turn{ display:none; } .cine-scene:has(.cine-deal) .cine-kicker{ display:none; } }
+@media (max-height:640px) and (orientation:portrait){ .cine-deal .cine-card{ --cw:min(64vw, 250px); height:200px; } .cine-deal .cine-role{ padding:4px 6px; } .cine-role .imp-card-text{ font-size:12px; line-height:1.2; } .cine-role .ic-word{ margin-top:.3em; padding-top:.3em; } .cine-role .imp-card-text:has(.ic-word.long) :is(.ic-you, .ic-is){ display:none; } }   /* a low phone; the longest phrases of all take the place of two small lines, on everybody's card: a wider card, so that its words, how a side wins and the button all stand on the screen */   /* the smallest phones, a tip open: how a side wins stands on the card on the board too */

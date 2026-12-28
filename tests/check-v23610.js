@@ -21,7 +21,7 @@ const KNOWN = [
   [/sd\.removePlayerTitle/, READ + " (the button beside a signed name)"], [/isBotSeat\(r\.id\) \? " \("|RRG\.isBot\(p\) \? ", "/, READ],
   [/esc\(o\.ask\)/, "a race track's name"], [/esc\(o\.name\) \+ \(o\.sign \|\| ""\)/, LATER],
   [/"imp\.ownBy"/, PERSON], [/bank\.own\.name/, "a word list's name"],
-  [/"imp\.cardImpTwo"/, "an impostor's card has to look like everybody's: a robot in its headline would be seen from the side"]
+  [/"imp\.cardWith1"/, "an impostor's card has to look like everybody's: a robot in its headline would be seen from the side"]
 ];
 const used = new Set();
 const raw = l => { const code = l.replace(/\/\/ .*$/, "").trim();
