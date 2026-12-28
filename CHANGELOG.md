@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.637.0] — 2026-12-28 AEDT — Invite friends is as tall as the screen allows
+
+- **The owner:** "invite friends modal that appears can be taller if affordable (on desktop at least too short)"
+- **What a player sees:** in the lobby of all three games the Invite friends window opens beside the button that was pressed, from the top pills down to the
+  bar at the foot, when the list needs it. On a laptop eight friends stand there at a look, before it was one from the empty seat and four from the
+  button; on a large screen ten. The button stays in sight, so does Send invites.
+- **A short list** still opens right under its button and leaves no empty space.
+- **Phones:** where nothing fits beside the button, a very short window lies over it instead of squeezing under it: four to seven friends, before one to three, and Send invites is no longer cut off on the smallest.
+  On a phone held sideways there is no room to win, so it is as it was.
+- **Looked at too:** friends online, the bell, your photo's window, a person's window, an own word list, studying together and its invites. With thirty in the
+  list they all use the screen already.
+- **Files:** lobby.js (placeBy), lobby.css, tests/roomy-kit.mjs, tests/roomy.mjs, tests/run-all.sh
+- **Status:** On Test. Real phones and a real Mac not tried.
+- **Asked by:** the owner
+
 ## ✨ [2.636.0] — 2026-12-28 AEDT — Alone, you race your own best run
 
 - **The owner:** "Also when racing against self, there can be a ghost model of self?" and "can do badge on beating own ghost?"

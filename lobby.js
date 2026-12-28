@@ -47,7 +47,7 @@
   // The owner, 25 Dec 2026, on his phone: "the pop up is a little bit far away
   // from where I initially pressed invite". It hung from the room code card,
   // while the Invite he pressed is an empty seat, two screens up. Now it goes
-  // under the button, or over it where there is more room, always between the
+  // under the button, or over it where there is more room, or beside it for a long list, always between the
   // top pills and the bottom bar; what doesn't fit scrolls inside it.
   // It is placed on the page, not on the glass, so it moves with its button.
   var GAP = 8, EDGE = 12;
@@ -65,10 +65,19 @@
     var card = by.closest ? by.closest(".panel") : null, l = EDGE, r = vw - EDGE;
     if (card){ var c = card.getBoundingClientRect(), cs = getComputedStyle(card), cl = c.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), cr = c.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
       if (cr - cl >= w){ l = Math.max(l, cl); r = Math.min(r, cr); } }
-    var x = Math.max(l, Math.min(b.left + b.width / 2 - w / 2, r - w));
+    var x = Math.max(l, Math.min(b.left + b.width / 2 - w / 2, r - w)), beside = false;
+    // v2.637.0: a list that would be cut under or over its button opens beside it, from the top pills to the bottom bar (the owner on the
+    // Invite window: "can be taller if affordable"). Where nothing fits beside it, on a phone, a very short one lies over its button instead.
+    if (hgt < need && bottom - top > room + 48){
+      var right = b.right + GAP, left = b.left - GAP - w, fits = right + w <= vw - EDGE ? right : left >= EDGE ? left : null;
+      if (fits !== null || room < Math.min(need, 420)){
+        room = bottom - top; hgt = Math.min(need, room);
+        y = Math.max(top, Math.min((fits === null ? b.top + b.height / 2 - hgt / 2 : b.top), bottom - hgt)); if (fits !== null){ x = fits; beside = true; }
+      }
+    }
     pop.style.maxHeight = room + "px";
     pop.style.left = (x - h.left - home.clientLeft) + "px"; pop.style.top = (y - h.top - home.clientTop) + "px";
-    pop.style.setProperty("--pop-from", (b.left + b.width / 2 - x) + "px " + (under ? "0" : "100%"));
+    pop.style.setProperty("--pop-from", (b.left + b.width / 2 - x) + "px " + (beside ? (b.top + b.height / 2 - y) + "px" : under ? "0" : "100%"));
   }
 
   // ── Invite friends pop-over ──
