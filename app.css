@@ -2457,6 +2457,12 @@ body.game-page .leave-wrap{ position:fixed; left:12px; bottom:calc(12px + env(sa
 body.game-page .leave-wrap[hidden]{ display:none; }
 /* v2.92.0: the floating Leave (and the chat button) sat on the last row */
 @media (max-width:1099px){ body.game-page #stageRoot:has(.leave-wrap:not([hidden])){ padding-bottom:72px; } }
+/* A round alone, on a phone or tablet: the last of the ways on from the result
+   (sdPlacements), in the page, so it never lies on "Try again". */
+body.game-page .after-row .leave-wrap{ position:static; z-index:auto; display:flex; }
+body.game-page .after-row .leave-wrap[hidden]{ display:none; }
+body.game-page #stageRoot:has(.after-row .leave-wrap:not([hidden])){ padding-bottom:0; }
+@media (max-width:640px){ body.game-page .after-row .leave-wrap{ width:100%; } }
 body.game-page .leave-wrap #leaveGameBtn{ background:var(--panel); color:var(--ink); border:2px solid var(--leave-line);
   border-radius:var(--radius-pill); min-height:44px; padding:8px 14px; font-size:.95rem; font-weight:600;
   box-shadow:var(--shadow); cursor:pointer; }

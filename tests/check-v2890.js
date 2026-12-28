@@ -29,7 +29,7 @@ check("Next round acts only from a result (double tap)", /soloPhase !== "result"
   check(n + ": no Leave pill while a round is played", !on("round", "recite") && !on("round", "") && !on("recite") && !on("countdown") && !on("pregame"));
   check(n + ": Leave pill on waiting and results", on("round", "waiting") && on("results") && on("result"));
   check(n + ": placement agrees", !ctx.sdPlacements("round", "recite", false).leaveWrap && !ctx.sdPlacements("recite", "", false).leaveWrap &&
-    ctx.sdPlacements("round", "waiting", false).leaveWrap === "main" && ctx.sdPlacements("result", "", false).leaveWrap === "main");
+    ctx.sdPlacements("round", "waiting", false).leaveWrap === "main" && ctx.sdPlacements("result", "", false).leaveWrap === "afterRow" && ctx.sdPlacements("result", "", true).leaveWrap === "main");
   check(n + ": the round bar still has its ✕", /id="roundExitBtn"/.test(src) && /\$\("roundExitBtn"\)\.addEventListener\("click", function\(\)\{[\s\S]{0,500}else roundExit\(\);/.test(src));
   ctx.mpState.active = false;
   const cd = ctx.sdPlacements("countdown", "", true);

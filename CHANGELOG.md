@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.670.0] — 2026-12-29 AEDT — After a round alone on a phone, "Leave game" no longer lies on "Try again"
+
+- **Found in** the stress test of everything new (the owner: "stress test anything new we haven't tried yet"): Fast & Victorious in Korean on a 360 x 640 phone, after beating the best self.
+- **Cause:** "Leave game" floats in the bottom left corner. Results have grown (best self, new verses, badges, shells), so the gold button often comes to rest exactly there when the result opens.
+  In a room this was solved long ago: there the way out stands in Ready's own row.
+- **Now** on phones and tablets it stands under "Try again" and "Choose different verses", as the last of the ways on, in both races and in the page itself, so nothing floats over anything. On wide screens it keeps its corner.
+- **Check for the whole kind:** `tests/on-top.mjs` opens both races at the set-up and at the result in nine sizes and two languages, pushes the buttons down bit by bit as badges do, and touches every button from its left end to its right.
+- **Status:** On Test. Real phones not tried.
+
 ## 🎨 [2.669.0] — 2026-12-28 AEDT — The six skin colours stand three by two
 
 - On a wide window the skin colours stood four and two, with a gap at the end. Now they stand three by two beside the room; on a phone they stay one row to push along.
