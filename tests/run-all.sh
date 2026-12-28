@@ -66,8 +66,8 @@ wait
 ( one node tests/furnish-fit.mjs ) &
 # a garage arranged by whoever lives there: nothing stands in anything, whatever an account says, with mouse, finger and keys
 ( one node tests/arrange.mjs ) &
-# nothing has a side one sees through, and every foot stands on what lies there
-( one node tests/holes.mjs; one node tests/feet.mjs ) &
+# nothing has a side one sees through, every foot stands on what lies there, and what a character always wears has its colour
+( one node tests/holes.mjs; one node tests/feet.mjs; one node tests/own-colour.mjs ) &
 # every 3D picture has the shape of the box it stands in, through a whole round
 ( one node tests/shape.mjs; one node tests/places.mjs; one node tests/comings.mjs; one node tests/goes.mjs; one node tests/words.mjs; one node tests/people.mjs ) &   # and the place one votes for runs, however the votes go; whoever comes or is removed, the lobby keeps all its parts
 wait

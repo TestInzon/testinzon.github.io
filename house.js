@@ -27,7 +27,7 @@
     arrange: ["Arrange", "배치하기"], full: ["{n} things stand here already. Put one away to make room.", "벌써 {n}개가 있어요. 하나를 치우면 자리가 나요."], tight: ["No free place for it just now. Move something with Arrange.", "지금은 놓을 자리가 없어요. 배치하기로 자리를 만들어 보세요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"],
-    noneP: ["Nothing here, just {who}. Put something on again whenever you like.", "아무것도 없이 {who} 모습 그대로예요. 언제든 다시 꾸밀 수 있어요."], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
+    noneP: ["Nothing here, just {who}. Put something on again whenever you like.", "여기는 비워 두고 {who} 모습 그대로 둬요. 언제든 다시 꾸밀 수 있어요."], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
     floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"],
     head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],

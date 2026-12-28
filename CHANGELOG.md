@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.655.0] — 2026-12-28 AEDT — Sunny's scarf is blue again
+
+- Evening out the skin under it (v2.653.0) had painted over the scarf too: pale as the feathers, also in every bought colour. The scarf is back as it was, in the full and the light figure, and only the skin beneath is even.
+- Looked over for the same: Wommy's leaf and Lumi's hibiscus, the other two that are painted on the same picture as the skin, were not touched.
+- New check `tests/own-colour.mjs`: all ten draw what they always wear in every colour it comes in, near and far; a piece that has lost its colour stops a release.
+- The Korean line under "None" speaks of that place alone.
+
 ## ✨ [2.654.0] — 2026-12-28 AEDT — "Site capacity" is part of the admin area
 
 - **The owner:** "implement Busy times page in the Admin area", under a name "more accurate to what it's for". It is called "Site capacity" (자리 현황): not "online", because guests who read or play alone take none of the 100 places.
