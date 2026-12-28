@@ -30,6 +30,10 @@ body.rdbar-on .leave-wrap{ z-index:1085; bottom:calc(var(--rd-h, 120px) + 10px);
 body.rdbar-on .sd-chat-pill{ bottom:calc(var(--rd-h, 120px) + 10px); }
 body.rdbar-on .rrg-toast{ bottom:calc(var(--rd-h, 120px) + 14px); }
 body.rdbar-on .invite-banner{ bottom:calc(var(--rd-h, 120px) + 12px); }
+/* On a computer the players and the chat stand beside the results: they end above this bar.
+   Its typing row lay half under it, however far one scrolled (28 Dec 2026). */
+@media (min-width:1100px){ body.rdbar-on .sd-rail{ max-height:calc(100dvh - 96px - var(--rd-h, 76px)); } }
+@media (min-width:1100px) and (max-height:600px){ body.rdbar-on .sd-rail-players{ display:none; } body.rdbar-on .sd-rail-chat .chat-box{ min-height:44px; } }   /* a very low window: the names stand in the results as well */
 @media (max-width:1099px){
   .rd-main{ flex-direction:column; align-items:stretch; gap:8px; max-width:560px; }
   .rd-top{ min-height:0; justify-content:center; text-align:center; flex-wrap:wrap; }

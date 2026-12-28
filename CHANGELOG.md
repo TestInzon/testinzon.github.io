@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.677.0] — 2026-12-29 AEDT — The chat beside the results ends above Ready's bar
+
+- **Found on** Test, playing Stamp the Word in teams at 1440 wide: on the results the row to type in lay half under the bar with Ready, however far one scrolled.
+- **Cause:** the panel with players and chat was made as high as the window. The bar at its foot came later (v2.225.0) and nothing told the panel.
+- **Now** it ends above the bar, in all three games. The players' list and the messages give way first, the typing row is always whole; in a very low window the list steps aside, its names stand in the results too.
+- **Check:** `inside.mjs` plays both races to their results and measures at eight window heights, at the top and scrolled down.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🐛 [2.676.0] — 2026-12-28 AEDT — From a game back to the study page you came from
 
 - **Whoever Reviews sends into a game finds the way back there**, by name: "Back to Verse list", "Back to Study plan", "Back to Your verses", "Back to Home". It stands among the results' own buttons, also after a match with bots, as a pill over the game's set-up, and in the questions one leaves a round, a game or a room by. Everything the games offered is still there.
