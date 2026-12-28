@@ -11,9 +11,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span } from './together-moves.js?v=2.715.0';
-import './helper-core.js?v=2.715.0';
-import './helper-words.js?v=2.715.0';
+import { span } from './together-moves.js?v=2.716.0';
+import './helper-core.js?v=2.716.0';
+import './helper-words.js?v=2.716.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -25,7 +25,8 @@ export const HELD = { lamp: 1, lampWave: 1, lampTalk: 1 };
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 /* the same robot as beside a bot's name (botSignDraw in app-common.js); without that page's script, drawn here for the tests */
 const robot = (x, cx, cy, s, ink, rim) => { const f = typeof botSignDraw === 'function' ? botSignDraw : null; if (f) f(x, cx - s / 2, cy - s / 2, s, ink, rim); };
-let PANE = null, GLOW = null, STAR = null, SIGN = null;
+const shadeOf = () => SHADE || (SHADE = canvas(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(20,16,34,.85)'); g.addColorStop(.42, 'rgba(20,16,34,.55)'); g.addColorStop(1, 'rgba(20,16,34,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }));
+let SHADE = null, PANE = null, GLOW = null, STAR = null, SIGN = null;
 const pane = () => PANE || (PANE = canvas(128, 160, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .56, 6, w / 2, h * .56, h * .66); g.addColorStop(0, '#fffbe6'); g.addColorStop(.55, '#ffe08a'); g.addColorStop(1, '#ffb43d'); x.fillStyle = g; x.fillRect(0, 0, w, h); robot(x, w / 2, h * .52, 84, '#7a3f08'); }));
 const glow = () => GLOW || (GLOW = canvas(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,226,150,.95)'); g.addColorStop(.28, 'rgba(255,205,110,.42)'); g.addColorStop(1, 'rgba(255,190,90,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); }));
 const star = () => STAR || (STAR = canvas(64, 64, x => { x.translate(32, 32); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 6 : 30, a = i * Math.PI / 4; x.lineTo(Math.sin(a) * r, Math.cos(a) * r); } x.closePath(); x.fill(); }));
@@ -46,9 +47,9 @@ function shell() {
   return BODY;
 }
 export function lantern(o = {}) {
-  shell(); const g = new THREE.Group(), body = new THREE.Mesh(BODY, new THREE.MeshLambertMaterial({ vertexColors: true })), glass = new THREE.Mesh(GLASS, new THREE.MeshBasicMaterial({ map: pane() })), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: .35 })), pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3 }));
-  body.name = 'lantern'; glass.name = 'lantern glass'; halo.position.y = -.194; halo.scale.setScalar(.62); halo.raycast = pool.raycast = () => {}; body.castShadow = !o.lite; pool.renderOrder = 1; g.add(body, glass, halo);
-  return { g, pool, body, glass, night(k, t, calm) { const f = calm ? 1 : 1 + Math.sin(t * 7.3) * .03 + Math.sin(t * 3.1 + 1) * .04; halo.material.opacity = (.22 + .62 * k) * f; halo.scale.setScalar(.5 + .75 * k); pool.material.opacity = .34 * k * f; pool.visible = k > .03; }, end() { for (const m of [body, glass, halo, pool]) m.material.dispose(); pool.geometry.dispose(); g.removeFromParent(); pool.removeFromParent(); } };
+  shell(); const g = new THREE.Group(), body = new THREE.Mesh(BODY, new THREE.MeshLambertMaterial({ vertexColors: true })), glass = new THREE.Mesh(GLASS, new THREE.MeshBasicMaterial({ map: pane() })), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: .35 })), pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3 })), shade = new THREE.Mesh(new THREE.PlaneGeometry(.52, .52).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: shadeOf(), transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4 }));
+  body.name = 'lantern'; glass.name = 'lantern glass'; halo.position.y = -.194; halo.scale.setScalar(.62); halo.raycast = pool.raycast = shade.raycast = () => {}; shade.visible = false; shade.renderOrder = 2; body.castShadow = !o.lite; pool.renderOrder = 1; g.add(body, glass, halo);
+  return { g, pool, shade, body, glass, night(k, t, calm) { const f = calm ? 1 : 1 + Math.sin(t * 7.3) * .03 + Math.sin(t * 3.1 + 1) * .04; halo.material.opacity = (.22 + .62 * k) * f; halo.scale.setScalar(.5 + .75 * k); pool.material.opacity = .34 * k * f; pool.visible = k > .03; }, end() { for (const m of [body, glass, halo, pool, shade]) m.material.dispose(); pool.geometry.dispose(); shade.geometry.dispose(); for (const m of [g, pool, shade]) m.removeFromParent(); } };
 }
 
 /* ── the puff ── two dozen small stars that fly out, slow down and rise, a soft ring on the ground, and the robot in the middle, which stays a moment longer */
@@ -63,8 +64,9 @@ export function puff(o = {}) {
     end() { for (const m of g.children) { m.material.dispose(); } ring.geometry.dispose(); g.removeFromParent(); } };
 }
 
-/* how far from the wrist the ring hangs: in the palm; for a bird at the very tip of its wing, clear of the feathers */
-function reach(w) { const p = w.palm('L'); if (w.info.kind !== 'wings') return p.at; const P = w.mesh.geometry.attributes.position, f = w.armRest.L.f, H = w.handAt.L, L = p.i.map(i => (P.getX(i) * 2.2 - H.x) * f.x + (P.getY(i) * 2.2 - H.y) * f.y + (P.getZ(i) * 2.2 - H.z) * f.z).sort((a, b) => a - b); return L[Math.floor(L.length * .985)] || p.at; }
+/* where the ring hangs: in the palm, so far from the wrist; for a bird on one feather at the tip of its wing (`tip`, a point of the skin that is followed as the
+   wing opens and folds), or the lantern would hang in the air beside it */
+function reach(w) { const p = w.palm('L'); if (w.info.kind !== 'wings') return { at: p.at }; const P = w.mesh.geometry.attributes.position, f = w.armRest.L.f, H = w.handAt.L, L = p.i.map(i => [(P.getX(i) * 2.2 - H.x) * f.x + (P.getY(i) * 2.2 - H.y) * f.y + (P.getZ(i) * 2.2 - H.z) * f.z, i]).sort((a, b) => a[0] - b[0]), e = L[Math.floor(L.length * .985)]; return e ? { tip: e[1] } : { at: p.at }; }
 
 export function helpers(o) {
   const { G, S } = o, Core = window.TPHelperCore, W = window.TPHelperWords, M = o.map, all = new Map(), puffs = [], most = o.lite ? 3 : 6, shy = (o.doors || []).map(d => [d[0], d[1], 2]); let dead = false, quiet = 0, talk = true, R = null, t = 0; const said = new Set(); let nextSay = 0, sayAt = '';
@@ -88,21 +90,24 @@ export function helpers(o) {
       const stop = p.stop; p.stop = () => { stop.call(p); if (!this.seat && !this.down) w.pose('lamp'); };
       /* the lantern's arm goes along with the steps only a little, or it would bang against the knees */
       w.step = () => { const held = HELD[w.poseName] && !this.down; if (held) { qa.copy(A.quaternion); qf.copy(F.quaternion); } step(); if (held) { A.quaternion.slerp(qa, .8); F.quaternion.slerp(qf, .85); } };
-      if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool); } this.f = w.armRest.L.f; this.hand = reach(w); this.B.wide = w.info.kind === 'wings' ? .3 : 0;
+      if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool, this.lamp.shade); } this.f = w.armRest.L.f; this.hand = reach(w); this.B.wide = w.info.kind === 'wings' ? .3 : 0;
     }
     act(what, ms) { const p = this.p, w = p.w; p.stop(); p.what = what; const m = owner(this.who); if (what === 'wave') { w.pose('lampWave'); w.express('happy'); } else if (what === 'talk') { w.pose('lampTalk'); w.express('happy'); w.talk(true); } p.act = { end: o.clock() + ms, look: () => m ? V(m.x, m.y + m.tall, m.z) : null, off: q => q.w.talk(false) }; }
     /* what its player does, it does too: it waves back, dances the same step, cheers, stands for the photo, sits down */
     mimic() {
       const m = owner(this.who), d = G.doing(this.who === 'me' ? m.id : this.who), p = this.p; if (d === this.seen) return; const was = this.seen; this.seen = d; const both = /^(dance|cheer|pose|sit|clap)$/;
       if (both.test(was) && !both.test(d)) { p.stop(); this.pick(); } if (Math.hypot(m.x - p.x, m.z - p.z) > 6) return;
-      if (d === 'wave') { const a = m.act; setTimeout(() => { if (!dead && this.p === p && this.state === 'here' && !this.seat && !p.act) this.act('wave', 1900); }, 420); if (!a) return; } else if (d === 'dance' && Math.hypot(m.x - p.x, m.z - p.z) < 1.9 && !this.meeting) { /* arms fly out in a dance: a step apart first */ const a = Math.atan2(p.x - m.x, p.z - m.z), at = [0, .6, -.6, 1.2, -1.2].map(k => [m.x + Math.sin(a + k) * 2.05, m.z + Math.cos(a + k) * 2.05]).find(q => M.free(...q) && o.passes(p.x, p.z, ...q)); if (at) this.meeting = { at, d: 9, t: 0, m: [m.x, m.z], then: () => { if (G.doing(m.id) === 'dance') { this.set(); p.do('dance', o.clock()); } } }; else { this.set(); p.do('dance', o.clock()); } } else if (both.test(d)) { this.set(); p.do(d === 'clap' ? 'cheer' : d, o.clock() + (d === 'pose' ? 1900 : 0), d === 'pose' ? { k: 1, n: 2, front: G.look.yaw } : {}); }
+      if (d === 'wave') { const a = m.act; setTimeout(() => { if (!dead && this.p === p && this.state === 'here' && !this.seat && !p.act) this.act('wave', 1900); }, 420); if (!a) return; } else if (d === 'dance' && Math.hypot(m.x - p.x, m.z - p.z) < 1.9 && !this.meeting) { /* arms fly out in a dance: a step apart first */ const a = Math.atan2(p.x - m.x, p.z - m.z), at = [0, .6, -.6, 1.2, -1.2].map(k => [m.x + Math.sin(a + k) * 2.05, m.z + Math.cos(a + k) * 2.05]).find(q => M.free(...q) && o.passes(p.x, p.z, ...q)); if (at) this.meeting = { at, d: 9, t: 0, m: [m.x, m.z], then: () => { if (G.doing(m.id) === 'dance') { this.set(1.2); p.do('dance', o.clock()); } } }; else { this.set(1.2); p.do('dance', o.clock()); } } else if (both.test(d)) { this.set(d === 'dance' ? 1.2 : .92); p.do(d === 'clap' ? 'cheer' : d, o.clock() + (d === 'pose' ? 1900 : 0), d === 'pose' ? { k: 1, n: 2, front: G.look.yaw } : {}); }
     }
     /* both hands needed: the lantern stands on the ground at its other side, clear of a dancer's tail, and is taken up again afterwards */
-    set() { if (this.down) return; const p = this.p, m = owner(this.who), a = m ? Math.atan2(p.x - m.x, p.z - m.z) : p.q + 1.6, s = [0, .5, -.5, 1, -1].map(k => [p.x + Math.sin(a + k) * 1.2, p.z + Math.cos(a + k) * 1.2]).find(q => M.free(...q)) || [p.x + Math.sin(a) * .7, p.z + Math.cos(a) * .7]; this.down = [s[0], M.height(...s) + .296, s[1]]; }
+    set(far = .92) { if (this.down) return; const p = this.p, m = owner(this.who), a = m ? Math.atan2(p.x - m.x, p.z - m.z) : p.q + 1.6, s = [0, .5, -.5, 1, -1].map(k => [p.x + Math.sin(a + k) * far, p.z + Math.cos(a + k) * far]).find(q => M.free(...q)) || [p.x + Math.sin(a) * .7, p.z + Math.cos(a) * .7]; this.down = [s[0], M.height(...s) + .296, s[1]]; }
     pick() { if (!this.down) return; this.down = null; this.p.w.pose('lamp'); }
     swing(dt) {
-      const p = this.p, w = p.w, g = this.lamp.g, n = 1 - clamp(o.day(), 0, 1); this.lamp.night(n, t + (this.who === 'me' ? 0 : 3), o.calm); g.visible = p.w.root.visible && !this.seat; this.lamp.pool.visible = this.lamp.pool.visible && g.visible; if (!g.visible) return;
-      if (this.down) { v.set(...this.down); this.sw[2] = this.sw[3] = this.sw[0] = this.sw[1] = 0; } else { const H = w.bones.handL; H.updateWorldMatrix(true, false); v.copy(this.f).multiplyScalar(this.hand).applyMatrix4(H.matrixWorld); }
+      const p = this.p, w = p.w, g = this.lamp.g, n = 1 - clamp(o.day(), 0, 1); this.lamp.night(n, t + (this.who === 'me' ? 0 : 3), o.calm); g.visible = p.w.root.visible && !this.seat; this.lamp.pool.visible = this.lamp.pool.visible && g.visible; if (!g.visible) { this.lamp.shade.visible = false; return; }
+      const H = w.bones.handL; if (this.hand.tip === undefined) { H.updateWorldMatrix(true, false); v.copy(this.f).multiplyScalar(this.hand.at).applyMatrix4(H.matrixWorld); } else { w.bones.armL.updateWorldMatrix(true, true); w.mesh.updateWorldMatrix(true, false); w.mesh.bindMatrixInverse.copy(w.mesh.matrixWorld).invert(); v.fromBufferAttribute(w.mesh.geometry.attributes.position, this.hand.tip); w.mesh.applyBoneTransform(this.hand.tip, v); v.applyMatrix4(w.mesh.matrixWorld); }
+      /* put down and taken up again in one short move; standing, it has its own small shade, or it would seem to float */
+      if (this.down) { this.stood = this.down; this.sw[2] = this.sw[3] = this.sw[0] = this.sw[1] = 0; } this.lay = clamp((this.lay || 0) + (this.down ? dt : -dt) / (o.calm ? .001 : .2), 0, 1); if (this.lay && this.stood) v.lerp(v2.set(...this.stood), this.lay * this.lay * (3 - 2 * this.lay));
+      const sh = this.lamp.shade; sh.visible = this.lay > .5; if (sh.visible) { sh.material.opacity = (this.lay - .5) * 1.5; o.put(sh, this.stood[0], M.height(this.stood[0], this.stood[2]) + .025, this.stood[2], 0); }
       /* it hangs and swings: pulled back as one sets off, on a little as one stops */
       const s = this.sw; if (!this.down) { const ax = this.B.vx - (this.px || 0), az = this.B.vz - (this.pz || 0); this.px = this.B.vx; this.pz = this.B.vz; const h = Math.min(dt, .04); s[2] += (-s[0] * 46 - s[2] * 5) * h - ax * .8; s[3] += (-s[1] * 46 - s[3] * 5) * h - az * .8; s[0] = clamp(s[0] + s[2] * h, -.38, .38); s[1] = clamp(s[1] + s[3] * h, -.38, .38); }
       this.at = [v.x, v.y, v.z]; o.put(g, v.x, v.y, v.z, p.q, qs.setFromEuler(eu.set(o.calm ? 0 : s[1] * Math.cos(p.q) + s[0] * Math.sin(p.q), 0, o.calm ? 0 : -(s[0] * Math.cos(p.q) - s[1] * Math.sin(p.q))))); o.put(this.lamp.pool, v.x, M.height(v.x, v.z) + .03, v.z, 0);

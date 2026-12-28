@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.716.0] — 2026-12-29 AEDT — The helper's lantern no longer seems to float
+
+- **At a high five, a photo and a cheer** the helper puts its lantern down. It stands right beside its foot now, with a small shade under it; before, it stood a step away without one and looked as if it hung in the air. It goes down and up in one short move.
+- **Kiki's and Maggie's lantern** hung up to 30 cm beside the wing while they waved. It follows one feather at the tip of the wing now, however the wing opens.
+- **New in the clipping check:** for each of the ten, how far the ring is from the hand, and that a lantern put down touches the ground and has its shade.
+- **For the code:** helper3d.js (reach, set, shade); tests/clip-helper.mjs.
+- **Status:** On Test, not on Live. Real phones not tried.
 ## 🎨 [2.715.0] — 2026-12-29 AEDT — The helper walks beside you, not in front of the camera
 
 - **In the village:** the helper sets off on the side where it stands and walks level with its player. Before, it walked half a step behind, which is where the camera is, and covered its player for a moment when they set off.
