@@ -1,0 +1,12 @@
+#!/bin/bash
+# tools/hooks/pre-push: git itself asks this before every push and stops it on a no. node tools/files.js, which goes with every release, switches it on in a
+# clone (git config core.hooksPath tools/hooks). It looks at the very commit that goes up, whatever script sends it and however late something was joined.
+# Root cause: tests/check-v2-loads.js. A push that must go in spite of it: git push --no-verify, and say why in the commit.
+while read -r _ sha ref _; do
+  [ "$ref" = refs/heads/main ] || continue; [ "${sha//0/}" ] || continue
+  D=$(mktemp -d) || exit 1; trap 'rm -rf "$D"' EXIT; git ls-tree -r --name-only "$sha" > "$D/list" || exit 1; mkdir "$D/site"
+  grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
+  [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's main first"; exit 1; }
+  env -u TP_ROOT -u GIT_DIR TP_LIST="$D/list" node "$D/site/tests/check-v2-loads.js" || { echo "NOT PUSHED: a page can't load all of its scripts together. Mend it, or join it again"; exit 1; }
+done
+exit 0

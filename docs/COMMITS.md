@@ -68,3 +68,18 @@ Commits already on GitHub stay as they are: rewriting them would break every cop
 - `git config commit.template .gitmessage` once in a new copy: the parts then stand ready in the editor.
 - `node tests/check-commits.js` looks at the commits that aren't on GitHub yet, and `sh tests/run-all.sh` does the same. `node tests/check-commits.js message.txt` looks at a message before it is a commit.
 - `node tools/files.js` after the numbers are raised: it writes files.json, the list by which the site's files stay on people's devices (sw.js). `tests/check-v2-files.js` does it for you while the changes aren't committed yet, and fails when a commit holds an old list.
+
+## Before the push (the owner's rule: every mistake gets a check that prevents its whole kind)
+
+On 28 December 2026 three uploads within an hour carried a half joined file: v2.732.0 (`square.js`), v2.736.0 (`square.js`, `square-water.js`: the village
+didn't open on Test for eight minutes) and v2.741.0 (`CHANGELOG.md`). Each time the joining script had written "conflicts [...]" and the checks "FAIL",
+and the push script went on all the same.
+
+1. Join today's `main` first. "conflicts" must be `[]`. If not, join by hand, and look for `<<<<<<<` in every file you touched.
+2. Raise the numbers and run `node tools/files.js`. It also switches on `tools/hooks/pre-push` in your clone.
+3. From then on **git itself** runs `tests/check-v2-loads.js` (two seconds) on the very commit you push, whatever script pushes it, and stops the push if a
+   page can't load all of its scripts together: merge marks, a missing file, a name nobody defines, the same name twice, `?v=` numbers, changelog or
+   `files.json` that don't fit.
+4. "NOT PUSHED": mend it. Don't go round it with `--no-verify`. A browser's own name that the check doesn't know goes into `KNOWN` in the check.
+5. A script of yours that pushes must end on the first failure (`set -e`, `|| exit 1`). A check that only prints is no check.
+6. Several pushes close together cancel each other's upload to Test. Open `release.js` on Test until it says your number or a later one.

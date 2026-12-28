@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.749.0] — 2026-12-29 AEDT — Git stops a push when a page can't load all of its scripts
+
+- **Why:** on December 28 three uploads within an hour carried a half joined file (2.732.0, 2.736.0, 2.741.0), and the village didn't open on Test for eight minutes. The checks had said so, but nothing stopped the push.
+- **New check:** tests/check-v2-loads.js, two seconds, no browser. For each of the 20 pages: every script and style is there and can be read, every name used is defined by something the page loads, no name is declared twice, the scripts run one after the other in the page's order, and the numbers, the changelog and files.json fit.
+- **Asked before every push:** tools/hooks/pre-push looks at the very commit that goes up. `node tools/files.js`, which goes with every release, switches it on in each copy.
+- **Written down** in docs/COMMITS.md, "Before the push".
+- **Status:** nothing on the site itself changed.
+
 ## 🐛 [2.748.0] — 2026-12-28 AEDT — A second press on a bouncing vehicle never makes you walk off
 
 - **house3d.js:** in the garage a pressed vehicle bounces. Something thin, a tube or a spoke, moved from under the circle while it did, so a second press walked you there instead. It is pointed at as if it stood now.

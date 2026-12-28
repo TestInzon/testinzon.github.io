@@ -50,11 +50,17 @@ function turn(to){
   if (on && off){ fs.writeFileSync(at("sw.js"), read("tools/sw-kept.js")); fs.unlinkSync(at("tools/sw-kept.js")); }
   fs.writeFileSync(at("device.js"), read("device.js").replace(/, ON = (true|false);/, ", ON = " + on + ";"));
 }
+// Every release goes through here, so here git learns to ask tests/check-v2-loads.js before each push of this clone (tools/hooks/pre-push), whatever script sends it
+function hooks(){
+  if (!fs.existsSync(at("tools/hooks/pre-push"))) return; fs.chmodSync(at("tools/hooks/pre-push"), 0o755);
+  try { cp.execFileSync("git", ["config", "core.hooksPath", "tools/hooks"], { cwd: root, stdio: "ignore" }); } catch(e){ console.log("tools/hooks isn't switched on: git config core.hooksPath tools/hooks"); }
+}
 module.exports = { places, asked, make, names, line, release, mode, GONE, root };
 if (require.main === module){
   const what = process.argv[2] || "";
   if (/^(on|idle|off)$/.test(what)) turn(what);
   if (what === "size"){ const by = {}; let all = 0, n = 0; const l = names(), has = new Set(l); l.forEach(f => { const s = line(f), k = f.includes("/") ? f.split("/")[0] : "pages and scripts", b = parseInt(s.replace(/^.{8}-?/, ""), 36); if (s[8] === "-" || has.has(f + ".gz")) return; by[k] = (by[k] || 0) + b; all += b; n++; }); Object.keys(by).sort((a, b) => by[b] - by[a]).forEach(k => console.log((by[k] / 1e6).toFixed(1).padStart(7) + " MB  " + k)); console.log((all / 1e6).toFixed(1).padStart(7) + " MB  in " + n + " files"); process.exit(0); }
+  hooks();
   const right = asked() === places();
   if (!right && what !== "check") fs.writeFileSync(at(PLACES), read(PLACES).replace(ASKS, "$1" + places() + "$3"));
   const now = make(), was = fs.existsSync(at("files.json")) ? read("files.json") : "";
