@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.642.0] — 2026-12-28 AEDT — "What's that verse again?" says 2장을, not 2장를
+
+- In one's own list a missed chapter stood with the wrong Korean ending. Seen while playing a round of three on Test.
 ## 🐛 [2.641.0] — 2026-12-28 AEDT — "What's that verse again?" in the games' comic letters
 
 - Its headings stood in plain letters on the site: the page never asked for the comic ones. Our own computer adds every font by

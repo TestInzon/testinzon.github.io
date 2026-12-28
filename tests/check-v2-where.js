@@ -151,6 +151,7 @@ const tick = ms => new Promise(r => setTimeout(r, ms || 0));
   check("the records come before the page that uses them", html.indexOf("review.js?") < html.indexOf("where-places.js?") && html.indexOf("where-places.js?") < html.indexOf("where.js?") && read("review.html").includes("where-places.js?"));
   // On Test the headings stood in plain letters: our own computer adds every font by itself, so nobody missed the link (28 Dec 2026).
   for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html"))) if (/<body class="[^"]*\bgs\b/.test(read(f)) || /href="comic\.css/.test(read(f))) check(f + ": asks for the comic letters, English and Korean", /fonts\.googleapis\.com\/css2\?family=Bangers&family=Black\+Han\+Sans/.test(read(f)));
+  const eul = vm.runInNewContext("(" + (src.match(/function eul\(s\)\{.*\}/) || ["function(){}"])[0] + ")"); check("Korean: 2장을, 3:15를, 5:10을", eul("2장") === "을" && eul("3:15") === "를" && eul("5:10") === "을" && eul("나무") === "를");
   check("alone: no room, no place", !/rooms\/|TPRooms|mpState/.test(src));
   console.log("check-v2-where: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0);
 })();

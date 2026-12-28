@@ -256,7 +256,7 @@ function picks(mine, k){ return '<div class="wh-pick">' + (mine ? '<span class="
 // One's own verses of a round, one a line: [{ k, ok, say, more }]
 function rows(l){ return '<ul class="wh-list">' + l.map(function(x){ return '<li class="' + (x.ok ? "ok" : "no") + '"><b>' + x.k + "</b><span>" + (x.ok ? ic("check") : "") + esc(x.say) + "</span>" + (x.more ? "<small>" + esc(x.more) + "</small>" : "") + "</li>"; }).join("") + "</ul>"; }
 // 5 를, 7 을: the object marker after a number as it is read
-function eul(s){ return "013678".indexOf(String(s).slice(-1)) >= 0 ? "을" : "를"; }
+function eul(s){ s = String(s).slice(-1); return (/[가-힣]/.test(s) ? (s.charCodeAt(0) - 44032) % 28 : "013678".indexOf(s) >= 0) ? "을" : "를"; }
 
 /* The opening and the ending: the lamp goes up in the library, everybody who is there comes to the book. A few seconds, once a
    round; alone a press ends it. o: { title: [first line, second line], sub, crew: [player], till: ms from now, count, then } */
