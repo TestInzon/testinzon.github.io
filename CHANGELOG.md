@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.745.0] — 2026-12-29 AEDT — The mill's water uses a sound that is light enough
+
+- **The water at the mill** shoots in with the splash that is already there for a big fish, in place of a file twice as heavy as a phone should fetch.
+- **The check of the sounds** counts a file that serves two moments once, as it is fetched once.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🧪 [2.744.0] — 2026-12-29 AEDT — A half joined file can't go up again
 
 - v2.736.0 went up with the marks of a merge in square.js and square-water.js, and the village stayed shut until v2.738.0. Every check that read those files as text had passed.

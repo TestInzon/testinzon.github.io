@@ -33,7 +33,7 @@ function world(o){
   // 1. The files
   const size = f => { try { return fs.statSync(path.join(dir, f + ".mp3")).size; } catch(e){ return 0; } }, bad = all.filter(f => size(f) < 1500 || size(f) > 20000);
   check("every recorded sound has its file, light enough for a phone" + (bad.length ? ": " + bad : ""), all.length > 20 && !bad.length);
-  const world_ = f => /^[ke]-ride-/.test(f), water = f => /^k-(fish|boat)-/.test(f), kb = L => L.reduce((s, f) => s + size(f), 0);      // riding has its own, fetched only in the world (ride.js)
+  const world_ = f => /^[ke]-ride-/.test(f), water = f => /^k-(fish|boat)-/.test(f), kb = L => [...new Set(L)].reduce((s, f) => s + size(f), 0) /* a file used twice is fetched once */;      // riding has its own, fetched only in the world (ride.js)
   check("all of them together stay under 260 kB", kb(all.filter(f => !world_(f) && !water(f))) < 260000); check("those at the water (fetched only there) under 140", kb(all.filter(water)) < 140000); check("riding's own hits stay under 120 kB", kb(all.filter(world_)) < 120000, kb(all.filter(world_)));
   check("the loops of the vehicles stay under 90 kB each", ["car", "motorbike", "hoverboard", "skateboard", "glider", "water"].every(k => { const s = fs.readdirSync(dir).filter(f => f.startsWith("e-ride-" + k + "-")).reduce((n, f) => n + size(f.slice(0, -4)), 0); return s > 5000 && s < 90000; }));
   check("none lies there unused", fs.readdirSync(dir).filter(f => /^(k-|e-ride-(open|splash))/.test(f)).every(f => all.includes(f.replace(/\.mp3$/, ""))));
