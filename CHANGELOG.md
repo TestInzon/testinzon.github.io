@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌄 [2.725.0] — 2026-12-29 AEDT — The village's hills are smooth, and its trees throw a real shadow
+
+- **Asked by:** the owner's wish of Dec 28 that every spot should feel looked after; seen on our own pictures.
+- **The hills:** dark, star-shaped smudges lay on the hill behind the jetty and on other slopes. The light of a place is kept in its points, and out there they stand up to seven metres apart: one point in the shade of a leaf darkened ten metres of grass. Such points take the light of their neighbours now.
+- **The trees** in the park and on the hills throw a shadow of their own shape in place of the smudge, by day and by moonlight (High and Medium).
+- **Under everybody's feet** the soft dark spot is wider, so nobody seems to float, on Low and Ultra low too.
+- **Fixed:** on Low the fountain's wall was black.
+- **For the code:** tools/blender/places/even.py goes over places3d/square.w3d; run it after every bake. tests/check-v2-square.js fails without it.
+- **Status:** On Test, not on Live. No Firebase change.
 ## 🐛 [2.724.0] — 2026-12-28 AEDT — Stamp's 3, 2, 1 no longer makes a phone's picture jump
 
 - **comic.css:** the number lands from 1.9 times its size. On every phone that made the page wider than the screen for a moment (320 px: 375, 390 px: 426), so everything pinned to the screen jumped. While the count is on, nothing reaches over the side any more, in Stamp the Word and Fast & Victorious.
