@@ -57,7 +57,7 @@ function ask(uids){ if (L && L.code) TPDoor.open(uids, L.code); }
 
 function begin(owner){
   var T = L = { owner: owner, me: RRG.user.uid, seats: {}, ways: {}, says: {}, tags: {}, wait: {}, card: "", G: null, N: null, off: [], at: performance.now() }, el = T.el = document.createElement("div");
-  el.className = "vl"; el.setAttribute("role", "application"); el.innerHTML = '<div class="vl-door" aria-hidden="true"><p>' + esc(w("opened")) + '</p></div><div class="vl-tags" aria-hidden="true"></div><div class="vl-top"></div><p class="vl-line" role="status"></p><div class="vl-dock" role="toolbar"></div><div class="vl-over"></div><div class="vl-flash" aria-hidden="true"></div>';
+  el.className = "vl"; el.setAttribute("role", "application"); el.innerHTML = '<div class="vl-door" aria-hidden="true"><p>' + esc(w("opened")) + '</p></div><div class="vl-tags" aria-hidden="true"></div><div class="vl-top"></div><p class="vl-line" role="status"></p><div class="vl-dock" role="toolbar" data-fades></div><div class="vl-over"></div><div class="vl-flash" aria-hidden="true"></div>';
   document.body.appendChild(el); document.documentElement.classList.add("vl-on"); inert(true); hands(T); knock = { uid: "", st: "" }; if (window.TPSfx) TPSfx.preload(["doorUp", "clap", "shutter", "walk", "walkOut"]); play("doorUp");
   try { history.pushState({ vl: 1 }, ""); T.pushed = true; } catch(e){} return T;
 }
@@ -99,7 +99,9 @@ function came(T, id, p){
   }).catch(function(e){ console.warn("visit", e); });
 }
 function went(T, id, why){ var p = T.seats[id]; delete T.seats[id]; delete T.ways[id]; if (T.G) T.G.leave(id); if (T.card === id) card(""); if (p && why !== "quiet") line(w(why === "lost" || p.gone ? "lost" : "left", { name: p.name })); top(); goDraw(); }
-function opened(T){ T.el.classList.add("open"); paint(); var k = "tp_vl_how", n = 0; try { n = +localStorage.getItem(k) || 0; localStorage.setItem(k, n + 1); } catch(e){} if (n < 2) setTimeout(function(){ if (L === T) line(w(matchMedia("(pointer: coarse)").matches ? "how" : "howKeys"), false, 7000); }, 1200); }
+/* after a while of walking about the buttons turn see-through (quiet.js); never while there is something to read or to answer */
+function quiet(T){ if (!window.TPQuiet) return; var q = TPQuiet({ view: T.el, busy: function(){ return !!(T.open_ || $(".vl-ask", T.el) || $(".vl-count", T.el) || $(".vl-line.on", T.el)); } }); q.start(); T.off.push(q.stop); }
+function opened(T){ T.el.classList.add("open"); quiet(T); paint(); var k = "tp_vl_how", n = 0; try { n = +localStorage.getItem(k) || 0; localStorage.setItem(k, n + 1); } catch(e){} if (n < 2) setTimeout(function(){ if (L === T) line(w(matchMedia("(pointer: coarse)").matches ? "how" : "howKeys"), false, 7000); }, 1200); }
 
 /* ── what they do ── */
 function acted(T, id, what, at, x){
@@ -179,7 +181,7 @@ function inert(yes){ [".hs-side", ".hs-over", "#topbar", "#sidebar"].forEach(fun
 /* ── over the room ── */
 function top(){
   if (!L) return; var T = L, mine = T.owner === T.me, n = Object.keys(T.seats).length, o = T.seats[T.owner] || P.info() || {}, h = btn("leave", "signout", w(mine ? "shut" : "leave"), "vl-pill vl-out") + '<p class="vl-pill vl-who"><span>' + esc(mine ? w("mine") : w("garage", { name: o.name || "" })) + '</span><b aria-label="' + esc(w("here", { n: n })) + '">' + RRG.ic(n > 1 ? "users" : "user") + n + "</b></p>" + (mine && n < MOST ? btn("invite", "userplus", w("invite"), "vl-pill vl-add") : "");
-  var e = $(".vl-top", T.el); if (e._h !== h){ e._h = h; e.innerHTML = h; }
+  var e = $(".vl-top", T.el); if (e._h !== h){ e._h = h; e.innerHTML = h; [].forEach.call(e.children, function(c){ c.dataset.fades = ""; }); }
 }
 function dock(){ if (!L) return; var on = L.G && L.G.doing(L.me) === "dance", h = btn("wave", "hand", w("wave")) + btn("dance", on ? "stop" : "music", w(on ? "stop" : "dance"), on ? "on" : "") + btn("say", "chat", w("say")) + btn("photo", "picture", w("photo")) + btn("play", "gamepad", w("play"), "vl-play"), e = $(".vl-dock", L.el); if (e._h !== h){ e._h = h; e.innerHTML = h; } }
 function line(words, stay, ms){ if (!L) return; var e = $(".vl-line", L.el); clearTimeout(L.lineT); if (!words && L.down) return; e.textContent = words; e.classList.toggle("on", !!words); if (words && !stay) L.lineT = setTimeout(function(){ e.classList.remove("on"); }, ms || 3200); }

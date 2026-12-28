@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.699.0] — 2026-12-29 AEDT — Buttons step back while you walk round a garage
+
+- After four quiet seconds the buttons and both sticks turn see-through, so the garage has the screen to itself. A tap, or a move of the mouse, brings them right back
+- A faded button works at the first press. While you walk with a thumb, only that stick is clear
+- Nothing fades while there is something to read, under a resting mouse, or while you go from button to button with the keyboard
+- The same in a friend's garage, and when friends are in one garage together
+- The way out of your character's eyes is now called "Change view" (시점 바꾸기); it said "Look around", which you were already doing
 ## 🐛 [2.698.0] — 2026-12-28 AEDT — The tune no longer breaks off when you go to another page
 
 - **Asked by:** the owner's list before Live: every check has to be green.

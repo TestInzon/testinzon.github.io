@@ -19,19 +19,21 @@
     if (!o.view) return { paint: function(){}, on: function(){ return false; }, start: function(){}, stop: function(){}, used: function(){} };
     var view = o.view, on = false, hid = [], back = null, pushed = false, timer = 0, go = document.createElement("button"), bar = document.createElement("div");
     go.type = "button"; go.className = "look-go"; go.hidden = true; bar.className = "look-bar"; bar.hidden = true;
-    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" hidden></button><button type="button" class="look-done"></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pad = document.createElement("div"), feet = false, busy = false, late = 0 /* asked to end while the eyes are shut: 1 by the way back, 2 by the page */, keys = {}, lids = document.createElement("div"), eyes = document.createElement("div"), dot = document.createElement("div"), mine = false, freed = 0, hand = "", over = null, aim = null;
-    eyes.className = "walk-pad look-pad"; eyes.hidden = true; eyes.innerHTML = "<i>" + RRG.ic("eye") + "</i>"; eyes.setAttribute("role", "img"); dot.className = "walk-dot"; dot.hidden = true; dot.innerHTML = "<p><kbd>Esc</kbd><span></span></p>";
-    lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i>" + RRG.ic("walk") + "</i>"; pad.setAttribute("role", "img"); (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(eyes); view.appendChild(dot); view.appendChild(lids);
+    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" data-fades hidden></button><button type="button" class="look-done" data-fades></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pad = document.createElement("div"), feet = false, busy = false, late = 0 /* asked to end while the eyes are shut: 1 by the way back, 2 by the page */, keys = {}, lids = document.createElement("div"), eyes = document.createElement("div"), dot = document.createElement("div"), mine = false, freed = 0, hand = "", over = null, aim = null;
+    eyes.className = "walk-pad look-pad"; eyes.hidden = true; eyes.innerHTML = "<i>" + RRG.ic("eye") + "</i>"; eyes.setAttribute("role", "img"); dot.className = "walk-dot"; dot.hidden = true; dot.innerHTML = "<p data-fades><kbd>Esc</kbd><span></span></p>";
+    lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i>" + RRG.ic("walk") + "</i>"; pad.setAttribute("role", "img"); pad.dataset.fades = eyes.dataset.fades = "stick"; (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(eyes); view.appendChild(dot); view.appendChild(lids);
     function paint(){
       var g = RRG.ic("eye") + "<span>" + escapeHTML(RRG.t("look.go")) + "</span>", d = RRG.ic("x") + "<span>" + escapeHTML(RRG.t("look.done")) + "</span>";
       if (go._h !== g){ go._h = g; go.innerHTML = g; go.setAttribute("aria-label", RRG.t("look.go")); if (window.TPHint) go.setAttribute("data-hint", "look.go"); else go.title = RRG.t("look.go"); } if (done._h !== d){ done._h = d; done.innerHTML = d; }
-      var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.go" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad")); eyes.setAttribute("aria-label", RRG.t("look.padEyes")); dot.querySelector("span").textContent = RRG.t("look.free");
+      var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.view" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad")); eyes.setAttribute("aria-label", RRG.t("look.padEyes")); dot.querySelector("span").textContent = RRG.t("look.free");
       bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pad.hidden = eyes.hidden = !(on && feet && touchy()); dot.hidden = !mine; bar.classList.toggle("mine", mine);
     }
     // the circle one points with (aim.js): in the middle for whoever walks or uses the keys, else where the mouse is. A finger needs none
     function where(){ var h = o.h3(); if (!on || busy || !h || !h.wander.at || hand === "touch") return null; if (feet) return fine() ? "middle" : null; return hand === "key" ? "middle" : over; }
     function fine(){ return !!hand || !!(window.matchMedia && matchMedia("(any-pointer: fine)").matches); }
     aim = window.TPAim ? TPAim({ view: view, own: !!o.own, place: where, find: function(x, y){ var h = o.h3(); return h ? h.wander.aimed(x, y) : null; } }) : { start: function(){}, stop: function(){}, look: function(){}, hit: function(){} };
+    // the buttons turn see-through after a while (quiet.js), but never while the line on how is there to be read
+    var quiet = window.TPQuiet ? TPQuiet({ view: view, busy: function(){ return busy || how.classList.contains("on"); } }) : { start: function(){}, stop: function(){}, wake: function(){} };
     aim.changed = function(t){ if (t && !how.classList.contains("on") && hand !== "touch") hint("tp_aimed", "look.use", "look.use"); };
     function told(t){ aim.hit(); if (!window.TPSfx || !window.TPThings) return; TPSfx.play(t.kind === "thing" ? TPThings.sound(t.key) : t.kind === "ride" ? TPThings.rideSound(t.key) : "tap"); }
     function pressed(at){ var h = o.h3(), t = h && (at === "middle" ? h.wander.press() : h.wander.press(at[0], at[1])); if (!t) aim.hit(); }
@@ -47,7 +49,7 @@
     function touchy(){ return !!(window.matchMedia && matchMedia("(any-pointer: coarse)").matches); }
     function hint(key, a, b){ var told = 0; try { told = +localStorage.getItem(key) || 0; localStorage.setItem(key, told + 1); } catch(e){} said(told < 2 ? RRG.t(matchMedia("(pointer: coarse)").matches ? a : b) : ""); }
     // into the character's eyes and out again; the room stays, only the way of looking changes
-    function walk(yes){ var h = o.h3(); if (!h || feet === yes || busy) return; busy = true; said(""); if (yes) TPSfx.preload(["walk", "walkOut"]); blink(function(){ return h.wander.walk(yes); }, function(){ busy = false; feet = yes; keys = {}; if (!yes) give(); paint(); if (late){ var w = late; late = 0; stop(w === 1); return; } if (yes) hint("tp_walked", "look.walkTouch", "look.walkMouse"); }); }
+    function walk(yes){ var h = o.h3(); if (!h || feet === yes || busy) return; busy = true; said(""); if (yes) TPSfx.preload(["walk", "walkOut"]); blink(function(){ return h.wander.walk(yes); }, function(){ busy = false; feet = yes; keys = {}; if (!yes) give(); paint(); quiet.wake(); if (late){ var w = late; late = 0; stop(w === 1); return; } if (yes) hint("tp_walked", "look.walkTouch", "look.walkMouse"); }); }
     // the eyes close and open again, and it is somebody else who looks: no flight through the furniture, and nobody waits while the room is measured
     function blink(then, open){
       if (matchMedia("(prefers-reduced-motion: reduce)").matches){ Promise.resolve(then()).then(open, open); return; }
@@ -66,13 +68,13 @@
     function said(x){ how._soon = false; how.textContent = x; how.classList.toggle("on", !!x); clearTimeout(timer); if (x) timer = setTimeout(function(){ how.classList.remove("on"); }, 6000); }
     function start(){
       var h = o.h3(); if (on || !h) return; on = true; back = document.activeElement; 
-      clear(); root.classList.add("looking"); bar.hidden = false; go.hidden = true; paint(); o.size({ l: 0, t: 0, r: 0, b: 0 }); h.wander.on(true); h.wander.told = told; hand = over = null; aim.start(); if (h.rest) h.rest(false);
+      clear(); root.classList.add("looking"); bar.hidden = false; go.hidden = true; paint(); o.size({ l: 0, t: 0, r: 0, b: 0 }); h.wander.on(true); h.wander.told = told; hand = over = null; aim.start(); quiet.start(); if (h.rest) h.rest(false);
       hint("tp_looked", "look.touch", "look.mouse"); done.focus({ preventScroll: true });
       try { history.pushState({ look: 1 }, ""); pushed = true; } catch(e){ pushed = false; }
     }
     function stop(fromBack){
       if (!on) return; if (busy){ late = late || (fromBack ? 1 : 2); return; } if (feet){ feet = false; give(); busy = true; blink(function(){ return o.h3() && o.h3().wander.walk(false); }, function(){ busy = false; var w = late; late = 0; stop(fromBack || w === 1); }); return; }
-      on = false; keys = {}; aim.stop(); view.classList.remove("aims"); var h = o.h3(); if (h){ h.wander.on(false); h.wander.told = null; } root.classList.remove("looking"); hid.splice(0).forEach(function(x){ x[0].classList.remove("look-away"); x[0].inert = x[1]; }); bar.hidden = true; said("");
+      on = false; keys = {}; aim.stop(); quiet.stop(); view.classList.remove("aims"); var h = o.h3(); if (h){ h.wander.on(false); h.wander.told = null; } root.classList.remove("looking"); hid.splice(0).forEach(function(x){ x[0].classList.remove("look-away"); x[0].inert = x[1]; }); bar.hidden = true; said("");
       o.size(); if (o.after) o.after(); paint(); var b = back && back.isConnected && back !== document.body ? back : go; b.focus({ preventScroll: true }); if (pushed && !fromBack){ pushed = false; history.back(); } pushed = false;
     }
     go.addEventListener("click", start); done.addEventListener("click", function(){ stop(); }); step.addEventListener("click", function(e){ if (!feet && !busy && (e.pointerType ? e.pointerType === "mouse" : !matchMedia("(pointer: coarse)").matches)) take(); walk(!feet); });
