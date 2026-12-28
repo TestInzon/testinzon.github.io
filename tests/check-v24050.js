@@ -22,7 +22,7 @@ const go = (h, verses, o = {}, t = T0) => { const r = C.apply(h, Object.assign({
   check("a part of them", go(paid, ["5:3"]).got === 0); check("a few more", go(paid, vs(5, 1, 8)).got === 0); check("learning on pays", go(paid, vs(5, 1, 10)).got === P.solo && go(paid, vs(5, 6, 7)).got === P.solo);
   check("whole chapters", go(go(seeded(), vs(20, 1, 15).concat(vs(21, 1, 27))).h, vs(21, 1, 27)).got === 0); check("tomorrow they pay again", go(paid, vs(5, 1, 5), {}, T0 + D).got === P.solo);
   r = go(seeded(), vs(5, 1, 5), { pct: 40 }); check("a first try too low says what it takes", r.got === 0 && r.note === "low"); r = go(r.h, vs(5, 1, 5)); check("...and can be made good, once", r.got === P.solo && go(r.h, vs(5, 1, 5)).got === 0);
-  r = go(go(go(seeded(), ["1:1"]).h, ["1:2"]).h, ["1:3"]); check("the day's limit holds, and says so", r.got === P.solo && go(r.h, ["1:4"]).got === 0 && go(r.h, ["1:4"]).note === "soloDay" && go(r.h, ["1:1"]).note === "");
+  r = { h: seeded() }; for (let i = 1; i <= P.soloDay; i++) r = go(r.h, ["1:" + i]); const over = ["1:" + (P.soloDay + 1)]; check("the day's limit holds, and says so", r.got === P.solo && go(r.h, over).got === 0 && go(r.h, over).note === "soloDay" && go(r.h, ["1:1"]).note === "");
   check("Impostor with bots, which has no verses, as before", go(go(seeded(), undefined).h, undefined).got === P.solo);
   r = go(paid, vs(5, 1, 5), { people: ["a", "b"] }); check("together the same verses pay as ever", r.got === P.tog[1] && go(r.h, vs(5, 1, 5), { people: ["a", "b"] }).got === P.tog[1]); check("...and playing them together first takes nothing from a round alone", go(go(seeded(), vs(5, 1, 5), { people: ["a"] }).h, vs(5, 1, 5)).got === P.solo);
   const list = go(paid, vs(5, 6, 9)).h; list.day.alone = { 0: [null, 7], 1: list.day.alone[1] }; check("lists as the database gives them back", go(list, ["1:1", "1:2"]).got === 0 && go(list, ["1:9"]).got === P.solo);
@@ -38,7 +38,7 @@ const go = (h, verses, o = {}, t = T0) => { const r = C.apply(h, Object.assign({
   const play = (h, l) => l.reduce((x, e) => go(x, e[0], { people: e[1] }).h, h), day = play(seeded(), [[["1:1"]]]), bring = (a, g) => C.apply(a, { type: "guest", n: all(g), house: g }, at(T0 + H)), guest = l => play({ born: 5 }, l);
   check("the same verses as a guest and in the account: once", bring(day, guest([[["1:1"]]])).got === 0); check("others count", bring(day, guest([[["1:2"]]])).got === P.solo);
   const all8 = play(seeded(), Array.from({ length: P.togDay }, () => [["2:1"], ["a", "b", "c", "d"]])); check("rounds together: no second day's worth", bring(all8, guest(Array.from({ length: P.togDay }, () => [["2:1"], ["e", "f", "g", "h"]]))).got === 0);
-  const some = play(seeded(), Array.from({ length: 6 }, () => [["2:1"], ["a", "c"]])); check("...but what is left of the day", bring(some, guest(Array.from({ length: 4 }, () => [["2:1"], ["a", "b"]]))).got === 2 * P.tog[1]);
+  const some = play(seeded(), Array.from({ length: P.togDay - 2 }, () => [["2:1"], ["a", "c"]])); check("...but what is left of the day", bring(some, guest(Array.from({ length: 4 }, () => [["2:1"], ["a", "b"]]))).got === 2 * P.tog[1]);
   const y = bring(seeded({ gift: { n: 3, k: at(T0).day - 1, at: T0 - D, a: 8 } }), C.apply({ born: 5 }, { type: "gift" }, at(T0)).h); check("a gift brought along has the size of its step", y.h.gift.a === P.gift[y.h.gift.n]);
 }
 // 4. A day of cheating: what every trick we know can bring, as numbers

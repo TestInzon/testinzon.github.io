@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐚 [2.706.0] — 2026-12-29 AEDT — Shells are easier to earn
+
+- **The owner's words:** "we don't want things to be too hard to achieve either", "ensure shells are full numbers", and yes to 12 a round alone and 20 to 30 together.
+- **Rounds of every game, What's that verse again? too:** alone 12 (was 5); together 20, 24, 27 or 30 each, with one, two, three, or four and more others (was 12, 15, 18, 20).
+  As many paid rounds a day as before: three alone, eight together, five with the same one person.
+- **The most a day:** 600 (was 400). What is over still comes the next day.
+- **The rest that one plays or learns for, about a quarter more:** a verse in Your verses 3, up to 25 a day (2, 20); a new verse all right in a game 4, for 13 a day (3, 10);
+  a chapter hidden and revealed in Origin 13 (10); the first round with a friend each week 6 more (5).
+- **Unchanged:** the daily gift, days in a row, the welcome gift, achievements, and every price in My house.
+- **Always whole:** everything that is paid passes one place that keeps it whole, whoever hands it in.
+- **For the code:** all amounts stand in P at the top of shells.js; the handbook and "How shells work" read them from there. New: tests/check-v2-whole-shells.js (whole numbers, sums that
+  add up, never less than before 28 Dec). The older shell checks take their amounts from P now. No Firebase change.
+- **Known:** a guest who earned verses before this release and then signs in to an account that had the same verses is counted down 4 for each, not 3.
+- **Status:** On Test, not on Live.
 ## 🐛 [2.705.0] — 2026-12-29 AEDT — The village as a picture has its top row right again
 
 - **Seen on Test right after v2.704.0:** where a device shows the village as a picture (Ultra low, or no 3D), the bell and the player's button lay on the picture, at the left. They stand at the top right as on every page.

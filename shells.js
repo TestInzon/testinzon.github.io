@@ -41,10 +41,14 @@
   // ── Numbers ── (13pages/my-house/prices.py worked them out)
   var P = {
     welcome: 35, gift: [5, 6, 7, 8, 9, 10, 12],
-    review: 2, reviewMax: 20, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
-    verse: 3, verseDay: 10, chapter: 10, badge: 20, one: 50,
-    solo: 5, soloDay: 3, tog: [12, 15, 18, 20], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
-    friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5,
+    /* v2.706.0, the owner, 28 Dec 2026: "we don't want things to be too hard to achieve either", "ensure shells are full numbers". A round pays a good deal more, as
+       many times a day as before: alone 12 (was 5), together 20 24 27 30 (was 12 15 18 20), and a day holds 600 (was 400). The rest that one plays or learns for went up
+       by a quarter, to the nearest whole shell: review 2 and 20, verse 3 and 10 a day, chapter 10, friend 5 before. What comes for coming back (gift, streak), badges and
+       prices stayed. To pay more or less, change it here and nowhere else; only whole numbers (tests/check-v2-whole-shells.js), then node tools/handbook.js. */
+    review: 3, reviewMax: 25, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
+    verse: 4, verseDay: 13, chapter: 13, badge: 20, one: 50,
+    solo: 12, soloDay: 3, tog: [20, 24, 27, 30], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
+    friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
@@ -341,10 +345,12 @@
     return into(h, parts, note, first, c);
   }
   function into(h, parts, note, first, c){
+    // Shells are whole, always, whoever hands them in and however they were shared out: everything that is paid comes through here
+    parts.forEach(function(x){ x.n = Math.round(x.n); }); parts = parts.filter(function(x){ return x.n > 0; });
     // Into the purse, never more than a day's worth; the rest comes with the next ones.
     var p = h.purse || { earned: 0, spent: 0, today: 0, dayAt: 0 };
     var newDay = first || (typeof p.dayAt === "number" && (c.now - p.dayAt > NEW_DAY + 5000 || p.dayAt - c.now > DAY));
-    var want = parts.reduce(function(n, x){ return n + x.n; }, 0) + num(h.owe);
+    var want = parts.reduce(function(n, x){ return n + x.n; }, 0) + Math.round(num(h.owe));
     var got = Math.min(want, Math.max(0, P.dayCap - (newDay ? 0 : num(p.today))));
     if (got > 0){
       if (newDay){ p.today = got; p.dayAt = c.stamp; } else p.today = num(p.today) + got;

@@ -17,37 +17,39 @@ const go = (h, ev, d, hour) => { const r = C.apply(h, ev, at(d, hour)); return r
 const old = () => ({ purse: { earned: 100, spent: 0, today: 0, dayAt: 0 } });
 let k = 0; const round = (o = {}) => Object.assign({ type: "round", key: "r" + ++k, pct: 90, words: 30, people: [] }, o);
 
+// The amounts come from P alone, so that a change of one of them is a change in one place. What each must be at least: tests/check-v2-whole-shells.js
+const rep = (n, x) => Array.from({ length: n }, () => x), top = n => Math.min(P.reviewMax, P.review * n);
 // 1. Rounds
-{ let r = go(old(), round(), D0); check("a round alone pays 5", r.got === 5, r.got);
+{ let r = go(old(), round(), D0); check("a round alone pays", r.got === P.solo, r.got);
   const twice = { type: "round", key: "same", pct: 90, words: 30 }; r = go(old(), twice, D0); check("the same round never pays twice", go(r.h, twice, D0).none);
-  let h = old(), got = []; for (let i = 0; i < 5; i++){ r = go(h, round(), D0); h = r.h; got.push(r.got); } check("alone, three a day", got.join() === "5,5,5,0,0", got);
-  const by = [1, 2, 3, 4, 9].map(k => go(old(), round({ people: Array.from({ length: k }, (x, i) => "a" + i) }), D0).got); check("the more together, the more for each: 12, 15, 18, 20 and no further", by.join() === "12,15,18,20,20", by);
+  let h = old(), got = []; for (let i = 0; i < P.soloDay + 2; i++){ r = go(h, round(), D0); h = r.h; got.push(r.got); } check("alone, so many a day", got.join() === rep(P.soloDay, P.solo).concat(0, 0).join(), got);
+  const by = [1, 2, 3, 4, 9].map(k => go(old(), round({ people: Array.from({ length: k }, (x, i) => "a" + i) }), D0).got); check("the more together, the more for each, up to four others and no further", by.join() === P.tog.concat(P.tog[3]).join() && P.tog.length === 4 && P.tog.every((n, i) => n > (P.tog[i - 1] || P.solo)), by);
   check("under 60% or a handful of words pays nothing, and says why", go(old(), round({ pct: 59 }), D0).note === "low" && go(old(), round({ words: 4 }), D0).got === 0);
-  h = old(); got = []; for (let i = 0; i < 7; i++){ r = go(h, round({ people: ["a"] }), D0); h = r.h; got.push(r.got); } check("the same two people, five a day", got.join() === "12,12,12,12,12,0,0", got);
-  h = old(); let n = 0; for (let i = 0; i < 12; i++){ r = go(h, round({ people: ["a", "b", "c" + i] }), D0); h = r.h; if (r.got) n++; } check("rounds together, eight a day", n === 8, n);
-  r = go(old(), round({ people: ["f1", "x"], friends: ["f1", "f9"] }), D0); check("a friend's first round of the week, 5 more", r.got === 20, r.parts); check("once a week", go(r.h, round({ people: ["f1", "x"], friends: ["f1"] }), D0).got === 15); }
+  h = old(); got = []; for (let i = 0; i < P.samePair + 2; i++){ r = go(h, round({ people: ["a"] }), D0); h = r.h; got.push(r.got); } check("the same two people, so many a day", got.join() === rep(P.samePair, P.tog[0]).concat(0, 0).join(), got);
+  h = old(); let n = 0; for (let i = 0; i < P.togDay + 4; i++){ r = go(h, round({ people: ["a", "b", "c" + i] }), D0); h = r.h; if (r.got) n++; } check("rounds together, so many a day", n === P.togDay, n);
+  r = go(old(), round({ people: ["f1", "x"], friends: ["f1", "f9"] }), D0); check("a friend's first round of the week, some more", r.got === P.tog[1] + P.friend, r.parts); check("once a week", go(r.h, round({ people: ["f1", "x"], friends: ["f1"] }), D0).got === P.tog[1]); }
 // 2. Learning
-{ let r = go(old(), { type: "verses", verses: ["22:20", "22:21"] }, D0); check("new verses, 3 each", r.got === 6); check("never again", go(r.h, { type: "verses", verses: ["22:20"] }, D0 + 9).none);
-  r = go(old(), { type: "verses", verses: Array.from({ length: 14 }, (x, i) => "1:" + (i + 1)) }, D0); check("ten a day", r.got === 30); check("the others are still new tomorrow", go(r.h, { type: "verses", verses: ["1:11", "1:12"] }, D0 + 1).got === 6);
-  r = go(old(), { type: "chapter", c: "7" }, D0); check("a chapter once, 10, and it is no round", r.got === 10 && !go(go(old(), { type: "gift" }, D0).h, { type: "chapter", c: "7" }, D0).parts.some(p => p.k === "double") && go(r.h, { type: "chapter", c: "7" }, D0 + 3).none);
+{ let r = go(old(), { type: "verses", verses: ["22:20", "22:21"] }, D0); check("new verses, so many each", r.got === 2 * P.verse); check("never again", go(r.h, { type: "verses", verses: ["22:20"] }, D0 + 9).none);
+  r = go(old(), { type: "verses", verses: Array.from({ length: P.verseDay + 4 }, (x, i) => "1:" + (i + 1)) }, D0); check("so many a day", r.got === P.verseDay * P.verse); check("the others are still new tomorrow", go(r.h, { type: "verses", verses: ["1:" + (P.verseDay + 1), "1:" + (P.verseDay + 2)] }, D0 + 1).got === 2 * P.verse);
+  r = go(old(), { type: "chapter", c: "7" }, D0); check("a chapter once, and it is no round", r.got === P.chapter && !go(go(old(), { type: "gift" }, D0).h, { type: "chapter", c: "7" }, D0).parts.some(p => p.k === "double") && go(r.h, { type: "chapter", c: "7" }, D0 + 3).none);
   r = go(old(), { type: "badge", id: "st_first" }, D0); check("an achievement once, 20, Origin's none", r.got === 20 && go(r.h, { type: "badge", id: "st_first" }, D0 + 3).none && go(old(), { type: "badge", id: "origin_words_100" }, D0).none);
   const rev = (n, all = true, next = D0 + 1) => ({ type: "review", n, all, next });
-  check("Reviews by the verse: 2 each, 20 at most", [0, 1, 4, 10, 40].map(n => go(old(), rev(n), D0).got).join() === "0,2,8,20,20" && go(old(), rev(0), D0).none);
-  let h = old(), got = []; for (let d = 0; d < 13; d++){ r = go(h, rev(12, true, D0 + d + 1), D0 + d); h = r.h; got.push(r.got); } check("days in a row, up to 10 more", got.join() === "20,21,22,23,24,25,26,27,28,29,30,30,30", got);
+  check("Reviews by the verse, up to the day's most", [0, 1, 4, 10, 40].map(n => go(old(), rev(n), D0).got).join() === [0, 1, 4, 10, 40].map(top).join() && top(40) === P.reviewMax && go(old(), rev(0), D0).none);
+  let h = old(), got = []; for (let d = 0; d < 13; d++){ r = go(h, rev(12, true, D0 + d + 1), D0 + d); h = r.h; got.push(r.got); } check("days in a row, up to so many more", got.join() === got.map((x, i) => P.reviewMax + Math.min(i, P.streak)).join() && got[12] === P.reviewMax + P.streak, got);
   const split = sizes => { let x = old(), sum = 0; for (let d = 0; d < 3; d++){ const q = go(x, rev(9, true, D0 + d + 1), D0 + d); x = q.h; } sizes.forEach((n, i) => { const q = go(x, rev(n, i === sizes.length - 1, D0 + 4), D0 + 3); if (!q.none){ x = q.h; sum += q.got; } }); return sum; };
-  check("in pieces or at one go, the same", split([14]) === 23 && split([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]) === 23 && split([6]) === split([2, 1, 3]), [split([14]), split([6])]);
-  r = go(old(), rev(3, false), D0); check("half way pays its verses, and is no finished round", r.got === 6 && !r.h.rev && !r.h.day.done && !(r.h.week || {})[D0]); check("what Start promises is what comes", C.reviewWorth(r.h, D0, 5) === go(r.h, rev(5), D0).got && C.reviewWorth(old(), D0, 9) === 18 && C.reviewWorth(old(), D0, 0) === 0);
-  check("after the day's reviews only new verses, up to the 20", go(go(old(), rev(8), D0).h, rev(8), D0).got === 4 && go(go(old(), rev(10), D0).h, rev(5), D0).none);
+  check("in pieces or at one go, the same", split([14]) === P.reviewMax + 3 && split(rep(14, 1)) === P.reviewMax + 3 && split([6]) === split([2, 1, 3]), [split([14]), split([6])]);
+  r = go(old(), rev(3, false), D0); check("half way pays its verses, and is no finished round", r.got === top(3) && !r.h.rev && !r.h.day.done && !(r.h.week || {})[D0]); check("what Start promises is what comes", C.reviewWorth(r.h, D0, 5) === go(r.h, rev(5), D0).got && C.reviewWorth(old(), D0, 9) === top(9) && C.reviewWorth(old(), D0, 0) === 0);
+  check("after the day's reviews only new verses, up to the day's most", go(go(old(), rev(8), D0).h, rev(8), D0).got === P.reviewMax - top(8) && go(go(old(), rev(10), D0).h, rev(5), D0).none);
   const away = C.streakAfter({ n: 9, d: D0, nx: D0 + 5, w: C.weekNo(D0), u: 0 }, D0 + 5); check("days without anything to review cost nothing", away.n === 9, away);
   const missed = C.streakAfter({ n: 9, d: D0, nx: D0 + 1, w: C.weekNo(D0), u: 0 }, D0 + 9); check("a few missed days take a little, never all", missed.n === 5, missed); }
 // 3. The daily gift
 { let h = old(), got = [], r; for (let d = 0; d < 9; d++){ r = go(h, { type: "gift" }, D0 + d); h = r.h; got.push(r.got); } check("the gift climbs to 12 and stays", got.join() === "5,6,7,8,9,10,12,12,12", got);
   check("once a day", go(h, { type: "gift" }, D0 + 8, 20).none); r = go(h, { type: "gift" }, D0 + 10); check("one missed day, one step back", r.got === 10, r.got); check("a week away starts anew", go(h, { type: "gift" }, D0 + 30).got === 5);
-  r = go(go(old(), { type: "gift" }, D0).h, round(), D0); check("a finished round doubles it", r.got === 5 + 5, r.parts); check("only once", go(r.h, round(), D0).got === 5);
+  r = go(go(old(), { type: "gift" }, D0).h, round(), D0); check("a finished round doubles it", r.got === P.solo + P.gift[0], r.parts); check("only once", go(r.h, round(), D0).got === P.solo);
   r = go(go(old(), round(), D0).h, { type: "gift" }, D0); check("also when the round came first", r.got === 10, r.parts); check("a low score still finishes a round", go(go(old(), { type: "gift" }, D0).h, round({ pct: 10 }), D0).got === 5);
   check("moving the clock over midnight doesn't bring it back", go(go(old(), { type: "gift" }, D0, 23.9).h, { type: "gift" }, D0 + 1, 0.1).none); }
 // 4. A day's limit, and the very first time
-{ let h = old(), r, sum = 0; for (let i = 0; i < 30; i++){ r = go(h, { type: "badge", id: "b" + i }, D0); h = r.h; sum += r.got; } check("never more than " + P.dayCap + " a day", sum === P.dayCap, sum); check("what is over comes the next day", h.owe === 200 && go(h, round(), D0 + 1).got === 205, h.owe);
+{ let h = old(), r, sum = 0; const many = P.dayCap / P.badge + 10; for (let i = 0; i < many; i++){ r = go(h, { type: "badge", id: "b" + i }, D0); h = r.h; sum += r.got; } check("never more than " + P.dayCap + " a day", sum === P.dayCap, sum); check("what is over comes the next day", h.owe === 10 * P.badge && go(h, round(), D0 + 1).got === h.owe + P.solo, h.owe);
   r = go({}, { type: "gift" }, D0); check("a welcome gift the first time, once", r.got === 5 + P.welcome && r.first && !go(r.h, round(), D0).first);
   const guest = go(go({}, { type: "gift" }, D0).h, round(), D0).h; r = go({}, { type: "guest", n: C.balance(guest), house: guest }, D0); check("a guest's shells come along, no second welcome", r.got === C.balance(guest), r.got); const late = go(old(), { type: "guest", n: C.balance(guest), house: guest }, D0); check("also to an account that has shells already, without a second welcome (v2.399.0)", late.got === C.balance(guest) - P.welcome && late.parts.every(p => p.k === "guest"), late.parts); }
 // 5. Spending

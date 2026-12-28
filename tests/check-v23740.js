@@ -68,11 +68,11 @@ const at = (t, off = -660) => ({ now: t, day: C.dayNo(t, off), stamp: t }), all 
   }
   const left = () => JSON.parse(store["tp_house|due|me"] || "[]").length, open = async () => { const t = page(); t.hear("me", db); await sleep(30); return t; };
   db = { purse: { earned: 100, spent: 0, today: 0, dayAt: Date.now() - H }, told: 1 };
-  let t = await open(); await t.round({ key: "r1", pct: 100, words: 30, people: ["a"] }); check("page: paid, and nothing is left waiting", db.purse.earned === 112 && !left());
-  answer = "never"; t.round({ key: "r2", pct: 100, words: 30, people: ["a"] }); t.badge("imp_x"); await sleep(20); check("page: no answer: it waits on the device", db.purse.earned === 112 && left() === 2);
-  answer = "yes"; await open(); check("page: the next page sends it", db.purse.earned === 112 + 12 + P.badge && !left(), [db.purse, left()]);
-  await open(); check("page: and only once", db.purse.earned === 112 + 12 + P.badge);
-  answer = "lost"; t = await open(); t.round({ key: "r3", pct: 100, words: 30, people: ["a"] }); await sleep(20); const got = db.purse.earned; answer = "yes"; await open(); check("page: saved, but the answer never came: sent again, paid once", got === 144 + 12 && db.purse.earned === got && !left(), [got, db.purse.earned, left()]);
+  let t = await open(); await t.round({ key: "r1", pct: 100, words: 30, people: ["a"] }); check("page: paid, and nothing is left waiting", db.purse.earned === 100 + P.tog[0] && !left());
+  answer = "never"; t.round({ key: "r2", pct: 100, words: 30, people: ["a"] }); t.badge("imp_x"); await sleep(20); check("page: no answer: it waits on the device", db.purse.earned === 100 + P.tog[0] && left() === 2);
+  answer = "yes"; await open(); check("page: the next page sends it", db.purse.earned === 100 + 2 * P.tog[0] + P.badge && !left(), [db.purse, left()]);
+  await open(); check("page: and only once", db.purse.earned === 100 + 2 * P.tog[0] + P.badge);
+  answer = "lost"; t = await open(); t.round({ key: "r3", pct: 100, words: 30, people: ["a"] }); await sleep(20); const got = db.purse.earned; answer = "yes"; await open(); check("page: saved, but the answer never came: sent again, paid once", got === 100 + 3 * P.tog[0] + P.badge && db.purse.earned === got && !left(), [got, db.purse.earned, left()]);
   t = await open(); t.badges({ imp_x: { ts: Date.now() }, imp_new: { ts: Date.now() }, imp_old: { ts: 1700000000000 }, origin_first_light: { ts: Date.now() } }); await sleep(60);
   check("page: an achievement that was never paid is paid, once; old ones and Origin's aren't", db.ach.imp_new === 1 && !db.ach.imp_old && !db.ach.origin_first_light && db.purse.earned === got + P.badge, [db.ach, db.purse.earned]);
   // 4. Where it is called from
