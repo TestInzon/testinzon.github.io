@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.632.0] — 28 December 2026 AEDT — Impostor: the small line at night is as long for everybody
+
+- The grey line above the names at night was a fifth shorter for the Guardian and the impostor than for a civilian on the first night, so its length alone
+  could tell somebody beside them. Every role's line says the same as before in about as many letters now, English and Korean, on as many rows.
+- **Checks:** tests/card.mjs measures these lines for every role, on both kinds of night, at nine screen sizes. No Firebase change.
+
 ## 🐛 [2.631.0] — 28 December 2026 AEDT — Impostor: the small lines of a card take two rows for everybody
 
 - In Korean many words had their small line on one row, while an impostor's tip took two: somebody beside them could have seen it without reading. Every

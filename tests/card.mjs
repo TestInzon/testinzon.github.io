@@ -4,6 +4,7 @@
 // have, English and Korean, one and two impostors, the shortest and the longest words, with the longest line under the word and with a word somebody typed:
 //   - what I am comes first and is the largest thing on the card, and every line of a card fits it;
 //   - every line stands at the same place, in the same size and colour, with as many rows, whatever the card says;
+//   - at night the small line above the names is as long for every part, with as many rows (it was a fifth shorter for some);
 //   - a press opens the card; held, it closes when it is let go; tapped, it stays; only "I'm ready" goes on.
 // node tests/card.mjs [--save dir] [--only width,width]. Needs a browser, as tests/center.mjs does.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
@@ -79,6 +80,14 @@ async function run(o){
     await down(); await up(); await sleep(150); check("a tap closes an open card", !(await open_()));
     await down(); await sleep(150); check("a press opens it at once", await open_()); await sleep(700); check("it stays as long as it is held", await open_()); await up(); await sleep(150); check("let go, it is closed", !(await open_()));
     await down(); await sleep(60); await up(); await sleep(250); check("a tap opens it, and it stays", await open_());
+  }
+  if (o.lines === "own"){   // the line above the names at night
+    const asks = await ps[0].evaluate(() => { const area = document.getElementById("impNightArea"), note = document.getElementById("impNightNote"), was = [area.className, note.innerHTML], f = document.createRange(); area.classList.remove("hidden"); area.style.setProperty("display", "block", "important");
+      const r = [1, 2].map(day => ["civilian", "guardian", "watchman", "impostor", "both"].map(who => { const text = impNightAsk({ imp: { day } }, who === "both" ? "impostor" : who, who === "both"); note.innerHTML = impSameSize(escapeHTML(text), []); f.selectNodeContents(note.querySelector(".imp-same > :not([aria-hidden])"));
+        const rows = {}; for (const x of f.getClientRects()){ const k = Math.round(x.top / 5); rows[k] = (rows[k] || 0) + x.width; } const w = Object.values(rows).map(Math.round); return { who, day, text, rows: w.length, long: w.reduce((a, b) => a + b, 0), wide: Math.max(...w) }; }));
+      area.className = was[0]; area.style.removeProperty("display"); note.innerHTML = was[1]; return r; });
+    if (process.env.SAY) console.log(name, JSON.stringify(asks.flat().map(a => [a.who, a.day, a.rows, a.long, a.wide])));
+    for (const night of asks){ const L = night.map(a => a.long), W = night.map(a => a.wide); check("night " + night[0].day + ": the line above the names is as long for every part", Math.min(...L) > 100 && Math.max(...L) <= Math.min(...L) * 1.09 && Math.max(...W) <= Math.min(...W) * 1.2, night.map(a => [a.text, a.long, a.wide])); check("night " + night[0].day + ": in as many rows", new Set(night.map(a => a.rows)).size === 1, night.map(a => a.rows)); }
   }
   for (const p of ps) await p.browserContext().close();
 }

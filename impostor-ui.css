@@ -237,3 +237,5 @@ body.imp-page #impNameRow{ margin-bottom:22px; } #impNameNote{ margin:8px 0 0; }
   body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn{ min-height:48px; padding:5px 9px; font-size:1rem; line-height:1.2; } body.imp-page.gs #stageMain :is(#impVoteList, #impNightList) .imp-vote-btn :is(.imp-seat, .avatar-img){ width:32px; height:32px; }
   .imp-vote-who small{ font-size:.84rem; line-height:1.2; }
 }
+/* the line above the names at night: its rows are about as wide as each other, so its shape tells no part (tests/card.mjs) */
+#impNightNote{ text-wrap:balance; }
