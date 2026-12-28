@@ -7985,7 +7985,6 @@ function rrgSidebarOutsideDown(ev){
   if (t.closest("#sbToggleBtn")) return; // the hamburger toggles it itself (inside .topbar, named for clarity)
   if (t.closest(".pp-panel")) return; // the profile panel sits above the menu; interacting with it is not an outside press
   if (t.closest("#profilePanelPop")) return;
-  if (t.closest(".home-door")) return; // Home's door stands beside the menu and would jump away from under the finger: the press was lost
   rrgSetSidebar("hidden");
 }
 let rrgPageshowWired = false;

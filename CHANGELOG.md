@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.647.0] — 2026-12-28 AEDT — Home without the "My house" pill at the bottom left
+
+- The "My house" pill is gone from Home, with the garage behind it and without, on every size. Without the garage nothing stands at the foot any more, and the cards use that room
+- Look around and Hide garage stay as icons at the right, and Undo still comes for six seconds after hiding
+- My house is in the menu, in the window behind your photo and on My profile, as before
 ## ✨ [2.646.0] — 2026-12-28 AEDT — A study plan that will be tough says so first
 
 - **A box of its own above the plan's summary**, when the plan needs over a quarter more time a day than chosen: "This plan will be tough", or "very tough" at more than double, with what it needs and what was chosen side by side. Warm, never red, and it can be saved as before with no extra question.
