@@ -51,12 +51,13 @@ export class Coat {
     g.boundingSphere = src.boundingSphere; g.setAttribute('ly', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: MOST }, (_, i) => i + 1)), 1));
     g.setAttribute('hair', this.hair = new THREE.BufferAttribute(new Uint8Array(n), 1, true));
     const base = C.material, u = base.userData.u, m = this.material = new THREE.MeshStandardMaterial({ map: base.map, roughness: .85 });
-    this.u = { uFL: { value: HAIR[C.id] / 2.2 }, uFS: { value: SCALE }, uFN: { value: 8 } };
+    this.u = { uFL: { value: HAIR[C.id] / 2.2 }, uFS: { value: SCALE }, uFN: { value: 8 }, uWind: { value: this.wind = new THREE.Vector4(0, 0, 0, 0) }, uGust: this.gust = { value: 0 } };      // wind in the fur (ride3d.js): where it blows to, and how hard. Two sums for each point, no layer more
     m.onBeforeCompile = s => {
       base.onBeforeCompile(s); Object.assign(s.uniforms, this.u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ly, hair; varying float vLy, vHair; uniform float uFL, uFN;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ly, hair; varying float vLy, vHair; uniform float uFL, uFN; uniform vec4 uWind; uniform float uGust;')
         .replace('vRest = position * 2.2;', `vRest = position * 2.2; vLy = ly / uFN; vHair = hair; { vec3 n0 = normalize(normal), dn = vec3(0., -1., 0.); dn -= n0 * dot(dn, n0); float k = hair * uFL;
-          transformed += n0 * k * vLy * (1. - .35 * vLy) + dn * k * vLy * vLy * .95; }`);
+          transformed += n0 * k * vLy * (1. - .35 * vLy) + dn * k * vLy * vLy * .95 * (1. - .7 * abs(uWind.w));
+          if (uWind.w > .01) { vec3 wd = uWind.xyz - n0 * dot(uWind.xyz, n0); transformed += (wd * (1.15 + .55 * sin(dot(position, vec3(9., 23., 7.)) + uGust)) - n0 * .30) * k * vLy * vLy * uWind.w; } }`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
           varying float vLy, vHair; uniform float uFS;
           float h31(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
@@ -84,7 +85,7 @@ export class Coat {
           float tipK = mix(.86, 1.14, vLy) * (.94 + .12 * rnd);`)
         .replace('#include <opaque_fragment>', 'outgoingLight *= tipK;\n#include <opaque_fragment>');
     };
-    m.customProgramCacheKey = () => 'tp-coat-4'; m.alphaToCoverage = fine; if (fine) m.defines.ALPHA_TO_COVERAGE = '';
+    m.customProgramCacheKey = () => 'tp-coat-5'; m.alphaToCoverage = fine; if (fine) m.defines.ALPHA_TO_COVERAGE = '';
     const k = this.mesh = new THREE.SkinnedMesh(g, m); k.name = C.id + '-coat'; k.bind(C.skeleton, new THREE.Matrix4()); k.frustumCulled = C.mesh.frustumCulled; k.receiveShadow = C.mesh.receiveShadow; k.raycast = () => {};
     /* as many layers as the crowd and the device allow; none where a hair would be thinner than a dot of the screen */
     const at = new THREE.Vector3(), size = new THREE.Vector2();

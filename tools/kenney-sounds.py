@@ -148,6 +148,21 @@ for n,(a,b,c) in enumerate(((1,3,1),(4,0,3)),1):
     m=new(.24); put(m,hit(f'impactGeneric_light_00{a}',.003,.12),.03,1.); put(m,hit(f'impactGeneric_light_00{b}',.003,.12),.036,.7); put(m,hit(f'impactSoft_medium_00{c}',.003,.12),.03,.35); save(f'k-five-{n}',hall(m,.3,.16,3600),-19,.05)
 m=new(.36); put(m,hit('metalClick',.004,.12,300,7000),.02,.8); put(m,hit('metalLatch',.004,.14,300,7000),.095,1.); save('k-shutter',m,-25,.05)
 
+# ── Riding through the world (ride3d.js, v2.731.0) ──
+# a light bump against somebody: cloth and a soft body, more "oops" than "ouch". Two takes.
+for i,(s,c) in enumerate(((1,1),(3,3)),1):
+    m=new(.26); put(m,hit(f'impactSoft_medium_00{s}',.004,.18,70,2600),.012,.9); put(m,hit(f'cloth{c}',.02,.16,300,4200),.03,.35); save(f'k-ride-bump-{i}',m,-26)
+# two rides like bumper cars: a rubber thump that gives, and the wooden body behind it
+for i in (1,2,3):
+    m=new(.34); put(m,thud(190,92,.24,13),.01,.62); put(m,hit(f'impactPlank_medium_00{i}',.003,.2,120,2400),.012,.6); put(m,hit(f'impactSoft_heavy_00{i}',.004,.2,60,1800),.01,.75); save(f'k-ride-knock-{i}',m,-21)
+# down again after a hilltop: springs, and what hangs on it rattles once
+for i in (1,2):
+    m=new(.32); put(m,hit(f'impactSoft_heavy_00{i+2}',.004,.2,50,900),.012,.95); put(m,hit(f'impactMetal_light_00{i}',.002,.12,500,2600),.05,.10); save(f'k-ride-thump-{i}',m,-26)
+# onto the seat and off it again
+m=new(.34); put(m,hit('cloth2',.03,.2,250,5000),.05,.55); put(m,hit('impactSoft_medium_002',.004,.16,70,1500),.12,.85); put(m,hit('handleSmallLeather',.01,.14,200,3000),.16,.3); save('k-ride-on',m,-27)
+m=new(.34); put(m,hit('cloth4',.03,.2,250,5000),.05,.5); put(m,hit('footstep_carpet_003',.012,.14,60,1500),.16,.9); save('k-ride-off',m,-28)
+# up into the wind
+m=new(.8); put(m,whoosh(.74,260,1300,.3),.01,.8); put(m,hit('cloth1',.04,.25,200,3500),.06,.5); save('k-ride-lift',m,-26,.2)
 # ── Fishing and the rental boats (fishing.js, boats.js, v2.720.0) ── the water is drawn here, reel and boards are Kenney's
 def drop(f0,f1,d,g=1.): t=T(d); f=f0+(f1-f0)*np.minimum(t/(d*.55),1)**.7; return g*np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(t/.003,1)*np.exp(-t*7/d)
 def wash(d,lo,hi,a=.012,k=3.): t=T(d); return band(R.standard_normal(len(t)),lo,hi)/3*np.minimum(t/a,1)*np.exp(-t*k*2.2/d)

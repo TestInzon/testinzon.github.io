@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.730.0';
+import { fit, coated } from './models3d.js?v=2.731.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -46,7 +46,7 @@ class Wind {
 const GREY = '#c9ced6', INK = '#2b2f36';
 /* what the hands hold, set for each rider: the bar comes to them, not their arms to the bar. Measured on every one of the ten
    (tests/check-v23940.js): just within reach, clear of body and head. [how far ahead, how high, how far apart, and the glider's frame: half its width] */
-const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.27, 1.49, .44], maggie: [.52, 1.50, .60] };
+export const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.27, 1.49, .44], maggie: [.52, 1.50, .60] };
 const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.07, 0.54, 0.37, 0.76], wommy: [0.1, 0.48, 0.53, 0.84], lumi: [0.22, 0.36, 0.34, 0.86], koki: [-0.05, 0.27, 0.39, 1.0], koda: [0.1, 0.48, 0.43, 1.03], paddy: [0.19, 0.57, 0.45, 0.76], kiki: [0.28, 0.33, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.21, 0.41, 0.34, 0.68], maggie: [0.4, 0.42, 0.47, 0.84] };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), way = (a, b, r, n = 10) => new THREE.TubeGeometry(new THREE.LineCurve3(V3(...a), V3(...b)), 1, r, n), knob = (r, p) => new THREE.SphereGeometry(r, 12, 8).translate(...p);
 /* two places to hold on a bar that runs across: palms on it from above and behind */
@@ -54,7 +54,7 @@ function places(o, x, y, z, r, back) {
   const h = {}; for (const [s, q] of [['L', -1], ['R', 1]]) { const g = new THREE.Group(), up = V3(-Math.sin(back), Math.cos(back), 0), al = V3(0, 0, 1); g.position.set(x, y, z * q); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(al, up, al.clone().cross(up))); g.userData.r = r; o.add(g); h[s] = g; } h.kind = back; return h;
 }
 /* where the glider's wing carries its pilot: right above the back */
-const HANG = [-.42, 2.44];
+export const HANG = [-.42, 2.44];
 /* o: the group the bar stands in; who: the rider's key, or none yet */
 const HOLDS = {
   motorbike(o, who, c) {
@@ -65,19 +65,21 @@ const HOLDS = {
     }
     o.add(coated(L)); return places(o, x, y, z, .042, .5);
   },
-  glider(o, who, c) {
-    const [x, y, z, w] = FRAME[who] || FRAME.none, L = [[way([x, y, -w], [x, y, w], .032, 12), '#c9ced6', 'metal']];
-    for (const s of [1, -1]) L.push([way([HANG[0], HANG[1] - .02, w * .96 * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [HANG[0], HANG[1] - .02, w * .96 * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal'], [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
+  /* two under one wing (ride-two.js): inner is the side where the other one hangs; no post there, and the bar goes on to the middle between them */
+  glider(o, who, c, inner = 0, mid = 0) {
+    const [x, y, z, w] = FRAME[who] || FRAME.none, L = [[way([x, y, inner < 0 ? -mid : -w], [x, y, inner > 0 ? mid : w], .032, 12), '#c9ced6', 'metal']]; if (inner) L.push([knob(.05, [x, y, mid * inner]), '#5b636f', 'metal']);
+    for (const s of [1, -1]) L.push(...(s === inner ? [] : [[way([HANG[0], HANG[1] - .02, w * .96 * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [HANG[0], HANG[1] - .02, w * .96 * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal']]), [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
     o.add(coated(L)); return places(o, x, y, z, .044, .75);
   }
 };
-function bars(r, kind, c) { let o = null; const put = who => { if (o) { r.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } o = new THREE.Group(); r.add(o); return HOLDS[kind](o, who, c); }; put(); return put; }
+function bars(r, kind, c) { let o = null; const put = (who, ...more) => { if (o) { r.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } o = new THREE.Group(); r.add(o); return HOLDS[kind](o, who, c, ...more); }; put(); return put; }
 /* the pilot hangs in it: a quilted flying jacket from the collar to below the hips, closed all round, with webbing over the shoulders, a zip and
    a buckle (the owner, 26 Dec 2026: two narrow bands looked like swimwear; so never bands, nor bare skin between two pieces), and four lines
    from the webbing on the back to one ring under the wing */
 const JACKET = { cloth: '#56687f', edge: '#36445a', web: '#262f3d', zip: '#cdd5de' };
+const HEM = { kiki: .17, roo: .20, wally: .22, maggie: .12, paddy: .09 };      // a tail that stands right under the edge comes out below it, never through it
 function harness(r, who, c) {
-  const B = who.bones, H = B.hips.userData.rest.y, Y = H + B.chest.userData.rest.y, top = Y + B.neck.userData.rest.y - .05, hem = Math.max(.27, Y - .40), J = JACKET, L = [], Q = Math.max(4, Math.round((top - hem) / .105)), rows = [], n = Q * 6,
+  const B = who.bones, H = B.hips.userData.rest.y, Y = H + B.chest.userData.rest.y, top = Y + B.neck.userData.rest.y - .05, hem = Math.max(.27, Y - .40) + (HEM[who.id] || 0), J = JACKET, L = [], Q = Math.max(4, Math.round((top - hem) / .105)), rows = [], n = Q * 6,
     soft = Math.max(0, ...who.acc.map(q => q.userData.legs ? q.userData.thick : 0)),
     wrap = (R, a, b) => who.wrap(R.map(q => [q[0], q[1] + soft]), a, b), skin = (y, d, o) => who.skinAt(y, d, o + soft); // soft: trousers and sleeves worn under it
   const off = y => { const u = clamp((y - hem) / (top - hem), 0, 1) * Q; return .024 + .026 * Math.sqrt(Math.abs(Math.sin(u * Math.PI))); }, at = (y, d, o) => skin(y, d, off(y) + o);
@@ -108,7 +110,7 @@ export const VEHICLES = {
     const holds = bars(r, 'glider', c);
     const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
     // light strings of air off the two wing tips
-    return { root: r, fly: .55, holds, harness: who => harness(r, who, c), seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .16, lean: 0 }, update({ dt, t, v, calm }) {
+    return { root: r, fly: .55, holds, harness: (who, at) => harness(at || r, who, c), frame: (at, who, ...more) => HOLDS.glider(at, who, c, ...more), seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .16, lean: 0 }, update({ dt, t, v, calm }) {
       const k = clamp(Math.abs(v) / 6, 0, 1); w.o.visible = !calm; if (!calm) w.update(dt, v);
       sail.scale.y = 1 + (calm ? 0 : Math.sin(t * 9) * .05 * (.4 + k)); r.rotation.x = calm ? 0 : Math.sin(t * 1.3) * .05; r.position.y = calm ? 0 : Math.sin(t * 1.9) * .06; } };
   } },
@@ -131,6 +133,8 @@ export const VEHICLES = {
     for (const s of [1, -1]) { sheet(L, (u, v) => { const x = 1.3 - 2.6 * (s > 0 ? u : 1 - u); return [x, y(x) - .03 + .075 * v, s * hw(x)]; }, 34, 1, c.trim); }
     for (const x of [.72, -.72]) { box(L, .2, .1, .18, GREY, [x, .28, 0]); rod(L, [x, .2, .3], [x, .2, -.3], .035, GREY); }
     r.add(fit(mesh(L, TWO), 'skateboard', 'body', c)); const ws = []; for (const x of [.72, -.72]) for (const s of [1, -1]) { const w = fit(wheel(.15, .15, c.trim, c.main), 'skateboard', 'wf', c); w.position.set(x, .15, s * .33); r.add(w); ws.push(w); }
+    // electric (the owner, 28 Dec 2026): the motor's flat case between the wheels, a white light ahead and a red one behind
+    { const E = []; RB(E, .86, .10, .34, .04, INK, [0, .265, 0]); RB(E, .50, .03, .20, .012, c.trim, [0, .212, 0]); for (const s of [1, -1]) { ball(E, .035, '#fff6c8', [.90, .285, s * .11], [.7, 1, 1]); ball(E, .035, '#ff4d5a', [-.90, .285, s * .11], [.7, 1, 1]); } r.add(mesh(E)); }
     const w = new Wind(7, [-2.2, 1.6, .2, 2.2, -.8, .9]); r.add(w.o);
     return { root: r, wheels: ws, wr: .15, seat: { at: [0, .41, 0], stand: 1, pose: 'board', tall: 2.25, face: .95, turn: 0, lean: -.07 }, ex: [], update({ dt, t, v, calm }) { w.o.visible = !calm; if (!calm) w.update(dt, v * .8); r.rotation.x = calm ? 0 : Math.sin(t * 1.7) * .05 * clamp(Math.abs(v), 0, 1); } };
   } },

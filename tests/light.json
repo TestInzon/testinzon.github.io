@@ -13,7 +13,7 @@
   "3D: the race, circuit, ten racers": {"parts": 241, "triangles": 305782, "shaders": 37, "chip": 57},
   "fast-victorious": {"asked": 21, "blur": 5, "area": 16, "things": 1222, "code": 1882},
   "3D: the race, mountain, ten racers": {"parts": 246, "triangles": 346339, "shaders": 43, "chip": 57},
-  "stamp": {"asked": 21, "blur": 5, "area": 16, "things": 1180, "code": 1874},
+  "stamp": {"asked": 21, "blur": 5, "area": 16, "things": 1180, "code": 1884},
   "3D: the race, city, ten racers": {"parts": 289, "triangles": 335432, "shaders": 41, "chip": 59},
   "impostor": {"asked": 21, "blur": 5, "area": 16, "things": 653, "code": 1895},
   "where": {"asked": 36, "blur": 5, "area": 16, "things": 470, "code": 1832},

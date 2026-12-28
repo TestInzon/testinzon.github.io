@@ -1,4 +1,4 @@
-/* spray.js — v2.720.0 · dust, sand, snow, drops and foam: one drawing for all of them, vehicles, boats, fishing and swimmers alike
+/* spray.js — v2.731.0 · dust, sand, snow, drops and foam: one drawing for all of them, vehicles, boats, fishing and swimmers alike
    (the owner, 28 Dec 2026: "things that touch the water should make a splashing, kind of like water splashing behind it").
      const D = spray(scene, 160, show)   D.puff(x, y, z, vx, vy, vz, size, seconds, how full, colour, how fast it falls (1.1), how much it grows (1.6))   D.step(dt, height)   D.end()
      const W = parted(scene, show)       the two sheets of water beside something that rushes through it, and the white lines behind:

@@ -1,0 +1,28 @@
+// stage "ride": through the world on every vehicle (ride3d.js), alone and with each of the ten beside them (ride-two.js): standing, fast, in a bend to either
+// side, braking, over a bump, the sidecar tipped up and down by the ground under its own wheel. (The owner, 28 Dec 2026: "Finn's fluke is passing through
+// the skateboard", "let's make sure that models don't clip other models".)
+import { load, Look, T, under } from "./clip-kit.mjs";
+export const files = /^(characters3d|ride3d|ride-two|ride-pack|race3d|vehicles3d|models3d|walk3d|tests\/clip)/;
+const KINDS = ["car", "motorbike", "hoverboard", "skateboard", "glider"];
+export const parts = async () => (await load("characters3d.js")).CHARACTER_IDS;
+export async function run(id, o = {}) {
+  await load("ride-core.js"); const C3 = await load("characters3d.js"), R3 = await load("ride3d.js"), W3 = await load("walk3d.js"), TWO = await load("ride-two.js"), av = c => Object.entries(C3.AVATAR_TO_CHARACTER).find(([, x]) => x === c)[0], L = new Look(); let say = "", ride = null, tip = 0, slope = 0, t = 0;
+  const ground = { y: (x, z) => slope * z + (Math.abs(x) > 1.15 ? tip : 0), kind: () => "road", clear: () => true, show: (x, y, z, v) => v.set(x, y, z), put(m, x, y, z, q) { m.position.set(x, y, z); m.rotation.set(0, q, 0); } }, only = o.kind ? [o.kind] : KINDS, all = C3.CHARACTER_IDS;
+  L.name = (q, root) => { if (root || !ride) return ""; const f = ride.two; if (f && f.H && under(q, f.H)) return "sidecar"; for (const r of [ride, f]) if (r && r.who && r.who.straps && r.who.straps.some(s => under(q, s))) return "harness"; return ride.car && under(q, ride.car) ? "car" : "vehicle " + ride.kind; };
+  /* o.worn: with everything they can wear. Alone each piece by itself; two together each in a full set (one piece for every place), the second set in turn */
+  const W = o.worn ? await import("./clip-wear.mjs") : null, sets = async c => { const L = await W.looksOf(c), M = (await W.pieces()).MORE, one = L.filter(w => w.length === 1).map(w => w[0]), by = {}; for (const k of one) (by[M[k].place || M[k].spot] = by[M[k].place || M[k].spot] || []).push(k); const n = Math.max(...Object.values(by).map(x => x.length)); return { one, full: Array.from({ length: n }, (_, i) => Object.values(by).map(x => x[i % x.length])) }; }, acc = L => ({ acc: Object.fromEntries((L || []).map(k => ["a-" + k, "own"])) });
+  const who = async (c, seed, w) => C3.loadCharacter(av(c), { detail: "light", seed, look: w ? acc(w) : {} }), drive = (v, w, n, more = {}) => { for (let i = 0; i < n; i++) { t += 1 / 30; ride.step(1 / 30, { x: 0, z: 0, q: 0, v, w, h: 0, ...more }); } };
+  for (const kind of only) {
+    const S = new T.Scene(), built = async () => { const x = await new R3.Ride(kind, { ground, clock: () => t * 1000, lite: true, calm: false, stepped() {} }).build(av(id), {}); S.add(x.root); return x; }; let r = ride = await built(); const h = kind === "glider" ? 6 : 0, V = globalThis.TPRide.KINDS[kind], top = kind === "glider" ? 9.4 : V.top * .9, idle = kind === "glider" ? 8.4 : 0, bend = { car: .7, motorbike: .7, hoverboard: 1.3, skateboard: 1.1, glider: .9 }[kind], mySets = W ? await sets(id) : null; let me = await who(id, "a", W ? mySets.full[0] : null);
+    const look = what => { say = what; L.sitting = true; L.scene(S, what); };
+    const moves = (what, few) => { slope = tip = 0; drive(idle, 0, 12, { h }); look(what + ", standing"); drive(top, bend, 16, { h }); look(what + ", fast to the left"); drive(top, -bend, 22, { h }); look(what + ", fast to the right"); if (few && kind !== "car" && kind !== "motorbike") return; drive(idle || 1, 0, 3, { h }); look(what + ", braking"); if (r.two && r.two.H) { for (const [k, n] of [[.55, "up"], [-.45, "down"]]) { tip = k; drive(4, 0, 26); look(what + ", the sidecar's wheel " + n); } tip = 0; } slope = .3; drive(idle || 3, 0, 20, { h }); if (!few) look(what + ", uphill"); slope = 0; };
+    r.step(0, { x: 0, z: 0, q: 0, v: 0, w: 0, h }); r.seat(me); if (kind === "glider") r.open = 1; drive(idle, 0, 30, { h }); moves(`on the ${kind}`, false);
+    const change = async w => { r.end(); S.remove(r.root); me.dispose(); r = ride = await built(); me = await who(id, "a", w); r.step(0, { x: 0, z: 0, q: 0, v: 0, w: 0, h }); r.seat(me); if (kind === "glider") r.open = 1; drive(idle, 0, 12, { h }); };
+    if (W) { for (const k of mySets.one) { await change([k]); moves(`on the ${kind} in ${k}`, true); } for (const w of mySets.full.slice(1)) { await change(w); moves(`on the ${kind} in ${w.join(" + ")}`, true); } }
+    const with_ = o.quick ? all.filter((_, i) => (i + all.indexOf(id)) % 3 === 0) : all;
+    for (const c of with_) for (const set of W ? (await sets(c)).full.slice(0, 2) : [null]) { if (o.alone) break; const w = await who(c, "b", set), f = TWO.friend(r, w); if (kind === "glider") f.legs = W3.stride(w, false, () => {}); f.sit(); drive(idle, 0, 20, { h }); moves(`on the ${kind} with ${c}${set ? " in " + set.join(" + ") : ""}`, true); f.end(); w.dispose(); }
+    r.end(); me.dispose(); ride = null;
+  }
+  return L;
+}
+if (process.argv[1] && process.argv[1].endsWith("clip-ride.mjs")) { const L = await run(process.argv[2], { kind: process.argv[3], quick: /quick/.test(process.argv[4] || ""), worn: /worn/.test(process.argv[4] || ""), alone: /alone/.test(process.argv[4] || "") }); console.log(L.frames, "pictures"); const { limit } = await import("./clip-allow.js"); for (const q of [...L.found.values()].sort((a, b) => b.deep - a.deep)) { const [m] = limit("ride", q); if (q.deep > m) console.log(q.who, "|", q.a, "|", q.b, "|", q.deep.toFixed(3), "|", q.say); } process.exit(0); }

@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛵 [2.731.0] — 2026-12-29 AEDT — Vehicles in the village: call yours, ride it, take a friend along
+
+- **Asked by:** the owner, 28 Dec 2026: "allow people to use their vehicles anywhere", "Bounce off, even vehicles bounce off each other", "allow the users to get off of their vehicles and get on their vehicles, and allow first person and third person view", "they can recall it back to them", "Should we allow people to jump on your car", "All of them", and for the helper "they will also walk towards your vehicle and join you in your vehicle".
+- **In the village** (square.html, no button leads there yet) the Bag has My rides: any vehicle one owns, called with one tap. Then one drives, rolls, hovers or flies about with the village's own round stick, or W A S D. Brake and Land stand where Jump is, Get on, Ride along and Get off in the blue button. Change view looks through one's own eyes.
+- **Each its own way:** the car grips, the motorbike is a little faster and turns wider, the hoverboard crosses water and holds still over it, the skateboard is electric now and as fast as the hoverboard on the road, slow on sand and grass, and the wind blows through the fur. The hang glider is worn folded on the back; it looks for a free runway by itself, goes up once by 12 metres and then on, sideways or down. One press of Land and it finds a free strip by itself. In the air nobody gets higher than what they have climbed plus that one lift.
+- **Together:** a friend close by presses Ride along. The sidecar (car, motorbike) is only there then, with a wheel and springs of its own; the boards grow longer; under the hang glider a second place opens beside the first. Friends only. The driver can set them down from their card, the friend hops off whenever the ground allows it. Where a wall leaves no room, the vehicle moves a step aside by itself (one place in five on the square). If either page closes, the other stands or rides on safely.
+- **The helper** walks up and takes the second place; a real friend goes first.
+- **With fishing and boats:** a hoverboard that stands still over water has "Fish here" and holds still as long as the rod is out ("You can fish from the hoverboard"). Vehicles bounce off the rental boats and go round the stones in the river; in a boat nobody is offered a vehicle.
+- **People stay safe:** beside somebody a ride slows down by itself. A light bump makes them wobble, never fall, and shows the driver a small sign after Romans 14:13. Two rides bounce off each other, the same on both screens. Stuck in a corner a ride backs out by itself, towards where there is most room.
+- Vehicles throw the world's own shadow (V.shadow); a glider in the air keeps the soft spot below it, to land by.
+- **Water** splashes for everybody who touches it, with a wake behind; the hoverboard leaves no smoke.
+- **Sounds:** engines, wheels, wind and water are recordings made with ElevenLabs, fetched only for a vehicle that is heard; the small ones are Kenney's (CC0).
+- 🐛 **Also mended in the village:** what the others wear never arrived. safe.js takes the quotation marks out of every word from Firebase, so a look came as {ride:v-car} and was thrown away; square-net.js puts them back. And the village's clock looked for RRG on the window, where it never is, so day and night went by each device's own clock.
+- **Off in one step:** RIDES in square.js. Then nothing of it is fetched. On Ultra low the village is a list without walking, so nobody rides there.
+- **Lines:** a ride's line stands where a walk's line stands, a parked vehicle in v: about 1.3 short lines a second at most while turning, none while standing. They pass the rules already written for the village, so nothing new for Firebase.
+- **New checks:** check-v2-ride.js (62), stage "ride" in clip.mjs (tests/clip-ride.mjs: all ten on all five, alone and in every pair, `worn` with everything they can wear), wide-ride.mjs. Two and three people on the real page against our own copy of Firebase, a crowd of twelve riders; no real phone.
+- **Known:** the garage's still pictures show the skateboard without its small lights.
+- No Firebase change. Revert point: v2.730.0.
+
 ## 🎣 [2.730.0] — 2026-12-29 AEDT — Paws, wings and flippers really hold the fishing rod and the fish
 
 - **What was wrong:** the hands lay beside the rod, up to 11 cm away, and with some characters the handle was inside the belly. The arms were bent before the body leaned and the rod moved, and the check for cutting through can't see a hand that holds nothing.

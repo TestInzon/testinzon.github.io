@@ -7,7 +7,7 @@
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=25';
-import { Coat, HAIR } from './characters3d-fur.js?v=6';
+import { Coat, HAIR } from './characters3d-fur.js?v=7';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -72,6 +72,9 @@ export const POSES = {
   /* on a hang glider: flat out, both hands on the bar; on a board: sideways, arms out */
   fly: { L: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, R: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, fan: .25 },
   board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, legL: .06, legR: -.06 },
+  /* two on one board (ride-two.js): the arm between them stays low, so nobody's hand is in the other */
+  boardA: { L: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .3, legL: .06, legR: -.06 },
+  boardB: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, fan: .3, legL: .06, legR: -.06 },
   shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
   droop: { L: { a: [.30, -1, .14], f: [.12, -1, .18] }, R: { a: [.30, -1, .14], f: [.12, -1, .18] }, chest: .14, fan: 0 }
 };

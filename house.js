@@ -13,7 +13,7 @@
     yours: ["Yours", "내 것"], on: ["In use", "사용 중"], onWear: ["Wearing it", "쓰는 중"],
     carP: ["{who}'s very own. It never costs a thing.", "{who}만의 자동차예요. 언제나 무료예요."],
     // v2.296.0: each vehicle has a line of its own, like the car; who may ride it and how fast stands by the price
-    skateboardP: ["Four little wheels, and no brakes to speak of. {who} has never been happier.", "작은 바퀴 네 개와 {who}. 그거면 충분해요."],
+    skateboardP: ["Four little wheels and a quiet motor. {who} has never been happier.", "작은 바퀴 네 개와 조용한 모터, 그리고 {who}. 그거면 충분해요."],
     hoverboardP: ["It never touches the ground. Puddles are somebody else's problem.", "바닥에 닿는 법이 없어요. 물웅덩이는 남의 일이지요."],
     motorbikeP: ["You hear it before you see it. The whole street knows {who} is home.", "모습보다 소리가 먼저 와요. {who}의 집은 조용할 날이 없어요."],
     gliderP: ["No engine and no wheels, only wind. The best view of the whole race.", "엔진도 바퀴도 없이 바람으로만 날아요. 경주에서 전망이 가장 좋아요."],

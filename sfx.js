@@ -227,6 +227,17 @@
     clap:     [140, null],
     shutter:  [300, null],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
+    /* riding through the world (ride3d.js, v2.731.0): only ever the recorded ones; the toot when a called ride has come is two notes on a small horn */
+    rideBump:    [260, null],
+    rideKnock:   [160, null],
+    rideThump:   [240, null],
+    rideOn:      [200, null],
+    rideOff:     [200, null],
+    rideLift:    [500, null],
+    rideOpen:    [400, null],
+    rideSplash:  [260, null],
+    rideCall: [400, function(t, j){ tone(N.G5, t, 0.09, { type: "triangle", gain: 0.10 }); tone(N.C6, t + 0.10, 0.20, { type: "triangle", gain: 0.11 }); }],
+    rideCame: [900, function(t, j){ [0, 0.17].forEach(function(at, i){ tone(N.C5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.028 }); tone(N.E5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.024 }); }); }],
     /* things for two (two.js): the beat, a push on it, the windlass, a splash, the water shooting in, the old wheel. Recorded ones that are here already */
     twoBeat: [300, null], twoTok: [120, null], twoCreak: [300, null], twoSplash: [300, null], twoWater: [2000, null], twoWheel: [2000, null],
     /* fishing and the rental boats (waterside.js): only ever the recorded ones */
@@ -446,6 +457,15 @@
     doorUp:     [["k-door-up"], 0.8],
     clap:       [["k-five-1", "k-five-2"], 0.9],
     shutter:    [["k-shutter"], 0.9],
+    /* riding through the world (v2.731.0) */
+    rideBump:   [["k-ride-bump-1", "k-ride-bump-2"], 1],
+    rideKnock:  [["k-ride-knock-1", "k-ride-knock-2", "k-ride-knock-3"], 1],
+    rideThump:  [["k-ride-thump-1", "k-ride-thump-2"], 1],
+    rideOn:     [["k-ride-on"], 1],
+    rideOff:    [["k-ride-off"], 1],
+    rideLift:   [["k-ride-lift"], 1],
+    rideOpen:   [["e-ride-open"], 0.8],          /* the glider's wings, and wheels into water: ElevenLabs, made for this */
+    rideSplash: [["e-ride-splash"], 0.7],
     twoBeat: [["k-tock"], 0.35], twoTok: [["k-lib-thud"], 0.55], twoCreak: [["k-lib-creak"], 0.45], twoSplash: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], twoWater: [["i3-splash"], 1], twoWheel: [["k-lib-creak"], 0.8],
     /* fishing and the rental boats */
     fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], fishHuge: [["k-fish-huge"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
@@ -583,6 +603,8 @@
   }
   document.addEventListener("visibilitychange", function(){ if (document.hidden) stopClip(); });
 
+  /* where a sound that goes on and on (an engine, the wind; ride-sound.js) may be put: null while nothing may sound, so it stops with the switch, in a hidden tab and before the first touch */
+  function line(){ if (!enabled() || !unlocked || document.hidden || volume() <= 0) return null; var c = ensure(); if (!c) return null; if (c.state !== "running") resume(); master.gain.setValueAtTime(volume(), c.currentTime); return { ctx: c, out: master }; }
   window.TPSfx = {
     CLIP_V: CLIP_V,
     play: play,
@@ -593,6 +615,7 @@
     bedName: bedLoop.name,
     amb: amb,
     dull: dull,
+    line: line,
     ambName: ambLoop.name,
     stopClip: stopClip,
     preloadClips: preloadClips,

@@ -1,4 +1,4 @@
-/* ride-core.js — v2.720.0 · how every vehicle moves in the world, in one table, and how it is told to others in as few letters as a walk
+/* ride-core.js — v2.731.0 · how every vehicle moves in the world, in one table, and how it is told to others in as few letters as a walk
    ─────────────────────────────────────────────────────────────────
    The owner, 28 Dec 2026: "really make it fun to see how each vehicle works", "make it realistic. If the skateboard's running over sand, it's
    probably going to be slow. But if you're going downhill, even if it's a skateboard, you're gonna get acceleration", "allow them to brake. But make
@@ -112,8 +112,8 @@ function one(s, I, G, near, dt){
   var V = how(s), g = on(G, s.x, s.z)[s.kind] || ALL, go = clamp(I.go || 0, -1, 1), v = s.v, a = 0;
   s.gy = G.y(s.x, s.z); if (s.earn == null) s.earn = s.gy; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.slope += (slopeAt(s, G) - s.slope) * Math.min(1, dt * 14);
   if (s.kind === "glider"){ if (I.jump && !s.jumped){ s.want = 1.6; } s.jumped = !!I.jump; if (s.want > 0){ s.want -= dt; go = 1; if (v >= AIR.off && open(s, G)){ if (lift(s, G)) return; } } }
-  // wedged nose first in a corner and still pushing: it backs out by itself and turns to the freer side, as anybody would
-  if (s.hx == null || go < .3 || I.brake || s.near < 5 || Math.hypot(s.x - s.hx, s.z - s.hz) > .7){ s.hx = s.x; s.hz = s.z; s.ht = s.t; if (go < .3) s.backT = 0; } else if (!V.spin && s.t - s.ht > 1.5){ s.backT = s.t + 1.25; s.ht = s.t + 1.25; } var out1 = s.backT > s.t; if (out1){ go = -1; I = { turn: s.aside || 1 }; }
+  // wedged nose first in a corner and still pushing: it backs out by itself, turns to where there is most room, and rolls that way for a moment, as anybody would
+  if (s.hx == null || go < .3 || I.brake || s.near < 5 || Math.hypot(s.x - s.hx, s.z - s.hz) > .7){ s.hx = s.x; s.hz = s.z; s.ht = s.t; if (go < .3) s.backT = -9; } else if (V.kind !== 9 && s.t - s.ht > (V.spin ? 1.1 : 1.5)){ /* not a boat (boat-core.js): that slides along the shore */ s.backN = s.bx != null && Math.hypot(s.x - s.bx, s.z - s.bz) < 2.5 ? Math.min(4, (s.backN || 0) + 1) : 0; s.bx = s.x; s.bz = s.z; var gone = 1.25 + s.backN * .55; s.backT = s.t + gone; s.ht = s.t + gone; s.freeQ = room(s, G); } /* stuck again at the same place: further back this time */ var out1 = s.backT > s.t; if (s.freeQ != null && (out1 || s.backT > s.t - 1.1 && go > 0)){ var dq = turnTo(s.q, s.freeQ), tq = s.q + Math.sign(dq) * Math.min(Math.abs(dq), dt * 1.5); if (!hits(s, G, s.x, s.z, tq)) s.q = tq; I = { go: go, turn: out1 ? 0 : clamp(-dq * 2, -1, 1) }; if (out1) go = -1; }
   var top = V.top * g[0], hill = G9 * s.slope / Math.sqrt(1 + s.slope * s.slope) * V.slide * (s.slope > 0 && (V.pick > 5 || V.motor) ? .45 : 1);      // an engine climbs, feet get tired
   var cap = Math.min(s.kind === "glider" && s.want > 0 ? 99 : s.near = beside(s, near), ahead(s, G, v));
   if (I.brake){ a = -Math.sign(v) * V.brake * g[1]; if (Math.abs(v) < V.brake * dt * 1.5){ v = 0; a = 0; } }
@@ -143,8 +143,12 @@ function move(s, G, near, dt){
   } else { s.x = x; s.z = z; }
   meet(s, G, near, dt);
 }
+/* which way there is most room from here, the way ahead counting a little more */
+function room(s, G){ var best = -1, q = s.q; for (var i = 0; i < 16; i++){ var a = s.q + i / 16 * TAU, r = 0; while (r < 7 && !hits(s, G, s.x + Math.sin(a) * (r + .6), s.z + Math.cos(a) * (r + .6), a)) r += .6; r += Math.cos(a - s.q) * .8 + 1; if (r > best){ best = r; q = a; } } return q; }
 /* wedged in, or something was put there: the nearest place it fits */
 function out(s, G){ for (var r = .04; r < 5; r += r < .6 ? .04 : .2) for (var i = 0; i < 16; i++){ var a = i / 16 * TAU, x = s.x + Math.cos(a) * r, z = s.z + Math.sin(a) * r; if (!hits(s, G, x, z, s.q)){ var k = Math.min(1, .12 / r); if (r < .12) { s.x = x; s.z = z; } else { s.x += (x - s.x) * k; s.z += (z - s.z) * k; } s.v *= .9; return; } } }
+/* somebody would like to sit beside or behind me and a wall is in the way: the nearest place, a step aside or a little turned, where both fit. null: nowhere near */
+function space(s, G, who){ var two = { kind: s.kind, with: who, v: 0, gy: s.gy, air: false }, one = { kind: s.kind, v: 0, gy: s.gy, air: false }, best = null, B = 1e9; for (var r = 0; r <= 2.01; r += .25) for (var i = 0; i < (r ? 12 : 1); i++) for (var j = -4; j <= 4; j++){ var c = r + Math.abs(j) * .24; if (c >= B) continue; var a = s.q + i / 12 * TAU, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r, q = s.q + j * .3; if (hits(two, G, x, z, q)) continue; for (var k = 1, ok = true; k < 5 && ok; k++) ok = !hits(one, G, s.x + (x - s.x) * k / 5, s.z + (z - s.z) * k / 5, s.q + j * .3 * k / 5); if (ok){ B = c; best = { x: x, z: z, q: q }; } } return best; }
 /* the nearest points of two rides, each a line with a round end */
 function gapOf(a, b){ var A = shape(a, a.x, a.z, a.q), B = shape(b, b.x, b.z, b.q), ea = Math.max(0, A.long - A.wide), eb = Math.max(0, B.long - B.wide), best = null; for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++){ var ax = A.x + Math.sin(a.q) * ea * i, az = A.z + Math.cos(a.q) * ea * i, bx = B.x + Math.sin(b.q) * eb * j, bz = B.z + Math.cos(b.q) * eb * j, d = Math.hypot(ax - bx, az - bz); if (!best || d < best.d) best = { d: d, x: (ax - bx) / (d || 1), z: (az - bz) / (d || 1) }; } best.gap = best.d - A.wide - B.wide; return best; }
 /* people wobble and stay where they are, the ride stops and rolls back a little; two rides bounce off each other like bumper cars, both alike */
@@ -177,6 +181,8 @@ function lift(s, G){
 }
 /* is there a wall that way which it can't fly over? A slope one could stand on is none: there it lands */
 function walled(s, G, q, top, far){ var sx = Math.sin(q), sz = Math.cos(q); for (var r = 2; r <= far; r += 2){ var x = s.x + sx * r, z = s.z + sz * r, t = under(s, G, x, z); if (t > top - .5 && !(G.clear(x, z) && t - G.y(x, z) < .4)) return true; } return false; }
+/* where it could come down: the nearest free strip, twelve metres long, best without turning much */
+function strip(s, G){ var best = null, B = 1e9; for (var i = 0; i < 17; i++){ var a = s.q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .37, sx = Math.sin(a), sz = Math.cos(a); for (var r = 5; r <= 45; r += 4){ var c = r + Math.abs(turnTo(s.q, a)) * 9; if (c >= B) break; var ok = true; for (var k = -1; k <= 11 && ok; k += 2){ var x = s.x + sx * (r + k), z = s.z + sz * (r + k); ok = under(s, G, x, z) <= G.y(x, z) + .4 && G.clear(x, z) && !(G.edge && G.edge(x, z)); } if (ok){ B = c; best = { x: s.x + sx * (r + 5), z: s.z + sz * (r + 5) }; break; } } } return best; }
 /* alt: its height in the place's own metres; h: how high above the ground straight below; top: as high as it may be just now */
 function fly(s, I, G, near, dt){
   var sx = Math.sin(s.q), sz = Math.cos(s.q), up = clamp(I.up == null ? I.go || 0 : I.up, -1, 1), y = G.y(s.x, s.z), py = s.alt, r, t; s.fl += dt; s.gy = y; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.base += (y - s.base) * (1 - Math.exp(-dt * .9));
@@ -194,6 +200,8 @@ function fly(s, I, G, near, dt){
   var flare = goal < y + 1 && py - y < 2.2; s.flare = flare; var want = flare ? 3.4 : up > .1 && !s.down ? AIR.v + (AIR.slow - AIR.v) * up : up < -.1 ? AIR.v + (AIR.fast - AIR.v) * -up : AIR.v; if (need > py + 1) want = Math.min(want, AIR.slow); want = Math.min(want, Math.max(4.6, ahead(s, G, s.v))); s.v += (want - s.v) * (1 - Math.exp(-dt * (flare ? 1.8 : 1.1)));
   // at the end of the world, or where nothing has been fetched yet, the wind brings it round in a wide bend; and before a rock face it turns to the freer side
   var turn = clamp(I.turn || 0, -1, 1), back = null; if (G.edge) back = G.edge(s.x + sx * 6, s.z + sz * 6); if (!back && G.known && !G.known(s.x + sx * 12, s.z + sz * 12)) back = { x: -sx - sz * .6, z: -sz + sx * .6 };
+  // Land was pressed and nobody steers: it looks for a free strip by itself and turns towards it
+  if (!s.down || low || Math.abs(turn) > .2) s.land = null; else if (!back){ if (!s.land && !(s.landT > s.t)){ s.land = strip(s, G); s.landT = s.t + .7; } if (s.land){ var lx = s.land.x - s.x, lz = s.land.z - s.z; if (Math.hypot(lx, lz) < 4){ s.land = null; } else turn = clamp(-turnTo(s.q, Math.atan2(lx, lz)) * 1.6, -1, 1); } }
   if (back){ var d = turnTo(s.q, Math.atan2(back.x, back.z)); if (Math.abs(d) > .5) turn = -Math.sign(d) * 1.25; s.side = 0; }
   else if (walled(s, G, s.q, top, 16)){ if (!s.side) for (r = .35; r < 3.2 && !s.side; r += .35){ var a = walled(s, G, s.q + r, top, 14), b = walled(s, G, s.q - r, top, 14); if (!a || !b) s.side = !a && !b ? (turn < 0 ? 1 : turn > 0 ? -1 : 1) : a ? -1 : 1; } turn = -(s.side || 1) * 1.35; } else s.side = 0;
   s.turn += (turn - s.turn) * (1 - Math.exp(-dt * (s.side ? 4 : 2.6))); s.w = -s.turn * AIR.w * (1 + .25 * (1 - s.v / AIR.v)); s.mean = s.mean == null ? s.w : s.mean + (s.w - s.mean) * dt * 2.4; s.q += s.w * dt;
@@ -237,5 +245,5 @@ function off(e, now, s){ var a = e.at(now); return { far: Math.hypot(a.x - s.x, 
 /* is a new line due? Seldom: only when the others would see it somewhere else, or it has gone on long without a word. close: another ride is
    near enough to meet, so they want to know better */
 function due(e, now, s, last, close){ if (!e) return true; var gone = now - last, m = e.m, rests = still(s); if ((m.with || null) !== (s.with || null)) return true; if (rests && (m.v || m.u || m.w || m.h != null)) return gone > 120; if (rests) return off(e, now, s).far > .12 && gone > 200; if ((m.h != null) !== s.air) return true; if (gone < (close ? 260 : 480)) return false; var o = off(e, now, s), v = Math.abs(s.v), k = close ? .45 : 1; return o.far > (.40 + v * .085) * k || o.turn > (s.air ? .30 : .34) * k + (v < 1.5 ? .15 : 0) || o.h > 1.4 || now - m.t > COAST - 500; }
-root.TPRide = { KINDS: KINDS, AIR: AIR, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, hits: hits, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
+root.TPRide = { KINDS: KINDS, AIR: AIR, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, hits: hits, space: space, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
 })(typeof window !== "undefined" ? window : globalThis);
