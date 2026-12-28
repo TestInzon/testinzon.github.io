@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎣 [2.730.0] — 2026-12-29 AEDT — Paws, wings and flippers really hold the fishing rod and the fish
+
+- **What was wrong:** the hands lay beside the rod, up to 11 cm away, and with some characters the handle was inside the belly. The arms were bent before the body leaned and the rod moved, and the check for cutting through can't see a hand that holds nothing.
+- **Now:** the hands take hold once more where the rod really is, each hand measured on its own skin; where a short arm doesn't get there, the rod comes to the hands. Each of the ten stands to the rod as it suits its belly and its arms.
+- **characters3d.js:** a palm is only measured at a bar while the arm really reaches it. A measurement out of reach made the hand's place wrong for everybody with the same model.
+- No Firebase change. Revert point: v2.729.0.
+- **Checks:** tests/fish-hands.mjs (new, in run-all.sh): all ten, throwing, waiting, tugging and holding the catch, on the jetty and in both boats; every hand within 1.8 cm of the handle, the handle not in the body. 193 of its 498 checks failed before.
+- **Status:** On Test. Real phones unchecked.
 ## 🌊 [2.729.0] — 2026-12-29 AEDT — Clear water: one sees the bed, waves, foam and rings
 
 - **Asked by:** the owner, Dec 28: "while it's clear, it has like deep areas and shallow areas visible from atop as well"; "waves and ripples. Waves that happen naturally and ripples that appear when you're walking through them or, driving through them or boating through them."

@@ -581,7 +581,7 @@ class Character {
     const R = this.armRest[s]; dirTo(R.a, t.e, qa); m1.makeBasis(R.f, p.n, vc.crossVectors(R.f, p.n)); m2.makeBasis(t.f, t.n, vd.crossVectors(t.f, t.n)); m2.multiply(m1.transpose()); qb.setFromRotationMatrix(m2); qb.premultiply(qc.copy(qa).invert());
     A.quaternion.slerp(qa, w); F.quaternion.slerp(qb, w); H.quaternion.slerp(qc.identity(), w); (this.held || (this.held = {}))[s] = true;
     F.position.copy(F.userData.rest).multiplyScalar(1 + (c - 1) * w); H.position.copy(H.userData.rest).multiplyScalar(1 + (c - 1) * w);
-    if (p.n_ < 6 && w === 1) this.settle(s, p, bar, r / k1); return w;
+    if (p.n_ < 6 && k <= GIVE) this.settle(s, p, bar, r / k1); return w;
   }
   /* the first times a hand holds a bar: measured on its own skin, fingers bent, how far it still is from the bar or in it, and set right */
   settle(s, p, bar, r) {
