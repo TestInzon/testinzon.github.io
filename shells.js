@@ -8,6 +8,7 @@
      never pay twice. A guest's stay on this device and come along when they
      make an account here.
        purse  { earned, spent, today, dayAt, last }   at most DAY_CAP a day
+       thanks 500: given to a tester at the opening (thankYou)
        owned  { "c-koala-sky": 40, "v-glider": 1200 } what was bought, and for how much
        worn   { koala: { col: "sky" } }, ride: "glider"   what is on now
        gift   { n, k, at, a, x }    step, day, when, how many, doubled
@@ -43,7 +44,8 @@
     review: 2, reviewMax: 20, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
     verse: 3, verseDay: 10, chapter: 10, badge: 20, one: 50,
     solo: 5, soloDay: 3, tog: [12, 15, 18, 20], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
-    friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5
+    friend: 5, friendWeek: 5, dayCap: 400, pct: 60, words: 5,
+    thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
@@ -431,6 +433,13 @@
      hears it too); and an account that has been reset (freshStart) never gets
      them again. No answer means no. */
   function mayTry(file){ return onTest() && !!file && !num(file.closed) && num(file.shells) > 0 ? Math.floor(num(file.shells)) : 0; }
+  /* v2.645.0, the owner, 28 Dec 2026: "for the testers who helped in this work, they all start off with 500 shells when we go
+     live. everyone else starts with their 40 shells". The reset before Live gives them (reset.py, outside this repo), in the same
+     step that clears everything, so they are paid once whatever device or address a tester comes in by, days later too. No page
+     ever gives them: this is only what the account finds, and what is said about it. The first day's gift makes it the full number,
+     and today: 0 leaves the whole day to earn in. house/thanks stays, and says that it was given. */
+  function thankYou(t){ return { purse: { earned: P.thanks - P.gift[0], spent: 0, today: 0, dayAt: t }, thanks: P.thanks }; }
+  function thanked(h){ return h && h.purse && !h.told ? num(h.thanks) : 0; }      // given, and not told yet
   function giveTest(was, n){ if (!(n > 0) || (was && was.test)) return null; var h = copy(was); h.test = { had: n, left: n }; return h; }
 
   /* A bot's own look (v2.314.0, the owner: "make bots have varied accessories, eye
@@ -480,7 +489,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -548,6 +557,7 @@
     pair: { en: "Playing with only the same person gives shells {samePair} times a day. Invite somebody else too.", ko: "같은 사람과 둘이서는 하루 {samePair}번까지 조가비를 받아요. 다른 사람도 초대해 보세요." },
     owe: { en: "{n} more tomorrow", ko: "내일 {n}개 더" },
     popT: { en: "You got {n} shells!", ko: "조가비 {n}개를 모았어요!" },
+    popTx: { en: "You got {n} shells!", ko: "조가비 {n}개를 받았어요!" }, popX: { en: "Thank you for helping to test 13 Pages.", ko: "13 Pages 테스트를 도와줘서 고마워요." },
     pop1: { en: "You get shells for playing, learning and reviewing. The more people play together, the more each one gets.", ko: "게임하고, 배우고, 복습하면 조가비를 모아요. 함께하는 사람이 많을수록 저마다 더 많이 받아요." },
     pop2: { en: "Spend them in My house on new vehicles, accessories and colours.", ko: "내 집에서 새 탈것, 소품, 색깔로 바꿀 수 있어요." },
     popGo: { en: "See My house", ko: "내 집 보기" }, popLater: { en: "Later", ko: "나중에" }, popOk: { en: "Got it", ko: "알겠어요" },
@@ -662,7 +672,7 @@
     }
     waits.splice(0).forEach(function(f){ f(); });
     if (hear.due !== uid){ hear.due = uid; dueSend(uid); }
-    if (house.purse && !house.told && !first) first = num(house.purse.earned);   // earned before, and never told what shells are
+    if (house.purse && !house.told && !first && (!thanked(house) || hub())) first = num(house.purse.earned);   // earned before, and never told what shells are; a tester's thanks like a new player's first: not into a game
     tell(); newsSoon(); unseen(); come();
   }
   function known(){ mine(); return heard ? Promise.resolve() : new Promise(function(ok){ waits.push(ok); setTimeout(ok, 8000); }); }
@@ -897,7 +907,7 @@
 
   // ── The one pop-up ──
   // Once for the account: after a round, never over play or another message.
-  var pop = null, popTimer = null, calm = 0;
+  var pop = null, popTimer = null, calm = 0, giftWait = 0;
   function newsSoon(){ if (first && !popTimer && !(house || {}).told) popTimer = setInterval(popTick, 300); }
   function busy(){
     var bd = root.TPBackdrop, d = document.documentElement;
@@ -914,15 +924,16 @@
     if (pop){ if (root.TPBackdrop && root.TPBackdrop.gone()) popClose(false); return; }
     if (!first || (house || {}).told){ clearInterval(popTimer); popTimer = null; return; }
     if (busy() || windowOpen()){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened
+    if (thanked(house) && giftNow(house, clock()).open && ++giftWait < 40) return;      // the first day's gift belongs to the number: a moment, never for ever
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
   }
   function saying(){ return '<li><img src="avatars/turtle.webp?v=10" alt="" width="40" height="40"><span>' + esc(w("pop1")) + '</span></li><li><img src="avatars/looks/koala-sun.webp?v=6" alt="" width="40" height="40"><span>' + esc(w("pop2")) + "</span></li>"; }
   function popShow(){
-    var room = inRoom(), el = document.createElement("div"), back = document.activeElement;
+    var room = inRoom(), el = document.createElement("div"), back = document.activeElement, thx = thanked(house);
     el.className = "tc-backdrop sh-pop"; el.id = "shPop";
-    el.innerHTML = '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="shPopT"><div class="tc-body">' + icon("sh-big") +
-      '<h2 class="tc-title" id="shPopT">' + esc(w("popT", { n: fmt(first) })) + '</h2><ul class="sh-say">' + saying() + "</ul>" +
+    el.innerHTML = '<div class="tc-card" role="dialog" aria-modal="true" aria-labelledby="shPopT' + (thx ? " shPopX" : "") + '"><div class="tc-body">' + icon("sh-big") +
+      '<h2 class="tc-title" id="shPopT">' + esc(w(thx ? "popTx" : "popT", { n: fmt(thx || first) })) + '</h2>' + (thx ? '<p class="sh-thx" id="shPopX">' + esc(w("popX")) + "</p>" : "") + '<ul class="sh-say">' + saying() + "</ul>" +
       '<div class="sh-btns">' + (room ? '<button type="button" class="tc-play" data-sh="later">' + esc(w("popOk")) + "</button>" :
         '<button type="button" class="sh-quiet" data-sh="later">' + esc(w("popLater")) + '</button><button type="button" class="tc-play" data-sh="go">' + esc(w("popGo")) + "</button>") + "</div>" +
       '<p class="note">' + esc(w(room ? "popRoom" : "popFoot")) + "</p></div></div>";
@@ -1009,7 +1020,7 @@
   var tries = 0, triedAt = 0, comeT = 0;
   function canCome(){
     var p = document.getElementById("profileChipBtn");
-    return heard && !document.hidden && !document.prerendering && !!p && p.getClientRects().length > 0 && !(root.TPBell && root.TPBell.quiet()) && (!!(house || {}).purse || hub());
+    return heard && !document.hidden && !document.prerendering && !!p && p.getClientRects().length > 0 && !(root.TPBell && root.TPBell.quiet()) && (!!(house || {}).purse && !thanked(house) || hub());
   }
   function come(){
     clearTimeout(comeT); if (taking) return;

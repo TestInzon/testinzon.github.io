@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.645.0] — 2026-12-28 AEDT — The testers begin Live with 500 shells
+
+- **The owner:** "for the testers who helped in this work, they all start off with 500 shells when we go live. everyone else starts with their 40 shells"
+- **Switched off:** nobody gets anything now. The reset before Live gives them, on the owner's yes that day, in the same step that clears everything.
+  No page can give them, so nobody is paid twice, whatever device or address they come in by, that day or weeks later.
+- **What a tester sees:** on the first visit to Home the window every new player gets, with "You got 500 shells!" and one line more: "Thank you for helping
+  to test 13 Pages." / "13 Pages 테스트를 도와줘서 고마워요." Once for the account, never into a game. No badge.
+- **500 is the whole beginning:** the first day's gift is in it. The day's limit stays free, so a round on the first day pays as always.
+- **Everybody else** begins with 40, as before, in the words they know.
+- **For whoever changes shells:** the number is P.thanks in shells.js; the reset reads it and P.gift from there. Who is a tester is the owner's choice and
+  is kept outside this repository.
+- **Check:** tests/check-v26450.js. Rehearsed on the private copy with made-up accounts: two devices, a game page open beside Home, eight days later, a round
+  before Home, undo, and the My house rules that come after the reset. No Firebase change. Revert point: the version before.
+- ⚠️ Real phones and the real accounts: unchecked.
+- **Asked by:** the owner
+
 ## ✨ [2.644.0] — 2026-12-28 AEDT — How a verse gets into Your verses, and a study plan's minutes
 
 Asked by the owner (28 Dec): a notification that shows how verses appear in Your verses, and "5 mins a verse is good. but if it's growing to memorise like 3 verses, rather than 15 mins it could take 18 mins?"
