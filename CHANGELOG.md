@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.738.0] — 2026-12-29 AEDT — The village opens again
+
+- **For a few minutes** the village square didn't open on Test: 2.736.0 went up with two files half joined (square.js, square-water.js). Both sides are joined properly now: the bag knows the fish, and vehicles, boats and the helper know each other.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🐛 [2.737.0] — 2026-12-29 AEDT — The helper is never left behind by a ride
 
 - **Before:** where a vehicle had no room for two just then (beside a well, close to a wall), the helper stayed on foot, and a player who drove off quickly left it running after them.

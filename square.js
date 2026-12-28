@@ -68,15 +68,11 @@ async function enter(){
 /* ── the water ── fishing and the rental boats (square-water.js). Anew once I have a seat, or have lost it: then everybody's boats are the same ones, or only mine */
 var wetN = 0; function dry(){ wetN++; var W0 = S.water; S.water = null; if (W0) W0.end(); }
 async function water(){ if (S.WATER === false || !V || !near) return; dry(); var n = wetN; try { if (!root.TPSquareWater) await new Promise(function(ok, no){ var e = document.createElement("script"); e.src = "square-water.js" + VER; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-<<<<<<< mine
-  if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, X: X, net: S.net && S.net.id ? S.net : null, near: near, line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; } catch(e){ console.warn("water", e); } }
-=======
-  if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, net: S.net && S.net.id ? S.net : null, near: shore(near), line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; if (root.TPHelper && TPHelper.rides) TPHelper.rides(seats); } catch(e){ console.warn("water", e); } }
+  if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, X: X, net: S.net && S.net.id ? S.net : null, near: shore(near), line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; if (root.TPHelper && TPHelper.rides) TPHelper.rides(seats); } catch(e){ console.warn("water", e); } }
 /* the water's own buttons, for whoever rides: none, but a hoverboard that stands still over water may fish there (the owner: "You can fish from the hoverboard"). It holds still as long as the rod is out */
 function shore(n){ return Object.assign(Object.create(n), { add: function(e){ var inn = e.in, go = e.go, may = function(){ return !riding() || e.id === "fish" && !!J.R.hovering(); }; n.add(Object.defineProperties(Object.assign({}, e, { can: function(){ return may() && (!e.can || e.can()); }, go: function(){ if (e.id === "fish" && riding()) S.rod = J.R.hold(true) || true; go(); } }), { in: { get: function(){ return inn || riding(); } } })); } }); }
 /* the second place beside somebody, for a helper: in a boat, or on their vehicle */
 var seats = { room: function(id){ var b = S.water && S.water.W.boats.rides.room(id); return b || (J ? J.R.room(id) : null); }, along: function(id, h){ var b = S.water && S.water.W.boats.rides; if (h) return !!(b && b.along(id, h)) || (J ? J.R.along(id, h) : false); if (b) b.along(id, null); if (J) J.R.along(id, null); } };
->>>>>>> main
 function wet(k){ var W0 = S.water; return !!(W0 && W0[k]); }
 /* ── things for two ── the mill's gate (two.js), fetched once one stands in the village; S.TWO = false and it isn't there */
 async function two(){
