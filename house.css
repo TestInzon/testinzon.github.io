@@ -95,6 +95,7 @@ body.house-page #projBg{ display:none; }
 
 /* the places of the wardrobe: under the tabs, so quieter than they are */
 #hsBody#hsBody#hsBody#hsBody .hs-places{ --seg-pad:6px; --seg-h:38px; --seg-on:var(--accent-tint); --seg-on-ink:var(--accent); --seg-bg:transparent; margin:12px 0 0; }
+#hsBody#hsBody#hsBody#hsBody .hs-places > button{ flex:1 1 auto; white-space:nowrap; padding-inline:4px; }      /* five words side by side: each as wide as it needs, on one line (Korean, 320 wide) */
 .hs-places + .hs-shelf{ margin-top:8px; }
 /* something is worn there */
 .hs-wears{ display:inline-block; width:7px; height:7px; margin-left:5px; border-radius:50%; background:var(--accent); vertical-align:middle; }

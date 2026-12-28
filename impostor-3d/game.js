@@ -92,7 +92,7 @@ function load() {
   return loading;
 }
 const castOf = (room, ids) => ids.map(pid => ({ pid, c: Math.max(0, ORDER.indexOf((room.players[pid] || {}).avatarId || seenAvatar[pid])), look: (room.players[pid] || {}).look || null })); const seenAvatar = {};
-const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + JSON.stringify([(x.look || {}).col, (x.look || {}).eye, (x.look || {}).acc, (x.look || {}).off])).join(), level, w.fast ? 1 : 0].join('|');
+const keyOf = w => [w.place, w.cast.map(x => x.c + x.pid + JSON.stringify([(x.look || {}).col, (x.look || {}).eye, (x.look || {}).acc, (x.look || {}).off, (x.look || {}).skin])).join(), level, w.fast ? 1 : 0].join('|');
 const seat = pid => cast.findIndex(x => x.pid === pid);
 /* ask for a film; the heavy part runs a moment later, so a tap or a scene is drawn first */
 function wish(w, soon) {

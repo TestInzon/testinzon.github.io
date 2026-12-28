@@ -273,7 +273,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=14').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=15').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for
@@ -284,15 +284,23 @@ export function wearing(id, look) {
   return { acc, own: !off };
 }
 /* the model without the piece that is part of it */
-const without = new WeakMap();
-function bare(g, id) {
-  if (without.has(g)) return without.get(g);
+const without = new WeakMap(), pieceIn = new WeakMap();
+function pieceOfSkin(g, id) {      // the corners of that piece
+  if (pieceIn.has(g)) return pieceIn.get(g);
   const p = g.attributes.position, I = g.index.array, n = p.count, u = Array.from({ length: n }, (_, i) => i), f = x => { while (u[x] !== x) x = u[x] = u[u[x]]; return x; }, seen = new Map(), B = new Map(), v = new THREE.Vector3();
   for (let i = 0; i < n; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(x => Math.round(x * 2e4)).join(); if (seen.has(k)) u[f(i)] = f(seen.get(k)); else seen.set(k, i); }
   for (let i = 0; i < I.length; i += 3) { u[f(I[i])] = f(I[i + 1]); u[f(I[i])] = f(I[i + 2]); }
   for (let i = 0; i < n; i++) { const r = f(i); if (!B.has(r)) B.set(r, new THREE.Box3()); B.get(r).expandByPoint(v.set(p.getX(i), p.getY(i), p.getZ(i)).multiplyScalar(2.2)); }
-  const gone = new Set([...B].filter(([, b]) => IN_SKIN[id].is(b)).map(([r]) => r)), J = []; for (let i = 0; i < I.length; i += 3) if (!gone.has(f(I[i]))) J.push(I[i], I[i + 1], I[i + 2]);
+  const gone = new Set([...B].filter(([, b]) => IN_SKIN[id].is(b)).map(([r]) => r)), on = new Uint8Array(n); for (let i = 0; i < n; i++) if (gone.has(f(i))) on[i] = 1; pieceIn.set(g, on); return on;
+}
+function bare(g, id) {
+  if (without.has(g)) return without.get(g); const on = pieceOfSkin(g, id), I = g.index.array, J = []; for (let i = 0; i < I.length; i += 3) if (!on[I[i]]) J.push(I[i], I[i + 1], I[i + 2]);
   const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(J); o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; without.set(g, o); return o;
+}
+/* the same model with that piece marked, so that a colour finds it on any skin (characters3d.js, dyed) */
+const marks = new WeakMap();
+export function marked(g, id) {
+  if (marks.has(g)) return marks.get(g); const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(g.index); o.setAttribute('cpiece', new THREE.BufferAttribute(new Float32Array(pieceOfSkin(g, id)), 1)); o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; marks.set(g, o); return o;
 }
 /* every painted corner keeps its own light and dark; other colours in the piece (dots, stitches, straps) stay. main: the colours that change, where a piece names them */
 function dye(geo, hex, names) {

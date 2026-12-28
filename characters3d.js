@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs, cutAhead } from './characters3d-own.js?v=20';
+import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=21';
 import { Coat, HAIR } from './characters3d-fur.js?v=6';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -151,10 +151,31 @@ function bytes(key) {
 /* only brings the files into the browser's own store, without making anything
    from them: safe while somebody types. The podium asks for its larger models so. */
 /* the same for what people wear: looks as they stand beside a seat */
-export const bring = (looks, light) => Promise.all((looks || []).filter(Boolean).map(l => needs(l, light))).then(() => true, () => false);
+export const bring = (looks, light) => Promise.all((looks || []).filter(Boolean).flatMap(l => { const m = /^s-([a-z]+)-/.exec(l.skin || ''), id = m && AVATAR_TO_CHARACTER[m[1]], s = id && skinOf(id, l); return [needs(l, light), s ? fetch(skinFile(id, s, light)).then(r => r.blob()) : null]; })).then(() => true, () => false);
 export function prefetch(id, light) {
   const key = (CHARACTER_IDS.includes(id) ? id : AVATAR_TO_CHARACTER[id] || 'finn') + (light ? '-lite' : ''), get = u => fetch(BASE + key + u + version).then(r => r.arrayBuffer());
   return Promise.all([get(SQUEEZED ? '.glb.gz' : '.glb'), get('.webp')]).then(() => true, () => false);
+}
+/* v2.667.0: another skin colour (shells.js, SKINS; look.skin 's-koala-frost'): the same figure with another picture, fetched only when somebody has chosen it.
+   What isn't in the picture: the brows, the line of the mouth, and the lashes, which on a dark skin turn light as the eye closes (shut) */
+const SKINS = {
+  finn: { mist: { brow: '#7a92bd' }, deep: { brow: '#a9c6f2', shut: '#b9d2f6' }, river: { brow: '#8d4a68' }, panda: { brow: '#b9c6dc', shut: '#c3cfe2' }, sunset: { brow: '#7a2f74' } },
+  wommy: { sand: { brow: '#94683f' }, burrow: { brow: '#c9a48c', line: '#1d0f0c', shut: '#d3ae96' }, opal: { brow: '#4a5fae' }, berry: { brow: '#232867' }, melon: { brow: '#17492a' } },
+  lumi: { glass: { brow: '#5b7d74' }, kelp: { brow: '#c9e6a0', shut: '#d3ecae' }, stars: { brow: '#b6d2fb', shut: '#c6dcfc' }, paint: { brow: '#ffe27a', shut: '#ffe27a' }, coral: { brow: '#5b2f96' } },
+  koki: { snow: { brow: '#77788a' }, midnight: { brow: '#d5d2e2', shut: '#dddae8' }, galah: { brow: '#7c2f48' }, camp: { brow: '#5c1710' }, sherbet: { brow: '#5a5a8c' } },
+  koda: { frost: { brow: '#8d95a8' }, storm: { brow: '#c6cee0', shut: '#ccd4e4' }, gum: { brow: '#41603a' }, candy: { brow: '#9a4f8c' }, mango: { brow: '#9c4418' } },
+  paddy: { stone: { brow: '#66717e' }, pool: { brow: '#c2b0a8', shut: '#cbb9b0' }, glow: { brow: '#a9f7e6', shut: '#a9f7e6' }, koi: { brow: '#5a4a4c' }, rasp: { brow: '#5a0f30' } },
+  kiki: { honey: { brow: '#b08f6c' }, wood: { brow: '#e6cdb8', lash: '#0d0a09', shut: '#ecd6c4' }, wing: { brow: '#8f7352' }, maple: { brow: '#d9d4d0', shut: '#e4e0dc' }, grape: { brow: '#7a55ac' } },
+  roo: { moon: { brow: '#a98d74' }, dusk: { brow: '#e0b094', line: '#1f1210', shut: '#dab69c' }, flyer: { brow: '#3c5478' }, mint: { brow: '#4f2b1d' }, bolt: { brow: '#1f1760' } },
+  wally: { wheat: { brow: '#a37a3e' }, ember: { brow: '#e0a27c', line: '#1b1012', shut: '#f0b48e' }, climb: { brow: '#54463f' }, jaca: { brow: '#46306e' }, spr: { brow: '#9c4468' } },
+  maggie: { first: { brow: '#7f889c' }, ink: { brow: '#bfeae0', shut: '#d2f2ea' }, kka: { brow: '#b4c6ea', shut: '#c9d6f2' }, jumper: { brow: '#26407f' }, plum: { brow: '#8f2d5c' } } };
+export function skinOf(id, look) { const m = /^s-([a-z]+)-([a-z]+)$/.exec(look && look.skin || ''); return m && AVATAR_TO_CHARACTER[m[1]] === id && SKINS[id][m[2]] ? m[2] : ''; }
+const skins = new Map();
+function skinFile(id, skin, light) { return BASE + 'skin/' + id + '-' + skin + (light ? '-lite' : '') + '.webp' + version; }
+function fetchSkin(id, skin, light) {
+  const key = skinFile(id, skin, light); let e = skins.get(key);
+  if (!e) { e = { users: 0, key }; e.ready = new THREE.TextureLoader().loadAsync(key).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return e.tex = t; }); e.ready.catch(() => skins.delete(key)); skins.set(key, e); }
+  return e;
 }
 const cache = new Map();
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -193,9 +214,9 @@ function fetchModel(id, light) {
 /* ---------- look: skin, eyes, brows and mouth in one material ---------- */
 const FACE_GLSL = /* glsl */`
 uniform vec4 uEye, uIris, uGlint, uLidL, uLidR, uBrow, uBrowL, uBrowR, uMouth, uMouthB, uMouthC;
-uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uBrowC, uLine, uInner, uTongue, uRim;
+uniform vec3 uGaze, uIrisC, uIrisLow, uTeeth, uLash, uShut, uBrowC, uLine, uInner, uTongue, uRim;
 uniform float uFaceZ, uHasMouth, uSpark, uPhil; uniform vec4 uDye, uDyeH; uniform vec4 uPress[4];
-varying vec3 vRest; varying vec4 vMask;
+varying vec3 vRest; varying vec4 vMask; varying float vPiece;
 float cGloss = 0.;
 /* how wide one dot of the screen is on the face: asked once, before any if. A chip may answer anything to fwidth() where four
    neighbouring dots don't take the same way through an if: dotted lines on foreheads (seen Dec 26) */
@@ -205,6 +226,7 @@ float aa(float d) { return clamp(.5 - d / gDot, 0., 1.); }
    uDyeH: its hue, how far around it, the least colour it has, how bright it is */
 vec3 dyed(vec3 c) {
   if (uDye.w < .5) return c;
+  if (uDye.w > 1.5) return mix(c, min(uDye.rgb * dot(c, vec3(.3, .55, .15)) / uDyeH.w, vec3(1.)), step(.5, vPiece));      /* on another skin the piece is known by its shape, not by its hue: a green leaf on a melon */
   float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), d = hi - lo + 1e-5, s = d / (hi + 1e-5);
   float h = hi == c.r ? (c.g - c.b) / d : hi == c.g ? 2. + (c.b - c.r) / d : 4. + (c.r - c.g) / d; h = abs(mod(h - uDyeH.x + 3., 6.) - 3.);
   float k = smoothstep(uDyeH.y, uDyeH.y * .7, h) * smoothstep(uDyeH.z, uDyeH.z + .12, s);
@@ -247,7 +269,7 @@ vec3 drawFace(vec3 base) {
     float lid = aa(st) * smoothstep(1.16, 1.04, abs(e.x)) * smoothstep(.03, .12, L.x);
     lid *= mix(aa((r - 1.10) * er), 1., shut);
     if (shut > 0.) { vec2 fl = e - vec2(1.04, L.z * .74 + L.w + .05); fl = vec2(fl.x * .8 + fl.y * .6, -fl.x * .6 + fl.y * .8); lid = max(lid, shut * aa((length(fl / vec2(1.6, .55)) - .10) * er)); }
-    c = mix(c, uLash, max(ring * (1. - shut), lid));
+    c = mix(c, mix(uLash, uShut, shut), max(ring * (1. - shut), lid));
   }
   /* brow */
   vec4 B = sg > 0. ? uBrowL : uBrowR;
@@ -292,7 +314,7 @@ function makeMaterial(tex, F, opts) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .72, metalness: 0 });
   const e = F.eye, b = F.brow, k = F.mouth, u = {
     uEye: { value: new THREE.Vector4(e.x, e.y, e.rx, e.ry) }, uIris: { value: new THREE.Vector4(e.ir, e.ix, e.iy, e.pr) }, uGlint: { value: new THREE.Vector4(...e.glint, e.ia || 1) },
-    uLidL: { value: new THREE.Vector4() }, uLidR: { value: new THREE.Vector4() }, uGaze: { value: V(0, 0, 0) }, uIrisC: { value: col(e.iris) }, uIrisLow: { value: col(e.irisLow || e.iris) }, uLash: { value: col(e.lash) },
+    uLidL: { value: new THREE.Vector4() }, uLidR: { value: new THREE.Vector4() }, uGaze: { value: V(0, 0, 0) }, uIrisC: { value: col(e.iris) }, uIrisLow: { value: col(e.irisLow || e.iris) }, uLash: { value: col(e.lash) }, uShut: { value: col(e.lash) },
     uBrow: { value: new THREE.Vector4(b ? b.x : 0, b ? b.y : 0, b ? b.w : 1, 0) }, uBrowL: { value: new THREE.Vector4() }, uBrowR: { value: new THREE.Vector4() }, uBrowC: { value: col(b ? b.col : '#000') },
     uHasMouth: { value: k ? 1 : 0 }, uMouth: { value: new THREE.Vector4() }, uMouthB: { value: new THREE.Vector4() }, uMouthC: { value: new THREE.Vector4(k ? (k.ow || .035) : 1, k ? (k.oh || .046) : 1, k ? (k.oy || -.035) : 0, 0) },
     uLine: { value: col(k ? k.line : '#000') }, uInner: { value: col(k ? k.inner : '#000') }, uTongue: { value: col(k ? k.tongue : '#000') },
@@ -301,7 +323,7 @@ function makeMaterial(tex, F, opts) {
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cmask; varying vec3 vRest; varying vec4 vMask;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * 2.2; vMask = cmask;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cmask; attribute float cpiece; varying vec3 vRest; varying vec4 vMask; varying float vPiece;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position * 2.2; vMask = cmask; vPiece = cpiece;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FACE_GLSL)
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pressed(drawFace(dyed(diffuseColor.rgb)));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .26, max(vMask.g, cGloss * .2));')
@@ -314,7 +336,7 @@ function makeMaterial(tex, F, opts) {
           outgoingLight += diffuseColor.rgb * uRim * (.16 * fr + .60 * fr * fr * fr) * (1. - cGloss) * mix(.55, 1., vMask.b); }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'tp-character-3';
+  m.customProgramCacheKey = () => 'tp-character-4';
   return m;
 }
 
@@ -333,7 +355,7 @@ class Character {
     m.joints.forEach((j, i) => (m.nodes[j].children || []).forEach(c => { const k = m.joints.indexOf(c); if (k >= 0) bones[i].add(bones[k]); }));
     this.bones = Object.fromEntries(bones.map(b => [b.name, b]));
     this.root = new THREE.Group(); this.root.name = this.id; this.root.add(bones[0]);
-    this.material = makeMaterial(m.tex, m.info.face, o);
+    this.skin = o.skinned || null; this.material = makeMaterial(this.skin ? this.skin.tex : m.tex, m.info.face, o);
     this.mesh = new THREE.SkinnedMesh(m.geo, this.material); this.mesh.name = this.id + '-body'; this.mesh.castShadow = this.mesh.receiveShadow = !!o.shadows; this.root.add(this.mesh);
     this.skeleton = new THREE.Skeleton(bones, m.inv); this.mesh.bind(this.skeleton, new THREE.Matrix4());
     this.mesh.frustumCulled = o.cull !== false;
@@ -354,7 +376,8 @@ class Character {
     this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
     this.express('smile', { instant: true });
     const iris = IRIS[(o.look || {}).eye]; if (iris){ const u = this.material.userData.u; u.uIrisC.value.set(iris[0]); u.uIrisLow.value.set(iris[1]); }
-    const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, 1); u.uDyeH.value.set(...dye.skin); }
+    if (this.skin) { const u = this.material.userData.u, q = SKINS[this.id][this.skin.skin]; if (q.brow) u.uBrowC.value.set(q.brow); if (q.line) u.uLine.value.set(q.line); if (q.lash) u.uLash.value.set(q.lash); if (q.shut || q.lash) u.uShut.value.set(q.shut || q.lash); }
+    const dye = dyeOf(this.id, o.look); if (dye && dye.skin){ const u = this.material.userData.u, c = col(dye.hex); u.uDye.value.set(c.r, c.g, c.b, this.skin ? 2 : 1); u.uDyeH.value.set(...dye.skin); if (this.skin) this.mesh.geometry = marked(m.geo, this.id); }
     this.own = putOn(this, o); // what this character always wears, or null when it is part of the model
     this.shadePressed();
     this.coat = o.detail !== 'light' && o.fur !== false && HAIR[this.id] ? new Coat(this) : null; // short fur, where the animal has it
@@ -623,6 +646,7 @@ class Character {
   }
   dispose() {
     this.hold(null); this.root.removeFromParent(); if (this.coat) this.coat.dispose(); this.material.dispose(); this.skeleton.dispose();
+    if (this.skin && --this.skin.users <= 0) { this.skin.tex?.dispose(); if (skins.get(this.skin.key) === this.skin) skins.delete(this.skin.key); }
     if (--this.entry.users <= 0) { this.entry.geo?.dispose(); this.entry.tex?.dispose(); for (const [k, v] of cache) if (v === this.entry) cache.delete(k); }
   }
 }
@@ -630,6 +654,7 @@ class Character {
         look: what the player wears ({ col: 'c-koala-sky', eye: 'hazel' }, shells.js); one that isn't this character's is left out } */
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
-  const light = o.detail === 'light', e = fetchModel(id, light); e.users++;
-  try { const m = await e.ready; await needs(o.look, light); await cutAhead(id, o, bare => { e.users++; return new Character(e, m, bare); }); return new Character(e, m, o); } catch (x) { e.users--; throw x; }
+  const light = o.detail === 'light', e = fetchModel(id, light), skin = skinOf(id, o.look), s = skin ? fetchSkin(id, skin, light) : null; e.users++; if (s) { s.skin = skin; s.users++; }
+  // a skin that doesn't come (no line just now) leaves the usual one: nobody is missing for a colour
+  try { const m = await e.ready, [tex] = await Promise.all([s ? s.ready.catch(() => null) : null, needs(o.look, light)]); if (s && !tex) s.users--; await cutAhead(id, o, bare => { e.users++; return new Character(e, m, bare); }); o = { ...o, skinned: tex ? s : null }; return new Character(e, m, o); } catch (x) { e.users--; if (s) s.users--; throw x; }
 }

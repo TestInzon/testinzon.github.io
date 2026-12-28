@@ -108,6 +108,13 @@
     return 0;
   }
 
+  /* Skin colours (v2.667.0, the owner, 28 Dec 2026: "ensure each one has at least 2 exciting colours that isn’t just a modified brightness or saturation"):
+     six for each, free for everybody, guests too. The first is the usual one and has no picture of its own. In 3D: characters3d/skin/ and SKINS in characters3d.js;
+     flat: avatars/wear/<id>-s-<skin>.webp, the bare head, on which everything else is laid. */
+  var SKINS = { dolphin: ["ocean", "river", "mist", "panda", "deep", "sunset"], wombat: ["earth", "opal", "sand", "berry", "burrow", "melon"], turtle: ["grass", "stars", "glass", "paint", "kelp", "coral"], cockatoo: ["cream", "galah", "snow", "camp", "midnight", "sherbet"], koala: ["cloud", "gum", "frost", "candy", "storm", "mango"], platypus: ["bank", "glow", "stone", "koi", "pool", "rasp"], kookaburra: ["bush", "wing", "honey", "maple", "wood", "grape"], kangaroo: ["gold", "flyer", "moon", "mint", "dusk", "bolt"], wallaby: ["rock", "climb", "wheat", "jaca", "ember", "spr"], magpie: ["bw", "kka", "first", "jumper", "ink", "plum"] };
+  var BODY = { dolphin: "finn", wombat: "wommy", turtle: "lumi", cockatoo: "koki", koala: "koda", platypus: "paddy", kookaburra: "kiki", kangaroo: "roo", wallaby: "wally", magpie: "maggie" };      // what their 3D files are called (AVATAR_TO_CHARACTER in characters3d.js)
+  function skinOf(id, look){ var m = /^s-([a-z]+)-([a-z]+)$/.exec((look || {}).skin || ""); return m && m[1] === id && SKINS[id] && SKINS[id].indexOf(m[2]) > 0 ? m[2] : ""; }
+
   // The picture of a character as somebody wears it, or "" for the usual one.
   // look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel" }  what is not known here, or belongs to another character, is left out
   //   and acc: { "a-koala-crown": "own" | "sky" }, off: "koala" (its own hat stays at home, also when nothing else is on). col is the colour of what it always had
@@ -128,13 +135,13 @@
     return on.sort(function(a, b){ return PLACES.indexOf(at(id, a[0])) - PLACES.indexOf(at(id, b[0])); });
   }
   function face(id, look, plain){
-    var on = wearing(id, look), e = eyeOf(look), c = on.length === 1 && on[0][0] === "own" ? on[0][1] : null;
+    var on = wearing(id, look), e = eyeOf(look), s = skinOf(id, look), c = !s && on.length === 1 && on[0][0] === "own" ? on[0][1] : null;
     if (!COLS[id]) return "";
     if (c !== null) return c || e ? "avatars/looks/" + id + (c ? "-" + c : "") + (e ? "-" + e : "") + ".webp?v=6" : "";
-    var src = "avatars/" + id + ".webp?v=10#wear=" + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
+    var src = "avatars/" + id + ".webp?v=10#wear=" + (s ? s + "!" : "") + on.map(function(p){ return p.join("."); }).join("+") + (e ? "~" + e : "");      // no picture of its own: put together below
     return root.TPWear && !plain ? root.TPWear.src(src) : src;
   }
-  function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || "", paintOf(l)].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
+  function lookKey(l){ l = l || {}; var a = l.acc || {}; return [l.col || "", l.ride || "", l.eye || "", l.off || "", l.skin || "", paintOf(l)].concat(Object.keys(a).sort().map(function(k){ return k + ":" + a[k]; })).join("|").replace(/^\|+$/, ""); }
   // Dressing: w is what the house keeps for one character, { col, acc: { crown: "sky" }, off }
   function dress(w, id, p, c){
     w = copy(w); var a = w.acc = w.acc || {};
@@ -153,6 +160,9 @@
   function clearOf(w, id, place){
     return ["own"].concat(pieces(id)).reduce(function(v, p){ return at(id, p) === place && (p === "own" || (v.acc || {})[p]) ? undress(v, id, p) : v; }, copy(w));
   }
+
+  // Another skin colour, or the usual one: whatever is worn stays on
+  function recolour(w, id, s){ w = copy(w); if (skinOf(id, { skin: "s-" + id + "-" + s })) w.skin = s; else delete w.skin; return w; }
 
   // ── The core: a house in, an event, a house out ──
   function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
@@ -393,6 +403,7 @@
     if (w.col && own["c-" + avatarId + "-" + w.col]) look.col = "c-" + avatarId + "-" + w.col;
     Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (own[it] && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
     if (w.off && COLS[avatarId]) look.off = avatarId;
+    if (skinOf(avatarId, { skin: "s-" + avatarId + "-" + w.skin })) look.skin = "s-" + avatarId + "-" + w.skin;
     if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
     var paint = ((h && h.paint) || {})[look.ride ? h.ride : "car"]; if (paint && own["p-" + (look.ride ? h.ride : "car") + "-" + paint]) look.paint = paint;
     return look;
@@ -486,7 +497,7 @@
     var out = [];
     Object.keys(COLS).forEach(function(id){
       ["wear/", "wear/big/"].forEach(function(d){
-        out.push(d + id);
+        out.push(d + id); (SKINS[id] || []).slice(1).forEach(function(s){ out.push(d + id + "-s-" + s); });
         ["own"].concat(pieces(id)).forEach(function(p){ ["", "2"].forEach(function(n){ if (!n || OVER[id + "." + p]) [""].concat(COLS[id]).forEach(function(c){ out.push(d + id + "-" + p + n + (c ? "-" + c : "")); }); }); });
       });
       EYES.forEach(function(e){ out.push("wear/" + id + "-eye-" + e); });
@@ -494,7 +505,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -512,9 +523,9 @@
     }
     function pic(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ if (!i.decode) return ok(i); i.decode().then(function(){ ok(i); }, function(){ ok(i); }); }; i.onerror = no; i.src = src; }); }      // unpacked on the side too
     function parts(src){
-      var m = /avatars\/([a-z]+)\.webp[^#]*#wear=([^~]*)(?:~([a-z]+))?$/.exec(src); if (!m) return null;
-      var on = m[2].split("+").filter(Boolean).map(function(x){ return x.split("."); }), has = function(p){ return on.some(function(q){ return q[0] === p; }); };
-      return [m[1]].concat(on.map(function(q){ return m[1] + "-" + q[0] + (has(OVER[m[1] + "." + q[0]]) ? "2" : "") + (q[1] ? "-" + q[1] : ""); }), m[3] ? m[1] + "-eye-" + m[3] : []).map(function(f){ return "avatars/wear/" + f + ".webp" + V; });
+      var m = /avatars\/([a-z]+)\.webp[^#]*#wear=(?:([a-z]+)!)?([^~]*)(?:~([a-z]+))?$/.exec(src); if (!m) return null;
+      var on = m[3].split("+").filter(Boolean).map(function(x){ return x.split("."); }), has = function(p){ return on.some(function(q){ return q[0] === p; }); };
+      return [m[1] + (m[2] ? "-s-" + m[2] : "")].concat(on.map(function(q){ return m[1] + "-" + q[0] + (has(OVER[m[1] + "." + q[0]]) ? "2" : "") + (q[1] ? "-" + q[1] : ""); }), m[4] ? m[1] + "-eye-" + m[4] : []).map(function(f){ return "avatars/wear/" + f + ".webp" + V; });
     }
     function swap(from, to){ [].forEach.call(document.querySelectorAll('img[src*="#wear="]'), function(i){ if (i.getAttribute("src") === from) i.setAttribute("src", to); }); }
     function make(src){

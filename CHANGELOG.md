@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.667.0] — 2026-12-28 AEDT — Six skin colours for every character
+
+- **"Skin" 몸 색 is the first place in the wardrobe**: six for each of the ten, free for everybody, guests too. The usual one, a lighter and a darker one, and three that are something else altogether: a pink river dolphin, a watermelon wombat, a cockatoo like a campfire, a koala in cotton candy, a magpie in a stripy jumper.
+- **It belongs to one character and shows wherever they do**, for others and on other devices too: Home and its garage, My house and visits, lobbies, races, podiums, Stamp's hall, Impostor, the ghost of yourself, and every small picture. Accessories, their colours, the eyes and None all go with it.
+- **New players still start with the usual colour**, whoever never chose keeps it, and bots stay as they are.
+- A colour is fetched only when somebody has chosen it, and before the match, so nobody waits for it in a round. If it doesn't come, the usual one stands in.
+- A leaf, a flower or a scarf painted on the figure is now found by its shape and not by its hue, so its colours are right on any skin.
+- No change to the Firebase rules. Checks: `check-v2-skins.js`; every skin with what the character always wears in `own-colour.mjs`; every scene in `look.mjs`.
 ## ✨ [2.665.0] — 2026-12-28 AEDT — The bell calls when a friend waves
 
 **Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 28 Dec 2026: "Notification bell isn't noticed easily especially when someone "waves" at you. Maybe make the notification bell animate at first time receiving the wave while I am actively using the site". **Files:** bell.js, bell.css, shells.js, leave-seat.js, origin.html, tests/check-v2-bell-calls.js, tests/calls.mjs, tests/check-v23180.js, tests/run-all.sh. No Firebase change.

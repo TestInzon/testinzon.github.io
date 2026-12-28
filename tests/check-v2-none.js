@@ -20,6 +20,6 @@ check("the picture says so, so that no kept one is taken for it", IDS.every(id =
 check("the bare pictures are there, small and large", IDS.every(id => ["", "big/"].every(d => fs.existsSync(path.join(root, "avatars/wear/" + d + id + ".webp")))));
 // the wardrobe: in every place, first, free, in both languages; and guests, whose look stays on the device
 const w = k => (new RegExp("\\b" + k + ': \\["([^"]+)", "([^"]+)"\\]').exec(ho) || []).slice(1); check("the words, English and Korean", ["none", "noneOn", "noneF", "noneNow", "noneP"].every(k => w(k).length === 2 && !/[가-힣]/.test(w(k)[0]) && /[가-힣]/.test(w(k)[1])));
-check("first in every place", /return \["no-" \+ pl, "own"\]\.concat\(C\.pieces\(who\)\)/.test(ho) && /p === "own" \|\| !!none\(p\)/.test(ho));
+check("first in every place", /\["no-" \+ pl, "own"\]\.concat\(C\.pieces\(who\)\)/.test(ho) && /p === "own" \|\| !!none\(p\)/.test(ho));
 check("a guest's look is known too", /return window\.TPShells \? TPShells\.look\(id, eye \|\| ""\)/.test(app) && /if \(!RRG\.user && RRG\._authResolved && window\.TPShells\)/.test(app) && /return window\.TPShells \? TPShells\.look/.test(read("origin.html")));
 console.log((fail ? "FAILED" : "OK") + ` check-v2-none: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

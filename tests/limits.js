@@ -20,8 +20,8 @@ const R = "2026-12-25";
 // What one person downloads from GitHub Pages, MB, packed as it is sent (tests/evening.mjs, Dec 28, 2026, v2.637.0). first: an evening with nothing on the
 // device: signing up, Home, a match of each game with 3D and music, a study activity, My house. 23.5 on a phone, 28.8 on a computer. again: a later
 // evening, at most: 3.0 for tracks and scenes not seen before (a second phone evening) and 3.1 for a day of releases (the middle of 71 releases in 30 hours).
-// all: "Download everything" in Settings. most: a first evening may grow to this before check-v2-evening.js asks for a look.
-const evening = { first: 28.8, again: 6.1, all: 176, most: 35 };
+// all: "Download everything" in Settings (v2.667.0: 197 with the skin colours, 13 of them; node tools/files.js size). most: a first evening may grow to this before check-v2-evening.js asks for a look.
+const evening = { first: 28.8, again: 6.1, all: 197, most: 35 };
 const AUTH = "https://firebase.google.com/docs/auth/limits";
 const RTDB = "https://firebase.google.com/docs/database/usage/limits";
 const PLAN = "https://firebase.google.com/pricing";

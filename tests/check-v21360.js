@@ -29,7 +29,7 @@ TEN.forEach(id => ["", "-lite"].forEach(l => {
   l ? light += gz.length + pic.length : full += gz.length + pic.length;
 }));
 check("all ten light ones stay under 1.1 MB, all ten full ones under 3 MB (" + (light >> 10) + " and " + (full >> 10) + " KB)", light < 1.1 * 1048576 && full < 3 * 1048576);
-check("no other animal is in the folder", fs.readdirSync(dir).every(f => TEN.includes(f.split(/[-.]/)[0]) || ["fit.json", "API.md", "wear"].includes(f)));
+check("no other animal is in the folder", fs.readdirSync(dir).every(f => TEN.includes(f.split(/[-.]/)[0]) || ["fit.json", "API.md", "wear", "skin"].includes(f)) && fs.readdirSync(path.join(dir, "skin")).every(f => TEN.includes(f.split(/[-.]/)[0])));
 
 // ── no seams, no loose pieces (the first round had a jagged ring round Finn's neck and tails that hung in the air) ──
 function skin(glb){
@@ -57,7 +57,7 @@ check("nor does what they always wear (characters3d-own.js)", !SECRET.test(bare(
 check("nor does the list of moments", !SECRET.test(JSON.stringify(O.REACTIONS)));
 check("it asks nobody: no room, no database, no storage, no other script's data", !/firebase|localStorage|sessionStorage|\broom\b|\bwindow\b|document\.|globalThis|postMessage|addEventListener/.test(code));
 check("chance comes from the player's id and the clock only", !/Math\.random|Date\.now|crypto/.test(code));
-check("a character is made from its size, a player's id, its look, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.look", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y", "o.fur"].includes(k)));
+check("a character is made from its size, a player's id, its look, calm and shadows only", [...new Set(code.match(/\bo\.\w+/g))].every(k => ["o.detail", "o.look", "o.seed", "o.calm", "o.shadows", "o.hold", "o.strength", "o.instant", "o.then", "o.thenHold", "o.speed", "o.cull", "o.y", "o.fur", "o.skinned"].includes(k)) && /, skinned: tex \? s : null \};/.test(code) && /skin = skinOf\(id, o\.look\), s = skin \?/.test(code));      // o.skinned: the picture of the colour in that look, nothing else
 // every page and script that uses them: what is handed over is never a role
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "characters3d.js"), users = files.filter(f => /characters3d\.js|loadCharacter\(/.test(read(f)));
 check("the race uses them", users.includes("race3d.js"));

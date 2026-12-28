@@ -26,7 +26,7 @@
     put: ["Put it here", "여기에 두기"], stands: ["In your garage", "차고에 있어요"], away: ["Put it away", "치우기"], thingP: ["Yours for every garage. Each character's keeps its own arrangement.", "모든 차고에서 쓸 수 있어요. 차고마다 따로 꾸며요."],
     arrange: ["Arrange", "배치하기"], full: ["{n} things stand here already. Put one away to make room.", "벌써 {n}개가 있어요. 하나를 치우면 자리가 나요."], tight: ["No free place for it just now. Move something with Arrange.", "지금은 놓을 자리가 없어요. 배치하기로 자리를 만들어 보세요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
-    offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"],
+    offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"], skin: ["Skin", "몸 색"], skinGo: ["Use this colour", "이 색으로 하기"], skinNow: ["Your colour now", "지금 이 색이에요"], skinOn: ["In use", "사용 중"], skinP: ["Free for everyone. Change it as often as you like.", "누구나 무료예요. 마음껏 바꿔 보세요."],
     noneP: ["Nothing here, just {who}. Put something on again whenever you like.", "여기는 비워 두고 {who} 모습 그대로 둬요. 언제든 다시 꾸밀 수 있어요."], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
     floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"],
     head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
@@ -46,6 +46,18 @@
   var HOME = { dolphin: ["Finn's boathouse", "핀의 보트 창고"], wombat: ["Wommy's dig site", "워미의 땅굴 공사장"], turtle: ["Lumi's tea hut", "루미의 찻집"], cockatoo: ["Sunny's crest salon", "써니의 볏 미용실"], koala: ["Koda's tree house", "코다의 나무집"],
     platypus: ["Paddy's dive shop", "패디의 다이빙 가게"], kookaburra: ["Kiki's comedy box", "키키의 웃음 극장"], kangaroo: ["Roo's boxing shed", "루의 복싱 체육관"], wallaby: ["Wally's wattle greenhouse", "월리의 온실"], magpie: ["Maggie's shiny museum", "매기의 반짝이 박물관"] };
   var PIECE = { dolphin: ["Neckerchief", "스카프"], wombat: ["Leaf", "나뭇잎"], turtle: ["Hibiscus", "히비스커스 꽃"], cockatoo: ["Scarf", "스카프"], koala: ["Bucket hat", "벙거지 모자"], platypus: ["Goggles", "물안경"], kookaburra: ["Bow tie", "나비넥타이"], kangaroo: ["Headband", "머리띠"], wallaby: ["Wattle flower", "와틀 꽃"], magpie: ["Beret", "베레모"] };
+  // v2.667.0: the skin colours, in the order the wardrobe has them (shells.js, SKINS)
+  var SKIN = {
+    ocean: ["Ocean", "바다"], river: ["River dolphin", "강돌고래"], mist: ["Morning mist", "아침 안개"], panda: ["Panda dolphin", "판다 돌고래"], deep: ["Deep sea", "깊은 바다"], sunset: ["Sunset", "노을"],
+    earth: ["Red earth", "붉은 흙"], opal: ["Opal", "오팔"], sand: ["Sand", "모래"], berry: ["Blueberry", "블루베리"], burrow: ["Night burrow", "밤의 굴"], melon: ["Watermelon", "수박"],
+    grass: ["Sea grass", "바다풀"], stars: ["Starlit sea", "별빛 바다"], glass: ["Sea glass", "바다 유리"], paint: ["Painted turtle", "비단거북"], kelp: ["Kelp forest", "해초 숲"], coral: ["Coral garden", "산호 정원"],
+    cream: ["Cream", "크림"], galah: ["Galah", "갈라앵무"], snow: ["Fresh snow", "눈송이"], camp: ["Campfire", "모닥불"], midnight: ["Midnight", "한밤"], sherbet: ["Sherbet", "셔벗"],
+    cloud: ["Cloud", "구름"], gum: ["Gumleaf", "유칼립투스"], frost: ["Frost", "서리"], candy: ["Cotton candy", "솜사탕"], storm: ["Storm", "먹구름"], mango: ["Mango", "망고"],
+    bank: ["River bank", "강가"], glow: ["Night glow", "야광"], stone: ["River stone", "조약돌"], koi: ["Koi", "비단잉어"], pool: ["Deep pool", "깊은 물"], rasp: ["Berry ice cream", "베리 아이스크림"],
+    bush: ["Bushland", "숲속"], wing: ["Blue wing", "푸른 날개"], honey: ["Honey", "꿀"], maple: ["Maple", "단풍"], wood: ["Walnut", "호두나무"], grape: ["Grape soda", "포도 소다"],
+    gold: ["Golden grass", "금빛 초원"], flyer: ["Blue flyer", "푸른 질주"], moon: ["Moonlight", "달빛"], mint: ["Mint chip", "민트 초코"], dusk: ["Dusk", "땅거미"], bolt: ["Lightning", "번개"],
+    rock: ["Red rock", "붉은 바위"], climb: ["Rock climber", "바위 타기"], wheat: ["Wheat field", "밀밭"], jaca: ["Jacaranda", "자카란다"], ember: ["Ember", "잉걸불"], spr: ["Sprinkles", "스프링클"],
+    bw: ["Black and white", "흑백"], kka: ["Korean magpie", "까치"], first: ["First snow", "첫눈"], jumper: ["Stripy jumper", "줄무늬 스웨터"], ink: ["Starling", "찌르레기"], plum: ["Plum blossom", "매화"] };
   // v2.359.0: the twenty the owner agreed and drew ("alternate accessories", two for each), and a line of their own for each
   var ACC = {
     necklace: ["Shell necklace", "조가비 목걸이", "Every shell is from another beach, and Finn remembers each one.", "조가비마다 다른 바닷가에서 왔어요. 핀은 하나하나 다 기억해요."],
@@ -298,25 +310,27 @@
   function wornCol(p){ return C.wearing(who, look()).reduce(function(c, q){ return q[0] === p ? q[1] || "own" : c; }, ""); }      // "" when it isn't on
   // The owner, 28 Dec 2026: "Add option to remove the default accessories". Every place has a None of its own, "no-head": free, and what the character always wears goes too
   function none(p){ return /^no-/.test(p) ? p.slice(3) : ""; }
-  function lastCol(p){ return none(p) ? "own" : wornCol(p) || (p === "own" ? (look().col || "").split("-")[2] : "") || "own"; }
+  function skinIn(p){ return /^s-/.test(p) ? p.slice(2) : ""; }      // "s-frost": a colour of the skin is chosen the same way, on a place of its own
+  function mySkin(){ return C.skinOf(who, look()) || C.SKINS[who][0]; }
+  function lastCol(p){ return none(p) || skinIn(p) ? "own" : wornCol(p) || (p === "own" ? (look().col || "").split("-")[2] : "") || "own"; }
   function top(){ return C.wearing(who, look()).map(function(q){ return q[0]; }).pop() || "no-" + spotOf("own"); }
   function kept(){ return (T.house().worn || {})[who] || {}; }
   function hold(p, c){ pick.wardrobe = p; pick.col = c || lastCol(p); }
   // v2.547.0: with eight for each, the wardrobe goes by where a piece sits. Whoever has no ears to see has a "side" of the head
   var NO_EARS = { dolphin: 1, turtle: 1, cockatoo: 1, kookaburra: 1, magpie: 1 };
-  function spotOf(p){ return none(p) || C.at(who, p) || "head"; }
-  function wornAt(pl){ return C.wearing(who, look()).reduce(function(c, q){ return spotOf(q[0]) === pl ? q[0] : c; }, ""); }
-  function inPlace(pl){ return ["no-" + pl, "own"].concat(C.pieces(who)).filter(function(p){ return spotOf(p) === pl; }); }
+  function spotOf(p){ return skinIn(p) ? "skin" : none(p) || C.at(who, p) || "head"; }
+  function wornAt(pl){ return pl === "skin" ? "s-" + mySkin() : C.wearing(who, look()).reduce(function(c, q){ return spotOf(q[0]) === pl ? q[0] : c; }, ""); }
+  function inPlace(pl){ return pl === "skin" ? C.SKINS[who].map(function(s){ return "s-" + s; }) : ["no-" + pl, "own"].concat(C.pieces(who)).filter(function(p){ return spotOf(p) === pl; }); }
   function here(pl){ return wornAt(pl) || "no-" + pl; }      // what is on there now
-  function mineP(p){ return p === "own" || !!none(p) || T.owned("a-" + who + "-" + p); }
+  function mineP(p){ return p === "own" || !!none(p) || !!skinIn(p) || T.owned("a-" + who + "-" + p); }
   function tried(p, c){      // the character with that piece on, beside what it wears anyway
-    var w = none(p) ? C.clearOf(kept(), who, none(p)) : C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: look().eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
-    if (w.acc){ l.acc = {}; Object.keys(w.acc).forEach(function(q){ l.acc["a-" + who + "-" + q] = w.acc[q]; }); } if (w.off) l.off = who;
+    var w = skinIn(p) ? C.recolour(kept(), who, skinIn(p)) : none(p) ? C.clearOf(kept(), who, none(p)) : C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: look().eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
+    if (w.acc){ l.acc = {}; Object.keys(w.acc).forEach(function(q){ l.acc["a-" + who + "-" + q] = w.acc[q]; }); } if (w.off) l.off = who; if (w.skin) l.skin = "s-" + who + "-" + w.skin;
     return l;
   }
   // The line under a character in the quick window: its home, and that what you ride comes along (v2.362.0)
   function comes(id){ var r = wornRide(); return l(HOME[id]) + (r === "car" ? "" : ". " + t("comes", { what: t(r).toLowerCase() })); }
-  function pieceName(p){ return none(p) ? t("none") : p === "own" ? l(PIECE[who]) : l(ACC[p]); }
+  function pieceName(p){ return skinIn(p) ? l(SKIN[skinIn(p)]) : none(p) ? t("none") : p === "own" ? l(PIECE[who]) : l(ACC[p]); }
   function item(){
     if (furn()) return pick.thing ? "h-" + pick.thing : "";
     if (tab !== "wardrobe") return pick.garage !== "car" && !T.owned("v-" + pick.garage) ? "v-" + pick.garage : pick.paint === "own" ? "" : "p-" + pick.garage + "-" + pick.paint;
@@ -325,7 +339,7 @@
 
   // ── What stands in the room now: what is being tried ──
   function scene(){
-    var f = furn(), g = tab === "garage" && !f, x = { close: tab === "wardrobe" || tab === "badges", low: tab === "wardrobe" && spotOf(pick.wardrobe) === "body", side: tab === "wardrobe" && spotOf(pick.wardrobe) === "ear" };
+    var f = furn(), g = tab === "garage" && !f, x = { close: tab === "wardrobe" || tab === "badges", low: tab === "wardrobe" && /^(body|skin)$/.test(spotOf(pick.wardrobe)), side: tab === "wardrobe" && spotOf(pick.wardrobe) === "ear" };
     if (g){ x.ride = pick.garage; x.paint = C.PAINTS[pick.paint] || ""; } if (f){ x.home = home(pick.thing); x.at = pick.thing; x.fresh = pick.thing; } if (tab === "wardrobe") x.look = tried(pick.wardrobe, pick.col);
     return TPGarage.scene(who, x);      // the same as on Home, but for what is being tried (garage-room.js)
   }
@@ -406,8 +420,8 @@
   }
   function small(ride, coat){ return "assets/house/" + (coat === "own" ? who + "-" + ride : "paint/" + (ride === "car" ? who + "-" : "") + ride + "-" + coat) + ".webp"; }
   function placesHTML(on){
-    return '<div class="tp-seg wide hs-places" role="tablist" aria-label="' + esc(t("where")) + '">' + C.places(who).map(function(pl){
-      var side = pl === "ear" && NO_EARS[who], w = wornAt(pl);
+    return '<div class="tp-seg wide hs-places" role="tablist" aria-label="' + esc(t("where")) + '">' + ["skin"].concat(C.places(who)).map(function(pl){
+      var side = pl === "ear" && NO_EARS[who], w = pl === "skin" ? C.skinOf(who, look()) : wornAt(pl);
       return '<button type="button" role="tab" aria-selected="' + (pl === on) + '" class="' + (pl === on ? "active" : "") + '" data-hs-place="' + pl + '" aria-label="' + esc(t(side ? "sideL" : pl) + (w ? ", " + t("onHere") : "")) + '">' + esc(t(side ? "side" : pl)) + (w ? '<i class="hs-wears"></i>' : "") + "</button>"; }).join("") + "</div>";
   }
   // The furnishings, by where they go: what stands on the floor, hangs on a wall, lies there, or hangs overhead
@@ -454,17 +468,17 @@
     return h + '<div class="hs-foot"><div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t(flat() ? "lookF" : "lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + "</div>" + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (k && !said ? '<p class="hs-note">' + esc(t(!stands && full ? "full" : !stands && tight ? "tight" : "thingP", { n: C.MOST })) + "</p>" : "");
   }
   function shopHTML(){
-    var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), no = !g && !!none(on), worn = g ? on === wornRide() && pick.paint === paintOn(on) : no ? !wornAt(none(on)) : pick.col === wornCol(on), cost = C.price(it), h;
+    var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), no = !g && !!none(on), sk = !g && !!skinIn(on), worn = g ? on === wornRide() && pick.paint === paintOn(on) : no ? !wornAt(none(on)) : sk ? wornAt("skin") === on : pick.col === wornCol(on), cost = C.price(it), h;
     h = g ? cards(RIDES, on, function(k){ return '<img src="' + small(k, k === on ? pick.paint : paintOn(k)) + '" alt="" width="130" height="95">'; }, function(k){ return t(k); }, function(k){ return k === wornRide() ? esc(t("on")) : k === "car" || T.owned("v-" + k) ? esc(t("yours")) : costHTML(C.price("v-" + k)); })
           : placesHTML(spotOf(on)) + cards(inPlace(spotOf(on)), on, function(k){ return '<img class="round" src="' + avatarSrc({ avatarId: who, look: tried(k, k === on ? pick.col : lastCol(k)) }) + '" alt="" width="74" height="74">'; },
-              pieceName, function(k){ return none(k) ? esc(t(wornAt(none(k)) ? "noneF" : "noneOn")) : wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
+              pieceName, function(k){ return skinIn(k) ? esc(t(wornAt("skin") === k ? "skinOn" : "noneF")) : none(k) ? esc(t(wornAt(none(k)) ? "noneF" : "noneOn")) : wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
     var lv = g && C.RIDES[on] ? C.RIDES[on].level : "";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(g ? t(on) : pieceName(on)) + (!g && pick.col !== "own" ? " <small>" + esc(l(COLOUR[pick.col])) + "</small>" : g && pick.paint !== "own" ? " <small>" + esc(l(COAT[pick.paint])) + "</small>" : "") + (lv ? ' <span class="hs-tag ' + lv + '">' + esc(t(lv)) + "</span>" : "") + "</h2>";
     if (g) h += dots(["own"].concat(Object.keys(C.PAINTS)), pick.paint, function(k){ return l(COAT[k]); }, function(k){ return k === "own" || T.owned("p-" + on + "-" + k); }, function(k){ return k !== "own" ? C.PAINTS[k][0] : on === "car" && who === "magpie" ? "#2b2f36" : USUAL[who]; }, C.price("p-car-mint"));
-    else if (!no) h += dots(["own"].concat(C.COLS[who]), pick.col, function(k){ return l(COLOUR[k]); }, function(k){ return k === "own" || T.owned("c-" + who + "-" + k); }, function(k){ return k !== "own" ? DYE[k] : on === "own" ? OWN.own[who] : OWN[on]; }, 40);
-    if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : no ? t("noneP", { who: name() }) : on === "own" ? t("ownP") : ACC[on][ko() ? 3 : 2]) + "</p>";
+    else if (!no && !sk) h += dots(["own"].concat(C.COLS[who]), pick.col, function(k){ return l(COLOUR[k]); }, function(k){ return k === "own" || T.owned("c-" + who + "-" + k); }, function(k){ return k !== "own" ? DYE[k] : on === "own" ? OWN.own[who] : OWN[on]; }, 40);
+    if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : no ? t("noneP", { who: name() }) : sk ? t("skinP") : on === "own" ? t("ownP") : ACC[on][ko() ? 3 : 2]) + "</p>";
     var go = "";
-    if (owned) go = worn ? '<p class="hs-now">' + RRG.ic("check") + esc(t(g ? "on" : no ? "noneNow" : "onWear")) + "</p>" + (!g && !no ? '<button type="button" data-hs="off">' + esc(t("offT")) + "</button>" : "") : '<button type="button" class="primary" data-hs="use">' + esc(t(no ? "offT" : !g ? "wear" : on === wornRide() ? "usePaint" : "ride")) + "</button>";
+    if (owned) go = worn ? '<p class="hs-now">' + RRG.ic("check") + esc(t(g ? "on" : no ? "noneNow" : sk ? "skinNow" : "onWear")) + "</p>" + (!g && !no && !sk ? '<button type="button" data-hs="off">' + esc(t("offT")) + "</button>" : "") : '<button type="button" class="primary" data-hs="use">' + esc(t(no ? "offT" : sk ? "skinGo" : !g ? "wear" : on === wornRide() ? "usePaint" : "ride")) + "</button>";
     else { var gh = goHTML(it, cost, t(/^[cp]-/.test(it) ? "getCol" : g ? "get" : "getFor", { n: T.fmt(cost), who: name() })); h += gh[0]; go = gh[1]; }
     return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(!g ? "wearP" : !/^p-/.test(it) ? "allP" : on === "car" ? "carPaintP" : "paintP", { who: name() })) + "</p>" : "");
   }
@@ -511,6 +525,7 @@
         h.paint = h.paint || {}; if (p.paint === "own") delete h.paint[p.ride]; else if ((h.owned || {})["p-" + p.ride + "-" + p.paint]) h.paint[p.ride] = p.paint;
         if (!Object.keys(h.paint).length) delete h.paint;
       }
+      else if (skinIn(p.piece)) put(h, C.recolour((h.worn || {})[p.who], p.who, skinIn(p.piece)));
       else if (none(p.piece)) put(h, C.clearOf((h.worn || {})[p.who], p.who, none(p.piece)));
       else put(h, C.dress((h.worn || {})[p.who], p.who, p.piece, p.col === "own" || !(h.owned || {})["c-" + p.who + "-" + p.col] ? "" : p.col));
     };
