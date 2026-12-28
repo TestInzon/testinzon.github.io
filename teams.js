@@ -275,7 +275,7 @@
   var NAMES = ["tm.blue", "tm.gold", "tm.green", "tm.red", "tm.purple", "tm.pink"];
   function name(team){ return t(NAMES[team - 1] || NAMES[0]); }
   // v2.652.0: with more than two, colours alone are hard to tell apart for some, so each has a shape of its own too.
-  function many(){ return typeof mpState !== "undefined" && count(mpState.room) > 2; }
+  function many(){ return count(H.room()) > 2; }
   function mark(team){ return '<i class="tm-mk tm-' + team + '" aria-hidden="true"></i>'; }
   function chip(team){ return team ? '<span class="tm-chip tm-' + team + '">' + (many() ? mark(team) : "") + escapeHTML(name(team)) + "</span>" : ""; }
   // Teams level at the top: "Blue team and Green team"
@@ -356,22 +356,27 @@
   // The round's line in the chat, once, from whoever added it up.
   function chat(room){
     var r = round(room), n = r && nums(r);
-    if (r && r.n > 2){ var up = tops(r); chatPushEventT(["tm.chatManyDraw", "tm.chatMany1", "tm.chatMany2", "tm.chatMany3", "tm.chatMany4", "tm.chatMany5", "tm.chatMany6"][r.win], { round: room.round || 1, a: n[up[0] - 1] }); return; }
-    if (r) chatPushEventT(["tm.chatDraw", "tm.chatBlue", "tm.chatGold"][r.win], { round: room.round || 1, a: n[r.win === 2 ? 1 : 0], b: n[r.win === 2 ? 0 : 1] });
+    if (r && r.n > 2){ var up = tops(r); H.chat(["tm.chatManyDraw", "tm.chatMany1", "tm.chatMany2", "tm.chatMany3", "tm.chatMany4", "tm.chatMany5", "tm.chatMany6"][r.win], { round: room.round || 1, a: n[up[0] - 1] }); return; }
+    if (r) H.chat(["tm.chatDraw", "tm.chatBlue", "tm.chatGold"][r.win], { round: room.round || 1, a: n[r.win === 2 ? 1 : 0], b: n[r.win === 2 ? 0 : 1] });
   }
 
   // ── The lobby, and the line during a match ── the page's own mpState, mpCanManage,
-  // mpSetGameStatus and chatPushEventT, which both games have under these names.
+  // mpSetGameStatus and chatPushEventT, which both games have under these names. A page
+  // without them ("What's that verse again?") hands its own over: TPTeams.page({ … }),
+  // and calls TPTeams.wire() each time it has drawn its lobby.
+  var H = { room: function(){ return typeof mpState !== "undefined" ? mpState.room : null; }, ref: function(){ return mpState.roomRef; }, me: function(){ return mpState.playerId; }, code: function(){ return mpState.roomCode; },
+    active: function(){ return mpState.active; }, can: function(){ return mpCanManage(); }, say: function(w){ mpSetGameStatus(w); }, chat: function(k, p){ chatPushEventT(k, p); } };
+  function page(o){ H = Object.assign({}, H, o); }
   function $(id){ return document.getElementById(id); }
-  function failed(){ mpSetGameStatus(t("sd.changeSaveFailed")); }
+  function failed(){ H.say(t("sd.changeSaveFailed")); }
   function note(text){ $("teamNote").textContent = text; }
   // Every page works out the same seats for people without a team, so it
   // doesn't matter which manager's page writes them.
   function seat(room){
-    if (!mpState.roomRef || !mpCanManage() || room.status === "playing" || room.status === "closed") return;
+    if (!H.ref() || !H.can() || room.status === "playing" || room.status === "closed") return;
     var who = need(room), updates = {};
     Object.keys(who).forEach(function(id){ updates["players/" + id + "/team"] = who[id]; });
-    if (Object.keys(updates).length) mpState.roomRef.update(updates).catch(function(){});
+    if (Object.keys(updates).length) H.ref().update(updates).catch(function(){});
   }
   var last = { code: "", team: 0 }, pressed = 0;   // my team as last drawn; when I last pressed for a change myself
   function paint(room, canManage){
@@ -379,7 +384,7 @@
     box.checked = yes;   // v2.248.0: always the room's; see TPLobby.held
     box.disabled = !(canManage && lobby);
     seat(room);
-    var mine = of(room, mpState.playerId), few = Object.keys(room.players || {}).length < 2;
+    var mine = of(room, H.me()), few = Object.keys(room.players || {}).length < 2;
     var k = count(room), wide = !!root.TPBig && TPBig.big(room), offer = wide && !yes && lobby && canManage;
     bar.hidden = !(lobby && (yes || offer));
     paintMany(room, bar, k, wide, canManage && lobby, offer);
@@ -393,20 +398,19 @@
       $("teamNote").dataset.k = say ? "few" : "";
     }
     // During the match: whose side you're on, and the match so far.
-    var line = $("teamLine"), going = live(room) && !!mine, so = going ? match(room) : null;
-    line.hidden = !going;
-    if (going){
-      var n = so ? nums(so) : null;
-      var up = so && so.n > 2 ? table(so).filter(function(r){ return r.team === mine; })[0] : null;
-      var h = t("tm.youAre", { team: chip(mine) }) + (so && so.n > 2 ? up ? " " + escapeHTML(t("tm.soFarMany", { a: n[mine - 1], x: up.place, k: table(so).length })) : "" : n ? " " + escapeHTML(t("tm.soFar", { a: n[mine - 1], b: n[2 - mine] })) : "");
-      if (line.__html !== h){ line.__html = h; line.innerHTML = h; }
-    }
+    var line = $("teamLine"), h = line ? lineHTML(room, mine) : "";
+    if (line){ line.hidden = !h; if (h && line.__html !== h){ line.__html = h; line.innerHTML = h; } }
     // v2.248.0: somebody else moved me (Even up, a host's move, an empty team
     // filled as a round starts): say so, wherever on the page I am.
     var was = last;
-    last = { code: mpState.roomCode, team: mine };
-    if (mine && was.code === mpState.roomCode && was.team && was.team !== mine && Date.now() - pressed > 4000)
+    last = { code: H.code(), team: mine };
+    if (mine && was.code === H.code() && was.team && was.team !== mine && Date.now() - pressed > 4000)
       RRG.toast(t("tm.now", { team: name(mine) }));
+  }
+  function lineHTML(room, mine){
+    if (!live(room) || !mine) return "";
+    var so = match(room), n = so ? nums(so) : null, up = so && so.n > 2 ? table(so).filter(function(r){ return r.team === mine; })[0] : null;
+    return t("tm.youAre", { team: chip(mine) }) + (so && so.n > 2 ? up ? " " + escapeHTML(t("tm.soFarMany", { a: n[mine - 1], x: up.place, k: table(so).length })) : "" : n ? " " + escapeHTML(t("tm.soFar", { a: n[mine - 1], b: n[2 - mine] })) : "");
   }
   // v2.652.0: what a room of many needs besides: how many teams (host, co-hosts), and
   // before there are any, one line that offers them. Built here, the same for both pages.
@@ -430,18 +434,18 @@
   }
   // Teams on with k of them, everybody in one, as even as can be: one press.
   function choose(k){
-    var room = mpState.room;
-    if (!room || room.status !== "lobby" || !mpCanManage() || !mpState.roomRef || !(k >= 2 && k <= MOST) || (on(room) && count(room) === k)) return;
+    var room = H.room();
+    if (!room || room.status !== "lobby" || !H.can() || !H.ref() || !(k >= 2 && k <= MOST) || (on(room) && count(room) === k)) return;
     var next = Object.assign({}, room, { teams: true, teamsN: k > 2 ? k : null }), dealt = deal(next), updates = { teams: true, teamsN: k > 2 ? k : null };
     Object.keys(dealt).forEach(function(id){ updates["players/" + id + "/team"] = dealt[id]; });
     pressed = Date.now();
-    mpState.roomRef.update(updates).then(function(){ note(t("tm.dealt")); chatPushEventT(k > 2 ? "tm.chatOnMany" : "tm.chatOn", k > 2 ? { n: k } : undefined); }).catch(failed);
+    H.ref().update(updates).then(function(){ note(t("tm.dealt")); H.chat(k > 2 ? "tm.chatOnMany" : "tm.chatOn", k > 2 ? { n: k } : undefined); }).catch(function(){ failed(); $("lobbyTeams").checked = on(H.room()); });   // the switch said on when nothing had been saved
   }
   // The lobby's list. Two teams: one after the other, as before. More: a card for each,
   // with its name, how many are in it, and a button to go there.
   function list(room, players, row){
     if (count(room) < 3) return (on(room) ? players.slice().sort(function(a, b){ return (of(room, a.playerId) || 3) - (of(room, b.playerId) || 3); }) : players).map(row).join("");
-    var mine = of(room, mpState.playerId), lobby = room.status === "lobby", html = "";
+    var mine = of(room, H.me()), lobby = room.status === "lobby", html = "";
     var order = all(count(room)); if (!lobby && mine) order = [mine].concat(order.filter(function(k){ return k !== mine; }));   // in a round the narrow list shows my own team first
     order.concat(0).forEach(function(k){
       var us = players.filter(function(p){ return of(room, p.playerId) === k; });
@@ -460,46 +464,46 @@
   // want: the team the button named. Somebody else may have made the same move
   // since the menu opened; pressing "Move to the Gold team" then undid it (v2.248.0).
   function move(id, want){
-    var room = mpState.room;
-    if (!room || room.status !== "lobby" || !on(room) || !(id === mpState.playerId || mpCanManage())) return;
+    var room = H.room();
+    if (!room || room.status !== "lobby" || !on(room) || !(id === H.me() || H.can())) return;
     var from = of(room, id), k = count(room), to = k > 2 ? want : from === 1 ? 2 : 1;
     if (!from || (k > 2 ? from === want || !(want >= 1 && want <= k) : from === want)) return;
-    if (id === mpState.playerId) pressed = Date.now();
+    if (id === H.me()) pressed = Date.now();
     if (side(room, from).length < 2){
       // The last one there: with one person on the other side the two swap places,
       // or two friends could never change colours.
       var other = side(room, to);
-      if (other.length === 1 && mpCanManage()){
+      if (other.length === 1 && H.can()){
         var u = {}; u["players/" + id + "/team"] = to; u["players/" + other[0] + "/team"] = from;
-        mpState.roomRef.update(u).catch(function(){}); note(""); return;
+        H.ref().update(u).catch(function(){}); note(""); return;
       }
       note(t("tm.last", { team: name(from) })); return;
     }
-    note(""); mpState.roomRef.child("players/" + id + "/team").set(to).catch(failed);
+    note(""); H.ref().child("players/" + id + "/team").set(to).catch(failed);
   }
   function wire(){
     if (!$("lobbyTeams")) return;
-    $("teamSwitchBtn").addEventListener("click", function(){ move(mpState.playerId); });
+    $("teamSwitchBtn").addEventListener("click", function(){ move(H.me()); });
     $("teamDealBtn").addEventListener("click", function(){
-      var room = mpState.room;
-      if (!room || room.status !== "lobby" || !mpCanManage()) return;
+      var room = H.room();
+      if (!room || room.status !== "lobby" || !H.can()) return;
       var dealt = deal(room), updates = {};
       Object.keys(dealt).forEach(function(id){ updates["players/" + id + "/team"] = dealt[id]; });
       if (!Object.keys(updates).length) return;
-      mpState.roomRef.update(updates).then(function(){ note(t("tm.dealt")); }).catch(failed);
+      H.ref().update(updates).then(function(){ note(t("tm.dealt")); }).catch(failed);
     });
-    $("mpPlayerList").addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-tm-join]"); if (b){ e.stopPropagation(); move(mpState.playerId, +b.getAttribute("data-tm-join")); } });
+    $("mpPlayerList").addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-tm-join]"); if (b){ e.stopPropagation(); move(H.me(), +b.getAttribute("data-tm-join")); } });
     $("lobbyTeams").addEventListener("change", function(){
-      var yes = this.checked, room = mpState.room;
-      if (!(mpState.active && mpState.roomRef && room && room.status === "lobby" && mpCanManage())){ this.checked = on(room); return; }
+      var yes = this.checked, room = H.room();
+      if (!(H.active() && H.ref() && room && room.status === "lobby" && H.can())){ this.checked = on(room); return; }
       if (yes && root.TPBig && TPBig.big(room)){ choose(suits(ids(room).length)); return; }
       var updates = { teams: yes || null, teamsN: null };
       Object.keys(room.players || {}).forEach(function(id){ if (!yes) updates["players/" + id + "/team"] = null; });
       if (yes){ var who = need(Object.assign({}, room, { teams: true })); Object.keys(who).forEach(function(id){ updates["players/" + id + "/team"] = who[id]; }); }
-      mpState.roomRef.update(updates).then(function(){ chatPushEventT(yes ? "tm.chatOn" : "tm.chatOff"); }).catch(function(){ $("lobbyTeams").checked = on(mpState.room); });
+      H.ref().update(updates).then(function(){ H.chat(yes ? "tm.chatOn" : "tm.chatOff"); }).catch(function(){ failed(); $("lobbyTeams").checked = on(H.room()); });
     });
   }
-  root.TPTeams = { unit: "%", on: on, of: of, side: side, live: live, need: need, deal: deal, roundOf: roundOf, award: award,
+  root.TPTeams = { unit: "%", page: page, wire: wire, lineHTML: lineHTML, seat: seat, on: on, of: of, side: side, live: live, need: need, deal: deal, roundOf: roundOf, award: award,
     round: round, match: match, final: final, shown: shown, nums: nums, name: name, chip: chip, scoreHTML: scoreHTML, boxHTML: boxHTML,
     roundLine: roundLine, matchLine: matchLine, oneLine: oneLine, podium: podium, chat: chat, paint: paint, move: move,
     MOST: MOST, EVERYBODY: EVERYBODY, count: count, table: table, tops: tops, won: won, best: best, suits: suits, choose: choose, list: list, moves: moves, moveHTML: moveHTML, mark: mark, many: many };

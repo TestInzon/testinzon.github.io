@@ -115,6 +115,7 @@ function card(t){
 var pod = null, CREW = 10;
 function podium(host, o){
   if (pod && pod.key === o.key) return; stop();
+  if (o.teams) return podiumTeams(host, o);
   var by = {}, tops = [], crew = []; o.list.forEach(function(x){ by[x.id] = x; }); [1, 2, 3].forEach(function(p){ var l = o.list.filter(function(x){ return x.place === p; }); if (l.length) tops.push({ place: p, rows: l }); });
   tops.forEach(function(g){ g.rows.forEach(function(x){ if (crew.length < CREW) crew.push(x.id); }); }); o.list.forEach(function(x){ if (x.me && crew.indexOf(x.id) < 0){ if (crew.length >= CREW) crew.pop(); crew.push(x.id); } });
   o.seats.forEach(function(id){ if (by[id] && crew.length < CREW && crew.indexOf(id) < 0) crew.push(id); });
@@ -123,12 +124,24 @@ function podium(host, o){
   var me = pod = { key: o.key, t: 0 };
   host.innerHTML = '<div class="recap-podium">' + [2, 1, 3].map(function(p){ var g = tops.filter(function(x){ return x.place === p; })[0]; return !g ? "" : '<div class="podium-block" data-place="' + p + '"><div class="podium-top"><span class="podium-avatars">' + g.rows.slice(0, 3).map(function(x){ return avatarHTML(x.player); }).join("") + '</span><span class="podium-names">' + g.rows.map(function(x){ return RRG.nameHTML(x.player); }).join(" &\u00a0") + '</span><span class="podium-total">' + esc(T("pn", { n: g.rows[0].sum })) + '</span></div><div class="podium-step"><span class="podium-place">' + p + "</span></div></div>"; }).join("") + "</div>" +
     '<p class="wh-one-line">' + esc(root.Podium3D ? Podium3D.text[K.ko() ? "ko" : "en"].one : "") + "</p>";
+  play(host, o, me, plan, reveal, function(g){ return T("pn", { n: g.rows[0].sum }); });
+}
+/* The teams': each stands together on its step under its name, as in Fast & Victorious (teams.js: podium). A big team sends a few up, the rest cheer from below. */
+function podiumTeams(host, o){
+  var t = o.teams, caps = t.groups.length < 2 ? [10] : t.groups.length < 3 ? [5, 5] : [4, 3, 3], isMe = function(x){ return x.me; };
+  var groups = t.groups.map(function(g, i){ return Object.assign({}, g, { rows: root.TPBig ? TPBig.few(g.rows, caps[i] || 3, null, isMe) : g.rows }); }), reveal = RRG.podiumAt(groups.map(function(g){ return g.place; })), shown = groups.reduce(function(l, g){ return l.concat(g.rows); }, []);
+  var plan = { rows: shown, groups: groups, teams: t.teams, sched: { revealAt: reveal }, startAt: o.at }, me = pod = { key: o.key, t: 0 };
+  host.innerHTML = '<div class="recap-podium">' + [2, 1, 3].map(function(p){ var g = groups.filter(function(x){ return x.place === p; })[0]; return !g ? "" : '<div class="podium-block tm-pod tm-' + g.team + '" data-place="' + p + '"><div class="podium-top"><span class="podium-avatars">' + g.rows.map(function(x){ return avatarHTML(x.player); }).join("") + '</span><span class="podium-names">' + esc(g.name) + '</span><span class="podium-total">' + esc(g.total) + '</span></div><div class="podium-step"><span class="podium-place">' + p + "</span></div></div>"; }).join("") + "</div>" +
+    '<p class="wh-one-line">' + esc(root.Podium3D ? Podium3D.text[K.ko() ? "ko" : "en"].one : "") + "</p>";
+  play(host, o, me, plan, reveal, function(g){ return g.total; }, function(g){ return g.name; });
+}
+function play(host, o, me, plan, reveal, total, teamName){
   var over = function(){ if (me.over || pod !== me) return; me.over = true; clearInterval(me.t); [].forEach.call(host.querySelectorAll(".podium-block"), function(e){ e.classList.add("revealed"); }); host.classList.add("risen", "all"); o.done(); };
   var tick = function(){ if (pod !== me || !host.isConnected) return clearInterval(me.t); var e = o.now() - o.at; host.classList.add("risen"); Object.keys(reveal).forEach(function(p){ var b = host.querySelector('[data-place="' + p + '"].podium-block'); if (b && e >= reveal[p]) b.classList.add("revealed"); }); host.classList.toggle("all", e >= RRG.recapMs - 4000); if (e >= RRG.recapMs) over(); };
   me.t = setInterval(tick, 150); tick();
   if (calm()) setTimeout(over, 1500);
   RRG.showEnding(function(){ return host.isConnected && pod === me ? host.querySelector(".p3") || host : null; });
-  if (root.Podium3D && o.now() - o.at < RRG.recapMs) Podium3D.recap(host, plan, { key: o.key, place: "library", seats: o.seats.map(function(id){ return { playerId: id }; }), me: o.me, now: o.now, total: function(g){ return T("pn", { n: g.rows[0].sum }); }, sounds: true, onSkip: over });
+  if (root.Podium3D && o.now() - o.at < RRG.recapMs) Podium3D.recap(host, plan, { key: o.key, place: "library", seats: o.seats.map(function(id){ return { playerId: id }; }), me: o.me, now: o.now, total: total, teamName: teamName, sounds: true, onSkip: over });
 }
 function stop(){ if (!pod) return; clearInterval(pod.t); pod = null; if (root.Podium3D) Podium3D.close(); if (RRG.showEnding.stop) RRG.showEnding.stop(); }
 

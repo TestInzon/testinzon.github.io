@@ -25,6 +25,9 @@ body.game-page #lobbyPanel.lv3 .is-big .seat-ghost{ width:34px; height:34px; }
 /* ── three to six teams: a card each, its seats inside ── */
 body.game-page #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group){ display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; }
 .tm-group{ list-style:none; flex:1 1 190px; min-width:0; }
+/* the empty seats stood in the teams' row and pushed the names out of the cards: one line to invite with, under the teams */
+body.game-page #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group) > .seat-open{ display:none; } body.game-page #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group) > .seat-invite{ display:block; flex:1 1 100%; min-height:52px; }
+body.game-page #stageMain #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group) .seat-open-btn{ min-height:48px; flex-direction:row; justify-content:center; }
 body.game-page #lobbyPanel.lv3 li.tm-group{ border:2px solid var(--ink-line); border-radius:16px; background:var(--comic-paper); padding:0 10px 12px; overflow:clip; }
 html[data-theme="dark"] body.game-page #lobbyPanel.lv3 li.tm-group{ border-color:#000; background:var(--inset); }
 .tm-head{ display:flex; align-items:center; gap:8px; min-height:46px; }

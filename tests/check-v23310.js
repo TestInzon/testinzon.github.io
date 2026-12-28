@@ -52,7 +52,7 @@ const view = (r, me = "a") => { const els = {}, $ = id => els[id] || (els[id] = 
   check("nobody is moved while the results are up", eq(T.need(Object.assign(room([1, 1, 1, 1, 1]), { status: "scoreboard", players: { a: { team: 1, joinedAt: 1 }, b: { team: 1, joinedAt: 2 } } })), {}));
   // ── one copy, both pages ──
   check("both pages have the same lobby parts, and the code for them once", [fv, st].every(s => ["teamBar", "teamMine", "teamSwitchBtn", "teamDealBtn", "teamNote", "lobbyTeams", "teamLine", "recapTeams"].every(id => (s.match(new RegExp('id="' + id + '"', "g")) || []).length === 1) && !/teamDealBtn"\)\.addEventListener/.test(s)) && /TPTeams\.unit = ""/.test(st));
-  check("a team's colour in both games", /:is\(\.fv-page, \.stamp-page\) \.winner-banner\.tm-1/.test(css) && !/body\.fv-page \./.test(css));
+  check("a team's colour in both games", /:is\(\.fv-page, \.stamp-page, \.where-page\) \.winner-banner\.tm-1/.test(css) && !/body\.fv-page \./.test(css));
   // ── the hall ──
   const src = read("stamp-cine3d.js"), i = src.indexOf("export function seating("), seat = new Function("IDS", src.slice(i, src.indexOf("\n}", i) + 2).replace("export ", "") + "\nreturn seating;")(["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"]);
   const people = (n, me) => Array.from({ length: n }, (_, k) => ({ id: "p" + k, name: "N" + k, avatarId: ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"][k], me: k === me, team: k % 2 ? 2 : 1 }));

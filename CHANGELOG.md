@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.680.0] — 2026-12-28 AEDT — Teams in "What's that verse again?"
+
+- The lobby has the same switch as Fast & Victorious and Stamp: two teams, or three to six in a full room. Everybody can change sides, the host can move anyone and even the teams up.
+- A team's score is the average of its people, verse by verse: points with the candle, how many found it in the calm way.
+- While there are teams nobody has a place of their own. A face shows who found the verse, never who missed it, and the podium is the teams'.
+- Bots play in a team too, and whoever comes late joins the smaller one.
+- Lobby with three teams or more, all games: empty seats no longer push the names out of the teams' cards.
+- The switch goes back when turning teams on couldn't be saved.
 ## 🐛 [2.679.0] — 2026-12-29 AEDT — A room that got smaller can go back to two teams
 
 - **Found in** the stress test of everything new: thirteen in five teams, then people leave until three are left. "How many teams" then offered nothing but the five they had, so everybody raced alone.

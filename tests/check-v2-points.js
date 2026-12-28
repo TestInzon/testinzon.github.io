@@ -49,7 +49,7 @@ check("claiming another Bible brings no more time than the slowest of them, and 
 // 5. the room
 const tog = read("where-together.js"), score = read("where-score.js"), css = read("where.css"), kit = read("where.js");
 check("points are the room's own way, the calm one is the host's choice", /rway[^\n]*"pts"/.test(kit) && /WAYS/.test(tog));
-check("the calm way ranks nobody: podium and table only with points", /function podiumOf\(x\)\{ if \(!pts\(x\)/.test(tog) && /if \(podiumOf\(x\)\) return ended\(x, whole\);/.test(tog));
+check("the calm way ranks nobody: podium and table only with points", /function podiumOf\(x\)\{ if \(!x \|\| !x\.over\) return false; if \(united\(\)\) return took\(x\)\.length > 1; if \(!pts\(x\)\) return false;/.test(tog) && /if \(podiumOf\(x\)\) return ended\(x, whole\);/.test(tog));
 check("nobody's page tells the others its points", !/\bsum\b\s*:\s*[^\n]*TPStudy\.write|write\([^)]*sum/.test(tog));
 check("the book stays shut until everybody has picked or the candle is out", /shutBook/.test(tog));
 check("the podium stands in the library, and nothing stands in for it", /place: "library"/.test(score) && /o\.place === "library"\) return import\("\.\/podium3d-library\.js"/.test(read("podium3d.js")));

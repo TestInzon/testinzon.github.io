@@ -36,7 +36,7 @@
 var CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", GRACE_MS = 60000, LOOK_MS = 15000, AT_MS = 4000, SAY_MS = 5000;
 function which(){ return page.game === "origin" ? "origin" : "where"; }
 function most(){ return TPSeat.ROOMS[which()].most; }   // how many a room holds: the table in leave-seat.js
-var KEYS = ["hostId", "status", "round", "game", "createdAt", "closing", "closeReason", "quiet", "players", "put", "play"];
+var KEYS = ["hostId", "status", "round", "game", "createdAt", "closing", "closeReason", "quiet", "players", "put", "play", "teams", "teamsN"];
 var HUB = typeof RRG !== "undefined";   // Origin loads no app-common.js and hands over what is needed (window.TPOrigin)
 var W = {
   "st.title": ["Study together", "함께 공부하기"],

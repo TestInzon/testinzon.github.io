@@ -152,6 +152,7 @@ var PARTS = [
         ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. A round with points ends on the podium, all of you together. Everybody sees their own list.", "한 명이 찾으면 모두 찾은 거예요. 점수를 모으는 라운드는 시상대에서 모두 함께 끝나고, 각자 자기 목록을 봐요."]],
         ["bot", ["Bots play too", "봇도 함께해요"], ["Add them alone or in a room. They read first, then pick, and miss now and then.", "혼자일 때도, 방에서도 넣을 수 있어요. 봇도 먼저 읽고 골라요. 가끔 틀리기도 해요."]],
         ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses, how hard it is, and points or the calm way. They start the round, and can go on if somebody is slow.", "본문과 난이도, 점수 모으기나 차분하게를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
+        ["heart", ["In teams", "팀으로"], ["Turn on teams in the lobby. The better average wins, by points or by how many found it. A team wins as one.", "로비에서 팀을 켜세요. 점수나 찾은 비율의 평균이 높은 팀이 이겨요. 팀은 하나로 이겨요."]],
         ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["repeat", ["It comes back", "다시 나와요"], ["A verse you didn't find at the first tap returns a little later, and again the next day. One you did find comes back after {wh.g1}, {wh.g2}, {wh.g3}, {wh.g4} and {wh.g5} days.", "한 번에 찾지 못한 구절은 조금 뒤에, 그리고 다음 날 다시 나와요. 한 번에 찾은 구절은 {wh.g1}일, {wh.g2}일, {wh.g3}일, {wh.g4}일, {wh.g5}일 뒤에 나와요."]],
@@ -177,7 +178,7 @@ var PARTS = [
         ["hourglass", ["Coming in late", "늦게 왔다면"], ["You take a seat and watch. You play from the next match, and in Impostor from the next round.", "자리에 앉아 지켜보다가 다음 경기부터 함께해요. 임포스터는 다음 라운드부터예요."]],
         ["check", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious the results stay until everyone is ready, or the host goes on.", "말씀 도장과 빠른 승리에서는 모두 준비되거나 호스트가 넘길 때까지 결과가 그대로 있어요."]] ] },
       { h: ["Teams", "팀"], rows: [
-        ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp and Fast & Victorious. The better average wins, so everybody's words count and teams needn't be the same size. A team wins or loses as one.", "말씀 도장과 빠른 승리에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두의 단어가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]],
+        ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp, Fast & Victorious and “What's that verse again?”. The better average wins, so everybody counts and teams needn't be the same size. A team wins or loses as one.", "말씀 도장, 빠른 승리, ‘그 구절이 뭐였더라?’에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]],
         ["users", ["Three to six teams", "세 팀에서 여섯 팀까지"], ["With more than ten in the room the lobby offers teams, and one press makes them even. The host can move anyone, and you can join another team yourself.", "방에 열 명이 넘으면 로비에서 팀을 권해요. 한 번 누르면 고르게 나뉘어요. 호스트는 누구든 옮길 수 있고, 나도 다른 팀에 들어갈 수 있어요."]] ] }
     ] },
   { id: "bots", icon: "bot", name: ["Bots", "봇"],

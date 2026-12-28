@@ -27,6 +27,11 @@
      and in the table like anyone, and count for nothing that is about people: shells, "together you found", waiting, Ready, hosting.
      Alone with bots it is the same round, in this page's own memory (TPStudy.alone, alone.js): no code, no chat, none of the 100
      places; one's best self goes along as ever, and the way back is the set-up, with the same bots.
+   · Teams (the owner, 28 Dec 2026: "Teams in Whats that verse again"), the games' own (teams.js, big-room.js): the same switch, names,
+     colours, two teams or up to six in a full room, and a player may change. A team's score is the average of its people, verse by
+     verse: points with the candle, how many found it without. Whoever moves the room on writes it beside the verse (run/tm), so it is
+     the same everywhere and stays when somebody goes. While there are teams nobody has a place or points of their own that others
+     see, a face says who found it and never who didn't, and the podium is the teams'. Whoever comes late joins the smaller team.
    · Up to thirty ("sometimes have department games with 20+ people"). So that thirty pages don't all ask the server at the same moment,
      they take turns (TURN_MS): the first seat moves the room on, the next one only if it didn't.
 
@@ -37,8 +42,8 @@
      of. rooms/CODE/chat as in the games; v on a line = its sender knew the answer to that verse. */
 (function(root){
 "use strict";
-if (!root.TPStudy || !root.TPWhere || !root.TPScore || !document.getElementById("stageMain")) return;
-var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, B = root.TPWhereBots, Q = root.TPPoints, X = root.TPScore, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = TPSeat.ROOMS.where.most, TURN_MS = 150, SOON_MS = 900, TABLE_MS = 2400, WIDE = 1100;
+if (!root.TPStudy || !root.TPWhere || !root.TPScore || !root.TPTeams || !document.getElementById("stageMain")) return;
+var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, B = root.TPWhereBots, Q = root.TPPoints, X = root.TPScore, TM = root.TPTeams, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = TPSeat.ROOMS.where.most, TURN_MS = 150, SOON_MS = 900, TABLE_MS = 2400, WIDE = 1100;
 var S = {
   title:    { en: "Study lobby", ko: "공부 로비" },
   sets:     { en: "Settings", ko: "설정" },
@@ -94,6 +99,10 @@ var S = {
   passed:   { en: "Not sure is fine", ko: "몰라도 괜찮아요" },
   late:     { en: "The candle went out", ko: "촛불이 꺼졌어요" },
   place:    { en: "{p}, {n} points", ko: "{p}위, {n}점", one: "{p}, {n} point" },
+  tmPts:    { en: "This verse, points on average", ko: "이번 구절 평균 점수" },
+  tmPct:    { en: "This verse, how many found it", ko: "이번 구절을 찾은 비율" },
+  has:      { en: "has picked", ko: "골랐어요" },
+  tmLose:   { en: "We looked for it together. We are one!", ko: "함께 찾았어요. 우리는 하나!" },
   sent:     { en: "Invites sent.", ko: "초대를 보냈어요." },
   failed:   { en: "That didn't go through. Try once more.", ko: "전해지지 않았어요. 다시 한 번 해 주세요." }
 };
@@ -127,6 +136,25 @@ function ans(i){ var o = {}, r = raw(i); Object.keys(r).forEach(function(id){ va
 function pts(x){ return !!x && x.w === "pts" && !!x.t; }
 function q(){ var x = run(); return x && !x.over && x.q || set(); }      // what the round that is on began with, whatever a host turns meanwhile
 function sums(x, ids){ return Q.board(x, function(i, id){ return raw(i)[id]; }, ids, (x.q || set()).lv, x.q ? x.q.lv === "easy" || x.q.c1 === x.q.c2 : given()); }
+/* ── Teams ── the room as teams.js reads one: a verse is its round, and the round of verses its match. */
+var strong = {}, strongOf = "";      // how everybody did in the last round, for even teams
+function teamRoom(){
+  var r = room(), x = run(); if (!r) return null;
+  var o = Object.assign({}, r, { status: !x ? "lobby" : x.over ? "finished" : "scoreboard", round: x ? x.i + 1 : 1, matchRound: x ? x.i + 1 : 1, session: { acc: strong } });
+  TM.unit = (x ? pts(x) : set().w === "pts") ? "" : "%"; if (!x) return o;
+  var v = {}, said = {}; keys(x).forEach(function(k, i){ if (x.tm && x.tm[i]) v["r" + (i + 1)] = x.tm[i]; Object.keys(raw(i)).forEach(function(id){ said[id] = 1; }); });
+  o.submissions = said; if (Object.keys(v).length) o.session.teams = { from: 1, r: v }; return o;
+}
+function united(){ return !solo() && TM.live(teamRoom()); }
+function sideOf(id){ return TM.of(room(), id); }
+// Everybody's part in this verse: who answered, and who was there for it and didn't.
+function parts(x){
+  var said = ans(x.i), ids = seats().filter(function(id){ return said[id] || (players()[id].online !== false && !away(x, id) && (players()[id].joinedAt || 0) <= (x.t || {})[x.i]); }), b = pts(x) ? sums(x, ids) : null;
+  return ids.map(function(id){ var v = b ? b[id].gain : right(said[id]) ? 100 : 0; return { playerId: id, pct: v, correct: v }; });
+}
+function averages(x){ if (!united()) return null; var now = TPStudy.now(), o = Object.assign({}, x, { open: now, o: Object.assign({}, x.o) }); o.o[x.i] = now; var a = TM.roundOf(teamRoom(), parts(o)); return Object.keys(a).filter(function(k){ return typeof a[k] === "number"; }).length > 1 ? a : null; }
+function learn(x){ if (!x || strongOf === x.id) return; strongOf = x.id; played(x).forEach(function(k, i){ var y = Object.assign({}, x, { i: i, open: 1, over: 0 }), l = seats().filter(function(id){ return raw(i)[id]; }), b = pts(x) ? sums(y, l) : null; l.forEach(function(id){ var a = strong[id] || { s: 0, n: 0 }; strong[id] = { s: a.s + (b ? b[id].gain : right(ans(i)[id]) ? 100 : 0), n: a.n + 1 }; }); }); }
+TM.page({ room: teamRoom, ref: function(){ return TPStudy.ref(); }, me: me, code: function(){ return TPStudy.code(); }, active: function(){ return !!room(); }, can: may, say: function(w){ status(w); }, chat: function(k, p){ say(k, p); } });
 function turn(){ var x = run(), i = x ? folk(here(x)).indexOf(me()) : 0; return (i < 0 ? 8 : i) * TURN_MS; }
 function right(v){ return /\+$/.test(v || ""); }
 function plain(v){ return String(v || "").replace("+", ""); }
@@ -145,6 +173,7 @@ function changed(){
   var s = set(), x = run();
   if (s.tr && !openTr && wh.tr !== s.tr && !wh.mineTr && (TPStudy.isHost() || (s.tr === "korean") === K.ko())){ openTr = s.tr; return K.load(s.tr).then(function(){ wh.tr = s.tr; openTr = ""; draw(true); }, function(){ openTr = ""; draw(); }); }
   if (wh.wantTr && wh.wantTr !== wh.tr){ var w = wh.wantTr; wh.wantTr = ""; K.load(w).then(function(){ wh.tr = w; draw(true); }, function(){}); }
+  if (x && TM.on(room())) TM.seat(teamRoom());      // somebody who comes in the middle of a round has a team at once
   draw(); if (!room()) return; step(x); beat(); bots(x);
 }
 /* ── The bots' picks ── */
@@ -178,7 +207,7 @@ function step(x){
   else if (a[me()]) timer = setTimeout(function(){ if (run()) draw(); }, 1000);        // half the room and twenty seconds: then a button comes
 }
 function move(x, fn){ var ref = TPStudy.ref(); if (!ref) return Promise.resolve(); return ref.child("play/run").transaction(function(c){ if (!c) return c; return c.id === x.id && c.i === x.i && !!c.open === !!x.open && !!c.over === !!x.over ? fn(c) : undefined; }, undefined, false).catch(function(){}); }
-function open(x){ return move(x, function(c){ c.open = TPStudy.now(); if (c.w === "pts"){ c.o = c.o || {}; c.o[c.i] = c.open; } return c; }); }
+function open(x){ var tm = averages(x); return move(x, function(c){ c.open = TPStudy.now(); if (tm){ c.tm = c.tm || {}; c.tm[c.i] = tm; } if (c.w === "pts"){ c.o = c.o || {}; c.o[c.i] = c.open; } return c; }); }
 function next(x){ return move(x, function(c){ if (c.i + 1 >= keys(c).length) c.over = TPStudy.now(); else { c.i++; c.open = 0; c.t = c.t || {}; c.t[c.i] = TPStudy.now() + (c.w === "pts" ? SOON_MS : 0); } return c; }); }
 function toLobby(x){ return move(x, function(){ return null; }); }
 function endNow(x){ return move(x, function(c){ if (!played(c).length) return null; c.over = TPStudy.now(); return c; }); }
@@ -251,8 +280,8 @@ function lobby(whole){
     var i = function(k){ return esc(RRG.t(k)); };
     K.draw("with", '<div class="panel lv3" id="lobbyPanel" data-glide="body"><div class="lv3-main"><div class="lv3-title"><h2 class="px-h" id="mpLobbyTitle">' + esc(T("title")) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="lobby" aria-haspopup="dialog" hidden>' + i("host.menu") +
       '</button><button type="button" class="hb-ask" data-handbook="where" aria-label="' + i("hb.how") + '"><span class="tp-ic tp-ic-help" aria-hidden="true"></span></button><p class="game-status" id="mpGameStatus" role="status"></p></div>' +
-      '<section class="lv3-players"><div class="lv3-sec-head"><h3>' + i("sd.lv.players") + '</h3><span class="lv3-count" id="lvPlayerCount"></span><span class="lv3-spacer"></span>' + addHTML("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty") + '</div><ul class="mp-list" id="mpPlayerList"></ul><p class="note" id="botNote" hidden></p></section>' +
-      '<section class="lv3-settings"><div class="lv3-sec-head"><h3>' + esc(T("sets")) + '</h3><span class="lv3-sec-sub">' + i("sd.lv.setByHost") + '</span></div><div class="lv3-setgrid" id="whSets"></div></section></div>' +
+      '<section class="lv3-players"><div class="lv3-sec-head"><h3>' + i("sd.lv.players") + '</h3><span class="lv3-count" id="lvPlayerCount"></span><span class="lv3-spacer"></span>' + addHTML("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty") + '</div><div class="tm-bar" id="teamBar" hidden><span class="tm-mine" id="teamMine"></span><span class="tm-acts"><button type="button" id="teamSwitchBtn">' + i("tm.switch") + '</button><button type="button" id="teamDealBtn">' + i("tm.deal") + '</button></span><p class="note" id="teamNote"></p></div><ul class="mp-list" id="mpPlayerList"></ul><p class="note" id="botNote" hidden></p></section>' +
+      '<section class="lv3-settings"><div class="lv3-sec-head"><h3>' + esc(T("sets")) + '</h3><span class="lv3-sec-sub">' + i("sd.lv.setByHost") + '</span></div><div class="lv3-setgrid" id="whSets"></div><div class="lv3-setgrid wh-teams"><div class="lobby-live-row lv3-set switch-row" id="lobbyTeamsRow"><span class="lv3-set-ic lv3-ic-user" aria-hidden="true"></span><label class="lv3-set-main" for="lobbyTeams"><span class="lv3-set-label" data-i18n="tm.set">' + i("tm.set") + '</span><span class="lv3-set-val lv3-set-small" id="teamsSub"></span></label><input type="checkbox" id="lobbyTeams"></div></div></section></div>' +
       '<div class="lv3-side"><div class="share-block lv3-code" id="shareBlock"><span class="share-label">' + i("sd.roomCode") + '</span><button type="button" class="share-code" id="roomCodeBig" aria-label="' + i("sd.copyInvite") + '">' + esc(TPStudy.code()) + '</button><p class="share-caption" id="shareCaption" role="status">' + i("sd.lv.codeCaption") +
       '</p><div class="lv3-code-btns"><button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy">' + i("sd.lv.copyInvite") + '</button><button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop">' + i("sd.lv.inviteFriends") + "</button></div>" +
       '<div class="lv3-pop" id="lvInvitePop" role="dialog" aria-labelledby="lvInviteTitle" hidden><div class="lv3-pop-head"><b id="lvInviteTitle">' + i("sd.lv.inviteFriends") + '</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="' + i("common.close") + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>' +
@@ -262,7 +291,7 @@ function lobby(whole){
     $("roomCodeBig").onclick = $("pgBarCopyBtn").onclick = copy;
     $("mpPlayerList").onclick = seatPress; $("inviteFriendsList").onchange = ticked; $("inviteSendBtn").onclick = sendInvites;
     $("mpSentInvites").onclick = function(ev){ var b = ev.target.closest("[data-cancel-invite]"); if (!b) return; b.disabled = true; RRG.cancelGameInvite(b.getAttribute("data-cancel-invite"), "written", TPStudy.code()).then(invites); };
-    addWire("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty", addBot);
+    addWire("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty", addBot); TM.wire();
     if (root.TPHost) TPHost.tick();
   }
   people(); settings(); line(); invites(); chrome();
@@ -289,13 +318,13 @@ function people(){
   var panel = $("botPanel"), full = Object.keys(players()).length >= BOTS_TO, going = run() && !run().over; panel.classList.toggle("hidden", !may() || !!going); $("mpAddBotBtn").disabled = full; $("botNote").hidden = !(full && may() && !going && seats().some(bot)); if (!$("botNote").hidden) $("botNote").textContent = RRG.t("sd.botsTen", { n: BOTS_TO });
   var p = players(), l = TPStudy.people(), had = $("mpPlayerList")._was;
   if (root.TPLobby) TPLobby.setCount(l.length, MAX);
-  var h = l.map(function(s){
+  var tr = teamRoom(), lob = tr.status === "lobby", h = TM.list(tr, l.map(function(s){ return Object.assign({ playerId: s.id }, s); }), function(s){
     var q = p[s.id] || {}, mine = s.id === me(), off = !s.online, x = esc(s.id);
-    return '<li data-pid="' + x + '" data-player-row="' + x + '" class="seat-card' + (off ? " is-offline" : "") + (mine ? " is-me" : "") + (had && !had[s.id] ? " row-pop" : "") + '"><span class="player-line">' + avatarHTML(q) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(q) + "</b>" + TPLobby.badgeHTML(s) + "</span>" + (q.isBot ? '<span class="al-level"><i class="lv3-diff d-' + esc(q.difficulty) + '"></i>' + esc(RRG.t("sd.lv." + q.difficulty)) + "</span>" : "") + "</span>" +
+    return '<li data-pid="' + x + '" data-player-row="' + x + '" class="seat-card' + (off ? " is-offline" : "") + (mine ? " is-me" : "") + (had && !had[s.id] ? " row-pop" : "") + '"><span class="player-line">' + avatarHTML(q) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(q) + "</b>" + TPLobby.badgeHTML(s) + "</span>" + TM.chip(TM.of(tr, s.id)) + (q.isBot ? '<span class="al-level"><i class="lv3-diff d-' + esc(q.difficulty) + '"></i>' + esc(RRG.t("sd.lv." + q.difficulty)) + "</span>" : "") + "</span>" +
       (off ? '<span class="seat-pill pill-off" data-pill>' + esc(RRG.t("sd.lv.offline")) + "</span>" : "") + (mine ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + x + '" aria-label="' + esc(RRG.t("sd.playerOptions")) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>') + (q.isBot && may() ? '<button type="button" class="bot-remove" data-remove-bot="' + x + '" aria-label="' + esc(RRG.t("sd.removeBot") + ": " + q.name) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' : "") + "</span></li>";
-  }).join("") + TPLobby.openSeatsHTML(l.length, Math.min(MAX, Math.max(10, l.length + 1)));      // ten seats are drawn; with more people there is always one more to invite to
+  }) + TPLobby.openSeatsHTML(l.length, Math.min(MAX, Math.max(10, l.length + 1)));      // ten seats are drawn; with more people there is always one more to invite to
   $("mpPlayerList").classList.toggle("is-big", l.length > 10);
-  put($("mpPlayerList"), h); $("mpPlayerList")._was = l.reduce(function(o, s){ o[s.id] = 1; return o; }, {});
+  put($("mpPlayerList"), h); TM.paint(tr, may()); put($("teamsSub"), esc(RRG.t(set().w === "pts" ? "tm.setSubPts" : "tm.setSub"))); $("mpPlayerList")._was = l.reduce(function(o, s){ o[s.id] = 1; return o; }, {});
   if (menuOf && !p[menuOf]) shutMenu();
 }
 function clean(s){ return { c1: +s.c1, v1: +s.v1, c2: +s.c2, v2: +s.v2, n: +s.n, lv: s.lv, tr: s.tr, w: s.w === "pts" ? "pts" : "calm" }; }
@@ -359,14 +388,16 @@ var menuOf = "";
 function shutMenu(){ $("playerMenu").classList.add("hidden"); menuOf = ""; }
 function seatPress(ev){
   var row = ev.target.closest("[data-player-row]"), id = row && row.getAttribute("data-player-row"), p = id && players()[id]; if (!p || ev.target.closest("a")) return;
+  if (ev.target.closest("[data-tm-join]")) return;
   if (ev.target.closest("[data-remove-bot]")) return removeBot(id);
   if (menuOf === id) return shutMenu();
   var acts = []; if (p.uid || id !== me()) acts.push(["viewProfile", "home.viewProfile"]);
   if (id !== me()){ if (RRG.user && p.uid && p.friendCode && RRG.friendState(p.uid) === "stranger") acts.push(["sendFriendRequest", "fr.sendRequest"]);
     if (p.isBot){ if (may()) acts.push(["removeBot", "sd.removeBot"]); }
     else if (TPStudy.isHost()) acts.push(p.isCoHost ? ["removeCoHost", "sd.menuRemoveCoHost"] : ["makeCoHost", "sd.menuMakeCoHost"], ["promoteHost", "sd.menuPromoteHost"], ["removePlayer", "sd.menuRemovePlayer"]); }
+  var tr = teamRoom(), sides = TM.on(tr) && tr.status === "lobby" && (may() || id === me()) && seats().length > 1 ? TM.moveHTML(tr, id) : "";
   var m = $("playerMenu"), from = row.querySelector(".row-menu-btn") || row, r = from.getBoundingClientRect();
-  m.innerHTML = '<div class="player-menu-head">' + avatarHTML(p) + " <b>" + RRG.nameHTML(p) + "</b>" + TPLobby.badgeHTML({ isHost: room().hostId === id, isCoHost: p.isCoHost }) + "</div>" + acts.map(function(a){ return TPLobby.menuButtonHTML(a[0], RRG.t(a[1])); }).join("");
+  m.innerHTML = '<div class="player-menu-head">' + avatarHTML(p) + " <b>" + RRG.nameHTML(p) + "</b>" + TPLobby.badgeHTML({ isHost: room().hostId === id, isCoHost: p.isCoHost }) + "</div>" + acts.map(function(a){ return TPLobby.menuButtonHTML(a[0], RRG.t(a[1])); }).join("") + sides;
   m.classList.remove("hidden"); menuOf = id; K.sfx("tap");
   var y = r.bottom + 4; if (y + m.offsetHeight > root.innerHeight - 8) y = Math.max(8, r.top - m.offsetHeight - 4);
   m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, root.innerWidth - m.offsetWidth - 8)) + "px"; m.style.top = y + "px";
@@ -378,6 +409,7 @@ $("playerMenu").addEventListener("click", function(ev){
   if (a === "sendFriendRequest") return RRG.sendFriendRequest(p.friendCode).then(function(r){ status(r.msg); });
   if (a === "makeCoHost" || a === "removeCoHost") return TPStudy.cohost(id, a === "makeCoHost").then(function(){ K.sfx("confirm"); say("sd." + (a === "makeCoHost" ? "nowCoHost" : "noLongerCoHost"), { name: p.name }); }, no);
   if (a === "removeBot") return removeBot(id);
+  if (a === "moveTeam") return TM.move(id, +b.getAttribute("data-team"));
   if (a === "promoteHost") return TPStudy.give(id).then(function(){ K.sfx("confirm"); }, no);
   if (a === "removePlayer") return TPStudy.takeOut(id).then(function(){ K.sfx("leave"); }, no);
 });
@@ -430,10 +462,11 @@ function book(x, whole){
   if (wh.lift && !seen) return;       // the book is just sliding out
   if (wh.view !== "round" || !$("whAll")){
     wh.railed = solo() && points; K.board(); wh.railed = false; $("whStop").onclick = stepOut; $("whStop").setAttribute("aria-label", solo() ? K.T("stop") : T("out"));
-    $("whSay").parentNode.insertAdjacentHTML("afterend", '<div class="wh-us"><p id="whUs" role="status"></p><div class="wh-all" id="whAll"></div><div class="wh-score" id="whScore" hidden></div></div>'); $("whBtns").innerHTML = ""; $("whBtns").onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; whole = true;
+    $("whSay").parentNode.insertAdjacentHTML("afterend", '<div class="wh-us"><p id="whUs" role="status"></p><div class="wh-all" id="whAll"></div><div class="wh-score" id="whScore" hidden></div></div>'); document.querySelector("#stageMain .wh-bar").insertAdjacentHTML("afterend", '<p class="tm-line" id="whTeam" hidden></p>'); $("whBtns").innerHTML = ""; $("whBtns").onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; whole = true;
   }
   document.body.classList.toggle("wh-found", knows); document.body.classList.toggle("wh-closed", seen && !knows); document.body.classList.toggle("wh-ok", seen && right(sent));
   put($("whDots"), ks.map(function(k, i){ var o = i < x.i || (i === x.i && opened), got = Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); return '<i class="' + (o ? got ? "ok" : "back" : "") + (i === x.i ? " now" : "") + '"></i>'; }).join(""));
+  var tl = united() ? TM.lineHTML(teamRoom(), sideOf(me())) : ""; $("whTeam").hidden = !tl; put($("whTeam"), tl);
   $("whDots").setAttribute("aria-label", K.T("prog", { n: x.i + 1, t: ks.length }));
   var txt = !seen && a.say1 || wh.text[a.k], v = $("whVerse"), vk = key + wh.tr + (a.say1 && seen ? "f" : "");
   v.setAttribute("lang", wh.tr === "korean" ? "ko" : "en");
@@ -493,19 +526,24 @@ function us(x){
   var got = ids.filter(function(id){ return right(said[id]); }).length, done = ids.filter(function(id){ return said[id]; }).length, left = folk(ids).filter(function(id){ return !said[id]; });
   put($("whUs"), esc(x.open ? (got && got === n && n > 1 ? T("all") : got ? T("some", { n: got }) : T("zero")) : !done ? T("soFar0") : said[me()] ? (left.length === 1 ? T("wait1", { name: name(left[0]) }) : left.length ? T("waitN", { n: left.length }) : T("soFar", { n: done, t: n })) : T("soFar", { n: done, t: n })));
   box.style.setProperty("--n", n > 6 ? Math.ceil(n / 2) : Math.max(n, 4)); box.style.setProperty("--np", n > 5 ? 5 : Math.max(n, 4));
-  var was = {}; [].forEach.call(box.children, function(e){ was[e.getAttribute("data-id")] = e; });
-  ids.forEach(function(id, i){
-    var st = right(said[id]) ? "ok" : said[id] ? "no" : x.open ? "none" : "wait", w = T(st === "wait" ? "look" : st), p = players()[id], sig = x.i + st + p.name + (p.avatarId || "") + JSON.stringify(p.look || "") + K.ko(), e = was[id];
+  // in teams each one has its own group; who found it is told, and never who didn't
+  var on = united(), sides = on ? TM.table(Array.apply(null, Array(TM.count(room()))).reduce(function(o, y, i){ o["abcdef"[i]] = 0; return o; }, {})).map(function(y){ return y.team; }).filter(function(k){ return ids.some(function(id){ return sideOf(id) === k; }); }) : [0], in_ = {}, sg = String(on) + sides + K.ko();
+  if (box._sides !== sg){ box._sides = sg; box.textContent = ""; box.classList.toggle("wh-sides", on); if (on) box.innerHTML = sides.map(function(k){ return '<div class="wh-side tm-' + k + '"><div class="wh-side-h">' + TM.chip(k) + (k === sideOf(me()) ? '<i class="tm-you">' + esc(RRG.t("tm.yours")) + "</i>" : "") + '</div><div class="wh-all" data-in="' + k + '"></div></div>'; }).join(""); }
+  sides.forEach(function(k){ in_[k] = { e: on ? box.querySelector('[data-in="' + k + '"]') : box, n: 0 }; });
+  var was = {}; [].forEach.call(box.querySelectorAll(".wh-one"), function(e){ was[e.getAttribute("data-id")] = e; });
+  ids.forEach(function(id){
+    var into = in_[on ? sideOf(id) : 0]; if (!into) return; var i = into.n++;
+    var st = right(said[id]) ? "ok" : on && id !== me() ? said[id] ? "has" : "wait" : said[id] ? "no" : x.open ? "none" : "wait", w = T(st === "wait" ? "look" : st), p = players()[id], sig = x.i + st + !!x.open + p.name + (p.avatarId || "") + JSON.stringify(p.look || "") + K.ko(), e = was[id];
     delete was[id];
     if (!e || e._sig !== sig){
       var f = document.createElement("div"); f.className = "wh-one " + st + (e && e._st === "wait" ? " new" : "") + (id === me() ? " mine" : ""); f.setAttribute("data-id", id); f.setAttribute("role", "img"); f.setAttribute("aria-label", p.name + ": " + w); f.title = p.name + ": " + w;
-      f.innerHTML = "<span>" + avatarHTML(p) + (st === "ok" ? "<em>" + K.ic("check") + "</em>" : st === "no" || st === "none" ? "<em>·</em>" : "<em>…</em>") + "</span><b>" + RRG.nameHTML(p) + "</b><small>" + esc(w) + "</small>";
+      f.innerHTML = "<span>" + avatarHTML(p) + (st === "ok" ? "<em>" + K.ic("check") + "</em>" : st === "no" || st === "none" ? "<em>·</em>" : st === "has" || x.open ? "" : "<em>…</em>") + "</span><b>" + RRG.nameHTML(p) + "</b><small>" + esc(st === "wait" && x.open ? "\u00a0" : w) + "</small>";
       f._sig = sig; f._st = st; if (e){ if (e._st === "wait" && id !== me() && !x.open) K.sfx(st === "ok" ? "ready" : "flick"); e.replaceWith(f); } e = f;
     }
-    if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null);
+    if (into.e.children[i] !== e) into.e.insertBefore(e, into.e.children[i] || null);
   });
   Object.keys(was).forEach(function(id){ was[id].remove(); });
-  box.classList.toggle("many", n > 10); score(x, ids, said);
+  box.classList.toggle("many", n > 10 && !on); box.classList.toggle("big", n > 10 && on); if (on) return sideScore(x); score(x, ids, said);
 }
 /* With points, a moment after the book has opened: the table takes the place of the faces, the first five and oneself, and whoever isn't in it
    stands below it, still with a mark for how it went. */
@@ -521,6 +559,13 @@ function score(x, ids, said){
   box.innerHTML = "<h3>" + esc(X.T("soFar")) + "</h3>" + X.rows(top) + (rest.length ? '<div class="wh-rest">' + rest.map(function(y){ var w = (y.player.name || "") + ": " + T(y.st); return '<span class="wh-face ' + y.st + '" role="img" aria-label="' + esc(w) + '" title="' + esc(w) + '">' + avatarHTML(y.player) + "<em>" + (y.st === "ok" ? K.ic("check") : "·") + "</em></span>"; }).join("") + "</div>" : "");
   if (fresh){ X.count(box, 500); var mine = l.filter(function(y){ return y.me; })[0]; if (mine && mine.gain) setTimeout(function(){ K.sfx("confirm"); }, 500);
     var one = mine && Q.one(keys(x)[x.i], raw(x.i)[me()], x.t[x.i], (x.o || {})[x.i], q().lv, given()); if (one && one.ok && one.pts >= P.FAST_AT && !given()) P.note(["f " + plain(said[me()])], K.today()); }
+}
+/* In teams: this verse, side by side, and the round so far. With points a moment later, as the table comes. */
+function sideScore(x){
+  var box = $("whScore"), tr = teamRoom(), key = x.id + ":" + x.i, left = x.open ? x.open + (pts(x) ? 1200 : 300) - TPStudy.now() : 0; clearTimeout(tableT); $("whAll").hidden = false;
+  if (!x.open || left > 0 || !TM.round(tr)){ if (!box.hidden){ box.hidden = true; box._key = box._sig = ""; } if (x.open && left > 0) tableT = setTimeout(function(){ if (run() && $("whScore")) draw(); }, left + 20); return; }
+  var h = "<h3>" + esc(T(pts(x) ? "tmPts" : "tmPct")) + "</h3>" + TM.boxHTML(tr, sideOf(me())), sig = key + h; if (box._sig === sig && !box.hidden) return;
+  box.classList.toggle("fresh", box._key !== key); if (box._key !== key && TM.won(TM.round(tr), sideOf(me()))) K.sfx("confirm"); box._sig = sig; box._key = key; box.hidden = false; box.innerHTML = h;
 }
 function press(w){
   var x = run(); if (!x || x.over || Date.now() - ($("whBtns")._at || 0) < 350) return;   // the second tap of a double one was meant for what stood there before
@@ -561,23 +606,25 @@ function ownRows(x, ks, mine){
 /* The end of a round with points: the podium with everybody on it at last, where one stands, the table, and each one's own list as ever. */
 function took(x){ return seats().filter(function(id){ return played(x).some(function(k, i){ return raw(i)[id]; }); }); }
 var ends = {};
-function podiumOf(x){ if (!pts(x) || !x.over) return false; if (ends[x.id] === undefined){ var ids = took(x), b = sums(x, ids); ends[x.id] = ids.length > 1 && ids.some(function(id){ return b[id].sum > 0; }); } return ends[x.id]; }
+function podiumOf(x){ if (!x || !x.over) return false; if (united()) return took(x).length > 1; if (!pts(x)) return false; if (ends[x.id] === undefined){ var ids = took(x), b = sums(x, ids); ends[x.id] = ids.length > 1 && ids.some(function(id){ return b[id].sum > 0; }); } return ends[x.id]; }
 function seenOut(x){ return told["pod" + x.id] === 2; }
 function ended(x, whole){
-  var ks = played(x), ids = took(x), b = sums(x, ids), l = Q.places(b, ids).map(function(y){ return { id: y.id, place: y.place, player: players()[y.id] || {}, me: y.id === me(), sum: y.sum, gain: 0, row: 0, st: "" }; }), mine = ks.map(function(k, i){ return ans(i)[me()]; });
+  var on = united(), tr = teamRoom(), ks = played(x), ids = took(x), b = sums(x, ids), l = Q.places(b, ids).map(function(y){ return { id: y.id, place: y.place, player: players()[y.id] || {}, me: y.id === me(), sum: y.sum, gain: 0, row: 0, st: "" }; }), mine = ks.map(function(k, i){ return ans(i)[me()]; });
   var got = ks.filter(function(k, i){ return found(i); }), own = mine.filter(right).length, i = l.filter(function(y){ return y.me; })[0], back = mine.filter(function(v){ return v && !right(v); }).length;
-  document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); pay(x, ks, got);
+  document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); pay(x, ks, got); learn(x);
   if (!told["pod" + x.id]){ told["pod" + x.id] = TPStudy.now() - x.over > RRG.recapMs ? 2 : 1;
     if (own >= P.ALL_MIN && own === ks.length && !(x.q.lv === "easy" || x.q.c1 === x.q.c2)) P.note(["all"], K.today());
     if (solo()) mineKept(x, ks); RRG.allTogether(folk(ids).map(function(id){ return players()[id]; }), players()[me()], Math.max(0, x.over + RRG.recapMs - TPStudy.now())); }
   if (!whole && wh.view === "withdone") return;
   /* with many people one's own list comes first: thirty rows would push it off the page */
-  var every = '<h3 class="wh-lab">' + esc(X.T("every")) + "</h3>" + X.rows(l), own2 = '<h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" + ownRows(x, ks, mine);
+  var tm = on ? TM.final(tr) : null, crowdOf = function(l){ return l.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + RRG.nameHTML(players()[id]) + "</b></span>"; }).join(""); };
+  var crowd2 = !on ? '<div class="wh-crowd small">' + crowdOf(ids) + "</div>" : '<div class="wh-ends">' + (tm.together ? "" : '<div class="wh-ends-t"><h3 class="wh-lab">' + esc(TM.matchLine(tm)) + "</h3>" + (tm.n > 3 ? TM.scoreHTML(tm, sideOf(me())) : "") + "</div>") + Array.apply(null, Array(TM.count(tr))).map(function(y, n){ var us1 = ids.filter(function(id){ return sideOf(id) === n + 1; }); return us1.length ? '<div class="wh-side"><div class="wh-side-h">' + TM.chip(n + 1) + '</div><div class="wh-crowd small">' + crowdOf(us1) + "</div></div>" : ""; }).join("") + "</div>";
+  var every = on ? "" : '<h3 class="wh-lab">' + esc(X.T("every")) + "</h3>" + X.rows(l), own2 = '<h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" + ownRows(x, ks, mine);
   var show = !seenOut(x), heart = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|").join(" ");
   K.draw("withdone", '<section class="panel wh-done wh-pod' + (show ? " is-show" : "") + '" id="whPod"><div class="lv3-title wh-done-top"><h2 class="wh-head">' + esc(heart) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="results" aria-haspopup="dialog" hidden>' + esc(RRG.t("host.menu")) + '</button></div><div id="gameRecap"></div>' +
-    '<div class="wh-after"><div class="wh-crowd small">' + ids.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + RRG.nameHTML(players()[id]) + "</b></span>"; }).join("") + '</div><p class="wh-sub">' + (i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + ".</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (kept.id === x.id ? X.card(kept.t) : "") + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
+    '<div class="wh-after">' + crowd2 + '<p class="wh-sub">' + (on ? "<b>" + esc(tm.together || tm.n > 2 && TM.tops(tm).length === TM.table(tm).length || !tm.win && !(tm.n > 2) || TM.won(tm, sideOf(me())) ? TM.oneLine(tm, sideOf(me())) : T("tmLose")) + "</b> " : i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + ".</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (kept.id === x.id ? X.card(kept.t) : "") + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
   if (root.TPHost) TPHost.tick(); if (root.TPShells && TPShells.repaint) TPShells.repaint();
-  if (show) X.podium($("gameRecap"), { key: x.id, list: l, seats: ids, me: me(), at: x.over, now: function(){ return TPStudy.now(); }, done: function(){ told["pod" + x.id] = 2; if ($("whPod")) $("whPod").classList.remove("is-show"); beat(); } });
+  if (show) X.podium($("gameRecap"), { key: x.id, list: l, seats: ids, me: me(), teams: on ? TM.podium(tr, l) : null, at: x.over, now: function(){ return TPStudy.now(); }, done: function(){ told["pod" + x.id] = 2; if ($("whPod")) $("whPod").classList.remove("is-show"); beat(); } });
 }
 // Alone, with bots beside: the round counts for one's own record like any other of these verses.
 var kept = { id: "", t: null };
@@ -593,7 +640,7 @@ function over(x, whole){
   if (podiumOf(x)) return ended(x, whole);
   var ks = played(x), any = found, got = ks.filter(function(k, i){ return any(i); }), at = seats();
   document.body.classList.remove("wh-found", "wh-ok", "wh-closed");
-  pay(x, ks, got);
+  pay(x, ks, got); learn(x);
   var sum = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|"), left = x.over + END_MS - TPStudy.now();
   if (left > 1200 && told["end" + x.id] !== 2){
     if (!told["end" + x.id]){ told["end" + x.id] = 1; K.sfx(got.length === ks.length ? "milestone" : "finish"); }

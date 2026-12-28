@@ -48,22 +48,22 @@ body.stamp-page .recap-runners .tm-one{ color:var(--ink); }   /* on paper there,
    table of players only this card's heading was left: an empty box */
 #leaderboardPanel:has(table.leaderboard[hidden]):not(:has(#winnerBanner)){ display:none; }
 /* the podium */
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod{ flex:0 1 270px; }
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod{ flex:0 1 270px; }
 /* v2.331.0: in Stamp the Word too a big team stands in rows, as in Fast & Victorious (fv-cine.css): in one line six faces ran off a phone and over the other team */
-body.stamp-page .podium-block.tm-pod .podium-avatars{ flex-wrap:wrap; }
-body.stamp-page .podium-block.tm-pod .podium-avatars img:not(:only-child){ width:clamp(38px, 10vw, 60px) !important; height:clamp(38px, 10vw, 60px) !important; border-width:3px !important; }
+body:is(.stamp-page, .where-page) .podium-block.tm-pod .podium-avatars{ flex-wrap:wrap; }
+body:is(.stamp-page, .where-page) .podium-block.tm-pod .podium-avatars img:not(:only-child){ width:clamp(38px, 10vw, 60px) !important; height:clamp(38px, 10vw, 60px) !important; border-width:3px !important; }
 /* v2.266.0 (the owner, 25 Dec 2026, a thumbs-up on "in the winning team's colour, since it's gold even when Blue wins"):
    whatever names a winning team wears that team's colour: the line over the results, the strip that flies
    across, the name on the drawn podium, the card on the 3D one (podium3d.css). Nobody won: neither colour. */
-body:is(.fv-page, .stamp-page) .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
-body:is(.fv-page, .stamp-page) .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
-body:is(.fv-page, .stamp-page) .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
-body:is(.fv-page, .stamp-page) .winner-banner:is(.tm-3, .tm-4, .tm-5, .tm-6){ background:var(--tm); color:var(--tm-ink); }
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod.tm-9 .podium-names{ background:#FFFDF4; color:#101318; }   /* a draw: everybody's step */
-body:is(.fv-page, .stamp-page) .podium-block.tm-pod:is(.tm-3, .tm-4, .tm-5, .tm-6) .podium-names{ background:var(--tm); color:var(--tm-ink); }
+body:is(.fv-page, .stamp-page, .where-page) .winner-banner.tm-0{ background:#FFFDF4; color:#101318; }
+body:is(.fv-page, .stamp-page, .where-page) .winner-banner.tm-1{ background:var(--comic-blue); color:#FFF; }
+body:is(.fv-page, .stamp-page, .where-page) .winner-banner.tm-2{ background:var(--comic-gold); color:#101318; }
+body:is(.fv-page, .stamp-page, .where-page) .winner-banner:is(.tm-3, .tm-4, .tm-5, .tm-6){ background:var(--tm); color:var(--tm-ink); }
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod .podium-names{ align-self:center; margin:2px 0; padding:1px 12px 2px; border:3px solid var(--ink-line); border-radius:10px; }
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod.tm-1 .podium-names{ background:var(--comic-blue); color:#FFF; }
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod.tm-2 .podium-names{ background:var(--comic-gold); color:#101318; }
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod.tm-9 .podium-names{ background:#FFFDF4; color:#101318; }   /* a draw: everybody's step */
+body:is(.fv-page, .stamp-page, .where-page) .podium-block.tm-pod:is(.tm-3, .tm-4, .tm-5, .tm-6) .podium-names{ background:var(--tm); color:var(--tm-ink); }
 .cn-slash.tm-2{ background:var(--comic-gold); }
 .cn-slash:is(.tm-3, .tm-4, .tm-5, .tm-6){ background:var(--tm); }
 .cn-words:is(.tm-1, .tm-3, .tm-4, .tm-5) .cn-who .cn-pre{ color:#FFF; }
@@ -83,6 +83,7 @@ body:is(.fv-page, .stamp-page) .podium-block.tm-pod:is(.tm-3, .tm-4, .tm-5, .tm-
 .tm-mk.tm-6{ clip-path:polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%); }
 .tm-name .tm-mk, .tm-to .tm-mk{ width:.95em; height:.95em; margin-right:7px; vertical-align:-.09em; background:var(--tm); box-shadow:none; }
 /* the results: one row a team, in their places */
+.player-menu .tm-to{ display:flex; align-items:center; gap:10px; } .player-menu .tm-to .tm-mk{ margin:0; }   /* a long name goes on under itself, not under its mark */
 .tm-many{ gap:7px; }
 .tm-many .tm-row{ grid-template-columns:1.5em 1fr auto; }
 .tm-many .tm-place{ font:800 1.05rem/1 "Lexend",sans-serif; color:var(--ink-mid); font-variant-numeric:tabular-nums; }
