@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.678.0] — 2026-12-29 AEDT — A walk in the garage ends when it is asked to, in its first moment too
+
+- **Found in** the stress test of everything new: the graphics were changed to Ultra low just as a walk began in My house. The sticks and "Done" stayed over a still picture.
+- **Cause:** while the eyes are shut (the short moment into and out of the character's view) every request to end was thrown away, but for the back button's. It waits its turn now.
+- **The same** for Done and Escape pressed in that moment, on Home, in My house and at a friend's.
+- **Check:** `walk.mjs` ends a walk in its first moment in every home.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🐛 [2.677.0] — 2026-12-29 AEDT — The chat beside the results ends above Ready's bar
 
 - **Found on** Test, playing Stamp the Word in teams at 1440 wide: on the results the row to type in lay half under the bar with Ready, however far one scrolled.
