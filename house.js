@@ -8,7 +8,6 @@
   "use strict";
   var W = {
     garage: ["Garage", "차고"], wardrobe: ["Wardrobe", "옷장"], badges: ["Badges", "배지"], shells: ["Shells", "조가비"],
-    car: ["Your own car", "내 자동차"], skateboard: ["Skateboard", "스케이트보드"], hoverboard: ["Hoverboard", "호버보드"], motorbike: ["Motorcycle", "오토바이"], glider: ["Hang glider", "행글라이더"],
     fun: ["Fun", "신나는"], wow: ["Wow", "놀라운"], epic: ["Epic", "굉장한"],
     yours: ["Yours", "내 것"], on: ["In use", "사용 중"], onWear: ["Wearing it", "쓰는 중"],
     carP: ["{who}'s very own. It never costs a thing.", "{who}만의 자동차예요. 언제나 무료예요."],
@@ -153,70 +152,11 @@
     mint: ["Mint", "민트색"], midnight: ["Midnight blue", "밤하늘색"], grape: ["Grape", "포도색"], bubblegum: ["Bubblegum pink", "풍선껌색"] };
   // the usual colours, as each character has them (race3d.js, house3d.js)
   var USUAL = { dolphin: "#2fa8ec", wombat: "#3f7d3a", turtle: "#27b3a6", cockatoo: "#2d92ce", koala: "#7aa37a", platypus: "#3b7fa6", kookaburra: "#a0522d", kangaroo: "#c8552b", wallaby: "#e2a33b", magpie: "#c22f2a" };
-  // v2.441.0: what can stand in the garage. The name, and a line of its own
-  var THING = {
-    beanbag: ["Beanbag", "빈백", "Easy to get into. Nobody has ever got out in one go.", "앉기는 쉬워요. 한 번에 일어난 사람은 아직 없어요."],
-    bath: ["Bathtub sofa", "욕조 소파", "The water is a cushion and the foam is a cushion. The duck is a duck.", "물도 쿠션, 거품도 쿠션이에요. 오리만 진짜 오리예요."],
-    alarm: ["Giant alarm clock", "커다란 자명종", "As tall as a wardrobe, and fast asleep itself.", "옷장만큼 큰데, 정작 시계가 자고 있어요."],
-    lighthouse: ["Living room lighthouse", "거실 등대", "Since it came, no ship has run into the sofa.", "이게 온 뒤로 소파에 부딪힌 배가 한 척도 없어요."],
-    cloud: ["Sleeping cloud rug", "잠든 구름 러그", "Walk softly, it has only just dropped off.", "살살 걸어요. 이제 막 잠들었거든요."],
-    wave: ["Wave rug", "물결 러그", "The sea, without the sand between your toes.", "발가락 사이에 모래가 안 끼는 바다예요."],
-    australia: ["Map of Australia", "호주 지도", "The kangaroo knows the way. Nobody else does.", "길은 캥거루만 알아요."],
-    singer: ["Singing fish", "노래하는 물고기", "It knows one song. Give it a tap.", "아는 노래가 딱 하나예요. 톡 건드려 보세요."],
-    biscuit: ["Biscuit clock", "비스킷 시계", "Always right about snack time. Something bit off one o'clock.", "간식 시간만큼은 정확해요. 한 시는 누가 베어 먹었어요."],
-    rainbow: ["Rainbow over the sea", "바다 위 무지개", "A calm sea, and every colour above it.", "잔잔한 바다 위에 모든 색이 떴어요."],
-    goldfish: ["Goldfish with a snorkel", "스노클 쓴 금붕어", "It lives underwater. The snorkel is for the look.", "원래 물속에 살아요. 스노클은 멋으로 썼어요."],
-    fruit: ["Bowl of twelve fruits", "열두 과일 그릇", "Twelve fruits, and no two the same.", "과일이 열두 가지, 같은 건 하나도 없어요."],
-    finder: ["Pizza finder", "피자 탐지기", "It was built to find fish. It found something better.", "물고기를 찾는 기계였는데, 더 좋은 걸 찾았어요."],
-    books: ["Books and a cup", "책과 찻잔", "One more chapter. The tea can wait.", "딱 한 장만 더요. 차는 기다려 줄 거예요."],
-    star: ["Morning star lamp", "샛별 등", "The first light of the day, hung from the ceiling.", "하루의 첫 빛을 천장에 달았어요."],
-    doves: ["Doves", "비둘기 모빌", "Four doves, always about to land.", "네 마리 모두 늘 막 내려앉으려는 참이에요."],
-    lights: ["String of lights", "꼬마전구", "Every evening looks like a party now.", "이제 저녁마다 잔칫날 같아요."],
-    flags: ["Flags", "깃발 장식", "For no reason. That is the best reason.", "이유는 없어요. 그게 제일 좋은 이유예요."],
-    // out of the characters' own garages
-    armchair: ["Armchair", "안락의자", "The blanket was meant to be finished in a week.", "담요는 원래 일주일이면 다 뜰 줄 알았어요."],
-    salonstool: ["Salon stool", "미용실 의자", "Sit up straight. The crest shows.", "허리를 펴고 앉아 보세요. 머리가 살아나요."],
-    cornerstool: ["Corner stool", "코너 의자", "Sixty seconds of rest, and a towel.", "딱 60초 쉬는 자리예요. 수건도 있어요."],
-    oldclock: ["Grandfather clock", "괘종시계", "It has seen it all, and still keeps time.", "볼 것 다 봤지만 시간은 아직도 잘 맞아요."],
-    divinghelmet: ["Old diving helmet", "옛날 잠수 헬멧", "Heavy on land. Under water, nobody complains.", "땅에서는 무거운데, 물속에서는 아무도 불평이 없어요."],
-    barrow: ["Barrow", "손수레", "Moving house, one load at a time.", "이사 중이에요. 한 번에 한 수레씩요."],
-    tanks: ["Air tanks", "공기통", "One to breathe, and one to lend a friend.", "하나는 내가 쓰고, 하나는 친구에게 빌려줘요."],
-    cap: ["The bottle cap", "병뚜껑 하나", "Found it, kept it, built it a pillar.", "주워서 간직하다가 받침대까지 만들었어요."],
-    plant: ["Potted plant", "화분", "It grows a little whenever nobody is looking.", "아무도 안 볼 때 조금씩 자라요."],
-    cake: ["Birthday cake", "생일 케이크", "One candle for every year. It may need a bigger cake.", "한 살에 초 하나씩이에요. 케이크가 더 커야겠어요."],
-    hedge: ["Hedge with a hole", "구멍 난 울타리", "It was in the way. It isn't any more.", "길을 막고 있었는데, 이제는 아니에요."],
-    pogo: ["Pogo sticks", "스카이콩콩", "Parked here, the way others park a bicycle.", "남들이 자전거를 세우듯 여기에 세워 뒀어요."],
-    wattle: ["Golden wattle", "황금 아카시아", "Winter is over when this one says so.", "이 꽃이 피면 겨울이 끝났다는 뜻이에요."],
-    wateringcan: ["Watering can", "물뿌리개", "It's for the flowers. Mostly it gets your feet.", "꽃에 주려고 했는데, 늘 발이 먼저 젖어요."],
-    flowerpots: ["Two flower pots", "꽃 화분 두 개", "They lean towards whoever talks to them.", "말을 걸어 주는 쪽으로 기울어요."],
-    basket: ["Hanging basket", "꽃바구니", "Spring, hung up where nobody can step on it.", "아무도 밟지 못하게 봄을 천장에 걸어 뒀어요."],
-    popcorn: ["Popcorn", "팝콘", "It never lasts until the good part.", "재미있는 장면이 나오기 전에 늘 다 없어져요."],
-    tins: ["Crate of tinned fish", "생선 통조림 상자", "Best before lunch.", "점심 전까지가 제일 맛있어요."],
-    gumleaves: ["Bucket of gum leaves", "유칼립투스 잎 한 통", "A snack for the four hours a day somebody is awake.", "하루에 깨어 있는 네 시간 동안 먹을 간식이에요."],
-    mushrooms: ["Mushrooms", "버섯 가족", "They moved in one rainy night and never left.", "비 오는 밤에 들어와서 그대로 살아요."],
-    nest: ["Nest of shiny things", "반짝이 둥지", "Everything that sparkles ends up here.", "반짝이는 건 결국 다 여기로 모여요."],
-    cones: ["Two traffic cones", "안전 고깔 두 개", "Careful. Something great is being built.", "조심하세요. 멋진 걸 만드는 중이에요."],
-    weights: ["Dumb-bells", "아령", "Lifted every day, mostly to clean under them.", "날마다 들어요. 대개는 바닥을 닦으려고요."],
-    clocks: ["Four alarm clocks", "자명종 네 개", "They all ring, and nobody has ever heard them.", "넷 다 울리는데, 들은 사람은 아직 없어요."],
-    porthole: ["Round window to the sea", "바닷속 둥근 창", "The fish come by to look at you.", "물고기들이 여러분을 구경하러 와요."],
-    mask: ["Laughing mask", "웃는 가면", "It got the joke before you told it.", "농담을 하기도 전에 벌써 웃고 있어요."],
-    belt: ["Champion's belt", "챔피언 벨트", "For whoever gets up one more time.", "한 번 더 일어나는 사람의 것이에요."],
-    goldkey: ["Golden key", "황금 열쇠", "It opens something. We are still looking.", "무언가를 여는 열쇠예요. 아직 찾는 중이에요."],
-    signs: ["Comb, scissors, brush", "빗과 가위와 브러시", "In that order, please.", "꼭 이 순서대로 부탁해요."],
-    gloves: ["Boxing gloves", "권투 글러브", "Hung up. For five minutes.", "잠깐 걸어 뒀어요. 딱 5분만요."],
-    ringbell: ["Ring bell", "링 종", "Ding. Everybody gets another round.", "땡! 모두에게 한 라운드가 더 있어요."],
-    oars: ["Crossed oars", "엇갈린 노", "One alone only goes round in circles.", "하나만 저으면 제자리에서 빙빙 돌아요."],
-    lifering: ["Life ring", "구명 튜브", "For whoever falls off the sofa.", "소파에서 떨어진 사람을 위해 준비했어요."],
-    flippers: ["Flippers", "오리발", "Best worn walking backwards.", "신으면 뒤로 걷는 게 편해요."],
-    jars: ["Three jars of leaves", "나뭇잎 세 병", "Leaves, leaves, and for special days, leaves.", "잎, 또 잎, 그리고 특별한 날에도 잎이에요."],
-    hardhats: ["Two hard hats", "안전모 두 개", "One for the day, one with a lamp for the night.", "하나는 낮에, 등이 달린 하나는 밤에 써요."],
-    bikehelmet: ["Helmet with eyes", "눈 달린 헬멧", "The spikes are for the birds. So are the eyes.", "뾰족한 것도 눈도 새들한테 보이려고 달았어요."],
-    mirrorball: ["Mirror ball", "미러볼", "One lamp goes in, a hundred come out.", "불빛 하나가 들어가면 백 개가 나와요."]
-  };
+  var THING = TPThings.thing;      // things.js: the names and a line of its own for everything that can stand here
   var RIDES = ["car", "skateboard", "hoverboard", "motorbike", "glider"];
   // A friend's garage stands on this page too: garage-visit.js shows it, with these words
   window.TPVisit = /^#visit$/.test(location.hash) ? (function(){ try { return sessionStorage.getItem("tp_visit") || ""; } catch(e){ return ""; } })() : "";
-  function thingSound(k){ return k === "alarm" ? "bell" : k === "singer" ? "shell" : "tap"; }
+  Object.keys(TPThings.ride).forEach(function(k){ W[k] = TPThings.ride[k]; });
   /* v2.463.0: the room fills the window, the choices lie over it. This measures which part stays free (for the camera and for what stands on the
      picture), and folds the choices away for a look at the whole garage. A friend's garage uses the same. */
   window.TPHouseFrame = (function(){
@@ -284,7 +224,7 @@
     window.addEventListener("resize", function(){ put(); told(); });
     return { set: set, still: still, fold: fold, sheet: sheet, sizes: sizes, choose: choose, onChange: function(f){ told = f; } };
   })();
-  window.TPHouseNames = { home: HOME, thing: THING, sound: thingSound, ver: (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })() };
+  window.TPHouseNames = { home: HOME, thing: THING, sound: TPThings.sound, ver: (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })() };
   if (window.TPVisit) return;
   var $ = function(id){ return document.getElementById(id); }, C = window.TPShellsCore, T = window.TPShells;
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
@@ -389,7 +329,7 @@
   // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it
   function flat(){ return $("hsView").classList.contains("no-3d"); }
   function touched(k){
-    if (window.TPSfx) TPSfx.play(thingSound(k));
+    if (window.TPSfx) TPSfx.play(TPThings.sound(k));
     if (furn() && pick.thing !== k){ pick.thing = k; asking = said = ""; paint(); }
   }
   function open(){

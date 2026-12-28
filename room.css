@@ -58,7 +58,15 @@ html.looking, html.looking body{ overflow:hidden !important; }
 @media (max-width:339px){ .walk-pad{ width:108px; height:108px; } }
 /* a computer: the pointer is in the room, a small dot stands where a press goes, and the way out stays in view */
 .walk-dot{ position:absolute; z-index:3; inset:0; pointer-events:none; } .walk-dot[hidden]{ display:none; }
-.walk-dot > i{ position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 0 1.5px rgba(16,32,58,.45); }
+/* The circle one points with (aim.js, v2.691.0): white and see-through, a dark hair round it for bright walls; over something that can be used it opens and turns gold, still
+   see-through, and the name stands under it. Over somebody it stays an open ring, so that no face is covered */
+.aim{ position:absolute; z-index:3; left:0; top:0; width:0; height:0; pointer-events:none; } .aim[hidden]{ display:none; }
+.aim > i{ position:absolute; left:-19px; top:-19px; box-sizing:border-box; width:38px; height:38px; border:3px solid rgba(255,255,255,.78); border-radius:50%; background:rgba(255,255,255,.20); box-shadow:0 0 0 3.6px rgba(16,32,58,.46), inset 0 0 0 1.5px rgba(16,32,58,.20); transform:scale(.55); transition:transform .22s cubic-bezier(.34,1.5,.5,1), background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.aim.on > i{ transform:none; box-shadow:0 0 0 2px rgba(16,32,58,.36), inset 0 0 0 1.5px rgba(16,32,58,.22); border-color:rgba(255,205,64,.92); background:rgba(255,196,40,.34); } .aim.who > i{ background:transparent; }
+.aim > i.hit{ animation:aimHit .3s ease; } @keyframes aimHit{ 35%{ transform:scale(.42); } }
+.aim > b{ --side:0px; position:absolute; left:var(--side); top:27px; transform:translate(-50%, -4px); padding:5px 13px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:.95rem; font-weight:700; line-height:1.35; white-space:nowrap; opacity:0; transition:opacity .14s ease, transform .2s cubic-bezier(.22,.61,.21,1); }
+.aim.on > b{ opacity:1; transform:translate(-50%, 0); } .aim.up > b{ top:auto; bottom:27px; } .aim.tagged > b{ top:auto; bottom:calc(-1 * var(--high)); }      /* somebody's name: over their head */
+.aims > canvas, .aims > canvas:active{ cursor:none; }
 .walk-dot p{ position:absolute; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:9px; height:44px; box-sizing:border-box; margin:0; padding:0 18px 0 10px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:1rem; font-weight:600; white-space:nowrap; }
 .walk-dot kbd{ min-width:28px; box-sizing:border-box; padding:4px 8px; border-radius:9px; background:var(--accent); color:var(--on-accent, #fff); font:inherit; font-size:.85rem; line-height:1.2; text-align:center; }
 .look-bar.mine .look-row{ visibility:hidden; }
@@ -66,4 +74,4 @@ html.looking, html.looking body{ overflow:hidden !important; }
 .walk-lids{ position:absolute; z-index:4; inset:0; overflow:hidden; pointer-events:none; } .walk-lids[hidden]{ display:none; }
 .walk-lids i{ position:absolute; left:-25%; right:-25%; height:64%; background:#1c1622; transition:transform .34s cubic-bezier(.3,.1,.3,1); } .walk-lids.shut i{ transition:transform .2s cubic-bezier(.5,0,.6,1); transform:none; }
 .walk-lids i:first-child{ top:0; border-radius:0 0 50% 50% / 0 0 22% 22%; transform:translateY(-101%); } .walk-lids i:last-child{ bottom:0; border-radius:50% 50% 0 0 / 22% 22% 0 0; transform:translateY(101%); } .walk-lids.shut i:nth-child(n){ transform:none; }
-@media (prefers-reduced-motion:reduce){ .look-away, .look-how, .look-how.on, .look-go{ transition:none !important; } .look-bar, .walk-pad{ animation:none; } .walk-pad i{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ .aim > i, .aim > b{ transition:none; } .aim > i.hit{ animation:none; } .look-away, .look-how, .look-how.on, .look-go{ transition:none !important; } .look-bar, .walk-pad{ animation:none; } .walk-pad i{ transition:none; } }

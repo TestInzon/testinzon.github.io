@@ -36,7 +36,7 @@ check("and the browser checks for holes and feet are in the full run", /tests\/h
 check("nothing in furnish/ that nobody sells", fs.readdirSync(path.join(root, "furnish")).every(f => K.includes(f.split(".")[0])));
 check("the badges keep their shelf: the lamp hangs left of it", (() => { const m = /lamp: \{ at: \[([-\d.]+)/.exec(f3); return m && +m[1] <= -2.4; })());
 // 4. The words
-const words = (/var THING = \{([\s\S]*?)\n  \};/.exec(ho) || [])[1] || ""; let W = {}; try { W = Function("return {" + words + "}")(); } catch (e) {}
+const words = (/var THING = \{([\s\S]*?)\n  \};/.exec(read("things.js")) || [])[1] || ""; let W = {}; try { W = Function("return {" + words + "}")(); } catch (e) {}
 check("a name and a line of its own for each, in both languages", K.every(k => (W[k] || []).length === 4 && W[k].every(x => x && x.length > 1) && /[가-힣]/.test(W[k][1]) && /[가-힣]/.test(W[k][3]) && !/[가-힣]/.test(W[k][0] + W[k][2])), K.filter(k => (W[k] || []).length !== 4));
 check("no line is said twice", new Set(K.map(k => W[k] && W[k][2])).size === K.length);
 // 4b. Arranged by whoever lives there (v2.558.0, the owner, 26 Dec 2026: "allowing the users a way to adjust where the furnishings go")

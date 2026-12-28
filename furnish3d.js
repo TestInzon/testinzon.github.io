@@ -7,6 +7,7 @@
                        if it fits there (room-map.js): whatever an account says, nothing stands in a wall, in the way or in another thing
      F.here['cloud']   F.of('rug')    one thing, or the first of a kind
      F.update(dt, t)   F.tap(ray)   F.sits    the name of what was touched, or ''; where the character can sit down
+     F.hit(ray)   { name, far } of what lies there, untouched   F.poke(name)   touch it
      F.floor(x, z)     how high the ground is there, in the room: 0 on the bare floor, the top of a rug where one lies. Measured from the rug's
                        own shape, so a new one has it by itself. house3d.js sets every foot on it (settle); tests/feet.mjs looks
    What a thing costs and who owns it: shells.js. Knows nothing about either. */
@@ -144,9 +145,9 @@ export function furnish(scene, room, o = {}) {
       if (P.sings) { const u = k > 0 ? Math.min(1, k * 2) : 0; P.sings.rotation.z = u * Math.sin(t * 11) * .16; P.sings.rotation.y = u * -.55 * Math.abs(Math.sin(t * 5.5)); }
     }
   }
-  const TAU = Math.PI * 2, tap = ray => { const L = ray.intersectObjects(Object.values(here).map(h => h.inner), true)[0]; if (!L) return ''; const h = Object.values(here).find(x => x.name === L.object.userData.thing); if (h) h.act = THINGS[h.name].tap === 'sing' ? 3.2 : 1.2; return h ? h.name : ''; };
+  const TAU = Math.PI * 2, hit = ray => { const L = ray.intersectObjects(Object.values(here).map(h => h.inner), true)[0], h = L && Object.values(here).find(x => x.name === L.object.userData.thing); return h ? { name: h.name, far: L.distance } : null; }, poke = name => { const h = here[name]; if (h) h.act = THINGS[name].tap === 'sing' ? 3.2 : 1.2; return h ? name : ''; }, tap = ray => { const h = hit(ray); return h ? poke(h.name) : ''; };
   /* how high it is there: on one of these, in the room */
   const q = V3(0, 0, 0), ground = (x, z, L) => { let top = 0; for (const h of L) { h.inner.updateWorldMatrix(true, false); q.set(x, 0, z); h.inner.worldToLocal(q); const y = h.high(q.x, q.z); if (y <= 0) continue; q.y = y; top = Math.max(top, h.inner.localToWorld(q).y); } return top; };
   const floor = (x, z, on = 'rug') => root.visible ? ground(x, z, on === 'seat' && F.sits ? [F.sits.thing] : Object.values(here).filter(t => t.place === on)) : 0;
-  const F = { set, update, floor, tap, of, seat, after, rest, stand, put, one, solid, sizeOf, from, say, usual, spots, rules, left: [], sits: null, rug: false, root, here, end() { dead = true; for (const p in here) drop(here[p]); root.removeFromParent(); } }; return F;
+  const F = { set, update, floor, tap, hit, poke, of, seat, after, rest, stand, put, one, solid, sizeOf, from, say, usual, spots, rules, left: [], sits: null, rug: false, root, here, end() { dead = true; for (const p in here) drop(here[p]); root.removeFromParent(); } }; return F;
 }

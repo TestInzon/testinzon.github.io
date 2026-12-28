@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.691.0] — 2026-12-29 AEDT — A little circle to point with in the garage
+
+- Looking around a garage with a mouse or trackpad now has a small see-through white circle: in the middle while you walk, in the arrow's place while you look round
+- Over something you can use it opens, turns see-through gold and says its name, in English and Korean: furnishings, the vehicle, whoever lives there
+- A click uses it, and so does E. The vehicle answers now too: it bounces on its springs with its own sound. In a friend's garage and behind Home as well
+- Somebody's name stands above their head, never on their face. Phones stay as they were: a finger needs no circle
 ## 🐛 [2.690.0] — 2026-12-28 AEDT — Impostor: a quick tap opens the card on a slow phone, too
 
 - **Asked by:** the owner's list before Live: every check has to be green.
