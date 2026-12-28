@@ -49,7 +49,7 @@ await Promise.all(jobs.map(async ([g, lang]) => {
   }
   // the small message ("You're in the Purple team now.") comes above the lobby's bar, and is at the foot again without one
   for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h });
-    const r = await p.evaluate(async () => { const b = document.getElementById("pgBar"); document.body.appendChild(b); b.hidden = false; RRG.toast("Bartholomew, you're in the Purple team now."); await new Promise(r => setTimeout(r, 60));
+    const r = await p.evaluate(async () => { const b = document.getElementById("pgBar"); document.body.appendChild(b); for (let i = 0; i < 20; i++){ b.hidden = false; RRG.toast("Bartholomew, you're in the Purple team now."); await new Promise(r => setTimeout(r, 60)); if (!b.hidden) break; }   // without a lobby the page itself puts the bar away again when it next looks: then once more
       const t = document.getElementById("rrgToast").getBoundingClientRect(), f = b.getBoundingClientRect(); b.hidden = true; RRG.toast("Copied"); await new Promise(r => setTimeout(r, 60)); return { over: t.bottom - f.top, bar: f.height, foot: innerHeight - document.getElementById("rrgToast").getBoundingClientRect().bottom, in: t.left >= 0 && t.right <= innerWidth && t.top > 0 }; });
     check([g, lang, "lobby", w + "x" + h].join(" ") + ": a small message stands above the bar", r.bar > 40 && r.over <= 0 && r.in, r); check([g, lang, w + "x" + h].join(" ") + ": and at the foot without one", r.foot < 40, r); }
   check(g + " " + lang + ": nothing broke", !errs.length, errs.slice(0, 3)); await p.close();

@@ -20,7 +20,7 @@ export function pretendFirebase(){
   let n = 0; const ok = () => Promise.resolve(), later = { set: ok, update: ok, remove: ok, cancel: ok };
   const its = { get root(){ return ref(""); }, set(){}, update(){}, remove(){}, transaction(){}, once(){}, on(){}, off(){} };   // plain.js wraps what refs have in common; these have it of their own
   const ref = (p, last) => { p = parts(p).join("/"); const r = { __proto__: its, key: parts(p).slice(-1)[0] || null, path: p, toString: () => p, child: k => ref(p + "/" + k), set: v => { lay(p, v); tell(); return ok(); }, remove: () => r.set(null),
-    update: o => { Object.keys(o).forEach(k => lay(p + "/" + k, o[k])); tell(); return ok(); }, push: v => { const c = ref(p + "/-P" + Date.now().toString(36) + String(++n).padStart(6, "0")); if (v !== undefined) c.set(v); return Object.assign(Object.create(c), c, { catch: () => Promise.resolve(c), then: (f, g) => Promise.resolve().then(() => f && f(c), g) }); },
+    update: o => { const line = send, all = []; if (line) send = (p, v) => all.push({ p, v }); Object.keys(o).forEach(k => lay(p + "/" + k, o[k])); send = line; if (line) line(null, null, all); tell(); return ok(); }, push: v => { const c = ref(p + "/-P" + Date.now().toString(36) + String(++n).padStart(6, "0")); if (v !== undefined) c.set(v); return Object.assign(Object.create(c), c, { catch: () => Promise.resolve(c), then: (f, g) => Promise.resolve().then(() => f && f(c), g) }); },
     transaction: (f, done) => { const v = f(listed(copy(read(p)))), yes = v !== undefined; if (yes) r.set(v); const s = { committed: yes, snapshot: shot(p, read(p)) }; if (done) done(null, yes, s.snapshot); return Promise.resolve(s); },
     once: (w, f) => Promise.resolve().then(() => { const s = shot(p, read(p)); if (f) f(s); return s; }), get: () => r.once("value"), on: (what, f) => { ears.push({ p, what, f, last }); setTimeout(() => ears.filter(e => e.f === f && e.seen === undefined).forEach(hear), 0); return f; },
     off: (what, f) => { for (let i = ears.length; i--;) if (ears[i].p === p && (!what || ears[i].what === what) && (!f || ears[i].f === f)){ ears[i].off = true; ears.splice(i, 1); } }, onDisconnect: () => later, limitToLast: k => ref(p, k) };
@@ -31,8 +31,8 @@ export function pretendFirebase(){
   fb.database.ServerValue = { TIMESTAMP: { ".sv": "timestamp" }, increment: k => ({ ".sv": { increment: k } }) }; fb.auth.Auth = { Persistence: { LOCAL: "local", SESSION: "session", NONE: "none" } }; ["GoogleAuthProvider", "EmailAuthProvider"].forEach(k => { fb.auth[k] = function(){ this.addScope = this.setCustomParameters = () => this; }; });
   Object.defineProperty(window, "firebase", { get: () => fb, set(){} }); window.__tree = tree;
   if (window.__tpShared){
-    const line = new BroadcastChannel("pretend"), tell2 = send = (p, v) => line.postMessage({ p, v }), take = (p, v) => { send = null; lay(p, v); send = tell2; };
-    line.onmessage = e => { const d = e.data; if (d.ask){ Object.keys(tree).forEach(k => { if (k !== ".info") line.postMessage({ p: k, v: copy(tree[k]) }); }); return; } take(d.p, d.v); tell(); };
+    const line = new BroadcastChannel("pretend"), tell2 = send = (p, v, all) => line.postMessage(all ? { all } : { p, v }), take = (p, v) => { send = null; lay(p, v); send = tell2; };
+    line.onmessage = e => { const d = e.data; if (d.ask){ Object.keys(tree).forEach(k => { if (k !== ".info") line.postMessage({ p: k, v: copy(tree[k]) }); }); return; } (d.all || [d]).forEach(x => take(x.p, x.v)); tell(); };   // an update arrives in one piece, as at Firebase: in pieces a page saw a new round with the old one's results
     line.postMessage({ ask: 1 });
   }
 }

@@ -505,12 +505,16 @@
       sync();
     }
     /* From one page of the app to the next: the tune that runs is handed over, and the next page goes on with it, lets it run into
-       its own, or, if it has none, lets it fade out. It gets a moment to say so. */
+       its own, or, if it has none, lets it fade out. It gets a moment to say so. A page that is out of sight takes nothing: the one that
+       has just handed it over took it back, and stopped it. */
     function hand(){ if (on){ stay.bed = on; stay.line = line; } on = want = null; }
-    function take(){ if (on || document.prerendering || !stay.bed) return; on = stay.bed; stay.bed = null; line = stay.line; on.got = on.had = Date.now(); if (ensure()){ underMusic(); voiceBuf[clipKey(on.name)] = voiceBuf[clipKey(on.name)] || on.s.buffer; } }
+    function take(){ if (on || document.hidden || document.prerendering || !stay.bed) return; on = stay.bed; stay.bed = null; line = stay.line; on.got = on.had = Date.now(); on.tick = on.calm = 0; if (ensure()){ underMusic(); voiceBuf[clipKey(on.name)] = voiceBuf[clipKey(on.name)] || on.s.buffer; } }
     if (stay && !effects) stay.hand(hand);
+    /* The moment: six looks, a fifth of a second apart, once the page is all there. Looks and not the clock, because a slow
+       phone may be busy for longer than that before it gets to say which tune it has, and the tune stopped and began again. */
+    function quietly(o){ if (!o.tick) o.tick = setTimeout(function(){ o.tick = 0; o.calm = document.readyState === "complete" || Date.now() - o.had >= 8000 ? (o.calm || 0) + 1 : 0; sync(); }, 200); }
     function sync(){
-      if (stay && !effects){ take(); if (on && on.got && !want && !document.hidden){ if (document.readyState !== "complete" && Date.now() - on.had < 8000) on.got = Date.now(); var left = 1200 - (Date.now() - on.got); if (left > 0){ setTimeout(sync, left + 20); return; } } if (on && want) on.got = 0; }
+      if (stay && !effects){ take(); if (on && on.got && !want && !document.hidden && (on.calm || 0) < 6){ quietly(on); return; } if (on && want) on.got = 0; }
       try {
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */

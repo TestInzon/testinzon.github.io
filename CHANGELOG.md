@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.698.0] — 2026-12-28 AEDT — The tune no longer breaks off when you go to another page
+
+- **Asked by:** the owner's list before Live: every check has to be green.
+- **The tune between pages (sfx.js):** the page one leaves hands its tune to the next one. Then it was told that it is out of sight, took the tune back and stopped
+  it, so My house's tune broke off for a moment and began again at the same note with every change of page inside. A page that is out of sight takes nothing now.
+- **On a slow phone** the next page has six looks to say which tune it has, not 1.2 seconds by the clock: a busy phone needed longer.
+- **one-app.mjs:** listens to the sound itself and counts whether the tune was stopped or begun, no longer by the clock of a busy page.
+- **Checks that slipped on a busy computer, now steady:** people (waits until every page has heard, compares the nights beat by beat where no page was held up),
+  way-back, on-top, still-round, smooth, goes, ahead (they wait for what they look for), vehicles (compares the third lap with the fourth), neat-kit (a badge shown as a sign
+  only, without words, needs no room for words).
+- **pretend-room.mjs:** an update arrives in one piece on the other pages, as at Firebase. In pieces a page saw a new round with the old one's results, and somebody's
+  secret guess was missing at the end, in the check alone.
+- **Status:** On Test. Real phones and ears not tried.
+
 ## ✨ [2.697.0] — 2026-12-29 AEDT — Friends leave stickers and verses in your garage
 
 - **Asked by:** the owner, 28 Dec 2026: "Stickers when looked into show who they received it from and when. Friends only. They can be removed from wall and trashed or
