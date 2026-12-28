@@ -34,6 +34,7 @@ check("a skin that doesn't come leaves the usual one, nobody is missing", /s\.re
 const N = Function("return " + /var SKIN = (\{[\s\S]*?\] \});/.exec(ho)[1])(), all = IDS.flatMap(id => C.SKINS[id]); check("each has a name, English and Korean, no two alike in one character", all.every(s => N[s] && N[s].length === 2 && !/[가-힣]/.test(N[s][0]) && /^[가-힣 ]+$/.test(N[s][1])) && Object.keys(N).length === all.length && IDS.every(id => [0, 1].every(i => new Set(C.SKINS[id].map(s => N[s][i])).size === 6)), all.filter(s => !N[s]));
 const w = k => (new RegExp("\\b" + k + ': \\["([^"]+)", "([^"]+)"\\]').exec(ho) || []).slice(1); check("the words, English and Korean", ["skin", "skinGo", "skinNow", "skinOn", "skinP"].every(k => w(k).length === 2 && !/[가-힣]/.test(w(k)[0]) && /[가-힣]/.test(w(k)[1])));
 check("five places side by side stay on one line, on the smallest phone too", /\.hs-places > button\{[^}]*flex:1 1 auto;[^}]*white-space:nowrap/.test(read("house.css")));
+check("six stand three by two beside the room, never four and two", /\.hs-shelf\.six\{ grid-template-columns:repeat\(3,/.test(read("house.css")) && /list\.length === 6 \? " six"/.test(ho));
 check("a place of its own, before the others", /\["skin"\]\.concat\(C\.places\(who\)\)/.test(ho));
 check("Impostor and the house are drawn anew when it changes", /\(x\.look \|\| \{\}\)\.skin/.test(read("impostor-3d/game.js")) && /look\.skin \|\| ''/.test(read("house3d.js")));
 

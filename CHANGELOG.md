@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.669.0] — 2026-12-28 AEDT — The six skin colours stand three by two
+
+- On a wide window the skin colours stood four and two, with a gap at the end. Now they stand three by two beside the room; on a phone they stay one row to push along.
 ## 🐛 [2.668.0] — 2026-12-28 AEDT — From one garage to the other without a jump, also in a hurry
 
 - **Asked by:** the owner's list before Live: every check has to be green. The full run on main found these two.

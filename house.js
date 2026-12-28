@@ -410,7 +410,7 @@
 
   // ── The page ──
   function cards(list, on, pic, label, sub){
-    return '<div class="hs-roll"><div class="hs-shelf' + (list.length < 4 ? " few" : list.length === 4 ? " four" : "") + '" role="listbox" aria-label="' + esc(t(tab)) + '">' + list.map(function(k){
+    return '<div class="hs-roll"><div class="hs-shelf' + (list.length < 4 ? " few" : list.length === 4 ? " four" : tab === "wardrobe" && list.length === 6 ? " six" : "") + '" role="listbox" aria-label="' + esc(t(tab)) + '">' + list.map(function(k){
       return '<button type="button" class="hs-card' + (k === on ? " on" : "") + '" role="option" aria-selected="' + (k === on) + '" data-hs-pick="' + k + '">' + pic(k) + "<b>" + esc(label(k)) + "</b><span>" + sub(k) + "</span></button>"; }).join("") + "</div></div>";
   }
   // The colours of the piece or the vehicle in the hand; a shell stands by those not yet bought

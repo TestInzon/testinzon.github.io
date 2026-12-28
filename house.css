@@ -67,6 +67,7 @@ body.house-page #projBg{ display:none; }
 
 .hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:10px; margin:0; padding:10px 0 8px; position:relative; }
 .hs-shelf.four{ grid-template-columns:1fr 1fr; }      /* never three and one below */
+.hs-shelf.six{ grid-template-columns:repeat(3, minmax(0, 1fr)); }      /* the skin colours: three by two, never four and two */
 :is(#hs#hs#hs, .hs-shelf) > .hs-card{ display:flex; flex-direction:column; align-items:center; min-width:0; margin:0; padding:7px 5px 8px; border:2px solid transparent; border-radius:var(--radius-4); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; text-align:center; cursor:pointer; transform:none; }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card:hover{ background:var(--inset); color:var(--ink); }
 :is(#hs#hs#hs, .hs-shelf) > .hs-card.on{ border-color:var(--accent); background:var(--accent-tint); }
@@ -78,7 +79,7 @@ body.house-page #projBg{ display:none; }
 .hs-card .sh-ic{ width:19px; height:19px; }
 .hs-card.on span{ color:var(--accent); }
 @media (min-aspect-ratio:5/6) and (min-width:1100px) and (min-height:880px){      /* a big window: bigger to look at */
-  .hs-shelf:not(.four){ grid-template-columns:repeat(auto-fill, minmax(122px, 1fr)); }
+  .hs-shelf:not(.four, .six){ grid-template-columns:repeat(auto-fill, minmax(122px, 1fr)); }
   .hs-card img{ width:118px; height:86px; } .hs-card img.round, .few .hs-card img.round{ width:92px; height:92px; }
 }
 @media (max-aspect-ratio:5/6), (max-width:639px), (max-height:640px){      /* one row to push along with a thumb */
@@ -91,7 +92,7 @@ body.house-page #projBg{ display:none; }
   .hs-card img{ height:52px; margin-bottom:2px; } .hs-card img.round, .few .hs-card img.round{ width:54px; height:54px; }
 }
 /* the sheet pulled up high has room for all of them at once */
-.hs-side.hs-tall .hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); overflow:visible; } .hs-side.hs-tall .hs-shelf.four{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.hs-side.hs-tall .hs-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); overflow:visible; } .hs-side.hs-tall .hs-shelf.four{ grid-template-columns:repeat(4, minmax(0, 1fr)); } .hs-side.hs-tall .hs-shelf.six{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
 
 /* the places of the wardrobe: under the tabs, so quieter than they are */
 #hsBody#hsBody#hsBody#hsBody .hs-places{ --seg-pad:6px; --seg-h:38px; --seg-on:var(--accent-tint); --seg-on-ink:var(--accent); --seg-bg:transparent; margin:12px 0 0; }
