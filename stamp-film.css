@@ -133,6 +133,7 @@ body.game-page.stamp-page #gameRecap:not(.p3-on) .recap-podium{ box-sizing:borde
 body.game-page.stamp-page #gameRecap:not(.p3-on) :is(.podium-names, .podium-total, .podium-top .title-line){ color:#FFF; text-shadow:0 2px 0 #14103A, 0 0 10px #14103A, 0 0 4px #14103A; }
 body.game-page.stamp-page #gameRecap:not(.p3-on) .tm-pod .podium-names{ text-shadow:none; }
 @media (min-width:700px){ body.game-page.stamp-page #gameRecap:not(.p3-on) .recap-podium{ min-height:clamp(330px, 47vh, 420px); } }
+@media (max-height:430px){ body.game-page.stamp-page #gameRecap:not(.p3-on) .recap-podium{ min-height:240px; } }   /* v2.662.0: a small phone held sideways: clear of the Leave and chat buttons */
 
 .sf-shake{ animation:sfShake .3s linear !important; } .sf-shake-hard{ animation:sfShakeHard .4s linear !important; }
 @keyframes sfShake{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,3px); } 50%{ transform:translate(2px,-2px); } 75%{ transform:translate(-1px,1px); } }

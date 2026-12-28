@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.662.0] — 2026-12-28 AEDT — Graphics in Settings fits an open Fold, and Stamp the Word's podium a small phone on its side
+
+- **Settings, Graphics:** in a window of 760 to about 890 px, as on an open Fold, the last of the five names, "Ultra low", stood over the edge of its pill in English.
+  The names stand a little closer there now. Found by tests/neat.mjs right after v2.659.0; tests/slow.mjs now measures the five names in sixteen widths, EN + KO.
+- **Stamp the Word:** the drawn podium's new stage was too high for a small phone held sideways (568 × 320), and Leave and the chat button stood on it. It is lower there now.
 ## 🎨 [2.661.0] — 2026-12-28 AEDT — "What's that verse again?": three small things seen while playing on Test
 
 - After a round the line about oneself reads clearly now: "2nd, 192 points. You found 2 verses yourself."

@@ -397,6 +397,7 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .note + .music-controls, .note + .track-list, .note + .setting-row, .note + #deviceAccountsList, div:has(> .btn-row) + .note{ margin-top:12px; } .note + .tp-seg{ --seg-top:12px; }   /* selector.css sets its margin */
 .theme-seg + .note:not(:empty){ margin-top:12px; }
 @media (max-width:379px){ #gfxSeg{ --seg-pad:4px; --seg-size:.88rem; } }   /* five names side by side on the smallest phone (v2.659.0) */
+@media (min-width:760px) and (max-width:920px){ #gfxSeg{ --seg-pad:7px; } }   /* v2.662.0: and in a narrow card beside another, as on an open Fold, where the last one stood over the edge */
 .theme-seg + .note + .note, .theme-seg + .note:empty + .note{ margin-top:20px; }
 #ownCodeWrap{ margin-bottom:16px; }
 #ownCodeWrap ~ .field{ margin-bottom:14px; }
