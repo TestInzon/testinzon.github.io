@@ -785,9 +785,13 @@ var RV_BACK = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M12.7 6.
 // the create study plan can just be appended to the right of Origin's Open Origin button". Off: the card holds the plan alone, and with no plan either
 // there is no card on Home (body.no-today, home.css). On "Your verses" (review-page.js) and in Settings it is switched on again. Nothing learned is touched.
 function rvOff(){ return typeof reviewsOn === "function" && !reviewsOn(); }
+var rvGlides = false;   // while it glides, a card that goes keeps its words: glide.js shows a picture of it closing
 function rvSwitch(on){
   var act = function(){ reviewsSet(on); if (!on) rvUndo(); else if (rvGone) rvGone(); };
   var calm = document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On Home the shelves below glide to where they stand now, up when the card gets shorter, down again on Undo (glide.js); its presses aren't glided otherwise.
+  var card = document.getElementById("todayPanel"), main = card && document.getElementById("homeMain");
+  if (!calm && main && window.TPGlide){ var own = main.hasAttribute("data-glide"); if (!own) main.setAttribute("data-glide", ""); rvGlides = true; try { TPGlide.around(card, act); } finally { rvGlides = false; if (!own) main.removeAttribute("data-glide"); if (card.classList.contains("hidden")) card.innerHTML = ""; } return; }
   if (calm || !document.startViewTransition){ act(); return; }
   try { var t = document.startViewTransition(act); [t.ready, t.finished].forEach(function(q){ q.catch(function(){}); }); } catch(e){ act(); }
 }
@@ -826,7 +830,7 @@ function rvBare(none){ document.body.classList.toggle("no-today", none); try { i
 function rvPaint(panel){
   var c = { store: rv.store, goal: rv.goal, today: rv.today, off: rvOff() }, none = c.off && !c.goal;
   rvBare(none);
-  if (none){ panel.classList.add("hidden"); panel.classList.remove("is-held"); panel.innerHTML = ""; return; }
+  if (none){ panel.classList.add("hidden"); panel.classList.remove("is-held"); if (!rvGlides) panel.innerHTML = ""; return; }
   panel.innerHTML = rvTodayHTML(c);
   panel.classList.add("td-card");
   panel.classList.remove("hidden");

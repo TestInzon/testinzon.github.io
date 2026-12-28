@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.686.0] — 2026-12-28 AEDT — Home glides when reviews are switched off or on again
+
+- "Turn off reviews" on Home's Today card made Study and Games stand higher at once. Now the card closes upwards and they glide after it, and down again on Undo. With less motion asked for it just changes.
+- No change to the Firebase rules. Check: `tests/swaps.mjs`.
 ## 🐛 [2.685.0] — 2026-12-28 AEDT — The way back leads back once, never round in a circle
 
 - The button that leads back carried a way back of its own, like any other link. Opened in a new tab, My profile then offered "Settings", and Settings "My profile" again. Now it only leads back.
