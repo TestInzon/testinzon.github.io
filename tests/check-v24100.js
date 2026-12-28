@@ -26,7 +26,7 @@ function world(o = {}){
   p = world({ late: 600 }); p.touch(); p.T.play("bell"); await sleep(900); check("too late for this press: silence, never something made, and never out of nowhere", !p.log.length, p.log); await sleep(130); p.T.play("bell"); check("there for the next one", p.log.join() === "k-bell-in", p.log);
   p = world(); p.T.preload(["stamp", "stSlam", "stBest"]); await sleep(40); p.touch(); p.T.play("stamp"); p.T.play("stSlam"); check("a game's own recordings too: the first stamp is one", p.log.length === 2 && !p.log.includes("made"), p.log);
   p = world({ big: 1 }); p.T.preloadClips(["race-day"]); await sleep(40); check("the long ones still wait for the touch", !p.ready.length, p.ready);
-  check("the bell asks for its two as the page starts, not later", /function start\(\)\{[\s\S]*?\n    if \(root\.TPSfx && TPSfx\.preload\) TPSfx\.preload\(\["bell", "bellOff"\]\);/.test(read("bell.js")));
+  check("the bell asks for its two as the page starts, not later", /function start\(\)\{[\s\S]*?\n    if \(root\.TPSfx && TPSfx\.preload\) TPSfx\.preload\([^;\n]*\["bell", "bellOff"\]\);/.test(read("bell.js")));
 
   // The recordings by name, as this address (CLIP_V) has them
   const dir = path.join(root, "assets/sfx"), list = path.join(__dirname, "sounds.json"), V = (src.match(/var CLIP_V = "([\d.]+)"/) || [])[1], now = {};

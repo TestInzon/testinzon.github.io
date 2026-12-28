@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.692.0] — 2026-12-29 AEDT — Knock on a friend's door and meet in their garage
+
+- **Asked by:** the owner, 28 Dec 2026: "a way for users to see each other and interact with each other like a visit a friend", "tapping on them can issue starting an activity".
+- **Knock:** a friend's garage has "Knock on the door" while they are online and not in a game. The owner sees who is at the door on any page but Origin and lets
+  them in, or not now; whoever knocked never reads why nobody came. "Invite friends over" in one's own garage works the other way round. Friends only, up to six.
+- **Together:** both walk in the same garage and see each other's steps at the same moment, each as they are: character, colours, accessories, their own pieces. Wave, high five
+  (they walk up to each other first), dance on one beat, twelve ready-made things to say, each read in one's own language. Nobody types here.
+- **Photo:** everybody lines up, three, two, one; the picture stays on the device, to save or share.
+- **An activity:** tap a friend or press Play: Fast & Victorious, Stamp the Word, Impostor, What's that verse again? or Origin. Whoever says yes lands in the same lobby, and after
+  it the garage takes them in again without a new knock.
+- **Without 3D** (Ultra low): the same garage as a picture, everybody as their round photo, in the same places.
+- **Kept in mind:** a lost line, a refresh, a second tab, an owner who leaves, blocking somebody in the middle of a visit, a full garage. No change in Firebase.
+- **For the code:** together-core.js, together.js, together3d.js, together-moves.js, together2d.js (the base the village square will use too), door.js (one switch: ON), visit-live.js,
+  visit.css, six new sounds from Kenney's packs, tests/check-v2-together.js, tests/visit.mjs.
+- **Status:** On Test, not on Live. Real phones not tried yet.
+
 ## ✨ [2.691.0] — 2026-12-29 AEDT — A little circle to point with in the garage
 
 - Looking around a garage with a mouse or trackpad now has a small see-through white circle: in the middle while you walk, in the arrow's place while you look round

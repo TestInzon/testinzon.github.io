@@ -1,0 +1,281 @@
+/* visit-live.js — v2.692.0 · together in a garage
+   ─────────────────────────────────────────────────────────────────
+   The owner, 28 Dec 2026: "a way for users to see each other and interact with each other like a visit a friend", "tapping on them can issue starting an
+   activity". Somebody knocks (door.js), the owner lets them in, and all of them stand in the same garage at the same moment: they walk, wave, dance, high
+   five, take a photo, say one of the ready-made things (nobody types here), and go to a game together. Friends only; up to six.
+
+   The room is the page's own (house.js or garage-visit.js), as in the look around view: this only takes over what moves in it and lays its own few buttons
+   over it. What goes over the wire: together.js. The characters: together3d.js; where there is no 3D, together2d.js.
+
+     TPVisitLive.page({ own, owner, h3, size, info, flat, back })     the page says what it is
+     TPVisitLive.host(uids)     I open my garage and let these in          TPVisitLive.enter(code)      I go into the garage this page shows
+     TPVisitLive.on()           is it open just now?                       TPVisitLive.panel(uid, name) what stands in a friend's panel: knock or wave */
+(function(root){
+"use strict";
+var MOST = 6, SAYS = [["Hello!", "안녕하세요!"], ["So good to see you!", "정말 반가워요!"], ["I love this garage!", "차고가 정말 멋져요!"], ["Thank you!", "고마워요!"], ["Well done!", "정말 잘했어요!"], ["Haha!", "하하하!"], ["Yes, let's!", "네, 좋아요!"], ["One more time!", "한 번 더요!"], ["Maybe later", "다음에 해요"], ["Peace be with you!", "평안하세요!"], ["I have to go now", "이제 가야 해요"], ["See you soon!", "또 만나요!"]];
+var GAMES = ["showdown", "stamp", "impostor", "where", "origin"];
+var W = {
+  leave: ["Leave", "나가기"], shut: ["Close", "문 닫기"], garage: ["{name}'s garage", "{name}님의 차고"], mine: ["My garage", "내 차고"], here: ["{n} here", "{n}명 있어요"], you: ["You", "나"], invite: ["Invite friends", "친구 초대하기"],
+  wave: ["Wave", "인사"], dance: ["Dance", "춤추기"], say: ["Say", "말하기"], photo: ["Photo", "사진"], play: ["Play", "함께하기"], stop: ["Stop", "그만"],
+  five: ["High five", "하이파이브"], hello: ["Say hello", "인사말"], playWith: ["Play something together", "함께 할 것 고르기"], out: ["Show them out", "배웅하기"], isHome: ["This is their garage", "이 차고의 주인이에요"], isGuest: ["Visiting {name}", "{name}님 차고에 놀러 왔어요"], isMine: ["Visiting you", "내 차고에 놀러 왔어요"], look: ["See profile", "프로필 보기"],
+  fiveAsk: ["{name} wants a high five!", "{name}님이 하이파이브하재요!"], fiveGo: ["High five!", "하이파이브!"], fiveSent: ["Waiting for {name}'s hand…", "{name}님의 손을 기다리는 중…"],
+  pick: ["What shall we do together?", "무엇을 함께 할까요?"], pickP: ["Everybody here gets asked.", "여기 있는 모두에게 물어봐요."], pickAlone: ["You're alone here. Invite a friend first, or go ahead and play.", "지금은 혼자예요. 먼저 친구를 초대하거나 그냥 시작해도 돼요."],
+  ask: ["{game} with {name}?", "{name}님과 {game}?"], askP: ["You'll both land in the same lobby.", "둘 다 같은 로비로 가요."], askN: ["You'll all land in the same lobby.", "모두 같은 로비로 가요."], go: ["Let's go!", "좋아요, 가요!"], no: ["Not now", "나중에"],
+  asked: ["Asking the others…", "다른 친구들에게 물어보는 중…"], askedP: ["{game} opens as soon as everybody has answered.", "모두 대답하면 {game} 로비가 열려요."], start: ["Go now", "지금 가기"], cancel: ["Cancel", "취소"], opening: ["{name} is opening the lobby…", "{name}님이 로비를 여는 중…"], later: ["Not right now. Another time!", "지금은 어렵대요. 다음에 함께해요!"], nobody: ["No answer yet. Try again in a moment.", "아직 답이 없어요. 잠시 뒤에 다시 물어보세요."], wasOff: ["The lobby didn't open. Try again in a moment.", "로비가 열리지 않았어요. 잠시 뒤에 다시 해 보세요."],
+  came: ["{name} came in", "{name}님이 들어왔어요"], left: ["{name} went home", "{name}님이 집에 갔어요"], lost: ["{name}'s line is gone", "{name}님의 연결이 끊어졌어요"], again: ["Connecting again…", "다시 연결하는 중…"], full: ["The garage is full: six friends fit in.", "차고가 꽉 찼어요. 여섯 명까지 들어와요."],
+  endClosed: ["{name} closed the garage", "{name}님이 차고 문을 닫았어요"], endLost: ["{name}'s line is gone", "{name}님의 연결이 끊어졌어요"], endPut: ["The visit is over", "방문이 끝났어요"], endTab: ["You're in this garage on another page", "다른 페이지에서 이 차고에 있어요"], 
+  how: ["Tap the floor to walk there. Tap a friend to do something together.", "바닥을 누르면 그리로 걸어가요. 친구를 누르면 함께 할 수 있는 것이 나와요."], howKeys: ["Click the floor or use W A S D to walk. Click a friend to do something together.", "바닥을 클릭하거나 W A S D로 걸어요. 친구를 클릭하면 함께 할 수 있는 것이 나와요."],
+  save: ["Save", "저장하기"], share: ["Share", "공유하기"], again2: ["Once more", "한 번 더 찍기"], photoOf: ["Our photo", "우리 사진"], photoAt: ["In {name}'s garage", "{name}님의 차고에서"], 
+  knock: ["Knock on the door", "문 두드리기"], isIn: ["{name} is here right now", "{name}님이 지금 접속 중이에요"], knockP: ["Knock, and you can meet inside.", "문을 두드리면 안에서 만날 수 있어요."], knocking: ["Knocking on {name}'s door…", "{name}님의 문을 두드리는 중…"], knockingP: ["If the door opens, you go in by yourself.", "문이 열리면 저절로 들어가요."], enough: ["Stop knocking", "그만두기"], nobody: ["Nobody came to the door", "아무도 나오지 않았어요"], nobodyP: ["Wave, and {name} will know you were here.", "손을 흔들면 {name}님이 왔다 간 걸 알 수 있어요."], playing: ["{name} is in the middle of an activity", "{name}님은 지금 활동 중이에요"],
+  asks: ["Who shall come over?", "누구를 초대할까요?"], none: ["No other friend is online right now.", "지금 접속한 다른 친구가 없어요."], sent: ["Invited", "초대했어요"], inviteOne: ["Invite", "초대하기"], close: ["Close", "닫기"], opened: ["Opening the door…", "문을 여는 중…"], notOpen: ["The door didn't open. Please try again.", "문이 열리지 않았어요. 다시 시도해 주세요."]
+};
+var P = null, L = null, knock = { uid: "", st: "" }, stopKnock = null;      // P: the page; L: the visit that goes on
+var $ = function(s, at){ return (at || document).querySelector(s); }, VER = (/[?&]v=[\d.]+/.exec((document.currentScript || {}).src || "") || [""])[0], esc = function(x){ return escapeHTML(String(x == null ? "" : x)); };
+function ko(){ return RRG.langPref() === "ko"; }
+function l(p){ return p[ko() ? 1 : 0]; }
+function w(k, p){ var s = l(W[k]); return p ? s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] == null ? "" : p[x]; }) : s; }
+function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function play(k){ if (window.TPSfx) TPSfx.play(k); }
+function gameName(g){ var d = RRG.GAME_CARDS[g]; return g === "where" || g === "origin" ? (RRG.gameName(g === "where" ? "written" : "origin") || d.title) : RRG.gameName(g); }
+function face(p){ return '<span class="vl-face">' + avatarHTML(p) + "</span>"; }
+function btn(a, ic, words, cls){ return '<button type="button" data-vl="' + a + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + (ic ? RRG.ic(ic) : "") + "<span>" + esc(words) + "</span></button>"; }
+
+/* ── the visit begins ── */
+function seat(){ var i = RRG.identity(), o = { name: String(i.name || "").slice(0, 40), avatarId: i.avatarId || DEFAULT_AVATAR_ID, joinedAt: RRG.serverNow() }; if (i.look) o.look = i.look; return o; }
+async function host(uids){
+  if (L) { ask(uids); return; } if (!P || !P.own) return; var me = RRG.user.uid, s = seat(), T = begin(me);
+  try { var m = await TPTogether.make(RRG._db, me, s, { game: "visit" }); if (L !== T) return hushed(m.ref.remove()); T.code = m.code; T.ref = m.ref; TPDoor.mine(m.code); if (uids && uids.length) TPDoor.open(uids, m.code); await sit(T, s, true); }
+  catch(e){ console.warn("visit", e); if (L === T){ finish(); RRG.toast(w("notOpen")); } }
+}
+async function enter(code){
+  if (L || !P || P.own) return; var s = seat(), T = begin(P.owner); T.code = code; T.ref = RRG._db.ref("rooms/" + code);
+  try { var r = (await T.ref.once("value")).val(), n = r && Object.keys(r.players || {}).filter(function(id){ return id !== RRG.user.uid; }).length; if (L !== T) return; if (!r || r.game !== "visit" || r.hostId !== P.owner) throw new Error("gone"); if (n >= MOST){ finish(); RRG.toast(w("full")); return; } await sit(T, s, false); }
+  catch(e){ console.warn("visit", e); if (L === T){ finish(); RRG.toast(w("notOpen")); } }
+}
+function hushed(p){ if (p && p.catch) p.catch(function(){}); return p; }
+function ask(uids){ if (L && L.code) TPDoor.open(uids, L.code); }
+
+function begin(owner){
+  var T = L = { owner: owner, me: RRG.user.uid, seats: {}, ways: {}, says: {}, tags: {}, wait: {}, card: "", G: null, N: null, off: [], at: performance.now() }, el = T.el = document.createElement("div");
+  el.className = "vl"; el.setAttribute("role", "application"); el.innerHTML = '<div class="vl-door" aria-hidden="true"><p>' + esc(w("opened")) + '</p></div><div class="vl-tags" aria-hidden="true"></div><div class="vl-top"></div><p class="vl-line" role="status"></p><div class="vl-dock" role="toolbar"></div><div class="vl-over"></div><div class="vl-flash" aria-hidden="true"></div>';
+  document.body.appendChild(el); document.documentElement.classList.add("vl-on"); inert(true); hands(T); knock = { uid: "", st: "" }; if (window.TPSfx) TPSfx.preload(["doorUp", "clap", "shutter", "walk", "walkOut"]); play("doorUp");
+  try { history.pushState({ vl: 1 }, ""); T.pushed = true; } catch(e){} return T;
+}
+/* the room, measured, and everybody in it */
+async function sit(T, s, own){
+  var home = await stage(T); if (L !== T) return; T.home = home;
+  T.N = TPTogether.join({ ref: T.ref, me: T.me, seat: s, make: own, host: own ? T.me : "", on: {
+    in: function(id, p){ came(T, id, p); }, seat: function(id, p, was){ if (!T.seats[id]) return; T.seats[id] = p; if (T.G && (p.avatarId !== was.avatarId || JSON.stringify(p.look) !== JSON.stringify(was.look))) T.G.dress(id, p); top(); },
+    out: function(id, why){ went(T, id, why); }, way: function(id, m){ T.ways[id] = m; if (T.G) T.G.told(id, m); }, act: function(id, what, at, x){ acted(T, id, what, at, x); },
+    go: function(g){ gone(T, g); }, away: function(id, since){ T.seats[id] && (T.seats[id].gone = since); }, line: function(up){ T.down = !up; line(up ? "" : w("again"), !up); }, end: function(why){ over(T, why); } } });
+  await T.N.ready; if (L !== T) return T.N.leave(); paint();
+}
+async function stage(T){
+  var h = null, t0 = performance.now(); while (L === T && !P.flat() && !(h = P.h3()) && performance.now() - t0 < 12000) await new Promise(function(r){ setTimeout(r, 120); });
+  if (L !== T) return null;
+  if (!h){ var M2 = await import("./together2d.js" + VER); if (L !== T) return null; T.G = M2.company({ el: T.el, picture: P.picture(), clock: RRG.serverNow, said: said(T), face: function(p){ return avatarHTML(p); }, calm: calm() }); T.flat = true; loop2(T); return null; }
+  var got = await Promise.all([import("./walk3d.js" + VER), import("./together3d.js" + VER)]), st = h.stage(); if (L !== T || P.h3() !== h) return null; if (h.rest) h.rest(false); if (P.bare) await P.bare(); st = h.stage(); if (L !== T) return null;
+  st.place(true, true); st.who.root.visible = false; var floor = got[0].survey(st.S, [st.who.root], 1.95, { ramp: st.room.out.ramp, wet: st.room.out.wet }), G = T.G = got[1].company({ S: st.S, C: st.C, R: st.R, floor: floor, lite: st.lite, calm: st.calm, clock: RRG.serverNow, said: said(T), stepped: steps, draw: st.draw, turn: function(){ return st.room.wide ? 1.2 : .52; } });
+  st.C.fov = 34; T.h3 = h; T.st = st; T.t = 0; P.size({ l: 0, t: 0, r: 0, b: 0 });
+  h.act(function(dt, now){ if (L !== T) return false; T.G.step(dt); st.things.update(dt, now); if (!st.calm) st.room.live(now); if (st.car.v) st.car.v.update({ dt: dt, t: now, v: 0, calm: st.calm }); tags(T); return true; });
+  return [st.who.root.position.x, st.who.root.position.z];
+}
+function loop2(T){ var last = performance.now(); (function f(t){ if (L !== T) return; requestAnimationFrame(f); if (document.hidden) return; var dt = Math.min(.05, (t - last) / 1000 || .016); last = t; T.G.step(dt); tags(T); })(last); }
+function said(T){ return function(m){ if (T.N) T.N.way(m); else T.first = m; }; }
+var stepAt = 0; function steps(mine, v, out){ if (performance.now() - stepAt < 90) return; stepAt = performance.now(); if (window.TPSfx) TPSfx.play(out ? "walkOut" : "walk", { soft: !mine }); }
+
+/* somebody sits down: into the room, at the place they said, or in at the door */
+function hid(id){ return !!(RRG.blocked || {})[id]; }
+/* somebody I blocked: out of my own garage, and in a friend's I don't see them; nobody is told why */
+function blocks(){ var T = L; if (!T || !T.N) return; Object.keys(T.seats).forEach(function(id){ if (id === T.me || !hid(id)) return; if (T.owner === T.me) T.N.out(id); else if (id === T.owner) return leave(); if (L === T) went(T, id, "quiet"); }); }
+function came(T, id, p){
+  if (id !== T.me && hid(id)){ if (T.owner === T.me) T.N.out(id); return; }
+  T.seats[id] = p; var me = id === T.me, G = T.G, old = performance.now() - T.at < 4000 || !T.open, z = T.flat ? 3.1 : 3.5, start = T.ways[id] ? null : id === T.owner ? [T.home ? T.home[0] : 0, T.home ? T.home[1] : 2.2, 0] : [2.3, z, -.6]; if (!G) return;
+  G.add(id, { avatarId: p.avatarId, look: p.look, me: me, at: start || [0, 2.2, 0], way: T.ways[id], name: p.name }).then(function(o){
+    if (L !== T || !o) return; if (T.ways[id]) G.told(id, T.ways[id]);
+    if (me){ G.to(o.x, o.z, o.q); if (!T.open){ T.open = true; opened(T); } if (id !== T.owner) setTimeout(function(){ if (L === T && !T.moved){ G.near(T.owner); T.N.act("wave", RRG.serverNow() + 200, T.owner); G.do(T.me, "wave", RRG.serverNow() + 200, { to: T.owner }); } }, 900); }
+    else if (!old){ line(w("came", { name: p.name })); play("join"); }
+    top();
+  }).catch(function(e){ console.warn("visit", e); });
+}
+function went(T, id, why){ var p = T.seats[id]; delete T.seats[id]; delete T.ways[id]; if (T.G) T.G.leave(id); if (T.card === id) card(""); if (p && why !== "quiet") line(w(why === "lost" || p.gone ? "lost" : "left", { name: p.name })); top(); goDraw(); }
+function opened(T){ T.el.classList.add("open"); paint(); var k = "tp_vl_how", n = 0; try { n = +localStorage.getItem(k) || 0; localStorage.setItem(k, n + 1); } catch(e){} if (n < 2) setTimeout(function(){ if (L === T) line(w(matchMedia("(pointer: coarse)").matches ? "how" : "howKeys"), false, 7000); }, 1200); }
+
+/* ── what they do ── */
+function acted(T, id, what, at, x){
+  var G = T.G, p = T.seats[id]; if (!G || !p) return;
+  if (what === "say"){ var s = SAYS[+x]; if (s) speak(id, l(s)); return; }
+  if (what === "ask"){ if (x.indexOf("five:") === 0 && x.slice(5) === T.me){ T.fiveFrom = id; T.fiveAt = at; sheet(); setTimeout(function(){ if (L === T && T.fiveFrom === id && T.fiveAt === at){ T.fiveFrom = ""; sheet(); } }, 9000); } return; }
+  if (what === "five"){ if (T.seats[x]){ if (x === T.me){ T.fiveTo = ""; sheet(); } clap(at); G.do(id, "five", at, { to: x }); G.do(x, "five", at, { to: id }); } return; }
+  if (what === "photo"){ photo(T, at, id, x); return; }
+  if (what === "dance" && x === "off"){ G.stop(id); return; }
+  G.do(id, what, at, { to: x });
+}
+function mineDoes(what, x, late){ var at = RRG.serverNow() + (late || 0), T = L; T.moved = true; T.N.act(what, at, x || ""); acted(T, T.me, what, at, x || ""); }
+function clap(at){ setTimeout(function(){ if (L) play("clap"); }, Math.max(0, at - RRG.serverNow())); }
+function speak(id, words){ var T = L; T.says[id] = { t: words, end: performance.now() + 4200 }; if (id !== T.me) play("chat"); var p = T.G && T.G.do(id, "talk", RRG.serverNow()); }
+function wave(){ mineDoes("wave", nearest() || ""); play("tap"); }
+function nearest(){ var a = L.G.place(L.me), b = "", d = 4; if (a) Object.keys(L.seats).forEach(function(id){ var q = id !== L.me && L.G.place(id), r = q ? Math.hypot(q.x - a.x, q.z - a.z) : 9; if (r < d){ d = r; b = id; } }); return b; }
+function dance(){ if (L.G.doing(L.me) === "dance"){ L.N.act("dance", RRG.serverNow(), "off"); L.G.stop(L.me); } else mineDoes("dance"); dock(); }
+/* a high five: one holds out a hand, the other takes it, and it claps when both stand close enough */
+function five(id){ var T = L; T.fiveTo = id; T.N.act("ask", RRG.serverNow(), "five:" + id); T.G.near(id); card(""); sheet(); setTimeout(function(){ if (L === T && T.fiveTo === id){ T.fiveTo = ""; sheet(); } }, 9500); }
+function fiveYes(){ var T = L, id = T.fiveFrom, go = T.G.beside(id); T.fiveFrom = ""; T.moved = true; sheet(); if (go === false) T.G.near(id); setTimeout(function(){ if (L === T && T.seats[id]) mineDoes("five", id, 800); }, (go === false ? .9 : go) * 1000 + 250); }
+
+/* ── going to a game together ── */
+function pickGame(g){
+  var T = L, others = Object.keys(T.seats).filter(function(id){ return id !== T.me && !T.seats[id].gone; }); over_("");
+  if (!others.length) return away_(g, false);
+  T.go = { by: T.me, game: g, ts: RRG.serverNow(), yes: {} }; T.N.go({ name: T.seats[T.me].name, game: g }); goDraw(); clearTimeout(T.goT); T.goT = setTimeout(function(){ if (L !== T || !T.go || T.go.by !== T.me) return; var Y = T.go.yes || {}; if (Object.keys(Y).some(function(k){ return Y[k]; })) goNow(); else goOff("nobody"); }, 25000);
+}
+function gone(T, g){
+  var was = T.go; T.go = g; if (!g){ if (was && was.by !== T.me && T.said === was.ts) T.said = 0; clearTimeout(T.goT); goDraw(); return; } if (g.by === T.me){ goDraw(); var o = Object.keys(T.seats).filter(function(id){ return id !== T.me && !T.seats[id].gone; }), Y = g.yes || {}; if (o.length && o.every(function(id){ return id in Y; }) && o.some(function(id){ return Y[id]; }) && !T.going) setTimeout(function(){ if (L === T && T.go) goNow(); }, 700); else if (o.length && o.every(function(id){ return Y[id] === false; })) setTimeout(function(){ if (L === T && T.go && T.go.ts === g.ts && !T.going) goOff("later"); }, 1100); return; }
+  if (g.code && T.said === g.ts && /^[A-Z2-9]{6}$/.test(g.code)) return follow(T, g);
+  if (!was || was.ts !== g.ts) play("bell"); goDraw();
+}
+function goOff(why){ var T = L; clearTimeout(T.goT); T.go = null; T.N.go(null); sheet(); if (why) line(w(why)); }
+function goNow(){ var T = L; if (T.going) return; T.going = true; var Y = T.go && T.go.yes || {}, any = Object.keys(Y).some(function(k){ return Y[k]; }); away_(T.go.game, any); }
+/* the activity's own page makes its lobby and lays the code here, for the others to follow (one-lobby.js, bring) */
+function away_(g, together){
+  var T = L, url = RRG.GAME_CARDS[g].url; back(T); if (!together){ if (T.go) hushed(T.N.go(null)); }
+  if (together) try { sessionStorage.setItem("tp_bring", JSON.stringify({ room: T.code, game: g === "where" ? "written" : g, ts: Date.now() })); if (/^(showdown|stamp|impostor)$/.test(g)) sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: g, friendUid: "", together: 1, ts: Date.now() })); } catch(e){}
+  leaving(T, together); setTimeout(function(){ rrgGo(url, true); }, 60);
+}
+function follow(T, g){ if (T.going) return; T.going = true; back(T); leaving(T, false); setTimeout(function(){ var u = RRG.GAME_CARDS[g.game].url; rrgGo(u + "?code=" + g.code, true); }, 60); }
+/* off to a game: the way back leads into this garage again */
+function back(T, re){ try { sessionStorage.setItem("tp_vl_back", JSON.stringify({ own: T.owner === T.me, uid: T.owner, with: Object.keys(T.seats).filter(function(id){ return id !== T.me; }), at: Date.now(), re: !!re })); } catch(e){} Object.keys(T.seats).forEach(function(id){ if (id !== T.me) TPDoor.known(id, true); }); }
+function leaving(T, stay){ if (!stay) T.N.leave(T.owner === T.me && !(T.go && T.go.by !== T.me)); document.documentElement.classList.add("vl-busy"); }
+
+/* ── the photo: everybody lines up, three, two, one ── */
+function photo(T, at, by, x){
+  var G = T.G, ids = Object.keys(T.seats).filter(function(id){ return !T.seats[id].gone; }).sort(function(a, b){ return T.seats[a].joinedAt - T.seats[b].joinedAt || (a < b ? -1 : 1); }), c = String(x).split(",").map(function(q){ return +q / 100; }); if (!isFinite(c[0]) || !isFinite(c[1])) return;
+  ids = ids.slice(Math.ceil(ids.length / 2)).reverse().concat(ids.slice(0, Math.ceil(ids.length / 2))); T.snap = at; card(""); over_(""); G.line(ids, c, at); T.el.classList.add("snap");
+  [3, 2, 1].forEach(function(n){ setTimeout(function(){ if (L === T && T.snap === at){ count(n); play("tick"); } }, Math.max(0, at - RRG.serverNow() - n * 900)); });
+  setTimeout(function(){ var tries = 0; (function now(){ if (L !== T || T.snap !== at) return; if (G.awake && !G.awake() && ++tries < 24) return void setTimeout(now, 25);      // nobody with half shut eyes
+    count(0); var pic = G.snap ? G.snap(ids) : null; T.el.classList.add("flash"); play("shutter"); setTimeout(function(){ T.el.classList.remove("flash", "snap"); G.shot(null); }, 900); if (pic) setTimeout(function(){ if (L === T) framed(T, pic); }, 700); })(); }, Math.max(0, at - RRG.serverNow()));
+}
+function count(n){ var e = $(".vl-count", L.el); if (e) e.remove(); if (n){ e = document.createElement("div"); e.className = "vl-count"; e.textContent = n; L.el.appendChild(e); } }
+/* a white frame, whose garage, the day. Made on this device, sent nowhere */
+function framed(T, pic){
+  var c = document.createElement("canvas"), W0 = 1200, r = Math.min(1.12, Math.max(.62, pic.height / pic.width)), h = Math.round(W0 * r), M = 44, B = 150, x = c.getContext("2d"); c.width = W0 + M * 2; c.height = h + M + B;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); var k = Math.max(W0 / pic.width, h / pic.height), sw = W0 / k, sh = h / k; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) * .46, sw, sh, M, M, W0, h);
+  x.fillStyle = "#101418"; x.font = "600 44px Lexend, 'Noto Sans KR', sans-serif"; x.textBaseline = "middle"; var o = T.seats[T.owner], y = M + h + B / 2 + 4; x.fillText(T.owner === T.me ? w("photoAt", { name: T.seats[T.me].name }) : w("photoAt", { name: o ? o.name : "" }), M + 4, y); x.fillStyle = "#5B6B7B"; x.font = "400 34px Lexend, 'Noto Sans KR', sans-serif"; x.textAlign = "right"; x.fillText("13 Pages · " + new Date(RRG.serverNow()).toLocaleDateString(ko() ? "ko" : "en", { year: "numeric", month: "short", day: "numeric" }), c.width - M - 4, y);
+  c.toBlob(function(b){ if (L !== T || !b) return; T.photo = b; T.photoUrl && URL.revokeObjectURL(T.photoUrl); T.photoUrl = URL.createObjectURL(b); over_("photo"); }, "image/jpeg", .92);
+}
+function save(share){
+  var T = L, name = "13 Pages " + new Date().toISOString().slice(0, 10) + ".jpg", f = new File([T.photo], name, { type: "image/jpeg" }); if (share && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f] }).catch(function(){}); return; }
+  var a = document.createElement("a"); a.href = T.photoUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ── the end ── */
+function over(T, why){ if (L !== T || T.going) return; var o = T.seats[T.owner] || { name: P.info() ? P.info().name : "" }, mine = T.owner === T.me; finish(); if (why === "closed" && mine) return; RRG.toast(w({ closed: "endClosed", lost: "endLost", put: "endPut", tab: "endTab" }[why] || "endPut", { name: o.name })); }
+function leave(){ var T = L; if (!T) return; if (T.N) T.N.leave(); else if (T.ref && T.owner === T.me) hushed(T.ref.remove()); play("leave"); finish(); }
+function finish(){
+  var T = L; if (!T) return; L = null; if (T.owner === T.me) TPDoor.mine(""); clearTimeout(T.goT); T.off.forEach(function(f){ f(); }); if (T.G) T.G.end(); if (T.h3 && P.h3() === T.h3){ T.h3.act(null); T.st.who.root.visible = true; T.st.C.fov = 30; T.st.place(true); T.h3.react("hello"); } else if (T.st) T.st.who.root.visible = true;
+  document.documentElement.classList.remove("vl-on", "vl-busy"); inert(false); T.el.classList.remove("open"); T.el.classList.add("bye"); setTimeout(function(){ T.el.remove(); }, 420); if (T.photoUrl) URL.revokeObjectURL(T.photoUrl); if (T.pushed){ T.pushed = false; history.back(); } P.size(); P.back(); TPDoor.paint(); RRG.inviteBannerSync();
+}
+/* what lies under it can't be reached with the Tab key either */
+function inert(yes){ [".hs-side", ".hs-over", "#topbar", "#sidebar"].forEach(function(s){ var e = $(s); if (e) e.inert = yes; }); }
+
+/* ── over the room ── */
+function top(){
+  if (!L) return; var T = L, mine = T.owner === T.me, n = Object.keys(T.seats).length, o = T.seats[T.owner] || P.info() || {}, h = btn("leave", "signout", w(mine ? "shut" : "leave"), "vl-pill vl-out") + '<p class="vl-pill vl-who"><span>' + esc(mine ? w("mine") : w("garage", { name: o.name || "" })) + '</span><b aria-label="' + esc(w("here", { n: n })) + '">' + RRG.ic(n > 1 ? "users" : "user") + n + "</b></p>" + (mine && n < MOST ? btn("invite", "userplus", w("invite"), "vl-pill vl-add") : "");
+  var e = $(".vl-top", T.el); if (e._h !== h){ e._h = h; e.innerHTML = h; }
+}
+function dock(){ if (!L) return; var on = L.G && L.G.doing(L.me) === "dance", h = btn("wave", "hand", w("wave")) + btn("dance", on ? "stop" : "music", w(on ? "stop" : "dance"), on ? "on" : "") + btn("say", "chat", w("say")) + btn("photo", "picture", w("photo")) + btn("play", "gamepad", w("play"), "vl-play"), e = $(".vl-dock", L.el); if (e._h !== h){ e._h = h; e.innerHTML = h; } }
+function line(words, stay, ms){ if (!L) return; var e = $(".vl-line", L.el); clearTimeout(L.lineT); if (!words && L.down) return; e.textContent = words; e.classList.toggle("on", !!words); if (words && !stay) L.lineT = setTimeout(function(){ e.classList.remove("on"); }, ms || 3200); }
+function paint(){ top(); dock(); goDraw(); if (L && L.open_) over_(L.open_); }
+/* names over their heads, what they say above, in front of whoever stands behind */
+function tags(T){
+  var box = $(".vl-tags", T.el), w0 = T.el.clientWidth, h0 = T.el.clientHeight, seen = {}, now = performance.now();
+  T.G.heads(w0, h0).forEach(function(q, i){
+    var p = T.seats[q.id], t = T.tags[q.id]; if (!p) return; seen[q.id] = 1; if (!t){ t = T.tags[q.id] = document.createElement("div"); t.className = "vl-tag"; t.innerHTML = '<div class="vl-says" hidden></div><div class="vl-name"></div>'; box.appendChild(t); }
+    var me = q.id === T.me, h = (q.id === T.owner ? RRG.ic("home") : "") + "<span>" + esc(me ? w("you") : p.name) + "</span>" + (p.gone ? RRG.ic("hourglass") : ""), nm = t.lastChild, s = T.says[q.id], b = t.firstChild; if (nm._h !== h){ nm._h = h; nm.innerHTML = h; nm.classList.toggle("me", me); }
+    t.classList.toggle("away", !!p.gone); if (s && s.end < now){ delete T.says[q.id]; s = null; } if (s ? b.textContent !== s.t || b.hidden : !b.hidden){ b.hidden = !s; if (s) b.textContent = s.t; t.wide = 0; }
+    var half = (t.wide = t.wide || t.offsetWidth) / 2 + 6, x = Math.max(half, Math.min(w0 - half, q.x)), y = Math.max(64 + t.offsetHeight, q.y); t.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)"; b.style.setProperty("--tip", (q.x - x).toFixed(0) + "px"); t.style.zIndex = i + 1; t.hidden = q.away;
+  });
+  Object.keys(T.tags).forEach(function(id){ if (!seen[id]){ T.tags[id].remove(); delete T.tags[id]; } });
+  if (T.dancing !== (T.G.doing(T.me) === "dance")){ T.dancing = !T.dancing; dock(); }
+}
+/* a friend touched */
+function card(id){ var T = L; if (!T) return; T.card = id && id !== T.me && T.seats[id] ? id : ""; over_(T.card ? "card" : ""); }
+/* one thing at a time lies over the room: a card, the things to say, the covers, the photo, whom to invite */
+function over_(what){
+  var T = L; if (!T) return; T.open_ = what; var e = $(".vl-over", T.el), h = "", x = btn("shut", "x", "", "vl-shut").replace("<button", '<button aria-label="' + esc(w("close")) + '"');
+  if (what === "card"){ var p = T.seats[T.card], own = T.seats[T.owner] || {}; if (!p) return over_("");
+    h = '<div class="vl-card" role="dialog" aria-label="' + esc(p.name) + '">' + x + '<div class="vl-head">' + face(p) + "<div><h2>" + esc(p.name) + "</h2><p>" + esc(p.id === T.owner ? w("isHome") : T.owner === T.me ? w("isMine") : w("isGuest", { name: own.name || "" })) + '</p></div></div><div class="vl-two">' + btn("five", "hand", w("five")) + btn("say", "chat", w("hello")) + "</div>" + btn("play", "gamepad", w("playWith"), "primary wide") + (T.owner === T.me ? btn("out", "", w("out"), "vl-quiet") : "") + "</div>"; }
+  if (what === "say") h = '<div class="vl-card vl-lines" role="dialog" aria-label="' + esc(w("say")) + '">' + x + "<h2>" + esc(w("say")) + '</h2><div class="vl-words">' + SAYS.map(function(s, i){ return '<button type="button" data-vl="line" data-i="' + i + '">' + esc(l(s)) + "</button>"; }).join("") + "</div></div>";
+  if (what === "play"){ var n = Object.keys(T.seats).length; h = '<div class="vl-veil" data-vl="shut"></div><div class="vl-pick" role="dialog" aria-label="' + esc(w("pick")) + '">' + x + "<h2>" + esc(w("pick")) + "</h2><p>" + esc(w(n > 1 ? "pickP" : "pickAlone")) + '</p><div class="vl-games">' + GAMES.map(function(g){ return '<button type="button" data-vl="game" data-g="' + g + '"><img src="' + RRG.gameCover(RRG.GAME_CARDS[g]) + '" alt="" width="640" height="360"><span>' + esc(gameName(g)) + "</span></button>"; }).join("") + "</div></div>"; }
+  if (what === "photo") h = '<div class="vl-veil" data-vl="shut"></div><div class="vl-pick vl-photo" role="dialog" aria-label="' + esc(w("photoOf")) + '">' + x + "<h2>" + esc(w("photoOf")) + '</h2><img src="' + T.photoUrl + '" alt=""><div class="vl-two">' + btn("again", "repeat", w("again2")) + (navigator.canShare && T.photo && navigator.canShare({ files: [new File([T.photo], "a.jpg", { type: "image/jpeg" })] }) ? btn("share", "share", w("share")) : "") + btn("save", "download", w("save"), "primary") + "</div></div>";
+  if (what === "invite"){ var F = RRG.friendInfo || {}, L0 = Object.keys(RRG.friends || {}).filter(function(u){ return F[u] && !T.seats[u] && TPDoor.can(u) !== "away"; }); h = '<div class="vl-card" role="dialog" aria-label="' + esc(w("asks")) + '">' + x + '<h2 class="vl-h">' + esc(w("asks")) + "</h2>" + (L0.length ? '<div class="vl-list">' + L0.map(function(u){ return '<div class="vl-one">' + face(F[u]) + "<b>" + esc(F[u].name) + "</b>" + (T.wait[u] ? "<i>" + RRG.ic("check") + esc(w("sent")) + "</i>" : '<button type="button" data-vl="ask" data-u="' + esc(u) + '">' + esc(w("inviteOne")) + "</button>") + "</div>"; }).join("") + "</div>" : '<p class="vl-none">' + esc(w("none")) + "</p>") + "</div>"; }
+  if (e._h === h) return; e._h = h; e.innerHTML = h; e.classList.toggle("on", !!h); T.el.classList.toggle("over", !!h);
+}
+/* what is asked of me, or what I wait for, above the row: a high five, a game */
+function goDraw(){ sheet(); }
+function sheet(){
+  var T = L; if (!T) return; var e = $(".vl-ask", T.el), g = T.go, h = "", me = T.me;
+  if (g && g.by !== me && T.seats[g.by]){ var n = Object.keys(T.seats).length, p = T.seats[g.by];
+    if (T.said === g.ts) h = '<div class="vl-head"><span class="vl-spin" aria-hidden="true"></span><div><h2>' + esc(w("opening", { name: p.name })) + "</h2><p>" + esc(gameName(g.game)) + '</p></div></div><div class="vl-two">' + btn("goNo", "", w("cancel")) + "</div>";
+    else if (T.said !== -g.ts) h = '<img class="vl-cover" src="' + RRG.gameCover(RRG.GAME_CARDS[g.game]) + '" alt=""><div class="vl-head">' + face(p) + "<div><h2>" + esc(w("ask", { game: gameName(g.game).replace(/\?$/, ""), name: p.name })) + "</h2><p>" + esc(w(n > 2 ? "askN" : "askP")) + '</p></div></div><div class="vl-two">' + btn("goNo", "", w("no")) + btn("goYes", "", w("go"), "primary") + "</div>"; }
+  else if (g && g.by === me){ var Y = g.yes || {}, o = Object.keys(T.seats).filter(function(id){ return id !== me; }); h = '<div class="vl-head"><span class="vl-spin" aria-hidden="true"></span><div><h2>' + esc(w("asked")) + "</h2><p>" + esc(w("askedP", { game: gameName(g.game) })) + '</p></div></div><div class="vl-faces">' + o.map(function(id){ var y = Y[id]; return '<span class="' + (y === true ? "yes" : y === false ? "no" : "") + '">' + face(T.seats[id]) + (y === undefined ? "" : RRG.ic(y ? "check" : "x")) + "</span>"; }).join("") + '</div><div class="vl-two">' + btn("goOff", "", w("cancel")) + btn("goNow", "", w("start"), "primary") + "</div>"; }
+  else if (T.fiveFrom && T.seats[T.fiveFrom]) h = '<div class="vl-head">' + face(T.seats[T.fiveFrom]) + "<div><h2>" + esc(w("fiveAsk", { name: T.seats[T.fiveFrom].name })) + '</h2></div></div><div class="vl-two">' + btn("fiveNo", "", w("no")) + btn("fiveYes", "hand", w("fiveGo"), "primary") + "</div>";
+  else if (T.fiveTo && T.seats[T.fiveTo]) h = '<div class="vl-head"><span class="vl-spin" aria-hidden="true"></span><div><h2>' + esc(w("fiveSent", { name: T.seats[T.fiveTo].name })) + "</h2></div></div>";
+  if (!h){ if (e) e.remove(); return; } if (!e){ e = document.createElement("div"); e.className = "vl-ask in"; e.setAttribute("role", "alertdialog"); T.el.appendChild(e); requestAnimationFrame(function(){ e.classList.add("on"); }); } if (e._h !== h){ e._h = h; e.innerHTML = h; }
+}
+
+/* ── hands: a tap walks or touches somebody, a drag turns the view, two fingers come closer; keys walk ── */
+function hands(T){
+  var el = T.el, F = new Map(), was = 0, down = null, keys = {}, WAY = { KeyW: "u", KeyS: "d", KeyA: "l", KeyD: "r", ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
+  function on(at, n, f, o){ at.addEventListener(n, f, o); T.off.push(function(){ at.removeEventListener(n, f, o); }); }
+  function bare(e){ return e.target === el || e.target.classList.contains("vl-tags"); }
+  function push(){ if (T.G) T.G.push((keys.r ? 1 : 0) - (keys.l ? 1 : 0), (keys.u ? 1 : 0) - (keys.d ? 1 : 0), !!keys.shift); if (keys.u || keys.d || keys.l || keys.r) T.moved = true; }
+  function hit(e){ var b = el.getBoundingClientRect(); return T.G.tapAt((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); }
+  on(el, "pointerdown", function(e){ if (!bare(e) || !T.G) return; F.set(e.pointerId, [e.clientX, e.clientY]); try { el.setPointerCapture(e.pointerId); } catch(x){} down = F.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; if (F.size === 2) was = gap(); });
+  function gap(){ var a = [].concat(Array.from(F.values())); return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
+  on(el, "pointermove", function(e){ if (!T.G) return; var p = F.get(e.pointerId); if (!p){ if (e.pointerType === "mouse" && bare(e)){ var h = hit(e); el.style.cursor = h && h.id && h.id !== T.me ? "pointer" : ""; } return; } var dx = e.clientX - p[0], dy = e.clientY - p[1]; F.set(e.pointerId, [e.clientX, e.clientY]); if (F.size === 2){ var g = gap(); T.G.zoom(was / Math.max(1, g)); was = g; return; } if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.drag = true; if (down && down.drag) T.G.turn(-dx * .006, dy * .004); });
+  function up(e){ if (!F.delete(e.pointerId) || !down) return; var d = down; down = null; if (e.type !== "pointerup" || d.drag || performance.now() - d.t > 700 || !T.G || !T.N) return; if (T.open_){ over_(""); return; } var h = hit(e); if (!h) return; T.moved = true; if (h.id && h.id !== T.me){ card(h.id); play("tap"); } else if (h.id) wave(); else if (T.G.to(h.x, h.z) !== false) ring(e.clientX, e.clientY); }
+  on(el, "pointerup", up); on(el, "pointercancel", up); on(el, "wheel", function(e){ if (T.G && bare(e)){ e.preventDefault(); T.G.zoom(Math.exp(e.deltaY * .0012)); } }, { passive: false }); on(el, "contextmenu", function(e){ e.preventDefault(); });
+  function ring(x, y){ var r = document.createElement("i"), b = el.getBoundingClientRect(); r.className = "vl-ring"; r.style.left = x - b.left + "px"; r.style.top = y - b.top + "px"; el.appendChild(r); setTimeout(function(){ r.remove(); }, 600); }
+  on(document, "keydown", function(e){ if (L !== T || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.key === "Escape"){ if (T.open_) over_(""); e.stopPropagation(); return; } var k = WAY[e.code]; if (e.key === "Shift") keys.shift = 1; if (k && !T.open_){ keys[k] = 1; e.preventDefault(); } push(); }, true);
+  on(document, "keyup", function(e){ if (e.key === "Shift") keys.shift = 0; var k = WAY[e.code]; if (k) keys[k] = 0; push(); }, true); on(window, "blur", function(){ keys = {}; push(); });
+  on(window, "popstate", function(){ if (L === T){ T.pushed = false; leave(); } }); on(window, "resize", function(){ P.size({ l: 0, t: 0, r: 0, b: 0 }); });
+  on(window, "pagehide", function(){ if (L === T && !T.going && T.N){ back(T, true); T.N.leave(); } });      // closed or left: the others see it at once, not after the line has been missed
+  on(window, "pageshow", function(e){ if (e.persisted && L === T) location.reload(); });
+  on(document, "visibilitychange", function(){ if (document.hidden){ keys = {}; push(); } });
+  on(el, "click", function(e){
+    var b = e.target.closest && e.target.closest("[data-vl]"), a = b && b.getAttribute("data-vl"); if (!b || L !== T) return;
+    if (a === "leave") return leave(); if (a === "shut") return over_(""); if (!T.N) return;
+    if (a === "wave"){ over_(""); wave(); } if (a === "dance"){ over_(""); dance(); } if (a === "say") over_(T.open_ === "say" ? "" : "say"); if (a === "line"){ over_(""); mineDoes("say", b.getAttribute("data-i")); } if (a === "photo" || a === "again"){ over_(""); var q = T.G.place(T.me); if (q && !(T.snap > RRG.serverNow())) mineDoes("photo", Math.round(q.x * 100) + "," + Math.round(q.z * 100), 4200); }
+    if (a === "play") over_(T.open_ === "play" ? "" : "play"); if (a === "game") pickGame(b.getAttribute("data-g")); if (a === "five") five(T.card); if (a === "out"){ var id = T.card; over_(""); T.N.out(id); } if (a === "invite") over_(T.open_ === "invite" ? "" : "invite"); if (a === "ask"){ var u = b.getAttribute("data-u"); T.wait[u] = 1; ask([u]); over_("invite"); play("confirm"); }
+    if (a === "fiveYes") fiveYes(); if (a === "fiveNo"){ T.fiveFrom = ""; sheet(); } if (a === "goYes"){ T.said = T.go.ts; T.N.yes(); sheet(); play("confirm"); clearTimeout(T.goT); T.goT = setTimeout(function(){ if (L === T && T.said && !T.going){ T.said = 0; T.go = null; sheet(); line(w("wasOff")); } }, 70000); } if (a === "goNo"){ if (T.go) T.said = -T.go.ts; T.N.no(); clearTimeout(T.goT); sheet(); }
+    if (a === "goOff") goOff(); if (a === "goNow") goNow(); if (a === "save") save(false); if (a === "share") save(true);
+  });
+}
+
+/* ── a friend's panel, before one is inside ── */
+function panel(uid, name){
+  if (!P || !TPDoor.ON || L) return null; var c = TPDoor.can(uid);
+  if (knock.uid === uid && knock.st === "on") return { h: '<div class="vs-door is-on"><i class="vs-hand">' + RRG.ic("hand") + "</i><div><b>" + esc(w("knocking", { name: name })) + "</b><span>" + esc(w("knockingP")) + "</span></div></div>", b: '<button type="button" data-vs="unknock">' + esc(w("enough")) + "</button>", only: true };
+  if (knock.uid === uid && knock.st === "nobody") return { h: '<div class="vs-door"><div><b>' + esc(w("nobody")) + "</b><span>" + esc(w("nobodyP", { name: name })) + "</span></div></div>", b: "" };
+  if (c === "playing") return { h: '<div class="vs-door"><div><b>' + esc(w("playing", { name: name })) + "</b></div></div>", b: "" };
+  if (c === "knock") return { h: '<div class="vs-door is-in"><div><b>' + esc(w("isIn", { name: name })) + "</b><span>" + esc(w("knockP")) + "</span></div></div>", b: '<button type="button" class="primary" data-vs="knock">' + esc(w("knock")) + "</button>", first: true };
+  return null;
+}
+function knockNow(uid, again){
+  if (L || !P || P.own) return; knock = { uid: uid, st: "on" }; play("knock"); var t = setInterval(function(){ if (knock.uid === uid && knock.st === "on" && !document.hidden) play("knock"); else clearInterval(t); }, 6000);
+  stopKnock = TPDoor.knock(uid, function(what, code){ if (what === "in"){ knock = { uid: "", st: "" }; enter(code); } else { knock = { uid: uid, st: "nobody" }; } P.paint(); }); P.paint();
+}
+function unknock(){ if (stopKnock) stopKnock(); stopKnock = null; knock = { uid: "", st: "" }; P.paint(); }
+
+/* ── the page is ready ── */
+function page(o){
+  P = o; if (!TPDoor.ON) return; RRG.onChange(blocks);
+  TPDoor.page(function(what, n, pressed){ if (what === "let" && P.own){ if (L){ if (!pressed && !TPDoor.known(n.fromUid)) return false; if (Object.keys(L.seats).length >= MOST){ line(w("full")); return true; } ask([n.fromUid]); return true; } if (pressed || TPDoor.known(n.fromUid)){ host([n.fromUid]); return true; } return false; }
+    if (what === "come" && !P.own && n.fromUid === P.owner && !L && knock.uid !== n.fromUid && TPDoor.known(n.fromUid)){ enter(n.code); return true; } return false; });
+  var m = TPDoor.meant(), b = null; try { b = JSON.parse(sessionStorage.getItem("tp_vl_back") || "null"); sessionStorage.removeItem("tp_vl_back"); if (b && b.re && (performance.getEntriesByType("navigation")[0] || {}).type !== "reload") b = null; } catch(e){}      // re: the page was closed in the middle; only a refresh takes it up again
+  if (m && m.let && P.own) host(m.let); else if (m && m.code && !P.own && m.of === P.owner) enter(m.code);
+  else if (b && b.re && P.own && b.with.length && Date.now() - b.at < 60000) host(b.with);      // I refreshed my page: open again, and whoever was with me comes in again by themselves
+  else if (b && Date.now() - b.at < 3 * 3600e3 && !P.own && b.uid === P.owner && TPDoor.can(P.owner) === "knock") knockNow(P.owner);      // back from the game: in again, as soon as they are at home
+}
+document.addEventListener("tp-lang-change", function(){ if (L) paint(); });
+root.TPVisitLive = { page: page, host: host, enter: enter, leave: leave, on: function(){ return !!L; }, panel: panel, knock: knockNow, unknock: unknock, state: function(){ return L; }, SAYS: SAYS };
+})(window);

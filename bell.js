@@ -210,7 +210,7 @@
   // ── Not now ──
   function quiet(){
     var b = document.body;
-    if (!b || b.classList.contains("in-round")) return true;
+    if (!b || b.classList.contains("in-round") || document.documentElement.classList.contains("vl-on")) return true;      // vl-on: together in a garage (visit-live.js)
     try { if (root.Podium3D && root.Podium3D.active && root.Podium3D.active()) return true; } catch(e){}
     var go = document.getElementById("rdBtn"); if (go && !go.hidden && b.classList.contains("rdbar-on")) return false;   // the results stand until everyone is Ready: time to look
     if (root.__tpPrizeWait) try { return !!root.__tpPrizeWait(); } catch(e){ return true; }   // a game's own word; in Impostor its results stand while the room still says "playing"
@@ -557,7 +557,7 @@
     if (st || document.getElementById("impStage") || typeof impState !== "undefined") setInterval(function(){ if (btn && quiet() !== wasQuiet) paint(); }, 400);
     var day = today(), n = 0;
     setInterval(function(){ if (document.hidden) return; here(); look(); if (today() !== day){ day = today(); paint(); } if (++n % 4 === 0 && !quiet()) ask(DAY); }, 1500);
-    if (root.TPSfx && TPSfx.preload) TPSfx.preload(["bell", "bellOff"]);      // v2.410.0: at once, twelve kilobytes: a press may come any moment (it was after four seconds)
+    if (root.TPSfx && TPSfx.preload) TPSfx.preload(root.TPDoor && root.TPDoor.ON ? ["bell", "bellOff", "knock"] : ["bell", "bellOff"]);      // v2.410.0: at once, twelve kilobytes: a press may come any moment (it was after four seconds)
     setTimeout(paint, 4100);
   }
   document.addEventListener("tp-lang-change", function(){ kept = {}; sync(); });

@@ -94,18 +94,24 @@ export function stride(w, calm, landed) {
   return G;
 }
 const _a = new THREE.Quaternion(), _b = new THREE.Quaternion(), _c = new THREE.Quaternion(), _e = new THREE.Euler(), _x = new THREE.Vector3(1, 0, 0);
+/* the ways over a floor that was measured (survey): the nearest free spot, whether a straight step passes, and the shortest way round what stands
+   there, as straight as it can be. For whoever walks through their own eyes, and for friends in one place (together3d.js) */
+export const ways = M => {
+  const near = (tx, tz) => { if (M.clear(tx, tz)) return [tx, tz]; for (let r = CELL; r < 4; r += CELL) for (let i = 0, n = Math.ceil(r * 40); i < n; i++) { const a = i / n * Math.PI * 2, p = tx + Math.cos(a) * r, s = tz + Math.sin(a) * r; if (M.clear(p, s)) return [p, s]; } return null; };
+  const taken = (R, p, s) => { for (const c of R) if (Math.hypot(p - c[0], s - c[1]) < c[2]) return true; return false; };      // round: [[x, z, r], …], whoever stands there
+  const passes = (x0, z0, x1, z1, round) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (CELL * .12)); let h = M.y(x0, z0); for (let i = 1; i <= n; i++) { const p = x0 + (x1 - x0) * i / n, s = z0 + (z1 - z0) * i / n; if (!M.clear(p, s) || round && taken(round, p, s)) return false; const g = M.y(p, s); if (Math.abs(g - h) > STEP) return false; h = g; } return true; };
+  const route = (x, z, tx, tz, round) => { const from = cell(x, z), dist = new Float32Array(NX * NZ).fill(1e9), back = new Int32Array(NX * NZ).fill(-1), L = [from]; dist[from] = 0; let best = from, far = 1e9;
+    for (let h = 0; h < L.length; h++) { const g = L[h], i = g % NX, k = (g - i) / NX, d = Math.hypot(X0 + (i + .5) * CELL - tx, Z0 + (k + .5) * CELL - tz); if (d < far) { far = d; best = g; }
+      for (const [p, s] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + p, b = k + s, n = b * NX + a; if (a < 0 || b < 0 || a >= NX || b >= NZ || M.shut[n] || Math.abs(M.floor[n] - M.floor[g]) > STEP || p && s && (M.shut[k * NX + a] || M.shut[b * NX + i]) || round && taken(round, X0 + (a + .5) * CELL, Z0 + (b + .5) * CELL)) continue; const w = dist[g] + (p && s ? 1.414 : 1); if (w < dist[n] - 1e-4) { dist[n] = w; back[n] = g; L.push(n); } } }
+    const P = []; for (let g = best; g >= 0 && g !== from; g = back[g]) P.push([X0 + (g % NX + .5) * CELL, Z0 + (Math.floor(g / NX) + .5) * CELL]); P.reverse(); const out = []; let at = [x, z], i = 0; while (i < P.length) { let j = P.length - 1; while (j > i && !passes(...at, ...P[j], round)) j -= Math.max(1, (j - i) >> 3); at = P[j]; out.push(at); i = j + 1; } return out; };
+  return { near, passes, route };
+};
 /* the middle of the face as each of them stands (measured), Lumi a little lower and Roo a little higher: a small one and a tall one see another room */
-const EYES = { finn: 1.43, wommy: 1.41, lumi: 1.12, sunny: 1.10, koda: 1.41, paddy: 1.50, kiki: 1.40, maggie: 1.60, roo: 1.70, wally: 1.35 };
+export const EYES = { finn: 1.43, wommy: 1.41, lumi: 1.12, sunny: 1.10, koda: 1.41, paddy: 1.50, kiki: 1.40, maggie: 1.60, roo: 1.70, wally: 1.35 };
 export function walker(H) {
   let tilt = 0, M = null, on = false, mix = 0, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0, x = 0, z = 0, y = 0, tall = 1.3, vx = 0, vz = 0, side = 0, ahead = 0, veer = 0, way = null, gone = 0, hid = [], stood = null, face = 0, body = null, fast = false, hurry = 0, eye = null; const e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
   let pic = null, sun = null; const WIDTH = 1.75, outside = () => z > 3.2 || M.y(x, z) < -.12;
-  const near = (tx, tz) => { if (M.clear(tx, tz)) return [tx, tz]; for (let r = CELL; r < 4; r += CELL) for (let i = 0, n = Math.ceil(r * 40); i < n; i++) { const a = i / n * Math.PI * 2, p = tx + Math.cos(a) * r, s = tz + Math.sin(a) * r; if (M.clear(p, s)) return [p, s]; } return null; };
-  const passes = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (CELL * .12)); let h = M.y(x0, z0); for (let i = 1; i <= n; i++) { const p = x0 + (x1 - x0) * i / n, s = z0 + (z1 - z0) * i / n; if (!M.clear(p, s)) return false; const g = M.y(p, s); if (Math.abs(g - h) > STEP) return false; h = g; } return true; };
-  /* the shortest way round what stands there, as straight as it can be */
-  const route = (tx, tz) => { const from = cell(x, z), dist = new Float32Array(NX * NZ).fill(1e9), back = new Int32Array(NX * NZ).fill(-1), L = [from]; dist[from] = 0; let best = from, far = 1e9;
-    for (let h = 0; h < L.length; h++) { const g = L[h], i = g % NX, k = (g - i) / NX, d = Math.hypot(X0 + (i + .5) * CELL - tx, Z0 + (k + .5) * CELL - tz); if (d < far) { far = d; best = g; }
-      for (const [p, s] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + p, b = k + s, n = b * NX + a; if (a < 0 || b < 0 || a >= NX || b >= NZ || M.shut[n] || Math.abs(M.floor[n] - M.floor[g]) > STEP || p && s && (M.shut[k * NX + a] || M.shut[b * NX + i])) continue; const w = dist[g] + (p && s ? 1.414 : 1); if (w < dist[n] - 1e-4) { dist[n] = w; back[n] = g; L.push(n); } } }
-    const P = []; for (let g = best; g >= 0 && g !== from; g = back[g]) P.push([X0 + (g % NX + .5) * CELL, Z0 + (Math.floor(g / NX) + .5) * CELL]); P.reverse(); const out = []; let at = [x, z], i = 0; while (i < P.length) { let j = P.length - 1; while (j > i && !passes(...at, ...P[j])) j -= Math.max(1, (j - i) >> 3); at = P[j]; out.push(at); i = j + 1; } return out; };
+  const near = (a, b) => ways(M).near(a, b), passes = (...p) => ways(M).passes(...p), route = (a, b) => ways(M).route(x, z, a, b);
   const F = {
     get mix() { return mix; }, get inside() { return on; }, get body() { return body; }, get face() { return face; }, get speed() { return Math.hypot(vx, vz); }, get at() { return { x, z, y, yaw, pitch, tall, walking: !!way || Math.hypot(vx, vz) > .02, face, gone }; }, get map() { return M; },
     on(yes) { if (on === !!yes) return; on = !!yes; side = ahead = veer = vx = vz = 0; tilt = 0; fast = false; way = null; if (!on) { back(); mix = 0; seen(); OWN.oOn.value = 0; return; }

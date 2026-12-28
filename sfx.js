@@ -218,6 +218,11 @@
     bell:     [120, null],
     bellOff:  [120, null],
     walk:     [200, function(t, j){ noise(t, 0.08, { kind: "lowpass", freq: 420 * j, gain: 0.05, q: 0.7 }); }],
+    /* friends together in a garage (v2.692.0): recordings only, ready before they are needed */
+    knock:    [600, null],
+    doorUp:   [900, null],
+    clap:     [140, null],
+    shutter:  [300, null],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
@@ -413,7 +418,12 @@
     bellOff:    [["k-bell-out"], 1],
     /* one's own steps through the garage, in the house and outside it (v2.560.0) */
     walk:       [["k-walk-1", "k-walk-2", "k-walk-3"], 1],
-    walkOut:    [["k-out-1", "k-out-2", "k-out-3"], 1]
+    walkOut:    [["k-out-1", "k-out-2", "k-out-3"], 1],
+    /* friends together in a garage: a knock, the door, a high five, the photo (v2.692.0) */
+    knock:      [["k-knock-1", "k-knock-2"], 1],
+    doorUp:     [["k-door-up"], 0.8],
+    clap:       [["k-five-1", "k-five-2"], 0.9],
+    shutter:    [["k-shutter"], 0.9]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.

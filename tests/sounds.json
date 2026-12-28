@@ -141,6 +141,11 @@
 "k-boom.mp3":"1183a176d9",
 "k-card-in.mp3":"d673c74956",
 "k-card-turn.mp3":"adad8bedb6",
+"k-door-up.mp3":"0199bd4a6c",
+"k-five-1.mp3":"a4f77ee7cb",
+"k-five-2.mp3":"2e3dac85c1",
+"k-knock-1.mp3":"25620d511a",
+"k-knock-2.mp3":"f50d937a71",
 "k-lib-creak.mp3":"4514923eaf",
 "k-lib-page.mp3":"235a01fde7",
 "k-lib-thud.mp3":"35088aad7e",
@@ -157,6 +162,7 @@
 "k-page-3.mp3":"2a921b662d",
 "k-ready.mp3":"4938edb567",
 "k-seal.mp3":"012bd016ca",
+"k-shutter.mp3":"fe5048bf6a",
 "k-slam.mp3":"fb748a55fa",
 "k-stamp-1.mp3":"ccabc23299",
 "k-stamp-2.mp3":"4114771927",
@@ -338,4 +344,6 @@
 "st-press.mp3":"fc76454c0e",
 "st2-calm.mp3":"bede670bab",
 "st2-play.mp3":"c43d6ee491",
-"stretch.mp3":"d92ab17777"}}
+"stretch.mp3":"d92ab17777",
+"wh-calm.mp3":"5c73a98c9b",
+"wh-play.mp3":"8a375b5f8a"}}

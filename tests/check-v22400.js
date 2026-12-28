@@ -42,6 +42,7 @@ check("every page has it, right after a viewport line that asks for room, and be
 const held = (js.match(/querySelectorAll\("([^"]+)"\)/) || [])[1].split(", "), CLIMBS = {   // may stand above the keyboard
   ".rrg-toast": "a message that should be read", "#achToast": "a message that should be read", ".invite-banner": "a message that should be read", "html .tpc-note": "a message that should be read",
   ".sh-float": "says for a moment what a finished chapter earned", ".zoom-readout": "shows for a second after zooming", ".save-indicator": "says that it was saved", ".wr-sync-indicator": "says that it was saved", ".imp-narrator": "the narrator's words", "#fvEdge::after": "the glow at the edge, gone while typing",
+  ".vl-ask": "somebody is at your door: a message that should be read",
   ".undo-foot": "Undo for six seconds after a switch, on pages with no box to type in",
   ".tip": "a line under a game's opening film, where nobody types",
   ".wh-found .wh-left:not(:has(.wh-us)) .wh-btns": "Next, for somebody alone: there is nothing to type in",

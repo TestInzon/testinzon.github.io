@@ -63,7 +63,7 @@ const names = w.S.names();
 check("the book covers every planned moment", ["tap","toggleOn","toggleOff","open","close","error","confirm","copy","join","leave","bot","ready","chat","start","count","go","key","correct","wrong","streak","warn","handin","tick","win","finish","stamp","stampBad","streakLost","flick","seal","milestone","achievement"].every(n => names.includes(n)));
 // v2.410.0: the bell's two are recordings alone, nothing is made in their place (what they play: check-v24100)
 const recordedOnly = names.filter(n => w.S.recorded()[n] && new RegExp("\\n    " + n + ": +\\[\\d+, null\\]").test(fs.readFileSync(path.join(__dirname, "..", "sfx.js"), "utf8")));
-check("only the bell's two sounds are recordings alone", recordedOnly.join() === "bell,bellOff", recordedOnly);
+check("only the bell's two sounds, and the four of a visit, are recordings alone", recordedOnly.join() === "bell,bellOff,knock,doorUp,clap,shutter", recordedOnly);
 let allMade = true;
 names.forEach(n => { w.tick(2000); const before = w.started.length; w.S.play(n, { step: 2, level: 2 }); if (!recordedOnly.includes(n) && w.started.length === before) allMade = false; });
 check("every sound makes sound", allMade);

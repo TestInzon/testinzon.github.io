@@ -1677,6 +1677,7 @@ function rrgInvitesCame(){
   if (!rrgCame.known || !rrgCame.invites) return;
   const all = rrgCame.invites, shown = {};
   Object.keys(all).forEach(function(code){ if (!RRG.blocked[(all[code] || {}).fromUid]) shown[code] = all[code]; });
+  if (window.TPDoor) TPDoor.take(shown);   // a friend at the door is no invite to a game (door.js)
   RRG.invites = shown;
   // v2.19.0: pending game invites are a door-badge component,
   // so the badge re-renders from inside this listener too —
@@ -4096,6 +4097,7 @@ const RRG_STRINGS = {
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
   "house.title":       { en: "My house", ko: "내 집" },
+  "house.guests":      { en: "Invite friends over", ko: "친구 초대하기" },
   "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },
   "profile.title":     { en: "My profile", ko: "내 프로필" },
   "profile.editMode":  { en: "Edit mode", ko: "편집 모드" },

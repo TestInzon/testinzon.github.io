@@ -322,6 +322,7 @@ function linkDone(){
 }
 /* A page that sat in a room is refreshed: back into its own seat. Another tab's seat is left alone. */
 async function back(){
+  if (root.TPRooms && TPRooms.brings && TPRooms.brings(page.game) && !S.on && !busy) return create();      // friends come along from a garage (visit-live.js): their room, at once
   var s = json("rrgActiveSession"), tok = null;
   try { tok = JSON.parse(sessionStorage.getItem("rrgSeatToken")); } catch(e){}
   if (!s || s.game !== page.game || S.on || !tok || tok.code !== s.code || tok.token !== s.seat) return;

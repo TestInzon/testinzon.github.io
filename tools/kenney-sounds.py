@@ -136,3 +136,14 @@ sweet('k-over',m,hangs=1.03); put(m,hit('impactPunch_heavy_002'),.12,1.); put(m,
 for i in (1,2,3):
     m=new(.2); put(m,hit(f'footstep_carpet_00{i}',.012,.14,60,1500),.02,.9); put(m,hit(f'footstep_wood_00{i}',.012,.1,80,1100),.02,.4); save(f'k-walk-{i}',m,-30)
     m=new(.24); put(m,hit(f'footstep_grass_00{i}',.03,.17,120,3800),.036,.9); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,700),.036,.5); save(f'k-out-{i}',m,-31)
+
+# ── Friends together in a garage (visit-live.js, v2.692.0) ──
+# knuckles on wood, never twice quite the same; the garage's door; two hands that meet; a photo
+for n,(L) in enumerate((((.02,'impactWood_medium_000',.8),(.19,'impactWood_medium_001',1.),(.38,'impactWood_medium_003',.9)),((.02,'impactWood_medium_003',.9),(.22,'impactWood_medium_000',.75),(.42,'impactWood_medium_001',1.))),1):
+    m=new(.62)
+    for at,k,g in L: put(m,hit(k,.004,.2,0,3400),at,g)
+    save(f'k-knock-{n}',hall(m,.8,.14,2600),-20,.08)
+x=band(ken('doorOpen_2'),90,6000); save('k-door-up',fade(x/np.max(np.abs(x)),.004,.12),-23,.1)
+for n,(a,b,c) in enumerate(((1,3,1),(4,0,3)),1):
+    m=new(.24); put(m,hit(f'impactGeneric_light_00{a}',.003,.12),.03,1.); put(m,hit(f'impactGeneric_light_00{b}',.003,.12),.036,.7); put(m,hit(f'impactSoft_medium_00{c}',.003,.12),.03,.35); save(f'k-five-{n}',hall(m,.3,.16,3600),-19,.05)
+m=new(.36); put(m,hit('metalClick',.004,.12,300,7000),.02,.8); put(m,hit('metalLatch',.004,.14,300,7000),.095,1.); save('k-shutter',m,-25,.05)

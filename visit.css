@@ -1,0 +1,95 @@
+/* visit.css — v2.692.0 · together in a garage (visit-live.js)
+   The place fills the whole window, as when one looks around; what can be done stands in one row at the foot, where a thumb is.
+   Rounded inside rounded: inner radius = outer radius minus the gap. */
+.vl{ position:fixed; inset:0; z-index:60; overflow:hidden; background:#cfdbe6; color:var(--ink); touch-action:none; user-select:none; -webkit-user-select:none; container-type:size; }
+.vl canvas{ display:block; width:100%; height:100%; }
+.vl button{ font-family:inherit; cursor:pointer; }
+/* above: the way out, and whose garage it is */
+.vl-top{ position:absolute; z-index:4; top:max(12px, env(safe-area-inset-top)); left:12px; right:12px; display:flex; align-items:center; gap:8px; pointer-events:none; }
+.vl-top > *{ pointer-events:auto; }
+.vl-pill{ display:inline-flex; align-items:center; gap:8px; min-height:44px; box-sizing:border-box; margin:0; padding:0 16px; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:.94rem; font-weight:600; line-height:1.2; white-space:nowrap; }
+button.vl-pill:hover{ background:var(--pill-bg); color:var(--accent); }
+.vl-pill .tp-ic{ width:20px; height:20px; margin:0; flex:none; }
+.vl-out{ padding:0 16px 0 12px; }
+.vl-who{ min-width:0; overflow:hidden; margin:0 auto 0 0; }
+.vl-who span{ overflow:hidden; text-overflow:ellipsis; }
+.vl-who b{ display:inline-flex; align-items:center; gap:4px; color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums; }
+.vl-who b .tp-ic{ width:17px; height:17px; }
+/* names over their heads; what they say in a bubble above it */
+.vl-name{ position:absolute; z-index:2; left:0; top:0; display:inline-flex; align-items:center; gap:5px; max-width:170px; height:26px; box-sizing:border-box; padding:0 11px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:0 2px 8px rgba(16,30,50,.18); font-size:.82rem; font-weight:600; white-space:nowrap; pointer-events:none; }
+.vl-name .tp-ic{ width:14px; height:14px; margin:0 -1px 0 -3px; color:var(--accent); }
+.vl-name.me{ background:var(--accent); color:var(--on-accent); } .vl-name.me .tp-ic{ color:inherit; }
+.vl-says{ position:absolute; z-index:3; left:0; top:0; max-width:210px; padding:9px 15px; border-radius:18px; background:var(--surface); color:var(--ink); box-shadow:0 6px 20px rgba(16,30,50,.22); font-size:1rem; font-weight:600; line-height:1.3; text-align:center; pointer-events:none; }
+.vl-says::after{ content:""; position:absolute; left:50%; bottom:-6px; width:14px; height:14px; margin-left:-7px; border-radius:0 0 4px 0; background:inherit; transform:rotate(45deg); }
+/* at the foot: what we can do together */
+.vl-dock{ position:absolute; z-index:4; left:50%; bottom:max(12px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:4px; box-sizing:border-box; padding:6px; border-radius:26px; background:var(--pill-bg); box-shadow:var(--pill-shadow); }
+.vl-dock button{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:76px; height:62px; min-height:0; margin:0; padding:0; border:0; border-radius:20px; background:none; box-shadow:none; color:var(--ink); font-size:.8rem; font-weight:500; line-height:1.15; }
+.vl-dock button:hover{ background:var(--inset); color:var(--ink); }
+.vl-dock .tp-ic{ width:24px; height:24px; margin:0; color:var(--accent); }
+.vl-dock .vl-play{ width:112px; background:var(--accent); color:var(--on-accent); font-weight:600; } .vl-dock .vl-play:hover{ background:var(--accent-hover); color:var(--on-accent); } .vl-dock .vl-play .tp-ic{ color:inherit; }
+@container (max-width:480px){ .vl-dock{ left:10px; right:10px; transform:none; gap:2px; } .vl-dock button{ flex:1 1 0; width:auto; min-width:0; } .vl-dock .vl-play{ flex:1.5 1 0; width:auto; } }
+/* a friend touched: who it is, and what there is to do with them */
+.vl-card{ position:absolute; z-index:5; left:50%; bottom:calc(max(12px, env(safe-area-inset-bottom)) + 86px); width:min(360px, calc(100% - 24px)); transform:translateX(-50%); box-sizing:border-box; padding:14px; border-radius:26px; background:var(--surface); box-shadow:var(--shadow-3), 0 6px 26px rgba(16,30,50,.18); }
+.vl-head{ display:flex; align-items:center; gap:12px; margin:0 0 12px; padding-right:44px; }
+.vl-head img{ flex:none; width:52px; height:52px; border-radius:50%; background:var(--inset); object-fit:cover; }
+.vl-head h2{ margin:0; font-size:1.12rem; line-height:1.25; } .vl-head p{ margin:2px 0 0; color:var(--ink-mid); font-size:.9rem; line-height:1.3; }
+.vl .vl-shut{ position:absolute; top:12px; right:12px; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; color:var(--ink-mid); } .vl .vl-shut:hover{ background:var(--inset); color:var(--ink); } .vl-shut .tp-ic{ width:20px; height:20px; margin:0; }
+.vl-two{ display:flex; gap:8px; } .vl-two button{ flex:1 1 0; min-width:0; } .vl-card button.wide{ width:100%; margin:8px 0 0; }
+.vl-card :is(.vl-two button, .wide){ display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin-top:0; padding:0 12px; border-radius:14px; font-size:1rem; font-weight:600; } .vl-card button.wide{ margin-top:8px; } .vl-card button .tp-ic{ width:20px; height:20px; margin:0; } .vl-card .vl-two .tp-ic{ color:var(--accent); }
+/* what shall we play: the five covers as on Home */
+.vl-veil{ position:absolute; z-index:5; inset:0; background:rgba(12,24,40,.34); }
+.vl-pick{ position:absolute; z-index:6; left:50%; top:50%; width:min(760px, calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; --scroll-in:28px; transform:translate(-50%, -50%); box-sizing:border-box; padding:18px; border-radius:28px; background:var(--surface); box-shadow:var(--shadow-3); }
+.vl-pick h2{ margin:0 44px 4px 4px; font-size:1.3rem; line-height:1.25; } .vl-pick > p{ margin:0 44px 14px 4px; color:var(--ink-mid); font-size:.95rem; line-height:1.4; }
+.vl-games{ display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; }
+.vl-games button{ grid-column:span 2; display:block; min-height:0; margin:0; padding:5px 5px 0; border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--ink); box-shadow:none; text-align:center; } .vl-games button:nth-child(n+4){ grid-column:span 3; }
+.vl-games button:hover{ border-color:var(--accent); background:var(--inset-2); }
+.vl-games img{ display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:12px; object-fit:cover; object-position:50% 0; } .vl-games span{ display:flex; align-items:center; justify-content:center; min-height:42px; font-size:.95rem; font-weight:600; line-height:1.2; }
+@container (max-width:560px){ .vl-pick{ top:auto; bottom:0; left:0; width:100%; max-height:92%; transform:none; padding:18px 14px max(14px, env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; } .vl-games button{ grid-column:span 3; } .vl-games button:nth-child(n+4){ grid-column:span 3; } .vl-games button:first-child{ grid-column:1 / -1; } .vl-games button:first-child img{ aspect-ratio:2.2; } .vl-games span{ min-height:40px; font-size:.9rem; } }
+/* somebody asks: at the door, or let's play. The same card wherever on the site one is */
+.vl-ask{ position:fixed; z-index:1300; right:16px; bottom:16px; width:min(360px, calc(100vw - 24px)); box-sizing:border-box; padding:14px; border-radius:26px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow-3), 0 6px 26px rgba(16,30,50,.2); }
+.vl .vl-ask{ position:absolute; } .vl-ask .vl-head{ padding-right:0; } .vl-ask .vl-two button{ min-height:48px; margin:0; border-radius:14px; font-size:1rem; font-weight:600; } .vl-ask .vl-two .primary{ flex-grow:1.4; }
+.vl-ask .vl-cover{ display:block; width:100%; height:auto; aspect-ratio:2.1; margin:0 0 12px; border-radius:14px; object-fit:cover; object-position:50% 8%; }
+@media (max-width:560px){ .vl-ask{ right:12px; left:12px; width:auto; bottom:max(12px, env(safe-area-inset-bottom)); } }
+
+/* ── live ── the page's own room stays where it is, everything else of the page steps aside */
+html.vl-on :is(.hs-side, .hs-over, #topbar, #sidebar, .invite-banner, .vl-ask:not(.in)){ opacity:0 !important; pointer-events:none !important; } html.vl-on .vl-ask:not(.in).on{ opacity:1 !important; pointer-events:auto !important; }
+html.vl-on .hs-view{ z-index:auto; }
+.vl{ background:none; opacity:0; transition:opacity .2s ease; } .vl.open, .vl:has(.vl-door){ opacity:1; } .vl.bye{ opacity:0; pointer-events:none; transition:opacity .35s ease; }
+.vl button > span{ min-width:0; }
+/* the garage door: down while the room is being made ready, then it rolls up */
+.vl-door{ position:absolute; z-index:20; inset:0; display:flex; align-items:center; justify-content:center; background:repeating-linear-gradient(#F4F8FC 0 58px, #DCE7F2 58px 60px, #EAF1F8 60px 64px); box-shadow:0 10px 30px rgba(16,30,50,.35); animation:vlDown .34s cubic-bezier(.3,.7,.3,1) both; }
+.vl-door p{ margin:0; padding:12px 24px; border-radius:999px; background:#fff; color:#101418; font-size:1.05rem; font-weight:600; box-shadow:0 4px 16px rgba(16,42,80,.14); }
+.vl.open .vl-door{ transform:translateY(-104%); animation:none; transition:transform .85s cubic-bezier(.55,.05,.25,1); }
+@keyframes vlDown{ from{ transform:translateY(-104%); } to{ transform:none; } }
+.vl-tags{ position:absolute; inset:0; overflow:hidden; } .vl-tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; } .vl-tag[hidden]{ display:none; }
+.vl-tag :is(.vl-name, .vl-says){ position:relative; } .vl-tag.away{ opacity:.6; } .vl-says[hidden]{ display:none; } .vl-says{ width:max-content; animation:vlSay .26s cubic-bezier(.2,1.4,.4,1) both; } .vl-says::after{ margin-left:calc(-7px + var(--tip, 0px)); }
+@keyframes vlSay{ from{ opacity:0; transform:scale(.7) translateY(8px); } to{ opacity:1; transform:none; } }
+.vl-name span{ overflow:hidden; text-overflow:ellipsis; }
+.vl-dock button.on{ background:var(--accent-tint); }
+.vl .vl-add{ flex:none; margin-left:auto; } .vl-top .vl-who{ margin-right:0; } @container (max-width:480px){ .vl .vl-add{ width:44px; padding:0; justify-content:center; } .vl .vl-add span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
+.vl-line{ position:absolute; z-index:4; left:50%; top:calc(max(12px, env(safe-area-inset-top)) + 54px); max-width:min(440px, calc(100% - 32px)); width:max-content; box-sizing:border-box; margin:0; padding:9px 18px; border-radius:20px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:.94rem; font-weight:500; line-height:1.35; text-align:center; opacity:0; transform:translate(-50%, -8px); transition:opacity .22s ease, transform .22s ease; pointer-events:none; } .vl-line.on{ opacity:1; transform:translate(-50%, 0); }
+.vl-over:not(.on){ display:none; } .vl-over > *{ animation:vlIn .24s cubic-bezier(.2,.9,.3,1) both; } .vl-veil{ animation:vlVeil .2s ease both !important; }
+@keyframes vlIn{ from{ opacity:0; translate:0 14px; } to{ opacity:1; translate:0 0; } } @keyframes vlVeil{ from{ opacity:0; } to{ opacity:1; } }
+.vl-ring{ position:absolute; z-index:1; width:44px; height:20px; margin:-10px 0 0 -22px; border:3px solid #fff; border-radius:50%; pointer-events:none; animation:vlRing .55s ease-out both; } @keyframes vlRing{ from{ opacity:.95; transform:scale(.3); } to{ opacity:0; transform:scale(1.25); } }
+.vl-face{ flex:none; display:block; width:52px; height:52px; overflow:hidden; border-radius:50%; background:var(--inset); } .vl-face img{ display:block; width:100%; height:100%; object-fit:cover; }
+.vl-lines h2, .vl-h{ margin:8px 44px 12px 4px !important; font-size:1.12rem; line-height:1.25; } .vl-words{ display:flex; flex-wrap:wrap; gap:8px; } .vl-words button{ min-height:44px; margin:0; padding:0 15px; border-radius:22px; font-size:.95rem; font-weight:500; }
+.vl-card button.vl-quiet{ display:block; width:100%; min-height:44px; margin:4px 0 -6px; border:0; background:none; box-shadow:none; color:var(--ink-mid); font-weight:500; }
+.vl-list{ display:flex; flex-direction:column; gap:4px; max-height:min(320px, 44cqh); overflow:auto; touch-action:pan-y; } .vl-one{ display:flex; align-items:center; gap:12px; min-height:56px; padding:4px; } .vl-one .vl-face{ width:44px; height:44px; } .vl-one b{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; } .vl-one button{ min-height:44px; margin:0; padding:0 16px; border-radius:12px; } .vl-one i{ display:flex; align-items:center; gap:5px; color:var(--green-text); font-style:normal; font-weight:600; font-size:.92rem; } .vl-none{ margin:4px 4px 8px; color:var(--ink-mid); }
+.vl-pick{ touch-action:pan-y; } .vl-photo{ width:min(460px, calc(100% - 24px)); } .vl-photo > img{ display:block; max-width:100%; max-height:min(60cqh, 560px); margin:10px auto 14px; border-radius:6px; box-shadow:0 8px 28px rgba(16,30,50,.28); } .vl-photo .vl-two button{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin:0; padding:0 8px; border-radius:14px; font-weight:600; } .vl-photo .tp-ic{ width:20px; height:20px; margin:0; }
+.vl-count{ position:absolute; z-index:6; left:50%; top:max(18px, 5%); width:104px; height:104px; margin-left:-52px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--accent); color:var(--on-accent); font-size:3.7rem; font-weight:700; line-height:1; box-shadow:0 10px 34px rgba(16,30,50,.35); pointer-events:none; animation:vlSay .3s cubic-bezier(.2,1.4,.4,1) both; }
+.vl.snap :is(.vl-dock, .vl-top, .vl-tags, .vl-line){ opacity:0; pointer-events:none; transition:opacity .2s ease; } .vl-flash{ position:absolute; z-index:7; inset:0; background:#fff; opacity:0; pointer-events:none; } .vl.flash .vl-flash{ animation:vlFlash .8s ease-out both; } @keyframes vlFlash{ from{ opacity:.96; } to{ opacity:0; } }
+.vl-ask{ opacity:0; transform:translateY(16px); transition:opacity .24s ease, transform .3s cubic-bezier(.2,1.1,.3,1); } .vl-ask.on{ opacity:1; transform:none; }
+.vl .vl-ask{ z-index:5; left:50%; right:auto; bottom:calc(max(12px, env(safe-area-inset-bottom)) + 86px); width:min(360px, calc(100% - 24px)); translate:-50% 0; }
+.vl-ask .vl-head:last-child{ margin:0; } .vl-ask .vl-two button{ display:flex; align-items:center; justify-content:center; gap:8px; } .vl-ask .vl-two .tp-ic{ width:20px; height:20px; margin:0; } .vl-ask .vl-two button:only-child{ flex:1; }
+.vl-spin{ flex:none; width:36px; height:36px; box-sizing:border-box; margin:0 8px; border:4px solid var(--accent-border); border-top-color:var(--accent); border-radius:50%; animation:vlSpin .9s linear infinite; } @keyframes vlSpin{ to{ transform:rotate(360deg); } }
+.vl-faces{ display:flex; gap:10px; margin:0 0 12px; } .vl-faces > span{ position:relative; opacity:.55; } .vl-faces .yes, .vl-faces .no{ opacity:1; } .vl-faces .tp-ic{ position:absolute; right:-4px; bottom:-4px; width:22px; height:22px; margin:0; border-radius:50%; } .vl-faces .yes .tp-ic{ color:var(--green-text); } .vl-faces .no .tp-ic{ color:var(--ink-light); }
+/* without 3D: the garage's picture and round faces */
+.vl-flat{ position:absolute; z-index:0; inset:0; overflow:hidden; background:#cfdbe6; pointer-events:none; } .vl-flat > img{ position:absolute; left:0; top:0; transform-origin:0 0; } .vl-flat > img:first-child{ inset:-30px; width:calc(100% + 60px); height:calc(100% + 60px); object-fit:cover; filter:blur(16px); } .vl-chip{ position:absolute; left:0; top:0; width:0; height:0; } .vl-chip span{ position:absolute; left:-52px; bottom:0; width:104px; height:104px; box-sizing:border-box; overflow:hidden; border:4px solid #fff; border-radius:50%; background:#EEF0F5; box-shadow:0 6px 18px rgba(16,30,50,.3); transform-origin:50% 100%; } .vl-chip span img{ width:100%; height:100%; object-fit:cover; } .vl-chip i{ position:absolute; left:-44px; bottom:-8px; width:88px; height:18px; border-radius:50%; background:rgba(20,30,40,.26); filter:blur(3px); }
+.vl-chip.goes span{ animation:vlHop .36s ease-in-out infinite alternate; } .vl-chip.do-dance span{ animation:vlDance 1.154s ease-in-out infinite; } .vl-chip.do-wave span, .vl-chip.do-talk span{ animation:vlTilt .5s ease-in-out infinite alternate; } .vl-chip.do-five span{ animation:vlFive .5s ease-out var(--in, 0ms) both; } .vl-chip.do-cheer span, .vl-chip.do-pose span{ animation:vlHop .3s ease-in-out infinite alternate; }
+@keyframes vlHop{ to{ transform:translateY(-8px); } } @keyframes vlTilt{ from{ transform:rotate(-7deg); } to{ transform:rotate(7deg); } } @keyframes vlDance{ 0%,100%{ transform:rotate(-9deg); } 25%{ transform:translateY(-10px); } 50%{ transform:rotate(9deg); } 75%{ transform:translateY(-10px); } } @keyframes vlFive{ 40%{ transform:translateX(calc(var(--to) * 22px)) rotate(calc(var(--to) * 9deg)); } }
+/* in a friend's panel, before one is inside; and in one's own garage */
+.vs-door{ display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0 12px; text-align:center; } .vs-door b{ display:block; font-size:1.1rem; line-height:1.3; } .vs-door span{ display:block; margin-top:3px; color:var(--ink-mid); font-size:.95rem; line-height:1.4; } .vs-door.is-in b::before{ content:""; display:inline-block; width:10px; height:10px; margin:0 8px 1px 0; border-radius:50%; background:var(--green); } .vs-door.is-on{ text-align:left; }
+.vs-hand{ flex:none; display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; background:var(--accent-tint); color:var(--accent); } .vs-hand .tp-ic{ width:26px; height:26px; margin:0; animation:vlKnock 1.5s ease-in-out infinite; } @keyframes vlKnock{ 0%,22%,44%,100%{ transform:none; } 11%,33%{ transform:translate(5px,-2px) rotate(9deg); } }
+:is(#hs#hs#hs, .hs-over) > .hs-guests{ top:auto; right:12px; bottom:120px; width:44px; min-height:44px; height:44px; margin:0; padding:0; justify-content:center; border:0; border-radius:50%; background:var(--pill-bg); color:var(--accent); pointer-events:auto; cursor:pointer; } .hs-over > .hs-guests[hidden]{ display:none !important; } .hs-guests .tp-ic{ width:20px; height:20px; margin:0; } .hs-guests span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@container (max-width:560px){ .vl-photo{ width:100%; } }
+@media (prefers-reduced-motion:reduce){ .vl *, .vl, .vl-ask{ animation:none !important; transition:none !important; } }

@@ -932,6 +932,7 @@
     var bd = root.TPBackdrop, d = document.documentElement;
     if (pop || document.getElementById("flowCard") || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
     if (/^(round|count)$/.test(document.body.getAttribute("data-wh"))) return true;      // an open book (where.html): an achievement can come in the middle of a round
+    if (d.classList.contains("vl-on")) return true;      // friends are together in a garage (visit-live.js)
     return d.classList.contains("rv-open");      // v2.616.0: the whole review, not only while typing: it opened unseen behind the card and took the keyboard's place there
   }
   function inRoom(){

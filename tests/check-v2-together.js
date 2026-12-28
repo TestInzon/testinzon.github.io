@@ -1,50 +1,52 @@
-/* Impostor is won together (the owner, 26 Dec 2026: "there are no points between
-   civilians, it's a game where either the impostors win or the civilians win").
-   No player may ever have a number, a place or a title of their own there again. */
-const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
-const read = f => fs.readFileSync(path.join(root, f), "utf8");
-let bad = 0, n = 0; const check = (w, ok, more) => { n++; if (!ok) bad++; console.log((ok ? "PASS  " : "FAIL  ") + w + (ok || !more ? "" : ": " + more)); };
-const html = read("impostor.html"), cine = read("impostor-cine.js"), rounds = read("impostor-rounds.js"), app = read("app-common.js"), book = read("handbook-book.js");
-const fn = (src, name) => { const i = src.search(new RegExp("(async )?function " + name + "\\(")); if (i < 0) throw new Error("no " + name); return src.slice(i, src.indexOf("\n}", i) + 2); };
+// tests/check-v2-together.js · friends together in a garage (together-core.js, together.js, door.js, visit-live.js; the owner, 28 December 2026:
+// "a way for users to see each other and interact with each other like a visit a friend", "tapping on them can issue starting an activity").
+// Fails when: two pages would see the same walk in two places; a line of rubbish, or one from far outside, gets through; a name or a look
+// that came over the line is believed; a page that closes leaves its seat behind, or takes the note for a lost line back too early; English
+// and Korean differ, or a word is missing; the one switch no longer takes all of it off; a page can't hear a knock.
+//   node tests/check-v2-together.js
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
+let bad = 0, n = 0; const check = (name, ok, x) => { n++; if (!ok){ bad++; console.log("FAIL  " + name + (x === undefined ? "" : "\n      " + JSON.stringify(x))); } };
+const W = (() => { const w = {}; new Function("window", read("together-core.js"))(w); return w.TPWay; })(), t0 = 1798479000000, near = (a, b, d = .012) => Math.abs(a - b) <= d;
 
-// 1. No words about points, places or a best player, in English or Korean
-const keys = [...app.matchAll(/^\s*"(imp\.\w+)":\s*(\{.*)$/gm)], word = /\bpts?\b|\bpoints?\b|\bscores?\b|\brank|\b1st\b|\bbest player|\bMVP\b|점수|\{n\}점|\{points\}|순위|등수|\d등/i;
-check("the game's texts were found", keys.length > 200, String(keys.length));
-{ const x = keys.filter(k => word.test(k[2])).map(k => k[1]); check("no text of Impostor speaks of points, places or a best player", !x.length, x.join(", ")); }
-const code = [html, rounds, cine].join("\n").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$|<!--[\s\S]*?-->/gm, "");
-check("the code keeps no score for a player", !/impScoreRound|IMP_SCORES|sessionPts|resultPts|session\.scores|\.points\b/.test(code), (code.match(/impScoreRound|IMP_SCORES|sessionPts|resultPts|session\.scores|\.{0,20}\.points\b/g) || []).join(", "));
-{ const i = book.indexOf('id: "impostor", icon'), part = book.slice(i, book.indexOf("\n  { id:", i + 20)); check("the handbook's part has no tiles of points", i > 0 && !/tiles:/.test(part) && !/You keep your points|\{imp\.(catch|right|away|steal)\}/.test(part) && /Nobody gets points/.test(part)); }
+// 1. a walk is one short line, and everybody who reads it sees the same step at the same moment
+{ const way = W.walks([[-2.2, 1.4], [0, 2.05], [2.6, 3.4]], 2.1, t0, .4), line = W.write(way), got = W.read(line); check("a walk through the garage is under sixty letters", line.length < 60, line); let far = 0;
+  for (let s = -200; s < way.T * 1000 + 900; s += 40){ const a = W.at(way, t0 + s), b = W.at(got, t0 + s); far = Math.max(far, Math.hypot(a.x - b.x, a.z - b.z)); } check("the same place at every moment, to two centimetres", far < .02, far);
+  const e = W.at(got, t0 + way.T * 1000 + 5); check("it ends where it was meant to, facing the way it said, standing", near(e.x, 2.6) && near(e.z, 3.4) && near(e.q, .4) && !e.going, e);
+  let was = W.at(way, t0), top = 0; for (let s = 20; s < way.T * 1000 + 100; s += 20){ const a = W.at(way, t0 + s); top = Math.max(top, Math.hypot(a.x - was.x, a.z - was.z) / .02); was = a; } check("never faster than it says, no jump on the way", top < 2.2, top); }
+{ const a = W.read(W.write(W.pushed(1, 2, 1.5, -1.5, t0))), on = W.at(a, t0 + 400), end = W.at(a, t0 + 60000); check("pushed by a stick: goes on for a moment, then stands, should the next line never come", near(on.x, 1.6, .02) && end.x < 1 + 1.5 * 1.5 && !end.going, [on, end]); }
+{ const s = W.read(W.write(W.stands(.5, 2, -1.2, t0))), p = W.at(s, t0 + 1e6); check("standing is standing", near(p.x, .5) && near(p.z, 2) && near(p.q, -1.2) && !p.going); }
+const junk = [null, 7, {}, "", "x|abcdefg|1,2|3", "h|abcdefg|1,2", "h|abcdefg|99999,2|1", "h|<b>|1,2|3", "p|abcdefg|9999|0,0;100,0", "p|abcdefg|10|0,0;100,0", "p|abcdefg|200|0,0", "p|abcdefg|200|" + Array(40).fill("1,1").join(";"), "s|abcdefg|0,0|900,900", "p|abcdefg|200|0,0;NaN,1", "h|abcdefg|1,2|3|4", "x".repeat(5000)];
+check("anything else is no line at all", junk.every(j => W.read(j) === null), junk.filter(j => W.read(j) !== null));
 
-// 2. The results: sides, in the order of the seats
-const res = fn(html, "impRenderResults"), seats = fn(html, "impRenderPlayers");
-check("the results are told by sides, the winners first, sorted by nothing", /"civilians", "impostors"\] : \["impostors", "civilians"/.test(res) && !/\.sort\(/.test(res));
-check("a player's row says what they gave and voted, no number", !/data-pts|imp-res-pts/.test(html + cine + read("impostor-cine.css")) && !/session/.test(seats));
-{ const story = keys.filter(k => /^imp\.(why|civiliansWin|impostorWins|impostorsWin|event(Civilians|Impostor)\w*Win)/.test(k[1])); check("why a side won names nobody", story.length >= 12 && story.every(k => !/\{name|\{guesser/.test(k[2])), String(story.length)); }
+// 2. who sits there, as far as a page may believe it; and leaving
+const T = (() => { const w = { TPWay: W, crypto: { getRandomValues: a => a } }; new Function("window", "TPWay", "firebase", "RRG", read("together.js").replace(/typeof window !== "undefined" \? window : globalThis/, "window"))(w, W, { database: { ServerValue: { TIMESTAMP: 1 } } }, undefined); return w.TPTogether; })();
+check("a name is cut, and only what we know is taken over", (() => { const c = T.clean("u1", { name: "x".repeat(200), avatarId: "koala".repeat(50), look: "evil", isHost: "yes", online: true, extra: 1 }); return c.name.length === 40 && c.avatarId.length === 40 && c.look === null && c.host === false && !("extra" in c); })());
+check("no seat without a name", [null, 7, "x", {}, { name: 5 }].every(p => T.clean("u", p) === null));
+check("only things we know are done", T.act("wave|abcdefg").what === "wave" && T.act("five|abcdefg|u2").x === "u2" && [null, "", "wave", "rm|abcdefg", "wave|", "say|abcdefg|" + "9".repeat(100), 9].every(a => T.act(a) === null));
+{ const log = [], ref = p => ({ p, child: k => ref(p + "/" + k), once: () => Promise.resolve({ val: () => "me", exists: () => true }), on: (w, f) => f, off(){}, update: v => { log.push("write " + p + " " + JSON.stringify(v)); return Promise.resolve(); }, set: () => Promise.resolve(), remove: () => { log.push("remove " + p); return Promise.resolve(); }, onDisconnect: () => ({ cancel: () => { log.push("cancel " + p); return Promise.resolve(); }, remove: () => Promise.resolve(), update: () => Promise.resolve() }) });
+  const make = (host, me) => { const r = ref("room"); r.root = ref(""); return T.join({ ref: r, me, host, seat: { name: "A" }, on: { end(){} } }); };
+  const a = make("h", "v"); log.length = 0; a.leave(); check("a page that closes sends all of it in one go: my walk, my seat, and only then the note for a lost line is taken back", log.join("|") === 'write room {"m/v":null}|remove room/players/v|cancel room/players/v|cancel room', log);
+  const b = make("h", "h"); log.length = 0; b.leave(); check("the owner's garage closes with them", log[0] === "remove room", log); }
 
-// 3. The tally: the rounds of each side, once a round
-const fin = fn(html, "impFinishRound"), board = fn(html, "impRenderSession");
-check("the board shows two sides and no name", /\["users", "civilians"\], \["mask", "impostors"\]/.test(board) && !/players|impPlayerName|name/i.test(board.replace(/imp-side-name/g, "")));
-{ const c = vm.createContext({}); vm.runInContext(fn(html, "impWinners"), c);
-  const body = fin.slice(fin.indexOf("transaction(function(cur){") + 25, fin.indexOf("  }, function(){"));
-  const go = (cur, won, round) => vm.runInContext("(function(cur, won, room){" + body.slice(body.indexOf("{") + 1) + "})", c)(cur, won, { round });
-  const a = go(null, "civilians", 1), b = go(a, "impostors", 2);
-  check("one round is one win", a.wins.civilians === 1 && a.wins.impostors === 0 && b.wins.civilians === 1 && b.wins.impostors === 1 && b.lastRound === 2);
-  check("the same round is never counted twice", go(b, "impostors", 2) === undefined);
-  const old = go({ scores: { x: { name: "Joel", points: 90, rounds: 3 } }, lastRound: 3 }, "impostors", 4); check("a room from before the change goes on, and its points go", old.wins.impostors === 1 && !old.scores); }
+// 3. words
+const V = read("visit-live.js"), D = read("door.js"), table = (s, name) => { const i = s.indexOf(name), k = s.indexOf("{", i); return vm.runInNewContext("(" + s.slice(k, s.indexOf("\n};", k) + 2) + ")"); };
+for (const [f, s, Wd] of [["visit-live.js", V, table(V, "var W = ")], ["door.js", D, table(D, "var W = ")]]){
+  const keys = Object.keys(Wd), holes = x => (x.match(/\{\w+\}/g) || []).sort().join(); check(f + ": English and Korean, with the same names in them", keys.every(k => Wd[k].length === 2 && Wd[k][0] && /[가-힣]/.test(Wd[k][1]) && !/[가-힣]/.test(Wd[k][0]) && holes(Wd[k][0]) === holes(Wd[k][1])), keys.filter(k => !/[가-힣]/.test(Wd[k][1]) || holes(Wd[k][0]) !== holes(Wd[k][1])));
+  const asked = new Set(); for (const m of s.matchAll(/(?<![\w.$])w\(([^()]*)/g)) for (const q of m[1].matchAll(/(?:^|[?:])\s*"(\w+)"/g)) asked.add(q[1]); check(f + ": no word is asked for that isn't there", [...asked].every(k => k in Wd), [...asked].filter(k => !(k in Wd)));
+  check(f + ": no long dash, one exclamation mark at most, and never the player by name in the third person", keys.every(k => Wd[k].every(x => !/[—–]/.test(x) && (x.match(/!/g) || []).length < 2)), keys.filter(k => Wd[k].some(x => (x.match(/!/g) || []).length > 1))); }
+{ const i = V.indexOf("SAYS = "), S = vm.runInNewContext("(" + V.slice(i + 7, V.indexOf("];", i) + 1) + ")"); check("the things to say: in both languages, and nobody types here", S.length >= 8 && S.every(p => p.length === 2 && /[가-힣]/.test(p[1])) && !/<(input|textarea)|contenteditable/i.test(V)); check("what is said goes over the line as a number, so everybody reads it in their own language", /mineDoes\("say", b\.getAttribute\("data-i"\)\)/.test(V)); }
 
-// 4. The last guess decides: one, short, from memory, and the same length for a room on an older page
-check("one guess ends it", /impState\.stealSel = \[word\]/.test(html) && /brain\.steal\(clues, botId, 1\)/.test(html) && !/impStealAllowance/.test(code));
-{ const v = k => Number((html.match(new RegExp(k + " = (\\d+) \\* 1000")) || [])[1]); check("it is 20 seconds, 40 with every topic", v("IMP_STEAL_MS") === 20 && v("IMP_STEAL_ALL_MS") === 40); }
-check("the hunted one guesses without the clues, everybody else keeps them", /impClueArea"\)\.classList\.toggle\("hidden", phase === "night" \|\| phase === "steal" && \(imp\.result \|\| \{\}\)\.accusedId === impState\.playerId\)/.test(html));
-check("the clock begins after the film", /IMP_STEAL_FILM_MS \+ \(tied \?/.test(fn(html, "impStealDeadline")) && /impNowMs\(\) >= imp\.stealEndsAt - impStealMs\(imp\)/.test(html));
+// 4. the switch, and every page hears a knock
+check("one switch: off, and nobody knocks, hears one or opens a garage", /^var ON = (true|false);$/m.test(D) && /function take\(all\)\{[\s\S]{0,260}if \(!ON/.test(D) && /function can\(uid\)\{\s*if \(!ON/.test(D) && /function meant\(\)\{[^}]*return ON &&/.test(D) && /TPDoor\.ON/.test(V));
+{ const deaf = ["index.html", "origin.html", "emailed.html", "showdown.html", "busy.html"], P = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /bell\.js\?v=/.test(read(f))); check("every page with the bell has the door", P.every(f => deaf.includes(f) || /<script src="door\.js\?v=/.test(read(f))), P.filter(f => !deaf.includes(f) && !/door\.js/.test(read(f)))); }
+{ const h = read("house.html"), at = f => h.indexOf('<script src="' + f + "?v="); check("the garage's page loads its parts in this order", at("door.js") > 0 && at("together-core.js") > at("door.js") && at("together.js") > at("together-core.js") && at("visit-live.js") > at("together.js") && at("house.js") > at("visit-live.js") && /visit\.css\?v=/.test(h)); }
+{ const L = read("leave-seat.js"); check("whoever signs out leaves nothing of a visit behind on this tab", ["tp_bring", "tp_let", "tp_open", "tp_vl_back"].every(k => L.includes('"' + k + '"'))); }
+check("a photo stays on the device: made, saved and shared here, never sent to us (the owner: \"Nothing on our side.\")", /toBlob/.test(V) && /a\.download = name/.test(V) && !/(_db|ref\(|\.ref\b|N\.\w+\(|fetch\(|XMLHttp|localStorage)[^;]*T\.photo/.test(V.replace(/\/\*[\s\S]*?\*\//g, "")));
+check("a visit counts as busy: no pop-up opens over it", /vl-on/.test(read("shells.js")) && /vl-on/.test(read("bell.js")));
+check("whoever isn't let in, isn't at home or is blocked: the visitor reads the same", (V.match(/nobody/g) || []).length > 0 && !/refused|blocked you|차단했/i.test(V + D.replace(/\/\/[^\n]*/g, "")));
 
-// 5. Both sides win about as often (the bots' own code)
-{ const pure = html.split("//__IMPOSTOR_PURE_START__")[1].split("//__IMPOSTOR_PURE_END__")[0], P = vm.createContext({ window: {}, console });
-  vm.runInContext(read("impostor-bank.js") + "\n" + pure + "\nthis.G = { B: window.IMPOSTOR_BANK, clue: impBotFaithfulClue, brain: impMakeImpostorBrain, vote: impBotDaysVote, pick: impPickRandom };", P); const G = P.G;
-  const play = (k, lv) => { const E = G.pick(G.B.categories).words, w = G.pick(E), ids = [...Array(k).keys()].map(i => "p" + i).sort(() => Math.random() - .5), wolf = ids[Math.floor(Math.random() * k)], br = G.brain({ entries: E }, lv, Math.random), said = {}, prior = [];
-    ids.forEach(p => { const c = p === wolf ? br.giveClue([]) : G.clue(w, lv, prior, Math.random, E); said[p] = c ? c.t : ""; if (c && p !== wolf) prior.push({ text: c.t, ko: c.k }); });
-    const t = {}; ids.forEach(p => { const v = p === wolf ? br.vote(said, p) : G.vote(ids.filter(q => q !== p), [said], w, E, lv, Math.random); if (v) t[v] = (t[v] || 0) + 1; });
-    const top = Math.max(...Object.values(t)), out = G.pick(Object.keys(t).filter(p => t[p] === top));
-    return out === wolf && !br.steal(ids.filter(p => p !== wolf).map(p => ({ text: said[p], by: p })), wolf, 1).includes(w.w); };
-  for (const lv of ["medium", "hard"]){ const r = [3, 5, 8].map(k => { let c = 0; for (let i = 0; i < 700; i++) c += play(k, lv); return Math.round(c / 7); }); check("civilians win between 32 and 60 of 100, " + lv + " bots, 3, 5 and 8 players (" + r + ")", r.every(x => x >= 32 && x <= 60)); } }
-console.log(bad ? "check-v2-together: " + bad + " of " + n + " FAILED" : "check-v2-together: all " + n + " passed"); process.exit(bad ? 1 : 0);
+// 5. the version without 3D shows the same places: ten pictures, taken with the camera it reckons with
+{ const cast = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "kangaroo", "wallaby", "magpie"], dir = path.join(root, "assets/house/empty"); check("a garage picture for each of the ten, light enough for a phone", cast.every(a => fs.existsSync(path.join(dir, a + ".webp")) && fs.statSync(path.join(dir, a + ".webp")).size < 160000)); }
+check("both versions answer the same calls", (() => { const names = f => new Set([...read(f).slice(read(f).indexOf("G = {")).matchAll(/(?:^|[,{]\s*|\n\s*)(?:async )?(\w+)\(([\w, =.{}:]*)\) \{/g)].map(m => m[1])), a = names("together3d.js"), b = names("together2d.js"), need = ["add", "leave", "told", "near", "beside", "push", "do", "stop", "line", "snap", "tapAt", "heads", "step", "end"]; return need.every(k => a.has(k) && b.has(k)) || need.filter(k => !a.has(k) || !b.has(k)).join(); })() === true);
+console.log(`check-v2-together: ${n - bad} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

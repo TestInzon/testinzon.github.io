@@ -25,6 +25,7 @@
      TPRooms.first(code, game)    a page with an invite, before it goes to the game
      TPRooms.stranded()           the new room failed: the way back to the old one
      TPRooms.sat(code, game)      a seat was taken here
+     TPRooms.brings(game)         friends from a garage come along to this activity: its page makes the lobby by itself
      TPRooms.goneFrom(code)       my seat is gone: did I go myself? "moved" on to another
                                   lobby, "left" from another page or device, or ""
      TPRooms.out(code, id)        leaving from another page (session-menu.js): no question here
@@ -213,7 +214,15 @@
     if (TPSeat.over(room) || !people(room).length || off) return;
     if (await show([w("lost"), w("lostP", { code: h.code }), w("back", { code: h.code }), w("no")], null) === "stay") goTo(url(h));
   }
+  /* Friends who were together in a garage go on together (visit-live.js): whoever chose the activity makes its lobby, and its code goes back into the
+     garage's room, where the others wait for it. note: { room, game, ts }, kept in this tab for two minutes. room "": nobody comes along */
+  function brings(game){ var n = null; try { n = JSON.parse(sessionStorage.getItem("tp_bring") || "null"); } catch(e){} return n && Date.now() - n.ts < 120000 && (!game || n.game === game) ? n : null; }
+  function bring(code, game){
+    var n = brings(game || "showdown"); if (!n) return; try { sessionStorage.removeItem("tp_bring"); } catch(e){}
+    if (/^[A-Z2-9]{6}$/.test(n.room || "")) (function again(i){ TPSeat.look("rooms/" + n.room + "/go/code", "PUT", code).then(function(ok){ if (ok === undefined && i < 3) setTimeout(function(){ again(i + 1); }, 1500); }); })(0);
+  }
   function sat(code, game){
+    bring(code, game);
     last = null;
     if (!TPSeat.who() || !code) return;
     TPSeat.look("users/" + TPSeat.uid() + "/seat", "PUT", { code: code, game: game || "showdown", at: Date.now() });
@@ -229,6 +238,6 @@
     first: function(code, game){ return once(function(){ return first(code || "", game); }); },
     why: function(code, words, say){ return goneFrom(code).catch(function(){ return ""; }).then(function(why){ say(why && typeof RRG !== "undefined" ? RRG.leftWords(why, code) : words); }); },
     out: function(code, id){ return leave({ code: code, playerId: id }, "left"); },
-    stranded: stranded, sat: sat, goneFrom: goneFrom, held: held
+    stranded: stranded, sat: sat, brings: brings, goneFrom: goneFrom, held: held
   };
 })();

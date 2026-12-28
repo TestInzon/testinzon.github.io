@@ -1,0 +1,36 @@
+/* together-moves.js — v2.692.0 · what people do together in a place (together3d.js): wave, dance, high five, stand for a photo
+   Each is worked out from the server's moment `at` alone, so everybody's page shows the same beat. A move:
+     { end: ms, still: gone as soon as they walk, face(p) which way they turn, look(p) what they look at, wear(p, w) on top of the pose, off(p, w), high } */
+import * as THREE from './vendor/three-0.160.0.module.min.js';
+export const BEAT = 60000 / 104;      // the house's own tune
+const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+/* where an arm begins and how far its hand comes, standing; span: how far from the middle of somebody their hand meets another */
+export const arm = p => { if (p.arm) return p.arm; const b = p.w.bones, a = b.armL, r = new THREE.Vector3(); let n = a; while (n && n !== p.w.root) { r.add(n.userData.rest || n.position); n = n.parent; } const s = p.w.root.scale.x; return p.arm = { x: Math.abs(r.x) * s, y: r.y * s, long: (b.foreL.userData.rest.length() + b.handL.userData.rest.length() + p.w.palm('L').at) * s }; };
+export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.id === 'koki' ? .72 : .98) + .05; };      // Sunny's wing hangs a little: it reaches less far than it is long
+export const MOVES = {
+  wave(p, at, o) { p.w.pose('wave'); p.w.express('happy'); const to = o.to && o.of(o.to); return { end: at + 2200, face: to ? () => clamp(Math.atan2(to.x - p.x, to.z - p.z), -.42, .42) : null, look: () => to ? V(to.x, to.y + to.tall, to.z) : o.eye }; },
+  /* side by side, the two hands between them meet: heads are large and arms short, so face to face no hand would get past the noses. Out and
+     down first, then up and together at the moment `at`. Every page moves both, at whatever distance they stand (G.beside brings them to it) */
+  five(p, at, o) {
+    const w = p.w, g = new THREE.Object3D(), from = V(0, 0, 0), meet = V(0, 0, 0), q0 = o.of(o.to), k = q0 && q0.x < p.x ? -1 : 1, s = k > 0 ? 'L' : 'R', sh = q => q.y + arm(q).y; let on = 0; g.userData = { r: .006, curl: 0 };
+    w.pose('stand'); w.express('happy');
+    return { end: at + 1500, still: true, face: () => k * .3, look: () => { const q = o.of(o.to); return q ? V(q.x, q.y + q.tall, q.z + 1.1) : null; },
+      wear() { const q = o.of(o.to), t = o.clock() - at; if (!q || t < -620 || on === 3) return;
+        if (!on) { on = 1; const b = w.bones['hand' + s]; b.updateWorldMatrix(true, false); from.setFromMatrixPosition(b.matrixWorld); w.root.parent.add(g); w.hold({ [s]: g }); }
+        const u = clamp(1 + t / 620, 0, 1), y = Math.min(sh(p), sh(q)) * .7 + Math.max(sh(p), sh(q)) * .3 + .16, e = u < .55 ? 0 : Math.pow((u - .55) / .45, 1.7), dip = Math.sin(Math.min(1, u / .75) * Math.PI) * .16, a = t > 150 ? Math.min(1, (t - 150) / 300) : 0, hit = t > 0 ? Math.exp(-t / 60) * Math.sin(t / 14) * .012 : 0;
+        meet.set((p.x + q.x) / 2 - k * (a * .16 + hit), y - a * a * .3, (p.z + q.z) / 2 + .10); g.position.lerpVectors(from, meet, e); g.position.y -= dip; g.position.z += dip * .5; g.quaternion.setFromUnitVectors(UP, V(-k, .25 * (1 - e), -.05).normalize());
+        if (t > 0 && on === 1) { on = 2; w.express('laughing'); } if (t > 450 && on === 2) { on = 3; w.hold(null); g.removeFromParent(); w.pose('cheer', { speed: 11 }); } },
+      off() { w.hold(null); g.removeFromParent(); } };
+  },
+  /* everybody who dances does the same step on the same beat, by the server's clock, whoever began: sixteen beats and over again */
+  dance(p, at, o) {
+    const w = p.w, D = o.calm ? [['clap', 16]] : [['hsDisco', 2], ['hsCrawlL', 1], ['hsCrawlR', 1], ['hsDisco', 2], ['hsWide', 2], ['clap', 2], ['hsCrawlR', 1], ['hsCrawlL', 1], ['hsMuscles', 2], ['cheer', 2]], turns = o.calm ? [] : [6, 14]; let on = '', q0 = null; w.express('happy');
+    return { end: at + 180000, still: true, face: () => 0, look: () => o.eye, high: .12,
+      wear() { const t = o.clock() / BEAT, b = ((t % 16) + 16) % 16, u = b % 1; let k = 0, n = 0; while (k < D.length - 1 && b >= n + D[k][1]) n += D[k++][1]; const key = k + D[k][0]; if (key !== on) { on = key; w.pose(D[k][0], { speed: 13 }); w.express(k % 3 === 1 ? 'laughing' : 'happy'); }
+        const r = w.root, B = w.bones.root, hop = o.calm ? 0 : Math.abs(Math.sin(u * Math.PI)); B.position.y += hop * .055; B.rotation.z += Math.sin(t * Math.PI) * .07 * (o.calm ? .3 : 1); for (const s of turns) if (b >= s && b < s + 1) { const e = 1 - Math.pow(1 - u, 3); B.rotation.y += e * Math.PI * 2; } } };
+  },
+  /* the photo: a pose each, another one next time, and still while it is taken */
+  pose(p, at, o) { const L = ['hsHero', 'hsStar', 'wave', 'hsDisco', 'cheer', 'hsMuscles', 'hsWide', 'hsModel'], narrow = o.n > 1 && o.k > 0 && o.k < o.n - 1, N = narrow ? ['wave', 'cheer', 'hsMuscles', 'clap'] : L.filter(q => !(o.n > 1 && /Wide|Star/.test(q))), k = N[(Math.floor(at / 1000) + o.k * 3) % N.length]; p.w.pose(k, { speed: 10 }); p.w.express(o.k % 2 ? 'laughing' : 'happy'); return { end: at + 1300, shut: o.k % 2 === 1, look: () => V(o.eye.x, o.eye.y, o.eye.z), face: () => (o.n > 1 ? .5 - o.k / (o.n - 1) : 0) * .5 }; },
+  talk(p, at) { p.w.pose('talk'); p.w.express('happy'); p.w.talk(true); return { end: at + 2400, off: q => q.w.talk(false) }; },
+  cheer(p, at) { p.w.pose('cheer'); p.w.express('cheering'); return { end: at + 2200 }; }
+};

@@ -37,7 +37,7 @@ FILES.splice(FILES.indexOf("bell.js"), 0, "desk.js"); FILES.splice(FILES.indexOf
 FILES.splice(FILES.indexOf("teams.js"), 0, "big-room.js");
 FILES.splice(FILES.indexOf("shells.js") + 1, 0, "garage-room.js", "things.js", "aim.js", "look-around.js", "home-room.js", "arrange.js");
 FILES.splice(FILES.indexOf("soft.js") + 1, 0, "timer.js", "turn.js");
-FILES.splice(FILES.indexOf("one-lobby.js") + 1, 0, "session-menu.js");
+FILES.splice(FILES.indexOf("one-lobby.js") + 1, 0, "session-menu.js"); FILES.splice(FILES.indexOf("bell.js") + 1, 0, "door.js"); FILES.push("together-core.js", "together.js", "visit-live.js");
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

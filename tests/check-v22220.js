@@ -10,6 +10,7 @@ const FINE = {
   ".sd-announce": "words in the middle, nothing painted at the edge",
   "#fvCine": "a film scene of a few seconds that ends by itself, with its own black bar at the bottom",
   ".sf-layer": "a film scene of a few seconds; the red edge that stays (.sf-edge) stands beside it",
+  ".vl": "see-through, over the garage's own page, which never scrolls: the address bar has nothing to slide away for",
   "#fvConfetti": "loose paper, no edge to see",
   "body.game-page .stage-decor": "not shown any more (game-frame.css)"
 };

@@ -767,6 +767,6 @@ root.TPWhereTogether = { words: S, far: far, state: function(){ return { run: ru
   var m = /[?&]code=([A-Z2-9]{6})(?:&|$)/i.exec(location.search), code = m ? m[1].toUpperCase() : "";
   try { code = sessionStorage.getItem("rrgJoinInvite") || code; sessionStorage.removeItem("rrgJoinInvite"); } catch(e){}
   // Not before it is known who is here: somebody signed in would be asked for a name like a stranger.
-  (function go(n){ if (!RRG._authResolved && n < 80) return setTimeout(function(){ go(n + 1); }, 100); if (code) TPStudy.join(code, true); else if (!aloneBack()) TPStudy.back(); })(0);
+  (function go(n){ if (!RRG._authResolved && n < 80) return setTimeout(function(){ go(n + 1); }, 100); if (code) TPStudy.join(code, true); else if (TPRooms.brings("written") || !aloneBack()) TPStudy.back(); })(0);
 })();
 })(window);

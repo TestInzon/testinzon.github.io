@@ -33,7 +33,7 @@ function world(o){
   // 1. The files
   const size = f => { try { return fs.statSync(path.join(dir, f + ".mp3")).size; } catch(e){ return 0; } }, bad = all.filter(f => size(f) < 1500 || size(f) > 20000);
   check("every recorded sound has its file, light enough for a phone" + (bad.length ? ": " + bad : ""), all.length > 20 && !bad.length);
-  check("all of them together stay under 220 kB", all.reduce((s, f) => s + size(f), 0) < 220000);
+  check("all of them together stay under 260 kB", all.reduce((s, f) => s + size(f), 0) < 260000);
   check("none lies there unused", fs.readdirSync(dir).filter(f => /^k-/.test(f)).every(f => all.includes(f.replace(/\.mp3$/, ""))));
   check("each is cut by the script in tools/", all.every(f => { const s = read("tools/kenney-sounds.py"); return s.includes("'" + f + "'") || s.includes("f'" + f.replace(/\d$/, "{")); }));
   // 2. Every moment still has our own sound under it
