@@ -72,6 +72,8 @@ export const POSES = {
   drive: { L: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, R: { a: [.25, -.55, .8], f: [-.1, -.05, 1], curl: .6 }, sit: 1, fan: .25 },
   /* on a hang glider: flat out, both hands on the bar; on a board: sideways, arms out */
   fly: { L: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, R: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, fan: .25 },
+  /* a bird in the air by itself: wings spread, all its feathers open (ride3d.js, beats) */
+  soar: { L: { a: [.98, .06, .10], f: [.97, .10, .12], curl: 0 }, R: { a: [.98, .06, .10], f: [.97, .10, .12], curl: 0 }, fan: 1 },
   board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, legL: .06, legR: -.06 },
   /* two on one board (ride-two.js): the arm between them stays low, so nobody's hand is in the other */
   boardA: { L: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .3, legL: .06, legR: -.06 },

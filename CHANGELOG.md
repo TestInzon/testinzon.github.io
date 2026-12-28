@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🪽 [2.768.0] — 2026-12-29 AEDT — Sunny, Kiki and Maggie fly with their own wings
+
+- **Asked by:** the owner, 28 Dec 2026: "should I be allowed to abandon the hang glider and just start regular flying if Im a bird?"
+- For the three birds the large button says **Fly**, no longer Jump: a tap is a hop, held they beat their wings and rise, let go they glide down, and they sit down by themselves where there is room. Seven metres up, about four seconds of beating; a ring round the button shows how much breath is left, on the ground it comes back
+- In the air under the hang glider a blue button says **Own wings**: they let go, the glider folds onto their back, and on they fly. The glider still goes higher (twelve metres) and twice as far for each metre down
+- Everybody else flies with the hang glider only, as agreed. Nobody flies up a mountain, on their own wings neither
+- Take-off with the hang glider needs no run-up any more: where there is no room to run, the wind lifts one up from the spot
+- **For the code:** a sixth kind, `wings`, in ride-core.js (`WING`, told as "rw|…"), `aloft`, `flap`, `loose` in ride3d.js, the pose `soar` in characters3d.js. A parked vehicle stays where it stands meanwhile (`a.kept`)
+- **Tried:** 4,870 flights from everywhere in the village on our own copy, all down again; two devices with accounts on our own copy of Firebase: each sees the other at full speed on foot, in the air and on all five vehicles
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## ✨ [2.767.0] — 2026-12-29 AEDT — A keepsake from each of the fifteen places, for your garage
 
 - **Asked by:** the owner, 28 Dec 2026: "maybe an accessory or something", "Or sculpture that can go in their house or something", "a keepsake for the house sounds great", and of the picture, "Yeah, the keepsakes look good."

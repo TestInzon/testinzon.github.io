@@ -25,3 +25,6 @@
 @media (max-height:480px){ .ride-pad{ bottom:calc(var(--edge) + var(--ride-low, 0px)); } .ride-right{ bottom:calc(var(--edge) + var(--ride-low, 0px)); } } @media (max-height:480px) and (min-width:421px){ .ride-ui:not(.keyed) .ride-right{ flex-direction:row; align-items:flex-end; } }
 @media (max-width:339px){ .ride-pad{ width:108px; height:108px; } .ride-ui .ride-b.main{ width:80px; height:80px; } .ride-ui .ride-b{ width:58px; height:58px; } }
 @media (prefers-reduced-motion:reduce){ .ride-b, .ride-pad i, .ride-say, .ride-sign{ transition:none !important; } .ride-b.act.wait .ride-ic{ animation:none; } }
+/* a bird's breath: the ring round its button, on a computer a line at the button's foot. Nothing to see while it is full */
+.sq .ws-jump svg.ws-ring{ width:calc(100% + 6px); height:calc(100% + 6px); max-width:none; opacity:calc(100 - var(--ring, 100)); transition:opacity .4s ease; }
+@media (hover:hover) and (pointer:fine){ .sq .ws-jump:has(.ws-ring)::after{ content:""; position:absolute; left:16px; right:16px; bottom:5px; height:3px; border-radius:3px; opacity:calc(100 - var(--ring, 100)); background:linear-gradient(90deg, var(--accent) calc(var(--ring, 100) * 1%), rgba(20, 40, 80, .16) 0); pointer-events:none; } }
