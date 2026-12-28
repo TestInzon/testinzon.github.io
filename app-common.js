@@ -930,6 +930,7 @@ function musicPrefSet(patch){
 // v2.358.0: noted on the device until the account has confirmed it, also while
 // the account is still loading (leave-seat.js, "Chosen here").
 function rrgSavePref(key, value){
+  if (/(^|\/)(undefined|null|NaN|)(\/|$)/.test(String(key))) return;      // a name that was never made is no place to keep anything
   try { if (typeof TPSeat !== "undefined") TPSeat.owe(key, value); } catch(e){}
   try {
     if (typeof RRG === "undefined" || !RRG.user || !RRG._db) return;

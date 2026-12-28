@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.672.0] — 2026-12-29 AEDT — "New personal best!" belongs to the verses it was made on
+
+- **Found in** the stress test of everything new: the practice database held a best under the name "undefined" for every account that had played Fast & Victorious.
+- **Cause:** the best was filed under a name that the chosen passage doesn't carry, so all passages shared one. After one perfect round no other passage could
+  have a new best on percent, and an easy verse was praised as a record over a hard chapter. The race against your best self (ghost.js) has names of its own and was right all along.
+- **Now** each passage has its own best, on the device and in the account. The old one of all passages together stays where it is and is never read again,
+  so the first round on each passage quietly sets its mark. Nothing under a name that was never made is saved to an account any more (rrgSavePref).
+- **Stamp the Word** keeps its bests by its settings and was not touched by this.
+- **Check:** `check-v2-best-each.js` reads both races: whatever is asked of a passage must be something a passage has.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🎯 [2.671.0] — 2026-12-28 AEDT — A choice moves its own marker, nobody else's
 
 - "What's that verse again?": changing the version no longer makes "How many verses" jump to 10 and slide back.
