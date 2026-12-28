@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.689.0] — 2026-12-28 AEDT — Seven checks no longer slip on a busy computer
+
+- **Asked by:** the owner's list before Live: every check has to be green, and red only when something is wrong.
+- **people.mjs:** the pretend clock runs half as fast on a busy computer. A page that was late there lost its seat, as if that person had gone.
+- **look.mjs:** looks at a face until its light is up, up to fourteen times, and stops as soon as the colour can be told.
+- **goes.mjs:** the site's own "slow, I try again" is no fault by itself; every scene asked for still has to come.
+- **files.mjs:** waits for the scripts of a release as long as more of them keep coming.
+- **walk.mjs:** looks for open ground in every direction, also when the spot it stands on lies close to a post.
+- **slow.mjs, name-once.mjs:** press the notice again when it was drawn anew in that moment, and wait until the name has gone.
+- **For players:** nothing changes.
+- **Status:** On Test.
+
 ## 🐛 [2.688.0] — 2026-12-29 AEDT — White words on brown in "What's that verse again?"
 
 - The panel behind the photo, the handbook and every window there: the chosen side of a switch had dark words on dark brown. They are white now, in light and dark.

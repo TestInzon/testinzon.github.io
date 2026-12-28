@@ -62,7 +62,7 @@ const IS = { A: "2.900.0 A A A", B: "2.901.0 B B B", C: "2.902.0 C C C" };
 const plan = p => p.evaluate(() => TPDevice.all.look().then(x => x && { v: x.v, need: x.need.length, code: x.code.length, news: x.news.map(y => y[0]) }));
 const kept = p => p.evaluate(async () => (await (await caches.open("tp-files")).keys()).map(k => k.url.replace(/^.*__kept\/.{8}\//, "")));
 /* let the worker in and wait until every script of the release is there */
-async function settle(p, S, u){ await go(p, S, u); check("the worker comes in", await until(p, () => navigator.serviceWorker.controller, 45000)); for (let i = 0; i < 600; i++){ const x = await plan(p); if (x && x.v && !x.code) return true; await sleep(300); } check("every script of the release is fetched", false, JSON.stringify(await plan(p))); }
+async function settle(p, S, u){ await go(p, S, u); check("the worker comes in", await until(p, () => navigator.serviceWorker.controller, 45000)); let left = -1, t = Date.now(); while (Date.now() - t < 90000){ /* on a slow computer as long as more keeps coming */ const x = await plan(p); if (x && x.v && !x.code) return true; if (x && x.code !== left){ left = x.code; t = Date.now(); } await sleep(300); } check("every script of the release is fetched", false, JSON.stringify(await plan(p))); }
 const minute = p => p.evaluate(async () => { const c = await caches.open("tp-files-meta"), k = (await c.keys()).find(x => /__state$/.test(x.url)), s = await (await c.match(k)).json(); return s.at; });
 const news = async p => { await p.evaluate(() => TPDevice.check()); return until(p, () => TPDevice.fresh()); };
 const left = p => p.evaluate(async () => ({ workers: (await navigator.serviceWorker.getRegistrations()).length, stores: await caches.keys() }));

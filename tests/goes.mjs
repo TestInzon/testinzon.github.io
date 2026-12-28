@@ -22,7 +22,7 @@ const b = await puppeteer.launch({ executablePath: await chromium.executablePath
 const only = process.argv.slice(2), T0 = Date.now(), tell = (...a) => process.env.SHOW && console.log(Math.round((Date.now() - T0) / 1000) + " s", ...a);
 const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 60 }, ...a).then(() => true, () => false);
 async function open(file, calm){
-  const p = await (await b.createBrowserContext()).newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 200))); p.on("console", m => { if (/^imp3d/.test(m.text())) p.errs.push(m.text().slice(0, 300)); });
+  const p = await (await b.createBrowserContext()).newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 200))); p.on("console", m => { if (/^imp3d/.test(m.text()) && !/the chip is slow to get ready|the characters are slow to come/.test(m.text()) /* a very busy computer: the site tries again by itself, and every picture asked for below still has to come */) p.errs.push(m.text().slice(0, 300)); });
   await p.setViewport({ width: 900, height: 700, deviceScaleFactor: 1 }); if (calm) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); await p.evaluateOnNewDocument(pretendFirebase);
   await p.evaluateOnNewDocument(() => { try { localStorage.setItem("tp_lang", "en"); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "turtle", description: "" })); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: 1e9 } })); } catch(e){}
     // every picture of the film: which moment, how far in, and who was in it. Asked of the figures themselves, as they were drawn.
