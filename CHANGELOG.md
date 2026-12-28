@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.684.0] — 2026-12-29 AEDT — In the flat race names no longer lie on each other while cars pass
+
+- **Found on** Test, in a team race of four at Ultra low's flat road: "Te|Grace", one name half under the next, for a second or two at every overtaking.
+- **Cause:** a name found its place for the spot its car was on its way to. The car glides there, and until it arrived the names were set for a picture that hadn't come yet.
+- **Now** a name goes by where its car is seen, seven times a second while anything moves, in both races, alone and in rooms. Nothing is measured for it, so it costs a slow device next to nothing.
+- **Check:** `race-names.mjs` watches four whole races with bots picture by picture: the version before fails it in Stamp the Word with names over each other for up to two seconds.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🐛 [2.683.0] — 2026-12-29 AEDT — Korean: a little word no longer breaks off after a quotation mark
 
 - **Found in** the stress test of everything new, on a 360 px phone after a race: "새 구절 1개가 ‘내 구절’" and, alone at the start of the next line, "에 더해졌어요".

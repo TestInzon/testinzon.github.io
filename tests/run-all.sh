@@ -28,7 +28,7 @@ wait
 # the bell and its list, and all that can stand beside the pill, at every width; and a friend who waves
 ( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs; one node tests/calls.mjs ) &
 # what a panel holds stays inside it, in a low window too; and a room of thirty in both games, nothing wider than the window
-( one node tests/inside.mjs; one node tests/chat-button.mjs; one node tests/big-room.mjs; one node tests/on-top.mjs ) &
+( one node tests/inside.mjs; one node tests/chat-button.mjs; one node tests/big-room.mjs; one node tests/on-top.mjs; one node tests/race-names.mjs ) &
 wait
 # whole Impostor rounds as somebody who only watches: the page stays where it is, what is asked is on the screen, the reminder comes
 one node tests/still-round.mjs

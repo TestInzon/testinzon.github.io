@@ -259,6 +259,7 @@ const sdRaceAnim = (function(){
       const road = Math.max(1, rbWidth(track) - 62) / (shell._cam ? shell._cam.b - shell._cam.a : 1);
       camera(shell, track, slim, dt, now);
       Object.keys(shell._markers || {}).forEach(function(id){ step(shell._markers[id], dt, road, now); });
+      if (!slim && shell._rows && now - (shell._namesAt || 0) > 140){ const at = Object.keys(shell._markers || {}).map(function(id){ const s = shell._markers[id]._ph; return s && s.x ? Math.round(s.x * road) : 0; }).join() + (shell._cam ? "|" + Math.round(shell._cam.a * road) : ""); if (at !== shell._names){ shell._names = at; shell._namesAt = now; sdRaceLabels(track, shell._rows, shell._markers); } }
       any = true;
     });
     if (any) requestAnimationFrame(tick); else running = false;
@@ -313,6 +314,10 @@ function rbNameWidth(nm, slim){
   if (!w){ w = nm.offsetWidth || 0; if (w) RB_WIDE.set(key, w); }
   return w || 80;
 }
+/* v2.684.0 (28 Dec 2026, seen on Test: two names on one another while their cars drew level): a name is placed where its car is seen now, not where it
+   is on its way to. The car glides there for a second or two, and until then the names stood ready for a picture that hadn't come yet.
+   While anything moves they are placed anew seven times a second (tick). */
+function rrgCarAt(m, r){ const s = m && m._ph; return s && typeof s.x === "number" ? s.x : r.p; }
 function sdRaceLabels(track, rows, markers){
   const W = rbWidth(track), slim = !!(track.parentNode && track.parentNode.classList && track.parentNode.classList.contains("rb-slim"));
   if (!W) return;
@@ -320,16 +325,16 @@ function sdRaceLabels(track, rows, markers){
   [0, 1].forEach(function(lane){
     const inLane = rows.filter(function(r){ return (r.lane ? 1 : 0) === lane; })
       .slice().sort(function(a, b){ return (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.p - a.p; });   // v2.92.0: my own name first
-    const placed = [];
+    const placed = [], x_ = {}; inLane.forEach(function(r){ x_[r.id] = rrgCarAt(markers[r.id], r); });
     inLane.forEach(function(r){
       const m = markers[r.id]; if (!m) return;
       const nm = m.querySelector(".rb-name"); if (!nm) return;
       const w = rbNameWidth(nm, slim);
-      const at = rrgSeenAt(m, r.p);
+      const at = rrgSeenAt(m, x_[r.id]);
       if (at < -0.03 || at > 1.04) return;   // out of the picture: a tag at the edge says so
       const mx = 2 + Math.max(0, Math.min(1, at)) * road;
       const flip = at > 0.8;
-      nm.style.left = flip ? "auto" : "0"; nm.style.right = flip ? "0" : "auto";
+      if (nm._flip !== flip){ nm._flip = flip; nm.style.left = flip ? "auto" : "0"; nm.style.right = flip ? "0" : "auto"; }
       const x0 = flip ? mx + 48 - w : mx;
       // v2.197.0: a name steps just clear of the one in its way, or takes the row beside it, whichever keeps it
       // nearer its car. It used to step by its own width, so a short name next to a long one vanished as they passed.
@@ -353,19 +358,18 @@ function sdRaceLabels(track, rows, markers){
       // row 1 steps away from the road (lane A up, lane B down) into the
       // track's wider margin; row 2, the last resort, steps in over the road.
       const out = lane === 0 ? -1 : 1, step = best.row === 1 ? out : best.row === 2 ? -out : 0;
-      nm.style.setProperty("--ldy", step * ROW + "px");
-      nm.style.setProperty("--ldx", best.dx + "px");
-      nm.dataset.row = best.row;
+      const to = Math.round(best.dx) + "," + step * ROW;
+      if (nm._to !== to){ nm._to = to; nm.style.setProperty("--ldy", step * ROW + "px"); nm.style.setProperty("--ldx", Math.round(best.dx) + "px"); nm.dataset.row = best.row; }
       // v2.92.0: ten near the line on a phone: a name that would only fit
       // over the vehicles (or on top of another name) steps out until there
       // is room. The faces still show who is who.
       const cars = best.row === 2 && inLane.some(function(o){
-        const ox = 2 + Math.max(0, Math.min(1, rrgSeenAt(markers[o.id], o.p))) * road;
+        const ox = 2 + Math.max(0, Math.min(1, rrgSeenAt(markers[o.id], x_[o.id]))) * road;
         return best.left < ox + 50 && best.right > ox + 2; });
       // Two label-widths off, a slow starter's name stood by the finish line.
       const hide = !r.me && (cars || best.over > 0);
       if (hide) placed.pop();
-      nm.style.visibility = hide ? "hidden" : "";
+      if (nm._hid !== hide){ nm._hid = hide; nm.style.visibility = hide ? "hidden" : ""; }
     });
   });
 }
