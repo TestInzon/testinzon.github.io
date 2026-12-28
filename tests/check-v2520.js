@@ -308,7 +308,7 @@ function fakePage(opts){
   p.els.rvStart.click(); await p.flush();
   check("guest, Korean site: starts on 개역한글, labels in Korean", /id="rvVer_korean" data-tr="korean" aria-pressed="true">개역한글</.test(p.els.rvSheet.innerHTML) && /번역본/.test(p.els.rvSheet.innerHTML) && /외울 때 쓴 번역본이에요/.test(p.els.rvSheet.innerHTML) && />개역한글</.test(p.els.rvSheet.innerHTML));
   p.els.rvVer_niv1984.click();
-  check("Korean switch note", /이제부터 이 구절은 NIV 1984\(으\)로 복습해요/.test(p.els.rvVerHint.textContent));
+  check("Korean switch note", /이제부터 이 구절은 NIV 1984로 복습해요/.test(p.els.rvVerHint.textContent));
   // ── 6. Korean (the owner, 23 Dec 2026: every English build gets its Korean counterpart) ──
   const strSrc = rvSrc.match(/var RV_STR = (\{[\s\S]*?\n\});/);
   const STR = strSrc ? vm.runInNewContext("(" + strSrc[1] + ")") : {};

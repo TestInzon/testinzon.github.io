@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.629.0] — 2026-12-28 AEDT — Reviews in Korean: "개역한글로 통과했어요", without the brackets
+
+- A verse passed in another Bible version read "개역한글(으)로 통과했어요". All three names take 로, so the brackets are gone, here and where a
+  switched version is confirmed. tests/check-v2-five.js looks for it. No Firebase change. Revert point: the version before.
+
 ## ✨ [2.628.0] — 2026-12-28 AEDT — Make your own word lists for Impostor
 
 - **The owner:** "Allow user to make a custom list. Accessible in their profile or garage?" His thumbs-up: any word, rude ones refused in both languages.
