@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.712.0] — 2026-12-29 AEDT — Koda's stickers show the new head, and the leaf crown lies close at the back
+
+- **Follows:** v2.710.0 (Koda's rounder head).
+- **Stickers:** Koda's six for friends' garages are drawn again with the rounder head. Same names, sizes, ribbons and words; whoever has one on the wall sees the new picture.
+- **Leaf crown:** the small leaves on the twig behind the ears lean on the head. One stood off alone when seen from the side.
+- No Firebase change. Revert point: v2.711.0.
+- **Checks:** check-v2-stickers.js, check-v25200.js, clip.mjs wear:koda.
+- **Status:** On Test. 3D seen on our own computer, not on a real phone.
+
 ## ✨ [2.711.0] — 2026-12-29 AEDT — See who is waiting to play, and lobbies open to everyone (switched off until Firebase knows them)
 
 - **Asked by:** the owner, Dec 28: "see who's waiting to play an activity, even if it's strangers", "For these open lobbies, only ready made", "let's make sure that models don't clip other models".

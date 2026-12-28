@@ -57,7 +57,7 @@
   // ── Words ──
   var MOOD = { hello: ["Hello!", "안녕하세요!"], lovely: ["Lovely garage!", "차고가 멋져요!"], bravo: ["Well done!", "참 잘했어요!"], thanks: ["Thank you!", "고마워요!"], strong: ["You can do it!", "할 수 있어요!"], play: ["Let's play!", "같이 놀아요!"] };
   var SAY = { from: ["From {name}", "{name}님이 줬어요"], some: ["a friend", "친구"], mine: ["You left this", "내가 남겼어요"], theirs: ["From a friend of {name}", "{name}님의 친구가 남겼어요"] };      // what the circle says, for whoever looks round (aim.js)
-  var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })(), ART = "assets/stickers/", ARTV = "?v=1";
+  var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })(), ART = "assets/stickers/", ARTV = "?v=2";
   function ko(){ return RRG.langPref() === "ko" ? 1 : 0; }
   function ref(k){ var v = verse(k); return v ? (ko() ? "계 " : "Rv ") + v[0] + ":" + v[1] : ""; }
   function name(k){ return verse(k) ? ref(k) : MOOD[k.split("-")[1]][ko()]; }

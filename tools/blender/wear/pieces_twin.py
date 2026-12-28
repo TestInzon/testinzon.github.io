@@ -62,8 +62,14 @@ def leafcrown(K):
             if min(D_)>.016: break
             m=m@R('x',4)
         K.blade(m,L*1.05,w/5.3*.92,'leaf' if i%2==0 else 'leaf2',.012,.80,.22,.13,(9,5))
+    def down(m):      # behind the ears a leaf leans on the round of the head, or its tip stands off alone when seen from the side
+        for t in range(-44,10,2):
+            D_=[]
+            for c in ap(m@R('x',t),np.array([[u*.02*k_,.125*k_,0] for k_ in (.3,.55,.8,1.) for u in (-1,0,1)])): h=hd.find_nearest(Vector(c)); D_.append((c-np.array(h[0]))@np.array(h[1]))
+            if min(D_)>.007: return t
+        return 9
     for a,y0_ in ((-92,.02),(95,.02),(-74,.05),(77,.05),(150,-.05),(-150,-.05),(180,-.07)):      # smaller ones along the twig
-        for s in (1,-1): m=f.M(a,float(line(np.array(a))) if abs(a)<118 else -.06,.016,up=6,roll=-s*72-(8 if s>0 else -8)); K.blade(m@R('x',9),.125,.024,'leaf2' if s>0 else 'leaf',.012,.8,.2,.13,(6,4))
+        for s in (1,-1): m=f.M(a,float(line(np.array(a))) if abs(a)<118 else -.06,.016,up=6,roll=-s*72-(8 if s>0 else -8)); K.blade(m@R('x',9 if abs(a)<118 else down(m)),.125,.024,'leaf2' if s>0 else 'leaf',.012,.8,.2,.13,(6,4))
     for x,y,r in ((446,300,.074),(512,304,.062),(562,309,.056)):
         p,n=at_(x,y,.036); K.ball(T(*p),r*.62,'bloom2',12); k=[36,230,700][K.q]; i=np.arange(k)+.5; e=np.arccos(1-1.75*i/k); t=i*2.39996; u=nrm(np.cross(n,[.1,1,.2])); w=np.cross(n,u); rn=np.random.default_rng(x)
         for j in range(k): z=n*np.cos(e[j])+(u*np.cos(t[j])+w*np.sin(t[j]))*np.sin(e[j]); q=nrm(np.cross(z,[.3,.2,.9])); q2=np.cross(z,q); b=p+z*r*.5; b_=[.0115,.0050,.0026][K.q]; tip=p+z*r*rn.uniform(.95,1.18); K.add(np.array([b+q*b_,b-q*b_*.5+q2*b_*.86,b-q*b_*.5-q2*b_*.86,tip]),np.array([[0,1,3],[1,2,3],[2,0,3]]),'bloom' if j%4 else 'bloom2',85)
