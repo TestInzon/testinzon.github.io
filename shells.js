@@ -771,7 +771,9 @@
     if (v.who !== me || atHome() || Date.now() - num(v.at) > 600000 || balance(mine()) < v.to) return seen(null);
     due = { from: balance(mine()) - (v.to - v.from), to: balance(mine()), gift: v.gift }; clearTimeout(dropT); dropT = setTimeout(dropTick, 1100);
   }
-  function windowOpen(){ return !!document.querySelector("#characterSheet:not([hidden]), .pp-panel.pp-open:not(.hidden), .tc-open, body.sb-drawer-open, html.hs-showing"); }
+  function windowOpen(){ return !!document.querySelector("#characterSheet:not([hidden]), .pp-panel.pp-open:not(.hidden), .tc-open, body.sb-drawer-open, html.hs-showing") || modal(); }
+  // any window somebody has open, whichever it is (28 Dec 2026: the pop-up came in under the handbook and took the keyboard's place from it)
+  function modal(){ return [].some.call(document.querySelectorAll('[aria-modal="true"]'), function(e){ return e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.getClientRects().length > 0; }); }
   function notNow(p){
     var a = document.activeElement;     // the bell's list is a pp-panel too, and stays on the page when closed
     return document.hidden || !p || !p.getClientRects().length || busy() || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||

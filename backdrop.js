@@ -100,7 +100,8 @@
         R()._achOnWay > 0 || !!(window.TPAch && TPAch.busy()) || !!(window.Podium3D && Podium3D.active && Podium3D.active()) ||
         root.classList.contains("tc-open") || root.classList.contains("sd-restoring") || root.classList.contains("sd-guest-setup") ||
         !!(a && a.matches && a.matches("input:not([type=checkbox]):not([type=range]), textarea, select") && a.value) ||
-        [].some.call(document.querySelectorAll("#leaveRoundAsk, .still-ask:not([hidden]), .invite-banner.show, .ach-pop.show, .pp-panel.pp-open, .sb-drawer-open"), function(e){ return e.getClientRects().length > 0; });
+        [].some.call(document.querySelectorAll("#leaveRoundAsk, .still-ask:not([hidden]), .invite-banner.show, .ach-pop.show, .pp-panel.pp-open, .sb-drawer-open"), function(e){ return e.getClientRects().length > 0; }) ||
+        [].some.call(document.querySelectorAll('[aria-modal="true"]'), function(e){ return e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.getClientRects().length > 0; });      // any window somebody has open (28 Dec 2026: the news came in under the handbook and took the keyboard's place from it)
     } catch(e){ return true; }
   }
   function tick(){

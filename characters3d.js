@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=19';
+import { putOn, dyeOf, needs, cutAhead } from './characters3d-own.js?v=20';
 import { Coat, HAIR } from './characters3d-fur.js?v=6';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -631,5 +631,5 @@ class Character {
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
   const light = o.detail === 'light', e = fetchModel(id, light); e.users++;
-  try { const m = await e.ready; await needs(o.look, light); return new Character(e, m, o); } catch (x) { e.users--; throw x; }
+  try { const m = await e.ready; await needs(o.look, light); await cutAhead(id, o, bare => { e.users++; return new Character(e, m, bare); }); return new Character(e, m, o); } catch (x) { e.users--; throw x; }
 }

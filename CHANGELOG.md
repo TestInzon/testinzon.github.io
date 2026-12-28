@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.663.0] — 2026-12-28 AEDT — News never comes in over an open window, and a dressed Koda no longer holds the page
+
+- **Asked by:** the owner's list before Live: every check has to be green. The full run on main found these.
+- **First visit:** the pop-up about shells waited for some windows, not for all. Opened within the first seconds, the handbook got it underneath, and the keyboard's place
+  went to a button nobody could see. News (shells.js, backdrop.js) now waits while any window is open, and comes once it is closed.
+- **Koda's sun hat, in every 3D scene:** the openings for the ears were worked out in one go, a fifth to a third of a second on our computer, longer on a phone, in
+  which nothing answered. Now in pieces of a few milliseconds before Koda appears (cutAhead in characters3d-own.js). The hat itself is the same.
+- **Check that measured wrongly:** stops.mjs took WebGL 2's name away from the page, so three.js worked as on very old devices: seconds that no player ever waits.
+- **Checks that slipped on a busy computer, now steady:** stops.mjs, frozen.mjs, handbook.mjs, timer.mjs, files.mjs, smooth.mjs wait for what they look at, or measure against the same
+  step with nothing in its way. handbook.mjs also asks that no news comes in while somebody reads.
+- **Status:** On Test. Real phones not tried.
+
 ## 🐛 [2.662.0] — 2026-12-28 AEDT — Graphics in Settings fits an open Fold, and Stamp the Word's podium a small phone on its side
 
 - **Settings, Graphics:** in a window of 760 to about 890 px, as on an open Fold, the last of the five names, "Ultra low", stood over the edge of its pill in English.

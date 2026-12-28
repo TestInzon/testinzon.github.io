@@ -273,7 +273,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=13').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=14').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for
@@ -410,7 +410,16 @@ function shapes(key0, P, light, hex) {
   return g;
 }
 /* the same with its openings, for this body's fin or ears */
-function opened(C, key, P, hex, o, geo) { const k = key + (o.detail === 'light' ? '-lite' : '') + (hex || '') + '|' + C.id; let g = made.get(k); if (!g) made.set(k, g = through(C, geo, { ...P.through, both: true })); if (g !== geo) C.earsHeld = true; return g; }
+function opened(C, key, P, hex, o, geo) { const k = cutKey(C.id, key, hex, o.detail === 'light'); let g = made.get(k); if (!g) made.set(k, g = through(C, geo, { ...P.through, both: true })); if (g !== geo) C.earsHeld = true; return g; }
+/* The openings in what somebody wears, cut in pieces of a few milliseconds before the character itself is made: in one go they held the page for a fifth
+   of a second on our computer, longer on a phone. make: the body alone, which nobody sees. What goes wrong here is simply done in one go later */
+const cutKey = (id, key, hex, light) => key + (light ? '-lite' : '') + (hex || '') + '|' + id, turnOf = () => new Promise(go => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
+export async function cutAhead(id, o, make) {
+  const on = wearing(id, o.look), P = PIECES[id], to = dyeOf(id, o.look), light = o.detail === 'light', all = on.acc.map(a => [a.key, a.P, a.hex]); if (on.own && P) all.push([id, P, to && to.hex]);
+  const l = all.filter(([k, P, hex]) => P.through && !P.file && !made.has(cutKey(id, k, hex, light))); if (!l.length) return;
+  const C = make({ detail: o.detail, fur: false, bare: true }); let t0 = performance.now(); const breathe = async () => { if (performance.now() - t0 > 6) { await turnOf(); t0 = performance.now(); } };
+  try { for (const [key, P, hex] of l) { const g = shapes(key, P, light, hex), way = opening(C, g.solid, { ...P.through, both: true }); await breathe(); for (let r = way.next(); ; r = way.next()) { if (r.done) { made.set(cutKey(id, key, hex, light), r.value); break; } await breathe(); } } } catch (x) { console.warn('cut ahead', x); } finally { C.dispose(); }
+}
 function piece(C, key, P, hex, o) {
   if (P.file) return built(C, key, P, hex, o); materials(); const g = shapes(key, P, o.detail === 'light', hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
   let w = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) w.add(n.userData.rest); q.position.copy(w).negate();
@@ -431,6 +440,7 @@ function over(q, cloth) { const f = 1 + cloth / .30, z = .04; q.position.x *= f;
 /* puts on what a character wears; it must stand at rest, as it is made. Gives back its own piece, or null when that is part of the model or
    left off; the others are in C.acc */
 export function putOn(C, o = {}) {
+  if (o.bare) { C.acc = []; return null; }
   const on = wearing(C.id, o.look), P = PIECES[C.id], to = dyeOf(C.id, o.look);
   const put = (key, P, hex) => { const q = piece(C, key, P, hex, o); q.userData.place = P.place || P.spot; q.userData.press = P.press; return q; };      // its place, for a game that brings clothes of its own
   C.acc = on.acc.map(a => put(a.key, a.P, a.hex));
