@@ -118,8 +118,9 @@
      page. In My house it stands in the room, in Origin over "← Home", which stays. The reviews' own parts have their own (review-page.js) */
   function stand(){
     if (!id || pill || d.getElementById("stageRoot")) return;
-    var home = d.querySelector("a.home-link"), room = d.getElementById("hsOver"), head = d.querySelector("body > header:not(.topbar)");
-    if (home){ var line = d.createElement("div"); line.className = "home-link-wrap"; make("home-link"); pill.firstChild.replaceWith("← "); line.appendChild(pill); home.parentNode.insertAdjacentElement("beforebegin", line); } else if (room) room.appendChild(make("in-house")); else if (head) head.insertAdjacentElement("afterend", make("on-page"));
+    var home = d.querySelector("a.home-link"), room = d.getElementById("hsOver"), head = d.querySelector("body > header:not(.topbar)"), world = d.querySelector(".sq");
+    if (world){ make("in-world"); pill.setAttribute("data-fades", ""); (d.querySelector(".ws-place") || world).insertAdjacentElement(d.querySelector(".ws-place") ? "afterend" : "beforeend", pill); }      // beside the world's name (world-screen.js)
+    else if (home){ var line = d.createElement("div"); line.className = "home-link-wrap"; make("home-link"); pill.firstChild.replaceWith("← "); line.appendChild(pill); home.parentNode.insertAdjacentElement("beforebegin", line); } else if (room) room.appendChild(make("in-house")); else if (head) head.insertAdjacentElement("afterend", make("on-page"));
     if (file() === "review" && pill){ var part = function(){ pill.hidden = /^#(plan|verses|calendar|past|grit)$/.test(w.location.hash); }; part(); w.addEventListener("hashchange", part); w.addEventListener("popstate", part); }
   }
   stand(); if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", stand);      // at once where the page is already there: it may be about to scroll

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌬️ [2.762.0] — 2026-12-29 AEDT — The windmill has real sails, and "My house" stands in line
+
+- **The windmill:** its sails were flat sheets that shone at night. Now they are cloth on a wooden frame, filled by the wind between the bars and tied with ropes, and dark at night like the houses. The white birds don't shine at night either.
+- **The way back:** the pill to the page one came from, such as "My house", hung loose under the top row. It stands beside the village's name now, at every width; on narrow phones its arrow alone.
+- **For the code:** mill-sails.js. `V.mill` says where the sails turn, which way they face and how far they reach, for whoever flies. way-back.js `in-world`, placed by world-screen.js.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🎨 [2.761.0] — 2026-12-29 AEDT — One sees the watering can pour at the village's tree
 
 - **What was wrong:** while one's character watered the tree, the button for talking to the guide lay over the can on a phone, and the character's back or the guide himself hid the water.

@@ -30,6 +30,8 @@ root.TPScreen = function(o){
   function make(tag, cls, more){ var e = D.createElement(tag); e.className = cls; Object.keys(more || {}).forEach(function(k){ e.setAttribute(k, more[k]); }); el.appendChild(e); return e; }
   var place = make("button", "ws-place", { type: "button", "data-ws": "map", "data-fades": "" }), row = make("div", "ws-row"), sheet = make("div", "ws-over"), nudge = make("p", "ws-nudge", { role: "status" });
   row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button>'; var bag = row.firstChild, jump = row.lastChild;
+  /* the way back (way-back.js), for whoever came from another page: right beside the name, however wide that is */
+  var back = D.getElementById("tpBack"), wide = null; if (back && /in-world/.test(back.className)){ place.insertAdjacentElement("afterend", back); if (window.ResizeObserver){ wide = new ResizeObserver(function(){ el.style.setProperty("--ws-place", place.offsetWidth + "px"); }); wide.observe(place); } }
   function kbd(k){ return "<kbd aria-hidden='true'>" + esc(k) + "</kbd>"; }
   function letter(k){ return (k || "").replace(/^Key/, ""); }
   function sorted(kind){ return Object.keys(tiles).map(function(k){ return tiles[k]; }).filter(function(t){ return t.kind === kind && !(t.gone && t.gone()); }).sort(function(a, b){ return (a.at || 50) - (b.at || 50); }); }
@@ -92,7 +94,7 @@ root.TPScreen = function(o){
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
     fresh: function(id){ if (!known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); },
     stage: function(n){ if (n === undefined) return stage; if (n !== stage){ var grown = n > stage; stage = n; paint(); if (grown){ var b = n > 1 ? bag : jump; b.classList.add("new"); setTimeout(function(){ b.classList.remove("new"); }, 1200); } } return stage; },
-    away: function(x){ off = x || {}; paint(); }, end: function(){ dead = true; on.forEach(function(f){ f(); }); [place, row, sheet, nudge].forEach(function(e){ e.remove(); }); }
+    away: function(x){ off = x || {}; paint(); }, end: function(){ dead = true; if (wide) wide.disconnect(); on.forEach(function(f){ f(); }); [place, row, sheet, nudge].forEach(function(e){ e.remove(); }); }
   };
 };
 root.TPScreen.W = W;
