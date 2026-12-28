@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.711.0] — 2026-12-29 AEDT — See who is waiting to play, and lobbies open to everyone (switched off until Firebase knows them)
+
+- **Asked by:** the owner, Dec 28: "see who's waiting to play an activity, even if it's strangers", "For these open lobbies, only ready made", "let's make sure that models don't clip other models".
+- **In the lobby:** the host of a lobby in Fast & Victorious, Stamp the Word and What's that verse again? gets a row "Who can come in": Friends, by code or invite, as ever and from the start; or Everyone.
+- **In the village:** whoever waits in a lobby for everyone stands beside that activity's door as their character, with their name. The sign over the house says how many are waiting, the card at the door says who, and one tap joins them. Nobody there: "Wait here for others" makes such a lobby at once. It leaves the door when the match starts, the lobby is full, closed or for friends again.
+- **With strangers in it:** fifteen ready-made lines in place of the field to type in, in each reader's own language; accounts only; no descriptions; what friends had written before is cleared as the lobby opens; nobody the host has blocked comes in, and a lobby somebody you blocked waits in isn't shown to you. A lobby that was open once keeps to this for as long as it lives.
+- **Until the new lines are in Firebase** no lobby shows the row, no door shows anybody, and every lobby works exactly as before (tried with today's rules).
+- **Not yet:** Impostor (its clues are typed; it needs ready-made ones first) and Origin.
+- **The village:** nobody can stand so close to a bench or a lamp that a tail or a crest reaches into it. The still picture for devices without 3D is new, with everybody clear of the benches.
+- **For the code:** open-lobby.js; `rooms/CODE/open` and `open/CODE`; rules in 13pages/friends-together/RULES.md; tests/check-v2-open-lobby.js.
+- **Status:** On Test, not on Live. Firebase change needed, NOT made: it waits for the owner's yes. Real phones not tried.
 ## 🐨 [2.710.0] — 2026-12-29 AEDT — Koda's head is rounder, in one even grey
 
 - **Asked by:** the owner, 28 Dec 2026: "Koala's head without the bucket hat looks like the top half, like the brain part, is bigger and darker", and of the new head: "Let's put it all to test."

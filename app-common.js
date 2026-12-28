@@ -4448,6 +4448,8 @@ const RRG_STRINGS = {
   "late.between":      { en: "Round {x} of {n} is over, and you join when this match ends.", ko: "{n}라운드 중 {x}라운드가 끝났어요. 이 경기가 끝나면 바로 들어가요." },
   "late.over":         { en: "This match is over, and you join in a moment.", ko: "이번 경기가 끝났어요. 잠시 뒤에 들어가요." },
   "late.pill":         { en: "In next", ko: "다음 경기부터" },
+  "lo.opened":         { en: "The lobby is open to everyone now. The chat has ready-made lines only.", ko: "이제 모두에게 열린 로비예요. 채팅은 준비된 말로만 해요." },
+  "lo.closed":         { en: "Only friends can come in now, by code or invite.", ko: "이제 친구만 코드나 초대로 들어올 수 있어요." },
   "late.joined":       { en: "{name} joined the room and plays from the next match", ko: "{name}님이 방에 들어왔어요. 다음 경기부터 함께해요" },
   "late.in":           { en: "You're in!", ko: "이제 함께해요!" },
   "late.alone":        { en: "The others have left, so you're back in the lobby.", ko: "다른 사람들이 모두 나가서 로비로 돌아왔어요." },

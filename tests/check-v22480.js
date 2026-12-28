@@ -99,7 +99,7 @@ check("whoever was moved is told", /RRG\.toast\(t\("tm\.now"/.test(read("teams.j
 // ── 7 · the chat, in the order it was said, open at its newest line ──
 ["fast-victorious.html", "stamp.html"].forEach(f => { const s = read(f), kids = [];
   const box = { scrollTop: 0, scrollHeight: 99, get firstChild(){ return kids[0] || null; }, get lastElementChild(){ return kids[kids.length - 1] || null; }, insertBefore(d, b){ kids.splice(b ? kids.indexOf(b) : kids.length, 0, d); } };
-  const c = { $: () => box, chat: { seen: {}, countFrom: Infinity }, sfxChat(){}, botWords: String, chatEventLine: m => m.text, Date, requestAnimationFrame: g => g(), sdChatVisible: () => true,
+  const c = { $: () => box, mpState: { room: {} }, TPOpen: { heard: m => m }, chat: { seen: {}, countFrom: Infinity }, sfxChat(){}, botWords: String, chatEventLine: m => m.text, Date, requestAnimationFrame: g => g(), sdChatVisible: () => true,
     document: { createElement: () => ({ get previousElementSibling(){ return kids[kids.indexOf(this) - 1] || null; }, get nextSibling(){ return kids[kids.indexOf(this) + 1] || null; } }) } };
   vm.createContext(c); vm.runInContext(fn(s, "chatRender") + fn(s, "chatToEnd"), c);
   ["-c", "-a", "-b", "-d", "-a"].forEach(k => c.chatRender(k, { kind: "event", text: k }));

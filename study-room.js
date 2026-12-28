@@ -36,7 +36,7 @@
 var CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", GRACE_MS = 60000, LOOK_MS = 15000, AT_MS = 4000, SAY_MS = 5000;
 function which(){ return page.game === "origin" ? "origin" : "where"; }
 function most(){ return TPSeat.ROOMS[which()].most; }   // how many a room holds: the table in leave-seat.js
-var KEYS = ["hostId", "status", "round", "game", "createdAt", "closing", "closeReason", "quiet", "players", "put", "play", "teams", "teamsN"];
+var KEYS = ["hostId", "status", "round", "game", "createdAt", "closing", "closeReason", "quiet", "players", "put", "play", "teams", "teamsN", "open"];
 var HUB = typeof RRG !== "undefined";   // Origin loads no app-common.js and hands over what is needed (window.TPOrigin)
 var W = {
   "st.title": ["Study together", "함께 공부하기"],
@@ -311,6 +311,7 @@ async function join(code, byLink){
 function shut(room, code, id){
   if (TPSeat.over(room)) return TPHost.late(room, code) ? null : t("imp.roomClosed");
   if ((room.put || {})[id]) return t("st.wasOut");
+  if (root.TPOpen && TPOpen.shut(room)) return TPOpen.shut(room);      // open to everyone: accounts only (open-lobby.js)
   return Object.keys(room.players || {}).length >= most() && !room.players[id] ? t("st.full", { n: most() }) : "";
 }
 function over(pl, id){   // more people than seats: the latest to sit down gives way

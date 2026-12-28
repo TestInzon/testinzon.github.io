@@ -18,7 +18,7 @@ const P = (team, more) => Object.assign({ name: "x", team, online: true, joinedA
   r.learn(z); check("even teams next time go by how each one did", r.strong().a.s === 200 && r.strong().a.n === 2 && r.strong().c.s === 90, r.strong());
   const one = make({ room: { teams: true, players: { a: P(1), c: P(2, { online: false }) } }, x, a: { 0: { a: { v: "1:1+", g: 100 } } } }); check("nobody to compare with: no score is written", one.averages(x) === null); check("one person alone is no team match", !make({ room: { teams: true, players: { a: P(1) } }, x, a: { 0: { a: { v: "1:1+", g: 9 } } } }).united()); }
 check("the games' own teams, on the page before it needs them", /teams\.css/.test(H) && /big-room\.css/.test(H) && /big-room\.js[\s\S]*teams\.js[\s\S]*where-together\.js/.test(H) && /TM\.page\(\{ room: teamRoom/.test(W) && /TM\.list\(/.test(W) && /TM\.paint\(/.test(W));
-check("the room's part about teams arrives", /KEYS = \[[^\]]*"teams", "teamsN"\]/.test(S));
+check("the room's part about teams arrives", /KEYS = \[[^\]]*"teams", "teamsN"[^\]]*\]/.test(S));
 check("written once, with the verse, by whoever opens it", /if \(tm\)\{ c\.tm = c\.tm \|\| \{\}; c\.tm\[c\.i\] = tm; \}/.test(W));
 check("whoever comes in the middle has a team at once", /if \(x && TM\.on\(room\(\)\)\) TM\.seat\(teamRoom\(\)\);/.test(W));
 check("in teams: no table of people, no place, no miss on a friend's face", /if \(on\) return sideScore\(x\); score\(/.test(W) && /var every = on \? ""/.test(W) && /on && id !== me\(\) \? said\[id\] \? "has" : "wait"/.test(W));

@@ -90,7 +90,7 @@ check("sfx.js loads on all 8 pages", pages.every(p => /<script src="sfx\.js\?v=[
 for (const [n, s] of [["F&V", fv], ["Stamp", st]]){
   check(n + ": countdown ticks and GO", /numEl\.textContent = String\(n\);\s*(FVCine\.count\([^\n]+\s*)?(if \(!cine\) )?sfx\("count"\);/.test(s) && /sfx\("go"\);.{0,70} (sdAnnounce|FVCine\.go)\(RRG\.t\("sd\.go"\)/.test(s));
   check(n + ": lobby joins and leaves", /mpState\.room = room;\s*sfxLobby\(room\);/.test(s));
-  check(n + ": chat from others, not history", /chat\.seen\[key\] = true;\s*sfxChat\(msg\);/.test(s) && /now - msg\.at < 6000/.test(s));
+  check(n + ": chat from others, not history", /chat\.seen\[key\] = true;\s*msg = TPOpen\.heard\([^\n]+\s*if \(!msg\) return;\s*sfxChat\(msg\);/.test(s) && /now - msg\.at < 6000/.test(s));
   check(n + ": invite copied", /function mpCopyInvite\(\)\{\s*sfx\("copy"\);/.test(s));
   check(n + ": the winner hears win, the rest finish", /sfx\(\w+(\[0\])?\.playerId === mpState\.playerId \? "win" : "finish"\);/.test(s) || /FVCine\.winner\(\{[\s\S]{0,300}me: top\.playerId === mpState\.playerId/.test(s));
 }

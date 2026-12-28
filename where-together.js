@@ -174,8 +174,10 @@ function changed(){
   if (s.tr && !openTr && wh.tr !== s.tr && !wh.mineTr && (TPStudy.isHost() || (s.tr === "korean") === K.ko())){ openTr = s.tr; return K.load(s.tr).then(function(){ wh.tr = s.tr; openTr = ""; draw(true); }, function(){ openTr = ""; draw(); }); }
   if (wh.wantTr && wh.wantTr !== wh.tr){ var w = wh.wantTr; wh.wantTr = ""; K.load(w).then(function(){ wh.tr = w; draw(true); }, function(){}); }
   if (x && TM.on(room())) TM.seat(teamRoom());      // somebody who comes in the middle of a round has a team at once
-  draw(); if (!room()) return; step(x); beat(); bots(x);
+  draw(); if (!room()) return; opened(x); step(x); beat(); bots(x);
 }
+/* who can come in, and what strangers may say to each other (open-lobby.js) */
+function opened(x){ if (!solo()) TPOpen.room({ room: room(), code: TPStudy.code(), ref: TPStudy.ref(), me: me(), game: "written", most: MAX, going: !!(x && !x.over), box: function(){ return document.querySelector("#lobbyPanel .wh-teams"); } }); }
 /* ── The bots' picks ── */
 var botT = 0, rested = { k: "", at: 0 }, picks = {};
 function botPick(x, id){
@@ -668,14 +670,16 @@ function chatOn(){
 }
 function chatOff(){ if (chat.ref) chat.ref.off("child_added", chat.cb); chat.ref = null; chat.l = []; chat.unread = 0; }
 function more(m){
+  if (!TPOpen.heard(m, room())) return;
   chat.l.push(m); if (chat.l.length > 60) chat.l.shift();
   if (m.kind === "msg" && Date.now() > chat.from && m.from !== me()){ if (!waits(m)) K.sfx("chat"); if (!visible()) chat.unread++; }
   lines(); badge();
 }
-function say(key, p){ if (TPStudy.ref()) TPStudy.ref().child("chat").push({ kind: "event", key: key, params: p || {}, text: RRG.t(key, p || {}), at: firebase.database.ServerValue.TIMESTAMP }).catch(function(){}); }
+function say(key, p){ if (TPStudy.ref()) TPStudy.ref().child("chat").push({ kind: "event", key: key, params: p || {}, text: TPOpen.was(room()) ? "" : RRG.t(key, p || {}), at: firebase.database.ServerValue.TIMESTAMP }).catch(function(){}); }
 function lines(){
   var box = $("chatMessages"), held = 0; if (!box) return;
   var h = chat.l.map(function(m){
+    m = TPOpen.heard(m, room()); if (!m) return "";
     if (m.kind === "event") return '<div class="chat-event">' + esc(m.key && RRG.t(m.key) !== m.key ? RRG.t(m.key, m.params || {}) : m.text || "") + "</div>";
     if (waits(m)){ held++; return ""; }
     return '<div class="chat-msg has-face">' + avatarHTML(m) + "<span>" + RRG.sayerHTML(m.name) + esc(m.text) + "</span></div>"; }).join("");
@@ -685,7 +689,7 @@ function toEnd(){ var b = $("chatMessages"); if (!b) return; b.scrollTop = b.scr
 function visible(){ var p = $("chatWrap").parentNode; return p === $("chatHome") || (p === $("sheetChatSlot") && sheet) || (p === $("railChatSlot") && !$("sdRail").hidden && $("stageRoot").getAttribute("data-rail") !== "collapsed"); }
 function badge(){ if (visible()) chat.unread = 0; ["railUnread", "sdChatPillCount"].forEach(function(id){ $(id).hidden = !chat.unread; $(id).textContent = chat.unread > 99 ? "99+" : chat.unread; }); }
 $("chatForm").onsubmit = function(ev){
-  ev.preventDefault(); var i = $("chatInput"), t = i.value.trim().replace(/\s+/g, " ").slice(0, 300), p = players()[me()], x = run(); if (!t || !p || !TPStudy.ref()) return;
+  ev.preventDefault(); var i = $("chatInput"), t = i.value.trim().replace(/\s+/g, " ").slice(0, 300), p = players()[me()], x = run(); if (!t || !p || !TPStudy.ref() || TPOpen.was(room())) return;
   if (containsProfanity(t)){ $("chatNote").textContent = RRG.t("sd.chatNotAllowed"); return; }
   $("chatNote").textContent = ""; i.value = "";
   var m = { kind: "msg", from: me(), name: p.name, avatarId: p.avatarId || "", text: t, at: firebase.database.ServerValue.TIMESTAMP }; if (x && !x.over && ans(x.i)[me()]) m.v = x.id + ":" + x.i;
@@ -700,7 +704,7 @@ function goIn(){
   last = ""; my.key = ""; editing = false; wh.busy = wh.told = ""; wh.room = function(){ draw(true); }; K.forget(); chatOn(); changed();
 }
 function goOut(quiet){
-  clearTimeout(timer); clearTimeout(botT); aloneKeep(null); chatOff(); wh.room = null; wh.step = quiet ? "solo" : "mode"; shutMenu(); document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); if (root.TPReady) TPReady.hide();
+  clearTimeout(timer); clearTimeout(botT); aloneKeep(null); chatOff(); TPOpen.left(); wh.room = null; wh.step = quiet ? "solo" : "mode"; shutMenu(); document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); if (root.TPReady) TPReady.hide();
   var o = own; own = null; if (!wh.chs) return; if (!o) return K.start();
   wh.set = o.set; wh.n = o.n; wh.lv = o.lv; wh.rway = o.rway; X.gone(); X.stop();
   if (o.tr !== wh.tr) K.load(o.tr).then(function(){ wh.tr = o.tr; K.start(); }, function(){ K.start(); }); else K.start();

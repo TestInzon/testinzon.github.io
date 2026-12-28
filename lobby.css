@@ -424,3 +424,10 @@ body.game-page #soloPlayers.lv3 #soloSeats li.seat-card:hover{ transform:none; b
   body.game-page #soloPlayers.lv3 #soloSeats .seat-main{ flex-basis:calc(100% - 39px); }
 }
 html.tp-alone :is(#sdChatPill, #railStripChatBtn, #sdRail #railUnread){ display:none !important; }
+
+/* open-lobby.js: who can come in, and the ready-made lines in place of the chat's field */
+.lo-row .tp-seg{ flex:none; } #lobbyPanel.lv3 .lo-row .lv3-set-main{ flex:1 1 0; }
+.lo-row .lo-all{ flex:none; font:700 1.02rem/1.3 "Lexend","Noto Sans KR",sans-serif; color:var(--ink); }
+.lo-lines{ display:flex; flex-wrap:wrap; gap:8px; max-height:156px; overflow-y:auto; overscroll-behavior:contain; padding:2px; margin-top:10px; }
+.lo-lines > button{ flex:1 0 auto; max-width:100%; min-height:44px; padding:8px 14px; font-size:.92rem; }
+@media (max-width:560px){ .lo-row .tp-seg{ width:100%; } .lo-row .lo-all{ margin-left:52px; } }

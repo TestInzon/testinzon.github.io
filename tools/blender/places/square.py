@@ -317,8 +317,8 @@ def layout():
     x,z=4.1,14.6; pl(well(),x,z,.5); SOLID.append(('c',x,z,1.35)); x,z=-4.3,14.5; pl(cart(),x,z,2.0); SOLID.append(('c',x,z,1.3))
     for a in (.90,PI-.90): x,z=15.6*math.cos(a),15.6*math.sin(a); pl(tree(int(a*9),1.2,0,int(a*7)),x,z,a); W[near(x,z)].add(lathe([(1.05,0),(1.05,.42),(.86,.44),(.84,.34),(0,.34)],16,(1,2,3)),'#d3c5b9',M((x,0,z)),var=0); SOLID.append(('c',x,z,1.1))
     LAMPS=[(8.4,-15.0),(-8.4,-15.0),(9.2,6.2),(-9.2,6.2),(2.9,17.0),(-2.9,17.0)]
-    for i,(x,z) in enumerate(LAMPS): pl(lamppost(3.3),x,z,i); meta['glow'].append([x,3.68,z,1.]); SOLID.append(('c',x,z,.3))
-    for x,z in ((4.9,7.6),(-4.9,7.6),(8.6,-1.2),(-8.6,-1.2)): ry=math.atan2(-x,-z); pl(bench(),x,z,ry); SOLID.append(('r',x,z,ry,.95,.42))
+    for i,(x,z) in enumerate(LAMPS): pl(lamppost(3.3),x,z,i); meta['glow'].append([x,3.68,z,1.]); SOLID.append(('c',x,z,.52))
+    for x,z in ((4.9,7.6),(-4.9,7.6),(8.6,-1.2),(-8.6,-1.2)): ry=math.atan2(-x,-z); pl(bench(),x,z,ry); SOLID.append(('r',x,z,ry,1.15,.80))
     # strings of lights and pennants from lamp to lamp round the south, high enough to walk under
     def string(a,b,sag,n):
         a,b=np.array(a,float),np.array(b,float); pt=lambda t:a+(b-a)*t-np.array([0,sag*4*t*(1-t),0]); ch=near(*((a+b)/2)[[0,2]]); W[ch].add(tube([pt(t) for t in np.linspace(0,1,13)],.018,4,caps=False),'#4a4456',var=0); d=(b-a)/np.linalg.norm(b-a)
@@ -389,8 +389,8 @@ def layout():
         t=tree(i,1.05+.45*R(i+5),1 if R(i)>.4 else 0,i%5); 
         if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t])
         pl(t,x,z,i,ch=park(x,z)); taken.append((x,z,3.4)); SOLID.append(('c',x,z,.5)); nt+=1
-    for i,(x,z) in enumerate(((-9,-44.6),(1.5,-44.9),(17,-45.2),(-26,-38.4),(31,-40.3))): pl(bench(),x,z,PI,ch=park(x,z)); SOLID.append(('r',x,z,PI,.95,.42)); taken.append((x,z,.8))
-    for i,(x,z) in enumerate(((3.4,-30),(-1.2,-37),(3.2,-46),(12.6,-46.8),(-12,-48.6),(-22,-45.4),(22,-49.4),(34,-42.6))): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.25))
+    for i,(x,z) in enumerate(((-9,-44.6),(1.5,-44.9),(17,-45.2),(-26,-38.4),(31,-40.3))): pl(bench(),x,z,PI,ch=park(x,z)); SOLID.append(('r',x,z,PI,1.15,.80)); taken.append((x,z,.8))
+    for i,(x,z) in enumerate(((3.4,-30),(-1.2,-37),(3.2,-46),(12.6,-46.8),(-12,-48.6),(-22,-45.4),(22,-49.4),(34,-42.6))): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.48))
     for i in range(900):
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
@@ -404,7 +404,7 @@ def layout():
                 q=12.+k*6.+(.8 if sd>0 else 0)+R(ci); p=at(q); d=at(q+.5)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; c=p+o*(4.7+R(ci+3)*1.0); x,z=c; ci+=1
                 if offroad(x,z)<3.6 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
                 tk.append((x,z,2.0)); ry=math.atan2(-o[0],-o[1]); W[park(x,z)].put(cottage(ci,3.8+R(ci+1)*.8),M((x,gy(x,z)-.15,z),(0,ry,0),1.08),paints(ci)); SOLID.append(('r',x,z,ry,2.5,2.1)); taken.append((x,z,3)); meta['chim'].append([round(x,2),round(gy(x,z)+6.4,2),round(z,2)]) if k<3 else 0
-            if k%2==0: q=at(12+k*6.+2.6); x,z=q+np.array([2.2,.6]); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.25))
+            if k%2==0: q=at(12+k*6.+2.6); x,z=q+np.array([2.2,.6]); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
     for i in range(30):
         a=.05+R(i+800)*(PI-.1); r=31+R(i+900)*15; x,z=r*math.cos(a),r*math.sin(a)
         if offroad(x,z)<6 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
