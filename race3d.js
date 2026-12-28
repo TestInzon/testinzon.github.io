@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.695.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.695.0';
-import { fit, model } from './models3d.js?v=2.695.0';
-import { makeRoad, bump } from './race-road.js?v=2.695.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.695.0';
-import { AIR, airOf } from './race-air.js?v=2.695.0';
+import { loadCharacter } from './characters3d.js?v=2.696.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.696.0';
+import { fit, model } from './models3d.js?v=2.696.0';
+import { makeRoad, bump } from './race-road.js?v=2.696.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.696.0';
+import { AIR, airOf } from './race-air.js?v=2.696.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -890,7 +890,7 @@ class Car {
       clearTimeout(wait); if (this.gone) { c.dispose(); return; }
       for (const m of this.plain) m.visible = false;
       if (this.V) { this.who = c; const m = mount(this.V, c); this.spinG = m.spin; this.V.root.add(m.g); this.hop = 1; return; }
-      const h = c.info, k = 2.05 / (h.head.top - (h.sitDrop ?? 0.16));
+      const h = c.info, k = 2.05 / ((h.tall ?? h.head.top) - (h.sitDrop ?? 0.16));
       c.root.scale.setScalar(k); c.root.rotation.y = Math.PI / 2; c.root.position.set(-0.06, -0.42, 0);
       this.who = c; this.ride.add(c.root); c.pose('drive', { instant: true }).hold(this.helm.holds); tuck(c); this.hop = 1;
     }, plain);

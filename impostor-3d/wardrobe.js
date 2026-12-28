@@ -4,7 +4,7 @@
    The same clothes for everybody in the room to see: nothing here knows who the impostor is. */
 import { THREE, P, merge, S, RB, rod, TAU, HP, canvasTex, rnd, clamp } from './stage.js';
 import { lathe, xf, leaf, extrude } from './kit.js';
-import { opening } from '../characters3d-own.js?v=21';
+import { opening } from '../characters3d-own.js?v=22';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */
@@ -16,7 +16,7 @@ function measure(C) {
   const part = new Uint8Array(p.count); let lo = 9, legs = 0;
   for (let i = 0; i < p.count; i++) { const n = names[si.getX(i)], x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2; if (TORSO.test(n)) { part[i] = 1; lo = Math.min(lo, y); } else if (/^(leg|foot)/.test(n)) { part[i] = 4; legs = Math.max(legs, y); } else if (/^tail/.test(n)) part[i] = 5; else if (ARM.test(n) || /^(hand|fan)/.test(n)) { const s = n.endsWith('R') ? 'R' : 'L', A = arms[s]; part[i] = s === 'L' ? 2 : 3; A.l = Math.max(A.l, (x - A.a.x) * A.d.x + (y - A.a.y) * A.d.y + (z - A.a.z) * A.d.z); } }
   /* clothes end above the legs in a straight hem, never between them (the owner: nothing anybody wears may look like swimwear) */
-  const y0 = Math.max(lo, low, B.legL ? Math.min(Math.max(w('legL').y, legs) + HEM, top - 0.5) : lo + HEM * 2), fit = { part, y0, y1: top, arms, haunch: legs > y0 + 0.03 }; // haunch: strong thighs that reach up under the hem (Roo, Wally)
+  const y0 = Math.max(lo, low, B.legL ? Math.min(Math.max(w('legL').y, legs) + HEM, top - (C.info.tall ? 0.35 : 0.5)) : lo + HEM * 2), fit = { part, y0, y1: top, arms, haunch: legs > y0 + 0.03 }; // haunch: strong thighs that reach up under the hem (Roo, Wally)
   fit.low = !part.some((q, i) => q === 5 && p.getY(i) * 2.2 > y0 + HEM); // a tail that starts under the hem: the cloth goes on over it. One that starts higher comes out above
   // how far the surface is from the middle, by height and direction (0 = front, positive = the character's own left)
   const NY = 22, NA = 24, R = new Float32Array(NY * NA); for (let i = 0; i < p.count; i++) if (part[i] === 1 || (part[i] === 4 && fit.haunch && p.getY(i) * 2.2 > y0 - 0.01)) { const x = p.getX(i) * 2.2, y = p.getY(i) * 2.2, z = p.getZ(i) * 2.2, r = Math.round((y - y0) / (top - y0) * (NY - 1)), a = ((Math.round(Math.atan2(x, z) / TAU * NA) % NA) + NA) % NA; if (r >= 0 && r < NY) R[r * NA + a] = Math.max(R[r * NA + a], Math.hypot(x, z)); }

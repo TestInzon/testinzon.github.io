@@ -3,9 +3,13 @@ stand up, a sprig of wattle by the left one. What sits by that ear takes the wat
 from pieces import *
 from pieces_body import *
 import pieces as _p
+def H(K,y):
+    """Wally became shorter on Dec 28, 2026 (tools/blender/wally): heights here are those of the taller one, this says where they are now"""
+    from scipy.interpolate import PchipInterpolator
+    return y-.20*(1 if K.b.kind=='face' else float(PchipInterpolator([-.2,.10,.36,.56,.86,1.14,2.4],[0,0,.36,.48,.76,1,1])(y)))
 def by_ear(K,out=0.,roll=0.,yaw=48,lean=-32):
     """by the left ear, where the wattle is; in the picture turned a little more to whoever looks"""
-    return (T(.250,1.706,.130)@R('y',22)@R('x',-14) if K.b.kind=='face' else T(.238,1.682,.040)@R('y',yaw)@R('x',lean))@T(0,0,out)@R('z',roll)
+    return (T(.250,H(K,1.706),.130)@R('y',22)@R('x',-14) if K.b.kind=='face' else T(.238,H(K,1.682),.040)@R('y',yaw)@R('x',lean))@T(0,0,out)@R('z',roll)
 def round_(y): return lambda V,M:y+5.6*V[:,0]**2-V[:,1]      # a round neckline in the picture, up to behind the cheeks
 def few(K,M): return lighten(M,1000) if K.q==0 else M      # for small views: fewer faces before the stripes are drawn, not after
 @piece('wallaby-pot','head')
@@ -48,15 +52,15 @@ def strawberry(K):
 def bee(K):
     """a knitted jumper with a bee's stripes, short sleeves for short arms, two small wings on the back"""
     K.ink('wool','#f9c433','knit',True); K.ink('wool2','#dfa51d','knit',True); K.ink('dark','#4a3528','knit'); K.ink('wing','#e4f4fa','glass'); K.ink('vein','#a9d3e2','glass'); S0=skin(K); face=K.b.kind=='face'
-    M=relax(cuts(S0,under(K,0,.2,1.000,.2) if not face else round_(1.035),at(.375),wrist_(K,.58)),3); M=few(K,M); M=plain(M,'wool')
-    H_=(.47,.62,.77,.92) if not face else (.845,.915,.985); w=.036 if not face else .021; b=lambda V,M,h,s:s*(V[:,1]-h)+w; M=split(M,*[at(h+s*w) for h in H_ for s in (1,-1)]); M=split(M,armhole(.42)); c=M['V'][M['F']].mean(1); ar=M['arm'][M['F']].mean(1); M['ink'][(np.min([np.abs(c[:,1]-h) for h in H_],axis=0)<w)&(ar<.42)]='dark'
+    M=relax(cuts(S0,under(K,0,.2,H(K,1.000),.2) if not face else round_(H(K,1.035)),at(H(K,.375)),wrist_(K,.58)),3); M=few(K,M); M=plain(M,'wool')
+    H_=[H(K,y) for y in ((.47,.62,.77,.92) if not face else (.845,.915,.985))]; w=.036 if not face else .021; b=lambda V,M,h,s:s*(V[:,1]-h)+w; M=split(M,*[at(h+s*w) for h in H_ for s in (1,-1)]); M=split(M,armhole(.42)); c=M['V'][M['F']].mean(1); ar=M['arm'][M['F']].mean(1); M['ink'][(np.min([np.abs(c[:,1]-h) for h in H_],axis=0)<w)&(ar<.42)]='dark'
     K.thick=.030; M['kept']=True; p=wear(K,M,.018 if K.q else .027,None,'wool2'); trim(K,p,.0125,'dark',step=.026,flat=.85)
     if not face:
         for s in (1,-1):
-            m=Ft(K,s*.040,.880,.022,back=True)
+            m=Ft(K,s*.040,H(K,.880),.022,back=True)
             with on(K,m):
                 for d,L,q in ((50,.300,.078),(98,.205,.058)): g=m@T(-s*.0,0,.006)@R('z',s*d)@R('x',16); K.blade(g,L,q,'wing',.012,-.15,.10,.08,(11,7)); K.tube(ap(g,np.array([[0,.012,.008],[q*.15*s,L*.5,.012],[0,L*.86,.014]])),.0040,'vein',4)
-        m=Ft(K,0,.880,.026,back=True); K.ball(m@S(1,1.3,.6),.022,'dark',10)
+        m=Ft(K,0,H(K,.880),.026,back=True); K.ball(m@S(1,1.3,.6),.022,'dark',10)
 def three(k):
     """the 3 as one line"""
     a=np.linspace(150,-82,k)*D; up=np.c_[np.cos(a)*.034,np.sin(a)*.031+.031]; b=np.linspace(82,-150,k)*D; lo=np.c_[np.cos(b)*.037,np.sin(b)*.034-.029]; return np.r_[up,[[-.004,.001]],lo]
@@ -64,9 +68,9 @@ def three(k):
 def runner(K):
     """a runner's loose vest with a paper number pinned on, before and behind"""
     K.ink('mesh','#38a9b8','cloth',True); K.ink('mesh2','#23808f','cloth',True); K.ink('side','#ffd45c','cloth'); K.ink('paper','#fffaf0','paper'); K.ink('num','#33415c','paper'); K.ink('pin','#d5dbe2','silver'); face=K.b.kind=='face'; S0=skin(K)
-    M=relax(cuts(S0,under(K,.060,.11) if not face else round_(1.035),at(.410),armhole(.55)),3); M=few(K,M); M=plain(M,'mesh'); g=lambda V,M:np.abs(V[:,2]+.02+.10*(.9-V[:,1]))-.060 if not face else np.full(len(V),1.)
-    if not face: M=split(M,g,at(.452)); c=M['V'][M['F']].mean(1); M['ink'][(np.abs(c[:,2]+.02+.10*(.9-c[:,1]))<.060)&(c[:,1]<.90)&(M['arm'][M['F']].mean(1)<.35)]='side'; M['ink'][c[:,1]<.452]='mesh2'
-    M['kept']=True; p=wear(K,M,.018 if K.q else .027,None,'mesh2'); trim(K,p,.0105,'side',step=.026,flat=.8); yc,w,h=(.700,.128,.098) if not face else (.962,.100,.066); k=1.12 if not face else .78
+    M=relax(cuts(S0,under(K,.060,.11) if not face else round_(H(K,1.035)),at(H(K,.410)),armhole(.55)),3); M=few(K,M); M=plain(M,'mesh'); g=lambda V,M:np.abs(V[:,2]+.02+.10*(H(K,.9)-V[:,1]))-.060 if not face else np.full(len(V),1.)
+    if not face: M=split(M,g,at(H(K,.452))); c=M['V'][M['F']].mean(1); M['ink'][(np.abs(c[:,2]+.02+.10*(H(K,.9)-c[:,1]))<.060)&(c[:,1]<H(K,.90))&(M['arm'][M['F']].mean(1)<.35)]='side'; M['ink'][c[:,1]<H(K,.452)]='mesh2'
+    M['kept']=True; p=wear(K,M,.018 if K.q else .027,None,'mesh2'); trim(K,p,.0105,'side',step=.026,flat=.8); yc,w,h=(H(K,.700),.128,.098) if not face else (H(K,.962),.100,.066); k=1.12 if not face else .78
     for s in (1,-1) if not face else (1,):
         bk=s<0; y0=yc+(.10 if bk else 0); r=.018
         def on_(P,out): return np.array([Ft(K,x*s,y0+y,out,back=bk,e=.03)[:3,3] for x,y in P])
@@ -88,7 +92,7 @@ def olive(K):
 @piece('wallaby-pinwheel','head')
 def pinwheel(K):
     """a paper windmill on its stick, tucked in by the ear"""
-    K.ink('p1','#9067dc','paper',True); K.ink('p2','#7750c0','paper',True); K.ink('q1','#fff0c2','paper'); K.ink('q2','#f0d589','paper'); K.ink('stick','#e0bd88','wood'); K.ink('pin','#ffd04a','gold'); face=K.b.kind=='face'; m=T(.020,-.010,.020)@by_ear(K,.066,8,30,-20) if face else T(-.004,-.006,.004)@by_ear(K,.007,8,50,-34); r=.150
+    K.ink('p1','#9067dc','paper',True); K.ink('p2','#7750c0','paper',True); K.ink('q1','#fff0c2','paper'); K.ink('q2','#f0d589','paper'); K.ink('stick','#e0bd88','wood'); K.ink('pin','#ffd04a','gold'); face=K.b.kind=='face'; m=T(.020,-.010,.020)@by_ear(K,.066,8,30,-20) if face else T(-.004,-.006,.014)@by_ear(K,.007,8,50,-34); r=.150
     e=ap(m,np.array([[0,-.200,-.03]]))[0]; h,no=K.b.head.find_nearest(Vector(e))[:2]; h=np.array(h)+.004*np.array(no); a=ap(m,np.array([[0,.006,-.014]]))[0]
     K.tube(np.array([a,(a+h)/2,h]),.0085,'stick',K.n(8,5)); K.ball(T(*h),.0110,'stick',8)
     n,k=K.n(8,4),K.n(9,5); u=np.linspace(.0,1,n); v=np.linspace(0,1,k)

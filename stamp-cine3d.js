@@ -27,7 +27,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e -
 
 /* hands on the desk, and two more ways to sit at a test */
 /* how each one sits: how far back, so that no belly goes into the desk, and how thick a cushion, so that short arms come over its edge */
-const SIT = { dolphin: [-.02, .03], wombat: [-.13, .03], turtle: [-.07, 0], cockatoo: [0, .18], koala: [-.12, 0], platypus: [-.18, .04], kookaburra: [-.25, .03], wallaby: [-.04, .04], magpie: [-.27, 0] };
+const SIT = { dolphin: [-.02, .03], wombat: [-.13, .03], turtle: [-.07, 0], cockatoo: [0, .18], koala: [-.12, 0], platypus: [-.18, .04], kookaburra: [-.25, .03], wallaby: [-.04, .11], magpie: [-.27, 0] };
 export const EDGE = DESK.z - DESK.d / 2;   // the desk's near edge, from the stool
 const W = { a: [.40, -.60, .70], f: [-.42, .02, .90] };
 POSES.desk = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }, R: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 } };

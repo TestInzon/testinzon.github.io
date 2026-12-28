@@ -107,7 +107,7 @@ export const ways = M => {
   return { near, passes, route };
 };
 /* the middle of the face as each of them stands (measured), Lumi a little lower and Roo a little higher: a small one and a tall one see another room */
-export const EYES = { finn: 1.43, wommy: 1.41, lumi: 1.12, sunny: 1.10, koda: 1.41, paddy: 1.50, kiki: 1.40, maggie: 1.60, roo: 1.70, wally: 1.35 };
+export const EYES = { finn: 1.43, wommy: 1.41, lumi: 1.12, sunny: 1.10, koda: 1.41, paddy: 1.50, kiki: 1.40, maggie: 1.60, roo: 1.70, wally: 1.17 };
 export function walker(H) {
   let tilt = 0, M = null, on = false, mix = 0, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0, x = 0, z = 0, y = 0, tall = 1.3, vx = 0, vz = 0, side = 0, ahead = 0, veer = 0, way = null, gone = 0, hid = [], stood = null, face = 0, body = null, fast = false, hurry = 0, eye = null; const e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
   let pic = null, sun = null; const WIDTH = 1.75, outside = () => z > 3.2 || M.y(x, z) < -.12;

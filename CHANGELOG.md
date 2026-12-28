@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.696.0] — 2026-12-29 AEDT — Wally is a wallaby: a tenth shorter than Roo, with a face like Roo's
+
+- **Asked by:** the owner, 28 Dec 2026: "wally actually needed to be shorter and slightly stockier lower half bc wallaby?", "Make eyes flush with forehead like roo", "maybe we can make Wally's basically the same with some slight changes", and of the size "10% for sure."
+- **Wally:** 10 % shorter than Roo (he was 1 % taller), rounder thighs, sturdier shins. His head is built on Roo's shape, so the eyes lie level with the forehead from every side; ears, colours, wattle and a slightly longer nose stay his. Both sizes of the model; every skin colour still fits.
+- An open mouth ends above his chin. Before, seen from the side, the tongue ran down his throat.
+- **Fitted to him:** all accessories and his wattle, steering wheel, handlebar and hang glider, skateboard, Impostor's clothes and stool, the cushion at Stamp's desk, both podiums, how far he reaches in a garage, the height he sees from when he walks there. He stays shorter than the others in a car, too (`tall` in his model).
+- **Drawn again:** 23 pictures of him in My house, six of the races (Outback, Night city), four of Stamp's hall.
+- **New check:** check-v2-eyes-level.js: nobody's eyes stand out of the face, no open mouth runs under the chin, Wally stays about a tenth shorter than Roo.
+- No Firebase change. Revert point: v2.695.0 (the taller Wally).
+- **Checks:** check-v2-eyes-level.js, clip.mjs, feet.mjs, arrange.mjs.
+- **Status:** On Test. 3D seen on our own computer, not on a real phone.
+
 ## 🎨 [2.695.0] — 2026-12-29 AEDT — The winner podiums have depth behind the winners too
 
 - **From the same wish:** the blur that grows with distance, in every 3D scene. The podiums of Fast & Victorious, Stamp the Word and "What's that verse again?" had none: the crowd stood as sharp as the winners.

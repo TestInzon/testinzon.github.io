@@ -71,7 +71,7 @@ def button(K,m,r,ink,rim=None,holes=None):
         if holes and K.q: [K.ball(m@T(a*r*.26,b*r*.26,.007),r*.13,holes,6) for a in (1,-1) for b in (1,-1)]
 def AX(V,z0=0.): return np.degrees(np.arctan2(V[:,0],V[:,2]-z0))
 low=lambda *f:np.minimum.reduce(f)
-NL=dict(finn=.86,wommy=.93,lumi=.98,sunny=.70,koda=.93,paddy=1.0,kiki=.95,roo=1.0,wally=1.0,maggie=1.18)      # cloth starts here, under what is worn round the neck
+NL=dict(finn=.86,wommy=.93,lumi=.98,sunny=.70,koda=.93,paddy=1.0,kiki=.95,roo=1.0,wally=.818,maggie=1.18)      # cloth starts here, under what is worn round the neck
 Z0=dict(finn=.02,wommy=0,lumi=0,sunny=0,koda=0,paddy=0,kiki=.1,roo=0,wally=0,maggie=.08)
 def torso(K,hem,arm=.30,neck=None,scoop=0.,w=.2,legs=None):
     """a sleeveless top: from the hem up to the neck line, which dips by scoop in front"""
