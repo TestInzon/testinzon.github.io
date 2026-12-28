@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.634.0] — 2026-12-28 AEDT — Your verses: chapters side by side begin at the same height
+
+- **The chapter maps on "Your verses"** stood in the middle of their card, so two chapters of different length had headings at different heights. They all begin at the top now.
+
 ## 🎨 [2.633.0] — 2026-12-28 AEDT — Today says one clear thing to do, and Reviews is now "Your verses"
 
 - **Today card, the same on Home and on "Your verses"**: the left says the one thing to do now with its button, the right what comes next: the days verses come back, or the study plan. For somebody new it offers a first verse and shows why a verse comes back.

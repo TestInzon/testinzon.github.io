@@ -61,5 +61,6 @@ check("the handbook calls it so", /Your verses/.test(book) && /내 구절/.test(
 const old = []; fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f)).forEach(f => read(f).split("\n").forEach((l, i) => { const t = /the owner/.test(l) ? "" : l.replace(/^\s*(\/\/|\*|<!--).*/, "").replace(/ \/\/ .*$/, ""); if (/"Reviews"(?!, ko: "복습(?: 횟수)?")|복습 현황|Reviews page|on Reviews\b|Review summary/.test(t)) old.push(f + ":" + (i + 1)); }));
 check("nobody calls the page by its old name", !old.length, old);
 // ── 5. The look ──
+check("chapters side by side begin at the same height, whatever their length (seen on Test, v2.633.0)", /\.rs-map\{[^}]*justify-content:flex-start/.test(css));
 check("no fixed height that cuts the card, and the button is a full target", !/\.td-card[^{]*\{[^}]*[^-]height:\d+px/.test(css) && /max-width:310px/.test(css));
 console.log(`check-v2-your-verses: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
