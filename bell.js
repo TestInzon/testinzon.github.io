@@ -210,7 +210,7 @@
   }
   // The bar is drawn anew now and then: the same bell goes back in, right before the pill.
   function place(){
-    var bar = document.querySelector(".topbar"), chip = document.getElementById("profileChipBtn");
+    var bar = document.querySelector(".topbar"), chip = document.getElementById("profileChipBtn"); once();      // with the bar's first picture
     if (!bar || !chip || chip.parentNode !== bar){ if (btn) btn.remove(); return false; }
     if (!btn) make();
     if (chip.previousElementSibling !== btn){ bar.insertBefore(btn, chip); if (held && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true }); }
@@ -384,7 +384,7 @@
   }
   function fit(){
     var bar = document.querySelector(".topbar"), n = 0; if (!bar || !bar.offsetWidth) return;
-    do { "word name friends mark tight".split(" ").forEach(function(c){ bar.classList.toggle("fit-" + c, (" " + FIT[n] + " ").indexOf(" " + c + " ") >= 0); }); } while (!fits(bar) && ++n < FIT.length);
+    do { "word name friends mark tight".split(" ").forEach(function(c){ bar.classList.toggle("fit-" + c, (" " + FIT[n] + " ").indexOf(" " + c + " ") >= 0); }); size(); } while (!fits(bar) && ++n < FIT.length);
   }
   function room(){
     var bar = document.querySelector(".topbar"); if (!bar || bar === watched) return; watched = bar;
@@ -393,6 +393,35 @@
     if (root.MutationObserver){ mo = new MutationObserver(fit); mo.observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] }); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     fit();
+  }
+
+  // ── The name once ──
+  // The owner, 28 Dec 2026: the pill at the top left and the big logo said 13 Pages twice. A page whose <html> has data-name carries the big
+  // one (Home, Origin, sign-in): "logo" while that is in view, "bar" once two thirds of it are under the bar or the page has it folded away,
+  // as Home does over the garage on a phone. How it looks: shell-pills.css, the name once. An observer watches, the page does nothing while it
+  // scrolls. Before the first press, turn or key the change is made at once: a page that opens further down opens as it is.
+  var named = false, wide = null, was = null;
+  // the new width is there at once, never in a slide: fit() reads the bar right after
+  function size(){
+    var h = document.documentElement, m = named && document.querySelector(".tb-mark"); if (!m) return;
+    if (wide && m !== was){ if (was) wide.unobserve(was); wide.observe(was = m); }
+    var w = (m.offsetWidth ? m.offsetWidth + 3 : 0) + "px", on = h.classList.contains("tb-slides"); if (w === h.style.getPropertyValue("--tb-name")) return;
+    h.classList.remove("tb-slides"); h.style.setProperty("--tb-name", w); void m.offsetWidth; if (on) h.classList.add("tb-slides");
+  }
+  function once(){
+    var h = document.documentElement, big = document.querySelector(".logo-band .logo-shine"), LINE = 56; if (named || !h.hasAttribute("data-name") || !document.querySelector(".topbar")) return; named = true;
+    if (!big || !root.IntersectionObserver) return h.setAttribute("data-name", "bar");
+    function now(){
+      var r = big.getBoundingClientRect(), there = r.height > 20 && big.closest(".logo-band").offsetWidth > 40 && r.bottom - Math.max(LINE, r.top) > r.height * .34, to = there ? "logo" : "bar";
+      if (h.getAttribute("data-name") !== to) h.setAttribute("data-name", to);
+    }
+    now(); new IntersectionObserver(now, { rootMargin: "-" + LINE + "px 0px 0px 0px", threshold: [0, .34, .5, 1] }).observe(big);
+    var first = ["wheel", "touchstart", "pointerdown", "keydown"];
+    function moves(){ h.classList.add("tb-slides"); first.forEach(function(k){ root.removeEventListener(k, moves, true); }); root.removeEventListener("scroll", now); }
+    first.forEach(function(k){ root.addEventListener(k, moves, { capture: true, passive: true }); }); root.addEventListener("scroll", now, { passive: true });
+    // how wide the name is: the word goes on a phone and where the bar is full (fit). The bar is drawn anew when somebody signs in
+    wide = root.ResizeObserver && new ResizeObserver(size);
+    size(); if (root.MutationObserver) new MutationObserver(size).observe(document.querySelector(".topbar"), { childList: true });
   }
 
   // ── When to look again ──
@@ -406,7 +435,7 @@
     document.body.classList.toggle("is-under", home ? first.length > 0 && Math.min.apply(null, first) < 64 : window.scrollY > 8);
   }
   function start(){
-    follow(); paint(); room();
+    follow(); paint(); room(); once();
     var late = 0; window.addEventListener("scroll", function(){ if (!late) late = requestAnimationFrame(function(){ late = 0; under(); }); }, { passive: true }); under();
     if (root.TPShells) TPShells.onChange(sync);
     var st = document.getElementById("stageRoot");

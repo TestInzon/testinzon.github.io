@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.648.0] — 2026-12-28 AEDT — 13 Pages stands on the screen once
+
+- **The owner:** "also not too big of a fan that on desktop the top left pill and hero logo in middle are almost duplicate things"
+- **What a player sees:** on Home, Origin and the sign-in page, on computers and phones, the pill at the top left is only the round menu button while the
+  big 13 Pages is in view. Once the big one has gone under the bar, the dove and Pages slide out from behind the button; back at the top they go in again.
+  The name is always there once.
+- **Nothing else moves:** the menu button and everything at the right stay where they are. Return to Session, which stands beside the pill, goes along with it.
+- **At once, without a movement:** when a page opens further down, and for whoever asks for less motion.
+- **Keyboard and screen readers:** the name is still a link to Home called 13 Pages; with Tab on it, it comes out.
+- **Stays:** every page without the big logo has the whole pill, so does Home over the garage on a phone, where the big one is folded away.
+- **Light:** an observer watches the big logo; the page does nothing for this while somebody scrolls.
+- **Files:** shell-pills.css (the name once), bell.js (once, size), home.html, origin.html and index.html (data-name), SHELL-SPEC.md
+- **Checks:** tests/name-once.mjs (in run-all), tests/check-v2-name-once.js; tests/alike.mjs compares the bar with its name out.
+- **Status:** On Test. Real phones not tried.
+- **Asked by:** the owner
+
 ## 🎨 [2.647.0] — 2026-12-28 AEDT — Home without the "My house" pill at the bottom left
 
 - The "My house" pill is gone from Home, with the garage behind it and without, on every size. Without the garage nothing stands at the foot any more, and the cards use that room

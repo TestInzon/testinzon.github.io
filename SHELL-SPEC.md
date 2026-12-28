@@ -61,6 +61,9 @@ Implementations of this spec:
      tools/dove-solid.svg, drawn into the bar, the same in origin.html)
      + `span.tb-word` = `Pages` (one name with the dove in front of it: "13 Pages",
      which is also what is read out; until v2.638.0 it was "13 Pages Project").
+     On a page with the big logo (`<html data-name="logo">`: Home, Origin, sign-in) it is folded
+     behind the menu button until the big one has gone under the bar (v2.648.0, shell-pills.css "the
+     name once", bell.js, tests/name-once.mjs).
 2. `span.tb-session-slot#tbSessionSlot` — the Return to Session pill slot;
    **always present** (empty when no pill) so the pill fading in moves nothing.
 3. Right side, pushed by `margin-left:auto`, each a floating pill:

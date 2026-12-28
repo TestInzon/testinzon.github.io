@@ -341,3 +341,25 @@ html .topbar::before{ content:""; position:absolute; z-index:-1; inset:0 0 auto 
   -webkit-mask-image:var(--veil), var(--veil-side); mask-image:var(--veil), var(--veil-side); -webkit-mask-composite:source-in; mask-composite:intersect; }
 html body.is-under .topbar::before{ opacity:1; }
 html body.in-round .topbar::before{ display:none; }
+
+/* v2.648.0 · the name once (the owner, 28 Dec 2026: "not too big of a fan that on desktop the top left pill and hero logo in
+   middle are almost duplicate things")
+   Home, Origin and the sign-in page carry the big 13 Pages. While it is in view the pill is the round menu button alone; once it has gone
+   under the bar the dove and Pages slide out from behind the button, and back again. <html data-name> says which of the two has the
+   name: "logo" or "bar" (bell.js, The name once). A page without that word keeps the whole pill.
+   --tb-name is the width the name takes. What the pill gives up it keeps as a margin, so nothing else in the bar moves and the bar needs
+   no measuring anew; only Return to Session, which stands beside the pill, goes along with its edge.
+   Still a link that is read out and reached with Tab: with the keyboard on it, it comes out. */
+html[data-name]{ --tb-name:115px; --tb-slide:.2s cubic-bezier(.55,0,.78,.39); }
+html[data-name="bar"]{ --tb-slide:.3s cubic-bezier(.22,.61,.21,1); }
+@media (max-width:560px){ html[data-name]{ --tb-name:55px; } }
+html[data-name] .tb-pill-left{ overflow:hidden; overflow:clip; margin-right:0; }
+html[data-name] .tb-pill-left .tb-mark{ flex:none; margin-right:0; }
+html[data-name] .tb-pill-left .tb-menu{ z-index:1; }      /* the name comes out from under it, and never takes a press that is meant for it */
+html[data-name].tb-slides .tb-pill-left{ transition:margin-right var(--tb-slide), transform .18s cubic-bezier(.2,.8,.3,1.4), box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
+html[data-name].tb-slides .tb-pill-left .tb-mark{ transition:margin-right var(--tb-slide), transform var(--tb-slide), opacity var(--tb-slide); }
+html[data-name].tb-slides .tb-session-slot{ transition:transform var(--tb-slide); }
+html[data-name="logo"] .tb-pill-left:not(:has(.tb-mark:focus-visible)){ margin-right:var(--tb-name); }
+html[data-name="logo"] .tb-pill-left:not(:has(.tb-mark:focus-visible)) .tb-mark{ margin-right:calc(-1 * var(--tb-name)); opacity:0; transform:translateX(-20px); pointer-events:none; }
+html[data-name="logo"] .tb-pill-left:not(:has(.tb-mark:focus-visible)) + .tb-session-slot{ transform:translateX(calc(-1 * var(--tb-name))); }
+@media (prefers-reduced-motion: reduce){ html[data-name].tb-slides :is(.tb-pill-left, .tb-pill-left .tb-mark, .tb-session-slot){ transition:none; } }
