@@ -29,7 +29,7 @@
       },
       button: function(){ var m = K.may(o.uid); return m ? '<p class="hs-note stk-note">' + esc(t(m)) + "</p>" : '<button type="button" data-vs="give">' + RRG.ic("heart") + esc(t("go")) + "</button>"; },
       cards: function(now){ return all().map(function(e){ return '<button type="button" class="hs-card' + (now === "stuck:" + e.id ? " on" : "") + '" aria-pressed="' + (now === "stuck:" + e.id) + '" data-vs-pick="stuck:' + esc(e.id) + '" aria-label="' + esc(K.name(e.k) + ", " + (e.mine ? t("mine") : t("theirs")) + ", " + K.when(e.t)) + '">' + K.html(e.k) + "<b>" + esc(K.name(e.k)) + "</b></button>"; }); },
-      card: function(now){ var e = all().filter(function(e){ return "stuck:" + e.id === now; })[0]; return e ? { h: K.isVerse(e.k) ? K.name(e.k) : e.mine ? t("mine") : t("theirs"), p: (K.isVerse(e.k) ? K.text(e.k) + " " : "") + (K.isVerse(e.k) ? (e.mine ? t("mine") : t("theirs")) + ", " : "") + K.when(e.t, true) } : null; },
+      card: function(now){ var e = all().filter(function(e){ return "stuck:" + e.id === now; })[0]; return e ? { h: e.mine ? t("mine") : t("theirs"), p: K.when(e.t, true), v: K.isVerse(e.k) ? '<p class="hs-verse"><b>' + esc(K.ref(e.k)) + "</b> " + esc(K.text(e.k)) + "</p>" : "" } : null; },
       scene: function(s, now){ s.stuck = K.theirs(o.uid, o.who(), just); if (open) s.gaze = ""; else if (/^stuck:/.test(now || "")){ s.gaze = now.slice(6); s.at = ""; } return s; },
       flat: function(now){ var el = document.getElementById("hsStuck"), h = all().map(function(e){ return '<span class="' + ("stuck:" + e.id === now ? "on" : "") + '">' + K.html(e.k) + "</span>"; }).join(""); if (el && el._h !== h){ el._h = h; el.innerHTML = h; } },
       act: function(a, v, done){

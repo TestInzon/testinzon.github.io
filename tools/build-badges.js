@@ -606,6 +606,14 @@ G.met = function(id){ // Two or three gathered!: an open garage, warm light from
     '<path data-k="1" d="M64 42 C57 37 55.6 33.6 56.6 31 C57.8 27.8 62.2 27.8 64 31 C65.8 27.8 70.2 27.8 71.4 31 C72.4 33.6 71 37 64 42 Z" fill="#fff" stroke-width="2.4"/>' +
     pal(47, 70.6, .8, "#2F8BFF", 1) + pal(81, 70.6, .8, "#FFB52E", -1) + sparkle(98, 27, 6) + sparkle(31, 28, 5);
 };
+G.stk = function(){ // Every good gift!: a present stands open, and friends' stickers come flying out of it (stickers.js)
+  function st(x, y, r, turn, back, inner_){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')"><circle data-k="1" r="' + r + '" fill="#fff"/><circle r="' + (r - 3.6) + '" fill="' + back + '" stroke="none"/>' + inner_ + '</g>'; }
+  return st(41, 45, 17, -14, "#8FD0FF", '<circle cx="0" cy="1.6" r="8.6" fill="#2F8BFF" stroke-width="2.4"/><path d="M-3.2 0 V.8 M3.2 0 V.8" stroke-width="2.8"/><path d="M-3.4 4 Q0 7.4 3.4 4" fill="none" stroke-width="1.9"/>') +
+    st(87, 45, 17, 14, "#FFE58A", '<circle cx="0" cy="1.6" r="8.6" fill="#FF8A2B" stroke-width="2.4"/><path d="M-3.2 0 V.8 M3.2 0 V.8" stroke-width="2.8"/><path d="M-3.4 4 Q0 7.4 3.4 4" fill="none" stroke-width="1.9"/>') +
+    st(64, 33, 18.5, 0, "#FFC4D4", '<path d="M0 10 C-10.5 2.6 -11 -2.4 -9 -5.4 C-6.6 -9 -1.6 -8 0 -4 C1.6 -8 6.6 -9 9 -5.4 C11 -2.4 10.5 2.6 0 10 Z" fill="#F0436A" stroke-width="2.4"/>') +
+    '<path data-under="1" d="M31 68 L97 68 L93 104 H35 Z" fill="#7A4BD6"/><path d="M57.5 69 H70.5 L70 103 H58 Z" fill="#FFD23F" stroke-width="2.2"/><rect data-k="1" x="26" y="58" width="76" height="14" rx="4" fill="#9A6BF0"/><path d="M57 58.8 H71 V71.2 H57 Z" fill="#FFE07A" stroke-width="2.2"/>' +
+    sparkle(103, 24, 5.4) + sparkle(25, 23, 4.6);
+};
 // ---------- "What's that verse again?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
@@ -747,6 +755,7 @@ const SET = [
   { key: "wh_up", name: "Ever brighter!", glyph: G.whUp, disc: "#3E8FE0", rim: "where", fit: { s: 0.9, dy: 1 }, used: "wh_up" },
   { key: "best_self", name: "Put on the new self!", glyph: G.bestSelf, disc: "#3FAE5A", rim: "together", fit: { s: 0.86, dx: -1, dy: 3 }, used: "best_self" },
   { key: "vl_met", name: "Two or three gathered!", glyph: G.met, disc: "#5CC4F5", rim: "together", fit: { s: 0.8, dy: 2 }, used: "vl_met" },
+  { key: "stk_all", name: "Every good gift!", glyph: G.stk, disc: "#F58FB0", rim: "together", fit: { s: 0.82, dy: 1 }, used: "stk_all" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },

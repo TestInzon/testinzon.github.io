@@ -46,7 +46,12 @@
     Object.keys(mine || {}).forEach(function(key){ var e = mine[key] || {}; if (!had[key] && knows(e.k) && num(e.t) && out.length < MOST) out.push({ id: key + "." + mark(me + "|" + key), k: e.k, t: e.t, mine: true, at: "" }); });
     return out.sort(function(a, b){ return a.t - b.t || (a.id < b.id ? -1 : 1); });
   }
-  root.TPStickersCore = { WHO: WHO, MOODS: MOODS, VERSES: VERSES, MOST: MOST, WAIT: WAIT, KEEP: KEEP, knows: knows, verse: verse, list: list, arriving: arriving, done: done, may: may, old: old, tell: tell, hear: hear, mark: mark };
+  /* The badge "Every good gift!" (stk_all, James 1:17, v2.708.0): a sticker of each of the ten characters, whoever gave it and whatever became of it since.
+     Every new one carries c until it has been noted at stats/stuck, in one go with taking the c away: a page closed in between loses nothing, one is never
+     noted twice, and after a fresh start (fresh.js) old ones on the wall don't bring the badge back */
+  function noted(store){ var up = {}; Object.keys(store || {}).forEach(function(id){ var r = store[id] || {}, who = String(r.k || "").split("-")[0]; if (!r.c) return; up["stickers/" + id + "/c"] = null; if (WHO.indexOf(who) >= 0) up["stats/stuck/" + who] = true; }); return up; }
+  function met(stuck){ return WHO.filter(function(w){ return (stuck || {})[w]; }); }
+  root.TPStickersCore = { noted: noted, met: met, WHO: WHO, MOODS: MOODS, VERSES: VERSES, MOST: MOST, WAIT: WAIT, KEEP: KEEP, knows: knows, verse: verse, list: list, arriving: arriving, done: done, may: may, old: old, tell: tell, hear: hear, mark: mark };
   if (typeof document === "undefined") return;
 
   // ── Words ──
@@ -99,14 +104,14 @@
   function follow(){
     var u = RRG.user ? RRG.user.uid : ""; if (u === uid) return; if (ref_) try { ref_.off("value", cb); } catch(e){} ref_ = cb = null; uid = u; store = null; toldWall = null; gotAt = 0; busy = {}; if (!u || !RRG._db){ uid = u && RRG._db ? u : ""; return; }
     try { store = JSON.parse(localStorage.getItem(WALL_KEY + u) || "null"); } catch(e){}
-    ref_ = db("stickers"); cb = function(s){ var first = !store; store = s.val() || {}; follow.known = true; try { localStorage.setItem(WALL_KEY + uid, JSON.stringify(store)); } catch(e){} told(); collect(); if (first) told(); }; follow.known = false; ref_.on("value", cb, function(){});
+    ref_ = db("stickers"); cb = function(s){ var first = !store; store = s.val() || {}; follow.known = true; try { localStorage.setItem(WALL_KEY + uid, JSON.stringify(store)); } catch(e){} told(); collect(); note(); if (first) told(); }; follow.known = false; ref_.on("value", cb, function(){});
   }
   function infos(){ var o = {}; Object.keys(RRG.friends || {}).forEach(function(f){ var i = (RRG.friendInfo || {})[f]; if (i && i.name) o[f] = { name: i.name, gifts: i.gifts || null, known: i.gifts !== undefined }; }); return o; }
   var soon = 0;
   function collect(){
     clearTimeout(soon); if (!uid || !follow.known || !RRG._db) return;
     var I = infos(), L = arriving(store, I, RRG.blocked, now()), u = uid;
-    L.forEach(function(e){ if (busy[e.id]) return; busy[e.id] = 1; var rec = { f: e.f, n: e.n, t: e.t, k: e.k, s: e.s, w: 1 };
+    L.forEach(function(e){ if (busy[e.id]) return; busy[e.id] = 1; var rec = { f: e.f, n: e.n, t: e.t, k: e.k, s: e.s, w: 1 }; if (!verse(e.k)) rec.c = 1;
       if (!fresh && e.s === "up") fresh = e.id;
       quiet(db("stickers/" + e.id).transaction(function(cur){ return cur === null ? rec : undefined; }, undefined, false)).then(function(){ setTimeout(function(){ if (uid === u) delete busy[e.id]; }, 4000); }); });
     /* all friends are here and all of theirs are in: tell them, so that their side can tidy up */
@@ -116,6 +121,8 @@
     var gone = done(store, I); if (gone.length){ var up = {}; gone.slice(0, 50).forEach(function(id){ up[id] = null; }); quiet(db("stickers").update(up)); }
     publish();
   }
+  function note(){ var up, u = uid; if (!u || !follow.known || !RRG._db || note.on === u) return; up = noted(store); if (!Object.keys(up).length) return; note.on = u; quiet(db("").update(up)).then(function(ok){ note.on = ""; if (ok) note(); }); }      // those that came meanwhile
+  function earn(){ if (RRG.user && RRG._statsOf === RRG.user.uid && met((RRG.stats || {}).stuck).length === WHO.length && !(RRG.achievements || {}).stk_all) RRG.unlockAchievement("stk_all"); }
   function avatar(){ var a = avatarById((RRG.identity() || {}).avatarId); return a ? a.id : ""; }
   function publish(){
     if (!uid || !follow.known) return; var u = uid, a = avatar(); if (!a) return;
@@ -131,7 +138,7 @@
     name: name, ref: ref, text: text, when: when, html: html, pic: pic, mood: function(m){ return MOOD[m][ko()]; }, size: function(){ return store ? list(store, "up", RRG.blocked).length + list(store, "in", RRG.blocked).length : 0; },
     known: function(){ return !uid || !!store; }, wall: function(){ return list(store, "up", RRG.blocked); }, stash: function(){ return list(store, "in", RRG.blocked).reverse(); }, one: function(id){ var r = store && store[id]; return r && r.s !== "no" && !(RRG.blocked || {})[r.f] ? Object.assign({ id: id }, r) : null; },
     down: function(id){ return change(id, { s: "in", w: null }); }, up: function(id){ if (API.wall().length >= MOST) return Promise.resolve(false); fresh = id; return change(id, { s: "up", w: null }); },
-    bin: function(id){ var r = store && store[id]; if (!r) return Promise.resolve(null); var had = JSON.parse(JSON.stringify(r)), left = { f: r.f, t: r.t, s: "no" }; store[id] = left; told(); publish(); return quiet(db("stickers/" + id).set(left)).then(function(ok){ return ok ? had : null; }); },
+    bin: function(id){ var r = store && store[id]; if (!r) return Promise.resolve(null); var had = JSON.parse(JSON.stringify(r)), left = { f: r.f, t: r.t, s: "no" }; if (r.c){ left.k = r.k; left.c = 1; } store[id] = left; told(); publish(); return quiet(db("stickers/" + id).set(left)).then(function(ok){ return ok ? had : null; }); },
     back: function(id, had){ if (!store) return Promise.resolve(false); store[id] = had; if (had.s === "up") fresh = id; told(); publish(); return quiet(db("stickers/" + id).set(had)); },
     place: function(id, who, at){ var r = store && store[id]; if (!r || !uid) return; r.at = r.at || {}; r.at[who] = at; publish(); told(); return quiet(db("stickers/" + id + "/at/" + who).set(at)); },
     seen: function(id){ var r = store && store[id]; if (r && r.w) change(id, { w: null }); }, news: function(){ return list(store, "up", RRG.blocked).concat(list(store, "in", RRG.blocked)).filter(function(e){ return e.w; }); },
@@ -146,9 +153,10 @@
       return Promise.race([db("profile/gifts").update(up).then(function(){ return true; }), new Promise(function(ok){ setTimeout(ok, 9000, false); })]).then(function(ok){
         if (!ok) return ""; var G = RRG.profile.gifts = RRG.profile.gifts || {}; G[f] = G[f] || {}; if (!G[f][key]) G[f][key] = { k: k, t: at }; told(); return id; }).catch(function(){ return ""; });
     },
+    met: function(){ return !RRG.user || RRG._statsOf !== RRG.user.uid || !RRG.achievements || RRG.achievements.stk_all ? null : met((RRG.stats || {}).stuck); },      // of how many of the ten there is one so far; null: not known, or all had
     ready: function(){ follow(); collect(); tidy(); }, onChange: function(f){ cbs.push(f); }
   };
   root.TPStickers = API;
-  if (typeof RRG !== "undefined" && RRG.onChange) RRG.onChange(function(){ follow(); clearTimeout(soon); soon = setTimeout(function(){ collect(); tidy(); }, 120); });
+  if (typeof RRG !== "undefined" && RRG.onChange) RRG.onChange(function(){ follow(); clearTimeout(soon); soon = setTimeout(function(){ collect(); tidy(); note(); earn(); }, 120); });
   document.addEventListener("tp-lang-change", told);
 })(typeof window !== "undefined" ? window : globalThis);

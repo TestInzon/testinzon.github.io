@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.708.0] — 2026-12-29 AEDT — Every good gift! A badge for a sticker of all ten characters
+
+- **"Every good gift!" 각양 좋은 선물!** (James 1:17, stk_all, group "Friends" on My profile): a sticker of each of the ten characters, from any friends, over any number of days.
+  Each new sticker is noted once at users/<uid>/stats/stuck, so a binned one counts too and nothing is lost when the page closes. Ten small faces in My house show the way there.
+- **New gifts are not hidden by furniture:** seen from where one stands, a clock or an armchair hid 21 of 150 on test walls, now 2. What somebody moved by hand stays there.
+- **In a friend's garage** who left a verse, and when, no longer runs on from its words.
+- **Status:** On Test.
+
 ## 📸 [2.707.0] — 2026-12-29 AEDT — Photos: a moment one can step back into
 
 - **Asked by:** the owner, 28 Dec 2026: "this 3D moment is saved only on your device. But you can choose to save the picture itself", "Let's call them photos", "go to that memory together … so that your friend can live through that memory vicariously", "select a folder on their device, to automatically export to, um, and automatically import from", and "Farther it is, the blurrier it is."

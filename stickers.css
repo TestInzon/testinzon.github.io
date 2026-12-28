@@ -18,6 +18,9 @@
 @media (min-aspect-ratio:5/6) and (min-width:1100px) and (min-height:880px){ .hs-card > .stk{ width:112px; } }
 @media (max-aspect-ratio:5/6), (max-width:639px), (max-height:640px){ .hs-card > .stk{ width:74px; } }
 
+.hs-info .hs-ten{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px; } .hs-ten b{ font-size:.86rem; font-weight:600; color:var(--ink); }
+.hs-ten span{ display:flex; gap:3px; } .hs-ten img{ width:26px; height:26px; border-radius:50%; } .hs-ten img.not{ filter:grayscale(1); opacity:.32; }
+
 /* no 3D: they lie on the picture of the garage, in the corner under its name */
 .hs-stuck{ display:none; }
 .no-3d .hs-stuck{ position:absolute; z-index:1; left:12px; top:116px; display:flex; flex-wrap:wrap; gap:4px 6px; width:min(34%, 330px); pointer-events:none; }

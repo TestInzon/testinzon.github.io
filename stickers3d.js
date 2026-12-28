@@ -9,7 +9,7 @@
    Knows nothing about friends, accounts or words. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 export const SIZE = .58;      // metres, across
-const N = 6, CELLS = .3, HP = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
+const N = 6, EYES = [[-.5, 2.9, 8.7], [1.6, 2.3, 4.6]].map(e => new THREE.Vector3(...e)), CELLS = .3, HP = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 /* in centimetres x, y, z and which way it looks, in degrees; the first ones are seen from the usual place */
 export const PLACES = {
   dolphin: '-219.195.-291.0 -284.197.-291.0 -349.196.20.90 -345.195.-147.90 -322.124.-291.0 -349.257.-126.90 -349.198.-213.90 -346.104.-88.90 -349.131.14.90 -349.263.14.90 227.251.-291.0 -348.130.-151.90 303.257.-291.0 -346.253.-53.90 -349.261.-191.90 -349.133.-218.90 -349.248.-257.90 -190.113.-281.0 -258.98.-288.0 346.195.-146.270 349.215.-210.270 349.138.-180.270',
@@ -56,15 +56,18 @@ export const say = g => [g.mid.x * 100, g.mid.y * 100, g.mid.z * 100, ((g.q * 18
 const tilt = key => { const p = /^@(\d\d?)-/.exec(key); if (p) return +p[1]; let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 3) % 100; }, lean = key => (tilt(key) / 100 - .5) * .26;      // nobody sticks one on quite straight, and it stays the way it is
 export function stickers(S, room, o) {
   const root = new THREE.Group(), on = new Map(), pics = new Map(), size = o.id === 'koala' ? .46 : SIZE; let F = null, list = [], art = null, dead = false, seq = 0, held = '', left = [], glow = null, inked; S.add(root);
-  const wall = () => F = F || surface(room), over = V(), box = () => Object.values(o.things.here).filter(t => t.kind !== 'rug').map(t => t.box);
+  const wall = () => F = F || surface(room), over = V(), dir = V(), meet = V(), look = new THREE.Ray(), box = () => Object.values(o.things.here).filter(t => t.kind !== 'rug').map(t => t.box);
   /* free: nothing of the garage's own before it, and no other sticker under it */
   const free = (g, others, deep) => { const B = box(); for (let i = 0; i < g.P.length; i += 9) for (const k of deep ? [.02, .12, .24, .42, .6, .8] : [.02, .12, .24]) { over.set(g.P[i], g.P[i + 1], g.P[i + 2]).addScaledVector(g.n, k); if (B.some(b => b.containsPoint(over))) return false; } return !others.some(x => x.mid.distanceTo(g.mid) < size * .98); };
   const at = (say_, key) => { const a = parse(say_); return a && (lay(wall(), a, size, lean(key)) || lay(wall(), a, size, 0)); };
-  /* first those that somebody gave a place, then the others, oldest first, each at the next free one of PLACES: with nothing standing before it, as long as there are such */
+  /* seen: from where one usually stands, and from nearer by, none of the furniture is before it: a tall clock hides a wall a metre behind it (v2.708.0) */
+  const seen = (g, eyes) => { const B = box(); let n = 0; for (let i = 0; i < g.P.length; i += 9) { over.set(g.P[i], g.P[i + 1], g.P[i + 2]).addScaledVector(g.n, .02); if (eyes.some(e => { const d = over.distanceTo(e); look.set(e, dir.subVectors(over, e).divideScalar(d)); return B.some(b => { const h = look.intersectBox(b, meet); return h && h.distanceTo(e) < d; }); })) n++; } return n < 2; };
+  const LEVELS = [g => free(g, [], 1) && seen(g, EYES), g => free(g, [], 1) && seen(g, EYES.slice(0, 1)), g => free(g, [], 1), () => true];
+  /* first those that somebody gave a place, then the others, oldest first, each at the next free one of PLACES: where nothing hides it, as long as there are such */
   function plan() {
     const done = [], out = new Map(), spots = (PLACES[o.id] || '').split(' '); left = [];
     for (const e of list) if (e.at) { const g = at(e.at, e.key); if (g && free(g, done)) { done.push(g); out.set(e.key, g); } }
-    for (const e of list) if (!out.has(e.key)) { let g = null; for (const deep of [1, 0]) { for (const s of spots) { g = at(s, e.key); if (g && free(g, done, deep)) break; g = null; } if (g) break; } if (g) { done.push(g); out.set(e.key, g); } else left.push(e.key); } return out;
+    for (const e of list) if (!out.has(e.key)) { const L = spots.map(s => at(s, e.key)).filter(g => g && free(g, done)); let g = null; for (const ok of LEVELS) if (g = L.find(ok)) break; if (g) { done.push(g); out.set(e.key, g); } else left.push(e.key); } return out;
   }
   const I = [], U = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { U.push(i / N, 1 - j / N); if (j < N && i < N) { const k = j * (N + 1) + i; I.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); } }
   function shape(m, g) { m.g = g; const P = new Float32Array(g.P); for (let i = 0; i < P.length; i += 3) { P[i] -= g.mid.x; P[i + 1] -= g.mid.y; P[i + 2] -= g.mid.z; } m.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); m.geometry.computeBoundingSphere(); m.position.copy(g.mid); }

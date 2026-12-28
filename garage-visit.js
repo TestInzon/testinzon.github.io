@@ -54,7 +54,7 @@
     if (give && give.on()) return give.body();
     var hung = give ? give.cards(pick) : [], sees = give && give.card(pick); if (pick && L.indexOf(pick) < 0 && !sees) pick = "";
     if (L.length || hung.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length + hung.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=4" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).concat(hung).join("") + "</div></div>";
-    h += '<div class="hs-info" aria-live="polite"><h2>' + esc(sees ? sees.h : pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(sees ? sees.p : pick ? N.thing[pick][ko() ? 3 : 2] : L.length || hung.length ? t("look") : t("bare", { name: name })) + "</p></div>";
+    h += '<div class="hs-info" aria-live="polite"><h2>' + esc(sees ? sees.h : pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(sees ? sees.p : pick ? N.thing[pick][ko() ? 3 : 2] : L.length || hung.length ? t("look") : t("bare", { name: name })) + "</p>" + (sees && sees.v || "") + "</div>";
     var door = window.TPVisitLive && !pick ? TPVisitLive.panel(uid, name) : null; if (door && (L.length || hung.length)) h = h.replace(/<div class="hs-info"[^]*$/, ""); if (door) h += door.h;
     var own = pick && !sees && TPShells.owned("h-" + pick);
     h += '<div class="hs-go vs-go">' + (door ? door.b : "") + (pick && !sees && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +

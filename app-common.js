@@ -1925,6 +1925,8 @@ const ACHIEVEMENT_DEFS = [
   // v2.700.0 (the owner, 28 Dec 2026, to a badge for the first visit: "Sounds good."). Judged in visit-live.js (met): two who stood in one garage
   // at the same time. A group of its own, for what friends do together outside the games.
   { id: "vl_met", art: "vl_met", name: "Two or three gathered!", program: "friends", howto: "Meet a friend in a garage. Knock on their door, or let them into yours." },   // Matthew 18:20
+  // v2.708.0 (the owner, 29 Dec 2026, to a badge for a sticker of all ten characters: "All of them."). Judged in stickers.js (noted, earn).
+  { id: "stk_all", art: "stk_all", name: "Every good gift!", program: "friends", howto: "Get a sticker of all ten characters from your friends." },   // James 1:17
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
   { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
@@ -3710,6 +3712,8 @@ const RRG_STRINGS = {
   "ach.best_self.howto": { en: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day.", ko: "혼자 달리며 최고의 나를 5번 넘어서세요. 20단어 이상이어야 하고, 개역한글은 12단어부터예요. 같은 구절은 하루에 한 번만 세요." },
   "ach.vl_met.name": { en: "Two or three gathered!", ko: "두세 사람이 모였다!" },
   "ach.vl_met.howto": { en: "Meet a friend in a garage. Knock on their door, or let them into yours.", ko: "차고에서 친구를 만나세요. 친구 차고의 문을 두드리거나, 내 차고에 친구를 들여보내 주세요." },
+  "ach.stk_all.name": { en: "Every good gift!", ko: "각양 좋은 선물!" },
+  "ach.stk_all.howto": { en: "Get a sticker of all ten characters from your friends.", ko: "친구들에게서 캐릭터 열 명의 스티커를 모두 받으세요." },
   "ach.all_one.howto": { en: "Finish any game with ten people or more and no bots. Everyone who is there gets it.", ko: "어떤 게임이든 봇 없이 열 명 이상이 끝까지 함께하세요. 함께한 모두가 받아요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
