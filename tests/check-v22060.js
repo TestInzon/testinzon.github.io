@@ -48,9 +48,9 @@ vm.runInContext(engine + cut(goals, "//__GOAL_ENGINE_START__", "//__GOAL_ENGINE_
   cut(rv, "var RV_AWAY = 7", "// What the card's buttons do.") + "\nvar RV_CHEVRON = '', RV_BACK = '', rv = {}; function rvIc(){ return ''; }" +
   "\nfunction rvLang(){ return lang; } function rvFmtDay(d){ return 'D' + d; }" +
   "\nvar R = { lang: rvLang, esc: esc, fmtDay: rvFmtDay, day: function(){ return TODAY; }, keyParts: rvKeyParts, verName: rvVerName, VERSIONS: RV_VERSIONS, goalPassage: rvGoalPassage, trOf: function(s, k){ return (s.r[k] || {}).tr || 'niv2011'; } }, window = { TPGoals: G };" +
-  "\nvar pg = { store: { r: {} }, goal: null, today: 0 }, RRG = { ic: function(){ return ''; } };" +
+  "\nvar pg = { store: { r: {} }, goal: null, today: 0 }, RRG = { ic: function(){ return ''; }, t: function(k){ return k; } };" +
   cut(page, "var S = {", "var R = null, G = null;") + "function esc2(s){ return R.esc(s); }" + cut(page, "// ── Drawn icons", "// ── State ──") + cut(page, "function trOf(", "function weekdayName(") +
-  "\nvar WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; function weekdayName(w){ return 'W' + w; }" + cut(page, "function daysText(", "// ── Past ──") +
+  "\nvar WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; function weekdayName(w){ return 'W' + w; }" + cut(page, "function planHow(", "\n") + "\n" + cut(page, "function daysText(", "// ── Past ──") +
   cut(page, "function edLearned(", "\n") + "\n" + cut(page, "var PB = {", "function edPreview(") + cut(page, "function edMoveBtn(", "function edWireMore("), V);
 const plain = h => h.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const has = (h, key, p) => { V.K = key; V.P = p || {}; return plain(h).includes(vm.runInContext("T(K, P)", V)); };
@@ -59,7 +59,7 @@ const PASS = [[1, 1, 1, 1], [1, 1, 1, 3], [1, 1, 1, 20], [1, 15, 3, 4], [20, 1, 
 let plans = 0; const T0 = 20812;
 for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 3, 4, 7, 14, 45, 400]) for (const mock of [0, 3, 7, 14, 60]) for (const wd of ["0123456", "0", "135"]) for (const min of [10, 30]) for (const L of ["none", "some", "all", "again", "againSome"]){
   // The day of the week moves along, so every weekday is "today" in turn.
-  const t = T0 + plans % 7, g = { v: 1, id: "g", c1: p[0], v1: p[1], c2: p[2], v2: p[3], vc: counts.slice(p[0] - 1, p[2]).join(), tr: "niv2011", end: t + off, mock, wd, min, made: t, tests: "", done: 0 };
+  const t = T0 + plans % 7, g = { v: 1, id: "g", c1: p[0], v1: p[1], c2: p[2], v2: p[3], vc: counts.slice(p[0] - 1, p[2]).join(), tr: "niv2011", end: t + off, mock, wd, min, pace: 1, made: t, tests: "", done: 0 };
   const keys = V.gKeys(g), r = {}, o = { lang, p, off, mock, wd, min, L, day: t % 7 };
   if (L !== "none") keys.forEach((k, i) => { if (L !== "some" || i % 3 === 0) r[k] = { b: 1, d: t + 1, n: i % 4 === 0, l: 0, t: 0, tr: i % 5 === 1 ? "korean" : "niv2011" }; });
   if (L === "again" || L === "againSome"){ g.again = 1; g.re = L === "again" ? "" : keys[0]; }
@@ -80,7 +80,7 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   if (learned){ const need = Object.keys(r).filter(k => r[k].n).length, oth = Object.keys(r).filter(k => r[k].tr !== g.tr).length;
     if (need && !has(more, learned === 1 ? "edNeedsRv1" : "edNeedsRv", { n: need })) no("verses that need review aren't named", o);
     if (oth && !has(more, learned === 1 ? "edOtherV1" : "edOtherV", { n: oth, ver: V.R.verName(g.tr) })) no("another version isn't named", o); }
-  if (rem !== !!rem && has(box, "edMinNote", { m: 5 }) !== rem > 0) no("the minutes are explained only when there are any", o);
+  if (has(box, plan.perDayMax < 2 ? "edMinNote1" : plan.perDayMax < 6 ? "edMinNote" : "edMinNoteR", { m: 5, x: 1, r: 5 }) !== rem > 0) no("the minutes are explained only when there are any", o);
   // The days: everything planned once, before the date.
   const planned = [].concat(...plan.plan.map(x => x.keys));
   if (planned.length !== rem || new Set(planned).size !== rem) no("a verse is missing from the days", o);
@@ -152,7 +152,7 @@ for (const p of PASS.slice(0, 5)) for (const off of [1, 3, 8, 30]) for (const mo
   check("another version, a finished plan or an ordinary plan stays as it is", same(run(mk(), ["1:3"], "korean"), [false, "1:2"]) && same(run(mk({ done: 5 }), ["1:3"]), [false, "1:2"]) && same(run(mk({ again: 0 }), ["1:3"]), [false, "1:2"]));
   check("no plans at all is fine", c.rrgGoalRelearn(null, ["1:1"], "korean") === false);
   check("guests and accounts both count it, inside the 100% and all-hidden rule", /if \(st && rrgGoalRelearn\(st\.g, verseKeys, opts\.translation\)\)/.test(cut(app, "function guestVerseAdd(", "\n}\n")) &&
-    /if \(grade\.pct >= 100 && verseKeys\.length && passageInfo\.allHidden !== false\)\{[^}]*versesMemorised = [^}]*\{\};\s*verseKeys\.forEach\([^\n]*\n\s*rrgGoalRelearn\(stats\.goals, verseKeys, passageInfo\.translation\);/.test(app));
+    /if \(verseKeys\.length && reviewJoins\(grade\.pct, passageInfo\.allHidden\)\)\{[^}]*versesMemorised = [^}]*\{\};\s*verseKeys\.forEach\([^\n]*\n\s*rrgGoalRelearn\(stats\.goals, verseKeys, passageInfo\.translation\);/.test(app));
   check("reviews never change with it", !/pg\.store\.r\[[^\]]*\] = |delete pg\.store/.test(page));
   check("no page counts learned verses past the plan's own rule", !/learnedFrom/.test(goals + page + rv + read("home.html")));
   check("changing a plan keeps its mock tests and its verses learned again", /g\.tests = old\.tests \|\| ""/.test(page) && /old\.again && old\.tr === g\.tr/.test(page));

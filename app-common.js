@@ -720,7 +720,7 @@ function guestVerseAdd(verseKeys, pct, opts){
   // counts only when every word was hidden (opts.allHidden false =
   // the hide setting left words showing).
   opts = opts || {};
-  if (pct < 100 || !verseKeys || !verseKeys.length || opts.allHidden === false) return;
+  if (!verseKeys || !verseKeys.length || !reviewJoins(pct, opts.allHidden)) return;
   const o = guestVersesGet();
   verseKeys.forEach(function(k){ o[k] = true; });
   try { ssSet(GUEST_VERSES_KEY, JSON.stringify(o)); } catch(e){}
@@ -748,6 +748,14 @@ function guestReviewGet(){
 // join only when Home or Reviews was opened next: learned on Monday, back on Thursday, first review on Friday. And ten new
 // ones a day at most: a guest's long passage came back whole on one day. review.js (rvEnrol) counts the same way.
 const REVIEW_NEW_A_DAY = 10;
+// v2.644.0: the one rule for what gets a verse into Your verses: a round of Fast & Victorious typed from memory (every word hidden)
+// with every word right. A guest's round and an account's both ask here. rv.how, rv.planHow and rv.added (EN and KO) and the
+// handbook tell players this rule: tests/check-v2-how-added.js fails when it changes, or when another game begins to add verses.
+function reviewJoins(pct, allHidden){ return pct >= 100 && allHidden !== false; }
+// Told to the page once they are really in: n new ones, from the round handed in at `at` (fast-victorious.html says it on the result).
+function reviewTell(n, at){
+  if (n > 0) try { document.dispatchEvent(new CustomEvent("tp-verses-added", { detail: { n: n, at: at } })); } catch(e){}
+}
 function reviewJoin(recs, verseKeys, translation, at){
   const d = new Date(at), first = Math.floor((at - d.getTimezoneOffset() * 60000) / 86400000) + 1, on = {};
   let added = 0, day = first;
@@ -763,8 +771,9 @@ function reviewJoin(recs, verseKeys, translation, at){
   return added;
 }
 function guestReviewEnrol(verseKeys, translation){
-  const st = guestReviewGet();
-  if (reviewJoin(st.r, verseKeys, translation, Date.now())) try { lsSet(GUEST_REVIEW_KEY, JSON.stringify(st)); } catch(e){}
+  const st = guestReviewGet(), at = Date.now(), n = reviewJoin(st.r, verseKeys, translation, at);
+  if (n) try { lsSet(GUEST_REVIEW_KEY, JSON.stringify(st)); } catch(e){}
+  reviewTell(n, at);
 }
 // Holding strong (the owner, 23 Dec 2026): memorised verses that are not
 // marked "needs review" — the same count Home's Today card shows.
@@ -3570,6 +3579,12 @@ const RRG_STRINGS = {
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
   "ach.groupGoal":   { en: "Your verses", ko: "내 구절" },
+  // v2.644.0: how a verse gets into Your verses. The rule is reviewJoins (above); tests/check-v2-how-added.js holds the two together.
+  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요." },
+  "rv.howGo":        { en: "Open Fast & Victorious", ko: "빠른 승리 열기" },
+  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요." },
+  "rv.added":        { en: "{n} new verses added to Your verses", ko: "새 구절 {n}개가 ‘내 구절’에 더해졌어요", one: "{n} new verse added to Your verses" },
+  "rv.addedWhy":     { en: "They come back, so you don’t forget them.", ko: "잊지 않도록 다시 나와요.", one: "It comes back, so you don’t forget it." },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
   "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
   "ach.andMore":     { en: " and {n} more", ko: " 외 {n}개" },
@@ -7640,7 +7655,9 @@ function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
       ? passageInfo.verseKeys
       : (passageInfo.verses || []).map(function(v){ return passageInfo.chapter + ":" + v; });
     const ref = RRG._db.ref("users/" + uid + "/stats");
+    let added = 0;   // the last run of the transaction is the one that counts
     return ref.transaction(function(current){
+      added = 0;
       const kept = current && current.history, list = Array.isArray(kept) ? kept : Object.keys(kept || {}).map(function(k){ return kept[k]; });
       if (list.some(function(h){ return h && h.at === at && h.total === entry.total; })) return undefined;   // it is in the record already
       const stats = current || { gamesPlayed: 0, wins: 0, bestPct: 0, totalPctSum: 0, totalWordsCorrect: 0, totalWords: 0, lastPlayed: 0, history: [] };
@@ -7654,11 +7671,11 @@ function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
       // v2.63.0 (the owner: "Yes all must be hidden"): only a round with
       // every word hidden memorises its verses (allHidden false = the
       // hide setting left words on screen).
-      if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false){
+      if (verseKeys.length && reviewJoins(grade.pct, passageInfo.allHidden)){
         stats.versesMemorised = stats.versesMemorised || {};
         verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
         rrgGoalRelearn(stats.goals, verseKeys, passageInfo.translation);
-        reviewJoin(stats.review = stats.review || {}, verseKeys, passageInfo.translation, at);
+        added = reviewJoin(stats.review = stats.review || {}, verseKeys, passageInfo.translation, at);
       }
       let history = [];
       if (Array.isArray(stats.history)) history = stats.history.slice();
@@ -7669,6 +7686,7 @@ function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
     }).then(function(result){
       RRG.kept.done(uid, keptAs);
       if (!result || !result.committed) return false;
+      reviewTell(added, at);
       // Keep the small public trackers node in step with the private
       // stats (v2.2.0): friends may see these two numbers — each only
       // if its owner allows it — and nothing else.

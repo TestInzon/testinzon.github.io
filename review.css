@@ -149,6 +149,8 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-main .panel h2{ display:flex; align-items:center; gap:10px; }
 .rs-ic{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; color:var(--accent); }
 .rs-ic > .tp-ic{ width:100%; height:100%; margin:0; vertical-align:0; }
+.rs-how{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:2px 12px; } .rs-how p{ margin:0; line-height:1.5; color:var(--ink-mid); } .rs-how .rs-link{ grid-column:2; justify-self:start; } .rs-how .rs-ic{ align-self:start; margin-top:2px; }
+@container (min-width:680px){ .rs-how{ grid-template-columns:auto minmax(0, 1fr) auto; } .rs-how .rs-link{ grid-column:3; } .rs-how .rs-ic{ align-self:center; margin:0; } } .rs-grid > .rs-how{ grid-column:1 / -1; } .rs-part > .rs-how{ margin-top:16px; }
 .rs-lead-sm{ color:var(--ink-mid); margin:0; line-height:1.6; }
 .rs-label{ font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-light); margin:var(--space-4) 0 8px; }
 .rs-status{ display:flex; align-items:flex-start; gap:8px; margin:10px 0 0; padding:10px 14px; border-radius:12px;

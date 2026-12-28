@@ -15,7 +15,7 @@ function page(disk, db, line, uid = "u1"){
     transaction: f => new Promise((ok, no) => { if (line.mode === "refused") return no(Object.assign(Error("PERMISSION_DENIED"), { code: "PERMISSION_DENIED" })); if (line.mode === "error") return no(Error("disconnect")); if (line.mode === "down") return;
       const v = f(db[p] === undefined ? null : JSON.parse(JSON.stringify(db[p]))); if (v !== undefined) db[p] = JSON.parse(JSON.stringify(v)); if (line.mode === "lostanswer") return; ok({ committed: v !== undefined, snapshot: { val: () => db[p] } }); }) });
   const RRG = { user: { uid }, available: true, stats: null, _db: { ref }, unlockAchievement(){}, t: k => k };
-  const c = vm.createContext({ RRG, localStorage: ls, console, Promise, JSON, Math, Date, Object, Array, String, setTimeout, rrgGoalRelearn(){}, heartAfterRecital(){}, module: undefined }); c.window = c;
+  const c = vm.createContext({ RRG, localStorage: ls, console, Promise, JSON, Math, Date, Object, Array, String, setTimeout, rrgGoalRelearn(){}, heartAfterRecital(){}, reviewJoins: () => false, reviewTell(){}, module: undefined }); c.window = c;
   vm.runInContext(cut(app, "RRG.kept = (function(){", "RRG.deleteAccount = async"), c); vm.runInContext(words, c);
   vm.runInContext("var IMP_DAYS_GOAL = 7, IMP_ROUNDS_GOAL = 20;" + cut(imp, "function impStoreMerge(", "function impCategoryById(") + cut(imp, "function impSaveRound(", "function impBankRound("), c);
   return c;

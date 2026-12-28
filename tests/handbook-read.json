@@ -42,7 +42,8 @@
  "review": {
   "review.js rvPassed": "c969faa729",
   "review.js rvTried": "833d815484",
-  "review.js rvApply": "d5476de13f"
+  "review.js rvApply": "d5476de13f",
+  "app-common.js reviewJoins": "989396e392"
  },
  "badges": {
   "backdrop.js count": "98927f825c",

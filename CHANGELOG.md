@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.644.0] — 2026-12-28 AEDT — How a verse gets into Your verses, and a study plan's minutes
+
+Asked by the owner (28 Dec): a notification that shows how verses appear in Your verses, and "5 mins a verse is good. but if it's growing to memorise like 3 verses, rather than 15 mins it could take 18 mins?"
+
+- **Your verses says how a verse gets in**: type a round from memory in Fast & Victorious with every word right. The line stands on the page while there are fewer than ten verses, and always under the verse list, with a way to the game.
+- **A round's result says how many were added**, alone and in a match, only when some were. Alone it leads to Your verses.
+- **A study plan says that it picks the verses for each day**, and that they are added once they are typed right. It never added any.
+- **A plan's minutes grow with the verses**: about 5 minutes for the day's first verse, 1 more for each after it, and from 5 again after five verses: 5, 11, 18, 26, 35, 40. A plan saved before keeps its days, its verses a day and its date; only the minutes shown are the new ones.
+- One rule for all of it (reviewJoins in app-common.js, gMinutes in goals.js). Two new checks fail when a rule changes and the words don't.
+
 ## ✨ [2.643.0] — 2026-12-28 AEDT — Settings: Graphics, with Auto, High, Medium and Low, and bug reports say which was in use
 
 - **The owner:** "should we have a low, medium, high (default) graphics selection", then "make it automatically select and change depending on the device

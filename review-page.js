@@ -256,7 +256,9 @@ var S = {
   edBetter:   { en: "Use {date}", ko: "{date} 쓰기" },
   edBack:     { en: "Back to {date}", ko: "되돌리기: {date}" },
   edEarly:    { en: "All learned by {date}, {n} days before the date.", ko: "{date}까지 모두 외워요. 정한 날짜 {n}일 전이에요.", one: "All learned by {date}, {n} day before the date." },
-  edMinNote:  { en: "Counted at about {m} minutes a verse.", ko: "구절 하나에 약 {m}분으로 잡았어요.", one: "Counted at about {m} minute a verse.", count: "m" },
+  edMinNote1: { en: "Counted at about {m} minutes a verse.", ko: "구절 하나에 약 {m}분으로 잡았어요.", one: "Counted at about {m} minute a verse.", count: "m" },
+  edMinNote:  { en: "About {m} minutes for the day's first verse, and {x} more for each one after it.", ko: "하루의 첫 구절은 약 {m}분, 다음 구절부터는 {x}분씩 더 잡았어요.", one: "About {m} minute for the day's first verse, and {x} more for each one after it.", count: "m" },
+  edMinNoteR: { en: "About {m} minutes for the day's first verse, and {x} more for each one after it. After {r} verses, it starts again at {m}.", ko: "하루의 첫 구절은 약 {m}분, 다음 구절부터는 {x}분씩 더 잡았어요. {r}개를 외우면 다시 {m}분부터예요.", one: "About {m} minute for the day's first verse, and {x} more for each one after it. After {r} verses, it starts again at {m}.", count: "m" },
   edLoading:  { en: "Loading the passage…", ko: "본문을 불러오는 중…" },
   pbPassage:  { en: "Choose a passage that ends after it starts.", ko: "끝이 시작보다 뒤에 오도록 본문을 고르세요." },
   pbEndPast:  { en: "Pick a date from tomorrow on, so there is at least one day to learn.", ko: "외울 날이 하루는 있도록 내일부터의 날짜를 고르세요." },
@@ -361,7 +363,7 @@ function goalPanel(){
   var g = pg.goal;
   if (!g){
     return '<div class="panel rs-goal" id="rsGoal">' +
-      '<p class="rs-lead-sm">' + esc(T("goalNoneP")) + '</p>' +
+      '<p class="rs-lead-sm">' + esc(T("goalNoneP")) + '</p>' + planHow() +
       '<div class="btn-row"><button type="button" class="primary" id="rsGoalSet">' + esc(T("goalSet")) + '</button></div></div>';
   }
   var learned = G.learned(g, pg.store), plan = G.plan(g, pg.today, learned);
@@ -395,6 +397,7 @@ function goalPanel(){
         h += '<div class="btn-row"><button type="button" class="primary" id="rsLearn">' + esc(learnLabel(plan.todayKeys, learned)) + '</button></div>';
     } else if (plan.plan.length) h += '<p class="note">' + esc(T("todayNone", { date: R.fmtDay(plan.plan[0].d) })) + '</p>';
   }
+  if (plan.remaining && !g.again && !g.done) h += planHow();
   h += '<dl class="rs-facts">' +
     '<div><dt>' + esc(T("factDays")) + '</dt><dd>' + esc(daysText(g.wd)) + '</dd></div>' +
     '<div><dt>' + esc(T("factTime")) + '</dt><dd>' + esc(T("factMin", { n: g.min })) + '</dd></div>' +
@@ -457,6 +460,10 @@ function chart(weeks, near){
 // ── What stands on the page itself (v2.633.0) ──
 // Today's card (review.js, the same as on Home), a small map for each chapter begun, and a way into everything else, each one press away.
 var MAPS_SHOWN = 5;
+// v2.644.0 (asked by the owner, 28 Dec 2026: "shows how verses appear in here"): on the page itself while the list is short, always under the verse list.
+var HOW_SHORT = 10;
+function howPanel(){ return '<div class="panel rs-how">' + icon("plus") + '<p>' + esc(RRG.t("rv.how")) + '</p><a class="rs-link" href="fast-victorious.html">' + esc(RRG.t("rv.howGo")) + R.CHEVRON + '</a></div>'; }
+function planHow(){ return '<p class="note">' + esc(RRG.t("rv.planHow")) + '</p>'; }
 function todayCard(){ return { store: pg.store, goal: pg.goal, today: pg.today, bare: true, id: "rsStart" }; }
 function mapCard(m, key){
   var n = { well: 0, there: 0, "": 0 }, name = T("chapH", { c: m.c });
@@ -485,7 +492,7 @@ function mainView(){
   var show = rest > 1 && !pg.maps ? maps.slice(0, MAPS_SHOWN) : maps, links = total || pg.goal || stampVerses().length || whereDue() ? linksPanel(total) : "";
   return '<div class="rs-grid' + (show.length ? '' : ' no-map') + '"><div class="panel td-card" id="rsToday">' + R.todayHTML(todayCard()) + '</div>' +
     (show.length ? mapCard(show[0], true) : '') + links + show.slice(1).map(function(m){ return mapCard(m); }).join("") +
-    (show.length < maps.length ? '<div class="btn-row rs-all"><button type="button" id="rsMaps">' + esc(T("mapMore", { n: maps.length - show.length })) + '</button></div>' : '') + '</div>';
+    (show.length < maps.length ? '<div class="btn-row rs-all"><button type="button" id="rsMaps">' + esc(T("mapMore", { n: maps.length - show.length })) + '</button></div>' : '') + (total < HOW_SHORT ? howPanel() : '') + '</div>';
 }
 function wireToday(){
   var c = todayCard(), own = { test: openTest, edit: function(){ openEditor(pg.goal); }, newplan: function(){ openEditor(null); },
@@ -641,7 +648,7 @@ function partView(v){
   if (v === "grit") return gritPanel();
   var side = whereLine() + stampPanel(), list = listPanel();
   return (list || side ? '<div class="rs-two' + (list && side ? '' : ' one') + '">' + (list ? '<div>' + list + '</div>' : '') + (side ? '<div>' + side + '</div>' : '') + '</div>'
-    : '<div class="panel"><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p></div>');
+    : '<div class="panel"><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p></div>') + howPanel();
 }
 function renderPage(){
   var main = $("rsMain");
@@ -831,7 +838,7 @@ function edGoal(){
   var e = pg.ed, vc = [];
   for (var ch = e.c1; ch <= e.c2; ch++) vc.push(edCount(ch));
   var g = { v: 1, id: e.id || G.newId(), c1: e.c1, v1: e.v1, c2: e.c2, v2: e.v2, vc: vc.join(","), tr: e.tr,
-    end: e.end, mock: e.mock, wd: e.wd, min: e.min, made: pg.today, at: Date.now(), tests: "", done: 0 };
+    end: e.end, mock: e.mock, wd: e.wd, min: e.min, pace: 1, made: pg.today, at: Date.now(), tests: "", done: 0 };
   // Changing a plan keeps what still belongs to it (v2.206.0): the mock
   // tests while passage and version are the same, and the verses learned
   // again while the version is.
@@ -990,7 +997,7 @@ function edPlanText(g, plan, had){
   var md = R.fmtDay(plan.mockStart);
   h += p(plan.fitted ? T(plan.mockDays > 0 ? "edFit" : "edFitD", { date: md, n: g.mock }) : plan.mockStart <= pg.today ? T("edPlanCT", { date: R.fmtDay(g.end) }) :
     plan.mockDays > 0 ? T("edPlanC", { date: md, n: plan.mockDays }) : T("edPlanCD", { date: md }));
-  if (r) h += p(T("edMinNote", { m: G.MIN_PER_VERSE }), "note");
+  if (r) h += p(T(plan.perDayMax < 2 ? "edMinNote1" : plan.perDayMax <= G.ROUND ? "edMinNote" : "edMinNoteR", { m: G.MIN_FIRST, x: G.MIN_MORE, r: G.ROUND }), "note") + (g.again ? "" : planHow());   // learned again: they are in already
   return h;
 }
 // What the player can do about it: a date that fits, and the verses they

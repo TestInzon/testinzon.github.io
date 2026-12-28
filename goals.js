@@ -37,9 +37,15 @@
      Victorious since the plan was made, in the plan's version
      (rrgGoalRelearn in app-common.js writes them). Reviews, counts and
      achievements are never touched.
-   · About 5 minutes per new verse (G_MIN_PER_VERSE) is the estimate
-     behind "this needs about N minutes a day" when the pace is more
-     than the minutes the player chose.
+   · v2.644.0 (the owner, 28 Dec 2026: "5 mins a verse is good. but if it's
+     growing to memorise like 3 verses, rather than 15 mins it could take
+     18 mins?"): the first new verse of a day is about 5 minutes, each one
+     after it a minute more (5, 6, 7, 8, 9), and from 5 again after five,
+     because a round holds five at most (gMinutes). It is the estimate
+     behind "this needs about N minutes a day" and behind how many verses
+     fit in a day (gFit). A plan made or changed since then has pace: 1.
+     One saved before keeps its days and its verses a day, as it was
+     paced then: 5 minutes for every verse.
    · From the first mock-test day the plan is full mock tests: the
      whole passage, verse by verse, in the goal's version. Passing every
      verse finishes the goal and, when the passage holds at least one
@@ -57,11 +63,13 @@
      (weekdays, 0 = Sunday), min: minutes a day, made: day the plan
      starts, at: ms created, today: { d: day, k: "1:4,1:5" },
      tests: "day:passed/total,…", done: day passed (0 = not yet),
-     again: 1 when learned verses are learned again, re: "1:4,1:5" } */
+     again: 1 when learned verses are learned again, re: "1:4,1:5",
+     pace: 1 when it was made or changed since v2.644.0 (gCap) } */
 (function(){
 "use strict";
 //__GOAL_ENGINE_START__
-var G_MIN_PER_VERSE = 5;
+var G_MIN_FIRST = 5;    // minutes for the first new verse of a round…
+var G_MIN_MORE = 1;     // …and how many more for each one after it
 var G_RUNUPS = [3, 7, 14];
 var G_MINUTES = [10, 15, 20, 30, 45, 60];
 var G_MOCK_MAX = 365;   // the most days before the date for "Other"
@@ -91,8 +99,16 @@ function gLearnDays(goal, from, stop, all){
   for (var d = from; d < stop; d++) if (all || wd.indexOf(String(gWeekday(d))) >= 0) out.push(d);
   return out;
 }
-// How many new verses fit in the minutes the player chose.
-function gCap(goal){ return Math.max(1, Math.floor(goal.min / G_MIN_PER_VERSE)); }
+// About how many minutes n new verses take, round by round: 5, 11, 18, 26, 35, 40…
+function gMinutes(n){
+  var sum = 0;
+  for (var i = 0; i < n; i++) sum += G_MIN_FIRST + (i % G_ROUND) * G_MIN_MORE;
+  return sum;
+}
+// The other way round: how many new verses fit in so many minutes (one at least).
+function gFit(min){ var n = 1; while (gMinutes(n + 1) <= min) n++; return n; }
+// How many new verses fit in the minutes the player chose, by the rule the plan was made with.
+function gCap(goal){ return goal.pace ? gFit(goal.min) : Math.max(1, Math.floor(goal.min / G_MIN_FIRST)); }
 // The learning days for n verses from `today`, and the day the mock tests
 // start: the chosen day when the learning fits before it, else as soon as
 // it does fit. A tight plan keeps up to a quarter of its days for mock
@@ -184,7 +200,7 @@ function gPlan(goal, today, learned){
   else if (today > goal.end) status = "past";
   else if (!rem.length) status = today >= mockStart ? "mock" : "learned";
   else if (today >= goal.end) status = "mockGaps";
-  else if (perDayMax * G_MIN_PER_VERSE > goal.min) status = "tight";
+  else if (perDayMax > gCap(goal)) status = "tight";
   else if (behind > 0) status = "behind";
   else status = "onTrack";
   // v2.85.0 (the owner, 23 Dec 2026: "All yes" to marking spare days): the
@@ -196,7 +212,7 @@ function gPlan(goal, today, learned){
   plan.forEach(function(p){ used[p.d] = true; });
   var spare = rem.length ? pace.days.filter(function(d){ return !used[d]; }) : [];
   return { keys: keys, total: total, learned: learnedN, remaining: rem.length, mockStart: mockStart, plan: plan, spare: spare,
-    todayKeys: todayKeys, perDayMax: perDayMax, minutesNeeded: perDayMax * G_MIN_PER_VERSE, behind: behind,
+    todayKeys: todayKeys, perDayMax: perDayMax, minutesNeeded: gMinutes(perDayMax), behind: behind,
     mockDays: goal.end - mockStart, fitted: rem.length > 0 && !goal.done && today <= goal.end && goal.end - mockStart < gMock(goal), everyDay: rem.length > 0 && pace.all,
     status: status, testOpen: status !== "done" && status !== "past" && (!rem.length || today >= gMockStart(goal)) };
 }
@@ -265,7 +281,7 @@ function gAddTest(goal, day, passed, total, ch){
 //__GOAL_ENGINE_END__
 
 var TPGoals = {
-  MIN_PER_VERSE: G_MIN_PER_VERSE, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES, MOCK_MAX: G_MOCK_MAX, FAR: G_FAR,
+  MIN_FIRST: G_MIN_FIRST, MIN_MORE: G_MIN_MORE, ROUND: G_ROUND, minutes: gMinutes, fit: gFit, RUNUPS: G_RUNUPS, MINUTES: G_MINUTES, MOCK_MAX: G_MOCK_MAX, FAR: G_FAR,
   weekday: gWeekday, keys: gKeys, mockStart: gMockStart, learnDays: gLearnDays, spread: gSpread, betterEnd: gBetterEnd, nextRound: gNextRound, learned: gLearned,
   plan: gPlan, problem: gProblem, todayToKeep: gTodayToKeep, tests: gTests, addTest: gAddTest, chapters: gChapters, hasWholeChapter: gHasWholeChapter
 };
