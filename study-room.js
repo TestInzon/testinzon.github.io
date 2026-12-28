@@ -4,7 +4,8 @@
    cursors". 25 Dec: "you should be able to have a host and co-host. No matter what
    game it is", "Or study activity"; people "visible to each other". 27 Dec: "allow to
    toggle seeing friend cursors (it also hides them from friends if disabled)", and
-   the same room for "What's that verse again?", "up to 10 as well".
+   the same room for "What's that verse again?", "up to 10 as well"; 28 Dec: "sometimes have department games with 20+
+   people", so that one holds 30 (the table in leave-seat.js).
 
    One room for everything people study together. It is the games' own kind of room
    (rooms/CODE, the same rules, no change to them), so what the games have holds here
@@ -727,7 +728,7 @@ function wire(){
 root.TPStudy = {
   setup: function(p){ page = p; wire(); adopt(); },
   open: function(b){ note = null; show(S.on ? "room" : busy ? "wait" : "start", b || null); }, close: hide, isOpen: function(){ return !!el && !el.hidden; },
-  join: join, back: back, create: create, leave: leave, tell: tell, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
+  join: join, back: back, create: create, leave: leave, tell: tell, most: most, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
   room: function(){ return S.on && !S.left ? S.room : null; }, me: function(){ return S.me; }, code: function(){ return S.code; }, isHost: isHost, manages: manages, people: list, ref: function(){ return S.ref; }, now: clock,
   write: function(up){ return S.on && !S.left ? S.ref.update(up) : Promise.reject(); }, hidden: function(){ return hidden; }, _S: function(){ return S; }
 };

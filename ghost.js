@@ -294,6 +294,8 @@ function setup(p){
 if (root.addEventListener) root.addEventListener("storage", function(e){ if (/^tp_ghosts/.test(e.key || "")){ if (me === "guest") base = read(GUEST) || {}; else if (me) base = read(CACHE + me) || base; } });
 
 root.TPGhost = { MARKS: MARKS, KEEP: KEEP, setup: setup, step: step, over: over, show: show, along: along, next: next, lane: lane, on: on, set: set, clear: clear, marks: function(){ var c = cur; return c && c.whole && !c.done && same() ? { at: c.at.slice(), n: c.n, last: c.last } : null; },
+  /* another page's own best, kept in the same way (where-score.js: points, so c is points and m how they grew) */
+  of: function(game){ return { best: function(key){ return best(game, key); }, save: function(key, rec){ return save(game, key, rec); }, listen: listen, pack: pack, unpack: unpack }; },
   best: function(key){ return page ? best(page.game, key) : null; }, told: function(){ return told; }, lines: lines,
   _: { counts: counts, pack: pack, unpack: unpack, where: where, better: better, fine: fine, name: name, save: save, best: best, real: real, wins: wins, spill: spill, who: function(f){ test = f; me = ""; base = null; heard = false; line = null; going = {}; if (wanted || f) listen(); }, page: function(p){ page = p; cur = null; }, sync: sync } };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -73,3 +73,13 @@ windows (`view.webp`) is a picture of the finished world, taken from the top. Af
 `node tests/check-v2-mountain.js`: it plays both films, measures every hand on desk, stamp and paper, and adds up what a phone has
 to fetch. The five still pictures in `assets/stamp-film/` come from the film itself (`marked` and `cheer` from the ending); when a
 character changes, they are drawn again and `PV` in `stamp-cine.js` goes up.
+
+# The library of "What's that verse again?"
+
+`library/library.py` builds one white hall in morning light, for the picture behind the page and for its podium, with `light.py`
+beside it for the light that Blender stores in every corner (`pip install bpy pillow numpy`):
+
+    python tools/blender/library/library.py look out.png page 1600 900 64     # a picture; cameras: page, tall, open, party, sky
+    python tools/blender/library/library.py bake places3d 64                  # places3d/library.w3 and .w3.gz
+
+`page` became `assets/backdrops/bg-where.webp`. The podium's flights stand in `podium3d-library.js`. After a change: `node tests/light.mjs`.

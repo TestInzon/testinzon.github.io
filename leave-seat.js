@@ -39,7 +39,7 @@
   // What belongs to the person, by where it is kept. "x*" = every key that starts with x.
   var THEIRS = {
     // the room and the round they were in (this tab)
-    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog"],
+    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog", "tpWhereShown"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_report_draft", "tp_errs", "tp_visit"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
@@ -447,7 +447,7 @@
     showdown: { fewest: 1, most: 30 },   // Fast & Victorious. Above ten: teams, one race, big-room.js. THE WAY BACK in one step: 10 here and in the next line
     stamp:    { fewest: 1, most: 30 },   // Stamp the Word
     impostor: { fewest: 3, most: 10 },
-    where:    { fewest: 1, most: 10 },   // "What's that verse again?"
+    where:    { fewest: 1, most: 30 },   // "What's that verse again?"
     origin:   { fewest: 1, most: 10 }    // studying together
   };
   function many(which){

@@ -40,6 +40,8 @@ const limits = [
     // v2.182.0, counting the places taken (tally.js): 4.5 KB for each page opened with 99 others there, measured; ten pages each.
     // v2.652.0, rooms of up to thirty (big-room.js), measured Dec 28, 2026: a round for the whole room, 30 people in five teams, is 4.8 MB in Fast & Victorious
     // (0.54 with ten) and 3.7 MB in Stamp the Word (0.73 with ten, 2.0 with twenty); it was 8.8 before it was made leaner. A department evening is 12 rounds.
+    // Dec 28, 2026, "What's that verse again?" with up to thirty: a round of five verses brings each page 17 KB with ten people, 34 with twenty (somebody leaving, a lost line,
+    // a late one), 48 with thirty (1.4 MB for all thirty together); up, 2 KB each. All below the 0.087 MB reckoned here for each page and round.
     need: c => c.inOneDay * c.nightsInMonth * c.roundsEach * (0.087 * 1.1 + 0.024 * 2 / 5) / 1000 + c.inOneDay * c.nightsInMonth * 10 * 0.0045 / 1000 + c.nightsInMonth * c.bigRooms * 12 * 4.8 / 1000, source: PLAN, read: R, says: "Playing together is closed until early next month" },
   { id: "stored", what: "Database size, GB", max: 1, need: c => c.inOneDay * 0.0001, source: PLAN, read: R, quiet: "Rooms are cleared after a day; an account is a few KB (0.1 MB allowed for here)." },
   { id: "writes", what: "Database writes a second", max: 1000, need: c => c.atOnce / 10 * 6, source: RTDB, read: R, quiet: "Slowed down for a moment, not refused. A ten-player room writes 4 to 6 a second, a room of thirty 15 to 20 (36 in the second a round closes)." },

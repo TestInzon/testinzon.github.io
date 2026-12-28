@@ -623,9 +623,29 @@ G.whLand = function(){ // Through all the land!: the way through every town, dra
     '<path d="M84 56 V25" stroke-width="4"/><path data-k="1" d="M85 24 L104 30.5 L85 38 Z" fill="#E8384F"/>' + sparkle(39, 32, 6) + sparkle(62, 28, 4);
 };
 
+G.whAll = function(){ // Not one failed!: every arrow in the middle
+  const arrow = (r, x, y, c) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><path d="M0 0 V-37" fill="none" stroke-width="7.4"/><path d="M0 0 V-37" fill="none" stroke="#C98A4B" stroke-width="3.4"/><path data-k="1" d="M0 -27 L-8 -35 V-50 L0 -42 L8 -50 V-35 Z" fill="' + c + '"/></g>';
+  return '<path data-under="1" d="M47 90 L36 107 M81 90 L92 107" fill="none" stroke-width="10"/><path d="M47 90 L36 107 M81 90 L92 107" fill="none" stroke="#A9653A" stroke-width="5"/>' +
+    '<circle data-k="1" cx="64" cy="69" r="33" fill="#FFFFFF"/><circle cx="64" cy="69" r="24.5" fill="#4DA3EE" stroke-width="2.4"/><circle cx="64" cy="69" r="16" fill="#FFFFFF" stroke-width="2.4"/><circle cx="64" cy="69" r="8.6" fill="#FFC21F" stroke-width="2.4"/>' +
+    arrow(-34, 61.5, 70, "#E8384F") + arrow(38, 67, 70.5, "#2FC463") + arrow(2, 64.4, 67, "#FFD23F") + sparkle(26, 36, 6) + sparkle(104, 48, 5);
+};
+G.whFast = function(){ // Read on the run!: the writing itself is running
+  return '<path d="M18 60 H34 M14 72 H30 M20 84 H33" fill="none" stroke-width="8"/><path d="M18 60 H34 M14 72 H30 M20 84 H33" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>' +
+    '<path data-under="1" d="M56 80 L45 91 L52 101 M72 80 L85 88 L80 101" fill="none" stroke-width="10.5"/><path d="M56 80 L45 91 L52 101 M72 80 L85 88 L80 101" fill="none" stroke="#E2B26A" stroke-width="5.6"/>' +
+    '<path data-k="1" d="M43 104 C43 97 50 95 54 98 L63 102 C66 104 65 108 61 108 H46 C44 108 43 106 43 104 Z" fill="#E8384F"/><path data-k="1" d="M72 104 C72 97 79 95 83 98 L92 102 C95 104 94 108 90 108 H75 C73 108 72 106 72 104 Z" fill="#E8384F"/>' +
+    '<g transform="rotate(9 64 54)"><path data-k="1" d="M42 27 H86 V80 H42 Z" fill="#FFF6E0"/><path d="M50 40 H78 M50 49 H78 M50 58 H70" fill="none" stroke="#B99A66" stroke-width="3.6"/><path d="M50 67 H78" fill="none" stroke-width="9"/><path d="M50 67 H78" fill="none" stroke="#FFC21F" stroke-width="5"/>' +
+    '<rect data-k="1" x="35" y="20" width="58" height="12" rx="6" fill="#E9C98B"/><rect data-k="1" x="35" y="75" width="58" height="12" rx="6" fill="#E9C98B"/></g>' + sparkle(101, 42, 6.5) + sparkle(29, 38, 5);
+};
+G.whUp = function(){ // Ever brighter!: the way goes up into the sun
+  let o = ''; for (let i = 0; i < 9; i++){ const a = Math.PI * (1 + i / 8), c = Math.cos(a), s = Math.sin(a), l = i % 2 ? 37 : 43; o += '<path d="M' + (64 + c * 29).toFixed(1) + ' ' + (61 + s * 29).toFixed(1) + ' L' + (64 + c * l).toFixed(1) + ' ' + (61 + s * l).toFixed(1) + '" fill="none" stroke-width="9.6"/><path d="M' + (64 + c * 29).toFixed(1) + ' ' + (61 + s * 29).toFixed(1) + ' L' + (64 + c * l).toFixed(1) + ' ' + (61 + s * l).toFixed(1) + '" fill="none" stroke="#FFE27A" stroke-width="5"/>'; }
+  return o + '<circle data-k="1" cx="64" cy="60" r="23" fill="#FFC21F"/><path d="M49.5 57 A15 15 0 0 1 60 46" fill="none" stroke="#FFF3C0" stroke-width="3.4"/>' +
+    '<path data-k="1" d="M20 78 C32 62 50 60 64 68 C78 60 96 62 108 78 C104 92 88 106 64 108 C40 106 24 92 20 78 Z" fill="#5FCB4D"/><path d="M30 82 C38 74 48 72 56 74 M98 82 C90 74 80 72 72 74" fill="none" stroke="#2F9E3A" stroke-width="2.6"/>' +
+    '<path data-k="1" d="M61 68 C70 74 52 80 58 88 C61 93 48 98 44 104 C50 107 72 109 82 105 C84 97 74 94 73 88 C72 81 80 75 67 68 Z" fill="#FFF6E0"/>';
+};
+
 // ---------- the badge frame ----------
 const RIMS = {
-  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"], together: ["#FFFFFF", "#8FB4E8"], where: ["#FFC48A", "#E2560C"],
+  showdown: ["#FFE27A", "#D99000"], origin: ["#7CC0FF", "#0A5BD3"], goal: ["#6BF0C8", "#0E8F6E"], impostor: ["#FF9DB0", "#B3152B"], stamp: ["#E3C4FF", "#7424C9"], together: ["#FFFFFF", "#8FB4E8"], where: ["#FFFFFF", "#D09A2C"],
   bronze: ["#F2B989", "#9C5524"], silver: ["#F4F7FB", "#8794A8"], gold: ["#FFE27A", "#C98A00"], diamond: ["#C8F6FF", "#1E9BD7"]
 };
 function badgeSVG(id, glyphFn, disc, rim, size, fit){
@@ -710,9 +730,12 @@ const SET = [
   { key: "st_heart", name: "Sweet as honey!", glyph: G.stHeart, disc: "#6A3DE8", rim: "stamp", fit: { s: 0.96, dy: 1 }, used: "st_heart" },
   { key: "st_days", name: "Day and night!", glyph: G.stDays, disc: "#FF9A6B", rim: "stamp", used: "st_days" },
   { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" },
-  { key: "wh_place", name: "Found the place!", glyph: G.whPlace, disc: "#3B4BB8", rim: "where", fit: { s: 0.87, dy: 1 }, used: "wh_place" },
+  { key: "wh_place", name: "Found the place!", glyph: G.whPlace, disc: "#2C5FB8", rim: "where", fit: { s: 0.87, dy: 1 }, used: "wh_place" },
   { key: "wh_land", name: "Through all the land!", glyph: G.whLand, disc: "#2FA8C9", rim: "where", fit: { s: 0.84, dy: 1 }, used: "wh_land" },
-  { key: "wh_city", name: "End of that chapter!", glyph: G.whCity, disc: "#6A3DE8", rim: "where", fit: { s: 0.88 }, used: "wh_city" },
+  { key: "wh_city", name: "End of that chapter!", glyph: G.whCity, disc: "#2F7FD6", rim: "where", fit: { s: 0.88 }, used: "wh_city" },
+  { key: "wh_all", name: "Not one failed!", glyph: G.whAll, disc: "#1F6FC4", rim: "where", fit: { s: 0.9, dy: 1 }, used: "wh_all" },
+  { key: "wh_fast", name: "Read on the run!", glyph: G.whFast, disc: "#38A5DC", rim: "where", fit: { s: 0.88, dy: 0 }, used: "wh_fast" },
+  { key: "wh_up", name: "Ever brighter!", glyph: G.whUp, disc: "#3E8FE0", rim: "where", fit: { s: 0.9, dy: 1 }, used: "wh_up" },
   { key: "best_self", name: "Put on the new self!", glyph: G.bestSelf, disc: "#3FAE5A", rim: "together", fit: { s: 0.86, dx: -1, dy: 3 }, used: "best_self" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },

@@ -1932,6 +1932,9 @@ const ACHIEVEMENT_DEFS = [
   { id: "wh_place", art: "wh_place", name: "Found the place!", program: "where", howto: "On Hard, find 10 different verses in a row at the first tap." },   // Luke 4:17
   { id: "wh_land", art: "wh_land", name: "Through all the land!", program: "where", howto: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days." },   // Joshua 18:9
   { id: "wh_city", art: "wh_city", name: "End of that chapter!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // the owner's name for it, 28 Dec 2026; the id is older
+  { id: "wh_all", art: "wh_all", name: "Not one failed!", program: "where", howto: "With points, find every verse of a round of 7 or more. Not on Easy, and not with one chapter only." },   // Joshua 21:45
+  { id: "wh_fast", art: "wh_fast", name: "Read on the run!", program: "where", howto: "Find 20 different verses for 90 points or more each. Not on Easy, and not with one chapter only." },   // Habakkuk 2:2
+  { id: "wh_up", art: "wh_up", name: "Ever brighter!", program: "where", howto: "Play alone and beat your best self 5 times, each passage once a day." },   // Proverbs 4:18
   { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." },
   // 28 Dec 2026, the owner's: three chapters in a row learned by heart. Judged in review.js (rvGrit), from the reviews' own record.
   { id: "rv_grit",                    art: "rv_grit",   name: "True Grit!",           program: "goal",   howto: "From memory, type every verse of three chapters in a row right on 2 different days." }
@@ -3088,8 +3091,7 @@ RRG.beatMs = function(playerCount){
 // match arms its beat at this length instead of beatMs,
 // stamped into the room as recapEndsAt — a server-time
 // deadline every client derives the sequence from, never
-// a host's click (the brief's flagged Kahoot conflict:
-// Kahoot paces by hand; this site never has).
+// a host's click (others pace by hand; this site never has).
 // v2.152.0: it ends on everybody together (podium3d.js: "We are one"), and since
 // v2.508.0 it is a film with cuts: 16 s (it was 13.2). podiumAt says when each place is shown, the same in every game:
 // 3rd, 2nd, then 1st, assigned from the end; a place alone comes sooner.
@@ -3738,6 +3740,12 @@ const RRG_STRINGS = {
   "ach.wh_land.howto": { en: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days.", ko: "22장 모두에서 한 절 이상을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
   "ach.wh_city.name": { en: "End of that chapter!", ko: "그 장 끝!" },
   "ach.wh_city.howto": { en: "Find every verse of one chapter at the first tap, each one on 2 different days.", ko: "한 장의 모든 절을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
+  "ach.wh_all.name": { en: "Not one failed!", ko: "하나도 남음이 없다!" },
+  "ach.wh_all.howto": { en: "With points, find every verse of a round of 7 or more. Not on Easy, and not with one chapter only.", ko: "점수 모으기로 7절 이상인 라운드의 모든 절을 찾으세요. 쉬움이나 한 장만 고른 라운드는 세지 않아요." },
+  "ach.wh_fast.name": { en: "Read on the run!", ko: "달려가면서도 읽는다!" },
+  "ach.wh_fast.howto": { en: "Find 20 different verses for 90 points or more each. Not on Easy, and not with one chapter only.", ko: "서로 다른 20절을 각각 90점 이상으로 찾으세요. 쉬움이나 한 장만 고른 라운드는 세지 않아요." },
+  "ach.wh_up.name": { en: "Ever brighter!", ko: "점점 빛난다!" },
+  "ach.wh_up.howto": { en: "Play alone and beat your best self 5 times, each passage once a day.", ko: "혼자 하면서 최고의 나를 5번 넘으세요. 한 본문은 하루에 한 번만 세어요." },
   "ach.rv_grit.name": { en: "True Grit!", ko: "진짜 끈기!" },
   "ach.rv_grit.howto": { en: "From memory, type every verse of three chapters in a row right on 2 different days.", ko: "이어지는 세 장의 모든 절을 기억해서 쓰세요. 절마다 서로 다른 이틀에 맞혀야 해요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },

@@ -157,7 +157,7 @@
   // take it. The app has one window, and the phone ends it when it likes: without
   // this, "Return to Session" would refuse the very person whose seat it is. So the
   // app puts the seat aside when it is left, and a new start of the app picks it up.
-  var KEEP = /^(rrgSeatToken|sdSavedRooms|sdRoundDraft|stRoundLog|stMatchLog|impTalk|impMyClue|impChoice|impNotes|impKey:.*|impDeal:.*)$/;
+  var KEEP = /^(rrgSeatToken|sdSavedRooms|sdRoundDraft|stRoundLog|stMatchLog|impTalk|impMyClue|impChoice|impNotes|tpWhereShown|impKey:.*|impDeal:.*)$/;
   if (inside) try {
     var ses = w.sessionStorage, loc = w.localStorage;
     if (!ses.getItem("tp_app")){

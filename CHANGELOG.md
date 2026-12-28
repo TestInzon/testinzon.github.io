@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.660.0] — 2026-12-28 AEDT — "What's that verse again?": points for speed, rooms of 30, white and gold
+
+- Points: a verse is worth 100. A candle burns beside it, and the points only begin to fall once there has been time to read the verse in peace, down to 50. The right chapter alone brings 20, verses found in a row bring a little more. Longer verses and Korean get their own reading time.
+- In a room everybody picks once. The book opens for all together, then a table says where each one stands, and at the end there is a podium on a great open book in the library. One's own list with the verses found and missed is still there.
+- The calm way, without a clock, is one press away for whoever runs the room, and it is how it begins alone.
+- Alone, "Your best self" goes along: the best round over the same passage, with the same settings, on a little shelf.
+- Three achievements: "Not one failed!" 하나도 남음이 없다! (Joshua 21:45), "Read on the run!" 달려가면서도 읽는다! (Habakkuk 2:2) and "Ever brighter!" 점점 빛난다! (Proverbs 4:18).
+- Up to 30 people in a room: lobby, opening, faces, table, podium and results. Origin together stays at ten.
+- A new look: a white library in morning light with silver, gold and light blue, in place of purple, on the page, the badges and the podium.
 ## 🏁 [2.659.0] — 2026-12-28 AEDT — Ultra low: everything in 2D, races too, and the site offers it when a device keeps lagging
 
 - **The owner:** "add a checker that if user FPS is lagging and making whole game lag they can get a notification to go ultra low and they can get

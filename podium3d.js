@@ -147,6 +147,8 @@ function steps(S, slim, n){
   var R = o.place === "finish" && !slim && !S.calm && window.Race3D && Race3D.ok && o.track && Race3D.drawn && Race3D.drawn(o.track.id) ? o.track : null, raced = null;
   return load().then(function(m){
     if (S.dead) return null;
+    /* What's that verse again?: the library, a file of its own, so that the games don't fetch it. Without it, Stamp's fair never stands in: the drawn podium */
+    if (o.place === "library") return import("./podium3d-library.js" + V).then(function(f){ raced = f.library; return m; });
     var world = R ? m[1].raced(R.id, R.to, V).then(function(f){ raced = f; }, function(e){ if (window.console && console.warn) console.warn("podium3d", e); }) : null;
     return Promise.race([Promise.resolve(world), new Promise(function(go){ setTimeout(go, Math.max(400, S.until - o.clock() - 2200)); })]).then(function(){ return m; });
   }).then(function(m){

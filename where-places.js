@@ -15,7 +15,11 @@
    · Three achievements come out of the same record (whEarns), so they count alone and in a room, on every device, and nothing
      new is kept but one line, "hard": the different verses found in a row the hard way, "5:9,2:17". Only an answer that counts
      for its verse counts here, so the same few verses again, on the same day or before they are due, never bring one closer.
-   TPPlaces.store(), answer(key, ok, today, easy, hard), due(store, today), known(store), progress(store), who() */
+   · Three more come out of a round with points (where-points.js; the owner, 28 Dec 2026: "then we can also have achievements for it, and
+     beating our own record"), and only where the chapter had to be found too, so the easy way brings none of them. Kept beside
+     the verses: "fast" the different verses found while they were worth FAST_AT or more, "all" a round of ALL_MIN with none missed, "up" the days
+     and passages one's own best was beaten on. note(["f 5:9", "all", "up 20450 1-1-3-22"], today).
+   TPPlaces.store(), answer(key, ok, today, easy, hard), note(list, today), due(store, today), known(store), progress(store), who() */
 (function(){
 "use strict";
 //__WH_PURE_START__
@@ -54,14 +58,26 @@ function whProgress(store){
     if (n) land.n++; else if (o) land.once++;
     if (far > best){ best = far; city = { c: c, n: n, once: o, t: t }; }
   });
-  return { land: land, city: city, place: { n: whRow(store.hard).length, once: 0, t: WH_ROW } };
+  return { land: land, city: city, place: { n: whRow(store.hard).length, once: 0, t: WH_ROW }, all: { n: store.all ? 1 : 0, once: 0, t: 1 }, fast: { n: whFast(store.fast).length, once: 0, t: WH_FAST }, up: { n: whUps(store.up).length, once: 0, t: WH_UPS } };
 }
 function whEarns(store){
   var p = whProgress(store), out = [];
   if (p.place.n >= p.place.t) out.push("wh_place");
   if (p.land.n >= p.land.t) out.push("wh_land");
   if (p.city && p.city.n >= p.city.t) out.push("wh_city");
+  ["all", "fast", "up"].forEach(function(k){ if (p[k].n >= p[k].t) out.push("wh_" + k); });
   return out;
+}
+// What a round with points brought: true when k was such a note. Each counts once, however often it arrives.
+var WH_FAST = 20, WH_FAST_AT = 90, WH_ALL_MIN = 7, WH_UPS = 5, WH_UP_FROM = 20;
+function whList(s, re, most){ return String(s || "").split(",").filter(function(x, i, l){ return re.test(x) && l.indexOf(x) === i; }).slice(0, most); }
+function whFast(s){ return whList(s, /^\d{1,2}:\d{1,2}$/, WH_FAST); }
+function whUps(s){ return whList(s, /^\d{1,6} [\d-]{7,15}$/, WH_UPS); }
+function whNote(onto, k){
+  if (k === "all"){ onto.all = 1; return true; }
+  if (/^f \d/.test(k)){ var l = String(onto.fast || ""); onto.fast = whFast(l + "," + k.slice(2)).join(","); return true; }
+  if (/^up \d/.test(k)){ onto.up = whUps(String(onto.up || "") + "," + k.slice(3)).join(","); return true; }
+  return false;
 }
 function whKnown(store){ return Object.keys(store).filter(function(k){ var r = whRead(store[k]); return whKey(k) && r && !r.n && r.b > 0; }); }
 
@@ -107,7 +123,7 @@ function whPart(k, keys, text, rand, few){
   return { say: (s ? "… " : "") + cut + (s + len < n ? " …" : ""), run: whWords(cut).join(" ") };
 }
 //__WH_PURE_END__
-var pure = { progress: whProgress, earns: whEarns, hard: whHard, VERSES: WH_VERSES, ROW: WH_ROW, GAPS: WH_GAPS, ROUND: WH_ROUND, AGAIN: WH_AGAIN, LIKE: WH_LIKE, read: whRead, apply: whApply, due: whDue, known: whKnown, same: whSame, like: whLike, words: whWords, round: whRound, part: whPart, holds: whHolds, order: whOrder, isKey: whKey };
+var pure = { progress: whProgress, earns: whEarns, hard: whHard, note1: whNote, FAST: WH_FAST, FAST_AT: WH_FAST_AT, ALL_MIN: WH_ALL_MIN, UPS: WH_UPS, UP_FROM: WH_UP_FROM, VERSES: WH_VERSES, ROW: WH_ROW, GAPS: WH_GAPS, ROUND: WH_ROUND, AGAIN: WH_AGAIN, LIKE: WH_LIKE, read: whRead, apply: whApply, due: whDue, known: whKnown, same: whSame, like: whLike, words: whWords, round: whRound, part: whPart, holds: whHolds, order: whOrder, isKey: whKey };
 if (typeof window === "undefined"){ if (typeof module !== "undefined") module.exports = pure; return; }
 
 // ── Whose, and where it is kept ──
@@ -124,7 +140,7 @@ function guest(){ try { var s = JSON.parse(localStorage.getItem(GUEST_KEY) || "n
 function waiting(uid){ return has() && RRG.kept ? RRG.kept.of(uid, "where").filter(function(x){ return x.data && x.data.a; }) : []; }
 function lay(onto, data){
   Object.keys(data.a).forEach(function(k){
-    if (!whKey(k)) return;
+    if (whNote(onto, k) || !whKey(k)) return;
     var a = data.a[k], was = onto[k]; onto[k] = whApply(was, !!a, data.d, a === 2 || a === 4);
     if (onto[k] !== was && (a === false || a >= 3)) onto.hard = whHard(onto.hard, k, !!a);
   });
@@ -135,7 +151,7 @@ function store(){
   var uid = who(); if (!uid) return guest();
   var st = has() && RRG.user ? RRG.stats : ((window.__rrgBoot || {}).account || {}).stats, out = {}, of = (st || {}).where || {};
   Object.keys(of).forEach(function(k){ if (whKey(k) && whRead(of[k])) out[k] = of[k]; });
-  if (typeof of.hard === "string") out.hard = of.hard;
+  ["hard", "fast", "up"].forEach(function(k){ if (typeof of[k] === "string") out[k] = of[k]; }); if (of.all) out.all = 1;
   waiting(uid).forEach(function(x){ lay(out, x.data); });
   return out;
 }
@@ -172,14 +188,23 @@ function answer(key, ok, today, easy, hard){
     var g = guest(); g[key] = to; if (hard) g.hard = whHard(g.hard, key, ok);
     try { localStorage.setItem(GUEST_KEY, JSON.stringify({ v: 1, r: g })); } catch(e){}
   } else {
-    var ref = "where|" + today, was = waiting(uid).filter(function(x){ return x.ref === ref; })[0], a = Object.assign({}, was && was.data.a);
-    a[key] = ok ? (hard ? 3 : 1) + (easy ? 1 : 0) : hard ? false : 0;
-    var data = { d: today, a: a };
-    RRG.kept.keep(uid, "where", ref, data);
-    if (RRG.user && RRG._db) send(uid, data, ref); else RRG.kept.later(ref);      // the account hasn't loaded yet: it is sent as soon as it has
+    var more = {}; more[key] = ok ? (hard ? 3 : 1) + (easy ? 1 : 0) : hard ? false : 0; owe(uid, today, more);
   }
   award(had);
   return whRead(to);
 }
-window.TPPlaces = Object.assign(pure, { award: award, who: who, store: store, answer: answer, GUEST: GUEST_KEY });
+// Today's entry for the account, with this too.
+function owe(uid, today, more){
+  var ref = "where|" + today, was = waiting(uid).filter(function(x){ return x.ref === ref; })[0], data = { d: today, a: Object.assign({}, was && was.data.a, more) };
+  RRG.kept.keep(uid, "where", ref, data);
+  if (RRG.user && RRG._db) send(uid, data, ref); else RRG.kept.later(ref);      // the account hasn't loaded yet: it is sent as soon as it has
+}
+function note(list, today){
+  var uid = who(), now = store(), had = whEarns(now), to = Object.assign({}, now), more = {};
+  list.forEach(function(k){ whNote(to, k); more[k] = 1; });
+  if (["fast", "up", "all"].every(function(k){ return to[k] === now[k]; })) return;
+  if (!uid){ var g = guest(); list.forEach(function(k){ whNote(g, k); }); try { localStorage.setItem(GUEST_KEY, JSON.stringify({ v: 1, r: g })); } catch(e){} } else owe(uid, today, more);
+  award(had);
+}
+window.TPPlaces = Object.assign(pure, { award: award, who: who, store: store, answer: answer, note: note, GUEST: GUEST_KEY });
 })();

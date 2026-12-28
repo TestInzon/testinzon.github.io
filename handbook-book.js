@@ -130,7 +130,7 @@ var PARTS = [
         ["heart", ["Your progress stays yours", "내 기록은 그대로"], ["Nothing a friend taps changes what you have learned.", "친구가 무엇을 눌러도 내가 익힌 기록은 바뀌지 않아요."]] ] }
     ] },
   { id: "where", icon: "search", name: ["What's that verse again?", "그 구절이 뭐였더라?"], pic: COVER("where"), go: "where.html",
-    lead: ["Get to know where each verse stands. No clock, and a wrong tap only shows you the way.", "말씀이 어디에 있는지 익히는 곳이에요. 시간 제한이 없고, 틀리면 길을 알려 줘요."],
+    lead: ["Get to know where each verse stands: with points for being quick, or calmly, without a clock.", "말씀이 어디에 있는지 익히는 곳이에요. 빨리 찾아 점수를 모아도 되고, 시계 없이 차분하게 해도 돼요."],
     blocks: [
       { h: ["How it goes", "이렇게 해요"], steps: [
         [["Read the verse", "말씀을 읽으세요"], ["They come from the chapters you choose, {wh.round} a round unless you change it. Fewer chapters make it easier.", "내가 고른 장에서 나와요. 바꾸지 않으면 한 판은 {wh.round}절이에요. 장이 적을수록 쉬워요."]],
@@ -140,15 +140,21 @@ var PARTS = [
         ["dot d-easy", ["Easy", "쉬움"], ["The chapter is given, you find the verse number.", "장은 알려 주고, 몇 절인지만 찾아요."]],
         ["dot d-medium", ["Medium", "보통"], ["You find both.", "장과 절을 모두 찾아요."]],
         ["dot d-hard", ["Hard", "어려움"], ["You see only a few words of the verse.", "구절에서 몇 단어만 보여 줘요."]] ] },
+      { h: ["Points", "점수 모으기"], rows: [
+        ["clock", ["Read in peace", "편하게 읽으세요"], ["The candle stands full while there's still something to read. A long verse gets more time, each of you in your own version.", "읽을 시간에는 초가 줄지 않아요. 긴 구절일수록, 각자 읽는 번역본에 맞춰 더 오래 기다려 줘요."]],
+        ["star", ["Then it burns down", "그다음 초가 타요"], ["The exact place is worth {wp.top} points, and never less than {wp.half}. The right chapter with another verse number brings {wp.part}.", "정확한 자리는 {wp.top}점이에요. 늦어도 {wp.half}점은 받아요. 장만 맞으면 {wp.part}점이에요."]],
+        ["plus", ["Several in a row", "연속으로 찾기"], ["Each one after the first brings {wp.run} more than the one before, up to {wp.runmax} extra. A miss takes nothing away.", "이어서 찾을 때마다 {wp.run}점씩 더 붙어요. 한 구절에 {wp.runmax}점까지예요. 틀려도 점수를 잃지 않아요."]],
+        ["user", ["Your best self", "최고의 나"], ["Play alone and your own best round goes along beside you, on the same verses, just as hard.", "혼자 하면 같은 본문, 같은 난이도의 내 최고 기록이 옆에서 함께 가요."]],
+        ["heart", ["The calm way", "차분하게"], ["No clock and no points. A wrong tap only shows you the way.", "시계도 점수도 없어요. 틀리면 길을 알려 줘요."]] ] },
       { h: ["With friends", "친구와 함께"], rows: [
         ["users", ["Up to {room.where} of you", "{room.where}명까지"], ["Choose Multiplayer and make a room, or join with a friend's code. Everybody gets the same verse.", "‘멀티플레이’를 골라 방을 만들거나 친구의 코드로 들어가세요. 모두 같은 말씀을 봐요."]],
-        ["eye", ["One pick each", "한 번씩 골라요"], ["As soon as you pick, the book opens at the right place. A tick on a face means that friend found it. Whoever is still looking doesn't see where.", "고르면 바로 책이 그 자리에서 펼쳐져요. 얼굴에 체크가 붙으면 그 친구가 찾은 거예요. 아직 찾는 사람에게는 자리가 보이지 않아요."]],
-        ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. At the end everybody sees their own list, and nobody is ranked.", "한 명이 찾으면 모두 찾은 거예요. 끝나면 각자 자기 목록을 보고, 순위는 없어요."]],
-        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses and how hard it is, start the round, and can go on if somebody is slow.", "본문과 난이도를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
+        ["eye", ["One pick each", "한 번씩 골라요"], ["You see at once if you found it. A tick on a face means that friend did too. With points, the book opens for everybody together, then the table shows where you stand.", "고르면 바로 맞았는지 알 수 있어요. 얼굴에 체크가 붙으면 그 친구도 찾은 거예요. 점수를 모을 때는 책이 모두에게 함께 펼쳐지고, 이어서 점수표가 나와요."]],
+        ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. A round with points ends on the podium, all of you together. Everybody sees their own list.", "한 명이 찾으면 모두 찾은 거예요. 점수를 모으는 라운드는 시상대에서 모두 함께 끝나고, 각자 자기 목록을 봐요."]],
+        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses, how hard it is, and points or the calm way. They start the round, and can go on if somebody is slow.", "본문과 난이도, 점수 모으기나 차분하게를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
         ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["repeat", ["It comes back", "다시 나와요"], ["A verse you didn't find at the first tap returns a little later, and again the next day. One you did find comes back after {wh.g1}, {wh.g2}, {wh.g3}, {wh.g4} and {wh.g5} days.", "한 번에 찾지 못한 구절은 조금 뒤에, 그리고 다음 날 다시 나와요. 한 번에 찾은 구절은 {wh.g1}일, {wh.g2}일, {wh.g3}일, {wh.g4}일, {wh.g5}일 뒤에 나와요."]],
-        ["trophy", ["Three achievements", "업적 세 가지"], ["You see how far along you are before each round. Alone and together both count.", "시작하기 전 화면에서 얼마나 왔는지 볼 수 있어요. 혼자 해도, 함께 해도 쌓여요."]],
+        ["trophy", ["Six achievements", "업적 여섯 가지"], ["You see how far along you are before each round. Alone and together both count.", "시작하기 전 화면에서 얼마나 왔는지 볼 수 있어요. 혼자 해도, 함께 해도 쌓여요."]],
         ["search", ["Hints", "힌트"], ["A hint leaves fewer numbers and tells you more. The verse then comes back the next day.", "힌트를 누르면 숫자가 줄고 단서가 나와요. 그 구절은 다음 날 다시 나와요."]],
         ["check", ["The same words twice", "똑같은 말씀"], ["Some verses stand in more than one place, word for word. Every one of those places is right.", "여러 곳에 똑같이 기록된 말씀이 있어요. 그중 어디를 골라도 맞아요."]],
         ["star", ["Places you know", "내가 아는 자리"], ["Each verse you find at the first tap fills its chapter a little.", "한 번에 찾은 구절마다 그 장이 조금씩 채워져요."]] ] }

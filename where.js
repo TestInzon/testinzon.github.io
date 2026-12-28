@@ -12,6 +12,9 @@
      counts and the book opens at once (where-together.js), so these hints are for studying alone.
    · Verses with the very same words count wherever they stand (2:29, 3:6, 3:13, 3:22); nearly the same words: "almost", no mark.
    · A verse not found at the first tap comes once more two or three verses later, and again tomorrow (where-places.js).
+   · With points (the owner, 28 Dec 2026: "can be rewarded for speed", "beating our own record"; where-points.js counts, where-score.js
+     draws) one pick counts here too, a candle burns down once there was time to read, and one's best round goes along on a rail.
+     The calm way stays what one begins with alone.
    · Everything is saved as it is tapped; the round itself waits in this tab, so a refresh goes on where it was.
    Alone, on the device: none of the 100 places. Shells: a round pays what a round alone pays (shells.js).
    The headings are Origin's, word for word: tests/check-v2-where.js compares them. */
@@ -114,6 +117,9 @@ var S = {
   aimPlace: { en: "{n} of {t} in a row", ko: "연달아 {t}절 중 {n}절" },
   aimLand:  { en: "{n} of {t} chapters", ko: "{t}장 중 {n}장" },
   aimCity:  { en: "Chapter {c}: {n} of {t} verses", ko: "{c}장: {t}절 중 {n}절" },
+  aimAll:   { en: "{n} of {t} rounds", ko: "{t}판 중 {n}판" },
+  aimFast:  { en: "{n} of {t} verses", ko: "{t}절 중 {n}절" },
+  aimUp:    { en: "{n} of {t} times", ko: "{t}번 중 {n}번" },
   aimOnce:  { en: ", {n} found once", ko: ", 한 번 찾은 곳 {n}" },
   whichC:   { en: "Which chapter?", ko: "몇 장일까요?" },
   whichV:   { en: "Chapter {c}. Which verse?", ko: "{c}장이에요. 몇 절일까요?" },
@@ -158,14 +164,17 @@ var S = {
   tomN:     { en: "{n} come back tomorrow.", ko: "{n}절은 내일 다시 나와요.", one: "One comes back tomorrow." },
   rowOk:    { en: "At the first tap", ko: "한 번에 찾았어요" },
   rowPick:  { en: "You picked {r} first", ko: "처음에 {r}{eul} 골랐어요" },
+  rowNo:    { en: "Not found this time", ko: "이번에는 못 찾았어요" },
   rowHint:  { en: "With a hint", ko: "힌트를 봤어요" },
   yourList: { en: "Your verses", ko: "내 구절" },
   more:     { en: "Another round", ko: "한 판 더" },
   choose:   { en: "Choose verses", ko: "본문 고르기" },
+  unsure:   { en: "Not sure", ko: "모르겠어요" },
+  sumPts:   { en: "{n} points!", ko: "{n}점!", one: "{n} point!" },
   guest:    { en: "As a guest, this is kept on this device only.", ko: "게스트의 기록은 이 기기에만 저장돼요." }
 };
-var R, P = window.TPPlaces, WHERE_KEEP = "tpWhereRound", VERS = ["niv2011", "niv1984", "korean"], MANY = [5, 7, 10], LEVELS = ["easy", "medium", "tough"], AROUND = 2, MORE = 5, OPEN_MS = 2800, LIFT_MS = 340;
-var wh = { view: "", step: "mode", busy: "", told: "", tr: "", n: P.ROUND, lv: "medium", set: null, chs: null, text: {}, r: null, api: null, mem: null, touched: false, open: null, owner: null };
+var R, X = null, P = window.TPPlaces, WHERE_KEEP = "tpWhereRound", VERS = ["niv2011", "niv1984", "korean"], MANY = [5, 7, 10], LEVELS = ["easy", "medium", "tough"], AROUND = 2, MORE = 5, OPEN_MS = 2800, LIFT_MS = 340;
+var wh = { view: "", step: "mode", busy: "", told: "", tr: "", n: P.ROUND, lv: "medium", way: "calm", rway: "pts", set: null, chs: null, text: {}, r: null, api: null, mem: null, touched: false, open: null, owner: null };
 function $(id){ return document.getElementById(id); }
 function ko(){ return R.lang() === "ko"; }
 function T(k, p){
@@ -252,7 +261,7 @@ function nums(ch, list, f){ return '<div class="wh-open" style="--bk:' + spine(c
 var ROUGH = (function(){ var d = ""; for (var i = 0; i < 36; i++){ var a = i * Math.PI / 18, r = i % 2 ? 50 : 58; d += (i ? "L" : "M") + (60 + r * Math.cos(a)).toFixed(1) + " " + (60 + r * Math.sin(a)).toFixed(1); } return d + "Z"; })();
 function seal(){ return '<div class="wh-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="' + ROUGH + '" fill="#B3202C" stroke="#0A0D16" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="60" r="42" fill="#D22F3A" stroke="#7E121B" stroke-width="3"/><path d="M26 48a36 36 0 0 1 40-24" stroke="#FF9AA0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/></svg><b>' + esc(T("seal")).replace("|", "<br>") + "</b></div>"; }
 // What was picked, and the right place beside it. No red, no cross.
-function picks(mine, k){ return '<div class="wh-pick">' + (mine ? '<span class="mine">' + esc(T("picked")) + "<b>" + esc(mine) + '</b></span><i aria-hidden="true">→</i>' : "") + '<span class="it">' + esc(T("isHere")) + "<b>" + k + "</b></span></div>"; }
+function picks(mine, k, gain){ return '<div class="wh-pick">' + (mine ? '<span class="mine">' + esc(T("picked")) + "<b>" + esc(mine) + '</b></span><i aria-hidden="true">→</i>' : "") + '<span class="it">' + esc(T("isHere")) + "<b>" + k + "</b></span>" + (!gain ? "" : '<strong class="wh-gain">' + esc(X.T("gain", { n: gain })) + "</strong>") + "</div>"; }
 // One's own verses of a round, one a line: [{ k, ok, say, more }]
 function rows(l){ return '<ul class="wh-list">' + l.map(function(x){ return '<li class="' + (x.ok ? "ok" : "no") + '"><b>' + x.k + "</b><span>" + (x.ok ? ic("check") : "") + esc(x.say) + "</span>" + (x.more ? "<small>" + esc(x.more) + "</small>" : "") + "</li>"; }).join("") + "</ul>"; }
 // 5 를, 7 을: the object marker after a number as it is read
@@ -265,7 +274,7 @@ function film(o){
   clearInterval(filmT);
   var end = Date.now() + o.till, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, was = -1;
   draw("count", '<div class="wh-film' + (o.sub ? " is-end" : "") + '" id="whFilm"><h2>' + esc(o.title[0]) + (o.title[1] ? " <em>" + esc(o.title[1]) + "</em>" : "") + "</h2>" + (o.sub ? '<p class="wh-film-sub">' + esc(o.sub) + "</p>" : '<b class="wh-film-n" id="whFilmN" aria-hidden="true"></b>') +
-    '<div class="wh-crew' + (o.crew.length < 4 ? " few" : "") + '" style="--n:' + (o.crew.length > 6 ? Math.ceil(o.crew.length / 2) : o.crew.length) + '">' + o.crew.map(function(p, i){ return '<span style="--i:' + i + '">' + avatarHTML(p) + "<b>" + esc(p.name || "") + "</b></span>"; }).join("") + "</div></div>");
+    '<div class="wh-crew' + (o.crew.length < 4 ? " few" : o.crew.length > 10 ? " many" : "") + '" style="--n:' + (o.crew.length > 6 ? Math.ceil(o.crew.length / 2) : o.crew.length) + '">' + o.crew.map(function(p, i){ return '<span style="--i:' + i + '">' + avatarHTML(p) + "<b>" + esc(p.name || "") + "</b></span>"; }).join("") + "</div></div>");
   var over = function(){ clearInterval(filmT); filmT = 0; o.then(); }, tick = function(){
     if (!$("whFilm")){ clearInterval(filmT); filmT = 0; return; }
     var left = end - Date.now(), n = Math.ceil(left / 800); if (left <= 0) return over();
@@ -287,10 +296,10 @@ function mapHTML(fresh){
   return '<section class="panel wh-map"><h2>' + esc(T("mapH")) + '</h2><p class="wh-count">' + esc(all ? T("mapN", { n: all, t: sum }) : late() ? "\u00a0" : T("mapNone")) + '</p>' + tiles +
     (P.who() ? "" : '<p class="note">' + esc(T("guest")) + "</p>") + "</section>";
 }
-// The three achievements of this page and how far along they are: gold is known for good, pale is found once and wants another day.
+// The achievements of this page and how far along they are: gold is known for good, pale is found once and wants another day.
 function aimsHTML(){
   var wait = late(), st = P.store(), p = P.progress(st), got = RRG.achievements || {}, city = p.city || { c: (wh.set || {}).c1 || 1, n: 0, once: 0, t: count((wh.set || {}).c1 || 1) };
-  return '<section class="panel wh-aims"' + (wait ? ' aria-busy="true"' : "") + "><h2>" + esc(RRG.t("ach.title")) + "</h2><ul>" + [["wh_place", p.place, T("aimPlace", p.place)], ["wh_land", p.land, T("aimLand", p.land)], ["wh_city", city, T("aimCity", city)]].map(function(x){
+  return '<section class="panel wh-aims"' + (wait ? ' aria-busy="true"' : "") + "><h2>" + esc(RRG.t("ach.title")) + "</h2><ul>" + [["wh_place", p.place, T("aimPlace", p.place)], ["wh_land", p.land, T("aimLand", p.land)], ["wh_city", city, T("aimCity", city)], ["wh_all", p.all, T("aimAll", p.all)], ["wh_fast", p.fast, T("aimFast", p.fast)], ["wh_up", p.up, T("aimUp", p.up)]].map(function(x){
     var id = x[0], a = x[1], on = !!got[id], pc = function(n){ return Math.min(100, Math.round(100 * n / a.t)); };
     return '<li class="wh-aim' + (on ? " got" : "") + '">' + RRG.badge(id) + "<div><b>" + esc(RRG.t("ach." + id + ".name")) + "</b><span>" + esc(RRG.t("ach." + id + ".howto")) + "</span>" +
       (on ? '<em><span class="tp-ic tp-ic-check" aria-hidden="true"></span> ' + esc(RRG.t("ach.earned")) + "</em>"
@@ -302,6 +311,7 @@ function wireMap(){ [].forEach.call($("stageMain").querySelectorAll("[data-ch]")
 // What there is to find, in words that stay true: with one chapter chosen, or the easy way, only the number is asked.
 function told(){
   var on = wh.set || {}, one = on.c1 === on.c2;
+  if ($("whWayD")) $("whWayD").textContent = X.T(way() + "D", { n: TPPoints.TOP });
   if ($("whLvD")) $("whLvD").textContent = T(one && wh.lv === "medium" ? "oneD" : wh.lv + "D");
   if ($("whLead")) $("whLead").textContent = T(one || wh.lv === "easy" ? "oneLead" : "lead");
 }
@@ -340,9 +350,12 @@ function start(step){
 }
 // The settings, with the controls the games have: what to draw from, how hard, how many, which Bible.
 function seg(id, items, on){ return '<div class="tp-seg wide" role="group" aria-labelledby="' + id + 'L" id="' + id + '">' + items.map(function(x){ return '<button type="button" data-v="' + x[0] + '" class="' + (String(x[0]) === String(on) ? "active" : "") + '" aria-pressed="' + (String(x[0]) === String(on)) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>"; }
+// How it is played: alone it begins calm, in a room with points. Each keeps its own.
+var WAYS = ["pts", "calm"];
+function way(){ return wh.room || wh.step === "multi" ? wh.rway : wh.way; }
 function lab(id, k){ return '<span class="wh-lab" id="' + id + 'L">' + esc(T(k)) + "</span>"; }
 function setHTML(){
-  return '<div class="wh-set">' + lab("whVp", "pass") + '<div class="vp" id="whVp"></div>' +
+  return '<div class="wh-set"><span class="wh-lab" id="whWayL">' + esc(X.T("way")) + "</span>" + seg("whWay", WAYS.map(function(w){ return [w, X.T(w)]; }), way()) + '<p class="note" id="whWayD"></p>' + lab("whVp", "pass") + '<div class="vp" id="whVp"></div>' +
     lab("whLv", "hard") + seg("whLv", LEVELS.map(function(l){ return [l, T(l)]; }), wh.lv) + '<p class="note" id="whLvD"></p>' +
     '<div class="wh-two"><div>' + lab("whN", "many") + seg("whN", MANY.map(function(n){ return [n, n]; }), wh.n) + "</div><div>" +
     lab("whVer", "ver") + seg("whVer", VERS.map(function(v){ return [v, R.verName(v)]; }), wh.tr) + "</div></div></div>";
@@ -354,6 +367,7 @@ function wireSet(){
   wh.api.refresh(); told();
   var on = function(id, f){ if ($(id)) $(id).onclick = function(ev){ var b = ev.target.closest("button[data-v]"); if (!b || b.classList.contains("active")) return;
     [].forEach.call($(id).children, function(x){ x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); }); wh.touched = true; f(b.getAttribute("data-v")); }; };
+  on("whWay", function(v){ if (wh.room || wh.step === "multi") wh.rway = v; else wh.way = v; told(); saveSet(); });
   on("whLv", function(v){ wh.lv = v; told(); saveSet(); });
   on("whN", function(v){ wh.n = +v; saveSet(); });
   on("whVer", function(v){ version(v, true); });
@@ -376,12 +390,13 @@ function begin(keys, ripe){
   // verses that came back stand in any chapter: with only one or two of them, some neighbours stand beside the right one
   if (ripe) picked.forEach(function(k){ [-2, -1, 1, 2].forEach(function(d){ if (count(chOf(k) + d)) ask[chOf(k) + d] = 1; }); });
   wh.r = { id: Date.now(), who: P.who(), day: today(), tr: wh.tr, lv: wh.lv, keys: picked, chs: Object.keys(ask).map(Number).sort(function(a, b){ return a - b; }), q: picked.map(item), at: 0, res: {}, ripe: !!ripe };
+  if (!ripe && wh.way === "pts"){ var s = wh.set; wh.r.pts = { key: [s.c1, s.v1, s.c2, s.v2].join("-") + "_" + wh.n + "_" + wh.lv, sums: [], ms: 0, row: 0, big: pool(s).length >= P.UP_FROM, id: [s.c1, s.v1, s.c2, s.v2].join("-") }; X.listen(); }
   sfx("confirm"); keep();
   film({ title: nameLines(), crew: [me()], till: OPEN_MS, skip: true, then: ask1 });
 }
 function item(k){ var a = { k: k }; if (wh.lv === "tough"){ var p = P.part(k, Object.keys(wh.text), function(x){ return wh.text[x]; }, Math.random, wh.tr === "korean"); a.say1 = p.say; a.run = p.run; } return a; }
 function keep(){ try { sessionStorage.setItem(WHERE_KEEP, JSON.stringify(wh.r)); } catch(e){} }
-function forget(){ wh.r = null; try { sessionStorage.removeItem(WHERE_KEEP); } catch(e){} }
+function forget(){ wh.r = null; if (X) X.gone(); try { sessionStorage.removeItem(WHERE_KEEP); } catch(e){} }
 // Where else the shown words stand: the whole verse word for word, or, the hard way, the few words of it.
 function twins(a){ return Object.keys(wh.text).filter(function(x){ return x !== a.k && (a.run ? P.holds(wh.text[x], a.run) : P.same(wh.text[x], wh.text[a.k])); }).sort(P.order); }
 function given(r){ return r.lv === "easy" || r.chs.length === 1; }
@@ -396,15 +411,30 @@ function ask1(){
   var r = wh.r, a = r.q[r.at];
   if (!a.step){ a.miss = 0; a.near = []; if (given(r)){ a.step = "v"; a.ch = chOf(a.k); a.open = verses(a.ch); } else { a.step = "c"; a.open = r.chs.slice(); } }
   wh.asked = Date.now(); if (!$("whBoard")) board();
+  if (r.pts && a.step !== "f" && !a.born) a.born = Date.now();
   paint();
+  if (r.pts){ X.rail($("whRail"), { me: me(), sum: r.pts.sums[r.pts.sums.length - 1] || 0, best: X.best(r.pts.key), i: r.pts.sums.length, n: r.keys.length });
+    if (a.step !== "f") X.lamp($("whLamp"), { gone: Date.now() - a.born, read: TPPoints.read(a.k, TPPoints.tag(r.tr), r.lv), win: TPPoints.win(r.lv), out: function(){ if (wh.r === r && r.q[r.at] === a && a.step !== "f") settle(a, false, ""); } }); else X.gone(); }
+}
+/* With points: one pick, or the candle is out, and the book opens. pick: "" none, "-" not sure */
+function settle(a, ok, pick){
+  var r = wh.r, ms = Date.now() - a.born, p = r.pts, part = !ok && !given(r) && /:/.test(pick), base = ok ? TPPoints.worth(ms, TPPoints.read(a.k, TPPoints.tag(r.tr), r.lv), TPPoints.win(r.lv)) : part ? TPPoints.PART : 0;
+  X.gone(); if (wh.lift){ clearTimeout(wh.lift); wh.lift = 0; }
+  p.row = ok ? p.row + 1 : 0; var more = ok ? Math.min(TPPoints.RUN_MAX, TPPoints.RUN * (p.row - 1)) : 0, was = p.sums[p.sums.length - 1] || 0;
+  p.sums.push(was + base + more); p.ms += ms; a.step = "f"; a.t = Date.now(); a.slip = !ok; a.first = ok ? "" : /^\d+$/.test(pick) ? T("chN", { n: pick }) : /:/.test(pick) ? pick : ""; a.gain = base + more; a.row = p.row; a.part = part;
+  r.res[a.k] = { ok: ok, right: ok, pick: a.first, gain: a.gain };
+  P.answer(a.k, ok, today(), given(r), r.lv === "tough"); if (ok && base >= P.FAST_AT && !given(r)) P.note(["f " + a.k], today());
+  if (ok){ sfx("correct", { step: 2 + (r.at % 3) }); setTimeout(function(){ sfx("stSeal"); }, 260); } else sfx("stPage");
+  paint(); X.rail($("whRail"), { me: me(), sum: was + a.gain, best: X.best(p.key), i: p.sums.length, n: r.keys.length });
+  window.scrollTo(0, 0); var b = $("whBtn"); if (b) b.focus({ preventScroll: true });
 }
 function board(){
-  draw("round", '<section class="panel wh-round" data-glide="off"><div class="wh-bar"><h2 id="whTitle" aria-live="polite"></h2><div class="wh-dots" id="whDots" role="img"></div><button type="button" class="wh-stop" id="whStop" aria-label="' + esc(T("stop")) + '">' + ic("x") + '</button></div>' +
-    '<div class="wh-pages"><div class="wh-left"><p class="wh-verse" id="whVerse" lang="' + (wh.tr === "korean" ? "ko" : "en") + '"></p>' +
+  draw("round", '<section class="panel wh-round" data-glide="off"><div class="wh-bar"><h2 id="whTitle" aria-live="polite"></h2><div class="wh-dots" id="whDots" role="img"></div><button type="button" class="wh-stop" id="whStop" aria-label="' + esc(T("stop")) + '">' + ic("x") + '</button></div>' + (wh.r && wh.r.pts ? '<div class="wh-rail" id="whRail"></div>' : "") +
+    '<div class="wh-pages"><div class="wh-left"><div class="wh-lamp" id="whLamp" hidden></div><p class="wh-verse" id="whVerse" lang="' + (wh.tr === "korean" ? "ko" : "en") + '"></p>' +
     '<div class="wh-say"><div class="wh-words" id="whSay" role="status"></div><div class="wh-btns" id="whBtns"><button type="button" id="whBtn"></button></div></div></div>' +
     '<div class="wh-right"><div class="wh-board" id="whBoard"></div></div></div></section>');
   $("whStop").onclick = function(){ sfx("tap"); start("solo"); };
-  $("whBtn").onclick = function(){ var a = wh.r.q[wh.r.at]; if (a.step === "f"){ if (Date.now() - (a.t || 0) > 350) next(); } else if (Date.now() - wh.asked > 600) help(); };      // "Next" has just stood where "Hint" stands now: a second press on it asks for nothing
+  $("whBtn").onclick = function(){ var a = wh.r.q[wh.r.at]; if (a.step === "f"){ if (Date.now() - (a.t || 0) > 350) next(); } else if (Date.now() - wh.asked > 600){ if (wh.r.pts) settle(a, false, "-"); else help(); } };      // "Next" has just stood where "Hint" stands now: a second press on it asks for nothing
   $("whBoard").addEventListener("click", function(ev){ var b = ev.target.closest("button[data-n]"); if (b && !b.disabled && !wh.lift) tap(+b.getAttribute("data-n"), b); });
   $("whBoard").addEventListener("keydown", arrows);
 }
@@ -429,7 +459,7 @@ function paint(){
   var v = $("whVerse"), key = a.k + "|" + (a.again ? 1 : 0) + (a.say1 && found ? "f" : "");
   if (v.getAttribute("data-k") !== key){ var nv = v.cloneNode(false); nv.setAttribute("data-k", key); nv.className = "wh-verse is-" + verseSize(txt, r.tr); nv.innerHTML = '<span>' + esc(txt) + "</span>"; v.replaceWith(nv); }
   var words = sayOf(a, found, g); title(words.big); $("whSay").innerHTML = words.html;
-  var btn = $("whBtn"); btn.className = found ? "primary" : "wh-hint"; btn.textContent = found ? T(r.at >= r.q.length - 1 ? "finish" : "next") : T(a.hint ? "show" : "hint"); btn.hidden = !found && !!a.shown;
+  var btn = $("whBtn"); btn.className = found ? "primary" : "wh-hint"; btn.textContent = found ? T(r.at >= r.q.length - 1 ? "finish" : "next") : r.pts ? T("unsure") : T(a.hint ? "show" : "hint"); btn.hidden = !found && !!a.shown;
   var bd = $("whBoard"), sig = a.k + a.step + (a.ch || "") + (a.again ? 1 : 0), fresh = bd._sig !== sig; bd._sig = sig;
   if (found){ if (fresh || !$("whRead")){ bd.className = "wh-board is-read"; read(bd, a.k); } }
   else {
@@ -457,7 +487,7 @@ function sayOf(a, found, g){
     var tw = twins(a), ok = !a.again && !a.slip;
     big = T(a.again ? "yesAg" : ok ? "yes" : "here");
     small = tw.length ? T("same", { r: tw.join(", ") }) : T("under", { h: whHead(chOf(a.k), vOf(a.k), ko()) });
-    return { big: big, html: '<div class="wh-res">' + (ok ? seal() : "") + "<div>" + picks(a.again ? "" : a.first, a.k) + "<span>" + esc(small) + "</span>" + (a.slip && !a.again ? "<span>" + esc(T("back1")) + "</span>" : "") + "</div></div>" };
+    return { big: big, html: '<div class="wh-res">' + (ok ? seal() : "") + "<div>" + picks(a.again ? "" : a.first, a.k, r.pts ? a.gain : undefined) + "<span>" + esc(small) + "</span>" + (r.pts ? (a.part ? "<span>" + esc(X.T("part")) + "</span>" : a.row > 1 ? "<span>" + esc(X.T("row", { n: a.row })) + "</span>" : "") : "") + (a.slip && !a.again ? "<span>" + esc(T("back1")) + "</span>" : "") + "</div></div>" };
   } else if (a.say){
     var s = a.say, c = s.c;
     if (s.near) big = T("near", { r: s.near });
@@ -493,8 +523,10 @@ function tap(n){
   if (g.indexOf(n) >= 0){
     a.say = null;
     if (a.step === "c"){ a.ch = n; a.step = "v"; a.open = verses(n); a.miss2 = 0; a.shown = false; a.hint = 0; sfx("stPage"); return lift(n, paint); }
+    if (r.pts){ if (a.ch + ":" + n !== a.k) moveTo(a, a.ch + ":" + n); return settle(a, true, ""); }
     return got(a, n);
   }
+  if (r.pts) return settle(a, false, a.step === "c" ? String(n) : a.ch + ":" + n);
   // nearly the same words where they tapped: say so, and count nothing
   var near = Object.keys(wh.text).filter(function(k){ return (a.step === "c" ? chOf(k) === n : chOf(k) === a.ch && vOf(k) === n) && P.like(wh.text[k], wh.text[a.k]) >= P.LIKE; }).sort(P.order);
   if (near.length && a.near.length < 3){
@@ -515,9 +547,10 @@ function help(){
   paint();
   if ($("whBtn").hidden){ var b = $("whBoard").querySelector(".glow"); if (b) b.focus({ preventScroll: true }); }
 }
+function moveTo(a, there){ var k = a.k; wh.r.keys = wh.r.keys.map(function(x){ return x === k ? there : x; }); a.k = there; }   // the same words, found where the player knows them
 function got(a, n){
   var r = wh.r, k = a.k, there = a.ch + ":" + n;
-  if (there !== k && !a.again){ r.keys = r.keys.map(function(x){ return x === k ? there : x; }); a.k = k = there; }   // the same words, found where the player knows them
+  if (there !== k && !a.again){ moveTo(a, there); k = there; }
   a.step = "f"; a.t = Date.now();
   if (!a.again){
     var ok = !a.slip; r.res[k] = { ok: ok, right: !a.helped, pick: a.first || "" };
@@ -531,18 +564,21 @@ function next(){ var r = wh.r; r.at++; if (r.at >= r.q.length) return done(); sf
 function done(quiet){
   var r = wh.r, first = r.keys.filter(function(k){ return r.res[k].ok; }), back = r.keys.length - first.length, right = r.keys.filter(function(k){ return r.res[k].right; }).length, t = r.keys.length;
   if (!r.paid && window.TPShells){ r.paid = true; TPShells.round({ key: "where-" + r.id, pct: Math.round(100 * right / t), words: right, verses: r.keys, people: [] }); }
+  var p = r.pts, sum = p ? p.sums[p.sums.length - 1] || 0 : 0;
+  if (p && !p.told){ X.gone(); p.told = X.keep(p.key, p.sums, p.ms, me()); var up = [], fair = !given(r);
+    if (fair && t >= P.ALL_MIN && first.length === t) up.push("all"); if (fair && p.big && t >= 5 && p.told.won && p.told.half) up.push("up " + today() + " " + p.id); if (up.length) P.note(up, today()); }
   r.over = true; keep(); document.body.classList.remove("wh-found", "wh-ok");
-  var big = first.length === t ? T("doneAll") : first.length ? T("doneN", { n: first.length, t: t }) : T("done0", { t: t });
+  var big = p ? T("sumPts", { n: sum }) + " " + (first.length === t ? T("doneAll") : first.length ? T("doneN", { n: first.length, t: t }) : "") : first.length === t ? T("doneAll") : first.length ? T("doneN", { n: first.length, t: t }) : T("done0", { t: t });
   draw("done", '<section class="panel wh-done"><h2 class="wh-head">' + esc(big) + '</h2>' + (back ? '<p class="wh-sub">' + esc(T("tomN", { n: back })) + "</p>" : "") +
-    '<p class="sh-line" data-shells-line role="status" hidden></p><h3 class="wh-lab">' + esc(T("yourList")) + "</h3>" +
-    rows(r.keys.map(function(k){ var x = r.res[k]; return { k: k, ok: x.ok, say: x.ok ? T("rowOk") : x.pick ? T("rowPick", { r: x.pick, eul: eul(x.pick) }) : T("rowHint") }; })) +
+    (p ? X.card(p.told) : "") + '<p class="sh-line" data-shells-line role="status" hidden></p><h3 class="wh-lab">' + esc(T("yourList")) + "</h3>" +
+    rows(r.keys.map(function(k){ var x = r.res[k]; return { k: k, ok: x.ok, say: x.ok ? T("rowOk") : x.pick ? T("rowPick", { r: x.pick, eul: eul(x.pick) }) : r.pts ? T("rowNo") : T("rowHint"), more: r.pts ? X.T("gain", { n: x.gain }) : "" }; })) +
     '<div class="btn-row setup-go"><button type="button" class="primary arc-btn arc-start" id="whMore">' + esc(T("more")) + '</button><button type="button" id="whChoose">' + esc(T("choose")) + "</button></div></section>" + mapHTML(first) + aimsHTML());
   if (window.TPShells && TPShells.repaint) TPShells.repaint();
   wireMap();
   $("whMore").onclick = function(){ begin(pool(wh.set)); }; $("whChoose").onclick = function(){ sfx("tap"); start("solo"); };
   if (quiet) return;
   $("whMore").focus({ preventScroll: true });
-  sfx(first.length === t ? "milestone" : "finish");
+  sfx(p && p.told.won ? "stBest" : first.length === t ? "milestone" : "finish");
 }
 // A round this tab still holds: the same player, the same day.
 function held(){
@@ -552,16 +588,17 @@ function held(){
 // ── The page ──
 function boot(){
   R = window.TPReview;
-  if (!R || !P || typeof RRG === "undefined") return;
+  X = window.TPScore;
+  if (!R || !P || !X || typeof RRG === "undefined") return;
   if (window.TPMusic){ var arrived = function(){ if (TPMusic.arrive(arrived)) came = true; if (wh.view) tunes(); }; arrived(); }
   wh.owner = P.who(); wh.tr = R.defaultTr();
   wh.mem = rrgSetupMemory("whereSetup", { canApply: function(){ return true; },
-    read: function(){ return wh.set ? Object.assign({ tr: wh.tr, n: wh.n, lv: wh.lv }, wh.set) : null; },
+    read: function(){ return wh.set ? Object.assign({ tr: wh.tr, n: wh.n, lv: wh.lv, way: wh.way, rway: wh.rway }, wh.set) : null; },
     apply: function(v){
       if (wh.touched) return;
       wh.set = { c1: +v.c1, v1: +v.v1, c2: +v.c2, v2: +v.v2 };
       if (MANY.indexOf(+v.n) >= 0) wh.n = +v.n;
-      if (LEVELS.indexOf(v.lv) >= 0) wh.lv = v.lv;
+      if (LEVELS.indexOf(v.lv) >= 0) wh.lv = v.lv; if (WAYS.indexOf(v.way) >= 0) wh.way = v.way; if (WAYS.indexOf(v.rway) >= 0) wh.rway = v.rway;
       var tr = VERS.indexOf(v.tr) >= 0 ? v.tr : wh.tr;
       if (!wh.chs) wh.tr = tr; else if (wh.view === "start"){ if (tr !== wh.tr) version(tr); else start(); }
     } });
@@ -584,8 +621,8 @@ function boot(){
 }
 // What where-together.js draws with: the same book, the same settings, the same page around a verse.
 window.TPWhere = { boot: boot, state: wh, words: S, kit: { $: $, T: T, esc: esc, ic: ic, sfx: sfx, ko: ko, today: today, chOf: chOf, vOf: vOf, count: count, verses: verses, pool: pool, goodSet: goodSet, firstSet: firstSet, draw: draw, board: board, arrows: arrows,
-  size: verseSize, read: read, setHTML: setHTML, seg: seg, wireSet: wireSet, told: told, load: load, forget: forget, start: start, mapHTML: mapHTML, wireMap: wireMap, head: whHead, twins: twins, MANY: MANY, LEVELS: LEVELS, VERS: VERS,
-  title: title, choose: choose, lift: lift, seal: seal, picks: picks, rows: rows, eul: eul, film: film, nameLines: nameLines } };
+  size: verseSize, read: read, setHTML: setHTML, seg: seg, wireSet: wireSet, told: told, load: load, forget: forget, start: start, mapHTML: mapHTML, wireMap: wireMap, head: whHead, twins: twins, way: way, WAYS: WAYS, MANY: MANY, LEVELS: LEVELS, VERS: VERS,
+  title: title, spine: spine, choose: choose, lift: lift, seal: seal, picks: picks, rows: rows, eul: eul, film: film, nameLines: nameLines } };
   // turned, folded open, another width: the shelf is set out again
   var wide = per(); window.addEventListener("resize", function(){ if (per() === wide) return; wide = per(); if (wh.room) return wh.room(true); if (wh.view === "round" && wh.r && !wh.lift){ $("whBoard")._sig = ""; paint(); } else if (wh.view === "start") start(); else if (wh.view === "done") done(true); });
 })();

@@ -191,7 +191,7 @@ export async function make(o) {
   /* lights that search, then find the winners */
   const spots = [-1, 1].map(k => { const b = beam(0.12, 1.5, 11, li.beam || '#fff3cc', 0); b.position.set(k * 6.5, 10, 2.5); scene.add(b); return b; });
   /* confetti: thrown up from both sides, then drifting down */
-  const CN = calm ? 0 : lite ? 90 : 260, cols = ['#ffd24a', '#1fa2f5', '#ffffff', '#e8372a', '#7de0b1', '#ff8ac0'];
+  const CN = calm ? 0 : lite ? 90 : 260, cols = place.paper || ['#ffd24a', '#1fa2f5', '#ffffff', '#e8372a', '#7de0b1', '#ff8ac0'];
   const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, CN)), dm = new THREE.Object3D(), cc = new THREE.Color();
   conf.frustumCulled = false; conf.visible = false; for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(cols[i % 6])); scene.add(conf);
   function confetti(u) { // u = seconds since the winner landed

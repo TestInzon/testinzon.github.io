@@ -65,14 +65,19 @@
   "study-origin.js spotOf": "1d68e827a6"
  },
  "where": {
+  "where.js tap": "1fc64cc948",
+  "where.js help": "e5e6d6d6aa",
+  "where.js got": "5179ea6055",
+  "where-together.js step": "47dcd51bc5",
+  "where-together.js send": "595695cce9",
+  "where-together.js over": "6f18cef50a",
+  "where-points.js read": "fd61da7d89",
+  "where-points.js worth": "022eeab525",
+  "where-points.js one": "54ddc1a8d3",
+  "where-points.js board": "f868d0294f",
   "where-places.js whApply": "9c1f5fe4e2",
   "where-places.js whRound": "33c75f24a0",
   "where-places.js whSame": "52703079ae",
-  "where.js tap": "187835c759",
-  "where.js help": "e5e6d6d6aa",
-  "where.js got": "51882de704",
-  "where-together.js step": "33edce06c4",
-  "where-together.js send": "6b21159220",
-  "where-together.js over": "564185ac5b"
+  "where-places.js whNote": "e2beea6e69"
  }
 }

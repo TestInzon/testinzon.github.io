@@ -180,7 +180,11 @@ EARN.rv_grit = () => { const s = read("review.js"), got = {}, W = require("../wh
 { const W = require("../where-places.js"), got = l => l.reduce((o, id) => { o[id] = 1; return o; }, {}), two = l => l.reduce((s, k) => { s[k] = W.apply(W.apply(undefined, true, 20000), true, 20001); return s; }, {});
   EARN.wh_land = () => got(W.earns(two(W.VERSES.map((_, i) => (i + 1) + ":1"))));
   EARN.wh_city = () => got(W.earns(two(Array.from({ length: W.VERSES[14] }, (_, i) => "15:" + (i + 1)))));
-  EARN.wh_place = () => got(W.earns({ hard: Array.from({ length: 10 }, (_, i) => "5:" + (i + 1)).reduce((s, k) => W.hard(s, k, true), "") })); }
+  EARN.wh_place = () => got(W.earns({ hard: Array.from({ length: 10 }, (_, i) => "5:" + (i + 1)).reduce((s, k) => W.hard(s, k, true), "") }));
+  const noted = l => { const s = {}; l.forEach(w => W.note1(s, w)); return got(W.earns(s)); };
+  EARN.wh_all = () => noted(["all"]);
+  EARN.wh_fast = () => Object.keys(noted(Array.from({ length: 40 }, (_, i) => "f 5:" + (i % 14 + 1)))).includes("wh_fast") ? {} : noted(Array.from({ length: 20 }, (_, i) => "f " + (i < 14 ? "5:" + (i + 1) : "6:" + (i - 13))));
+  EARN.wh_up = () => Object.keys(noted(Array.from({ length: 9 }, () => "up 20000 1-1-3-22"))).includes("wh_up") ? {} : noted(Array.from({ length: 5 }, (_, i) => "up " + (20000 + i) + " 1-1-3-22")); }
 // Put on the new self! (ghost.js): the fifth win worth counting, at the end of a real round of the page's own; the whole of it: check-v2-ghost.js
 EARN.best_self = () => { const got = {}, store = {}, w = { Math, JSON, Object, Array, Date, Infinity, String, console, setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, localStorage: { getItem: k => store[k] === undefined ? null : store[k], setItem(k, v){ store[k] = String(v); }, removeItem(k){ delete store[k]; } }, sessionStorage: { getItem: () => null, setItem(){}, removeItem(){} }, document: { getElementById: () => null, querySelectorAll: () => [], addEventListener(){} } }; w.window = w; w.now = 0; w.rk = ""; w.verse = ""; w.rrgRaceKey = () => w.rk;
   w.RRG = { user: null, _authResolved: true, achievements: {}, t: k => k, unlockAchievement: id => { got[id] = 1; } }; vm.createContext(w); vm.runInContext(read("ghost.js"), w); w.TPGhost.setup({ game: "fv", slow: 200, paint(){}, round: () => ({ rk: w.rk, key: "k" + w.verse, verse: w.verse, total: 24, start: 1, clock: () => 1 + w.now }) });
