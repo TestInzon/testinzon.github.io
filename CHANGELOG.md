@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.681.0] — 2026-12-28 AEDT — Three small faults from the full run on main
+
+- **Asked by:** the owner's list before Live: every check has to be green.
+- **"What's that verse again?":** "Single player", "Multiplayer" and the other steps of the way in were there at once again. The panel's light (v2.660.0) had taken
+  the place of the soft coming in. Now both go on, each for itself (where.css).
+- **Origin, by day:** the word "Home" above the text didn't show that a finger was on it. It grows pale like every other word one can press (press.css).
+- **Fast & Victorious with more than ten people, race in 2D:** the box to type in began at the very foot of the window, because the picture behind the road
+  (v2.659.0) and the teams' lines stand above it. In a room that large the picture is lower, 78 instead of 112 pixels (race-bar.js).
+- **Checks that slipped on a busy computer, now steady:** look.mjs waits until the light on a face is up before it tells a colour; night.mjs keeps the short
+  message standing until it was looked at; glide.mjs waits until the page is back, instead of a fixed time.
+- **Status:** On Test. Real phones not tried.
+
 ## ✨ [2.680.0] — 2026-12-28 AEDT — Teams in "What's that verse again?"
 
 - The lobby has the same switch as Fast & Victorious and Stamp: two teams, or three to six in a full room. Everybody can change sides, the host can move anyone and even the teams up.

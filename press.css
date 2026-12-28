@@ -17,7 +17,7 @@ html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
 [data-held] > :is(img, picture, video, canvas, .bd-pic):not(.avatar-img){ filter:brightness(.88); }
 #profileAvatar[data-held] img, .pp-photo[data-held] img{ filter:brightness(.82); }   /* the character's picture is itself the button */
 /* words with nothing round them: they grow pale, a tint would be a bare square */
-[data-press="words"][data-held]{ box-shadow:none !important; opacity:.55; }
+[data-press="words"][data-held]{ box-shadow:none !important; opacity:.55 !important; }   /* wins over a page that sets it: Origin's "Home" showed no press by day */
 
 /* holding a finger on a button or a card must not select its words: that is the same square blue.
    Text to read (and Origin's words) can still be selected. */

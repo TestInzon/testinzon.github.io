@@ -25,6 +25,9 @@ html[data-night="midnight"] body.where-page.game-page .game-bg::after{ backgroun
 html body.gs.game-page.where-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask, .player-menu, .lv3-pop, .lv3-botmenu){ border-color:var(--line); box-shadow:inset 0 0 0 3px var(--rim), inset 0 0 0 5px rgba(255,255,255,.85), 6px 6px 0 var(--line); }
 html body.gs.game-page.where-page :is(.pg-bar, .rd-bar){ border-top-color:var(--line); box-shadow:inset 0 3px 0 var(--rim), inset 0 5px 0 rgba(255,255,255,.85); }
 html body.gs.game-page.where-page #stageRoot #stageMain > .panel{ animation-name:whHalo; }
+/* a view that comes in does so softly (.wh-in, below); the breathing light of a round goes on beside it */
+html body.gs.game-page.where-page #stageRoot #stageMain > .panel.wh-in{ animation-name:whIn; }
+html body.gs.game-page.where-page #stageRoot:is([data-stage="round"], [data-stage="recite"]) #stageMain > .panel.wh-in{ animation-name:whHalo, whIn; animation-duration:2.8s, .28s; animation-timing-function:ease-in-out, ease-out; animation-iteration-count:infinite, 1; animation-fill-mode:none, both; }
 @keyframes whHalo{ 0%, 100%{ box-shadow:inset 0 0 0 3px var(--rim), inset 0 0 0 5px rgba(255,255,255,.85), 6px 6px 0 var(--line), 0 0 0 0 rgba(255,214,110,0); } 50%{ box-shadow:inset 0 0 0 3px var(--rim), inset 0 0 0 5px rgba(255,255,255,.85), 6px 6px 0 var(--line), 0 0 44px 8px rgba(255,214,110,.55); } }
 body.gs.where-page.game-page .seat-badge.is-cohost{ background:#CFE6FF; color:var(--line); border-color:var(--line); }
 body.gs.where-page.game-page #stageMain #lobbyPanel.lv3 .seat-open-btn{ background:#FFF1C6; border-radius:14px; } body.gs.where-page.game-page #stageMain #lobbyPanel.lv3 .is-big .seat-open-btn{ border-radius:10px; } body.gs.where-page :is(#stageMain, .sd-rail, .sd-sheet) :is(input[type="text"], textarea, select){ border-color:var(--line); box-shadow:inset 0 2px 0 rgba(20,38,74,.12); }

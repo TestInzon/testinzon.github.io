@@ -78,7 +78,7 @@ async function walk(w, h, lang, theme){
   const saved = await p.evaluate(() => ({ e: prof.editing, name: document.querySelector("#profileName").textContent, left: G.left(), said: document.querySelector("#profileStatus").textContent, h: document.querySelector("#profileName").getClientRects().length })); check(n + ": Enter saves during or after it", !saved.e && saved.name === "Ruth" && !saved.left && saved.said && saved.h, saved);
   await p.evaluate(async () => { const t = document.querySelector("#editModeToggle"); for (let i = 0; i < 9; i++){ t.click(); await new Promise(r => setTimeout(r, [0, 30, 90, 200][i % 4])); } }); await sleep(1000);
   check(n + ": nine quick presses end where the switch says", await p.evaluate(() => { const t = document.querySelector("#editModeToggle").checked; return t && prof.editing && document.querySelector("#edNameInput").getClientRects().length > 0 && !document.querySelector("#profileName").getClientRects().length && !G.left(); }));
-  await p.focus("#edDescInput"); await p.keyboard.press("Escape"); await sleep(700); check(n + ": Escape cancels and leaves nothing", await p.evaluate(() => !prof.editing && !G.left()));
+  await p.focus("#edDescInput"); await p.keyboard.press("Escape"); await sleep(700); check(n + ": Escape cancels and leaves nothing", await p.waitForFunction(() => !prof.editing && !G.left(), { timeout: 8000, polling: 100 }).then(() => true, () => false));
   check(n + ": no wider than the screen, no errors", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && !p.errs.length, p.errs); await p.close();
 }
 async function others(){

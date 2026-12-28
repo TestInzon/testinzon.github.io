@@ -54,7 +54,7 @@ const face = p => p.evaluate(async ID => {
   const cv = document.createElement("canvas"); cv.width = cv.height = N; const g = cv.getContext("2d"), im = g.createImageData(N, N); for (let y = 0; y < N; y++) im.data.set(A.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; g.putImageData(im, 0, 0);
   return { n, green: a.map(v => Math.round(v / (n || 1))), usual: c.map(v => Math.round(v / (n || 1))), pic: cv.toDataURL("image/png") };
 }, ID).catch(e => ({ err: String(e).slice(0, 300) }));
-async function eyes(p, say){ let f = null; for (let i = 0; i < 8 && !(f && f.n > 150); i++){ if (i) await sleep(1500); f = await face(p); }   // a film may be between two shots
+async function eyes(p, say){ let f = null; for (let i = 0; i < 14 && !(f && f.n > 150 && f.usual[0] > 40); i++){ if (i) await sleep(1500); f = await face(p); }   // a film may be between two shots, or its light still going up: in the dark no colour can be told
   if (f && f.pic && shots) fs.writeFileSync(path.join(shots, say.replace(/\W+/g, "-") + ".png"), Buffer.from(f.pic.split(",")[1], "base64")); if (f) delete f.pic; check(say + ": the eyes are drawn green", !!f && f.n > 150 && f.green[1] > f.green[0] + 6 && f.green[1] > f.usual[1] + 20, f || "nobody of theirs is drawn"); return f; }
 const SMALL = (WHO) => [...document.querySelectorAll('img[src*="' + WHO + '"]')].filter(i => i.checkVisibility() && /avatars\//.test(i.getAttribute("src")) && !i.closest(".car, .stage-decor")).map(i => i.getAttribute("src")).filter(s => !/green/.test(s));
 // everyone of theirs made on this page so far had every part

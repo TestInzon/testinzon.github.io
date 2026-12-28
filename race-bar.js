@@ -374,7 +374,7 @@ function sdRaceLabels(track, rows, markers){
    3D, so that whatever is typed or tapped under it stays where it is. */
 const RB_VIEW = { low: 58, high: 190, usual: 78, wide: 112 };
 function rrgRaceView(shell, track, rows){
-  const v = track.querySelector(".rb-view"); if (!v) return; const id = shell.dataset.track || "circuit", h = shell._tall ? Math.max(RB_VIEW.low, Math.min(RB_VIEW.high, shell._tall - 138)) : track.offsetWidth > 640 ? RB_VIEW.wide : RB_VIEW.usual;
+  const v = track.querySelector(".rb-view"); if (!v) return; const id = shell.dataset.track || "circuit", h = shell._tall ? Math.max(RB_VIEW.low, Math.min(RB_VIEW.high, shell._tall - 138)) : track.offsetWidth > 640 && !shell._pack ? RB_VIEW.wide : RB_VIEW.usual;      // with more than ten the teams' lines stand below it: the box to type in stays in the window
   if (v._h !== h){ v._h = h; shell.style.setProperty("--rb-view", h + "px"); }
   if (v._id !== id){ v._id = id; v.firstChild.style.backgroundImage = 'url("assets/tracks/' + id + "-wide.webp" + RB_VER + '")'; }
   const me = rows.filter(function(r){ return r.me; })[0] || rows[0], x = Math.round((me ? me.finished ? 1 : me.p : 0) * 200) / 200; if (v._x !== x){ v._x = x; v.firstChild.style.transform = "translateX(" + -x * 22 + "%)"; }
