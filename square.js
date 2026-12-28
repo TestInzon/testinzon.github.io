@@ -140,7 +140,7 @@ function screen(){
 }
 function touch(){ return matchMedia("(pointer: coarse)").matches; }
 /* the first minute: the stick alone; three metres on, Jump; half a minute later the bag */
-function grow(){ if (X.stage() === 0 && walked > 3){ X.nudge(""); line("", 0, 3, "how"); X.stage(1); stageT = Date.now(); } else if (X.stage() === 1 && Date.now() - stageT > 26000 && !X.card){ X.stage(2); play("shell"); line(w("inBag"), 5000); } }
+function grow(){ if (X.stage() === 0 && (walked > 3 || riding())){ X.nudge(""); line("", 0, 3, "how"); X.stage(1); stageT = Date.now(); } else if (X.stage() === 1 && Date.now() - stageT > 26000 && !X.card){ X.stage(2); play("shell"); line(w("inBag"), 5000); } }
 function shells(){ var h = root.TPShells; try { return h && h.known() ? h.icon() + h.fmt(h.have()) : ""; } catch(e){ return ""; } }
 function moves(){ var on = V.G.doing(ME) === "dance", at = function(a, ic, k){ return '<button type="button" data-sq="' + a + '">' + X.ic(ic) + "<span>" + esc(w(k)) + "</span></button>"; }; return '<div class="ws-tiles ' + (wet("on") ? "n1" : "n4") + '">' + at("wave", "hand", "wave") + (wet("on") ? "" : at("dance", on ? "stop" : "music", on ? "stop" : "dance") + at("cheer", "star", "cheer") + at("sit", "seat", "sit")) + '</div><div class="ws-says">' + SAYS.map(function(s, i){ return '<button type="button" data-sq="line" data-i="' + i + '">' + esc(l(s)) + "</button>"; }).join("") + "</div>"; }
 /* ── the map ── the village from above (assets/square/village-map.webp, MAP: what of it), the houses to press, everybody who is heard, and who waits to play */
