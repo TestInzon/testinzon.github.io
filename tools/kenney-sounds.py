@@ -184,10 +184,6 @@ m=new(.8); [put(m,tri(f,.3,.34),at) for f,at in ((G5,.01),(C6,.11),(E6,.21))]; b
 m=new(.7); put(m,drop(340,760,.13),.05,.9); put(m,wash(.3,400,4200),.05,.7); bubbles(m,.2,4,.3,(400,900),.3); put(m,tri(G5,.16,.16),.02); put(m,tri(E5,.24,.16),.14); save('k-fish-back',m,-27,.14)
 t=T(1.15); f=np.interp(t,[0,.10,.34,.40,.52,1.0],[E5,E5*1.02,E5,G5,G5*1.03,G5]); g=np.interp(t,[0,.05,.30,.37,.44,.85,1.1],[0,1,.8,.1,1,.7,0]); y=(np.sin(2*np.pi*np.cumsum(f)/SR)+.18*np.sin(4*np.pi*np.cumsum(f)/SR)+.05*band(R.standard_normal(len(t)),400,1600))*g; m=new(1.5); put(m,y,.01,.8); save('k-fish-call',hall(m,.9,.42,2600),-27,.3)
 m=new(.7); put(m,hit('handleCoins',.02,.3,900,8000),.03,.35); put(m,tri(G5,.2,.3),.02); put(m,tri(C6,.4,.34),.12); save('k-fish-tip',hall(m,.4,.14,5000),-24,.15)
-t=T(4.2); y=np.zeros(len(t))
-for a,b,f0,f1,f2 in ((0,1.9,98,147,110),(1.7,4.1,123.5,196,130.8)):
-    q=(t>a)&(t<b); u=(t[q]-a)/(b-a); f=np.interp(u,[0,.4,1],[f0,f1,f2])*(1+.006*np.sin(u*34)); p=2*np.pi*np.cumsum(f)/SR; y[q]+=(np.sin(p)+.55*np.sin(2*p)+.30*np.sin(3*p)+.12*np.sin(4*p))*np.sin(np.pi*u)**.8
-m=new(4.8); put(m,y,.05,.7); put(m,wash(3.4,120,900,.9,.8),.2,.25); save('k-fish-huge',hall(m,2.2,.6,1500),-27,1.,'24k')      # low and slow: a third of the size does
 m=new(.55); put(m,hit('impactWood_medium_001',.004,.2,70,2400),.02,.8); put(m,hit('footstep_wood_002',.004,.16,80,3000),.15,.5); put(m,wash(.34,300,2600,.05),.12,.4); save('k-boat-on',m,-25,.12)
 m=new(.5); put(m,hit('footstep_wood_003',.004,.16,80,3000),.02,.6); put(m,wash(.32,300,2600,.05),.05,.5); bubbles(m,.12,3,.2,(420,800),.22); save('k-boat-off',m,-26,.12)
 for i,n in enumerate(('000','003'),1): m=new(.4); put(m,hit(f'impactWood_medium_{n}',.004,.22,60,1800),.02,.9); put(m,wash(.26,250,2200,.03),.04,.35); save(f'k-boat-bump-{i}',m,-25,.1)

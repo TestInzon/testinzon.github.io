@@ -253,7 +253,6 @@
     fishBack: [300, null],
     fishCall: [900, null],
     fishTip: [300, null],
-    fishHuge: [4000, null],
     boatOn: [300, null],
     boatOff: [300, null],
     boatBump: [400, null],
@@ -468,7 +467,7 @@
     rideSplash: [["e-ride-splash"], 0.7],
     twoBeat: [["k-tock"], 0.35], twoTok: [["k-lib-thud"], 0.55], twoCreak: [["k-lib-creak"], 0.45], twoSplash: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], twoWater: [["k-fish-out"], 1], twoWheel: [["k-lib-creak"], 0.8],
     /* fishing and the rental boats */
-    fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], fishHuge: [["k-fish-huge"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
+    fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.

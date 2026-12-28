@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🗑️ [2.751.0] — 2026-12-29 AEDT — Nothing huge out on the water any more
+
+- **The owner, 28 Dec 2026:** the big creature far out on the water goes, from the whole world. Its model, movement, sound and words are out, English and Korean.
+- **What stays:** whoever fishes long in one spot reads "The fish have gone elsewhere for a while. Try another spot!", and the fish bite there again after four minutes. Nothing to see or hear.
+- No Firebase change. Revert point: v2.750.0.
+- **Checks:** tests/check-v2-fish.js, check-v2-loads.js; staying too long and coming back later on a private copy.
+- **Status:** On Test.
 ## 🛹 [2.750.0] — 2026-12-29 AEDT — The hoverboard glides over the village's river
 
 - The new river through the village was a wall for every vehicle. A hoverboard now glides over it and along it, low over the water with a wake behind, as over the big river. Its rider can stop on it, get off on the bank, and take a friend along
