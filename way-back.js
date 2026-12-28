@@ -58,7 +58,7 @@
   /* of itself: which steps carry the way back. A page that has a name here, another one than this, not Home and not the sign-in page */
   function other(u){ var f = path(u).split("?")[0], me = file() + ".html"; if (!f || f === me || f === "home.html" || !here()) return false; for (var k in PLACES) if (PLACES[k].split("#")[0] === f) return true; return false; }
   var MENU = "#sidebar, .sidebar, #topbar, .topbar, .pp-panel, .tb-session", CALLS = ".bell-go, .hb-go, [href*='music='], [href*='backdrop=']";
-  function wants(a){ if (a.target && a.target !== "_self" || a.hasAttribute("download") || a.hasAttribute("data-no-back")) return false; return a.matches(CALLS) || (here() !== "home" && !a.closest(MENU)); }
+  function wants(a){ if (a.target && a.target !== "_self" || a.hasAttribute("download") || a.hasAttribute("data-no-back") || a.id === "tpBack") return false; return a.matches(CALLS) || (here() !== "home" && !a.closest(MENU)); }
   function dress(e){
     var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return null; var h = a.getAttribute("href");
     if (/[?&]back=/.test(h) && !a.hasAttribute("data-backs")) return a;      // the page has said itself where it leads back to

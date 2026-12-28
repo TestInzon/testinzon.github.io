@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.685.0] — 2026-12-28 AEDT — The way back leads back once, never round in a circle
+
+- The button that leads back carried a way back of its own, like any other link. Opened in a new tab, My profile then offered "Settings", and Settings "My profile" again. Now it only leads back.
+- No change to the Firebase rules. Check: `tests/way-back.mjs`.
 ## 🐛 [2.684.0] — 2026-12-29 AEDT — In the flat race names no longer lie on each other while cars pass
 
 - **Found on** Test, in a team race of four at Ultra low's flat road: "Te|Grace", one name half under the next, for a second or two at every overtaking.

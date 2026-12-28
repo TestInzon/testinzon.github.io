@@ -125,6 +125,7 @@ async function site(lang, w, h, one){
         await sleep(500); const r = await m.ev(() => { const r = document.getElementById("tpBack").getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { top: Math.round(r.top), low: r.bottom <= innerHeight, side: r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1, free: !!x && !!x.closest("#tpBack, .sh-pop, #shPop"), once: document.querySelectorAll("#tpBack").length === 1 }; });
         check(say + "in view, wherever the page has gone to, nothing over it", r.top >= 56 && r.low && r.side && r.free && r.once, r); await m.pic(`site-${to}-${lang}-${w}`);
         await m.ev(l => { document.documentElement.lang = l === "ko" ? "en" : "ko"; }, lang); await sleep(60); check(say + "it speaks the language of the page", await m.ev(pill) === (lang === "ko" ? en : ko)); await m.ev(l => { document.documentElement.lang = l; }, lang);
+        check(say + "the way back itself doesn't ask to be brought back", await m.ev(() => { const e = document.getElementById("tpBack"); e.dispatchEvent(new PointerEvent("pointerover", { bubbles: true })); return !/back=/.test(e.getAttribute("href")); }));
         await m.click("#tpBack"); await m.on("and it leads back", f => location.pathname + location.hash === f, from);
       } check(say + "nothing broke", !m.errs.length, m.errs);
     } catch (e){ check(say + "ran to its end", false, e.stack); } await m.end();
