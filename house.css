@@ -152,7 +152,7 @@ body.house-page #projBg{ display:none; }
 #hsBody .sh-say, #hsBody .sh-ways, #hsBody .sh-ways ~ .note{ margin-left:4px; margin-right:4px; }
 @media (prefers-reduced-motion: reduce){ .hs-canvas, .hs-face{ transition:none; } .hs-hooray .hs-have .sh-ic, .hs-hooray::after{ animation:none; } }
 /* selector.css sets every selector's margin with the weight of three ids: this one needs the same and a class more */
-:is(#hs#hs#hs, .hs-part).hs-part{ margin:8px 0 2px; flex:none; --seg-h:36px; --seg-size:.88rem; }
+:is(#hs#hs#hs, .hs-part).hs-part{ margin:8px 0 2px; flex:none; --seg-h:36px; --seg-size:.88rem; --seg-pad:6px; grid-auto-columns:auto; }
 .hs-held{ position:absolute; z-index:1; right:5%; bottom:24%; width:min(44%, 230px); height:auto; padding:8px 12px; box-sizing:border-box; border-radius:18px; background:var(--surface); box-shadow:0 10px 26px rgba(0,0,0,.32); opacity:0; transform:translateY(10px) scale(.94); pointer-events:none; }
 .no-3d .hs-held.on{ opacity:1; transform:none; transition:opacity .2s, transform .35s cubic-bezier(.2,1.4,.4,1); }
 /* A friend's garage (garage-visit.js): the wave across, and under it what you'd like for yourself */

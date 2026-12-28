@@ -222,6 +222,7 @@ var PARTS = [
         ["garage", ["Vehicles", "탈것"], ["For all your characters. They look different and go the same speed. Each has more colours to buy.", "내 캐릭터 모두가 탈 수 있어요. 모습은 달라도 속도는 같아요. 저마다 다른 색도 살 수 있어요."]],
         ["home", ["Furnishings", "꾸미기"], ["A rug, a beanbag, lights over the door. They stand in the garage of every character you play.", "러그, 빈백, 문 위의 전구. 어느 캐릭터를 고르든 그 차고에 놓여요."]],
         ["users", ["Friends' garages", "친구의 차고"], ["Open a friend's profile and visit their garage. If you wave, it shows up in their bell.", "친구 프로필을 열고 차고에 놀러 가 보세요. 손을 흔들면 친구 알림에 보여요."]],
+        ["heart", ["Stickers and verses", "스티커와 말씀"], ["At a friend's garage you can leave one thing a day. What friends leave you hangs on your wall: tap it to see who and when, and keep it there, stash it or bin it.", "친구 차고에 하루에 하나씩 남길 수 있어요. 친구가 남긴 건 내 차고 벽에 붙어요. 누르면 누가 언제 줬는지 보이고, 그대로 두거나 보관하거나 버릴 수 있어요."]],
         ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several can be worn at once.", "한 캐릭터의 것이에요. 여러 개를 함께 할 수 있어요."]],
         ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
     ] },

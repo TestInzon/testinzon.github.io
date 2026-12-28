@@ -1123,10 +1123,10 @@ RRG.syncTrackers = function(){
   const uid = RRG.user.uid;
   RRG._db.ref("users/" + uid + "/stats").once("value").then(function(snap){
     if (!RRG.user || RRG.user.uid !== uid) return;
-    return RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(snap.val() || {}));
+    return RRG._db.ref("users/" + uid + "/trackers").update(trackersFromStats(snap.val() || {}));
   }).catch(function(){});
 };
-RRG.trackersFromStats = trackersFromStats;
+RRG.trackersFromStats = trackersFromStats;      // written with update(), never set(): the wall of the garage stands beside the counts (stickers.js)
 function rrgEmit(){
   rrgCacheAccount();
   RRG._cbs.slice().forEach(function(cb){ try { cb(RRG); } catch(e){} });
@@ -1564,6 +1564,8 @@ RRG.wave = function(uid){
 };
 // Friends who waved lately, for the bell: { uid: { name, ts, info } }
 RRG.waves = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; if (i.waved > 0 && now - i.waved < 3 * 86400000 && i.waved < now + 600000) o[u] = { name: i.name, ts: i.waved, info: i }; }); return o; };
+// v2.697.0: the newest sticker or verse of each friend, for the bell (stickers.js has the rest)
+RRG.gifts = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; let top = 0, k = ""; Object.keys(i.gifts || {}).forEach(function(g){ const e = i.gifts[g] || {}; if (e.t > top && e.t < now + 600000){ top = e.t; k = String(e.k || ""); } }); if (top && now - top < 3 * 86400000 && !(RRG.blocked || {})[u]) o[u] = { name: i.name, ts: top, info: i, verse: /^v-/.test(k) }; }); return o; };
 document.addEventListener("click", function(ev){ const b = ev.target.closest && ev.target.closest("[data-visit]"); if (b){ ev.preventDefault(); RRG.visit(b.getAttribute("data-visit")); } });
 function rrgSyncFriendListeners(){
   const db = RRG._db;
@@ -1588,6 +1590,7 @@ function rrgSyncFriendListeners(){
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
       info.look = value.look || null; info.home = value.home || null; info.waved = ((value.waves || {})[(RRG.user || {}).uid]) || 0;      // v2.441.0: what stands in their garage; when they last waved at mine
+      info.gifts = ((value.gifts || {})[(RRG.user || {}).uid]) || null; info.got = value.got || 0;      // v2.697.0: what they left in mine; up to when they have collected (stickers.js)
       info.description = value.description || "";
       info.showCounters = value.showCounters;
       info.showVerses = value.showVerses;
@@ -1621,6 +1624,7 @@ function rrgFriendMore(fuid){
   const got = [["trackers", function(value){
     const t = { verses: value.verses || 0, words: value.words || 0 };
     if (typeof value.holding === "number") t.holding = value.holding;
+    if (typeof value.wall === "string") t.wall = value.wall;      // what friends left on the walls of their garage (stickers.js)
     return t;
   }], ["achievements", function(value){ return value; }]].map(function(f){
     const ref = db.ref("users/" + fuid + "/" + f[0]);
@@ -6241,7 +6245,7 @@ async function rrgLoadAccount(user){
     try {
       const statsSnap = await db.ref("users/" + uid + "/stats").once("value");
       const st = statsSnap.val() || {};
-      await db.ref("users/" + uid + "/trackers").set(trackersFromStats(st));
+      await db.ref("users/" + uid + "/trackers").update(trackersFromStats(st));
     } catch(e){}
   } catch(e){
     if (!RRG.profile) RRG.profile = {};
@@ -7785,7 +7789,7 @@ function rrgSaveGame(uid, grade, modePlayed, passageInfo, at, keptAs){
       // if its owner allows it — and nothing else.
       try {
         const st = (result && result.snapshot && result.snapshot.val()) || {};
-        RRG._db.ref("users/" + uid + "/trackers").set(trackersFromStats(st)).catch(function(){});
+        RRG._db.ref("users/" + uid + "/trackers").update(trackersFromStats(st)).catch(function(){});
       } catch(e){}
       try { if (grade.pct >= 100 && verseKeys.length && passageInfo.allHidden !== false) heartAfterRecital(uid, verseKeys); } catch(e){}
       try { if (window.TPShells && grade.pct >= 100 && passageInfo.allHidden !== false) TPShells.verses(verseKeys); } catch(e){}

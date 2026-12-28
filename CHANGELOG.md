@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.697.0] — 2026-12-29 AEDT — Friends leave stickers and verses in your garage
+
+- **Asked by:** the owner, 28 Dec 2026: "Stickers when looked into show who they received it from and when. Friends only. They can be removed from wall and trashed or
+  removed and stashed away or even just kept there."
+- At a friend's garage: "Leave a sticker or a verse". Sixty stickers of the ten characters, or one of twenty-four verses. Chosen, never typed; one a day for each friend
+- They hang on the wall in 3D, bent over boards, trunks and rock. The bell tells who left something, and leads straight to the wall
+- My house, Garage, Stickers: tap one to see who gave it and when, and a verse in full. Leave it, stash it, bin it (with Undo), or drag it to another place. The stash opens
+  beside the wall, and everything in it can go up again. Twelve hang at once; the next ones wait in the stash
+- Guests in your garage see the stickers, not who gave them. A blocked friend's are hidden, and come back if the block ends
+- Looking round, the circle says who a sticker is from. Without 3D they stand in the picture. English and Korean, and a line in the handbook
+- **One switch turns all of it off for everybody:** TPStickersOn at the top of bell.js
+- **Firebase:** no rule changed. A gift stands on the giver's own profile, which only friends can read; each owner collects their own (stickers.js)
+- **Also mended:** the counts that friends see were written over the whole record beside them; now only their own lines are (app-common.js, 3 places)
+- **Status:** On Test. Two people with real phones not tried.
+
 ## 🎨 [2.696.0] — 2026-12-29 AEDT — Wally is a wallaby: a tenth shorter than Roo, with a face like Roo's
 
 - **Asked by:** the owner, 28 Dec 2026: "wally actually needed to be shorter and slightly stockier lower half bc wallaby?", "Make eyes flush with forehead like roo", "maybe we can make Wally's basically the same with some slight changes", and of the size "10% for sure."

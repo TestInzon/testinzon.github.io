@@ -35,7 +35,7 @@ FILES.splice(FILES.indexOf("race-bar.js") + 1, 0, "race-watch.js");
 FILES.splice(FILES.indexOf("character.js") + 1, 0, "handbook.js", "handbook-numbers.js", "handbook-try.js", "tips.js");
 FILES.splice(FILES.indexOf("bell.js"), 0, "desk.js"); FILES.splice(FILES.indexOf("review-page.js") + 1, 0, "report.js", "download.js", "smooth.js", "capacity.js", "admin.js");
 FILES.splice(FILES.indexOf("teams.js"), 0, "big-room.js");
-FILES.splice(FILES.indexOf("shells.js") + 1, 0, "garage-room.js", "things.js", "aim.js", "look-around.js", "home-room.js", "arrange.js");
+FILES.splice(FILES.indexOf("shells.js") + 1, 0, "garage-room.js", "things.js", "aim.js", "look-around.js", "stickers.js", "sticker-give.js", "home-room.js", "arrange.js");
 FILES.splice(FILES.indexOf("soft.js") + 1, 0, "timer.js", "turn.js");
 FILES.splice(FILES.indexOf("one-lobby.js") + 1, 0, "session-menu.js"); FILES.splice(FILES.indexOf("bell.js") + 1, 0, "door.js"); FILES.push("together-core.js", "together.js", "visit-live.js");
 FILES.forEach(f => {

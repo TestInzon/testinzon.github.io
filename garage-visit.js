@@ -21,7 +21,8 @@
   function avatar(i){ var a = avatarById(i.avatarId); return a ? a.id : DEFAULT_AVATAR_ID; }
   function home(i){ return C.roomOf(i.home || {}, "", true); }      // [["cloud"], ["beanbag", -271, 30, 43]]
   function ride(i){ return avatarRide({ look: i.look || {} }) || "car"; }
-  function scene(){ var i = info(), k = pick; return { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k }; }
+  var give = window.TPStickerGive ? TPStickerGive({ uid: uid, name: function(){ return (info() || {}).name || ""; }, who: function(){ return avatar(info() || {}); }, paint: function(){ paint(); } }) : null;      // v2.697.0: stickers and verses on their walls (sticker-give.js)
+  function scene(){ var i = info(), k = pick, s = { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k }; return give ? give.scene(s, k) : s; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   var look = window.TPLookRound && TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") ? H3 : null; }, size: function(){ size(); } });
   function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.toggle("short", $("hsOver").clientWidth < 300); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (live()) f = undefined; if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
@@ -47,16 +48,17 @@
   window.__rrgPanelMusicName = function(){ return "♪ " + (musicPrefEnabled() ? TPMusic.title(TPMusic.track("house")) : RRG.t("sd.offInSettings")); };
   window.__rrgPanelMusicHTML = function(){ return '<div class="pp-music-row"><span class="track-sub">' + esc(window.__rrgPanelMusicName()) + "</span></div>" + '<a class="pp-action" href="settings.html?music=house">' + RRG.ic("music") + esc(RRG.t("sd.chooseMusic")) + "</a>"; };
   window.__rrgPanelMusicApply = function(){ music(); };
-  function touched(k){ if (window.TPSfx) TPSfx.play(N.sound(k)); if (pick !== k){ pick = k; said = ""; paint(); } }
+  function touched(k){ if (give && give.on() && /^stuck:/.test(k)) return; if (window.TPSfx) TPSfx.play(N.sound(k)); if (/^stuck:/.test(k)) TPHouseFrame.fold(false); if (pick !== k){ pick = k; said = ""; paint(); } }
   function body(i, name){
     var have = home(i), L = have.map(function(e){ return e[0]; }), waved = RRG.wavedToday(uid), h = "", r = ride(i);
-    if (pick && L.indexOf(pick) < 0) pick = "";
-    if (L.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=4" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).join("") + "</div></div>";
-    h += '<div class="hs-info" aria-live="polite"><h2>' + esc(pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(pick ? N.thing[pick][ko() ? 3 : 2] : L.length ? t("look") : t("bare", { name: name })) + "</p></div>";
-    var own = pick && TPShells.owned("h-" + pick);
-    var door = window.TPVisitLive && !pick ? TPVisitLive.panel(uid, name) : null; if (door && L.length) h = h.replace(/<div class="hs-info"[^]*$/, ""); if (door) h += door.h;
-    h += '<div class="hs-go vs-go">' + (door ? door.b : "") + (pick && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +
-      (door && door.only ? "" : waved ? '<p class="hs-now">' + RRG.ic("check") + esc(t("waved")) + "</p>" : '<button type="button"' + (door && door.first ? "" : ' class="primary"') + ' data-vs="wave"' + (busy ? " disabled" : "") + ">" + esc(t("wave", { name: name })) + "</button>") + "</div>";
+    if (give && give.on()) return give.body();
+    var hung = give ? give.cards(pick) : [], sees = give && give.card(pick); if (pick && L.indexOf(pick) < 0 && !sees) pick = "";
+    if (L.length || hung.length) h += '<div class="hs-roll"><div class="hs-shelf' + (L.length + hung.length < 4 ? " few" : "") + '" role="group" aria-label="' + esc(t("shelf")) + '">' + L.map(function(k){ return '<button type="button" class="hs-card' + (k === pick ? " on" : "") + '" aria-pressed="' + (k === pick) + '" data-vs-pick="' + k + '"><img src="assets/house/things/' + k + '.webp?v=4" alt="" width="130" height="95"><b>' + esc(l(N.thing[k])) + "</b></button>"; }).concat(hung).join("") + "</div></div>";
+    h += '<div class="hs-info" aria-live="polite"><h2>' + esc(sees ? sees.h : pick ? l(N.thing[pick]) : i.name || name) + "</h2><p>" + esc(sees ? sees.p : pick ? N.thing[pick][ko() ? 3 : 2] : L.length || hung.length ? t("look") : t("bare", { name: name })) + "</p></div>";
+    var door = window.TPVisitLive && !pick ? TPVisitLive.panel(uid, name) : null; if (door && (L.length || hung.length)) h = h.replace(/<div class="hs-info"[^]*$/, ""); if (door) h += door.h;
+    var own = pick && !sees && TPShells.owned("h-" + pick);
+    h += '<div class="hs-go vs-go">' + (door ? door.b : "") + (pick && !sees && !own ? '<button type="button" data-vs="get">' + TPShells.icon() + esc(t("get", { n: C.price("h-" + pick) })) + "</button>" : "") +
+      (door && door.only ? "" : waved ? '<p class="hs-now">' + RRG.ic("check") + esc(t("waved")) + "</p>" : '<button type="button"' + (door && door.first ? "" : ' class="primary"') + ' data-vs="wave"' + (busy ? " disabled" : "") + ">" + esc(t("wave", { name: name })) + "</button>") + (give && !(door && door.only) ? give.button() : "") + "</div>";
     return h + '<p class="hs-said" role="status">' + esc(said) + '</p><div class="hs-note"><button type="button" class="ob-textbtn" data-vs="mine">' + esc(t("mine")) + "</button></div>";
   }
   function paint(){
@@ -70,15 +72,16 @@
     var name = i.name, who = avatar(i), title = t("of", { name: name }), h1 = document.querySelector(".house-page h1"); if (h1.textContent !== title) h1.textContent = title;
     document.title = title; $("hsName").textContent = title; $("hsView").setAttribute("role", "img"); $("hsView").setAttribute("aria-label", title);
     var src = "assets/house/" + who + (ride(i) !== "car" ? "-on-" + ride(i) : "") + ".webp"; TPHouseFrame.still(src); TPGarage.foot(who);
-    RRG.friendMore(uid); var b = $("hsBody"), h = body(i, name), sh = b.querySelector(".hs-shelf"), at = sh ? sh.scrollLeft : 0, f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-vs-pick") || f.getAttribute("data-vs") : "";
+    RRG.friendMore(uid); var b = $("hsBody"), h = body(i, name), sh = b.querySelector(".hs-shelf"), at = sh ? sh.scrollLeft : 0, f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-vs-pick") || f.getAttribute("data-vs-give") || f.getAttribute("data-vs-who") || f.getAttribute("data-vs") : "";
     if (h !== html){ html = h; b.innerHTML = h; sh = b.querySelector(".hs-shelf"); if (sh){ if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); sh.scrollLeft = at; var on = sh.querySelector(".on"); if (on && b._on !== pick) sh.scrollTo({ left: on.offsetLeft - sh.clientWidth / 2 + on.offsetWidth / 2, behavior: calm() ? "auto" : "smooth" }); b._on = pick; }
-      if (keep){ var to = b.querySelector('[data-vs-pick="' + keep + '"], [data-vs="' + keep + '"]'); if (to) to.focus({ preventScroll: true }); } }
-    show(); open(); music(); if (room !== who) setTimeout(paint, 500);
+      if (keep){ var to = b.querySelector('[data-vs-pick="' + keep + '"], [data-vs-give="' + keep + '"], [data-vs-who="' + keep + '"], [data-vs="' + keep + '"]'); if (to) to.focus({ preventScroll: true }); } }
+    if (give) give.flat(pick); show(); open(); music(); if (room !== who) setTimeout(paint, 500);
   }
   document.addEventListener("click", function(ev){
-    var b = ev.target.closest && ev.target.closest("[data-vs-pick], [data-vs]"); if (!b || b.disabled) return; var k = b.getAttribute("data-vs-pick"), a = b.getAttribute("data-vs");
+    var b = ev.target.closest && ev.target.closest("[data-vs-pick], [data-vs-give], [data-vs-who], [data-vs]"); if (!b || b.disabled) return; var k = b.getAttribute("data-vs-pick"), a = b.getAttribute("data-vs");
     if (k){ pick = pick === k ? "" : k; said = ""; paint(); return; }
     if (a === "knock"){ TPVisitLive.knock(uid); return; } if (a === "unknock"){ TPVisitLive.unknock(); return; }
+    if (give && (/^give/.test(a || "") || b.hasAttribute("data-vs-give") || b.hasAttribute("data-vs-who"))){ said = ""; if (a === "give") pick = ""; give.act(b.hasAttribute("data-vs-give") ? "pick" : b.hasAttribute("data-vs-who") ? "who" : a, b.getAttribute("data-vs-give") || b.getAttribute("data-vs-who"), function(k, text){ pick = k; said = text; if (H3) H3.react("got"); paint(); }); return; }
     if (a === "friends") rrgGo("friends.html", true);
     if (a === "mine" || a === "get"){ location.hash = a === "get" ? "thing-" + pick : ""; location.reload(); }      // the same page, now as your own
     if (a === "wave"){ busy = true; paint(); RRG.wave(uid).then(function(ok){ busy = false; said = ok ? t("told", { name: (info() || {}).name || "" }) : t("fail"); if (ok && H3) H3.react("got"); if (ok && window.TPSfx) TPSfx.play("reveal"); paint(); }); }

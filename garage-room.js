@@ -29,7 +29,7 @@
   function scene(who, x){
     var T = window.TPShells, C = window.TPShellsCore, look = T.look(who), ride = (look.ride || "").slice(2) || "car", at = function(r){ var p = (T.house().paint || {})[r]; return p && T.owned("p-" + r + "-" + p) && C.PAINTS[p] ? C.PAINTS[p] : ""; };
     var s = { ride: ride, paint: "", home: T.room(who), at: undefined, fresh: "", look: look, close: false }; if (x) Object.keys(x).forEach(function(k){ if (x[k] !== undefined) s[k] = x[k]; });
-    if (!x || x.paint === undefined) s.paint = at(s.ride); foot(who); return s;
+    if (!x || x.paint === undefined) s.paint = at(s.ride); if (window.TPStickers) s.stuck = TPStickers.mine(who); foot(who); return s;
   }
   // how many of your badges stand on the shelf: from the account, and until it has answered as many as last time
   function badges(){ var r = typeof RRG === "undefined" ? null : RRG, a = r && r.user ? r.achievements : r && r.ready ? {} : null, k = "tp_garage_badges", n = a ? Math.min(5, Object.keys(a).length) : 0; try { if (a) localStorage.setItem(k, n); else n = Math.min(5, +localStorage.getItem(k) || 0); } catch(e){} return n; }
