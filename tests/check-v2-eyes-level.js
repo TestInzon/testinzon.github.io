@@ -8,7 +8,7 @@ function model(file) {
   const b = fs.readFileSync(file), L = b.readUInt32LE(12), g = JSON.parse(b.toString("utf8", 20, 20 + L)), o = 28 + L, p = g.meshes[0].primitives[0];
   const A = g.accessors[p.attributes.POSITION], V = g.bufferViews[A.bufferView], st = V.byteStride || 6, P = []; for (let i = 0; i < A.count; i++) { const k = o + V.byteOffset + i * st; P.push([0, 2, 4].map(d => b.readInt16LE(k + d) / 32767 * 2.2)); }
   const a = g.accessors[p.indices], v = g.bufferViews[a.bufferView], big = a.componentType === 5125, I = []; for (let i = 0; i < a.count; i++) I.push(big ? b.readUInt32LE(o + v.byteOffset + i * 4) : b.readUInt16LE(o + v.byteOffset + i * 2));
-  return { P, I, eye: g.extras.face.eye, mouth: g.extras.face.mouth, top: g.extras.head && g.extras.head.top };
+  return { P, I, eye: g.extras.face.eye, hat: g.extras.sockets.hat[1][1], mouth: g.extras.face.mouth, top: g.extras.head && g.extras.head.top };
 }
 /* the foremost skin at (x, y), looking straight at the face */
 function front({ P, I }, x, y) {
@@ -21,4 +21,6 @@ for (const f of files) { const d = ahead(model(path.join(DIR, f))); ok(d >= LEAS
 for (const f of files) { const m = model(path.join(DIR, f)), k = m.mouth; if (!k || !k.open) continue; const back = front(m, .001, k.y) - front(m, .001, k.y - k.open * .9); ok(back <= .13, `${f}: a wide open mouth ends above the chin (${back.toFixed(3)} behind the lips, at most 0.130)`); }
 { const w = model(path.join(DIR, "wally.glb")), r = model(path.join(DIR, "roo.glb")), k = 1 - (w.top - .02) / (r.top - .02); ok(k > .08 && k < .12, `Wally is a wallaby: about a tenth shorter than Roo (${(k * 100).toFixed(1)} %)`);
   const e = +fs.readFileSync(path.join(DIR, "..", "walk3d.js"), "utf8").match(/EYES = \{[^}]*wally: ([\d.]+)/)[1]; ok(Math.abs(w.eye.y - e) < .12, `walking through a garage he sees it from his own height (${e}, his eyes at ${w.eye.y})`); }
+/* and nobody's skull towers over the face: Koda's stood half as high again as the others' above the eyes (the owner, 28 Dec 2026: "It just looks like he has a big brain"). Up to where a hat sits, so fins, ears and crests don't count. */
+for (const f of files) { const m = model(path.join(DIR, f)), up = m.hat - m.eye.y - m.eye.ry; ok(up < .38, `${f}: the skull ends ${up.toFixed(2)} above the eyes (at most 0.38)`); }
 console.log(`${fail ? "FAILED" : "OK"} check-v2-eyes-level: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

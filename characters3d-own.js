@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=6';
+import * as Wear from './characters3d-wear.js?v=7';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -15,18 +15,16 @@ const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(
    front (half: both sides alike). Measured on both sizes of each model. Models changed? Measure again:
    tests/check-v22250.js fails when a piece and the skin no longer fit. */
 export const SKIN = {
-  koda: { c: [0, 1.63, 0], tilt: -0.42, roll: 0, half: true, y: [-0.1, -0.06, -0.02, 0.02, 0.06, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3], rows: [
-    [374,376,384,395,411,430,451,473,496,503,511,525,546,557,553,548,543,539,537],
-    [370,372,380,391,406,424,444,465,487,495,503,517,537,548,542,537,533,530,529],
-    [364,367,373,384,398,415,434,455,476,491,508,529,538,538,530,524,519,517,516],
-    [355,357,363,374,387,403,421,440,460,475,491,510,517,517,511,506,502,499,498],
-    [341,343,349,359,372,387,404,422,442,462,475,490,493,489,486,483,481,479,478],
-    [322,324,330,340,352,367,382,399,417,435,446,458,460,458,456,455,453,452,452],
-    [299,301,306,315,326,340,354,369,384,400,411,423,421,421,420,420,419,419,418],
-    [272,273,278,286,295,307,319,333,345,357,365,371,375,377,377,377,377,377,377],
-    [239,240,244,250,257,266,276,286,296,306,313,317,320,322,323,323,323,323,323],
-    [195,196,199,203,208,215,222,228,233,239,244,249,251,251,252,253,252,252,252],
-    [125,125,127,128,131,134,137,141,142,142,144,146,145,145,145,147,147,147,147]] },
+  koda: { c: [0, 1.61, 0], tilt: -0.42, roll: 0, half: true, y: [-0.1, -0.06, -0.02, 0.02, 0.06, 0.1, 0.14, 0.17, 0.195], rows: [
+    [339,342,349,361,378,401,428,458,486,503,515,528,540,552,547,539,533,528,526],
+    [324,326,333,345,361,383,409,439,471,491,504,516,528,541,538,533,526,523,521],
+    [302,305,311,323,340,361,386,415,447,463,479,494,510,526,525,521,516,513,511],
+    [275,277,284,295,311,331,356,384,417,435,454,472,491,509,508,504,500,497,496],
+    [243,245,251,261,275,294,318,345,377,428,442,456,471,485,487,484,480,478,477],
+    [206,208,213,221,234,250,271,296,325,362,384,406,427,449,455,458,456,455,453],
+    [161,162,167,174,184,197,214,235,260,287,321,362,375,390,403,411,413,416,414],
+    [116,117,121,127,134,145,158,178,197,220,247,275,301,322,340,353,360,365,365],
+    [64,64,66,69,75,84,93,106,125,145,165,191,217,244,263,280,289,296,299]] },
   paddy: { c: [0, 1.712, 0.02], tilt: -0.43, roll: 0, half: true, y: [-0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12], rows: [
     [359,361,367,377,390,405,423,442,462,483,501,512,518,519,517,512,507,503,501],
     [353,355,361,370,382,397,414,433,452,471,487,497,503,503,502,498,493,490,488],
@@ -126,7 +124,7 @@ export const PIECES = {
     const base = a => f.r(a, 0) + .022, ear = a => soft(80, 108, ab(a)) * (1 - soft(132, 168, ab(a))); // 1 where an ear comes through
     const out = a => mix(mix(.150, .165, soft(10, 70, ab(a))), .105, soft(120, 170, ab(a))) * (1 - .55 * ear(a)), fall = a => mix(mix(.170, .262, soft(15, 80, ab(a))), .120, soft(120, 170, ab(a))) * (1 - .62 * ear(a));
     const brim = t => u => { const a = u * 360, k = .010 * t * Math.cos(a * 3 * D); return f.p(a, Math.max(base(a) + out(a) * t * (1.10 - .10 * t), f.r(a, -fall(a) * t) + .014) + k * .5, -.004 - fall(a) * Math.pow(t, .92) + k); };
-    const crown = (k, y) => u => { const a = u * 360; return f.p(a, Math.max(base(a) * k, k > .55 && y < .30 ? f.r(a, y) + .018 : 0), y); };
+    const crown = (k, h) => u => { const a = u * 360, y = h * .86; return f.p(a, Math.max(base(a) * k, k > .55 && y < .195 ? f.r(a, y) + .018 : 0), y); };
     const under = t => u => { const p = brim(t)(u); p.y -= .015; return p; };
     const R = M.light ? [[under(0), s], [under(1)]] : [[under(0), s], [under(.5)], [under(1)]]; if (!M.light) R.push([u => { const p = brim(1.03)(u); p.y -= .008; return p; }]); R.push([brim(1.02), c]);
     for (const t of M.light ? [.62] : [.86, .68, .50, .32]) R.push([brim(t + .025)], [brim(t), s], [brim(t - .025), c]);
@@ -273,7 +271,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=16').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=17').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for

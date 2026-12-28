@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.710.0] — 2026-12-29 AEDT — Koda's head is rounder, in one even grey
+
+- **Asked by:** the owner, 28 Dec 2026: "Koala's head without the bucket hat looks like the top half, like the brain part, is bigger and darker", and of the new head: "Let's put it all to test."
+- **Koda:** above the eyes his head stood 0.49 high, the others' 0.20 to 0.35; now 0.36, and a little narrower at the top. The bucket hat had left a dark ring and a darker top on his fur; both are gone, in all six colours. Face, body, name and size on every vehicle stay.
+- **Fitted to it:** his bucket hat, crown, beanie, blossom and sign. The ears came down with the head.
+- **Drawn again:** ten pictures of him in My house, eight of the races (Beach road, Blossom valley, Mountain), five of Stamp's hall. His profile faces already had the rounder head.
+- Still with the old head: his six stickers.
+- **New check:** check-v2-eyes-level.js: nobody's skull towers over the face, measured from the eyes to where a hat sits.
+- No Firebase change. Revert point: v2.709.0 (Koda's tall head).
+- **Checks:** check-v2-eyes-level.js, check-v22250.js, clip.mjs, feet.mjs, own-colour.mjs.
+- **Status:** On Test. 3D seen on our own computer, not on a real phone.
+
 ## 🐛 [2.709.0] — 2026-12-29 AEDT — Photos: no button that leads nowhere on a device without 3D
 
 - **Seen on Test** right after Photos went up: in a browser without 3D "Take my first photo" led to the garage, and nothing came.

@@ -7,7 +7,7 @@ def piece(key,bone):
     return f
 def build(key,body,q): fn,bone=ALL[key]; K=Kit(body,q); K.bone=bone; fn(K); return K
 # where the hat line (y = 0) and the neck line run
-HEAD=dict(finn=([0,1.70,-.03],-.38),wommy=([0,1.70,0],-.40),lumi=([0,1.76,-.02],-.34),sunny=([0,1.22,-.0],-.36),koda=([0,1.63,0],-.42),paddy=([0,1.712,.02],-.43),kiki=([0,1.62,.09],-.36),roo=([0,1.53,.05],-.39),wally=([0,1.34,.03],-.36),maggie=([0,1.73,.09],-.30))
+HEAD=dict(finn=([0,1.70,-.03],-.38),wommy=([0,1.70,0],-.40),lumi=([0,1.76,-.02],-.34),sunny=([0,1.22,-.0],-.36),koda=([0,1.61,0],-.42),paddy=([0,1.712,.02],-.43),kiki=([0,1.62,.09],-.36),roo=([0,1.53,.05],-.39),wally=([0,1.34,.03],-.36),maggie=([0,1.73,.09],-.30))
 NECK=dict(finn=([0,.95,.02],0),wommy=([0,.98,0],.0),lumi=([0,1.04,.02],0),sunny=([0,.74,0],0),koda=([0,.99,0],0),paddy=([0,1.10,0],0),kiki=([0,.995,.1],.15),roo=([0,1.08,.05],0),wally=([0,.88,.02],0),maggie=([0,1.24,.08],.1))
 def H(K,**k): c,t=HEAD[K.b.n]; return K.b.frame('head',c,t,**k)
 def Nk(K,**k): c,t=NECK[K.b.n]; return K.b.frame('neck',c,t,**k)

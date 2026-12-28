@@ -14,7 +14,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "8058545528d9" && /from '\.\/characters3d-own\.js\?v=22'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "cc30faae8592" && /from '\.\/characters3d-own\.js\?v=23'/.test(src));
   /* one address for one file, wherever it is asked for: two of them fetch it twice, and an old one keeps the old shape on the device (v2.564.0) */
   const asked = {}, files = ["", "impostor-3d/"].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f)).map(f => d + f)); for (const f of files) for (const m of read(f).matchAll(/characters3d-(own|more|wear|fur)\.js\?v=(\d+)/g)) (asked[m[1]] = asked[m[1]] || {})[m[2]] = f;
   for (const k in asked) check(`characters3d-${k}.js has one address everywhere: ${JSON.stringify(asked[k])}`, Object.keys(asked[k]).length === 1);
@@ -41,6 +41,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
       for (let i = 0; i < P.count; i++) { if (!body.test(names[S.getX(i)])) continue; const v = V(P.getX(i) * 2.2, P.getY(i) * 2.2, P.getZ(i) * 2.2).sub(mid).applyQuaternion(q), Y = sk.y; if (v.y < Y[0] || v.y > Y[Y.length - 2]) continue;
         let k = 0; while (v.y > Y[k + 1]) k++; const f = (v.y - Y[k]) / (Y[k + 1] - Y[k]), a = ((Math.atan2(v.x, v.z) * 180 / Math.PI) + 360) % 360, b = (sk.half && a > 180 ? 360 - a : a) / 10, j = Math.floor(b), N = sk.rows[0].length, at = r => r[j % N] + (r[sk.half ? Math.min(j + 1, N - 1) : (j + 1) % N] - r[j % N]) * (b - j);
         if (v.z > 0.36 && want[0] === "head" && id === "paddy") continue; // the bill
+        if (id === "koda"){ let ear = 0, all = 0; for (const g of ["getX", "getY", "getZ", "getW"]){ all += W[g](i); if (/^ear/.test(names[S[g](i)])) ear += W[g](i); } if (ear / all > 0.1) continue; } // the root of an ear, which comes through beside the crown
         worst = Math.max(worst, Math.hypot(v.x, v.z) - (at(sk.rows[k]) + (at(sk.rows[k + 1]) - at(sk.rows[k])) * f) / 1000); }
       check(n + ": the skin stays under it (" + worst.toFixed(4) + ")", worst < (id === "koda" ? 0.018 : 0.014));
     }
