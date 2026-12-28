@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.621.0] — 2026-12-28 AEDT — "End of that chapter!" 그 장 끝!
+
+- The achievement for a whole chapter in "Where is it written?" is called **End of that chapter!** 그 장 끝! (it was "Measured the
+  city!"), the owner's name for it. How it is earned and its id stay, so nobody loses it.
+- **Its badge fits the name:** a chapter's last page with every verse found, a ribbon laid in and a green tick.
 ## ✨ [2.620.0] — 2026-12-28 AEDT — Impostor: the easiest topics first, 25 places in one topic, and a badge for playing every topic
 
 - **Asked for:** "All 3 yes . maybe the churches can be Places in the Bible instead? suggest names of places", then "All seven" (the owner, 27 Dec 2026).

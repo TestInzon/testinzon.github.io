@@ -1801,7 +1801,7 @@ const ACHIEVEMENT_DEFS = [
   // 📖 Where is it written? (28 Dec 2026). Judged in where-places.js (whEarns), alone and in a room, from what the account knows.
   { id: "wh_place", art: "wh_place", name: "Found the place!", program: "where", howto: "On Hard, find 10 different verses in a row at the first tap." },   // Luke 4:17
   { id: "wh_land", art: "wh_land", name: "Through all the land!", program: "where", howto: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days." },   // Joshua 18:9
-  { id: "wh_city", art: "wh_city", name: "Measured the city!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // Revelation 21:16
+  { id: "wh_city", art: "wh_city", name: "End of that chapter!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // the owner's name for it, 28 Dec 2026; the id is older
   { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." }
 ];
 // The groups on a profile, in order (v2.118.0: one list; a new game or study
@@ -3560,7 +3560,7 @@ const RRG_STRINGS = {
   "ach.wh_place.howto": { en: "On Hard, find 10 different verses in a row at the first tap.", ko: "어려움에서 서로 다른 10절을 연달아 한 번에 찾으세요." },
   "ach.wh_land.name": { en: "Through all the land!", ko: "온 땅을 두루 다녔다!" },
   "ach.wh_land.howto": { en: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days.", ko: "22장 모두에서 한 절 이상을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
-  "ach.wh_city.name": { en: "Measured the city!", ko: "성을 척량했다!" },
+  "ach.wh_city.name": { en: "End of that chapter!", ko: "그 장 끝!" },
   "ach.wh_city.howto": { en: "Find every verse of one chapter at the first tap, each one on 2 different days.", ko: "한 장의 모든 절을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
   "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it.", ko: "한 장 전체 이상이 든 공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },

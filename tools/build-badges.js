@@ -576,7 +576,7 @@ G.allOne = function(){ // We are one!: ten friends in one ring, one heart betwee
     '<path data-k="1" d="M64 80 C50 70 47 63 48.5 57 C50.5 49.5 60 49 64 56 C68 49 77.5 49.5 79.5 57 C81 63 78 70 64 80 Z" fill="#E8384F"/><path d="M53.5 59 C54 56 56 54.6 58.4 54.8" fill="none" stroke="#fff" stroke-width="2.6"/>';
 };
 
-// ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole city ----------
+// ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
     '<path data-under="1" d="M64 57 C54 49 40 48 27 52 V87 C40 83 54 84 64 92 Z" fill="#FFF6E0"/><path data-under="1" d="M64 57 C74 49 88 48 101 52 V87 C88 83 74 84 64 92 Z" fill="#FFEBC2"/>' +
@@ -585,15 +585,13 @@ G.whPlace = function(){ // Found the place!: the open book, and the one line it 
     '<path data-k="1" d="M82 65 C73 53 67 47 67 38.5 C67 30 74 24 82 24 C90 24 97 30 97 38.5 C97 47 91 53 82 65 Z" fill="#E8384F"/><path d="M72.5 38 C73 33.5 76 30.8 80 30" fill="none" stroke="#FF9AA6" stroke-width="2.8"/><circle cx="82" cy="39" r="6" fill="#fff" stroke-width="2.4"/>' +
     sparkle(43, 37, 7) + sparkle(56, 27, 4);
 };
-G.whCity = function(){ // Measured the city!: the golden city, and the golden rod beside it
-  let o = '<g transform="translate(0 -6)"><path data-under="1" d="M52 48 V34 H47 V28 H54 V32 H60 V28 H67 V32 H73 V28 H80 V34 H75 V48 Z" fill="#FFE27A"/>' +
-    '<path d="M58.5 48 V41 A5 5 0 0 1 68.5 41 V48 Z" fill="#7A3E10" stroke-width="2.4"/>' +
-    '<path data-k="1" d="M29 92 V50 H37 V55 H44 V50 H52 V55 H59 V50 H68 V55 H75 V50 H83 V55 H90 V50 H98 V92 Z" fill="#FFC83D"/><path d="M31 61 H96" stroke="#C98A00" stroke-width="2.4"/>';
-  [[36, "#5FD4FF"], [82, "#FF7FA6"]].forEach(function(w){ o += '<path d="M' + w[0] + ' 92 V76 A5.6 5.6 0 0 1 ' + (w[0] + 11.2) + ' 76 V92 Z" fill="' + w[1] + '" stroke-width="2.6"/>'; });
-  o += '<path data-under="1" d="M54 92 V77 A10 10 0 0 1 74 77 V92 Z" fill="#fff"/><path d="M64 68 V92" stroke-width="2.2"/><circle cx="60.4" cy="82" r="1.4" fill="' + INK + '" stroke="none"/><circle cx="67.6" cy="82" r="1.4" fill="' + INK + '" stroke="none"/></g>';
-  o += '<rect data-k="1" x="26" y="88.5" width="76" height="11" rx="2.5" fill="#FFE27A"/>';
-  for (let i = 1; i < 12; i++) o += '<path d="M' + (26 + i * 6.333).toFixed(1) + ' 89 V' + (i % 3 ? 92.8 : 95.6) + '" stroke-width="2"/>';
-  return o + sparkle(92, 32, 6) + sparkle(35, 34, 5);
+G.whCity = function(){ // End of that chapter!: its last page, every verse found, the ribbon laid in (the id stays wh_city, so nobody loses it)
+  let o = '<rect data-under="1" x="38" y="27" width="50" height="76" rx="5" fill="#E2C68E" transform="rotate(6 63 65)"/>' +
+    '<rect data-k="1" x="35" y="25" width="52" height="77" rx="5" fill="#FFF6E0"/><path d="M43 36 H62" stroke="#8A4B22" stroke-width="4.6"/>';
+  [48, 59, 70, 81].forEach(function(y, n){ o += '<circle cx="44" cy="' + y + '" r="3.3" fill="#FFC21F" stroke-width="2"/><path d="M52 ' + y + ' H' + [78, 78, 62, 56][n] + '" stroke="#B99A66" stroke-width="3"/>'; });
+  return o + '<path data-under="1" d="M69 20 H80 V43 L74.5 38 L69 43 Z" fill="#E8384F"/>' +
+    '<circle data-k="1" cx="80" cy="83" r="17.5" fill="#2FC463"/><path d="M68.5 75 A14 14 0 0 1 77 69.4" fill="none" stroke="#B6F2C8" stroke-width="2.8"/>' +
+    '<path d="M71.5 83.5 L78 90 L89 76.5" fill="none" stroke-width="10"/><path d="M71.5 83.5 L78 90 L89 76.5" fill="none" stroke="#fff" stroke-width="5"/>' + sparkle(102, 45, 6) + sparkle(24, 66, 5);
 };
 G.whLand = function(){ // Through all the land!: the way through every town, drawn on one map
   const way = 'M35 86 C35 74 48 80 50 70 C52 60 42 58 47 50 C52 43 63 50 65 60 C67 71 77 76 82 68 C85 63 83 58 84 53';
@@ -692,7 +690,7 @@ const SET = [
   { key: "st_book", name: "Trustworthy and true!", glyph: G.stBook, disc: "#7ED957", rim: "stamp", fit: { s: 0.96 }, used: "st_book" },
   { key: "wh_place", name: "Found the place!", glyph: G.whPlace, disc: "#3B4BB8", rim: "where", fit: { s: 0.87, dy: 1 }, used: "wh_place" },
   { key: "wh_land", name: "Through all the land!", glyph: G.whLand, disc: "#2FA8C9", rim: "where", fit: { s: 0.84, dy: 1 }, used: "wh_land" },
-  { key: "wh_city", name: "Measured the city!", glyph: G.whCity, disc: "#6A3DE8", rim: "where", fit: { s: 0.86, dy: 2 }, used: "wh_city" },
+  { key: "wh_city", name: "End of that chapter!", glyph: G.whCity, disc: "#6A3DE8", rim: "where", fit: { s: 0.88 }, used: "wh_city" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },
