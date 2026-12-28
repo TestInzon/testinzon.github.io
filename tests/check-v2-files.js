@@ -56,6 +56,8 @@ pages.filter(f => f !== "showdown.html" && f !== "busy.html" && f !== "emailed.h
 fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^(sw|device)\.js$/.test(f)).forEach(f => { const s = read(f).replace(/^\s*\/\/.*$/gm, ""); check(f + ": leaves the worker and its store to device.js", !/serviceWorker\s*\.|["']serviceWorker["']|\bcaches\s*\.\s*(open|delete)/.test(s)); });
 check("our own test computers don't get it unasked", /TP_FILES === true/.test(dev));
 check("nothing by itself with data saver, never in a round", /saveData/.test(dev) && /!playing\(\)/.test(dev));
+// ── two versions of a file put together by hand: no marks left behind, and every script can be read (28 Dec 2026: a push with such marks shut the village for some minutes) ──
+{ const marks = fs.readdirSync(root).filter(f => /\.(js|css|html|json|md)$/.test(f) && /^(<{7}|>{7}) /m.test(read(f))), broken = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !/^(translations|sw)/.test(f)).filter(f => { const s = read(f); if (/^\s*(import|export)\b/m.test(s)) return false; try { new (require("vm").Script)(s, { filename: f }); return false; } catch (e){ return true; } }); check("no marks of a merge in any file", !marks.length, marks); check("every plain script can be read", !broken.length, broken); }
 // ── "Download everything" on Settings ──
 require(path.join(root, "download.js")); const W = globalThis.TPDownloadWords, slots = t => (t.match(/\{\w+\}/g) || []).sort().join();
 Object.entries(W).forEach(([k, w]) => check("download.js " + k + ": English and Korean, with the same numbers in them", !!w.en && /[가-힣]/.test(w.ko) && slots(w.en) === slots(w.ko) && !/[\u2013\u2014]/.test(w.en + w.ko)));

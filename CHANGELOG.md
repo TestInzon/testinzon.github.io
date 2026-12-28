@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.744.0] — 2026-12-29 AEDT — A half joined file can't go up again
+
+- v2.736.0 went up with the marks of a merge in square.js and square-water.js, and the village stayed shut until v2.738.0. Every check that read those files as text had passed.
+- **tests/check-v2-files.js** now fails when any file holds such marks, or when a script can't be read.
+- Nothing on the pages changes. No Firebase change. Revert point: v2.740.0.
 ## 🐛 [2.743.0] — 2026-12-28 AEDT — Photos' windows look like everywhere else, and a changed 3D place reaches everybody
 
 - **photos.css:** its rule for signs in buttons reached the windows every page shares: on Photos their crosses were 20 px instead of 17, "Sign in / create account" 42 px high instead of 40, the bell's lines 82 instead of 79. It holds only for the page's own buttons now.
