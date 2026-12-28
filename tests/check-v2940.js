@@ -59,6 +59,8 @@ function solo(bots, level, n){
   }
   return { human: human / n, caught: caught / n };
 }
+// The share below is over all topics, so one bad topic could hide in it (the places, 28 December 2026: "what" and "great" stood in two clues, and hard bots blamed 46 of 100 honest humans there).
+G.BANK.categories.forEach(c => { const hit = OWN.flatMap(o => c.words.filter(w => G.impClueWordScore(o, w) > 0).map(w => o + " > " + w.w)); check(c.id + ": a human's vague words point at no word of the topic" + (hit.length ? " (" + hit.join("; ") + ")" : ""), !hit.length); });
 ["easy", "medium", "hard"].forEach(level => {
   const r = solo(4, level, 1200);   // 400 were too few: it failed now and then by chance
   check(level + ": an honest human using their own words is rarely accused (" + Math.round(r.human * 100) + "%, was 84 to 99%)", r.human < 0.3);

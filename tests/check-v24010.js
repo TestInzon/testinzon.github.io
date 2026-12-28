@@ -103,7 +103,7 @@ function table(kind, level, skill){   // kind: who is a bot. "people": only the 
   const t = G.impTallyVotes(v, ids), a = t.accused || pick(t.leaders);
   return { caught: a === wolf, blamed: a === "p0", wrong: bot(wolf) && hears(said[wolf], w) >= 3, named: kind === "bots" && a === wolf && brain.steal(ids.filter(i => i !== wolf).map(i => ({ text: text[i], by: i })), wolf, 1)[0] === w.w };
 }
-const imp = LEVELS.map(level => { const o = {}, play = (kind, skill) => Array.from({ length: 700 }, () => table(kind, level, skill)), of = (l, k) => Math.round(100 * l.filter(x => x[k]).length / l.length);
+const imp = LEVELS.map(level => { const o = {}, play = (kind, skill) => Array.from({ length: kind === "people" ? 3000 : 700 }, ()   /* 700 people alone were too few: a gap of 11 looked like 2 once */ => table(kind, level, skill)), of = (l, k) => Math.round(100 * l.filter(x => x[k]).length / l.length);
   const people = play("people", "average"), bots = play("bots", "average"), me = play("me", "average");
   Object.assign(o, { found: of(people, "caught"), wrong: of(people, "wrong"), caught: of(bots, "caught"), blamed: of(bots, "blamed"), won: of(bots, "caught") - of(bots, "named"), me: of(me, "caught") });
   if (show) console.log("Impostor, " + level + ":", JSON.stringify(o)); return o; });

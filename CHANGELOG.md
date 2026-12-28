@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.623.0] — 2026-12-28 AEDT — Impostor: bots no longer blame honest players for everyday words, and every word has a line that says what it is
+
+- **Found by our own check:** in Places in the Bible, hard bots blamed an honest player with a vague clue ("a great comfort", "what we hope for") in 46 of 100 rounds, twice as often as in other topics. Two of the new clues held "great" and "what", so such a clue seemed to point at the wrong place. The same had been true of the tabernacle for longer (36 of 100, "always").
+- **Now** those two clues say it in other words, and question words and "always" count for nothing when a bot reads a clue, like "the" and "is" before. Places 25, tabernacle 23 of 100, as everywhere else. How often each side wins stays about the same: civilians 53 to 64 of 100 with the places, 49 to 55 with the tabernacle.
+- **So it can't come back:** the check used to look at the average of all topics, where one bad topic could hide. Now it looks at each topic by itself (check-v2940).
+- **Another check** (check-v24010, how well each level of bot hides) played too few pretend rounds and failed by chance once; it plays 3,000 now.
+- **A line for every word** (asked for: "should we give a lowkey hint about that place? while reminding not to make it too obvious", the owner, 27 Dec 2026): 116 short lines in English and Korean that tell what a word is, like "The first city Israel took in the promised land". They are ready in the word bank (`hint`, `hintKo`); the card that shows them follows. No line says what a bot's clue says (check-v22350).
+- No Firebase change.
+
 ## 🐛 [2.622.0] — 2026-12-28 AEDT — Where is it written? No "0 of 10" while the account loads
 
 - For a moment after opening, a signed-in player read "0 of 10 in a row" beside an achievement they had. The numbers stay blank
