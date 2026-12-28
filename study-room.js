@@ -163,7 +163,7 @@ function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; 
 function put(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} }
 function json(k){ try { return JSON.parse(get(k) || "null"); } catch(e){ return null; } }
 function timed(p, ms){ return Promise.race([Promise.resolve(p), new Promise(function(r){ setTimeout(function(){ r(null); }, ms); })]); }
-function now(){ return root.TPConn && TPConn.serverNow ? TPConn.serverNow() : null; }
+function now(){ return S.alone ? Date.now() : root.TPConn && TPConn.serverNow ? TPConn.serverNow() : null; }
 function clock(){ return now() || Date.now(); }
 function players(){ return (S.room && S.room.players) || {}; }
 function mine(){ return players()[S.me] || {}; }
@@ -176,7 +176,7 @@ function people(){
   return Object.keys(p).filter(function(id){ return p[id] && p[id].name; }).sort(function(a, b){ return r(a) - r(b) || (p[a].joinedAt || 0) - (p[b].joinedAt || 0) || (a < b ? -1 : 1); });
 }
 function list(){   // for the page: everybody with a seat, the host first, then as they came
-  var p = players(); return people().map(function(id){ var x = p[id]; return { id: id, name: x.name, avatarId: x.avatarId || "", look: x.look || null, uid: x.uid || "", isHost: S.room.hostId === id, isCoHost: !!x.isCoHost, online: x.online !== false, joinedAt: x.joinedAt || 0 }; })
+  var p = players(); return people().map(function(id){ var x = p[id]; return { id: id, name: x.name, avatarId: x.avatarId || "", look: x.look || null, uid: x.uid || "", isBot: !!x.isBot, difficulty: x.difficulty || "", isHost: S.room.hostId === id, isCoHost: !!x.isCoHost, online: x.online !== false, joinedAt: x.joinedAt || 0 }; })
     .sort(function(a, b){ return b.isHost - a.isHost || a.joinedAt - b.joinedAt || (a.id < b.id ? -1 : 1); });
 }
 function others(){ return people().filter(function(id){ return id !== S.me; }); }
@@ -353,6 +353,15 @@ function attach(ref, code, id, host, returning){
   S.beat = setInterval(look, LOOK_MS);
   O.pill();
 }
+/* Alone with bots (the owner, 28 Dec 2026: "Allow bots in single player and multiplayer"): the same room, in the page's own memory (alone.js,
+   store). It takes none of the 100 places, nobody can come in, and it isn't a lobby to be asked about or to go back to. */
+function alone(o){
+  if (S.on) letGo();
+  S = Object.assign(fresh(), { on: true, alone: true, code: o.code, ref: o.ref, me: o.me, back: true, start: Date.now() });
+  var mineS = S;
+  KEYS.forEach(function(k){ var r = o.ref.child(k), f = function(s){ if (S !== mineS || S.left) return; if (!(k in S.raw)) S.got++; S.raw[k] = s.val(); soon(); }; r.on("value", f); S.off.push(function(){ r.off("value", f); }); });
+}
+function live(){ return S.on && !S.left && !S.alone; }
 function lineDrop(){ try { S.drop = S.ref.child("players/" + S.me); S.drop.onDisconnect().update({ online: false, offlineSince: firebase.database.ServerValue.TIMESTAMP }); } catch(e){} }
 var due = 0;
 function soon(){ if (due || S.got < KEYS.length) return; due = setTimeout(function(){ due = 0; arrived(); }, 20); }
@@ -368,6 +377,7 @@ function arrived(){
     return;
   }
   S.room = r;
+  if (S.alone){ if (page.changed) page.changed(r, was); if (!was && page.inRoom) page.inRoom(r, false); return; }
   if (TPHost.closed(r) || TPSeat.passed(r)) return;
   if (r.status === "closed"){ reset(); return TPHost.gone(t("sd.hostClosed"), code); }
   if (!(r.players || {})[S.me]){   // my seat went: taken out, or cleared while this device slept
@@ -399,7 +409,7 @@ function news(was, r){
   else if (came.length && !page.news){ tell(t("sd.joinedRoom", { name: named(b[came[0]]) })); sound("join"); }
   else if (went.length && !page.news) tell(t("sd.leftRoom", { name: named(a[went[0]]) }));
   if (page.news){   // a page with a lobby of its own has it among the lines of its chat, as the games do
-    came.forEach(function(id){ page.news("sd.joinedRoom", { name: named(b[id]) }); }); if (came.length) sound("join");
+    came.forEach(function(id){ page.news("sd.joinedRoom", { name: named(b[id]) }); }); if (came.length) sound(came.every(function(id){ return b[id].isBot; }) ? "bot" : "join");
     went.forEach(function(id){ page.news("sd.leftRoom", { name: named(a[id]) }); });
     if (was.hostId !== r.hostId && b[r.hostId]) page.news("sd.nowHost", { name: named(b[r.hostId]) });
   }
@@ -463,6 +473,7 @@ function letGo(){
 }
 function reset(){
   if (!S.on) return;
+  if (S.alone){ letGo(); S = fresh(); if (page.out) page.out(true); return; }
   var code = S.code, s = json("rrgActiveSession");
   letGo(); S = fresh(); TPLive.reset();
   try { sessionStorage.removeItem("rrgSeatToken"); } catch(e){}
@@ -474,7 +485,7 @@ function reset(){
 }
 /* A host hands over, the last one out closes the door (TPSeat._changes: the games' own order). */
 async function leave(){
-  if (!S.on || !S.ref){ reset(); return; }
+  if (!S.on || !S.ref || S.alone){ reset(); return; }
   var ref = S.ref, id = S.me, code = S.code, room = S.room;
   letGo();
   try {
@@ -671,9 +682,9 @@ async function invite(f){
 
 /* ── the dock ── who is here, and the switch, at the page's left edge as the text size stands at its right */
 function paint(){ mark(); drawDock(); draw(); }
-function mark(){ var b = $("studyOpen"); if (b) b.classList.toggle("is-on", S.on); document.body.classList.toggle("studying", S.on); }
+function mark(){ if (S.alone) return; var b = $("studyOpen"); if (b) b.classList.toggle("is-on", S.on); document.body.classList.toggle("studying", S.on); }
 function drawDock(){
-  if (!S.on || !S.room) return;
+  if (!live() || !S.room) return;
   if (!dock){
     dock = document.createElement("div"); dock.id = "studyDock"; dock.className = "st-dock"; dock.hidden = true;
     dock.innerHTML = '<button type="button" class="st-who" aria-haspopup="dialog"></button><button type="button" class="st-cur" role="switch"><span class="st-cur-ic" aria-hidden="true"></span></button>';
@@ -706,29 +717,29 @@ function hush(){ clearTimeout(sayTimer); if (say){ say.classList.remove("on"); s
 
 /* ── the shared files ── */
 function wire(){
-  var room = function(){ return S.on && !S.left ? S.room : null; };
+  var room = function(){ return live() ? S.room : null; };
   TPLive.attach({
     always: true, fade: 60000, me: function(){ return S.me; }, room: room, ref: function(){ return S.ref; },
     zone: function(r){ return !pointers() ? "off" : page.zone ? page.zone(r) : "free"; }, quiet: function(r, id){ return hidden || id !== S.me && !!((r.players || {})[id] || {}).nc; },
     spots: pointers() && page.spots || [], spotOf: page.spotOf, find: page.find, src: function(p){ return O.src(p.avatarId, p.look); },
     here: function(){ return room() ? { ref: S.ref.child("players/" + S.me + "/tk"), lobby: true, at: S.code + "|" + S.room.status } : null; }
   });
-  TPHost.setup({ t: t, room: room, me: function(){ return S.me; }, code: function(){ return S.code; }, manage: manages, place: function(){ return !S.on ? "" : page.place ? page.place() : "lobby"; }, hand: function(){ return !!S.room; }, now: clock,
+  TPHost.setup({ t: t, room: room, me: function(){ return S.me; }, code: function(){ return S.code; }, manage: manages, place: function(){ return !live() ? "" : page.place ? page.place() : "lobby"; }, hand: function(){ return live() && !!S.room; }, now: clock,
     face: function(p){ return O.face(p); }, name: function(p){ return esc(named(p)); }, out: reset, fresh: function(){}, stay: function(){},
     cohost: cohost, give: give });
   TPStill.watch({ t: t, inLobby: function(){ return !!room(); }, room: room, ref: function(){ return S.ref; }, code: function(){ return S.code; }, playerId: function(){ return S.me; }, me: function(){ return room() ? mine() : person(); },
     leave: leave, create: create, onClosed: uninvite, rejoin: function(code){ return join(code, true); } });
-  TPSeat.page({ id: function(){ return S.on && !S.left ? S.me : ""; }, code: function(){ return S.code; }, leave: leave, say: function(){}, quiet: function(){ S.left = true; S.off.forEach(function(f){ f(); }); S.off = []; },
+  TPSeat.page({ id: function(){ return live() ? S.me : ""; }, code: function(){ return S.code; }, leave: leave, say: function(){}, quiet: function(){ S.left = true; S.off.forEach(function(f){ f(); }); S.off = []; },
     reset: function(why, code, keep){ S.keep = keep; reset(); tell(leftWords(why, code)); sound("leave"); } });
-  var held = root.__tpConnHold; root.__tpConnHold = function(){ return S.on || !!(held && held()); };
-  document.addEventListener("tp-lang-change", function(){ sig = ""; if (S.on) paint(); else draw(); });
+  var held = root.__tpConnHold; root.__tpConnHold = function(){ return S.on && !S.alone || !!(held && held()); };
+  document.addEventListener("tp-lang-change", function(){ sig = ""; if (live()) paint(); else draw(); });
   document.addEventListener("tp-friends-change", draw);
   setInterval(function(){ if (el && !el.hidden) draw(); if (O.uid()) adopt(); }, 1000);
 }
 root.TPStudy = {
   setup: function(p){ page = p; wire(); adopt(); },
   open: function(b){ note = null; show(S.on ? "room" : busy ? "wait" : "start", b || null); }, close: hide, isOpen: function(){ return !!el && !el.hidden; },
-  join: join, back: back, create: create, leave: leave, tell: tell, most: most, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
+  join: join, back: back, create: create, alone: alone, isAlone: function(){ return S.on && !!S.alone; }, leave: leave, tell: tell, most: most, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
   room: function(){ return S.on && !S.left ? S.room : null; }, me: function(){ return S.me; }, code: function(){ return S.code; }, isHost: isHost, manages: manages, people: list, ref: function(){ return S.ref; }, now: clock,
   write: function(up){ return S.on && !S.left ? S.ref.update(up) : Promise.reject(); }, hidden: function(){ return hidden; }, _S: function(){ return S; }
 };

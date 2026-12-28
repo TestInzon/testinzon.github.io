@@ -21,6 +21,12 @@
      draws): after a pick one knows whether it was right and what the others did, but the book opens for everybody at once, when all
      have picked or the candle is out, so nobody reads the place off a friend's screen. Then the points, a short table, and at the
      end the games' podium. The calm way, without any of it, is one press away for the host.
+   · Bots (the owner, 28 Dec 2026: "Allow bots in single player and multiplayer", "Assume bots are for every game"): where-bots.js says what
+     each picks and when, the same on every device, and the first person in the order of the seats hands it in. Once every person has
+     picked, the bots are done a moment later, each with the time it would have had. They fill a room up to ten, stand on the podium
+     and in the table like anyone, and count for nothing that is about people: shells, "together you found", waiting, Ready, hosting.
+     Alone with bots it is the same round, in this page's own memory (TPStudy.alone, alone.js): no code, no chat, none of the 100
+     places; one's best self goes along as ever, and the way back is the set-up, with the same bots.
    · Up to thirty ("sometimes have department games with 20+ people"). So that thirty pages don't all ask the server at the same moment,
      they take turns (TURN_MS): the first seat moves the room on, the next one only if it didn't.
 
@@ -32,12 +38,12 @@
 (function(root){
 "use strict";
 if (!root.TPStudy || !root.TPWhere || !root.TPScore || !document.getElementById("stageMain")) return;
-var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, Q = root.TPPoints, X = root.TPScore, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = TPSeat.ROOMS.where.most, TURN_MS = 150, SOON_MS = 900, TABLE_MS = 2400, WIDE = 1100;
+var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, B = root.TPWhereBots, Q = root.TPPoints, X = root.TPScore, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = TPSeat.ROOMS.where.most, TURN_MS = 150, SOON_MS = 900, TABLE_MS = 2400, WIDE = 1100;
 var S = {
   title:    { en: "Study lobby", ko: "공부 로비" },
   sets:     { en: "Settings", ko: "설정" },
   stHost:   { en: "Press Start when everyone is here.", ko: "모두 모이면 시작을 누르세요." },
-  stAlone:  { en: "Send your friends the code, or start on your own.", ko: "친구에게 코드를 보내거나 혼자 시작해 보세요." },
+  stAlone:  { en: "Send your friends the code, add a bot, or start on your own.", ko: "친구에게 코드를 보내거나, 봇을 추가하거나, 혼자 시작해 보세요." },
   stWait:   { en: "{name} starts when everyone is here.", ko: "모두 모이면 {name}님이 시작해요." },
   stOn:     { en: "Your friends are looking for a verse.", ko: "친구들이 지금 말씀을 찾고 있어요." },
   line:     { en: "{n} verses, {l}", ko: "{n}절, {l}" },
@@ -111,6 +117,9 @@ function players(){ return (room() || {}).players || {}; }
 function seats(){ var p = players(); return Object.keys(p).filter(function(id){ return p[id] && p[id].name; }).sort(function(a, b){ return (p[a].joinedAt || 0) - (p[b].joinedAt || 0) || (a < b ? -1 : 1); }); }   // the order never changes, whoever hosts
 function away(x, id){ var p = players()[id] || {}; return p.out === x.id; }     // stepped out to the lobby
 function here(x){ return seats().filter(function(id){ return players()[id].online !== false && !away(x, id); }); }
+function bot(id){ return !!(players()[id] || {}).isBot; }
+function folk(ids){ return ids.filter(function(id){ return !bot(id); }); }      // people only
+function solo(){ return TPStudy.isAlone(); }
 function mineOut(){ var x = run(); return !!x && !x.over && away(x, me()); }
 function raw(i){ return ((play().a || {})[i]) || {}; }
 function word(v){ return v && typeof v === "object" ? String(v.v || "") : String(v || ""); }
@@ -118,7 +127,7 @@ function ans(i){ var o = {}, r = raw(i); Object.keys(r).forEach(function(id){ va
 function pts(x){ return !!x && x.w === "pts" && !!x.t; }
 function q(){ var x = run(); return x && !x.over && x.q || set(); }      // what the round that is on began with, whatever a host turns meanwhile
 function sums(x, ids){ return Q.board(x, function(i, id){ return raw(i)[id]; }, ids, (x.q || set()).lv, x.q ? x.q.lv === "easy" || x.q.c1 === x.q.c2 : given()); }
-function turn(){ var x = run(), i = x ? here(x).indexOf(me()) : 0; return (i < 0 ? 8 : i) * TURN_MS; }
+function turn(){ var x = run(), i = x ? folk(here(x)).indexOf(me()) : 0; return (i < 0 ? 8 : i) * TURN_MS; }
 function right(v){ return /\+$/.test(v || ""); }
 function plain(v){ return String(v || "").replace("+", ""); }
 function name(id){ return (players()[id] || {}).name || RRG.t("shell.player"); }
@@ -136,7 +145,28 @@ function changed(){
   var s = set(), x = run();
   if (s.tr && !openTr && wh.tr !== s.tr && !wh.mineTr && (TPStudy.isHost() || (s.tr === "korean") === K.ko())){ openTr = s.tr; return K.load(s.tr).then(function(){ wh.tr = s.tr; openTr = ""; draw(true); }, function(){ openTr = ""; draw(); }); }
   if (wh.wantTr && wh.wantTr !== wh.tr){ var w = wh.wantTr; wh.wantTr = ""; K.load(w).then(function(){ wh.tr = w; draw(true); }, function(){}); }
-  draw(); step(x); beat();
+  draw(); if (!room()) return; step(x); beat(); bots(x);
+}
+/* ── The bots' picks ── */
+var botT = 0, rested = { k: "", at: 0 }, picks = {};
+function botPick(x, id){
+  var key = x.id + ":" + x.i + ":" + id; if (picks[key]) return picks[key];
+  var k = keys(x)[x.i], lv = q().lv, t = Q.tag(wh.tr), a = item(x), w = Q.words(k, t), g = given(); if (lv === "tough") w = Math.min(t === "k" ? 6 : 9, w);
+  if (Object.keys(picks).length > 400) picks = {};
+  return picks[key] = B.answer(k, { who: players()[id].difficulty, key: x.id + id, i: x.i, lv: lv, given: g, chs: chaptersOf(), count: K.count, words: w, tag: t, all: [k].concat(K.twins(a)), end: pts(x) ? Q.read(k, t, lv) + Q.win(lv) : 0,
+    alike: function(){ var me1 = wh.text[k]; return Object.keys(wh.text).filter(function(y){ return y !== k; }).map(function(y){ return [P.like(wh.text[y], me1), y]; }).filter(function(y){ return y[0] >= .34; }).sort(function(y, z){ return z[0] - y[0]; }).slice(0, 4).map(function(y){ return y[1]; }); } });
+}
+function bots(x){
+  clearTimeout(botT); if (!x || x.over || x.open) return;
+  var said = ans(x.i), l = seats().filter(function(id){ return bot(id) && !said[id]; }), us1 = folk(here(x)); if (!l.length) return;
+  var key = x.id + ":" + x.i, t0 = (x.t || {})[x.i] || x.at || TPStudy.now(), now = TPStudy.now(), all = us1.length && us1.every(function(id){ return said[id]; }), up = {}, next1 = Infinity, done = seats().filter(function(id){ return bot(id) && said[id]; }).length;
+  if (!all) rested = { k: "", at: 0 }; else if (rested.k !== key) rested = { k: key, at: now, n: done };
+  l.map(function(id){ return { id: id, a: botPick(x, id) }; }).sort(function(a, b){ return a.a.ms - b.a.ms; }).forEach(function(y, n){
+    var at = t0 + y.a.ms + turn() * 4; if (all) at = Math.min(at, rested.at + 400 + (n + done - rested.n) * Math.min(350, 2400 / (l.length + done - rested.n)) + turn() * 4);
+    if (at <= now) up["play/a/" + x.i + "/" + y.id] = pts(x) ? { v: y.a.v, ms: y.a.ms, t: Q.tag(wh.tr), at: firebase.database.ServerValue.TIMESTAMP } : y.a.v; else next1 = Math.min(next1, at - now);
+  });
+  if (Object.keys(up).length) write(up);
+  if (next1 < Infinity) botT = setTimeout(function(){ if (room()) bots(run()); }, Math.max(40, next1));
 }
 // Who moves it on: whoever sees that it is due; the server lets only the first one through.
 function step(x){
@@ -149,18 +179,18 @@ function step(x){
 }
 function move(x, fn){ var ref = TPStudy.ref(); if (!ref) return Promise.resolve(); return ref.child("play/run").transaction(function(c){ if (!c) return c; return c.id === x.id && c.i === x.i && !!c.open === !!x.open && !!c.over === !!x.over ? fn(c) : undefined; }, undefined, false).catch(function(){}); }
 function open(x){ return move(x, function(c){ c.open = TPStudy.now(); if (c.w === "pts"){ c.o = c.o || {}; c.o[c.i] = c.open; } return c; }); }
-function next(x){ return move(x, function(c){ if (c.i + 1 >= keys(c).length) c.over = TPStudy.now(); else { c.i++; c.open = 0; if (c.w === "pts"){ c.t = c.t || {}; c.t[c.i] = TPStudy.now() + SOON_MS; } } return c; }); }
+function next(x){ return move(x, function(c){ if (c.i + 1 >= keys(c).length) c.over = TPStudy.now(); else { c.i++; c.open = 0; c.t = c.t || {}; c.t[c.i] = TPStudy.now() + (c.w === "pts" ? SOON_MS : 0); } return c; }); }
 function toLobby(x){ return move(x, function(){ return null; }); }
 function endNow(x){ return move(x, function(c){ if (!played(c).length) return null; c.over = TPStudy.now(); return c; }); }
 
-function begin(){
-  var s = set(), l = P.round(K.pool(s), {}, K.today(), function(k){ return wh.text[k]; }, {}, Math.random, s.n);
-  if (!l.length) return;
-  K.sfx("confirm");
-  var at = TPStudy.now() + OPEN_MS, r = { id: Date.now().toString(36), k: l.join(","), at: at, i: 0, open: 0, q: { c1: +s.c1, c2: +s.c2, lv: s.lv } };
-  if (s.w === "pts"){ r.w = "pts"; r.t = { 0: at }; }
-  write({ "play/run": r, "play/a": null });
+function fresh(s){      // a new round's own part of the room, or null
+  var l = P.round(K.pool(s), {}, K.today(), function(k){ return wh.text[k]; }, {}, Math.random, s.n);
+  if (!l.length) return null;
+  var at = TPStudy.now() + OPEN_MS, r = { id: Date.now().toString(36), k: l.join(","), at: at, i: 0, open: 0, q: { c1: +s.c1, c2: +s.c2, lv: s.lv }, t: { 0: at } };
+  if (s.w === "pts") r.w = "pts";
+  return r;
 }
+function begin(){ var r = fresh(set()); if (!r) return; K.sfx("confirm"); write({ "play/run": r, "play/a": null }); }
 
 /* Ready, after every verse and at the end: the games' own bar (ready.js). It asks for a room with a round, so it gets one. */
 function readyRoom(){
@@ -178,11 +208,11 @@ function beat(){
   if (TPStudy.now() >= due + turn()){ if (x.over) toLobby(x); else next(x); }
 }
 if (root.TPReady && $("rdBar")){
-  TPReady.setup({ room: readyRoom, ref: function(){ return TPStudy.ref(); }, me: me, now: function(){ return TPStudy.now(); }, manage: may, face: function(p){ return avatarHTML(p); }, alone: function(){ return false; },
+  TPReady.setup({ room: readyRoom, ref: function(){ return TPStudy.ref(); }, me: me, now: function(){ return TPStudy.now(); }, manage: may, face: function(p){ return avatarHTML(p); }, alone: solo,
     final: function(r){ return r.status === "finished"; }, hold: function(r, now){ var x = run(); return r.status === "finished" && now < r.beatEndsAt + (podiumOf(x) && !seenOut(x) ? RRG.recapMs : END_MS) && !(podiumOf(x) && seenOut(x)); },
     t: function(k, p){ var x = run(), end = x && x.i + 1 >= keys(x).length, m = { "rd.countNext": end ? "countEnd" : "countNext", "rd.goNext": end ? "goEnd" : "goNext", "rd.aloneNext": end ? "oneEnd" : "oneNext" }[k]; return m ? T(m, p) : ""; } });
   $("whNextBtn").addEventListener("click", function(){ var x = run(); if (x && x.open && !x.over){ K.sfx("tap"); next(x); } });
-  $("whLobbyBtn").addEventListener("click", function(){ var x = run(); if (x && x.over){ K.sfx("tap"); toLobby(x); } });
+  $("whLobbyBtn").addEventListener("click", function(){ var x = run(); if (x && x.over){ K.sfx("tap"); if (solo()) TPStudy.leave(); else toLobby(x); } });
   $("whAgainBtn").addEventListener("click", function(){ var x = run(); if (x && x.over && may()) begin(); });
   setInterval(beat, 400);
 }
@@ -191,6 +221,7 @@ if (root.TPReady && $("rdBar")){
 function draw(again){
   if (!room() || !wh.chs) return;
   var x = run(), was = last, out = mineOut();
+  if (solo() && (!x || out)) return TPStudy.leave();
   // the next verse comes to everybody at the same moment: whoever hears of it sooner waits for it
   if (pts(x) && !x.over && !x.open && !out && x.i && TPStudy.now() < x.t[x.i] - 20){ clearTimeout(soon); soon = setTimeout(function(){ draw(); }, x.t[x.i] - TPStudy.now()); if (wh.view === "round") return; }
   if (!x || x.over || out || x.open) X.gone(); if (!x || !x.over) X.stop();
@@ -220,7 +251,7 @@ function lobby(whole){
     var i = function(k){ return esc(RRG.t(k)); };
     K.draw("with", '<div class="panel lv3" id="lobbyPanel" data-glide="body"><div class="lv3-main"><div class="lv3-title"><h2 class="px-h" id="mpLobbyTitle">' + esc(T("title")) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="lobby" aria-haspopup="dialog" hidden>' + i("host.menu") +
       '</button><button type="button" class="hb-ask" data-handbook="where" aria-label="' + i("hb.how") + '"><span class="tp-ic tp-ic-help" aria-hidden="true"></span></button><p class="game-status" id="mpGameStatus" role="status"></p></div>' +
-      '<section class="lv3-players"><div class="lv3-sec-head"><h3>' + i("sd.lv.players") + '</h3><span class="lv3-count" id="lvPlayerCount"></span></div><ul class="mp-list" id="mpPlayerList"></ul></section>' +
+      '<section class="lv3-players"><div class="lv3-sec-head"><h3>' + i("sd.lv.players") + '</h3><span class="lv3-count" id="lvPlayerCount"></span><span class="lv3-spacer"></span>' + addHTML("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty") + '</div><ul class="mp-list" id="mpPlayerList"></ul><p class="note" id="botNote" hidden></p></section>' +
       '<section class="lv3-settings"><div class="lv3-sec-head"><h3>' + esc(T("sets")) + '</h3><span class="lv3-sec-sub">' + i("sd.lv.setByHost") + '</span></div><div class="lv3-setgrid" id="whSets"></div></section></div>' +
       '<div class="lv3-side"><div class="share-block lv3-code" id="shareBlock"><span class="share-label">' + i("sd.roomCode") + '</span><button type="button" class="share-code" id="roomCodeBig" aria-label="' + i("sd.copyInvite") + '">' + esc(TPStudy.code()) + '</button><p class="share-caption" id="shareCaption" role="status">' + i("sd.lv.codeCaption") +
       '</p><div class="lv3-code-btns"><button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy">' + i("sd.lv.copyInvite") + '</button><button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop">' + i("sd.lv.inviteFriends") + "</button></div>" +
@@ -231,17 +262,37 @@ function lobby(whole){
     $("roomCodeBig").onclick = $("pgBarCopyBtn").onclick = copy;
     $("mpPlayerList").onclick = seatPress; $("inviteFriendsList").onchange = ticked; $("inviteSendBtn").onclick = sendInvites;
     $("mpSentInvites").onclick = function(ev){ var b = ev.target.closest("[data-cancel-invite]"); if (!b) return; b.disabled = true; RRG.cancelGameInvite(b.getAttribute("data-cancel-invite"), "written", TPStudy.code()).then(invites); };
+    addWire("botPanel", "mpAddBotBtn", "botDifficultyRow", "data-bot-difficulty", addBot);
     if (root.TPHost) TPHost.tick();
   }
   people(); settings(); line(); invites(); chrome();
 }
+/* Add bot: the games' button and its three levels, in the lobby and in the set-up of somebody alone. */
+var BOTS_TO = 10;      // a room for thirty is for people; bots fill it up to ten, as in the games
+function addHTML(box, btn, menu, attr){ return '<div class="lv3-addbot" id="' + box + '"><button type="button" class="lv3-ic lv3-ic-bot" id="' + btn + '" aria-haspopup="true" aria-expanded="false" aria-controls="' + menu + '">' + esc(RRG.t("sd.lv.addBot")) + '</button><div class="lv3-botmenu hidden" id="' + menu + '">' + B.LEVELS.map(function(l){ return "<button type=\"button\" " + attr + '="' + l + '"><i class="lv3-diff d-' + l + '"></i><span>' + esc(RRG.t("sd.lv." + l)) + "</span></button>"; }).join("") + "</div></div>"; }
+function addMenu(btn, menu, on){ if (!$(menu)) return; $(menu).classList.toggle("hidden", !on); $(btn).setAttribute("aria-expanded", String(!!on)); if (on) TPLobby.placeBy($(menu), $(btn)); }
+function addWire(box, btn, menu, attr, add){
+  $(btn).onclick = function(){ addMenu(btn, menu, $(menu).classList.contains("hidden")); };
+  $(menu).onclick = function(ev){ var b = ev.target.closest("[" + attr + "]"); if (b){ addMenu(btn, menu, false); add(b.getAttribute(attr)); } };
+}
+document.addEventListener("pointerdown", function(ev){ if (!(ev.target.closest && ev.target.closest(".lv3-addbot"))){ addMenu("mpAddBotBtn", "botDifficultyRow", false); addMenu("soloAddBotBtn", "soloBotMenu", false); } });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") [["mpAddBotBtn", "botDifficultyRow"], ["soloAddBotBtn", "soloBotMenu"]].forEach(function(m){ if ($(m[1]) && !$(m[1]).classList.contains("hidden")){ addMenu(m[0], m[1], false); $(m[0]).focus(); } }); });
+function botId(){ return "bot_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function addBot(level){
+  if (!may() || (run() && !run().over)) return; if (Object.keys(players()).length >= BOTS_TO) return status(RRG.t("sd.botsTen", { n: BOTS_TO }));
+  var b = B.make(players(), level), up = {}; if (!b) return status(RRG.t("sd.noBotNames"));
+  b.joinedAt = TPStudy.now(); up["players/" + botId()] = b;
+  TPStudy.write(up).then(function(){ status(RRG.t("sd.botInRoom", { name: b.name, label: RRG.t("sd.diff." + level) })); }, function(){ status(RRG.t("sd.botAddFailed")); });
+}
+function removeBot(id){ if (!may() || !bot(id)) return; var up = {}, x = run(); up["players/" + id] = null; if (x && !x.over) up["play/a/" + x.i + "/" + id] = null; K.sfx("leave"); write(up); }
 function people(){
+  var panel = $("botPanel"), full = Object.keys(players()).length >= BOTS_TO, going = run() && !run().over; panel.classList.toggle("hidden", !may() || !!going); $("mpAddBotBtn").disabled = full; $("botNote").hidden = !(full && may() && !going && seats().some(bot)); if (!$("botNote").hidden) $("botNote").textContent = RRG.t("sd.botsTen", { n: BOTS_TO });
   var p = players(), l = TPStudy.people(), had = $("mpPlayerList")._was;
   if (root.TPLobby) TPLobby.setCount(l.length, MAX);
   var h = l.map(function(s){
     var q = p[s.id] || {}, mine = s.id === me(), off = !s.online, x = esc(s.id);
-    return '<li data-pid="' + x + '" data-player-row="' + x + '" class="seat-card' + (off ? " is-offline" : "") + (mine ? " is-me" : "") + (had && !had[s.id] ? " row-pop" : "") + '"><span class="player-line">' + avatarHTML(q) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(q) + "</b>" + TPLobby.badgeHTML(s) + "</span></span>" +
-      (off ? '<span class="seat-pill pill-off" data-pill>' + esc(RRG.t("sd.lv.offline")) + "</span>" : "") + (mine ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + x + '" aria-label="' + esc(RRG.t("sd.playerOptions")) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>') + "</span></li>";
+    return '<li data-pid="' + x + '" data-player-row="' + x + '" class="seat-card' + (off ? " is-offline" : "") + (mine ? " is-me" : "") + (had && !had[s.id] ? " row-pop" : "") + '"><span class="player-line">' + avatarHTML(q) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(q) + "</b>" + TPLobby.badgeHTML(s) + "</span>" + (q.isBot ? '<span class="al-level"><i class="lv3-diff d-' + esc(q.difficulty) + '"></i>' + esc(RRG.t("sd.lv." + q.difficulty)) + "</span>" : "") + "</span>" +
+      (off ? '<span class="seat-pill pill-off" data-pill>' + esc(RRG.t("sd.lv.offline")) + "</span>" : "") + (mine ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + x + '" aria-label="' + esc(RRG.t("sd.playerOptions")) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>') + (q.isBot && may() ? '<button type="button" class="bot-remove" data-remove-bot="' + x + '" aria-label="' + esc(RRG.t("sd.removeBot") + ": " + q.name) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' : "") + "</span></li>";
   }).join("") + TPLobby.openSeatsHTML(l.length, Math.min(MAX, Math.max(10, l.length + 1)));      // ten seats are drawn; with more people there is always one more to invite to
   $("mpPlayerList").classList.toggle("is-big", l.length > 10);
   put($("mpPlayerList"), h); $("mpPlayerList")._was = l.reduce(function(o, s){ o[s.id] = 1; return o; }, {});
@@ -308,10 +359,12 @@ var menuOf = "";
 function shutMenu(){ $("playerMenu").classList.add("hidden"); menuOf = ""; }
 function seatPress(ev){
   var row = ev.target.closest("[data-player-row]"), id = row && row.getAttribute("data-player-row"), p = id && players()[id]; if (!p || ev.target.closest("a")) return;
+  if (ev.target.closest("[data-remove-bot]")) return removeBot(id);
   if (menuOf === id) return shutMenu();
   var acts = []; if (p.uid || id !== me()) acts.push(["viewProfile", "home.viewProfile"]);
   if (id !== me()){ if (RRG.user && p.uid && p.friendCode && RRG.friendState(p.uid) === "stranger") acts.push(["sendFriendRequest", "fr.sendRequest"]);
-    if (TPStudy.isHost()) acts.push(p.isCoHost ? ["removeCoHost", "sd.menuRemoveCoHost"] : ["makeCoHost", "sd.menuMakeCoHost"], ["promoteHost", "sd.menuPromoteHost"], ["removePlayer", "sd.menuRemovePlayer"]); }
+    if (p.isBot){ if (may()) acts.push(["removeBot", "sd.removeBot"]); }
+    else if (TPStudy.isHost()) acts.push(p.isCoHost ? ["removeCoHost", "sd.menuRemoveCoHost"] : ["makeCoHost", "sd.menuMakeCoHost"], ["promoteHost", "sd.menuPromoteHost"], ["removePlayer", "sd.menuRemovePlayer"]); }
   var m = $("playerMenu"), from = row.querySelector(".row-menu-btn") || row, r = from.getBoundingClientRect();
   m.innerHTML = '<div class="player-menu-head">' + avatarHTML(p) + " <b>" + RRG.nameHTML(p) + "</b>" + TPLobby.badgeHTML({ isHost: room().hostId === id, isCoHost: p.isCoHost }) + "</div>" + acts.map(function(a){ return TPLobby.menuButtonHTML(a[0], RRG.t(a[1])); }).join("");
   m.classList.remove("hidden"); menuOf = id; K.sfx("tap");
@@ -321,9 +374,10 @@ function seatPress(ev){
 $("playerMenu").addEventListener("click", function(ev){
   var b = ev.target.closest("[data-menu-action]"), id = menuOf, a = b && b.getAttribute("data-menu-action"), p = players()[id]; if (!b) return; shutMenu(); if (!p) return;
   var no = function(){ status(RRG.t("sd.changeSaveFailed")); };
-  if (a === "viewProfile") return RRG.openFriendProfile(p.uid || id, { actions: false, fallback: { name: p.name, avatarId: p.avatarId || "", description: p.description || "", online: null }, code: p.friendCode, valid: function(){ return !!players()[id]; } });
+  if (a === "viewProfile") return RRG.openFriendProfile(p.uid || id, { actions: false, fallback: { name: p.name, avatarId: p.avatarId || "", description: p.description || "", online: null, badge: p.isBot ? RRG.t("sd.botBadge." + p.difficulty) : "", badgeIc: p.isBot && root.TPIcons ? TPIcons.forKey("sd.botBadge." + p.difficulty) : "" }, code: p.friendCode, valid: function(){ return !!players()[id]; } });
   if (a === "sendFriendRequest") return RRG.sendFriendRequest(p.friendCode).then(function(r){ status(r.msg); });
   if (a === "makeCoHost" || a === "removeCoHost") return TPStudy.cohost(id, a === "makeCoHost").then(function(){ K.sfx("confirm"); say("sd." + (a === "makeCoHost" ? "nowCoHost" : "noLongerCoHost"), { name: p.name }); }, no);
+  if (a === "removeBot") return removeBot(id);
   if (a === "promoteHost") return TPStudy.give(id).then(function(){ K.sfx("confirm"); }, no);
   if (a === "removePlayer") return TPStudy.takeOut(id).then(function(){ K.sfx("leave"); }, no);
 });
@@ -332,7 +386,7 @@ document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && me
 
 /* ── What stands around it ── the bar at the bottom of the lobby, the chat at the side or in its sheet. */
 function chrome(){
-  var on = !!(wh.room && room()), v = wh.view, inLobby = on && v === "with", x = on && run(), going = x && !x.over, bar = $("pgBar"), wide = root.innerWidth >= WIDE;
+  var on = !!(wh.room && room()) && !solo(), v = wh.view, inLobby = on && v === "with", x = on && run(), going = x && !x.over, bar = $("pgBar"), wide = root.innerWidth >= WIDE;
   if (bar.hidden === inLobby){ bar.hidden = !inLobby; askLeave(false); } document.body.classList.toggle("pgbar-on", inLobby);
   $("mpStartBtn").classList.toggle("hidden", !(may() && !going)); $("mpRejoinBtn").classList.toggle("hidden", !going); $("mpCancelStartBtn").classList.toggle("hidden", !(going && may()));
   $("mpRejoinBtn").classList.toggle("primary", !!going);
@@ -355,7 +409,7 @@ $("pgLeaveYes").onclick = function(){ askLeave(false); TPStudy.leave(); };
 $("mpStartBtn").onclick = function(){ if (may() && !(run() && !run().over)) begin(); };
 $("mpRejoinBtn").onclick = function(){ K.sfx("tap"); var u = {}; u["players/" + me() + "/out"] = null; write(u); };
 $("mpCancelStartBtn").onclick = function(){ var x = run(); if (x && may()){ K.sfx("tap"); endNow(x); } };
-function stepOut(){ var x = run(), u = {}; if (!x) return; K.sfx("tap"); u["players/" + me() + "/out"] = x.id; write(u); }
+function stepOut(){ var x = run(), u = {}; if (!x) return; K.sfx("tap"); if (solo()) return TPStudy.leave(); u["players/" + me() + "/out"] = x.id; write(u); }
 $("railToggleBtn").onclick = function(){ try { sessionStorage.setItem("tp_rail_collapsed", $("stageRoot").getAttribute("data-rail") !== "collapsed" ? "1" : "0"); } catch(e){} chrome(); };
 $("railStripChatBtn").onclick = function(){ try { sessionStorage.setItem("tp_rail_collapsed", "0"); } catch(e){} chrome(); };
 var sheet = false;
@@ -374,7 +428,7 @@ function book(x, whole){
   if (my.key !== key) my = { key: key, step: given() ? "v" : "c", ch: given() ? K.chOf(a.k) : 0, at: 0, born: 0, base: 0 };
   if (wh.lift && !seen) return;       // the book is just sliding out
   if (wh.view !== "round" || !$("whAll")){
-    K.board(); $("whStop").onclick = stepOut; $("whStop").setAttribute("aria-label", T("out"));
+    wh.railed = solo() && points; K.board(); wh.railed = false; $("whStop").onclick = stepOut; $("whStop").setAttribute("aria-label", solo() ? K.T("stop") : T("out"));
     $("whSay").parentNode.insertAdjacentHTML("afterend", '<div class="wh-us"><p id="whUs" role="status"></p><div class="wh-all" id="whAll"></div><div class="wh-score" id="whScore" hidden></div></div>'); $("whBtns").innerHTML = ""; $("whBtns").onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; whole = true;
   }
   document.body.classList.toggle("wh-found", knows); document.body.classList.toggle("wh-closed", seen && !knows); document.body.classList.toggle("wh-ok", seen && right(sent));
@@ -390,7 +444,9 @@ function book(x, whole){
   else if (fresh || whole) K.choose(bd, my.step, my.step === "c" ? chaptersOf() : K.verses(my.ch), my.ch, function(){ return { cls: "", attrs: "" }; }, fresh);
   bd._sig = sig;
   if (points) clock(x, a, seen);
+  if (points && solo()) X.rail($("whRail"), { me: players()[me()], sum: sums(x, [me()])[me()].sum, best: X.best(record(x)), i: x.i + (opened ? 1 : 0), n: ks.length });
 }
+function record(x){ var s = set(); return [s.c1, s.v1, s.c2, s.v2].join("-") + "_" + s.n + "_" + x.q.lv; }      // the same name as alone without bots (where.js), so it is the same record
 /* The candle: from the moment the verse stands on this screen. After a refresh it goes on where it was. */
 var SHOWN_KEY = "tpWhereShown";
 function gone(){ return my.born ? my.base + performance.now() - my.born : 0; }
@@ -414,7 +470,7 @@ function far(v, k){
 function rowWords(x){ if (!pts(x)) return ""; var s = sums(x, [me()])[me()]; return s.part ? "<span>" + esc(X.T("part")) + "</span>" : s.row > 1 ? "<span>" + esc(X.T("row", { n: s.row })) + "</span>" : ""; }
 function place(v){ return v.indexOf(":") < 0 ? K.T("chN", { n: v }) : v; }
 function say1(x, a, sent, seen){
-  var box = $("whBtns"), v = plain(sent), btns = "", ids = here(x), said = ans(x.i), left = ids.filter(function(id){ return !said[id]; }), h = "";
+  var box = $("whBtns"), v = plain(sent), btns = "", ids = folk(here(x)), said = ans(x.i), left = ids.filter(function(id){ return !said[id]; }), h = "";
   if (seen && pts(x) && !x.open){
     K.title(right(sent) ? K.T("yes") : T(sent === "-" ? "passed" : sent === "!" ? "late" : "notThere"));
     h = '<div class="wh-res">' + (right(sent) ? K.seal() : "") + (/\d/.test(v) ? '<div><div class="wh-pick"><span class="' + (right(sent) ? "it" : "mine") + '">' + esc(K.T("picked")) + "<b>" + esc(place(v)) + "</b></span></div></div>" : "") + "</div>"; if (!/\d/.test(v)) h = "";
@@ -433,7 +489,7 @@ function say1(x, a, sent, seen){
 // Everybody, always in the order of their seats: how each one did. Only the face that has just answered moves.
 function us(x){
   var said = ans(x.i), ids = seats().filter(function(id){ return said[id] || (players()[id].online !== false && !away(x, id)); }), box = $("whAll"), n = ids.length;
-  var got = ids.filter(function(id){ return right(said[id]); }).length, done = ids.filter(function(id){ return said[id]; }).length, left = ids.filter(function(id){ return !said[id]; });
+  var got = ids.filter(function(id){ return right(said[id]); }).length, done = ids.filter(function(id){ return said[id]; }).length, left = folk(ids).filter(function(id){ return !said[id]; });
   put($("whUs"), esc(x.open ? (got && got === n && n > 1 ? T("all") : got ? T("some", { n: got }) : T("zero")) : !done ? T("soFar0") : said[me()] ? (left.length === 1 ? T("wait1", { name: name(left[0]) }) : left.length ? T("waitN", { n: left.length }) : T("soFar", { n: done, t: n })) : T("soFar", { n: done, t: n })));
   box.style.setProperty("--n", n > 6 ? Math.ceil(n / 2) : Math.max(n, 4)); box.style.setProperty("--np", n > 5 ? 5 : Math.max(n, 4));
   var was = {}; [].forEach.call(box.children, function(e){ was[e.getAttribute("data-id")] = e; });
@@ -442,7 +498,7 @@ function us(x){
     delete was[id];
     if (!e || e._sig !== sig){
       var f = document.createElement("div"); f.className = "wh-one " + st + (e && e._st === "wait" ? " new" : "") + (id === me() ? " mine" : ""); f.setAttribute("data-id", id); f.setAttribute("role", "img"); f.setAttribute("aria-label", p.name + ": " + w); f.title = p.name + ": " + w;
-      f.innerHTML = "<span>" + avatarHTML(p) + (st === "ok" ? "<em>" + K.ic("check") + "</em>" : st === "no" || st === "none" ? "<em>·</em>" : "<em>…</em>") + "</span><b>" + esc(p.name) + "</b><small>" + esc(w) + "</small>";
+      f.innerHTML = "<span>" + avatarHTML(p) + (st === "ok" ? "<em>" + K.ic("check") + "</em>" : st === "no" || st === "none" ? "<em>·</em>" : "<em>…</em>") + "</span><b>" + RRG.nameHTML(p) + "</b><small>" + esc(w) + "</small>";
       f._sig = sig; f._st = st; if (e){ if (e._st === "wait" && id !== me() && !x.open) K.sfx(st === "ok" ? "ready" : "flick"); e.replaceWith(f); } e = f;
     }
     if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null);
@@ -490,11 +546,12 @@ document.addEventListener("click", function(ev){
   var k = my.ch + ":" + n; send(k + (all.indexOf(k) >= 0 ? "+" : ""), x);
 }, true);
 
+function found(i){ var a = ans(i); return Object.keys(a).some(function(id){ return !bot(id) && right(a[id]); }); }      // by one of the people; somebody who has left since counts too
 function pay(x, ks, got){
   // paid together, the same for everybody who took part: what they found as one
   var part = function(id){ return ks.filter(function(k, i){ var v = ans(i)[id]; return v && v !== "!"; }).length * 2 >= ks.length; };      // a phone left on the table finds nothing
   if (root.TPShells && ks.length && part(me()) && !told["paid" + x.id]){ told["paid" + x.id] = 1;
-    TPShells.round({ key: "where-" + TPStudy.code() + x.id, pct: Math.round(100 * got.length / ks.length), words: got.length, verses: ks, people: here(x).filter(function(id){ return id !== me() && part(id); }) }); }
+    TPShells.round({ key: "where-" + TPStudy.code() + x.id, pct: Math.round(100 * got.length / ks.length), words: got.length * 5, verses: ks, people: folk(here(x)).filter(function(id){ return id !== me() && part(id); }) }); }
 }
 function ownRows(x, ks, mine){
   var s = pts(x) ? ks.map(function(k, i){ return sums(Object.assign({}, x, { i: i, open: 1, over: 0 }), [me()])[me()].gain; }) : null, plus = function(i, more){ return s && s[i] ? X.T("gain", { n: s[i] }) + (more ? " · " : "") : ""; };
@@ -507,26 +564,33 @@ function podiumOf(x){ if (!pts(x) || !x.over) return false; if (ends[x.id] === u
 function seenOut(x){ return told["pod" + x.id] === 2; }
 function ended(x, whole){
   var ks = played(x), ids = took(x), b = sums(x, ids), l = Q.places(b, ids).map(function(y){ return { id: y.id, place: y.place, player: players()[y.id] || {}, me: y.id === me(), sum: y.sum, gain: 0, row: 0, st: "" }; }), mine = ks.map(function(k, i){ return ans(i)[me()]; });
-  var got = ks.filter(function(k, i){ var a = ans(i); return Object.keys(a).some(function(id){ return right(a[id]); }); }), own = mine.filter(right).length, i = l.filter(function(y){ return y.me; })[0], back = mine.filter(function(v){ return v && !right(v); }).length;
+  var got = ks.filter(function(k, i){ return found(i); }), own = mine.filter(right).length, i = l.filter(function(y){ return y.me; })[0], back = mine.filter(function(v){ return v && !right(v); }).length;
   document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); pay(x, ks, got);
   if (!told["pod" + x.id]){ told["pod" + x.id] = TPStudy.now() - x.over > RRG.recapMs ? 2 : 1;
     if (own >= P.ALL_MIN && own === ks.length && !(x.q.lv === "easy" || x.q.c1 === x.q.c2)) P.note(["all"], K.today());
-    RRG.allTogether(ids.map(function(id){ return players()[id]; }), players()[me()], Math.max(0, x.over + RRG.recapMs - TPStudy.now())); }
+    if (solo()) mineKept(x, ks); RRG.allTogether(folk(ids).map(function(id){ return players()[id]; }), players()[me()], Math.max(0, x.over + RRG.recapMs - TPStudy.now())); }
   if (!whole && wh.view === "withdone") return;
   /* with many people one's own list comes first: thirty rows would push it off the page */
   var every = '<h3 class="wh-lab">' + esc(X.T("every")) + "</h3>" + X.rows(l), own2 = '<h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" + ownRows(x, ks, mine);
   var show = !seenOut(x), heart = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|").join(" ");
   K.draw("withdone", '<section class="panel wh-done wh-pod' + (show ? " is-show" : "") + '" id="whPod"><div class="lv3-title wh-done-top"><h2 class="wh-head">' + esc(heart) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="results" aria-haspopup="dialog" hidden>' + esc(RRG.t("host.menu")) + '</button></div><div id="gameRecap"></div>' +
-    '<div class="wh-after"><div class="wh-crowd small">' + ids.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + esc(name(id)) + "</b></span>"; }).join("") + '</div><p class="wh-sub">' + (i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + ".</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
+    '<div class="wh-after"><div class="wh-crowd small">' + ids.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + RRG.nameHTML(players()[id]) + "</b></span>"; }).join("") + '</div><p class="wh-sub">' + (i ? "<b>" + esc(T("place", { p: K.ko() ? i.place : nth(i.place), n: i.sum })) + ".</b> " : "") + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' + (kept.id === x.id ? X.card(kept.t) : "") + (l.length > 10 ? own2 + every : every + own2) + "</div></section>");
   if (root.TPHost) TPHost.tick(); if (root.TPShells && TPShells.repaint) TPShells.repaint();
   if (show) X.podium($("gameRecap"), { key: x.id, list: l, seats: ids, me: me(), at: x.over, now: function(){ return TPStudy.now(); }, done: function(){ told["pod" + x.id] = 2; if ($("whPod")) $("whPod").classList.remove("is-show"); beat(); } });
+}
+// Alone, with bots beside: the round counts for one's own record like any other of these verses.
+var kept = { id: "", t: null };
+function mineKept(x, ks){
+  if (ks.length !== keys(x).length) return; var s = set(), all = ks.map(function(k, i){ return sums(Object.assign({}, x, { i: i, open: 1, over: 0 }), [me()])[me()].sum; }), ms = ks.reduce(function(n, k, i){ var a = raw(i)[me()] || {}; return n + (a.ms || Q.read(k, Q.tag(wh.tr), x.q.lv) + Q.win(x.q.lv)); }, 0);
+  var t = X.keep(record(x), all, ms, players()[me()]); kept = { id: x.id, t: t };
+  if (!(x.q.lv === "easy" || x.q.c1 === x.q.c2) && K.pool(s).length >= P.UP_FROM && ks.length >= 5 && t.won && t.half) P.note(["up " + K.today() + " " + [s.c1, s.v1, s.c2, s.v2].join("-")], K.today());
 }
 function nth(n){ var t = n % 100; return n + (t > 10 && t < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
 
 /* The end: what they found together, everybody at the book, and each one's own list. No ranking. */
 function over(x, whole){
   if (podiumOf(x)) return ended(x, whole);
-  var ks = played(x), any = function(i){ return Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); }, got = ks.filter(function(k, i){ return any(i); }), at = seats();
+  var ks = played(x), any = found, got = ks.filter(function(k, i){ return any(i); }), at = seats();
   document.body.classList.remove("wh-found", "wh-ok", "wh-closed");
   pay(x, ks, got);
   var sum = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|"), left = x.over + END_MS - TPStudy.now();
@@ -538,7 +602,7 @@ function over(x, whole){
   if (!whole && wh.view === "withdone") return;
   var mine = ks.map(function(k, i){ return ans(i)[me()]; }), own = mine.filter(right).length, back = mine.filter(function(v){ return v && !right(v); }).length;
   K.draw("withdone", '<section class="panel wh-done"><div class="lv3-title wh-done-top"><h2 class="wh-head">' + esc(sum.join(" ")) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="results" aria-haspopup="dialog" hidden>' + esc(RRG.t("host.menu")) + '</button></div><p class="wh-sub">' + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' +
-    '<div class="wh-crowd">' + at.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + esc(name(id)) + "</b></span>"; }).join("") + '</div><h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" +
+    '<div class="wh-crowd">' + at.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + RRG.nameHTML(players()[id]) + "</b></span>"; }).join("") + '</div><h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" +
     ownRows(x, ks, mine) + "</section>");
   if (root.TPHost) TPHost.tick(); if (root.TPShells && TPShells.repaint) TPShells.repaint();
 }
@@ -586,14 +650,58 @@ function goIn(){
   if (set().tr && (set().tr === "korean") !== (wh.tr === "korean") && !TPStudy.isHost() && (wh.tr === "korean") !== K.ko()) wh.wantTr = TPReview.defaultTr();
   last = ""; my.key = ""; editing = false; wh.busy = wh.told = ""; wh.room = function(){ draw(true); }; K.forget(); chatOn(); changed();
 }
-function goOut(){
-  clearTimeout(timer); chatOff(); wh.room = null; wh.step = "mode"; shutMenu(); document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); if (root.TPReady) TPReady.hide();
+function goOut(quiet){
+  clearTimeout(timer); clearTimeout(botT); aloneKeep(null); chatOff(); wh.room = null; wh.step = quiet ? "solo" : "mode"; shutMenu(); document.body.classList.remove("wh-found", "wh-ok", "wh-closed"); if (root.TPReady) TPReady.hide();
   var o = own; own = null; if (!wh.chs) return; if (!o) return K.start();
   wh.set = o.set; wh.n = o.n; wh.lv = o.lv; wh.rway = o.rway; X.gone(); X.stop();
   if (o.tr !== wh.tr) K.load(o.tr).then(function(){ wh.tr = o.tr; K.start(); }, function(){ K.start(); }); else K.start();
 }
 // The host and co-hosts turn the page's own controls; what they choose goes to the room and not into their own settings.
 wh.share = function(){ if (!wh.room) return false; if (!TPStudy.isHost() && wh.tr !== set().tr) wh.mineTr = true; if (may()) write({ "play/set": pick() }); return true; };
+
+/* ── Alone, with bots ── the games' Players part in the set-up (alone.js), the same ids, so lobby.css does the rest. */
+var mineBots = [], BOTS_KEY = "tpAloneBots:where", ALONE_KEY = "tpAlone:where", KEEP_MS = 600000, keepT = 0, mem = null;
+function get(k){ try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch(e){ return null; } }
+function keepIn(k, v){ try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch(e){} }
+(function(){ var was = get(BOTS_KEY); if (was && was.who === TPSeat.who() && Array.isArray(was.bots)) mineBots = was.bots.filter(function(b){ return b && b.id && b.p && B.LEVELS.indexOf(b.p.difficulty) >= 0; }).slice(0, BOTS_TO - 1); })();
+function crowd(){ var o = { me: RRG.identity() || {} }; mineBots.forEach(function(b){ o[b.id] = b.p; }); return o; }
+function card(p, id){
+  return '<li class="seat-card' + (id ? "" : " is-me") + '"><span class="player-line">' + avatarHTML(p) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(p) + '</b></span><span class="al-level">' + (id ? '<i class="lv3-diff d-' + p.difficulty + '"></i>' + esc(RRG.t("sd.lv." + p.difficulty)) : esc(RRG.t("race.you"))) + "</span></span>" +
+    (id ? '<button type="button" class="bot-remove" data-solo-remove="' + esc(id) + '" aria-label="' + esc(RRG.t("sd.removeBot") + ": " + p.name) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button>' : "") + "</span></li>";
+}
+function paintBots(pop){
+  var list = $("soloSeats"); if (!list) return; var i = RRG.identity() || {};
+  list.innerHTML = mineBots.length ? card({ name: i.name || RRG.t("race.you"), avatarId: i.avatarId, look: i.look }, "") + mineBots.map(function(b){ return card(b.p, b.id); }).join("") : "";
+  list.hidden = !mineBots.length; $("soloCount").textContent = (mineBots.length + 1) + " / " + BOTS_TO; $("soloAddBot").hidden = mineBots.length >= BOTS_TO - 1; if (pop && list.lastElementChild) list.lastElementChild.classList.add("row-pop");
+}
+function botsAre(l, pop){ mineBots = l; keepIn(BOTS_KEY, l.length ? { who: TPSeat.who(), bots: l } : null); if (root.TPGlide && $("setupPanel")) TPGlide.around($("soloPlayers"), function(){ paintBots(pop); }); else paintBots(pop); }
+wh.bots = {
+  html: function(){ return '<section class="lv3 al-players" id="soloPlayers"><div class="lv3-sec-head"><h3>' + esc(RRG.t("sd.lv.players")) + '</h3><span class="lv3-count" id="soloCount"></span><span class="lv3-spacer"></span>' + addHTML("soloAddBot", "soloAddBotBtn", "soloBotMenu", "data-solo-bot") + '</div><ul class="mp-list" id="soloSeats" hidden></ul></section>'; },
+  wire: function(){
+    paintBots();
+    addWire("soloAddBot", "soloAddBotBtn", "soloBotMenu", "data-solo-bot", function(level){ var p = B.make(crowd(), level); if (!p || mineBots.length >= BOTS_TO - 1) return; botsAre(mineBots.concat({ id: botId(), p: p }), true); K.sfx("bot"); });
+    $("soloSeats").onclick = function(ev){ var b = ev.target.closest("[data-solo-remove]"); if (!b) return; botsAre(mineBots.filter(function(x){ return x.id !== b.getAttribute("data-solo-remove"); })); K.sfx("leave"); $("soloAddBotBtn").focus({ preventScroll: true }); };
+  },
+  go: function(){
+    if (!mineBots.length) return false;
+    var s = clean(Object.assign({ n: wh.n, lv: wh.lv, w: wh.way, tr: wh.tr }, wh.set)), r = fresh(s), id = (RRG.user && RRG.user.uid) || "me", i = RRG.identity() || {}, pl = {}, at = Date.now(); if (!r) return true;
+    pl[id] = { name: i.name || RRG.t("race.you"), avatarId: i.avatarId || "", look: i.look || null, isHost: true, online: true, joinedAt: at };
+    mineBots.forEach(function(b, n){ pl[b.id] = Object.assign({}, b.p, { joinedAt: at + 1 + n }); });
+    K.sfx("confirm"); X.listen(); sitAlone(id, { createdAt: at, hostId: id, status: "lobby", round: 1, game: "written", players: pl, play: { set: s, run: r } }); return true;
+  }
+};
+function sitAlone(id, r){
+  if (typeof firebase === "undefined") root.firebase = { database: { ServerValue: { TIMESTAMP: { ".sv": "timestamp" } } } };      // without a line there is no Firebase; its one word is needed
+  mem = { id: id, store: TPAlone.store(r, function(){ if (!keepT) keepT = setTimeout(function(){ keepT = 0; aloneKeep(); }, 700); }) }; TPStudy.alone({ code: "ALONE", me: id, ref: mem.store.ref }); aloneKeep();
+}
+// Kept for a refresh, in this tab, for ten minutes.
+function aloneKeep(no){ if (no === null){ clearTimeout(keepT); keepT = 0; mem = null; return keepIn(ALONE_KEY, null); } if (mem && solo()) keepIn(ALONE_KEY, { me: mem.id, who: TPSeat.who(), at: Date.now(), room: mem.store.read() }); }
+root.addEventListener("pagehide", function(){ aloneKeep(); });
+function aloneBack(){
+  var s = get(ALONE_KEY), kind = ""; if (!s) return false; try { kind = performance.getEntriesByType("navigation")[0].type; } catch(e){}
+  if (!(s.room && s.at > Date.now() - KEEP_MS && s.who === TPSeat.who() && /^(reload|back_forward)$/.test(kind))){ keepIn(ALONE_KEY, null); return false; }
+  X.listen(); sitAlone(s.me, s.room); return true;
+}
 TPStudy.setup({ game: "written", cursors: false, at: function(){ return ""; }, zone: function(){ return "off"; },
   make: function(){ var s = K.goodSet(wh.set) ? wh.set : K.firstSet(); return { set: clean(Object.assign({ n: wh.n, lv: wh.lv, w: wh.rway, tr: wh.tr }, s)) }; },
   seat: function(){ var c = RRG.user && RRG.profile && RRG.profile.friendCode; return c ? { friendCode: c } : {}; },
@@ -610,6 +718,6 @@ root.TPWhereTogether = { words: S, far: far, state: function(){ return { run: ru
   var m = /[?&]code=([A-Z2-9]{6})(?:&|$)/i.exec(location.search), code = m ? m[1].toUpperCase() : "";
   try { code = sessionStorage.getItem("rrgJoinInvite") || code; sessionStorage.removeItem("rrgJoinInvite"); } catch(e){}
   // Not before it is known who is here: somebody signed in would be asked for a name like a stranger.
-  (function go(n){ if (!RRG._authResolved && n < 80) return setTimeout(function(){ go(n + 1); }, 100); if (code) TPStudy.join(code, true); else TPStudy.back(); })(0);
+  (function go(n){ if (!RRG._authResolved && n < 80) return setTimeout(function(){ go(n + 1); }, 100); if (code) TPStudy.join(code, true); else if (!aloneBack()) TPStudy.back(); })(0);
 })();
 })(window);

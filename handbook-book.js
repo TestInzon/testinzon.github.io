@@ -150,6 +150,7 @@ var PARTS = [
         ["users", ["Up to {room.where} of you", "{room.where}명까지"], ["Choose Multiplayer and make a room, or join with a friend's code. Everybody gets the same verse.", "‘멀티플레이’를 골라 방을 만들거나 친구의 코드로 들어가세요. 모두 같은 말씀을 봐요."]],
         ["eye", ["One pick each", "한 번씩 골라요"], ["You see at once if you found it. A tick on a face means that friend did too. With points, the book opens for everybody together, then the table shows where you stand.", "고르면 바로 맞았는지 알 수 있어요. 얼굴에 체크가 붙으면 그 친구도 찾은 거예요. 점수를 모을 때는 책이 모두에게 함께 펼쳐지고, 이어서 점수표가 나와요."]],
         ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. A round with points ends on the podium, all of you together. Everybody sees their own list.", "한 명이 찾으면 모두 찾은 거예요. 점수를 모으는 라운드는 시상대에서 모두 함께 끝나고, 각자 자기 목록을 봐요."]],
+        ["bot", ["Bots play too", "봇도 함께해요"], ["Add them alone or in a room. They read first, then pick, and miss now and then.", "혼자일 때도, 방에서도 넣을 수 있어요. 봇도 먼저 읽고 골라요. 가끔 틀리기도 해요."]],
         ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses, how hard it is, and points or the calm way. They start the round, and can go on if somebody is slow.", "본문과 난이도, 점수 모으기나 차분하게를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
         ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
@@ -187,7 +188,7 @@ var PARTS = [
         ["dot d-medium", ["Medium", "보통"], ["Plays about like an average player.", "보통 사람만큼 해요."]],
         ["dot d-hard", ["Hard", "어려움"], ["Plays about like a strong player. In Fast & Victorious it types very fast.", "잘하는 사람만큼 해요. 빠른 승리에서는 타자가 아주 빨라요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
-        ["user", ["When you're alone", "혼자일 때"], ["Add up to {room.bots} bots in Stamp and Fast & Victorious, without a room.", "말씀 도장과 빠른 승리에서는 방을 만들지 않고도 봇을 {room.bots}명까지 넣을 수 있어요."]],
+        ["user", ["When you're alone", "혼자일 때"], ["Add up to {room.bots} bots without a room, in Stamp, Fast & Victorious and “What's that verse again?”", "말씀 도장, 빠른 승리, ‘그 구절이 뭐였더라?’에서는 방을 만들지 않고도 봇을 {room.bots}명까지 넣을 수 있어요."]],
         ["users", ["In a room", "방에서"], ["The host or a co-host adds them. In Impostor they can fill up a small group: a round needs {imp.min} players.", "호스트나 공동 호스트가 넣어요. 임포스터는 {imp.min}명부터라서 사람이 적을 때 도움이 돼요."]],
         ["chat", ["They talk in Impostor", "임포스터에서는 말도 해요"], ["Ask a bot about its clue, or say whom you suspect, and it answers from what was said in the round. Some say they are the Guardian or the Watchman, and not all of them are. No bot ever says the word.", "봇에게 단서를 물어보거나 누가 의심스러운지 말하면, 그 라운드에서 나온 말로 대답해요. 수호자나 파수꾼이라고 말하는 봇도 있지만, 모두 진짜는 아니에요. 봇은 단어를 절대 말하지 않아요."]],
         ["check", ["They play by the same rules", "규칙은 똑같아요"], ["They count as players, but not as people when shells are given out.", "플레이어로는 세지만, 조가비를 줄 때 사람 수에는 들어가지 않아요."]] ] }

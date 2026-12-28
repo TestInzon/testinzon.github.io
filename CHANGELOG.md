@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🤖 [2.675.0] — 2026-12-28 AEDT — Bots in "What's that verse again?"
+
+- Add up to nine bots, alone or in a room, Easy, Medium or Hard, with the same button as in the games.
+- They read the verse first, then pick. They miss like people do: the next chapter, a verse close by, or too late.
+- Points by the same candle as everybody. A beginner beats Easy about two times in three; Medium and Hard are about even with an average and a strong player.
+- Alone with bots the match stays on the device and takes none of the 100 places. A refresh goes on where it was.
+- Shells and "together you found" count people only.
+- Four of five verses found is paid now: it used to say "Get 60% right".
 ## 🐛 [2.674.0] — 2026-12-28 AEDT — The words in Home's Study cards stand in the middle of their card
 
 - **Asked by:** the owner's list before Live: every check has to be green. The full run on main found this one.

@@ -341,9 +341,9 @@ function start(step){
     $("whJoin").onsubmit = function(ev){ ev.preventDefault(); TPStudy.join($("whCode").value); };
     $("whMake").onclick = function(){ TPStudy.create(); };
   } else {
-    draw("start", '<div class="panel" id="setupPanel" data-glide="body">' + back + '<h2 class="px-h">' + esc(T("chooseH")) + '</h2><p class="wh-lead" id="whLead">' + esc(T("lead")) + "</p>" + setHTML() +
+    draw("start", '<div class="panel" id="setupPanel" data-glide="body">' + back + '<h2 class="px-h">' + esc(T("chooseH")) + '</h2><p class="wh-lead" id="whLead">' + esc(T("lead")) + "</p>" + (wh.bots ? wh.bots.html() : "") + setHTML() +
       '<div class="btn-row setup-go"><button type="button" class="primary arc-btn arc-start" id="whGo">' + esc(T("start")) + "</button></div></div>" + mapHTML());
-    $("whGo").onclick = function(){ begin(pool(wh.set)); }; wireMap();
+    $("whGo").onclick = function(){ if (!(wh.bots && wh.bots.go())) begin(pool(wh.set)); }; if (wh.bots) wh.bots.wire(); wireMap();
   }
   $("whBackStep").onclick = function(){ sfx("tap"); wh.told = ""; start("mode"); };
   wireSet(); say();
@@ -431,7 +431,7 @@ function settle(a, ok, pick){
   window.scrollTo(0, 0); var b = $("whBtn"); if (b) b.focus({ preventScroll: true });
 }
 function board(){
-  draw("round", '<section class="panel wh-round" data-glide="off"><div class="wh-bar"><h2 id="whTitle" aria-live="polite"></h2><div class="wh-dots" id="whDots" role="img"></div><button type="button" class="wh-stop" id="whStop" aria-label="' + esc(T("stop")) + '">' + ic("x") + '</button></div>' + (wh.r && wh.r.pts ? '<div class="wh-rail" id="whRail"></div>' : "") +
+  draw("round", '<section class="panel wh-round" data-glide="off"><div class="wh-bar"><h2 id="whTitle" aria-live="polite"></h2><div class="wh-dots" id="whDots" role="img"></div><button type="button" class="wh-stop" id="whStop" aria-label="' + esc(T("stop")) + '">' + ic("x") + '</button></div>' + ((wh.r && wh.r.pts) || wh.railed ? '<div class="wh-rail" id="whRail"></div>' : "") +
     '<div class="wh-pages"><div class="wh-left"><div class="wh-lamp" id="whLamp" hidden></div><p class="wh-verse" id="whVerse" lang="' + (wh.tr === "korean" ? "ko" : "en") + '"></p>' +
     '<div class="wh-say"><div class="wh-words" id="whSay" role="status"></div><div class="wh-btns" id="whBtns"><button type="button" id="whBtn"></button></div></div></div>' +
     '<div class="wh-right"><div class="wh-board" id="whBoard"></div></div></div></section>');
@@ -565,7 +565,8 @@ function got(a, n){
 function next(){ var r = wh.r; r.at++; if (r.at >= r.q.length) return done(); sfx("flick"); ask1(); window.scrollTo(0, 0); }
 function done(quiet){
   var r = wh.r, first = r.keys.filter(function(k){ return r.res[k].ok; }), back = r.keys.length - first.length, right = r.keys.filter(function(k){ return r.res[k].right; }).length, t = r.keys.length;
-  if (!r.paid && window.TPShells){ r.paid = true; TPShells.round({ key: "where-" + r.id, pct: Math.round(100 * right / t), words: right, verses: r.keys, people: [] }); }
+  // shells.js asks for five words right at least; here a whole verse is right, so four of five found is far more than that (it said "Get 60% right" to them)
+  if (!r.paid && window.TPShells){ r.paid = true; TPShells.round({ key: "where-" + r.id, pct: Math.round(100 * right / t), words: right * 5, verses: r.keys, people: [] }); }
   var p = r.pts, sum = p ? p.sums[p.sums.length - 1] || 0 : 0;
   if (p && !p.told){ X.gone(); p.told = X.keep(p.key, p.sums, p.ms, me()); var up = [], fair = !given(r);
     if (fair && t >= P.ALL_MIN && first.length === t) up.push("all"); if (fair && p.big && t >= 5 && p.told.won && p.told.half) up.push("up " + today() + " " + p.id); if (up.length) P.note(up, today()); }
