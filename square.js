@@ -95,16 +95,6 @@ function theirs(id){ var p = S.people[id], h = p && p.h || ""; if (!h && !aiding
 /* where my helper stands, for a picture of the two */ function pair(){ var h = V && V.aid && V.aid.all.get("me"); return h && h.p && !h.seat ? [h.p.x, h.p.z] : null; }
 function hp(a){ if (a === "five" || a === "photo"){ overDraw(""); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"); if (!h) return; if (!h.high(function(){ play("clap"); })) return line(w("noroom")); var K = V.look, k = K.to.k, on = setInterval(function(){ if (V && (h.meeting || V.G.doing(ME) === "five")) return; clearInterval(on); if (!V || K.shot) return; K.mid = null; K.to.k = k; }, 400); K.mid = pair; K.to.k = Math.max(k, .85); }); }
   aide().then(function(H){ if (!H) return; var r = TPHelper.press(a); if (r === "") overDraw(""); else if (r) overDraw("hp:" + r); play("tap"); }); }
-<<<<<<< mine
-/* not everybody on one stone: somewhere on the south side, turned to the fountain. Whoever left a garage together (way-out.js, ?with=SEED.N) stands side by
-   side: the same seed finds the same free row of six on every page, and N is one's own place in it, from the middle outwards */
-function arrive(){
-  var T = /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
-  function side(i, x, z, q){ var d = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 1.35; return [x + Math.cos(q) * d, z - Math.sin(q) * d]; }
-  for (var i = 0; i < 160; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]); }) : !V.map.free(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
-  return some || [0, 12, Math.PI];
-}
-=======
 /* ── the vehicles ── (square-ride.js; the owner: "allow people to use their vehicles anywhere") fetched once the village stands. One switch: RIDES */
 var J = null; async function wheels(){
   if (!S.RIDES || J || !V || !root.TPRide || !root.TPRideUI) return; var A = V, M; try { M = await import("./square-ride.js" + VER); if (V !== A || J) return;
@@ -123,9 +113,14 @@ function callRide(k){ var now = (/^v-([a-z]+)$/.exec((me.look || {}).ride || "")
   TPShells.wear(function(h){ if (k === "car") delete h.ride; else h.ride = k; }); if (k === "glider") return; var n = 0; (function there(){ if (!V || !J || riding()) return; var p = V.G.me, r = p && (p.info.look || {}).ride || ""; if ((r ? r.replace(/^v-/, "") : "car") === k && !J.R.Z.busy){ J.R.Z.call(); return; } if (n++ < 60) setTimeout(there, 100); })(); }
 /* Jump's place is what my body can do just now: Brake on a vehicle, Land in the air, nothing beside a friend */
 var able = ""; function abilities(){ var U = J && J.R.ui, b = U && U.big(), k = riding() ? b ? b.id : "none" : "jump"; if (k === able || !X) return; able = k; S._d = null; X.jump(b ? { icon: root.TPRideUI.IC[b.icon], word: b.word, go: b.down, up: b.up } : { icon: "jump", word: W.jump, go: hop }); }
-/* not everybody on one stone: somewhere on the south side, turned to the fountain */
-function arrive(){ var some = null; for (var i = 0; i < 60; i++){ var a = (Math.random() - .5) * 2.2, r = 8 + Math.random() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (!V.map.free(x, z)) continue; some = [x, z, q]; if (V.roomy(x, z, q)) break; } return some || [0, 12, Math.PI]; }
->>>>>>> main
+/* not everybody on one stone: somewhere on the south side, turned to the fountain. Whoever left a garage together (way-out.js, ?with=SEED.N) stands side by
+   side: the same seed finds the same free row of six on every page, and N is one's own place in it, from the middle outwards */
+function arrive(){
+  var T = /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
+  function side(i, x, z, q){ var d = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 1.35; return [x + Math.cos(q) * d, z - Math.sin(q) * d]; }
+  for (var i = 0; i < 160; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]); }) : !V.map.free(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
+  return some || [0, 12, Math.PI];
+}
 function laid(){ flat = true; document.body.classList.add("is-flat"); $("sqFlat").classList.remove("hidden"); paint(); }
 /* ── what lies over it ── (world-screen.js, near.js; the plan: SCREEN.md) */
 function screen(){
@@ -177,18 +172,11 @@ var stepAt = 0; function steps(mine){ var n = performance.now(); if (n - stepAt 
 function meet(){
   if (S.net || !V || !RRG.user || !root.TPSquareNet) return; var names = blockedNames();
   S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null, h: S.h || null }, blocked: names, may: function(n){ return S.WHO !== "friends" || friend(n); }, on: {
-<<<<<<< mine
-    in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (S.people[id] && ways[id]) V.G.told(id, ways[id]); theirs(id); }).catch(function(){}); },
-    line: function(id, key, text){ if (S.water) S.water.heard(id, key, text); },
-    out: function(id){ if (S.water) S.water.out(id); if (S.two) S.two.out(id); if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
-    way: function(id, m){ ways[id] = m; V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ var p = V.G.me; if (p){ S.net.here(p.x, p.z); if (!(S.water && S.water.steers)) S.net.way(p.going ? p.way : TPWay.stands(p.x, p.z, p.q, RRG.serverNow())); } water(); },      /* where I stand, to the centimetre: whoever came with me stands beside me before either has taken a step */
-=======
     in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (!S.people[id]) return; if (ways[id]) V.G.told(id, ways[id]); if (J){ J.stands(id, parked[id] || ""); J.came(id); } theirs(id); }).catch(function(){}); },
     out: function(id){ if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; delete rode[id]; delete parked[id]; if (J) J.gone(id); if (S.water) S.water.out(id); if (S.two) S.two.out(id); V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ var was = S.people[id] || {}, same = was.avatarId === p.avatarId && JSON.stringify(was.look) === JSON.stringify(p.look); S.people[id] = p; if (same) return theirs(id); if (J) J.gone(id); Promise.resolve(V.G.dress(id, p)).then(function(){ if (J && S.people[id] && rode[id]) J.told(id, rode[id]); }); theirs(id); },
     /* a line that is no walk and no act: a ride, a seat beside somebody, an empty vehicle, a bump (square-ride.js) */
     line: function(id, key, l){ if (key === "v"){ parked[id] = l; if (J && S.people[id]) J.stands(id, l); return; } if (key === "d"){ var b = /^(bump|knock)\|[0-9a-z]+\|(.*)$/.exec(l); if (b && J) J.act(id, b[1], b[2]); return; } if (/^(r[a-z][.|]|o\|)/.test(l)){ rode[id] = l; if (J) J.told(id, l); return; } if (key === "w" && rode[id]){ delete rode[id]; if (J) J.told(id, l); } if (S.water) S.water.heard(id, key, l); },
-    way: function(id, m){ ways[id] = m; if (rode[id]){ delete rode[id]; if (J) J.told(id, TPWay.write(m)); } V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ if (J) J.seat(S.net.id); var p = V.G.me; if (p) S.net.here(p.x, p.z); water(); },
->>>>>>> main
+    way: function(id, m){ ways[id] = m; if (rode[id]){ delete rode[id]; if (J) J.told(id, TPWay.write(m)); } V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ if (J) J.seat(S.net.id); var p = V.G.me; if (p){ S.net.here(p.x, p.z); if (!riding() && !(S.water && S.water.steers)) S.net.way(p.going ? p.way : TPWay.stands(p.x, p.z, p.q, RRG.serverNow())); } water(); },      /* where I stand, to the centimetre: whoever came with me stands beside me before either has taken a step */
     alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); water(); if (why === "tab") line(w("tab"), 6000, 0); } } });
   if (!S.unwatch && root.TPOpen) S.unwatch = TPOpen.watch(RRG._db, blockedNames, atDoors);
   if (V.G.me) S.net.here(V.G.me.x, V.G.me.z);      // known before I sit down, or the others first see me at the fountain

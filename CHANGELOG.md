@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.733.0] — 2026-12-29 AEDT — The village opens again
+
+- For a few minutes the village page did not open: two changes to it had been put together wrongly. It opens again, with the vehicles and with friends arriving side by side
 ## ✨ [2.732.0] — 2026-12-29 AEDT — Out of the door, into the village
 
 - Every garage has a way out. Walk into the opening at the back of any of the ten homes, or press it, and it asks: "Go out to the village square?" A yes fills the window with daylight, and you stand by the fountain. A no takes you a few steps back inside, and it doesn't ask again until you walk out anew
