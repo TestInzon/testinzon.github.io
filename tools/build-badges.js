@@ -370,6 +370,18 @@ G.impRounds = function(){ // Endured patiently!: an hourglass still running
     '<rect data-k="1" x="37" y="26" width="54" height="10" rx="4" fill="#C77D3A"/><rect data-k="1" x="37" y="92" width="54" height="10" rx="4" fill="#C77D3A"/>' +
     '<path d="M42 30 H70 M42 96 H70" stroke="#F0B77E" stroke-width="2.2"/>' + sparkle(98, 52, 6) + sparkle(28, 74, 5);
 };
+G.impTopics = function(id){ // Caught every kind!: a net drawn up with four kinds of fish in it
+  const bag = "M57 40 C48 48 27 56 27 77 C27 94 43 102 64 102 C85 102 101 94 101 77 C101 56 80 48 71 40 Z";
+  function fish(x, y, s, r, c, fin){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ' ' + Math.abs(s) + ')"><path data-k="1" d="M10 0 L25 -11 C21 -3 21 3 25 11 Z" fill="' + fin + '"/>' +
+    '<path data-k="1" d="M-19 0 C-13 -14 6 -15 15 0 C6 15 -13 14 -19 0 Z" fill="' + c + '"/><circle cx="-8.5" cy="-2.6" r="3.6" fill="#fff" stroke-width="1.6"/><circle cx="-9" cy="-2.6" r="1.7" fill="' + INK + '" stroke="none"/></g>'; }
+  return '<clipPath id="' + id + '-net"><path d="' + bag + '"/></clipPath>' +
+    '<path data-under="1" d="' + bag + '" fill="#0B4F78"/>' +
+    fish(65, 57, 0.74, 0, "#8E5BE8", "#C7A6FF") + fish(47, 75, 0.8, 8, "#FFD23F", "#FF9A2E") + fish(82, 75, -0.8, -8, "#FF7A2F", "#FFC247") + fish(63, 91, 0.74, -4, "#FF5C8A", "#FFB3C6") +
+    '<g clip-path="url(#' + id + '-net)" fill="none"><path d="M64 38 C50 58 44 78 48 104 M64 38 C78 58 84 78 80 104 M64 38 C40 56 30 70 30 92 M64 38 C88 56 98 70 98 92 M36 57 C52 66 76 66 92 57 M24 80 C48 92 80 92 104 80" stroke="#fff" stroke-width="1.9"/></g>' +
+    '<path d="' + bag + '" fill="none"/>' +
+    '<path data-under="1" d="M64 38 C66 31 61 27 64 18" fill="none" stroke-width="9"/><path data-under="1" d="M64 38 C66 31 61 27 64 18" fill="none" stroke="#E8B06A" stroke-width="4.4"/>' +
+    '<path data-k="1" d="M53 34 C48 27 57 25 64 35 C71 25 80 27 75 34 C72 38 68 39 64 39 C60 39 56 38 53 34 Z" fill="#E8B06A"/><rect data-k="1" x="55" y="35" width="18" height="8" rx="4" fill="#C98A3A"/>' + sparkle(95, 45, 6) + sparkle(33, 47, 4.5);
+};
 
 // ---------- Stamp the Word (v2.145.0) ----------
 // The golden hand stamp of the game's cover; its foot stands on 0,0.
@@ -667,6 +679,7 @@ const SET = [
   { key: "imp_both", name: "Shrewd and innocent!", glyph: G.impBoth, disc: "#FF9A6B", rim: "impostor", fit: { s: 0.84, dx: -2 }, used: "imp_both" },
   { key: "imp_days", name: "Met together again!", glyph: G.impDays, disc: "#7B61FF", rim: "impostor", fit: { s: 0.88, dy: 1 }, used: "imp_days" },
   { key: "imp_rounds", name: "Endured patiently!", glyph: G.impRounds, disc: "#1FA89A", rim: "impostor", fit: { s: 0.94 }, used: "imp_rounds" },
+  { key: "imp_topics", name: "Caught every kind!", glyph: G.impTopics, disc: "#23B5E8", rim: "impostor", fit: { s: 0.93, dy: 2 }, used: "imp_topics" },
   { key: "st_first", name: "Take the scroll!", glyph: G.stFirst, disc: "#2B5BD7", rim: "stamp", fit: { s: 0.86, dy: 1 }, used: "st_first" },
   { key: "st_match", name: "Let us rejoice!", glyph: G.stMatch, disc: "#FF6FA8", rim: "stamp", fit: { s: 0.94, dy: 1 }, used: "st_match" },
   { key: "st_clean", name: "Bright and clean!", glyph: G.stClean, disc: "#2F8BFF", rim: "stamp", fit: { s: 0.9, dy: -2 }, used: "st_clean" },

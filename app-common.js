@@ -1778,6 +1778,7 @@ const ACHIEVEMENT_DEFS = [
   { id: "imp_both",       art: "imp_both",       name: "Shrewd and innocent!",    program: "impostor", howto: "Win one round as an impostor and one against the impostor(s)." },   // Matthew 10:16
   { id: "imp_days",       art: "imp_days",       name: "Met together again!",     program: "impostor", howto: "Finish a round with other people on three different days." },   // Hebrews 10:25
   { id: "imp_rounds",     art: "imp_rounds",     name: "Endured patiently!",      program: "impostor", howto: "Finish 20 rounds of Impostor." },   // Revelation 3:10
+  { id: "imp_topics",     art: "imp_topics",     name: "Caught every kind!",      program: "impostor", howto: "Finish a round in every single topic. “All” doesn't count." },   // Matthew 13:47
   // 📖 Origin — the owner's set (18 Dec 2026, ~2:55–3:03 AM AEDT).
   // Every game (v2.166.0, the owner, 25 Dec 2026): one for all of them, since the
   // group picture that ends a game is the same everywhere. RRG.allTogether below.
@@ -3529,6 +3530,8 @@ const RRG_STRINGS = {
   "ach.imp_days.howto": { en: "Finish a round with other people on three different days.", ko: "서로 다른 사흘 동안 다른 사람들과 라운드를 끝내세요." },
   "ach.imp_rounds.name": { en: "Endured patiently!", ko: "인내로 지켰다!" },
   "ach.imp_rounds.howto": { en: "Finish 20 rounds of Impostor.", ko: "임포스터 20라운드를 끝내세요." },
+  "ach.imp_topics.name": { en: "Caught every kind!", ko: "각종을 모았다!" },
+  "ach.imp_topics.howto": { en: "Finish a round in every single topic. “All” doesn't count.", ko: "모든 주제에서 한 라운드씩 끝내세요. “전체”는 세지 않아요." },
   "ach.origin_first_light.name": { en: "First light!", ko: "첫 빛!" },
   "ach.origin_first_light.howto": { en: "Reveal your first word in Origin.", ko: "Origin에서 첫 단어를 드러내세요." },
   "ach.origin_words_100.name": { en: "Every word counts!", ko: "모든 단어가 소중하다!" },

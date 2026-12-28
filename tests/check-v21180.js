@@ -181,12 +181,12 @@ check("the study plan's screens say so, and a plan without a whole chapter isn't
 check("a mock test with a miss, or of one chapter only, doesn't earn it", !mock(2).goal_kept && !mock(3, true).goal_kept);
 
 // ── 1d. Impostor: rounds judged by the page's own code (v2.132.0) ──
-const IMP = vm.createContext({}); vm.runInContext((imp.match(/^const IMP_ROUNDS_GOAL.*$/m) || [""])[0] + ["impWinners", "impTallyVotes", "impTookPart", "impRoundFacts", "impRoundEarns", "impStoreMerge", "impStoreEarns"].map(n => fn(imp, n)).join("\n"), IMP);
+const IMP = vm.createContext({ window: {} }); vm.runInContext(read("impostor-bank.js"), IMP); const TOPICS = Array.from(vm.runInContext("window.IMPOSTOR_BANK.categories.map(function(c){ return c.id; })", IMP)); vm.runInContext((imp.match(/^const IMP_ROUNDS_GOAL.*$/m) || [""])[0] + ["impWinners", "impTallyVotes", "impTookPart", "impRoundFacts", "impRoundEarns", "impStoreMerge", "impStoreEarns", "impTopicIds", "impTopicNow", "impTopicOf"].map(n => fn(imp, n)).join("\n"), IMP);
 const SEATS = ["me", "a", "b", "c"], people = { me: {}, a: {}, b: {}, c: { isBot: true } };
 // o: who the impostor was, who voted for whom, who gave no clue, how it ended
 function impRoom(o){
   const clues = {}; SEATS.forEach(p => { if (!(o.silent || []).includes(p)) clues[p] = { text: "x" }; });
-  return { players: o.players || people, imp: { clues, votes: o.votes || {}, result: o.voided ? { voided: "left", impostorId: o.who, word: "Lamb" } : { impostorId: o.who, accusedId: o.caught ? o.who : null, word: "Lamb", caught: !!o.caught, stealSuccess: !!o.stole } } };
+  return { players: o.players || people, imp: { categoryId: o.topic || "people", clues, votes: o.votes || {}, result: o.voided ? { voided: "left", impostorId: o.who, word: "Lamb" } : { impostorId: o.who, accusedId: o.caught ? o.who : null, word: "Lamb", caught: !!o.caught, stealSuccess: !!o.stole } } };
 }
 function impPlay(rounds){   // [round, day] pairs, one person's whole history
   const got = {}; let store = null;
@@ -194,7 +194,7 @@ function impPlay(rounds){   // [round, day] pairs, one person's whole history
     IMP.a = [impRoom(o), store, "R:" + i, day || 1];
     const r = vm.runInContext("(function(){ var f = impRoundFacts(a[0], 'me', ['me','a','b','c']); return { ids: impRoundEarns(f), s: impStoreMerge(a[1], f, a[2], a[3]) }; })()", IMP);
     if (r.s) store = r.s;
-    IMP.s = store; r.ids.concat(vm.runInContext("impStoreEarns(s)", IMP)).forEach(id => { got[id] = 1; });
+    IMP.s = store; r.ids.concat(vm.runInContext("impStoreEarns(s, impTopicIds(window.IMPOSTOR_BANK))", IMP)).forEach(id => { got[id] = 1; });
   });
   return got;
 }
@@ -203,7 +203,8 @@ const good = { who: "a", caught: true, votes: { me: "a", a: "b", b: "a", c: "a" 
 Object.assign(EARN, {
   imp_first: () => impPlay([[poor]]), imp_vote: () => impPlay([[good]]), imp_catch: () => impPlay([[good]]), imp_blameless: () => impPlay([[good]]),
   imp_escape: () => impPlay([[wolf]]), imp_caught: () => impPlay([[caughtWolf]]), imp_steal: () => impPlay([[Object.assign({}, caughtWolf, { stole: true })]]),
-  imp_both: () => impPlay([[wolf], [good]]), imp_days: () => impPlay([[poor, 1], [poor, 5], [poor, 9]]), imp_rounds: () => impPlay(Array.from({ length: 20 }, () => [poor]))
+  imp_both: () => impPlay([[wolf], [good]]), imp_days: () => impPlay([[poor, 1], [poor, 5], [poor, 9]]), imp_rounds: () => impPlay(Array.from({ length: 20 }, () => [poor])),
+  imp_topics: () => impPlay(TOPICS.map(topic => [Object.assign({ topic }, poor)]))
 });
 const only = (g, ...ids) => Object.keys(g).sort().join() === ids.sort().join();
 check("Impostor: a wrong vote with votes against me earns only the first round", only(impPlay([[poor]]), "imp_first"));
@@ -211,7 +212,12 @@ check("Impostor: the word stolen back leaves the others without the win, a right
 check("Impostor: caught without a clue is no achievement (no throwing a round for it)", !impPlay([[Object.assign({}, caughtWolf, { silent: ["me"] })]]).imp_caught);
 check("Impostor: a round that ended early, or one I sat silent through, counts for nothing", only(impPlay([[{ who: "a", voided: true }]])) && only(impPlay([[Object.assign({}, good, { votes: { b: "a" }, silent: ["me"] })]])));
 check("Impostor: two days, or three days with bots alone, are not enough", !impPlay([[poor, 1], [poor, 2], [poor, 2]]).imp_days && !impPlay([1, 2, 3].map(d => [Object.assign({ players: { me: {}, a: { isBot: true }, b: { isBot: true }, c: { isBot: true } } }, poor), d])).imp_days);
+{ // the page hands the record a short copy of the round's facts: whatever the record reads must be in it (the topic was missing, found by playing)
+  const reads = [...new Set((fn(imp, "impStoreMerge").match(/\bf\.(\w+)/g) || []).map(x => x.slice(2)))], given = (imp.match(/d = \{ f: \{([^}]*)\}/) || ["", ""])[1];
+  check("Impostor: the record gets every fact it reads (" + reads.join(", ") + ")", reads.length >= 4 && reads.every(k => new RegExp("\\b" + k + ":").test(given))); }
 check("Impostor: 19 rounds are not 20; two wins on one side are not both", !impPlay(Array.from({ length: 19 }, () => [poor])).imp_rounds && !impPlay([[good], [good]]).imp_both);
+check("Impostor: every topic but one is not every topic, nor is All, a list of one's own, or the last topic in a round that ended early", TOPICS.length > 4 && ["all", "mylist", TOPICS[0]].every(x => !impPlay(TOPICS.slice(0, -1).concat(x).map(topic => [Object.assign({ topic }, poor)])).imp_topics)
+  && !impPlay(TOPICS.slice(0, -1).map(topic => [Object.assign({ topic }, poor)]).concat([[{ topic: TOPICS[TOPICS.length - 1], who: "a", voided: true }]])).imp_topics);
 { // two impostors: found on day 1 by my vote, the other wins or not; I'm the second one; I went out on day 1 with a clue then
   const two = o => ({ players: {}, imp: { clues: {}, votes: o.v2 || {}, past: { 1: { clues: { me: { text: "x" }, a: { text: "y" } }, votes: o.v1 || {} } }, result: Object.assign({ impostorId: "a", impostorIds: ["a", "b"], word: "Lamb" }, o.r) } });
   const F = o => { IMP.t = two(o); return vm.runInContext("impRoundFacts(t, 'me', ['me','a','b','c'])", IMP); };

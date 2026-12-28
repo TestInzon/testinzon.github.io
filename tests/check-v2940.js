@@ -18,7 +18,7 @@ const G = ctx.G, words = G.BANK.categories.flatMap(c => c.words);
 
 // 1. The bank.
 check("every category has a Korean name", G.BANK.categories.every(c => /[가-힣]/.test(c.nameKo || "")));
-check("110 words, each with a Korean word of its own", words.length === 110 && new Set(words.map(w => w.ko)).size === 110 && words.every(w => /[가-힣]/.test(w.ko)));
+check("116 words, each with a Korean word of its own", words.length === 116 && new Set(words.map(w => w.ko)).size === 116 && words.every(w => /[가-힣]/.test(w.ko)));
 check("five tags each, in both languages", words.every(w => w.tags.length === 5 && (w.tagsKo || []).length === 5));
 const badClues = [];
 words.forEach(w => w.clues.forEach(c => {

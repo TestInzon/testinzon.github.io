@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.620.0] — 2026-12-28 AEDT — Impostor: the easiest topics first, 25 places in one topic, and a badge for playing every topic
+
+- **Asked for:** "All 3 yes . maybe the churches can be Places in the Bible instead? suggest names of places", then "All seven" (the owner, 27 Dec 2026).
+- **Order:** people, animals, food and drink and places come first in the lobby, then the owner's own four topics in his order. A new lobby starts with People of the Bible.
+- **Places in the Bible** has 25 places now: the twelve from before, the seven churches of Revelation 2 and 3, and six new ones: Jericho, Red Sea, Mount Sinai, Rome, Patmos, Euphrates. The churches are no topic of their own any more, so there are eight topics and 116 words. Each new word was read in 개역한글 on the Korean Bible Society's site.
+- **The churches' clues** hold on to something to picture (books of magic burned in Ephesus, the hometown of Lydia), and share fewer general ones.
+- **Old rooms:** a room or a record that still holds the churches finds them among the places (`moved` in impostor-bank.js).
+- **New achievement "Caught every kind!"** (각종을 모았다!, after Matthew 13:47): finish a round in every single topic, on as many days as it takes. A topic drawn by Random counts, "All" doesn't. If topics are added later, whoever has it keeps it. Rounds played before today weren't noted by topic.
+- **Fair:** against bots, civilians win 53 to 61 of 100 rounds with the places, 60 to 66 with all words.
+- **Checks:** check-v22350 (list, order, moved topic), check-v21180 (earned with every topic, not with one missing; the record gets every fact it reads), check-v2940. No Firebase change.
+
 ## 🐛 [2.619.0] — 2026-12-28 AEDT — Where is it written? "Next" pressed twice asks for no hint
 
 - "Hint" stands where "Next" stood a moment before, so a double tap opened a hint, and the verse counted as missed.

@@ -22,11 +22,14 @@
 // the game's real validator, so a clue that would be rejected in
 // play can never sit in the bank.
 //
-// The words and topics are the owner's own list, "Impostor words by
-// topic" (25 Dec 2026): 11, 14, 12 and 18, in his order. On 27 Dec 2026
-// ("we need more categories for Impostor") he added five for people who
-// are new to the Bible: people, animals, places, food and drink, and the
-// churches of Revelation 2 and 3. Their Korean was read verse by verse in
+// The order here is the order in the lobby, and the first topic is the one
+// a new lobby starts with: easiest first (the owner's yes, 27 Dec 2026).
+// First come four for people who are new to the Bible, his ask of that day
+// ("we need more categories for Impostor"): people, animals, food and drink,
+// and places, where the seven churches of Revelation 2 and 3 are ("maybe the
+// churches can be Places in the Bible instead?", "All seven"). Then his own
+// list, "Impostor words by topic" (25 Dec 2026): 11, 14, 12 and 18, in his
+// order. The Korean of the four was read verse by verse in
 // 개역한글 on the Korean Bible Society's site. The lampstands
 // were kept out before (his ruling of 18 Dec 2026); he has since put
 // them in himself, so that ruling no longer holds. Word of God
@@ -39,7 +42,9 @@
 // the tabernacle Ex 25 to 40, Lev 24, Num 17 and Heb 9.
 //
 // The topic ids never change ("jerusalem" is Heaven now): rooms and
-// saved settings hold them. `retired` holds the words taken off the
+// saved settings hold them. A topic that joins another goes into `moved`,
+// so a room or a record that holds its id finds the words where they are
+// now ("churches" is in "places"). `retired` holds the words taken off the
 // list. They are never dealt; a room dealt before the change still
 // shows them in both languages and its bots still have something to say.
 //
@@ -53,9 +58,399 @@
 // the bots take it from here. Then put it into LIST in
 // tests/check-v22350.js, and give words that share a generic clue more
 // than one to share: with one clue that fits all, an impostor hides
-// behind it (the churches, 7 words, were hardest to make fair).
+// behind it. Twelve words or more are fairer than seven.
 window.IMPOSTOR_BANK = {
   categories: [
+    {
+      id: "people",
+      name: "People of the Bible", nameKo: "성경 속 인물",
+      words: [
+        { w: "Adam", ko: "아담", at: "Gen 2:20", tier: 1, tags: ["first", "garden", "dust", "man", "names"],
+          tagsKo: ["처음", "동산", "흙", "남자", "이름"],
+          clues: [
+            { t: "long ago", k: "아주 오래전 사람", s: 1 }, { t: "lived in a garden", k: "동산에 살았다", s: 2 }, { t: "the very first man", k: "첫 사람", s: 3 },
+            { t: "made from dust", k: "흙으로 지어졌다", s: 3 }, { t: "named every animal", k: "짐승들의 이름을 지었다", s: 3 }, { t: "hid among the trees", k: "나무 사이에 숨었다", s: 2 }
+          ] },
+        { w: "Noah", ko: "노아", at: "Gen 6:9", tier: 1, tags: ["boat", "flood", "animals", "rain", "rainbow"],
+          tagsKo: ["배", "홍수", "짐승", "비", "무지개"],
+          clues: [
+            { t: "obedient", k: "순종했다", s: 1 }, { t: "saved his whole family", k: "온 가족을 구원했다", s: 2 }, { t: "built a huge boat", k: "큰 방주를 지었다", s: 3 },
+            { t: "animals two by two", k: "암수 둘씩 데려왔다", s: 3 }, { t: "rain for forty days", k: "사십 일 동안 비", s: 3 }, { t: "a rainbow in the clouds", k: "구름 속 무지개", s: 3 }
+          ] },
+        { w: "Abraham", ko: "아브라함", at: "Gen 17:5", tier: 1, tags: ["father", "nations", "stars", "promise", "son"],
+          tagsKo: ["아버지", "민족", "별", "약속", "아들"],
+          clues: [
+            { t: "walked by faith", k: "믿음으로 살았다", s: 1 }, { t: "left his homeland", k: "고향을 떠났다", s: 2 }, { t: "father of many nations", k: "열국의 아비", s: 3 },
+            { t: "as many as the stars", k: "하늘의 별처럼 많은 자손", s: 3 }, { t: "a son at a hundred", k: "백 세에 얻은 아들", s: 3 }, { t: "called god's friend", k: "하나님의 벗이라 불렸다", s: 3 }
+          ] },
+        { w: "Moses", ko: "모세", at: "Ex 3:11", tier: 1, tags: ["law", "sea", "staff", "leader", "mountain"],
+          tagsKo: ["율법", "바다", "지팡이", "인도자", "산"],
+          clues: [
+            { t: "humble", k: "온유했다", s: 1 }, { t: "led the people out", k: "백성을 이끌어 냈다", s: 2 }, { t: "a bush on fire", k: "불붙은 떨기나무", s: 3 },
+            { t: "the sea was divided", k: "바다가 갈라졌다", s: 3 }, { t: "baby in a basket", k: "갈상자 속 아기", s: 3 }, { t: "brought down the law", k: "율법을 받아 내려왔다", s: 3 }
+          ] },
+        { w: "David", ko: "다윗", at: "1 Sam 16:13", tier: 1, tags: ["shepherd", "giant", "king", "harp", "psalms"],
+          tagsKo: ["목자", "거인", "왕", "수금", "시편"],
+          clues: [
+            { t: "brave", k: "용감했다", s: 1 }, { t: "became king", k: "왕이 되었다", s: 2 }, { t: "beat a giant", k: "거인을 이겼다", s: 3 },
+            { t: "five smooth stones", k: "매끄러운 돌 다섯", s: 3 }, { t: "played the harp", k: "수금을 탔다", s: 3 }, { t: "looked after sheep", k: "양을 쳤다", s: 3 }
+          ] },
+        { w: "Eve", ko: "하와", at: "Gen 3:20", tier: 2, tags: ["woman", "mother", "rib", "garden", "fruit"],
+          tagsKo: ["여자", "어머니", "갈빗대", "동산", "실과"], also: ["이브"],
+          clues: [
+            { t: "had a husband", k: "남편이 있었다", s: 1 }, { t: "lived in a garden", k: "동산에 살았다", s: 2 }, { t: "mother of all living", k: "모든 산 자의 어미", s: 3 },
+            { t: "made from a rib", k: "갈빗대로 지어졌다", s: 3 }, { t: "ate the fruit first", k: "실과를 먼저 먹었다", s: 3 }, { t: "listened to a lie", k: "거짓말을 들었다", s: 2 }
+          ] },
+        { w: "Solomon", ko: "솔로몬", at: "1 Kings 3:10", tier: 2, tags: ["wisdom", "king", "temple", "riches", "proverbs"],
+          tagsKo: ["지혜", "왕", "성전", "부귀", "잠언"],
+          clues: [
+            { t: "famous far away", k: "멀리까지 소문났다", s: 1 }, { t: "became king", k: "왕이 되었다", s: 2 }, { t: "asked for wisdom", k: "지혜를 구했다", s: 3 },
+            { t: "built the temple", k: "성전을 지었다", s: 3 }, { t: "three thousand proverbs", k: "잠언 삼천", s: 3 }, { t: "a queen came to visit", k: "여왕이 찾아왔다", s: 3 }
+          ] },
+        { w: "John the Baptist", ko: "세례 요한", at: "Mt 3:1", tier: 2, tags: ["river", "desert", "voice", "prophet", "prepare"],
+          tagsKo: ["강", "들", "소리", "선지자", "준비"],
+          clues: [
+            { t: "god sent him", k: "하나님이 보내셨다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "clothed in camel's hair", k: "약대 털옷을 입었다", s: 3 },
+            { t: "a voice crying out", k: "외치는 자의 소리", s: 3 }, { t: "preparing the way", k: "길을 예비한다", s: 3 }, { t: "stood at the river", k: "강가에 서 있었다", s: 2 }
+          ] },
+        { w: "Paul", ko: "바울", at: "Acts 13:9", tier: 2, tags: ["letters", "journeys", "light", "prison", "gentiles"],
+          tagsKo: ["편지", "여행", "빛", "옥", "이방인"],
+          clues: [
+            { t: "fearless", k: "담대했다", s: 1 }, { t: "travelled far", k: "멀리 다녔다", s: 2 }, { t: "wrote many letters", k: "편지를 많이 썼다", s: 3 },
+            { t: "blinded by a light", k: "빛에 눈이 멀었다", s: 3 }, { t: "made tents", k: "장막을 만들었다", s: 3 }, { t: "sang in prison", k: "옥에서 찬미했다", s: 3 }
+          ] },
+        { w: "Elijah", ko: "엘리야", at: "1 Kings 17:1", tier: 3, tags: ["prophet", "fire", "whirlwind", "drought", "altar"],
+          tagsKo: ["선지자", "불", "회리바람", "가뭄", "단"],
+          clues: [
+            { t: "prayed earnestly", k: "간절히 기도했다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "called down fire", k: "하늘에서 불을 내리게 했다", s: 3 },
+            { t: "taken up in a whirlwind", k: "회리바람으로 올라갔다", s: 3 }, { t: "no rain for years", k: "여러 해 비가 없었다", s: 3 }, { t: "a gentle whisper", k: "세미한 소리", s: 3 }
+          ] },
+        { w: "Jonah", ko: "요나", at: "Jon 1:17", tier: 3, tags: ["fish", "sea", "storm", "prophet", "running"],
+          tagsKo: ["물고기", "바다", "폭풍", "선지자", "도망"],
+          clues: [
+            { t: "angry", k: "성을 냈다", s: 1 }, { t: "went by ship", k: "배를 탔다", s: 2 }, { t: "ran away from god", k: "하나님을 피해 달아났다", s: 3 },
+            { t: "inside a huge fish", k: "큰 물고기 배 속", s: 3 }, { t: "thrown into the sea", k: "바다에 던져졌다", s: 3 }, { t: "three days and nights", k: "삼 일 삼 야", s: 3 }
+          ] },
+        { w: "Judas Iscariot", ko: "가룟 유다", at: "Mt 10:4", tier: 3, tags: ["betrayal", "silver", "kiss", "disciple", "money"],
+          tagsKo: ["배반", "은", "입맞춤", "제자", "돈"],
+          clues: [
+            { t: "followed jesus", k: "예수님을 따랐다", s: 1 }, { t: "one of the twelve", k: "열둘 중 하나", s: 2 }, { t: "thirty pieces of silver", k: "은 삼십", s: 3 },
+            { t: "betrayed with a kiss", k: "입맞춤으로 배반했다", s: 3 }, { t: "kept the money bag", k: "돈궤를 맡았다", s: 3 }, { t: "went out at night", k: "밤에 나갔다", s: 2 }
+          ] }
+      ]
+    },
+    {
+      id: "animals",
+      name: "Animals in the Bible", nameKo: "성경 속 동물",
+      words: [
+        { w: "Lamb", ko: "어린 양", at: "Jn 1:29", tier: 1, tags: ["young", "passover", "gentle", "wool", "spotless"],
+          tagsKo: ["새끼", "유월절", "온순", "털", "흠 없음"],
+          clues: [
+            { t: "gentle", k: "순하다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "eaten at passover", k: "유월절에 먹는다", s: 3 },
+            { t: "one year old", k: "일 년 된 것", s: 3 }, { t: "without any defect", k: "흠이 없는 것", s: 3 }, { t: "its blood on the doorposts", k: "문설주에 바른 피", s: 3 }
+          ] },
+        { w: "Lion", ko: "사자", at: "Rv 5:5", tier: 1, tags: ["strong", "roar", "den", "mane", "wild"],
+          tagsKo: ["힘", "포효", "굴", "갈기", "들짐승"],
+          clues: [
+            { t: "strong", k: "힘이 세다", s: 1 }, { t: "sharp teeth", k: "이빨이 날카롭다", s: 2 }, { t: "roars loudly", k: "크게 울부짖는다", s: 3 },
+            { t: "the mightiest beast", k: "짐승 중에 가장 강하다", s: 3 }, { t: "daniel met some", k: "다니엘이 만났다", s: 3 }, { t: "samson killed one", k: "삼손이 맨손으로 죽였다", s: 3 }
+          ] },
+        { w: "Dove", ko: "비둘기", at: "Mt 3:16", tier: 1, tags: ["bird", "spirit", "leaf", "gentle", "wings"],
+          tagsKo: ["새", "성령", "잎사귀", "온순", "날개"], also: ["pigeon"],
+          clues: [
+            { t: "gentle", k: "순하다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "brought back an olive leaf", k: "감람 잎사귀를 물고 왔다", s: 3 },
+            { t: "like the spirit descending", k: "성령이 이같이 내려오셨다", s: 3 }, { t: "sold in the temple", k: "성전에서 팔았다", s: 3 }, { t: "innocent", k: "순결하다", s: 3 }
+          ] },
+        { w: "Sheep", ko: "양", at: "Jn 10:11", tier: 1, tags: ["flock", "shepherd", "wool", "lost", "pasture"],
+          tagsKo: ["떼", "목자", "털", "잃음", "초장"], also: ["양들", "양떼", "양털", "양우리"],
+          clues: [
+            { t: "eats grass", k: "풀을 먹는다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "follows the shepherd", k: "목자를 따라간다", s: 3 },
+            { t: "one lost of a hundred", k: "백 마리 중 잃은 하나", s: 3 }, { t: "stands on the right", k: "오른편에 선다", s: 3 }, { t: "easily goes astray", k: "쉽게 길을 잃는다", s: 2 }
+          ] },
+        { w: "Pig", ko: "돼지", at: "Mt 7:6", tier: 1, tags: ["mud", "unclean", "herd", "pearls", "pods"],
+          tagsKo: ["진창", "부정", "떼", "진주", "쥐엄 열매"],
+          clues: [
+            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "unclean", k: "부정하다", s: 2 }, { t: "never throw it pearls", k: "진주를 던지지 마라", s: 3 },
+            { t: "rolls in the mud", k: "진창에 뒹군다", s: 3 }, { t: "the younger son fed them", k: "둘째 아들이 쳤다", s: 3 }, { t: "a herd drowned", k: "떼가 물에 빠졌다", s: 3 }
+          ] },
+        { w: "Serpent", ko: "뱀", at: "Gen 3:1", tier: 2, tags: ["crafty", "garden", "belly", "bronze", "venom"],
+          tagsKo: ["간교", "동산", "배", "놋", "독"], also: ["snake"],
+          clues: [
+            { t: "dangerous", k: "위험하다", s: 1 }, { t: "very crafty", k: "매우 간교하다", s: 2 }, { t: "crawls on its belly", k: "배로 다닌다", s: 3 },
+            { t: "spoke in the garden", k: "동산에서 말했다", s: 3 }, { t: "bronze one on a pole", k: "장대에 단 놋", s: 3 }, { t: "its bite is poison", k: "물면 독이 있다", s: 3 }
+          ] },
+        { w: "Wolf", ko: "이리", at: "Mt 7:15", tier: 2, tags: ["fierce", "wild", "disguise", "hunter", "scatters"],
+          tagsKo: ["사나움", "들짐승", "변장", "사냥", "흩음"], also: ["wolves", "늑대"],
+          clues: [
+            { t: "dangerous", k: "위험하다", s: 1 }, { t: "lives in the wild", k: "들에 산다", s: 2 }, { t: "hides in another's clothing", k: "남의 옷을 입고 온다", s: 3 },
+            { t: "like a false prophet", k: "거짓 선지자 같다", s: 3 }, { t: "scatters the flock", k: "무리를 헤친다", s: 3 }, { t: "hired hands flee from it", k: "삯군이 보고 달아난다", s: 3 }
+          ] },
+        { w: "Goat", ko: "염소", at: "Mt 25:33", tier: 2, tags: ["horns", "left", "milk", "desert", "hair"],
+          tagsKo: ["뿔", "왼편", "젖", "무인지경", "털"],
+          clues: [
+            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "has horns", k: "뿔이 있다", s: 2 }, { t: "stands on the left", k: "왼편에 선다", s: 3 },
+            { t: "carried sins into the desert", k: "죄를 지고 무인지경으로 갔다", s: 3 }, { t: "hair woven for tents", k: "털로 장막을 짰다", s: 3 }, { t: "separated from the others", k: "따로 분별한다", s: 2 }
+          ] },
+        { w: "Donkey", ko: "나귀", at: "Mt 21:5", tier: 2, tags: ["riding", "humble", "burden", "talking", "road"],
+          tagsKo: ["타는 것", "겸손", "짐", "말함", "길"],
+          clues: [
+            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "carries a load", k: "짐을 나른다", s: 2 }, { t: "jesus rode on it", k: "예수님이 타셨다", s: 3 },
+            { t: "it once talked back", k: "사람처럼 말한 적 있다", s: 3 }, { t: "saw the angel first", k: "천사를 먼저 보았다", s: 3 }, { t: "cloaks laid over it", k: "겉옷을 위에 얹었다", s: 3 }
+          ] },
+        { w: "Raven", ko: "까마귀", at: "Lk 12:24", tier: 3, tags: ["bird", "black", "prophet", "food", "wings"],
+          tagsKo: ["새", "검정", "선지자", "음식", "날개"],
+          clues: [
+            { t: "god feeds it", k: "하나님이 기르신다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "black", k: "검다", s: 3 },
+            { t: "brought bread and meat", k: "떡과 고기를 가져왔다", s: 3 }, { t: "has no storeroom", k: "골방도 창고도 없다", s: 3 }, { t: "first to leave the boat", k: "방주에서 먼저 나갔다", s: 3 }
+          ] },
+        { w: "Sparrow", ko: "참새", at: "Mt 10:29", tier: 3, tags: ["bird", "small", "cheap", "pennies", "wings"],
+          tagsKo: ["새", "작음", "값쌈", "동전", "날개"],
+          clues: [
+            { t: "very small", k: "아주 작다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "two for a penny", k: "한 앗사리온에 두 마리", s: 3 },
+            { t: "sold very cheaply", k: "아주 싸게 팔린다", s: 3 }, { t: "not one is forgotten", k: "하나도 잊지 않으신다", s: 3 }, { t: "you are worth more", k: "너희가 더 귀하다", s: 3 }
+          ] },
+        { w: "Fox", ko: "여우", at: "Lk 13:32", tier: 3, tags: ["sly", "holes", "tail", "vineyard", "herod"],
+          tagsKo: ["꾀", "굴", "꼬리", "포도원", "헤롯"], also: ["foxes"],
+          clues: [
+            { t: "lives in the wild", k: "들에 산다", s: 1 }, { t: "very sly", k: "꾀가 많다", s: 2 }, { t: "has a hole to sleep", k: "쉴 굴이 있다", s: 3 },
+            { t: "spoils the vineyards", k: "포도원을 허문다", s: 3 }, { t: "jesus called herod this", k: "헤롯을 이렇게 부르셨다", s: 3 }, { t: "torches on their tails", k: "꼬리에 단 횃불", s: 3 }
+          ] }
+      ]
+    },
+    {
+      id: "food",
+      name: "Food and Drink in the Bible", nameKo: "성경 속 음식",
+      words: [
+        { w: "Manna", ko: "만나", at: "Ex 16:31", tier: 1, tags: ["bread", "heaven", "morning", "sweet", "desert"],
+          tagsKo: ["양식", "하늘", "아침", "단맛", "들"],
+          clues: [
+            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "gathered every morning", k: "아침마다 거두었다", s: 3 },
+            { t: "came with the dew", k: "이슬과 함께 왔다", s: 3 }, { t: "forty years of it", k: "사십 년 동안 먹었다", s: 3 }, { t: "thin flakes like frost", k: "서리같이 세미하다", s: 3 }
+          ] },
+        { w: "Bread of Life", ko: "생명의 떡", at: "Jn 6:35", tier: 1, tags: ["jesus", "hunger", "heaven", "forever", "world"],
+          tagsKo: ["예수님", "주림", "하늘", "영생", "세상"],
+          clues: [
+            { t: "the true one", k: "참된 것", s: 1 }, { t: "from heaven", k: "하늘에서 내려왔다", s: 2 }, { t: "jesus himself", k: "예수님 자신", s: 3 },
+            { t: "never go hungry", k: "결코 주리지 않는다", s: 3 }, { t: "for the whole world", k: "온 세상을 위한 것", s: 3 }, { t: "eat it, never die", k: "먹으면 죽지 않는다", s: 3 }
+          ] },
+        { w: "Honey", ko: "꿀", at: "Ex 3:8", tier: 1, tags: ["sweet", "bees", "land", "comb", "golden"],
+          tagsKo: ["단맛", "벌", "땅", "송이", "금빛"], also: ["꿀벌", "벌꿀", "꿀송이"],
+          clues: [
+            { t: "golden", k: "금빛이다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "bees make it", k: "벌이 만든다", s: 3 },
+            { t: "the promised land flows", k: "약속의 땅에 흐른다", s: 3 }, { t: "samson found some", k: "삼손이 찾아냈다", s: 3 }, { t: "sticky", k: "끈적끈적하다", s: 3 }
+          ] },
+        { w: "Grapes", ko: "포도", at: "Num 13:23", tier: 1, tags: ["fruit", "vine", "cluster", "harvest", "press"],
+          tagsKo: ["열매", "가지", "송이", "수확", "틀"], also: ["grapevine"],
+          clues: [
+            { t: "good to eat", k: "먹기 좋다", s: 1 }, { t: "a fruit", k: "열매", s: 2 }, { t: "grow in a cluster", k: "송이로 달린다", s: 3 },
+            { t: "two men carried them", k: "두 사람이 메고 왔다", s: 3 }, { t: "not from thornbushes", k: "가시나무에서는 못 딴다", s: 3 }, { t: "trampled in the press", k: "틀에 넣고 밟는다", s: 3 }
+          ] },
+        { w: "Figs", ko: "무화과", at: "Mt 7:16", tier: 1, tags: ["fruit", "leaves", "tree", "summer", "branch"],
+          tagsKo: ["열매", "잎", "나무", "여름", "가지"],
+          clues: [
+            { t: "soft", k: "말랑하다", s: 1 }, { t: "a fruit", k: "열매", s: 2 }, { t: "leaves sewn for clothes", k: "잎을 엮어 옷을 만들었다", s: 3 },
+            { t: "not from thistles", k: "엉겅퀴에서는 못 딴다", s: 3 }, { t: "its leaves say summer", k: "잎이 나면 여름이 가깝다", s: 3 }, { t: "jesus found only leaves", k: "예수님이 잎사귀만 보셨다", s: 3 }
+          ] },
+        { w: "Living Water", ko: "생수", at: "Jn 4:10", tier: 2, tags: ["thirst", "well", "woman", "spring", "gift"],
+          tagsKo: ["목마름", "우물", "여자", "샘", "선물"],
+          clues: [
+            { t: "god's gift", k: "하나님의 선물", s: 1 }, { t: "something to drink", k: "마시는 것", s: 2 }, { t: "never thirst again", k: "영원히 목마르지 않는다", s: 3 },
+            { t: "a talk at the well", k: "우물가의 대화", s: 3 }, { t: "a samaritan woman asked", k: "사마리아 여자가 구했다", s: 3 }, { t: "a spring inside you", k: "속에서 솟아나는 샘", s: 3 }
+          ] },
+        { w: "Milk", ko: "젖", at: "1 Pt 2:2", tier: 2, tags: ["white", "babies", "pure", "growth", "drink"],
+          tagsKo: ["흰색", "아기", "순전", "자람", "음료"], also: ["우유", "젖먹이", "젖소"],
+          clues: [
+            { t: "something to drink", k: "마시는 것", s: 2 }, { t: "pure", k: "순전하다", s: 1 }, { t: "white", k: "희다", s: 3 },
+            { t: "newborn babies long for it", k: "갓난아이들이 사모한다", s: 3 }, { t: "makes you grow", k: "자라게 한다", s: 3 }, { t: "not solid food", k: "단단한 음식이 아니다", s: 3 }
+          ] },
+        { w: "New Wine", ko: "새 포도주", at: "Mt 9:17", tier: 2, tags: ["skins", "bursting", "cup", "fresh", "feast"],
+          tagsKo: ["부대", "터짐", "잔", "신선함", "잔치"], also: ["포도"],
+          clues: [
+            { t: "fresh", k: "신선하다", s: 1 }, { t: "poured into a cup", k: "잔에 따른다", s: 2 }, { t: "bursts old skins", k: "낡은 부대를 터뜨린다", s: 3 },
+            { t: "kept in fresh skins", k: "갓 만든 부대에 넣는다", s: 3 }, { t: "would run out and spill", k: "쏟아져 버린다", s: 3 }, { t: "good for a feast", k: "잔치에 어울린다", s: 2 }
+          ] },
+        { w: "Locusts", ko: "메뚜기", at: "Mt 3:4", tier: 2, tags: ["insect", "swarm", "plague", "wings", "jumping"],
+          tagsKo: ["곤충", "떼", "재앙", "날개", "뜀"],
+          clues: [
+            { t: "lives in the fields", k: "들에 산다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "an insect", k: "곤충", s: 3 },
+            { t: "jumps high", k: "높이 뛴다", s: 3 }, { t: "one of the plagues", k: "재앙 중 하나", s: 3 }, { t: "the baptizer ate them", k: "세례 주던 이가 먹었다", s: 3 }
+          ] },
+        { w: "Lentil Stew", ko: "팥죽", at: "Gen 25:34", tier: 3, tags: ["red", "birthright", "brothers", "hunger", "bowl"],
+          tagsKo: ["붉은색", "장자", "형제", "배고픔", "그릇"],
+          clues: [
+            { t: "warm", k: "따뜻하다", s: 1 }, { t: "eaten from a bowl", k: "그릇에 담아 먹는다", s: 2 }, { t: "red", k: "붉다", s: 3 },
+            { t: "a birthright was sold", k: "장자의 명분을 팔았다", s: 3 }, { t: "jacob cooked it", k: "야곱이 쑤었다", s: 3 }, { t: "esau was so hungry", k: "배고픈 형이 먹었다", s: 3 }
+          ] },
+        { w: "Quail", ko: "메추라기", at: "Ex 16:13", tier: 3, tags: ["bird", "meat", "evening", "wind", "camp"],
+          tagsKo: ["새", "고기", "저녁", "바람", "진"],
+          clues: [
+            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "meat", k: "고기", s: 2 }, { t: "a small bird", k: "작은 새", s: 3 },
+            { t: "came in the evening", k: "저녁에 왔다", s: 3 }, { t: "covered the camp", k: "진을 덮었다", s: 3 }, { t: "the wind blew them in", k: "바람이 몰아왔다", s: 3 }
+          ] },
+        { w: "Bitter Herbs", ko: "쓴 나물", at: "Ex 12:8", tier: 3, tags: ["passover", "night", "green", "roast", "haste"],
+          tagsKo: ["유월절", "밤", "푸름", "구운 고기", "급함"],
+          clues: [
+            { t: "grows in the ground", k: "땅에서 난다", s: 1 }, { t: "green", k: "푸르다", s: 2 }, { t: "not sweet at all", k: "전혀 달지 않다", s: 2 },
+            { t: "eaten at passover", k: "유월절에 먹는다", s: 3 }, { t: "goes with roasted meat", k: "구운 고기와 함께 먹는다", s: 3 }, { t: "eaten in haste", k: "급히 먹는다", s: 3 }
+          ] }
+      ]
+    },
+    {
+      id: "places",
+      name: "Places in the Bible", nameKo: "성경 속 장소",
+      words: [
+        { w: "Eden", ko: "에덴", at: "Gen 2:8", tier: 1, tags: ["garden", "first", "trees", "rivers", "guarded"],
+          tagsKo: ["동산", "처음", "나무", "강", "지킴"],
+          clues: [
+            { t: "beautiful", k: "아름답다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "where people first lived", k: "사람이 처음 산 곳", s: 3 },
+            { t: "one river became four", k: "강 하나가 넷으로 갈라졌다", s: 3 }, { t: "they were driven out", k: "쫓겨난 곳", s: 3 }, { t: "god walked there", k: "하나님이 거니신 곳", s: 3 }
+          ] },
+        { w: "Egypt", ko: "애굽", at: "Mt 2:14", tier: 1, tags: ["pharaoh", "slavery", "plagues", "foreign", "escape"],
+          tagsKo: ["바로", "종살이", "재앙", "이방", "피난"], also: ["이집트"],
+          clues: [
+            { t: "a powerful nation", k: "강한 나라", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "pharaoh ruled there", k: "바로가 다스렸다", s: 3 },
+            { t: "slaves made bricks", k: "종들이 벽돌을 만들었다", s: 3 }, { t: "ten plagues struck it", k: "열 가지 재앙이 내렸다", s: 3 }, { t: "baby jesus was hidden there", k: "아기 예수님이 피하신 곳", s: 3 }
+          ] },
+        { w: "Jerusalem", ko: "예루살렘", at: "Ps 122:6", tier: 1, tags: ["city", "temple", "peace", "walls", "feasts"],
+          tagsKo: ["성", "성전", "평안", "성벽", "절기"],
+          clues: [
+            { t: "holy", k: "거룩하다", s: 1 }, { t: "people went up for feasts", k: "절기마다 올라갔다", s: 2 }, { t: "pray for its peace", k: "평안을 구하라", s: 3 },
+            { t: "the temple stood there", k: "성전이 있던 곳", s: 3 }, { t: "jesus wept over it", k: "예수님이 보고 우셨다", s: 3 }, { t: "its walls were rebuilt", k: "성벽을 다시 쌓았다", s: 3 }
+          ] },
+        { w: "Bethlehem", ko: "베들레헴", at: "Mt 2:1", tier: 1, tags: ["birth", "star", "manger", "shepherds", "small"],
+          tagsKo: ["나심", "별", "구유", "목자", "작음"],
+          clues: [
+            { t: "a small town", k: "작은 고을", s: 2 }, { t: "in judea", k: "유대 땅", s: 1 }, { t: "jesus was born there", k: "예수님이 나신 곳", s: 3 },
+            { t: "the star stopped above", k: "별이 머물러 섰다", s: 3 }, { t: "a baby in the manger", k: "구유에 누인 아기", s: 3 }, { t: "no room at the inn", k: "사관에 있을 곳이 없었다", s: 3 }
+          ] },
+        { w: "Babylon", ko: "바벨론", at: "Rv 14:8", tier: 1, tags: ["fallen", "captives", "king", "mighty", "foreign"],
+          tagsKo: ["무너짐", "포로", "왕", "큰 성", "이방"], also: ["바빌론"],
+          clues: [
+            { t: "a mighty city", k: "큰 성읍", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "fallen, fallen", k: "무너졌도다", s: 3 },
+            { t: "captives were taken there", k: "포로로 끌려간 곳", s: 3 }, { t: "they wept by its rivers", k: "그 강변에서 울었다", s: 3 }, { t: "come out of her", k: "거기서 나오라", s: 3 }
+          ] },
+        { w: "Nazareth", ko: "나사렛", at: "Mt 2:23", tier: 2, tags: ["town", "home", "carpenter", "childhood", "angel"],
+          tagsKo: ["동네", "집", "목수", "자람", "천사"],
+          clues: [
+            { t: "a town", k: "동네", s: 1 }, { t: "built on a hill", k: "산 위에 세워졌다", s: 2 }, { t: "jesus grew up there", k: "예수님이 자라신 곳", s: 3 },
+            { t: "the carpenter's home town", k: "목수의 고향 동네", s: 3 }, { t: "an angel visited mary", k: "천사가 마리아를 찾아왔다", s: 3 }, { t: "can anything good come", k: "선한 것이 날 수 있느냐", s: 3 }
+          ] },
+        { w: "Jordan River", ko: "요단강", at: "Mt 3:13", tier: 2, tags: ["water", "crossing", "baptism", "washing", "stones"],
+          tagsKo: ["물", "건넘", "세례", "씻음", "돌"],
+          clues: [
+            { t: "it flows", k: "흐른다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "jesus was baptized there", k: "예수님이 세례받으신 곳", s: 3 },
+            { t: "naaman washed seven times", k: "나아만이 일곱 번 씻었다", s: 3 }, { t: "israel walked across dry", k: "마른 땅으로 건넜다", s: 3 }, { t: "twelve stones taken from it", k: "돌 열둘을 가져왔다", s: 3 }
+          ] },
+        { w: "Sea of Galilee", ko: "갈릴리 바다", at: "Jn 6:1", tier: 2, tags: ["water", "fishermen", "storm", "boat", "nets"],
+          tagsKo: ["물", "어부", "풍랑", "배", "그물"],
+          clues: [
+            { t: "wide", k: "넓다", s: 1 }, { t: "boats go across", k: "배로 건넌다", s: 2 }, { t: "fishermen were called there", k: "어부들을 부르신 곳", s: 3 },
+            { t: "jesus walked on it", k: "예수님이 위로 걸으셨다", s: 3 }, { t: "the storm went calm", k: "풍랑이 잔잔해졌다", s: 3 }, { t: "nets full of fish", k: "그물에 고기가 가득했다", s: 3 }
+          ] },
+        { w: "Wilderness", ko: "광야", at: "Mt 4:1", tier: 2, tags: ["dry", "forty", "tempted", "empty", "hungry"],
+          tagsKo: ["메마름", "사십", "시험", "빈 들", "주림"],
+          clues: [
+            { t: "lonely", k: "외롭다", s: 1 }, { t: "dry and empty", k: "메마르고 비었다", s: 2 }, { t: "forty years of wandering", k: "사십 년을 다닌 곳", s: 3 },
+            { t: "jesus was tempted there", k: "예수님이 시험받으신 곳", s: 3 }, { t: "bread rained from heaven", k: "하늘에서 양식이 내렸다", s: 3 }, { t: "a voice called out there", k: "외치는 소리가 난 곳", s: 3 }
+          ] },
+        { w: "Gethsemane", ko: "겟세마네", at: "Mt 26:36", tier: 3, tags: ["prayer", "night", "garden", "arrest", "asleep"],
+          tagsKo: ["기도", "밤", "동산", "잡히심", "졸음"],
+          clues: [
+            { t: "quiet", k: "조용하다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "take this cup away", k: "이 잔을 지나가게 하소서", s: 3 },
+            { t: "the disciples fell asleep", k: "제자들이 잠들었다", s: 3 }, { t: "sweat like blood", k: "땀이 피같이 되었다", s: 3 }, { t: "jesus was arrested there", k: "예수님이 잡히신 곳", s: 3 }
+          ] },
+        { w: "Mount of Olives", ko: "감람산", at: "Mt 24:3", tier: 3, tags: ["hill", "trees", "ascension", "teaching", "view"],
+          tagsKo: ["언덕", "나무", "승천", "가르침", "맞은편"],
+          clues: [
+            { t: "high up", k: "높다", s: 1 }, { t: "facing the temple", k: "성전 맞은편", s: 2 }, { t: "jesus was taken up", k: "예수님이 올려지신 곳", s: 3 },
+            { t: "asked about the end", k: "세상 끝을 물은 곳", s: 3 }, { t: "he spent nights there", k: "밤마다 쉬신 곳", s: 3 }, { t: "beside bethany", k: "베다니 근처", s: 3 }
+          ] },
+        { w: "Nineveh", ko: "니느웨", at: "Jon 1:2", tier: 3, tags: ["city", "repentance", "sackcloth", "warning", "foreign"],
+          tagsKo: ["성읍", "회개", "베옷", "경고", "이방"],
+          clues: [
+            { t: "a mighty city", k: "큰 성읍", s: 1 }, { t: "wicked at first", k: "처음에는 악했다", s: 2 }, { t: "three days to cross", k: "사흘 길이나 되었다", s: 3 },
+            { t: "everyone wore sackcloth", k: "모두 베옷을 입었다", s: 3 }, { t: "forty days left", k: "사십 일이 지나면", s: 3 }, { t: "god spared it", k: "하나님이 아끼셨다", s: 3 }
+          ] },
+        { w: "Jericho", ko: "여리고", at: "Jos 6:20", tier: 1, tags: ["walls", "trumpets", "seven", "spies", "fallen"],
+          tagsKo: ["성벽", "나팔", "일곱", "정탐", "무너짐"],
+          clues: [
+            { t: "a strong city", k: "견고한 성", s: 1 }, { t: "shut up tight", k: "굳게 닫혔다", s: 2 }, { t: "people marched around it", k: "사람들이 둘레를 돌았다", s: 3 },
+            { t: "its walls came down", k: "성벽이 무너졌다", s: 3 }, { t: "seven priests blew horns", k: "일곱 제사장이 나팔을 불었다", s: 3 }, { t: "zacchaeus climbed a tree", k: "삭개오가 나무에 올랐다", s: 3 }
+          ] },
+        { w: "Red Sea", ko: "홍해", at: "Ex 15:4", tier: 1, tags: ["water", "crossing", "chariots", "escape", "staff"],
+          tagsKo: ["물", "건넘", "병거", "피난", "지팡이"],
+          clues: [
+            { t: "deep", k: "깊다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "water stood like walls", k: "물이 벽이 되었다", s: 3 },
+            { t: "moses held out his hand", k: "모세가 손을 내밀었다", s: 3 }, { t: "pharaoh's army drowned", k: "바로의 군대가 잠겼다", s: 3 }, { t: "a strong east wind", k: "큰 동풍이 불었다", s: 3 }
+          ] },
+        { w: "Mount Sinai", ko: "시내산", at: "Ex 19:20", tier: 1, tags: ["mountain", "commandments", "smoke", "moses", "fire"],
+          tagsKo: ["산", "십계명", "연기", "모세", "불"],
+          clues: [
+            { t: "high up", k: "높다", s: 1 }, { t: "moses went up", k: "모세가 올라갔다", s: 2 }, { t: "covered with smoke", k: "연기가 자욱했다", s: 3 },
+            { t: "the ten commandments", k: "십계명을 받은 곳", s: 3 }, { t: "lightning and a loud trumpet", k: "번개와 큰 나팔 소리", s: 3 }, { t: "nobody could touch it", k: "아무도 손댈 수 없었다", s: 3 }
+          ] },
+        { w: "Rome", ko: "로마", at: "Acts 28:16", tier: 1, tags: ["city", "emperor", "prison", "letter", "soldiers"],
+          tagsKo: ["성읍", "가이사", "갇힘", "편지", "군병"],
+          clues: [
+            { t: "far away", k: "멀리 있다", s: 1 }, { t: "got a letter", k: "편지를 받았다", s: 2 }, { t: "the emperor lived there", k: "가이사가 살던 곳", s: 3 },
+            { t: "an apostle in chains", k: "사도가 쇠사슬에 매였다", s: 3 }, { t: "preaching in a rented house", k: "셋집에서 전파했다", s: 3 }, { t: "the ship there was wrecked", k: "가던 배가 깨어졌다", s: 3 }
+          ] },
+        { w: "Patmos", ko: "밧모", at: "Rv 1:9", tier: 2, tags: ["island", "vision", "john", "voice", "writing"],
+          tagsKo: ["섬", "계시", "요한", "음성", "기록"],
+          clues: [
+            { t: "lonely", k: "외롭다", s: 1 }, { t: "boats go there", k: "배로 간다", s: 2 }, { t: "an island", k: "섬이다", s: 3 },
+            { t: "john was there", k: "요한이 있던 곳", s: 3 }, { t: "write what you see", k: "보는 것을 쓰라", s: 3 }, { t: "a voice like a trumpet", k: "나팔 같은 음성", s: 3 }
+          ] },
+        { w: "Euphrates", ko: "유브라데", at: "Rv 9:14", tier: 3, tags: ["river", "water", "angels", "dried", "east"],
+          tagsKo: ["강", "물", "천사", "마름", "동방"],
+          clues: [
+            { t: "it flows", k: "흐른다", s: 1 }, { t: "a great river", k: "큰 강", s: 2 }, { t: "four angels tied up there", k: "네 천사가 결박된 곳", s: 3 },
+            { t: "its water dries up", k: "강물이 마른다", s: 3 }, { t: "a road for eastern kings", k: "동방 왕들의 길", s: 3 }, { t: "the fourth from the garden", k: "동산에서 나온 넷째 강", s: 3 }
+          ] },
+        { w: "Ephesus", ko: "에베소", at: "Rv 2:1", tier: 1, tags: ["love", "work", "endurance", "apostles", "repent"],
+          tagsKo: ["사랑", "수고", "인내", "사도", "회개"],
+          clues: [
+            { t: "far away", k: "멀리 있다", s: 1 }, { t: "in asia", k: "아시아에 있다", s: 2 }, { t: "left its first love", k: "처음 사랑을 버렸다", s: 3 },
+            { t: "worked hard and endured", k: "수고하고 참았다", s: 3 }, { t: "magic books were burned", k: "마술 책을 불살랐다", s: 3 }, { t: "remember where you fell", k: "어디서 떨어졌는지 생각하라", s: 3 }
+          ] },
+        { w: "Philadelphia", ko: "빌라델비아", at: "Rv 3:7", tier: 1, tags: ["door", "key", "strength", "kept", "loved"],
+          tagsKo: ["문", "열쇠", "능력", "지킴", "사랑"],
+          clues: [
+            { t: "a city", k: "성읍", s: 1 }, { t: "no rebuke at all", k: "책망이 없다", s: 2 }, { t: "an open door", k: "열린 문", s: 3 },
+            { t: "only a little strength", k: "적은 능력", s: 3 }, { t: "the one with the key", k: "열쇠를 가지신 이", s: 3 }, { t: "kept his word", k: "말씀을 지켰다", s: 3 }
+          ] },
+        { w: "Laodicea", ko: "라오디게아", at: "Rv 3:14", tier: 1, tags: ["lukewarm", "rich", "blind", "knocking", "gold"],
+          tagsKo: ["미지근함", "부자", "눈멂", "두드림", "금"],
+          clues: [
+            { t: "far away", k: "멀리 있다", s: 1 }, { t: "one of seven", k: "일곱 중 하나", s: 2 }, { t: "neither cold nor hot", k: "차지도 덥지도 않다", s: 3 },
+            { t: "he stands and knocks", k: "서서 두드리신다", s: 3 }, { t: "thought it was rich", k: "부자라고 말했다", s: 3 }, { t: "salve for the eyes", k: "눈에 바를 안약", s: 3 }
+          ] },
+        { w: "Smyrna", ko: "서머나", at: "Rv 2:8", tier: 2, tags: ["poor", "suffering", "ten", "prison", "faithful"],
+          tagsKo: ["궁핍", "고난", "십 일", "옥", "충성"],
+          clues: [
+            { t: "a city", k: "성읍", s: 1 }, { t: "no rebuke at all", k: "책망이 없다", s: 2 }, { t: "poor and yet rich", k: "궁핍하나 부요하다", s: 3 },
+            { t: "ten days of trouble", k: "십 일 동안 환난", s: 3 }, { t: "faithful until death", k: "죽도록 충성하라", s: 3 }, { t: "some put in prison", k: "몇 사람이 옥에 갇힌다", s: 3 }
+          ] },
+        { w: "Sardis", ko: "사데", at: "Rv 3:1", tier: 2, tags: ["dead", "awake", "clothes", "thief", "repent"],
+          tagsKo: ["죽음", "깨어남", "옷", "도적", "회개"],
+          clues: [
+            { t: "far away", k: "멀리 있다", s: 1 }, { t: "told to repent", k: "회개하라 하셨다", s: 2 }, { t: "alive only in name", k: "이름만 살았다", s: 3 },
+            { t: "wake up", k: "깨어나라", s: 3 }, { t: "like a thief", k: "도적같이 이르신다", s: 3 }, { t: "a few unsoiled clothes", k: "옷을 더럽히지 않은 몇 명", s: 3 }
+          ] },
+        { w: "Pergamum", ko: "버가모", at: "Rv 2:12", tier: 3, tags: ["satan", "throne", "antipas", "sword", "name"],
+          tagsKo: ["사단", "위", "안디바", "검", "이름"],
+          clues: [
+            { t: "a city", k: "성읍", s: 1 }, { t: "got a letter", k: "편지를 받았다", s: 2 }, { t: "where satan lives", k: "사단이 거하는 곳", s: 3 },
+            { t: "antipas died there", k: "안디바가 죽임당한 곳", s: 3 }, { t: "followed balaam's teaching", k: "발람의 교훈을 지켰다", s: 3 }, { t: "a sharp two-edged sword", k: "좌우에 날 선 검", s: 3 }
+          ] },
+        { w: "Thyatira", ko: "두아디라", at: "Rv 2:18", tier: 3, tags: ["jezebel", "service", "growing", "eyes", "faith"],
+          tagsKo: ["이세벨", "섬김", "나아짐", "눈", "믿음"],
+          clues: [
+            { t: "a city", k: "성읍", s: 1 }, { t: "in asia", k: "아시아에 있다", s: 2 }, { t: "put up with jezebel", k: "이세벨을 용납했다", s: 3 },
+            { t: "doing more than before", k: "나중 행위가 더 많다", s: 3 }, { t: "eyes like blazing fire", k: "불꽃 같은 눈", s: 3 }, { t: "hometown of lydia", k: "자주 장사 루디아의 고향", s: 3 }
+          ] }
+      ]
+    },
     {
       id: "titles",
       name: "Jesus has been referred to as…", nameKo: "예수님은 여러 이름으로 불려 왔어요…",
@@ -409,372 +804,13 @@ window.IMPOSTOR_BANK = {
             { t: "told to the prophets", k: "선지자들에게 전하셨다", s: 3 }, { t: "loud voices in heaven", k: "하늘에 큰 음성들", s: 3 }, { t: "kingdom of our lord", k: "우리 주의 나라", s: 3 }
           ] }
       ]
-    },
-    {
-      id: "people",
-      name: "People of the Bible", nameKo: "성경 속 인물",
-      words: [
-        { w: "Adam", ko: "아담", at: "Gen 2:20", tier: 1, tags: ["first", "garden", "dust", "man", "names"],
-          tagsKo: ["처음", "동산", "흙", "남자", "이름"],
-          clues: [
-            { t: "long ago", k: "아주 오래전 사람", s: 1 }, { t: "lived in a garden", k: "동산에 살았다", s: 2 }, { t: "the very first man", k: "첫 사람", s: 3 },
-            { t: "made from dust", k: "흙으로 지어졌다", s: 3 }, { t: "named every animal", k: "짐승들의 이름을 지었다", s: 3 }, { t: "hid among the trees", k: "나무 사이에 숨었다", s: 2 }
-          ] },
-        { w: "Noah", ko: "노아", at: "Gen 6:9", tier: 1, tags: ["boat", "flood", "animals", "rain", "rainbow"],
-          tagsKo: ["배", "홍수", "짐승", "비", "무지개"],
-          clues: [
-            { t: "obedient", k: "순종했다", s: 1 }, { t: "saved his whole family", k: "온 가족을 구원했다", s: 2 }, { t: "built a huge boat", k: "큰 방주를 지었다", s: 3 },
-            { t: "animals two by two", k: "암수 둘씩 데려왔다", s: 3 }, { t: "rain for forty days", k: "사십 일 동안 비", s: 3 }, { t: "a rainbow in the clouds", k: "구름 속 무지개", s: 3 }
-          ] },
-        { w: "Abraham", ko: "아브라함", at: "Gen 17:5", tier: 1, tags: ["father", "nations", "stars", "promise", "son"],
-          tagsKo: ["아버지", "민족", "별", "약속", "아들"],
-          clues: [
-            { t: "walked by faith", k: "믿음으로 살았다", s: 1 }, { t: "left his homeland", k: "고향을 떠났다", s: 2 }, { t: "father of many nations", k: "열국의 아비", s: 3 },
-            { t: "as many as the stars", k: "하늘의 별처럼 많은 자손", s: 3 }, { t: "a son at a hundred", k: "백 세에 얻은 아들", s: 3 }, { t: "called god's friend", k: "하나님의 벗이라 불렸다", s: 3 }
-          ] },
-        { w: "Moses", ko: "모세", at: "Ex 3:11", tier: 1, tags: ["law", "sea", "staff", "leader", "mountain"],
-          tagsKo: ["율법", "바다", "지팡이", "인도자", "산"],
-          clues: [
-            { t: "humble", k: "온유했다", s: 1 }, { t: "led the people out", k: "백성을 이끌어 냈다", s: 2 }, { t: "a bush on fire", k: "불붙은 떨기나무", s: 3 },
-            { t: "the sea was divided", k: "바다가 갈라졌다", s: 3 }, { t: "baby in a basket", k: "갈상자 속 아기", s: 3 }, { t: "brought down the law", k: "율법을 받아 내려왔다", s: 3 }
-          ] },
-        { w: "David", ko: "다윗", at: "1 Sam 16:13", tier: 1, tags: ["shepherd", "giant", "king", "harp", "psalms"],
-          tagsKo: ["목자", "거인", "왕", "수금", "시편"],
-          clues: [
-            { t: "brave", k: "용감했다", s: 1 }, { t: "became king", k: "왕이 되었다", s: 2 }, { t: "beat a giant", k: "거인을 이겼다", s: 3 },
-            { t: "five smooth stones", k: "매끄러운 돌 다섯", s: 3 }, { t: "played the harp", k: "수금을 탔다", s: 3 }, { t: "looked after sheep", k: "양을 쳤다", s: 3 }
-          ] },
-        { w: "Eve", ko: "하와", at: "Gen 3:20", tier: 2, tags: ["woman", "mother", "rib", "garden", "fruit"],
-          tagsKo: ["여자", "어머니", "갈빗대", "동산", "실과"], also: ["이브"],
-          clues: [
-            { t: "had a husband", k: "남편이 있었다", s: 1 }, { t: "lived in a garden", k: "동산에 살았다", s: 2 }, { t: "mother of all living", k: "모든 산 자의 어미", s: 3 },
-            { t: "made from a rib", k: "갈빗대로 지어졌다", s: 3 }, { t: "ate the fruit first", k: "실과를 먼저 먹었다", s: 3 }, { t: "listened to a lie", k: "거짓말을 들었다", s: 2 }
-          ] },
-        { w: "Solomon", ko: "솔로몬", at: "1 Kings 3:10", tier: 2, tags: ["wisdom", "king", "temple", "riches", "proverbs"],
-          tagsKo: ["지혜", "왕", "성전", "부귀", "잠언"],
-          clues: [
-            { t: "famous far away", k: "멀리까지 소문났다", s: 1 }, { t: "became king", k: "왕이 되었다", s: 2 }, { t: "asked for wisdom", k: "지혜를 구했다", s: 3 },
-            { t: "built the temple", k: "성전을 지었다", s: 3 }, { t: "three thousand proverbs", k: "잠언 삼천", s: 3 }, { t: "a queen came to visit", k: "여왕이 찾아왔다", s: 3 }
-          ] },
-        { w: "John the Baptist", ko: "세례 요한", at: "Mt 3:1", tier: 2, tags: ["river", "desert", "voice", "prophet", "prepare"],
-          tagsKo: ["강", "들", "소리", "선지자", "준비"],
-          clues: [
-            { t: "god sent him", k: "하나님이 보내셨다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "clothed in camel's hair", k: "약대 털옷을 입었다", s: 3 },
-            { t: "a voice crying out", k: "외치는 자의 소리", s: 3 }, { t: "preparing the way", k: "길을 예비한다", s: 3 }, { t: "stood at the river", k: "강가에 서 있었다", s: 2 }
-          ] },
-        { w: "Paul", ko: "바울", at: "Acts 13:9", tier: 2, tags: ["letters", "journeys", "light", "prison", "gentiles"],
-          tagsKo: ["편지", "여행", "빛", "옥", "이방인"],
-          clues: [
-            { t: "fearless", k: "담대했다", s: 1 }, { t: "travelled far", k: "멀리 다녔다", s: 2 }, { t: "wrote many letters", k: "편지를 많이 썼다", s: 3 },
-            { t: "blinded by a light", k: "빛에 눈이 멀었다", s: 3 }, { t: "made tents", k: "장막을 만들었다", s: 3 }, { t: "sang in prison", k: "옥에서 찬미했다", s: 3 }
-          ] },
-        { w: "Elijah", ko: "엘리야", at: "1 Kings 17:1", tier: 3, tags: ["prophet", "fire", "whirlwind", "drought", "altar"],
-          tagsKo: ["선지자", "불", "회리바람", "가뭄", "단"],
-          clues: [
-            { t: "prayed earnestly", k: "간절히 기도했다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "called down fire", k: "하늘에서 불을 내리게 했다", s: 3 },
-            { t: "taken up in a whirlwind", k: "회리바람으로 올라갔다", s: 3 }, { t: "no rain for years", k: "여러 해 비가 없었다", s: 3 }, { t: "a gentle whisper", k: "세미한 소리", s: 3 }
-          ] },
-        { w: "Jonah", ko: "요나", at: "Jon 1:17", tier: 3, tags: ["fish", "sea", "storm", "prophet", "running"],
-          tagsKo: ["물고기", "바다", "폭풍", "선지자", "도망"],
-          clues: [
-            { t: "angry", k: "성을 냈다", s: 1 }, { t: "went by ship", k: "배를 탔다", s: 2 }, { t: "ran away from god", k: "하나님을 피해 달아났다", s: 3 },
-            { t: "inside a huge fish", k: "큰 물고기 배 속", s: 3 }, { t: "thrown into the sea", k: "바다에 던져졌다", s: 3 }, { t: "three days and nights", k: "삼 일 삼 야", s: 3 }
-          ] },
-        { w: "Judas Iscariot", ko: "가룟 유다", at: "Mt 10:4", tier: 3, tags: ["betrayal", "silver", "kiss", "disciple", "money"],
-          tagsKo: ["배반", "은", "입맞춤", "제자", "돈"],
-          clues: [
-            { t: "followed jesus", k: "예수님을 따랐다", s: 1 }, { t: "one of the twelve", k: "열둘 중 하나", s: 2 }, { t: "thirty pieces of silver", k: "은 삼십", s: 3 },
-            { t: "betrayed with a kiss", k: "입맞춤으로 배반했다", s: 3 }, { t: "kept the money bag", k: "돈궤를 맡았다", s: 3 }, { t: "went out at night", k: "밤에 나갔다", s: 2 }
-          ] }
-      ]
-    },
-    {
-      id: "animals",
-      name: "Animals in the Bible", nameKo: "성경 속 동물",
-      words: [
-        { w: "Lamb", ko: "어린 양", at: "Jn 1:29", tier: 1, tags: ["young", "passover", "gentle", "wool", "spotless"],
-          tagsKo: ["새끼", "유월절", "온순", "털", "흠 없음"],
-          clues: [
-            { t: "gentle", k: "순하다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "eaten at passover", k: "유월절에 먹는다", s: 3 },
-            { t: "one year old", k: "일 년 된 것", s: 3 }, { t: "without any defect", k: "흠이 없는 것", s: 3 }, { t: "its blood on the doorposts", k: "문설주에 바른 피", s: 3 }
-          ] },
-        { w: "Lion", ko: "사자", at: "Rv 5:5", tier: 1, tags: ["strong", "roar", "den", "mane", "wild"],
-          tagsKo: ["힘", "포효", "굴", "갈기", "들짐승"],
-          clues: [
-            { t: "strong", k: "힘이 세다", s: 1 }, { t: "sharp teeth", k: "이빨이 날카롭다", s: 2 }, { t: "roars loudly", k: "크게 울부짖는다", s: 3 },
-            { t: "the mightiest beast", k: "짐승 중에 가장 강하다", s: 3 }, { t: "daniel met some", k: "다니엘이 만났다", s: 3 }, { t: "samson killed one", k: "삼손이 맨손으로 죽였다", s: 3 }
-          ] },
-        { w: "Dove", ko: "비둘기", at: "Mt 3:16", tier: 1, tags: ["bird", "spirit", "leaf", "gentle", "wings"],
-          tagsKo: ["새", "성령", "잎사귀", "온순", "날개"], also: ["pigeon"],
-          clues: [
-            { t: "gentle", k: "순하다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "brought back an olive leaf", k: "감람 잎사귀를 물고 왔다", s: 3 },
-            { t: "like the spirit descending", k: "성령이 이같이 내려오셨다", s: 3 }, { t: "sold in the temple", k: "성전에서 팔았다", s: 3 }, { t: "innocent", k: "순결하다", s: 3 }
-          ] },
-        { w: "Sheep", ko: "양", at: "Jn 10:11", tier: 1, tags: ["flock", "shepherd", "wool", "lost", "pasture"],
-          tagsKo: ["떼", "목자", "털", "잃음", "초장"], also: ["양들", "양떼", "양털", "양우리"],
-          clues: [
-            { t: "eats grass", k: "풀을 먹는다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "follows the shepherd", k: "목자를 따라간다", s: 3 },
-            { t: "one lost of a hundred", k: "백 마리 중 잃은 하나", s: 3 }, { t: "stands on the right", k: "오른편에 선다", s: 3 }, { t: "easily goes astray", k: "쉽게 길을 잃는다", s: 2 }
-          ] },
-        { w: "Pig", ko: "돼지", at: "Mt 7:6", tier: 1, tags: ["mud", "unclean", "herd", "pearls", "pods"],
-          tagsKo: ["진창", "부정", "떼", "진주", "쥐엄 열매"],
-          clues: [
-            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "unclean", k: "부정하다", s: 2 }, { t: "never throw it pearls", k: "진주를 던지지 마라", s: 3 },
-            { t: "rolls in the mud", k: "진창에 뒹군다", s: 3 }, { t: "the younger son fed them", k: "둘째 아들이 쳤다", s: 3 }, { t: "a herd drowned", k: "떼가 물에 빠졌다", s: 3 }
-          ] },
-        { w: "Serpent", ko: "뱀", at: "Gen 3:1", tier: 2, tags: ["crafty", "garden", "belly", "bronze", "venom"],
-          tagsKo: ["간교", "동산", "배", "놋", "독"], also: ["snake"],
-          clues: [
-            { t: "dangerous", k: "위험하다", s: 1 }, { t: "very crafty", k: "매우 간교하다", s: 2 }, { t: "crawls on its belly", k: "배로 다닌다", s: 3 },
-            { t: "spoke in the garden", k: "동산에서 말했다", s: 3 }, { t: "bronze one on a pole", k: "장대에 단 놋", s: 3 }, { t: "its bite is poison", k: "물면 독이 있다", s: 3 }
-          ] },
-        { w: "Wolf", ko: "이리", at: "Mt 7:15", tier: 2, tags: ["fierce", "wild", "disguise", "hunter", "scatters"],
-          tagsKo: ["사나움", "들짐승", "변장", "사냥", "흩음"], also: ["wolves", "늑대"],
-          clues: [
-            { t: "dangerous", k: "위험하다", s: 1 }, { t: "lives in the wild", k: "들에 산다", s: 2 }, { t: "hides in another's clothing", k: "남의 옷을 입고 온다", s: 3 },
-            { t: "like a false prophet", k: "거짓 선지자 같다", s: 3 }, { t: "scatters the flock", k: "무리를 헤친다", s: 3 }, { t: "hired hands flee from it", k: "삯군이 보고 달아난다", s: 3 }
-          ] },
-        { w: "Goat", ko: "염소", at: "Mt 25:33", tier: 2, tags: ["horns", "left", "milk", "desert", "hair"],
-          tagsKo: ["뿔", "왼편", "젖", "무인지경", "털"],
-          clues: [
-            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "has horns", k: "뿔이 있다", s: 2 }, { t: "stands on the left", k: "왼편에 선다", s: 3 },
-            { t: "carried sins into the desert", k: "죄를 지고 무인지경으로 갔다", s: 3 }, { t: "hair woven for tents", k: "털로 장막을 짰다", s: 3 }, { t: "separated from the others", k: "따로 분별한다", s: 2 }
-          ] },
-        { w: "Donkey", ko: "나귀", at: "Mt 21:5", tier: 2, tags: ["riding", "humble", "burden", "talking", "road"],
-          tagsKo: ["타는 것", "겸손", "짐", "말함", "길"],
-          clues: [
-            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "carries a load", k: "짐을 나른다", s: 2 }, { t: "jesus rode on it", k: "예수님이 타셨다", s: 3 },
-            { t: "it once talked back", k: "사람처럼 말한 적 있다", s: 3 }, { t: "saw the angel first", k: "천사를 먼저 보았다", s: 3 }, { t: "cloaks laid over it", k: "겉옷을 위에 얹었다", s: 3 }
-          ] },
-        { w: "Raven", ko: "까마귀", at: "Lk 12:24", tier: 3, tags: ["bird", "black", "prophet", "food", "wings"],
-          tagsKo: ["새", "검정", "선지자", "음식", "날개"],
-          clues: [
-            { t: "god feeds it", k: "하나님이 기르신다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "black", k: "검다", s: 3 },
-            { t: "brought bread and meat", k: "떡과 고기를 가져왔다", s: 3 }, { t: "has no storeroom", k: "골방도 창고도 없다", s: 3 }, { t: "first to leave the boat", k: "방주에서 먼저 나갔다", s: 3 }
-          ] },
-        { w: "Sparrow", ko: "참새", at: "Mt 10:29", tier: 3, tags: ["bird", "small", "cheap", "pennies", "wings"],
-          tagsKo: ["새", "작음", "값쌈", "동전", "날개"],
-          clues: [
-            { t: "very small", k: "아주 작다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "two for a penny", k: "한 앗사리온에 두 마리", s: 3 },
-            { t: "sold very cheaply", k: "아주 싸게 팔린다", s: 3 }, { t: "not one is forgotten", k: "하나도 잊지 않으신다", s: 3 }, { t: "you are worth more", k: "너희가 더 귀하다", s: 3 }
-          ] },
-        { w: "Fox", ko: "여우", at: "Lk 13:32", tier: 3, tags: ["sly", "holes", "tail", "vineyard", "herod"],
-          tagsKo: ["꾀", "굴", "꼬리", "포도원", "헤롯"], also: ["foxes"],
-          clues: [
-            { t: "lives in the wild", k: "들에 산다", s: 1 }, { t: "very sly", k: "꾀가 많다", s: 2 }, { t: "has a hole to sleep", k: "쉴 굴이 있다", s: 3 },
-            { t: "spoils the vineyards", k: "포도원을 허문다", s: 3 }, { t: "jesus called herod this", k: "헤롯을 이렇게 부르셨다", s: 3 }, { t: "torches on their tails", k: "꼬리에 단 횃불", s: 3 }
-          ] }
-      ]
-    },
-    {
-      id: "places",
-      name: "Places in the Bible", nameKo: "성경 속 장소",
-      words: [
-        { w: "Eden", ko: "에덴", at: "Gen 2:8", tier: 1, tags: ["garden", "first", "trees", "rivers", "guarded"],
-          tagsKo: ["동산", "처음", "나무", "강", "지킴"],
-          clues: [
-            { t: "beautiful", k: "아름답다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "where people first lived", k: "사람이 처음 산 곳", s: 3 },
-            { t: "one river became four", k: "강 하나가 넷으로 갈라졌다", s: 3 }, { t: "they were driven out", k: "쫓겨난 곳", s: 3 }, { t: "god walked there", k: "하나님이 거니신 곳", s: 3 }
-          ] },
-        { w: "Egypt", ko: "애굽", at: "Mt 2:14", tier: 1, tags: ["pharaoh", "slavery", "plagues", "foreign", "escape"],
-          tagsKo: ["바로", "종살이", "재앙", "이방", "피난"], also: ["이집트"],
-          clues: [
-            { t: "a powerful nation", k: "강한 나라", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "pharaoh ruled there", k: "바로가 다스렸다", s: 3 },
-            { t: "slaves made bricks", k: "종들이 벽돌을 만들었다", s: 3 }, { t: "ten plagues struck it", k: "열 가지 재앙이 내렸다", s: 3 }, { t: "baby jesus was hidden there", k: "아기 예수님이 피하신 곳", s: 3 }
-          ] },
-        { w: "Jerusalem", ko: "예루살렘", at: "Ps 122:6", tier: 1, tags: ["city", "temple", "peace", "walls", "feasts"],
-          tagsKo: ["성", "성전", "평안", "성벽", "절기"],
-          clues: [
-            { t: "holy", k: "거룩하다", s: 1 }, { t: "people went up for feasts", k: "절기마다 올라갔다", s: 2 }, { t: "pray for its peace", k: "평안을 구하라", s: 3 },
-            { t: "the temple stood there", k: "성전이 있던 곳", s: 3 }, { t: "jesus wept over it", k: "예수님이 보고 우셨다", s: 3 }, { t: "its walls were rebuilt", k: "성벽을 다시 쌓았다", s: 3 }
-          ] },
-        { w: "Bethlehem", ko: "베들레헴", at: "Mt 2:1", tier: 1, tags: ["birth", "star", "manger", "shepherds", "small"],
-          tagsKo: ["나심", "별", "구유", "목자", "작음"],
-          clues: [
-            { t: "a small town", k: "작은 고을", s: 2 }, { t: "in judea", k: "유대 땅", s: 1 }, { t: "jesus was born there", k: "예수님이 나신 곳", s: 3 },
-            { t: "the star stopped above", k: "별이 머물러 섰다", s: 3 }, { t: "a baby in the manger", k: "구유에 누인 아기", s: 3 }, { t: "no room at the inn", k: "사관에 있을 곳이 없었다", s: 3 }
-          ] },
-        { w: "Babylon", ko: "바벨론", at: "Rv 14:8", tier: 1, tags: ["fallen", "captives", "king", "mighty", "foreign"],
-          tagsKo: ["무너짐", "포로", "왕", "큰 성", "이방"], also: ["바빌론"],
-          clues: [
-            { t: "a mighty city", k: "큰 성읍", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "fallen, fallen", k: "무너졌도다", s: 3 },
-            { t: "captives were taken there", k: "포로로 끌려간 곳", s: 3 }, { t: "they wept by its rivers", k: "그 강변에서 울었다", s: 3 }, { t: "come out of her", k: "거기서 나오라", s: 3 }
-          ] },
-        { w: "Nazareth", ko: "나사렛", at: "Mt 2:23", tier: 2, tags: ["town", "home", "carpenter", "childhood", "angel"],
-          tagsKo: ["동네", "집", "목수", "자람", "천사"],
-          clues: [
-            { t: "a town", k: "동네", s: 1 }, { t: "built on a hill", k: "산 위에 세워졌다", s: 2 }, { t: "jesus grew up there", k: "예수님이 자라신 곳", s: 3 },
-            { t: "the carpenter's home town", k: "목수의 고향 동네", s: 3 }, { t: "an angel visited mary", k: "천사가 마리아를 찾아왔다", s: 3 }, { t: "can anything good come", k: "선한 것이 날 수 있느냐", s: 3 }
-          ] },
-        { w: "Jordan River", ko: "요단강", at: "Mt 3:13", tier: 2, tags: ["water", "crossing", "baptism", "washing", "stones"],
-          tagsKo: ["물", "건넘", "세례", "씻음", "돌"],
-          clues: [
-            { t: "it flows", k: "흐른다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "jesus was baptized there", k: "예수님이 세례받으신 곳", s: 3 },
-            { t: "naaman washed seven times", k: "나아만이 일곱 번 씻었다", s: 3 }, { t: "israel walked across dry", k: "마른 땅으로 건넜다", s: 3 }, { t: "twelve stones taken from it", k: "돌 열둘을 가져왔다", s: 3 }
-          ] },
-        { w: "Sea of Galilee", ko: "갈릴리 바다", at: "Jn 6:1", tier: 2, tags: ["water", "fishermen", "storm", "boat", "nets"],
-          tagsKo: ["물", "어부", "풍랑", "배", "그물"],
-          clues: [
-            { t: "wide", k: "넓다", s: 1 }, { t: "boats go across", k: "배로 건넌다", s: 2 }, { t: "fishermen were called there", k: "어부들을 부르신 곳", s: 3 },
-            { t: "jesus walked on it", k: "예수님이 위로 걸으셨다", s: 3 }, { t: "the storm went calm", k: "풍랑이 잔잔해졌다", s: 3 }, { t: "nets full of fish", k: "그물에 고기가 가득했다", s: 3 }
-          ] },
-        { w: "Wilderness", ko: "광야", at: "Mt 4:1", tier: 2, tags: ["dry", "forty", "tempted", "empty", "hungry"],
-          tagsKo: ["메마름", "사십", "시험", "빈 들", "주림"],
-          clues: [
-            { t: "lonely", k: "외롭다", s: 1 }, { t: "dry and empty", k: "메마르고 비었다", s: 2 }, { t: "forty years of wandering", k: "사십 년을 다닌 곳", s: 3 },
-            { t: "jesus was tempted there", k: "예수님이 시험받으신 곳", s: 3 }, { t: "bread rained from heaven", k: "하늘에서 양식이 내렸다", s: 3 }, { t: "a voice called out there", k: "외치는 소리가 난 곳", s: 3 }
-          ] },
-        { w: "Gethsemane", ko: "겟세마네", at: "Mt 26:36", tier: 3, tags: ["prayer", "night", "garden", "arrest", "asleep"],
-          tagsKo: ["기도", "밤", "동산", "잡히심", "졸음"],
-          clues: [
-            { t: "quiet", k: "조용하다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "take this cup away", k: "이 잔을 지나가게 하소서", s: 3 },
-            { t: "the disciples fell asleep", k: "제자들이 잠들었다", s: 3 }, { t: "sweat like blood", k: "땀이 피같이 되었다", s: 3 }, { t: "jesus was arrested there", k: "예수님이 잡히신 곳", s: 3 }
-          ] },
-        { w: "Mount of Olives", ko: "감람산", at: "Mt 24:3", tier: 3, tags: ["hill", "trees", "ascension", "teaching", "view"],
-          tagsKo: ["언덕", "나무", "승천", "가르침", "맞은편"],
-          clues: [
-            { t: "high up", k: "높다", s: 1 }, { t: "facing the temple", k: "성전 맞은편", s: 2 }, { t: "jesus was taken up", k: "예수님이 올려지신 곳", s: 3 },
-            { t: "asked about the end", k: "세상 끝을 물은 곳", s: 3 }, { t: "he spent nights there", k: "밤마다 쉬신 곳", s: 3 }, { t: "beside bethany", k: "베다니 근처", s: 3 }
-          ] },
-        { w: "Nineveh", ko: "니느웨", at: "Jon 1:2", tier: 3, tags: ["city", "repentance", "sackcloth", "warning", "foreign"],
-          tagsKo: ["성읍", "회개", "베옷", "경고", "이방"],
-          clues: [
-            { t: "a mighty city", k: "큰 성읍", s: 1 }, { t: "wicked at first", k: "처음에는 악했다", s: 2 }, { t: "three days to cross", k: "사흘 길이나 되었다", s: 3 },
-            { t: "everyone wore sackcloth", k: "모두 베옷을 입었다", s: 3 }, { t: "forty days left", k: "사십 일이 지나면", s: 3 }, { t: "god spared it", k: "하나님이 아끼셨다", s: 3 }
-          ] }
-      ]
-    },
-    {
-      id: "food",
-      name: "Food and Drink in the Bible", nameKo: "성경 속 음식",
-      words: [
-        { w: "Manna", ko: "만나", at: "Ex 16:31", tier: 1, tags: ["bread", "heaven", "morning", "sweet", "desert"],
-          tagsKo: ["양식", "하늘", "아침", "단맛", "들"],
-          clues: [
-            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "gathered every morning", k: "아침마다 거두었다", s: 3 },
-            { t: "came with the dew", k: "이슬과 함께 왔다", s: 3 }, { t: "forty years of it", k: "사십 년 동안 먹었다", s: 3 }, { t: "thin flakes like frost", k: "서리같이 세미하다", s: 3 }
-          ] },
-        { w: "Bread of Life", ko: "생명의 떡", at: "Jn 6:35", tier: 1, tags: ["jesus", "hunger", "heaven", "forever", "world"],
-          tagsKo: ["예수님", "주림", "하늘", "영생", "세상"],
-          clues: [
-            { t: "the true one", k: "참된 것", s: 1 }, { t: "from heaven", k: "하늘에서 내려왔다", s: 2 }, { t: "jesus himself", k: "예수님 자신", s: 3 },
-            { t: "never go hungry", k: "결코 주리지 않는다", s: 3 }, { t: "for the whole world", k: "온 세상을 위한 것", s: 3 }, { t: "eat it, never die", k: "먹으면 죽지 않는다", s: 3 }
-          ] },
-        { w: "Honey", ko: "꿀", at: "Ex 3:8", tier: 1, tags: ["sweet", "bees", "land", "comb", "golden"],
-          tagsKo: ["단맛", "벌", "땅", "송이", "금빛"], also: ["꿀벌", "벌꿀", "꿀송이"],
-          clues: [
-            { t: "golden", k: "금빛이다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "bees make it", k: "벌이 만든다", s: 3 },
-            { t: "the promised land flows", k: "약속의 땅에 흐른다", s: 3 }, { t: "samson found some", k: "삼손이 찾아냈다", s: 3 }, { t: "sticky", k: "끈적끈적하다", s: 3 }
-          ] },
-        { w: "Grapes", ko: "포도", at: "Num 13:23", tier: 1, tags: ["fruit", "vine", "cluster", "harvest", "press"],
-          tagsKo: ["열매", "가지", "송이", "수확", "틀"], also: ["grapevine"],
-          clues: [
-            { t: "good to eat", k: "먹기 좋다", s: 1 }, { t: "a fruit", k: "열매", s: 2 }, { t: "grow in a cluster", k: "송이로 달린다", s: 3 },
-            { t: "two men carried them", k: "두 사람이 메고 왔다", s: 3 }, { t: "not from thornbushes", k: "가시나무에서는 못 딴다", s: 3 }, { t: "trampled in the press", k: "틀에 넣고 밟는다", s: 3 }
-          ] },
-        { w: "Figs", ko: "무화과", at: "Mt 7:16", tier: 1, tags: ["fruit", "leaves", "tree", "summer", "branch"],
-          tagsKo: ["열매", "잎", "나무", "여름", "가지"],
-          clues: [
-            { t: "soft", k: "말랑하다", s: 1 }, { t: "a fruit", k: "열매", s: 2 }, { t: "leaves sewn for clothes", k: "잎을 엮어 옷을 만들었다", s: 3 },
-            { t: "not from thistles", k: "엉겅퀴에서는 못 딴다", s: 3 }, { t: "its leaves say summer", k: "잎이 나면 여름이 가깝다", s: 3 }, { t: "jesus found only leaves", k: "예수님이 잎사귀만 보셨다", s: 3 }
-          ] },
-        { w: "Living Water", ko: "생수", at: "Jn 4:10", tier: 2, tags: ["thirst", "well", "woman", "spring", "gift"],
-          tagsKo: ["목마름", "우물", "여자", "샘", "선물"],
-          clues: [
-            { t: "god's gift", k: "하나님의 선물", s: 1 }, { t: "something to drink", k: "마시는 것", s: 2 }, { t: "never thirst again", k: "영원히 목마르지 않는다", s: 3 },
-            { t: "a talk at the well", k: "우물가의 대화", s: 3 }, { t: "a samaritan woman asked", k: "사마리아 여자가 구했다", s: 3 }, { t: "a spring inside you", k: "속에서 솟아나는 샘", s: 3 }
-          ] },
-        { w: "Milk", ko: "젖", at: "1 Pt 2:2", tier: 2, tags: ["white", "babies", "pure", "growth", "drink"],
-          tagsKo: ["흰색", "아기", "순전", "자람", "음료"], also: ["우유", "젖먹이", "젖소"],
-          clues: [
-            { t: "something to drink", k: "마시는 것", s: 2 }, { t: "pure", k: "순전하다", s: 1 }, { t: "white", k: "희다", s: 3 },
-            { t: "newborn babies long for it", k: "갓난아이들이 사모한다", s: 3 }, { t: "makes you grow", k: "자라게 한다", s: 3 }, { t: "not solid food", k: "단단한 음식이 아니다", s: 3 }
-          ] },
-        { w: "New Wine", ko: "새 포도주", at: "Mt 9:17", tier: 2, tags: ["skins", "bursting", "cup", "fresh", "feast"],
-          tagsKo: ["부대", "터짐", "잔", "신선함", "잔치"], also: ["포도"],
-          clues: [
-            { t: "fresh", k: "신선하다", s: 1 }, { t: "poured into a cup", k: "잔에 따른다", s: 2 }, { t: "bursts old skins", k: "낡은 부대를 터뜨린다", s: 3 },
-            { t: "kept in fresh skins", k: "갓 만든 부대에 넣는다", s: 3 }, { t: "would run out and spill", k: "쏟아져 버린다", s: 3 }, { t: "good for a feast", k: "잔치에 어울린다", s: 2 }
-          ] },
-        { w: "Locusts", ko: "메뚜기", at: "Mt 3:4", tier: 2, tags: ["insect", "swarm", "plague", "wings", "jumping"],
-          tagsKo: ["곤충", "떼", "재앙", "날개", "뜀"],
-          clues: [
-            { t: "lives in the fields", k: "들에 산다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "an insect", k: "곤충", s: 3 },
-            { t: "jumps high", k: "높이 뛴다", s: 3 }, { t: "one of the plagues", k: "재앙 중 하나", s: 3 }, { t: "the baptizer ate them", k: "세례 주던 이가 먹었다", s: 3 }
-          ] },
-        { w: "Lentil Stew", ko: "팥죽", at: "Gen 25:34", tier: 3, tags: ["red", "birthright", "brothers", "hunger", "bowl"],
-          tagsKo: ["붉은색", "장자", "형제", "배고픔", "그릇"],
-          clues: [
-            { t: "warm", k: "따뜻하다", s: 1 }, { t: "eaten from a bowl", k: "그릇에 담아 먹는다", s: 2 }, { t: "red", k: "붉다", s: 3 },
-            { t: "a birthright was sold", k: "장자의 명분을 팔았다", s: 3 }, { t: "jacob cooked it", k: "야곱이 쑤었다", s: 3 }, { t: "esau was so hungry", k: "배고픈 형이 먹었다", s: 3 }
-          ] },
-        { w: "Quail", ko: "메추라기", at: "Ex 16:13", tier: 3, tags: ["bird", "meat", "evening", "wind", "camp"],
-          tagsKo: ["새", "고기", "저녁", "바람", "진"],
-          clues: [
-            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "meat", k: "고기", s: 2 }, { t: "a small bird", k: "작은 새", s: 3 },
-            { t: "came in the evening", k: "저녁에 왔다", s: 3 }, { t: "covered the camp", k: "진을 덮었다", s: 3 }, { t: "the wind blew them in", k: "바람이 몰아왔다", s: 3 }
-          ] },
-        { w: "Bitter Herbs", ko: "쓴 나물", at: "Ex 12:8", tier: 3, tags: ["passover", "night", "green", "roast", "haste"],
-          tagsKo: ["유월절", "밤", "푸름", "구운 고기", "급함"],
-          clues: [
-            { t: "grows in the ground", k: "땅에서 난다", s: 1 }, { t: "green", k: "푸르다", s: 2 }, { t: "not sweet at all", k: "전혀 달지 않다", s: 2 },
-            { t: "eaten at passover", k: "유월절에 먹는다", s: 3 }, { t: "goes with roasted meat", k: "구운 고기와 함께 먹는다", s: 3 }, { t: "eaten in haste", k: "급히 먹는다", s: 3 }
-          ] }
-      ]
-    },
-    {
-      id: "churches",
-      name: "Churches in Rv 2–3", nameKo: "요한계시록 2–3장의 교회들",
-      words: [
-        { w: "Ephesus", ko: "에베소", at: "Rv 2:1", tier: 1, tags: ["love", "work", "endurance", "apostles", "repent"],
-          tagsKo: ["사랑", "수고", "인내", "사도", "회개"],
-          clues: [
-            { t: "in asia", k: "아시아에 있다", s: 1 }, { t: "told to repent", k: "회개하라 하셨다", s: 2 }, { t: "left its first love", k: "처음 사랑을 버렸다", s: 3 },
-            { t: "worked hard and endured", k: "수고하고 참았다", s: 3 }, { t: "tested false apostles", k: "거짓 사도를 시험했다", s: 3 }, { t: "remember where you fell", k: "어디서 떨어졌는지 생각하라", s: 3 }
-          ] },
-        { w: "Philadelphia", ko: "빌라델비아", at: "Rv 3:7", tier: 1, tags: ["door", "key", "strength", "kept", "loved"],
-          tagsKo: ["문", "열쇠", "능력", "지킴", "사랑"],
-          clues: [
-            { t: "got a letter", k: "편지를 받았다", s: 1 }, { t: "no rebuke at all", k: "책망이 없다", s: 2 }, { t: "an open door", k: "열린 문", s: 3 },
-            { t: "only a little strength", k: "적은 능력", s: 3 }, { t: "the one with the key", k: "열쇠를 가지신 이", s: 3 }, { t: "kept his word", k: "말씀을 지켰다", s: 3 }
-          ] },
-        { w: "Laodicea", ko: "라오디게아", at: "Rv 3:14", tier: 1, tags: ["lukewarm", "rich", "blind", "knocking", "gold"],
-          tagsKo: ["미지근함", "부자", "눈멂", "두드림", "금"],
-          clues: [
-            { t: "one of seven", k: "일곱 중 하나", s: 1 }, { t: "told to be earnest", k: "열심을 내라 하셨다", s: 2 }, { t: "neither cold nor hot", k: "차지도 덥지도 않다", s: 3 },
-            { t: "he stands and knocks", k: "서서 두드리신다", s: 3 }, { t: "thought it was rich", k: "부자라고 말했다", s: 3 }, { t: "salve for the eyes", k: "눈에 바를 안약", s: 3 }
-          ] },
-        { w: "Smyrna", ko: "서머나", at: "Rv 2:8", tier: 2, tags: ["poor", "suffering", "ten", "prison", "faithful"],
-          tagsKo: ["궁핍", "고난", "십 일", "옥", "충성"],
-          clues: [
-            { t: "in asia", k: "아시아에 있다", s: 1 }, { t: "no rebuke at all", k: "책망이 없다", s: 2 }, { t: "poor and yet rich", k: "궁핍하나 부요하다", s: 3 },
-            { t: "ten days of trouble", k: "십 일 동안 환난", s: 3 }, { t: "faithful until death", k: "죽도록 충성하라", s: 3 }, { t: "some put in prison", k: "몇 사람이 옥에 갇힌다", s: 3 }
-          ] },
-        { w: "Sardis", ko: "사데", at: "Rv 3:1", tier: 2, tags: ["dead", "awake", "clothes", "thief", "repent"],
-          tagsKo: ["죽음", "깨어남", "옷", "도적", "회개"],
-          clues: [
-            { t: "got a letter", k: "편지를 받았다", s: 1 }, { t: "told to repent", k: "회개하라 하셨다", s: 2 }, { t: "alive only in name", k: "이름만 살았다", s: 3 },
-            { t: "wake up", k: "깨어나라", s: 3 }, { t: "like a thief", k: "도적같이 이르신다", s: 3 }, { t: "a few unsoiled clothes", k: "옷을 더럽히지 않은 몇 명", s: 3 }
-          ] },
-        { w: "Pergamum", ko: "버가모", at: "Rv 2:12", tier: 3, tags: ["satan", "throne", "antipas", "sword", "name"],
-          tagsKo: ["사단", "위", "안디바", "검", "이름"],
-          clues: [
-            { t: "one of seven", k: "일곱 중 하나", s: 1 }, { t: "held on to his name", k: "이름을 굳게 잡았다", s: 2 }, { t: "where satan lives", k: "사단이 거하는 곳", s: 3 },
-            { t: "antipas died there", k: "안디바가 죽임당한 곳", s: 3 }, { t: "followed balaam's teaching", k: "발람의 교훈을 지켰다", s: 3 }, { t: "a sharp two-edged sword", k: "좌우에 날 선 검", s: 3 }
-          ] },
-        { w: "Thyatira", ko: "두아디라", at: "Rv 2:18", tier: 3, tags: ["jezebel", "service", "growing", "eyes", "faith"],
-          tagsKo: ["이세벨", "섬김", "나아짐", "눈", "믿음"],
-          clues: [
-            { t: "in asia", k: "아시아에 있다", s: 1 }, { t: "hold on until he comes", k: "올 때까지 굳게 잡으라", s: 2 }, { t: "put up with jezebel", k: "이세벨을 용납했다", s: 3 },
-            { t: "doing more than before", k: "나중 행위가 더 많다", s: 3 }, { t: "eyes like blazing fire", k: "불꽃 같은 눈", s: 3 }, { t: "a seller of purple", k: "자주 장사의 고향", s: 3 }
-          ] }
-      ]
     }
   ],
   // Two more choices beside the topics (the owner, 26 Dec 2026): Random draws one of
   // them when a round is dealt, All deals from every word above. Their words are
   // found by impCategoryById (impostor.html), so a new topic joins by itself.
   mix: [{ id: "random", name: "Random", nameKo: "무작위" }, { id: "all", name: "All", nameKo: "전체" }],
+  moved: { churches: "places" },
   retired: [
     { w: "Mercy Seat", ko: "속죄소", tier: 2, tags: ["gold", "lid", "atonement", "cherubim", "blood"], tagsKo: ["금", "덮개", "속죄", "그룹", "피"] },
     { w: "Holy of Holies", ko: "지성소", tier: 2, tags: ["room", "innermost", "priest", "once", "sacred"], tagsKo: ["방", "가장 안쪽", "제사장", "한 번", "거룩"] },
