@@ -51,7 +51,7 @@ const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 6
 const ps = [await person(0)], code = await ps[0].evaluate(() => impState.code); for (let i = 1; i < 4; i++) ps.push(await person(i, code));
 await ps[0].evaluate(async n => { for (let i = 0; i < n; i++){ impAddBot(["easy", "medium", "hard"][i % 3]); await new Promise(r => setTimeout(r, 900)); } }, +BOTS); await sleep(700);
 const size = 4 + +BOTS, seated = await ps[1].evaluate(() => Object.keys(impState.room.players).length); check("everybody is in one room", seated === size, [seated, size]); tell(code, size, "seats");
-for (let g = 1; g <= +ROUNDS; g++){
+for (let g = 1; g <= +ROUNDS || +ROUNDS > 1 && g <= +ROUNDS + 5 && (!guesses || !notes); g++){      // who goes out, and whether they guess, is left to chance: a few rounds more until both were seen
   const t = Date.now(), live = ps.filter(p => !p.isClosed()); let host = null; for (const p of live) if (await p.evaluate(() => impIsHost())) host = p; if (!host){ check("somebody is host", false); break; }
   for (const p of live) await p.evaluate(() => { window.__sent = []; });
   await host.evaluate(() => { impState.room.status === "lobby" ? impDealRound() : impPlayAgain(); }); if (!await until(host, r => impState.room.round === r && impState.room.status === "playing" && impState.room.imp && impState.room.imp.phase !== "results", 20000, g)){ check("round " + g + " begins", false, host.errs); break; }

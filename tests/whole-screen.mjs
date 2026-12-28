@@ -142,7 +142,10 @@ if (!only || only === "pages"){
           return { menu, at: L.map(q => [q.left, q.width].map(Math.round)).join(), W, l: Math.min(...L.map(q => q.left)), r: Math.max(...L.map(q => q.right)), sr, out, hit, slim: Math.min(...L.map(q => q.width)), wide: Math.max(...L.map(q => q.width)), n: L.length, cols: new Set(L.map(q => Math.round(q.left))).size, over: document.documentElement.scrollWidth - W }; });
         shut = shut || {}; if (menu === "closed") shut[w] = r.at; else check(at + ": the menu lies over the page and nothing moves for it", r.menu && shut[w] === r.at, [r.menu, r.at, shut[w]]);
         check(at + ": it reaches from edge to edge", r.n > 0 && r.l - r.sr <= 30 && r.W - r.r <= 34 && r.l >= r.sr + 8, r); check(at + ": nothing pushes the page wider or runs off it", r.over <= 0 && !r.out.length, [r.over, r.out.slice(0, 4)]); check(at + ": no panel lies on another", !r.hit, r); check(at + ": every panel has room for its words", r.slim >= Math.min(280, w - 40), r);
-        if (r.n > 2 && w >= 1200) check(at + ": side by side, not one long strip", r.cols >= 2, r); }
+        // Your verses lies in rows since 28 Dec 2026: there the first card itself holds two halves, what to do now and what comes next
+        const halves = g === "review" && w >= 1200 ? await p.evaluate(() => { const q = s => { const e = [...document.querySelectorAll(s)].find(x => x.checkVisibility()); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); }; return [q(".td-a"), q(".td-b")]; }) : null;
+        if (halves) check(at + ": today and what comes next stand side by side", halves[0] && halves[1] && halves[1][0] >= halves[0][1] - 1 && halves[1][2] < halves[0][3] && halves[1][1] - halves[1][0] >= 300, halves);
+        else if (r.n > 2 && w >= 1200) check(at + ": side by side, not one long strip", r.cols >= 2, r); }
       await p.close(); } })); await b.close();
 }
 bad.forEach(x => console.log("  ✗ " + x)); console.log("whole-screen: " + pass + " passed" + (bad.length ? ", " + bad.length + " failed, FAILED" : ", the window is used and the garage is always in sight"));

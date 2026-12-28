@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.674.0] — 2026-12-28 AEDT — The words in Home's Study cards stand in the middle of their card
+
+- **Asked by:** the owner's list before Live: every check has to be green. The full run on main found this one.
+- **Home, Study:** beside the picture, a card's name, words and button stood up to 20 pixels too low since the line "Up to 10 people" came in. They now
+  stand together in the middle, on every width (home.css).
+- **Checks brought up to date:** whole-screen.mjs knows that Your verses lies in rows now, and looks at the two halves of its first card instead;
+  comings.mjs knows that Impostor keeps its place as a still picture when the film gives up (v2.659.0), and looks for that picture.
+- **Checks that slipped, now steady:** people.mjs plays a few rounds more when, by chance, nobody has gone out and guessed yet;
+  home-room.mjs and comings.mjs wait longer for a slow computer, and still ask for the same things.
+- **Status:** On Test.
+
 ## 🐛 [2.673.0] — 2026-12-29 AEDT — Back is the page you pressed on, and small messages leave Start match in sight
 
 - **Found in** the stress test of everything new (rooms of twelve in five teams, and the site as one app).

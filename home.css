@@ -58,8 +58,8 @@ body.home .panel:last-child{ margin-bottom:0; }
 .home-keys:not(.undoing){ display:none; }
 /* Study: one card lies along the shelf, its picture as wide as a game below it, its words together in the middle; two cards share the shelf in halves */
 @container (min-width:820px){
-  .home:not(.home-page) #studyPanel .game-tile{ grid-template-rows:1fr auto 1fr; row-gap:4px; min-height:0; padding-bottom:12px; } .home:not(.home-page) #studyPanel .tile-title{ align-self:end; margin:0; } .home:not(.home-page) #studyPanel .tile-sub{ max-width:52ch; } .home:not(.home-page) #studyPanel .tile-cta{ align-self:start; margin:0; padding-top:12px; }
-  body.grand.home:not(.home-page) #studyPanel .game-tile:not(.no-cover) .tile-visual{ align-self:center; }
+  .home:not(.home-page) #studyPanel .game-tile{ grid-template-rows:1fr auto auto auto 1fr; row-gap:4px; min-height:0; padding-bottom:12px; } .home:not(.home-page) #studyPanel .tile-title{ grid-row:2; margin:0; } .home:not(.home-page) #studyPanel .tile-sub{ grid-row:3; max-width:52ch; } .home:not(.home-page) #studyPanel .tile-cta{ grid-row:4; margin:0; padding-top:12px; }
+  body.grand.home:not(.home-page) #studyPanel .game-tile:not(.no-cover) .tile-visual{ grid-row:1 / 6; align-self:center; }
   .home:not(.home-page) #studyPanel .game-tile:only-child{ grid-template-columns:minmax(0, calc((100% - 20px) / 3)) 1fr; column-gap:28px; }
 }
 @container (min-width:880px){
