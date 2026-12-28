@@ -43,7 +43,7 @@
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_let", "tp_open", "tp_vl_back", "tp_photo_with", "tp_sq_at", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_sq_how", "tp_ws_seen", "tp_near_hints", "tp_home_bare", "tp_stickers|*"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_sq_how", "tp_ws_seen", "tp_near_hints", "tp_fish_easy", "tp_home_bare", "tp_stickers|*"]
   };
   // A choice made here that the account has not confirmed yet (OWED below) is theirs too.
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.

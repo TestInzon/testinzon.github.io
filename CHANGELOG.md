@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.720.0] — 2026-12-29 AEDT — Fish for verses, and rental boats, in the village
+
+- **Asked by:** the owner, Dec 28: "Maybe allow them to fish as well ... a little mini game where they have to tug a fish, then they have to recite a random verse in Revelation, and that verse will be in 20% hidden, stamp the word style", "How about six?", "you can catch 10 a day", "rental boats ... going around the sea and then fishing together", "one of the shells can go to the driver", "they'll have to fish on just the other side of the boat. Sometimes", "let's make sure that models don't clip other models".
+- **Fishing:** at the water's edge the blue button says "Fish here". Cast, wait for the float to go under, press, hold to reel in and let go while the fish pulls. "Easy reel" does the holding. Whatever comes out is held up and measured; complete its verse, a fifth of it hidden, and it's yours. A miss costs nothing.
+- **Shells:** six for a fish, ten fish a day, also counted together on a second page or device, and for a guest who makes an account. On a boat somebody steers, five go to whoever caught it and one to whoever steers.
+- **Fourteen sorts of fish**, drawn for this site, each in its own water: river, sea, lake, desert spring. Three bite only at night (from every full hour to half past). The village has the river's four.
+- **Boats:** a sailboat for three and a boat for six. One steers, the wheel can be handed on, everybody can fish and get out where there is land. The small round picture at the top right shows only the one who steers where the fish are. Left empty for a minute with nobody near, a boat goes back. The sailboat's mast doesn't fit under the bridge, the boat for six does.
+- **Now and then:** the fish are only on the other side of the boat (John 21:6): somebody calls from the shore, "Other side" steps across, and they bite at once. Whoever fishes long in one spot sees something huge and gentle pass far out, where there is water enough for it; the fish have gone elsewhere for a while.
+- **One verse part for the whole world** (verse-quest.js): fish hide a fifth of a verse, quests at least half, with the owner's list and the other verses mixed.
+- **Your helper** climbs into the boat after you, moves over when a friend needs the seat, and says goodbye when the boat is full. It doesn't fish, steer or earn anything.
+- **near.js:** the one blue button and the one line of words for everybody who builds in the world. **square-net.js:** passes on boats' and fishing's own lines.
+- How shells work, in My house and in the handbook, has "The village".
+- Until the village's Firebase rules are in force, everybody fishes and rows alone. No Firebase change here. Switch: `TPSquare.WATER = false` in square.js. Revert point: the version before.
+- **Checks:** check-v2-fish.js (new: tug, water, lines, shells and what one could try to get more, verses, boats), check-v2760, v2500, v21730, v21920, v22790, v22890, v2-handbook, v2-pasted. All ten characters measured in every seat of both boats, sitting, casting, tugging and holding a fish: nothing goes through anything.
+- **Status:** On Test. Several people in one boat only on the private copy; real phones and ears unchecked.
+
 ## 🧪 [2.719.0] — 2026-12-28 AEDT — Three quick checks know the newest code again
 
 - **check-v21430.js, check-v22700-alone.js:** the pretend race has a style, as the real one, since the flat road takes the 3D picture's room (v2.717.0).

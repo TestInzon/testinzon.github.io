@@ -1,0 +1,59 @@
+/* boat-core.js — v2.720.0 · the rental boats of the world: how they go, who sits where, where they lie, and what is told of them. Without a page
+   ─────────────────────────────────────────────────────────────────
+   The owner, 28 Dec 2026: "rental boats that just need to be returned, so to speak, or just like left alone and then it'll spawn back to its place", "people can go in as
+   groups of like six or five, going around the sea and then fishing together", "some can be like the six people boat, or some can be like the three people boat, like a sailboat".
+   A boat moves by the vehicles' own reckoning (ride-core.js, loaded before this): two more lines in its table, that only float.
+     TPBoat.KINDS             sail for three, six for six: seats [left, ahead, which way], where one stands to fish there (which way the water is), how high the floor and the cushions are, how deep it lies
+     TPBoat.sea(G)            the ground as a boat sees it: deep water is free, everything else a wall
+     TPBoat.start(kind, x, z, q)   TPBoat.step(s, { go, turn, brake }, sea, dt)   TPBoat.at(boat, seat, stand) → where that seat is just now
+     A boat's name says what it is: "sail3", "six12".
+     THE LINES. Who steers tells where the boat is, on their own line in place of a walk's, heard by those near; who rides along moves with it and tells nothing:
+        write.steer(id, s, t, offered)   "bsail3|…" as a ride's; "B…" while the wheel is offered       read(line) → { id, m, t, offered }
+     Whose a boat is, who sits where and where it was left is the shared thing world/t/ID (boats.js). Left: write.rest(s, t) "x,z|q|t", read.rest(line)
+     TPBoat.berths(place, L)  every berth has four boats one behind the other: while one is out the next lies there, so nobody waits
+     TPBoat.home(rest, now, near)  may an empty boat go home: a minute after, and nobody within sight of it; ten minutes at the most
+   Checked by tests/check-v2-fish.js. */
+(function(root){
+"use strict";
+var R = root.TPRide || (typeof require !== "undefined" ? (require("./ride-core.js"), globalThis.TPRide) : null);
+//__BOAT_START__
+var TAU = Math.PI * 2, KINDS = {
+  sail: { room: 3, long: 2.6, wide: 1.06, deck: .16, pad: .48, draft: .10, low: .95, seats: [[-.42, -1.72, 0], [.52, -.42, 0], [-.52, -.42, 0]], stand: [[0, -1.08, 1.57], [.55, .30, 1.57], [-.55, .30, -1.57]] },
+  six:  { room: 6, long: 3.7, wide: 1.40, deck: .16, pad: .48, draft: .12, seats: [[0, -3.12, 0], [.74, -.95, 0], [-.74, -.95, 0], [.74, .62, 0], [-.74, .62, 0], [0, 1.92, 0]], stand: [[-.78, -2.50, -1.57], [.80, -.16, 1.57], [-.80, -.16, -1.57], [.76, 1.27, 1.57], [-.76, 1.27, -1.57], [0, 2.62, 0, .66]] }
+};
+var AS = { sail: { top: 5.4, pick: 1.7, most: 6.0, round: 3.6, grip: 2.6, quick: 2.2, spin: .55, brake: 2.6, roll: .30, air: .010, slide: 0, back: 1.3, long: 2.6, wide: 1.06, kind: 9, wet: true },
+  six: { top: 5.0, pick: 1.5, most: 5.6, round: 4.4, grip: 2.4, quick: 1.9, spin: .45, brake: 2.4, roll: .30, air: .010, slide: 0, back: 1.3, long: 3.7, wide: 1.40, kind: 9, wet: true } };
+for (var k in AS){ R.KINDS[k] = AS[k]; for (var g in R.GROUND) R.GROUND[g][k] = [1, 1, 1]; }
+function water(G, x, z){ return G.kind(x, z) === "water" && (G.deep ? G.deep(x, z) : !G.free(x, z)); }
+function sea(G, level){ return { y: function(x, z){ return typeof level === "function" ? level(x, z) : level; }, clear: function(){ return false; }, deep: function(x, z){ return water(G, x, z); }, kind: function(){ return "water"; }, edge: G.edge, known: G.known }; }
+function start(kind, x, z, q){ return R.start(kind, x, z, q); }
+function step(s, I, sea, dt, near){ return R.step(s, I, sea, dt, near); }
+function at(b, seat, stand){ var K = KINDS[b.kind], a = (stand ? K.stand : K.seats)[seat], n = Math.sin(b.q), c = Math.cos(b.q); return { x: b.x + a[0] * c + a[1] * n, z: b.z - a[0] * n + a[1] * c, q: b.q + a[2], y: stand ? K.deck : K.pad }; }
+/* ── the lines ── */
+var ID = /^(sail|six)\d{1,3}$/;
+function n(x, m){ return Math.round(x * (m || 100)); }
+function steer(id, s, t, offered){ var m = R.told(s, t); return (offered ? "B" : "b") + id + "|" + Math.round(t).toString(36) + "|" + n(m.x) + "," + n(m.z) + "|" + n(m.q) + (m.v || m.u || m.w ? "|" + n(m.v) + "," + n(m.u) + "|" + n(m.w, 1000) : ""); }
+function kindOf(id){ var m = ID.exec(id || ""); return m ? m[1] : ""; }
+function read(l){
+  if (typeof l !== "string" || l.length > 80 || !/^[bB]/.test(l)) return null; var a = l.split("|"), id = a[0].slice(1), m = kindOf(id) ? R.read("rh|" + a.slice(1).join("|")) : null;
+  if (!m) return null; m.kind = kindOf(id); if (Math.abs(m.v) > 6.2 || Math.abs(m.u) > 6.2) return null; return { id: id, m: m, t: m.t, offered: l[0] === "B" };
+}
+function rest(s, t){ return n(s.x) + "," + n(s.z) + "|" + n(s.q - Math.round(s.q / TAU) * TAU) + "|" + Math.round(t).toString(36); }
+read.rest = function(l){ var m = /^(-?\d{1,5}),(-?\d{1,5})\|(-?\d{1,3})\|([0-9a-z]{6,9})$/.exec(typeof l === "string" ? l : ""); return m ? { x: m[1] / 100, z: m[2] / 100, q: m[3] / 100, t: parseInt(m[4], 36) } : null; };
+/* ── where they lie ── L: [kind, x, z, q] for each berth of a place, first: the number its boats begin with */
+var DEPTH = 4;
+function berths(L, first){ return L.map(function(e, i){ return { kind: e[0], x: e[1], z: e[2], q: e[3], ids: Array.from({ length: DEPTH }, function(_, j){ return e[0] + ((first || 0) + i * DEPTH + j); }) }; }); }
+/* which boat of a berth lies there: the first that isn't out. out(id) → true while it is under way or left somewhere */
+function lies(b, out){ for (var i = 0; i < b.ids.length; i++) if (!out(b.ids[i])) return b.ids[i]; return ""; }
+var ALONE = 60000, SIGHT = 32, LONG = 10 * 60000;
+function home(rest, now, near){ var gone = now - rest.t; return gone > LONG || gone > ALONE && !(near < SIGHT); }
+/* a free seat: the wheel first if nobody has it, else the one nearest to where I stand */
+function seatFor(b, taken, x, z){ if (!taken[0]) return 0; var best = -1, d = 1e9; KINDS[b.kind].seats.forEach(function(_, i){ if (!i || taken[i]) return; var a = at(b, i), r = Math.hypot(a.x - x, a.z - z); if (r < d){ d = r; best = i; } }); return best; }
+/* two who took the same seat at once: whoever sat down first keeps it, the other moves on */
+function yields(mine, other){ return other.t < mine.t || other.t === mine.t && other.who < mine.who; }
+/* how far it is to its side, for whoever stands on a jetty */
+function gap(b, x, z){ var K = KINDS[b.kind], n = Math.sin(b.q), c = Math.cos(b.q), dx = x - b.x, dz = z - b.z, u = Math.max(-K.long + K.wide, Math.min(K.long - K.wide, dx * n + dz * c)), l = dx * c - dz * n; return Math.hypot(dx * n + dz * c - u, l) - K.wide; }
+var CORE = { KINDS: KINDS, water: water, sea: sea, start: start, step: step, at: at, write: { steer: steer, rest: rest }, kindOf: kindOf, read: read, berths: berths, lies: lies, home: home, seatFor: seatFor, yields: yields, gap: gap, SIGHT: SIGHT, ALONE: ALONE };
+//__BOAT_END__
+root.TPBoat = CORE; if (typeof module !== "undefined") module.exports = CORE;
+})(typeof window !== "undefined" ? window : globalThis);

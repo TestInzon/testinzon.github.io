@@ -227,6 +227,23 @@
     clap:     [140, null],
     shutter:  [300, null],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
+    /* fishing and the rental boats (waterside.js): only ever the recorded ones */
+    fishCast: [300, null],
+    fishPlop: [120, null],
+    fishBite: [400, null],
+    fishHook: [300, null],
+    fishPull: [300, null],
+    fishSlip: [300, null],
+    fishTick: [60, null],
+    fishOut: [500, null],
+    fishKept: [400, null],
+    fishBack: [300, null],
+    fishCall: [900, null],
+    fishTip: [300, null],
+    fishHuge: [4000, null],
+    boatOn: [300, null],
+    boatOff: [300, null],
+    boatBump: [400, null],
     /* achievements */
     achievement:[800,function(t, j){ tone(N.C6, t, 0.12, { type: "triangle", gain: 0.13 }); tone(N.G6, t + 0.09, 0.12, { type: "triangle", gain: 0.12 });
                                     tone(N.C6 * 2, t + 0.18, 0.4, { gain: 0.08 }); noise(t + 0.18, 0.3, { kind: "highpass", freq: 6000, gain: 0.03 }); }]
@@ -426,7 +443,9 @@
     knock:      [["k-knock-1", "k-knock-2"], 1],
     doorUp:     [["k-door-up"], 0.8],
     clap:       [["k-five-1", "k-five-2"], 0.9],
-    shutter:    [["k-shutter"], 0.9]
+    shutter:    [["k-shutter"], 0.9],
+    /* fishing and the rental boats */
+    fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], fishHuge: [["k-fish-huge"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
      is left out (seconds), so the hit falls where the seal, the word or the page does.

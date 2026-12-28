@@ -59,12 +59,17 @@ async function enter(){
   if (opening || V || flat) return; if (TPGL.flat()) return laid(); opening = true;
   try {
     var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
-    V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net) S.net.way(m); }, steps: steps, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
+    V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, steps: steps, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
     var k = kept(), at = k && V.map.free(k.x, k.z) ? [k.x, k.z, k.q] : arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
-    screen(); meet(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
+    screen(); meet(); water(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
     setInterval(function(){ if (V && !document.hidden) V.day(day()); }, 250); TPDay.on(function(n){ if (V && !document.hidden) near.say(n.dark ? W.dusk : W.dawn, { hint: n.dark ? "dusk" : "dawn", rank: 2, ms: 4500 }); if (X) X.paint(); });
-  } catch(e){ console.warn("village", e); if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); }
+  } catch(e){ console.warn("village", e); dry(); if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); }
 }
+/* ── the water ── fishing and the rental boats (square-water.js). Anew once I have a seat, or have lost it: then everybody's boats are the same ones, or only mine */
+var wetN = 0; function dry(){ wetN++; var W0 = S.water; S.water = null; if (W0) W0.end(); }
+async function water(){ if (S.WATER === false || !V || !near) return; dry(); var n = wetN; try { if (!root.TPSquareWater) await new Promise(function(ok, no){ var e = document.createElement("script"); e.src = "square-water.js" + VER; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, net: S.net && S.net.id ? S.net : null, near: near, line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; } catch(e){ console.warn("water", e); } }
+function wet(k){ var W0 = S.water; return !!(W0 && W0[k]); }
 /* ── the helper ── (helper.js: who it is, helper3d.js: how one sees it) fetched the first time somebody has one */
 var aiding = null; function aide(){
   if (!root.TPHelper || !TPHelper.ON || !V) return Promise.resolve(null); return aiding || (aiding = import("./helper3d.js" + VER).then(function(M){
@@ -86,23 +91,23 @@ function laid(){ flat = true; document.body.classList.add("is-flat"); $("sqFlat"
 function screen(){
   var n = 0; try { n = +localStorage.getItem("tp_sq_how") || 0; localStorage.setItem("tp_sq_how", n + 1); } catch(e){} $("sqStick").firstChild.innerHTML = RRG.ic("walk");
   X = S.X = TPScreen({ host: el, stick: $("sqStick"), lang: function(){ return RRG.langPref(); }, play: play, place: function(){ return { words: w("title"), n: crowd > 1 ? crowd : 0, says: crowd > 1 ? w("here", { n: crowd }) : "" }; }, map: map, shells: shells,
-    busy: function(k){ return !!(V.spying || dozing || open_ === "out" || el.classList.contains("snap") || el.querySelector(".vl-ask") && k !== "bag" && k !== "map"); }, opening: function(){ if (open_) overDraw(""); } });
-  near = S.near = TPNear({ host: el, me: function(){ return V && V.G.me; }, yaw: function(){ return V.look.yaw; }, lang: function(){ return RRG.langPref(); }, night: function(){ return TPDay.now().dark; }, clock: function(){ return RRG.serverNow(); }, line: shown, play: play, busy: function(){ return !!(open_ || X.card || X.stage() < 1 || V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } });
-  X.tile({ id: "moves", icon: "hand", word: W.moves, key: "KeyG", at: 1, page: moves }); X.tile({ id: "camera", icon: "camera", word: W.camera, key: "KeyC", at: 3, go: snap }); X.tile({ id: "tele", icon: "telescope", word: W.tele, key: "KeyT", at: 4, go: spy });
+    busy: function(k){ return !!(V.spying || dozing || wet("fishing") || open_ === "out" || el.classList.contains("snap") || el.querySelector(".vl-ask") && k !== "bag" && k !== "map"); }, opening: function(){ if (open_) overDraw(""); } });
+  near = S.near = TPNear({ host: el, me: function(){ return V && V.G.me; }, yaw: function(){ return V.look.yaw; }, lang: function(){ return RRG.langPref(); }, night: function(){ return TPDay.now().dark; }, clock: function(){ return RRG.serverNow(); }, line: shown, play: play, busy: function(){ return !!(open_ || X.card || wet("fishing") || X.stage() < 1 || V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } });
+  X.tile({ id: "moves", icon: "hand", word: W.moves, key: "KeyG", at: 1, page: moves }); X.tile({ id: "camera", icon: "camera", word: W.camera, key: "KeyC", at: 3, gone: function(){ return wet("on"); }, go: snap }); X.tile({ id: "tele", icon: "telescope", word: W.tele, key: "KeyT", at: 4, go: spy });
   X.tile({ id: "view", icon: "eye", word: W.view, key: "KeyV", at: 6, go: function(){ el.classList.toggle("in-eyes", V.view(!V.eyes)); } });
   X.row({ id: "join", icon: "userplus", word: W.alone, at: 1, gone: function(){ return !RRG.ready || !!RRG.user; }, go: function(){ go("index.html"); } });
   if (root.TPHelper && TPHelper.ON) X.row({ id: "helper", at: 10, key: "KeyH", html: function(){ return TPHelper.row(); }, go: function(){ hp("go"); } });
   X.row({ id: "sound", icon: "sound", word: W.sound, at: 90, half: true, attr: ' data-sound-open' }); X.row({ id: "home", icon: "garage", word: W.goHome, at: 91, half: true, go: leave });
   X.jump({ icon: "jump", word: W.jump, go: hop });
   V.doors.forEach(function(d){ near.add({ id: "door:" + d.id, at: d.front, r: 2.4, icon: X.icons.door, word: W.go, go: function(){ overDraw("at:" + d.id); } }); }); V.shops.forEach(function(d){ near.add({ id: "shop:" + d.id, at: d.front, r: 2.4, icon: "search", word: W.look, go: function(){ overDraw("at:" + d.id); } }); });
-  V.benches.forEach(function(b){ near.add({ id: b.id, at: b.at, r: 2.1, icon: X.icons.seat, word: W.sit, can: function(){ return !seated() && V.map.free(V.G.me.x, V.G.me.z) && !taken(b); }, go: function(){ sitOn(b); } }); }); near.add({ id: "rise", in: true, icon: X.icons.stand, word: W.rise, can: seated, go: rise });
+  V.benches.forEach(function(b){ near.add({ id: b.id, at: b.at, r: 2.1, icon: X.icons.seat, word: W.sit, can: function(){ return !seated() && !wet("on") && V.map.free(V.G.me.x, V.G.me.z) && !taken(b); }, go: function(){ sitOn(b); } }); }); near.add({ id: "rise", in: true, icon: X.icons.stand, word: W.rise, can: seated, go: rise });
   if (n) return; X.stage(0); walked = 0; setTimeout(function(){ if (X.stage() === 0) if (touch()) X.nudge(w("how")); else line(w("howKeys"), 9e5, 3, "how"); }, 900);
 }
 function touch(){ return matchMedia("(pointer: coarse)").matches; }
 /* the first minute: the stick alone; three metres on, Jump; half a minute later the bag */
 function grow(){ if (X.stage() === 0 && walked > 3){ X.nudge(""); line("", 0, 3, "how"); X.stage(1); stageT = Date.now(); } else if (X.stage() === 1 && Date.now() - stageT > 26000 && !X.card){ X.stage(2); play("shell"); line(w("inBag"), 5000); } }
 function shells(){ var h = root.TPShells; try { return h && h.known() ? h.icon() + h.fmt(h.have()) : ""; } catch(e){ return ""; } }
-function moves(){ var on = V.G.doing(ME) === "dance", at = function(a, ic, k){ return '<button type="button" data-sq="' + a + '">' + X.ic(ic) + "<span>" + esc(w(k)) + "</span></button>"; }; return '<div class="ws-tiles n4">' + at("wave", "hand", "wave") + at("dance", on ? "stop" : "music", on ? "stop" : "dance") + at("cheer", "star", "cheer") + at("sit", "seat", "sit") + '</div><div class="ws-says">' + SAYS.map(function(s, i){ return '<button type="button" data-sq="line" data-i="' + i + '">' + esc(l(s)) + "</button>"; }).join("") + "</div>"; }
+function moves(){ var on = V.G.doing(ME) === "dance", at = function(a, ic, k){ return '<button type="button" data-sq="' + a + '">' + X.ic(ic) + "<span>" + esc(w(k)) + "</span></button>"; }; return '<div class="ws-tiles ' + (wet("on") ? "n1" : "n4") + '">' + at("wave", "hand", "wave") + (wet("on") ? "" : at("dance", on ? "stop" : "music", on ? "stop" : "dance") + at("cheer", "star", "cheer") + at("sit", "seat", "sit")) + '</div><div class="ws-says">' + SAYS.map(function(s, i){ return '<button type="button" data-sq="line" data-i="' + i + '">' + esc(l(s)) + "</button>"; }).join("") + "</div>"; }
 /* ── the map ── the village from above (assets/square/village-map.webp, MAP: what of it), the houses to press, everybody who is heard, and who waits to play */
 var MAP = S.MAP = { x: 0, z: -14, r: 40 }; function mapAt(x, z){ return "left:" + ((x - MAP.x) / MAP.r * 50 + 50).toFixed(2) + "%;top:" + ((z - MAP.z) / MAP.r * 50 + 50).toFixed(2) + "%"; }
 function map(){
@@ -133,9 +138,10 @@ function meet(){
   if (S.net || !V || !RRG.user || !root.TPSquareNet) return; var names = blockedNames();
   S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null, h: S.h || null }, blocked: names, may: function(n){ return S.WHO !== "friends" || friend(n); }, on: {
     in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (S.people[id] && ways[id]) V.G.told(id, ways[id]); theirs(id); }).catch(function(){}); },
-    out: function(id){ if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
-    way: function(id, m){ ways[id] = m; V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ var p = V.G.me; if (p) S.net.here(p.x, p.z); },
-    alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); if (why === "tab") line(w("tab"), 6000, 0); } } });
+    line: function(id, key, text){ if (S.water) S.water.heard(id, key, text); },
+    out: function(id){ if (S.water) S.water.out(id); if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
+    way: function(id, m){ ways[id] = m; V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ var p = V.G.me; if (p) S.net.here(p.x, p.z); water(); },
+    alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); water(); if (why === "tab") line(w("tab"), 6000, 0); } } });
   if (!S.unwatch && root.TPOpen) S.unwatch = TPOpen.watch(RRG._db, blockedNames, atDoors);
   S.net.where = function(id){ var q = V && V.G.place(id); return q ? [q.x, q.z] : null; };
 }
@@ -216,7 +222,7 @@ function tagsDraw(dt){
   });
   Object.keys(tags).forEach(function(id){ if (!seen[id] && id !== ME){ tags[id].remove(); delete tags[id]; } });   // whoever has gone takes the name along
   V.signs(W0, H0).forEach(function(q){ var t = signs[q.id]; if (!t){ t = signs[q.id] = document.createElement("div"); t.className = "sq-sign"; t.innerHTML = '<img src="' + RRG.GAME_CARDS[q.id].icon + '" alt=""><span></span>'; box.appendChild(t); } var c = crowdAt(q.id), nm = game(q.id) + (c ? " · " + w("waiting", { n: c }) : ""); if (t.lastChild.textContent !== nm) t.lastChild.textContent = nm; var on = !q.away && q.far < 34 && q.far > 5 && open_ !== "at:" + q.id && q.y > 70; t.classList.toggle("on", on); if (on || t._on){ t.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px) translate(-50%,-100%)"; } t._on = on; });
-  var m = V.G.me, d = V.G.doing(ME); if (m){ if (S_at) walked += Math.min(1, Math.hypot(m.x - S_at[0], m.z - S_at[1])); S_at = [m.x, m.z]; } if (S._d !== d){ S._d = d; X.away({ jump: d === "sit" }); }
+  var m = V.G.me, d = V.G.doing(ME); if (m){ if (S_at) walked += Math.min(1, Math.hypot(m.x - S_at[0], m.z - S_at[1])); S_at = [m.x, m.z]; } var f = wet("fishing"), b = wet("aboard"), g = d + f + b + wet("steers"); if (S._d !== g){ S._d = g; X.away({ jump: d === "sit" || f || b, stick: f || b && !wet("steers"), bag: f, map: f }); }
   near.step(dt || .016); grow(); if (X.card === "map" && now - (S._m || 0) > 200){ S._m = now; mapDraw(); }
 }
 
@@ -225,7 +231,7 @@ function does(what, x, late){ var at = RRG.serverNow() + (late || 0); moved = tr
 function speak(id, words, ms){ says[id] = { t: words, end: performance.now() + (ms || 4200) }; }
 function to(id){ S.want = id; if (V.toDoor(id) === false){ S.want = ""; line(w("noway")); } }
 function tap(p){
-  if (!p || el.classList.contains("snap") || V.spying) return; if (X.card){ X.shut(); return; } if (open_){ overDraw(""); return; } S.want = "";
+  if (!p || el.classList.contains("snap") || V.spying || wet("fishing")) return; if (X.card){ X.shut(); return; } if (open_){ overDraw(""); return; } S.want = "";
   if (p.id && waiting[p.id]) p = { house: waiting[p.id].g, x: p.x, z: p.z };
   if (p.house || p.shop){ var id = p.house || p.shop; if (door === id) overDraw("at:" + id); else to(id); play("tap"); return; }
   if (p.id && p.id.charAt(0) === "~"){ var hw = V.aid ? V.aid.ownerOf(p.id) : ""; if (hw) overDraw(hw === "me" ? "hp:card" : "hp:theirs:" + hw); play("tap"); return; }
@@ -271,7 +277,7 @@ function still(){ keys = {}; push(); } root.addEventListener("blur", still); doc
 /* ── the page ── */
 function all(){ renderShell(); if (!guard()) return; var n = who(); if (n) enter(); meet(); if (V && n && me && JSON.stringify(n) !== JSON.stringify(me)){ me = n; V.G.dress(ME, n); if (S.net) S.net.dress({ a: n.avatarId, l: n.look ? JSON.stringify(n.look) : null }); } if (flat) paint(); }
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); document.title = "13 Pages — " + w("title"); paint(); });
-document.addEventListener("tp-gfx", function(){ if (TPGL.flat() === flat) return; if (flat) return location.reload(); if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); });
+document.addEventListener("tp-gfx", function(){ if (TPGL.flat() === flat) return; if (flat) return location.reload(); dry(); if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); });
 root.addEventListener("pagehide", function(){ keep(); if (S.net) S.net.leave(); });
 root.addEventListener("pageshow", function(e){ if (e.persisted) location.reload(); });
 renderShell(); RRG.applyI18n(document); paint(); if (S.ON && (rrgCachedIdentity() || guestComplete())) enter(); RRG.init(); RRG.onChange(all);

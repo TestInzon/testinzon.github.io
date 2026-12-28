@@ -1,8 +1,8 @@
 {
-  "home": {"asked": 36, "blur": 5, "area": 16, "things": 414, "code": 1468},
+  "home": {"asked": 36, "blur": 5, "area": 16, "things": 414, "code": 1482},
   "3D: My house": {"parts": 44, "triangles": 187792, "shaders": 47, "chip": 73},
   "house": {"asked": 6, "blur": 6, "area": 16, "things": 583, "code": 1729},
-  "profile": {"asked": 21, "blur": 5, "area": 16, "things": 370, "code": 1330},
+  "profile": {"asked": 21, "blur": 5, "area": 16, "things": 370, "code": 1342},
   "3D: Home with the garage": {"parts": 80, "triangles": 373583, "shaders": 18, "chip": 68},
   "friends": {"asked": 21, "blur": 5, "area": 16, "things": 320, "code": 1309},
   "settings": {"asked": 21, "blur": 5, "area": 16, "things": 780, "code": 1416},
@@ -16,7 +16,7 @@
   "stamp": {"asked": 21, "blur": 5, "area": 16, "things": 1180, "code": 1874},
   "3D: the race, city, ten racers": {"parts": 289, "triangles": 335432, "shaders": 41, "chip": 59},
   "impostor": {"asked": 21, "blur": 5, "area": 16, "things": 653, "code": 1895},
-  "where": {"asked": 36, "blur": 5, "area": 16, "things": 470, "code": 1810},
+  "where": {"asked": 36, "blur": 5, "area": 16, "things": 470, "code": 1832},
   "3D: the podium in the library, ten players": {"parts": 47, "triangles": 180165, "shaders": 17, "chip": 14},
   "photos": {"asked": 21, "blur": 5, "area": 16, "things": 287, "code": 1494}
 }

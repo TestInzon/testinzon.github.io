@@ -53,8 +53,8 @@ check("the examples write nothing, pay nothing and know no room", !/localStorage
   check("a second press covers a word again in Origin, and it still sounds as here", /else\{sp\.classList\.remove\('revealed'\)/.test(org) && /TPSfx\.play\(verseDone \? "seal" : "flick"\)/.test(org)); check("Origin prints that verse in red", (org.match(/"1:8":\[\[0,\d+\]\]/g) || []).length >= 2); }
 // 5c. shells, by activity: each names what its page really asks to be paid
 const shells = read("shells.js"), js = s => new Function("return " + s)(), PAYS = js(/var PAYS = (\{[^}]*\})/.exec(shells)[1]), EVERY = js(/EVERY = (\[[^\]]*\]);/.exec(shells)[1]);
-const asks = f => new Set([...read(f).matchAll(/TPShells\.(round|verses|chapter|review)\(/g)].map(m => m[1])), LINES = { round: ["h1", "h7"], verses: ["h3"], chapter: ["h6"], review: ["h2"] };
-const PAGES = { stamp: ["stamp.html"], fv: ["fast-victorious.html"], impostor: ["impostor.html"], origin: ["origin.html"], where: ["where.js", "where-together.js"], review: ["review.js"] };
+const asks = f => new Set([...read(f).matchAll(/TPShells\.(round|verses|chapter|review|fish|tip)\(/g)].map(m => m[1])), LINES = { round: ["h1", "h7"], verses: ["h3"], chapter: ["h6"], review: ["h2"], fish: ["hFish"], tip: ["hSteer"] };
+const PAGES = { stamp: ["stamp.html"], fv: ["fast-victorious.html"], impostor: ["impostor.html"], origin: ["origin.html"], where: ["where.js", "where-together.js"], review: ["review.js"], village: ["verse-quest.js", "waterside.js"] };
 check("the activities are the ones there are", Object.keys(PAYS).join() === Object.keys(PAGES).join(), Object.keys(PAYS));
 for (const a of Object.keys(PAGES)){
   const got = new Set(PAGES[a].flatMap(f => [...asks(f)])); if (a === "fv" && /guestVerseAdd\(.*allHidden|RRG\.recordGame\(/.test(read("fast-victorious.html")) && asks("app-common.js").has("verses")) got.add("verses");   // its verses are paid in app-common.js

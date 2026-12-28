@@ -1,0 +1,326 @@
+/* world-verse.js · the merchants' verses in the world of 13 Pages
+   ─────────────────────────────────────────────────────────────────
+   The owner, 28 Dec 2026: "you have to test them. On a random verse. On Revelation. And they must get the answer right. And it
+   can be like a stamp the word kind of UI"; "whenever the user retries is refreshed so it changes"; "the 13 pages ... represents
+   the book of Revelation"; "they recited the verse. So they don't need to pay any shells"; "when they collect all 13 pages, they
+   can go up to that hall, and receive 12 accessories ... the 12 blessings in Revelation chapter 2 to 3".
+
+   · Fifteen places on one road (PLACES). The merchants of the 13 between the village and Stamp's hall (ROAD) each give a page
+     and one piece (GIVES) for a right verse, never for shells. All 13 pages open the hall, and the hall gives the twelve
+     (BLESSINGS). The other pieces of the world cost shells: WORLD in shells.js.
+   · The verses are the owner's own list (LIST), some with a part of the words hidden, some typed in full. They run along the
+     road in the order of the book: chapter 1 near the village, chapter 22 near the hall.
+   · Kept at users/<uid>/house/world (a guest's on this device, worldOf in shells.js takes it along at sign-up), changed only in
+     TPShells.wear's transaction, so nothing is given twice and a reload deals no other verse:
+       tr     the version picked at a merchant's
+       met    { beach: when }  merchants met: each is a save point, to come back to and to travel between. The one met last: last()
+       q      { beach: "3:21" }  the verse asked for a page that isn't given yet
+       pages  { beach: when }           v: { "3:21": 1 }  verses said here       hall: when the twelve were given
+     A piece is house/owned["w-<name>"], one for all ten characters.
+   · What is right goes by Your verses' own rule (TPReview.judge): a slip or two, Korean spacing, any of the three versions.
+
+     TPWorld.open({ place, face, name, pic, done })   face: the merchant's picture; name, pic: the piece that comes along; done(place)
+     TPWorld.has(place), TPWorld.pages(), TPWorld.hall() gives the twelve, TPWorld.core
+     TPWorld.recite({ keys, hide, last, title, tries, side, right, done })   any verse for anything else in the world (verse-quest.js is what the world calls)
+          keys ["5:9"] one after the other · hide: so many of a hundred words, 100 = typed · last: { "5:9": [3, 7] } hidden the last time · title(state) "ask", "miss", "done"
+          tries: false: one go, then the window shows the verse and closes, go() what stands on its button · side: it stands beside the picture where there is room · face: a picture
+          right(tr) → html of what it brings, or a promise of it · done(ok, last) once the window has closed, ok null when it was closed before an answer
+     TPWorld.meet(place) when somebody reaches a merchant, TPWorld.met() the places met in the road's order, TPWorld.last() the last one
+   Everything that decides is in the core, without a page: tests/check-v2-world-verse.js. In a browser: tests/world-verse.mjs. */
+(function(root){
+"use strict";
+//__WORLD_START__
+var PLACES = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "lodge", "blossom", "library", "lake", "mountain"], ROAD = PLACES.slice(1, -1);
+// The owner's list, in his order of hiding: 50 or 30 = that part of the words is hidden, 100 = typed out in full
+var LIST = [["1:1-3", 100], ["1:5-6", 50], ["1:12-16", 50], ["1:20", 100], ["2:7", 50], ["2:10-11", 50], ["2:17", 50], ["2:26-27", 50], ["3:5", 50], ["3:12", 50], ["3:21", 50],
+  ["4:8", 100], ["5:1", 100], ["6:12-14", 30], ["7:2-4", 30], ["7:9", 50], ["8:3-4", 30], ["9:15", 50], ["10:9-11", 30], ["11:3-4", 30], ["11:15", 50], ["11:19", 30],
+  ["12:1", 30], ["12:3", 30], ["12:9", 50], ["12:10-11", 30], ["13:6", 50], ["13:16-17", 30], ["13:18", 50], ["14:1", 50], ["14:3", 50], ["14:6", 50], ["14:15-16", 30],
+  ["15:5", 100], ["16:1", 50], ["16:12", 50], ["16:17", 50], ["17:5", 50], ["17:7", 50], ["17:14", 50], ["18:1", 50], ["18:2-3", 30], ["18:4", 50], ["18:6", 50],
+  ["18:8", 50], ["18:23", 50], ["19:1", 50], ["19:6", 50], ["19:8", 50], ["19:13", 100], ["20:2", 100], ["20:3", 50], ["20:4-6", 30], ["20:12", 50], ["20:15", 100],
+  ["21:1", 100], ["21:2", 50], ["21:3-4", 30], ["21:6", 50], ["21:7", 100], ["21:8", 30], ["21:21", 50], ["22:1-2", 30], ["22:8", 50], ["22:12", 50], ["22:13", 50],
+  ["22:15", 30], ["22:16", 50], ["22:17", 50], ["22:18-19", 30]];
+var GIVES = { harvest: "sheaf", circuit: "flagcape", beach: "bottle", outback: "opal", camp: "fireflies", bridge: "sailor", city: "citylights", study: "quill", train: "suitcase", lodge: "snowglobe", blossom: "petalcape", library: "openbook", lake: "fruits" };
+// The twelve blessings of Revelation 2 and 3, in their order there
+var BLESSINGS = ["treefruit", "lifecrown", "lifeshield", "mannajar", "namestone", "scepter", "daystar", "whiterobe", "lifebook", "pillar", "threenames", "throneseat"];
+function at(p){ var m = /^(\d+):(\d+)/.exec(p); return +m[1] * 100 + +m[2]; }
+function inOrder(){ return LIST.slice().sort(function(a, b){ return at(a[0]) - at(b[0]); }); }
+function wayOf(p){ var e = LIST.filter(function(x){ return x[0] === p; })[0]; return e ? e[1] : 0; }
+function versesOf(p){ var m = /^(\d+):(\d+)(?:-(\d+))?$/.exec(p), out = []; for (var v = +m[2]; v <= +(m[3] || m[2]); v++) out.push(m[1] + ":" + v); return out; }
+// The part of the book a merchant asks from: the whole list cut into 13, one part after the other, so that all pages together are the book
+function partOf(place){
+  var all = inOrder().map(function(x){ return x[0]; }), n = all.length, i = ROAD.indexOf(place); if (i < 0) return [];
+  var from = Math.min(n - 1, Math.floor(i * n / ROAD.length)); return all.slice(from, Math.max(from + 1, Math.floor((i + 1) * n / ROAD.length)));
+}
+function world(h){ return h.world = h.world || {}; }
+function hasIt(h, place){ return !!(((h || {}).world || {}).pages || {})[place]; }
+function pagesOf(h){ return ROAD.filter(function(p){ return hasIt(h, p); }); }
+// The verse asked for a page: the same one until it is given
+function askedFor(h, place){ var p = (((h || {}).world || {}).q || {})[place]; return p && wayOf(p) ? p : ""; }
+function ask(h, place, rand){
+  if (ROAD.indexOf(place) < 0 || hasIt(h, place) || askedFor(h, place)) return false;
+  var w = world(h), part = partOf(place); (w.q = w.q || {})[place] = part[Math.floor((rand || Math.random)() * part.length)]; return true;
+}
+// A merchant met is a save point: met again, it is the last one, so whoever comes back stands there
+function meet(h, place, now){ if (PLACES.indexOf(place) < 0) return false; var w = world(h); (w.met = w.met || {})[place] = Math.max(now, (w.met || {})[place] || 0); return true; }
+function metOf(m){ return PLACES.filter(function(p){ return !!(m || {})[p]; }); }
+function lastOf(m){ return metOf(m).sort(function(a, b){ return m[b] - m[a]; })[0] || ""; }
+function own(h, piece){ (h.owned = h.owned || {})["w-" + piece] = 1; }
+function seal(h, place, now){
+  var p = askedFor(h, place); if (!p || hasIt(h, place)) return false;
+  var w = world(h); delete w.q[place]; (w.v = w.v || {})[p] = 1; (w.pages = w.pages || {})[place] = now; own(h, GIVES[place]); return true;
+}
+function hall(h, now){ if (((h || {}).world || {}).hall || pagesOf(h).length < ROAD.length) return false; world(h).hall = now; BLESSINGS.forEach(function(b){ own(h, b); }); return true; }
+/* Which words are hidden. Never the same ones twice in a row, and most of them others than the last time, as long as there are
+   others: what was read off after a miss is no answer the next time. */
+function hide(n, pct, last, rand){
+  rand = rand || Math.random;
+  var k = Math.min(n, Math.max(1, Math.round(n * pct / 100))), all = [], best = null, least = 1e9; last = last || [];
+  for (var i = 0; i < n; i++) all.push(i);
+  for (var tries = 0; tries < 24; tries++){
+    var a = all.slice();
+    for (i = n - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    a = a.slice(0, k).sort(function(x, y){ return x - y; });
+    var same = a.filter(function(x){ return last.indexOf(x) >= 0; }).length;
+    if (same < least){ least = same; best = a; }
+    if (!last.length || same <= k * .6) break;
+  }
+  return best;
+}
+// The hidden words as tiles, and never fewer than four to choose from
+function tiles(tokens, mask, rand){
+  var had = {}, out = mask.map(function(i){ had[tokens[i].norm] = 1; return { raw: tokens[i].raw, norm: tokens[i].norm }; });
+  tokens.forEach(function(t, i){ if (out.length < 4 && !had[t.norm]){ had[t.norm] = 1; out.push({ raw: t.raw, norm: t.norm }); } });
+  for (var i = out.length - 1; i > 0; i--){ var j = Math.floor((rand || Math.random)() * (i + 1)), x = out[i]; out[i] = out[j]; out[j] = x; }
+  return out;
+}
+function slipsFor(gaps){ return gaps < 4 ? 0 : gaps < 12 ? 1 : 2; }
+var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, slipsFor: slipsFor };
+//__WORLD_END__
+root.TPWorldCore = CORE;
+if (typeof document === "undefined") return;
+
+var W = {
+  page:    ["Get this verse right, and the page is yours.", "이 말씀을 완성하면 이 장을 드릴게요."],
+  thanks:  ["Well done!", "참 잘했어요!"],
+  tap:     ["Tap the hidden words in order.", "가려진 말을 차례로 누르세요."],
+  type:    ["Type it from memory.", "기억해서 써 보세요."],
+  of:      ["Verse {i} of {n}", "{n}절 중 {i}번째"],
+  fine2:   ["Two slips are fine", "두 번까지 틀려도 괜찮아요"],
+  fine1:   ["One slip is fine", "한 번은 틀려도 괜찮아요"],
+  fine0:   ["No more slips now", "이제 틀리면 다시 해요"],
+  gap:     ["hidden word", "가려진 말"],
+  words:   ["The hidden words", "가려진 말"],
+  box:     ["Type the verse here", "여기에 구절을 쓰세요"],
+  check:   ["Check", "확인"],
+  empty:   ["Type the verse first.", "먼저 구절을 써 주세요."],
+  ver:     ["Bible version: {n}. Change it", "번역본: {n}. 바꾸기"],
+  verPick: ["Which version?", "어느 번역본으로 할까요?"],
+  missT:   ["Read it once more", "한 번 더 읽어 보세요"],
+  missTap: ["Then try again. Other words will be hidden.", "그리고 다시 해 보세요. 이번에는 다른 말이 가려져요."],
+  missType:["Then type it again.", "그리고 다시 써 보세요."],
+  again:   ["Try again", "다시 하기"],
+  later:   ["Later", "나중에"],
+  sealed:  ["Sealed!", "인 쳤어요!"],
+  gotPage: ["The page is yours. You have {n} of 13.", "이 장을 받았어요. 13장 중 {n}장을 모았어요."],
+  gotAll:  ["That’s all 13 pages. The doors of Stamp’s hall are open!", "13장을 다 모았어요. 인쳐라 전당의 문이 열렸어요!"],
+  gotPiece:["This comes with it: {n}. Put it on in My house.", "이것도 함께 드려요: {n}. 내 집에서 해 볼 수 있어요."],
+  keeps:   ["You typed it all from memory, so it comes back in Your verses.", "모두 기억해서 썼으니 ‘내 구절’에서 다시 나와요."],
+  waits:   ["No connection just now. It’s kept here and yours as soon as you’re back online.", "지금은 연결이 끊겼어요. 여기에 남겨 두었다가 다시 연결되면 바로 드릴게요."],
+  noText:  ["The verse can’t be fetched just now. Try again in a moment.", "지금은 구절을 가져올 수 없어요. 잠시 뒤에 다시 해 보세요."],
+  good:    ["Done", "완료"]
+};
+function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
+function t(k, p){ return (W[k] || [k, k])[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] !== undefined ? p[x] : m; }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function sound(n){ try { if (root.TPSfx) TPSfx.play(n); } catch(e){} }
+function bare(w){ return String(w).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || String(w); }
+function calm(){ try { return root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
+function house(){ return root.TPShells ? TPShells.house() : {}; }
+function R(){ return root.TPReview; }
+
+/* ── the version: the one picked at a merchant's, else the one most of this player's verses were learned in, else the page's language's ── */
+var most = "";
+function learnedIn(){
+  if (most || !R() || !R().hasRRG()) return Promise.resolve(most);
+  var slow = new Promise(function(ok){ setTimeout(function(){ ok(""); }, 1500); });
+  return Promise.race([slow, R().load().then(function(d){
+    var n = {}, r = d.store.r; Object.keys(r).forEach(function(k){ if (R().VERSIONS.indexOf(r[k].tr) >= 0) n[r[k].tr] = (n[r[k].tr] || 0) + 1; });
+    return most = Object.keys(n).sort(function(a, b){ return n[b] - n[a]; })[0] || "";
+  }).catch(function(){ return ""; })]);
+}
+function version(){ var v = (house().world || {}).tr; return R().VERSIONS.indexOf(v) >= 0 ? v : most || R().defaultTr(); }
+
+/* ── given without a line: kept here, and handed in as soon as the account answers ── */
+var DUE = "tp_world_due|";
+function mine(){ try { return typeof RRG !== "undefined" && RRG.user ? RRG.user.uid : "guest"; } catch(e){ return "guest"; } }
+function due(v){ try { var k = DUE + mine(); if (v === undefined) return JSON.parse(localStorage.getItem(k) || "[]"); if (v.length) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch(e){} return []; }
+function hand(e){ return TPShells.wear(function(h){ if (hasIt(h, e.place)) return; if (!askedFor(h, e.place)){ var w = world(h); (w.q = w.q || {})[e.place] = e.p; } seal(h, e.place, Date.now()); }); }
+function without(place){ return due().filter(function(x){ return x.place !== place; }); }
+// Merchants met: noted on this device at once, and in the account as soon as it answers
+var MET = "tp_world_met|";
+function metHere(v){ try { var k = MET + mine(); if (v) localStorage.setItem(k, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch(e){} return {}; }
+function metNow(){ var a = ((house() || {}).world || {}).met || {}, b = metHere(), o = {}; PLACES.forEach(function(p){ var t = Math.max(a[p] || 0, b[p] || 0); if (t) o[p] = t; }); return o; }
+function metIn(){
+  var a = ((house() || {}).world || {}).met || {}, b = metHere(), late = PLACES.filter(function(p){ return (b[p] || 0) > (a[p] || 0); });
+  return late.length && TPShells.known() ? TPShells.wear(function(h){ late.forEach(function(p){ meet(h, p, b[p]); }); }).catch(function(){}) : Promise.resolve();
+}
+function meetNow(place){ if (PLACES.indexOf(place) < 0) return Promise.resolve(false); var m = metHere(); m[place] = Date.now(); metHere(m); return metIn().then(function(){ return true; }); }
+var handing = false;
+function handAll(){
+  var l = due(); if (handing || !l.length || !root.TPShells || !TPShells.known()) return Promise.resolve();
+  handing = true; var e = l[0];
+  return hand(e).then(function(r){ handing = false; if (!r) return; due(without(e.place)); return handAll(); }, function(){ handing = false; });
+}
+
+/* ── the window ── */
+var DOWN = '<svg class="wv-down" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var el = null, X = null, back = null, openAt = 0;
+function $(q){ return el && el.querySelector(q); }
+function build(){
+  if (el) return;
+  el = document.createElement("div"); el.id = "worldVerse"; el.className = "peek-overlay wv"; el.hidden = true;
+  el.innerHTML = '<div class="peek-card wv-card" role="dialog" aria-modal="true" aria-labelledby="wvT"><div class="wv-in"></div></div>'; document.body.appendChild(el);
+  el.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-wv]"); if (b && !b.disabled) press(b.getAttribute("data-wv"), b); });
+  el.addEventListener("submit", function(ev){ ev.preventDefault(); checkTyped(); });
+  el.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); if (X && X.picking){ X.picking = false; versionRow(); } else close(); return; }
+    if (ev.key === "Enter" && ev.target.id === "wvBox" && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229){ ev.preventDefault(); checkTyped(); return; }
+    if (ev.key !== "Tab") return;
+    var bs = [].filter.call(el.querySelectorAll("button, textarea"), function(b){ return !b.disabled && b.getClientRects().length; }), i = bs.indexOf(document.activeElement);
+    if (bs.length){ ev.preventDefault(); bs[(i + (ev.shiftKey ? -1 : 1) + bs.length) % bs.length].focus(); }
+  });
+}
+function open(o){
+  if (!R() || !root.TPShells || ROAD.indexOf(o.place) < 0 || TPWorld.has(o.place)) return Promise.resolve(false);
+  build(); meetNow(o.place); back = document.activeElement;
+  X = { o: o, i: 0, last: {}, p: "", tr: "", text: null };
+  el.hidden = false; el.classList.remove("is-side"); openAt = Date.now(); document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open");
+  var me = X;
+  return Promise.all([learnedIn(), askedFor(house(), o.place) ? 1 : TPShells.wear(function(h){ ask(h, o.place); })]).then(function(){
+    if (X !== me) return false;
+    me.p = askedFor(house(), o.place); me.tr = version();
+    if (!me.p){ var h = JSON.parse(JSON.stringify(house())); ask(h, o.place); me.p = askedFor(h, o.place); }      // no line: this one is asked now, and stands in the account once it is given
+    me.keys = versesOf(me.p); me.way = wayOf(me.p);
+    return fetchText();
+  });
+}
+function recite(o){
+  if (!R() || !o || !(o.keys || []).length) return Promise.resolve(false);
+  build(); back = document.activeElement; X = { o: o, free: true, i: 0, last: Object.assign({}, o.last), keys: o.keys.slice(), way: o.hide, p: o.name || o.keys[0], tr: "", text: null };
+  el.hidden = false; openAt = Date.now(); document.documentElement.classList.add("wv-open"); el.classList.toggle("is-side", !!o.side); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open");
+  var me = X; return learnedIn().then(function(){ if (X !== me) return false; me.tr = version(); return fetchText(); });
+}
+function fetchText(){
+  var me = X, tr = me.tr;
+  return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
+}
+function close(){
+  if (!el || el.hidden) return; var o = X && X.o, given = X && X.given, free = X && X.free, end = X && X.state === "miss" ? false : null, last = X && X.last; X = null; el.hidden = true; document.documentElement.classList.remove("wv-open"); sound("close");
+  if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch(e){}
+  if (free){ if (o.done) o.done(given ? true : end, last); return; }
+  if (given && o.done) o.done(o.place);
+}
+function headHTML(){
+  var o = X.o, face = o.face ? '<img class="wv-face" src="' + esc(o.face) + '" alt="">' : "";
+  return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.free ? o.title(X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
+}
+function key(){ return X.keys[X.i]; }
+function ref(){ return RRG.refText("Revelation " + key()); }
+// a verse is dealt: at the start, after a miss, for the next one, and when another version is picked
+function deal(){
+  var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.state = "ask";
+  if (X.way < 100){ X.mask = X.last[k] = hide(X.tokens.length, X.way, X.last[k]); X.chips = tiles(X.tokens, X.mask); X.room = slipsFor(X.mask.length); }
+  draw(); var f = $(X.way < 100 ? ".wv-chip" : "#wvBox"); if (f && !(X.way < 100 && matchMedia("(pointer: coarse)").matches)) try { f.focus({ preventScroll: true }); } catch(e){}
+}
+function draw(){
+  var many = X.keys.length > 1, ask = X.way < 100;
+  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' +
+    (many ? '<div class="wv-dots" role="img" aria-label="' + esc(t("of", { i: X.i + 1, n: X.keys.length })) + '">' + X.keys.map(function(k, i){ return '<i class="' + (i < X.i ? "is-done" : i === X.i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
+    (ask ? '<div class="wv-verse" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
+      : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p><button type="submit" class="primary wv-go">' + esc(t("check")) + "</button></form>");
+  versionRow(); if (ask) verse();
+  say(ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
+  var box = $("#wvBox"); if (box) R().typed(box);
+  $(".wv-in").scrollTop = 0;
+}
+function versionRow(){
+  var e = $(".wv-ver"), P = R(); if (!e) return;
+  e.innerHTML = X.picking ? '<span class="wv-pick" role="group" aria-label="' + esc(t("verPick")) + '">' + P.VERSIONS.map(function(v){ return '<button type="button" data-wv="ver" data-v="' + v + '" aria-pressed="' + (v === X.tr) + '">' + esc(short(v)) + "</button>"; }).join("") + "</span>"
+    : '<button type="button" class="wv-now" data-wv="pick" aria-label="' + esc(t("ver", { n: short(X.tr) })) + '">' + esc(short(X.tr)) + DOWN + "</button>";
+}
+function short(v){ return v === "korean" ? "개역한글" : v === "niv1984" ? "NIV 1984" : "NIV 2011"; }
+function verse(pop){
+  var e = $(".wv-verse"), at = X.mask[X.wi];
+  e.innerHTML = X.tokens.map(function(w, i){
+    var g = X.mask.indexOf(i); if (g < 0) return '<span class="wv-w">' + esc(w.raw) + "</span>";
+    if (g < X.wi) return '<span class="wv-w wv-gap is-in' + (pop && g === X.wi - 1 ? " is-new" : "") + '">' + esc(w.raw) + "</span>";
+    return '<span class="wv-w wv-gap is-out' + (i === at ? " is-now" : "") + '" data-w="' + esc(w.raw.replace(/./g, "o")) + '" role="img" aria-label="' + esc(t("gap")) + '"><i>' + esc(w.raw) + "</i></span>";
+  }).join(" ");
+  var now = e.querySelector(".is-now"); if (now && e.scrollHeight > e.clientHeight + 4) e.scrollTop = Math.max(0, now.offsetTop - e.clientHeight / 2);
+}
+function say(text, bad){ var e = $(".wv-say"); if (e){ e.textContent = text; e.classList.toggle("is-bad", !!bad); } }
+
+function press(a, b){
+  if (a === "x" || a === "later") return close();
+  if (a === "pick"){ X.picking = true; versionRow(); var on = $('.wv-pick [aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); return; }
+  if (a === "ver") return pickVersion(b.getAttribute("data-v"));
+  if (a === "word") return tapped(b);
+  if (a === "again") return deal();
+  if (a === "good") return close();
+}
+/* Another version: the same verse, its words hidden anew, so the other text can't be read off. It stays picked for every merchant and
+   changes nothing outside the world. */
+function pickVersion(v){
+  X.picking = false; if (v === X.tr || R().VERSIONS.indexOf(v) < 0){ versionRow(); var n = $(".wv-now"); if (n) n.focus(); return; }
+  X.tr = v; sound("tap"); TPShells.wear(function(h){ world(h).tr = v; }); fetchText().then(function(){ var n = $(".wv-now"); if (n) try { n.focus({ preventScroll: true }); } catch(e){} });
+}
+function tapped(b){
+  if (!X || X.state !== "ask" || b.classList.contains("is-spent")) return;
+  var c = X.chips[+b.getAttribute("data-i")], want = X.tokens[X.mask[X.wi]];
+  if (c.norm === want.norm){
+    X.wi++; b.classList.add("is-spent"); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; sound("stamp"); verse(true);
+    if (document.activeElement === b){ var nx = $(".wv-chip:not(.is-spent)"); if (nx) nx.focus({ preventScroll: true }); }
+    if (X.wi >= X.mask.length) right(); return;
+  }
+  X.slips++; if (X.missed.indexOf(X.mask[X.wi]) < 0) X.missed.push(X.mask[X.wi]);
+  sound("stampBad"); b.classList.remove("is-wrong"); void b.offsetWidth; b.classList.add("is-wrong"); setTimeout(function(){ b.classList.remove("is-wrong"); }, 500);
+  if (X.slips > X.room){ X.state = "miss"; var me = X; setTimeout(function(){ if (X === me && me.state === "miss") miss(); }, 420); } else say(t("fine" + (X.room - X.slips)) + ".");
+}
+function checkTyped(){
+  if (!X || X.state !== "ask" || X.way < 100) return;
+  var box = $("#wvBox"), said = box.value, me = X, k = key(); if (!said.trim()){ say(t("empty"), true); box.focus(); return; }
+  var judge = function(){ var parts = root.__TRANS_PARTS || {}, texts = {}; R().VERSIONS.forEach(function(v){ if (parts[v]) texts[v] = R().verseText(parts[v], k); }); return R().judge(said, texts, me.tr); };
+  var j = judge(); if (j.ok || j.look) return right(j.tr);
+  // right in one of the other versions? Only now are they fetched
+  me.state = "wait"; Promise.all(R().VERSIONS.map(function(v){ return R().loadText(v).catch(function(){}); })).then(function(){ if (X !== me) return; me.state = "ask"; j = judge(); if (j.ok || j.look) right(j.tr); else { me.grade = j; miss(); } });
+}
+function miss(){
+  X.state = "miss"; sound("flick");
+  var words = X.way < 100 ? X.tokens.map(function(w, i){ var g = X.mask.indexOf(i) >= 0; return '<span class="wv-w' + (X.missed.indexOf(i) >= 0 ? " is-lost" : g ? " is-in" : "") + '">' + esc(w.raw) + "</span>"; }).join(" ") : R().marksHTML(X.grade.target, X.grade.grade);
+  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + "</span></div><h3>" + esc(t("missT")) + '</h3><div class="wv-verse is-read" tabindex="0">' + words + '</div><p class="wv-say" role="status">' + esc(X.free && X.o.after ? X.o.after() : t(X.way < 100 ? "missTap" : "missType")) +
+    '</p>' + (X.free && X.o.tries === false ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
+  var g = $('[data-wv="again"], [data-wv="good"]'); if (g) g.focus({ preventScroll: true });
+}
+function right(tr){
+  X.state = "right"; if (X.way >= 100) (X.typed = X.typed || {})[key()] = tr || X.tr;
+  if (X.i < X.keys.length - 1){ var me = X; sound("correct"); setTimeout(function(){ if (X === me){ X.i++; deal(); } }, calm() ? 250 : 650); return; }
+  if (X.free){ var it = X; it.given = true; if (it.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(it.typed), it.typed[it.keys[0]]);
+    Promise.all([Promise.resolve().then(function(){ return it.o.right ? it.o.right(it.tr) : ""; }).catch(function(){ return ""; }), new Promise(function(ok){ setTimeout(ok, calm() ? 0 : 350); })]).then(function(r){ if (X === it) sealed(r[0] || ""); }); return; }
+  var o = X.o, e = { place: o.place, p: X.p }; X.given = true; due(without(e.place).concat(e));
+  handing = true; hand(e).then(function(r){ handing = false; if (r) due(without(e.place)); else if (X && X.o === o) say(t("waits")); }, function(){ handing = false; });
+  if (X.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(X.typed), X.typed[X.keys[0]]);
+  var self = X; setTimeout(function(){ if (X === self) sealed(); }, calm() ? 0 : 350);
+}
+function pagesNow(){ var h = house(), d = due(); return ROAD.filter(function(p){ return hasIt(h, p) || d.some(function(e){ return e.place === p; }); }); }
+function sealed(brings){
+  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal");
+  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
+    (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
+  var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
+}
+document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });
+var again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); } });
+root.addEventListener("online", function(){ setTimeout(function(){ handAll(); metIn(); }, 1500); });
+root.TPWorld = { core: CORE, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return pagesNow().indexOf(place) >= 0; }, pages: pagesNow, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
+  hall: function(){ return handAll().then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
+})(typeof window !== "undefined" ? window : globalThis);

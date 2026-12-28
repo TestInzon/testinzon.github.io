@@ -45,11 +45,11 @@ def hall(x,d,amt,dark):
     y=np.fft.irfft(np.fft.rfft(x,N)*np.fft.rfft(h,N),N)[:len(x)]; return x+amt*y
 def drive(x,a): return np.tanh(a*x)/np.tanh(a)
 def loud(x): w=int(.05*SR); y=band(x,250); return 20*np.log10(np.sqrt(max(np.convolve(y**2,np.ones(w)/w,'same').max(),1e-12)))
-def save(name,x,db,tail=.05):
+def save(name,x,db,tail=.05,rate='80k'):
     """db: its loudest 50 ms above 250 Hz, which is what a phone plays"""
     x=band(x,55); x=np.tanh(x/np.abs(x).max()*1.3); x=fade(x,.0008,tail); x*=10**((db-loud(x))/20)
     if np.abs(x).max()>.92: sys.exit(f'{name}: {db} dB would clip, ask for {db-20*np.log10(np.abs(x).max()/.88):.0f}')
-    subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','80k','-map_metadata','-1',os.path.join(OUT,name+'.mp3')],input=x.astype('<f4').tobytes(),check=True)
+    subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a',rate,'-map_metadata','-1',os.path.join(OUT,name+'.mp3')],input=x.astype('<f4').tobytes(),check=True)
     print(f'{name:14s}{len(x)/SR:5.2f}s  phone {loud(x):6.1f} dB  peak {np.abs(x).max():.2f}  {os.path.getsize(os.path.join(OUT,name+".mp3"))} bytes')
 C5,E5,G5,C6,E6=523.25,659.25,783.99,1046.5,1318.5
 
@@ -147,3 +147,32 @@ x=band(ken('doorOpen_2'),90,6000); save('k-door-up',fade(x/np.max(np.abs(x)),.00
 for n,(a,b,c) in enumerate(((1,3,1),(4,0,3)),1):
     m=new(.24); put(m,hit(f'impactGeneric_light_00{a}',.003,.12),.03,1.); put(m,hit(f'impactGeneric_light_00{b}',.003,.12),.036,.7); put(m,hit(f'impactSoft_medium_00{c}',.003,.12),.03,.35); save(f'k-five-{n}',hall(m,.3,.16,3600),-19,.05)
 m=new(.36); put(m,hit('metalClick',.004,.12,300,7000),.02,.8); put(m,hit('metalLatch',.004,.14,300,7000),.095,1.); save('k-shutter',m,-25,.05)
+
+# ── Fishing and the rental boats (fishing.js, boats.js, v2.720.0) ── the water is drawn here, reel and boards are Kenney's
+def drop(f0,f1,d,g=1.): t=T(d); f=f0+(f1-f0)*np.minimum(t/(d*.55),1)**.7; return g*np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(t/.003,1)*np.exp(-t*7/d)
+def wash(d,lo,hi,a=.012,k=3.): t=T(d); return band(R.standard_normal(len(t)),lo,hi)/3*np.minimum(t/a,1)*np.exp(-t*k*2.2/d)
+def bubbles(m,at,n,span,f=(420,1100),g=.5):
+    for i in range(n): c=f[0]+(f[1]-f[0])*R.random(); put(m,drop(c,c*1.7,.05+.05*R.random(),g*(.5+.5*R.random())),at+span*(i+R.random()*.8)/n)
+def ticks(m,at,n,gap,g=.5,grow=1.):
+    for i in range(n): put(m,hit('metalClick',.002,.035,900,7000,1+.12*(i%2)),at,g*(.75+.25*R.random())); at+=gap; gap*=grow
+m=new(.62); put(m,whoosh(.34,500,3200,.2),.01,.55); put(m,hit('cloth1',.02,.14,500,5000),.05,.3); ticks(m,.2,9,.026,.34,1.12); save('k-fish-cast',m,-27,.08)
+for i,(a,b) in enumerate(((430,980),(360,820)),1): m=new(.4); put(m,wash(.16,600,5200),.012,.5); put(m,drop(a,b,.13),.012,.9); bubbles(m,.10,3,.16,(600,1300),.28); save(f'k-fish-plop-{i}',m,-29,.1)
+m=new(.62); put(m,drop(360,900,.12),.01,.9); put(m,wash(.18,500,4800),.01,.5); put(m,drop(420,1050,.11),.13,.9); put(m,tri(G5,.16,.34),.13); put(m,tri(C6,.26,.36),.25); save('k-fish-bite',m,-21,.12)
+m=new(.5); ticks(m,.01,12,.030,.55,.96); put(m,whoosh(.3,700,2600,.16),.02,.25); put(m,tri(E5,.18,.16),.02); save('k-fish-hook',m,-25,.1)
+m=new(.5); put(m,wash(.32,350,3600,.02),.01,.8); put(m,drop(300,640,.15),.03,.5); ticks(m,.02,8,.034,.4,1.05); save('k-fish-pull',m,-27,.12)
+m=new(.42); ticks(m,.01,15,.017,.5,1.06); put(m,tri(E5,.10,.14),.02); put(m,tri(C5,.16,.14),.12); save('k-fish-slip',m,-27,.1)
+for i in (1,2): m=new(.14); put(m,hit('metalClick' if i==1 else 'metalLatch',.002,.04,700,5200,1.1 if i==1 else 1.35),.006,.7); save(f'k-fish-tick-{i}',m,-38,.02)
+m=new(1.25); put(m,wash(.6,300,5200,.02,2.2),.01,.8); bubbles(m,.10,7,.5,(420,1200),.3)
+for k,(f,at) in enumerate(((C5,.10),(E5,.19),(G5,.28),(C6,.37))): put(m,tri(f,.5 if k==3 else .22,.36),at)
+save('k-fish-out',hall(m,.5,.16,4200),-20,.2)
+m=new(.8); [put(m,tri(f,.3,.34),at) for f,at in ((G5,.01),(C6,.11),(E6,.21))]; bubbles(m,.1,3,.25,(700,1300),.18); save('k-fish-kept',hall(m,.4,.16,4600),-22,.2)
+m=new(.7); put(m,drop(340,760,.13),.05,.9); put(m,wash(.3,400,4200),.05,.7); bubbles(m,.2,4,.3,(400,900),.3); put(m,tri(G5,.16,.16),.02); put(m,tri(E5,.24,.16),.14); save('k-fish-back',m,-27,.14)
+t=T(1.15); f=np.interp(t,[0,.10,.34,.40,.52,1.0],[E5,E5*1.02,E5,G5,G5*1.03,G5]); g=np.interp(t,[0,.05,.30,.37,.44,.85,1.1],[0,1,.8,.1,1,.7,0]); y=(np.sin(2*np.pi*np.cumsum(f)/SR)+.18*np.sin(4*np.pi*np.cumsum(f)/SR)+.05*band(R.standard_normal(len(t)),400,1600))*g; m=new(1.5); put(m,y,.01,.8); save('k-fish-call',hall(m,.9,.42,2600),-27,.3)
+m=new(.7); put(m,hit('handleCoins',.02,.3,900,8000),.03,.35); put(m,tri(G5,.2,.3),.02); put(m,tri(C6,.4,.34),.12); save('k-fish-tip',hall(m,.4,.14,5000),-24,.15)
+t=T(4.2); y=np.zeros(len(t))
+for a,b,f0,f1,f2 in ((0,1.9,98,147,110),(1.7,4.1,123.5,196,130.8)):
+    q=(t>a)&(t<b); u=(t[q]-a)/(b-a); f=np.interp(u,[0,.4,1],[f0,f1,f2])*(1+.006*np.sin(u*34)); p=2*np.pi*np.cumsum(f)/SR; y[q]+=(np.sin(p)+.55*np.sin(2*p)+.30*np.sin(3*p)+.12*np.sin(4*p))*np.sin(np.pi*u)**.8
+m=new(4.8); put(m,y,.05,.7); put(m,wash(3.4,120,900,.9,.8),.2,.25); save('k-fish-huge',hall(m,2.2,.6,1500),-27,1.,'24k')      # low and slow: a third of the size does
+m=new(.55); put(m,hit('impactWood_medium_001',.004,.2,70,2400),.02,.8); put(m,hit('footstep_wood_002',.004,.16,80,3000),.15,.5); put(m,wash(.34,300,2600,.05),.12,.4); save('k-boat-on',m,-25,.12)
+m=new(.5); put(m,hit('footstep_wood_003',.004,.16,80,3000),.02,.6); put(m,wash(.32,300,2600,.05),.05,.5); bubbles(m,.12,3,.2,(420,800),.22); save('k-boat-off',m,-26,.12)
+for i,n in enumerate(('000','003'),1): m=new(.4); put(m,hit(f'impactWood_medium_{n}',.004,.22,60,1800),.02,.9); put(m,wash(.26,250,2200,.03),.04,.35); save(f'k-boat-bump-{i}',m,-25,.1)

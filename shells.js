@@ -48,9 +48,11 @@
     review: 3, reviewMax: 25, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
     verse: 4, verseDay: 13, chapter: 13, badge: 20, one: 50,
     solo: 12, soloDay: 3, tog: [20, 24, 27, 30], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
+    fish: 6, fishDay: 10, driver: 1, quest: 6,      // in the world: a fish kept, so many a day; of it to whoever steers the boat; what a place's own quest pays, once a day in each
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
+  var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake"];
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
   // What can be bought. Colours and accessories belong to one character, a vehicle to all.
@@ -313,6 +315,27 @@
       if (h.ch[ev.c]) return null;
       h.ch[ev.c] = 1; add("chapter", P.chapter, { c: ev.c });      // the one thing Origin pays for; it isn't a round
     }
+    /* In the world (the owner, 28 Dec 2026: "How about six?", "you can catch 10 a day"). A fish kept after its verse: { key, f, boat }. The day's number stands here, in the
+       same change that pays, so a second page, a second device or the same line sent twice can't add an eleventh. boat: somebody else steers, and one shell is theirs */
+    else if (ev.type === "fish"){
+      var F = h.fish = h.fish || {}, done_ = list(F.k);
+      if (!ev.key || !/^[a-z]{3,10}$/.test(ev.f || "") || done_.indexOf(ev.key) >= 0 || num(d.fish) >= P.fishDay) return null;
+      d.fish = num(d.fish) + 1; F.n = num(F.n) + 1; F.k = done_.concat(ev.key).slice(-12); F.s = F.s || {}; F.s[ev.f] = num(F.s[ev.f]) + 1;
+      if (num(ev.cm) > num((F.cm || {})[ev.f])) (F.cm = F.cm || {})[ev.f] = Math.round(num(ev.cm));
+      add("fish", P.fish - (ev.boat ? P.driver : 0), { f: ev.f });
+    }
+    /* The driver's shell (waterside.js): the catcher's page has paid five and laid the sixth out. "d…": I steered and took it. "b…": nobody took it, so it is the
+       catcher's after all. Once for each fish, and never more than five full boats in a day */
+    else if (ev.type === "tip"){
+      var K_ = h.fish = h.fish || {}, had_ = list(K_.t), was_ = /^d/.test(ev.key || "") ? "tip" : "";
+      if (!/^[bd][0-9a-z_|]{6,40}$/.test(ev.key || "") || had_.indexOf(ev.key) >= 0 || (was_ && num(d.tip) >= P.fishDay * 5) || (!was_ && num(d.tb) >= P.fishDay)) return null;
+      K_.t = had_.concat(ev.key).slice(-12); if (was_) d.tip = num(d.tip) + 1; else d.tb = num(d.tb) + 1; add("fish", P.driver, { t: 1 });
+    }
+    // The quest of a place, once a day: { place }
+    else if (ev.type === "quest"){
+      if (QUESTS.indexOf(ev.place) < 0 || (d.q || {})[ev.place]) return null;
+      (d.q = d.q || {})[ev.place] = 1; add("quest", P.quest, { place: ev.place });
+    }
     else if (ev.type === "badge"){
       h.ach = h.ach || {};
       if (h.ach[ev.id] || /^origin_/.test(ev.id)) return null;
@@ -329,7 +352,7 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!(num(ev.n) > 0)) return null;
       if (!first) return joined(h, ev, c);
-      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
       add("guest", Math.min(P.dayCap, num(ev.n)));
@@ -386,6 +409,10 @@
     if (tog) n -= Math.ceil(num(gd.tg || tog * P.tog[0]) * Math.max(0, Math.min(tog, num(d.tog) + tog - P.togDay)) / tog);
     Object.keys(gd.p || {}).forEach(function(k){ d.p = d.p || {}; d.p[k] = num(d.p[k]) + num(gd.p[k]); });
     ["solo", "tog", "tg", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
+    // Fish and quests of the same day: together no more than a day allows
+    var over = Math.max(0, num(d.fish) + num(gd.fish) - P.fishDay); if (num(gd.fish)){ n -= over * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
+    if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); }
+    Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
     if (gd.done) d.done = 1;
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
@@ -603,12 +630,14 @@
     h3: { en: "Get a new verse all right in a game, every word hidden", ko: "게임에서 모든 단어를 가리고 새 구절 다 맞히기" }, h3n: { en: "{verse} a verse", ko: "구절마다 {verse}개" },
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
+    hFish: { en: "Catch a fish and complete its verse", ko: "물고기를 낚고 그 말씀 완성하기" }, hFishn: { en: "{fish} a fish, up to {fishDay} fish a day", ko: "한 마리에 {fish}개, 하루 {fishDay}마리까지" },
+    hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
-    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" },
+    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" }, in_village: { en: "The village", ko: "마을" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
@@ -1078,9 +1107,9 @@
   /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
-  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"] }, EVERY = ["h8", "h5"];
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer"] }, EVERY = ["h8", "h5"];
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
-  var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review" }[location.pathname.split("/").pop()] || "stamp";
+  var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review", "square.html": "village" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
   function actHTML(list, note){ return '<ul class="' + list + '">' + lines(PAYS[act]) + "</ul>" + (NOTES[act] ? '<p class="' + note + '">' + NOTES[act].map(function(k){ return esc(w(k)); }).join(" ") + "</p>" : ""); }
   function waysHTML(list, note){
@@ -1118,6 +1147,10 @@
     // o: { n: verses of this sitting with a real try, seen: all of them, all: nothing left for today, next: the next day with reviews }
     review: function(o){ line = null; return run(Object.assign({ type: "review" }, o)).then(told); },
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
+    // In the world: resolves with what was paid, or null when the day has had its fish, or its quest there
+    fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, tip: function(key){ return run({ type: "tip", key: key }); },
+    world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; });
+      return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
     // v2.374.0: the account's achievements, once a page: one that was earned and never paid (the page was left in between) is paid now, without a word
     badges: function(all){
