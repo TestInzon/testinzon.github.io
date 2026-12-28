@@ -66,7 +66,7 @@ async function run(o){
     set.forEach((r, i) => { const part = r.out.find(l => /part/.test(l.k)), first = r.out.indexOf(part) === (r.out[0].k === "ic-you" ? 1 : 0);
       check(`${where}, ${who[i][0]}: what I am comes first, and largest`, first && who[i][2].test(part.text) && r.out.every(l => l === part || l.size < part.size * .85), r.out.map(l => l.text)); check(`${where}, ${who[i][0]}: every line fits the card`, r.out.every(l => l.fits) && r.side <= 0, r.out.filter(l => !l.fits).map(l => l.text));
       check(`${where}, ${who[i][0]}: it can be read (12 px)`, r.out.every(l => l.size >= 12), r.out.map(l => l.size));
-      const c = set[0], off = r.out.filter((l, k) => !c.out[k] || l.k !== c.out[k].k || l.at !== c.out[k].at || l.look !== c.out[k].look || Math.abs(l.rows - c.out[k].rows) > (/word/.test(l.k) && (o.long || o.topic === "signs") ? 9 : /word|is|clue/.test(l.k) ? 1 : 0));
+      const c = set[0], off = r.out.filter((l, k) => !c.out[k] || l.k !== c.out[k].k || l.at !== c.out[k].at || l.look !== c.out[k].look || Math.abs(l.rows - c.out[k].rows) > (/word/.test(l.k) && (o.long || o.topic === "signs") ? 9 : /word/.test(l.k) || /clue/.test(l.k) && o.name ? 1 : 0));
       if (i) check(`${where}, ${who[i][0]}: line by line like a civilian's`, r.out.length === c.out.length && !off.length, off.map(l => [l, c.out.find(x => x.k === l.k)]));
     });
     check(where + ": the small line is there for all", set.every(r => r.out.some(l => l.k === "ic-is" && l.text) || where === "film" && o.topic === "signs" && o.h <= 640));

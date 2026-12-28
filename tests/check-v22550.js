@@ -34,7 +34,7 @@ for (const lang of ["en", "ko"]) for (const [k, l] of [["imp.markSuspicious", "i
 // 2. One place for both, and nothing else asks for the role.
 const deal = cine.slice(cine.indexOf("function deal("), cine.indexOf("// ── 2. Title cards"));
 check("the film turns one card for everyone: no picture, class or color by the role", !/wolf|danger|\brole\s*===\s*"impostor"/.test(deal) && /impCardHTML\(impState\.room, mine\)/.test(deal));
-check("every line of a card is as tall as the tallest any player could have there", /impCardHTML\(room, rev\)/.test(fn(html, "impRenderReveal")) && /impSameSize\(escapeHTML\(mine\[k\]\), others/.test(fn(html, "impCardHTML")) && /const mine = impCardText\(room, rev\), all = impCardsOf\(room\)/.test(fn(html, "impCardHTML")));
+check("every line of a card is as tall as the tallest any player could have there", /impCardHTML\(room, rev\)/.test(fn(html, "impRenderReveal")) && /impSameSize\(say\(mine\[k\]\), others\.map\(say\)\)/.test(fn(html, "impCardHTML")) && /const mine = impCardText\(room, rev\), all = impCardsOf\(room\)/.test(fn(html, "impCardHTML")));
 check("how a card's words look goes by the line, never by the role", !/\.imp-word\b|\.cine-face\.wolf|\.cine-role \.(cine-word|imp-role)|\.ic-(imp|guard|watch|civ|wolf)/.test(css) && /\["you", "part", "at", "night", "word", "is", "clue"\]/.test(fn(html, "impCardHTML")) && !/role|job|impostor/.test(fn(html, "impCardHTML")));
 check("no picture on a card: it could be told from across a table", !/<img|<svg|RRG\.ic|avatarHTML/.test(fn(html, "impCardHTML") + fn(html, "impCardText")));
 check("what I am is the largest line", /\.imp-card-text \.ic-part\{ font-size:1\.55em; font-weight:700;/.test(css));

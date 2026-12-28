@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.631.0] — 28 December 2026 AEDT — Impostor: the small lines of a card take two rows for everybody
+
+- In Korean many words had their small line on one row, while an impostor's tip took two: somebody beside them could have seen it without reading. Every
+  small line breaks at the space nearest its middle now, so it stands on two rows on every card, in both languages.
+- **Checks:** tests/card.mjs fails if a row more or less stands on any card. No Firebase change.
+
 ## ✨ [2.630.0] — 28 December 2026 AEDT — Impostor: your card says at once who you are
 
 - **The card is read from the top now:** who you are (a civilian, the Guardian, the Watchman, an impostor) comes first and is the largest thing on it, then

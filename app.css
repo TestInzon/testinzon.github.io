@@ -1579,7 +1579,7 @@ button.imp-chip:hover{ border-color:var(--accent); }
 .imp-card-text .imp-same > *{ align-self:start; } .imp-card-text .ic-word .imp-same > *{ align-self:end; }
 .imp-card-text .ic-part{ font-size:1.55em; font-weight:700; line-height:1.15; white-space:nowrap; } .imp-card-text .ic-at{ margin-top:.3em; }
 .imp-card-text .ic-word{ margin-top:.5em; padding-top:.5em; border-top:1.5px solid rgba(255,255,255,.34); font-size:1.12em; font-weight:700; line-height:1.2; } .imp-card-text .ic-word.long{ font-size:1em; } .imp-card-text .ic-clue{ margin-top:.45em; }
-.imp-card-text :is(.ic-is, .ic-clue){ max-width:12.6em; margin-left:auto; margin-right:auto; }   /* two rows on every card, not one on some */ @media (max-width:359px){ .imp-reveal-body .imp-card-text{ font-size:.93rem; } }
+.imp-card-text :is(.ic-is, .ic-clue){ white-space:pre-line; }   /* two rows on every card (impTwoRows), not one on some */ @media (max-width:359px){ .imp-reveal-body .imp-card-text{ font-size:.93rem; } }
 .imp-same{ display:grid; } .imp-same > *{ grid-area:1 / 1; align-self:center; } .imp-same > [aria-hidden]{ visibility:hidden; }
 .imp-card-goal{ margin:4px 0; font-size:.92rem; }
 .imp-clue-list{ list-style:none; margin:6px 0 10px; padding:0; }
