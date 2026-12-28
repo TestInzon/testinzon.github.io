@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.726.0] — 2026-12-28 AEDT — Faded garage buttons are easier to read in the dark
+
+- **motion.css:** half see-through in front of a white wall, the words of the dark look were a shade too faint (contrast 2.94, now over 3): they are plain white while faded.
+- **tests/quiet.mjs:** knows the Photo button, which on a small phone makes two rows; it now looks that no button lies on another, in one row or two.
+- **Status:** On Test. No Firebase change.
+
 ## 🌄 [2.725.0] — 2026-12-29 AEDT — The village's hills are smooth, and its trees throw a real shadow
 
 - **Asked by:** the owner's wish of Dec 28 that every spot should feel looked after; seen on our own pictures.
