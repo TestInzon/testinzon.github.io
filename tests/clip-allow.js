@@ -57,7 +57,7 @@ export const ALLOW = [
   { s: "ride", a: "^(foot|leg|tail)$", b: "^vehicle (skateboard|hoverboard)$", deep: .06, why: "soles, and Finn's fluke, press into the rubber of the deck in a bend" },
   { s: "ride", a: "^clothes on the chest$", b: "^(harness|vehicle glider)$", deep: .10, why: "the lines hang in loops of the jacket, and the thick jacket leans on the bar" },
   { s: "ride", a: "^(ear|crest|head)$", b: "^vehicle glider$", deep: .06, why: "a soft ear or a feather brushes the frame when one leans into a bend" },
-  { s: "home|race", who: "paddy", a: "^(head|jaw|trunk)$", b: "^clothes on the chest$", deep: .30, why: "lying in the glider the platypus lays the big cheeks over the collar of the flying jacket" },
+  { s: "home|race", who: "paddy", a: "^(head|jaw|trunk|arm[LR])$", b: "^clothes on the chest$", deep: .30, why: "lying in the glider the platypus lays the big cheeks over the collar of the flying jacket, and has the shoulders under it" },
   { s: "home", a: "^feet above the ground$", say: "cheering", deep: .045, why: "a small hop for joy, three centimetres" },
   { s: "home", who: "koda|koki", a: "^(ear|crest)$", b: "^vehicle glider$", say: "^the pose .* on the glider", deep: .05, why: "one moment as a somersault begins straight after another one: a soft ear or a feather brushes the frame" },
   { s: "home", who: "koda", a: "^ear$", b: "^vehicle glider$", deep: .035, why: "the frame runs close behind a big round ear" },

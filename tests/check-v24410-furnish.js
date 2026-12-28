@@ -13,8 +13,9 @@ const h3 = read("house3d.js"), f3 = read("furnish3d.js"), ho = read("house.js"),
 
 // 1. The shop
 check("at least ten things, in seven places", K.length >= 10 && PLACES.length === 7, [K.length, PLACES]);
-check("every place has a choice, and in all but the corner something for 80 shells or less", PLACES.every(p => K.filter(k => T[k][0] === p).length >= 2 && (p === "corner" || K.some(k => T[k][0] === p && T[k][1] <= 80))));
-check("each has its price, and only they have one", K.every(k => C.price("h-" + k) === T[k][1] && T[k][1] >= 40) && ["h-throne", "h-", "h-cloud-red", "h-constructor", "h-toString"].every(x => C.price(x) === 0));
+check("every place has a choice, and in all but the corner something for 80 shells or less", PLACES.every(p => K.filter(k => T[k][0] === p).length >= 2 && (p === "corner" || K.some(k => T[k][0] === p && !C.keepOf(k) && T[k][1] <= 80))));
+const SOLD = K.filter(k => !C.keepOf(k));      // a keepsake is given, never sold: tests/check-v2-keepsakes.js
+check("each has its price, and only they have one", SOLD.every(k => C.price("h-" + k) === T[k][1] && T[k][1] >= 40) && ["h-throne", "h-", "h-cloud-red", "h-constructor", "h-toString"].every(x => C.price(x) === 0));
 const h = C.buy({ purse: { earned: 100, spent: 0 } }, "h-cloud"); check("the price leaves the purse, once", C.balance(h) === 20 && !C.buy(h, "h-cloud") && !C.buy(h, "h-star"));
 // 2. What stands
 const own = { "h-cloud": 80, "h-star": 160 }; const at = (home, all) => C.homeOf(all ? home : { owned: own, home }, all);
@@ -29,7 +30,7 @@ check("somebody else's garage takes only what this page knows", JSON.stringify(a
 const list = (/export const THINGS = \{([\s\S]*?)\n?\};/.exec(f3) || [])[1] || "", there = {}; for (const m of list.matchAll(/(\w+): \{ at: '(\w+)'/g)) there[m[1]] = m[2];
 check("the shop and the 3D agree on every thing and its place", K.length === Object.keys(there).length && K.every(k => there[k] === T[k][0]), K.filter(k => there[k] !== T[k][0]));
 check("every place has its spot, its look and its side in the show", PLACES.every(p => new RegExp("\\b" + p + ": \\{ at: \\[").test(f3) && new RegExp("\\b" + p + ": \\{ cx:").test(h3) && new RegExp("side0 = \\{[^}]*\\b" + p + ":").test(show)));
-const bad = K.filter(k => !(kb(`furnish/${k}.thing`) > 1 && kb(`furnish/${k}.thing`) < 125 && kb(`furnish/${k}.thing.gz`) > .5 && kb(`furnish/${k}.thing.gz`) < 42 && kb(`furnish/${k}.webp`) > 1 && kb(`furnish/${k}.webp`) < 60 && kb(`assets/house/things/${k}.webp`) > 1 && kb(`assets/house/things/${k}.webp`) < 40));
+const bad = SOLD.filter(k => !(kb(`furnish/${k}.thing`) > 1 && kb(`furnish/${k}.thing`) < 125 && kb(`furnish/${k}.thing.gz`) > .5 && kb(`furnish/${k}.thing.gz`) < 42 && kb(`furnish/${k}.webp`) > 1 && kb(`furnish/${k}.webp`) < 60 && kb(`assets/house/things/${k}.webp`) > 1 && kb(`assets/house/things/${k}.webp`) < 40));
 check("a shape, its paint and a picture for each, none of them heavy", !bad.length, bad.map(k => [k, kb(`furnish/${k}.thing`), kb(`furnish/${k}.thing.gz`), kb(`furnish/${k}.webp`), kb(`assets/house/things/${k}.webp`)]));
 check("whoever stands or sits on a thing is set on its real height, in the house and in the show", /high: \/rug\|seat\/\.test\(place\)/.test(f3) && /who\.update\(dt, now\); if \(legs && legs\.inside\) standing\(\); else settle\(\)/.test(h3) && /s\.settle\(a\.digs\)/.test(show));
 check("and the browser checks for holes and feet are in the full run", /tests\/holes\.mjs/.test(read("tests/run-all.sh")) && /tests\/feet\.mjs/.test(read("tests/run-all.sh")));

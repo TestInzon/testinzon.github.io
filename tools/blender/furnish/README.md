@@ -18,3 +18,18 @@ Then `node tests/holes.mjs`.
 
 **Somebody stands or sits on it.** A rug is one skin without steps; whatever is sewn on it is as flat as thread. `furnish3d.js`
 measures its height by itself and `house3d.js` sets the feet on it. Then `node tests/feet.mjs`.
+
+## The keepsakes (`keepsakes/`)
+
+A small sculpture from each of the fifteen places of the world, given for its quest and never sold (`KEEPS` in `shells.js`).
+
+- `keepsakes.py`, `real_bits.py`: the shapes. Where a place is built already, the sculpture starts from its own models, exported from
+  `tools/blender` as arrays (`NPZ` in `real_bits.py`): the hall and its Mountain, the clock tower, the mill, the wheel, the engine, the kart.
+- `light.py`: as many sides as the size asks for, and each bit thinned on its own with a measured error, never the whole at once
+  (that tore holes). Needs `meshoptimizer`.
+- `keepshop.py <place>... 16`: on the little table, painted, into `out/keep<place>.thing`, `.thing.gz` and `.webp`. A part that turns
+  (bell, sails, wheel) is poured between `moving(name, pivot)` and `still()`; `turn` in `furnish3d.js` names it.
+
+Another one: a shape in `real_bits.py`, a line in `KEEPS` (`shells.js`), in `THINGS` (`furnish3d.js`) and in `THING` (`things.js`), its
+picture in `assets/house/things/`, then `node tests/check-v2-keepsakes.js`. No words in the paint: the plate is written by `furnish3d.js`
+in the player's language.

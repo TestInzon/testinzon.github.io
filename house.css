@@ -100,6 +100,11 @@ body.house-page #projBg{ display:none; }
 #hsBody#hsBody#hsBody#hsBody .hs-places{ --seg-pad:6px; --seg-h:38px; --seg-on:var(--accent-tint); --seg-on-ink:var(--accent); --seg-bg:transparent; margin:12px 0 0; }
 #hsBody#hsBody#hsBody#hsBody .hs-places > button{ flex:1 1 auto; white-space:nowrap; padding-inline:4px; }      /* five words side by side: each as wide as it needs, on one line (Korean, 320 wide) */
 .hs-places + .hs-shelf{ margin-top:8px; }
+/* the five of the garage hold longer words: a step smaller in a narrow panel, as the tabs above are, and their dot takes no width */
+#hsBody#hsBody#hsBody#hsBody .hs-areas{ container-type:inline-size; } #hsBody#hsBody#hsBody#hsBody .hs-areas > button{ position:relative; }
+.hs-areas .hs-wears{ position:absolute; top:5px; right:5px; width:6px; height:6px; margin:0; }
+@container (max-width:360px){ #hsBody#hsBody#hsBody#hsBody .hs-areas > button{ padding-inline:3px; font-size:.8rem; } }
+@container (max-width:312px){ #hsBody#hsBody#hsBody#hsBody .hs-areas > button{ padding-inline:2px; font-size:.75rem; } }
 /* something is worn there */
 .hs-wears{ display:inline-block; width:7px; height:7px; margin-left:5px; border-radius:50%; background:var(--accent); vertical-align:middle; }
 .hs-places .active .hs-wears{ background:currentColor; }

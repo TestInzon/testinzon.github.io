@@ -14,7 +14,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fai
 // 1. The numbers themselves
 const flat = Object.keys(P).flatMap(k => [].concat(P[k]).map((n, i) => [k + (Array.isArray(P[k]) ? i + 1 : ""), n]));
 check("every number in P is whole and more than nothing (" + flat.length + ")", flat.length >= 28 && flat.every(e => whole(e[1]) && e[1] > 0), flat.filter(e => !whole(e[1]) || !e[1]));
-const prices = Object.keys(C.THINGS).map(k => "h-" + k).concat(Object.keys(C.RIDES).map(k => "v-" + k), Object.keys(C.PAINTS).map(k => "p-car-" + k), Object.keys(C.COLS).flatMap(id => C.COLS[id].map(c => "c-" + id + "-" + c).concat(C.pieces(id).map(p => "a-" + id + "-" + p))));
+const prices = Object.keys(C.THINGS).filter(k => !C.keepOf(k) /* a keepsake is given, never sold */).map(k => "h-" + k).concat(Object.keys(C.RIDES).map(k => "v-" + k), Object.keys(C.PAINTS).map(k => "p-car-" + k), Object.keys(C.COLS).flatMap(id => C.COLS[id].map(c => "c-" + id + "-" + c).concat(C.pieces(id).map(p => "a-" + id + "-" + p))));
 check("every price too (" + prices.length + ")", prices.length > 150 && prices.every(i => whole(C.price(i)) && C.price(i) > 0), prices.filter(i => !whole(C.price(i)) || !C.price(i)));
 
 // 2. Never less than before the raise

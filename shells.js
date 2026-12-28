@@ -81,6 +81,18 @@
     mirrorball: ["lamp", 160],
     /* and from Wally's, once his new character sheet was there (27 Dec 2026) */
     hedge: ["corner", 160], pogo: ["wall", 80], wattle: ["table", 40], wateringcan: ["table", 40], flowerpots: ["table", 40], basket: ["lamp", 80] };
+  /* The keepsakes (the owner, 28 Dec 2026: "a sculpture that can go in their house or something", "a keepsake for the house sounds great"): one small sculpture from each
+     place of the world, given the first time its quest is done (apply, "quest"), never sold: price 0, owned["h-keepvillage"] = 1. The place, and what its
+     keepsake is called. Milk and honey comes with the necklace, "w-milkhoney". The shapes: furnish3d.js; made in tools/blender/furnish/keepshop.py */
+  var KEEPS = { village: ["The village square", "마을 광장", "Village bell", "마을의 종"], harvest: ["Harvest", "추수 들판", "Windmill and apple cart", "풍차와 사과 수레"], circuit: ["Race day circuit", "경주장", "Finish line", "결승선"],
+    beach: ["Beach road", "해변 도로", "Lighthouse and a letter", "등대와 편지"], outback: ["Outback", "아웃백", "Red rock waterhole", "붉은 바위 샘"], camp: ["The forest camp", "숲속 캠프", "Campfire", "모닥불"],
+    bridge: ["Harbour Bridge", "하버 브리지", "Signal flags", "신호 깃발"], city: ["Night city", "밤의 도시", "Singing tiles", "노래하는 타일"], study: ["The detective’s room", "탐정의 방", "Gramophone", "축음기"], train: ["The night train", "야간열차", "Red engine", "빨간 기관차"],
+    lodge: ["The snowy lodge", "눈 내리는 산장", "Milk and honey", "젖과 꿀"], blossom: ["Blossom valley", "꽃 피는 골짜기", "Kite with a verse", "말씀을 단 연"], library: ["The old library", "오래된 도서관", "Tower of books", "책 탑"],
+    lake: ["The lake", "산 아래 호수", "Paper boat", "종이배"], mountain: ["The Mountain", "산", "Way to the top", "정상으로 가는 길"] };
+  Object.keys(KEEPS).forEach(function(p){ THINGS["keep" + p] = ["table", 0]; });
+  function keepOf(k){ var m = /^keep([a-z]+)$/.exec(k || ""); return m && Object.prototype.hasOwnProperty.call(KEEPS, m[1]) ? m[1] : ""; }      // the place a thing is the keepsake of
+  function given(h, place){ var o = h.owned = h.owned || {}, k = "h-keep" + place; if (!Object.prototype.hasOwnProperty.call(KEEPS, place) || o[k]) return ""; o[k] = 1; if (place === "lodge") o["w-milkhoney"] = 1; return place; }
+  function kept(h, g){ Object.keys((g || {}).owned || {}).forEach(function(k){ if (keepOf(k.slice(2)) && k.slice(0, 2) === "h-" || k === "w-milkhoney") (h.owned = h.owned || {})[k] = 1; }); return h; }      // what a guest was given comes along
   /* What another thing has taken the place of (the owner, 26 Dec 2026). Whoever bought the old one owns the new one, and it stands where the old one stood:
      nothing in an account is written anew, the old name is only read as the new one, here and in a friend's garage. */
   var ONCE = { lighthouse: "lampstand" };
@@ -242,7 +254,7 @@
   }
   /* c: { now, day, account, stamp }  now and day by the server's clock; stamp: what stands for "now" in the database */
   function apply(was, ev, c){
-    var h = copy(was), parts = [], note = "";
+    var h = copy(was), parts = [], note = "", gave = "";
     // Something that waited for the line counts for the day it was done, as long as nothing newer has happened (due, below)
     var on = num(ev.day);
     if (on && on < c.day && on > c.day - 8 && !(num((h.day || {}).k) > on)) c = Object.assign({}, c, { day: on });
@@ -340,10 +352,10 @@
       if (!/^[bd][0-9a-z_|]{6,40}$/.test(ev.key || "") || had_.indexOf(ev.key) >= 0 || (was_ && num(d.tip) >= P.fishDay * 5) || (!was_ && num(d.tb) >= P.fishDay)) return null;
       K_.t = had_.concat(ev.key).slice(-12); if (was_) d.tip = num(d.tip) + 1; else d.tb = num(d.tb) + 1; if (!was_ && BAG.on && num(K_.w) > 0){ K_.w = num(K_.w) + P.driver; bagged = P.driver; } else add("fish", P.driver, { t: 1 });
     }
-    // The quest of a place, once a day: { place }
+    // The quest of a place, once a day: { place }. The first time ever it gives the place's keepsake too (given)
     else if (ev.type === "quest"){
       if (QUESTS.indexOf(ev.place) < 0 || (d.q || {})[ev.place]) return null;
-      (d.q = d.q || {})[ev.place] = 1; add("quest", P.quest, { place: ev.place });
+      (d.q = d.q || {})[ev.place] = 1; add("quest", P.quest, { place: ev.place }); gave = given(h, ev.place);
     }
     // A thing for two (two.js), once a day in each place, beside its quest: { place, friend: with a friend, not with the helper }
     else if (ev.type === "two"){
@@ -366,7 +378,7 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!(num(ev.n) > 0)) return null;
       if (!first) return joined(h, ev, c);
-      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); });
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
       add("guest", Math.min(P.dayCap, num(ev.n)));
@@ -379,7 +391,7 @@
       if (h.gift && h.gift.k === c.day && !h.gift.x){ h.gift.x = 1; add("double", num(h.gift.a)); }
     }
     if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
-    var made = into(h, parts, note, first, c); if (bagged) made.kept = bagged; return made;      // kept: worth so much, once it is sold
+    var made = into(h, parts, note, first, c); if (bagged) made.kept = bagged; if (gave) made.keep = gave; return made;      // kept: worth so much, once it is sold
   }
   function bagN(F){ var n = 0, b = (F || {}).b || {}; Object.keys(b).forEach(function(k){ n += num(b[k]); }); return n; }
   function into(h, parts, note, first, c){
@@ -430,7 +442,7 @@
     if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); if (num(gb.w) > 0){ mf.b = mf.b || {}; Object.keys(gb.b || {}).forEach(function(k){ mf.b[k] = num(mf.b[k]) + num(gb.b[k]); }); mf.w = num(mf.w) + num(gb.w); } }
     Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
     Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]) n -= P.two; else d.two[k] = 1; });
-    if (gd.done) d.done = 1;
+    if (gd.done) d.done = 1; kept(h, g);
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
     n = Math.max(0, Math.min(P.dayCap, n));
@@ -555,7 +567,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in

@@ -7,10 +7,10 @@
      TPQuest.ask({ kind, place, … }) → Promise of { ok, paid, left, verse }
         kind   "quest": half of a verse is hidden, six shells, once a day in each place      "fish": a fifth is hidden, six shells, ten a day (fishing.js calls it)
                "two": what two do together (two.js): half hidden, once a day in each place, six shells with the helper, eight with a friend (friend: true)
-        place  one of the fifteen: village, harvest, circuit, beach, outback, camp, bridge, city, study, train, mountain, lodge, blossom, library, hall
+        place  one of the fifteen: village, harvest, circuit, beach, outback, camp, bridge, city, study, train, mountain, lodge, blossom, library, lake
         title  [EN, KO] what stands over the verse; without it "Complete this verse, and 6 shells are yours."      after  [EN, KO] the line under a verse that was missed
         hide   more than the kind's own share, never less      side  false: in the middle; else beside the picture where there is room       face  a picture, or none
-        ok     true: said right · false: missed · null: closed before an answer        paid  the shells it brought, 0 when the day had its share, -1 when they come later (no line)
+        ok     true: said right · false: missed · null: closed before an answer        keep  the place whose keepsake came with it, the first time, or ""        paid  the shells it brought, 0 when the day had its share, -1 when they come later (no line)
      TPQuest.left(kind, place) → how often it still pays today: 0 or 1 for a quest, 0 to 10 for fish      TPQuest.verse(kind, place) → the verse that waits there
    Which verses it asks is one setting of the player's (verse-source.js, TPVerses, which the page loads before this): the study plan's, chosen ones, or all of
    Revelation, and only then the shares of KINDS count. A line on the verse says which, and one tap changes it. Each of the three keeps its own waiting verse, so
@@ -43,7 +43,7 @@ var W = {
   quest: ["Complete this verse, and {n} are yours.", "이 말씀을 완성하면 {n}를 드려요."], again: ["Complete this verse once more.", "이 말씀을 다시 한번 완성해 보세요."],
   done: ["Well done!", "참 잘했어요!"], miss: ["Not quite yet", "조금 아쉬워요"], after: ["It costs nothing. Next time other words will be hidden.", "잃는 것은 없어요. 다음에는 다른 말이 가려져요."],
   bag: ["In your bag. A merchant gives you {n} for it.", "가방에 넣었어요. 상인이 {n}를 줄 거예요."],
-  got: ["{n} for you", "{n}를 받았어요"], had: ["You already had today’s shells here. Come back tomorrow!", "오늘 여기 조가비는 이미 받았어요. 내일 또 오세요!"], late: ["No connection just now. Your shells come as soon as you’re back online.", "지금은 연결이 끊겼어요. 다시 연결되면 조가비가 들어와요."]
+  got: ["{n} for you", "{n}를 받았어요"], had: ["You already had today’s shells here. Come back tomorrow!", "오늘 여기 조가비는 이미 받았어요. 내일 또 오세요!"], keep: ["{what} is yours. It’s in My house.", "{what}, 이제 내 거예요. 내 집에 있어요."], neck: ["And a milk and honey necklace to wear.", "젖과 꿀 목걸이도 받았어요."], late: ["No connection just now. Your shells come as soon as you’re back online.", "지금은 연결이 끊겼어요. 다시 연결되면 조가비가 들어와요."]
 };
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 function l(p, o){ return p[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, x){ return o && o[x] !== undefined ? o[x] : m; }); }
@@ -55,6 +55,8 @@ function source(){ return root.TPVerses ? TPVerses.now() : { m: "all", keys: ALL
 function slot(kind, place){ var m = source().m; return (kind === "fish" ? "fish" : kind === "two" ? "two-" + place : place) + (m === "all" ? "" : "|" + m); }
 function verse(kind, place){ var m = mem(), s = slot(kind, place), e = m[s], from = source(); if (e && from.keys.indexOf(e.k) >= 0) return e.k; m[s] = { k: from.m === "all" ? pick(kind, mine(), m.had) : TPVerses.next(m.had) }; mem(m); return m[s].k; }
 function left(kind, place){ var w = root.TPShells && TPShells.world(); if (!w) return 0; return kind === "fish" ? Math.max(0, w.most - w.fish) : (kind === "two" ? w.twos : w.quests)[place] ? 0 : 1; }
+/* the keepsake of a place, the first time its quest is done (KEEPS in shells.js) */
+function keepsake(p){ var C = root.TPShellsCore, k = C && C.KEEPS && C.KEEPS[p]; return k ? '<div class="wv-got wv-keep"><img src="assets/house/things/keep' + p + '.webp?v=4" alt="" width="130" height="95"><p role="status">' + escapeHTML(l(W.keep, { what: k[ko() ? 3 : 2] })) + (p === "lodge" && C.WORLD && C.WORLD.milkhoney ? "<small>" + escapeHTML(l(W.neck)) + "</small>" : "") + "</p></div>" : ""; }
 /* how it stands in the window: the shell and how many. A line that is gone: they are on their way (shells.js keeps what waits) */
 function brings(n, more){ return '<div class="wv-got wv-shells">' + (n > 0 ? TPShells.icon("big") : "") + '<p role="status">' + escapeHTML(n > 0 ? l(W.got, { n: TPShells.amount(n) }) : l(n < 0 ? W.late : W.had)) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
 /* the line on the verse: where it comes from, and the other one a tap away. Nothing for whoever has neither a plan nor chosen verses. begun: a word is in already, so
@@ -85,7 +87,7 @@ function asked(o, kind, place, out, free){
         out.ok = true; var n = mem(); delete n[s]; n.had = (n.had || []).concat(k).slice(-40); mem(n);
         if (!free) return (o.brings ? o.brings(0, "") : brings(0)) + far() + whole(k);
         var went = kind === "fish" ? TPShells.fish(o.fish || {}) : kind === "two" ? TPShells.two(place, !!o.friend) : TPShells.quest(place), slow = new Promise(function(ok){ setTimeout(function(){ ok("slow"); }, 3500); });
-        return Promise.race([went, slow]).then(function(r){ if (r && r.kept){ out.kept = r.kept; out.left = left(kind, place); return bagged(r.kept, o.more ? o.more(out) : "") + far() + whole(k); } out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); return brings(out.paid, o.more && out.paid ? o.more(out) : "") + far() + whole(k); });
+        return Promise.race([went, slow]).then(function(r){ if (r && r.kept){ out.kept = r.kept; out.left = left(kind, place); return bagged(r.kept, o.more ? o.more(out) : "") + far() + whole(k); } out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); out.keep = r && r.keep || ""; return keepsake(out.keep) + brings(out.paid, o.more && out.paid ? o.more(out) : "") + far() + whole(k); });
       },
       typed: function(tr){ if (root.TPVerses) TPVerses.learnt([k], tr); return far(); },
       done: function(ok, last){ if (ok === false) out.ok = false; if (!out.ok){ var n = mem(); n[s] = { k: k, last: (last || {})[k] }; mem(n); } done(out); }

@@ -61,10 +61,26 @@
     jars: ["Three jars of leaves", "나뭇잎 세 병", "Leaves, leaves, and for special days, leaves.", "잎, 또 잎, 그리고 특별한 날에도 잎이에요."],
     hardhats: ["Two hard hats", "안전모 두 개", "One for the day, one with a lamp for the night.", "하나는 낮에, 등이 달린 하나는 밤에 써요."],
     bikehelmet: ["Helmet with eyes", "눈 달린 헬멧", "The spikes are for the birds. So are the eyes.", "뾰족한 것도 눈도 새들한테 보이려고 달았어요."],
+    // one from each place of the world, given for its quest (shells.js, KEEPS)
+    keepvillage: ["Village bell", "마을의 종", "One ring, and the whole square looks up.", "한 번 울리면 광장이 다 올려다봐요."],
+    keepharvest: ["Windmill and apple cart", "풍차와 사과 수레", "The cart is full, and the wind did its part.", "수레가 가득해요. 바람도 한몫했어요."],
+    keepcircuit: ["Finish line", "결승선", "The line is behind you. The wheel still turns.", "결승선은 지났는데 관람차는 아직 돌아요."],
+    keepbeach: ["Lighthouse and a letter", "등대와 편지", "A letter came in with the tide. It found you.", "편지가 물결을 타고 여러분을 찾아왔어요."],
+    keepoutback: ["Red rock waterhole", "붉은 바위 샘", "Follow the tracks long enough and there is water.", "발자국을 끝까지 따라가면 물이 나와요."],
+    keepcamp: ["Campfire", "모닥불", "The kettle is on. Sit wherever you like.", "주전자를 올려 뒀어요. 아무 데나 앉으세요."],
+    keepbridge: ["Signal flags", "신호 깃발", "At sea these three flags spell ONE.", "바다에서 이 깃발 셋은 ONE이라고 읽어요."],
+    keepcity: ["Singing tiles", "노래하는 타일", "The city never sleeps. It hums.", "도시는 잠들지 않고 흥얼거려요."],
+    keepstudy: ["Gramophone", "축음기", "Case closed. Now for some music.", "사건은 풀렸어요. 이제 음악을 들을까요?"],
+    keeptrain: ["Red engine", "빨간 기관차", "Every stop on the line is a good one.", "내리는 역마다 좋은 곳이에요."],
+    keeplodge: ["Milk and honey", "젖과 꿀", "Somebody had been looking for these all day.", "누군가 하루 종일 찾던 거예요."],
+    keepblossom: ["Kite with a verse", "말씀을 단 연", "The wind reads it first.", "바람이 제일 먼저 읽어요."],
+    keeplibrary: ["Tower of books", "책 탑", "The best view is from the top of what you have read.", "읽은 만큼 높이 올라가 볼 수 있어요."],
+    keeplake: ["Paper boat", "종이배", "Folded once, and it has floated ever since.", "한 번 접었을 뿐인데 지금도 떠 있어요."],
+    keepmountain: ["Way to the top", "정상으로 가는 길", "The road goes up, and so do you.", "길은 위로 나 있어요. 여러분도 올라가요."],
     mirrorball: ["Mirror ball", "미러볼", "One lamp goes in, a hundred come out.", "불빛 하나가 들어가면 백 개가 나와요."]
   };
   var RIDE = { car: ["Your own car", "내 자동차"], skateboard: ["Skateboard", "스케이트보드"], hoverboard: ["Hoverboard", "호버보드"], motorbike: ["Motorcycle", "오토바이"], glider: ["Hang glider", "행글라이더"] };
   window.TPThings = { thing: THING, ride: RIDE,
-    sound: function(k){ return k === "alarm" ? "bell" : k === "singer" ? "shell" : "tap"; },
+    sound: function(k){ return k === "alarm" || k === "keepvillage" ? "bell" : k === "singer" ? "shell" : "tap"; },
     rideSound: function(k){ return "ride" + k.charAt(0).toUpperCase() + k.slice(1); } };
 })();

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.767.0] — 2026-12-29 AEDT — A keepsake from each of the fifteen places, for your garage
+
+- **Asked by:** the owner, 28 Dec 2026: "maybe an accessory or something", "Or sculpture that can go in their house or something", "a keepsake for the house sounds great", and of the picture, "Yeah, the keepsakes look good."
+- **Fifteen small sculptures**, one for each place of the world: the village's bell tower, the mill with the apple cart, the finish line with its big wheel, the lighthouse and a letter, the red rock's waterhole, the campfire, the flags on the Harbour Bridge, the night city's singing tiles, the gramophone, the night train, milk and honey at the snowy lodge, the kite with a verse, the tower of books, the paper boat and the way to the top.
+  - Most start from the real place in the game, so they are recognised: our own hall on the Mountain, our own clock tower, mill, train and kart.
+  - Each stands on its own small table, with the name of its place on the plate, in English or Korean.
+  - The bell rings when it is tapped, the mill's sails and the big wheel turn.
+- **Given, never sold.** The first quest somebody finishes in a place brings its keepsake too, on top of the six shells: the window that says "Well done!" shows it. A guest's come along when they make an account.
+- **My house, Garage, Furnishings has a fifth shelf, Keepsakes.** All fifteen can be looked at in the garage before they are found; under each stands which place gives it, and how many are found so far.
+- **The milk and honey quest** also marks a necklace as given. It can be worn once the accessories of the world are here.
+- A small table that is chosen in My house is seen whole now. In a wide window it stood half outside.
+- No quest of a place can be done yet: they come one by one. No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-keepsakes.js (all fifteen given once, never for sale, the names the same everywhere, files whole and light), tests/check-v24410-furnish.js, tests/check-v2-whole-shells.js, tests/furnish-fit.mjs, tests/holes.mjs, tests/feet.mjs, tests/clip.mjs.
 ## ✨ [2.766.0] — 2026-12-29 AEDT — Dive for twelve pearls down at the reef
 
 - **Down at the water** in the village stands a rack with two glass helmets: "Dive for pearls". One is under water at once, over an Australian reef: corals in our own shapes, anemones and sea grass that sway, small schools of six made up kinds of fish, rocks, an arch, and channels that go down where the light gets less and never black.

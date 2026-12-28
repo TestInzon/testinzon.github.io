@@ -35,7 +35,7 @@
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
     offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"], skin: ["Skin", "몸 색"], skinGo: ["Use this colour", "이 색으로 하기"], skinNow: ["Your colour now", "지금 이 색이에요"], skinOn: ["In use", "사용 중"], skinP: ["Free for everyone. Change it as often as you like.", "누구나 무료예요. 마음껏 바꿔 보세요."],
     noneP: ["Nothing here, just {who}. Put something on again whenever you like.", "여기는 비워 두고 {who} 모습 그대로 둬요. 언제든 다시 꾸밀 수 있어요."], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
-    floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"],
+    floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"], keeps: ["Keepsakes", "기념품"], keepQ: ["For a quest", "퀘스트 선물"], keepP: ["{place}: do its quest and it's yours. It's never sold.", "{place}의 퀘스트를 마치면 받아요. 팔지는 않아요."], keepN: ["{n} of {m} found. Every place in the world gives one.", "{m}개 중 {n}개를 받았어요. 세계의 곳곳에서 하나씩 줘요."],
     head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
     ride: ["Ride this", "이걸 타기"], wear: ["Wear this", "이걸로 하기"],
     get: ["Get it for {n}", "{n}개로 받기"], getFor: ["Get for {who}, {n}", "{n}개로 {who}에게 주기"],
@@ -380,9 +380,9 @@
   }
   // The furnishings, by where they go: what stands on the floor, hangs on a wall, lies there, or hangs overhead
   var AREA = { seat: "floor", corner: "floor", table: "floor", wall: "wall", rug: "rugs", lamp: "over", door: "over" }, area = "floor";
-  function areaOf(k){ return AREA[C.THINGS[k][0]]; }
+  function areaOf(k){ return C.keepOf(k) ? "keeps" : AREA[C.THINGS[k][0]]; }
   function areasHTML(have){
-    return '<div class="tp-seg wide hs-places" role="tablist" aria-label="' + esc(t("where")) + '">' + ["floor", "wall", "rugs", "over"].map(function(a){
+    return '<div class="tp-seg wide hs-places hs-areas" role="tablist" aria-label="' + esc(t("where")) + '">' + ["floor", "wall", "rugs", "over", "keeps"].map(function(a){
       var w = Object.keys(have).some(function(k){ return areaOf(k) === a; });
       return '<button type="button" role="tab" aria-selected="' + (a === area) + '" class="' + (a === area ? "active" : "") + '" data-hs-area="' + a + '" aria-label="' + esc(t(a) + (w ? ", " + t("stands") : "")) + '">' + esc(t(a)) + (w ? '<i class="hs-wears"></i>' : "") + "</button>"; }).join("") + "</div>";
   }
@@ -413,13 +413,14 @@
   function thingsHTML(){
     var k = pick.thing, it = item(), have = {}, owned = k && T.owned(it), L = T.room(who), full = L.length >= C.MOST, can = !!H3 && !flat() && L.length > 0, cost = C.price(it), go = ["", ""], stands, arr = function(main){ return can ? '<button type="button"' + (main ? ' class="primary"' : "") + ' data-hs="arrange">' + RRG.ic("hand") + esc(t("arrange")) + "</button>" : ""; };
     L.forEach(function(e){ have[e[0]] = 1; }); stands = k && have[k]; if (k) area = areaOf(k);
-    var h = areasHTML(have) + cards(Object.keys(C.THINGS).filter(function(x){ return areaOf(x) === area; }), k, function(x){ return '<img src="assets/house/things/' + x + '.webp?v=4" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[x] ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : costHTML(C.price("h-" + x)); });
+    var h = areasHTML(have) + cards(Object.keys(C.THINGS).filter(function(x){ return areaOf(x) === area; }), k, function(x){ return '<img src="assets/house/things/' + x + '.webp?v=4" alt="" width="130" height="95">'; }, function(x){ return l(THING[x]); }, function(x){ return have[x] ? esc(t("stands")) : T.owned("h-" + x) ? esc(t("yours")) : C.keepOf(x) ? esc(t("keepQ")) : costHTML(C.price("h-" + x)); });
     if (k){
-      if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
+      if (!owned && C.keepOf(k)) go[0] = '<p class="hs-gift">' + esc(t("keepP", { place: l(C.KEEPS[C.keepOf(k)]) })) + "</p>";      // looked at, never bought
+      else if (!owned) go = goHTML(it, cost, t("get", { n: T.fmt(cost) }));
       else go[1] = stands ? '<button type="button" data-hs="off">' + esc(t("away")) + "</button>" + (arr(true) || '<p class="hs-now">' + RRG.ic("check") + esc(t("stands")) + "</p>") : full || tight ? arr(true) : '<button type="button" class="primary" data-hs="use">' + esc(t("put")) + "</button>";
     }
     else go[1] = arr(true);
-    return h + '<div class="hs-foot"><div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t(flat() ? "lookF" : "lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + "</div>" + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (k && !said ? '<p class="hs-note">' + esc(t(!stands && full ? "full" : !stands && tight ? "tight" : "thingP", { n: C.MOST })) + "</p>" : "");
+    return h + '<div class="hs-foot"><div class="hs-info" aria-live="polite"><h2>' + esc(k ? l(THING[k]) : t("look")) + "</h2>" + (asking !== it || !it ? "<p>" + esc(k ? THING[k][ko() ? 3 : 2] : t(flat() ? "lookF" : "lookP")) + "</p>" : "") + go[0] + "</div>" + (go[1] ? '<div class="hs-go">' + go[1] + "</div>" : "") + "</div>" + '<p class="hs-said" role="status">' + esc(said) + "</p>" + (area === "keeps" && !said && !(k && owned) ? '<p class="hs-note">' + esc(t("keepN", { n: Object.keys(C.KEEPS).filter(function(p){ return T.owned("h-keep" + p); }).length, m: Object.keys(C.KEEPS).length })) + "</p>" : k && !said ? '<p class="hs-note">' + esc(t(!stands && full ? "full" : !stands && tight ? "tight" : "thingP", { n: C.MOST })) + "</p>" : "");
   }
   /* What friends left (stickers.js): on the wall or in the stash. Who gave it and when is said once it is in the hand */
   function tenHTML(){ var M = K.met(); return M && M.length ? '<p class="hs-ten"><b>' + esc(t("stTen", { n: M.length, m: K.WHO.length })) + '</b><span aria-hidden="true">' + K.WHO.map(function(w){ return '<img src="' + avatarSrc({ avatarId: w }) + '" alt="" width="26" height="26"' + (M.indexOf(w) < 0 ? ' class="not"' : "") + ">"; }).join("") + "</span></p>" : ""; }      // on the way to "Every good gift!"

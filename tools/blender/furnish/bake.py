@@ -65,10 +65,10 @@ def less(L,k=.22):
                 for l in p.loop_indices: U[l].uv=U[l].uv*k
 def denoise(a):
     """the grain of a short bake taken out, by the denoiser that Blender has"""
-    h,w=a.shape[:2]; im=bpy.data.images.new('n',w,h,float_buffer=True); im.pixels.foreach_set(np.dstack([a,np.ones((h,w))]).astype('f').ravel()); im.filepath_raw='/tmp/n.exr'; im.file_format='OPEN_EXR'; im.save(); im2=bpy.data.images.load('/tmp/n.exr')
+    h,w=a.shape[:2]; im=bpy.data.images.new('n',w,h,float_buffer=True); im.pixels.foreach_set(np.dstack([a,np.ones((h,w))]).astype('f').ravel()); im.filepath_raw='/tmp/n%d.exr'%os.getpid(); im.file_format='OPEN_EXR'; im.save(); im2=bpy.data.images.load('/tmp/n%d.exr'%os.getpid())
     S=bpy.data.scenes.new('dn'); c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); S.collection.objects.link(o); S.camera=o; S.render.resolution_x,S.render.resolution_y=w,h; S.render.engine='CYCLES'; S.cycles.samples=1
     t=bpy.data.node_groups.new('dn','CompositorNodeTree'); S.compositing_node_group=t; t.interface.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor'); i=t.nodes.new('CompositorNodeImage'); i.image=im2; d=t.nodes.new('CompositorNodeDenoise'); q=t.nodes.new('NodeGroupOutput'); t.links.new(i.outputs[0],d.inputs[0]); t.links.new(d.outputs[0],q.inputs[0])
-    S.render.image_settings.file_format='OPEN_EXR'; S.render.image_settings.color_depth='32'; S.render.filepath='/tmp/dn.exr'; S.render.use_compositing=True; S.render.compositor_device='CPU'; bpy.ops.render.render(write_still=True,scene=S.name); r=bpy.data.images.load('/tmp/dn.exr'); b=np.empty(w*h*4,'f'); r.pixels.foreach_get(b); return b.reshape(h,w,4)[:,:,:3]
+    S.render.image_settings.file_format='OPEN_EXR'; S.render.image_settings.color_depth='32'; S.render.filepath='/tmp/dn%d.exr'%os.getpid(); S.render.use_compositing=True; S.render.compositor_device='CPU'; bpy.ops.render.render(write_still=True,scene=S.name); r=bpy.data.images.load('/tmp/dn%d.exr'%os.getpid()); b=np.empty(w*h*4,'f'); r.pixels.foreach_get(b); return b.reshape(h,w,4)[:,:,:3]
 def fill(a,ok,n=12):
     """paint that lies inside another thing is black: take the colour beside it, or a dark line shows where the two meet"""
     a=a.copy(); near=lambda m:m|np.roll(m,1,0)|np.roll(m,-1,0)|np.roll(m,1,1)|np.roll(m,-1,1); less=lambda m:~near(~m)
