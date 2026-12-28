@@ -100,6 +100,13 @@ for (const [w, h] of [[320, 454], [344, 882], [390, 844], [844, 390], [1366, 768
 await A.evaluate(() => TPShare.set(false)); check("switched off: each on their own page again", await until(B, () => !shared && globalPct === 30 && document.getElementById("shareSign").hidden, 4000) && await until(A, () => !shared, 2000)); check("as they left it", await theirs(A) === ownA && await theirs(B) === ownB);
 check("nothing of it stays in the room", await A.evaluate(() => !Object.keys(TPStudy.room().play).length));
 
+/* both arrows can be pressed in any window: something nobody sees lay over the right one in a low window (28 Dec 2026) */
+for (const [w, h] of [[1040, 640], [1120, 760], [1366, 768], [1536, 730], [1920, 1080]]) for (const y of [0, 180, 2000]){
+  await A.setViewport({ width: w, height: h }); await A.bringToFront(); await A.evaluate(y => { goChapter(4); window.scrollTo(0, y); window.dispatchEvent(new Event("resize")); }, y); await sleep(120);
+  const no = await A.evaluate(() => ["arrowLeft", "arrowRight"].filter(id => { const a = document.getElementById(id), r = a.getBoundingClientRect(); return r.width && [[.5, .5], [.5, .15], [.5, .85], [.2, .5], [.8, .5]].some(p => { const e = document.elementFromPoint(r.left + r.width * p[0], r.top + r.height * p[1]); return !e || !a.contains(e); }); }));
+  check("the arrows can be pressed at " + w + " x " + h + ", " + y + " px down", !no.length, no);
+}
+
 /* the host goes: the friend who stays is host; the last one out closes the door */
 await A.evaluate(() => TPStudy.leave()); check("the host leaves: the friend is host", await until(B, () => TPStudy.isHost() && TPStudy.people().length === 1), await who(B)); check("and whoever left studies on", await A.evaluate(() => !TPStudy.room() && document.getElementById("studyDock").hidden && !!document.querySelector("#panel-0 .blank")));
 await B.evaluate(() => TPStudy.leave()); await sleep(200); check("the last one out: the room is gone", await B.evaluate(c => !((__tree.rooms || {})[c]), code));

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.759.0] — 2026-12-29 AEDT — Origin's arrow to the next chapter can be pressed in low windows too
+
+- In a low window, a laptop's for example, the place kept free for the round Randomise button lay unseen over the right arrow, so a press on the arrow did nothing. It never catches a press now; Randomise and the text size work as before
+- Seen while filming the shared page. **New check:** tests/study.mjs presses both arrows' places in five window sizes, at the top, in the middle and far down the page
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🐛 [2.758.0] — 2026-12-29 AEDT — No bar flickers at the foot of the verse window
 
 - **Seen on Test** while watering the village's tree: when the seal came down on a verse, a bar for scrolling sideways showed for a moment at the foot of the window. The seal and a new word come in larger than they stay, and the window made room for them. Now it doesn't.

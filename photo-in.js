@@ -13,9 +13,9 @@
      X.shot      a promise of the flat picture made anew (a canvas), for who may keep it
      X.walking   the first look is over        X.again()   the three seconds once more       X.size()       X.end() */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { moment } from './photo3d.js?v=2.758.0';
-import { company } from './together3d.js?v=2.758.0';
-import { survey } from './walk3d.js?v=2.758.0';
+import { moment } from './photo3d.js?v=2.759.0';
+import { company } from './together3d.js?v=2.759.0';
+import { survey } from './walk3d.js?v=2.759.0';
 
 const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, FOV = 34;
 export async function enter(o) {
