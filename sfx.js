@@ -241,6 +241,8 @@
     rideCame: [900, function(t, j){ [0, 0.17].forEach(function(at, i){ tone(N.C5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.028 }); tone(N.E5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.024 }); }); }],
     /* things for two (two.js): the beat, a push on it, the windlass, a splash, the water shooting in, the old wheel. Recorded ones that are here already */
     twoBeat: [300, null], twoTok: [120, null], twoCreak: [300, null], twoSplash: [300, null], twoWater: [2000, null], twoWheel: [2000, null],
+    /* the village's tree (tree.js): the water out of the can, and the tree that grows */
+    treePour: [600, null], treeUp: [900, null],
     /* fishing and the rental boats (waterside.js): only ever the recorded ones */
     fishCast: [300, null],
     fishPlop: [120, null],
@@ -468,6 +470,7 @@
     rideOpen:   [["e-ride-open"], 0.8],          /* the glider's wings, and wheels into water: ElevenLabs, made for this */
     rideSplash: [["e-ride-splash"], 0.7],
     twoBeat: [["k-tock"], 0.35], twoTok: [["k-lib-thud"], 0.55], twoCreak: [["k-lib-creak"], 0.45], twoSplash: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], twoWater: [["k-fish-out"], 1], twoWheel: [["k-lib-creak"], 0.8],
+    treePour: [["k-tree-pour"], 0.9], treeUp: [["k-tree-up"], 0.9],
     /* fishing and the rental boats */
     fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
   }, kenLast = {};

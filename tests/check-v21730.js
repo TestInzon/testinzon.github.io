@@ -147,6 +147,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_looked: 1, tp_walked: 1,
     // how often the first words about riding were shown on this device (ride-ui.js)
     tp_ride_: 1,
+    // whether one taps or types a whole verse on this device (world-verse.js)
+    tp_whole_way: 1,
     // how light the 3D has to be on this device (TPGL in app-common.js)
     tp_ease: 1, tp_ease_most: 1, tp_gfx: 1,
     // helpers whose key is an argument

@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌳 [2.754.0] — 2026-12-29 AEDT — One tree for everybody in the village: recite a verse, and it gets water
+
+- **Asked by:** the owner, Dec 28, on a call: "there's a plant in the middle that can grow"; "if they recite a verse in front of it, any verse from Revelation waters it, like +1"; "it can grow from a little seed and it grows into the same tree that's on top of the mountain"; "set it so that it reaches its full potential at 12,000 verses"; "only have 12 fruits"; "let's do 100% recited"; "they can do the buttons, like clicking down with the buttons. Or they can type it"; "at least one of each verse in Revelation must be recited"; "the maximum amount of trees to have is 12, so that we can say that we recited 144,000 verses"; "you can see a chat log of the people who watered it".
+- **The tree** stands in a round bed between the river and the stairs, from a seed to six characters tall, in the shape and the twelve colours of the Mountain race track's own. It is a little higher after every single verse. A fruit ripens every 1,000 verses; the twelfth waits until all 404 verses have been said at least once. By night the fruits glow. Nobody walks through the bed.
+- **To water it** one says a whole verse from memory: read it first, then every word is hidden, and one taps the words in order as in Stamp or types it. The device suggests which, the last choice is kept. A wrong tap costs a moment, as in Stamp; a typed slip that Reviews calls "nearly" is shown and put right on the spot. Then one's character walks up with a watering can, the water runs to the roots, and the tree grows. Everybody near sees it.
+- **Which verse:** the study plan's or the chosen ones come first (verse-source.js), then the ones nobody has said here yet, those one knows already before the others. All 22 chapters to choose from, with the missing verses marked.
+- **What counts:** one watering for each verse, once in 20 hours for the same person and the same verse, so many people at once all count. Without a line a verse waits on the device and is handed in later. Without an account one can recite and water, but it isn't added to the count.
+- **The list** shows who watered it, with which verse and when; nobody is ranked. One can leave one's name out. Whoever hides, or is seen by friends only, isn't in it, and blocked people have no name there.
+- **Later trees:** when one is complete the next one begins, twelve at most, along the river. Only the first is built; the verses are counted for the later ones already.
+- **On a device that shows the village as a picture** the tree is a picture with the same card.
+- **For the code:** tree-core.js (the numbers), tree-net.js (the wire), tree.js and tree.css (the card), tree3d.js, tree-can3d.js. world-verse.js has `whole: true`. Two sounds drawn in tools/kenney-sounds.py. Checks: tests/check-v2-tree.js, tests/tree.mjs.
+- **Firebase:** the lines under `tree` have been in force since Dec 28, 22:17 UTC, with the owner's yes. The count is one for Test and Live.
+- **Status:** On Test, not on Live. Two people with accounts on our own copy; real phones not tried, the sounds not listened to.
+
 ## 🪨 [2.753.0] — 2026-12-29 AEDT — The river's banks are earth and rocks, and one can wade
 
 - **The banks:** where the land stands high above the little river it was a green wall with a hard edge. Now the bank leans back, with earth, rocks and grass hanging over it.

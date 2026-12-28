@@ -45,8 +45,8 @@ for (const [n, p] of [[1, { m: "pick", c1: 5, v1: 9, c2: 5, v2: 9 }], [2, { m: "
 // ── one setting, and nothing past it ──
 const quest = read("verse-quest.js"), world = read("world-verse.js"), files = fs.readdirSync(root).filter(f => /\.js$/.test(f));
 check("the pref is written in one place", files.filter(f => /"worldVerses"/.test(read(f))).join() === "verse-source.js"); check("the four places choose through it", ["verse-quest.js", "review-page.js", "guide.js"].every(f => /TPVerses\.choose\(/.test(read(f))));
-check("only verse-quest.js recites for the world: the rest asks through it", files.filter(f => f !== "world-verse.js" && /TPWorld\.recite\(/.test(read(f))).join() === "verse-quest.js");
-check("each of the three keeps its own waiting verse", /\(m === "all" \? "" : "\|" \+ m\)/.test(quest)); check("a tap is no verse learned", /if \(X\.way >= 100\) \(X\.typed = X\.typed \|\| \{\}\)\[key\(\)\]/.test(world) && !/versesLearned/.test(quest + read("fishing.js") + read("guide.js")));
+check("only verse-quest.js recites for the world, and the tree, where one picks the verse oneself: the rest asks through it", files.filter(f => f !== "world-verse.js" && /TPWorld\.recite\(/.test(read(f))).sort().join() === "tree.js,verse-quest.js" && /TPVerses\.now\(/.test(read("tree.js")));
+check("each of the three keeps its own waiting verse", /\(m === "all" \? "" : "\|" \+ m\)/.test(quest)); check("a tap is no verse learned", /if \(X\.way >= 100 && !X\.near\) \(X\.typed = X\.typed \|\| \{\}\)\[key\(\)\]/.test(world) && !/versesLearned/.test(quest + read("fishing.js") + read("guide.js")));
 check("loaded before what asks", /"goals\.js"\], \["TPVerses", "verse-source\.js"\], \["TPWorld"/.test(read("square-water.js")) && /goals\.js[\s\S]*verse-source\.js[\s\S]*review-page\.js/.test(read("review.html")));
 for (const f of ["verse-quest.js", "guide.js", "review-page.js"]) for (const m of read(f).matchAll(/\["([A-Z][^"\]]{3,})", "([^"]+)"\]/g)) check(f + ": every line in both languages: " + m[1], /[가-힣]/.test(m[2]) || f === "review-page.js", m[2]);
 console.log(`check-v2-verse-source: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
