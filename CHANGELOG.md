@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛹 [2.750.0] — 2026-12-29 AEDT — The hoverboard glides over the village's river
+
+- The new river through the village was a wall for every vehicle. A hoverboard now glides over it and along it, low over the water with a wake behind, as over the big river. Its rider can stop on it, get off on the bank, and take a friend along
+- It bumps into the bridges' sides, and it doesn't go down where the river falls
+- Cars, motorbikes and skateboards take the four bridges. Whoever drives up to the bank is turned along it and never stays stuck
+- **For the code:** `overBrook` in square-ride.js; two more lines in tests/check-v2-ride.js
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🧪 [2.749.0] — 2026-12-29 AEDT — Git stops a push when a page can't load all of its scripts
 
 - **Why:** on December 28 three uploads within an hour carried a half joined file (2.732.0, 2.736.0, 2.741.0), and the village didn't open on Test for eight minutes. The checks had said so, but nothing stopped the push.

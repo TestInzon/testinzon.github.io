@@ -6,14 +6,28 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.749.0';
-import { riding, rideFloor } from './ride.js?v=2.749.0';
+import { THREE } from './square3d.js?v=2.750.0';
+import { riding, rideFloor } from './ride.js?v=2.750.0';
 const EDGE = 104;
+/* the small river through the village: nobody walks in it and no wheel does, but a hoverboard glides over it wherever its bank can be reached. Not beside a bridge (it bumps into
+   that), not where it falls down the hill, and not through what stands on its bank. line: [x, z, level, half its width], a metre apart, free and height the walk map's → (x, z) → how high
+   a hoverboard floats there: close over the water, or from bank to bank where those are high; null: no way over it here */
+export function overBrook(line, free, height) {
+  const n = line.length, P = line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l, o = { u, v, fall: Math.abs(b[2] - a[2]) > .2, rim: [9, 9], bank: [0, 0] };
+    for (const s of [0, 1]) { const k = s ? -1 : 1; for (let d = 0; d < p[3] + 1; d += .05) { const x = p[0] - v * d * k, z = p[1] + u * d * k; if (free(x, z)) { o.rim[s] = d - p[3]; o.bank[s] = height(x, z); break; } } } return o; });
+  const under = i => !!P[i] && Math.min(...P[i].rim) < 0, at = new Set(); P.forEach((o, i) => { o.ok = !under(i) && !under(i - 1) && !under(i + 1) && !o.fall && Math.min(...o.rim) < .9; for (const s of [0, 1]) if (o.rim[s] > .9) o.bank[s] = o.bank[1 - s]; });
+  line.forEach((p, i) => { if (P[i].ok) for (let x = -1; x < 2; x++) for (let z = -1; z < 2; z++) at.add(Math.floor(p[0] / 4) + x + ',' + (Math.floor(p[1] / 4) + z)); });
+  return (x, z) => { if (!at.has(Math.floor(x / 4) + ',' + Math.floor(z / 4))) return null; let d = 9, k = 0; for (let i = 0; i < n; i++) { const q = Math.hypot(line[i][0] - x, line[i][1] - z); if (q < d) { d = q; k = i; } } const o = P[k]; if (!o.ok) return null;
+    const dx = x - line[k][0], dz = z - line[k][1], along = dx * o.u + dz * o.v, off = dz * o.u - dx * o.v, half = line[k][3], e = Math.abs(off) - half, s = off > 0 ? 0 : 1, m = P[along < 0 ? k - 1 : k + 1], f = m && m.ok ? Math.min(1, Math.abs(along)) : 0, on = i => o.bank[i] + ((m || o).bank[i] - o.bank[i]) * f;
+    let r = 0; for (const q of [P[k - 1], o, P[k + 1]]) if (q && q.rim[s] < .9) r = Math.max(r, q.rim[s]); if (o.rim[s] > .9) r = .1; if (e > r + (o.rim[s] > .9 ? 0 : .3)) return null;
+    const t = Math.min(1, Math.max(0, .5 - off / 2 / (half + r))), bank = on(0) + (on(1) - on(0)) * t, k_ = Math.min(1, Math.max(0, e / Math.max(.1, r))), y = Math.max(line[k][2], bank - .3); return y + (bank - y) * k_; };
+}
 export async function rides(V, o) {
   const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0;
   /* the ground as riding asks for it (13pages/friends-together/vehicles/RIDING.md). All of it in the place's own flat metres; only what is seen is laid onto the ball */
+  const brook = V.water && V.water.stream ? overBrook(V.water.stream.line, map.free, map.height) : () => null, small = (x, z) => map.free(x, z) ? null : brook(x, z), kinds = o.kind || map.kind;
   const wet = (x, z) => map.kind(x, z) === 'water' && !map.free(x, z), place = {
-    free: map.free, height: (x, z) => wet(x, z) ? water : map.height(x, z), kind: o.kind || map.kind, wide: EDGE + 6, spots: { shops: [...V.doors, ...V.shops].map(s => [s.id, s.front[0], s.front[1], s.q]) },
+    free: map.free, height: (x, z) => { if (wet(x, z)) return water; const b = small(x, z); return b == null ? map.height(x, z) : b; }, kind: (x, z) => small(x, z) != null ? 'water' : kinds(x, z), wide: EDGE + 6, spots: { shops: [...V.doors, ...V.shops].map(s => [s.id, s.front[0], s.front[1], s.q]) },
     top: (x, z) => { const t = V.tall ? V.tall(x, z) : -99; return t > -90 ? t : map.free(x, z) || map.kind(x, z) === 'water' ? place.height(x, z) : map.height(x, z) + 2.2; },
     over: (x, z) => { const t = V.tall ? V.tall(x, z) : -99; return t > -90 ? t : place.height(x, z); },
     put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple; }, get water() { return V.water && V.water.height; },
