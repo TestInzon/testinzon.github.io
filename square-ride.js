@@ -6,8 +6,8 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.759.0';
-import { riding, rideFloor } from './ride.js?v=2.759.0';
+import { THREE } from './square3d.js?v=2.760.0';
+import { riding, rideFloor } from './ride.js?v=2.760.0';
 const EDGE = 104;
 /* the small river through the village: nobody walks in it and no wheel does, but a hoverboard glides over it wherever its bank can be reached. Not beside a bridge (it bumps into
    that), not where it falls down the hill, and not through what stands on its bank. line: [x, z, level, half its width], a metre apart, free and height the walk map's → (x, z) → how high

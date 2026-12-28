@@ -7,26 +7,27 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.759.0';
-import { planet } from './planet3d.js?v=2.759.0';
-import { openLand } from './planet-land.js?v=2.759.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.760.0';
+import { planet } from './planet3d.js?v=2.760.0';
+import { openLand } from './planet-land.js?v=2.760.0';
+import { rim } from './village-rim.js?v=2.760.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.759.0';
-import { dab, bare } from './world-shadow.js?v=2.759.0';
-import { company, topOf } from './together3d.js?v=2.759.0';
+import { dazzle } from './water-sun.js?v=2.760.0';
+import { dab, bare } from './world-shadow.js?v=2.760.0';
+import { company, topOf } from './together3d.js?v=2.760.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
   const w = sq.map.w, T = new Float32Array(w.nx * w.nz).fill(-99), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  for (const m of sq.parts) { if (/^(ground|water|far|tree|park)/.test(m.name)) continue; const P = m.geometry.attributes.position, I = m.geometry.index; if (!I) continue; const e = Math.min(I.count, (m.userData.core ? m.userData.core[1] : 1e9) * 3); for (let i = 0; i < e; i += 3) { a.fromBufferAttribute(P, I.getX(i)).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(P, I.getX(i + 1)).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(P, I.getX(i + 2)).applyMatrix4(m.matrixWorld); const top = Math.max(a.y, b.y, c.y); if (top < 1.6) continue; const x = (a.x + b.x + c.x) / 3, z = (a.z + b.z + c.z) / 3; for (const [p, q] of [[a.x, a.z], [b.x, b.z], [c.x, c.z], [x, z]]) { const u = Math.floor((p - w.x) / w.c), v = Math.floor((q - w.z) / w.c); if (u >= 0 && v >= 0 && u < w.nx && v < w.nz) { const k = v * w.nx + u; if (top > T[k]) T[k] = top; } } } }
+  for (const m of sq.parts) { if (/^(ground|water|tree)/.test(m.name)) continue; const P = m.geometry.attributes.position, I = m.geometry.index; if (!I) continue; const e = Math.min(I.count, (m.userData.core ? m.userData.core[1] : 1e9) * 3); for (let i = 0; i < e; i += 3) { a.fromBufferAttribute(P, I.getX(i)).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(P, I.getX(i + 1)).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(P, I.getX(i + 2)).applyMatrix4(m.matrixWorld); const top = Math.max(a.y, b.y, c.y); if (top < 1.6) continue; const x = (a.x + b.x + c.x) / 3, z = (a.z + b.z + c.z) / 3; for (const [p, q] of [[a.x, a.z], [b.x, b.z], [c.x, c.z], [x, z]]) { const u = Math.floor((p - w.x) / w.c), v = Math.floor((q - w.z) / w.c); if (u >= 0 && v >= 0 && u < w.nx && v < w.nz) { const k = v * w.nx + u; if (top > T[k]) T[k] = top; } } } }
   /* a lamp post, a sign, a rope pushes nobody's camera about (what is right before the eye thins out by itself): only what fills ten cells of the 25 round it */
-  const L = T.slice(); for (let v = 0; v < w.nz; v++) for (let u = 0; u < w.nx; u++) { const k = v * w.nx + u; if (L[k] < 0) continue; let n = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const U = u + p, V = v + q; if (U >= 0 && V >= 0 && U < w.nx && V < w.nz && L[V * w.nx + U] > 1.6 && L[V * w.nx + U] > L[k] - 2.5) n++; } if (n < 10) T[k] = -99; }
+  const L = T.slice(); for (let v = 0; v < w.nz; v++) for (let u = 0; u < w.nx; u++) { const k = v * w.nx + u; if (L[k] < 0) continue; let n = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const U = u + p, V = v + q; if (U >= 0 && V >= 0 && U < w.nx && V < w.nz && L[V * w.nx + U] > 1.6 && L[V * w.nx + U] > L[k] - 2.5) n += sq.map.free(w.x + (U + .5) * w.c, w.z + (V + .5) * w.c) ? .4 : 1; } if (n < 10.5) T[k] = -99; } /* where one can walk under it, it counts less: a tree's crown is no roof, the picture opens there by itself (uMe in square3d.js) */
   return (x, z) => { const u = Math.floor((x - w.x) / w.c), v = Math.floor((z - w.z) / w.c); if (u < 1 || v < 1 || u >= w.nx - 1 || v >= w.nz - 1 || sq.map.free(x, z)) return -99; let t = -99; for (const d of [0, 1, -1, w.nx, -w.nx]) t = Math.max(t, T[v * w.nx + u + d]); return t; };
 }
 export async function village(o) {
   const lite = !!o.light, gl = window.TPGL.renderer('square' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), cv = gl.domElement; gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#9fd3f3'); cv.className = 'sq-canvas'; cv.setAttribute('aria-hidden', 'true'); o.box.prepend(cv);
   const S = new THREE.Scene(), flat = new THREE.PerspectiveCamera(44, 1, .1, 200), cam = new THREE.PerspectiveCamera(44, 1, .15, 700), P = planet({ R: 400, places: PLACES }); P.here(HERE);
-  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
+  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }), fence = rim(P, HERE, sq.map, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); fence.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group, fence.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, poor = false, tall = roofs(sq);
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
@@ -78,7 +79,7 @@ export async function village(o) {
       if (Math.hypot(p.x - was[0], p.z - was[1]) < .5) continue; was[0] = p.x; was[1] = p.z; w_.ripple(p.x, p.z, .55 + .35 * Math.min(1, d / .4), 1.3 + d * 2.2); } }
   function picture(dt, blind) {
     size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); wade(); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
-    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam, h * pr);
+    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), me: me && !K.eyes && !K.still ? K.at.toArray() : null, at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam, h * pr); fence.see();
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
     /* everybody and everything that moves has a shadow: here, for all of them (world-shadow.js) */
@@ -129,7 +130,7 @@ export async function village(o) {
     /* signs of the houses: where they stand in the window, for the words over them */
     signs(W, H) { return doors.map(s => { P.show(HERE, s.x, map.height(...s.front) + s.top + .4, s.z, v); const far = v.distanceTo(cam.position); v.project(cam); return { id: s.id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, away: v.z > 1 || Math.abs(v.x) > 1.05 || v.y > 1.1, far }; }); },
     photo() { picture(0); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; },
-    end() { dead = true; cancelAnimationFrame(raf); if (aid) aid.end(); document.removeEventListener('tp-gfx', grade); for (const [k, f] of [['pointerdown', down], ['pointermove', move], ['pointerup', lift_], ['pointercancel', lift_], ['wheel', wheel]]) el.removeEventListener(k, f); G.end(); glass.dispose(); sq.dispose(); land.end(); mark.geometry.dispose(); mark.material.dispose(); window.TPGL.free(gl); }
+    end() { dead = true; cancelAnimationFrame(raf); if (aid) aid.end(); document.removeEventListener('tp-gfx', grade); for (const [k, f] of [['pointerdown', down], ['pointermove', move], ['pointerup', lift_], ['pointercancel', lift_], ['wheel', wheel]]) el.removeEventListener(k, f); G.end(); glass.dispose(); sq.dispose(); land.end(); fence.end(); mark.geometry.dispose(); mark.material.dispose(); window.TPGL.free(gl); }
   };
   return api;
 }

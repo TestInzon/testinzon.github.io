@@ -60,7 +60,8 @@ export function lands(parts, w) {
   return H;
 }
 export function shadows(o) {
-  const { gl, map } = o, w = map.w, all = new Map(), wide = w.nx * w.c, deep = w.nz * w.c, lo = w.lo, high = Math.max(1, w.hi - w.lo);
+  /* the still shadows lie where most people are, the square and its park; further out the land has only what Blender put there */
+  const { gl, map } = o, W0 = map.w, cut_ = (a, n, lo_, hi_) => { const i = Math.max(0, Math.round((lo_ - a) / W0.c)), k = Math.min(n, Math.round((hi_ - a) / W0.c)); return [a + i * W0.c, k - i]; }, [wx, wn] = cut_(W0.x, W0.nx, -56, 56), [wz, wm] = cut_(W0.z, W0.nz, -92, 44), w = { ...W0, x: wx, nx: wn, z: wz, nz: wm }, all = new Map(), wide = w.nx * w.c, deep = w.nz * w.c, lo = w.lo, high = Math.max(1, w.hi - w.lo);
   const U = { sMap: { value: null }, sLie: { value: null }, sBox: { value: new THREE.Vector4(0, 0, 1 / (2 * HALF), .002) }, sAll: { value: new THREE.Vector4(w.x, w.z, 1 / wide, 1 / deep) }, sOn: { value: V() }, sLow: { value: new THREE.Vector2(lo, high) } };
   /* ── the people, pressed flat ── */
   const own = () => ({ uFlat: { value: new THREE.Matrix4() }, uL: { value: new THREE.Vector4() }, uG: { value: V() }, uUp: { value: new THREE.Vector2() }, uBox: { value: V(0, 0, HALF) }, uK: { value: new THREE.Vector4() } }), mix = { transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };

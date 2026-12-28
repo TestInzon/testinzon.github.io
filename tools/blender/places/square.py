@@ -450,9 +450,34 @@ def layout():
         if nt>620: break
         k=.95+R(i+5)*.7; pn=noise(x/30,z/30)>.05 or r>165; p=pine(i,k*1.2,2) if pn else tree(i,k*1.25,2,i); W[far(x,z)].put(p,M((x,gy(x,z)-.1,z),(0,i,0)),**(dict(opt=1) if r>58 and (nt%2 or r>105 and nt%4) else {})); nt+=1
     print('trees',nt); meta['walk']=walkmap(meta); return meta
+OUT=104. # so far one can walk: there the fence stands (village-rim.js)
+def stands(X0,Z0,C,nx,nz): # what one would run into, read off the things themselves: anything between knee and head
+    hit=np.zeros((nz,nx),bool)
+    for name,pc in W.parts.items():
+        if name.startswith(('ground','water')): continue
+        for v,f,c,o in pc:
+            if o.get('sway') is not None or o.get('lo') or (name.startswith('bare') and len(f)>3000): continue # leaves of grass, the plain versions, the land itself
+            t=np.asarray(v)[f]; e=np.clip(np.ceil(np.max(np.linalg.norm(t[:,[0,1,2]]-t[:,[1,2,0]],axis=2),1)/.22).astype(int),1,60)
+            for k in np.unique(e):
+                q=t[e==k]; uv=np.array([(i/k,j/k) for i in range(k+1) for j in range(k+1-i)]); p=(q[:,None,0]+(q[:,1]-q[:,0])[:,None]*uv[None,:,0:1]+(q[:,2]-q[:,0])[:,None]*uv[None,:,1:2]).reshape(-1,3)
+                i=np.floor((p[:,2]-Z0)/C).astype(int); j=np.floor((p[:,0]-X0)/C).astype(int); m=(i>=0)&(i<nz)&(j>=0)&(j<nx); i,j,p=i[m],j[m],p[m]; h=p[:,1]-ground(p[:,0],p[:,2]); m=(h>.55)&(h<1.5); hit[i[m],j[m]]=True
+    return hit
+def drawn(X,Z,C): # how high the land lies as it is drawn: its faces are wider than the ground's own hills
+    H=np.full(X.shape,-99.); x0,z0=X[0,0],Z[0,0]
+    for name,pc in W.parts.items():
+        if not name.startswith('bare'): continue
+        for v,f,c,o in pc:
+            if len(f)<60 or max(np.ptp(v[:,0]),np.ptp(v[:,2]))<14: continue # the land and the roads on it, no towers
+            for a,b,c_ in np.asarray(v)[f]:
+                D=(b[0]-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(b[2]-a[2])
+                if D>-1e-9: continue
+                j0,j1=max(0,math.ceil((min(a[0],b[0],c_[0])-x0)/C)),min(X.shape[1]-1,math.floor((max(a[0],b[0],c_[0])-x0)/C)); i0,i1=max(0,math.ceil((min(a[2],b[2],c_[2])-z0)/C)),min(X.shape[0]-1,math.floor((max(a[2],b[2],c_[2])-z0)/C))
+                if j1<j0 or i1<i0: continue
+                x,z=X[i0:i1+1,j0:j1+1],Z[i0:i1+1,j0:j1+1]; u=((x-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(z-a[2]))/D; w=((b[0]-a[0])*(z-a[2])-(x-a[0])*(b[2]-a[2]))/D; m=(u>-1e-4)&(w>-1e-4)&(u+w<1.0001); y=a[1]+(b[1]-a[1])*u+(c_[1]-a[1])*w; h=H[i0:i1+1,j0:j1+1]; h[m]=np.maximum(h,y)[m]
+    return H
 def walkmap(meta): # one byte of height and one bit of leave for each step of half a metre
-    C=.5; X0,X1,Z0,Z1=-56.,56.,-92.,44.; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
-    px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for p in ROADPTS],0); rv=Z-river(X)
+    C=.5; X0,X1,Z0,Z1=-OUT-2,OUT+2,-OUT-2,OUT+2; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
+    px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for q in RC for i in range(len(q)-1) for p in (q[i]+(q[i+1]-q[i])*t for t in (0,.34,.67))],0); rv=Z-river(X)
     for ux,uz in DOORS_: H[(X*ux+Z*uz>PLAZA-.2)&(X*ux+Z*uz<22.6)&(np.abs(-X*uz+Z*ux)<1.6)]=.05 # the tiles that lead to a house, also where the hill falls away under them
     sd,sk=stream.near(X,Z); sc=stream.edge(X,Z,sk); dry=sd>np.where(stream.S[sk]<stream.ONSQ,stream.HW[sk]+.36+.34,np.where(sc>stream.CUT[sk]+.12,sc+.15,stream.HW[sk]+.62)); over=np.zeros_like(dry)
     for x,z,q,half,wide,high,y0,y1 in stream.BRIDGES:
@@ -462,6 +487,8 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     for s in SOLID:
         if s[0]=='c': ok&=np.hypot(X-s[1],Z-s[2])>s[3]+g
         elif s[0]=='r': _,x,z,ry,w,d=s; c,q=math.cos(ry),math.sin(ry); u=(X-x)*c-(Z-z)*q; v=(X-x)*q+(Z-z)*c; ok&=(np.abs(u)>w+g)|(np.abs(v)>d+g)
+    # everywhere else one can go too (the owner, Dec 28: "best to not limit where we can go as much possible to not ruin immersion"): only what one sees stops anybody
+    hit=stands(X0,Z0,C,nx,nz); by=hit.copy(); by[1:]|=hit[:-1]; by[:-1]|=hit[1:]; by[:,1:]|=hit[:,:-1]; by[:,:-1]|=hit[:,1:]; L=drawn(X,Z,C); land=~ok&~by&(r<OUT)&(r>PLAZA+.5)&(H>WATER-.42); soft=(r>27)&~on&~oj&~op&~over&(L>-90)&(np.abs(L-H)<2.2); H=np.where(soft,L,H); ok|=land&(H>WATER-.42)
     ok&=r>2.72+g; ok&=dry|over; ok|=over&(sd<4)
     for ux,uz in DOORS_: t=X*ux+Z*uz; s=-X*uz+Z*ux; ok|=(t>PLAZA-.8)&(t<21.7)&(np.abs(s)<1.25)
     # only what hangs together with the square, and no step higher than one can go

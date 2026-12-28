@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚶 [2.760.0] — 2026-12-29 AEDT — The whole village is open to walk in
+
+- **Nearly everywhere:** one could walk on a tenth of the village's land; the grass between and behind the houses, the woods, the farms and the far bank were closed for no reason. Now one stops only where something stands, at the water, and at a wooden fence round it all, with a closed gate on each road. The owner, Dec 28: "best to not limit where we can go as much possible to not ruin immersion".
+- **Nobody gets stuck:** there is no spot left that one can't walk out of, and a check walks all of them.
+- **In the woods** a crown or a trunk between the camera and one's character opens like a window, so one always sees oneself.
+- **The map** shows the whole village once one is further out than the square and its park.
+- **For the code:** `walkmap()` in square.py reads what is solid off the things themselves (`stands()`) and the height off the land as it is drawn (`drawn()`); V.map covers 212 metres each way, V.tall knows the far houses too. village-rim.js is the fence. square3d.js `uMe` is the window. world-shadow.js keeps its still shadows to the square and the park, as before.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🐛 [2.759.0] — 2026-12-29 AEDT — Origin's arrow to the next chapter can be pressed in low windows too
 
 - In a low window, a laptop's for example, the place kept free for the round Randomise button lay unseen over the right arrow, so a press on the arrow did nothing. It never catches a press now; Randomise and the text size work as before
