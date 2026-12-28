@@ -11,9 +11,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span } from './together-moves.js?v=2.714.0';
-import './helper-core.js?v=2.714.0';
-import './helper-words.js?v=2.714.0';
+import { span } from './together-moves.js?v=2.715.0';
+import './helper-core.js?v=2.715.0';
+import './helper-words.js?v=2.715.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -88,7 +88,7 @@ export function helpers(o) {
       const stop = p.stop; p.stop = () => { stop.call(p); if (!this.seat && !this.down) w.pose('lamp'); };
       /* the lantern's arm goes along with the steps only a little, or it would bang against the knees */
       w.step = () => { const held = HELD[w.poseName] && !this.down; if (held) { qa.copy(A.quaternion); qf.copy(F.quaternion); } step(); if (held) { A.quaternion.slerp(qa, .8); F.quaternion.slerp(qf, .85); } };
-      if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool); } this.f = w.armRest.L.f; this.hand = reach(w);
+      if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool); } this.f = w.armRest.L.f; this.hand = reach(w); this.B.wide = w.info.kind === 'wings' ? .3 : 0;
     }
     act(what, ms) { const p = this.p, w = p.w; p.stop(); p.what = what; const m = owner(this.who); if (what === 'wave') { w.pose('lampWave'); w.express('happy'); } else if (what === 'talk') { w.pose('lampTalk'); w.express('happy'); w.talk(true); } p.act = { end: o.clock() + ms, look: () => m ? V(m.x, m.y + m.tall, m.z) : null, off: q => q.w.talk(false) }; }
     /* what its player does, it does too: it waves back, dances the same step, cheers, stands for the photo, sits down */
@@ -122,7 +122,7 @@ export function helpers(o) {
     step(dt) {
       const m = owner(this.who), p = this.p; if (!p || this.state !== 'here') return; if (!m) { this.go(); return; } this.mimic(); const oid = m.id;
       if (m.riding) { this.along(dt, m, oid); return; } if (this.seat) { this.seat = false; if (R) R.along(oid, null); this.B.put(p.x, p.z, p.q); this.wait = 0; }
-      const q = { cam: cam(m), folk: folk(m, p), still: !!(p.act && p.act.still) || o.clock() < (this.held || 0) }; if (this.down && !p.act && !/^(dance|cheer|pose|sit|clap)$/.test(this.seen)) this.pick(); if (G.look && o.shot && o.shot()) { const y = o.shot().yaw, k = 1.6; q.go = [m.x + Math.cos(y) * k, m.z - Math.sin(y) * k]; q.still = false; if (!M.free(...q.go)) q.go = [m.x - Math.cos(y) * k, m.z + Math.sin(y) * k]; if (this.B.step(dt, m, q) === 'there') this.B.q += turn(this.B.q, y) * (1 - Math.exp(-dt * 8)); return; }
+      const q = { cam: cam(m), folk: folk(m, p), still: !!(p.act && p.act.still) || o.clock() < (this.held || 0) }; if (this.down && !p.act && !/^(dance|cheer|pose|sit|clap)$/.test(this.seen)) this.pick(); if (G.look && o.shot && o.shot()) { const y = o.shot().yaw, k = 1.6 + this.B.wide; q.go = [m.x + Math.cos(y) * k, m.z - Math.sin(y) * k]; q.still = false; if (!M.free(...q.go)) q.go = [m.x - Math.cos(y) * k, m.z + Math.sin(y) * k]; if (this.B.step(dt, m, q) === 'there') this.B.q += turn(this.B.q, y) * (1 - Math.exp(-dt * 8)); return; }
       const e = this.meeting; if (e) { e.t += dt; if (Math.hypot(m.x - e.m[0], m.z - e.m[1]) > .5 || e.t > 5) this.meeting = null; else { const r = this.B.step(dt, m, { go: e.at, room: e.d - .06, folk: q.folk }); e.near = e.near || r === 'there'; if (e.near && !p.going && !this.B.going && (e.still = (e.still || 0) + dt) > .12) { this.meeting = null; this.stay(3400); e.then(this); } return; } }
       const s = this.B.step(dt, m, q); if (s === 'lost') this.hop();
       /* now and then it looks where its player looks */

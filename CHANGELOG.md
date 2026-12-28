@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.715.0] — 2026-12-29 AEDT — The helper walks beside you, not in front of the camera
+
+- **In the village:** the helper sets off on the side where it stands and walks level with its player. Before, it walked half a step behind, which is where the camera is, and covered its player for a moment when they set off.
+- **Birds** as helpers keep a little more room, because their lantern hangs at the tip of a wing.
+- **For the code:** helper-core.js (BACK, SIDE, B.wide); a check that it stays out of the camera's way in tests/check-v2-helper.js.
+- **Status:** On Test, not on Live. Real phones not tried.
 ## 🐛 [2.714.0] — 2026-12-29 AEDT — Somebody else's helper shows its own face
 
 - **Fixed:** touching a friend's helper in the village opened a card with the face of one's own helper on it. Now it is theirs.
