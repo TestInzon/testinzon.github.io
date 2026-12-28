@@ -1,5 +1,6 @@
 // tools/files.js: the list of the site's files (files.json), which sw.js goes by, and the switch for it.
 //   node tools/files.js            writes files.json anew. Goes with every release, after its numbers have been raised.
+//                                  Gives the 3D places their number too, see places().
 //   node tools/files.js check      says whether it is right (exit 1 if not) and writes nothing
 //   node tools/files.js on         the files are kept on people's devices
 //   node tools/files.js idle       nothing is kept or answered, the worker only sleeps
@@ -21,6 +22,11 @@ function line(f){
   let b = fs.readFileSync(at(f)); const n = b.length; if (CODE.test(f)) b = Buffer.from(b.toString("utf8").replace(VN, "?v="));
   return crypto.createHash("sha256").update(b).digest().subarray(0, 6).toString("base64").replace(/\+/g, "-").replace(/\//g, "_") + (LEFT.test(f) ? "-" : "") + n.toString(36);
 }
+// The 3D places (places3d/*.w3d) are asked for with a number that follows from what is in them, so a changed place gets a new one with
+// every release and nobody keeps an old place. It was raised by hand, and forgotten three times on 28 December 2026.
+const PLACES = "impostor-3d/world.js", ASKS = /(VER = '\?v=)(\d+)(')/;
+function places(){ const h = crypto.createHash("sha1"); fs.readdirSync(at("places3d")).filter(f => /\.w3d$/.test(f)).sort().forEach(f => h.update(f).update(fs.readFileSync(at("places3d/" + f)))); return String(1000 + parseInt(h.digest("hex").slice(0, 7), 16)); }
+function asked(){ return (ASKS.exec(read(PLACES)) || [])[2]; }
 function release(){ const m = /\?v=(\d+\.\d+\.\d+)/.exec(read("release.js")); return m ? m[1] : ""; }
 function make(){ const l = names(); return '{"v":"' + release() + '","f":{\n' + l.map(f => JSON.stringify(f) + ":" + JSON.stringify(line(f))).join(",\n") + "\n}}\n"; }
 const SAYS = /(TPRelease = \{[^}]*files:\s*")(\w+)"/;
@@ -44,13 +50,15 @@ function turn(to){
   if (on && off){ fs.writeFileSync(at("sw.js"), read("tools/sw-kept.js")); fs.unlinkSync(at("tools/sw-kept.js")); }
   fs.writeFileSync(at("device.js"), read("device.js").replace(/, ON = (true|false);/, ", ON = " + on + ";"));
 }
-module.exports = { make, names, line, release, mode, GONE, root };
+module.exports = { places, asked, make, names, line, release, mode, GONE, root };
 if (require.main === module){
   const what = process.argv[2] || "";
   if (/^(on|idle|off)$/.test(what)) turn(what);
   if (what === "size"){ const by = {}; let all = 0, n = 0; const l = names(), has = new Set(l); l.forEach(f => { const s = line(f), k = f.includes("/") ? f.split("/")[0] : "pages and scripts", b = parseInt(s.replace(/^.{8}-?/, ""), 36); if (s[8] === "-" || has.has(f + ".gz")) return; by[k] = (by[k] || 0) + b; all += b; n++; }); Object.keys(by).sort((a, b) => by[b] - by[a]).forEach(k => console.log((by[k] / 1e6).toFixed(1).padStart(7) + " MB  " + k)); console.log((all / 1e6).toFixed(1).padStart(7) + " MB  in " + n + " files"); process.exit(0); }
+  const right = asked() === places();
+  if (!right && what !== "check") fs.writeFileSync(at(PLACES), read(PLACES).replace(ASKS, "$1" + places() + "$3"));
   const now = make(), was = fs.existsSync(at("files.json")) ? read("files.json") : "";
-  if (what === "check"){ console.log(now === was ? "files.json is right" : "files.json is OLD: node tools/files.js"); process.exit(now === was ? 0 : 1); }
+  if (what === "check"){ console.log(now === was && right ? "files.json is right" : "files.json is OLD: node tools/files.js"); process.exit(now === was && right ? 0 : 1); }
   if (now !== was) fs.writeFileSync(at("files.json"), now);
   console.log((now === was ? "files.json was right" : "files.json written") + ", " + (now.match(/\n/g).length - 2) + " files, release " + release() + ", files are " + mode());
 }

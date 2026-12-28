@@ -54,6 +54,7 @@ const S = p => p.evaluate(() => { const l = document.getElementById("bellPop"), 
 await Promise.all([...Array(+process.env.BE_N || 4)].map(async () => { let j; while ((j = jobs.shift())){ const [what, f, o] = j; let p; try { p = await open(f, o);
   if (!await p.$("#profileChipBtn")){ check(f + ": no pill, so no bell", !await p.$("#tbBell")); continue; } check(f + " has the bell right before the pill", await p.evaluate(() => { const c = document.getElementById("profileChipBtn").previousElementSibling; return !!c && c.id === "tbBell"; })); bells++;
   if (what === "room"){ await room(p, f, o); continue; }
+  if (await p.evaluate(() => !document.getElementById("tbBell").checkVisibility() && getComputedStyle(document.getElementById("topbar")).display === "none")){ check(f + ": only the village, a whole screen in 3D, goes without the top row", f === "square.html"); continue; }
   const heard = () => p.evaluate(() => { const h = window.__heard.filter(x => x === "made" || /0\.(4|5)/.test(x)); window.__heard.length = 0; return h; }), tones = [await heard()];
   await p.click("#tbBell"); await sleep(500); tones.push(await heard()); let s = await S(p); for (let i = 0; i < 12 && !s.open; i++){ await sleep(200); s = await S(p); }   /* a busy computer fades it in later */
   check(f + ": the list opens inside the screen and says so", s.open && s.said === "true" && s.at.every(x => x >= 0) && s.wide <= 0, s);

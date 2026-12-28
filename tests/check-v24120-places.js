@@ -6,10 +6,8 @@
 const fs = require("fs"), path = require("path"), url = require("url"), zlib = require("zlib"), crypto = require("crypto"), root = path.join(__dirname, ".."), dir = path.join(root, "places3d");
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL ", n, x === undefined ? "" : " " + JSON.stringify(x)); } };
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), files = fs.readdirSync(dir);
-// 1. The files. A browser keeps them for good, so whoever changes one raises VER in world.js and writes the new number and mark here.
-const MARK = ["9", "cd73d2281ae0"];
-const mark = crypto.createHash("sha1"); for (const f of files.filter(f => /\.w3d$/.test(f)).sort()) mark.update(fs.readFileSync(path.join(dir, f)));
-const now = [/VER = '\?v=(\d+)'/.exec(read("impostor-3d/world.js"))[1], mark.digest("hex").slice(0, 12)]; check("a changed file in places3d/ raises VER in world.js (then write both here)", now.join() === MARK.join(), now);
+// 1. The files. A browser keeps them for good, so they are asked for with a number that follows from what is in them (tools/files.js).
+const list = require("../tools/files.js"); check("the places are asked for with the number of what is in them (node tools/files.js)", list.asked() === list.places(), [list.asked(), list.places()]);
 for (const f of files.filter(f => /\.w3d$/.test(f))) { const raw = fs.readFileSync(path.join(dir, f)), z = fs.readFileSync(path.join(dir, f + ".gz")); check(f + ": the squeezed one is the same", zlib.gunzipSync(z).equals(raw)); check(f + ": light enough to fetch", z.length < 1.2e6, z.length); }
 (async () => {
   const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : /Gradient$/.test(k) ? () => ({ addColorStop(){} }) : k === "measureText" ? () => ({ width: 10 }) : k === "getImageData" ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => {}, set: (o, k, v) => (o[k] = v, true) });

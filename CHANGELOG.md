@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.743.0] — 2026-12-28 AEDT — Photos' windows look like everywhere else, and a changed 3D place reaches everybody
+
+- **photos.css:** its rule for signs in buttons reached the windows every page shares: on Photos their crosses were 20 px instead of 17, "Sign in / create account" 42 px high instead of 40, the bell's lines 82 instead of 79. It holds only for the page's own buttons now.
+- **tools/files.js, impostor-3d/world.js:** the number the 3D places are asked for with follows from what is in them, with every release. It was raised by hand and forgotten three times today, so a device could go on with an old village.
+- **check-v2500.js:** knows the mill's six sounds, which are recordings alone like those at the water.
+- **tests/bell.mjs, check-v24120-places.js:** the village, a whole screen in 3D, has no top row and so no bell; the places' number is checked against their files.
+- **Status:** On Test. No Firebase change.
+
 ## 🐛 [2.742.0] — 2026-12-29 AEDT — "Change view" can be pressed on phones again
 
 - Walking about in the garage on a phone, the left joystick lay over "Change view" since "Go outside" joined the row. The way out is its door icon alone there now, so all three stand in one row under the joysticks

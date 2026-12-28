@@ -34,7 +34,7 @@
 @media (max-height:519px){ .pc-sheet{ width:min(100%, 700px); display:grid; grid-template-columns:auto 1fr; column-gap:16px; align-content:center; } .pc-pic{ grid-row:1 / 6; height:calc(100dvh - 52px); max-height:none; } }
 @media (prefers-reduced-motion:reduce){ .pc-sheet, .pc-veil{ transition:none; transform:none; } .pc-flash{ display:none; } }
 /* ── the album ── */
-.photos-page button .tp-ic{ width:20px; height:20px; margin:0; }
+.photos-page button:where([data-ph], [data-pv]) .tp-ic{ width:20px; height:20px; margin:0; }   /* only what belongs to this page: the windows every page shares keep their own sizes */
 .ph-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; margin:0 0 18px; } .ph-head p{ margin:0; color:var(--ink-mid); font-size:1rem; } .ph-head > div{ display:flex; gap:10px; }
 .photos-page.photos-page :is(.ph-head, .ph-none) button{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:0; padding:0 18px; border-radius:999px; font-size:1rem; font-weight:600; }
 .ph-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(250px, 44%), 1fr)); gap:22px 18px; }
