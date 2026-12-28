@@ -90,7 +90,7 @@
     failed: { en: "That didn't go through. Please try again.", ko: "처리하지 못했어요. 다시 시도해 주세요." }, offline: { en: "You're offline. Try again once you're back online.", ko: "오프라인이에요. 다시 연결되면 눌러 주세요." },
     all: { en: "Show {n} more", ko: "{n}개 더 보기" },
     shells: { en: "Today's shells", ko: "오늘의 조가비" },
-    due1: { en: "1 verse to review today", ko: "오늘 복습할 구절 1개" }, dueN: { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" }, dueD: { en: "A few minutes keep them fresh.", ko: "잠깐이면 다시 또렷해져요." },
+    due1: { en: "1 verse to type from memory", ko: "기억해서 쓸 구절 1개" }, dueN: { en: "{n} verses to type from memory", ko: "기억해서 쓸 구절 {n}개" }, dueD: { en: "A few minutes keep them fresh.", ko: "잠깐이면 다시 또렷해져요." },
     ach1: { en: "New achievement", ko: "새 업적" }, achN: { en: "{n} new achievements", ko: "새 업적 {n}개" }, more: { en: "and {n} more", ko: "외 {n}개" },
     desk: { en: "Bug reports", ko: "문제 신고" }, desk1: { en: "1 new report", ko: "새 신고 1개" }, deskN: { en: "{n} new reports", ko: "새 신고 {n}개" }, desk0: { en: "Nothing new", ko: "새 신고 없음" },
     fixed: { en: "Fixed: {name}", ko: "고쳤어요: {name}" }, fixedD: { en: "Thank you for telling us!", ko: "알려 주셔서 고마워요!" }, answer: { en: "About your report: {name}", ko: "보내 주신 신고: {name}" },

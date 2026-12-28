@@ -240,6 +240,22 @@ function rvPortion(store, today, more){
   }
   return { now: now, wait: due.length - now.length };
 }
+// v2.633.0: what the days after today ask for, { day: [verses] }, for the card and the calendar. A day asks for ten: what waits
+// today goes on to tomorrow, and so on, the oldest first. Only a verse's next time is sure, so no guesses at the ones after.
+function rvAhead(store, today){
+  var now = rvPortion(store, today).now, rest = rvDueKeys(store, today).filter(function(k){ return now.indexOf(k) < 0; }), at = {}, out = {}, day = today + 1;
+  var later = Object.keys(store.r).filter(function(k){ return store.r[k].d > today; }).sort(function(a, b){ return store.r[a].d - store.r[b].d || rvKeyParts(a)[0] - rvKeyParts(b)[0] || rvKeyParts(a)[1] - rvKeyParts(b)[1]; });
+  later.forEach(function(k){ (at[store.r[k].d] = at[store.r[k].d] || []).push(k); });
+  for (var left = later.length; left || rest.length; day++){
+    var due = at[day] || []; left -= due.length; rest = rest.concat(due);
+    if (rest.length) out[day] = rest.splice(0, rest.length <= RV_PORTION + RV_PORTION_OVER ? rest.length : RV_PORTION);
+  }
+  return out;
+}
+// v2.633.0, three plain levels in place of "holding strong", "getting shaky" and "needs review": "well" is right on two days in a
+// row, "there" is learned and on its way (also after a miss), "" isn't learned yet.
+var RV_WELL = 3;
+function rvLevel(r){ return !r ? "" : !r.n && (r.b || 1) >= RV_WELL ? "well" : "there"; }
 function rvNextDay(store, today){
   var best = null;
   Object.keys(store.r).forEach(function(k){
@@ -456,19 +472,43 @@ function rvHasRRG(){ return typeof RRG !== "undefined" && !!RRG; }
 // ── Strings ──
 var RV_STR = {
   todayH:      { en: "Today", ko: "오늘" },
-  dueOne:      { en: "1 verse to review today", ko: "오늘 복습할 구절 1개" },
-  dueMany:     { en: "{n} verses to review today", ko: "오늘 복습할 구절 {n}개" },
-  caughtUp:    { en: "All caught up. Your next review is on {date}.", ko: "모두 마쳤어요. 다음 복습은 {date}에 있어요." },
-  nothingYet:  { en: "Score 100% on a verse in Fast & Victorious, and it comes back here the next day for a quick review, so it stays memorised.", ko: "빠른 승리에서 구절을 100% 맞히면, 다음 날 여기에서 짧게 복습해서 계속 외운 상태로 남아요." },
-  // v2.63.0: Home counts the verses holding strong, the same number
-  // and name as Profile's second count (Profile's "memorised" is every
-  // verse ever memorised).
-  nothingDue:  { en: "Nothing to review today. Your next review is on {date}.", ko: "오늘은 복습할 구절이 없어요. 다음 복습은 {date}에 있어요." },
-  counts:      { en: "{m} holding strong · {r} need review", ko: "굳건한 구절 {m}개 · 복습 필요 {r}개", one: "{m} holding strong · {r} needs review", count: "r" },
-  countsNone:  { en: "{m} holding strong", ko: "굳건한 구절 {m}개" },
-  device:      { en: "Your reviews are kept on this device.", ko: "복습 기록은 이 기기에 저장돼요." },
-  start:       { en: "Start review", ko: "복습 시작" },
-  playFv:      { en: "Play Fast & Victorious", ko: "빠른 승리 플레이" },
+  // v2.633.0: Today's card, the same on Home and on "Your verses". One thing to do now, with its button.
+  tType:       { en: "Type {n} verses from memory", ko: "외운 구절 {n}개 기억해서 쓰기", one: "Type {n} verse from memory" },
+  tTypeS:      { en: "So you don’t forget them. About 1 minute each, stop any time.", ko: "그래야 잊지 않아요. 한 절에 1분쯤, 언제든 멈춰도 돼요.", one: "So you don’t forget it. About 1 minute." },
+  tTypeWait:   { en: "About 1 minute each. The others can wait.", ko: "한 절에 1분쯤 걸려요. 나머지는 다음에 해도 돼요." },
+  tBack:       { en: "Welcome back! Type {n} verses from memory", ko: "다시 만나서 반가워요! 외운 구절 {n}개 기억해서 쓰기", one: "Welcome back! Type {n} verse from memory" },
+  tStart:      { en: "Start", ko: "시작" },
+  tLearn:      { en: "Learn {n} new verses", ko: "새 구절 {n}개 외우기", one: "Learn {n} new verse" },
+  tLearnB:     { en: "Learn them", ko: "외우기", one: "Learn it" },
+  tTest:       { en: "Take a mock test", ko: "모의시험 보기" },
+  tTestS:      { en: "{passage}, all of it from memory.", ko: "{passage} 전체를 기억해서 써요." },
+  tTestB:      { en: "Mock test", ko: "모의시험" },
+  tDone:       { en: "Done for today", ko: "오늘은 다 했어요" },
+  tDoneS:      { en: "You typed {n} verses.", ko: "구절 {n}개를 썼어요.", one: "You typed {n} verse." },
+  tDoneWait:   { en: "You typed {n} verses. The others can wait.", ko: "구절 {n}개를 썼어요. 나머지는 다음에 해도 돼요.", one: "You typed {n} verse. The others can wait." },
+  tNewS:       { en: "You learned {n} new verses. They come back tomorrow.", ko: "새 구절 {n}개를 외웠어요. 내일 다시 나와요.", one: "You learned {n} new verse. It comes back tomorrow." },
+  tNone:       { en: "Nothing to type today", ko: "오늘은 쓸 구절이 없어요" },
+  tNextDay:    { en: "Your verses come back from {date}.", ko: "{date}부터 다시 나와요." },
+  tMore:       { en: "Type {n} more", ko: "{n}개 더 쓰기" },
+  tAnother:    { en: "Learn another verse", ko: "새 구절 외우기" },
+  tFirst:      { en: "Learn your first verse", ko: "첫 구절 외우기" },
+  tFirstS:     { en: "Pick a short one you like.", ko: "마음에 드는 짧은 구절을 골라 보세요." },
+  tFirstB:     { en: "Choose a verse", ko: "구절 고르기" },
+  tAhead:      { en: "Verses coming back", ko: "다시 나올 구절" },
+  tDayN:       { en: "{day}: {n} verses", ko: "{day}: {n}개", one: "{day}: {n} verse" },
+  tHow:        { en: "It comes back, so you don’t forget it", ko: "잊지 않도록 다시 나와요" },
+  tHowDays:    { en: "{n} days", ko: "{n}일 뒤", one: "{n} day" },
+  tHowWeeks:   { en: "{n} weeks", ko: "{n}주 뒤", one: "{n} week" },
+  tPlanQ:      { en: "Know a whole chapter by a date you pick.", ko: "날짜를 정해 한 장을 모두 외워 보세요." },
+  tPlanW:      { en: "Study plan", ko: "공부 계획" },
+  tPlanB:      { en: "Make a study plan", ko: "공부 계획 만들기" },
+  tPlanNew:    { en: "Make a new plan", ko: "새 계획 만들기" },
+  tPlanH:      { en: "{passage} by {date}", ko: "{passage}, {date}까지" },
+  tPlanN:      { en: "{n} of {t} verses learned", ko: "{t}개 중 {n}개 외움", one: "{n} of {t} verse learned", count: "t" },
+  tPlanA:      { en: "{n} of {t} learned again", ko: "{t}개 중 {n}개 다시 외움" },
+  tPlanNext:   { en: "Next: {refs}", ko: "다음: {refs}" },
+  tPlanRest:   { en: "New verses on {date}", ko: "새 구절은 {date}에" },
+  tPlanTests:  { en: "Mock tests from {date}", ko: "모의시험은 {date}부터" },
   sheetH:      { en: "Review", ko: "복습" },
   progress:    { en: "{i} of {n}", ko: "{n}개 중 {i}번째" },
   close:       { en: "Close", ko: "닫기" },
@@ -480,8 +520,6 @@ var RV_STR = {
   passed:      { en: "Passed. It comes back in {n} days.", ko: "통과했어요. {n}일 뒤에 다시 나와요.", one: "Passed. It comes back in {n} day." },
   passedIn:    { en: "Passed, in {name}. It comes back in {n} days.", ko: "{name}로 통과했어요. {n}일 뒤에 다시 나와요.", one: "Passed, in {name}. It comes back in {n} day." },
   near:        { en: "Nearly! {k} of {t} words right. It comes back in {n} days.", ko: "거의 다 맞았어요! {t}단어 중 {k}개예요. {n}일 뒤에 다시 나와요." },
-  nearLook:    { en: "Look at {list} once more.", ko: "이 단어를 한 번 더 보세요: {list}" },
-  nearLegend:  { en: "Tap a marked word to see what you put.", ko: "표시된 단어를 누르면 내가 넣은 단어가 보여요." },
   hereAgain:   { en: "Here it is. Read it once more, and try it again at the end.", ko: "이 구절이에요. 한 번 더 읽어 보고, 마지막에 다시 해 봐요." },
   missedAgain: { en: "{k} of {t} words right. Try it once more at the end.", ko: "{t}단어 중 {k}개 맞았어요. 마지막에 한 번 더 해 봐요." },
   missedVA:    { en: "This one needs review. Try it once more at the end.", ko: "이 구절은 복습이 필요해요. 마지막에 한 번 더 해 봐요." },
@@ -491,8 +529,8 @@ var RV_STR = {
   againGoN:    { en: "Try the missed {n} again", ko: "놓친 {n}개 다시 하기" },
   againYes:    { en: "That's it! It comes back another day.", ko: "맞았어요! 다른 날 다시 나와요." },
   againNo:     { en: "It comes back another day, so there's time.", ko: "다른 날 다시 나오니 괜찮아요." },
-  wait:        { en: "{n} more can wait for another day.", ko: "나머지 {n}개는 다음에 해도 돼요.", one: "{n} more can wait for another day." },
-  moreN:       { en: "Review {n} more", ko: "{n}개 더 복습하기", one: "Review {n} more" },
+  wait:        { en: "The others can wait for another day.", ko: "나머지는 다음에 해도 돼요." },
+  moreN:       { en: "Type {n} more", ko: "{n}개 더 쓰기" },
   dayDone:     { en: "Done for today", ko: "오늘 복습을 마쳤어요" },
   doneP:       { en: "{n} passed", ko: "통과 {n}개" },
   doneQ:       { en: "{n} nearly", ko: "거의 맞음 {n}개" },
@@ -500,42 +538,31 @@ var RV_STR = {
   doneAllQ:    { en: "All {n} nearly right", ko: "{n}개 모두 거의 맞았어요", one: "Nearly right" },
   doneH:       { en: "Review done", ko: "복습 완료" },
   emptyBox:    { en: "Type what you remember first.", ko: "기억나는 만큼 먼저 써 보세요." },
-  rule:        { en: "Every word counts. Small spelling slips are fine.", ko: "모든 단어가 맞아야 해요. 작은 철자 실수는 괜찮아요." },
+  rule:        { en: "Type it from memory. Small spelling slips are fine.", ko: "기억나는 대로 써 보세요. 작은 철자 실수는 괜찮아요." },
   doneAll:     { en: "All {p} passed", ko: "{p}개 모두 통과", one: "Passed", count: "p" },
   doneNone:    { en: "All {r} come back tomorrow", ko: "{r}개 모두 내일 다시 나와요", one: "It comes back tomorrow", count: "r" },
-  doneNext:    { en: "Your next review is on {date}.", ko: "다음 복습은 {date}에 있어요." },
+  doneNext:    { en: "Your verses come back from {date}.", ko: "{date}부터 다시 나와요." },
   backHome:    { en: "Back to Home", ko: "홈으로" },
-  backHere:    { en: "Back to your reviews", ko: "복습 현황으로" },
+  backHere:    { en: "Back to your verses", ko: "내 구절로" },
   loadFail:    { en: "The verses couldn't load. Check your connection and try again.", ko: "구절을 불러오지 못했어요. 연결을 확인하고 다시 해 보세요." },
   saveFail:    { en: "This review couldn't be saved. Check your connection; the verse will come back so you can try again.", ko: "이번 복습을 저장하지 못했어요. 연결을 확인해 주세요. 구절이 다시 나와서 또 해 볼 수 있어요." },
+  verChange:   { en: "change", ko: "바꾸기" },
   verLabel:    { en: "Version", ko: "번역본" },
   verHint:     { en: "The version you learned it in. Right in another one counts too.", ko: "외울 때 쓴 번역본이에요. 다른 번역본으로 맞혀도 통과예요." },
   verSaved:    { en: "From now on this verse is reviewed in {name}.", ko: "이제부터 이 구절은 {name}로 복습해요." },
-  loadCardFail:{ en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
+  loadCardFail:{ en: "Your verses couldn't load just now.", ko: "지금은 내 구절을 불러오지 못했어요." },
   retry:       { en: "Reload", ko: "다시 불러오기" },
-  loadingCard: { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
+  loadingCard: { en: "Loading your verses…", ko: "내 구절을 불러오는 중…" },
   ref:         { en: "Revelation {c}:{v}", ko: "계시록 {c}:{v}" },
   // v2.70.0: the summary page and study goals on the Today card.
-  more:        { en: "See your progress", ko: "복습 현황 보기" },
+  more:        { en: "Your verses", ko: "내 구절" },
   refRange:    { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}" },
   chapRange:   { en: "Revelation {a}–{b}", ko: "계시록 {a}–{b}장" },
   chapOne:     { en: "Revelation {c}", ko: "계시록 {c}장" },
-  gCardH:      { en: "Study plan: {passage} by {date}", ko: "공부 계획: {date}까지 {passage}" },
-  gNewToday:   { en: "New today: {refs}", ko: "오늘 새로 외울 구절: {refs}" },
-  gNewDone:    { en: "{n} of {t} learned", ko: "{t}개 중 {n}개 외움" },
-  gLearn:      { en: "Learn them in Fast & Victorious", ko: "빠른 승리에서 외우기" },
-  gLearnNext:  { en: "Learn the next {n} in Fast & Victorious", ko: "빠른 승리에서 다음 {n}개 외우기", one: "Learn the next one in Fast & Victorious" },
-  gRestDay:    { en: "No new verses today. The next ones are on {date}.", ko: "오늘은 새 구절이 없어요. 다음 구절은 {date}에 있어요." },
-  gAllLearned: { en: "Every verse is learned. Mock tests start on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 시작해요." },
-  gAllLearnedD:{ en: "Every verse is learned. The mock test is on {date}.", ko: "모든 구절을 외웠어요. 모의시험은 {date}에 있어요." },
-  gMockDay:    { en: "Mock test time: type the whole passage from memory.", ko: "모의시험 기간이에요. 본문 전체를 기억나는 대로 입력하세요." },
-  gMockGaps:   { en: "Today is the date, with {n} verses still to learn.", ko: "오늘이 정한 날짜예요. 아직 외울 구절이 {n}개 있어요.", one: "Today is the date, with {n} verse still to learn." },
-  gTakeTest:   { en: "Take the mock test", ko: "모의시험 보기" },
   gDone:       { en: "Plan completed on {date}.", ko: "{date}에 계획을 마쳤어요." },
   gPast:       { en: "The plan's date has passed.", ko: "계획한 날짜가 지났어요." },
   gNewDate:    { en: "Set a new date", ko: "새 날짜 정하기" },
   wholeBook:   { en: "All of Revelation", ko: "요한계시록 전체" },
-  gTight:      { en: "That's more than you planned for a day, so go as far as you can.", ko: "계획한 하루 분량보다 많으니 할 수 있는 만큼 하세요." },
   legend:      { en: "Red = missed or wrong · orange = misspelt (still a pass) · tap a marked word to see what you put", ko: "빨강 = 빠졌거나 틀린 단어 · 주황 = 철자 실수 (통과로 인정) · 표시된 단어를 누르면 내가 넣은 단어가 보여요" }
 };
 function rvLang(){
@@ -606,7 +633,7 @@ function rvVerseText(chapters, key){
 // v2.65.4: drawn icons from the site's kit (RRG.ic) in place of the
 // 📅 and 💪 emoji; nothing if an older shared script lacks the kit.
 function rvIc(name){ return rvHasRRG() && typeof RRG.ic === "function" ? RRG.ic(name) : ""; }
-var rv = { goal: null, goalHTML: "", store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, tried: 0, paid: 0, told: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
+var rv = { goal: null, store: null, today: 0, queue: [], i: 0, passed: 0, failed: 0, tried: 0, paid: 0, told: 0, texts: {}, trSel: {}, checked: false, owner: null, gen: 0, saveFails: 0 };
 // The version this verse is reviewed in: the player's pick in this
 // sitting, else the version on its record, else the site language's.
 function rvTrOf(key){
@@ -656,55 +683,101 @@ function rvLoad(){
     return base.child("review").update(add).then(function(){ return done; }, function(){ rv.saveFails++; return done; });
   });
 }
-// What the button is still worth today. The shells of the sitting just closed
-// arrive after the card is drawn, so the number is drawn again with them.
-function rvWorth(due){
-  var n = window.TPShells ? TPShells.worth(due) : 0;
-  return n ? '<span class="sh-count sh-worth" role="img" aria-label="' + esc(TPShells.words("plus", { n: n })) + '">' + TPShells.icon() + '<b aria-hidden="true">+' + n + '</b></span>' : "";
+// ── Today's card (v2.633.0, the owner's yes, 28 Dec 2026: "less brain needed to understand it") ──
+// The left half says the one thing to do now, with its button. The right half says what comes next: the study plan, or the next
+// days, or, for somebody new, why a verse comes back. Home and "Your verses" (review-page.js) show the same card.
+// c: { store, goal, today, bare: no way in to the page, id: of the main button }
+var RV_AWAY = 7, RV_STRIP = 6;   // days away before it says welcome back; days shown on the right
+function rvLast(store){ return Object.keys(store.r).reduce(function(m, k){ return Math.max(m, store.r[k].t || 0); }, 0); }
+function rvTotal(store){ return Object.keys(store.r).length; }
+// The verse after the newest one learned, else the first one not learned; "" with the whole book known.
+function rvAnother(store){
+  var all = [], at = -1, best = -1;
+  RV_VERSES.forEach(function(n, i){ for (var v = 1; v <= n; v++) all.push((i + 1) + ":" + v); });
+  all.forEach(function(k, i){ var r = store.r[k]; if (r && !r.t && r.d >= best){ best = r.d; at = i; } });
+  if (at < 0) all.forEach(function(k, i){ var r = store.r[k]; if (r && r.t >= best){ best = r.t; at = i; } });
+  return all.slice(at + 1).concat(all).filter(function(k){ return !store.r[k]; })[0] || "";
 }
-function rvWorthAgain(){
-  var b = document.getElementById("rvStart"), was = b && b.parentNode.querySelector(".sh-worth"), now;
-  if (!b || !rv.store) return;
-  now = rvWorth(rvPortion(rv.store, rv.today).now.length);
-  if ((was ? was.outerHTML : "") === now) return;
-  if (was) was.outerHTML = now;
-  else b.insertAdjacentHTML("afterend", now);
-}
-function rvPaint(panel, store){
-  var c = rvCounts(store, rv.today), now = rvPortion(store, rv.today), again = !now.now.length && now.wait ? rvPortion(store, rv.today, true) : null;
-  var total = c.memorised + c.needsReview; c.due = now.now.length;
-  // v2.307.0: no verse learned yet and no plan: nothing for today, so no card
-  if (!total && !rv.goalHTML && !rv.saveFails){ panel.innerHTML = ""; panel.classList.add("hidden"); return; }
-  var html = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2>';
-  if (!total){
-    html += '<p class="rv-lead">' + esc(rvT("nothingYet")) + '</p>' +
-      '<div class="btn-row"><a class="rv-link" href="fast-victorious.html">' + esc(rvT("playFv")) + '</a></div>';
-  } else {
-    if (c.due){
-      html += '<p class="rv-lead rv-due">' + esc(c.due === 1 ? rvT("dueOne") : rvT("dueMany", { n: c.due })) + '</p>';
-    } else if (again){
-      html += '<p class="rv-lead">' + esc(rvT("dayDone")) + '</p>';
-    } else {
-      var nd = rvNextDay(store, rv.today);
-      html += '<p class="rv-lead">' + esc(rvT(c.needsReview ? "nothingDue" : "caughtUp", { date: nd === null ? "" : rvFmtDay(nd) })) + '</p>';
-    }
-    html += '<p class="rv-counts">' + rvIc("shield") + esc(c.needsReview ? rvT("counts", { m: c.memorised, r: c.needsReview }) : rvT("countsNone", { m: c.memorised })) + '</p>';
-    if (now.wait) html += '<p class="rv-counts rv-wait">' + esc(rvT("wait", { n: now.wait })) + '</p>';
-    if (c.due) html += '<div class="btn-row"><button type="button" class="primary" id="rvStart">' + esc(rvT("start")) + '</button>' +
-      rvWorth(c.due) + '</div>';
-    else if (again) html += '<div class="btn-row"><button type="button" id="rvStart">' + esc(rvT("moreN", { n: again.now.length })) + '</button></div>';
-    if (!RRG.user) html += '<p class="note rv-device">' + esc(rvT("device")) + '</p>';
+function rvNow(c){
+  var st = c.store, G = window.TPGoals, g = c.goal && !c.goal.done ? c.goal : null, L = g ? G.learned(g, st) : {}, plan = g ? G.plan(g, c.today, L) : null;
+  var por = rvPortion(st, c.today), did = rvDoneToday(st, c.today), last = rvLast(st), nd = rvNextDay(st, c.today);
+  var next = plan ? G.nextRound(g, plan.status === "mockGaps" ? plan.keys : plan.todayKeys, L) : [];
+  var tested = !!g && G.tests(g).some(function(t){ return t.d === c.today; });
+  var out = { plan: plan, next: next, act: "", main: true };
+  var say = function(act, big, sub, btn, quiet){ out.act = act; out.big = big; out.sub = sub; out.btn = btn; out.main = !quiet; return out; };
+  if (por.now.length){
+    var n = por.now.length, away = por.wait && last && c.today - rvDay(last) >= RV_AWAY;
+    return say("review", rvT(away ? "tBack" : "tType", { n: n }), rvT(por.wait ? "tTypeWait" : "tTypeS", { n: n }), rvT("tStart"));
   }
-  if (rv.saveFails) html += '<p class="note rv-save-fail" role="alert">' + esc(rvT("saveFail")) + '</p>';
-  // v2.70.0: a study goal's line for today, then the way into the
-  // summary page (the whole card opens it too).
-  html += '<div class="rv-goal-slot" id="rvGoalSlot">' + (rv.goalHTML || "") + '</div>' +
-    '<a class="rv-more" href="review.html">' + esc(rvT("more")) + RV_CHEVRON + '</a>';
-  panel.innerHTML = html;
-  rvWireGoal();
+  if (por.wait) return say("more", rvT("tDone"), rvT("tDoneWait", { n: did }), rvT("tMore", { n: rvPortion(st, c.today, true).now.length }), true);
+  if (next.length && plan.status !== "mockGaps") return say("learn", rvT("tLearn", { n: next.length }), rvRefList(next), rvT("tLearnB", { n: next.length }));
+  if (plan && plan.testOpen && !tested && (plan.status === "mock" || plan.status === "mockGaps")) return say("test", rvT("tTest"), rvT("tTestS", { passage: rvGoalPassage(g) }), rvT("tStart"));
+  if (!rvTotal(st)) return say("first", rvT("tFirst"), rvT("tFirstS"), rvT("tFirstB"));
+  var more = rvAnother(st), fresh = did ? 0 : rvTotal(st) - Object.keys(st.r).filter(function(k){ var r = st.r[k]; return r.t || r.d !== c.today + 1; }).length;      // never asked yet, and first asked tomorrow: learned today
+  if (fresh) return say(more ? "another" : "", rvT("tDone"), rvT("tNewS", { n: fresh }), more ? rvT("tAnother") : "", true);
+  return say(more ? "another" : "", rvT(did ? "tDone" : "tNone"), did ? rvT("tDoneS", { n: did }) : nd === null ? "" : rvT("tNextDay", { date: rvFmtDay(nd) }), more ? rvT("tAnother") : "", true);
+}
+function rvWeekday(day){ try { return rvDayToDate(day).toLocaleDateString(rvLang() === "ko" ? "ko-KR" : "en-AU", { weekday: "short" }); } catch(e){ return ""; } }
+function rvAfter(c, now){
+  var st = c.store, g = c.goal, G = window.TPGoals, h, i;
+  var out = function(head, body, btn, act, quiet){ return { head: head, body: body, btn: btn, act: act, quiet: !!quiet }; };
+  if (g){
+    var plan = now.plan || G.plan(g, c.today, G.learned(g, st)), pct = plan.total ? Math.round(100 * plan.learned / plan.total) : 0, n = now.next.length, right = "", btn = "", act = "";
+    if (plan.status === "done"){ pct = 100; right = rvT("gDone", { date: rvFmtDay(g.done) }); btn = rvT("tPlanNew"); act = "newplan"; }
+    else if (plan.status === "past"){ right = rvT("gPast"); btn = rvT("gNewDate"); act = "edit"; }
+    else if (n && now.act !== "learn"){ right = rvT("tPlanNext", { refs: rvRefList(now.next) }); btn = rvT("tLearnB", { n: n }); act = "learn"; }
+    else if (plan.testOpen && now.act !== "test"){ btn = rvT("tTestB"); act = "test"; }
+    else if (!plan.remaining && plan.status === "learned") right = rvT("tPlanTests", { date: rvFmtDay(plan.mockStart) });
+    else if (!n && plan.plan.length && plan.plan[0].d > c.today) right = rvT("tPlanRest", { date: rvFmtDay(plan.plan[0].d) });
+    var left = plan.status === "done" ? "" : rvT(g.again ? "tPlanA" : "tPlanN", { n: plan.learned, t: plan.total });
+    return out(plan.status === "done" ? rvGoalPassage(g) : rvT("tPlanH", { passage: rvGoalPassage(g), date: rvFmtDay(g.end).replace(/ /g, "\u00a0") }),
+      '<div><div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '" aria-label="' + esc(left || right) + '"><i style="width:' + pct + '%"></i></div>' +
+      '<p class="td-pt">' + (left ? '<span>' + esc(left) + '</span>' : '') + (right ? '<b>' + esc(right) + '</b>' : '') + '</p></div>', btn, act);
+  }
+  if (!rvTotal(st)){
+    h = [0].concat(RV_GAPS.slice(0, 4)).map(function(d, i){
+      return '<li><b aria-hidden="true">' + (i ? RV_BACK : '') + '</b>' + esc(!i ? rvT("todayH") : d % 7 ? rvT("tHowDays", { n: d }) : rvT("tHowWeeks", { n: d / 7 })) + '</li>';
+    }).join("");
+    return out(rvT("tHow"), '<ol class="td-days td-how">' + h + '</ol>', rvT("tPlanB"), "newplan");
+  }
+  var ahead = rvAhead(st, c.today), some = false; h = "";
+  for (i = 1; i <= RV_STRIP; i++){
+    var k = (ahead[c.today + i] || []).length, day = rvWeekday(c.today + i);
+    some = some || k > 0;
+    h += '<li' + (k ? '' : ' class="none"') + ' aria-label="' + esc(rvT("tDayN", { day: day, n: k })) + '"><b aria-hidden="true">' + (k || "–") + '</b><span aria-hidden="true">' + esc(day) + '</span></li>';
+  }
+  return some ? out(rvT("tAhead"), '<ol class="td-days">' + h + '</ol>', rvT("tPlanB"), "newplan", now.main) : out(rvT("tPlanW"), '<p class="td-q">' + esc(rvT("tPlanQ")) + '</p>', rvT("tPlanB"), "newplan", now.main);
+}
+function rvTodayHTML(c){
+  var n = rvNow(c), a = rvAfter(c, n), q = a.quiet ? " quiet" : "";
+  return '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2>' +
+    '<div class="td-a"><p class="rv-lead td-big">' + esc(n.big) + '</p>' + (n.sub ? '<p class="td-sub">' + esc(n.sub) + '</p>' : '') +
+      (n.btn ? '<button type="button" class="td-go' + (n.main ? ' primary' : '') + '" id="' + (c.id || "rvStart") + '" data-act="' + n.act + '">' + esc(n.btn) + '</button>' : '') + '</div>' +
+    '<p class="td-rh' + q + '">' + esc(a.head) + '</p><div class="td-b' + q + '">' + a.body + (a.btn ? '<button type="button" id="tdSide" data-act="' + a.act + '">' + esc(a.btn) + '</button>' : '') + '</div>' +
+    (c.bare || !rvTotal(c.store) && !c.goal ? '' : '<a class="rv-more td-more" href="review.html">' + esc(rvT("more")) + RV_CHEVRON + '</a>') +
+    (rv.saveFails ? '<p class="note rv-save-fail td-note" role="alert">' + esc(rvT("saveFail")) + '</p>' : '');
+}
+// What the card's buttons do. own: what the page does itself (Home goes there for it).
+function rvTodayWire(panel, c, own){
+  var G = window.TPGoals, go = function(h){ window.location.href = "review.html" + h; };
+  var acts = {
+    review: function(){ rvOpen(); }, more: function(){ rvOpen(true); },
+    learn: function(){ var n = rvNow(c); G.studyIn(c.goal, n.next); },
+    first: function(){ G.studyIn({ tr: rvTranslation() }, [RV_FIRST]); },
+    another: function(){ var k = rvAnother(c.store), r = c.store.r[Object.keys(c.store.r)[0]]; G.studyIn({ tr: r && rvValidTr(r.tr) ? r.tr : rvTranslation() }, [k]); },
+    test: function(){ go("#test"); }, edit: function(){ go("#edit"); }, newplan: function(){ go("#new"); }
+  };
+  panel.querySelectorAll("[data-act]").forEach(function(b){ var f = (own || {})[b.getAttribute("data-act")] || acts[b.getAttribute("data-act")]; if (f) b.onclick = f; });
+}
+// Short, and about keeping what one has: the verse a newcomer finds chosen in the game. Any other is a tap away there.
+var RV_FIRST = "3:11";
+var RV_BACK = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M12.7 6.1A5 5 0 1 0 13 8.6M13 2.6v3.6H9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function rvPaint(panel){
+  var c = { store: rv.store, goal: rv.goal, today: rv.today };
+  panel.innerHTML = rvTodayHTML(c);
+  panel.classList.add("td-card");
   panel.classList.remove("hidden");
-  var b = document.getElementById("rvStart");
-  if (b) b.onclick = function(){ rvOpen(); };
+  rvTodayWire(panel, c);
 }
 function rvRenderCard(){
   var panel = document.getElementById("todayPanel");
@@ -718,19 +791,24 @@ function rvRenderCard(){
   var owner = rvOwner(), gen = ++rv.gen;
   if (owner !== rv.owner){
     // A different player: never show the last one's numbers.
-    rv.store = null; rv.saveFails = 0; rv.goal = null; rv.goalHTML = "";
+    rv.store = null; rv.saveFails = 0; rv.goal = null; panel.classList.remove("td-card");
     panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
     panel.classList.remove("hidden");
   }
-  return rvLoad().then(function(res){
+  // The plan comes with the verses, so the right half is drawn once. Without it the card still says what to do.
+  var G = window.TPGoals;
+  return Promise.all([rvLoad(), G ? G.load().catch(function(){ return null; }) : {}]).then(function(all){
+    var res = all[0];
     if (gen !== rv.gen || res.owner !== rvOwner()) return;
     rv.store = res.store; rv.owner = res.owner;
+    if (all[1]) rv.goal = G ? G.active(all[1]) : null;
     if (window.TPBell) TPBell.dues(rv.store);   // v2.318.0: how many are due, for the bell
-    rvPaint(panel, rv.store);
-    rvLoadGoal(gen);
+    rvPaint(panel);
+    var g = rv.goal, keep = g && G.todayToKeep(g, G.plan(g, rv.today, G.learned(g, rv.store)), rv.today);
+    if (keep) G.patch(g, { today: keep }).catch(function(){});
   }).catch(function(err){
     if (gen !== rv.gen) return;
-    if (rv.store && rv.owner === rvOwner()){ rvPaint(panel, rv.store); return; }
+    if (rv.store && rv.owner === rvOwner()){ rvPaint(panel); return; }
     // Couldn't read this account's reviews: say so and offer a retry
     // (never show numbers we couldn't read). ?rvdebug adds the reason.
     var why = "";
@@ -743,7 +821,6 @@ function rvRenderCard(){
   });
 }
 
-// ── A study goal's line on the card (v2.70.0, goals.js) ──
 var RV_CHEVRON = '<svg class="rv-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // "1:4", "1:5", "1:6", "1:9" → "Revelation 1:4–6, 1:9".
 function rvRefList(keys){
@@ -770,61 +847,6 @@ function rvGoalPassage(g){
   if (g.c1 === g.c2 && g.v1 === g.v2) return rvT("ref", { c: g.c1, v: g.v1 });
   return rvT("refRange", { a: g.c1 + ":" + g.v1, b: g.c2 !== g.c1 ? g.c2 + ":" + g.v2 : String(g.v2) });
 }
-function rvGoalCardHTML(g, store, today){
-  var G = window.TPGoals, learned = G.learned(g, store), plan = G.plan(g, today, learned);
-  var h = '<p class="rv-goal-h">' + esc(rvT("gCardH", { passage: rvGoalPassage(g), date: rvFmtDay(g.end) })) + '</p>', btn = "";
-  if (plan.status === "done") h += '<p class="rv-counts">' + esc(rvT("gDone", { date: rvFmtDay(g.done) })) + '</p>';
-  else if (plan.status === "past"){
-    h += '<p class="rv-counts">' + esc(rvT("gPast")) + '</p>';
-    btn = '<button type="button" id="rvGoalDate">' + esc(rvT("gNewDate")) + '</button>';
-  }
-  else if (plan.status === "mock" || plan.status === "mockGaps"){
-    h += '<p class="rv-counts">' + esc(plan.remaining ? rvT("gMockGaps", { n: plan.remaining }) : rvT("gMockDay")) + '</p>';
-    btn = '<button type="button" class="primary" id="rvGoalTest">' + esc(rvT("gTakeTest")) + '</button>';
-  } else if (plan.status === "learned") h += '<p class="rv-counts">' + esc(rvT(plan.mockDays > 0 ? "gAllLearned" : "gAllLearnedD", { date: rvFmtDay(plan.mockStart) })) + '</p>';
-  else if (plan.todayKeys.length){
-    var done = plan.todayKeys.filter(function(k){ return learned[k]; }).length;
-    h += '<p class="rv-counts">' + esc(rvT("gNewToday", { refs: rvRefList(plan.todayKeys) })) +
-      ' <span class="rv-goal-n">' + esc(rvT("gNewDone", { n: done, t: plan.todayKeys.length })) + '</span></p>';
-    if (done < plan.todayKeys.length){
-      var next = G.nextRound(g, plan.todayKeys, learned).length;
-      btn = '<button type="button" id="rvGoalLearn">' + esc(next < plan.todayKeys.length - done ? rvT("gLearnNext", { n: next }) : rvT("gLearn")) + '</button>';
-    }
-  } else if (plan.plan.length) h += '<p class="rv-counts">' + esc(rvT("gRestDay", { date: rvFmtDay(plan.plan[0].d) })) + '</p>';
-  if (plan.status === "tight" && plan.todayKeys.length) h += '<p class="note">' + esc(rvT("gTight")) + '</p>';
-  return { html: h + (btn ? '<div class="btn-row">' + btn + '</div>' : ''), plan: plan };
-}
-function rvLoadGoal(gen){
-  var G = window.TPGoals;
-  if (!G || typeof G.load !== "function") return;
-  var owner = rv.owner;
-  G.load().then(function(map){
-    if (gen !== rv.gen || owner !== rv.owner || !rv.store) return;
-    var g = G.active(map);
-    rv.goal = g; rv.goalHTML = "";
-    var slot = document.getElementById("rvGoalSlot");
-    if (!g){ if (slot) slot.innerHTML = ""; return; }
-    var today = rvDay(Date.now()), out = rvGoalCardHTML(g, rv.store, today);
-    rv.goalHTML = out.html;
-    if (!slot){ var card = document.getElementById("todayPanel"); if (card && rv.store) rvPaint(card, rv.store); }
-    else { slot.innerHTML = out.html; rvWireGoal(); }
-    var keep = G.todayToKeep(g, out.plan, today);
-    if (keep) G.patch(g, { today: keep }).catch(function(){});
-  }).catch(function(){});
-}
-function rvWireGoal(){
-  var tb = document.getElementById("rvGoalTest");
-  if (tb) tb.onclick = function(){ window.location.href = "review.html#test"; };
-  var db = document.getElementById("rvGoalDate");
-  if (db) db.onclick = function(){ window.location.href = "review.html#edit"; };
-  var b = document.getElementById("rvGoalLearn");
-  if (!b || !rv.goal) return;
-  b.onclick = function(){
-    var G = window.TPGoals, L = G.learned(rv.goal, rv.store), plan = G.plan(rv.goal, rvDay(Date.now()), L);
-    G.studyIn(rv.goal, G.nextRound(rv.goal, plan.todayKeys, L));
-  };
-}
-
 // ── The review sheet ──
 function rvSheet(){
   var el = document.getElementById("rvSheet");
@@ -875,8 +897,9 @@ function rvText(tr){
   return rvLoadText(tr).then(function(ch){ rv.texts[tr] = ch; return ch; });
 }
 function rvTop(i, n){
-  return '<div class="rv-top"><h2 id="rvSheetH">' + esc(rvT(rv.second && n ? "againH" : "sheetH")) + '</h2>' +
-    (n ? '<span class="rv-progress">' + esc(rvT("progress", { i: i, n: n })) + '</span>' : '') +
+  var plain = n && !rv.second;      // while verses are asked, a bar says how far along it is
+  return '<div class="rv-top"><h2 id="rvSheetH"' + (plain ? ' class="rv-vh"' : '') + '>' + esc(rvT(rv.second && n ? "againH" : "sheetH")) + '</h2>' +
+    (n ? '<span class="rv-way" aria-hidden="true"><i style="width:' + Math.round(100 * i / n) + '%"></i></span><span class="rv-progress">' + esc(rvT("progress", { i: i, n: n })) + '</span>' : '') +
     '<button type="button" class="rv-close" id="rvClose" aria-label="' + esc(rvT("close")) + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>';
 }
 function rvWireClose(){
@@ -885,14 +908,16 @@ function rvWireClose(){
 }
 function rvVerHTML(key){
   var cur = rvTrOf(key);
-  return '<div class="rv-ver"><span class="rv-label" id="rvVerL">' + esc(rvT("verLabel")) + '</span>' +
-    '<div class="tp-seg wide" role="group" aria-labelledby="rvVerL">' +
+  return '<div class="rv-ver"><p class="rv-ver-line"><span id="rvVerNow">' + esc(rvVerName(cur)) + '</span> <button type="button" class="rv-ver-change" id="rvVerOpen" aria-expanded="false" aria-controls="rvVerPick">' + esc(rvT("verChange")) + '</button></p>' +
+    '<div id="rvVerPick" hidden><div class="tp-seg wide" role="group" aria-label="' + esc(rvT("verLabel")) + '">' +
     RV_VERSIONS.map(function(t){
       return '<button type="button" class="rv-ver-btn' + (t === cur ? ' on' : '') + '" id="rvVer_' + t + '" data-tr="' + t + '" aria-pressed="' + (t === cur) + '">' + esc(rvVerName(t)) + '</button>';
     }).join("") + '</div>' +
-    '<p class="note rv-ver-hint" id="rvVerHint">' + esc(rvT("verHint")) + '</p></div>';
+    '<p class="note rv-ver-hint" id="rvVerHint">' + esc(rvT("verHint")) + '</p></div></div>';
 }
 function rvWireVer(key){
+  var o = document.getElementById("rvVerOpen"), pick = document.getElementById("rvVerPick");
+  if (o) o.onclick = function(){ pick.hidden = !pick.hidden; o.setAttribute("aria-expanded", String(!pick.hidden)); };
   RV_VERSIONS.forEach(function(t){
     var b = document.getElementById("rvVer_" + t);
     if (!b) return;
@@ -909,6 +934,7 @@ function rvWireVer(key){
       var was = r && rvValidTr(r.tr) ? r.tr : rvTranslation();
       var h = document.getElementById("rvVerHint");
       if (h){ h.textContent = t === was ? rvT("verHint") : rvT("verSaved", { name: rvVerName(t) }); h.classList.toggle("is-news", t !== was); }
+      document.getElementById("rvVerNow").textContent = rvVerName(t);
       rvText(t).catch(function(){});
     };
   });
@@ -920,7 +946,7 @@ function rvShowVerse(){
   rvFill(el, '<div class="rv-card">' + rvTop(rv.i + 1, rv.queue.length) +
     '<p class="rv-ref">' + esc(rvT("ref", { c: p[0], v: p[1] })) + '</p>' +
     (rv.second ? '<p class="note rv-again">' + esc(rvT("againP")) + '</p>' : rvVerHTML(key)) +
-    '<label class="rv-label" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
+    '<label class="rv-label rv-vh" for="rvInput">' + esc(rvT("prompt")) + '</label>' +
     '<textarea id="rvInput" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="' + esc(rvT("rule")) + '"></textarea>' +
     '<div id="rvResult" class="rv-result hidden" aria-live="polite"></div>' +
     '<div class="btn-row rv-actions" id="rvActions">' +
@@ -1042,16 +1068,15 @@ function rvGrade(key, tr, gaveUp){
   }
   sfx(ok ? "correct" : gaveUp || near || second ? "flick" : "wrong");   // v2.459.0: not remembering is no mistake: no buzz, no red, the verse as it is
   if (input) input.readOnly = true;
-  RV_VERSIONS.forEach(function(u){ var x = document.getElementById("rvVer_" + u); if (x) x.disabled = true; });
+  ["rvVerOpen", "rvVerPick"].forEach(function(id){ var x = document.getElementById(id); if (x) x.hidden = true; });      // marked: it's settled now
   if (second) say = rvT(ok ? "againYes" : "againNo");
   else if (ok) say = rvT(j.tr === tr ? "passed" : "passedIn", { n: RV_GAPS[rec.b - 1], name: rvVerName(j.tr) });
   else if (near) say = rvT("near", { k: grade.correct + grade.misspelt, t: grade.total, n: rec.d - rvDay(Date.now()) });
   else say = gaveUp ? rvT("hereAgain") : tried ? rvT("missedAgain", { k: grade.correct + grade.misspelt, t: grade.total }) : rvT("missedVA");
   var soft = near || second, res = document.getElementById("rvResult");
   res.innerHTML = '<p class="rv-verdict ' + (ok ? "rv-pass" : near ? "rv-near" : gaveUp || second ? "rv-here" : "rv-miss") + '">' + esc(say) + '</p>' +
-    (near && !second ? '<p class="rv-look">' + esc(rvT("nearLook", { list: j.look.map(function(w){ return "“" + w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") + "”"; }).join(", ") })) + '</p>' : '') +
     '<p class="rv-text' + (soft ? " rv-soft" : "") + '">' + (gaveUp ? esc(j.target.map(function(t){ return t.raw; }).join(" ")) : rvMarksHTML(j.target, grade)) + '</p>' +
-    (gaveUp || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT(soft ? "nearLegend" : "legend")) + '</p>');
+    (gaveUp || soft || (ok && !grade.misspelt) ? '' : '<p class="note rv-legend">' + esc(rvT("legend")) + '</p>');
   res.classList.remove("hidden");
   var last = rv.i >= rv.queue.length - 1, more = last && !second ? rv.again.length : 0;
   document.getElementById("rvActions").innerHTML =
@@ -1132,7 +1157,6 @@ function rvBoot(){
     rvRenderCard();
   });
   document.addEventListener("tp-lang-change", rvRenderCard);
-  if (window.TPShells) TPShells.onChange(rvWorthAgain);
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });
   window.addEventListener("storage", function(e){ if (e.key === RV_GUEST_KEY) rvRenderCard(); });
@@ -1148,7 +1172,7 @@ function rvBoot(){
 // v2.70.0: what the summary page (review-page.js) reuses.
 window.TPReview = {
   GAPS: RV_GAPS, SPREAD: RV_SPREAD_PER_DAY, VERSIONS: RV_VERSIONS, CHEVRON: RV_CHEVRON,
-  day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys, portion: rvPortion, grit: rvGrit, judge: rvJudge,
+  day: rvDay, dayToDate: rvDayToDate, keyParts: rvKeyParts, sortKeys: rvSortKeys, counts: rvCounts, dueKeys: rvDueKeys, portion: rvPortion, grit: rvGrit, ahead: rvAhead, level: rvLevel, VERSES: RV_VERSES, todayHTML: rvTodayHTML, todayWire: rvTodayWire, judge: rvJudge,
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
   goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped, emptyBox: rvEmptyBox,

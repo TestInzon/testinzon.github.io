@@ -16,7 +16,6 @@
 (function(){
 "use strict";
 //__PAGE_PURE_START__
-var PG_SHAKY_LATE = 3;   // days overdue before a verse counts as getting shaky
 var PG_WEEKS = 8;        // weeks in the Past chart
 var PG_CAL_WEEKS = 5;    // weeks in the Next calendar…
 var PG_CAL_MAX = 12;     // …or up to the goal's date, at most this many
@@ -28,18 +27,27 @@ function pgSort(keys){
     return (+x[0]) - (+y[0]) || (+x[1]) - (+y[1]);
   });
 }
-// Now: holding strong (not marked "needs review"), due today, and
-// getting shaky (missed last time, or PG_SHAKY_LATE+ days late).
-function pgNow(store, today){
-  var strong = [], due = [], shaky = [];
-  pgSort(Object.keys(store.r)).forEach(function(k){
-    var r = store.r[k];
-    if (!r.n) strong.push(k);
-    if (r.d <= today) due.push(k);
-    if (r.n) shaky.push({ k: k, why: "missed" });
-    else if (today - r.d >= PG_SHAKY_LATE) shaky.push({ k: k, why: "late", days: today - r.d });
+// v2.633.0: the verses in three plain groups (review.js, rvLevel): known well, on the way, and for each chapter begun its map.
+function pgLevels(store, level){
+  var out = { well: [], there: [] };
+  pgSort(Object.keys(store.r)).forEach(function(k){ var l = level(store.r[k]); if (l) out[l].push(k); });
+  return out;
+}
+// The chapters begun, the one worked at last first, the others in their order: { c, cells: ["well", "there", ""…] }.
+function pgChapters(store, level, counts, goalCh){
+  var on = {}, top = 0, when = -1;
+  Object.keys(store.r).forEach(function(k){
+    var c = +k.split(":")[0], r = store.r[k];
+    if (!(c >= 1 && c <= counts.length)) return;
+    on[c] = true;
+    if ((r.t || 0) > when || ((r.t || 0) === when && c < top)){ when = r.t || 0; top = c; }
   });
-  return { strong: strong, due: due, shaky: shaky };
+  if (goalCh && on[goalCh]) top = goalCh;
+  return Object.keys(on).map(Number).sort(function(a, b){ return (b === top) - (a === top) || a - b; }).map(function(c){
+    var cells = [];
+    for (var v = 1; v <= counts[c - 1]; v++) cells.push(level(store.r[c + ":" + v]));
+    return { c: c, cells: cells };
+  });
 }
 // Past: every logged review, the hit rate, the last PG_WEEKS weeks
 // (Monday first) and the verses that slipped and came back (missed at
@@ -64,48 +72,23 @@ function pgPast(store, today, logOf){
 }
 // Next: a calendar from this week's Monday, PG_CAL_WEEKS weeks long, or
 // long enough to reach the goal's date (at most PG_CAL_MAX weeks).
-// Each verse sits on its next review day (an overdue one on today);
-// after that, the days it comes up again IF each review before passes
-// (proj: true), following review.js's gaps. Goal days add the new
-// verses, the mock-test days and the target date.
-//
-// v2.85.0 (the owner, 23 Dec 2026: "All yes" to showing future reviews for
-// verses not learned yet and marking spare days as catch-up days):
-// · est: each planned verse not learned yet comes up for review the day
-//   after its study day (review.js enrols at most perDay a day, the rest
-//   the days after), then again by the same gaps if each review passes.
-//   These are estimates, kept apart from rv so they never count as due.
-// · spare: a study day with no new verses planned (plan.spare).
-// v2.626.0: what can wait (review.js, rvPortion) stands on the days after today, perDay a day.
-function pgCalendar(store, today, gaps, trOf, plan, goal, perDay, wait){
+// Each verse sits on the day it is asked for, about ten a day.
+// v2.633.0: only days that are sure. The guesses at later ones (v2.85.0) looked
+// like real reviews and changed with every answer. Goal days add the new
+// verses, the mock-test days and the target date; a study day with no new
+// verses planned is a catch-up day (plan.spare).
+// now, ahead: what today asks for, and each day after it (review.js, rvPortion and rvAhead).
+function pgCalendar(today, trOf, plan, goal, now, ahead){
   var start = pgMonday(today), weeks = PG_CAL_WEEKS, cells = [], later = 0;
-  perDay = perDay > 0 ? perDay : 10;
   if (goal && !goal.done && goal.end >= start + weeks * 7) weeks = Math.min(PG_CAL_MAX, Math.ceil((goal.end - start + 1) / 7));
   var n = weeks * 7;
-  for (var i = 0; i < n; i++) cells.push({ d: start + i, rv: [], est: [], add: [], mock: false, end: false, spare: false });
-  pgSort(Object.keys(store.r)).forEach(function(k){
-    var r = store.r[k], w = (wait || []).indexOf(k), day = w < 0 ? Math.max(r.d, today) : today + 1 + Math.floor(w / perDay), b = r.b || 1, proj = false;
-    if (day >= start + n){ later++; return; }
-    while (day < start + n){
-      cells[day - start].rv.push({ k: k, tr: trOf(k), proj: proj });
-      b = Math.min(b + 1, gaps.length);
-      day += gaps[b - 1];
-      proj = true;
-    }
-  });
+  for (var i = 0; i < n; i++) cells.push({ d: start + i, rv: [], add: [], mock: false, end: false, spare: false });
+  var put = function(day, keys){ if (day >= start + n) later += keys.length; else cells[day - start].rv = pgSort(keys).map(function(k){ return { k: k, tr: trOf(k) }; }); };
+  put(today, now);
+  Object.keys(ahead).forEach(function(d){ put(+d, ahead[d]); });
   if (plan && goal && !goal.done){
     plan.plan.forEach(function(p){ var i = p.d - start; if (i >= 0 && i < n) cells[i].add = p.keys.slice(); });
     for (var d = Math.max(plan.mockStart, today); d <= goal.end; d++){ var j = d - start; if (j >= 0 && j < n) cells[j].mock = true; }
-    plan.plan.forEach(function(p){
-      p.keys.filter(function(k){ return !store.r[k]; }).forEach(function(k, i){
-        var day = p.d + gaps[0] + Math.floor(i / perDay), b = 1;
-        while (day < start + n){
-          if (day >= start) cells[day - start].est.push({ k: k, tr: goal.tr });
-          b = Math.min(b + 1, gaps.length);
-          day += gaps[b - 1];
-        }
-      });
-    });
     (plan.spare || []).forEach(function(d){ var i = d - start; if (i >= 0 && i < n) cells[i].spare = true; });
   }
   if (goal){ var e = goal.end - start; if (e >= 0 && e < n) cells[e].end = true; }
@@ -113,22 +96,22 @@ function pgCalendar(store, today, gaps, trOf, plan, goal, perDay, wait){
 }
 //__PAGE_PURE_END__
 if (typeof window === "undefined" || typeof document === "undefined"){
-  if (typeof module !== "undefined") module.exports = { pgNow: pgNow, pgPast: pgPast, pgCalendar: pgCalendar, pgMonday: pgMonday };
+  if (typeof module !== "undefined") module.exports = { pgLevels: pgLevels, pgChapters: pgChapters, pgPast: pgPast, pgCalendar: pgCalendar, pgMonday: pgMonday };
   return;
 }
 
 // ── Strings (English and Korean together, the owner's rule) ──
 var S = {
-  title:      { en: "Your reviews", ko: "내 복습" },
-  loading:    { en: "Loading your reviews…", ko: "복습을 불러오는 중…" },
-  loadFail:   { en: "Your reviews couldn't load just now.", ko: "지금은 복습을 불러오지 못했어요." },
+  title:      { en: "Your verses", ko: "내 구절" },
+  loading:    { en: "Loading your verses…", ko: "내 구절을 불러오는 중…" },
+  loadFail:   { en: "Your verses couldn't load just now.", ko: "지금은 내 구절을 불러오지 못했어요." },
   retry:      { en: "Reload", ko: "다시 불러오기" },
-  offline:    { en: "Reviews for your account need a connection. Check it and try again.", ko: "계정의 복습을 보려면 연결이 필요해요. 연결을 확인하고 다시 해 보세요." },
-  device:     { en: "As a guest, your reviews and study plan are kept on this device only.", ko: "게스트의 복습과 공부 계획은 이 기기에만 저장돼요." },
+  offline:    { en: "Your account's verses need a connection. Check it and try again.", ko: "계정의 구절을 보려면 연결이 필요해요. 연결을 확인하고 다시 해 보세요." },
+  device:     { en: "As a guest, your verses and study plan are kept on this device only.", ko: "게스트의 구절과 공부 계획은 이 기기에만 저장돼요." },
   // Goal
   goalH:      { en: "Study plan", ko: "공부 계획" },
   goalNoneP:  { en: "Pick a passage and the date to know it by. The site plans the new verses for each study day, then the mock tests before the date.", ko: "본문과 외울 날짜를 고르면, 공부하는 날마다 새로 외울 구절과 날짜 전 모의시험을 계획해 드려요." },
-  goalSet:    { en: "Create study plan", ko: "공부 계획 만들기" },
+  goalSet:    { en: "Make a study plan", ko: "공부 계획 만들기" },
   goalTitle:  { en: "{passage} in {ver}", ko: "{passage} ({ver} 번역본)" },
   goalBy:     { en: "Know it by {date}", ko: "{date}까지 외우기" },
   goalProg:   { en: "{n} of {t} verses learned", ko: "{t}개 중 {n}개 외움", one: "{n} of {t} verse learned", count: "t" },
@@ -173,7 +156,7 @@ var S = {
   gritN:      { en: "Chapters {a} to {b}: {n} of {t} verses", ko: "{a}~{b}장: {t}절 중 {n}절" },
   gritOnce:   { en: ", {n} passed once", ko: ", 한 번 통과한 절 {n}" },
   // Past
-  pastH:      { en: "Past", ko: "지난 기록" },
+  pastH:      { en: "Past reviews", ko: "지난 복습" },
   tReviews:   { en: "Reviews", ko: "복습 횟수" },
   tRate:      { en: "Passed", ko: "통과율" },
   tBack:      { en: "Came back", ko: "다시 굳건해짐" },
@@ -185,26 +168,28 @@ var S = {
   pastFrom:   { en: "Counted from {date}, the first review on record.", ko: "기록된 첫 복습인 {date}부터 셌어요." },
   backH:      { en: "Slipped and came back", ko: "놓쳤다가 다시 굳건해진 구절" },
   backNone:   { en: "A verse you miss and then pass again shows here.", ko: "놓쳤다가 다시 통과한 구절이 여기에 보여요." },
-  // Now
-  nowH:       { en: "Now", ko: "지금" },
+  // The page's parts (v2.633.0)
+  nothingYet: { en: "The verses you learn stand here.", ko: "외운 구절이 여기에 보여요." },
+  vVerses:    { en: "Verse list", ko: "구절 목록" },
+  vCal:       { en: "Calendar", ko: "달력" },
+  vGrit:      { en: "Badge: {name}", ko: "배지: {name}" },
+  vGritN:     { en: "{n} of {t} verses", ko: "{t}절 중 {n}절", one: "{n} of {t} verse", count: "t" },
+  chapH:      { en: "Revelation {c}", ko: "계시록 {c}장" },
+  lvWell:     { en: "Know it well", ko: "잘 알아요" },
+  lvThere:    { en: "Getting there", ko: "익히는 중" },
+  lvNot:      { en: "Not yet", ko: "아직" },
+  lvWellP:    { en: "Right from memory twice in a row.", ko: "두 번 이어서 기억해 맞힌 구절이에요." },
+  lvThereP:   { en: "On the way. They come back until they stay.", ko: "외우는 중이에요. 남을 때까지 다시 나와요." },
+  lvNone:     { en: "None yet.", ko: "아직 없어요." },
+  mapLabel:   { en: "{ch}: {w} know it well, {g} getting there, {n} not yet", ko: "{ch}: 잘 아는 구절 {w}, 익히는 중 {g}, 아직 {n}" },
+  mapMore:    { en: "Show {n} more chapters", ko: "{n}장 더 보기", one: "Show {n} more chapter" },
+  listNow:    { en: "For today", ko: "오늘 쓸 구절" },
+  listWait:   { en: "Can wait", ko: "나중에 해도 되는 구절" },
   whereH:     { en: "Where is it written?", ko: "어디에 기록되었을까?" },
   whereDue:   { en: "{n} verses are ready to be found again in the book.", ko: "책에서 다시 찾아볼 구절이 {n}개 있어요.", one: "{n} verse is ready to be found again in the book.", count: "n" },
   whereGo:    { en: "Find them", ko: "찾아보기" },
-  tStrong:    { en: "Holding strong", ko: "굳건한 구절" },
-  tDue:       { en: "Due today", ko: "오늘 복습" },
-  tShaky:     { en: "Getting shaky", ko: "흔들리는 구절" },
-  dueH:       { en: "Due today", ko: "오늘 복습할 구절" },
-  dueNone:    { en: "Nothing is due today.", ko: "오늘 복습할 구절이 없어요." },
-  startRv:    { en: "Start review", ko: "복습 시작" },
-  shakyH:     { en: "Getting shaky", ko: "흔들리는 구절" },
-  shakyNone:  { en: "Nothing is getting shaky.", ko: "흔들리는 구절이 없어요." },
   whyMissed:  { en: "missed last time", ko: "지난번에 놓침" },
-  whyLate:    { en: "{n} days late", ko: "{n}일 늦음", one: "{n} day late" },
-  strongAll:  { en: "Show all {n} holding strong", ko: "굳건한 구절 {n}개 모두 보기", one: "Show the {n} holding strong" },
-  nothingYet: { en: "Score 100% on a verse in Fast & Victorious, and it comes back for review the next day.", ko: "빠른 승리에서 구절을 100% 맞히면, 다음 날 복습으로 돌아와요." },
-  playFv:     { en: "Play Fast & Victorious", ko: "빠른 승리 플레이" },
   // Next
-  nextH:      { en: "Next", ko: "다음 일정" },
   calLabel:   { en: "Review calendar", ko: "복습 달력" },
   dayToday:   { en: "Today, {date}", ko: "오늘, {date}" },
   dayRvN:     { en: "Reviews ({n})", ko: "복습 ({n})" },
@@ -212,14 +197,10 @@ var S = {
   dayMockP:   { en: "The whole passage: {passage} in {ver}, {t} verses.", ko: "본문 전체: {passage} ({ver} 번역본), {t}개 구절.", one: "The whole passage: {passage} in {ver}, {t} verse.", count: "t" },
   dayRv:      { en: "Reviews", ko: "복습" },
   dayEnd:     { en: "Your plan's date.", ko: "계획한 날짜예요." },
-  projNote:   { en: "Dashed: comes up if the review before it passes.", ko: "점선: 앞의 복습을 통과하면 나와요." },
   keyRv:      { en: "Reviews", ko: "복습" },
   keyNew:     { en: "New verses", ko: "새 구절" },
   keyMock:    { en: "Mock test", ko: "모의시험" },
-  keyEst:     { en: "Estimated reviews", ko: "예상 복습" },
   keySpare:   { en: "Catch-up day", ko: "보충일" },
-  dayEstN:    { en: "Estimated reviews ({n})", ko: "예상 복습 ({n})" },
-  estNote:    { en: "Estimated: verses you plan to learn come up here if you learn them on their day and pass each review before.", ko: "예상: 계획한 날에 외우고 앞의 복습을 모두 통과하면 이날 나올 구절이에요." },
   daySpareP:  { en: "Nothing new is planned. If you miss a study day, the plan moves along and uses this day.", ko: "새로 외울 구절이 없어요. 공부하는 날을 놓치면 계획이 하루씩 밀려 이날을 써요." },
   dayMockCh:  { en: "You can also test one chapter at a time. Kept my word! needs the whole passage in one test.", ko: "한 장씩 시험을 볼 수도 있어요. '내 말을 지켰도다!'는 본문 전체를 한 번에 통과해야 해요." },
   dayMockChP: { en: "You can also test one chapter at a time. The whole passage in one test completes the plan.", ko: "한 장씩 시험을 볼 수도 있어요. 본문 전체를 한 번에 통과하면 계획을 마쳐요." },
@@ -312,7 +293,7 @@ var S = {
   tsGuestAch: { en: "Sign in to earn achievements.", ko: "로그인하면 업적을 얻을 수 있어요." },
   tsSaveFail: { en: "This result couldn't be saved. Check your connection.", ko: "이 결과를 저장하지 못했어요. 연결을 확인해 주세요." },
   tsLeave:    { en: "Stop the test? This attempt won't be saved.", ko: "시험을 그만할까요? 이번 시도는 저장되지 않아요." },
-  tsBack:     { en: "Back to your reviews", ko: "복습 현황으로" },
+  tsBack:     { en: "Back to your verses", ko: "내 구절로" },
   refShort:   { en: "Rev {c}:{v}", ko: "계 {c}:{v}" }
 };
 function L(){ return R.lang(); }
@@ -336,7 +317,7 @@ function icon(name, cls){
 }
 
 // ── State ──
-var pg = { store: null, owner: null, goals: {}, goal: null, today: 0, gen: 0, sel: null, armRemove: false, ed: null, ts: null, saveFail: false };
+var pg = { store: null, owner: null, goals: {}, goal: null, today: 0, gen: 0, sel: null, armRemove: false, ed: null, ts: null, saveFail: false, view: "", maps: false };
 function trOf(k){ return R.trOf(pg.store, k); }
 function chip(k, extra, cls){
   var p = R.keyParts(k);
@@ -379,13 +360,13 @@ function daysText(wd){
 function goalPanel(){
   var g = pg.goal;
   if (!g){
-    return '<div class="panel rs-goal" id="rsGoal"><h2>' + icon("flag") + esc(T("goalH")) + '</h2>' +
+    return '<div class="panel rs-goal" id="rsGoal">' +
       '<p class="rs-lead-sm">' + esc(T("goalNoneP")) + '</p>' +
       '<div class="btn-row"><button type="button" class="primary" id="rsGoalSet">' + esc(T("goalSet")) + '</button></div></div>';
   }
   var learned = G.learned(g, pg.store), plan = G.plan(g, pg.today, learned);
   var pct = plan.total ? Math.round(100 * plan.learned / plan.total) : 0;
-  var h = '<div class="panel rs-goal" id="rsGoal"><h2>' + icon("flag") + esc(T("goalH")) + '</h2>' +
+  var h = '<div class="panel rs-goal" id="rsGoal">' +
     '<p class="rs-goal-title">' + esc(T("goalTitle", { passage: R.goalPassage(g), ver: R.verName(g.tr) })) + '</p>' +
     '<p class="rs-goal-by">' + icon("cal") + esc(T("goalBy", { date: R.fmtDay(g.end) })) + '</p>' +
     '<div class="rs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '"><span style="width:' + pct + '%"></span></div>' +
@@ -437,7 +418,7 @@ function goalPanel(){
 // ── Past ──
 function pastPanel(){
   var p = pgPast(pg.store, pg.today, R.log);
-  var h = '<div class="panel rs-past"><h2>' + icon("rise") + esc(T("pastH")) + '</h2>' +
+  var h = '<div class="panel rs-past">' +
     '<div class="rs-tiles">' + tile("scroll", p.reviews, T("tReviews"), "accent") +
     tile("check", p.rate === null ? "–" : p.rate + "%", T("tRate"), "good") +
     tile("rise", p.cameBack.length, T("tBack"), "accent") + '</div>';
@@ -473,30 +454,60 @@ function chart(weeks, near){
     '<figcaption class="rs-key"><span class="rs-key-p"></span>' + esc(T("keyPass")) + (near ? '<span class="rs-key-q"></span>' + esc(T("keyNear")) : '') + '<span class="rs-key-m"></span>' + esc(T("keyMiss")) + '</figcaption></figure>';
 }
 
-// ── Now ──
-function nowPanel(){
-  var n = pgNow(pg.store, pg.today), por = R.portion(pg.store, pg.today), again = !por.now.length && por.wait ? R.portion(pg.store, pg.today, true) : null;
-  n.due = por.now;
-  var h = '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2>' +
-    '<div class="rs-tiles">' + tile("shield", n.strong.length, T("tStrong"), "good") + tile("clock", n.due.length, T("tDue"), "accent") +
-    tile("wave", n.shaky.length, T("tShaky"), "warn") + '</div>';
-  h += '<p class="rs-label">' + esc(T("dueH")) + '</p>' +
-    (n.due.length ? '<div class="btn-row rs-start"><button type="button" class="primary" id="rsStart">' + esc(T("startRv")) + '</button></div>' +
-      chips(R.sortKeys(n.due).map(function(k){ return chip(k, R.verName(trOf(k))); }))   // the button first: with a hundred due the list had pushed it off a phone's screen
-      : '<p class="note">' + esc(again ? R.T("dayDone") : T("dueNone")) + '</p>') +
-    (por.wait ? '<p class="note rs-wait">' + esc(R.T("wait", { n: por.wait })) + '</p>' : '') +
-    (again ? '<div class="btn-row"><button type="button" id="rsMore">' + esc(R.T("moreN", { n: again.now.length })) + '</button></div>' : '');
-  h += '<p class="rs-label">' + esc(T("shakyH")) + '</p>' +
-    (n.shaky.length ? chips(n.shaky.map(function(s){ return chip(s.k, s.why === "missed" ? T("whyMissed") : T("whyLate", { n: s.days }), "rs-chip-warn"); }))
-      : '<p class="note">' + esc(T("shakyNone")) + '</p>');
-  if (n.strong.length) h += '<details class="rs-more"><summary>' + esc(T("strongAll", { n: n.strong.length })) + '</summary>' +
-    chips(n.strong.map(function(k){ return chip(k, R.verName(trOf(k))); }), true) + '</details>';
-  return h + '</div>';
+// ── What stands on the page itself (v2.633.0) ──
+// Today's card (review.js, the same as on Home), a small map for each chapter begun, and a way into everything else, each one press away.
+var MAPS_SHOWN = 5;
+function todayCard(){ return { store: pg.store, goal: pg.goal, today: pg.today, bare: true, id: "rsStart" }; }
+function mapCard(m, key){
+  var n = { well: 0, there: 0, "": 0 }, name = T("chapH", { c: m.c });
+  m.cells.forEach(function(x){ n[x]++; });
+  return '<a class="panel rs-map" href="#verses" aria-label="' + esc(T("mapLabel", { ch: name, w: n.well, g: n.there, n: n[""] })) + '"><h2>' + esc(name) + '</h2>' +
+    '<span class="rs-cells" aria-hidden="true">' + m.cells.map(function(x, i){ return '<i' + (x ? ' class="' + x + '"' : '') + '>' + (i + 1) + '</i>'; }).join("") + '</span>' +
+    (key ? '<span class="rs-map-key" aria-hidden="true"><span><i class="well"></i>' + esc(T("lvWell")) + '</span><span><i class="there"></i>' + esc(T("lvThere")) + '</span><span><i></i>' + esc(T("lvNot")) + '</span></span>' : '') + '</a>';
+}
+function linkRow(view, ic, label, extra){ return '<a href="#' + view + '">' + ic + '<span>' + esc(label) + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + R.CHEVRON + '</a>'; }
+function linksPanel(total){
+  var g = R.grit(pg.store), on = !!(RRG.achievements || {}).rv_grit;
+  return '<nav class="panel rs-ways" aria-label="' + esc(T("title")) + '">' +
+    (pg.goal ? linkRow("plan", icon("flag"), T("goalH")) : '') +
+    (total || stampVerses().length || whereDue() ? linkRow("verses", icon("scroll"), T("vVerses")) : '') +
+    linkRow("calendar", icon("cal"), T("vCal")) +
+    (total ? linkRow("past", icon("rise"), T("pastH")) +
+      linkRow("grit", '<span class="rs-ic">' + RRG.badge("rv_grit") + '</span>', T("vGrit", { name: RRG.t("ach.rv_grit.name") }), esc(on ? RRG.t("ach.earned") : T("vGritN", { n: g.n, t: g.t }))) : '') + '</nav>';
+}
+function goalChapter(){
+  if (!pg.goal || pg.goal.done) return 0;
+  var next = G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)).plan[0];
+  return next ? R.keyParts(next.keys[0])[0] : 0;
+}
+function mainView(){
+  var total = Object.keys(pg.store.r).length, maps = pgChapters(pg.store, R.level, R.VERSES, goalChapter()), rest = maps.length - MAPS_SHOWN;
+  var show = rest > 1 && !pg.maps ? maps.slice(0, MAPS_SHOWN) : maps, links = total || pg.goal || stampVerses().length || whereDue() ? linksPanel(total) : "";
+  return '<div class="rs-grid' + (show.length ? '' : ' no-map') + '"><div class="panel td-card" id="rsToday">' + R.todayHTML(todayCard()) + '</div>' +
+    (show.length ? mapCard(show[0], true) : '') + links + show.slice(1).map(function(m){ return mapCard(m); }).join("") +
+    (show.length < maps.length ? '<div class="btn-row rs-all"><button type="button" id="rsMaps">' + esc(T("mapMore", { n: maps.length - show.length })) + '</button></div>' : '') + '</div>';
+}
+function wireToday(){
+  var c = todayCard(), own = { test: openTest, edit: function(){ openEditor(pg.goal); }, newplan: function(){ openEditor(null); },
+    review: function(){ R.openReview(pg.store, pg.owner); }, more: function(){ R.openReview(pg.store, pg.owner, true); } };
+  if ($("rsToday")) R.todayWire($("rsToday"), c, own);
+}
+
+// ── Every verse (v2.633.0) ── what is for today, then the two groups the maps show in colour
+function listPanel(){
+  var l = pgLevels(pg.store, R.level), now = R.portion(pg.store, pg.today).now, wait = R.dueKeys(pg.store, pg.today).filter(function(k){ return now.indexOf(k) < 0; });
+  var ver = function(k){ return chip(k, R.verName(trOf(k))); };
+  var part = function(head, line, list){ return '<h3>' + esc(head) + ' <small>' + list.length + '</small></h3>' + (line ? '<p class="note">' + esc(line) + '</p>' : '') + (list.length ? chips(list) : '<p class="note">' + esc(T("lvNone")) + '</p>'); };
+  if (!l.well.length && !l.there.length) return "";
+  return '<div class="panel rs-list">' + (now.length ? part(T("listNow"), "", R.sortKeys(now).map(ver)) : '') + (wait.length ? part(T("listWait"), "", R.sortKeys(wait).map(ver)) : '') +
+    part(T("lvThere"), T("lvThereP"), l.there.map(function(k){ return chip(k, pg.store.r[k].n ? T("whyMissed") : R.verName(trOf(k))); })) +
+    part(T("lvWell"), T("lvWellP"), l.well.map(ver)) + '</div>';
 }
 
 // ── Places to find again (where.html, where-places.js) ── one line, only while something is due; a verse's place has a record of its own
+function whereDue(){ var P = window.TPPlaces; return P ? P.due(P.store(), pg.today).length : 0; }
 function whereLine(){
-  var P = window.TPPlaces, n = P ? P.due(P.store(), pg.today).length : 0;
+  var n = whereDue();
   return n ? '<div class="panel rs-where"><h2>' + icon("search") + esc(T("whereH")) + '</h2><p class="rs-lead-sm">' + esc(T("whereDue", { n: n })) + '</p><div class="btn-row"><a class="rs-link" href="where.html">' + esc(T("whereGo")) + R.CHEVRON + '</a></div></div>' : "";
 }
 
@@ -551,8 +562,7 @@ function wireStamp(){
 // ── Next ──
 function nextPanel(){
   var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)) : null;
-  var now = R.portion(pg.store, pg.today).now, wait = R.dueKeys(pg.store, pg.today).filter(function(k){ return now.indexOf(k) < 0; });
-  var cal = pgCalendar(pg.store, pg.today, R.GAPS, trOf, plan, pg.goal, R.SPREAD, wait);
+  var cal = pgCalendar(pg.today, trOf, plan, pg.goal, R.portion(pg.store, pg.today).now, R.ahead(pg.store, pg.today));
   // v2.77.0 (the owner, 23 Dec): only days with something on them can be tapped.
   // The day box shows the tapped day, or else the first day from today
   // that holds something (none: no box).
@@ -561,7 +571,7 @@ function nextPanel(){
     for (var s = pg.today; s <= cal.last; s++) if (dayHas(cal.cells[s - cal.start])){ pg.sel = s; break; }
   }
   var loc = L() === "ko" ? "ko-KR" : "en-AU";
-  var h = '<div class="panel rs-next"><h2>' + icon("cal") + esc(T("nextH")) + '</h2>' +
+  var h = '<div class="panel rs-next">' +
     '<div class="rs-cal" role="grid" aria-label="' + esc(T("calLabel")) + '"><div class="rs-cal-row rs-cal-head" role="row">' +
     WEEK_ORDER.map(function(w){ return '<span role="columnheader">' + esc(weekdayName(w)) + '</span>'; }).join("") + '</div>';
   for (var w = 0; w < cal.cells.length / 7; w++){
@@ -574,10 +584,9 @@ function nextPanel(){
       if (!past){
         if (c.rv.length) marks += '<span class="rs-m-rv">' + c.rv.length + '</span>';
         if (c.add.length) marks += '<span class="rs-m-new">+' + c.add.length + '</span>';
-        if (c.est.length) marks += '<span class="rs-m-est">' + c.est.length + '</span>';
       }
       var aria = dt.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }) +
-        (past ? "" : (c.rv.length ? ", " + T("dayRv") + " " + c.rv.length : "") + (c.add.length ? ", " + T("keyNew") + " " + c.add.length : "") + (c.est.length ? ", " + T("keyEst") + " " + c.est.length : "") +
+        (past ? "" : (c.rv.length ? ", " + T("dayRv") + " " + c.rv.length : "") + (c.add.length ? ", " + T("keyNew") + " " + c.add.length : "") +
           (c.mock ? ", " + T("keyMock") : "") + (c.spare ? ", " + T("keySpare") : ""));
       var inner = '<span class="rs-dnum">' + (mon ? '<small>' + esc(mon) + '</small> ' : '') + num + '</span><span class="rs-marks">' + marks + '</span>';
       if (!past && dayHas(c)) h += '<button type="button" role="gridcell" class="' + cls + '" data-day="' + c.d + '" aria-label="' + esc(aria) + '" aria-pressed="' + (c.d === pg.sel) + '">' + inner + '</button>';
@@ -587,7 +596,6 @@ function nextPanel(){
   }
   h += '</div><div class="rs-cal-key"><span><i class="rs-k-rv"></i>' + esc(T("keyRv")) + '</span>' +
     (pg.goal ? '<span><i class="rs-k-new"></i>' + esc(T("keyNew")) + '</span>' +
-      (cal.cells.some(function(c){ return c.est.length; }) ? '<span><i class="rs-k-est"></i>' + esc(T("keyEst")) + '</span>' : '') +
       (cal.cells.some(function(c){ return c.spare; }) ? '<span><i class="rs-k-spare"></i>' + esc(T("keySpare")) + '</span>' : '') +
       '<span><i class="rs-k-mock"></i>' + esc(T("keyMock")) + '</span>' : '') + '</div>';
   pg.cal = cal;
@@ -597,65 +605,53 @@ function nextPanel(){
 }
 // The tapped day's box under the calendar: what that day holds.
 // A day with something on it: reviews, new plan verses, a mock test or the plan's date.
-// v2.85.0: estimated reviews and catch-up days count too.
-function dayHas(c){ return !!c && (c.rv.length > 0 || c.add.length > 0 || (c.est || []).length > 0 || c.mock || c.end || !!c.spare); }
+function dayHas(c){ return !!c && (c.rv.length > 0 || c.add.length > 0 || c.mock || c.end || !!c.spare); }
 // The tapped day's panel: that day's verses with their translation, grouped
-// as reviews, new verses and the mock test, with a Start button when the
-// day is today (the owner, 23 Dec 2026).
+// as reviews, new verses and the mock test. v2.633.0: Today's card starts them, so no second buttons here.
 function dayInfoHTML(cal){
   if (pg.sel === null) return '<div class="rs-dayinfo hidden" id="rsDayInfo"></div>';
-  var c0 = cal.cells[pg.sel - cal.start], today = pg.sel === pg.today, btns = [];
+  var c0 = cal.cells[pg.sel - cal.start], today = pg.sel === pg.today;
   var h = '<div class="rs-dayinfo" id="rsDayInfo" aria-live="polite"><p class="rs-day-h">' + icon("cal") + esc(today ? T("dayToday", { date: R.fmtDay(pg.sel) }) : R.fmtDay(pg.sel)) + '</p>';
   if (c0.end) h += '<p class="rs-status rs-status-good">' + icon("flag") + esc(T("dayEnd")) + '</p>';
   if (c0.rv.length){
-    h += '<p class="rs-label">' + esc(T("dayRvN", { n: c0.rv.length })) + '</p>' + chips(c0.rv.map(function(x){ return chip(x.k, R.verName(x.tr), x.proj ? "rs-chip-proj" : ""); }));
-    if (c0.rv.some(function(x){ return x.proj; })) h += '<p class="note">' + esc(T("projNote")) + '</p>';
-    if (today) btns.push('<button type="button" id="rsDayRv">' + esc(T("startRv")) + '</button>');
+    h += '<p class="rs-label">' + esc(T("dayRvN", { n: c0.rv.length })) + '</p>' + chips(c0.rv.map(function(x){ return chip(x.k, R.verName(x.tr)); }));
   }
   if (c0.add.length){
     var learned = G.learned(pg.goal, pg.store);
     h += '<p class="rs-label">' + esc(T("dayNewN", { n: c0.add.length })) + '</p>' + chips(c0.add.map(function(k){ return chip(k, R.verName(pg.goal.tr), learned[k] ? "rs-chip-done" : "rs-chip-new"); }));
-    if (today && c0.add.some(function(k){ return !learned[k]; })) btns.push('<button type="button" id="rsDayLearn">' + esc(learnLabel(c0.add, learned)) + '</button>');
   }
   if (c0.spare) h += '<p class="rs-label">' + esc(T("keySpare")) + '</p><p class="note rs-day-spare">' + esc(T("daySpareP")) + '</p>';
-  if (c0.est.length){
-    h += '<p class="rs-label">' + esc(T("dayEstN", { n: c0.est.length })) + '</p>' + chips(c0.est.map(function(x){ return chip(x.k, R.verName(x.tr), "rs-chip-est"); })) +
-      '<p class="note">' + esc(T("estNote")) + '</p>';
-  }
   if (c0.mock && pg.goal){
     h += '<p class="rs-label">' + esc(T("keyMock")) + '</p><p class="rs-day-mock">' + icon("scroll") + esc(T("dayMockP", { passage: R.goalPassage(pg.goal), ver: R.verName(pg.goal.tr), t: G.keys(pg.goal).length })) + '</p>';
     if (G.chapters(pg.goal).length > 1) h += '<p class="note">' + esc(T(G.hasWholeChapter(pg.goal) ? "dayMockCh" : "dayMockChP")) + '</p>';
-    if (today && !pg.goal.done && G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)).testOpen) btns.push('<button type="button" id="rsDayTest">' + esc(T("takeTest")) + '</button>');
   }
-  // The first Start button is the main one.
-  if (btns.length) h += '<div class="btn-row">' + btns.map(function(b, i){ return i ? b : b.replace('<button type="button"', '<button type="button" class="primary"'); }).join("") + '</div>';
   return h + '</div>';
-}
-function wireDay(){
-  var b;
-  if ((b = $("rsDayRv"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
-  if ((b = $("rsDayLearn"))) b.onclick = function(){
-    var c0 = pg.cal.cells[pg.sel - pg.cal.start], Ls = G.learned(pg.goal, pg.store);
-    G.studyIn(pg.goal, G.nextRound(pg.goal, c0.add, Ls));
-  };
-  if ((b = $("rsDayTest"))) b.onclick = openTest;
 }
 
 // ── Page ──
+// v2.633.0: the page itself, and one view for each of its parts, by the address: #plan, #verses, #calendar, #past, #grit.
+var VIEWS = { plan: "goalH", verses: "vVerses", calendar: "vCal", past: "pastH", grit: "vGrit" };
+function viewNow(){ var v = window.location.hash.slice(1); return Object.prototype.hasOwnProperty.call(VIEWS, v) ? v : ""; }
+function titleNow(){ return pg.view ? T(VIEWS[pg.view], { name: RRG.t("ach.rv_grit.name") }) : T("title"); }
+function setTitle(){ var h1 = document.querySelector("[data-rs-title]"); if (h1) h1.textContent = titleNow(); }
+function partView(v){
+  if (v === "plan") return goalPanel();
+  if (v === "calendar") return nextPanel();
+  if (v === "past") return pastPanel();
+  if (v === "grit") return gritPanel();
+  var side = whereLine() + stampPanel(), list = listPanel();
+  return (list || side ? '<div class="rs-two' + (list && side ? '' : ' one') + '">' + (list ? '<div>' + list + '</div>' : '') + (side ? '<div>' + side + '</div>' : '') + '</div>'
+    : '<div class="panel"><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p></div>');
+}
 function renderPage(){
   var main = $("rsMain");
   if (!main || !pg.store) return;
   pg.today = R.day(Date.now());
-  var total = Object.keys(pg.store.r).length;
-  // v2.616.0: what is for today stands first. On a phone Start review was three screens down, under the plan and the past.
-  var h = '<div class="col">';
-  if (!total){
-    h += '<div class="panel rs-now"><h2>' + icon("shield") + esc(T("nowH")) + '</h2><p class="rs-lead-sm">' + esc(T("nothingYet")) + '</p>' +
-      '<div class="btn-row"><a class="rs-link" href="fast-victorious.html">' + esc(T("playFv")) + R.CHEVRON + '</a></div></div>' + whereLine() + goalPanel();
-  } else h += nowPanel() + whereLine() + goalPanel() + pastPanel();
-  h += '</div><div class="col">' + nextPanel() + (total ? gritPanel() : "") + stampPanel();
-  if (!RRG.user) h += '<p class="note u-center">' + esc(T("device")) + '</p>';
-  h += "</div>";
+  pg.view = viewNow();
+  setTitle();
+  var h = pg.view ? '<div class="rs-part rs-part-' + pg.view + '"><a class="rs-back" href="#now">' + BACK + esc(T("title")) + '</a>' + partView(pg.view) +
+    (!RRG.user && (pg.view === "verses" || pg.view === "plan") ? '<p class="note rs-dev">' + esc(T("device")) + '</p>' : '') + '</div>' : mainView();
+  main.className = "rs-main";
   main.innerHTML = h;
   // Panels rise in once, on the first paint; a redraw (language, a saved
   // plan, Remove) swaps them in place without replaying it.
@@ -664,8 +660,19 @@ function renderPage(){
   pg.stampSig = JSON.stringify(stampVerses());
   wire();
 }
+var BACK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Another part of the page: from its top, and the keyboard and a screen reader follow.
+function go(){
+  if (!pg.store || pg.view === viewNow()) return;
+  renderPage();
+  window.scrollTo(0, 0);
+  var h1 = document.querySelector("[data-rs-title]");
+  if (h1){ h1.tabIndex = -1; try { h1.focus({ preventScroll: true }); } catch(e){} }
+}
 function wire(){
   var b;
+  wireToday();
+  if ((b = $("rsMaps"))) b.onclick = function(){ pg.maps = true; renderPage(); };
   if ((b = $("rsGoalSet"))) b.onclick = function(){ openEditor(null); };
   if ((b = $("rsGoalEdit"))) b.onclick = function(){ openEditor(pg.goal); };
   if ((b = $("rsGoalRemove"))) b.onclick = function(){
@@ -684,9 +691,6 @@ function wire(){
     G.studyIn(pg.goal, G.nextRound(pg.goal, G.keys(pg.goal), Ls));
   };
   if ((b = $("rsTest"))) b.onclick = openTest;
-  if ((b = $("rsStart"))) b.onclick = function(){ R.openReview(pg.store, pg.owner); };
-  if ((b = $("rsMore"))) b.onclick = function(){ R.openReview(pg.store, pg.owner, true); };
-  wireDay();
   wireStamp();
   var cal = document.querySelector(".rs-cal");
   if (cal) cal.onclick = function(e){
@@ -702,7 +706,6 @@ function wire(){
     var box = $("rsDayInfo");
     if (box && pg.cal){
       box.outerHTML = dayInfoHTML(pg.cal);
-      wireDay();
       // On a phone the panel can sit below the screen: bring it up, gently.
       box = $("rsDayInfo");
       var r = box.getBoundingClientRect();
@@ -1155,14 +1158,14 @@ function testDone(){
 function boot(){
   R = window.TPReview; G = window.TPGoals;
   if (!R || !G || typeof RRG === "undefined") return;
-  var h1 = document.querySelector("[data-rs-title]");
-  if (h1) h1.textContent = T("title");
+  pg.view = viewNow();
+  setTitle();
   load();
   // v2.70.1: RRG.onChange fires on every account-side update (presence,
   // friends, invites…), not only sign-in changes. Reloading on each one
   // redrew the page over and over, so buttons moved under the pointer.
   // Load again only when the player changes (or nothing is loaded yet).
-  RRG.onChange(function(){ if (h1) h1.textContent = T("title"); if (!pg.store || R.owner() !== pg.owner) load(); });
+  RRG.onChange(function(){ setTitle(); if (!pg.store || R.owner() !== pg.owner) load(); });
   // v2.98.0: the account's missed words can arrive after the reviews do;
   // only a change to them redraws.
   RRG.onChange(function(){
@@ -1170,10 +1173,11 @@ function boot(){
     if (!pg.store || pg.ed || pg.ts || sig === pg.stampSig) return;
     renderPage();
   });
-  document.addEventListener("tp-lang-change", function(){ if (h1) h1.textContent = T("title"); if (pg.ed) drawEditor(); else renderPage(); });
+  document.addEventListener("tp-lang-change", function(){ setTitle(); if (pg.ed) drawEditor(); else renderPage(); });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
   window.addEventListener("hashchange", function(){
+    if (!/^#(test|new|edit)$/.test(window.location.hash) && !pg.ed && !pg.ts) go();
     if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learned(pg.goal, pg.store)).testOpen) openTest();
     if (window.location.hash === "#new" && pg.store && !pg.ed && !pg.ts) openEditor(null);
     if (window.location.hash === "#edit" && pg.goal && !pg.goal.done && !pg.ed && !pg.ts) openEditor(pg.goal);

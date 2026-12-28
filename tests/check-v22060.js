@@ -44,7 +44,8 @@ const V = {}, W = { window: {}, console }; vm.createContext(V);
 const counts = W.window.__TRANS_PARTS.niv2011.map(c => c.verses[c.verses.length - 1][0]);
 V.lang = "en"; V.TODAY = 0;
 vm.runInContext(engine + cut(goals, "//__GOAL_ENGINE_START__", "//__GOAL_ENGINE_END__") + cut(goals, "var TPGoals = {", "if (typeof window") + "\nvar G = TPGoals;" +
-  cut(rv, "var RV_STR = {", "function rvFmtDay(") + cut(rv, "var RV_VER_NAMES", "function rvLoadText(") + cut(rv, "function rvRefList(", "function rvLoadGoal(") +
+  cut(rv, "var RV_STR = {", "function rvFmtDay(") + cut(rv, "var RV_VER_NAMES", "function rvLoadText(") + cut(rv, "function rvRefList(", "// ── The review sheet ──") +
+  cut(rv, "var RV_AWAY = 7", "// What the card's buttons do.") + "\nvar RV_CHEVRON = '', RV_BACK = '', rv = {}; function rvIc(){ return ''; }" +
   "\nfunction rvLang(){ return lang; } function rvFmtDay(d){ return 'D' + d; }" +
   "\nvar R = { lang: rvLang, esc: esc, fmtDay: rvFmtDay, day: function(){ return TODAY; }, keyParts: rvKeyParts, verName: rvVerName, VERSIONS: RV_VERSIONS, goalPassage: rvGoalPassage, trOf: function(s, k){ return (s.r[k] || {}).tr || 'niv2011'; } }, window = { TPGoals: G };" +
   "\nvar pg = { store: { r: {} }, goal: null, today: 0 }, RRG = { ic: function(){ return ''; } };" +
@@ -67,7 +68,7 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   if (V.gProblem(g, t) !== ""){ no("Save is closed though the passage, the date and the days are there", o); continue; }
   const plan = vm.runInContext("var had = edLearned(GG), PL = G.plan(GG, pg.today, G.learned(GG, pg.store)); PL", V), n = keys.length;
   const box = vm.runInContext("edPlanText(GG, PL, had)", V), more = vm.runInContext("edPlanMore(GG, PL, had)", V), all = box + more;
-  const card = vm.runInContext("goalPanel()", V), home = V.rvGoalCardHTML(g, V.pg.store, t).html, D = d => "D" + d;
+  const card = vm.runInContext("goalPanel()", V), home = V.rvTodayHTML({ store: V.pg.store, goal: g, today: t }), D = d => "D" + d;
   if ([all, card, home].some(h => /\{\w+\}|undefined|NaN|null|Infinity/.test(plain(h)))) no("words with a hole in them", o);
   if (/(^|\D)0 (new )?verses? to learn|외울 구절 0개|약 0개|(^|\D)0분/.test(plain(all + card + home))) no("a nought without its reason", o);
   // How much, and why that much.
@@ -98,13 +99,14 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   // Saved: no red, one main button, and a round never larger than one sitting.
   if (/rs-status-warn|rv-goal-warn/.test(card + home)) no("a saved plan is greeted in red", o);
   if ((card.match(/class="primary"/g) || []).length !== (plan.todayKeys.length || plan.testOpen && !rem ? 1 : 0)) no("the saved plan has one main button", o);
+  if ((home.match(/ primary"/g) || []).length > 1 || (home.match(/<button/g) || []).length > 2) no("the Today card has more than one main button", o);
   const round = V.gNextRound(g, plan.todayKeys, V.gLearned(g, V.pg.store));
   if (plan.todayKeys.length && (!round.length || round.length > 5 || round.some((k, i) => keys.indexOf(k) !== keys.indexOf(round[0]) + i))) no("a round is one to five verses in a row", o);
 }
 ["Save is closed though the passage, the date and the days are there", "words with a hole in them", "a nought without its reason", "learned verses left out without saying so", "learning again isn't named", "the count is missing",
  "no choice to learn learned verses again", "verses that need review aren't named", "another version isn't named", "the minutes are explained only when there are any", "a verse is missing from the days", "a verse on or after the mock tests or the date",
  "mock tests moved without saying so", "over the chosen minutes without saying so", "days they didn't pick without saying so", "no date that fits is offered", "the offered date doesn't fit", "another date offered where nothing is wrong",
- "a later date makes a day heavier", "a saved plan is greeted in red", "the saved plan has one main button", "a round is one to five verses in a row"].forEach(n => { check("never: " + n + (bad[n] ? " (" + bad[n].length + "x, e.g. " + bad[n][0] + ")" : ""), !bad[n]); delete bad[n]; });
+ "a later date makes a day heavier", "a saved plan is greeted in red", "the saved plan has one main button", "the Today card has more than one main button", "a round is one to five verses in a row"].forEach(n => { check("never: " + n + (bad[n] ? " (" + bad[n].length + "x, e.g. " + bad[n][0] + ")" : ""), !bad[n]); delete bad[n]; });
 Object.keys(bad).forEach(n => check(n + " " + bad[n][0], false));
 check("enough plans were tried (" + plans + ")", plans > 14000);
 
@@ -155,7 +157,7 @@ for (const p of PASS.slice(0, 5)) for (const off of [1, 3, 8, 30]) for (const mo
   check("no page counts learned verses past the plan's own rule", !/learnedFrom/.test(goals + page + rv + read("home.html")));
   check("changing a plan keeps its mock tests and its verses learned again", /g\.tests = old\.tests \|\| ""/.test(page) && /old\.again && old\.tr === g\.tr/.test(page));
 }
-check("a passed plan offers a new date and keeps what was learned", /plan\.status === "past"\) h \+= '<button type="button" class="primary" id="rsGoalEdit">' \+ esc\(T\("newDate"\)\)/.test(page) && /review\.html#edit/.test(rv) && /hash === "#edit" && pg\.goal/.test(page));
+check("a passed plan offers a new date and keeps what was learned", /plan\.status === "past"\) h \+= '<button type="button" class="primary" id="rsGoalEdit">' \+ esc\(T\("newDate"\)\)/.test(page) && /go\("#edit"\)/.test(rv) && /hash === "#edit" && pg\.goal/.test(page));
 check("no line of a saved plan is styled as a warning", !/rs-status-warn/.test(cut(page, "function goalPanel(", "// ── Past ──")) && !/rv-goal-warn/.test(rv + css));
 check("a far date says its year", /if \(Math\.abs\(day - rvDay\(Date\.now\(\)\)\) > 300\) o\.year = "numeric";/.test(rv));
 

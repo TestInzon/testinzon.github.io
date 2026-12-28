@@ -23,7 +23,7 @@
     change: { en: "as the page changed", ko: "페이지가 바뀔 때" }, open: { en: "as the page opened", ko: "페이지가 열릴 때" }, scroll: { en: "while scrolling", ko: "스크롤할 때" }, touch: { en: "after a tap", ko: "탭한 뒤" }, still: { en: "while nothing was pressed", ko: "아무것도 안 누를 때" },
     draw: { en: "drawing", ko: "그리는 중" }, foot: { en: "Take a screenshot to show somebody how it runs here. Nothing about you is in it.", ko: "여기서 어떻게 돌아가는지 보여주려면 스크린샷을 찍으세요. 개인 정보는 들어 있지 않아요." },
     close: { en: "Close", ko: "닫기" }, again: { en: "Check again", ko: "다시 점검" },
-    p: { profile: ["My profile", "내 프로필"], account: ["Account", "계정"], review: ["Reviews", "복습"], index: ["Sign-in", "로그인"], add: ["Friend link", "친구 링크"] }
+    p: { profile: ["My profile", "내 프로필"], account: ["Account", "계정"], review: ["Your verses", "내 구절"], index: ["Sign-in", "로그인"], add: ["Friend link", "친구 링크"] }
   };
   var KEY = "tp_smooth", LAST = "tp_smooth_last", FULL = 60000, STOP = 50;      // from 50 ms on a stop can be seen
 

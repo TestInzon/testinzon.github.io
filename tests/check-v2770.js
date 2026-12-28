@@ -8,7 +8,7 @@
 // bit". Root cause: the tap redrew the whole page, and every new .panel
 // replayed grand.css's rise-in animation.
 // Fails if: a player-facing string still says "goal"/"목표" in the plan
-// sense; the Home button, its #new route, the replace warning or the
+// sense; the way to a plan on Home, its #new route, the replace warning or the
 // whole-book choice go missing; the whole book stops counting 404 verses;
 // a date tap redraws the page again; or a redraw replays the panels' rise.
 // node tests/check-v2770.js
@@ -32,31 +32,21 @@ check("the string tables were found", strs.length > 100);
 check("no English string says goal", strs.filter(r => /\bgoals?\b/i.test(r.match(/en:\s*"([^"]*)"/)[1])).length === 0);
 check("no Korean string says 목표", strs.filter(r => /목표/.test(r.match(/ko:\s*"([^"]*)"/)[1])).length === 0);
 check("the panel is called Study plan / 공부 계획", /goalH:\s*\{ en: "Study plan", ko: "공부 계획" \}/.test(page));
-check("the Today card says Study plan / 공부 계획", /gCardH:\s*\{ en: "Study plan: \{passage\} by \{date\}", ko: "공부 계획: /.test(rv));
+check("the Today card says study plan / 공부 계획", /tPlanB:\s*\{ en: "Make a study plan", ko: "공부 계획 만들기" \}/.test(rv));
 check("the achievement speaks of a study plan (EN and KO)", /"ach.goal_kept.howto": \{ en: "[^"]*study plan[^"]*", ko: "[^"]*공부 계획[^"]*" \}/.test(common)
   && /howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it\." \}/.test(common));
-check("the achievement group names Reviews and study plans, EN and KO", /"ach.groupGoal":\s*\{ en: "Reviews and study plans", ko: "복습과 공부 계획" \}/.test(common));
+check("the achievement group is named like the page, EN and KO", /"ach.groupGoal":\s*\{ en: "Your verses", ko: "내 구절" \}/.test(common));
 // Saved goals keep working: the same storage paths and record shape.
 const goals = read("goals.js");
 check("plans are still stored where goals were (account and guest)", goals.includes('"users/" + uid + "/stats/goals"') && goals.includes('"rrgGuestGoals"'));
 
-// ── 2. The Home button beside Open Origin ──
-const tile = block(home, '<div class="game-tile tile-two">', '<div class="panel" id="gamesPanel">');
-check("the Origin tile holds both buttons", tile.includes('href="origin.html"') && tile.includes('id="planLink"'));
-check("the plan button sits right after Open Origin, in the same row", /<div class="tile-cta"><a class="tile-main" href="origin\.html"><span data-i18n="home\.openOrigin">[^<]*<\/span><\/a><a class="tile-alt[^"]*" id="planLink"/.test(tile));
+// ── 2. The way to a plan on Home: in the Today card since v2.633.0 (it stood beside Open Origin before) ──
+const tile = block(home, '<div class="game-tile tile-two">', '<div class="panel" id="gamesPanel">'), after = block(rv, "function rvAfter(", "\nfunction rvTodayHTML(");
+check("Origin's tile holds Origin alone", tile.includes('href="origin.html"') && !/planLink|review\.html/.test(tile) && !/planLink/.test(home));
 check("a link never sits inside another link (the tile is a div)", !/<a class="game-tile[^"]*"[^>]*href="origin\.html"/.test(home));
-check("it reads Create with no plan, Open once there is one", tile.includes('data-i18n="home.planNew"') && tile.includes('data-i18n="home.planOpen"')
-  && /a\.href = has \? "review\.html" : "review\.html#new"/.test(home));
-check("it stays hidden until Home knows which one to show", tile.includes('tile-alt is-pending') && /\.tile-two \.tile-alt\.is-pending\{ visibility:hidden; \}/.test(appcss)
-  && /classList\.remove\("is-pending"\)/.test(home));
-check("Home loads the plans only when the player changes (the v2.70.1 lesson)", /if \(key === homePlanKey\) return;/.test(home));
-check("both labels exist in English and Korean", /"home\.planNew":\s*\{ en: "Create study plan", ko: "공부 계획 만들기" \}/.test(common)
-  && /"home\.planOpen":\s*\{ en: "Open study plan", ko: "공부 계획 열기" \}/.test(common));
-check("both labels carry drawn icons", /"home\.planNew": "plus"/.test(icons) && /"home\.planOpen": "flag"/.test(icons));
-check("the whole tile still opens Origin (the main link covers it)", /\.tile-two \.tile-main::after\{[^}]*position:absolute; inset:0/.test(appcss)
-  && /\.tile-two \.tile-alt\{ position:relative; z-index:2; \}/.test(appcss)
-  && !/\.tile-two \.tile-cta\{[^}]*position:/.test(appcss));
-check("the plan button has a dark-mode look", /html\[data-theme="dark"\] body\.grand \.game-tile\.tile-two \.tile-cta \.tile-alt span\{/.test(grand));
+check("the Today card offers a plan to everybody without one: a newcomer, with verses coming back, with none", (after.match(/rvT\("tPlanB"\), "newplan"/g) || []).length === 3 && /plan\.status === "done"\)\{.*?act = "newplan"/.test(after));
+check("it opens the page's own editor", /newplan: function\(\)\{ go\("#new"\); \}/.test(rv) && /newplan: function\(\)\{ openEditor\(null\); \}/.test(page));
+check("the whole tile still opens Origin (the main link covers it)", /\.tile-two \.tile-main::after\{[^}]*position:absolute; inset:0/.test(appcss));
 check("Home loads goals.js", /<script src="goals\.js\?v=[\d.]+"><\/script>/.test(home));
 
 // ── 3. review.html#new opens the editor ──
@@ -89,7 +79,7 @@ const big = Object.assign({}, whole, { end: dayOf(2027, 12, 1), mock: 14, wd: "0
 const bp = gx.gPlan(big, dayOf(2026, 12, 23), {});
 check("the whole book plans every verse before the run-up", bp.plan.reduce((n, p) => n + p.keys.length, 0) === 404 && bp.plan[bp.plan.length - 1].d < bp.mockStart);
 // The label: the whole book reads "All of Revelation".
-const rvp = (() => { const c = { rvT: k => k }; vm.createContext(c); vm.runInContext(block(rv, "var RV_BOOK_CH", "function rvGoalCardHTML"), c); return c.rvGoalPassage; })();
+const rvp = (() => { const c = { rvT: k => k }; vm.createContext(c); vm.runInContext(block(rv, "var RV_BOOK_CH", "// ── The review sheet ──"), c); return c.rvGoalPassage; })();
 check("1:1–22:21 is labelled the whole book", rvp(whole) === "wholeBook");
 check("1:1 to 3:22 is still a chapter range", rvp({ c1: 1, v1: 1, c2: 3, v2: 22, vc: "20,29,22" }) === "chapRange");
 check("2:1 to 22:21 is not the whole book", rvp({ c1: 2, v1: 1, c2: 22, v2: 21, vc: all.slice(1).join(",") }) === "chapRange");
@@ -119,8 +109,7 @@ grandPages.forEach(f => {
 
 // ── 6b. The day panel (the owner's thumbs-up, 23 Dec): only days with something
 // on them can be tapped; the panel lists that day's verses with their
-// translation as reviews, new verses and the mock test, with Start buttons
-// when the day is today. ──
+// translation as reviews, new verses and the mock test. ──
 // v2.85.0 adds estimated reviews and catch-up days (tests/check-v2850.js), so
 // this runs dayHas itself instead of matching its text.
 const dayHas = (() => { const src = block(page, "function dayHas(c){", "\n"); const c = {}; vm.createContext(c); vm.runInContext(src, c); return c.dayHas; })();
@@ -133,14 +122,12 @@ check("only those days are buttons; the rest are plain cells", /if \(!past && da
 check("a plain cell gets no hover (hover is on buttons only)", /button\.rs-day:hover\{/.test(css) && !/\n\.rs-day:hover/.test(css));
 check("the panel opens on the first day that holds something, else none", /for \(var s = pg\.today; s <= cal\.last; s\+\+\) if \(dayHas\(cal\.cells\[s - cal\.start\]\)\)\{ pg\.sel = s; break; \}/.test(page)
   && /if \(pg\.sel === null\) return '<div class="rs-dayinfo hidden" id="rsDayInfo"><\/div>';/.test(page));
-const dayFn = block(page, "function dayInfoHTML(cal){", "\nfunction wireDay");
+const dayFn = block(page, "function dayInfoHTML(cal){", "\n}\n");
 check("reviews list each verse with its own translation", /chips\(c0\.rv\.map\(function\(x\)\{ return chip\(x\.k, R\.verName\(x\.tr\)/.test(dayFn));
 check("new verses list with the plan's translation, learned ones marked", /chip\(k, R\.verName\(pg\.goal\.tr\), learned\[k\] \? "rs-chip-done" : "rs-chip-new"\)/.test(dayFn));
 check("the mock test names the passage, translation and verse count", /T\("dayMockP", \{ passage: R\.goalPassage\(pg\.goal\), ver: R\.verName\(pg\.goal\.tr\), t: G\.keys\(pg\.goal\)\.length \}\)/.test(dayFn));
-check("today gets Start review, Learn and Take a mock test as they apply", /if \(today\) btns\.push\('<button type="button" id="rsDayRv">'/.test(dayFn)
-  && /if \(today && c0\.add\.some/.test(dayFn) && /if \(today && !pg\.goal\.done && G\.plan\(pg\.goal, pg\.today, G\.learned\(pg\.goal, pg\.store\)\)\.testOpen\)/.test(dayFn));
-check("other days get no Start button", (dayFn.match(/btns\.push/g) || []).length === 3 && (dayFn.match(/if \(today/g) || []).length === 3);
-check("the buttons are wired on every paint and after every tap", /\n  wireDay\(\);/.test(page) && /box\.outerHTML = dayInfoHTML\(pg\.cal\);\n      wireDay\(\);/.test(page));
+check("no second buttons there: the Today card starts what is for today (v2.633.0)", !/<button/.test(dayFn));
+check("a tap changes the box alone", /box\.outerHTML = dayInfoHTML\(pg\.cal\);/.test(page));
 check("on a phone the panel is brought into view (gently, and not with reduced motion)", /scrollIntoView\(\{ block: "nearest", behavior: window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches \? "auto" : "smooth" \}\)/.test(page));
 ["dayToday", "dayRvN", "dayNewN", "dayMockP"].forEach(k => check("panel string " + k + " has English and Korean",
   new RegExp(k + ":\\s*\\{ en: \"[^\"]+\", ko: \"[^\"]*[\\uAC00-\\uD7A3][^\"]*\"").test(page)));

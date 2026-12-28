@@ -1,11 +1,46 @@
 /* review.css — v2.52.0 · the Today card on Home and the review sheet.
    Uses the shared tokens from app.css, so light and dark both follow. */
-.today-panel .rv-lead{ font-size:1.05rem; font-weight:600; color:var(--ink); margin:0 0 6px; }
-.today-panel .rv-due{ color:var(--accent); }
 .today-panel .rv-counts{ color:var(--ink-mid); margin:0; }
-.today-panel .rv-device{ margin-top:var(--space-2); }
-.today-panel .rv-link{ display:inline-block; font-weight:600; color:var(--accent); text-decoration:none; padding:8px 0; }
-.today-panel .rv-link:hover{ text-decoration:underline; }
+
+/* ── Today's card (v2.633.0, review.js) ── the same on Home and on "Your verses": at the left what to do now, at the right what comes next.
+   One column on a phone; from 600 px two halves; from 1000 px each button stands beside its words, so the card is one calm row. */
+.panel.td-card:not(.hidden){ display:grid; grid-template-columns:minmax(0, 1fr); align-content:start; }
+.td-card > h2{ margin-bottom:12px; }
+.td-big{ font-size:1.5rem; font-weight:700; line-height:1.25; letter-spacing:-.01em; margin:0; color:var(--ink); text-wrap:balance; word-break:keep-all; }
+.td-sub{ margin:6px 0 0; color:var(--ink-mid); text-wrap:pretty; word-break:keep-all; }
+.td-card button.td-go{ margin:16px 0 0; min-height:52px; padding:0 40px; font-size:1.1rem; white-space:nowrap; }
+.td-card button.td-go:not(.primary){ padding:0 28px; }
+.td-rh{ margin:18px 0 0; padding:16px 0 0; border-top:1px solid var(--hairline); font-weight:600; color:var(--ink); word-break:keep-all; }
+.td-b{ min-width:0; padding-top:12px; display:grid; gap:12px; } .td-b button{ margin:0; justify-self:start; white-space:nowrap; min-height:44px; }
+.td-q{ margin:0; color:var(--ink-mid); word-break:keep-all; text-wrap:pretty; }
+.td-note{ margin:14px 0 0; }
+.td-days{ display:flex; gap:4px; list-style:none; margin:0; padding:0; } .td-days li{ flex:1; min-width:0; text-align:center; color:var(--ink-mid); font-size:.92rem; white-space:nowrap; }
+.td-days b{ display:flex; align-items:center; justify-content:center; width:min(40px, 100%); height:auto; aspect-ratio:1; margin:0 auto 5px; border-radius:50%; background:color-mix(in srgb, var(--accent) 14%, var(--panel)); color:var(--ink); font-size:1.05rem; font-variant-numeric:tabular-nums; }
+.td-days .none b{ background:none; color:var(--ink-light); font-weight:400; }
+/* why a verse comes back: today, then after longer and longer waits */
+.td-how li{ position:relative; } .td-how b{ position:relative; z-index:1; color:var(--accent); }
+.td-how li + li::before{ content:""; position:absolute; right:calc(50% + 24px); width:calc(100% - 44px); top:19px; height:2px; background:var(--border); }
+.td-how li:first-child b{ background:var(--panel); box-shadow:inset 0 0 0 3px var(--accent); } .td-how li:first-child b::after{ content:""; width:14px; height:14px; border-radius:50%; background:var(--accent); }
+.td-bar{ height:10px; margin:2px 0 8px; border-radius:999px; background:color-mix(in srgb, var(--accent) 14%, var(--panel)); overflow:hidden; } .td-bar i{ display:block; height:100%; border-radius:999px; background:var(--accent); }
+.td-pt{ margin:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 14px; color:var(--ink-mid); } .td-pt b{ font-weight:600; color:var(--ink); }
+.td-card .td-more{ display:inline-flex; align-items:center; gap:4px; justify-self:start; margin-top:6px; min-height:44px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; } .td-card .td-more:hover{ text-decoration:underline; }
+@container (max-width:599px){   /* a phone with something to do now: the next days wait on the calendar, one press away */
+  .panel.td-card:has(> .quiet):not(.hidden){ grid-template-columns:auto 1fr; column-gap:22px; } .td-card:has(> .quiet) > :is(h2, .td-a, .td-note){ grid-column:1 / -1; }
+  .quiet:is(.td-rh), .quiet > :is(.td-days, .td-q){ display:none; } .td-b.quiet{ padding-top:18px; } .td-card:has(> .quiet) .td-more{ margin-top:18px; }
+}
+@container (max-width:310px){ .panel.td-card:has(> .quiet):not(.hidden){ grid-template-columns:minmax(0, 1fr); } .td-card:has(> .quiet) .td-more{ margin-top:6px; } .td-days li{ font-size:.8rem; letter-spacing:-.02em; } .td-days{ gap:1px; } }
+@container (min-width:600px){
+  .panel.td-card:not(.hidden){ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .td-card > h2{ grid-area:1 / 1; margin:0; align-self:center; } .td-more{ grid-area:1 / 2; } .td-card .td-more{ justify-self:end; margin:0; }
+  .td-rh{ grid-area:1 / 2; margin:0; padding:0 126px 0 28px; border:0; border-left:1px solid var(--hairline); display:flex; align-items:center; min-height:44px; line-height:1.3; } .td-card:not(:has(> .td-more)) > .td-rh{ padding-right:0; }
+  .td-a{ grid-area:2 / 1; padding:6px 24px 0 0; align-self:center; } .td-big{ font-size:clamp(1.25rem, 2.9cqw, 1.5rem); } .td-card button.td-go{ margin-top:12px; min-height:48px; } .td-b{ grid-area:2 / 2; padding:12px 0 0 28px; border-left:1px solid var(--hairline); align-content:center; }
+  .td-note{ grid-column:1 / -1; }
+}
+@container (min-width:1000px){
+  .td-card button.td-go{ min-height:52px; } .td-a{ padding:6px 36px 6px 0; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; column-gap:28px; } .td-card button.td-go{ grid-column:2; grid-row:1 / 3; margin:0; }
+  .td-a .td-big{ align-self:end; } .td-a .td-sub{ align-self:start; } .td-a .td-big:nth-last-child(2):first-child:not(:has(+ .td-sub)){ grid-row:1 / 3; align-self:center; }
+  .td-rh, .td-b{ padding-left:36px; } .td-b{ grid-template-columns:minmax(0, 1fr) auto; align-items:center; column-gap:24px; } .td-b > :only-child{ grid-column:1 / -1; }
+}
 
 html.rv-open, html.rv-open body{ overflow:hidden; }
 /* v2.397.0: a short message shows above the open sheet. What is said about the typing box stands in the box's own
@@ -25,6 +60,9 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rv-ref{ font-size:1.45rem; font-weight:700; letter-spacing:-.01em; margin:4px 0 14px; color:var(--ink); }
 .rv-label{ display:block; font-size:.76rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em;
   color:var(--ink-light); margin-bottom:6px; }
+.rv-vh{ position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.rv-way{ flex:1; height:8px; border-radius:999px; overflow:hidden; background:color-mix(in srgb, var(--accent) 14%, var(--panel)); } .rv-way i{ display:block; height:100%; border-radius:999px; background:var(--accent); }
+.rv-way ~ .rv-close{ margin-left:0; }
 .rv-card textarea{ min-height:120px; }
 .rv-card textarea[readonly]{ opacity:.7; }
 .rv-result{ margin-top:14px; }
@@ -35,7 +73,6 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rv-here{ color:inherit; }
 /* v2.626.0: nearly right, and the second try at the end: the word is marked, but not in red. */
 .rv-near{ color:var(--ink); }
-.rv-look{ margin:0 0 8px; }
 .rv-soft :is(.w-missed, .w-wrong){ color:inherit; text-decoration:none; background:color-mix(in srgb, #F0A020 30%, var(--panel)); border-radius:6px; padding:1px 5px; }
 .rv-again{ margin:-8px 0 12px; }
 .rv-text{ line-height:1.75; font-size:1.02rem; margin:0; }
@@ -52,7 +89,9 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 }
 /* It opens and closes with motion.css, like every sheet; a new verse in it: TPSoft.fill. */
 /* v2.57.0: the version a verse is reviewed in, one tap to switch. */
-.rv-ver{ margin:0 0 14px; }
+.rv-ver{ margin:-10px 0 14px; } .rv-ver-line{ margin:0; color:var(--ink-mid); }
+.rv-card .rv-ver-change{ display:inline-flex; align-items:center; min-height:44px; margin:-10px 0; padding:0 8px; border:0; background:none; box-shadow:none; color:var(--accent); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; } .rv-card .rv-ver-change[hidden]{ display:none; }
+#rvVerPick{ margin-top:10px; }
 .rv-ver-seg{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
 .rv-ver-btn{ min-height:40px; padding:6px 14px; border-radius:999px; font-size:.9rem; }
 .rv-ver-btn.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
@@ -73,17 +112,33 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
   .rv-card textarea{ height:76px; min-height:76px; }
 }
 
-/* v2.70.0: the Today card opens the summary page (review.html). */
-#todayPanel{ cursor:pointer; transition:box-shadow .18s ease, transform .18s ease; }
-#todayPanel:hover{ box-shadow:0 10px 30px rgba(0,100,209,.14); }
-#todayPanel .rv-more{ display:inline-flex; align-items:center; gap:4px; margin-top:var(--space-3); font-weight:600;
-  color:var(--accent); text-decoration:none; padding:8px 0; min-height:44px; }
-#todayPanel .rv-more:hover{ text-decoration:underline; }
+/* v2.70.0: the Today card opens the page (review.html). */
+#todayPanel.td-card{ cursor:pointer; transition:box-shadow .18s ease, transform .18s ease; }
+#todayPanel.td-card:hover{ box-shadow:0 10px 30px rgba(0,100,209,.14); }
 .rv-chev{ flex:none; }
-.rv-goal-slot:empty{ display:none; }
-.rv-goal-slot{ margin-top:var(--space-3); padding-top:var(--space-3); border-top:1px solid var(--hairline); }
-.rv-goal-h{ font-weight:600; color:var(--ink); margin:0 0 4px; }
-.rv-goal-n{ color:var(--ink-light); white-space:nowrap; }
+
+/* ── "Your verses" (v2.633.0) ── Today's card along the top, a map for each chapter begun, and one way into every other part.
+   The first map and the ways stand side by side; further chapters fill the rows below them. */
+#rsMain{ container-type:inline-size; min-height:max(420px, 100svh - 190px); }      /* a short page: the blue at the top still fades out */
+.rs-grid{ display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; } .rs-grid > .panel{ margin:0; }
+@container (min-width:600px){ .rs-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; } .rs-grid > :is(.td-card, .rs-all){ grid-column:1 / -1; } .rs-grid.no-map > .rs-ways{ grid-column:1 / -1; } }
+@container (min-width:1500px){ .rs-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .rs-grid:not(:has(> .rs-map ~ .rs-map)) > .rs-ways{ grid-column:span 2; } }
+.rs-map{ display:flex; flex-direction:column; justify-content:center; color:var(--ink); text-decoration:none; transition:box-shadow .18s ease; } .rs-map:hover{ box-shadow:0 10px 30px rgba(0,100,209,.14); }
+.rs-main .rs-map h2{ margin:0; padding:0; font-size:1.15rem; } .rs-main .rs-map h2::before{ content:none; }
+.rs-cells{ display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:clamp(4px, 1.4cqi, 8px); margin:14px 0 0; }
+.rs-cells i{ display:flex; align-items:center; justify-content:center; height:40px; border-radius:9px; font-style:normal; font-size:.92rem; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink-light); box-shadow:inset 0 0 0 1.5px var(--border); }
+:is(.rs-cells, .rs-map-key) i.well{ background:var(--accent); color:var(--on-accent, #fff); box-shadow:none; } :is(.rs-cells, .rs-map-key) i.there{ background:color-mix(in srgb, var(--accent) 24%, var(--panel)); color:var(--ink); box-shadow:none; }
+.rs-map-key{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:14px; color:var(--ink-mid); font-size:.92rem; } .rs-map-key > span{ display:inline-flex; align-items:center; gap:7px; white-space:nowrap; } .rs-map-key i{ width:14px; height:14px; border-radius:4px; box-shadow:inset 0 0 0 1.5px var(--border); }
+.rs-main .rs-ways{ padding-top:4px; padding-bottom:4px; display:flex; flex-direction:column; }
+.rs-ways a{ flex:1; display:flex; align-items:center; gap:12px; min-height:52px; color:var(--ink); font-weight:600; text-decoration:none; } .rs-ways a + a{ border-top:1px solid var(--hairline); } .rs-ways a:hover span:not(.rs-ic){ color:var(--accent); }
+.rs-ways small{ margin-left:auto; color:var(--ink-mid); font-size:.85rem; font-weight:400; white-space:nowrap; } .rs-ways .rv-chev{ color:var(--ink-light); } .rs-ways span:not(.rs-ic) + .rv-chev{ margin-left:auto; } .rs-ways .tp-badge{ width:20px; height:20px; margin:0; }
+.rs-all{ justify-content:center; margin:0; }
+/* a part of the page: the way back first */
+.rs-back{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:0 0 10px; padding:0 16px 0 12px; border-radius:999px; background:var(--pill-bg, var(--panel)); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; } .rs-back:hover{ color:var(--accent); }
+.rs-part > .panel{ margin-top:0; } .rs-part:not(.rs-part-verses, .rs-part-calendar){ max-width:760px; margin:0 auto; }
+.rs-list h3{ margin:22px 0 2px; font-size:1.05rem; } .rs-list h3:first-child{ margin-top:0; } .rs-list h3 small{ margin-left:4px; color:var(--ink-light); font-size:.92rem; font-weight:500; } .rs-list .note{ margin:0 0 8px; } .rs-list h3 + .rs-chips{ margin-top:8px; }
+@container (min-width:900px){ .rs-two:not(.one){ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:20px; align-items:start; } 
+  .rs-next:has(> .rs-dayinfo:not(.hidden)){ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); column-gap:24px; align-items:start; } .rs-next > *{ grid-column:1; } .rs-next > .rs-dayinfo{ grid-column:2; grid-row:1 / span 4; margin:0; } }
 
 /* ── The summary page ── */
 .rs-main .panel h2{ display:flex; align-items:center; gap:10px; }
@@ -112,10 +167,8 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-tile-n{ font-size:2.2rem; font-weight:800; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.15; margin-top:4px; }
 .rs-tile-l{ font-size:.85rem; color:var(--ink-mid); }
 .rs-good .rs-ic{ color:var(--green); }
-.rs-warn .rs-ic{ color:var(--orange); }
 .rs-accent .rs-ic{ color:var(--accent); }
 
-.rs-now .rs-start{ margin:0 0 14px; }
 
 /* Verse chips: the reference, and the version it's tested in. */
 .rs-chips{ display:flex; flex-wrap:wrap; gap:6px; }
@@ -129,7 +182,6 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-chip-done{ background:var(--green-tint); border-color:var(--green-border); color:var(--green-text); }
 .rs-chip-done b::after{ content:""; display:inline-block; width:12px; height:7px; margin-left:6px; border:solid currentColor;
   border-width:0 0 2px 2px; transform:rotate(-45deg) translateY(-2px); }
-.rs-chip-proj{ background:transparent; border-style:dashed; }
 .rs-more{ margin-top:var(--space-3); }
 .rs-more summary{ cursor:pointer; font-weight:600; color:var(--accent); padding:8px 0; min-height:44px; display:flex; align-items:center; }
 .rs-more .rs-chips{ margin-top:6px; }
@@ -194,13 +246,7 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rs-k-rv{ background:var(--accent); }
 .rs-k-new{ background:var(--green-tint); border:1px solid var(--green-border); }
 .rs-k-mock{ background:repeating-linear-gradient(135deg, var(--panel) 0 3px, rgba(220,104,3,.45) 3px 5px); border:1px solid var(--border); }
-/* v2.85.0 (the owner, 23 Dec: "All yes"): reviews of verses still to learn are
-   estimates, drawn as an outline with a dashed edge so they never read as
-   confirmed (solid) reviews; catch-up days carry a soft green dot pattern. */
-.rs-m-est{ font-size:.72rem; font-weight:700; line-height:1; padding:2px 5px; border-radius:999px; font-variant-numeric:tabular-nums;
-  background:transparent; color:var(--accent); border:1.5px dashed var(--accent); }
-.rs-k-est{ background:transparent; border:1.5px dashed var(--accent); }
-.rs-chip-est{ background:transparent; border-style:dotted; border-width:2px; border-color:var(--accent-border); }
+/* v2.85.0: catch-up days carry a soft green dot pattern. */
 .rs-spareday{ background-image:radial-gradient(var(--green-border) 1.2px, transparent 1.6px); background-size:8px 8px; }
 .rs-k-spare{ background:var(--panel) radial-gradient(var(--green) 1px, transparent 1.4px) 0 0 / 4px 4px; border:1px solid var(--green-border); }
 .rs-day-spare{ margin:4px 0 0; }
@@ -210,7 +256,6 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
    every new .panel; a redraw made the page jump). */
 .rs-main.rs-shown .panel{ animation:none; }
 .rs-day-mock{ display:flex; align-items:center; gap:8px; margin:6px 0 0; color:var(--ink-mid); }
-.rs-dayinfo .btn-row{ margin-top:14px; }
 .rs-dayinfo{ scroll-margin-bottom:16px; margin-top:var(--space-4); padding:14px 16px; border-radius:14px; background:var(--inset-2); border:1px solid var(--hairline); }
 .rs-day-h{ display:flex; align-items:center; gap:8px; font-weight:700; margin:0; color:var(--ink); }
 .rs-dayinfo .rs-label{ margin-top:12px; }
@@ -247,16 +292,15 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
   /* v2.87.2: three markers didn't fit a phone-width day (about 32px inside
      at 360px), so they wrapped onto two rows, pressed against the date and
      sat out of line with the other days. On phones each kind has its own
-     fixed row (reviews, new verses, estimates), so every day's markers sit
+     fixed row (reviews, new verses), so every day's markers sit
      the same way and one marker never needs more than one cell's width. */
-  .rs-day{ min-height:74px; padding:4px 3px 5px; border-radius:10px; gap:4px; }
+  .rs-day{ min-height:62px; padding:4px 3px 5px; border-radius:10px; gap:4px; }
   .rs-dnum{ font-size:.82rem; line-height:1.1; }
   .rs-dnum small{ display:none; }
-  .rs-marks{ display:grid; grid-template-columns:auto; grid-template-rows:repeat(3, 14px); row-gap:2px; justify-items:start; align-content:end; width:100%; }
-  .rs-m-rv, .rs-m-new, .rs-m-est{ font-size:.62rem; line-height:1; height:14px; box-sizing:border-box; display:inline-flex; align-items:center; max-width:100%; }
+  .rs-marks{ display:grid; grid-template-columns:auto; grid-template-rows:repeat(2, 14px); row-gap:2px; justify-items:start; align-content:end; width:100%; }
+  .rs-m-rv, .rs-m-new{ font-size:.62rem; line-height:1; height:14px; box-sizing:border-box; display:inline-flex; align-items:center; max-width:100%; }
   .rs-m-rv{ grid-row:1; padding:0 4px; }
   .rs-m-new{ grid-row:2; padding:0 3px; }
-  .rs-m-est{ grid-row:3; padding:0 3px; border-width:1px; }
-}
+  }
 #rsClose{ display:inline-grid; place-items:center; }
 .rv-ref-ver{ font-weight:500; font-size:.72em; color:var(--ink-light); }

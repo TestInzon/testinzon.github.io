@@ -65,7 +65,7 @@ const PRESS = async i => { const e = SWL()[i], W = ms => new Promise(r => setTim
   await rest(); return { out, left: l1.concat(left()), same: sign() === was }; };
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html") && !/^(emailed|showdown|busy)\.html$/.test(f)).map(f => [f]);   // in those there is nothing to press
 const G = ["stamp.html", "fast-victorious.html"];
-const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN], ["review.html", ["#rsGoalEdit"], PLAN], ["origin.html", ["#profileChipBtn"]], ["friends.html", ["#profileChipBtn"]]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-ch"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-v"]]));
+const VIEWS = pages.concat([["index.html", ["js:openEmailStep('signin')"]], ["index.html", ["js:openEmailStep('create')"]], ["review.html", [], PLAN], ["review.html", ["js:location.hash='#plan'"], PLAN], ["review.html", ["js:location.hash='#calendar'"], PLAN], ["review.html", ["js:location.hash='#plan'", "#rsGoalEdit"], PLAN], ["origin.html", ["#profileChipBtn"]], ["friends.html", ["#profileChipBtn"]]], G.map(f => [f, ["#modeSoloBtn"]]), G.map(f => [f, ["#modeMultiBtn"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-ch"]]), G.map(f => [f, ["#modeSoloBtn", ".vp-box-v"]]));
 const SIZES = [{ w: 390, h: 844 }, { w: 1280, h: 800, ko: 1, dark: 1 }, { w: 320, h: 640, ko: 1 }, { w: 1280, h: 800 }], all = process.argv.includes("all"); // "all": every view at every size, some minutes
 const jobs = VIEWS.flatMap((v, i) => (all ? SIZES : [SIZES[i % 4]]).map(o => [v, o]));
 const only = process.argv.slice(2).find(x => x !== "all"); let presses = 0;

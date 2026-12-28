@@ -1,5 +1,5 @@
 // check-v2700 — the review summary page and study goals (v2.70.0).
-// The owner, 23 Dec 2026: the Today card opens a summary (past, now, next),
+// The owner, 23 Dec 2026: the Today card opens a summary (past, now, next; one card and parts of their own since v2.633.0),
 // and a player can set a study goal (passage, version, date, study days,
 // minutes, and when the full mock tests start). The pacing is worked out
 // by code, so this suite holds the date maths: learning days stop before
@@ -164,32 +164,31 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
     "1:3": { b: 2, d: t - 5, n: false, l: 1, t: 1, h: (t - 20) + "ma," + (t - 8) + "pa" },
     "1:4": { b: 1, d: t + 1, n: false, l: 0, t: 0 }
   } };
-  const now = px.pgNow(store, t);
-  check("Now: holding strong is every verse not needing review", JSON.stringify(now.strong) === '["1:1","1:3","1:4"]');
-  check("Now: due today includes overdue", JSON.stringify(now.due) === '["1:2","1:3"]');
-  check("Now: shaky is missed last time, or 3+ days late", JSON.stringify(now.shaky) === JSON.stringify([{ k: "1:2", why: "missed" }, { k: "1:3", why: "late", days: 5 }]));
+  const lv = px.pgLevels(store, rx.rvLevel);
+  check("Now: every verse is in one of two groups: known well from two rights in a row on, the rest on the way", JSON.stringify(lv) === '{"well":["1:1"],"there":["1:2","1:3","1:4"]}');
+  const V = vm.runInContext("RV_VERSES", rx), maps = px.pgChapters({ v: 1, r: Object.assign({ "3:1": { b: 1, d: t, t: 9 }, "2:2": { b: 4, d: t, t: 5 } }, store.r) }, rx.rvLevel, V, 0);
+  check("Now: a map for each chapter begun, the one worked at last first, every verse of it a cell", JSON.stringify(maps.map(m => [m.c, m.cells.length])) === "[[3,22],[1,20],[2,29]]" && maps[1].cells.slice(0, 5).join() === "well,there,there,there," && maps[2].cells[1] === "well");
+  check("Now: a plan's chapter comes first", px.pgChapters(store, rx.rvLevel, V, 1)[0].c === 1 && px.pgChapters({ v: 1, r: { "1:1": { t: 9 }, "2:1": { t: 1 } } }, rx.rvLevel, V, 2)[0].c === 2);
   const past = px.pgPast(store, t, logOf);
   check("Past: 5 reviews, 3 passed, 60%", past.reviews === 5 && past.passes === 3 && past.rate === 60);
   check("Past: first review on record", past.first === t - 20);
   check("Past: came back = missed once, holding strong now", JSON.stringify(past.cameBack) === '["1:3"]');
   check("Past: 8 weeks from a Monday", past.weeks.length === 8 && past.weeks.every(w => gx.gWeekday(w.start) === 1) && past.weeks[7].start === px.pgMonday(t));
   check("Past: the weeks hold every review in range", past.weeks.reduce((a, w) => a + w.p + w.m, 0) === 5);
-  const cal = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", null, null);
+  const calOf = (pl, goal) => px.pgCalendar(t, () => "niv2011", pl, goal, rx.rvPortion(store, t).now, rx.rvAhead(store, t));
+  const cal = calOf(null, null);
   check("Next: 5 weeks from this week's Monday", cal.cells.length === 35 && cal.start === px.pgMonday(t));
   const days = k => cal.cells.filter(c => c.rv.some(x => x.k === k)).map(c => c.d - t);
   check("Next: an overdue verse sits on today", days("1:3")[0] === 0);
-  check("Next: box 3 due in 4 days, then 14, then 30 days on if each passes", JSON.stringify(days("1:1")) === JSON.stringify([4, 4 + 14].filter(d => cal.start + 35 > t + d)));
-  check("Next: box 1 due tomorrow, then 3, 7, 14 days on", JSON.stringify(days("1:4")) === JSON.stringify([1, 4, 11, 25].filter(d => cal.start + 35 > t + d)));
-  const first = cal.cells.find(c => c.rv.some(x => x.k === "1:4")).rv.find(x => x.k === "1:4");
-  check("Next: the first one is real, the rest are 'if you pass'", first.proj === false && cal.cells.filter(c => c.rv.some(x => x.k === "1:4" && x.proj)).length === days("1:4").length - 1);
+  check("Next: each verse once, on the day it is asked for, and no guesses after it (v2.633.0)", JSON.stringify(["1:1", "1:2", "1:3", "1:4"].map(k => days(k).join())) === '["4","0","0","1"]' && cal.later === 0);
   const g = Object.assign({}, base, { made: t, end: t + 20, mock: 7, min: 30 }), plan = gx.gPlan(g, t, {});
-  const cal2 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", plan, g);
+  const cal2 = calOf(plan, g);
   check("Next: goal verses sit on their study days", cal2.cells.filter(c => c.add.length).length === plan.plan.filter(p => p.d - cal2.start < 35).length);
   check("Next: mock days run from the run-up to the date", cal2.cells.filter(c => c.mock).map(c => c.d).join() === Array.from({ length: 8 }, (_, i) => t + 13 + i).join());
   check("Next: the date is marked", cal2.cells.filter(c => c.end).map(c => c.d).join() === String(t + 20));
-  const far = Object.assign({}, g, { end: t + 60 }), cal3 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", gx.gPlan(far, t, {}), far);
+  const far = Object.assign({}, g, { end: t + 60 }), cal3 = calOf(gx.gPlan(far, t, {}), far);
   check("Next: a later goal date stretches the calendar to reach it", cal3.cells.length % 7 === 0 && cal3.cells.some(c => c.end) && cal3.cells.length >= 63 && cal3.cells.length <= 84);
-  const vfar = Object.assign({}, g, { end: t + 200 }), cal4 = px.pgCalendar(store, t, [1, 3, 7, 14, 30], () => "niv2011", gx.gPlan(vfar, t, {}), vfar);
+  const vfar = Object.assign({}, g, { end: t + 200 }), cal4 = calOf(gx.gPlan(vfar, t, {}), vfar);
   check("Next: but never past 12 weeks", cal4.cells.length === 84);
 }
 
@@ -199,8 +198,7 @@ const order = ["app-common.js", "review.js", "goals.js", "review-page.js"].map(f
 check("review.html loads app-common, review, goals, then the page", order.every((x, i) => x > 0 && (i === 0 || x > order[i - 1])));
 check("review.html boots the page", /TPReviewPage\.boot\(\)/.test(html));
 check("Home loads goals.js after review.js", home.indexOf('src="goals.js') > home.indexOf('src="review.js'));
-check("the Today card links to the summary page", /rv-more" href="review\.html"/.test(rvSrc) && /window\.location\.href = "review\.html"/.test(rvSrc));
-check("the card's buttons keep their jobs (a tap on one doesn't open the page)", /t\.closest\("button, a"\)\) return;/.test(rvSrc));
+check("the Today card links to the summary page", /rv-more td-more" href="review\.html"/.test(rvSrc) && /window\.location\.href = "review\.html" \+ h/.test(rvSrc));
 check("review.js hands the page what it needs", /window\.TPReview = \{/.test(rvSrc) && /openReview:/.test(rvSrc) && /tp-review-closed/.test(rvSrc));
 check("goals hand today's verses to Fast & Victorious once", /sessionStorage\.setItem\("tpStudyPassage"/.test(goalsSrc) && /getItem\("tpStudyPassage"\)[\s\S]{0,80}removeItem\("tpStudyPassage"\)/.test(fv) && /applyDrawnToPickers\(d\)/.test(fv));
 check("goals are the player's own stats (no rules change)", /"users\/" \+ uid \+ "\/stats\/goals"/.test(goalsSrc) && !/ref\("(?!users\/)/.test(goalsSrc));
@@ -215,7 +213,7 @@ check("pacing uses the coded estimate, shown to the player", /G_MIN_PER_VERSE = 
 // ── 11. English and Korean together; drawn icons, no emoji labels ──
 function table(src, decl){ const i = src.indexOf(decl), s = src.indexOf("{", i); let d = 0, j = s; for (; j < src.length; j++){ if (src[j] === "{") d++; else if (src[j] === "}" && --d === 0) break; } return vm.runInNewContext("(" + src.slice(s, j + 1) + ")"); }
 const S = table(pageSrc, "var S = {"), RV = table(rvSrc, "var RV_STR = {");
-const NEW_RV = ["more", "refRange", "chapRange", "chapOne", "gCardH", "gNewToday", "gNewDone", "gLearn", "gRestDay", "gAllLearned", "gAllLearnedD", "gMockGaps", "gLearnNext", "gNewDate", "gMockDay", "gTakeTest", "gDone", "gPast", "gTight"];
+const NEW_RV = ["tType", "tTypeS", "tTypeWait", "tBack", "tStart", "tLearn", "tLearnB", "tTest", "tTestS", "tTestB", "tDone", "tDoneS", "tDoneWait", "tNone", "tNewS", "tNextDay", "tMore", "tAnother", "tFirst", "tFirstS", "tFirstB", "tAhead", "tDayN", "tHow", "tHowDays", "tHowWeeks", "tPlanQ", "tPlanW", "tPlanB", "tPlanNew", "tPlanH", "tPlanN", "tPlanA", "tPlanNext", "tPlanRest", "tPlanTests", "more", "refRange", "chapRange", "chapOne", "gDone", "gPast", "gNewDate", "verChange"];
 const ph = s => (s.match(/\{\w+\}/g) || []).sort().join();
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
 Object.keys(S).map(k => ["review-page.js", k, S[k]]).concat(NEW_RV.map(k => ["review.js", k, RV[k]])).forEach(([f, k, e]) => {

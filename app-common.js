@@ -1805,7 +1805,7 @@ const ACHIEVEMENT_DEFS = [
   { id: "wh_city", art: "wh_city", name: "End of that chapter!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // the owner's name for it, 28 Dec 2026; the id is older
   { id: "goal_kept",                  art: "goal_kept", name: "Kept my word!",        program: "goal",   howto: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it." },
   // 28 Dec 2026, the owner's: three chapters in a row learned by heart. Judged in review.js (rvGrit), from the reviews' own record.
-  { id: "rv_grit",                    art: "rv_grit",   name: "True Grit!",           program: "goal",   howto: "In Reviews, pass every verse of three chapters in a row, each one on 2 different days." }
+  { id: "rv_grit",                    art: "rv_grit",   name: "True Grit!",           program: "goal",   howto: "From memory, type every verse of three chapters in a row right on 2 different days." }
 ];
 // The groups on a profile, in order (v2.118.0: one list; a new game or study
 // page with achievements is added here and nowhere else).
@@ -3455,7 +3455,7 @@ const RRG_STRINGS = {
   "ach.notYetEarned": { en: "Not yet earned", ko: "아직 획득 전" },
   "ach.details":     { en: "Achievement details", ko: "업적 상세" },
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
-  "ach.groupGoal":   { en: "Reviews and study plans", ko: "복습과 공부 계획" },
+  "ach.groupGoal":   { en: "Your verses", ko: "내 구절" },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },
   "ach.unlockedMany": { en: "{n} achievements unlocked — {label}", ko: "업적 {n}개를 달성했어요 — {label}", one: "{n} achievement unlocked — {label}" },
   "ach.andMore":     { en: " and {n} more", ko: " 외 {n}개" },
@@ -3570,7 +3570,7 @@ const RRG_STRINGS = {
   "ach.wh_city.name": { en: "End of that chapter!", ko: "그 장 끝!" },
   "ach.wh_city.howto": { en: "Find every verse of one chapter at the first tap, each one on 2 different days.", ko: "한 장의 모든 절을 한 번에 찾으세요. 같은 절을 서로 다른 이틀에 찾아야 해요." },
   "ach.rv_grit.name": { en: "True Grit!", ko: "진짜 끈기!" },
-  "ach.rv_grit.howto": { en: "In Reviews, pass every verse of three chapters in a row, each one on 2 different days.", ko: "복습에서 이어지는 세 장의 모든 절을 통과하세요. 절마다 서로 다른 이틀에 통과해야 해요." },
+  "ach.rv_grit.howto": { en: "From memory, type every verse of three chapters in a row right on 2 different days.", ko: "이어지는 세 장의 모든 절을 기억해서 쓰세요. 절마다 서로 다른 이틀에 맞혀야 해요." },
   "ach.goal_kept.name": { en: "Kept my word!", ko: "내 말을 지켰도다!" },
   "ach.goal_kept.howto": { en: "Pass every verse of a study plan's whole passage in one mock test, with at least one whole chapter in it.", ko: "한 장 전체 이상이 든 공부 계획의 본문 전체를 한 번의 모의시험에서 모두 통과하세요." },
   /* ── relative time ── */
@@ -3835,8 +3835,6 @@ const RRG_STRINGS = {
   "home.tileOriginSub": { en: "The main part of the Project: read Revelation and hide the words as you learn them.", ko: "프로젝트의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
-  "home.planNew":     { en: "Create study plan", ko: "공부 계획 만들기" },
-  "home.planOpen":    { en: "Open study plan", ko: "공부 계획 열기" },
   "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
@@ -4201,6 +4199,7 @@ const RRG_STRINGS = {
   "sd.targetTime":     { en: "Target time {t}", ko: "목표 시간 {t}" },
   "sd.targetTimeOver": { en: "Target time {t} · {o} over", ko: "목표 시간 {t} · {o} 초과" },
   "sd.reciteRef":      { en: "{ref} · {ver}", ko: "{ref} · {ver}" },
+  "sd.freePick":       { en: "Chosen for you: {ref} · {ver}", ko: "미리 골라 둔 구절: {ref} · {ver}" },
   "sd.planPick":       { en: "Today's verses from your study plan: {ref} · {ver}", ko: "공부 계획의 오늘 구절: {ref} · {ver}" },
   "sd.typePh":         { en: "Type the passage from memory, word for word…", ko: "기억한 본문을 한 단어씩 입력하세요…" },
   "sd.gradeMe":        { en: "Finish", ko: "완료" },
@@ -4779,13 +4778,13 @@ const RRG_STRINGS = {
   "st.wordsClear":     { en: "{n} more verses with nothing missed.", ko: "놓친 단어가 없는 구절이 {n}개 더 있어요.", one: "{n} more verse with nothing missed." },
   "st.yourVerses":     { en: "Your last match", ko: "지난 경기" },
   "st.seeWords":       { en: "Words you missed: {n}", ko: "놓친 단어 {n}개 보기" },
-  "st.seeWordsNone":   { en: "Your verses", ko: "내 구절 보기" },
+  "st.seeWordsNone":   { en: "See your verses", ko: "내 구절 보기" },
   "st.lastMatch":      { en: "Last match: {n} pts.", ko: "지난 경기: {n}점.", one: "Last match: {n} pt." },
   "st.bestFirst":      { en: "{n} is your score to beat with these settings.", ko: "이 설정에서 넘어야 할 점수는 {n}점이에요." },
   "st.bestNew":        { en: "New best with these settings! It was {n}.", ko: "이 설정에서 최고 기록이에요! 이전 기록은 {n}점이었어요." },
   "st.bestIs":         { en: "Your best with these settings is {n}.", ko: "이 설정의 최고 기록은 {n}점이에요." },
   "st.fixed":          { en: "{n} words you once missed are now right.", ko: "전에 놓쳤던 단어 {n}개를 맞혔어요.", one: "{n} word you once missed is now right." },
-  "st.sooner":         { en: "Back in your reviews tomorrow: {refs}.", ko: "내일 복습에 다시 나와요: {refs}." },
+  "st.sooner":         { en: "Back in Your verses tomorrow: {refs}.", ko: "내일 ‘내 구절’에 다시 나와요: {refs}." },
   "st.saveGuest":      { en: "Sign in to keep your best scores and the words you missed.", ko: "로그인하면 최고 점수와 놓친 단어가 저장돼요." },
   /* v2.101.0: the words slammed on the screen */
   "st.sealed":         { en: "Sealed!", ko: "도장 쾅!" },

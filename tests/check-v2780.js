@@ -69,6 +69,7 @@ fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).forEach(f => {
 });
 check("the only 'Try again' label is the games' solo button (found: " + tryLabels.join(", ") + ")", tryLabels.length === 1 && /app-common\.js "sd\.tryAgain"/.test(tryLabels[0]));
 check("review load-failure buttons say Reload / 다시 불러오기", /retry:\s+\{ en: "Reload", ko: "다시 불러오기" \}/.test(read("review.js")) && /retry:\s+\{ en: "Reload", ko: "다시 불러오기" \}/.test(read("review-page.js")));
+check("without a study plan the line doesn't speak of one (v2.633.0)", /planPick\.plan === false \? "sd\.freePick" : "sd\.planPick"/.test(fv) && /plan: !!goal\.id/.test(read("goals.js")) && /"sd\.freePick":\s*\{ en: "Chosen for you: \{ref\} · \{ver\}", ko: "[^"]+" \}/.test(app));
 check("sd.planPick has English and Korean", /"sd\.planPick":\s*\{ en: "Today's verses from your study plan: \{ref\} · \{ver\}", ko: "[^"]+" \}/.test(app));
 
 console.log(fail ? `check-v2780: ${pass} passed, ${fail} FAILED` : `check-v2780: all ${pass} passed`);

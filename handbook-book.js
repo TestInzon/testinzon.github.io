@@ -180,16 +180,19 @@ var PARTS = [
         ["chat", ["They talk in Impostor", "임포스터에서는 말도 해요"], ["Ask a bot about its clue, or say whom you suspect, and it answers from what was said in the round. Some say they are the Guardian or the Watchman, and not all of them are. No bot ever says the word.", "봇에게 단서를 물어보거나 누가 의심스러운지 말하면, 그 라운드에서 나온 말로 대답해요. 수호자나 파수꾼이라고 말하는 봇도 있지만, 모두 진짜는 아니에요. 봇은 단어를 절대 말하지 않아요."]],
         ["check", ["They play by the same rules", "규칙은 똑같아요"], ["They count as players, but not as people when shells are given out.", "플레이어로는 세지만, 조가비를 줄 때 사람 수에는 들어가지 않아요."]] ] }
     ] },
-  { id: "review", icon: "calendar", name: ["Reviews and study plan", "복습과 공부 계획"], go: "review.html", there: ["Reviews", "복습"],
+  { id: "review", icon: "calendar", name: ["Your verses and study plan", "내 구절과 공부 계획"], go: "review.html", there: ["Your verses", "내 구절"],
     lead: ["A verse you know by heart comes back, just before you'd forget it.", "외운 구절이 잊을 때쯤 다시 나와요."],
     blocks: [
-      { h: ["Reviews", "복습"], steps: [
+      { h: ["Keep what you learned", "외운 구절 지키기"], steps: [
         [["Learn a verse", "구절을 외우세요"], ["Get it all right in Fast & Victorious with every word hidden.", "빠른 승리에서 모든 단어를 가린 채 전부 맞히세요."]],
         [["It comes back", "다시 나와요"], ["Type it from memory on the day it's due, about {rv.sit} verses a day. The rest can wait. Small spelling slips and spaces don't matter, and each of the Bible versions here counts.", "정해진 날에 기억해서 입력해요. 하루에 {rv.sit}절쯤이면 되고, 나머지는 다음에 해도 돼요. 작은 철자 실수와 띄어쓰기는 괜찮고, 여기 있는 어느 번역본으로 써도 맞아요."]],
         [["If it's nearly right", "거의 맞았다면"], ["A word or two out in a longer verse isn't a miss. It just comes back a little sooner.", "긴 구절에서 한두 단어가 다른 건 틀린 게 아니에요. 조금 더 일찍 다시 나와요."]],
         [["If you miss it", "틀렸다면"], ["No harm done. You try it once more at the end, and it comes back the next day. Trying earns shells even so; “I don't remember” shows you the verse and earns none.", "괜찮아요. 마지막에 한 번 더 해 보고, 다음 날 다시 나와요. 틀려도 써 보면 조가비를 받아요. ‘기억이 안 나요’를 누르면 구절을 보여 주고, 조가비는 없어요."]] ] },
-      { h: ["Days until the next time", "다음 복습까지"], tiles: [
+      { h: ["Days until the next time", "다음에 다시 나올 때까지"], tiles: [
         ["{rv.g1}", ["day at first", "일, 처음에는"]], ["{rv.g2}", ["days", "일"]], ["{rv.g3}", ["days", "일"]], ["{rv.g4}", ["days", "일"]], ["{rv.g5}", ["days from then on", "일, 그 뒤로 계속"]] ], arrows: 1 },
+      { h: ["The colours in a chapter", "장마다 있는 색"], rows: [
+        ["check", ["Know it well", "잘 알아요"], ["Right from memory twice in a row.", "두 번 이어서 기억해 맞힌 구절이에요."]],
+        ["clock", ["Getting there", "익히는 중"], ["On the way. A miss brings a verse back here, and it goes on from there.", "외우는 중이에요. 놓친 구절도 여기로 돌아와서 다시 시작해요."]] ] },
       { h: ["Study plan", "공부 계획"], rows: [
         ["flag", ["You name the passage and the date", "본문과 날짜를 정하세요"], ["The plan shares out the verses over the days you can study. Miss a day, and it works itself out again.", "공부할 수 있는 날에 맞춰 구절을 나눠 줘요. 하루 빠져도 다시 맞춰 줘요."]],
         ["trophy", ["Mock tests at the end", "마지막은 모의시험"], ["In the last days you type the whole passage from memory.", "마지막 며칠은 본문 전체를 기억나는 대로 입력해요."]] ] }

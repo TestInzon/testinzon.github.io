@@ -24,7 +24,8 @@ check("a very short verse: half of it", tried(g("correct", "correct", "missed", 
 const grade = cut("rvGrade"), pay = cut("rvPay"); check("only a try is counted for shells, never the button", /tried = !gaveUp && \(ok \|\| rvTried\(grade\)\)/.test(grade) && /if \(tried\) rv\.tried\+\+;/.test(grade) && /n = rv\.tried - rv\.paid/.test(pay) && /seen: seen/.test(pay));
 check("a new sitting starts from nothing", /rv\.tried = 0; rv\.paid = 0; rv\.told = 0;/.test(review));
 // v2.461.0: Home's "+20" stayed after a sitting that had already brought 2 of them, until the page was opened again
-const start = cut("rvWorthAgain"); check("Home's number beside Start follows the shells as they come in", /TPShells\.onChange\(rvWorthAgain\)/.test(cut("rvBoot")) && /rvWorth\(rvPortion\(/.test(start) && /was\.outerHTML = now/.test(start) && /rvWorth\(c\.due\)/.test(cut("rvPaint")));
+// v2.633.0: the card says one thing to do and its button, no number of shells, so nothing there can go stale
+check("no number of shells beside Start", !/TPShells|sh-worth/.test(cut("rvTodayHTML") + cut("rvNow")));
 // ── Nobody is told off ──
 check("not remembering: no buzz, no red, the verse plain", /ok \? "correct" : gaveUp \|\| near \|\| second \? "flick" : "wrong"/.test(grade) && /gaveUp \|\| second \? "rv-here" : "rv-miss"/.test(grade) && /gaveUp \? esc\(j\.target\.map/.test(grade) && /\.rv-here\{ color:inherit; \}/.test(read("review.css")));
 // ── Words ──

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.633.0] — 2026-12-28 AEDT — Today says one clear thing to do, and Reviews is now "Your verses"
+
+- **Today card, the same on Home and on "Your verses"**: the left says the one thing to do now with its button, the right what comes next: the days verses come back, or the study plan. For somebody new it offers a first verse and shows why a verse comes back.
+- **"Reviews" is now "Your verses" (내 구절)** everywhere: page, Home, handbook, achievements, bell. The page shows Today, a small map for each chapter begun (know it well, getting there, not yet), and one press to the study plan, verse list, calendar, past reviews and the badge, each in a place of its own with a way back.
+- **The study plan button** moved from Origin's card into Today; Origin's card has one button again.
+- **The calendar shows sure days only**, no guesses at later reviews. The review sheet has a progress bar, and the Bible version stands on one line with "change".
+- A verse offered by the Today card says "Chosen for you" in Fast & Victorious, not "from your study plan".
+- No change to what is stored, to shells or to the rules of when a verse comes back; no Firebase change. Checks: check-v2-your-verses.js, review-day, review-five, whole-screen, typed, swaps.
+
 ## 🐛 [2.632.0] — 28 December 2026 AEDT — Impostor: the small line at night is as long for everybody
 
 - The grey line above the names at night was a fifth shorter for the Guardian and the impostor than for a civilian on the first night, so its length alone

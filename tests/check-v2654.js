@@ -14,12 +14,11 @@ const EMOJI = /\p{Emoji_Presentation}|\uFE0F/u;
 const rv = read("review.js");
 const strs = rv.slice(rv.indexOf("var RV_STR = {"), rv.indexOf("\n};", rv.indexOf("var RV_STR = {")));
 check("review.js strings found", strs.length > 500);
-for (const k of ["todayH", "counts", "countsNone"]){
+for (const k of ["todayH", "tType", "tDone", "tPlanB"]){
   const line = (strs.match(new RegExp("\\b" + k + ":[^\\n]*")) || [""])[0];
   check(k + ": English and Korean, no emoji", /en: "[^"]+", ko: "[^"]+"/.test(line) && !EMOJI.test(line));
 }
-check("Today heading draws the calendar icon (every paint)", (rv.match(/'<h2>' \+ rvIc\("calendar"\) \+ esc\(rvT\("todayH"\)\)/g) || []).length === 4);   // v2.89.0: + the held card before the account loads
-check("holding strong draws the shield icon", /'<p class="rv-counts">' \+ rvIc\("shield"\) \+ esc\(c\.needsReview/.test(rv));
+check("Today heading draws the calendar icon (every paint)", (rv.match(/'<h2>' \+ rvIc\("calendar"\) \+ esc\(rvT\("todayH"\)\)/g) || []).length === 4);   // the card, the held place before the account loads, while it loads, and when it could not
 const ac = read("app-common.js");
 check("rvIc uses the kit", /function rvIc\(name\)\{ return rvHasRRG\(\) && typeof RRG\.ic === "function" \? RRG\.ic\(name\) : ""; \}/.test(rv));
 check("RRG.ic exists and is aria-hidden", /function rrgIc\(name\)\{[\s\S]{0,200}aria-hidden="true"><\/span>';\n\}\nRRG\.ic = rrgIc;/.test(ac));
