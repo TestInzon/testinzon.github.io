@@ -43,14 +43,14 @@ def beanie(K):
         L=.046*rn.uniform(.75,1.2); w=[.032,.0155,.008][K.q]; z=q[k]; x=nrm(np.cross(z,[.2,.3,.9])); y=np.cross(z,x); b=c+z*.090; tip=c+z*(.105+L)+rn.normal(0,.010,3); V=np.r_[[b+x*w,b-x*w*.5+y*w*.86,b-x*w*.5-y*w*.86,tip]]; K.add(V,np.array([[0,1,3],[1,2,3],[2,0,3]]),'pom' if k%3 else 'pom2',85)
 @piece('koala-crown','head')
 def leafcrown(K):
-    """long gum leaves and three pale blossoms on a twig, above Koda's brow"""
+    """long gum leaves and three pale blossoms on a twig, above Koda's brow, from ear to ear"""
     f=H(K); K.ink('bloom','#fffaf0','petal',True); K.ink('bloom2','#f8ebcb','petal',True); K.ink('leaf','#6b9a45','leaf'); K.ink('leaf2','#547f35','leaf'); K.ink('twig','#8a6b34','wood'); hd=K.b.head
     def at_(x,y,o=.012):
         gx,gy=px(K,x,y); h=hd.ray_cast(Vector((gx,gy,2)),Vector((0,0,-1)))
         if h[0] is None: h=hd.find_nearest(Vector((gx,gy,.1)))
         p=np.array(h[0]); n=np.array(h[1]); n=n if n@(p-np.array([0,1.6,0]))>0 else -n; return p+n*o,n
-    line=lambda a:mix(.085,-.055,sm(10,115,side(a))); A=np.linspace(-118,118,K.n(44,16)); K.tube(f.on(A,.010,line(A)),.0105,'twig',K.n(8,5))
-    B=np.linspace(118,242,K.n(30,12)); K.tube(f.on(B,.008,-.055-.02*np.sin((B-118)/124*np.pi)),.0075,'twig',K.n(6,4))
+    # the twig lies over the brow and ends in front of the ears: they are as wide as the head is deep there, nothing can go round behind them
+    line=lambda a:mix(.085,-.055,sm(10,115,side(a))); END=79; A=np.linspace(-END,END,K.n(44,16)); K.tube(f.on(A,.010-.006*sm(END-14,END,side(A)),line(A)),.0105,'twig',K.n(8,5))
     LV=[(425,312,218,218,.24),(420,308,371,186,.20),(560,302,474,122,.25),(618,306,612,179,.17),(640,322,800,233,.23),(372,330,198,442,.23),(440,318,290,408,.21),(602,318,742,425,.23),(680,344,819,454,.23),(520,312,626,330,.17),(470,310,300,335,.17),(590,314,652,250,.14)]
     for i,(x0,y0,x1,y1,w) in enumerate(LV):
         p,n=at_(x0,y0); s=np.array(px(K,x1,y1)); gp=np.array(px(K,x0,y0)); v=np.array([s[0]-gp[0],s[1]-gp[1],0.]); L=np.linalg.norm(v); v/=L
@@ -62,14 +62,8 @@ def leafcrown(K):
             if min(D_)>.016: break
             m=m@R('x',4)
         K.blade(m,L*1.05,w/5.3*.92,'leaf' if i%2==0 else 'leaf2',.012,.80,.22,.13,(9,5))
-    def down(m):      # behind the ears a leaf leans on the round of the head, or its tip stands off alone when seen from the side
-        for t in range(-44,10,2):
-            D_=[]
-            for c in ap(m@R('x',t),np.array([[u*.02*k_,.125*k_,0] for k_ in (.3,.55,.8,1.) for u in (-1,0,1)])): h=hd.find_nearest(Vector(c)); D_.append((c-np.array(h[0]))@np.array(h[1]))
-            if min(D_)>.007: return t
-        return 9
-    for a,y0_ in ((-92,.02),(95,.02),(-74,.05),(77,.05),(150,-.05),(-150,-.05),(180,-.07)):      # smaller ones along the twig
-        for s in (1,-1): m=f.M(a,float(line(np.array(a))) if abs(a)<118 else -.06,.016,up=6,roll=-s*72-(8 if s>0 else -8)); K.blade(m@R('x',9 if abs(a)<118 else down(m)),.125,.024,'leaf2' if s>0 else 'leaf',.012,.8,.2,.13,(6,4))
+    for a,L in ((-END+3,.092),(END-3,.092),(-61,.120),(62,.120)):      # smaller ones along the twig, the last pair hides its end
+        for s in (1,-1): m=f.M(a,float(line(np.array(a))),.014,up=6,roll=-s*72-(8 if s>0 else -8)); K.blade(m@R('x',9),L,.024,'leaf2' if s>0 else 'leaf',.012,.8,.2,.13,(6,4))
     for x,y,r in ((446,300,.074),(512,304,.062),(562,309,.056)):
         p,n=at_(x,y,.036); K.ball(T(*p),r*.62,'bloom2',12); k=[36,230,700][K.q]; i=np.arange(k)+.5; e=np.arccos(1-1.75*i/k); t=i*2.39996; u=nrm(np.cross(n,[.1,1,.2])); w=np.cross(n,u); rn=np.random.default_rng(x)
         for j in range(k): z=n*np.cos(e[j])+(u*np.cos(t[j])+w*np.sin(t[j]))*np.sin(e[j]); q=nrm(np.cross(z,[.3,.2,.9])); q2=np.cross(z,q); b=p+z*r*.5; b_=[.0115,.0050,.0026][K.q]; tip=p+z*r*rn.uniform(.95,1.18); K.add(np.array([b+q*b_,b-q*b_*.5+q2*b_*.86,b-q*b_*.5-q2*b_*.86,tip]),np.array([[0,1,3],[1,2,3],[2,0,3]]),'bloom' if j%4 else 'bloom2',85)

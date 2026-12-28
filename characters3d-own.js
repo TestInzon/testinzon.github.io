@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=8';
+import * as Wear from './characters3d-wear.js?v=9';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -136,7 +136,7 @@ export const PIECES = {
   /* turquoise swimming goggles pushed up on the forehead, the strap round the back of the head under the ears */
   paddy: { bone: 'head', spot: 'head', make(M) {
     const f = F('paddy'), c = '#1fb0a8', d = '#0f8a85', n = M.light ? 26 : 44, a0 = 52, w = () => .036;
-    const y = () => 0;
+    const y = a => -.075 * soft(45, 145, Math.min(a, 360 - a)); /* down under the ears, never through one */
     const S = (k, o) => u => { const a = mix(a0, 360 - a0, u), h = y(a) + w(a) * k; return f.p(a, f.r(a, h) + o, h); };
     M.rows([[S(-1, -.004), c], [S(-1, .014)], [S(-.8, .02)], [S(.8, .02)], [S(1, .014)], [S(1, -.004)]], n, false, .35);
     const lens = new Model(M.light), seg = M.light ? 16 : 32, L = p => p.map(([r, z]) => new THREE.Vector2(r, z));
@@ -271,7 +271,7 @@ let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
 export function needs(look, light) {
   const keys = Object.keys(look && look.acc || {}).map(k => k.replace(/^a-/, '')); if (!keys.length) return null;
-  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=18').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
+  const old = keys.some(k => !Wear.knows(k)) && !Object.keys(MORE).length ? (more = more || import('./characters3d-more.js?v=19').then(m => Object.assign(MORE, m.PIECES))) : null, list = keys.some(Wear.knows) ? Wear.fetchAll(keys, light) : null;
   return old || list ? Promise.all([old, list]) : null;
 }
 const PLACE = {};      // what the rest needs to know of a file: its place, and which clothes in Impostor it makes way for

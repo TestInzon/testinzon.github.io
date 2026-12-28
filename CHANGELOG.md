@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.728.0] — 2026-12-29 AEDT — Koda's leaf crown no longer runs through the ears
+
+- **The owner, 28 Dec:** "the leaf accessory ... is passing through his ear".
+- **Leaf crown:** the twig lies over the brow and ends in front of the ears, with a small leaf on each end. The back of the head is free.
+- **All ten looked at from the side and the back:** six more pieces kept clear of an ear or the head: the strap of Paddy's goggles, Paddy's dragonfly (one wing was in the head), Wommy's ladybird and lamp strap, Wally's olive sprig, Koda's gum blossom.
+- **Why no check complained:** two of them had an exception written down for just that twig. Both are gone, and so is the general one for straps and twigs at an ear. check-v25200.js now fails when somebody writes such an exception again; only a hat with openings cut for the ears may have one.
+- No Firebase change. Revert point: v2.727.0.
+- **Checks:** clip.mjs --quick (all characters, all games), check-v25200.js.
+- **Status:** On Test. 3D seen on our own computer, not on a real phone.
+
 ## ✨ [2.727.0] — 2026-12-29 AEDT — The old mill: the first thing in the village that takes two
 
 - **An old mill stands at the river**, west of the square: a house over the water, a big wheel, and a gate with a handle on each side. One player alone can't open it.

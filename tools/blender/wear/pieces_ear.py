@@ -34,13 +34,13 @@ def headphones(K):
         c=np.array([ap(m,np.array([[-s*.030,.0,.045]]))[0]])
 @piece('wombat-ladybird','earL')
 def ladybird(K):
-    K.ink('red','#ee4b3c','shell',True); K.ink('black','#26222b','shell'); K.ink('white','#ffffff','plastic'); m=look_at(K,(.335,1.90,2),(0,0,-1),.004,-28)
+    K.ink('red','#ee4b3c','shell',True); K.ink('black','#26222b','shell'); K.ink('white','#ffffff','plastic'); m=look_at(K,(.335,1.90,2),(0,0,-1),.012,-28)
     k=K.n(22,12); t=np.linspace(0,1,K.n(9,6)); p=np.c_[np.cos(t*np.pi/2)*.075,np.sin(t*np.pi/2)*.060]; K.lathe(np.r_[[[.001,0]],p],m@R('x',90)@S(1,1,-1)@S(1,1,1.22),'red',22); K.tube(ap(m,np.array([[0,.075,.030],[0,.045,.053],[0,0,.0625],[0,-.05,.050],[0,-.088,.012]])),.0045,'black',5)
     K.ball(m@T(0,.088,.018)@S(1,.8,.85),.040,'black',14)
     for s in (1,-1):
         K.ball(m@T(s*.022,.108,.036),.0125,'white',8); K.ball(m@T(s*.022,.1155,.0440),.0065,'black',6); K.tube(ap(m,spline(np.array([[s*.012,.115,.03],[s*.026,.142,.040],[s*.044,.152,.040]]),K.n(6,4))),.0040,'black',5); K.ball(m@T(s*.044,.152,.040),.0075,'black',6)
         for x,y in ((.030,.040),(.047,-.008),(.026,-.050)): z=.060*math.sqrt(max(0,1-(x/.075)**2-(y/.0915)**2)); n=nrm(np.array([x/.075**2,y/.0915**2,z/.06**2])); q=m@T(s*x,y,z)@R('y',s*math.degrees(math.atan2(n[0],n[2])))@R('x',-math.degrees(math.asin(n[1]))); K.ball(q@S(1,1,.28),.0165,'black',8)
-        for y in (.045,.0,-.045): K.tube(ap(m,np.array([[s*.055,y,.012],[s*.088,y*1.15,.010],[s*.098,y*1.2,.0]])),.0050,'black',4)
+        for y in (.045,.0,-.045): K.tube(ap(m,np.array([[s*.055,y,.016],[s*.080,y*1.12,.020],[s*.086,y*1.15,.012]])),.0050,'black',4)
 @piece('wombat-pencil','head')
 def pencil(K):
     K.ink('wood','#f6b63c','wood',True); K.ink('wood2','#de9a26','wood',True); K.ink('bare','#f3d8ae','wood'); K.ink('lead','#3a3640','plastic'); K.ink('rub','#f08a93','rubber'); silver(K)
@@ -83,11 +83,11 @@ def comb(K):
     for x in (-.075,.075): K.ball(m@T(x,.010,.010),.0095,'leafy',8)
 @piece('koala-gumflower','earL')
 def gum(K):
-    K.ink('hair','#ff7f8e','petal',True); K.ink('hair2','#ff9fa6','petal',True); K.ink('tip','#ffe08a','petal'); K.ink('cap','#8fb27a','leaf'); K.ink('leaf','#6f9d72','leaf'); K.ink('leaf2','#8bb58a','leaf'); m=look_at(K,(.625,1.400,2),(0,0,-1),.006,0)
+    K.ink('hair','#ff7f8e','petal',True); K.ink('hair2','#ff9fa6','petal',True); K.ink('tip','#ffe08a','petal'); K.ink('cap','#8fb27a','leaf'); K.ink('leaf','#6f9d72','leaf'); K.ink('leaf2','#8bb58a','leaf'); m=look_at(K,(.640,1.398,2),(0,0,-1),.012,0)
     for d,L,i in ((158,.20,0),(208,.17,1),(116,.15,1)): K.blade(m@R('z',-d)@R('x',10),L,.030,'leaf2' if i else 'leaf',.012,.7,.2,.14,(7,5))
-    for x,y,r,sd in ((.0,.012,.082,1),(.082,-.058,.058,2),(-.062,-.060,.055,3)):
+    for x,y,r,sd in ((.0,.012,.082,1),(.082,-.058,.058,2),(-.052,-.062,.052,3)):
         q=m@T(x,y,.016); K.lathe([(.001,-.018),(r*.32,-.012),(r*.44,.010),(r*.36,.020),(.001,.022)],q@R('x',90),'cap',12); n=[14,34,90][K.q]; rn=np.random.default_rng(sd)
-        for i in range(n): u=(i+.5)/n; t=i*2.39996; e=math.radians(12+70*math.sqrt(u)); d=np.array([math.sin(e)*math.cos(t),math.sin(e)*math.sin(t),math.cos(e)]); L=r*rn.uniform(.88,1.08); P=ap(q,np.array([[0,0,.012]+d*r*.18,d*L*.6+[0,0,.014],d*L+[0,0,.006]])); K.tube(P,[.0046,.0042,.0036] if K.q else .0065,'hair' if i%3 else 'hair2',[3,4,6][K.q]); K.ball(T(*P[-1]),.0068 if K.q else .0095,'tip',[4,5,8][K.q])
+        for i in range(n): u=(i+.5)/n; t=i*2.39996; e=math.radians(12+62*math.sqrt(u)); d=np.array([math.sin(e)*math.cos(t),math.sin(e)*math.sin(t),math.cos(e)]); L=r*rn.uniform(.88,1.08); P=ap(q,np.array([[0,0,.012]+d*r*.18,d*L*.6+[0,0,.014],d*L+[0,0,.006]])); K.tube(P,[.0046,.0042,.0036] if K.q else .0065,'hair' if i%3 else 'hair2',[3,4,6][K.q]); K.ball(T(*P[-1]),.0068 if K.q else .0095,'tip',[4,5,8][K.q])
 @piece('koala-sign','earL')
 def sign(K):
     K.ink('card','#4c78c4','paper',True); K.ink('card2','#3a5f9f','paper',True); K.ink('moon','#ffe08a','paper'); K.ink('zed','#fffaf0','paper'); K.ink('cord','#f6ead6','straw'); m=look_at(K,(.600,1.360,2),(0,0,-1),.030,-7)
@@ -104,7 +104,7 @@ def dragonfly(K):
     P=np.array([[0,.030,.012],[0,-.02,.010],[0,-.10,.004],[0,-.175,-.004],[0,-.215,-.004]]); C=spline(P,K.n(22,12)); K.tube(ap(m,C),np.interp(np.linspace(0,1,len(C)),[0,.12,.28,.36,.9,1],[.018,.026,.022,.0125,.0115,.008]),'body',K.n(10,6),stripe=lambda u:'body2' if u>.3 and int(u*20)%2 else 'body'); K.ball(m@T(0,.052,.014),.022,'body2',12)
     for s in (1,-1):
         K.ball(m@T(s*.018,.060,.022),.0170,'eye',10)
-        for d,L,w in ((76,.205,.030),(106,.185,.034)): g=m@T(s*.014,.006 if d<90 else -.018,.028)@R('z',-s*d)@R('x',14); K.blade(g,L,w,'wing',.0,-.1,.05,.07,(8,5)); K.tube(ap(g,np.array([[-w*.25*s,.012,.004],[-w*.45*s,L*.5,.005],[-w*.15*s,L*.92,.004]])),.0026,'vein',4); K.ball(g@T(-w*.30*s,L*.86,.004)@S(.6,1.4,.4),.0085,'body2',6)
+        for d,L,w in ((76,.205,.030),(106,.185,.034)): g=m@T(s*.014,.006 if d<90 else -.018,.028)@R('z',-s*d)@R('x',14 if s>0 else 58); K.blade(g,L,w,'wing',.0,-.1,.05,.07,(8,5)); K.tube(ap(g,np.array([[-w*.25*s,.012,.004],[-w*.45*s,L*.5,.005],[-w*.15*s,L*.92,.004]])),.0026,'vein',4); K.ball(g@T(-w*.30*s,L*.86,.004)@S(.6,1.4,.4),.0085,'body2',6)
 @piece('kookaburra-butterfly','head')
 def butterfly(K):
     K.ink('wing','#ff9f43','petal',True); K.ink('wing2','#f07c22','petal',True); K.ink('edge','#4a2c38','petal'); K.ink('dot','#fff6e6','petal'); K.ink('body','#4a2c38','cloth'); m=beside(K,.016,-16) if K.b.kind=='face' else beside(K,-.003,-16)@R('x',-13)

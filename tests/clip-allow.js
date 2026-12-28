@@ -52,10 +52,9 @@ export const ALLOW = [
   { s: "impostor", who: "paddy", a: "^(head|jaw)$", b: "^place", deep: .04, why: "a long bill bent over the card and the pencil" },
   /* what is worn lies on somebody: its inside is in the fur or the feathers, where nobody sees it */
   { a: "^(head|jaw)$", b: "^(head|ear|own|clothes on the head|(head|ear) piece .*)$", deep: .15, why: "a hat, a strap or a flower sits on the head" },
-  { who: "koda", a: "^ear$", b: "^head piece koala-beanie$", deep: .15, why: "the root of a round ear begins under the wool, the same depth in every movement; the ear itself comes out through an opening and keeps clear of its hem" },
-  { who: "koda", a: "^ear$", b: "^(head|own|head piece koala-crown)$", deep: .11, why: "the twig with leaves is stuck behind an ear" },
+  { s: "race", who: "koda", a: "^ear$", b: "^head$", say: "koala-beanie", deep: .11, why: "the same beanie on the way" },
+  { who: "koda", a: "^ear$", b: "^head piece koala-beanie$", deep: .11, why: "the root of a round ear begins under the wool, the same depth in every movement; the ear itself comes out through an opening and keeps clear of its hem" },
   { who: "kiki|maggie|koki", a: ARM, b: "^(head|jaw|trunk|hand[LR])$", deep: .17, why: "wings are broad and soft: they brush cheek and chest on their way up" },
-  { a: "^ear$", b: "^(head|ear|own|clothes on the head|(head|ear) piece .*)$", deep: .05, why: "a strap or a twig goes by at the root of an ear" },
   { a: "^(trunk|neck|head|jaw|leg|tail)$", b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "clothes and scarves lie on the body and give way when somebody bends" },
   { a: ARM, b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "an arm presses into the cloth it lies on" },
   /* somebody touches themselves */

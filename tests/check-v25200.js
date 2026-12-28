@@ -48,10 +48,16 @@ const HEAD = { wommy: ["wombat-cap", "wombat-lamp"], lumi: ["turtle-sunhat"], ko
   check("Finn wears a hat in most places", hats >= 12);
   /* a strap, a twig or the arm of glasses is no hat: it lies on the head, goes by under the ear and may touch it at its root, no further out than half its width */
   /* Wally's wattle and his olive sprig are no hat either: as on his sheet they are pressed into the corner between ear and head. How deep is measured by clip.mjs, in every movement */
-  const BY = { "wommy wombat-lamp": 1, "koda koala-crown": 1, "koda library": 1, "paddy": 1 }, GLASSES = /koda library/;
+  const BY = { "koda library": 1 }, GLASSES = /koda library/;
   for (const id of C3.CHARACTER_IDS) for (const [acc, place, bare] of [...PLACES.map(p => [null, p]), ...PLACES.map(p => [null, p, 1]), ...(HEAD[id] || []).map(a => [a, "-"])]) {
     const C = await get(id, acc, place, "light", bare); if (!C.bones.earL) continue; if (bare && !C.bones.head.children.some(o => !C.had.has(o))) continue; const L = C.bones.head.children.filter(o => !o.isBone && o.visible && !(id === "wally" && (o === C.own || acc === "wallaby-olive"))).flatMap(tris), r = ["earL", "earR"].map(e => C.bones[e].rotation.clone()), by = (!bare || GLASSES.test(id + " " + place)) && (acc ? BY[id + " " + acc] : BY[id] || BY[id + " " + place]);
     for (const [x, z] of [[0, 0], [.12, 0], [-.12, 0], [0, .24], [0, -.22]].map(q => q.map(w => +(w * (C.earsHeld ? .3 : 1)).toFixed(3)))) { ["earL", "earR"].forEach((e, i) => C.bones[e].rotation.set(r[i].x + x, r[i].y, r[i].z + z * (i ? -1 : 1))); let E = skin(C, /^ear/).map(q => q[1]); if (by) { const X = E.flat().map(v => Math.abs(v.x)), x0 = Math.min(...X), x1 = Math.max(...X); E = E.filter(t => Math.min(...t.map(v => Math.abs(v.x))) > x0 + (x1 - x0) * (x || z ? .62 : .52)); } const bad = cuts(L, E); check(`${id}, ${acc || (bare ? "without own things" : "own things")}, ${place}, ears turned ${x}/${z}: nothing on the head touches an ear (${bad.length}, ${bad[0]})`, !bad.length); } }
+
+  /* no exceptions for a piece that runs through an ear (the owner, 28 Dec 2026: "the leaf accessory ... is passing through his ear"). Two were written
+     down for just that twig, so nothing complained. Only a hat with openings cut for the ears may lie deeper against one than anything else does */
+  { const { ALLOW } = await load("tests/clip-allow.js"), PIECES = Object.keys((await load("characters3d-wear.js")).LIST || {}), let_ = [];
+    for (const id of C3.CHARACTER_IDS) for (const b of ["own", ...PIECES.flatMap(p => ["head piece " + p, "ear piece " + p])]) { const r = ALLOW.find(r => new RegExp(r.a).test("ear") && new RegExp(r.b).test(b) && (!r.who || new RegExp("^(" + r.who + ")$").test(id)) && !r.s); if (r && r.deep > .03 && !(id === "koda" && b === "head piece koala-beanie") && !(id === "maggie" && /ear piece/.test(b)) && !(b === "head" || b === "ear")) let_.push(id + " " + b + " " + r.deep); }
+    check("the pieces were found (" + PIECES.length + ")", PIECES.length > 40); check("nothing worn may go deeper into an ear than .03, but a hat with openings: " + let_.slice(0, 4).join(", "), !let_.length); }
 
   /* 4. a monocle hangs on a chain: from the ring to the coat, outside of the skin and of whatever is round the neck, and it swings and comes to rest */
   const BODY = /^(head|jaw|neck|chest|hips|root)$/, wears = []; for (const p of PLACES) for (const id of Object.keys(W.WEAR[p])) if (/\bmonocle\(T/.test(String(W.WEAR[p][id]))) wears.push([id, p]); check("somebody wears a monocle", wears.length >= 2);

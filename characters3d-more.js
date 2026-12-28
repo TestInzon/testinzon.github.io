@@ -4,7 +4,7 @@
    dyes: the colours that change with a colour from My house, the first is the middle one; everything else keeps its own.
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=24';
+import { Model, Frame, SKIN, dark, at } from './characters3d-own.js?v=25';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -129,7 +129,7 @@ export const PIECES = {
   } },
   /* a band with one warm lamp, for the burrow */
   'wombat-lamp': { bone: 'head', spot: 'head', place: 'head', dyes: ['#2fb7c6', '#1f8f9d'], make(M) {
-    const f = F('wommyH'), c = '#2fb7c6', d = '#1f8f9d', n = M.light ? 30 : 48, y = .0, h = .036, Sx = (k, o) => u => { const a = u * 360; return f.p(a, f.r(a, y + h * k) + o, y + h * k); };
+    const f = F('wommyH'), c = '#2fb7c6', d = '#1f8f9d', n = M.light ? 30 : 48, y = .0, h = .036, Sx = (k, o) => u => { const a = u * 360, v = y + h * k - .022 * Math.exp(-(((side(a) - 95) / 30) ** 2)); /* a little lower under the ears */ return f.p(a, f.r(a, v) + o, v); };
     M.rows([[Sx(-1, -.006), d], [Sx(-1, .013)], [Sx(-.82, .021), c], [Sx(0, .024)], [Sx(.82, .021), d], [Sx(1, .013)], [Sx(1, -.006)]], n, true);
     const m = on(f, 0, y, .015, { up: 12 }), L = p => p.map(([r, z]) => new THREE.Vector2(r, z)), up = mul(m, RX(Math.PI / 2)), sg = M.light ? 14 : 28;
     M.geo(new THREE.BoxGeometry(.15, .10, .03), mul(m, T(0, 0, .012)), '#33383f', .3);
