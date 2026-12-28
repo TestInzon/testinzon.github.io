@@ -116,7 +116,7 @@ function setupBlock(src, key){
   check("the device keeps its better best", JSON.parse(ls["tp_pb|Revelation 1:1-3|typing"]).pct === 95);
   check("a dot in a passage name is safe in a Firebase key", vm.runInNewContext("sdPbAccountKey('Rev. 1:1')", c).indexOf(".") < 0);
 }
-check("a new best is saved to the account", /localStorage\.setItem\(pbKey,[^\n]*\n[^\n]*\n\s*sdPbSaveAccount\(p\.label/.test(fv));
+check("a new best is saved to the account", /localStorage\.setItem\(pbKey,[^\n]*\n[^\n]*\n\s*sdPbSaveAccount\((p\.label|pbName)/.test(fv));
 
 // ── Origin: the account copy round-trips ──
 {

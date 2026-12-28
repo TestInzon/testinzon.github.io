@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.676.0] — 2026-12-28 AEDT — From a game back to the study page you came from
+
+- **Whoever Reviews sends into a game finds the way back there**, by name: "Back to Verse list", "Back to Study plan", "Back to Your verses", "Back to Home". It stands among the results' own buttons, also after a match with bots, as a pill over the game's set-up, and in the questions one leaves a round, a game or a room by. Everything the games offered is still there.
+- **All ways in**: learning today's verses, the first or another verse, a plan's gaps, words missed in Stamp the Word, places in "What's that verse again?", and "Open Fast & Victorious".
+- **Back on the same part of the page**, with what was just played already counted, and the verse in view with a soft ring. The browser's or phone's own back button no longer leads into the finished game.
+- **A refresh or more rounds keep it. Opened from Home the next time, it's gone.** The address says where somebody came from (`?back=verses`), only names the site knows count.
+- One shared file for it, `way-back.js`, for every page to use. The question at a round's cross stands in front of the clock now, which covered its words on phones.
+- No change to the Firebase rules. Checks: `check-v2-way-back.js`, `tests/way-back.mjs`.
+
 ## 🤖 [2.675.0] — 2026-12-28 AEDT — Bots in "What's that verse again?"
 
 - Add up to nine bots, alone or in a room, Easy, Medium or Hard, with the same button as in the games.

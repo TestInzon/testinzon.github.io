@@ -139,7 +139,7 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-ways small{ margin-left:auto; color:var(--ink-mid); font-size:.85rem; font-weight:400; white-space:nowrap; } .rs-ways .rv-chev{ color:var(--ink-light); } .rs-ways span:not(.rs-ic) + .rv-chev{ margin-left:auto; } .rs-ways .tp-badge{ width:20px; height:20px; margin:0; }
 .rs-all{ justify-content:center; margin:0; }
 /* a part of the page: the way back first */
-.rs-back{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:0 0 10px; padding:0 16px 0 12px; border-radius:999px; background:var(--pill-bg, var(--panel)); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; } .rs-back:hover{ color:var(--accent); }
+/* .rs-back: app.css, the same pill as .tp-back */
 .rs-part > .panel{ margin-top:0; } .rs-part:not(.rs-part-verses, .rs-part-calendar){ max-width:760px; margin:0 auto; }
 .rs-list h3{ margin:22px 0 2px; font-size:1.05rem; } .rs-list h3:first-child{ margin-top:0; } .rs-list h3 small{ margin-left:4px; color:var(--ink-light); font-size:.92rem; font-weight:500; } .rs-list .note{ margin:0 0 8px; } .rs-list h3 + .rs-chips{ margin-top:8px; }
 @container (min-width:900px){ .rs-two:not(.one){ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:20px; align-items:start; } 

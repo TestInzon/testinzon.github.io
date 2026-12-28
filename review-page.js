@@ -392,7 +392,7 @@ var pg = { store: null, owner: null, goals: {}, goal: null, today: 0, gen: 0, se
 function trOf(k){ return R.trOf(pg.store, k); }
 function chip(k, extra, cls){
   var p = R.keyParts(k);
-  return '<span class="rs-chip' + (cls ? " " + cls : "") + '"><b>' + esc(T("refShort", { c: p[0], v: p[1] })) + '</b>' +
+  return '<span class="rs-chip' + (cls ? " " + cls : "") + '" data-k="' + esc(k) + '"><b>' + esc(T("refShort", { c: p[0], v: p[1] })) + '</b>' +
     (extra ? ' <span class="rs-chip-sub">' + esc(extra) + '</span>' : '') + '</span>';
 }
 // A long list shows its first verses and keeps the rest one tap away
@@ -538,7 +538,7 @@ function chart(weeks, near){
 var MAPS_SHOWN = 5;
 // v2.644.0 (asked by the owner, 28 Dec 2026: "shows how verses appear in here"): on the page itself while the list is short, always under the verse list.
 var HOW_SHORT = 10;
-function howPanel(){ return '<div class="panel rs-how">' + icon("plus") + '<p>' + esc(RRG.t("rv.how")) + '</p><a class="rs-link" href="fast-victorious.html">' + esc(RRG.t("rv.howGo")) + R.CHEVRON + '</a></div>'; }
+function howPanel(){ return '<div class="panel rs-how">' + icon("plus") + '<p>' + esc(RRG.t("rv.how")) + '</p><a class="rs-link" href="' + TPBack.href("fast-victorious.html") + '">' + esc(RRG.t("rv.howGo")) + R.CHEVRON + '</a></div>'; }
 // v2.650.0: whether learned verses come back at all (review.js, rvSwitch), the same switch as in Settings.
 function backPanel(){ return '<label class="panel rs-back-row switch-row">' + icon("turn") + '<span><b>' + esc(RRG.t("rv.back")) + '</b><small>' + esc(RRG.t("rv.backSub")) + '</small></span><input type="checkbox" data-rv-back' + (R.off() ? '' : ' checked') + ' aria-label="' + esc(RRG.t("rv.back")) + '"></label>'; }
 function planHow(){ return '<p class="note">' + esc(RRG.t("rv.planHow")) + '</p>'; }
@@ -593,7 +593,7 @@ function listPanel(){
 function whereDue(){ var P = window.TPPlaces; return P ? P.due(P.store(), pg.today).length : 0; }
 function whereLine(){
   var n = whereDue();
-  return n ? '<div class="panel rs-where"><h2>' + icon("search") + esc(T("whereH")) + '</h2><p class="rs-lead-sm">' + esc(T("whereDue", { n: n })) + '</p><div class="btn-row"><a class="rs-link" href="where.html">' + esc(T("whereGo")) + R.CHEVRON + '</a></div></div>' : "";
+  return n ? '<div class="panel rs-where"><h2>' + icon("search") + esc(T("whereH")) + '</h2><p class="rs-lead-sm">' + esc(T("whereDue", { n: n })) + '</p><div class="btn-row"><a class="rs-link" href="' + TPBack.href("where.html") + '">' + esc(T("whereGo")) + R.CHEVRON + '</a></div></div>' : "";
 }
 
 // ── True Grit! (v2.626.0) ── the achievement of this page and how far along it is: green is sure, pale was passed once and wants another day
@@ -744,6 +744,7 @@ function renderPage(){
   pg.painted = true;
   pg.stampSig = JSON.stringify(stampVerses());
   wire();
+  TPBack.show(main);   // back from a game: the verses it was about (way-back.js)
 }
 var BACK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Another part of the page: from its top, and the keyboard and a screen reader follow.
@@ -1485,6 +1486,7 @@ function boot(){
   });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
+  window.addEventListener("pageshow", function(e){ if (e.persisted && !pg.ed && !pg.ts) load(); });   // kept by the browser as it was: what was played since is read again
   window.addEventListener("hashchange", function(){
     if (!/^#(test|new|edit)$/.test(window.location.hash) && !pg.ed && !pg.ts) go();
     if (window.location.hash === "#test" && pg.goal && !pg.ts && G.plan(pg.goal, R.day(Date.now()), G.learned(pg.goal, pg.store)).testOpen) openTest();

@@ -233,6 +233,7 @@ function draw(view, html){
   m.innerHTML = html;
   if (changed){ [].forEach.call(m.children, function(e){ e.classList.add("wh-in"); }); window.scrollTo(0, 0); }      // another view comes in softly
   if (wh.placed) wh.placed();
+  TPBack.paint();
   tunes();
 }
 /* The music of the library (music.js): in a room, in a round and at its end, and from the first page on for whoever came by Play.
@@ -575,7 +576,7 @@ function done(quiet){
   draw("done", '<section class="panel wh-done"><h2 class="wh-head">' + esc(big) + '</h2>' + (back ? '<p class="wh-sub">' + esc(T("tomN", { n: back })) + "</p>" : "") +
     (p ? X.card(p.told) : "") + '<p class="sh-line" data-shells-line role="status" hidden></p><h3 class="wh-lab">' + esc(T("yourList")) + "</h3>" +
     rows(r.keys.map(function(k){ var x = r.res[k]; return { k: k, ok: x.ok, say: x.ok ? T("rowOk") : x.pick ? T("rowPick", { r: x.pick, eul: eul(x.pick) }) : r.pts ? T("rowNo") : T("rowHint"), more: r.pts ? X.T("gain", { n: x.gain }) : "" }; })) +
-    '<div class="btn-row setup-go"><button type="button" class="primary arc-btn arc-start" id="whMore">' + esc(T("more")) + '</button><button type="button" id="whChoose">' + esc(T("choose")) + "</button></div></section>" + mapHTML(first) + aimsHTML());
+    '<div class="btn-row setup-go" data-back-row><button type="button" class="primary arc-btn arc-start" id="whMore">' + esc(T("more")) + '</button><button type="button" id="whChoose">' + esc(T("choose")) + "</button></div></section>" + mapHTML(first) + aimsHTML());
   if (window.TPShells && TPShells.repaint) TPShells.repaint();
   wireMap();
   $("whMore").onclick = function(){ begin(pool(wh.set)); }; $("whChoose").onclick = function(){ sfx("tap"); start("solo"); };

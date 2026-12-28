@@ -151,10 +151,10 @@ window.TPStampWords = {
       }).catch(function(e){ if (/permission/i.test((e && (e.code || e.message)) || "")) done(); else if (RRG.kept) RRG.kept.later("stamp|" + round.key); return null; });
     } catch(e){ return Promise.resolve(null); }
   },
-  // The reviews page hands the missed verses over once, for a solo round.
+  // The reviews page hands the missed verses over once, for a solo round, with the way back to it (way-back.js).
   practise: function(tr, keys){
     try { window.sessionStorage.setItem(PRACTICE_KEY, JSON.stringify({ tr: tr, keys: keys })); } catch(e){}
-    window.location.href = "stamp.html";
+    TPBack.to("stamp.html", keys);
   },
   takePractice: function(){
     try {

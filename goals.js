@@ -355,12 +355,13 @@ TPGoals.newId = function(){ return "g" + Date.now().toString(36) + Math.floor(Ma
 // Hands a passage to Fast & Victorious's pickers (it reads this once on
 // load) and opens the game. A goal with an id is a study plan; without one the
 // verse comes from the Today card (v2.633.0), and the game must not speak of a plan.
+// v2.676.0: with the way back to the page it was pressed on (way-back.js).
 TPGoals.studyIn = function(goal, keys){
   if (!keys || !keys.length) return;
   var a = keys[0].split(":"), b = keys[keys.length - 1].split(":");
   try {
     window.sessionStorage.setItem("tpStudyPassage", JSON.stringify({ ver: goal.tr, chapter: +a[0], from: +a[1], endChapter: +b[0], to: +b[1], plan: !!goal.id }));
   } catch(e){}
-  window.location.href = "fast-victorious.html";
+  TPBack.to("fast-victorious.html", keys);
 };
 })();

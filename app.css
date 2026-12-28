@@ -1106,7 +1106,7 @@ body.in-round .sidebar{ display:none !important; }
   body.in-round .sd-chat-pill .sd-pill-count{ top:-5px; right:-5px; }
 }
 .leave-round-ask{ display:none; }
-body.in-round .leave-round-ask{ display:block; position:fixed; z-index:71; top:62px; right:10px; width:min(340px, calc(100vw - 20px)); padding:16px; box-sizing:border-box;
+body.in-round .leave-round-ask{ display:block; position:fixed; z-index:73; top:62px; right:10px; width:min(340px, calc(100vw - 20px)); padding:16px; box-sizing:border-box;
   background:var(--surface); color:var(--ink); border:1px solid var(--border-strong); border-radius:var(--radius-4); box-shadow:var(--shadow-2); }
 .leave-round-ask p{ margin:0 0 12px; font-weight:600; line-height:1.4; }
 .leave-round-ask .btn-row{ margin:0; }
@@ -2852,3 +2852,15 @@ html.typing body.fv-page{ --edge:#231D15; } html.typing body.stamp-page{ --edge:
 html.typing:not(.kb-open) body.game-page .game-bg::before{ content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(0deg, var(--edge) calc(100lvh - 100svh), transparent calc(100lvh - 100svh + 110px)); }
 /* v2.279.0: today's gift is taken (shells.css) */
 .sh-gift .sh-done{ color:var(--green); }
+
+/* ── The way back to the page somebody came from (v2.676.0, way-back.js) ──
+   One pill wherever a page has one: a part of Your verses, the set-up of a game somebody was sent to. */
+.rs-back, .tp-back{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:0 0 10px; padding:0 16px 0 12px; border-radius:999px; background:var(--pill-bg, var(--panel)); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; text-decoration:none; } .rs-back:hover, .tp-back:hover{ color:var(--accent); }
+.tp-back[hidden], .tp-back-go[hidden]{ display:none; }
+.tp-back-go{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.after-row .tp-back-go{ padding-inline:12px; } .tp-back-go svg{ flex:none; }
+.after-row .leave-wrap .tp-back-go{ display:none; }   /* on a phone "Leave this game?" opens right under the same button */
+@media (max-width:359px){ body.game-page #stageMain .after-row .tp-back-go{ font-size:1.05rem; letter-spacing:0; } }
+/* what it was about, when one is back: a soft ring, once */
+.tp-seen{ animation:tpSeen 2.6s ease-out 1; border-radius:12px; }
+@keyframes tpSeen{ 0%, 55%{ box-shadow:0 0 0 3px var(--accent); } 100%{ box-shadow:0 0 0 3px transparent; } }

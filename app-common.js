@@ -728,6 +728,7 @@ function rrgGoalRelearn(goals, verseKeys, translation){
   return changed;
 }
 function guestVerseAdd(verseKeys, pct, opts){
+  if (typeof TPBack !== "undefined") TPBack.did(verseKeys);
   // verseKeys are "chapter:verse" strings (v2.2.0: a passage can span
   // chapters, so callers pass the full key of every verse, not one
   // chapter + verse numbers).
@@ -3550,6 +3551,14 @@ const RRG_STRINGS = {
   "common.close":    { en: "Close", ko: "닫기" },
   "common.cancel":   { en: "Cancel", ko: "취소" },
   "common.back":       { en: "← Back", ko: "← 뒤로" },
+  // v2.676.0: the way back to the page somebody came from (way-back.js): the page's name, and a button that says it
+  "back.home":     { en: "Home", ko: "홈" },                 "back.to.home":     { en: "Back to Home", ko: "홈으로 돌아가기" },
+  "back.now":      { en: "Your verses", ko: "내 구절" },       "back.to.now":      { en: "Back to Your verses", ko: "내 구절로 돌아가기" },
+  "back.plan":     { en: "Study plan", ko: "공부 계획" },       "back.to.plan":     { en: "Back to Study plan", ko: "공부 계획으로 돌아가기" },
+  "back.verses":   { en: "Verse list", ko: "구절 목록" },       "back.to.verses":   { en: "Back to Verse list", ko: "구절 목록으로 돌아가기" },
+  "back.calendar": { en: "Calendar", ko: "달력" },             "back.to.calendar": { en: "Back to Calendar", ko: "달력으로 돌아가기" },
+  "back.past":     { en: "Past reviews", ko: "지난 복습" },     "back.to.past":     { en: "Back to Past reviews", ko: "지난 복습으로 돌아가기" },
+  "back.grit":     { en: "True Grit!", ko: "진짜 끈기!" },      "back.to.grit":     { en: "Back to True Grit!", ko: "진짜 끈기!로 돌아가기" },
   "common.yourName": { en: "Your name", ko: "내 이름" },
   "common.noDesc":   { en: "No description yet", ko: "아직 소개가 없어요" },
   "common.copyThis": { en: "Copy this:", ko: "복사하세요:" },
@@ -6698,6 +6707,7 @@ RRG.askLeaveRound = function(onLeave){
   box.id = "leaveRoundAsk"; box.className = "leave-round-ask"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-labelledby", "leaveRoundQ");
   box.innerHTML = '<p id="leaveRoundQ" data-i18n="sd.leaveRoundAsk">' + escapeHTML(rrgT("sd.leaveRoundAsk")) + '</p><div class="btn-row"><button type="button" class="primary" data-lr="no" data-i18n="sd.leaveRoundNo">' +
     escapeHTML(rrgT("sd.leaveRoundNo")) + '</button><button type="button" class="danger" data-lr="yes" data-i18n="sd.leaveRoundYes">' + escapeHTML(rrgT("sd.leaveRoundYes")) + "</button></div>";
+  if (window.TPBack) TPBack.ask(box);
   const back = document.activeElement;
   const close = function(){ if (window.TPSoft) TPSoft.gone(box); box.remove(); document.removeEventListener("keydown", onKey, true); };
   const onKey = function(e){ if (e.key === "Escape"){ e.stopPropagation(); close(); } };
@@ -7714,6 +7724,7 @@ RRG.kept = (function(){
 })();
 RRG.kept.kind("game", function(uid, d, ref){ return rrgSaveGame(uid, d.grade, d.mode, d.info, d.at, ref); });
 RRG.recordGame = function(grade, modePlayed, passageInfo){
+  if (typeof TPBack !== "undefined") TPBack.did(passageInfo.verseKeys);
   // Never rejects: a failed stats write must not disturb results or the
   // leaderboard, so callers can simply fire and forget.
   if (!RRG.user || !RRG.available) return Promise.resolve(false);
@@ -9666,14 +9677,15 @@ function rrgGameCardEl(){
       if (def.music)
         window.sessionStorage.setItem("rrgMusicPlayNow", "1");
     } catch(e){}
-    window.location.href = def.url;
+    // v2.676.0: opened from a link that keeps the way back (way-back.js), the game gets it, too
+    if (el._back && window.TPBack) TPBack.to(def.url); else window.location.href = def.url;
   });
   return el;
 }
-RRG.openGameCard = function(key){
+RRG.openGameCard = function(key, back){
   const def = GAME_CARDS[key];
   if (!def) return false;
-  const el = rrgGameCardEl();
+  const el = rrgGameCardEl(); el._back = !!back;
   if (window.TPAhead && def.url) TPAhead.game(key, true);   // v2.316.0: its files start coming while the card is read
   if (window.TPInside && def.url) setTimeout(function(){ if (!el.hidden && el._gameKey === key) TPInside.ahead(def.url); }, 450);   // and the page itself stands ready for Play (one-app.js), once the card has opened
   el._gameKey = key;
@@ -9722,7 +9734,7 @@ function rrgGameKeyForLink(a){
   const marked = a.getAttribute("data-game");
   if (marked && GAME_CARDS[marked]) return marked;
   if (a.tagName !== "A") return null;
-  const href = a.getAttribute("href") || "";
+  const href = (a.getAttribute("href") || "").replace(/\?back=[a-z]+$/, "");
   if (href === "where.html") return "where";
   if (href === "origin.html") return "origin";
   if (href === "fast-victorious.html") return "showdown";
@@ -9784,7 +9796,7 @@ function rrgWireGameCards(){
     const key = rrgGameKeyForLink(a);
     if (!key) return;
     ev.preventDefault();
-    RRG.openGameCard(key);
+    RRG.openGameCard(key, /\?back=[a-z]+$/.test(a.getAttribute("href") || ""));
   });
   // A data-game tile that is not a link
   // still answers the keyboard like a button.

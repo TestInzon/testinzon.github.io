@@ -32,7 +32,7 @@ check("the plan says it where one is made, where it stands and where there is no
 // ── 3. The page ──
 const P = {}; vm.createContext(P); vm.runInContext("var how = 0; " + (/var HOW_SHORT = \d+;/.exec(page) || [""])[0], P);
 check("on the page itself while the list is short, under the verse list always", P.HOW_SHORT >= 5 && P.HOW_SHORT <= 20 && /total < HOW_SHORT \? howPanel\(\) : ''/.test(body("review-page.js", "mainView")) && /\) \+ howPanel\(\);/.test(body("review-page.js", "partView")));
-check("it leads to where one does it", /href="fast-victorious\.html"/.test(body("review-page.js", "howPanel")));
+check("it leads to where one does it", /TPBack\.href\("fast-victorious\.html"\)/.test(body("review-page.js", "howPanel")));
 
 // ── 4. The result, as it is played: a guest's rounds and an account's ──
 function world(user){
