@@ -5,10 +5,10 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.745.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.745.0';
-import { shadows } from './world-shadow.js?v=2.745.0';
-import { worldWater } from './world-water.js?v=2.745.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.746.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.746.0';
+import { shadows } from './world-shadow.js?v=2.746.0';
+import { worldWater } from './world-water.js?v=2.746.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -39,9 +39,11 @@ export function walkmap(w) {
   /* how the ground leans: [rise a metre to the east, rise a metre to the south] */
   const slope = (x, z) => { const d = .6, h = height(x, z), g = (a, b) => free(x + a, z + b) ? (height(x + a, z + b) - h) / d : null, e = [g(d, 0), g(-d, 0), g(0, d), g(0, -d)], m = (p, q) => p === null ? q === null ? 0 : -q : q === null ? p : (p - q) / 2; return [m(e[0], e[1]), m(e[2], e[3])]; };
   const clear = (x, z, r) => { if (!free(x, z)) return false; for (let i = 0; i < 8; i++) if (!free(x + Math.cos(i * TAU / 8) * r, z + Math.sin(i * TAU / 8) * r)) return false; return true; };
+  /* somebody stands here for good: nobody walks through them, as through a bench */
+  const block = (x, z, r) => { for (let j = 0; j < w.nz; j++) for (let i = 0; i < w.nx; i++) if (Math.hypot(w.x + (i + .5) * w.c - x, w.z + (j + .5) * w.c - z) < r) B[j * w.nx + i] = 255; };
   /* what is built later on (two.js): f(x, z, height or null) answers null: nobody walks there, a number: that high, undefined: as it was */
   const build = (x0, z0, x1, z1, f, what) => { for (let j = Math.max(0, Math.floor((z0 - w.z) / w.c)); j <= Math.min(w.nz - 1, Math.floor((z1 - w.z) / w.c)); j++) for (let i = Math.max(0, Math.floor((x0 - w.x) / w.c)); i <= Math.min(w.nx - 1, Math.floor((x1 - w.x) / w.c)); i++) { const at = j * w.nx + i, b = B[at], h = f(w.x + (i + .5) * w.c, w.z + (j + .5) * w.c, b === 255 ? null : w.lo + b * k); if (h === undefined) continue; B[at] = h === null ? 255 : clamp(Math.round((h - w.lo) / k), 0, 254); K[at] = KIND.indexOf(h === null ? 'stone' /* no boat goes through it either */ : what || 'grass'); } };
-  return { free, height, slide, way, kind, slope, clear, build, w };
+  return { free, height, slide, way, kind, slope, clear, block, build, w };
 }
 /* o.light: a phone's or a weak chip's version from the start. o.late: a function that says how many of the later files may come (0, 1, 2) */
 /* how fast the water runs, and where to: the village's river goes round the park from west to east */

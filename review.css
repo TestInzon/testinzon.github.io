@@ -350,5 +350,6 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .td-card:has(> .td-off) > h2{ grid-area:1 / 1; padding-right:44px; }
 @container (min-width:680px){ .grand .td-card .td-off{ margin:0 -11px 0 0; } .td-card:has(> .td-off) .td-more{ margin-right:40px; } .td-card:has(> .td-off) > .td-rh{ padding-right:170px; } .td-card:has(> .td-off):not(:has(> .td-more)) > .td-rh{ padding-right:52px; } }
 .rs-back-row{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:12px; margin:0; } .rs-back-row b{ display:block; font-weight:600; color:var(--ink); } .rs-back-row small{ display:block; margin-top:2px; font-size:.92rem; line-height:1.45; color:var(--ink-mid); text-wrap:pretty; word-break:keep-all; }
+.rs-goal .rs-world-row{ margin:var(--space-3) 0 0; padding:12px 14px; border:1px solid var(--border); border-radius:16px; } 
 .rs-grid > .rs-back-row{ grid-column:1 / -1; }
 .has-undo-foot{ padding-bottom:84px !important; }

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.746.0] — 2026-12-29 AEDT — The village asks the verses of your study plan, and a quokka asks which ones you'd like
+
+- **Asked by:** the owner, Dec 28, on a call: "if a person has a study plan for one chapter or more, automatically change the verse challenges to those verses"; "Still implement a switch in the study plan"; "put a noticeable NPC in the village square ... that NPC will tell you if you want the world to ask you revelation verses based on a specific set of chapters or verses, or based on your current study plan. Or go off of all of Revelation 1 to 22."
+- **By itself:** a study plan that holds a whole chapter turns the verses in the village (fishing and the old mill now; the tree and the quests as they come) to that plan's. A shorter one leaves them as they were. When the plan is done, past its date or deleted, it is all of Revelation again.
+- **On the verse:** a line says where it comes from, and one tap goes to all of Revelation, and back. Each keeps its own waiting verse, so changing back and forth deals no shorter one. Once a word is in, the verse stays and the next one follows.
+- **In the study plan:** a switch, the same setting.
+- **In the square:** a quokka in a blue cape with a big open book, beside where the village tree will stand. A golden mark and "Talk to me!" stay over its head until one has spoken to it, then they are gone on every device. It asks: my study plan, chapters or verses I choose, or all of Revelation. It is on the map, too. Nobody has to speak to it.
+- **Which verse of the plan:** what is due for review and today's new ones first, then what is still to learn; what is known now and then; never one of the last eight. In the plan's own Bible version.
+- **What counts:** tapping words in is no verse learned. After a right answer one can type the verse whole from memory; then it goes into Your verses and the plan, by the rule of Fast & Victorious. A bar says how far along the plan is and until when.
+- **For the code:** verse-source.js (the setting, tests/check-v2-verse-source.js), guide.js, guide3d.js, tests/verse-source.mjs. Kept as prefs/worldVerses and prefs/worldGuideMet.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet.
+
 ## 🧪 [2.745.0] — 2026-12-29 AEDT — The mill's water uses a sound that is light enough
 
 - **The water at the mill** shoots in with the splash that is already there for a big fish, in place of a file twice as heavy as a phone should fetch.

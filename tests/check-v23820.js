@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(root, f), "utf8"), bare = s => s.rep
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const src = read("characters3d.js"), fur = bare(read("characters3d-fur.js"));
 check("the light models go without, and a caller can leave it off", /this\.coat = o\.detail !== 'light' && o\.fur !== false && HAIR\[this\.id\] \?/.test(src));
-check("only the five with fur: feathers and bare skin have none", (fur.match(/HAIR = \{([^}]*)\}/)[1].match(/\w+(?=:)/g) || []).sort().join() === "koda,paddy,roo,wally,wommy");
+check("only the five with fur and the quokkas of the world (merchants3d.js): feathers and bare skin have none", (fur.match(/HAIR = \{([^}]*)\}/)[1].match(/\w+(?=:)/g) || []).sort().join() === "koda,paddy,quokka,roo,wally,wommy");
 check("it knows no role, no room, no page, no chance", !/\bimp[A-Z_]/.test(fur) && !/impost|\brole|secret|\bspy|firebase|localStorage|\broom\b|\bwindow\b|document\.|Math\.random|Date\.now/i.test(fur));
 check("whatever is put on, taken off or sewn on flattens it anew", ["  wear(obj", "  stepAside(", "  garment("].every(k => /this\.coat/.test(src.slice(src.indexOf(k), src.indexOf(k) + 1500))) && /this\.coat && this\.coat\.stale/.test(src));
 check("no hair over the eyes and the mouth", /uEye\.xy\) \/ uEye\.zw/.test(fur) && /keep < \.12\) discard/.test(fur));

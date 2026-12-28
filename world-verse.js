@@ -24,6 +24,9 @@
      TPWorld.recite({ keys, hide, last, title, tries, side, right, done })   any verse for anything else in the world (verse-quest.js is what the world calls)
           keys ["5:9"] one after the other · hide: so many of a hundred words, 100 = typed · last: { "5:9": [3, 7] } hidden the last time · title(state) "ask", "miss", "done"
           tries: false: one go, then the window shows the verse and closes, go() what stands on its button · side: it stands beside the picture where there is room · face: a picture
+          tr: the version to ask, else as at a merchant's · from { html(begun), tap(begun, last), ver(v) }: a line under the reference and what one tap on it does: another verse
+          { keys, last, tr }, or null when this one stays; ver(v): another version was picked, kept there and not for the merchants
+          typed() → html, once "data-wv=whole" in right()'s html was pressed and the same verse typed whole: that, and only that, is a verse learned
           right(tr) → html of what it brings, or a promise of it · done(ok, last) once the window has closed, ok null when it was closed before an answer
      TPWorld.meet(place) when somebody reaches a merchant, TPWorld.met() the places met in the road's order, TPWorld.last() the last one
    Everything that decides is in the core, without a page: tests/check-v2-world-verse.js. In a browser: tests/world-verse.mjs. */
@@ -208,7 +211,7 @@ function recite(o){
   if (!R() || !o || !(o.keys || []).length) return Promise.resolve(false);
   build(); back = document.activeElement; X = { o: o, free: true, i: 0, last: Object.assign({}, o.last), keys: o.keys.slice(), way: o.hide, p: o.name || o.keys[0], tr: "", text: null };
   el.hidden = false; openAt = Date.now(); document.documentElement.classList.add("wv-open"); el.classList.toggle("is-side", !!o.side); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open");
-  var me = X; return learnedIn().then(function(){ if (X !== me) return false; me.tr = version(); return fetchText(); });
+  var me = X; return learnedIn().then(function(){ if (X !== me) return false; me.tr = o.tr || version(); return fetchText(); });
 }
 function fetchText(){
   var me = X, tr = me.tr;
@@ -222,7 +225,7 @@ function close(){
 }
 function headHTML(){
   var o = X.o, face = o.face ? '<img class="wv-face" src="' + esc(o.face) + '" alt="">' : "";
-  return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.free ? o.title(X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
+  return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.free ? o.title(X.whole && X.state === "ask" ? "whole" : X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
 }
 function key(){ return X.keys[X.i]; }
 function ref(){ return RRG.refText("Revelation " + key()); }
@@ -234,7 +237,7 @@ function deal(){
 }
 function draw(){
   var many = X.keys.length > 1, ask = X.way < 100;
-  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' +
+  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' + (X.free && o_from() ? '<div class="wv-from">' + o_from() + "</div>" : "") +
     (many ? '<div class="wv-dots" role="img" aria-label="' + esc(t("of", { i: X.i + 1, n: X.keys.length })) + '">' + X.keys.map(function(k, i){ return '<i class="' + (i < X.i ? "is-done" : i === X.i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
     (ask ? '<div class="wv-verse" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
       : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p><button type="submit" class="primary wv-go">' + esc(t("check")) + "</button></form>");
@@ -243,6 +246,16 @@ function draw(){
   var box = $("#wvBox"); if (box) R().typed(box);
   $(".wv-in").scrollTop = 0;
 }
+/* where the verse comes from, and the other one a tap away (verse-quest.js) */
+function begun(){ return X.way < 100 && (X.wi > 0 || X.slips > 0); }
+function o_from(then){ return X.o.from && !X.whole ? X.o.from.html(then) : ""; }
+function other(){
+  var on = begun(), d = X.o.from.tap(on, X.last), e = $(".wv-from"); sound("tap"); if (!d){ if (e) e.innerHTML = o_from(true); }
+  else { X.keys = d.keys; X.p = d.keys[0]; X.last = Object.assign({}, d.last); X.i = 0; X.state = "wait"; X.tr = d.tr || version(); X.text = null; fetchText().then(put); return; } put();
+  function put(){ var b = $(".wv-from button"); if (b) try { b.focus({ preventScroll: true }); } catch(x){} }
+}
+/* the same verse once more, all of it from memory: for whoever wants it to count (right() gave its button) */
+function whole(){ X.whole = true; X.way = 100; X.typed = null; X.state = "ask"; sound("tap"); deal(); }
 function versionRow(){
   var e = $(".wv-ver"), P = R(); if (!e) return;
   e.innerHTML = X.picking ? '<span class="wv-pick" role="group" aria-label="' + esc(t("verPick")) + '">' + P.VERSIONS.map(function(v){ return '<button type="button" data-wv="ver" data-v="' + v + '" aria-pressed="' + (v === X.tr) + '">' + esc(short(v)) + "</button>"; }).join("") + "</span>"
@@ -266,13 +279,15 @@ function press(a, b){
   if (a === "ver") return pickVersion(b.getAttribute("data-v"));
   if (a === "word") return tapped(b);
   if (a === "again") return deal();
+  if (a === "from") return X.state === "ask" ? other() : null;
+  if (a === "whole") return whole();
   if (a === "good") return close();
 }
 /* Another version: the same verse, its words hidden anew, so the other text can't be read off. It stays picked for every merchant and
    changes nothing outside the world. */
 function pickVersion(v){
   X.picking = false; if (v === X.tr || R().VERSIONS.indexOf(v) < 0){ versionRow(); var n = $(".wv-now"); if (n) n.focus(); return; }
-  X.tr = v; sound("tap"); TPShells.wear(function(h){ world(h).tr = v; }); fetchText().then(function(){ var n = $(".wv-now"); if (n) try { n.focus({ preventScroll: true }); } catch(e){} });
+  X.tr = v; sound("tap"); if (!(X.free && X.o.from && X.o.from.ver(v))) TPShells.wear(function(h){ world(h).tr = v; }); fetchText().then(function(){ var n = $(".wv-now"); if (n) try { n.focus({ preventScroll: true }); } catch(e){} });
 }
 function tapped(b){
   if (!X || X.state !== "ask" || b.classList.contains("is-spent")) return;
@@ -297,15 +312,15 @@ function checkTyped(){
 function miss(){
   X.state = "miss"; sound("flick");
   var words = X.way < 100 ? X.tokens.map(function(w, i){ var g = X.mask.indexOf(i) >= 0; return '<span class="wv-w' + (X.missed.indexOf(i) >= 0 ? " is-lost" : g ? " is-in" : "") + '">' + esc(w.raw) + "</span>"; }).join(" ") : R().marksHTML(X.grade.target, X.grade.grade);
-  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + "</span></div><h3>" + esc(t("missT")) + '</h3><div class="wv-verse is-read" tabindex="0">' + words + '</div><p class="wv-say" role="status">' + esc(X.free && X.o.after ? X.o.after() : t(X.way < 100 ? "missTap" : "missType")) +
-    '</p>' + (X.free && X.o.tries === false ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
+  $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + "</span></div><h3>" + esc(t("missT")) + '</h3><div class="wv-verse is-read" tabindex="0">' + words + '</div><p class="wv-say" role="status">' + esc(X.free && X.o.after && !X.whole ? X.o.after() : t(X.way < 100 ? "missTap" : "missType")) +
+    '</p>' + (X.free && X.o.tries === false && !X.whole ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
   var g = $('[data-wv="again"], [data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 function right(tr){
   X.state = "right"; if (X.way >= 100) (X.typed = X.typed || {})[key()] = tr || X.tr;
   if (X.i < X.keys.length - 1){ var me = X; sound("correct"); setTimeout(function(){ if (X === me){ X.i++; deal(); } }, calm() ? 250 : 650); return; }
   if (X.free){ var it = X; it.given = true; if (it.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(it.typed), it.typed[it.keys[0]]);
-    Promise.all([Promise.resolve().then(function(){ return it.o.right ? it.o.right(it.tr) : ""; }).catch(function(){ return ""; }), new Promise(function(ok){ setTimeout(ok, calm() ? 0 : 350); })]).then(function(r){ if (X === it) sealed(r[0] || ""); }); return; }
+    Promise.all([Promise.resolve().then(function(){ return it.whole ? it.o.typed ? it.o.typed(it.typed[it.keys[0]]) : "" : it.o.right ? it.o.right(it.tr) : ""; }).catch(function(){ return ""; }), new Promise(function(ok){ setTimeout(ok, calm() ? 0 : 350); })]).then(function(r){ if (X === it) sealed(r[0] || ""); }); return; }
   var o = X.o, e = { place: o.place, p: X.p }; X.given = true; due(without(e.place).concat(e));
   handing = true; hand(e).then(function(r){ handing = false; if (r) due(without(e.place)); else if (X && X.o === o) say(t("waits")); }, function(){ handing = false; });
   if (X.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(X.typed), X.typed[X.keys[0]]);

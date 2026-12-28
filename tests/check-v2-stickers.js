@@ -37,7 +37,7 @@ L = C.hear(told, "koala", "benuid", {}); check("and heard whole; only their own 
 check("in another character's garage it finds its own places", C.hear(told, "turtle", "x", {}).every(e => e.at === ""));
 check("what I left just now is there for me at once, and not twice", C.hear(told, "koala", "me", { q: { k: "koala-play", t: now } }).length === 3 && C.hear(told, "koala", "benuid", { k9: { k: "v-21-4", t: now - H } }).length === 2);
 check("nonsense in an account shows nothing", [null, "", "koala", "koala|", "|||", "koala|a,b,nope,5,", "koala|a,b,koala-hello,x,", 7].every(x => C.hear(x, "koala", "me", {}).length === 0) && C.hear("koala|a,b,koala-hello,5,javascript:1", "koala", "me", {})[0].at === "");
-check("the counts friends see never wipe the wall", !/trackers"\)\.set\(/.test(app + or) && (app.match(/\/trackers"\)\.update\(trackersFromStats/g) || []).length === 3 && /t\.wall = value\.wall/.test(app));
+check("the counts friends see never wipe the wall", !/trackers"\)\.set\(/.test(app + or) && (app.match(/\/trackers"\)\.update\(trackersFromStats/g) || []).length === 4 && /t\.wall = value\.wall/.test(app));
 // 5. The verses, word for word from the site's own Bibles
 global.window = global; ["niv1984", "niv2011", "korean"].forEach(v => { eval(read("translations-" + v + ".js")); const P = window.__TRANS_PARTS[v]; C.VERSES.forEach(r => { const [c, n] = r.split(":").map(Number), ch = P.find(x => x.chapter === c), q = ch && ch.verses.find(e => parseInt(e[0], 10) === n); check(r + " is in " + v + " and fits its card", q && q[1].length > 20 && q[1].length < 270, q && q[1].length); }); }); delete global.window;
 check("twenty-four of them, each once", C.VERSES.length === 24 && new Set(C.VERSES).size === 24);

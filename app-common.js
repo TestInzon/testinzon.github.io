@@ -3636,9 +3636,9 @@ const RRG_STRINGS = {
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
   "ach.groupGoal":   { en: "Your verses", ko: "내 구절" },
   // v2.644.0: how a verse gets into Your verses. The rule is reviewJoins (above); tests/check-v2-how-added.js holds the two together.
-  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요." },
+  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here. In the village, a verse counts too once you type all of it from memory.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요. 마을에서도 말씀을 모두 기억해서 쓰면 더해져요." },
   "rv.howGo":        { en: "Open Fast & Victorious", ko: "빠른 승리 열기" },
-  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요." },
+  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right, or in the village.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요. 마을에서 써도 돼요." },
   "rv.back":         { en: "Bring verses back for review", ko: "외운 구절 복습하기" },
   "rv.backSub":      { en: "Verses you've learned come back just before you'd forget them. Off, you only see your study plan.", ko: "외운 구절이 잊을 때쯤 다시 나와요. 끄면 공부 계획만 보여요." },
   "rv.backOff":      { en: "Turn off reviews", ko: "복습 끄기" },
@@ -7757,6 +7757,33 @@ RRG.kept = (function(){
   };
 })();
 RRG.kept.kind("game", function(uid, d, ref){ return rrgSaveGame(uid, d.grade, d.mode, d.info, d.at, ref); });
+// Verses typed from memory, every word, at a merchant of the world (world-verse.js): the same rule as a round (reviewJoins), but no game was
+// played, so nothing goes into the record of games. Kept on the device until the account has them, like a round.
+RRG.kept.kind("verses", function(uid, d, ref){ return rrgSaveVerses(uid, d.keys, d.tr, d.at, ref); });
+RRG.versesLearned = function(verseKeys, translation){
+  if (!verseKeys || !verseKeys.length) return Promise.resolve(false);
+  if (!RRG.user){ guestVerseAdd(verseKeys, 100, { allHidden: true, translation: translation }); return Promise.resolve(true); }
+  if (typeof TPBack !== "undefined") TPBack.did(verseKeys);
+  const uid = RRG.user.uid, at = Date.now(), ref = "verses|" + at;
+  RRG.kept.keep(uid, "verses", ref, { keys: verseKeys, tr: translation, at: at });
+  return RRG.available ? rrgSaveVerses(uid, verseKeys, translation, at, ref) : Promise.resolve(false);
+};
+function rrgSaveVerses(uid, verseKeys, translation, at, keptAs){
+  try {
+    let added = 0;
+    return RRG._db.ref("users/" + uid + "/stats").transaction(function(current){
+      const stats = current || { gamesPlayed: 0, wins: 0, bestPct: 0, totalPctSum: 0, totalWordsCorrect: 0, totalWords: 0, lastPlayed: 0, history: [] };
+      stats.versesMemorised = stats.versesMemorised || {}; verseKeys.forEach(function(k){ stats.versesMemorised[k] = true; });
+      rrgGoalRelearn(stats.goals, verseKeys, translation); added = reviewJoin(stats.review = stats.review || {}, verseKeys, translation, at); return stats;
+    }).then(function(result){
+      RRG.kept.done(uid, keptAs); if (!result || !result.committed) return false; reviewTell(added, at);
+      try { RRG._db.ref("users/" + uid + "/trackers").update(trackersFromStats(result.snapshot.val() || {})).catch(function(){}); } catch(e){}
+      try { heartAfterRecital(uid, verseKeys); } catch(e){}
+      try { if (window.TPShells) TPShells.verses(verseKeys); } catch(e){}
+      return true;
+    }).catch(function(e){ if (/permission/i.test((e && (e.code || e.message)) || "")) RRG.kept.done(uid, keptAs); else RRG.kept.later(keptAs); return false; });
+  } catch(e){ return Promise.resolve(false); }
+}
 RRG.recordGame = function(grade, modePlayed, passageInfo){
   if (typeof TPBack !== "undefined") TPBack.did(passageInfo.verseKeys);
   // Never rejects: a failed stats write must not disturb results or the

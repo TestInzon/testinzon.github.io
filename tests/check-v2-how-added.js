@@ -17,9 +17,13 @@ const joins = new Function(fn("reviewJoins") + "return reviewJoins;")();
 check("the rule is what the words say: every word right and every word hidden", joins(100, true) && joins(100, undefined) && ![0, 50, 99, 99.9].some(p => joins(p, true)) && !joins(100, false));
 const SAYS = { game: ["Fast & Victorious", "빠른 승리"], from: ["from memory", "기억해서"], right: ["every word right", "한 단어도 틀리지 않"] };
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f)), who = re => files.filter(f => re.test(read(f).replace(/^\s*(\/\/|\*).*$/gm, "").replace(/\s\/\/ .*$/gm, "")));
-check("only app-common.js puts a verse in, at two places: a guest's round and an account's", who(/\breviewJoin\(/).join() === "app-common.js" && (app.replace(/\/\/.*$/gm, "").match(/\breviewJoin\(/g) || []).length === 3, who(/\breviewJoin\(/));
-check("only Fast & Victorious hands in such rounds: another game that does must be named in the words", who(/\bguestVerseAdd\(|RRG\.recordGame\(/).join() === "app-common.js,fast-victorious.html" && (app.match(/\bguestVerseAdd\(/g) || []).length === 1 && /RRG\.recordGame = function/.test(app), who(/\bguestVerseAdd\(|RRG\.recordGame\(/));
+check("only app-common.js puts a verse in, at three places: a guest's round, an account's, and what an account typed at a merchant's", who(/\breviewJoin\(/).join() === "app-common.js" && (app.replace(/\/\/.*$/gm, "").match(/\breviewJoin\(/g) || []).length === 4, who(/\breviewJoin\(/));
+check("only Fast & Victorious hands in such rounds: another game that does must be named in the words", who(/\bguestVerseAdd\(|RRG\.recordGame\(/).join() === "app-common.js,fast-victorious.html" && (app.match(/\bguestVerseAdd\(/g) || []).length === 2 && /RRG\.recordGame = function/.test(app), who(/\bguestVerseAdd\(|RRG\.recordGame\(/));
 check("both places ask the rule", /!reviewJoins\(pct, opts\.allHidden\)\) return;/.test(fn("guestVerseAdd")) && /if \(verseKeys\.length && reviewJoins\(grade\.pct, passageInfo\.allHidden\)\)\{[\s\S]{0,500}added = reviewJoin\(/.test(fn("rrgSaveGame")));
+// The merchants of the world (world-verse.js): only verses typed whole, from memory, reach RRG.versesLearned. Once a page of the game loads them, the words must name them too
+check("a merchant hands in only what was typed whole", who(/RRG\.versesLearned\(/).join() === "world-verse.js" && /if \(X\.way >= 100\) \(X\.typed = X\.typed \|\| \{\}\)\[key\(\)\]/.test(read("world-verse.js")));
+// The village (verse-quest.js): the same way, for a verse one was asked there. Said in a sentence of its own, in both languages
+const THERE = ["In the village", "마을에서"]; [str("rv.how"), str("rv.planHow")].forEach(w => check("the village is named, too", /in the village/i.test(w.en) && w.ko.includes(THERE[1]), w));
 check("a chosen passage always hides every word, a random draw only at 100%", /return effectivePassageSource\(\) !== "random" \|\| effectiveHidePct\(\) >= 100;/.test(fv));
 
 // ── 2. The words ──

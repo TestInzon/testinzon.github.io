@@ -54,7 +54,8 @@ export const EXPRESSIONS = {
 const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; // null: hanging just as the sheet draws it
 /* arms at rest are easy, never at attention: a little away from the body and a little forward, the fingers loose (Koda and Lumi hang so as drawn) */
 const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 },
-  wally: { a: [.34, -.90, .10], f: [-.16, -.62, .77], curl: .35 } }; // a wallaby carries its short arms in front of the chest, the paws hanging
+  wally: { a: [.34, -.90, .10], f: [-.16, -.62, .77], curl: .35 },
+  quokka: { a: [.30, -.66, .72], f: [-.44, .14, .95], curl: .45 } }; // a wallaby carries its short arms in front of the chest, the paws hanging
 const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},
@@ -655,6 +656,8 @@ class Character {
 }
 /* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool,
         look: what the player wears ({ col: 'c-koala-sky', eye: 'hazel' }, shells.js); one that isn't this character's is left out } */
+/* somebody of the world who is no player's character, built on the same bones: 'merchants/quokka' (merchants3d.js). tint: another shade of the whole coat */
+export async function loadFolk(file, o = {}) { const e = fetchModel(file, o.detail === 'light'); e.users++; try { const c = new Character(e, await e.ready, { ...o, bare: true }); if (o.tint) for (const m of [c.material, c.coat && c.coat.material]) if (m) m.color.setRGB(...o.tint); return c; } catch (x) { e.users--; throw x; } }
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
   const light = o.detail === 'light', e = fetchModel(id, light), skin = skinOf(id, o.look), s = skin ? fetchSkin(id, skin, light) : null; e.users++; if (s) { s.skin = skin; s.users++; }

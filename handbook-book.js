@@ -198,7 +198,7 @@ var PARTS = [
     lead: ["A verse you know by heart comes back, just before you'd forget it.", "외운 구절이 잊을 때쯤 다시 나와요."],
     blocks: [
       { h: ["Keep what you learned", "외운 구절 지키기"], steps: [
-        [["Learn a verse", "구절을 외우세요"], ["Type a round from memory in Fast & Victorious, every word hidden. With every word right, its verses are added to Your verses.", "빠른 승리에서 모든 단어를 가린 채 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 ‘내 구절’에 더해져요."]],
+        [["Learn a verse", "구절을 외우세요"], ["Type a round from memory in Fast & Victorious, every word hidden. With every word right, its verses are added to Your verses. In the village, a verse counts too once you type all of it from memory.", "빠른 승리에서 모든 단어를 가린 채 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 ‘내 구절’에 더해져요. 마을에서도 말씀을 모두 기억해서 쓰면 더해져요."]],
         [["It comes back", "다시 나와요"], ["Type it from memory on the day it's due, about {rv.sit} verses a day. The rest can wait. Small spelling slips and spaces don't matter, and each of the Bible versions here counts.", "정해진 날에 기억해서 입력해요. 하루에 {rv.sit}절쯤이면 되고, 나머지는 다음에 해도 돼요. 작은 철자 실수와 띄어쓰기는 괜찮고, 여기 있는 어느 번역본으로 써도 맞아요."]],
         [["If it's nearly right", "거의 맞았다면"], ["A word or two out in a longer verse isn't a miss. It just comes back a little sooner.", "긴 구절에서 한두 단어가 다른 건 틀린 게 아니에요. 조금 더 일찍 다시 나와요."]],
         [["If you miss it", "틀렸다면"], ["No harm done. You try it once more at the end, and it comes back the next day. Trying earns shells even so; “I don't remember” shows you the verse and earns none.", "괜찮아요. 마지막에 한 번 더 해 보고, 다음 날 다시 나와요. 틀려도 써 보면 조가비를 받아요. ‘기억이 안 나요’를 누르면 구절을 보여 주고, 조가비는 없어요."]] ] },

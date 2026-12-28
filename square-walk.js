@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.745.0';
-import { planet } from './planet3d.js?v=2.745.0';
-import { openLand } from './planet-land.js?v=2.745.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.746.0';
+import { planet } from './planet3d.js?v=2.746.0';
+import { openLand } from './planet-land.js?v=2.746.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.745.0';
-import { dab, bare } from './world-shadow.js?v=2.745.0';
-import { company, topOf } from './together3d.js?v=2.745.0';
+import { dazzle } from './water-sun.js?v=2.746.0';
+import { dab, bare } from './world-shadow.js?v=2.746.0';
+import { company, topOf } from './together3d.js?v=2.746.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -61,7 +61,7 @@ export async function village(o) {
   /* onto the ball for the picture, and flat again before the next step */
   /* V.shadow(root, { foot: [wide, long], high, ground(x, z) }): whatever else moves here (a car, a boat, a merchant that isn't one of the company) says so once and has a
      shadow on every device; it goes by itself when the thing leaves the scene. People need nothing, they have theirs */
-  const things = new Map(), shadow = (root, k = {}) => { if (things.has(root)) return; const p = { w: { root }, x: 0, z: 0, ax: 0, az: 0, over: 0, turn: 0, foot: k.foot, high: k.high, ground: k.ground, spot: new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })) }; p.spot.renderOrder = 1; S.add(p.spot); things.set(root, p); if (shade) shade.add(root, k); };
+  const things = new Map(), shadow = (root, k = {}) => { if (things.has(root)) return; const p = { w: { root }, x: 0, z: 0, ax: 0, az: 0, over: 0, turn: 0, tap: k.tap, foot: k.foot, high: k.high, ground: k.ground, spot: new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })) }; p.spot.renderOrder = 1; S.add(p.spot); things.set(root, p); if (shade) shade.add(root, k); };
   /* whoever sits in a boat throws their shadow on the water, not on the bed a metre below, and the boat's spot does for them too */
   const sea = () => sq.map.w.water ?? -6.3, afloat = p => !!p.riding && map.kind(p.x, p.z) === 'water';
   const shadows_ = () => { for (const [r, p] of things) { if (!r.parent) { p.spot.removeFromParent(); if (p.spot.userData.long) { p.spot.userData.long.removeFromParent(); p.spot.userData.long.material.dispose(); } p.spot.material.dispose(); things.delete(r); if (shade) shade.drop(r); continue; } v.setFromMatrixPosition(r.matrixWorld); if (v.lengthSq() < 1) continue; const a = P.back(HERE, v); [p.x, , p.z] = a; p.over = a[1] - (p.ground || map.height)(p.x, p.z); const e = r.matrixWorld.elements; p.turn = Math.atan2(e[8], e[10]); }
@@ -87,7 +87,7 @@ export async function village(o) {
   /* ── a tap ── somebody, a house, a stall, or the ground */
   const ray = new THREE.Raycaster(), mid = new THREE.Vector3(), hits = (x, y, z, r) => { P.show(HERE, x, y, z, mid); const l = mid.sub(ray.ray.origin).dot(ray.ray.direction); return l > 0 && ray.ray.distanceToPoint(P.show(HERE, x, y, z, mid)) < r ? l : 0; };
   function pick(x, y) {
-    ray.setFromCamera(new THREE.Vector2(x, y), cam); let best = null, d = 1e9; for (const p of G.people.values()) if (p && p !== G.me) { const l = hits(p.x + p.ax, p.y + p.tall * .55, p.z + p.az, .62); if (l && l < d) { d = l; best = { id: p.id }; } } if (best) return best;
+    ray.setFromCamera(new THREE.Vector2(x, y), cam); let best = null, d = 1e9; for (const p of G.people.values()) if (p && p !== G.me) { const l = hits(p.x + p.ax, p.y + p.tall * .55, p.z + p.az, .62); if (l && l < d) { d = l; best = { id: p.id }; } } for (const p of things.values()) if (p.tap) { const l = hits(p.x, map.height(p.x, p.z) + (p.high || 1.4) * .55, p.z, .75); if (l && l < d) { d = l; best = { thing: p.tap }; } } if (best) return best;
     let g = null, gl_ = 1e9; for (let l = .5; l < 150; l += l < 20 ? .2 : .6) { mid.copy(ray.ray.origin).addScaledVector(ray.ray.direction, l); const [a, b, c] = P.back(HERE, mid), k = map.free(a, c), top = k ? map.height(a, c) : -99; if (k && b <= top + .05) { g = [a, c]; gl_ = l; break; } if (!k && tall(a, c) > b) { gl_ = l; g = [a, c]; break; } if (b < -9) break; }
     for (const s of doors) { const l = hits(s.x - Math.sin(s.q) * 1.6, map.height(...s.front) + 2.3, s.z - Math.cos(s.q) * 1.6, 3.1); if (l && l < d && l < gl_ + 5) { d = l; best = { house: s.id }; } } for (const s of shops) { const l = hits(s.x, map.height(...s.front) + 1.5, s.z, 1.9); if (l && l < d && l < gl_ + 3) { d = l; best = { shop: s.id }; } }
     return best || (g ? { x: g[0], z: g[1] } : null);

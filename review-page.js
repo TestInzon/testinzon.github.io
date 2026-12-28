@@ -139,6 +139,10 @@ var S = {
   factTime:   { en: "Time a day", ko: "하루 시간" },
   factMin:    { en: "{n} minutes", ko: "{n}분", one: "{n} minute" },
   factHr:     { en: "{n} hours", ko: "{n}시간", one: "{n} hour" },
+  worldB:     { en: "Ask this plan’s verses in the village", ko: "마을에서도 이 계획의 구절로 묻기" },
+  worldOn:    { en: "The verses you say there come from {passage}.", ko: "거기서 나오는 말씀이 {passage}에서 나와요." },
+  worldAll:   { en: "The verses you say there come from all of Revelation.", ko: "거기서 나오는 말씀이 요한계시록 전체에서 나와요." },
+  worldPick:  { en: "The verses you say there are the ones you chose: {passage}.", ko: "거기서 나오는 말씀이 직접 고른 {passage}에서 나와요." },
   factMock:   { en: "Mock tests", ko: "모의시험" },
   factMockV:  { en: "from {date}, {n} days before", ko: "{date}부터, {n}일 전", one: "from {date}, {n} day before" },
   factMockF:  { en: "from {date}, {n} days before, so there is time to learn first", ko: "먼저 외울 시간을 두려고 {date}부터, {n}일 전", one: "from {date}, {n} day before, so there is time to learn first" },
@@ -478,6 +482,7 @@ function goalPanel(){
     '<div><dt>' + esc(T("factDays")) + '</dt><dd>' + esc(daysText(g.wd)) + '</dd></div>' +
     '<div><dt>' + esc(T("factTime")) + '</dt><dd>' + esc(T("factMin", { n: g.min })) + '</dd></div>' +
     '<div><dt>' + esc(T("factMock")) + '</dt><dd>' + esc(mockText(plan)) + '</dd></div></dl>';
+  if (plan.status !== "done" && plan.status !== "past") h += worldRow(g);
   var tests = G.tests(g);
   if (tests.length){
     h += '<p class="rs-label">' + esc(T("testsH")) + '</p><ul class="rs-tests">' + tests.slice(-5).reverse().map(function(t){
@@ -541,6 +546,13 @@ var HOW_SHORT = 10;
 function howPanel(){ return '<div class="panel rs-how">' + icon("plus") + '<p>' + esc(RRG.t("rv.how")) + '</p><a class="rs-link" href="' + TPBack.href("fast-victorious.html") + '">' + esc(RRG.t("rv.howGo")) + R.CHEVRON + '</a></div>'; }
 // v2.650.0: whether learned verses come back at all (review.js, rvSwitch), the same switch as in Settings.
 function backPanel(){ return '<label class="panel rs-back-row switch-row">' + icon("turn") + '<span><b>' + esc(RRG.t("rv.back")) + '</b><small>' + esc(RRG.t("rv.backSub")) + '</small></span><input type="checkbox" data-rv-back' + (R.off() ? '' : ' checked') + ' aria-label="' + esc(RRG.t("rv.back")) + '"></label>'; }
+// v2.746.0: which verses the village asks (verse-source.js), the same setting as on the verse itself and with the guide there. The owner, 28 Dec 2026: "Still implement a
+// switch in the study plan yeah". On by itself once the plan holds a whole chapter.
+function worldRow(g){
+  if (!window.TPVerses) return ""; var s = TPVerses.now(), on = s.m === "plan";
+  return '<label class="rs-back-row rs-world-row switch-row">' + icon("scroll") + '<span><b>' + esc(T("worldB")) + '</b><small>' + esc(on ? T("worldOn", { passage: R.goalPassage(g) }) : s.m === "pick" ? T("worldPick", { passage: TPVerses.name(s) }) : T("worldAll")) + '</small></span><input type="checkbox" data-rv-world' + (on ? ' checked' : '') + ' aria-label="' + esc(T("worldB")) + '"></label>';
+}
+function worldTold(){ if (window.TPVerses) TPVerses.told(pg.goal); }
 function planHow(){ return '<p class="note">' + esc(RRG.t("rv.planHow")) + '</p>'; }
 function todayCard(){ return { store: pg.store, goal: pg.goal, today: pg.today, bare: true, off: R.off(), id: "rsStart" }; }
 function mapCard(m, key){
@@ -762,11 +774,12 @@ function wire(){
   if ((b = $("rsMaps"))) b.onclick = function(){ pg.maps = true; renderPage(); };
   if ((b = $("rsGoalSet"))) b.onclick = function(){ openEditor(null); };
   if ((b = $("rsGoalEdit"))) b.onclick = function(){ openEditor(pg.goal); };
+  if ((b = document.querySelector("[data-rv-world]"))) b.onchange = function(){ TPVerses.choose({ m: this.checked ? "plan" : "all" }); };
   if ((b = $("rsGoalRemove"))) b.onclick = function(){
     if (!pg.armRemove){ pg.armRemove = true; this.textContent = T("removeArm"); return; }
     var id = pg.goal.id;
     pg.armRemove = false;
-    G.remove(id).then(function(){ delete pg.goals[id]; pg.goal = G.active(pg.goals); pg.saveFail = false; renderPage(); },
+    G.remove(id).then(function(){ delete pg.goals[id]; pg.goal = G.active(pg.goals); pg.saveFail = false; worldTold(); renderPage(); },
       function(){ pg.saveFail = true; renderPage(); });
   };
   if ((b = $("rsLearn"))) b.onclick = function(){
@@ -813,7 +826,7 @@ function load(){
   }
   Promise.all([R.load(), G.load().catch(function(){ return {}; })]).then(function(res){
     if (gen !== pg.gen || res[0].owner !== R.owner()) return;
-    pg.store = res[0].store; pg.owner = res[0].owner; pg.goals = res[1]; pg.goal = G.active(pg.goals);
+    pg.store = res[0].store; pg.owner = res[0].owner; pg.goals = res[1]; pg.goal = G.active(pg.goals); worldTold();
     pg.today = R.day(Date.now());
     if (pg.goal){
       var keep = G.todayToKeep(pg.goal, G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)), pg.today);
@@ -1344,7 +1357,7 @@ function edSave(){
   if (btn) btn.disabled = true;
   var old = pg.goal && pg.goal.id !== g.id ? pg.goal.id : null;
   G.save(g).then(function(){
-    pg.goals[g.id] = g; pg.goal = g; pg.saveFail = false;
+    pg.goals[g.id] = g; pg.goal = g; pg.saveFail = false; worldTold();
     // One goal at a time for now: a new goal replaces the old one.
     if (old){ delete pg.goals[old]; G.remove(old).catch(function(){}); }
     var keep = G.todayToKeep(g, G.plan(g, pg.today, G.learned(g, pg.store)), pg.today);
@@ -1478,6 +1491,10 @@ function boot(){
     renderPage();
   });
   document.addEventListener("tp-lang-change", function(){ setTitle(); if (pg.ed) drawEditor(); else renderPage(); });
+  document.addEventListener("tp-verses-change", function(){
+    var b = document.querySelector("[data-rv-world]"), had = b && document.activeElement === b, row = b && b.closest("label"); if (!row || !pg.goal) return;
+    row.outerHTML = worldRow(pg.goal); wire(); if (had && (b = document.querySelector("[data-rv-world]"))) b.focus({ preventScroll: true });
+  });
   document.addEventListener("tp-reviews-change", function(){
     if (!pg.store) return;
     var had = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-rv-back], #rsStart");

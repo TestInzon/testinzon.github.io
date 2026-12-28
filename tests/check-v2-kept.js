@@ -53,6 +53,6 @@ const S = "users/u1/stats", owed = d => JSON.parse(d["tp_kept|u1"] || "[]").leng
     { const disk = {}, db = { "users/u1/achievements/one": 1 }, a = world(disk, db, { mode: "ok" }); a.RRG.unlockAchievement("one"); a.heard(); await wait(); check("one the account has already says nothing", a.told.length === 0 && owed(disk) === 0, [a.told, disk]); } }
   // every save of a round's worth goes this way: a new game must too
   const direct = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f)).flatMap(f => (read(f).match(/\/stats(\/\w+)?"\)\s*(\.child\("\w+"\))?\.transaction\(/g) || []).map(x => f + " " + x));
-  check("each place that adds a round to the stats is known here", direct.every(x => /^(impostor\.html|where-places\.js) /.test(x)) && /RRG\.kept\.of\(uid, "where"\)/.test(read("where-places.js")), direct)   // where-places.js notes the answers with RRG.kept first;
+  check("each place that adds a round to the stats is known here", direct.every(x => /^(impostor\.html|where-places\.js|app-common\.js) /.test(x)) && direct.filter(x => /^app-common/.test(x)).length === 1 && /RRG\.kept\.kind\("verses"/.test(read("app-common.js")) && /RRG\.kept\.keep\(uid, "verses"/.test(read("app-common.js")) && /RRG\.kept\.of\(uid, "where"\)/.test(read("where-places.js")), direct)   // where-places.js notes the answers with RRG.kept first;
   console.log(`check-v2-kept: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL ", e); process.exit(1); });

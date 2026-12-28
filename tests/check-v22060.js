@@ -50,7 +50,7 @@ vm.runInContext(engine + cut(goals, "//__GOAL_ENGINE_START__", "//__GOAL_ENGINE_
   "\nvar R = { lang: rvLang, esc: esc, fmtDay: rvFmtDay, day: function(){ return TODAY; }, keyParts: rvKeyParts, verName: rvVerName, VERSIONS: RV_VERSIONS, goalPassage: rvGoalPassage, trOf: function(s, k){ return (s.r[k] || {}).tr || 'niv2011'; } }, window = { TPGoals: G };" +
   "\nvar pg = { store: { r: {} }, goal: null, today: 0 }, RRG = { ic: function(){ return ''; }, t: function(k){ return k; } };" +
   cut(page, "var S = {", "var R = null, G = null;") + "function esc2(s){ return R.esc(s); }" + cut(page, "// ── Drawn icons", "// ── State ──") + cut(page, "function trOf(", "function weekdayName(") +
-  "\nvar WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; function weekdayName(w){ return 'W' + w; }" + cut(page, "function planHow(", "\n") + "\n" + cut(page, "function daysText(", "// ── Past ──") +
+  "\nvar WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; function weekdayName(w){ return 'W' + w; }" + cut(page, "function planHow(", "\n") + "\n" + "function worldRow(){ return ''; }\n" + cut(page, "function daysText(", "// ── Past ──") +
   cut(page, "function edLearned(", "\n") + "\n" + cut(page, "var PB = {", "function edPreview(") + cut(page, "function edMoveBtn(", "function edWireMore("), V);
 const plain = h => h.replace(/<[^>]*>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const has = (h, key, p) => { V.K = key; V.P = p || {}; return plain(h).includes(vm.runInContext("T(K, P)", V)); };
