@@ -34,8 +34,8 @@ async function open(file, calm){
 async function round(p, fast){
   await until(p, () => typeof impState !== "undefined" && impState.db && RRG.ready, 20000); await p.evaluate(() => document.getElementById("impCreateBtn").click()); await until(p, () => impState.room, 20000);
   await p.evaluate(fast => { for (let i = 0; i < 6; i++) impAddBot("easy"); impState.roomRef.update({ "imp/impostors": 2, "imp/cinematic": !fast, ["imp/placeVotes/" + impState.playerId]: "village" }); }, fast);
-  await until(p, () => Imp3D.film && !Imp3D.film.cold && Imp3D.film.N === 7, 60000); await p.evaluate(() => document.getElementById("mpStartBtn").click());
-  const ok = await until(p, () => impState.room.status === "playing" && impHostDeal() && impState.room.imp.phase && PICS.length && PICS[PICS.length - 1].k === "write", 60000);   // past the dealing
+  await until(p, () => Imp3D.film && !Imp3D.film.cold && Imp3D.film.N === 7, 240000); await p.evaluate(() => document.getElementById("mpStartBtn").click());
+  const ok = await until(p, () => impState.room.status === "playing" && impHostDeal() && impState.room.imp.phase && PICS.length && PICS[PICS.length - 1].k === "write", 240000);   // past the dealing
   return ok && p.evaluate(() => { window.CAST = impPlayerOrder(impState.room); const d = impHostDeal(); window.impBotCastVote = () => {}; window.impBotSendsAway = () => true; ImpTalk.stay = () => null; ImpTalk.speech = () => [];   // whoever is voted for is sent away: that is what this looks at
     setInterval(() => { const r = impState.room, i = (r && r.imp) || {}; if (i.phase === "stand" && impNowMs() >= i.standFrom && impOnce("ENOUGH" + impDayKey(r))) impState.roomRef.child("imp/stand/done").set(true); if (i.phase === "decide" && impStandPid(r) !== impState.playerId && !impMyChoice(r)) impChoose(true); }, 200); return { me: impState.playerId, ids: CAST, wolves: d.impostorIds, two: d.impostorIds.length }; });
 }

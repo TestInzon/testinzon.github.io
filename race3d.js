@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.716.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.716.0';
-import { fit, model } from './models3d.js?v=2.716.0';
-import { makeRoad, bump } from './race-road.js?v=2.716.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.716.0';
-import { AIR, airOf } from './race-air.js?v=2.716.0';
+import { loadCharacter } from './characters3d.js?v=2.717.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.717.0';
+import { fit, model } from './models3d.js?v=2.717.0';
+import { makeRoad, bump } from './race-road.js?v=2.717.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.717.0';
+import { AIR, airOf } from './race-air.js?v=2.717.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1205,7 +1205,7 @@ const SOUND = {
 const CHAR_BY_AVATAR = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', magpie: 'maggie', kangaroo: 'roo', wallaby: 'wally' };
 const charFor = id => CHARS.find(c => c.key === (CHAR_BY_AVATAR[id] || 'finn')) || CHARS[0];
 const style = document.createElement('style');
-style.textContent = '.racebar.r3d .rb-track{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}.r3d-strip{position:absolute;left:10px;right:10px;bottom:5px;height:20px;pointer-events:none}.r3d-host .rb-edges>div{top:44%}.r3d-strip[hidden]{display:none}.r3d-strip i{position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(16,19,24,.72);border:1.5px solid #fff}.r3d-strip i::after{content:"";position:absolute;right:-2px;top:-7px;width:9px;height:17px;border:1.5px solid #fff;border-radius:2px;background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px}.r3d-strip img{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#eff0f4}.r3d-strip img.t1{border-color:#1450c8}.r3d-strip img.t2{border-color:#ffc62e}.r3d-strip img.t3{border-color:#1b7f45}.r3d-strip img.t4{border-color:#c7261d}.r3d-strip img.t5{border-color:#6b35b5}.r3d-strip img.t6{border-color:#ff9ccb}.r3d-strip img.me{z-index:2;width:22px;height:22px;top:-1px;left:-2px;border-color:#ffc62e;box-shadow:0 0 0 1.5px #101318}';
+style.textContent = '.racebar.r3d .rb-track{display:none}.racebar:not(.r3d)>.r3d-host{display:none}.r3d-host{position:relative;width:100%;height:200px;border-radius:14px;overflow:hidden;background:#bfe6ff;margin:6px 0 14px}.r3d-host canvas{display:block;width:100%;height:100%}.r3d-strip{position:absolute;left:10px;right:10px;bottom:5px;height:20px;pointer-events:none}.r3d-host .rb-edges>div{top:44%}.r3d-strip[hidden]{display:none}.r3d-strip i{position:absolute;left:0;right:0;top:7px;height:6px;border-radius:3px;background:rgba(16,19,24,.72);border:1.5px solid #fff}.r3d-strip i::after{content:"";position:absolute;right:-2px;top:-7px;width:9px;height:17px;border:1.5px solid #fff;border-radius:2px;background:repeating-conic-gradient(#f4f6f8 0 25%,#20262d 0 50%) 0 0/6px 6px}.r3d-strip img{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#eff0f4}.r3d-strip img.t1{border-color:#1450c8}.r3d-strip img.t2{border-color:#ffc62e}.r3d-strip img.t3{border-color:#1b7f45}.r3d-strip img.t4{border-color:#c7261d}.r3d-strip img.t5{border-color:#6b35b5}.r3d-strip img.t6{border-color:#ff9ccb}.r3d-strip img.me{z-index:2;width:22px;height:22px;top:-1px;left:-2px;border-color:#ffc62e;box-shadow:0 0 0 1.5px #101318}';
 document.head.appendChild(style);
 const byId = new Map(); // seat id -> Car
 const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);

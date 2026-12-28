@@ -2,7 +2,7 @@
    the land and the mountains. The light of the night and of the day is already in the points, so a phone only mixes
    the two: no lamps to work out, no pictures, and one draw for hundreds of houses and trees. Everything moves by time alone. */
 import { THREE, merge, rnd, TAU, lerp } from './stage.js';
-const BASE = new URL('../places3d/', import.meta.url).href, VER = '?v=5'; // raise it whenever a file in places3d/ changes
+const BASE = new URL('../places3d/', import.meta.url).href, VER = '?v=6'; // raise it whenever a file in places3d/ changes
 const files = new Map(), SQUEEZED = typeof DecompressionStream === 'function';
 /* the file: see write() in world.py */
 function read(buf) {

@@ -6,12 +6,12 @@
      const V = await village({ box, clock, said, steps, calm, light, tap(what), door(id), ready() })      what: { id } somebody, { house }, { shop }, null
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.716.0';
-import { planet } from './planet3d.js?v=2.716.0';
-import { openLand } from './planet-land.js?v=2.716.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.717.0';
+import { planet } from './planet3d.js?v=2.717.0';
+import { openLand } from './planet-land.js?v=2.717.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.716.0';
-import { company, topOf } from './together3d.js?v=2.716.0';
+import { dazzle } from './water-sun.js?v=2.717.0';
+import { company, topOf } from './together3d.js?v=2.717.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {

@@ -518,9 +518,10 @@ function rrgRacePaint(shell, rows, total){
   if (crowd || shell._pack) rrgPack(shell, crowd ? racers : null);
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
-  if (shell._round !== key){ shell._round = key; shell._tall = 0; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
-  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ const box = shell.querySelector(".r3d-host"); if (box && box.offsetHeight) shell._tall = box.offsetHeight; if (window.RaceWatch) RaceWatch.paint(shell, racers, total); return; }
+  if (shell._round !== key){ shell._round = key; shell._tall = shell._whole = 0; shell.style.minHeight = ""; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ const box = shell.querySelector(".r3d-host"); if (box && box.offsetHeight){ shell._tall = box.offsetHeight; shell._whole = shell.offsetHeight + 14; } if (window.RaceWatch) RaceWatch.paint(shell, racers, total); return; }
   shell.classList.remove("r3d");
+  if (shell._whole) shell.style.minHeight = shell._whole + "px";   // 3D given up in the middle: the flat road takes the same room (14: the space below the picture), so the box to type in stays where it is
   rrgRaceBarPaint(shell, rows);
   if (window.RaceWatch) RaceWatch.paint(shell, racers, total);   // v2.320.0: who is home can look along the race
 }

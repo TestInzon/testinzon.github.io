@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.717.0] — 2026-12-28 AEDT — The box to type in stays in view when a device gives up the 3D race
+
+- **Asked by:** the owner's list before Live: every check has to be green.
+- **Races (race3d.js, race-bar.js):** a device too slow for the 3D race gets the flat one, also in the middle of a round. The empty 3D picture stayed below it and pushed
+  the box to type in down by 202 pixels, on a laptop out of the window. Now the empty picture goes and the flat road takes the same room. In Stamp the Word, too.
+- **The village (impostor-3d/world.js):** its 3D file changed with v2.711.0, but not its number, so a device that had been there kept the old one. The number is raised.
+- **still.mjs:** gives up the 3D race in the middle of a round, on a phone and on a computer, and looks where the box is.
+- **goes.mjs, ring3d.mjs:** wait longer for a round to begin on a busy computer, and note how far a character was turned while it turns.
+- **Status:** On Test. A real slow device not tried.
+
 ## 🐛 [2.716.0] — 2026-12-29 AEDT — The helper's lantern no longer seems to float
 
 - **At a high five, a photo and a cheer** the helper puts its lantern down. It stands right beside its foot now, with a small shade under it; before, it stood a step away without one and looked as if it hung in the air. It goes down and up in one short move.
