@@ -227,7 +227,8 @@ window.RaceTrack = (function(){
   }
   /* what the vote, the count and the flight show and play on this screen, for ahead.js (v2.316.0): the pictures' addresses, the sounds' names */
   function needs(id){ var line = id === "mountain" || id === "outback" ? "assets/tracks/" + id + "-line.webp" + VER : shots(id)[1], pics = [picture(id), shots(id)[0]].concat(above(id));   // line: the place behind the start line where there is no 3D (fv-cine.js); in the shot of these two somebody's cars drive by
-    if (pics.indexOf(line) < 0 && !(window.Race3D && Race3D.ok)) pics.push(line); return { pics: pics, clips: HEARD, start: line }; }
+    /* since v2.659.0 the 3D can go in the middle of a race where a device can't keep up: what the flat race shows then is here already, too */
+    if (pics.indexOf(line) < 0) pics.push(line); pics.push("assets/tracks/" + id + "-wide.webp" + VER); return { pics: pics, clips: HEARD, start: line }; }
   return { LIST: LIST, needs: needs, count: count, draw: draw, goOn: goOn, part: part, now: now, raced: raced, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
     pick: pick, picked: function(){ return alone; }, leave: function(){ mine = ""; }, FLY: FLY, fly: aloft, land: land, looking: looking, shown: function(){ return [up.id, !!(fly && fly.on), up.ids.length]; } };
 })();

@@ -161,6 +161,7 @@
   function once(k, f){ if (done[k]) return false; done[k] = 1; try { f(); } catch(e){} return true; }
   /* the small pictures of what a round can earn, F&V's titles among them: they land the moment it ends */
   function badges(of){ once("badges", function(){
+    if (window.TPGL && TPGL.flat && !TPGL.flat()) add(["slow.js" + VER, "slow.css" + VER]);      // asked for at a match's first 3D picture, and when a device lags: the worst moment for it (28 Dec 2026)
     var l = RRG.ACHIEVEMENT_DEFS.filter(function(d){ return d.program === of || d.program === "together"; }).map(function(d){ return d.art; });
     if (of === "stamp" && window.TPStampTitles) l = l.concat(TPStampTitles.LIST.map(function(k){ return "str_" + k; }));   // Stamp's own for a round (stamp-titles.js)
     if (window.TPIcons) add(l.map(function(a){ return (/src="([^"]+)"/.exec(TPIcons.badge(a)) || [])[1]; }));

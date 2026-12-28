@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.668.0] — 2026-12-28 AEDT — From one garage to the other without a jump, also in a hurry
+
+- **Asked by:** the owner's list before Live: every check has to be green. The full run on main found these two.
+- **Home and My house:** somebody who went on while the camera was still on its way to its place saw the garage jump on the next page: that page began at the end
+  of the way. It now begins where the camera was, and goes on from there (house3d.js, `way`). On a slow device this happened often.
+- **Fast & Victorious and Stamp the Word, on a device that lags:** since "Ultra low" (v2.659.0) a race can go from 3D to flat in the middle, and the little notice comes
+  along. Their files were fetched in that very moment. Now they are there before the match (ahead.js, race-track.js; about 100 KB).
+- **Checks that slipped on a busy computer, now steady:** smooth.mjs has a new part that leaves in a hurry on purpose; timer.mjs waits until the clock shows its number
+  and stands still; files.mjs waits as long as more keeps coming; frozen.mjs asks that whoever draws asks for a place only once, in every round;
+  shape.mjs knows the ring of characters (it watches its box) and looks at Impostor's picture only once something is drawn in it.
+- **Status:** On Test. Real phones not tried.
+
 ## ✨ [2.667.0] — 2026-12-28 AEDT — Six skin colours for every character
 
 - **"Skin" 몸 색 is the first place in the wardrobe**: six for each of the ten, free for everybody, guests too. The usual one, a lighter and a darker one, and three that are something else altogether: a pink river dolphin, a watermelon wombat, a cockatoo like a campfire, a koala in cotton candy, a magpie in a stripy jumper.
