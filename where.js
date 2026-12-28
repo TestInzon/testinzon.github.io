@@ -209,23 +209,25 @@ function draw(view, html){
   var m = $("whMain"); m.innerHTML = html;
   if (changed){ [].forEach.call(m.children, function(e){ e.classList.add("wh-in"); }); window.scrollTo(0, 0); }      // another view comes in softly
 }
+// Signed in, and the account hasn't said yet what it knows: no numbers until then, or what is earned would read as nothing for a moment.
+function late(){ return !!P.who() && !(RRG.user && RRG._statsOf === RRG.user.uid && RRG.achievements); }
 function mapHTML(fresh){
   var st = P.store(), n = {}, all = 0, sum = 0, lit = {};
   P.known(st).forEach(function(k){ n[chOf(k)] = (n[chOf(k)] || 0) + 1; all++; });
   (fresh || []).forEach(function(k){ lit[chOf(k)] = 1; });
   var tiles = chapters().map(function(c){ var t = count(c), k = Math.min(t, n[c] || 0); sum += t;
     return '<button type="button" class="wh-ch' + (k ? " has" : "") + (k === t ? " all" : "") + (lit[c] ? " lit" : "") + '" data-ch="' + c + '" style="--fill:' + Math.round(100 * k / t) + '%" aria-label="' + esc(T("mapCh", { c: c, n: k, t: t })) + '"><span>' + c + "</span></button>"; }).join("");
-  return '<section class="panel wh-map"><h2>' + esc(T("mapH")) + '</h2><p class="wh-count">' + esc(all ? T("mapN", { n: all, t: sum }) : T("mapNone")) + '</p><div class="wh-chs">' + tiles + "</div>" +
+  return '<section class="panel wh-map"><h2>' + esc(T("mapH")) + '</h2><p class="wh-count">' + esc(all ? T("mapN", { n: all, t: sum }) : late() ? "\u00a0" : T("mapNone")) + '</p><div class="wh-chs">' + tiles + "</div>" +
     (P.who() ? "" : '<p class="note">' + esc(T("guest")) + "</p>") + "</section>";
 }
 // The three achievements of this page and how far along they are: gold is known for good, pale is found once and wants another day.
 function aimsHTML(){
-  var st = P.store(), p = P.progress(st), got = RRG.achievements || {}, city = p.city || { c: (wh.set || {}).c1 || 1, n: 0, once: 0, t: count((wh.set || {}).c1 || 1) };
-  return '<section class="panel wh-aims"><h2>' + esc(RRG.t("ach.title")) + "</h2><ul>" + [["wh_place", p.place, T("aimPlace", p.place)], ["wh_land", p.land, T("aimLand", p.land)], ["wh_city", city, T("aimCity", city)]].map(function(x){
+  var wait = late(), st = P.store(), p = P.progress(st), got = RRG.achievements || {}, city = p.city || { c: (wh.set || {}).c1 || 1, n: 0, once: 0, t: count((wh.set || {}).c1 || 1) };
+  return '<section class="panel wh-aims"' + (wait ? ' aria-busy="true"' : "") + "><h2>" + esc(RRG.t("ach.title")) + "</h2><ul>" + [["wh_place", p.place, T("aimPlace", p.place)], ["wh_land", p.land, T("aimLand", p.land)], ["wh_city", city, T("aimCity", city)]].map(function(x){
     var id = x[0], a = x[1], on = !!got[id], pc = function(n){ return Math.min(100, Math.round(100 * n / a.t)); };
     return '<li class="wh-aim' + (on ? " got" : "") + '">' + RRG.badge(id) + "<div><b>" + esc(RRG.t("ach." + id + ".name")) + "</b><span>" + esc(RRG.t("ach." + id + ".howto")) + "</span>" +
       (on ? '<em><span class="tp-ic tp-ic-check" aria-hidden="true"></span> ' + esc(RRG.t("ach.earned")) + "</em>"
-        : '<i style="--sure:' + pc(a.n) + "%;--once:" + pc(a.n + a.once) + '%"></i><em>' + esc(x[2] + (a.once ? T("aimOnce", { n: a.once }) : "")) + "</em>") + "</div></li>"; }).join("") + "</ul></section>";
+        : '<i style="--sure:' + pc(a.n) + "%;--once:" + pc(a.n + a.once) + '%"></i><em>' + esc(wait ? "\u00a0" : x[2] + (a.once ? T("aimOnce", { n: a.once }) : "")) + "</em>") + "</div></li>"; }).join("") + "</ul></section>";
 }
 function wireMap(){ [].forEach.call($("whMain").querySelectorAll("[data-ch]"), function(b){ b.onclick = function(){
   var c = +b.getAttribute("data-ch"); wh.set = { c1: c, v1: 1, c2: c, v2: count(c) }; wh.touched = true; saveSet(); sfx("tap");
@@ -473,7 +475,8 @@ function boot(){
   // somebody else is here now, or the account's own numbers have come
   var sig = "";
   RRG.onChange(function(){
-    var o = P.who(), now = JSON.stringify(P.store()) + Object.keys(RRG.achievements || {}).filter(function(id){ return /^wh_/.test(id); });
+    var o = P.who(), now = JSON.stringify(P.store()) + Object.keys(RRG.achievements || {}).filter(function(id){ return /^wh_/.test(id); }) + late(), busy = document.querySelector(".wh-aims[aria-busy]");
+    if (busy && !late()) busy.outerHTML = aimsHTML();
     if (RRG.user && now !== sig) P.award();      // found on another device, or before the account was there
     if (wh.room){ sig = now; wh.owner = o; return; }
     // signed in, and only now known: a round already begun goes on, and is theirs

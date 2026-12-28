@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.622.0] — 2026-12-28 AEDT — Where is it written? No "0 of 10" while the account loads
+
+- For a moment after opening, a signed-in player read "0 of 10 in a row" beside an achievement they had. The numbers stay blank
+  now until the account has said what it knows.
 ## ✨ [2.621.0] — 2026-12-28 AEDT — "End of that chapter!" 그 장 끝!
 
 - The achievement for a whole chapter in "Where is it written?" is called **End of that chapter!** 그 장 끝! (it was "Measured the

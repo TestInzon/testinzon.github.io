@@ -1607,6 +1607,7 @@ function rrgAttachUserListeners(){
     if (!/(stamp|fast-victorious|impostor)\.html$/.test(window.location.pathname)) setTimeout(function(){ window.location.reload(); }, 1500);
   });
   rrgListen(db.ref("users/" + uid + "/stats"), function(snapshot){
+    RRG._statsOf = uid;   // null is an answer too: nothing yet
     RRG.stats = snapshot.val();
     rrgEmit();
     RRG.kept.due(uid);   // rounds an earlier page could not save: the account answers now
