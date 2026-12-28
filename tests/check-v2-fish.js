@@ -48,6 +48,8 @@ const fishes = (n, x = {}) => Array.from({ length: n }, (_, i) => ({ type: "fish
   S.BAG.on = was; }
 { const r = go(h0, [{ type: "quest", place: "beach" }, { type: "quest", place: "beach" }, { type: "quest", place: "camp" }, { type: "quest", place: "moon" }]); check("a place's quest pays six, once a day in each, and only the fifteen", JSON.stringify(r.got) === "[6,null,6,null]", r.got); }
 
+{ const q = fs.readFileSync(at("square.js"), "utf8"), out = q.slice(q.indexOf('addEventListener("pagehide"')).split("\n")[0], home = q.slice(q.indexOf("function leave(){")).split("\n")[0]; check("out of the boat before the seat in the world is given back: else the wheel looks taken", [out, home].every(s => s.indexOf("ashore()") > 0 && s.indexOf("ashore()") < s.indexOf("S.net.leave()")) && /function ashore\(\)\{[^}]*W\.boats\.leave\(\)/.test(q)); }
+
 // 5. The verses
 check("fish hide a fifth, quests at least half, more on request and never less", Q.share("fish") === 20 && Q.share("quest") === 50 && Q.share("quest", 80) === 80 && Q.share("quest", 10) === 50 && Q.share("fish", 500) === 100); check("all 404 verses are among them", Q.ALL.length === 404 && new Set(Q.ALL).size === 404);
 { const mine = Q.ALL.slice(0, 40); let own = 0, last = [], twice = 0; for (let i = 0; i < 4000; i++) { const k = Q.pick("quest", mine, last); if (mine.indexOf(k) >= 0) own++; if (last.indexOf(k) >= 0) twice++; last = last.concat(k).slice(-10); } check("a quest takes half from the owner's list and half from the rest, never one of the last ten", own > 1800 && own < 2200 && !twice, [own, twice]); }

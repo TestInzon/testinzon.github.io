@@ -303,7 +303,9 @@ function framed(pic){
 }
 function save(share){ var name = "13 Pages " + new Date().toISOString().slice(0, 10) + ".jpg", f = new File([photo], name, { type: "image/jpeg" }); if (share && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f] }).catch(function(){}); return; } var a = document.createElement("a"); a.href = photoUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 function go(url){ keep(); if (S.net) S.net.leave(); rrgGo(url, true); }
-function leave(){ play("leave"); if (S.net) S.net.leave(); try { sessionStorage.removeItem("tp_sq_at"); } catch(e){} if (/[?&]from=visit\b/.test(location.search)) return rrgGo("house.html", true);      // out of a friend's door: home is still my own
+/* out of the boat first, while my seat in the world still stands: after it the database takes no word from me, and an empty place at the wheel would look taken */
+function ashore(){ try { if (S.water) S.water.W.boats.leave(); } catch(e){} }
+function leave(){ play("leave"); ashore(); if (S.net) S.net.leave(); try { sessionStorage.removeItem("tp_sq_at"); } catch(e){} if (/[?&]from=visit\b/.test(location.search)) return rrgGo("house.html", true);      // out of a friend's door: home is still my own
   if (history.length > 1 && document.referrer.indexOf(location.origin) === 0) history.back(); else rrgGo("home.html", true); }
 
 /* ── hands ── */
@@ -330,7 +332,7 @@ function still(){ keys = {}; push(); } root.addEventListener("blur", still); doc
 function all(){ renderShell(); if (!guard()) return; var n = who(); if (n) enter(); meet(); if (V && n && me && JSON.stringify(n) !== JSON.stringify(me)){ me = n; V.G.dress(ME, n); if (S.net) S.net.dress({ a: n.avatarId, l: n.look ? JSON.stringify(n.look) : null }); } if (flat) paint(); }
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); document.title = "13 Pages — " + w("title"); paint(); });
 document.addEventListener("tp-gfx", function(){ if (TPGL.flat() === flat) return; if (flat) return location.reload(); dry(); if (S.guide){ S.guide.end(); S.guide = null; } if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); });
-root.addEventListener("pagehide", function(){ keep(); if (S.net) S.net.leave(); });
+root.addEventListener("pagehide", function(){ keep(); ashore(); if (S.net) S.net.leave(); });
 root.addEventListener("pageshow", function(e){ if (e.persisted) location.reload(); });
 renderShell(); RRG.applyI18n(document); paint(); if (S.ON && (rrgCachedIdentity() || guestComplete())) enter(); RRG.init(); RRG.onChange(all);
 })(window);

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.752.0] — 2026-12-29 AEDT — Who closes the page at the wheel leaves the boat free
+
+- **Found with two people in one boat** on a private copy with the database's real rules: riding together, fishing, five shells for the catcher and one with thanks for whoever steers all worked. But when whoever steered closed the page, their place at the wheel stayed written down, because their seat in the world was given back first and the database then took no further word from them.
+- **Now** one gets out of the boat first and leaves the world after it (square.js, ashore()), on closing the page and on going home.
+- No Firebase change. Revert point: v2.751.0.
+- **Checks:** two and three people in one boat, a page closed and a line cut; tests/check-v2-fish.js holds the order.
+- **Status:** On Test. Two real people on two real phones still to come.
 ## 🗑️ [2.751.0] — 2026-12-29 AEDT — Nothing huge out on the water any more
 
 - **The owner, 28 Dec 2026:** the big creature far out on the water goes, from the whole world. Its model, movement, sound and words are out, English and Korean.
