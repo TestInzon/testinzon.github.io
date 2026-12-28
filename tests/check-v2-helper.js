@@ -69,6 +69,8 @@ check("its name says whose helper it is and carries the robot, in both languages
   check("it sits down after a while and gets up with its player", /this\.idle < REST/.test(three) && /this\.sat = false/.test(three) && /const busy = m\.going/.test(three)); check("a merchant gets one wave a minute", /n - \(this\.met\.get\(e\.id\)/.test(three));
   check("on the ground no long tail goes into it", ["maggie", "paddy", "roo", "wally", "kiki"].every(k => new RegExp("LAY = \\{[^}]*" + k + ": \\.\\d").test(read("together-moves.js"))));
   check("it never leads to a merchant, a quest or anything hidden", !/quest|treasure|hidden|secret|shell|boxes/i.test(Object.values((() => { const m = { exports: {} }; new Function("module", "window", read("helper-words.js"))(m, m.exports); return m.exports.TPHelperWords || m.exports; })().LINES || {}).flat(2).filter(x => typeof x === "string").join(" ")));
+  /* a ride never leaves it behind (the owner: "so that they don't get lost"): where there is no room for two just now it follows, and takes its place once it falls back */
+  check("too far behind a ride, it is in its place with a puff", /if \(!r\) \{[^\n]*Math\.hypot\(x - m\.x, z - m\.z\) > 7\)[^\n]*if \(this\.sit\(oid\)\)/.test(three) && /return this\.seat = true/.test(three)); check("a friend who wants the place gets it", /makeRoom/.test(page));
   /* whoever walks stays on their own feet (walk3d.js: the hips moved a little further aside with every step) */
   check("a walker's hips keep their place", /B\.root\.position\.x = px - sway/.test(read("walk3d.js")) && !/B\.root\.position\.[xz] [-+]=/.test(read("walk3d.js")));
   console.log(`check-v2-helper: ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

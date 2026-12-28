@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.737.0] — 2026-12-29 AEDT — The helper is never left behind by a ride
+
+- **Before:** where a vehicle had no room for two just then (beside a well, close to a wall), the helper stayed on foot, and a player who drove off quickly left it running after them.
+- **Now** it follows, and once it falls more than seven metres behind it is in its place with a small puff.
+- **Tried** with the helper on all five vehicles and in both boats. A friend who wants the place still goes first.
+- **For the code:** helper3d.js (`along`, `sit`); one more line in tests/check-v2-helper.js.
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried.
+
 ## 🎒 [2.736.0] — 2026-12-29 AEDT — Fish can go into the bag and be sold: ready, and switched off until a merchant buys
 
 - **The owner, 28 Dec 2026:** "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish". A caught fish goes into the bag; a merchant takes them all at one tap.

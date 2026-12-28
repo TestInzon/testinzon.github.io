@@ -12,9 +12,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span } from './together-moves.js?v=2.736.0';
-import './helper-core.js?v=2.736.0';
-import './helper-words.js?v=2.736.0';
+import { span } from './together-moves.js?v=2.737.0';
+import './helper-core.js?v=2.737.0';
+import './helper-words.js?v=2.737.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -154,10 +154,10 @@ export function helpers(o) {
     }
     /* its player rides: it walks up and takes the second place, or, when they are off already, sits in it a moment later */
     along(dt, m, oid) {
-      const p = this.p; if (this.seat || !R) { if (!R) { const s = this.B.step(dt, m, { cam: cam(m), folk: [] }); if (s === 'lost') this.hop(); } return; } const r = R.room(oid); this.wait = (this.wait || 0) + dt; if (!r) { if (this.B.step(dt, m, { cam: cam(m) }) === 'lost') this.hop(); return; }
+      const p = this.p; if (this.seat || !R) { if (!R) { const s = this.B.step(dt, m, { cam: cam(m), folk: [] }); if (s === 'lost') this.hop(); } return; } const r = R.room(oid); this.wait = (this.wait || 0) + dt; if (!r) { /* too fast, or no room for two just here: it runs after, and once it falls behind it is in its place with a puff, never left behind */ const x = p.x, z = p.z, y = p.y, lost = this.B.step(dt, m, { cam: cam(m) }) === 'lost'; if (lost || Math.hypot(x - m.x, z - m.z) > 7) { if (this.sit(oid)) { burst(x, z, y); burst(m.x, m.z, m.y); } else if (lost) this.hop(); } return; }
       const s = this.B.step(dt, m, { go: [r.x, r.z] }), far = Math.hypot(p.x - m.x, p.z - m.z); if (s === 'there') { this.sit(oid); return; } if (s === 'lost' || far > 7 || this.wait > 5) { burst(p.x, p.z, p.y); this.sit(oid); burst(m.x, m.z, m.y); }
     }
-    sit(oid) { if (this.down) this.pick(); this.p.stop(); if (R.along(oid, this.id) === false) return; this.seat = true; this.wait = 0; }
+    sit(oid) { if (this.down) this.pick(); this.p.stop(); if (R.along(oid, this.id) === false) return false; return this.seat = true, this.wait = 0, true; }
   }
   const qs = new THREE.Quaternion(), eu = new THREE.Euler(), REST = 11 /* seconds */, level = (x, z) => { if (M.kind && M.kind(x, z) === 'water') return false; const h = M.height(x, z); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, u = x + Math.sin(a) * .62, w = z + Math.cos(a) * .62; if (!M.free(u, w) || Math.abs(M.height(u, w) - h) > .075) return false; } return true; };
 
