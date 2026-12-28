@@ -86,3 +86,19 @@ body.imp-page #stageMain .i3-places .i3-place.mine{ border-color:var(--accent); 
 @media (min-width:700px){ .i3-win{ height:min(330px, 46vh); } #stageRoot[data-stage="round"] .i3-win{ height:min(300px, 40vh); } #stageRoot[data-beat="reveal"] .i3-win{ height:min(420px, 56vh); } }
 @media (max-height:640px){ .i3-win, #stageRoot[data-stage="round"] .i3-win, #stageRoot[data-beat="reveal"] .i3-win{ height:44vh; } }
 @media (prefers-reduced-motion: reduce){ .i3-cap.up, .cine.film .cine-title{ animation:none; } .i3-film, .i3-clash{ transition:none; } }
+
+/* Where no film is (Ultra low, or a device without 3D; v2.659.0): the room itself, with nobody in it, behind every full screen scene and at the top of the round (scenery() in game.js) */
+.cine-room{ display:none; }
+.i3-pic .cine:not(.film) > .cine-room{ display:block; position:absolute; inset:-2%; z-index:0; background:linear-gradient(180deg, rgba(5,9,24,.72) 0%, rgba(5,9,24,.4) 38%, rgba(5,9,24,.46) 62%, rgba(5,9,24,.84) 100%), var(--pic) 50% 60%/cover no-repeat #050A18; animation:cinePic 16s linear both; }
+@keyframes cinePic{ from{ transform:scale(1); } to{ transform:scale(1.07); } }
+.i3-pic .cine.solid:not(.film)::after{ background:radial-gradient(circle at 50% 44%, rgba(122,20,16,.62) 0%, rgba(51,10,16,.78) 48%, rgba(11,3,7,.92) 100%); }
+.i3-pic .cine:not(.film) .cine-rays{ display:none; }
+.i3-pic .cine:not(.film) :is(.cine-line, .cine-sub, .cine-kicker, .cine-hint, .sc-says){ text-shadow:0 2px 0 #12081F, 0 0 16px #12081F, 0 0 5px #12081F; }
+.i3-pic .cine.sc-shut:not(.film) > .cine-room{ opacity:0; }
+#imp3d.flat .i3-win{ height:clamp(104px, 27vw, 176px) !important; margin-bottom:14px; }
+#stageRoot #impRoundPanel #imp3d.flat, #stageRoot[data-beat="debate"] #imp3d.flat{ position:static; }   /* only a picture: it goes by with the page */
+#imp3d.flat .i3-still{ object-position:50% 62%; }
+.i3-pic #stageRoot .sc-stage{ background:linear-gradient(rgba(8,8,26,.62), rgba(8,8,26,.5) 50%, rgba(8,8,26,.78)), var(--pic) 50% 40%/cover no-repeat #120C24; }
+#impRoundPanel:has(> .sc-stage) #imp3d.flat, #stageRoot[data-beat="steal"] #imp3d.flat{ display:none; }   /* the one who guesses needs the room for the words, and so does everybody who reads along */
+@media (max-height:480px){ #imp3d.flat .i3-win{ height:72px !important; } }
+@media (prefers-reduced-motion: reduce){ .i3-pic .cine:not(.film) > .cine-room{ animation:none; } }

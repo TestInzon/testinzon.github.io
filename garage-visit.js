@@ -25,16 +25,17 @@
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   var look = window.TPLookRound && TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") ? H3 : null; }, size: function(){ size(); } });
   function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.toggle("short", $("hsOver").clientWidth < 300); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
+  var laid = !!(window.TPGL && TPGL.flat && TPGL.flat()); document.addEventListener("tp-gfx", function(){ if (!window.TPGL || !TPGL.flat || TPGL.flat() === laid) return; laid = !laid; if (!room) return; room = ""; if (look && look.on()) look.stop(); $("hsView").classList.remove("no-3d"); open(); paint(); });      // Ultra low
   function show(){ if (!H3 || !info()) return; var s = scene(), k = JSON.stringify(s); if (k === shown) return; shown = k; H3.show(s); }
   function open(){
     var i = info(), who = avatar(i), badge = RRG.achievementsVisibleFor(i);
     if (room === who || (badge && !i.achievements && Date.now() - since < 1800)) return;      // their badges a moment later: they stand on the shelf
     room = who; if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); $("hsView").classList.remove("is-3d"); }
     var lite = Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;
-    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched, looked: function(){ if (look) look.used(); } }); }).then(function(h){
+    TPGarage.solid(VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched, looked: function(){ if (look) look.used(); } }); }).then(function(h){
       if (room !== who){ h.end(); return; } H3 = h; size(); shown = JSON.stringify(scene());
       return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); size(); }); }); });
-    }).catch(function(e){ console.warn("visit", e); $("hsView").classList.add("no-3d"); paint(); });
+    }).catch(function(e){ if (e) console.warn("visit", e); $("hsView").classList.add("no-3d"); paint(); });
   }
   // the tune of whoever lives here, as in your own (house.js)
   var heard = "";

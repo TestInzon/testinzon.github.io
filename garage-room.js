@@ -76,5 +76,7 @@
   }
   // no 3D here and a narrow, tall part free: the picture shows whoever lives there whole, not the gap between them and the car
   function middle(img, r){ return r < .8 ? (/-on-/.test(img.getAttribute("src") || "") ? "46%" : "13%") + " 62%" : ""; }
-  window.TPGarage = { foot: foot, middle: middle, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
+  // the 3D of the room, or nothing where Ultra low is picked (v2.659.0): then the page shows its picture
+  function solid(ver){ return window.TPGL && TPGL.flat && TPGL.flat() ? Promise.reject(null) : import("./house3d.js" + ver); }
+  window.TPGarage = { solid: solid, foot: foot, middle: middle, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
 })();

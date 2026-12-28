@@ -369,16 +369,27 @@ function sdRaceLabels(track, rows, markers){
     });
   });
 }
+/* The place behind the 2D road (v2.659.0; the owner, 28 Dec 2026: "2D version of the races"): the track's own landmark, seen from the road, drawn from the 3D map
+   once and kept as a picture. It slides by as your car goes, a good deal slower than the road. It has as much room as the 3D race had, if this round began in
+   3D, so that whatever is typed or tapped under it stays where it is. */
+const RB_VIEW = { low: 58, high: 190, usual: 78, wide: 112 };
+function rrgRaceView(shell, track, rows){
+  const v = track.querySelector(".rb-view"); if (!v) return; const id = shell.dataset.track || "circuit", h = shell._tall ? Math.max(RB_VIEW.low, Math.min(RB_VIEW.high, shell._tall - 138)) : track.offsetWidth > 640 ? RB_VIEW.wide : RB_VIEW.usual;
+  if (v._h !== h){ v._h = h; shell.style.setProperty("--rb-view", h + "px"); }
+  if (v._id !== id){ v._id = id; v.firstChild.style.backgroundImage = 'url("assets/tracks/' + id + "-wide.webp" + RB_VER + '")'; }
+  const me = rows.filter(function(r){ return r.me; })[0] || rows[0], x = Math.round((me ? me.finished ? 1 : me.p : 0) * 200) / 200; if (v._x !== x){ v._x = x; v.firstChild.style.transform = "translateX(" + -x * 22 + "%)"; }
+}
 function rrgRaceBarPaint(shell, rows){
   if (!shell) return;
   if (!rows){ shell.hidden = true; return; }
   shell.hidden = false;
   if (!shell.firstChild){
     shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
-      '<div class="rb-track"><div class="rb-finish"></div></div>';
+      '<div class="rb-track"><div class="rb-view" aria-hidden="true"><i></i></div><div class="rb-finish"></div></div>';
   }
   const track = shell.querySelector(".rb-track");
   if (!track) return;
+  rrgRaceView(shell, track, rows);
   if (!shell._markers) shell._markers = {};
   const seen = {};
   // The leader: the highest progress; a finished seat
@@ -481,7 +492,7 @@ function rrgRacePaint(shell, rows, total){
   if (crowd) rows = rrgCast(racers);
   if (!shell.firstChild){
     shell.innerHTML = '<div class="rb-title">' + RRG.ic("flag") + escapeHTML(RRG.t("sd.raceH")) + '</div>' +
-      '<div class="rb-track"><div class="rb-finish"></div></div>';
+      '<div class="rb-track"><div class="rb-view" aria-hidden="true"><i></i></div><div class="rb-finish"></div></div>';
   }
   if (!shell.querySelector(".rb-chase")){
     const line = document.createElement("p");
@@ -503,8 +514,8 @@ function rrgRacePaint(shell, rows, total){
   if (crowd || shell._pack) rrgPack(shell, crowd ? racers : null);
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
-  if (shell._round !== key){ shell._round = key; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
-  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ if (window.RaceWatch) RaceWatch.paint(shell, racers, total); return; }
+  if (shell._round !== key){ shell._round = key; shell._tall = 0; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ const box = shell.querySelector(".r3d-host"); if (box && box.offsetHeight) shell._tall = box.offsetHeight; if (window.RaceWatch) RaceWatch.paint(shell, racers, total); return; }
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
   if (window.RaceWatch) RaceWatch.paint(shell, racers, total);   // v2.320.0: who is home can look along the race
@@ -624,6 +635,7 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   if (typeof stRenderRace === "function") stRenderRace(mpState.room); else if (typeof sdRenderRace === "function") sdRenderRace();
 });
 function rrgRace3DLoad(){
+  if (window.TPGL && TPGL.flat && TPGL.flat()) return;      // Ultra low: no 3D is fetched
   if (window.Race3D || document.querySelector('script[src^="race3d.js"]')) return;
   const s = document.createElement("script");
   s.type = "module"; s.src = "race3d.js" + RB_VER;

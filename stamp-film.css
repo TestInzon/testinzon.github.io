@@ -127,6 +127,13 @@ body.game-page.stamp-page .podium-block.revealed .podium-top{ animation:sfPlace 
   body.game-page.stamp-page .podium-block[data-place="1"] .podium-avatars img{ width:98px; height:98px; }
 }
 
+/* The drawn podium stands on the festival's stage too (v2.659.0): Ultra low, or a device without 3D. The picture is the 3D place with nobody on it, taken once */
+body.game-page.stamp-page #gameRecap:not(.p3-on) .recap-podium{ box-sizing:border-box; min-height:330px; padding:18px 8px 20px; overflow:hidden; border:3px solid var(--ink-line); border-radius:14px;
+  background:linear-gradient(rgba(20,16,58,.5), rgba(20,16,58,.28) 55%, rgba(20,16,58,.1)), url("assets/stamp-film/festival.webp") 50% 100%/cover no-repeat #2A2A78; }
+body.game-page.stamp-page #gameRecap:not(.p3-on) :is(.podium-names, .podium-total, .podium-top .title-line){ color:#FFF; text-shadow:0 2px 0 #14103A, 0 0 10px #14103A, 0 0 4px #14103A; }
+body.game-page.stamp-page #gameRecap:not(.p3-on) .tm-pod .podium-names{ text-shadow:none; }
+@media (min-width:700px){ body.game-page.stamp-page #gameRecap:not(.p3-on) .recap-podium{ min-height:clamp(330px, 47vh, 420px); } }
+
 .sf-shake{ animation:sfShake .3s linear !important; } .sf-shake-hard{ animation:sfShakeHard .4s linear !important; }
 @keyframes sfShake{ 0%,100%{ transform:none; } 25%{ transform:translate(-2px,3px); } 50%{ transform:translate(2px,-2px); } 75%{ transform:translate(-1px,1px); } }
 @keyframes sfShakeHard{ 0%,100%{ transform:none; } 15%{ transform:translate(-7px,6px) rotate(-.3deg); } 35%{ transform:translate(6px,-5px) rotate(.3deg); } 55%{ transform:translate(-4px,3px); } 75%{ transform:translate(2px,-2px); } }

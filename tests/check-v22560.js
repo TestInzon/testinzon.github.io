@@ -9,7 +9,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), url = require("url"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
-const box = { document: { currentScript: { src: "race-track.js?v=1" }, getElementById: () => null }, RRG: { t: k => k }, Math, Object, setTimeout, setInterval: () => 0, clearTimeout }; box.window = box;
+const box = { document: { currentScript: { src: "race-track.js?v=1" }, getElementById: () => null, addEventListener(){} }, RRG: { t: k => k }, Math, Object, setTimeout, setInterval: () => 0, clearTimeout }; box.window = box;
 vm.createContext(box); vm.runInContext(read("race-track.js"), box);
 const T = box.RaceTrack, LIST = [...T.LIST], app = read("app-common.js"), css = read("race-track.css"), r3 = read("race3d.js"), fv = read("fast-victorious.html");
 const room = (votes, more) => Object.assign({ status: "lobby", players: { a: {}, b: {}, c: {}, z: { isBot: true } }, trackVotes: votes }, more);

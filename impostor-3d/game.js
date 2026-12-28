@@ -15,6 +15,9 @@
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), VER = new URL(import.meta.url).search;
 const ORDER = ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']; // as in kit.js
 export const PLACES = ['study', 'village', 'library', 'train', 'lodge', 'bridge', 'camp'];
+/* The same room with nobody in it, by day and by night, wide and upright (v2.659.0): where no film is, it stands behind the full screen scenes and at the top of
+   the round. Which one goes by the part of the round alone, the same for everybody. */
+const view = (id, day, tall) => `assets/places/${id}-${day ? 'day' : 'night'}${tall ? '-tall' : ''}.webp${VER}`, BY_DAY = { clues: 1, reveal: 1, debate: 1, results: 1 };
 const thumb = id => `assets/places/${id}.webp${VER}`;
 const T = (k, p) => RRG.t(k, p), esc = s => escapeHTML(s), still = () => impReducedMotion(), name = pid => impPlayerName(impState.room, pid), named = pid => impNameHTML(impState.room, pid);   // named: with the small robot beside a bot's
 const now = () => (impNowMs() - base) / 1000; let base = 0;
@@ -25,12 +28,13 @@ const forced = { full: FULL, light: LIGHT, stills: STILLS, off: OFF }[q.get('fil
 const held = () => !!(window.TPGL.held && window.TPGL.held()); let byChip = false;
 function firstLevel() {
   if (forced !== undefined) return forced;
+  if (twoD()) return STILLS;
   if (window.TPGL.eased && window.TPGL.can(true)) { if (held()) return FULL; if (window.TPGL.eased() >= 5) return LIGHT; }   // what was picked in Settings, or what this device settled at (TPGL)
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Date.now() - s.at < 14 * 864e5) return s.level; } catch (e) {}
   if (window.TPGL.can(true)) return (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency || 8) <= 2 ? LIGHT : FULL;
   return window.TPGL.can() ? STILLS : OFF;
 }
-let level = OFF;
+let level = OFF; const twoD = () => !!(window.TPGL.flat && window.TPGL.flat()) && forced === undefined;      // Ultra low (v2.659.0): no film; the vote for the place and its pictures stay
 function step(to, why) { level = to; if (forced === undefined) try { localStorage.setItem(KEY, JSON.stringify({ level, at: Date.now(), why })); } catch (e) {} }
 
 /* ---------- the places and the votes ---------- */
@@ -143,8 +147,16 @@ function fault(e) {
 /* a greeting is for a person, not for a seat: whoever is still here is greeted where they sit now, and nobody who has gone */
 function reseat() { marks = marks.map(m => m.k === 'hello' ? { ...m, seat: seat(m.pid) } : m).filter(m => m.k !== 'hello' || m.seat >= 0); }
 /* this device can't draw it: remembered for two weeks. For this visit the vote and the still pictures stay, so nothing vanishes under somebody's eyes. */
-function stop() { step(OFF, 'slow'); level = STILLS; weak = flat = true; letFilm(); clearTimeout(timer); if (inFull) stage(); amb(''); if (impState.room && impState.room.status !== 'lobby') away(); }
-function away() { if (win) win.hidden = true; document.documentElement.classList.remove('i3', 'i3-stand'); } // a round without the film looks as it does on a device without 3D
+function stop() { document.dispatchEvent(new Event('tp-gave-up')); step(OFF, 'slow'); level = STILLS; weak = flat = true; letFilm(); clearTimeout(timer); if (inFull) stage(); amb(''); if (impState.room && impState.room.status !== 'lobby') away(); }
+/* Ultra low picked: as stop(), but it is a choice and not a verdict on the device, so nothing is remembered here and Undo has the film again */
+let laid = false;
+function lay() {
+  if (twoD() === laid || level < 0) return; laid = !laid;
+  if (laid) { weak = flat = true; level = STILLS; letFilm(); clearTimeout(timer); if (inFull) stage(); amb(''); if (impState.room && impState.room.status !== 'lobby') away(); }
+  else { weak = flat = false; slips = 0; level = firstLevel(); if (level < 0) { weak = flat = true; level = STILLS; return; } const room = impState.room; if (room && room.status !== 'closed') { if (win) { win.hidden = false; document.documentElement.classList.add('i3'); } if (want) wish(want, 0); stage(); } }
+  if (typeof impRenderRoom === 'function' && impState.room) try { impRenderRoom(); } catch (e) {}
+}
+function away() { if (win) { win.hidden = false; win.classList.add('flat'); } document.documentElement.classList.remove('i3', 'i3-stand'); scenery(); } // a round without the film looks as it does on a device without 3D
 function rest() { if (mod) mod.letGo(); asked = ''; if (F) try { F.dispose(); } catch (e) {} else if (keep) window.TPGL.free(keep); F = null; have = ''; keep = null; cv = null; want = null; marks = []; if (holder) { holder.firstChild.replaceChildren(); holder.classList.remove('on'); } document.documentElement.classList.remove('i3', 'i3-stand'); if (win) win.hidden = true; if (full) full.hidden = true; amb(''); }
 function push(m, sync = true) { marks = marks.filter(x => x.at < m.at || x.k !== m.k || x.at !== m.at); marks.push(m); if (F && sync) F.setMarks(marks); }
 const cut = at => { marks = marks.filter(m => m.at < at); }; // what was planned gives way to what happened
@@ -225,8 +237,18 @@ function watch() {
   const c = $('impCine'); if (!c || c.dataset.i3) return; c.dataset.i3 = 1;
   new MutationObserver(stage).observe(c, { attributes: true, attributeFilter: ['hidden', 'class'] }); stage();
 }
+// the notice of a slow device (slow.js) waits for the calm parts of a round: by the part alone, the same for everybody, whatever they play
+window.TPSlowWait = () => { const r = impState.room, c = $('impCine'); return inFull || !!c && !c.hidden || !!r && r.status === 'playing' && !/^(clues|reveal|debate|vote|results)$/.test((r.imp || {}).phase || ''); };
+let shown = '';
+function scenery() {
+  const c = $('impCine'); if (!c || level < 0) return; const room = impState.room, at = flat && want && room ? want.place : '', day = !!at && !!BY_DAY[(room.imp || {}).phase], key = at && at + day + (innerHeight > innerWidth);
+  if (at && !c.querySelector('.cine-room')) c.insertAdjacentHTML('afterbegin', '<i class="cine-room" aria-hidden="true"></i>');
+  document.documentElement.classList.toggle('i3-pic', !!at); if (key === shown) return; shown = key; if (!at) return;
+  document.documentElement.style.setProperty('--pic', `url("${new URL(view(at, day, innerHeight > innerWidth), document.baseURI).href}")`); if (win && room.status !== 'lobby') win.querySelector('.i3-still').src = view(at, day);
+  for (const d of [0, 1]) for (const u of [view(at, d, innerHeight > innerWidth), view(at, d)]) { const i = new Image(); i.src = u; }      // the other half of the day too, before anybody writes
+}
 function stage() {
-  const c = $('impCine'); if (!c || level < 0) return; const live = !c.hidden && !!want && !!impState.room && !flat;
+  scenery(); const c = $('impCine'); if (!c || level < 0) return; const live = !c.hidden && !!want && !!impState.room && !flat;
   if (live !== c.classList.contains('film')) c.classList.toggle('film', live);
   if (live === inFull) { const l = liftOf(c); if (l !== lift) { lift = l; if (F) F.lift = l; } return; }
   inFull = live; full.hidden = !live; if (live) full.querySelector('.i3-still').src = thumb(want.place); (live ? full : win).querySelector('.i3-view').appendChild(holder); lift = live ? liftOf(c) : 0; size(); warm = 0; if (F) { draw(performance.now(), true); run(); }
@@ -247,7 +269,7 @@ const liftOf = c => c.querySelector('.cine-deal') ? 0.2 : c.querySelector('.cine
 let roundKey = '', dayKey = '';
 function lobby(room) {
   dom(); if (level < 0) return; if (roundKey) { roundKey = dayKey = ''; marks = []; if (flat && !weak) { flat = false; slips = 0; } }
-  document.documentElement.classList.add('i3'); home(true); win.hidden = false; const ids = impPlayerOrder(room), v = ((room.imp || {}).placeVotes || {})[impState.playerId] || mine;
+  document.documentElement.classList.toggle('i3', !flat); home(true); win.hidden = false; win.classList.remove('flat'); scenery(); const ids = impPlayerOrder(room), v = ((room.imp || {}).placeVotes || {})[impState.playerId] || mine;
   if (v) mine = v; const lead = countPlaces((room.imp || {}).placeVotes, inRoom(room)), best = PLACES.slice().sort((a, b) => lead[b].length - lead[a].length)[0], place = PLACES.includes(v) ? v : best;
   if (!marks.length || marks[0].k !== 'lobby') { marks = [{ k: 'lobby', at: Math.min(0, now()) }]; if (F) F.setMarks(marks); }
   if (met && met.code === impState.code) { const n = ids.filter(p => !met.ids.includes(p) && p !== impState.playerId).pop(); if (n) comer = n; } met = { code: impState.code, ids };
@@ -282,16 +304,16 @@ const lights = { clues: 1, reveal: 0.9, debate: 0.45, vote: 0 }; // a day passes
 const light = (room, k) => impCinematic(room) ? { day: lights[k] } : {};
 function playing(room, fresh) {
   dom(); if (level < 0) return; const imp = room.imp || {}, key = impState.code + ':' + room.round, phase = imp.phase || 'clues';
-  document.documentElement.classList.toggle('i3', !flat); home(false); win.hidden = flat; drawVotes(room);
+  document.documentElement.classList.toggle('i3', !flat); home(false); win.hidden = false; win.classList.toggle('flat', flat); drawVotes(room);
   if (roundKey !== key) {
     roundKey = key; mine = ''; const p = roundPlace(room), ids = impPlayerOrder(room).filter(pid => (imp.names || {})[pid] || (imp.turnOrder || []).includes(pid)), w = { place: p.id, cast: castOf(room, ids.length ? ids : impPlayerOrder(room)), fast: !impCinematic(room), tied: p.tied };
-    cast = w.cast; picture(w.place); const t = now();
+    cast = w.cast; if (!flat) picture(w.place); const t = now();
     if (fresh) { const o = opening(p.tied, w.fast); marks = [{ k: 'open', at: t + o.clash, sky: w.fast ? 0.7 : 1.8 }, { k: 'deal', at: t + o.wait }]; }
     else marks = [{ k: 'deal', at: t - 60 }, ...joined(room, t)];
     if (F) F.setMarks(marks); wish(w, fresh ? 40 : 0);
   }
   if (phase === 'clues' && !marks.some(m => m.k === 'write' || m.k === 'dawn' || m.k === 'wake' || VOTED.includes(m.k))) { const d = marks.find(m => m.k === 'deal'); push({ k: 'write', at: Math.max(now() + 0.05, d ? d.at + 5.5 : 0) }); } // fast mode writes straight after the cards
-  if (phase === 'results' && (imp.result || {}).voided && !marks.some(m => m.k === 'after')) push(end(room, now()));
+  scenery(); if (phase === 'results' && (imp.result || {}).voided && !marks.some(m => m.k === 'after')) push(end(room, now()));
   texts(room);
 }
 function opening(tied, fast) { const clash = tied && !still() ? ImpCine.tiePlan(tied.length, 0, true).end + 0.1 : 0; return { clash, wait: clash + (fast ? 1.4 : 3.4) }; }
@@ -407,12 +429,13 @@ function onRoom(room, fresh) {
 }
 function join() {
   if (typeof impState === 'undefined' || !window.ImpCine) return;
-  level = firstLevel(); if (level < 0) return; const C = window.ImpCine, sync = C.sync, reset = C.reset, say = C.chat;
+  level = firstLevel(); if (level < 0 && forced !== undefined) return; if (twoD()) laid = weak = flat = true; else if (level < 0) { level = STILLS; weak = flat = true; }      // no 3D here at all: the vote and the pictures all the same
+  document.addEventListener('tp-gfx', lay); const C = window.ImpCine, sync = C.sync, reset = C.reset, say = C.chat;
   C.sync = room => { sync(room); try { onRoom(room); } catch (e) { fault(e); } };
   C.reset = k => { reset(k); if (!k) { roundKey = dayKey = was = mine = started = ''; base = 0; rest(); } };
   C.chat = m => { say(m); try { chat(m); } catch (e) {} };
   document.addEventListener('imp:moment', e => { if (level < 0 || !impState.room) return; try { if (impState.room.status === 'playing' && !roundKey) onRoom(impState.room, true); const f = ON[e.detail.name]; if (f && want) f(e.detail); } catch (x) { console.warn('imp3d', x); } });
-  addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(points, 120); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
+  addEventListener('resize', () => { clearTimeout(join.t); join.t = setTimeout(points, 120); scenery(); }); document.addEventListener('tp-lang-change', () => { have = ''; if (impState.room) onRoom(impState.room); if (want) wish(want, 200); });
   window.Imp3D = { opens, ahead, live: () => !!want && level >= 0 && !flat, get film() { return F; }, get making() { return !!asked; }, get level() { return level; }, get marks() { return marks; }, get place() { return want ? want.place : ''; } };
   if (impState.room) onRoom(impState.room);
 }

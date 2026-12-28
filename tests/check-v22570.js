@@ -57,6 +57,6 @@ for (const [n, max] of [["st-film", 140000], ["st-press", 20000], ["st-press-las
 check("the sounds can be made again", /st-film/.test(read("tools/stamp-cine-sounds.py")));
 const F = vm.runInNewContext(/export const FRUITS = (\[[^\]]*\])/.exec(mt)[1]), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])); let close = 999; F.forEach((a, i) => F.forEach((b, j) => { if (i < j) close = Math.min(close, far(a, b)); }));
 check("twelve fruits, twelve colours", F.length === 12 && new Set(F).size === 12 && close > 24, close); check("all ten characters have a desk", new Set(vm.runInNewContext(/export const IDS = (\[[^\]]*\])/.exec(three)[1])).size === 10);
-check("reduced motion: nothing of it moves", /\.sc-calm, \.sc-calm \*\{ animation:none !important; transition:none !important; \}/.test(css) && /if \(flat \|\| calm\(\)/.test(js));
+check("reduced motion: nothing of it moves", /\.sc-calm, \.sc-calm \*\{ animation:none !important; transition:none !important; \}/.test(css) && /if \(flat \|\| [^\n]*calm\(\)/.test(js));
 check("nothing in the scene is left to chance: every device sees the same", !/Math\.random|Date\.now/.test(three + mt + hall));
 console.log(`check-v22570: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

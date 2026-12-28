@@ -7,19 +7,21 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.658.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.658.0';
-import { fit, model } from './models3d.js?v=2.658.0';
-import { makeRoad, bump } from './race-road.js?v=2.658.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.658.0';
-import { AIR, airOf } from './race-air.js?v=2.658.0';
+import { loadCharacter } from './characters3d.js?v=2.659.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.659.0';
+import { fit, model } from './models3d.js?v=2.659.0';
+import { makeRoad, bump } from './race-road.js?v=2.659.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.659.0';
+import { AIR, airOf } from './race-air.js?v=2.659.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
 host.className = 'r3d-host';
 let renderer;
 // My house (house3d.js) only wants the cars, and draws them itself
-try { renderer = window.__raceCarsOnly ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); if (renderer) renderer.debug.checkShaderErrors = false; }
+// Ultra low (v2.659.0): the 2D road, and no 3D is begun
+const twoD = () => !!(window.TPGL && window.TPGL.flat && window.TPGL.flat());
+try { renderer = window.__raceCarsOnly || twoD() ? null : new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); if (renderer) renderer.debug.checkShaderErrors = false; }
 catch (e) { renderer = null; }
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 if (renderer) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap /* as the starting grid's: another kind would have every material built anew */; renderer.setPixelRatio(pixelRatio); host.appendChild(renderer.domElement); }
@@ -1472,6 +1474,7 @@ const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleC
 const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(real(rows));   // nobody loses the 3D race for a ghost that isn't there yet
 let full = '', plain = false;   // full: what was last made ready, with the ghost; plain: this device is too slow for one
 const crew = rows => plain ? real(rows) : rows;
+const gaveUp = () => document.dispatchEvent(new Event('tp-gave-up'));      // too slow for it: slow.js offers Ultra low
 function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
 async function warm(rows, free, total) {
   if (!renderer || warming || !window.Race3D.ok || running || grid) return;
@@ -1501,7 +1504,7 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > (window.TPGL.held && window.TPGL.held() ? 160 : SLOW_MS) && !ALWAYS) { if (rows.length !== real(rows).length) { plain = true; return; } if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
+    if (times[1] > (window.TPGL.held && window.TPGL.held() ? 160 : SLOW_MS) && !ALWAYS) { if (rows.length !== real(rows).length) { plain = true; return; } if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } gaveUp(); giveUp(); return; }
     warmed = fieldSig(real(rows)); full = whole(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
   } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === lanesFor(rows)) document.dispatchEvent(new CustomEvent('race3d-line')); }
@@ -1523,7 +1526,7 @@ function loop(now) {
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < (window.TPGL.eased && window.TPGL.eased() >= 3 ? 24 : 45) ? slow + 1 : 0;   // a steady 30 on purpose is no fault (TPGL)
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
     if (crawl >= 2 && pixelRatio <= 1 && !plain && !ALWAYS && [...byId.values()].some(c => c.ghost)) { plain = true; slow = crawl = 0; if (shellNow && shellNow._args) rrgRacePaint(...shellNow._args); return; }   // the first to go is the one who isn't there
-    if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
+    if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { gaveUp(); giveUp(); return; }
     if (window.TPGL.held && window.TPGL.held()) slow = 0;
     if (slow >= 2 && SHADE.on && !ALWAYS) { noShade(); slow = 0; }
     else if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
@@ -1568,6 +1571,8 @@ function settle() {
   if (def === place && wanted.from === stretch[0] && wanted.to === stretch[1]) return;
   place = def; stretch = [wanted.from, wanted.to]; lanesBuilt = 0; sig = ''; warmed = '';
 }
+/* Ultra low picked while a race is on: the 2D road goes on at once, with everybody where they are; Undo brings this one back the same way */
+let laid = false; document.addEventListener('tp-gfx', () => { if (!renderer || twoD() === laid) return; if (laid) { laid = false; window.Race3D.ok = true; } else if (window.Race3D.ok) { laid = true; giveUp(); return; } else return; document.dispatchEvent(new CustomEvent('race3d-off')); });
 window.Race3D = { ok: !!renderer, span: () => clamp((camSpan.b - camSpan.a) / LEN, 0.02, 1), want, settle, place: () => [place.id, ...stretch], paint, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, marks: road && road.marks, len: LEN }), warm, ready, version: '2.139.0', where: id => { const c = byId.get(id); return c ? (c.x - TRACK_START) / LEN : null; }, riding: id => { const c = byId.get(id); return c ? { ride: c.rode || 'car', paint: c.coat || '', seated: !!c.who, y: c.body.position.y, wheels: c.wheels.length } : null; }, seen: id => { const c = byId.get(id); return c ? (new THREE.Vector3(c.x, 0.5, c.z).project(camera).x + 1) / 2 * host.clientWidth : null; } };
 /* a racer's own car, parked: for the winner podium (podium3d-places.js), with the race's light models, which are here already;
    near: the full ones, for My house (house3d.js) */

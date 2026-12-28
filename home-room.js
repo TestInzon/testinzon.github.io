@@ -100,7 +100,10 @@
   /* the page comes first: the 3D (1 to 2 MB, kept by the browser afterwards) waits until everything else is there and nobody is just pressing something; with the phone's data saver on, the picture is enough */
   // a device that draws 3D with its processor would spend all of it on a view: there the picture stays (a check that wants the 3D sets TPHome3D)
   function able(){ return !!window.TPHome3D || (window.TPGL ? TPGL.can(true) : false); }
+  // Ultra low picked, or taken back, while the garage is here: the large picture, or the 3D again
+  document.addEventListener("tp-gfx", function(){ if (!with_ || !window.TPGL || !TPGL.flat || window.TPHome3D) return; var f = TPGL.flat(); if (f === later.flat || f === !H3 && f === lost) return; later.flat = f; if (look && look.on()) look.stop(); close(); paint(); later(); });
   function later(){
+    later.flat = !!(window.TPGL && TPGL.flat && TPGL.flat());
     if (!with_){ TPGarage.came(); return; }
     var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || !able()){ lost = true; v.classList.add("no-3d"); paint(); TPGarage.came(); return; }
     var go = function(){ if (document.hidden){ document.addEventListener("visibilitychange", go, { once: true }); return; } open(); }; setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 200); })(go, { timeout: 2500 }); }, 350);

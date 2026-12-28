@@ -108,6 +108,8 @@
       '<div class="cn-stack"><div class="cn-top"><span class="cn-ready">' + esc(o.ready) + '</span><span class="cn-ref">' + esc(o.ref) + "</span></div>" +
       '<div class="cn-lights"><i></i><i></i><i></i></div><div class="cn-num"></div></div>' +
       '<div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-flash"></div>');
+    if (o.map){ var cam = q(".cn-cam"); cam.classList.add("at"); cam.setAttribute("data-map", o.map);   // v2.659.0: without 3D too you start at the track that was voted for
+      cam.style.setProperty("--cn-pic", 'url("' + new URL(o.pic, document.baseURI).href + '")'); }
     opened = { o: o, left: o.left || 0, at: performance.now() };
     deepen(o, opened.left);
     var road = q(".cn-road"), rh = road.offsetHeight, rw = road.offsetWidth, rows = rs.length > 1 ? 2 : 1, cols = Math.ceil(rs.length / rows);

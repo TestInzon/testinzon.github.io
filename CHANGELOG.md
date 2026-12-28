@@ -14,6 +14,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏁 [2.659.0] — 2026-12-28 AEDT — Ultra low: everything in 2D, races too, and the site offers it when a device keeps lagging
+
+- **The owner:** "add a checker that if user FPS is lagging and making whole game lag they can get a notification to go ultra low and they can get
+  2D version of the races (allow this in settings too)".
+- **Settings, Graphics, has a fifth choice:** Ultra low (매우 낮음), "Everything in 2D, races too. For slow devices." No page asks the graphics chip for
+  anything then: races on the 2D road, Stamp the Word's hall, Impostor, My house, Home's garage, friends' garages, podiums and the character window.
+  It is kept on the device, not with the account, and can be changed in the middle of a game. Bug reports and the smoothness check name it.
+- **Whoever plays in 2D has a real game,** also on devices that never had 3D:
+  - The 2D race runs past its own place, on all seven tracks: the landmark slides by as your car goes. Before, it was a plain grey road.
+  - Fast & Victorious counts down in front of that place, on the track's own ground.
+  - Impostor shows the place that was voted for, by day and by night, at the top of the round, behind every full screen scene and behind whoever takes
+    the stand. Before, these were words on black. The place vote is there without 3D too.
+  - Stamp the Word's drawn podium stands on the lantern festival's stage. Before, it stood on plain green.
+- **The notice:** "This device is struggling. Switch to Ultra low?" with Switch and Not now. It counts how many pictures the page manages while 3D runs: under
+  twenty a second in seven of ten seconds, and only when Auto has already gone down to Low, when a level was picked by hand, or when a scene had to give up.
+  A moment of loading, a hidden tab, a phone that saves power or a page at rest never counts.
+- **It never gets in the way:** it stands over the picture that lags, never over a button, a box or the text of a verse, takes no focus, makes no sound and lets
+  whoever types go on typing. Full screen scenes come first. In Impostor it goes by the part of the round alone, the same for everybody. Not now is for the
+  whole day. After Switch, Undo stands there for eight seconds.
+- **Fair:** the 2D and the 3D race have the same timing. One of three players on a device twelve times slower, as host and as guest: the others kept their rhythm
+  in all three games.
+- **For whoever changes the 3D:** `TPGL.flat()` says that no 3D is wanted, `tp-gfx` says that it changed. A scene that gives up because it is too slow sends
+  `tp-gave-up`. A page says with `TPSlowWait` when the notice has to wait. A new race track needs assets/tracks/<id>-wide.webp, a new place in Impostor its four
+  pictures (night, day, each also upright): tests/check-v2-slow.js asks for them.
+- **Check:** tests/check-v2-slow.js, tests/slow.mjs (in tests/run-all.sh). No Firebase change. Revert point: the version before.
+- ⚠️ A real slow laptop and real phones: not yet tried. Our computer has no graphics chip.
 ## 🐛 [2.658.0] — 2026-12-28 AEDT — A race of more than ten stays inside the window
 
 - **Found by playing on Test with thirteen people:** in a round with more than ten the page could be pushed to the side, because each face on its team's line carried an unseen box along that slid out at the right. The lines keep that to themselves now, in both games.

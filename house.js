@@ -384,12 +384,14 @@
     if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); }
     $("hsView").classList.remove("is-3d", "no-3d");
     var mine = who;
-    import("./house3d.js" + VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: TPGarage.lite(), from: function(){ return TPGarage.brought(mine); }, badges: TPGarage.badges(), touched: touched, looked: function(){ if (eye_) eye_.used(); } }); }).then(function(h){
+    TPGarage.solid(VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: TPGarage.lite(), from: function(){ return TPGarage.brought(mine); }, badges: TPGarage.badges(), touched: touched, looked: function(){ if (eye_) eye_.used(); } }); }).then(function(h){
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
       return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); TPGarage.came(size); size(); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
-    }).catch(function(e){ console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); TPGarage.came(); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
+    }).catch(function(e){ if (e) console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); TPGarage.came(); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
   }
+  // Ultra low picked, or taken back, while this page is open: the picture of the garage, or the 3D again
+  var laid = !!(window.TPGL && TPGL.flat && TPGL.flat()); document.addEventListener("tp-gfx", function(){ if (!window.TPGL || !TPGL.flat || TPGL.flat() === laid) return; laid = !laid; if (!opening) return; opening = ""; if (eye_ && eye_.on()) eye_.stop(); open(); paint(); });
   if (window.ResizeObserver) new ResizeObserver(size).observe($("hsView")); TPHouseFrame.onChange(size);
 
   // ── The page ──

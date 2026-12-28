@@ -60,7 +60,7 @@
   try { navigator.userAgentData.getHighEntropyValues(["platformVersion", "model"]).then(function(h){ hint = h; if (st.open && !st.busy){ take(); render(); } }).catch(function(){}); } catch(e){}
   /* which graphics level they were playing on (the owner, 28 Dec 2026): what was picked, what was in use, and the lightest of this visit; and the chip. ko: for the form, which shows all that goes along */
   function graphics(ko){
-    var T = window.TPGL; if (!T || !T.gfx) return ""; if (!T.can()) return ko ? "3D 없음" : "no 3D"; if (!T.can(true)) return ko ? "3D 대신 그림" : "3D as still pictures"; var g = T.gfx(), n = function(k){ return ko ? { auto: "자동", high: "높음", medium: "보통", low: "낮음" }[k] : k.charAt(0).toUpperCase() + k.slice(1); };
+    var T = window.TPGL; if (!T || !T.gfx) return ""; if (T.gfx().pick === "ultra") return ko ? "그래픽 매우 낮음 (2D)" : "graphics Ultra low (2D)"; if (!T.can()) return ko ? "3D 없음" : "no 3D"; if (!T.can(true)) return ko ? "3D 대신 그림" : "3D as still pictures"; var g = T.gfx(), n = function(k){ return ko ? { auto: "자동", high: "높음", medium: "보통", low: "낮음" }[k] : k.charAt(0).toUpperCase() + k.slice(1); };
     return (ko ? "그래픽 " : "graphics ") + n(g.pick) + (g.pick === "auto" ? ko ? " (지금 " + n(g.now) + ")" : ", " + n(g.now) + " in use" : "") + (g.least !== g.now ? ko ? ", 가장 가벼울 때 " + n(g.least) : ", " + n(g.least) + " at its lightest" : "");
   }
   function device(ko){

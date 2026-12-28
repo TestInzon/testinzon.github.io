@@ -130,6 +130,7 @@ window.RaceTrack = (function(){
     var net = navigator.connection || {}; if (!window.Race3D || !Race3D.ok || !Race3D.fly || calm()) return false;
     return forced() || !(poor() || net.saveData || /(^|-)2g|3g/.test(net.effectiveType || ""));
   }
+  document.addEventListener("tp-gfx", function(){ if (!window.TPGL || !TPGL.flat || !TPGL.flat() || !up.live && !air) return; quiet(); if (fly) fly.stop(); film(null); if (up.live){ up.live = false; up.run++; up.at = Date.now(); begin(up.run); } });      // Ultra low: the pictures
   function giveUp(){ try { localStorage.setItem(KEY, "0|" + Date.now()); } catch(e){} quiet(); if (fly) fly.stop(); film(null); }
   function shots(id, tall){ return ["map", "1", "2"].map(function(k){ return "assets/tracks/" + id + "-" + k + (tall ? "-tall" : "") + ".webp" + VER; }); }
   /* a still picture that slowly moves; the one before it fades away under the new one */
@@ -225,7 +226,8 @@ window.RaceTrack = (function(){
     alonePaint();
   }
   /* what the vote, the count and the flight show and play on this screen, for ahead.js (v2.316.0): the pictures' addresses, the sounds' names */
-  function needs(id){ return { pics: [picture(id), shots(id)[0]].concat(above(id)), clips: HEARD }; }
+  function needs(id){ var line = id === "mountain" || id === "outback" ? "assets/tracks/" + id + "-line.webp" + VER : shots(id)[1], pics = [picture(id), shots(id)[0]].concat(above(id));   // line: the place behind the start line where there is no 3D (fv-cine.js); in the shot of these two somebody's cars drive by
+    if (pics.indexOf(line) < 0 && !(window.Race3D && Race3D.ok)) pics.push(line); return { pics: pics, clips: HEARD, start: line }; }
   return { LIST: LIST, needs: needs, count: count, draw: draw, goOn: goOn, part: part, now: now, raced: raced, want: want, start: start, soloStart: soloStart, lobby: lobby, solo: alonePaint, wire: wire,
     pick: pick, picked: function(){ return alone; }, leave: function(){ mine = ""; }, FLY: FLY, fly: aloft, land: land, looking: looking, shown: function(){ return [up.id, !!(fly && fly.on), up.ids.length]; } };
 })();

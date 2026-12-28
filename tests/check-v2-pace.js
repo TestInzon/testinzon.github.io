@@ -36,6 +36,7 @@ async function run({ wall = 0, warm = () => 1, pick, need, page = 0, hz = 60, ga
   x = await run({ need: () => 40, pick: "high" }); check("High: held on a slow chip too", x.ease === 0 && x.held && x.gfx.pick === "high" && x.gfx.now === "high" && !x.store.tp_ease, JSON.stringify(x.gfx));
   x = await run({ need: () => 2, pick: "medium" }); check("Medium: held on a quick one, at its full pace", x.ease === 2 && x.gfx.now === "medium" && x.fps > 58 && !x.low, JSON.stringify([x.gfx, x.fps]));
   x = await run({ need: () => 2, pick: "low" }); check("Low: no blur behind the panels, a steady 30", x.ease === 4 && x.low === true && Math.abs(x.fps - 30) < 1 && x.sizes[0] < 1.6, JSON.stringify([x.gfx, x.fps, x.sizes]));
+  x = await run({ need: () => 2, pick: "ultra", secs: 3 }); check("Ultra low: held, and says so", x.held && x.gfx.pick === "ultra" && x.gfx.now === "ultra" && x.low === true, JSON.stringify(x.gfx));
   x = await run({ need: () => 2, store: { tp_ease: JSON.stringify({ n: 3, at: 1.8e12 }) }, secs: 5 }); check("Auto says what it uses", x.gfx.pick === "auto" && x.gfx.now === "medium" && !x.held, JSON.stringify(x.gfx));
   x = await run({ need: () => 2, pick: "nonsense", secs: 3 }); check("anything else is Auto", x.gfx.pick === "auto" && x.ease === 0);
   x = await run({ need: () => 90, search: "?film=full" }); check("asked for by the address, for the checks: always the same", x.ease === 0 && !x.store.tp_ease, x.ease); x = await run({ need: () => 5, search: "?ease=2", secs: 3 }); check("a step to look at", x.ease === 2 && !x.store.tp_ease, x.ease);

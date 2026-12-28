@@ -77,6 +77,7 @@ window.TPCharacter = (function(){
   // ── 3D ── a chip of its own to draw with, and a line that isn't being saved (?3d=always asks for it anyway, as in the games; a check sets TPRing3D)
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   function able(){
+    if (window.TPGL && TPGL.flat && TPGL.flat()) return false;      // Ultra low
     if (window.TPRing3D !== undefined) return !!window.TPRing3D; if (/[?&]3d=always\b/.test(location.search)) return true; var n = navigator.connection || {}; if (n.saveData || /2g/.test(n.effectiveType || "") || able.not) return false;
     if (able.is === undefined) able.is = window.TPGL ? TPGL.can(true) : (function(){ try { return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); } catch(e){ return false; } })(); return able.is;
   }
@@ -183,6 +184,8 @@ window.TPCharacter = (function(){
     }
     function leave(){ clearTimeout(soon); if (!V) return; if (model){ if (model.close) wayBack(false); model = null; stage.classList.remove("is-live", "is-close"); pads(); } V.hide(); }
     function drop(){ var v = V; leave(); V = null; opening = null; solid = false; box.classList.remove("can-3d"); if (v) v.end(); draw(); }
+    function lay(){ if (V && !able()) drop(); }      // Ultra low picked meanwhile: the drawn picture
+    document.addEventListener("tp-gfx", lay);
     // whether it is looked at from close by: the ring around it goes, a phone's back button comes back out
     function sync(){
       if (!model) return; var c = V.at() > .06; if (c !== model.close){ model.close = c; stage.classList.toggle("is-close", c); wayBack(c); name(); if (typeof o.onNear === "function") o.onNear(c); } pads();
@@ -308,7 +311,7 @@ window.TPCharacter = (function(){
     return {
       getSelected: function(){ return ids[sel]; }, setSelected: function(id, withEye){ select(id, false); if (withEye !== undefined) setEye(withEye, false); },
       getEye: function(){ return eye; }, getLook: function(){ return H().look(ids[sel], eye); }, near: function(){ near(true); }, far: function(){ far(); }, isNear: function(){ return !!close || !!(model && model.close); }, cheer: function(){ if (model) V.react("finish"); return !!model; }, model: function(){ return V; },
-      end: function(){ leave(); var v = V; V = null; opening = null; solid = false; if (v) v.end(); },
+      end: function(){ document.removeEventListener("tp-gfx", lay); leave(); var v = V; V = null; opening = null; solid = false; if (v) v.end(); },
       refresh: function(){ faces(); if (close) layers(); name(); draw(); },
       stage: stage, card: function(id){ return cards[find(id)]; }
     };

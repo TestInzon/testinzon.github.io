@@ -39,6 +39,7 @@ function clip(n, g, at){ var S = sfx(); if (S && S.clip) try { S.clip(n, { gain:
 
 var can = null;
 function ok(){
+  if (TPGL.flat && TPGL.flat()) return false;      // Ultra low: the flat podium
   if (can !== null) return can;
   // Impostor's film draws already: no need to ask, which would wait for the chip
   can = "noModule" in HTMLScriptElement.prototype && (!!(window.Imp3D && Imp3D.film) || TPGL.can());

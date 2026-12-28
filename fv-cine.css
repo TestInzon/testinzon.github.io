@@ -57,6 +57,13 @@ html[lang^="ko"] .cn-num span.go{ font-size:16vh; font-size:min(72cqh, 25cqw, 15
 #fvCine[data-deep] .cn-bg, #fvCine[data-deep] .cn-road{ display:none; } #fvCine[data-deep] .cn-lights{ visibility:hidden; }
 #fvCine[data-deep] .cn-shade{ background:linear-gradient(rgba(10,16,40,.34), rgba(10,16,40,.06) 40%, transparent 62%); }
 
+/* The same start line without 3D (v2.659.0): the track's own place stands behind its own road. --cn-pic and data-map come with the scene (grid) */
+.cn-cam.at .cn-bg{ inset:-2% -2% calc(clamp(150px, 31vh, 320px) - 8px); background-image:var(--cn-pic); background-position:50% 88%; transform-origin:50% 100%; }
+.cn-cam.at .cn-shade{ background:linear-gradient(rgba(6,10,24,.4), rgba(6,10,24,.04) 60%, rgba(6,10,24,.14)); }
+.cn-cam[data-map="mountain"] .cn-road{ background:#7B6B5A; } .cn-cam[data-map="outback"] .cn-road{ background:#8A5A40; } .cn-cam[data-map="beach"] .cn-road{ background:#A8916B; } .cn-cam[data-map="harvest"] .cn-road{ background:#87735A; }
+.cn-cam[data-map="city"] .cn-road{ background:#2F3352; box-shadow:inset 0 7px 0 #FF4FA3, inset 0 12px 0 #3FD0FF; } .cn-cam[data-map="blossom"] .cn-road{ background:#8D7C6A; }
+.cn-cam:is([data-map="mountain"], [data-map="outback"], [data-map="beach"], [data-map="harvest"], [data-map="blossom"]) .cn-road{ box-shadow:inset 0 7px 0 rgba(255,255,255,.28), inset 0 12px 0 rgba(0,0,0,.16); }
+
 /* a phone on its side: the title left, the lights right, the count between */
 @media (max-height:520px){
   .cn-stack{ flex-direction:row; align-items:stretch; top:max(34px, 10vh); }

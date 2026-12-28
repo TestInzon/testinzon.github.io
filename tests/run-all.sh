@@ -62,7 +62,7 @@ wait
 ( one node tests/files.mjs; one node tests/smooth-check.mjs; one node tests/origin-light.mjs; one node tests/light.mjs ) &   # and the smoothness check a player starts in Settings; and Origin, which makes its chapters one by one
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
-( one node tests/stops.mjs; one node tests/house-light.mjs ) &   # and Impostor never holds the page while its table is made
+( one node tests/stops.mjs; one node tests/house-light.mjs; one node tests/slow.mjs ) &   # and Impostor never holds the page while its table is made; the notice of a slow device covers nothing, and Ultra low draws no 3D
 ( one node tests/furnish-fit.mjs ) &
 # a garage arranged by whoever lives there: nothing stands in anything, whatever an account says, with mouse, finger and keys
 ( one node tests/arrange.mjs ) &

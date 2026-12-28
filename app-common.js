@@ -43,7 +43,7 @@ function ssSet(key, value){
    may throw a place away (tests/check-v2-frozen.js). */
 window.TPGL = (function(){
   const kept = {}, marks = new WeakMap();
-  let can = null, strict = null, front = null, said = null;
+  let can = null, strict = null, front = null, said = null, helped = false; const HERE = document.currentScript && document.currentScript.src || "";
   /* How much a device's chip can do is found out by the site itself, with no setting (v2.639.0; the owner's friend's laptop, 28 Dec 2026: a chip that is part of the
      processor). While a scene runs, every sixth picture is timed on the chip itself. Pictures that come late AND keep the chip busy for more than half of their time
      make the scenes one step lighter, for all of them and for two weeks. What costs most for what it shows goes first:
@@ -51,13 +51,19 @@ window.TPGL = (function(){
        5 the scene's own light version (eased() says so)
      It asks nothing but the clock, so it is the same whoever plays which part. A step is taken where the film cuts (cut()), or else after some seconds; fur and
      softness fade. A device that keeps up is never touched. ?ease=2 in the address: that step, to look at it. tests/check-v2-pace.js */
+  /* The first 3D picture of this page, or a scene that gave up because it was too slow ("tp-gave-up"): slow.js watches whether the device is up to it, and offers Ultra low */
+  function help(gave){ if (gave) TPGL.gave = true; if (helped || !HERE) return; helped = true; try { const s = document.createElement("script"); s.src = HERE.replace("app-common.js", "slow.js"); document.head.appendChild(s); } catch(e){} }
+  try { document.addEventListener("tp-gave-up", function(){ help(true); }); } catch(e){}
   const MOST = 5, DOTS = [1, 1, .88, .88, .74, .74], loads = new WeakMap(), sized = new Map();
   /* The owner, 28 Dec 2026: "should we have a low, medium, high (default) graphics selection", then "make it automatically select and change depending on the
      device they own" (v2.643.0). tp_gfx: what was picked in Settings, for this device and not for the account: high, medium, low, or nothing: Auto, which
      walks the five steps itself. It begins where it stood last time. It goes back up when the chip has had plenty to spare for a while (a laptop that has
      cooled down): only if the richer step, by what it cost here before, would take less than half of a picture's time, ten minutes after the last change at the
      earliest, and twice as long each time that turned out too much, so it never goes to and fro. What was picked is held, whatever the clock says. */
-  const PICK = { high: 0, medium: 2, low: 4 }, name = function(n){ return n >= 4 ? "low" : n ? "medium" : "high"; };
+  /* The owner, 28 Dec 2026: "go ultra low and they can get 2D version of the races (allow this in settings too)" (v2.659.0). Ultra low is no 3D anywhere: can()
+     says no, so every place shows its 2D version, the one a device without 3D has always had. Never Auto's own choice: slow.js offers it. Whoever draws 3D
+     listens for tp-gfx and asks flat(). */
+  const PICK = { high: 0, medium: 2, low: 4, ultra: 5 }, name = function(n){ return pick === "ultra" ? "ultra" : n >= 4 ? "low" : n ? "medium" : "high"; };
   let ease = 0, next = 0, nextAt = 0, watching = true, pick = "auto", fixed = false, forced = false, own = { n: 0, at: 0, r: {}, hold: 6e5, up: 0 }, most = 0;
   function remember(){ try { localStorage.setItem("tp_ease", JSON.stringify(own)); } catch(e){} }
   function shown(){ if (ease > most) try { sessionStorage.setItem("tp_ease_most", most = ease); } catch(e){} try { document.documentElement.classList.toggle("gfx-low", ease >= 4); document.dispatchEvent(new Event("tp-gfx")); } catch(e){} }      // app.css: no blur behind the panels
@@ -66,7 +72,7 @@ window.TPGL = (function(){
     try { const s = JSON.parse(localStorage.getItem("tp_ease") || "null"); if (s && s.n >= 0) own = { n: Math.min(MOST, s.n | 0), at: s.at || 0, r: s.r || {}, hold: Math.max(6e5, s.hold || 0), up: s.up || 0 }; else own = { n: 0, at: 0, r: {}, hold: 6e5, up: 0 }; } catch(e){}
     if (own.n && Date.now() - own.at > 14 * 864e5){ own.n--; own.at = Date.now(); own.hold = 6e5; }      // two weeks: one step up, to see
   }
-  function settle(){ if (fixed) return; watching = pick === "auto"; next = watching ? own.n : PICK[pick]; if (next !== ease) apply(); }
+  function settle(){ if (fixed) return; watching = pick === "auto"; next = watching ? own.n : PICK[pick]; if (next !== ease) apply(); else shown(); }
   try {
     const l = new URLSearchParams(location.search), f = l.get("ease"); learned(); try { most = +sessionStorage.getItem("tp_ease_most") || 0; } catch(e){}
     forced = f !== null; if (f !== null || l.get("film") || l.get("3d")){ fixed = true; watching = false; ease = Math.min(MOST, Math.max(0, +f || 0)); } else { watching = pick === "auto"; ease = watching ? own.n : PICK[pick]; } next = ease; shown();
@@ -141,6 +147,7 @@ window.TPGL = (function(){
     // piles up, and once the pile is full, or a picture asks it something, the page would stand still, for good.
     // aim: how long a picture of this scene may take, in ms (17, or 33 where it asks for 30 a second)
     awake: function(r, aim){
+      if (!helped) help();
       if (front && r !== front) return false;
       aim = aim || 17; const full = aim; if (next !== ease && performance.now() > nextAt) apply();
       const half = ease >= 3 && aim < 30; if (half){ const L = loads.get(r), t = performance.now(); if (L && t - L.last < 26) return false; aim = 33; }
@@ -156,9 +163,10 @@ window.TPGL = (function(){
     eased: function(){ return ease; },
     // picked in Settings: then no scene makes itself lighter on its own. What saves a page from a chip that hangs goes on all the same
     held: function(){ return forced || pick !== "auto" && !fixed; },
-    // pick: auto, high, medium, low; now: what that comes to at this moment; least: the lightest of this visit
-    gfx: function(){ return { pick: pick, now: name(ease), step: ease, least: name(Math.max(most, ease)) }; },
-    setGfx: function(g){ try { if (g in PICK) localStorage.setItem("tp_gfx", g); else localStorage.removeItem("tp_gfx"); } catch(e){} learned(); pick = g in PICK ? g : "auto"; settle(); shown(); },
+    flat: function(){ return pick === "ultra" && !fixed; },      // no 3D: picked in Settings, or taken when slow.js offered it
+    // pick: auto, high, medium, low, ultra; now: what that comes to at this moment; least: the lightest of this visit
+    gfx: function(){ return { pick: pick, now: name(ease), step: ease, least: name(Math.max(most, ease)), fixed: fixed }; },
+    setGfx: function(g){ try { if (g in PICK) localStorage.setItem("tp_gfx", g); else localStorage.removeItem("tp_gfx"); } catch(e){} learned(); pick = g in PICK ? g : "auto"; settle(); },
     cut: function(){ if (next !== ease) apply(); },      // the film cuts to another view: the moment for a step nobody sees
     dots: function(){ return DOTS[ease]; },      // for a scene that sets its size itself
     took: function(r){ const L = loads.get(r); return L && L.is || 0; },      // ms the chip needs for a picture of this scene, 0: not known
@@ -214,6 +222,7 @@ window.TPGL = (function(){
     chipName: function(n){ const m = /^ANGLE \([^,]*, (.*?)(?:, [^,]*)?\)$/.exec(n = String(n || "")); return (m ? m[1] : n).replace(/\((?:R|TM)\)/gi, "").replace(/\(0x[0-9a-f]+\)/gi, "").replace(/ANGLE Metal Renderer: |\b(?:Direct3D|OpenGL|Vulkan).*$|\b[vp]s_\d.*$/g, "").replace(/\s+/g, " ").trim().slice(0, 60); },
     // can this device draw 3D? asked once a page; strict: with a chip of its own, not by the processor
     can: function(own){
+      if (pick === "ultra" && !fixed) return false;
       if (own){ if (strict === null && (strict = probe({ failIfMajorPerformanceCaveat: true }))) can = true; return strict; }
       if (can === null) can = probe(); return can;
     }
@@ -3489,10 +3498,20 @@ const RRG_STRINGS = {
   "gfx.high":        { en: "High", ko: "높음" },
   "gfx.medium":      { en: "Medium", ko: "보통" },
   "gfx.low":         { en: "Low", ko: "낮음" },
+  "gfx.ultra":       { en: "Ultra low", ko: "매우 낮음" },
   "gfx.autoIs":      { en: "Auto picks what this device can keep smooth. Right now: {name}.", ko: "자동은 이 기기가 부드럽게 보여줄 수 있는 만큼 골라요. 지금은 {name}이에요." },
   "gfx.highIs":      { en: "Everything: thick fur, soft backgrounds, every detail.", ko: "모두 보여줘요. 폭신한 털, 부드러운 배경, 세밀한 표현까지요." },
   "gfx.mediumIs":    { en: "Shorter fur and a little less sharp. Backgrounds stay soft.", ko: "털이 조금 짧아지고 살짝 덜 선명해요. 부드러운 배경은 그대로예요." },
   "gfx.lowIs":       { en: "No fur, no soft backgrounds, 30 pictures a second. Easiest on this device.", ko: "털과 부드러운 배경 없이 1초에 30장으로 보여줘요. 기기가 가장 편해요." },
+  // the notice that offers it (slow.js)
+  "slow.ask":        { en: "This device is struggling. Switch to Ultra low?", ko: "기기가 힘들어해요. 매우 낮음으로 바꿀까요?" },
+  "slow.askIs":      { en: "Everything in 2D, races too.", ko: "경주까지 모두 2D로 보여줘요." },
+  "slow.yes":        { en: "Switch", ko: "전환" },
+  "slow.no":         { en: "Not now", ko: "나중에" },
+  "slow.done":       { en: "Now in 2D.", ko: "이제 2D로 보여요." },
+  "slow.doneIs":     { en: "You can change this in Settings.", ko: "설정에서 언제든 바꿀 수 있어요." },
+  "slow.undo":       { en: "Undo", ko: "되돌리기" },
+  "gfx.ultraIs":     { en: "Everything in 2D, races too. For slow devices.", ko: "경주까지 모두 2D로 보여줘요. 느린 기기에 좋아요." },
   "gfx.none":        { en: "This device doesn't draw the 3D itself, so still pictures stand in for it.", ko: "이 기기에서는 3D가 돌아가지 않아서 그림으로 보여줘요." },
   "theme.section":   { en: "Theme", ko: "테마" },
   "lang.heldNote":    { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." },
