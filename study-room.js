@@ -29,6 +29,7 @@
      TPStudy.setup({ game, at(), where(at), go(at, player), seat(), make(), changed(room, was),
                      inRoom(room, first), out(), zone(room), spotOf(el, x, y), find(key, id), spots })
      TPStudy.open(button)  the window      TPStudy.join(code, byLink)      TPStudy.back()  after a refresh
+     setup also takes share: { on(), set(on), leads() } where a room can share one page (Origin: study-share.js)
      TPStudy.room() .me() .code() .isHost() .manages() .ref() .now() .write(updates) .moved()
    Checked by tests/check-v2-study-room.js and tests/study.mjs. */
 (function(root){
@@ -66,6 +67,22 @@ var W = {
   "st.curP": ["Turn this off and they can't see yours either.", "끄면 친구들도 내 커서를 볼 수 없어요."],
   "st.curOff": ["Cursors are off. Your friends don't see yours either.", "커서를 껐어요. 친구들도 내 커서를 볼 수 없어요."],
   "st.curOn": ["Cursors are on. You and your friends see each other's.", "커서를 켰어요. 친구들과 서로 커서를 볼 수 있어요."],
+  "st.page": ["One shared page", "함께 보는 페이지"],
+  "st.pageP": ["You turn the page for everyone. A word one friend opens is open for all.", "내가 모두를 위해 페이지를 넘겨요. 한 친구가 연 단어는 모두에게 열려요."],
+  "st.pageWaits": ["Your own page waits for you.", "내 페이지는 그대로 기다리고 있어요."],
+  "st.pageOn": ["Everyone shares one page now.", "이제 모두 한 페이지를 함께 봐요."],
+  "st.pageOnMine": ["Everyone shares one page now, and you turn it.", "이제 모두 한 페이지를 함께 보고, 내가 넘겨요."],
+  "st.pageOff": ["Everyone is back on their own page.", "모두 다시 자기 페이지로 돌아왔어요."],
+  "st.pageTurns": ["{name} turns the page for everyone.", "페이지는 {name}님이 모두를 위해 넘겨요."],
+  "st.pageSets": ["{name} chooses this for everyone.", "이건 {name}님이 모두를 위해 정해요."],
+  "st.pageLater": ["{name} turned the page. You follow once you finish typing.", "{name}님이 페이지를 넘겼어요. 입력을 마치면 따라가요."],
+  "st.pageOnLater": ["{name} started one shared page. You follow once you finish typing.", "{name}님이 페이지를 함께 보기 시작했어요. 입력을 마치면 따라가요."],
+  "st.leadLost": ["{name} lost the connection. Someone else can turn the page in a moment.", "{name}님의 연결이 끊겼어요. 잠시 뒤에 다른 사람이 페이지를 넘길 수 있어요."],
+  "st.noLine": ["The connection is gone. You can turn the page once it's back.", "연결이 끊겼어요. 다시 연결되면 페이지를 넘길 수 있어요."],
+  "st.leads": ["{name} leads", "{name}님이 이끌어요"],
+  "st.leadsN": ["{name} and {n} more lead", "{name}님 외 {n}명이 이끌어요"],
+  "st.youLead": ["You lead", "내가 이끌어요"],
+  "st.youLeadN": ["You and {n} more lead", "나와 {n}명이 함께 이끌어요"],
   "st.people": ["Here together", "함께 있는 사람"],
   "st.you": ["You", "나"],
   "st.hidden": ["cursor off", "커서 꺼짐"],
@@ -378,7 +395,7 @@ function arrived(){
     TPRooms.why(code, t("sd.hostClosed"), function(w){ if (!S.on) TPHost.gone(w, code); });
     return;
   }
-  S.room = r;
+  S.room = r; if (!was && S.back) S.first = r;   // after a refresh nothing is announced again
   if (S.alone){ if (page.changed) page.changed(r, was); if (!was && page.inRoom) page.inRoom(r, false); return; }
   if (TPHost.closed(r) || TPSeat.passed(r)) return;
   if (r.status === "closed"){ reset(); return TPHost.gone(t("sd.hostClosed"), code); }
@@ -417,7 +434,7 @@ function news(was, r){
   }
 }
 function welcome(){
-  if (S.back || page.news) return;
+  if (S.back || page.news || page.share && page.share.on()) return;   // onto a shared page: the line about that says enough
   var o = others(); if (!o.length) return;
   var host = o.indexOf(S.room.hostId) >= 0 ? S.room.hostId : o[0], p = players()[host];
   tell(t(o.length > 1 ? "st.hereN" : "st.here", { name: named(p), n: o.length - 1 }), page.go && p.at && p.at !== page.at() ? { words: t("st.goTo", { name: named(p) }), go: function(){ goTo(host); } } : null);
@@ -549,6 +566,12 @@ function pointers(){ return page.cursors !== false; }
 function sw(){
   return !pointers() ? "" : '<button type="button" class="st-switch" role="switch" aria-checked="' + !hidden + '" data-st="cur"><span class="st-cur-ic" aria-hidden="true"></span><span class="st-t"><b>' + esc(t("st.cur")) + "</b><small>" + esc(t("st.curP")) + '</small></span><span class="st-knob" aria-hidden="true"></span></button>';
 }
+/* One page for everybody in the room: a switch for whoever leads, for the others a word on who does (page.share: { on(), set(on), leads() }, study-share.js). */
+function one(){
+  var s = page.share; if (!s || !manages() && !s.on()) return "";
+  var inner = ic("book") + '<span class="st-t"><b>' + esc(t("st.page")) + "</b><small>" + esc(manages() ? t("st.pageP") : s.leads() + ". " + t("st.pageWaits")) + "</small></span>";
+  return manages() ? '<button type="button" class="st-switch st-one" role="switch" aria-checked="' + s.on() + '" data-st="page">' + inner + '<span class="st-knob" aria-hidden="true"></span></button>' : '<div class="st-switch st-one">' + inner + "</div>";
+}
 function html(){
   var h = { head: t("st.title"), body: "", foot: "", back: "" };
   if (view === "wait"){ h.body = '<p class="hm-ask st-wait" role="status">' + esc(busy) + "</p>"; return h; }
@@ -580,7 +603,7 @@ function html(){
   }
   var ids = people();
   h.body = said() + '<div class="st-code"><span>' + esc(t("st.room")) + "</span><b>" + esc(S.code) + '</b></div><div class="st-ways">' + btn("share", copiedAt > Date.now() - 2500 ? t("st.copied") : t("st.share"), ids.length < 2 ? "primary" : "", copiedAt > Date.now() - 2500 ? "check" : "share") +
-    (O.uid() ? btn("invite", t("st.invite"), "", "userplus") : "") + "</div>" + sw() + "<h3>" + esc(t("st.people")) + " · " + ids.length + '</h3><ul class="hm-list">' + ids.map(row).join("") + "</ul>" + (ids.length < 2 ? '<p class="hm-say">' + esc(t("st.alone")) + "</p>" : "");
+    (O.uid() ? btn("invite", t("st.invite"), "", "userplus") : "") + "</div>" + one() + sw() + "<h3>" + esc(t("st.people")) + " · " + ids.length + '</h3><ul class="hm-list">' + ids.map(row).join("") + "</ul>" + (ids.length < 2 ? '<p class="hm-say">' + esc(t("st.alone")) + "</p>" : "");
   h.foot = '<div class="hm-two">' + (manages() ? '<button type="button" data-host-open="lobby">' + ic("crown") + "<span>" + esc(t("host.menu")) + "</span></button>" : "") + btn("leave", t("sd.leaveRoom"), "", "signout") + "</div>";
   return h;
 }
@@ -655,6 +678,7 @@ async function press(a, id, b){
   }
   if (!S.on) return;
   if (a === "share") return share();
+  if (a === "page"){ var was = page.share.on(); page.share.set(!was); return sound(was ? "toggleOff" : "toggleOn"); }
   if (a === "invite" || a === "leave"){ note = null; return show(a); }
   if (a === "leaveYes"){ var code = S.code; busy = t("st.leaving"); view = "wait"; draw(); await leave(); busy = ""; hide(); tell(t("seat.left", { code: code })); return sound("leave"); }
   if (a === "go"){ hide(); return goTo(id); }
@@ -689,17 +713,18 @@ function drawDock(){
   if (!live() || !S.room) return;
   if (!dock){
     dock = document.createElement("div"); dock.id = "studyDock"; dock.className = "st-dock"; dock.hidden = true;
-    dock.innerHTML = '<button type="button" class="st-who" aria-haspopup="dialog"></button><button type="button" class="st-cur" role="switch"><span class="st-cur-ic" aria-hidden="true"></span></button>';
+    dock.innerHTML = '<button type="button" class="st-who" aria-haspopup="dialog"></button><button type="button" class="st-page" aria-haspopup="dialog" hidden>' + ic("book") + '</button><button type="button" class="st-cur" role="switch"><span class="st-cur-ic" aria-hidden="true"></span></button>';
     var after = $("floatCluster"), inn = typeof page.dock === "function" ? page.dock() : page.dock;   // a page may give it a place of its own: then it lies in the page, a row
     if (inn){ dock.classList.add("is-in"); inn.appendChild(dock); } else if (after) after.insertAdjacentElement("afterend", dock); else document.body.appendChild(dock);
     dock.lastChild.hidden = !pointers();
     dock.firstChild.addEventListener("click", function(){ show("room", dock.firstChild); });
-    dock.lastChild.addEventListener("click", flip);
+    dock.lastChild.addEventListener("click", flip); dock.children[1].addEventListener("click", function(){ show("room", dock.children[1]); });
   }
   var o = others(), pl = players(), few = o.slice(0, o.length > 3 ? 2 : 3);
   var h = few.length ? few.map(function(id){ return '<span class="st-f' + (pl[id].online === false ? " is-off" : "") + '">' + O.face(pl[id]) + "</span>"; }).join("") + (o.length > few.length ? '<span class="st-more">+' + (o.length - few.length) + "</span>" : "") : ic("userplus");
   if (dock._h !== h){ dock._h = h; dock.firstChild.innerHTML = h; }
   dock.firstChild.setAttribute("aria-label", t("st.dock", { code: S.code, n: o.length + 1 })); dock.firstChild.title = t("st.title");
+  var one = dock.children[1], on = !!page.share && page.share.on(); one.hidden = !on; if (on){ one.title = t("st.page") + ", " + page.share.leads(); one.setAttribute("aria-label", one.title); }
   dock.lastChild.setAttribute("aria-checked", String(!hidden)); dock.lastChild.setAttribute("aria-label", t("st.cur")); dock.lastChild.title = t("st.cur");
   if (dock.hidden){ dock.hidden = false; if (page.docked) page.docked(); }
 }
@@ -741,7 +766,7 @@ function wire(){
 root.TPStudy = {
   setup: function(p){ page = p; wire(); adopt(); },
   open: function(b){ note = null; show(S.on ? "room" : busy ? "wait" : "start", b || null); }, close: hide, isOpen: function(){ return !!el && !el.hidden; },
-  join: join, back: back, create: create, alone: alone, isAlone: function(){ return S.on && !!S.alone; }, leave: leave, tell: tell, most: most, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
+  join: join, back: back, create: create, alone: alone, isAlone: function(){ return S.on && !!S.alone; }, leave: leave, tell: tell, hush: hush, most: most, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
   room: function(){ return S.on && !S.left ? S.room : null; }, me: function(){ return S.me; }, code: function(){ return S.code; }, isHost: isHost, manages: manages, people: list, ref: function(){ return S.ref; }, now: clock,
   write: function(up){ return S.on && !S.left ? S.ref.update(up) : Promise.reject(); }, hidden: function(){ return hidden; }, _S: function(){ return S; }
 };

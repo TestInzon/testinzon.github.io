@@ -126,6 +126,7 @@ var PARTS = [
       { h: ["Study together", "함께 공부하기"], rows: [
         ["users", ["Up to {room.origin} friends in one room", "한 방에 {room.origin}명까지"], ["Start a room beside the word Home and share its link. Everyone keeps their own page: own version, own level, own covered words.", "‘홈’ 옆의 버튼으로 방을 만들고 링크를 보내세요. 번역본, 레벨, 가려진 단어는 각자 자기 것 그대로예요."]],
         ["eye", ["See where your friends are", "친구가 어디를 보는지"], ["Their cursors stand on the same words on your page. Press a name to go where that friend is.", "친구의 커서가 내 화면의 같은 단어 위에 보여요. 이름을 누르면 그 친구가 있는 곳으로 가요."]],
+        ["book", ["One shared page", "함께 보는 페이지"], ["The host or a co-host can switch it on. Then they turn the page for everyone, and a word one friend opens is open for all. Your own page waits for you.", "호스트나 공동 호스트가 켤 수 있어요. 그러면 모두를 위해 페이지를 넘기고, 한 친구가 연 단어는 모두에게 열려요. 내 페이지는 그대로 기다리고 있어요."]],
         ["lock", ["Friends' cursors", "친구들의 커서"], ["Turn them off at any time. Then nobody sees yours either.", "언제든지 끌 수 있어요. 그러면 내 커서도 아무에게도 안 보여요."]],
         ["heart", ["Your progress stays yours", "내 기록은 그대로"], ["Nothing a friend taps changes what you have learned.", "친구가 무엇을 눌러도 내가 익힌 기록은 바뀌지 않아요."]] ] }
     ] },

@@ -11,17 +11,29 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8").replace(/\r\n/g, "\n");
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x === undefined ? "" : "  " + JSON.stringify(x))); } };
-const room = read("study-room.js"), side = read("study-origin.js"), page = read("origin.html"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/[^\n]*/g, "$1");
+const room = read("study-room.js"), side = read("study-origin.js"), share = read("study-share.js"), page = read("origin.html"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/[^\n]*/g, "$1");
 
 // alone, nothing of it is there
-["study-room.js", "study-origin.js", "live.js", "host-menu.js", "still-here.js", "study-room.css", "live.css", "host-menu.css", "still-here.css"].forEach(f => {
+["study-room.js", "study-share.js", "study-origin.js", "live.js", "host-menu.js", "still-here.js", "study-room.css", "live.css", "host-menu.css", "still-here.css"].forEach(f => {
   check("origin.html fetches " + f + " only for a room", !new RegExp("<(script|link)[^>]*[\"']" + f.replace(".", "\\.")).test(page));
   check(f + " is among what a room fetches", new RegExp("\"" + f.replace(".", "\\.") + "\\?v=").test(page)); });
 check("one line switches it off", /\n\s*(var|const|let) STUDY_ON = (true|false);/.test(page), (page.match(/.*STUDY_ON =.*/) || [])[0]);
 check("the way in is hidden until it can open", /id="studyOpen"[^>]*hidden/.test(page));
 
 // a friend never touches my progress
-["saveState", "originData", "allStates", "toggleWord", "localStorage", "setItem", "tpOriginSave", "awardShells", "TPShells", "TPBadges"].forEach(k => check("Origin's side leaves " + k + " alone", !new RegExp("\\b" + k + "\\b").test(bare(side))));
+["saveState", "originData", "allStates", "toggleWord", "localStorage", "setItem", "tpOriginSave", "awardShells", "TPShells", "TPBadges"].forEach(k => check("Origin's side leaves " + k + " alone", !new RegExp("\\b" + k + "\\b").test(bare(side) + bare(share))));
+
+// one shared page (28 Dec 2026): it lies over the reader's own page, and only their own is saved or counted
+check("the shared page has its words in a place of its own", /function st\(\)\{return shared\?shared\.book\(\):allStates\[currentTranslation\];\}/.test(page));
+const save = page.slice(page.indexOf("function originData(){"), page.indexOf("window.tpOriginData=originData;"));
+check("what is saved comes from the reader's own page", /own=ownPage\(\)/.test(save) && !/\b(globalPct|currentChapterIdx|lastPct|sealedMode|preSealedPct|examLevel)\b/.test(save), save.slice(0, 300));
+check("a word on a shared page counts for nobody", /\|\| shared\) return;[^\n]*\n(?:[^\n]*\n){0,4}\s*tpCheckChapterFacts\(\);/.test(page));
+const press = page.slice(page.indexOf("function onBlankClick(e){"), page.indexOf("function countPanel("));
+check("a tap there goes to the room before it touches the reader's own words", press.indexOf("if(shared){shared.press(") > 0 && press.indexOf("if(shared){shared.press(") < press.indexOf("revealedSet.add"));
+[["goChapter(ci,animate){", "shared.turn(ci)"], ["randomiseCh(ci,silent){", "shared.mix(ci)"]].forEach(([f, w]) => { const at = page.indexOf("function " + f); check("the room is asked in " + f, page.slice(at, at + 260).includes(w)); });
+check("a swipe asks too", /\|\|shared\.turn\(targetCi\)/.test(page)); check("the level and Sealed ask too", /shared\.level\(v\);return;/.test(page) && /shared\.seal\(\);return;/.test(page));
+check("off until somebody switches it on", !/play\/page|TPShare|share\.set/.test(room.slice(room.indexOf("async function create()"), room.indexOf("async function join("))));
+check("the covered words are drawn the same for everybody", /rnd = seeded\(/.test(share) && !/Math\.random\(\)\*/.test(page.slice(page.indexOf("function examQuota"), page.indexOf("// ── Red letter"))));
 
 // the switch: seeing and being seen are one
 const set = room.slice(room.indexOf("function set(off)"), room.indexOf("function flip()"));

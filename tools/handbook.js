@@ -82,7 +82,7 @@ const RULES = {
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"], "ghost.js": ["better", "over"] },
   imp: { "impostor.html": ["impWinners", "impClueError", "impForPeople", "impBotsLost"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
-  origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },
+  origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"], "study-share.js": ["press", "leads", "follow"] },
   where: { "where.js": ["tap", "help", "got"], "where-together.js": ["step", "send", "over"], "where-points.js": ["read", "worth", "one", "board"], "where-places.js": ["whApply", "whRound", "whSame", "whNote"] },
   review: { "review.js": ["rvPassed", "rvTried", "rvApply"], "app-common.js": ["reviewJoins"], "goals.js": ["gTough"] },
   badges: { "backdrop.js": ["count", "open"] },

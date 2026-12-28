@@ -6,3 +6,8 @@
 .seat-badge{ display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font:800 .74rem/1.3 'Lexend','Noto Sans KR',sans-serif; white-space:nowrap; border:1px solid; }
 .seat-badge.is-host{ background:#FFC62E; color:#101318; border-color:#101318; }
 .seat-badge.is-cohost{ background:var(--accent-tint, #E8F1FC); color:var(--accent); border-color:var(--accent); }
+/* the sign over the page while a room shares one (study-share.js) */
+.share-sign{ display:flex; align-items:center; justify-content:center; gap:8px; width:fit-content; max-width:calc(100% - 32px); min-height:var(--btn-small, 36px); box-sizing:border-box; position:relative; margin:14px auto 0; padding:6px 16px; border:1px solid var(--accent); border-radius:18px; background:var(--panel); color:var(--accent); font:600 .92rem/1.35 'Lexend','Noto Sans KR',sans-serif; text-align:center; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; cursor:pointer; }
+.share-sign::after{ content:""; position:absolute; inset:-5px 0; } .share-sign:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; } @media (hover:hover){ .share-sign:hover{ background:var(--inset); } }
+.share-sign[hidden]{ display:none; } .share-sign .tp-ic{ flex:none; width:18px; height:18px; margin:0; }
+@media print{ .share-sign{ display:none; } }

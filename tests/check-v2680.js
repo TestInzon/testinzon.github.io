@@ -137,7 +137,7 @@ check("a new best is saved to the account", /localStorage\.setItem\(pbKey,[^\n]*
 check("Origin saves to the account after every save on the device", /localStorage\.setItem\('thirteenPages',JSON\.stringify\(d\)\);\n[^\n]*\n\s*if\(window\.tpOriginSync\)window\.tpOriginSync\(d\);/.test(org));
 check("Origin adopts the account copy on sign-in", /tpAdoptAccountOrigin\(\);  \/\* v2\.68\.0 \*\//.test(org));
 check("Origin keeps what the reader changed on this visit", /owes\.forEach\(function\(k\)\{/.test(org) && /if \(!v \|\| !v\.set\)/.test(org));
-check("Origin redraws from the adopted copy", /window\.tpOriginReapply=function\(\)\{/.test(org) && /buildAllChapters\(\);\n  positionTrack\(\);updateArrows\(\);updateNav\(\);\n\};/.test(org));
+check("Origin redraws from the adopted copy", /window\.tpOriginReapply=function\(\)\{/.test(org) && /applyZoom\(\);redraw\(\);positionTrack\(\);\n  if\(page\)page\.again\(\);\n\};/.test(org) && /function redraw\(\)\{[^}]*buildAllChapters\(\);\n  updateArrows\(\);updateNav\(\);\n\}/.test(org));
 
 // ── Settings says what follows the account ──
 const m = /"set\.followNote":\s*\{ en: "([^"]+)", ko: "([^"]+)" \}/.exec(app);

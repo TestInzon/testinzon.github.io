@@ -62,7 +62,10 @@
  "origin": {
   "study-room.js set": "192e5badfc",
   "study-room.js pointers": "5bc5db03c4",
-  "study-origin.js spotOf": "1d68e827a6"
+  "study-origin.js spotOf": "1d68e827a6",
+  "study-share.js press": "77d6d3aa83",
+  "study-share.js leads": "b7e746c2b8",
+  "study-share.js follow": "f7b8a9927f"
  },
  "where": {
   "where.js tap": "1fc64cc948",

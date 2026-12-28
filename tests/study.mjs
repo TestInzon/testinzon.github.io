@@ -4,7 +4,9 @@
 // Opens Origin as two people with the network off, one in English on a computer, one in Korean on a phone. Fails when
 // somebody alone loads any of it; when a cursor stands on another word for the other person; when a friend's tap changes
 // my page or my progress; when the switch hides only one way, or doesn't bring both back; when the host's going leaves the
-// room without one; when something sticks out of the window, is too small to press or is cut, from 320 px on.
+// room without one; when a shared page (28 Dec 2026: "when the host turns the page, it turns for everyone", "a covered word that
+// one friend opens also opens for everybody") isn't the same for both, turns for somebody who doesn't lead, or leaves a trace in
+// anybody's own words or on their device; when something sticks out of the window, is too small to press or is cut, from 320 px on.
 //   node tests/study.mjs [folder for pictures]   Needs a browser, as tests/center.mjs does.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), out = process.argv[2];
@@ -61,6 +63,26 @@ await tap(A, ".st-who"); check("the others read that it is off", await until(A, 
 check("kept on the device", await B.evaluate(() => localStorage.getItem("tp_study_cursors")) === "off"); await tap(B, ".st-cur"); check("on again: theirs is back", await until(B, () => !!document.querySelector(".lv-cur"), 4000));
 await point(B, "2-2"); check("and mine for them", await until(A, () => !!document.querySelector(".lv-cur"), 4000));
 
+/* one shared page: the host's switch, the same words, the page turns for both, and nobody's own page changes */
+const theirs = p => p.evaluate(() => { saveState(); const d = JSON.parse(localStorage.getItem("thirteenPages")); return JSON.stringify([d.p, d.lp, d.s, d.ci, localStorage.getItem("tpWordsRevealed:guest")]); });
+const sees = p => p.evaluate(() => ({ on: !!shared, c: currentChapterIdx, p: globalPct, open: panels[currentChapterIdx].querySelectorAll(".blank.revealed:not(.not-hidden)").length, hid: [...st()[currentChapterIdx].hiddenSet].sort().join(" ") }));
+const press = (p, n) => p.evaluate(n => [...panels[currentChapterIdx].querySelectorAll(".blank:not(.not-hidden):not(.revealed)")][n].click(), n), here = (p, c) => until(p, c => !!shared && currentChapterIdx === c && !animating, 4000, c);
+await A.evaluate(() => TPStudy.close()); const ownA = await theirs(A), ownB = await theirs(B);
+await B.evaluate(() => TPStudy.open()); check("a friend has no switch for the shared page", !(await B.$('[data-st="page"]'))); await B.evaluate(() => TPStudy.close());
+check("off at first", !(await sees(A)).on && !(await sees(B)).on); await A.evaluate(() => TPStudy.open()); await tap(A, '[data-st="page"]'); check("the host switches it on: both share it", await here(A, 0) && await here(B, 0)); await A.evaluate(() => TPStudy.close());
+check("everybody sees that it is on, and who leads", /You lead/.test(await A.evaluate(() => document.getElementById("shareSign").textContent)) && /Bartholomew Lee님이 이끌어요/.test(await B.evaluate(() => document.getElementById("shareSign").textContent)));
+check("each in their own version", await A.evaluate(() => currentTranslation) === "niv2011" && await B.evaluate(() => currentTranslation) === "korean");
+await press(B, 3); check("a word the friend opens is open for the host, in the other language too", await until(A, () => panels[0].querySelectorAll(".blank.revealed:not(.not-hidden)").length > 0, 4000)); const v = await B.evaluate(c => [...st()[0].hiddenSet].map(k => k.split("-")[0]).find(v => c.includes(v) && ![...st()[0].revealedSet].some(k => k.split("-")[0] === v)), await A.evaluate(() => [...st()[0].hiddenSet].map(k => k.split("-")[0])));
+await A.evaluate(v => panels[0].querySelectorAll('.blank[data-v="' + v + '"]:not(.not-hidden):not(.revealed)').forEach(e => e.click()), v); check("and the other way round: a verse opened whole here is open whole there", await until(B, v => { const l = panels[0].querySelectorAll('.blank[data-v="' + v + '"]:not(.not-hidden)'); return l.length && [...l].every(e => e.classList.contains("revealed")); }, 4000, v));
+await B.evaluate(() => { const s = document.getElementById("translationSel"); s.value = "niv2011"; s.onchange({ target: s }); }); let a1 = await sees(A), b1 = await sees(B); check("in one version: the same words covered, the same open", a1.hid === b1.hid && a1.hid.length > 50 && a1.open === b1.open, [a1.open, b1.open]);
+await B.evaluate(() => goChapter(3)); await sleep(500); check("a friend doesn't turn the page, and reads who does", (await sees(B)).c === 0 && (await sees(A)).c === 0 && /Bartholomew Lee/.test(await B.evaluate(() => document.getElementById("studySay").textContent)));
+await A.evaluate(() => goChapter(3)); check("the host turns it: it turns for both", await here(B, 3)); await A.evaluate(() => { const s = document.getElementById("globalPct"); s.value = "60"; s.onchange({ target: s }); }); await sleep(700); a1 = await sees(A); b1 = await sees(B); check("the host's level holds for both", a1.p === 60 && b1.p === 60 && a1.hid === b1.hid, [a1.p, b1.p]);
+await A.evaluate(() => randomiseCh(3)); await sleep(700); a1 = await sees(A); check("and newly covered words", a1.hid === (await sees(B)).hid && a1.hid !== b1.hid);
+await B.evaluate(() => { const i = document.createElement("input"); i.id = "typing"; document.querySelector(".home-link-wrap").appendChild(i); i.focus(); }); await B.bringToFront(); await B.type("#typing", "a"); await A.evaluate(() => goChapter(4)); await sleep(700); check("somebody typing isn't thrown off", (await sees(B)).c === 3); await B.evaluate(() => document.getElementById("typing").remove()); check("and follows when done", await here(B, 4));
+await B.evaluate(() => { const s = document.getElementById("translationSel"); s.value = "korean"; s.onchange({ target: s }); });
+check("nobody's own words, level, place or count changed", await theirs(A) === ownA && await theirs(B) === ownB); if (out){ await A.screenshot({ path: path.join(out, "shared-a.png") }); await B.screenshot({ path: path.join(out, "shared-b.png") }); }
+await A.evaluate(() => goChapter(0)); await here(B, 0);
+
 /* everything whole, from the smallest window on */
 for (const [w, h] of [[320, 454], [344, 882], [390, 844], [844, 390], [1366, 768]]) for (const p of [A, B]){
   await p.setViewport({ width: w, height: h }); await p.bringToFront(); await p.evaluate(() => TPStudy.open()); await sleep(260);
@@ -71,9 +93,12 @@ for (const [w, h] of [[320, 454], [344, 882], [390, 844], [844, 390], [1366, 768
     check("whole at " + w + " x " + h + ", " + v + " " + (p === A ? "English" : "Korean"), !no.length, no);
   }
   await p.evaluate(() => TPStudy.close());
-  const no = await p.evaluate(() => { const d = document.getElementById("studyDock").getBoundingClientRect(), o = [], hit = (e, n) => { if (!e || e.hidden || !e.getClientRects().length) return; const q = e.getBoundingClientRect(); if (d.left < q.right && q.left < d.right && d.top < q.bottom && q.top < d.bottom) o.push("over " + n); }; if (d.left < 0 || d.bottom > innerHeight) o.push("out of the window"); hit(document.getElementById("floatCluster"), "the text size"); hit(document.getElementById("revealPad"), "the arrows"); return o; });
+  const no = await p.evaluate(() => { const d = document.getElementById("studyDock").getBoundingClientRect(), o = [], hit = (e, n) => { if (!e || e.hidden || !e.getClientRects().length) return; const q = e.getBoundingClientRect(); if (d.left < q.right && q.left < d.right && d.top < q.bottom && q.top < d.bottom) o.push("over " + n); }; if (d.left < 0 || d.bottom > innerHeight) o.push("out of the window"); hit(document.getElementById("floatCluster"), "the text size"); hit(document.getElementById("revealPad"), "the arrows"); const s = document.getElementById("shareSign").getBoundingClientRect(); if (s.left < 0 || s.right > innerWidth) o.push("the sign of the shared page sticks out"); return o; });
   check("the dock is clear at " + w + " x " + h, !no.length, no);
 }
+
+await A.evaluate(() => TPShare.set(false)); check("switched off: each on their own page again", await until(B, () => !shared && globalPct === 30 && document.getElementById("shareSign").hidden, 4000) && await until(A, () => !shared, 2000)); check("as they left it", await theirs(A) === ownA && await theirs(B) === ownB);
+check("nothing of it stays in the room", await A.evaluate(() => !Object.keys(TPStudy.room().play).length));
 
 /* the host goes: the friend who stays is host; the last one out closes the door */
 await A.evaluate(() => TPStudy.leave()); check("the host leaves: the friend is host", await until(B, () => TPStudy.isHost() && TPStudy.people().length === 1), await who(B)); check("and whoever left studies on", await A.evaluate(() => !TPStudy.room() && document.getElementById("studyDock").hidden && !!document.querySelector("#panel-0 .blank")));

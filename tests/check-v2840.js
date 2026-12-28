@@ -20,7 +20,7 @@ check("the i note names the switch in Korean", !!(why && sw && why.ko.includes(s
 check("switch row sits under the i note", /<p class="layout-info" id="layoutInfo" role="note" hidden><\/p>[\s\S]{0,400}<p class="layout-switch" id="layoutSwitch" hidden><\/p>/.test(org));
 check("off by default", /let normalLayout=false;/.test(org));
 check("line mode honours the switch", /const lineMode=!examOn&&globalPct>=100&&!normalLayout;/.test(org));
-check("device save keeps it", /el:examLevel,nl:normalLayout,s:\{\}\}/.test(org) && /normalLayout=!!d\.nl;/.test(org));
+check("device save keeps it", /el:own\.el,nl:normalLayout,s:\{\}\}/.test(org) && /normalLayout=!!d\.nl;/.test(org));
 check("account copy keeps it both ways", /el: d\.el \|\| null, nl: !!d\.nl \}/.test(org) && /nl: !!set\.nl, s: \{\}/.test(org));
 check("layoutInfoSync draws the switch with the i", /function layoutInfoSync\(\)\{[\s\S]{0,400}layoutSwitchSync\(on\);/.test(org));
 const grab = name => { const i = org.indexOf("function " + name + "("); let d = 0, j = org.indexOf("{", i); for (let k = j; k < org.length; k++){ if (org[k] === "{") d++; else if (org[k] === "}" && --d === 0) return org.slice(i, k + 1); } return ""; };

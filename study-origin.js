@@ -8,8 +8,8 @@
    the words one by one or drawn together into one bar. In another version or language
    the verse has another number of words: there it stands as far along the verse.
 
-   Everybody keeps their own page: own version, level and hidden words. Nothing here
-   writes to a page's progress. */
+   Everybody keeps their own page: own version, level and hidden words, until whoever leads
+   switches one shared page on (study-share.js). Nothing here writes to a page's progress. */
 (function(){
 "use strict";
 var last = null, counts = {};
@@ -89,7 +89,8 @@ function go(s, p){
   return "";
 }
 
-TPStudy.setup({ game: "origin", at: at, where: where, go: go, spotOf: spotOf, find: find, docked: sideArrowsClear });
+TPStudy.setup({ game: "origin", at: at, where: where, go: go, spotOf: spotOf, find: find, docked: sideArrowsClear, share: TPShare, changed: TPShare.changed, out: TPShare.out });
+TPShare.land = go;
 
 /* Whatever moves the words moves the pointers on them, and says where I am. */
 var tick = 0;

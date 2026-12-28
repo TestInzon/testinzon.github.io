@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.757.0] — 2026-12-29 AEDT — Friends in Origin can share one page
+
+- **The owner's yes to:** "when the host turns the page, it turns for everyone. A covered word that one friend opens also opens for everybody." Until now everybody in a study room was on their own page.
+- **One shared page,** a switch in the room's window for the host and the co-hosts, off at first. While it is on, they turn the page, choose the level and draw new covered words for everyone; the same words are covered for all, and whoever opens or closes one does it for the whole room, up to ten people
+- **Each keeps their own** Bible version, language, text size and scrolling. In another version a covered word opens with the one that stands as far along the verse
+- **Everybody sees that it's on and who leads:** a sign over the page and a book beside the friends' faces. Whoever tries to turn the page without leading reads who does
+- **Nobody's own page changes:** covered words, opened words, level, word count, achievements and shells stay as they were, and nothing done on a shared page counts. Switched off, or out of the room, each goes on in the chapter where they are, with their own words
+- Somebody in the middle of typing isn't thrown off: one line, and they follow when they are done. Whoever comes later lands on the shared page, at the verse of the one who leads. If the host goes, the next host leads
+- The handbook says it, in both languages
+- **For the code:** study-share.js (fetched only with a room), `shared`, `ownPage` and `redraw` in origin.html, `share` in TPStudy.setup; tests/study.mjs and tests/check-v2-study-room.js
+- **Status:** On Test, not on Live. No change in Firebase. Tried by ten pretend people on a private copy; real phones and real friends not yet
+
 ## 🪶 [2.756.0] — 2026-12-29 AEDT — The village is lighter for slow devices, and Ultra low can walk in it
 
 - **Slow devices:** at Low the village draws a third less and fetches a third less before one can walk (644 KB, it was 881), and side by side it looks the same: bunting, grass and lamps are all there. The owner, Dec 28: "optimisation so that slow devices don't miss out on the experience".
