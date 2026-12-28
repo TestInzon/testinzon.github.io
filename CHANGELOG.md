@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.658.0] — 2026-12-28 AEDT — A race of more than ten stays inside the window
+
+- **Found by playing on Test with thirteen people:** in a round with more than ten the page could be pushed to the side, because each face on its team's line carried an unseen box along that slid out at the right. The lines keep that to themselves now, in both games.
+- On the smallest phones a name like Joshua or Miriam is whole beside its face, and with two large teams the Host sign no longer touches the name under it.
+- New check, tests/big-room.mjs in run-all: a room of thirty in both games, English and Korean, on four screen sizes, from the lobby to the results. It finds this fault in the version before.
+- No change to the Firebase rules.
+
 ## 🐛 [2.657.0] — 2026-12-28 AEDT — My profile's numbers are back in sight, and three small jumps are gone
 
 - **Asked by:** the owner's list before Live: every check has to be green. Seven browser checks failed on main.
