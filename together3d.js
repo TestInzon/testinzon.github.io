@@ -16,20 +16,21 @@
      G.heads(w, h, free)   where the names stand, in pixels                     G.step(dt)     once a frame, then draw
      G.line(ids, [x, z], at), G.snap(ids)     everybody in a row for a photo at that moment, and the photo
      o.ways: near, passes and route of another place   o.soft: people never stop anybody (a crowd)   o.camera(C, me, dt, G) in place of the camera here
+     o.speed: a wide place, everybody walks that much faster (1.6 at most)
      o.rest(p): true for whoever needn't move their limbs just now       add/dress(id, { detail: 'full' | 'light' })
      G.doing(id)           what they are at: "dance", …           G.tapAt(x, y)   the same as tap, from -1 to 1 across the picture
      G.end()
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.703.0';
-import './house-show3d.js?v=2.703.0';
-import { MOVES, span } from './together-moves.js?v=2.703.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.704.0';
+import './house-show3d.js?v=2.704.0';
+import { MOVES, span } from './together-moves.js?v=2.704.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
 const OPEN = 1.12;      // who stands is never turned further from the front than this, as on a stage: two friends face each other and still show their faces (o.round: a place seen from all sides, no front)
-const CROWN = { lumi: .92, wally: .74, roo: .38, sunny: .64, koki: .64 };      // from the eyes to where the name may stand: ears, a crest, a high forehead (.62 for everybody else)
+export const CROWN = { lumi: .92, wally: .74, roo: .38, sunny: .64, koki: .64 };      // from the eyes to where the name may stand: ears, a crest, a high forehead (.62 for everybody else)
 const LATE = 160;      // others are shown this much later than they say, so that a line is mostly there before its first step (ms)
 const SPOT = (() => { let t = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(40,34,40,.42)'); g.addColorStop(.5, 'rgba(40,34,40,.24)'); g.addColorStop(1, 'rgba(40,34,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return t = new THREE.CanvasTexture(c); }; })();
 
@@ -59,14 +60,14 @@ export function company(o) {
     /* whoever stands looks at who is near and moves, else at whoever looks in */
     eyes() { const w = this.w; let by = 9; for (const p of P.values()) if (p && p !== this) by = Math.min(by, Math.hypot(p.x - this.x, p.z - this.z)); w.narrow = clamp((2.1 - by) / .5, 0, 1);      // wings go up instead of out beside somebody
       if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
-    do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, ...x }); return this.act; }
+    do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, ...x }); return this.act; }
     stop() { const a = this.act; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */
   const free = (x, z, y) => M.clear(x, z) && Math.abs(M.y(x, z) - y) <= .30, crowd = (x, z) => { if (o.soft) return false; for (const p of P.values()) if (p && p !== me && Math.hypot(p.x - x, p.z - z) < ROOMY * .8 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - me.x, p.z - me.z)) return true; return false; };
   let mx = 0, mz = 0;
-  const pushed = (dt, t) => { const s = stick, l = Math.hypot(s.a, s.b), v = l > 0 ? (s.run === null ? pace(Math.min(1, l)) : s.run ? 2.4 : 1.6) : 0, c = Math.cos(look.yaw), n = Math.sin(look.yaw), a = l ? s.a / l * v : 0, f = l ? s.b / l * v : 0, tx = c * a - n * f, tz = -n * a - c * f, k = 1 - Math.exp(-dt * (l ? 7 : 11)); mx += (tx - mx) * k; mz += (tz - mz) * k;
+  const pushed = (dt, t) => { const s = stick, l = Math.hypot(s.a, s.b), v = l > 0 ? (s.run === null ? pace(Math.min(1, l)) : s.run ? 2.4 : 1.6) * (o.speed || 1) : 0, c = Math.cos(look.yaw), n = Math.sin(look.yaw), a = l ? s.a / l * v : 0, f = l ? s.b / l * v : 0, tx = c * a - n * f, tz = -n * a - c * f, k = 1 - Math.exp(-dt * (l ? 7 : 11)); mx += (tx - mx) * k; mz += (tz - mz) * k;
     let x = me.x, z = me.z; const N = Math.max(1, Math.ceil(Math.hypot(mx, mz) * dt / .05)); for (let i = 0; i < N; i++) { const y = M.y(x, z), p = x + mx * dt / N, q = z + mz * dt / N; if (free(p, q, y) && !crowd(p, q)) { x = p; z = q; } else if (free(p, z, y) && !crowd(p, z)) { x = p; mz *= .6; } else if (free(x, q, y) && !crowd(x, q)) { z = q; mx *= .6; } else { mx = mz = 0; break; } }
     const rx = (x - me.x) / Math.max(dt, .004), rz = (z - me.z) / Math.max(dt, .004), rest = !l && Math.hypot(mx, mz) < .06, was = me.way;
     if (rest) { stick = null; mx = mz = 0; tell(W.stands(x, z, me.q, t)); }
@@ -78,7 +79,7 @@ export function company(o) {
     for (let r = .12; r < 3; r += .12) for (let i = 0, n = Math.ceil(r * 24); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (ok(p, q)) return [p, q]; } return W3.near(x, z); };
   const to = (x, z, q = null) => { if (!me) return false; const e = spotFor(x, z, me); if (!e) return false; if (Math.hypot(e[0] - me.x, e[1] - me.z) < .06) { tell(W.stands(me.x, me.z, q == null ? me.q : q, now())); return 0; } if (!M.clear(me.x, me.z)) { const n = W3.near(me.x, me.z); if (n) { me.x = n[0]; me.z = n[1]; } }
     const L0 = o.soft ? [] : [...P.values()].filter(p => p && p !== me && !p.going).map(p => [p.x, p.z, Math.min(.98, Math.hypot(p.x - me.x, p.z - me.z) - .06, Math.hypot(p.x - e[0], p.z - e[1]) - .06)]), there = w => w.length && Math.hypot(w[w.length - 1][0] - e[0], w[w.length - 1][1] - e[1]) < .4; let round = L0, way = W3.passes(me.x, me.z, ...e, L0) ? [e] : W3.route(me.x, me.z, ...e, L0); if (!there(way)) { round = null; way = W3.route(me.x, me.z, ...e); }      // round whoever stands in the way; where a friend fills the only path, past them
-    if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, W.pace(L), now(), q); tell(m); return m.T; };
+    if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
 
   /* ── the camera ── before whoever is me, a little above, and with whoever stands near in the picture too. It never goes behind the house,
      and inside it turns only as far as the walls allow (o.wide: this room was painted for more) */

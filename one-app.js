@@ -15,7 +15,7 @@
   "use strict";
   var ON = "all";
   /* The pages that live inside. The others (sign-in with Google's own page behind it, the page an email opens) are opened as ever. */
-  var PAGES = ["home", "house", "profile", "friends", "settings", "account", "review", "origin", "where", "fast-victorious", "stamp", "impostor"];
+  var PAGES = ["home", "house", "square", "profile", "friends", "settings", "account", "review", "origin", "where", "fast-victorious", "stamp", "impostor"];
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
 
   /* What the page that stays is made of. A page of a later release compares: only if this has changed must the page that stays be opened anew */

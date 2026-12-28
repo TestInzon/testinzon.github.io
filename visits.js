@@ -17,7 +17,7 @@
   var PAGES = {
     index: "Sign in", home: "Home", origin: "Origin", where: "What's that verse again?", stamp: "Stamp the Word",
     "fast-victorious": "Fast & Victorious", impostor: "Impostor", friends: "Friends", add: "Friend's link",
-    profile: "Profile", house: "My house", review: "Your verses", settings: "Settings", account: "Account", admin: "Admin area", emailed: "Email link done"
+    profile: "Profile", house: "My house", square: "The village", review: "Your verses", settings: "Settings", account: "Account", admin: "Admin area", emailed: "Email link done"
   };
   try {
     if (window.tpVisit || window.tpLeaving) return;   // counted already, or on the way to another page

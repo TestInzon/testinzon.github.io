@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.704.0] — 2026-12-29 AEDT — The village: a place to walk about in as your character
+
+- **Asked by:** the owner, Dec 28: "something that looks really nice and wide and expansive. But doesn't overload weaker computers. All at once.", "let's do with everyone for now", "Make the ground a bit detailed so when you get close to it, it doesn't feel just like one texture", "allow the water to bloom and make it hard to see. Like in real life."
+- **New page:** square.html, the village. A square with a fountain, a house for each of the five activities, three stalls for My house's things, a park, a river with a bridge and boats, a mill and a castle on the hill, all on a ground that curves away like a small planet's. Walk by tapping the ground, with the round stick or the keys; drag to look round; "Change view" looks through your character's eyes.
+- **To do there:** wave, dance, say one of thirteen ready-made lines, have a picture taken (kept on your device only), open an activity at its door, look at a stall. The hour of your own day sets the light.
+- **Close to it:** blades of grass, daisies and pebbles stand round you, and the sun on the river blinds whoever looks towards it. Neither on Low or Ultra low. On High the distance is soft.
+- **Others:** the part that lets everybody with an account meet there is in (square-net.js) and waits for its lines in Firebase; until then everyone walks alone. Five quiet minutes and you doze; fifteen and your place is free for somebody else.
+- **The way in:** none yet on purpose. The house gets the door to it; until then only the address, /square.html.
+- **For the code:** one switch, TP_SQUARE in leave-seat.js. square.js (page), square-walk.js (the place and its camera), square3d.js (village), planet3d.js (the ball), planet-land.js (open land), ground-near.js and water-sun.js (for every place to come), tools/blender/places/square.py (how it was built). Moves face the right way in an open place (together3d.js, together-moves.js: round, front, o.speed). tests/check-v2-square.js.
+- **The jetty** in the park can be walked on.
+- **Status:** On Test, not on Live. No Firebase change.
 ## ✨ [2.703.0] — 2026-12-29 AEDT — "Look around" is easy to find in the garage
 
 - In My house and in a friend's garage the way in to look around and walk about is now a button with its words, in the blue of the main buttons. It was a small white circle with an eye among other white circles

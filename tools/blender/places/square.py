@@ -1,0 +1,476 @@
+"""square.py OUTDIR [samples] [look] : the village square to meet in (square.html). A place of its own, wide and open: a large round
+square with a fountain, houses round its south like a horseshoe, and to the north nothing but the view: stairs down to a park, a river
+with a bridge and a jetty, a mill, fields, a castle and the mountains. Houses, trees and all other things are village.py's.
+The owner, 28 Dec 2026: "really nice and wide and expansive. But doesn't overload weaker computers. All at once". So it is three files:
+  square       the square itself and the bare land to the horizon: what the first picture needs
+  square-park  what stands in the park and along the streets       square-far  farms, woods and hedges beyond
+The last two only add things, nothing is swapped, so they can fade in whenever they come (square3d.js).
+Where one can walk, and how high the ground is there, stands in the head of the first file (walk)."""
+import re,base64,json
+import village
+from village import *
+HERE=os.path.dirname(os.path.abspath(__file__)); ST='#d3c8c6'; DK='#b5a9a8'; GOLD='#ffbf2e'; WATER=-6.3; RIM=-4.6; EDGE=112.; PLAZA=17.6; W=village.W
+# ---------- the lie of the land ----------
+def river(x): x=np.asarray(x,float); return -63+7*np.sin(x/38+.4)+3*np.sin(x/15)
+def open_(x,z,r): return smooth(.52,.70,-z/np.maximum(r,1e-6)) # 1 where the square opens to the north
+STAIR=(6.4,-17.4,-26.2,-2.6) # half its width, from, to, how deep
+def ground(x,z):
+    x,z=np.asarray(x,float),np.asarray(z,float); r=np.hypot(x,z); o=open_(x,z,r)
+    h=o*(-2.6*smooth(18.3,19.2,r)-2.8*smooth(26,50,r))-(1-o)*2.6*smooth(24,52,r)
+    k=smooth(STAIR[0]+.8,STAIR[0]+.1,np.abs(x))*(z<0); ramp=STAIR[3]*np.clip((STAIR[1]-z)/(STAIR[1]-STAIR[2]),0,1)-2.8*smooth(27,50,r); h=h*(1-k)+ramp*k*(r>PLAZA-1) 
+    h=h+.45*noise(x/9,z/9)*smooth(27,40,r)*(1-smooth(70,120,r))+4.0*noise(x/47+3,z/47)*smooth(66,130,r)
+    h=h+smooth(48,120,z)*7+smooth(72,120,np.abs(x))*4
+    h=h+9*np.exp(-((x+50)**2+(z+40)**2)/210)+13*np.exp(-((x-30)**2+(z+90)**2)/240)
+    k=np.exp(-((z-river(x))/11.5)**4)*smooth(28,40,r)*(1-smooth(84,101,r)); h=h*(1-k)+(-8.6)*k; k=smooth(82,EDGE-4,r); return h*(1-k)+(RIM+.5*noise(x/9,z/9))*k
+village.ground=ground
+ROADS=[[(0,-26),(1.5,-33),(5.5,-42),(8.6,-49),(9.4,-60),(9.8,-76),(12,-86),(20,-90),(27,-86)],[(18,-3),(25,-4.6),(35,-7),(50,-4),(82,-12),(112,-8)],[(-18,-3),(-26,-5),(-38,-9),(-52,-13),(-82,-6),(-112,-14)],[(0,18),(1,27),(4,39),(2,57),(10,86),(4,112)],
+       [(8.0,-47),(-4,-47.5),(-16,-46),(-28,-41),(-40,-34),(-47,-33)],[(8.4,-47.5),(18,-48),(30,-44),(40,-34),(46,-20),(44,-6.5)]]
+RC=[curve(r) for r in ROADS]; ROADPTS=np.concatenate(RC)
+def offroad(x,z): return np.min(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))
+DOORS_=[]; SOLID=[] # what nobody walks through: ('c',x,z,r) or ('r',x,z,ry,half width,half depth)
+def gy(x,z): return float(ground(x,z))
+# ---------- what only this place has ----------
+def dove(): # the logo's own outline (tools/dove-solid.svg): x to the right, y up, one unit high
+    o=[]
+    for d in re.findall(r'<path d="([^"]+)"',open(HERE+'/../../dove-solid.svg').read()):
+        t=re.findall(r'[MLHVCSZ]|-?\d*\.?\d+',d); P=[]; i=0; c=None; x=y=0.
+        while i<len(t):
+            if t[i].isalpha(): c=t[i]; i+=1
+            if c=='Z': continue
+            n=dict(M=2,L=2,H=1,V=1,C=6)[c]; a=[float(q) for q in t[i:i+n]]; i+=n
+            if c=='H': x=a[0]; P.append((x,y))
+            elif c=='V': y=a[0]; P.append((x,y))
+            elif c in 'ML': x,y=a; P.append((x,y))
+            else:
+                for k in range(1,9): u=k/8; w=1-u; P.append((w**3*x+3*w*w*u*a[0]+3*w*u*u*a[2]+u**3*a[4],w**3*y+3*w*w*u*a[1]+3*w*u*u*a[3]+u**3*a[5]))
+                x,y=a[4],a[5]
+        Q=[]
+        for p in P:
+            q=((p[0]-886)/1022,(1318.5-p[1])/1022)
+            if not Q or math.hypot(q[0]-Q[-1][0],q[1]-Q[-1][1])>.012: Q.append(q)
+        if math.hypot(Q[0][0]-Q[-1][0],Q[0][1]-Q[-1][1])<.012: Q.pop()
+        A=sum(Q[i-1][0]*Q[i][1]-Q[i][0]*Q[i-1][1] for i in range(len(Q))); o.append(Q if A>0 else Q[::-1])
+    return o
+def fountain(): # the water is the game's own, it moves
+    pc=Piece(); n=40; pc.add(lathe([(2.72,-.05),(2.72,.10),(2.66,.13),(1.9,.13)],n,(1,2)),DK,var=0)
+    for r in range(2):
+        for k in range(20): a=(k+(r%2)*.5)/20*TAU; pc.add(bar(.60,.285,.24,.045),[ST,'#c9bcb9','#ddd3d0',DK][(k*3+r)%4],M((math.sin(a)*1.86,.27+r*.285,math.cos(a)*1.86),(0,a,0)),var=.08,opt=1)
+    pc.add(cyl(1.93,1.93,.72,n),ST,lo=1)
+    pc.add(lathe([(1.90,.66),(2.10,.70),(2.12,.78),(2.10,.85),(2.02,.90),(1.68,.90),(1.60,.84),(1.60,.30),(0,.28)],n,(7,)),'#e2d9d6',var=0)
+    pc.add(lathe([(.62,.28),(.60,.42),(.36,.54),(.22,.70),(.19,1.05),(.21,1.30),(.34,1.42),(.40,1.46)],18,(1,)),ST,var=0)
+    pc.add(lathe([(.10,1.36),(.55,1.46),(.92,1.64),(1.06,1.80),(1.06,1.88),(.98,1.91),(.90,1.86),(.55,1.72),(0,1.70)],32,(5,)),'#e2d9d6',var=0)
+    pc.add(lathe([(.24,1.70),(.20,1.86),(.13,2.02),(.13,2.20),(.24,2.30),(.27,2.36),(.24,2.42),(0,2.43)],16),ST,var=0)
+    pc.add(lathe([(2.62,.10),(2.58,.20),(2.12,.20),(1.96,.16)],n),'#6b4f3a',var=0)
+    for k in range(54):
+        a=(k+.3*R(k))/54*TAU; r=2.33+.10*(R(k+7)-.5); pc.add(ball(.15,6,4),['#4d7f42','#5b8c48','#3d6b3a','#6a9a4e'][k%4],M((math.cos(a)*r,.22,math.sin(a)*r),(0,k,0),(1,.8,1)),var=.10)
+        for q in range(2):
+            b=a+(q-.5)*.055; s=r+(R(k*3+q)-.5)*.16; pc.add(ball(.068,6,4),['#ff6f91','#ffd35c','#ffffff','#ff8f4a','#c98af0','#ff9fc0'][(k*2+q)%6],M((math.cos(b)*s,.36+.03*R(k+q),math.sin(b)*s),(0,0,0),(1,.75,1)),var=.05,opt=(k+q)%2)
+    for Q in dove():
+        for s in (1,-1): v,f=slab(Q if s>0 else [(-a,b) for a,b in Q][::-1],.13,.018); pc.add((v,f),GOLD,M((0,2.38,0),(0,0 if s>0 else PI,0),(1.12,1.12,1.12)),var=0,glow=('#ffae1f',.55,'#ffb21f',.14))
+    return pc
+def post(h=1.05): pc=Piece(); pc.add(box(.46,.16,.46,.04),DK,M((0,.06,0))); pc.add(box(.34,h,.34,.04),ST,M((0,h/2,0))); pc.add(box(.48,.13,.48,.04),'#e2d9d6',M((0,h+.02,0))); return pc
+def rail(p,q,yp,yq,n=None): # a stone balustrade from p to q
+    pc=Piece(); p,q=np.array(p,float),np.array(q,float); L=np.hypot(*(q-p)); ry=-math.atan2(q[1]-p[1],q[0]-p[0]); n=n or max(1,int(L/.42)); sl=math.atan2(yq-yp,L); mid=(p+q)/2; hyp=math.hypot(L,yq-yp)
+    pc.add(box(hyp,.14,.34,.03),'#e2d9d6',M((mid[0],(yp+yq)/2+.92,mid[1]),(0,ry,0)) @ M((0,0,0),(0,0,sl))); pc.add(box(hyp,.16,.30,.03),DK,M((mid[0],(yp+yq)/2+.10,mid[1]),(0,ry,0)) @ M((0,0,0),(0,0,sl)))
+    for k in range(n):
+        t=(k+.5)/n; c=p+(q-p)*t; y=yp+(yq-yp)*t; pc.add(lathe([(.075,.14),(.05,.26),(.105,.46),(.06,.72),(.08,.88)],7),ST,M((c[0],y,c[1])),opt=1,var=.05); pc.add(plain(.14,.76,.14),ST,M((c[0],y+.5,c[1]),(0,ry,0)),lo=1,var=.05)
+    return pc
+def rowboat(c):
+    pc=Piece(); n=8; V=[];F=[]
+    for i in range(n+1):
+        t=i/n*2-1; w=.62*(1-abs(t)**2.6)+.02; y=.16*abs(t)**2.4
+        for u in (-1,-.7,0,.7,1): V.append((t*1.7,(.42+y)*abs(u)**1.8+y*.4*(1-abs(u)),u*w))
+    for i in range(n):
+        for j in range(4): a=i*5+j; F+=[(a,a+1,a+5),(a+1,a+6,a+5)]
+    V=np.array(V); F=np.array(F); pc.add((V,F),'#a87a4c'); pc.add((V*[1.04,1,1.06]-[0,.05,0],F[:,::-1]),c); 
+    for x in (-.6,.5): pc.add(box(.24,.05,1.0,.015),'#c79a66',M((x,.34,0)))
+    for s in (1,-1): pc.add(tube([(-.2,.45,s*.5),(.5,.55,s*1.35)],.028,5),'#d9b27c')
+    return pc
+def jetty(L=8.5): # out over the water, along -z, its boards at y=0
+    pc=Piece()
+    for k in range(int(L/.34)): pc.add(box(2.1,.07,.30,.015),['#a27a52','#94704b','#b08660'][k%3],M((0,0,-(k+.5)*.34)),var=.10)
+    for k in range(4):
+        for s in (1,-1): z=-.4-k*(L-.8)/3; pc.add(cyl(.10,.10,2.9,7),'#6b4c33',M((s*1.0,-2.2,z))); pc.add(ball(.13,7,5),'#e9e2d6',M((s*1.0,.74,z)),opt=1)
+    return pc
+def pavilion(): # a small round roof on eight pillars, to sit under
+    pc=Piece(); pc.add(lathe([(3.0,-.4),(3.0,.10),(2.7,.12),(2.7,.24),(0,.24)],24,(1,2,3)),ST)
+    for k in range(8):
+        a=(k+.5)/8*TAU; x,z=2.35*math.cos(a),2.35*math.sin(a); pc.add(lathe([(.17,.24),(.13,.36),(.11,2.5),(.17,2.66)],9),'#f4eee8',M((x,0,z)))
+    pc.add(ring(2.38,.16,28,6),'#f4eee8',M((0,2.75,0)))
+    for j in range(5): f=lambda v:(2.85*(1-v)**.8+.02,2.72+1.55*v); (a,y0),(b,y1)=f(j/5),f((j+1)/5); pc.add(lathe([(a+.05,y0-.05),(b,y1)],20),['#5d7fa8','#54749b'][j%2],var=.04)
+    pc.add(lathe([(2.7,2.70),(0,4.15)],20)[0:2] and (lathe([(2.75,2.70),(0,4.1)],20)[0],lathe([(2.75,2.70),(0,4.1)],20)[1][:,::-1]),'#e8dcc8',var=0); pc.add(ball(.14,8,6),'#e0a93a',M((0,4.36,0)))
+    for k in range(5): a=PI*(.62+.19*k)+PI; pc.add(bar(.92,.09,.42,.02),'#b98a5c',M((1.75*math.cos(a),.62,1.75*math.sin(a)),(0,-a+HP,0)) @ M((0,0,0),(0,0,0))); pc.add(plain(.10,.36,.30),'#8a5b38',M((1.75*math.cos(a),.42,1.75*math.sin(a)),(0,-a+HP,0)))
+    return pc
+def bench():
+    b=Piece(); [b.add(box(1.7,.06,.17,.02),'#a8703f',M((0,.46,(k-1)*.19))) for k in range(3)]; [b.add(box(1.7,.13,.05,.02),'#a8703f',M((0,.70+k*.2,-.30),(-.15,0,0))) for k in range(2)]; [b.add(box(.09,.95,.09,.02),'#33404a',M((s*.68,.45,-.27),(-.12,0,0))) for s in (1,-1)]; [b.add(box(.08,.44,.08,.02),'#33404a',M((s*.68,.21,.2))) for s in (1,-1)]; return b
+def hat(c,b,k=1.): p=Piece(); p.add(lathe([(.30*k,0),(.31*k,.02),(.17*k,.035),(.16*k,.16*k),(.11*k,.21*k),(0,.22*k)],12,(1,)),c,var=0); p.add(lathe([(.178*k,.035),(.172*k,.085)],12),b,var=0); return p
+def shop(c1,kind): # a merchant's stall: the village's own, with other goods, larger, and a picture of what is sold over it
+    full=stall(c1); pc=Piece()
+    for v,f,c,o in full:
+        lo,hi=v.min(0),v.max(0)
+        if hi[1]<1.6 and lo[1]>.98 or (hi[2]>1.0 and hi[1]<.6 and lo[2]>.9): continue # its fruit and baskets
+        pc.append((v,f,c,o))
+    pc.add(box(3.1,.05,.86,.015),'#f3e6cf',M((0,1.02,.42)),var=0)
+    if kind=='wear':
+        for i,(c,b) in enumerate((('#7a4fa0','#ffd35c'),('#2f7a4a','#f3e6cf'),('#d8503c','#ffffff'),('#e2bb6a','#46618c'))): pc.put(hat(c,b,1.05),M((-1.12+i*.74,1.05,.36),(0,i,0))); 
+        for i,c in enumerate(('#e0503a','#46a0c8','#f2c84b','#7dbb5a','#c98af0')): pc.add(grid(2,4,lambda u,v,i=i:((u-.5)*.24+(i-2)*.62,2.40-v*.72,-.55+.05*math.sin(v*6+i))),c,var=0); pc.add(grid(2,4,lambda u,v,i=i:((.5-u)*.24+(i-2)*.62,2.40-v*.72,-.56+.05*math.sin(v*6+i))),c,var=0)
+        pc.add(tube([(-1.55,2.42,-.55),(1.55,2.42,-.55)],.03,6),'#6b472e')
+    if kind=='home':
+        for i,c in enumerate(('#d8503c','#46618c','#e0a93a')): pc.add(cyl(.13,.13,.86,12),c,M((-1.30+i*.22,1.18+.0*i,.30),(0,0,0))) if 0 else pc.add(cyl(.12,.12,1.25,12),c,M((1.88+i*.26,.02,.55-.1*i),(.06,0,-.05*i)))
+        for i,c in enumerate(('#ff8f4a','#6fc3e8','#c98af0')): pc.add(lathe([(.16,0),(.12,.04),(.05,.10),(.05,.30)],10),'#8a5b38',M((-1.1+i*.55,1.05,.40))); pc.add(lathe([(.23,.28),(.13,.52),(0,.53)],12),c,M((-1.1+i*.55,1.05,.40)),glow=(c,1.6,c,.15),var=0)
+        for i in range(2): pc.add(lathe([(.14,0),(.19,.24),(0,.22)],10,(1,)),'#c8744a',M((.55+i*.5,1.05,.42))); pc.add(ball(.21,7,5),['#4d8f4a','#5fa05a'][i],M((.55+i*.5,1.42,.42),(0,0,0),(1,1.15,1)))
+        pc.add(ball(.46,12,8),'#e8615f',M((-1.95,.34,.75),(0,0,0),(1,.72,1)),var=0)
+    # its sign: a round board on the front of the cloth
+    pc.add(cyl(.40,.40,.07,20),'#fff6e2',M((0,2.62,1.36),(HP-.2,0,0)),var=0); pc.add(ring(.41,.035,20,5),'#8a5b38',M((0,2.66,1.41),(HP-.2,0,0)),var=0); q=M((0,2.55,1.43),(-.2,0,0))
+    if kind=='wear': pc.put(hat('#7a4fa0','#ffd35c',.85),q @ M((0,-.06,.03),(0,0,0),(1,1.3,.25)))
+    else: pc.add(lathe([(.23,.02),(.12,.24),(0,.25)],12),'#ff8f4a',q @ M((0,.02,.03),(0,0,0),(1,1,.25)),var=0); pc.add(plain(.05,.2,.02),'#8a5b38',q @ M((0,-.08,.04)),var=0)
+    return pc
+def workshop(): # an open hall for whoever sells the vehicles; they themselves are the game's
+    pc=Piece(); w,d=8.4,5.0
+    for x in (-1,-.33,.33,1):
+        for z in (1,-1): pc.add(box(.26,3.1,.26,.04),'#7a5236',M((x*w/2,1.55,z*d/2))); pc.add(box(.5,.3,.5,.05),ST,M((x*w/2,.12,z*d/2)))
+    for z in (1,-1): pc.add(box(w+.5,.26,.26,.04),'#6b472e',M((0,3.12,z*d/2)))
+    wall(pc,w,3.0,-d/2+.06,0,0,0,6,4,role='#e8d3a8'); g=Piece(); wall(g,w,3.0,d/2-.06,0,0,PI,6,4,role='#d8c295'); pc.put(g); pc.add(box(w-.2,.12,d-.2,.03),'#c2ab8c',M((0,.05,0)))
+    rf=Piece(); roofrows(rf,w,d,1.9,6,12,.55,.12,.05,back=2); pc.put(rf,M((0,3.2,0)),dict(roof='#5d7fa8',trim='#5b3d28'))
+    for k in (1,-1): V=[(k*w/2,3.2,-d/2),(k*w/2,3.2,d/2),(k*w/2,4.95,0)]; pc.add((V,[(0,1,2) if k<0 else (0,2,1)]),'#e8d3a8',var=0); pc.add((V,[(0,2,1) if k<0 else (0,1,2)]),'#d8c295',var=0)
+    for i,x in enumerate((-2.8,0,2.8)): pc.add(lathe([(1.25,0),(1.25,.16),(1.17,.19),(0,.19)],28,(1,)),['#f2c84b','#e0503a','#46a0c8'][i],M((x,.10,.1)),var=0); pc.add(lathe([(1.08,.0),(0,.0)],28),'#fff3df',M((x,.295,.1)),var=0)
+    pc.add(ring(.55,.13,18,7),'#2b2f36',M((0,4.05,d/2+.72),(HP,0,0)),var=0); pc.add(cyl(.42,.42,.06,18),'#fff6e2',M((0,4.05,d/2+.69),(HP,0,0)),var=0); [pc.add(plain(.8,.07,.05),'#8f98a3',M((0,4.05,d/2+.76),(0,0,k*PI/4)),var=0) for k in range(4)]
+    return pc
+# ---------- the five activities, a house each: one knows them from afar by their shape and colours, those of their covers ----------
+BLUE='#3f6fc4'; SILVER='#dfe7f2'; NIGHT_='#474a86'
+def book(k=1.,c='#46618c'): # an open book, facing +z
+    pc=Piece()
+    for s in (1,-1):
+        f=lambda u,v,s=s:(s*u*1.0,(v-.5)*1.15+.10*u,.10+.20*math.sin(min(1,u*1.15)*PI)*(1-.25*u)); g=grid(8,3,f); pc.add((g[0]*k,g[1] if s>0 else g[1][:,::-1]),'#fffaf0',var=0)
+        for q in range(4): pc.add(plain(.62*k,.035*k,.02*k),'#8fa3c4',M((s*.52*k,(.36-.2*q+.05)*k,.31*k),(0,s*.06,s*.10)),var=0,opt=1)
+        pc.add(box(1.12*k,1.28*k,.08*k,.02),c,M((s*.54*k,.05*k,.05*k),(0,0,s*.10)),var=0)
+    pc.add(box(.14*k,1.24*k,.16*k,.02),'#e0a93a',M((0,0,.06*k)),var=0); return pc
+def glassy(k=1.): # a magnifying glass, facing +z
+    pc=Piece(); pc.add(ring(.55*k,.10*k,26,8),'#e0a93a',M((0,.25*k,0),(HP,0,0)),var=0); pc.add(cyl(.50*k,.50*k,.04*k,24),'#c9ecfb',M((0,.25*k,0),(HP,0,0)),var=0,glow=('#9fd8f5',1.2,'#c9ecfb',.12)); pc.add(cyl(.10*k,.13*k,.85*k,10),'#7a4a2a',M((.68*k,-.55*k,0),(0,0,.72)),var=0); pc.add(cyl(.12*k,.12*k,.14*k,10),'#e0a93a',M((.45*k,-.27*k,0),(0,0,.72)),var=0); return pc
+def horn(k=1.): # a silver trumpet along +y
+    return lathe([(.05*k,-1.1*k),(.09*k,-1.08*k),(.05*k,-1.0*k),(.055*k,.3*k),(.10*k,.7*k),(.22*k,.98*k),(.42*k,1.15*k),(.44*k,1.17*k),(.36*k,1.12*k),(.08*k,.8*k)],16)
+def flagp(c1,c2,h=2.6,n=4): # a chequered flag
+    pc=Piece(); pc.add(cyl(.045,.05,h,7),'#8a6644',M((0,h/2,0))); pc.add(ball(.09,8,6),'#e0a93a',M((0,h+.05,0)))
+    for i in range(n+1):
+        for j in range(n):
+            V=[(.05+(i+a)*.27,h-.1-(j+b)*.22,.07*math.sin((i+a)*1.3)) for a,b in ((0,0),(1,0),(1,1),(0,1))]; sw=(0,.0,.28*(i+1)/n); [pc.add((V,F),[c1,c2][(i+j)%2],var=0,sway=(h+1,h,.18*(i+1)/n)) for F in ([(0,2,1),(0,3,2)],[(0,1,2),(0,2,3)])]
+    return pc
+def steps_(w,d,n,c,h=.15,z=0): pc=Piece(); [pc.add(box(w+(n-1-k)*.6,h,d+(n-1-k)*.55,.03),c,M((0,h*(k+.5),z)),var=.03) for k in range(n)]; return pc
+def h_where(): # white and gold, pillars and a pale blue dome
+    pc=Piece(); w='#f6f3ec'; g='#e0a93a'; pc.put(steps_(7.0,6.0,3,'#eae5da')); y=.45
+    for s,(ww,zz) in enumerate(((6.0,1.6),(4.4,3.0),(6.0,2.2),(4.4,3.0))): q=Piece(); wall(q,ww,3.5,zz,y,0,s*HP,8 if s==0 else 5,5,role=w); pc.put(q,M((0,0,-.4)))
+    for x in (-2.7,-1.35,1.35,2.7):
+        pc.add(box(.62,.22,.62,.03),w,M((x,y+.11,2.05))); pc.add(lathe([(.24,.2),(.25,.5),(.23,2.0),(.20,3.2),(.27,3.3),(.30,3.42)],14),w,M((x,y,2.05))); pc.add(ring(.23,.045,14,5),g,M((x,y+3.24,2.05)),var=0,opt=1)
+    pc.add(box(6.7,.42,5.6,.05),w,M((0,y+3.68,.0))); pc.add(box(6.8,.10,5.7,.03),g,M((0,y+3.90,.0)),var=0)
+    V=[(-3.3,y+3.95,2.72),(3.3,y+3.95,2.72),(0,y+5.35,2.72)]; pc.add((V,[(0,1,2)]),'#fbf9f3',var=0); pc.add(([(a,b,2.3) for a,b,_ in V],[(0,2,1)]),w,var=0)
+    for s in (1,-1): m=M((s*1.65,y+4.68,2.35),(0,0,-s*math.atan2(1.4,3.3))); pc.add(box(3.75,.18,.95,.03),w,m); pc.add(box(3.8,.06,1.0,.02),g,m @ M((0,.12,0)),var=0)
+    pc.add(cyl(1.95,1.95,.9,28),w,M((0,y+4.3,-.6))); [pc.add(quad(.34,.5,.02),'#26384e',M((0,y+4.35,-.6)) @ M((0,0,0),(0,k*TAU/10,0)) @ M((0,0,1.95)),**GLASS(k)) for k in range(10)]
+    pc.add(ring(1.98,.08,28,6),g,M((0,y+4.78,-.6)),var=0)
+    for k in range(6): a,b=k/6*HP,(k+1)/6*HP; pc.add(lathe([(1.95*math.cos(a),1.75*math.sin(a)),(max(.02,1.95*math.cos(b)),1.75*math.sin(b))],28),['#a9d6ee','#98cbe8'][k%2],M((0,y+4.80,-.6)),var=.02)
+    pc.add(lathe([(.30,0),(.26,.5),(.34,.56),(0,1.05)],12,(1,2)),g,M((0,y+6.5,-.6)),var=0)
+    pc.put(glassy(.62),M((0,y+4.42,2.80))); q=dict(door='#5a8fbd',stone='#eae5da'); d=Piece(); door(d,0,1.22,2,wd=1.35,h=2.5); pc.put(d,M((0,y,0)),q)
+    for x in (-2.0,2.0): glassarch(pc,.8,1.9,M((x,y+1.75,1.22)),3); pc.add(lathe([(.30,0),(.36,.42),(0,.40)],10,(1,)),g,M((x*1.02,y,2.6)),var=0); pc.add(ball(.42,9,6),'#5f9a4c',M((x*1.02,y+.72,2.6)))
+    return pc
+def h_stamp(): # the house is a stamp: a golden seal below, a silver blue block, its handle for a tower
+    pc=Piece(); g='#f0b43a'; pc.put(steps_(6.9,5.7,1,'#d3cfd2',.16)); y=.16
+    pc.add(box(6.5,.62,5.3,.10),g,M((0,y+.31,0)),var=.02); pc.add(box(6.2,.14,5.0,.04),'#a8741f',M((0,y+.66,0)),var=0)
+    for s,(ww,zz) in enumerate(((6.1,2.45),(4.9,3.05),(6.1,2.45),(4.9,3.05))): wall(pc,ww,3.0,zz,y+.6,0,s*HP,8 if s==0 else 5,5,role=SILVER)
+    for x in (1,-1):
+        for z in (1,-1): pc.add(cyl(.22,.22,3.0,10),BLUE,M((x*3.05,y+.62,z*2.45)))
+    pc.add(box(6.6,.30,5.4,.08),BLUE,M((0,y+3.72,0)),var=.02); pc.add(box(6.3,.12,5.1,.04),g,M((0,y+3.93,0)),var=0)
+    for j,(a,b,c) in enumerate((((2.75,0),(2.55,.34),SILVER),((2.55,.34),(1.55,.95),SILVER),((1.55,.95),(1.02,1.8),SILVER),((1.02,1.8),(.95,2.7),SILVER),((.95,2.7),(1.35,3.3),SILVER),((1.35,3.3),(1.72,4.0),BLUE),((1.72,4.0),(1.70,4.7),BLUE),((1.70,4.7),(1.15,5.35),BLUE),((1.15,5.35),(.02,5.6),BLUE))): pc.add(lathe([a,b],28),c,M((0,y+3.98,0)),var=.01)
+    for r,h in ((1.04,1.85),(1.38,3.32),(1.76,4.0)): pc.add(ring(r,.09,28,7),g,M((0,y+3.98+h,0)),var=0)
+    for k in range(6): pc.add(quad(.42,.62,.02),'#26384e',M((0,y+3.98+4.35,0)) @ M((0,0,0),(0,k*TAU/6,0)) @ M((0,0,1.72)),**GLASS(k))
+    d=Piece(); door(d,0,2.47,4,wd=1.4,h=2.35); pc.put(d,M((0,y,0)),dict(door='#2f5196',stone=g)); 
+    for x in (-2.05,2.05): window(pc,x,y+2.25,2.47,w=1.0,h=1.25,i=int(x+5),box_=False,shut=False,m=M((0,0,0)))
+    # the seal over the door: a golden disc with an open book
+    pc.add(cyl(.86,.86,.12,26),g,M((0,y+3.62,2.66),(HP,0,0)),var=0); pc.add(ring(.86,.07,26,6),'#a8741f',M((0,y+3.62,2.74),(HP,0,0)),var=0); pc.put(book(.56,'#2f5196'),M((0,y+3.60,2.73))); return pc
+def h_showdown(): # a racing hall under a round roof, chequered, trumpets and flags
+    pc=Piece(); Yl='#ffcf33'; Dk='#23283a'; Wt='#fbf7ec'; w,d,h=6.6,5.2,2.3; R0=w/2; N=18; pc.put(steps_(w+.3,d+.3,1,'#c9c0ba',.12)); y=.12
+    top=lambda t,k=1.:(math.cos(t)*R0*k,h+math.sin(t)*R0*.86*k)
+    for zf,o in ((d/2,1),(-d/2,-1)): # front and back: a wall with a round head, in rings so that it catches the light
+        for j in range(3):
+            V=[];F=[]
+            for i in range(N+1): t=PI*i/N; a=top(t,[0,.4,.72,1][j]); b=top(t,[0,.4,.72,1][j+1]); V+=[(a[0],y+a[1],zf),(b[0],y+b[1],zf)]
+            for i in range(N): a=i*2; F+=[(a,a+1,a+3),(a,a+3,a+2)] if o>0 else [(a,a+3,a+1),(a,a+2,a+3)]
+            pc.add((V,F),Yl if j<2 else '#ffdd6a',var=.01)
+        q=Piece(); wall(q,w,h,d/2,y,0,0 if o>0 else PI,8,3,role=Yl); pc.put(q)
+    for s in (1,3): wall(pc,d,h,w/2,y,0,s*HP,5,3,role=BLUE)
+    nz=6
+    for i in range(N): # the roof, in lanes of blue and white
+        t0,t1=PI*i/N,PI*(i+1)/N; c=BLUE if (i//2)%3 else Wt; V=[];F=[]
+        for k in range(nz+1): z=(k/nz-.5)*(d+.7); a,b=top(t0,1.05),top(t1,1.05); V+=[(a[0],y+a[1],z),(b[0],y+b[1],z)]
+        for k in range(nz): a=k*2; F+=[(a,a+1,a+3),(a,a+3,a+2)]
+        pc.add((V,F),c,var=.02); pc.add((np.array(V)*[.985,.99,1],[f[::-1] for f in F]),'#7a5a3a',var=0)
+    for i in range(24): # the chequered arch over the front
+        t=PI*(i+.5)/24
+        for j in range(2): a=top(t,1.0+.075*j-.02); pc.add(plain(.46,.24,.16),[Dk,Wt][(i+j)%2],M((a[0],y+a[1],d/2+.30),(0,0,t+HP)),var=0)
+    # the gate, with a road out of it
+    V=[(-1.35,0,0),(1.35,0,0),(1.35,2.0,0)]+[(1.35*math.cos(t),2.0+1.0*math.sin(t),0) for t in np.linspace(.3,PI-.3,8)]+[(-1.35,2.0,0)]; pc.add(slab([(a*1.16,b*1.07) for a,b,_ in V],.16,.04),Wt,M((0,y,d/2+.02)),var=0); pc.add(slab([(a,b) for a,b,_ in V],.10,.03),'#2f4f94',M((0,y+.02,d/2+.13)),var=0)
+    for k in range(6): pc.add(plain(2.5-(.7 if k==5 else 0),.05,.03),'#4d74c4',M((0,y+.45+k*.42,d/2+.20)),var=0)
+    pc.add(quad(1.5,.42,.02),'#26384e',M((0,y+1.75,d/2+.20)),**GLASS(1))
+    for x in (1,-1): window(pc,x*2.35,y+1.5,d/2+.02,w=.75,h=.9,i=2,box_=False,shut=False,m=M((0,0,0))); pc.put(flagp(Dk,Wt),M((x*3.35,y+.3,d/2+.35),(0,0 if x>0 else PI,0),1.25)); pc.add(cyl(.30,.36,.5,10),'#e0503a',M((x*3.35,y+.2,d/2+.35)))
+    for s in (1,-1): m=M((0,y+6.05,d/2-.1),(0,0,s*.72)); pc.add(horn(1.25),'#dfe7f2',m,var=0); pc.add(box(.5,.75,.05,.01),'#e0503a',m @ M((-s*.32,-.1,0)),var=0)
+    for k in range(3): pc.add(ring(.36,.14,14,6),Dk,M((-3.85,.16+k*.27,1.2)),var=0)
+    return pc
+def h_impostor(): # the barn at night: plum boards, a crooked roof the colour of the evening, a lantern, straw
+    pc=Piece(); B='#8d5570'; T='#f0dfc4'; w,d,h=6.2,5.4,2.7; P_=[(w/2+.38,h-.28),(w*.37,h+1.75),(0,h+2.75)]; y=.1
+    prof=[(w/2,0),(w/2,h),(w*.37-.05,h+1.68),(0,h+2.62)]; 
+    for zf,o in ((d/2,1),(-d/2,-1)):
+        for k in range(16): # upright boards, each a tone of its own
+            x0,x1=(k/16-.5)*w,((k+1)/16-.5)*w; hh=lambda x:float(np.interp(abs(x),[0,w*.37-.05,w/2],[h+2.62,h+1.68,h])); n=4; V=[];F=[]
+            for j in range(n+1): V+=[(x0+.012,y+hh(x0)*j/n,zf),(x1-.012,y+hh(x1)*j/n,zf)]
+            for j in range(n): a=j*2; F+=[(a,a+1,a+3),(a,a+3,a+2)] if o>0 else [(a,a+3,a+1),(a,a+2,a+3)]
+            pc.add((V,F),['#8d5570','#84506a','#965d78','#7d4a63'][int(R(k*3+o)*4)],var=.06)
+        pc.add(([(-w/2,y,zf-o*.03),(w/2,y,zf-o*.03),(w/2,y+h,zf-o*.03),(w*.35,y+h+1.6,zf-o*.03),(0,y+h+2.5,zf-o*.03),(-w*.35,y+h+1.6,zf-o*.03),(-w/2,y+h,zf-o*.03)],[(0,k,k+1) if o>0 else (0,k+1,k) for k in range(1,6)]),'#4a2c3c',var=0)
+    for s in (1,3): wall(pc,d,h,w/2,y,0,s*HP,6,3,role=B)
+    for s in (1,-1):
+        for j in range(2):
+            a,b=P_[j],P_[j+1]
+            for q in range(4):
+                for k in range(6):
+                    f=lambda u,v:(s*(a[0]+(b[0]-a[0])*v+.02),y+.12+a[1]+(b[1]-a[1])*v-.10*math.sin(u*PI),(u-.5)*(d+.9)); u0,u1=(k+.02)/6,(k+.98)/6; v0,v1=q/4,(q+1.12)/4; V=[f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)]; V=[(p[0]+s*(.05 if i<2 else 0),p[1]+(.05 if i<2 else 0),p[2]) for i,p in enumerate(V)]; pc.add((V,[(0,2,1),(0,3,2)] if s>0 else [(0,1,2),(0,2,3)]),['#474a86','#3f4278','#50548f','#454a80'][int(R(q*7+k+j*31)*4)],var=.05)
+            g=grid(1,1,lambda u,v:(s*(a[0]+(b[0]-a[0])*v),y+.04+a[1]+(b[1]-a[1])*v,(u-.5)*(d+.8))); pc.add((g[0],g[1][:,::-1] if s<0 else g[1]),'#4a2c3c',var=0)
+            L=math.hypot(b[0]-a[0],b[1]-a[1]); [pc.add(box(L+.1,.22,.12,.02),T,M((s*(a[0]+b[0])/2,y+.06+(a[1]+b[1])/2,e*(d/2+.40)),(0,0,-s*math.atan2(b[1]-a[1],a[0]-b[0])))) for e in (1,-1)]
+    pc.add(tube([(0,y+h+2.92,-d/2-.45),(0,y+h+2.82,0),(0,y+h+2.92,d/2+.45)],.13,7),'#3a3d70',var=0)
+    for x in (1,-1): pc.add(box(.2,h,.12,.02),T,M((x*(w/2-.06),y+h/2,d/2+.05)))
+    # the two doors, one a little open, light behind
+    pc.add(quad(2.5,2.6,.03),'#ffcf7a',M((0,y+1.3,d/2)),glow=('#ffb347',2.2,'#ffd98a',.35),var=0); pc.add(box(3.1,.2,.16,.03),T,M((0,y+2.72,d/2+.08)))
+    for s,op in ((1,.62),(-1,.0)):
+        q=M((s*1.35,y,d/2+.10),(0,s*op,0)); l=lambda a,b,c,p,rz=0,col=T: pc.add(box(a,b,c,.015),col,q @ M((-s*p[0],p[1],p[2]),(0,0,s*rz)))
+        [l(.255,2.55,.05,(.135+k*.265,1.3,0),0,['#7d4a63','#84506a'][k%2]) for k in range(5)]; l(1.32,.15,.05,(.665,.16,.05)); l(1.32,.15,.05,(.665,2.44,.05)); l(1.32,.15,.05,(.665,1.3,.05)); l(1.60,.13,.045,(.665,.73,.05),.70); l(1.60,.13,.045,(.665,1.87,.05),-.70)
+    # a round window above, before it two cards and the question
+    pc.add(cyl(.80,.80,.10,24),T,M((0,y+4.0,d/2+.04),(HP,0,0)),var=0); pc.add(cyl(.68,.68,.12,24),'#6a4fa8',M((0,y+4.0,d/2+.06),(HP,0,0)),var=0,glow=('#8a5fd0',1.0,'#a98ae0',.10)); Q=[(-.30,.26),(-.24,.50),(.02,.60),(.28,.48),(.30,.22),(.06,.02),(.02,-.20)]; pc.add(tube([(a,b,0) for a,b in Q],.085,7),'#ffd23f',M((0,y+3.98,d/2+.19)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15)); pc.add(ball(.10,8,6),'#ffd23f',M((.02,y+3.56,d/2+.19)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15))
+    for s in (1,-1): pc.add(box(.62,.92,.06,.03),'#fffaf0',M((s*1.35,y+3.55,d/2+.12),(0,0,-s*.24)),var=0); pc.add(box(.48,.78,.06,.02),'#3f6fc4',M((s*1.35,y+3.55,d/2+.15),(0,0,-s*.24)),var=0)
+    for x,z,ry,yy in ((2.45,d/2+.75,.2,.32),(2.95,d/2+1.35,1.2,.32),(2.6,d/2+.9,.7,.92)): pc.add(box(1.05,.6,.66,.08),'#e6c25c',M((x,yy,z),(0,ry,0)),var=.10); [pc.add(box(.07,.63,.69,.02),'#b98a3a',M((x,yy,z),(0,ry,0)) @ M((q,0,0))) for q in (-.28,.28)]
+    pc.add(cyl(.05,.05,1.0,6),'#4a2c3c',M((-1.95,y+2.55,d/2+.45),(HP,0,0))); pc.add(lathe([(.10,-.36),(.17,-.30),(.19,0),(0,.02)],9),'#ffd98a',M((-1.95,y+2.2,d/2+.82)),glow=('#ffb95a',9,'#fff2d0',.45),var=0); pc.add(lathe([(.23,0),(.08,.16),(0,.18)],9),'#26242e',M((-1.95,y+2.2,d/2+.82)))
+    return pc
+def bridge_(): # the village's bridge, its sides the right way out
+    pc=Piece()
+    for v,f,c,o in bridge(): pc.append((v,np.array(f)[:,::-1] if len(f)==60 and c in ('#9a93a0','#8d8694') else f,{'#9a93a0':'#c9c0c4','#8d8694':'#bdb3b8','#a89a8a':'#c4b7a6','#aca5b2':'#ddd6d6'}.get(c,c) if isinstance(c,str) else c,o))
+    return pc
+ACTS=(('showdown',.20,25.2,h_showdown),('impostor',.66,25.4,h_impostor),('where',PI-.20,25.4,h_where),('stamp',PI-.66,25.2,h_stamp))
+# ---------- the whole of it ----------
+def layout():
+    meta=dict(chim=[],glow=[],bulb=[],boats=[],shops=[],doors=[]); sec=lambda x,z,n,o=0:int(((math.atan2(z,x)+PI*3+o)%TAU)//(TAU/n))
+    gnd=lambda x,z:'ground%d'%sec(x,z,4,PI/4); near=lambda x,z:'near%d'%sec(x,z,12); bare=lambda x,z:'bare%d'%sec(x,z,8,PI/8); park=lambda x,z:'park%d'%sec(x,z,8,PI/8) ; far=lambda x,z:'far%d'%sec(x,z,8,PI/8)
+    def landc(V):
+        x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; s=(np.exp(-((z-river(x))/10.4)**6)*(r>30))[:,None]; return (c*(1-s)+sand*s)*(1+.10*noise(x/3,z/3)[:,None])
+    PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
+    def sq(u,v): r=.02+u*(PLAZA+.4); a=v*TAU; x,z=r*math.cos(a),r*math.sin(a); return (x,-.03,z)
+    def sqc(V): n=noise(V[:,0]*1.1,V[:,2]*1.1)[:,None]; return hexc('#a4958a')*(1+.10*n)
+    V,F=grid(18,56,sq); F=F[:,::-1]; c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); [W[n_].add((V,F[nm==n_]),sqc,var=0,opt=1) for n_ in sorted(set(nm))]; [W[n_].add((V,F[nm==n_]),sqc,var=0,lo=1) for n_ in sorted(set(nm))]
+    i=0; r=2.98
+    while r<PLAZA-.5:
+        s=.74+.018*r; band=5.6<r<6.5 or 11.4<r<12.5; n=max(5,int(TAU*r/(s*1.08))); r+=s/2
+        for k in range(n):
+            a=(k+R(int(r*50))*1.)/n*TAU+(R(i)-.5)*.04; w=TAU*r/n*.465; d=s*.46; x,z=r*math.cos(a),r*math.sin(a); e=[(-.62,-1),(.62,-1),(1,-.6),(1,.6),(.62,1),(-.62,1),(-1,.6),(-1,-.6)]; j=lambda q:.95+.08*R(i*3+q); col=['#eadfd0','#e2d4c2','#f0e6d8'][int(R(i+9)*3)] if band else PAVE[int(R(i+9)*5)]
+            top=[(p[0]*w*.86*j(q),.02+.012*R(i+q),p[1]*d*.86*j(q+3)) for q,p in enumerate(e)]; low=[(p[0]*w*j(q),-.04,p[1]*d*j(q+3)) for q,p in enumerate(e)]; V=top+low; F=[(0,q+1,q) for q in range(1,7)]+[t for q in range(8) for t in ((q,(q+1)%8,q+8),((q+1)%8,(q+1)%8+8,q+8))]; m=M((x,0,z),(0,-a+HP,0))
+            W[gnd(x,z)].add((V,F),col,m,var=.09,opt=1); W[gnd(x,z)].add(([(p[0]*1.08,.015,p[2]*1.08) for p in top],[(0,q+1,q) for q in range(1,7)]),col,m,var=.09,lo=1); i+=1
+        r+=s/2
+    print('stones',i)
+    # the kerb, the balustrade over the park, the stairs
+    for k in range(96):
+        a=(k+.5)/96*TAU; x,z=(PLAZA+.22)*math.cos(a),(PLAZA+.22)*math.sin(a)
+        if z<0 and abs(x)<STAIR[0]: continue
+        W[gnd(x,z)].add(bar(1.13,.42,.24,.05),'#c9bcb4',M((x,-.02,z),(0,-a+HP,0)) @ M((0,0,0),(-HP,0,0)),var=.08)
+    lim=.86; L=PLAZA+.05
+    for s in (1,-1):
+        a0=math.asin((STAIR[0]+.25)/L); st=5; an=[a0+(lim-a0)*k/st for k in range(st+1)]
+        for k in range(st): p,q=[(s*L*math.sin(t),-L*math.cos(t)) for t in (an[k],an[k+1])]; W[near(*p)].put(rail(p,q,0,0))
+        for t in an: x,z=s*L*math.sin(t),-L*math.cos(t); W[near(x,z)].put(post(),M((x,0,z),(0,s*-t,0)))
+        SOLID.append(('rail',s,a0,lim))
+        x=s*(STAIR[0]+.25); p,q=(x,STAIR[1]),(x,STAIR[2]); W[near(x,-20)].put(rail(p,q,0,STAIR[3])); W[near(x,-20)].put(post(),M((x,STAIR[3],STAIR[2]))); W[near(x,-20)].put(post(),M((x,0,STAIR[1]))); SOLID.append(('r',x,(STAIR[1]+STAIR[2])/2,0,.26,(STAIR[1]-STAIR[2])/2))
+        V=[(x-s*.1,.05,STAIR[1]),(x-s*.1,STAIR[3]+.05,STAIR[2]),(x-s*.1,STAIR[3]-.6,STAIR[2]),(x-s*.1,-3.4,STAIR[1])]; W[near(x,-20)].add((np.array(V)+[s*.2,0,0],[(0,1,2),(0,2,3)] if s<0 else [(0,2,1),(0,3,2)]),DK,var=0)
+    ns=13; dz=(STAIR[1]-STAIR[2])/ns
+    for k in range(ns):
+        y=STAIR[3]*(k+1)/ns; z=STAIR[1]-dz*(k+.5); W['near9' if 0 else near(0.01,-20)].add(box(STAIR[0]*2,.24,dz+.10,.03),['#ddd0c4','#d3c5b9'][k%2],M((0,y+.08,z)),var=.03)
+    # the wall that holds the square up, seen from the park
+    n=40; V=[];F=[]
+    for k in range(n+1): t=-lim-.12+(2*lim+.24)*k/n; x,z=(PLAZA+.42)*math.sin(t),-(PLAZA+.42)*math.cos(t); V+=[(x,.05,z),(x*1.03,min(-.2,gy(x*1.06,z*1.06))-.4,z*1.03)]
+    for k in range(n):
+        if abs(V[k*2][0])<STAIR[0]-.2 and abs(V[k*2+2][0])<STAIR[0]-.2: continue
+        a=k*2; F+=[(a,a+3,a+1),(a,a+2,a+3)]
+    V=np.array(V); W[near(0.01,-19)].add((V,F),'#c0b2aa',var=0)
+    # houses round the south, like a horseshoe
+    kinds=['eaves','gable','shop','eaves','gable','eaves','shop','eaves','gable','shop']; k=0
+    for i in range(24):
+        a=-.36+i*.186; x,z=24.2*math.cos(a),24.2*math.sin(a)
+        if a>PI+.38: break
+        if min(abs(a+.17),abs(a-HP),abs(a-PI-.17))<.115 or offroad(x,z)<3.4 or min(abs(a-q[1]) for q in ACTS)<.215: continue
+        rr=24.0+.5*R(i); x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); kd=kinds[k%10]; w=3.9+.5*R(i+3); m=M((x,gy(x,z)-.02,z),(0,ry,0),1.06); hh=3.6+.6*R(i+8); W[near(x,z)].put(house(i,w,hh,3.8,kd),m,paints(i)); SOLID.append(('r',x,z,ry,w/2+.35,2.5)); k+=1
+        gab=kd!='eaves'; c=m @ np.array([w*.28 if not gab else w*.24,hh+2.9,-3.8*(.16 if not gab else .22),1]); meta['chim'].append([round(float(q),2) for q in c[:3]])
+    # the houses of the activities: their doors, and a path from the square to each
+    def path(id,a,x0,z0,ry,top):
+        ux,uz=math.cos(a),math.sin(a)
+        for k in range(5):
+            for s in (-1,0,1): rr=18.35+k*.80; px,pz=ux*rr-uz*s*.98,uz*rr+ux*s*.98; W[near(px,pz)].add(box(.92,.16,.72,.05),['#e2d4c2','#d2c0ae','#eadfd0'][(k*2+s)%3],M((px,-.03,pz),(0,-a+HP,0)),var=.06)
+        meta['doors'].append([id,round(x0,2),round(z0,2),round(ry,3),top]); DOORS_.append((ux,uz))
+    for id,a,rr,f in ACTS:
+        x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(f(),M((x,-.02,z),(0,ry,0)),dict(paints(2),**dict(showdown=dict(trim='#fbf7ec',stone='#c9c0ba'),impostor=dict(trim='#f0dfc4'),where=dict(trim='#e0a93a'),stamp=dict(trim='#3f6fc4'))[id])); W[near(x,z)].add(lathe([(5.3,-3.5),(5.1,-.06),(0,-.05)],20,(1,)),'#c0b2aa',M((x,0,z)),var=0); SOLID.append(('r',x,z,ry,3.4,2.75 if id!='where' else 2.9)); path(id,a,(rr-3.9)*math.cos(a),(rr-3.9)*math.sin(a),ry,5.0)
+    # the chapel at the west corner, the workshop at the east one
+    a=PI+.56; x,z=26.5*math.cos(a),26.5*math.sin(a); ry=math.atan2(-x,-z); cm=M((x,gy(x*.8,z*.8)-.05,z),(0,ry,0),1.2); W[near(x,z)].put(chapel(),cm,paints(3)); W[near(x,z)].add(lathe([(5.2,-4.5),(5.0,.02),(0,.03)],24,(1,)),'#c0b2aa',M((x,gy(x*.8,z*.8),z)),var=0); SOLID.append(('r',x,z,ry,2.2,5.5)); meta['bell']=[round(float(q),3) for q in (cm @ np.array([0,8.72,0,1]))[:3]]; meta['bellry']=ry; W[near(x,z)].put(book(1.05,'#2f5196'),cm @ M((0,3.35,1.52),(-.12,0,0))); path('origin',a,21.6*math.cos(a),21.6*math.sin(a),ry,5.6)
+    a=-.62; x,z=24.6*math.cos(a),24.6*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(workshop(),M((x,0,z),(0,ry,0))); W[near(x,z)].add(lathe([(6.0,-4.5),(5.8,-.02),(0,-.01)],24,(1,)),'#c0b2aa',M((x,0,z)),var=0); meta['shops'].append(['ride',round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,4.3,2.6))
+    pl=lambda p,x,z,ry=0,ch=None,tint=None,k=1.,y=None: W[ch or (near(x,z) if math.hypot(x,z)<27 else park(x,z))].put(p,M((x,gy(x,z) if y is None else y,z),(0,ry,0),k),tint)
+    for kd,a,c in (('wear',-.13,'#7a4fa0'),('home',PI+.13,'#e0803a')): x,z=14.4*math.cos(a),14.4*math.sin(a); ry=math.atan2(-x,-z); pl(shop(c,kd),x,z,ry,k=1.12); meta['shops'].append([kd,round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,2.3,1.25))
+    for a,c,g in ((1.06,'#d8503c',0),(PI-1.06,'#46618c',1)): x,z=14.8*math.cos(a),14.8*math.sin(a); ry=math.atan2(-x,-z); pl(stall(c,g),x,z,ry); SOLID.append(('r',x,z,ry,1.9,1.1))
+    x,z=4.1,14.6; pl(well(),x,z,.5); SOLID.append(('c',x,z,1.35)); x,z=-4.3,14.5; pl(cart(),x,z,2.0); SOLID.append(('c',x,z,1.3))
+    for a in (.90,PI-.90): x,z=15.6*math.cos(a),15.6*math.sin(a); pl(tree(int(a*9),1.2,0,int(a*7)),x,z,a); W[near(x,z)].add(lathe([(1.05,0),(1.05,.42),(.86,.44),(.84,.34),(0,.34)],16,(1,2,3)),'#d3c5b9',M((x,0,z)),var=0); SOLID.append(('c',x,z,1.1))
+    LAMPS=[(8.4,-15.0),(-8.4,-15.0),(9.2,6.2),(-9.2,6.2),(2.9,17.0),(-2.9,17.0)]
+    for i,(x,z) in enumerate(LAMPS): pl(lamppost(3.3),x,z,i); meta['glow'].append([x,3.68,z,1.]); SOLID.append(('c',x,z,.3))
+    for x,z in ((4.9,7.6),(-4.9,7.6),(8.6,-1.2),(-8.6,-1.2)): ry=math.atan2(-x,-z); pl(bench(),x,z,ry); SOLID.append(('r',x,z,ry,.95,.42))
+    # strings of lights and pennants from lamp to lamp round the south, high enough to walk under
+    def string(a,b,sag,n):
+        a,b=np.array(a,float),np.array(b,float); pt=lambda t:a+(b-a)*t-np.array([0,sag*4*t*(1-t),0]); ch=near(*((a+b)/2)[[0,2]]); W[ch].add(tube([pt(t) for t in np.linspace(0,1,13)],.018,4,caps=False),'#4a4456',var=0); d=(b-a)/np.linalg.norm(b-a)
+        for k in range(1,n):
+            p=pt(k/n)
+            if k%2: c=['#ffd76a','#ff9d7a','#9fdcff','#ffe9b0'][k%4]; W[ch].add(ball(.085,6,5),c,M((p[0],p[1]-.11,p[2]),(0,0,0),(1,1.15,1)),glow=(c,2.6,c,.45),var=0); meta['bulb'].append([round(float(p[0]),2),round(float(p[1])-.11,2),round(float(p[2]),2),.42])
+            else: q=d*.17; V=[p-q,p+q,p-np.array([0,.44,0])]; c=['#d8503c','#ffd35c','#46618c','#fff3df','#4d8a5a'][(k//2)%5]; [W[ch].add((V,[f]),c,var=0,sway=(float(p[1]),float(p[1])-.4,.35)) for f in ((0,2,1),(0,1,2))]
+    MA=[(-16.2,7.8),(16.2,7.8)]
+    for i,(x,z) in enumerate(MA):
+        b=Piece(); b.add(lathe([(.42,0),(.40,.30),(.17,.42),(.14,3),(.10,8.3)],10,(1,2)),'#7a5236'); b.add(ball(.17,8,6),'#e0a93a',M((0,8.42,0))); pl(b,x,z); SOLID.append(('c',x,z,.45))
+    top=lambda i:(LAMPS[i][0],3.95,LAMPS[i][1]); mt=[(x,8.0,z) for x,z in MA]
+    for s,l,m_ in ((1,2,1),(-1,3,0)): string(mt[m_],top(l),.35,10)
+    string(mt[0],top(5),.5,14); string(mt[1],top(4),.5,14); string(mt[0],mt[1],1.7,30)
+    # flowers at the feet of the walls, in pots on the balustrade
+    TF=[(np.array([(math.cos(q)*.05,0,math.sin(q)*.05),(math.cos(q+2)*.05,0,math.sin(q+2)*.05),(math.cos(q)*.16,.30+.08*(q%2),math.sin(q)*.16)]),[(0,1,2),(0,2,1)]) for q in (0,1.3,2.5,3.7,5)]
+    def tuft(x,z,ch,i,k=1.):
+        m=M((x,gy(x,z),z),(0,i,0),(.8+R(i+2)*.7)*k)
+        for q in TF: W[ch].add(q,['#7fb45a','#93c266','#6fa652'][i%3],m,opt=i%2,low=(0,.3,.8),sway=(0,.35,.05))
+        if i%2: W[ch].add(ball(.075,5,3),['#ff7f9f','#ffd35c','#ffffff','#b58af0','#ff9a5a'][i%5],m @ M((.03,.33,0)))
+    for i in range(150):
+        a=-.4+R(i)*(PI+.8); r=18.5+R(i+500)*2.6; x,z=r*math.cos(a),r*math.sin(a)
+        if offroad(x,z)>1.9 and all(x*ux+z*uz<0 or abs(-x*uz+z*ux)>1.9 for ux,uz in DOORS_): tuft(x,z,near(x,z),i)
+    for s in (1,-1):
+        for t in (.50,.68): x,z=s*L*math.sin(t+.03),-L*math.cos(t+.03); W[near(x,z)].add(lathe([(.16,1.0),(.26,1.3),(0,1.28)],10,(1,)),'#c8744a',M((x,0,z))); [W[near(x,z)].add(ball(.13,6,4),['#ff6f91','#ffd35c','#ffffff'][q%3],M((x+math.cos(q*1.26)*.16,1.42+.05*(q%2),z+math.sin(q*1.26)*.16))) for q in range(5)]
+    # ---- the bare land, seen from the first picture on ----
+    rs=[PLAZA+.1]
+    while rs[-1]<EDGE+2: rs.append(min(EDGE+2.01,rs[-1]+max(.8,(rs[-1]-12)*.075)))
+    nr=len(rs)-1; na=144; V=[]
+    for r in rs:
+        for k in range(na): a=TAU*k/na; x,z=r*math.cos(a),r*math.sin(a); st=abs(x)<STAIR[0]+.2 and STAIR[2]-.2<z<STAIR[1]+1; V.append((x,gy(x,z)-(.06 if r<18 else .35 if st else 0),z))
+    V=np.array(V); F=np.array([t for i in range(nr) for k in range(na) for a,b in ((i*na+k,i*na+(k+1)%na),) for t in ((a,b,a+na),(b,b+na,a+na))]); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c])
+    for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),landc,var=0)
+    for ri,P in enumerate(RC):
+        P=P[np.hypot(P[:,0],P[:,1])>(PLAZA+.3 if ri else 25.9)]; n=len(P); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; hw=1.9 if ri<4 else 1.2
+        for i in range(n):
+            d=np.array([-t[i,1],t[i,0]]); r=np.hypot(*P[i])
+            for q,s in enumerate((-1,-.45,.45,1)): p=P[i]+d*s*(hw+.12*(R(i*4+q+ri)-.5)); V.append((p[0],gy(*p)+(.06+min(r,130)*.0024)*(1 if abs(s)<1 else .2),p[1]))
+        F=np.array([t_ for i in range(n-1) for q in range(3) for t_ in ((i*4+q,i*4+q+1,i*4+q+4),(i*4+q+1,i*4+q+5,i*4+q+4))]); V=np.array(V); cz=V[F].mean(1)
+        if ri==0: F=F[(cz[:,2]>-50.5)|(cz[:,2]<-76)]; cz=V[F].mean(1)
+        nm=np.array([bare(a,b) for a,_,b in cz])
+        for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
+    bx=9.5; bz=float(river(bx)); BY=gy(bx,bz+14.5)+.12; W[bare(bx,bz)].put(bridge_(),M((bx,BY,bz),(0,-.02,0),(1.3,1.15,1.3))); meta['glow']+=[[round(bx+s*1.95,2),round(BY+1.75,2),round(bz+e*14.3,2),.9] for s in (1,-1) for e in (1,-1)]; meta['bridge']=[bx,bz,round(BY,3)]
+    mm=M((-50,gy(-50,-40)-.1,-40),(0,.85,0),1.45); W[bare(-50,-40)].put(mill(),mm,paints(1)); q=mm @ np.array([0,7.75,2.75,1]); meta['mill']=[round(float(v),3) for v in q[:3]]+[.85,1.45]; SOLID.append(('c',-50,-40,4))
+    W[bare(30,-90)].put(castle(),M((30,gy(30,-90)-.4,-90),(0,.12,0),.92))
+    fc=['#dcc766','#a3c15c','#c0cc68','#e8d277','#86ad54','#cdb05a','#a7bb66','#ba9a5c']; rects=[]
+    def cut(x0,z0,x1,z1,i):
+        w,d=x1-x0,z1-z0
+        if max(w,d)<19+R(i)*14 or i>10**7: rects.append((x0,z0,x1,z1,i)); return
+        k=.36+.28*R(i*3+1)
+        if w>d*(.8+.4*R(i+2)): cut(x0,z0,x0+w*k,z1,i*2); cut(x0+w*k,z0,x1,z1,i*2+1)
+        else: cut(x0,z0,x1,z0+d*k,i*2); cut(x0,z0+d*k,x1,z1,i*2+1)
+    cut(-215,-215,215,215,1); wx=lambda a,b:(a*.94+b*.30+11*float(noise(b/46,a/71+3)),b*.95-a*.22+11*float(noise(a/50+8,b/60))); taken=[]; hedges=[]
+    for x0,z0,x1,z1,i in rects:
+        x,z=wx((x0+x1)/2,(z0+z1)/2); r=math.hypot(x,z)
+        if not 58<r<EDGE-17 or abs(z-river(x))<21 or offroad(x,z)<10 or (z>-60 and abs(x)<52 and z<0) or noise(x/52+5,z/52+2)>.22 or math.hypot(x+50,z+40)<17 or math.hypot(x-30,z+90)<17 or R(i+77)<.16: continue
+        gx,gz=max(2,int((x1-x0)/5)),max(2,int((z1-z0)/5)); f=lambda u,v:(lambda p:(p[0],0,p[1]))(wx(x0+.7+u*(x1-x0-1.4),z0+.7+v*(z1-z0-1.4))); g=drape(grid(gx,gz,f),ground,.14+r*.0026); a,b,c=g[0][g[1][0]]; g=(g[0],g[1][:,::-1]) if np.cross(b-a,c-a)[1]<0 else g
+        W[bare(x,z)].add(g,fc[int(R(i+5)*8)],var=.08); hedges.append((x0,z0,x1,z1,i,x,z,r)); 
+    W['water'].add(grid(96,4,lambda u,v:(-104+u*208,WATER,float(river(-104+u*208))+(v-.5)*(-24))),'#4f9dbd',var=0)
+    # ---- the park and the streets: they come second ----
+    x,z=-17,-39.5; pl(pavilion(),x,z,ch=park(x,z),y=gy(x,z)+.1); meta['pavilion']=[x,z]; [SOLID.append(('c',x+2.35*math.cos((k+.5)/8*TAU),z+2.35*math.sin((k+.5)/8*TAU),.2)) for k in range(8)]
+    jx=24.; jz=float(river(jx))+10.2; W[park(jx,jz)].put(jetty(),M((jx,WATER+.55,jz))); meta['jetty']=[jx,round(jz,2),round(WATER+.55,2),8.5]
+    for i,(dx,dz,ry,c) in enumerate(((2.3,-4.6,1.4,'#d8503c'),(-2.4,-6.6,1.75,'#46618c'),(5.6,-7.6,.5,'#f2c84b'))): meta['boats'].append([round(jx+dx,2),round(WATER,2),round(jz+dz,2),ry]); W[park(jx,jz)].put(rowboat(c),M((jx+dx,WATER-.12,jz+dz),(0,ry,0),1.15))
+    def clear(x,z,d): return all(math.hypot(x-(jx),z-(jz-3))>6+d and math.hypot(x+17,z+39.5)>4+d and math.hypot(x-a,z-b)>e+d for a,b,e in [(0,-21,8)]+taken)
+    LT=['#f4b8cc','#f7c8d6']; nt=0
+    for i in range(400): # trees of the park, in loose groups
+        a=-PI*(.08+.84*R(i+3)); r=27+R(i+40)*30; x,z=r*math.cos(a),r*math.sin(a)
+        if nt>34 or z<float(river(x))+12.5 or offroad(x,z)<2.6 or not clear(x,z,1.2) or (abs(x)<9 and z>-46) or math.hypot(x+50,z+40)<8: continue
+        t=tree(i,1.05+.45*R(i+5),1 if R(i)>.4 else 0,i%5); 
+        if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t])
+        pl(t,x,z,i,ch=park(x,z)); taken.append((x,z,3.4)); SOLID.append(('c',x,z,.5)); nt+=1
+    for i,(x,z) in enumerate(((-9,-44.6),(1.5,-44.9),(17,-45.2),(-26,-38.4),(31,-40.3))): pl(bench(),x,z,PI,ch=park(x,z)); SOLID.append(('r',x,z,PI,.95,.42)); taken.append((x,z,.8))
+    for i,(x,z) in enumerate(((3.4,-30),(-1.2,-37),(3.2,-46),(12.6,-46.8),(-12,-48.6),(-22,-45.4),(22,-49.4),(34,-42.6))): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.25))
+    for i in range(900):
+        a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
+        if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
+    for i in range(26): # rushes and stones at the water's edge
+        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); W[park(x,z)].add(ball(.34+.3*R(i+s),7,4),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,.6,1))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
+    ci=20; tk=[]
+    for ri in (1,2,3):
+        P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
+        for k in range(6):
+            for sd in (1,-1):
+                q=12.+k*6.+(.8 if sd>0 else 0)+R(ci); p=at(q); d=at(q+.5)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; c=p+o*(4.7+R(ci+3)*1.0); x,z=c; ci+=1
+                if offroad(x,z)<3.6 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
+                tk.append((x,z,2.0)); ry=math.atan2(-o[0],-o[1]); W[park(x,z)].put(cottage(ci,3.8+R(ci+1)*.8),M((x,gy(x,z)-.15,z),(0,ry,0),1.08),paints(ci)); SOLID.append(('r',x,z,ry,2.5,2.1)); taken.append((x,z,3)); meta['chim'].append([round(x,2),round(gy(x,z)+6.4,2),round(z,2)]) if k<3 else 0
+            if k%2==0: q=at(12+k*6.+2.6); x,z=q+np.array([2.2,.6]); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.25))
+    for i in range(30):
+        a=.05+R(i+800)*(PI-.1); r=31+R(i+900)*15; x,z=r*math.cos(a),r*math.sin(a)
+        if offroad(x,z)<6 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
+        tk.append((x,z,2.2)); W[far(x,z)].put(cottage(i+70),M((x,gy(x,z)-.2,z),(0,R(i)*6,0)),paints(i+4)); taken.append((x,z,3))
+    # ---- farms, hedges, woods: they come last ----
+    for i,(x0,z0) in enumerate([(-62,-80),(62,-74),(-80,16),(74,38),(-48,72),(38,82),(-30,-90)]):
+        for k in range(7 if i%2 else 9):
+            x,z=x0+(R(i*9+k)-.5)*26,z0+(R(i*7+k+40)-.5)*20
+            if abs(z-river(x))<15 or offroad(x,z)<3 or math.hypot(x,z)>EDGE-8: continue
+            W[far(x,z)].put(hut(i*8+k),M((x,gy(x,z),z),(0,R(k+i)*6,0),1.25),paints(i+k)); taken.append((x,z,3))
+    for x0,z0,x1,z1,i,x,z,r in hedges:
+        f=lambda u,v:wx(x0+.7+u*(x1-x0-1.4),z0+.7+v*(z1-z0-1.4))
+        if R(i+9)<.22 and r<135:
+            for k in range(5): p=f(.18+.16*k,.3+.4*(k%2)); W[far(x,z)].add(lathe([(.9,0),(1.0,.5),(.6,1.3),(0,1.7)],6),'#e2c46c',M((p[0],gy(*p),p[1])))
+        for q,((u0,v0),(u1,v1)) in enumerate((((-.03,-.03),(1.03,-.03)),((-.03,-.03),(-.03,1.03)))):
+            if R(i*3+q)<.5: continue
+            pts=[f(u0+(u1-u0)*k,v0+(v1-v0)*k) for k in np.linspace(0,1,5)]; W[far(x,z)].add(tube([(p[0],gy(*p)+.45,p[1]) for p in pts],.65,4,caps=False),'#5a8c48',var=.12)
+            for k in range(4):
+                if R(i+k*7+q)>.45: p=f(u0+(u1-u0)*(k+.5)/4,v0+(v1-v0)*(k+.5)/4); W[far(x,z)].put(tree(i+k,.95+.5*R(k+i),2,(i+k)%5),M((p[0],gy(*p),p[1])),**(dict(opt=1) if k%2 else {}))
+    nt=0
+    for i in range(4000):
+        a=R(i+3)*TAU; r=34+(R(i+7001)**.62)*(EDGE-36); x,z=r*math.cos(a),r*math.sin(a); f=float(noise(x/52+5,z/52+2)); wood=f>.18
+        if offroad(x,z)<3.2 or abs(z-river(x))<12.5 or (r<58 and z<-12) or math.hypot(x+50,z+40)<10 or math.hypot(x-30,z+90)<14 or any(math.hypot(x-p,z-q)<1.7+e for p,q,e in taken): continue
+        if not wood and R(i+11)>(.4 if r<60 else .10): continue
+        if nt>620: break
+        k=.95+R(i+5)*.7; pn=noise(x/30,z/30)>.05 or r>165; p=pine(i,k*1.2,2) if pn else tree(i,k*1.25,2,i); W[far(x,z)].put(p,M((x,gy(x,z)-.1,z),(0,i,0)),**(dict(opt=1) if r>58 and (nt%2 or r>105 and nt%4) else {})); nt+=1
+    print('trees',nt); meta['walk']=walkmap(meta); return meta
+def walkmap(meta): # one byte of height and one bit of leave for each step of half a metre
+    C=.5; X0,X1,Z0,Z1=-56.,56.,-92.,44.; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
+    px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for p in ROADPTS],0); rv=Z-river(X)
+    ok=(r<PLAZA-.35)|((np.abs(X)<STAIR[0]-.25)&(Z<=STAIR[1]+1)&(Z>STAIR[2]-2))|((Z<-19)&(r>20.6)&(r<54)&(rv>10.4)&(np.abs(X)<46)&(open_(X,Z,r)>.9))|((rd<1.75)&(r<50)&(rv>8))|on|oj|((rv<-10.4)&(rd<9)&(Z>-88)&(np.abs(X-bx)<16))
+    ok&=(H>WATER+.25)|on|oj; g=.34
+    for s in SOLID:
+        if s[0]=='c': ok&=np.hypot(X-s[1],Z-s[2])>s[3]+g
+        elif s[0]=='r': _,x,z,ry,w,d=s; c,q=math.cos(ry),math.sin(ry); u=(X-x)*c-(Z-z)*q; v=(X-x)*q+(Z-z)*c; ok&=(np.abs(u)>w+g)|(np.abs(v)>d+g)
+    ok&=r>2.72+g
+    for ux,uz in DOORS_: t=X*ux+Z*uz; s=-X*uz+Z*ux; ok|=(t>PLAZA-.8)&(t<21.7)&(np.abs(s)<1.25)
+    # only what hangs together with the square, and no step higher than one can go
+    seen=np.zeros_like(ok); st=[(int((8-Z0)/C),int((0-X0)/C))]; seen[st[0]]=ok[st[0]]
+    while st:
+        i,j=st.pop()
+        for a,b in ((1,0),(-1,0),(0,1),(0,-1)):
+            p,q=i+a,j+b
+            if 0<=p<nz and 0<=q<nx and ok[p,q] and not seen[p,q] and abs(H[p,q]-H[i,j])<.62: seen[p,q]=True; st.append((p,q))
+    ok=seen; lo,hi=float(H[ok].min()),float(H[ok].max()); q=np.round((H-lo)/(hi-lo)*254).clip(0,254).astype(np.uint8); q[~ok]=255; print('walk',int(ok.sum())*C*C,'square metres; heights',round(lo,2),round(hi,2)); q2=np.diff(q.astype(np.int16),axis=1,prepend=0).astype(np.uint8)
+    # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
+    kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op]=4
+    for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
+    kd[(H<WATER+.2)&~oj&~on]=6; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
+    for a,b in zip(cut[:-1],cut[1:]):
+        while b>a: m_=min(255,b-a); run+=[int(f[a]),int(m_)]; a+=m_
+    return dict(x=X0,z=Z0,c=C,nx=nx,nz=nz,lo=round(lo,4),hi=round(hi,4),d=base64.b64encode(q2.tobytes()).decode(),k=base64.b64encode(bytes(run)).decode())
+FILES=[('square',('ground','near','fountain','bare','water')),('square-park',('park',)),('square-far',('far',))]
+if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the place anew (walk, doors, lamps ...) in a file that is baked already
+    import struct,gzip; meta=layout(); p=sys.argv[2]+'/square.w3d'; b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h.update(meta); q=json.dumps(h,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b[:4]+struct.pack('<I',len(q))+q+b[8+n:]; open(p,'wb').write(b); open(p+'.gz','wb').write(gzip.compress(b,9,mtime=0)); print('head',n,'to',len(q))
+elif __name__=='__main__':
+    out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 32; t=time.time(); meta=layout(); W['fountain'].put(fountain()); W.build(); [print(n,sum(d['seg'][0]+d['seg'][1] for k,d in W.data.items() if k.startswith(p)),'strong,',sum(d['seg'][1]+d['seg'][2] for k,d in W.data.items() if k.startswith(p)),'light') for n,p in FILES]
+    ALL=list(W.data); res={}; W.hidden(); G=[n for n in ALL if n.startswith('ground')]
+    for night in (1,0):
+        W.scene(night)
+        if night:
+            W.sky('#6a5a9a','#24307a',.80); W.light('SUN',(5,9,-9),'#a9bcff',1.9,.06)
+            for x,y,z,k in meta['glow']: W.light('POINT',(x,y+.55,z),'#ffb060',150*k,.25)
+        else: W.sky('#fff0da','#9ccdf6',1.15); W.light('SUN',(-9,13,9),'#fff0d2',4.6,.03)
+        lit=W.bake(ALL,smp); res[night]={n:film(lit[n]*W.data[n]['A']+(W.data[n]['E'][:,:3] if night else W.data[n]['E'][:,3:]),1.25 if night else 1.0) for n in ALL}
+    data=W.data
+    for n in G: data[n]['S']=np.zeros(len(data[n]['V']))
+    for i,(name,p) in enumerate(FILES): W.data={k:d for k,d in data.items() if k.startswith(p)}; write(out+'/'+name,W,res[1],res[0],meta if i==0 else {})
+    print(round(time.time()-t),'s')

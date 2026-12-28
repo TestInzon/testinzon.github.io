@@ -14,7 +14,7 @@ const where = re => files.filter(f => re.test(bare(read(f))));
 check("nothing throws a 3D place away: the whole page would wait for the chip", !where(/forceContextLoss|loseContext|WEBGL_lose_context/).length, where(/forceContextLoss|loseContext|WEBGL_lose_context/).join());
 // race3d.js and house3d.js have one scene for as long as their page stands
 const own = where(/new THREE\.WebGLRenderer\(/).filter(f => !["race3d.js", "house3d.js"].includes(f));
-check("a scene that comes and goes borrows its renderer from TPGL", own.length === 5 && own.every(f => f === "impostor-3d/film.js" || /GL\.renderer\(/.test(read(f))) && /TPGL\.renderer\('film', mod\.rendererFor\)/.test(read("impostor-3d/game.js")), own.join());
+check("a scene that comes and goes borrows its renderer from TPGL", own.length === 6 && own.every(f => f === "impostor-3d/film.js" || /GL\.renderer\(/.test(read(f))) && /TPGL\.renderer\('film', mod\.rendererFor\)/.test(read("impostor-3d/game.js")), own.join());
 const probes = where(/getContext\(["']webgl/).filter(f => f !== "app-common.js" && !(f === "character.js" && /window\.TPGL \? TPGL\.can\(true\) : /.test(read(f))));      // Origin doesn't load app-common.js: there the ring asks for itself, once
 check("whether the device can draw 3D is asked in one place, once a page", !probes.length, probes.join());
 const P = read("podium3d.js"), S = read("podium3d-scene.js"), G = read("impostor-3d/game.js");

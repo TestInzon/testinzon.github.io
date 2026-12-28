@@ -41,9 +41,9 @@
     // the room and the round they were in (this tab)
     room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog", "tpWhereShown"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
-    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_let", "tp_open", "tp_vl_back", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
+    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_let", "tp_open", "tp_vl_back", "tp_sq_at", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_home_bare", "tp_stickers|*"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_sq_how", "tp_home_bare", "tp_stickers|*"]
   };
   // A choice made here that the account has not confirmed yet (OWED below) is theirs too.
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
@@ -443,6 +443,8 @@
   // PLACE for these numbers: the rooms themselves, Home's cards, the window behind a cover, each game's first page, "room is
   // full" and the handbook all read them here. Change one, then run node tools/handbook.js and read what it asks for.
   // Never type such a number into a sentence: tests/check-v2-how-many.js fails for it. { fewest a round needs, most a room holds }
+  /* the village (square.html): the one switch. false: no way leads there any more, and the page itself goes Home */
+  window.TP_SQUARE = true;
   var ROOMS = {
     showdown: { fewest: 1, most: 30 },   // Fast & Victorious. Above ten: teams, one race, big-room.js. THE WAY BACK in one step: 10 here and in the next line
     stamp:    { fewest: 1, most: 30 },   // Stamp the Word

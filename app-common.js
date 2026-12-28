@@ -4107,6 +4107,7 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
+  "square.title":      { en: "The village", ko: "마을" },
   "house.title":       { en: "My house", ko: "내 집" },
   "house.guests":      { en: "Invite friends over", ko: "친구 초대하기" },
   "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },
@@ -7573,6 +7574,20 @@ RRG.sendFriendRequest = async function(codeRaw){
     if (!friendUid || typeof friendUid !== "string"){
       return { ok: false, msg: rrgT("fr.codeNotFound") };
     }
+    return await rrgAskFriend(friendUid, code);
+  } catch(e){
+    return { ok: false, msg: rrgT("fr.sendFailed") };
+  }
+};
+// Somebody met in the village (square.js), where names are all there is: whose name it is stands in usernames, as at sign-up
+RRG.sendFriendRequestByName = async function(name){
+  if (!RRG.user) return { ok: false, msg: rrgT("fr.signInFirst") };
+  if (rrgOffline()) return { ok: false, msg: rrgT("common.offlineNow") };
+  try { const uid = (await RRG._db.ref("usernames/" + String(name).toLowerCase()).once("value")).val(); return uid && typeof uid === "string" ? await rrgAskFriend(uid, "") : { ok: false, msg: rrgT("fr.sendFailed") }; } catch(e){ return { ok: false, msg: rrgT("fr.sendFailed") }; }
+};
+async function rrgAskFriend(friendUid, code){
+  const db = RRG._db;
+  try {
     if (friendUid === RRG.user.uid){
       return { ok: false, msg: rrgT("fr.ownCode") };
     }
@@ -7607,7 +7622,7 @@ RRG.sendFriendRequest = async function(codeRaw){
   } catch(e){
     return { ok: false, msg: rrgT("fr.sendFailed") };
   }
-};
+}
 RRG.removeFriend = async function(friendUid){
   if (!RRG.user || !friendUid) return { ok: false, msg: rrgT("fr.removeFailedShort") };
   const info = RRG.friendInfo[friendUid] || {};

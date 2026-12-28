@@ -12,6 +12,7 @@ let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++
 const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "add.html": 1, "profile.html": 1, "admin.html": 1, "review.html": 1, "house.html": 1,
   "stamp.html": ["setupPanel", "lobbyPanel"], "fast-victorious.html": ["setupPanel", "lobbyPanel"], "impostor.html": ["lobbyPanel"], "where.html": ["setupPanel", "lobbyPanel"] }   // the games: choosing and waiting, never the round itself;
 const LEFT = {
+  "square.html": "a place one walks about in: its cards lie over it with their own small movement (visit.css), nothing opens within the page",
   "home.html": "its games open as cards on a layer; nothing opens within the page",
   "origin.html": "the text itself: words hidden and shown many times in a row, and they must answer at once",
   "emailed.html": "nothing to press but its form", "showdown.html": "only sends on to another page", "busy.html": "only sends on to the admin area"
