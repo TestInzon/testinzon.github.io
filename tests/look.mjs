@@ -7,6 +7,7 @@
 //   · the face is drawn close up twice, with its eyes as the scene has them and with the usual ones: the difference is the iris, and it is green;
 //   · every small picture of them on the page has the green eyes too;
 //   · on Home other eyes, picked behind the photo, show at once, and what Home keeps from last time is never one with the old eyes.
+//   LOOK=bare: the same for somebody who took everything off
 //   node tests/look.mjs [home|house|visit|showdown|stamp|impostor]   Needs a browser, as tests/center.mjs does.   SHOTS=dir keeps the faces.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), only = process.argv.slice(2), shots = process.env.SHOTS;
@@ -17,8 +18,9 @@ for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/c
 }
 if (!puppeteer || !chromium){ console.log("look: NOT RUN, no browser here. After a change to a scene, look whether the eyes, the colour, the accessories and the vehicle you chose are on your character there."); process.exit(0); }
 const WHO = "magpie", ID = "maggie", UID = "pretend00000000000000mine1", FRIEND = "pretend0000000000000friend";
-const MINE = { col: "c-magpie-sky", acc: { "a-magpie-scarf": "sun" }, off: "magpie", ride: "v-motorbike", paint: "mint", eye: "green" };
-const HOUSE = { told: 1, purse: { earned: 9000, spent: 0, today: 0, dayAt: 1 }, owned: { "c-magpie-sky": 1, "c-magpie-sun": 1, "a-magpie-scarf": 1, "v-motorbike": 1, "p-motorbike-mint": 1 }, worn: { magpie: { col: "sky", acc: { scarf: "sun" }, off: 1 } }, ride: "motorbike", paint: { motorbike: "mint" } };
+const BARE = process.env.LOOK === "bare";      // with nothing on at all ("None", the owner, 28 Dec 2026): the same everywhere, and nothing of their own comes back
+const MINE = { col: "c-magpie-sky", ...(BARE ? {} : { acc: { "a-magpie-scarf": "sun" } }), off: "magpie", ride: "v-motorbike", paint: "mint", eye: "green" };
+const HOUSE = { told: 1, purse: { earned: 9000, spent: 0, today: 0, dayAt: 1 }, owned: { "c-magpie-sky": 1, "c-magpie-sun": 1, "a-magpie-scarf": 1, "v-motorbike": 1, "p-motorbike-mint": 1 }, worn: { magpie: { col: "sky", ...(BARE ? {} : { acc: { scarf: "sun" } }), off: 1 } }, ride: "motorbike", paint: { motorbike: "mint" } };
 const SPY = `{ const c = new Character(e, m, o); (globalThis.TPCast = globalThis.TPCast || []).push({ id, look: JSON.parse(JSON.stringify(o.look || null)), c }); c.mesh.onBeforeRender = (R, S, C) => { if (!globalThis.TPLooking) c.seen = { R, S, C }; }; return c; }`;
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); if (/\/characters3d\.js$/.test(f)) return r.end(fs.readFileSync(f, "utf8").replace("return new Character(e, m, o);", SPY)); fs.createReadStream(f).pipe(r); });
@@ -57,6 +59,7 @@ async function eyes(p, say){ let f = null; for (let i = 0; i < 8 && !(f && f.n >
 const SMALL = (WHO) => [...document.querySelectorAll('img[src*="' + WHO + '"]')].filter(i => i.checkVisibility() && /avatars\//.test(i.getAttribute("src")) && !i.closest(".car, .stage-decor")).map(i => i.getAttribute("src")).filter(s => !/green/.test(s));
 // everyone of theirs made on this page so far had every part
 async function whole(p, say){ const r = await p.evaluate((ID, MINE) => { const L = (window.TPCast || []).filter(x => x.id === ID), key = v => JSON.stringify(v, Object.keys(v || {}).concat(Object.keys((v || {}).acc || {})).sort()); return { made: L.filter(x => x.look).length, less: [...new Set(L.filter(x => x.look).flatMap(x => Object.keys(MINE).filter(k => key({ v: x.look[k], ...(x.look[k] || {}) }) !== key({ v: MINE[k], ...(MINE[k] || {}) }))))] }; }, ID, MINE);
+  if (BARE){ const on = await p.evaluate(ID => (window.TPCast || []).filter(x => x.id === ID && x.look && (x.c.own || x.c.acc.length)).length, ID); check(say + ": nothing on", !on, on); }
   check(say + ": drawn in 3D with a look", r.made > 0, r); check(say + ": no part of the look is missing", !r.less.length, r.less.join(", ")); const s = await p.evaluate(SMALL, WHO); check(say + ": the small pictures have the green eyes", !s.length, s); check(say + ": no fault in the page", !p.errs.length, p.errs); }
 const drawn = (p, ms = 90000) => until(p, ID => (window.TPCast || []).some(x => x.id === ID && x.look && x.c.seen), ms, ID);
 
@@ -94,7 +97,7 @@ async function impostor(){
 async function ring(){
   const p = await open("friends.html"), say = "the ring"; await until(p, () => RRG.ready && RRG.profile && window.TPCharacter && TPShells.known(), 30000); await p.evaluate(() => { window.TPRing3D = true; TPCharacter.open({}); });
   check(say + ": the model comes", await until(p, () => document.querySelector("#characterSheet .is-live"), 90000)); await sleep(1200); await eyes(p, say); await whole(p, say);
-  const n = await p.evaluate(() => { const n = TPCast.length; document.querySelector('#characterSheet .eye-opt[data-eye="blue"]').click(); return n; }); check(say + ": other eyes on it at once, all else as it was", await until(p, (n, col) => TPCast.slice(n).some(x => x.look && x.look.eye === "blue" && x.look.col === col && x.look.acc), 9000, n, MINE.col)); await p.close();
+  const n = await p.evaluate(() => { const n = TPCast.length; document.querySelector('#characterSheet .eye-opt[data-eye="blue"]').click(); return n; }); check(say + ": other eyes on it at once, all else as it was", await until(p, (n, col) => TPCast.slice(n).some(x => x.look && x.look.eye === "blue" && x.look.col === col && x.look.off), 9000, n, MINE.col)); await p.close();
 }
 const all = { ring, home, house, visit, showdown: () => typing(true), stamp: () => typing(false), impostor };
 for (const k of Object.keys(all)) if (!only.length || only.includes(k)) await all[k]().catch(e => check(k + ": the check ran to its end", false, String(e.stack || e)));

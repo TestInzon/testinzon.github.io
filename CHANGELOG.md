@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.653.0] — 2026-12-28 AEDT — Take off what your character always wears
+
+- **None is the first choice in every place of the wardrobe**, free for everybody, guests too. Koda without the bucket hat, Wommy without the leaf, Sunny without the scarf: all ten. "Take it off" beside the piece does the same.
+- **It shows wherever a character does**, for others too: Home and its garage, My house and visits, lobbies, races, podiums, Stamp's hall, Impostor (where a place's own clothes still go on), the ghost of yourself, and every small picture. Saved with the account like any other choice; a guest's stays on the device.
+- **New players still start with the piece on**, and whoever never chose keeps it. Bought pieces go on as before; the last one taken off brings nothing back that was taken off.
+- The skin under Paddy's goggles, Roo's headband and Sunny's scarf is evened out, in the full and the light figures.
+- Four things to choose from stand two by two on a computer, never three and one below.
+- No change to the Firebase rules. Checks: `check-v2-none.js`, and `LOOK=bare node tests/look.mjs` for every scene.
+
 ## ⚡ [2.652.0] — 2026-12-28 AEDT — The ground for bigger rooms, and a lighter end of every Stamp round
 
 - **The owner:** "suggest the activities we can allow up to 30 users", then "do all". Fast & Victorious and Stamp the Word get rooms of up to thirty, in teams. This release lays the ground and leaves every room at ten; the next one opens them.

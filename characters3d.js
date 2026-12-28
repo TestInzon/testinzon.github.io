@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs } from './characters3d-own.js?v=18';
+import { putOn, dyeOf, needs } from './characters3d-own.js?v=19';
 import { Coat, HAIR } from './characters3d-fur.js?v=6';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -137,7 +137,7 @@ export const REACTIONS = {
 
 /* ---------- files ---------- */
 const BASE = new URL('./characters3d/', import.meta.url).href;
-const version = '?v=11'; // raise this number whenever a file in characters3d/ changes
+const version = '?v=12'; // raise this number whenever a file in characters3d/ changes
 /* files are stored squeezed (.glb.gz); a browser that can't unsqueeze them takes the plain one */
 const SQUEEZED = typeof DecompressionStream === 'function';
 function bytes(key) {

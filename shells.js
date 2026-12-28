@@ -110,20 +110,21 @@
 
   // The picture of a character as somebody wears it, or "" for the usual one.
   // look: { col: "c-koala-sky", ride: "v-glider", eye: "hazel" }  what is not known here, or belongs to another character, is left out
-  //   and acc: { "a-koala-crown": "own" | "sky" }, off: "koala" (its own hat stays at home). col is the colour of what it always had
+  //   and acc: { "a-koala-crown": "own" | "sky" }, off: "koala" (its own hat stays at home, also when nothing else is on). col is the colour of what it always had
   var EYES = ["brown", "light", "hazel", "green", "blue", "grey"];
   function colourOf(id, look){ var m = /^c-([a-z]+)-([a-z]+)$/.exec((look || {}).col || ""); return m && m[1] === id && COLS[id] && COLS[id].indexOf(m[2]) >= 0 ? m[2] : ""; }
   function eyeOf(look){ var e = (look || {}).eye; return EYES.indexOf(e) >= 0 ? e : ""; }
   // The paint on what they ride: its name, or "" for the usual colours
   function paintOf(look){ var p = (look || {}).paint; return typeof p === "string" && knows(PAINTS, p) ? p : ""; }
-  // What is on, from the inside out: [["garland", "sun"], ["own", ""]]. Never two on one place, never nothing.
+  // What is on, from the inside out: [["garland", "sun"], ["own", ""]]. Never two on one place; nothing at all only for whoever took off
+  // what the character always wears (the owner, 28 Dec 2026: "Add option to remove the default accessories").
   function wearing(id, look){
     var acc = (look || {}).acc || {}, on = [];
     Object.keys(ACC[id] || {}).forEach(function(p){
       var c = acc["a-" + id + "-" + p];
       if (typeof c === "string" && on.every(function(q){ return apart(id, p, q[0]); })) on.push([p, COLS[id].indexOf(c) >= 0 ? c : ""]);
     });
-    if (COLS[id] && (!on.length || (look || {}).off !== id && on.every(function(q){ return apart(id, "own", q[0]); }))) on.push(["own", colourOf(id, look)]);
+    if (COLS[id] && (look || {}).off !== id && on.every(function(q){ return apart(id, "own", q[0]); })) on.push(["own", colourOf(id, look)]);
     return on.sort(function(a, b){ return PLACES.indexOf(at(id, a[0])) - PLACES.indexOf(at(id, b[0])); });
   }
   function face(id, look, plain){
@@ -139,14 +140,18 @@
     w = copy(w); var a = w.acc = w.acc || {};
     Object.keys(a).forEach(function(q){ if (q !== p && !apart(id, p, q)) delete a[q]; });
     if (p === "own"){ delete w.off; if (c) w.col = c; else delete w.col; } else a[p] = c || "own";
-    if (!Object.keys(a).length){ delete w.acc; delete w.off; }
+    if (!Object.keys(a).length) delete w.acc;
     return w;
   }
   function undress(w, id, p){
     w = copy(w); var a = w.acc || {};
     if (p === "own") w.off = 1; else delete a[p];
-    if (!Object.keys(a).length){ delete w.acc; delete w.off; }
+    if (!Object.keys(a).length) delete w.acc;
     return w;
+  }
+  // Nothing on one place ("head", "neck", "body", "ear"): whatever sits there comes off, what the character always wears too
+  function clearOf(w, id, place){
+    return ["own"].concat(pieces(id)).reduce(function(v, p){ return at(id, p) === place && (p === "own" || (v.acc || {})[p]) ? undress(v, id, p) : v; }, copy(w));
   }
 
   // ── The core: a house in, an event, a house out ──
@@ -387,7 +392,7 @@
     var w = ((h && h.worn) || {})[avatarId] || {}, own = (h && h.owned) || {}, look = {};
     if (w.col && own["c-" + avatarId + "-" + w.col]) look.col = "c-" + avatarId + "-" + w.col;
     Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (own[it] && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
-    if (w.off && look.acc) look.off = avatarId;
+    if (w.off && COLS[avatarId]) look.off = avatarId;
     if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
     var paint = ((h && h.paint) || {})[look.ride ? h.ride : "car"]; if (paint && own["p-" + (look.ride ? h.ride : "car") + "-" + paint]) look.paint = paint;
     return look;
@@ -489,7 +494,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -508,7 +513,7 @@
     function pic(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ if (!i.decode) return ok(i); i.decode().then(function(){ ok(i); }, function(){ ok(i); }); }; i.onerror = no; i.src = src; }); }      // unpacked on the side too
     function parts(src){
       var m = /avatars\/([a-z]+)\.webp[^#]*#wear=([^~]*)(?:~([a-z]+))?$/.exec(src); if (!m) return null;
-      var on = m[2].split("+").map(function(x){ return x.split("."); }), has = function(p){ return on.some(function(q){ return q[0] === p; }); };
+      var on = m[2].split("+").filter(Boolean).map(function(x){ return x.split("."); }), has = function(p){ return on.some(function(q){ return q[0] === p; }); };
       return [m[1]].concat(on.map(function(q){ return m[1] + "-" + q[0] + (has(OVER[m[1] + "." + q[0]]) ? "2" : "") + (q[1] ? "-" + q[1] : ""); }), m[3] ? m[1] + "-eye-" + m[3] : []).map(function(f){ return "avatars/wear/" + f + ".webp" + V; });
     }
     function swap(from, to){ [].forEach.call(document.querySelectorAll('img[src*="#wear="]'), function(i){ if (i.getAttribute("src") === from) i.setAttribute("src", to); }); }

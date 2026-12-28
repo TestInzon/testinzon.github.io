@@ -519,11 +519,16 @@ window.TPLook = {
   // v2.296.0: the eyes are free and belong to the person, not to a character
   // or the house: an account keeps them in profile/look, a guest beside the name.
   eye: function(){ return window.TPShellsCore ? TPShellsCore.eyeOf(RRG.user ? (RRG.profile || {}).look : (guestGet() || {}).look) : ""; },
-  of: function(id, eye){ return window.TPShells && RRG.user ? TPShells.look(id, eye || "") : eye ? { eye: eye } : {}; },
+  of: function(id, eye){ return window.TPShells ? TPShells.look(id, eye || "") : eye ? { eye: eye } : {}; },      // a guest too, since None is free
   now: function(){ return TPLook.of((RRG.profile || {}).avatarId || "", TPLook.eye()); },
   same: function(a, b){ return TPShellsCore.lookKey(a) === TPShellsCore.lookKey(b); },
   some: function(l){ return l && TPShellsCore.lookKey(l) ? l : null; },
   sync: function(){
+    if (!RRG.user && RRG._authResolved && window.TPShells){      // a guest's look stands beside the name, on this device
+      const g = guestGet(), to = g && g.avatarId ? TPLook.of(g.avatarId, TPLook.eye()) : null;
+      if (to && !TPLook.same(g.look, to)){ g.look = to; guestSet(g); rrgEmit(); }
+      return;
+    }
     if (!RRG.user || !RRG.profile || !RRG.profile.avatarId || !window.TPShells || !TPShells.known()) return;
     TPLook.home(); const want = TPLook.now();
     if (TPLook.same(RRG.profile.look, want)) return;
@@ -6902,7 +6907,7 @@ RRG.saveProfile = async function(data){
     updates.displayName = check.name;
   }
   if (data.avatarId !== undefined && data.avatarId) updates.avatarId = data.avatarId;
-  if (data.eye !== undefined || (updates.avatarId && RRG.user)) updates.look = TPLook.of(updates.avatarId || (RRG.identity() || {}).avatarId, data.eye !== undefined ? data.eye : TPLook.eye());   // each character keeps its own colours, the eyes go along
+  if (data.eye !== undefined || updates.avatarId) updates.look = TPLook.of(updates.avatarId || (RRG.identity() || {}).avatarId, data.eye !== undefined ? data.eye : TPLook.eye());   // each character keeps its own colours, the eyes go along
   if (data.description !== undefined){
     const d = validateDescription(data.description);
     if (!d.ok) return false;

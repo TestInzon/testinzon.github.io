@@ -27,11 +27,11 @@ const files = C.wearFiles(), gone = files.filter(f => !has(f)); check("every pic
 const fat = files.filter(f => has(f) && fs.statSync(path.join(root, f)).size > (/big/.test(f) ? 70000 : 26000)); check("light enough for a weak line", !fat.length, fat);
 check("the close look at a face shows what is on", /TPWear\.big\(id, l\)/.test(read("character.js")));
 
-// 3. By where they sit: never two on one place, never nothing on, and taking off gives back what was there
+// 3. By where they sit: never two on one place, nothing on at all only for whoever took it off (the owner, 28 Dec 2026), and taking off gives back what was there
 const combos = id => { const P = C.pieces(id), out = [], at = q => ["", ...P.filter(p => C.at(id, p) === q)], sets = at("head").flatMap(a => at("neck").flatMap(b => at("body").flatMap(c => at("ear").map(d => [a, b, c, d].filter(Boolean)))));      // every way to be dressed
   for (const on of [...sets, P]) for (const off of ["", id]) for (const c of ["own", C.COLS[id][0]]) out.push({ acc: Object.fromEntries(on.map(p => ["a-" + id + "-" + p, c])), off, col: c === "own" ? "" : "c-" + id + "-" + c });
   return out; };
-check("never two on one place, never nothing", IDS.every(id => combos(id).every(l => { const w = C.wearing(id, l), at = w.map(q => C.at(id, q[0])); return w.length && new Set(at).size === at.length; })));
+check("never two on one place, nothing only where it was taken off", IDS.every(id => combos(id).every(l => { const w = C.wearing(id, l), at = w.map(q => C.at(id, q[0])); return (w.length || (l.off === id && !Object.keys(l.acc).length)) && new Set(at).size === at.length; })));
 check("putting one on leaves what doesn't stand in its way", IDS.every(id => C.pieces(id).every(p => { return C.pieces(id).filter(x => x !== p).every(o => { const w = C.dress(C.dress({}, id, o, ""), id, p, "sky"); return w.acc[p] === "sky" && !!w.acc[o] === C.apart(id, p, o); }); })));
 check("on and off again is as before", IDS.every(id => C.pieces(id).every(p => JSON.stringify(C.undress(C.dress({ col: "sun" }, id, p, ""), id, p)) === '{"col":"sun"}')));
 check("only what is owned is told to others", JSON.stringify(C.lookOf({ owned: { "a-koala-crown": 120 }, worn: { koala: { acc: { crown: "sun", beanie: "own", lamp: "own" } } } }, "koala")) === '{"acc":{"a-koala-crown":"own"}}');
@@ -43,7 +43,7 @@ check("a bot wears two at most, so a full room stays quick to fetch", bots.every
 // 4. The press: tab, character, piece and colour are taken when the button is pressed
 {
   const src = ho.slice(ho.indexOf("  function press(){"), ho.indexOf("  function failed("));
-  const run = Function("C", `let tab = "garage", who = "turtle", pick = { garage: "glider", wardrobe: "sunhat", col: "own" }; function item(){ return "x"; } function furn(){ return false; } function placeOf(){ return ""; } let part = "rides";\n${src}\nreturn { press, to: (t, w, g, p, c) => { tab = t; who = w; pick = { garage: g, wardrobe: p, col: c }; } };`)(C);
+  const run = Function("C", `let tab = "garage", who = "turtle", pick = { garage: "glider", wardrobe: "sunhat", col: "own" }; function item(){ return "x"; } function furn(){ return false; } function placeOf(){ return ""; } function none(q){ return /^no-/.test(q) ? q.slice(3) : ""; } let part = "rides";\n${src}\nreturn { press, to: (t, w, g, p, c) => { tab = t; who = w; pick = { garage: g, wardrobe: p, col: c }; } };`)(C);
   let p = run.press(), h = {}; run.to("wardrobe", "koala", "car", "crown", "sun"); p.on(h); check("a late answer: the vehicle that was bought is the one that is ridden", h.ride === "glider" && Object.keys(h.worn || {}).length === 0 && !p.still(), h);
   run.to("wardrobe", "turtle", "car", "sunhat", "sky"); p = run.press(); h = { owned: { "c-turtle-sky": 40 } }; run.to("wardrobe", "turtle", "car", "garland", "lav"); p.on(h); check("a late answer: the piece and the colour of the press", JSON.stringify(h.worn) === '{"turtle":{"acc":{"sunhat":"sky"}}}', h);
   run.to("wardrobe", "turtle", "car", "sunhat", "own"); p = run.press(); run.to("garage", "koala", "car", "crown", "own"); p.off(h); check("a late answer: the piece of the press comes off", Object.keys(h.worn).length === 0, h); 

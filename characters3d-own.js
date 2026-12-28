@@ -267,7 +267,7 @@ export function dyeOf(id, look) {
   return { hex: DYES[m[2]], skin: IN_SKIN[id] && IN_SKIN[id].dye };
 }
 /* The other accessories (My house, characters3d-more.js), fetched only when somebody wears one. look.acc: { 'a-koala-crown': 'own' | 'sky' },
-   look.off: 'koala' leaves what it always wears at home; so does a piece on the same place, or one that says so (alone) */
+   look.off: 'koala' leaves what it always wears at home, also with nothing else on; so does a piece on the same place, or one that says so (alone) */
 export const MORE = {};
 let more = null;
 /* Those built in Blender are small files of their own (characters3d-wear.js); the first twenty are drawn by characters3d-more.js. Only what is worn is fetched */
@@ -280,7 +280,7 @@ const PLACE = {};      // what the rest needs to know of a file: its place, and 
 const pieceOf = key => MORE[key] || (Wear.knows(key) ? PLACE[key] = PLACE[key] || { file: true, alone: Wear.ALONE.includes(key), place: Wear.LIST[key], spot: Wear.LIST[key] === 'body' ? 'neck' : Wear.LIST[key] } : null);
 export function wearing(id, look) {
   const acc = Object.entries(look && look.acc || {}).map(([k, c]) => { const m = /^a-([a-z]+)-([a-z]+)$/.exec(k), P = m && WEARS[m[1]] === id && pieceOf(m[1] + '-' + m[2]); return P ? { P, key: m[1] + '-' + m[2], hex: DYES[c] || null } : null; }).filter((a, i, A) => a && A.findIndex(x => x && x.P.place === a.P.place) === i);      // one for each place
-  const spot = (PIECES[id] || IN_SKIN[id]).spot, off = acc.length && (WEARS[look.off] === id || acc.some(a => a.P.place === spot || a.P.alone));
+  const spot = (PIECES[id] || IN_SKIN[id]).spot, off = WEARS[look && look.off] === id || acc.some(a => a.P.place === spot || a.P.alone);
   return { acc, own: !off };
 }
 /* the model without the piece that is part of it */
