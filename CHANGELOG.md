@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.664.0] — 2026-12-28 AEDT — Impostor in 2D: the first sounds of a round come on time
+
+- On a device at Ultra low, or without 3D, the round's small sounds (pencils at the clues, the whip as a clue is turned over) were only fetched as they were
+  needed for the first time. On a slow line they came late or not at all. Now they are fetched in the lobby, or as the cards are dealt for whoever comes late,
+  together with the two pictures of the place that will be drawn. The same for everybody, whatever they play.
+- Found by tests/heard.mjs after v2.659.0: two seats heard the first pencils a few hundredths of a second apart, by the luck of the line.
 ## 🐛 [2.663.0] — 2026-12-28 AEDT — News never comes in over an open window, and a dressed Koda no longer holds the page
 
 - **Asked by:** the owner's list before Live: every check has to be green. The full run on main found these.

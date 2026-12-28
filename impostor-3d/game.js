@@ -243,7 +243,7 @@ let shown = '';
 function scenery() {
   const c = $('impCine'); if (!c || level < 0) return; const room = impState.room, at = flat && want && room ? want.place : '', day = !!at && !!BY_DAY[(room.imp || {}).phase], key = at && at + day + (innerHeight > innerWidth);
   if (at && !c.querySelector('.cine-room')) c.insertAdjacentHTML('afterbegin', '<i class="cine-room" aria-hidden="true"></i>');
-  document.documentElement.classList.toggle('i3-pic', !!at); if (key === shown) return; shown = key; if (!at) return;
+  document.documentElement.classList.toggle('i3-pic', !!at); if (key === shown) return; shown = key; if (!at) return; cues();
   document.documentElement.style.setProperty('--pic', `url("${new URL(view(at, day, innerHeight > innerWidth), document.baseURI).href}")`); if (win && room.status !== 'lobby') win.querySelector('.i3-still').src = view(at, day);
   for (const d of [0, 1]) for (const u of [view(at, d, innerHeight > innerWidth), view(at, d)]) { const i = new Image(); i.src = u; }      // the other half of the day too, before anybody writes
 }
@@ -384,6 +384,7 @@ const LIFE = { study: [['tick', 0.35], ['train', 0.3], ['thunder', 0.35], ['tick
   camp: [['frog', 0.35], ['owl', 0.3], ['rustle', 0.4], ['splash', 0.4]],
   bridge: [['gull', 0.4], ['rails', 0.45], ['horn', 0.35], ['gull', 0.3]] };
 const CUES = ['whip', 'pencils', 'string', 'rise', 'cheeky', 'ending', 'boom', 'sneak', 'win-wait', 'win-town', 'win-wolf', 'win-end'];   // the film's own, and the ending's (podium3d.js), wherever it plays (tests/check-v23160.js: whatever play() names is here or in LIFE)
+function cues() { const S = window.TPSfx; if (cues.asked || !S || !S.preloadClips) return; cues.asked = true; S.preloadClips(CUES.map(n => 'i3-' + n)); }      // in 2D: in the lobby, or as the cards are dealt for whoever comes late
 function play(n, g = 0.6, wait = 0) { const S = window.TPSfx; if (!S || !S.clip) return; const go = () => S.clip('i3-' + n, { gain: g }); if (wait) setTimeout(() => { if (F) go(); }, wait * 1000); else go(); }
 function amb(id, v = 0) { const S = window.TPSfx; if (S && S.amb) S.amb(id && v ? 'i3-bed-' + id : '', v, BED); bedOn = id; }
 const told = () => !!(window.ImpNarrator && ImpNarrator.speaking()); // the narrator is talking: the place steps back so every word is heard
@@ -394,7 +395,10 @@ function sound() {
 }
 /* v2.316.0: the place the next round will be drawn to, asked for while they wait (ahead.js): its script, its sounds. A tie or no votes at all would otherwise be fetched as the round begins. The same for everybody. */
 function ahead(room) {
-  const S = window.TPSfx, id = drawPlace((room.imp || {}).placeVotes, inRoom(room), impState.code, (room.round || 0) + 1).id; if (level < 0 || !mod || id === ahead.of) return; ahead.of = id;
+  const S = window.TPSfx, id = drawPlace((room.imp || {}).placeVotes, inRoom(room), impState.code, (room.round || 0) + 1).id; if (level < 0) return;
+  // v2.664.0: a device in 2D has no film, but the round's own sounds and the place's two pictures all the same: without this the first pencils came late there, or never
+  if (flat) { if (id === ahead.two) return; ahead.two = id; for (const d of [0, 1]) for (const tall of new Set([false, innerHeight > innerWidth])) new Image().src = view(id, d, tall); cues(); return; }
+  if (!mod || id === ahead.of) return; ahead.of = id;
   new Image().src = thumb(id);   // its still picture: in the row of places it is only fetched once somebody scrolls to it
   mod.ready(id).catch(() => { ahead.of = ''; }); if (S && S.preloadClips) S.preloadClips([...new Set(LIFE[id].map(x => x[0]).concat(CUES))].map(n => 'i3-' + n).concat('i3-bed-' + id));
 }
