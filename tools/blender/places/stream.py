@@ -25,13 +25,30 @@ def near(x,z): # how far from its middle, and which step of the course
     for a,b in ((i-1,i),(i,i+1)): ab=P[b]-P[a]; t=np.clip(((L-P[a])*ab).sum(1)/(ab**2).sum(1),0,1); best=np.minimum(best,np.hypot(*(L-P[a]-ab*t[:,None]).T))
     return best.reshape(x.shape),k.reshape(x.shape)
 def away(x,z): return float(near(x,z)[0][0])
-def field(V): d,k=near(V[:,0],V[:,2]); on=((V[:,0]-P[-1,0])*T[-1,0]+(V[:,2]-P[-1,1])*T[-1,1]); return np.where((k>len(P)-6)&(on>0),np.maximum(d-CUT[k],on+.7),d-CUT[k]) # where it ends in the big river, that one's bed goes on
+CUTS=np.stack([CUT,CUT]); DROP=np.zeros((2,len(P))) # the bed's edge on the left and on the right bank, and how far the land falls to the water there
+def side_(x,z,k): return (((np.asarray(x)-P[k,0])*N[k,0]+(np.asarray(z)-P[k,1])*N[k,1])>0).astype(int)
+def edge(x,z,k): return CUTS[side_(x,z,k),k]
+def grade(high,water,over): # where the land stands high above the water the bank lies back, or it is a wall. high(x, z): the land; over: the bridges [(x, z)], whose feet keep the narrow bed
+    for _ in range(3):
+        H=np.stack([[high(*q) for q in P+N*s*CUTS[j][:,None]] for j,s in enumerate((-1,1))]); L=np.minimum.accumulate(np.maximum(H.min(0)-.30,water-.02)); DROP[:]=np.where(S<ONSQ,0,np.maximum(0,H-L))
+        w=np.clip((S-ONSQ-1)/4,0,1)*np.clip((S[-1]-S-3)/4,0,1)
+        for x,z in over: w=w*np.clip((np.hypot(P[:,0]-x,P[:,1]-z)-2.3)/2.6,0,1)
+        k=np.hanning(13); k/=k.sum()
+        for j in (0,1): CUTS[j]=CUT+np.convolve(np.pad(np.clip((DROP[j]-.55)*.80,0,1.75)*w,6,'edge'),k,'valid')
+    print('banks: the land falls',round(float(DROP.max()),2),'m at most, the bed is cut',round(float(CUTS.max()),2),'m wide on one side')
+def field(V): d,k=near(V[:,0],V[:,2]); c=edge(V[:,0],V[:,2],k)-np.where(S[k]>ONSQ+1.5,.09,0); on=((V[:,0]-P[-1,0])*T[-1,0]+(V[:,2]-P[-1,1])*T[-1,1]); return np.where((k>len(P)-6)&(on>0),np.maximum(d-c,on+.7),d-c) # where it ends in the big river, that one's bed goes on
 def carve(vf,extra=0): # what lies in its way is cut along its edge
     V,F=np.asarray(vf[0],float),np.asarray(vf[1],int); f=field(V)-extra
-    for _ in range(7): # finer faces near the edge first, so that the cut follows the bend
-        e=np.stack([np.hypot(*(V[F[:,k]]-V[F[:,(k+1)%3]])[:,[0,2]].T) for k in range(3)],1); m=e.max(1); go=(m>.55)&(f[F].min(1)<m)
+    for _ in range(9): # finer faces near the edge first, so that the cut follows the bend. A face is cut wherever its neighbour is: a point in the middle of somebody else's edge is a crack one sees the sky through
+        a,b=F[:,[0,1,2]],F[:,[1,2,0]]; e=np.hypot(*(V[a]-V[b])[...,[0,2]].transpose(2,0,1)); m=e.max(1); go=(m>.6)&(f[F].min(1)<m); want=go[:,None]&(e>.62*m[:,None])
         if not go.any(): break
-        G=F[go]; k=e[go].argmax(1); r=np.arange(len(G)); a,b,c=G[r,k],G[r,(k+1)%3],G[r,(k+2)%3]; key=np.stack([np.minimum(a,b),np.maximum(a,b)],1); u,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); M_=(V[u[:,0]]+V[u[:,1]])/2; n=len(V)+inv; V=np.concatenate([V,M_]); f=np.concatenate([f,field(M_)-extra]); F=np.concatenate([F[~go],np.stack([a,n,c],1),np.stack([n,b,c],1)])
+        n=len(V); key=np.minimum(a,b).astype(np.int64)*n+np.maximum(a,b); u=np.unique(key[want]); at=np.searchsorted(u,key).clip(0,len(u)-1); hit=u[at]==key; M_=(V[u//n]+V[u%n])/2; V=np.concatenate([V,M_]); f=np.concatenate([f,field(M_)-extra]); G=[F[~hit.any(1)]]
+        for t,h,q in zip(F[hit.any(1)],hit[hit.any(1)],at[hit.any(1)]+n):
+            c=h.sum()
+            if c==3: G.append([(t[0],q[0],q[2]),(q[0],t[1],q[1]),(q[2],q[1],t[2]),(q[0],q[1],q[2])]); continue
+            z=int(np.argmax(h)) if c==1 else (int(np.argmin(h))+1)%3; t=np.roll(t,-z); q=np.roll(q,-z) # one: the first edge; two: the first and the second
+            G.append([(t[0],q[0],t[2]),(q[0],t[1],t[2])] if c==1 else [(q[0],t[1],q[1]),(t[0],q[0],q[1]),(t[0],q[1],t[2])])
+        F=np.concatenate([np.asarray(g,int).reshape(-1,3) for g in G])
     out=[];V=list(V)
     for t in F:
         g=f[t]
@@ -54,20 +71,24 @@ def heights(vf,Q): # how high a shape is under these points
 BRIDGES=[] # (x, z, which way one walks over it, half its length, half its width, its height in the middle, y at one end, y at the other)
 def lay(W,part,land,water,landc,cobble,bar,box,rnd):
     """W: the world, part(x, z): the name of the piece there, land: the bare land as it was, before carving. Gives back the table for the game"""
-    n=len(P); side=[P+N*s*(CUT[:,None]) for s in (-1,1)]; sq=S<ONSQ; H=[np.where(sq,-.03,np.nan_to_num(heights(land,q),nan=-9)) for q in side]; lo=np.minimum(*H)-np.where(sq,.13,.30)
+    n=len(P); side=[P+N*s*(CUTS[j][:,None]) for j,s in enumerate((-1,1))]; sq=S<ONSQ; H=[np.where(sq,-.03,np.nan_to_num(heights(land,q),nan=-9)) for q in side]; OUT=[np.nan_to_num(heights(land,P+N*s*(CUTS[j][:,None]+.34)),nan=-9) for j,s in enumerate((-1,1))]; lo=np.minimum(*H)-np.where(sq,.13,.30)
     lo=np.maximum(lo,water-.02); L=np.minimum.accumulate(lo); k=np.hanning(9); k/=k.sum(); L=np.minimum(L,np.convolve(np.pad(L,4,'edge'),k,'valid')+.05); L=np.minimum.accumulate(L); slope=-np.gradient(L)/STEP
     # the cross-section: land, lip, water's edge, bed ... and back. Between kerbs a flat bed with walls of stone
-    U=[-1.2,-1,-.80,-.62,-.30,0,.30,.62,.80,1,1.2]; V=[] # the outermost lies a little under the land, so that no crack can open
+    U=[-1.2,-1,-.94,-.87,-.80,-.62,-.30,0,.30,.62,.80,.87,.94,1,1.2]; V=[] # the outermost lies a little under the land, so that no crack can open
     for i in range(n):
         for j,u in enumerate(U):
             a=abs(u); s=0 if u<0 else 1; h=H[s][i]; wob=.10*math.sin(i*.9+j*2.1)+.06*math.sin(i*2.3+j)
-            if sq[i]: off={1.2:0,1:CUT[i],.80:HW[i]+.10,.62:HW[i]+.04}.get(a,HW[i]*a/.62*.98); y={1.2:0,1:-.03,.80:-.05,.62:L[i]-.44}.get(a,L[i]-.47)
-            else: off={1.2:0,1:CUT[i],.80:HW[i]+.32+wob,.62:HW[i]*.94+wob*.6}.get(a,HW[i]*a/.62*.9); y={1.2:0,1:h,.80:min(h+.02,L[i]+.16+.45*max(0,h-L[i]-.3)),.62:L[i]-.07}.get(a,L[i]-(.36 if a>.1 else .46))
-            if a>1: off=CUT[i]+.30; y=h-.07
+            if sq[i]: off={1.2:0,1:CUT[i],.94:HW[i]+.17,.87:HW[i]+.13,.80:HW[i]+.10,.62:HW[i]+.04}.get(a,HW[i]*a/.62*.98); y={1.2:0,1:-.03,.94:-.04,.87:-.05,.80:-.05,.62:L[i]-.44}.get(a,L[i]-.47)
+            else:
+                foot=min(h+.02,L[i]+.16+.45*max(0,h-L[i]-.3)*max(0,1-DROP[s][i]*.6)); off={1.2:0,1:CUTS[s][i],.80:HW[i]+.32+wob,.62:HW[i]*.94+wob*.6}.get(a,HW[i]*a/.62*.9); y={1.2:0,1:h,.80:foot,.62:L[i]-.07}.get(a,L[i]-(.36 if a>.1 else .46))
+                if .80<a<1: t=(a-.80)/.20; b_=min(1,DROP[s][i]/1.2); off=(HW[i]+.32)*(1-t)+CUTS[s][i]*t+b_*(.20*math.sin(i*.71+a*9)+.13*math.sin(i*1.63+a*31+s*2)); y=foot+(h-foot)*(t+b_*({.87:.46,.94:.86}[a]-t))
+            if a>1: off=CUTS[s][i]+.34; y=h-.07 if sq[i] else OUT[s][i]-.10
             q=P[i]+N[i]*off*(1 if u>0 else -1 if u<0 else 0); V.append((q[0],y,q[1]))
     V=np.array(V); m=len(U); w=np.repeat(np.clip((S[-1]-S)/1.0,0,1),m); g=np.nan_to_num(heights(land,V[:,[0,2]][w<1]),nan=-9); y=V[:,1]; y[w<1]=(y*w)[w<1]+(1-w[w<1])*(g+.02); F=np.array([t for i in range(n-1) for j in range(m-1) for a in (i*m+j,) for t in ((a,a+m,a+1),(a+1,a+m,a+m+1))]); a,b,c=V[F[0]]; F=F if np.cross(b-a,c-a)[1]>0 else F[:,::-1]
     def col(X):
-        d,k=near(X[:,0],X[:,2]); r=d/HW[k]; stone=(S[k]<ONSQ+.3)[:,None]; g=landc(X); sand,peb,bed,wall=[hexc(q) for q in ('#cdb98a','#a9a08f','#8f9a86','#a89c94')]; u=noise(X[:,0]*1.7,X[:,2]*1.7)[:,None]; t=np.clip((r-1.02)/.32,0,1)[:,None]; e=sand*(1-t)+g*t; q=np.clip((1.0-r)/.35,0,1)[:,None]; e=e*(1-q)+(bed*(.9+.12*u))*q; w=np.where(r[:,None]>.98,wall,peb*(.92+.10*u)); return np.where(stone,w,e)
+        d,k=near(X[:,0],X[:,2]); r=d/HW[k]; stone=(S[k]<ONSQ+.3)[:,None]; g=landc(X); sand,peb,bed,wall=[hexc(q) for q in ('#cdb98a','#a9a08f','#8f9a86','#a89c94')]; u=noise(X[:,0]*1.7,X[:,2]*1.7)[:,None]; t=np.clip((r-1.02)/.32,0,1)[:,None]; e=sand*(1-t)+g*t; q=np.clip((1.0-r)/.35,0,1)[:,None]; e=e*(1-q)+(bed*(.9+.12*u))*q; w=np.where(r[:,None]>.98,wall,peb*(.92+.10*u))
+        j=side_(X[:,0],X[:,2],k); D=DROP[j,k]; h=np.clip((X[:,1]-L[k])/np.maximum(D,.3),0,1.2)[:,None]; v=noise(X[:,0]*1.3+X[:,1]*2.3,X[:,2]*1.3-X[:,1]*1.7)[:,None]; ea,eb,moss=[hexc(q) for q in ('#b08d62','#8d6d4b','#7f9a55')]; soil=ea*(.5+.5*v)+eb*(.5-.5*v); soil=soil*(1-.35*np.clip(.25-h,0,.25)/.25)+sand*.35*np.clip(.25-h,0,.25)/.25
+        up_=np.clip((h-.56-.16*v)/.24,0,1); soil=soil*(1-up_)+(moss*.35+g*.65*1.0)*up_; soil=soil*(1-np.clip((h-.86)/.12,0,1))+g*np.clip((h-.86)/.12,0,1); b_=np.clip((D-.55)/.7,0,1)[:,None]*(r[:,None]>1.0); return np.where(stone,w,e*(1-b_)+soil*b_)
     ce=V[F].mean(1); nm=np.array([part(a,b) for a,_,b in ce])
     for q in sorted(set(nm)): W[q].add((V,F[nm==q]),col,var=0)
     # kerbs of stone on the square, as deep as the bed; a post at each end
@@ -84,6 +105,8 @@ def lay(W,part,land,water,landc,cobble,bar,box,rnd):
     for i in range(int(ONSQ/STEP)+3,n-6):
         for s in (-1,1):
             if rnd(i*2+s+50)<.30+min(.35,slope[i]*1.2): r=.12+.24*rnd(i*3+s); p=P[i]+N[i]*s*(HW[i]*(.93+.22*rnd(i+s+7))); W[part(*p)].add(ball(r,7,4),['#b8b0ac','#a49c9a','#c9c1bb'][(i+s)%3],M((p[0],L[i]+.02,p[1]),(0,i,0),(1.25,.62,1)),opt=i%2)
+        for s in (0,1): # and where the bank is high, rocks that hold the earth
+            if DROP[s][i]>.95 and rnd(i*5+s+900)<.62: D=DROP[s][i]; r=.26+.34*rnd(i*7+s); t=.08+.62*rnd(i*11+s+3); o=(HW[i]+.32)*(1-t)+CUTS[s][i]*t; p=P[i]+N[i]*(2*s-1)*(o+.10); y=L[i]+D*(t+min(1,D/1.2)*.10); W[part(*p)].add(ball(r,7,4),['#aaa29c','#978f8b','#bcb4ac'][(i+s)%3],M((p[0],y-.10*r,p[1]),(rnd(i)*.5,i*1.3,rnd(i+4)*.5),(1.35,.85,1.05)),opt=i%2)
         if slope[i]>.16 and rnd(i+300)<.5: p=P[i]+N[i]*(rnd(i+12)-.5)*1.3; r=.20+.16*rnd(i+4); W[part(*p)].add(ball(r,7,4),'#a49c9a',M((p[0],L[i]-.02,p[1]),(0,i,0),(1.2,.7,1)))
     return dict(p=[[round(float(v),2) for v in (P[i,0],P[i,1],L[i],HW[i])] for i in range(0,n,2)],stone=round(float(ONSQ),1),bridges=[[round(float(v),3) for v in b] for b in BRIDGES]),L
 def bridge(W,part,box,x,z,q,half,wide,high,y0,y1,c='#ddd0c4'):

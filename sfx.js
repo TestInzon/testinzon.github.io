@@ -227,6 +227,7 @@
     clap:     [140, null],
     shutter:  [300, null],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
+    wade:     [230, function(t, j){ noise(t, 0.2, { freq: 900 * j, gain: 0.04, q: 0.8 }); }],
     /* riding through the world (ride3d.js, v2.731.0): only ever the recorded ones; the toot when a called ride has come is two notes on a small horn */
     rideBump:    [260, null],
     rideKnock:   [160, null],
@@ -451,6 +452,7 @@
     /* one's own steps through the garage, in the house and outside it (v2.560.0) */
     walk:       [["k-walk-1", "k-walk-2", "k-walk-3"], 1],
     walkOut:    [["k-out-1", "k-out-2", "k-out-3"], 1],
+    wade:       [["w-wade-1", "w-wade-2", "w-wade-3"], 0.5],   /* a step through shallow water, drawn by code (tools/world-sounds.py) */
     /* friends together in a garage: a knock, the door, a high five, the photo (v2.692.0) */
     knock:      [["k-knock-1", "k-knock-2"], 1],
     doorUp:     [["k-door-up"], 0.8],

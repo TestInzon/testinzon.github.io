@@ -59,7 +59,7 @@ async function enter(){
   if (opening || V || flat) return; if (TPGL.flat()) return laid(); opening = true;
   try {
     var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
-    V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, steps: steps, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
+    V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, steps: steps, waded: function(){ play("rideSplash", { soft: true }); }, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
     var k = kept(), at = k && V.map.free(k.x, k.z) ? [k.x, k.z, k.q] : arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
     screen(); wheels(); meet(); water().then(guide, guide); two(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
     setInterval(function(){ if (V && !document.hidden){ V.day(day()); brook(); } }, 250); TPDay.on(function(n){ if (V && !document.hidden) near.say(n.dark ? W.dusk : W.dawn, { hint: n.dark ? "dusk" : "dawn", rank: 2, ms: 4500 }); if (X) X.paint(); });
@@ -172,7 +172,7 @@ function spied(z){ var e = el.querySelector(".ws-tele"); if (!e) return; var i =
 function spyDown(){ var e = el.querySelector(".ws-tele"); if (e) e.remove(); el.classList.remove("spying"); if (V) V.spy(0); play("close"); }
 function spyShot(){ var pic = V.photo(); el.classList.add("flash"); play("shutter"); setTimeout(function(){ el.classList.remove("flash"); spyDown(); framed(pic); }, 700); }
 function music(){ if (TPSfx.wake) TPSfx.wake(function(){ TPMusic.apply(); }); TPMusic.now({ of: "house", scene: "calm", map: me.avatarId }); }
-var stepAt = 0; function steps(mine){ var n = performance.now(); if (n - stepAt < 90) return; stepAt = n; play("walkOut", { soft: !mine }); }
+var stepAt = 0; function steps(mine){ var n = performance.now(); if (n - stepAt < 90) return; stepAt = n; if (mine && V && V.wades && V.wades()) return play("wade", { soft: true }); play("walkOut", { soft: !mine }); }
 
 /* ── the others ── (square-net.js); without an account, or before the rules for it are in force, one walks about alone */
 function meet(){

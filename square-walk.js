@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.752.0';
-import { planet } from './planet3d.js?v=2.752.0';
-import { openLand } from './planet-land.js?v=2.752.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.753.0';
+import { planet } from './planet3d.js?v=2.753.0';
+import { openLand } from './planet-land.js?v=2.753.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.752.0';
-import { dab, bare } from './world-shadow.js?v=2.752.0';
-import { company, topOf } from './together3d.js?v=2.752.0';
+import { dazzle } from './water-sun.js?v=2.753.0';
+import { dab, bare } from './world-shadow.js?v=2.753.0';
+import { company, topOf } from './together3d.js?v=2.753.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -72,8 +72,12 @@ export async function village(o) {
   const c3 = new THREE.Color(), v3 = c => c3.set(c);
   let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
   let t = 0, last = 0, raf = 0, on = false, dead = false, inHouse = '', quiet = 0; const up = new THREE.Quaternion();
+  /* whoever wades in the river, or rides through its edge on foot of their own: a ring every other step, and a bigger one where they went in (the owner: "ripples that appear when you're walking through them") */
+  const wading = new Map(), deep = p => map.kind(p.x, p.z) === 'sand' ? WATER - map.height(p.x, p.z) : -1; function wade() {
+    const w_ = sq.water; if (!w_ || !w_.ripple) return; for (const p of G.people.values()) { if (!p || !p.w || p.riding) continue; const d = deep(p), was = wading.get(p.id); if (d < .03) { if (was) wading.delete(p.id); continue; } if (!was) { wading.set(p.id, [p.x, p.z]); w_.ripple(p.x, p.z, .9, 2.2); if (p === G.me && o.waded) o.waded(); continue; }
+      if (Math.hypot(p.x - was[0], p.z - was[1]) < .5) continue; was[0] = p.x; was[1] = p.z; w_.ripple(p.x, p.z, .55 + .35 * Math.min(1, d / .4), 1.3 + d * 2.2); } }
   function picture(dt, blind) {
-    size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
+    size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); wade(); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
     const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
@@ -116,7 +120,7 @@ export async function village(o) {
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
     roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
-    G, map, P, shade, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
+    G, map, P, shade, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], wades: () => !!G.me && wading.has(G.me.id), bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => { tall = roofs(sq); }), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,

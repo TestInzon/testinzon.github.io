@@ -262,7 +262,7 @@ def layout():
     PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
     def sq(u,v): r=.02+u*(PLAZA+.4); a=v*TAU; x,z=r*math.cos(a),r*math.sin(a); return (x,-.03,z)
     def sqc(V): n=noise(V[:,0]*1.1,V[:,2]*1.1)[:,None]; return hexc('#a4958a')*(1+.10*n)
-    V,F=grid(18,56,sq); F=F[:,::-1]; c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); [W[n_].add(stream.carve((V,F[nm==n_])),sqc,var=0) for n_ in sorted(set(nm))] # the same for weak devices: it was there twice
+    V,F=grid(18,56,sq); F=F[:,::-1]; c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); V,F=stream.carve((V,F)); c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); [W[n_].add((V,F[nm==n_]),sqc,var=0) for n_ in sorted(set(nm))] # the same for weak devices: it was there twice
     i=0; r=2.98
     while r<PLAZA-.5:
         s=.74+.018*r; band=5.6<r<6.5 or 11.4<r<12.5; n=max(5,int(TAU*r/(s*1.08))); r+=s/2
@@ -356,7 +356,10 @@ def layout():
         for k in range(na): a=TAU*k/na; x,z=r*math.cos(a),r*math.sin(a); st=abs(x)<STAIR[0]+.2 and STAIR[2]-.2<z<STAIR[1]+1; V.append((x,gy(x,z)-(.06 if r<18 else .35 if st else 0),z))
     V=np.array(V); F=np.array([t for i in range(nr) for k in range(na) for a,b in ((i*na+k,i*na+(k+1)%na),) for t in ((a,b,a+na),(b,b+na,a+na))]); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c])
     land=(V,F)
-    for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),landc,var=0)
+    over=[]
+    for ri in (0,4): d,k=stream.near(RC[ri][:,0],RC[ri][:,1]); over.append(tuple(RC[ri][int(d.argmin())]))
+    stream.grade(gy,WATER,over); V,F=stream.carve(land); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c]) # all of it at once, or the pieces wouldn't meet where they were made finer
+    for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),landc,var=0)
     for ri,P in enumerate(RC):
         P=P[np.hypot(P[:,0],P[:,1])>(PLAZA+.3 if ri else 25.9)]; n=len(P); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; hw=1.9 if ri<4 else 1.2
         for i in range(n):
@@ -410,7 +413,7 @@ def layout():
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
-        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or W[park(x,z)].add(ball(.34+.3*R(i+s),7,4),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,.6,1))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
+        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].add(ball(.34+.3*R(i+s),7,4),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,.6,1))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
     ci=20; tk=[]
     for ri in (1,2,3):
         P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
@@ -451,11 +454,11 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     C=.5; X0,X1,Z0,Z1=-56.,56.,-92.,44.; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
     px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for p in ROADPTS],0); rv=Z-river(X)
     for ux,uz in DOORS_: H[(X*ux+Z*uz>PLAZA-.2)&(X*ux+Z*uz<22.6)&(np.abs(-X*uz+Z*ux)<1.6)]=.05 # the tiles that lead to a house, also where the hill falls away under them
-    sd,sk=stream.near(X,Z); dry=sd>stream.HW[sk]+np.where(stream.S[sk]<stream.ONSQ,.36+.34,.62); over=np.zeros_like(dry)
+    sd,sk=stream.near(X,Z); sc=stream.edge(X,Z,sk); dry=sd>np.where(stream.S[sk]<stream.ONSQ,stream.HW[sk]+.36+.34,np.where(sc>stream.CUT[sk]+.12,sc+.15,stream.HW[sk]+.62)); over=np.zeros_like(dry)
     for x,z,q,half,wide,high,y0,y1 in stream.BRIDGES:
         a,b=math.sin(q),math.cos(q); u=((X-x)*a+(Z-z)*b)/(2*half)+.5; v=(X-x)*b-(Z-z)*a; m=(u>-.06)&(u<1.06)&(np.abs(v)<wide-.12); uu=np.clip(u,0,1); H[m]=(y0+(y1-y0)*uu+high*(1-(2*uu-1)**2))[m]; over|=m; dry&=~((u>-.04)&(u<1.04)&(np.abs(v)<wide+.55)&~m) # its walls
     ok=(r<PLAZA-.35)|((np.abs(X)<STAIR[0]-.25)&(Z<=STAIR[1]+1)&(Z>STAIR[2]-2))|((Z<-19)&(r>20.6)&(r<54)&(rv>10.4)&(np.abs(X)<46)&(open_(X,Z,r)>.9))|((rd<1.75)&(r<50)&(rv>8))|on|oj|((rv<-10.4)&(rd<9)&(Z>-88)&(np.abs(X-bx)<16))
-    ok&=(H>WATER+.25)|on|oj; g=.34
+    ok&=(H>WATER-.42)|on|oj; g=.34 # into the big river as far as the knees: rings run from whoever wades (square-walk.js)
     for s in SOLID:
         if s[0]=='c': ok&=np.hypot(X-s[1],Z-s[2])>s[3]+g
         elif s[0]=='r': _,x,z,ry,w,d=s; c,q=math.cos(ry),math.sin(ry); u=(X-x)*c-(Z-z)*q; v=(X-x)*q+(Z-z)*c; ok&=(np.abs(u)>w+g)|(np.abs(v)>d+g)
@@ -472,7 +475,7 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
     kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op]=4
     for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
-    kd[(sd<stream.CUT[sk]+.25)&~over]=3; kd[(sd<stream.CUT[sk]+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on]=6; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
+    kd[(sd<sc+.25)&~over]=3; kd[(sd<sc+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on&~ok]=6; kd[(H<WATER+.2)&~oj&~on&ok&~over]=3; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
         while b>a: m_=min(255,b-a); run+=[int(f[a]),int(m_)]; a+=m_
     return dict(x=X0,z=Z0,c=C,nx=nx,nz=nz,lo=round(lo,4),hi=round(hi,4),d=base64.b64encode(q2.tobytes()).decode(),k=base64.b64encode(bytes(run)).decode())

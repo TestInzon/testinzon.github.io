@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🪨 [2.753.0] — 2026-12-29 AEDT — The river's banks are earth and rocks, and one can wade
+
+- **The banks:** where the land stands high above the little river it was a green wall with a hard edge. Now the bank leans back, with earth, rocks and grass hanging over it.
+- **Gone from the meadow:** thin light lines, where one could see through the land, and a thin dark line like a crack up the slopes. The shade of the trees lies on the grass with a soft edge everywhere now.
+- **Wading:** one can walk into the big river's edge as far as the knees. Rings run from every step, a bigger one where one goes in, and the steps splash. Everybody sees everybody's rings. The owner, Dec 28: "ripples that appear when you're walking through them".
+- **The picture** of the village on devices without 3D shows the river, and so does the map.
+- **For the code:** stream.py `grade()` widens the bed's cut where the land is high. `carve()` cuts a face wherever its neighbour is cut, so no crack can open. world-shadow.js `lands()` takes the height of the land as it is drawn: the walk map knows nothing where nobody walks, and its end was that dark line. even.py leaves the river's banks their own colours. square-walk.js `wade()`, `V.wades()`; sound `wade`, drawn by code (tools/world-sounds.py).
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried, and nobody has listened to the new steps.
+
 ## 🐛 [2.752.0] — 2026-12-29 AEDT — Who closes the page at the wheel leaves the boat free
 
 - **Found with two people in one boat** on a private copy with the database's real rules: riding together, fishing, five shells for the catcher and one with thanks for whoever steers all worked. But when whoever steered closed the page, their place at the wheel stayed written down, because their seat in the world was given back first and the database then took no further word from them.
