@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.761.0] — 2026-12-29 AEDT — One sees the watering can pour at the village's tree
+
+- **What was wrong:** while one's character watered the tree, the button for talking to the guide lay over the can on a phone, and the character's back or the guide himself hid the water.
+- **Now** the button steps aside for those seconds and comes back as soon as one walks on. The view swings further round to the side, and to the other side when the guide would stand in front.
+- **For the code:** tree.js (TURN, between(), `watering`), square.js. Check in tests/tree.mjs.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## 🚶 [2.760.0] — 2026-12-29 AEDT — The whole village is open to walk in
 
 - **Nearly everywhere:** one could walk on a tenth of the village's land; the grass between and behind the houses, the woods, the farms and the far bank were closed for no reason. Now one stops only where something stands, at the water, and at a wooden fence round it all, with a closed gate on each road. The owner, Dec 28: "best to not limit where we can go as much possible to not ruin immersion".
