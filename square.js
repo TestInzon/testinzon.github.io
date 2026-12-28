@@ -96,16 +96,22 @@ var TREE = null; async function tree(before){
 /* ── the helper ── (helper.js: who it is, helper3d.js: how one sees it) fetched the first time somebody has one */
 var aiding = null; S.helper = function(){ return aide(); }; function aide(){
   if (!root.TPHelper || !TPHelper.ON || !V) return Promise.resolve(null); return aiding || (aiding = import("./helper3d.js" + VER).then(function(M){
-    var g = V.ground, H = M.helpers({ G: V.G, S: V.S, C: g.flat, view: V.cam, map: V.map, near: g.near, passes: g.passes, tall: g.tall, eye: g.eye, aim: g.aim, put: g.put, show: g.show, doors: V.doors.concat(V.shops).map(function(d){ return d.front; }), place: "village", been: function(p){ return p === "village"; },
+    var g = V.ground, H = M.helpers({ G: V.G, S: V.S, C: g.flat, view: V.cam, map: V.map, near: g.near, passes: g.passes, tall: g.tall, eye: g.eye, aim: g.aim, put: g.put, show: g.show, doors: V.doors.concat(V.shops).map(function(d){ return d.front; }), place: "village", benches: V.benches, been: function(p){ return p === "village"; },
       day: function(){ return V.time; }, clock: function(){ return RRG.serverNow(); }, lang: function(){ return RRG.langPref(); }, calm: calm(), lite: V.light, shot: function(){ return V.look.shot ? V.look : null; }, busy: function(){ return !!(open_ || dozing || document.hidden || says[ME]); },
       words: function(id, t, ms){ speak(id, t, ms); }, sound: function(k){ play(k === "come" ? "helperCome" : "helperGo"); } });
-    V.aid = H; TPHelper.rides(seats); TPHelper.join(H, { me: function(){ return me; }, told: function(a){ if (S.net) S.net.dress({ h: a || null }); S.h = a; }, paint: function(){ if (X) X.paint(); if (open_.indexOf("hp:") === 0 && !TPHelper.here() && open_ !== "hp:pick") overDraw(""); }, line: line });
+    V.aid = H; TPHelper.rides(seats); TPHelper.join(H, { me: function(){ return me; }, told: function(a){ if (S.net) S.net.dress({ h: a || null }); S.h = a; }, paint: function(){ if (X) X.paint(); if (open_.indexOf("hp:") === 0 && !TPHelper.here() && open_ !== "hp:pick") overDraw(""); }, line: line, ic: function(i){ return X.ic(i); }, doing: function(){ return riding() ? "ride" : V.G.doing(ME); } });
     Object.keys(S.people).forEach(function(id){ theirs(id); }); return H;
   }).catch(function(e){ aiding = null; console.warn("helper", e); line(w("noway")); return null; }));
 }
 function theirs(id){ var p = S.people[id], h = p && p.h || ""; if (!h && !aiding) return; aide().then(function(H){ if (!H) return; p = S.people[id]; h = p && p.h || ""; if (H.avatar(id) !== h){ if (h) H.call(id, h); else H.send(id); } }); }
 /* where my helper stands, for a picture of the two */ function pair(){ var h = V && V.aid && V.aid.all.get("me"); return h && h.p && !h.seat ? [h.p.x, h.p.z] : null; }
-function hp(a){ if (a === "five" || a === "photo"){ overDraw(""); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"); if (!h) return; if (!h.high(function(){ play("clap"); })) return line(w("noroom")); var K = V.look, k = K.to.k, on = setInterval(function(){ if (V && (h.meeting || V.G.doing(ME) === "five")) return; clearInterval(on); if (!V || K.shot) return; K.mid = null; K.to.k = k; }, 400); K.mid = pair; K.to.k = Math.max(k, .85); }); }
+/* the two of us in the picture for as long as it lasts */
+function both(h, what){ var K = V.look, k = K.to.k, n = 0, on; clearInterval(both.on); on = both.on = setInterval(function(){ if (V && (h.meeting || V.G.doing(ME) === what || ++n < 6 && what !== "five")) return; clearInterval(on); if (!V || K.shot) return; K.mid = null; if (what === "five") K.to.k = k; }, 400); K.mid = pair; if (what === "five") K.to.k = Math.max(k, .85); }
+/* what my helper is asked to do with me: a high five, a dance, sitting down side by side, a photo. My friends see me do it and my helper with me, for it does on every page what I do */
+function hp(a){ if (/^(five|photo|dance|sit)$/.test(a)){ overDraw(""); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"), up = seated(); if (!h || riding()) return; if (a !== "five") play("tap");
+    if (a === "sit"){ if (up) return rise(); if (V.G.doing(ME)) V.G.stop(ME); var m = V.G.me, b = V.benches.filter(function(b){ return Math.hypot(b.at[0] - m.x, b.at[1] - m.z) < 4 && V.map.free(m.x, m.z) && !taken(b); }).sort(function(p, q){ return Math.hypot(p.at[0] - m.x, p.at[1] - m.z) - Math.hypot(q.at[0] - m.x, q.at[1] - m.z); })[0]; if (b) sitOn(b); else does("sit", "0"); return both(h, "sit"); }
+    if (a === "dance" && V.G.doing(ME) === "dance"){ if (S.net) S.net.act("dance", RRG.serverNow(), "off"); return V.G.stop(ME); } if (up) rise();
+    setTimeout(function(){ if (!V || !V.G.me) return; if (a === "dance"){ var m1 = V.G.me; V.G.to(m1.x, m1.z, V.look.yaw); setTimeout(function(){ if (V && V.G.me && !V.G.me.going) does("dance"); }, 260); return both(h, "dance"); } if (!h.high(function(){ play("clap"); })) return line(w("noroom")); if (S.net) S.net.act("five", RRG.serverNow(), "helper"); both(h, "five"); }, up ? 700 : 0); }); }
   aide().then(function(H){ if (!H) return; var r = TPHelper.press(a); if (r === "") overDraw(""); else if (r) overDraw("hp:" + r); play("tap"); }); }
 /* ── the vehicles ── (square-ride.js; the owner: "allow people to use their vehicles anywhere") fetched once the village stands. One switch: RIDES */
 var J = null; async function wheels(){
@@ -166,8 +172,8 @@ function mapDraw(){ var e = X.sheet.querySelector(".ws-dots"), m = V.G.me; if (!
 /* ── what my body can do ── */
 function hop(){ var a = V.G.doing(ME); if (a === "hop" || seated() || riding()) return; does("hop"); }
 function seated(){ return !!V && V.G.doing(ME) === "sit"; }
-function taken(b){ return Object.keys(S.people).some(function(id){ var q = V.G.place(id); return q && Math.hypot(q.x - b.at[0], q.z - b.at[1]) < .7; }); }
-var sitT = 0; function sitOn(b){ var T = V.G.seat(b.at[0], b.at[1], b.q), n = 0; V.look.to.yaw = V.look.yaw + turned(V.look.yaw, b.q + .5); clearTimeout(sitT); (function there(ms){ sitT = setTimeout(function(){ if (!V || !V.G.me) return; var m = V.G.me; if (Math.hypot(m.x - b.at[0], m.z - b.at[1]) > .2 || m.going){ if (n++ < 12) there(150); return; } if (!seated()) does("sit", String(b.h)); }, ms); })(T * 1000 + 60); }
+function taken(b){ return Object.keys(S.people).some(function(id){ var q = V.G.place(id); return q && Math.hypot(q.x - b.at[0], q.z - b.at[1]) < .95; }); }
+var sitT = 0; function sitOn(b){ var s = Math.sin(b.q), c = Math.cos(b.q), at = V.aid ? V.aid.place(b) : [b.at[0] + s * .5, b.at[1] + c * .5], me_ = V.G.me, L = V.ground.passes(me_.x, me_.z, b.front[0], b.front[1]) ? null : V.map.way(me_.x, me_.z, b.front[0], b.front[1]), T = V.G.seat(at[0], at[1], b.q, L ? L.slice(1) : (me_.x - at[0]) * s + (me_.z - at[1]) * c < 0 ? [b.front] : []), n = 0; V.look.to.yaw = V.look.yaw + turned(V.look.yaw, b.q + .5); clearTimeout(sitT); (function there(ms){ sitT = setTimeout(function(){ if (!V || !V.G.me) return; var m = V.G.me; if (Math.hypot(m.x - at[0], m.z - at[1]) > .2 || m.going){ if (n++ < 12) there(150); return; } if (!seated()) does("sit", String(b.h)); }, ms); })(T * 1000 + 60); }
 function turned(a, b){ var d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }
 function rise(){ var m = V.G.me; V.G.stop(ME); if (S.net) S.net.act("sit", RRG.serverNow(), "off"); if (!V.map.free(m.x, m.z) && m.front) V.G.to(m.front[0], m.front[1]); }
 /* ── the telescope ── (the owner: "allow everyone like telescope an adjustable telescope") */
@@ -219,7 +225,7 @@ function friend(n){ var F = RRG.friendInfo || {}; return Object.keys(RRG.friends
 function acted(id, what, at, x){
   var p = S.people[id], mine = S.net && S.net.id, to = x === mine ? ME : x; if (!p) return;
   if (what === "say"){ var s = SAYS[+x]; if (s){ speak(id, l(s)); V.G.do(id, "talk", RRG.serverNow()); } return; } if (what === "ask"){ if (x === "five:" + mine){ fiveFrom = id; sheet(); play("bell"); setTimeout(function(){ if (fiveFrom === id){ fiveFrom = ""; sheet(); } }, 9000); } return; }
-  if (what === "five"){ V.G.do(id, "five", at, { to: to }); V.G.do(to, "five", at, { to: id }); if (to === ME){ fiveTo = ""; sheet(); setTimeout(function(){ play("clap"); }, Math.max(0, at - RRG.serverNow())); } return; }
+  if (what === "five" && x === "helper"){ var hh = V.aid && V.aid.all.get(id); if (hh) hh.high(); return; } if (what === "five"){ V.G.do(id, "five", at, { to: to }); V.G.do(to, "five", at, { to: id }); if (to === ME){ fiveTo = ""; sheet(); setTimeout(function(){ play("clap"); }, Math.max(0, at - RRG.serverNow())); } return; }
   if (what === "two"){ if (S.two) S.two.told(id, x, at); return; }
   if (what === "doze"){ p.doze = x !== "off"; return; } if ((what === "dance" || what === "sit") && x === "off"){ V.G.stop(id); return; } V.G.do(id, what, at, { to: to });
 }

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.755.0] — 2026-12-29 AEDT — Dance and sit down with your helper, and a high five that feels good
+
+- **On the helper's card:** High five, Dance, Sit with me and Photo (Korean: 하이파이브, 함께 춤추기, 함께 앉기, 사진 찍기). While you do one, its button says Stop or Stand up. In a vehicle or a boat it sits beside you already, so only Photo is left.
+- **Sit with me:** on the nearest free bench within four steps, both side by side; else on the grass or the square beside you, or across from you on a narrow pier. The lantern stands beside it, and it gets up when you do.
+- **High five:** small stars where the two hands meet, then a glad hop together with one of three endings. Two players' high five has it too, also in a friend's garage.
+- **Benches:** everybody now stands in front of a bench and settles onto it, and walks round it instead of through the wood.
+- **Friends beside you see all of it.** A friend who sat down right after walking stayed standing on other people's pages; they sit there now too.
+- **Checked:** all ten beside each other on bench and ground (tests/clip-helper.mjs), nine new checks in tests/check-v2-helper.js, two accounts side by side, English and Korean, computer and phone size. No change in Firebase.
+
 ## 🌳 [2.754.0] — 2026-12-29 AEDT — One tree for everybody in the village: recite a verse, and it gets water
 
 - **Asked by:** the owner, Dec 28, on a call: "there's a plant in the middle that can grow"; "if they recite a verse in front of it, any verse from Revelation waters it, like +1"; "it can grow from a little seed and it grows into the same tree that's on top of the mountain"; "set it so that it reaches its full potential at 12,000 verses"; "only have 12 fruits"; "let's do 100% recited"; "they can do the buttons, like clicking down with the buttons. Or they can type it"; "at least one of each verse in Revelation must be recited"; "the maximum amount of trees to have is 12, so that we can say that we recited 144,000 verses"; "you can see a chat log of the people who watered it".

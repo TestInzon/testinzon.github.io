@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.754.0';
-import { planet } from './planet3d.js?v=2.754.0';
-import { openLand } from './planet-land.js?v=2.754.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.755.0';
+import { planet } from './planet3d.js?v=2.755.0';
+import { openLand } from './planet-land.js?v=2.755.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.754.0';
-import { dab, bare } from './world-shadow.js?v=2.754.0';
-import { company, topOf } from './together3d.js?v=2.754.0';
+import { dazzle } from './water-sun.js?v=2.755.0';
+import { dab, bare } from './world-shadow.js?v=2.755.0';
+import { company, topOf } from './together3d.js?v=2.755.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -53,7 +53,7 @@ export async function village(o) {
     if (K.left) { /* and glides back to behind me */ const e = K.left, k = o.calm ? 1 : Math.min(1, (e.t += dt) / 1.1), u = k * k * (3 - 2 * k); eye.lerpVectors(e.eye, eye.clone(), u); K.aim.lerpVectors(e.at, K.aim.clone(), u); if (k >= 1) K.left = null; }
     C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(K.aim); C.updateMatrixWorld();
   }
-  const G = company({ S, C: flat, floor, ways, soft: true, round: true, camera, speed: 1.6, lite, calm: o.calm, clock: o.clock, said: o.said, stepped: o.steps ? (mine, v) => o.steps(mine, v) : null, rest: p => { const m = G && G.me; return !!m && (Math.hypot(p.x - m.x, p.z - m.z) > (low ? 16 : 30)) && (seen + p.id.length) % 4 !== 0; } });
+  const G = company({ S, C: flat, floor, ways, soft: true, round: true, camera, speed: 1.6, put: (m, x, y, z) => P.put(m, HERE, x, y, z, 0), lite, calm: o.calm, clock: o.clock, said: o.said, stepped: o.steps ? (mine, v) => o.steps(mine, v) : null, rest: p => { const m = G && G.me; return !!m && (Math.hypot(p.x - m.x, p.z - m.z) > (low ? 16 : 30)) && (seen + p.id.length) % 4 !== 0; } });
   let seen = 0, aid = null /* the helpers (helper3d.js), led here and drawn with everybody */; const first = [] /* what has to move before the people do: things for two */, also = [] /* what is drawn along with the people: fishing, boats */, WATER = sq.map.w.water ?? -6.3, blind_ = dazzle({ water: (x, z) => sq.map.kind(x, z) === 'water', tall }); S.add(blind_.sprite);
   /* the farther away, the softer (the owner, 28 Dec 2026, about the world): only on High graphics; everybody else has the haze alone. All one meets people at
      is sharp, and from high up, where the view is what one came for, sharpness reaches farther */

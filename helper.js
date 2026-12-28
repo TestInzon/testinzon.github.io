@@ -5,15 +5,15 @@
    wears the same small robot beside its name, and is called after its player. It lives on this device: helper3d.js draws it, helper-core.js walks it.
      TPHelper.ON            the one switch: false, and there is no helper anywhere
      TPHelper.kept()        { a: one of the ten, on: with me when I come back, talk }          TPHelper.name(player)   "Grace's helper" · "Grace님의 도우미"
-     TPHelper.tag(player)   that name with the robot, as HTML        TPHelper.join(H, o)   the page has a world with helpers()  { me(), told(a), paint(), line() }
-     TPHelper.press(what)   "go" call or send off · "pick" · "talk" · "a:koala" · "five" · "photo"          TPHelper.row()  its line for the bag        TPHelper.card()  its card
+     TPHelper.tag(player)   that name with the robot, as HTML        TPHelper.join(H, o)   the page has a world with helpers()  { me(), told(a), paint(), line(), ic(name), doing() what I do now: "dance", "sit", "ride" … }
+     TPHelper.press(what)   "go" call or send off · "pick" · "talk" · "a:koala" · "five" · "dance" · "sit" · "photo"          TPHelper.row()  its line for the bag        TPHelper.card()  its card
      TPHelper.makeRoom(owner)   somebody real wants the place beside them: it waves and is gone       TPHelper.hush(on)   it says nothing just now */
 (function(root){
 "use strict";
 var KEY = "tp_helper", H = null, O = null, R = null, busy = false;
 var W = {
   mine: ["My helper", "내 도우미"], short: ["Helper", "도우미"], of: ["{name}'s helper", "{name}님의 도우미"], plain: ["A helper", "도우미"], call: ["Call", "부르기"], off: ["Send off", "보내기"], callIt: ["Call my helper", "도우미 부르기"], offIt: ["Send my helper off", "도우미 보내기"],
-  is: ["A small bot that comes along. Nobody else is playing it.", "함께 다니는 작은 봇이에요. 다른 사람이 조종하지 않아요."], theirs: ["A small bot that comes along with {name}.", "{name}님과 함께 다니는 작은 봇이에요."], pick: ["Choose another", "다른 도우미 고르기"], swap: ["Change", "바꾸기"], who: ["Who comes along?", "누구와 함께할까요?"], five: ["High five", "하이파이브"], photo: ["Photo", "사진 찍기"],
+  is: ["A small bot that comes along. Nobody else is playing it.", "함께 다니는 작은 봇이에요. 다른 사람이 조종하지 않아요."], theirs: ["A small bot that comes along with {name}.", "{name}님과 함께 다니는 작은 봇이에요."], pick: ["Choose another", "다른 도우미 고르기"], swap: ["Change", "바꾸기"], who: ["Who comes along?", "누구와 함께할까요?"], five: ["High five", "하이파이브"], dance: ["Dance", "함께 춤추기"], sit: ["Sit with me", "함께 앉기"], stop: ["Stop", "그만"], rise: ["Stand up", "일어나기"], photo: ["Photo", "사진 찍기"],
   talk: ["Talks now and then", "가끔 말하기"], close: ["Close", "닫기"], sorry: ["Your helper couldn't come just now. Try again.", "도우미가 지금 올 수 없었어요. 다시 불러 주세요."]
 };
 var TEN = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
@@ -26,7 +26,10 @@ function keep(x){ var k = Object.assign(kept(), x); try { localStorage.setItem(K
 function first(){ var me = O && O.me() || {}, L = TEN.filter(function(a){ return a !== me.avatarId; }); return L[Math.floor(Math.random() * L.length)]; }
 function name(n){ return n ? w("of", { name: n }) : w("plain"); }
 function here(){ return !!(H && H.with("me")); }
-function ico(n){ return RRG.ic(n); }
+function ico(n){ return O && O.ic ? O.ic(n) : RRG.ic(n); }
+/* what the two of us can do together. In a vehicle or a boat it sits beside me already: a photo is left */
+function deeds(){ var d = O && O.doing ? O.doing() : "", b = function(a, i, k){ return '<button type="button" data-hp="' + a + '">' + ico(i) + "<span>" + esc(w(k)) + "</span></button>"; }, L = d === "ride" ? [] : [b("five", "hand", "five"), b("dance", d === "dance" ? "stop" : "music", d === "dance" ? "stop" : "dance"), b("sit", d === "sit" ? "stand" : "seat", d === "sit" ? "rise" : "sit")]; L.push(b("photo", "picture", "photo"));
+  return '<div class="vl-two hp-do' + (L.length < 2 ? " one" : "") + '">' + L.join("") + "</div>"; }
 var S = root.TPHelper = { ON: true, W: W, TEN: TEN, kept: kept, name: name, here: here,
   tag: function(n){ return nameHTML({ name: name(n), isBot: true }); },
   /* vehicles and boats with a second place: { room(owner), along(owner, person) }; whenever they arrive, before or after the helper */
@@ -42,7 +45,7 @@ var S = root.TPHelper = { ON: true, W: W, TEN: TEN, kept: kept, name: name, here
     var x = '<button type="button" class="vl-shut" data-hp="shut" aria-label="' + esc(w("close")) + '">' + ico("x") + "</button>", k = kept();
     if (what === "pick") return '<div class="vl-card hp-pick" role="dialog" aria-label="' + esc(w("who")) + '">' + x + "<h2>" + esc(w("who")) + '</h2><div class="hp-ten">' + TEN.map(function(a){ return '<button type="button" data-hp="a:' + a + '" class="' + (a === k.a ? "on" : "") + '" aria-pressed="' + (a === k.a) + '">' + avatarHTML({ avatarId: a, look: null }) + "<span>" + esc(avatarName(avatarById(a))) + "</span></button>"; }).join("") + "</div></div>";
     if (what === "theirs") return '<div class="vl-card" role="dialog" aria-label="' + esc(name(player)) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML({ avatarId: a || k.a, look: null }) + "</span><div><h2>" + S.tag(player) + "</h2><p>" + esc(w("theirs", { name: player })) + "</p></div></div></div>";
-    return '<div class="vl-card" role="dialog" aria-label="' + esc(w("mine")) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML({ avatarId: k.a, look: null }) + "</span><div><h2>" + nameHTML({ name: w("mine"), isBot: true }) + "</h2><p>" + esc(w("is")) + '</p></div></div><div class="vl-two"><button type="button" data-hp="five">' + ico("hand") + "<span>" + esc(w("five")) + '</span></button><button type="button" data-hp="photo">' + ico("picture") + "<span>" + esc(w("photo")) + '</span></button></div><button type="button" class="hp-talk" data-hp="talk" role="switch" aria-checked="' + k.talk + '"><span>' + esc(w("talk")) + '</span><i aria-hidden="true"></i></button><div class="vl-two"><button type="button" data-hp="pick">' + ico("users") + "<span>" + esc(w("swap")) + '</span></button><button type="button" data-hp="go"><span>' + esc(w("off")) + "</span></button></div></div>";
+    return '<div class="vl-card" role="dialog" aria-label="' + esc(w("mine")) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML({ avatarId: k.a, look: null }) + "</span><div><h2>" + nameHTML({ name: w("mine"), isBot: true }) + "</h2><p>" + esc(w("is")) + '</p></div></div>' + deeds() + '<button type="button" class="hp-talk" data-hp="talk" role="switch" aria-checked="' + k.talk + '"><span>' + esc(w("talk")) + '</span><i aria-hidden="true"></i></button><div class="vl-two"><button type="button" data-hp="pick">' + ico("users") + "<span>" + esc(w("swap")) + '</span></button><button type="button" data-hp="go"><span>' + esc(w("off")) + "</span></button></div></div>";
   },
   /* answers what the page has to show now: "" shut its card, "pick", "card", or null for nothing */
   press: function(a){

@@ -24,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.754.0';
-import './house-show3d.js?v=2.754.0';
-import { MOVES, span } from './together-moves.js?v=2.754.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.755.0';
+import './house-show3d.js?v=2.755.0';
+import { MOVES, span } from './together-moves.js?v=2.755.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -44,6 +44,11 @@ const TOPS = new WeakMap(); export function topOf(w) {
 export function company(o) {
   const W = window.TPWay, { S, C } = o, P = new Map(), W3 = o.ways || ways(o.floor), M = o.floor; let me = null, seen = 0, real = 0, wasT = 0, dead = false, shot = null, stick = null, sentAt = 0;
   const now = () => o.clock(), open = q => o.round || q == null ? q : clamp(turnTo(0, q), -OPEN, OPEN);
+  /* a high five throws a handful of small stars, at the very moment and spot where the two hands meet (MOVES.five); o.put(object, x, y, z) lays them where the place is round */
+  let STAR = null; const sparks = [], star = () => STAR || (STAR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.translate(32, 32); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 30, a = i * Math.PI / 4; x.lineTo(Math.sin(a) * r, Math.cos(a) * r); } x.closePath(); x.fill(); return new THREE.CanvasTexture(c); })());
+  const spark = p => { if (sparks.length > 3) return; const g = new THREE.Group(), n = o.lite ? 7 : 11, L = [], at = [p.x, p.y, p.z]; g.name = 'stars'; for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: star(), color: ['#ffd23f', '#ffffff', '#ffb03a', '#8fd0ff'][i % 4], transparent: true, depthWrite: false, depthTest: false })), a = (i + .5) / n * Math.PI * 2 + (i % 2) * .2, v = 1.5 + (i % 3) * .55; s.raycast = () => {}; g.add(s); L.push({ s, a, vx: Math.sin(a) * v, vy: Math.cos(a) * v * .8 + .7, vz: (i % 3 - 1) * .5, k: .24 + (i % 3) * .07 }); } { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: star(), color: '#fff6d2', transparent: true, depthWrite: false, depthTest: false })); s.raycast = () => {}; g.add(s); L.push({ s, a: .3, vx: 0, vy: 0, vz: 0, k: .62, d: 2.6 }); } S.add(g); sparks.push({ g, L, at, t: 0 }); };
+  const glitter = dt => { for (let i = sparks.length - 1; i >= 0; i--) { const e = sparks[i], T = .62; e.t += dt; for (const p of e.L) { const u = Math.min(1, e.t / T * (p.d || 1)); const f = Math.exp(-dt * 4.5); if (o.calm) p.s.position.set(p.vx * .16, p.vy * .16, 0); else { p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt; p.vx *= f; p.vz *= f; p.vy = p.vy * f - .9 * dt; } p.s.scale.setScalar(p.k * (u < .12 ? .5 + u / .24 : 1 - Math.pow((u - .12) / .88, 2) * .8)); p.s.material.opacity = u < .6 ? 1 : 1 - (u - .6) / .4; p.s.material.rotation = p.a + e.t * 4; } if (o.put) o.put(e.g, ...e.at); else e.g.position.set(...e.at); if (e.t >= T) { for (const p of e.L) p.s.material.dispose(); e.g.removeFromParent(); sparks.splice(i, 1); } } };
+
   class One {
     constructor(id, w, i) {
       this.id = id; this.w = w; this.info = i; const at = i.at || [0, 2, 0]; this.x = at[0]; this.z = at[1]; this.q = at[2] || 0; this.y = M.y(this.x, this.z); this.vx = this.vz = this.ax = this.az = 0; this.way = W.stands(this.x, this.z, this.q, now()); this.act = null; this.in = o.calm ? 1 : 0; this.tall = (EYES[w.id] || 1.4) * SIZE;
@@ -51,7 +56,7 @@ export function company(o) {
       this.body = stride(w, o.calm, v => { if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2); });
       w.step = () => { if (!(this.act && this.act.free)) this.body.wear(this.x + this.ax, this.z + this.az, this.q); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
     }
-    set() { const r = this.w.root; r.position.set(this.x + this.ax, this.y + (this.act && this.act.dy || 0), this.z + this.az); r.rotation.y = this.q; this.spot.position.set(this.x + this.ax, this.y + .035, this.z + this.az); }
+    set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; r.position.set(x, this.y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, this.y + .035, z); }
     /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */
     apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.ax += (a * m - this.ax) * k; this.az += (b * m - this.az) * k; }
     /* where they should be just now, from their own last line; mine is my own page's */
@@ -62,13 +67,13 @@ export function company(o) {
       const jump = far > 2.6 && this !== me, vx = jump ? 0 : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
       const to = this.act && this.act.face ? open(this.act.face(this)) : null, q = to != null ? to : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (this.going ? 9 : 7)));
       if (o.soft) this.apart(dt); this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
-      if (this.photo && t > this.photo.at - 1300 && !this.going) { const f = this.photo; this.photo = null; this.do('pose', f.at, { k: f.k, n: f.n }); } if (this.act && (t > this.act.end || this.going && this.act.still)) this.stop(); if (o.rest && this !== me && o.rest(this)) return; this.eyes(); this.w.update(dt, t / 1000);
+      if (this.photo && t > this.photo.at - 1300 && !this.going) { const f = this.photo; this.photo = null; this.do('pose', f.at, { k: f.k, n: f.n }); } if (this.later && !this.going) this.do(...this.later); if (this.act && (t > this.act.end || this.going && this.act.still)) this.stop(); if (o.rest && this !== me && o.rest(this)) return; this.eyes(); this.w.update(dt, t / 1000);
     }
     /* whoever stands looks at who is near and moves, else at whoever looks in */
     eyes() { const w = this.w; let by = 9; for (const p of P.values()) if (p && p !== this) by = Math.min(by, Math.hypot(p.x - this.x, p.z - this.z)); w.narrow = clamp((2.1 - by) / .5, 0, 1);      // wings go up instead of out beside somebody
       if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
-    do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
-    stop() { const a = this.act; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
+    do(what, at, x) { this.stop(); /* here somebody else arrives a moment later than on their own page: they sit down once they stand there too */ if (what === 'sit' && this !== me && !this.helper && this.going) { this.later = [what, at, x]; return null; } this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, spark, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
+    stop() { this.later = null; const a = this.act; this.left = a && a.back > .02 && !o.calm ? { b: a.back, y: a.dy, t: now() } : null; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); if (this.spot.userData.long) { this.spot.userData.long.removeFromParent(); this.spot.userData.long.material.dispose(); } this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */
@@ -118,8 +123,8 @@ export function company(o) {
     to, near(id, d = 1.62) { const p = P.get(id); if (!p || !me) return false; const e = p.way.k === 'p' ? p.way.pts[p.way.pts.length - 1] : [p.x, p.z], a = Math.atan2(me.x - e[0], me.z - e[1]); for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) { const x = e[0] + Math.sin(a + k) * d, z = e[1] + Math.cos(a + k) * d; if (M.clear(x, z)) return to(x, z, Math.atan2(e[0] - x, e[1] - z)); } return false; },
     /* beside somebody, as far as both arms reach: the spot where two hands meet; false: no room on either side */
     beside(id) { const p = P.get(id); if (!p || !me) return false; const d = span(p) + span(me), L = [me.x < p.x ? -1 : 1, me.x < p.x ? 1 : -1].map(k => [p.x + k * d, p.z]).filter(s => M.clear(...s) && Math.abs(M.y(...s) - p.y) < .12 && [...P.values()].every(q => !q || q === p || q === me || Math.hypot(q.x - s[0], q.z - s[1]) > ROOMY * .8)); return L.length ? to(...L[0], L[0][0] < p.x ? .3 : -.3) : false; },
-    /* onto a seat nobody could walk to (a bench): three steps through whatever stands there, and the way out of it again as soon as one wants to go */
-    seat(x, z, q) { if (!me) return 0; if (M.clear(me.x, me.z)) me.front = [me.x, me.z]; stick = null; mx = mz = 0; const m = W.walks([[me.x, me.z], [x, z]], 1.7, now(), q); tell(m); return m.T; },
+    /* before a seat (a bench): the last steps may be where nobody walks, and the way out of it again as soon as one wants to go; `via`: the way round to its front */
+    seat(x, z, q, via = []) { if (!me) return 0; if (M.clear(me.x, me.z)) me.front = [me.x, me.z]; stick = null; mx = mz = 0; const m = W.walks([[me.x, me.z], ...via, [x, z]], 1.7, now(), q); tell(m); return m.T; },
     rise() { if (!me || M.clear(me.x, me.z)) return; const f = me.front, n = f && Math.hypot(f[0] - me.x, f[1] - me.z) < 2 ? f : W3.near(me.x, me.z); if (n) { me.ax += me.x - n[0]; me.az += me.z - n[1]; me.x = n[0]; me.z = n[1]; } },
     push(a, b, run = null) { if (!me) return; if (a || b) G.rise(); if (a || b) { if (me.act && me.act.still) me.stop(); if (!stick) { mx = me.vx; mz = me.vz; } stick = { a, b, run }; } else if (stick) stick = { a: 0, b: 0, run }; },
     do(id, what, t, x) { const p = P.get(id); return p ? p.do(what, t, x) : null; }, stop(id) { const p = P.get(id); if (p) p.stop(); },
@@ -135,7 +140,7 @@ export function company(o) {
     awake() { if (real > .12) return true; for (const p of P.values()) if (p && p.what === 'pose' && p.act && !p.act.shut) { const u = p.w.material.userData.u; if (u && u.uLidL.value.x > .05) return false; } return true; },
     snap(ids) { if (!o.R) return null; settle(ids || shot || []); if (o.draw) o.draw(); else o.R.render(S, C); const s = o.R.domElement, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; },
     heads(w, h, f = { l: 0, t: 0 }) { const L = []; for (const p of P.values()) if (p) { v.set(p.x, p.y + topOf(p.w) + (p.act && p.act.high ? p.act.high : 0), p.z).project(C); L.push({ id: p.id, x: f.l + (v.x + 1) / 2 * w, y: f.t + (1 - v.y) / 2 * h, away: v.z > 1, far: C.position.distanceTo(p.w.root.position) }); } return L.sort((a, b) => b.far - a.far); },
-    step(dt) { if (dead) return; const t = now(); real = clamp((t - wasT) / 1000, dt, .6); wasT = t; seen++; for (const p of P.values()) if (p) p.step(dt, t); camera(real); },
+    step(dt) { if (dead) return; const t = now(); real = clamp((t - wasT) / 1000, dt, .6); wasT = t; seen++; for (const p of P.values()) if (p) p.step(dt, t); if (sparks.length) glitter(dt); camera(real); },
     end() { dead = true; for (const p of P.values()) if (p) p.out(); P.clear(); me = null; }
   };
   return G;

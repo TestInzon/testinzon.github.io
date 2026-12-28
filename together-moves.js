@@ -3,11 +3,14 @@
      { end: ms, still: gone as soon as they walk, face(p) which way they turn, look(p) what they look at, wear(p, w) on top of the pose, off(p, w), high: how much higher the name stands,
        dy: how high above the ground they are, free: the legs are the pose's own } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-export const BEAT = 60000 / 104;      // the house's own tune
+export const BACK = .5, BEAT = 60000 / 104;      // the house's own tune
 const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /* where an arm begins and how far its hand comes, standing; span: how far from the middle of somebody their hand meets another */
 export const arm = p => { if (p.arm) return p.arm; const b = p.w.bones, a = b.armL, r = new THREE.Vector3(); let n = a; while (n && n !== p.w.root) { r.add(n.userData.rest || n.position); n = n.parent; } const s = p.w.root.scale.x; return p.arm = { x: Math.abs(r.x) * s, y: r.y * s, long: (b.foreL.userData.rest.length() + b.handL.userData.rest.length() + p.w.palm('L').at) * s }; };
 export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.id === 'koki' ? .72 : .98) + .05; };      // Sunny's wing hangs a little: it reaches less far than it is long
+/* half as wide as each is while it sits, ears and all (measured on the models): two side by side never touch */
+const HALF = { finn: .51, wommy: .62, lumi: .62, koki: .62, sunny: .62, koda: .83, paddy: .57, kiki: .63, roo: .48, wally: .58, maggie: .56 };
+export const aside = (p, q) => (HALF[p.w.id] || .6) + (HALF[q.w.id] || .6) + .05;
 const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .9, finn: .85 }, 
   /* sitting on the ground, a long tail is laid behind on it (radians up from where it hangs on a bench), or it would go into it */
   LAY = { maggie: .56, paddy: .36, roo: .16, wally: .12, kiki: .07 },
@@ -18,14 +21,15 @@ export const MOVES = {
   /* side by side, the two hands between them meet: heads are large and arms short, so face to face no hand would get past the noses. Out and
      down first, then up and together at the moment `at`. Every page moves both, at whatever distance they stand (G.beside brings them to it) */
   five(p, at, o) {
-    const w = p.w, g = new THREE.Object3D(), from = V(0, 0, 0), meet = V(0, 0, 0), q0 = o.of(o.to), k = q0 && q0.x < p.x ? -1 : 1, s = k > 0 ? 'L' : 'R', sh = q => q.y + arm(q).y; let on = 0; g.userData = { r: .006, curl: 0 };
+    const w = p.w, g = new THREE.Object3D(), from = V(0, 0, 0), meet = V(0, 0, 0), q0 = o.of(o.to), k = q0 && q0.x < p.x ? -1 : 1, s = k > 0 ? 'L' : 'R', sh = q => q.y + arm(q).y; let on = 0; const GLAD = ['cheer', 'clap', 'cheer', 'hsMuscles'], n = Math.floor(at / 1000) % (w.info.kind === 'wings' ? 3 : 4) /* no spread wing beside a face */; g.userData = { r: .006, curl: 0 };
     w.pose('stand'); w.express('happy');
-    return { end: at + 1500, still: true, face: () => k * .3, look: () => { const q = o.of(o.to); return q ? V(q.x, q.y + q.tall, q.z + 1.1) : null; },
+    return { end: at + 1900, still: true, face: () => k * .3, look: () => { const q = o.of(o.to); return q ? V(q.x, q.y + q.tall, q.z + 1.1) : null; },
       wear() { const q = o.of(o.to), t = o.clock() - at; if (!q || t < -620 || on === 3) return;
         if (!on) { on = 1; const b = w.bones['hand' + s]; b.updateWorldMatrix(true, false); from.setFromMatrixPosition(b.matrixWorld); w.root.parent.add(g); w.hold({ [s]: g }); }
         const u = clamp(1 + t / 620, 0, 1), y = Math.min(sh(p), sh(q)) * .7 + Math.max(sh(p), sh(q)) * .3 + .16, e = u < .55 ? 0 : Math.pow((u - .55) / .45, 1.7), dip = Math.sin(Math.min(1, u / .75) * Math.PI) * .16, a = t > 150 ? Math.min(1, (t - 150) / 300) : 0, hit = t > 0 ? Math.exp(-t / 60) * Math.sin(t / 14) * .012 : 0;
         meet.set((p.x + q.x) / 2 - k * (a * .16 + hit), y - a * a * .3, (p.z + q.z) / 2 + .10); g.position.lerpVectors(from, meet, e); g.position.y -= dip; g.position.z += dip * .5; g.quaternion.setFromUnitVectors(UP, V(-k, .25 * (1 - e), -.05).normalize());
-        if (t > 0 && on === 1) { on = 2; w.express('laughing'); } if (t > 450 && on === 2) { on = 3; w.hold(null); g.removeFromParent(); w.pose('cheer', { speed: 11 }); } },
+        if (t > 0 && on === 1) { on = 2; w.express('laughing'); if (k > 0 && o.spark && t < 400) o.spark(meet); } if (t > 450 && on === 2) { on = 3; w.hold(null); g.removeFromParent(); w.pose(GLAD[n], { speed: 11 }); w.express('cheering'); } },
+      /* glad about it: a small hop, both together, and not the same end every time */ get high() { const u = (o.clock() - at - 470) / 420; return !o.calm && u > 0 && u < 1 ? .5 * u * (1 - u) : 0; }, get dy() { return this.high; },
       off() { w.hold(null); g.removeFromParent(); } };
   },
   /* everybody who dances does the same step on the same beat, by the server's clock, whoever began: sixteen beats and over again */
@@ -45,7 +49,8 @@ export const MOVES = {
     return { end: t0 + T + 150, get free() { return !down; }, get high() { const k = u(); return k > 0 && k < 1 ? 4 * H * k * (1 - k) : 0; }, get dy() { const k = u(); return k < 1 ? this.high : -Math.max(0, 1 - (k - 1) * T / 150) * .07; },
       wear() { if (u() >= 1 && !down) { down = true; w.pose('stand', { speed: 14 }); if (o.land) o.land(p); } } };
   },
-  /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated */
-  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = h > 12 ? 0 : LAY[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / 260, 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
-    return { end: at + 36e5, still: true, free: true, get dy() { return y * down(); }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
+  /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated.
+     Onto a bench one goes backwards: they stand in front of it (BACK metres before the seat) and settle onto it, so nobody walks through the wood */
+  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = h > 12 ? 0 : LAY[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / (h > 12 ? 420 : 260), 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
+    return { end: at + 36e5, still: true, free: true, get dy() { return y * Math.min(1, down() * 2.6); }, get back() { return h > 12 ? BACK * down() : 0; }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
 };
