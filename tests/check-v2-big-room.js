@@ -57,6 +57,8 @@ for (const [n, k] of [[11, 2], [12, 3], [17, 4], [23, 5], [30, 5], [30, 6], [30,
   r.status = "finished"; const rows = Object.keys(r.players).map(id => ({ id })), p = T.podium(r, rows); check("they share the step, the fourth is told beside it", p.groups.length === 2 && p.groups[0].team === T.EVERYBODY && p.groups[0].rows.length === 7 && p.groups[1].place === 3 && p.rest[0].team === 4);
   e.forEach(x => { x.pct = 40 + r.players[x.playerId].team; }); r.status = "playing"; r.round = 2; r.matchRound = 2; r.session = T.award(r.session, r, e, null); check("the match is the average of its rounds", T.match(r).rounds === 2 && Math.abs(T.match(r).b - (70 + 42) / 2) < 1e-9 && T.match(r).win === 3);
   check("nobody gets points of their own in teams", eq(r.session.players, {})); }
+check("a room that got smaller can always go back to two teams; three and more want two in each", (() => { const m = /for \(var i = 2; i <= MOST; i\+\+\) h \+= .*?" aria-pressed="' \+ \(i === k\) \+ '"' \+ \((.+?) \? " disabled" : ""\)/.exec(read("teams.js")); if (!m) return false;
+  const off = new Function("i", "n", "k", "return " + m[1]); return [2, 3, 5, 12].every(n => !off(2, n, 5)) && off(3, 5, 5) && !off(3, 6, 5) && off(6, 11, 5) && !off(5, 3, 5); })());
 check("a draw's mark isn't a team's number", T.EVERYBODY > T.MOST && !/tm-3 \.podium-names\{ background:#FFFDF4/.test(css) && /data-team="9"/.test(read("podium3d.css")));
 
 // ── 4 · what is asked of a device ──

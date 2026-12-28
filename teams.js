@@ -422,7 +422,8 @@
     var n = ids(room).length, sug = suits(n), h;
     if (offer) h = '<span class="tm-offer">' + escapeHTML(t("tm.offer", { n: n })) + '</span><button type="button" class="primary" data-tm-n="' + sug + '">' + escapeHTML(t("tm.offerBtn", { n: sug })) + "</button>";
     else { h = '<span class="tm-count-t" id="teamCountT">' + escapeHTML(t("tm.howMany")) + '</span><span class="tp-seg tm-count" role="group" aria-labelledby="teamCountT">';
-      for (var i = 2; i <= MOST; i++) h += '<button type="button"' + (i === k ? ' class="on"' : '') + ' data-tm-n="' + i + '" aria-pressed="' + (i === k) + '"' + (i * 2 > n && i !== k ? " disabled" : "") + ">" + i + "</button>";
+      // two can always be chosen: three left over from five teams could otherwise only play each alone (28 Dec 2026)
+      for (var i = 2; i <= MOST; i++) h += '<button type="button"' + (i === k ? ' class="on"' : '') + ' data-tm-n="' + i + '" aria-pressed="' + (i === k) + '"' + (i > 2 && i * 2 > n && i !== k ? " disabled" : "") + ">" + i + "</button>";
       h += "</span>"; }
     if (box.__html !== h){ box.__html = h; var had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute("data-tm-n") : ""; box.innerHTML = h;
       if (had && !offer){ var again = box.querySelector('[data-tm-n="' + had + '"]'); if (again) again.focus({ preventScroll: true }); } }

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.679.0] — 2026-12-29 AEDT — A room that got smaller can go back to two teams
+
+- **Found in** the stress test of everything new: thirteen in five teams, then people leave until three are left. "How many teams" then offered nothing but the five they had, so everybody raced alone.
+- **Now** two can always be chosen. Three and more still want at least two people in each.
+- **Check:** `check-v2-big-room.js`.
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🐛 [2.678.0] — 2026-12-29 AEDT — A walk in the garage ends when it is asked to, in its first moment too
 
 - **Found in** the stress test of everything new: the graphics were changed to Ultra low just as a walk began in My house. The sticks and "Done" stayed over a still picture.
