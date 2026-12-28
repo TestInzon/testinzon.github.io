@@ -24,10 +24,13 @@
 .room-late::view-transition-old(root), .room-late::view-transition-new(root){ animation-delay:.12s; }
 
 /* ── Looking round (look-around.js, v2.556.0) ── */
-/* an eye in the picture; its words where there is room for them */
-:is(#hs#hs#hs, .hs-view) .look-go{ position:absolute; z-index:2; display:inline-flex; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; min-width:44px; height:44px; min-height:44px; margin:0; padding:0 15px 0 12px; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-family:inherit; font-size:1rem; font-weight:600; white-space:nowrap; cursor:pointer; transition:left .34s cubic-bezier(.22,.61,.21,1), bottom .34s cubic-bezier(.22,.61,.21,1); }
+/* The way in to look round and walk about (the owner, 28 Dec 2026: "needs to be a bit more obvious"): the one filled button in the room, in the colour of
+   the site's main buttons, with an eye and its words. On Home it is the icon alone once somebody has used it */
+:is(#hs#hs#hs, .hs-view) .look-go{ position:absolute; z-index:2; display:inline-flex; align-items:center; justify-content:center; gap:7px; box-sizing:border-box; min-width:44px; height:44px; min-height:44px; margin:0; padding:0 15px 0 12px; border:0; border-radius:999px; background:var(--accent); color:var(--on-accent); box-shadow:var(--pill-shadow); font-family:inherit; font-size:1rem; font-weight:600; white-space:nowrap; cursor:pointer; transition:left .34s cubic-bezier(.22,.61,.21,1), bottom .34s cubic-bezier(.22,.61,.21,1); }
 :is(#hs#hs#hs, .hs-view) .look-go[hidden], .look-bar[hidden]{ display:none; }
-:is(#hs#hs#hs, .hs-view) .look-go:hover{ background:var(--pill-bg); color:var(--accent); } .hs-view .look-go .tp-ic{ width:20px; height:20px; margin:0; color:var(--accent); }
+:is(#hs#hs#hs, .hs-view) .look-go:hover{ background:var(--accent-hover); color:var(--on-accent); } .hs-view .look-go .tp-ic{ width:20px; height:20px; margin:0; color:inherit; }
+/* never pressed on this device: a ring goes out from it twice, once the room is there */
+@media (prefers-reduced-motion:no-preference){ .look-go.new::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; animation:lookHere 1.5s 1.2s ease-out 2 both; } @keyframes lookHere{ 0%{ box-shadow:0 0 0 0 var(--accent); opacity:0; } 12%{ opacity:.75; } 100%{ box-shadow:0 0 0 14px var(--accent); opacity:0; } } }
 :is(#hs#hs#hs, .hs-view) .look-go.short{ width:44px; padding:0; } .hs-view .look-go.short span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 /* in My house it stands alone above "Change character"; at a friend's in the empty corner */
 :is(#hs#hs#hs, .hs-over) > .look-go{ right:12px; bottom:66px; pointer-events:auto; } .is-visit :is(#hs#hs#hs, .hs-over) > .look-go{ bottom:12px; }

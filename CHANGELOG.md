@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.703.0] — 2026-12-29 AEDT — "Look around" is easy to find in the garage
+
+- In My house and in a friend's garage the way in to look around and walk about is now a button with its words, in the blue of the main buttons. It was a small white circle with an eye among other white circles
+- On Home it stays a small icon beside "Hide garage", now in blue. It says its words until you have looked around once on that device
+- The first time, a soft ring goes out from it twice
+- On very small phones "Invite friends over" no longer touches your shells
 ## 🧪 [2.702.0] — 2026-12-28 AEDT — The last four page checks no longer slip on a busy computer
 
 - **Asked by:** the owner's list before Live: every check has to be green. Nothing changes for players.

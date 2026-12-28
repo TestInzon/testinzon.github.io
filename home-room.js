@@ -35,9 +35,10 @@
   // (the owner, 28 Dec 2026: "The look around button can just be the icon. Move that and the hide button to the right end")
   function place(f){
     var g = v.querySelector(".look-go"), s = $("hrSwitch"), m = $("homeMain"), x = f.l + 12, up = (f.b - 48) + "px"; if (g) look.paint();
-    [g, s].forEach(function(e){ if (e) e.classList.add("short"); });
+    s.classList.add("short"); if (g) g.classList.toggle("short", !g.classList.contains("new"));      // its words stay until somebody has looked round once
+    var wide = 0, away = g && g.hidden; if (g){ g.hidden = false; wide = g.offsetWidth; g.hidden = away; }      // measured before it shows as well: else it comes in over its neighbour
     var end = f.r ? window.innerWidth - f.r - 4 : Math.round(m.getBoundingClientRect().right - parseFloat(getComputedStyle(m).paddingRight));
-    s.style.left = Math.max(x + (g ? 52 : 0), end - 44) + "px"; s.style.bottom = up; if (g){ g.style.left = Math.max(x, end - 96) + "px"; g.style.bottom = up; }
+    s.style.left = Math.max(x + (g ? wide + 8 : 0), end - 44) + "px"; s.style.bottom = up; if (g){ g.style.left = Math.max(x, end - 52 - wide) + "px"; g.style.bottom = up; }
   }
   var look = window.TPLookRound && TPLookRound({ view: v, own: true, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
   // too slow a device to go on drawing (house3d.js measures it): the room stays as a picture, drawn anew only when something about it changes

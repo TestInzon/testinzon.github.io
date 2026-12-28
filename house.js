@@ -335,7 +335,7 @@
   var eye_ = window.TPLookRound && !/^#visit/.test(location.hash) ? TPLookRound({ view: $("hsView"), own: true, host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") && !TPHouseShow.on() ? H3 : null; }, size: function(f){ size(f); } }) : null;      // an eye above "Change character" (look-around.js)
   var WHOLE = { l: 0, t: 0, r: 0, b: 0 };
   function live(){ return !!(window.TPVisitLive && TPVisitLive.on()); }      // friends are in the garage just now (visit-live.js): nothing in it changes meanwhile
-  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (live()){ if (H3) H3.size(v.clientWidth, v.clientHeight); return; } if (eye_){ eye_.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.add("short"); if (eye_.on()){ if (H3) H3.size(v.clientWidth, v.clientHeight, WHOLE); return; } } if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); }      // from Home: as it was free there, until this page's own 3D has taken over
+  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (live()){ if (H3) H3.size(v.clientWidth, v.clientHeight); return; } if (eye_){ eye_.paint(); if (eye_.on()){ if (H3) H3.size(v.clientWidth, v.clientHeight, WHOLE); return; } } if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); }      // from Home: as it was free there, until this page's own 3D has taken over
   // a finger on a thing in the room: it answers, and while furnishing the shelf goes to it
   function flat(){ return $("hsView").classList.contains("no-3d"); }
   function touched(k){

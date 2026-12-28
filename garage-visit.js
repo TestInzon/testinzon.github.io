@@ -25,7 +25,7 @@
   function scene(){ var i = info(), k = pick, s = { ride: ride(i), paint: avatarPaint({ look: i.look || {} }) || "", look: i.look || {}, home: home(i), at: k }; return give ? give.scene(s, k) : s; }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   var look = window.TPLookRound && TPLookRound({ view: $("hsView"), host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") ? H3 : null; }, size: function(){ size(); } });
-  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); var g = v.querySelector(".look-go"); if (g) g.classList.toggle("short", $("hsOver").clientWidth < 300); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (live()) f = undefined; if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
+  function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (look){ look.paint(); if (look.on()) f = { l: 0, t: 0, r: 0, b: 0 }; } if (live()) f = undefined; if (H3) H3.size(v.clientWidth, v.clientHeight, f); }
   var laid = !!(window.TPGL && TPGL.flat && TPGL.flat()); document.addEventListener("tp-gfx", function(){ if (!window.TPGL || !TPGL.flat || TPGL.flat() === laid) return; laid = !laid; if (!room) return; room = ""; if (look && look.on()) look.stop(); $("hsView").classList.remove("no-3d"); open(); paint(); });      // Ultra low
   function live(){ return !!(window.TPVisitLive && TPVisitLive.on()); }      // together in it just now (visit-live.js): the room is theirs
   function show(){ if (!H3 || !info() || live()) return; var s = scene(), k = JSON.stringify(s); if (k === shown) return; shown = k; H3.show(s); }
