@@ -188,7 +188,7 @@ body.whole{ --cw:none; --page-x:var(--space-4); max-width:none; margin:0; paddin
   /* three: the third group of a page stands under the first two until there is room for it */
   .cols.three > .col:nth-child(3){ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 20px; align-items:start; } }
 @media (min-width:1300px){ .cols.three{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .cols.three > .col:nth-child(3){ grid-column:auto; display:block; } }
-@media (min-width:1200px){ #adWrap:not(.hidden){ display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:0 20px; align-items:start; } #adWrap > .ad-top{ grid-column:1 / -1; } }      /* reports beside who may read them; one report beside its answer */
+@media (min-width:1200px){ #adWrap:not(.hidden){ display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:0 20px; align-items:start; } #adWrap > :is(.ad-top, .cols, .panel:only-child){ grid-column:1 / -1; } }      /* one report beside its answer; the admins beside the choice of a new one */
 #friendsOnlineList, #friendsOfflineList{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:0 20px; }
 #achPanel #profileAchievements > :first-child, #achPanel #profileAchievements > :first-child > :first-child{ margin-top:0; }
 #achPanel:has(#profileAchievements:empty){ display:none; }      /* a guest has none to show */

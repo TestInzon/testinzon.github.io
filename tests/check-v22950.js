@@ -23,7 +23,7 @@ const level = (w, h) => Math.sqrt(w * h) >= Math.min(...OTHERS) && Math.sqrt(w *
 const src = read("homescreen.js"), app = read("app-common.js"), set = read("settings.html"), css = read("app.css");
 
 // ── the tab ──
-for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html")){
+for (const f of fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html" && f !== "busy.html")){
   const s = read(f), icons = s.match(/<link rel="(?:shortcut )?icon"[^>]*>/g) || [];
   check(f + ": the dove in its tab, drawn, and a picture for browsers that take none", icons.length === 2 && /href="assets\/favicon\.ico\?i=6" sizes="32x32"/.test(icons[0]) && /type="image\/svg\+xml" href="assets\/favicon\.svg\?i=6"/.test(icons[1]), icons);
 }

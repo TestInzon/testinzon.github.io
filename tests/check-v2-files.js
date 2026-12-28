@@ -51,7 +51,7 @@ check("a move within the one app waits for no line", /move = q\.destination === 
 check("no names, no mail", !/@\w+\.\w+/.test(sw + dev + rel));
 
 // ── the pages ──
-pages.filter(f => f !== "showdown.html" && f !== "emailed.html").forEach(f => { const s = read(f), a = s.indexOf('<script src="device.js?v='), b = s.indexOf('<script src="homescreen.js?v='), c = s.indexOf('<script src="ahead.js?v=');
+pages.filter(f => f !== "showdown.html" && f !== "busy.html" && f !== "emailed.html").forEach(f => { const s = read(f), a = s.indexOf('<script src="device.js?v='), b = s.indexOf('<script src="homescreen.js?v='), c = s.indexOf('<script src="ahead.js?v=');
   check(f + ": device.js once, in the head, right after homescreen.js", a > b && s.slice(b, a).split("\n").length === 2 && s.split('<script src="device.js').length === 2 && (c < 0 || a < c)); });
 fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^(sw|device)\.js$/.test(f)).forEach(f => { const s = read(f).replace(/^\s*\/\/.*$/gm, ""); check(f + ": leaves the worker and its store to device.js", !/serviceWorker\s*\.|["']serviceWorker["']|\bcaches\s*\.\s*(open|delete)/.test(s)); });
 check("our own test computers don't get it unasked", /TP_FILES === true/.test(dev));

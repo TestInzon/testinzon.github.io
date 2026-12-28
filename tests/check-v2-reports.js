@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok, more) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (more ? ": " + more : "")); } };
-const code = { desk: read("desk.js"), report: read("report.js"), admin: read("admin.js") }, app = read("app-common.js"), bell = read("bell.js"), pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));
+const code = { desk: read("desk.js"), report: read("report.js"), admin: read("admin.js"), capacity: read("capacity.js") }, app = read("app-common.js"), bell = read("bell.js"), pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));
 const c = { atob: s => Buffer.from(s, "base64").toString("latin1") }; vm.createContext(c); Object.values(code).forEach(s => vm.runInContext(s, c));   // without a page only what counts is there
 const D = c.TPDeskCore, R = c.TPReportCore, A = c.TPAdminCore, DAY = 864e5, now = 1e12;
 
@@ -68,9 +68,9 @@ check("deleting an account takes its reports along, and a helper's place", /repo
 check("and leaves no shells behind: none are given while it goes", /_leaving\) return null;/.test(read("shells.js")));
 
 // ── Words ──
-for (const f of ["report", "admin"]){
+for (const f of ["report", "admin", "capacity"]){
   const all = [...code[f].matchAll(/\b(\w+): \{ en: "((?:[^"\\]|\\.)*)", ko: "((?:[^"\\]|\\.)*)" \}/g)], n = (code[f].match(/\ben: "/g) || []).length, holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
-  check(f + ".js: every word in English and Korean, with the same gaps", all.length === n && n > 30 && all.every(m => m[2] && m[3] && holes(m[2]) === holes(m[3])), all.filter(m => holes(m[2]) !== holes(m[3])).map(m => m[1]).join());
+  check(f + ".js: every word in English and Korean, with the same gaps", all.length === n && n > 20 && all.every(m => m[2] && m[3] && holes(m[2]) === holes(m[3])), all.filter(m => holes(m[2]) !== holes(m[3])).map(m => m[1]).join());
   check(f + ".js: the Korean is Korean", all.filter(m => !/[가-힣]/.test(m[3])).every(m => m[1] === "noteBy"), all.filter(m => !/[가-힣]/.test(m[3])).map(m => m[1]).join());
 }
 console.log("check-v2-reports: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

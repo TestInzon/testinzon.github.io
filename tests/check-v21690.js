@@ -28,7 +28,7 @@ function visit(o){
 const rejected = []; process.on("unhandledRejection", e => rejected.push(e));
 
 // 1. every page, once, by its own name
-check("pages found", pages.length >= 11 && stubs.length === 1);
+check("pages found", pages.length >= 11 && stubs.length === 2);
 const names = new Set();
 pages.forEach(f => {
   const tags = bare(read(f)).match(/<script\b[^>]*visits\.js[^>]*>/g) || [];

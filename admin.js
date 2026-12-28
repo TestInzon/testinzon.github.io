@@ -9,6 +9,9 @@
      only if it is a JPEG of a sensible size, by its own header.
    · Reports that say the same are tied to one ("the same as"): a state or a
      reply given there goes to all of them.
+   · v2.654.0: three parts beside each other, one press apart: bug reports, site
+     capacity (capacity.js, once a page of its own) and admins. Each has its own
+     address: admin.html, #capacity, #admins; a report is #<its id>.
    · Tidying happens here, because nothing runs by itself on the free plan: when
      an admin opens the page, pictures of reports closed 30 days ago go, and so
      do the old day counts. */
@@ -46,7 +49,7 @@
   if (typeof document === "undefined") return;
 
   var S = {
-    title: { en: "Admin area", ko: "관리자 공간" }, wait: { en: "Loading…", ko: "불러오는 중…" }, out: { en: "Sign in to see this page.", ko: "이 페이지를 보려면 로그인하세요." }, no: { en: "This page is private.", ko: "비공개 페이지예요." }, err: { en: "The reports couldn't be read just now. Refresh to try again.", ko: "지금은 신고를 읽을 수 없어요. 새로고침해 보세요." },
+    title: { en: "Admin area", ko: "관리자 공간" }, parts: { en: "Parts of the admin area", ko: "관리자 공간 메뉴" }, wait: { en: "Loading…", ko: "불러오는 중…" }, out: { en: "Sign in to see this page.", ko: "이 페이지를 보려면 로그인하세요." }, no: { en: "This page is private.", ko: "비공개 페이지예요." }, err: { en: "The reports couldn't be read just now. Refresh to try again.", ko: "지금은 신고를 읽을 수 없어요. 새로고침해 보세요." },
     h: { en: "Bug reports", ko: "문제 신고" }, new: { en: "New", ko: "새 신고" }, look: { en: "Looking", ko: "확인 중" }, fixed: { en: "Fixed", ko: "고침" }, notBug: { en: "No bug", ko: "문제 아님" }, state: { en: "State", ko: "상태" },
     none_new: { en: "No new reports. All caught up!", ko: "새 신고가 없어요. 모두 확인했어요!" }, none_look: { en: "Nothing is being looked into.", ko: "확인 중인 신고가 없어요." }, none_fixed: { en: "Nothing marked as fixed yet.", ko: "아직 고침으로 표시한 신고가 없어요." }, none_no: { en: "Nothing here.", ko: "아무것도 없어요." },
     noName: { en: "No name", ko: "이름 없음" }, typed: { en: "typed, not their account name", ko: "직접 쓴 이름, 계정 이름과 달라요" }, back: { en: "All reports", ko: "모든 신고" }, others: { en: "+{n} the same", ko: "같은 신고 +{n}" }, hasShot: { en: "with a screenshot", ko: "스크린샷 있음" },
@@ -75,7 +78,7 @@
   }
 
   // ── What is read ──
-  var A = { state: "wait", uid: "", items: {}, admins: {}, shut: false, refs: [], role: "" }, V = { tab: "new", open: "", ask: "", said: "", saidWho: "", tidied: false, clearing: false }, shots = {}, W = {};   // W: what is being typed, by report
+  var A = { state: "wait", uid: "", items: {}, admins: {}, shut: false, refs: [], role: "" }, V = { sec: "", tab: "new", open: "", ask: "", said: "", saidWho: "", tidied: false, clearing: false }, shots = {}, W = {};   // W: what is being typed, by report
   function base(p){ return RRG._db.ref("reports" + (p ? "/" + p : "")); }
   function let_go(){ A.refs.forEach(function(r){ try { r[0].off("value", r[1]); } catch(x){} }); A.refs = []; }
   function on(ref, f){ ref.on("value", f, function(x){ if (/permission/i.test(String(x && x.message || x))){ let_go(); A.state = "no"; A.items = {}; draw(); } }); A.refs.push([ref, f]); }
@@ -113,20 +116,30 @@
   function listHTML(gs){
     var by = {}; STATES.forEach(function(s){ by[s] = gs.filter(function(g){ return g.r.st === s; }); });
     var n = Object.keys(A.items).length, gone = old(A.items, RRG.serverNow());
-    return '<div class="panel"><h2>' + t("h") + '</h2><div class="tp-seg wide ad-tabs" role="group" aria-label="' + t("h") + '">' + STATES.map(function(s){
+    return '<div class="panel"><h2 class="ad-vh">' + t("h") + '</h2><div class="tp-seg wide ad-tabs" role="group" aria-label="' + t("h") + '">' + STATES.map(function(s){
       return '<button type="button" data-tab="' + s + '" class="' + (V.tab === s ? "on" : "") + '" aria-pressed="' + (V.tab === s) + '"><span>' + e(stName(s)) + "</span>" + (by[s].length && (s === "new" || s === "look") ? '<b class="ad-c">' + by[s].length + "</b>" : "") + "</button>"; }).join("") + "</div>" +
       (by[V.tab].length ? '<ul class="ad-list">' + by[V.tab].map(row).join("") + "</ul>" : '<p class="note ad-none">' + t("none_" + V.tab) + "</p>") +
       (n >= NEAR ? '<p class="note">' + t("room", { n: n }) + "</p>" + (gone.length ? '<div class="btn-row"><button type="button" class="small" data-do="clear"' + (V.clearing ? " disabled" : "") + ">" + t(V.clearing ? "clearing" : "clear", { n: gone.length }) + "</button></div>" : "") : "") +
-      '<div class="setting-row ad-take"><div class="setting-text"><b>' + t("take") + "</b><span>" + t("takeD") + '</span></div><label class="switch-row"><input type="checkbox" id="adTake" aria-label="' + t("take") + '"' + (A.shut ? "" : " checked") + "></label></div>" + said("list") + "</div>" + adminsHTML();
+      said("list") + '</div><div class="panel"><div class="setting-row ad-take"><div class="setting-text"><b>' + t("take") + "</b><span>" + t("takeD") + '</span></div><label class="switch-row"><input type="checkbox" id="adTake" aria-label="' + t("take") + '"' + (A.shut ? "" : " checked") + "></label></div></div>";
   }
   function adminsHTML(){
     var own = A.role === "owner", ids = Object.keys(A.admins).sort(function(a, b){ return (A.admins[a].role === "owner" ? 0 : 1) - (A.admins[b].role === "owner" ? 0 : 1) || (A.admins[a].at || 0) - (A.admins[b].at || 0); });
     var free = Object.keys(RRG.friends || {}).filter(function(u){ return !A.admins[u]; }).map(function(u){ return { u: u, n: ((RRG.friendInfo || {})[u] || {}).name || (RRG.friends[u] || {}).name || "" }; }).filter(function(f){ return f.n; }).sort(function(a, b){ return a.n.localeCompare(b.n); });
-    return '<div class="panel"><h2>' + t("who") + '</h2><p class="note u-flat">' + t("whoD") + "</p>" + ids.map(function(u){
+    return '<div class="panel ad-who"><h2 class="ad-vh">' + t("who") + '</h2><p class="note u-flat">' + t("whoD") + "</p>" + ids.map(function(u){
       var a = A.admins[u], me = u === A.uid, may = a.role !== "owner" && (own || me);
       if (V.ask === "admin:" + u) return '<div class="friend-row"><div class="confirm-box">' + (me ? t("stepQ") : t("outQ", { name: a.name })) + ' <button type="button" class="small danger" data-out="' + e(u) + '">' + t(me ? "step" : "out1") + '</button> <button type="button" class="small" data-do="keep">' + t("keep") + "</button></div></div>";
       return '<div class="friend-row"><div class="friend-main"><b>' + e(a.name) + (me ? " (" + t("you") + ")" : "") + '</b><div class="note u-flat">' + t(a.role === "owner" ? "owner" : "helper") + "</div></div>" + (may ? '<button type="button" class="small" data-ask="admin:' + e(u) + '">' + t(me ? "step" : "out1") + "</button>" : "") + "</div>";
-    }).join("") + (own ? '<div class="field ad-add"><label for="adPick">' + t("add") + "</label>" + (free.length ? '<div class="ad-line"><select id="adPick"><option value="">' + t("pick") + "</option>" + free.map(function(f){ return '<option value="' + e(f.u) + '"' + (W.pick === f.u ? " selected" : "") + ">" + e(f.n) + "</option>"; }).join("") + '</select><button type="button" data-do="add"' + (W.pick ? "" : " disabled") + ">" + t("addBtn") + "</button></div>" : '<p class="note">' + t("noFriends") + "</p>") + "</div>" : "") + said("admins") + "</div>";
+    }).join("") + said("admins") + "</div>" + (own ? '<div class="panel"><h2>' + t("add") + '</h2><div class="field"><label for="adPick" class="ad-vh">' + t("add") + "</label>" + (free.length ? '<div class="ad-line"><select id="adPick"><option value="">' + t("pick") + "</option>" + free.map(function(f){ return '<option value="' + e(f.u) + '"' + (W.pick === f.u ? " selected" : "") + ">" + e(f.n) + "</option>"; }).join("") + '</select><button type="button" data-do="add"' + (W.pick ? "" : " disabled") + ">" + t("addBtn") + "</button></div>" : '<p class="note">' + t("noFriends") + "</p>") + "</div></div>" : "");
+  }
+  /* The three parts, on every one of them. The row stays the same element, so its pill slides. */
+  var SECS = ["", "capacity", "admins"];
+  function nav(){
+    var n = $("adNav"), ok = A.state === "ok", c = ok ? group(A.items).filter(function(g){ return g.r.st === "new"; }).length : 0; n.classList.toggle("hidden", !ok); n.setAttribute("aria-label", raw("parts"));
+    if (!n.firstChild) n.innerHTML = SECS.map(function(s){ return '<button type="button" data-sec="' + s + '"></button>'; }).join("");
+    Array.prototype.forEach.call(n.children, function(b, i){
+      var s = SECS[i], is = V.sec === s, h = "<span>" + (s === "capacity" ? e(TPCapacity.name()) : t(s ? "who" : "h")) + "</span>" + (!s && c ? '<b class="ad-c">' + c + "</b>" : "");
+      if (b.innerHTML !== h) b.innerHTML = h; b.className = is ? "on" : ""; b.setAttribute("aria-pressed", String(is));
+    });
   }
   function said(who){ return '<p class="note ad-said" role="status">' + (V.saidWho === who ? e(V.said) : "") + "</p>"; }
   function shotHTML(id, r){
@@ -161,8 +174,9 @@
   function draw(){
     $("adH").textContent = raw("title"); document.title = "13 Pages — " + raw("title");
     var msg = A.state === "ok" ? "" : raw(A.state); $("adMsg").textContent = msg; $("adMsg").classList.toggle("hidden", !msg); $("adWrap").classList.toggle("hidden", !!msg);
+    nav(); TPCapacity.watch(!msg && V.sec === "capacity" ? A.uid : "", draw);
     if (msg){ drawn = ""; $("adWrap").innerHTML = ""; return; }
-    var gs = group(A.items), html = V.open && A.items[V.open] ? oneHTML(gs) : listHTML(gs); if (html === drawn) return;
+    var gs = group(A.items), html = V.sec === "capacity" ? TPCapacity.html(A.role === "owner") : V.sec === "admins" ? adminsHTML() : V.open && A.items[V.open] ? oneHTML(gs) : listHTML(gs); if (html === drawn) return TPCapacity.paint();
     var a = document.activeElement, seg = a && a.closest && a.closest("#adWrap .ad-tabs") ? a : null, id = a && $("adWrap").contains(a) ? a.id : "", sel = id && a.tagName === "TEXTAREA" ? [a.selectionStart, a.selectionEnd] : null;
     drawn = html;
     // The row of states stays the same element, so its pill slides (soft.js) instead of jumping.
@@ -173,6 +187,7 @@
       is.replaceWith(was);
     }
     $("adWrap").replaceChildren.apply($("adWrap"), Array.prototype.slice.call(next.childNodes));
+    TPCapacity.paint();
     if (seg && seg.isConnected) seg.focus({ preventScroll: true });
     if (id && $(id)){ $(id).focus({ preventScroll: true }); if (sel) $(id).setSelectionRange(sel[0], sel[1]); }
   }
@@ -214,8 +229,9 @@
     d.addEventListener("click", function(){ d.close(); }); d.addEventListener("close", function(){ d.remove(); });
     document.body.appendChild(d); d.showModal();
   }
-  function go(id, back){ V.open = id; V.ask = ""; V.said = ""; if (!back) history.pushState(null, "", id ? "#" + id : location.pathname + location.search); }
-  root.addEventListener("popstate", function(){ var id = location.hash.slice(1); go(A.items[id] ? id : "", true); draw(); });
+  /* to: "" the reports, the id of one of them, or another part's name. */
+  function go(to, back){ V.sec = SECS.indexOf(to) > 0 ? to : ""; V.open = V.sec ? "" : to; V.ask = ""; V.said = ""; if (!back) history.pushState(null, "", to ? "#" + to : location.pathname + location.search); }
+  root.addEventListener("popstate", function(){ var to = location.hash.slice(1); go(A.items[to] || SECS.indexOf(to) > 0 ? to : "", true); draw(); });
 
   function press(ev){
     var b = ev.target.closest && ev.target.closest("[data-tab], [data-open], [data-st], [data-do], [data-ask], [data-out]"); if (!b) return;
@@ -227,6 +243,7 @@
     if (d.out){ var me = d.out === A.uid; RRG._db.ref("admins/" + d.out).remove().then(function(){ V.ask = ""; if (me){ let_go(); A.state = "no"; draw(); } else say("admins", raw("removed")); }, function(){ V.ask = ""; say("admins", raw("failed")); }); return; }
     if (d.do === "back"){ V.tab = (A.items[V.open] || {}).st || V.tab; go(""); draw(); root.scrollTo({ top: 0, behavior: "instant" }); return; }
     if (d.do === "keep"){ V.ask = ""; return draw(); }
+    if (d.do === "capMore") return TPCapacity.more();
     if (d.do === "big") return big();
     if (d.do === "reply") return reply();
     if (d.do === "note") return note();
@@ -243,6 +260,7 @@
   if (!$("adWrap")) return;
   renderShell(); draw();
   $("adWrap").addEventListener("click", press);
+  $("adNav").addEventListener("click", function(ev){ var b = ev.target.closest("[data-sec]"); if (!b || b.dataset.sec === V.sec && !V.open) return; go(b.dataset.sec); draw(); root.scrollTo({ top: 0, behavior: "instant" }); });
   $("adWrap").addEventListener("input", function(ev){ var w = W[V.open]; if (ev.target.id === "adReply" && w) w.reply = ev.target.value; if (ev.target.id === "adNote" && w) w.note = ev.target.value; });
   $("adWrap").addEventListener("change", function(ev){
     if (ev.target.id === "adPick"){ W.pick = ev.target.value; draw(); }
@@ -250,7 +268,7 @@
     if (ev.target.id === "adTake"){ var up = ev.target.checked ? null : true; base("shut").set(up).catch(function(){ drawn = ""; say("list", raw("failed")); }); }
   });
   document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); draw(); });
-  V.open = /^#[A-Za-z0-9_-]{20}$/.test(location.hash) ? location.hash.slice(1) : "";
+  if (["#capacity", "#admins"].indexOf(location.hash) >= 0 || /^#[A-Za-z0-9_-]{20}$/.test(location.hash)) go(location.hash.slice(1), true);
   RRG.init(); RRG.onChange(function(){ renderShell(); start(); draw(); }); start();
   setInterval(function(){ if (!document.hidden && A.state === "ok") draw(); }, 60000);
 })(typeof window !== "undefined" ? window : globalThis);

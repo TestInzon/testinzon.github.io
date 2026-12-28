@@ -19,7 +19,7 @@ check("the switch is one word", /^\s*var ON = "(all|ask|off)";/m.test(one));
 check("every page is either inside or outside, with a reason (one-app.js, PAGES)", pages.every(p => { const n = p.slice(0, -5); return list.includes(n) !== !!OUTSIDE[n]; }), pages.filter(p => list.includes(p.slice(0, -5)) === !!OUTSIDE[p.slice(0, -5)]));
 check("every page on the list is there", list.every(n => pages.includes(n + ".html")), list.filter(n => !pages.includes(n + ".html")));
 check("a reason only for pages there are", Object.keys(OUTSIDE).every(n => pages.includes(n + ".html")));
-for (const p of pages.filter(p => p !== "showdown.html")){ const h = read(p), at = h.indexOf('<script src="one-app.js?v=');
+for (const p of pages.filter(p => p !== "showdown.html" && p !== "busy.html")){ const h = read(p), at = h.indexOf('<script src="one-app.js?v=');
   check(p + ": one-app.js is the first of our files, before anything that is drawn or run", at > 0 && !/<script[^>]*\ssrc=|<link[^>]*rel="stylesheet"/.test(h.slice(0, at)) && /^<script src="one-app\.js\?v=[\d.]+"><\/script>\s*<script src="keyboard\.js/.test(h.slice(at)));
   check(p + ": the phone's keyboard and size line stands before it, for the page that stays", /<meta name="viewport"[^>]*interactive-widget=resizes-content/.test(h.slice(0, at))); }
 /* scripts that would mean something else inside */

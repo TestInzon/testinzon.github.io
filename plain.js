@@ -10,7 +10,7 @@
    RESTful requests", Firebase's billing page). So while this page has no live
    connection, the reads and writes that belong to an account go that way:
    users/, usernames/ and friendCodes/ (and, since v2.431.0, bug reports:
-   reports/, admins/). The database rules check them exactly as before. Rooms, presence and anything else live still need a place.
+   reports/, admins/; since v2.654.0 a look at how many places are taken). The database rules check them exactly as before. Rooms, presence and anything else live still need a place.
 
    · Connected: nothing here runs, every call goes straight to Firebase's code.
    · v2.366.0: a page that opens while the site is full used to stand there for
@@ -30,7 +30,7 @@
    conn.js calls attach(); a page needs only this script before conn.js. */
 (function(){
   "use strict";
-  var GRACE_MS = 3000, SHORT_MS = 400, FULL_FOR = 120000, FULL_KEY = "tp_full_at", TRIES = 8, PATHS = /^\/(users|usernames|friendCodes|admins|reports)(\/|$)/;
+  var GRACE_MS = 3000, SHORT_MS = 400, FULL_FOR = 120000, FULL_KEY = "tp_full_at", TRIES = 8, PATHS = /^\/(users|usernames|friendCodes|admins|reports)(\/|$)/, LOOKS = /^\/tally\/(marks|seats)$/;   // LOOKS: only looked at by once(), never written this way
   var dbs = [], listeners = [], pending = [], O = null;
 
   function entry(ref){ for (var i = 0; i < dbs.length; i++) if (dbs[i].db === ref.database) return dbs[i]; return null; }
@@ -151,7 +151,7 @@
     };
     proto.once = function(type, cb, bad, ctx){
       var r = this, d = entry(r);
-      if (!d || d.connected() || type !== "value" || !PATHS.test(pathOf(r))) return O.once.apply(r, arguments);
+      if (!d || d.connected() || type !== "value" || !PATHS.test(pathOf(r)) && !LOOKS.test(pathOf(r))) return O.once.apply(r, arguments);
       var theirs = O.once.call(r, "value"), p = new Promise(function(done, no){
         theirs.then(done, no);
         settle(d).then(function(l){ if (!l) ask(d, r.toString(), "GET").then(function(got){ done(snap(r, got.val)); }, function(e){ if (e && e.away) d.fails(); else no(e); }); });

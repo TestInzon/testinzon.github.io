@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.654.0] — 2026-12-28 AEDT — "Site capacity" is part of the admin area
+
+- **The owner:** "implement Busy times page in the Admin area", under a name "more accurate to what it's for". It is called "Site capacity" (자리 현황): not "online", because guests who read or play alone take none of the 100 places.
+- **The admin area has three parts, one press apart:** Bug reports, Site capacity, Admins, each with an address of its own. How many reports are new stands on the first one wherever one is.
+- **Site capacity** shows the places taken right now, large, with a bar and who is counted and who isn't right under it; then the week, what is counted, and every time 25, 50, 75 and 100 were reached: all that the old page showed. New: the number follows by itself every 15 seconds, and it can be read while the site is full.
+- **A helper sees the number**, and in plain words that only the owner can see when the marks were reached: that is what today's Firebase rules say. They didn't change.
+- **The old address busy.html leads there.** The counting (tally.js) goes on for everybody, on every page, as before.
+- Checks: check-v21820.js (all of the above, and that nothing of the old page is gone), check-v2-reports.js.
+
 ## ✨ [2.653.0] — 2026-12-28 AEDT — Take off what your character always wears
 
 - **None is the first choice in every place of the wardrobe**, free for everybody, guests too. Koda without the bucket hat, Wommy without the leaf, Sunny without the scarf: all ten. "Take it off" beside the piece does the same.

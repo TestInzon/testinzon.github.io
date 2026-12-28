@@ -12,7 +12,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
-const files = fs.readdirSync(root), pages = files.filter(f => /\.html$/.test(f) && f !== "showdown.html"); // showdown only sends old links on
+const files = fs.readdirSync(root), pages = files.filter(f => /\.html$/.test(f) && f !== "showdown.html" && f !== "busy.html"); // showdown only sends old links on
 
 // ── what gets installed ──
 const png = f => { const b = fs.readFileSync(path.join(root, f.split("?")[0])); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: b[25], clear: b.includes("tRNS") }; };

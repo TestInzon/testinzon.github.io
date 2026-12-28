@@ -5,7 +5,7 @@
 // pressed thing a shadow or pushes it down, or a hand shows only for a mouse (then a finger would get no answer).
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL " + n); } };
-const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html"); // showdown.html only sends on to the game
+const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== "showdown.html" && f !== "busy.html"); // showdown.html only sends on to the game
 const lacks = pages.filter(p => !/<link rel="stylesheet" href="press\.css\?v=[\d.]+">\n<script src="press\.js\?v=[\d.]+"><\/script>/.test(read(p))); check("every page has it: " + lacks.join(), !lacks.length);
 const css = bare(read("press.css")), js = read("press.js");
 check("the browser's square is off for the whole page", /^\s*html\{ -webkit-tap-highlight-color:transparent; \}/.test(css));
