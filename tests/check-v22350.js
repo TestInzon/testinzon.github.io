@@ -36,10 +36,11 @@ check("and nothing in the game reads it", ["impostor.html", "impostor-rounds.js"
 
 // One line that says what the word is, for whoever knows the word but not what it means (the owner, 27 Dec 2026).
 { const flat = s => s.toLowerCase().replace(/[^a-z0-9가-힣]/g, ""), bad = [];
-  all.forEach(w => { if (!(w.hint && w.hint.length >= 20 && w.hint.length <= 60 && w.hintKo && w.hintKo.length >= 8 && w.hintKo.length <= 34 && /[가-힣]/.test(w.hintKo) && !/[.!]$/.test(w.hint + w.hintKo))) bad.push(w.w + ": missing or too long");
+  all.forEach(w => { if (!(w.hint && w.hint.length >= 24 && w.hint.length <= 40 && w.hintKo && w.hintKo.length >= 12 && w.hintKo.length <= 20 && /[가-힣]/.test(w.hintKo) && !/[.!]$/.test(w.hint + w.hintKo))) bad.push(w.w + ": missing, too short or too long");
     if (w.clues.some(c => flat(c.t).length > 7 && flat(w.hint).includes(flat(c.t)) || flat(c.k).length > 4 && flat(w.hintKo).includes(flat(c.k)))) bad.push(w.w + ": says a bot's clue");
     if (w.w !== "God" && flat(w.hint).includes(flat(w.w)) || flat(w.hintKo).includes(flat(w.ko))) bad.push(w.w + ": says the word"); });
   check("each word has its line in both languages, short, and not in the words of a bot's clue" + (bad.length ? " (" + bad.join("; ") + ")" : ""), !bad.length);
+  check("no line and no clue names the 144,000 (the owner decides where that group is named)", all.every(w => ![w.hint, w.hintKo, ...w.clues.flatMap(c => [c.t, c.k])].some(t => /144|십사만/.test(t))));
   check("no two words share a line", ["hint", "hintKo"].every(k => new Set(all.map(w => w[k])).size === all.length)); }
 
 // 2. Alike, and taken off.

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📝 [2.625.0] — 2026-12-28 AEDT — Impostor: every word's hint line fits two lines on the smallest phone
+
+- The lines that say what a word is (`hint`, `hintKo`) were up to 59 letters long in English and 32 in Korean. On the card that will show them they have to be as short as everybody else's line, or a neighbour could tell the cards apart. All 116 are now 24 to 40 letters in English and 12 to 20 in Korean; 78 were written again.
+- Mount Zion's line speaks of the Lamb who stands there, not of the people with him.
+- The check (check-v22350) holds the new lengths, and that no line and no clue names the 144,000.
+- Nothing new is to be seen yet: the card follows. No Firebase change.
+
 ## 🎨 [2.624.0] — 2026-12-28 AEDT — A soft light from above on the big "13 Pages" logo
 
 - The owner: "for the 13 pages logo, should we add a slight overhead lighting?" The letters are lightest at the top and go softly over
