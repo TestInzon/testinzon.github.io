@@ -21,7 +21,7 @@ function open(o){
   var K = root.TPTreeCore, T = o.db.ref("tree"), off = [], logOff = null, live = false, dead = false, mine = null, mineOf = "", near = false, busy = Promise.resolve(), sending = false, timer = 0, N;
   function call(f, a, b, c){ if (!dead && o.on[f]) o.on[f](a, b, c); }
   /* a plain web request: it takes none of the hundred places */
-  function look(path){ var u = new URL(T.child(path).toString()); u.pathname += ".json"; return fetch(u.href).then(function(r){ if (!r.ok) throw Error(r.status); return r.json(); }); }
+  async function look(path){ var u = new URL(T.child(path).toString()); u.pathname += ".json"; return fetch(u.href).then(function(r){ if (!r.ok) throw Error(r.status); return r.json(); }); }
   function told(){ if (N.known) call("count", N.n, N.g, N.c); }
   function hears(k){ var at = T.child(k), cb = at.on("value", function(s){ var g = N.g; N[k] = Math.max(0, +s.val() || 0); N.got[k] = 1; N.known = !!(N.got.n && N.got.g && N.got.c); if (k === "g" && g !== N.g){ N.had = {}; N.knows = false; } if (k !== "n" && near && s.val() !== null) late(); told(); }, function(){}); off.push(function(){ at.off("value", cb); }); }
   function go(){
@@ -66,7 +66,7 @@ function open(o){
     busy = p; return p;
   }
   /* a line older than a week goes, now and then, by whoever waters: the list never grows for ever */
-  function tidy(){ T.child("log").orderByChild("t").endAt(o.clock() - WEEK - 6e4).limitToFirst(10).once("value").then(function(s){ var up = {}; s.forEach(function(e){ up[e.key] = null; }); if (Object.keys(up).length) return T.child("log").update(up); }).catch(function(){}); }
+  function tidy(){ var old = o.clock() - WEEK - 6e4; T.child("log").orderByChild("t").endAt(old).limitToFirst(10).once("value").then(function(s){ var up = {}; s.forEach(function(e){ if ((e.val() || {}).t <= old) up[e.key] = null; }); if (Object.keys(up).length) return T.child("log").update(up); }).catch(function(){}); }
   function back(){ setTimeout(hand, 1500); } root.addEventListener("online", back);
   N = { n: 0, g: 0, c: 0, had: {}, log: [], got: {}, known: false, knows: false, go: go, watch: watch, water: water, may: may, own: own, verses: had, get live(){ return live; }, waits: function(){ return due().length; },
     end: function(){ dead = true; clearInterval(timer); root.removeEventListener("online", back); off.splice(0).forEach(function(f){ f(); }); if (logOff) logOff(); logOff = null; } };

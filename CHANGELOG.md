@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.758.0] — 2026-12-29 AEDT — No bar flickers at the foot of the verse window
+
+- **Seen on Test** while watering the village's tree: when the seal came down on a verse, a bar for scrolling sideways showed for a moment at the foot of the window. The seal and a new word come in larger than they stay, and the window made room for them. Now it doesn't.
+- **Everywhere the same window stands:** the tree, the merchants, fishing and the mill.
+- **The tree's list** keeps itself short by taking out lines older than a week. It now looks at each line's own date before it does.
+- **For the code:** world-verse.css, `overflow:hidden auto`; tree-net.js, a page without an account that can't ask for the tree's count simply has none yet. Checks in tests/check-v2-tree.js and tests/tree.mjs, which now also walks up to the tree at Ultra low and on a device without 3D.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## ✨ [2.757.0] — 2026-12-29 AEDT — Friends in Origin can share one page
 
 - **The owner's yes to:** "when the host turns the page, it turns for everyone. A covered word that one friend opens also opens for everybody." Until now everybody in a study room was on their own page.
