@@ -217,7 +217,7 @@ function goodSet(s){ return !!s && s.c1 >= 1 && s.c2 <= 22 && (s.c1 < s.c2 || (s
 // Which of the games' stages a view stands on (app.css, lobby.css and the bell go by it).
 var STAGE = { "with": "pregame", round: "round", count: "countdown", done: "results", withdone: "results" };
 function draw(view, html){
-  var changed = wh.view !== view; wh.view = view;
+  var at = view === "start" ? "start " + wh.step : view, changed = wh.at !== at; wh.view = view; wh.at = at;      // each question of the way in is a view of its own
   document.body.setAttribute("data-wh", view);
   var m = $("stageMain"), chat = $("chatWrap"); if (chat && m.contains(chat)) $("stageStore").appendChild(chat);      // the chat is one and the same, wherever it stands
   $("stageRoot").setAttribute("data-stage", STAGE[view] || "setup"); $("sdHero").hidden = view !== "start";

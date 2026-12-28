@@ -1,4 +1,4 @@
-{"v":"2.656.0","f":{
+{"v":"2.657.0","f":{
 "account.html":"dqqMfxUvmuk",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"O3Xk8EBFhs0",
@@ -7,7 +7,7 @@
 "ahead.js":"M73jLwD8fp0",
 "alone.js":"37Fo8MZEbey",
 "app-common.js":"RWUxVY-le83z",
-"app.css":"dTbSoZa74h1g",
+"app.css":"1pBsngIj4h6w",
 "arrange.js":"vAOFb9v37xi",
 "arrange3d.js":"J5EHJuDX9x5",
 "assets/announcer/en-1.mp3":"mZ_ZF1kxabh",
@@ -2979,7 +2979,7 @@
 "garage-visit.js":"kgxz-i4d83t",
 "ghost.css":"vFVdlR5v2gp",
 "ghost.js":"xLBtp_Tohlt",
-"glide.js":"3UWbToCsn3j",
+"glide.js":"XTP2zCWVndw",
 "goals.js":"FVDKKnlLg16",
 "grand.css":"3Md6rEVw8vs",
 "grand.js":"GQVW03Sc5kg",
@@ -2989,7 +2989,7 @@
 "handbook.css":"sazui-xpgai",
 "handbook.js":"msb8_5ww9mq",
 "hint.js":"PWT1Hxv356t",
-"home-room.js":"ndZAPw9Ybdb",
+"home-room.js":"8egTeofRbdt",
 "home.css":"GQpgH_wj8el",
 "home.html":"H4gpwcSkvdu",
 "homes3d.js":"igxJh5TMeqr",
@@ -3410,5 +3410,5 @@
 "where-together.js":"CncyeXZD13ab",
 "where.css":"0s5ScTTwkak",
 "where.html":"wqv3P95Xhc0",
-"where.js":"1yXpQ9S314ik"
+"where.js":"eC-L3Tve14ls"
 }}

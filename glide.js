@@ -288,7 +288,9 @@ window.TPGlide = (function(){
       // (and so is a shorter one whose rows say who they are: a friend, a seat)
       var who = function(k){ return k.tagName === "LI" ? "li" : Object.keys(k.dataset).map(function(x){ return k.dataset[x]; }).join(); };
       if (had.length && had.length === has.length && has.every(function(k, i){ return (!was.get(k) || !was.get(k).w) && !(now.get(had[i]) || {}).w && kind(k) === kind(had[i]) && (had.length > 2 && kind(k) === kind(has[0]) || who(k) && who(k) === who(had[i])); }))
-        return has.forEach(function(k, i){ var p = was.get(had[i]), q = first.get(k).w ? first.get(k) : now.get(k); if (sight(p) || sight(q)) shift(k, p.x - q.x, p.y - q.y, base); });
+        return has.forEach(function(k, i){ var p = was.get(had[i]), q = first.get(k).w ? first.get(k) : now.get(k); if (sight(p) || sight(q)) shift(k, p.x - q.x, p.y - q.y, base);
+          // (a row that has a line more or less than before stands otherwise inside, so it can't just go along: one fades into the other)
+          if (Math.abs(p.h - q.h) > 12 && k.textContent !== had[i].textContent && sight(p)){ late.push([e, had[i], base, null]); jobs.push([k, [{ opacity: 0, offset: 0 }, { opacity: 1, offset: .7 }, { opacity: 1, offset: 1 }], 1]); } });
       if (had.length && has.length && !has.some(function(k){ return was.get(k) && was.get(k).w; }) && !had.some(function(k){ return (now.get(k) || {}).w; })){
         var html = function(l){ return l.map(function(k){ return k.outerHTML; }).join(""); };
         if (html(had) === html(has)) return has.forEach(function(k, i){ var o = was.get(had[i]).o; if (o != null) jobs.push([k, [{ opacity: o }, { opacity: 1 }], 1]); });   // the same words again

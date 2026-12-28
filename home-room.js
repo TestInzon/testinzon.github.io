@@ -114,7 +114,7 @@
   document.addEventListener("tp-character", function(){ setTimeout(paint, 0); });      // another character or other eyes, from the window behind the photo: at once
   TPGarage.from({ canvas: "#hrCanvas", h3: function(){ return with_ && v.classList.contains("is-3d") ? H3 : null; }, who: avatar, size: size, on: function(){ if (H3 && !still) H3.rest(quiet); } });
   $("hrSwitch").addEventListener("click", function(){ if (!aim) return; show(false, false, true); rrgPrefSet("homeRoom", false); });
-  $("hrUndo").querySelector("button").addEventListener("click", function(){ show(true); rrgPrefSet("homeRoom", true); });
+  $("hrUndo").querySelector("button").addEventListener("click", function(){ clearInterval(U); show(true); rrgPrefSet("homeRoom", true); });
   window.addEventListener("resize", function(){ $("hrUndo").style.marginRight = ""; });
   rrgWatchPref("homeRoom", function(x){ rrgPrefAdopt("homeRoom", x); show(wants()); });      // chosen on another device, or by who is signed in here now
   window.addEventListener("pageshow", function(e){ if (e.persisted) show(wants(), true); });      // back from My house or Settings to the page as it was kept

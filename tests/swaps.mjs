@@ -22,6 +22,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED = [
   // [page, the button, what changes at once, why that is right]
   [/^(index|stamp|fast-victorious)/, /^(Create account|Sign in|Continue as guest|← |New here|Already|Forgot|Play |Single|Multi|혼자|멀티|계정|로그인|게스트|비밀번호)|Btn$/, /^went|^came/, "a whole step gives way to the next, which slides in by itself"],
+  [/^where/, /^(← |혼자|멀티|Single|Multi|\d+$)/, /^went/, "the games' way in, as above, a chapter on the map too: the step that comes has to come in softly, only the old one may be gone"],
   [/^(stamp|fast-victorious)/, /^\d+$|^(All verses|모든 절)$/, /vp-(ref|count|words|box|now)/, "the passage picker's boxes and its line: they say the pick anew in their own place, pressed twice in a row"],
   [/^origin/, /./, /^(halfway: )?(moved|came|went)/, "the text itself: a word or verse is shown or hidden there on purpose, at once; only its sheets and selectors are looked at"],
   [/^(stamp|fast-victorious)/, /./, /^(halfway: )?moved span\.vp-(count|words) .* \d\d$/, "the same line, when something else is pressed with one verse tapped: it reads shorter, and its words move up to each other"],

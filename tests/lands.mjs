@@ -19,6 +19,9 @@ await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 let pass = 0, fail = 0; const check = (n, ok, x = "") => { if (ok) pass++; else { fail++; console.log("  ✗ " + n + " " + x); } };
 const open = async (f, w, still) => { const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({ width: w, height: 844, isMobile: w < 800, hasTouch: w < 800 }); if (still) await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  // A patient clock: a computer too busy to draw for a while loses no time by it, so the page's own moments come one after the other as on a phone.
+  await p.evaluateOnNewDocument(() => { const real = Date.now.bind(Date), run = performance.now.bind(performance); let lost = 0, last = run(); const tick = () => { const t = run(); if (t - last > 90) lost += t - last - 50; last = t; };
+    Date.now = () => { tick(); return Math.round(real() - lost); }; performance.now = () => { tick(); return last - lost; }; setInterval(tick, 20); });
   await p.evaluateOnNewDocument(() => { localStorage.setItem("tp_lang", "en"); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "dolphin", description: "" })); });
   await p.goto(base + "/" + f, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 1500));
   await p.evaluate(() => { window.__l = {}; document.addEventListener("animationstart", e => { const a = e.target.getAnimations({ subtree: true }).find(a => a.animationName === e.animationName); if (a && a.effect.getTiming().iterations === Infinity) return;
@@ -71,7 +74,7 @@ const stamped = async ([seats, w, me, final, still]) => {
   }, seats, me, !!final);
   const twice = Object.entries(r.l).filter(x => x[1] > 1 && /bdg/.test(x[0])), landed = Object.keys(r.l).filter(k => /^bdgSign on p/.test(k)).length;
   check(tag + ": no badge lands twice", !twice.length, twice.map(x => x.join(" x")).slice(0, 6).join(", ")); check(tag + ": the room is read without an error", !r.errs.length, r.errs.join(" | "));
-  check(tag + ": " + (still ? "the badges are simply there" : "everybody's badge lands"), r.shown === seats && (still ? !landed : landed === seats || (r.stall > 600 && landed > 0)), landed + " landed, " + r.shown + " shown, longest pause " + r.stall + " ms"); check(tag + ": never over the points", !r.over, String(r.over)); check(tag + ": no wider than the screen", r.wide <= 0, String(r.wide));
+  check(tag + ": " + (still ? "the badges are simply there" : "everybody's badge lands"), r.shown === seats && landed === (still ? 0 : seats), landed + " landed, " + r.shown + " shown, longest pause " + r.stall + " ms"); check(tag + ": never over the points", !r.over, String(r.over)); check(tag + ": no wider than the screen", r.wide <= 0, String(r.wide));
   if (!final) check(tag + ": mine beside my words only when my row is off the screen", r.you === (seats === 10), String(r.you));
   await p.close(); };
 await Promise.all([[[2, 390, 0], [5, 1280, 1, true]], [[10, 390, 8], [5, 390, 0, false, true]]].map(async l => { for (const j of l) await stamped(j); }));

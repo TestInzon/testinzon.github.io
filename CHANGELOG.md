@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.657.0] — 2026-12-28 AEDT — My profile's numbers are back in sight, and three small jumps are gone
+
+- **Asked by:** the owner's list before Live: every check has to be green. Seven browser checks failed on main.
+- **My profile, tablet and computer:** "My stats" stands right under the player's own card again. Since the word lists for Impostor came (v2.628.0) it had slid about
+  600 px down behind them. The lists follow below. On a phone the order is as it was.
+- **"What's that verse again?":** the way in (alone or with friends, then the verses) comes in softly from step to step, as in the games. It stood there at once.
+- **Settings, Music:** choosing another game, a track whose text has a line more or less no longer jumps. One row fades into the other (glide.js, so everywhere).
+- **Home, Undo after hiding the garage:** pressed in its very last moment, the garage could go for good first and then be built again. The press now counts at once.
+- **Checks out of date:** ahead.mjs counted four covers on the sign-in page, now it asks the page which ones Home shows; its Impostor round got the time that a
+  round with nights and a last guess takes.
+- **Checks that slipped on a busy computer, now steady:** lands.mjs has a patient clock (and is strict again where it had been let go), smooth.mjs and
+  home-room.mjs hold what would run out while they measure; card.mjs waits until the card has turned, still-round.mjs gives the night time, frames.mjs waits
+  until the press is over, roomy.mjs until the window is there.
+- **Status:** On Test. Real phones not tried.
+
 ## ✨ [2.656.0] — 2026-12-28 AEDT — Up to thirty in Fast & Victorious and Stamp the Word
 
 - **The owner:** "suggest the activities we can allow up to 30 users", then "do all". Both games now take up to thirty people in one room, for a department evening. Impostor and studying Origin together stay at ten.
