@@ -102,7 +102,7 @@ var aiding = null; S.helper = function(){ return aide(); }; function aide(){
     var g = V.ground, H = M.helpers({ G: V.G, S: V.S, C: g.flat, view: V.cam, map: V.map, near: g.near, passes: g.passes, tall: g.tall, eye: g.eye, aim: g.aim, put: g.put, show: g.show, doors: V.doors.concat(V.shops).map(function(d){ return d.front; }), place: "village", benches: V.benches, been: function(p){ return p === "village"; },
       day: function(){ return V.time; }, clock: function(){ return RRG.serverNow(); }, lang: function(){ return RRG.langPref(); }, calm: calm(), lite: V.light, shot: function(){ return V.look.shot ? V.look : null; }, busy: function(){ return !!(open_ || dozing || document.hidden || says[ME]); },
       words: function(id, t, ms){ speak(id, t, ms); }, sound: function(k){ play(k === "come" ? "helperCome" : "helperGo"); } });
-    V.aid = H; TPHelper.rides(seats); TPHelper.join(H, { me: function(){ return me; }, told: function(a){ if (S.net) S.net.dress({ h: a || null }); S.h = a; }, paint: function(){ if (X) X.paint(); if (open_.indexOf("hp:") === 0 && !TPHelper.here() && open_ !== "hp:pick") overDraw(""); }, line: line, ic: function(i){ return X.ic(i); }, doing: function(){ return riding() ? "ride" : V.G.doing(ME); } });
+    V.aid = H; TPHelper.rides(seats); TPHelper.join(H, { me: function(){ return me; }, told: function(a){ if (S.net) S.net.dress({ h: a || null }); S.h = a; }, paint: function(){ if (X) X.paint(); }, line: line, ic: function(i){ return X.ic(i); }, doing: function(){ return riding() ? "ride" : V.G.doing(ME); } });
     Object.keys(S.people).forEach(function(id){ theirs(id); }); return H;
   }).catch(function(e){ aiding = null; console.warn("helper", e); line(w("noway")); return null; }));
 }
@@ -110,12 +110,21 @@ function theirs(id){ var p = S.people[id], h = p && p.h || ""; if (!h && !aiding
 /* where my helper stands, for a picture of the two */ function pair(){ var h = V && V.aid && V.aid.all.get("me"); return h && h.p && !h.seat ? [h.p.x, h.p.z] : null; }
 /* the two of us in the picture for as long as it lasts */
 function both(h, what){ var K = V.look, k = K.to.k, n = 0, on; clearInterval(both.on); on = both.on = setInterval(function(){ if (V && (h.meeting || V.G.doing(ME) === what || ++n < 6 && what !== "five")) return; clearInterval(on); if (!V || K.shot) return; K.mid = null; if (what === "five") K.to.k = k; }, 400); K.mid = pair; if (what === "five") K.to.k = Math.max(k, .85); }
+/* its card floats in the world beside it (float.js), and my friend's helper says in a bubble whose it is. Nobody there yet: it opens where the helper will come */
+var hpF = null, hpE = null; function hpShut(){ if (hpF && hpF.open) hpF.leave(); }
+function hpOpen(what){
+  if (!root.TPFloat || !V || !V.G.me) return; var whose = what.indexOf("theirs:") === 0 ? what.slice(7) : "", who = whose || "me", body = function(){ var h = V && V.aid && V.aid.all.get(who); return h && h.p && !h.p.gone ? h.p : null; }, q = whose && S.people[whose], here_ = body(), m = V.G.me; if (whose && (!q || !here_)) return; overDraw("");
+  var spot = V.ground.near(m.x + Math.cos(m.q) * 1.4, m.z - Math.sin(m.q) * 1.4) || [m.x, m.z + 1], at = function(){ var b = body(); return b ? [b.x, b.z] : here_ ? null : spot; };
+  if (!hpF || !hpF.open || hpF.who !== who || hpF.had !== !!here_){ hpF = TPFloat({ V: V, host: el, at: at, high: here_ ? here_.tall * .86 : .9, near: whose ? 7 : 6, calm: calm(), play: play, label: whose ? TPHelper.name(q.name) : TPHelper.name(), done: function(){ var h = V && V.aid && V.aid.all.get(who); if (h) h.heed(false); hpE = null; if (X) X.paint(); } }); hpF.who = who; hpF.had = !!here_; if (here_){ V.aid.all.get(who).heed(true); if (!whose && !riding() && !V.G.doing(ME) && !m.going) V.G.to(m.x, m.z, Math.atan2(here_.x - m.x, here_.z - m.z)); } }
+  if (whose) return hpF.say(TPHelper.says(q.name), []);
+  if (hpE && hpF.holds(hpE)){ hpE.innerHTML = TPHelper.card(what); hpF.lay(); return; } hpE = document.createElement("div"); hpE.className = "hp-win"; hpE.innerHTML = TPHelper.card(what); hpF.show(hpE, { label: TPHelper.name() });
+}
 /* what my helper is asked to do with me: a high five, a dance, sitting down side by side, a photo. My friends see me do it and my helper with me, for it does on every page what I do */
-function hp(a){ if (/^(five|photo|dance|sit)$/.test(a)){ overDraw(""); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"), up = seated(); if (!h || riding()) return; if (a !== "five") play("tap");
+function hp(a){ if (/^(five|photo|dance|sit)$/.test(a)){ overDraw(""); hpShut(); if (a === "photo") return snap(); return aide().then(function(H){ var h = H && H.all.get("me"), up = seated(); if (!h || riding()) return; if (a !== "five") play("tap");
     if (a === "sit"){ if (up) return rise(); if (V.G.doing(ME)) V.G.stop(ME); var m = V.G.me, b = V.benches.filter(function(b){ return Math.hypot(b.at[0] - m.x, b.at[1] - m.z) < 4 && V.map.free(m.x, m.z) && !taken(b); }).sort(function(p, q){ return Math.hypot(p.at[0] - m.x, p.at[1] - m.z) - Math.hypot(q.at[0] - m.x, q.at[1] - m.z); })[0]; if (b) sitOn(b); else does("sit", "0"); return both(h, "sit"); }
     if (a === "dance" && V.G.doing(ME) === "dance"){ if (S.net) S.net.act("dance", RRG.serverNow(), "off"); return V.G.stop(ME); } if (up) rise();
     setTimeout(function(){ if (!V || !V.G.me) return; if (a === "dance"){ var m1 = V.G.me; V.G.to(m1.x, m1.z, V.look.yaw); setTimeout(function(){ if (V && V.G.me && !V.G.me.going) does("dance"); }, 260); return both(h, "dance"); } if (!h.high(function(){ play("clap"); })) return line(w("noroom")); if (S.net) S.net.act("five", RRG.serverNow(), "helper"); both(h, "five"); }, up ? 700 : 0); }); }
-  aide().then(function(H){ if (!H) return; var r = TPHelper.press(a); if (r === "") overDraw(""); else if (r) overDraw("hp:" + r); play("tap"); }); }
+  aide().then(function(H){ if (!H) return; var r = TPHelper.press(a); if (r === ""){ overDraw(""); hpShut(); } else if (r) hpOpen(r); if (r !== "") play("tap"); }); }
 /* ── the vehicles ── (square-ride.js; the owner: "allow people to use their vehicles anywhere") fetched once the village stands. One switch: RIDES */
 var J = null; async function wheels(){
   if (!S.RIDES || J || !V || !root.TPRide || !root.TPRideUI) return; var A = V, M; try { M = await import("./square-ride.js" + VER); if (V !== A || J) return;
@@ -266,7 +275,6 @@ function overDraw(what){
   if (what.indexOf("who:") === 0){ var q = S.people[what.slice(4)]; if (!q) return overDraw(""); var fr = friend(q.name);
     h = '<div class="vl-card" role="dialog" aria-label="' + esc(q.name) + '">' + x + btn("more", "dots", "", "vl-shut sq-more", ' aria-label="' + esc(w("more")) + '" aria-expanded="' + !!S.more + '"') + '<div class="vl-head"><span class="vl-face">' + avatarHTML(q) + "</span><div><h2>" + esc(q.name) + "</h2><p>" + esc(w(fr ? "isFriend" : "met")) + '</p></div></div><div class="vl-two">' + btn("hello", "chat", w("hello")) + btn("five", "hand", w("five")) + "</div>" + (riding() && J.R.mine.with === q.id ? btn("setDown", "", w("setDown"), "wide") : "") + (fr ? "" : asked[q.name] ? '<p class="sq-asked">' + RRG.ic("check") + esc(asked[q.name]) + "</p>" : btn("add", "userplus", w("add"), "primary wide")) + (S.more ? btn("block", "", w("block"), "vl-quiet") : "") + "</div>"; }
   if (what.indexOf("block:") === 0){ var z = S.people[what.slice(6)]; if (!z) return overDraw(""); h = '<div class="vl-card" role="alertdialog"><p class="sq-ask">' + esc(w("blockAsk", { name: z.name })) + '</p><div class="vl-two">' + btn("shut", "", w("no")) + btn("blockYes", "", w("blockYes"), "danger") + "</div></div>"; }
-  if (what.indexOf("hp:") === 0) h = TPHelper.card(what.slice(3).split(":")[0], (S.people[what.split(":")[2]] || {}).name, (S.people[what.split(":")[2]] || {}).h);
   if (what.indexOf("tree") === 0) h = S.tree ? S.tree.card(what.slice(5)) : "";
   if (what === "out") h = '<div class="vl-veil"></div><div class="vl-card sq-out" role="dialog"><h2>' + esc(w("out")) + "</h2><p>" + esc(w("outP")) + "</p>" + btn("back", "", w("back"), "primary wide") + "</div>";
   if (what === "photo") h = '<div class="vl-veil" data-sq="shut"></div><div class="vl-pick vl-photo" role="dialog" aria-label="' + esc(w("photoOf")) + '">' + x + "<h2>" + esc(w("photoOf")) + '</h2><img src="' + photoUrl + '" alt=""><div class="vl-two">' + btn("photo", "repeat", w("again")) + (navigator.canShare && photo && navigator.canShare({ files: [new File([photo], "a.jpg", { type: "image/jpeg" })] }) ? btn("share", "share", w("share")) : "") + btn("save", "download", w("save"), "primary") + "</div></div>";
@@ -304,7 +312,7 @@ function tap(p){
   if (p.thing === "guide" && S.guide && !riding()){ if (near.now === "guide") S.guide.talk(); else S.guide.walk(); play("tap"); return; }
   if (riding() && !(p.id && (S.people[p.id] || p.id.charAt(0) === "~"))) return; if (p.id && waiting[p.id]) p = { house: waiting[p.id].g, x: p.x, z: p.z };
   if (p.house || p.shop){ var id = p.house || p.shop; if (door === id) overDraw("at:" + id); else to(id); play("tap"); return; }
-  if (p.id && p.id.charAt(0) === "~"){ var hw = V.aid ? V.aid.ownerOf(p.id) : ""; if (hw) overDraw(hw === "me" ? "hp:card" : "hp:theirs:" + hw); play("tap"); return; }
+  if (p.id && p.id.charAt(0) === "~"){ var hw = V.aid ? V.aid.ownerOf(p.id) : ""; if (hw) hpOpen(hw === "me" ? "card" : "theirs:" + hw); play("tap"); return; }
   if (p.id && S.people[p.id]){ overDraw("who:" + p.id); play("tap"); return; } if (V.walk(p.x, p.z) !== false) moved = true;
 }
 /* the camera stays where it is, so that what one was looking at is behind: whoever is in the picture turns round to it */

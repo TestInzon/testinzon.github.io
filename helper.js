@@ -6,7 +6,7 @@
      TPHelper.ON            the one switch: false, and there is no helper anywhere
      TPHelper.kept()        { a: one of the ten, on: with me when I come back, talk }          TPHelper.name(player)   "Grace's helper" · "Grace님의 도우미"
      TPHelper.tag(player)   that name with the robot, as HTML        TPHelper.join(H, o)   the page has a world with helpers()  { me(), told(a), paint(), line(), ic(name), doing() what I do now: "dance", "sit", "ride" … }
-     TPHelper.press(what)   "go" call or send off · "pick" · "talk" · "a:koala" · "five" · "dance" · "sit" · "photo"          TPHelper.row()  its line for the bag        TPHelper.card()  its card
+     TPHelper.press(what)   "go" call or send off · "pick" · "talk" · "a:koala" · "five" · "dance" · "sit" · "photo"          TPHelper.row()  its line for the bag        TPHelper.card(what)  its small window: "card", "pick"   says(player)  a friend's one, in a bubble
      TPHelper.makeRoom(owner)   somebody real wants the place beside them: it waves and is gone       TPHelper.hush(on)   it says nothing just now */
 (function(root){
 "use strict";
@@ -41,12 +41,13 @@ var S = root.TPHelper = { ON: true, W: W, TEN: TEN, kept: kept, name: name, here
   /* its line in the bag: the face, the name, one button; the face opens the choice */
   row: function(){ if (!S.ON) return ""; var k = kept(), on = here(); return '<div class="hp-row"><button type="button" class="hp-face" data-hp="pick" aria-label="' + esc(w("pick")) + '">' + (k.a ? avatarHTML({ avatarId: k.a, look: null }) : ico("userplus")) + '</button><span class="hp-name">' + nameHTML({ name: w("mine"), isBot: true }) + '</span><button type="button" class="hp-go' + (on ? " on" : "") + '" data-hp="go" aria-pressed="' + on + '">' + esc(w(on ? "off" : "call")) + "</button></div>"; },
   button: function(){ return S.ON ? { on: here(), words: w(here() ? "off" : "short"), full: w(here() ? "offIt" : "callIt") } : null; },
-  card: function(what, player, a){
+  card: function(what){
     var x = '<button type="button" class="vl-shut" data-hp="shut" aria-label="' + esc(w("close")) + '">' + ico("x") + "</button>", k = kept();
     if (what === "pick") return '<div class="vl-card hp-pick" role="dialog" aria-label="' + esc(w("who")) + '">' + x + "<h2>" + esc(w("who")) + '</h2><div class="hp-ten">' + TEN.map(function(a){ return '<button type="button" data-hp="a:' + a + '" class="' + (a === k.a ? "on" : "") + '" aria-pressed="' + (a === k.a) + '">' + avatarHTML({ avatarId: a, look: null }) + "<span>" + esc(avatarName(avatarById(a))) + "</span></button>"; }).join("") + "</div></div>";
-    if (what === "theirs") return '<div class="vl-card" role="dialog" aria-label="' + esc(name(player)) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML({ avatarId: a || k.a, look: null }) + "</span><div><h2>" + S.tag(player) + "</h2><p>" + esc(w("theirs", { name: player })) + "</p></div></div></div>";
     return '<div class="vl-card" role="dialog" aria-label="' + esc(w("mine")) + '">' + x + '<div class="vl-head"><span class="vl-face">' + avatarHTML({ avatarId: k.a, look: null }) + "</span><div><h2>" + nameHTML({ name: w("mine"), isBot: true }) + "</h2><p>" + esc(w("is")) + '</p></div></div>' + deeds() + '<button type="button" class="hp-talk" data-hp="talk" role="switch" aria-checked="' + k.talk + '"><span>' + esc(w("talk")) + '</span><i aria-hidden="true"></i></button><div class="vl-two"><button type="button" data-hp="pick">' + ico("users") + "<span>" + esc(w("swap")) + '</span></button><button type="button" data-hp="go"><span>' + esc(w("off")) + "</span></button></div></div>";
   },
+  /* what a friend's helper answers when it is tapped */
+  says: function(player){ return w("theirs", { name: player }); },
   /* answers what the page has to show now: "" shut its card, "pick", "card", or null for nothing */
   press: function(a){
     if (!S.ON || !H) return null; if (a === "go"){ if (here() || busy) send(); else if (!kept().a) return "pick"; else call(); return ""; } if (a === "pick" || a === "card") return a; if (a === "talk"){ var k = keep({ talk: !kept().talk }); H.talk(k.talk); return "card"; }

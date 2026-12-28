@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.770.0] — 2026-12-29 AEDT — The helper's card and the mill's verse float in the world
+
+- **The owner's rule:** no full screen menu in the world. Both now use the shared small windows (float.js).
+- **Helper:** its card and the choice of ten open beside the helper. It comes near, you two turn to each other, and both faces stay in the picture. With nobody there yet, the choice opens where the helper will come.
+- **A friend's helper** says in a bubble whose it is.
+- **The old mill:** the verse floats beside the gate, with the two of you at the crank behind it.
+- **Small phones:** at 320 wide all buttons fit without scrolling.
+- **Checked:** 390 and 320 wide upright, 740 by 360 on its side, 1000 and 1100 wide, English and Korean, a friend's helper with two accounts, tests/float.mjs. No change in Firebase.
+
 ## 🎨 [2.769.0] — 2026-12-29 AEDT — The book quokka talks in a bubble, with the village in view
 
 - **Asked by:** the owner, Dec 28: "Important thing now is to not break immersion by pulling up a full screen menu every time interacting with the world. But also optimisation so that slow devices don't miss out on the experience."
