@@ -316,8 +316,8 @@ function start(step){
   var due = P.due(P.store(), today()).filter(function(k){ return wh.text[k]; }), back = '<button type="button" class="change-step" id="whBackStep">' + esc(RRG.t("common.back")) + "</button>";
   document.body.setAttribute("data-step", step);
   if (step === "mode"){
-    draw("start", '<div class="panel" id="modePanel"><h2 class="px-h">' + esc(RRG.t("sd.modeH")) + '</h2><div class="mode-choices"><button type="button" class="mode-choice" id="modeSoloBtn">' + MC[0] + "<span>" + esc(RRG.t("sd.modeSolo")) + "</span></button>" +
-      (window.TPStudy ? '<button type="button" class="mode-choice" id="modeMultiBtn">' + MC[1] + "<span>" + esc(RRG.t("sd.modeMulti")) + "</span></button>" : "") + "</div>" +
+    draw("start", '<div class="panel" id="modePanel"><h2 class="px-h">' + esc(RRG.t("sd.modeH")) + '</h2><p class="how-many">' + TPSeat.manyHTML("where") + '</p><div class="mode-choices"><button type="button" class="mode-choice" id="modeSoloBtn">' + MC[0] + "<span>" + esc(RRG.t("sd.modeSolo")) + "</span></button>" +
+      (window.TPStudy ? '<button type="button" class="mode-choice" id="modeMultiBtn">' + MC[1] + "<span>" + esc(RRG.t("sd.modeMulti")) + '</span></button>' : "") + "</div>" +
       (due.length ? '<div class="wh-due"><span>' + esc(T("due", { n: due.length })) + '</span><button type="button" class="primary" id="whDue">' + esc(T("dueGo", { n: due.length })) + "</button></div>" : "") +
       '<button type="button" class="hb-open" data-handbook="where"><span class="tp-ic tp-ic-help" aria-hidden="true"></span><span>' + esc(RRG.t("hb.how")) + "</span></button></div>" + mapHTML() + aimsHTML());
     $("modeSoloBtn").onclick = function(){ sfx("tap"); start("solo"); };
@@ -326,7 +326,7 @@ function start(step){
     return wireMap();
   }
   if (step === "multi"){
-    draw("start", '<div class="panel" id="setupPanel" data-glide="body">' + back + '<form class="join-first" id="whJoin" novalidate><label for="whCode" class="setup-ask">' + esc(RRG.t("sd.joinH")) + '</label><div class="join-row"><input type="text" id="whCode" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">' + esc(RRG.t("sd.joinWithCode")) + '</button></div><p class="note" id="whStatus" role="alert">' + esc(wh.told || "") + '</p></form><p class="setup-ask">' + esc(T("orMake")) + "</p>" +
+    draw("start", '<div class="panel" id="setupPanel" data-glide="body">' + back + '<h2 class="px-h">' + esc(RRG.t("sd.modeMulti")) + '</h2><p class="how-many">' + TPSeat.manyHTML("where") + '</p><form class="join-first" id="whJoin" novalidate><label for="whCode" class="setup-ask">' + esc(RRG.t("sd.joinH")) + '</label><div class="join-row"><input type="text" id="whCode" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">' + esc(RRG.t("sd.joinWithCode")) + '</button></div><p class="note" id="whStatus" role="alert">' + esc(wh.told || "") + '</p></form><p class="setup-ask">' + esc(T("orMake")) + "</p>" +
       setHTML() + '<div class="btn-row setup-go"><button type="button" class="primary" id="whMake">' + esc(T("make")) + "</button></div></div>");
     $("whJoin").onsubmit = function(ev){ ev.preventDefault(); TPStudy.join($("whCode").value); };
     $("whMake").onclick = function(){ TPStudy.create(); };

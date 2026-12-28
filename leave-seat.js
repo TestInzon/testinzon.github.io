@@ -30,7 +30,9 @@
      TPSeat.shows()                 may "Return to Session" show?
      TPSeat.sit(ref)                this page takes the seat (one page a seat, below)
      TPSeat.passed(room)            another page has taken it: true, and this one lets go
-     TPSeat.who()                   whose copies are these: a uid, or "" */
+     TPSeat.who()                   whose copies are these: a uid, or ""
+     TPSeat.ROOMS                   HOW MANY CAN PLAY, for every activity: the one place these numbers stand
+     TPSeat.manyHTML(which)         the coloured line that says so ("Up to … players") */
 (function(){
   "use strict";
   var KEY = "rrgActiveSession", NOTE = "tpSeatLeft", OF = "tp_of|", ID = /^[A-Za-z0-9]{28}$/;
@@ -436,7 +438,28 @@
     return told(up, room, [["sd.nowHost", { name: name }, name + " is now the host"]]);
   }
 
+  // ── How many can play ──
+  // The owner, 28 Dec 2026: "'up to 10 players' can be a different colour to stand out in the activity descriptions". THE ONE
+  // PLACE for these numbers: the rooms themselves, Home's cards, the window behind a cover, each game's first page, "room is
+  // full" and the handbook all read them here. Change one, then run node tools/handbook.js and read what it asks for.
+  // Never type such a number into a sentence: tests/check-v2-how-many.js fails for it. { fewest a round needs, most a room holds }
+  var ROOMS = {
+    showdown: { fewest: 1, most: 10 },   // Fast & Victorious
+    stamp:    { fewest: 1, most: 10 },   // Stamp the Word
+    impostor: { fewest: 3, most: 10 },
+    where:    { fewest: 1, most: 10 },   // "What's that verse again?"
+    origin:   { fewest: 1, most: 10 }    // studying together
+  };
+  function many(which){
+    var r = ROOMS[which], ko = document.documentElement.getAttribute("lang") === "ko", who = which === "origin" ? " people" : " players"; if (!r) return "";
+    return r.fewest > 1 ? (ko ? r.fewest + "명부터 " + r.most + "명까지" : r.fewest + " to " + r.most + who) : (ko ? "최대 " + r.most + "명" : "Up to " + r.most + who);
+  }
+  function manyHTML(which){ var w = many(which); return w && '<span class="tp-ic tp-ic-users" aria-hidden="true"></span><span>' + w + "</span>"; }
+  // every <… class="how-many" data-players="stamp"> in the page, or in this part of it
+  function manyIn(at){ [].forEach.call((at || document).querySelectorAll("[data-players]"), function(e){ var h = manyHTML(e.getAttribute("data-players")); if (e._many !== h) e.innerHTML = e._many = h; }); }
+
   window.TPSeat = {
+    ROOMS: ROOMS, many: many, manyHTML: manyHTML, manyIn: manyIn,
     watch: function(a, database, at){
       auth = a; db = database; slot = at === undefined ? null : at;
       setInterval(ended, 60000, false);

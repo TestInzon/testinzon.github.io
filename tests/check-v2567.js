@@ -29,7 +29,9 @@ const NEVER_ONE = {
   "org.noteExam": "an exam level always hides EXAM_PER_LEVEL = 100 words",
   "imp.lobbyNeed": "the minimum, IMP_MIN_PLAYERS = 3",
   "sd.roomPassage": "a seats ratio (\"1 / 10 players\")",
-  "sd.roomFullNote": "the room limit, 10 players",
+  "sd.roomFullNote": "the room limit, TPSeat.ROOMS, always above 1 (check-v2-how-many)",
+  "sd.roomFull": "the room limit",
+  "imp.roomFull": "the room limit",
   "sd.roundPoints": "\"Round 1 points\" is the round's name, not a count",
   "imp.startNeed": "the minimum, IMP_MIN_PLAYERS = 3",
   "imp.impsForNow": "two impostors need IMP_TWO_MIN = 7 players",
@@ -50,7 +52,7 @@ const NEVER_ONE = {
   "bd.oneD": "a 3D background takes TPBackdrop.NEED = 5"
 };
 check("MAX_ACCOUNTS is still above 1", /const MAX_ACCOUNTS = ([2-9]|\d\d)/.test(read("app-common.js")));
-check("Impostor's minimum is still above 1", /const IMP_MIN_PLAYERS = ([2-9]|\d\d)/.test(read("impostor.html")));
+check("Impostor's minimum is still above 1", /impostor: \{ fewest: ([2-9]|\d\d)/.test(read("leave-seat.js")));
 // A count followed by a plural noun (or "need") is a singular/plural spot.
 const PLURAL = /\{(\w+)\}\s+(?:session\s+)?([a-z]+s|need)\b/g;
 const SKIP_WORDS = { is: 1, was: 1, has: 1, as: 1, this: 1, becomes: 1 };

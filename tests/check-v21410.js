@@ -21,7 +21,7 @@ const lob = imp.slice(imp.indexOf('id="lobbyPanel"'), imp.indexOf('id="impRoundP
 check("the round has a panel of its own", /id="impRoundArea"/.test(rnd) && !/id="impRoundArea"/.test(lob) && /P\.impRoundPanel = "main"/.test(imp));
 check("everyone sees what will be played", /id="impCategoryVal"/.test(lob) && /id="impBotsImpToggle"/.test(lob) && /\$\("impBotsImpToggle"\)\.disabled = !manage/.test(imp));
 check("leaving asks first, in the lobby and in a round", /\$\("mpLeaveBtn"\)\.addEventListener\("click", function\(\)\{[^}]*pgLeaveConfirm/.test(imp) && /impRoundLeaveAsk/.test(rnd) && (imp.match(/addEventListener\("click", impLeaveRoom\)/g) || []).length === 2);
-check("the first line says how many a round needs", /"imp\.lobbyNeed":\s*\{ en: "[^"]*3 players[^"]*", ko: "[^"]*3명[^"]*"/.test(app) && /const IMP_MIN_PLAYERS = 3;/.test(imp));
+check("the first line says how many a round needs", /"imp\.lobbyNeed":\s*\{ en: "[^"]*\{min\} players[^"]*", ko: "[^"]*\{min\}명[^"]*"/.test(app) && /"imp\.lobbyNeed", \{[^}]*min: IMP_MIN_PLAYERS \}/.test(imp));
 check("the seats and badges are lobby.js's", /TPLobby\.openSeatsHTML/.test(imp) && /TPLobby\.badgeHTML\(p\)/.test(imp) && /TPLobby\.setCount/.test(imp));
 check("the chat button steps aside for the leave question", /body:has\(#pgLeaveConfirm:not\(\[hidden\]\)\) \.sd-chat-pill\{ display:none; \}/.test(lcss));
 ["imp.lv.category", "imp.lobbyNeed", "imp.lobbyReadyHost", "imp.lobbyReady"].forEach(k => check("both languages: " + k, new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "[^"]+", ko: "[^"]*[가-힣][^"]*"').test(app)));

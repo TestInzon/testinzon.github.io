@@ -124,7 +124,7 @@ var PARTS = [
         ["dice", ["Randomise", "무작위"], ["Covers other words.", "다른 단어를 가려요."]],
         ["chart", ["Word Count", "단어 수"], ["Shows how many words are under each cover.", "가려진 곳마다 단어가 몇 개인지 보여 줘요."]] ] },
       { h: ["Study together", "함께 공부하기"], rows: [
-        ["users", ["Up to {room.max} friends in one room", "한 방에 {room.max}명까지"], ["Start a room beside the word Home and share its link. Everyone keeps their own page: own version, own level, own covered words.", "‘홈’ 옆의 버튼으로 방을 만들고 링크를 보내세요. 번역본, 레벨, 가려진 단어는 각자 자기 것 그대로예요."]],
+        ["users", ["Up to {room.origin} friends in one room", "한 방에 {room.origin}명까지"], ["Start a room beside the word Home and share its link. Everyone keeps their own page: own version, own level, own covered words.", "‘홈’ 옆의 버튼으로 방을 만들고 링크를 보내세요. 번역본, 레벨, 가려진 단어는 각자 자기 것 그대로예요."]],
         ["eye", ["See where your friends are", "친구가 어디를 보는지"], ["Their cursors stand on the same words on your page. Press a name to go where that friend is.", "친구의 커서가 내 화면의 같은 단어 위에 보여요. 이름을 누르면 그 친구가 있는 곳으로 가요."]],
         ["lock", ["Friends' cursors", "친구들의 커서"], ["Turn them off at any time. Then nobody sees yours either.", "언제든지 끌 수 있어요. 그러면 내 커서도 아무에게도 안 보여요."]],
         ["heart", ["Your progress stays yours", "내 기록은 그대로"], ["Nothing a friend taps changes what you have learned.", "친구가 무엇을 눌러도 내가 익힌 기록은 바뀌지 않아요."]] ] }
@@ -141,7 +141,7 @@ var PARTS = [
         ["dot d-medium", ["Medium", "보통"], ["You find both.", "장과 절을 모두 찾아요."]],
         ["dot d-hard", ["Hard", "어려움"], ["You see only a few words of the verse.", "구절에서 몇 단어만 보여 줘요."]] ] },
       { h: ["With friends", "친구와 함께"], rows: [
-        ["users", ["Up to {room.max} of you", "{room.max}명까지"], ["Choose Multiplayer and make a room, or join with a friend's code. Everybody gets the same verse.", "‘멀티플레이’를 골라 방을 만들거나 친구의 코드로 들어가세요. 모두 같은 말씀을 봐요."]],
+        ["users", ["Up to {room.where} of you", "{room.where}명까지"], ["Choose Multiplayer and make a room, or join with a friend's code. Everybody gets the same verse.", "‘멀티플레이’를 골라 방을 만들거나 친구의 코드로 들어가세요. 모두 같은 말씀을 봐요."]],
         ["eye", ["One pick each", "한 번씩 골라요"], ["As soon as you pick, the book opens at the right place. A tick on a face means that friend found it. Whoever is still looking doesn't see where.", "고르면 바로 책이 그 자리에서 펼쳐져요. 얼굴에 체크가 붙으면 그 친구가 찾은 거예요. 아직 찾는 사람에게는 자리가 보이지 않아요."]],
         ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. At the end everybody sees their own list, and nobody is ranked.", "한 명이 찾으면 모두 찾은 거예요. 끝나면 각자 자기 목록을 보고, 순위는 없어요."]],
         ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses and how hard it is, start the round, and can go on if somebody is slow.", "본문과 난이도를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
@@ -154,7 +154,7 @@ var PARTS = [
         ["star", ["Places you know", "내가 아는 자리"], ["Each verse you find at the first tap fills its chapter a little.", "한 번에 찾은 구절마다 그 장이 조금씩 채워져요."]] ] }
     ] },
   { id: "together", icon: "users", name: ["Playing together", "함께하기"],
-    lead: ["Up to {room.max} players in a room. We are one, whoever wins.", "한 방에 {room.max}명까지 할 수 있어요. 누가 이겨도 우리는 하나예요."],
+    lead: ["Friends in one room, each on their own device. We are one, whoever wins.", "각자 자기 기기로 한 방에 모여요. 누가 이겨도 우리는 하나예요."],
     blocks: [
       { show: "cast" },
       { h: ["Getting everyone in", "모두 모이기"], steps: [
@@ -162,6 +162,7 @@ var PARTS = [
         [["Invite", "초대하세요"], ["Send the invite, or tell friends the six letters and numbers of the room code.", "초대를 보내거나 여섯 자리 방 코드를 알려 주세요."]],
         [["Start", "시작하세요"], ["The host or a co-host starts when everyone is in.", "모두 들어오면 호스트나 공동 호스트가 시작해요."]] ] },
       { h: ["In the room", "방에서"], rows: [
+        ["users", ["How many can play", "몇 명까지"], ["Up to {room.showdown} in Fast & Victorious, up to {room.stamp} in Stamp the Word, and {imp.min} to {room.impostor} in Impostor.", "빠른 승리는 {room.showdown}명까지, 말씀 도장은 {room.stamp}명까지, 임포스터는 {imp.min}명부터 {room.impostor}명까지예요."]],
         ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They start rounds and choose the settings. In the Host menu, the host shares the role or hands it over. If the host leaves, a co-host takes over, or else whoever has been there longest.", "라운드를 시작하고 설정을 정해요. 호스트는 호스트 메뉴에서 역할을 함께 맡기거나 넘겨줘요. 호스트가 나가면 공동 호스트가, 없으면 가장 오래 있던 사람이 이어받아요."]],
         ["signout", ["Leaving and closing", "나가기와 닫기"], ["Leave takes only you out, and the game goes on. The host or a co-host can also close the whole game: everyone leaves, and what you've earned stays.", "나가기를 누르면 나만 나가고 게임은 계속돼요. 호스트나 공동 호스트는 게임 전체를 닫을 수도 있어요. 모두 나가지만 얻은 것은 그대로 남아요."]],
         ["dots", ["From another page", "다른 페이지에서"], ["The three dots on “Return to Session” let you leave, hand over or close without going back in.", "‘세션으로 돌아가기’의 점 세 개를 누르면 방에 다시 들어가지 않고 나가거나, 호스트를 넘기거나, 닫을 수 있어요."]],
@@ -221,7 +222,7 @@ var PARTS = [
         ["trophy", ["Achievements", "업적"], ["You earn each one once, and it stays on your profile. Hold a finger or rest the mouse on one to see how to get it.", "하나씩 한 번만 받고, 프로필에 계속 남아요. 길게 누르거나 마우스를 올리면 받는 방법이 나와요."]],
         ["medal", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious everybody gets a badge for that round, not only the winner. In a team it's the same one for all.", "말씀 도장과 빠른 승리에서는 이긴 사람만이 아니라 모두가 그 라운드의 배지를 받아요. 팀은 모두 같은 배지예요."]],
         ["star", ["A 3D background", "3D 배경"], ["Earn {bd.need} of a game's own achievements to open its 3D background. Choose it in Settings.", "게임마다 그 게임의 업적 {bd.need}개를 얻으면 3D 배경이 열려요. 설정에서 고르세요."]],
-        ["heart", ["We are one!", "우리는 하나!"], ["The rarest one: finish any game with {room.max} people and no bots.", "가장 귀한 배지예요. 어떤 게임이든 봇 없이 {room.max}명이 함께 끝까지 하세요."]] ] }
+        ["heart", ["We are one!", "우리는 하나!"], ["The rarest one: finish any game with {all.people} people and no bots.", "가장 귀한 배지예요. 어떤 게임이든 봇 없이 {all.people}명이 함께 끝까지 하세요."]] ] }
     ] }
 ];
 

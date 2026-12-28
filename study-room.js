@@ -32,13 +32,15 @@
    Checked by tests/check-v2-study-room.js and tests/study.mjs. */
 (function(root){
 "use strict";
-var MAX = 10, CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", GRACE_MS = 60000, LOOK_MS = 15000, AT_MS = 4000, SAY_MS = 5000;
+var CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", GRACE_MS = 60000, LOOK_MS = 15000, AT_MS = 4000, SAY_MS = 5000;
+function which(){ return page.game === "origin" ? "origin" : "where"; }
+function most(){ return TPSeat.ROOMS[which()].most; }   // how many a room holds: the table in leave-seat.js
 var KEYS = ["hostId", "status", "round", "game", "createdAt", "closing", "closeReason", "quiet", "players", "put", "play"];
 var HUB = typeof RRG !== "undefined";   // Origin loads no app-common.js and hands over what is needed (window.TPOrigin)
 var W = {
   "st.title": ["Study together", "함께 공부하기"],
-  "st.lead": ["Up to {n} of you study together and see where everyone is.", "{n}명까지 함께 공부하면서 서로 어디를 보는지 알 수 있어요."],
-  "st.leadPlain": ["Up to {n} of you study together, each on your own device.", "{n}명까지 각자 자기 기기에서 함께 공부해요."],
+  "st.lead": ["Study together and see where everyone is.", "함께 공부하면서 서로 어디를 보는지 알 수 있어요."],
+  "st.leadPlain": ["Study together, each on your own device.", "각자 자기 기기에서 함께 공부해요."],
   "st.start": ["Start a room", "방 만들기"],
   "st.code": ["Or join a friend with their code", "친구에게 받은 코드로 참가하기"],
   "st.join": ["Join", "참가하기"],
@@ -297,7 +299,7 @@ async function join(code, byLink){
     var res = await ref.child("players/" + id).transaction(function(cur){ return cur || me; });
     if (!res || !res.committed) throw 0;
     room = (await ref.once("value")).val();
-    no = shut(room, code, id) || (over(room.players, id) ? t("st.full", { n: MAX }) : "");
+    no = shut(room, code, id) || (over(room.players, id) ? t("st.full", { n: most() }) : "");
     if (no !== ""){ try { await ref.child("players/" + id).remove(); } catch(e){} stop(no); return TPRooms.stranded(); }
     if (had) ref.child("players/" + id).update({ online: true, offlineSince: null, nc: hidden ? true : null, at: me.at }).catch(function(){});
     attach(ref, code, id, room.hostId === id, !!had);
@@ -308,11 +310,11 @@ async function join(code, byLink){
 function shut(room, code, id){
   if (TPSeat.over(room)) return TPHost.late(room, code) ? null : t("imp.roomClosed");
   if ((room.put || {})[id]) return t("st.wasOut");
-  return Object.keys(room.players || {}).length >= MAX && !room.players[id] ? t("st.full", { n: MAX }) : "";
+  return Object.keys(room.players || {}).length >= most() && !room.players[id] ? t("st.full", { n: most() }) : "";
 }
 function over(pl, id){   // more people than seats: the latest to sit down gives way
-  var ids = Object.keys(pl || {}); if (ids.length <= MAX) return false;
-  return ids.sort(function(a, b){ return (pl[a].joinedAt || 0) - (pl[b].joinedAt || 0) || (a < b ? -1 : 1); }).indexOf(id) >= MAX;
+  var ids = Object.keys(pl || {}); if (ids.length <= most()) return false;
+  return ids.sort(function(a, b){ return (pl[a].joinedAt || 0) - (pl[b].joinedAt || 0) || (a < b ? -1 : 1); }).indexOf(id) >= most();
 }
 function linkDone(){
   try { var u = new URL(location.href); if (!u.searchParams.has("code")) return; u.searchParams.delete("code"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch(e){}
@@ -543,7 +545,7 @@ function html(){
     h.foot = btn("named", t("st.next"), "primary"); return h;
   }
   if (!S.on || !S.room){
-    h.body = '<p class="hm-ask">' + esc(t(pointers() ? "st.lead" : "st.leadPlain", { n: MAX })) + "</p>" + said() + btn("make", t("st.start"), "primary st-main", "plus") +
+    h.body = '<p class="hm-ask">' + esc(t(pointers() ? "st.lead" : "st.leadPlain")) + '</p><p class="how-many">' + TPSeat.manyHTML(which()) + "</p>" + said() + btn("make", t("st.start"), "primary st-main", "plus") +
       '<form class="st-form" novalidate><label for="stCode">' + esc(t("st.code")) + '</label><div class="st-line"><input id="stCode" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" value="' + esc(draft.code) + '"><button type="submit" data-st="join"><span>' + esc(t("st.join")) + "</span></button></div></form>" + sw();
     return h;
   }

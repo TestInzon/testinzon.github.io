@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.649.0] — 2026-12-28 AEDT — "Up to 10 players" stands out, and stands in one place
+
+- How many can play has a line of its own now, in warm orange with a small people sign (pale gold on the games' coloured panels): under every description on Home, in the window behind a cover, on each game's first page and in "Study together". Impostor says "3 to 10 players"
+- The descriptions are shorter for it, in English and Korean
+- The numbers stand once for the whole site: TPSeat.ROOMS in leave-seat.js. The rooms, the lines, "room is full" and the handbook all read them there, so a card follows by itself when a room grows
+- The handbook names each game's own number under "In the room"
 ## 🎨 [2.648.0] — 2026-12-28 AEDT — 13 Pages stands on the screen once
 
 - **The owner:** "also not too big of a fan that on desktop the top left pill and hero logo in middle are almost duplicate things"

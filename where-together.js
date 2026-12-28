@@ -24,7 +24,7 @@
 (function(root){
 "use strict";
 if (!root.TPStudy || !root.TPWhere || !document.getElementById("stageMain")) return;
-var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = 10, WIDE = 1100;
+var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = TPSeat.ROOMS.where.most, WIDE = 1100;
 var S = {
   title:    { en: "Study lobby", ko: "공부 로비" },
   sets:     { en: "Settings", ko: "설정" },

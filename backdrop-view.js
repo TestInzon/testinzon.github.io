@@ -37,9 +37,9 @@
   var TWO = '<svg class="mc-ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><circle cx="16.5" cy="7" r="2.7"/><path d="M15.2 13.3c.4-.1.9-.1 1.3-.1 3 0 5.5 2.2 5.5 5.3"/></svg>';
   function first(of){
     if (of !== "impostor")
-      return '<div class="panel" id="modePanel"><h2 class="px-h">' + esc(t("sd.modeH")) + '</h2><div class="mode-choices">' +
+      return '<div class="panel" id="modePanel"><h2 class="px-h">' + esc(t("sd.modeH")) + '</h2><p class="how-many">' + TPSeat.manyHTML(of) + '</p><div class="mode-choices">' +
         '<button type="button" class="mode-choice">' + ONE + "<span>" + esc(t("sd.modeSolo")) + '</span></button><button type="button" class="mode-choice">' + TWO + "<span>" + esc(t("sd.modeMulti")) + "</span></button></div></div>";
-    return '<div class="panel" id="impSetupPanel"><h2 class="px-h">' + esc(t("imp.setupH")) + '</h2><div class="join-first"><span class="setup-ask">' + esc(t("sd.joinH")) + '</span><div class="join-row"><input type="text" placeholder="ABC234"><button type="button">' + esc(t("sd.joinWithCode")) + "</button></div></div>" +
+    return '<div class="panel" id="impSetupPanel"><h2 class="px-h">' + esc(t("imp.setupH")) + '</h2><p class="how-many">' + TPSeat.manyHTML(of) + '</p><div class="join-first"><span class="setup-ask">' + esc(t("sd.joinH")) + '</span><div class="join-row"><input type="text" placeholder="ABC234"><button type="button">' + esc(t("sd.joinWithCode")) + "</button></div></div>" +
       '<p class="setup-ask">' + esc(t("sd.orMake")) + '</p><div class="btn-row"><button type="button" class="primary">' + esc(t("imp.createRoom")) + "</button></div>" +
       '<ol class="imp-how">' + ["imp.how1", "imp.how2", "imp.how3", "imp.how4"].map(function(k){ return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ol></div>";
   }

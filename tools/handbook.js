@@ -43,17 +43,17 @@ function numbers(){
   const steps = fv("SESSION_LADDER"); if (steps.length !== 5) throw new Error("Fast & Victorious pays other places now: its handbook part speaks of five");
   steps.forEach((n, i) => { N["fv.p" + (i + 1)] = n; });
   Object.assign(N, { "fv.rest": fv("SESSION_FINISH_POINTS"), "fv.perfect": fv("SESSION_BONUS_PERFECT"), "fv.under": fv("SESSION_BONUS_UNDER_TARGET"), "fv.wpm": fv("TARGET_TIME_WPM").typing, "fv.grace": fv("MP_GRACE_MIN_MS") / 1000,
-    "fv.rounds": fv("SD_ROUNDS_START"), "fv.tracks": fs.readdirSync(path.join(root, "race-tracks")).filter(f => f.endsWith(".js")).length, "room.max": fv("MP_MAX_PLAYERS") });
+    "fv.rounds": fv("SD_ROUNDS_START"), "fv.tracks": fs.readdirSync(path.join(root, "race-tracks")).filter(f => f.endsWith(".js")).length });
   const deb = imp("IMP_DEBATE_MS");
-  Object.assign(N, { "imp.min": imp("IMP_MIN_PLAYERS"), "imp.words": imp("IMP_MAX_CLUE_WORDS"), "imp.clue": imp("IMP_CLUE_MS") / 1000, "imp.debate": deb / 1000, "imp.vote": imp("IMP_VOTE_MS", { IMP_DEBATE_MS: deb }) / 1000,
+  Object.assign(N, { "imp.words": imp("IMP_MAX_CLUE_WORDS"), "imp.clue": imp("IMP_CLUE_MS") / 1000, "imp.debate": deb / 1000, "imp.vote": imp("IMP_VOTE_MS", { IMP_DEBATE_MS: deb }) / 1000,
     "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.days1": rounds("IMP_DAYS_ONE"), "imp.stand": rounds("IMP_STAND_MS") / 1000, "imp.guard": rounds("IMP_GUARD_MIN"), "imp.watch": rounds("IMP_WATCH_MIN"),
     "imp.guess": imp("IMP_STEAL_MS") / 1000, "imp.guessAll": imp("IMP_STEAL_ALL_MS") / 1000 });
   N["rv.sit"] = value("review.js", "RV_PORTION");
   value("review.js", "RV_GAPS").forEach((n, i) => { N["rv.g" + (i + 1)] = n; });
   const wh = require("../where-places.js"); N["wh.round"] = wh.ROUND; wh.GAPS.forEach((n, i) => { N["wh.g" + (i + 1)] = n; });
-  const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];
-  if (new Set(all).size !== 1) throw new Error("The games hold different numbers of players now (" + all + "): the handbook says one for all");
-  N["room.bots"] = N["room.max"] - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
+  const rooms = value("leave-seat.js", "ROOMS"); Object.keys(rooms).forEach(k => { N["room." + k] = rooms[k].most; }); N["imp.min"] = rooms.impostor.fewest;   // how many can play: one table for the whole site
+  const ten = /real\.length !== (\d+)/.exec(file("app-common.js")); if (!ten) throw new Error("RRG.allTogether has another rule now: read the handbook's word on We are one!"); N["all.people"] = +ten[1];
+  N["room.bots"] = value("alone.js", "MAX") - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
   N["imp.ownMin"] = value("own-lists.js", "MIN"); N["imp.ownMax"] = value("own-lists.js", "MAX"); N["imp.ownPeople"] = value("own-lists.js", "COUNTS");
   N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length;
   Object.keys(N).forEach(k => { if (typeof N[k] !== "number" || !isFinite(N[k])) throw new Error(k + " is no number: " + N[k]); });

@@ -3964,9 +3964,9 @@ const RRG_STRINGS = {
   "home.tileWhereSub": { en: "See a verse and find its place: first the chapter, then the verse number.", ko: "말씀을 보고 어디에 있는지 찾아요. 먼저 몇 장인지, 그다음 몇 절인지요." },
   "home.whereGo":      { en: "Start looking", ko: "찾아보기" },
   "home.tileOriginSub": { en: "The main part of 13 Pages: read Revelation and hide the words as you learn them.", ko: "13 Pages의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
-  "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends, up to 10 players.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 최대 10명까지 함께도." },
+  "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
-  "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends, 3 to 10 players.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께, 3명부터 10명까지." },
+  "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께해요." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
   "home.guestNote":    { en: "You're playing as a guest — this profile lives on this device only.", ko: "게스트로 플레이 중이에요 — 이 프로필은 이 기기에만 저장돼요." },
@@ -4014,7 +4014,7 @@ const RRG_STRINGS = {
   "home.pickImpostor": { en: "Impostor", ko: "임포스터" },
   /* v2.28.0: the chooser offers Stamp the Word beside Fast & Victorious. */
   "home.pickStamp":    { en: "Stamp the Word", ko: "말씀 도장" },
-  "home.tileStampSub": { en: "Verses with words missing — stamp them in against the clock, solo or with friends, up to 10 players.", ko: "단어가 빠진 구절 — 시계와 겨루며 단어를 찍어 넣으세요. 혼자서도, 친구들과 최대 10명까지 함께도." },
+  "home.tileStampSub": { en: "Verses with words missing — stamp them in against the clock, solo or with friends.", ko: "단어가 빠진 구절 — 시계와 겨루며 단어를 찍어 넣으세요. 혼자서도, 친구들과 함께도." },
   "home.requestsCount": { en: "Friend requests · {n}", ko: "친구 요청 · {n}" },
   "home.sentCount":    { en: "Sent · {n}", ko: "보낸 요청 · {n}" },
   "home.onlineCount":  { en: "Online · {n}", ko: "온라인 · {n}" },
@@ -4295,7 +4295,7 @@ const RRG_STRINGS = {
   "vp.nWords":        { en: "{n} words", ko: "{n}단어", one: "{n} word" },
   "vp.chapterAria":   { en: "Chapter {n}", ko: "{n}장" },
   "vp.verseAria":     { en: "Chapter {c}, verse {v}", ko: "{c}장 {v}절" },
-  "sd.mpH":            { en: "Multiplayer · 2–10 players", ko: "멀티플레이 · 2–10명" },
+  "sd.mpH":            { en: "Multiplayer", ko: "멀티플레이" },
   "sd.displayName":    { en: "Your display name", ko: "표시 이름" },
   "sd.namePh":         { en: "e.g. Grace", ko: "예: 은혜" },
   "sd.createMatch":    { en: "Create a match", ko: "경기 만들기" },
@@ -4474,7 +4474,7 @@ const RRG_STRINGS = {
   "sd.enterCode":      { en: "Please enter the six-character room code exactly as the host gave it to you.", ko: "호스트가 알려 준 여섯 자리 방 코드를 정확히 입력해 주세요." },
   "sd.codeNotFound":   { en: "That room code was not found. Check the code and try again.", ko: "그 방 코드를 찾을 수 없어요. 코드를 확인하고 다시 시도해 주세요." },
   "sd.codeOtherGame":  { en: "That code is for a different game.", ko: "다른 게임의 방 코드예요." },
-  "sd.roomFull10":     { en: "That room is full — it already has 10 players. Ask the host to create a new match.", ko: "그 방은 가득 찼어요 — 이미 10명이에요. 호스트에게 새 경기를 만들어 달라고 하세요." },
+  "sd.roomFull":       { en: "That room is full — it already has {max} players. Ask the host to create a new match.", ko: "그 방은 가득 찼어요 — 이미 {max}명이에요. 호스트에게 새 경기를 만들어 달라고 하세요." },
   "sd.joinFailed":     { en: "That room could not be joined just then. Please check the code and your connection, then try again.", ko: "방금 그 방에 들어가지 못했어요. 코드와 연결을 확인하고 다시 시도해 주세요." },
   "sd.noPlayers":      { en: "The match can't start without any players in the room.", ko: "방에 아무도 없으면 경기를 시작할 수 없어요." },
   "sd.startFailed":    { en: "The match could not be started. Please check your connection and try again.", ko: "경기를 시작하지 못했어요. 연결을 확인하고 다시 시도해 주세요." },
@@ -4816,7 +4816,7 @@ const RRG_STRINGS = {
   "st.tagline":        { en: "The verse is on the page — with some words missing. Stamp in the missing words, race the clock, and pile up the points.", ko: "구절은 페이지에 있지만 단어가 빠져 있어요. 빠진 단어를 찍어 넣고, 시계와 겨루며, 점수를 쌓으세요." },
   "st.roundInProgress": { en: "Round in progress", ko: "라운드 진행 중" },
   "st.roundLabel":     { en: "{label} — stamp the missing words", ko: "{label} — 빠진 단어를 찍어요" },   // v2.56.6: Stamp said "reciting from memory"
-  "st.mpH":            { en: "Multiplayer · 1–10 players", ko: "멀티플레이 · 1–10명" },
+  "st.mpH":            { en: "Multiplayer", ko: "멀티플레이" },
   /* v2.61.1: round-length buttons (were "60s" in Korean too). */
   "st.lenAuto":      { en: "Auto", ko: "자동" },
   "st.len60":        { en: "60s", ko: "60초" },
@@ -4958,7 +4958,7 @@ const RRG_STRINGS = {
   "st.recapWhole":     { en: "You earned {pts}", ko: "{pts}을 얻었어요" },
   /* ── impostor page (impostor.html) ── */
   "imp.tagline":       { en: "Everyone knows the word but the impostor(s). Find who's pretending.", ko: "임포스터(들)만 단어를 몰라요. 가짜를 찾아내세요." },
-  "imp.setupH":        { en: "Play Impostor · 3–10 players", ko: "임포스터 플레이 · 3–10명" },
+  "imp.setupH":        { en: "Play Impostor", ko: "임포스터 플레이" },
   "imp.createRoom":    { en: "Create a match", ko: "경기 만들기" },
   "imp.how1": { en: "Everyone gets the secret word except the impostor(s). From 7 players there are two.", ko: "임포스터(들)만 빼고 모두 비밀 단어를 받아요. 7명부터는 임포스터가 두\u00a0명이에요." },
   "imp.how2": { en: "Everyone writes a clue at once. Read them one by one, then debate.", ko: "모두 동시에 단서를 써요. 하나씩 읽어 본 뒤 토론하세요." },
@@ -5297,7 +5297,7 @@ const RRG_STRINGS = {
   "imp.noRoom":        { en: "No room with that code — check it and try again.", ko: "그 코드의 방이 없어요 — 확인하고 다시 시도하세요." },
   "imp.wrongGame":     { en: "That code belongs to a different game room — this is the Impostor page.", ko: "그 코드는 다른 게임 방의 것이에요 — 여기는 임포스터 페이지예요." },
   "imp.roomClosed":    { en: "That room has closed.", ko: "그 방은 닫혔어요." },
-  "imp.roomFull":      { en: "That room is full (10 players).", ko: "그 방은 가득 찼어요 (10명)." },
+  "imp.roomFull":      { en: "That room is full ({max} players).", ko: "그 방은 가득 찼어요 ({max}명)." },
   "imp.joinFailed":    { en: "Couldn't join that room — try again.", ko: "그 방에 들어가지 못했어요 — 다시 시도하세요." },
   "imp.lookupFailed":  { en: "Couldn't look that room up — try again.", ko: "그 방을 찾지 못했어요 — 다시 시도하세요." },
   "imp.lobbyExpired":  { en: "That lobby has closed.", ko: "그 로비는 닫혔어요." },
@@ -5308,7 +5308,7 @@ const RRG_STRINGS = {
   "imp.eventLeft":     { en: "{name} left the room", ko: "{name}님이 방을 나갔어요" },
   "imp.eventRemoved":  { en: "{name} was removed from the room.", ko: "{name}님이 방에서 내보내졌어요." },
   "imp.lv.category":   { en: "Category", ko: "카테고리" },
-  "imp.lobbyNeed":     { en: "Share the code {code}. A round needs at least 3 players.", ko: "코드 {code}를 친구에게 알려 주세요. 3명부터 할 수 있어요." },
+  "imp.lobbyNeed":     { en: "Share the code {code}. A round needs at least {min} players.", ko: "코드 {code}를 친구에게 알려 주세요. {min}명부터 할 수 있어요." },
   "imp.lobbyReadyHost":{ en: "Everyone here? Pick a category, then press Start round.", ko: "다 모였나요? 카테고리를 고르고 라운드 시작을 누르세요." },
   "imp.lobbyReady":    { en: "Ready to play. The host can start when everyone's here.", ko: "준비됐어요. 모두 모이면 호스트가 시작해요." },
   "imp.startNeed":     { en: "You need at least {min} players to start a round — {seated} seated. Add a bot or wait for friends.", ko: "라운드를 시작하려면 최소 {min}명이 필요해요 — 지금 {seated}명 앉아 있어요. 봇을 추가하거나 친구를 기다리세요." },
@@ -5895,6 +5895,7 @@ function rrgApplyI18n(root){
     const k = el.getAttribute("data-i18n-alt");
     if (k) el.setAttribute("alt", rrgT(k));
   });
+  if (window.TPSeat && TPSeat.manyIn) TPSeat.manyIn(r);   // how many can play, from the one table (leave-seat.js)
 }
 RRG.applyI18n = rrgApplyI18n;
 // The language segmented control — the theme control's sibling:
@@ -9557,7 +9558,7 @@ function rrgGameCardEl(){
       '<div class="tc-cover"><img id="tcCover" alt=""></div>' +
       '<div class="tc-body">' +
         '<div class="tc-head"><img class="tc-icon" id="tcIcon" alt=""><h2 class="tc-title" id="tcTitle"></h2></div>' +
-        '<p class="tc-desc" id="tcDesc"></p>' +
+        '<p class="tc-desc" id="tcDesc"></p><p class="how-many" id="tcMany"></p>' +
         '<button type="button" class="tc-play" id="tcPlay">' + rrgLabel("game.playNow") + '</button>' +
         '<p class="tc-soon" id="tcSoon" hidden>' + rrgT("game.soon") + '</p>' +
       '</div>' +
@@ -9599,6 +9600,7 @@ RRG.openGameCard = function(key){
   el.querySelector("#tcIcon").src = def.icon;
   el.querySelector("#tcTitle").textContent = rrgT("nav." + key);   // v2.58.1: was def.title, English in Korean too
   el.querySelector("#tcDesc").textContent = rrgT("game." + key + ".desc");
+  el.querySelector("#tcMany").setAttribute("data-players", key); TPSeat.manyIn(el);
   // Minimalism: Play exists only where a game page exists; the
   // in-development note takes its place, never a dead button.
   el.querySelector("#tcPlay").hidden = !def.url;
