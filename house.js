@@ -332,7 +332,7 @@
     }, 3600);
   }
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  var eye_ = window.TPLookRound && !/^#visit/.test(location.hash) ? TPLookRound({ view: $("hsView"), own: true, host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") && !TPHouseShow.on() ? H3 : null; }, size: function(f){ size(f); } }) : null;      // an eye above "Change character" (look-around.js)
+  var eye_ = window.TPLookRound && !/^#visit/.test(location.hash) ? TPLookRound({ view: $("hsView"), own: true, photo: function(){ var i = RRG.identity(); return { id: who, name: i.name, look: T.look(who), me: true, badges: TPGarage.badges() }; }, host: $("hsOver"), h3: function(){ return $("hsView").classList.contains("is-3d") && !TPHouseShow.on() ? H3 : null; }, size: function(f){ size(f); } }) : null;      // an eye above "Change character" (look-around.js)
   var WHOLE = { l: 0, t: 0, r: 0, b: 0 };
   function live(){ return !!(window.TPVisitLive && TPVisitLive.on()); }      // friends are in the garage just now (visit-live.js): nothing in it changes meanwhile
   function size(){ var v = $("hsView"), f = TPHouseFrame.set(); if (live()){ if (H3) H3.size(v.clientWidth, v.clientHeight); return; } if (eye_){ eye_.paint(); if (eye_.on()){ if (H3) H3.size(v.clientWidth, v.clientHeight, WHOLE); return; } } if (H3 && !TPHouseShow.on()) H3.size(v.clientWidth, v.clientHeight, TPGarage.start() || f); }      // from Home: as it was free there, until this page's own 3D has taken over
@@ -352,7 +352,7 @@
     TPGarage.solid(VER).then(function(m){ return m.open($("hsCanvas"), { id: mine, calm: calm(), lite: TPGarage.lite(), from: function(){ return TPGarage.brought(mine); }, badges: TPGarage.badges(), touched: touched, stuckTo: function(id, at){ if (K) K.place(id, who, at); if (window.TPSfx) TPSfx.play("shell"); }, looked: function(){ if (eye_) eye_.used(); } }); }).then(function(h){
       if (who !== mine){ h.end(); return; }
       H3 = h; size(); shown = JSON.stringify(who + JSON.stringify(scene())); var s = scene(); shown = who + JSON.stringify(s);
-      return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); TPGarage.came(size); size(); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600); });
+      return h.show(s).then(function(){ if (H3 !== h) return; size(); h.start(); snap(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); TPGarage.came(size); size(); }); }); setTimeout(function(){ if (H3 === h) TPHouseShow.ready(h).catch(function(){}); }, 1600);  if (/^#photo$/.test(location.hash) && eye_){ try { history.replaceState(history.state, "", location.pathname + location.search); } catch(e){} setTimeout(function(){ if (H3 === h && !live()) eye_.start(true); }, 700); } });      // from the album: straight to the camera
     }).catch(function(e){ if (e) console.warn("house", e); if (who === mine){ $("hsView").classList.add("no-3d"); TPGarage.came(); TPHouseFrame.still($("hsBack").getAttribute("src") || ""); face(scene().look); if (furn()) paint(); } });   // no 3D here: the picture of the garage stays
   }
   // Ultra low picked, or taken back, while this page is open: the picture of the garage, or the 3D again

@@ -50,6 +50,8 @@ const ICONS = {
   share:    "<path d='M12 14.5V2.8M8.2 6.4L12 2.6l3.8 3.8'/><path d='M8 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16'/>",
   copy:     "<rect x='8.5' y='8.5' width='12' height='12' rx='2'/><path d='M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3'/>",
   send:     "<path d='M21 3L10.5 13.5'/><path d='M21 3l-6.5 18-4-7.5L3 9.5z'/>",
+  folder:   "<path d='M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2.2 2.5h6.8A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.500 2.5h-13A2.5 2.5 0 0 1 3 17z'/>",      // where photos keep themselves (photos.js)
+  cube:     "<path d='M12 3l8 4.4v9.200L12 21l-8-4.4V7.4z'/><path d='M4.300 7.6L12 12l7.700-4.4M12 12v8.700'/>",      // step into it
   picture:  "<rect x='3' y='4.5' width='18' height='15' rx='2.5'/><circle cx='8.5' cy='9.5' r='1.4'/><path d='M3.8 17.6l5-4.6 3.4 3 3.6-4 4.6 4.6'/>",
   inbox:    "<path d='M3 13.5h5l1.5 2.5h5l1.5-2.5h5'/><path d='M5.5 5h13l2.5 8.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5.5z'/>",
   outbox:   "<path d='M3 13.5h5l1.5 2.5h5l1.5-2.5h5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path d='M12 11V3M8.5 6.5L12 3l3.5 3.5'/>",

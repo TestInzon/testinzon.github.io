@@ -51,7 +51,7 @@
   function t(k, p){ return escapeHTML(raw(k, p)); }
   function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
   function write(k, v){ try { if (!v || !v.length) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
-  var KEYS = { home: "nav.home", origin: "nav.origin", where: "nav.where", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
+  var KEYS = { home: "nav.home", origin: "nav.origin", where: "nav.where", "fast-victorious": "nav.showdown", stamp: "nav.stamp", impostor: "nav.impostor", house: "nav.house", photos: "nav.photos", friends: "nav.friends", settings: "nav.settings", account: "panel.accountPage" };
   function pageName(p){ return S["p_" + p] ? raw("p_" + p) : KEYS[p] ? RRG.t(KEYS[p]) : raw("other"); }
 
   // ── The device, in a few words ──

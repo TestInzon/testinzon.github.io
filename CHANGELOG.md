@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📸 [2.707.0] — 2026-12-29 AEDT — Photos: a moment one can step back into
+
+- **Asked by:** the owner, 28 Dec 2026: "this 3D moment is saved only on your device. But you can choose to save the picture itself", "Let's call them photos", "go to that memory together … so that your friend can live through that memory vicariously", "select a folder on their device, to automatically export to, um, and automatically import from", and "Farther it is, the blurrier it is."
+- **Taking one:** "Photo" beside "Walk around" under Look around, in My house, on Home and in a friend's garage: turn, come closer, choose a pose, press the round button. What is far away grows soft, the characters stay sharp.
+- **Stepping back in:** Photos 사진 in the menu. A photo opens from the very angle it was taken, plays its last three seconds, then stands in a golden light to be walked round.
+- **With a friend:** in a garage together a photo is kept by both. Either can ask the other to step into one of theirs; both stand in it as they are now, beside themselves of that day. The friend may keep it once its owner says yes.
+- **Where they are kept:** only on the device, and every photo says so. The picture itself can be saved like any other. A picture saved from here carries its moment inside, so it can be brought back in on another device; all of them fit into one file. In Chrome, Edge, Samsung Internet and Opera a folder keeps itself up to date, a Google Drive folder on a computer too.
+- **Private:** nothing of a photo is stored on our side. A saved photo carries no name, account or address. Whatever comes in from outside is built anew from what the site knows, anything else is left out.
+- **For the code:** photo-core.js (the recipe), photo-store.js, photo-cam.js, photo3d.js, photo-in.js, photos.html, photos.js, photos.css; tests/check-v2-photos.js, tests/photos.mjs, tests/photo-visit.mjs. A new place: PLACES in photo-core.js and STAND in photo3d.js. No Firebase change.
+- **Status:** On Test, not on Live. Real phones not tried yet.
+
 ## 🐚 [2.706.0] — 2026-12-29 AEDT — Shells are easier to earn
 
 - **The owner's words:** "we don't want things to be too hard to achieve either", "ensure shells are full numbers", and yes to 12 a round alone and 20 to 30 together.

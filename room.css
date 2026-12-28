@@ -46,6 +46,7 @@ html.looking, html.looking body{ overflow:hidden !important; }
 .look-how{ margin:0; max-width:min(420px, calc(100vw - 32px)); box-sizing:border-box; padding:9px 16px; border-radius:18px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-size:.95rem; line-height:1.35; text-align:center; text-wrap:balance; opacity:0; visibility:hidden; transition:opacity .25s ease, visibility 0s .25s; }
 .look-how.on{ opacity:1; visibility:visible; transition:opacity .25s ease; }
 .look-row{ display:flex; gap:10px; pointer-events:none; }
+@media (max-width:459px){ .look-row{ flex-wrap:wrap; justify-content:center; gap:8px; max-width:calc(100vw - 16px); } :is(#hs#hs#hs, .hs-view) .look-row :is(.look-walk, .look-done){ padding:0 13px 0 10px; font-size:.95rem; } }      /* three of them: walk, photo, done */
 .look-bar.walks{ top:max(16px, env(safe-area-inset-top)); justify-content:space-between; }      /* the line on how stands at the top, out of the way of both thumbs */
 :is(#hs#hs#hs, .hs-view) .look-walk{ display:inline-flex; align-items:center; justify-content:center; gap:7px; height:44px; min-height:44px; margin:0; padding:0 18px 0 13px; border:0; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-family:inherit; font-size:1rem; font-weight:600; white-space:nowrap; pointer-events:auto; cursor:pointer; }
 :is(#hs#hs#hs, .hs-view) .look-walk[hidden], .walk-pad[hidden]{ display:none; }

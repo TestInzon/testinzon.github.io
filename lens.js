@@ -7,6 +7,7 @@
         { from, to,                    all that is between these two distances (metres from the lens) stays perfectly sharp
           open,                        how wide the lens is open: a small number keeps even the farthest things only a little soft
           wall,                        where the place ends, if that is close behind `to`: then the wall gets all that this lens gives
+          still: true,                 one picture to keep (a photo): with the lens on any device, however slow
           near: true }                 things nearer than `from` grow soft too (only where nothing near has to be read)
      eye.ready()                       its shaders begun before its first picture (TPGL.built says when they are there)
      eye.off = true                    from now on always sharp: the first thing a slow device gives up
@@ -64,7 +65,7 @@ export function lens(gl) {
   let faint = 0, faintAt = 0; const easy = () => { const T = globalThis.TPGL, e = !!(T && T.eased) && T.eased() >= 4, t = performance.now(); const by = Math.min(.1, (t - faintAt) / 1000); faint = !faintAt ? +e : e ? Math.min(1, faint + by) : Math.max(0, faint - by); faintAt = t; return 1 - faint; };
   const me = { off: false,
     draw(scene, c, look) {
-      const k = easy(); if (!look || me.off || !(look.open * k > 0)) { gl.render(scene, c); return; }
+      const k = look && look.still ? 1 : easy(); if (!look || me.off || !(look.open * k > 0)) { gl.render(scene, c); return; }
       sizes(); const auto = gl.shadowMap.autoUpdate; gl.setRenderTarget(sharp); gl.clear(); gl.render(scene, c); gl.shadowMap.autoUpdate = false;
       U.map.value = sharp.texture; U.deep.value = sharp.depthTexture; const to = Math.max(look.from + .01, look.to), low = LOW * MOST, high = HIGH * MOST, tiny = Math.min(3 / h, low * .8), more = (a, b, own) => Math.sqrt(Math.max(0, b * b - a * a - (own / h) ** 2));   // 3 dots: as wide as a quarter picture is by itself (2.2), read at four places; own: what a small picture adds without any softening
       U.z.value.set(c.near, c.far, look.from, to); U.far.value = most({ open: look.open, to, wall: look.wall }) * k / MOST; U.wide.value = look.open * k / NEAR; U.one.value = tiny / MOST; U.tap.value = Math.sqrt(Math.max(0, (tiny * h) ** 2 - 4.84)); U.px.value.set(1 / w, 1 / h); U.side.value = -1;

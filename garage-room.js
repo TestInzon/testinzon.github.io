@@ -4,6 +4,7 @@
    view along: the picture as it is at that moment, and how the camera, the plate and the character stand in it. The next page shows
    that picture from its very first frame, in the same place; its own 3D begins exactly there, comes in over it unseen, and only then
    moves softly to its own angle. Nothing is waited for: without the picture, or without 3D, the pages change as they always did.
+     TPGarage.photos(ver)       a promise of the camera, photo-cam.js
      TPGarage.scene(who, x)     what house3d.js shows; x: what is being tried instead (My house)
      TPGarage.lay(view)         right after the room in the page: the picture that was brought along, if there is one
      TPGarage.brought(who)      how the 3D begins: house3d.js, from
@@ -78,5 +79,8 @@
   function middle(img, r){ return r < .8 ? (/-on-/.test(img.getAttribute("src") || "") ? "46%" : "13%") + " 62%" : ""; }
   // the 3D of the room, or nothing where Ultra low is picked (v2.659.0): then the page shows its picture
   function solid(ver){ return window.TPGL && TPGL.flat && TPGL.flat() ? Promise.reject(null) : import("./house3d.js" + ver); }
-  window.TPGarage = { solid: solid, foot: foot, middle: middle, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
+  // the camera and the photos (photo-cam.js): fetched when somebody first wants one
+  var photos_ = null;
+  function photos(ver){ return photos_ || (photos_ = (function(){ var css = new Promise(function(ok){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "photos.css" + ver; l.onload = l.onerror = ok; document.head.appendChild(l); }), go = css; ["photo-core.js", "photo-store.js", "photo-cam.js"].forEach(function(f){ var p = new Promise(function(ok, no){ var s = document.createElement("script"); s.src = f + ver; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); go = Promise.all([go, p]); }); return go.then(function(){ return window.TPCamera; }, function(e){ photos_ = null; throw e; }); })()); }
+  window.TPGarage = { solid: solid, photos: photos, foot: foot, middle: middle, scene: scene, badges: badges, calm: calm, lite: lite, lay: lay, start: start, came: came, brought: function(who){ return got && got.id === who && !calm() ? got : null; }, laid: function(){ return !!img; }, from: function(o){ mine = o; }, now: function(){ return mine && mine.h3(); } };
 })();

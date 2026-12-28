@@ -127,7 +127,7 @@
 
   function change(id, up){ var rec = store && store[id]; if (!rec || !uid) return Promise.resolve(false); Object.keys(up).forEach(function(k){ if (up[k] === null) delete rec[k]; else rec[k] = up[k]; }); told(); publish(); return quiet(db("stickers/" + id).update(up)); }
   var API = {
-    MOST: MOST, WHO: WHO, MOODS: MOODS, VERSES: VERSES.map(function(v){ return "v-" + v.replace(":", "-"); }), isVerse: function(k){ return !!verse(k); },
+    MOST: MOST, WHO: WHO, MOODS: MOODS, VERSES: VERSES.map(function(v){ return "v-" + v.replace(":", "-"); }), isVerse: function(k){ return !!verse(k); }, knows: knows,
     name: name, ref: ref, text: text, when: when, html: html, pic: pic, mood: function(m){ return MOOD[m][ko()]; }, size: function(){ return store ? list(store, "up", RRG.blocked).length + list(store, "in", RRG.blocked).length : 0; },
     known: function(){ return !uid || !!store; }, wall: function(){ return list(store, "up", RRG.blocked); }, stash: function(){ return list(store, "in", RRG.blocked).reverse(); }, one: function(id){ var r = store && store[id]; return r && r.s !== "no" && !(RRG.blocked || {})[r.f] ? Object.assign({ id: id }, r) : null; },
     down: function(id){ return change(id, { s: "in", w: null }); }, up: function(id){ if (API.wall().length >= MOST) return Promise.resolve(false); fresh = id; return change(id, { s: "up", w: null }); },

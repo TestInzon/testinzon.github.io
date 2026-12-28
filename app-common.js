@@ -3454,6 +3454,10 @@ const RRG_STRINGS = {
   "home.roomUndo":   { en: "Undo", ko: "되돌리기" },
   "look.go":         { en: "Look around", ko: "둘러보기" },
   "look.done":       { en: "Done", ko: "완료" },
+  "photos.title":   { en: "Photos", ko: "사진" },
+  "photos.loading": { en: "Opening your photos…", ko: "사진을 여는 중…" },
+  "nav.photos":     { en: "Photos", ko: "사진" },
+  "look.photo":     { en: "Photo", ko: "사진 찍기" },
   "look.walk":      { en: "Walk around", ko: "걸어 다니기" },
   "look.view":      { en: "Change view", ko: "시점 바꾸기" },      // out of the character's eyes and into them, wherever one walks (the owner, 28 Dec 2026)
   "look.walkTouch": { en: "Left stick to walk, right stick to look. Push further to go faster.", ko: "왼쪽 스틱으로 걷고, 오른쪽 스틱으로 둘러봐요. 더 밀면 빨라져요." },
@@ -7986,6 +7990,7 @@ function rrgPageName(){
   if (/account\.html$/.test(p)) return "account";   // v2.73.1: the Account page
   if (/home\.html$/.test(p)) return "home";
   if (/house\.html$/.test(p)) return "house";   // My house has its row in the menu
+  if (/photos\.html$/.test(p)) return "photos";
   if (/review\.html$/.test(p)) return "review";   // v2.70.0: the review summary page
   return "signin";
 }
@@ -8263,6 +8268,7 @@ function renderShell(){
           // v2.307.0 (the owner): My house left Home's top, so it has a row
           // here, with a shell while the daily gift waits (shells.css)
           item("house.html", rrgIc("garage"), rrgT("nav.house"), "house") +
+          item("photos.html", rrgIc("picture"), rrgT("nav.photos"), "photos") +      // the owner, 28 Dec 2026: "from the menu, from like the hamburger menu"
           // v2.37.0 (the owner's testing notes, 22 Dec 2026): the
           // activities are GROUPED under the Home shelves'
           // headings — Origin under 📖 Study, the two games

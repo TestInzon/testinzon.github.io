@@ -40,7 +40,7 @@
     var end = f.r ? window.innerWidth - f.r - 4 : Math.round(m.getBoundingClientRect().right - parseFloat(getComputedStyle(m).paddingRight));
     s.style.left = Math.max(x + (g ? wide + 8 : 0), end - 44) + "px"; s.style.bottom = up; if (g){ g.style.left = Math.max(x, end - 52 - wide) + "px"; g.style.bottom = up; }
   }
-  var look = window.TPLookRound && TPLookRound({ view: v, own: true, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
+  var look = window.TPLookRound && TPLookRound({ view: v, own: true, photo: function(){ var i = RRG.identity(); return { id: avatar(), name: i.name, look: TPShells.look(avatar()), me: true, badges: TPGarage.badges() }; }, h3: function(){ return v.classList.contains("is-3d") && !still ? H3 : null; }, size: size, after: function(){ rest(); } });
   // too slow a device to go on drawing (house3d.js measures it): the room stays as a picture, drawn anew only when something about it changes
   function once(){ if (H3 && still && v.classList.contains("is-3d")){ H3.step(1, 0); H3.draw(); } }
   function tired(){ still = true; keep(); once(); }

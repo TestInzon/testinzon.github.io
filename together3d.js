@@ -16,6 +16,7 @@
      G.heads(w, h, free)   where the names stand, in pixels                     G.step(dt)     once a frame, then draw
      G.line(ids, [x, z], at), G.snap(ids)     everybody in a row for a photo at that moment, and the photo
      o.ways: near, passes and route of another place   o.soft: people never stop anybody (a crowd)   o.camera(C, me, dt, G) in place of the camera here
+     o.also: others who stand there and belong into the picture, [{ x, z }] (the people of a photo, photo-in.js)
      o.speed: a wide place, everybody walks that much faster (1.6 at most)
      o.rest(p): true for whoever needn't move their limbs just now       add/dress(id, { detail: 'full' | 'light' })
      G.doing(id)           what they are at: "dance", …           G.tapAt(x, y)   the same as tap, from -1 to 1 across the picture
@@ -23,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.706.0';
-import './house-show3d.js?v=2.706.0';
-import { MOVES, span } from './together-moves.js?v=2.706.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.707.0';
+import './house-show3d.js?v=2.707.0';
+import { MOVES, span } from './together-moves.js?v=2.707.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -90,7 +91,7 @@ export function company(o) {
     const g = first || o.calm ? 1 : 1 - Math.exp(-dt * 4.2), h = first || o.calm ? 1 : 1 - Math.exp(-dt * 9), T = look.to; if (!me && !shot) return; const vf = Math.tan(C.fov * Math.PI / 360), a = C.aspect;
     let tx, ty, tz, need, yaw = T.yaw, pitch = T.pitch;
     if (shot) { const L = shot.map(id => P.get(id)).filter(Boolean); if (!L.length) return; let x0 = 9e9, x1 = -9e9, z0 = 9e9, top = 0; for (const p of L) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); top = Math.max(top, p.y + p.tall + .55); } tx = (x0 + x1) / 2; tz = z0; ty = top * .5; need = Math.max((top + .5) / 2 / vf, (x1 - x0 + 3.1) / 2 / (vf * a)); yaw = 0; pitch = .06; }
-    else { let x0 = me.x, x1 = me.x, z0 = me.z, z1 = me.z; for (const p of P.values()) if (p && p !== me) { const w = clamp(((a < 1 ? 4.6 : 6.6) - Math.hypot(p.x - me.x, p.z - me.z)) / 1.6, 0, 1), x = me.x + (p.x - me.x) * w, z = me.z + (p.z - me.z) * w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } tx = (x0 + x1) / 2; tz = z1 * .7 + z0 * .3; const wide = Math.hypot(x1 - x0, (z1 - z0) * .5); const up = clamp(1 - a, 0, .55); ty = me.y + 1.12 + up * 1.15; const tall = 3.9 + up * 3.6; need = Math.max(tall / 2 / vf, (wide + 2) / 2 / (vf * a)) * T.k; }
+    else { let x0 = me.x, x1 = me.x, z0 = me.z, z1 = me.z; for (const p of P.values()) if (p && p !== me) { const w = clamp(((a < 1 ? 4.6 : 6.6) - Math.hypot(p.x - me.x, p.z - me.z)) / 1.6, 0, 1), x = me.x + (p.x - me.x) * w, z = me.z + (p.z - me.z) * w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } if (o.also) for (const q of o.also) { const w = clamp(((a < 1 ? 4.6 : 6.6) - Math.hypot(q.x - me.x, q.z - me.z)) / 1.6, 0, 1), x = me.x + (q.x - me.x) * w, z = me.z + (q.z - me.z) * w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } tx = (x0 + x1) / 2; tz = z1 * .7 + z0 * .3; const wide = Math.hypot(x1 - x0, (z1 - z0) * .5); const up = clamp(1 - a, 0, .55); ty = me.y + 1.12 + up * 1.15; const tall = 3.9 + up * 3.6; need = Math.max(tall / 2 / vf, (wide + 2) / 2 / (vf * a)) * T.k; }
     const lim = limit(tz); T.yaw = clamp(T.yaw, -lim, lim); if (!shot) yaw = T.yaw; look.yaw += turnTo(look.yaw, yaw) * h; look.pitch += (pitch - look.pitch) * h; look.far += (need - look.far) * g; mid.set(tx, ty, tz); at.lerp(mid, first ? 1 : 1 - Math.exp(-dt * 4.6));
     const d = look.far; eye.set(at.x + Math.sin(look.yaw) * Math.cos(look.pitch) * d, Math.max(at.y + Math.sin(look.pitch) * d, .5), at.z + Math.cos(look.yaw) * Math.cos(look.pitch) * d); C.position.copy(eye); C.lookAt(at); C.updateMatrixWorld(); first = false;
   }
