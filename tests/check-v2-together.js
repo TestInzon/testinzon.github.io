@@ -52,4 +52,7 @@ check("both versions answer the same calls", (() => { const names = f => new Set
 // 6. a name stands over the head, never on the face: eyes plus lift reach over the crown, as measured in the picture (metres; ears and crests count)
 { const E = vm.runInNewContext("(" + (/EYES = (\{[^}]*\})/.exec(read("walk3d.js")) || [])[1] + ")"), C = vm.runInNewContext("(" + (/CROWN = (\{[^}]*\})/.exec(read("together3d.js")) || [])[1] + ")"), TOP = { finn: 1.96, wommy: 1.97, lumi: 1.98, koda: 1.98, paddy: 2.03, kiki: 2.0, maggie: 2.05, roo: 2.0, wally: 1.9 };
   const low = Object.keys(TOP).filter(k => E[k] * 1.02 + (C[k] || .62) < TOP[k]); check("every name stands over its head, ears included", !low.length, low.map(k => [k, E[k] * 1.02 + (C[k] || .62)])); }
+// 7. the first minute (28 Dec 2026): a friend's garage is one press away in their menu, and a small message, a new badge too, never lies on the buttons
+check("Friends: a friend's menu leads straight to their garage", /data-visit="' \+ escapeHTML\(fuid\) \+ '">' \+ RRG\.label\("fp\.visit"\)/.test(read("friends.html")) && /"fp\.visit": "garage"/.test(read("icons.js")));
+check("a small message stands above the row of buttons, and gives way to a question", /html\.vl-on \.rrg-toast\{ bottom:calc\([^}]*\+ 88px\); \}/.test(read("visit.css")) && /:has\(\.vl \.vl-ask\.on\) \.rrg-toast\{ bottom:auto;/.test(read("visit.css")));
 console.log(`check-v2-together: ${n - bad} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

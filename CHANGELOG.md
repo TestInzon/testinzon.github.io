@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏅 [2.700.0] — 2026-12-29 AEDT — Two or three gathered! A badge for the first visit
+
+- **The owner's yes:** "Sounds good." (to a badge for the first garage visit, from Matthew 18:20).
+- **New badge:** "Two or three gathered!" 두세 사람이 모였다! Two friends who are in one garage together for a few seconds both get it, whoever knocked and whoever let them in, with the shells of any other badge. On My profile it stands in a group of its own, "Friends".
+- **The first minute:** "Visit their garage" stands right in a friend's menu on the Friends page; before it took a look at their profile first.
+- **Mended:** in a garage small messages lay on the row of buttons. They stand above it now. Without 3D the garage's picture had hard edges on a tall phone; they are soft now.
+- **For the code:** vl_met in ACHIEVEMENT_DEFS, group "friends"; judged in visit-live.js (met), six seconds on end with somebody whose line is up; played in tests/check-v21180.js; badge in tools/build-badges.js (G.met). No Firebase change.
+- **Status:** On Test, not on Live.
 ## ✨ [2.699.0] — 2026-12-29 AEDT — Buttons step back while you walk round a garage
 
 - After four quiet seconds the buttons and both sticks turn see-through, so the garage has the screen to itself. A tap, or a move of the mouse, brings them right back

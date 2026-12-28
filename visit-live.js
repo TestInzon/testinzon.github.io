@@ -12,7 +12,7 @@
      TPVisitLive.on()           is it open just now?                       TPVisitLive.panel(uid, name) what stands in a friend's panel: knock or wave */
 (function(root){
 "use strict";
-var MOST = 6, SAYS = [["Hello!", "안녕하세요!"], ["So good to see you!", "정말 반가워요!"], ["I love this garage!", "차고가 정말 멋져요!"], ["Thank you!", "고마워요!"], ["Well done!", "정말 잘했어요!"], ["Haha!", "하하하!"], ["Yes, let's!", "네, 좋아요!"], ["One more time!", "한 번 더요!"], ["Maybe later", "다음에 해요"], ["Peace be with you!", "평안하세요!"], ["I have to go now", "이제 가야 해요"], ["See you soon!", "또 만나요!"]];
+var MOST = 6, MEET = 6, SAYS = [["Hello!", "안녕하세요!"], ["So good to see you!", "정말 반가워요!"], ["I love this garage!", "차고가 정말 멋져요!"], ["Thank you!", "고마워요!"], ["Well done!", "정말 잘했어요!"], ["Haha!", "하하하!"], ["Yes, let's!", "네, 좋아요!"], ["One more time!", "한 번 더요!"], ["Maybe later", "다음에 해요"], ["Peace be with you!", "평안하세요!"], ["I have to go now", "이제 가야 해요"], ["See you soon!", "또 만나요!"]];
 var GAMES = ["showdown", "stamp", "impostor", "where", "origin"];
 var W = {
   leave: ["Leave", "나가기"], shut: ["Close", "문 닫기"], garage: ["{name}'s garage", "{name}님의 차고"], mine: ["My garage", "내 차고"], here: ["{n} here", "{n}명 있어요"], you: ["You", "나"], invite: ["Invite friends", "친구 초대하기"],
@@ -99,9 +99,15 @@ function came(T, id, p){
   }).catch(function(e){ console.warn("visit", e); });
 }
 function went(T, id, why){ var p = T.seats[id]; delete T.seats[id]; delete T.ways[id]; if (T.G) T.G.leave(id); if (T.card === id) card(""); if (p && why !== "quiet") line(w(why === "lost" || p.gone ? "lost" : "left", { name: p.name })); top(); goDraw(); }
+/* The badge "Two or three gathered!" (vl_met, Matthew 18:20): somebody else stands in here with me, both lines up, for MEET seconds on end. Everybody's own
+   page looks for itself, so whoever knocked and whoever let them in both get it. Asked once a second until it is had. */
+function met(T){
+  var one = T.open && !T.down && Object.keys(T.seats).some(function(id){ return id !== T.me && !T.seats[id].gone && T.G && T.G.place(id); }); T.met = one ? (T.met || 0) + 1 : 0;
+  if (T.met >= MEET){ clearInterval(T.metI); RRG.unlockAchievement("vl_met"); }
+}
 /* after a while of walking about the buttons turn see-through (quiet.js); never while there is something to read or to answer */
 function quiet(T){ if (!window.TPQuiet) return; var q = TPQuiet({ view: T.el, busy: function(){ return !!(T.open_ || $(".vl-ask", T.el) || $(".vl-count", T.el) || $(".vl-line.on", T.el)); } }); q.start(); T.off.push(q.stop); }
-function opened(T){ T.el.classList.add("open"); quiet(T); paint(); var k = "tp_vl_how", n = 0; try { n = +localStorage.getItem(k) || 0; localStorage.setItem(k, n + 1); } catch(e){} if (n < 2) setTimeout(function(){ if (L === T) line(w(matchMedia("(pointer: coarse)").matches ? "how" : "howKeys"), false, 7000); }, 1200); }
+function opened(T){ if (!(RRG.achievements || {}).vl_met){ T.metI = setInterval(function(){ met(T); }, 1000); T.off.push(function(){ clearInterval(T.metI); }); } T.el.classList.add("open"); quiet(T); paint(); var k = "tp_vl_how", n = 0; try { n = +localStorage.getItem(k) || 0; localStorage.setItem(k, n + 1); } catch(e){} if (n < 2) setTimeout(function(){ if (L === T) line(w(matchMedia("(pointer: coarse)").matches ? "how" : "howKeys"), false, 7000); }, 1200); }
 
 /* ── what they do ── */
 function acted(T, id, what, at, x){
