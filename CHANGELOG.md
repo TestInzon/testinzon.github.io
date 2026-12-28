@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.619.0] — 2026-12-28 AEDT — Where is it written? "Next" pressed twice asks for no hint
+
+- "Hint" stands where "Next" stood a moment before, so a double tap opened a hint, and the verse counted as missed.
+- A hint answers a little over half a second after the verse is there. tests/where.mjs presses twice.
 ## ✨ [2.618.0] — 2026-12-28 AEDT — Where is it written? Three achievements
 
 - **Found the place!** 기록한 데를 찾았다! (Luke 4:17): on Hard, 10 different verses in a row at the first tap.

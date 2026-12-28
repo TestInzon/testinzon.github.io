@@ -308,7 +308,7 @@ function verses(ch){ var o = []; for (var i = 1; i <= count(ch); i++) o.push(i);
 function ask1(){
   var r = wh.r, a = r.q[r.at];
   if (!a.step){ a.miss = 0; a.near = []; if (given(r)){ a.step = "v"; a.ch = chOf(a.k); a.open = verses(a.ch); } else { a.step = "c"; a.open = r.chs.slice(); } }
-  if (!$("whBoard")) board();
+  wh.asked = Date.now(); if (!$("whBoard")) board();
   paint();
 }
 function board(){
@@ -317,7 +317,7 @@ function board(){
     '<div class="wh-slots" id="whSlots"></div></section>' +
     '<section class="wh-page wh-right"><div class="wh-say"><div class="wh-words" id="whSay" role="status"></div><button type="button" id="whBtn"></button></div><div class="wh-board" id="whBoard"></div></section></div>');
   $("whStop").onclick = function(){ sfx("tap"); start(); };
-  $("whBtn").onclick = function(){ var a = wh.r.q[wh.r.at]; if (a.step === "f"){ if (Date.now() - (a.t || 0) > 350) next(); } else help(); };
+  $("whBtn").onclick = function(){ var a = wh.r.q[wh.r.at]; if (a.step === "f"){ if (Date.now() - (a.t || 0) > 350) next(); } else if (Date.now() - wh.asked > 600) help(); };      // "Next" has just stood where "Hint" stands now: a second press on it asks for nothing
   $("whBoard").addEventListener("click", function(ev){ var b = ev.target.closest("button[data-n]"); if (b && !b.disabled) tap(+b.getAttribute("data-n"), b); });
   $("whBoard").addEventListener("keydown", arrows);
 }
