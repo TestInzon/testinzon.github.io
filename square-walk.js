@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.726.0';
-import { planet } from './planet3d.js?v=2.726.0';
-import { openLand } from './planet-land.js?v=2.726.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.727.0';
+import { planet } from './planet3d.js?v=2.727.0';
+import { openLand } from './planet-land.js?v=2.727.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.726.0';
-import { dab, bare } from './world-shadow.js?v=2.726.0';
-import { company, topOf } from './together3d.js?v=2.726.0';
+import { dazzle } from './water-sun.js?v=2.727.0';
+import { dab, bare } from './world-shadow.js?v=2.727.0';
+import { company, topOf } from './together3d.js?v=2.727.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -38,7 +38,7 @@ export async function village(o) {
   const eye = new THREE.Vector3(), at = new THREE.Vector3(); K.aim = new THREE.Vector3();
   function camera(C, me, dt, G) {
     /* somebody else holds the camera for a while (fishing, a boat): K.view answers { eye, at }, and it glides there and back */
-    if (K.view) { const e = K.view(C, me, dt, K); if (e) { K.in = Math.min(1, (K.in || 0) + dt / (o.calm ? .01 : .9)); const k = K.in * K.in * (3 - 2 * K.in); eye.lerpVectors(K.from || (K.from = eye.clone()), v.set(...e.eye), k); K.at.lerpVectors(K.was || (K.was = K.at.clone()), v.set(...e.at), k); K.aim.copy(K.at); me.w.root.visible = me.spot.visible = true; C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(K.at); C.updateMatrixWorld(); G.look.yaw = K.yaw; return; } } if (K.in) { K.in = 0; K.from = K.was = null; }
+    if (K.view) { const e = K.view(C, me, dt, K); if (e) { K.in = Math.min(1, (K.in || 0) + dt / (o.calm ? .01 : .9)); const k = K.in * K.in * (3 - 2 * K.in); eye.lerpVectors(K.from || (K.from = eye.clone()), v.set(...e.eye), k); K.at.lerpVectors(K.was || (K.was = K.at.clone()), v.set(...e.at), k); K.aim.copy(K.at); me.w.root.visible = me.spot.visible = true; C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(K.at); C.updateMatrixWorld(); G.look.yaw = K.yaw; return; } } if (K.in) { K.in = 0; K.from = K.was = null; K.left = { eye: eye.clone(), at: K.at.clone(), t: 0 }; K.first = true; }
     const T = K.to, h = K.first || o.calm ? 1 : 1 - Math.exp(-dt * 10), f = K.first ? 1 : 1 - Math.exp(-dt * 7); K.held += dt; K.first = false;
     if (K.held > 1.6 && me.going && !K.shot) { const back = me.q + Math.PI, a = turnTo(T.yaw, back), v = Math.min(1, Math.hypot(me.vx, me.vz) / 2.2); if (Math.abs(a) < 2.5) T.yaw += a * (1 - Math.exp(-dt * .9 * v)); }
     K.yaw += turnTo(K.yaw, T.yaw) * h; K.pitch += (T.pitch - K.pitch) * h; K.k += (T.k - K.k) * h; const wide = C.aspect < 1 ? 1.62 : 1.08;
@@ -50,10 +50,11 @@ export async function village(o) {
     if (K.still) { eye.set(...K.still[0]); K.at.set(...K.still[1]); } // for the page's still pictures (assets/square)
     /* through the character's own eyes (Change view): nothing of oneself is in the picture */
     me.w.root.visible = me.spot.visible = K.d > 1.15; if (K.d < 1.15) { K.at.lerp(at, .6); eye.set(K.at.x + n * cp * K.d, K.at.y + sp * K.d, K.at.z + c * cp * K.d); K.aim.set(eye.x - n * cp * 4, eye.y - sp * 4, eye.z - c * cp * 4); } else K.aim.copy(K.at);
+    if (K.left) { /* and glides back to behind me */ const e = K.left, k = o.calm ? 1 : Math.min(1, (e.t += dt) / 1.1), u = k * k * (3 - 2 * k); eye.lerpVectors(e.eye, eye.clone(), u); K.aim.lerpVectors(e.at, K.aim.clone(), u); if (k >= 1) K.left = null; }
     C.position.copy(eye); C.up.set(0, 1, 0); C.lookAt(K.aim); C.updateMatrixWorld();
   }
   const G = company({ S, C: flat, floor, ways, soft: true, round: true, camera, speed: 1.6, lite, calm: o.calm, clock: o.clock, said: o.said, stepped: o.steps ? (mine, v) => o.steps(mine, v) : null, rest: p => { const m = G && G.me; return !!m && (Math.hypot(p.x - m.x, p.z - m.z) > (low ? 16 : 30)) && (seen + p.id.length) % 4 !== 0; } });
-  let seen = 0, aid = null /* the helpers (helper3d.js), led here and drawn with everybody */; const also = [] /* what is drawn along with the people: fishing, boats */, WATER = sq.map.w.water ?? -6.3, blind_ = dazzle({ water: (x, z) => sq.map.kind(x, z) === 'water', tall }); S.add(blind_.sprite);
+  let seen = 0, aid = null /* the helpers (helper3d.js), led here and drawn with everybody */; const first = [] /* what has to move before the people do: things for two */, also = [] /* what is drawn along with the people: fishing, boats */, WATER = sq.map.w.water ?? -6.3, blind_ = dazzle({ water: (x, z) => sq.map.kind(x, z) === 'water', tall }); S.add(blind_.sprite);
   /* the farther away, the softer (the owner, 28 Dec 2026, about the world): only on High graphics; everybody else has the haze alone. All one meets people at
      is sharp, and from high up, where the view is what one came for, sharpness reaches farther */
   const glass = lens(gl), SHARP = 20; let fine = false;
@@ -72,7 +73,7 @@ export async function village(o) {
   let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
   let t = 0, last = 0, raf = 0, on = false, dead = false, inHouse = '', quiet = 0; const up = new THREE.Quaternion();
   function picture(dt, blind) {
-    size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
+    size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
     const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
@@ -107,9 +108,10 @@ export async function village(o) {
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', lift_); el.addEventListener('pointercancel', lift_); el.addEventListener('wheel', wheel, { passive: false });
   const grade = () => { const e = window.TPGL.eased(); low = lite || e >= 2; sq.light = low; fine = !lite && e < 1 && o.blur !== false; }; document.addEventListener('tp-gfx', grade); grade();
   await window.TPGL.ready(gl, S, cam, S, 5000, () => dead).catch(() => {}); raf = requestAnimationFrame(loop);
-  const api = { light: lite, gl, also, S, cam,
+  const api = { light: lite, gl, also, first, S, cam,
     /* the character's own eyes, or from behind */
     view: v => K.tele ? K.eyes : eyes(v), get eyes() { return K.eyes; }, spy, get spying() { return K.tele ? K.tz : 0; },
+    /* what somebody builds into the place later on (two3d.js) */ sq, rebuilt() { tall = roofs(sq); },
     /* what a helper has to know of the place (helper3d.js) */
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */

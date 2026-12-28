@@ -11,7 +11,7 @@ words.forEach(w => { const [a, b] = JSON.parse(w.replace(/", ?"/, '","')); if (!
 check("nobody can type in the village", !/<input(?! type="range")|<textarea|contenteditable/i.test(page + js));
 check("a line goes over the wire as its number only", /act\("say", RRG\.serverNow\(\), i\)/.test(js) && /var s = SAYS\[\+x\]/.test(js));
 global.TPWay = {}; global.window = undefined; const m = {}; new Function("module", "globalThis", net)(m, { TPWay: {} });
-check("a hundred seats", m.exports.SEATS === 100); const acts = /ACTS = (\/.*?\/), FACE/.exec(net)[1]; check("only the actions the rules know", acts === "/^(wave|dance|five|ask|say|cheer|doze|up|hop|sit)$/", acts);
+check("a hundred seats", m.exports.SEATS === 100); const acts = /ACTS = (\/.*?\/), FACE/.exec(net)[1]; check("only the actions the rules know", acts === "/^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two)$/", acts);
 check("ten characters, none of the first five", /FACE = \/\^\(dolphin\|wombat\|turtle\|cockatoo\|koala\|platypus\|kookaburra\|magpie\|kangaroo\|wallaby\)\$\//.test(net));
 check("no account id reaches the page's people", !/uid/.test(net.slice(net.indexOf("function clean("), net.indexOf("function act("))));
 for (const f of ["square3d.js", "square-walk.js", "planet3d.js", "planet-land.js", "ground-near.js", "water-sun.js"]) for (const [, i] of read(f).matchAll(/from '\.\/([^'?]+)/g)) check(f + " finds " + i, fs.existsSync(path.join(root, i)));

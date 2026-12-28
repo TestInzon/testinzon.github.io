@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.727.0] — 2026-12-29 AEDT — The old mill: the first thing in the village that takes two
+
+- **An old mill stands at the river**, west of the square: a house over the water, a big wheel, and a gate with a handle on each side. One player alone can't open it.
+- **Two turn it together.** One takes a handle, a friend takes the other, or the helper does. The blue button says "Turn!", a white ring closes on it, and whoever presses when it closes has done their half. Five times together and the water shoots in, the wheel turns, and flour flies all over both.
+- **Nobody can lose.** A press beside the beat only splashes a little.
+- **Then a verse**, each their own, half of it hidden: 8 shells with a friend, 6 with the helper, once a day. After that it is for fun.
+- **By day only.** At night the button says "By day".
+- **Boats** go round the mill, and one can't fish through it.
+- **For the code:** two-core.js (the beat and the line), two3d.js (the pair), two-mill3d.js (the mill), two.js and two.css (the button and the ring), tools/blender/places/two_mill.py; the kind "two" in verse-quest.js and shells.js; `first`, `sq` and `rebuilt()` in square-walk.js; `build()` in the walk map. `TPSquare.TWO = false` switches it off. No change in Firebase.
+- **Also:** the places' files have a new number, so a browser that was here before fetches the village's smooth hills of 2.725.0 too.
+- **New check:** tests/check-v2-two.js, and a stage "two" in tests/clip.mjs.
+- **Status:** On Test, not on Live. Real phones not tried.
+
 ## 🐛 [2.726.0] — 2026-12-28 AEDT — Faded garage buttons are easier to read in the dark
 
 - **motion.css:** half see-through in front of a white wall, the words of the dark look were a shade too faint (contrast 2.94, now over 3): they are plain white while faded.
@@ -48,7 +61,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Fixed:** day and night went by the device's own clock, so two people could stand in different light. It is the server's clock now, the same for everybody (world-day.js).
 - **Cost:** on our computer without a graphics chip a picture with twenty people takes about a fifth longer. The picture of the shadows is made at every other frame when a device runs smoothly. Real phones not measured yet.
 - **Status:** On Test, not on Live. No Firebase change.
-## 28 Dec 2026 [2.722.0] The helper sits down when you stand still
+## 🪑 [2.722.0] — 2026-12-29 AEDT — The helper sits down when you stand still
 
 - **Your helper sits down beside you when you stand still for a while**, with its lantern next to it, and gets up as soon as you walk on. It only does so where the ground is level, and with "Reduce motion" on it simply sits.
 - It waves at a merchant as it passes, each at most once a minute. The merchants come later; this is ready for them.

@@ -12,9 +12,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span } from './together-moves.js?v=2.726.0';
-import './helper-core.js?v=2.726.0';
-import './helper-words.js?v=2.726.0';
+import { span } from './together-moves.js?v=2.727.0';
+import './helper-core.js?v=2.727.0';
+import './helper-words.js?v=2.727.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -96,7 +96,7 @@ export function helpers(o) {
     act(what, ms) { const p = this.p, w = p.w; p.stop(); p.what = what; const m = owner(this.who); if (what === 'wave') { w.pose('lampWave'); w.express('happy'); } else if (what === 'talk') { w.pose('lampTalk'); w.express('happy'); w.talk(true); } p.act = { end: o.clock() + ms, look: () => m ? V(m.x, m.y + m.tall, m.z) : null, off: q => q.w.talk(false) }; }
     /* what its player does, it does too: it waves back, dances the same step, cheers, stands for the photo, sits down */
     mimic() {
-      const m = owner(this.who), d = G.doing(this.who === 'me' ? m.id : this.who), p = this.p; if (d === this.seen) return; const was = this.seen; this.seen = d; const both = /^(dance|cheer|pose|sit|clap)$/;
+      const m = owner(this.who), d = G.doing(this.who === 'me' ? m.id : this.who), p = this.p; if (d === this.seen) return; const was = this.seen; this.seen = d; if (this.job) return; const both = /^(dance|cheer|pose|sit|clap)$/;
       if (both.test(was) && !both.test(d)) { p.stop(); this.pick(); } if (Math.hypot(m.x - p.x, m.z - p.z) > 6) return;
       if (d === 'wave') { const a = m.act; setTimeout(() => { if (!dead && this.p === p && this.state === 'here' && !this.seat && !p.act) this.act('wave', 1900); }, 420); if (!a) return; } else if (d === 'dance' && Math.hypot(m.x - p.x, m.z - p.z) < 1.9 && !this.meeting) { /* arms fly out in a dance: a step apart first */ const a = Math.atan2(p.x - m.x, p.z - m.z), at = [0, .6, -.6, 1.2, -1.2].map(k => [m.x + Math.sin(a + k) * 2.05, m.z + Math.cos(a + k) * 2.05]).find(q => M.free(...q) && o.passes(p.x, p.z, ...q)); if (at) this.meeting = { at, d: 9, t: 0, m: [m.x, m.z], then: () => { if (G.doing(m.id) === 'dance') { this.set(1.2); p.do('dance', o.clock()); } } }; else { this.set(1.2); p.do('dance', o.clock()); } } else if (both.test(d)) { this.set(d === 'dance' ? 1.2 : .92); p.do(d === 'clap' ? 'cheer' : d, o.clock() + (d === 'pose' ? 1900 : 0), d === 'pose' ? { k: 1, n: 2, front: G.look.yaw } : {}); }
     }
@@ -120,6 +120,12 @@ export function helpers(o) {
     }
     /* a high five with its player; false: no room for two just here */
     high(clap) { const m = owner(this.who), p = this.p; return !!m && this.meet(span(m) + span(p), () => { const at = o.clock() + 800; this.set(); G.do(m.id, 'five', at, { to: this.id }); p.do('five', at, { to: m.id }); if (clap) setTimeout(clap, 800); }); }
+    /* a job for two (two3d.js): it walks to j.at, turns to j.q, puts the lantern down beside j.lamp and calls j.on once it stands there; null: done, it comes along again */
+    work(j, aside) { const was = this.job; if (was === j) return; if (was && was.on_ && was.off) was.off(this.p); if (!j && aside && this.p && M.free(...aside)) j = { at: aside, q: this.p.q, on: () => { this.job = null; this.pick(); this.B.put(this.p.x, this.p.z, this.p.q); } }; this.job = j || null; if (!j) { if (this.p) { this.pick(); this.B.put(this.p.x, this.p.z, this.p.q); } return; } this.meeting = null; if (this.p) this.p.stop(); j.on_ = false; j.t = 0; }
+    toil(dt, m) {
+      const j = this.job, p = this.p, B = this.B, d = Math.hypot(j.at[0] - B.x, j.at[1] - B.z); j.t += dt; if (j.on_) return; if (d > .09 && j.t < 9) { const far = d > .5; if (far) { if (B.step(dt, m, { go: j.at, room: .4 }) === 'lost') this.hop(); } else { const k = Math.min(1, dt * 1.5 / d); B.vx = (j.at[0] - B.x) * k / dt; B.vz = (j.at[1] - B.z) * k / dt; B.x += (j.at[0] - B.x) * k; B.z += (j.at[1] - B.z) * k; } return; }
+      B.x = j.at[0]; B.z = j.at[1]; B.vx = B.vz = 0; B.going = false; B.q += turn(B.q, j.q) * (1 - Math.exp(-dt * 9)); if (Math.abs(turn(B.q, j.q)) < .25 || o.calm) { B.q = j.q; if (j.lamp) this.down = [j.lamp[0], M.height(...j.lamp) + .296, j.lamp[1]]; j.on_ = true; j.on(p); }
+    }
     /* stays where it is for a while */
     stay(ms) { this.held = o.clock() + ms; }
     go() { if (this.state === 'gone') return; const p = this.p; this.state = 'gone'; if (p) { burst(p.x + p.ax, p.z + p.az, p.y); if (this.seat && R) R.along(this.who === 'me' ? G.me && G.me.id : this.who, null); G.leave(this.id); } this.lamp.end(); all.delete(this.who); }
@@ -128,6 +134,7 @@ export function helpers(o) {
     step(dt) {
       const m = owner(this.who), p = this.p; if (!p || this.state !== 'here') return; if (!m) { this.go(); return; } this.mimic(); const oid = m.id;
       if (m.riding) { this.along(dt, m, oid); return; } if (this.seat) { this.seat = false; if (R) R.along(oid, null); this.B.put(p.x, p.z, p.q); this.wait = 0; }
+      if (this.job) { this.toil(dt, m); return; }
       const q = { cam: cam(m), folk: folk(m, p), still: !!(p.act && p.act.still) || o.clock() < (this.held || 0) }; if (this.down && !p.act && !/^(dance|cheer|pose|sit|clap)$/.test(this.seen)) this.pick(); if (G.look && o.shot && o.shot()) { const y = o.shot().yaw, k = 1.6 + this.B.wide; q.go = [m.x + Math.cos(y) * k, m.z - Math.sin(y) * k]; q.still = false; if (!M.free(...q.go)) q.go = [m.x - Math.cos(y) * k, m.z + Math.sin(y) * k]; if (this.B.step(dt, m, q) === 'there') this.B.q += turn(this.B.q, y) * (1 - Math.exp(-dt * 8)); return; }
       const e = this.meeting; if (e) { e.t += dt; if (Math.hypot(m.x - e.m[0], m.z - e.m[1]) > .5 || e.t > 5) this.meeting = null; else { const r = this.B.step(dt, m, { go: e.at, room: e.d - .06, folk: q.folk }); e.near = e.near || r === 'there'; if (e.near && !p.going && !this.B.going && (e.still = (e.still || 0) + dt) > .12) { this.meeting = null; this.stay(3400); e.then(this); } return; } }
       if (this.rests(dt, m, p)) return; const s = this.B.step(dt, m, q); if (s === 'lost') this.hop(); this.greets(dt, p);

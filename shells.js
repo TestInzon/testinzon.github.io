@@ -48,7 +48,7 @@
     review: 3, reviewMax: 25, streak: 10, rest: 2,      // a verse, the most for a day's verses, the most for days in a row
     verse: 4, verseDay: 13, chapter: 13, badge: 20, one: 50,
     solo: 12, soloDay: 3, tog: [20, 24, 27, 30], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
-    fish: 6, fishDay: 10, driver: 1, quest: 6,      // in the world: a fish kept, so many a day; of it to whoever steers the boat; what a place's own quest pays, once a day in each
+    fish: 6, fishDay: 10, driver: 1, quest: 6, two: 6, twoFriend: 8,      // in the world: a fish kept, so many a day; of it to whoever steers the boat; what a place's own quest pays, once a day in each
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
@@ -336,6 +336,11 @@
       if (QUESTS.indexOf(ev.place) < 0 || (d.q || {})[ev.place]) return null;
       (d.q = d.q || {})[ev.place] = 1; add("quest", P.quest, { place: ev.place });
     }
+    // A thing for two (two.js), once a day in each place, beside its quest: { place, friend: with a friend, not with the helper }
+    else if (ev.type === "two"){
+      if (QUESTS.indexOf(ev.place) < 0 || (d.two || {})[ev.place]) return null;
+      (d.two = d.two || {})[ev.place] = 1; add("two", ev.friend ? P.twoFriend : P.two, { place: ev.place });
+    }
     else if (ev.type === "badge"){
       h.ach = h.ach || {};
       if (h.ach[ev.id] || /^origin_/.test(ev.id)) return null;
@@ -413,6 +418,7 @@
     var over = Math.max(0, num(d.fish) + num(gd.fish) - P.fishDay); if (num(gd.fish)){ n -= over * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
     if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); }
     Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
+    Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]) n -= P.two; else d.two[k] = 1; });
     if (gd.done) d.done = 1;
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
@@ -1148,9 +1154,9 @@
     review: function(o){ line = null; return run(Object.assign({ type: "review" }, o)).then(told); },
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
     // In the world: resolves with what was paid, or null when the day has had its fish, or its quest there
-    fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, tip: function(key){ return run({ type: "tip", key: key }); },
-    world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; });
-      return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
+    fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, two: function(place, friend){ return run({ type: "two", place: place, friend: !!friend }); }, tip: function(key){ return run({ type: "tip", key: key }); },
+    world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
+      return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
     // v2.374.0: the account's achievements, once a page: one that was earned and never paid (the page was left in between) is paid now, without a word
     badges: function(all){

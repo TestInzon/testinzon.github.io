@@ -61,7 +61,7 @@ async function enter(){
     var small = Math.min(innerWidth, innerHeight) < 700, light = TPGL.eased() >= 2 || (small && (navigator.hardwareConcurrency || 4) <= 4), M = await import("./square-walk.js" + VER);
     V = await M.village({ spied: spied, box: $("sqView"), clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, steps: steps, calm: calm(), light: light, tap: tap, door: atDoor, drawn: tagsDraw });
     var k = kept(), at = k && V.map.free(k.x, k.z) ? [k.x, k.z, k.q] : arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
-    screen(); meet(); water(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
+    screen(); meet(); water(); two(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); V.more(); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
     setInterval(function(){ if (V && !document.hidden) V.day(day()); }, 250); TPDay.on(function(n){ if (V && !document.hidden) near.say(n.dark ? W.dusk : W.dawn, { hint: n.dark ? "dusk" : "dawn", rank: 2, ms: 4500 }); if (X) X.paint(); });
   } catch(e){ console.warn("village", e); dry(); if (X){ X.end(); near.end(); X = near = null; } if (V){ V.end(); V = null; } laid(); }
 }
@@ -70,6 +70,13 @@ var wetN = 0; function dry(){ wetN++; var W0 = S.water; S.water = null; if (W0) 
 async function water(){ if (S.WATER === false || !V || !near) return; dry(); var n = wetN; try { if (!root.TPSquareWater) await new Promise(function(ok, no){ var e = document.createElement("script"); e.src = "square-water.js" + VER; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
   if (n !== wetN || !V) return; var W1 = await TPSquareWater({ V: V, el: el, net: S.net && S.net.id ? S.net : null, near: near, line: line, busy: function(){ return !!(open_ || X.card || V.spying || dozing || el.classList.contains("snap")); }, play: play, calm: calm(), lang: function(){ return RRG.langPref(); } }); if (n !== wetN || !V) return W1.end(); S.water = W1; } catch(e){ console.warn("water", e); } }
 function wet(k){ var W0 = S.water; return !!(W0 && W0[k]); }
+/* ── things for two ── the mill's gate (two.js), fetched once one stands in the village; S.TWO = false and it isn't there */
+async function two(){
+  if (S.TWO === false || !V || !near) return; try { var e = document.createElement("link"); e.rel = "stylesheet"; e.href = "two.css" + VER; document.head.appendChild(e);
+    for (var f of "two-core.js two.js".split(" ")) await new Promise(function(ok, no){ var j = document.createElement("script"); j.src = f + VER; j.onload = ok; j.onerror = no; document.head.appendChild(j); }); if (!V) return;
+    S.two = TPTwo.open({ V: V, near: near, host: el, place: "village", ver: VER, calm: calm(), lang: function(){ return RRG.langPref(); }, clock: function(){ return RRG.serverNow(); }, dark: function(){ return TPDay.now().dark; }, net: function(){ return S.net; }, play: play, say: function(t, ms){ near.say(t, { of: "two", ms: ms }); }, name: function(id){ var p = S.people[id]; return p ? p.name : ""; },
+      helper: root.TPHelper && TPHelper.ON ? { on: function(){ return TPHelper.here(); }, call: function(){ if (!TPHelper.here()) hp("go"); } } : null }); if (S.two) V.first.push(S.two.step); } catch(x){ console.warn("two", x); }
+}
 /* ── the helper ── (helper.js: who it is, helper3d.js: how one sees it) fetched the first time somebody has one */
 var aiding = null; S.helper = function(){ return aide(); }; function aide(){
   if (!root.TPHelper || !TPHelper.ON || !V) return Promise.resolve(null); return aiding || (aiding = import("./helper3d.js" + VER).then(function(M){
@@ -139,7 +146,7 @@ function meet(){
   S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null, h: S.h || null }, blocked: names, may: function(n){ return S.WHO !== "friends" || friend(n); }, on: {
     in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (S.people[id] && ways[id]) V.G.told(id, ways[id]); theirs(id); }).catch(function(){}); },
     line: function(id, key, text){ if (S.water) S.water.heard(id, key, text); },
-    out: function(id){ if (S.water) S.water.out(id); if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
+    out: function(id){ if (S.water) S.water.out(id); if (S.two) S.two.out(id); if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ S.people[id] = p; V.G.dress(id, p); theirs(id); },
     way: function(id, m){ ways[id] = m; V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ var p = V.G.me; if (p) S.net.here(p.x, p.z); water(); },
     alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); water(); if (why === "tab") line(w("tab"), 6000, 0); } } });
   if (!S.unwatch && root.TPOpen) S.unwatch = TPOpen.watch(RRG._db, blockedNames, atDoors);
@@ -167,6 +174,7 @@ function acted(id, what, at, x){
   var p = S.people[id], mine = S.net && S.net.id, to = x === mine ? ME : x; if (!p) return;
   if (what === "say"){ var s = SAYS[+x]; if (s){ speak(id, l(s)); V.G.do(id, "talk", RRG.serverNow()); } return; } if (what === "ask"){ if (x === "five:" + mine){ fiveFrom = id; sheet(); play("bell"); setTimeout(function(){ if (fiveFrom === id){ fiveFrom = ""; sheet(); } }, 9000); } return; }
   if (what === "five"){ V.G.do(id, "five", at, { to: to }); V.G.do(to, "five", at, { to: id }); if (to === ME){ fiveTo = ""; sheet(); setTimeout(function(){ play("clap"); }, Math.max(0, at - RRG.serverNow())); } return; }
+  if (what === "two"){ if (S.two) S.two.told(id, x, at); return; }
   if (what === "doze"){ p.doze = x !== "off"; return; } if ((what === "dance" || what === "sit") && x === "off"){ V.G.stop(id); return; } V.G.do(id, what, at, { to: to });
 }
 function five(id){ fiveTo = id; S.net.act("ask", RRG.serverNow(), "five:" + id); V.G.near(id); overDraw(""); sheet(); setTimeout(function(){ if (fiveTo === id){ fiveTo = ""; sheet(); } }, 9500); }
@@ -222,7 +230,7 @@ function tagsDraw(dt){
   });
   Object.keys(tags).forEach(function(id){ if (!seen[id] && id !== ME){ tags[id].remove(); delete tags[id]; } });   // whoever has gone takes the name along
   V.signs(W0, H0).forEach(function(q){ var t = signs[q.id]; if (!t){ t = signs[q.id] = document.createElement("div"); t.className = "sq-sign"; t.innerHTML = '<img src="' + RRG.GAME_CARDS[q.id].icon + '" alt=""><span></span>'; box.appendChild(t); } var c = crowdAt(q.id), nm = game(q.id) + (c ? " · " + w("waiting", { n: c }) : ""); if (t.lastChild.textContent !== nm) t.lastChild.textContent = nm; var on = !q.away && q.far < 34 && q.far > 5 && open_ !== "at:" + q.id && q.y > 70; t.classList.toggle("on", on); if (on || t._on){ t.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px) translate(-50%,-100%)"; } t._on = on; });
-  var m = V.G.me, d = V.G.doing(ME); if (m){ if (S_at) walked += Math.min(1, Math.hypot(m.x - S_at[0], m.z - S_at[1])); S_at = [m.x, m.z]; } var f = wet("fishing"), b = wet("aboard"), g = d + f + b + wet("steers"); if (S._d !== g){ S._d = g; X.away({ jump: d === "sit" || f || b, stick: f || b && !wet("steers"), bag: f, map: f }); }
+  var m = V.G.me, d = V.G.doing(ME); if (m){ if (S_at) walked += Math.min(1, Math.hypot(m.x - S_at[0], m.z - S_at[1])); S_at = [m.x, m.z]; } var f = wet("fishing"), b = wet("aboard"), g = d + f + b + wet("steers"); if (S._d !== g){ S._d = g; X.away({ jump: d === "sit" || d === "two" || f || b, stick: f || b && !wet("steers"), bag: f, map: f }); }
   near.step(dt || .016); grow(); if (X.card === "map" && now - (S._m || 0) > 200){ S._m = now; mapDraw(); }
 }
 

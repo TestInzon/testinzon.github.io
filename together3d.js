@@ -24,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.726.0';
-import './house-show3d.js?v=2.726.0';
-import { MOVES, span } from './together-moves.js?v=2.726.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.727.0';
+import './house-show3d.js?v=2.727.0';
+import { MOVES, span } from './together-moves.js?v=2.727.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -58,7 +58,7 @@ export function company(o) {
     aim(t) { return W.at(this.way, this === me ? t : t - LATE); }
     step(dt, t) {
       const a = this === me && stick ? pushed(dt, t) : this.aim(t), far = Math.hypot(a.x - this.x, a.z - this.z), x0 = this.x, z0 = this.z, k = this === me ? 1 : far > 2.6 ? 1 : 1 - Math.exp(-real * 13);
-      this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = M.y(this.x, this.z); this.y += (y - this.y) * (1 - Math.exp(-dt * 12));
+      this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = M.y(this.x, this.z) + (this.lift || 0) /* on a crate, two3d.js */; this.y += (y - this.y) * (1 - Math.exp(-dt * 12));
       const jump = far > 2.6 && this !== me, vx = jump ? 0 : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
       const to = this.act && this.act.face ? open(this.act.face(this)) : null, q = to != null ? to : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (this.going ? 9 : 7)));
       if (o.soft) this.apart(dt); this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
