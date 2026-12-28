@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.673.0] — 2026-12-29 AEDT — Back is the page you pressed on, and small messages leave Start match in sight
+
+- **Found in** the stress test of everything new (rooms of twelve in five teams, and the site as one app).
+- **Back:** from a friend's garage, and from My house opened on My profile or in the pop-up about shells, the phone's back button jumped over the page one came from.
+  These buttons replaced the page instead of taking a step (`rrgGo(url, true)` is a step now). Being sent on, like after leaving a room, still leaves nothing behind.
+- **Lobby, all games:** "You're in the Purple team now." and other small messages lay on Leave and Start match for three and a half seconds. They stand above that bar now.
+- **Results of three teams or more:** a team with everything right reads 100%, not 100.0%, beside 96.5%.
+- **Checks:** `check-v2-step-back.js` (every press that leads on), `on-top.mjs` (the small message in every lobby size).
+- **Status:** On Test. No change to the Firebase rules.
+
 ## 🐛 [2.672.0] — 2026-12-29 AEDT — "New personal best!" belongs to the verses it was made on
 
 - **Found in** the stress test of everything new: the practice database held a best under the name "undefined" for every account that had played Fast & Victorious.

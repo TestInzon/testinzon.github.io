@@ -971,7 +971,7 @@
     if (answered || Date.now() - c.at > 4000){ first = 0; change(function(h){ if (h.told || !h.purse) return null; h = copy(h); h.told = 1; return { h: h }; }); }
     c.el.classList.remove("show"); document.documentElement.classList.remove("tc-open"); document.body.classList.remove("tc-open");
     setTimeout(function(){ c.el.remove(); pop = null; calm = 0; if (!go && c.back && document.contains(c.back) && c.back !== document.body) try { c.back.focus({ preventScroll: true }); } catch(e){} }, 200);
-    if (go) (root.rrgGo || function(u){ location.href = u; })("house.html");
+    if (go) (root.rrgGo || function(u){ location.href = u; })("house.html", true);
   }
   document.addEventListener("keydown", function(ev){
     if (!pop) return;

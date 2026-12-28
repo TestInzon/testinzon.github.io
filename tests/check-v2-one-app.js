@@ -36,7 +36,7 @@ check("and the speaker is the one that stays", /stay \? stay\.AC/.test(read("sfx
 check("Firebase is only ever reached through RRG.init and Origin's own start, which wait while a page is made ready", all.filter(([f, c]) => /firebase\.initializeApp\(/.test(c)).every(([f]) => ["app-common.js", "origin.html", "conn.js", "plain.js", "impostor.html"].includes(f)), all.filter(([f, c]) => /firebase\.initializeApp\(/.test(c)).map(x => x[0]));
 for (const [f, fn] of [["stamp.html", "mpInit"], ["fast-victorious.html", "mpInit"], ["impostor.html", "impInit"]]) check(f + ": " + fn + " waits too", new RegExp("function " + fn + "\\(\\)\\{\\s*if \\(document\\.prerendering\\)\\{ document\\.addEventListener\\(\"prerenderingchange\", " + fn).test(read(f)));
 check("RRG.init waits", /RRG\.init = function\(\)\{[\s\S]{0,1600}?if \(document\.prerendering\)\{/.test(read("app-common.js")));
-check("moving is one function", /TPInside\.go\(url, true\)/.test(read("app-common.js")) && /if \(window\.TPInside\) return;/.test(read("app-common.js")));
+check("moving is one function", /TPInside\.go\(url, !step\)/.test(read("app-common.js")) && /if \(window\.TPInside\) return;/.test(read("app-common.js")));
 check("visits are counted inside too, and once", /window\.top !== window && !window\.TPInside/.test(read("visits.js")));
 check("the browser check runs at every release", /one node tests\/one-app\.mjs/.test(read("tests/run-all.sh")));
 /* the switch itself, tried out: who gets the one page? */

@@ -254,18 +254,19 @@
     var l = KEYS.filter(function(x){ return typeof avgs[x] === "number"; }), v = avgs[KEYS[team - 1]];
     return !!team && l.length > 1 && typeof v === "number" && l.every(function(x){ return v >= avgs[x]; });
   }
+  function whole(n){ return n.replace(/^100\.0+$/, "100"); }      // everything right is 100, also beside a 96.5
   // 88 and 84, or 88.3 and 87.9 where whole numbers would read as a draw.
   function shown(s){
     var a = Math.round(s.a), b = Math.round(s.b);
     if (a !== b || s.win === 0) return [String(a), String(b)];
     var d = Math.abs(s.a - s.b) >= .05 ? 1 : 2;
-    return [s.a.toFixed(d), s.b.toFixed(d)];
+    return [s.a.toFixed(d), s.b.toFixed(d)].map(whole);
   }
   function nums(s){ return s.n > 2 ? shownMany(s) : shown(s).map(function(n){ return n + root.TPTeams.unit; }); }
   // One text per team, by its number less one; a decimal for all where two different ones would read alike.
   function shownMany(s){
     var l = table(s), clash = function(d){ return l.some(function(r, i){ return i && l[i - 1].place !== r.place && l[i - 1].v.toFixed(d) === r.v.toFixed(d); }); }, d = !clash(0) ? 0 : !clash(1) ? 1 : 2, out = [];
-    l.forEach(function(r){ out[r.team - 1] = r.v.toFixed(d) + root.TPTeams.unit; });
+    l.forEach(function(r){ out[r.team - 1] = whole(r.v.toFixed(d)) + root.TPTeams.unit; });
     return out;
   }
   //__TM_PURE_END__

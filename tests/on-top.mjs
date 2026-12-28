@@ -4,6 +4,7 @@
 // set-up and at the result with everything a result can hold (best self, new verses, a badge), and at the result with bots,
 // nine sizes, English and Korean. Every button that is whole in the window as the screen opens must be the thing one touches,
 // from its left end to its right. Fails too if the way out is missing, or if on a wide screen it left its corner.
+// The small message of a lobby ("You're in the Purple team now.") must stand above the bar with Leave and Start.
 // tests/run-all.sh runs it; without a browser it says NOT RUN.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,8 +47,13 @@ await Promise.all(jobs.map(async ([g, lang]) => {
     }
     check([g, lang, st, w + "x" + h].join(" ") + ": nothing floats over a button", !found.size, [...found]);
   }
+  // the small message ("You're in the Purple team now.") comes above the lobby's bar, and is at the foot again without one
+  for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h });
+    const r = await p.evaluate(async () => { const b = document.getElementById("pgBar"); document.body.appendChild(b); b.hidden = false; RRG.toast("Bartholomew, you're in the Purple team now."); await new Promise(r => setTimeout(r, 60));
+      const t = document.getElementById("rrgToast").getBoundingClientRect(), f = b.getBoundingClientRect(); b.hidden = true; RRG.toast("Copied"); await new Promise(r => setTimeout(r, 60)); return { over: t.bottom - f.top, bar: f.height, foot: innerHeight - document.getElementById("rrgToast").getBoundingClientRect().bottom, in: t.left >= 0 && t.right <= innerWidth && t.top > 0 }; });
+    check([g, lang, "lobby", w + "x" + h].join(" ") + ": a small message stands above the bar", r.bar > 40 && r.over <= 0 && r.in, r); check([g, lang, w + "x" + h].join(" ") + ": and at the foot without one", r.foot < 40, r); }
   check(g + " " + lang + ": nothing broke", !errs.length, errs.slice(0, 3)); await p.close();
 }));
 await b.close(); srv.close();
 if (bad.length){ console.log("on-top: " + bad.length + " FAILED\n  " + bad.slice(0, 40).join("\n  ")); process.exit(1); }
-console.log("on-top: all " + pass + " passed (both races alone, set-up and result, nine sizes, English and Korean)");
+console.log("on-top: all " + pass + " passed (both races alone, set-up and result, a lobby's small message, nine sizes, English and Korean)");

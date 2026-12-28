@@ -228,12 +228,13 @@ window.TPGL = (function(){
     }
   };
 })();
-function rrgGo(url){
+// step: somebody pressed for it, so the page they were on stays one step back. Without it (a way in, a room left) the page is replaced.
+function rrgGo(url, step){
   // Page navigation in one place (the test harness hooks window.__rrgTestGo).
   if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo(url); return; }
   // v2.173.0: someone's seat is being given up from this page: that first.
   // The site as one app (one-app.js): only the page inside changes.
-  const way = window.TPSeat && TPSeat.leaving(), go = function(){ if (window.TPInside) TPInside.go(url, true); else window.location.replace(url); };
+  const way = window.TPSeat && TPSeat.leaving(), go = function(){ if (window.TPInside) TPInside.go(url, !step); else if (step) window.location.href = url; else window.location.replace(url); };
   if (way){ way.then(go); return; }
   go();
 }
@@ -1547,7 +1548,7 @@ RRG.friendMore = rrgFriendMore;
 RRG.visit = function(uid){
   if (!RRG.friends[uid]) return;
   try { sessionStorage.setItem("tp_visit", uid); } catch(e){ return; }
-  if (/(^|\/)house\.html$/.test(location.pathname)){ location.hash = "visit"; location.reload(); } else rrgGo("house.html#visit");
+  if (/(^|\/)house\.html$/.test(location.pathname)){ location.hash = "visit"; location.reload(); } else rrgGo("house.html#visit", true);
 };
 RRG.wavedToday = function(uid){ const at = (((RRG.profile || {}).waves) || {})[uid], now = RRG.serverNow(); return typeof at === "number" && at <= now + 60000 && new Date(at).toDateString() === new Date(now).toDateString(); };
 RRG.wave = function(uid){
@@ -2486,6 +2487,8 @@ function rrgToastShow(msg, arts, ms, inRoom){
       document.body.appendChild(el);
     }
     if (window.TPAch) TPAch.paint(el, msg, arts, inRoom && botWords(msg)); else if (inRoom) el.innerHTML = botWords(msg); else el.textContent = msg;
+    // In a lobby the bar with Leave and Start stands at the foot: above it, never on its buttons (tests/on-top.mjs)
+    const foot = document.getElementById("pgBar"); el.style.bottom = foot && !foot.hidden && foot.offsetHeight ? Math.round(innerHeight - foot.getBoundingClientRect().top + 12) + "px" : "";
     void el.offsetWidth; // restart the fade if it was mid-dismiss
     el.classList.add("show");
     if (RRG._toastTimer) clearTimeout(RRG._toastTimer);
@@ -2820,7 +2823,7 @@ function rrgNotifyFire(evt){
     const n = new window.Notification(evt.title, { body: evt.body, tag: evt.tag, icon: "assets/favicon-192.png?i=6" });
     n.onclick = function(){
       try { window.focus(); } catch(e){}
-      rrgGo(evt.url);
+      rrgGo(evt.url, true);
       try { n.close(); } catch(e){}
     };
     return true;
