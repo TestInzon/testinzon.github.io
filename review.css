@@ -24,12 +24,16 @@
 .td-bar{ height:10px; margin:2px 0 8px; border-radius:999px; background:color-mix(in srgb, var(--accent) 14%, var(--panel)); overflow:hidden; } .td-bar i{ display:block; height:100%; border-radius:999px; background:var(--accent); }
 .td-pt{ margin:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 14px; color:var(--ink-mid); } .td-pt b{ font-weight:600; color:var(--ink); }
 .td-card .td-more{ display:inline-flex; align-items:center; gap:4px; justify-self:start; margin-top:6px; min-height:44px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; } .td-card .td-more:hover{ text-decoration:underline; }
-@container (max-width:599px){   /* a phone with something to do now: the next days wait on the calendar, one press away */
+@container (max-width:679px){   /* a phone with something to do now: the next days wait on the calendar, one press away */
   .panel.td-card:has(> .quiet):not(.hidden){ grid-template-columns:auto 1fr; column-gap:22px; } .td-card:has(> .quiet) > :is(h2, .td-a, .td-note){ grid-column:1 / -1; }
   .quiet:is(.td-rh), .quiet > :is(.td-days, .td-q){ display:none; } .td-b.quiet{ padding-top:18px; } .td-card:has(> .quiet) .td-more{ margin-top:18px; }
 }
+@container (min-width:460px) and (max-width:679px){   /* a large phone, or Home beside the garage: the button stands beside its words */
+  .td-a{ display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:24px; } .td-card button.td-go{ grid-column:2; grid-row:1 / 3; margin:0; align-self:center; } .td-a .td-big:only-of-type{ grid-row:1 / 3; align-self:center; }
+  .td-card:has(> .td-b:not(.quiet) > button) .td-more{ margin-top:-44px; justify-self:end; }
+}
 @container (max-width:310px){ .panel.td-card:has(> .quiet):not(.hidden){ grid-template-columns:minmax(0, 1fr); } .td-card:has(> .quiet) .td-more{ margin-top:6px; } .td-days li{ font-size:.8rem; letter-spacing:-.02em; } .td-days{ gap:1px; } }
-@container (min-width:600px){
+@container (min-width:680px){
   .panel.td-card:not(.hidden){ grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .td-card > h2{ grid-area:1 / 1; margin:0; align-self:center; } .td-more{ grid-area:1 / 2; } .td-card .td-more{ justify-self:end; margin:0; }
   .td-rh{ grid-area:1 / 2; margin:0; padding:0 126px 0 28px; border:0; border-left:1px solid var(--hairline); display:flex; align-items:center; min-height:44px; line-height:1.3; } .td-card:not(:has(> .td-more)) > .td-rh{ padding-right:0; }
@@ -123,6 +127,7 @@ html.rv-open .rrg-toast{ z-index:1700; top:var(--rv-say, calc(10px + env(safe-ar
 .rs-grid{ display:grid; grid-template-columns:minmax(0, 1fr); gap:16px; } .rs-grid > .panel{ margin:0; }
 @container (min-width:600px){ .rs-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; } .rs-grid > :is(.td-card, .rs-all){ grid-column:1 / -1; } .rs-grid.no-map > .rs-ways{ grid-column:1 / -1; } }
 @container (min-width:1500px){ .rs-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } .rs-grid:not(:has(> .rs-map ~ .rs-map)) > .rs-ways{ grid-column:span 2; } }
+[data-rs-title]:focus{ outline:none; }      /* a part's title takes the focus for a screen reader, nobody can press it */
 .rs-map{ display:flex; flex-direction:column; justify-content:flex-start; color:var(--ink); text-decoration:none; transition:box-shadow .18s ease; } .rs-map:hover{ box-shadow:0 10px 30px rgba(0,100,209,.14); }
 .rs-main .rs-map h2{ margin:0; padding:0; font-size:1.15rem; } .rs-main .rs-map h2::before{ content:none; }
 .rs-cells{ display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:clamp(4px, 1.4cqi, 8px); margin:14px 0 0; }

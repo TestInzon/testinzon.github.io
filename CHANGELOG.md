@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.635.0] — 2026-12-28 AEDT — Today beside the garage has room again, and no frame around a part's title
+
+- **Today card between a phone and a Fold in width, and on Home beside the garage**: what comes next stands below instead of in a narrow second column, and Start stands beside its words.
+- **Plan, calendar, verse list and past reviews on "Your verses"**: with a keyboard, the title of the part just opened had a frame as if it could be pressed. It hands a screen reader its place as before, without the frame.
+
 ## 🎨 [2.634.0] — 2026-12-28 AEDT — Your verses: chapters side by side begin at the same height
 
 - **The chapter maps on "Your verses"** stood in the middle of their card, so two chapters of different length had headings at different heights. They all begin at the top now.
