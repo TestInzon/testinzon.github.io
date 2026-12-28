@@ -7,7 +7,8 @@
                     players: { ID: { name, uid, avatarId, look, isHost, online, offlineSince, joinedAt, tab } },
                     m:  { ID: { w: a line of TPWay, d: what they do, "wave|time|with whom" } },
                     go: { by, name, game, ts, yes: { ID: true }, code },      let's play that: the activity's own code comes last
-                    shot: { by, id, ts, data, pic, yes: { ID: true }, keep: { ID: "ask" or true or false } } }      let's step into that photo; who is in it has its id in their seat (mem)
+                    shot: { by, id, ts, data, pic, yes: { ID: true }, keep: { ID: "ask" or true or false } } }      let's step into that photo; who is in it has its id in their seat (mem);
+                    out in a seat: they are on their way out of the door, into the village (way-out.js)
    It is the games' own kind of room, so the rules in force hold for it as they are: read by whoever is signed in and knows the code, written by
    whoever has a seat in it. It takes none of the 100 places of its own, because the page's one line carries it.
 
@@ -28,7 +29,7 @@ function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 /* who sits there, as far as a page may believe it */
 function clean(id, p){
   if (!p || typeof p !== "object" || typeof p.name !== "string") return null;
-  return { id: id, name: p.name.slice(0, 40), avatarId: String(p.avatarId || "").slice(0, 40), look: p.look && typeof p.look === "object" ? p.look : null, host: p.isHost === true, online: p.online !== false, since: +p.offlineSince || 0, joinedAt: +p.joinedAt || 0, tab: p.tab || "", mem: /^[a-z2-7]{12}$/.test(p.mem || "") ? p.mem : "" };
+  return { id: id, name: p.name.slice(0, 40), avatarId: String(p.avatarId || "").slice(0, 40), look: p.look && typeof p.look === "object" ? p.look : null, host: p.isHost === true, online: p.online !== false, since: +p.offlineSince || 0, joinedAt: +p.joinedAt || 0, tab: p.tab || "", out: p.out === true, mem: /^[a-z2-7]{12}$/.test(p.mem || "") ? p.mem : "" };
 }
 function act(s){ var a = typeof s === "string" && s.length < 90 ? s.split("|") : [], t = parseInt(a[1], 36); return a.length >= 2 && ACTS.test(a[0]) && isFinite(t) ? { what: a[0], at: t, x: a[2] || "" } : null; }
 function shot(s){ if (!s || typeof s !== "object" || typeof s.by !== "string" || typeof s.data !== "string" || s.data.length > SHOT || !/^[a-z2-7]{12}$/.test(s.id || "") || !isFinite(s.ts)) return null; var pic = typeof s.pic === "string" && s.pic.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/.test(s.pic) ? s.pic : ""; return { by: s.by, ts: +s.ts, id: s.id, data: s.data, pic: pic, yes: s.yes && typeof s.yes === "object" ? s.yes : {}, keep: s.keep && typeof s.keep === "object" ? s.keep : {} }; }

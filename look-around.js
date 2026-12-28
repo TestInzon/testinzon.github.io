@@ -12,6 +12,7 @@
      pointer goes into the room: moving it looks round with nothing held down, a press uses what the circle in the middle lies on (aim.js) or walks there, Escape gives the pointer back (then the
      buttons can be pressed; a press on the room takes it in again) and a second Escape goes out. Where a browser won't lend it, dragging looks round
      photo: a function giving { id, name, look, me, badges } of whoever lives here: then a photo can be taken (photo-cam.js); .start(true) begins with the camera
+     out: true shows "Go outside" among its buttons; the door itself always asks (way-out.js)
      .paint()   the button's words and place: after a change of language or size */
 (function(){
   "use strict";
@@ -20,7 +21,7 @@
     if (!o.view) return { paint: function(){}, on: function(){ return false; }, start: function(){}, stop: function(){}, used: function(){} };
     var view = o.view, on = false, hid = [], back = null, pushed = false, timer = 0, go = document.createElement("button"), bar = document.createElement("div");
     go.type = "button"; go.className = "look-go"; go.hidden = true; bar.className = "look-bar"; bar.hidden = true;
-    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" data-fades hidden></button><button type="button" class="look-walk look-photo" data-fades hidden></button><button type="button" class="look-done" data-fades></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pic = bar.querySelector(".look-photo"), cam = null, pad = document.createElement("div"), feet = false, busy = false, late = 0 /* asked to end while the eyes are shut: 1 by the way back, 2 by the page */, keys = {}, lids = document.createElement("div"), eyes = document.createElement("div"), dot = document.createElement("div"), mine = false, freed = 0, hand = "", over = null, aim = null;
+    bar.innerHTML = '<p class="look-how" role="status"></p><div class="look-row"><button type="button" class="look-walk" data-fades hidden></button><button type="button" class="look-walk look-photo" data-fades hidden></button><button type="button" class="look-walk look-out" data-fades hidden></button><button type="button" class="look-done" data-fades></button></div>'; var how = bar.firstChild, done = bar.querySelector(".look-done"), step = bar.querySelector(".look-walk"), pic = bar.querySelector(".look-photo"), outside = bar.querySelector(".look-out"), way = null, cam = null, pad = document.createElement("div"), feet = false, busy = false, late = 0 /* asked to end while the eyes are shut: 1 by the way back, 2 by the page */, keys = {}, lids = document.createElement("div"), eyes = document.createElement("div"), dot = document.createElement("div"), mine = false, freed = 0, hand = "", over = null, aim = null;
     eyes.className = "walk-pad look-pad"; eyes.hidden = true; eyes.innerHTML = "<i>" + RRG.ic("eye") + "</i>"; eyes.setAttribute("role", "img"); dot.className = "walk-dot"; dot.hidden = true; dot.innerHTML = "<p data-fades><kbd>Esc</kbd><span></span></p>";
     lids.className = "walk-lids"; lids.hidden = true; lids.innerHTML = "<i></i><i></i>"; lids.setAttribute("aria-hidden", "true");    pad.className = "walk-pad"; pad.hidden = true; pad.innerHTML = "<i>" + RRG.ic("walk") + "</i>"; pad.setAttribute("role", "img"); pad.dataset.fades = eyes.dataset.fades = "stick"; (o.host || view).appendChild(go); view.appendChild(bar); view.appendChild(pad); view.appendChild(eyes); view.appendChild(dot); view.appendChild(lids);
     // whoever never looked round yet on this device: Home says the words beside the icon until then, and a ring goes out from the button twice
@@ -30,7 +31,7 @@
       var g = RRG.ic("eye") + "<span>" + escapeHTML(RRG.t("look.go")) + "</span>", d = RRG.ic("x") + "<span>" + escapeHTML(RRG.t("look.done")) + "</span>";
       if (go._h !== g){ go._h = g; go.innerHTML = g; go.setAttribute("aria-label", RRG.t("look.go")); if (window.TPHint) go.setAttribute("data-hint", "look.go"); else go.title = RRG.t("look.go"); } if (done._h !== d){ done._h = d; done.innerHTML = d; }
       var w = RRG.ic(feet ? "eye" : "walk") + "<span>" + escapeHTML(RRG.t(feet ? "look.view" : "look.walk")) + "</span>"; if (step._h !== w){ step._h = w; step.innerHTML = w; } pad.setAttribute("aria-label", RRG.t("look.pad")); eyes.setAttribute("aria-label", RRG.t("look.padEyes")); dot.querySelector("span").textContent = RRG.t("look.free");
-      bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pic.hidden = !(o.photo && h && h.snap && !feet); var c = RRG.ic("picture") + "<span>" + escapeHTML(RRG.t("look.photo")) + "</span>"; if (pic._h !== c){ pic._h = c; pic.innerHTML = c; } pad.hidden = eyes.hidden = !(on && feet && touchy()); dot.hidden = !mine; bar.classList.toggle("mine", mine);
+      bar.classList.toggle("walks", on && feet); var h = o.h3(); go.hidden = on || !h; step.hidden = !(o.own && h && h.wander.walks()); pic.hidden = !(o.photo && h && h.snap && !feet); var c = RRG.ic("picture") + "<span>" + escapeHTML(RRG.t("look.photo")) + "</span>"; if (pic._h !== c){ pic._h = c; pic.innerHTML = c; } outside.hidden = !(o.out && window.TPWayOut && TPWayOut.on() && !cam); if (!outside.hidden){ var u = RRG.ic("outside") + "<span>" + escapeHTML(TPWayOut.words("out")) + "</span>"; if (outside._h !== u){ outside._h = u; outside.innerHTML = u; } } pad.hidden = eyes.hidden = !(on && feet && touchy()); dot.hidden = !mine; bar.classList.toggle("mine", mine);
     }
     // the circle one points with (aim.js): in the middle for whoever walks or uses the keys, else where the mouse is. A finger needs none
     function where(){ var h = o.h3(); if (!on || busy || !h || !h.wander.at || hand === "touch") return null; if (feet) return fine() ? "middle" : null; return hand === "key" ? "middle" : over; }
@@ -74,18 +75,29 @@
     document.addEventListener("mousemove", function(e){ if (!mine || !feet || busy) return; var h = o.h3(), f = h && h.wander.legs, x = e.movementX || 0, y = e.movementY || 0; if (!f || Math.abs(x) > 400 || Math.abs(y) > 400) return; f.look(-x * .0022, -y * .0022); used(); });      // now and then a browser reports one leap that nobody made
     view.addEventListener("pointerdown", function(e){ if (!on || !feet || busy || e.pointerType !== "mouse" || e.button) return; if (mine){ e.preventDefault(); e.stopPropagation(); pressed("middle"); used(); } else if (/^(CANVAS|IMG)$/.test(e.target.tagName) && document.pointerLockElement !== view)take(); }, true);
     function said(x){ how._soon = false; how.textContent = x; how.classList.toggle("on", !!x); clearTimeout(timer); if (x) timer = setTimeout(function(){ how.classList.remove("on"); }, 6000); }
+    /* the door (way-out.js): pressed, or walked into. A no puts them a few steps back inside. On Home its file comes only now */
+    function door(yes){
+      if (way){ way.off(); way.w.stop(); way = null; } if (!yes) return;
+      if (!window.TPWayOut){ if (VER && !door.asked){ door.asked = 1; var s = document.createElement("script"); s.src = "way-out.js" + VER; s.onload = function(){ if (on) door(true); }; document.head.appendChild(s); } return; }
+      var h = o.h3(), id = function(){ return (o.photo && o.photo() || {}).id; }; if (!h) return;
+      way = { off: TPWayOut.aim(h, id(), leave), w: TPWayOut.watch({ id: id, at: function(){ return feet && !busy && o.h3() === h && h.wander.legs ? h.wander.legs.at : null; }, ask: leave }) }; paint();
+    }
+    function leave(){
+      var h = o.h3(), id = (o.photo && o.photo() || {}).id, f = feet && h && h.wander.legs; if (busy || cam || !h) return; keys = {}; lift(); if (f) f.push(0, 0); if (way) way.w.asked(); quiet.wake();
+      TPWayOut.alone({ from: o.own ? "house" : "visit", back: pushed, at: function(){ return TPWayOut.seen(h.stage().C, view, id); }, no: function(){ if (f && feet && f.at.z < -1.1) f.go.apply(f, TPWayOut.inside(id, f.at)); } });
+    }
     function start(shoot){
       var h = o.h3(); if (on || !h) return; on = true; back = document.activeElement; 
-      clear(); root.classList.add("looking"); bar.hidden = false; go.hidden = true; paint(); o.size({ l: 0, t: 0, r: 0, b: 0 }); h.wander.on(true); h.wander.told = told; hand = over = null; aim.start(); quiet.start(); if (h.rest) h.rest(false);
+      clear(); root.classList.add("looking"); bar.hidden = false; go.hidden = true; paint(); o.size({ l: 0, t: 0, r: 0, b: 0 }); h.wander.on(true); h.wander.told = told; hand = over = null; aim.start(); quiet.start(); door(true); if (h.rest) h.rest(false);
       hint("tp_looked", "look.touch", "look.mouse"); done.focus({ preventScroll: true });
       try { history.pushState({ look: 1 }, ""); pushed = true; } catch(e){ pushed = false; } if (shoot === true) photo();
     }
     function stop(fromBack){
-      if (!on) return; if (busy){ late = late || (fromBack ? 1 : 2); return; } if (feet){ feet = false; give(); busy = true; blink(function(){ return o.h3() && o.h3().wander.walk(false); }, function(){ busy = false; var w = late; late = 0; stop(fromBack || w === 1); }); return; }
-      if (cam) cam.close(); on = false; keys = {}; aim.stop(); quiet.stop(); view.classList.remove("aims"); var h = o.h3(); if (h){ h.wander.on(false); h.wander.told = null; } root.classList.remove("looking"); hid.splice(0).forEach(function(x){ x[0].classList.remove("look-away"); x[0].inert = x[1]; }); bar.hidden = true; said("");
+      if (!on) return; if (window.TPWayOut && TPWayOut.state().open) TPWayOut.state().open.end(); if (busy){ late = late || (fromBack ? 1 : 2); return; } if (feet){ feet = false; give(); busy = true; blink(function(){ return o.h3() && o.h3().wander.walk(false); }, function(){ busy = false; var w = late; late = 0; stop(fromBack || w === 1); }); return; }
+      if (cam) cam.close(); on = false; door(false); keys = {}; aim.stop(); quiet.stop(); view.classList.remove("aims"); var h = o.h3(); if (h){ h.wander.on(false); h.wander.told = null; } root.classList.remove("looking"); hid.splice(0).forEach(function(x){ x[0].classList.remove("look-away"); x[0].inert = x[1]; }); bar.hidden = true; said("");
       o.size(); if (o.after) o.after(); paint(); var b = back && back.isConnected && back !== document.body ? back : go; b.focus({ preventScroll: true }); if (pushed && !fromBack){ pushed = false; history.back(); } pushed = false;
     }
-    go.addEventListener("click", function(){ start(); }); pic.addEventListener("click", photo); done.addEventListener("click", function(){ stop(); }); step.addEventListener("click", function(e){ if (!feet && !busy && (e.pointerType ? e.pointerType === "mouse" : !matchMedia("(pointer: coarse)").matches)) take(); walk(!feet); });
+    go.addEventListener("click", function(){ start(); }); pic.addEventListener("click", photo); done.addEventListener("click", function(){ stop(); }); outside.addEventListener("click", leave); step.addEventListener("click", function(e){ if (!feet && !busy && (e.pointerType ? e.pointerType === "mouse" : !matchMedia("(pointer: coarse)").matches)) take(); walk(!feet); });
     // the round pads: how far the thumb is from the middle is how fast. Each keeps its own finger, so both thumbs work at once
     var sticks = [[pad, "x", "y"], [eyes, "u", "v"]].map(function(q){ var p = q[0], knob = p.firstChild, id = 0;
       function thumb(e){ var b = p.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left) / r - 1, y = (e.clientY - b.top) / r - 1, l = Math.hypot(x, y) || 1, m = Math.min(1, l / .92); knob.style.transform = "translate(" + x / l * m * r * .56 + "px," + y / l * m * r * .56 + "px)"; p.style.setProperty("--push", m.toFixed(2)); keys[q[1]] = x / l * m; keys[q[2]] = -y / l * m; push(); used(); }

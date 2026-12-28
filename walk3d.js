@@ -4,6 +4,7 @@
      const F = walker({ S, C, who: () => character, out: () => [what is no obstacle], calm })
      F.on(true|false)    into the character's head, and back to where the camera stood, at once: look-around.js closes the eyes for that moment
      F.push(side, ahead, turn) the thumb pad or the keys, each -1 to 1      F.look(dx, dy) in radians      F.to(ray) walk to where the floor was tapped
+     F.go(x, z) walk to that spot by oneself
      F.step(dt)          F.apply(fov)   after the room's own camera is set     F.mix   0 outside, 1 inside
      F.print(R)          their shadow, just before the room is drawn      F.view()   where they look, for the head
    How far the stick is pushed is how fast they go (the owner, 27 Dec 2026: "tastefully increase speed the farther the joystick is pushed away from
@@ -129,6 +130,8 @@ export function walker(H) {
     /* where the head turns to: a point far out along the view, never the eye itself, which is inside the head (it twitched) */
     view() { return on ? (eye = eye || new THREE.Vector3()).set(x - Math.sin(yaw) * Math.cos(pitch) * 6, y + 1.4 + Math.sin(pitch) * 6, z - Math.cos(yaw) * Math.cos(pitch) * 6) : null; },
     to(ray) { if (!on) return false; const o = ray.ray.origin, d = ray.ray.direction; let p = null; for (let t = .2; t < 26; t += .04) { const a = o.x + d.x * t, b = o.z + d.z * t, h = o.y + d.y * t; if (cell(a, b) < 0) break; if (h <= M.y(a, b) + .02) { p = [a, b]; break; } if (h > .3 && h < tall && M.full[cell(a, b)]) { p = [a, b]; break; } } if (!p) return false; const s = near(...p); if (!s) return false; way = route(...s); if (!way.length) { way = null; return false; } if (H.calm) { [x, z] = way[way.length - 1]; y = M.y(x, z); way = null; } return true; },
+    /* a few steps to a spot of the floor, the eyes going along (way-out.js: back inside after a no) */
+    go(a, b) { if (!on) return false; const s = near(a, b); if (!s) return false; side = ahead = veer = tilt = 0; if (H.calm) { [x, z] = s; y = M.y(x, z); yaw = yawTo = Math.PI; way = null; return true; } way = route(...s); if (!way.length) { way = null; return false; } return true; },
     step(dt) { if (!on) return; const g = 1 - Math.exp(-dt * 18);
       let tx = 0, tz = 0; const l = Math.hypot(side, ahead);
       if (way) { const [px, pz] = way[0], d = Math.hypot(px - x, pz - z), last = way.length === 1; let far = d; for (let i = 1; i < way.length; i++) far += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);

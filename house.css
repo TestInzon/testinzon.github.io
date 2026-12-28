@@ -161,7 +161,7 @@ body.house-page #projBg{ display:none; }
 .is-visit .hs-note{ margin-top:4px; }
 
 /* Every piece where its owner wants it (arrange.js): the garage gets the room, the panel keeps to what is needed */
-.hs-arranging :is(#hsTabs, #hsPose, #hsChange, .hs-grip, .hs-fold, .look-go){ display:none !important; }
+.hs-arranging :is(#hsTabs, #hsPose, #hsChange, .hs-grip, .hs-fold, .look-go, .way-go){ display:none !important; }
 .hs-arranging .hs-canvas{ touch-action:none; }
 .hs-arr{ padding-top:2px; } .hs-arr .hs-keys{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .hs-arr .hs-keys{ margin:0; } @media (hover:hover) and (pointer:fine){ .house-page:has(:focus-visible) .hs-arr .hs-keys{ position:relative; width:auto; height:auto; clip-path:none; white-space:normal; font-size:.88rem; margin-top:4px; } }

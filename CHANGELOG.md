@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.732.0] — 2026-12-29 AEDT — Out of the door, into the village
+
+- Every garage has a way out. Walk into the opening at the back of any of the ten homes, or press it, and it asks: "Go out to the village square?" A yes fills the window with daylight, and you stand by the fountain. A no takes you a few steps back inside, and it doesn't ask again until you walk out anew
+- It works in your own garage, in a friend's you only look at, and while friends are in one together
+- Go together: ask whoever is with you along. Everybody who says yes arrives side by side; who would rather stay, stays. The others read who went out
+- A button "Go outside" stands in My house, in a friend's garage and while looking around. Home has none
+- With friends in a garage, the village is also one of the things to do together, on devices without 3D as well
+- In the village, friends now stand exactly where they are from the first moment
 ## 🛵 [2.731.0] — 2026-12-29 AEDT — Vehicles in the village: call yours, ride it, take a friend along
 
 - **Asked by:** the owner, 28 Dec 2026: "allow people to use their vehicles anywhere", "Bounce off, even vehicles bounce off each other", "allow the users to get off of their vehicles and get on their vehicles, and allow first person and third person view", "they can recall it back to them", "Should we allow people to jump on your car", "All of them", and for the helper "they will also walk towards your vehicle and join you in your vehicle".
