@@ -99,7 +99,7 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   // Saved: no red, one main button, and a round never larger than one sitting.
   if (/rs-status-warn|rv-goal-warn/.test(card + home)) no("a saved plan is greeted in red", o);
   if ((card.match(/class="primary"/g) || []).length !== (plan.todayKeys.length || plan.testOpen && !rem ? 1 : 0)) no("the saved plan has one main button", o);
-  if ((home.match(/ primary"/g) || []).length > 1 || (home.match(/<button/g) || []).length > 2) no("the Today card has more than one main button", o);
+  if ((home.match(/ primary"/g) || []).length > 1 || (home.replace(/<button[^>]*class="td-off"/g, "").match(/<button/g) || []).length > 2) no("the Today card has more than one main button", o);
   const round = V.gNextRound(g, plan.todayKeys, V.gLearned(g, V.pg.store));
   if (plan.todayKeys.length && (!round.length || round.length > 5 || round.some((k, i) => keys.indexOf(k) !== keys.indexOf(round[0]) + i))) no("a round is one to five verses in a row", o);
 }

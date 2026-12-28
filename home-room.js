@@ -68,16 +68,15 @@
   /* Undo, for a while after somebody put the garage away (the owner, 28 Dec 2026: "Once they hide it, show a temporary Undo button"). It stands at
      the foot, right under where the switch was pressed and over nothing else, and says where the garage can be had back later. Six seconds,
      longer while a mouse or the keyboard rests on it, twenty at most. Until then the garage only sleeps, so it is back as it was, with nothing built again. */
-  var U = null, STAY = 6000, MOST = 20000;
+  var U = null;
   function offer(at){
     if (room && !H3 && !lost) close(); else { quiet = true; if (H3 && !still) H3.rest(true); }      // still on its way: it begins anew
-    var k = $("homeKeys"), u = $("hrUndo"), b = u.querySelector("button"), t0 = performance.now(), left = STAY, was = t0; k.classList.add("undoing"); u.hidden = false; words();
+    var k = $("homeKeys"), u = $("hrUndo"), b = u.querySelector("button"); k.classList.add("undoing"); u.hidden = false; words();
     u.style.marginRight = ""; var r = u.getBoundingClientRect(), gap = Math.min(r.right - at.right, r.left - 12); if (gap > 0) u.style.marginRight = Math.round(gap) + "px";
-    b.focus({ preventScroll: true }); clearInterval(U);
-    U = setInterval(function(){ var t = performance.now(), held = document.hidden || u.matches(":hover, :active") || b.matches(":focus-visible"); if (!held) left -= Math.min(400, t - was); was = t; if (left <= 0 || t - t0 > MOST && !document.hidden) settle(true); }, 250);
+    if (U) U(); U = TPUndo.wait(u, b, function(){ settle(true); }); b.focus({ preventScroll: true });
   }
   // over: the garage is back, or it goes for good
-  function settle(gone){ if (!U) return; clearInterval(U); U = null; var u = $("hrUndo"), had = u.contains(document.activeElement); $("homeKeys").classList.remove("undoing"); u.hidden = true; if (gone) close(); if (had) $(with_ ? "hrSwitch" : "homeMain").focus({ preventScroll: true }); }
+  function settle(gone){ if (!U) return; U(); U = null; var u = $("hrUndo"), had = u.contains(document.activeElement); $("homeKeys").classList.remove("undoing"); u.hidden = true; if (gone) close(); if (had) $(with_ ? "hrSwitch" : "homeMain").focus({ preventScroll: true }); }
   function words(){ var u = $("hrUndo"); u.querySelector("span").innerHTML = "<b>" + escapeHTML(RRG.t("home.roomGone")) + "</b> <small>" + escapeHTML(RRG.t("home.roomBack")) + "</small>"; u.querySelector("button").textContent = RRG.t("home.roomUndo"); }
   // all of it goes: the drawing, the memory it took, and its pictures
   function close(){

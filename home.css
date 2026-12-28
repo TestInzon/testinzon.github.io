@@ -37,11 +37,6 @@ body.home .panel:last-child{ margin-bottom:0; }
 .home #homeRoom .home-switch:hover{ background:var(--pill-bg); color:var(--accent); }
 .home #homeRoom .home-switch.short{ width:44px; padding:0; justify-content:center; } .home-switch.short span + span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 /* after hiding it: what happened and the way back, in the row at the foot, and where to have it back later (home-room.js, offer) */
-.home-undo{ position:relative; order:1; display:flex; align-items:center; gap:12px; box-sizing:border-box; height:44px; margin-left:auto; padding:0 4px 0 18px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:500; white-space:nowrap; pointer-events:auto; animation:home-undo .28s ease-out both; }
-.home-undo[hidden]{ display:none; } .home-undo > span{ display:grid; line-height:1.2; } .home-undo b{ font-weight:600; font-size:.92rem; } .home-undo small{ font-size:.78rem; color:var(--ink-mid); }
- @keyframes home-undo{ from{ opacity:0; transform:translateY(8px); } } @media (prefers-reduced-motion:reduce){ .home-undo{ animation:none; } }
-.home .home-undo button{ position:static; box-sizing:border-box; height:36px; min-height:0; margin:0; padding:0 14px; border:0; border-radius:999px; background:var(--accent); color:var(--on-accent, #fff); font-family:inherit; font-size:1rem; font-weight:600; line-height:1; cursor:pointer; box-shadow:none; }
-.home .home-undo button::after{ content:""; position:absolute; inset:0; border-radius:999px; }      /* the whole pill answers: 44 px under a thumb */
 #homeMain:focus{ outline:none; }      /* the keyboard goes on from here after Undo has gone */
 .home-switch:empty{ visibility:hidden; }      /* the first moments, before its words are in: no white button */
 /* a menu that stands open needs its own width: under 1200 it opens over the page, as in the games */
@@ -83,4 +78,11 @@ body.home .panel:last-child{ margin-bottom:0; }
 .home-keys::before{ content:""; position:absolute; inset:0; background:linear-gradient(transparent, var(--paper, var(--parchment)) 62%); }
 @media (max-width:640px){ .home:not(.home-page){ padding-left:10px; padding-right:10px; } .home-keys{ padding-left:12px; padding-right:12px; } }
 @media (max-height:480px){ .home:not(.home-page){ padding-bottom:12px; } .home-keys{ padding:24px 12px max(8px, env(safe-area-inset-bottom)); } }
-@media (max-width:350px){ .home .home-undo{ gap:8px; padding-left:13px; } .home .home-undo button{ padding:0 10px; font-size:.92rem; } .home .home-undo small{ font-size:.71rem; } }
+
+/* No study plan and no reviews (v2.650.0): no Today card, and the way to a plan stands beside Open Origin (review.js, rvBare) */
+.tile-plan{ display:none; } .no-today #todayPanel{ display:none; } .no-today .tile-plan{ display:inline-flex; position:relative; z-index:2; border-radius:999px; }
+body.grand.home .game-tile .tile-cta .tile-plan span{ background:var(--panel); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--border-strong); } body.grand.home .game-tile .tile-cta .tile-plan:hover span{ color:var(--accent); box-shadow:inset 0 0 0 1.5px var(--accent); }
+.tile-plan:focus-visible{ outline:none; } .tile-plan:focus-visible span{ outline:3px solid var(--accent); outline-offset:3px; }
+.no-today .tile-two .tile-cta{ gap:8px; } body.grand.home.no-today .tile-two .tile-cta span{ padding-left:12px; padding-right:12px; white-space:nowrap; }      /* side by side from an ordinary phone up, one below the other on a small one */
+@container (min-width:530px) and (max-width:819px){ body.grand.home.no-today #studyPanel .game-tile:not(.no-cover){ grid-template-columns:minmax(0, 1fr) minmax(290px, .85fr); } }      /* room for both beside the picture */
+@container (max-width:760px){ .no-today .tile-two .tile-main .tp-ic{ display:none; } body.grand.home.no-today .tile-two .tile-cta span{ padding-left:11px; padding-right:11px; } }

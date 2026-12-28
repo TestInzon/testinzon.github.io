@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.650.0] — 2026-12-28 AEDT — Reviews or only the study plan: the player chooses
+
+- **Learned verses coming back can be switched off**, with a small icon at the corner of Home's Today card. The card then holds only the study plan: its new verses and its mock tests. The bell and a round's result say nothing about reviews either.
+- **Undo for six seconds** at the foot of the page, longer while a finger or mouse rests on it, as for the garage behind Home (one clock for both now).
+- **On again** with the switch "Bring verses back for review", on Your verses and in Settings. The choice belongs to the account and follows it to every device; a guest's stays on the device.
+- **Nothing is lost**: verses learned meanwhile are kept, and come back about ten a day once it's on again.
+- **With no study plan and reviews off, Home has no Today card.** "Make a study plan" stands to the right of "Open Origin", or under it on the smallest phones.
+- True Grit! waits meanwhile and says so. The handbook tells it in a line. No change to the Firebase rules. Check: `check-v2-reviews-switch.js`.
+
 ## ✨ [2.649.0] — 2026-12-28 AEDT — "Up to 10 players" stands out, and stands in one place
 
 - How many can play has a line of its own now, in warm orange with a small people sign (pale gold on the games' coloured panels): under every description on Home, in the window behind a cover, on each game's first page and in "Study together". Impostor says "3 to 10 players"

@@ -75,6 +75,7 @@ const ICONS = {
   dice:     "<rect x='3.5' y='3.5' width='17' height='17' rx='3.5'/><path d='M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01'/>",
   bot:      "<rect x='3' y='9' width='18' height='12' rx='3'/><path d='M12 9V5'/><circle cx='12' cy='4' r='1'/><path d='M8.5 15h.01M15.5 15h.01' stroke-width='3.2'/>",   // the robot on the lobby's Add bot button (lobby.css); botSignDraw (app-common.js) draws the same one on a canvas
   pictureoff: "<path d='M3 3l18 18'/><path d='M8.4 4.5h10.1A2.5 2.5 0 0 1 21 7v10.1M18.6 19.4H5.5A2.5 2.5 0 0 1 3 17V7c0-.8.4-1.5 1-2'/><path d='M4.4 16.6l4.4-3.6 3.4 3 1.4-1.6'/>",      // the garage behind Home put away (home-room.js)
+  turnoff:  "<path d='M3 3l18 18'/><path d='M9.2 4A8.5 8.5 0 0 1 17.6 5.6l2.9 2.6M20.5 12a8.5 8.5 0 0 1-.8 3.5M17.7 18.3A8.5 8.5 0 0 1 6 6'/><path d='M20.5 3.4v4.8h-4.8'/>",      // reviews switched off (review.js)
   walk:     "<path d='M8 3.5c1.9 0 2.8 2 2.6 4.3-.1 1.6-.8 2.7-.9 4.2H5.9C5.6 10.4 5 9.3 5.1 7.4 5.2 5 6.3 3.5 8 3.5z'/><path d='M6 14.8h3.6V16a1.8 1.8 0 0 1-3.6 0z'/><path d='M16 7.2c-1.9 0-2.8 2-2.6 4.3.1 1.6.8 2.7.9 4.2h3.8c.3-1.6.9-2.7.8-4.6-.1-2.4-1.2-3.9-2.9-3.9z'/><path d='M14.4 18.5H18v1.2a1.8 1.8 0 0 1-3.6 0z'/>",
   eye:      "<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>",
   eyeoff:   "<path d='M3 3l18 18'/><path d='M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6'/>",

@@ -753,8 +753,12 @@ const REVIEW_NEW_A_DAY = 10;
 // handbook tell players this rule: tests/check-v2-how-added.js fails when it changes, or when another game begins to add verses.
 function reviewJoins(pct, allHidden){ return pct >= 100 && allHidden !== false; }
 // Told to the page once they are really in: n new ones, from the round handed in at `at` (fast-victorious.html says it on the result).
+// v2.650.0 (the owner, 28 Dec 2026: "Add ability to toggle the dynamic planner (the verses that are kept after fast & victorious
+// rounds) or if they want to have just the planned studies"): a choice of the account, a guest's of the device. Off, nothing comes back and
+// nothing is announced; what was learned goes on being kept, so it is all there when it's switched on again.
+function reviewsOn(){ return rrgPrefGet("reviews", true) !== false; }
 function reviewTell(n, at){
-  if (n > 0) try { document.dispatchEvent(new CustomEvent("tp-verses-added", { detail: { n: n, at: at } })); } catch(e){}
+  if (n > 0 && reviewsOn()) try { document.dispatchEvent(new CustomEvent("tp-verses-added", { detail: { n: n, at: at } })); } catch(e){}
 }
 function reviewJoin(recs, verseKeys, translation, at){
   const d = new Date(at), first = Math.floor((at - d.getTimezoneOffset() * 60000) / 86400000) + 1, on = {};
@@ -985,6 +989,9 @@ function rrgPrefAdopt(key, value){
 rrgWatchPref("musicFor", function(v){
   if (rrgPrefAdopt("musicFor", v)) try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: "music" } })); } catch(e){}
 });
+// Whether learned verses come back (review.js, bell.js, settings.html): chosen here or on another device.
+function reviewsSet(on){ rrgPrefSet("reviews", !!on); document.dispatchEvent(new CustomEvent("tp-reviews-change")); }
+rrgWatchPref("reviews", function(v){ if (rrgPrefAdopt("reviews", v)) document.dispatchEvent(new CustomEvent("tp-reviews-change")); });
 // Which icon 13 Pages has on a phone (homescreen.js, v2.295.0).
 rrgWatchPref("appIcon", function(v){ rrgPrefAdopt("appIcon", v); if (window.TPHomeScreen) TPHomeScreen.wear(); });
 // Which picture stands behind each game (backdrop.js, v2.250.0).
@@ -3583,6 +3590,13 @@ const RRG_STRINGS = {
   "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요." },
   "rv.howGo":        { en: "Open Fast & Victorious", ko: "빠른 승리 열기" },
   "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요." },
+  "rv.back":         { en: "Bring verses back for review", ko: "외운 구절 복습하기" },
+  "rv.backSub":      { en: "Verses you've learned come back just before you'd forget them. Off, you only see your study plan.", ko: "외운 구절이 잊을 때쯤 다시 나와요. 끄면 공부 계획만 보여요." },
+  "rv.backOff":      { en: "Turn off reviews", ko: "복습 끄기" },
+  "rv.backHint":     { en: "Turn off reviews: learned verses stop coming back, and your study plan stays.", ko: "복습 끄기: 외운 구절이 다시 나오지 않고, 공부 계획은 그대로예요." },
+  "rv.backGone":     { en: "Reviews are off", ko: "복습을 껐어요" },
+  "rv.backWhere":    { en: "Turn them on in Your verses", ko: "‘내 구절’에서 다시 켜요" },
+  "rv.planMake":     { en: "Make a study plan", ko: "공부 계획 만들기" },
   "rv.added":        { en: "{n} new verses added to Your verses", ko: "새 구절 {n}개가 ‘내 구절’에 더해졌어요", one: "{n} new verse added to Your verses" },
   "rv.addedWhy":     { en: "They come back, so you don’t forget them.", ko: "잊지 않도록 다시 나와요.", one: "It comes back, so you don’t forget it." },
   "ach.unlocked":    { en: "Achievement unlocked — {label}", ko: "업적을 달성했어요 — {label}" },

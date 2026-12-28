@@ -11,7 +11,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), root = pat
 const rv = read("review.js"), page = read("review-page.js"), goals = read("goals.js"), app = read("app-common.js"), home = read("home.html"), book = read("handbook-book.js"), html = read("review.html"), css = read("review.css");
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; if (!ok) console.log("FAIL  " + n + (x === undefined ? "" : " " + JSON.stringify(x).slice(0, 400))); };
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + a.length); return i >= 0 && j > i ? s.slice(i, j) : ""; };
-const V = { window: {}, RRG: { ic: () => "" }, lang: "en" }; vm.createContext(V);
+const V = { window: {}, RRG: { ic: () => "", t: k => k }, lang: "en" }; vm.createContext(V);
 vm.runInContext("var esc = function(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };" + cut(rv, "//__RV_ENGINE_START__", "//__RV_ENGINE_END__") +
   cut(goals, "//__GOAL_ENGINE_START__", "//__GOAL_ENGINE_END__") + cut(goals, "var TPGoals = {", "if (typeof window") + "\nwindow.TPGoals = TPGoals; var rv = {};" +
   cut(rv, "var RV_STR = {", "function rvLang(") + "function rvLang(){ return lang; }" + cut(rv, "function rvT(", "var RV_FILES") + cut(rv, "function rvTranslation(", "function rvLoadText(") +
@@ -34,7 +34,7 @@ for (const lang of ["en", "ko"]) for (const [n, [store, goal, act]] of Object.en
   V.lang = lang; const c = { store, goal, today: D }, now = V.rvNow(c), h = V.rvTodayHTML(c), text = h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), at1 = lang + ", " + n;
   check(at1 + ": what to do", now.act === act, [now.act, now.big]);
   check(at1 + ": words with no hole, nothing told twice", !!now.big && !/\{\w+\}|undefined|NaN|null/.test(text) && (lang === "en" ? !/[가-힣]/.test(text) : !/[A-Za-z]{3,}/.test(text.replace(/NIV/g, ""))), text);
-  check(at1 + ": one main button at most, two buttons at most", (h.match(/ primary"/g) || []).length <= 1 && (h.match(/<button/g) || []).length <= 2);
+  check(at1 + ": one main button at most, two buttons at most", (h.match(/ primary"/g) || []).length <= 1 && (h.replace(/<button[^>]*class="td-off"/g, "").match(/<button/g) || []).length <= 2);   // not counted: the small icon that switches reviews off
   check(at1 + ": never how many are left over, never more than ten asked for", !/\b(3[0-9]|29|330|340)\b/.test(text.replace(/\d+ (of|개 중)|\d+:\d+(–\d+)?|\d+일|\w+ \d+ \w+/g, "")) && (now.act !== "review" || V.rvPortion(store, D).now.length <= 13), text);
 }
 V.lang = "en"; const say = n => V.rvNow({ store: S[n][0], goal: S[n][1], today: D });
@@ -63,5 +63,5 @@ check("nobody calls the page by its old name", !old.length, old);
 // ── 5. The look ──
 check("no frame around a part's title, which only a screen reader needs the focus on (v2.635.0)", /\[data-rs-title\]:focus\{ outline:none; \}/.test(css));
 check("chapters side by side begin at the same height, whatever their length (seen on Test, v2.633.0)", /\.rs-map\{[^}]*justify-content:flex-start/.test(css));
-check("no fixed height that cuts the card, and the button is a full target", !/\.td-card[^{]*\{[^}]*[^-]height:\d+px/.test(css) && /max-width:310px/.test(css));
+check("no fixed height that cuts the card, and the button is a full target", !/\.td-card[^{]*(?<!\.td-off)\{[^}]*[^-]height:\d+px/.test(css) && /max-width:310px/.test(css));
 console.log(`check-v2-your-verses: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

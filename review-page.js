@@ -181,6 +181,8 @@ var S = {
   lvThere:    { en: "Getting there", ko: "익히는 중" },
   lvNot:      { en: "Not yet", ko: "아직" },
   lvWellP:    { en: "Right from memory twice in a row.", ko: "두 번 이어서 기억해 맞힌 구절이에요." },
+  lvTherePOff:{ en: "On the way.", ko: "외우는 중이에요." },
+  gritOff:    { en: "It waits while reviews are off.", ko: "복습이 꺼져 있는 동안은 그대로 기다려요." },
   lvThereP:   { en: "On the way. They come back until they stay.", ko: "외우는 중이에요. 남을 때까지 다시 나와요." },
   lvNone:     { en: "None yet.", ko: "아직 없어요." },
   mapLabel:   { en: "{ch}: {w} know it well, {g} getting there, {n} not yet", ko: "{ch}: 잘 아는 구절 {w}, 익히는 중 {g}, 아직 {n}" },
@@ -490,8 +492,10 @@ var MAPS_SHOWN = 5;
 // v2.644.0 (asked by the owner, 28 Dec 2026: "shows how verses appear in here"): on the page itself while the list is short, always under the verse list.
 var HOW_SHORT = 10;
 function howPanel(){ return '<div class="panel rs-how">' + icon("plus") + '<p>' + esc(RRG.t("rv.how")) + '</p><a class="rs-link" href="fast-victorious.html">' + esc(RRG.t("rv.howGo")) + R.CHEVRON + '</a></div>'; }
+// v2.650.0: whether learned verses come back at all (review.js, rvSwitch), the same switch as in Settings.
+function backPanel(){ return '<label class="panel rs-back-row switch-row">' + icon("turn") + '<span><b>' + esc(RRG.t("rv.back")) + '</b><small>' + esc(RRG.t("rv.backSub")) + '</small></span><input type="checkbox" data-rv-back' + (R.off() ? '' : ' checked') + ' aria-label="' + esc(RRG.t("rv.back")) + '"></label>'; }
 function planHow(){ return '<p class="note">' + esc(RRG.t("rv.planHow")) + '</p>'; }
-function todayCard(){ return { store: pg.store, goal: pg.goal, today: pg.today, bare: true, id: "rsStart" }; }
+function todayCard(){ return { store: pg.store, goal: pg.goal, today: pg.today, bare: true, off: R.off(), id: "rsStart" }; }
 function mapCard(m, key){
   var n = { well: 0, there: 0, "": 0 }, name = T("chapH", { c: m.c });
   m.cells.forEach(function(x){ n[x]++; });
@@ -519,7 +523,7 @@ function mainView(){
   var show = rest > 1 && !pg.maps ? maps.slice(0, MAPS_SHOWN) : maps, links = total || pg.goal || stampVerses().length || whereDue() ? linksPanel(total) : "";
   return '<div class="rs-grid' + (show.length ? '' : ' no-map') + '"><div class="panel td-card" id="rsToday">' + R.todayHTML(todayCard()) + '</div>' +
     (show.length ? mapCard(show[0], true) : '') + links + show.slice(1).map(function(m){ return mapCard(m); }).join("") +
-    (show.length < maps.length ? '<div class="btn-row rs-all"><button type="button" id="rsMaps">' + esc(T("mapMore", { n: maps.length - show.length })) + '</button></div>' : '') + (total < HOW_SHORT ? howPanel() : '') + '</div>';
+    (show.length < maps.length ? '<div class="btn-row rs-all"><button type="button" id="rsMaps">' + esc(T("mapMore", { n: maps.length - show.length })) + '</button></div>' : '') + (total < HOW_SHORT ? howPanel() : '') + backPanel() + '</div>';
 }
 function wireToday(){
   var c = todayCard(), own = { test: openTest, edit: function(){ openEditor(pg.goal); }, newplan: function(){ openEditor(null); },
@@ -529,12 +533,12 @@ function wireToday(){
 
 // ── Every verse (v2.633.0) ── what is for today, then the two groups the maps show in colour
 function listPanel(){
-  var l = pgLevels(pg.store, R.level), now = R.portion(pg.store, pg.today).now, wait = R.dueKeys(pg.store, pg.today).filter(function(k){ return now.indexOf(k) < 0; });
+  var off = R.off(), l = pgLevels(pg.store, R.level), now = off ? [] : R.portion(pg.store, pg.today).now, wait = off ? [] : R.dueKeys(pg.store, pg.today).filter(function(k){ return now.indexOf(k) < 0; });
   var ver = function(k){ return chip(k, R.verName(trOf(k))); };
   var part = function(head, line, list){ return '<h3>' + esc(head) + ' <small>' + list.length + '</small></h3>' + (line ? '<p class="note">' + esc(line) + '</p>' : '') + (list.length ? chips(list) : '<p class="note">' + esc(T("lvNone")) + '</p>'); };
   if (!l.well.length && !l.there.length) return "";
   return '<div class="panel rs-list">' + (now.length ? part(T("listNow"), "", R.sortKeys(now).map(ver)) : '') + (wait.length ? part(T("listWait"), "", R.sortKeys(wait).map(ver)) : '') +
-    part(T("lvThere"), T("lvThereP"), l.there.map(function(k){ return chip(k, pg.store.r[k].n ? T("whyMissed") : R.verName(trOf(k))); })) +
+    part(T("lvThere"), T(off ? "lvTherePOff" : "lvThereP"), l.there.map(function(k){ return chip(k, pg.store.r[k].n ? T("whyMissed") : R.verName(trOf(k))); })) +
     part(T("lvWell"), T("lvWellP"), l.well.map(ver)) + '</div>';
 }
 
@@ -550,7 +554,7 @@ function gritPanel(){
   var g = R.grit(pg.store), on = !!(RRG.achievements || {}).rv_grit, pc = function(n){ return Math.min(100, Math.round(100 * n / g.t)); };
   return '<div class="panel rs-aim' + (on ? " got" : "") + '">' + RRG.badge("rv_grit") + '<div><h2>' + esc(RRG.t("ach.rv_grit.name")) + '</h2><p>' + esc(RRG.t("ach.rv_grit.howto")) + '</p>' +
     (on ? '<p class="rs-aim-n"><span class="tp-ic tp-ic-check" aria-hidden="true"></span> ' + esc(RRG.t("ach.earned")) + '</p>'
-      : '<i style="--sure:' + pc(g.n) + '%;--once:' + pc(g.n + g.once) + '%"></i><p class="rs-aim-n">' + esc(T("gritN", { a: g.c, b: g.c + 2, n: g.n, t: g.t }) + (g.once ? T("gritOnce", { n: g.once }) : "")) + '</p>') + '</div></div>';
+      : '<i style="--sure:' + pc(g.n) + '%;--once:' + pc(g.n + g.once) + '%"></i><p class="rs-aim-n">' + esc(T("gritN", { a: g.c, b: g.c + 2, n: g.n, t: g.t }) + (g.once ? T("gritOnce", { n: g.once }) : "")) + '</p>' + (R.off() ? '<p class="note">' + esc(T("gritOff")) + '</p>' : '')) + '</div></div>';
 }
 
 // ── Missed in Stamp the Word (v2.98.0, stamp-words.js) ──
@@ -596,7 +600,7 @@ function wireStamp(){
 // ── Next ──
 function nextPanel(){
   var plan = pg.goal ? G.plan(pg.goal, pg.today, G.learned(pg.goal, pg.store)) : null;
-  var cal = pgCalendar(pg.today, trOf, plan, pg.goal, R.portion(pg.store, pg.today).now, R.ahead(pg.store, pg.today));
+  var cal = pgCalendar(pg.today, trOf, plan, pg.goal, R.off() ? [] : R.portion(pg.store, pg.today).now, R.off() ? {} : R.ahead(pg.store, pg.today));
   // v2.77.0 (the owner, 23 Dec): only days with something on them can be tapped.
   // The day box shows the tapped day, or else the first day from today
   // that holds something (none: no box).
@@ -628,7 +632,7 @@ function nextPanel(){
     }
     h += '</div>';
   }
-  h += '</div><div class="rs-cal-key"><span><i class="rs-k-rv"></i>' + esc(T("keyRv")) + '</span>' +
+  h += '</div><div class="rs-cal-key">' + (R.off() ? '' : '<span><i class="rs-k-rv"></i>' + esc(T("keyRv")) + '</span>') +
     (pg.goal ? '<span><i class="rs-k-new"></i>' + esc(T("keyNew")) + '</span>' +
       (cal.cells.some(function(c){ return c.spare; }) ? '<span><i class="rs-k-spare"></i>' + esc(T("keySpare")) + '</span>' : '') +
       '<span><i class="rs-k-mock"></i>' + esc(T("keyMock")) + '</span>' : '') + '</div>';
@@ -706,6 +710,7 @@ function go(){
 function wire(){
   var b;
   wireToday();
+  if ((b = document.querySelector("[data-rv-back]"))) b.onchange = function(){ R.switchTo(this.checked); };
   if ((b = $("rsMaps"))) b.onclick = function(){ pg.maps = true; renderPage(); };
   if ((b = $("rsGoalSet"))) b.onclick = function(){ openEditor(null); };
   if ((b = $("rsGoalEdit"))) b.onclick = function(){ openEditor(pg.goal); };
@@ -1249,6 +1254,12 @@ function boot(){
     renderPage();
   });
   document.addEventListener("tp-lang-change", function(){ setTitle(); if (pg.ed) drawEditor(); else renderPage(); });
+  document.addEventListener("tp-reviews-change", function(){
+    if (!pg.store) return;
+    var had = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-rv-back], #rsStart");
+    renderPage();
+    var b = had && document.querySelector("[data-rv-back]"); if (b) b.focus({ preventScroll: true });
+  });
   document.addEventListener("tp-review-closed", function(){ pg.owner = null; load(); });
   document.addEventListener("visibilitychange", function(){ if (!document.hidden && !pg.ed && !pg.ts) load(); });
   window.addEventListener("hashchange", function(){

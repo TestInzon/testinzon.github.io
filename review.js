@@ -488,6 +488,10 @@ var RV_STR = {
   tDoneWait:   { en: "You typed {n} verses. The others can wait.", ko: "구절 {n}개를 썼어요. 나머지는 다음에 해도 돼요.", one: "You typed {n} verse. The others can wait." },
   tNewS:       { en: "You learned {n} new verses. They come back tomorrow.", ko: "새 구절 {n}개를 외웠어요. 내일 다시 나와요.", one: "You learned {n} new verse. It comes back tomorrow." },
   tNone:       { en: "Nothing to type today", ko: "오늘은 쓸 구절이 없어요" },
+  tRest:       { en: "Nothing new today", ko: "오늘은 새 구절이 없어요" },
+  offH:        { en: "Reviews are off", ko: "복습이 꺼져 있어요" },
+  offS:        { en: "The verses you learn are still kept. Turn reviews on and they come back, about {n} a day.", ko: "외운 구절은 그대로 남아 있어요. 복습을 켜면 하루에 {n}개쯤 다시 나와요." },
+  offB:        { en: "Turn on reviews", ko: "복습 켜기" },
   tNextDay:    { en: "Your verses come back from {date}.", ko: "{date}부터 다시 나와요." },
   tMore:       { en: "Type {n} more", ko: "{n}개 더 쓰기" },
   tAnother:    { en: "Learn another verse", ko: "새 구절 외우기" },
@@ -700,7 +704,7 @@ function rvAnother(store){
 }
 function rvNow(c){
   var st = c.store, G = window.TPGoals, g = c.goal && !c.goal.done ? c.goal : null, L = g ? G.learned(g, st) : {}, plan = g ? G.plan(g, c.today, L) : null;
-  var por = rvPortion(st, c.today), did = rvDoneToday(st, c.today), last = rvLast(st), nd = rvNextDay(st, c.today);
+  var off = !!c.off, por = off ? { now: [], wait: 0 } : rvPortion(st, c.today), did = rvDoneToday(st, c.today), last = rvLast(st), nd = rvNextDay(st, c.today);
   var next = plan ? G.nextRound(g, plan.status === "mockGaps" ? plan.keys : plan.todayKeys, L) : [];
   var tested = !!g && G.tests(g).some(function(t){ return t.d === c.today; });
   var out = { plan: plan, next: next, act: "", main: true };
@@ -712,6 +716,7 @@ function rvNow(c){
   if (por.wait) return say("more", rvT("tDone"), rvT("tDoneWait", { n: did }), rvT("tMore", { n: rvPortion(st, c.today, true).now.length }), true);
   if (next.length && plan.status !== "mockGaps") return say("learn", rvT("tLearn", { n: next.length }), rvRefList(next), rvT("tLearnB", { n: next.length }));
   if (plan && plan.testOpen && !tested && (plan.status === "mock" || plan.status === "mockGaps")) return say("test", rvT("tTest"), rvT("tTestS", { passage: rvGoalPassage(g) }), rvT("tStart"));
+  if (off) return !c.goal ? say("on", rvT("offH"), rvT("offS", { n: RV_PORTION }), rvT("offB")) : say("", rvT(plan && plan.todayKeys.length && plan.status !== "past" ? "tDone" : "tRest"), "", "", true);
   if (!rvTotal(st)) return say("first", rvT("tFirst"), rvT("tFirstS"), rvT("tFirstB"));
   var more = rvAnother(st), fresh = did ? 0 : rvTotal(st) - Object.keys(st.r).filter(function(k){ var r = st.r[k]; return r.t || r.d !== c.today + 1; }).length;      // never asked yet, and first asked tomorrow: learned today
   if (fresh) return say(more ? "another" : "", rvT("tDone"), rvT("tNewS", { n: fresh }), more ? rvT("tAnother") : "", true);
@@ -734,6 +739,7 @@ function rvAfter(c, now){
       '<div><div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.total + '" aria-valuenow="' + plan.learned + '" aria-label="' + esc(left || right) + '"><i style="width:' + pct + '%"></i></div>' +
       '<p class="td-pt">' + (left ? '<span>' + esc(left) + '</span>' : '') + (right ? '<b>' + esc(right) + '</b>' : '') + '</p></div>', btn, act);
   }
+  if (c.off) return out(rvT("tPlanW"), '<p class="td-q">' + esc(rvT("tPlanQ")) + '</p>', rvT("tPlanB"), "newplan");
   if (!rvTotal(st)){
     h = [0].concat(RV_GAPS.slice(0, 4)).map(function(d, i){
       return '<li><b aria-hidden="true">' + (i ? RV_BACK : '') + '</b>' + esc(!i ? rvT("todayH") : d % 7 ? rvT("tHowDays", { n: d }) : rvT("tHowWeeks", { n: d / 7 })) + '</li>';
@@ -751,6 +757,7 @@ function rvAfter(c, now){
 function rvTodayHTML(c){
   var n = rvNow(c), a = rvAfter(c, n), q = a.quiet ? " quiet" : "";
   return '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2>' +
+    (c.bare || c.off ? '' : '<button type="button" class="td-off" data-act="off" data-hint="rv.backHint" aria-label="' + esc(RRG.t("rv.backOff")) + '">' + rvIc("turnoff") + '</button>') +
     '<div class="td-a"><p class="rv-lead td-big">' + esc(n.big) + '</p>' + (n.sub ? '<p class="td-sub">' + esc(n.sub) + '</p>' : '') +
       (n.btn ? '<button type="button" class="td-go' + (n.main ? ' primary' : '') + '" id="' + (c.id || "rvStart") + '" data-act="' + n.act + '">' + esc(n.btn) + '</button>' : '') + '</div>' +
     '<p class="td-rh' + q + '">' + esc(a.head) + '</p><div class="td-b' + q + '">' + a.body + (a.btn ? '<button type="button" id="tdSide" data-act="' + a.act + '">' + esc(a.btn) + '</button>' : '') + '</div>' +
@@ -765,6 +772,7 @@ function rvTodayWire(panel, c, own){
     learn: function(){ var n = rvNow(c); G.studyIn(c.goal, n.next); },
     first: function(){ G.studyIn({ tr: rvTranslation() }, [RV_FIRST]); },
     another: function(){ var k = rvAnother(c.store), r = c.store.r[Object.keys(c.store.r)[0]]; G.studyIn({ tr: r && rvValidTr(r.tr) ? r.tr : rvTranslation() }, [k]); },
+    on: function(){ rvSwitch(true); }, off: function(){ rvSwitch(false); },
     test: function(){ go("#test"); }, edit: function(){ go("#edit"); }, newplan: function(){ go("#new"); }
   };
   panel.querySelectorAll("[data-act]").forEach(function(b){ var f = (own || {})[b.getAttribute("data-act")] || acts[b.getAttribute("data-act")]; if (f) b.onclick = f; });
@@ -772,8 +780,53 @@ function rvTodayWire(panel, c, own){
 // Short, and about keeping what one has: the verse a newcomer finds chosen in the game. Any other is a tap away there.
 var RV_FIRST = "3:11";
 var RV_BACK = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M12.7 6.1A5 5 0 1 0 13 8.6M13 2.6v3.6H9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// ── Reviews on or off (v2.650.0) ── the owner, 28 Dec 2026: "toggle the dynamic planner … or if they want to have just the planned studies. if they
+// toggle off, allow briefly appearing and disappearing Undo button. Can also be toggled on somewhere. And if they have no dynamic planner or study plan, then
+// the create study plan can just be appended to the right of Origin's Open Origin button". Off: the card holds the plan alone, and with no plan either
+// there is no card on Home (body.no-today, home.css). On "Your verses" (review-page.js) and in Settings it is switched on again. Nothing learned is touched.
+function rvOff(){ return typeof reviewsOn === "function" && !reviewsOn(); }
+function rvSwitch(on){
+  var act = function(){ reviewsSet(on); if (!on) rvUndo(); else if (rvGone) rvGone(); };
+  var calm = document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !document.startViewTransition){ act(); return; }
+  try { var t = document.startViewTransition(act); [t.ready, t.finished].forEach(function(q){ q.catch(function(){}); }); } catch(e){ act(); }
+}
+// An Undo that goes by itself: six seconds, longer while a mouse or the keyboard rests on it, twenty at most (home-room.js, the garage behind Home, uses it too).
+var RV_STAY = 6000, RV_MOST = 20000, rvGone = null;
+function rvWaitUndo(u, b, over){
+  var t0 = performance.now(), left = RV_STAY, was = t0, U = setInterval(function(){
+    var t = performance.now(), held = document.hidden || u.matches(":hover, :active") || b.matches(":focus-visible");
+    if (!held) left -= Math.min(400, t - was); was = t;
+    if (left <= 0 || t - t0 > RV_MOST && !document.hidden){ clearInterval(U); over(); }
+  }, 100);
+  return function(){ clearInterval(U); };
+}
+function rvUndo(){
+  if (rvGone) rvGone();
+  var keys = document.getElementById("homeKeys"), hr = document.getElementById("hrUndo"), row = !!keys && !document.body.classList.contains("home-page") && (!hr || hr.hidden);      // Home's own row, but not over its garage
+  var foot = row ? keys : document.createElement("div"), u = document.createElement("div"), stop;
+  u.className = "home-undo"; u.innerHTML = '<span role="status"></span><button type="button"></button>';
+  var b = u.querySelector("button"), words = function(){ u.querySelector("span").innerHTML = "<b>" + esc(RRG.t("rv.backGone")) + "</b> <small>" + esc(RRG.t("rv.backWhere")) + "</small>"; b.textContent = RRG.t("home.roomUndo"); };
+  if (row) keys.classList.add("undoing"); else { foot.className = "undo-foot" + (hr && !hr.hidden ? " over" : ""); document.body.appendChild(foot); document.body.classList.add("has-undo-foot"); }
+  foot.appendChild(u); words();
+  // never over the switch that was just pressed
+  var sw = document.querySelector("[data-rv-back]"), low = !row && sw ? sw.closest("label").getBoundingClientRect().bottom - u.getBoundingClientRect().top + 12 : 0; if (low > 0) window.scrollBy(0, low);
+  document.addEventListener("tp-lang-change", words);
+  rvGone = function(){
+    rvGone = null; stop(); document.removeEventListener("tp-lang-change", words);
+    var had = u.contains(document.activeElement); if (row){ u.remove(); if (!hr || hr.hidden) keys.classList.remove("undoing"); } else { foot.remove(); document.body.classList.remove("has-undo-foot"); }
+    if (had){ var f = document.querySelector(".td-off, [data-rv-back], .tile-plan"); if (!f || f.checkVisibility && !f.checkVisibility()) f = document.getElementById("homeMain"); if (f) f.focus({ preventScroll: true }); }
+  };
+  stop = rvWaitUndo(u, b, function(){ if (rvGone) rvGone(); });
+  b.onclick = function(){ rvSwitch(true); };
+  b.focus({ preventScroll: true });
+}
+window.TPUndo = { wait: rvWaitUndo };
+function rvBare(none){ document.body.classList.toggle("no-today", none); try { if (none) localStorage.setItem("tp_home_bare", "1"); else localStorage.removeItem("tp_home_bare"); } catch(e){} }
 function rvPaint(panel){
-  var c = { store: rv.store, goal: rv.goal, today: rv.today };
+  var c = { store: rv.store, goal: rv.goal, today: rv.today, off: rvOff() }, none = c.off && !c.goal;
+  rvBare(none);
+  if (none){ panel.classList.add("hidden"); panel.classList.remove("is-held"); panel.innerHTML = ""; return; }
   panel.innerHTML = rvTodayHTML(c);
   panel.classList.add("td-card");
   panel.classList.remove("hidden");
@@ -793,7 +846,7 @@ function rvRenderCard(){
     // A different player: never show the last one's numbers.
     rv.store = null; rv.saveFails = 0; rv.goal = null; panel.classList.remove("td-card");
     panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
-    panel.classList.remove("hidden");
+    if (!document.body.classList.contains("no-today")) panel.classList.remove("hidden");
   }
   // The plan comes with the verses, so the right half is drawn once. Without it the card still says what to do.
   var G = window.TPGoals;
@@ -1157,6 +1210,7 @@ function rvBoot(){
     rvRenderCard();
   });
   document.addEventListener("tp-lang-change", rvRenderCard);
+  document.addEventListener("tp-reviews-change", function(){ var p = document.getElementById("todayPanel"); if (p && rv.store && rv.owner === rvOwner()) rvPaint(p); });
   // A new day (or another tab's review) while Home stays open.
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) rvRenderCard(); });
   window.addEventListener("storage", function(e){ if (e.key === RV_GUEST_KEY) rvRenderCard(); });
@@ -1176,6 +1230,7 @@ window.TPReview = {
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
   goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped, emptyBox: rvEmptyBox,
+  off: rvOff, switchTo: rvSwitch,
   hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").

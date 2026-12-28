@@ -42,9 +42,9 @@ check("plans are still stored where goals were (account and guest)", goals.inclu
 
 // ── 2. The way to a plan on Home: in the Today card since v2.633.0 (it stood beside Open Origin before) ──
 const tile = block(home, '<div class="game-tile tile-two">', '<div class="panel" id="gamesPanel">'), after = block(rv, "function rvAfter(", "\nfunction rvTodayHTML(");
-check("Origin's tile holds Origin alone", tile.includes('href="origin.html"') && !/planLink|review\.html/.test(tile) && !/planLink/.test(home));
+check("Origin's tile holds Origin alone, but for the way to a plan while the Today card is away (check-v2-reviews-switch.js)", tile.includes('href="origin.html"') && !/planLink|review\.html/.test(tile.replace(/<a class="tile-plan".*?<\/a>/, "")) && !/planLink/.test(home));
 check("a link never sits inside another link (the tile is a div)", !/<a class="game-tile[^"]*"[^>]*href="origin\.html"/.test(home));
-check("the Today card offers a plan to everybody without one: a newcomer, with verses coming back, with none", (after.match(/rvT\("tPlanB"\), "newplan"/g) || []).length === 3 && /plan\.status === "done"\)\{.*?act = "newplan"/.test(after));
+check("the Today card offers a plan to everybody without one: a newcomer, with verses coming back, with none, with reviews off", (after.match(/rvT\("tPlanB"\), "newplan"/g) || []).length === 4 && /plan\.status === "done"\)\{.*?act = "newplan"/.test(after));
 check("it opens the page's own editor", /newplan: function\(\)\{ go\("#new"\); \}/.test(rv) && /newplan: function\(\)\{ openEditor\(null\); \}/.test(page));
 check("the whole tile still opens Origin (the main link covers it)", /\.tile-two \.tile-main::after\{[^}]*position:absolute; inset:0/.test(appcss));
 check("Home loads goals.js", /<script src="goals\.js\?v=[\d.]+"><\/script>/.test(home));

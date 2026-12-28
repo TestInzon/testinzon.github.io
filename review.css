@@ -323,3 +323,22 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
   }
 #rsClose{ display:inline-grid; place-items:center; }
 .rv-ref-ver{ font-weight:500; font-size:.72em; color:var(--ink-light); }
+
+/* Undo, for some seconds after something was put away: the garage behind Home (home-room.js) and reviews (review.js, rvUndo). In Home's row at the foot, or
+   in a foot of its own where there is none */
+.home-undo{ position:relative; order:1; display:flex; align-items:center; gap:12px; box-sizing:border-box; height:44px; margin-left:auto; padding:0 4px 0 18px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:500; white-space:nowrap; pointer-events:auto; animation:home-undo .28s ease-out both; }
+.home-undo[hidden]{ display:none; } .home-undo > span{ display:grid; line-height:1.2; } .home-undo b{ font-weight:600; font-size:.92rem; } .home-undo small{ font-size:.78rem; color:var(--ink-mid); }
+ @keyframes home-undo{ from{ opacity:0; transform:translateY(8px); } } @media (prefers-reduced-motion:reduce){ .home-undo{ animation:none; } }
+.grand .home-undo button{ position:static; box-sizing:border-box; height:36px; min-height:0; margin:0; padding:0 14px; border:0; border-radius:999px; background:var(--accent); color:var(--on-accent, #fff); font-family:inherit; font-size:1rem; font-weight:600; line-height:1; cursor:pointer; box-shadow:none; }
+.grand .home-undo button::after{ content:""; position:absolute; inset:0; border-radius:999px; }      /* the whole pill answers: 44 px under a thumb */
+@media (max-width:350px){ .grand .home-undo{ gap:8px; padding-left:13px; } .grand .home-undo button{ padding:0 10px; font-size:.92rem; } .grand .home-undo small{ font-size:.71rem; } }
+.undo-foot{ position:fixed; z-index:60; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:0 12px max(12px, env(safe-area-inset-bottom)); pointer-events:none; } .undo-foot > .home-undo{ margin:0; } .undo-foot.over{ bottom:56px; } .home-page .undo-foot{ justify-content:flex-end; }      /* clear of the garage's own buttons */
+
+/* Reviews on or off (v2.650.0): on Home's card an icon at its corner, on "Your verses" the same switch as in Settings */
+.grand .td-card .td-off{ position:relative; z-index:1; grid-area:1 / 1 / 2 / -1; justify-self:end; align-self:center; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; min-height:0; margin:-8px -11px 4px 0; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; color:var(--ink-mid); cursor:pointer; }
+.grand .td-card .td-off:hover{ background:var(--inset-2); color:var(--accent); } .td-off .tp-ic{ width:20px; height:20px; margin:0; }
+.td-card:has(> .td-off) > h2{ grid-area:1 / 1; padding-right:44px; }
+@container (min-width:680px){ .grand .td-card .td-off{ margin:0 -11px 0 0; } .td-card:has(> .td-off) .td-more{ margin-right:40px; } .td-card:has(> .td-off) > .td-rh{ padding-right:170px; } .td-card:has(> .td-off):not(:has(> .td-more)) > .td-rh{ padding-right:52px; } }
+.rs-back-row{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:12px; margin:0; } .rs-back-row b{ display:block; font-weight:600; color:var(--ink); } .rs-back-row small{ display:block; margin-top:2px; font-size:.92rem; line-height:1.45; color:var(--ink-mid); text-wrap:pretty; word-break:keep-all; }
+.rs-grid > .rs-back-row{ grid-column:1 / -1; }
+.has-undo-foot{ padding-bottom:84px !important; }

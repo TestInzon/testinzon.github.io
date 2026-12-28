@@ -92,7 +92,7 @@ check("app-common still declares RRG as a top-level const (what the check above 
 check("Home loads review.css", /href="review\.css\?v=[\d.]+"/.test(home));
 // v2.55.0 (the owner's yes): signed-in reviews save to Firebase, adding data only.
 check("signed-in saving is on", /var RV_CLOUD = true;/.test(rvSrc));
-check("no set() or remove() anywhere: nothing is overwritten or deleted", !/(?<!classList)\.(set|remove|setWithPriority)\(/.test(rvSrc));
+check("no set() or remove() anywhere: nothing is overwritten or deleted", !/(?<!classList|\bu|\bfoot)\.(set|remove|setWithPriority)\(/.test(rvSrc));
 check("one update(), only adding verses under stats/review", (rvSrc.match(/\.update\(/g) || []).length === 1 && /base\.child\("review"\)\.update\(add\)/.test(rvSrc));
 check("one transaction(), on one verse's record", (rvSrc.match(/\.transaction\(/g) || []).length === 1 && /child\("review\/" \+ key\)\.transaction\(/.test(rvSrc));
 check("every database path is the player's own stats", (rvSrc.match(/\.ref\(/g) || []).length === 1 && /RRG\._db\.ref\("users\/" \+ uid \+ "\/stats"\)/.test(rvSrc));
@@ -131,7 +131,7 @@ function fakePage(opts){
     update: obj => { if (opts.writeFail) return Promise.reject(new Error("denied")); writes.push(["update", pth, obj]); Object.keys(obj).forEach(k => setAt(pth + "/" + k, obj[k])); return Promise.resolve(); },
     transaction: fn => { if (opts.writeFail) return Promise.reject(new Error("denied")); const cur = getAt(pth); const nv = fn(cur === undefined ? null : JSON.parse(JSON.stringify(cur))); writes.push(["transaction", pth, nv]); setAt(pth, nv); return Promise.resolve({ committed: true }); }
   }; }
-  const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", markedWordHTML: (raw, mk) => '<span class="w-' + mk.status + ' w-mark">' + raw + "</span>", onChange(cb){ cbs.push(cb); cb(RRG); } };
+  const RRG = { ready: true, available: true, _db: { ref }, user: opts.user || null, langPref: () => opts.lang || "en", t: k => k, markedWordHTML: (raw, mk) => '<span class="w-' + mk.status + ' w-mark">' + raw + "</span>", onChange(cb){ cbs.push(cb); cb(RRG); } };
   // As in the browser: app-common's `const RRG` is a global binding, not
   // a window property, so the fake window must NOT carry RRG.
   const now = opts.now;

@@ -183,7 +183,7 @@
   function told(){ var v = read("tp_acct_backdrop") || {}, t = Object.assign({}, v.told); ["showdown", "stamp", "impostor"].forEach(function(g){ if (v[g] === "soft") t[g] = 1; }); return t; }
   function list(){
     var p = me(), x = src(), sh = root.TPShells, day = today(), d = dueStore(), gift = sh && sh.gift ? sh.gift() : null, h = sh ? sh.house() : null;
-    var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day) due = 0;     // done on another device
+    var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day || read("tp_acct_reviews") === false) due = 0;     // done on another device, or reviews are switched off
     var desk = root.TPDesk ? TPDesk.news(seen, now()) : null; if (desk){ deskNew = openAt ? Math.max(deskNew, desk.fresh) : 0; if (openAt) desk.fresh = deskNew; }   // read while the list is open: it still says how many
     var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid ? x.invites() : {}, requests: p.uid ? x.requests() : {}, waves: p.uid && x.waves ? x.waves() : {}, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, desk: desk, seen: seen });
     l.deskKnown = !!(desk && desk.known); l.gift = gift; l.dueKnown = !!d; return l;
@@ -452,6 +452,7 @@
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) sync(); });
   root.addEventListener("storage", function(ev){ if (ev.key === KEY && who === "guest"){ var v = read(KEY); if (v && v.who === who) seen = v.k || {}; } if (/^(tp_bell|tp_house|tp_mine|rrgGuestReview)/.test(ev.key || "")) sync(); });
   root.addEventListener("pagehide", function(){ close(true); });
+  document.addEventListener("tp-reviews-change", function(){ paint(); });
   root.TPBell = { use: function(o){ own = o; }, sync: sync, place: function(){ paint(); room(); }, saw: function(k){ saw(k); }, dues: dues, open: open, close: function(){ close(true); }, isOpen: function(){ return !!openAt; }, quiet: quiet, came: function(kind){ loaded[kind] = true; }, core: root.TPBellCore };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })(typeof window !== "undefined" ? window : globalThis);
