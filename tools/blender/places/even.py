@@ -11,7 +11,7 @@ Run it once more after every bake.  python3 even.py [look]"""
 import json,struct,gzip,sys,os,math
 import numpy as np
 sys.argv,ARG=[sys.argv[0]],sys.argv[1:]
-ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../places3d/'); PLAZA,EDGE,NA=17.6,112.,144
+ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../places3d/'); PLAZA,EDGE,NA,LEVEL=17.6,112.,144,-6.3
 delta=lambda a: np.diff(a,prepend=0).astype(np.int8)
 rs=[PLAZA+.1]
 while rs[-1]<EDGE+2: rs.append(min(EDGE+2.01,rs[-1]+max(.8,(rs[-1]-12)*.075)))
@@ -39,6 +39,10 @@ def run():
         if not name.startswith('bare'):
             if got: todo.append((nv,t,C,None,None,None))
             continue
+        # a path that runs on under the water was worked out in the dark beneath it; one sees down to it now: sand
+        low=p[:,1]<LEVEL+.04; sand=low&(C[1].max(1)>.55)
+        if sand.sum()>20:
+            for c,w in zip(C,(.40,.62)): bad=low&(c.max(1)<w*np.median(c[sand].max(1))+.0); c[bad]=np.median(c[sand],0)
         r=np.hypot(p[:,0],p[:,2]); a=np.arctan2(p[:,2],p[:,0])/math.tau*NA; i=np.abs(r[:,None]-rs).argmin(1); j=np.round(a).astype(int)%NA; near=np.hypot(p[:,0]-rs[i]*np.cos(j*math.tau/NA),p[:,2]-rs[i]*np.sin(j*math.tau/NA))<.03
         m=np.nonzero(near)[0]
         for k in (0,1): np.add.at(L[k],(i[m],j[m]),C[k][m])

@@ -7,13 +7,13 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.728.0';
-import { planet } from './planet3d.js?v=2.728.0';
-import { openLand } from './planet-land.js?v=2.728.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.729.0';
+import { planet } from './planet3d.js?v=2.729.0';
+import { openLand } from './planet-land.js?v=2.729.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.728.0';
-import { dab, bare } from './world-shadow.js?v=2.728.0';
-import { company, topOf } from './together3d.js?v=2.728.0';
+import { dazzle } from './water-sun.js?v=2.729.0';
+import { dab, bare } from './world-shadow.js?v=2.729.0';
+import { company, topOf } from './together3d.js?v=2.729.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -26,7 +26,7 @@ function roofs(sq) {
 export async function village(o) {
   const lite = !!o.light, gl = window.TPGL.renderer('square' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), cv = gl.domElement; gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#9fd3f3'); cv.className = 'sq-canvas'; cv.setAttribute('aria-hidden', 'true'); o.box.prepend(cv);
   const S = new THREE.Scene(), flat = new THREE.PerspectiveCamera(44, 1, .1, 200), cam = new THREE.PerspectiveCamera(44, 1, .15, 700), P = planet({ R: 400, places: PLACES }); P.here(HERE);
-  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
+  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ const shade = sq.shade;
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, tall = roofs(sq);
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
@@ -116,7 +116,7 @@ export async function village(o) {
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
     roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
-    G, map, P, shade, shadow, bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
+    G, map, P, shade, shadow, water: sq.water, bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => { tall = roofs(sq); }), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,

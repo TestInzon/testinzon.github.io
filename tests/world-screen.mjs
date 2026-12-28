@@ -69,6 +69,13 @@ if (!process.env.TP_MOUSE && part("first")){
   await go(p, () => V.stick(0, 1)); check("three metres on: Jump, and the line has gone", await until(p, () => TPSquare.X.stage() === 1 && !document.querySelector(".ws-nudge.on") && !document.querySelector(".ws-jump").hidden, 20000)); await go(p, () => V.stick(0, 0)); s = await look(p); check("three to press", s.free.filter(n => !/Go in|Sit|Have/.test(n)).length === 3, s.free);
   check("half a minute later the bag, with a word on it", await until(p, () => TPSquare.X.stage() === 2 && /carry/.test(document.querySelector(".vl-line.on")?.textContent || ""), 45000)); check("no errors", !p.errs.length, p.errs); await p.close();
 }
+/* the water of the world (world-water.js): one can look down to the bed, it is deep in the middle and shallow at the bank, floats stand on it, rings come and go */
+if (!process.env.TP_MOUSE && part("water")) await Promise.all(["high", "low"].map(async gfx => {
+  const p = await open([720, 720], "en", { gfx, q: gfx === "high" ? "&ease=0" : "" }), tag = "water, " + gfx + ": "; const w = await go(p, () => { V.stop(); TPDay.hold(1); V.day(1); const W = V.water, o = { deep: W.depth(0, -62), bank: W.depth(24, -43), land: W.depth(0, 0), hill: W.depth(30, -80), faces: W.faces, ran: W.runs(10, -58) }; const H = []; for (let i = 0; i < 60; i++) { V.step(.05, true); H.push(W.height(10, -58)); } o.lo = Math.min(...H); o.hi = Math.max(...H); o.ring = W.ripple(10, -58, .6, 2); o.dry = W.ripple(0, 0, .6, 2); for (let i = 0; i < 40; i++) W.ripple(5 + i * .1, -58, .5, 2); o.many = W.count; for (let i = 0; i < 60; i++) V.step(.05, true); o.gone = W.count; o.kind = V.map.kind(0, -62); return o; });
+  check(tag + "deep in the middle, shallow at the bank, dry on land", w.deep > 1.6 && w.bank > 0 && w.bank < 1.3 && w.land < 0 && w.hill < 0 && w.kind === "water", w); check(tag + "it runs from west to east", w.ran[0] > .2, w.ran);
+  check(tag + (gfx === "high" ? "it rises and falls a little" : "it lies still"), gfx === "high" ? w.hi - w.lo > .008 && w.hi - w.lo < .12 : w.hi === w.lo, [w.lo, w.hi]); check(tag + "rings in the water, none on land, never too many, and they go", w.ring && !w.dry && w.many <= (gfx === "high" ? 24 : 8) && !w.gone, [w.ring, w.dry, w.many, w.gone]);
+  check(tag + "no errors", !p.errs.length, p.errs); await p.close();
+}));
 /* everybody and everything that moves has a shadow (world-shadow.js; the owner, 28 Dec 2026: "Will there be shadows"). A new thing in the village without one fails here */
 if (!process.env.TP_MOUSE && part("shadows")) await Promise.all(["high", "low"].map(async gfx => {
   const p = await open([720, 720], "en", { gfx, q: gfx === "high" ? "&ease=0" : "" }), tag = "shadows, " + gfx + ": "; await go(p, async () => {

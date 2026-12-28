@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌊 [2.729.0] — 2026-12-29 AEDT — Clear water: one sees the bed, waves, foam and rings
+
+- **Asked by:** the owner, Dec 28: "while it's clear, it has like deep areas and shallow areas visible from atop as well"; "waves and ripples. Waves that happen naturally and ripples that appear when you're walking through them or, driving through them or boating through them."
+- **The village's river is clear.** Looking down one sees the sand, the feet of the jetty and the hull of a boat. It is pale turquoise at the banks and dark blue in the middle, with darker patches of weed.
+- **It moves.** It runs slowly from west to east. Small waves run up to the banks and end in a line of foam. By day the waves gather light on the bed, by night the moon and the lamps nearby stand in the water.
+- **Rings** spread wherever something asks for one. Walking, driving, rowing and fishing get theirs next.
+- **Weak devices** (Low, Ultra low) have the same colours and the foam, a still surface and at most eight rings.
+- **Fixed:** a stretch of path ran on under the water and was black there.
+- **For the code:** world-water.js, one water for the whole world. V.water has height(x, z), depth(x, z), runs(x, z) and ripple(x, z, k, size). How deep it is, is read off the ground itself, so a new place needs nothing but its ground.
+- **Cost:** on our computer without a graphics chip a picture full of water takes as long as before. Real phones not measured.
+- **Status:** On Test, not on Live. No Firebase change.
 ## 🐛 [2.728.0] — 2026-12-29 AEDT — Koda's leaf crown no longer runs through the ears
 
 - **The owner, 28 Dec:** "the leaf accessory ... is passing through his ear".
