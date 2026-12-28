@@ -22,7 +22,7 @@ const css = read("logo-shine.css"), pills = read("shell-pills.css");
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));
 const withLogo = pages.filter(f => /<div class="logo-band[^"]*">/.test(read(f)));
 check("the hero logo is on Sign-in, Home, Origin and Impostor at least", ["index.html","home.html","origin.html","impostor.html"].every(f => withLogo.includes(f)));
-const hidden = ["fast-victorious.html", "stamp.html"];
+const hidden = ["fast-victorious.html", "stamp.html", "where.html"];
 check("game pages still hide the hero logo (so no shine is needed there)", /#sdHero \.logo-band img,[\s\S]*?\{\s*display:none/.test(read("game-frame.css")));
 const maskSrc = (css.match(/[^-]mask:url\(([^)]+)\)/) || [])[1];
 withLogo.filter(f => !hidden.includes(f)).forEach(f => {

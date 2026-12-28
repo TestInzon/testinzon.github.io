@@ -13,6 +13,7 @@ export const NOT = {
   ".rs-day": "a calendar day: the number stands in the corner, the reviews under it",
   ".ls-track, .track, [role=switch], [role=switch] *": "a switch: its knob stands at one side",
   ".blank, .blank *": "Origin's hidden words",
+  ".wh-bk": "a book on a shelf: the number stands in the middle of its back, which is lower than the room to press",
   ".tp-ic-play, .lv3-ic-play": "a triangle looks centred when its point is a little further out"
 };
 const lim = side => side <= 20 ? .45 : Math.max(1, side * .03) + .1;

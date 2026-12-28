@@ -66,11 +66,11 @@
   "where-places.js whApply": "9c1f5fe4e2",
   "where-places.js whRound": "33c75f24a0",
   "where-places.js whSame": "52703079ae",
-  "where.js tap": "fa5ca9ebc2",
+  "where.js tap": "187835c759",
   "where.js help": "e5e6d6d6aa",
-  "where.js got": "fdfc18d8c2",
-  "where-together.js step": "191b42e498",
-  "where-together.js record": "31ec274029",
-  "where-together.js over": "3ce73e2d30"
+  "where.js got": "51882de704",
+  "where-together.js step": "33edce06c4",
+  "where-together.js send": "6b21159220",
+  "where-together.js over": "564185ac5b"
  }
 }

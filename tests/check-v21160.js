@@ -36,7 +36,7 @@ check("nobody is told to click: a phone has no mouse", !lines.some(l => /\b[Cc]l
 // Stamp's said "Join my Fast & Victorious match!", and none had a link.
 const src = app.slice(app.indexOf("RRG.gameName = function"), app.indexOf("RRG.beatMs = function"));
 for (const lang of ["en", "ko"]) for (const [game, file, name] of [["showdown", "fast-victorious.html", "nav.showdown"], ["stamp", "stamp.html", "nav.stamp"], ["impostor", "impostor.html", "nav.impostor"]]){
-  const ctx = { URL, RRG: {}, window: { location: { href: "https://x.test/any.html?q=1#h" } }, sessionStorage: {}, guestComplete: () => false, guestGet: () => null, rrgGo(){},
+  const ctx = { URL, rrgStudied: () => null, RRG: {}, window: { location: { href: "https://x.test/any.html?q=1#h" } }, sessionStorage: {}, guestComplete: () => false, guestGet: () => null, rrgGo(){},
     rrgT: (k, p) => table[k][lang].replace(/\{(\w+)\}/g, (_, x) => p[x]) };
   vm.createContext(ctx); vm.runInContext(src, ctx);
   const text = ctx.RRG.inviteText(game, "ABC234"), others = ["nav.showdown", "nav.stamp", "nav.impostor"].filter(k => k !== name);

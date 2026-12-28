@@ -47,7 +47,7 @@ for (const c of ["origin", "showdown", "stamp", "impostor"]) for (const e of [""
   check(f + ": 1280x720, under 340 KB, on the card and warmed up by Home", z && z[0] === 1280 && z[1] === 720 && fs.statSync(path.join(root, f)).size < 340 * 1024 && appJs.includes('"' + f + '"') && home.includes('"' + path.basename(f) + '"'));
 }
 // Guard: every backdrop app.css asks for exists, and every backdrop on disk is used (no broken or orphaned art).
-const asked = [...css.matchAll(/assets\/backdrops\/([\w.-]+\.webp)/g)].map(m => m[1]);
+const asked = [...(css + fs.readFileSync(path.join(root, "where.css"), "utf8")).matchAll(/assets\/backdrops\/([\w.-]+\.webp)/g)].map(m => m[1]);
 const onDisk = fs.readdirSync(path.join(root, "assets/backdrops")).filter(f => f.endsWith(".webp"));
 check("every backdrop app.css asks for is on disk (" + asked.filter(f => !onDisk.includes(f)).join(", ") + ")", asked.every(f => onDisk.includes(f)));
 check("every backdrop on disk is used (" + onDisk.filter(f => !asked.includes(f)).join(", ") + ")", onDisk.every(f => asked.includes(f)));

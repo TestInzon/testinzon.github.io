@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.640.0] — 2026-12-28 AEDT — "What's that verse again?" 그 구절이 뭐였더라?: a lobby like the games, a library, right or wrong at once
+
+- **A new name**, the owner's: "Where is it written?" is now **What's that verse again?** 그 구절이 뭐였더라?, with a line under it on
+  what one does. New titles on both covers. The address, saved progress and achievements stay as they were.
+- **A lobby like the three games':** seats with faces, room code, Copy invite, Invite friends, host menu, co-hosts, chat, settings
+  that can be changed there, Start, Ready after each verse and at the end, another round, and a way back to the lobby and into the round.
+- **Right or wrong at once (the owner's ask):** after a pick the book opens at the right place with one's own pick beside it, and
+  everybody's face shows who has found it. Whoever is still choosing sees that too, never where; a line in the chat from somebody
+  who knows the answer waits for them. No red cross and no order from best to worst.
+- **At the end** everybody sees their own list: found, not yet, and how many of the room found each verse.
+- **A new look:** an evening library, 22 chapters as books on a shelf, the chosen book opens for its verse numbers, a seal when it's
+  found, an opening with everybody's faces, an ending, and its own music "Top Shelf" 책장 맨 위 칸, made by tools/library-tune.py.
+- No Firebase change. tests/where.mjs plays both ways anew; tests/inside.mjs, neat.mjs and roomy.mjs look at the lobby too.
 ## ⚡ [2.639.0] — 2026-12-28 AEDT — Impostor no longer stands still when somebody joins, and 3D finds its own pace
 
 - **The owner:** "Animation in the impostor and what not lags on my friend's computer": a laptop whose graphics chip is part of its processor.

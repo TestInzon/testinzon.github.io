@@ -597,7 +597,7 @@ G.bestSelf = function(){ // Put on the new self!: the old shell stays behind, pa
     '<rect x="72.6" y="50" width="6.8" height="32" rx="3.4" fill="#5A3416" stroke-width="2.2"/><path d="M75 50 C74 42 72 36 67 32 M77 50 C78 42 80 36 85 32" fill="none" stroke-width="2.6"/></g>' +
     sparkle(98, 88, 6) + sparkle(70, 100, 4.5);
 };
-// ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole chapter ----------
+// ---------- "What's that verse again?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
     '<path data-under="1" d="M64 57 C54 49 40 48 27 52 V87 C40 83 54 84 64 92 Z" fill="#FFF6E0"/><path data-under="1" d="M64 57 C74 49 88 48 101 52 V87 C88 83 74 84 64 92 Z" fill="#FFEBC2"/>' +

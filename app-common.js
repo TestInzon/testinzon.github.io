@@ -1869,7 +1869,7 @@ const ACHIEVEMENT_DEFS = [
   // review-page.js when a goal's mock test passes every verse and the plan
   // holds at least one whole chapter. The
   // name is Revelation 3:8, "yet you have kept my word".
-  // 📖 Where is it written? (28 Dec 2026). Judged in where-places.js (whEarns), alone and in a room, from what the account knows.
+  // 📖 What's that verse again? (28 Dec 2026). Judged in where-places.js (whEarns), alone and in a room, from what the account knows.
   { id: "wh_place", art: "wh_place", name: "Found the place!", program: "where", howto: "On Hard, find 10 different verses in a row at the first tap." },   // Luke 4:17
   { id: "wh_land", art: "wh_land", name: "Through all the land!", program: "where", howto: "Find a verse in each of the 22 chapters at the first tap, each one on 2 different days." },   // Joshua 18:9
   { id: "wh_city", art: "wh_city", name: "End of that chapter!", program: "where", howto: "Find every verse of one chapter at the first tap, each one on 2 different days." },   // the owner's name for it, 28 Dec 2026; the id is older
@@ -2983,7 +2983,7 @@ RRG.gameName = function(game){
 // ("no need to add the line"). The emojis are for the message, never for the page.
 RRG.inviteText = function(game, code){
   const name = RRG.gameName(game), lines = [
-    rrgT(game === "impostor" ? "sd.inviteLine1Imp" : game === "stamp" ? "sd.inviteLine1Stamp" : "sd.inviteLine1", { game: name }),
+    rrgStudied(game) ? TPRoomsCore.study("line1", { game: name }) : rrgT(game === "impostor" ? "sd.inviteLine1Imp" : game === "stamp" ? "sd.inviteLine1Stamp" : "sd.inviteLine1", { game: name }),
     new URL(RRG.gameUrl(game) + "?code=" + code, window.location.href).href,   // alone on its line: a chat app takes nothing else into it
     "",
     rrgT("sd.inviteLine2", { game: name, code: code })];
@@ -3387,8 +3387,12 @@ const RRG_STRINGS = {
   "look.padEyes":   { en: "Stick to look with", ko: "둘러보는 스틱" },
   "look.touch":      { en: "Drag to look around, pinch to come closer.", ko: "끌어서 둘러보고, 두 손가락으로 가까이 보세요." },
   "look.mouse":      { en: "Drag to look around, scroll to come closer.", ko: "끌어서 둘러보고, 스크롤로 가까이 보세요." },
-  "nav.where":       { en: "Where is it written?", ko: "어디에 기록되었을까?" },
-  "where.title":     { en: "Where is it written?", ko: "어디에 기록되었을까?" },
+  "nav.where":       { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" },
+  "where.title":     { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" },
+  "where.tag":       { en: "See a verse, find its chapter and number", ko: "말씀을 보고 몇 장 몇 절인지 찾아요" },
+  "where.start":     { en: "Start round", ko: "라운드 시작" },
+  "where.next":      { en: "Next verse", ko: "다음 구절" },
+  "where.again":     { en: "Another round", ko: "한 판 더" },
   "nav.origin":      { en: "Origin", ko: "Origin" },
   "nav.showdown":    { en: "Fast & Victorious", ko: "빠른 승리" },
   /* v2.30.2: Stamp the Word joins the sidebar (the owner, 22 Dec
@@ -9421,12 +9425,12 @@ const GAME_CARDS = {
   },
   // the owner, 27 Dec 2026: "one more item on the study section other than Origin" (where.js); the cover is his
   where: {
-    title: "Where is it written?",
+    title: "What's that verse again?",
     url: "where.html",
     cover: "assets/covers/cover-where-accessories.webp",
     coverEn: "assets/covers/cover-where-accessories-en.webp",
     icon: "assets/icons/icon-where.webp",
-    music: false,
+    music: true,
     desc: "You see a verse. Find its chapter, then its verse number."
   },
   showdown: {

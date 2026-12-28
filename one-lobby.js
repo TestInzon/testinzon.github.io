@@ -69,7 +69,7 @@
   // What is studied together there: { name, at, ic }, or null for a game.
   function studied(game){ var g = GAMES[game]; return g && g.study ? { name: g[lang()], at: g.at, ic: g.ic } : null; }
   function study(k, p){ return fill(STUDY[k][lang()], p); }
-  var GAMES = { showdown: { en: "Fast & Victorious", ko: "빠른 승리", at: "fast-victorious.html" }, stamp: { en: "Stamp the Word", ko: "말씀 도장", at: "stamp.html" }, impostor: { en: "Impostor", ko: "임포스터", at: "impostor.html" }, origin: { en: "Origin", ko: "Origin", at: "origin.html", ic: "book", study: true }, written: { en: "Where is it written?", ko: "어디에 기록되었을까?", at: "where.html", ic: "search", study: true } };
+  var GAMES = { showdown: { en: "Fast & Victorious", ko: "빠른 승리", at: "fast-victorious.html" }, stamp: { en: "Stamp the Word", ko: "말씀 도장", at: "stamp.html" }, impostor: { en: "Impostor", ko: "임포스터", at: "impostor.html" }, origin: { en: "Origin", ko: "Origin", at: "origin.html", ic: "book", study: true }, written: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?", at: "where.html", ic: "search", study: true } };
 
   function lang(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0 ? "ko" : "en"; }
   function fill(s, p){ return s.replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : ""; }); }

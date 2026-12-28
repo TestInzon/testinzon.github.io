@@ -29,7 +29,7 @@
 var OPEN_MS = 86400000, SETTLE_MS = 700, GUARD_MS = 1000, AWAY_MS = 5000, GONE_MS = 10000, QUIET_MS = 60000;
 var page = null, all = { key: "", at: 0 }, shown = { key: "", open: false, at: 0 }, was = -1, wasKey = "", signs = {}, lines = {};
 function $(id){ return document.getElementById(id); }
-function t(k, p){ return RRG.t(k, p); }
+function t(k, p){ return (page && page.t && page.t(k, p)) || RRG.t(k, p); }   /* a page may have its own words for some: verses instead of rounds */
 
 /* How long this player's line has been down, in ms (now: the server's time). A
    refresh or a weak line takes a few seconds: they are still waited for then. */

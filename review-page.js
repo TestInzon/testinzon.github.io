@@ -185,7 +185,7 @@ var S = {
   mapMore:    { en: "Show {n} more chapters", ko: "{n}장 더 보기", one: "Show {n} more chapter" },
   listNow:    { en: "For today", ko: "오늘 쓸 구절" },
   listWait:   { en: "Can wait", ko: "나중에 해도 되는 구절" },
-  whereH:     { en: "Where is it written?", ko: "어디에 기록되었을까?" },
+  whereH:     { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" },
   whereDue:   { en: "{n} verses are ready to be found again in the book.", ko: "책에서 다시 찾아볼 구절이 {n}개 있어요.", one: "{n} verse is ready to be found again in the book.", count: "n" },
   whereGo:    { en: "Find them", ko: "찾아보기" },
   whyMissed:  { en: "missed last time", ko: "지난번에 놓침" },

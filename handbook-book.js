@@ -129,7 +129,7 @@ var PARTS = [
         ["lock", ["Friends' cursors", "친구들의 커서"], ["Turn them off at any time. Then nobody sees yours either.", "언제든지 끌 수 있어요. 그러면 내 커서도 아무에게도 안 보여요."]],
         ["heart", ["Your progress stays yours", "내 기록은 그대로"], ["Nothing a friend taps changes what you have learned.", "친구가 무엇을 눌러도 내가 익힌 기록은 바뀌지 않아요."]] ] }
     ] },
-  { id: "where", icon: "search", name: ["Where is it written?", "어디에 기록되었을까?"], pic: COVER("where"), go: "where.html",
+  { id: "where", icon: "search", name: ["What's that verse again?", "그 구절이 뭐였더라?"], pic: COVER("where"), go: "where.html",
     lead: ["Get to know where each verse stands. No clock, and a wrong tap only shows you the way.", "말씀이 어디에 있는지 익히는 곳이에요. 시간 제한이 없고, 틀리면 길을 알려 줘요."],
     blocks: [
       { h: ["How it goes", "이렇게 해요"], steps: [
@@ -140,10 +140,11 @@ var PARTS = [
         ["dot d-easy", ["Easy", "쉬움"], ["The chapter is given, you find the verse number.", "장은 알려 주고, 몇 절인지만 찾아요."]],
         ["dot d-medium", ["Medium", "보통"], ["You find both.", "장과 절을 모두 찾아요."]],
         ["dot d-hard", ["Hard", "어려움"], ["You see only a few words of the verse.", "구절에서 몇 단어만 보여 줘요."]] ] },
-      { h: ["Study together", "함께 공부하기"], rows: [
-        ["users", ["Up to {room.max} of you", "{room.max}명까지"], ["Press Study together, make a room and share its link. Everybody gets the same verse and gives an answer.", "‘함께 공부하기’를 누르고 방을 만들어 링크를 보내세요. 모두 같은 말씀을 보고 각자 답해요."]],
-        ["eye", ["The answers open together", "답은 함께 열려요"], ["Nobody sees who said what, only how many found it. What one of you finds, all have found.", "누가 뭐라고 답했는지는 보이지 않고, 몇 명이 찾았는지만 보여요. 한 명이 찾으면 모두 찾은 거예요."]],
-        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses and how hard it is, and can open the answer or go on if somebody is slow.", "본문과 난이도를 정하고, 늦어지면 답을 열거나 다음으로 넘어갈 수 있어요."]],
+      { h: ["With friends", "친구와 함께"], rows: [
+        ["users", ["Up to {room.max} of you", "{room.max}명까지"], ["Choose Multiplayer and make a room, or join with a friend's code. Everybody gets the same verse.", "‘멀티플레이’를 골라 방을 만들거나 친구의 코드로 들어가세요. 모두 같은 말씀을 봐요."]],
+        ["eye", ["One pick each", "한 번씩 골라요"], ["As soon as you pick, the book opens at the right place. A tick on a face means that friend found it. Whoever is still looking doesn't see where.", "고르면 바로 책이 그 자리에서 펼쳐져요. 얼굴에 체크가 붙으면 그 친구가 찾은 거예요. 아직 찾는 사람에게는 자리가 보이지 않아요."]],
+        ["heart", ["Found together", "함께 찾아요"], ["What one of you finds, you all have. At the end everybody sees their own list, and nobody is ranked.", "한 명이 찾으면 모두 찾은 거예요. 끝나면 각자 자기 목록을 보고, 순위는 없어요."]],
+        ["crown", ["Host and co-hosts", "호스트와 공동 호스트"], ["They choose the verses and how hard it is, start the round, and can go on if somebody is slow.", "본문과 난이도를 정하고 시작해요. 늦어지면 기다리지 않고 넘어갈 수도 있어요."]],
         ["globe", ["Read in your own version", "번역본은 각자"], ["One of you can read in Korean and another in English.", "한 사람은 한국어로, 다른 사람은 영어로 읽어도 돼요."]] ] },
       { h: ["Good to know", "알아 두면 좋아요"], rows: [
         ["repeat", ["It comes back", "다시 나와요"], ["A verse you didn't find at the first tap returns a little later, and again the next day. One you did find comes back after {wh.g1}, {wh.g2}, {wh.g3}, {wh.g4} and {wh.g5} days.", "한 번에 찾지 못한 구절은 조금 뒤에, 그리고 다음 날 다시 나와요. 한 번에 찾은 구절은 {wh.g1}일, {wh.g2}일, {wh.g3}일, {wh.g4}일, {wh.g5}일 뒤에 나와요."]],

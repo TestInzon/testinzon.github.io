@@ -53,3 +53,13 @@ for x in (17, 19, 21): d.rectangle((x, 20, x, 22), fill="#FFD3DD")
 d.rectangle((21, 8, 23, 13), fill="#C97B3C")
 d.rectangle((25, 2, 25, 6), fill="#FACC15"); d.rectangle((26, 2, 28, 2), fill="#FACC15"); d.rectangle((28, 2, 28, 5), fill="#FACC15"); d.rectangle((24, 6, 25, 7), fill="#FACC15"); d.rectangle((27, 5, 28, 6), fill="#FACC15")
 save(im, "own-house")
+
+# Top Shelf: books by lamp light, one of them alight, a note over it
+im, d = new("#4A2248")
+for x, y in ((3, 5), (10, 9), (27, 3), (22, 8)): d.point((x, y), fill="#E8C6E0")
+for x, w, h, c in ((3, 4, 13, "#3D5FA8"), (7, 3, 11, "#B23A3A"), (10, 4, 14, "#3F8A55"), (19, 4, 12, "#7A4AA6"), (23, 3, 14, "#2A8290"), (26, 3, 11, "#B0702A")):
+    d.rectangle((x, 26 - h, x + w - 1, 25), fill=c); d.rectangle((x, 28 - h, x + w - 1, 28 - h), fill="#F0C35A"); d.rectangle((x, 23, x + w - 1, 23), fill="#F0C35A")
+d.rectangle((15, 10, 17, 23), fill="#FACC15"); d.rectangle((15, 12, 17, 12), fill="#FFF6D6"); d.rectangle((15, 21, 17, 21), fill="#FFF6D6")
+d.rectangle((1, 26, 30, 28), fill="#A9653A"); d.rectangle((1, 26, 30, 26), fill="#D08C58"); d.rectangle((1, 29, 30, 29), fill="#5A2F17")
+d.rectangle((16, 2, 16, 6), fill="#FFF6D6"); d.rectangle((17, 2, 19, 2), fill="#FFF6D6"); d.rectangle((19, 2, 19, 5), fill="#FFF6D6"); d.rectangle((15, 6, 16, 7), fill="#FFF6D6"); d.rectangle((18, 5, 19, 6), fill="#FFF6D6")
+save(im, "own-library")

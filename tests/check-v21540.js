@@ -58,7 +58,7 @@ check("the stack ends where the road begins", !!road && rule(".cn-stack").includ
 const inv = app.slice(app.indexOf("RRG.gameName = function"), app.indexOf("RRG.beatMs = function")), str = (k, l) => { const m = app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '":\\s*\\{ en: "([^"]*)", ko: "([^"]*)"')); return m && m[l === "en" ? 1 : 2]; };
 const seen = new Set();
 for (const lang of ["en", "ko"]) for (const [game, file] of [["showdown", "fast-victorious.html"], ["stamp", "stamp.html"], ["impostor", "impostor.html"]]){
-  const ctx = { URL, RRG: { profile: { friendCode: "FRIEND" } }, window: { location: { href: "https://x.test/" + file } }, rrgT: (k, p) => str(k, lang).replace(/\{(\w+)\}/g, (_, x) => p[x]) };
+  const ctx = { URL, rrgStudied: () => null, RRG: { profile: { friendCode: "FRIEND" } }, window: { location: { href: "https://x.test/" + file } }, rrgT: (k, p) => str(k, lang).replace(/\{(\w+)\}/g, (_, x) => p[x]) };
   vm.createContext(ctx); vm.runInContext(inv, ctx);
   const text = ctx.RRG.inviteText(game, "ABC234"), l = text.split("\n");
   check(`${game} ${lang}: greeting, link alone, an empty line, then the room code`, l.length === 4 && l[1] === "https://x.test/" + file + "?code=ABC234" && l[2] === "" && l[3].includes("ABC234"));

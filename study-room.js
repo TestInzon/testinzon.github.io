@@ -4,7 +4,7 @@
    cursors". 25 Dec: "you should be able to have a host and co-host. No matter what
    game it is", "Or study activity"; people "visible to each other". 27 Dec: "allow to
    toggle seeing friend cursors (it also hides them from friends if disabled)", and
-   the same room for "Where is it written?", "up to 10 as well".
+   the same room for "What's that verse again?", "up to 10 as well".
 
    One room for everything people study together. It is the games' own kind of room
    (rooms/CODE, the same rules, no change to them), so what the games have holds here
@@ -274,7 +274,7 @@ async function create(){
     if (done) attach(ref, code, id, true);
   }
   if (!done){ stop(failed("sd.createFailed")); return TPRooms.stranded(); }
-  busy = ""; note = null; sound("join"); show("room");
+  busy = ""; note = null; sound("join"); if (page.says){ hide(); page.says("", false); } else show("room");
 }
 async function join(code, byLink){
   code = String(code || "").trim().toUpperCase();
@@ -301,7 +301,7 @@ async function join(code, byLink){
     if (no !== ""){ try { await ref.child("players/" + id).remove(); } catch(e){} stop(no); return TPRooms.stranded(); }
     if (had) ref.child("players/" + id).update({ online: true, offlineSince: null, nc: hidden ? true : null, at: me.at }).catch(function(){});
     attach(ref, code, id, room.hostId === id, !!had);
-    busy = ""; note = null; hide(); sound("join");
+    busy = ""; note = null; hide(); if (page.says) page.says("", false); sound("join");
   } catch(e){ stop(failed("sd.joinFailed")); if (!S.on) TPRooms.stranded(); }
 }
 /* why nobody gets into this room: words, "" when they do, null when it has been said */
@@ -393,11 +393,16 @@ function news(was, r){
   var a = was.players || {}, b = r.players || {}, came = Object.keys(b).filter(function(id){ return !a[id] && b[id].name; }), went = Object.keys(a).filter(function(id){ return !b[id] && a[id].name; });
   if (was.hostId !== r.hostId && r.hostId === S.me) tell(t(b[was.hostId] && b[was.hostId].online !== false ? "sd.nowHost" : "sd.hostGone", { name: named(b[S.me]) }));
   else if (was.hostId !== r.hostId && b[r.hostId]) tell(t("sd.nowHost", { name: named(b[r.hostId]) }));
-  else if (came.length){ tell(t("sd.joinedRoom", { name: named(b[came[0]]) })); sound("join"); }
-  else if (went.length) tell(t("sd.leftRoom", { name: named(a[went[0]]) }));
+  else if (came.length && !page.news){ tell(t("sd.joinedRoom", { name: named(b[came[0]]) })); sound("join"); }
+  else if (went.length && !page.news) tell(t("sd.leftRoom", { name: named(a[went[0]]) }));
+  if (page.news){   // a page with a lobby of its own has it among the lines of its chat, as the games do
+    came.forEach(function(id){ page.news("sd.joinedRoom", { name: named(b[id]) }); }); if (came.length) sound("join");
+    went.forEach(function(id){ page.news("sd.leftRoom", { name: named(a[id]) }); });
+    if (was.hostId !== r.hostId && b[r.hostId]) page.news("sd.nowHost", { name: named(b[r.hostId]) });
+  }
 }
 function welcome(){
-  if (S.back) return;
+  if (S.back || page.news) return;
   var o = others(); if (!o.length) return;
   var host = o.indexOf(S.room.hostId) >= 0 ? S.room.hostId : o[0], p = players()[host];
   tell(t(o.length > 1 ? "st.hereN" : "st.here", { name: named(p), n: o.length - 1 }), page.go && p.at && p.at !== page.at() ? { words: t("st.goTo", { name: named(p) }), go: function(){ goTo(host); } } : null);
@@ -595,9 +600,10 @@ function hide(giveBack){
   if (giveBack && by && by.isConnected && by.getClientRects().length) try { by.focus({ preventScroll: true }); } catch(e){}
 }
 /* The window says what is going on. A link shows it too, so nobody wonders. */
-function wait(words){ busy = words; note = null; if (!el || el.hidden) show("wait"); else { view = "wait"; draw(); } }
+function wait(words){ busy = words; note = null; if (page.says){ if (el && !el.hidden) hide(); return page.says(words, false); } if (!el || el.hidden) show("wait"); else { view = "wait"; draw(); } }
 function stop(words){
   busy = "";
+  if (page.says){ note = null; hide(); return page.says(words || "", !!words); }
   if (words === null || words === "" ){ note = null; if (words === null || !S.on && view === "wait") hide(); return; }
   note = { words: words, bad: true }; show(S.on ? "room" : "start");
 }
@@ -610,6 +616,10 @@ function names(){
 async function taken(name){
   try { var u = new URL(O.db().ref("usernames/" + name.toLowerCase()).toString()); u.pathname += ".json"; var r = await timed(fetch(u.href), 3000); return !!(r && r.ok && await r.json()); } catch(e){ return false; }
 }
+/* what the host does to a seat, also from a page's own lobby */
+function takeOut(id){ var up = {}; up["put/" + id] = true; up["players/" + id] = null; return S.ref.update(up); }
+function cohost(id, on){ var up = TPSeat.sharing(S.room, S.me, id, on); return up ? S.ref.update(up) : Promise.reject(); }
+function give(id){ var up = TPSeat.giving(S.room, S.me, id); return up ? S.ref.update(up) : Promise.reject(); }
 async function press(a, id, b){
   if (a === "x") return hide(true);
   if (a === "back"){ note = null; return show("room"); }
@@ -633,8 +643,8 @@ async function press(a, id, b){
   if (a === "leaveYes"){ var code = S.code; busy = t("st.leaving"); view = "wait"; draw(); await leave(); busy = ""; hide(); tell(t("seat.left", { code: code })); return sound("leave"); }
   if (a === "go"){ hide(); return goTo(id); }
   if (a === "out"){ who = id; note = null; return show("out"); }
-  if (a === "outYes"){ var up = {}; up["put/" + who] = true; up["players/" + who] = null; b.disabled = true;
-    return S.ref.update(up).then(function(){ show("room"); }, function(){ note = { words: t("host.failed"), bad: true }; sig = ""; draw(); }); }
+  if (a === "outYes"){ b.disabled = true;
+    return takeOut(who).then(function(){ show("room"); }, function(){ note = { words: t("host.failed"), bad: true }; sig = ""; draw(); }); }
   if (a === "ask"){ b.disabled = true; return invite(id).then(function(ok){ if (!ok) note = { words: t("host.failed"), bad: true }; else sound("confirm"); sig = ""; draw(); }); }
 }
 function link(){ return location.origin + location.pathname.replace(/[^\/]*$/, "") + root.TPRoomsCore.GAMES[page.game].at + "?code=" + S.code; }
@@ -700,10 +710,9 @@ function wire(){
     spots: pointers() && page.spots || [], spotOf: page.spotOf, find: page.find, src: function(p){ return O.src(p.avatarId, p.look); },
     here: function(){ return room() ? { ref: S.ref.child("players/" + S.me + "/tk"), lobby: true, at: S.code + "|" + S.room.status } : null; }
   });
-  TPHost.setup({ t: t, room: room, me: function(){ return S.me; }, code: function(){ return S.code; }, manage: manages, place: function(){ return S.on ? "lobby" : ""; }, hand: function(){ return !!S.room; }, now: clock,
+  TPHost.setup({ t: t, room: room, me: function(){ return S.me; }, code: function(){ return S.code; }, manage: manages, place: function(){ return !S.on ? "" : page.place ? page.place() : "lobby"; }, hand: function(){ return !!S.room; }, now: clock,
     face: function(p){ return O.face(p); }, name: function(p){ return esc(named(p)); }, out: reset, fresh: function(){}, stay: function(){},
-    cohost: function(id, on){ var up = TPSeat.sharing(S.room, S.me, id, on); return up ? S.ref.update(up) : Promise.reject(); },
-    give: function(id){ var up = TPSeat.giving(S.room, S.me, id); return up ? S.ref.update(up) : Promise.reject(); } });
+    cohost: cohost, give: give });
   TPStill.watch({ t: t, inLobby: function(){ return !!room(); }, room: room, ref: function(){ return S.ref; }, code: function(){ return S.code; }, playerId: function(){ return S.me; }, me: function(){ return room() ? mine() : person(); },
     leave: leave, create: create, onClosed: uninvite, rejoin: function(code){ return join(code, true); } });
   TPSeat.page({ id: function(){ return S.on && !S.left ? S.me : ""; }, code: function(){ return S.code; }, leave: leave, say: function(){}, quiet: function(){ S.left = true; S.off.forEach(function(f){ f(); }); S.off = []; },
@@ -716,7 +725,7 @@ function wire(){
 root.TPStudy = {
   setup: function(p){ page = p; wire(); adopt(); },
   open: function(b){ note = null; show(S.on ? "room" : busy ? "wait" : "start", b || null); }, close: hide, isOpen: function(){ return !!el && !el.hidden; },
-  join: join, back: back, create: create, leave: leave, tell: tell, moved: moved, t: t,
+  join: join, back: back, create: create, leave: leave, tell: tell, cohost: cohost, give: give, takeOut: takeOut, others: others, invited: function(){ return { code: S.code, game: page.game }; }, moved: moved, t: t,
   room: function(){ return S.on && !S.left ? S.room : null; }, me: function(){ return S.me; }, code: function(){ return S.code; }, isHost: isHost, manages: manages, people: list, ref: function(){ return S.ref; }, now: clock,
   write: function(up){ return S.on && !S.left ? S.ref.update(up) : Promise.reject(); }, hidden: function(){ return hidden; }, _S: function(){ return S; }
 };

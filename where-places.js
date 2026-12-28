@@ -1,4 +1,4 @@
-/* where-places.js · what somebody knows about where a verse stands (Where is it written?, where.html; Reviews shows it too).
+/* where-places.js · what somebody knows about where a verse stands (What's that verse again?, where.html; Reviews shows it too).
    ─────────────────────────────────────────────────────────────────────
    The owner, 27 Dec 2026: "I also need one more item on the study section other than Origin", and of three ideas this one.
 

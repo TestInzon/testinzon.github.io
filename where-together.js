@@ -1,58 +1,80 @@
-/* where-together.js · "Where is it written?" with friends, up to ten (where.js is the game, study-room.js the room).
+/* where-together.js · "What's that verse again?" with friends, up to ten (where.js is the game, study-room.js the room).
    ─────────────────────────────────────────────────────────────────────
    The owner, 27 Dec 2026: "allow it for friends to do together up to 10 as well", "allow cohosts as well", "allow customisation of
-   the game of course". And from before: whatever people do together is to be united, "Let's not highlight star players".
+   the game of course". 28 Dec: "I hope we can make it more familiar to the other games because it's also lobby based. Let's allow
+   users to see what they got wrong and right after they select, and if others also got it right or wrong". And from before:
+   whatever people do together is to be united, "Let's not highlight star players".
 
-   · Everybody sees the same verse, talks about it if they like, and says where it stands. The answers open together, once
-     everybody has said something. Not sure is an answer too. Nobody's answer is shown to the others: only how many found it.
-   · What one of them finds, all have found: one row of lights, one count, no ranking and no points.
-   · Nobody waits long: the host and co-hosts can open the answers at any time; and once half the room has answered, everybody who
-     has can, twenty seconds later. Whoever's line is down isn't waited for. After the answer everybody presses Ready; the host can go on.
-   · Everybody reads in the Bible they like. One begins with the host's choice, or, when that is in the other language, with one's own. An answer is judged on the device of
-     whoever gives it, so the count is the same for all.
+   · The lobby is the games': seats with faces, code, invites, host menu, settings, chat, Start (their ids, so lobby.css, lobby.js
+     and host-menu.js do the rest). The ✕ in a round goes back to it, and "Back to the round" from there, as in the games.
+   · Everybody sees the same verse and has one pick. At once the book opens at the right place, with their own pick beside it, and
+     every face shows who has found it and who hasn't, in the order of the seats, never best to worst. Who is still choosing sees
+     that too, but never what somebody picked, and a line in the chat from somebody who knows the answer waits for them.
+   · Nobody waits long: once everybody has answered, everybody presses Ready (ready.js, as after a round of the games). The host and
+     co-hosts can go on at any time, and when half the room has answered, whoever has can too, twenty seconds later. Whoever's line
+     is down or who stepped out to the lobby isn't waited for.
+   · Everybody reads in the Bible they like. One begins with the host's choice, or, when that is in the other language, with one's own.
+     An answer is judged on the device of whoever gives it, so it is the same for all.
    · Whoever comes late joins at the verse that is open. What each one learns goes into their own record (where-places.js), as alone.
 
-     rooms/CODE/play = { set: { c1, v1, c2, v2, n, lv, tr }, run: { id, k: "5:9,6:2", i, open, over }, a: { i: { player: "5:9+" } }, rd: { player: "id:i" } }
-     An answer: the place, with + when it is right; "-" for not sure. rooms/CODE/chat as in the games. */
+     rooms/CODE/play = { set: { c1, v1, c2, v2, n, lv, tr }, run: { id, k: "5:9,6:2", at, i, open, over }, a: { i: { player: "5:9+" } } }
+     An answer: the place, with + when it is right; "7" a wrong chapter; "-" not sure. at: when the opening is over, open: when the
+     answers were, over: when the round ended (the server's time). In a seat: rd = Ready (ready.js), out = the run they stepped out
+     of. rooms/CODE/chat as in the games; v on a line = its sender knew the answer to that verse. */
 (function(root){
 "use strict";
-if (!root.TPStudy || !root.TPWhere) return;
-var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, HELD_MS = 10000;
+if (!root.TPStudy || !root.TPWhere || !document.getElementById("stageMain")) return;
+var K = TPWhere.kit, wh = TPWhere.state, P = root.TPPlaces, $ = K.$, esc = K.esc, SLOW_MS = 20000, SETTLE_MS = 700, OPEN_MS = 3800, END_MS = 4200, MAX = 10, WIDE = 1100;
 var S = {
-  setBy:    { en: "The host chooses the verses. You can read in the version you like.", ko: "호스트가 본문을 정해요. 번역본은 각자 고를 수 있어요." },
+  title:    { en: "Study lobby", ko: "공부 로비" },
+  sets:     { en: "Settings", ko: "설정" },
+  stHost:   { en: "Press Start when everyone is here.", ko: "모두 모이면 시작을 누르세요." },
+  stAlone:  { en: "Send your friends the code, or start on your own.", ko: "친구에게 코드를 보내거나 혼자 시작해 보세요." },
+  stWait:   { en: "{name} starts when everyone is here.", ko: "모두 모이면 {name}님이 시작해요." },
+  stOn:     { en: "Your friends are looking for a verse.", ko: "친구들이 지금 말씀을 찾고 있어요." },
   line:     { en: "{n} verses, {l}", ko: "{n}절, {l}" },
-  go:       { en: "Start together", ko: "함께 시작" },
-  goWait:   { en: "The host starts when everyone is here.", ko: "모두 모이면 호스트가 시작해요." },
-  room:     { en: "Invite, or leave", ko: "초대하기, 나가기" },
+  done:     { en: "Done", ko: "완료" },
+  verSub:   { en: "Everyone can read in their own", ko: "번역본은 각자 바꿀 수 있어요" },
   yours:    { en: "Your version", ko: "내 번역본" },
-  lead:     { en: "You all see the same verse. Say where it stands, and the answers open together.", ko: "모두 같은 말씀을 봐요. 어디에 있는지 각자 고르면 답이 함께 열려요." },
+  out:      { en: "Back to the lobby", ko: "로비로 돌아가기" },
   unsure:   { en: "Not sure", ko: "모르겠어요" },
-  said:     { en: "You said Rv {r}.", ko: "내 답은 계 {r}." },
-  saidNo:   { en: "Not sure is fine. You'll see it together.", ko: "몰라도 괜찮아요. 함께 볼 거예요." },
+  chOn:     { en: "It's {n} chapters further on.", ko: "{n}개 장 뒤에 있어요." }, chNext: { en: "It's in the very next chapter!", ko: "바로 다음 장에 있어요!" },
+  chBack:   { en: "It's {n} chapters earlier.", ko: "{n}개 장 앞에 있어요." }, chPrev: { en: "It's in the chapter right before!", ko: "바로 앞 장에 있어요!" },
+  vOn:      { en: "You found the chapter! It's {n} verses further on.", ko: "장은 찾았어요! {n}개 구절 뒤에 있어요." }, vNext: { en: "So close! It's the very next verse.", ko: "아까워요! 바로 다음 구절이에요." },
+  vBack:    { en: "You found the chapter! It's {n} verses earlier.", ko: "장은 찾았어요! {n}개 구절 앞에 있어요." }, vPrev: { en: "So close! It's the verse right before.", ko: "아까워요! 바로 앞 구절이에요." },
+  sureNo:   { en: "Not sure is fine. Now you know it.", ko: "몰라도 괜찮아요. 이제 알게 됐어요." },
+  ok:       { en: "found it", ko: "찾았어요" },
+  no:       { en: "not this time", ko: "이번엔 아쉬워요" },
+  look:     { en: "looking", ko: "찾는 중" },
+  none:     { en: "no answer", ko: "답이 없어요" },
+  soFar0:   { en: "Everybody is looking.", ko: "모두 찾고 있어요." },
+  soFar:    { en: "{n} of {t} have answered.", ko: "{t}명 중 {n}명이 골랐어요." },
+  all:      { en: "Everybody found it!", ko: "모두 찾았어요!" },
+  some:     { en: "{n} of you found it!", ko: "{n}명이 찾았어요!", one: "One of you found it!" },
+  zero:     { en: "Now you all know it.", ko: "이제 모두 알게 됐어요." },
   wait1:    { en: "Waiting for {name}.", ko: "{name}님을 기다리고 있어요." },
   waitN:    { en: "Waiting for {n} friends.", ko: "친구 {n}명을 기다리고 있어요." },
-  change:   { en: "Change", ko: "바꾸기" },
-  open:     { en: "Open the answer", ko: "답 열기" },
-  all:      { en: "Rv {r}. Everybody found it!", ko: "계 {r}. 모두 찾았어요!" },
-  some:     { en: "Rv {r}. {n} of you found it!", ko: "계 {r}. {n}명이 찾았어요!", one: "Rv {r}. One of you found it!" },
-  none:     { en: "Rv {r}. Now you all know.", ko: "계 {r}. 이제 모두 알겠죠?" },
-  mine:     { en: "You found it.", ko: "나도 찾았어요." },
-  mineCh:   { en: "You said Rv {r}: the right chapter.", ko: "내 답은 계 {r}. 장은 맞았어요." },
-  mineNo:   { en: "You said Rv {r}.", ko: "내 답은 계 {r}." },
-  ready:    { en: "Ready", ko: "준비 완료" },
-  undo:     { en: "Wait, not yet", ko: "잠깐, 아직이에요" },
-  on:       { en: "Go on", ko: "넘어가기" },
-  sum:      { en: "You found {n} of {t} together", ko: "함께 {t}절 중 {n}절을 찾았어요" },
-  sumAll:   { en: "You found every verse together!", ko: "함께 모든 구절을 찾았어요!" },
-  sum0:     { en: "You went through {t} verses together", ko: "함께 {t}절을 살펴봤어요" },
-  foundH:   { en: "Found together", ko: "함께 찾은 구절" },
-  nextH:    { en: "To look for again", ko: "다시 찾아볼 구절" },
-  tomH:     { en: "Back tomorrow, for you", ko: "내일 나에게 다시 나올 구절" },
-  more:     { en: "Another round", ko: "한 판 더" },
-  change2:  { en: "Change what you look for", ko: "본문 바꾸기" },
-  hostMore: { en: "The host starts the next round.", ko: "다음 판은 호스트가 시작해요." },
-  chat:     { en: "Talk about it", ko: "함께 이야기해요" },
-  chatPh:   { en: "Message", ko: "메시지" },
+  goOn:     { en: "Go on without waiting", ko: "기다리지 않고 넘어가기" },
+  countNext:{ en: "{n} of {total} ready for the next verse.", ko: "다음 구절 준비 완료: {total}명 중 {n}명" },
+  countEnd: { en: "{n} of {total} ready to see how it went.", ko: "결과 볼 준비 완료: {total}명 중 {n}명" },
+  goNext:   { en: "Here comes the next verse!", ko: "다음 구절로 갑니다!" },
+  goEnd:    { en: "Let's see how it went!", ko: "결과를 볼까요?" },
+  oneNext:  { en: "The next verse comes when you're ready.", ko: "준비되면 바로 다음 구절로 가요." },
+  oneEnd:   { en: "The results come when you're ready.", ko: "준비되면 바로 결과를 보여 줘요." },
+  toNext:   { en: "Next verse", ko: "다음 구절" },
+  toEnd:    { en: "See how it went", ko: "결과 보기" },
+  sumAll:   { en: "Together you found|every verse!", ko: "함께 모든 구절을|찾았어요!" },
+  sum:      { en: "Together you found|{n} of {t}!", ko: "함께 {t}절 중|{n}절을 찾았어요!" },
+  sum0:     { en: "{t} verses,|looked up together", ko: "함께 {t}절을|살펴봤어요" },
+  endSub:   { en: "What one of you finds, you all have.", ko: "한 사람이 찾으면 모두가 찾은 거예요." },
+  own:      { en: "You found {n} of them yourself.", ko: "그중 {n}절은 내가 찾았어요." },
+  rowOk:    { en: "You found it", ko: "찾았어요" },
+  rowPick:  { en: "You picked {r}", ko: "{r}{eul} 골랐어요" },
+  rowPass:  { en: "You weren't sure", ko: "잘 몰랐어요" },
+  rowNone:  { en: "You didn't answer", ko: "답하지 않았어요" },
+  rowAll:   { en: "{n} of {t} found it", ko: "{t}명 중 {n}명이 찾았어요" },
+  held:     { en: "{n} messages wait here until you've picked.", ko: "메시지 {n}개는 답을 고르면 보여요.", one: "A message waits here until you've picked." },
+  sent:     { en: "Invites sent.", ko: "초대를 보냈어요." },
   failed:   { en: "That didn't go through. Try once more.", ko: "전해지지 않았어요. 다시 한 번 해 주세요." }
 };
 function T(k, p){
@@ -62,237 +84,429 @@ function T(k, p){
   return s;
 }
 // my own part of the verse that is open: what I have picked so far
-var my = { key: "", step: "", ch: 0, sent: "", edit: false, at: 0 }, last = "", mySet = "", timer = 0, openTr = "", told = {};
+var my = { key: "", step: "", ch: 0, at: 0 }, last = "", timer = 0, openTr = "", told = {}, film = "";
 function room(){ return TPStudy.room(); }
+function me(){ return TPStudy.me(); }
+function may(){ return TPStudy.manages(); }
 function play(){ var r = room(); return (r && r.play) || {}; }
-function set(){ var s = play().set; return s || {}; }
+function set(){ return play().set || {}; }
 function run(){ var x = play().run; return x && x.id && typeof x.k === "string" ? x : null; }
 function keys(x){ return x.k.split(",").filter(P.isKey); }
-function here(){ var pl = (room() || {}).players || {}; return Object.keys(pl).filter(function(id){ return pl[id] && pl[id].online !== false; }); }   // whoever's line is down isn't waited for
+function played(x){ return keys(x).slice(0, x.i + (x.open ? 1 : 0)); }        // a round can be ended before its last verse
+function players(){ return (room() || {}).players || {}; }
+function seats(){ var p = players(); return Object.keys(p).filter(function(id){ return p[id] && p[id].name; }).sort(function(a, b){ return (p[a].joinedAt || 0) - (p[b].joinedAt || 0) || (a < b ? -1 : 1); }); }   // the order never changes, whoever hosts
+function away(x, id){ var p = players()[id] || {}; return p.out === x.id; }     // stepped out to the lobby
+function here(x){ return seats().filter(function(id){ return players()[id].online !== false && !away(x, id); }); }
+function mineOut(){ var x = run(); return !!x && !x.over && away(x, me()); }
 function ans(i){ return ((play().a || {})[i]) || {}; }
 function right(v){ return /\+$/.test(v || ""); }
 function plain(v){ return String(v || "").replace("+", ""); }
-function name(id){ return (((room() || {}).players || {})[id] || {}).name || RRG.t("shell.player"); }
-function write(up){ return TPStudy.write(up).catch(function(){ TPStudy.tell(T("failed")); }); }
+function name(id){ return (players()[id] || {}).name || RRG.t("shell.player"); }
+function write(up){ return TPStudy.write(up).catch(function(){ status(T("failed")); }); }
 function given(){ return set().lv === "easy" || set().c1 === set().c2; }
-function chaptersOf(){ var o = []; for (var c = set().c1; c <= set().c2; c++) o.push(c); return o; }
+function chaptersOf(){ var o = []; for (var c = +set().c1; c <= +set().c2; c++) o.push(c); return o; }
+function put(e, h){ if (e && e._h !== h){ e._h = h; e.innerHTML = h; return true; } return false; }      // written only when it says something new: nobody's tap makes the others' page blink
 // The few words of the hard way: the same run for everybody who reads this version.
 function part(x, k){ var n = 0, s = x.id + k; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973; return P.part(k, Object.keys(wh.text), function(y){ return wh.text[y]; }, function(){ return n / 9973; }, wh.tr === "korean"); }
 function item(x){ var k = keys(x)[x.i], a = { k: k }; if (set().lv === "tough"){ var p = part(x, k); a.say1 = p.say; a.run = p.run; } return a; }
 
 // ── What came from the room ──
 function changed(){
-  if (!wh.chs){ return; }
+  if (!wh.chs) return;
   var s = set(), x = run();
-  if (s.tr && !openTr && wh.tr !== s.tr && !wh.mineTr && (TPStudy.manages() || (s.tr === "korean") === K.ko())){ openTr = s.tr; return K.load(s.tr).then(function(){ wh.tr = s.tr; openTr = ""; draw(true); }, function(){ openTr = ""; draw(); }); }
+  if (s.tr && !openTr && wh.tr !== s.tr && !wh.mineTr && (TPStudy.isHost() || (s.tr === "korean") === K.ko())){ openTr = s.tr; return K.load(s.tr).then(function(){ wh.tr = s.tr; openTr = ""; draw(true); }, function(){ openTr = ""; draw(); }); }
   if (wh.wantTr && wh.wantTr !== wh.tr){ var w = wh.wantTr; wh.wantTr = ""; K.load(w).then(function(){ wh.tr = w; draw(true); }, function(){}); }
-  draw(); step(x);
+  draw(); step(x); beat();
 }
 // Who moves it on: whoever sees that it is due; the server lets only the first one through.
 function step(x){
   clearTimeout(timer);
-  if (!x || x.over) return;
-  var ids = here(), a = ans(x.i), rd = play().rd || {};
-  if (!x.open){ if (ids.length && ids.every(function(id){ return a[id]; })) timer = setTimeout(function(){ open(x); }, SETTLE_MS); else if (a[TPStudy.me()]) timer = setTimeout(function(){ if (run()) draw(); }, 1000); }
-  else if (ids.length && ids.every(function(id){ return rd[id] === x.id + ":" + x.i; })) timer = setTimeout(function(){ next(x); }, SETTLE_MS);
+  if (!x || x.over || x.open) return;
+  var ids = here(x), a = ans(x.i);
+  if (ids.length && ids.every(function(id){ return a[id]; })) timer = setTimeout(function(){ open(x); }, SETTLE_MS);
+  else if (a[me()]) timer = setTimeout(function(){ if (run()) draw(); }, 1000);        // half the room and twenty seconds: then a button comes
 }
-function move(x, fn){ var ref = TPStudy.ref(); if (!ref) return; return ref.child("play/run").transaction(function(c){ if (!c) return c; return c.id === x.id && c.i === x.i && !!c.open === !!x.open && !c.over ? fn(c) : undefined; }, undefined, false).catch(function(){}); }
+function move(x, fn){ var ref = TPStudy.ref(); if (!ref) return Promise.resolve(); return ref.child("play/run").transaction(function(c){ if (!c) return c; return c.id === x.id && c.i === x.i && !!c.open === !!x.open && !!c.over === !!x.over ? fn(c) : undefined; }, undefined, false).catch(function(){}); }
 function open(x){ return move(x, function(c){ c.open = TPStudy.now(); return c; }); }
-function next(x){ return move(x, function(c){ if (c.i + 1 >= keys(c).length) c.over = true; else { c.i++; c.open = 0; } return c; }); }
+function next(x){ return move(x, function(c){ if (c.i + 1 >= keys(c).length) c.over = TPStudy.now(); else { c.i++; c.open = 0; } return c; }); }
+function toLobby(x){ return move(x, function(){ return null; }); }
+function endNow(x){ return move(x, function(c){ if (!played(c).length) return null; c.over = TPStudy.now(); return c; }); }
 
 function begin(){
   var s = set(), l = P.round(K.pool(s), {}, K.today(), function(k){ return wh.text[k]; }, {}, Math.random, s.n);
   if (!l.length) return;
   K.sfx("confirm");
-  write({ "play/run": { id: Date.now().toString(36), k: l.join(","), i: 0, open: 0 }, "play/a": null, "play/rd": null });
+  write({ "play/run": { id: Date.now().toString(36), k: l.join(","), at: TPStudy.now() + OPEN_MS, i: 0, open: 0 }, "play/a": null });
+}
+
+/* Ready, after every verse and at the end: the games' own bar (ready.js). It asks for a room with a round, so it gets one. */
+function readyRoom(){
+  var x = wh.room && room() ? run() : null; if (!x || (!x.over && !x.open) || (away(x, me()) && !x.over)) return null;
+  var pl = {}, r = room(); Object.keys(r.players || {}).forEach(function(id){ if (id === me() || x.over || !away(x, id)) pl[id] = r.players[id]; });
+  return { status: x.over ? "finished" : "scoreboard", round: parseInt(x.id, 36) * 16 + (x.over ? 15 : x.i), beatEndsAt: x.over || x.open, hostId: r.hostId, players: pl };
+}
+function beat(){
+  if (!root.TPReady || !$("rdBar")) return;
+  var r = readyRoom(), x = r && run(), due = TPReady.tick(r);
+  if (!r) return;
+  var end = x.i + 1 >= keys(x).length, k = end ? "toEnd" : "toNext";
+  if ($("whNextBtn").textContent !== T(k)) $("whNextBtn").textContent = T(k);
+  $("whAgainBtn").classList.toggle("hidden", !(x.over && may()));
+  if (TPStudy.now() >= due){ if (x.over) toLobby(x); else next(x); }
+}
+if (root.TPReady && $("rdBar")){
+  TPReady.setup({ room: readyRoom, ref: function(){ return TPStudy.ref(); }, me: me, now: function(){ return TPStudy.now(); }, manage: may, face: function(p){ return avatarHTML(p); }, alone: function(){ return false; },
+    final: function(r){ return r.status === "finished"; }, hold: function(r, now){ return r.status === "finished" && now < r.beatEndsAt + END_MS; },
+    t: function(k, p){ var x = run(), end = x && x.i + 1 >= keys(x).length, m = { "rd.countNext": end ? "countEnd" : "countNext", "rd.goNext": end ? "goEnd" : "goNext", "rd.aloneNext": end ? "oneEnd" : "oneNext" }[k]; return m ? T(m, p) : ""; } });
+  $("whNextBtn").addEventListener("click", function(){ var x = run(); if (x && x.open && !x.over){ K.sfx("tap"); next(x); } });
+  $("whLobbyBtn").addEventListener("click", function(){ var x = run(); if (x && x.over){ K.sfx("tap"); toLobby(x); } });
+  $("whAgainBtn").addEventListener("click", function(){ var x = run(); if (x && x.over && may()) begin(); });
+  setInterval(beat, 400);
 }
 
 // ── Drawing ──
 function draw(again){
   if (!room() || !wh.chs) return;
-  var x = run(), was = last; last = (x ? x.id + (x.over ? "|over" : "|" + x.i + (x.open ? "o" : "")) : "lobby");
-  if (!x) return lobby(again || was !== last);
-  if (x.over) return over(x, again || was !== last);
-  if (was !== last && x.open){ var m = ans(x.i)[TPStudy.me()]; K.sfx("correct", { step: right(m) ? 3 : 1 }); }
-  else if (was !== last && !x.open && was && was !== "lobby") K.sfx("flick");
-  book(x, again || was !== last);
+  var x = run(), was = last, out = mineOut(); last = !x || out ? "lobby" : x.id + (x.over ? "|over" : "|" + x.i + (x.open ? "o" : ""));
+  var whole = again || was !== last; lines();
+  if (!x || out) return lobby(whole);
+  if (x.over) return over(x, whole);
+  if (x.at && TPStudy.now() < x.at - 200){ if (film !== x.id || wh.view !== "count"){ film = x.id; K.film({ title: K.nameLines(), crew: here(x).map(function(id){ return players()[id]; }), till: x.at - TPStudy.now(), then: function(){ draw(true); } }); } return; }
+  if (was !== last && !x.open && was && was !== "lobby") K.sfx("flick");
+  book(x, whole);
 }
-function faces(ids, done){ var pl = (room() || {}).players || {}; return '<span class="rd-seats">' + ids.map(function(id){ var n = esc(name(id)), d = done(id); return '<span class="rd-seat' + (d ? " done" : "") + '" role="img" aria-label="' + n + '" title="' + n + '">' + avatarHTML(pl[id]) + (d ? '<span class="rd-tick">' + K.ic("check") + "</span>" : "") + "</span>"; }).join("") + "</span>"; }
-function setLine(){ var s = set(); return RRG.refText ? K.T("bookCh", { n: s.c1 === s.c2 ? (s.v1 === 1 && s.v2 === K.count(s.c2) ? s.c1 : s.c1 + ":" + s.v1 + "–" + s.v2) : s.v1 === 1 && s.v2 === K.count(s.c2) ? s.c1 + "–" + s.c2 : s.c1 + ":" + s.v1 + "–" + s.c2 + ":" + s.v2 }) : ""; }
+function setLine(){ var s = set(); return K.T("bookCh", { n: s.c1 === s.c2 ? (s.v1 === 1 && s.v2 === K.count(s.c2) ? s.c1 : s.c1 + ":" + s.v1 + "–" + s.v2) : s.v1 === 1 && s.v2 === K.count(s.c2) ? s.c1 + "–" + s.c2 : s.c1 + ":" + s.v1 + "–" + s.c2 + ":" + s.v2 }); }
 
-function lobby(whole){
-  var may = TPStudy.manages(), key = "lobby" + may, s = set();
-  if (!whole && wh.view === "with" && mySet === key){   // only somebody came or went, or a co-host turned a wheel
-    if (may && P && JSON.stringify(pick()) !== JSON.stringify(clean(s))){ take(s); } else if (!may) $("whLine").innerHTML = lineHTML();
-    return people();
-  }
-  mySet = key; take(s, true);
-  K.draw("with", '<div class="col"><section class="panel wh-choose"><p class="wh-lead">' + esc(T("lead")) + '</p><div class="wh-here" id="whHere"></div>' +
-    (may ? '<div class="btn-row wh-goes"><button type="button" class="primary wh-go" id="whGoAll">' + esc(T("go")) + "</button></div>" + K.setHTML()
-      : '<p class="wh-count">' + esc(T("goWait")) + '</p><p class="wh-line" id="whLine">' + lineHTML() + '</p><div class="rv-card wh-pick">' + verHTML() + '<p class="note">' + esc(T("setBy")) + "</p></div>") +
-    '</section></div><div class="col">' + chatHTML() + "</div>");
-  if (may){ K.wireSet(); $("whGoAll").onclick = begin; } else wireVer();
-  people(); chatDraw();
+/* ── The lobby ── the games' own (stamp.html), with what this game asks for in its settings. */
+var note = "", noteT = 0, editing = false, setsAre = "";
+function status(words){ note = words; clearTimeout(noteT); if (words) noteT = setTimeout(function(){ note = ""; line(); }, 5000); line(); }
+function line(){
+  var e = $("mpGameStatus"); if (!e || !room()) return;
+  var x = run(), on = x && !x.over, n = seats().length;
+  e.textContent = note || T(on ? "stOn" : may() ? (n > 1 ? "stHost" : "stAlone") : "stWait", { name: name(room().hostId) }); e.setAttribute("data-kind", !on && may() && n > 1 ? "ready" : "waiting");
 }
-function lineHTML(){ var s = set(); return "<b>" + esc(setLine()) + "</b> · " + esc(T("line", { n: s.n, l: K.T(s.lv || "medium") })); }
+function set1(icon, label, inner, sub){ return '<div class="lv3-set wide"><span class="lv3-set-ic lv3-ic-' + icon + '" aria-hidden="true"></span><div class="lv3-set-main"><span class="lv3-set-label" id="' + label[0] + 'L">' + esc(label[1]) + "</span>" + (sub || "") + "</div>" + inner + "</div>"; }
+function seg(id, l, on){ return K.seg(id, l, on).replace("tp-seg wide", "tp-seg lv3-seg"); }
+function vers(id){ return seg(id, K.VERS.map(function(v){ return [v, TPReview.verName(v)]; }), wh.tr); }
+function lobby(whole){
+  if (whole || wh.view !== "with"){
+    var i = function(k){ return esc(RRG.t(k)); };
+    K.draw("with", '<div class="panel lv3" id="lobbyPanel" data-glide="body"><div class="lv3-main"><div class="lv3-title"><h2 class="px-h" id="mpLobbyTitle">' + esc(T("title")) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="lobby" aria-haspopup="dialog" hidden>' + i("host.menu") +
+      '</button><button type="button" class="hb-ask" data-handbook="where" aria-label="' + i("hb.how") + '"><span class="tp-ic tp-ic-help" aria-hidden="true"></span></button><p class="game-status" id="mpGameStatus" role="status"></p></div>' +
+      '<section class="lv3-players"><div class="lv3-sec-head"><h3>' + i("sd.lv.players") + '</h3><span class="lv3-count" id="lvPlayerCount"></span></div><ul class="mp-list" id="mpPlayerList"></ul></section>' +
+      '<section class="lv3-settings"><div class="lv3-sec-head"><h3>' + esc(T("sets")) + '</h3><span class="lv3-sec-sub">' + i("sd.lv.setByHost") + '</span></div><div class="lv3-setgrid" id="whSets"></div></section></div>' +
+      '<div class="lv3-side"><div class="share-block lv3-code" id="shareBlock"><span class="share-label">' + i("sd.roomCode") + '</span><button type="button" class="share-code" id="roomCodeBig" aria-label="' + i("sd.copyInvite") + '">' + esc(TPStudy.code()) + '</button><p class="share-caption" id="shareCaption" role="status">' + i("sd.lv.codeCaption") +
+      '</p><div class="lv3-code-btns"><button type="button" id="pgBarCopyBtn" class="lv3-ic lv3-ic-copy">' + i("sd.lv.copyInvite") + '</button><button type="button" id="lvInviteBtn" class="lv3-ic lv3-ic-userplus" aria-expanded="false" aria-controls="lvInvitePop">' + i("sd.lv.inviteFriends") + "</button></div>" +
+      '<div class="lv3-pop" id="lvInvitePop" role="dialog" aria-labelledby="lvInviteTitle" hidden><div class="lv3-pop-head"><b id="lvInviteTitle">' + i("sd.lv.inviteFriends") + '</b><button type="button" class="lv3-pop-x" id="lvInviteClose" aria-label="' + i("common.close") + '"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>' +
+      '<div id="lobbyInviteArea" class="hidden"><p class="note u-flat">' + i("sd.lv.inviteNote") + '</p><div class="invite-list" id="inviteFriendsList"></div><p class="note hidden" id="inviteNoFriends"><a href="friends.html">' + i("sd.addFriendsToInvite") + '</a></p><div class="btn-row invite-send-row"><button type="button" id="inviteSendBtn" disabled>' + i("sd.lv.sendInvites") + '</button></div><p class="note" id="inviteFriendsNote" role="status"></p><div id="mpSentInvites"></div></div></div></div>' +
+      '<section class="lv3-chat" id="chatHome"></section></div></div>');
+    setsAre = "";
+    $("roomCodeBig").onclick = $("pgBarCopyBtn").onclick = copy;
+    $("mpPlayerList").onclick = seatPress; $("inviteFriendsList").onchange = ticked; $("inviteSendBtn").onclick = sendInvites;
+    $("mpSentInvites").onclick = function(ev){ var b = ev.target.closest("[data-cancel-invite]"); if (!b) return; b.disabled = true; RRG.cancelGameInvite(b.getAttribute("data-cancel-invite"), "written", TPStudy.code()).then(invites); };
+    if (root.TPHost) TPHost.tick();
+  }
+  people(); settings(); line(); invites(); chrome();
+}
 function people(){
-  var e = $("whHere"), h = room() && faces(Object.keys(room().players || {}), function(){ return false; }); if (!e || e._h === h + TPStudy.code()) return; e._h = h + TPStudy.code();
-  e.innerHTML = h + '<button type="button" id="whRoom">' + K.ic("users") + "<b>" + esc(TPStudy.code()) + "</b> " + esc(T("room")) + "</button>"; $("whRoom").onclick = function(){ TPStudy.open($("whRoom")); };
+  var p = players(), l = TPStudy.people(), had = $("mpPlayerList")._was;
+  if (root.TPLobby) TPLobby.setCount(l.length, MAX);
+  var h = l.map(function(s){
+    var q = p[s.id] || {}, mine = s.id === me(), off = !s.online, x = esc(s.id);
+    return '<li data-pid="' + x + '" data-player-row="' + x + '" class="seat-card' + (off ? " is-offline" : "") + (mine ? " is-me" : "") + (had && !had[s.id] ? " row-pop" : "") + '"><span class="player-line">' + avatarHTML(q) + '<span class="seat-main"><span class="seat-name"><b>' + RRG.nameHTML(q) + "</b>" + TPLobby.badgeHTML(s) + "</span></span>" +
+      (off ? '<span class="seat-pill pill-off" data-pill>' + esc(RRG.t("sd.lv.offline")) + "</span>" : "") + (mine ? "" : '<button type="button" class="row-menu-btn" data-menu-for="' + x + '" aria-label="' + esc(RRG.t("sd.playerOptions")) + '"><span class="tp-ic tp-ic-dots" aria-hidden="true"></span></button>') + "</span></li>";
+  }).join("") + TPLobby.openSeatsHTML(l.length, MAX);
+  put($("mpPlayerList"), h); $("mpPlayerList")._was = l.reduce(function(o, s){ o[s.id] = 1; return o; }, {});
+  if (menuOf && !p[menuOf]) shutMenu();
 }
 function clean(s){ return { c1: +s.c1, v1: +s.v1, c2: +s.c2, v2: +s.v2, n: +s.n, lv: s.lv, tr: s.tr }; }
-function pick(){ return clean(Object.assign({ n: wh.n, lv: wh.lv, tr: wh.tr }, wh.set)); }
+function pick(){ return clean(Object.assign({ n: wh.n, lv: wh.lv, tr: TPStudy.isHost() ? wh.tr : set().tr }, wh.set)); }      // the version is everybody's own: only the host's is the one the room begins with
 // The room's settings into this page's controls. My own are put back when I leave.
-function take(s, quiet){
+function take(s){
   if (!K.goodSet(s)) return;
   wh.set = { c1: s.c1, v1: s.v1, c2: s.c2, v2: s.v2 }; if (K.MANY.indexOf(+s.n) >= 0) wh.n = +s.n; if (K.LEVELS.indexOf(s.lv) >= 0) wh.lv = s.lv;
-  if (!quiet){ mySet = ""; lobby(true); }
 }
-function verHTML(){ return '<span class="rv-label" id="whMyVerL">' + esc(T("yours")) + '</span><div class="tp-seg wide" role="group" aria-labelledby="whMyVerL" id="whMyVer">' + K.VERS.map(function(v){ return '<button type="button" data-v="' + v + '" class="' + (v === wh.tr ? "active" : "") + '" aria-pressed="' + (v === wh.tr) + '">' + esc(TPReview.verName(v)) + "</button>"; }).join("") + "</div>"; }
-function wireVer(){ $("whMyVer").onclick = function(ev){ var b = ev.target.closest("button[data-v]"), v = b && b.getAttribute("data-v"); if (!v || v === wh.tr) return; K.sfx("tap"); K.load(v).then(function(){ wh.tr = v; wh.mineTr = true; draw(true); }); }; }
+function press1(id, v){ [].forEach.call($(id).children, function(b){ var on = b.getAttribute("data-v") === String(v); b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); }); }
+function settings(){
+  var s = set(), m = may(), is = m + wh.tr + K.ko() + TPStudy.isHost(), box = $("whSets"), changedBy = JSON.stringify(pick()) !== JSON.stringify(clean(s)); take(s);
+  if (setsAre !== is){
+    setsAre = is; if (!m) editing = false;
+    var passage = '<div class="lv3-set wide lv3-set-passage"><span class="lv3-set-ic lv3-ic-book" aria-hidden="true"></span><div class="lv3-set-main"><span class="lv3-set-label">' + esc(RRG.t("sd.lv.passage")) + '</span><span class="lv3-set-val" id="roomPassage"></span></div>' + (m ? '<div class="lv3-set-acts"><button type="button" id="lobbyScopeBtn" class="lv3-ic lv3-ic-pencil" aria-expanded="false" aria-controls="lobbyScopeEditor">' + esc(RRG.t("sd.lv.change")) + "</button></div>" : "") + "</div>";
+    box.innerHTML = passage + (m ? '<div id="lobbyScopeEditor" class="hidden lv3-set wide lv3-scope-editor"><div class="vp" id="whVp"></div><div class="btn-row"><button type="button" class="primary" id="lobbyScopeApply">' + esc(T("done")) + "</button></div></div>" +
+        set1("gauge", ["whLv", K.T("hard")], seg("whLv", K.LEVELS.map(function(l){ return [l, K.T(l)]; }), wh.lv), '<span class="lv3-set-val lv3-set-small" id="whLvD"></span>') + set1("repeat", ["whN", K.T("many")], seg("whN", K.MANY.map(function(n){ return [n, n]; }), wh.n)) +
+        set1("eye", ["whVer", TPStudy.isHost() ? K.T("ver") : T("yours")], vers("whVer"), TPStudy.isHost() ? '<span class="lv3-set-val lv3-set-small">' + esc(T("verSub")) + "</span>" : "")
+      : '<p class="note lv3-set wide lv3-summary" id="whLine"></p>' + set1("eye", ["whMyVer", T("yours")], vers("whMyVer")));
+    if (m){ K.wireSet(); $("lobbyScopeBtn").onclick = function(){ K.sfx("tap"); edit(!editing); }; $("lobbyScopeApply").onclick = function(){ K.sfx("confirm"); edit(false); $("lobbyScopeBtn").focus({ preventScroll: true }); }; edit(editing); }
+    else $("whMyVer").onclick = function(ev){ var b = ev.target.closest("button[data-v]"), v = b && b.getAttribute("data-v"); if (!v || v === wh.tr) return; K.sfx("tap"); K.load(v).then(function(){ wh.tr = v; wh.mineTr = true; setsAre = ""; draw(); }, function(){ status(T("failed")); }); };
+  } else if (m && changedBy){ press1("whLv", wh.lv); press1("whN", wh.n); wh.api.refresh(); K.told(); }      // another co-host turned it
+  put($("roomPassage"), esc(setLine())); if ($("whLine")) put($("whLine"), esc(T("line", { n: s.n, l: K.T(s.lv || "medium") })));
+}
+function edit(on){ editing = on; $("lobbyScopeEditor").classList.toggle("hidden", !on); $("lobbyScopeBtn").setAttribute("aria-expanded", String(on)); }
+var capT = 0;
+function copy(){
+  K.sfx("copy"); var code = TPStudy.code();
+  copyText(RRG.inviteText("written", code)).then(function(ok){
+    var c = $("shareCaption"), b = $("shareBlock"); if (!c) return; c.textContent = ok ? RRG.t("sd.copiedCode") : RRG.t("sd.copyFailed", { code: code }); b.classList.add("copied");
+    if (!ok || root.innerWidth < WIDE) RRG.toast(c.textContent);
+    clearTimeout(capT); capT = setTimeout(function(){ if ($("shareCaption")){ $("shareCaption").textContent = RRG.t("sd.lv.codeCaption"); $("shareBlock").classList.remove("copied"); } }, 2400);
+  });
+}
+// Invite friends: the games' list, ticks kept while friends come and go.
+function invites(){
+  var area = $("lobbyInviteArea"); if (!area) return;
+  area.classList.toggle("hidden", !RRG.user); $("lvInviteBtn").hidden = !RRG.user; if (!RRG.user) return;
+  var list = $("inviteFriendsList"), inRoom = {}, on = {}; TPStudy.people().forEach(function(p){ if (p.uid) inRoom[p.uid] = 1; });
+  [].forEach.call(list.querySelectorAll("input:checked"), function(b){ on[b.getAttribute("data-invite-friend")] = 1; });
+  var l = Object.keys(RRG.friends || {}).map(function(f){ var i = RRG.friendInfo[f] || {}; return { id: f, i: i, name: i.name || RRG.t("shell.player"), st: RRG.statusOf(i), words: RRG.statusWords(i), here: inRoom[f] }; }).sort(function(a, b){ return (a.st === "offline") - (b.st === "offline") || a.name.localeCompare(b.name); });
+  $("inviteNoFriends").classList.toggle("hidden", l.length > 0);
+  if (put(list, l.map(function(r){ return '<label class="invite-row"><input type="checkbox" data-invite-friend="' + esc(r.id) + '"' + (r.here ? " disabled" : "") + ">" + avatarHTML(r.i) + '<span class="friend-main"><b>' + esc(r.name) + '</b> <span class="note">' + (r.here ? RRG.t("sd.alreadyInRoom") : "· " + esc(r.words)) + "</span></span></label>"; }).join("")))
+    [].forEach.call(list.querySelectorAll("input:not(:disabled)"), function(b){ b.checked = !!on[b.getAttribute("data-invite-friend")]; });
+  ticked();
+  put($("mpSentInvites"), RRG.sentInvitesForRoom(TPStudy.code()).filter(function(e){ return e.game === "written" && !inRoom[e.friendUid]; }).map(function(e){ return '<p class="note">' + esc(RRG.t("invite.waitingFor", { name: ((RRG.friendInfo || {})[e.friendUid] || {}).name || RRG.t("invite.fromFallback") })) + ' <button type="button" class="linklike" data-cancel-invite="' + esc(e.friendUid) + '">' + esc(RRG.t("invite.cancelInvite")) + "</button></p>"; }).join(""));
+}
+function ticked(){ var b = $("inviteSendBtn"), any = !!$("inviteFriendsList").querySelector("input:checked:not(:disabled)"); b.classList.toggle("show", any); b.disabled = !any; }
+function sendInvites(){
+  var to = [].map.call($("inviteFriendsList").querySelectorAll("input:checked:not(:disabled)"), function(b){ return b.getAttribute("data-invite-friend"); }); if (!to.length) return;
+  $("inviteSendBtn").disabled = true;
+  Promise.all(to.map(function(f){ return RRG.writeGameInvite(f, "written", TPStudy.code()); })).then(function(ok){
+    var n = ok.filter(Boolean).length; if (!$("inviteFriendsNote")) return; K.sfx(n ? "confirm" : "error");
+    [].forEach.call($("inviteFriendsList").querySelectorAll("input:checked"), function(b){ b.checked = false; });
+    $("inviteFriendsNote").textContent = n ? RRG.t("sd.invitesSentTo", { n: n, noun: RRG.t(n === 1 ? "sd.friendNoun1" : "sd.friendNounN") }) : T("failed"); if (n) status(T("sent")); invites();
+  });
+}
+// Press a player: the games' small menu.
+var menuOf = "";
+function shutMenu(){ $("playerMenu").classList.add("hidden"); menuOf = ""; }
+function seatPress(ev){
+  var row = ev.target.closest("[data-player-row]"), id = row && row.getAttribute("data-player-row"), p = id && players()[id]; if (!p || ev.target.closest("a")) return;
+  if (menuOf === id) return shutMenu();
+  var acts = []; if (p.uid || id !== me()) acts.push(["viewProfile", "home.viewProfile"]);
+  if (id !== me()){ if (RRG.user && p.uid && p.friendCode && RRG.friendState(p.uid) === "stranger") acts.push(["sendFriendRequest", "fr.sendRequest"]);
+    if (TPStudy.isHost()) acts.push(p.isCoHost ? ["removeCoHost", "sd.menuRemoveCoHost"] : ["makeCoHost", "sd.menuMakeCoHost"], ["promoteHost", "sd.menuPromoteHost"], ["removePlayer", "sd.menuRemovePlayer"]); }
+  var m = $("playerMenu"), from = row.querySelector(".row-menu-btn") || row, r = from.getBoundingClientRect();
+  m.innerHTML = '<div class="player-menu-head">' + avatarHTML(p) + " <b>" + RRG.nameHTML(p) + "</b>" + TPLobby.badgeHTML({ isHost: room().hostId === id, isCoHost: p.isCoHost }) + "</div>" + acts.map(function(a){ return TPLobby.menuButtonHTML(a[0], RRG.t(a[1])); }).join("");
+  m.classList.remove("hidden"); menuOf = id; K.sfx("tap");
+  var y = r.bottom + 4; if (y + m.offsetHeight > root.innerHeight - 8) y = Math.max(8, r.top - m.offsetHeight - 4);
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, root.innerWidth - m.offsetWidth - 8)) + "px"; m.style.top = y + "px";
+}
+$("playerMenu").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-menu-action]"), id = menuOf, a = b && b.getAttribute("data-menu-action"), p = players()[id]; if (!b) return; shutMenu(); if (!p) return;
+  var no = function(){ status(RRG.t("sd.changeSaveFailed")); };
+  if (a === "viewProfile") return RRG.openFriendProfile(p.uid || id, { actions: false, fallback: { name: p.name, avatarId: p.avatarId || "", description: p.description || "", online: null }, code: p.friendCode, valid: function(){ return !!players()[id]; } });
+  if (a === "sendFriendRequest") return RRG.sendFriendRequest(p.friendCode).then(function(r){ status(r.msg); });
+  if (a === "makeCoHost" || a === "removeCoHost") return TPStudy.cohost(id, a === "makeCoHost").then(function(){ K.sfx("confirm"); say("sd." + (a === "makeCoHost" ? "nowCoHost" : "noLongerCoHost"), { name: p.name }); }, no);
+  if (a === "promoteHost") return TPStudy.give(id).then(function(){ K.sfx("confirm"); }, no);
+  if (a === "removePlayer") return TPStudy.takeOut(id).then(function(){ K.sfx("leave"); }, no);
+});
+document.addEventListener("pointerdown", function(ev){ if (menuOf && !ev.target.closest("#playerMenu") && !ev.target.closest("[data-player-row]")) shutMenu(); });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && menuOf) shutMenu(); });
 
-/* The verse, for everybody. Before the answers open: my own pick, and how many have answered. After: the page around it. */
+/* ── What stands around it ── the bar at the bottom of the lobby, the chat at the side or in its sheet. */
+function chrome(){
+  var on = !!(wh.room && room()), v = wh.view, inLobby = on && v === "with", x = on && run(), going = x && !x.over, bar = $("pgBar"), wide = root.innerWidth >= WIDE;
+  if (bar.hidden === inLobby){ bar.hidden = !inLobby; askLeave(false); } document.body.classList.toggle("pgbar-on", inLobby);
+  $("mpStartBtn").classList.toggle("hidden", !(may() && !going)); $("mpRejoinBtn").classList.toggle("hidden", !going); $("mpCancelStartBtn").classList.toggle("hidden", !(going && may()));
+  $("mpRejoinBtn").classList.toggle("primary", !!going);
+  var railOn = on && wide && (v === "round" || v === "withdone"), rail = $("sdRail"); rail.hidden = !railOn;
+  if (railOn){
+    var shut = null; try { shut = sessionStorage.getItem("tp_rail_collapsed"); } catch(e){} shut = shut === null ? root.innerWidth < 1280 : shut === "1";
+    $("stageRoot").setAttribute("data-rail", shut ? "collapsed" : "open"); put($("railToggleBtn"), RRG.ic(shut ? "left" : "right")); $("railToggleBtn").setAttribute("aria-label", RRG.t(shut ? "sd.expandRail" : "sd.collapseRail")); $("railCode").textContent = "#" + TPStudy.code();
+  }
+  $("stageRoot").setAttribute("data-layout", railOn ? "rail" : "single");
+  var sheets = on && !wide && v !== "count"; $("sdChatPill").hidden = !sheets; if (!sheets && sheet) setSheet(false);
+  var home = !on ? $("stageStore") : !wide ? $("sheetChatSlot") : inLobby ? $("chatHome") : railOn ? $("railChatSlot") : $("stageStore"), c = $("chatWrap");
+  if (home && c.parentNode !== home){ home.appendChild(c); toEnd(); }
+  badge();
+}
+wh.placed = function(){ if (wh.room) chrome(); else { $("pgBar").hidden = $("sdRail").hidden = $("sdChatPill").hidden = true; $("stageRoot").setAttribute("data-layout", "single"); document.body.classList.remove("pgbar-on"); if (sheet) setSheet(false); if (root.TPReady) TPReady.hide(); } };
+function askLeave(on){ $("pgLeaveConfirm").hidden = !on; $("pgBarMain").style.display = on ? "none" : ""; if (on){ TPHost.ask($("pgLeaveConfirm"), room()); $("pgLeaveNo").focus(); } }
+$("mpLeaveBtn").onclick = function(){ K.sfx("tap"); askLeave(true); };
+$("pgLeaveNo").onclick = function(){ askLeave(false); $("mpLeaveBtn").focus(); };
+$("pgLeaveYes").onclick = function(){ askLeave(false); TPStudy.leave(); };
+$("mpStartBtn").onclick = function(){ if (may() && !(run() && !run().over)) begin(); };
+$("mpRejoinBtn").onclick = function(){ K.sfx("tap"); var u = {}; u["players/" + me() + "/out"] = null; write(u); };
+$("mpCancelStartBtn").onclick = function(){ var x = run(); if (x && may()){ K.sfx("tap"); endNow(x); } };
+function stepOut(){ var x = run(), u = {}; if (!x) return; K.sfx("tap"); u["players/" + me() + "/out"] = x.id; write(u); }
+$("railToggleBtn").onclick = function(){ try { sessionStorage.setItem("tp_rail_collapsed", $("stageRoot").getAttribute("data-rail") !== "collapsed" ? "1" : "0"); } catch(e){} chrome(); };
+$("railStripChatBtn").onclick = function(){ try { sessionStorage.setItem("tp_rail_collapsed", "0"); } catch(e){} chrome(); };
+var sheet = false;
+function setSheet(on){
+  var s = $("sdSheet"); sheet = on;
+  if (on){ s.hidden = false; requestAnimationFrame(function(){ requestAnimationFrame(function(){ s.classList.add("open"); }); }); toEnd(); } else { s.classList.remove("open"); setTimeout(function(){ if (!sheet) s.hidden = true; }, 260); }
+  badge();
+}
+$("sdChatPill").onclick = function(){ setSheet(!sheet); }; $("sheetCloseBtn").onclick = function(){ setSheet(false); $("sdChatPill").focus(); };
+(function(){ var g = $("sheetGrab"), y = null; g.addEventListener("pointerdown", function(e){ y = e.clientY; }); g.addEventListener("pointermove", function(e){ if (y !== null && e.clientY - y > 60){ y = null; setSheet(false); } }); g.addEventListener("pointerup", function(){ y = null; }); })();
+root.addEventListener("resize", function(){ if (wh.room && room()) chrome(); });
+
+/* The verse, for everybody. One pick, and the book opens at the right place, with my own pick beside it. */
 function book(x, whole){
-  var ks = keys(x), a = item(x), me = TPStudy.me(), said = ans(x.i), sent = said[me], key = x.id + ":" + x.i, opened = !!x.open, may = TPStudy.manages();
-  if (my.key !== key) my = { key: key, step: given() ? "v" : "c", ch: given() ? K.chOf(a.k) : 0, edit: false, at: 0 };
-  if (wh.view !== "round" || !$("whChat")){ K.board(); $("whMain").insertAdjacentHTML("beforeend", chatHTML()); chatDraw(); $("whStop").onclick = function(){ TPStudy.open($("whStop")); }; $("whStop").innerHTML = K.ic("users"); $("whStop").setAttribute("aria-label", TPStudy.t("st.title")); $("whMain").classList.add("with"); whole = true; }
-  document.body.classList.toggle("wh-found", opened);
-  $("whDots").innerHTML = ks.map(function(k, i){ var o = i < x.i || (i === x.i && opened), got = Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); return '<i class="' + (o ? got ? "ok" : "back" : "") + (i === x.i ? " now" : "") + '"></i>'; }).join("");
+  var ks = keys(x), a = item(x), sent = ans(x.i)[me()], key = x.id + ":" + x.i, opened = !!x.open, seen = opened || !!sent;
+  if (my.key !== key) my = { key: key, step: given() ? "v" : "c", ch: given() ? K.chOf(a.k) : 0, at: 0 };
+  if (wh.lift && !seen) return;       // the book is just sliding out
+  if (wh.view !== "round" || !$("whAll")){
+    K.board(); $("whStop").onclick = stepOut; $("whStop").setAttribute("aria-label", T("out"));
+    $("whSay").parentNode.insertAdjacentHTML("afterend", '<div class="wh-us"><p id="whUs" role="status"></p><div class="wh-all" id="whAll"></div></div>'); $("whBtns").innerHTML = ""; $("whBtns").onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; whole = true;
+  }
+  document.body.classList.toggle("wh-found", seen); document.body.classList.toggle("wh-ok", seen && right(sent));
+  put($("whDots"), ks.map(function(k, i){ var o = i < x.i || (i === x.i && opened), got = Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); return '<i class="' + (o ? got ? "ok" : "back" : "") + (i === x.i ? " now" : "") + '"></i>'; }).join(""));
   $("whDots").setAttribute("aria-label", K.T("prog", { n: x.i + 1, t: ks.length }));
-  var txt = !opened && a.say1 || wh.text[a.k], v = $("whVerse"), vk = key + wh.tr + (a.say1 && opened ? "f" : "");
+  var txt = !seen && a.say1 || wh.text[a.k], v = $("whVerse"), vk = key + wh.tr + (a.say1 && seen ? "f" : "");
   v.setAttribute("lang", wh.tr === "korean" ? "ko" : "en");
   if (v.getAttribute("data-k") !== vk){ var nv = v.cloneNode(false); nv.setAttribute("data-k", vk); nv.className = "wh-verse is-" + K.size(txt, wh.tr); nv.innerHTML = "<span>" + esc(txt) + "</span>"; v.replaceWith(nv); }
-  var waiting = !opened && sent && !my.edit, c = opened ? K.chOf(a.k) : waiting && plain(sent) !== "-" ? K.chOf(plain(sent)) : my.ch, n = opened ? K.vOf(a.k) : waiting && plain(sent) !== "-" ? K.vOf(plain(sent)) : 0;
-  put($("whSlots"), "<span>" + esc(K.T("book")) + '</span><i class="' + (c ? "set" : waiting ? "" : "now") + '">' + (c || (waiting ? "" : "?")) + '</i><b>:</b><i class="' + (n ? "set" : waiting ? "" : my.step === "v" ? "now" : "") + '">' + (n || (!waiting && my.step === "v" ? "?" : "")) + "</i>");
-  say(x, a, sent, opened, waiting, may);
-  var bd = $("whBoard");
-  if (opened){ if (whole || !$("whRead")){ bd.className = "wh-board is-read"; K.read(bd, a.k); record(x, a, sent); } }
-  else if (waiting){ bd.className = "wh-board is-wait"; bd.innerHTML = ""; }
-  else {
-    var list = my.step === "c" ? chaptersOf() : K.verses(my.ch), sig = my.step + my.ch + key;
-    if (whole || bd._sig !== sig || !bd.firstChild){ bd.className = "wh-board" + (list.length < 7 ? " few" : ""); bd.setAttribute("role", "group"); bd.setAttribute("aria-label", my.step === "c" ? K.T("whichC") : K.T("whichV", { c: my.ch }));
-      bd.innerHTML = (my.step === "v" && !given() ? '<button type="button" class="wh-on wh-back" id="whBack">' + K.ic("left") + esc(K.T("whichC")) + "</button>" : "") + list.map(function(q){ return '<button type="button" data-n="' + q + '" aria-label="' + esc(K.T(my.step === "c" ? "chN" : "vN", { n: q })) + '">' + q + "</button>"; }).join("");
-      if ($("whBack")) $("whBack").onclick = function(){ my.step = "c"; my.ch = 0; K.sfx("tap"); book(x); }; }
-    bd._sig = sig;
-  }
-  if (opened || waiting) bd._sig = "";
+  say1(x, a, sent, seen); us(x);
+  var bd = $("whBoard"), sig = key + wh.tr + K.ko() + (seen ? "r" : my.step + my.ch), fresh = bd._sig !== sig;
+  if (seen){ if (fresh || whole || !$("whRead")){ bd.className = "wh-board is-read"; K.read(bd, right(sent) ? plain(sent) : a.k); } }
+  else if (fresh || whole) K.choose(bd, my.step, my.step === "c" ? chaptersOf() : K.verses(my.ch), my.ch, function(){ return { cls: "", attrs: "" }; }, fresh);
+  bd._sig = sig;
 }
-// Written only when it says something new: nobody's tap makes the others' page blink or its words be read out again. Of the faces,
-// only the one that has just answered moves.
-function put(e, h, seats){
-  if (e._h === h) return;
-  var ticked = function(){ return [].map.call(e.querySelectorAll(".rd-seat.done"), function(s){ return s.getAttribute("aria-label"); }); }, was = seats ? ticked() : [];
-  e._h = h; e.innerHTML = h;
-  if (seats) [].forEach.call(e.querySelectorAll(".rd-seat.done"), function(s){ if (was.indexOf(s.getAttribute("aria-label")) >= 0) s.style.animation = "none"; });
+// How far my pick was from the place, in words that say what was right about it.
+function far(v, k){
+  if (v === "-") return T("sureNo");
+  var c = K.chOf(k), p = v.indexOf(":") < 0 ? +v : K.chOf(v), d = c - p, w = d ? "ch" : "v"; if (!d) d = K.vOf(k) - K.vOf(v);
+  return T(w + (d === 1 ? "Next" : d === -1 ? "Prev" : d > 0 ? "On" : "Back"), { n: Math.abs(d) });
 }
-function waitWords(ids){ return ids.length === 1 ? T("wait1", { name: name(ids[0]) }) : T("waitN", { n: ids.length }); }
-function say(x, a, sent, opened, waiting, may){
-  var big = "", small = "", ids = here(), btns = [], me = TPStudy.me(), rd = play().rd || {}, key = x.id + ":" + x.i, said = ans(x.i), row = "";
-  if (opened){
-    var got = Object.keys(said).filter(function(id){ return right(said[id]); }).length, all = Object.keys(said).length;
-    big = got && got === all && all > 1 ? T("all", { r: a.k }) : got ? T("some", { r: a.k, n: got }) : T("none", { r: a.k });
-    small = right(sent) ? T("mine") : sent && plain(sent) !== "-" ? T(K.chOf(plain(sent)) === K.chOf(a.k) ? "mineCh" : "mineNo", { r: plain(sent) }) : K.T("under", { h: K.head(K.chOf(a.k), K.vOf(a.k), K.ko()) });
-    var mine = rd[me] === key, left = ids.filter(function(id){ return rd[id] !== key; });
-    btns.push(["rdy", mine ? T("undo") : T("ready"), mine ? "" : "primary"]);
-    if ((may || (mine && !boss())) && left.length && (left.length > 1 || left[0] !== me)) btns.push(["on", T("on"), mine ? "primary" : ""]);
-    if (mine && left.length) small = waitWords(left);
-    row = faces(ids, function(id){ return rd[id] === key; });
+function place(v){ return v.indexOf(":") < 0 ? K.T("chN", { n: v }) : v; }
+function say1(x, a, sent, seen){
+  var box = $("whBtns"), v = plain(sent), btns = "", ids = here(x), said = ans(x.i), left = ids.filter(function(id){ return !said[id]; }), h = "";
+  if (seen){
+    K.title(K.T(right(sent) ? "yes" : "here"));
+    var k = right(sent) ? v : a.k, words = right(sent) || !sent ? K.T("under", { h: K.head(K.chOf(k), K.vOf(k), K.ko()) }) : far(v, k);
+    h = '<div class="wh-res">' + (right(sent) ? K.seal() : "") + "<div>" + K.picks(sent && !right(sent) && v !== "-" ? place(v) : "", k) + "<span>" + esc(words) + "</span></div></div>";
+    if (!x.open && left.length){ if (!my.at) my.at = Date.now(); if (may() || (left.length * 2 <= ids.length && Date.now() - my.at > SLOW_MS)) btns = '<button type="button" data-w="open">' + esc(T("goOn")) + "</button>"; }
   } else {
-    var none = ids.filter(function(id){ return !said[id]; });
-    if (waiting){
-      if (!my.at) my.at = Date.now();
-      big = plain(sent) === "-" ? T("saidNo") : T("said", { r: plain(sent) }); small = none.length ? waitWords(none) : "";
-      btns.push(["edit", T("change"), "wh-hint"]);
-      if (none.length && (may || (none.length * 2 <= ids.length && Date.now() - my.at > SLOW_MS))) btns.push(["open", T("open"), "primary"]);
-    } else {
-      big = my.step === "c" ? K.T("whichC") : K.T(given() ? "onlyC" : "whichV", { c: my.ch });
-      btns.push(["pass", T("unsure"), "wh-hint"]);
-    }
-    row = faces(ids, function(id){ return !!said[id]; });
+    K.title(my.step === "c" ? K.T("whichC") : K.T(given() ? "onlyC" : "whichV", { c: my.ch }));
+    btns = '<button type="button" class="wh-hint" data-w="pass">' + esc(T("unsure")) + "</button>";
   }
-  put($("whSay"), "<b>" + esc(big) + "</b>" + (small ? "<span>" + esc(small) + "</span>" : ""));
-  var fc = $("whFaces"); if (!fc){ fc = document.createElement("div"); fc.id = "whFaces"; $("whSay").parentNode.insertAdjacentElement("afterend", fc); } put(fc, row, true);
-  var box = $("whBtns"); if (!box){ box = document.createElement("div"); box.id = "whBtns"; box.className = "wh-btns"; $("whBtn").replaceWith(box); box.onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; }
-  var h = btns.map(function(b){ return '<button type="button" data-w="' + b[0] + '" class="' + b[2] + '">' + esc(b[1]) + "</button>"; }).join("");
-  if (box._h !== h + key){ box._h = h + key; box._at = Date.now(); box.innerHTML = h; }
+  put($("whSay"), h); if (put(box, btns)) box._at = Date.now();
 }
-// Is anybody there who may go on for everyone?
-function boss(){ var r = room(), pl = r.players || {}; return Object.keys(pl).some(function(id){ var p = pl[id]; return (id === r.hostId || p.isCoHost) && (p.online !== false || TPStudy.now() - (p.offlineSince || TPStudy.now()) < HELD_MS); }); }
+// Everybody, always in the order of their seats: how each one did. Only the face that has just answered moves.
+function us(x){
+  var said = ans(x.i), ids = seats().filter(function(id){ return said[id] || (players()[id].online !== false && !away(x, id)); }), box = $("whAll"), n = ids.length;
+  var got = ids.filter(function(id){ return right(said[id]); }).length, done = ids.filter(function(id){ return said[id]; }).length, left = ids.filter(function(id){ return !said[id]; });
+  put($("whUs"), esc(x.open ? (got && got === n && n > 1 ? T("all") : got ? T("some", { n: got }) : T("zero")) : !done ? T("soFar0") : said[me()] ? (left.length === 1 ? T("wait1", { name: name(left[0]) }) : left.length ? T("waitN", { n: left.length }) : T("soFar", { n: done, t: n })) : T("soFar", { n: done, t: n })));
+  box.style.setProperty("--n", n > 6 ? Math.ceil(n / 2) : Math.max(n, 4)); box.style.setProperty("--np", n > 5 ? 5 : Math.max(n, 4));
+  var was = {}; [].forEach.call(box.children, function(e){ was[e.getAttribute("data-id")] = e; });
+  ids.forEach(function(id, i){
+    var st = right(said[id]) ? "ok" : said[id] ? "no" : x.open ? "none" : "wait", w = T(st === "wait" ? "look" : st), p = players()[id], sig = x.i + st + p.name + (p.avatarId || "") + JSON.stringify(p.look || "") + K.ko(), e = was[id];
+    delete was[id];
+    if (!e || e._sig !== sig){
+      var f = document.createElement("div"); f.className = "wh-one " + st + (e && e._st === "wait" ? " new" : "") + (id === me() ? " mine" : ""); f.setAttribute("data-id", id); f.setAttribute("role", "img"); f.setAttribute("aria-label", p.name + ": " + w); f.title = p.name + ": " + w;
+      f.innerHTML = "<span>" + avatarHTML(p) + (st === "ok" ? "<em>" + K.ic("check") + "</em>" : st === "no" || st === "none" ? "<em>·</em>" : "<em>…</em>") + "</span><b>" + esc(p.name) + "</b><small>" + esc(w) + "</small>";
+      f._sig = sig; f._st = st; if (e){ if (e._st === "wait" && id !== me() && !x.open) K.sfx(st === "ok" ? "ready" : "flick"); e.replaceWith(f); } e = f;
+    }
+    if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null);
+  });
+  Object.keys(was).forEach(function(id){ was[id].remove(); });
+}
 function press(w){
-  var x = run(), me = TPStudy.me(); if (!x || x.over) return;
-  if (Date.now() - ($("whBtns")._at || 0) < 350) return;   // the second tap of a double one was meant for what stood there before
-  if (w === "pass") return send("-");
-  if (w === "edit"){ my.edit = true; my.step = given() ? "v" : "c"; my.ch = given() ? K.chOf(keys(x)[x.i]) : 0; my.at = 0; K.sfx("tap"); var up = {}; up["play/a/" + x.i + "/" + me] = null; write(up); return draw(true); }
+  var x = run(); if (!x || x.over || Date.now() - ($("whBtns")._at || 0) < 350) return;   // the second tap of a double one was meant for what stood there before
+  if (w === "pass") return send("-", x);
   if (w === "open"){ K.sfx("tap"); return open(x); }
-  if (w === "on"){ K.sfx("tap"); return next(x); }
-  if (w === "rdy"){ var o = {}, on = (play().rd || {})[me] !== x.id + ":" + x.i; o["play/rd/" + me] = on ? x.id + ":" + x.i : null; K.sfx(on ? "confirm" : "tap"); write(o); }
 }
-function send(v){ var x = run(), up = {}; if (!x || x.open || x.over) return; up["play/a/" + x.i + "/" + TPStudy.me()] = v; my.edit = false; my.at = Date.now(); K.sfx("confirm"); write(up); }
+// My one pick: kept in my own record right away, shown to the room as found or not.
+function send(v, x){
+  if (!x || x.open || x.over || ans(x.i)[me()]) return;
+  var up = {}, a = item(x), ok = right(v), key = x.id + x.i; up["play/a/" + x.i + "/" + me()] = v; my.at = Date.now();
+  if (!told[key]){ told[key] = 1; P.answer(ok ? plain(v) : a.k, ok, K.today(), given(), set().lv === "tough"); }
+  if (ok){ K.sfx("correct", { step: 3 }); setTimeout(function(){ K.sfx("stSeal"); }, 260); } else K.sfx("stPage");
+  write(up); root.scrollTo(0, 0);
+}
 document.addEventListener("click", function(ev){
-  var b = ev.target.closest && ev.target.closest("#whBoard button[data-n]"), x = b && room() ? run() : null; if (!x || x.open || x.over || !$("whBtns")) return;
-  ev.stopPropagation();
-  var n = +b.getAttribute("data-n");
-  if (my.step === "c"){ my.ch = n; my.step = "v"; K.sfx("tap"); return book(x); }
-  var a = item(x), k = my.ch + ":" + n, ok = k === a.k || K.twins(a).indexOf(k) >= 0;
-  send(k + (ok ? "+" : ""));
+  var b = ev.target.closest && ev.target.closest("#whBoard button[data-n]"), x = b && wh.room && room() ? run() : null; if (!x || x.open || x.over || !$("whAll")) return;
+  ev.stopPropagation(); if (wh.lift || ans(x.i)[me()]) return;
+  var n = +b.getAttribute("data-n"), a = item(x), all = [a.k].concat(K.twins(a));
+  if (my.step === "c"){
+    if (!all.some(function(k){ return K.chOf(k) === n; })) return send(String(n), x);
+    my.ch = n; my.step = "v"; K.sfx("stPage"); return K.lift(n, function(){ if (run()) draw(); });
+  }
+  var k = my.ch + ":" + n; send(k + (all.indexOf(k) >= 0 ? "+" : ""), x);
 }, true);
-// My own record, as alone: what I found, or what comes back to me tomorrow. Whoever came after the answer opened has none for it.
-function record(x, a, sent){ if (!sent || told[x.id + x.i]) return; told[x.id + x.i] = 1; P.answer(a.k, right(sent), K.today(), given(), set().lv === "tough"); }
 
+/* The end: what they found together, everybody at the book, and each one's own list. No ranking. */
 function over(x, whole){
-  if (!whole && wh.view === "withdone") return people();
-  var ks = keys(x), me = TPStudy.me(), any = function(i){ return Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); };
-  var got = ks.filter(function(k, i){ return any(i); }), rest = ks.filter(function(k, i){ return !any(i); }), mine = ks.filter(function(k, i){ return ans(i)[me] && !right(ans(i)[me]); }), may = TPStudy.manages();
-  document.body.classList.remove("wh-found"); $("whMain").classList.remove("with");
+  var ks = played(x), any = function(i){ return Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); }, got = ks.filter(function(k, i){ return any(i); }), at = seats();
+  document.body.classList.remove("wh-found", "wh-ok");
   // paid together, the same for everybody who took part: what they found as one
   var part = function(id){ return ks.filter(function(k, i){ return ans(i)[id]; }).length * 2 >= ks.length; };
-  if (root.TPShells && part(me) && !told["paid" + x.id]){ told["paid" + x.id] = 1;
-    TPShells.round({ key: "where-" + TPStudy.code() + x.id, pct: Math.round(100 * got.length / ks.length), words: got.length, verses: ks, people: here().filter(function(id){ return id !== me && part(id); }) }); }
-  K.draw("withdone", '<div class="col"><section class="panel wh-done"><h2>' + esc(got.length === ks.length ? T("sumAll") : got.length ? T("sum", { n: got.length, t: ks.length }) : T("sum0", { t: ks.length })) + '</h2><p class="sh-line" data-shells-line role="status" hidden></p>' +
-    (got.length ? '<p class="rv-label">' + esc(T("foundH")) + "</p>" + K.chips(got.slice().sort(P.order), "ok") : "") + (rest.length ? '<p class="rv-label">' + esc(T("nextH")) + "</p>" + K.chips(rest.slice().sort(P.order), "back") : "") +
-    (mine.length ? '<p class="rv-label">' + esc(T("tomH")) + "</p>" + K.chips(mine.slice().sort(P.order), "back") : "") +
-    (may ? '<div class="btn-row"><button type="button" class="primary wh-go" id="whMoreAll">' + esc(T("more")) + '</button><button type="button" id="whSetAll">' + esc(T("change2")) + "</button></div>" : '<p class="wh-count">' + esc(T("hostMore")) + "</p>") +
-    '<div class="wh-here" id="whHere"></div></section></div><div class="col">' + chatHTML() + "</div>");
-  if (may){ $("whMoreAll").onclick = begin; $("whSetAll").onclick = function(){ K.sfx("tap"); write({ "play/run": null, "play/a": null, "play/rd": null }); }; }
-  if (root.TPShells && TPShells.repaint) TPShells.repaint();
-  people(); chatDraw(); if (whole) K.sfx(got.length === ks.length ? "milestone" : "finish");
+  if (root.TPShells && ks.length && part(me()) && !told["paid" + x.id]){ told["paid" + x.id] = 1;
+    TPShells.round({ key: "where-" + TPStudy.code() + x.id, pct: Math.round(100 * got.length / ks.length), words: got.length, verses: ks, people: here(x).filter(function(id){ return id !== me() && part(id); }) }); }
+  var sum = T(got.length === ks.length ? "sumAll" : got.length ? "sum" : "sum0", { n: got.length, t: ks.length }).split("|"), left = x.over + END_MS - TPStudy.now();
+  if (left > 1200 && told["end" + x.id] !== 2){
+    if (!told["end" + x.id]){ told["end" + x.id] = 1; K.sfx(got.length === ks.length ? "milestone" : "finish"); }
+    if (film !== x.id + "e" || wh.view !== "count"){ film = x.id + "e"; K.film({ title: sum, sub: T("endSub"), crew: at.map(function(id){ return players()[id]; }), till: left, then: function(){ told["end" + x.id] = 2; draw(true); } }); }
+    return;
+  }
+  if (!whole && wh.view === "withdone") return;
+  var mine = ks.map(function(k, i){ return ans(i)[me()]; }), own = mine.filter(right).length, back = mine.filter(function(v){ return v && !right(v); }).length;
+  K.draw("withdone", '<section class="panel wh-done"><div class="lv3-title wh-done-top"><h2 class="wh-head">' + esc(sum.join(" ")) + '</h2><button type="button" class="hm-open lv3-ic lv3-ic-crown" data-host-open="results" aria-haspopup="dialog" hidden>' + esc(RRG.t("host.menu")) + '</button></div><p class="wh-sub">' + esc(own ? T("own", { n: own }) : "") + (back ? " " + esc(K.T("tomN", { n: back })) : "") + '</p><p class="sh-line" data-shells-line role="status" hidden></p>' +
+    '<div class="wh-crowd">' + at.map(function(id){ return "<span>" + avatarHTML(players()[id]) + "<b>" + esc(name(id)) + "</b></span>"; }).join("") + '</div><h3 class="wh-lab">' + esc(K.T("yourList")) + "</h3>" +
+    K.rows(ks.map(function(k, i){ var v = mine[i], p = place(plain(v)), l = ans(i), all = Object.keys(l); return { k: right(v) ? plain(v) : k, ok: right(v), say: right(v) ? T("rowOk") : !v ? T("rowNone") : v === "-" ? T("rowPass") : T("rowPick", { r: p, eul: K.eul(p) }), more: all.length > 1 ? T("rowAll", { n: all.filter(function(id){ return right(l[id]); }).length, t: all.length }) : "" }; })) + "</section>");
+  if (root.TPHost) TPHost.tick(); if (root.TPShells && TPShells.repaint) TPShells.repaint();
 }
 
-// ── The talk ── the games' chat, its look, its lines and its filter
-var chat = { ref: null, cb: null, l: [] };
-function chatHTML(){ return '<section class="panel wh-chat" id="whChat" data-glide="off"><h2>' + esc(T("chat")) + '</h2><div class="chat-box" id="whLines" role="log"></div><form class="chat-row" id="whForm"><input type="text" id="whText" maxlength="300" autocomplete="off" aria-label="' + esc(T("chat")) + '" placeholder="' + esc(T("chatPh")) + '"><button type="submit">' + esc(RRG.t("msg.send")) + '</button></form><p class="note" id="whNote" role="alert"></p></section>'; }
+/* ── The talk ── the games' chat, its look, its lines and its filter. A line from somebody who has seen the answer waits for
+   whoever is still choosing. */
+var chat = { ref: null, cb: null, l: [], unread: 0, from: 0 };
+function waits(m){ var x = run(); return !!(m.v && x && !x.open && !x.over && !mineOut() && m.v === x.id + ":" + x.i && m.from !== me() && !ans(x.i)[me()]); }
 function chatOn(){
-  var ref = TPStudy.ref(); chatOff(); chat.l = []; if (!ref) return;
-  chat.ref = ref.child("chat").limitToLast(50); var from = Date.now() + 600;
-  chat.cb = function(s){ var m = s.val(); if (!m || m.kind !== "msg" || !m.text) return; chat.l.push(m); if (chat.l.length > 60) chat.l.shift(); chatDraw(); if (Date.now() > from && m.from !== TPStudy.me()) K.sfx("chat"); };
+  var ref = TPStudy.ref(); chatOff(); if (!ref) return;
+  chat.ref = ref.child("chat").limitToLast(50); chat.from = Date.now() + 600;
+  chat.cb = function(s){ var m = s.val(); if (!m || (m.kind !== "event" && !m.text)) return; more(m); };
   chat.ref.on("child_added", chat.cb);
 }
-function chatOff(){ if (chat.ref) chat.ref.off("child_added", chat.cb); chat.ref = null; chat.l = []; }
-function chatDraw(){
-  var box = $("whLines"), f = $("whForm"); if (!box) return;
-  box.innerHTML = chat.l.map(function(m){ return '<div class="chat-msg has-face">' + avatarHTML(m) + "<span>" + RRG.sayerHTML(m.name) + esc(m.text) + "</span></div>"; }).join(""); box.scrollTop = box.scrollHeight;
-  if (!f.onsubmit) f.onsubmit = function(ev){
-    ev.preventDefault(); var i = $("whText"), t = i.value.trim().replace(/\s+/g, " ").slice(0, 300), r = room(), p = r && r.players[TPStudy.me()]; if (!t || !p) return;
-    if (containsProfanity(t)){ $("whNote").textContent = RRG.t("sd.chatNotAllowed"); return; }
-    $("whNote").textContent = ""; i.value = "";
-    TPStudy.ref().child("chat").push({ kind: "msg", from: TPStudy.me(), name: p.name, avatarId: p.avatarId || "", text: t, at: firebase.database.ServerValue.TIMESTAMP }).catch(function(){ $("whNote").textContent = T("failed"); i.value = t; });
-  };
+function chatOff(){ if (chat.ref) chat.ref.off("child_added", chat.cb); chat.ref = null; chat.l = []; chat.unread = 0; }
+function more(m){
+  chat.l.push(m); if (chat.l.length > 60) chat.l.shift();
+  if (m.kind === "msg" && Date.now() > chat.from && m.from !== me()){ if (!waits(m)) K.sfx("chat"); if (!visible()) chat.unread++; }
+  lines(); badge();
 }
+function say(key, p){ if (TPStudy.ref()) TPStudy.ref().child("chat").push({ kind: "event", key: key, params: p || {}, text: RRG.t(key, p || {}), at: firebase.database.ServerValue.TIMESTAMP }).catch(function(){}); }
+function lines(){
+  var box = $("chatMessages"), held = 0; if (!box) return;
+  var h = chat.l.map(function(m){
+    if (m.kind === "event") return '<div class="chat-event">' + esc(m.key && RRG.t(m.key) !== m.key ? RRG.t(m.key, m.params || {}) : m.text || "") + "</div>";
+    if (waits(m)){ held++; return ""; }
+    return '<div class="chat-msg has-face">' + avatarHTML(m) + "<span>" + RRG.sayerHTML(m.name) + esc(m.text) + "</span></div>"; }).join("");
+  if (put(box, h)) toEnd(); $("chatHeld").hidden = !held; if (held) put($("chatHeld"), esc(T("held", { n: held })));
+}
+function toEnd(){ var b = $("chatMessages"); if (!b) return; b.scrollTop = b.scrollHeight; requestAnimationFrame(function(){ b.scrollTop = b.scrollHeight; }); }
+function visible(){ var p = $("chatWrap").parentNode; return p === $("chatHome") || (p === $("sheetChatSlot") && sheet) || (p === $("railChatSlot") && !$("sdRail").hidden && $("stageRoot").getAttribute("data-rail") !== "collapsed"); }
+function badge(){ if (visible()) chat.unread = 0; ["railUnread", "sdChatPillCount"].forEach(function(id){ $(id).hidden = !chat.unread; $(id).textContent = chat.unread > 99 ? "99+" : chat.unread; }); }
+$("chatForm").onsubmit = function(ev){
+  ev.preventDefault(); var i = $("chatInput"), t = i.value.trim().replace(/\s+/g, " ").slice(0, 300), p = players()[me()], x = run(); if (!t || !p || !TPStudy.ref()) return;
+  if (containsProfanity(t)){ $("chatNote").textContent = RRG.t("sd.chatNotAllowed"); return; }
+  $("chatNote").textContent = ""; i.value = "";
+  var m = { kind: "msg", from: me(), name: p.name, avatarId: p.avatarId || "", text: t, at: firebase.database.ServerValue.TIMESTAMP }; if (x && !x.over && ans(x.i)[me()]) m.v = x.id + ":" + x.i;
+  TPStudy.ref().child("chat").push(m).catch(function(){ $("chatNote").textContent = T("failed"); i.value = t; });
+};
 
 // ── In and out of the room ──
 var own = null;
-function goIn(){ if (!own){ own = { set: wh.set, n: wh.n, lv: wh.lv, tr: wh.tr }; wh.mineTr = false; } if (set().tr && (set().tr === "korean") !== (wh.tr === "korean") && !TPStudy.manages() && (wh.tr === "korean") !== K.ko()) wh.wantTr = TPReview.defaultTr(); last = ""; mySet = ""; my.key = ""; wh.room = function(again){ draw(again !== undefined || true); }; K.forget(); chatOn(); changed(); }
+function goIn(){
+  if (!own){ own = { set: wh.set, n: wh.n, lv: wh.lv, tr: wh.tr }; wh.mineTr = false; }
+  if (set().tr && (set().tr === "korean") !== (wh.tr === "korean") && !TPStudy.isHost() && (wh.tr === "korean") !== K.ko()) wh.wantTr = TPReview.defaultTr();
+  last = ""; my.key = ""; editing = false; wh.busy = wh.told = ""; wh.room = function(){ draw(true); }; K.forget(); chatOn(); changed();
+}
 function goOut(){
-  clearTimeout(timer); chatOff(); wh.room = null; document.body.classList.remove("wh-found"); $("whMain").classList.remove("with");
-  var o = own; own = null; if (!o){ return K.start(); }
+  clearTimeout(timer); chatOff(); wh.room = null; wh.step = "mode"; shutMenu(); document.body.classList.remove("wh-found", "wh-ok"); if (root.TPReady) TPReady.hide();
+  var o = own; own = null; if (!wh.chs) return; if (!o) return K.start();
   wh.set = o.set; wh.n = o.n; wh.lv = o.lv;
-  if (o.tr !== wh.tr) K.load(o.tr).then(function(){ wh.tr = o.tr; K.start(); }, K.start); else K.start();
+  if (o.tr !== wh.tr) K.load(o.tr).then(function(){ wh.tr = o.tr; K.start(); }, function(){ K.start(); }); else K.start();
 }
 // The host and co-hosts turn the page's own controls; what they choose goes to the room and not into their own settings.
-wh.share = function(){ if (!wh.room) return false; if (TPStudy.manages()) write({ "play/set": pick() }); return true; };
+wh.share = function(){ if (!wh.room) return false; if (!TPStudy.isHost() && wh.tr !== set().tr) wh.mineTr = true; if (may()) write({ "play/set": pick() }); return true; };
 TPStudy.setup({ game: "written", cursors: false, at: function(){ return ""; }, zone: function(){ return "off"; },
   make: function(){ var s = K.goodSet(wh.set) ? wh.set : K.firstSet(); return { set: clean(Object.assign({ n: wh.n, lv: wh.lv, tr: wh.tr }, s)) }; },
+  seat: function(){ var c = RRG.user && RRG.profile && RRG.profile.friendCode; return c ? { friendCode: c } : {}; },
+  says: function(words, bad){
+    if (wh.room) return words ? status(words) : undefined;
+    wh.busy = bad ? "" : words; wh.told = bad ? words : ""; if (bad){ wh.step = "multi"; K.sfx("error"); } if (wh.chs || wh.busy) K.start(); },
+  news: function(key, p){ more({ kind: "event", key: key, params: p }); },
+  place: function(){ return wh.view === "with" ? "lobby" : wh.view === "withdone" ? "results" : ""; },
   inRoom: goIn, out: goOut, changed: function(){ if (wh.room) changed(); } });
-root.TPWhereTogether = { words: S, state: function(){ return { run: run(), my: my, item: run() && !run().over ? item(run()) : null }; } };
+RRG.onChange(function(){ if (wh.room && wh.view === "with") invites(); });
+root.TPWhereTogether = { words: S, far: far, state: function(){ return { run: run(), my: my, item: run() && !run().over ? item(run()) : null }; } };
 (function(){
   // by a friend's link, or by "Join" on an invite, which leaves the code in this tab
   var m = /[?&]code=([A-Z2-9]{6})(?:&|$)/i.exec(location.search), code = m ? m[1].toUpperCase() : "";

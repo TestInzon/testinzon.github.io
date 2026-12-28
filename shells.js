@@ -576,7 +576,7 @@
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
-    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "Where is it written?", ko: "어디에 기록되었을까?" }, in_review: { en: "Your verses", ko: "내 구절" },
+    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
@@ -902,7 +902,7 @@
   function busy(){
     var bd = root.TPBackdrop, d = document.documentElement;
     if (pop || document.getElementById("flowCard") || document.getElementById("bdNews") || (bd && (bd.busy() || bd.waiting()))) return true;
-    if (document.body.getAttribute("data-wh") === "round") return true;      // an open book (where.html): an achievement can come in the middle of a round
+    if (/^(round|count)$/.test(document.body.getAttribute("data-wh"))) return true;      // an open book (where.html): an achievement can come in the middle of a round
     return d.classList.contains("rv-open");      // v2.616.0: the whole review, not only while typing: it opened unseen behind the card and took the keyboard's place there
   }
   function inRoom(){

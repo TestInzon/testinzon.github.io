@@ -43,6 +43,7 @@ const held = (js.match(/querySelectorAll\("([^"]+)"\)/) || [])[1].split(", "), C
   ".rrg-toast": "a message that should be read", "#achToast": "a message that should be read", ".invite-banner": "a message that should be read", "html .tpc-note": "a message that should be read",
   ".sh-float": "says for a moment what a finished chapter earned", ".zoom-readout": "shows for a second after zooming", ".save-indicator": "says that it was saved", ".wr-sync-indicator": "says that it was saved", ".imp-narrator": "the narrator's words", "#fvEdge::after": "the glow at the edge, gone while typing",
   ".tip": "a line under a game's opening film, where nobody types",
+  ".wh-found .wh-left:not(:has(.wh-us)) .wh-btns": "Next, for somebody alone: there is nothing to type in",
   ".sd-sheet": "the chat itself: as high as what is left of the screen" };
 const hides = (app.match(/((?:html\.kb-open [^{,]+,?\s*)+)\{\s*visibility:hidden;/) || ["", ""])[1].split(",").map(s => s.replace(/html\.kb-open|body\.game-page/g, "").trim()), strays = [], walls = [];
 for (const f of fs.readdirSync(root).filter(f => /\.(css|html)$/.test(f))){ let s = read(f); if (/html$/.test(f)) s = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");

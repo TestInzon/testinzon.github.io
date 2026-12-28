@@ -1,4 +1,4 @@
-// tests/check-v2-where.js · "Where is it written?" (where.js, where-places.js; the owner, 27 December 2026).
+// tests/check-v2-where.js · "What's that verse again?" (where.js, where-places.js; the owner, 27 December 2026).
 // Fails when: a place somebody found is counted twice, lost on the way to the account or taken back by another device; a round
 // brings the same words twice; an identical verse isn't right wherever it stands; a hint gives the answer away; the headings are
 // no longer Origin's; English and Korean differ; or the page has lost one of its ways in.   node tests/check-v2-where.js
@@ -77,21 +77,32 @@ check("the headings, English", JSON.stringify(W.HEADINGS) === JSON.stringify(tab
 check("a verse's own heading", W.head(5, 9, false) === "The Scroll and the Lamb" && W.head(20, 11, true) === "죽은 자들의 심판" && W.heads(2, false).length === 4);
 
 // 5. words
-const src = read("where.js"), S = [...src.slice(src.indexOf("var S = {"), src.indexOf("\n};", src.indexOf("var S = {"))).matchAll(/(\w+):\s*\{ en: "([^"]*)", ko: "([^"]*)"/g)], slots = s => (s.match(/\{\w+\}/g) || []).sort().join();
+const src = read("where.js"), S = [...src.slice(src.indexOf("var S = {"), src.indexOf("\n};", src.indexOf("var S = {"))).matchAll(/(\w+):\s*\{ en: "([^"]*)", ko: "([^"]*)"/g)], slots = s => (s.replace("{eul}", "").match(/\{\w+\}/g) || []).sort().join();
 check("English and Korean, the same gaps, no long dash", S.length > 45 && S.every(m => m[2] && /[가-힣]/.test(m[3]) && !/[가-힣—–]/.test(m[2]) && !/[—–]/.test(m[3]) && slots(m[2]) === slots(m[3])), S.filter(m => !/[가-힣]/.test(m[3]) || slots(m[2]) !== slots(m[3])).map(m => m[1]));
 const used = new Set([...src.matchAll(/(?:T|lab)\(([^()]*)/g)].flatMap(m => [...m[1].matchAll(/"(\w+)"/g)].map(x => x[1])).concat([...src.matchAll(/\? "(\w+)" : "(\w+)"/g)].flatMap(m => [m[1], m[2]])).concat(["easy", "medium", "tough"].flatMap(l => [l, l + "D"])));
 check("no word is left over", S.every(m => used.has(m[1])), S.filter(m => !used.has(m[1])).map(m => m[1]));
 
 const tog = read("where-together.js"), S2 = [...tog.slice(tog.indexOf("var S = {"), tog.indexOf("\n};", tog.indexOf("var S = {"))).matchAll(/(\w+):\s*\{ en: "([^"]*)", ko: "([^"]*)"/g)];
 check("together: English and Korean, the same gaps, no long dash", S2.length > 30 && S2.every(m => m[2] && /[가-힣]/.test(m[3]) && !/[가-힣—–]/.test(m[2]) && !/[—–]/.test(m[3]) && slots(m[2]) === slots(m[3])), S2.filter(m => slots(m[2]) !== slots(m[3])).map(m => m[1]));
-const used2 = new Set([...tog.matchAll(/T\(([^;]*)/g)].flatMap(m => [...m[1].matchAll(/"(\w+)"/g)].map(x => x[1]))); check("together: no word is left over", S2.every(m => used2.has(m[1])), S2.filter(m => !used2.has(m[1])).map(m => m[1]));
-// together: one count and no names; an answer is written by whoever gives it, the room moves on once
-check("together: nobody's answer is shown with a name", !/name\(id\)[^\n]*plain|plain\([^\n]*name\(/.test(tog)); check("together: the room is moved on by a transaction that only the first one gets through", /function move\(x, fn\)[^\n]*transaction\([^\n]*c\.i === x\.i && !!c\.open === !!x\.open/.test(tog));
-check("together: what comes from the room never becomes somebody's own record", (tog.match(/P\.answer\(/g) || []).length === 1 && /function record\(x, a, sent\)\{ if \(!sent/.test(tog));
-check("together: the room knows the page", /written: \{ en: "Where is it written\?", ko: "어디에 기록되었을까\?", at: "where\.html", ic: "search", study: true \}/.test(read("one-lobby.js")));
+const rest2 = tog.slice(tog.indexOf("\n};", tog.indexOf("var S = {"))), used2 = new Set([...rest2.matchAll(/"(\w+)"/g)].map(x => x[1]).concat(["ch", "v"].flatMap(w => ["Next", "Prev", "On", "Back"].map(d => w + d)))); check("together: no word is left over", S2.every(m => used2.has(m[1])), S2.filter(m => !used2.has(m[1])).map(m => m[1]));
+// together: the owner, 28 Dec 2026: "see what they got wrong and right after they select, and if others also got it right or wrong". Whoever is
+// still choosing sees who found it, never where; one pick each; what somebody learns is their own.
+{ const us = tog.slice(tog.indexOf("function us(x)"), tog.indexOf("function press(w)")); check("together: a face says found or not, never what was picked", us.length > 900 && !/plain\(|place\(|a\.k/.test(us) && /\? "ok" : said\[id\] \? "no"/.test(us)); check("together: in the order of the seats, never by who was right", /function seats\(\)[^\n]*joinedAt/.test(tog) && /ids = seats\(\)\.filter/.test(us) && !/\.sort\(/.test(us)); }
+check("together: no red and no cross for a miss", !/"✗"|ic\("x"\)/.test(tog.slice(tog.indexOf("function us(x)"), tog.indexOf("function press(w)"))) && !/\.wh-one\.no[^}]*var\(--red\)/.test(read("where.css")));
+check("together: one pick each, and none once the answer is there", /function send\(v, x\)\{\s*if \(!x \|\| x\.open \|\| x\.over \|\| ans\(x\.i\)\[me\(\)\]\) return;/.test(tog));
+check("together: a line from somebody who knows the answer waits for those still choosing", /if \(waits\(m\)\)\{ held\+\+; return ""; \}/.test(tog) && /if \(x && !x\.over && ans\(x\.i\)\[me\(\)\]\) m\.v = /.test(tog));
+check("together: the room is moved on by a transaction that only the first one gets through", /function move\(x, fn\)[^\n]*transaction\([^\n]*c\.i === x\.i && !!c\.open === !!x\.open && !!c\.over === !!x\.over/.test(tog));
+check("together: what comes from the room never becomes somebody's own record", (tog.match(/P\.answer\(/g) || []).length === 1 && tog.indexOf("P.answer(") > tog.indexOf("function send(v, x)") && tog.indexOf("P.answer(") < tog.indexOf('document.addEventListener("click"', tog.indexOf("function send(v, x)")));
+check("together: the end ranks nobody", !/podium|rank|winner|1st/i.test(tog.replace(/No ranking|never best to worst/g, "")));
+{ const c = { document: { addEventListener(){} } }, far = tog.slice(tog.indexOf("function far(v, k){"), tog.indexOf("function place(v)")), say = new Function("T", "K", far + "return far;")((k, p) => k + (p ? p.n : ""), { chOf: k => +k.split(":")[0], vOf: k => +k.split(":")[1] });
+  check("together: how far a pick was, in words that are true", [["3", "5:9", "chOn2"], ["4", "5:9", "chNext1"], ["6", "5:9", "chPrev1"], ["9", "5:9", "chBack4"], ["5:8", "5:9", "vNext1"], ["5:10", "5:9", "vPrev1"], ["5:2", "5:9", "vOn7"], ["5:14", "5:9", "vBack5"], ["4:9", "5:9", "chNext1"], ["-", "5:9", "sureNo"]].every(x => say(x[0], x[1]) === x[2])); }
+// its name, the owner's of 28 Dec 2026, the same wherever somebody reads it, and the old one nowhere
+{ const files = fs.readdirSync(root).filter(x => /\.(js|html|css)$/.test(x)), OLD = /Where is it written|어디에 기록되었을까|어디에 기록되었는지/, old = files.filter(x => OLD.test(read(x))); check("the old name is gone everywhere", !old.length, old);
+  const EN = "What's that verse again?", KO = "그 구절이 뭐였더라?", places = ["app-common.js", "origin.html", "one-lobby.js", "shells.js", "review-page.js", "handbook-book.js"]; check("the new one stands in both languages wherever it is written", places.every(x => read(x).includes(EN) && read(x).includes(KO)), places.filter(x => !read(x).includes(KO))); }
+check("together: the room knows the page", /written: \{ en: "What's that verse again\?", ko: "그 구절이 뭐였더라\?", at: "where\.html", ic: "search", study: true \}/.test(read("one-lobby.js")));
 
 check("a friend comes in by the link and by \"Join\" on an invite", /getItem\("rrgJoinInvite"\) \|\| code; sessionStorage\.removeItem/.test(tog) && /!RRG\._authResolved && n < 80\)[^\n]*if \(code\) TPStudy\.join\(code, true\); else TPStudy\.back\(\)/.test(tog));
-{ const of = f => [...read(f).matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), own = ["goals.js", "stamp-words.js", "review-page.js"], have = of("where.html"), miss = of("review.html").filter(x => !have.includes(x) && !own.includes(x)); check("the page has every shared file Reviews has (rest.js came to all pages while this one was being built)", !miss.length, miss); }
+{ const of = f => [...read(f).matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), own = ["goals.js", "stamp-words.js", "review-page.js", "grand.js"], have = of("where.html"), miss = of("review.html").filter(x => !have.includes(x) && !own.includes(x)); check("the page has every shared file Reviews has (rest.js came to all pages while this one was being built)", !miss.length, miss); }
 check("its card stands on Home under Study, after Origin", /id="studyPanel"[\s\S]*data-cover="origin"[\s\S]*href="where\.html"[\s\S]*id="gamesPanel"/.test(read("home.html")));
 // Until the account has answered it is still "whoever this device remembers"; RRG._authResolved is undefined till then, never false
 check("a round begun before the account has loaded belongs to it", /!RRG\._authResolved && boot && boot\.uid/.test(read("where-places.js")) && !/_authResolved === false/.test(read("where-places.js")));

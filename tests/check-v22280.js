@@ -9,8 +9,8 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n); } };
 // Which part of a page: its <body>, or panels by id. A new page needs a line here.
-const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "add.html": 1, "profile.html": 1, "busy.html": 1, "admin.html": 1, "review.html": 1, "where.html": 1, "house.html": 1,
-  "stamp.html": ["setupPanel", "lobbyPanel"], "fast-victorious.html": ["setupPanel", "lobbyPanel"], "impostor.html": ["lobbyPanel"] }   // the games: choosing and waiting, never the round itself;
+const MARKED = { "index.html": 1, "settings.html": 1, "account.html": 1, "friends.html": 1, "add.html": 1, "profile.html": 1, "busy.html": 1, "admin.html": 1, "review.html": 1, "house.html": 1,
+  "stamp.html": ["setupPanel", "lobbyPanel"], "fast-victorious.html": ["setupPanel", "lobbyPanel"], "impostor.html": ["lobbyPanel"], "where.html": ["setupPanel", "lobbyPanel"] }   // the games: choosing and waiting, never the round itself;
 const LEFT = {
   "home.html": "its games open as cards on a layer; nothing opens within the page",
   "origin.html": "the text itself: words hidden and shown many times in a row, and they must answer at once",
@@ -18,7 +18,7 @@ const LEFT = {
 };
 const pages = fs.readdirSync(root).filter(f => f.endsWith(".html"));
 for (const f of pages){
-  const m = MARKED[f], h = read(f);
+  const m = MARKED[f], h = read(f) + (f === "where.html" ? read("where.js") + read("where-together.js") : "");   // that page's panels are written by its scripts
   check(f + " is marked, or left out with a reason", !!m !== !!LEFT[f]);
   if (!m) continue;
   check(f + " loads glide.js after app-common.js", h.indexOf('<script src="glide.js?v=') > h.indexOf('<script src="app-common.js?v=') && h.indexOf('<script src="app-common.js?v=') > 0);

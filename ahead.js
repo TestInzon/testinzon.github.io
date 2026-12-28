@@ -39,7 +39,7 @@
     showdown: { page: "fast-victorious.html", back: "fv", music: "fv2-pit", mods: [], says: /^rd\.go/ },
     stamp:    { page: "stamp.html", back: "stamp", music: "st2-calm", mods: ["stamp-cine3d.js"], says: /^st\.(sealed|allSealed|time)$|^rd\.go/ },
     origin:   { page: "origin.html" },
-    where:    { page: "where.html" },
+    where:    { page: "where.html", music: "wh-calm", pics: ["assets/backdrops/bg-where.webp"] },
     impostor: { page: "impostor.html", back: "impostor", music: "imp-bed-lobby", mods: ["impostor-3d/film.js", "impostor-3d/kit.js"], says: /^imp\.(cine|ready|night|bot|clue|vote)/, pics: ["assets/cards/impostor-front-accessories.webp", "assets/cards/impostor-back-wolf-smirk.webp"] }
   };
   /* Somebody who has music off, or picked another track, never hears a game's own. */
@@ -138,7 +138,7 @@
   function game(of, now){
     var g = GAMES[of]; if (!g || asked[of] === 2 || (asked[of] && !now)) return; asked[of] = now ? 2 : 1;
     var how = { now: now, first: now };
-    var parts = [function(){ return page(g.page, g.mods, now); }, function(){ return g.back ? [backdrop(of)].concat(g.pics || [], heads()) : []; }, function(){ return g.music && hears(of) ? ["assets/sfx/" + g.music + ".mp3?v=" + (window.TPSfx && TPSfx.CLIP_V || "2.194.0")] : []; }];
+    var parts = [function(){ return page(g.page, g.mods, now); }, function(){ return g.back ? [backdrop(of)].concat(g.pics || [], heads()) : g.pics || []; }, function(){ return g.music && hears(of) ? ["assets/sfx/" + g.music + ".mp3?v=" + (window.TPSfx && TPSfx.CLIP_V || "2.194.0")] : []; }];
     if (now) parts.reverse(); else parts.pop();   // music only once the card is open
     parts.forEach(function(p){ add(p, how); });
   }
@@ -220,7 +220,7 @@
   function readMap(){ var e = document.querySelector('script[type="importmap"]'), map = {}; if (e) try { var q = JSON.parse(e.textContent).imports; Object.keys(q).forEach(function(k){ map[full(k)] = full(q[k]); }); } catch(x){} return map; }
   function roomNow(){ return typeof impState !== "undefined" ? impState.room : mpState.active ? mpState.room : window.TPAlone ? TPAlone.crowd() : null; }
   var OWN = { impostor: hidden };
-  var mine = Object.keys(GAMES).filter(function(k){ return GAMES[k].music && GAMES[k].page === at + ".html"; })[0];
+  var mine = Object.keys(GAMES).filter(function(k){ return GAMES[k].back && GAMES[k].page === at + ".html"; })[0];
   if (mine) setInterval(function(){
     if (!allowed() || !quiet(true)) { since = 0; return; }
     var room = roomNow(), k = !room ? "alone" : room.status + "|" + faces(room).join() + "|" + JSON.stringify([room.trackVotes, (room.imp || {}).placeVotes]);

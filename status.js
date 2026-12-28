@@ -97,7 +97,7 @@
     "status.offline":       { en: "Appear offline", ko: "오프라인으로 표시" },
     "status.seen.offline":  { en: "Offline", ko: "오프라인" },
     "status.doing.origin":   { en: "Studying in Origin", ko: "Origin에서 공부하는 중" },
-    "status.doing.where":    { en: "Finding where it is written", ko: "어디에 기록되었는지 찾는 중" },
+    "status.doing.where":    { en: "Finding that verse again", ko: "그 구절을 찾는 중" },
     "status.doing.showdown": { en: "Being Fast & Victorious", ko: "빠르게 승리하는 중" },
     "status.doing.stamp":    { en: "Stamping the Word", ko: "말씀에 도장 찍는 중" },
     "status.doing.impostor": { en: "Not being an Impostor", ko: "절대 임포스터 아님" },

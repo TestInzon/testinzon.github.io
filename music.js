@@ -19,7 +19,7 @@
    picked music for reading.
 
      TPMusic.now({ of, scene, behind, soft, hit, map })   what should sound now, or null
-        of      showdown, stamp, impostor, origin, house
+        of      showdown, stamp, impostor, origin, where, house
         scene   calm (first page, lobby, results), play, last, vote
         behind  something else has the floor: 3, 2, 1, a voice, the podium
         soft    lower all through: under reading, in Origin
@@ -49,6 +49,9 @@
     { id: "own-house", of: "house", title: "Home Sweet Shell", ko: "조가비 우리 집", mood: "One tune, ten bands: every character's home plays it its own way", moodKo: "한 곡을 열 가지로, 캐릭터마다 자기 집답게 연주해요", art: "music/art/own-house.png",
       along: true, loops: { calm: ["hs", 720 / 13, 1.05], play: ["hs", 720 / 13, 1.05] },
       homes: ["koala", "kangaroo", "cockatoo", "kookaburra", "magpie", "platypus", "turtle", "dolphin", "wombat", "wallaby"] },
+    /* 28 Dec 2026, the owner: "change the style of it so it looks as exciting as the other 4 activities". tools/library-tune.py */
+    { id: "own-library", of: "where", title: "Top Shelf", ko: "책장 맨 위 칸", mood: "A light walk along the shelves, quieter while you look for a verse", moodKo: "책장 사이를 가볍게 걷다가, 구절을 찾는 동안에는 조용해져요", art: "music/art/own-library.png",
+      loops: { calm: ["wh-calm", 720 / 13, 1.1], play: ["wh-play", 480 / 13, 1] } },
     // Kevin MacLeod (incompetech), CC BY 4.0: credited at the foot of settings.html
     { id: "pixelland", title: "Pixelland", by: "Kevin MacLeod", mood: "Whimsical · retro-game chiptune", moodKo: "엉뚱하고 신나는 옛날 게임 음악", src: "music/pixelland.mp3", art: "music/art/pixelland.png" },
     { id: "bitquest", title: "Bit Quest", by: "Kevin MacLeod", mood: "Bouncy · 8-bit adventure", moodKo: "통통 튀는 8비트 모험", src: "music/bit-quest.mp3", art: "music/art/bit-quest.png" },
@@ -57,7 +60,7 @@
     { id: "kawaikitsune", title: "Kawai Kitsune", by: "Kevin MacLeod", mood: "Cute · gentle bleeps and bloops", moodKo: "귀엽고 부드러운 소리", src: "music/kawai-kitsune.mp3", art: "music/art/kawai-kitsune.png" },
     { id: "blipstream", title: "Blip Stream", by: "Kevin MacLeod", mood: "Playful · a stream of 8-bit blips", moodKo: "장난스러운 8비트 물결", src: "music/blip-stream.mp3", art: "music/art/blip-stream.png" }
   ];
-  var PLACES = ["showdown", "stamp", "impostor", "origin", "house"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
+  var PLACES = ["showdown", "stamp", "impostor", "origin", "where", "house"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
   var BEHIND = 0.35, SOFT = 0.6, LOOP_FADE = 2.5, SWITCH_FADE = 1, FADE_IN = 2000;
 
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }

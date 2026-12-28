@@ -24,7 +24,7 @@ const S = page("/home.html").S, live = (a, x) => Object.assign({ pv: 2, status: 
 
 // 1. The reader
 S.DOINGS.forEach(d => { check(d + " is read", S.doing(live(d), NOW, true, true) === d); check(d + ": both languages, not the plain word", ["en", "ko"].every(l => S.seenLabel("available", l, d) !== S.seenLabel("available", l)) && S.seenLabel("available", "en", d) !== S.seenLabel("available", "ko", d)); });
-const EN = { origin: "Studying in Origin", where: "Finding where it is written", showdown: "Being Fast & Victorious", stamp: "Stamping the Word", impostor: "Not being an Impostor" };
+const EN = { origin: "Studying in Origin", where: "Finding that verse again", showdown: "Being Fast & Victorious", stamp: "Stamping the Word", impostor: "Not being an Impostor" };
 check("the owner's words", Object.keys(EN).every(d => S.seenLabel("available", "en", d) === EN[d]));
 let leak = "";
 for (const st of ["available", "away", "busy", "offline", undefined]) for (const show of [true, false, undefined]) for (const idle of [undefined, { a: { at: NOW } }]) for (const t of [NOW, NOW - 3600e3]){
