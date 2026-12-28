@@ -41,7 +41,7 @@ check("the shared picker mounts before and after the account loads", /window\.TP
 
 // Settings keeps its own panels and points to the page.
 ["appearancePanel", "musicSettingsPanel", "sfxPanel", "privacyPanel", "notifyPanel"].forEach(id => check("Settings keeps #" + id, set.indexOf('id="' + id + '"') > 0));
-check("Settings links to the Account page", /id="openAccountBtn"/.test(set) && /\$\("openAccountBtn"\)\.addEventListener\("click", function\(\)\{ window\.location\.href = "account\.html"; \}\)/.test(set));
+check("Settings links to the Account page", /id="openAccountBtn"/.test(set) && /\$\("openAccountBtn"\)\.addEventListener\("click", function\(\)\{ rrgGo\("account\.html", true\); \}\)/.test(set));
 check("old settings.html#account links go to the accounts list before paint", /window\.location\.hash === "#account"\) window\.location\.replace\("account\.html#accounts"\)/.test(set) && set.indexOf("#account\") window.location.replace") < set.indexOf("<body"));
 
 // No stale links anywhere.
@@ -58,7 +58,7 @@ const whole = fs.readdirSync(root).filter(f => /\.(html|js|css)$/.test(f)), othe
 check("no window, menu or page links to deleting the account" + (other.length ? " (" + other.join(", ") + ")" : ""), !other.length);
 const holders = whole.filter(f => /"set\.deleteBtn"/.test(read(f)) && f.endsWith(".html")), main = acc.slice(acc.indexOf('id="acctMain"')), danger = main.indexOf('id="delete"');
 check("the button to delete an account stands on the Account page alone: " + holders.join(", "), holders.join() === "account.html" && danger > 0 && /id="deleteBtn" class="danger"/.test(main) && !/\$\("delete"\)|getElementById\("delete"\)/.test(acc));
-check("Settings leads there too", /id="openAccountBtn"/.test(set) && /"openAccountBtn"\)\.addEventListener\("click", function\(\)\{ window\.location\.href = "account\.html"; \}\)/.test(set));
+check("Settings leads there too", /id="openAccountBtn"/.test(set) && /"openAccountBtn"\)\.addEventListener\("click", function\(\)\{ rrgGo\("account\.html", true\); \}\)/.test(set));
 check("the page has its own page name and preloads", /if \(\/account\\\.html\$\/\.test\(p\)\) return "account";/.test(app) && /PRELOAD_PAGES = \[[^\]]*"account\.html"/.test(app));
 
 // Strings: every key the page uses exists; the new ones in English and Korean.

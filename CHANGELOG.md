@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.682.0] — 2026-12-28 AEDT — One way back on the whole site: every page knows where you came from
+
+- **A step from one page to another brings its way back along**: a button under the page's name says where from, "Stamp the Word", "My profile", "Settings", "Friend's garage", and leads there. It stays at hand while a long page is scrolled. In My house it stands in the room, in Origin above "← Home".
+- **Where people ended up without one before**: from a game, a lobby or My house to "Choose music" in Settings; from a badge's prize to the backgrounds, and from a locked background to its badges; from My profile to Settings or My house; from Settings to Account; from a lobby to "Add friends"; from the bell, a friend's window or the shells window to a garage, Your verses or a badge; from the handbook to a game, Origin or My house; from a round's results to Your verses.
+- **A lobby is still there when one comes back** from Settings or Friends, in all games.
+- **The menu, the bar at the top and Home's own cards stay as they are**: they lead everywhere anyway. What a page already offered is all still there.
+- "What's that verse again?" alone with bots shows the way back over its set-up and among its results, too. After practice the verse list only moves when the verse isn't in view.
+- A link gets it by itself (`way-back.js`), so a new one can't forget it. No change to the Firebase rules. Checks: `check-v2-way-back.js`, `tests/way-back.mjs`.
 ## 🐛 [2.681.0] — 2026-12-28 AEDT — Three small faults from the full run on main
 
 - **Asked by:** the owner's list before Live: every check has to be green.

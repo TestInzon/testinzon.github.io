@@ -438,7 +438,7 @@ function askLeave(on){ $("pgLeaveConfirm").hidden = !on; $("pgBarMain").style.di
 $("mpLeaveBtn").onclick = function(){ K.sfx("tap"); askLeave(true); };
 $("pgLeaveNo").onclick = function(){ askLeave(false); $("mpLeaveBtn").focus(); };
 $("pgLeaveYes").onclick = function(){ askLeave(false); TPStudy.leave(); };
-TPBack.page({ room: function(){ return !!wh.room; }, match: function(){ return !!wh.room; }, leave: function(){ if (wh.room) return TPStudy.leave(); } });      // way-back.js
+TPBack.page({ room: function(){ return !!wh.room && !TPStudy.isAlone(); }, match: function(){ return !!wh.room; }, leave: function(){ if (wh.room) return TPStudy.leave(); } });      // way-back.js
 $("mpStartBtn").onclick = function(){ if (may() && !(run() && !run().over)) begin(); };
 $("mpRejoinBtn").onclick = function(){ K.sfx("tap"); var u = {}; u["players/" + me() + "/out"] = null; write(u); };
 $("mpCancelStartBtn").onclick = function(){ var x = run(); if (x && may()){ K.sfx("tap"); endNow(x); } };

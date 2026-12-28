@@ -434,7 +434,7 @@
   function shrink(li){ if (still() || !li.isConnected) return li.remove(); li.inert = true; li.style.overflow = "clip"; var a = li.animate([{ height: li.offsetHeight + "px", opacity: 1 }, { height: 0, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }); a.onfinish = function(){ li.remove(); }; setTimeout(function(){ li.remove(); }, 600); }
 
   function press(ev){
-    var v = !R() && ev.target.closest && ev.target.closest("[data-visit]"); if (v){ try { sessionStorage.setItem("tp_visit", v.getAttribute("data-visit")); } catch(e){} close(true); location.href = "house.html#visit"; return; }      // Origin; elsewhere RRG.visit
+    var v = !R() && ev.target.closest && ev.target.closest("[data-visit]"); if (v){ try { sessionStorage.setItem("tp_visit", v.getAttribute("data-visit")); } catch(e){} close(true); location.href = window.TPBack ? TPBack.on("house.html#visit") : "house.html#visit"; return; }      // Origin; elsewhere RRG.visit
     var b = ev.target.closest && ev.target.closest("[data-bell]"); if (!b) return;
     var li = b.closest(".bell-item"), r = rows[li.getAttribute("data-id")], what = b.getAttribute("data-bell"), i = r && r.i, id = i && i.kind + i.id; if (!i) return;
     if (what === "fold"){ unfolded = !unfolded; draw(list()); return; }

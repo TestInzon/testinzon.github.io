@@ -7,16 +7,30 @@
    rounds, and is not there when the same game is opened from Home the next time. Only the names in PLACES count; anything else in an address is nothing.
      TPBack.to(page, keys)     go there, and be brought back here; keys: the verses it is about
      TPBack.href(page)         the same for a plain link
+     TPBack.on(page)           what rrgGo(page, true) asks: a step somebody pressed, with the way back where there should be one
      TPBack.page({ room, leave })   a game: is this a room with others in it, and how one leaves it (a promise, if it takes time)
      TPBack.paint()            a game, whenever its stage changes: the pill over its set-up, the button among the results' own, the one in "Leave this game?"
      TPBack.ask(box)           the question a round's ✕ asks gets the same way out
      TPBack.did(keys)          a round was played on these verses: they are the ones to look at on the way back
      TPBack.show(root)         the page one comes back to: the verses it was about come into view, once
    What the page itself offers stays as it is; this only stands beside it. Going back is the browser's own step back where the page before is the one
-   meant, so that a phone's back button doesn't lead into the finished game again. tests/check-v2-way-back.js, tests/way-back.mjs */
+   meant, so that a phone's back button doesn't lead into the finished game again.
+   v2.682.0, the whole site: whatever is pressed on a page and leads to another page of the site carries the way back by itself; nobody has to think of it
+   when writing a link. Not the menu, the bar at the top and the panel behind the photo, which lead everywhere from everywhere (their news and "Choose
+   music" do), nor what stands on Home, one press away from anywhere. tests/check-v2-way-back.js, tests/way-back.mjs */
 (function(){
   "use strict";
-  var PLACES = { home: "home.html", now: "review.html", plan: "review.html#plan", verses: "review.html#verses", calendar: "review.html#calendar", past: "review.html#past", grit: "review.html#grit" };
+  var PLACES = { home: "home.html", now: "review.html", plan: "review.html#plan", verses: "review.html#verses", calendar: "review.html#calendar", past: "review.html#past", grit: "review.html#grit",
+    fv: "fast-victorious.html", stamp: "stamp.html", where: "where.html", impostor: "impostor.html", origin: "origin.html", house: "house.html", visit: "house.html#visit",
+    profile: "profile.html", friends: "friends.html", settings: "settings.html", account: "account.html", admin: "admin.html" };
+  // its name, as the page itself is called, and the button's words. Here and not in app-common.js, because Origin has none of that
+  var NAMES = {
+    home: ["Home", "홈", "홈으로"], now: ["Your verses", "내 구절", "내 구절로"], plan: ["Study plan", "공부 계획", "공부 계획으로"], verses: ["Verse list", "구절 목록", "구절 목록으로"],
+    calendar: ["Calendar", "달력", "달력으로"], past: ["Past reviews", "지난 복습", "지난 복습으로"], grit: ["True Grit!", "진짜 끈기!", "진짜 끈기!로"],
+    fv: ["Fast & Victorious", "빠른 승리", "빠른 승리로"], stamp: ["Stamp the Word", "말씀 도장", "말씀 도장으로"], where: ["What's that verse again?", "그 구절이 뭐였더라?", "그 구절이 뭐였더라?로"],
+    impostor: ["Impostor", "임포스터", "임포스터로"], origin: ["Origin", "Origin", "Origin으로"], house: ["My house", "내 집", "내 집으로"], visit: ["Friend's garage", "친구 차고", "친구 차고로"],
+    profile: ["My profile", "내 프로필", "내 프로필로"], friends: ["Friends", "친구", "친구 페이지로"], settings: ["Settings", "설정", "설정으로"], account: ["Account", "계정", "계정으로"], admin: ["Admin area", "관리자 공간", "관리자 공간으로"]
+  };
   var GO = "tpBackGo", SEEN = "tpBackSeen", w = window, d = document, page = null, going = false, keys = null, looked = null;
   function get(k){ try { return JSON.parse(w.sessionStorage.getItem(k) || "null"); } catch(e){ return null; } }
   function put(k, v){ try { if (v) w.sessionStorage.setItem(k, JSON.stringify(v)); else w.sessionStorage.removeItem(k); } catch(e){} }
@@ -30,20 +44,37 @@
   }
   function came(){ var m = /[?&]back=([a-z]+)(?:&|$)/.exec(w.location.search); return m && has(m[1]) && PLACES[m[1]].split("#")[0] !== file() + ".html" ? m[1] : ""; }
   var id = came();
-  function t(k){ return typeof RRG !== "undefined" && RRG.t ? RRG.t(k) : k; }
+  function ko(){ return /^ko/.test(d.documentElement.lang || ""); }
+  function name(){ return NAMES[id][ko() ? 1 : 0]; }
+  function says(){ return ko() ? NAMES[id][2] + " 돌아가기" : "Back to " + NAMES[id][0]; }
 
   // ── away ──
-  function href(to){ var from = here(); return from ? to + (to.indexOf("?") < 0 ? "?" : "&") + "back=" + from : to; }
-  function mark(to, k){ put(GO, { to: to, from: here(), at: Date.now(), keys: k || null }); }
+  function add(to, from){ var h = to.indexOf("#"), u = h < 0 ? to : to.slice(0, h); return u + (u.indexOf("?") < 0 ? "?" : "&") + "back=" + from + (h < 0 ? "" : to.slice(h)); }
+  function bare(to){ return to.replace(/([?&])back=[a-z]+(&?)/, function(m, a, b){ return b ? a : ""; }); }
+  function path(to){ var u; try { u = new URL(to, w.location.href); } catch(e){ return ""; } return u.origin === w.location.origin ? (u.pathname.split("/").pop() || "index.html") + u.search : ""; }
+  function href(to){ var from = here(); return from ? add(to, from) : to; }
+  function mark(to, k){ put(GO, { to: path(to), from: here(), at: Date.now(), keys: k || null }); }
   function to(p, k){ var u = href(p); mark(u, k); w.location.href = u; }
-  d.addEventListener("click", function(e){
+  /* of itself: which steps carry the way back. A page that has a name here, another one than this, not Home and not the sign-in page */
+  function other(u){ var f = path(u).split("?")[0], me = file() + ".html"; if (!f || f === me || f === "home.html" || !here()) return false; for (var k in PLACES) if (PLACES[k].split("#")[0] === f) return true; return false; }
+  var MENU = "#sidebar, .sidebar, #topbar, .topbar, .pp-panel, .tb-session", CALLS = ".bell-go, .hb-go, [href*='music='], [href*='backdrop=']";
+  function wants(a){ if (a.target && a.target !== "_self" || a.hasAttribute("download") || a.hasAttribute("data-no-back")) return false; return a.matches(CALLS) || (here() !== "home" && !a.closest(MENU)); }
+  function dress(e){
+    var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return null; var h = a.getAttribute("href");
+    if (/[?&]back=/.test(h) && !a.hasAttribute("data-backs")) return a;      // the page has said itself where it leads back to
+    var plain = bare(h), u = other(plain) && wants(a) ? href(plain) : plain; if (u !== h) a.setAttribute("href", u); if (u !== plain) a.setAttribute("data-backs", ""); return u !== plain ? a : null;
+  }
+  function on(u){ if (/[?&]back=/.test(u) || !other(u) || (here() === "home" && !/#visit$/.test(u))) return u; u = href(u); mark(u); return u; }
+  // dressed as soon as a finger or the mouse is on it: the page made ready beforehand (ahead.js, one-app.js) is then the right one
+  ["pointerover", "pointerdown", "focusin"].forEach(function(n){ w.addEventListener(n, dress, true); });
+  w.addEventListener("click", function(e){
     if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest("a[href*='back=']"); if (a) mark(a.getAttribute("href"));
+    var a = dress(e); if (a) mark(a.getAttribute("href"));
   }, true);
   /* Arrived: this step in the browser's history knows that the one before it is the page to go back to. A page made ready beforehand waits until it is seen */
   function arrived(){
     var g = get(GO); if (!g) return; put(GO, null);
-    if (!id || g.from !== id || g.to !== file() + ".html" + w.location.search || !(Date.now() - g.at < 60000)) return;
+    if (!id || g.from !== id || g.to !== path(w.location.href) || !(Date.now() - g.at < 60000)) return;
     keys = g.keys; var s = {}, was = w.history.state; if (was && typeof was === "object") for (var k in was) s[k] = was[k];
     s.tpBack = id; s.tpKeys = keys; try { w.history.replaceState(s, "", w.location.href); } catch(e){}
   }
@@ -75,18 +106,28 @@
   var ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', pill = null;
   function button(cls, f){
     var b = d.createElement("button"); b.type = "button"; b.className = "tp-back-go" + (cls ? " " + cls : "");
-    b.innerHTML = ARROW + '<span data-i18n="back.to.' + id + '"></span>'; b.lastChild.textContent = t("back.to." + id); b.onclick = f; return b;
+    b.innerHTML = ARROW + "<span></span>"; b.lastChild.textContent = says(); b.onclick = f; return b;
   }
+  function make(cls){
+    pill = d.createElement("a"); pill.className = "tp-back" + (cls ? " " + cls : ""); pill.id = "tpBack"; pill.href = PLACES[id]; pill.innerHTML = ARROW + "<span></span>"; words();
+    pill.onclick = function(e){ if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (page && page.match && page.match()) leave(); else go(); }; return pill;
+  }
+  function words(){ if (pill){ pill.lastChild.textContent = name(); pill.setAttribute("aria-label", says()); } [].forEach.call(d.querySelectorAll(".tp-back-go > span"), function(e){ e.textContent = says(); }); }
+  if (id) new MutationObserver(words).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  /* A page that is no game: under its name, and it stays at hand under the bar at the top, because many of these steps lead to the middle of a long
+     page. In My house it stands in the room, in Origin over "← Home", which stays. The reviews' own parts have their own (review-page.js) */
+  function stand(){
+    if (!id || pill || d.getElementById("stageRoot")) return;
+    var home = d.querySelector("a.home-link"), room = d.getElementById("hsOver"), head = d.querySelector("body > header:not(.topbar)");
+    if (home){ var line = d.createElement("div"); line.className = "home-link-wrap"; make("home-link"); pill.firstChild.replaceWith("← "); line.appendChild(pill); home.parentNode.insertAdjacentElement("beforebegin", line); } else if (room) room.appendChild(make("in-house")); else if (head) head.insertAdjacentElement("afterend", make("on-page"));
+    if (file() === "review" && pill){ var part = function(){ pill.hidden = /^#(plan|verses|calendar|past|grit)$/.test(w.location.hash); }; part(); w.addEventListener("hashchange", part); w.addEventListener("popstate", part); }
+  }
+  stand(); if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", stand);      // at once where the page is already there: it may be about to scroll
   function paint(){
     if (!id) return;
     var root = d.getElementById("stageRoot"); if (!root) return;
     var st = root.getAttribute("data-stage"), room = !!(page && page.room && page.room()), busy = /^(round|recite|countdown|holding)$/.test(st);
-    if (!pill){
-      pill = d.createElement("a"); pill.className = "tp-back"; pill.id = "tpBack"; pill.href = PLACES[id]; pill.innerHTML = ARROW + '<span data-i18n="back.' + id + '"></span>';
-      pill.lastChild.textContent = t("back." + id); pill.setAttribute("data-i18n-aria", "back.to." + id); pill.setAttribute("aria-label", t("back.to." + id));
-      pill.onclick = function(e){ if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (page && page.match && page.match()) leave(); else go(); };
-      var hero = root.previousElementSibling; root.parentNode.insertBefore(pill, hero && hero.id === "sdHero" ? hero : root);
-    }
+    if (!pill){ make(); var hero = root.previousElementSibling; root.parentNode.insertBefore(pill, hero && hero.id === "sdHero" ? hero : root); }
     pill.hidden = room || busy; line();
     // alone with bots, the ways on stand in the bar at the bottom (ready.js), so this one does, too
     var bots = !room && !!(page && page.match && page.match());
@@ -114,9 +155,9 @@
     if (Date.now() > looked.till) return;
     var on = [].filter.call(root.querySelectorAll("[data-k]"), function(e){ return looked.keys.indexOf(e.getAttribute("data-k")) >= 0; }); if (!on.length) return;
     on.forEach(function(e){ var more = e.closest("details"); if (more) more.open = true; e.classList.add("tp-seen"); });
-    if (looked.first){ looked.first = false; requestAnimationFrame(function(){ if (on[0].isConnected) on[0].scrollIntoView({ block: "center" }); }); }
+    if (looked.first){ looked.first = false; requestAnimationFrame(function(){ if (!on[0].isConnected) return; var r = on[0].getBoundingClientRect(); if (r.top < 90 || r.bottom > w.innerHeight - 40) on[0].scrollIntoView({ block: "center" }); }); }
   }
 
-  w.TPBack = { PLACES: PLACES, id: function(){ return id; }, here: here, href: href, to: to, page: function(p){ page = p; paint(); }, paint: paint, ask: ask, go: go, leave: leave,
+  w.TPBack = { PLACES: PLACES, NAMES: NAMES, on: on, id: function(){ return id; }, here: here, href: href, to: to, page: function(p){ page = p; paint(); }, paint: paint, ask: ask, go: go, leave: leave,
     did: function(k){ if (id && k && k.length) keys = k.slice(0, 60); }, show: show };
 })();

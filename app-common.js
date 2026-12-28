@@ -231,6 +231,7 @@ window.TPGL = (function(){
 // step: somebody pressed for it, so the page they were on stays one step back. Without it (a way in, a room left) the page is replaced.
 function rrgGo(url, step){
   // Page navigation in one place (the test harness hooks window.__rrgTestGo).
+  if (step && window.TPBack) url = TPBack.on(url);      // v2.682.0: a pressed step keeps the way back to this page (way-back.js)
   if (typeof window.__rrgTestGo === "function"){ window.__rrgTestGo(url); return; }
   // v2.173.0: someone's seat is being given up from this page: that first.
   // The site as one app (one-app.js): only the page inside changes.
@@ -3551,14 +3552,6 @@ const RRG_STRINGS = {
   "common.close":    { en: "Close", ko: "닫기" },
   "common.cancel":   { en: "Cancel", ko: "취소" },
   "common.back":       { en: "← Back", ko: "← 뒤로" },
-  // v2.676.0: the way back to the page somebody came from (way-back.js): the page's name, and a button that says it
-  "back.home":     { en: "Home", ko: "홈" },                 "back.to.home":     { en: "Back to Home", ko: "홈으로 돌아가기" },
-  "back.now":      { en: "Your verses", ko: "내 구절" },       "back.to.now":      { en: "Back to Your verses", ko: "내 구절로 돌아가기" },
-  "back.plan":     { en: "Study plan", ko: "공부 계획" },       "back.to.plan":     { en: "Back to Study plan", ko: "공부 계획으로 돌아가기" },
-  "back.verses":   { en: "Verse list", ko: "구절 목록" },       "back.to.verses":   { en: "Back to Verse list", ko: "구절 목록으로 돌아가기" },
-  "back.calendar": { en: "Calendar", ko: "달력" },             "back.to.calendar": { en: "Back to Calendar", ko: "달력으로 돌아가기" },
-  "back.past":     { en: "Past reviews", ko: "지난 복습" },     "back.to.past":     { en: "Back to Past reviews", ko: "지난 복습으로 돌아가기" },
-  "back.grit":     { en: "True Grit!", ko: "진짜 끈기!" },      "back.to.grit":     { en: "Back to True Grit!", ko: "진짜 끈기!로 돌아가기" },
   "common.yourName": { en: "Your name", ko: "내 이름" },
   "common.noDesc":   { en: "No description yet", ko: "아직 소개가 없어요" },
   "common.copyThis": { en: "Copy this:", ko: "복사하세요:" },

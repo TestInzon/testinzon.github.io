@@ -76,7 +76,7 @@
   document.addEventListener("click", function(ev){
     var b = ev.target.closest && ev.target.closest("[data-vs-pick], [data-vs]"); if (!b || b.disabled) return; var k = b.getAttribute("data-vs-pick"), a = b.getAttribute("data-vs");
     if (k){ pick = pick === k ? "" : k; said = ""; paint(); return; }
-    if (a === "friends") rrgGo("friends.html");
+    if (a === "friends") rrgGo("friends.html", true);
     if (a === "mine" || a === "get"){ location.hash = a === "get" ? "thing-" + pick : ""; location.reload(); }      // the same page, now as your own
     if (a === "wave"){ busy = true; paint(); RRG.wave(uid).then(function(ok){ busy = false; said = ok ? t("told", { name: (info() || {}).name || "" }) : t("fail"); if (ok && H3) H3.react("got"); if (ok && window.TPSfx) TPSfx.play("reveal"); paint(); }); }
   });

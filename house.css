@@ -20,6 +20,8 @@ body.house-page #projBg{ display:none; }
 .hs-pill{ position:absolute; top:12px; display:inline-flex; align-items:center; gap:6px; min-height:40px; max-width:calc(100% - 140px); box-sizing:border-box; padding:0 15px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; pointer-events:none; }
 #hsName{ left:12px; max-width:calc(100% - 122px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hs-over.low #hsName{ display:none; }
+/* v2.682.0: the way back to the page somebody came from (way-back.js), over the garage's name */
+.tp-back.in-house{ position:absolute; top:12px; left:12px; margin:0; max-width:calc(100% - 112px); pointer-events:auto; white-space:nowrap; } @container (max-width:360px){ .tp-back.in-house{ padding:0 12px 0 10px; font-size:.94rem; } } .hs-over:has(> .in-house) #hsName{ top:64px; max-width:calc(100% - 24px); }
 .is-visit #hsName{ max-width:calc(100% - 24px); }
 @container (max-width:480px){ .hs-pill{ top:10px; font-size:.9rem; padding-left:12px; padding-right:12px; } }
 .hs-have{ right:12px; }

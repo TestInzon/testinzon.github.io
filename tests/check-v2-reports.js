@@ -15,7 +15,7 @@ check("desk.js stands right before bell.js on every page that has the bell", wit
 check("the form is on Settings, below the rest and above the account", read("settings.html").indexOf('id="reportPanel"') > read("settings.html").indexOf('id="notifyStatus"') && read("settings.html").indexOf('id="reportPanel"') < read("settings.html").indexOf('id="accountPanel"') && /TPReport\.mount\(/.test(read("settings.html")));
 check("search engines leave the admin area out", /name="robots" content="noindex"/.test(read("admin.html")));
 const doors = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && f !== "admin.html" && /["']admin\.html["'\\]/.test(read(f).replace(/SEES = \{[^}]*\}/, "")));
-check("doors to it: the panel behind the photo (shared pages and Origin) and the bell, nothing else", JSON.stringify(doors) === '["app-common.js","bell.js","origin.html"]', doors.join());
+check("doors to it: the panel behind the photo (shared pages and Origin) and the bell, nothing else (way-back.js only names it, for the way back from it)", JSON.stringify(doors) === '["app-common.js","bell.js","origin.html","way-back.js"]', doors.join());
 check("each door only for an admin", /TPDesk\.role\(\) \? '<a class="pp-action pp-admin"/.test(app) && /TPDesk\.role\(\)[^\n]*admin\.html/.test(read("origin.html")) && /s\.desk\.admin && /.test(bell));
 
 // ── The form's limits are the rules' ──
