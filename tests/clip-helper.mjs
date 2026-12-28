@@ -21,6 +21,8 @@ export async function run(part, o = {}) {
     for (const d of ["dance", "cheer"]) { G.do("me", d, now); go(d, d === "dance" ? 6 : 2.6); G.stop("me"); go("after " + d, 1); }
     shot = { yaw: 0 }; go("into the photo", 2); G.do("me", "pose", now + 1000, { k: 0, n: 2 }); go("in the photo", 2.4); shot = null; G.stop("me"); go("after the photo", 1.2);
 h.high(); go("the high five", 4.4); go("after the high five", 1.4);
+    G.to(1, 1); go("walking again", 1.5); go("standing a while", 15); if (!h.sat) throw new Error("it doesn't sit"); go("sitting", 2.4); const soles = L.scene(S, say, { feet: false }).find(a => a.id === part && a.root === h.p.w.root); if (soles) { let low = 9; const P = soles.s.P || soles.s.tree.P; for (let i = 1; i < P.length; i += 3) low = Math.min(low, P[i]); L.put(part, "seat", low > 0 ? "air under it" : "in the ground", Math.abs(low), h.p.w.root.position.toArray(), say); }
+    G.to(4, 2); go("getting up", 1.6); if (h.sat || h.p.act && h.p.act.what === "sit") throw new Error("it doesn't get up"); H.greets(() => [{ id: "m", x: 6, z: 3.4 }]); G.to(10, 2); go("past a merchant", 3.4); if (!h.met.has("m")) throw new Error("no wave for the merchant"); H.greets(null);
     H.end(); G.leave("me"); if (o.quick) break;
   }
   G.end(); return L;

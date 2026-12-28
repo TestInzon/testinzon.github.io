@@ -65,6 +65,10 @@ check("its name says whose helper it is and carries the robot, in both languages
   check("it earns nothing, answers nothing and writes nothing", ![page, three, read("helper-core.js"), read("helper-words.js")].some(f => /TPShells|TPQuest|firebase\b|\.database\(|RRG\.award|\bearn\(/.test(f.replace(/\/\*[\s\S]*?\*\//g, ""))));
   check("the wire carries only which of the ten it is", /h: ?null|h: a \|\| null/.test(sq) && /dolphin\|wombat|TEN|FACE/.test(net)); check("the puff and the lantern carry the robot", (three.match(/robot\(/g) || []).length >= 2);
   check("whoever hushes it is obeyed, and it is silent beside other people", /if \(!talk \|\| quiet/.test(three) && /!p\.helper && Math\.hypot/.test(three));
+  /* charm only (the owner, 28 Dec 2026: "we shouldn't have the bot help that much"): it sits down with somebody who stands still and waves at merchants, and points at nothing */
+  check("it sits down after a while and gets up with its player", /this\.idle < REST/.test(three) && /this\.sat = false/.test(three) && /const busy = m\.going/.test(three)); check("a merchant gets one wave a minute", /n - \(this\.met\.get\(e\.id\)/.test(three));
+  check("on the ground no long tail goes into it", ["maggie", "paddy", "roo", "wally", "kiki"].every(k => new RegExp("LAY = \\{[^}]*" + k + ": \\.\\d").test(read("together-moves.js"))));
+  check("it never leads to a merchant, a quest or anything hidden", !/quest|treasure|hidden|secret|shell|boxes/i.test(Object.values((() => { const m = { exports: {} }; new Function("module", "window", read("helper-words.js"))(m, m.exports); return m.exports.TPHelperWords || m.exports; })().LINES || {}).flat(2).filter(x => typeof x === "string").join(" ")));
   /* whoever walks stays on their own feet (walk3d.js: the hips moved a little further aside with every step) */
   check("a walker's hips keep their place", /B\.root\.position\.x = px - sway/.test(read("walk3d.js")) && !/B\.root\.position\.[xz] [-+]=/.test(read("walk3d.js")));
   console.log(`check-v2-helper: ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

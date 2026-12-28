@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 28 Dec 2026 [2.722.0] The helper sits down when you stand still
+
+- **Your helper sits down beside you when you stand still for a while**, with its lantern next to it, and gets up as soon as you walk on. It only does so where the ground is level, and with "Reduce motion" on it simply sits.
+- It waves at a merchant as it passes, each at most once a minute. The merchants come later; this is ready for them.
+- Both are only for charm. The helper finds nothing, points at nothing and hints at nothing (the owner, on 28 December: it shouldn't help that much, or people would keep bots around instead of real people).
+- Sitting on the ground, for people too: Maggie's, Paddy's, Roo's, Wally's and Kiki's tail lie on the ground behind them. Maggie's went a quarter of a metre into it.
 ## 🎣 [2.721.0] — 2026-12-29 AEDT — One can fish from the end of the jetty, and the map shows where the water is
 
 - **Found while walking it as a newcomer,** from the square to the first fish: at the end of the jetty the blue button said "Get in" for the boats on both sides, so nobody could fish there. Now a boat has the button where one stands right at it or looks at it; elsewhere it's "Fish here".

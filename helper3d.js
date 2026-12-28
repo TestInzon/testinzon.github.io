@@ -8,12 +8,13 @@
                          tall(x, z), words(id, text, ms), sound(name), place: "village", been(place) })
      H.call(owner, avatarId, { quiet })   owner: "me" or an id of G      H.send(owner)      H.with(owner)   its id, or ""      H.avatar(owner)
      H.step(dt)     before G.step          H.draw(dt)    right after it, while all still stand in flat metres      H.hush(on)      H.talk(on)     H.end()
+     H.greets(f)    f() → [{ id, x, z, tall }]: the merchants who stand here now; it waves at those it passes (o.merchants the same from the start)
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span } from './together-moves.js?v=2.721.0';
-import './helper-core.js?v=2.721.0';
-import './helper-words.js?v=2.721.0';
+import { span } from './together-moves.js?v=2.722.0';
+import './helper-core.js?v=2.722.0';
+import './helper-words.js?v=2.722.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -69,13 +70,13 @@ export function puff(o = {}) {
 function reach(w) { const p = w.palm('L'); if (w.info.kind !== 'wings') return { at: p.at }; const P = w.mesh.geometry.attributes.position, f = w.armRest.L.f, H = w.handAt.L, L = p.i.map(i => [(P.getX(i) * 2.2 - H.x) * f.x + (P.getY(i) * 2.2 - H.y) * f.y + (P.getZ(i) * 2.2 - H.z) * f.z, i]).sort((a, b) => a[0] - b[0]), e = L[Math.floor(L.length * .985)]; return e ? { tip: e[1] } : { at: p.at }; }
 
 export function helpers(o) {
-  const { G, S } = o, Core = window.TPHelperCore, W = window.TPHelperWords, M = o.map, all = new Map(), puffs = [], most = o.lite ? 3 : 6, shy = (o.doors || []).map(d => [d[0], d[1], 2]); let dead = false, quiet = 0, talk = true, R = null, t = 0; const said = new Set(); let nextSay = 0, sayAt = '';
+  const { G, S } = o, Core = window.TPHelperCore, W = window.TPHelperWords, M = o.map, all = new Map(), puffs = [], most = o.lite ? 3 : 6, shy = (o.doors || []).map(d => [d[0], d[1], 2]); let dead = false, quiet = 0, talk = true, R = null, greet = o.merchants || null, t = 0; const said = new Set(); let nextSay = 0, sayAt = '';
   const idOf = w => w === 'me' ? '~helper' : '~helper:' + w, owner = w => w === 'me' ? G.me : G.people.get(w), v = V(), v2 = V();
   const way = (a, b, c, d) => { const L = M.way(a, b, c, d); return L ? L.slice(1) : []; }, cam = m => Math.atan2(o.C.position.x - m.x, o.C.position.z - m.z), folk = (...not) => { const L = []; for (const p of G.people.values()) if (p && !not.includes(p)) L.push([p.x, p.z]); return L; };
   const burst = (x, z, y) => { const p = puff({ lite: o.lite, calm: o.calm }); p.at = [x, y ?? M.height(x, z), z]; puffs.push(p); S.add(p.g); o.put(p.g, x, p.at[1], z, 0); p.step(0); };
 
   class Helper {
-    constructor(who, a) { this.who = who; this.a = a; this.id = idOf(who); this.B = Core.brain({ free: M.free, y: M.height, passes: o.passes, near: o.near, route: way, shy, side: who === 'me' ? 1 : -1 }); this.lamp = lantern(o); this.sw = [0, 0, 0, 0]; this.p = null; this.state = 'come'; this.seen = ''; this.look = 0; this.lookAt = 0; this.seat = false; this.down = null; this.meeting = null; }
+    constructor(who, a) { this.who = who; this.a = a; this.id = idOf(who); this.B = Core.brain({ free: M.free, y: M.height, passes: o.passes, near: o.near, route: way, shy, side: who === 'me' ? 1 : -1 }); this.lamp = lantern(o); this.sw = [0, 0, 0, 0]; this.p = null; this.state = 'come'; this.seen = ''; this.look = 0; this.lookAt = 0; this.seat = false; this.down = null; this.meeting = null; this.met = new Map(); this.sat = false; this.idle = 0; }
     async come(q) {
       const m = owner(this.who); if (!m) return false; const s = this.B.spot(m, { cam: cam(m), folk: folk(m) }); this.B.put(s[0], s[1], Math.atan2(m.x - s[0], m.z - s[1]));
       const p = await G.add(this.id, { avatarId: this.a, at: [this.B.x, this.B.z, this.B.q], helper: true }).catch(() => null); if (!p || dead || this.state === 'gone') { if (p) G.leave(this.id); return false; }
@@ -129,9 +130,20 @@ export function helpers(o) {
       if (m.riding) { this.along(dt, m, oid); return; } if (this.seat) { this.seat = false; if (R) R.along(oid, null); this.B.put(p.x, p.z, p.q); this.wait = 0; }
       const q = { cam: cam(m), folk: folk(m, p), still: !!(p.act && p.act.still) || o.clock() < (this.held || 0) }; if (this.down && !p.act && !/^(dance|cheer|pose|sit|clap)$/.test(this.seen)) this.pick(); if (G.look && o.shot && o.shot()) { const y = o.shot().yaw, k = 1.6 + this.B.wide; q.go = [m.x + Math.cos(y) * k, m.z - Math.sin(y) * k]; q.still = false; if (!M.free(...q.go)) q.go = [m.x - Math.cos(y) * k, m.z + Math.sin(y) * k]; if (this.B.step(dt, m, q) === 'there') this.B.q += turn(this.B.q, y) * (1 - Math.exp(-dt * 8)); return; }
       const e = this.meeting; if (e) { e.t += dt; if (Math.hypot(m.x - e.m[0], m.z - e.m[1]) > .5 || e.t > 5) this.meeting = null; else { const r = this.B.step(dt, m, { go: e.at, room: e.d - .06, folk: q.folk }); e.near = e.near || r === 'there'; if (e.near && !p.going && !this.B.going && (e.still = (e.still || 0) + dt) > .12) { this.meeting = null; this.stay(3400); e.then(this); } return; } }
-      const s = this.B.step(dt, m, q); if (s === 'lost') this.hop();
+      if (this.rests(dt, m, p)) return; const s = this.B.step(dt, m, q); if (s === 'lost') this.hop(); this.greets(dt, p);
       /* now and then it looks where its player looks */
       this.look -= dt; this.lookAt -= dt; if (this.look < -7 && !this.B.going) { this.look = 1.6; this.lookAt = 0; } else if (this.look < -3.4 && this.look > -3.5 && !this.B.going) { this.lookAt = 2.4; const y = this.who === 'me' ? G.look.yaw + Math.PI : m.q; this.spot = V(p.x + Math.sin(y) * 14, p.y + 2.2, p.z + Math.cos(y) * 14); }
+    }
+    /* its player has stood still for a while: it sits down on the ground, its lantern beside it, and gets up as soon as they walk on or do something. Only where the ground is level.
+       For charm alone (the owner, 28 Dec 2026: a helper never finds or hints at anything, or people would keep bots around "rather than real people") */
+    rests(dt, m, p) {
+      const busy = m.going || m.act && this.seen !== 'sit' || this.meeting || this.B.going || Math.hypot(m.x - p.x, m.z - p.z) > 4.5; this.idle = busy ? 0 : (this.idle || 0) + dt;
+      if (this.sat) { if (!busy && p.act && p.act.what === 'sit') return true; this.sat = false; if (p.act && p.act.what === 'sit') p.stop(); this.pick(); this.stay(o.calm ? 0 : 260); return false; }
+      if (this.idle < REST || p.act || p.going || !level(p.x, p.z)) return false; this.set(); p.do('sit', o.clock()); if (!p.act) { this.pick(); this.idle = 0; return false; } p.act.what = 'sit'; this.sat = true; return true;
+    }
+    /* a merchant it passes gets a wave, each at most once a minute */
+    greets(dt, p) {
+      if (!greet || p.act || !this.B.going) return; const n = o.clock(); for (const e of greet() || []) { const d = Math.hypot(e.x - p.x, e.z - p.z); if (d > 4.2 || d < .8 || n - (this.met.get(e.id) || -1e9) < 60000 || Math.abs(turn(p.q, Math.atan2(e.x - p.x, e.z - p.z))) > 1.9) continue; this.met.set(e.id, n); this.act('wave', 1700); p.act.look = () => V(e.x, M.height(e.x, e.z) + (e.tall || 1.1), e.z); return; }
     }
     /* its player rides: it walks up and takes the second place, or, when they are off already, sits in it a moment later */
     along(dt, m, oid) {
@@ -140,7 +152,7 @@ export function helpers(o) {
     }
     sit(oid) { if (this.down) this.pick(); this.p.stop(); if (R.along(oid, this.id) === false) return; this.seat = true; this.wait = 0; }
   }
-  const qs = new THREE.Quaternion(), eu = new THREE.Euler();
+  const qs = new THREE.Quaternion(), eu = new THREE.Euler(), REST = 11 /* seconds */, level = (x, z) => { if (M.kind && M.kind(x, z) === 'water') return false; const h = M.height(x, z); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, u = x + Math.sin(a) * .62, w = z + Math.cos(a) * .62; if (!M.free(u, w) || Math.abs(M.height(u, w) - h) > .075) return false; } return true; };
 
   /* ── what it says ── seldom, and only of what is really in the picture and beautiful: the thing before the camera, nothing in between, the right hour, a place
      the two have not been to. Never twice in a visit. Never while somebody is near who may be talking, while its player is busy, or in a hush */
@@ -168,7 +180,7 @@ export function helpers(o) {
     with(who) { const h = all.get(who); return h && h.p ? h.id : ''; }, avatar(who) { const h = all.get(who); return h ? h.a : ''; }, ownerOf(id) { for (const h of all.values()) if (h.id === id) return h.who; return ''; },
     step(dt) { if (dead) return; t += dt; for (const h of [...all.values()]) h.step(dt); remark(all.get('me')); }, hush(on) { quiet = Math.max(0, quiet + (on ? 1 : -1)); }, talk(on) { talk = !!on; },
     draw(dt) { if (dead) return; for (const h of all.values()) if (h.p && h.state === 'here') h.swing(dt); for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.step(dt); if (p.done) { p.end(); puffs.splice(i, 1); } } },
-    rides(r) { R = r; }, busy: () => puffs.length > 0, say(words, ms) { const h = all.get('me'); if (h && h.p) o.words(h.id, words, ms || 3000); },
+    rides(r) { R = r; }, /* f() → [{ id, x, z, tall }]: the merchants who stand here now */ greets(f) { greet = f; }, busy: () => puffs.length > 0, say(words, ms) { const h = all.get('me'); if (h && h.p) o.words(h.id, words, ms || 3000); },
     end() { dead = true; for (const h of [...all.values()]) { h.state = 'gone'; h.lamp.end(); G.leave(h.id); } all.clear(); for (const p of puffs) p.end(); puffs.length = 0; }
   };
   return H;

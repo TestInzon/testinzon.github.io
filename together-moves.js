@@ -9,6 +9,8 @@ const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, 
 export const arm = p => { if (p.arm) return p.arm; const b = p.w.bones, a = b.armL, r = new THREE.Vector3(); let n = a; while (n && n !== p.w.root) { r.add(n.userData.rest || n.position); n = n.parent; } const s = p.w.root.scale.x; return p.arm = { x: Math.abs(r.x) * s, y: r.y * s, long: (b.foreL.userData.rest.length() + b.handL.userData.rest.length() + p.w.palm('L').at) * s }; };
 export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.id === 'koki' ? .72 : .98) + .05; };      // Sunny's wing hangs a little: it reaches less far than it is long
 const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .9, finn: .85 }, 
+  /* sitting on the ground, a long tail is laid behind on it (radians up from where it hangs on a bench), or it would go into it */
+  LAY = { maggie: .56, paddy: .36, roo: .16, wally: .12, kiki: .07 },
   /* sitting: how high the seat of each stands, and the lowest of their feet, both measured on the models with nothing under them */
   SEATS = { koda: [.09, -.07], finn: [.03, .02], wommy: [-.05, -.15], lumi: [.03, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.01, -.10], kiki: [.01, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
 export const MOVES = {
@@ -44,5 +46,6 @@ export const MOVES = {
       wear() { if (u() >= 1 && !down) { down = true; w.pose('stand', { speed: 14 }); if (o.land) o.land(p); } } };
   },
   /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated */
-  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500; w.pose('sit', { speed: 9 }); w.express('happy'); return { end: at + 36e5, still: true, free: true, get dy() { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / 260, 0, 1); return y * u * u * (3 - 2 * u); } }; }
+  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = h > 12 ? 0 : LAY[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / 260, 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
+    return { end: at + 36e5, still: true, free: true, get dy() { return y * down(); }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
 };
