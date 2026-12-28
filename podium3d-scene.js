@@ -13,7 +13,8 @@
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { go, round, slow, fireworks, rising } from './podium3d-show.js';
+import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.695.0';
+import { lens } from './lens.js?v=2.695.0';
 
 export const RISE = 0.5, BENCH = 0.85, ROW = 1.86;      // ROW: from one row of the picture to the next, so that a tail has room
 const GAP = 1.78, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
@@ -131,7 +132,7 @@ export async function make(o) {
   const calm = !!o.calm, lite = !!o.lite;
   const gl = window.TPGL.renderer('podium' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), canvas = gl.domElement;
   let px = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 220);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 220), glass = lite || calm ? null : lens(gl);
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
   let W = 1, H = 1, asp = 1.6, dead = false;
 
@@ -273,6 +274,14 @@ export async function make(o) {
     a.wet = wet; a.e1 = k1 >= 1; a.run = k1 > 0 && k1 < 1;
   }
 
+  /* the lens (lens.js): everybody on the steps is sharp, and what stands behind them grows softer the farther away it is. The wide views of the
+     place stay clear. Somebody who comes in farther away is in focus within half a second, a new shot at once */
+  const sight = { from: 0.3, to: 9, open: 0.2 }; let seenIn = null;
+  function look(dt) {
+    if (!lastShot || lastShot.party || lastShot.at < 0) { seenIn = lastShot; return null; }
+    let d = 0; for (const a of actors) if (a.out.visible) d = Math.max(d, a.out.position.distanceTo(cam.position)); d += 1.2;
+    sight.to = seenIn === lastShot ? lerp(sight.to, d, 1 - Math.exp(-dt * 7)) : d; seenIn = lastShot; return sight;
+  }
   let lastE = null;
   function draw(e) {
     if (dead) return;
@@ -288,19 +297,20 @@ export async function make(o) {
     if (dropN) { const f = actors.filter(a => a.kind === 'dolphin' && a.sp.place === 1)[0], v = f && f.u !== undefined && e > first + LAND && e < oneAt ? f.u % 4 : 9, u = v - 1.05; drops.visible = u > 0 && u < 0.8; if (drops.visible) { for (let i = 0; i < dropN; i++) { const q = i / dropN * TAU; dm.position.set(f.sp.x + Math.cos(q) * u * (1.6 + rnd(i) * 1.6), f.sp.y + 0.15 + u * (3.4 + rnd(i + 4) * 2) - u * u * 7.5, f.sp.z + Math.sin(q) * u * 1.8); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1.3 - u); dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); } dm.scale.setScalar(1); drops.instanceMatrix.needsUpdate = true; } }
     const inParty = !!(lastShot && lastShot.party); up.visible = !calm && inParty; if (works) works.tick(inParty ? (e - first - 3900) / 1000 + 1.5 : 0, H * gl.getPixelRatio()); if (rise) rise.tick(inParty ? (e - first - 3900) / 1000 + 2.4 : 0);
     place.update(T, { e, joy, won, calm, cam });
-    if (!window.TPGL.awake || window.TPGL.awake(gl)) gl.render(scene, cam);   // a chip that hangs is given nothing more
+    if (!window.TPGL.awake || window.TPGL.awake(gl)) { if (glass) glass.draw(scene, cam, look(dt)); else gl.render(scene, cam); }   // a chip that hangs is given nothing more
   }
-  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); direct(); }
+  function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); if (glass) glass.resize(); direct(); }
   /* where a person's name goes on the screen: just over their head */
   function heads() { return actors.map(a => { if (!a.out.visible || a.run || lastShot && lastShot.party) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
-  function lighter() { if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
+  function lighter() { if (glass) { glass.off = true; glass.resize(); } if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
   function dispose() {
     dead = true; if (place.end) try { place.end(); } catch (e) {}   // the land is shared with the race: it goes back before the rest is thrown away
+    if (glass) glass.dispose();
     for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} }
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
     window.TPGL.free(gl);
   }
   /* one picture of each kind of shot before anybody looks, so that no cut waits for what it shows for the first time; only while there is time */
   async function ahead(w, h, time) { if (!w || !h) return; resize(w, h); for (const e of [first + 4600, first + 900, photoAt, 200]) { if (dead || time && !time()) break; draw(e); if (!await window.TPGL.quiet(1200)) break; } lastE = null; for (const a of actors) a.fresh = true; }
-  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => asked(gl.info.programs), info: () => gl.info.render };
+  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => { gl.compile(scene, cam); if (glass) glass.ready(); }, compiled: () => asked(gl.info.programs), info: () => gl.info.render };
 }

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.695.0] — 2026-12-29 AEDT — The winner podiums have depth behind the winners too
+
+- **From the same wish:** the blur that grows with distance, in every 3D scene. The podiums of Fast & Victorious, Stamp the Word and "What's that verse again?" had none: the crowd stood as sharp as the winners.
+- **Now** everybody on the steps and in the group picture is sharp, the first row of the crowd is a little soft, and the big wheel, the tents and the balloons behind it are softest.
+- The view from far and "the whole place celebrates" stay clear all over.
+- Somebody who comes in farther back is sharp within half a second.
+- The podium's simple version, for small and slow devices, does without, and a device that can't keep up gives the blur up first.
+- **Check:** `tests/check-v2-podium-lens.js`.
+- **Status:** On Test. No change to the Firebase rules. Not tried on a real phone.
+
 ## 🎨 [2.694.0] — 2026-12-29 AEDT — In the 3D films things grow softer the farther away they are
 
 - **Asked by the owner:** "ensure the distance blurs more when things are far away and less when things are closer", "it should be a gradiented blur", not "one setting of blur".
