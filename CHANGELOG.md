@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🪂 [2.763.0] — 2026-12-29 AEDT — The glider never hangs on a wall, and lands almost anywhere
+
+- **Asked by:** the owner, 28 Dec 2026, after the first real flight: "I got stuck flying to this windmill. Also in the village square there was nowhere I was allowed to land my hang glider", "Allow landing in most places"
+- Whatever the glider meets, it slides along it and flies on: walls, towers, trees, houses, and the mill's turning sails, which it flew into before. The picture stays outside of them as well
+- **Land** comes down wherever one can stand. A few steps of room are enough, twelve metres were needed before. Over water, roofs, trees or people it glides to the nearest good spot by itself and settles there
+- Holding forward no longer cancels Land. To fly on, let go and push again
+- **For the code:** `face`, `spot`, `strip` and `solid` in ride-core.js, `turning` and `treetops` in square-ride.js; four more lines in tests/check-v2-ride.js
+- **Tried:** 658 flights at everything high in the village and 3,482 landings all over it, on our own copy: nobody hung, nobody ended inside something, everybody came down, half of them within five seconds
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🌬️ [2.762.0] — 2026-12-29 AEDT — The windmill has real sails, and "My house" stands in line
 
 - **The windmill:** its sails were flat sheets that shone at night. Now they are cloth on a wooden frame, filled by the wind between the bars and tied with ropes, and dark at night like the houses. The white birds don't shine at night either.
