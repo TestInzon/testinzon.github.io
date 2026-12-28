@@ -1,0 +1,70 @@
+/* own-lists.css · players' own word lists (own-lists-ui.js): the panel on My profile, the window over Impostor's lobby.
+   The window's frame is host-menu.css's; sizes from selector.css; in and out: motion.css. The :not(#ol#ol#ol) only outranks the games' own button rules. */
+:is(#ownSheet, .ol-panel){ --ol-red:#B3261E; font-family:'Lexend','Noto Sans KR',sans-serif; line-height:1.45; color:var(--ink); }
+[data-theme="dark"] :is(#ownSheet, .ol-panel){ --ol-red:#FF9B92; }
+#ownSheet p, .ol-panel p{ margin:0; } #ownSheet .hm-say, .ol-panel .hm-say{ margin-top:12px; }
+.ol-panel :is(.hm-ask, .hm-say){ word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty; line-height:1.45; } .ol-panel .hm-say{ color:var(--ink-mid); font-size:.95rem; }
+#ownSheet .hm-card{ max-width:560px; } #ownSheet .hm-head:has(.ol-back:not([hidden])){ padding-left:14px; } #ownSheet .ol-back[hidden]{ display:none !important; }
+#ownSheet .hm-body{ padding-bottom:16px; } #ownSheet:is([data-view="edit"], [data-view="word"]) .hm-body{ flex:1 1 auto; }
+#ownSheet .hm-foot{ padding-top:14px; border-top:1px solid var(--border); } #ownSheet[data-view="bots"] .hm-foot{ border-top:0; }
+:is(#ownSheet, .ol-panel) :not(.hm-x) > .tp-ic{ margin:0; }
+
+:is(#ownSheet button, .ol-panel [data-ol]):not(#ol#ol#ol):not(.hm-x){ display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; width:auto; min-width:0; min-height:var(--btn); margin:0; padding:8px 16px;
+  border:1px solid var(--border-strong); border-radius:12px; background:var(--panel); box-shadow:none; color:var(--ink); font:600 .98rem/1.25 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; text-align:center; cursor:pointer; transition:background .15s, border-color .15s; }
+:is(#ownSheet button, .ol-panel [data-ol]).primary:not(#ol#ol#ol#ol){ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+:is(#ownSheet button, .ol-panel [data-ol]).ol-wide:not(#ol#ol#ol#ol){ width:100%; }
+:is(#ownSheet button, .ol-panel [data-ol]).ol-small:not(#ol#ol#ol#ol){ min-height:var(--btn-small); padding:6px 14px; font-size:.9rem; }
+:is(#ownSheet button, .ol-panel [data-ol]).ol-red:not(#ol#ol#ol#ol){ color:var(--ol-red); }
+:is(#ownSheet button, .ol-panel [data-ol]).is-now:not(#ol#ol#ol#ol){ border-color:var(--accent); color:var(--accent); }
+@media (hover:hover){ :is(#ownSheet button, .ol-panel [data-ol]):not(#ol#ol#ol):not(.primary):not(.hm-x):hover{ background:var(--inset); } :is(#ownSheet button, .ol-panel [data-ol]).primary:not(#ol#ol#ol#ol):hover{ filter:brightness(1.08); } }
+:is(#ownSheet, .ol-panel) :is(button, input, textarea, select):focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+/* ── the lists ── */
+.ol-panel .ol-foot{ margin-top:16px; } .ol-list, .ol-ideas, .ol-words{ list-style:none; margin:0; padding:0; }
+.ol-row{ display:flex; align-items:center; gap:10px; padding:4px 0; border-top:1px solid var(--border); } .ol-row:first-child{ border-top:0; }
+:is(#ownSheet button, .ol-panel [data-ol]).ol-go:not(#ol#ol#ol#ol){ flex:1; min-width:0; justify-content:flex-start; gap:12px; margin-left:-10px; padding:8px 10px; border:0; background:none; text-align:left; }
+.ol-go > .tp-ic{ flex:none; width:18px; height:18px; color:var(--ink-mid); }
+.ol-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .ol-t b{ font-size:1.05rem; font-weight:700; overflow-wrap:anywhere; }
+.ol-t small{ color:var(--ink-mid); font-size:.88rem; font-weight:500; line-height:1.35; word-break:keep-all; } .ol-t .ol-some{ font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ol-row > .ol-small{ flex:none; }
+.ol-ideas{ display:grid; gap:10px; margin-top:12px; }
+:is(#ownSheet, .ol-panel) .ol-ideas button:not(#ol#ol#ol#ol){ position:relative; display:block; width:100%; padding:14px 52px 14px 16px; border-radius:16px; text-align:left; }
+.ol-ideas b{ display:block; font-size:1.02rem; } .ol-ideas .tp-ic{ position:absolute; right:18px; top:50%; width:20px; height:20px; transform:translateY(-50%); color:var(--accent); }
+.ol-few{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .ol-few i{ padding:3px 10px; border-radius:999px; background:var(--inset); color:var(--ink); font:500 .86rem/1.4 'Lexend','Noto Sans KR',sans-serif; }
+
+/* ── one list ── */
+#ownSheet .ol-l{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin:20px 0 8px; font-weight:700; font-size:1rem; color:var(--ink); } #ownSheet :is(.hm-body, form) > .ol-l:first-child{ margin-top:4px; }
+.ol-count{ color:var(--ink-mid); font-weight:500; font-size:.92rem; }
+#ownSheet :is(input, textarea, select){ display:block; width:100%; min-width:0; height:var(--btn); box-sizing:border-box; margin:0; padding:0 14px; border:1px solid var(--border-strong); border-radius:12px; background-color:var(--paper); color:var(--ink); font:500 1rem/1.3 'Lexend','Noto Sans KR',sans-serif; }
+#ownSheet textarea{ min-height:var(--btn); padding:11px 14px; resize:none; overflow:hidden; } #ownSheet select{ padding-right:38px; text-overflow:ellipsis; }
+.ol-line{ display:flex; align-items:flex-start; gap:10px; margin:0; } .ol-line textarea{ flex:1; } #ownSheet .ol-line button:not(#ol#ol#ol#ol){ flex:none; }
+#ownSheet .ol-hint{ min-height:1.4em; margin-top:8px; color:var(--ink-mid); font-size:.9rem; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+#ownSheet .ol-bad{ color:var(--ol-red); font-size:.92rem; } #ownSheet .ol-bad:not(:empty){ margin-top:8px; }
+.ol-words{ display:flex; flex-wrap:wrap; gap:8px; } .ol-words:not(:empty){ margin-top:12px; }
+.ol-words li{ display:flex; align-items:center; max-width:100%; box-sizing:border-box; min-height:40px; border-radius:20px; background:var(--inset); font-weight:500; font-size:.98rem; }
+.ol-words li > span{ padding:6px 2px 6px 15px; overflow-wrap:anywhere; } .ol-words.is-seen li > span{ padding:6px 15px; }
+#ownSheet button.ol-w:not(#ol#ol#ol#ol){ min-height:40px; padding:6px 4px 6px 15px; border:0; border-radius:20px 0 0 20px; background:none; font-weight:500; text-align:left; overflow-wrap:anywhere; text-decoration:underline; text-decoration-color:var(--ink-light); text-underline-offset:4px; text-decoration-thickness:1px; }
+#ownSheet button.ol-out:not(#ol#ol#ol#ol){ flex:none; width:38px; min-height:40px; padding:0; border:0; border-radius:20px; background:none; color:var(--ink-mid); } .ol-out .tp-ic{ width:13px; height:13px; }
+@media (prefers-reduced-motion: no-preference){ .ol-words li.is-new{ animation:olIn .24s cubic-bezier(.2,1.25,.35,1); } @keyframes olIn{ from{ opacity:0; transform:scale(.8); } } }
+.ol-picks{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+#ownSheet .ol-picks button:not(#ol#ol#ol#ol){ min-height:40px; padding:6px 15px; border-radius:20px; font-weight:500; text-align:left; }
+#ownSheet .ol-picks button[aria-pressed="true"]:not(#ol#ol#ol#ol){ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.ol-more{ display:flex; flex-wrap:wrap; gap:10px; } .ol-more:not(:empty){ margin-top:24px; padding-top:16px; border-top:1px solid var(--border); }
+.ol-note{ display:flex; align-items:center; justify-content:space-between; gap:12px; box-sizing:border-box; min-height:52px; padding:8px 8px 8px 14px; border-radius:12px; background:var(--accent-tint, var(--inset)); font-size:.95rem; line-height:1.4; } .ol-note.bad{ background:var(--danger-tint-2, var(--inset)); }
+#ownSheet .hm-foot :is(.ol-note, #olNote:not(:empty)){ margin-bottom:10px; } #ownSheet #olNote .ol-note{ margin:0; } .ol-panel .ol-made:not(:empty){ margin-top:12px; }
+.ol-note span{ min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+:is(#ownSheet button, .ol-panel [data-ol]).ol-undo:not(#ol#ol#ol#ol){ flex:none; min-height:var(--btn-small); padding:6px 12px; font-size:.9rem; }
+@media (max-width:460px){ #ownSheet.peek-overlay{ padding:12px 8px; } #ownSheet .hm-card{ max-height:calc(100dvh - 24px); } }
+@media (max-width:460px){ #ownSheet[data-view="edit"] .hm-card{ height:calc(100dvh - 24px); } }
+@media (max-height:480px){ #ownSheet .hm-card{ height:auto !important; } }
+
+/* A typed word can be one long piece: it breaks rather than make the page wider than the phone. */
+body.imp-page #stageRoot .imp-chip{ max-width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere; } body.imp-page #stageRoot :is(.imp-card-text, #impResultBody, .imp-board) { overflow-wrap:anywhere; }
+
+/* ── in the lobby ── */
+.imp-own{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; } .imp-own > *{ grid-column:auto !important; } .imp-own > :only-child{ grid-column:1 / -1 !important; }
+body.imp-page #lobbyPanel button.imp-own-btn:not(#ol#ol#ol){ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-width:0; min-height:54px; margin:0; padding:8px 12px; border:2px dashed var(--border-strong); border-radius:14px; background:none; box-shadow:none; color:var(--ink); font:600 1rem/1.25 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; word-break:keep-all; cursor:pointer; }
+.imp-own-btn .tp-ic{ flex:none; margin:0; } @media (hover:hover){ body.imp-page #lobbyPanel button.imp-own-btn:not(#ol#ol#ol):hover{ border-color:var(--accent); } }
+#impOwnSay{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0; color:var(--ink-mid); font-size:.95rem; line-height:1.4; } #impOwnSay[hidden]{ display:none; } #impOwnSay span{ flex:1 1 130px; min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+body.imp-page #lobbyPanel #impOwnSay button:not(#ol#ol#ol){ flex:none; width:auto; min-width:0; min-height:var(--btn-small); margin:0; padding:6px 14px; border:1px solid var(--border-strong); border-radius:12px; background:var(--panel); box-shadow:none; color:var(--ink); font:600 .9rem/1.25 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; cursor:pointer; }
+@media (max-width:699px){ body.imp-page #lobbyPanel button.imp-own-btn:not(#ol#ol#ol){ min-height:48px; padding:6px 8px; font-size:.9rem; } }

@@ -54,6 +54,7 @@ function numbers(){
   const all = [N["room.max"], st("MP_MAX_PLAYERS"), imp("IMP_MAX_PLAYERS")];
   if (new Set(all).size !== 1) throw new Error("The games hold different numbers of players now (" + all + "): the handbook says one for all");
   N["room.bots"] = N["room.max"] - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
+  N["imp.ownMin"] = value("own-lists.js", "MIN"); N["imp.ownMax"] = value("own-lists.js", "MAX"); N["imp.ownPeople"] = value("own-lists.js", "COUNTS");
   N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length;
   Object.keys(N).forEach(k => { if (typeof N[k] !== "number" || !isFinite(N[k])) throw new Error(k + " is no number: " + N[k]); });
   return N;
@@ -78,7 +79,7 @@ function body(name, fn){
 const RULES = {
   stamp: { "stamp.html": ["stWordPoints", "stStreakExtra", "stPauseMs", "stNextStart", "stClaimFirst", "stCompleteVerse", "stSkipVerse"] },
   fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
-  imp: { "impostor.html": ["impWinners", "impClueError"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
+  imp: { "impostor.html": ["impWinners", "impClueError", "impForPeople", "impBotsLost"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },
   where: { "where-places.js": ["whApply", "whRound", "whSame"], "where.js": ["tap", "help", "got"], "where-together.js": ["step", "record", "over"] },

@@ -58,7 +58,7 @@ old.forEach(w => { const e = G.impEntryFor(G.BANK, "tabernacle", w), prior = [];
   check("a room of the churches still reads, and its bots have clues", G.impCategoryById(G.BANK, "churches").id === "places" && G.impGridEntries(was).length === 3 && !!G.impEntryFor(G.BANK, "churches", "Smyrna"));
   check("every topic that moved is in one there is, and no topic is both", Object.keys(G.BANK.moved).every(k => !cats.some(c => c.id === k) && cats.some(c => c.id === G.BANK.moved[k])));
   check("a record of the churches counts for the places", G.impTopicOf(G.BANK, "churches") === "places" && G.impTopicOf(G.BANK, "all") === "" && G.impTopicOf(G.BANK, "toString") === "");
-  check("the lobby shows the topic picked by its id of today", /function impCatNow\(\)\{ return impTopicNow\(/.test(html)); }
+  check("the lobby shows the topic picked by its id of today", /function impCatNow\(\)\{ const c = impTopicNow\(/.test(html)); }
 
 // 3. Fair with phrases.
 const err = (w, clue) => !!G.impClueError(clue, G.impClueForms(G.impBankEntry(G.BANK, w)), []);

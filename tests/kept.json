@@ -997,6 +997,7 @@
   "press #impChatInput",
   "press #impChatSendBtn",
   "press #impCineToggle",
+  "press #impOwnBtn",
   "press #impSeeToggle",
   "press #lobbyScopeWrap input",
   "press #mpAddBotBtn",
@@ -1041,6 +1042,7 @@
   "press #impBotsImpToggle",
   "press #impChatPill",
   "press #impCineToggle",
+  "press #impOwnBtn",
   "press #impSeeToggle",
   "press #lobbyScopeWrap input",
   "press #mpAddBotBtn",
@@ -1153,6 +1155,7 @@
  "impostor, the lobby, as host, computer": [
   "press #impChatInput",
   "press #impChatSendBtn",
+  "press #impOwnBtn",
   "press #lobbyScopeWrap input",
   "press #mpAddBotBtn",
   "press #mpLeaveBtn",
@@ -1189,6 +1192,7 @@
  ],
  "impostor, the lobby, as host, phone": [
   "press #impChatPill",
+  "press #impOwnBtn",
   "press #lobbyScopeWrap input",
   "press #mpAddBotBtn",
   "press #mpLeaveBtn",

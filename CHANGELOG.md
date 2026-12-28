@@ -14,6 +14,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.628.0] — 2026-12-28 AEDT — Make your own word lists for Impostor
+
+- **The owner:** "Allow user to make a custom list. Accessible in their profile or garage?" His thumbs-up: any word, rude ones refused in both languages.
+- **Where:** My profile has a new part, "Your Impostor lists". In Impostor's lobby "Your lists" stands under the topics and opens the same ones,
+  for the host and for co-hosts.
+- **Making one:** start from an idea (Youth camp, Animals and food, People and places) or from nothing: tap our words, type, or paste several at
+  once. 8 to 24 words a list, twelve lists. Each change is kept by itself, and what is taken out comes back with Undo. A typed word can have its
+  Korean or English beside it, then everybody reads it in their own language.
+- **Playing one:** the whole lobby sees whose list it is and can read all its words before the round, and every word stands on everybody's board.
+  So whoever made the list knows nothing the others don't, also as the impostor. The room only says which list, never which word.
+- **Bots** know clues for our words only. With a typed word in the list the lobby asks first, then plays without them; a list of our words keeps them.
+- **Kept** with the account, on every device, also when two change it at once, the line is lost or the page is closed at once. A guest's lists stay on
+  the device and come along at sign-up.
+- **What may stand in a list:** letters and numbers of any language, as text only. Rude words are refused, peacocks and spices are not. Every page of
+  a room checks the words again for itself, so nobody can write anything else into a room.
+- **Shells and badges:** a round on a player's own list counts from three real people.
+- **Long words** break on a small phone; one unbroken 26-letter word used to push Impostor's page over the side.
+- **For whoever changes Impostor:** the list is the choice "own", in IMPOSTOR_BANK.own, never in the topics: Random, All and anything that counts
+  topics leave it out. Typed words have no clues, no level and no tags.
+- **Check:** tests/check-v2-own-lists.js, tests/own-lists.mjs. No Firebase change: lists stand in the account's own data (users/…/lists) and in the
+  room's own (imp/own). Revert point: the version before.
+- ⚠️ Pretend people only; real phones, their keyboards and the paste button unchecked.
+
 ## 🎨 [2.627.0] — 2026-12-28 AEDT — Home is calmer: the garage's buttons are two icons at the right, Undo after hiding it, and its switch lives in My house
 
 - Over the garage on Home, My house stands at the left; Look around and Hide garage are icons at the right end of the row, in line with the card's edge. A mouse resting on one, or a finger held on it, reads its name
