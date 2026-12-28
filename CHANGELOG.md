@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.641.0] — 2026-12-28 AEDT — "What's that verse again?" in the games' comic letters
+
+- Its headings stood in plain letters on the site: the page never asked for the comic ones. Our own computer adds every font by
+  itself, so it was only seen while playing on Test. tests/check-v2-where.js looks at every page with the comic look now.
 ## ✨ [2.640.0] — 2026-12-28 AEDT — "What's that verse again?" 그 구절이 뭐였더라?: a lobby like the games, a library, right or wrong at once
 
 - **A new name**, the owner's: "Where is it written?" is now **What's that verse again?** 그 구절이 뭐였더라?, with a line under it on

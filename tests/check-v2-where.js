@@ -149,6 +149,8 @@ const tick = ms => new Promise(r => setTimeout(r, ms || 0));
   has("home.html", /<a class="game-tile" href="where\.html">/); has("origin.html", /class="sb-item" href="where\.html"/); check("the menu", /item\("where\.html"/.test(app)); check("the card's cover, both languages", ["", "-en"].every(x => fs.existsSync(path.join(root, "assets/covers/cover-where-accessories" + x + ".webp"))));
   has("one-app.js", /"where"/); has("visits.js", /where: "/); has("ahead.js", /page: "where\.html"/); has("status.js", /"where": "where"/); has("handbook.js", /"where\.html": "where"/); has("review-page.js", /href="where\.html"/); has("leave-seat.js", /"tpWhereRound"/); has("report.js", /"where"/);
   check("the records come before the page that uses them", html.indexOf("review.js?") < html.indexOf("where-places.js?") && html.indexOf("where-places.js?") < html.indexOf("where.js?") && read("review.html").includes("where-places.js?"));
+  // On Test the headings stood in plain letters: our own computer adds every font by itself, so nobody missed the link (28 Dec 2026).
+  for (const f of fs.readdirSync(root).filter(f => f.endsWith(".html"))) if (/<body class="[^"]*\bgs\b/.test(read(f)) || /href="comic\.css/.test(read(f))) check(f + ": asks for the comic letters, English and Korean", /fonts\.googleapis\.com\/css2\?family=Bangers&family=Black\+Han\+Sans/.test(read(f)));
   check("alone: no room, no place", !/rooms\/|TPRooms|mpState/.test(src));
   console.log("check-v2-where: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0);
 })();
