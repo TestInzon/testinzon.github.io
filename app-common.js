@@ -4115,7 +4115,7 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
-  "square.title":      { en: "The village", ko: "마을" },
+  "square.title":      { en: "Village square", ko: "마을 광장" },
   "house.title":       { en: "My house", ko: "내 집" },
   "house.guests":      { en: "Invite friends over", ko: "친구 초대하기" },
   "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },

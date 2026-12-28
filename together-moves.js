@@ -1,12 +1,16 @@
 /* together-moves.js — v2.692.0 · what people do together in a place (together3d.js): wave, dance, high five, stand for a photo
    Each is worked out from the server's moment `at` alone, so everybody's page shows the same beat. A move:
-     { end: ms, still: gone as soon as they walk, face(p) which way they turn, look(p) what they look at, wear(p, w) on top of the pose, off(p, w), high } */
+     { end: ms, still: gone as soon as they walk, face(p) which way they turn, look(p) what they look at, wear(p, w) on top of the pose, off(p, w), high: how much higher the name stands,
+       dy: how high above the ground they are, free: the legs are the pose's own } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 export const BEAT = 60000 / 104;      // the house's own tune
 const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /* where an arm begins and how far its hand comes, standing; span: how far from the middle of somebody their hand meets another */
 export const arm = p => { if (p.arm) return p.arm; const b = p.w.bones, a = b.armL, r = new THREE.Vector3(); let n = a; while (n && n !== p.w.root) { r.add(n.userData.rest || n.position); n = n.parent; } const s = p.w.root.scale.x; return p.arm = { x: Math.abs(r.x) * s, y: r.y * s, long: (b.foreL.userData.rest.length() + b.handL.userData.rest.length() + p.w.palm('L').at) * s }; };
 export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.id === 'koki' ? .72 : .98) + .05; };      // Sunny's wing hangs a little: it reaches less far than it is long
+const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .9, finn: .85 }, 
+  /* sitting: how high the seat of each stands, and the lowest of their feet, both measured on the models with nothing under them */
+  SEATS = { koda: [.09, -.07], finn: [.03, .02], wommy: [-.05, -.15], lumi: [.03, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.01, -.10], kiki: [.01, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
 export const MOVES = {
   wave(p, at, o) { p.w.pose('wave'); p.w.express('happy'); const to = o.to && o.of(o.to); return { end: at + 2200, face: to ? () => { const a = Math.atan2(to.x - p.x, to.z - p.z); return o.round ? a : clamp(a, -.42, .42); } : null, look: () => to ? V(to.x, to.y + to.tall, to.z) : o.eye }; },
   /* side by side, the two hands between them meet: heads are large and arms short, so face to face no hand would get past the noses. Out and
@@ -32,5 +36,13 @@ export const MOVES = {
   /* the photo: a pose each, another one next time, and still while it is taken */
   pose(p, at, o) { const L = ['hsHero', 'hsStar', 'wave', 'hsDisco', 'cheer', 'hsMuscles', 'hsWide', 'hsModel'], narrow = o.n > 1 && o.k > 0 && o.k < o.n - 1, N = narrow ? ['wave', 'cheer', 'hsMuscles', 'clap'] : L.filter(q => !(o.n > 1 && /Wide|Star/.test(q))), k = N[(Math.floor(at / 1000) + o.k * 3) % N.length]; p.w.pose(k, { speed: 10 }); p.w.express(o.k % 2 ? 'laughing' : 'happy'); return { end: at + 1300, shut: o.k % 2 === 1, look: () => V(o.eye.x, o.eye.y, o.eye.z), face: () => (o.n > 1 ? .5 - o.k / (o.n - 1) : 0) * .5 + (o.front || 0) }; },
   talk(p, at) { p.w.pose('talk'); p.w.express('happy'); p.w.talk(true); return { end: at + 2400, off: q => q.w.talk(false) }; },
-  cheer(p, at) { p.w.pose('cheer'); p.w.express('cheering'); return { end: at + 2200 }; }
+  cheer(p, at) { p.w.pose('cheer'); p.w.express('cheering'); return { end: at + 2200 }; },
+  /* a hop on the spot or in full walk, each as high as its legs: Roo highest of all. The ground's shadow stays below. A line that comes late is still a whole hop */
+  hop(p, at, o) {
+    const w = p.w, H = o.calm ? .2 : HOPS[w.id] || .62, T = 2000 * Math.sqrt(2 * H / 13), t0 = Math.max(at, o.clock()), u = () => (o.clock() - t0) / T; let down = false; w.pose('jump', { speed: 16 }); w.express('happy');
+    return { end: t0 + T + 150, get free() { return !down; }, get high() { const k = u(); return k > 0 && k < 1 ? 4 * H * k * (1 - k) : 0; }, get dy() { const k = u(); return k < 1 ? this.high : -Math.max(0, 1 - (k - 1) * T / 150) * .07; },
+      wear() { if (u() >= 1 && !down) { down = true; w.pose('stand', { speed: 14 }); if (o.land) o.land(p); } } };
+  },
+  /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated */
+  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500; w.pose('sit', { speed: 9 }); w.express('happy'); return { end: at + 36e5, still: true, free: true, get dy() { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / 260, 0, 1); return y * u * u * (3 - 2 * u); } }; }
 };

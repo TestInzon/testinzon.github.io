@@ -90,6 +90,6 @@ html.gfx-low .tc-backdrop, html.gfx-low .peek-overlay, html.gfx-low .rv-sheet, h
    See-through as a whole, so words stay as readable against their button as on a white or a black wall, and nothing turns grey. A light and a
    dark line keep the edge. Going is slow, coming back is at once. */
 :where([data-fades]){ transition:opacity .12s ease; }
-.is-quiet [data-fades]:not(.held){ opacity:.5; box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 0 3px rgba(16,32,58,.6) !important; transition:opacity .9s ease; }
+.is-quiet [data-fades]:not(.held, .fresh){ opacity:.5; box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 0 3px rgba(16,32,58,.6) !important; transition:opacity .9s ease; }
 @media (prefers-reduced-motion:reduce){ [data-fades], .is-quiet [data-fades]:not(.held){ transition:none; } }
 @media (prefers-contrast:more){ .is-quiet [data-fades]:not(.held){ opacity:1; } }

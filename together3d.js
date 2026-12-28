@@ -24,9 +24,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.717.0';
-import './house-show3d.js?v=2.717.0';
-import { MOVES, span } from './together-moves.js?v=2.717.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.718.0';
+import './house-show3d.js?v=2.718.0';
+import { MOVES, span } from './together-moves.js?v=2.718.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -51,7 +51,7 @@ export function company(o) {
       this.body = stride(w, o.calm, v => { if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2); });
       w.step = () => { if (!(this.act && this.act.free)) this.body.wear(this.x + this.ax, this.z + this.az, this.q); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
     }
-    set() { const r = this.w.root; r.position.set(this.x + this.ax, this.y, this.z + this.az); r.rotation.y = this.q; this.spot.position.set(this.x + this.ax, this.y + .035, this.z + this.az); }
+    set() { const r = this.w.root; r.position.set(this.x + this.ax, this.y + (this.act && this.act.dy || 0), this.z + this.az); r.rotation.y = this.q; this.spot.position.set(this.x + this.ax, this.y + .035, this.z + this.az); }
     /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */
     apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.ax += (a * m - this.ax) * k; this.az += (b * m - this.az) * k; }
     /* where they should be just now, from their own last line; mine is my own page's */
@@ -67,7 +67,7 @@ export function company(o) {
     /* whoever stands looks at who is near and moves, else at whoever looks in */
     eyes() { const w = this.w; let by = 9; for (const p of P.values()) if (p && p !== this) by = Math.min(by, Math.hypot(p.x - this.x, p.z - this.z)); w.narrow = clamp((2.1 - by) / .5, 0, 1);      // wings go up instead of out beside somebody
       if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
-    do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, ...x }); return this.act; }
+    do(what, at, x) { this.stop(); this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
     stop() { const a = this.act; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
@@ -84,7 +84,7 @@ export function company(o) {
   /* a free spot there where nobody else stands or is going to */
   const spotFor = (x, z, who) => { const ends = o.soft ? [] : [...P.values()].filter(p => p && p !== who).map(p => { const e = p.way.k === 'p' ? p.way.pts[p.way.pts.length - 1] : [p.x, p.z]; return e; }), ok = (a, b) => M.clear(a, b) && ends.every(e => Math.hypot(e[0] - a, e[1] - b) >= ROOMY); if (ok(x, z)) return [x, z];
     for (let r = .12; r < 3; r += .12) for (let i = 0, n = Math.ceil(r * 24); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (ok(p, q)) return [p, q]; } return W3.near(x, z); };
-  const to = (x, z, q = null) => { if (!me) return false; const e = spotFor(x, z, me); if (!e) return false; if (Math.hypot(e[0] - me.x, e[1] - me.z) < .06) { tell(W.stands(me.x, me.z, q == null ? me.q : q, now())); return 0; } if (!M.clear(me.x, me.z)) { const n = W3.near(me.x, me.z); if (n) { me.x = n[0]; me.z = n[1]; } }
+  const to = (x, z, q = null) => { if (!me) return false; const e = spotFor(x, z, me); if (!e) return false; if (Math.hypot(e[0] - me.x, e[1] - me.z) < .06) { tell(W.stands(me.x, me.z, q == null ? me.q : q, now())); return 0; } G.rise();
     const L0 = o.soft ? [] : [...P.values()].filter(p => p && p !== me && !p.going).map(p => [p.x, p.z, Math.min(.98, Math.hypot(p.x - me.x, p.z - me.z) - .06, Math.hypot(p.x - e[0], p.z - e[1]) - .06)]), there = w => w.length && Math.hypot(w[w.length - 1][0] - e[0], w[w.length - 1][1] - e[1]) < .4; let round = L0, way = W3.passes(me.x, me.z, ...e, L0) ? [e] : W3.route(me.x, me.z, ...e, L0); if (!there(way)) { round = null; way = W3.route(me.x, me.z, ...e); }      // round whoever stands in the way; where a friend fills the only path, past them
     if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
 
@@ -118,7 +118,10 @@ export function company(o) {
     to, near(id, d = 1.62) { const p = P.get(id); if (!p || !me) return false; const e = p.way.k === 'p' ? p.way.pts[p.way.pts.length - 1] : [p.x, p.z], a = Math.atan2(me.x - e[0], me.z - e[1]); for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) { const x = e[0] + Math.sin(a + k) * d, z = e[1] + Math.cos(a + k) * d; if (M.clear(x, z)) return to(x, z, Math.atan2(e[0] - x, e[1] - z)); } return false; },
     /* beside somebody, as far as both arms reach: the spot where two hands meet; false: no room on either side */
     beside(id) { const p = P.get(id); if (!p || !me) return false; const d = span(p) + span(me), L = [me.x < p.x ? -1 : 1, me.x < p.x ? 1 : -1].map(k => [p.x + k * d, p.z]).filter(s => M.clear(...s) && Math.abs(M.y(...s) - p.y) < .12 && [...P.values()].every(q => !q || q === p || q === me || Math.hypot(q.x - s[0], q.z - s[1]) > ROOMY * .8)); return L.length ? to(...L[0], L[0][0] < p.x ? .3 : -.3) : false; },
-    push(a, b, run = null) { if (!me) return; if (a || b) { if (me.act && me.act.still) me.stop(); if (!stick) { mx = me.vx; mz = me.vz; } stick = { a, b, run }; } else if (stick) stick = { a: 0, b: 0, run }; },
+    /* onto a seat nobody could walk to (a bench): three steps through whatever stands there, and the way out of it again as soon as one wants to go */
+    seat(x, z, q) { if (!me) return 0; if (M.clear(me.x, me.z)) me.front = [me.x, me.z]; stick = null; mx = mz = 0; const m = W.walks([[me.x, me.z], [x, z]], 1.7, now(), q); tell(m); return m.T; },
+    rise() { if (!me || M.clear(me.x, me.z)) return; const f = me.front, n = f && Math.hypot(f[0] - me.x, f[1] - me.z) < 2 ? f : W3.near(me.x, me.z); if (n) { me.ax += me.x - n[0]; me.az += me.z - n[1]; me.x = n[0]; me.z = n[1]; } },
+    push(a, b, run = null) { if (!me) return; if (a || b) G.rise(); if (a || b) { if (me.act && me.act.still) me.stop(); if (!stick) { mx = me.vx; mz = me.vz; } stick = { a, b, run }; } else if (stick) stick = { a: 0, b: 0, run }; },
     do(id, what, t, x) { const p = P.get(id); return p ? p.do(what, t, x) : null; }, stop(id) { const p = P.get(id); if (p) p.stop(); },
     turn(dx, dy) { look.to.yaw += dx; look.to.pitch = clamp(look.to.pitch + dy, .04, .75); }, zoom(k) { look.to.k = clamp(look.to.k * k, .62, 1.5); }, shot(L) { shot = L; },
     tap(ray) { const O = ray.ray.origin, D = ray.ray.direction; let best = null, d = 1e9; for (const p of P.values()) if (p) { v.set(p.x, p.y + p.tall * .58, p.z).sub(O); const t = v.dot(D), r = Math.hypot(v.x - D.x * t, (v.y - D.y * t) / 1.9, v.z - D.z * t); if (t > 0 && r < .46 && t < d) { d = t; best = p; } } if (best) return { id: best.id };

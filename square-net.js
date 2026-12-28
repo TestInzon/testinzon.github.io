@@ -11,10 +11,12 @@
    No uid, no email, no account: a name and a character, as in every lobby. The rules: 13pages/friends-together/RULES.md. Until they are in force
    Firebase refuses the first word, and one walks about alone (on.alone).
      var N = TPSquareNet.join({ db, uid, seat: { n, a, l }, near, blocked: { NAME: true }, on: { in(id, p), out(id), way(id, m), act(id, what, at, x), count(n), alone(why), end(why) } })
+     on.line(id, key, text, first)  a line that neither TPWay nor the acts can read, just as it came (boats, fishing: waterside.js); first: it stood there before I came near
+     N.line(key, text)  a line of my own, "w" in place of my walk or "d" in place of an act
      N.way(m)  N.act(what, at, x)  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
 (function(root){
 "use strict";
-var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
+var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 function clean(id, v){ if (!v || typeof v.n !== "string" || !FACE.test(v.a)) return null; var l = null; try { l = v.l ? JSON.parse(v.l) : null; } catch(e){} return { id: id, name: v.n.slice(0, 20), avatarId: v.a, look: l && typeof l === "object" ? l : null, h: FACE.test(v.h) ? v.h : "", t: +v.t || 0 }; }
@@ -45,12 +47,14 @@ function join(o){
   function pick(){
     if (!live || !pos || !me) return; var L = Object.keys(P).filter(function(k){ return F[k] && !H[k]; }).map(function(k){ var q = N.where && N.where("s" + k) || F[k]; return [k, Math.hypot(q[0] - pos[0], q[1] - pos[1]) * (sub[k] ? .55 : 1)]; }).filter(function(e){ return e[1] < SEEN; }).sort(function(a, b){ return a[1] - b[1]; }).slice(0, near), S = {};
     L.forEach(function(e){ S[e[0]] = 1; }); Object.keys(sub).forEach(function(k){ if (!S[k]) drop(k); });
-    L.forEach(function(e){ var k = e[0]; if (sub[k]) return; var first = true, lastD = "", at = W.child("m/" + k), cb = at.on("value", function(s){ if (!live || !P[k]) return; var v = s.val() || {}, m = v.w ? root.TPWay.read(v.w) : null, a = act(v.d); if (m) call("way", "s" + k, m); if (a && v.d !== lastD && (!first || now() - a.at < 2500 || (a.what === "dance" || a.what === "doze") && a.x !== "off")) call("act", "s" + k, a.what, a.at, a.x); lastD = v.d; first = false; }, function(){}); sub[k] = function(){ at.off("value", cb); }; call("in", "s" + k, P[k], F[k]); });
+    L.forEach(function(e){ var k = e[0]; if (sub[k]) return; var first = true, lastD = "", lastW = "", at = W.child("m/" + k), cb = at.on("value", function(s){ if (!live || !P[k]) return; var v = s.val() || {}, m = v.w ? root.TPWay.read(v.w) : null, a = act(v.d); if (m) call("way", "s" + k, m); if (!m && typeof v.w === "string" && v.w !== lastW) call("line", "s" + k, "w", v.w, first); if (!a && typeof v.d === "string" && v.d !== lastD) call("line", "s" + k, "d", v.d, first); lastW = v.w; if (a && v.d !== lastD && (!first || now() - a.at < 2500 || /^(dance|doze|sit)$/.test(a.what) && a.x !== "off")) call("act", "s" + k, a.what, a.at, a.x); lastD = v.d; first = false; }, function(){}); sub[k] = function(){ at.off("value", cb); }; call("in", "s" + k, P[k], F[k]); });
   }
   function send(k, v){ out = out || {}; out[k] = v; if (timer) return; timer = setTimeout(flush, Math.max(0, last + SEND - Date.now())); }
   function flush(){ timer = 0; if (!live || !out) return; if (!me){ timer = setTimeout(flush, 400); return; } var up = out; out = null; last = Date.now(); N.sent += JSON.stringify(up).length; quiet(W.child("m/" + me).update(up)); }
   N = { sent: 0, clock: 0, get id(){ return me ? "s" + me : ""; }, people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R["s" + k] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ send("d", what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
+    /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
+    line: function(key, text){ if (key === "w" || key === "d") send(key, text); },
     here: function(x, z){ pos = [x, z]; if (!me || !live) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet(W.child("f/" + me).set(txt(pos))); } pick(); },
     alive: function(){ if (me && live && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet(W.child("p/" + me + "/t").set(TS)); } },
     dress: function(s){ Object.assign(o.seat, s); if (me && live) quiet(W.child("p/" + me).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },

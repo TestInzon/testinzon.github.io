@@ -28,7 +28,7 @@
     home: ["Home", "홈", "홈으로"], now: ["Your verses", "내 구절", "내 구절로"], plan: ["Study plan", "공부 계획", "공부 계획으로"], verses: ["Verse list", "구절 목록", "구절 목록으로"],
     calendar: ["Calendar", "달력", "달력으로"], past: ["Past reviews", "지난 복습", "지난 복습으로"], grit: ["True Grit!", "진짜 끈기!", "진짜 끈기!로"],
     fv: ["Fast & Victorious", "빠른 승리", "빠른 승리로"], stamp: ["Stamp the Word", "말씀 도장", "말씀 도장으로"], where: ["What's that verse again?", "그 구절이 뭐였더라?", "그 구절이 뭐였더라?로"],
-    impostor: ["Impostor", "임포스터", "임포스터로"], origin: ["Origin", "Origin", "Origin으로"], house: ["My house", "내 집", "내 집으로"], visit: ["Friend's garage", "친구 차고", "친구 차고로"], photos: ["Photos", "사진", "사진으로"], square: ["The village", "마을", "마을로"],
+    impostor: ["Impostor", "임포스터", "임포스터로"], origin: ["Origin", "Origin", "Origin으로"], house: ["My house", "내 집", "내 집으로"], visit: ["Friend's garage", "친구 차고", "친구 차고로"], photos: ["Photos", "사진", "사진으로"], square: ["Village square", "마을 광장", "마을 광장으로"],
     profile: ["My profile", "내 프로필", "내 프로필로"], friends: ["Friends", "친구", "친구 페이지로"], settings: ["Settings", "설정", "설정으로"], account: ["Account", "계정", "계정으로"], admin: ["Admin area", "관리자 공간", "관리자 공간으로"]
   };
   var GO = "tpBackGo", SEEN = "tpBackSeen", w = window, d = document, page = null, going = false, keys = null, looked = null;

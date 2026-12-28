@@ -5,8 +5,8 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.717.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.717.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.718.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.718.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -16,7 +16,9 @@ export function walkmap(w) {
   const free = (x, z) => at(x, z) !== 255;
   function height(x, z) { // between four steps, leaving out those nobody stands on
     const fx = (x - w.x) / w.c - .5, fz = (z - w.z) / w.c - .5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j; let S = 0, K = 0;
-    for (const [a, b, q] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= w.nx || J >= w.nz) continue; const h = B[J * w.nx + I]; if (h === 255) continue; S += h * q; K += q; } return K > 1e-4 ? w.lo + S / K * k : 0;
+    for (const [a, b, q] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= w.nx || J >= w.nz) continue; const h = B[J * w.nx + I]; if (h === 255) continue; S += h * q; K += q; } if (K > 1e-4) return w.lo + S / K * k;
+    /* under a bench, a wall: as high as the ground beside it */
+    for (let r = 1; r < 6; r++) { S = K = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const I = i + a, J = j + b, h = Math.max(Math.abs(a), Math.abs(b)) === r && I >= 0 && J >= 0 && I < w.nx && J < w.nz ? B[J * w.nx + I] : 255; if (h !== 255) { S += h; K++; } } if (K) return w.lo + S / K * k; } return 0;
   }
   /* one step from a towards b that slides along whatever is in the way */
   function slide(x, z, dx, dz) { if (free(x + dx, z + dz)) return [x + dx, z + dz]; if (free(x + dx, z)) return [x + dx, z]; if (free(x, z + dz)) return [x, z + dz]; return [x, z]; }

@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.718.0] — 2026-12-29 AEDT — The village's own screen: stick, map, bag, Jump and one blue button, and day and night
+
+- **Asked by:** the owner, Dec 28 (on a call): "let's make sure to ... audit everything so that the UI feels clean, the UX UI journey is clean, and things that are hidden can be hidden without being too hard to spot"; to the plan of the screen: "All of it."; "Maybe allow everyone like telescope an adjustable telescope."; "Where you can sit down and take pictures there as well."
+- **On the screen:** four things to press while walking on a phone (the stick, the place's name, the bag, Jump), three on a computer, one more when something is near. The row of buttons at the foot is gone; everything it had is in the bag or on the map.
+- **The blue button** says what can be done right here: Go in, Have a look, Sit down, Stand up. On a computer: E. The houses' cards open at it, no longer by themselves.
+- **The bag:** Wave and dance (with Cheer, Sit down and the thirteen lines), Camera, Telescope, Change view, My helper, Sound, Go home. Every tile has its key on a computer (G, C, T, V, H; B opens the bag, M the map).
+- **The map:** the village from above, where you are and who else is near, the houses and stalls to press, and who waits to play where.
+- **New to do:** Jump (Space): each of the ten as high as its legs, Roo highest. Sit on the nine benches or on the ground. A telescope, up to twelve times nearer, that takes pictures. Pinch all the way in to look through your own eyes, and out again.
+- **Day and night:** night begins with every full hour, day with every half hour, at the same moment for everybody ("every 30 minutes it changes", "And every 12 a.m. is nighttime."). The map says how long it lasts. world-day.js (TPDay), tests/check-v2-day.js.
+- **The first minute:** somebody new sees the stick and one line. After three metres comes Jump, half a minute later the bag.
+- **People:** Block stands behind three dots now.
+- **Fixed:** the jetty couldn't be walked on since v2.711.0. It begins at the bank now. The vehicle workshop couldn't be reached, two benches and two lamps stood in the river. The three boats nobody could use are gone.
+- **For the code:** world-screen.js and .css (TPScreen: tiles and lines for the bag, the map, Jump's place), near.js and .css (TPNear: the blue button and the one line of words, for everybody who builds in the world; nobody adds a button of their own), square-net.js (N.line, on.line), quiet.js (data-fades="new"), together-moves.js (hop, sit). assets/square/village-map.webp. tests/world-screen.mjs presses everything at six sizes; tests/check-v2-square.js walks to every door, stall, bench, the jetty and the bridge.
+- **Status:** On Test, not on Live. No Firebase change.
 ## 🐛 [2.717.0] — 2026-12-28 AEDT — The box to type in stays in view when a device gives up the 3D race
 
 - **Asked by:** the owner's list before Live: every check has to be green.

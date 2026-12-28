@@ -1,0 +1,56 @@
+/* near.js — v2.718.0 · the world's one blue button, and its one line of words, for everybody who builds something in the world
+   ─────────────────────────────────────────────────────────────────
+   The plan of the screen, agreed by the owner on 28 Dec 2026 ("All of it."): 13pages/friends-together/SCREEN.md. Whoever builds a thing registers it here; nobody draws a button.
+     const near = TPNear({ host, me, yaw, lang, clock, busy, night, play, line, hold })
+        me()  { x, z, y } or null      yaw()  which way the eyes look (the camera's yaw)      busy()  true: something lies over the world, so no button      night()  for `when`
+     near.add({ id, at: [x, z], r, icon, word: [EN, KO], go, … })     again with the same id: the newer one counts        near.drop(id)
+        r        from how far, metres (2.5)           at      a place, or a function that answers one         far()     its own measure of how far it is, in place of `at`
+        in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
+        when     "day" or "night": only then          word    verb first, two or three words                   icon      the inside of a 24 x 24 drawing, or a name of RRG.ic
+        can()    false: not just now
+        at the other time the button says "At night" or "By day" in place of its verb, and pressed, when that is
+     near.say(words, { of, rank, ms, hint })     the ONE place for words, top middle: words [EN, KO] or already in the right language; "" with `of`: mine may go
+        rank     0 the connection   1 a kind warning   2 what just happened (as it is)   3 a hint         hint   its name: shown twice in all, then never again
+        o.line(words, ms)  puts them on the page      o.hold()  true: only 0 and 1 come through (a verse window, a fish on the line)
+     near.step(dt)   once a picture          near.now   the id that shows, "" for none          near.list          near.press()          near.end()
+   Which one, if there are several: the one I am in, else the one I look at within its reach, else the nearest. It changes only after .4 s, so it doesn't flicker between two. */
+(function(root){
+"use strict";
+var REACH = 2.5, HOLD = .4, SEE = .62;      // metres; seconds; radians to each side that count as looking at it
+function turn(a, b){ var d = b - a; return Math.abs(d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI); }
+/* L: what is registered      p: me      yaw: the camera's; it looks along yaw + half a turn */
+function pick(L, p, yaw, night){
+  var best = null; if (!p) return "";
+  L.forEach(function(e, id){
+    var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? Math.hypot(a[0] - p.x, a[1] - p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
+    var seen = !e.in && !e.last && a && d > .3 && turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : 0) : e.last ? 300 : seen ? 100 : 200) + Math.min(90, Math.max(0, d)); if (!best || k < best.k) best = { id: id, k: k };
+  });
+  return best ? best.id : "";
+}
+var OTHER = { night: ["At night", "밤에 만나요"], day: ["By day", "낮에 만나요"] }, SOON = { night: ["That's for the night. It gets dark in {n} min.", "밤에 할 수 있어요. {n}분 뒤에 어두워져요."], day: ["That's for the day. It gets light in {n} min.", "낮에 할 수 있어요. {n}분 뒤에 밝아져요."] };
+/* the queue: who waits, in which order. One line stands at a time; something more important, or something newer from the same hand, takes its place at once */
+function queue(show){
+  var Q = [], cur = null, left = 0;
+  function next(){ Q.sort(function(a, b){ return a.rank - b.rank || a.n - b.n; }); cur = Q.shift() || null; left = cur ? cur.ms / 1000 : 0; show(cur ? cur.words : "", cur ? cur.ms : 0); }
+  var n = 0; return { get now(){ return cur; }, wait: Q,
+    say: function(w, x){ x = x || {}; var e = { words: w, of: x.of || "", rank: x.rank == null ? 2 : x.rank, ms: x.ms || 3200, n: ++n }; if (e.of) for (var i = Q.length - 1; i >= 0; i--) if (Q[i].of === e.of) Q.splice(i, 1); if (!w){ if (cur && cur.of === e.of) next(); return; }
+      if (cur && cur.words === w){ left = e.ms / 1000; return; } if (cur && !(e.rank < cur.rank || e.of && e.of === cur.of || cur.rank === 3)){ Q.push(e); if (Q.length > 3){ Q.sort(function(a, b){ return a.rank - b.rank || a.n - b.n; }); Q.length = 3; } return; } if (cur && cur.rank < 3 && cur.of !== e.of && left > 1.2){ cur.ms = left * 1000; Q.push(cur); } Q.push(e); if (e.of && cur && e.of === cur.of || !cur || e.rank < cur.rank || cur.rank === 3){ var k = Q.indexOf(e); Q.splice(k, 1); cur = e; left = e.ms / 1000; show(e.words, e.ms); } },
+    step: function(dt, hold){ if (cur && (left -= dt) <= 0){ cur = null; if (!Q.length || hold) show("", 0); } if (!cur && Q.length && (!hold || Q.some(function(e){ return e.rank < 2; }))) next(); } };
+}
+root.TPNear = function(o){
+  var words = queue(function(w, ms){ if (o.line) o.line(w, ms); }), L = new Map(), now = "", next = "", held = 0, sig = "", dead = false, look = 0, b = document.createElement("button"); b.type = "button"; b.className = "nr-go"; b.hidden = true; b.setAttribute("data-fades", "new"); b.innerHTML = "<span class='nr-ic' aria-hidden='true'></span><b></b><kbd aria-hidden='true'>E</kbd>"; o.host.appendChild(b);
+  function press(){ var e = L.get(now); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else e.go(); look = 0; return true; }
+  function other(e){ return !!e.when && (e.when === "night") !== !!(o.night && o.night()); }
+  function say(w, x){ x = x || {}; if (x.hint) try { var H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}"); if ((H[x.hint] || 0) >= 2) return; H[x.hint] = (H[x.hint] || 0) + 1; localStorage.setItem("tp_near_hints", JSON.stringify(H)); if (x.rank == null) x = Object.assign({}, x, { rank: 3 }); } catch(e){} words.say(w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || "", x); }
+  function draw(){ var e = L.get(now), x = e && other(e), W = e && (x ? OTHER[e.when] : e.word), ko = o.lang && o.lang() === "ko", off = !e || !!(o.busy && o.busy()), s = off ? "" : now + "|" + W[ko ? 1 : 0] + "|" + e.icon; if (s === sig) return; sig = s; b.hidden = off; if (off) return; b.classList.toggle("soon", !!x); b.children[0].innerHTML = /</.test(e.icon || "") ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'>" + e.icon + "</svg>" : e.icon && root.RRG ? RRG.ic(e.icon) : ""; b.children[1].textContent = W[ko ? 1 : 0]; b.setAttribute("aria-keyshortcuts", "E"); b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
+  function key(e){ if (dead || e.code !== "KeyE" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || document.querySelector("[aria-modal='true']")) return; if (press()) e.preventDefault(); }
+  b.addEventListener("click", press); addEventListener("keydown", key);
+  return {
+    say: say, words: words, list: L, get now(){ return now; }, get el(){ return b; }, press: press,
+    add: function(e){ L.set(e.id, e); if (!now) look = 0; if (e.id === now) sig = ""; }, drop: function(id){ L.delete(id); if (id === now){ now = next = ""; look = 0; draw(); } },
+    step: function(dt){ if (dead) return; look -= dt; held += dt; if (look <= 0){ look = .12; var id = pick(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night()); if (id !== next){ next = id; held = 0; } } if (next !== now && (held > HOLD || !now || !L.has(now))){ now = next; } draw(); words.step(dt, !!(o.hold && o.hold())); },
+    end: function(){ if (dead) return; dead = true; removeEventListener("keydown", key); b.remove(); L.clear(); }
+  };
+};
+root.TPNear.pick = pick; root.TPNear.queue = queue; if (typeof module !== "undefined") module.exports = { pick: pick, queue: queue };
+})(typeof window !== "undefined" ? window : globalThis);

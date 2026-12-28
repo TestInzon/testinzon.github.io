@@ -16,7 +16,9 @@
     function part(e){ return e.target && e.target.closest ? e.target.closest("[data-fades]") : null; }
     function wake(){ since = performance.now(); view.classList.remove("is-quiet"); }
     function held(){ return o.busy && o.busy() || last && last.over || tabbed && document.activeElement && !!part({ target: document.activeElement }); }
-    function tick(){ if (held()) return wake(); if (performance.now() - since >= AFTER) view.classList.add("is-quiet"); }
+    /* data-fades="new": it came in while the others are quiet: clear for its own first four seconds, without waking them */
+    function newer(){ var n = performance.now(); view.querySelectorAll('[data-fades="new"]').forEach(function(e){ var s = e.hidden ? "" : e.textContent; if (s !== e._was){ e._was = s; e._came = n; } e.classList.toggle("fresh", !!s && n - e._came < AFTER); }); }
+    function tick(){ newer(); if (held()) return wake(); if (performance.now() - since >= AFTER) view.classList.add("is-quiet"); }
     function listen(at, n, f){ at.addEventListener(n, f, true); off.push(function(){ at.removeEventListener(n, f, true); }); }
     function start(){ if (on) return; on = true; last = down = null; wake(); timer = setInterval(tick, 250);
       listen(view, "pointerdown", function(e){ var p = part(e); down = null; if (p){ if (p.dataset.fades !== "stick") wake(); } else if (!document.pointerLockElement) down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; if (e.pointerType !== "mouse") last = null; });

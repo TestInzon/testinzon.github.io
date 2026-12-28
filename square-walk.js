@@ -6,12 +6,12 @@
      const V = await village({ box, clock, said, steps, calm, light, tap(what), door(id), ready() })      what: { id } somebody, { house }, { shop }, null
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.717.0';
-import { planet } from './planet3d.js?v=2.717.0';
-import { openLand } from './planet-land.js?v=2.717.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.718.0';
+import { planet } from './planet3d.js?v=2.718.0';
+import { openLand } from './planet-land.js?v=2.718.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.717.0';
-import { company, topOf } from './together3d.js?v=2.717.0';
+import { dazzle } from './water-sun.js?v=2.718.0';
+import { company, topOf } from './together3d.js?v=2.718.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
 function roofs(sq) {
@@ -27,12 +27,12 @@ export async function village(o) {
   const sq = await makeSquare({ planet: P, place: HERE, light: lite }), map = sq.map, land = openLand(P, HERE, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group); sq.haze(110, 760, .5);
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, tall = roofs(sq);
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
-  const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * 2.1, z + Math.cos(q) * 2.1] }));
+  const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
   const near = (x, z) => { if (map.free(x, z)) return [x, z]; for (let r = .5; r < 9; r += .5) for (let i = 0, n = Math.ceil(r * 8); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (map.free(p, q)) return [p, q]; } return null; };
   const passes = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / .25); if (l > 26) return false; for (let i = 0; i <= n; i++) if (!map.free(x0 + (x1 - x0) * i / (n || 1), z0 + (z1 - z0) * i / (n || 1))) return false; return true; };
   const ways = { near, passes, route: (x0, z0, x1, z1) => { const L = map.way(x0, z0, x1, z1); return L ? L.slice(1) : []; } }, floor = { clear: map.free, y: map.height, floor: true, shut: () => false };
   /* ── the camera ── behind whoever is me and a little above; a finger turns it, walking brings it round slowly by itself, houses push it closer */
-  const K = { yaw: 0, pitch: .3, k: 1, to: { yaw: 0, pitch: .3, k: 1 }, at: new THREE.Vector3(), y: 0, up: 0, d: 6, held: 0, first: true, shot: null, eyes: false };
+  const K = { yaw: 0, pitch: .3, k: 1, to: { yaw: 0, pitch: .3, k: 1 }, at: new THREE.Vector3(), y: 0, up: 0, d: 6, held: 0, first: true, shot: null, eyes: false, z: 1, tz: 1, pull: 0 };
   const eye = new THREE.Vector3(), at = new THREE.Vector3(); K.aim = new THREE.Vector3();
   function camera(C, me, dt, G) {
     /* somebody else holds the camera for a while (fishing, a boat): K.view answers { eye, at }, and it glides there and back */
@@ -62,11 +62,11 @@ export async function village(o) {
   let w = 0, h = 0, pr = 0; const size = () => { const a = o.box.clientWidth, b = o.box.clientHeight, r = Math.min(window.devicePixelRatio || 1, lite ? 1.1 : 1.75) * window.TPGL.dots(); if (a === w && b === h && r === pr || !a || !b) return; w = a; h = b; pr = r; gl.setPixelRatio(r); gl.setSize(a, b, false); flat.aspect = cam.aspect = a / b; flat.fov = cam.fov = a < b ? 52 : 44; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); };
   let t = 0, last = 0, raf = 0, on = false, dead = false, inHouse = '', quiet = 0; const up = new THREE.Quaternion();
   function picture(dt, blind) {
-    size(); seen++; t += dt; lower(); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
-    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
+    size(); seen++; t += dt; if (K.z !== K.tz || K.zw !== w + h) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = w < h ? 52 : 44; flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); if (aid) aid.step(dt); G.step(dt); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
+    const rich = !lite && window.TPGL.eased() < 4 && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam);
     blind_.step(dt, { eye: eye.toArray(), sun: sq.u.uSu.value, level: WATER, k: rich * day, put: (m, x, y, z) => P.show(HERE, x, y, z, m.position) });
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
-    if (!blind) glass.draw(S, cam, fine ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
+    if (!blind) glass.draw(S, cam, fine && K.z < 1.05 ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
     if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
   }
   const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
@@ -85,16 +85,23 @@ export async function village(o) {
   const move = e => { const a = F.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; quiet = performance.now(); if (F.size > 1) { F.set(e.pointerId, [e.clientX, e.clientY]); const [p, q] = [...F.values()], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinch) zoom(pinch / Math.max(1, l)); pinch = l; return; } moved += Math.hypot(dx, dy); F.set(e.pointerId, [e.clientX, e.clientY]); if (moved > 7) turn(-dx * .0052, dy * .0042); };
   const lift_ = e => { if (!F.delete(e.pointerId)) return; pinch = 0; if (e.type === 'pointerup' && moved <= 7 && e.timeStamp - downAt < 600 && on) { const p = pick(...spot(e)); if (o.tap) o.tap(p); } };
   const wheel = e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -60, 60) * .0035)); quiet = performance.now(); };
-  const turn = (a, b) => { K.to.yaw += a; K.to.pitch = clamp(K.to.pitch + b, K.eyes ? -.75 : -.02, K.eyes ? .85 : 1.05); K.held = 0; }, zoom = k => { K.to.k = clamp(K.to.k * k, .5, 2.1); };
+  const turn = (a, b) => { K.to.yaw += a / K.z; K.to.pitch = clamp(K.to.pitch + b / K.z, K.eyes ? -.75 : -.02, K.eyes ? .85 : 1.05); K.held = 0; };
+  /* pinching or the wheel: nearer and farther; all the way in one looks through one's own eyes, and out again one stands behind oneself. With the telescope up it draws things nearer */
+  const zoom = k => { if (K.tele) return spy(K.tz / k); if (K.eyes) { K.pull = Math.max(0, K.pull + Math.log(k)); if (K.pull > .3) { eyes(false); K.to.k = .62; } return; } const n = K.to.k * k; K.to.k = clamp(n, .5, 2.1); K.pull = n < .5 ? K.pull + Math.log(n / .5) : 0; if (K.pull < -.3 && !K.view && !K.shot) eyes(true); };
+  const eyes = v => { K.eyes = !!v; K.pull = 0; K.to.pitch = v ? .02 : .3; K.held = 0; quiet = performance.now(); if (o.eyes) o.eyes(K.eyes); return K.eyes; };
+  /* the telescope: 0 puts it down, else how many times nearer */
+  let was = null; const spy = z => { if (!z) { if (!K.tele) return 1; K.tele = false; K.tz = 1; eyes(was); return 1; } if (!K.tele) { was = K.eyes; K.tele = true; eyes(true); } K.tz = clamp(z, 1, 12); quiet = performance.now(); if (o.spied) o.spied(K.tz); return K.tz; };
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', lift_); el.addEventListener('pointercancel', lift_); el.addEventListener('wheel', wheel, { passive: false });
   const grade = () => { const e = window.TPGL.eased(); low = lite || e >= 2; sq.light = low; fine = !lite && e < 1 && o.blur !== false; }; document.addEventListener('tp-gfx', grade); grade();
   await window.TPGL.ready(gl, S, cam, S, 5000, () => dead).catch(() => {}); raf = requestAnimationFrame(loop);
   const api = { light: lite, gl, also, S, cam,
     /* the character's own eyes, or from behind */
-    view(v) { K.eyes = !!v; K.to.pitch = v ? .02 : .3; K.held = 0; quiet = performance.now(); return K.eyes; }, get eyes() { return K.eyes; },
+    view: v => K.tele ? K.eyes : eyes(v), get eyes() { return K.eyes; }, spy, get spying() { return K.tele ? K.tz : 0; },
     /* what a helper has to know of the place (helper3d.js) */
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
-    G, map, P, doors, shops, canvas: cv, pick, walk, turn, zoom, look: K, inside: () => inHouse,
+    /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
+    roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
+    G, map, P, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => { tall = roofs(sq); }), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,
