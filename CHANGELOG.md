@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.724.0] — 2026-12-28 AEDT — Stamp's 3, 2, 1 no longer makes a phone's picture jump
+
+- **comic.css:** the number lands from 1.9 times its size. On every phone that made the page wider than the screen for a moment (320 px: 375, 390 px: 426), so everything pinned to the screen jumped. While the count is on, nothing reaches over the side any more, in Stamp the Word and Fast & Victorious.
+- **where.js, where.css ("Where is it written?"):** a press on the verses before keeps the verse where it was, also where the page ends too soon for that: the page gets the missing room at its foot. Measured with all 404 verses at 1280 x 800: 33 slipped by up to 87 px in Korean, 3 by up to 125 px in English, now none.
+- **tests/handbook.mjs:** looks at Stamp's picture at every moment of the count instead of once, too late on a slow computer, and at the page's width; the bell's own note of being here is not something the examples keep.
+- **Status:** On Test. No Firebase change.
+
 ## ✨ [2.723.0] — 2026-12-29 AEDT — Everybody who moves in the village has a shadow
 
 - **Asked by:** the owner, Dec 28: "Will there be shadows".

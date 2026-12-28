@@ -220,6 +220,8 @@ body.game-page .cd-num::before{
   -webkit-mask:radial-gradient(circle, #000 0 30%, transparent 70%); mask:radial-gradient(circle, #000 0 30%, transparent 70%);
   pointer-events:none;
 }
+/* The number, its burst and the stamped reference land from up to 2.6 times their size: on a phone that made the page wider than the screen for a moment, and everything pinned to it jumped. */
+html:has(#countdownPanel:not(.hidden)), html:has(#countdownPanel:not(.hidden)) body.game-page{ overflow-x:clip; }
 body.game-page .cd-num.slam::before{ animation:comicBurstSpin .9s ease-out both; }
 @keyframes comicBurstSpin{ from{ transform:translate(-50%,-50%) rotate(-25deg) scale(.6); opacity:0; } to{ transform:translate(-50%,-50%) rotate(0) scale(1); opacity:1; } }
 /* Result score: bigger. */

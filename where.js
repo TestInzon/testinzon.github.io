@@ -517,8 +517,14 @@ function read(bd, k){
   var body = function(){ var o = ""; for (var j = from; j <= to; j++) o += verse(all[j], j === from); return o; };
   bd.innerHTML = '<button type="button" class="wh-on" id="whBefore">' + ic("left") + esc(T("before")) + '</button><div class="wh-read" id="whRead" lang="' + (wh.tr === "korean" ? "ko" : "en") + '">' + body() + '</div><button type="button" class="wh-on" id="whAfter">' + ic("right") + esc(T("after")) + "</button>";
   var ends = function(){ $("whBefore").hidden = from === 0; $("whAfter").hidden = to === all.length - 1; }; ends();
-  $("whBefore").onclick = function(){ var me = $("whRead").querySelector(".me"), was = me.getBoundingClientRect().top; from = Math.max(0, from - MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); window.scrollBy(0, $("whRead").querySelector(".me").getBoundingClientRect().top - was); };   // what they were reading stays under their eyes
-  $("whAfter").onclick = function(){ to = Math.min(all.length - 1, to + MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); };
+  // What they were reading stays under their eyes. Where the page ends too soon for that, it gets the missing room at its foot, and gives it back as verses come below.
+  var room = function(){ return bd.querySelector(".wh-room"); }, tall = function(){ return document.documentElement.scrollHeight; };
+  $("whBefore").onclick = function(){
+    var at = function(){ return $("whRead").querySelector(".me").getBoundingClientRect().top; }, was = at(), r = room(), off;
+    from = Math.max(0, from - MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); if (r) r.style.height = "0px"; window.scrollBy(0, at() - was);
+    if ((off = at() - was) > 0){ if (!r){ r = document.createElement("i"); r.className = "wh-room"; r.setAttribute("aria-hidden", "true"); bd.appendChild(r); } r.style.height = Math.ceil(off) + "px"; window.scrollBy(0, at() - was); }
+  };
+  $("whAfter").onclick = function(){ var h = tall(), r = room(); to = Math.min(all.length - 1, to + MORE); sfx("flick"); $("whRead").innerHTML = body(); ends(); if (r) r.style.height = Math.max(0, r.offsetHeight - Math.max(0, tall() - h)) + "px"; };
 }
 // The first miss or hint on a verse: it comes back tomorrow, also when the page is closed right now.
 function slip(a){ if (a.again || a.slip) return; a.slip = true; P.answer(a.k, false, today(), false, wh.r.lv === "tough"); }
