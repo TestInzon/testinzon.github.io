@@ -1,0 +1,36 @@
+/* ghost.css: your best run beside you (ghost.js, v2.636.0). See-through and pale, so nobody takes it for a player or a bot. */
+body.game-page .rb-marker.is-ghost{ z-index:0; }
+body.game-page .rb-marker.is-ghost .rb-rig{ opacity:.5; }
+body.game-page .rb-marker.is-ghost .rb-av{ border-color:#CFEBFF; }
+body.game-page .rb-marker.is-ghost :is(.rb-lines, .rb-say){ display:none; }
+body.game-page .rb-marker.is-ghost .rb-name{ max-width:138px; color:#E4F4FF; background:rgba(46,74,98,.8); }
+body.game-page .racebar.rb-slim .rb-marker.is-ghost .rb-rig{ opacity:.55; }
+.rb-edge.is-ghost{ opacity:.72; }
+.r3d-strip img.gh{ opacity:.55; border-color:#CFEBFF; }
+
+/* under the result: the you of then and the you of now */
+.gh-card{ display:flex; align-items:center; justify-content:center; gap:14px; width:fit-content; max-width:100%; box-sizing:border-box; margin:12px auto 4px 0; padding:10px 16px 10px 12px; border-radius:18px;
+  border:1px solid var(--border); background:color-mix(in srgb, #8FD0FF 16%, var(--panel, #fff)); color:var(--ink); text-align:left; }
+.gh-card[hidden]{ display:none; }
+.gh-pair{ position:relative; flex:none; display:block; width:74px; height:48px; }
+.gh-pair > span{ position:absolute; top:0; width:48px; height:48px; border-radius:50%; }
+.gh-pair .avatar-img{ display:block; width:48px; height:48px; border-radius:50%; margin:0; box-sizing:border-box; border:2px solid #fff; background:#EFF0F4; }
+.gh-then{ right:0; opacity:.5; } .gh-then .avatar-img{ background:#CFEBFF; border-color:#CFEBFF; }
+.gh-now{ left:0; }
+.gh-first .gh-then{ right:13px; opacity:.6; }
+.gh-say{ display:flex; flex-direction:column; gap:2px; min-width:0; line-height:1.35; }
+.gh-say b{ font-size:1.02rem; text-wrap:balance; } .gh-say > span{ font-size:.92rem; color:var(--ink-mid); }
+.gh-aim{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:.86rem; } .gh-aim .tp-badge{ flex:none; width:36px; height:36px; } .gh-aim b{ display:block; font-size:.9rem; } .gh-aim > span{ flex:1; min-width:0; }
+.gh-aim i{ display:block; height:7px; margin-top:4px; border-radius:99px; background:linear-gradient(90deg, #FFC62E var(--of), color-mix(in srgb, currentColor 22%, transparent) var(--of)); }
+/* beaten: the pale one slips into the one you are now, who gives a small jump */
+.gh-won{ background:color-mix(in srgb, #FFC62E 26%, var(--panel, #fff)); }
+.gh-won .gh-then{ animation:ghInto .62s .42s cubic-bezier(.5,0,.2,1) both; }
+.gh-won .gh-now{ animation:ghJump .6s .95s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes ghInto{ from{ transform:none; opacity:.5; } 70%{ opacity:.5; } to{ transform:translateX(-13px); opacity:0; } }
+@keyframes ghJump{ 0%{ transform:translateX(0); } 40%{ transform:translateX(13px) translateY(-7px) scale(1.1); } 100%{ transform:translateX(13px) scale(1.06); } }
+@media (prefers-reduced-motion: reduce){ .gh-won .gh-then{ animation:none; opacity:0; } .gh-won .gh-now{ animation:none; left:13px; } }
+
+/* on the flat starting grid (fv-cine.js) */
+.cn-kart.ghost{ opacity:.5; } .cn-kart.ghost .cn-puff{ display:none; }
+/* Stamp the Word's results stand in the middle */
+#stSoloLine ~ .gh-card, #leaderboardPanel .gh-card{ margin-left:auto; margin-right:auto; }

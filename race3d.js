@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.635.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.635.0';
-import { fit, model } from './models3d.js?v=2.635.0';
-import { makeRoad, bump } from './race-road.js?v=2.635.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.635.0';
-import { AIR, airOf } from './race-air.js?v=2.635.0';
+import { loadCharacter } from './characters3d.js?v=2.636.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.636.0';
+import { fit, model } from './models3d.js?v=2.636.0';
+import { makeRoad, bump } from './race-road.js?v=2.636.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.636.0';
+import { AIR, airOf } from './race-air.js?v=2.636.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -604,6 +604,53 @@ const SHADOW_MAT = new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: t
 const SHADOW_GEO = new THREE.PlaneGeometry(4.6, 2.7).rotateX(-Math.PI / 2);
 
 /* ---------- smoke: one point cloud for every car ---------- */
+/* ---------- v2.636.0: your best run beside you (ghost.js) ----------
+   The same car, the same character and clothes, made of pale glass. Every part gets a see-through copy of its own
+   material (never the shared one changed: the others would fade too), and is first drawn once into the depth alone, so
+   that one looks through the whole of it to the road, not into its inside. It is there only when all of it is ready,
+   and comes in softly. */
+const PALE_SHADOW = SHADOW_MAT.clone(); PALE_SHADOW.opacity = 0.4;
+function glass(src, u, hidden) {
+  const keep = src.userData; src.userData = {}; const m = src.clone(); src.userData = keep; m.userData = { pale: true };
+  m.transparent = true; m.depthWrite = hidden; m.depthTest = true; m.colorWrite = !hidden;
+  const old = src.onBeforeCompile, key = src.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => { old.call(src, s, r); s.uniforms.uPale = u; s.fragmentShader = 'uniform float uPale;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{ float edge = 1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.); edge *= edge;
+      outgoingLight = mix(outgoingLight, vec3(.70, .89, 1.), .20 + .62 * edge) * 1.06; diffuseColor.a *= uPale * (.56 + .36 * edge); }
+    #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'pale' + key; return m;
+}
+function paled(c, src) {
+  let g = c.pale.own.get(src); if (!g) c.pale.own.set(src, g = [glass(src, PALE_U, false), src.transparent ? null : glass(src, PALE_U, true)]); return g;
+}
+const PALE_U = { value: 0 };
+function haunt(c) { c.pale = { own: new Map(), parts: new Map(), t: 0, seen: 0, ready: false }; PALE_U.value = 0; c.root.visible = false; }
+/* a part's own material comes when its file has come (models3d.js), so all of it is looked over again for a while */
+function dressPale(c) {
+  const L = []; c.root.traverse(o => { if (o.isMesh && !o.userData.pale && o.material.isMeshStandardMaterial && (!o.material.userData.pale)) L.push(o); });
+  for (const o of L) {
+    const g = paled(c, o.material); let t = c.pale.parts.get(o); o.material = g[0]; o.renderOrder = 6; if (!g[1]) continue;
+    if (!t) { t = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, g[1]) : new THREE.Mesh(o.geometry, g[1]); if (o.isSkinnedMesh) t.bind(o.skeleton, o.bindMatrix); t.userData.pale = true; t.frustumCulled = o.frustumCulled; o.add(t); c.pale.parts.set(o, t); }
+    if (o.morphTargetInfluences) { t.morphTargetInfluences = o.morphTargetInfluences; t.morphTargetDictionary = o.morphTargetDictionary; }
+    t.geometry = o.geometry; t.material = g[1]; t.renderOrder = 5;
+  }
+  return L.length;
+}
+function pale(c, dt) {
+  const P = c.pale; P.t += dt; if (!c.who && P.t < 7) return;
+  if (P.t < 12 || (P.n = (P.n || 0) + 1) % 60 === 0) dressPale(c);
+  if (!P.ready) return;
+  PALE_U.value = CALM ? 1 : Math.min(1, PALE_U.value + dt * 1.6);
+}
+function unhaunt(c) { for (const t of c.pale.parts.values()) t.removeFromParent(); for (const g of c.pale.own.values()) for (const m of g) if (m) m.dispose(); c.pale.parts.clear(); c.pale.own.clear(); }
+/* its shaders are made beside the race, never in it: shown once they are there */
+async function wakeGhost() {
+  const c = [...byId.values()].find(x => x.ghost); if (!c || c.pale.ready || c.pale.waking) return; c.pale.waking = true;
+  for (let n = 0; n < 60 && !c.who && !c.gone; n++) await new Promise(done => setTimeout(done, 200));
+  await new Promise(done => setTimeout(done, 300)); if (c.gone) return;
+  dressPale(c); c.root.visible = true; const own = c.root.parent;
+  try { if (renderer.compileAsync && own) await renderer.compileAsync(c.root, camera, own === line?.cars ? line.scene : scene); } catch (e) {}
+  if (!c.gone) { c.pale.ready = true; c.root.visible = !film; }
+}
 const NP = 900;
 const pPos = new Float32Array(NP * 3), pSize = new Float32Array(NP), pAlpha = new Float32Array(NP), pShade = new Float32Array(NP);
 const pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP), pMax = new Float32Array(NP), pGrow = new Float32Array(NP), pA0 = new Float32Array(NP);
@@ -791,14 +838,14 @@ const motion = () => typeof RaceMotion === "undefined" ? null : RaceMotion;   //
 /* ---------- a car with its driver and real-feeling motion ---------- */
 class Car {
   /* look: what the player wears, ride: what they ride instead of their car (My house, shells.js). Only looks: the place on the road, the shadow and the name stay the same */
-  constructor(ch, lane, label, me, id, team, look, ride, paint) {
-    this.id = id;
+  constructor(ch, lane, label, me, id, team, look, ride, paint, ghost) {
+    this.id = id; this.ghost = !!ghost;
     const G = build(ch, ride ? '' : paint), sp = G.spec, w = sp.w;
     if (G.users >= 0) { G.users++; this.shell = G; }
     this.coat = paint ? paint[0] : ''; this.ch = ch; this.sp = sp; this.name = ch.name; this.lane = lane; this.z = 0.6 + lane * LANE_W + LANE_W / 2 - 0.6;
     this.root = new THREE.Group(); this.yawG = new THREE.Group(); this.body = new THREE.Group();
     this.root.add(this.yawG); this.yawG.add(this.body);
-    const sh = new THREE.Mesh(SHADOW_GEO, SHADOW_MAT); sh.position.y = 0.025; this.root.add(sh);
+    const sh = new THREE.Mesh(SHADOW_GEO, ghost ? PALE_SHADOW : SHADOW_MAT); sh.position.y = 0.025; this.root.add(sh);
     this.body.add(G.wear(new THREE.Mesh(G.body, MAT), 'body'));
     const dm = new THREE.MeshStandardMaterial({ map: G.decal, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 });
     let [dx, dy, dz, dw, dh] = sp.decal;
@@ -848,8 +895,9 @@ class Car {
     /* with teams the name is on the team's plate; mine has a white rim and the arrow */
     const nt = nameTex(label || ch.name, ch.tag, me, team, typeof isBotSeat === 'function' && isBotSeat(id)), wide = nt.image.width / 640;
     const nm = new THREE.Mesh(new THREE.PlaneGeometry(3.7 * wide, 1.16).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+      new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: ghost ? 0.78 : 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     this.nameAt = 5 + 3.7 * (wide - 1) / 2 + (wide > 1 ? 0.25 : 0); this.nameWide = wide; nm.position.set(-this.nameAt, 0.03, 0); nm.renderOrder = 2; this.root.add(nm); this.label3 = nm;
+    if (ghost) haunt(this);
     this.reset();
   }
   /* another vehicle in place of the car: the car's own parts are put away, its wheels and smoke replaced */
@@ -927,7 +975,7 @@ class Car {
      between racers says so with a dispose() of its own. */
   leave() {
     if (this.shell && !--this.shell.users) this.shell.drop(); this.shell = null;
-    this.gone = true; this.root.removeFromParent(); if (this.who) { this.who.root.removeFromParent(); this.who.dispose(); }
+    this.gone = true; this.root.removeFromParent(); if (this.pale) unhaunt(this); if (this.who) { this.who.root.removeFromParent(); this.who.dispose(); }
     const free = m => { if (m.userData && m.userData.model) return; /* shared by all of its kind (models3d.js) */ if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); };
     const n = this.label3; n.material.map.dispose(); free(n); for (const d of this.stick) d.geometry.dispose(); this.stick[0].material.dispose();
     if (this.lines) free(this.lines); if (this.bubble) this.bubble.material.dispose();
@@ -955,7 +1003,8 @@ class Car {
     this.x = TRACK_START + m.x * LEN + garage;
     this.v = go ? go.v : clamp(m.v * LEN + (garage && sec > 0 ? 5 * (1 - sec / 0.9) : 0), -9, 12);
     const rush = this.rush = go || CALM ? 0 : m.rush || 0;
-    if (!go && !this.home && this.p >= 1 && m.x > 0.999) { this.home = true; this.cheerT = 2.6; SOUND.finish(this); this.feel('finish'); }   // over the line, not before
+    if (!go && !this.home && this.p >= 1 && m.x > 0.999) { this.home = true; this.cheerT = 2.6; if (!this.ghost) SOUND.finish(this); this.feel('finish'); }   // over the line, not before
+    if (this.pale) pale(this, dt);
     let a = go ? go.a : clamp(m.a * LEN * 0.22, -15, 7.5);
     const braking = this.v * a < 0 && Math.abs(this.v) > 0.4;
     if (!braking) a = Math.max(a, -5.5);
@@ -964,11 +1013,11 @@ class Car {
     if (this.pop > 0 && this.bubble) { this.pop = Math.max(0, this.pop - dt * 5); const k = 1 + Math.sin(this.pop * Math.PI) * 0.25; this.bubble.scale.set(2.5 * k, 1.9 * k, 1); }
     this.dist += this.v * dt;
     // launch from standstill: wheelspin and tyre smoke
-    if (Math.abs(vPrev) < 1.6 && a > 4.5) { if (this.burnT <= 0) SOUND.launch(this); if (this.burnT <= 0 && this.sp.springy) this.bobV += 0.9; this.burnT = Math.max(this.burnT, 0.35); }
+    if (Math.abs(vPrev) < 1.6 && a > 4.5) { if (this.burnT <= 0 && !this.ghost) SOUND.launch(this); if (this.burnT <= 0 && this.sp.springy) this.bobV += 0.9; this.burnT = Math.max(this.burnT, 0.35); }
     // hard braking or snapping into reverse: skid
     if ((braking && Math.abs(a) > 9 && Math.abs(this.v) > 1.2) || (vPrev > 0.6 && this.v <= 0.6 && vd < -0.5)) {
       if (this.skidT <= 0) this.yawV += (Math.random() < .5 ? -1 : 1) * (0.9 + Math.abs(this.v) * 0.12);
-      if (this.skidT <= 0 && !(this.V && !this.wheels.length)) SOUND.skid(this);
+      if (this.skidT <= 0 && !this.ghost && !(this.V && !this.wheels.length)) SOUND.skid(this);
       this.skidT = 0.3;
     }
     this.burnT -= dt; this.skidT -= dt;
@@ -1007,6 +1056,8 @@ class Car {
     this.cheer += (ch - this.cheer) * Math.min(1, dt * 6);
     this.flips.forEach((f, i) => { f.rotation.z = -0.4 + this.cheer * (1.8 + Math.sin(t * 14 + i * 2) * 0.35); });
     this.stand();
+    if (this.name3) this.name3.visible = !!grid;
+    if (this.ghost) return;   // it leaves no smoke, no dust, no marks and no splash
     // effects
     if (this.V && !this.wheels.length) this.lastSkidX = null;   // nothing touches the road: no marks, no tyre smoke
     else if (this.burnT > 0 || this.skidT > 0) {
@@ -1031,7 +1082,6 @@ class Car {
     // through a ford (race-works.js): water flies from every wheel, a fan to either side, and a car that comes in fast is heard
     const wet = !grid && this.splash(dt);
     const dust = !grid && !wet && (film ? film.dust : place.road.dust); if (dust && !(this.V && !this.wheels.length) && Math.abs(this.v) > 1.2) { this.dustT = (this.dustT || 0) + dt * Math.min(9, 1.5 + Math.abs(this.v) * 0.8); while (this.dustT > 1) { this.dustT -= 1; const w = this.sp.w; this.puffAt(w.rx - 0.2, 0.14, w.z * (Math.random() < 0.5 ? 1 : -1), -this.v * 0.12, 0.25 + Math.random() * 0.35, (Math.random() - 0.5) * 0.7, 0.3, 1.25, 0.9 + Math.random() * 0.4, 0.3, 2); } }
-    if (this.name3) this.name3.visible = !!grid;
     this.puff += dt * (2.5 + Math.max(0, a) * 1.6 + Math.abs(this.v) * 0.3);
     while (this.puff > 1) {
       this.puff -= 1;
@@ -1120,7 +1170,7 @@ function engineSounds(dt, cars) {
   if (!audio()) { quiet(); return; }
   if (!sfx.eng) { sfx.eng = engineVoice(18); sfx.pack = engineVoice(-12); }
   const me = cars.find(c => c.me);
-  let avg = 0, n = 0; for (const c of cars) if (c !== me) { avg += Math.abs(c.v); n++; }
+  let avg = 0, n = 0; for (const c of cars) if (c !== me && !c.ghost) { avg += Math.abs(c.v); n++; }
   avg = n ? avg / n : 0;
   if (me) {
     const sp = Math.abs(me.v), th = Math.max(0, me.a) / 7.5, braking = me.v * me.a < 0;
@@ -1209,7 +1259,7 @@ function drawStrip(now) {
     if (!f) { f = document.createElement('img'); f.alt = ''; strip.appendChild(f); faces.set(c.id, f); }
     const rec = typeof avatarById === 'function' ? avatarById(c.avatarId) || avatarById(DEFAULT_AVATAR_ID) : null;
     const src = rec && (typeof avatarSrc === 'function' ? avatarSrc({ avatarId: rec.id, look: c.look }) : rec.src); if (rec && f.getAttribute('src') !== src) f.setAttribute('src', src);
-    const cls = (c.me ? 'me' : '') + (c.team ? ' t' + c.team : ''); if (f.className !== cls) f.className = cls;
+    const cls = (c.me ? 'me' : '') + (c.ghost ? 'gh' : '') + (c.team ? ' t' + c.team : ''); if (f.className !== cls) f.className = cls;
     const tf = 'translateX(' + (motion().at(c.id, now).x * w).toFixed(1) + 'px)'; if (f._tf !== tf) { f._tf = tf; f.style.transform = tf; }
   }
 }
@@ -1225,10 +1275,11 @@ function clearCars() { for (const c of byId.values()) c.leave(); byId.clear(); }
 // (Re)build the field when the set of racers changes: lanes follow seat order.
 /* what they wear and ride, only if it is something this page knows and it belongs to this character */
 const rideOf = r => typeof avatarRide === 'function' ? avatarRide(r) : '', paintOn = r => typeof avatarPaint === 'function' ? avatarPaint(r) : '', wears = r => (typeof avatarDress === 'function' ? avatarDress(r) : '') + '/' + rideOf(r);
+const real = rows => rows.some(r => r.ghost) ? rows.filter(r => !r.ghost) : rows, whole = rows => fieldSig(rows) + '/' + lanesFor(rows) + (rows.length === real(rows).length ? '' : '~');
 const fieldSig = rows => lang() + '#' + rows.map(r => r.id + ':' + (r.avatarId || '') + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.team || 0) + ':' + wears(r)).join('|');
-const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0) && c.wears === wears(r);
+const sameCar = (c, r, i) => c && c.lang === lang() && c.lane === i && c.label === r.name && c.avatarId === r.avatarId && c.me === !!r.me && c.team === (r.team || 0) && c.wears === wears(r) && c.ghost === !!r.ghost;
 function newCar(r, i) {
-  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team, r.look, rideOf(r), paintOn(r)); c.wears = wears(r);
+  const c = new Car(charFor(r.avatarId), i, r.name, !!r.me, r.id, r.team, r.look, rideOf(r), paintOn(r), r.ghost); c.wears = wears(r);
   c.look = r.look; c.team = r.team || 0; c.label = r.name; c.avatarId = r.avatarId; c.me = !!r.me; c.lang = lang(); return c;
 }
 // v2.270.0: a lane is a racer's own for the round, also when somebody leaves
@@ -1252,6 +1303,7 @@ function syncField(rows, total) {
     scene.add(c.root); byId.set(r.id, c);
   });
   for (const c of keep.values()) c.leave();
+  if (rows.length !== real(rows).length) wakeGhost();
 }
 /* v2.143.0 (the owner, 25 Dec 2026: "start their typing … as soon as
    possible", "fair and square no matter what device"): everything heavy is
@@ -1315,7 +1367,7 @@ function paintSlots(n) {
   line.slots.add(new THREE.Mesh(merge(L), MAT));
 }
 function moveIn(rows) {
-  paintSlots(rows.length); line.cars.position.set(rows.length * LANE_W / 2, 0, 0);
+  const n = lanesFor(rows); paintSlots(n); line.cars.position.set(n * LANE_W / 2, 0, 0);
   for (const c of byId.values()) {
     line.cars.add(c.root);
     if (!c.name3) { c.name3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.label3.material.map, transparent: true, depthTest: false, fog: false })); c.name3.scale.set(2.3 * c.nameWide, 0.72, 1); c.name3.center.set(0.5, 0.5); c.name3.position.set(2.2, 0.16, 0); c.name3.renderOrder = 8; c.root.add(c.name3); }
@@ -1326,7 +1378,7 @@ function moveOut() { for (const c of byId.values()) { scene.add(c.root); if (c.n
 /* where the camera ends: the player's own car in front, as many of the others
    as fit, all of it in the strip under the number */
 function pose(W, H, rows, q, out) {
-  const n = rows.length, mine = Math.max(0, rows.findIndex(r => r.me)), lane = i => line.cars.position.x - (0.6 + i * LANE_W + LANE_W / 2 - 0.6);
+  const n = lanesFor(rows), at = Math.max(0, rows.findIndex(r => r.me)), mine = rows[at] ? slotOf(rows[at], at) : 0, lane = i => line.cars.position.x - (0.6 + i * LANE_W + LANE_W / 2 - 0.6);
   const tall = W < H, cap = tall ? 3 : 10, see = Math.min(n, cap), foot = Math.max(34, H * 0.075), strip = Math.max(150, H * 0.31) - foot;
   gcam.fov = tall ? 50 : 40; const vf = Math.tan(THREE.MathUtils.degToRad(gcam.fov) / 2);
   const ppu = Math.min(strip * 0.94 / 3.2, W * 0.9 / (see * LANE_W + 0.5)), d1 = H / (2 * vf * ppu);
@@ -1354,7 +1406,7 @@ function size(W, H) { window.TPGL.size(renderer, W, H, lineRatio(W, H)); pMat.un
 async function warmLine(rows, free) {
   if (gridOk === false) return;
   if (!line || line.id !== place.id) { await buildLine(); await rest(); if (!free() || running || grid) return; }
-  if (gridOk && line.n === rows.length) return;
+  if (gridOk && line.n === lanesFor(rows)) return;
   moveIn(rows); const W = innerWidth, H = innerHeight, gl = renderer.getContext(), px = new Uint8Array(4), times = [];
   try {
     size(W, H); pose(W, H, rows, 1, gcam); for (const i of [0, 1, 2]) lamp(i, '#ff3b28'); for (const c of byId.values()) if (c.name3) c.name3.visible = true;   // everything the count shows is drawn once here
@@ -1408,35 +1460,37 @@ function lineEnd() {
      filmEnd()                                  everything back to the race */
 let film = null, fly = null, flown = null;
 const stageOf = { renderer, scene, MAT, smoke, skid, pMat, calm: () => CALM, clock: () => clock(), always: () => ALWAYS,
-  ratio: () => pixelRatio, cars: () => [...byId.values()], def: id => want2(id), busy: () => warming || running || !!grid,
+  ratio: () => pixelRatio, cars: () => [...byId.values()].filter(c => !c.ghost), def: id => want2(id), busy: () => warming || running || !!grid,
   paper: (track, u0, u1, D, lanes, lw, o) => paintRoad(u0, u1, D, lanes, o, track.road, lw),
-  take(f) { film = f; if (f.dust) pMat.uniforms.uDust.value.set(f.dust); quiet(); for (const c of byId.values()) { f.scene.add(c.root); c.say(''); c.lastSkidX = null; } f.scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0; for (let i = 0; i < NS; i++) sAge[i] = 7, skid.setMatrixAt(i, tmpM.makeScale(0, 0, 0)); skid.instanceMatrix.needsUpdate = true; },
-  give() { film = null; if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust); for (const c of byId.values()) { scene.add(c.root); c.root.visible = true; c.x = GARAGE_X; c.v = 0; c.dist = 0; c.burnT = 0; c.skidT = 0; c.lastSkidX = null; c.stand(); } scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0;
+  take(f) { film = f; if (f.dust) pMat.uniforms.uDust.value.set(f.dust); quiet(); for (const c of byId.values()) { f.scene.add(c.root); if (c.ghost) c.root.visible = false; c.say(''); c.lastSkidX = null; } f.scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0; for (let i = 0; i < NS; i++) sAge[i] = 7, skid.setMatrixAt(i, tmpM.makeScale(0, 0, 0)); skid.instanceMatrix.needsUpdate = true; },
+  give() { film = null; if (place.road.dust) pMat.uniforms.uDust.value.set(place.road.dust); for (const c of byId.values()) { scene.add(c.root); c.root.visible = !c.ghost || c.pale.ready; c.x = GARAGE_X; c.v = 0; c.dist = 0; c.burnT = 0; c.skidT = 0; c.lastSkidX = null; c.stand(); } scene.add(smoke, skid); for (let i = 0; i < NP; i++) pLife[i] = 0;
     if (renderer.domElement.parentNode !== host) host.insertBefore(renderer.domElement, host.firstChild); resize(); },
   drive(dt, t) { for (const c of byId.values()) if (c.root.visible) c.update(dt, t); updateSmoke(dt); updateMarks(dt); } };
 const want2 = async id => { const d = defs[id]; if (d && !d.then) return d; if (d) return d; const w = wanted; const p = want(id); wanted = w; return p; };
 const flying = () => fly || (fly = import('./race-fly.js' + new URL(import.meta.url).search).then(m => flown = m.makeFilm(stageOf)));
 const rest = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, { timeout: 500 }) : setTimeout(done, 50));
-const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(rows);
+const ready = rows => !!renderer && Race3D.ok && warmed === fieldSig(real(rows));   // nobody loses the 3D race for a ghost that isn't there yet
+let full = '', plain = false;   // full: what was last made ready, with the ghost; plain: this device is too slow for one
+const crew = rows => plain ? real(rows) : rows;
 function giveUp() { window.Race3D.ok = false; running = false; quiet(); document.dispatchEvent(new CustomEvent('race3d-off')); }
 async function warm(rows, free, total) {
   if (!renderer || warming || !window.Race3D.ok || running || grid) return;
-  settle(); if (film && !(ready(rows) && (!total || lenFor(total) === LEN) && (!rows.some(r => r.me) || gridOk === false || (line && line.id === place.id && gridOk && line.n === rows.length)))) flown.hold();   // the film waits a moment
-  if (ready(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); }
-    if (rows.some(r => r.me) && gridOk !== false && !(line && line.id === place.id && gridOk && line.n === rows.length)) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } if (gridOk) document.dispatchEvent(new CustomEvent('race3d-line')); } return; }
+  rows = crew(rows); settle(); if (film && !(ready(rows) && (!total || lenFor(total) === LEN) && (!rows.some(r => r.me) || gridOk === false || (line && line.id === place.id && gridOk && line.n === lanesFor(rows))) && full === whole(rows))) flown.hold();   // the film waits a moment
+  if (ready(rows) && full === whole(rows)) { if (total && lenFor(total) !== LEN) { await rest(); if (free() && !running && ready(rows)) syncField(rows, total); }
+    if (rows.some(r => r.me) && gridOk !== false && !(line && line.id === place.id && gridOk && line.n === lanesFor(rows))) { warming = true; try { await warmLine(rows, free); } catch (e) { gridOk = false; } finally { warming = false; } if (gridOk) document.dispatchEvent(new CustomEvent('race3d-line')); } return; }
   warming = true;
   try {
     for (let i = 0; i < rows.length; i++) {
       await rest(); if (!free()) return;
-      const c = byId.get(rows[i].id), sp = spare.get(rows[i].id);
-      if (sameCar(c, rows[i], i) || sameCar(sp, rows[i], i)) continue;
+      const c = byId.get(rows[i].id), sp = spare.get(rows[i].id), at = slotOf(rows[i], i);
+      if (sameCar(c, rows[i], at) || sameCar(sp, rows[i], at)) continue;
       if (sp) sp.leave();
-      spare.set(rows[i].id, newCar(rows[i], i));
+      spare.set(rows[i].id, newCar(rows[i], at));
     }
     await rest(); if (!free() || running) return;
     syncField(rows, total);
     for (const c of spare.values()) c.leave(); spare.clear();
-    for (let n = 0; n < 40 && [...byId.values()].some(c => !c.who); n++) await new Promise(done => setTimeout(done, 200));
+    for (let n = 0; n < 40 && [...byId.values()].some(c => !c.who || (c.ghost && !c.pale.ready)); n++) await new Promise(done => setTimeout(done, 200));
     await rest(); if (!free() || running) return;
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
     await rest(); if (!free() || running) return;
@@ -1447,16 +1501,16 @@ async function warm(rows, free, total) {
     draw(); for (const o of all) o.frustumCulled = true;
     for (let n = 0; n < 3; n++) { await rest(); if (!free() || running) return; times.push(draw()); }
     times.sort((a, b) => a - b);
-    if (times[1] > SLOW_MS && !ALWAYS) { if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
-    warmed = fieldSig(rows);
+    if (times[1] > SLOW_MS && !ALWAYS) { if (rows.length !== real(rows).length) { plain = true; return; } if (SHADE.on) { noShade(); return; } if (pixelRatio > 1) { pixelRatio = 1; return; } if (place !== LIGHT) { heavy.add(place.id); return; } giveUp(); return; }
+    warmed = fieldSig(real(rows)); full = whole(rows);
     if (rows.some(r => r.me) && gridOk !== false) try { await warmLine(rows, free); } catch (e) { gridOk = false; }
-  } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === rows.length) document.dispatchEvent(new CustomEvent('race3d-line')); }
+  } catch (e) { giveUp(); } finally { warming = false; if (gridOk && ready(rows) && line && line.n === lanesFor(rows)) document.dispatchEvent(new CustomEvent('race3d-line')); }
 }
 let last = 0, frames = 0, crawl = 0, fpsT = 0, slow = 0, tallW = 0, tallH = 0;
 /* the room's own clock, so that what lives beside the road is the same on every screen; and how the race stands: calm on the last stretch */
 const clock = () => ((typeof mpServerNow === 'function' && mpServerNow()) || Date.now()) / 1000 % 3600;
 let nowMood = { joy: 0.35, calm: 0 };
-function mood() { let me = null, top = 0; for (const c of byId.values()) { top = Math.max(top, c.p); if (c.me) me = c; } nowMood.joy = top >= 1 ? 1 : 0.35 + top * 0.3; const near = me && me.p < 1 ? THREE.MathUtils.smoothstep(me.p, 0.8, 0.9) : 0; nowMood.calm += (near - nowMood.calm) * 0.03; return nowMood; }
+function mood() { let me = null, top = 0; for (const c of byId.values()) { if (c.ghost) continue; top = Math.max(top, c.p); if (c.me) me = c; } nowMood.joy = top >= 1 ? 1 : 0.35 + top * 0.3; const near = me && me.p < 1 ? THREE.MathUtils.smoothstep(me.p, 0.8, 0.9) : 0; nowMood.calm += (near - nowMood.calm) * 0.03; return nowMood; }
 /* a chip that is behind, or hangs, is given nothing more until it answers (TPGL, app-common.js) */
 const awake = () => !window.TPGL.awake || window.TPGL.awake(renderer);
 function loop(now) {
@@ -1468,6 +1522,7 @@ function loop(now) {
   if (awake()) { renderer.render(scene, camera); frames++; } fpsT += dt;
   if (fpsT >= 1) { const fps = frames / fpsT; frames = 0; fpsT = 0; slow = fps < 45 ? slow + 1 : 0;
     crawl = fps < 14 && !document.hidden ? crawl + 1 : 0;   // v2.143.0: nobody types beside a slide show
+    if (crawl >= 2 && pixelRatio <= 1 && !plain && !ALWAYS && [...byId.values()].some(c => c.ghost)) { plain = true; slow = crawl = 0; if (shellNow && shellNow._args) rrgRacePaint(...shellNow._args); return; }   // the first to go is the one who isn't there
     if (crawl >= 2 && pixelRatio <= 1 && !ALWAYS) { giveUp(); return; }
     if (slow >= 2 && SHADE.on && !ALWAYS) { noShade(); slow = 0; }
     else if (slow >= 2 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); slow = 0; resize(); } }
@@ -1487,10 +1542,10 @@ function paint(shell, rows, total) {
   const share = innerWidth < 700 && shell.id === 'raceBarRound' ? 0.3 : 0.42;
   const hh = Math.round(Math.min(Math.max(200, 200 + (lanesFor(rows) - 4) * 20), Math.max(200, tallH * share)));
   if (host.style.height !== hh + 'px') { host.style.height = hh + 'px'; if (!grid) resize(); }
-  syncField(rows, total); rowsNow = rows;
+  rows = crew(rows); syncField(rows, total); rowsNow = rows;
   for (const r of rows) { const c = byId.get(r.id); if (c) { c.setProgress(r.finished ? 1 : Math.min(r.p, 0.9999)); c.say(window.TPLive ? window.TPLive.over(r.id) : ''); } }
   // passed, or passed by: the same face for the same moment in every game
-  const order = rows.slice().sort((a, b) => b.p - a.p).map(r => r.id);
+  const order = real(rows).slice().sort((a, b) => b.p - a.p).map(r => r.id);
   order.forEach((id, i) => { const c = byId.get(id); if (!c) return; if (c.rank !== undefined && c.p > 0 && c.p < 1 && c.rank !== i) c.feel(i < c.rank ? 'overtake' : 'overtaken'); c.rank = i; });
   if (!running && !grid) { running = true; requestAnimationFrame(loop); }
   return true;

@@ -114,7 +114,7 @@
     var bar = q(".cn-bar.b").offsetHeight, laneH = (rh - bar - 14) / rows;
     var s = Math.min(laneH / (rows === 1 ? 46 : 52), (rw * .8) / (cols * 60 + 34), 3.4);
     if (!deep) rs.forEach(function(r, i){
-      var k = document.createElement("div"); k.className = "cn-kart" + (r.me ? " me" : "");
+      var k = document.createElement("div"); k.className = "cn-kart" + (r.me ? " me" : "") + (r.ghost ? " ghost" : "");
       var lane = rows === 1 ? 0 : (i % 2 ? 0 : 1), col = Math.floor(i / rows);
       k.innerHTML = '<i class="cn-puff"></i>' + kart(r) + ((r.me && rs.length > 1) || rs.length <= 4 && rs.length > 1 ? "<b>" + nameHTML(r) + "</b>" : "");
       k.style.left = (rw * .87 - (col + 1) * 60 * s - (lane ? 0 : 20 * s) + 26 * s - 26) + "px";
@@ -123,7 +123,7 @@
       road.appendChild(k);
       // the engine shakes the body on its wheels, each kart in its own time
       move(k.querySelector(".rb-body"), [{ transform: "translate(0,0)" }, { transform: "translate(.5px,-1px) rotate(-.6deg)" }, { transform: "translate(-.4px,0) rotate(.4deg)" }], { duration: 95 + i * 9, iterations: Infinity, easing: "linear" });
-      move(k.querySelector(".cn-puff"), [{ transform: "translate(0,0) scale(.4)", opacity: .9 }, { transform: "translate(-16px,-9px) scale(1.7)", opacity: 0 }], { duration: 620 + i * 47, iterations: Infinity, easing: "ease-out", fill: "none" });
+      if (!r.ghost) move(k.querySelector(".cn-puff"), [{ transform: "translate(0,0) scale(.4)", opacity: .9 }, { transform: "translate(-16px,-9px) scale(1.7)", opacity: 0 }], { duration: 620 + i * 47, iterations: Infinity, easing: "ease-out", fill: "none" });
     });
     // the picture closes in until GO!
     var left = Math.max(600, o.left || 0);

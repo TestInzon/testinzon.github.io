@@ -35,7 +35,7 @@
     "sd.lobbyH": "users", "sd.sessionBoard": "trophy", "sd.addBot": "bot", "sd.startMatch": "play", "sd.inviteFriends": "userplus",
     "sd.sendInvites": "send", "sd.leaderboardH": "trophy", "sd.hidePre": "eyeoff", "sd.gradeMe": "check", "sd.peek": "eye",
     "sd.previewPassage": "eye", "sd.tryAgain": "repeat", "sd.retryRound": "repeat", "sd.retryAll": "restart", "sd.playAgain": "restart", "rd.btn": "check", "rd.toLobby": "users", "sd.changeVerses": "book", "sd.changePassage": "pencil",
-    "sd.chooseMusic": "music", "sd.guestSetupH": "user", "sd.waitingTitle": "hourglass", "sd.raceH": "flag",
+    "sd.chooseMusic": "music", "sd.guestSetupH": "user", "sd.waitingTitle": "hourglass", "sd.raceH": "flag", "gh.switch": "flag",
     "sd.endRound": "stop", "sd.closeGame": "x", "fr.accept": "check", "fr.decline": "x", "sd.leaveGame": "signout", "sd.roundsSetting": "repeat",
     "sd.liveCounterT": "chart", "sd.recapH": "trophy", "sd.gameRecapH": "trophy",
     "st.mpH": "users", "st.settingsH": "gear", "st.hidePre": "eyeoff", "st.lenLabel": "clock", "st.timeSoFar": "clock", "st.roundsLabel": "repeat",

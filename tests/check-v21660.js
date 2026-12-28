@@ -40,7 +40,7 @@ const play = o => { const log = [], timers = []; let busy = !!o.film; const seat
 // 4. its words, its place and its message
 const T = (k) => (app.match(new RegExp('"' + k.replace(/\./g, "\\.") + '": \\{ en: "([^"]+)", ko: "([^"]+)"')) || []).slice(1);
 check("it is called what the picture says, in both languages", ["en", "ko"].every((l, i) => T("ach.all_one.name")[i] === (pod.match(new RegExp("\\b" + l + ': \\{[^}]*?one: "([^"]+)"')) || [])[1] + "!"));
-check("one achievement for all the games, in a group of its own", (app.match(/program: "together"/g) || []).length === 1 && T("ach.groupTogether").join() === "Every game,모든 게임");
+check("the achievements that belong to no one game, in a group of their own: ten together, and your best self beaten (v2.636.0)", (app.match(/program: "together"/g) || []).length === 2 && T("ach.groupTogether").join() === "Every game,모든 게임");
 { const said = [], w = {}; let run; vm.runInNewContext(read("ach-toast.js"), { window: w, Date, Math, setTimeout: f => { run = f; return 1; } }); w.TPAch.setup(l => said.push(l.map(x => x.name).join()));
   ["a", "b", "c"].forEach(n => w.TPAch.push({ name: n })); w.TPAch.push({ name: "one", first: true }); run();
   check("among several it is named first, never lost in 'and 1 more'", said[0] === "one,a,b,c" && /first: def\.program === "together"/.test(app)); }

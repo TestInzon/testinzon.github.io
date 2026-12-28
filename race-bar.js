@@ -145,7 +145,7 @@ function rrgEdges(box, rows, total, a, b, see){   // see(id): it can be seen all
     const out = (rows || []).filter(function(r){ return !r.me && side[1](r) && !(see && see(r.id)); }).sort(function(x, y){ return (x.p - y.p) * side[2]; });
     const html = out.slice(0, 3).map(function(r){
       const av = avatarById(r.avatarId) || avatarById(DEFAULT_AVATAR_ID), d = me && !r.team ? Math.abs(w(r) - w(me)) : 0;
-      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + '" data-id="' + r.id + '">' + (av ? '<img alt="" src="' + avatarSrc(r) + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
+      return '<span class="rb-edge' + (r.team ? " tm-" + r.team : "") + (r.ghost ? " is-ghost" : "") + '" data-id="' + r.id + '">' + (av ? '<img alt="" src="' + avatarSrc(r) + '">' : "") + (d ? "<b>" + (side[2] > 0 ? "+" : "−") + d + "</b>" : "") + "</span>"; }).join("") +
       (out.length > 3 ? '<span class="rb-edge rb-more"><b>' + (out.length - 3) + "</b></span>" : "");
     const col = el.children[n];
     if (col._html !== html){ col._html = html; col.innerHTML = html; }
@@ -386,7 +386,9 @@ function rrgRaceBarPaint(shell, rows){
   // (rows arrive in seat order, so ties keep the crown
   // with the earlier seat — stable, no flicker).
   let leader = null;
-  rows.forEach(function(r){ if (!leader || r.p > leader.p || (r.p === leader.p && r.done && r.done < (leader.done || Infinity))) leader = r; });   // v2.270.0: of those who are home, the first
+  rows.forEach(function(r){ if (r.ghost) return; if (!leader || r.p > leader.p || (r.p === leader.p && r.done && r.done < (leader.done || Infinity))) leader = r; });
+  if (rows.length === 2 && rows[0].ghost && rows[0].p > leader.p) leader = null;   // alone behind your best run: no crown until you are past it
+  // v2.270.0: of those who are home, the first
   rows.forEach(function(r){
     seen[r.id] = true;
     let m = shell._markers[r.id];
@@ -398,7 +400,7 @@ function rrgRaceBarPaint(shell, rows){
       track.appendChild(m);
       shell._markers[r.id] = m;
     }
-    m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "") + (r.team ? " tm-" + r.team : "");
+    m.className = "rb-marker lane-" + (r.lane ? "b" : "a") + (r.me ? " is-me" : "") + (r.ghost ? " is-ghost" : "") + (r.team ? " tm-" + r.team : "");
     // v2.62.1: each character drives its own little vehicle (built once per avatar)
     const vk = sdVehicleKey(r);
     if (m.dataset.veh !== vk){ m.querySelector(".rb-rig").innerHTML = sdVehicleHTML(vk); m.dataset.veh = vk; }
@@ -444,7 +446,7 @@ function rrgRaceMove(rows, total){
       o.done = (r.sub && r.sub.submittedAt) || r.homeAt || RB_SLOTS.home[r.id] || (RB_SLOTS.home[r.id] = (typeof mpServerNow === "function" && mpServerNow()) || Date.now());
       if (!RB_SLOTS.zoom[r.id]){
         RB_SLOTS.zoom[r.id] = 1;
-        if (RB_SLOTS.of[r.id] !== undefined && 1 - RaceMotion.at(r.id, now).x > 0.08) try { if (window.TPSfx) window.TPSfx.play("raceZoom"); } catch(e){}
+        if (!r.ghost && RB_SLOTS.of[r.id] !== undefined && 1 - RaceMotion.at(r.id, now).x > 0.08) try { if (window.TPSfx) window.TPSfx.play("raceZoom"); } catch(e){}
       }
     }
     r.done = o.done || 0;
@@ -472,6 +474,7 @@ function rrgRacePaint(shell, rows, total){
   if (window.RaceTrack){ const k = RaceTrack.now().id; if (shell.dataset.track !== k) shell.dataset.track = k; }
   if (!rows){ shell.hidden = true; if (window.RaceWatch) RaceWatch.paint(shell, null); return; }
   if (shell.hidden){ shell.hidden = false; shell._seen = shell._ro ? !!shell.offsetParent : shell._seen; }
+  const racers = rows; if (window.TPGhost) rows = TPGhost.along(rows);   // v2.636.0: alone, your best run beside you (ghost.js)
   rrgRaceMove(rows, total);
   if (!rbSeen(shell)){ shell._round = ""; return; }
   if (!shell.firstChild){
@@ -490,15 +493,17 @@ function rrgRacePaint(shell, rows, total){
   /* v2.270.0: a lane is yours for the whole round. It went by the order of the
      seats, so a player who left moved the cars behind them across the road. */
   const key = RB_SLOTS.key;
-  rows.forEach(function(r){ if (RB_SLOTS.of[r.id] === undefined) RB_SLOTS.of[r.id] = RB_SLOTS.n++; });
+  if (window.TPGhost && !RB_SLOTS.n && (racers !== rows || rrgGhostLane(rows))) RB_SLOTS.n = 1;   // the far lane is your best run's
+  racers.forEach(function(r){ if (RB_SLOTS.of[r.id] === undefined) RB_SLOTS.of[r.id] = RB_SLOTS.n++; });
+  if (racers !== rows) RB_SLOTS.of[rows[0].id] = 0;
   rows.forEach(function(r){ r.slot = RB_SLOTS.of[r.id]; r.lane = r.slot % 2; r.lanes = RB_SLOTS.n; });
   // v2.143.0: 3D or flat is settled once, when a round's road first shows, and
   // 3D only when all of it is ready. Nobody waits for a car.
   if (shell._round !== key){ shell._round = key; shell._deep = !!(window.Race3D && window.Race3D.ok && window.Race3D.ready(rows)); }
-  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ if (window.RaceWatch) RaceWatch.paint(shell, rows, total); return; }
+  if (!slim && shell._round && shell._deep && window.Race3D.ok && window.Race3D.paint(shell, rows, total)){ if (window.RaceWatch) RaceWatch.paint(shell, racers, total); return; }
   shell.classList.remove("r3d");
   rrgRaceBarPaint(shell, rows);
-  if (window.RaceWatch) RaceWatch.paint(shell, rows, total);   // v2.320.0: who is home can look along the race
+  if (window.RaceWatch) RaceWatch.paint(shell, racers, total);   // v2.320.0: who is home can look along the race
 }
 /* Who is next to you on the road, in words: the one ahead, or, in front, the
    one behind. Passing someone, or being passed, is said first for a moment.
@@ -510,6 +515,14 @@ const RB_VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScri
 function rrgRaceRow(room, p){
   return { id: p.playerId, name: p.name || RRG.t("shell.player"), avatarId: p.avatarId || "", look: p.look || null, me: p.playerId === mpState.playerId, team: typeof TPTeams !== "undefined" && TPTeams.live(room) ? TPTeams.of(room, p.playerId) : 0 };
 }
+/* v2.636.0: the round to come as it will stand on the road: with your best run in the far lane, or that lane kept free. */
+function rrgGhostLane(rows){ return !!window.TPGhost && rows.length < 10 && TPGhost.lane(); }
+function rrgNextRows(rows){
+  if (!window.TPGhost) return rows;
+  const all = TPGhost.next(rows), off = all !== rows || rrgGhostLane(rows) ? 1 : 0;
+  if (off) all.forEach(function(r, i){ r.slot = all !== rows ? i : i + 1; r.lanes = rows.length + 1; });
+  return all;
+}
 /* Alone: the same road, with your own car on it (Fast & Victorious' 3, 2, 1 too).
    Stamp the Word on a phone has the slim road, so it fetches nothing for it. */
 function rrgSoloWarm(){
@@ -520,7 +533,7 @@ function rrgSoloWarm(){
   // the length of a drawn passage is known once it is drawn, at the count
   const known = typeof sdRaceTotal === "function" && (stage.dataset.stage === "countdown" || typeof passageSource === "undefined" || passageSource !== "random");
   const crowd = window.TPAlone ? TPAlone.crowd() : null;   // v2.398.0: the bots in the set-up race too
-  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm(crowd ? mpPlayerEntries(crowd).map(function(p){ return rrgRaceRow(crowd, p); }) : [rrgSoloRacer()], free, known ? sdRaceTotal() : 0); }
+  if (free()){ if (window.RaceTrack) RaceTrack.want(); window.Race3D.warm(rrgNextRows(crowd ? mpPlayerEntries(crowd).map(function(p){ return rrgRaceRow(crowd, p); }) : [rrgSoloRacer()]), free, known ? sdRaceTotal() : 0); }
 }
 function rrgRaceWarm(room){
   if (!room || !window.Race3D || !window.Race3D.ok || typeof mpPlayerEntries !== "function") return;
@@ -533,7 +546,8 @@ function rrgRaceWarm(room){
   };
   if (!free()) return;
   if (window.RaceTrack) RaceTrack.want();   // the track that is voted for, or the next stretch of it
-  const rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
+  let rows = mpPlayerEntries(room).filter(function(p){ return !p.heldOut; }).map(function(p){ return rrgRaceRow(room, p); });
+  if (mpState.alone) rows = rrgNextRows(rows);
   if (rows.length) window.Race3D.warm(rows, free, typeof stRaceTotal === "function" ? stRaceTotal(room) : typeof sdRaceTotal === "function" ? sdRaceTotal() : 0);
 }
 if (typeof document !== "undefined" && document.addEventListener) setInterval(function(){
@@ -558,12 +572,14 @@ function rrgChase(shell, rows, total){
   let txt = "", kind = "";
   if (me && total > 0){
     const w = function(r){ return r.finished ? total : Math.round(r.p * total); };
-    const mine = w(me), rest = rows.filter(function(r){ return !r.me; });
+    const ghost = rows.filter(function(r){ return r.ghost; })[0], own = !!ghost && rows.length === 2;   // v2.636.0: with bots on the road the line is about them
+    const mine = w(me), rest = rows.filter(function(r){ return !r.me && (own || !r.ghost); });
     if (me.finished){ txt = RRG.t("race.over"); kind = "lead"; c.ahead = null; }
     else if (!rest.length){   // v2.270.0: nobody to chase: how far the flag is
       txt = !mine ? RRG.t("race.offYou") : mine < total ? RRG.t("race.toGo", { n: total - mine }) : RRG.t("race.atLine");
       c.ahead = null; c.till = 0;
     }
+    else if (own && ghost.finished){ txt = RRG.t(mine < total ? "gh.home" : "race.atLine", { n: total - mine }); c.ahead = null; }   // never "you lost": there is still a way to go
     else if (me.team){
       // v2.138.0: two teams: how far mine is on the whole, against theirs
       const of = function(us){ const l = rows.filter(function(r){ return !r.offline && (r.team === me.team) === us; }); return l.length ? l.reduce(function(n, r){ return n + w(r); }, 0) / l.length : 0; };
@@ -582,8 +598,9 @@ function rrgChase(shell, rows, total){
         const passedBy = ahead.filter(function(r){ return !c.ahead[r.id] && c.back[r.id]; })[0];
         if (passed || passedBy){
           c.txt = RRG.t(passed ? "race.passed" : "race.passedBy", { name: (passed || passedBy).name });
+          if (own) c.txt = RRG.t(passed ? "gh.passed" : "gh.passedBy");
           c.kind = passed ? "up" : "down"; c.till = now + RB_PASS_MS;
-          if (now - c.said > 3000 && shell.offsetParent){ c.said = now; try { if (window.TPSfx) window.TPSfx.play(passed ? "racePass" : "racePassed"); } catch(e){} }
+          if (!own && now - c.said > 3000 && shell.offsetParent){ c.said = now; try { if (window.TPSfx) window.TPSfx.play(passed ? "racePass" : "racePassed"); } catch(e){} }
         }
       }
       // level pegging keeps the side each was last on, so a pass is told once
@@ -591,6 +608,7 @@ function rrgChase(shell, rows, total){
       level.forEach(function(r){ if (c.ahead && c.ahead[r.id]) ids[r.id] = true; else if (c.back && c.back[r.id]) back[r.id] = true; });
       c.ahead = ids; c.back = back;
       if (c.till > now){ txt = c.txt; kind = c.kind; }
+      else if (own && (ahead.length || behind.length || (level.length && mine > 0))){ const d = mine - w(ghost); txt = RRG.t(d > 0 ? "gh.lead" : d < 0 ? "gh.chase" : "gh.level", { n: Math.abs(d) }); if (d > 0) kind = "lead"; }
       else if (ahead.length) txt = RRG.t("race.chase", { n: w(ahead[0]) - mine, name: ahead[0].name });
       else if (level.length && mine > 0){ txt = RRG.t("race.level", { name: level[0].name }); }
       else if (behind.length){ txt = RRG.t("race.lead", { n: mine - w(behind[0]), name: behind[0].name }); kind = "lead"; }

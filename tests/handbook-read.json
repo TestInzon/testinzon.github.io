@@ -6,7 +6,10 @@
   "stamp.html stNextStart": "cac3d9bfc6",
   "stamp.html stClaimFirst": "88e1d7e967",
   "stamp.html stCompleteVerse": "ba86574d68",
-  "stamp.html stSkipVerse": "6f67452e0f"
+  "stamp.html stSkipVerse": "6f67452e0f",
+  "stamp.html stGhostOver": "92f19b0b64",
+  "ghost.js better": "2fa8dcc139",
+  "ghost.js over": "ef1001050a"
  },
  "fv": {
   "fast-victorious.html mpSortSubmissions": "3399df8660",
@@ -15,7 +18,9 @@
   "fast-victorious.html sessionComparePlayers": "abbf2f03dd",
   "fast-victorious.html sessionAwardRound": "0163c7709e",
   "fast-victorious.html sdMatchWinnerLine": "a097fd69fb",
-  "fast-victorious.html gradeRecitation": "d779c67e7c"
+  "fast-victorious.html gradeRecitation": "d779c67e7c",
+  "ghost.js better": "2fa8dcc139",
+  "ghost.js over": "ef1001050a"
  },
  "imp": {
   "impostor.html impWinners": "71b70b6ee2",

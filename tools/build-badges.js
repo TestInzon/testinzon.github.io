@@ -587,6 +587,16 @@ G.grit = function(){ // True Grit!: a shoot that broke through solid rock, one l
     '<path data-k="1" d="M65 60 C77 64 91 58 95 41 C78 38 66 46 65 60 Z" fill="#5FCB4D"/><path d="M70 55 C76 50 81 47 87 46" fill="none" stroke="#2F9E3A" stroke-width="2.6"/>' +
     sparkle(36, 27, 6) + sparkle(94, 27, 5);
 };
+G.bestSelf = function(){ // Put on the new self!: the old shell stays behind, pale and empty, and what came out of it flies ahead (ghost.js)
+  return '<path data-under="1" d="M30 22 C44 27 58 24 74 18" fill="none" stroke-width="11"/><path d="M30 22 C44 27 58 24 74 18" fill="none" stroke="#9A6A3A" stroke-width="5.6"/><path d="M41 25 V32" fill="none" stroke-width="3"/>' +
+    '<path data-k="1" d="M41 31 C53 38 57 56 52 74 C50 85 45 93 40 99 C33 92 28 82 27 71 C25 54 29 38 41 31 Z" fill="#CFE6F7"/>' +
+    '<path d="M44 40 C50 50 50 68 43 84 C39 72 39 54 44 40 Z" fill="#4C6A8C" stroke-width="2.2"/><path d="M30 55 C33 57 36 58 39 58 M29 68 C32 70 36 71 39 71" fill="none" stroke="#8FB4D0" stroke-width="2.4"/>' +
+    '<g transform="rotate(24 76 62)"><path data-k="1" d="M76 58 C66 34 48 30 46 42 C44 54 56 66 74 65 Z" fill="#FF8A2B"/><path data-k="1" d="M76 58 C86 34 104 30 106 42 C108 54 96 66 78 65 Z" fill="#FF8A2B"/>' +
+    '<path data-k="1" d="M74 66 C60 66 52 76 57 85 C62 93 73 86 75 71 Z" fill="#FFD23F"/><path data-k="1" d="M78 66 C92 66 100 76 95 85 C90 93 79 86 77 71 Z" fill="#FFD23F"/>' +
+    '<circle cx="55" cy="44" r="4.4" fill="#FFF1C9" stroke-width="2"/><circle cx="97" cy="44" r="4.4" fill="#FFF1C9" stroke-width="2"/>' +
+    '<rect x="72.6" y="50" width="6.8" height="32" rx="3.4" fill="#5A3416" stroke-width="2.2"/><path d="M75 50 C74 42 72 36 67 32 M77 50 C78 42 80 36 85 32" fill="none" stroke-width="2.6"/></g>' +
+    sparkle(98, 88, 6) + sparkle(70, 100, 4.5);
+};
 // ---------- "Where is it written?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
@@ -703,6 +713,7 @@ const SET = [
   { key: "wh_place", name: "Found the place!", glyph: G.whPlace, disc: "#3B4BB8", rim: "where", fit: { s: 0.87, dy: 1 }, used: "wh_place" },
   { key: "wh_land", name: "Through all the land!", glyph: G.whLand, disc: "#2FA8C9", rim: "where", fit: { s: 0.84, dy: 1 }, used: "wh_land" },
   { key: "wh_city", name: "End of that chapter!", glyph: G.whCity, disc: "#6A3DE8", rim: "where", fit: { s: 0.88 }, used: "wh_city" },
+  { key: "best_self", name: "Put on the new self!", glyph: G.bestSelf, disc: "#3FAE5A", rim: "together", fit: { s: 0.86, dx: -1, dy: 3 }, used: "best_self" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },

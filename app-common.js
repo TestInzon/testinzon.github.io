@@ -1784,6 +1784,9 @@ const ACHIEVEMENT_DEFS = [
   // Every game (v2.166.0, the owner, 25 Dec 2026): one for all of them, since the
   // group picture that ends a game is the same everywhere. RRG.allTogether below.
   { id: "all_one", art: "all_one", name: "We are one!", program: "together", howto: "Finish any game with ten people and no bots. Everyone in the group picture gets it." },   // John 17:22
+  // v2.636.0 (the owner, 28 Dec 2026: "can do badge on beating own ghost?"). Judged in ghost.js (real, win): a run that was worth beating,
+  // the same first verse once a day, in either race.
+  { id: "best_self", art: "best_self", name: "Put on the new self!", program: "together", howto: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day." },   // Ephesians 4:24
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
   { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
@@ -3516,6 +3519,8 @@ const RRG_STRINGS = {
   "ach.st_stones.name": { en: "Living stones!", ko: "산 돌처럼 세워진다!" },
   "ach.st_stones.howto": { en: "Stamp 100 words together in one round of a team match. In the Korean Bible, 60.", ko: "팀 경기의 한 라운드에서 다 함께 100단어를 찍으세요. 개역한글은 60단어예요." },
   "ach.all_one.name": { en: "We are one!", ko: "우리는 하나!" },
+  "ach.best_self.name": { en: "Put on the new self!", ko: "새 사람을 입었다!" },
+  "ach.best_self.howto": { en: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day.", ko: "혼자 달리며 최고의 나를 5번 넘어서세요. 20단어 이상이어야 하고, 개역한글은 12단어부터예요. 같은 구절은 하루에 한 번만 세요." },
   "ach.all_one.howto": { en: "Finish any game with ten people and no bots. Everyone in the group picture gets it.", ko: "어떤 게임이든 봇 없이 열 명이 끝까지 함께하세요. 단체 사진에 나온 모두가 받아요." },
   "ach.imp_first.name": { en: "Come and see!", ko: "와 보라!" },
   "ach.imp_first.howto": { en: "Finish your first round of Impostor.", ko: "임포스터 한 라운드를 끝까지 함께하세요." },
@@ -4495,6 +4500,28 @@ const RRG_STRINGS = {
   "race.level":        { en: "Neck and neck with {name}", ko: "막상막하! 바로 옆에 {name}" },
   "race.passed":       { en: "You passed {name}!", ko: "추월! 이제 {name} 앞이에요" },
   "race.passedBy":     { en: "{name} passed you!", ko: "{name}에게 추월당했어요!" },
+  // v2.636.0: racing your own best run (ghost.js). One name everywhere: your best self, 최고의 나.
+  "gh.name":           { en: "Your best self", ko: "최고의\u00a0나" },
+  "gh.switch":         { en: "Race your best self", ko: "최고의\u00a0나와 달리기" },
+  "gh.hint":           { en: "A see-through you repeats your best run on the same verses.", ko: "같은 구절에서 가장 잘했던 내가 투명한 모습으로 함께 달려요." },
+  "gh.chase":          { en: "Your best self is {n} words ahead", ko: "최고의\u00a0내가 {n}단어 앞에 있어요", one: "Your best self is {n} word ahead" },
+  "gh.lead":           { en: "{n} words ahead of your best self!", ko: "최고의\u00a0나보다 {n}단어 앞이에요!", one: "{n} word ahead of your best self!" },
+  "gh.level":          { en: "Side by side with your best self", ko: "최고의\u00a0나와 나란히!" },
+  "gh.passed":         { en: "You passed your best self!", ko: "최고의\u00a0나를 앞질렀어요!" },
+  "gh.passedBy":       { en: "Your best self goes by. Stay with it!", ko: "최고의\u00a0내가 지나가요. 따라가 봐요!" },
+  "gh.home":           { en: "Your best self is in. {n} words to go!", ko: "최고의\u00a0나는 도착했어요. {n}단어만 더!", one: "Your best self is in. {n} word to go!" },
+  "gh.first":          { en: "Next time, your best self races beside you", ko: "다음에는 최고의\u00a0나와 나란히 달려요" },
+  "gh.won":            { en: "You beat your best self!", ko: "최고의\u00a0나를 넘어섰어요!" },
+  "gh.behind":         { en: "Your best self was ahead this time", ko: "이번에는 최고의\u00a0내가 앞섰어요" },
+  "gh.even":           { en: "Level with your best self!", ko: "최고의\u00a0나와 똑같아요!" },
+  "gh.faster":         { en: "{t} faster than before", ko: "전보다 {t} 더 빨랐어요" },
+  "gh.more":           { en: "{n} more words right than before", ko: "전보다 {n}단어 더 맞혔어요", one: "{n} more word right than before" },
+  "gh.slower":         { en: "You came in {t} later. Every run seals the Word deeper!", ko: "{t} 늦게 들어왔어요. 달릴수록 말씀이 더 깊이 새겨져요!" },
+  "gh.fewer":          { en: "{n} more words right and you're level.", ko: "{n}단어만 더 맞히면 나란해져요.", one: "{n} more word right and you're level." },
+  "gh.quick":          { en: "You were {t} faster, though!", ko: "그래도 {t} 더 빨랐어요!" },
+  "gh.aim":            { en: "{n} of {t}", ko: "{t}번 중 {n}번" },
+  "gh.sec":            { en: "{n} s", ko: "{n}초" },
+  "gh.min":            { en: "{m}:{s} min", ko: "{m}분 {s}초" },
   "race.over":         { en: "You're over the line!", ko: "결승선을 넘었어요!" },
   "race.off":          { en: "And they're off!", ko: "출발했어요!" },
   "race.offYou":       { en: "And you're off!", ko: "출발했어요!" },

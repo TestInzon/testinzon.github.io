@@ -16,7 +16,7 @@ const body = (s, name) => { const i = s.indexOf("function " + name + "("); retur
   const THREE = await import("file://" + path.join(root, "vendor/three-0.160.0.module.min.js"));
   const gcam = new THREE.PerspectiveCamera(44, 1, 0.3, 400), LANE_W = +/LANE_W = ([\d.]+)/.exec(r3)[1];
   const c = { THREE, gcam, LANE_W, line: { cars: { position: { x: 0 } } }, clamp: THREE.MathUtils.clamp, Math }; vm.createContext(c);
-  vm.runInContext(/const ease = k =>[^\n]+/.exec(r3)[0].replace("const ", "var ") + "\n" + body(r3, "pose"), c);
+  vm.runInContext(/const ease = k =>[^\n]+/.exec(r3)[0].replace("const ", "var ") + "\n" + /const slotOf = [^\n]+/.exec(r3)[0].replace("const ", "var ") + "\n" + body(r3, "pose"), c);
   const tan = Math.tan;
   for (const [W, H] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [768, 1024], [1280, 800], [1920, 1080]]) for (const n of [1, 2, 3, 5, 10]){
     const rows = Array.from({ length: n }, (_, i) => ({ id: i })); let ok = true, seen = 99, high = 0, low = 0;
@@ -35,7 +35,7 @@ const body = (s, name) => { const i = s.indexOf("function " + name + "("); retur
 
   // ── the same racers, the same moment ──
   check("the count, the race and what is got ready use one row of a racer", /racers\.push\(rrgRaceRow\(room, p\)\)/.test(fv) && /map\(function\(p\)\{ return rrgRaceRow\(room, p\); \}\)/.test(rb));
-  check("alone, your own car is on the line too", /else racers = \[sdSoloRacer\(\)\]/.test(fv) && /warm\(crowd \? [^\n]+ : \[rrgSoloRacer\(\)\], free/.test(rb) && /function sdSoloRacer\(\)\{ return rrgSoloRacer\(\); \}/.test(fv));
+  check("alone, your own car is on the line too", /else racers = \[sdSoloRacer\(\)\]/.test(fv) && /warm\(rrgNextRows\(crowd \? [^\n]+ : \[rrgSoloRacer\(\)\]\), free/.test(rb) && /function sdSoloRacer\(\)\{ return rrgSoloRacer\(\); \}/.test(fv));
   check("3D is there only when it was ready before and quick to draw; else the flat grid", /warming \|\| !line \|\| !gridOk \|\| !ready\(rows\)\) return false/.test(r3) && /gridOk = times\[1\] <= SLOW_MS \|\| ALWAYS/.test(r3) && /if \(!deep\) rs\.forEach/.test(cine));
   check("the count's length and the start are not touched by it", !/setTimeout|mpServerNow|startAt/.test(body(r3, "startGrid") + body(r3, "beat") + body(r3, "launchGrid")) && /const MP_COUNTDOWN_READY_MS = 2100;/.test(fv));
   check("the picture is gone, and the race has its canvas back, within 0.4 s of GO", /Race3D\.lineEnd\(\); \} catch\(e\)\{\} \} \}, 380\)/.test(cine) && /duration: 360/.test(cine));

@@ -14,6 +14,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.636.0] — 2026-12-28 AEDT — Alone, you race your own best run
+
+- **The owner:** "Also when racing against self, there can be a ghost model of self?" and "can do badge on beating own ghost?"
+- **What a player sees:** whoever plays Fast & Victorious or Stamp the Word alone finds a pale, see-through self on the road, in the vehicle and the
+  clothes of that day, going word by word as fast as in the best run on the same verses. In 3D and on the flat track, on the starting line, and also
+  with bots. On the site it is called "Your best self" / "최고의 나"; "ghost" only stands in the code.
+- **The first run** on some verses has nobody beside it and says that there will be next time. Runs from before today were not written down.
+- **Under the result:** beaten, the pale one slips into the one you are now, with a small jump and a happy sound, and that run is the one to beat.
+  Behind, it says kindly by how much. Nothing else about it: no place, no points, no crown, no sound on the road.
+- **Best** is what it always was here: more words right first, then faster. It counts for the same verses, version, share of hidden words and kind of
+  match. In F&V nine words in ten have to be tried. No run at all: unfinished, handed in by the clock, quicker than hands can be.
+- **Never** in a room with people, and nobody else can see it. With ten on the road there is no lane left for it. Stamp's last round, when it opens
+  with your own missed words, has none either.
+- **The switch** "Race your best self" stands where the race is set up, on at first, and goes along to every device.
+- **Kept** with the account (users/…/ghosts): when each sixtieth of the way was done, about 200 bytes a run, forty runs a game, never which word. The
+  better of two devices' runs stays, a run without a line is sent later, a guest's runs come along at sign-up. No Firebase change.
+- **The badge** "Put on the new self!" / "새 사람을 입었다!" (Ephesians 4:24): beat your best self five times. The same first verse counts once a day,
+  from 20 words on (12 in the Korean Bible), and only against a real run: half its words right, and not gone slowly on purpose. How far along it is
+  stands under the result. Worked out for a slow, an average and a strong typist, English and Korean: about 14 rounds for each.
+- **For whoever changes the races:** the ghost is a row with `ghost: true`; it is no racer. race-bar.js counts, crowns and tells about the others only,
+  race3d.js drops it first when a device is slow. A new way to win a round needs a look at TPGhost.over in the page.
+- **Check:** tests/check-v2-ghost.js, tests/ghost.mjs. The reset before Live clears it. Revert point: the version before.
+- ⚠️ Real phones and how it feels against your own real run: unchecked.
+
 ## 🎨 [2.635.0] — 2026-12-28 AEDT — Today beside the garage has room again, and no frame around a part's title
 
 - **Today card between a phone and a Fold in width, and on Home beside the garage**: what comes next stands below instead of in a narrow second column, and Start stands beside its words.

@@ -87,7 +87,9 @@ var PARTS = [
         ["right", ["Skip verse", "구절 건너뛰기"], ["You move on. The words you left count as missed, and your streak ends.", "다음 구절로 가요. 남긴 단어는 놓친 단어가 되고, 연속 기록도 끊겨요."]] ] },
       { h: ["Two kinds of match", "두 가지 경기"], rows: [
         ["clock", ["Timed rounds", "시간 제한"], ["Each round goes on where the last one stopped. The last round begins with the words you missed. The most points over all rounds wins.", "라운드마다 지난번에 멈춘 곳에서 이어져요. 마지막 라운드는 놓친 단어부터 시작해요. 모든 라운드의 점수를 더해 가장 많은 사람이 이겨요."]],
-        ["book", ["Whole passage", "본문 전체"], ["Every verse once, with no time limit.", "시간 제한 없이 모든 구절을 한 번씩 해요."]] ] }
+        ["book", ["Whole passage", "본문 전체"], ["Every verse once, with no time limit.", "시간 제한 없이 모든 구절을 한 번씩 해요."]] ] },
+      { h: ["When you're alone", "혼자일 때"], rows: [
+        ["user", ["Your best self", "최고의 나"], ["A see-through you repeats your best run on the same verses. More stamped words come first, then speed. You can switch it off before you start.", "같은 구절에서 가장 잘했던 내가 투명한 모습으로 함께 달려요. 도장을 많이 찍은 기록이 먼저고, 그다음이 빠르기예요. 시작하기 전에 끌 수 있어요."]] ] }
     ] },
   { id: "fv", icon: "gamepad", name: ["Fast & Victorious", "빠른 승리"], pic: COVER("showdown"), go: "fast-victorious.html",
     lead: ["Type the verses by heart. Every right word drives you forward.", "외운 구절을 입력하세요. 단어를 맞힐 때마다 앞으로 달려요."],
@@ -106,7 +108,8 @@ var PARTS = [
         foot: ["The most points after the last round wins the match.", "마지막 라운드까지 점수가 가장 많은 사람이 경기에서 이겨요."] },
       { h: ["The race", "경주"], rows: [
         ["flag", ["{fv.tracks} tracks", "트랙 {fv.tracks}개"], ["Everyone in the room votes for one. Every lane is the same length.", "방에 있는 모두가 투표해요. 모든 레인의 길이는 같아요."]],
-        ["garage", ["Any vehicle", "어떤 탈것이든"], ["A car, a skateboard or a hang glider: they all go the same speed. Only your typing moves you.", "자동차든 스케이트보드든 행글라이더든 속도는 같아요. 내가 입력한 만큼만 움직여요."]] ] }
+        ["garage", ["Any vehicle", "어떤 탈것이든"], ["A car, a skateboard or a hang glider: they all go the same speed. Only your typing moves you.", "자동차든 스케이트보드든 행글라이더든 속도는 같아요. 내가 입력한 만큼만 움직여요."]],
+        ["user", ["Your best self", "최고의 나"], ["Playing alone, a see-through you repeats your best run on the same verses. More right words come first, then speed. You can switch it off before the race.", "혼자 할 때는 같은 구절에서 가장 잘했던 내가 투명한 모습으로 함께 달려요. 많이 맞힌 기록이 먼저고, 그다음이 빠르기예요. 시작하기 전에 끌 수 있어요."]] ] }
     ] },
   { id: "origin", icon: "book", name: ["Origin", "Origin"], pic: COVER("origin"), go: "origin.html",
     lead: ["All of Revelation, to read and to learn. No clock, no points, no hurry.", "요한계시록 전체를 읽고 익히는 곳이에요. 시간도 점수도 없으니 천천히 하세요."],

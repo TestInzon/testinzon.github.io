@@ -77,8 +77,8 @@ function body(name, fn){
 }
 /* the code behind what each part of the handbook says */
 const RULES = {
-  stamp: { "stamp.html": ["stWordPoints", "stStreakExtra", "stPauseMs", "stNextStart", "stClaimFirst", "stCompleteVerse", "stSkipVerse"] },
-  fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"] },
+  stamp: { "stamp.html": ["stWordPoints", "stStreakExtra", "stPauseMs", "stNextStart", "stClaimFirst", "stCompleteVerse", "stSkipVerse", "stGhostOver"], "ghost.js": ["better", "over"] },
+  fv: { "fast-victorious.html": ["mpSortSubmissions", "graceMsFor", "isRealAttempt", "sessionComparePlayers", "sessionAwardRound", "sdMatchWinnerLine", "gradeRecitation"], "ghost.js": ["better", "over"] },
   imp: { "impostor.html": ["impWinners", "impClueError", "impForPeople", "impBotsLost"], "impostor-rounds.js": ["impNightCalls", "impNightOver", "impDecided", "impNoteOpens"] },
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },

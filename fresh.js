@@ -50,6 +50,7 @@
     each("tpWordsPending", function(k){ var o = read(k); if (o && typeof o.owner === "string" && o.owner !== "guest" && old(o.at)) drop(k); });
     each("tpWordsRevealed:", function(k){ if (k !== "tpWordsRevealed:guest") drop(k); });
     each("tp_pb|", function(k){ if (old((read(k) || {}).at)) drop(k); });
+    each("tp_ghosts", function(k){ var m = read(k) || {}, cut = false; Object.keys(m).forEach(function(g){ Object.keys(m[g] || {}).forEach(function(v){ if (k !== "tp_ghosts_guest" && old((m[g][v] || {}).at)){ delete m[g][v]; cut = true; } }); }); if (cut) write(k, m); });   // the runs one races against (ghost.js); a guest's old ones stay behind when they sign up
     var half = read("stWholeKeep"); if (half && half.o && old(half.at)) drop("stWholeKeep");
     each("rrgAccountCache", function(k){ var c = read(k); if (c && c.stats && old(c.savedAt)){ c.stats = null; write(k, c); } });
     each("tp_kept|", drop);   // rounds still on their way (app-common.js)
