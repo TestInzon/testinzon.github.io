@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.714.0] — 2026-12-29 AEDT — Somebody else's helper shows its own face
+
+- **Fixed:** touching a friend's helper in the village opened a card with the face of one's own helper on it. Now it is theirs.
+- **For the code:** helper.js card(what, player, avatar); tests/check-v2-helper.js.
+- **Status:** On Test, not on Live. Seen only once others can see each other in the village (that waits for the owner's yes in Firebase).
 ## ✨ [2.713.0] — 2026-12-29 AEDT — A helper comes along in the village
 
 - **Asked by:** the owner, Dec 28: a helper bot in the world, "you can summon them and make them disappear at once as well. But it must be clear that they're a bot so that people don't think people are just disappearing", "let's not make it point out objectives", "it sees aesthetic things".
