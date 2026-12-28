@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏞️ [2.747.0] — 2026-12-29 AEDT — A river through the village, and you choose who sees you
+
+- **Asked by:** the owner, Dec 28: "it'll be nice if there's a running water, running river throughout the um the village in the middle as well"; "the maximum amount of trees to have is 12". And to the choice of everyone or friends only: "Yeah, we can do that, and even a completely hidden one as well."
+- **The river** comes out from under the chapel, crosses the square between the fountain and the tree, drops down the east side and winds back through the meadow below the stairs into the big river. Two bridges on the square, two in the meadow. One hears it the nearer one stands. Nobody walks through it but over the bridges; boats and fish stay in the big river.
+- **Room for twelve trees** along it, six on each side, each with 14 metres to the next.
+- **Who sees me,** in the bag: Everyone, Friends only, Hidden. It works both ways: whom you hide from you don't see either. It stays on the account, and the sign beside the village's name shows which it is. With Friends only nothing of you stands where a stranger could read it; Hidden sends nothing at all.
+- **Known limit:** a rental boat can be shared only while everyone sees you.
+- **Also:** the map shows the river. The shade of a tree on the meadow has a softer edge.
+- **For the code:** tools/blender/places/stream.py lays the river (COURSE); in the game V.water.stream has near(x, z), height, depth and runs. square-see.js is the choice, square-net.js `see: "friends"` writes to world/own, which only friends can read (Firebase's lines from Dec 28 21:31 allowed it already).
+- **Status:** On Test, not on Live. No Firebase change. Played by three people with accounts on our own copy; real phones not tried, and nobody has listened to the river yet.
+
 ## ✨ [2.746.0] — 2026-12-29 AEDT — The village asks the verses of your study plan, and a quokka asks which ones you'd like
 
 - **Asked by:** the owner, Dec 28, on a call: "if a person has a study plan for one chapter or more, automatically change the verse challenges to those verses"; "Still implement a switch in the study plan"; "put a noticeable NPC in the village square ... that NPC will tell you if you want the world to ask you revelation verses based on a specific set of chapters or verses, or based on your current study plan. Or go off of all of Revelation 1 to 22."

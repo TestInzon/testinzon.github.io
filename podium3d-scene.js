@@ -13,8 +13,8 @@
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.746.0';
-import { lens } from './lens.js?v=2.746.0';
+import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.747.0';
+import { lens } from './lens.js?v=2.747.0';
 
 export const RISE = 0.5, BENCH = 0.85, ROW = 1.86;      // ROW: from one row of the picture to the next, so that a tail has room
 const GAP = 1.78, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };

@@ -22,9 +22,9 @@ const f = n => { const s = String(n); return /\./.test(s) ? s : s + '.'; };
 const LONG = 'vec3 longWave(vec2 p, float t){ vec3 o = vec3(0.); float a; ' + SEA.map(([x, z, k, w, h]) => `a = dot(p, vec2(${f(x * k)}, ${f(z * k)})) + t * ${f(w)}; o += vec3(sin(a) * ${f(h)}, cos(a) * ${f(h * x * k)}, cos(a) * ${f(h * z * k)}); `).join('') + 'return o; }';
 const VERT = n => `attribute vec2 run; uniform float uT, uRough; uniform sampler2D uBed; uniform vec4 uBedAt; varying vec3 vW; varying vec2 vRun; varying float vD; varying vec3 vSl; ${LONG}
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vRun = run; ${n ? 'float d = texture2D(uBed, (w.xz - uBedAt.xy) * uBedAt.zw).r; vec3 l = longWave(w.xz, uT) * uRough * smoothstep(.05, 1.3, d); w.y += l.x; vSl = l;' : 'vSl = vec3(0.);'} vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }`;
-const FRAG = (rich, n, lamps) => `
+const FRAG = (rich, n, lamps, brook) => { const Q = brook ? 'vSn' : 'vW.xz'; return `
   uniform float uDay, uDim, uBad, uT, uRough, uGlare; uniform vec3 uHz, uHn, uHd, uEye, uLow, uMoon; uniform sampler2D uBed; uniform vec4 uBedAt; uniform vec4 uRing[${n}]; uniform vec4 uRings; uniform vec4 uLamp[${lamps || 1}];
-  varying vec3 vW, vSl; varying vec2 vRun; varying float vD; //SUN//
+  varying vec3 vW, vSl; varying vec2 vRun; varying float vD; ${brook ? 'varying vec2 vSn; varying vec3 vBr;' : ''} //SUN//
   float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1., 0.), vec2(127.1, 311.7)), dot(i + vec2(0., 1.), vec2(127.1, 311.7)), dot(i + vec2(1.), vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
   /* the small ones: how the surface leans */
   vec2 chop(vec2 p, float t){ vec2 q = p + .35 * vec2(sin(p.y * 1.3 + t * .7), sin(p.x * 1.1 - t * .6)); float a = dot(q, vec2(3.1, 1.7)) + t * 1.9, b = dot(q, vec2(-2.3, 3.7)) + t * 2.3, c = dot(q, vec2(5.9, -4.3)) - t * 2.9, d = dot(q, vec2(-7.1, -5.3)) + t * 3.3;
@@ -33,32 +33,32 @@ const FRAG = (rich, n, lamps) => `
   float net1(vec2 p, float t){ p += .30 * vec2(sin(p.y * 2.1 + t), cos(p.x * 1.8 - t * .9)); p += .16 * vec2(sin(p.y * 4.7 - t * 1.3), cos(p.x * 5.1 + t)); vec2 q = abs(fract(p) - .5); return max(q.x, q.y) * 2.; }
   float net(vec2 p, float t){ float a = net1(p * .92, t * .8), b = net1(vec2(p.x * .81 - p.y * .59, p.x * .59 + p.y * .81) * 1.23 + 5., -t * .7); return pow(a, 6.) * .55 + pow(b, 6.) * .55 + pow(a * b, 5.) * 1.5; }
   void main(){
-    float dep = texture2D(uBed, (vW.xz - uBedAt.xy) * uBedAt.zw).r, wide = max(length(dFdx(vW.xz)), length(dFdy(vW.xz))); vec3 e = uEye - vW; float far = length(e); e /= far; e.y = max(e.y, .02);
+    float dep = ${brook ? 'mix(vBr.x * (1. - vBr.y * vBr.y), .45, vBr.z)' : 'texture2D(uBed, (vW.xz - uBedAt.xy) * uBedAt.zw).r'}, wide = max(length(dFdx(vW.xz)), length(dFdy(vW.xz))); vec3 e = uEye - vW; float far = length(e); e /= far; e.y = max(e.y, .02);
     /* what runs along runs in two turns that fade into one another: it neither tears nor piles up */
     vec2 g = vSl.yz; float still = 1. - smoothstep(.06, .42, wide); g *= mix(.35, 1., still);
-    ${rich ? 'float pa = fract(uT * .14), pb = fract(uT * .14 + .5), k = abs(pa * 2. - 1.); if (still > .02) g += mix(chop(vW.xz - vRun * pa * 7.1, uT), chop(vW.xz - vRun * pb * 7.1 + 17., uT), k) * still * (.35 + .65 * smoothstep(0., .8, dep)) * (1. - .55 * smoothstep(7., 40., far));' : ''}
+    ${rich && brook ? 'if (still > .02) g += (chop(vSn, uT) * .9 + chop(vSn * 1.7 + 9., uT) * .5) * still;' : rich ? 'float pa = fract(uT * .14), pb = fract(uT * .14 + .5), k = abs(pa * 2. - 1.); if (still > .02) g += mix(chop(vW.xz - vRun * pa * 7.1, uT), chop(vW.xz - vRun * pb * 7.1 + 17., uT), k) * still * (.35 + .65 * smoothstep(0., .8, dep)) * (1. - .55 * smoothstep(7., 40., far));' : ''}
     /* the rings of whoever walks, drives, rows or fishes here */
     float crest = 0.; if (uRings.w > .5 && distance(vW.xz, uRings.xy) < uRings.z) for (int i = 0; i < ${n}; i++) { vec4 r = uRing[i]; if (r.w < .004) continue; vec2 d = vW.xz - r.xy; float l = length(d), w = .10 + .09 * r.z, x = (l - r.z) / w; if (abs(x) > 2.6) continue; float s = exp(-x * x) * r.w; g += d / max(l, .05) * sin(x * 2.6) * s * .55; crest += s * (.5 + .5 * cos(x * 2.6)); }
     vec3 nn = normalize(vec3(-g.x, 1., -g.y)); float fr = .02 + .98 * pow(1. - max(dot(nn, e), 0.), 5.); fr = min(fr, .82) * (.55 + .45 * smoothstep(0., .5, dep));
     vec3 r = reflect(-e, nn); r.y = abs(r.y); vec3 lum = mix(vec3(.30, .34, .60), vec3(1.), uDay) * mix(1., uDim, 1. - uDay);
     vec3 sky = mix(mix(uHn, vec3(.012, .017, .085), pow(r.y, .55)), mix(uHd, vec3(.075, .33, .78), pow(r.y, .55)), uDay);
     /* reef and weed on the bed: darker patches, soft at the rim */
-    float weed = 0.; if (dep > .45) weed = smoothstep(.50, .74, wN(vW.xz * .21) * .72 + wN(vW.xz * .83 + 7.) * .28) * smoothstep(.45, 1.2, dep);
+    float weed = 0.; if (${brook ? 'false' : 'dep > .45'}) weed = smoothstep(.50, .74, wN(vW.xz * .21) * .72 + wN(vW.xz * .83 + 7.) * .28) * smoothstep(.45, 1.2, dep);
     vec3 pale = mix(vec3(.028, .115, .23), vec3(.085, .56, .60), uDay), deep = mix(vec3(.006, .022, .085), vec3(.008, .125, .33), uDay);
     vec3 body = mix(pale, deep, smoothstep(.25, 2.6, dep + weed * .5)); body = mix(body, body * vec3(.55, .72, .62), weed * .55);
     float a = 1. - exp(-max(dep, 0.) * (.62 + .30 * weed) / max(e.y, .30)); a = clamp(a + .10 * smoothstep(0., .15, dep), 0., .97);
-    vec3 light_ = body * a; ${rich ? 'float sh = uDay * smoothstep(.06, .4, dep) * (1. - smoothstep(.5, 2.4, dep)) * still * max(e.y, 0.); if (sh > .01) sh *= net(vW.xz - vRun * uT * .15, uT); light_ += vec3(.30, .34, .25) * sh * .42;' : 'light_ += mix(vec3(.05, .055, .085), vec3(.50, .44, .28), uDay) * (1. - a) * (1. - .45 * weed); a = 1.;'}
+    vec3 light_ = body * a; ${rich ? 'float sh = uDay * smoothstep(.06, .4, dep) * (1. - smoothstep(.5, 2.4, dep)) * still * max(e.y, 0.); if (sh > .01) sh *= net(' + (brook ? 'vSn' : 'vW.xz - vRun * uT * .15') + ', uT); light_ += vec3(.30, .34, .25) * sh * .42;' : 'light_ += mix(vec3(.05, .055, .085), vec3(.50, .44, .28), uDay) * (1. - a) * (1. - .45 * weed); a = 1.;'}
     vec3 col = light_ * (1. - fr) + sky * fr; float op = 1. - (1. - a) * (1. - fr);
     /* small waves that run up to the land, and the line where they end */
-    float foam = 0.; if (dep < .64) { float n0 = wN(vW.xz * .9 + 3.), way = dep * 3.4 + uT * .21 + n0 * .8, line = smoothstep(.80, .97, .5 + .5 * sin(way * 6.2832)) * smoothstep(.62, .12, dep) * smoothstep(.0, .10, dep), rim = smoothstep(.085 + .05 * n0, .02, dep + .022 * sin(uT * 1.3 + n0 * 9.)); if (line > .01) line *= .25 + .55 * wN(vW.xz * 3.1 + uT * .2);
-      foam = clamp(line * ${rich ? 'still' : '.8 * still'} + rim * .75, 0., 1.); } foam = max(foam, clamp(crest * .42 * (1. - smoothstep(.2, .9, wide)), 0., .55)); vec3 white = vec3(.92, .96, .97) * lum;
+    float foam = 0.; if (dep < .64) { float n0 = wN(${Q} * .9 + 3.), way = dep * 3.4 + uT * .21 + n0 * .8, line = smoothstep(.80, .97, .5 + .5 * sin(way * 6.2832)) * smoothstep(.62, .12, dep) * smoothstep(.0, .10, dep), rim = smoothstep(.085 + .05 * n0, .02, dep + .022 * sin(uT * 1.3 + n0 * 9.)); if (line > .01) line *= .25 + .55 * wN(${Q} * 3.1 + uT * .2);
+      foam = clamp(line * ${rich ? 'still' : '.8 * still'} + rim * .75, 0., 1.); } ${brook ? `/* where it drops it is white, in long streaks; elsewhere a few light ones go along */ float st = wN(vec2(vSn.x * 1.1, vSn.y * 5.5)) * .65 + wN(vec2(vSn.x * 2.9, vSn.y * 11.)) * .35, fast = smoothstep(.07, .30, vSl.x); foam = foam * mix(1., .35, vBr.z) + smoothstep(.56 - .30 * fast, .90 - .30 * fast, st) * (.30 + .70 * fast) * (1. - .5 * smoothstep(.1, .6, wide)); foam = clamp(foam, 0., .95);` : ''} foam = max(foam, clamp(crest * .42 * (1. - smoothstep(.2, .9, wide)), 0., .55)); vec3 white = vec3(.92, .96, .97) * lum;
     /* a glint here and there, so that it is never a flat sheet */
-    float gli = smoothstep(.55, .98, sin(vW.x * 2.3 - vRun.x * uT * .8 + uT * .8 + 2. * sin(vW.z * .7)) * sin(vW.z * 7. - uT * 1.6 + 1.5 * sin(vW.x * .9))) * exp(-far * .012) * smoothstep(6., 16., far) * (1. - smoothstep(.10, .24, wide)); col += gli * lum * .07;
+    float gli = smoothstep(.55, .98, sin(${Q}.x * 2.3 ${brook ? '' : '- vRun.x * uT * .8 + uT * .8 '}+ 2. * sin(${Q}.y * .7)) * sin(${Q}.y * 7. - uT * 1.6 + 1.5 * sin(${Q}.x * .9))) * exp(-far * .012) * smoothstep(6., 16., far) * (1. - smoothstep(.10, .24, wide)); col += gli * lum * .07;
     ${rich ? `vec3 sun; if (uDay > .5) sun = sunOnWater(vec3(0.), vW, uEye, uLow, uT, uGlare * (uDay * 2. - 1.)); else sun = sunOnWater(vec3(0.), vW, uEye, uMoon, uT, uGlare * (1. - uDay * 2.) * .34) * vec3(.62, .74, 1.15);
     if (uDay < .9) for (int i = 0; i < ${lamps}; i++) { vec4 L = uLamp[i]; if (L.w < .01) continue; vec3 l = L.xyz - vW; float m = length(l); l /= m; vec3 h = normalize(l + e); float q = length(vec2(h.x + g.x * 1.6, h.z + g.y * 1.6)) / max(h.y, .05); sun += vec3(1., .60, .24) * L.w * exp(-q * q * 95.) * (1. - uDay) * (1.4 / (1. + m * .06)); }
     col += sun; op = max(op, clamp(max(sun.r, max(sun.g, sun.b)), 0., 1.));` : ''}
     col = mix(col, white, foam); op = mix(op, 1., foam); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay) * op, hz);
-    gl_FragColor = vec4(col / max(op, .001), op);\n#include <colorspace_fragment>\n}`;
+    gl_FragColor = vec4(col / max(op, .001), op);\n#include <colorspace_fragment>\n}`; };
 
 /* how deep it is: the ground's own faces, seen from above, a height every half metre */
 export function bedOf(parts, box, level, cell = .5) {
@@ -67,6 +67,8 @@ export function bedOf(parts, box, level, cell = .5) {
     for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, at(i)).applyMatrix4(m.matrixWorld); if (a.y > level + 9) continue; b.fromBufferAttribute(P, at(i + 1)).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(P, at(i + 2)).applyMatrix4(m.matrixWorld);
       const lx = Math.min(a.x, b.x, c.x), hx = Math.max(a.x, b.x, c.x), lz = Math.min(a.z, b.z, c.z), hz = Math.max(a.z, b.z, c.z); if (Math.min(a.y, b.y, c.y) > level + .8 || hx < x0 || lx > x1 || hz < z0 || lz > z1) continue; const D = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z); if (D > -1e-9) continue; /* seen from below, or a wall */
       for (let j = Math.max(0, Math.ceil((lz - z0) / cell)); j <= Math.min(nz - 1, Math.floor((hz - z0) / cell)); j++) for (let k = Math.max(0, Math.ceil((lx - x0) / cell)); k <= Math.min(nx - 1, Math.floor((hx - x0) / cell)); k++) { const x = x0 + k * cell, z = z0 + j * cell, u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / D, v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / D; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; const y = a.y + (b.y - a.y) * u + (c.y - a.y) * v, q = j * nx + k; if (y < H[q]) H[q] = y; } } }
+  /* a point that fell between two shapes is as deep as those around it */
+  for (let r = 0; r < 2; r++) { const G = H.slice(); for (let j = 1; j < nz - 1; j++) for (let k = 1; k < nx - 1; k++) { const i = j * nx + k; if (G[i] < 1e8) continue; let s = 0, n = 0; for (const o of [-1, 1, -nx, nx, -nx - 1, -nx + 1, nx - 1, nx + 1]) if (G[i + o] < level) { s += G[i + o]; n++; } if (n > 4) H[i] = s / n; } }
   const D = new Float32Array(nx * nz); for (let i = 0; i < D.length; i++) D[i] = H[i] > 1e8 ? -1.5 : Math.max(-1.5, level - H[i]);
   return { D, nx, nz, x0, z0, cell, at(x, z) { const u = (x - x0) / cell, v = (z - z0) / cell, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return -1.5; const p = u - i, q = v - j, o = j * nx + i; return (D[o] * (1 - p) + D[o + 1] * p) * (1 - q) + (D[o + nx] * (1 - p) + D[o + nx + 1] * p) * q; } };
 }
@@ -95,4 +97,24 @@ export function worldWater(o) {
       if (!lite && near.length && (lampT -= dt) < 0) { lampT = .5; const e = u.uEye.value, L = near.map(l => [Math.hypot(l[0] - e.x, l[2] - e.z), l]).sort((a, b) => a[0] - b[0]); u.uLamp.value.forEach((v, i) => { const l = L[i]; if (l) v.set(l[1][0], l[1][1], l[1][2], (l[1][3] || .8) * (1 - step(38, 60, l[0]))); else v.w = 0; }); } },
     end() { geo.dispose(); mat.dispose(); tex.dispose(); } };
   return W;
+}
+
+/* a small river between its banks, on its own slope: worldStream({ line: [[x, z, level, half its width], …] a metre apart, down the river, stone: metres between kerbs at its start,
+   the rest as above }) → { mesh, near(x, z): metres from its middle, minus half its width (below 0: in it), and at which point; height, depth, runs, step(dt, k), end() } */
+export function worldStream(o) {
+  const L = o.line, n = L.length, lite = !!o.light, LAMPS = 5, FAST = 1.15, U = lite ? [-1, 0, 1] : [-1, -.66, -.33, 0, .33, .66, 1], m = U.length, pos = [], run = [], sn = [], br = [], sl = [], ix = [], S = [0], T = [];
+  for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  for (let i = 0; i < n; i++) { const a = L[Math.max(0, i - 1)], b = L[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, drop = Math.max(0, (a[2] - b[2]) / l), k = 1 - step(o.stone - 1, o.stone + 1.5, S[i]); T.push([tx, tz]);
+    for (const u of U) { const w = L[i][3] + (k > .5 ? .06 : .16); pos.push(L[i][0] - tz * u * w, L[i][2], L[i][1] + tx * u * w); run.push(tx * FAST, tz * FAST); sn.push(S[i], u * w); br.push(.40, u * w / L[i][3], k); sl.push(drop); } if (i) for (let j = 0; j < m - 1; j++) { const a = (i - 1) * m + j; ix.push(a, a + 1, a + m, a + 1, a + m + 1, a + m); } }
+  const g = new THREE.BufferGeometry(), at = (k, v, c) => g.setAttribute(k, new THREE.Float32BufferAttribute(v, c)); at('position', pos, 3); at('run', run, 2); at('sn', sn, 2); at('br', br, 3); at('fall', sl, 1); g.setIndex(ix);
+  const u = { ...o.u, uT: { value: 0 }, uRough: { value: 0 }, uBed: { value: null }, uBedAt: { value: new THREE.Vector4() }, uRing: { value: [new THREE.Vector4()] }, uRings: { value: new THREE.Vector4() }, uLamp: { value: [...Array(lite ? 1 : LAMPS)].map(() => new THREE.Vector4()) }, uMoon: { value: o.moon || new THREE.Vector3(.4, .24, -.8).normalize() } };
+  const mat = new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: !lite, depthWrite: true, fragmentShader: FRAG(!lite, 1, LAMPS, true).replace('//SUN//', lite ? '' : o.sun),
+    vertexShader: `attribute vec2 run, sn; attribute vec3 br; attribute float fall; uniform float uT; varying vec3 vW, vSl, vBr; varying vec2 vRun, vSn; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vRun = run; vBr = br; vSl = vec3(fall, 0., 0.); vSn = vec2(sn.x - uT * ${f(FAST)} * (1. + min(fall, .3) * 0.), sn.y); vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }` }); mat.name = 'world-stream';
+  if (o.wear) o.wear(mat); if (o.onto) o.onto(mat); const mesh = new THREE.Mesh(g, mat); mesh.name = 'water-stream'; mesh.frustumCulled = false; mesh.renderOrder = -2; g.computeBoundingBox(); mesh.userData.box = g.boundingBox.clone();
+  let t = o.clock ? o.clock() / 1000 % 600 : 0, lampT = 0; const near = (o.lamps || []).filter(l => L.some(p => Math.hypot(p[0] - l[0], p[1] - l[2]) < 13));
+  const find = (x, z) => { let d = 1e9, k = 0; for (let i = 0; i < n; i++) { const q = Math.hypot(L[i][0] - x, L[i][1] - z); if (q < d) { d = q; k = i; } } let best = d, e = k; for (const i of [k - 1, k]) if (i >= 0 && i < n - 1) { const [ax, az] = L[i], bx = L[i + 1][0] - ax, bz = L[i + 1][1] - az, h = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1), q = Math.hypot(ax + bx * h - x, az + bz * h - z); if (q <= best) { best = q; e = i + h; } } return [best - L[k][3], e]; };
+  const level = e => { const i = Math.min(n - 2, Math.floor(e)); return L[i][2] + (L[i + 1][2] - L[i][2]) * (e - i); };
+  return { mesh, material: mat, line: L, near: (x, z) => find(x, z)[0], height(x, z) { return level(find(x, z)[1]); }, depth(x, z) { const [d] = find(x, z); return d < 0 ? .42 : -1; }, runs(x, z) { const k = Math.min(n - 1, Math.round(find(x, z)[1])); return [T[k][0] * FAST, T[k][1] * FAST]; },
+    step(dt, k) { t += dt; u.uT.value = t; if (!lite && near.length && (lampT -= dt) < 0) { lampT = .5; const e = u.uEye.value, Q = near.map(l => [Math.hypot(l[0] - e.x, l[2] - e.z), l]).sort((a, b) => a[0] - b[0]); u.uLamp.value.forEach((v, i) => { const l = Q[i]; if (l) v.set(l[1][0], l[1][1], l[1][2], (l[1][3] || .8) * (1 - step(30, 50, l[0]))); else v.w = 0; }); } },
+    end() { g.dispose(); mat.dispose(); } };
 }

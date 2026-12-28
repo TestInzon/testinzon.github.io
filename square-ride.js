@@ -6,8 +6,8 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.746.0';
-import { riding, rideFloor } from './ride.js?v=2.746.0';
+import { THREE } from './square3d.js?v=2.747.0';
+import { riding, rideFloor } from './ride.js?v=2.747.0';
 const EDGE = 104;
 export async function rides(V, o) {
   const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0;
@@ -32,7 +32,7 @@ export async function rides(V, o) {
   /* while I ride, nothing sends me walking */
   const keep = {}; for (const n of ['to', 'near', 'push']) { keep[n] = G[n]; if (keep[n]) G[n] = (...a) => R.riding ? n === 'push' ? undefined : false : keep[n](...a); }
   /* the others call me by my seat, my own page calls me by another name */
-  const mine = () => me() ? me().id : '', inward = l => !seat || typeof l !== 'string' ? l : l.replace(/^(o\|[0-9a-z]+\||r[a-z]\.)(s\d+)(?=\||$)/, (m, a, s) => s === seat ? a + mine() : m), lines = new Map();
+  const mine = () => me() ? me().id : '', inward = l => !seat || typeof l !== 'string' ? l : l.replace(/^(o\|[0-9a-z]+\||r[a-z]\.)(s\d+|f[0-9a-z]{12})(?=\||$)/, (m, a, s) => s === seat ? a + mine() : m), lines = new Map();
   const J = { R, get riding() { return R.riding; }, seat(s) { seat = s || ''; },
     told(id, line) { const r = /^(r[a-z][.|]|o\|)/.test(line || ''); if (r) lines.set(id, line); else lines.delete(id); if (!r) { const a = R.Z.all.get(id); if (a && (a.on || a.wants)) R.told(id, line); return false; } if (!G.people.get(id)) return true; return R.told(id, inward(line)); },
     stands: (id, line) => R.stands(id, line || ''), act: (id, what, x) => R.act(id, what, x === seat ? mine() : x), came(id) { const l = lines.get(id); if (l) R.told(id, inward(l)); }, gone(id) { lines.delete(id); R.gone(id); },

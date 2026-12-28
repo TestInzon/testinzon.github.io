@@ -8,6 +8,7 @@ The last two only add things, nothing is swapped, so they can fade in whenever t
 Where one can walk, and how high the ground is there, stands in the head of the first file (walk)."""
 import re,base64,json
 import village
+import stream
 from village import *
 HERE=os.path.dirname(os.path.abspath(__file__)); ST='#d3c8c6'; DK='#b5a9a8'; GOLD='#ffbf2e'; WATER=-6.3; RIM=-4.6; EDGE=112.; PLAZA=17.6; W=village.W
 # ---------- the lie of the land ----------
@@ -27,6 +28,8 @@ ROADS=[[(0,-26),(1.5,-33),(5.5,-42),(8.6,-49),(9.4,-60),(9.8,-76),(12,-86),(20,-
        [(8.0,-47),(-4,-47.5),(-16,-46),(-28,-41),(-40,-34),(-47,-33)],[(8.4,-47.5),(18,-48),(30,-44),(40,-34),(46,-20),(44,-6.5)]]
 RC=[curve(r) for r in ROADS]; ROADPTS=np.concatenate(RC)
 def offroad(x,z): return np.min(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))
+# the spots of the twelve trees that will grow along the river (friends-together/tree/RIVER.md): kept free
+TREES12=[(0,-11.4),(34,-13),(36,-27),(24,-37),(10,-24),(10,-39),(-5,-42),(-10,-28),(-24,-26),(-38,-30),(-30,-48),(-44,-52)]
 DOORS_=[]; SOLID=[] # what nobody walks through: ('c',x,z,r) or ('r',x,z,ry,half width,half depth)
 def gy(x,z): return float(ground(x,z))
 # ---------- what only this place has ----------
@@ -259,20 +262,21 @@ def layout():
     PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
     def sq(u,v): r=.02+u*(PLAZA+.4); a=v*TAU; x,z=r*math.cos(a),r*math.sin(a); return (x,-.03,z)
     def sqc(V): n=noise(V[:,0]*1.1,V[:,2]*1.1)[:,None]; return hexc('#a4958a')*(1+.10*n)
-    V,F=grid(18,56,sq); F=F[:,::-1]; c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); [W[n_].add((V,F[nm==n_]),sqc,var=0,opt=1) for n_ in sorted(set(nm))]; [W[n_].add((V,F[nm==n_]),sqc,var=0,lo=1) for n_ in sorted(set(nm))]
+    V,F=grid(18,56,sq); F=F[:,::-1]; c=V[F].mean(1); nm=np.array([gnd(a,b) for a,_,b in c]); [W[n_].add(stream.carve((V,F[nm==n_])),sqc,var=0) for n_ in sorted(set(nm))] # the same for weak devices: it was there twice
     i=0; r=2.98
     while r<PLAZA-.5:
         s=.74+.018*r; band=5.6<r<6.5 or 11.4<r<12.5; n=max(5,int(TAU*r/(s*1.08))); r+=s/2
         for k in range(n):
-            a=(k+R(int(r*50))*1.)/n*TAU+(R(i)-.5)*.04; w=TAU*r/n*.465; d=s*.46; x,z=r*math.cos(a),r*math.sin(a); e=[(-.62,-1),(.62,-1),(1,-.6),(1,.6),(.62,1),(-.62,1),(-1,.6),(-1,-.6)]; j=lambda q:.95+.08*R(i*3+q); col=['#eadfd0','#e2d4c2','#f0e6d8'][int(R(i+9)*3)] if band else PAVE[int(R(i+9)*5)]
+            a=(k+R(int(r*50))*1.)/n*TAU+(R(i)-.5)*.04; w=TAU*r/n*.465; d=s*.46; x,z=r*math.cos(a),r*math.sin(a); wet=stream.away(x,z)<1.52; e=[(-.62,-1),(.62,-1),(1,-.6),(1,.6),(.62,1),(-.62,1),(-1,.6),(-1,-.6)]; j=lambda q:.95+.08*R(i*3+q); col=['#eadfd0','#e2d4c2','#f0e6d8'][int(R(i+9)*3)] if band else PAVE[int(R(i+9)*5)]
             top=[(p[0]*w*.86*j(q),.02+.012*R(i+q),p[1]*d*.86*j(q+3)) for q,p in enumerate(e)]; low=[(p[0]*w*j(q),-.04,p[1]*d*j(q+3)) for q,p in enumerate(e)]; V=top+low; F=[(0,q+1,q) for q in range(1,7)]+[t for q in range(8) for t in ((q,(q+1)%8,q+8),((q+1)%8,(q+1)%8+8,q+8))]; m=M((x,0,z),(0,-a+HP,0))
+            if wet: i+=1; continue
             W[gnd(x,z)].add((V,F),col,m,var=.09,opt=1); W[gnd(x,z)].add(([(p[0]*1.08,.015,p[2]*1.08) for p in top],[(0,q+1,q) for q in range(1,7)]),col,m,var=.09,lo=1); i+=1
         r+=s/2
     print('stones',i)
     # the kerb, the balustrade over the park, the stairs
     for k in range(96):
         a=(k+.5)/96*TAU; x,z=(PLAZA+.22)*math.cos(a),(PLAZA+.22)*math.sin(a)
-        if z<0 and abs(x)<STAIR[0]: continue
+        if z<0 and abs(x)<STAIR[0] or stream.away(x,z)<1.7: continue
         W[gnd(x,z)].add(bar(1.13,.42,.24,.05),'#c9bcb4',M((x,-.02,z),(0,-a+HP,0)) @ M((0,0,0),(-HP,0,0)),var=.08)
     lim=.86; L=PLAZA+.05
     for s in (1,-1):
@@ -297,7 +301,7 @@ def layout():
     for i in range(24):
         a=-.36+i*.186; x,z=24.2*math.cos(a),24.2*math.sin(a)
         if a>PI+.38: break
-        if min(abs(a+.17),abs(a-HP),abs(a-PI-.17))<.115 or offroad(x,z)<3.4 or min(abs(a-q[1]) for q in ACTS)<.215: continue
+        if min(abs(a+.17),abs(a-HP),abs(a-PI-.17))<.115 or offroad(x,z)<3.4 or min(abs(a-q[1]) for q in ACTS)<.215 or stream.away(x,z)<4.8: continue # (one house went where the river leaves the square)
         rr=24.0+.5*R(i); x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); kd=kinds[k%10]; w=3.9+.5*R(i+3); m=M((x,gy(x,z)-.02,z),(0,ry,0),1.06); hh=3.6+.6*R(i+8); W[near(x,z)].put(house(i,w,hh,3.8,kd),m,paints(i)); SOLID.append(('r',x,z,ry,w/2+.35,2.5)); k+=1
         gab=kd!='eaves'; c=m @ np.array([w*.28 if not gab else w*.24,hh+2.9,-3.8*(.16 if not gab else .22),1]); meta['chim'].append([round(float(q),2) for q in c[:3]])
     # the houses of the activities: their doors, and a path from the square to each
@@ -309,8 +313,8 @@ def layout():
     for id,a,rr,f in ACTS:
         x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(f(),M((x,-.02,z),(0,ry,0)),dict(paints(2),**dict(showdown=dict(trim='#fbf7ec',stone='#c9c0ba'),impostor=dict(trim='#f0dfc4'),where=dict(trim='#e0a93a'),stamp=dict(trim='#3f6fc4'))[id])); W[near(x,z)].add(lathe([(5.3,-3.5),(5.1,-.06),(0,-.05)],20,(1,)),'#c0b2aa',M((x,0,z)),var=0); SOLID.append(('r',x,z,ry,3.4,2.75 if id!='where' else 2.9)); path(id,a,(rr-3.9)*math.cos(a),(rr-3.9)*math.sin(a),ry,5.0)
     # the chapel at the west corner, the workshop at the east one
-    a=PI+.56; x,z=26.5*math.cos(a),26.5*math.sin(a); ry=math.atan2(-x,-z); cm=M((x,gy(x*.8,z*.8)-.05,z),(0,ry,0),1.2); W[near(x,z)].put(chapel(),cm,paints(3)); W[near(x,z)].add(lathe([(5.2,-4.5),(5.0,.02),(0,.03)],24,(1,)),'#c0b2aa',M((x,gy(x*.8,z*.8),z)),var=0); SOLID.append(('r',x,z,ry,2.2,5.5)); meta['bell']=[round(float(q),3) for q in (cm @ np.array([0,8.72,0,1]))[:3]]; meta['bellry']=ry; W[near(x,z)].put(book(1.05,'#2f5196'),cm @ M((0,3.35,1.52),(-.12,0,0))); path('origin',a,21.6*math.cos(a),21.6*math.sin(a),ry,5.6)
-    a=-.62; tiles(a); x,z=24.6*math.cos(a),24.6*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(workshop(),M((x,0,z),(0,ry,0))); W[near(x,z)].add(lathe([(6.0,-4.5),(5.8,-.02),(0,-.01)],24,(1,)),'#c0b2aa',M((x,0,z)),var=0); meta['shops'].append(['ride',round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,4.3,2.6))
+    a=PI+.56; x,z=26.5*math.cos(a),26.5*math.sin(a); ry=math.atan2(-x,-z); cm=M((x,gy(x*.8,z*.8)-.05,z),(0,ry,0),1.2); W[near(x,z)].put(chapel(),cm,paints(3)); disc=lathe([(5.2,-4.5),(5.0,.02),(0,.03)],24,(1,)); W[near(x,z)].add(stream.carve((disc[0]+[x,gy(x*.8,z*.8),z],disc[1])),'#c0b2aa',var=0); SOLID.append(('r',x,z,ry,2.2,5.5)); meta['bell']=[round(float(q),3) for q in (cm @ np.array([0,8.72,0,1]))[:3]]; meta['bellry']=ry; W[near(x,z)].put(book(1.05,'#2f5196'),cm @ M((0,3.35,1.52),(-.12,0,0))); path('origin',a,21.6*math.cos(a),21.6*math.sin(a),ry,5.6)
+    a=-.62; tiles(a); x,z=24.6*math.cos(a),24.6*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(workshop(),M((x,0,z),(0,ry,0))); disc=lathe([(6.0,-4.5),(5.8,-.02),(0,-.01)],24,(1,)); W[near(x,z)].add(stream.carve((disc[0]+[x,0,z],disc[1])),'#c0b2aa',var=0); meta['shops'].append(['ride',round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,4.3,2.6))
     pl=lambda p,x,z,ry=0,ch=None,tint=None,k=1.,y=None: W[ch or (near(x,z) if math.hypot(x,z)<27 else park(x,z))].put(p,M((x,gy(x,z) if y is None else y,z),(0,ry,0),k),tint)
     for kd,a,c in (('wear',-.13,'#7a4fa0'),('home',PI+.13,'#e0803a')): x,z=14.4*math.cos(a),14.4*math.sin(a); ry=math.atan2(-x,-z); pl(shop(c,kd),x,z,ry,k=1.12); meta['shops'].append([kd,round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,2.3,1.25))
     for a,c,g in ((1.06,'#d8503c',0),(PI-1.06,'#46618c',1)): x,z=14.8*math.cos(a),14.8*math.sin(a); ry=math.atan2(-x,-z); pl(stall(c,g),x,z,ry); SOLID.append(('r',x,z,ry,1.9,1.1))
@@ -335,6 +339,7 @@ def layout():
     # flowers at the feet of the walls, in pots on the balustrade
     TF=[(np.array([(math.cos(q)*.05,0,math.sin(q)*.05),(math.cos(q+2)*.05,0,math.sin(q+2)*.05),(math.cos(q)*.16,.30+.08*(q%2),math.sin(q)*.16)]),[(0,1,2),(0,2,1)]) for q in (0,1.3,2.5,3.7,5)]
     def tuft(x,z,ch,i,k=1.):
+        if stream.away(x,z)<2.35: return
         m=M((x,gy(x,z),z),(0,i,0),(.8+R(i+2)*.7)*k)
         for q in TF: W[ch].add(q,['#7fb45a','#93c266','#6fa652'][i%3],m,opt=i%2,low=(0,.3,.8),sway=(0,.35,.05))
         if i%2: W[ch].add(ball(.075,5,3),['#ff7f9f','#ffd35c','#ffffff','#b58af0','#ff9a5a'][i%5],m @ M((.03,.33,0)))
@@ -350,7 +355,8 @@ def layout():
     for r in rs:
         for k in range(na): a=TAU*k/na; x,z=r*math.cos(a),r*math.sin(a); st=abs(x)<STAIR[0]+.2 and STAIR[2]-.2<z<STAIR[1]+1; V.append((x,gy(x,z)-(.06 if r<18 else .35 if st else 0),z))
     V=np.array(V); F=np.array([t for i in range(nr) for k in range(na) for a,b in ((i*na+k,i*na+(k+1)%na),) for t in ((a,b,a+na),(b,b+na,a+na))]); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c])
-    for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),landc,var=0)
+    land=(V,F)
+    for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),landc,var=0)
     for ri,P in enumerate(RC):
         P=P[np.hypot(P[:,0],P[:,1])>(PLAZA+.3 if ri else 25.9)]; n=len(P); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; hw=1.9 if ri<4 else 1.2
         for i in range(n):
@@ -359,7 +365,13 @@ def layout():
         F=np.array([t_ for i in range(n-1) for q in range(3) for t_ in ((i*4+q,i*4+q+1,i*4+q+4),(i*4+q+1,i*4+q+5,i*4+q+4))]); V=np.array(V); cz=V[F].mean(1)
         if ri==0: F=F[(cz[:,2]>-50.5)|(cz[:,2]<-76)]; cz=V[F].mean(1)
         nm=np.array([bare(a,b) for a,_,b in cz])
-        for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
+        for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
+    # the river through the middle: its bridges, then its bed. Two on the square, one below the stairs, one on the way to the mill
+    part=lambda x,z:gnd(x,z) if math.hypot(x,z)<PLAZA+.8 else near(x,z) if math.hypot(x,z)<24 else bare(x,z) # there from the first picture on: without it one would look through the land
+    for x in (-5.,5.): z=float(stream.P[np.argmin(np.abs(stream.P[:,0]-x)+(np.abs(stream.P[:,1]+6)>2)*99),1]); stream.bridge(W,part,box,x,z,PI,2.35,1.55,.44,0.,0.)
+    for ri,wide in ((0,1.85),(4,1.6)):
+        d,k=stream.near(RC[ri][:,0],RC[ri][:,1]); i=int(d.argmin()); (x,z),t=RC[ri][i],RC[ri][min(i+1,len(RC[ri])-1)]-RC[ri][i-1]; q=math.atan2(t[0],t[1]); f=(math.sin(q),math.cos(q)); n_=stream.T[k[i]]; half=(float(stream.CUT[k[i]])+.75)/max(.6,abs(f[0]*n_[1]-f[1]*n_[0])); ends=[gy(x+f[0]*half*e,z+f[1]*half*e)+.10 for e in (-1,1)]; stream.bridge(W,part,box,float(x),float(z),q,half,wide,.40,*ends)
+    meta['stream'],_=stream.lay(W,part,land,WATER,landc,None,bar,box,R); print('the river through the middle',stream.S[-1],'m, bridges',[[round(float(v),2) for v in b] for b in stream.BRIDGES])
     bx=9.5; bz=float(river(bx)); BY=gy(bx,bz+14.5)+.12; W[bare(bx,bz)].put(bridge_(),M((bx,BY,bz),(0,-.02,0),(1.3,1.15,1.3))); meta['glow']+=[[round(bx+s*1.95,2),round(BY+1.75,2),round(bz+e*14.3,2),.9] for s in (1,-1) for e in (1,-1)]; meta['bridge']=[bx,bz,round(BY,3)]
     mm=M((-50,gy(-50,-40)-.1,-40),(0,.85,0),1.45); W[bare(-50,-40)].put(mill(),mm,paints(1)); q=mm @ np.array([0,7.75,2.75,1]); meta['mill']=[round(float(v),3) for v in q[:3]]+[.85,1.45]; SOLID.append(('c',-50,-40,4))
     W[bare(30,-90)].put(castle(),M((30,gy(30,-90)-.4,-90),(0,.12,0),.92))
@@ -384,32 +396,33 @@ def layout():
     def clear(x,z,d): return all(math.hypot(x-(jx),z-(jz-5.6))>6+d and math.hypot(x+17,z+39.5)>4+d and math.hypot(x-a,z-b)>e+d for a,b,e in [(0,-21,8)]+taken)
     # (benches and lamps of the park stand on dry ground: river(x)+13 at least)
     LT=['#f4b8cc','#f7c8d6']; nt=0
+    PB,PL=((-9,-44.6),(1.5,-44.9),(16,-40.6),(-26,-38.4),(31,-37.6)),((3.4,-30),(-1.8,-38.4),(3.2,-46),(14.8,-42.2),(-12,-48.6),(-22,-45.4),(21.3,-39.6),(34,-38.8)) # benches and lamps: a tree stood on a bench
     for i in range(400): # trees of the park, in loose groups
         a=-PI*(.08+.84*R(i+3)); r=27+R(i+40)*30; x,z=r*math.cos(a),r*math.sin(a)
-        if nt>34 or z<float(river(x))+12.5 or offroad(x,z)<2.6 or not clear(x,z,1.2) or (abs(x)<9 and z>-46) or math.hypot(x+50,z+40)<8: continue
+        if nt>34 or min(math.hypot(x-a,z-c) for a,c in PB+PL)<2.9 or stream.away(x,z)<5.2 or min(math.hypot(x-a,z-b) for a,b in TREES12)<5.5 or z<float(river(x))+12.5 or offroad(x,z)<2.6 or not clear(x,z,1.2) or (abs(x)<9 and z>-46) or math.hypot(x+50,z+40)<8: continue
         t=tree(i,1.05+.45*R(i+5),1 if R(i)>.4 else 0,i%5); 
         if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t])
         pl(t,x,z,i,ch=park(x,z)); taken.append((x,z,3.4)); SOLID.append(('c',x,z,.5)); nt+=1
     print('trees near benches',[(round(a),round(b),[round(math.hypot(a-p,b-q),1) for p,q,e in taken if math.hypot(a-p,b-q)<3]) for a,b in ((16,-40.6),(31,-37.6),(12.4,-41.2),(34,-38.8),(21.3,-39.6))])
-    for i,(x,z) in enumerate(((-9,-44.6),(1.5,-44.9),(16,-40.6),(-26,-38.4),(31,-37.6))): pl(bench(),x,z,PI,ch=park(x,z)); meta['benches'].append([x,z,3.142]); SOLID.append(('r',x,z,PI,1.15,.80)); taken.append((x,z,.8))
-    for i,(x,z) in enumerate(((3.4,-30),(-1.2,-37),(3.2,-46),(12.4,-41.2),(-12,-48.6),(-22,-45.4),(21.3,-39.6),(34,-38.8))): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.48))
+    for i,(x,z) in enumerate(PB): pl(bench(),x,z,PI,ch=park(x,z)); meta['benches'].append([x,z,3.142]); SOLID.append(('r',x,z,PI,1.15,.80)); taken.append((x,z,.8))
+    for i,(x,z) in enumerate(PL): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.48))
     for i in range(900):
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
-        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); W[park(x,z)].add(ball(.34+.3*R(i+s),7,4),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,.6,1))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
+        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or W[park(x,z)].add(ball(.34+.3*R(i+s),7,4),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,.6,1))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
     ci=20; tk=[]
     for ri in (1,2,3):
         P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
         for k in range(6):
             for sd in (1,-1):
                 q=12.+k*6.+(.8 if sd>0 else 0)+R(ci); p=at(q); d=at(q+.5)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; c=p+o*(4.7+R(ci+3)*1.0); x,z=c; ci+=1
-                if offroad(x,z)<3.6 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
+                if offroad(x,z)<3.6 or stream.away(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
                 tk.append((x,z,2.0)); ry=math.atan2(-o[0],-o[1]); W[park(x,z)].put(cottage(ci,3.8+R(ci+1)*.8),M((x,gy(x,z)-.15,z),(0,ry,0),1.08),paints(ci)); SOLID.append(('r',x,z,ry,2.5,2.1)); taken.append((x,z,3)); meta['chim'].append([round(x,2),round(gy(x,z)+6.4,2),round(z,2)]) if k<3 else 0
             if k%2==0: q=at(12+k*6.+2.6); x,z=q+np.array([2.2,.6]); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
     for i in range(30):
         a=.05+R(i+800)*(PI-.1); r=31+R(i+900)*15; x,z=r*math.cos(a),r*math.sin(a)
-        if offroad(x,z)<6 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
+        if offroad(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
         tk.append((x,z,2.2)); W[far(x,z)].put(cottage(i+70),M((x,gy(x,z)-.2,z),(0,R(i)*6,0)),paints(i+4)); taken.append((x,z,3))
     # ---- farms, hedges, woods: they come last ----
     for i,(x0,z0) in enumerate([(-62,-80),(62,-74),(-80,16),(74,38),(-48,72),(38,82),(-30,-90)]):
@@ -429,7 +442,7 @@ def layout():
     nt=0
     for i in range(4000):
         a=R(i+3)*TAU; r=34+(R(i+7001)**.62)*(EDGE-36); x,z=r*math.cos(a),r*math.sin(a); f=float(noise(x/52+5,z/52+2)); wood=f>.18
-        if offroad(x,z)<3.2 or abs(z-river(x))<12.5 or (r<58 and z<-12) or math.hypot(x+50,z+40)<10 or math.hypot(x-30,z+90)<14 or any(math.hypot(x-p,z-q)<1.7+e for p,q,e in taken): continue
+        if stream.away(x,z)<5 or min(math.hypot(x-a,z-b) for a,b in TREES12)<5.5 or offroad(x,z)<3.2 or abs(z-river(x))<12.5 or (r<58 and z<-12) or math.hypot(x+50,z+40)<10 or math.hypot(x-30,z+90)<14 or any(math.hypot(x-p,z-q)<1.7+e for p,q,e in taken): continue
         if not wood and R(i+11)>(.4 if r<60 else .10): continue
         if nt>620: break
         k=.95+R(i+5)*.7; pn=noise(x/30,z/30)>.05 or r>165; p=pine(i,k*1.2,2) if pn else tree(i,k*1.25,2,i); W[far(x,z)].put(p,M((x,gy(x,z)-.1,z),(0,i,0)),**(dict(opt=1) if r>58 and (nt%2 or r>105 and nt%4) else {})); nt+=1
@@ -438,12 +451,15 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     C=.5; X0,X1,Z0,Z1=-56.,56.,-92.,44.; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
     px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for p in ROADPTS],0); rv=Z-river(X)
     for ux,uz in DOORS_: H[(X*ux+Z*uz>PLAZA-.2)&(X*ux+Z*uz<22.6)&(np.abs(-X*uz+Z*ux)<1.6)]=.05 # the tiles that lead to a house, also where the hill falls away under them
+    sd,sk=stream.near(X,Z); dry=sd>stream.HW[sk]+np.where(stream.S[sk]<stream.ONSQ,.36+.34,.62); over=np.zeros_like(dry)
+    for x,z,q,half,wide,high,y0,y1 in stream.BRIDGES:
+        a,b=math.sin(q),math.cos(q); u=((X-x)*a+(Z-z)*b)/(2*half)+.5; v=(X-x)*b-(Z-z)*a; m=(u>-.06)&(u<1.06)&(np.abs(v)<wide-.12); uu=np.clip(u,0,1); H[m]=(y0+(y1-y0)*uu+high*(1-(2*uu-1)**2))[m]; over|=m; dry&=~((u>-.04)&(u<1.04)&(np.abs(v)<wide+.55)&~m) # its walls
     ok=(r<PLAZA-.35)|((np.abs(X)<STAIR[0]-.25)&(Z<=STAIR[1]+1)&(Z>STAIR[2]-2))|((Z<-19)&(r>20.6)&(r<54)&(rv>10.4)&(np.abs(X)<46)&(open_(X,Z,r)>.9))|((rd<1.75)&(r<50)&(rv>8))|on|oj|((rv<-10.4)&(rd<9)&(Z>-88)&(np.abs(X-bx)<16))
     ok&=(H>WATER+.25)|on|oj; g=.34
     for s in SOLID:
         if s[0]=='c': ok&=np.hypot(X-s[1],Z-s[2])>s[3]+g
         elif s[0]=='r': _,x,z,ry,w,d=s; c,q=math.cos(ry),math.sin(ry); u=(X-x)*c-(Z-z)*q; v=(X-x)*q+(Z-z)*c; ok&=(np.abs(u)>w+g)|(np.abs(v)>d+g)
-    ok&=r>2.72+g
+    ok&=r>2.72+g; ok&=dry|over; ok|=over&(sd<4)
     for ux,uz in DOORS_: t=X*ux+Z*uz; s=-X*uz+Z*ux; ok|=(t>PLAZA-.8)&(t<21.7)&(np.abs(s)<1.25)
     # only what hangs together with the square, and no step higher than one can go
     seen=np.zeros_like(ok); st=[(int((8-Z0)/C),int((0-X0)/C))]; seen[st[0]]=ok[st[0]]
@@ -456,7 +472,7 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
     kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op]=4
     for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
-    kd[(H<WATER+.2)&~oj&~on]=6; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
+    kd[(sd<stream.CUT[sk]+.25)&~over]=3; kd[(sd<stream.CUT[sk]+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on]=6; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
         while b>a: m_=min(255,b-a); run+=[int(f[a]),int(m_)]; a+=m_
     return dict(x=X0,z=Z0,c=C,nx=nx,nz=nz,lo=round(lo,4),hi=round(hi,4),d=base64.b64encode(q2.tobytes()).decode(),k=base64.b64encode(bytes(run)).decode())

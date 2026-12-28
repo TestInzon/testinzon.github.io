@@ -36,7 +36,7 @@ root.TPScreen = function(o){
 
   /* ── what always stands there ── */
   function paint(){
-    if (dead) return; var p = o.place(); put(place, ic(p.icon || "map") + "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + RRG.ic(p.see === "off" ? "eyeoff" : "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
+    if (dead) return; var p = o.place(); put(place, ic(p.icon || "map") + "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && card !== "map");
     if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? "<svg class='ws-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47' pathLength='100'/></svg>" : ""));
     el.classList.toggle("ws-first", stage < 1); jump.hidden = !J || stage < 1 || !!off.jump; bag.hidden = stage < 2 || !!off.bag; place.hidden = !!off.map; if (o.stick) o.stick.hidden = !!off.stick; el.classList.toggle("ws-nojump", jump.hidden);

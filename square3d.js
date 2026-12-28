@@ -5,10 +5,10 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.746.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.746.0';
-import { shadows } from './world-shadow.js?v=2.746.0';
-import { worldWater } from './world-water.js?v=2.746.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.747.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.747.0';
+import { shadows } from './world-shadow.js?v=2.747.0';
+import { worldWater, worldStream } from './world-water.js?v=2.747.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -63,6 +63,9 @@ export async function makeSquare(o = {}) {
   let water = null; if (P.parts.water) { const w = P.parts.water, B = w.userData.world, y = map.w.water ?? -6.3; parts.splice(parts.indexOf(w), 1); w.removeFromParent(); w.geometry.dispose(); delete P.parts.water;
     water = worldWater({ parts: parts.filter(m => /^(bare|ground|sea)/.test(m.name)), box: [B.min.x - 2, B.min.z - 3, B.max.x + 2, B.max.z + 3], level: y, light: !!o.light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null, flow: FLOW[id] });
     Object.assign(water.mesh.userData, { whole: 1, world: water.mesh.userData.box }); parts.push(water.mesh); group.add(water.mesh); }
+  /* the river through the middle of the village, down its own slope (stream.py) */
+  let stream = null; if (W.stream) { stream = worldStream({ line: W.stream.p, stone: W.stream.stone, light: !!o.light, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null });
+    Object.assign(stream.mesh.userData, { whole: 1, world: stream.mesh.userData.box }); parts.push(stream.mesh); group.add(stream.mesh); if (water) water.stream = stream; }
   const blades = tufts({ map, day: P.u.uDay, time: P.u.uT }); blades.group.visible = false; group.add(blades.group); onto(blades.material);
   /* a part that comes later: points of a fine grid first, then all of it */
   const u = P.u, veil = new THREE.ShaderMaterial({ uniforms: { ...u, uIn: { value: 0 } }, vertexShader: P.mats.plain.vertexShader, fragmentShader: P.mats.plain.fragmentShader.replace('void main(){', 'uniform float uIn; float bay(vec2 p){ p = floor(mod(p, 4.)); vec2 h = floor(p * .5), l = mod(p, 2.); return (4. * (l.x == l.y ? l.x * 1. : l.y * 3. + l.x * 2. - l.x * l.y * 5.) + (h.x == h.y ? h.x * 1. : h.y * 3. + h.x * 2. - h.x * h.y * 5.) + .5) / 16.; } void main(){ if (bay(gl_FragCoord.xy) > uIn) discard;') });
@@ -92,7 +95,7 @@ export async function makeSquare(o = {}) {
     /* fine: 1 the ground's detail, the blades and the sun on the water, 0 none (Low, Ultra low) */
     update(t, k) { // k: { day, cam, vh, dt, fine, eye }  eye: where the camera is, in the place's own metres
       if (k.eye) { P.u.uEye.value.set(...k.eye); P.u.uFine.value = k.fine || 0; P.u.uGlare.value = k.fine || 0; blades.group.visible = !!k.fine && !!k.at; if (blades.group.visible) blades.step(...k.at); }
-      P.update(t, k); if (water) water.step(k.dt ?? Math.min(.06, Math.max(0, t - wetAt)), k); wetAt = t; S.tick(t, k); mill.hub.rotation.z = t * .35; const q = .28 + .72 * k.day; mill.mats[0].color.set('#8a6644').multiplyScalar(q); mill.mats[1].color.set('#f3e8d2').multiplyScalar(q);
+      P.update(t, k); const dt_ = k.dt ?? Math.min(.06, Math.max(0, t - wetAt)); if (water) water.step(dt_, k); if (stream) stream.step(dt_, k); wetAt = t; S.tick(t, k); mill.hub.rotation.z = t * .35; const q = .28 + .72 * k.day; mill.mats[0].color.set('#8a6644').multiplyScalar(q); mill.mats[1].color.set('#f3e8d2').multiplyScalar(q);
       for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a + Math.PI, .25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); } bird.instanceMatrix.needsUpdate = true;
       if (coming.length && inAt < 0) { inNow = coming.splice(0, 4); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
     dispose() { api.gone = true; if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
