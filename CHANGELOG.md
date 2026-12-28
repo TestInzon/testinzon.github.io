@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.705.0] — 2026-12-29 AEDT — The village as a picture has its top row right again
+
+- **Seen on Test right after v2.704.0:** where a device shows the village as a picture (Ultra low, or no 3D), the bell and the player's button lay on the picture, at the left. They stand at the top right as on every page.
+- **Cause:** the row was hidden for the 3D village and "un-hidden" with a rule that took its own layout away. Now it is only hidden while the 3D village is there.
+- **Status:** On Test, not on Live. No Firebase change.
 ## ✨ [2.704.0] — 2026-12-29 AEDT — The village: a place to walk about in as your character
 
 - **Asked by:** the owner, Dec 28: "something that looks really nice and wide and expansive. But doesn't overload weaker computers. All at once.", "let's do with everyone for now", "Make the ground a bit detailed so when you get close to it, it doesn't feel just like one texture", "allow the water to bloom and make it hard to see. Like in real life."
