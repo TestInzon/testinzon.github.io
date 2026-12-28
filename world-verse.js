@@ -19,7 +19,7 @@
      A piece is house/owned["w-<name>"], one for all ten characters.
    · What is right goes by Your verses' own rule (TPReview.judge): a slip or two, Korean spacing, any of the three versions.
 
-     TPWorld.open({ place, face, name, pic, done })   face: the merchant's picture; name, pic: the piece that comes along; done(place)
+     TPWorld.open({ place, face, name, pic, f, done })   f: a talk (float.js) it floats in; face: the merchant's picture; name, pic: the piece that comes along; done(place)
      TPWorld.has(place), TPWorld.pages(), TPWorld.hall() gives the twelve, TPWorld.core
      TPWorld.recite({ keys, hide, last, title, tries, side, right, done })   any verse for anything else in the world (verse-quest.js is what the world calls)
           keys ["5:9"] one after the other · hide: so many of a hundred words, 100 = typed · last: { "5:9": [3, 7] } hidden the last time · title(state) "ask", "miss", "done"
@@ -210,7 +210,7 @@ function open(o){
   if (!R() || !root.TPShells || ROAD.indexOf(o.place) < 0 || TPWorld.has(o.place)) return Promise.resolve(false);
   build(); meetNow(o.place); back = document.activeElement;
   X = { o: o, i: 0, last: {}, p: "", tr: "", text: null };
-  el.hidden = false; el.classList.remove("is-side"); openAt = Date.now(); document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open");
+  appear(o, false);
   var me = X;
   return Promise.all([learnedIn(), askedFor(house(), o.place) ? 1 : TPShells.wear(function(h){ ask(h, o.place); })]).then(function(){
     if (X !== me) return false;
@@ -226,23 +226,30 @@ function wayNow(){ var w = ""; try { w = localStorage.getItem(WAY_KEY) || ""; } 
 function recite(o){
   if (!R() || !o || !(o.keys || []).length) return Promise.resolve(false);
   build(); back = document.activeElement; X = { o: o, free: true, i: 0, last: Object.assign({}, o.last), keys: o.keys.slice(), all: !!o.whole, way: o.whole ? wayNow() : o.hide, p: o.name || o.keys[0], tr: "", text: null };
-  el.hidden = false; openAt = Date.now(); document.documentElement.classList.add("wv-open"); el.classList.toggle("is-side", !!o.side); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open");
+  appear(o, !!o.side);
   var me = X; return learnedIn().then(function(){ if (X !== me) return false; me.tr = o.tr || version(); return fetchText(); });
+}
+/* f: a talk in the world (float.js): it floats beside whoever asks, small, with them in the picture; else it lies on the page */
+function appear(o, side){
+  var card = el.firstChild; openAt = Date.now(); el.hidden = false; el.classList.toggle("is-side", side && !o.f); el.classList.toggle("is-afloat", !!o.f); ["role", "aria-modal", "aria-labelledby"].forEach(function(k, i){ if (o.f) card.removeAttribute(k); else card.setAttribute(k, ["dialog", "true", "wvT"][i]); });
+  if (!o.f) document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open"); if (o.f) o.f.show(el, { label: t("page"), gone: function(){ if (X && X.o === o) close(); } });
 }
 function fetchText(){
   var me = X, tr = me.tr;
   return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; if (me.all) read(); else deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
 }
 function close(){
-  if (!el || el.hidden) return; var o = X && X.o, given = X && X.given, free = X && X.free, end = X && X.state === "miss" ? false : null, last = X && X.last; X = null; el.hidden = true; document.documentElement.classList.remove("wv-open"); sound("close");
+  if (!el || el.hidden) return; var o = X && X.o, given = X && X.given, free = X && X.free, end = X && X.state === "miss" ? false : null, last = X && X.last; X = null; el.hidden = true; document.documentElement.classList.remove("wv-open"); if (o && o.f){ el.hidden = false; if (free && o.done) o.done(given ? true : end, last); else if (given && o.done) o.done(o.place); if (o.f.open && o.f.holds(el)) o.f.leave(); return; } sound("close");
   if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch(e){}
   if (free){ if (o.done) o.done(given ? true : end, last); return; }
   if (given && o.done) o.done(o.place);
 }
 function headHTML(){
-  var o = X.o, face = o.face ? '<img class="wv-face" src="' + esc(o.face) + '" alt="">' : "";
+  var o = X.o, face = !o.f && o.face ? '<img class="wv-face" src="' + esc(o.face) + '" alt="">' : "";
   return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.free ? o.title(X.whole && X.state === "ask" ? "whole" : X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
 }
+/* in the small window that floats in the world only the next few words lie there, mixed, and as one is used the word after them takes its place: nothing to scroll for */
+var FEW = 8;
 function key(){ return X.keys[X.i]; }
 function ref(){ return RRG.refText("Revelation " + key()); }
 // the whole verse is read first; nothing is lost by coming back to it, one only begins again
@@ -254,7 +261,7 @@ function waysHTML(){ return '<div class="wv-ways"><div class="wv-pick" role="gro
 // a verse is dealt: at the start, after a miss, for the next one, and when another version is picked
 function deal(){
   var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.near = null; X.rest = 0; X.wrongs = 0; X.state = "ask";
-  if (X.way < 100){ X.mask = X.last[k] = hide(X.tokens.length, X.way, X.last[k]); X.chips = tiles(X.tokens, X.mask); X.room = slipsFor(X.mask.length); }
+  if (X.way < 100){ X.mask = X.last[k] = hide(X.tokens.length, X.way, X.last[k]); X.chips = X.o.f && X.mask.length > FEW ? tiles(X.tokens, X.mask.slice(0, FEW)) : tiles(X.tokens, X.mask); X.next = FEW; X.room = slipsFor(X.mask.length); }
   draw(); var f = $(X.way < 100 ? ".wv-chip" : "#wvBox"); if (f && !(X.way < 100 && matchMedia("(pointer: coarse)").matches)) try { f.focus({ preventScroll: true }); } catch(e){}
 }
 function draw(){
@@ -314,10 +321,12 @@ function pickVersion(v){
   X.tr = v; sound("tap"); if (!(X.free && X.o.from && X.o.from.ver(v))) TPShells.wear(function(h){ world(h).tr = v; }); fetchText().then(function(){ var n = $(".wv-now"); if (n) try { n.focus({ preventScroll: true }); } catch(e){} });
 }
 function tapped(b){
-  if (!X || X.state !== "ask" || b.classList.contains("is-spent") || X.rest > Date.now()) return;
+  if (!X || X.state !== "ask" || b.classList.contains("is-spent") || X.rest > Date.now() || Date.now() - (b._from || 0) < 300) return;      // a second tap of the same finger doesn't take the word that has just come
   var c = X.chips[+b.getAttribute("data-i")], want = X.tokens[X.mask[X.wi]];
   if (c.norm === want.norm){
-    X.wi++; X.wrongs = 0; if (X.all) say(""); b.classList.add("is-spent"); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; sound("stamp"); verse(true);
+    X.wi++; X.wrongs = 0; if (X.all) say(""); sound("stamp"); verse(true);
+    if (X.o.f && X.next < X.mask.length){ var w = X.tokens[X.mask[X.next++]], n = +b.getAttribute("data-i"); X.chips[n] = { raw: w.raw, norm: w.norm }; b.textContent = bare(w.raw); b.classList.remove("is-fresh", "is-wrong"); void b.offsetWidth; b.classList.add("is-fresh"); b._from = Date.now(); if (X.wi < X.mask.length) return; }
+    b.classList.add("is-spent"); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1;
     if (document.activeElement === b){ var nx = $(".wv-chip:not(.is-spent)"); if (nx) nx.focus({ preventScroll: true }); }
     if (X.wi >= X.mask.length) right(); return;
   }

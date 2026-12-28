@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.765.0] — 2026-12-29 AEDT — Windows can float in the world
+
+- **The owner:** "Itd be great if these uis in the overworld were floating over the world"; "Important thing now is to not break immersion by pulling up a full screen menu every time interacting with the world. But also optimisation so that slow devices don't miss out on the experience".
+- **One piece for everybody who builds in the world** (float.js, float.css), nobody uses it on a page yet. A speech bubble with one to three short answers, and in its place a small window, grow out of whoever speaks and go back into them. On a phone it is at most half the picture and lies below the two faces; on an open Fold, a phone on its side and a computer it hangs beside them. The camera glides to where both faces are free of it
+- **A verse can float, too** (world-verse.js, `f`; verse-quest.js passes it on): of a long verse only the next eight words lie there, and the box to type in stands above a phone's keyboard
+- **It stands still** while one types, scrolls or answers a question. Escape, the back button, the cross, a tap on the world and walking off shut it. With little motion it only fades; at Low and Ultra low there is no blur and nothing is drawn while it stands
+- How to use it stands at the head of float.js. Checked by tests/float.mjs at six sizes, English and Korean
+
 ## 🏃 [2.764.0] — 2026-12-29 AEDT — Sprinting: tap or hold Shift, or push the stick to its edge
 
 - **On a computer:** a short tap on Shift switches sprinting on and off, holding it sprints for as long as it's held. Standing still, sitting, fishing, riding or leaving the window ends it; it never starts while somebody types.

@@ -1,4 +1,4 @@
-{"v":"2.764.0","f":{
+{"v":"2.765.0","f":{
 "account.html":"o9u_Zkyvmx0",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"NvSGqBZUht6",
@@ -3246,6 +3246,8 @@
 "fishing.css":"SWmiP9jv639",
 "fishing.js":"Ux16n1W5fdw",
 "flight-path.js":"VY2ocAHa1qm",
+"float.css":"tYp71NCD267",
+"float.js":"RLMdaI1hfx4",
 "fresh.js":"BM6OZFXO4mx",
 "friend-link.css":"DSk_8nmM2wy",
 "friend-link.js":"YsJPUAyP6og",
@@ -3818,8 +3820,8 @@
 "square-walk.js":"v8np1dPdmm0",
 "square-water.js":"JLzg8f7J58j",
 "square.css":"Z8R_tJ839dq",
-"square.html":"zJ7oS0hdd1y",
-"square.js":"wvNQ_XPd1j0x",
+"square.html":"h8xKyWoQd4k",
+"square.js":"fx6HNmLh1j73",
 "square3d.js":"2ocOekWBib5",
 "stamp-cine.css":"BIrLvN2D532",
 "stamp-cine.js":"vWKaVJvEhqd",
@@ -3934,7 +3936,7 @@
 "vendor/three-0.160.0.RoundedBoxGeometry.js":"ZS2blBHZ3p2",
 "vendor/three-0.160.0.module.min.js":"PmkKx9GAedi1",
 "verse-picker.css":"1Bomk0r44m7",
-"verse-quest.js":"4ystkfM89rt",
+"verse-quest.js":"2_1oMLgI9s1",
 "verse-source.js":"ndP6Uwuk8ex",
 "village-rim.js":"GjQJvAfh2oq",
 "visit-live.js":"VpMuwdA91elb",
@@ -3957,7 +3959,7 @@
 "world-screen.css":"b7ZsDhKhfh5",
 "world-screen.js":"oWC7zRfXc3u",
 "world-shadow.js":"UAQm_kpQj2x",
-"world-verse.css":"6fammJOJ7z3",
-"world-verse.js":"xKAIP0xBsdi",
+"world-verse.css":"TnMw31Uk98a",
+"world-verse.js":"-nnuX_hKtcz",
 "world-water.js":"0JqCl4nlh79"
 }}

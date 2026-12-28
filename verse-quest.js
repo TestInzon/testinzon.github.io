@@ -78,7 +78,7 @@ function asked(o, kind, place, out, free){
   var k = "", s = "", from = ""; function set(){ from = source().m; k = out.verse = verse(kind, place); s = slot(kind, place); var last = {}, e = mem()[s] || {}; if (e.last) last[k] = e.last; return { keys: [k], last: last, tr: version() }; } set();
   if (!root.TPWorld || !TPWorld.recite || !root.TPShells) return Promise.resolve(out);
   return new Promise(function(done){
-    var d = set(); TPWorld.recite({ keys: d.keys, tr: d.tr, last: d.last, hide: share(kind, o.hide), side: o.side !== false, face: o.face, tries: o.tries, go: o.go ? function(){ return l(o.go); } : null,
+    var d = set(); TPWorld.recite({ keys: d.keys, tr: d.tr, last: d.last, hide: share(kind, o.hide), side: o.side !== false, f: o.f, face: o.face, tries: o.tries, go: o.go ? function(){ return l(o.go); } : null,
       from: root.TPVerses ? { html: line, ver: version, tap: function(begun, last){ TPVerses.choose("back"); if (begun) return null; if (last){ var m = mem(); if (m[s]) m[s].last = last[k]; mem(m); } return set(); } } : null,
       title: function(at){ return at === "whole" ? l(W.whole) : at === "done" ? l(W.done) : at === "miss" ? l(o.missed || W.miss) : o.title ? l(o.title) : l(free ? W.quest : W.again, { n: TPShells.amount(kind === "two" ? TPShells.world()[o.friend ? "twoFriend" : "two"] : TPShells.world().quest) }); }, after: function(){ return l(o.after || W.after); },
       right: function(){
