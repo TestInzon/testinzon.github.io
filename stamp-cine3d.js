@@ -169,7 +169,7 @@ export async function make(o) {
     const at = ease(seg(e, 4700, 5700)); if (at <= 0) { see(18, 1e4, .24, true); return; }
     const k = ease(seg(e, 6250, 6800)), d = Math.hypot(eye.x - LIFE.x, eye.y - H - 4.9, eye.z - LIFE.z), dd = eye.z - HALL.z - HALL.front; see(lerp(Math.max(4, d - 5.4), Math.max(1.5, dd * .5), k), lerp(d + 1.5, dd + 14, k), .24 * at, true);
   }
-  const see = (from, to, open, near) => { look = look || {}; look.from = from; look.to = to; look.open = open; look.near = !!near; };
+  const see = (from, to, open, near, wall) => { look = look || {}; look.from = from; look.to = to; look.open = open; look.near = !!near; look.wall = wall || 0; };
   /* one flight, without a cut: low over the lake, where the Mountain stands twice, above the water and in it; up beside the falls,
      over the white edge, a rest at the tree of life with its twelve fruits, and on through the doors */
   let line = null, lineOf = 0;
@@ -195,7 +195,7 @@ export async function make(o) {
       const k = seg(e, T.desk, T.count), u = ease(k * 0.96 + 0.04); fov(tall ? 46 : 34); const side = peek ? Math.sign(peek.s.x - mine.s.x) || 1 : 1, x = lerp(mine.s.x + side * (tall ? 1.35 : 1.9), mine.s.x + side * (tall ? 0.42 : 0.6), u), d = clamp(fitH(tall ? 3.1 : 5.2), 5.0, 8); eye.set(x + side * 0.7 * (1 - u), 2.05 - 0.15 * u, DESK.z + d * lerp(1, 0.88, k)); L0.set(x, 1.62, 0); cam.lookAt(L0); see(1, eye.z + .9, .15); return;
     }
     const s = (e - T.count) / 1000, k = easeOut(s / 0.5); countView(ease(k)); eye.copy(last.p); L0.copy(last.t); eye.z -= 0.22 * s;
-    const n = s / (T.beat / 1000), u = (n - Math.floor(n)) * T.beat / 1000, q = Math.exp(-u * 9) * (e < T.end ? 1 : 0); eye.y += Math.sin(u * 70) * 0.11 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80);
+    const n = s / (T.beat / 1000), u = (n - Math.floor(n)) * T.beat / 1000, q = Math.exp(-u * 9) * (e < T.end ? 1 : 0); eye.y += Math.sin(u * 70) * 0.11 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80, false, eye.z - ROOM.back);
   }
 
   /* ---------- the stamp and the numbers ---------- */
@@ -242,7 +242,7 @@ export async function make(o) {
       eye.set(x + (far.s.x > mine.s.x ? 0.5 : -0.5) * (1 - u), lerp(3.35, 2.9, u), DESK.z + d * lerp(0.98, 0.86, k)); L0.set(x, tall ? 2.0 : 1.28, 0.3); cam.lookAt(L0); see(1, eye.z + 1.1, .13); return; }
     if (e < E.all) { // everybody's paper goes up
       const k = seg(e, E.up, E.all), u = easeOut(k); fov(tall ? 50 : 38); const d = clamp(fitH(tall ? 6.3 : 12.6), 8, 17); eye.set(lerp(1.5, 0.3, u), lerp(1.7, 2.2, u), DESK.z + d * lerp(0.92, 1, k)); L0.set(0, tall ? 2.5 : 2.05, -0.6); cam.lookAt(L0); lift(words); see(2, eye.z + deep + 1.5, .18); return; }
-    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; cam.lookAt(L0); lift(words); eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80);
+    countView(1); eye.copy(last.p); L0.copy(last.t); const s = (e - E.all) / 1000, u = (e - E.blow) / 1000, q = u > 0 ? Math.exp(-u * 8) : 0; eye.z += 0.55 * s; eye.y += 0.12 * s; cam.lookAt(L0); lift(words); eye.y += Math.sin(u * 70) * 0.12 * q; eye.x += Math.sin(u * 53) * 0.05 * q; cam.lookAt(L0); cam.rotation.z += Math.sin(u * 47) * 0.007 * q; see(3, eye.z - room.sz + 1.4, .80, false, eye.z - ROOM.back);
   }
   function crowned(e) { // the great stamp once more; what it leaves standing is the seal
     const u = (e - E.blow) / 1000, hi = tall ? 13 : 10.5; for (const n in num) num[n].visible = false; crown.visible = sp.visible = ring.visible = false; for (const m of dust) m.visible = false; press.visible = e >= E.all; if (e < E.all) return 0;

@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.694.0] — 2026-12-29 AEDT — In the 3D films things grow softer the farther away they are
+
+- **Asked by the owner:** "ensure the distance blurs more when things are far away and less when things are closer", "it should be a gradiented blur", not "one setting of blur".
+- **Before:** everything from about a metre behind the faces was softened by one and the same amount. Measured: a wall 1 m behind them, 7 m behind them and 200 m behind them all had an edge 9 thousandths of the picture wide.
+- **Now** it begins at nothing right behind the faces and grows without a step: 3 thousandths a metre behind them, 9 at twice the distance, 14 at five times, 18 at the very end.
+- **Where:** Impostor's close pictures in all seven places and its endings, Stamp the Word's hall, count and ending, the previews and the flight before a race, and the show after a purchase in My house.
+- What was sharp stays sharp: faces, names, papers, numbers, cards. Nothing blurs while somebody writes, types or chooses. Wide views of a country stay clear, there the haze does it.
+- A lamp or a wire in front of something farther away has no hard edge, and nothing glows around the characters.
+- **Cost:** a picture of Stamp's hall with ten takes as long as before (837 and 839 ms on our computer without a graphics chip). High and Medium have it, Low and Ultra low do without, and a slow device gives it up first, as before.
+- **Check:** `tests/blur.mjs` measures in the picture how wide an edge has become at ten distances and four screen sizes; the version before fails it.
+- **Status:** On Test. No change to the Firebase rules. Not tried on a real phone.
+
 ## 🐛 [2.693.0] — 2026-12-29 AEDT — Visiting a friend: every name stands over its head
 
 - **Seen in our own clip:** in a garage together Lumi's name lay on the forehead, Wally's between the ears, and Roo's floated far above. Each stands just over the head now.
