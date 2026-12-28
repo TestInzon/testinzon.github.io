@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.665.0] — 2026-12-28 AEDT — The bell calls when a friend waves
+
+**Status: 🚀 DEPLOYED to Test** (revert point: the version before). **Asked by:** the owner, 28 Dec 2026: "Notification bell isn't noticed easily especially when someone "waves" at you. Maybe make the notification bell animate at first time receiving the wave while I am actively using the site". **Files:** bell.js, bell.css, shells.js, leave-seat.js, origin.html, tests/check-v2-bell-calls.js, tests/calls.mjs, tests/check-v23180.js, tests/run-all.sh. No Firebase change.
+
+- **Now.** A friend waves while the player is here: the bell turns gold, swings and rings once with its own cheerful sound, and a line under it says who for five seconds. A press on the line opens the list. The same for a friend request; an invite rings too and keeps its own card with Join. Shells, reviews and achievements don't ring.
+- **Once.** Not again on the next page, tab or device (a small mark beside the account's own "seen" marks). Several within 20 seconds are one ring; after three rings in ten minutes only the number goes on.
+- **It waits** for the end of a round, an open window or book, typing, and until somebody touches the page again. What came while the player was away moves the bell a little, once, without a sound; it used to do that on every page.
+- **Kept quiet:** Busy (no sound, no line), effects off, less motion and Graphics at Low (gold and the line, nothing swings).
+- **Origin** never knew of waves; now it does.
+- To take the line away and keep the rest: LINE = false in bell.js.
+
 ## 🔊 [2.664.0] — 2026-12-28 AEDT — Impostor in 2D: the first sounds of a round come on time
 
 - On a device at Ultra low, or without 3D, the round's small sounds (pencils at the clues, the whip as a clue is turned over) were only fetched as they were

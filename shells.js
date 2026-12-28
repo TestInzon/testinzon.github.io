@@ -776,9 +776,10 @@
   function modal(){ return [].some.call(document.querySelectorAll('[aria-modal="true"]'), function(e){ return e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.getClientRects().length > 0; }); }
   function notNow(p){
     var a = document.activeElement;     // the bell's list is a pp-panel too, and stays on the page when closed
-    return document.hidden || !p || !p.getClientRects().length || busy() || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||
+    return document.hidden || !p || !p.getClientRects().length || busy() || !!(root.TPBell && root.TPBell.calling && root.TPBell.calling()) || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||
       !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)) || windowOpen();
   }
+  function taken(){ return !!pop || !!document.querySelector("#flowCard, #bdNews, html.rv-open, body[data-wh=round], body[data-wh=count]") || windowOpen(); }      // a card, a book or a window has the player: the bell waits too (bell.js)
   function still(){ try { return !Element.prototype.animate || root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
   function dropTick(){
     var p = document.getElementById("profileChipBtn"), d = due; if (!d) return;
@@ -1110,6 +1111,7 @@
     },
     clear: clear,
     picture: picture, pictured: pictured,
+    taken: taken,
     worth: function(n){ return reviewWorth(mine(), clock().day, n); },
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },
     wear: function(fn){ return change(function(h){ h = copy(h); fn(h); return { h: h }; }); },

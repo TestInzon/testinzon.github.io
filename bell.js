@@ -18,7 +18,8 @@
    · While a round is played (count, film, vote, podium) the bell isn't there,
      the list closes, and what comes waits: quiet(). In Impostor it is the room
      that says so, never a role, so it is the same for everybody at the table.
-   · No sound by itself. Opening rings it softly, closing touches it (sfx.js).
+   · Opening rings it softly, closing touches it (sfx.js). By itself it rings only for a person: a friend waves, somebody asks to be friends
+     or invites (v2.665.0, "Somebody calls" below), once, while the player is here.
    · No connection of its own, one small listener. Reviews are read at most once
      a day here (stats/review), else review.js says how many are due (dues()).
    · What decides is in core, without a page: tests/check-v23180.js runs it.
@@ -68,15 +69,29 @@
     return out;
   }
   function count(list){ return { people: list.filter(function(i){ return i.people && i.fresh; }).length, any: list.some(function(i){ return i.fresh; }) }; }
+  /* Who calls, and which news only moves the bell a little (v2.665.0). A call: somebody waves, asks or invites, and it came while the player was here:
+     since they came (from), or after this page first knew what there was (came). said: told on this device; seen["n:" + key]: told on another one */
+  var CALLS = { wave: 1, request: 1, invite: 1 };
+  function calls(list, s){
+    var out = { loud: [], soft: [] }, seen = s.seen || {};
+    list.forEach(function(i){
+      if (!i.fresh || i.calm || !i.keys.some(function(k){ return !seen[k] && !seen["n:" + k] && !(s.said || {})[k]; })) return;
+      (CALLS[i.kind] && ((s.came || {})[i.keys[0]] || i.ts >= s.from) ? out.loud : out.soft).push(i);
+    });
+    return out;
+  }
   // What to write: new keys in, keys of things that are gone out. A kind that hasn't loaded yet keeps its keys.
   function marks(seen, list, add, knows){
     var here = {}, up = {};
     list.forEach(function(i){ i.keys.forEach(function(k){ here[k] = 1; }); });
     add.forEach(function(k){ if (!seen[k]) up[k] = 1; });
-    Object.keys(seen).forEach(function(k){ if (!here[k] && !up[k] && knows[k.charAt(0)]) up[k] = null; });
+    Object.keys(seen).forEach(function(k){
+      var of = k.indexOf("n:") === 0 ? k.slice(2) : "";      // "told once": goes with its news, or once that was seen
+      if (of ? up[of] === 1 || seen[of] || (!here[of] && knows[of.charAt(0)]) : !here[k] && !up[k] && knows[k.charAt(0)]) up[k] = null;
+    });
     return up;
   }
-  root.TPBellCore = { items: items, count: count, marks: marks, key: key, dueNow: dueNow, histogram: histogram, dayNo: dayNo, KEEP: KEEP, FIRST: FIRST };
+  root.TPBellCore = { items: items, count: count, calls: calls, marks: marks, key: key, dueNow: dueNow, histogram: histogram, dayNo: dayNo, KEEP: KEEP, FIRST: FIRST };
   if (typeof document === "undefined") return;
 
   // ── Words ──
@@ -86,6 +101,9 @@
     join: { en: "Join", ko: "참가" }, dismiss: { en: "Dismiss", ko: "닫기" }, gameOver: { en: "That game has ended", ko: "그 게임은 종료됐어요" },
     request: { en: "<b>{name}</b> sent you a friend request", ko: "<b>{name}</b>님이 친구 요청을 보냈어요" }, someone: { en: "Someone", ko: "누군가" },
     wave: { en: "<b>{name}</b> came by your garage and waved", ko: "<b>{name}</b>님이 차고에 와서 손을 흔들었어요" }, waveD: { en: "See theirs and wave back", ko: "놀러 가서 나도 인사하기" },
+    waves: { en: "<b>{name}</b> waved at you", ko: "<b>{name}</b>님이 손을 흔들었어요" }, wavesN: { en: "<b>{name}</b> and {n} more waved at you", ko: "<b>{name}</b>님 외 {n}명이 손을 흔들었어요" },
+    asks: { en: "<b>{name}</b> wants to be friends", ko: "<b>{name}</b>님이 친구 요청을 보냈어요" }, asksN: { en: "<b>{name}</b> and {n} more want to be friends", ko: "<b>{name}</b>님 외 {n}명이 친구 요청을 보냈어요" },
+    newsN: { en: "News from <b>{name}</b> and {n} more", ko: "<b>{name}</b>님 외 {n}명의 새 소식" },
     accept: { en: "Accept", ko: "수락" }, decline: { en: "Decline", ko: "거절" }, friends: { en: "You and <b>{name}</b> are now friends", ko: "<b>{name}</b>님과 친구가 됐어요" }, gone: { en: "This request isn't there any more", ko: "이 요청은 더 이상 없어요" },
     failed: { en: "That didn't go through. Please try again.", ko: "처리하지 못했어요. 다시 시도해 주세요." }, offline: { en: "You're offline. Try again once you're back online.", ko: "오프라인이에요. 다시 연결되면 눌러 주세요." },
     all: { en: "Show {n} more", ko: "{n}개 더 보기" },
@@ -139,7 +157,7 @@
     var p = me(), id = p.uid || (p.guest ? "guest" : "");
     if (id !== who){
       if (ref) try { ref.off("value", cb); } catch(e){}
-      ref = cb = null; who = id; heard = !p.uid; since = Date.now(); kept = {}; loaded = { i: false, f: false };
+      ref = cb = null; who = id; heard = !p.uid; since = Date.now(); kept = {}; loaded = { i: false, f: false }; first = {}; came = {}; hush();
       if (openAt && !id) close(true);
       var mine = read(KEY); seen = mine && mine.who === id && mine.k ? mine.k : {};
     }
@@ -200,7 +218,7 @@
   }
 
   // ── The bell ──
-  var btn = null, held = false, wasQuiet = null, calm = 0, rang = "";
+  var btn = null, held = false, wasQuiet = null, calm = 0;
   function make(){
     btn = document.createElement("button"); btn.type = "button"; btn.id = "tbBell"; btn.className = "tb-bell";
     btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
@@ -228,12 +246,106 @@
     if (q !== wasQuiet){ calm = 0; var over = wasQuiet === true && !q; wasQuiet = q; btn.classList.toggle("is-away", q); btn.inert = q; if (q && openAt) close(true); if (over && src().banner) src().banner(); }   // the round is over: an invite that waited shows now
     var l = list(), c = count(l), known = heard || Date.now() - since > 4000, n = btn.querySelector(".bell-n");
     if (openAt){ var add = []; l.forEach(function(i){ if (i.fresh) i.keys.forEach(function(k){ if (!seen[k]) add.push(k); }); }); draw(l); if (add.length) saw(add); }
-    var show = !openAt && !q && known && c.any, text = show && c.people ? (c.people > 9 ? "9+" : String(c.people)) : "", sig = show ? text || "." : "";
+    var show = !openAt && !q && known && c.any, text = show && c.people ? (c.people > 9 ? "9+" : String(c.people)) : "";
     n.textContent = text; n.classList.toggle("is-dot", show && !text); if (n.hidden === show) n.hidden = !show;
-    if (sig && sig !== rang && rang !== null) swing(true);          // something came: it moves a little, without a sound
-    rang = sig;
+    if (show) tell(l); else if (openAt || q) hush();
     var says = !show ? w("title") : c.people ? w("newN", { n: c.people }) : w("dot");
     if (btn.getAttribute("aria-label") !== says){ btn.setAttribute("aria-label", says); btn.setAttribute("title", w("title")); }
+  }
+
+  // ── Somebody calls (v2.665.0) ──
+  /* The owner, 28 Dec 2026: "Notification bell isn't noticed easily especially when someone waves at you. Maybe make the notification bell animate at
+     first time receiving the wave while I am actively using the site." So for a person (a wave, a friend request, an invite) the bell swings and rings
+     once, and a line under it says who for a few seconds; an invite has its own card for that. Once: not on the next page, tab or device ("n:" + key in
+     the account's marks says it was told). It waits while a round, a window or typing has the player, and while nobody touches the page. What came while
+     they were away, and all other news, moves the bell a little, once, without a sound. Several close together are one. Busy (status.js): no sound, no line.
+     Less motion, or Graphics at Low: only its gold in place of the swing. LINE = false takes the line away, the rest stays. */
+  var LINE = true, RUNG = "tp_bell_rung", HERE = "tp_here", GATHER = 600, AWAY = 60000, IDLE = 180000, ONE = 20000, STAND = 5000;
+  var first = {}, came = {}, acted = Date.now(), typedAt = 0, from = 0, goT = 0, again = 0, line = null, lineT = 0, lineOf = [];
+  ["pointerdown", "pointermove", "wheel", "touchstart", "scroll"].forEach(function(e){ root.addEventListener(e, function(){ acted = Date.now(); }, { capture: true, passive: true }); });
+  root.addEventListener("keydown", function(){ acted = typedAt = Date.now(); }, true); root.addEventListener("input", function(){ acted = typedAt = Date.now(); }, true);
+  // Since when somebody has been here without a break, over all pages and tabs. A phone in a pocket makes a break.
+  function here(){
+    if (document.hidden || document.prerendering) return;
+    var t = Date.now(), h = read(HERE) || {}; if (!(h.z > t - AWAY && h.z <= t + 1000 && h.a <= t)) h = { a: t, z: 0 };
+    from = h.a; if (t - h.z > 10000) write(HERE, { a: h.a, z: t });
+  }
+  function rung(){ var r = read(RUNG); return r && r.who === who && r.k ? r : { who: who, k: {}, at: [] }; }
+  function note(items, loud){
+    var r = rung(), t = Date.now(); items.forEach(function(i){ i.keys.forEach(function(k){ r.k[k] = 1; }); });
+    Object.keys(r.k).slice(0, -MOST).forEach(function(k){ delete r.k[k]; });
+    if (loud) r.at = (r.at || []).filter(function(a){ return t - a < 600000; }).concat(t); write(RUNG, r);
+  }
+  // is the bell itself to be seen: not under a window, a film, the menu
+  function plain(){ var b = btn.getBoundingClientRect(), e = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && btn.contains(e); }
+  function ready(){ return !document.hidden && !document.prerendering && !quiet() && plain() && !document.querySelector(".sh-drop, .sh-token") && !(root.TPShells && TPShells.taken && TPShells.taken()) && Date.now() - typedAt > 2000 && Date.now() - acted < IDLE; }
+  function stands(i){ return sees.indexOf({ wave: "w", request: "f", invite: "i" }[i.kind]) >= 0 && (i.kind !== "invite" || root.__rrgInvitesVisible === true); }      // the page itself shows it
+  function news(l){
+    var x = src(), skew = now() - Date.now();
+    ["invite", "request"].forEach(function(k){      // the sender's clock may be wrong: what this page didn't know at first came just now
+      if (!loaded[k === "invite" ? "i" : "f"]) return; var all = l.filter(function(i){ return i.kind === k; });
+      if (!first[k]){ first[k] = {}; all.forEach(function(i){ first[k][i.keys[0]] = 1; }); } else all.forEach(function(i){ if (!first[k][i.keys[0]]) came[i.keys[0]] = 1; });
+    });
+    var c = calls(l, { seen: seen, said: rung().k, came: came, from: from + skew }); c.loud = c.loud.filter(function(i){ return !stands(i); }); return c;
+  }
+  function tell(l){
+    if (!heard || !who || goT) return; carry(l);
+    var c = news(l); if (!c.loud.length && !c.soft.length) return;
+    if (!ready()){ if (!again && !document.hidden) again = setTimeout(function(){ again = 0; paint(); }, Date.now() - acted < IDLE ? 800 : 3000); return; }
+    // whoever last touched another device is asked there first
+    goT = setTimeout(function(){
+      goT = 0; if (openAt || !btn || !btn.isConnected || !ready()) return paint();
+      var n = news(list()), t = Date.now(), at = rung().at || [], last = at[at.length - 1] || 0; if (!n.loud.length && !n.soft.length) return;
+      if (!n.loud.length){ note(n.soft); return swing(true); }
+      note(n.soft); note(n.loud, t - last > ONE);
+      var busy = root.TPStatus && TPStatus.chosen && TPStatus.chosen() === "busy", many = at.filter(function(a){ return t - a < 600000; }).length > 2;      // a link that went round a big group: after three in ten minutes the number is enough
+      claim(n.loud, function(mine){
+        if (!mine || openAt || quiet()) return;
+        if (busy || many) return swing(true);
+        if (t - last > ONE) ring(); say(n.loud);
+      });
+    }, c.loud.length && Date.now() - acted > AWAY ? GATHER * 3 : GATHER);
+  }
+  // One device tells it: the first to write the mark
+  function claim(items, then){
+    var done = false, end = function(ok){ if (!done){ done = true; then(ok); } }, ks = items.map(function(i){ return i.keys[0]; }), up = {}; if (!ref) return end(true);
+    try { ref.child("n:" + ks[0]).transaction(function(v){ return v ? undefined : 1; }, function(err, ok){ end(!!err || ok); }, false); ks.slice(1).forEach(function(k){ up["n:" + k] = 1; }); if (ks.length > 1) ref.update(up).catch(function(){}); } catch(e){ end(true); }
+    setTimeout(function(){ end(true); }, 1500);
+  }
+  function calmly(){ return still() || document.documentElement.classList.contains("gfx-low"); }
+  function ring(){
+    if (root.TPSfx) TPSfx.play("bell");
+    btn.classList.add("is-calling"); setTimeout(function(){ if (btn && !line) btn.classList.remove("is-calling"); }, STAND); if (calmly()) return;
+    btn.querySelector(".tp-ic").animate([0, 24, -20, 16, -12, 8, -4, 0].map(function(d, n){ return { transform: "rotate(" + d + "deg) scale(" + (n && n < 7 ? 1.3 : 1) + ")" }; }), { duration: 1150, easing: "ease-in-out" });
+    btn.animate([{ transform: "none" }, { transform: "scale(1.16)" }, { transform: "none" }], { duration: 460, easing: "cubic-bezier(.22,.61,.21,1)" });
+    var h = document.createElement("span"); h.className = "bell-halo"; h.setAttribute("aria-hidden", "true"); btn.insertBefore(h, btn.querySelector(".bell-n"));      // under the number
+    h.animate([{ transform: "scale(1)", opacity: .9 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 760, iterations: 2, easing: "cubic-bezier(.22,.61,.21,1)", fill: "both" }); setTimeout(function(){ h.remove(); }, 1600);
+  }
+  function words(items){
+    var one = items[0], n = items.length - 1, kind = items.every(function(i){ return i.kind === one.kind; }) ? one.kind : "", p = { name: one.who || w(one.kind === "request" ? "someone" : "friend"), n: n };
+    return !n ? w(kind === "wave" ? "waves" : "asks", p) : w(kind === "wave" ? "wavesN" : kind ? "asksN" : "newsN", p);
+  }
+  function say(items){
+    items = items.filter(function(i){ return i.kind !== "invite"; }); if (!LINE || !items.length || !place()) return;      // an invite has its own card
+    items = items.concat(line ? lineOf : []); lineOf = items; var was = line, b = btn.getBoundingClientRect(), chip = document.getElementById("profileChipBtn").getBoundingClientRect();
+    if (!line){
+      line = document.createElement("div"); line.className = "bell-say"; line.setAttribute("role", "status"); line.style.top = Math.round(b.bottom + 6) + "px"; line.style.left = "0";
+      line.addEventListener("click", function(ev){ ev.stopPropagation(); hush(); open(); }); document.body.appendChild(line);
+    }
+    line.innerHTML = '<button type="button" tabindex="-1"><span class="bell-face">' + src().face(items[0].info) + '</span><span class="bell-says">' + words(items) + "</span></button>";
+    line.style.left = Math.max(12, Math.round(chip.right - line.offsetWidth)) + "px"; btn.classList.add("is-calling"); if (!was && !calmly()) line.firstChild.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.22,.61,.21,1)" });
+    try { sessionStorage.setItem("tp_bell_line", JSON.stringify({ who: who, at: Date.now(), k: items.map(function(i){ return i.keys[0]; }) })); } catch(e){}
+    clearTimeout(lineT); lineT = setTimeout(function(){ try { sessionStorage.removeItem("tp_bell_line"); } catch(e){} lineT = setTimeout(leave, STAND - 2000); }, 2000);
+  }
+  function leave(){
+    if (!line) return; if (line.matches(":hover") && !document.hidden){ lineT = setTimeout(leave, 700); return; }
+    var x = line; if (calmly()) return hush(); x.firstChild.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-8px)" }], { duration: 200, easing: "ease-in", fill: "forwards" }); lineT = setTimeout(hush, 200);
+  }
+  function hush(){ clearTimeout(lineT); if (line) line.remove(); line = null; lineOf = []; if (btn) btn.classList.remove("is-calling"); }
+  // Left the page before the line could be read: the next one shows it again, without the ring
+  function carry(l){
+    if (line) return; var v = null; try { v = JSON.parse(sessionStorage.getItem("tp_bell_line") || "null"); if (v && ready()) sessionStorage.removeItem("tp_bell_line"); } catch(e){}
+    if (!v || v.who !== who || Date.now() - num(v.at) > 15000 || !ready()) return; var it = l.filter(function(i){ return i.fresh && v.k.indexOf(i.keys[0]) >= 0; }); if (it.length) say(it);
   }
 
   // ── The list ──
@@ -322,6 +434,7 @@
   function shrink(li){ if (still() || !li.isConnected) return li.remove(); li.inert = true; li.style.overflow = "clip"; var a = li.animate([{ height: li.offsetHeight + "px", opacity: 1 }, { height: 0, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }); a.onfinish = function(){ li.remove(); }; setTimeout(function(){ li.remove(); }, 600); }
 
   function press(ev){
+    var v = !R() && ev.target.closest && ev.target.closest("[data-visit]"); if (v){ try { sessionStorage.setItem("tp_visit", v.getAttribute("data-visit")); } catch(e){} close(true); location.href = "house.html#visit"; return; }      // Origin; elsewhere RRG.visit
     var b = ev.target.closest && ev.target.closest("[data-bell]"); if (!b) return;
     var li = b.closest(".bell-item"), r = rows[li.getAttribute("data-id")], what = b.getAttribute("data-bell"), i = r && r.i, id = i && i.kind + i.id; if (!i) return;
     if (what === "fold"){ unfolded = !unfolded; draw(list()); return; }
@@ -340,7 +453,7 @@
   function open(){
     if (openAt || quiet() || !place()) return;
     try { src().opening(); } catch(e){}
-    if (!pop) build();
+    hush(); if (!pop) build();
     pop.querySelector(".bell-list").innerHTML = ""; rows = {}; kept = {}; freshAt = {}; order = []; unfolded = whole = false; openAt = Date.now();
     btn.setAttribute("aria-expanded", "true"); btn.classList.add("is-open");
     paint(); ask(900000);
@@ -435,7 +548,7 @@
     document.body.classList.toggle("is-under", home ? first.length > 0 && Math.min.apply(null, first) < 64 : window.scrollY > 8);
   }
   function start(){
-    follow(); paint(); room(); once();
+    here(); follow(); paint(); room(); once();
     var late = 0; window.addEventListener("scroll", function(){ if (!late) late = requestAnimationFrame(function(){ late = 0; under(); }); }, { passive: true }); under();
     if (root.TPShells) TPShells.onChange(sync);
     var st = document.getElementById("stageRoot");
@@ -443,16 +556,16 @@
     // the game's own clock moves a count or the podium on without telling anybody
     if (st || document.getElementById("impStage") || typeof impState !== "undefined") setInterval(function(){ if (btn && quiet() !== wasQuiet) paint(); }, 400);
     var day = today(), n = 0;
-    setInterval(function(){ if (document.hidden) return; look(); if (today() !== day){ day = today(); paint(); } if (++n % 4 === 0 && !quiet()) ask(DAY); }, 1500);
+    setInterval(function(){ if (document.hidden) return; here(); look(); if (today() !== day){ day = today(); paint(); } if (++n % 4 === 0 && !quiet()) ask(DAY); }, 1500);
     if (root.TPSfx && TPSfx.preload) TPSfx.preload(["bell", "bellOff"]);      // v2.410.0: at once, twelve kilobytes: a press may come any moment (it was after four seconds)
     setTimeout(paint, 4100);
   }
   document.addEventListener("tp-lang-change", function(){ kept = {}; sync(); });
   document.addEventListener("tp-backdrop-change", sync);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) sync(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ here(); sync(); } });
   root.addEventListener("storage", function(ev){ if (ev.key === KEY && who === "guest"){ var v = read(KEY); if (v && v.who === who) seen = v.k || {}; } if (/^(tp_bell|tp_house|tp_mine|rrgGuestReview)/.test(ev.key || "")) sync(); });
-  root.addEventListener("pagehide", function(){ close(true); });
+  root.addEventListener("pagehide", function(){ close(true); hush(); });
   document.addEventListener("tp-reviews-change", function(){ paint(); });
-  root.TPBell = { use: function(o){ own = o; }, sync: sync, place: function(){ paint(); room(); }, saw: function(k){ saw(k); }, dues: dues, open: open, close: function(){ close(true); }, isOpen: function(){ return !!openAt; }, quiet: quiet, came: function(kind){ loaded[kind] = true; }, core: root.TPBellCore };
+  root.TPBell = { use: function(o){ own = o; }, sync: sync, place: function(){ paint(); room(); }, saw: function(k){ saw(k); }, dues: dues, open: open, close: function(){ close(true); }, isOpen: function(){ return !!openAt; }, calling: function(){ return !!line; }, quiet: quiet, came: function(kind){ loaded[kind] = true; }, core: root.TPBellCore };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })(typeof window !== "undefined" ? window : globalThis);
