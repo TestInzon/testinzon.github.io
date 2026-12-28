@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💄 [2.740.0] — 2026-12-29 AEDT — The question at the door scrolls neatly
+
+- On very low screens, the question's scroll bar keeps inside its round corners, as in every other window
 ## 🐨 [2.739.0] — 2026-12-29 AEDT — The new Wally on Stamp the Word's cover and backgrounds, and on Impostor's card
 
 - **Asked by:** the owner, 28 Dec 2026, who drew the four pictures.
