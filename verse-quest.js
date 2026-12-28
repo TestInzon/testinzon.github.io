@@ -35,6 +35,7 @@ if (typeof document === "undefined") return;
 var W = {
   quest: ["Complete this verse, and {n} are yours.", "이 말씀을 완성하면 {n}를 드려요."], again: ["Complete this verse once more.", "이 말씀을 다시 한번 완성해 보세요."],
   done: ["Well done!", "참 잘했어요!"], miss: ["Not quite yet", "조금 아쉬워요"], after: ["It costs nothing. Next time other words will be hidden.", "잃는 것은 없어요. 다음에는 다른 말이 가려져요."],
+  bag: ["In your bag. A merchant gives you {n} for it.", "가방에 넣었어요. 상인이 {n}를 줄 거예요."],
   got: ["{n} for you", "{n}를 받았어요"], had: ["You already had today’s shells here. Come back tomorrow!", "오늘 여기 조가비는 이미 받았어요. 내일 또 오세요!"], late: ["No connection just now. Your shells come as soon as you’re back online.", "지금은 연결이 끊겼어요. 다시 연결되면 조가비가 들어와요."]
 };
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
@@ -47,6 +48,8 @@ function verse(kind, place){ var m = mem(), s = slot(kind, place), e = m[s]; if 
 function left(kind, place){ var w = root.TPShells && TPShells.world(); if (!w) return 0; return kind === "fish" ? Math.max(0, w.most - w.fish) : (kind === "two" ? w.twos : w.quests)[place] ? 0 : 1; }
 /* how it stands in the window: the shell and how many. A line that is gone: they are on their way (shells.js keeps what waits) */
 function brings(n, more){ return '<div class="wv-got wv-shells">' + (n > 0 ? TPShells.icon("big") : "") + '<p role="status">' + escapeHTML(n > 0 ? l(W.got, { n: TPShells.amount(n) }) : l(n < 0 ? W.late : W.had)) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
+/* a fish that went into the bag: what a merchant gives for it */
+function bagged(n, more){ return '<div class="wv-got wv-shells">' + TPShells.icon("big") + '<p role="status">' + escapeHTML(l(W.bag, { n: TPShells.amount(n) })) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
 function ask(o){
   o = o || {}; var kind = KINDS[o.kind] ? o.kind : "quest", place = o.place || "", k = verse(kind, place), m = mem(), s = slot(kind, place), out = { ok: null, paid: 0, left: left(kind, place), verse: k }, free = out.left > 0;
   if (!root.TPWorld || !TPWorld.recite || !root.TPShells) return Promise.resolve(out);
@@ -57,7 +60,7 @@ function ask(o){
         out.ok = true; var n = mem(); delete n[s]; n.had = (n.had || []).concat(k).slice(-40); mem(n);
         if (!free) return o.brings ? o.brings(0, "") : brings(0);
         var went = kind === "fish" ? TPShells.fish(o.fish || {}) : kind === "two" ? TPShells.two(place, !!o.friend) : TPShells.quest(place), slow = new Promise(function(ok){ setTimeout(function(){ ok("slow"); }, 3500); });
-        return Promise.race([went, slow]).then(function(r){ out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); return brings(out.paid, o.more && out.paid ? o.more(out) : ""); });
+        return Promise.race([went, slow]).then(function(r){ if (r && r.kept){ out.kept = r.kept; out.left = left(kind, place); return bagged(r.kept, o.more ? o.more(out) : ""); } out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); return brings(out.paid, o.more && out.paid ? o.more(out) : ""); });
       },
       done: function(ok, last){ if (ok === false) out.ok = false; if (!out.ok){ var n = mem(); n[s] = { k: k, last: (last || {})[k] }; mem(n); } done(out); }
     }).then(function(open){ if (open === false && out.ok === null && !TPWorld.shown()) done(out); });

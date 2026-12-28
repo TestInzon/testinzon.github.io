@@ -105,4 +105,9 @@ root.TPFishing = function(o){
     end: function(){ if (dead) return; pack(); dead = true; removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", up); clearTimeout(sayT); box.remove(); }
   };
 };
+/* ── the bag of fish ── its line and its page in the world's bag, and what a merchant's window needs to say (BAG.md): what lies in it, by sort, and what is given for all of it */
+var BAG = { word: ["Fish", "물고기"], gives: ["A merchant gives you {n} for all of them.", "상인에게 가져가면 모두 {n}를 줘요."], one: ["A merchant gives you {n} for it.", "상인에게 가져가면 {n}를 줘요."], more: ["Up to {m} more today.", "오늘 {m}마리까지 더 잡을 수 있어요."], full: ["That’s all for today. New fish tomorrow!", "오늘은 다 잡았어요. 내일 또 만나요!"] };
+root.TPFishing.bag = { word: BAG.word, icon: IC.fish, on: function(){ var b = root.TPShells && TPShells.bag ? TPShells.bag() : null; return !!b && b.n > 0; }, side: function(){ return String(TPShells.bag().n); },
+  list: function(ko){ var b = TPShells.bag(), F = root.TPFish.FISH; return Object.keys(b.sorts).filter(function(k){ return F[k] && b.sorts[k] > 0; }).sort(function(x, y){ return b.sorts[y] - b.sorts[x] || (x < y ? -1 : 1); }).map(function(k){ return { f: k, name: ko ? F[k].ko : F[k].en, n: b.sorts[k] }; }); },
+  page: function(ko){ var b = TPShells.bag(), w = TPShells.world(), i = ko ? 1 : 0, left = w.most - w.fish; return '<ul class="fi-bag">' + root.TPFishing.bag.list(ko).map(function(x){ return "<li>" + ic("fish") + "<span>" + escapeHTML(x.name) + "</span><b>" + x.n + "</b></li>"; }).join("") + '</ul><p class="fi-worth">' + TPShells.icon() + "<span>" + escapeHTML(BAG[b.n > 1 ? "gives" : "one"][i].replace("{n}", TPShells.amount(b.pays))) + " <small>" + escapeHTML(left > 0 ? BAG.more[i].replace("{m}", left) : BAG.full[i]) + "</small></span></p>"; } };
 })(window);

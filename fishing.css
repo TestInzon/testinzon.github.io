@@ -28,3 +28,6 @@
 @media (max-width:359px), (max-height:479px){ #sq .bo-sonar, .bo-sonar{ width:92px; height:92px; } }
 /* while one steers, the round picture has the corner: the one line keeps under it on a narrow screen, and the button for one's own eyes moves aside */
 @media (max-width:719px){   .sq:has(.bo-sonar:not([hidden])) .vl-line{ top:calc(136px + env(safe-area-inset-top, 0px)); } }
+/* the bag's page of fish: a line for each sort, and what a merchant gives for all of them */
+.fi-bag{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; } .fi-bag li{ display:flex; align-items:center; gap:9px; min-height:44px; padding:0 14px 0 12px; border-radius:14px; background:var(--inset, #EAF1F8); color:var(--ink); font-size:.96rem; font-weight:600; line-height:1.2; } .fi-bag svg{ flex:none; width:22px; height:22px; color:var(--accent); } .fi-bag span{ flex:1 1 auto; min-width:0; } .fi-bag b{ flex:none; font-variant-numeric:tabular-nums; }
+.fi-worth{ display:flex; align-items:center; gap:10px; margin:14px 2px 2px; color:var(--ink); font-size:1rem; line-height:1.4; } .fi-worth svg{ flex:none; width:26px; height:26px; } .fi-worth small{ color:var(--ink-mid); font-size:.92rem; }

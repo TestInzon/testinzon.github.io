@@ -29,10 +29,10 @@ root.TPWaterside = async function(o){
   var A = root.TPFishing(opts), things = o.at ? root.TPBoats.shared({ at: o.at.child("t"), seat: o.seat, time: root.firebase.database.ServerValue.TIMESTAMP }) : o.things || null;
   var O = root.TPBoats({ V: V, B: B, ground: { kind: o.G.kind, free: function(x, z){ return o.G.free(x, z); }, height: o.G.height, under: o.G.under, edge: o.G.edge, known: o.G.known }, berths: o.berths || [], first: o.first || 0, level: level, clock: o.clock, lang: o.lang, calm: o.calm, fishing: A, near: o.near, say: o.say, line: o.line, things: things, person: o.person, others: o.others, full: function(by){ if (root.TPHelper) root.TPHelper.makeRoom(o.me() && o.me().id === by ? "me" : by); }, host: o.host, sound: o.sound, swim: o.swim, spots: function(t){ return gather(t).filter(function(e){ return !away(e[0], e[1]); }).map(function(e){ return { x: e[0], z: e[1] }; }); } });
 
-  /* ── the driver's shell ── the owner: "one of the shells can go to the driver". The catcher's page has paid five; the sixth is laid out for whoever steers, who takes it.
+  /* ── the driver's shell ── the owner: "one of the shells can go to the driver". The catcher's page has paid five (or put a fish worth five into the bag); the sixth is laid out, at the catch and not at the sale, for who knows whether both are here then, for whoever steers, who takes it.
      Not taken within twenty seconds (their line was lost): it stays with the catcher. So a fish is always six shells, whoever has them */
   function kept(m, r){
-    if (r.key) stay(m); var d = O.driver(); if (!d || !r.paid || !r.boat) return; var key = o.seat ? o.seat() + "_" + r.key.replace("|", "") : r.key;
+    if (r.key) stay(m); var d = O.driver(); if (!d || !(r.paid || r.kept) || !r.boat) return; var key = o.seat ? o.seat() + "_" + r.key.replace("|", "") : r.key;
     F.shell(o.me().id, who(d)); if (!o.at){ if (o.tip) o.tip(d, key); return; } var at = o.at.child("tip/" + d + "/" + key); at.set(root.firebase.database.ServerValue.TIMESTAMP).then(function(){ setTimeout(function(){ at.remove().then(function(){ back(r.key); }, function(){}); }, 20000); }, function(){ back(r.key); });
   }
   function back(key){ if (root.TPShells) TPShells.tip("b" + key); }

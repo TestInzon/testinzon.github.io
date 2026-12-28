@@ -52,6 +52,9 @@
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
+  /* bag (the owner, 28 Dec 2026: "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish"): 1: a fish kept goes into the bag
+     and pays when it is sold (TPShells.sell); 0: it pays at once, as it does until a merchant in the world buys. Everything that hangs on it reads it here */
+  var BAG = { on: 0 };
   var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake"];
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
@@ -249,7 +252,7 @@
     var add = function(k, n, x){ if (n > 0) parts.push(Object.assign({ k: k, n: n }, x || {})); };
     var first = !h.purse;
     var d = h.day && h.day.k === c.day ? h.day : h.day = { k: c.day };
-    var finished = false;
+    var finished = false, bagged = 0;
 
     if (ev.type === "round"){
       h.keys = Array.isArray(h.keys) ? h.keys : [];
@@ -316,20 +319,26 @@
       h.ch[ev.c] = 1; add("chapter", P.chapter, { c: ev.c });      // the one thing Origin pays for; it isn't a round
     }
     /* In the world (the owner, 28 Dec 2026: "How about six?", "you can catch 10 a day"). A fish kept after its verse: { key, f, boat }. The day's number stands here, in the
-       same change that pays, so a second page, a second device or the same line sent twice can't add an eleventh. boat: somebody else steers, and one shell is theirs */
+       same change that counts it, so a second page, a second device or the same line sent twice can't add an eleventh. boat: somebody else steers, and one shell is theirs */
     else if (ev.type === "fish"){
       var F = h.fish = h.fish || {}, done_ = list(F.k);
       if (!ev.key || !/^[a-z]{3,10}$/.test(ev.f || "") || done_.indexOf(ev.key) >= 0 || num(d.fish) >= P.fishDay) return null;
       d.fish = num(d.fish) + 1; F.n = num(F.n) + 1; F.k = done_.concat(ev.key).slice(-12); F.s = F.s || {}; F.s[ev.f] = num(F.s[ev.f]) + 1;
       if (num(ev.cm) > num((F.cm || {})[ev.f])) (F.cm = F.cm || {})[ev.f] = Math.round(num(ev.cm));
-      add("fish", P.fish - (ev.boat ? P.driver : 0), { f: ev.f });
+      var worth = P.fish - (ev.boat ? P.driver : 0); if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f });
+    }
+    /* The bag's fish, all of them at one tap, to a merchant: b: how many of each sort, w: what they are worth together (a fish caught aboard is worth one less, the driver has had it).
+       An empty bag pays nothing, so the same sale sent twice is one */
+    else if (ev.type === "sell"){
+      var B_ = h.fish || {}, many = bagN(B_); if (!many || !(num(B_.w) > 0)) return null;
+      add("sold", num(B_.w), { count: many }); delete B_.b; delete B_.w;
     }
     /* The driver's shell (waterside.js): the catcher's page has paid five and laid the sixth out. "d…": I steered and took it. "b…": nobody took it, so it is the
        catcher's after all. Once for each fish, and never more than five full boats in a day */
     else if (ev.type === "tip"){
       var K_ = h.fish = h.fish || {}, had_ = list(K_.t), was_ = /^d/.test(ev.key || "") ? "tip" : "";
       if (!/^[bd][0-9a-z_|]{6,40}$/.test(ev.key || "") || had_.indexOf(ev.key) >= 0 || (was_ && num(d.tip) >= P.fishDay * 5) || (!was_ && num(d.tb) >= P.fishDay)) return null;
-      K_.t = had_.concat(ev.key).slice(-12); if (was_) d.tip = num(d.tip) + 1; else d.tb = num(d.tb) + 1; add("fish", P.driver, { t: 1 });
+      K_.t = had_.concat(ev.key).slice(-12); if (was_) d.tip = num(d.tip) + 1; else d.tb = num(d.tb) + 1; if (!was_ && BAG.on && num(K_.w) > 0){ K_.w = num(K_.w) + P.driver; bagged = P.driver; } else add("fish", P.driver, { t: 1 });
     }
     // The quest of a place, once a day: { place }
     else if (ev.type === "quest"){
@@ -370,8 +379,9 @@
       if (h.gift && h.gift.k === c.day && !h.gift.x){ h.gift.x = 1; add("double", num(h.gift.a)); }
     }
     if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
-    return into(h, parts, note, first, c);
+    var made = into(h, parts, note, first, c); if (bagged) made.kept = bagged; return made;      // kept: worth so much, once it is sold
   }
+  function bagN(F){ var n = 0, b = (F || {}).b || {}; Object.keys(b).forEach(function(k){ n += num(b[k]); }); return n; }
   function into(h, parts, note, first, c){
     // Shells are whole, always, whoever hands them in and however they were shared out: everything that is paid comes through here
     parts.forEach(function(x){ x.n = Math.round(x.n); }); parts = parts.filter(function(x){ return x.n > 0; });
@@ -415,8 +425,9 @@
     Object.keys(gd.p || {}).forEach(function(k){ d.p = d.p || {}; d.p[k] = num(d.p[k]) + num(gd.p[k]); });
     ["solo", "tog", "tg", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
     // Fish and quests of the same day: together no more than a day allows
-    var over = Math.max(0, num(d.fish) + num(gd.fish) - P.fishDay); if (num(gd.fish)){ n -= over * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
-    if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); }
+    var over = Math.max(0, num(d.fish) + num(gd.fish) - P.fishDay); var gb = copy(g.fish || {}), drop_ = Math.min(over, bagN(gb)); if (drop_){ var left_ = drop_, had = bagN(gb); Object.keys(gb.b).forEach(function(k){ var x = Math.min(left_, num(gb.b[k])); gb.b[k] = num(gb.b[k]) - x; left_ -= x; if (!gb.b[k]) delete gb.b[k]; }); gb.w = had === drop_ ? 0 : Math.max(0, num(gb.w) - drop_ * P.fish); }
+    if (num(gd.fish)){ n -= (over - drop_) * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
+    if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); if (num(gb.w) > 0){ mf.b = mf.b || {}; Object.keys(gb.b || {}).forEach(function(k){ mf.b[k] = num(mf.b[k]) + num(gb.b[k]); }); mf.w = num(mf.w) + num(gb.w); } }
     Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
     Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]) n -= P.two; else d.two[k] = 1; });
     if (gd.done) d.done = 1;
@@ -544,7 +555,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -637,6 +648,7 @@
     h6: { en: "Hide every word of a chapter in Origin, then reveal them all", ko: "Origin에서 한 장의 단어를 모두 가리고 전부 드러내기" }, h6n: { en: "{chapter}, once for each chapter", ko: "{chapter}개, 장마다 한 번" },
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
     hFish: { en: "Catch a fish and complete its verse", ko: "물고기를 낚고 그 말씀 완성하기" }, hFishn: { en: "{fish} a fish, up to {fishDay} fish a day", ko: "한 마리에 {fish}개, 하루 {fishDay}마리까지" },
+    hSell: { en: "Catch a fish, complete its verse, and sell it to a merchant", ko: "물고기를 낚아 그 말씀을 완성하고 상인에게 팔기" }, hSelln: { en: "{fish} a fish, up to {fishDay} fish a day", ko: "한 마리에 {fish}개, 하루 {fishDay}마리까지" },
     hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
@@ -1117,7 +1129,7 @@
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
   var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review", "square.html": "village" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
-  function actHTML(list, note){ return '<ul class="' + list + '">' + lines(PAYS[act]) + "</ul>" + (NOTES[act] ? '<p class="' + note + '">' + NOTES[act].map(function(k){ return esc(w(k)); }).join(" ") + "</p>" : ""); }
+  function actHTML(list, note){ return '<ul class="' + list + '">' + lines(PAYS[act].map(function(k){ return k === "hFish" && BAG.on ? "hSell" : k; })) + "</ul>" + (NOTES[act] ? '<p class="' + note + '">' + NOTES[act].map(function(k){ return esc(w(k)); }).join(" ") + "</p>" : ""); }
   function waysHTML(list, note){
     return '<div class="sh-ways" data-sh-ways="' + list + "|" + note + '"><div class="tp-seg rows" role="group" aria-label="' + esc(w("acts")) + '">' + Object.keys(PAYS).map(function(a){ return '<button type="button" data-sh-act="' + a + '" aria-pressed="' + (a === act) + '"' + (a === act ? ' class="active"' : "") + ">" + esc(w("in_" + a)) + "</button>"; }).join("") + "</div>" +
       '<div class="tp-side">' + actHTML(list, note) + "</div><h3>" + esc(w("hEvery")) + '</h3><ul class="' + list + '">' + lines(EVERY) + "</ul></div>";
@@ -1155,6 +1167,9 @@
     chapter: function(c){ return run({ type: "chapter", c: String(c) }).then(told); },
     // In the world: resolves with what was paid, or null when the day has had its fish, or its quest there
     fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, two: function(place, friend){ return run({ type: "two", place: place, friend: !!friend }); }, tip: function(key){ return run({ type: "tip", key: key }); },
+    /* The bag of fish: what lies in it and what a merchant gives for all of it. sell(): all of it, at one tap; resolves with { n: fish, paid: shells }, or null when the bag is empty or the line is gone */
+    bag: function(){ var F = mine().fish || {}, n = bagN(F); return { on: !!BAG.on, n: n, pays: n ? num(F.w) : 0, sorts: n ? Object.assign({}, F.b) : {} }; },
+    sell: function(){ return bagN(mine().fish) ? run({ type: "sell" }).then(function(r){ var x = r && r.parts.filter(function(p){ return p.k === "sold"; })[0]; return x ? { n: x.count, paid: x.n } : null; }) : Promise.resolve(null); },
     world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
       return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },

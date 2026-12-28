@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎒 [2.736.0] — 2026-12-29 AEDT — Fish can go into the bag and be sold: ready, and switched off until a merchant buys
+
+- **The owner, 28 Dec 2026:** "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish". A caught fish goes into the bag; a merchant takes them all at one tap.
+- **Off for now:** `BAG.on` in shells.js is 0, so a fish still pays at once and nothing looks different. It is set to 1 together with the merchants' Sell, so that nobody is left with fish that nobody buys.
+- **The same numbers:** six shells a fish, ten a day, counted at the catch. Fish keep for days. Aboard: five for the catcher at the sale, one for whoever steers at once, at the catch.
+- **On the page, once it is on:** "In your bag. A merchant gives you 6 shells for it.", a line "Fish" in the world's bag with every sort and what all of them bring, and "How shells work" says so. English and Korean.
+- **For the merchants:** `TPShells.bag()`, `TPShells.sell()`, `TPFishing.bag`. No Firebase change. Revert point: v2.735.0.
+- **Checks:** tests/check-v2-fish.js (13 new: a sale paid twice, a full day after a sale, the next days, a boat, a guest who signs up with fish in the bag); caught, looked at and sold on a private copy, phone and computer size.
+- **Status:** On Test, switched off.
 ## 🎨 [2.735.0] — 2026-12-29 AEDT — Nothing stands on your character's feet
 
 - In tall windows, "Go outside" in My house takes the corner and the silly pose is its star above it, as on small phones, so that the character is seen whole
