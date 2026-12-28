@@ -58,5 +58,8 @@ fs.readdirSync(".").filter(f => /\.html$/.test(f)).forEach(p => {
 { const os = require("os"), cp = require("child_process"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "tp-")), all = fs.readdirSync(".").filter(f => /\.js$/.test(f)).concat(fs.readdirSync("impostor-3d").filter(f => /\.js$/.test(f)).map(f => "impostor-3d/" + f)), mods = all.filter(f => /^(import|export) /m.test(fs.readFileSync(f, "utf8")));
   check("the 3D's files are found (" + mods.length + ")", mods.length > 20);
   for (const f of mods){ const t = path.join(dir, "x.mjs"); fs.copyFileSync(f, t); const r = cp.spawnSync(process.execPath, ["--check", t], { encoding: "utf8" }); check(f + " can be read by a browser: " + (r.stderr || "").split("\n").slice(0, 5).join(" ").slice(0, 200), r.status === 0); } fs.rmSync(dir, { recursive: true }); }
+// Two changes put together by hand can leave git's own marks behind: the village page stood still over that once, and the version history had them in v2.741.0
+{ const cp = require("child_process"), left = cp.execFileSync("git", ["ls-files"], { cwd: require("path").join(__dirname, ".."), encoding: "utf8" }).split("\n").filter(f => /\.(html|js|mjs|css|json|md|py|sh|txt|svg)$/.test(f) && !f.startsWith("vendor/")).filter(f => { try { return /^(<{7} |>{7} )/m.test(require("fs").readFileSync(require("path").join(__dirname, "..", f), "utf8")); } catch(e){ return false; } });
+  check("no file still has the marks of an unfinished merge" + (left.length ? ": " + left.join(", ") : ""), !left.length); }
 console.log("check-v2-scripts: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
