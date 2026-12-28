@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.702.0] — 2026-12-28 AEDT — The last four page checks no longer slip on a busy computer
+
+- **Asked by:** the owner's list before Live: every check has to be green. Nothing changes for players.
+- **walk.mjs:** each character walks in a browser of its own, one after the other. All ten in one took over twenty minutes and up to 6 GB, and the browser was put
+  down half way.
+- **lands.mjs:** its patient clock makes ten seconds long on a busy computer, so an answer may take longer.
+- **ahead.mjs:** the match is over at the first word of its end, not the last: the next match's track may come from then on.
+- **files.mjs:** when nothing more arrives for a while it opens a page, as a person would: that is when the quiet fetching goes on.
+- **Status:** On Test.
+
 ## 🐛 [2.701.0] — 2026-12-29 AEDT — My house shows its Stickers part
 
 - **Seen on Test right after v2.697.0:** the part "Stickers" was missing in My house and a friend's garage had no button to leave one. While two changes were joined,

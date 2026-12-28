@@ -91,7 +91,7 @@ async function typing(of){   // Fast & Victorious, Stamp the Word: two bots, two
     if (!await until(p, r => mpState.room && mpState.room.status === "playing" && (mpState.room.matchRound || 1) === r, 60000, r)){ check(say + ": round " + r + " opens", false, await stage(p) + " " + p.errs.join(" | ")); break; } seen.push(r);
     await sleep(9000); await p.evaluate(() => mpEndRound()); await until(p, () => mpState.room && /scoreboard|finished/.test(mpState.room.status), 60000); await sleep(4000);
     if (r === 1) await p.evaluate(FV => document.getElementById(FV ? "mpNextRoundBtn" : "stNextRoundBtn").click(), FV); }
-  await sleep(12000); s.over = await p.evaluate(() => (__said.filter(x => /scoreboard|finished/.test(x[1])).pop() || [1e15])[0]); check(say + ": both rounds were played", seen.length === 2, seen.join() + " " + p.errs.join(" | ")); await own(p, say); done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
+  await sleep(12000); s.over = await p.evaluate(() => { const l = __said, end = x => /scoreboard|finished/.test(x[1]); let i = l.length - 1; while (i >= 0 && !end(l[i])) i--; while (i > 0 && end(l[i - 1])) i--; return i < 0 ? 1e15 : l[i][0]; });   /* when the last round ended, not the last thing said of it: the results have more than one step */ check(say + ": both rounds were played", seen.length === 2, seen.join() + " " + p.errs.join(" | ")); await own(p, say); done(say, s, from, p); await p.close().catch(() => {}); s.srv.close(); }
 
 async function acting(){   // Impostor: two bots, one round with its film, to the results
   const s = await serve(), p = await visitor(s, { name: true }), say = "impostor" + (LANG === "ko" ? " in Korean" : "");
