@@ -4,6 +4,7 @@
 //   · the numbers stand anywhere else than in goals.js (gMinutes), or the words on the page don't follow them;
 //   · a plan saved before (no `pace`) gets other days, other verses a day or another word on how it goes than it had;
 //   · a plan can't be saved, or says that a day fits when it doesn't.
+//   · (v2.646.0) the minutes shown are not those of an average study day.
 // node tests/check-v2-plan-minutes.js
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8"), goals = read("goals.js"), page = read("review-page.js");
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; if (!ok) console.log("FAIL  " + n + (x === undefined ? "" : " " + JSON.stringify(x).slice(0, 300))); };
@@ -24,8 +25,8 @@ for (let i = 0; i < 12000; i++){
   ["plan", "mockStart", "status", "perDayMax", "behind", "spare", "todayKeys"].forEach(k => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) bad("a saved plan changed: " + k, g); });
   if (old.gBetterEnd(g, T, 30) !== E.gBetterEnd(g, T, 30)) bad("a saved plan is offered another date", g);
   if (b.perDayMax * 5 > g.min !== (b.perDayMax > E.gCap(g))) bad("a saved plan's own pace is five minutes a verse", g);
-  [b, q].forEach(p => { if (p.minutesNeeded !== E.gMinutes(p.perDayMax)) bad("the minutes shown aren't the new ones", g); if (p.status === "tight" && p.minutesNeeded <= g.min) bad("'more than you chose' though it isn't", g); });
-  if (/onTrack|behind/.test(q.status) && q.minutesNeeded > g.min) bad("a new plan is over the chosen minutes and doesn't say so", g);
+  [b, q].forEach(p => { const w = p.plan.map(d => d.d === T ? d.keys.filter(k => !l[k]).length : d.keys.length).filter(Boolean), avg = w.length ? Math.round(w.reduce((s, k) => s + E.gMinutes(k), 0) / w.length) : 0; if (p.minutesNeeded !== avg || p.perDayMax !== Math.max(0, ...w) || w.length && p.perDayMin !== Math.min(...w)) bad("the minutes shown aren't those of an average study day", g); if (p.tough && p.minutesNeeded <= g.min) bad("'more than you chose' though it isn't", g); });
+  if (/onTrack|behind/.test(q.status) && q.minutesNeeded > g.min) bad("a new plan is over the chosen minutes and doesn't say so", g); if (q.status === "tight" && q.minutesNeeded > g.min && !q.tough) bad("a new plan is over and isn't marked", g);
   if (E.gProblem(Object.assign({ pace: 1 }, g), T) !== (c1 === c2 && g.v2 < g.v1 ? "passage" : "")) bad("a plan can't be saved", g);
   if (q.plan.reduce((s, d) => s + d.keys.length, 0) !== q.remaining) bad("a new plan loses verses", g);
   if (JSON.stringify(q.plan) !== JSON.stringify(b.plan)) other++;

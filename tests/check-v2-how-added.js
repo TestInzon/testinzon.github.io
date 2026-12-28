@@ -26,7 +26,7 @@ check("a chosen passage always hides every word, a random draw only at 100%", /r
 const step = (/\[\["Learn a verse", "구절을 외우세요"\], (\[.*?\])\]/.exec(book) || [])[1], stepT = step ? JSON.parse(step) : ["", ""];
 [["on the page", [str("rv.how").en, str("rv.how").ko]], ["in the plan", [str("rv.planHow").en, str("rv.planHow").ko]], ["in the handbook", stepT]].forEach(([n, t]) => [0, 1].forEach(l =>
   check(`the line ${n} says the game, from memory, every word right (${l ? "KO" : "EN"})`, Object.values(SAYS).every(w => t[l].replace(/[Ww]ith every word right/, "every word right").includes(w[l])), t[l])));
-check("a plan doesn't claim to add verses", /picks the verses/.test(str("rv.planHow").en) && /once you type them/.test(str("rv.planHow").en) && /정해 줘요/.test(str("rv.planHow").ko) && /once you've typed it right/.test(book) && !/plan adds|generated/i.test(page));
+check("a plan doesn't claim to add verses", /picks the verses/.test(str("rv.planHow").en) && /once you type them/.test(str("rv.planHow").en) && /정해 줘요/.test(str("rv.planHow").ko) && /once typed right/.test(book) && !/plan adds|generated/i.test(page));
 check("the plan says it where one is made, where it stands and where there is none", (page.match(/planHow\(\)/g) || []).length === 4);
 
 // ── 3. The page ──

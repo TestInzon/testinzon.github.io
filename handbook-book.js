@@ -198,7 +198,7 @@ var PARTS = [
         ["check", ["Know it well", "잘 알아요"], ["Right from memory twice in a row.", "두 번 이어서 기억해 맞힌 구절이에요."]],
         ["clock", ["Getting there", "익히는 중"], ["On the way. A miss brings a verse back here, and it goes on from there.", "외우는 중이에요. 놓친 구절도 여기로 돌아와서 다시 시작해요."]] ] },
       { h: ["Study plan", "공부 계획"], rows: [
-        ["flag", ["You name the passage and the date", "본문과 날짜를 정하세요"], ["The plan shares out the verses over the days you can study. Miss a day, and it works itself out again. A verse is added to Your verses once you've typed it right.", "공부할 수 있는 날에 맞춰 구절을 나눠 줘요. 하루 빠져도 다시 맞춰 줘요. 구절은 다 맞게 쓴 뒤에 ‘내 구절’에 더해져요."]],
+        ["flag", ["You name the passage and the date", "본문과 날짜를 정하세요"], ["Verses are shared out over your study days. Miss a day, and the plan works itself out again. If it will be tough, it says so and shows easier ways. A verse is added to Your verses once typed right.", "공부하는 날에 맞춰 구절을 나눠 줘요. 하루 빠져도 다시 맞춰 줘요. 벅찬 계획이면 알려 주고, 더 쉬운 길도 보여 줘요. 구절은 다 맞게 쓴 뒤에 ‘내 구절’에 더해져요."]],
         ["trophy", ["Mock tests at the end", "마지막은 모의시험"], ["In the last days you type the whole passage from memory.", "마지막 며칠은 본문 전체를 기억나는 대로 입력해요."]] ] }
     ] },
   { id: "shells", icon: "garage", name: ["Shells and My house", "조가비와 내 집"], go: "house.html", there: ["My house", "내 집"],

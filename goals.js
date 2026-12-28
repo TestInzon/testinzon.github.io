@@ -46,6 +46,13 @@
      fit in a day (gFit). A plan made or changed since then has pace: 1.
      One saved before keeps its days and its verses a day, as it was
      paced then: 5 minutes for every verse.
+   · v2.646.0 (the owner, 28 Dec 2026: "it needs to be more emphasised when
+     the user's plan is unrealistic so the user can be aware their
+     current plan will be tough (though not impossible)"): how tough a
+     plan is, from the minutes an average study day needs beside the
+     minutes chosen (gTough): up to a quarter more is only a little over,
+     more than that is tough, more than double is very tough. It says so
+     and offers ways out (review-page.js); it never stops a save.
    · From the first mock-test day the plan is full mock tests: the
      whole passage, verse by verse, in the goal's version. Passing every
      verse finishes the goal and, when the passage holds at least one
@@ -109,6 +116,11 @@ function gMinutes(n){
 function gFit(min){ var n = 1; while (gMinutes(n + 1) <= min) n++; return n; }
 // How many new verses fit in the minutes the player chose, by the rule the plan was made with.
 function gCap(goal){ return goal.pace ? gFit(goal.min) : Math.max(1, Math.floor(goal.min / G_MIN_FIRST)); }
+// How tough a plan is that holds more a day than fits the minutes chosen: 0 = not, 1 = a little
+// over (18 minutes for 15), 2 = tough, 3 = very tough. Over real plans (one chapter to the whole
+// book, one week to a year, 15 or 30 minutes a day) a quarter over is one verse a day too many.
+var G_TOUGH = 1.25, G_VERY = 2;
+function gTough(need, min){ return need > min * G_VERY ? 3 : need > min * G_TOUGH ? 2 : need > min ? 1 : 0; }
 // The learning days for n verses from `today`, and the day the mock tests
 // start: the chosen day when the learning fits before it, else as soon as
 // it does fit. A tight plan keeps up to a quarter of its days for mock
@@ -182,11 +194,14 @@ function gPlan(goal, today, learned){
   else plan = gSpread(rem, pace.days);
   plan = plan.filter(function(p){ return p.keys.length > 0; });
   var todayKeys = plan.length && plan[0].d === today ? plan[0].keys : [];
-  var perDayMax = 0;
+  // The most and the fewest new verses on a day, and the minutes an average study day needs:
+  // 71 verses over 17 days are 4 or 5 a day, about 28 minutes.
+  var perDayMax = 0, perDayMin = 0, sum = 0, studyDays = 0;
   plan.forEach(function(p){
     // Today's kept list may be partly learned already; count what's left.
     var left = p.d === today ? p.keys.filter(function(k){ return !isL(k); }).length : p.keys.length;
     if (left > perDayMax) perDayMax = left;
+    if (left){ if (!perDayMin || left < perDayMin) perDayMin = left; sum += gMinutes(left); studyDays++; }
   });
   // Behind: the verses the first plan had learned by now, minus the
   // verses actually learned.
@@ -208,11 +223,11 @@ function gPlan(goal, today, learned){
   // room to absorb a missed day (the plan is worked out again from what
   // is left, so a missed day's verses move along into them). Only while
   // verses are still to learn.
-  var used = {};
+  var need = studyDays ? Math.round(sum / studyDays) : 0, used = {};
   plan.forEach(function(p){ used[p.d] = true; });
   var spare = rem.length ? pace.days.filter(function(d){ return !used[d]; }) : [];
   return { keys: keys, total: total, learned: learnedN, remaining: rem.length, mockStart: mockStart, plan: plan, spare: spare,
-    todayKeys: todayKeys, perDayMax: perDayMax, minutesNeeded: gMinutes(perDayMax), behind: behind,
+    todayKeys: todayKeys, perDayMax: perDayMax, perDayMin: perDayMin, minutesNeeded: need, tough: status === "tight" ? gTough(need, goal.min) : 0, behind: behind,
     mockDays: goal.end - mockStart, fitted: rem.length > 0 && !goal.done && today <= goal.end && goal.end - mockStart < gMock(goal), everyDay: rem.length > 0 && pace.all,
     status: status, testOpen: status !== "done" && status !== "past" && (!rem.length || today >= gMockStart(goal)) };
 }

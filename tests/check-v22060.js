@@ -63,11 +63,11 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   const keys = V.gKeys(g), r = {}, o = { lang, p, off, mock, wd, min, L, day: t % 7 };
   if (L !== "none") keys.forEach((k, i) => { if (L !== "some" || i % 3 === 0) r[k] = { b: 1, d: t + 1, n: i % 4 === 0, l: 0, t: 0, tr: i % 5 === 1 ? "korean" : "niv2011" }; });
   if (L === "again" || L === "againSome"){ g.again = 1; g.re = L === "again" ? "" : keys[0]; }
-  Object.assign(V, { lang, TODAY: t }); V.pg = { store: { r }, goal: g, today: t, ed: { which: false, wasEnd: null, end: g.end } }; V.GG = g;
+  Object.assign(V, { lang, TODAY: t }); V.pg = { store: { r }, goal: g, today: t, ed: { which: false, undo: null, end: g.end } }; V.GG = g;
   plans++;
   if (V.gProblem(g, t) !== ""){ no("Save is closed though the passage, the date and the days are there", o); continue; }
   const plan = vm.runInContext("var had = edLearned(GG), PL = G.plan(GG, pg.today, G.learned(GG, pg.store)); PL", V), n = keys.length;
-  const box = vm.runInContext("edPlanText(GG, PL, had)", V), more = vm.runInContext("edPlanMore(GG, PL, had)", V), all = box + more;
+  const tough = vm.runInContext("edToughBox(GG, PL, had)", V), box = vm.runInContext("edPlanText(GG, PL, had)", V), more = vm.runInContext("edPlanMore(GG, PL, had)", V), all = tough + box + more;
   const card = vm.runInContext("goalPanel()", V), home = V.rvTodayHTML({ store: V.pg.store, goal: g, today: t }), D = d => "D" + d;
   if ([all, card, home].some(h => /\{\w+\}|undefined|NaN|null|Infinity/.test(plain(h)))) no("words with a hole in them", o);
   if (/(^|\D)0 (new )?verses? to learn|외울 구절 0개|약 0개|(^|\D)0분/.test(plain(all + card + home))) no("a nought without its reason", o);
@@ -80,7 +80,7 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   if (learned){ const need = Object.keys(r).filter(k => r[k].n).length, oth = Object.keys(r).filter(k => r[k].tr !== g.tr).length;
     if (need && !has(more, learned === 1 ? "edNeedsRv1" : "edNeedsRv", { n: need })) no("verses that need review aren't named", o);
     if (oth && !has(more, learned === 1 ? "edOtherV1" : "edOtherV", { n: oth, ver: V.R.verName(g.tr) })) no("another version isn't named", o); }
-  if (has(box, plan.perDayMax < 2 ? "edMinNote1" : plan.perDayMax < 6 ? "edMinNote" : "edMinNoteR", { m: 5, x: 1, r: 5 }) !== rem > 0) no("the minutes are explained only when there are any", o);
+  if (has(box, plan.perDayMax < 2 ? "edMinNote1" : plan.perDayMax < 6 ? "edMinNote" : "edMinNoteR", { m: 5, x: 1, r: 5 }) !== (rem > 0 && plan.tough < 2)) no("the minutes are explained only when there are any", o);
   // The days: everything planned once, before the date.
   const planned = [].concat(...plan.plan.map(x => x.keys));
   if (planned.length !== rem || new Set(planned).size !== rem) no("a verse is missing from the days", o);
@@ -88,13 +88,13 @@ for (const lang of ["en", "ko"]) for (const p of PASS) for (const off of [1, 2, 
   if (!["onTrack", "tight", "learned", "mock"].includes(plan.status)) no("a plan starts with trouble: " + plan.status, o);
   // What differs from what they picked is said, with a date that fits.
   if (plan.fitted && !has(box, plan.mockDays ? "edFit" : "edFitD", { date: D(plan.mockStart), n: mock })) no("mock tests moved without saying so", o);
-  if (plan.status === "tight" && !has(box, "edHuge") && !has(box, "edTight", { min: min + (lang === "ko" ? "분" : " minutes") })) no("over the chosen minutes without saying so", o);
+  if (plan.minutesNeeded > min && plan.tough < 2 !== has(box, "edTight", { min: min + (lang === "ko" ? "분" : " minutes") }) || plan.tough > 1 !== has(tough, plan.tough > 2 ? "toughH3" : "toughH2")) no("over the chosen minutes without saying so", o);
   if (plan.everyDay !== (rem > 0 && !V.gLearnDays(g, t, g.end).length) || plan.everyDay && !(has(box, "edEvery", { date: D(g.end) }) && has(card, "stEvery"))) no("days they didn't pick without saying so", o);
-  if (plan.status === "tight" || plan.fitted || plan.everyDay){
-    const m = /id="edMove" data-end="(\d+)"/.exec(more), h = Object.assign({}, g, { end: m ? +m[1] : 0 });
+  if (plan.tough || plan.fitted || plan.everyDay){
+    const m = plan.tough > 1 ? /data-ease="End" data-v="(\d+)"/.exec(tough) : /id="edMove" data-end="(\d+)"/.exec(more), h = Object.assign({}, g, { end: m ? +m[1] : 0 });
     if (!m) no("no date that fits is offered", o);
     else { const q = V.gPlan(h, t, V.gLearned(g, V.pg.store)); if (h.end <= g.end || q.status === "tight" || q.fitted || q.everyDay) no("the offered date doesn't fit", o); }
-  } else if (/id="edMove"/.test(more)) no("another date offered where nothing is wrong", o);
+  } else if (/id="edMove"|data-ease/.test(more + tough)) no("another date offered where nothing is wrong", o);
   if (!plan.everyDay && V.gPlan(Object.assign({}, g, { end: g.end + 1 }), t, V.gLearned(g, V.pg.store)).perDayMax > plan.perDayMax) no("a later date makes a day heavier", o);
   // Saved: no red, one main button, and a round never larger than one sitting.
   if (/rs-status-warn|rv-goal-warn/.test(card + home)) no("a saved plan is greeted in red", o);
@@ -119,7 +119,7 @@ check("every reason has its words in both languages", probs.length >= 6 && probs
 const prev = cut(page, "function edPreview(", "\n}\n");
 check("the date's and the days' reasons stand at their fields", /id="edEndWhy"/.test(page) && /id="edDaysWhy"/.test(page) && /\["edEndWhy", \/\^\(noEnd\|endPast\|endFar\)\$\/\], \["edDaysWhy", \/\^noDays\$\/\]/.test(prev));
 check("Save closes only with a reason", /if \(save\) save\.disabled = !!pb;/.test(prev) && (page.match(/\$\("edSave"\)/g) || []).length >= 3 && !/save\.disabled = true/.test(page));
-check("an emptied date is no date (the plan never shows one the field doesn't)", /e\.end = isoToDay\(this\.value\); e\.wasEnd = null; edPreview\(\);/.test(page));
+check("an emptied date is no date (the plan never shows one the field doesn't)", /e\.end = isoToDay\(this\.value\); edPreview\(\);/.test(page));
 check("the mock-days field shows the number the plan uses", /onchange = function\(\)\{ this\.value = e\.mock; \}/.test(page));
 check("midnight with the editor open: checked again on Save", /pg\.today = R\.day\(Date\.now\(\)\);\n  var g = edGoal\(\);\n  if \(G\.problem\(g, pg\.today\)\)\{ edPreview\(\); return; \}/.test(page));
 

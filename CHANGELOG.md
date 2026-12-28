@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.646.0] — 2026-12-28 AEDT — A study plan that will be tough says so first
+
+- **A box of its own above the plan's summary**, when the plan needs over a quarter more time a day than chosen: "This plan will be tough", or "very tough" at more than double, with what it needs and what was chosen side by side. Warm, never red, and it can be saved as before with no extra question.
+- **Ways to make it easier, one press each**: a later date, more minutes, every day, or skipping verses already learned. Only what makes the plan fit is offered. The box then says what changed, with Undo.
+- **Verses a day, minutes and days agree**: "4 or 5 new a day" where it doesn't share out evenly, and the minutes are those of an average study day (71 verses over 17 days: about 28 minutes).
+- A saved tough plan keeps a small sign on the Study plan page, not on the Today card. A plan a little over says so in a line; a plan that fits looks as before.
+- Days, dates and verses of saved plans don't change; no Firebase change. Checks: check-v2-tough.js (6,000 plans, every way out), check-v22060, check-v2-plan-minutes, check-v2700.
+
 ## ✨ [2.645.0] — 2026-12-28 AEDT — The testers begin Live with 500 shells
 
 - **The owner:** "for the testers who helped in this work, they all start off with 500 shells when we go live. everyone else starts with their 40 shells"

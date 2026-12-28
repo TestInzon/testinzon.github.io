@@ -83,7 +83,7 @@ const RULES = {
   together: { "teams.js": ["match"], "late.js": ["seat"], "fast-victorious.html": ["mpPickHeir"], "leave-seat.js": ["stage", "quietAt"] },
   origin: { "study-room.js": ["set", "pointers"], "study-origin.js": ["spotOf"] },
   where: { "where-places.js": ["whApply", "whRound", "whSame"], "where.js": ["tap", "help", "got"], "where-together.js": ["step", "send", "over"] },
-  review: { "review.js": ["rvPassed", "rvTried", "rvApply"], "app-common.js": ["reviewJoins"] },
+  review: { "review.js": ["rvPassed", "rvTried", "rvApply"], "app-common.js": ["reviewJoins"], "goals.js": ["gTough"] },
   badges: { "backdrop.js": ["count", "open"] },
   shells: { "shells.js": ["apply", "togPays", "newToday", "price"], "stamp.html": ["stShells"], "fast-victorious.html": ["sdRoomShells"], "review.js": ["rvPay"] }
 };

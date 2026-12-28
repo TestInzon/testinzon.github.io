@@ -53,7 +53,7 @@ check("the days differ by at most one verse", Math.max(...sizes) - Math.min(...s
 check("earlier days take the extra verses", sizes.every((n, i) => i === 0 || n <= sizes[i - 1]));
 check("the per-day number is the ceiling of verses ÷ learning days", p0.perDayMax === Math.ceil(71 / learnDays.length));
 check("no learning day falls in the run-up", p0.plan.every(p => p.d < p0.mockStart));
-check("status is on track at 15 minutes a day", p0.status === "onTrack" && p0.minutesNeeded === gx.gMinutes(p0.perDayMax));
+check("status is on track at 15 minutes a day", p0.status === "onTrack" && p0.minutesNeeded <= gx.gMinutes(p0.perDayMax) && p0.minutesNeeded >= gx.gMinutes(p0.perDayMin) && !p0.tough);
 check("today's verses are the first day's share", JSON.stringify(p0.todayKeys) === JSON.stringify(p0.plan[0].keys));
 
 // ── 3. The run-up is the player's choice ──
@@ -98,7 +98,7 @@ check("a passage that ends before it starts is refused", gx.gProblem(Object.assi
   // Too close to the run-up for the minutes chosen.
   const tight = Object.assign({}, base, { min: 10 }), last = end - 7 - 3;   // three days before the mock tests would start
   const p3 = gx.gPlan(tight, last, {});
-  check("71 verses ten days before the date at 10 minutes: learning takes all ten days, and it says it is tight (v2.206.0)", p3.plan.length === 10 && p3.perDayMax === 8 && p3.status === "tight" && p3.minutesNeeded === gx.gMinutes(8) && p3.mockStart === end);
+  check("71 verses ten days before the date at 10 minutes: learning takes all ten days, and it says it is tight (v2.206.0)", p3.plan.length === 10 && p3.perDayMax === 8 && p3.status === "tight" && p3.minutesNeeded === 47 && p3.tough === 3 && p3.mockStart === end);
   // No chosen weekday left before the mock tests would start.
   const p4 = gx.gPlan(Object.assign({}, base, { wd: "1" }), end - 7 - 1, {});   // the day before the run-up is a Saturday
   check("the last chosen weekday before the date still counts (v2.206.0)", gx.gWeekday(end - 8) === 6 && p4.plan.length === 1 && gx.gWeekday(p4.plan[0].d) === 1 && p4.plan[0].keys.length === 71);

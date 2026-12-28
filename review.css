@@ -277,6 +277,18 @@ button.rs-day:hover{ border-color:var(--accent-border); background:var(--accent-
 .rs-ed-plan{ margin-top:16px; padding:12px 14px; border-radius:12px; background:var(--inset-2); border:1px solid var(--hairline); }
 .rs-ed-plan p{ margin:0; }
 .rs-ed-plan p + p{ margin-top:6px; }
+/* v2.646.0: a plan that needs more than the time chosen says so in a box of its own, before the summary: warm, never red. Two numbers
+   side by side, then the ways to make it easier. After one of them the same place turns green and says what changed. */
+.rs-tough, .rs-status-tough{ --t-bg:#FFF4DB; --t-line:#EBC878; --t-ink:#7A4300; } [data-theme="dark"] :is(.rs-tough, .rs-status-tough){ --t-bg:#33260F; --t-line:#7A5A1E; --t-ink:#FFC966; }
+.rs-tough.rs-very{ --t-bg:#FFE6C7; --t-line:#E59A3C; --t-ink:#7D3300; } [data-theme="dark"] .rs-tough.rs-very{ --t-bg:#40240D; --t-line:#B26A1F; --t-ink:#FFB870; }
+.rs-tough.rs-eased{ --t-bg:var(--green-tint); --t-line:var(--green-border); --t-ink:var(--green-text); }
+.rs-tough{ margin-top:16px; padding:14px 16px 16px; border-radius:16px; background:var(--t-bg); border:1.5px solid var(--t-line); color:var(--ink); }
+.rs-tough p{ margin:0; line-height:1.5; } .rs-tough .rs-tough-h{ display:flex; align-items:center; gap:10px; font-size:1.18rem; font-weight:700; line-height:1.3; color:var(--t-ink); } .rs-tough-h .rs-ic{ width:24px; height:24px; color:inherit; }
+.rs-tough-n{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin:12px 0; } .rs-tough-n > div{ padding:8px 12px 10px; border-radius:8px; background:var(--panel); }
+.rs-tough-n dt{ font-size:.86rem; color:var(--ink-mid); } .rs-tough-n dd{ margin:2px 0 0; font-size:1.2rem; font-weight:700; line-height:1.25; text-wrap:balance; } .rs-tough-n > div:first-child dd{ color:var(--t-ink); }
+.rs-tough .rs-tough-l{ margin:12px 0 8px; font-weight:600; } .rs-ease{ display:flex; flex-wrap:wrap; gap:8px; } .rs-ease button{ margin:0; }
+.rs-eased-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin-top:4px; } .rs-eased-row button{ margin:0; }
+.rs-status-tough{ background:var(--t-bg); border-color:var(--t-line); } .rs-status-tough .rs-ic{ color:var(--t-ink); }
 /* v2.206.0: the reason a plan can't be saved yet stands at its field, and
    what the player can do about a short plan stands under its numbers. */
 .rs-ed-why{ margin:8px 0 0; color:var(--orange-text); font-size:.95rem; }
