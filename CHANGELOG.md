@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.693.0] — 2026-12-29 AEDT — Visiting a friend: every name stands over its head
+
+- **Seen in our own clip:** in a garage together Lumi's name lay on the forehead, Wally's between the ears, and Roo's floated far above. Each stands just over the head now.
+- **For the code:** together3d.js CROWN, a check in tests/check-v2-together.js for all ten; tests/light.json: four pages may weigh a few kilobytes more (door.js, which hears a knock, is on every page; where.html had grown before).
+- **Status:** On Test, not on Live.
+
 ## ✨ [2.692.0] — 2026-12-29 AEDT — Knock on a friend's door and meet in their garage
 
 - **Asked by:** the owner, 28 Dec 2026: "a way for users to see each other and interact with each other like a visit a friend", "tapping on them can issue starting an activity".
