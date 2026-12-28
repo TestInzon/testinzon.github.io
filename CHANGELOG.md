@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.688.0] — 2026-12-29 AEDT — White words on brown in "What's that verse again?"
+
+- The panel behind the photo, the handbook and every window there: the chosen side of a switch had dark words on dark brown. They are white now, in light and dark.
+- With bots, the row of verses and the words under it speak of the people who found it, like the results do. A bot's own face still shows how it did.
+- A screen reader hears the button to leave in the new language after a switch.
 ## 🐛 [2.687.0] — 2026-12-28 AEDT — "What's that verse again?" after a stress test
 
 - A language switched on the podium no longer leaves an empty page: it stands there in the new language.

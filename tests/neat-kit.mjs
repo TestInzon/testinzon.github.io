@@ -8,6 +8,7 @@
 //   edge    words come closer than 3 px to the edge of the coloured box they stand in
 //   touch   a line of words stands less than 6 px above the button, box or switch that follows it
 //   near    a button stands on, or less than 4 px from, a box to type in or a big button it doesn't belong to
+//   read    words can hardly be told from the plain colour right behind them (contrast below 3 to 1)
 //   gaps    three or more of one kind in a row, and the space between them differs
 // Meant to be so? Then into ON_PURPOSE, with the reason. neat.mjs (every page and window) and inside.mjs (rounds) use it.
 export const ON_PURPOSE = {
@@ -22,8 +23,13 @@ export const NEAT = (skip = []) => {
   const PRESS = "button, a[href], [role=button], [role=option], [role=tab], [role=radio], select, input:not([type=checkbox]):not([type=radio]):not([type=range])";
   // what is seen of it once every box that cuts or scrolls has had its say
   const shown = k => { let { left, right, top, bottom } = q(k); for (let m = k.parentElement; m && m !== document.body; m = m.parentElement) if (!/visible/.test(cs(m).overflowX + cs(m).overflowY) ){ const b = q(m); left = Math.max(left, b.left); right = Math.min(right, b.right); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); } return right - left > 1 && bottom - top > 1 ? { left, right, top, bottom } : null; };
+  const layer = e => { for (; e; e = e.parentElement) if (cs(e).position === "fixed") return e; return null; };   // an open panel lies over the page, its buttons are no neighbours of what is beneath
   const screen = r => r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth;
+  const rgb = v => (v.match(/[\d.]+/g) || []).map(Number), light = v => { const [a, b, d] = v.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * d; };
   for (const e of all){ const c = cs(e), r = q(e); if (!screen(r)) continue;
+    // read
+    if ([...e.childNodes].some(x => x.nodeType === 3 && x.data.trim()) && !e.closest(":disabled, [aria-disabled=true]") && /^rgb/.test(c.color) && c.webkitTextFillColor === c.color){ let box = e, plain = null; for (; box; box = box.parentElement){ const s = cs(box), v = /^rgb/.test(s.backgroundColor) ? rgb(s.backgroundColor) : null; if (s.backgroundImage !== "none" || !v || n(s.opacity) < 1 || s.position === "absolute" && clear(s.backgroundColor)) break; const al = v.length > 3 ? v[3] : 1; if (al > .95){ plain = v; break; } if (al > 0) break; }
+      const f = rgb(c.color); if (plain && (f.length < 4 || f[3] > .95)){ const a = light(f) + .05, b = light(plain) + .05, k = Math.max(a, b) / Math.min(a, b); if (k < 3) say("read", e, `${k.toFixed(1)} to 1 on ${name(box)}`); } }
     // ring
     for (const pseudo of ["::before", "::after"]){ const p = cs(e, pseudo); if (p.content === "none" || p.display === "none" || !/absolute|fixed/.test(p.position) || n(p.opacity) < .05) continue;
       const line = Math.max(...["Top", "Right", "Bottom", "Left"].map(s => clear(p["border" + s + "Color"]) || p["border" + s + "Style"] === "none" ? 0 : n(p["border" + s + "Width"]))); if (!line || line > 8 || n(p.width) < 16) continue;   // a dot with a rim is no ring
@@ -48,7 +54,7 @@ export const NEAT = (skip = []) => {
     if (e.matches("p, .note, h1, h2, h3, h4, label, .hint") && text(e) && !/inline/.test(c.display)){ let k = e.nextElementSibling; while (k && (!seen(k) || q(k).height < 2)) k = k.nextElementSibling; const boxed = k && !/absolute|fixed/.test(cs(k).position) && (k.matches("button, input, select, textarea, [role=group], [role=radiogroup], [role=tablist]") && (!clear(cs(k).backgroundColor) || n(cs(k).borderTopWidth)));
       if (boxed){ const g = document.createRange(); g.selectNodeContents(e); const t = [...g.getClientRects()].filter(x => x.width > 2), a = q(k), gap = t.length ? a.top - Math.max(...t.map(x => x.bottom)) : 9; if (gap > -1 && gap < 3.5 && a.left < r.right) say("touch", k, `only ${gap.toFixed(1)} px below the words "${text(e)}"`); } }
     // near
-    if (e.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, button.primary") && r.width > 100 && !/fixed/.test(c.position)) for (const k of all){ if (k === e || !k.matches("button, [role=button]") || k.closest("button") !== k || clear(cs(k).backgroundColor) || cs(k).position === "fixed") continue; const a = shown(k); if (!a) continue;
+    if (e.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, button.primary") && r.width > 100 && !/fixed/.test(c.position)) for (const k of all){ if (k === e || !k.matches("button, [role=button]") || k.closest("button") !== k || clear(cs(k).backgroundColor) || cs(k).position === "fixed") continue; if (layer(k) !== layer(e)) continue; const a = shown(k); if (!a) continue;
       if (a.left >= r.left - 1 && a.right <= r.right + 1 && a.top >= r.top - 1 && a.bottom <= r.bottom + 1) continue;   // a sign within the box, to clear it
       const x = Math.max(a.left - r.right, r.left - a.right), y = Math.max(a.top - r.bottom, r.top - a.bottom); if (Math.max(x, y) < 4 && Math.max(x, y) > -30) { const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, (a.left + a.right) / 2)), (a.top + a.bottom) / 2); const under = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);   // a button of the page behind an open window is nobody's neighbour
         if (top && (top === k || k.contains(top)) && under && (under === e || e.contains(under))) say("near", k, `${Math.max(x, y).toFixed(1)} px from ${name(e)}`); } }

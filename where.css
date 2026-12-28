@@ -8,14 +8,14 @@ body.gs.where-page{   /* the owner, 28 Dec 2026: "holy look instead of purple ..
   --gs-top:#FFFFFF; --gs-mid:#E4EBF4; --gs-low:#BBD9F6; --gs-solid:#F1F5FB; --gs-ink:#14264A; --gs-ink-2:#33486F; --gs-ink-3:#445A82;
   --gs-raise:#FFFFFF; --gs-raise-2:#E3F0FF; --gs-sink:#FFFFFF; --gs-tile:rgba(255,255,255,.72); --gs-tile-2:rgba(255,255,255,.55); --gs-line:rgba(20,38,74,.2);
   --gs-act:#FFC933; --gs-act-2:#FFD968; --gs-word:#7A5200; --gs-dots:none; --gs-glow:radial-gradient(120% 360px at 90% -70px, rgba(255,205,80,.62) 0%, rgba(255,226,150,0) 68%), linear-gradient(112deg, rgba(255,255,255,0) 26%, rgba(255,255,255,.95) 37%, rgba(214,223,236,.55) 46%, rgba(255,255,255,0) 58%);
-  --border-strong:rgba(20,38,74,.4); --hairline:rgba(20,38,74,.14); --leave-line:rgba(20,38,74,.5); --accent:#7A5200; --accent-tint:rgba(255,201,51,.22); --accent-border:rgba(160,112,10,.6);
+  --border-strong:rgba(20,38,74,.4); --hairline:rgba(20,38,74,.14); --leave-line:rgba(20,38,74,.5); --accent:#7A5200; --accent-hover:#5F4000; --on-accent:#FFFFFF; --accent-tint:rgba(255,201,51,.22); --accent-border:rgba(160,112,10,.6);
   --green:#1F9A63; --green-text:#0B6039; --green-tint:rgba(31,154,99,.14); --green-border:rgba(31,154,99,.5); --red:#A3202B; --danger-tint:rgba(190,40,50,.1); --danger-tint-2:rgba(190,40,50,.13); --danger-border:rgba(163,32,43,.5);
   --leaf:#FFFDF6; --leaf-hi:#FFFFFF; --leaf-2:#FBF1D8; --leaf-edge:#E2B84E; --leaf-ink:#22304E; --leaf-soft:#54607C; --leaf-tile:#FFFFFF;
   --wood:#F7F9FC; --wood-2:#B9C6DA; --wood-hi:#FFFFFF; --rim:#E3B03C; --rim-2:#B98618; --glow:#FFCB3D; --glow-soft:rgba(255,198,40,.6); --found:#5BE0A2; --again:#FFC98A;
 }
 html[data-night="midnight"] body.gs.where-page{   /* the same hall before sunrise: no glare in a dark room */
   --gs-top:#C3D0E4; --gs-mid:#A9BAD5; --gs-low:#8AA5CA; --gs-solid:#B4C3DB; --gs-ink:#0C1A38; --gs-ink-2:#1B2D53; --gs-ink-3:#233660; --gs-raise:#D3DEEE; --gs-raise-2:#DFE9F6; --gs-sink:#D9E2F0; --gs-tile:rgba(255,255,255,.3); --gs-tile-2:rgba(255,255,255,.22);
-  --gs-word:#4F3500; --accent:#4F3500; --green-text:#063F26; --red:#6E0A14; --gs-glow:radial-gradient(120% 340px at 88% -60px, rgba(255,214,110,.35) 0%, rgba(255,226,150,0) 70%);
+  --gs-word:#4F3500; --accent:#4F3500; --accent-hover:#3A2700; --green-text:#063F26; --red:#6E0A14; --gs-glow:radial-gradient(120% 340px at 88% -60px, rgba(255,214,110,.35) 0%, rgba(255,226,150,0) 70%);
   --leaf:#EFE8D6; --leaf-hi:#F6F0E1; --leaf-2:#DFD2B0; --leaf-edge:#B98F35; --leaf-tile:#F4EEDF; --leaf-ink:#1C2843; --leaf-soft:#414C67; --wood:#C9D4E5; --wood-2:#8396B5; --wood-hi:#DDE6F2; --rim:#C2932B;
 }
 body.where-page .game-bg{ background-image:url("assets/backdrops/bg-where.webp"); background-size:cover; background-position:50% 40%; background-color:#DCE9F7; }

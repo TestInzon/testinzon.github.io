@@ -53,8 +53,8 @@ html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left:not(:disabled), htm
    Inside a game's panels its colours and thicker edge come from comic.css.
    The :is(#a#b#c, ...) is only there to outrank the games' own button rules. */
 .tp-seg{ --seg-pad:14px; --seg-size:.92rem; --seg-edge:1px; --seg-gap:3px; --seg-h:40px; --seg-r:calc(var(--seg-h) / 2 + var(--seg-gap) + var(--seg-edge));
-  --seg-line:var(--border, var(--rule, #DCE5EE)); --seg-bg:var(--inset, #EAF1F8); --seg-on:var(--accent, var(--gold, #0064D1)); --seg-on-ink:#fff; --seg-ink:var(--ink-mid, #3D4C5C); }
-[data-theme="dark"] .tp-seg{ --seg-on-ink:#0D141B; }
+  --seg-line:var(--border, var(--rule, #DCE5EE)); --seg-bg:var(--inset, #EAF1F8); --seg-on:var(--accent, var(--gold, #0064D1)); --seg-on-ink:var(--on-accent, #fff); --seg-ink:var(--ink-mid, #3D4C5C); }
+[data-theme="dark"] .tp-seg{ --seg-on-ink:var(--on-accent, #0D141B); }
 :is(#seg#seg#seg, .tp-seg){ display:inline-grid; grid-auto-flow:column; grid-auto-columns:minmax(min-content, 1fr); gap:var(--seg-gap); box-sizing:border-box; min-width:108px; max-width:100%; margin:var(--seg-top) 0 0; padding:var(--seg-gap);
   border:var(--seg-edge) solid var(--seg-line); border-radius:var(--seg-r); background:var(--seg-bg); overflow:visible; }
 :is(#seg#seg#seg, .tp-seg).wide{ display:grid; width:100%; }

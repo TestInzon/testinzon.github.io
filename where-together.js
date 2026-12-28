@@ -465,9 +465,9 @@ function book(x, whole){
     $("whSay").parentNode.insertAdjacentHTML("afterend", '<div class="wh-us"><p id="whUs" role="status"></p><div class="wh-all" id="whAll"></div><div class="wh-score" id="whScore" hidden></div></div>'); document.querySelector("#stageMain .wh-bar").insertAdjacentHTML("afterend", '<p class="tm-line" id="whTeam" hidden></p>'); $("whBtns").innerHTML = ""; $("whBtns").onclick = function(ev){ var b = ev.target.closest("[data-w]"); if (b) press(b.getAttribute("data-w")); }; whole = true;
   }
   document.body.classList.toggle("wh-found", knows); document.body.classList.toggle("wh-closed", seen && !knows); document.body.classList.toggle("wh-ok", seen && right(sent));
-  put($("whDots"), ks.map(function(k, i){ var o = i < x.i || (i === x.i && opened), got = Object.keys(ans(i)).some(function(id){ return right(ans(i)[id]); }); return '<i class="' + (o ? got ? "ok" : "back" : "") + (i === x.i ? " now" : "") + '"></i>'; }).join(""));
+  put($("whDots"), ks.map(function(k, i){ var o = i < x.i || (i === x.i && opened), got = found(i); return '<i class="' + (o ? got ? "ok" : "back" : "") + (i === x.i ? " now" : "") + '"></i>'; }).join(""));
   var tl = united() ? TM.lineHTML(teamRoom(), sideOf(me())) : ""; $("whTeam").hidden = !tl; put($("whTeam"), tl);
-  $("whDots").setAttribute("aria-label", K.T("prog", { n: x.i + 1, t: ks.length }));
+  $("whStop").setAttribute("aria-label", solo() ? K.T("stop") : T("out")); $("whDots").setAttribute("aria-label", K.T("prog", { n: x.i + 1, t: ks.length }));
   var txt = !seen && a.say1 || wh.text[a.k], v = $("whVerse"), vk = key + wh.tr + (a.say1 && seen ? "f" : "");
   v.setAttribute("lang", wh.tr === "korean" ? "ko" : "en");
   if (v.getAttribute("data-k") !== vk){ var nv = v.cloneNode(false); nv.setAttribute("data-k", vk); nv.className = "wh-verse is-" + K.size(txt, wh.tr); nv.innerHTML = "<span>" + esc(txt) + "</span>"; v.replaceWith(nv); }
@@ -523,8 +523,9 @@ function say1(x, a, sent, seen){
 // Everybody, always in the order of their seats: how each one did. Only the face that has just answered moves.
 function us(x){
   var said = ans(x.i), ids = seats().filter(function(id){ return said[id] || (players()[id].online !== false && !away(x, id)); }), box = $("whAll"), n = ids.length;
-  var got = ids.filter(function(id){ return right(said[id]); }).length, done = ids.filter(function(id){ return said[id]; }).length, left = folk(ids).filter(function(id){ return !said[id]; });
-  put($("whUs"), esc(x.open ? (got && got === n && n > 1 ? T("all") : got ? T("some", { n: got }) : T("zero")) : !done ? T("soFar0") : said[me()] ? (left.length === 1 ? T("wait1", { name: name(left[0]) }) : left.length ? T("waitN", { n: left.length }) : T("soFar", { n: done, t: n })) : T("soFar", { n: done, t: n })));
+  var done = ids.filter(function(id){ return said[id]; }).length, left = folk(ids).filter(function(id){ return !said[id]; });
+  var ppl = ids.filter(function(id){ return !bot(id); }), hit = ppl.filter(function(id){ return right(said[id]); }).length;   // the words and the shelf speak of the people, like the results; a bot's own face shows how it did
+  put($("whUs"), esc(x.open ? (hit && hit === ppl.length && hit > 1 ? T("all") : hit ? T("some", { n: hit }) : T("zero")) : !done ? T("soFar0") : said[me()] ? (left.length === 1 ? T("wait1", { name: name(left[0]) }) : left.length ? T("waitN", { n: left.length }) : T("soFar", { n: done, t: n })) : T("soFar", { n: done, t: n })));
   box.style.setProperty("--n", n > 6 ? Math.ceil(n / 2) : Math.max(n, 4)); box.style.setProperty("--np", n > 5 ? 5 : Math.max(n, 4));
   // in teams each one has its own group; who found it is told, and never who didn't
   var on = united(), sides = on ? TM.table(Array.apply(null, Array(TM.count(room()))).reduce(function(o, y, i){ o["abcdef"[i]] = 0; return o; }, {})).map(function(y){ return y.team; }).filter(function(k){ return ids.some(function(id){ return sideOf(id) === k; }); }) : [0], in_ = {}, sg = String(on) + sides + K.ko();
