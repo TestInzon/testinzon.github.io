@@ -256,6 +256,7 @@
     fishBack: [300, null],
     fishCall: [900, null],
     fishTip: [300, null],
+    diveIn: [300, null], diveUp: [300, null], diveBreath: [900, null], divePearl: [200, null], diveSet: [90, null], diveLow: [900, null], diveGate: [900, null],      // under water (reef.js)
     boatOn: [300, null],
     boatOff: [300, null],
     boatBump: [400, null],
@@ -472,6 +473,7 @@
     twoBeat: [["k-tock"], 0.35], twoTok: [["k-lib-thud"], 0.55], twoCreak: [["k-lib-creak"], 0.45], twoSplash: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], twoWater: [["k-fish-out"], 1], twoWheel: [["k-lib-creak"], 0.8],
     treePour: [["k-tree-pour"], 0.9], treeUp: [["k-tree-up"], 0.9],
     /* fishing and the rental boats */
+    diveIn: [["k-dive-in"], 1], diveUp: [["k-dive-up"], 1], diveBreath: [["k-dive-breath-1", "k-dive-breath-2"], 0.8], divePearl: [["k-dive-pearl"], 1], diveSet: [["k-dive-set"], 0.9], diveLow: [["k-dive-low"], 0.9], diveGate: [["k-dive-gate"], 1],
     fishCast: [["k-fish-cast"], 0.9], fishPlop: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], fishBite: [["k-fish-bite"], 1], fishHook: [["k-fish-hook"], 0.9], fishPull: [["k-fish-pull"], 0.9], fishSlip: [["k-fish-slip"], 0.9], fishTick: [["k-fish-tick-1", "k-fish-tick-2"], 1], fishOut: [["k-fish-out"], 0.9], fishKept: [["k-fish-kept"], 0.9], fishBack: [["k-fish-back"], 0.9], fishCall: [["k-fish-call"], 1], fishTip: [["k-fish-tip"], 1], boatOn: [["k-boat-on"], 0.9], boatOff: [["k-boat-off"], 0.9], boatBump: [["k-boat-bump-1", "k-boat-bump-2"], 0.9]
   }, kenLast = {};
   /* v2.213.0: some recordings begin with a silence before their hit. That much of it
@@ -490,7 +492,7 @@
   function kenPlay(name, o){
     var key = name === "stTock" && o.hi ? "stTockHi" : name, buf = kenBuf(key);
     if (!buf) return false;
-    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter(name), at: kenLead });
+    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter(name) * (o.rate || 1), at: kenLead });
     return true;
   }
   /* One that has no stand-in and isn't ready: a moment later is fine for a button, after that it stays silent. */

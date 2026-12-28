@@ -7,8 +7,8 @@
      A person in a boat (boat3d.js) fishes just the same: only where they stand moves
      await fish(name, lite)   one fish, ready to swim: { root, swim(t, k, bend), dispose() } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.765.0';
-import { spray } from './spray.js?v=2.765.0';
+import { MOVES, arm } from './together-moves.js?v=2.766.0';
+import { spray } from './spray.js?v=2.766.0';
 const BASE = new URL('./fish/', import.meta.url).href, version = '?v=1', SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* ── a fish ── points, colours and what each point belongs to (body, tail and fins, left fin, right fin), from tools/blender/fish */
 function read(b) {
@@ -36,6 +36,8 @@ export async function fish(name, lite, shade) {
 
 /* the boats' own skin: the same colours in the points, a little light of its own so that wood never looks dead */
 export function mod(lite) { const m = lite ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .62 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.02 + diffuseColor.rgb * .16;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'boat' + !!lite; return m; }
+/* one thing in that skin, ready to be stood somewhere */
+export const solid = (g, lite) => new THREE.Mesh(g, mod(lite));
 /* ── everybody who fishes ── */
 const T_ = () => window.TPFish, HP = Math.PI / 2, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; }, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 /* how each one stands to the rod: how far turned from the water, and how much higher or lower it is held (a round belly wants it more across). Tried out: rig hands.sh */

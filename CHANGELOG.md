@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.766.0] — 2026-12-29 AEDT — Dive for twelve pearls down at the reef
+
+- **Down at the water** in the village stands a rack with two glass helmets: "Dive for pearls". One is under water at once, over an Australian reef: corals in our own shapes, anemones and sea grass that sway, small schools of six made up kinds of fish, rocks, an arch, and channels that go down where the light gets less and never black.
+- **Twelve pearls** lie in twelve clams. One comes near, the shell opens, the pearl comes along and is set in the white gate (each gate was made of a single pearl, Rv 21:21). With all twelve set the gate shines and asks for a verse with at least half of it hidden: six shells, once a day. Pearls once found stay found, also after climbing out.
+- **Air:** Finn 110 seconds and Paddy 80 on their own lungs, the other eight 60 in a helmet that Paddy lends for nothing. The bar turns amber, a soft tone says so, and with no air left one simply floats up; nothing is lost. At the surface it fills within two seconds.
+- **Light on the device:** the reef is a scene of its own, the village rests meanwhile; at Low it has fewer corals and lighter shapes, at Ultra low there is no 3D and so no dive.
+- 🐛 **Others are seen fishing again.** Since v2.731.0 the lines about rods and bites of others were dropped before they reached the water, so nobody saw a friend fish.
+- **Files:** reef-core.js (numbers, sea floor, swimming), reef3d.js (how it looks), reef.js and reef.css (the page's part), reefs/ made by tools/blender/reef/reef.py, assets/sfx/k-dive-*.mp3 made by tools/kenney-sounds.py; a few lines in square-water.js, square.js, shells.js, sfx.js, fish3d.js.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-reef.js (237). A whole dive in English and Korean, on a phone's size and a computer's, light and dark; two signed-in people on a private copy with the database's real rules.
+- **Status:** On Test. Real phones and how smooth it runs on them still to come. One dives alone for now.
 ## ✨ [2.765.0] — 2026-12-29 AEDT — Windows can float in the world
 
 - **The owner:** "Itd be great if these uis in the overworld were floating over the world"; "Important thing now is to not break immersion by pulling up a full screen menu every time interacting with the world. But also optimisation so that slow devices don't miss out on the experience".

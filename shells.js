@@ -55,7 +55,7 @@
   /* bag (the owner, 28 Dec 2026: "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish"): 1: a fish kept goes into the bag
      and pays when it is sold (TPShells.sell); 0: it pays at once, as it does until a merchant in the world buys. Everything that hangs on it reads it here */
   var BAG = { on: 0 };
-  var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake"];
+  var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake", "reef"];
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
   // What can be bought. Colours and accessories belong to one character, a vehicle to all.

@@ -190,3 +190,21 @@ for i,n in enumerate(('000','003'),1): m=new(.4); put(m,hit(f'impactWood_medium_
 # ── The village's tree (tree.js) ── all drawn here: water out of a can onto soft earth, and the tree that drinks and grows
 m=new(2.25); t=T(2.05); f=.72+.18*np.sin(2*np.pi*3.1*t)+.10*np.sin(2*np.pi*7.7*t+1); g=np.interp(t,[0,.12,.35,1.72,2.05],[0,.5,1,.85,0]); put(m,band(R.standard_normal(len(t)),700,5200)/3*f*g,.02,.55); put(m,band(R.standard_normal(len(t)),180,700)/2*g,.10,.28); bubbles(m,.16,34,1.75,(620,1700),.16); save('k-tree-pour',m,-31,.25,'64k')
 m=new(1.5); [put(m,whoosh(.5,1400,5200,.2),.02+.13*i,.20) for i in range(4)]; [put(m,tri(f,.62 if i==4 else .30,.30+.03*i),.05+.095*i) for i,f in enumerate((C5,E5,G5,C6,E6))]; save('k-tree-up',hall(m,.9,.22,5200),-24,.4)
+# ── diving for pearls (reef.js) ── everything a little dull, as under water; the pearls ring clear
+A4,D5=440.,587.33
+def under(m,hi=1500): return band(m,40,hi)
+m=new(1.7); put(m,wash(.5,250,4200,.02,2.4),.01,.7); bubbles(m,.18,16,1.0,(260,800),.42); m2=under(m,1900); put(m2,wash(.10,900,5000),.012,.45); save('k-dive-in',m2,-24,.35)
+m=new(1.1); bubbles(m,.0,5,.22,(500,1200),.25); put(m,wash(.5,500,6500,.03,2.),.16,.85); put(m,drop(500,1150,.12),.20,.4); put(m,drop(620,1300,.10),.42,.25); save('k-dive-up',m,-26,.25)
+for i in (1,2): m=new(1.3); bubbles(m,.02,9,.9,(230,560),.5); save(f'k-dive-breath-{i}',under(m,1100),-34,.3)
+def bell(f,d,g): t=T(d); return g*sum(a*np.sin(2*np.pi*f*k*t)*np.exp(-t*(4.2+k*1.5)/d) for k,a in ((1,1.),(2,.36),(3,.16),(4.2,.05)))*np.minimum(t/.003,1)
+m=new(1.3); put(m,bell(C6,.9,.5),.02); put(m,bell(E6,.9,.4),.10); put(m,bell(G5*2,1.0,.34),.18); bubbles(m,.02,4,.3,(500,1100),.16); save('k-dive-pearl',hall(m,.8,.26,5200),-21,.3)
+m=new(1.0); put(m,bell(C5,.9,.6),.01); put(m,tri(C5*2,.10,.08),.01); save('k-dive-set',hall(m,.8,.24,5000),-23,.3)
+m=new(1.1); [put(m,bell(f,.55,.5),at) for f,at in ((G5,.01),(E5,.26))]; save('k-dive-low',hall(m,.5,.2,3000),-26,.25)
+m=new(3.6)
+for f,at,g in ((C5,.0,.5),(E5,.10,.45),(G5,.20,.45),(C6,.30,.55),(E6,.42,.45),(G5*2,.54,.40),(C6*2,.70,.32)): put(m,bell(f,2.2,g),at+.02)
+for f in (C5/2,G5/2,C5,E5): put(m,bell(f,2.8,.34),.72)
+bubbles(m,.6,18,1.6,(500,1500),.12); save('k-dive-gate',hall(m,1.8,.34,5600),-18,.8)
+# the quiet under water: a slow rush that closes on itself after twelve seconds, .2 s more at both ends for the loop
+n=12*SR; f=np.fft.rfftfreq(n,1/SR); X=np.exp(2j*np.pi*R.random(len(f)))/np.sqrt(1+(f/220)**4)*(f>45)*np.sqrt(f/(f+90)); y=np.fft.irfft(X,n); t=np.arange(n)/SR; y=y/np.abs(y).max()*(.72+.28*np.sin(2*np.pi*t/6))
+for k in range(16): d=drop(260+260*R.random(),520+380*R.random(),.08+.05*R.random(),.10); i=int((k+R.random()*.7)/16*n); j=(i+np.arange(len(d)))%n; y[j]+=d
+save('k-dive-sea',np.concatenate([y[-int(.2*SR):],y,y[:int(.25*SR)]]),-30,.0,'48k')
