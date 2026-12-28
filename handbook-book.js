@@ -170,7 +170,8 @@ var PARTS = [
         ["hourglass", ["Coming in late", "늦게 왔다면"], ["You take a seat and watch. You play from the next match, and in Impostor from the next round.", "자리에 앉아 지켜보다가 다음 경기부터 함께해요. 임포스터는 다음 라운드부터예요."]],
         ["check", ["After a round", "라운드가 끝나면"], ["In Stamp and Fast & Victorious the results stay until everyone is ready, or the host goes on.", "말씀 도장과 빠른 승리에서는 모두 준비되거나 호스트가 넘길 때까지 결과가 그대로 있어요."]] ] },
       { h: ["Teams", "팀"], rows: [
-        ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp and Fast & Victorious. The better average wins, so everybody's words count and teams needn't be the same size. A team wins or loses as one.", "말씀 도장과 빠른 승리에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두의 단어가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]] ] }
+        ["heart", ["Blue and Gold", "파랑 팀과 노랑 팀"], ["In Stamp and Fast & Victorious. The better average wins, so everybody's words count and teams needn't be the same size. A team wins or loses as one.", "말씀 도장과 빠른 승리에서 할 수 있어요. 평균이 높은 팀이 이기니까 모두의 단어가 중요하고, 인원이 달라도 괜찮아요. 팀은 하나로 이기고 하나로 져요."]],
+        ["users", ["Three to six teams", "세 팀에서 여섯 팀까지"], ["With more than ten in the room the lobby offers teams, and one press makes them even. The host can move anyone, and you can join another team yourself.", "방에 열 명이 넘으면 로비에서 팀을 권해요. 한 번 누르면 고르게 나뉘어요. 호스트는 누구든 옮길 수 있고, 나도 다른 팀에 들어갈 수 있어요."]] ] }
     ] },
   { id: "bots", icon: "bot", name: ["Bots", "봇"],
     lead: ["Company when friends are busy. A small robot stands beside every bot's name.", "친구들이 바쁠 때 함께해 줘요. 봇의 이름 옆에는 작은 로봇이 있어요."],

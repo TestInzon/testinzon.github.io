@@ -444,8 +444,8 @@
   // full" and the handbook all read them here. Change one, then run node tools/handbook.js and read what it asks for.
   // Never type such a number into a sentence: tests/check-v2-how-many.js fails for it. { fewest a round needs, most a room holds }
   var ROOMS = {
-    showdown: { fewest: 1, most: 10 },   // Fast & Victorious. Above ten: teams, one race, big-room.js. Up to 30 here and in the next line; 10 is the way back
-    stamp:    { fewest: 1, most: 10 },   // Stamp the Word
+    showdown: { fewest: 1, most: 30 },   // Fast & Victorious. Above ten: teams, one race, big-room.js. THE WAY BACK in one step: 10 here and in the next line
+    stamp:    { fewest: 1, most: 30 },   // Stamp the Word
     impostor: { fewest: 3, most: 10 },
     where:    { fewest: 1, most: 10 },   // "What's that verse again?"
     origin:   { fewest: 1, most: 10 }    // studying together

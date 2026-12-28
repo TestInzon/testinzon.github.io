@@ -18,8 +18,8 @@ body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card but
   -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
 body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .bot-remove{ position:static; flex:none; width:26px; height:26px; }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:not(#x):has(button) .seat-main{ padding-right:0; }
-body.game-page #lobbyPanel.lv3 .is-big li.seat-open{ min-height:52px; }
-body.game-page #stageMain #lobbyPanel.lv3 .is-big .seat-open-btn{ min-height:48px; flex-direction:row; justify-content:flex-start; padding:0 10px; }
+body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big li.seat-open{ min-height:52px; }
+body.game-page #stageMain #lobbyPanel.lv3 #mpPlayerList.is-big .seat-open-btn{ min-height:48px; flex-direction:row; justify-content:flex-start; padding:0 10px; }
 body.game-page #lobbyPanel.lv3 .is-big .seat-ghost{ width:34px; height:34px; }
 /* ── three to six teams: a card each, its seats inside ── */
 body.game-page #lobbyPanel.lv3 #mpPlayerList:has(> .tm-group){ display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; }
@@ -60,6 +60,13 @@ body.game-page .sd-rail-players:has(.is-big){ max-height:min(46%, 400px); }   /*
   body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:32px; height:32px; }
   body.game-page #lobbyPanel.lv3 :is(#mpPlayerList.is-big, .tm-seats) li.seat-card{ padding:6px; }
   .tm-many-set, .tm-many-set .tm-count{ width:100%; }
+}
+@media (max-width:379px){   /* two seats beside each other on the smallest phone: the name gets what face and button can spare */
+  body.game-page #lobbyPanel.lv3 :is(#mpPlayerList.is-big, .tm-seats) li.seat-card{ padding:6px 4px 6px 5px; }
+  body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .player-line{ gap:4px; }
+  body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:26px; height:26px; padding:1px; }
+  body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-name{ font-size:.84rem; }
+  body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .row-menu-btn{ width:20px; height:26px; border-color:transparent; background:none; box-shadow:none; }
 }
 /* ── the race: eight on the road, everybody on the lines under it ── */
 .rb-pack{ display:grid; gap:3px; margin:2px 0 10px; }

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.656.0] — 2026-12-28 AEDT — Up to thirty in Fast & Victorious and Stamp the Word
+
+- **The owner:** "suggest the activities we can allow up to 30 users", then "do all". Both games now take up to thirty people in one room, for a department evening. Impostor and studying Origin together stay at ten.
+- **Teams:** with more than ten in the lobby it offers two to six teams. One press makes them even, whoever comes late joins the smallest, and the host, a co-host or the player can change it. Each team has a colour, a name and a shape, so nobody needs to see the colour.
+- **One race for everybody:** the eight cars nearest to you drive on the road, and everyone's face runs along a line for each team. The box you type in stays where it is with ten.
+- **Results are the teams':** averages, never sums, so teams needn't be the same size. Three teams stand on the podium and the others beside it. Your own result is only for you.
+- **Bots fill a room to ten,** not to thirty. "We are one!" is for ten people or more.
+- **Light:** a round for a whole room of thirty is 3.7 MB in Stamp the Word and 4.8 MB in Fast & Victorious.
+- **The way back in one step:** 10 beside showdown and stamp in the table of leave-seat.js.
+- No change to the Firebase rules. Check: `check-v2-big-room.js`.
+
 ## 🐛 [2.655.0] — 2026-12-28 AEDT — Sunny's scarf is blue again
 
 - Evening out the skin under it (v2.653.0) had painted over the scarf too: pale as the feathers, also in every bought colour. The scarf is back as it was, in the full and the light figure, and only the skin beneath is even.
