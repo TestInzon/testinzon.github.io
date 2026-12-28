@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.769.0] — 2026-12-29 AEDT — The book quokka talks in a bubble, with the village in view
+
+- **Asked by:** the owner, Dec 28: "Important thing now is to not break immersion by pulling up a full screen menu every time interacting with the world. But also optimisation so that slow devices don't miss out on the experience."
+- **The talk:** a speech bubble by its head says where the verses come from now, with three short answers: the study plan, I'll choose, all of Revelation. What holds stands first, with a tick. Without a plan the first of the others is "Make a plan".
+- **Choosing chapters or verses:** in a small window in the bubble's place, at most half the picture on a phone. The numbers come into sight by themselves, Back and "Use these verses" always stand there. Escape and the phone's back button go one step back.
+- **Goodbye:** it says what was chosen and closes by itself after a moment.
+- **For the code:** guide.js speaks through float.js now, its own card, its camera and their styles are gone. On the smallest phones two answers stand side by side in every bubble (float.css).
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet.
+
 ## 🪽 [2.768.0] — 2026-12-29 AEDT — Sunny, Kiki and Maggie fly with their own wings
 
 - **Asked by:** the owner, 28 Dec 2026: "should I be allowed to abandon the hang glider and just start regular flying if Im a bird?"

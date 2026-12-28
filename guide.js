@@ -5,10 +5,13 @@
    verses, or based on your current study plan. Or go off of all of Revelation 1 to 22."
    Nobody has to: without a word from it the plan or all of Revelation holds (verse-source.js, the one setting this only shows and changes).
 
-     const g = TPGuide({ V, el, near, go, say, play, calm, open })     square.js makes it once one stands in the village
-        near  the blue button (near.js)      go(url)  leaves the village for a page      say(words)  the page's one line      open(yes)  its card is to be drawn, or shut
-     g.card()       the card's html, for overDraw("guide")         g.wire(box)   once it stands there          g.press(what)  one of its buttons, data-gd
-     g.pin(at)      its place on the map                           g.draw(w, h)  the sign over its head, once a picture         g.walk()   goes to it         g.end()
+   It talks in a bubble by its head, and the chapters and verses are picked in a small window in the bubble's place; the village stays in view (float.js. The owner:
+   "not break immersion by pulling up a full screen menu every time interacting with the world").
+
+     const g = TPGuide({ V, host, near, go, play, calm, riding })     square.js makes it once one stands in the village
+        host  what the village is drawn in       near  the blue button (near.js)      go(url)  leaves the village for a page
+     g.talk()       speaks with whoever stands there               g.pin(at)     its place on the map
+     g.draw(w, h)   the sign over its head, once a picture         g.walk()      goes to it         g.end()
    Spoken to once is kept with the account ("worldGuideMet"; a guest's on the device): then the golden mark and the sign are gone for good, on every device.
    Its body: guide3d.js. Without 3D there is no village to walk in; there the study plan has the switch. */
 (function(root){
@@ -16,11 +19,11 @@
 var AT = [3.5, -9.3, .16], REACH = 2.7, MET = "worldGuideMet";      // beside the village tree (0, -11.4), clear of its bed and of the river to come (tree/RIVER.md), turned to the fountain
 var W = {
   hey: ["Talk to me!", "말 걸어 주세요!"], hello: ["Say hello", "인사하기"], name: ["The verse guide", "말씀 길잡이"],
-  first: ["Welcome! The verses you say here come out of my book. Which ones would you like?", "어서 오세요! 여기서 나오는 말씀은 제가 책에서 찾아 드려요. 어떤 구절이 좋으세요?"],
-  back: ["Good to see you! Which verses would you like?", "또 만나서 반가워요! 어떤 구절이 좋으세요?"],
-  plan: ["My study plan", "내 공부 계획"], planP: ["{r}, until {d}", "{r}, {d}까지"], planNo: ["You don’t have one yet. Make one", "아직 없어요. 만들어 보세요"],
-  pick: ["Chapters or verses I choose", "내가 고르는 장이나 구절"], pickP: ["Just the ones you want to know", "외우고 싶은 구절만"], all: ["All of Revelation", "요한계시록 전체"], allP: ["Chapters 1 to 22", "1장부터 22장까지"],
-  pickH: ["Which ones would you like?", "어떤 구절로 할까요?"], use: ["Use these verses", "이 구절로 하기"], few: ["With so few, the same ones come back often.", "구절이 적으면 같은 구절이 자주 나와요."], prev: ["Back", "뒤로"], close: ["Close", "닫기"],
+  first: ["Welcome! I pick the verses here, now from {n}. Which ones would you like?", "어서 오세요! 여기 나오는 말씀은 제가 골라요. 지금은 {n}에서 골라요. 어디로 할까요?"],
+  back: ["Good to see you! I’m picking from {n}. Which verses would you like?", "또 만나서 반가워요! 지금은 {n}에서 골라요. 어디로 할까요?"],
+  now: { plan: ["your study plan, {r}", "공부 계획의 {r}"], pick: ["the ones you chose, {r}", "직접 고른 {r}"], all: ["all of Revelation", "요한계시록 전체"] },
+  plan: ["My study plan", "내 공부 계획"], planNo: ["Make a plan", "계획 만들기"], pick: ["I’ll choose", "내가 고르기"], all: ["All of Revelation", "요한계시록 전체"],
+  pickH: ["Which ones would you like?", "어떤 구절로 할까요?"], use: ["Use these verses", "이 구절로 하기"], few: ["With so few, the same ones come back often.", "구절이 적으면 같은 구절이 자주 나와요."], prev: ["Back", "뒤로"],
   ok: { plan: ["Your study plan it is: {r}!", "좋아요, 공부 계획대로 {r}!"], pick: ["{r} it is!", "좋아요, {r}!"], all: ["All of Revelation it is!", "좋아요, 요한계시록 전체!"] }
 };
 function ko(){ return RRG.langPref() === "ko"; }
@@ -28,7 +31,7 @@ function l(p, o){ return p[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, x){ r
 function met(){ return rrgPrefGet(MET, false) === true; }
 var here = null; rrgWatchPref(MET, function(v){ if (rrgPrefAdopt(MET, v) && here) here.marked(); });
 root.TPGuide = function(o){
-  var V = o.V, M = null, dead = false, picking = null, pickBox = null, sign = null, t = 0, open = false, y = V.map.height(AT[0], AT[1]);
+  var V = o.V, M = null, dead = false, picking = null, sign = null, t = 0, y = V.map.height(AT[0], AT[1]);
   function esc(x){ return escapeHTML(String(x)); }
   function made(){ return M; }
   import("./guide3d.js" + o.v).then(function(D){ return D.guide({ light: V.light, calm: o.calm, shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){
@@ -37,40 +40,44 @@ root.TPGuide = function(o){
   var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
   V.also.push(step);
   o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
-  /* while they talk one sees both from the side, away from the tree: the guide in the free part of the window, above the card or beside it */
-  var had = null, side = 0; function view(C, m){
-    if (!open) return null; var a = Math.atan2(m.x - AT[0], m.z - AT[1]) + side, tall = C.aspect < 1, r = tall ? 3.9 : 3.3, w = tall ? 0 : Math.min(.95, C.aspect * .42), n = Math.sin(a), c = Math.cos(a);
-    return { eye: [AT[0] + n * r, y + 1.35, AT[1] + c * r], at: [AT[0] + c * w, y + (tall ? -.05 : .82), AT[1] - n * w] };
+  /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */
+  var f = null, stage = "", said = "", bye = 0;
+  function talk(){
+    if (f) return; if (!met()) rrgPrefSet(MET, true); marked(); picking = null; f = TPFloat({ V: V, host: o.host, at: [AT[0], AT[1]], high: .92, calm: o.calm, play: o.play, label: l(W.name), back: function(){ if (stage !== "pick") return false; ask(); return true; }, done: over });
+    TPVerses.fresh(900).then(redraw); ask(); if (M){ M.talk(true); M.hello(); } o.play("open");
   }
-  function redraw(){ if (open) o.open(true); } document.addEventListener("tp-verses-change", redraw); TPVerses.fresh(4000);
-  function talk(){ if (open) return; if (!met()) rrgPrefSet(MET, true); marked(); picking = null; open = true; TPVerses.fresh(900).then(redraw); var me = V.G.me; side = me && Math.atan2(me.x - AT[0], me.z - AT[1]) > AT[2] + .3 ? -1.1 : 1.1; if (V.look.view !== view){ had = V.look.view; V.look.view = view; } o.open(true); if (M){ M.talk(true); M.hello(); } o.play("open"); }
+  function words(){ var s = TPVerses.now(), n = l(W.now[s.m], { r: s.m === "all" ? "" : TPVerses.name(s) }); return l(talk.again ? W.back : W.first, { n: n }); }
+  function ask(){
+    var m = TPVerses.now().m, plan = !!TPVerses.plan(), txt = words(); stage = "ask"; picking = null; said = txt + plan + m;
+    /* what holds now comes first, with a tick, over the whole width: the other two share the next line */
+    f.say(txt, [{ m: "plan", word: l(plan ? W.plan : W.planNo), go: function(){ if (TPVerses.plan()) chose({ m: "plan" }); else o.go(TPBack.on("review.html#new")); } }, { m: "pick", word: l(W.pick), go: pick }, { m: "all", word: l(W.all), go: function(){ chose({ m: "all" }); } }]
+      .map(function(a){ if (a.m === m){ a.icon = RRG.ic("check"); a.main = true; } return a; }).sort(function(a, b){ return !!b.main - !!a.main; }));
+  }
+  /* the plan has only now arrived, or was changed on another device: said anew, but never while nothing is different */
+  function redraw(){ if (f && f.open && stage === "ask" && said !== words() + !!TPVerses.plan() + TPVerses.now().m) ask(); }
+  document.addEventListener("tp-verses-change", redraw); TPVerses.fresh(4000);
   function marked(){ if (M) M.mark(!met()); if (met() && sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } }
-  function row(m, ic, sub, on, more){ return '<button type="button" class="gd-row' + (on ? " on" : "") + '" data-gd="' + m + '" aria-pressed="' + !!on + '">' + RRG.ic(ic) + "<span><b>" + esc(l(W[m])) + "</b><small>" + esc(sub) + "</small></span>" + RRG.ic(on ? "check" : "right") + "</button>"; }
-  function card(){
-    var s = TPVerses.now(), g = TPVerses.plan(), p = TPVerses.pref(), was = p.m === "pick" ? p : p.was && p.was.m === "pick" ? p.was : null, x = '<button type="button" class="vl-shut" data-gd="shut" aria-label="' + esc(l(W.close)) + '">' + RRG.ic("x") + "</button>";
-    if (picking) return '<div class="vl-card gd rv-card" role="dialog" aria-label="' + esc(l(W.pickH)) + '">' + x + "<h2>" + esc(l(W.pickH)) + '</h2><div class="vp gd-pick"></div><p class="gd-few" role="status" hidden>' + esc(l(W.few)) + '</p><div class="vl-two"><button type="button" data-gd="prev">' + esc(l(W.prev)) + '</button><button type="button" class="primary" data-gd="use">' + esc(l(W.use)) + "</button></div></div>";
-    return '<div class="vl-card gd" role="dialog" aria-label="' + esc(l(W.name)) + '">' + x + '<div class="vl-head"><img src="assets/square/guide.webp" alt="" width="128" height="128"><div><h2>' + esc(l(W.name)) + "</h2></div></div><p class=\"gd-says\">" + esc(l(talk.again ? W.back : W.first)) + '</p><div class="gd-rows">' +
-      row("plan", "calendar", g ? l(W.planP, { r: TPReview.goalPassage(g), d: TPVerses.date(g.end) }) : l(W.planNo), s.m === "plan") + row("pick", "pencil", was ? TPVerses.name({ m: "pick", r: was }) : l(W.pickP), s.m === "pick") + row("all", "book", l(W.allP), s.m === "all") + "</div></div>";
+  function pick(){
+    var p = TPVerses.pref(), w = p.m === "pick" ? p : p.was && p.was.m === "pick" ? p.was : null, C = TPVerses.core.COUNT, e = document.createElement("div"); stage = "pick"; picking = w ? { c1: w.c1, v1: w.v1, c2: w.c2, v2: w.v2 } : { c1: 1, v1: 1, c2: 1, v2: C[0] };
+    e.className = "gd-win rv-card"; e.innerHTML = "<h2>" + esc(l(W.pickH)) + '</h2><div class="gd-body"><div class="vp gd-pick"></div><p class="gd-few" role="status" hidden>' + esc(l(W.few)) + '</p></div><div class="gd-foot"><button type="button" data-gd="prev">' + esc(l(W.prev)) + '</button><button type="button" class="primary" data-gd="use">' + esc(l(W.use)) + "</button></div>";
+    var few = e.querySelector(".gd-few"), body = e.querySelector(".gd-body"), fold = e.querySelector(".gd-pick"), tell = function(){ few.hidden = TPVerses.core.keysOf(picking).length > 3; };
+    e.addEventListener("click", function(x){ var b = x.target.closest("[data-gd]"), a = b && b.getAttribute("data-gd"); if (a === "prev"){ o.play("tap"); ask(); } if (a === "use") chose({ m: "pick", c1: picking.c1, v1: picking.v1, c2: picking.c2, v2: picking.v2 }); });
+    f.show(e, { label: l(W.pickH) });
+    RRG.versePicker({ host: fold, chapters: function(){ return C.map(function(n, i){ return i + 1; }); }, verses: function(c){ return Array.from({ length: C[c - 1] }, function(x, i){ return i + 1; }); }, get: function(){ return picking; }, set: function(r){ picking = { c1: r.c1, v1: r.v1, c2: r.c2, v2: r.v2 }; tell(); } }).refresh(); tell();
+    /* the numbers open under the two boxes: in a low window they come into sight by themselves, and the boxes again once they are shut */
+    var was = null, soon = 0, roll = function(){ body.scrollTo({ top: was ? was.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 4 : 0, behavior: o.calm ? "auto" : "smooth" }); };      // once they have grown to their height (glide.js)
+    new MutationObserver(function(){ var d = fold.querySelector(".vp-fold:not([hidden])"); if (d === was) return; was = d; clearTimeout(soon); soon = setTimeout(roll, d && !o.calm ? 380 : 0); }).observe(fold, { subtree: true, attributes: true, attributeFilter: ["hidden"] }); fold.querySelector("button").focus({ preventScroll: true });
   }
-  function wire(box){
-    var host = box.querySelector(".gd-pick"); if (!host || host === pickBox) return; pickBox = host; var C = TPVerses.core.COUNT, few = box.querySelector(".gd-few"), tell = function(){ few.hidden = TPVerses.core.keysOf(picking).length > 3; };
-    RRG.versePicker({ host: host, chapters: function(){ return C.map(function(n, i){ return i + 1; }); }, verses: function(c){ return Array.from({ length: C[c - 1] }, function(x, i){ return i + 1; }); }, get: function(){ return picking; }, set: function(r){ picking = { c1: r.c1, v1: r.v1, c2: r.c2, v2: r.v2 }; tell(); } }).refresh(); tell();
-  }
-  function chose(v){ var s = TPVerses.choose(v), n = v.m; picking = null; o.play("correct"); o.open(false); if (M) M.glad(); o.say([0, 1].map(function(i){ return W.ok[n][i].replace("{r}", n === "all" ? "" : TPVerses.name(s)); })); }
-  function press(a){
-    if (a === "shut") return o.open(false); if (a === "all") return chose({ m: "all" }); if (a === "prev"){ picking = pickBox = null; o.play("tap"); return o.open(true); }
-    if (a === "plan"){ if (TPVerses.plan()) return chose({ m: "plan" }); return o.go(TPBack.on("review.html#new")); }
-    if (a === "pick"){ var p = TPVerses.pref(), w = p.m === "pick" ? p : p.was && p.was.m === "pick" ? p.was : null; picking = w ? { c1: w.c1, v1: w.v1, c2: w.c2, v2: w.v2 } : { c1: 1, v1: 1, c2: 1, v2: TPVerses.core.COUNT[0] }; pickBox = null; o.play("tap"); return o.open(true); }
-    if (a === "use") return chose({ m: "pick", c1: picking.c1, v1: picking.v1, c2: picking.c2, v2: picking.v2 });
-  }
-  /* shut by whatever way */ function shut(){ if (!open) return; open = false; talk.again = true; if (V.look.view === view) V.look.view = had; picking = pickBox = null; if (M) M.talk(false); }
+  /* the answer, and off one goes: it says goodbye by itself, or with any tap */
+  function chose(v){ var s = TPVerses.choose(v); picking = null; stage = "bye"; o.play("correct"); if (M) M.glad(); f.say(l(W.ok[v.m], { r: v.m === "all" ? "" : TPVerses.name(s) }), []); bye = setTimeout(function(){ if (f && stage === "bye") f.leave(); }, 2800); }
+  function over(){ clearTimeout(bye); f = null; stage = ""; picking = null; talk.again = true; if (M) M.talk(false); }
   function draw(wide, high, box, busy){
     if (!M || met() || !V.G.me) return; if (!sign){ sign = document.createElement("div"); sign.className = "gd-sign"; sign.innerHTML = "<span></span>"; box.appendChild(sign); } var txt = l(W.hey); if (sign.firstChild.textContent !== txt) sign.firstChild.textContent = txt;
     var v = draw.v = draw.v || M.root.position.clone(); V.ground.show(AT[0], y + 2.06, AT[1], v); var far = v.distanceTo(V.cam.position); v.project(V.cam); var x = (v.x + 1) / 2 * wide, yy = (1 - v.y) / 2 * high, on = v.z < 1 && Math.abs(v.x) < .98 && yy > -80 && yy < high && far < 40 && !busy; yy = Math.max(104, yy); sign.classList.toggle("on", on); if (on) sign.style.transform = "translate(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px) translate(-50%,-100%) scale(" + Math.max(.82, Math.min(1, 13 / far)).toFixed(3) + ")";
   }
-  var G = { at: AT, card: card, wire: wire, press: press, shut: shut, draw: draw, marked: marked, talk: talk, made: made, pin: function(at){ return '<button type="button" class="gd-pin' + (met() ? "" : " new") + '" data-gd="walk" style="' + at(AT[0], AT[1]) + '" aria-label="' + esc(l(W.name)) + '"><img src="assets/square/guide.webp" alt=""></button>'; },
+  var G = { at: AT, draw: draw, marked: marked, talk: talk, made: made, pin: function(at){ return '<button type="button" class="gd-pin' + (met() ? "" : " new") + '" data-gd="walk" style="' + at(AT[0], AT[1]) + '" aria-label="' + esc(l(W.name)) + '"><img src="assets/square/guide.webp" alt=""></button>'; },
     walk: function(){ var n = Math.sin(AT[2]), c = Math.cos(AT[2]); return V.walk(AT[0] + n * 1.7, AT[1] + c * 1.7, AT[2] + Math.PI); },
-    end: function(){ dead = true; here = null; if (V.look.view === view) V.look.view = had; document.removeEventListener("tp-verses-change", redraw); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop("guide"); if (sign) sign.remove(); if (M) M.dispose(); } };
+    end: function(){ dead = true; here = null; if (f) f.end(); document.removeEventListener("tp-verses-change", redraw); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop("guide"); if (sign) sign.remove(); if (M) M.dispose(); } };
   talk.again = met(); return here = G;
 };
 })(window);
