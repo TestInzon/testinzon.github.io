@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.836.0] — 2026-12-29 AEDT — A bird comes down everywhere, no more hanging beside a wall
+
+- **ride-core.js:** a bird by itself, the hand off the stick, could hang in the air for good between a house and a tree (155 of 1,246 tries at one spot in the village). It is lifted onto an edge that is hardly higher than its feet, and a wall beside it kept pushing it off again. After 2.5 seconds at one place it lets go now and sinks to the ground.
+- **tests/stuck.mjs:** a landing on a ledge, a hand's breadth from the wall behind it, counts as a landing.
+- **Status:** On Test, no Firebase change. Tried on the private copy only, real phones unchecked.
+
 ## 🐛 [2.835.0] — 2026-12-29 AEDT — The lake's dove stands clear of the trees
 
 - **The white dove at the lake** stood where an oak's crown came between the eye and the water. It stands eighteen metres further along the same path now, with the open lake behind it.
