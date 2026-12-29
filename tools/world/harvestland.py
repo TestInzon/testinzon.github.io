@@ -8,7 +8,7 @@ OUT=sys.argv[1]; RIM=-4.6; WATER=-6.3; S=1.5; rg=np.random.default_rng(29); HM=n
 BOX=(-325.5,135.,10.5,442.5); NX=int((BOX[2]-BOX[0])/S)+1; NZ=int((BOX[3]-BOX[1])/S)+1
 ISLES=[(HM[0]+a,HM[1]+b,r) for a,b,r in ((146,-126,10.),(117,-110,11.))]
 # ---------- ways: from the beach over the islets, over the rise, to the yard; and four from the yard ----------
-START=(-6.,147.); ROAD=curve([START,(HM[0]+146,HM[1]-126),(HM[0]+117,HM[1]-110)]+V([(88,-96),(70,-99),(50,-101),(28,-104),(12,-98),(4,-82),(5,-58),(3,-38),(0,-15)]))
+START=(-4.4,134.5); ROAD=curve([START,(-17.3,148.15),(-30.2,161.8),(HM[0]+142,HM[1]-125),(HM[0]+117,HM[1]-110)]+V([(88,-96),(70,-99),(50,-101),(28,-104),(12,-98),(4,-82),(5,-58),(3,-38),(0,-15)]))
 WAYS=[curve(V(p)) for p in ([(13,-6),(26,-9),(46,-17),(70,-19),(92,-24),(110,-28),(126,-31),(141,-33)],[(-13,2),(-28,8),(-52,14),(-78,30),(-104,45),(-120,50),(-139,55)],[(-6,14),(-14,26),(-28,40),(-36,52),(-41,66),(-51,71),(-60,64),(-58,53),(-51,58)],[(8,13),(16,24),(18,42),(14,62),(20,84),(24,100),(28,116),(30,136)])]
 RL=Line(ROAD); WL=[Line(w) for w in WAYS]; WIDER=(.55,0,0,0) # the east way is the road on to the race day circuit; every way ends on the sand of a beach
 ways=lambda x,z:np.min(np.stack([w.near(x,z)[0]-e for w,e in zip(WL,WIDER)]),0); YARD=15.5; CREST=(HM[0]+50,HM[1]-99); MILL=(HM[0]-50,HM[1]+60); POND=(HM[0]+84,HM[1]+6,15.); BROOK=Line(curve([(POND[0]+8,POND[1]+2),(POND[0]+20,POND[1]+8),(POND[0]+30,POND[1]+5),(POND[0]+44,POND[1]+14)]))
@@ -31,7 +31,8 @@ def infield(x,z,P): # how far inside (metres to the nearest edge, below 0 outsid
     return d
 def coast(x,z): # below 0: land
     X,Z=x-HM[0],z-HM[1]; a=np.arctan2(Z,X); r=np.hypot(X,Z); d=r-(124+6*np.sin(2*a+.6)+4.5*np.sin(5*a+1.)+2.5*np.sin(9*a))
-    d=smin(d,np.hypot(X-66,(Z+100)*1.05)-31,22); w=1.6*noise(x/11,z/11)+4*noise(x/37+1,z/37+6)*smooth(60,110,r)*smooth(24,40,RL.near(x,z,900.)[0]); d=d+w
+    d=smin(d,np.hypot(X-66,(Z+100)*1.05)-31,22); d=smin(d,np.hypot((X-122)*.82,(Z+31)*1.1)-19,16) # and a cape in the east, from which the bridge to the race day circuit goes over
+    w=1.6*noise(x/11,z/11)+4*noise(x/37+1,z/37+6)*smooth(60,110,r)*smooth(24,40,RL.near(x,z,900.)[0]); d=d+w
     for a_,b_,q in ISLES: d=np.minimum(d,np.hypot(x-a_,z-b_)-q+.7*noise(x/5,z/5))
     return d
 PADS=[]
@@ -175,6 +176,7 @@ if __name__=='__main__':
             while j<len(ROAD) and not dry[j]: j+=1
             p,q=ROAD[max(0,i-1)],ROAD[min(len(ROAD)-1,j)]; l=float(np.hypot(*(q-p))); BR.append(dict(x=round(float(p[0]+q[0])/2,2),z=round(float(p[1]+q[1])/2,2),q=round(math.atan2(q[0]-p[0],q[1]-p[1]),4),half=round(l/2,2),wide=2.3)); i=j
         i+=1
+    a,b=(-4.4,134.5),(-30.2,161.8); BR[0]=dict(x=round((a[0]+b[0])/2,2),z=round((a[1]+b[1])/2,2),q=round(math.atan2(b[0]-a[0],b[1]-a[1]),4),half=round(math.hypot(b[0]-a[0],b[1]-a[1])/2,2),wide=2.3) # the first one goes from where the village's path meets its beach to the islet; it lay eight metres beside the path, its end in the water
     print('bridges',BR)
     head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,farm=FARM,isles=r2(ISLES),yard=YARD)
     print('file',write(OUT+'/harvest.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))

@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.871.0] — 2026-12-29 AEDT — Race day circuit: drive a verse and choose what comes next
+
+- 🏁 **A new place on the road.** Over a bridge from Harvest lies an island with a half kilometre track in the shape of the circuit in Fast & Victorious: its open day, not the race itself (`world-circuit.js`, `tools/world/circuitland.py`).
+- 📖 **Every arch asks what comes next.** At the red board one picks a verse, first what is ready today. On the road two pieces of that verse stand beside each other, three once a lap with it was clean. The right one gives a push, another one slows for a moment; nothing ever stops the car (`circuit.js`, `circuit-core.js`).
+- 🧠 **Then without arches.** After the lap one can say the whole verse from memory. Only that counts for Your verses.
+- ⏱️ **Your own best lap.** A plain lap is timed by itself, and a small light drives your best one ahead. Nobody sees anybody else's times.
+- 🤝 **Side by side.** A verse that somebody close by has just taken lies on top at the board. Every vehicle can go round, and so can one's own feet.
+- 🎡 **Grandstand, pits, stalls, flags and a big wheel** in the painted style, lit up at night (`tools/painted/race.py`).
+- 🌉 **Bridges begin on dry land.** Harvest has a cape in the east for the new one, and the very first one starts where the village's path meets its beach (it began in the water, eight metres beside the path); `tests/stands.mjs` now fails when a bridge starts in the water.
+- 🧪 `tests/check-v2-circuit.js`: every verse in all three versions, the laps, the lanes, the words. `tests/light.json` has the new place's budgets, a few more drawing programs, and 4 to 14 MB more on the chip.
+
 ## 🐚 [2.870.0] — 2026-12-30 AEDT — Skin colours cost half as much
 
 - A lighter or darker colour costs 40 shells now, one borrowed from another animal 100, and one nobody would meet in nature 200. Your character's usual colour stays free.

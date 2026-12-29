@@ -71,12 +71,12 @@ def stall(c1,goods):
     for b in range(5):
         x=(b-2)*.635; m=M((x,1.10,.44),(.30,0,.0)); crate(k,m)
         if goods==0:
-            for i in range(fin(14,7)): n=4 if K.LOD==0 else (3,2)[(i%5)>2]; u=(i%n-1.5 if K.LOD==0 else (i%5)-(1 if n==3 else 3.5)); v=i//n if K.LOD==0 else i//5*2+(n==2); o=m@np.array([u*(.50/4 if K.LOD==0 else .185)+.015*J(i+b),.055+.028*R(i*3+b),(v-fin(1.7,1))*fin(.155,.20),1]); apple(k,o[:3],fin(.078,.10)*(.92+.16*R(i+b*7)),pick(C[b],i+b),i+b*13)
-        elif b in (0,3): [loaf(k,(m@np.array([(i%2-.5)*.25,.075,(i//2-1)*.17,1]))[:3],HP/1.3+.2*J(i+b),1.15) for i in range(6)]
+            for i in range(fin(14,7)): n=4 if K.LOD==0 else (3,2)[(i%5)>2]; u=(i%n-1.5 if K.LOD==0 else (i%5)-(1 if n==3 else 3.5)); v=i//n if K.LOD==0 else i//5*2+(n==2); o=m @ np.array([u*(.50/4 if K.LOD==0 else .185)+.015*J(i+b),.055+.028*R(i*3+b),(v-fin(1.7,1))*fin(.155,.20),1]); apple(k,o[:3],fin(.078,.10)*(.92+.16*R(i+b*7)),pick(C[b],i+b),i+b*13)
+        elif b in (0,3): [loaf(k,(m @ np.array([(i%2-.5)*.25,.075,(i//2-1)*.17,1]))[:3],HP/1.3+.2*J(i+b),1.15) for i in range(6)]
         elif b in (1,4): # rolls
-            for i in range(fin(12,9)): n=fin(4,3); u=(i%n)-(n-1)/2; v=i//n; o=m@np.array([u*(.50/n),.06+.02*R(i),(v-1)*.18,1]); k.add(dome(6),PLASTER,pick(['#dba05c','#e6b473','#cf8f4c'],i+b),M(o[:3],(0,i,0),(.082,.062,.082)),var=.06)
+            for i in range(fin(12,9)): n=fin(4,3); u=(i%n)-(n-1)/2; v=i//n; o=m @ np.array([u*(.50/n),.06+.02*R(i),(v-1)*.18,1]); k.add(dome(6),PLASTER,pick(['#dba05c','#e6b473','#cf8f4c'],i+b),M(o[:3],(0,i,0),(.082,.062,.082)),var=.06)
         else: # long ones, standing up
-            for i in range(7): a=(i-3)*.075; o=m@np.array([a,.05,-.12+.10*(i%2),1]); k.add(tube([tuple(o[:3])]+[tuple(o[:3]+np.array([a*.4,.24,-.03]))]*(K.LOD==0)+[tuple(o[:3]+np.array([a*.7,.46+.05*R(i),-.05]))],.045,fin(7,4),.035),PLASTER,pick(['#d39148','#c98240','#dfa35a'],i),var=.06)
+            for i in range(7): a=(i-3)*.075; o=m @ np.array([a,.05,-.12+.10*(i%2),1]); k.add(tube([tuple(o[:3])]+[tuple(o[:3]+np.array([a*.4,.24,-.03]))]*(K.LOD==0)+[tuple(o[:3]+np.array([a*.7,.46+.05*R(i),-.05]))],.045,fin(7,4),.035),PLASTER,pick(['#d39148','#c98240','#dfa35a'],i),var=.06)
     for i,(x,z,r) in enumerate(((1.15,1.12,.24),(1.62,1.18,.19),(-1.35,1.14,.22))): # baskets and a sack before it
         q=Kit(); q.add(lathe([(.72,0),(.90,.40),(1.0,.92),(1.06,.98),(.96,1.04),(.86,.95),(0,.86)],fin(12,8),(3,)),WOOD,'#c99a5c',M(s=(r,r*1.35,r)),var=0); [q.add(tube([(math.sin(a)*r*(R_+.02),y*r*1.35,math.cos(a)*r*(R_+.02)) for a in np.linspace(0,TAU,fin(13,8))],.014,4),WOOD,'#a87a44',var=0) for y,R_ in ((.25,.83),(.5,.92),(.75,.97))] if K.LOD==0 else 0
         for j in range(fin(8,5)): a=j*2.4; e=.0 if j==0 else fin(.58,.50); apple(q,(math.cos(a)*r*e,r*1.35*fin(.93,1.02)+(.05 if j==0 else .0)+.02*R(j),math.sin(a)*r*e),r*.36,pick(C[(i*2+goods)%5],j),j) if goods==0 else loaf(q,(math.cos(a)*r*e*fin(1,.7),r*1.35*fin(.93,1.03)+.03*R(j),math.sin(a)*r*e*fin(1,.7)),j,fin(.85,.75))

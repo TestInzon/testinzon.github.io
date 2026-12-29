@@ -36,6 +36,8 @@ def save_(path,ls,made,names=NAMES):
     j=json.dumps(head,separators=(',',':')).encode(); raw=b'PNT1'+struct.pack('<I',len(j))+j+body; z=gzip.compress(raw,9,mtime=0); open(path,'wb').write(z); print(path,len(raw),len(z))
 if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and what stands along the ways: close by and some way off (farther away world-beyond.js draws its own few faces)
     import trees as T, road as W; T.NAMES=T.NAMES+W.NAMES; made={(n,l):one(n,l,(W if n in W.NAMES else T).made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
+elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
+    import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
 elif __name__=='__main__' and sys.argv[2:]==['village']: # what stands on the village's square and round it (village.py), one process for each model: OUT/village-things.gz and village-things-s.gz
     import village as V; from concurrent.futures import ProcessPoolExecutor as E_
     def job(a): n,l=a; return one(n,l,V.made(n,l))
