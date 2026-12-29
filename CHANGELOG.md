@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🪵 [2.794.0] — 2026-12-29 AEDT — The fence round the village is whole
+
+- **The fence:** every rail now joins two posts, on every slope and bend, all the way round. Before, the rails leaned the wrong way wherever the land rose or fell, so ends hung in the air.
+- **Gates:** each of the three roads out of the village has a gate as wide as the road, in the middle of it. Before, a gate stood wherever a piece of fence happened to meet the road.
+- **At the river:** the fence ends at a post on both banks.
+- **For the code:** village-rim.js draws from `rim` in square.w3d (rimline() in square.py: each post on the ground as it is drawn, one more where the land bends). New: `node tests/village-whole.mjs` reads the village's files and fails when a post floats, a rail is too long, sunk or high over the ground, or the fence has a gap.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried. The trees and houses outside the square come next.
 ## 🚶 [2.793.0] — 2026-12-29 AEDT — No more walls in the village that nobody can see
 
 - **The owner's words:** "Some individual walls like I can't keep walking in front of me"

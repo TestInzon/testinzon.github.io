@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.793.0';
-import { planet } from './planet3d.js?v=2.793.0';
-import { openLand } from './planet-land.js?v=2.793.0';
-import { rim } from './village-rim.js?v=2.793.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.794.0';
+import { planet } from './planet3d.js?v=2.794.0';
+import { openLand } from './planet-land.js?v=2.794.0';
+import { rim } from './village-rim.js?v=2.794.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.793.0';
-import { dab, bare } from './world-shadow.js?v=2.793.0';
-import { dust } from './sprint-dust.js?v=2.793.0';
-import { company, topOf } from './together3d.js?v=2.793.0';
+import { dazzle } from './water-sun.js?v=2.794.0';
+import { dab, bare } from './world-shadow.js?v=2.794.0';
+import { dust } from './sprint-dust.js?v=2.794.0';
+import { company, topOf } from './together3d.js?v=2.794.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -33,7 +33,7 @@ export async function village(o) {
   if (o.mine) prefetch(o.mine, !!o.light); /* my own character on its way while the place is made */
   const lite = !!o.light, gl = window.TPGL.renderer('square' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })), cv = gl.domElement; gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.NoToneMapping; gl.setClearColor('#9fd3f3'); cv.className = 'sq-canvas'; cv.setAttribute('aria-hidden', 'true'); o.box.prepend(cv);
   const S = new THREE.Scene(), flat = new THREE.PerspectiveCamera(44, 1, .1, 200), cam = new THREE.PerspectiveCamera(44, 1, .15, 700), P = planet({ R: 400, places: PLACES }); P.here(HERE);
-  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }), fence = rim(P, HERE, sq.map, { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); fence.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group, fence.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ let shade = sq.shade;
+  const sq = await makeSquare({ planet: P, place: HERE, light: lite, gl: lite ? null : gl, calm: () => !!o.calm, clock: () => typeof RRG !== 'undefined' && RRG.serverNow ? RRG.serverNow() : Date.now() }), map = sq.map, land = openLand(P, HERE, { light: lite }), fence = rim(P, HERE, sq.file.rim || [], { light: lite }); if (o.gone && o.gone()) { sq.dispose(); land.end(); fence.end(); window.TPGL.free(gl); return null; } S.add(sq.group, land.group, fence.group); sq.haze(110, 760, .5); S.matrixWorldAutoUpdate = false; /* picture() brings the places of all things up to date once, for the shadows and the picture together */ let shade = sq.shade;
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, poor = false, tall = roofs(sq), turnOf = 0; const anew = () => { const n = ++turnOf; return roofsSoon(sq).then(f => { if (n === turnOf) tall = f; }); };
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));

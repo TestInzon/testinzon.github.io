@@ -1,19 +1,23 @@
 /* village-rim.js · where the village ends for now: a low wooden fence all the way round, open where the river runs, and a closed gate on every road that will
    go on one day. Nobody is stopped by nothing (the owner, 28 Dec 2026: "best to not limit where we can go as much possible to not ruin immersion").
-     const F = rim(P, 'village', map, { light, far })      F.group      F.see()  what of it is in the picture      F.end()
-   map: walkmap() in square3d.js; it lets people go as far as R - 1 */
+     const F = rim(P, 'village', posts, { light })      F.group      F.see()  what of it is in the picture      F.end()
+   posts: [[x, z, y, next], …] all the way round, from the place's own file (rimline() in tools/blender/places/square.py): each stands on the ground as it is
+   drawn; next: 1 rails to the post that follows, 2 a gate, 0 nothing. A rail is never a piece of its own length laid somewhere: it is drawn from one post to
+   the next one, whatever the land does between them (29 Dec 2026, the owner: "This fence is broken"; the rails leaned the wrong way on every slope).
+   tests/village-whole.mjs looks after it. */
 import { THREE } from './impostor-3d/stage.js';
-const TAU = Math.PI * 2;
-export function rim(P, id, map, o = {}) {
-  const R = (o.far || 104) + 1, LONG = 3.2, g = new THREE.Group(), made = [], wood = P.round(new THREE.MeshLambertMaterial({ color: '#8a6a4a' }), id); g.name = 'rim'; made.push(wood);
-  const box = (w, h, d, x, y, z, turn = 0) => { const b = new THREE.BoxGeometry(w, h, d); if (turn) b.rotateZ(turn); return b.translate(x, y, z); };
-  const one = L => { const pos = [], nor = [], ix = []; let k = 0; for (const b of L) { pos.push(...b.attributes.position.array); nor.push(...b.attributes.normal.array); for (const i of b.index.array) ix.push(i + k); k += b.attributes.position.count; b.dispose(); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); q.setIndex(ix); made.push(q); return q; };
-  const post = box(.17, 1.25, .17, -LONG / 2, .42, 0), fence = one([post, box(LONG, .13, .07, 0, .86, 0), ...(o.light ? [] : [box(LONG, .13, .07, 0, .46, 0)])]);
-  const gate = one([box(.26, 1.9, .26, -LONG / 2, .75, 0), box(.26, 1.9, .26, LONG / 2, .75, 0), box(LONG, .14, .08, 0, 1.18, 0), box(LONG, .14, .08, 0, .30, 0), box(LONG * .5, .12, .06, -LONG / 4, .74, .01, .5), box(LONG * .5, .12, .06, LONG / 4, .74, .01, -.5)]);
-  /* the ground just inside of it: a post stands as deep as the land does there */
-  const N = Math.round(TAU * R / LONG), arcs = 8, S = [...Array(arcs)].map(() => [[], []]), parts = [], m = new THREE.Matrix4(), e = new THREE.Euler();
-  for (let i = 0; i < N; i++) { const a = i / N * TAU, x = Math.cos(a) * R, z = Math.sin(a) * R, in_ = k => [x * (1 - k / R), z * (1 - k / R)]; const near = [1.5, 2.5, 4, 6, 9].map(in_).find(p => map.free(...p)) || in_(2); if (map.kind(...near) === 'water' || map.kind(...in_(3)) === 'water') continue; const y = map.height(...near), road = [2, 3].some(k => map.kind(...in_(k)) === 'road'), next = (i + 1) / N * TAU, n2 = [1.5, 2.5, 4].map(k => [Math.cos(next) * (R - k), Math.sin(next) * (R - k)]).find(p => map.free(...p)), lean = n2 ? Math.max(-.25, Math.min(.25, Math.atan2(map.height(...n2) - y, LONG))) : 0;
-    e.set(0, -a - Math.PI / 2, 0); m.makeRotationFromEuler(e).multiply(new THREE.Matrix4().makeRotationZ(-lean)); m.setPosition(x, y, z); S[Math.floor(i / N * arcs)][road ? 1 : 0].push(m.clone()); }
-  for (const pair of S) pair.forEach((L, k) => { if (!L.length) return; const q = new THREE.InstancedMesh(k ? gate : fence, wood, L.length), b = new THREE.Box3(), v = new THREE.Vector3(); L.forEach((t, i) => { q.setMatrixAt(i, t); b.expandByPoint(v.setFromMatrixPosition(t)); }); q.frustumCulled = false; q.name = 'rim'; g.add(q); parts.push([q, b.expandByScalar(2)]); });
-  return { group: g, see() { for (const [q, b] of parts) q.visible = P.seen(id, b); }, end() { g.removeFromParent(); for (const [q] of parts) q.dispose(); for (const x of made) x.dispose(); } };
+export function rim(P, id, posts, o = {}) {
+  const g = new THREE.Group(), made = [], wood = P.round(new THREE.MeshLambertMaterial({ color: '#8a6a4a' }), id), old = P.round(new THREE.MeshLambertMaterial({ color: '#9a7a56' }), id); g.name = 'rim'; made.push(wood, old);
+  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), one = L => { const pos = [], nor = [], ix = []; let k = 0; for (const b of L) { pos.push(...b.attributes.position.array); nor.push(...b.attributes.normal.array); for (const i of b.index.array) ix.push(i + k); k += b.attributes.position.count; b.dispose(); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); q.setIndex(ix); made.push(q); return q; };
+  const cap = (r, y, h) => { const c = new THREE.ConeGeometry(r * 1.42, h, 4).rotateY(Math.PI / 4).translate(0, y + h / 2, 0); return c; };
+  const HIGH = .98, stake = one([box(.17, HIGH + .4, .17, 0, (HIGH - .4) / 2, 0), cap(.085, HIGH, .09)]), tall = one([box(.27, 1.95, .27, 0, .575, 0), cap(.135, 1.55, .14)]);
+  /* from 0 to 1 along x; the ends sit in the middle of their posts */
+  const rails = one((o.light ? [.80] : [.80, .42]).map(y => box(1, .13, .07, .5, y, 0))), leaf = one([box(1, .12, .07, .5, 1.12, 0), box(1, .12, .07, .5, .28, 0), box(.045, .96, .08, .965, .70, 0), ...(o.light ? [] : [box(1, .10, .06, .5, .70, 0)]), new THREE.BoxGeometry(1, .10, .06).applyMatrix4(new THREE.Matrix4().set(1, 0, 0, .5, .80, 1, 0, .70, 0, 0, 1, 0, 0, 0, 0, 1))]);
+  const N = posts.length, SETS = 10, S = Array.from({ length: SETS }, () => [[], [], [], []]), parts = [], X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), M = new THREE.Matrix4(), runs = [];
+  const put = (i, k, m) => S[Math.floor(i / N * SETS)][k].push(m.clone()), along = (a, b) => { X.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); Z.set(-X.z, 0, X.x).normalize(); return M.makeBasis(X, Y, Z).setPosition(...a); };
+  posts.forEach(([x, z, y, next], i) => { const q = posts[(i + 1) % N], p = posts[(i + N - 1) % N], big = next === 2 || p[3] === 2, a = [x, y, z], b = [q[0], q[2], q[1]]; Z.set(x, 0, z).normalize(); X.set(-Z.z, 0, Z.x); put(i, big ? 1 : 0, M.makeBasis(X, Y, Z.negate()).setPosition(...a));
+    if (next === 1) { put(i, 2, along(a, b)); runs.push([a, b]); }
+    if (next === 2) { const mid = [(x + q[0]) / 2, (y + q[2]) / 2, (z + q[1]) / 2], e = .02, l = [mid[0] + (x - mid[0]) * e, mid[1], mid[2] + (z - mid[2]) * e], r = [mid[0] + (b[0] - mid[0]) * e, mid[1], mid[2] + (b[2] - mid[2]) * e]; put(i, 3, along(a, l)); put(i, 3, along(b, r)); runs.push([a, l], [b, r]); } });
+  for (const set of S) set.forEach((L, k) => { if (!L.length) return; const q = new THREE.InstancedMesh([stake, tall, rails, leaf][k], k < 2 ? wood : old, L.length), b = new THREE.Box3(), v = new THREE.Vector3(); L.forEach((t, i) => { q.setMatrixAt(i, t); b.expandByPoint(v.setFromMatrixPosition(t)); b.expandByPoint(v.set(1, 0, 0).applyMatrix4(t)); }); q.frustumCulled = false; q.name = 'rim'; g.add(q); parts.push([q, b.expandByScalar(2)]); });
+  return { group: g, runs, see() { for (const [q, b] of parts) q.visible = P.seen(id, b); }, end() { g.removeFromParent(); for (const [q] of parts) q.dispose(); for (const x of made) x.dispose(); } };
 }

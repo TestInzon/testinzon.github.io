@@ -449,7 +449,7 @@ def layout():
         if not wood and R(i+11)>(.4 if r<60 else .10): continue
         if nt>620: break
         k=.95+R(i+5)*.7; pn=noise(x/30,z/30)>.05 or r>165; p=pine(i,k*1.2,2) if pn else tree(i,k*1.25,2,i); W[far(x,z)].put(p,M((x,gy(x,z)-.1,z),(0,i,0)),**(dict(opt=1) if r>58 and (nt%2 or r>105 and nt%4) else {})); nt+=1
-    print('trees',nt); meta['walk']=walkmap(meta); return meta
+    print('trees',nt); meta['walk']=walkmap(meta); meta['rim']=rimline(); return meta
 OUT=104. # so far one can walk: there the fence stands (village-rim.js)
 def base(x,z): # the ground, or the paving on it
     h=np.array(ground(x,z),float)
@@ -512,6 +512,39 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     for a,b in zip(cut[:-1],cut[1:]):
         while b>a: m_=min(255,b-a); run+=[int(f[a]),int(m_)]; a+=m_
     return dict(x=X0,z=Z0,c=C,nx=nx,nz=nz,lo=round(lo,4),hi=round(hi,4),d=base64.b64encode(q2.tobytes()).decode(),k=base64.b64encode(bytes(run)).decode())
+def rimline(): # the fence round the village: where each post stands, on the ground as it is drawn, and what follows it: 1 rails to the next one, 2 a gate, 0 nothing (the river). village-rim.js builds it
+    RR=OUT+1; WATER_=WATER+.40; lines=[W.parts[n] for n in W.parts if n.startswith('bare')]; X=[]
+    def tops(P): # the highest face over each point
+        P=np.array(P); h=np.full(len(P),-99.)
+        for pc in lines:
+            for v,f,c,o in pc:
+                v=np.asarray(v)
+                t=v[f]; rr=np.hypot(t[:,:,0],t[:,:,2]); t=t[(rr.max(1)>RR-9)&(rr.min(1)<RR+9)]
+                for a,b,c_ in t:
+                    D=(b[0]-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(b[2]-a[2])
+                    if abs(D)<1e-9: continue
+                    u=((P[:,0]-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(P[:,1]-a[2]))/D; w=((b[0]-a[0])*(P[:,1]-a[2])-(P[:,0]-a[0])*(b[2]-a[2]))/D; m=(u>-1e-4)&(w>-1e-4)&(u+w<1.0001); h[m]=np.maximum(h[m],(a[1]+(b[1]-a[1])*u+(c_[1]-a[1])*w)[m])
+        return h
+    at=lambda a:(RR*math.cos(a),RR*math.sin(a)); fine=np.arange(4096)/4096*TAU; H=tops([at(a) for a in fine]); hy=lambda a:float(np.interp(a%TAU,np.append(fine,TAU),np.append(H,H[0]))); gates=[]
+    for P in RC:
+        r=np.hypot(P[:,0],P[:,1]); k=np.nonzero((r[:-1]<RR)&(r[1:]>=RR))[0]
+        if len(k): i=k[0]; t=(RR-r[i])/(r[i+1]-r[i]); q=P[i]+(P[i+1]-P[i])*t; gates.append(math.atan2(q[1],q[0])%TAU)
+    gates.sort(); half=2.15/RR; ends=[]
+    for i,g in enumerate(gates): ends.append((g-half,g+half,2)); n=gates[(i+1)%len(gates)]+(TAU if i==len(gates)-1 else 0); ends.append((g+half,n-half,1))
+    out=[]
+    for a,b,k in ends:
+        if k==2: out.append((a,2)); continue
+        L=[a+(b-a)*i/n for n in (max(1,round((b-a)*RR/3.2)),) for i in range(n+1)]; i=0
+        while i<len(L)-1: # where the land bends between two posts one more stands
+            p,q=L[i],L[i+1]; off=max(abs(hy(p+(q-p)*t)-(hy(p)+(hy(q)-hy(p))*t)) for t in (.25,.5,.75))
+            if off>.13 and (q-p)*RR>1.1: L.insert(i+1,(p+q)/2)
+            else: i+=1
+        for p,q in zip(L[:-1],L[1:]): wet=min(hy(p+(q-p)*t) for t in (0,.25,.5,.75,1))<WATER_; out.append((p,0 if wet else 1))
+    o=[]
+    for i,(a,k) in enumerate(out): # a post alone in the water is none
+        if k==0 and out[i-1][1]==0: continue
+        x,z=at(a); o.append([round(x,2),round(z,2),round(hy(a),2),k])
+    print('fence:',len(o),'posts,',sum(q[3]==2 for q in o),'gates'); return o
 FILES=[('square',('ground','near','fountain','bare','water')),('square-park',('park',)),('square-far',('far',))]
 if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the place anew (walk, doors, lamps ...) in a file that is baked already
     import struct,gzip; meta=layout(); p=sys.argv[2]+'/square.w3d'; b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h.update(meta); q=json.dumps(h,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b[:4]+struct.pack('<I',len(q))+q+b[8+n:]; open(p,'wb').write(b); open(p+'.gz','wb').write(gzip.compress(b,9,mtime=0)); print('head',n,'to',len(q))
