@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.802.0] — 2026-12-29 AEDT — Come down on anything: roofs, trees, walls, bridges and water
+
+- **The owner's words:** "Should be allowed to glide down to anything while hand gliding or flying down. Need to make these kinds of interactions smooth"; "Navigation must feel as freeing and even less restrictive than super mario 64 and sky"
+- **Whatever is below is a place to land:** on a roof, a wall, a stall or in a crown one runs on with the speed one came in with, jumps, runs off over the edge, or flies on from up there. What is too steep or too narrow lets one slide down softly
+- **Water:** one splashes into the lake, the wing folds, and one swims, up the bank or wherever one likes. The small river is waded through
+- **Nothing to press:** landing, getting off and going on is one movement. The camera has springs now and looks over an edge instead of jumping closer
+- **The air has its own feel:** nose down gathers speed, pulled up it turns into height again, let go and it glides on by itself, slows down over the ground and sets one down running
+- **Birds** have breath for nine seconds (it was five) and get it back while they glide. From every roof there is a way up again, for the glider too
+- **For the code:** tops.js (how high everything is, a quarter of a metre exact, in place of treetops()), the ride "feet" and the new fly() in ride-core.js. tests/stuck.mjs: every spot below is a landing, none is a trap, on the page too (part land)
+- **Status:** On Test, not on Live. No change in Firebase. Some 5,000 landings all over the village and 110 whole flights on the page, alone, as a bird and two on one glider; two devices on our own copy. Real phones not tried
+
 ## 🐛 [2.801.0] — 2026-12-29 AEDT — The round menu button keeps its size while a page opens, and six checks are steadier
 
 - **shell-pills.css:** on Home, Origin and the sign-in page the round menu button at the top left grew by 2 px for a moment while the site's letters arrived; its hidden name now has its final width from the first picture on.

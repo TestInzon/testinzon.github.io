@@ -3,6 +3,7 @@
      const R = TPSprint({ changed(on) })      R.on       is somebody sprinting
      R.key(e, down)     every key that goes down or up; what isn't Shift only says that Shift was held for something else, such as Shift and Tab
      R.stick(d)         how far the thumb is from the middle, 1 at the ring's edge; answers whether that sprints
+     R.run()          they came down running: it goes on until they stand still
      R.moving(yes)      asked again and again: is there any step at all      R.stop()   at once: sat down, went to talk, left the window */
 (function(root){
   "use strict";
@@ -20,6 +21,7 @@
       },
       stick: function(d){ edge = d >= (edge ? .86 : 1); told(); return edge; },
       moving: function(yes){ var t = clock(); if (yes){ since = t; went = true; } else if (kept && t - since > (went ? REST : READY)){ kept = false; told(); } },
+      run: function(){ if (held || edge) return; kept = true; since = clock(); went = true; told(); },
       stop: function(){ held = kept = edge = false; told(); }
     };
   };
