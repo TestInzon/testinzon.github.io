@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏠 [2.831.0] — 2026-12-29 AEDT — Every house in the village is whole, from every side
+
+- **Roofs:** they lie on their walls and beams, have boards underneath, closed ends and closed gables. Before, one could look through many of them from below or from the side, and the workshop's roof hung a hand's breadth over its beams.
+- **Everything else too:** windows, doors, lamps, awnings, the well, the carts, the chapel, the mill, the bridge with its arches seen from a boat: 103 of 137 models had an open spot, now none has.
+- **Fields:** the rows carry leaves and ears, seen from close by.
+- **Lighter:** the square asks a tenth less of strong devices, houses get plainer where nobody can see it.
+- **For the code:** `sh tools/blender/places/check.sh` looks at every model by itself, before it is baked. `node tests/things.mjs` does it for vehicles, cars, boats, fish, the reef, clothes, merchants, furniture and gardens. `node tests/village-whole.mjs` also looks at the back of things, from the ground, from roofs and from the air. `node tests/scenes.mjs` does it for Impostor's places and the race maps. `node tools/model-sheet.mjs` draws a sheet with sixteen sides, open spots in bright pink. What is known stands in tests/models-allow.json with its reason; anything new stops a release.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🐛 [2.830.0] — 2026-12-29 AEDT — A tap leads out of the river too, no car stuck at a tree
 
 - **A tap** from the water, from a roof or to a spot no path leads to now brings one straight there, swimming and climbing. Before, a tap from the water did nothing

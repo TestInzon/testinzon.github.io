@@ -27,9 +27,8 @@ def roofrows(pc,w,d,rh,n,m,over=.42,flare=.16,sag=.10,role='roof',tiles=True,bac
     if tiles: q=Piece(); _roof(q,w,d,rh,n,m,over,flare,sag,role,True,back); [pc.append((a,b,c,{**o,'opt':1})) for a,b,c,o in q]; q=Piece(); _roof(q,w,d,rh,4,3,over,flare,sag,role,False,back); [pc.append((a,b,c,{**o,'lo':1})) for a,b,c,o in q]
     else: _roof(pc,w,d,rh,n,m,over,flare,sag,role,False,back)
 def _roof(pc,w,d,rh,n,m,over,flare,sag,role,tiles,back):
-    rows_=(n,m,tiles)
-    """a pitched roof, ridge along x, standing on y=0; rows of tiles, each with its own lip"""
-    L=w+over*2; D=d/2+over
+    """a pitched roof, ridge along x, standing on y=0; rows of tiles, each with its own lip. Closed from every side: ends of the rows, boards under the open ends, an underside"""
+    rows_=(n,m,tiles); L=w+over*2; D=d/2+over
     def top(u,v): return ((u-.5)*L, rh*(1-v)+flare*(v**3)*.9-sag*(1-(2*u-1)**2)*(1-v)+.02, D*v)
     for s in (1,-1) if back else (1,):
         n,m,tiles=rows_ if s>0 or back==2 else (4,m,False) if rows_[2] else rows_ # the side that looks away: plain rows
@@ -40,27 +39,29 @@ def _roof(pc,w,d,rh,n,m,over,flare,sag,role,tiles,back):
                 off=(j%2)*.5 if tiles else 0; u0=(i-off)/k; u1=(i+1-off)/k
                 if i==k-1 and off: u1=1.
                 u0,u1=max(0,u0),min(1,u1)
-                g=.006 if tiles else 0; A=np.array(top(u0+g,v0)); B_=np.array(top(u1-g,v0)); jit=(R(i*7+j*13+n)-.5)*.03 if tiles else 0
-                C_=np.array(top(u1-g,v1))+nn*th; D_=np.array(top(u0+g,v1))+nn*th; C_[2]+=jit; D_[2]+=jit
-                if tiles: e=np.array(top((u0+u1)/2,v1+.03/n*2))+nn*th*1.15; e[2]+=jit; V=[A,B_,C_,e,D_, C_,e,D_, C_-nn*th*1.3,e-nn*th*1.3,D_-nn*th*1.3]; F=[(0,4,3),(0,3,1),(1,3,2),(5,6,8),(8,6,9),(6,7,9),(9,7,10)]
-                else: V=[A,B_,C_,D_,C_,D_,C_-nn*th*1.4,D_-nn*th*1.4]; F=[(0,3,2),(0,2,1),(4,5,6),(6,5,7)]
+                g=.006 if tiles else 0; A=np.array(top(u0+g*(u0>0),v0)); B_=np.array(top(u1-g*(u1<1),v0)); jit=(R(i*7+j*13+n)-.5)*.03 if tiles else 0
+                C_=np.array(top(u1-g*(u1<1),v1))+nn*th; D_=np.array(top(u0+g*(u0>0),v1))+nn*th; C_[2]+=jit; D_[2]+=jit
+                if tiles: e=np.array(top((u0+u1)/2,v1+.03/n*2))+nn*th*1.15; e[2]+=jit; V=[A,B_,C_,e,D_, C_,e,D_, C_-nn*th*1.3,e-nn*th*1.3,D_-nn*th*1.3]; F=[(0,4,3),(0,3,1),(1,3,2),(5,6,8),(8,6,9),(6,7,9),(9,7,10)]; lo,hi=(10,4),(8,2)
+                else: V=[A,B_,C_,D_,C_,D_,C_-nn*th*1.4,D_-nn*th*1.4]; F=[(0,3,2),(0,2,1),(4,5,6),(6,5,7)]; lo,hi=(7,3),(6,2)
+                for on,(x,y),z,turn in ((u0==0 or tiles and j==n-1,lo,A,0),(u1==1 or tiles and j==n-1,hi,B_,1)): # its ends, where nothing stands beside it
+                    if on: t=len(V); V+=[z,V[x],V[y]]; F.append((t,t+1,t+2) if not turn else (t,t+2,t+1))
+                if j==n-1: F+=[(0,9,10),(0,1,9),(1,8,9)] if tiles else [(0,6,7),(0,1,6)] # the last row from below
                 pc.add((V,F),role,M(scl=(1,1,s)) if s<0 else None,var=.13 if tiles else .07)
     n,m,tiles=rows_
-    for s in (1,-1) if back else (1,): # seen from below
-        if not tiles: break
-        g=grid(1,2,lambda u,v:(lambda p:(p[0],p[1]-.05,p[2]*s))(top(u,v))); pc.add((g[0],g[1] if s>0 else g[1][:,::-1]),'trim',var=0)
+    for s in (1,-1) if back else (1,): # seen from below: a sheet that turns up behind the last row
+        g=grid(2,3,lambda u,v:(lambda p:(p[0],p[1]-(.08 if v<.9 else -.01),p[2]*s))(top(u,min(1,v*1.5)))); pc.add((g[0],g[1] if s>0 else g[1][:,::-1]),'trim',var=0)
     if tiles:
         for s in (1,-1): # boards under the tiles, so that no sky shows between them
-            g=grid(1,3,lambda u,v:(lambda p:(p[0],p[1]-.005,p[2]*s))(top(u,v*.97))); pc.add((g[0],g[1] if s<0 else g[1][:,::-1]),role,var=0,low=(-99,-98,1))
+            g=grid(2,3,lambda u,v:(lambda p:(p[0],p[1]-.005,p[2]*s))(top(u,v))); pc.add((g[0],g[1] if s<0 else g[1][:,::-1]),role,var=0,low=(-99,-98,1))
     # the ridge, and the boards under the open ends
-    rp=[top(u,0) for u in np.linspace(0,1,6 if tiles else 3)]; pc.add(tube([(p[0],p[1]+.02,0) for p in rp],.13 if w>3 else .075,7 if tiles else 4),role,var=.05,low=(rh-.4,rh,.8))
-    for e in (0,1):
-        x=(e-.5)*(L-.06)
-        for s in (1,-1):
-            pts=[top(e,v) for v in np.linspace(0,1,4)]; V=[];F=[]
-            for i,p in enumerate(pts): V+=[(x,p[1]+.03,p[2]*s),(x,p[1]-.17,p[2]*s)]
-            for i in range(3): a=i*2; F+=[(a,a+1,a+3),(a,a+3,a+2)] if (s>0)==(e==0) else [(a,a+3,a+1),(a,a+2,a+3)]
-            pc.add((V,F),'trim'); V2=np.array(V)+[-.0 if e else 0,0,0]; pc.add((V2+[(-1 if e else 1)*.07,0,0],[f[::-1] for f in F]),'trim',opt=1)
+    rp=[top(u,0) for u in np.linspace(0,1,6 if tiles else 3)]; pc.add(tube([(p[0]*1.012,p[1]+.02,0) for p in rp],.13 if w>3 else .075,7 if tiles else 4),role,var=.05,low=(rh-.4,rh,.8))
+    for e in (-1,1):
+        for s in (1,-1) if back else (1,):
+            V=[];F=[]; x=e*(L/2+.004)
+            for v in np.linspace(0,1,4): p=top((e+1)/2,v); V+=[(x,p[1]+.012,p[2]*s),(x,p[1]-.17,p[2]*s),(x-e*.07,p[1]-.17,p[2]*s),(x-e*.07,p[1]-.07,p[2]*s)]
+            for i in range(3):
+                for k in range(3): a=i*4+k; F+=[(a,a+1,a+5),(a,a+5,a+4)]
+            F+=[(12,13,14),(12,14,15)]; pc.add((V,[f if s*e<0 else f[::-1] for f in F]),'trim')
 def window(pc,x,y,z,w=.82,h=.98,i=0,box_=True,shut=True,m=None):
     g=Piece(); l=Piece(); l.add(quad(w,h,.075),'#26384e',**GLASS(i)); l.add(lath(w+.24,h+.26,.07),'trim',M((0,0,.03))); l.add(quad(.06,h,.085),'trim'); l.add(quad(w,.06,.085),'trim',M((0,h*.14,0)))
     if box_: l.add(lath(w+.3,.20,.26),'#6b4329',M((0,-h/2-.20,.20))); l.add(lath(w+.24,.14,.22),'#5b8c48',M((0,-h/2-.05,.20))); [l.add(quad(.15,.13,.33),['#ff6f91','#ffd35c','#ffffff','#ff8f4a'][(q+i)%4],M(((q-1.5)*w*.28,-h/2-.02,0))) for q in range(4)]
@@ -74,18 +75,18 @@ def window(pc,x,y,z,w=.82,h=.98,i=0,box_=True,shut=True,m=None):
             g.add(bar(.40,h+.06,.06,.018),'door',M((k*(w/2+.30),0,.045),(0,-k*.16,0))); 
             for q in (.28,-.28): g.add(lath(.30,.05,.03),'trim',M((k*(w/2+.30),q*h,.085),(0,-k*.16,0)),opt=1)
     if box_:
-        g.add(bar(w+.30,.20,.26,.035),'#6b4329',M((0,-h/2-.20,.20)))
-        g.add(grid(6,2,lambda u,v:((u-.5)*(w+.26),-h/2-.12+(.13+.04*math.sin(u*19+i))*math.sin(v*PI),.09+v*.26)),'#4a7a40',var=.1)
+        g.add(bar(w+.30,.20,.37,.035),'#6b4329',M((0,-h/2-.20,.145)))
+        g.add(grid(6,2,lambda u,v:((u-.5)*(w+.26),-h/2-.12+(.13+.04*math.sin(u*19+i))*math.sin(v*PI)*min(1,8*u+.05,8.05-8*u),.35-v*.26)),'#4a7a40',var=.1)
         for q in range(6): g.add(ball(.082,5,3),['#ff6f91','#ffd35c','#ffffff','#ff8f4a','#c98af0'][(q+i)%5],M(((q-2.5)*w*.2,-h/2+.05+.05*(q%2),.23+.03*(q%2)),(q,q,0)),opt=q%2)
     q=(M((x,y,z)) if m is None else m @ M((x,y,z))); pc.put(g,q,opt=1); pc.put(l,q,lo=1); return pc
 def door(pc,x,z,i=0,m=None,wd=1.02,h=1.95):
-    g=Piece(); l=Piece(); l.add(lath(wd+.26,h+.12,.12),'stone',M((0,h/2,.0))); l.add(quad(wd,h,.10),'door',M((0,h/2,0))); l.add(quad(.34,.34,.12),'#26384e',M((0,h*.72,0)),**GLASS(i)); l.add(lath(wd+.7,.16,.62),'stone',M((0,.06,.36))); l.add(cyl(.10,.12,.24,5),'#ffd98a',M((wd*.78,1.78,.28)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); n=9; arch=[(-wd/2,0),(wd/2,0)]+[(math.cos(a)*wd/2,h-wd/2+math.sin(a)*wd/2) for a in np.linspace(0,PI,n)]
+    g=Piece(); l=Piece(); l.add(lath(wd+.26,h+.12,.12),'stone',M((0,h/2,.0))); l.add(quad(wd,h,.10),'door',M((0,h/2,0))); l.add(quad(.34,.34,.12),'#26384e',M((0,h*.72,0)),**GLASS(i)); l.add(lath(wd+.7,.16,.62),'stone',M((0,.06,.36))); l.add(lath(.05,.05,.42),'#26242e',M((wd*.78,2.02,.13))); l.add(cyl(.10,.12,.24,5),'#ffd98a',M((wd*.78,1.78,.28)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); n=9; arch=[(-wd/2,0),(wd/2,0)]+[(math.cos(a)*wd/2,h-wd/2+math.sin(a)*wd/2) for a in np.linspace(0,PI,n)]
     g.add(slab([(p[0]*1.26,p[1]*1.07) for p in arch],.18,.04),'stone',M((0,0,0))); g.add(slab(arch,.14,.03),'door',M((0,.02,.09)))
     for k in (-.25,0,.25): g.add(lath(.03,h*.8,.02),'#2a1a12',M((k*wd,h*.44,.165)),opt=1)
     for y in (.45,1.35): g.add(lath(wd*.72,.07,.03),'#2b2a30',M((-.08*wd,y,.17)))
     g.add(ball(.055,8,5),'#d9a441',M((wd*.32,h*.45,.20))); g.add(box(wd+.7,.16,.62,.05),'stone',M((0,.06,.36))); g.add(lath(.34,.34,.02),'#26384e',M((0,h*.72,.165)),**GLASS(i))
     # a lamp beside it
-    g.add(tube([(wd*.78,1.95,.05),(wd*.78,2.05,.28)],.025,5),'#26242e'); g.add(lathe([(.05,-.16),(.10,-.12),(.12,.08),(0,.10)],6),'#ffd98a',M((wd*.78,1.92,.28)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); g.add(lathe([(.17,0),(0,.13)],6),'#26242e',M((wd*.78,1.99,.28)))
+    g.add(tube([(wd*.78,1.93,-.05),(wd*.78,2.05,.28)],.025,5),'#26242e'); g.add(lathe([(0,-.16),(.05,-.16),(.10,-.12),(.12,.08),(0,.10)],6),'#ffd98a',M((wd*.78,1.92,.28)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); g.add(lathe([(.17,0),(0,.13)],6),'#26242e',M((wd*.78,1.99,.28)))
     q=M((x,0,z)) if m is None else m @ M((x,0,z)); pc.put(g,q,opt=1); pc.put(l,q,lo=1); return pc
 def wall(pc,w,h,z,y=0,x=0,ry=0,n=5,m_=5,gable=0,role='wall'):
     """one side of a house, cut fine enough to catch the light of lamps. gable: how high its point goes above h"""
@@ -103,7 +104,7 @@ def house(seed,w=4.2,h=3.5,d=3.8,kind='eaves'):
     for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))): wall(pc,ww,h1,zz,0,0,s*HP,6 if s==0 else 3,4 if s==0 else 2)
     # the upper floor
     wu,du=w+j*2,d+j*2; hu=h-h1
-    for s,(ww,zz) in enumerate(((wu,du/2),(du,wu/2),(wu,du/2),(du,wu/2))): wall(pc,ww,hu+(0 if (s%2==0)==gab else eave(rh,du if not gab else wu,.42,.16)),zz,h1,0,s*HP,6 if s==0 else 4,3,gable=rh*.93 if (s%2==0)==gab else 0)
+    for s,(ww,zz) in enumerate(((wu,du/2),(du,wu/2),(wu,du/2),(du,wu/2))): ev=eave(rh,du if not gab else wu,.42,.16); wall(pc,ww,hu+ev,zz,h1,0,s*HP,6 if s==0 else 4,3,gable=rh*.95-ev if (s%2==0)==gab else 0)
     pc.add((np.array([(-wu/2,h1,du/2),(wu/2,h1,du/2),(wu/2,h1,-du/2),(-wu/2,h1,-du/2)]),[(0,2,1),(0,3,2)]),'trim')
     bm=lambda a,b,c,p,ry=0,rz=0,**o: pc.add(lath(a,b,c) if ry else bar(a,b,c,.028),'trim',M((0,0,0),(0,ry,0)) @ M(p,(0,0,rz)),**o)
     for s,(ww,zz) in enumerate(((wu,du/2),(du,wu/2),(wu,du/2),(du,wu/2))):
@@ -128,7 +129,7 @@ def house(seed,w=4.2,h=3.5,d=3.8,kind='eaves'):
         g=Piece(); ww=1.55; g.add(lath(ww,1.05,.03),'#26384e',M((0,1.15,.02)),**GLASS(seed)); 
         for k in (-1,-.33,.33,1): g.add(lath(.08,1.1,.10),'trim',M((k*ww/2,1.15,.05)))
         g.add(bar(ww+.3,.14,.36,.03),'trim',M((0,.55,.14))); g.add(bar(ww+.2,.12,.14,.03),'trim',M((0,1.72,.06)))
-        for k in range(6): c='tint' if k%2 else '#fff3df'; x0=(k/6-.5)*(ww+.34); x1=((k+1)/6-.5)*(ww+.34); xm=(x0+x1)/2; g.add(([(x0,1.92,.08),(x1,1.92,.08),(x1,1.62,.80),(x0,1.62,.80),(x1,1.62,.80),(x0,1.62,.80),(x1-.02,1.47,.81),(xm,1.42,.81),(x0+.02,1.47,.81)],[(0,3,2),(0,2,1),(4,5,7),(4,7,6),(5,8,7)]),c,var=0); g.add(([(x0,1.90,.08),(x1,1.90,.08),(x1,1.60,.79),(x0,1.60,.79)],[(0,2,3),(0,1,2)]),c,var=0)
+        for k in range(6): c='tint' if k%2 else '#fff3df'; x0=(k/6-.5)*(ww+.34); x1=((k+1)/6-.5)*(ww+.34); xm=(x0+x1)/2; g.add(([(x0,1.92,.08),(x1,1.92,.08),(x1,1.62,.80),(x0,1.62,.80),(x1,1.62,.80),(x0,1.62,.80),(x1-.02,1.47,.81),(xm,1.42,.81),(x0+.02,1.47,.81)],[(0,3,2),(0,2,1),(4,5,7),(4,7,6),(5,8,7),(0,2,3),(0,1,2),(4,7,5),(4,6,7),(5,7,8)]),c,var=0)
         for k in range(5): g.add(ball(.13,7,5),['#d9a05a','#c9803c','#e0b070'][k%3],M((-.56+k*.28,.70,.18),(0,k,0),(1.3,.75,.9)))
         pc.put(g,M((s1*w*.20,0,d/2)))
         # a sign on an iron arm: a loaf, a boot, a key
@@ -143,7 +144,7 @@ def house(seed,w=4.2,h=3.5,d=3.8,kind='eaves'):
         if r(5)>.35: # a dormer in the roof
             dm=Piece(); dm.add(box(1.0,.95,1.3,.03),'wall',M((0,.45,-.5))); window(dm,0,.5,.16,.56,.6,seed+5,box_=False,shut=False); q=Piece(); roofrows(q,1.35,.95,.5,2,3,.14,.04,0,back=2); dm.put(q,M((0,.90,-.42),(0,HP,0))); pc.put(dm,M((s1*w*.04,h+rh*.22,du/2-.42)))
     for k in (1,-1): window(pc,0,h1+hu*.5,wu/2+.03,.7,.8,seed+6+k,box_=False,shut=False,m=M((0,0,0),(0,k*HP,0)))
-    for x,y in ((-.24,h1+hu*.5),(.24,h1+hu*.5),(-.24,1.05)): q=M((0,0,0),(0,PI,0)) @ M((x*w,y,(du if y>h1 else d)/2)); pc.add(quad(.70,.80,.075),'#26384e',q,**GLASS(seed+1)); pc.add(lath(.94,1.06,.07),'trim',q @ M((0,0,.03)),opt=1); pc.add(quad(.06,.8,.085),'trim',q,opt=1); pc.add(quad(.94,1.06,.06),'trim',q,lo=1)
+    for x,y in ((-.24,h1+hu*.5),(.24,h1+hu*.5),(-.24,1.05)): q=M((0,0,0),(0,PI,0)) @ M((x*w,y,(du if y>h1 else d)/2)); pc.add(quad(.70,.80,.075),'#26384e',q,**GLASS(seed+1)); pc.add(lath(.94,1.06,.07),'trim',q @ M((0,0,.03))); pc.add(quad(.06,.8,.085),'trim',q,opt=1)
     # something at the foot of the wall
     if r(7)>.4:
         x=s1*w*.47; pc.add(lathe([(.24,0),(.31,.35),(.24,.72),(.20,.72),(0,.66)],9,(2,)),'#7a4d2c',M((x,0,d/2+.42)))
@@ -156,7 +157,7 @@ def paints(i): return dict(wall=WALLS[i%6],roof=ROOFS[(i*5+2)%6],trim=['#4a2f20'
 FOOT=0. # how deep its foot goes: on a slope (square.py)
 def cottage(seed,w=4,h=2.9,d=3.6): # for the streets further out: the same house, simply
     pc=Piece(); r=lambda n:R(seed*9.1+n); rh=1.8+r(1)*.6; gab=r(2)>.5
-    for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))): wall(pc,ww,h+(0 if (s%2==0)==gab else eave(rh,d if not gab else w,.42,.16)),zz,0,0,s*HP,2,2,gable=rh*.94 if (s%2==0)==gab else 0)
+    for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))): ev=eave(rh,d if not gab else w,.42,.16); wall(pc,ww,h+ev,zz,0,0,s*HP,2,2,gable=rh*.95-ev if (s%2==0)==gab else 0)
     pc.add(plain(w+.12,.45+FOOT,d+.12),'stone',M((0,.1-FOOT/2,0)))
     for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))):
         for k in (-1,0,1): pc.add(lath(.15,h,.09),'trim',M((0,0,0),(0,s*HP,0)) @ M((k*(ww/2-.04),h/2,zz)),opt=k==0)
@@ -201,7 +202,7 @@ def pine(seed,k=1.,lod=1):
     return pc
 def lamppost(h=3.0):
     pc=Piece(); ir='#26242e'; pc.add(lathe([(.24,0),(.22,.12),(.10,.22),(.075,.5),(.06,h*.55),(.05,h)],8,(1,)),ir); pc.add(ring(.085,.03,8,4),ir,M((0,h*.55,0))); 
-    pc.add(tube([(0,h-.05,0),(0,h+.16,0)],.05,6),ir); pc.add(lathe([(.10,0),(.17,.04),(.23,.44),(0,.46)],6,(1,2)),'#ffd98a',M((0,h+.16,0)),glow=('#ffb95a',7,'#fff2d0',.4),var=0)
+    pc.add(tube([(0,h-.05,0),(0,h+.16,0)],.05,6),ir); pc.add(lathe([(0,0),(.10,0),(.17,.04),(.23,.44),(0,.46)],6,(2,3)),'#ffd98a',M((0,h+.16,0)),glow=('#ffb95a',7,'#fff2d0',.4),var=0)
     pc.add(lathe([(.33,0),(.20,.15),(.06,.24),(.05,.31),(0,.36)],6,(1,)),ir,M((0,h+.60,0))); pc.add(([(math.cos(TAU*k/6)*.33,0,math.sin(TAU*k/6)*.33) for k in range(6)],[(0,k,k+1) for k in range(1,5)]),ir,M((0,h+.60,0)))
     for k in range(6): a=TAU*k/6; pc.add(tube([(math.cos(a)*.17,h+.2,math.sin(a)*.17),(math.cos(a)*.235,h+.62,math.sin(a)*.235)],.016,4,caps=False),ir,opt=1)
     return pc
@@ -214,9 +215,10 @@ def well():
     for k in range(n): a=k/n*TAU; pc.add(box(.62,.14,.44,.05),'#a9a3b2',M((math.sin(a)*1.0,1.16,math.cos(a)*1.0),(0,a,0)),var=.10)
     pc.add(cyl(1.08,1.08,1.12,11),'#8f8999',lo=1)
     pc.add(([(0,.8,0)]+[(math.cos(-TAU*k/12)*.9,.8,math.sin(-TAU*k/12)*.9) for k in range(12)],[(0,k+1,(k+1)%12+1) for k in range(12)]),'#1b3a56',glow=('#2a4c86',.25,'#7fb4dc',.25))
+    w_=lathe([(.93,.78),(.93,1.18)],11); pc.add((w_[0],w_[1][:,::-1]),'#6d6779',var=.05) # the shaft, from inside
     for k in (1,-1): pc.add(box(.17,2.75,.17,.03),'#5b3d28',M((k*1.02,2.42,0))); pc.add(box(.10,.75,.10,.02),'#5b3d28',M((k*.72,2.72,0),(0,0,k*.75)))
     pc.add(tube([(-1.2,2.35,0),(1.3,2.35,0)],.09,8),'#6f4a30'); pc.add(tube([(-.16,2.35,0),(.16,2.35,0)],.15,8),'#c8ad7c'); pc.add(tube([(1.3,2.35,0),(1.3,2.05,.12),(1.5,2.05,.12)],.03,5),'#26242e')
-    pc.add(tube([(0,2.3,.13),(0,1.62,.13)],.018,4),'#c8ad7c'); pc.add(lathe([(.15,0),(.21,.34),(.18,.34),(0,.28)],9,(1,)),'#7a5232',M((0,1.24,.13))); pc.add(ring(.205,.02,10,4),'#2b2a30',M((0,1.50,.13)))
+    pc.add(tube([(0,2.3,.13),(0,1.50,.13)],.018,4),'#c8ad7c'); pc.add(lathe([(.15,0),(.21,.34),(.18,.34),(0,.28)],9,(1,)),'#7a5232',M((0,1.24,.13))); pc.add(ring(.205,.02,10,4),'#2b2a30',M((0,1.50,.13)))
     rf=Piece(); roofrows(rf,2.3,1.7,1.0,5,6,.22,.10,.06,back=2); pc.put(rf,M((0,2.95,0)),dict(roof='#a5483a',trim='#5b3d28')); return pc
 def stall(c1='#d8503c',goods=0):
     pc=Piece(); w,d=3.2,1.6
@@ -234,7 +236,7 @@ def stall(c1='#d8503c',goods=0):
         x=(b-2)*.62; pc.add(box(.56,.16,.62,.02),'#b98a55',M((x,1.08,.42),(.28,0,0)))
         for k in range(12): u,v=k%3-1,k//3-1.5; pc.add(ball(.09,5,3) if goods==0 else ball(.105,5,3),cols[b],M((x+u*.16,1.20-v*.045+.02*R(k+b),.42+v*.145),(0,k,0),1 if goods==0 else (.8,.7,1.3)),var=.12,opt=k%3==1)
     for b in range(2): pc.add(lathe([(.23,0),(.30,.30),(.25,.30),(0,.22)],10,(1,)),'#b98a55',M((-1.0+b*.75,0,1.25))); [pc.add(ball(.105,5,3),['#8fbf4a','#e8b04a'][b],M((-1.0+b*.75+math.cos(k*1.3)*.13,.32,1.25+math.sin(k*1.3)*.13))) for k in range(5)]
-    pc.add(tube([(0,2.72,.55),(0,2.45,.55)],.012,4),'#26242e'); pc.add(lathe([(.07,-.14),(.11,-.08),(.11,.08),(0,.12)],7),'#ffd98a',M((0,2.36,.55)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); return pc
+    pc.add(tube([(0,2.72,.55),(0,2.45,.55)],.012,4),'#26242e'); pc.add(lathe([(0,-.14),(.07,-.14),(.11,-.08),(.11,.08),(0,.12)],7),'#ffd98a',M((0,2.36,.55)),glow=('#ffb95a',7,'#fff2d0',.35),var=0); return pc
 def cart():
     pc=Piece(); wd='#8a5b38'
     for k in range(5): pc.add(box(2.1,.07,.24,.02),wd,M((0,.72,(k-2)*.25)),var=.10)
@@ -242,7 +244,7 @@ def cart():
         for y in (.92,1.14): pc.add(box(2.1,.17,.06,.02),wd,M((0,y,s*.62)),var=.10)
         for x in (-.9,0,.9): pc.add(box(.08,.60,.07,.02),'#6b472e',M((x,.98,s*.67)))
         pc.add(ring(.52,.05,18,5),'#5b3d28',M((-.1,.54,s*.80),(HP,0,0))); pc.add(cyl(.10,.10,.16,8),'#5b3d28',M((-.1,.54,s*.80-.08),(HP,0,0)))
-        for k in range(8): a=k*TAU/8; pc.add(plain(.50,.045,.045),'#6f4a30',M((-.1,.54,s*.80),(0,0,a)) @ M((.26,0,0)),opt=1)
+        for k in range(8): a=k*TAU/8; pc.add(plain(.50,.045,.045),'#6f4a30',M((-.1,.54,s*.80),(0,0,a)) @ M((.26,0,0)),opt=k%2)
         pc.add(tube([(1.0,.70,s*.40),(2.3,.30,s*.34)],.045,6),'#6b472e')
     if 'hay' not in CROWN: CROWN['hay']=blob([((0,0,0),(.42,.30,.36)),((.2,.05,.1),.28)],.08,60)
     for k in range(7): pc.add(CROWN['hay'],['#d9b45a','#cda348','#e2c069'][k%3],M((-.75+k*.25,1.08+.14*(k%2),(-.2,.22,0)[k%3]),(0,k*2,0)))
@@ -265,7 +267,7 @@ def chapel():
         n=10; r=.90; V=[];F=[]
         for i in range(n+1): a=PI*i/n; V+=[(math.cos(a)*r,8.0+math.sin(a)*r*.80,1.27),(math.cos(a)*.98,8.9,1.27)]
         for i in range(n): a=i*2; F+=[(a,a+1,a+3),(a,a+3,a+2)]
-        pc.add((V,F),st,M((0,0,0),(0,s*HP,0))); pc.add((np.array(V)*[1,1,-1]+[0,0,2.26],[f[::-1] for f in F]),st,M((0,0,0),(0,s*HP,0)))
+        pc.add((V,F),st,M((0,0,0),(0,s*HP,0))); pc.add((np.array(V)*[1,1,-1]+[0,0,2.26],[f[::-1] for f in F]),st,M((0,0,0),(0,s*HP,0))); U=[(p[0],p[1],z) for p in V[::2] for z in (1.27,.99)]; pc.add((U,[t for i in range(n) for t in ((i*2,i*2+2,i*2+3),(i*2,i*2+3,i*2+1))]),st,M((0,0,0),(0,s*HP,0))) # seen from below
     # the spire, a little curved, in rows
     n=9
     for j in range(n):
@@ -274,6 +276,7 @@ def chapel():
         for i in range(8): q=TAU*(i+.5)/8; V+=[(math.cos(q)*(a+.05),y0-.05,math.sin(q)*(a+.05)),(math.cos(q)*b,y1,math.sin(q)*b)]
         for i in range(8): c,d=i*2,((i+1)%8)*2; F+=[(c,c+1,d),(d,c+1,d+1)]
         V+=[(V[i*2][0],V[i*2][1]-.12,V[i*2][2]) for i in range(8)]; F+=[(i*2,((i+1)%8)*2,16+i) for i in range(8)]+[(((i+1)%8)*2,16+(i+1)%8,16+i) for i in range(8)]; pc.add((V,F),['#56658c','#4c5b82'][j%2],var=.06)
+    pc.add(([(0,8.88,0)]+[(math.cos(TAU*(i+.5)/8)*1.80,8.885,math.sin(TAU*(i+.5)/8)*1.80) for i in range(8)],[(0,i+1,(i+1)%8+1) for i in range(8)]),'#4c5b82') # its foot, from below
     pc.add(ball(.13,8,5),'#e0a93a',M((0,13.4,0))); pc.add(box(.09,.85,.09,.02),'#e0a93a',M((0,13.85,0))); pc.add(box(.46,.09,.09,.02),'#e0a93a',M((0,13.95,0)))
     # clock, door, window of the front
     pc.add(cyl(.62,.62,.10,20),'#f4ecd8',M((0,5.6,1.36),(HP,0,0)),glow=('#ffe0a0',.55,'#ffffff',.1),var=0); pc.add(ring(.64,.07,20,6),dk,M((0,5.6,1.42),(HP,0,0)))
@@ -294,8 +297,14 @@ def bridge(): # over the river, three arches; along z, its road at y=0
             z=(i/n-.5)*L; q=(i/n*3)%1 if i<n else 1; under=-3.6+2.9*math.sqrt(max(0,1-((q-.5)/.42)**2)) if abs(q-.5)<.42 else -4.2; V+=[(s*w/2,under,z),(s*w/2,f(z)+.62,z)]
         for i in range(n): a=i*2; F+=[(a,a+1,a+3),(a,a+3,a+2)][::1] if s<0 else [(a,a+3,a+1),(a,a+2,a+3)]
         pc.add((V,F),'#9a93a0',low=(-4,.5,.55)); V2=np.array(V)*[-1,1,1]*[1,1,1]; V2[:,0]=s*(w/2-.32); V2[::2,1]=V2[1::2,1]-.7; pc.add((V2,[f_[::-1] for f_ in F]),'#8d8694')
-        for i in range(15): z=(i/14-.5)*L; pc.add(box(.46,.16,L/14-.05,.04),'#aca5b2',M((s*(w/2-.15),f(z)+.68,z)),var=.10)
+        V2=[(s*(w/2-o),f((i/n-.5)*L)+.62,(i/n-.5)*L) for i in range(n+1) for o in (0,.32)]; pc.add((V2,[t[::-s] for i in range(n) for t in ((i*2,i*2+3,i*2+1),(i*2,i*2+2,i*2+3))]),'#a89a8a') # the top of the wall, under its stones
+        for i in range(15): z=((i+.5)/15-.5)*(L-.5); pc.add(box(.46,.16,(L-.5)/15-.02,.04),'#aca5b2',M((s*(w/2-.15),f(z)+.67,z),(math.atan(1.8*z/(L/2)**2),0,0)),var=.10)
         for z in (-L/2,L/2): pc.add(box(.75,1.9,.75,.08),'#9a93a0',M((s*w/2,.4,z))); pc.add(lathe([(.16,0),(.21,.36),(0,.38)],6,(1,)),'#ffd98a',M((s*w/2,1.36,z)),glow=('#ffb95a',8,'#fff2d0',.4),var=0); pc.add(lathe([(.30,0),(0,.28)],6),'#26242e',M((s*w/2,1.72,z)))
+    n=30; V=[] # the vaults, seen from a boat: from one side to the other, open below only where the water is
+    for i in range(n+1):
+        z=(i/n-.5)*L; q=(i/n*3)%1 if i<n else 1; under=-3.6+2.9*math.sqrt(max(0,1-((q-.5)/.42)**2)) if abs(q-.5)<.42 else -4.2; V+=[(-w/2,under,z),(w/2,under,z)]
+    pc.add((V,[t for i in range(n) for t in ((i*2,i*2+1,i*2+3),(i*2,i*2+3,i*2+2))]),'#8a8290')
+    for e in (-1,1): pc.add(([(-w/2,-4.2,e*L/2),(w/2,-4.2,e*L/2),(w/2,f(L/2),e*L/2),(-w/2,f(L/2),e*L/2)],[(0,1,2),(0,2,3)] if e>0 else [(0,2,1),(0,3,2)]),'#9a93a0') # and its two ends, in the banks
     V=[];F=[]
     for i in range(23): z=(i/22-.5)*L; V+=[(-w/2+.2,f(z),z),(w/2-.2,f(z),z)]
     for i in range(22): a=i*2; F+=[(a,a+2,a+3),(a,a+3,a+1)]
@@ -306,18 +315,18 @@ def bridge(): # over the river, three arches; along z, its road at y=0
 def castle():
     pc=Piece(); st='#b9b2c0'; rf='#5c6c96'
     def tower(x,z,r,h,k,o=0):
-        pc.add(lathe([(r*1.1,-6),(r,0),(r,h),(r*1.22,h+.5),(r*1.22,h+1.5),(0,h+1.5)],12,(1,2,3,4)),st,M((x,0,z))); pc.add(lathe([(r*1.42,0),(r*.7,k*.5),(0,k)],12),rf,M((x,h+1.4,z)))
+        pc.add(lathe([(r*1.1,-6),(r,0),(r,h),(r*1.22,h+.5),(r*1.22,h+1.5),(0,h+1.5)],12,(1,2,3,4)),st,M((x,0,z))); pc.add(lathe([(r*1.1,.02),(r*1.42,0),(r*.7,k*.5),(0,k)],12,(1,)),rf,M((x,h+1.4,z)))
         for q in range(3): a=q*2.1+.9+o; y=h*(.45+.2*q); pc.add(plain(.55,1.1,.2),'#26384e',M((x,0,z)) @ M((0,0,0),(0,a,0)) @ M((0,y,r*1.02)),**GLASS(q))
         pc.add(tube([(x,h+1.3+k,z),(x,h+2.9+k,z)],.07,4),'#2b2a30'); pc.add(([(x,h+2.9+k,z),(x+1.5,h+2.55+k,z),(x,h+2.2+k,z)],[(0,2,1),(0,1,2)]),'#d8503c',sway=(0,1,.6))
     tower(0,0,2.6,13,7); tower(-6.5,3.5,1.9,7.5,5,1); tower(6.5,3.0,1.9,8.5,5,2); tower(-3.6,-4.5,1.6,11,5,.5); tower(3.8,-4,1.6,12,5.5,3)
     for a,b,h in (((-6.5,3.5),(6.5,3),5.2),((-6.5,3.5),(-3.6,-4.5),5.5),((6.5,3),(3.8,-4),5.5)):
         x,z=(a[0]+b[0])/2,(a[1]+b[1])/2; L=math.hypot(a[0]-b[0],a[1]-b[1]); ry=-math.atan2(b[1]-a[1],b[0]-a[0]); pc.add(plain(L,h+6,1.2),st,M((x,h/2-3,z),(0,ry,0)),low=(-6,4,.7))
         for k in range(int(L/1.5)): pc.add(plain(.75,.8,1.3),st,M((x,0,z),(0,ry,0)) @ M(((k+.5)*1.5-L/2,h+.35,0)))
-    pc.add(slab([(-1.2,0),(1.2,0),(1.2,1.9),(.7,2.8),(0,3.1),(-.7,2.8),(-1.2,1.9)],.4,.1),'#3a2a22',M((0,0,4.2)),glow=('#ffb64d',.8,'#000000',0)); pc.add(plain(7,8,6),st,M((0,3,-1))); q=Piece(); roofrows(q,7,6,3.4,4,3,tiles=False); pc.put(q,M((0,7,-1)),dict(roof=rf,trim='#6a5a50')); return pc
+    pc.add(slab([(-1.2,0),(1.2,0),(1.2,1.9),(.7,2.8),(0,3.1),(-.7,2.8),(-1.2,1.9)],.4,.1),'#3a2a22',M((0,0,3.93)),glow=('#ffb64d',.8,'#000000',0)); pc.add(plain(7,8,6),st,M((0,3,-1))); q=Piece(); roofrows(q,7,6,3.4,4,3,tiles=False); pc.put(q,M((0,7,-1)),dict(roof=rf,trim='#6a5a50')); return pc
 def mill(): # the sails are the game's, they turn
-    pc=Piece(); pc.add(lathe([(2.5,0),(2.2,2.6),(1.9,5),(1.65,7.0),(0,7.0)],14,(3,)),'#efe4cf',low=(0,3,.8)); pc.add(lathe([(2.62,-.5),(2.55,.7),(2.42,.75)],14,(1,)),'#8b8794'); 
-    pc.add(lathe([(1.95,0),(1.8,.3),(1.2,1.4),(.35,2.0),(0,2.05)],14,(1,)),'#8d5a3c',M((0,6.9,0))); door(pc,0,2.45,1,m=M((0,0,0),(0,.5,0))); pc.add(tube([(1.02*.78,1.98,1.9),(1.02*.78,2.05,2.73)],.03,5),'#26242e',M((0,0,0),(0,.5,0))); 
-    for a,y in ((.5,3.6),(-.6,2.6),(-.6,5),(1.7,4.4)): window(pc,0,0,0,.6,.7,1,box_=False,shut=False,m=M((0,0,0),(0,a,0)) @ M((0,y,2.44-.115*y),(-.11,0,0)))
+    pc=Piece(); pc.add(lathe([(2.5,0),(2.2,2.6),(1.9,5),(1.65,7.0),(0,7.0)],14,(3,)),'#efe4cf',low=(0,3,.8)); pc.add(lathe([(2.72,-2.2),(2.55,.7),(2.42,.75)],14,(1,)),'#8b8794'); 
+    pc.add(lathe([(1.5,.02),(1.95,0),(1.8,.3),(1.2,1.4),(.35,2.0),(0,2.05)],14,(1,2)),'#8d5a3c',M((0,6.9,0))); FC=TAU/14; pc.add(slab([(-.68,0),(.68,0),(.68,1.6),(.47,1.99),(0,2.18),(-.47,1.99),(-.68,1.6)],.5,.01),'#8b8794',M((0,0,0),(0,FC,0)) @ M((0,0,2.21))); door(pc,0,2.45,1,m=M((0,0,0),(0,FC,0))); pc.add(tube([(1.02*.78,1.98,1.9),(1.02*.78,2.05,2.73)],.03,5),'#26242e',M((0,0,0),(0,FC,0))); 
+    for a,y in ((1,3.6),(-1,2.6),(-1,5),(4,4.4)): window(pc,0,0,0,.6,.7,1,box_=False,shut=False,m=M((0,0,0),(0,a*FC,0)) @ M((0,y,2.445-.113*y),(-.112,0,0))) # each in the middle of a side of the tower
     pc.add(tube([(0,7.7,1.0),(0,7.75,2.6)],.16,7),'#5b3d28'); return pc
 def fence(p,q,gate=0):
     pc=Piece(); p,q=np.array(p,float),np.array(q,float); L=np.hypot(*(q-p)); n=max(1,int(L/1.7)); ry=-math.atan2(q[1]-p[1],q[0]-p[0])

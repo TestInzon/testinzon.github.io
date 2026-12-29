@@ -90,6 +90,11 @@ The bake (`places/square.py`) lays a map of where feet may go. It shuts a little
 nobody could see. So after every bake: `python3 tools/blender/places/trees.py` (needs no Blender) writes
 where the trees stand, for of a tree only the trunk stops anybody; then `node tests/unseen.mjs write` opens whatever is shut with nothing drawn in the way, `node tests/unseen.mjs`
 must then say 0 places, and `node tests/stuck.mjs` that nobody gets stuck in what is new.
-`node tests/village-whole.mjs` (no browser, half a minute) says whether anything floats, whether a post or a rail of the fence hangs free, whether the ground
+**Every model by itself, before it is placed** (the owner, 29 Dec 2026, on a house one looked through under its gable: "How can we prevent? Bc not only one
+with modelling issue"): `bash places/check.sh` (half a minute; `PY=` a python with bpy) builds each model of the village and says where one looks at the back of
+a face, what touches nothing, what flickers and what is thinner than a wire; `node tools/model-sheet.mjs /tmp/village.models /tmp/sheets [name]` draws each from
+eight sides, from above and from close by, every open spot in bright pink. Run it before every bake: a mended model costs seconds, a new bake twelve minutes.
+Everything else the site draws (vehicles, boats, fish, what is worn, who sells) is caught out of the page itself: `node tests/things.mjs`.
+`node tests/village-whole.mjs` (no browser, a minute; also from roofs and from the air) says whether anything floats, whether a post or a rail of the fence hangs free, whether the ground
 has a hole and whether something is black at night. What a file can't say is for the eyes: `node tools/village-tour.mjs OUTDIR day 10 high` takes pictures
 from a player's eyes, every ten metres over all the ground, in four directions, as sheets; `night`, `low`, `PART=0/3` to share the work.

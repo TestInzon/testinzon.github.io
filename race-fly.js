@@ -13,12 +13,12 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.830.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.830.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.830.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.831.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.831.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.831.0';
 import { makeRoad } from './race-road.js';
-import { AIR, airOf, airy } from './race-air.js?v=2.830.0';
-import { lens } from './lens.js?v=2.830.0';
+import { AIR, airOf, airy } from './race-air.js?v=2.831.0';
+import { lens } from './lens.js?v=2.831.0';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -82,7 +82,7 @@ const VIEWS = {};   // per map, from its own marks: filled in below
 /* how far a point is from the river, and whether the river or the grand thing is in its place */
 const banks = p => p.river && ((x, z) => { const R = p.river; let d = 1e9; for (let i = 1; i < R.length; i++) { const [ax, az] = R[i - 1], dx = R[i][0] - ax, dz = R[i][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return d; });
 const taken = (p, Z, bank) => { const [hx, hz] = p.heart, big = Math.min(Z.big, Math.max(6, Math.min(...Array.from(p.x, (x, i) => Math.hypot(x - hx, p.z[i] - hz))) - H - 2)) - 1; return (x, z, r) => Z.big > 5 && Math.hypot(x - hx, z - hz) < big + r * 0.5 || !!bank && bank(x, z) < 5 + r * 0.6; };
-async function makeWorld(S, T, lite, alive) {
+export async function makeWorld(S, T, lite, alive) {
   const land = T.world ? await loadWorld(T.id, lite) : null; if (!alive()) { if (land) land.use().end(); return null; } if (T.world && !land) return null;   // without its land the pictures stay
   const Z = PLACES[T.id] || PLACES.circuit, shape = T.id === 'mountain' ? spiralOf() : shapeOf(T.id) || shapeOf('circuit'), path = shape && lay(T, shape), bank = land ? land.wet : path && banks(path), track = { ...T, flyers: (T.flyers || []).filter(f => !f.level) }, ring = path ? path.ring : LAP, now = x => typeof x === 'function' ? x(0.15) : x;
   const scene = new THREE.Scene(), L = now(T.light), fog = now(T.fog), own = [];

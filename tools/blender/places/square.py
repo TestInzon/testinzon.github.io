@@ -101,8 +101,8 @@ def pavilion(): # a small round roof on eight pillars, to sit under
         a=(k+.5)/8*TAU; x,z=2.35*math.cos(a),2.35*math.sin(a); pc.add(lathe([(.17,.24),(.13,.36),(.11,2.5),(.17,2.66)],9),'#f4eee8',M((x,0,z)))
     pc.add(ring(2.38,.16,28,6),'#f4eee8',M((0,2.75,0)))
     for j in range(5): f=lambda v:(2.85*(1-v)**.8+.02,2.72+1.55*v); (a,y0),(b,y1)=f(j/5),f((j+1)/5); pc.add(lathe([(a+.05,y0-.05),(b,y1)],20),['#5d7fa8','#54749b'][j%2],var=.04)
-    pc.add(lathe([(2.7,2.70),(0,4.15)],20)[0:2] and (lathe([(2.75,2.70),(0,4.1)],20)[0],lathe([(2.75,2.70),(0,4.1)],20)[1][:,::-1]),'#e8dcc8',var=0); pc.add(ball(.14,8,6),'#e0a93a',M((0,4.36,0)))
-    for k in range(5): a=PI*(.62+.19*k)+PI; pc.add(bar(.92,.09,.42,.02),'#b98a5c',M((1.75*math.cos(a),.62,1.75*math.sin(a)),(0,-a+HP,0)) @ M((0,0,0),(0,0,0))); pc.add(plain(.10,.36,.30),'#8a5b38',M((1.75*math.cos(a),.42,1.75*math.sin(a)),(0,-a+HP,0)))
+    pc.add(lathe([(2.7,2.70),(0,4.15)],20)[0:2] and (lathe([(2.72,2.68),(0,3.95)],20)[0],lathe([(2.72,2.68),(0,3.95)],20)[1][:,::-1]),'#e8dcc8',var=0); pc.add(lathe([(2.5,2.70),(2.92,2.67)],20),'#e8dcc8',var=0); pc.add(ball(.14,8,6),'#e0a93a',M((0,4.36,0)))
+    for k in range(5): a=PI*(.62+.19*k)+PI; pc.add(box(.92,.09,.42,.02),'#b98a5c',M((1.75*math.cos(a),.62,1.75*math.sin(a)),(0,-a+HP,0)) @ M((0,0,0),(0,0,0))); pc.add(plain(.10,.36,.30),'#8a5b38',M((1.75*math.cos(a),.42,1.75*math.sin(a)),(0,-a+HP,0)))
     return pc
 def bench():
     b=Piece(); [b.add(box(1.7,.06,.17,.02),'#a8703f',M((0,.46,(k-1)*.19))) for k in range(3)]; [b.add(box(1.7,.13,.05,.02),'#a8703f',M((0,.70+k*.2,-.30),(-.15,0,0))) for k in range(2)]; [b.add(box(.09,.95,.09,.02),'#33404a',M((s*.68,.45,-.27),(-.12,0,0))) for s in (1,-1)]; [b.add(box(.08,.44,.08,.02),'#33404a',M((s*.68,.21,.2))) for s in (1,-1)]; return b
@@ -116,11 +116,11 @@ def shop(c1,kind): # a merchant's stall: the village's own, with other goods, la
     pc.add(box(3.1,.05,.86,.015),'#f3e6cf',M((0,1.02,.42)),var=0)
     if kind=='wear':
         for i,(c,b) in enumerate((('#7a4fa0','#ffd35c'),('#2f7a4a','#f3e6cf'),('#d8503c','#ffffff'),('#e2bb6a','#46618c'))): pc.put(hat(c,b,1.05),M((-1.12+i*.74,1.05,.36),(0,i,0))); 
-        for i,c in enumerate(('#e0503a','#46a0c8','#f2c84b','#7dbb5a','#c98af0')): pc.add(grid(2,4,lambda u,v,i=i:((u-.5)*.24+(i-2)*.62,2.40-v*.72,-.55+.05*math.sin(v*6+i))),c,var=0); pc.add(grid(2,4,lambda u,v,i=i:((.5-u)*.24+(i-2)*.62,2.40-v*.72,-.56+.05*math.sin(v*6+i))),c,var=0)
-        pc.add(tube([(-1.55,2.42,-.55),(1.55,2.42,-.55)],.03,6),'#6b472e')
+        for i,c in enumerate(('#e0503a','#46a0c8','#f2c84b','#7dbb5a','#c98af0')): pc.add(grid(2,4,lambda u,v,i=i:((u-.5)*.24+(i-2)*.62,2.42-v*.72,-.762+.05*math.sin(v*6+i))),c,var=0); pc.add(grid(2,4,lambda u,v,i=i:((.5-u)*.24+(i-2)*.62,2.42-v*.72,-.76+.05*math.sin(v*6+i))),c,var=0)
+        pc.add(tube([(-1.6,2.42,-.78),(1.6,2.42,-.78)],.03,6),'#6b472e')
     if kind=='home':
         for i,c in enumerate(('#d8503c','#46618c','#e0a93a')): pc.add(cyl(.13,.13,.86,12),c,M((-1.30+i*.22,1.18+.0*i,.30),(0,0,0))) if 0 else pc.add(cyl(.12,.12,1.25,12),c,M((1.88+i*.26,.02,.55-.1*i),(.06,0,-.05*i)))
-        for i,c in enumerate(('#ff8f4a','#6fc3e8','#c98af0')): pc.add(lathe([(.16,0),(.12,.04),(.05,.10),(.05,.30)],10),'#8a5b38',M((-1.1+i*.55,1.05,.40))); pc.add(lathe([(.23,.28),(.13,.52),(0,.53)],12),c,M((-1.1+i*.55,1.05,.40)),glow=(c,1.6,c,.15),var=0)
+        for i,c in enumerate(('#ff8f4a','#6fc3e8','#c98af0')): pc.add(lathe([(.16,-.01),(.12,.04),(.05,.10),(.05,.30),(.015,.31),(.015,.53)],10),'#8a5b38',M((-1.1+i*.55,1.05,.40))); pc.add(lathe([(0,.30),(.23,.28),(.13,.52),(0,.53)],12,(1,)),c,M((-1.1+i*.55,1.05,.40)),glow=(c,1.6,c,.15),var=0)
         for i in range(2): pc.add(lathe([(.14,0),(.19,.24),(0,.22)],10,(1,)),'#c8744a',M((.55+i*.5,1.05,.42))); pc.add(ball(.21,7,5),['#4d8f4a','#5fa05a'][i],M((.55+i*.5,1.42,.42),(0,0,0),(1,1.15,1)))
         pc.add(ball(.46,12,8),'#e8615f',M((-1.95,.34,.75),(0,0,0),(1,.72,1)),var=0)
     # its sign: a round board on the front of the cloth
@@ -134,24 +134,24 @@ def workshop(): # an open hall for whoever sells the vehicles; they themselves a
         for z in (1,-1): pc.add(box(.26,3.1,.26,.04),'#7a5236',M((x*w/2,1.55,z*d/2))); pc.add(box(.5,.3,.5,.05),ST,M((x*w/2,.12,z*d/2)))
     for z in (1,-1): pc.add(box(w+.5,.26,.26,.04),'#6b472e',M((0,3.12,z*d/2)))
     wall(pc,w,3.0,-d/2+.06,0,0,0,6,4,role='#e8d3a8'); g=Piece(); wall(g,w,3.0,d/2-.06,0,0,PI,6,4,role='#d8c295'); pc.put(g); pc.add(box(w-.2,.12,d-.2,.03),'#c2ab8c',M((0,.05,0)))
-    rf=Piece(); roofrows(rf,w,d,1.9,6,12,.55,.12,.05,back=2); pc.put(rf,M((0,3.2,0)),dict(roof='#5d7fa8',trim='#5b3d28'))
-    for k in (1,-1): V=[(k*w/2,3.2,-d/2),(k*w/2,3.2,d/2),(k*w/2,4.95,0)]; pc.add((V,[(0,1,2) if k<0 else (0,2,1)]),'#e8d3a8',var=0); pc.add((V,[(0,2,1) if k<0 else (0,1,2)]),'#d8c295',var=0)
+    rf=Piece(); roofrows(rf,w,d,1.9,6,12,.55,.12,.05,back=2); pc.put(rf,M((0,2.90,0)),dict(roof='#5d7fa8',trim='#5b3d28'))
+    for k in (1,-1): V=[(k*w/2,3.2,-d/2),(k*w/2,3.2,d/2),(k*w/2,4.70,0)]; pc.add((V,[(0,1,2) if k<0 else (0,2,1)]),'#e8d3a8',var=0); pc.add((V,[(0,2,1) if k<0 else (0,1,2)]),'#d8c295',var=0)
     for i,x in enumerate((-2.8,0,2.8)): pc.add(lathe([(1.25,0),(1.25,.16),(1.17,.19),(0,.19)],28,(1,)),['#f2c84b','#e0503a','#46a0c8'][i],M((x,.10,.1)),var=0); pc.add(lathe([(1.08,.0),(0,.0)],28),'#fff3df',M((x,.295,.1)),var=0)
-    pc.add(ring(.55,.13,18,7),'#2b2f36',M((0,4.05,d/2+.72),(HP,0,0)),var=0); pc.add(cyl(.42,.42,.06,18),'#fff6e2',M((0,4.05,d/2+.69),(HP,0,0)),var=0); [pc.add(plain(.8,.07,.05),'#8f98a3',M((0,4.05,d/2+.76),(0,0,k*PI/4)),var=0) for k in range(4)]
+    wz=d/2+.34; pc.add(ring(.55,.13,18,7),'#2b2f36',M((0,3.72,wz),(HP,0,0)),var=0); pc.add(cyl(.42,.42,.06,18),'#fff6e2',M((0,3.72,wz-.03),(HP,0,0)),var=0); [pc.add(plain(.8,.07,.05),'#8f98a3',M((0,3.72,wz+.04),(0,0,k*PI/4)),var=0) for k in range(4)]; pc.add(box(.12,.12,1.1,.03),'#5b3d28',M((0,3.72,wz-.58))) # the wheel over the way in, on its beam
     return pc
 # ---------- the five activities, a house each: one knows them from afar by their shape and colours, those of their covers ----------
 BLUE='#3f6fc4'; SILVER='#dfe7f2'; NIGHT_='#474a86'
 def book(k=1.,c='#46618c'): # an open book, facing +z
     pc=Piece()
     for s in (1,-1):
-        f=lambda u,v,s=s:(s*u*1.0,(v-.5)*1.15+.10*u,.10+.20*math.sin(min(1,u*1.15)*PI)*(1-.25*u)); g=grid(8,3,f); pc.add((g[0]*k,g[1] if s>0 else g[1][:,::-1]),'#fffaf0',var=0)
+        f=lambda u,v,s=s:(s*u*1.0,(v-.5)*1.15+.10*u,.10+.20*math.sin(min(1,u*1.15)*PI)*(1-.25*u)); g=grid(8,3,f); pc.add((g[0]*k,np.concatenate([g[1],g[1][:,::-1]])),'#fffaf0',var=0)
         for q in range(4): pc.add(plain(.62*k,.035*k,.02*k),'#8fa3c4',M((s*.52*k,(.36-.2*q+.05)*k,.31*k),(0,s*.06,s*.10)),var=0,opt=1)
         pc.add(box(1.12*k,1.28*k,.08*k,.02),c,M((s*.54*k,.05*k,.05*k),(0,0,s*.10)),var=0)
     pc.add(box(.14*k,1.24*k,.16*k,.02),'#e0a93a',M((0,0,.06*k)),var=0); return pc
 def glassy(k=1.): # a magnifying glass, facing +z
     pc=Piece(); pc.add(ring(.55*k,.10*k,26,8),'#e0a93a',M((0,.25*k,0),(HP,0,0)),var=0); pc.add(cyl(.50*k,.50*k,.04*k,24),'#c9ecfb',M((0,.25*k,0),(HP,0,0)),var=0,glow=('#9fd8f5',1.2,'#c9ecfb',.12)); pc.add(cyl(.10*k,.13*k,.85*k,10),'#7a4a2a',M((.68*k,-.55*k,0),(0,0,.72)),var=0); pc.add(cyl(.12*k,.12*k,.14*k,10),'#e0a93a',M((.45*k,-.27*k,0),(0,0,.72)),var=0); return pc
 def horn(k=1.): # a silver trumpet along +y
-    return lathe([(.05*k,-1.1*k),(.09*k,-1.08*k),(.05*k,-1.0*k),(.055*k,.3*k),(.10*k,.7*k),(.22*k,.98*k),(.42*k,1.15*k),(.44*k,1.17*k),(.36*k,1.12*k),(.08*k,.8*k)],16)
+    return lathe([(.05*k,-1.1*k),(.09*k,-1.08*k),(.05*k,-1.0*k),(.055*k,.3*k),(.10*k,.7*k),(.22*k,.98*k),(.42*k,1.15*k),(.44*k,1.17*k),(.36*k,1.12*k),(.08*k,.8*k),(0,.78*k)],16)
 def flagp(c1,c2,h=2.6,n=4): # a chequered flag
     pc=Piece(); pc.add(cyl(.045,.05,h,7),'#8a6644',M((0,h/2,0))); pc.add(ball(.09,8,6),'#e0a93a',M((0,h+.05,0)))
     for i in range(n+1):
@@ -161,13 +161,13 @@ def flagp(c1,c2,h=2.6,n=4): # a chequered flag
 def steps_(w,d,n,c,h=.15,z=0): pc=Piece(); [pc.add(box(w+(n-1-k)*.6,h,d+(n-1-k)*.55,.03),c,M((0,h*(k+.5),z)),var=.03) for k in range(n)]; return pc
 def h_where(): # white and gold, pillars and a pale blue dome
     pc=Piece(); w='#f6f3ec'; g='#e0a93a'; pc.put(steps_(7.0,6.0,3,'#eae5da')); y=.45
-    for s,(ww,zz) in enumerate(((6.0,1.6),(4.4,3.0),(6.0,2.2),(4.4,3.0))): q=Piece(); wall(q,ww,3.5,zz,y,0,s*HP,8 if s==0 else 5,5,role=w); pc.put(q,M((0,0,-.4)))
+    for s,(ww,zz) in enumerate(((6.0,1.6),(4.4,3.0),(6.0,2.2),(4.4,3.0))): q=Piece(); wall(q,ww if s%2==0 else 3.8,3.5,zz,y,0,s*HP,8 if s==0 else 5,5,role=w); pc.put(q,M((0,0,-.4 if s%2==0 else -.7)))
     for x in (-2.7,-1.35,1.35,2.7):
         pc.add(box(.62,.22,.62,.03),w,M((x,y+.11,2.05))); pc.add(lathe([(.24,.2),(.25,.5),(.23,2.0),(.20,3.2),(.27,3.3),(.30,3.42)],14),w,M((x,y,2.05))); pc.add(ring(.23,.045,14,5),g,M((x,y+3.24,2.05)),var=0,opt=1)
     pc.add(box(6.7,.42,5.6,.05),w,M((0,y+3.68,.0))); pc.add(box(6.8,.10,5.7,.03),g,M((0,y+3.90,.0)),var=0)
     V=[(-3.3,y+3.95,2.72),(3.3,y+3.95,2.72),(0,y+5.35,2.72)]; pc.add((V,[(0,1,2)]),'#fbf9f3',var=0); pc.add(([(a,b,2.3) for a,b,_ in V],[(0,2,1)]),w,var=0)
     for s in (1,-1): m=M((s*1.65,y+4.68,2.35),(0,0,-s*math.atan2(1.4,3.3))); pc.add(box(3.75,.18,.95,.03),w,m); pc.add(box(3.8,.06,1.0,.02),g,m @ M((0,.12,0)),var=0)
-    pc.add(cyl(1.95,1.95,.9,28),w,M((0,y+4.3,-.6))); [pc.add(quad(.34,.5,.02),'#26384e',M((0,y+4.35,-.6)) @ M((0,0,0),(0,k*TAU/10,0)) @ M((0,0,1.95)),**GLASS(k)) for k in range(10)]
+    pc.add(cyl(1.95,1.95,1.3,28),w,M((0,y+3.9,-.6))); [pc.add(quad(.34,.5,.02),'#26384e',M((0,y+4.35,-.6)) @ M((0,0,0),(0,k*TAU/10,0)) @ M((0,0,1.95)),**GLASS(k)) for k in range(10)]
     pc.add(ring(1.98,.08,28,6),g,M((0,y+4.78,-.6)),var=0)
     for k in range(6): a,b=k/6*HP,(k+1)/6*HP; pc.add(lathe([(1.95*math.cos(a),1.75*math.sin(a)),(max(.02,1.95*math.cos(b)),1.75*math.sin(b))],28),['#a9d6ee','#98cbe8'][k%2],M((0,y+4.80,-.6)),var=.02)
     pc.add(lathe([(.30,0),(.26,.5),(.34,.56),(0,1.05)],12,(1,2)),g,M((0,y+6.5,-.6)),var=0)
@@ -181,13 +181,13 @@ def h_stamp(): # the house is a stamp: a golden seal below, a silver blue block,
     for x in (1,-1):
         for z in (1,-1): pc.add(cyl(.22,.22,3.0,10),BLUE,M((x*3.05,y+.62,z*2.45)))
     pc.add(box(6.6,.30,5.4,.08),BLUE,M((0,y+3.72,0)),var=.02); pc.add(box(6.3,.12,5.1,.04),g,M((0,y+3.93,0)),var=0)
-    for j,(a,b,c) in enumerate((((2.75,0),(2.55,.34),SILVER),((2.55,.34),(1.55,.95),SILVER),((1.55,.95),(1.02,1.8),SILVER),((1.02,1.8),(.95,2.7),SILVER),((.95,2.7),(1.35,3.3),SILVER),((1.35,3.3),(1.72,4.0),BLUE),((1.72,4.0),(1.70,4.7),BLUE),((1.70,4.7),(1.15,5.35),BLUE),((1.15,5.35),(.02,5.6),BLUE))): pc.add(lathe([a,b],28),c,M((0,y+3.98,0)),var=.01)
+    for j,(a,b,c) in enumerate((((2.5,-.02),(2.36,.34),SILVER),((2.36,.34),(1.55,.95),SILVER),((1.55,.95),(1.02,1.8),SILVER),((1.02,1.8),(.95,2.7),SILVER),((.95,2.7),(1.35,3.3),SILVER),((1.35,3.3),(1.72,4.0),BLUE),((1.72,4.0),(1.70,4.7),BLUE),((1.70,4.7),(1.15,5.35),BLUE),((1.15,5.35),(.02,5.6),BLUE))): pc.add(lathe([a,b],28),c,M((0,y+3.98,0)),var=.01)
     for r,h in ((1.04,1.85),(1.38,3.32),(1.76,4.0)): pc.add(ring(r,.09,28,7),g,M((0,y+3.98+h,0)),var=0)
-    for k in range(6): pc.add(quad(.42,.62,.02),'#26384e',M((0,y+3.98+4.35,0)) @ M((0,0,0),(0,k*TAU/6,0)) @ M((0,0,1.72)),**GLASS(k))
+    for k in range(6): pc.add(lath(.42,.62,.14),'#26384e',M((0,y+3.98+4.35,0)) @ M((0,0,0),(0,k*TAU/6,0)) @ M((0,0,1.67)),**GLASS(k))
     d=Piece(); door(d,0,2.47,4,wd=1.4,h=2.35); pc.put(d,M((0,y,0)),dict(door='#2f5196',stone=g)); 
     for x in (-2.05,2.05): window(pc,x,y+2.25,2.47,w=1.0,h=1.25,i=int(x+5),box_=False,shut=False,m=M((0,0,0)))
     # the seal over the door: a golden disc with an open book
-    pc.add(cyl(.86,.86,.12,26),g,M((0,y+3.62,2.66),(HP,0,0)),var=0); pc.add(ring(.86,.07,26,6),'#a8741f',M((0,y+3.62,2.74),(HP,0,0)),var=0); pc.put(book(.56,'#2f5196'),M((0,y+3.60,2.73))); return pc
+    pc.add(cyl(.86,.86,.12,26),g,M((0,y+3.62,2.66),(HP,0,0)),var=0); pc.add(ring(.86,.07,26,6),'#a8741f',M((0,y+3.62,2.74),(HP,0,0)),var=0); pc.put(book(.56,'#2f5196'),M((0,y+3.60,2.765))); return pc
 def h_showdown(): # a racing hall under a round roof, chequered, trumpets and flags
     pc=Piece(); Yl='#ffcf33'; Dk='#23283a'; Wt='#fbf7ec'; w,d,h=6.6,5.2,2.3; R0=w/2; N=18; pc.put(steps_(w+.3,d+.3,1,'#c9c0ba',.12)); y=.12
     top=lambda t,k=1.:(math.cos(t)*R0*k,h+math.sin(t)*R0*.86*k)
@@ -204,10 +204,12 @@ def h_showdown(): # a racing hall under a round roof, chequered, trumpets and fl
         t0,t1=PI*i/N,PI*(i+1)/N; c=BLUE if (i//2)%3 else Wt; V=[];F=[]
         for k in range(nz+1): z=(k/nz-.5)*(d+.7); a,b=top(t0,1.05),top(t1,1.05); V+=[(a[0],y+a[1],z),(b[0],y+b[1],z)]
         for k in range(nz): a=k*2; F+=[(a,a+1,a+3),(a,a+3,a+2)]
-        pc.add((V,F),c,var=.02); pc.add((np.array(V)*[.985,.99,1],[f[::-1] for f in F]),'#7a5a3a',var=0)
+        U=[(top(t,1.02)[0],y+top(t,1.02)[1],z) for z in (-.5*(d+.7),.5*(d+.7)) for t in (t0,t1)]; e=len(V)-2; E=[V[0],V[1],U[0],U[1],V[e],V[e+1],U[2],U[3]]; X=[(0,2,3),(0,3,1),(4,7,6),(4,5,7)]
+        if i in (0,N-1): j=0 if i==0 else 1; q=top(t0 if i==0 else t1,.985); E+=[V[j],V[e+j],(q[0],y+q[1],-.5*(d+.7)),(q[0],y+q[1],.5*(d+.7))]; X+=[(8,9,11),(8,11,10)] if i==0 else [(8,11,9),(8,10,11)]
+        pc.add((V,F),c,var=.02); pc.add(([U[0],U[1],U[2],U[3]],[(0,3,1),(0,2,3)]),'#7a5a3a',var=0); pc.add((E,X),c,var=0)
     for i in range(24): # the chequered arch over the front
         t=PI*(i+.5)/24
-        for j in range(2): a=top(t,1.0+.075*j-.02); pc.add(plain(.46,.24,.16),[Dk,Wt][(i+j)%2],M((a[0],y+a[1],d/2+.30),(0,0,t+HP)),var=0)
+        for j in range(2): a=top(t,1.0+.075*j-.02); pc.add(plain(.46,.24,.16+.012*((i+j)%2)),[Dk,Wt][(i+j)%2],M((a[0],y+a[1],d/2+.30),(0,0,t+HP)),var=0)
     # the gate, with a road out of it
     V=[(-1.35,0,0),(1.35,0,0),(1.35,2.0,0)]+[(1.35*math.cos(t),2.0+1.0*math.sin(t),0) for t in np.linspace(.3,PI-.3,8)]+[(-1.35,2.0,0)]; pc.add(slab([(a*1.16,b*1.07) for a,b,_ in V],.16,.04),Wt,M((0,y,d/2+.02)),var=0); pc.add(slab([(a,b) for a,b,_ in V],.10,.03),'#2f4f94',M((0,y+.02,d/2+.13)),var=0)
     for k in range(6): pc.add(plain(2.5-(.7 if k==5 else 0),.05,.03),'#4d74c4',M((0,y+.45+k*.42,d/2+.20)),var=0)
@@ -221,30 +223,32 @@ def h_impostor(): # the barn at night: plum boards, a crooked roof the colour of
     prof=[(w/2,0),(w/2,h),(w*.37-.05,h+1.68),(0,h+2.62)]; 
     for zf,o in ((d/2,1),(-d/2,-1)):
         for k in range(16): # upright boards, each a tone of its own
-            x0,x1=(k/16-.5)*w,((k+1)/16-.5)*w; hh=lambda x:float(np.interp(abs(x),[0,w*.37-.05,w/2],[h+2.62,h+1.68,h])); n=4; V=[];F=[]
+            x0,x1=(k/16-.5)*w,((k+1)/16-.5)*w; hh=lambda x:float(np.interp(abs(x),[0,w*.37-.05,w/2],[h+2.76,h+1.74,h+.36])); n=4; V=[];F=[]
             for j in range(n+1): V+=[(x0+.012,y+hh(x0)*j/n,zf),(x1-.012,y+hh(x1)*j/n,zf)]
             for j in range(n): a=j*2; F+=[(a,a+1,a+3),(a,a+3,a+2)] if o>0 else [(a,a+3,a+1),(a,a+2,a+3)]
             pc.add((V,F),['#8d5570','#84506a','#965d78','#7d4a63'][int(R(k*3+o)*4)],var=.06)
-        pc.add(([(-w/2,y,zf-o*.03),(w/2,y,zf-o*.03),(w/2,y+h,zf-o*.03),(w*.35,y+h+1.6,zf-o*.03),(0,y+h+2.5,zf-o*.03),(-w*.35,y+h+1.6,zf-o*.03),(-w/2,y+h,zf-o*.03)],[(0,k,k+1) if o>0 else (0,k+1,k) for k in range(1,6)]),'#4a2c3c',var=0)
-    for s in (1,3): wall(pc,d,h,w/2,y,0,s*HP,6,3,role=B)
+        pc.add(([(-w/2,y,zf-o*.012),(w/2,y,zf-o*.012),(w/2,y+h+.34,zf-o*.012),(w*.36,y+h+1.7,zf-o*.012),(0,y+h+2.7,zf-o*.012),(-w*.36,y+h+1.7,zf-o*.012),(-w/2,y+h+.34,zf-o*.012)],[(0,k,k+1) if o>0 else (0,k+1,k) for k in range(1,6)]),'#4a2c3c',var=0)
+    for s in (1,3): wall(pc,d,h+.36,w/2,y,0,s*HP,6,3,role=B)
     for s in (1,-1):
         for j in range(2):
             a,b=P_[j],P_[j+1]
             for q in range(4):
                 for k in range(6):
-                    f=lambda u,v:(s*(a[0]+(b[0]-a[0])*v+.02),y+.12+a[1]+(b[1]-a[1])*v-.10*math.sin(u*PI),(u-.5)*(d+.9)); u0,u1=(k+.02)/6,(k+.98)/6; v0,v1=q/4,(q+1.12)/4; V=[f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)]; V=[(p[0]+s*(.05 if i<2 else 0),p[1]+(.05 if i<2 else 0),p[2]) for i,p in enumerate(V)]; pc.add((V,[(0,2,1),(0,3,2)] if s>0 else [(0,1,2),(0,2,3)]),['#474a86','#3f4278','#50548f','#454a80'][int(R(q*7+k+j*31)*4)],var=.05)
-            g=grid(1,1,lambda u,v:(s*(a[0]+(b[0]-a[0])*v),y+.04+a[1]+(b[1]-a[1])*v,(u-.5)*(d+.8))); pc.add((g[0],g[1][:,::-1] if s<0 else g[1]),'#4a2c3c',var=0)
+                    f=lambda u,v:(s*(a[0]+(b[0]-a[0])*v+.02),y+.12+a[1]+(b[1]-a[1])*v-.10*math.sin(u*PI),(u-.5)*(d+.9)); u0,u1=(k+.02)/6,(k+.98)/6; v0,v1=q/4,(q+(1.12 if q<3 else 1.0))/4; V=[f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)]; V=[(p[0]+s*(.05 if i<2 else 0),p[1]+(.05 if i<2 else 0),p[2]) for i,p in enumerate(V)]; V+=[(V[0][0]-s*.02,V[0][1]-.09,V[0][2]),(V[1][0]-s*.02,V[1][1]-.09,V[1][2])]; pc.add((V,[(0,2,1),(0,3,2),(0,1,5),(0,5,4)] if s>0 else [(0,1,2),(0,2,3),(0,5,1),(0,4,5)]),['#474a86','#3f4278','#50548f','#454a80'][int(R(q*7+k+j*31)*4)],var=.05)
+            g=grid(4,1,lambda u,v:(s*(a[0]+(b[0]-a[0])*v),y+.03+a[1]+(b[1]-a[1])*v-.10*math.sin(u*PI),(u-.5)*(d+.8))); pc.add((g[0],g[1][:,::-1] if s<0 else g[1]),'#4a2c3c',var=0)
+            g=grid(4,1,lambda u,v:(s*(a[0]+(b[0]-a[0])*v+.015),y+.10+a[1]+(b[1]-a[1])*v-.10*math.sin(u*PI),(u-.5)*(d+.88))); pc.add((g[0],g[1] if s<0 else g[1][:,::-1]),'#3a3d70',var=0)
+            if j==0: g=grid(4,1,lambda u,v:(s*(a[0]+.075-.075*v),y+a[1]+(.175-.10*math.sin(u*PI))*(1-v)+(.035-.10*math.sin(u*PI))*v,(u-.5)*(d+.9))); pc.add((g[0],g[1] if s>0 else g[1][:,::-1]),'#3a3d70',var=0) # the edge over the gutter
             L=math.hypot(b[0]-a[0],b[1]-a[1]); [pc.add(box(L+.1,.22,.12,.02),T,M((s*(a[0]+b[0])/2,y+.06+(a[1]+b[1])/2,e*(d/2+.40)),(0,0,-s*math.atan2(b[1]-a[1],a[0]-b[0])))) for e in (1,-1)]
-    pc.add(tube([(0,y+h+2.92,-d/2-.45),(0,y+h+2.82,0),(0,y+h+2.92,d/2+.45)],.13,7),'#3a3d70',var=0)
+    pc.add(tube([(0,y+h+2.88,-d/2-.45),(0,y+h+2.77,0),(0,y+h+2.88,d/2+.45)],.16,7),'#3a3d70',var=0)
     for x in (1,-1): pc.add(box(.2,h,.12,.02),T,M((x*(w/2-.06),y+h/2,d/2+.05)))
     # the two doors, one a little open, light behind
     pc.add(quad(2.5,2.6,.03),'#ffcf7a',M((0,y+1.3,d/2)),glow=('#ffb347',2.2,'#ffd98a',.35),var=0); pc.add(box(3.1,.2,.16,.03),T,M((0,y+2.72,d/2+.08)))
     for s,op in ((1,.62),(-1,.0)):
-        q=M((s*1.35,y,d/2+.10),(0,s*op,0)); l=lambda a,b,c,p,rz=0,col=T: pc.add(box(a,b,c,.015),col,q @ M((-s*p[0],p[1],p[2]),(0,0,s*rz)))
+        q=M((s*1.35,y,d/2+.04),(0,s*op,0)); l=lambda a,b,c,p,rz=0,col=T: pc.add(box(a,b,c,.015),col,q @ M((-s*p[0],p[1],p[2]),(0,0,s*rz)))
         [l(.255,2.55,.05,(.135+k*.265,1.3,0),0,['#7d4a63','#84506a'][k%2]) for k in range(5)]; l(1.32,.15,.05,(.665,.16,.05)); l(1.32,.15,.05,(.665,2.44,.05)); l(1.32,.15,.05,(.665,1.3,.05)); l(1.60,.13,.045,(.665,.73,.05),.70); l(1.60,.13,.045,(.665,1.87,.05),-.70)
     # a round window above, before it two cards and the question
-    pc.add(cyl(.80,.80,.10,24),T,M((0,y+4.0,d/2+.04),(HP,0,0)),var=0); pc.add(cyl(.68,.68,.12,24),'#6a4fa8',M((0,y+4.0,d/2+.06),(HP,0,0)),var=0,glow=('#8a5fd0',1.0,'#a98ae0',.10)); Q=[(-.30,.26),(-.24,.50),(.02,.60),(.28,.48),(.30,.22),(.06,.02),(.02,-.20)]; pc.add(tube([(a,b,0) for a,b in Q],.085,7),'#ffd23f',M((0,y+3.98,d/2+.19)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15)); pc.add(ball(.10,8,6),'#ffd23f',M((.02,y+3.56,d/2+.19)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15))
-    for s in (1,-1): pc.add(box(.62,.92,.06,.03),'#fffaf0',M((s*1.35,y+3.55,d/2+.12),(0,0,-s*.24)),var=0); pc.add(box(.48,.78,.06,.02),'#3f6fc4',M((s*1.35,y+3.55,d/2+.15),(0,0,-s*.24)),var=0)
+    pc.add(cyl(.80,.80,.10,24),T,M((0,y+4.0,d/2+.04),(HP,0,0)),var=0); pc.add(cyl(.68,.68,.12,24),'#6a4fa8',M((0,y+4.0,d/2+.06),(HP,0,0)),var=0,glow=('#8a5fd0',1.0,'#a98ae0',.10)); Q=[(-.30,.26),(-.24,.50),(.02,.60),(.28,.48),(.30,.22),(.06,.02),(.02,-.20)]; pc.add(tube([(a,b,0) for a,b in Q],.085,7),'#ffd23f',M((0,y+3.98,d/2+.17)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15)); pc.add(ball(.10,8,6),'#ffd23f',M((.02,y+3.56,d/2+.19)),var=0,glow=('#ffc02e',1.6,'#ffd23f',.15))
+    for s in (1,-1): pc.add(box(.62,.92,.06,.03),'#fffaf0',M((s*1.35,y+3.55,d/2+.02),(0,0,-s*.24)),var=0); pc.add(box(.48,.78,.06,.02),'#3f6fc4',M((s*1.35,y+3.55,d/2+.05),(0,0,-s*.24)),var=0)
     for x,z,ry,yy in ((2.45,d/2+.75,.2,.32),(2.95,d/2+1.35,1.2,.32),(2.6,d/2+.9,.7,.92)): pc.add(box(1.05,.6,.66,.08),'#e6c25c',M((x,yy,z),(0,ry,0)),var=.10); [pc.add(box(.07,.63,.69,.02),'#b98a3a',M((x,yy,z),(0,ry,0)) @ M((q,0,0))) for q in (-.28,.28)]
     pc.add(cyl(.05,.05,1.05,6),'#4a2c3c',M((-1.95,y+2.55,d/2-.12),(HP,0,0))); pc.add(cyl(.02,.02,.20,5),'#26242e',M((-1.95,y+2.34,d/2+.82))); pc.add(lathe([(.10,-.36),(.17,-.30),(.19,0),(0,.02)],9),'#ffd98a',M((-1.95,y+2.2,d/2+.82)),glow=('#ffb95a',9,'#fff2d0',.45),var=0); pc.add(lathe([(.23,0),(.08,.16),(0,.18)],9),'#26242e',M((-1.95,y+2.2,d/2+.82)))
     return pc
@@ -267,7 +271,7 @@ def fir_(seed,k=1.,lo=0): # boughs in rounds, tips hanging, light on top and dar
         else:
           for j in range(m): a0,a1,a2=2*j,(2*j+1)%n,(2*j+2)%n; u0,u1=n+j,n+(j+1)%m; F+=[(a0,u0,a1),(a1,u0,u1),(a1,u1,a2),(u0,n+m,u1)]
         def col(V,y=y,r=r,hh=hh,base=base): d=np.hypot(V[:,0],V[:,2])/r; f=.80+.42*np.clip(d,0,1)**1.6; return base*f[:,None]*np.array([1.02,1.,.96])
-        pc.add((V,F),col,sway=(0,H,.22*k),var=.05); pc.add((q+[(0,y+.12*r,0)],[(j,(j+1)%n,n) for j in range(n)]),'#4f9470',sway=(0,H,.22*k),var=.04) if not (lo and i) else 0
+        pc.add((V,F),col,sway=(0,H,.22*k),var=.05); pc.add((q+[(0,y+.12*r,0)],[(j,(j+1)%n,n) for j in range(n)]),'#4f9470',sway=(0,H,.22*k),var=.04)
     return pc
 def oak_(seed,k=1.,c=0,lo=0): # a trunk with roots, boughs, a crown of three rounds
     pc=Piece(); h=2.2*k; bark,birch=['#7a5a42','#6e4f3a','#836248'][seed%3],c==6
@@ -277,9 +281,14 @@ def oak_(seed,k=1.,c=0,lo=0): # a trunk with roots, boughs, a crown of three rou
     lc=['#58983f','#69a848','#4f8f45','#7cb14c','#8fb24a','#dd9a3c','#8dbb57'][c]
     for j,(p,s,n) in enumerate((((0,h+.95*k,0),(1.12,.98,1.12),120),((math.cos(seed+.6)*.92*k,h+.50*k,math.sin(seed+.6)*.92*k),(.80,.66,.80),64),((math.cos(seed+3.2)*.90*k,h+.62*k,math.sin(seed+3.2)*.90*k),(.84,.70,.84),64))[:2 if lo else 3]): pc.add(leaves_(seed+j,(44,22)[j] if lo else n),leafcol(lc,1.28),M(p,(0,seed*1.7+j,0),tuple(q*k for q in s)),sway=(-1.2,2.2,.45*k),var=.07)
     return pc
-def bush_(seed,k=1.): pc=Piece(); [pc.add(leaves_(seed,n),leafcol(['#5f9a45','#74ab50','#548d47'][seed%3],1.25),M((0,(.30 if 'lo' in o else .42)*k,0),(0,seed,0),(.62*k,.46*k,.58*k)),var=.08,**o) for n,o in ((64,dict(opt=1)),(26,dict(lo=1)))]; [pc.add(ball(.07*k,4,3),['#ff8fa8','#fff3df','#ffd35c'][seed%3],M((math.cos(j*2.1+seed)*.52*k,(.55+.2*R(j+seed))*k,math.sin(j*2.1+seed)*.5*k)),opt=1) for j in range(4)] if seed%2 else 0; return pc
-def shroom(seed): pc=Piece(); [(pc.add(lathe([(.05*q,-.05),(.04*q,.16*q)],5),'#f3ead8',M((x,0,z)),opt=q<1.2),pc.add(lathe([(.15*q,.13*q),(.11*q,.23*q),(0,.27*q)],7),['#d94a3a','#e0913c'][seed%2],M((x,0,z)),var=0,opt=q<1.2)) for x,z,q in ((0,0,1.3),(.22,.10,.9),(-.10,.2,.7))]; return pc
-def log_(seed): pc=Piece(); pc.add(tube([(-1.1,.20,0),(0,.23,.05),(1.0,.19,0)],.22,8),'#7a5a42',low=(0,.4,.75)); [pc.add(cyl(.17,.17,.02,8),'#d9b98a',M((s*1.06,.20,0),(0,0,-s*HP)),var=0) for s in (1,-1)]; pc.add(tube([(.3,.35,.05),(.45,.62,.15)],.06,5,.04),'#7a5a42',opt=1); return pc
+def bush_(seed,k=1.):
+    pc=Piece(); m=lambda lo:M((0,(.30 if lo else .42)*k,0),(0,seed,0),(.62*k,.46*k,.58*k))
+    for n,o in ((64,dict(opt=1)),(26,dict(lo=1))): pc.add(leaves_(seed,n),leafcol(['#5f9a45','#74ab50','#548d47'][seed%3],1.25),m('lo' in o),var=.08,**o)
+    if seed%2: # its flowers sit on the leaves
+        V=pc[0][0]; d=[(math.cos(j*2.1+seed),.55+.5*R(j+seed),math.sin(j*2.1+seed)) for j in range(4)]; at={int(np.argmax((V-[0,.42*k,0])@np.array(q))) for q in d}; [pc.add(ball(.07*k,4,3),['#ff8fa8','#fff3df','#ffd35c'][seed%3],M(tuple(V[i]*[.96,1,.96])),opt=1) for i in sorted(at)]
+    return pc
+def shroom(seed): pc=Piece(); [(pc.add(lathe([(.05*q,-.05),(.04*q,.16*q)],5),'#f3ead8',M((x,0,z)),opt=q<1.2),pc.add(lathe([(0,.14*q),(.15*q,.13*q),(.11*q,.23*q),(0,.27*q)],7,(1,)),['#d94a3a','#e0913c'][seed%2],M((x,0,z)),var=0,opt=q<1.2)) for x,z,q in ((0,0,1.3),(.22,.10,.9),(-.10,.2,.7))]; return pc
+def log_(seed): pc=Piece(); pc.add(tube([(-1.1,.20,0),(0,.23,.05),(1.0,.19,0)],.22,8),'#7a5a42',low=(0,.4,.75)); [pc.add(cyl(.17,.17,.045,8),'#d9b98a',M(((.985,.19,0) if s>0 else (-1.085,.20,0)),(0,0,-s*HP)),var=0) for s in (1,-1)]; pc.add(tube([(.3,.35,.05),(.45,.62,.15)],.06,5,.04),'#7a5a42',opt=1); return pc
 def hedge_(P,y): # along a line: rounded, uneven, its foot in the ground on both sides
     pc=Piece(); P=np.array(P,float); n=len(P); t=np.gradient(P,axis=0); t/=np.maximum(np.linalg.norm(t,axis=1,keepdims=True),1e-6); prof=[(-.44,-.35),(-.50,.42),(-.24,.86),(.22,.90),(.50,.45),(.44,-.35)]; m=len(prof); V=[]
     for i in range(n):
@@ -342,7 +351,7 @@ def layout():
         a=-.36+i*.186; x,z=24.2*math.cos(a),24.2*math.sin(a)
         if a>PI+.38: break
         if min(abs(a+.17),abs(a-HP),abs(a-PI-.17))<.115 or offroad(x,z)<3.4 or min(abs(a-q[1]) for q in ACTS)<.215 or stream.away(x,z)<4.8: continue # (one house went where the river leaves the square)
-        rr=24.0+.5*R(i); x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); kd=kinds[k%10]; w=3.9+.5*R(i+3); m=M((x,gy(x,z)-.02,z),(0,ry,0),1.06); hh=3.6+.6*R(i+8); W[near(x,z)].put(house(i,w,hh,3.8,kd),m,paints(i)); SOLID.append(('r',x,z,ry,w/2+.35,2.5)); k+=1
+        rr=24.0+.5*R(i); x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); kd=kinds[k%10]; w=3.9+.5*R(i+3); m=M((x,gy(x,z)-.02,z),(0,ry,0),1.06); hh=3.6+.6*R(i+8); W[near(x,z)].put(house(i,w,hh,3.8,kd),m,paints(i)); W[near(x,z)].add(slab([(-w/2-.05,-2.6),(w/2+.05,-2.6),(w/2+.05,.03),(-w/2-.05,.03)],3.9,.0),'#a79c98',m @ M((0,0,0)),var=.05); SOLID.append(('r',x,z,ry,w/2+.35,2.5)); k+=1
         gab=kd!='eaves'; c=m @ np.array([w*.28 if not gab else w*.24,hh+2.9,-3.8*(.16 if not gab else .22),1]); meta['chim'].append([round(float(q),2) for q in c[:3]])
     # the houses of the activities: their doors, and a path from the square to each
     def tiles(a):
@@ -488,6 +497,8 @@ def layout():
                 if okf(*p): W[far(*p)].add(lathe([(.95,-.35),(1.02,.45),(.72,1.15),(.26,1.62),(0,1.70)],9),['#e2c46c','#d8b85c'][k%2],M((p[0],ly(*p),p[1]),(0,k,0)),low=(-.2,1.2,.78)); SOLID.append(('c',*p,.95)); taken.append((*p,1.4))
             continue
         good=np.array([[okf(*f((u+.5)/nl,(v+.5)/nr)) for u in range(nl)] for v in range(nr)])
+        for _ in range(4): # no single patches and no teeth: a cell stays only between others
+            g_=np.pad(good,1); good=good&((g_[1:-1,:-2]|g_[1:-1,2:])&(g_[:-2,1:-1]|g_[2:,1:-1]))&((g_[1:-1,:-2].astype(int)+g_[1:-1,2:]+g_[:-2,1:-1]+g_[2:,1:-1])>1)
         if good.mean()<.35: continue
         crops.append((x,z)); plots+=[f((u+.5)/nl,(v+.5)/nr) for u in range(nl) for v in range(nr) if good[v,u]]; fl=grid(nl,nr,lambda u,v:(lambda p,j:(p[0]+.35*(j-.5),ly(*p)+.05,p[1]+.35*(.5-j)))(f(u,v),R(u*31+v*57+i))); FF=np.array([t for u in range(nl) for v in range(nr) if good[v,u] for t in ((u*(nr+1)+v,(u+1)*(nr+1)+v,(u+1)*(nr+1)+v+1),(u*(nr+1)+v,(u+1)*(nr+1)+v+1,u*(nr+1)+v+1))]).reshape(-1,3); V=fl[0]; a_,b_,c_=V[FF[0]]; FF=FF[:,::-1] if np.cross(b_-a_,c_-a_)[1]<0 else FF; c=V[FF].mean(1); nm=np.array([far(p,q) for p,_,q in c]); [W[n_].add((V,FF[nm==n_]),lambda V,e=hexc(earth):e*(1+.18*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=.03) for n_ in sorted(set(nm))]
         hh,ww,cl=((.17,.30,'#b98a5a'),(.52,.27,'#edc766'),(.30,.24,'#79ad4c'))[kd]
@@ -497,6 +508,16 @@ def layout():
                 p,q=np.array(f(u/nl,(v+.5)/nr)),np.array(f(u/nl,(v+.5)/nr+.02)); d=q-p; d/=np.hypot(*d); j=R(u*3+v*11+i); y=ly(*p); on=good[v,min(u,nl-1)] or (u and good[v,u-1]); e=.12 if (u in (0,nl) or not (good[v,u] and good[v,u-1])) else 1; k=len(V); V+=[(p[0]-d[0]*ww,ly(*(p-d*ww))+.02,p[1]-d[1]*ww),(p[0]+d[0]*.10*(j-.5),y+.05+hh*e*(.82+.36*j),p[1]+d[1]*.10*(j-.5)),(p[0]+d[0]*ww,ly(*(p+d*ww))+.02,p[1]+d[1]*ww)]
                 if u and good[v,u-1]: F+=[(k-3,k,k+1),(k-3,k+1,k-2),(k-2,k+1,k+2),(k-2,k+2,k-1)]
             if not F: continue
+            if kd: # what grows on it: leaves to either side, or ears of wheat; seen from close by only
+                LV=[];LF=[]; ln=math.hypot(*(np.array(f(1,0))-f(0,0))); ns=int(ln/(.42 if kd==2 else .34))
+                for w_ in range(ns):
+                    t=(w_+.5)/ns; u=min(nl-1,int(t*nl))
+                    if not good[v,u] or .04>t or t>.96: continue
+                    p=np.array(f(t,(v+.5)/nr)); q=np.array(f(t,(v+.5)/nr+.02)); d=q-p; d/=np.hypot(*d); l_=np.array([-d[1],d[0]]); y=ly(*p)+.05; j=R(w_*3+v*17+i); e0,e1=[.12 if q in (0,nl) or not (good[v,min(q,nl-1)] and good[v,q-1]) else 1 for q in (u,u+1)]; e_=e0+(e1-e0)*(t*nl-u); j2=R(w_*7+v*5+i+9)
+                    for sd in ((1,-1) if kd==2 else (1 if j>.5 else -1,)):
+                        k=len(LV); r_=(.30+.16*j) if kd==2 else (.05+.16*j); h_=(.36+.16*j2) if kd==2 else (.86+.28*j2); b_=(.10,.13) if kd==2 else (.02,.05); o=l_*(j2-.5)*.25
+                        c0=p+d*sd*b_[0]+o; tip=p+d*sd*r_+o+l_*.12*(j-.5); LV+=[(c0[0]-l_[0]*b_[1],y+hh*.62*e_,c0[1]-l_[1]*b_[1]),(c0[0]+l_[0]*b_[1],y+hh*.62*e_,c0[1]+l_[1]*b_[1]),(tip[0],y+h_*.9,tip[1])]; LF+=[(k,k+1,k+2),(k,k+2,k+1)]
+                if LF: mv=LV[len(LV)//2]; W[far(mv[0],mv[2])].add((np.array(LV),LF),lambda V,c=hexc(('#f2cf72','#8cc058')[kd-1]):c*(.86+.3*np.array([1.,.35,.8]*(len(V)//3))[:,None]),var=.05,opt=1,sway=(-9,-8,.06))
             V=np.array(V); a_,b_,c_=V[list(F[0])]; F=[t[::-1] for t in F] if np.cross(b_-a_,c_-a_)[1]<0 else F; mid=V[F[len(F)//2][0]]; W[far(mid[0],mid[2])].add((V,F),lambda V,c=hexc(cl),h=hh:c*np.array([1.10 if p[1]-ly(p[0],p[2])>h*.4 else .66 for p in V])[:,None]*(1+.12*noise(V[:,0]*2,V[:,2]*2)[:,None]),var=.06,**(dict(sway=(-9,-8,.05)) if kd==1 else {}),**(dict(opt=1) if v%2 else {}))
         for q,((u0,v0),(u1,v1)) in enumerate((((-.02,-.04),(1.02,-.04)),((-.03,-.03),(-.03,1.03)))): # a hedge beside it, with gaps to go through
             if R(i*3+q)<.40: continue
