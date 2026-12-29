@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.791.0] — 2026-12-29 AEDT — "Ride along" always finds its seat, also when the driver just stands there with a hang glider
+
+- **What was wrong:** after a flight the glider kept an old wish to fold. When a friend then pressed "Ride along", they were given their place and thrown off again a fifth of a second later, and read "No free seat just now". It happened about every second time.
+- **Now:** pressing it ends with the two of you side by side, ready for Fly. It also works while the driver has only just landed, is putting the glider away or walking off, when both press at the same moment (whoever asked first rides along), on a slow line, and right after getting off.
+- **After a flight together** the friend can press it again at once; before, it was hidden from them for a minute.
+- **If it really can't be,** it says why: somebody already rides along, they were already on the way, or they are away from the screen.
+- **For the code:** ride3d.js `asking`, `why`, `a.put`; `away(id)` and `seat(id)` in ride.js; a ride that sets off again while others still see it being left keeps its rider.
+- **Checks:** a new part of tests/stuck.mjs, `along`: fifteen ways of asking, four of which fail on the version before. Two pages with two accounts on our own copy, all five vehicles, idle, moving, just landed, four times in a row, a cut line, every line 2.5 seconds late.
+- **Also:** tests/check-v2-consistency.js reads the whole function behind the top right pill; it had grown past the first 1,500 letters, so the check failed though the pill still verifies its room.
+- **Status:** On Test. No Firebase change. Two real phones not tried by us.
+
 ## 🐛 [2.790.0] — 2026-12-29 AEDT — Fishing works again and again, and the rod stays in the hands
 
 - **The owner on a phone:** "fishing doesn't always work when next to water. Did it once then no more. The fishing pole was on the floor." Seen here too, as the platypus: when the line comes back while the village's water is still loading, the water was set up twice at once, and the one that was thrown away took the fishing pose along. From then on nobody held the rod: it lay on the ground until the page was opened anew.

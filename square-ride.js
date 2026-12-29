@@ -6,8 +6,8 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.790.0';
-import { riding, rideFloor } from './ride.js?v=2.790.0';
+import { THREE } from './square3d.js?v=2.791.0';
+import { riding, rideFloor } from './ride.js?v=2.791.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -45,7 +45,7 @@ export async function rides(V, o) {
     put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple; }, get water() { return V.water && V.water.height; },
     look: (C, from, to) => { e.eye = from.toArray(); e.at = to.toArray(); } }, F = rideFloor(() => place);
   R = riding({ S, C: D, R: gl, company: G, floor: F, ways: V.ways, wet: o.wet, hulls: o.hulls, shadow: V.shadow, host: o.box, lang: o.lang, clock: o.clock, lite: o.light, calm: o.calm, typing: o.typing, near: o.near, big: o.big, jumps: o.jumps, own: false, foot: () => {}, say: o.say, warn: o.warn,
-    friend: o.friend, name: o.name, send: { ride: l => o.line(l), stands: l => o.stands(l), act: (w, id) => o.act(w, id) } });
+    friend: o.friend, name: o.name, away: o.away, seat: id => id === mine() ? seat : id, send: { ride: l => o.line(l), stands: l => o.stands(l), act: (w, id) => o.act(w, id) } });
   /* whoever walks goes round what stands there */
   if (V.floor) V.floor.clear = F.clear;
   /* first the rides, then the people, then the picture; the last two things are the camera's lean and its width, which only a ride has */

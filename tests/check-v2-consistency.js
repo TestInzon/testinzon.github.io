@@ -214,7 +214,7 @@ check("Stamp join sends a Fast & Victorious code to Fast & Victorious", /room\.g
 check("sd.codeOtherGame reads in both languages", !!dict["sd.codeOtherGame"] && /[가-힣]/.test(dict["sd.codeOtherGame"].ko));
 
 // ── 13. The Return to Session pill checks its room (v2.62.0) ──
-const pill = app.slice(app.indexOf("function rrgRenderSessionPill"), app.indexOf("function rrgRenderSessionPill") + 1500);
+const pill = app.slice(app.indexOf("function rrgRenderSessionPill"), app.indexOf("\n}", app.indexOf("function rrgRenderSessionPill")));      // the whole function, however long it grows
 check("the pill verifies its room before it stays", /rrgVerifySessionPill\(s\)/.test(pill));
 const ver = app.slice(app.indexOf("function rrgVerifySessionPill"), app.indexOf("function rrgVerifySessionPill") + 700);
 check("a missing or closed room clears the record and the pill", /if \(!TPSeat\.over\(room\)\) return;/.test(ver) && /rrgSessionClear\(\); rrgRenderSessionPill\(\)/.test(ver));
