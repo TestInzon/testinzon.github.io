@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐚 [2.870.0] — 2026-12-30 AEDT — Skin colours cost half as much
+
+- A lighter or darker colour costs 40 shells now, one borrowed from another animal 100, and one nobody would meet in nature 200. Your character's usual colour stays free.
+- Whoever bought one at the old price gets the difference back, once, and is told so.
 ## 🎨 [2.869.0] — 2026-12-29 AEDT — The village is painted too
 
 - **Village:** its trees, bushes, fence, benches, lamps, well, stalls, hay cart, logs and stones have the same hand-made look as the lake, the Mountain and Harvest: leaves one can count, bark and wood with brush strokes, mended cloth, bent boards, warm light at the lamps by night. The two shop stalls now show what they sell. The houses follow once their look is chosen; the fountain, its sign, the merchants and the ten characters stay as they are.
