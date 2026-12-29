@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.869.0] — 2026-12-29 AEDT — The village is painted too
+
+- **Village:** its trees, bushes, fence, benches, lamps, well, stalls, hay cart, logs and stones have the same hand-made look as the lake, the Mountain and Harvest: leaves one can count, bark and wood with brush strokes, mended cloth, bent boards, warm light at the lamps by night. The two shop stalls now show what they sell. The houses follow once their look is chosen; the fountain, its sign, the merchants and the ten characters stay as they are.
+- **One land:** village and land share the same pieces, so a tree on one side of the fence is a tree on the other. Before, the village had its own simpler ones.
+- **Also mended:** street lamps that stood in the middle of a road stand beside it now, and no log lies across a road any more.
+- **What it costs:** as many drawings as before on every level (tests/light.json; on High three more at the river and 2 MB more on the graphics chip). Weak devices fetch 126 KB of shapes.
+- **For the code:** village-painted.js, land-light.js (the light both share), painted3d.js (several files, warm lamps), tools/painted/village.py; square.py puts what is painted into a part "ghost" that throws shade and blocks the way but is never written, tools/blender/places/trees.py writes the places into the heads of square.w3d.
+- **Checks:** tests/things.mjs has a family "painted"; tests/ground-under.mjs sets every painted thing and trunk on the ground; tests/village-whole.mjs measures both ends of every fence rail against a post.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## 🧪 [2.868.0] — 2026-12-29 AEDT — Skin colours, the village and Harvest start fresh with everything else on opening day
 
 - **Switched off until opening day, like before:** nobody loses anything now. On the day 13 Pages goes Live, everybody starts with the same 40 shells (the testers with 500) and in their character's usual colour, whether a colour was bought or worn from the free days.

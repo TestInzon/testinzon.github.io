@@ -67,4 +67,13 @@ for (const small of ['', '-light']) {
 }
 /* and how it is drawn: from the middle of one post to the middle of the next */
 { const s = fs.readFileSync(path.join(ROOT, 'village-rim.js'), 'utf8'); say(/makeBasis\(X, Y, Z\)\.setPosition\(\.\.\.a\)/.test(s) && !/makeRotationZ/.test(s), 'fence: a rail is drawn from post to post, not leaned by an angle'); }
+/* and as the painted pieces lie: both ends of every rail in the middle of a post that is there, every gate's leaf hung on one (29 Dec 2026: they all lay one stretch too far back, the first ones in the air) */
+export async function rails(root = ROOT) { const { rim } = await import(path.join(root, 'village-rim.js')), { THREE } = await import(path.join(root, 'impostor-3d/stage.js')), all = read('square').rim, n = all.length, gate = i => [-2, -1, 0, 1, 2].some(k => all[(i + k + n) % n][3] === 2), out = [];
+  const lands = all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : gate(i) && gate((i + 1) % n) && p[3] === 1 ? 1 : 0]);
+  for (const [posts, o] of [[all, {}], [all, { light: true }], [lands, { open: true }], [lands, { open: true, light: true }]]) { 
+    const pieces = []; rim({ round: m => m, seen: () => true }, 'village', posts, { ...o, S: { built(l) { pieces.push(...l); return new THREE.Object3D(); } } });
+    const P = pieces.filter(q => q.name === 'stake' || q.name === 'tall').map(q => q.m.elements), on = (x, z) => P.some(e => Math.hypot(e[12] - x, e[14] - z) < .12), H = pieces.filter(q => q.name === 'bar' || q.name === 'leaf'); if (H.length < 8 || P.length < 10) out.push('hardly a fence: ' + H.length + ' rails, ' + P.length + ' posts');
+    for (const { name, m: { elements: e } } of H) { const A = [e[12], e[14]], B = [e[12] + e[8], e[14] + e[10]]; if (!on(...A) || name === 'bar' && !on(...B)) out.push(name + ' at ' + A.map(v => v.toFixed(1)) + ' to ' + B.map(v => v.toFixed(1)) + ' ends in the air'); } }
+  return out; }
+{ const L = await rails(); say(!L.length, 'fence: both ends of every painted rail meet a post, every leaf hangs on one' + (L.length ? ': ' + L.length + ', ' + L.slice(0, 3).join('; ') : '')); }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { for (const t of ok) console.log('ok   ' + t); for (const t of bad) console.log('FAIL ' + t); console.log(bad.length ? bad.length + ' broken' : 'the village is whole'); process.exit(bad.length ? 1 : 0); }

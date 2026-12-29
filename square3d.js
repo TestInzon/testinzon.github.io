@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.868.0';
-import { chapelBell } from './chapel-bell.js?v=2.868.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.868.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.868.0';
-import { shadows } from './world-shadow.js?v=2.868.0';
-import { worldWater, worldStream } from './world-water.js?v=2.868.0';
-import { wide } from './world-ground.js?v=2.868.0';
+import { sails, LONG } from './mill-sails.js?v=2.869.0';
+import { chapelBell } from './chapel-bell.js?v=2.869.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.869.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.869.0';
+import { shadows } from './world-shadow.js?v=2.869.0';
+import { worldWater, worldStream } from './world-water.js?v=2.869.0';
+import { wide } from './world-ground.js?v=2.869.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -56,14 +56,6 @@ export function walkmap(w) {
   const by = new Map(); for (const t of trees) { const R = (t.fir ? 1.6 : 1.9) * t.k; for (let i = Math.floor((t.x - R) / 4); i <= Math.floor((t.x + R) / 4); i++) for (let j = Math.floor((t.z - R) / 4); j <= Math.floor((t.z + R) / 4); j++) { const k = i * 1000 + j; if (!by.has(k)) by.set(k, []); by.get(k).push([t.x, t.z, R]); } }
   const boughs = (x, z) => { const L = by.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)); return !!L && L.some(t => Math.hypot(t[0] - x, t[1] - z) < t[2]); };
   return { free, height, slide, way, kind, slope, clear, block, blocks, build, trees, trunks, /* the same as if no tree stood here: for whoever goes round a trunk exactly (move-ground.js) */ open: (x, z) => free(x, z) || shut.has(Math.floor((z - w.z) / w.c) * w.nx + Math.floor((x - w.x) / w.c)), boughs, w };
-}
-/* the plain firs came without a trunk, and one walks in under their boughs: here it is, five sides each, in the colours the other trunks have. It goes into the part its fir is in,
-   so there is nothing more to draw: the rare ones among what only strong devices show, the others among what always shows */
-function grow(parts, firs) {
-  const L = Object.values(parts), mine = new Map(L.map(p => [p, [[], []]])); for (const t of firs) { let best = null, bd = 1e9; for (const p of L) { if (!p.reach) { let r = 0; for (let i = 0; i < p.pos.length; i += 4) r = Math.max(r, Math.abs(p.pos[i]), Math.abs(p.pos[i + 2])); p.reach = r / p.scale; } const d = Math.max(Math.abs(t.x - p.mid[0]), Math.abs(t.z - p.mid[2])) / p.reach; if (d < bd) { bd = d; best = p; } } mine.get(best)[t.rare].push(t); }
-  for (const [p, both] of mine) { const n0 = p.pos.length / 4, T = [...both[1], ...both[0]], n = n0 + T.length * 10; if (!T.length) continue; const wide = (a, C) => { const b = new C(n * 4); b.set(a); return b; }, pos = wide(p.pos, Int16Array), night = wide(p.night, Uint8Array), day = wide(p.day, Uint8Array), I = [[], []]; let o = n0;
-    T.forEach((t, m) => { for (let i = 0; i < 10; i++) { const a = (i % 5) * TAU / 5 + m, up = i > 4, r = (up ? .10 : .19) * t.k, q = (o + i) * 4, c = up ? .72 : 1; [t.x + Math.cos(a) * r, t.y + (up ? 1.9 * t.k : -.1), t.z + Math.sin(a) * r].forEach((v, k) => { pos[q + k] = clamp(Math.round((v - p.mid[k]) * p.scale), -32767, 32767); }); [20, 14, 12].forEach((v, k) => { night[q + k] = v * c; }); [48, 40, 30].forEach((v, k) => { day[q + k] = v * c; }); } const X = I[m < both[1].length ? 0 : 1]; for (let i = 0; i < 5; i++) { const a = o + i, b = o + (i + 1) % 5; X.push(a, a + 5, b, b, a + 5, b + 5); } o += 10; });
-    const R = I[0].length / 3, C = I[1].length / 3, [a, b, c] = p.core, at = (c || a) * 3, idx = new (n > 65535 ? Uint32Array : Uint16Array)(p.idx.length + (R + C) * 3); idx.set(I[0]); idx.set(p.idx.subarray(0, at), R * 3); idx.set(I[1], R * 3 + at); idx.set(p.idx.subarray(at), (R + C) * 3 + at); Object.assign(p, { pos, night, day, idx, core: [a + R, b + R + C, (c || a) + R], end: p.end + R + C, away: p.away && p.away.map(([f, t, off]) => [f + R + C, t + R + C, off]) }); }
 }
 /* o.light: a phone's or a weak chip's version from the start. o.late: a function that says how many of the later files may come (0, 1, 2) */
 /* how fast the water runs, and where to: the village's river goes round the park from west to east */
@@ -117,13 +109,14 @@ export async function makeSquare(o = {}) {
     const T = new THREE.Mesh(parts.find(m => /^near/.test(m.name)).geometry, M); T.frustumCulled = false; await window.TPGL.ready(gl, T, cam, S, 5000, () => api.gone); if (!api.gone) await X.soon(); if (api.gone) { X.end(); return false; }
     shade = X; const was = thin; thin = P.mats.plain = M; group.traverse(m => { if (m.material === was) m.material = M; }); return true; })().finally(() => { rising = null; })); }
   const came = {};
-  const add = async n => { const F = await world(n); await new Promise(r => setTimeout(r, 0)); if (/^square-far/.test(n) && !F.trunks) { F.trunks = 1; grow(F.parts, map.trees.filter(t => t.fir && !(/light/.test(n) && t.rare))); } const w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
+  const add = async n => { const F = await world(n); await new Promise(r => setTimeout(r, 0)); const w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
   const api = { haze(a, b, k) { P.u.uHz.value.set(a, b, k); },
     group, map, bell, mill: mill.is, file: W, u, parts, water, shops: W.shops, get light() { return low; }, set light(v) { if (low !== !!v) map.trunks(!!v); low = !!v; },
     get shade() { return shade; }, enrich, waters,
     /* Ultra low: everything as plain as can be, but for what one stands beside */ get poor() { return poor; }, set poor(v) { poor = !!v; S.points.visible = !poor; },
     /* a thing that stands in the place but was baked on its own (two.js: the mill). moving: { part: [x, y, z] } parts that turn or slide, each in a group at that point: groups[part] */
-    /* a few milliseconds at a time */ async fell(f) { gone_.push(f); const breathe = window.TPGL.breather(4); for (const m of parts.filter(m => /^(near|park|far)/.test(m.name))) for (const x of cutting(m, f)) { const w = breathe(); if (w) await w; if (api.gone) return; } },
+    /* a shape nobody sees, for whoever asks what stands here: what is drawn by village-painted.js. Not in the group, so never drawn */ ghost(m) { parts.push(m); },
+    /* a few milliseconds at a time */ async fell(f) { gone_.push(f); if (api.yard) api.yard.fell(f); const breathe = window.TPGL.breather(4); for (const m of parts.filter(m => /^(near|park|far)/.test(m.name) && !m.userData.ghost)) for (const x of cutting(m, f)) { const w = breathe(); if (w) await w; if (api.gone) return; } },
     async piece(n, moving = () => ({})) { const F = await world(n), w = makeWorld(F, kit, { with: P }); if (api.gone) return null; const m = moving(F); for (const k in m) { const p = w.parts[k], g = new THREE.Group(); g.position.set(...m[k]); p.position.sub(g.position); w.group.add(g); g.add(p); (w.groups || (w.groups = {}))[k] = g; } w.file = F; group.add(w.group); take(w); worlds.push(w); if (Z) w.group.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); return w; }, onto,
     /* the later files, one after the other, only once somebody asks for them */
     async more(upTo = 2) { for (const n of ['square-park', 'square-far'].slice(0, upTo)) { if (api.gone) return; await (came[n] = came[n] || add(n + small)); } }, /* once each, however often it is asked for */
@@ -132,13 +125,13 @@ export async function makeSquare(o = {}) {
        high: how many dots the picture is high */
     cull(cam, high = 1000) {
       cam.updateMatrixWorld(); if (Z) { Z.sees(cam); C.set(...Z.back(id, cam.position)); } else C.copy(cam.position); fr.setFromProjectionMatrix(pj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const dots = cam.projectionMatrix.elements[5] * high / 2 / (poor ? 6 : low ? 3.6 : 1.9);
-      for (const m of parts) { const d = m.userData; m.visible = !d.away && (Z ? Z.seen(id, d.world) : d.whole || fr.intersectsBox(d.world)); if (!m.visible || d.whole) continue; const c = d.core, l = d.world.distanceToPoint(C); if (low !== d.lean || low) { const q = low && l > Math.max(3.4, P.u.uMe.value.w - .5) ? lean : thin; if (m.material !== veil && m.material !== q) m.material = q; d.lean = low; } let a = low ? c[0] : 0, b = low ? d.end : c[1]; if (!low && l > 34) { a = c[0]; b = d.end; } for (const [from, to, off] of d.plain) if (off > .2 && /^fountain/.test(m.name)) break; /* the golden 13 stays whole */ else if (off * dots < l || poor && off < .2 && l > 6) { a = from; b = to; } m.geometry.setDrawRange(a * 3, (b - a) * 3); } },
+      for (const m of parts) { const d = m.userData; if (d.ghost) continue; m.visible = !d.away && (Z ? Z.seen(id, d.world) : d.whole || fr.intersectsBox(d.world)); if (!m.visible || d.whole) continue; const c = d.core, l = d.world.distanceToPoint(C); if (low !== d.lean || low) { const q = low && l > Math.max(3.4, P.u.uMe.value.w - .5) ? lean : thin; if (m.material !== veil && m.material !== q) m.material = q; d.lean = low; } let a = low ? c[0] : 0, b = low ? d.end : c[1]; if (!low && l > 34) { a = c[0]; b = d.end; } for (const [from, to, off] of d.plain) if (off > .2 && /^fountain/.test(m.name)) break; /* the golden 13 stays whole */ else if (off * dots < l || poor && off < .2 && l > 6) { a = from; b = to; } m.geometry.setDrawRange(a * 3, (b - a) * 3); } },
     /* fine: 1 the ground's detail, the blades and the sun on the water, 0 none (Low, Ultra low) */
     update(t, k) { // k: { day, cam, vh, dt, fine, eye }  eye: where the camera is, in the place's own metres
       if (k.eye) { P.u.uEye.value.set(...k.eye); if (k.me) P.u.uMe.value.set(k.me[0], k.me[1], k.me[2], k.me[3] || Math.hypot(k.me[0] - k.eye[0], k.me[1] - k.eye[1], k.me[2] - k.eye[2])); else P.u.uMe.value.w = 0; P.u.uFine.value = k.fine || 0; P.u.uGlare.value = k.fine || 0; blades.group.visible = !!k.fine && !!k.at; if (blades.group.visible) blades.step(...k.at); }
       P.update(t, k); const dt_ = k.dt ?? Math.min(.06, Math.max(0, t - wetAt)); if (water) water.step(dt_, k); if (stream) stream.step(dt_, k); wetAt = t; S.tick(t, k); mill.hub.rotation.z = t * .35;
       for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a, -.25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); }
-      if (bell) { bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }
+      if (bell) { if (k.eye) bell.far(Math.hypot(k.eye[0] - W.bell[0], k.eye[1] - W.bell[1], k.eye[2] - W.bell[2])); bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }
       bird.instanceMatrix.needsUpdate = true;
       if (coming.length && inAt < 0) { inNow = coming.splice(0, Math.max(4, Math.ceil(coming.length / 4))); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
     dispose() { api.gone = true; if (bell) bell.end(); if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }

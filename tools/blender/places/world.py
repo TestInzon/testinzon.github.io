@@ -199,7 +199,7 @@ class World:
         s.probe=[]
         for name,D in s.data.items():
             P,G=D['V'],D['F']; N=normals(P,G); D['hid']=h=np.zeros(len(P),bool)
-            if name in ('hills','water'): continue
+            if name in ('hills','water','ghost'): continue
             h[:]=[q or shut(p,n) for p,n,q in zip(P,N,D['lo'])]; fan={}
             for i in np.nonzero(D['lo'])[0]:
                 if not shut(P[i]+N[i]*.10,N[i]): s.probe.append((name,i,P[i]+N[i]*.10,N[i])) # the plain version stands where the fine one is lit

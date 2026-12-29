@@ -1,6 +1,7 @@
 /* village-rim.js · where the village ends for now: a low wooden fence all the way round, open where the river runs, and a closed gate on every road that will
    go on one day. Nobody is stopped by nothing (the owner, 28 Dec 2026: "best to not limit where we can go as much possible to not ruin immersion").
-     const F = rim(P, 'village', posts, { light })      F.group      F.see()  what of it is in the picture      F.end()
+     const F = rim(P, 'village', posts, { light, S })      S: the painted pieces (village-painted.js): stake, tall, bar and leaf of tools/painted/village.py; without them it is built of plain ones
+       F.group      F.see()  what of it is in the picture      F.end()
    posts: [[x, z, y, next], …] all the way round, from the place's own file (rimline() in tools/blender/places/square.py): each stands on the ground as it is
    drawn; next: 1 rails to the post that follows, 2 a gate, 3 a gate that stands open, 0 nothing; { open }: a post without rails is left out. A rail is never a piece of its own length laid somewhere: it is drawn from one post to
    the next one, whatever the land does between them (29 Dec 2026, the owner: "This fence is broken"; the rails leaned the wrong way on every slope).
@@ -19,6 +20,11 @@ export function rim(P, id, posts, o = {}) {
     if (next === 1) { put(i, 2, along(a, b)); runs.push([a, b]); }
     if (next === 2) { const mid = [(x + q[0]) / 2, (y + q[2]) / 2, (z + q[1]) / 2], e = .02, l = [mid[0] + (x - mid[0]) * e, mid[1], mid[2] + (z - mid[2]) * e], r = [mid[0] + (b[0] - mid[0]) * e, mid[1], mid[2] + (b[2] - mid[2]) * e]; put(i, 3, along(a, l)); put(i, 3, along(b, r)); runs.push([a, l], [b, r]); }
     if (next === 3) { /* a gate that stands open: its two leaves lie back along the road, out of the way */ const w = Math.hypot(b[0] - x, b[2] - z) * .47, k = 1 / Math.hypot(x, z), ox = x * k * w, oz = z * k * w; for (const e of [a, b]) { const f = [e[0] + ox, e[1], e[2] + oz]; put(i, 3, along(e, f)); runs.push([e, f]); } } });
+  if (o.S) { /* the same places, painted pieces: a rail and a gate's leaf lie along z in them. Each stretch is one drawing */
+    const T = new THREE.Matrix4(), turn = new THREE.Matrix4().makeRotationY(Math.PI / 2) /* a piece lies along z, a stretch along x */, NAME = ['stake', 'tall', 'bar', 'leaf'], b = new THREE.Box3(), v = new THREE.Vector3();
+    for (const set of S) { const L = []; b.makeEmpty(); set.forEach((ms, n) => ms.forEach((m, i) => { b.expandByPoint(v.setFromMatrixPosition(m)); b.expandByPoint(v.set(1, 0, 0).applyMatrix4(m)); const k = .90 + .2 * Math.abs(Math.sin(i * 12.9 + n)); if (n < 2) L.push({ name: NAME[n], m, k }); else if (n === 3) L.push({ name: 'leaf', k, m: new THREE.Matrix4().multiplyMatrices(m, T.makeScale(1 / 2.1, 1, 1).clone().multiply(turn)) }); else for (const y of o.light ? [.80] : [.80, .42]) L.push({ name: 'bar', k: k + (y < .5 ? -.05 : .03), m: new THREE.Matrix4().multiplyMatrices(m, T.makeTranslation(0, y, 0).clone().multiply(turn)) }); }));
+      if (!L.length) continue; const q = o.S.built(L, o.open && !o.light ? 0 : 1, true); q.removeFromParent(); q.name = 'rim'; g.add(q); parts.push([q, b.clone().expandByScalar(2)]); }
+    return { group: g, runs, see() { for (const [q, b] of parts) q.visible = P.seen(id, b); }, end() { g.removeFromParent(); for (const x of made) x.dispose(); } }; }
   /* each stretch is one piece, whatever it is made of: a call to the chip costs a phone more than these few corners (v2.797.0; it was up to four a stretch) */
   const shapes = [stake, tall, rails, leaf], tint = [wood, wood, old, old];
   for (const set of S) { const b = new THREE.Box3(), v = new THREE.Vector3(), pos = [], nor = [], col = [], ix = []; let k = 0;

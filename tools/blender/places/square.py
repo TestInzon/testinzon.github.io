@@ -287,8 +287,25 @@ def bush_(seed,k=1.):
     if seed%2: # its flowers sit on the leaves
         V=pc[0][0]; d=[(math.cos(j*2.1+seed),.55+.5*R(j+seed),math.sin(j*2.1+seed)) for j in range(4)]; at={int(np.argmax((V-[0,.42*k,0])@np.array(q))) for q in d}; [pc.add(ball(.07*k,4,3),['#ff8fa8','#fff3df','#ffd35c'][seed%3],M(tuple(V[i]*[.96,1,.96])),opt=1) for i in sorted(at)]
     return pc
+def rock_(q,c): return Piece([]).add(lathe([(.80*q,-1.15),(1.04*q,-.12),(.92*q,.16*q),(.56*q,.46*q),(0,.56*q)],8),c)
+def stone_(c): return Piece([]).add(ball(.42,7,4),c)
 def shroom(seed): pc=Piece(); [(pc.add(lathe([(.05*q,-.05),(.04*q,.16*q)],5),'#f3ead8',M((x,0,z)),opt=q<1.2),pc.add(lathe([(0,.14*q),(.15*q,.13*q),(.11*q,.23*q),(0,.27*q)],7,(1,)),['#d94a3a','#e0913c'][seed%2],M((x,0,z)),var=0,opt=q<1.2)) for x,z,q in ((0,0,1.3),(.22,.10,.9),(-.10,.2,.7))]; return pc
 def log_(seed): pc=Piece(); pc.add(tube([(-1.1,.20,0),(0,.23,.05),(1.0,.19,0)],.22,8),'#7a5a42',low=(0,.4,.75)); [pc.add(cyl(.17,.17,.045,8),'#d9b98a',M(((.985,.19,0) if s>0 else (-1.085,.20,0)),(0,0,-s*HP)),var=0) for s in (1,-1)]; pc.add(tube([(.3,.35,.05),(.45,.62,.15)],.06,5,.04),'#7a5a42',opt=1); return pc
+# What stands in the village in the painted style (29 Dec 2026, the owner: "Stylised houses like this. Details like this in the models and texturing", "Even in general if possible") isn't baked here:
+# tools/painted/village.py and trees.py make it, village-painted.js draws it. The plain shapes above still stand in its place while the light is worked out, so its shade lies on the ground and nobody walks
+# through it; they go into a part of their own, "ghost", that is never written. THINGS says what stands where, for the head of the file (trees.py).
+THINGS=[]
+def ghosts(name,f):
+    def g(*a,**k): p=f(*a,**k); p.ghost=(name,a); return p
+    return g
+tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_=[ghosts(f.__name__,f) for f in (tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_)]
+_put=Piece.put
+def put_(s,p,m=None,tint=None,**o):
+    g=getattr(p,'ghost',None)
+    if g is None or m is None: return _put(s,p,m,tint,**o)
+    if o.get('lo'): return s
+    THINGS.append((g[0],g[1],np.array(m,float))); return _put(W['ghost'],p,m,tint)
+Piece.put=put_
 def hedge_(P,y): # along a line: rounded, uneven, its foot in the ground on both sides
     pc=Piece(); P=np.array(P,float); n=len(P); t=np.gradient(P,axis=0); t/=np.maximum(np.linalg.norm(t,axis=1,keepdims=True),1e-6); prof=[(-.44,-.35),(-.50,.42),(-.24,.86),(.22,.90),(.50,.45),(.44,-.35)]; m=len(prof); V=[]
     for i in range(n):
@@ -305,7 +322,7 @@ ACTS=(('showdown',.20,25.2,h_showdown),('impostor',.66,25.4,h_impostor),('where'
 # ---------- the whole of it ----------
 def layout():
     meta=dict(chim=[],glow=[],bulb=[],boats=[],benches=[],shops=[],doors=[]); sec=lambda x,z,n,o=0:int(((math.atan2(z,x)+PI*3+o)%TAU)//(TAU/n))
-    gnd=lambda x,z:'ground%d'%sec(x,z,4,PI/4); near=lambda x,z:'near%d'%sec(x,z,12); bare=lambda x,z:'bare%d'%sec(x,z,8,PI/8); park=lambda x,z:'park%d'%sec(x,z,8,PI/8); far=lambda x,z:(lambda r:'far%d'%(sec(x,z,5) if r<56 else 5+sec(x,z,6) if r<80 else 11+sec(x,z,8)))(math.hypot(x,z)) # small enough to be drawn plainer one by one
+    gnd=lambda x,z:'ground%d'%sec(x,z,4,PI/4); near=lambda x,z:'near%d'%sec(x,z,12); bare=lambda x,z:'bare%d'%sec(x,z,8,PI/8); park=lambda x,z:'park%d'%sec(x,z,8,PI/8); far=lambda x,z:(lambda r:'far%d'%(sec(x,z,6) if r<80 else 6+sec(x,z,8)))(math.hypot(x,z)) # small enough to be drawn plainer one by one; fewer since the trees are drawn by themselves (29 Dec)
     def landc(V):
         x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; s=(np.exp(-((z-river(x))/10.4)**6)*(r>30))[:,None]; return (c*(1-s)+sand*s)*(1+.10*noise(x/3,z/3)[:,None])
     PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
@@ -450,16 +467,16 @@ def layout():
         a=-PI*(.08+.84*R(i+3)); r=27+R(i+40)*30; x,z=r*math.cos(a),r*math.sin(a)
         if nt>34 or min(math.hypot(x-a,z-c) for a,c in PB+PL)<2.9 or stream.away(x,z)<5.2 or min(math.hypot(x-a,z-b) for a,b in TREES12)<5.5 or z<float(river(x))+12.5 or offroad(x,z)<2.6 or not clear(x,z,1.2) or (abs(x)<9 and z>-46) or math.hypot(x+50,z+40)<8: continue
         t=tree(i,1.05+.45*R(i+5),1 if R(i)>.4 else 0,i%5); 
-        if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t])
+        if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t]); t.ghost=('tree',(i,1.05+.45*R(i+5),0,7+i%2))
         pl(t,x,z,i,ch=park(x,z)); taken.append((x,z,3.4)); SOLID.append(('c',x,z,.5)); nt+=1
     print('trees near benches',[(round(a),round(b),[round(math.hypot(a-p,b-q),1) for p,q,e in taken if math.hypot(a-p,b-q)<3]) for a,b in ((16,-40.6),(31,-37.6),(12.4,-41.2),(34,-38.8),(21.3,-39.6))])
     for i,(x,z) in enumerate(PB): pl(bench(),x,z,PI,ch=park(x,z)); meta['benches'].append([x,z,3.142]); SOLID.append(('r',x,z,PI,1.15,.80)); taken.append((x,z,.8))
     for i,(x,z) in enumerate(PL): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.48))
     for i in range(900):
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
-        if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
+        if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and math.hypot(x+17,z+39.5)>3.3 and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
-        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].add((lambda q:lathe([(.80*q,-1.15),(1.04*q,-.12),(.92*q,.16*q),(.56*q,.46*q),(0,.56*q)],8))(.34+.3*R(i+s)),['#b8b0ac','#a49c9a','#c9c1bb'][i%3],M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
+        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].put(rock_(.34+.3*R(i+s),['#b8b0ac','#a49c9a','#c9c1bb'][i%3]),M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
     ci=20; tk=[]
     for ri in (1,2,3):
         P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
@@ -468,7 +485,8 @@ def layout():
                 q=12.+k*6.+(.8 if sd>0 else 0)+R(ci); p=at(q); d=at(q+.5)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; c=p+o*(4.7+R(ci+3)*1.0); x,z=c; ci+=1
                 if offroad(x,z)<3.6 or stream.away(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
                 tk.append((x,z,2.0)); ry=math.atan2(-o[0],-o[1]); W[park(x,z)].put(cottage(ci,3.8+R(ci+1)*.8),M((x,min(gy(x+a_,z+b_) for a_ in (-2,0,2) for b_ in (-2,0,2))-.02,z),(0,ry,0),1.08),paints(ci)); SOLID.append(('r',x,z,ry,2.5,2.1)); taken.append((x,z,3)); meta['chim'].append([round(x,2),round(gy(x,z)+6.4,2),round(z,2)]) if k<3 else 0
-            if k%2==0: q=at(12+k*6.+2.6); x,z=q+np.array([2.2,.6]); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
+            if k%2==0: # beside the road, on whichever side no house is close (29 Dec 2026: two stood in the middle of it)
+                q=at(12+k*6.+2.6); d=at(12+k*6.+3.1)-q; d/=np.hypot(*d); x,z=max((q+np.array([-d[1],d[0]])*sd_*2.45 for sd_ in ((1,-1) if k%4==0 else (-1,1))),key=lambda c:min([2.4 if stream.away(*c)>2 else 0,offroad(*c)]+[math.hypot(c[0]-a,c[1]-b)-e for a,b,e in tk])); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
     for i in range(30):
         a=.05+R(i+800)*(PI-.1); r=31+R(i+900)*15; x,z=r*math.cos(a),r*math.sin(a)
         if offroad(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
@@ -476,6 +494,7 @@ def layout():
     # ---- farms, hedges, woods: they come last ----
     C_=.5; gx_=np.arange(-114,114.01,C_); X_,Z_=np.meshgrid(gx_,gx_); LD=drawn(X_,Z_,C_); LD=np.where(LD<-90,np.array(ground(X_,Z_)),LD) # the land as it is drawn: what stands on it stands on that
     def ly(x,z): u=min(len(gx_)-1.001,max(0,(x+114)/C_)); v=min(len(gx_)-1.001,max(0,(z+114)/C_)); i,j=int(u),int(v); u-=i; v-=j; return float((LD[j,i]*(1-u)+LD[j,i+1]*u)*(1-v)+(LD[j+1,i]*(1-u)+LD[j+1,i+1]*u)*v)
+    global LY; LY=ly # for trees.py
     foot=lambda x,z,r:min(ly(x+r*math.cos(q),z+r*math.sin(q)) for q in (0,1.57,3.14,4.71))
     away_=lambda x,z:min(math.hypot(x+50,z+40)-10,math.hypot(x-30,z+90)-14,stream.away(x,z)-3,abs(z-float(river(x)))-11.5); homes=[]
     for i,(x0,z0) in enumerate([(-62,-84),(64,-80),(-84,20),(78,38),(-48,74),(40,84),(-22,-92)]):
@@ -547,8 +566,8 @@ def layout():
         y=ly(x,z); m=M((x,y-(.24 if kd<2 else .03),z),(0,i,0),.85+.5*R(i)); n+=1 # a bush sits in the grass, not on it (tools/settle.mjs)
         if kd<2: W[far(x,z)].put(bush_(i,1.0),m); SOLID.append(('c',x,z,.42)); taken.append((x,z,.6))
         elif kd==2 and wood: W[far(x,z)].put(shroom(i),m)
-        elif kd==3 and i%3==0 and wood: W[far(x,z)].put(log_(i),m); SOLID.append(('c',x,z,.8)); taken.append((x,z,1.2))
-        elif kd==4: W[far(x,z)].add(ball(.42,7,4),['#b0a8a4','#a09894','#c0b8b2'][i%3],M((x,y+.05,z),(0,i,0),(1.2,.72,1))); SOLID.append(('c',x,z,.42)); taken.append((x,z,.6))
+        elif kd==3 and i%3==0 and wood and offroad(x,z)>3.6: W[far(x,z)].put(log_(i),m); SOLID.append(('c',x,z,.8)); taken.append((x,z,1.2))
+        elif kd==4: W[far(x,z)].put(stone_(['#b0a8a4','#a09894','#c0b8b2'][i%3]),M((x,y+.05,z),(0,i,0),(1.2,.72,1))); SOLID.append(('c',x,z,.42)); taken.append((x,z,.6))
         else:
             for j in range(3):
                 x_,z_=x+.5*math.cos(j*2.1+i),z+.5*math.sin(j*2.1+i); m=M((x_,ly(x_,z_)-.02,z_),(0,i+j,0),.9+.6*R(i+j))
@@ -656,7 +675,7 @@ if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the pl
     import struct,gzip; meta=layout(); p=sys.argv[2]+'/square.w3d'; b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h.update(meta); q=json.dumps(h,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b[:4]+struct.pack('<I',len(q))+q+b[8+n:]; open(p,'wb').write(b); open(p+'.gz','wb').write(gzip.compress(b,9,mtime=0)); print('head',n,'to',len(q))
 elif __name__=='__main__':
     out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 32; t=time.time(); meta=layout(); W['fountain'].put(fountain()); W.build(); [print(n,sum(d['seg'][0]+d['seg'][1] for k,d in W.data.items() if k.startswith(p)),'strong,',sum(d['seg'][1]+d['seg'][2] for k,d in W.data.items() if k.startswith(p)),'light') for n,p in FILES]
-    ALL=list(W.data); res={}; W.hidden(); G=[n for n in ALL if n.startswith('ground')]
+    GHOST={'ghost'}; ALL=[n for n in W.data if n not in GHOST]; res={}; W.hidden(); G=[n for n in ALL if n.startswith('ground')]
     # the light of the last bake is kept beside the output (lit.npz): with KEEP=1 only parts whose own shape changed are baked again, a minute or two instead of twenty. What stands beside them keeps its old light: for small mends, not when something large moved
     import os,hashlib; KEY={n:hashlib.md5(np.round(W.data[n]['V'],3).astype('f4').tobytes()+np.asarray(W.data[n]['F'],'i4').tobytes()).hexdigest() for n in ALL}; KF=out+'/lit.npz'; KEPT=dict(np.load(KF)) if os.environ.get('KEEP') and os.path.exists(KF) else {}; LIT={'key/'+n:np.array(KEY[n]) for n in ALL}
     for night in (1,0):

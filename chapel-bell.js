@@ -21,13 +21,14 @@ export function chapelBell(o) {
   const clap = new THREE.Group(); clap.position.y = -.2; if (!few) clap.add(piece([[rod(.022, .62, 5), IRON, 0, -.31, 0], [new THREE.SphereGeometry(.075, 8, 6), IRON, 0, -.66, 0]])); pivot.add(clap); group.add(pivot);
   /* the beam it hangs from, the arm with the wheel, the rope with its woollen grip */
   still.push([new THREE.BoxGeometry(.14, .14, 1.9), WOOD, 0, .06, 0], [new THREE.BoxGeometry(.07, .07, 1.25).rotateY(.38), IRON, RX - .20, -.10, RZ - .52], [new THREE.TorusGeometry(.11, .028, few ? 4 : 6, few ? 8 : 16).rotateY(Math.PI / 2 + .38), IRON, RX, -.16, RZ - .10], [rod(.014, Math.hypot(RX - .3, RZ), 4).rotateX(Math.PI / 2).rotateY(Math.atan2(RX - .3, RZ)), ROPE, (RX + .3) / 2, -.05, RZ / 2]);
-  const long = 7.97, bands = [], rope = new THREE.Group(); for (let i = 0; i < 9; i++) bands.push([new THREE.CylinderGeometry(i === 0 ? .035 : .058, i === 8 ? .03 : .058, .1, few ? 5 : 8), WOOL[i % 3], RX, -long + .30 + i * .1, RZ]); const hang = [[rod(.02, long, 5), ROPE, RX, -.08 - long / 2, RZ], ...bands, [new THREE.SphereGeometry(.05, 6, 5), ROPE, RX, -long, RZ]]; if (few) still.push(...hang); else rope.add(piece(hang)); group.add(rope, piece(still));
+  const long = 7.97, bands = [], rope = new THREE.Group(); for (let i = 0; i < 9; i++) bands.push([new THREE.CylinderGeometry(i === 0 ? .035 : .058, i === 8 ? .03 : .058, .1, few ? 5 : 8), WOOL[i % 3], RX, -long + .30 + i * .1, RZ]); const hang = [[rod(.02, long, 5), ROPE, RX, -.08 - long / 2, RZ], ...bands, [new THREE.SphereGeometry(.05, 6, 5), ROPE, RX, -long, RZ]]; if (few) still.push(...hang); else rope.add(piece(hang)); const beam = piece(still); group.add(rope, beam);
   group.position.set(...o.at); group.rotation.y = o.q; group.scale.setScalar(K); const s = Math.sin(o.q), c = Math.cos(o.q), out = (x, z) => [o.at[0] + (x * c + z * s) * K, o.at[2] + (-x * s + z * c) * K];
   let from = -1e9, told = 0; const B = {
     group, hand: out(RX, RZ), foot: out(RX + .1, RZ + .75), get on() { return told < strikes.length || Math.abs(pivot.rotation.z) > .002; },
     /* pulled while it swings: it takes the pull the next time it comes through the middle, so it never jumps */
     ring(at) { from = at - from < 14000 && at > from ? from + Math.ceil((at - from) / BEAT) * BEAT : at; told = 0; },
     may: now => now - from > 3600 || now < from - 5000,
+    /* how far off whoever looks is: the clapper, the rope, the beam are thinner than a dot from there */ far(d) { clap.visible = d < 30; rope.visible = d < 48; beam.visible = few || d < 48; },
     step(now) { const t = (now - from) / 1000, a = swing(t); pivot.rotation.z = a; clap.rotation.z = -a * .55 + (t >= 0 && t < 16 ? swing(t - .16) * .9 : 0); rope.position.y = -.30 * Math.max(0, a) + .12 * Math.min(0, a); while (told < strikes.length && t >= strikes[told][0]) { if (t - strikes[told][0] < .4 && o.struck) o.struck(told, strikes[told][1]); told++; } },
     end() { G.forEach(g => g.dispose()); lit.dispose(); } }; told = strikes.length; return B;
 }

@@ -1,0 +1,132 @@
+"""village.py : what stands on the village's square and round it, in the painted style: the well, the four stalls (two of fruit and bread, the merchants' for clothes and for the house), the hay cart, bushes, a fallen
+log and the pieces of the fence (stake, tall, bar, leaf). Each fits the place and the size of the one it follows (tools/blender/places/village.py, square.py), so nobody walks another way because of it.
+python village.py NAME OUT.json [0-1]          packed by pack.py OUT village"""
+import rays; from iron import *; import chunky as K, parts as Q_
+fin=lambda a,b:(a,b)[min(K.LOD,1)]
+DARK,OAKC,LIGHT,IRON='#6e4a32','#94663f','#bb8a58','#474450'
+c0=Col(wood=DARK,dark='#4c3324',roof=['#b9553f','#c4634a','#a94a38','#cb7052'],stone=['#bdb2a6','#a89c94','#cbbfae','#9b9190'],iron=IRON)
+def well(): # a ring of set stones, two posts, a roof of thick tiles, the bucket on its rope
+    k=Kit(); k.add(lathe([(1.02,-.25),(1.02,1.10)],fin(22,18)),STONE,'#6f645f',var=0); k.add(flip(lathe([(.80,.55),(.80,1.18)],fin(22,18))),STONE,'#6b625e',var=0); k.add(lathe([(.82,.80),(0,.80)],16),GLASS,'#5b93b4',var=0)
+    rows=fin(4,3)
+    for r in range(rows):
+        n=11 if K.LOD==0 else 8
+        for i in range(n):
+            q=r*17+i*3.3; a0=(i+(r%2)*.5+.05*J(q))/n*TAU+.018; a1=(i+1+(r%2)*.5+.05*J(q+3.3 if i<n-1 else r*17))/n*TAU-.018; y0,y1=-.02+r*1.10/rows+.012,(r+1)*1.10/rows-.012; d=1.115+.05*R(q+5); g=fin(3,2); P=[(math.sin(a0+(a1-a0)*t),math.cos(a0+(a1-a0)*t)) for t in np.linspace(0,1,g)]
+            b=.035*fin(1,0); L=[]
+            I=lambda t,e:(math.sin(a0+(a1-a0)*t+(b if t<.5 else -b)*e),math.cos(a0+(a1-a0)*t+(b if t<.5 else -b)*e))
+            for u in range(g-1):
+                t0,t1=u/(g-1),(u+1)/(g-1); A,B=I(t0,1 if u==0 else 0),I(t1,1 if u==g-2 else 0); L.append(([(A[0]*d,y0+b,A[1]*d),(B[0]*d,y0+b,B[1]*d),(B[0]*d,y1-b,B[1]*d),(A[0]*d,y1-b,A[1]*d)],0)); C_,D_=P[u],P[u+1]; e=d-.05
+                L.append(([(A[0]*d,y1-b,A[1]*d),(B[0]*d,y1-b,B[1]*d),(D_[0]*e,y1,D_[1]*e),(C_[0]*e,y1,C_[1]*e)],1))
+                if b: L.append(([(C_[0]*e,y0,C_[1]*e),(D_[0]*e,y0,D_[1]*e),(B[0]*d,y0+b,B[1]*d),(A[0]*d,y0+b,A[1]*d)],1))
+            if b: A,C_=I(0,1),P[0]; B,D_=I(1,1),P[-1]; e=d-.05; L+=[([(C_[0]*e,y0,C_[1]*e),(A[0]*d,y0+b,A[1]*d),(A[0]*d,y1-b,A[1]*d),(C_[0]*e,y1,C_[1]*e)],1),([(B[0]*d,y0+b,B[1]*d),(D_[0]*e,y0,D_[1]*e),(D_[0]*e,y1,D_[1]*e),(B[0]*d,y1-b,B[1]*d)],1)]
+            k.add(hard(L),STONE,pick(c0.stone,q+1),var=.12)
+    n=fin(10,8)
+    for i in range(n): a=(i+.5)/n*TAU; w=2*math.sin(PI/n)*1.12-.03; k.add(box(w,.15+.03*R(i),.44,.045),STONE,pick(['#d2c6b6','#c5b9ab','#dbd0bf'],i),M((math.sin(a)*1.0,1.17,math.cos(a)*1.0),(0,a+.02*J(i),0)),var=.06)
+    for s in (1,-1):
+        k.add(sweep([(s*1.03,1.14,0),(s*1.02,1.8,0),(s*1.03,3.80,0)],.20,.20,.036,up=(0,0,1),wide=lambda t:1.12-.18*t),WOOD,OAKC,var=0)
+        for z in (1,-1): k.add(sweep([(s*1.03,2.45,0),(s*1.03,2.72,z*.18),(s*1.03,2.93,z*.48)],.11,.11,.022,up=(1,0,0)),WOOD,DARK,var=0)
+    for z in (1,-1): k.add(sweep([(-1.26,2.99,z*.50),(1.26,2.99,z*.50)],.12,.12,.024,up=(0,1,0)),WOOD,DARK,var=0) # what the roof lies on
+    k.add(sweep([(-1.28,2.36,0),(1.28,2.36,0)],.15,.15,.034,up=(0,1,0)),WOOD,LIGHT,var=0); k.add(tube([(-.20,2.36,0),(.20,2.36,0)],.135,fin(9,6)),WOOD,'#d9bf8c',var=0)
+    if K.LOD==0: [k.add(tube([(x+math.cos(a)*0,2.36+math.sin(a)*.143,math.cos(a)*.143) for a in np.linspace(0,TAU,11)],.017,4),WOOD,'#c8ab74',var=0) for x in (-.15,-.09,-.03,.03,.09,.15)]
+    k.add(tube([(1.26,2.36,0),(1.40,2.36,0),(1.42,2.10,.10),(1.62,2.08,.11)],.028,6),PLAIN,IRON,var=0); k.add(tube([(0,2.30,.13),(.01,1.66,.13)],.022,5),WOOD,'#d9bf8c',var=0)
+    b=Kit(); m=fin(10,7); [b.add(hard([([(math.sin(a)*.155,0,math.cos(a)*.155),(math.sin(a2)*.155,0,math.cos(a2)*.155),(math.sin(a2)*.215,.35,math.cos(a2)*.215),(math.sin(a)*.215,.35,math.cos(a)*.215)],0)]),WOOD,LIGHT,var=.16) for a,a2 in ((i*TAU/m,(i+.94)*TAU/m) for i in range(m))]; b.add(lathe([(.150,.02),(.200,.33),(.165,.33),(0,.27)],m,(1,)),WOOD,'#6b472f',var=0); [b.add(lathe([(r,y),(r+.016,y+.005),(r+.020,y+.05),(r+.004,y+.055)],m,(0,2)),PLAIN,IRON,var=0) for y,r in ((.05,.164),(.26,.200))]; b.add(tube([(math.cos(a)*.20,.33+math.sin(a)*.20,0) for a in np.linspace(0,PI,9)],.014,5),PLAIN,IRON,var=0); k.put(b,M((.01,1.18,.13),(0,.4,.05)))
+    v=Q_.Roof(2.06,1.30,3.02,.92,over=.34,side=.30,sag=.05,curve=1.08); q=Kit(); v.tiles(q,c0,3,fin(4,3),.42); v.boards(q,c0); v.ridge(q,c0,5,fin(6,4),.12); k.put(q)
+    return k
+def cloth(k,c1,w=3.6): # thick striped cloth between its poles: it sags, its front hangs down in scallops
+    n=9; y=lambda x,t:3.03-t*.60-.11*math.sin(t*PI)*(1+.45*math.sin(x*3)); z=lambda t:-.95+t*2.30; g=fin(5,2)
+    for i in range(n):
+        x0,x1=(i/n-.5)*w,((i+1)/n-.5)*w; col=c1 if i%2==0 else '#fbf0da'; bow=lambda u:.035*math.sin(u*PI); X=[0,.5,1] if K.LOD==0 else [0,1]
+        at=lambda u,t,o:(x0+(x1-x0)*u,y(x0+(x1-x0)*u,t)+bow(u)*.7*(1-t**3)+o,z(t)); H=[(at(b,0,-.002),at(a,0,-.002),at(a,0,.004),at(b,0,.004)) for a,b in zip(X[:-1],X[1:])] # its hem: closed at the back and at both ends
+        if i in (0,n-1): e=0 if i==0 else 1; H+=[(lambda q:q if e else q[::-1])((at(e,(j+1)/g,-.002),at(e,j/g,-.002),at(e,j/g,.004),at(e,(j+1)/g,.004))) for j in range(g)]
+        k.add(hard([(list(q),0) for q in H]),PLASTER,col,var=0)
+        for s,o,mat in ((1,.004,0),(-1,-.002,1)):
+            L=[]
+            for a,b in zip(X[:-1],X[1:]):
+                for j in range(g): t0,t1=j/g,(j+1)/g; P=[(x0+(x1-x0)*u,y(x0+(x1-x0)*u,t)+bow(u)*.7*(1-t**3)+o,z(t)) for u,t in ((a,t1),(b,t1),(b,t0),(a,t0))]; L.append((P if s>0 else [P[0],P[3],P[2],P[1]] ,0)) # both sides bent along the same line, or one looks through
+            m=np.concatenate([np.array(P,float) for P,_ in L]); F=[f for h in range(len(L)) for f in ((h*4,h*4+1,h*4+2),(h*4,h*4+2,h*4+3))]; uu=np.round(m,4); _,ix,inv=np.unique(uu,axis=0,return_index=True,return_inverse=True); k.add((m[ix],inv.ravel()[np.array(F)],np.zeros(len(F))),PLASTER,col if s>0 else '#e9d6b4' if i%2 else c1,var=0)
+        yb=y((x0+x1)/2,1); d=.30; P=[(x0,yb+.02),(x0,yb-.10)]+[((x0+x1)/2-math.cos(a)*(x1-x0)/2,yb-.12-math.sin(a)*(d-.12)) for a in np.linspace(.25,PI-.25,fin(6,3))]+[(x1,yb-.10),(x1,yb+.02)]; k.add(slab([(x,yy) for x,yy in P],.045,.014),PLASTER,col,M((0,0,1.335)),var=0); k.add(slab([(-x,yy) for x,yy in P[::-1]],.012,.004),PLASTER,col,M((0,0,1.335),(0,PI,0)),var=0)
+def dome(n): return lathe([(.93,-.36),(.86,.50),(0,1)] if K.LOD else [(.90,-.44),(.98,.12),(.66,.74),(0,1)],n) # a fruit, a loaf in a heap: nobody sees it from below
+def apple(k,p,r,col,seed): k.add(dome(6),PLAIN,col,M(p,(.3*J(seed),seed,.3*J(seed+1)),(r,r*.92,r)),var=.12); K.LOD==0 and seed%4==0 and k.add(box(.012,.05,.012,.003),WOOD,DARK,M((p[0],p[1]+r*.98,p[2]),(.3,0,.2)),var=0)
+def loaf(k,p,seed,s=1.,col=None): # a round-backed loaf with three cuts
+    col=col or pick(['#c98645','#d79a56','#b8743a'],seed); m=M(p,(0,seed*1.3,0),(.105*s,.082*s,.165*s)); k.add(dome(7),PLASTER,col,m,var=.05)
+    if K.LOD==0: [k.add(hard([([(-.06*s,.066*s,(z+.012)*s),(.05*s,.072*s,(z+.026)*s),(.06*s,.066*s,(z-.006)*s),(-.05*s,.072*s,(z-.022)*s)],0)]),PLASTER,'#f6e0b4',M((p[0],p[1]+.012*s,p[2]),(0,seed*1.3,0)),var=0) for z in (-.075,0,.075)]
+def crate(k,m,w=.58,d=.62): # slats and four corners, tipped to whoever buys
+    q=Kit()
+    if K.LOD: [q.add(box(w,.17,.03,.010),WOOD,LIGHT,M((0,.02,s*d/2)),var=.14) for s in (1,-1)]; [q.add(box(.03,.17,d,.010),WOOD,OAKC,M((s*w/2,.02,0)),var=.14) for s in (1,-1)]; q.add(sheet(1,1,lambda u,v:((.5-u)*-w,-.02,(.5-v)*-d*-1)),WOOD,'#7a5334',var=0); k.put(q,m); return
+    q.add(box(w-.04,.03,d-.04,.008),WOOD,'#7a5334',M((0,-.05,0)),var=0)
+    for s in (1,-1): [q.add(box(w,.075,.024,.010),WOOD,LIGHT,M((0,y,s*d/2)),var=.14) for y in (-.03,.065)]; [q.add(box(.024,.075,d,.010),WOOD,LIGHT,M((s*w/2,y,0)),var=.14) for y in (-.03,.065)]; [q.add(box(.05,.19,.05,.012),WOOD,OAKC,M((s*(w/2-.03),.015,z*(d/2-.03))),var=0) for z in (1,-1)]
+    k.put(q,m)
+def frame_(k,c1): # the stall itself: poles, counter, boards, cloth
+    for x in (1,-1):
+        for z,h in ((.80,2.40),(-.80,2.88)): k.add(sweep([(x*1.60,-.12,z),(x*1.60,h*.5,z+.01),(x*1.60,h,z)],.145,.145,.030,up=(0,0,1)),WOOD,DARK,var=0); k.add(box(.22,.15,.22,.034),STONE,'#b3a89c',M((x*1.60,.03,z)),var=.05)
+        k.add(sweep([(x*1.60,2.34,.86),(x*1.60,2.50,.10),(x*1.60,2.84,-.86)],.10,.12,.024,up=(0,1,0)),WOOD,DARK,var=0); k.add(sweep([(x*1.60,1.85,-.80),(x*1.60,2.15,-.70),(x*1.60,2.62,-.34)],.085,.085,.018,up=(1,0,0)),WOOD,OAKC,var=0)
+    k.add(sweep([(-1.76,2.34,.84),(0,2.32,.84),(1.76,2.34,.84)],.11,.11,.024,up=(0,1,0)),WOOD,DARK,var=0); k.add(sweep([(-1.76,2.84,-.82),(1.76,2.84,-.82)],.11,.11,.024,up=(0,1,0)),WOOD,DARK,var=0)
+    for z,w in ((.13,.27),(.41,.27),(.70,.29)): k.add(box(3.36,.085,w,.024),WOOD,LIGHT,M((0,.955,z),(0,0,.003*J(z*9))),var=.08)
+    n=9
+    for i in range(n): x=((i+.5)/n-.5)*3.14; k.add(box(3.14/n-.014,.84+.03*J(i),.055,.018),WOOD,pick([OAKC,'#a06f45','#8a5e3a'],i*2.3),M((x,.47,.80+.008*J(i+4)),(0,0,.010*J(i+7))),var=.08)
+    k.add(box(3.24,.10,.05,.016),WOOD,DARK,M((0,.24,.845)),var=0); k.add(box(3.24,.09,.05,.016),WOOD,DARK,M((0,.80,.845)),var=0); [k.add(box(.05,.84,.60,.016),WOOD,OAKC,M((s*1.57,.47,.48)),var=.05) for s in (1,-1)]
+    cloth(k,c1)
+def stall(c1,goods):
+    k=Kit(); frame_(k,c1); C=[['#d8432f','#c93a2c'],['#f08a2e','#f29a3e'],['#8fbf4a','#a2c957'],['#f2c84b','#eebb3a'],['#8a3f74','#9c4d84']]
+    for b in range(5):
+        x=(b-2)*.635; m=M((x,1.10,.44),(.30,0,.0)); crate(k,m)
+        if goods==0:
+            for i in range(fin(14,7)): n=4 if K.LOD==0 else (3,2)[(i%5)>2]; u=(i%n-1.5 if K.LOD==0 else (i%5)-(1 if n==3 else 3.5)); v=i//n if K.LOD==0 else i//5*2+(n==2); o=m@np.array([u*(.50/4 if K.LOD==0 else .185)+.015*J(i+b),.055+.028*R(i*3+b),(v-fin(1.7,1))*fin(.155,.20),1]); apple(k,o[:3],fin(.078,.10)*(.92+.16*R(i+b*7)),pick(C[b],i+b),i+b*13)
+        elif b in (0,3): [loaf(k,(m@np.array([(i%2-.5)*.25,.075,(i//2-1)*.17,1]))[:3],HP/1.3+.2*J(i+b),1.15) for i in range(6)]
+        elif b in (1,4): # rolls
+            for i in range(fin(12,9)): n=fin(4,3); u=(i%n)-(n-1)/2; v=i//n; o=m@np.array([u*(.50/n),.06+.02*R(i),(v-1)*.18,1]); k.add(dome(6),PLASTER,pick(['#dba05c','#e6b473','#cf8f4c'],i+b),M(o[:3],(0,i,0),(.082,.062,.082)),var=.06)
+        else: # long ones, standing up
+            for i in range(7): a=(i-3)*.075; o=m@np.array([a,.05,-.12+.10*(i%2),1]); k.add(tube([tuple(o[:3])]+[tuple(o[:3]+np.array([a*.4,.24,-.03]))]*(K.LOD==0)+[tuple(o[:3]+np.array([a*.7,.46+.05*R(i),-.05]))],.045,fin(7,4),.035),PLASTER,pick(['#d39148','#c98240','#dfa35a'],i),var=.06)
+    for i,(x,z,r) in enumerate(((1.15,1.12,.24),(1.62,1.18,.19),(-1.35,1.14,.22))): # baskets and a sack before it
+        q=Kit(); q.add(lathe([(.72,0),(.90,.40),(1.0,.92),(1.06,.98),(.96,1.04),(.86,.95),(0,.86)],fin(12,8),(3,)),WOOD,'#c99a5c',M(s=(r,r*1.35,r)),var=0); [q.add(tube([(math.sin(a)*r*(R_+.02),y*r*1.35,math.cos(a)*r*(R_+.02)) for a in np.linspace(0,TAU,fin(13,8))],.014,4),WOOD,'#a87a44',var=0) for y,R_ in ((.25,.83),(.5,.92),(.75,.97))] if K.LOD==0 else 0
+        for j in range(fin(8,5)): a=j*2.4; e=.0 if j==0 else fin(.58,.50); apple(q,(math.cos(a)*r*e,r*1.35*fin(.93,1.02)+(.05 if j==0 else .0)+.02*R(j),math.sin(a)*r*e),r*.36,pick(C[(i*2+goods)%5],j),j) if goods==0 else loaf(q,(math.cos(a)*r*e*fin(1,.7),r*1.35*fin(.93,1.03)+.03*R(j),math.sin(a)*r*e*fin(1,.7)),j,fin(.85,.75))
+        k.put(q,M((x,0,z)))
+    return k
+def stalla(): return stall('#d8503c',0)
+def stallb(): return stall('#4a6ca3',1)
+def hat(k,m,c,b,s=1.): q=Kit(); q.add(lathe([(.31,0),(.325,.012),(.32,.035),(.185,.045),(.170,.17),(.13,.215),(0,.23)],fin(14,8),(1,4)),PLASTER,c,var=0); q.add(lathe([(.190,.045),(.193,.05),(.186,.10),(.178,.105)],fin(14,8),(0,2)),PLASTER,b,var=0); k.put(q,m@M(s=s))
+def sign(k): k.add(lathe([(0,-.03),(.40,-.03),(.42,-.015),(.42,.02),(.40,.035),(0,.035)],fin(20,12),(1,3)),WOOD,'#fbf0da',M((0,2.63,1.40),(HP-.2,0,0)),var=0); k.add(tube([(math.cos(a)*.42,2.63+math.sin(a)*.412,1.415-math.sin(a)*.084) for a in np.linspace(0,TAU,fin(21,12))],.035,6),WOOD,OAKC,var=0)
+def shopwear(): # hats on the counter, scarves on a pole behind, a hat on its sign
+    k=Kit(); frame_(k,'#7a4fa0'); [hat(k,M((-1.12+i*.74,1.00,.40),(.10,i,0)),c,b,1.05) for i,(c,b) in enumerate((('#7a4fa0','#ffd35c'),('#2f7a4a','#f3e6cf'),('#d8503c','#ffffff'),('#e2bb6a','#46618c')))]
+    k.add(tube([(-1.6,2.42,-.74),(1.6,2.42,-.74)],.035,7),WOOD,OAKC,var=0)
+    for i,c in enumerate(('#e0503a','#46a0c8','#f2c84b','#7dbb5a','#c98af0')):
+        x=(i-2)*.62; f=lambda u,v,o:(x+(u-.5)*.27*(1+.08*v),2.46-v*(.80+.10*R(i)),-.728+(.05*math.sin(v*6+i)+.02*math.sin(u*9+i))*min(1,v*4)+o); a,b=fin(4,2),fin(6,3); k.add(sheet(a,b,lambda u,v:f(u,1-v,.022)),PLASTER,c,var=0); k.add(sheet(a,b,lambda u,v:f(1-u,1-v,.020)),PLASTER,c,var=0); k.add(sheet(a,1,lambda u,v:f(u,.90-v*.07,.026)),PLASTER,'#fff3df',var=0)
+    sign(k); hat(k,M((0,2.53,1.47),(-.2+.0,0,0),(1,1.35,.30)),'#7a4fa0','#ffd35c',.86); return k
+def shophome(): # lamps and plants on the counter, rolls of cloth and a cushion beside it, a lamp on its sign
+    k=Kit(); frame_(k,'#e0803a')
+    lampe=lambda m,c,s=1.:(k.add(lathe([(.16,-.01),(.13,.04),(.045,.10),(.05,.18),(.035,.30),(.018,.32),(.018,.50)],fin(10,6),(0,)),WOOD,OAKC,m@M(s=s),var=0),k.add(lathe([(.225,.27),(.235,.28),(.145,.53),(.13,.54),(0,.54)],fin(12,8),(0,2)),PLASTER,c,m@M(s=s),var=0))
+    [lampe(M((-1.1+i*.55,.985,.42)),c) for i,c in enumerate(('#ff8f4a','#6fc3e8','#c98af0'))]
+    for i in range(2): x=.60+i*.52; k.add(lathe([(.13,0),(.175,.20),(.20,.205),(.20,.25),(.165,.255),(0,.23)],fin(12,8),(2,)),PLASTER,'#c8744a',M((x,1.0,.44)),var=0); Q_.bush(k,M((x,1.27,.44)),.17,.17,.20,30,i*3+2,.075); [Q_.blossom(k,M((x+math.cos(a)*.14,1.38+.05*R(j+i),.44+math.sin(a)*.14),(-.7*math.sin(a),0,0)),['#ff8fa8','#ffd35c'][i],.05) for j,a in enumerate((.4,1.7,2.9))]
+    for i,c in enumerate(('#d8503c','#46618c','#e0a93a')): m=M((1.92+i*.26,-.02,.55-.1*i),(.06,0,-.05*i)); k.add(lathe([(.105,0),(.125,.015),(.125,1.22),(.105,1.24),(.05,1.20),(0,1.20)],fin(12,7),(0,2)),PLASTER,c,m,var=0); K.LOD==0 and k.add(lathe([(.129,.80),(.135,.805),(.135,.86),(.129,.865)],12,(0,2)),PLASTER,'#fbf0da',m,var=0)
+    k.add(ball(1,fin(14,8),fin(8,4)),PLASTER,'#e8615f',M((-2.12,.30,.70),(0,0,0),(.45,.31,.45)),var=0); k.add(ball(1,6,4),PLAIN,'#ffd35c',M((-2.12,.60,.70),(0,0,0),(.05,.03,.05)),var=0)
+    sign(k); q=M((0,2.47,1.47),(-.2,0,0),(1.0,.85,.30)); lampe(q,'#ff8f4a',.85); return k
+def cart(): # hay on two wheels, its shafts on the ground
+    import farm; was=farm.sh; farm.sh=lambda *a,**o:None; k=farm.cart(); farm.sh=was; HAYC=['#e2b657','#d9a946','#ebc56b','#cf9d42']
+    k.bend(lambda V:np.array(V)*np.array([.88,.95,.92])) ; hill=lambda x,z:.80+.58*max(0,(1-(x/1.12)**2))**.6*max(0,(1-(z/.72)**2))**.5
+    n=fin(12,7); k.add(sheet(n,fin(8,5),lambda u,v:((u*2-1)*1.06*-1,hill((u*2-1)*1.05,(v*2-1)*.68)+.04*J(round(u*40)+round(v*17)),(v*2-1)*.66)),TILE,'#c9973e',var=0); T=[]
+    for i in range(fin(330,90)): # each a few stalks: they lie on it like tiles and stick out at the edge
+        a=i*2.39996; r=math.sqrt((i+.5)/fin(330,90)); x,z=math.cos(a)*r*1.06,math.sin(a)*r*.68; y=hill(x,z)+.015; o=unit(np.array([x*.9,.9-.6*r,z*1.5])); t=unit(np.cross(o,(0,1,.2))*J(i)+np.array([J(i*3),-.35-.5*r,J(i*5)])); t=unit(t-o*(t@o)*.86); s=unit(np.cross(o,t))*fin(.028,.06); l=fin(.20,.30)*(.7+.6*R(i)); p=np.array([x,y,z]); e=p+t*l+o*.03; b=p-t*l*.4
+        k.add(hard([([b-s*.6,p+s+o*.02,e+s*.2,p-s+o*.02],0),([b-s*.6,p-s+o*.02,e+s*.2,p+s+o*.02],0)]),TILE,pick(HAYC,i*1.7),var=.12)
+    k.add(sweep([(-.62,.86,-.10),(-.55,1.75,-.05)],.05,.05,.012,up=(0,0,1)),WOOD,LIGHT,var=0); k.add(tube([(-.72,2.15,-.06),(-.70,1.86,-.05),(-.55,1.76,-.05),(-.40,1.86,-.05),(-.40,2.15,-.05)],.018,5),PLAIN,IRON,var=0); k.add(tube([(-.55,1.72,-.05),(-.55,2.17,-.05)],.018,5),PLAIN,IRON,var=0)
+    return k
+def bushes(seed,fl): # leaves, each one looking out, over a dark heart
+    k=Kit(); m=M((0,.10,0),(0,seed,0)); Q_.bush(k,m,.60,.56,.60,150,seed,.115)
+    if fl: [Q_.blossom(k,M((math.sin(a)*.44*math.cos(e)*1.18,.14+.60*math.sin(e)*1.08,math.cos(a)*.44*math.cos(e)*1.18))@M((0,0,0),(0,a,0))@M((0,0,.02),(-e,0,j)),fl[j%3],.085) for j in range(fin(11,7)) for a,e in ((j*2.39996+seed,.35+1.0*R(j*3+seed)),)]
+    return k
+def busha(): return bushes(1.3,None)
+def bushb(): return bushes(3.9,('#ff8fa8','#fff3df','#ff8fa8'))
+def log(): # lying, its bark ridged, moss on its back
+    k=Kit(); n=fin(9,6); k.add(tube([(-1.1,.20,0),(-.3,.23,.03),(.4,.22,.05),(1.0,.19,0)],.23,n,.20),WOOD,'#8a6548',var=0); [k.add(lathe([(.19 if s<0 else .165,0),(.17 if s<0 else .145,.03),(0,.03)],n,(0,)),WOOD,'#dcb887',M(((1.0,.19,0) if s>0 else (-1.1,.20,0)),(0,0,-s*HP)),var=0) for s in (1,-1)]; k.add(tube([(.3,.36,.05),(.40,.58,.12),(.52,.70,.18)],.07,6,.045),WOOD,'#8a6548',var=0)
+    for i in range(fin(34,12)): x=-.95+1.75*R(i*3+1); a=.9*J(i*5+2); k.add(Q_.leaf(fin(.075,.13)*(.8+.5*R(i))),LEAF,pick(['#6f9a45','#7fae4e','#5d8a3f'],i),basis((x,.215+math.cos(a)*fin(.240,.215),math.sin(a)*fin(.240,.215)),*(lambda z:(lambda x_:(x_,np.cross(z,x_),z))(unit(np.cross((J(i),.1,J(i+4)),z))))(unit(np.array([.2*J(i),math.cos(a),math.sin(a)])))),var=.08)
+    return k
+GREY=['#a58d74','#b0977c']
+def stake(): k=Kit(); k.add(sweep([(0,-.42,0),(.012,.5,.006),(0,.98,0)],.175,.165,.036,up=(0,0,1),wide=lambda t:1.06-.12*t),WOOD,GREY[0],var=0); k.add(lathe([(.112,.965),(.03,1.075),(0,1.08)],4,(1,),PI/4,PI/4+TAU),WOOD,GREY[1],var=0); return k
+def tall(): k=Kit(); k.add(sweep([(0,-.42,0),(0,.7,0),(0,1.52,0)],.28,.28,.050,up=(0,0,1)),WOOD,GREY[0],var=0); k.add(sweep([(0,1.50,0),(0,1.57,0)],.35,.35,.030,up=(0,0,1)),WOOD,GREY[1],var=0); k.add(lathe([(.215,1.57),(.03,1.74),(0,1.75)],4,(1,),PI/4,PI/4+TAU),WOOD,GREY[1],var=0); return k
+def bar(): k=Kit(); k.add(sweep([(0,0,0),(0,.012,.33),(0,-.012,.68),(0,0,1)],.135,.075,.026,up=(1,0,0)),WOOD,GREY[1],var=0); return k # 1 long along z, from post to post
+def leaf_(): # one leaf of a gate, 2.1 long along z, hung at 0
+    k=Kit(); [k.add(sweep([(0,y,0),(0,y,2.08)],.125,.075,.022,up=(1,0,0)),WOOD,GREY[1],var=.06) for y in (.28,.70,1.12)]; k.add(sweep([(.01,.28,.10),(.01,1.12,1.96)],.10,.055,.018,up=(1,0,0)),WOOD,GREY[0],var=0); [k.add(box(.095,1.02,.10,.022),WOOD,GREY[0],M((0,.70,z)),var=0) for z in (.08,2.02)]
+    if K.LOD==0: [k.add(slab([(0,-.035),(.40,-.012),(.40,.012),(0,.035)],.018,.006),PLAIN,IRON,M((.042,y,.46),(0,HP,0)),var=0) for y in (.28,1.12)]
+    return k
+NAMES=['well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf']
+def made(name,l): K.lod(l); return build(globals()['leaf_' if name=='leaf' else name](),cull=True,rays=32)
+if __name__=='__main__': d=made(sys.argv[1],int(sys.argv[3]) if len(sys.argv)>3 else 0); print(sys.argv[1],K.LOD,len(d['P']),'points',len(d['F']),'triangles'); save(d,sys.argv[2])
