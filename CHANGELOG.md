@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.876.0] — 2026-12-30 AEDT — The book quokka says that your choice counts for the whole world
+
+- **Asked by:** the owner, Dec 30, with a picture from the Fold: "Make this clearer that this selection changes the verses tested in the overworld."
+- **The question:** "Which verses should the whole world ask you?" comes first, and a small line under it says where: when you fish, sow, dive, race, turn the mill or water the tree.
+- **The answers** stand in the same order every time, each with what one gets (Revelation 1–3, the present pick, all 22 chapters), and a tick in the one that holds now.
+- **After it** the quokka confirms once: "Done! The whole world now asks Revelation 1–3", and says how to change it.
+- **The same words** on the verse itself, on the study plan's switch and in the handbook.
+- **The race circuit** follows the choice now too: with a plan or chosen verses its board offers only those. Merchants keep the verses of their page in the book.
+- **The speaker's face stays free:** whoever stands nose to nose with somebody who talks takes a step back, and the picture shows both from the side. The same for the quokka, all merchants and doves, and people.
+- **Also:** in the window for chapters the numbers no longer stay out of sight now and then.
+- **For the code:** float.js: `more` under an answer, a `note` under the words, `still: true` where nobody may step back.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet.
+
 ## ✨ [2.875.0] — 2026-12-30 AEDT — Dive anywhere the water is deep, and Lumi, Paddy and Finn need no helmet
 
 - **Straight from swimming:** in the sea, the lake and the deep parts of the river a blue button says "Dive" (잠수하기). One press, no window, no question. The round button then says "Up" (위로) and is held to rise.

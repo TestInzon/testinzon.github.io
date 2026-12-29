@@ -37,7 +37,7 @@ root.TPQuestCore = CORE; if (typeof module !== "undefined") module.exports = COR
 if (typeof document === "undefined") return;
 
 var W = {
-  from: { plan: ["From your study plan: {r}", "공부 계획에서: {r}"], pick: ["From the verses you chose: {r}", "고른 구절에서: {r}"], all: ["From all of Revelation", "요한계시록 전체에서"] }, soon: { plan: ["From the next verse on: {r}", "다음 구절부터: {r}"], all: ["From the next verse on: all of Revelation", "다음 구절부터: 요한계시록 전체"] },
+  from: { plan: ["The world asks your study plan: {r}", "어디서나 공부 계획: {r}"], pick: ["The world asks the ones you chose: {r}", "어디서나 고른 구절: {r}"], all: ["The world asks all of Revelation", "어디서나 요한계시록 전체"] }, soon: { plan: ["From the next verse on, the world asks {r}", "다음 구절부터 어디서나 {r}"], all: ["From the next verse on, the world asks all of Revelation", "다음 구절부터 어디서나 요한계시록 전체"] },
   to: { plan: ["Use my study plan", "공부 계획으로 하기"], pick: ["Use my chosen ones", "고른 구절로 하기"], all: ["Use all of Revelation", "계시록 전체로 하기"] },
   plan: ["Study plan: {n} of {t} verses learned · until {d}", "공부 계획: {t}절 중 {n}절 외움 · {d}까지"], whole: ["Type it all from memory", "모두 기억해서 써 보기"], wholeP: ["Then it counts for your study plan.", "그러면 공부 계획에 더해져요."],
   quest: ["Complete this verse, and {n} are yours.", "이 말씀을 완성하면 {n}를 드려요."], again: ["Complete this verse once more.", "이 말씀을 다시 한번 완성해 보세요."],

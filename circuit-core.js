@@ -59,10 +59,12 @@ function round(line, half){
 }
 function clean(right, n){ return n > 0 && n - right <= Math.floor(n / 6); }
 /* what is ready today, then what is still young or was missed last, then what comes next in the plan; for whoever has nothing yet, short ones. Never more than twelve */
+/* the player's one setting for the world (verse-source.js) holds here too: with a study plan or chosen verses only those come, what is due first */
 function order(store, today, due, source){
+  if (source && source.m !== "all" && source.keys && source.keys.length){ var own = {}, s = store && store.r || {}, L = []; source.keys.forEach(function(k){ own[k] = 1; }); [due || [], source.keys.filter(function(k){ return s[k] && (s[k].n || (s[k].b || 1) < 4); }), source.keys.filter(function(k){ return !s[k]; }), source.keys].forEach(function(K){ K.forEach(function(k){ if (own[k] && L.indexOf(k) < 0) L.push(k); }); }); return L.slice(0, 12); }
   var r = store && store.r || {}, had = Object.keys(r), o = [], put = function(k){ if (o.indexOf(k) < 0) o.push(k); }; (due || []).forEach(put);
   had.filter(function(k){ return r[k].n || (r[k].b || 1) < 4; }).sort(function(a, b){ return (r[b].n ? 1 : 0) - (r[a].n ? 1 : 0) || (r[a].b || 1) - (r[b].b || 1); }).forEach(put);
-  if (source && source.m !== "all" && source.keys) source.keys.filter(function(k){ return !r[k]; }).slice(0, 4).forEach(put); if (o.length < 4) FIRST.filter(function(k){ return !r[k]; }).forEach(put); if (o.length < 3) had.forEach(put); return o.slice(0, 12);
+  if (o.length < 4) FIRST.filter(function(k){ return !r[k]; }).forEach(put); if (o.length < 3) had.forEach(put); return o.slice(0, 12);
 }
 function time(ms){ var t = Math.round(ms / 100), m = Math.floor(t / 600), s = Math.floor(t % 600 / 10); return m + ":" + (s < 10 ? "0" : "") + s + "." + t % 10; }
 /* the record: { b: my best plain lap (ms), v: my best with a verse, k: { "5:9": 2 } clean laps with each }. Two devices: the better time, the more laps */

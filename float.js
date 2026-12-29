@@ -13,10 +13,13 @@
         tall    how much of the speaker is to be seen, metres (a tree; without it a character)        clear   [[x, z]] who stands there and may not come between
         cam     false: the camera stays as it is, only the picture moves over a little (one's own bag, a door, while riding)
         angle   from which side one sees the two, where the speaker knows it better: radians from the line between them, or a function of that line's own direction
+        still   nobody steps back for the picture (both hold on to something). Else whoever stands right before the speaker takes a step back, so that nobody covers the speaker's face
         noBack  whoever calls has the phone's back button in hand already
         near    farther away than this, metres, and the talk is over (5)           label   the speaker's name, for screen readers
         back()  Escape and the phone's back button: true when something was taken back, else the talk ends           done()  once it is all over
-     f.say(words, [{ word, icon, main, go }])      a speech bubble with up to three short answers. go() may say or show the next thing; without a word from it the talk ends
+     f.say(words, [{ word, icon, main, more, go }], note)      a speech bubble with up to three short answers. go() may say or show the next thing; without a word from it the talk ends
+             more: a small line under an answer that says what one gets. With it the answers are a choice that stays: one under the other, a ring before each, the tick in the one that holds (main)
+             note: a small line under the words
      f.show(node, { label, gone })     the small window: your own element, at most half the picture on a phone. It takes the bubble's place. Give its scrolling part overflow:auto; its most is var(--fl-most). gone() when it is over
      f.hold(yes)      stand quite still (a question is open). Typing, scrolling and a pointer over it do so by themselves
      f.leave()        back into the speaker
@@ -27,7 +30,7 @@
    no drift and no glow. Reduced motion: it stands still and only fades. Checked by tests/float.mjs; the plan: 13pages/friends-together/SCREEN.md. */
 (function(root){
 "use strict";
-var GAP = 12, clamp = function(x, a, b){ return Math.min(b, Math.max(a, x)); };
+var GAP = 12, ROOM = 1.65, clamp = function(x, a, b){ return Math.min(b, Math.max(a, x)); };
 /* where it lies and what stays free of it, both in px of the picture. high_: what can be seen above a phone's keyboard. side: 1 the speaker stands at the right */
 function place(W, H, seen, size, side, safe){
   var low = W < 600 && H >= W, m = low ? 10 : Math.max(GAP, Math.round(Math.min(W, H) * .035)), typing = seen < H - 120, foot = m + (typing ? 0 : safe || 0), w, most;
@@ -52,8 +55,14 @@ function Talk(o, from_){
     var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw;
     [.95, -.95, 1.25, -1.25, .6, -.6, 1.5, -1.5, .3, -.3].forEach(function(b, i){ var n = Math.sin(a + b), c = Math.cos(a + b), bad = i * .35, r; for (r = .8; r < 8.6; r += .3) if (V.tall(mx + n * r, mz + c * r) > y + r * .14 - .2) bad += (9 - r) * 1.4; for (r = 1.6; r < 7.6; r += .5) [-.7, 0, .7].forEach(function(w){ if (!V.map.free(mx + n * r + c * w * r * .22, mz + c * r - n * w * r * .22)) bad += r < 4 ? .5 : .22; });      // benches, posts and beds before the two
       (o.clear || []).forEach(function(g){ [mx, s[0], me.x].forEach(function(X, j){ var Z = [mz, s[1], me.z][j], ex = mx + n * 6, ez = mz + c * 6, vx = X - ex, vz = Z - ez, k = clamp(((g[0] - ex) * vx + (g[1] - ez) * vz) / (vx * vx + vz * vz), 0, 1); if (k < .97 && Math.hypot(g[0] - ex - vx * k, g[1] - ez - vz * k) < .95) bad += 3; }); });
+      if (!o.tall && Math.cos(b) > -.2) bad += Math.max(0, .95 - Math.hypot(dx, dz) * Math.abs(Math.sin(b))) * 7;      // my back never before the speaker's face
       var turn = Math.abs(Math.atan2(Math.sin(a + b - cur), Math.cos(a + b - cur))); bad += turn * .55; if (!best || bad < best.bad) best = { bad: bad, b: b }; });
     cam.ang = o.angle == null ? best.b : typeof o.angle === "function" ? o.angle(a) : o.angle; var q = a + cam.ang; cam.side = (s[0] - mx) * Math.cos(q) - (s[1] - mz) * Math.sin(q) >= 0 ? 1 : -1;
+  }
+  /* whoever stands nose to nose with the speaker covers their face from nearly every side (the owner's picture, 30 Dec 2026): a step back, or to the side where there is no room, and then the talk */
+  function room(){
+    var m = V.G.me, s = at(); if (o.still || o.tall || o.cam === false || !m || !s || !V.G.to || m.riding || V.G.doing && V.G.doing("me") === "sit") return; var d = Math.hypot(m.x - s[0], m.z - s[1]), a = d > .05 ? Math.atan2(m.x - s[0], m.z - s[1]) : 0; if (d < .3 || d >= ROOM - .25) return;
+    [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.5, -1.5].some(function(b){ var x = s[0] + Math.sin(a + b) * ROOM, z = s[1] + Math.cos(a + b) * ROOM; if (!V.map.free(x, z) || Math.abs(V.map.height(x, z) - V.map.height(m.x, m.z)) > .35) return false; V.G.to(x, z, Math.atan2(s[0] - x, s[1] - z)); return true; });
   }
   function view(C, me, dt){
     if (dead || !open || !me) return null; if (cam.ang === null) choose(me);
@@ -103,7 +112,7 @@ function Talk(o, from_){
     if (still && P.amp < .05){ tx = Math.round(P.x); ty = Math.round(P.y); P.x = tx; P.y = ty; P.vx = P.vy = 0; } else { var k = 34, c = 2 * Math.sqrt(k); P.vx += ((tx - P.x) * k - P.vx * c) * dt; P.vy += ((ty - P.y) * k - P.vy * c) * dt; P.x += P.vx * dt; P.y += P.vy * dt; }
     P.x = clamp(P.x, 4 - L.x, L.W - 4 - L.w - L.x); P.y = clamp(P.y, L.top + 4 - L.y, L.seen - 4 - L.h - L.y); var q = Math.max(1, Math.round((root.devicePixelRatio || 1) * 2)), w = "translate3d(" + Math.round(P.x * q) / q + "px," + Math.round(P.y * q) / q + "px,0)"; if (w !== P.w){ P.w = w; move.style.transform = w; } tail();
   }
-  V.also.push(step);
+  V.also.push(step); room();
 
   /* ── what it shows ── */
   function grow(from){
@@ -118,8 +127,8 @@ function Talk(o, from_){
     if (!pushed && !o.noBack){ pushed = true; try { history.pushState(Object.assign({}, history.state, { fl: 1 }), ""); } catch(e){ pushed = false; } }
   }
   function answer(b){ if (!open) return; var n = turn; play("tap"); if (b.go) b.go(); if (open && n === turn && !held) leave(); }
-  var turn = 0, content = null; function say(words, L_){
-    turn++; put("say", function(h){ var p = document.createElement("p"); p.className = "fl-words"; p.id = "flW"; p.textContent = words; h.appendChild(p); if (L_ && L_.length){ var r = document.createElement("div"); r.className = "fl-answers"; L_.slice(0, 3).forEach(function(a){ var b = document.createElement("button"); b.type = "button"; if (a.main) b.className = "primary"; b.innerHTML = (a.icon || "") + "<span></span>"; b.lastChild.textContent = a.word; b.addEventListener("click", function(){ answer(a); }); r.appendChild(b); }); h.appendChild(r); } }, words);
+  var turn = 0, content = null; function say(words, L_, note){
+    turn++; put("say", function(h){ var p = document.createElement("p"); p.className = "fl-words"; p.id = "flW"; p.textContent = words; h.appendChild(p); if (note){ var q = document.createElement("p"); q.className = "fl-note"; q.textContent = note; h.appendChild(q); } if (L_ && L_.length){ var r = document.createElement("div"), set = L_.some(function(a){ return !!a.more; }); r.className = "fl-answers" + (set ? " is-set" : ""); L_.slice(0, 3).forEach(function(a){ var b = document.createElement("button"); b.type = "button"; if (a.main) b.className = "primary"; b.innerHTML = (set ? '<i class="fl-ring" aria-hidden="true">' + (a.main ? a.icon || "" : "") + "</i>" : a.icon || "") + "<span></span>"; b.lastChild.textContent = a.word; if (set) b.setAttribute("aria-pressed", a.main ? "true" : "false"); if (a.more){ var u = document.createElement("small"); u.textContent = a.more; b.lastChild.appendChild(u); } b.addEventListener("click", function(){ answer(a); }); r.appendChild(b); }); h.appendChild(r); } }, note ? words + " " + note : words);
     var f = box.querySelector("button.primary") || box.querySelector("button") || box; f.focus({ preventScroll: true }); return F;
   }
   function show(node, x){ turn++; put("show", function(h){ h.appendChild(node); }, x && x.label); content = { node: node, gone: x && x.gone, home: null }; return F; }
