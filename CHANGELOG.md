@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏮 [2.787.0] — 2026-12-29 AEDT — At dusk the lamps come on one after the other
+
+- **Dusk:** the lamps, the windows and the lights on the strings no longer fade in all at once. The chapel's clock lights up first, then one after the other outwards, until the last houses. At dawn they go out the other way round.
+- **Every level of Graphics has it:** it is worked out at the corners of what is drawn, so it costs next to nothing.
+- **For the code:** makeWorld in impostor-3d/world.js takes `wave: [x, z]`, where the evening begins. The other places don't use it and look as before.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🐛 [2.786.0] — 2026-12-29 AEDT — The book quokka's last chapter stands whole on a phone on its side
 
 - **guide.js:** with the phone on its side, the chapters roll into sight with a little air above them only where there is room for it; chapter 22 was a dot too low.
