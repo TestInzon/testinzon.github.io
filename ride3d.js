@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.791.0';
-import { model } from './models3d.js?v=2.791.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.791.0';
-import { pack } from './ride-pack.js?v=2.791.0';
-import { friend } from './ride-two.js?v=2.791.0';
-import { spray, parted } from './spray.js?v=2.791.0';
-import { stride } from './walk3d.js?v=2.791.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.792.0';
+import { model } from './models3d.js?v=2.792.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.792.0';
+import { pack } from './ride-pack.js?v=2.792.0';
+import { friend } from './ride-two.js?v=2.792.0';
+import { spray, parted } from './spray.js?v=2.792.0';
+import { stride } from './walk3d.js?v=2.792.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -237,7 +237,7 @@ export function rides(o) {
   const sitUp = (a, hop) => { const p = Co.people.get(a.id), r = a.ride; if (!p || !r || r.who) return; if (r.kind === 'glider') { r.open = r.h > .3 ? 1 : 0; r.hopOff = false; hop = true; } p.stop(); p.riding = r; p.body.off(); p.spot.visible = false; const c = Math.cos(r.q), s = Math.sin(r.q), dx = p.x - r.x, dz = p.z - r.z, from = { x: dx * s + dz * c, z: -(dx * c - dz * s), y: p.y - r.y, q: turnTo(r.q, p.q) }; r.seat(p.w); r.root.updateMatrixWorld(true); if (hop) r.hop(from); p.step = (dt, t) => moved(a, p, dt, t); p.do_ = p.do; p.was = p.stop; busyHands(p, r, .35, () => null); };
   const sitDown = (a, now_) => { const p = Co.people.get(a.id), r = a.ride; if (!r || !r.who || !p || p.riding !== r) return; own(p, r.leave()); p.set(); };
   /* back on their own feet */
-  const own = (p, w) => { S.add(w.root); w.root.scale.setScalar(SIZE); delete p.step; if (p.do_) { p.do = p.do_; p.stop = p.was; delete p.do; delete p.stop; p.do_ = p.was = null; } p.riding = null; p.act = null; p.spot.visible = true; p.vx = p.vz = 0; p.body = stride(w, o.calm, v => { if (o.stepped && Math.hypot(p.x - (me() || p).x, p.z - (me() || p).z) < 7) o.stepped(p === me(), v); }); w.step = () => p.body.wear(p.x, p.z, p.q); p.y = G.y(p.x, p.z); };
+  const own = (p, w) => { S.add(w.root); w.root.scale.setScalar(SIZE); delete p.step; if (p.do_) { p.do = p.do_; p.stop = p.was; delete p.do; delete p.stop; p.do_ = p.was = null; } p.riding = null; p.act = null; p.spot.visible = true; p.vx = p.vz = 0; p.body = stride(w, o.calm, v => { if (o.stepped && Math.hypot(p.x - (me() || p).x, p.z - (me() || p).z) < 7) o.stepped(p === me(), v); }); w.step = p.afoot; /* the same as before the ride, with what the arms do: a rod is held again, and doesn't lie on the ground */ p.y = G.y(p.x, p.z); };
   /* a friend takes the second place (ride-two.js), and leaves it again */
   const seat2 = (a, id, hop) => { const p = Co.people.get(id), r = a.ride; if (!p || !r || !r.who || r.two || p.riding) return; const c = Math.cos(r.q), s = Math.sin(r.q), dx = p.x - r.x, dz = p.z - r.z, from = { x: dx * s + dz * c, z: -(dx * c - dz * s), y: p.y - r.y, q: turnTo(r.q, p.q) }; p.stop(); p.body.off(); p.spot.visible = false; const f = friend(r, p.w); a.guest = id; p.riding = f; if (r.kind === 'glider') { f.legs = stride(p.w, o.calm, f.steps); f.legs.at = null; } r.root.updateMatrixWorld(true); if (hop && Math.hypot(from.x, from.z) < 6) f.hop(from); else f.sit();
     p.step = dt => { p.x = f.x; p.z = f.z; faces(p, f, r, dt); p.vx = Math.sin(r.q) * r.v; p.vz = Math.cos(r.q) * r.v; p.going = Math.abs(r.v) > .25; p.in = 1; }; p.do_ = p.do; p.was = p.stop; busyHands(p, f, .25, what => { if (what === 'wave' || what === 'five') f.wave(); return null; }); if (p === me() && gst) gst.seated = true; say('along', { kind: r.kind, id, name: id[0] === '~' ? '' : o.name ? o.name(id) : '', on: a.id, mine: p === me() || a.id === (me() && me().id) }); };

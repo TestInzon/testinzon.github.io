@@ -7,8 +7,8 @@
      A person in a boat (boat3d.js) fishes just the same: only where they stand moves
      await fish(name, lite)   one fish, ready to swim: { root, swim(t, k, bend), dispose() } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.791.0';
-import { spray } from './spray.js?v=2.791.0';
+import { MOVES, arm } from './together-moves.js?v=2.792.0';
+import { spray } from './spray.js?v=2.792.0';
 const BASE = new URL('./fish/', import.meta.url).href, version = '?v=1', SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* ── a fish ── points, colours and what each point belongs to (body, tail and fins, left fin, right fin), from tools/blender/fish */
 function read(b) {
@@ -84,7 +84,7 @@ export function fishes(o) {
   const splash = (x, z, k = 1) => { const y = level(x, z); rings.ring(x, y, z, 1.1 * k, 1.5, .85); if (!o.calm) for (let i = 0; i < 7 + 9 * k; i++) { const a = i * 2.4, r = .06 + .1 * k * Math.abs(Math.sin(i * 7.3)), v = .5 + .8 * k * Math.abs(Math.sin(i * 3.1)); drops.puff(x + Math.cos(a) * r, y + .05, z + Math.sin(a) * r, Math.cos(a) * v, 1.1 + 1.3 * k * Math.abs(Math.cos(i * 5.7)), Math.sin(a) * v, .05 + .05 * k, .55 + .25 * k, .95, '#f4fbff'); } };
   /* somebody with a rod */
   class One {
-    constructor(p) { this.p = p; this.id = p.id; this.rod = new Rod(COLS[p.info.avatarId] || '#0a62d0', o.lite); this.float = floater(); this.line = new Line(); S.add(this.float, this.line.o); p.w.root.add(this.rod.root); const s = p.w.root.scale.x || 1, a = arm(p), g = p.w.girth(); this.reach = a.long / s * (SHORT[p.w.id] || 1); this.hip = a.x / s; this.high = a.y / s; this.trunk = g; const y = this.y = this.high - this.reach * .46, r = g[clamp(Math.floor(y / .05), 0, g.length - 1)]; this.front = r[1]; this.wide = r[0]; this.deep = p.w.armAt.L.z; this.b = V(); this.bend = V(); this.up = .55; this.yaw = 0; this.k = null; this.phase = ''; this.t0 = 0; this.fish = null; this.crank = 0; this.sk = {}; this.show = 0; this.x = this.z = 0; this.fq = 0; this.lean = 0; this.last = 0; [this.turn, this.lift, this.near, this.wind_ = .22, this.apart = .208] = (window.STAND_ || STAND)[p.w.id] || [SIDE, 0, .42]; this.pos = V(-.17, y, this.front); this.yaw = this.turn; }
+    constructor(p) { this.p = p; this.id = p.id; this.rod = new Rod(COLS[p.info.avatarId] || '#0a62d0', o.lite); this.float = floater(); this.line = new Line(); S.add(this.float, this.line.o); p.w.root.add(this.rod.root); this.rod.root.visible = false; /* until it is in the hands: wear() */ const s = p.w.root.scale.x || 1, a = arm(p), g = p.w.girth(); this.reach = a.long / s * (SHORT[p.w.id] || 1); this.hip = a.x / s; this.high = a.y / s; this.trunk = g; const y = this.y = this.high - this.reach * .46, r = g[clamp(Math.floor(y / .05), 0, g.length - 1)]; this.front = r[1]; this.wide = r[0]; this.deep = p.w.armAt.L.z; this.b = V(); this.bend = V(); this.up = .55; this.yaw = 0; this.k = null; this.phase = ''; this.t0 = 0; this.fish = null; this.crank = 0; this.sk = {}; this.show = 0; this.x = this.z = 0; this.fq = 0; this.lean = 0; this.last = 0; [this.turn, this.lift, this.near, this.wind_ = .22, this.apart = .208] = (window.STAND_ || STAND)[p.w.id] || [SIDE, 0, .42]; this.pos = V(-.17, y, this.front); this.yaw = this.turn; }
     /* a place one of the hands can get to: no farther from its shoulder than the arm is long */
     can(side, v) { a_.set(side * this.hip, this.high, this.deep); b_.subVectors(v, a_); const l = b_.length(), m = this.reach * 1.10 + .045; return l > m ? v.copy(a_).addScaledVector(b_, m / l) : v; }
     /* the rod where both hands get to it, whichever way it points: pulled in towards the shoulders as far as needed, and never into the belly */
@@ -104,6 +104,7 @@ export function fishes(o) {
     drop() { if (this.fish && this.fish.o) this.fish.o.dispose(); this.fish = null; }
     /* the rod and the hands, in the character's own space; called by the company while the body is being posed (MOVES.fish) */
     wear(w) {
+      this.rod.root.visible = true;
       const t = clock(), dt = Math.min(.1, Math.max(0, (t - (this.last || t)) / 1000)); this.last = t; const u = (t - this.t0) / 1000, P = this.phase; let pitch = .50, yaw = this.turn, pull = 0, side = 0, lean = 0, fast = 9, wind = 0, hold = true, y = this.y, z = this.front + .02, x = -Math.max(.17, this.wide * this.near), high = this.lift;
       if (P === 'c') { if (u < -.32) { pitch = 1.72; high += this.wind_; z -= .05; lean = -.07; fast = 13; } else if (u < .08) { pitch = .12; high += .10; lean = .16; fast = 24; side = 0; pull = -.45; } else { const n = this.W && u * 1000 - T_().N.fly, b = n && this.W.bite; pitch = .50 + Math.sin(t / 900) * .015; if (n > b) { pitch = .28 + Math.sin(t / 34) * .03; pull = .42; fast = 20; } else for (const q of this.W ? this.W.nibbles : []) if (n > q && n < q + 330) { pull = .16; pitch = .44; } } }
       if (P === 'h') { const T = this.T; pitch = T && T.dart ? .70 : .88; lean = T && T.dart ? -.15 : -.10; if (T) { const s = T.dart ? T.side : Math.sin(t / 700) * .35; yaw = this.turn + s * .22; pull = T.dart ? .92 : T.held ? .66 : .34; side = s * -.35; wind = T.held && !T.dart ? 13 : T.dart && T.held ? 3 : 0; if (T.dart) pitch += Math.sin(t / 38) * .025; } else pull = .6; fast = 10; }

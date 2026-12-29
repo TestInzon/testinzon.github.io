@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.792.0] — 2026-12-29 AEDT — One can fish right after a ride, and the rod is held
+
+- **After every ride the rod lay on the ground** while fishing: getting off a vehicle gave back the walk, but not what the arms do (ride3d.js). It is the same fault the owner saw on a phone; the version before mended another way to it. The watering can comes from the same place.
+- **"Fish here" at the water also with one's own vehicle parked behind:** "Get on" used to take its place for 2.5 metres around. Now the button goes by what one looks at or stands right at; what merely lies about comes after the water (near.js).
+- A rod is only drawn once it is in the hands: on slow phones it was seen at the feet for a moment.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/fish-again.mjs also fishes after a hoverboard and a motorbike and fails without this change; hoverboard, motorbike, skateboard and car tried one after the other, and after diving.
+- **Status:** On Test. Real phones still to come.
 ## 🐛 [2.791.0] — 2026-12-29 AEDT — "Ride along" always finds its seat, also when the driver just stands there with a hang glider
 
 - **What was wrong:** after a flight the glider kept an old wish to fold. When a friend then pressed "Ride along", they were given their place and thrown off again a fifth of a second later, and read "No free seat just now". It happened about every second time.
