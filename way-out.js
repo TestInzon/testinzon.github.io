@@ -86,7 +86,7 @@ function ask(o){
 function go(o){
   if (going) return; going = true; o = o || {}; var e = document.createElement("div"), at = o.at || [innerWidth / 2, innerHeight * .46]; e.className = "wo-light"; e.style.setProperty("--x", Math.round(at[0]) + "px"); e.style.setProperty("--y", Math.round(at[1]) + "px");
   document.body.appendChild(e); play("doorUp"); void e.offsetWidth; e.classList.add("on");
-  try { sessionStorage.removeItem("tp_sq_at"); } catch(x){}      // out of the door one stands at the square, not where one was the last time
+  if (root.TPSpot) TPSpot.clear();      // out of the door one stands at the square, not where one was the last time
   var url = "square.html?from=" + (o.from === "visit" ? "visit" : "house") + (o.with ? "&with=" + Math.floor(o.with[0]).toString(36) + "." + o.with[1] : "");
   setTimeout(function(){ rrgGo(url, !o.back); }, calm() ? 120 : 620); setTimeout(function(){ going = false; e.remove(); }, 9000);
 }

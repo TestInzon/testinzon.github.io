@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧭 [2.785.0] — 2026-12-29 AEDT — Back to the village, right where you stood
+
+- **The button:** whoever was in the village today sees "Back to the village" at the top of Home. It puts them where they stood, looking the same way.
+- **Every way out counts:** the menu, a door, the phone's back button, the app put away or closed. The spot stays on the device for the rest of the day.
+- **From the water, the air or the reef:** you stand on firm ground close by. From a vehicle: you are on foot, and it comes rolling up beside you.
+- **As before:** a game that waits ("Return to Session") comes first in that place. Out of the garage's door you start at the square.
+- **For the code:** `TPSpot` in leave-seat.js has the one rule (get, keep, clear, on); a merchant or another place gets its own `in` later. square.js `keep`, `back`; app-common.js draws the button in the bar's own slot.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🔔 [2.784.0] — 2026-12-29 AEDT — The chapel's bell rings, and a dropped line leaves nobody alone
 
 - **The bell:** a rope hangs beside the chapel's door. "Ring the bell" pulls it: the golden bell swings and rings, white doves fly out of the tower and the picture looks up at them until you walk on. Everybody in the village sees and hears the same, quieter from further away.

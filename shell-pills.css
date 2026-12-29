@@ -323,6 +323,11 @@ html:not([data-theme="dark"]) .tb-session{ color:#A8380A; border-color:rgba(168,
 html:not([data-theme="dark"]) a.tb-session.tb-session, html:not([data-theme="dark"]) a.tb-session.tb-session:hover, html:not([data-theme="dark"]) a.tb-session.tb-session:focus-visible{ background-color:rgba(255,255,255,.94); }
 html[data-theme="dark"] a.tb-session.tb-session, html[data-theme="dark"] a.tb-session.tb-session:hover, html[data-theme="dark"] a.tb-session.tb-session:focus-visible{ background-color:rgba(13,20,27,.92); }
 
+/* back to the village: the same place and shape, but a calm pill like its neighbours; the orange is for a game that waits */
+html .tb-session.tb-village{ display:inline-flex; align-items:center; gap:7px; min-height:40px; box-sizing:border-box; } html .topbar.fit-tight .tb-session.tb-village{ max-width:132px; } html .topbar.fit-tight .tb-village .tp-ic{ display:none; } html .tb-village .tp-ic{ width:1.15em; height:1.15em; flex:none; }
+html:not([data-theme="dark"]) .tb-session.tb-village{ color:#063279; border-color:rgba(255,255,255,.35); }
+html[data-theme="dark"] .tb-session.tb-village{ color:#FFFFFF; border-color:rgba(255,255,255,.14); }
+
 /* v2.97.0: a long unbroken name (20 letters are allowed, and Korean ones are
    twice as wide) pushed this pill past the edge of a phone. It now stays in
    the bar. v2.308.0: on one line, then …. With two lines, a name of nine

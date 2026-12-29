@@ -3505,6 +3505,8 @@ const RRG_STRINGS = {
   "shell.account":   { en: "Account", ko: "계정" },
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
+  "shell.village":   { en: "Back to the village", ko: "마을로 돌아가기" },
+  "shell.villageTitle": { en: "Right where you stood", ko: "서 있던 자리 그대로예요" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
@@ -8538,7 +8540,13 @@ function rrgRenderSessionPill(){
   const game = s && s.code ? (s.game === "impostor" ? "impostor" : s.game === "stamp" ? "stamp" : together ? s.game : "showdown") : "";
   const here = window.location.pathname.split("/").pop().toLowerCase().replace(/\.html$/, "");   // the site opens without .html too
   const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");   // where friends study, a page isn't always in the room: the pill stays until it is (TPSeat.here)
-  if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){ slot.innerHTML = slot._pill = ""; return; }
+  if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){
+    // On Home, for whoever was in the village today: the same place in the bar leads back to where they stood (TPSpot in leave-seat.js). A game that waits comes first
+    const spot = here === "home" && window.TPSpot && TPSpot.get();
+    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + rrgT("shell.village") + "</span></a>" : "";
+    if (slot._pill !== v || !v !== !slot.firstElementChild){ slot._pill = v; slot.innerHTML = v; }
+    return;
+  }
   rrgVerifySessionPill(s);
   const at = /^[A-Z2-9]{6}$/.test(s.code) ? "?code=" + s.code : "";   // v2.494.0: with its code, or a room open on another page of mine said "not from this tab"
   const html = together
@@ -8576,6 +8584,7 @@ RRG.verifySessionPill = rrgVerifySessionPill;
 // v2.173.0: a game page whose player signed out somewhere else says why it let go.
 RRG.leftWords = function(why, code){ return rrgT(why === "signedIn" ? "seat.signedIn" : why === "switched" ? "seat.switched" : why === "moved" ? "seat.moved" : why === "left" ? "seat.left" : why === "elsewhere" ? "seat.elsewhere" : "seat.signedOut", { code: code }); };
 if (window.TPSeat) TPSeat.onChange(rrgRenderSessionPill);
+if (window.TPSpot){ TPSpot.on(rrgRenderSessionPill); window.addEventListener("storage", function(e){ if (e.key === TPSpot.KEY) TPSpot.told(); }); }
 
 // ── Profile panel (v2.2.0, items 11+12) ──
 // The owner: clicking the profile at top right should open "a smooth but

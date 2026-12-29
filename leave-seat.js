@@ -41,9 +41,9 @@
     // the room and the round they were in (this tab)
     room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog", "tpWhereShown"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
-    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_let", "tp_open", "tp_vl_back", "tp_photo_with", "tp_sq_at", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
+    tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_let", "tp_open", "tp_vl_back", "tp_photo_with", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, and what the bell has shown them, and whether their name stands in the list at the village's tree
-    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_sq_how", "tp_sq_sprint", "tp_ws_seen", "tp_near_hints", "tp_fish_easy", "tp_home_bare", "tp_tree_name", "tp_stickers|*"]
+    device: ["tp_app_seat", "rrgSentInvites", "rrgPendingGoogleLink", "tp_show_achievements", "tp_show_status", "tp_device_notifications", "tp_owed", "tp_bd_grey", "tp_bell", "tp_bell_due", "tp_bell_rung", "tp_here", "tp_desk", "tp_mine", "tp_study_cursors", "tp_sq_how", "tp_sq_at", "tp_sq_sprint", "tp_ws_seen", "tp_near_hints", "tp_fish_easy", "tp_home_bare", "tp_tree_name", "tp_stickers|*"]
   };
   // A choice made here that the account has not confirmed yet (OWED below) is theirs too.
   // Copies of what the account keeps: "tp_of|<name>" says whose each is.
@@ -445,6 +445,16 @@
   // Never type such a number into a sentence: tests/check-v2-how-many.js fails for it. { fewest a round needs, most a room holds }
   /* the village (square.html): the one switch. false: no way leads there any more, and the page itself goes Home */
   window.TP_SQUARE = true;
+  /* where somebody stood in the world, for the way back (the owner, 29 Dec 2026: "when I go back to menu while I was in the overworld is there a button to go
+     back to original spot?"). ONE RULE for every way out, the menu, a door, the phone's back button, the app put away: the spot stays, on this device, for the
+     rest of the day, and for six hours when the day ends sooner. Only out of the door of a garage (way-out.js) one starts at the square again.
+       get()      { in: "village", x, z, q, r: rides, t } or null      keep(o)      clear()      on(f): it changed, here or in another page of the site
+     Whoever adds a place to come back to (a merchant, another place of the world) gives it its own "in"; square.html goes by it */
+  window.TPSpot = (function(){
+    var K = "tp_sq_at", L = []; function day(t){ return new Date(t).toDateString(); } function tell(){ L.forEach(function(f){ f(); }); }
+    return { KEY: K, told: tell, get: function(){ var o = null; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch(e){} var n = Date.now(); return window.TP_SQUARE !== false && o && isFinite(o.x) && isFinite(o.z) && isFinite(o.q) && o.t <= n + 6e4 && (day(o.t) === day(n) || n - o.t < 6 * 36e5) ? o : null; },
+      keep: function(o){ o.t = Date.now(); try { localStorage.setItem(K, JSON.stringify(o)); } catch(e){} tell(); }, clear: function(){ try { localStorage.removeItem(K); } catch(e){} tell(); }, on: function(f){ L.push(f); } };
+  })();
   var ROOMS = {
     showdown: { fewest: 1, most: 30 },   // Fast & Victorious. Above ten: teams, one race, big-room.js. THE WAY BACK in one step: 10 here and in the next line
     stamp:    { fewest: 1, most: 30 },   // Stamp the Word

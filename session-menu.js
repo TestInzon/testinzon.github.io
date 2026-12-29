@@ -217,7 +217,7 @@ function dress(slot){
   if (!b){ b = document.createElement("button"); b.type = "button"; b.className = "sess-more"; b.innerHTML = ic("dots"); b.setAttribute("aria-haspopup", "dialog"); slot.appendChild(b); }
   b.setAttribute("aria-label", t("sess.menu")); b.title = t("sess.menu"); marks();
 }
-function on(e, what){ return e.target && e.target.closest && e.target.closest(what || ".tb-session-slot .tb-session"); }
+function on(e, what){ return e.target && e.target.closest && !e.target.closest(".tb-village") && e.target.closest(what || ".tb-session-slot .tb-session"); }
 var hold = null, swallow = false, touch = false;
 function held(){ drop(); if (isOpen() || open()) swallow = true; }
 function drop(){ if (hold) clearTimeout(hold.timer); hold = null; }
