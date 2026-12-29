@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.807.0] — 2026-12-29 AEDT — Nobody gets stuck among the leaves in Koda's garden any more
+
+- **walk3d.js:** walking about in the garden, low leaves and small stones counted as floor, a step too high to get off again: in 401 spots of Koda's garden one stood fast and got away in one or two directions only, now in 9 corners. Leaves up to the knee are walked through, only what is as wide as two feet carries somebody, and nobody slips into a gap of a single cell. The other nine gardens were measured before and after: at most 13 such corners each.
+- **tests/walk.mjs:** measures this in every garden; gives the page its pauses (the browser had grown to 6 GB and was put down), every character runs alone, and a finger's move is waited for. **tests/home-room.mjs, timer.mjs, vehicles.mjs:** no longer slip on a busy computer: Undo is pressed before its six seconds go on, the clock's width is measured without rounding, laps are compared at their fullest.
+- **Status:** On Test. No Firebase change.
+
 ## ✨ [2.806.0] — 2026-12-29 AEDT — On a roof the arms show a feeling, too
 
 - **Up on a roof or a stall** only the face showed what one feels, because the village counted that as riding. The arms go along now. Whoever swims keeps swimming, and the face and the bubble say it
