@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚗 [2.815.0] — 2026-12-29 AEDT — The car drives softer, and slides a little
+
+- **The owner's words:** "And car controls from other hybrid people/vehicle movement games". Learnt from how they drive, nothing of their looks, names or sounds taken
+- **Pedal and brake bite softly,** and the last metre of braking is a gentle one, so nobody nods as it stops
+- **The wheel** turns quickly at a crawl and calmly at speed, and never begins with a jerk
+- **A small slide** out of a fast bend, more on grass and sand. Brake into a bend and the car comes round tighter: hold Brake and steer, one thumb each
+- **Its weight goes over the springs:** it leans, dips and settles
+- **The camera** looks into the bend a little before the car does, and opens up with speed
+- **Status:** On Test, not on Live. No change in Firebase. Measured and driven on our own copy, real phones not tried
+
 ## 🧪 [2.814.0] — 2026-12-29 AEDT — Three page checks no longer slip on a busy computer
 
 - **tests/way-back.mjs:** waits until one page has turned into the next before it looks what lies over the button. **tests/timer.mjs:** the clock's width without rounding (it read nothing since v2.807.0). **tests/arrange.mjs:** gives a page three minutes to open.

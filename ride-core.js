@@ -35,9 +35,10 @@
      quick   how soon the turn begins (1/s)  spin  turning on the spot (radians a second)
      brake   m/s2      roll  what slows it when nobody pushes (m/s2)      air   and what grows with speed
      slide   how much of a slope it feels    long, wide  its size on the ground (half)      kind   beside people no faster than this
-     wet     crosses water */
+     wet     crosses water
+     push    how soon the engine and the brakes bite (m/s3): a foot goes down, it doesn't jump      drift   how much it slides out of a bend: metres a second outwards for each m/s2 it is pulled with */
 var KINDS = {
-  car:        { top: 13.0, pick: 6.4, most: 16.5, round: 3.7, grip: 9.0, quick: 7.0, spin: 0,   brake: 10.0, roll: .80, air: .0020, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0 },
+  car:        { top: 13.0, pick: 6.4, most: 16.5, round: 3.7, grip: 9.0, quick: 7.0, spin: 0,   brake: 10.0, roll: .80, air: .0020, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12 },
   motorbike:  { top: 14.5, pick: 7.6, most: 18.0, round: 2.0, grip: 5.6, quick: 3.4, spin: 0,   brake: 6.4,  roll: .70, air: .0036, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2 },
   hoverboard: { top: 7.6,  pick: 3.8, most: 11.5, round: 1.3, grip: 6.0, quick: 4.6, spin: 2.4, brake: 5.2,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true },
   /* electric (the owner, 28 Dec 2026: "go as fast as the hoverboard", "it's still fast when it's on ground. And it's a leisurely ride. And you can really feel the wind on your
@@ -132,23 +133,26 @@ function one(s, I, G, near, dt){
   if (s.hx == null || go < .3 || I.brake || s.near < 5 || Math.hypot(s.x - s.hx, s.z - s.hz) > .7){ s.hx = s.x; s.hz = s.z; s.ht = s.t; if (go < .3) s.backT = -9; } else if (V.kind !== 9 && s.t - s.ht > (V.spin ? 1.1 : 1.5)){ /* not a boat (boat-core.js): that slides along the shore */ s.backN = s.bx != null && Math.hypot(s.x - s.bx, s.z - s.bz) < 2.5 ? Math.min(4, (s.backN || 0) + 1) : 0; s.bx = s.x; s.bz = s.z; var gone = 1.25 + s.backN * .55; s.backT = s.t + gone; s.ht = s.t + gone; s.freeQ = room(s, G); } /* stuck again at the same place: further back this time */ var out1 = s.backT > s.t; if (s.freeQ != null && (out1 || s.backT > s.t - 1.1 && go > 0)){ var dq = turnTo(s.q, s.freeQ), tq = s.q + Math.sign(dq) * Math.min(Math.abs(dq), dt * 1.5); if (!hits(s, G, s.x, s.z, tq)) s.q = tq; I = { go: go, turn: out1 ? 0 : clamp(-dq * 2, -1, 1) }; if (out1) go = -1; }
   var top = V.top * g[0], hill = G9 * s.slope / Math.sqrt(1 + s.slope * s.slope) * V.slide * (s.slope > 0 && (V.pick > 5 || V.motor) ? .45 : 1);      // an engine climbs, feet get tired
   var cap = Math.min(s.kind === "glider" && s.want > 0 ? 99 : s.near = beside(s, near), ahead(s, G, v));
-  if (I.brake){ a = -Math.sign(v) * V.brake * g[1]; if (Math.abs(v) < V.brake * dt * 1.5){ v = 0; a = 0; } }
+  var bite = V.push ? Math.min(1, .28 + Math.abs(v) / 2.4) : 1;      // the last metre of braking is a gentle one, nobody nods
+  if (I.brake){ a = -Math.sign(v) * V.brake * g[1] * bite; if (Math.abs(v) < V.brake * dt * 1.5){ v = 0; a = 0; } }
   else if (go > .04){ var t = top * go; if (v < 0) a = V.brake * .8 * g[1]; else if (v < t) a = V.pick * Math.min(1, .35 + g[0] * .65) * (.35 + .65 * go) * (1 - (v / t) * (v / t)); }
-  else if (go < -.04){ if (v > .25) a = -V.brake * .85 * g[1] * Math.min(1, -go * 1.4); else { var r = -V.back * g[0] * -go; if (v > r) a = -V.pick * .5 * (1 - (v / r) * (v / r)) - .2; } }
+  else if (go < -.04){ if (v > .25) a = -V.brake * .85 * g[1] * bite * Math.min(1, -go * 1.4); else { var r = -V.back * g[0] * -go; if (v > r) a = -V.pick * .5 * (1 - (v / r) * (v / r)) - .2; } }
   if (!I.brake){ var over = go > .04 ? clamp((v / (top * go) - 1) / .05, 0, 1) : go < -.04 && v < 0 ? 0 : 1, drag = (V.roll * g[2] + V.air * v * v * (1 + (g[2] - 1) * .3)) * over; a -= hill; if (Math.abs(v) > .02 || Math.abs(hill) > drag) a -= Math.sign(v || -hill) * drag; else if (go < .04 && go > -.04){ a = 0; v = 0; } if (go > -.04 && go < .04 && Math.abs(v) < .25 && V.slide * Math.abs(s.slope) < .22){ a = 0; v *= Math.max(0, 1 - dt * 8); if (Math.abs(v) < .03) v = 0; } }
-  if (Math.abs(v) > cap) { a = 0; v = Math.sign(v) * Math.max(cap, Math.abs(v) - V.brake * .95 * dt); }
+  if (V.push){ if (v === 0 && a === 0) s.pull = 0; else { s.pull = (s.pull || 0) + clamp(a - (s.pull || 0), -V.push * dt * 1.4, V.push * dt); a = s.pull; } if (I.brake && Math.abs(v) < .2 && a * v > 0) a = 0; }
+  if (Math.abs(v) > cap) { a = 0; s.pull = 0; v = Math.sign(v) * Math.max(cap, Math.abs(v) - V.brake * .95 * dt); }
   if (go > .3 && !I.brake && v < 1.5 && v > -.2 && s.slope > 0 && a < .9) a = .9 + (.9 - Math.min(.9, v * .6));      // however steep, however deep the grass: whoever pushes on gets on, if only at a walk
   var was = s.v; v = clamp(v + a * dt, -V.back * 1.4, V.most); if (Math.abs(v) > cap && Math.abs(v) > Math.abs(was)) v = Math.sign(v) * Math.max(cap, Math.abs(was)); s.a += ((v - was) / dt - s.a) * Math.min(1, dt * 12);
   // the bend: as tight as it can at a crawl, wider and wider the faster it goes
-  s.turn += (clamp(I.turn || 0, -1, 1) - s.turn) * (1 - Math.exp(-dt * V.quick)); var R = Math.max(V.round, v * v / (V.grip * g[1])), w = -s.turn * v / R; if (V.spin) w -= s.turn * V.spin * Math.max(0, 1 - Math.abs(v) / 2.2) * (v < -.1 ? -1 : 1);
+  if (V.push){ var ks = V.quick * (1.9 - .7 * Math.min(1, Math.abs(v) / V.top)); /* the wheel turns quickly at a crawl and calmly at speed, and never with a jerk */ s.tv = (s.tv || 0) + (ks * ks * (clamp(I.turn || 0, -1, 1) - s.turn) - 2 * ks * (s.tv || 0)) * dt; s.turn += s.tv * dt; } else s.turn += (clamp(I.turn || 0, -1, 1) - s.turn) * (1 - Math.exp(-dt * V.quick)); var hand = s.hand = (s.hand || 0) + ((V.drift && I.brake && v > 4 ? clamp(Math.abs(s.turn), 0, 1) : 0) - (s.hand || 0)) * (1 - Math.exp(-dt * 7)), wide = v * v / (V.grip * g[1]), R = (V.push ? Math.pow(Math.pow(V.round, 4) + Math.pow(wide, 4), .25) : Math.max(V.round, wide)) * (1 - .30 * hand),      /* braking into a bend it comes round tighter and slides */ w = -s.turn * v / R; if (V.spin) w -= s.turn * V.spin * Math.max(0, 1 - Math.abs(v) / 2.2) * (v < -.1 ? -1 : 1);
   s.w = w; s.mean = s.mean == null ? w : s.mean + (w - s.mean) * dt * 2.4; v -= Math.sign(v) * Math.min(Math.abs(v), Math.abs(w * v) * .055 * dt * 3); s.v = v; s.q += w * dt; s.want = Math.max(0, s.want);
+  if (V.drift) s.sl = (s.sl || 0) + (clamp(v * w * V.drift / Math.max(.4, g[1]) * (1 + hand), -2.6, 2.6) * (Math.abs(v) > 3 ? 1 : 0) - (s.sl || 0)) * (1 - Math.exp(-dt * 4.5));
   move(s, G, near, dt); s.earn = climbed(s.earn, s.gy, G.y(s.x, s.z));
 }
 function move(s, G, near, dt){
-  var V = KINDS[s.kind], x = s.x + (Math.sin(s.q) * s.v + s.kx) * dt, z = s.z + (Math.cos(s.q) * s.v + s.kz) * dt, k = Math.exp(-dt * 5.5); s.kx *= k; s.kz *= k; if (Math.hypot(s.kx, s.kz) < .03) s.kx = s.kz = 0;
+  var V = KINDS[s.kind], sl = s.sl || 0, x = s.x + (Math.sin(s.q) * s.v - Math.cos(s.q) * sl + s.kx) * dt, z = s.z + (Math.cos(s.q) * s.v + Math.sin(s.q) * sl + s.kz) * dt, k = Math.exp(-dt * 5.5); s.kx *= k; s.kz *= k; if (Math.hypot(s.kx, s.kz) < .03) s.kx = s.kz = 0;
   var n = hits(s, G, x, z, s.q);
   if (n && !V.wet && !FLIES_[s.kind] && Math.abs(s.v) > .3 && !(s.calm.shore > s.t)){ var fr = V.long + .7, d1 = Math.sign(s.v); if (deep(G, s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1) && !(G.ford && G.ford(s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1))){ s.said.push({ what: "shore", v: Math.abs(s.v) }); s.calm.shore = s.t + 6; } }
-  if (n){      // along a wall, never through it: what goes into it is lost or thrown back, the rest carries on
+  if (n){ s.sl = 0;      // along a wall, never through it: what goes into it is lost or thrown back, the rest carries on
     var was = hits(s, G, s.x, s.z, s.q), sx = Math.sin(s.q), sz = Math.cos(s.q), into = -(sx * n.x + sz * n.z) * s.v;
     if (was && was.c >= n.c){ out(s, G); if (Math.abs(s.v) > 4) s.v *= Math.exp(-dt * 7); } else {
       if (into > .1){ var hard = into > 2.2; if (hard && (s.calm.wall || 0) < s.t){ s.said.push({ what: "wall", v: into }); s.calm.wall = s.t + .7; } var tx = -n.z, tz = n.x; if (tx * sx + tz * sz < 0){ tx = -tx; tz = -tz; } if (s.v < 0){ tx = -tx; tz = -tz; } var along = tx * sx + tz * sz;
