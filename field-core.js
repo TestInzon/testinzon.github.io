@@ -36,7 +36,9 @@ function next(source, store, n){
 }
 /* how many stand at each stage, of a chapter or of all: { n: verses, 1: …, 5: … } */
 function sum(L, store, c){ var o = { n: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; L.forEach(function(b){ if (c && b.c !== c) return; o.n++; var s = stage(store.r[b.k]); if (s) o[s]++; }); return o; }
-var CORE = { LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, sum: sum };
+/* where one stands while saying it: on the grass beside the bed, never in it. A chapter's strip is two beds deep, so the grass lies before its odd verses and behind its even ones */
+function beside(b, x){ return [Math.max(b.x - WIDE * .55, Math.min(b.x + WIDE * .55, x)), b.z + (b.v % 2 ? -1 : 1) * (DEEP + .52)]; }
+var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, sum: sum };
 //__FIELD_END__
 root.TPFieldCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

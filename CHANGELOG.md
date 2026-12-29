@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.863.0] — 2026-12-29 AEDT — Harvest's sheaves are full, and nobody burns white in the sun
+
+- **The sun's glow stays behind people.** On the first bridge to Harvest one ran towards the sun and hardly saw oneself. The glow goes round whoever stands before it now, and is about half as strong when one walks towards it. Hills, trees and houses out in the world shut it too.
+- **A harvested verse is a full sheaf.** 55 bearded ears in a round bunch, straw below, a red ribbon with a bow. One hops onto it or over it, nobody runs through it.
+- **One says a verse beside its bed.** Whoever sows or says a verse steps onto the grass, facing it, never into the bed.
+- **No hole behind the heels.** A bridge's planks stay whole right behind whoever walks over them.
+
 ## 🎨 [2.862.0] — 2026-12-29 AEDT — The woolshed and the gate in Harvest stand on level ground
 - The ground under the woolshed, the silo, the wind pumps, the gate and the carts is level now; no corner hangs in the air
 - The hay bales sit a little deeper

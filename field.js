@@ -51,7 +51,7 @@ root.TPField = { W: W, open: async function(o){
     o.near.add({ id: "field", at: [b.x, b.z], far: function(){ var m = me(); return m ? C.off(b, m.x, m.z) : 99; }, r: 1.15, icon: L.stage ? EAR : SEED, word: w, can: function(){ return !busy && !!store && o.free(); }, go: function(){ go(b); } });
   }
   function draw(){ var m = me(), b = m && inside && !busy ? C.at(F.beds, m.x, m.z) : null, s = b && store ? b.k + "|" + b.look.stage + b.look.due + b.look.tired : ""; if (s === shown) return; shown = s; if (s) offer(b); else o.near.drop("field"); }
-  function turn(b){ var m = me(); if (o.V.G.to) V.G.to(m.x, m.z, Math.atan2(b.x - m.x, b.z - m.z) + (C.off(b, m.x, m.z) < .05 ? 0 : 0)); }
+  function turn(b){ var m = me(), e = C.beside(b, m.x); if (V.G.to) V.G.to(e[0], e[1], Math.atan2(b.x - e[0], b.z - e[1])); }      // onto the grass, facing it: nothing passes through anybody while the verse is said
   function talk(b, label){ if (!root.TPFloat) return null; turn(b); return TPFloat({ V: V, host: o.host, at: [b.x, b.z], high: Math.max(.35, M.HIGH[b.look.stage] * .7), tall: Math.max(.5, M.HIGH[b.look.stage]), near: 7, calm: o.calm, play: o.play, label: label }); }
   function go(b){ if (busy || !store || !root.TPWorld || !TPWorld.recite) return; if (!b.look.stage) sow(b); else if (b.look.due) recall(b); else peek(b); }
 

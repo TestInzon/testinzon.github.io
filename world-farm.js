@@ -21,6 +21,8 @@ export async function farm(o) {
   /* the wheels, turned by the wind; the whole head looks round slowly */
   const heads = G.pump.map((e, i) => { const p = at(e), H = { p, w: S.single('wheel', 0), t: S.single('tail', 0), a: i * 1.3, i }; for (const q of [H.w, H.t]) q.scale.setScalar(p.s); return H; });
   const turnHead = (H, dt) => { const calm = o.calm && o.calm(), p = H.p, now = (turnHead.t = (turnHead.t || 0) + dt * .5), q = .9 + H.i * .35 + (calm ? 0 : .28 * Math.sin(now * .11 + H.i * 2)), near = Math.hypot(p.x - K.eye.x, p.z - K.eye.z) < (light ? 150 : 330); H.w.visible = H.t.visible = near; if (!near) return; if (!calm) H.a -= dt * (1.1 + .5 * Math.sin(now * .37 + H.i)); H.t.position.set(p.x, p.y + HUB * p.s, p.z); H.t.rotation.set(0, q, 0); H.w.position.set(p.x + Math.sin(q) * .52 * p.s, p.y + HUB * p.s, p.z + Math.cos(q) * .52 * p.s); H.w.rotation.set(0, q, H.a, 'YXZ'); };
+  /* the harvested verses' sheaves: the field says where they stand (world-field.js) */
+  const tied = S.stand('sheaf', [], { room: 404, far: light ? 150 : 260, reach: light ? [6, 18] : [7, 20], most: light ? [4, 14] : [6, 46] });
   group.add(S.group);
 
   /* ── the wheat ── */
@@ -64,7 +66,7 @@ export async function farm(o) {
   /* running through the wheat one hears it: now and then, the faster the sooner */
   let gone = 0, px = 0, pz = 0; const rustle = () => { const m = V.G.me; if (!m || !o.play) return; const d = Math.hypot(m.x - px, m.z - pz); px = m.x; pz = m.z; if (d > 2 || m.y - y(m.x, m.z) > .5 || !api.wheat(m.x, m.z)) return; if ((gone += d) > 5.2) { gone = 0; o.play('i3-rustle', .20 + .10 * rnd(m.x)); } };
   B.group.add(group); const mid = land.w.mid; let on = false;
-  const api = { S, group, land, hens, wheat: (x, z) => fields.some(Q => inside(x, z, Q) > 0), step(dt) { const d = Math.hypot(K.eye.x - mid[0], K.eye.z - mid[1]); on = d < (light ? 210 : 300); group.visible = on; if (!on) return; S.step(); for (const H of heads) turnHead(H, dt); round(); henStep(dt); rustle(); },
+  const api = { S, group, land, hens, sheaves: L => S.change(tied, L), wheat: (x, z) => fields.some(Q => inside(x, z, Q) > 0), step(dt) { const d = Math.hypot(K.eye.x - mid[0], K.eye.z - mid[1]); on = d < (light ? 210 : 300); group.visible = on; if (!on) return; S.step(); for (const H of heads) turnHead(H, dt); round(); henStep(dt); rustle(); },
     stats: () => ({ things: S.stats(), tris: Math.round(S.tris() + near.reduce((s, q) => s + q.count * q.geometry.attributes.position.count / 3, 0)), wheat: near.map(q => q.count) }), end() { S.end(); group.removeFromParent(); for (const x of made) x.dispose(); for (const q of [...near, ...flock, spots]) q.dispose(); } };
   api.step(0); return api;
 }

@@ -139,6 +139,45 @@ def pumpkin(seed=1):
     k.add((np.array(V,float),np.array(F),np.zeros(len(F))),TILE,'#e8862c',var=0); k.add(sweep([(0,r*1.42,0),(.01,r*1.42+.07,0),(.05,r*1.42+.12,.02)],.055,.055,.014,up=(0,0,1)),WOOD,'#7a8a44',var=0)
     for i in range(fine(3,2,1)): a=i*2.1+.4; d=np.array([math.sin(a),0,math.cos(a)]); s=np.array([d[2],0,-d[0]]); o=d*.13+(0,.02,0); l=.30; Q=[o,o+d*l*.4-s*.17+(0,.13,0),o+d*l+(0,.07,0),o+d*l*.4+s*.17+(0,.13,0)]; c=o+d*l*.45+(0,.08,0); k.add(hard(sum([[([Q[j],Q[(j+1)%4],c],0),([c,Q[(j+1)%4],Q[j]],0)] for j in range(4)],[])),TILE,'#6fa241',var=.08)
     return k
+def ear(k,p,d,l=.25,r=.034,seed=0,col='#eab84e'): # an ear of wheat: grains in rows, plaited, and its beard; it stands at p and looks along d
+    d=unit(d); s=np.cross(d,(0.31,.2,.93)); s=unit(s); t=np.cross(d,s); m=basis(p,s,d,t)
+    if K.LOD==0:
+        V=[(0,0,0)];F=[];n=4; ys=[.05,.25,.45,.65,.84]
+        for j,y in enumerate(ys): # each row a little cup: wide above, narrow below, turned half a step
+            w=r*(.75+.5*math.sin(PI*min(1,(y+.18))))*(1.0 if y<.8 else .7)
+            for q,h in ((.66,-.07),(1.16,.075)):
+                for i in range(n): a=(i+.5*(j%2))*TAU/n; e=w*q*(1.12 if i%2 else .82); V.append((math.cos(a)*e,(y+h)*l,math.sin(a)*e*.8))
+        V.append((0,1.02*l,0)); R_=len(ys)*2
+        for i in range(n): F.append((0,1+i,1+(i+1)%n))
+        for j in range(R_-1):
+            for i in range(n): a,b=1+j*n+i,1+j*n+(i+1)%n; F+=[(a,a+n,b+n),(a,b+n,b)]
+        F+=[(1+(R_-1)*n+i,len(V)-1,1+(R_-1)*n+(i+1)%n) for i in range(n)]
+        C=np.array([hexc(col)*(1.14 if (((i-1)//n)%2) else .74) if i else hexc(col)*.7 for i in range(len(V))]); C[-1]=hexc(col)*1.1; k.add((np.array(V),np.array(F),np.zeros(len(F))),TILE,C,m,var=.10)
+        for i in range(3): a=i*TAU/3+seed; q=np.array([math.cos(a),0,math.sin(a)]); b=np.array([0,l*.82,0])+q*r*.6; e=np.array([0,l*1.62,0])+q*l*.34; w=np.cross(q,(0,1,0))*.0055; k.add(hard([([b-w,b+w,e],0),([b+w,b-w,e],0)]),TILE,'#f6dc95',m,var=.05)
+    elif K.LOD==1:
+        n=4; V=[(0,0,0)]+[(math.cos(i*TAU/n)*r*w,y*l,math.sin(i*TAU/n)*r*w) for y,w in ((.2,1.25),(.72,1.15)) for i in range(n)]+[(0,1.12*l,0)]; F=[(0,1+i,1+(i+1)%n) for i in range(n)]+[f for i in range(n) for f in ((1+i,1+n+i,1+n+(i+1)%n),(1+i,1+n+(i+1)%n,1+(i+1)%n))]+[(1+n+i,9,1+n+(i+1)%n) for i in range(n)]; k.add((np.array(V),np.array(F),np.zeros(len(F))),TILE,col,m,var=.14); e=np.array([0,l*1.6,0]); k.add(hard([([(-.012,l*.8,0),(.012,l*.8,0),e],0),([(.012,l*.8,0),(-.012,l*.8,0),e],0)]),TILE,'#f6dc95',m,var=.05)
+    else: k.add(hard([([(0,0,0),(r*1.7,l*.5,0),(0,l*1.3,0),(-r*1.7,l*.5,0)],0),([(0,0,0),(-r*1.7,l*.5,0),(0,l*1.3,0),(r*1.7,l*.5,0)],0)]),TILE,col,m,var=.14)
+def sheaf(seed=5): # what twenty-five days bring: a full sheaf, tied with a red ribbon; no hollow, from no side and not from above
+    k=Kit(); wy=.52; G=['#eab84e','#f0c462','#dfa63c','#f4cf74','#e6b045']; S=['#dcb764','#cda450','#e7c67a','#c79a44']
+    k.add(lathe([(.235,-.03),(.150,.36),(.118,wy)],fine(12,9,6)),WOOD,'#c2923d',var=0); k.add(lathe([(.118,wy),(.16,.64),(.255,.80),(.20,.885),(0,.93)] if K.LOD==0 else [(.118,wy),(.27,.80),(.22,.95),(0,1.02)] if K.LOD==1 else [(.118,wy),(.38,.86),(.30,1.10),(0,1.22)],fine(12,9,7)),WOOD,fine('#a9742c','#c08a36','#e6b24a'),var=0) # the inside, dark straw
+    n=fine(34,16,6) # the straw below: each a stalk of its own, long and short, standing out
+    for i in range(n):
+        a=i*2.39996+seed; q=.75+.35*R(i+seed); r0=(.255+.05*J(i*3+seed))*(1 if i%3 else .86); r1=.128*(1 if i%3 else .93); A=np.array([math.cos(a)*r0,-.02+.05*R(i*7),math.sin(a)*r0]); b=a+.10*J(i*5); B=np.array([math.cos(b)*r1,wy,math.sin(b)*r1]); mid=(A+B)/2*np.array([.88,1,.88]); w=fine(.024,.042,.075); c=pick(S,i*3+seed)
+        s=np.array([-math.sin(a),0,math.cos(a)])*w; o=np.array([math.cos(a),0,math.sin(a)])*w*.55
+        k.add(hard([([A+s,A+o,mid+o*.9,mid+s*.9],0),([A+o,A-s,mid-s*.9,mid+o*.9],0),([mid+s*.9,mid+o*.9,B+o*.6,B+s*.6],0),([mid+o*.9,mid-s*.9,B-s*.6,B+o*.6],0)] if K.LOD==0 else [([A+s,A-s,B-s*.6,B+s*.6][::-1],0)]),WOOD,c,var=.12)
+    n=fine(55,28,9) # above: the ears close together like a full round loaf, upright in the middle, the outer ones leaning out and nodding
+    for i in range(n):
+        v=(i+.5)/n; q=v**.5; a=i*2.39996+seed*.7+.04*J(i*11); R0=fine(.37,.35,.33)*q; o=np.array([math.cos(a),0,math.sin(a)]); f=o*.11*q+np.array([0,wy+.05,0]); p=o*R0+np.array([0,.985-.21*q**2.4+.035*J(i*3+seed),0]); d=p-f; nod=unit(np.array([0,1.,0])*(1-.55*q**3)+o*(.10+.95*q**2.2)+.11*np.array([J(i),0,J(i*5)]))
+        if K.LOD==0: k.add(tube([tuple(f),tuple(f+d*.55-o*.02),tuple(p)],.0085,3),WOOD,pick(S,i+seed),var=.1)
+        elif K.LOD==1: s=unit(np.cross(d,(0,1,.01)))*.014; k.add(hard([([f-s,f+s,p+s,p-s],0),([f+s,f-s,p-s,p+s],0)]),WOOD,pick(S,i+seed),var=.1)
+        ear(k,p-d*.03,nod,fine(.25,.27,.30)+.03*J(i*7),fine(.040,.056,.10),i,pick(G,i*3+seed))
+    red='#c8372f'; k.add(lathe([(.128,wy-.052),(.150,wy-.040),(.156,wy),(.150,wy+.040),(.128,wy+.052)] if K.LOD<2 else [(.13,wy-.05),(.165,wy),(.13,wy+.05)],fine(18,10,6),(0,3) if K.LOD<2 else ()),PLASTER,red,var=0)
+    if K.LOD<2: # the bow, on the side one stands at
+        for s in (1,-1):
+            k.add(sweep([(s*.010,wy,.168),(s*.075,wy+.062,.200),(s*.150,wy+.050,.190),(s*.158,wy-.002,.178),(s*.085,wy-.022,.186),(s*.010,wy,.176)] if K.LOD==0 else [(s*.01,wy,.17),(s*.15,wy+.055,.195),(s*.15,wy-.015,.18),(s*.01,wy,.17)],.058,.016,.004,up=(0,0,1)),PLASTER,red,var=.03)
+            k.add(sweep([(s*.012,wy-.01,.176),(s*.050,wy-.10,.205),(s*.085,wy-.205,.215)],.050,.013,.004,up=(0,0,1)),PLASTER,'#b52f29',var=.03)
+        k.add(ball(1,fine(9,6,5),fine(6,4,3)),PLASTER,'#d8463b',M((0,wy,.182),(0,0,0),(.032,.034,.022)),var=0)
+    return k
 def hen(col='#c9733a',dark='#8f4a26'): # round and busy; looks to +z, about 45 cm high
     k=Kit(); n=fine(12,8,6); m=fine(8,5,4)
     # body: an egg lying down, its breast forward and up, running out into the tail

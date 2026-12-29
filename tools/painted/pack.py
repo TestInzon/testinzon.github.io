@@ -2,7 +2,7 @@
 A model's points: place (int16 in its box), normal (int8), colour (uint8, square root), mark (edge, kind, sky: uint8), eight suns (uint8), brush strokes' uv (int16, 1/256). `walls` : what stops one there and
 how high it is, seen from above in cells of 20 cm, for world-ground.js"""
 import sys,json,gzip,struct,time; import farm as X; from farm import *; from scipy import ndimage as ni
-NAMES='barn pump wheel tail silo bale scarecrow fence cart gate sunflower pumpkin hen'.split(); SOLID='barn silo cart pump gate'.split()
+NAMES='barn pump wheel tail silo bale scarecrow fence cart gate sunflower pumpkin hen sheaf'.split(); SOLID='barn silo cart pump gate'.split()
 def walls(k,c=.2):
     V=np.concatenate([p['V'] for p in k]); F=[];n=0
     for p in k:
