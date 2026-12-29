@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.833.0] — 2026-12-29 AEDT — The big boat's lantern and the pearl gate's hollows are held
+
+- **The boat for six:** the lantern at the stern hung a hand's breadth inside the rail with nothing beneath it. A small board now lies on the rail in each corner of the stern: one carries the lantern, the other the flag's pole.
+- **The pearl gate in the reef:** the pillars were less deep than the arch, so their golden rims stood 3 cm before the stone, and on the arch the hollows were hidden inside it. Pillars and arch are now equally deep, and all twelve hollows are seen on both sides.
+- **On weak devices** the hollows had become torn stars when the model was thinned out; they are now cut coarsely by hand (tools/blender/reef/reef.py, `hollows`).
+- Both "TO MEND" lines are gone from tests/models-allow.json, so either fault would stop a release from now on.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/models.mjs on all boats and all of the reef, strong and weak devices: whole. Looked at from all sides, with three aboard, and with pearls in the gate.
+- **Status:** On Test. Real phones still to come.
 ## 🐛 [2.832.0] — 2026-12-29 AEDT — A car always finds its way out of a nook
 
 - **ride-core.js:** whoever drove into a narrow nook and only kept pushing could go back and forth there for a quarter of a minute, seen in four places past the village. The way out missed thin trunks, so it drove right back in, and its wheels were still turned from before. Now it looks closely, drives out with the wheels straight, and does so the third time at one place at the latest. Also: whoever walked off a landing at the lake could fall through the bank in the older walking sums; no page of ours walks with them any more, friends on an older page do.

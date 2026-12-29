@@ -118,18 +118,24 @@ def arch(M): lump(M, ROCKS['arch'], .20, 12.3)
 NICHES = [[-1.32, .62], [-1.32, 1.20], [-1.32, 1.78]] + [[-1.32 * math.cos(math.pi * (i + 1) / 7), 2.16 + 1.12 * math.sin(math.pi * (i + 1) / 7)] for i in range(6)] + [[1.32, 1.78], [1.32, 1.20], [1.32, .62]]      # the same twelve stand in reef-core.js
 def column(M, x, y0, y1, w, d, col): # square with soft edges, cut often enough to take the light
     a = np.linspace(0, TAU, 28, endpoint=False); f = lambda t: np.sign(np.round(t, 9)) * np.abs(t)**.28; V = [[x + w * float(f(math.cos(b))), y, d * float(f(math.sin(b)))] for y in np.linspace(y0, y1, 15) for b in a]; M.add(V, col, sheet(15, 28, True), 0)
-@part('gate', 5200, 1500, .6)
-def gate(M): # white stone with twelve round hollows, a golden rim about each: the pearls are brought to it
+def hollows(M, n=20, few=False): # the twelve, on both sides. few: cut coarsely by hand for weak devices, for thinned out by a program they turn into torn stars
+    GOLD, SHADE = hexc('#eab23c'), hexc('#d9cdbb'); P = [(.150, .236, GOLD), (.158, .262, GOLD), (.140, .275, GOLD * 1.05), (.122, .264, GOLD * .85), (.108, .254, SHADE * .7), (.06, .253, SHADE * .55), (0, .253, SHADE * .5)]
+    if few: P = [(.156, .236, GOLD * .9), (.142, .275, GOLD), (.110, .254, GOLD * .7), (.108, .254, SHADE * .6)]
+    m = len(P); a = np.linspace(0, TAU, n, endpoint=False)
+    for x, y in NICHES:
+        for z in (1, -1):
+            V = [[x + r * math.cos(b), y + r * math.sin(b), z * h] for r, h, c in P for b in a]; F = list(sheet(m, n, True)) + ([[(m - 1) * n, (m - 1) * n + i, (m - 1) * n + i + 1] for i in range(1, n - 1)] if few else [])
+            V = np.array(V); F = [f if np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])[2] * z > 0 or abs(np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])[2]) < 1e-9 else f[::-1] for f in F]
+            k = M.n; M.V.append(V); M.C.append(np.repeat([c for r, h, c in P], n, 0)); M.F.append(np.array(F) + k); M.K.append(np.zeros(len(V))); M.n += len(V)
+@part('gate', 5200, 700, .6)
+def gate(M, few=False): # white stone with twelve round hollows, a golden rim about each, sunk into the stone (pillars and arch are equally deep, or the rims hang before the pillars): the pearls are brought to it
     STONE, SHADE, GOLD = hexc('#f6efe2'), hexc('#d9cdbb'), hexc('#eab23c')
-    for s in (-1, 1): boat.box(M, (s * 1.32, .10, 0), (.86, .26, .80), '#e6dac6', .06); boat.box(M, (s * 1.32, .29, 0), (.70, .16, .64), '#f6efe2', .05); column(M, s * 1.32, .32, 2.14, .23, .20, STONE); boat.box(M, (s * 1.32, 2.16, 0), (.62, .12, .54), '#eab23c', .05); boat.box(M, (s * 1.32, .40, 0), (.53, .06, .47), '#eab23c', .03)
+    for s in (-1, 1): boat.box(M, (s * 1.32, .10, 0), (.86, .26, .80), '#e6dac6', .06); boat.box(M, (s * 1.32, .29, 0), (.70, .16, .64), '#f6efe2', .05); column(M, s * 1.32, .32, 2.14, .23, .244, STONE); boat.box(M, (s * 1.32, 2.16, 0), (.62, .12, .54), '#eab23c', .05); boat.box(M, (s * 1.32, .40, 0), (.53, .06, .55), '#eab23c', .03)
     n = 48; A = [math.pi * i / (n - 1) for i in range(n)]; V = []; C = []; prof = [(-.23, -.20), (-.23, .20), (-.17, .245), (.17, .245), (.23, .20), (.23, -.20), (.17, -.245), (-.17, -.245)]
     for a in A:
         for r, z in prof: R = 1.32 + r; V.append([-R * math.cos(a), 2.20 + (1.16 + r) * math.sin(a), z]); C.append(STONE if abs(r) > .2 else SHADE * .5 + STONE * .5)
     F = [f for i in range(n - 1) for j in range(8) for p, q in [(i * 8 + j, i * 8 + (j + 1) % 8)] for f in ([p, q, p + 8], [q, q + 8, p + 8])]; add(M, V, C, F, 0)
-    for x, y in NICHES:
-        a = np.linspace(0, TAU, 20, endpoint=False)
-        for z in (1, -1): P = [(.150, .235), (.158, .262), (.140, .272), (.122, .256), (.108, .236), (.06, .232), (0, .231)]; V = [[x + r * math.cos(b), y + r * math.sin(b), z * h] for r, h in P for b in a]; add(M, V, np.repeat([GOLD, GOLD, GOLD * 1.05, GOLD * .85, SHADE * .7, SHADE * .55, SHADE * .5], 20, 0), [f if z < 0 else f[::-1] for f in sheet(7, 20, True)], 0)
-    star = [];
+    if not few: hollows(M)
     boat.ball(M, np.array([0, 3.60, 0]), .115, GOLD, (1, 1.25, 1), 12, 16)
 @part('stand', 5600, 1600, .5)
 def stand(M): # by the water in a village: two glass helmets on a shelf, for whoever has no fins, and a sign with a shell and a pearl. Its front looks along +z
@@ -147,10 +153,10 @@ def stand(M): # by the water in a village: two glass helmets on a shelf, for who
     boat.ball(M, np.array([0, 1.435, -.020]), .052, hexc('#fffaf4'), (1, 1, 1), 12, 16)
     for s_ in (-1, 1):
         for k in range(2): boat.ring(M, (s_ * (.36 + .13 * k), 1.47 + .09 * k, -.052), .034 + .012 * k, .008, '#2f8fd6', 'z', 20, 6)
-def gate_(M, f): # its boards are boat.py's
+def gate_(M, f, **k): # its boards are boat.py's
     class Own(Mesh):
         def add(m, V, C, F, kind): add(m, V, C, F, 0)
-    b = Own(); f(b); M.V, M.C, M.F, M.K, M.n = b.V, b.C, b.F, b.K, b.n
+    b = Own(); f(b, **k); M.V, M.C, M.F, M.K, M.n = b.V, b.C, b.F, b.K, b.n
 def sky(V, F, reach): # how much light from above each point gets
     tree = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in F]); N = np.zeros_like(V); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     for k in range(3): np.add.at(N, F[:, k], fn)
@@ -167,7 +173,10 @@ def sky(V, F, reach): # how much light from above each point gets
 def write(name, out):
     f, full, lite, reach, close = PARTS[name]; M = Mesh(); f(M) if name not in ('gate', 'stand') else gate_(M, f); V, C, F, K = M.done(); F = np.array([t for t in F if len({tuple(np.round(V[i], 5)) for i in t}) == 3]); s = max(1., np.abs(V).max() / 3.9); A = sky(V, F, reach); A = np.maximum(A, .72) if name == 'gate' else A; C = np.clip(C * (.45 + .55 * A)[:, None], 0, 1)
     for tag, want in (('', full), ('-lite', lite)):
-        v, c, fa, kk = light(V, C, F, K, min(1., want / len(F))); info = dict(v=1, name=name, s=round(s, 4), high=round(float(v[:, 1].max()), 3), pts=len(v), tris=len(fa)); h = json.dumps(info, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
+        v, c, fa, kk = light(V, C, F, K, min(1., want / len(F)))
+        if name == 'gate' and tag: # the stone thinned out, the hollows cut anew
+            g = Mesh(); gate_(g, f, few=True); v, c, f_, kk = g.done(); f_ = np.array([t for t in f_ if len({tuple(np.round(v[i], 5)) for i in t}) == 3]); c = np.clip(c * (.45 + .55 * np.maximum(sky(v, f_, reach), .72))[:, None], 0, 1); v, c, fa, kk = light(v, c, f_, kk, min(1., want / len(f_))); h = Mesh(); hollows(h, 10, True); q = h.done(); fa = np.concatenate([fa, np.asarray(q[2]) + len(v)]); v, c, kk = np.concatenate([v, q[0]]), np.concatenate([c, q[1] * .9]), np.concatenate([kk, q[3]])
+        info = dict(v=1, name=name, s=round(s, 4), high=round(float(v[:, 1].max()), 3), pts=len(v), tris=len(fa)); h = json.dumps(info, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
         raw = b'FSH1' + struct.pack('<I', len(h)) + h + np.round(v / s * 8000).astype('<i2').tobytes() + (b'\0\0' if len(v) % 2 else b'') + np.c_[np.round(np.clip(c, 0, 1) * 255), np.clip(kk, 0, 255)].astype(np.uint8).tobytes() + fa.astype('<u2').tobytes()
         os.makedirs(out, exist_ok=True); open(f'{out}/{name}{tag}.fish', 'wb').write(raw); z = gzip.compress(raw, 9, mtime=0); open(f'{out}/{name}{tag}.fish.gz', 'wb').write(z); print(name + tag, len(F), len(v), len(fa), len(z) // 1024, 'kB')
 if __name__ == '__main__':

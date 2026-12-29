@@ -97,9 +97,10 @@ def tiller(M): # turns round 0, 0 at the stern: the rudder behind, the bar over 
 def six(M): # broad and steady, the wheel at the stern, room for five more
     hull(M, 7.4, [(0, 1.06), (.2, 1.30), (.55, 1.42), (.8, 1.10), (.94, .48), (1, .02)], [(0, .80), (.35, .66), (.7, .76), (1, 1.22)], [(0, -.20), (.4, -.34), (.8, -.28), (.94, .02), (1, .62)], stripes('#2f9e9a', CREAM, '#7a3b33'), nu=52)
     bench(M, -3.12, 1.75, pad='#f0a93a'); [bench(M, z, .82, pad='#f0a93a', x=s * .74) for z in (-.95, .62) for s in (1, -1)]; bench(M, 1.92, 1.60, pad='#f0a93a', deep=.40)
-    # the stand with the wheel, a life ring on it, a lantern at the bow, a flag at the stern
+    # the stand with the wheel, a life ring on it, a lantern and a flag at the stern
     box(M, (0, .52, -2.02), (.62, .76, .26), CREAM, .06); box(M, (0, .93, -2.02), (.74, .07, .36), DEEP, .03); ring(M, (0, .52, -1.86), .20, .062, RED, 'z', 40, 12, 4); tube(M, [[0, .70, -2.14], [0, .84, -2.32]], .035, DEEP, 9)
-    L = np.array([-.86, .84, -3.50]); box(M, L + [0, .03, 0], (.20, .05, .20), DEEP, .018); ball(M, L + [0, .17, 0], .115, hexc('#ffe9a8'), (1, 1.1, 1)); box(M, L + [0, .31, 0], (.21, .05, .21), DEEP, .02); ring(M, L + [0, .37, 0], .045, .012, DEEP, 'z', 16, 6)
+    for x in (-.90, .90): box(M, (x, .838, -3.56), (.30, .045, .30), WARM, .018)      # a small board in each corner of the stern, on the rail: it carries the lantern and the flag's pole
+    L = np.array([-.88, .845, -3.55]); box(M, L + [0, .03, 0], (.20, .05, .20), DEEP, .018); ball(M, L + [0, .17, 0], .115, hexc('#ffe9a8'), (1, 1.1, 1)); box(M, L + [0, .31, 0], (.21, .05, .21), DEEP, .02); ring(M, L + [0, .37, 0], .045, .012, DEEP, 'z', 16, 6)
     tube(M, [[.90, .75, -3.56], [.90, 2.75, -3.70]], [.034, .024], WOOD, 9); ball(M, np.array([.90, 2.78, -3.705]), .05, hexc(GOLD)); nu, nv = 18, 7; V = []      # one long pennant in one colour: no country's flag
     for i in range(nu):
         for j in range(nv): u = i / (nu - 1); v = j / (nv - 1); V.append([.90 + .11 * math.sin(u * 7) * u, 2.70 - .40 * (.5 + (v - .5) * (1 - .92 * u)) - .10 * u * u, -3.72 - 1.05 * u])
