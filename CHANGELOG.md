@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.839.0] — 2026-12-29 AEDT — Doves, skipping stones and the sound of the sea
+
+- **White doves** sit in small flocks beside the way to the lake and up the Mountain. They fly up from whoever comes, fly a round and settle again
+- **Skip a stone:** flat stones lie at the water. By itself a stone jumps three or four times; pressed again as it touches the water it goes on, up to thirteen. The best throw is kept on the device
+- **The spring on the top** gives to drink (Rev 22:17)
+- **Sounds of the place:** surf at the sea, small waves at the lake, falls and wind on the Mountain. Only the loudest is heard
+- **New check:** `tests/finds.mjs`; nobody goes more than 18 m without something to see or do
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried, sounds not heard by ear
+
 ## ✨ [2.838.0] — 2026-12-29 AEDT — The owner sees how many are on 13 Pages, guests and solo players too
 
 - **Asked by:** the owner, 28 Dec 2026, for the owner's own app; the words in Settings with a "Yes".

@@ -11,7 +11,7 @@ var FAR = 70, GONE = 95, LAKE = [-188.2, -95.5, 1.86];
 function plan(spots, all, x, z){      // who comes, who goes
   var come = [], go = []; Object.keys(spots || {}).forEach(function(p){ var d = Math.hypot(spots[p][0] - x, spots[p][1] - z); if (!all[p] && d < FAR) come.push(p); else if (all[p] && d > GONE) go.push(p); }); return { come: come, go: go };
 }
-root.TPBeyondShopsCore = { plan: plan, FAR: FAR, GONE: GONE }; if (typeof document === "undefined") return;
+root.TPBeyondShopsCore = { plan: plan, LAKE: LAKE, FAR: FAR, GONE: GONE }; if (typeof document === "undefined") return;
 root.TPBeyondShops = function(o){
   var V = o.V, all = {}, t = 1, land = null, dead = false;
   /* where they stand: beside the way along the lake, and on the Mountain's flat top, right of the hall's steps; there in the hall's own measure (mountain-top.js) */
