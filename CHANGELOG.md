@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐚 [2.873.0] — 2026-12-30 AEDT — Accessories cost 80 shells, and 40 come back to whoever paid 120
+
+- **Why:** the owner, 29 Dec 2026: "I just worry if things are too expensive based on how much they earn from overworld and from activities". All 276 prices were held against what six kinds of players earn. Nearly all fit; somebody who comes alone for the first time goes home with about a hundred shells and just missed an accessory. His yes to 80.
+- The 80 accessories made for one character cost 80 (`ACC_PRICE` in shells.js, one number). The pieces of the world fit all ten and keep their prices, 120 and 160; so do colours, skins, furnishings, paint and vehicles.
+- Whoever bought one for 120 gets 40 back, once, on the next quiet page, with one line. The same way as for the skin colours (`evenOut`, `evened`); the line says "Something you bought costs less now" for both.
+- A merchant gives half of today's price, 40. Sold before the 40 came back: both come together.
+- **Checked:** tests/check-v2-selling.js (all 80; 40,000 random buys at both prices, sales and refunds: nobody gains a shell), check-v2-skins.js, check-v23590.js, merchant.mjs at four sizes in English and Korean, the line in My house at three sizes. ⚠️ No real phone. No Firebase change.
+
 ## 🐛 [2.872.0] — 2026-12-29 AEDT — The bridges' rails hold you
 
 - 🌉 **Rails that hold.** On all six bridges out in the world nobody walks or drives through the rails any more; one still jumps over them (`world-beyond.js`).

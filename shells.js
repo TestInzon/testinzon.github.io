@@ -138,9 +138,12 @@
   function pieces(id){ return Object.keys(ACC[id] || {}); }      // its own; every(id): and those of the world
   function every(id){ return ACC[id] ? pieces(id).concat(Object.keys(WORLD)) : []; }
   function knows(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
+  /* What one of them costs (the owner, 29 Dec 2026: "I just worry if things are too expensive based on how much they earn", then yes to 80 in place of 120): somebody
+     who comes alone for the first time goes home with about a hundred shells, so the first accessory fits into the first visit. A piece of the world fits all ten and has its own price above */
+  var ACC_PRICE = 80;
   function price(item){
     var m = /^([achpsvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
-    if (m[1] === "a" && knows(ACC, m[2]) && knows(ACC[m[2]], m[3] || "")) return 120;
+    if (m[1] === "a" && knows(ACC, m[2]) && knows(ACC[m[2]], m[3] || "")) return ACC_PRICE;
     if (m[1] === "w" && !m[3]) return knows(WORLD, m[2]) ? WORLD[m[2]][1] : 0;
     if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
     if (m[1] === "h" && !m[3]) return knows(THINGS, m[2]) ? THINGS[m[2]][1] : 0;
@@ -503,7 +506,7 @@
   /* Selling an accessory or a skin colour back, for half of what was really paid for it (owned/<item> is that number). Only what can be bought again with shells: what a merchant gives for a
      verse, the twelve blessings and anything else that costs none has no price, so it is never for sale, whatever comes later. It leaves the account and whoever wears it
      in one change, so a second page finds nothing left to sell. Null: nothing is changed. */
-  function halfOf(h, item){ return /^[asw]-/.test(item) && price(item) && has(h && h.owned, item) ? Math.floor((item.charAt(0) === "s" ? Math.min(num(h.owned[item]), price(item)) : num(h.owned[item])) / P.half) : 0; }
+  function halfOf(h, item){ return /^[asw]-/.test(item) && price(item) && has(h && h.owned, item) ? Math.floor((evened(item) ? Math.min(num(h.owned[item]), price(item)) : num(h.owned[item])) / P.half) : 0; }
   function wearers(h, item){
     var s = /^s-([a-z]+)-([a-z]+)$/.exec(item); if (s) return ((((h || {}).worn || {})[s[1]]) || {}).skin === s[2] ? [s[1]] : [];
     var m = /^a-([a-z]+)-([a-z]+)$/.exec(item), w = /^w-([a-z]+)$/.exec(item), p = m ? m[2] : w ? w[1] : "", W = (h || {}).worn || {};
@@ -515,15 +518,17 @@
     if (n){ T_.left = num(T_.left) + n; left -= n; }
     n = Math.min(left, num(u.spent)); u.spent = num(u.spent) - n; u.earned = num(u.earned) + left - n; return u;
   }
-  /* A skin colour bought before its price went down: the difference comes back, once, because what was paid is then the price of today. Null: there is nothing of the kind */
-  function dear(h){ var o = (h || {}).owned || {}; return Object.keys(o).reduce(function(n, i){ var c = /^s-/.test(i) ? price(i) : 0; return n + (c ? Math.max(0, num(o[i]) - c) : 0); }, 0); }
+  /* A skin colour or an accessory bought before its price went down: the difference comes back, once, because what was paid is then the price of today. Null: there is
+     nothing of the kind. Something else becomes cheaper one day: its letter goes into evened, and all of this holds for it too */
+  function evened(item){ return /^[as]-/.test(item); }
+  function dear(h){ var o = (h || {}).owned || {}; return Object.keys(o).reduce(function(n, i){ var c = evened(i) ? price(i) : 0; return n + (c ? Math.max(0, num(o[i]) - c) : 0); }, 0); }
   function evenOut(was){
     var n = dear(was), h; if (!n) return null; h = copy(was);
-    Object.keys(h.owned).forEach(function(i){ var c = /^s-/.test(i) ? price(i) : 0; if (c && num(h.owned[i]) > c) h.owned[i] = c; }); giveBack(h, n); return { h: h, got: n };
+    Object.keys(h.owned).forEach(function(i){ var c = evened(i) ? price(i) : 0; if (c && num(h.owned[i]) > c) h.owned[i] = c; }); giveBack(h, n); return { h: h, got: n };
   }
   function sellCore(was, item){
     var back = halfOf(was, item); if (!back) return null;
-    var h = copy((/^s-/.test(item) && evenOut(was) || { h: was }).h), p = item.replace(/^(a-[a-z]+|w)-/, "");
+    var h = copy((evened(item) && evenOut(was) || { h: was }).h), p = item.replace(/^(a-[a-z]+|w)-/, "");
     wearers(h, item).forEach(function(id){ var w = /^s-/.test(item) ? recolour(h.worn[id], id, "") : undress(h.worn[id], id, p); if (Object.keys(w).length) h.worn[id] = w; else delete h.worn[id]; });
     delete h.owned[item];
     giveBack(h, back).sold = item;
@@ -647,7 +652,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, ACC_PRICE: ACC_PRICE, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -753,7 +758,7 @@
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
     skins: { en: "Skin colours cost shells now, so your character is back in its usual one. Trying them on in My house is still free.", ko: "이제 몸 색은 조가비로 사요. 그래서 캐릭터가 원래 색으로 돌아왔어요. 내 집에서 입어 보는 건 언제나 무료예요." },
-    skinsLess: { en: "Skin colours cost half as much now, so {n} shells came back to you.", ko: "몸 색이 반값이 되어서 조가비 {n}개를 돌려받았어요." },
+    costsLess: { en: "Something you bought costs less now, so {n} shells came back to you.", ko: "전에 산 것의 값이 내려서 조가비 {n}개를 돌려받았어요." },
     hUse: { en: "A colour belongs to one character. A vehicle, its paint and what stands in your garage are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔과 몸 색은 한 캐릭터의 것이에요. 탈것과 그 색, 차고에 둔 물건은 내 캐릭터 모두의 것이고, 탈것의 속도는 모두 같아요." }
   };
   // Every figure a text can name, by its name in P: a price changed there is changed in every text
@@ -855,12 +860,12 @@
     }).then(function(r){ if (r) chipShow(icon() + '<span class="sh-why"><span>' + esc(w("tryT", { n: fmt(r.h.test.had) })) + "</span></span>", 9000); }).catch(function(){});
   }
 
-  /* The skin colours have a price now (payUp): said once, on a quiet page, when nothing else has the player */
+  /* The skin colours have a price now (payUp), and something bought costs less than it did (evenOut): said once, on a quiet page, when nothing else has the player */
   var backT = 0;
   function skinsBack(){
     clearTimeout(backT); var h = mine(), out = unpaid(h).length; if (!hub() || !(out || dear(h)) || !heard) return;
     if (document.hidden || taken() || (chip && chip.classList.contains("show")) || dropAt){ backT = setTimeout(skinsBack, 1500); return; }
-    if (!out){ change(function(h){ return evenOut(h); }).then(function(r){ if (r) chipShow('<span class="sh-why"><span>' + esc(w("skinsLess", { n: fmt(r.got) })) + "</span></span>", 9000); }); return; }
+    if (!out){ change(function(h){ return evenOut(h); }).then(function(r){ if (r) chipShow('<span class="sh-why"><span>' + esc(w("costsLess", { n: fmt(r.got) })) + "</span></span>", 9000); }); return; }
     change(function(h){ var g = payUp(h); return g && { h: g, parts: [], got: 0, note: "" }; }).then(function(r){ if (!r) return; if (root.TPLook) root.TPLook.sync(); chipShow('<span class="sh-why"><span>' + esc(w("skins")) + "</span></span>", 9000); if (dear(r.h)) backT = setTimeout(skinsBack, 3000); });
   }
 

@@ -14,7 +14,7 @@ const WAITS = [], AT = ["head", "neck", "body", "ear"], many = (id, q) => C.piec
 check("at least two to buy for every place, for each character", IDS.length === 10 && !few.length, few);
 check("as many for one as for another", new Set(IDS.filter(id => !WAITS.includes(id)).map(id => C.pieces(id).length)).size === 1 && WAITS.every(id => C.pieces(id).length >= 2));
 check("no two have the same name in the code", new Set(all.map(a => a[1])).size === all.length);
-check("120 each, and none for another character", all.every(([id, p]) => C.price("a-" + id + "-" + p) === 120 && IDS.every(o => o === id || !C.price("a-" + o + "-" + p))));
+check("80 each since 29 Dec 2026 (120 before), and none for another character", C.ACC_PRICE === 80 && all.every(([id, p]) => C.price("a-" + id + "-" + p) === C.ACC_PRICE && IDS.every(o => o === id || !C.price("a-" + o + "-" + p))));
 const names = Object.fromEntries([...ho.matchAll(/^    ([a-z]+): \["([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"\]/gm)].map(m => [m[1], m.slice(2)]));
 check("a name and a line of its own, in both", all.every(([, p]) => names[p] && /[가-힣]/.test(names[p][1]) && /[가-힣]/.test(names[p][3]) && !/[가-힣]/.test(names[p][0] + names[p][2])) && new Set(all.map(a => names[a[1]][2])).size === all.length, all.filter(a => !names[a[1]]));
 check("no name says a colour: each comes in five", all.every(([, p]) => !/\b(red|blue|green|yellow|pink)\b/i.test(names[p][0]) && !/빨간|파란|초록|노란|분홍/.test(names[p][1])));
@@ -37,7 +37,7 @@ check("on and off again is as before", IDS.every(id => C.pieces(id).every(p => J
 check("only what is owned is told to others", JSON.stringify(C.lookOf({ owned: { "a-koala-crown": 120 }, worn: { koala: { acc: { crown: "sun", beanie: "own", lamp: "own" } } } }, "koala")) === '{"acc":{"a-koala-crown":"own"}}');
 check("what isn't an accessory shows nothing", C.face("koala", { acc: { "a-koala-lamp": "own", "a-turtle-garland": "own", "__proto__": "own" } }) === "");
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, bots = IDS.flatMap(id => Array.from({ length: 60 }, () => [id, C.botLook({}, id, rnd)]));
-check("bots wear them too, only their own and only what exists", bots.every(([id, l]) => Object.keys(l.acc || {}).every(k => C.price(k) === 120 && k.split("-")[1] === id) && C.wearing(id, l).length) && bots.filter(b => b[1].acc).length > 350 && bots.some(b => !b[1].acc));
+check("bots wear them too, only their own and only what exists", bots.every(([id, l]) => Object.keys(l.acc || {}).every(k => C.price(k) === C.ACC_PRICE && k.split("-")[1] === id) && C.wearing(id, l).length) && bots.filter(b => b[1].acc).length > 350 && bots.some(b => !b[1].acc));
 check("a bot wears two at most, so a full room stays quick to fetch", bots.every(([, l]) => Object.keys(l.acc || {}).length <= 2));
 
 // 4. The press: tab, character, piece and colour are taken when the button is pressed
