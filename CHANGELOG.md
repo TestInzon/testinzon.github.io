@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.854.0] — 2026-12-29 AEDT — Three village checks know what is new there
+
+- **tests/crowd.mjs:** nobody of a full village is shown inside a stall that was set down in the meantime, so they aren't counted as missing. **tests/move.mjs:** knows how fast the long slide carries (v2.840.0). **tests/world-screen.mjs:** "Sit down" beside a bench is no sixth button too many.
+- **Status:** On Test, nothing on the site itself changed. No Firebase change.
+
 ## 🧪 [2.853.0] — 2026-12-29 AEDT — Eight page checks wait for a busy computer
 
 - **tests/ghost, hidden, handbook, two-pages, way-back, verse-source, feel, fish-hands:** each looked once, a fixed moment after a press, and slipped when this computer drew several pages at once. They wait for the thing itself now; what they ask for is the same. ghost.mjs also compares where one's best run was before a refresh with where it goes on.
