@@ -37,7 +37,7 @@ async function open(b, u, one, view = { width: 704, height: 829, deviceScaleFact
 const inside = async p => { const h = (await p.evaluateHandle(() => window.TPOne && TPOne.now() ? TPOne.now().f : null)).asElement(); return h ? h.contentFrame() : p.mainFrame(); };
 const there = async (p, n) => { for (let i = 0; i < 400; i++){ try { const f = await inside(p); if (await f.evaluate(n => location.pathname.includes(n) && document.readyState === "complete" && !(top.TPOne && top.TPOne.moving()), n)) return f; } catch(e){} await sleep(50); } throw new Error("never got to " + n); };
 const go = async (p, n) => { await (await inside(p)).evaluate(u => { location.href = u; }, n + ".html").catch(() => {}); return there(p, n); };
-const PAGES = ["home", "house", "profile", "friends", "settings", "review", "origin", "fast-victorious", "stamp", "impostor", "where", "photos"], REST = ["account", "add", "admin", "busy", "emailed", "index", "showdown"];      // REST: small ones, outside the one app or only passed through
+const PAGES = ["home", "house", "profile", "friends", "settings", "review", "origin", "fast-victorious", "stamp", "impostor", "where", "photos", "square"], REST = ["account", "add", "admin", "busy", "emailed", "index", "showdown"];      // REST: small ones, outside the one app or only passed through
 { const more = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /rest\.js/.test(fs.readFileSync(path.join(root, f), "utf8"))).map(f => f.replace(".html", "")).filter(n => !PAGES.includes(n) && !REST.includes(n)); check("a new page is weighed too: put it into PAGES in tests/light.mjs", !more.length, more); }
 
 // ── every page, standing still, and all of them twice ──

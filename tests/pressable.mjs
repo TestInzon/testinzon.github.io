@@ -57,6 +57,7 @@ export const measure = (not, MIN, OFF, reveal, live) => {
   s.remove(); return { n, out, off }; };
 export const cut = () => { const out = new Set(), W = document.createTreeWalker(document.body, 4); let n;
   while (n = W.nextNode()){ const e = n.parentElement; if (!e || !n.data.trim() || e.closest("script,style,.sr-only,textarea,code") || !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    let far = false; for (let a = e; a && a !== document.body; a = a.parentElement) if (/inset\(50%\)/.test(getComputedStyle(a).clipPath) || a.clientWidth <= 1 && a.clientHeight <= 1 && getComputedStyle(a).overflow === "hidden") far = true; if (far) continue;      // for a screen reader alone, in a box of one dot
     for (const m of n.data.matchAll(/[A-Za-z0-9'’]+|[가-힣]+/g)){ if (m[0].length < 2 || m[0].length > 14) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
       if (new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top / 6))).size > 1) out.add([e.id ? "#" + e.id : e.tagName.toLowerCase() + " in #" + ((e.closest("[id]") || {}).id || "?"), `"${m[0]}" is cut in two by the end of a line`].join("|")); } }
   return [...out].map(x => x.split("|")); };

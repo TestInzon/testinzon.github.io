@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.780.0] — 2026-12-29 AEDT — Ten page checks know the new parts and a busy computer
+
+- **soft.js:** the window after a photo counts among the windows behind which the page rests.
+- **tests/files.mjs:** the worker's memory is set back before it is stopped, so a page that still fetches ahead can't wake it without one.
+- **tests/hint.mjs, home-room.mjs:** wait for what they look at, however busy the computer is, instead of a fixed time.
+- **tests/photos.mjs, quiet.mjs:** a picture with a moment in it, and the first look of the way out, whatever the computer is busy with.
+- **tests/pressable.mjs, shape.mjs:** a heading for screen readers alone is not cut in two; the village and its reef measure their box before every picture.
+- **check-v2500.js:** the village may have as many recorded sounds of its own as it likes, as long as no other page plays them.
+- **tests/lands.mjs:** its pretend room knows the way to the list of open lobbies (v2.711.0).
+- **tests/light.mjs, light.json:** the village is weighed too, and the limits stand anew at today's weight plus the usual room: tonight's open lobbies, village and photos made the pages' own code 1 to 8 KB heavier than their old limits.
+- **Status:** On Test. Nothing changes for players.
+
 ## 🐛 [2.779.0] — 2026-12-29 AEDT — Down at the reef nobody swims through a coral
 
 - **Corals are solid now**: one slides along them, over them or round them, as over the stones. Sea grass and anemones still give way.

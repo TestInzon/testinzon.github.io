@@ -63,7 +63,9 @@ const names = w.S.names();
 check("the book covers every planned moment", ["tap","toggleOn","toggleOff","open","close","error","confirm","copy","join","leave","bot","ready","chat","start","count","go","key","correct","wrong","streak","warn","handin","tick","win","finish","stamp","stampBad","streakLost","flick","seal","milestone","achievement"].every(n => names.includes(n)));
 // v2.410.0: the bell's two are recordings alone, nothing is made in their place (what they play: check-v24100)
 const recordedOnly = names.filter(n => w.S.recorded()[n] && new RegExp("(?:\\n   |,) " + n + ": +\\[\\d+, null\\]").test(fs.readFileSync(path.join(__dirname, "..", "sfx.js"), "utf8")));
-check("only the bell's two sounds, the four of a visit, those at the water, of riding, of the mill and of the tree are recordings alone", recordedOnly.filter(n => !/^(fish|boat|ride|two|tree)[A-Z]/.test(n)).join() === "bell,bellOff,knock,doorUp,clap,shutter", recordedOnly);
+// The village has many of its own (water, riding, the mill, the tree, the reef and whatever comes next): they are fetched there, so a recording alone will do, as long as no other page plays them.
+const elsewhere = (() => { const rt = path.join(__dirname, ".."), t = f => fs.readFileSync(path.join(rt, f), "utf8"), own = new Set(); for (const h of fs.readdirSync(rt).filter(f => /\.html$/.test(f) && f !== "square.html")) for (const m of t(h).matchAll(/<script src="([\w./-]+\.js)/g)) if (m[1] !== "sfx.js") own.add(m[1]); return [...own].filter(f => fs.existsSync(path.join(rt, f))).map(t).join("\n"); })(), COMMON = ["bell", "bellOff", "knock", "doorUp", "clap", "shutter"], odd = recordedOnly.filter(n => !COMMON.includes(n) && new RegExp("[\"']" + n + "[\"']").test(elsewhere));
+check("only the bell's two sounds, the four of a visit and those of the village are recordings alone", COMMON.every(n => recordedOnly.includes(n)) && !odd.length, odd);
 let allMade = true;
 names.forEach(n => { w.tick(2000); const before = w.started.length; w.S.play(n, { step: 2, level: 2 }); if (!recordedOnly.includes(n) && w.started.length === before) allMade = false; });
 check("every sound makes sound", allMade);

@@ -217,7 +217,7 @@ window.TPSoft = (function(){
   }
   function backs(){ BACK.forEach(function(b){ Array.prototype.forEach.call(document.querySelectorAll(b[0]), function(e){ back(e, b[1]); }); }); }
   // ── what moves behind a window rests ──
-  var VEIL = ".tc-backdrop, .peek-overlay, .rv-sheet, .cp-sheet, .hb-sheet, .still-ask, .bdv", veils = [];
+  var VEIL = ".tc-backdrop, .peek-overlay, .rv-sheet, .cp-sheet, .hb-sheet, .still-ask, .bdv, .pc-veil", veils = [];
   function veiled(){
     veils = veils.filter(function(e){ return e.isConnected; });
     var on = veils.some(function(e){ return !e.hidden && !e.classList.contains("hidden") && (!e.classList.contains("tc-backdrop") || e.classList.contains("show")); });
