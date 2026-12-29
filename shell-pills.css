@@ -360,6 +360,7 @@ html[data-name="bar"]{ --tb-slide:.3s cubic-bezier(.22,.61,.21,1); }
 @media (max-width:560px){ html[data-name]{ --tb-name:55px; } }
 html[data-name] .tb-pill-left{ overflow:hidden; overflow:clip; margin-right:0; }
 html[data-name] .tb-pill-left .tb-mark{ flex:none; margin-right:0; }
+@media (min-width:561px){ html[data-name] .topbar:not(.fit-word) .tb-pill-left .tb-mark{ min-width:112px; } }      /* as wide as with the site's own letters, also before they are there: the round button grew 2 px for a moment (29 Dec 2026) */
 html[data-name] .tb-pill-left .tb-menu{ z-index:1; }      /* the name comes out from under it, and never takes a press that is meant for it */
 html[data-name].tb-slides .tb-pill-left{ transition:margin-right var(--tb-slide), transform .18s cubic-bezier(.2,.8,.3,1.4), box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
 html[data-name].tb-slides .tb-pill-left .tb-mark{ transition:margin-right var(--tb-slide), transform var(--tb-slide), opacity var(--tb-slide); }

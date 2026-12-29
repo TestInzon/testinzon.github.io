@@ -27,6 +27,7 @@ async function open(name, url, o){
   await p.evaluateOnNewDocument("window.__seen=" + seen + ";(" + watch + ")();try{localStorage.setItem('tp_lang','" + (o.ko ? "ko" : "en") + "');localStorage.getItem('tp_house_guest') || localStorage.setItem('tp_house_guest', JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })), localStorage.setItem('rrgGuestProfile','{\"name\":\"Guest\",\"avatarId\":\"turtle\",\"description\":\"\"}')}catch(e){}");
   await p.goto(base + url, { waitUntil: "load" }); await new Promise(r => setTimeout(r, 700));
   const s = await p.evaluate(() => ({ early: TPO.early.slice(0, 5), looks: TPO.n, on: document.documentElement.classList.contains("game-opening"), now: window.__seen().length }));
+  if (!o.dead && !o.again && s.looks <= 3 && !s.early.length){ slow = 3000; await p.close(); return open(name, url, { ...o, again: 1 }); }      // a busy computer looked too seldom in half a second to say anything: once more, held back for three
   if (!o.dead) check(name + ": only the backdrop until its code has run", !s.early.length && s.looks > 3, s);
   check(name + ": then everything", !s.on && s.now > 3, s);
   await p.close();

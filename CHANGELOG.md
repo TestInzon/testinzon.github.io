@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.801.0] — 2026-12-29 AEDT — The round menu button keeps its size while a page opens, and six checks are steadier
+
+- **shell-pills.css:** on Home, Origin and the sign-in page the round menu button at the top left grew by 2 px for a moment while the site's letters arrived; its hidden name now has its final width from the first picture on.
+- **tests/check-v21920.js:** knows the chapel's bell, 3.4 s long, fetched only once somebody pulls its rope. **tests/float.mjs:** puts the player where the village now looks for them (v2.785.0), and asks for a merchant only where one is on the site. **tests/world-verse.mjs:** measures the words once they have been dealt out. **tests/center.mjs:** measures a sign that looks askew again, since the village may still be drawing behind it. **tests/opening.mjs:** holds the code back longer when a busy computer looked too seldom. **tests/comings.mjs:** gives the track's film more time.
+- **Status:** On Test. No Firebase change.
+
 ## ✨ [2.800.0] — 2026-12-29 AEDT — Two things at one spot: both have a button
 
 - Beside a parked vehicle at the water the village offers **"Fish here" and "Get on"**, one above the other; the one that is faced is blue and on top. Nobody has to turn round first to find the other.
