@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏍️ [2.818.0] — 2026-12-29 AEDT — Motorbike, hoverboard and skateboard flow like the car
+
+- **Same as the car, each in its own way:** the motorbike lays itself into a bend and lifts out again, the hoverboard floats a little sideways as on water, the skateboard carves long soft curves
+- **Nothing begins with a jerk:** pulling away, steering and stopping build up and run out
+- **The camera** looks into the bend and opens up with speed on all of them
+- **Status:** On Test, not on Live. No change in Firebase. Measured and ridden on our own copy, alone and with a friend, real phones not tried
+
 ## ⚡ [2.817.0] — 2026-12-29 AEDT — Up the Mountain without a stop on slow devices
 
 - **The owner's words:** "optimisation so that slow devices don't miss out on the experience"

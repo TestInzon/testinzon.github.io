@@ -39,11 +39,11 @@
      push    how soon the engine and the brakes bite (m/s3): a foot goes down, it doesn't jump      drift   how much it slides out of a bend: metres a second outwards for each m/s2 it is pulled with */
 var KINDS = {
   car:        { top: 13.0, pick: 6.4, most: 16.5, round: 3.7, grip: 9.0, quick: 7.0, spin: 0,   brake: 10.0, roll: .80, air: .0020, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12 },
-  motorbike:  { top: 14.5, pick: 7.6, most: 18.0, round: 2.0, grip: 5.6, quick: 3.4, spin: 0,   brake: 6.4,  roll: .70, air: .0036, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2 },
-  hoverboard: { top: 7.6,  pick: 3.8, most: 11.5, round: 1.3, grip: 6.0, quick: 4.6, spin: 2.4, brake: 5.2,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true },
+  motorbike:  { top: 14.5, pick: 7.6, most: 18.0, round: 2.0, grip: 5.6, quick: 4.0, spin: 0,   brake: 6.4,  roll: .70, air: .0036, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2, push: 48, drift: .05 },
+  hoverboard: { top: 7.6,  pick: 3.8, most: 11.5, round: 1.3, grip: 6.0, quick: 4.6, spin: 2.4, brake: 5.2,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true, push: 32, drift: .17 },
   /* electric (the owner, 28 Dec 2026: "go as fast as the hoverboard", "it's still fast when it's on ground. And it's a leisurely ride. And you can really feel the wind on your
      skin"): nobody pushes, one leans to go. Long smooth curves: it takes a bend up slowly and holds it, where the hoverboard flicks round. Only where wheels roll */
-  skateboard: { top: 7.6,  pick: 3.0, most: 12.0, round: 2.0, grip: 5.4, quick: 2.7, spin: 1.3, brake: 4.6,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true },
+  skateboard: { top: 7.6,  pick: 3.0, most: 12.0, round: 2.0, grip: 5.4, quick: 3.4, spin: 1.3, brake: 4.6,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true, push: 24, drift: .05 },
   /* on foot under the wing; in the air see fly() */
   glider:     { top: 5.4,  pick: 6.0, most: 6.4,  round: .8,  grip: 9.0, quick: 7.0, spin: 3.2, brake: 9.0,  roll: 3.0, air: 0,     slide: .35, back: 1.4, long: .60, wide: .60, kind: 2.4 },
   /* no vehicle at all: a bird's own two wings (WING below). On the ground it is on foot */
@@ -85,7 +85,7 @@ var SIDE = { car: 2.25, motorbike: 2.7 }, SIZE = {}, TWO = {}; for (var j0 in KI
 /* its outline on the ground: { x, z, long, wide }, wherever that lies. o: { kind, with or two } */
 function shape(o, x, z, q){ var S = (o.with || o.two ? TWO : SIZE)[o.kind] || { off: 0, long: KINDS[o.kind].long, wide: KINDS[o.kind].wide }; /* a kind that came later: boats (boat-core.js) */ return S.off ? { x: x - Math.cos(q) * S.off, z: z + Math.sin(q) * S.off, long: S.long, wide: S.wide } : { x: x, z: z, long: S.long, wide: S.wide }; }
 /* with a sidecar a motorcycle no longer leans: it steers like something on three wheels */
-var TRIKE = {}; for (var j1 in KINDS.motorbike) TRIKE[j1] = KINDS.motorbike[j1]; TRIKE.round = 3.4; TRIKE.grip = 7.4; TRIKE.quick = 6; TRIKE.brake = 8;
+var TRIKE = {}; for (var j1 in KINDS.motorbike) TRIKE[j1] = KINDS.motorbike[j1]; TRIKE.round = 3.4; TRIKE.grip = 7.4; TRIKE.quick = 5; TRIKE.drift = .08; TRIKE.brake = 8;
 function how(s){ return s.with && s.kind === "motorbike" ? TRIKE : KINDS[s.kind]; }
 var FLIES = { glider: AIR, wings: WING }, LETTER = { car: "c", motorbike: "m", hoverboard: "h", skateboard: "s", glider: "g", wings: "w", feet: "f" }, NAME = {}; for (var k in LETTER) NAME[LETTER[k]] = k;
 var H = 1 / 120, G9 = 9.8, TAU = Math.PI * 2, FAR = 900 /* metres from the middle of the village: the whole world */;
