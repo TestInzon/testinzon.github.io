@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.843.0] — 2026-12-29 AEDT — The slide's rim stays whole right under the camera
+
+- **mountain-slide3d.js:** its rim broke up into fine dots at the lower corners of the picture while one rode along
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.842.0] — 2026-12-29 AEDT — The sun's glow stays behind the houses
 
 - **Village:** the glow of the sun on the river no longer shines through a house that stands before it. The chapel has a foundation down to the river's bed.

@@ -7,7 +7,7 @@ import { THREE } from './impostor-3d/stage.js';
 const S = window.TPSlide, HALF = 1.10, OUT = 1.40, UP = .18, DOWN = -.24;
 const WOOD = ['#d9a25c', '#e4b26d', '#dca763', '#e9ba78', '#e4b26d', '#dca763', '#e4b26d', '#d9a25c'], CREAM = '#fff0d0', CREAM2 = '#e6cfa2', RED = '#c9524c', RED2 = '#a8413f', TEAL = '#3f8f9c', STONE = '#a2949a', FLAGS = ['#d8503c', '#ffd35c', '#46618c', '#fff3df', '#4d8a5a'];
 export async function slide3d(o) {
-  const { P, id, B, light } = o, rest = o.rest || (async () => {}), g = new THREE.Group(), made = [], k = new THREE.Color(), wood = B.stuff.wood(), was = B.stuff.stone.uniforms.uMe; g.name = 'slide';
+  const { P, id, B, light } = o, rest = o.rest || (async () => {}), g = new THREE.Group(), made = [], k = new THREE.Color(), wood = B.stuff.wood(), was = B.stuff.stone.uniforms.uMe; g.name = 'slide'; { const f = wood.fragmentShader, t = f.replace('if (vD < 3.4 &&', 'if (uMe.w > 0. && vD < 3.4 &&'); if (t === f) console.warn('slide: the window of the land is written otherwise now'); wood.fragmentShader = t; } /* nor does it thin out right under the eye that rides along */
   /* a mesh in the making: faces with corners of their own where an edge is hard */
   const heap = () => { const p = [], n = [], c = [], x = []; return { p, n, c, x,
     v(a, b, d, col, m = 1) { k.set(col); p.push(a[0], a[1], a[2]); n.push(b[0], b[1], b[2]); c.push(k.r * m, k.g * m, k.b * m); return p.length / 3 - 1; },
