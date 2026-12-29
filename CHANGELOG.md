@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.847.0] — 2026-12-29 AEDT — No tree hangs over a slope any more
+
+- 🌳 On the Mountain's steep sides some trees showed a flat underside in the air. Every trunk goes into the ground now, and a check measures all of them
+
 ## ✨ [2.846.0] — 2026-12-29 AEDT — A full village looks full
 
 - **Village:** with many people in the village one now sees all of them, up to a hundred. The nearest 16 (10 on weak devices) stand there in full as before; everybody farther off is a small walking picture of their character that turns with them. Nobody stands between the camera and you.
