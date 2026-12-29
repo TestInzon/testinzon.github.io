@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.857.0] — 2026-12-29 AEDT — Two checks of My house no longer slip on a busy computer
+
+- **tests/glide-press.mjs:** measures up to eight rounds of presses instead of three and takes each button's best; older and newer versions slipped alike, each time at another button. **tests/smooth.mjs:** waits until the hop onto a new vehicle has been drawn, not only four seconds.
+- **Status:** On Test, nothing on the site itself changed. No Firebase change.
+
 ## 🐛 [2.856.0] — 2026-12-29 AEDT — The slide's entrance stands whole on the Mountain's top
 
 - **mountain-slide.js, mountain-slide3d.js:** the gate stands four metres in from the edge with two broad steps up; the first bends are laid anew (354 m in all); legs reach into steep rock, low parts rest on round stones

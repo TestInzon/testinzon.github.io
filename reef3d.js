@@ -7,7 +7,7 @@
      D.m   how it stands (TPReef.start)      D.want  { x: to the side, z: ahead, up }, as the stick is held      D.step(dt) one picture, answers what happened      D.has(list, set)  D.end()
    Everything that grows gives way to the same swell, and to whoever swims by. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched } from './fish3d.js?v=2.856.0';
+import { fetched } from './fish3d.js?v=2.857.0';
 const R = window.TPReef, N = R.N, BASE = new URL('./reefs/', import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 let seed = 1; const rnd = () => { const s = Math.sin(seed++ * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 /* ── water ── one colour for all that is far: turquoise towards the light, dark blue below; the deeper one is, the darker, never black */
