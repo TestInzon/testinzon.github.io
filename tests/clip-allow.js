@@ -32,6 +32,14 @@ export const ALLOW = [
   { s: "ride", say: "^folded glider", a: "^stands off$", b: "^its straps$", deep: .055, why: "two bands run from the shoulder into the bundle, a finger's breadth clear of the fur between" },
   { a: "^stands off$", deep: .034, why: "a brim or a cord with a little room, less than the thickness of a finger", b: "." },
   /* one character, one place: these come first */
+  /* the helper's own list, watched twenty times a second (29 Dec 2026); a coarser look had passed these by */
+  { s: "helper", who: "wommy|paddy", a: "^trunk$", b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .19, why: "the two roundest of them hop over the seat's front edge: for a twentieth of a second the belly dips into it" },
+  { s: "helper", who: "paddy", a: "^hand[LR]$", b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .125, why: "short arms: the hand leans on the seat's edge on the way down" },
+  { s: "helper", who: "kiki|lumi", a: "^leg$", b: "^bench$", say: ", on the bench$", deep: .04, why: "a soft thigh presses into the seat's front edge" },
+  { s: "helper", who: "kiki", a: "^hand[LR]$", b: "^leg$", deep: .14, why: "the feathers at a wing's tip brush the thigh as Kiki turns" },
+  { s: "helper", who: "maggie", a: "^hand[LR]$", b: "^kiki (head|crest)$", say: "(in the photo|the high five)$", deep: .08, why: "Maggie's wing goes up beside Kiki, whose crest is the widest: feathers brush feathers" },
+  { s: "helper", who: "wommy|paddy", a: "^(trunk|tail)$", b: "^(paddy tail|wommy trunk)$", deep: .04, why: "Paddy's broad flat tail brushes Wommy's tummy as the two turn beside each other" },
+  { s: "helper", who: "wommy", a: "^ear$", b: "^head$", deep: .04, why: "an ear folds against its own head as Wommy looks round" },
   { s: "helper", a: "^(foot|leg|tail)$", b: "^ground$", deep: .12, why: "a sole rolls over its toes as somebody walks, dances or lands; looked at from the side at foot height, on the village's stones they stand on top" },
   { s: "two", a: "^(hand|forearm|arm)[LR]$", b: "^crank$", deep: .095, why: "the hand, and the whole tip of a wing, closes round the wooden knob of the windlass" },
   { s: "two", who: "kiki|maggie", a: "^(hand|forearm|arm)[LR]$", b: "^millwork$", deep: .05, why: "the soft tip of a broad wing brushes the post behind the knob" },

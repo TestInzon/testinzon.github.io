@@ -13,9 +13,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span, aside, BACK } from './together-moves.js?v=2.821.0';
-import './helper-core.js?v=2.821.0';
-import './helper-words.js?v=2.821.0';
+import { span, aside, BACK } from './together-moves.js?v=2.822.0';
+import './helper-core.js?v=2.822.0';
+import './helper-words.js?v=2.822.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -107,7 +107,7 @@ export function helpers(o) {
     place(m) {
       const p = this.p, d = aside(m, p), others = folk(m, p), room = (x, z) => others.every(f => Math.hypot(f[0] - x, f[1] - z) > .8), b = (o.benches || []).find(b => Math.hypot(b.at[0] + Math.sin(b.q) * BACK - m.x, b.at[1] + Math.cos(b.q) * BACK - m.z) < .95 && Math.abs(M.height(...b.at) - m.y) < .3);
       if (b) { const c = Math.cos(b.q), n = Math.sin(b.q), off = (m.x - b.at[0]) * c - (m.z - b.at[1]) * n; if (Math.abs(off) > .3) { const k = -Math.sign(off), e = k * (d - Math.abs(off)), at = [b.at[0] + c * e + n * BACK, b.at[1] - n * e + c * BACK], front = [[.55, 0], [.8, 0], [1.1, 0], [.55, .35], [.8, .35], [1.1, .7]].map(([f, i]) => [at[0] + n * f - c * k * i, at[1] + c * f + n * k * i]).find(q => M.free(...q)), l = k * Math.max(1.22, Math.abs(e) + .62); if (front && room(...at)) return { at, front, q: b.q - k * .1, h: b.h, lamp: [b.at[0] + c * l + n * .16, b.at[1] - n * l + c * .16] }; } }
-      const c = Math.cos(m.q), n = Math.sin(m.q), k0 = (p.x - m.x) * c - (p.z - m.z) * n < 0 ? -1 : 1, far = b ? 1.75 : d;
+      const c = Math.cos(m.q), n = Math.sin(m.q), k0 = (p.x - m.x) * c - (p.z - m.z) * n < 0 ? -1 : 1, far = b ? 1.75 : d + (/^(paddy,wommy|wommy,paddy)$/.test(p.w.id + ',' + m.w.id) ? .13 : 0);      // these two put their heads together as they sit down on the grass
       /* f: how far ahead; the last two: across from them, on a pier too narrow for two */ for (const [f, e, face] of [[0, far], [.3, far], [-.3, far], [1.3, .62, 1], [1.62, 0, 1]]) for (const k of [k0, -k0]) { const at = [m.x + c * k * e + n * f, m.z - n * k * e + c * f], y = M.height(...at); if (!M.free(...at) || !room(...at) || Math.abs(y - m.y) > .3 || !b && !o.passes(m.x, m.z, ...at) || M.kind && M.kind(...at) === 'water') continue; if ([0, 1, 2, 3].some(i => Math.abs(M.height(at[0] + Math.sin(i * TAU / 4) * .45, at[1] + Math.cos(i * TAU / 4) * .45) - y) > .09)) continue; const L = [[.72, .3], [.72, -.2], [.4, .75], [.72, .75]].map(([a, u]) => [at[0] + c * k * a + n * u, at[1] - n * k * a + c * u]).find(q => M.free(...q) && Math.abs(M.height(...q) - y) < .12); if (!L) continue; return { at, q: face ? Math.atan2(m.x - at[0], m.z - at[1]) + k * .25 : m.q - k * .14, h: 0, lamp: L }; }
       return null;
     }
@@ -121,7 +121,9 @@ export function helpers(o) {
       const p = this.p, w = p.w, g = this.lamp.g, n = 1 - clamp(o.day(), 0, 1); this.lamp.night(n, t + (this.who === 'me' ? 0 : 3), o.calm); g.visible = p.w.root.visible && !this.seat; this.lamp.pool.visible = this.lamp.pool.visible && g.visible; if (!g.visible) { this.lamp.shade.visible = false; return; }
       const H = w.bones.handL; if (this.hand.tip === undefined) { H.updateWorldMatrix(true, false); v.copy(this.f).multiplyScalar(this.hand.at).applyMatrix4(H.matrixWorld); } else { w.bones.armL.updateWorldMatrix(true, true); w.mesh.updateWorldMatrix(true, false); w.mesh.bindMatrixInverse.copy(w.mesh.matrixWorld).invert(); v.fromBufferAttribute(w.mesh.geometry.attributes.position, this.hand.tip); w.mesh.applyBoneTransform(this.hand.tip, v); v.applyMatrix4(w.mesh.matrixWorld); }
       /* put down and taken up again in one short move; standing, it has its own small shade, or it would seem to float */
-      if (this.down) { this.stood = this.down; this.sw[2] = this.sw[3] = this.sw[0] = this.sw[1] = 0; } this.lay = clamp((this.lay || 0) + (this.down ? dt : -dt) / (o.calm ? .001 : .2), 0, 1); if (this.lay && this.stood) v.lerp(v2.set(...this.stood), this.lay * this.lay * (3 - 2 * this.lay));
+      if (this.down) { this.stood = this.down; this.sw[2] = this.sw[3] = this.sw[0] = this.sw[1] = 0; } this.lay = clamp((this.lay || 0) + (this.down ? dt : -dt) / (o.calm ? .001 : .28), 0, 1);
+      if (this.lay && this.stood) { const e = this.lay * this.lay * (3 - 2 * this.lay), P = w.root.position, side = (x, z) => turn(p.q, Math.atan2(x - P.x, z - P.z)), a0 = side(v.x, v.z), a1 = side(this.stood[0], this.stood[2]), r0 = Math.hypot(v.x - P.x, v.z - P.z), r1 = Math.hypot(this.stood[0] - P.x, this.stood[2] - P.z), a = p.q + a0 + (a1 - a0) * e, far = r0 + (r1 - r0) * e + Math.max(0, .82 - Math.min(r0, r1)) * Math.sin(Math.PI * this.lay) * Math.min(1, Math.abs(a1 - a0));
+        v.set(P.x + Math.sin(a) * far, v.y + (this.stood[1] - v.y) * e, P.z + Math.cos(a) * far); }      // round in front of its own body, never through it
       const sh = this.lamp.shade; sh.visible = this.lay > .5; if (sh.visible) { sh.material.opacity = (this.lay - .5) * 1.5; o.put(sh, this.stood[0], M.height(this.stood[0], this.stood[2]) + .025, this.stood[2], 0); }
       /* it hangs and swings: pulled back as one sets off, on a little as one stops */
       const s = this.sw; if (!this.down) { const ax = this.B.vx - (this.px || 0), az = this.B.vz - (this.pz || 0); this.px = this.B.vx; this.pz = this.B.vz; const h = Math.min(dt, .04); s[2] += (-s[0] * 46 - s[2] * 5) * h - ax * .8; s[3] += (-s[1] * 46 - s[3] * 5) * h - az * .8; s[0] = clamp(s[0] + s[2] * h, -.38, .38); s[1] = clamp(s[1] + s[3] * h, -.38, .38); }

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.822.0] — 2026-12-29 AEDT — The helper's lantern no longer goes through its own body
+
+- **helper3d.js:** as a helper sits down on the bench or gets up, it sets its lantern down at its side: the lantern now goes round in front of the body instead of through it (Kiki 0.37 m deep, Wommy 0.20). On the grass, Paddy and Wommy sit a hand's breadth further apart, their heads touched for a moment.
+- **tests/clip-allow.js:** seven small touches of the helper, each with its reason (the long look, twenty times a second, shows moments that the quick one passed by). **tests/check-v2-sprint.js:** knows that one may stand on a roof (v2.802.0).
+- **Status:** On Test. No Firebase change.
+
 ## 🏃 [2.821.0] — 2026-12-29 AEDT — Run, jump and climb anywhere
 
 - **The owner's words:** "Walking running jumping mechanics from super mario 64 to make movements satisfying and without limit", "Navigation must feel as freeing and even less restrictive than super mario 64 and sky". Learnt from how they move, nothing of their look, names or sounds taken
