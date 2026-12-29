@@ -435,7 +435,7 @@ function piece(C, key, P, hex, o) {
 }
 /* one from a file: on its bone like the others, or, on the body, following the same bones as the skin under it */
 function built(C, key, P, hex, o) {
-  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key); if (w && Wear.EARS.includes(key)) C.earsHeld = true;
+  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.key = key; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key); if (w && Wear.EARS.includes(key)) C.earsHeld = true;
   if (w && w.bone) { const r = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) r.add(n.userData.rest); q.position.copy(r).negate(); }
   if (w && w.crest && C.bones.crest) C.bones.crest.scale.setScalar(q.userData.crest = w.crest);      // a hat presses the crest down
   if (w) { w.mesh.castShadow = w.mesh.receiveShadow = !!o.shadows; w.mesh.frustumCulled = o.cull !== false; q.add(w.mesh); }

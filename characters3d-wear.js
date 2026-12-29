@@ -18,8 +18,19 @@ export const LIST = {
   'magpie-helmet': 'head', 'magpie-spoon': 'neck', 'magpie-smock': 'body', 'magpie-buttons': 'body', 'magpie-jewels': 'ear', 'magpie-ticket': 'ear',
   'wallaby-pot': 'head', 'wallaby-strawberry': 'neck', 'wallaby-bee': 'body', 'wallaby-runner': 'body', 'wallaby-olive': 'ear', 'wallaby-pinwheel': 'ear'
 };
+/* The pieces of the world (28 Dec 2026): each is one thing that fits all ten, so it stands here once: its place, and 1 when the same file serves
+   everybody (world-lifecrown), set down on each head by the seat in its header. Bought or given: WORLD in shells.js. */
+export const WORLD = { breadbasket: ['head', 1], bunting: ['neck', 0] };
+// waiting for their places and their profile pictures (SOON in shells.js)
+export const SOON = {
+  // the twelve blessings
+  treefruit: ['ear', 0], lifecrown: ['head', 1], lifeshield: ['body', 0], mannajar: ['neck', 0], namestone: ['neck', 0], scepter: ['body', 0], daystar: ['head', 1], whiterobe: ['body', 0], lifebook: ['neck', 0], pillar: ['body', 0], threenames: ['head', 0], throneseat: ['body', 1],
+  // what the places of the road have
+  pumpkin: ['head', 1], sheaf: ['body', 0], trophy: ['head', 1], flagcape: ['body', 0], sandcastle: ['head', 1], bottle: ['neck', 0], swag: ['body', 0], opal: ['neck', 0], marshmallow: ['ear', 0], fireflies: ['neck', 0], ferry: ['head', 1], sailor: ['neck', 0], umbrella: ['head', 0], citylights: ['neck', 0], quill: ['ear', 0], magnifier: ['neck', 0], funnel: ['head', 1], suitcase: ['body', 0], cloud: ['head', 1], fruits: ['neck', 0], snowglobe: ['head', 1], earmuffs: ['ear', 0], branches: ['head', 0], petalcape: ['body', 0], openbook: ['head', 1], bookworm: ['ear', 0], bigstamp: ['head', 1], waxseal: ['neck', 0]
+};
+for (const w of ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']) for (const p in WORLD) LIST[w + '-' + p] = WORLD[p][0];
 /* how each stuff takes the light: roughness, how much it mirrors the sky, how much cloth there is in it */
-const STUFF = { cloth: [.85, 0, 1], knit: [.9, 0, 1], straw: [.8, 0, .5], leaf: [.6, .06, 0], petal: [.7, .02, .15], wood: [.6, .06, 0], stone: [.55, .10, 0], paper: [.8, 0, .25], rubber: [.42, .16, 0], plastic: [.34, .22, 0], shell: [.35, .22, 0], pearl: [.18, .45, 0], glass: [.12, .6, 0], silver: [.24, 1, 0], gold: [.26, .95, 0], light: [.4, .1, 0] };
+const STUFF = { cloth: [.85, 0, 1], linen: [.85, 0, .22], knit: [.9, 0, 1], straw: [.8, 0, .5], leaf: [.6, .06, 0], petal: [.7, .02, .15], wood: [.6, .06, 0], stone: [.55, .10, 0], paper: [.8, 0, .25], rubber: [.42, .16, 0], plastic: [.34, .22, 0], shell: [.35, .22, 0], pearl: [.18, .45, 0], glass: [.12, .6, 0], clear: [.08, .6, 0], glory: [.10, .97, -1], silver: [.24, 1, 0], gold: [.26, .95, 0], light: [.4, .1, 0] };
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map();
 function read(buf) {
   const V = new DataView(buf), B = new Uint8Array(buf); if (B[0] !== 87 || B[1] !== 51) throw new Error('not an accessory');
@@ -36,8 +47,32 @@ function read(buf) {
   g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); return { ...head, g, ink, sky, looks: new Map() };
 }
 /* one accessory, near ('') or for a small view ('-lite') */
+/* the one file of a world piece, as it sits on this head. Its foot is flat and a head is round, so the lowest part is bent over the head first
+   (sit: how high up that reaches; lay: the head under it, 16 ways round, five steps of .08 out; the same as settle() in tools/blender/wear/pieces_world.py) */
+function bent(P, N, h, T) {
+  const at = (x, z) => { const r = Math.min(Math.hypot(x, z) / .08, 3.999), a = (Math.atan2(x, z) / Math.PI * 8 + 16) % 16, q = r | 0, u = r - q, w = (a | 0) % 16, v = a - (a | 0), o = (w + 1) % 16; return ((T[q * 16 + w] * (1 - v) + T[q * 16 + o] * v) * (1 - u) + (T[q * 16 + 16 + w] * (1 - v) + T[q * 16 + 16 + o] * v) * u) / 1000; };
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2], t = Math.min(Math.max(y / h, 0), 1), f = 1 - t * t * (3 - 2 * t); if (!f) continue;
+    const d = at(x, z), e = .01, gx = (at(x + e, z) - at(x - e, z)) / (2 * e) * f, gz = (at(x, z + e) - at(x, z - e)) / (2 * e) * f, up = N[i + 1] / Math.max(.2, 1 - d * 6 * t * (1 - t) / h); P[i + 1] = y + d * f; N[i] -= gx * up; N[i + 1] = up; N[i + 2] -= gz * up; }
+}
+/* the throne is a chair that is carried folded: its seat goes up like a theatre's, its arms go up beside the back, and what they stand on slides in.
+   How far each part is open, 0 to 1, gives where it stands in the chair's own measure (the hinges: HINGE in tools/blender/wear/throne.py) */
+const HINGE = { seat: [.225, .205], arm: [.55, .165], foot: .15 };
+export function folded(open, out = {}) {
+  const at = n => (out[n] || (out[n] = new THREE.Matrix4())).identity(), swing = (n, [y, z], u) => { const a = -(1 - u) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return at(n).set(1, 0, 0, 0, 0, c, -s, y - c * y + s * z, 0, s, c, z - s * y - c * z, 0, 0, 0, 1); }, slide = (m, y, u) => { const k = .04 + .96 * u; return m.multiply(new THREE.Matrix4().set(1, 0, 0, 0, 0, k, 0, y * (1 - k), 0, 0, 1, 0, 0, 0, 0, 1)); };
+  at('back'); slide(at('hind'), HINGE.foot, open.hind); swing('seat', HINGE.seat, open.seat); swing('arm', HINGE.arm, open.arm); slide(swing('leg', HINGE.arm, open.arm), HINGE.arm[0] - .01, open.leg); return out;
+}
+const SHUT = { hind: 0, seat: 0, arm: 0, leg: 0 };
+function packed(m, g) { const F = folded(SHUT), P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), k = new THREE.Matrix3(); for (const [n, from, many] of m.parts) { k.getNormalMatrix(F[n]); for (let i = from; i < from + many; i++) { v.fromBufferAttribute(P, i).applyMatrix4(F[n]); P.setXYZ(i, v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(k).normalize(); N.setXYZ(i, v.x, v.y, v.z); } } }
+function seated(m, who) {
+  const f = m.fit[who], M = v => new THREE.Matrix4().set(...v.slice(0, 12), 0, 0, 0, 1), g = new THREE.BufferGeometry();
+  g.setAttribute('position', m.g.attributes.position.clone()); g.setAttribute('normal', m.g.attributes.normal.clone()); g.setIndex(m.g.index); if (m.seat) g.applyMatrix4(M(m.seat)); if (m.parts) packed(m, g); g.normalizeNormals();
+  if (m.sit) bent(g.attributes.position.array, g.attributes.normal.array, m.sit, m.lay[who]); g.applyMatrix4(M(f)); g.normalizeNormals(); g.computeBoundingSphere();
+  return { ...m, g, crest: f[12], looks: new Map(), whole: m, who };
+}
 function file(name) {
   let p = files.get(name); if (p) return p;
+  const one = /^([a-z]+)-([a-z]+)(-lite)?$/.exec(name); if (one && one[1] !== 'world' && WORLD[one[2]] && WORLD[one[2]][1]) { p = file('world-' + one[2] + (one[3] || '')).then(m => seated(m, one[1])); files.set(name, p); p.catch(() => { files.delete(name); }); return p; }
   const get = e => fetch(BASE + name + e + version).then(r => { if (!r.ok) throw new Error('accessory missing: ' + name); return r.arrayBuffer(); });
   p = (SQUEEZED ? get('.w3d.gz').then(b => { const h = new Uint8Array(b, 0, 2); return h[0] === 87 ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).catch(() => get('.w3d')) : get('.w3d')).then(read);
   files.set(name, p); p.catch(() => { files.delete(name); }); return p;
@@ -58,7 +93,9 @@ function coloured(m, hex) {
   for (let i = 0; i < n; i++) { const k = inks[m.ink[i]]; col[i * 3] = k[0]; col[i * 3 + 1] = k[1]; col[i * 3 + 2] = k[2]; how[i * 4] = k[3]; how[i * 4 + 1] = k[4]; how[i * 4 + 2] = k[5]; how[i * 4 + 3] = m.sky[i]; }
   g = new THREE.BufferGeometry(); for (const a in m.g.attributes) g.setAttribute(a, m.g.attributes[a]); g.setIndex(m.g.index); g.boundingSphere = m.g.boundingSphere; g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('how', new THREE.BufferAttribute(how, 4)); m.looks.set(key, g); return g;
 }
-let coat = null;
+let coat = null, pane = null;
+/* the same, to look through: a bottle, a jar. Clear in the middle, fuller towards its edge */
+function clear() { if (pane) return pane; material(); pane = coat.clone(); pane.transparent = true; pane.depthWrite = false; pane.side = THREE.FrontSide; pane.defines = { ...pane.defines, SEE_THROUGH: 1 }; pane.onBeforeCompile = coat.onBeforeCompile; pane.customProgramCacheKey = () => 'tp-wear-see'; return pane; }
 /* one material for all: the same light as the skin, a weave and soft creases on cloth, and a plain sky over a plain ground mirrored in what shines */
 function material() {
   if (coat) return coat; coat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 1, metalness: 0 });
@@ -79,14 +116,37 @@ function material() {
           outgoingLight += diffuseColor.rgb * (.05 + .05 * diffuseColor.rgb) + diffuseColor.rgb * (.14 * f1 + .40 * f1 * f1 * f1) * (1. - vHow.y);
           if (vHow.y > .01) { vec3 rr = inverseTransformDirection(reflect(-vv, normal), viewMatrix); float fr = f1 * f1 * f1 * f1, sf = .04 + vHow.x * .5;
             vec3 sky = mix(vec3(1., .99, .97), vec3(.62, .76, .92), smoothstep(0., .9, rr.y)), low = mix(vec3(.55, .52, .50), vec3(.22, .20, .20), smoothstep(0., -.7, rr.y)), env = mix(low, sky, smoothstep(-sf, sf, rr.y)); env += smoothstep(.80 - sf * .3, .90 + sf * .2, dot(rr, normalize(vec3(.35, .8, .48)))) * (1. - vHow.x) * .9;
-            float m = vHow.y, metal = step(.9, m); outgoingLight = mix(outgoingLight, env * mix(vec3(1.), diffuseColor.rgb * 1.25, metal), clamp(metal > .5 ? .72 : m * (.10 + .90 * fr), 0., 1.) * mix(.3, 1., vHow.w)); } }
+            float m = vHow.y, metal = step(.9, m); outgoingLight = mix(outgoingLight, env * mix(vec3(1.), diffuseColor.rgb * 1.25, metal), clamp(metal > .5 ? .72 : m * (.10 + .90 * fr), 0., 1.) * mix(.3, 1., vHow.w)); }
+          /* glory: the gold of the twelve blessings alone. It is lit from within and rimmed with light, so nobody takes a bought piece for one of them */
+          if (vHow.z < -.5) outgoingLight = outgoingLight * .92 + diffuseColor.rgb * .17 + vec3(1., .80, .38) * (.02 + .62 * f1 * f1);
+          #ifdef SEE_THROUGH
+          diffuseColor.a = mix(.20, .85, f1 * f1) + .55 * smoothstep(.93, .97, dot(inverseTransformDirection(reflect(-vv, normal), viewMatrix), normalize(vec3(.35, .8, .48))));
+          #endif
+        }
         #include <opaque_fragment>`);
   };
   coat.customProgramCacheKey = () => 'tp-wear-1'; return coat;
 }
+/* the last faces of a file with `clear` in its head are glass: a shape of their own over the rest, with the same points */
+function glassOf(g, n) { if (!g.userData.see) { const w = new THREE.BufferGeometry(); for (const a in g.attributes) w.setAttribute(a, g.attributes[a]); w.setIndex(new THREE.BufferAttribute(g.index.array.slice(n * 3), 1)); w.boundingSphere = g.boundingSphere; g.setDrawRange(0, n * 3); g.userData.see = w; } return g.userData.see; }
+function over(mesh, w) { if (w) { w.renderOrder = 1; w.name = 'glass'; mesh.add(w); } return mesh; }
+/* anything else drawn in the same workshop (merchants3d.js): its parts as meshes, in the colour asked for, and what its header says */
+export async function built(name, hex) {
+  const m = await file(name), g = coloured(m, hex), parts = {};
+  for (const [n, , , from, many] of m.parts || [['all', 0, 0, 0, m.g.index.count / 3]]) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(g.index.array.subarray(from * 3, (from + many) * 3), 1)); q.boundingSphere = g.boundingSphere; parts[n] = new THREE.Mesh(q, material()); parts[n].name = n; }
+  return { head: m, parts, drop() { for (const n in parts) parts[n].geometry.dispose(); } };
+}
+/* the same as one mesh that follows the skin of somebody who is no player's character (merchants3d.js) */
+export async function dressed(C, name) { const m = await file(name), g = coloured(m), s = new THREE.SkinnedMesh(g, material()); s.name = 'worn'; s.bind(C.skeleton, new THREE.Matrix4()); if (m.clear !== undefined) { const w = new THREE.SkinnedMesh(glassOf(g, m.clear), clear()); w.bind(C.skeleton, new THREE.Matrix4()); over(s, w); } return { head: m, mesh: s }; }
+/* the same chair in its parts, for throne3d.js: { part: mesh }, how it is carried, and how large it stands open. null when it isn't here */
+export function apart(key, light) {
+  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m || !m.whole || !m.parts) return null; const g = coloured(m.whole), out = {};
+  for (const [n, , , from, many] of m.parts) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(g.index.array.subarray(from * 3, (from + many) * 3), 1)); q.boundingSphere = g.boundingSphere; out[n] = new THREE.Mesh(q, material()); out[n].name = 'throne-' + n; out[n].matrixAutoUpdate = false; }
+  return { parts: out, fit: new THREE.Matrix4().set(...m.fit[m.who].slice(0, 12), 0, 0, 0, 1), big: m.open[m.who][0] };
+}
 /* what characters3d-own.js puts on: a mesh in the colour asked for */
 export function mesh(C, key, hex, light) {
-  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex);
-  if (m.bone !== 'skin') return { bone: m.bone, crest: m.crest, mesh: new THREE.Mesh(g, material()) };
-  const s = new THREE.SkinnedMesh(g, material()); s.bind(C.skeleton, new THREE.Matrix4()); return { bone: null, thick: m.thick, mesh: s };
+  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex), see = m.clear !== undefined && glassOf(g, m.clear);
+  if (m.bone !== 'skin') return { bone: m.bone, crest: m.crest, mesh: over(new THREE.Mesh(g, material()), see && new THREE.Mesh(see, clear())) };
+  const s = new THREE.SkinnedMesh(g, material()); s.bind(C.skeleton, new THREE.Matrix4()); if (see) { const w = new THREE.SkinnedMesh(see, clear()); w.bind(C.skeleton, new THREE.Matrix4()); over(s, w); } return { bone: null, thick: m.thick, mesh: s };
 }

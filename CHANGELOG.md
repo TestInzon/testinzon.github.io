@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.781.0] — 2026-12-29 AEDT — The first merchant stands in the village: buy, and sell
+
+- **The owner:** "You go up to the merchant … within the UI, you can either buy or sell"; "sell existing accessories for half the price you bought them for"; "nothing that can't be reversible through getting more fish".
+- **A quokka by the fountain** (merchants3d.js) with its shop on its back. It looks up at whoever comes, waves and asks what one would like, in a speech bubble with short answers; its window floats beside it (float.js). It also stands on the map
+- **Buy** (merchant.js, merchant.css): all that My house's shop has, at the same prices, and two pieces found only in the village, the Bread basket hat and the Bunting necklace
+- **Sell**: all fish in the bag with one tap. Accessories bought with shells bring half of what was paid, asked once; whoever wears one takes it off. What was earned is never for sale
+- **Fish wait in the bag** until a merchant takes them (BAG in shells.js is on). Ten a day, six shells each, as before
+- Ears and Finn's fin keep clear of the basket (FITS in tools/blender/wear/pieces_world.py, found by keep_clear.py)
+- The names of all goods stand in one file now, goods.js, for the wardrobe and the merchants
+- Checked by check-v2-selling, tests/merchant.mjs, tests/float.mjs. No change in Firebase
+
 ## 🧪 [2.780.0] — 2026-12-29 AEDT — Ten page checks know the new parts and a busy computer
 
 - **soft.js:** the window after a photo counts among the windows behind which the page rests.

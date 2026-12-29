@@ -1,0 +1,36 @@
+/* merchant.css · the merchants' window to buy and to sell (merchant.js). The window and its head are the verses' own (.wv, world-verse.css), the two halves are the site's
+   selector, and the things on the shelf look like those in My house: nothing here has to be learned. Head and foot stay, only what is between them scrolls. */
+.mc .mc-card{ width:min(620px, 100%); height:min(760px, calc(100dvh - 24px)); flex-direction:column; text-align:left; font-size:1rem; }
+.mc-top{ flex:none; display:flex; flex-direction:column; gap:12px; padding:18px 18px 12px; }
+.mc-in{ flex:1; min-height:0; display:flex; flex-direction:column; gap:12px; padding:2px 18px 18px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; } .mc-in::-webkit-scrollbar{ display:none; } .mc-in > *{ flex:none; }
+.mc-foot{ flex:none; display:flex; flex-direction:column; gap:8px; min-height:52px; box-sizing:border-box; justify-content:center; padding:12px 18px calc(14px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--border); background:var(--panel); } .mc-foot[hidden]{ display:none; }
+.mc p{ margin:0; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; } .mc-foot p{ color:var(--ink-mid); } .mc-foot p b{ color:var(--ink); }
+.mc-foot .is-good{ color:var(--ink); font-weight:600; }
+.mc .mc-modes, .mc .mc-shelves{ margin:0; }
+.mc-have{ flex:none; } .mc-n{ display:inline-flex; align-items:center; gap:6px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.mc-dot{ display:inline-grid; place-items:center; min-width:22px; height:22px; box-sizing:border-box; padding:0 6px; margin-left:8px; border-radius:11px; background:var(--comic-gold, #FFC21A); color:#1D1400; font:700 .8rem/1 'Lexend',sans-serif; vertical-align:middle; }
+.mc button:not(#m#m):is([data-mc="get"], [data-mc="yes"], [data-mc="no"], [data-mc="sold"], [data-mc="sell"], [data-mc="fish"], [data-mc="verse"], [data-mc="signin"]){ display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin:0; }
+.mc-foot > button:not(#m#m){ width:100%; }
+.mc-offer, .mc-fish{ display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--radius-4, 14px); background:var(--inset-2); }
+.mc-offer img, .mc-fish img{ flex:none; object-fit:contain; } .mc-offer p, .mc-fish p{ flex:1; min-width:0; font-weight:600; } .mc-offer button:not(#m#m), .mc-fish button:not(#m#m){ flex:none; width:auto; }
+.mc-fish small, .mc-goods small{ display:block; margin-top:2px; color:var(--ink-mid); font-size:.9rem; font-weight:400; } .mc-fish.is-none p{ font-weight:400; color:var(--ink-mid); }
+.mc-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:10px; }
+.mc button.mc-item:not(#m#m){ display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-width:0; min-height:0; margin:0; padding:10px 6px; border:2px solid transparent; border-radius:var(--radius-4, 14px); background:var(--inset-2); color:var(--ink); box-shadow:none; font:inherit; letter-spacing:0; text-transform:none; text-align:center; cursor:pointer; }
+.mc button.mc-item.on:not(#m#m){ border-color:var(--accent); background:var(--panel); }
+.mc-item img{ width:104px; height:76px; object-fit:contain; } .mc img.round{ width:76px; height:76px; border-radius:50%; object-fit:cover; background:var(--inset); }
+.mc-item b{ font-size:.95rem; line-height:1.25; font-weight:600; word-break:keep-all; overflow-wrap:anywhere; } .mc-item span{ display:inline-flex; align-items:center; gap:5px; margin-top:auto; font-size:.95rem; color:var(--ink-mid); font-variant-numeric:tabular-nums; }
+.mc .sh-ic{ width:20px; height:20px; flex:none; }
+.mc h3{ margin:6px 0 0; font:700 1.05rem/1.3 'Lexend','Noto Sans KR',sans-serif; color:var(--ink); } .mc-note{ color:var(--ink-mid); font-size:.94rem; } .mc h3 + .mc-note{ margin-top:-8px; }
+.mc-goods{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; } .mc-goods li{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:10px 0; border-top:1px solid var(--border); } .mc-goods li:first-child{ border-top:0; padding-top:0; }
+.mc-goods li > p{ flex:1; min-width:0; } .mc-goods img.round{ width:56px; height:56px; } .mc-goods li > button:not(#m#m){ flex:none; width:auto; min-width:92px; font-variant-numeric:tabular-nums; }
+.mc-ask{ display:flex; flex-direction:column; gap:10px; width:100%; } .mc-goods .mc-ask{ flex-basis:100%; } .mc-two{ display:grid; grid-template-columns:1fr 1.4fr; gap:10px; } .mc-two button:not(#m#m){ width:100%; padding:0 10px; }
+.mc-bar{ height:8px; border-radius:4px; background:var(--inset); overflow:hidden; } .mc-bar i{ display:block; height:100%; border-radius:4px; background:var(--accent); }
+@media (max-width:520px){ .mc .mc-card{ height:calc(100dvh - 16px); } .mc-top{ padding:14px 14px 10px; } .mc-in{ padding:2px 14px 14px; } .mc-foot{ padding-left:14px; padding-right:14px; } .mc-shelf{ grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:8px; } .mc-item img{ width:84px; height:62px; } .mc img.round{ width:66px; height:66px; } .mc-offer, .mc-fish{ flex-wrap:wrap; } .mc-offer button:not(#m#m), .mc-fish button:not(#m#m){ width:100%; } }
+@media (prefers-reduced-motion:no-preference){ .mc-ask{ animation:mcAsk .2s ease-out; } @keyframes mcAsk{ 0%{ transform:translateY(6px); opacity:0; } } }
+/* floating in the world (float.js): no face and no greeting, the merchant stands beside it; on a phone the shelf is one row a finger pushes along */
+.mc.is-afloat{ position:static; display:flex; flex:1 1 auto; min-height:0; padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; } .mc.is-afloat .mc-card{ width:100%; height:min(var(--fl-most, 560px), 560px); max-height:none; border:0; border-radius:0; background:none; box-shadow:none; animation:none; }
+.is-afloat .mc-top{ padding:12px 12px 8px; } .is-afloat .wv-head{ gap:10px; } .is-afloat .mc-modes{ flex:1 1 auto; } .is-afloat .wv-x{ align-self:center; border:0; background:none; } .is-afloat .mc-in{ padding:2px 12px 12px; gap:10px; } .is-afloat .mc-foot{ padding:10px 12px 12px; background:none; }
+.is-low .mc-shelf{ display:flex; gap:8px; margin:0 -12px; padding:0 12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding:12px; scrollbar-width:none; } .is-low .mc-shelf::-webkit-scrollbar{ display:none; } .is-low .mc button.mc-item:not(#m#m){ flex:0 0 calc((100% - 22px) / 3); scroll-snap-align:start; }      /* three whole ones and the edge of the next: no word is cut */
+.is-low .mc.is-afloat .mc-card{ height:auto; max-height:var(--fl-most, 420px); }
+.is-low .mc .mc-item img.round{ width:58px; height:58px; } .is-low .mc button.mc-item:not(#m#m){ padding:8px 9px; } .is-low .mc-item img{ height:58px; }
+.is-low .mc-item b{ font-size:.92rem; hyphens:auto; } @media (max-width:359px){ .is-low .mc button.mc-item:not(#m#m){ flex-basis:calc((100% - 14px) / 2); } }

@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=25';
+import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=26';
 import { Coat, HAIR } from './characters3d-fur.js?v=8';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -60,6 +60,7 @@ const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0
 export const POSES = {
   stand: {},
   sit: { sit: 1, L: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 }, R: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 } },
+  throne: { sit: 1, chest: -.04, L: { a: [.70, -.71, .10], f: [.30, -.42, .86], curl: .45 }, R: { a: [.70, -.71, .10], f: [.30, -.42, .86], curl: .45 } }, // on the throne, a hand on each arm (throne3d.js)
   talk: { L: { a: [.45, -.85, .25], f: [.35, -.05, .95], palm: 1.2, curl: .1, thumb: [.3, 1, 0] }, R: { a: [.40, -.90, .12], f: [.12, -.72, .68], curl: .2 }, fan: .2, anim: 'talk' },
   wave: { R: { a: [.92, .05, .22], f: [.50, .85, .16], palm: 0, curl: 0 }, fan: 1, only: 'R', anim: 'wave' },
   point: { L: { a: [.86, -.28, .42], f: [.90, .10, .42], curl: 1 }, R: { a: [.45, -.72, .52], f: [-.55, -.10, .83], curl: .1 }, point: 1, fan: .8, only: 'L', anim: 'point' },
@@ -85,7 +86,7 @@ export const POSES = {
 /* wings and fins reach differently from arms */
 const UP = { a: [.72, .70, .12], f: [.66, .75, .12], curl: 0 }, OUT = { a: [.96, .10, .28], f: [.94, .16, .30], curl: 0 }, FRONT = { a: [.42, -.62, .66], f: [-.50, .45, .74], curl: 0 };
 export const KIND_POSES = {
-  wings: { wave: { R: UP }, cheer: { L: UP, R: UP }, jump: { L: UP, R: UP }, point: { L: { a: [.70, -.05, .71], f: [.60, .05, .80] }, R: HANG }, present: { L: OUT, R: HANG }, talk: { L: { a: [.75, -.55, .35], f: [.78, -.35, .5] }, R: HANG }, think: { L: { a: [.40, -.66, .64], f: [-.45, .30, .84] }, R: HANG, fan: 0 }, pray: { L: FRONT, R: FRONT, fan: 0 }, clap: { L: FRONT, R: FRONT, fan: 0 }, shrug: { L: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, R: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, fan: .7 }, sit: { sit: 1, L: HANG, R: HANG }, drive: { sit: 1, L: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, R: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, fan: .2 }, droop: { L: HANG, R: HANG } },
+  wings: { throne: { L: { a: [.55, -.80, .05], f: [.22, -.86, .40], curl: .2 }, R: { a: [.55, -.80, .05], f: [.22, -.86, .40], curl: .2 } }, wave: { R: UP }, cheer: { L: UP, R: UP }, jump: { L: UP, R: UP }, point: { L: { a: [.70, -.05, .71], f: [.60, .05, .80] }, R: HANG }, present: { L: OUT, R: HANG }, talk: { L: { a: [.75, -.55, .35], f: [.78, -.35, .5] }, R: HANG }, think: { L: { a: [.40, -.66, .64], f: [-.45, .30, .84] }, R: HANG, fan: 0 }, pray: { L: FRONT, R: FRONT, fan: 0 }, clap: { L: FRONT, R: FRONT, fan: 0 }, shrug: { L: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, R: { a: [.85, -.40, .35], f: [.9, -.1, .4] }, fan: .7 }, sit: { sit: 1, L: HANG, R: HANG }, drive: { sit: 1, L: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, R: { a: [.30, -.40, .85], f: [-.1, -.05, 1] }, fan: .2 }, droop: { L: HANG, R: HANG } },
   fins: { clap: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, think: { L: { a: [.55, -.45, .70], f: [-.35, .45, .82] }, R: HANG }, pray: { L: { a: [.50, -.60, .62], f: [-.55, .10, .83] }, R: { a: [.50, -.60, .62], f: [-.55, .10, .83] } }, sit: { sit: 1, L: HANG, R: HANG }, droop: { L: HANG, R: HANG } }
 };
 
@@ -356,7 +357,7 @@ const GIVE = 1.16;   // how much longer an arm may get to reach what it holds: a
 class Character {
   constructor(entry, m, o) {
     this.entry = entry; this.info = m.info; this.id = m.info.id; this.name = m.info.name; this.height = m.info.height; this.seed = o.seed ?? this.id;
-    this.calm = !!o.calm; // reduced motion
+    this.calm = !!o.calm; this.light = o.detail === 'light'; // reduced motion
     const bones = m.joints.map(j => { const n = m.nodes[j], b = new THREE.Bone(); b.name = n.name; b.position.fromArray(n.translation); b.userData.rest = b.position.clone(); return b; });
     m.joints.forEach((j, i) => (m.nodes[j].children || []).forEach(c => { const k = m.joints.indexOf(c); if (k >= 0) bones[i].add(bones[k]); }));
     this.bones = Object.fromEntries(bones.map(b => [b.name, b]));

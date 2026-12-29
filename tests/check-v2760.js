@@ -37,7 +37,7 @@ check("daily review card shows its translation switch", /rvVerHTML\(key\)/.test(
 check("mock test card (#tsInput) draws rv-ref with the translation", /rv-ref[\s\S]*verName\(ts\.tr\)[\s\S]*tsInput/.test(fnBody(rp, "testVerse")));
 check("mock test keeps the goal's translation for its cards", /pg\.ts = \{ keys: keys, tr: g\.tr/.test(rp));
 check("Stamp the Word (#stInput) draws each verse's reference", /st-verse-ref/.test(fnBody(st, "stRenderVerse")));
-{ const w = read("world-verse.js"); check("a verse in the world (#wvBox, and its words to tap) names its place and its Bible", (w.match(/refHTML\(/g) || []).length >= 1 || /wv-ref/.test(w)); }
+{ const wv = read("world-verse.js"); check("a merchant's verse (#wvBox) names itself above the box, with its version", wv.indexOf('class="wv-ref"') > 0 && wv.indexOf('class="wv-ref"') < wv.indexOf('id="wvBox"') && /ver: *\["Bible version/.test(wv)); }
 // Sweep: no other page grew a typing box for verses without a ref line.
 const known = ["typeInput", "rvInput", "tsInput", "stInput", "wvBox"].concat(["rpText", "rpFrom", "adReply", "adNote", "impNoteInput", "impStandInput", "whText", "edSay", "olWord", "olA", "olB"]);   // the last ones: a bug report, what admins write about it, a last note and a word on the stand in Impostor, the study room's chat, words of a player's own list
 const boxes = [];

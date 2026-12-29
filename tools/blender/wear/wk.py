@@ -20,7 +20,7 @@ def lie(f,a,y0,y1,out,roll=0.):
     """where a pendant hangs: from height y0 down to y1 it lies along the skin, no point of it nearer than out; +y up, +z away"""
     ys=np.linspace(y0,y1,9); r=f.r(np.full(9,a),ys); t=(ys-y0)/(y1-y0); k=(r[-1]-r[0]); r0=r[0]+max(0,(r-(r[0]+k*t)).max())+out; A=f.p(a,r0,y0); B=f.p(a,r0+k,y1); y=nrm(A-B); z=f.p(a,r0+1,y0)-A; z=nrm(z-(z@y)*y); m=np.eye(4); m[:3,:3]=np.c_[np.cross(y,z),y,z]; m[:3,3]=A; return m@R('z',roll)
 class Kit:
-    def __init__(s,b,q): s.b,s.q=b,q; s.parts=[]; s.inks={}; s.anchor=None; s.bone='head'; s.crest=None; s.thick=0
+    def __init__(s,b,q): s.b,s.q=b,q; s.parts=[]; s.inks={}; s.anchor=None; s.bone='head'; s.crest=None; s.thick=0; s.cord=1.; s.thrift=False      # thrift: hundreds of petals, each as plain as can be in the light version
     def n(s,k,lite=None,face=None): return int([lite or max(4,round(k*.5)),k,face or k*3][s.q])
     def ink(s,name,col,stuff='cloth',dye=False): s.inks[name]=(col,stuff,dye); return name
     def add(s,V,F,ink,soft=42,follow=None,flip=False):
@@ -35,7 +35,7 @@ class Kit:
         """a skin over rows: each (f(u) -> points, ink); the ink of a row colours the strip up to the next one"""
         u=np.arange(n)/n if wrap else np.linspace(0,1,n+1); V=np.concatenate([r[0](u) for r in rows]); m=len(u); F=grid(len(rows),m,wrap); k=n; ink=np.concatenate([np.full(k,r[1],object) for r in rows[:-1]]); return s.add(V,F,ink,soft,follow,flip)
     def tube(s,P,r,ink,k=8,closed=False,flat=1.,up=None,soft=60,follow=None,stripe=None):
-        P=np.asarray(P,float); r=np.broadcast_to(np.asarray(r,float),(len(P),)); go=np.r_[True,np.linalg.norm(np.diff(P,axis=0),axis=1)>1e-6]
+        P=np.asarray(P,float); r=np.broadcast_to(np.asarray(r,float)*s.cord,(len(P),)); go=np.r_[True,np.linalg.norm(np.diff(P,axis=0),axis=1)>1e-6]
         if not go.all(): P,r=P[go],r[go]; up=up[go] if up is not None and np.ndim(up)==2 else up
         n=len(P); t=nrm(np.roll(P,-1,0)-np.roll(P,1,0)) if closed else nrm(np.gradient(P,axis=0))
         if up is not None: u=nrm(np.cross(t,np.broadcast_to(up,t.shape))); w=np.cross(u,t)      # w = the way 'up' looks
@@ -64,12 +64,13 @@ class Kit:
         full=o-no*r; full=abs(.5*np.sum(full[:,0]*np.roll(full[:,1],-1)-np.roll(full[:,0],-1)*full[:,1])); assert abs(np.abs(ar).sum()/2-full)<.1*full, 'an outline that crosses itself: %.2f of it is filled'%(np.abs(ar).sum()/2/full)
         F=np.r_[F,np.c_[cap,cap[:,2]]+k*n,np.c_[cap[:,::-1],cap[:,0]]]; ink_=[ink]*(k*n+len(cap))+[back or ink]*len(cap); return s.add(ap(m,V),F,np.array(ink_,object),soft,follow)
     def box(s,m,x,y,z,ink,r=.008,follow=None):
+        if s.q==0: r=min(r,min(x,y)*.3)      # a light corner is a single cut: a wide one would cross itself
         e=np.array([(1,1),(-1,1),(-1,-1),(1,-1)]); c=[]; k=3 if s.q==1 else 6 if s.q==2 else 2
         for i,(a,b) in enumerate(e): t=(np.linspace(0,90,k)+i*90)*D; c+=list(np.c_[a*(x/2-r)+np.cos(t)*r,b*(y/2-r)+np.sin(t)*r])
         return s.slab(c,m,z,ink,min(r,z*.45),follow=follow)
     def blade(s,m,L,w,ink,bend=0.,tip=.5,cup=.3,thick=.12,k=(8,7),follow=None,wave=0.,vein=None):
         """a petal, a leaf: a soft solid from the middle along +y; w half its width, tip how pointed, bend how far its end curls to +z"""
-        a,b=[s.n(x,max(4,x//2+1),x*2) for x in k]; t=np.linspace(0,1,a+1); u=np.linspace(0,2*np.pi,b*2,endpoint=False); W=w*np.sin(np.pi*np.clip(t,.0,1)**(.75+.25*tip))**(.55+.4*tip)*(1-0*t); W[0]=w*.22; W[-1]=w*.03
+        a,b=[s.n(x,max(4,x//2+1),x*2) for x in k]; a,b=(3,2) if s.thrift and s.q==0 else (a,b); t=np.linspace(0,1,a+1); u=np.linspace(0,2*np.pi,b*2,endpoint=False); W=w*np.sin(np.pi*np.clip(t,.0,1)**(.75+.25*tip))**(.55+.4*tip)*(1-0*t); W[0]=w*.22; W[-1]=w*.03
         x=np.cos(u)[None]*W[:,None]; z=np.sin(u)[None]*W[:,None]*thick+bend*(t**2)[:,None]+cup*x**2/w+wave*w*np.sin(t*9)[:,None]*np.abs(np.cos(u))[None]; y=np.repeat(t[:,None]*L,len(u),1); return s.add(ap(m,np.stack([x,y,z],-1).reshape(-1,3)),grid(a+1,len(u),True)[:,::-1],ink,85,follow)
     def flower(s,m,r,ink,n=5,w=.30,core='core',cr=.2,bend=.12,cup=.3,tip=.0,follow=None,k=(6,5),core_h=.7):
         for i in range(n): s.blade(m@R('z',360*i/n)@T(0,r*.05,0),r*.96,r*w,ink,bend*r,tip,cup,k=k,follow=follow)

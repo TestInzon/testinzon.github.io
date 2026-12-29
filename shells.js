@@ -49,12 +49,13 @@
     verse: 4, verseDay: 13, chapter: 13, badge: 20, one: 50,
     solo: 12, soloDay: 3, tog: [20, 24, 27, 30], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
     fish: 6, fishDay: 10, driver: 1, quest: 6, two: 6, twoFriend: 8,      // in the world: a fish kept, so many a day; of it to whoever steers the boat; what a place's own quest pays, once a day in each
+    half: 2,      // an accessory sold back at a merchant's brings half of what was paid (sellCore)
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
   /* bag (the owner, 28 Dec 2026: "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish"): 1: a fish kept goes into the bag
      and pays when it is sold (TPShells.sell); 0: it pays at once, as it does until a merchant in the world buys. Everything that hangs on it reads it here */
-  var BAG = { on: 0 };
+  var BAG = { on: 1 };
   var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake", "reef"];
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
@@ -96,7 +97,10 @@
   /* What another thing has taken the place of (the owner, 26 Dec 2026). Whoever bought the old one owns the new one, and it stands where the old one stood:
      nothing in an account is written anew, the old name is only read as the new one, here and in a friend's garage. */
   var ONCE = { lighthouse: "lampstand" };
-  function has(own, item){ var m = /^h-([a-z]+)$/.exec(item); return !!(own && (own[item] || m && knows(ONCE, m[1]) && own["h-" + ONCE[m[1]]])); }
+  function has(own, item){
+    var a = /^a-([a-z]+)-([a-z]+)$/.exec(item); if (a && knows(WORLD, a[2])) return !!(own && ACC[a[1]] && own["w-" + a[2]]);
+    var m = /^h-([a-z]+)$/.exec(item); return !!(own && (own[item] || m && knows(ONCE, m[1]) && own["h-" + ONCE[m[1]]]));
+  }
   /* The accessories (v2.359.0, the owner: "allow them to have multiple accessories because some accessories take up only
      a portion of their face", "by code rather than me getting every combination possible"). Each has a place, and a
      place holds one: what sits on another place stays on. What a character always had comes back when nothing else
@@ -113,15 +117,25 @@
     kangaroo: { bushhat: "head", laurel: "head", bandana: "neck", towel: "neck", robe: "body", pouch: "body", desertpea: "ear", plaster: "ear" },
     wallaby: { bottlebrush: "head", pot: "head", daisy: "neck", strawberry: "neck", bee: "body", runner: "body", olive: "ear", pinwheel: "ear" },
     magpie: { paperhat: "head", helmet: "head", scarf: "neck", spoon: "neck", smock: "body", buttons: "body", jewels: "ear", ticket: "ear" } };
+  /* The pieces of the world (the owner, 28 Dec 2026: "different accessories that only exist if you travel to that place"). Each fits all ten and is kept
+     once, owned["w-pumpkin"]; it has no other colours, and bots don't wear any, so whoever has one on was there. [place, price]: price 0 is never for shells.
+     The twelve blessings come from Stamp's hall, one piece of each place from its merchant for a verse (world-verse.js), the others are bought there.
+     In 3D: WORLD in characters3d-wear.js, the same names. */
+  var WORLD = { breadbasket: ["head", 160], bunting: ["neck", 120] };
+  /* drawn and built, and waiting for their places on the road and for their profile pictures: a piece moves up into WORLD, here and in characters3d-wear.js, once all ten wear it in both */
+  var SOON = { treefruit: ["ear", 0], lifecrown: ["head", 0], lifeshield: ["body", 0], mannajar: ["neck", 0], namestone: ["neck", 0], scepter: ["body", 0], daystar: ["head", 0], whiterobe: ["body", 0], lifebook: ["neck", 0], pillar: ["body", 0], threenames: ["head", 0], throneseat: ["body", 0],
+    pumpkin: ["head", 160], sheaf: ["body", 0], trophy: ["head", 160], flagcape: ["body", 0], sandcastle: ["head", 160], bottle: ["neck", 0], swag: ["body", 160], opal: ["neck", 0], marshmallow: ["ear", 120], fireflies: ["neck", 0], ferry: ["head", 160], sailor: ["neck", 0], umbrella: ["head", 160], citylights: ["neck", 0], quill: ["ear", 0], magnifier: ["neck", 120], funnel: ["head", 160], suitcase: ["body", 0], cloud: ["head", 160], fruits: ["neck", 0], snowglobe: ["head", 0], earmuffs: ["ear", 120], branches: ["head", 160], petalcape: ["body", 0], openbook: ["head", 0], bookworm: ["ear", 120], bigstamp: ["head", 160], waxseal: ["neck", 120] };
   var OWN_AT = { dolphin: "neck", wombat: "ear", turtle: "ear", cockatoo: "neck", kookaburra: "neck", wallaby: "ear" }, PLACES = ["body", "neck", "head", "ear"], SHOWN = ["head", "neck", "body", "ear"];      // from the inside out; and as the wardrobe has them
   var CLASH = { platypus: ["own", "lily"], cockatoo: ["own", "raincoat"], wallaby: ["own", "bottlebrush"] };      // two places, and still one in the other's way
-  function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || ""; }
+  function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || (ACC[id] && knows(WORLD, p) ? WORLD[p][0] : ""); }
   function apart(id, p, q){ var c = CLASH[id] || []; return at(id, p) !== at(id, q) && !(c.indexOf(p) >= 0 && c.indexOf(q) >= 0); }
-  function pieces(id){ return Object.keys(ACC[id] || {}); }
+  function pieces(id){ return Object.keys(ACC[id] || {}); }      // its own; every(id): and those of the world
+  function every(id){ return ACC[id] ? pieces(id).concat(Object.keys(WORLD)) : []; }
   function knows(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function price(item){
-    var m = /^([achpv])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
-    if (m[1] === "a" && at(m[2], m[3]) && m[3] !== "own") return 120;
+    var m = /^([achpvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
+    if (m[1] === "a" && knows(ACC, m[2]) && knows(ACC[m[2]], m[3] || "")) return 120;
+    if (m[1] === "w" && !m[3]) return knows(WORLD, m[2]) ? WORLD[m[2]][1] : 0;
     if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
     if (m[1] === "h" && !m[3]) return knows(THINGS, m[2]) ? THINGS[m[2]][1] : 0;
     if (m[1] === "p") return (m[2] === "car" || knows(RIDES, m[2])) && knows(PAINTS, m[3]) ? PAINT : 0;
@@ -148,9 +162,9 @@
   // what the character always wears (the owner, 28 Dec 2026: "Add option to remove the default accessories").
   function wearing(id, look){
     var acc = (look || {}).acc || {}, on = [];
-    Object.keys(ACC[id] || {}).forEach(function(p){
+    every(id).forEach(function(p){
       var c = acc["a-" + id + "-" + p];
-      if (typeof c === "string" && on.every(function(q){ return apart(id, p, q[0]); })) on.push([p, COLS[id].indexOf(c) >= 0 ? c : ""]);
+      if (typeof c === "string" && on.every(function(q){ return apart(id, p, q[0]); })) on.push([p, COLS[id].indexOf(c) >= 0 && !knows(WORLD, p) ? c : ""]);
     });
     if (COLS[id] && (look || {}).off !== id && on.every(function(q){ return apart(id, "own", q[0]); })) on.push(["own", colourOf(id, look)]);
     return on.sort(function(a, b){ return PLACES.indexOf(at(id, a[0])) - PLACES.indexOf(at(id, b[0])); });
@@ -179,7 +193,7 @@
   }
   // Nothing on one place ("head", "neck", "body", "ear"): whatever sits there comes off, what the character always wears too
   function clearOf(w, id, place){
-    return ["own"].concat(pieces(id)).reduce(function(v, p){ return at(id, p) === place && (p === "own" || (v.acc || {})[p]) ? undress(v, id, p) : v; }, copy(w));
+    return ["own"].concat(every(id)).reduce(function(v, p){ return at(id, p) === place && (p === "own" || (v.acc || {})[p]) ? undress(v, id, p) : v; }, copy(w));
   }
 
   // Another skin colour, or the usual one: whatever is worn stays on
@@ -378,9 +392,10 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!(num(ev.n) > 0)) return null;
       if (!first) return joined(h, ev, c);
-      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish", "world"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
+      worldOf(h, ev.house);
       add("guest", Math.min(P.dayCap, num(ev.n)));
     }
     else return null;
@@ -445,8 +460,18 @@
     if (gd.done) d.done = 1; kept(h, g);
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
+    worldOf(h, g);
     n = Math.max(0, Math.min(P.dayCap, n));
     return into(h, n ? [{ k: "guest", n: n }] : [], "", false, c);
+  }
+  // What a guest found in the world comes along: its pieces, pages, verses said and merchants met. Of each only what the account hasn't got
+  function worldOf(h, g){
+    var w = (g || {}).world, had = (g || {}).owned || {};
+    Object.keys(had).forEach(function(k){ if (/^w-[a-z]+$/.test(k)) (h.owned = h.owned || {})[k] = h.owned[k] || had[k]; });
+    if (!w) return h;
+    var mine = h.world = h.world || {}; ["tr", "hall"].forEach(function(k){ if (w[k] && !mine[k]) mine[k] = w[k]; });
+    ["pages", "v", "q", "met"].forEach(function(k){ Object.keys(w[k] || {}).forEach(function(x){ if (k === "q" && (mine.pages || {})[x]) return; (mine[k] = mine[k] || {})[x] = k === "met" ? Math.max(num(mine[k][x]), num(w[k][x])) : mine[k][x] || w[k][x]; }); });
+    return h;
   }
   function buyCore(was, item, wear){
     var h = copy(was), cost = price(item), owned = h.owned = h.owned || {};
@@ -459,11 +484,35 @@
     if (wear) wear(h);
     return h;
   }
+  /* Selling an accessory back, for half of what was really paid for it (owned/<item> is that number). Only what can be bought again with shells: what a merchant gives for a
+     verse, the twelve blessings and anything else that costs none has no price, so it is never for sale, whatever comes later. It leaves the account and whoever wears it
+     in one change, so a second page finds nothing left to sell. Null: nothing is changed. */
+  function halfOf(h, item){ return /^[aw]-/.test(item) && price(item) && has(h && h.owned, item) ? Math.floor(num(h.owned[item]) / P.half) : 0; }
+  function wearers(h, item){
+    var m = /^a-([a-z]+)-([a-z]+)$/.exec(item), w = /^w-([a-z]+)$/.exec(item), p = m ? m[2] : w ? w[1] : "", W = (h || {}).worn || {};
+    return p ? Object.keys(ACC).filter(function(id){ return (!m || m[1] === id) && !!((W[id] || {}).acc || {})[p]; }) : [];
+  }
+  function sellCore(was, item){
+    var back = halfOf(was, item); if (!back) return null;
+    var h = copy(was), p = item.replace(/^(a-[a-z]+|w)-/, "");
+    wearers(h, item).forEach(function(id){ var w = undress(h.worn[id], id, p); if (Object.keys(w).length) h.worn[id] = w; else delete h.worn[id]; });
+    delete h.owned[item];
+    // What the shells for testing had paid goes back to them first; then shells spent come back, so a sale is never counted as earned
+    var left = back, T_ = onTest() && h.test, u = h.purse = Object.assign({ earned: 0, spent: 0, today: 0, dayAt: 0 }, h.purse), n = T_ ? Math.min(left, Math.max(0, num(T_.had) - num(T_.left))) : 0;
+    if (n){ T_.left = num(T_.left) + n; left -= n; }
+    n = Math.min(left, num(u.spent)); u.spent = num(u.spent) - n; u.earned = num(u.earned) + left - n; u.sold = item;
+    return { h: h, got: back };
+  }
+  // What a player can sell: [[item, shells]], the character's own first (avatarId), then the world's, then the others'
+  function goods(h, avatarId){
+    var at_ = function(i){ return i.indexOf("a-" + avatarId + "-") === 0 ? 0 : /^w-/.test(i) ? 1 : 2; };
+    return Object.keys((h || {}).owned || {}).map(function(i){ return [i, halfOf(h, i)]; }).filter(function(e){ return e[1] > 0; }).sort(function(a, b){ return at_(a[0]) - at_(b[0]) || (a[0] < b[0] ? -1 : 1); });
+  }
   // The look of one character: what other people's pages are told.
   function lookOf(h, avatarId){
     var w = ((h && h.worn) || {})[avatarId] || {}, own = (h && h.owned) || {}, look = {};
     if (w.col && own["c-" + avatarId + "-" + w.col]) look.col = "c-" + avatarId + "-" + w.col;
-    Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (own[it] && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
+    Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (has(own, it) && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
     if (w.off && COLS[avatarId]) look.off = avatarId;
     if (skinOf(avatarId, { skin: "s-" + avatarId + "-" + w.skin })) look.skin = "s-" + avatarId + "-" + w.skin;
     if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
@@ -560,14 +609,14 @@
     Object.keys(COLS).forEach(function(id){
       ["wear/", "wear/big/"].forEach(function(d){
         out.push(d + id); (SKINS[id] || []).slice(1).forEach(function(s){ out.push(d + id + "-s-" + s); });
-        ["own"].concat(pieces(id)).forEach(function(p){ ["", "2"].forEach(function(n){ if (!n || OVER[id + "." + p]) [""].concat(COLS[id]).forEach(function(c){ out.push(d + id + "-" + p + n + (c ? "-" + c : "")); }); }); });
+        ["own"].concat(every(id)).forEach(function(p){ ["", "2"].forEach(function(n){ if (!n || OVER[id + "." + p]) [""].concat(knows(WORLD, p) ? [] : COLS[id]).forEach(function(c){ out.push(d + id + "-" + p + n + (c ? "-" + c : "")); }); }); });
       });
       EYES.forEach(function(e){ out.push("wear/" + id + "-eye-" + e); });
     });
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { wearFiles: wearFiles, ACC: ACC, pieces: pieces, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -669,6 +718,7 @@
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
     in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" }, in_village: { en: "The village", ko: "마을" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
+    hHalf: { en: "At a merchant, accessories you bought sell for half of what you paid. What you earned with a verse stays yours.", ko: "상인에게는 조가비로 산 소품을 산 값의 절반에 팔 수 있어요. 말씀으로 받은 것은 언제나 내 거예요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
     hUse: { en: "A colour belongs to one character. A vehicle, its paint and what stands in your garage are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔은 한 캐릭터의 것이에요. 탈것과 그 색, 차고에 둔 물건은 내 캐릭터 모두의 것이고, 탈것의 속도는 모두 같아요." }
@@ -1156,7 +1206,7 @@
     });
   });
   function howHTML(){
-    return '<ul class="sh-say">' + saying() + '</ul>' + waysHTML("sh-how", "note") + '<p class="note">' + esc(w("hUse")) + '</p><p class="note">' + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
+    return '<ul class="sh-say">' + saying() + '</ul>' + waysHTML("sh-how", "note") + '<p class="note">' + esc(w("hUse")) + '</p><p class="note">' + (BAG.on ? esc(w("hHalf")) + '</p><p class="note">' : "") + esc(w("hRow")) + "</p>" + (onTest() && mine().test ? '<p class="note">' + esc(w("hTry", { n: fmt(mine().test.had) })) + "</p>" : "");
   }
 
   root.TPShells = {
@@ -1180,8 +1230,14 @@
     // In the world: resolves with what was paid, or null when the day has had its fish, or its quest there
     fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, two: function(place, friend){ return run({ type: "two", place: place, friend: !!friend }); }, tip: function(key){ return run({ type: "tip", key: key }); },
     /* The bag of fish: what lies in it and what a merchant gives for all of it. sell(): all of it, at one tap; resolves with { n: fish, paid: shells }, or null when the bag is empty or the line is gone */
-    bag: function(){ var F = mine().fish || {}, n = bagN(F); return { on: !!BAG.on, n: n, pays: n ? num(F.w) : 0, sorts: n ? Object.assign({}, F.b) : {} }; },
-    sell: function(){ return bagN(mine().fish) ? run({ type: "sell" }).then(function(r){ var x = r && r.parts.filter(function(p){ return p.k === "sold"; })[0]; return x ? { n: x.count, paid: x.n } : null; }) : Promise.resolve(null); },
+    bag: function(){
+      var h = copy(mine()), p = who() || {}, c = clock(), L = waiting(p.uid || "").filter(function(x){ return x.type === "fish" || x.type === "sell"; });      // a catch or a sale still on its way counts here already
+      if (BAG.on) L.forEach(function(x){ var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; });
+      var F = h.fish || {}, n = bagN(F); return { on: !!BAG.on, n: n, pays: n ? num(F.w) : 0, sorts: n ? Object.assign({}, F.b) : {}, waits: L.some(function(x){ return x.type === "sell"; }) };
+    },
+    sell: function(){ return root.TPShells.bag().n ? run({ type: "sell" }).then(function(r){ var x = r && r.parts.filter(function(p){ return p.k === "sold"; })[0]; return x ? { n: x.count, paid: x.n, got: r.got } : null; }) : Promise.resolve(null); },
+    // One accessory, for half of what was paid (merchant.js). Resolves with { got: shells }, or null when nothing was changed
+    sellOne: function(item){ return change(function(h){ return sellCore(h, item); }).then(function(r){ if (r && root.TPLook) root.TPLook.sync(); return r; }); },
     world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
       return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },

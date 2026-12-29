@@ -1,15 +1,18 @@
 """portraits.py NAME OUTDIR [piece ...] [--samples 40] : the profile pictures of the accessories. The character as tools/blender/faces draws it,
 bare, with each piece of pieces*.py laid on in its own shape: once in its own colours, once with what takes a bought colour in black (_K) and
-once in grey (_M), from which portraits_site.py works out every other colour. bare.png is the character without anything."""
+once in grey (_M), from which portraits_site.py works out every other colour. bare.png is the character without anything.
+--world: the pieces of the world instead (pieces_world.py, pieces_glory.py), which have one colour, each with its outline (_A)."""
 import sys,os,time; FACES=os.environ.get('FACES','/root/w/faces'); sys.path[:0]=[os.path.dirname(os.path.realpath(__file__)),FACES]
 import bpy,importlib,numpy as np
-from body import *; from wk import *; import out as O_; import pieces; import pieces_old; import kit
-STUFFS=dict(cloth=(.85,.15,.25,34),knit=(.92,.1,.55,30),straw=(.8,.2,.4,40),leaf=(.5,.35,.12,20),petal=(.6,.25,.12,18),wood=(.55,.3,.25,14),stone=(.55,.3,.35,12),paper=(.8,.15,.10,40),rubber=(.35,.45,.04,20),plastic=(.28,.5,.0,1),shell=(.28,.5,.05,14),pearl=(.15,.6,.0,1),glass=(.06,.6,.0,1),silver=(.22,.5,.0,1),gold=(.25,.5,.0,1),light=(.4,.3,.0,1))
+from body import *; from wk import *; import out as O_; import pieces; import pieces_old; import pieces_world,pieces_glory,throne; import kit
+STUFFS=dict(cloth=(.85,.15,.25,34),linen=(.85,.15,.06,34),knit=(.92,.1,.55,30),straw=(.8,.2,.4,40),leaf=(.5,.35,.12,20),petal=(.6,.25,.12,18),wood=(.55,.3,.25,14),stone=(.55,.3,.35,12),paper=(.8,.15,.10,40),rubber=(.35,.45,.04,20),plastic=(.28,.5,.0,1),shell=(.28,.5,.05,14),pearl=(.15,.6,.0,1),glass=(.06,.6,.0,1),silver=(.22,.5,.0,1),gold=(.25,.5,.0,1),light=(.4,.3,.0,1),clear=(.08,.6,.0,1),glory=(.20,.6,.0,1))
 def material(name,col,stuff):
     r,sp,bu,sc=STUFFS[stuff]; m=kit.N(name); kw=dict(Base_Color=tuple(col),Roughness=r,Specular_IOR_Level=sp)
-    if stuff in('silver','gold'): kw['Metallic']=.85
+    if stuff in('silver','gold','glory'): kw['Metallic']=.85
+    if stuff=='glory': kw.update(Metallic=.6,Emission_Color=tuple(col),Emission_Strength=.22)      # the twelve blessings: lit from within, as in characters3d-wear.js
+    if stuff=='clear': kw['Alpha']=.22
     if stuff in('pearl','glass','plastic'): kw.update(Coat_Weight=.35,Coat_Roughness=.08)
-    if stuff in('cloth','knit'): kw.update(Sheen_Weight=.25,Sheen_Roughness=.5)
+    if stuff in('cloth','knit','linen'): kw.update(Sheen_Weight=.25,Sheen_Roughness=.5)
     if stuff in('petal','leaf','pearl','rubber'): kw.update(Subsurface_Weight=.12,Subsurface_Radius=(.3,.2,.15),Subsurface_Scale=.15)
     if bu:
         t=m.n('TexCoord'); v=m.n('TexNoise',ins={'Vector':t.outputs['Object'],'Scale':sc if stuff!='knit' else 16,'Detail':4}); b=m.n('Bump',ins={'Strength':bu,'Distance':.018,'Height':v.outputs[0]}); kw['Normal']=b.outputs[0]
@@ -53,19 +56,27 @@ class Hairs:
             if o.name in s.keep: o.data.points.foreach_set('radius',s.keep[o.name][0]); o.data.update_tag()
         s.keep={}
 CX=0.
+def shapes(name):
+    """the drawn character's own shapes, for body.py, which fits the pieces to them (WEAR_FACES/NAME-face.npz)"""
+    from body import FACE; f=FACE+name+'-face.npz'; d={}
+    if os.path.exists(f): return
+    for o in bpy.data.objects:
+        if o.type=='MESH' and o.name in('head','body','eyeL','eyeR','fin'):
+            m=o.data; V=np.empty(len(m.vertices)*3); m.vertices.foreach_get('co',V); W=np.array(o.matrix_world); d[o.name+'|V']=V.reshape(-1,3)@W[:3,:3].T+W[:3,3]; m.calc_loop_triangles(); T=np.empty(len(m.loop_triangles)*3,np.int32); m.loop_triangles.foreach_get('vertices',T); d[o.name+'|F']=T.reshape(-1,3)
+    print('shapes',list(d)); os.makedirs(FACE,exist_ok=True); np.savez(f,**d)
 def alone(names,on):
     """the picture then holds only these things, cut off where the character or its fur stands in front"""
     for o in bpy.data.objects:
         if o.type in('MESH','CURVES','CURVE'): o.is_holdout=on and o.name not in names
 if __name__=='__main__':
     A=sys.argv[1:]; name,lay=A[0],A[1]; sm_=int(A[A.index('--samples')+1]) if '--samples' in A else 40; want=[x for i,x in enumerate(A[2:]) if not x.startswith('--') and A[1+i]!='--samples']; os.makedirs(lay,exist_ok=True); f=lambda n:os.path.abspath(f'{lay}/{n}.png'); ID={v:k for k,v in NAMES.items()}[name]
-    quick='--quick' in A; SZ=512 if quick else 1024
-    M=importlib.import_module(name); t0=time.time(); M.build(wear=(),density=.25 if quick else 1.); print('built %.0f s'%(time.time()-t0),flush=True); B=Body(name,'face'); CX=B.cx; H_=Hairs(); print([ (o.name,o.type) for o in H_.o])
+    world='--world' in A; quick='--quick' in A; SZ=512 if quick else 1024
+    M=importlib.import_module(name); t0=time.time(); M.build(wear=(),density=.25 if quick else 1.); print('built %.0f s'%(time.time()-t0),flush=True); shapes(name); B=Body(name,'face'); CX=B.cx; H_=Hairs(); print([ (o.name,o.type) for o in H_.o])
     mask='--mask' in A
     if not mask and not os.path.exists(f('bare')): kit.render(f('bare'),SZ,sm_)
-    for key in [k for k in pieces.ALL if k.startswith(ID+'-') and (not want or k.split('-')[1] in want)]:
+    for key in [k for k in pieces.ALL if k.startswith(ID+'-') and (not want or k.split('-')[1] in want) and (k.split('-')[1] in pieces_world.WORLD)==world]:
         p=key.split('-')[1]; t0=time.time()
-        if not want and not quick and os.path.exists(f(p+('_A' if mask else '_M'))): continue      # goes on where it stopped
+        if not want and not quick and os.path.exists(f(p+('_A' if mask or world else '_M'))): continue      # goes on where it stopped
         try: K=pieces.build(key,B,2)
         except Exception as e: import traceback; traceback.print_exc(); print('FAILED',key); continue
         ob,V,F=model(K); g=H_.cover(V,F); cr=[o for o in bpy.data.objects if o.name.startswith('crest')] if K.crest else []; co=B.back(np.array([B.rest['crest']]))[0] if cr else None
@@ -74,6 +85,7 @@ if __name__=='__main__':
         if cr: box=[0,0,1024,max(box[3],420)]
         if box[2]-box[0]<4 or box[3]-box[1]<4: print('OUT OF SIGHT',key)
         elif mask: alone([ob.name],True); kit.render(f(p+'_A'),SZ,sm_,crop=box,denoise=False); alone([],False)
+        elif world: kit.render(f(p),SZ,sm_,crop=box); alone([ob.name],True); kit.render(f(p+'_A'),SZ,16,crop=box,denoise=False); alone([],False)      # no other colours, so its outline can come at once
         else:
             for t,d in (('',None),('_K',(0,0,0)),('_M',kit.lin('BCBCBC')))[:1 if quick else 3]: paint(K,colours(K,d)); kit.render(f(p+t),SZ,sm_,crop=box)
         H_.back(); bpy.data.objects.remove(ob,do_unlink=True)

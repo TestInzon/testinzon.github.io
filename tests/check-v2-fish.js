@@ -7,6 +7,7 @@
 //   node tests/check-v2-fish.js
 "use strict";
 const fs = require("fs"), path = require("path"), at = f => path.join(__dirname, "..", f); require(at("shells.js")); const T = require(at("fish-core.js")), Q = require(at("verse-quest.js")), B = require(at("boat-core.js")), R = globalThis.TPRide, S = globalThis.TPShellsCore;
+S.BAG.on = 0;      // first as it is without a merchant: a fish pays at once; what waits in the bag has its own part below
 let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x === undefined ? "" : "  " + JSON.stringify(x).slice(0, 500))); } };
 const DAY = 86400000, D0 = 30000, ctx = (i, d = D0) => ({ now: d * DAY + i * 1000, day: d, stamp: d * DAY + i * 1000 }), seed = i => (Math.imul(i + 1, 2654435761) ^ (i << 7)) >>> 0;
 

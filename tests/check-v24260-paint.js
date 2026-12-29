@@ -28,7 +28,7 @@ check("the thin lines stand out on the body, and the darker parts are darker", P
 // 4. Pictures and words
 const pics = P.flatMap(p => Object.keys(C.RIDES).map(r => `assets/house/paint/${r}-${p}.webp`).concat(IDS.map(id => `assets/house/paint/${id}-car-${p}.webp`)));
 check("a picture of each, " + pics.length + ", and none over 16 KB", pics.every(f => kb(f) > .8 && kb(f) < 16), pics.filter(f => !(kb(f) > .8 && kb(f) < 16)));
-const ho = read("house.js"), coat = ho.slice(ho.indexOf("var COAT = {"), ho.indexOf("var USUAL")); check("a name in English and in Korean", ["own", ...P].every(p => { const m = new RegExp("\\b" + p + ': \\["([^"]+)", "([^"]+)"\\]').exec(coat); return m && /[a-z]/i.test(m[1]) && /[가-힣]/.test(m[2]); }));
+const goods = read("goods.js"); const ho = read("house.js"), coat = goods.slice(goods.indexOf("var COAT = {"), goods.indexOf("function ko")); check("a name in English and in Korean", ["own", ...P].every(p => { const m = new RegExp("\\b" + p + ': \\["([^"]+)", "([^"]+)"\\]').exec(coat); return m && /[a-z]/i.test(m[1]) && /[가-힣]/.test(m[2]); }));
 check("the usual colours are named as free, in both languages", (ho.match(/usual colours are always free/g) || []).length === 2 && (ho.match(/원래 색은 언제나 무료/g) || []).length === 2); check("each character's usual colour has its dot", IDS.every(id => new RegExp("\\b" + id + ': "#[0-9a-f]{6}"').test(ho.slice(ho.indexOf("var USUAL"), ho.indexOf("var RIDES")))));
 // 5. Everywhere a vehicle is drawn
 const r3 = read("race3d.js"), h3 = read("house3d.js"), rb = read("race-bar.js"), ac = read("app-common.js");

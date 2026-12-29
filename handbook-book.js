@@ -225,6 +225,7 @@ var PARTS = [
         ["users", ["Friends' garages", "친구의 차고"], ["Open a friend's profile and visit their garage. If you wave, it shows up in their bell.", "친구 프로필을 열고 차고에 놀러 가 보세요. 손을 흔들면 친구 알림에 보여요."]],
         ["heart", ["Stickers and verses", "스티커와 말씀"], ["At a friend's garage you can leave one thing a day. What friends leave you hangs on your wall: tap it to see who and when, and keep it there, stash it or bin it.", "친구 차고에 하루에 하나씩 남길 수 있어요. 친구가 남긴 건 내 차고 벽에 붙어요. 누르면 누가 언제 줬는지 보이고, 그대로 두거나 보관하거나 버릴 수 있어요."]],
         ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several can be worn at once.", "한 캐릭터의 것이에요. 여러 개를 함께 할 수 있어요."]],
+        ["repeat", ["The merchant in the village", "마을의 상인"], ["Buys all your fish and sells what the shop has. Accessories you bought with shells can go back for half of what you paid. What you earned stays yours.", "물고기를 모두 사 주고, 가게에 있는 것도 팔아요. 조가비로 산 소품은 산 값의 절반에 되팔 수 있어요. 직접 얻은 것은 언제나 내 거예요."]],
         ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
     ] },
   { id: "badges", icon: "medal", name: ["Badges", "배지"], go: "profile.html", there: ["your profile", "내 프로필"],

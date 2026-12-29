@@ -64,7 +64,7 @@ export const ALLOW = [
   { s: "home", who: "lumi", a: "^clothes on the chest$", b: "^vehicle glider$", say: "^the pose .* on the glider", deep: .035, why: "the jacket against the straps that hold it up" },
   { s: "home|race|ride", who: "roo|koda|kiki|wally", a: "^(leg|trunk|tail)$", b: "^clothes on the chest$", deep: .21, why: "round hips lie over the lower edge of the flying jacket" },
   { who: "paddy", a: "^(hand|forearm)[LR]$", b: "^trunk$", deep: .16, why: "short arms resting on a round tummy" },
-  { who: "kiki", a: "^crest$", b: "^(head|head piece .*)$", deep: .08, why: "the soft crest is folded under a hat" },
+  { who: "kiki|koki", a: "^crest$", b: "^(head|head piece .*)$", deep: .08, why: "the soft crest is folded under a hat" },
   { who: "maggie", a: "^ear$", b: "^(head|ear|ear piece .*)$", deep: .06, why: "a ticket is stuck in the feathers beside the head" },
   { s: "podium", who: "paddy", a: "^(foot( in the ground)?|leg|tail)$", b: "^(ground|podium|stage)", deep: .082, why: "Paddy's dance: he drums the floor with a flat, soft tail and stamps with webbed feet" },
   { s: "podium", who: "finn", a: "^tail$", b: "^(ground|podium|stage)", deep: .078, why: "Finn lands from a backflip on his tail, and it bends" },

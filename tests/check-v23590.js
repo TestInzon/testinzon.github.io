@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), { registerHooks } = require("module"), root = path.join(__dirname, "..");
 let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : (fail++, console.log("FAIL  " + n + (x === undefined ? "" : "  " + JSON.stringify(x).slice(0, 300)))); };
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), has = f => fs.existsSync(path.join(root, f));
-require(path.join(root, "shells.js")); const C = globalThis.TPShellsCore, IDS = Object.keys(C.COLS), ho = read("house.js"), sh = read("shells.js");
+require(path.join(root, "shells.js")); const C = globalThis.TPShellsCore, IDS = Object.keys(C.COLS), ho = read("house.js") + read("goods.js"), sh = read("shells.js");
 const all = IDS.flatMap(id => C.pieces(id).map(p => [id, p]));
 
 // 1. The same number for everybody, at one price, each with a name, a line and its colour, in both languages
@@ -68,14 +68,17 @@ check("...and the room gives way only once that face is there", /f\._ready = key
 registerHooks({ resolve: (s, c, next) => s === "three" ? { url: pathToFileURL(path.join(root, "vendor/three-0.160.0.module.min.js")).href, shortCircuit: true } : next(s, c) });
 const quiet = () => new Proxy(function(){}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : quiet(), apply: () => quiet(), set: () => true });
 const element = () => ({ width: 1, height: 1, style: {}, getContext: quiet, addEventListener(k, f){ if (k === "load") setTimeout(() => f.call(this)); }, removeEventListener(){} });
+const NAMED = (() => { const box = {}; Function("window", read("world-names.js"))(box); return box.TPWorldNames; })();
 globalThis.document = { createElement: element, createElementNS: element }; globalThis.self = globalThis;
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, c3 = read("characters3d.js"), o3 = read("characters3d-own.js"), v = (c3.match(/characters3d-own\.js(\?v=\d+)/) || [])[1];
   check("one address for the shared part, so it is fetched once", new RegExp("characters3d-own\\.js\\" + v + "'").test(read("characters3d-more.js")));
   const O = await import(url("characters3d-own.js") + v), M = await import(url("characters3d-more.js") + (o3.match(/characters3d-more\.js(\?v=\d+)/) || [])[1]), W = await import(url("characters3d-wear.js") + (o3.match(/characters3d-wear\.js(\?v=\d+)/) || [])[1]);
   const keys = all.map(a => a.join("-")), drawn = keys.filter(k => M.PIECES[k]), built = keys.filter(k => W.LIST[k]);
-  check("each of them in 3D once, and no others", keys.every(k => !!M.PIECES[k] !== !!W.LIST[k]) && drawn.length === Object.keys(M.PIECES).length && built.length === Object.keys(W.LIST).length, keys.filter(k => !!M.PIECES[k] === !!W.LIST[k]));
+  check("each of them in 3D once, and no others", keys.every(k => !!M.PIECES[k] !== !!W.LIST[k]) && drawn.length === Object.keys(M.PIECES).length && built.length + 10 * Object.keys(C.WORLD).length === Object.keys(W.LIST).length, keys.filter(k => !!M.PIECES[k] === !!W.LIST[k]));
   check("the same place in 3D as in the shop", built.every(k => W.LIST[k] === C.at(...k.split("-"))), built.filter(k => W.LIST[k] !== C.at(...k.split("-"))));
+  const everywhere = IDS.flatMap(id => Object.keys(C.WORLD).map(p => [id, p]));
+  check("the pieces of the world fit all ten, on the place the wardrobe has them, named in both languages", everywhere.every(([id, p]) => W.LIST[id + "-" + p] === C.at(id, p) && C.at(id, p) === C.WORLD[p][0]) && Object.keys(C.WORLD).every(p => { const n = NAMED[p]; return n && n.length === 4 && n.every(x => x.trim()) && /[가-힣]/.test(n[1]) && /[가-힣]/.test(n[3]) && !/[가-힣]/.test(n[0] + n[2]); }));
   await O.needs({ acc: { "a-dolphin-necklace": "own" } }); const NAME = Object.fromEntries([...o3.matchAll(/\b([a-z]+): '([a-z]+)'/g)].map(m => [m[1], m[2]]));
   const odd = []; for (const id of IDS) for (const l of combos(id)) { const a = C.wearing(id, l).map(q => q[0]), b = O.wearing(NAME[id], l); if (a.includes("own") !== b.own || a.length !== b.acc.length + (b.own ? 1 : 0)) odd.push([id, l, a, b.own, b.acc.length]); }
   check("the same pieces on in the picture and in 3D", !odd.length, odd[0]);
@@ -91,6 +94,12 @@ globalThis.document = { createElement: element, createElementNS: element }; glob
     if (!h.inks.some(i => i[2])) bad.push([k + e, "no colour to change"]); if (e) light += n; most = Math.max(most, z.length);
   }
   check("those from files: there, light, and in every colour", !bad.length && light / built.length < 2200, [bad, light / built.length]);
-  const extra = fs.readdirSync(path.join(root, dir)).filter(f => !W.LIST[f.replace(/(-lite)?\.w3d(\.gz)?$/, "")]); check("no file that nobody can wear", !extra.length, extra);
+  // The world's own (28 Dec 2026): packed only, one file for all ten where a piece needs no other shape, one colour, so no colour to change
+  const zbad = [], wanted = new Set(everywhere.map(([id, p]) => W.WORLD[p][1] ? "world-" + p : id + "-" + p)); let zl = 0;
+  for (const k of wanted) for (const e of ["", "-lite"]) { const f = dir + k + e + ".w3d.gz"; if (!has(f)) { zbad.push([k + e, "missing"]); continue; }
+    const z = fs.readFileSync(path.join(root, f)), B = zlib.gunzipSync(z), h = JSON.parse(B.subarray(8, 8 + B.readUInt32LE(4)).toString()), n = h.n[1]; if (e) zl += n; if (n > (e ? k === "world-throneseat" ? 8400 : 6500 : 32000) || n < 60) zbad.push([k + e, n]); if (z.length > (e ? 40000 : 106000)) zbad.push([k + e, z.length]); }
+  check("the world's pieces: there, and light", !zbad.length && zl / wanted.size < 2600, [zbad, zl / wanted.size, wanted.size]);
+  if (process.env.ALL) console.log(zbad.map(x => x.join(" ")).join("\n"));
+  const extra = fs.readdirSync(path.join(root, dir)).filter(f => { const k = f.replace(/(-lite)?\.w3d(\.gz)?$/, ""); return !wanted.has(k) && !keys.includes(k); }); check("no file that nobody can wear", !extra.length, extra);
   console.log((fail ? "FAILED" : "OK") + ` check-v23590: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log("FAIL  " + (e && e.stack || e)); process.exit(1); });

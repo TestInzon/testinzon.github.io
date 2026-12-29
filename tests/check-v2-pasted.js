@@ -24,6 +24,7 @@ for (const [L, W] of [["en", EN], ["ko", KO]]){
 // every box where a verse is written asks the judge before anything else happens to it; a new such box fails here until it does too
 const boxes = {}; for (const f of fs.readdirSync(dir).filter(f => /\.(html|js)$/.test(f))) for (const m of rd(f).matchAll(/<textarea id="(\w+)"/g)) if (!/^((gsDesc|pfDesc|edDesc)Input|rpText|adReply|adNote|impNoteInput|olWord|edSay)$/.test(m[1])) boxes[m[1]] = f;
 check("the boxes for verses are the four known ones", JSON.stringify(Object.keys(boxes).sort()) === '["rvInput","tsInput","typeInput","wvBox"]');
+check("a merchant's box asks the reviews' judge too", /var box = \$\("#wvBox"\); if \(box\) R\(\)\.typed\(box\);/.test(rd("world-verse.js")));
 const rv = rd("review.js"), pg = rd("review-page.js"), css = rd("review.css");
 check("a review asks it", /getElementById\("rvInput"\);\s*rvTyped\(t\);\s*try \{ t\.focus/.test(rv)); check("a mock test asks it", /R\.typed\(\$\("tsInput"\)\);\s*try \{ \$\("tsInput"\)\.focus/.test(pg) && /\btyped: rvTyped\b/.test(rv));
 check("both let a voice in, with the line the race uses", /function rvTyped[\s\S]{0,420}RRG\.t\("sd\.typedOnly"\)[\s\S]{0,60}\{ voice: true \}/.test(rv)); check("the race doesn't", !/voice/.test(rd("fast-victorious.html").match(/TPTyped\.watch\(.*/)[0]));

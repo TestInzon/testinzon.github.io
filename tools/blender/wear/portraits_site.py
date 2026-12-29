@@ -17,7 +17,9 @@ def flat(i): return i[...,:3]*i[...,3:]+BG*(1-i[...,3:])
 S=768; bare1=pre(f'{lay}/bare.png'); bare=back(size(bare1,S))
 def raw(f):
     """a picture of only a part: the rest is the bare one"""
-    q=pre(f'{lay}/{f}.png'); y,x=np.where(q[...,3]>0); o=bare1.copy(); b=(slice(y.min(),y.max()+1),slice(x.min(),x.max()+1)); o[b]=q[b]; return back(size(o,S))
+    q=pre(f'{lay}/{f}.png'); y,x=np.where(q[...,3]>0); o=bare1.copy(); b=(slice(y.min(),y.max()+1),slice(x.min(),x.max()+1))
+    if n=='sunny' and ((bare1[b][...,3]>.9)&(q[b][...,3]<.1)).sum()>1500: b=(slice(0,max(420,y.max()+1)),slice(0,1024))      # the crest lies flat under a hat: where it stood up, nothing is left of it, out of the piece's own frame too
+    o[b]=q[b]; return back(size(o,S))
 def outline(p): f=f'{lay}/{p}_A.png'; return np.clip(size(pre(f),S)[...,3],0,1)
 def rgba(L,s):
     q=size(L,s) if L.shape[0]!=s else L; return Image.fromarray((back(q)*255+.5).astype(np.uint8),'RGBA')
@@ -37,12 +39,12 @@ def main():
     if n=='maggie': q=np.stack([G(RP[...,i],22.) for i in range(3)],2).mean(2,keepdims=True)*np.ones(3); RP=1+(np.clip(q/np.median(q[bare[...,3]>.9]),.8,1.12)-1)*.6      # on black feathers the light can't be read finely: only its broad course counts
     def shine(W,cov=None): I=flat(RL.lit(W,RB if cov is None else RB*(1-cov[...,None])+RP*cov[...,None],SK,DETAIL)); return RL.calm(I,SK) if n in('maggie','kiki','sunny') else I
     B=shine(bare); T=site(f'wear/big/{ID}')[...,:3]; print(ID,'bare against the site\'s: mean %.1f, worst %.1f'%(np.abs(B-T).mean()*255,ni.uniform_filter(np.abs(B-T).max(2),8).max()*255))
-    P=sorted(os.path.basename(f)[:-6] for f in glob(lay+'/*_M.png')); g=dec(0xBC/255)
+    P=sorted({os.path.basename(f)[:-6] for f in glob(lay+'/*_[MA].png') if os.path.exists(f[:-6]+'.png')}); g=dec(0xBC/255)
     for p in P:
         if want and p not in want: continue
-        D,K,M=raw(p),raw(p+'_K'),raw(p+'_M'); k,m=dec(K[...,:3]),dec(M[...,:3]); cov=cov0=outline(p); gone=ni.binary_opening((bare[...,3]>.6)&(D[...,3]<.4),iterations=2); cov=np.maximum(cov,np.clip(G((ni.binary_dilation(gone,iterations=9)&(D[...,3]<.6)).astype(float),1.),0,1)) if gone.sum()>300 else cov      # a crest that a hat lies on: background stands there now, whatever stood out before
+        dyed=os.path.exists(f'{lay}/{p}_M.png'); D=raw(p); k,m=(dec(raw(p+t)[...,:3]) for t in ('_K','_M')) if dyed else (0,0); cov=cov0=outline(p); gone=ni.binary_opening((bare[...,3]>.6)&(D[...,3]<.4),iterations=2); cov=np.maximum(cov,np.clip(G((ni.binary_dilation(gone,iterations=9)&(D[...,3]<.6)).astype(float),1.),0,1)) if gone.sum()>300 else cov      # a crest that a hat lies on: background stands there now, whatever stood out before
         near=np.clip(G((ni.maximum_filter(cov,31)>.1).astype(float),6),0,1)[...,None]      # the light that a coloured thing throws on the fur beside it stays beside it
-        for c in ['']+COLS:
+        for c in ['']+(COLS if dyed else []):      # the pieces of the world have one colour
             X=D
             if c: l=dec(np.array([int(DYES[c][i:i+2],16) for i in (0,2,4)])/255); X=np.concatenate([enc(np.clip(k+(m-k)*l/g,0,1))*near+D[...,:3]*(1-near),D[...,3:]],2)
             W=shine(X,cov0); both(thin(W,B,cov),p,c)
