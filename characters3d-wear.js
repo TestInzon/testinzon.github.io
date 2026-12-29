@@ -128,6 +128,14 @@ function material() {
   };
   coat.customProgramCacheKey = () => 'tp-wear-1'; return coat;
 }
+/* trousers: where a hip folds, fur and cloth lie in each other's folds and the fur showed through (Koda's pyjamas in a bend on a board, 29 Dec 2026). From the waist to above the hem they are drawn as if they
+   lay six centimetres nearer, so what is only just over them stays under them. Hands, sleeves and feet are left alone */
+let legs = null;
+function trousers() {
+  if (legs) return legs; material(); legs = coat.clone(); legs.onBeforeCompile = s => { coat.onBeforeCompile(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+{ vec4 nr = projectionMatrix * (mvPosition + vec4(0., 0., .06 * smoothstep(.07, .11, position.y) * smoothstep(.34, .28, position.y) * length(modelMatrix[0].xyz), 0.)); gl_Position.z = nr.z / nr.w * gl_Position.w; }`); };
+  legs.customProgramCacheKey = () => 'tp-wear-legs-1'; return legs;
+}
 /* the last faces of a file with `clear` in its head are glass: a shape of their own over the rest, with the same points */
 function glassOf(g, n) { if (!g.userData.see) { const w = new THREE.BufferGeometry(); for (const a in g.attributes) w.setAttribute(a, g.attributes[a]); w.setIndex(new THREE.BufferAttribute(g.index.array.slice(n * 3), 1)); w.boundingSphere = g.boundingSphere; g.setDrawRange(0, n * 3); g.userData.see = w; } return g.userData.see; }
 function over(mesh, w) { if (w) { w.renderOrder = 1; w.name = 'glass'; mesh.add(w); } return mesh; }
@@ -172,8 +180,15 @@ function ease({ position: P, skinIndex: I, skinWeight: W }, C, far) {
   if (eased.has(P)) return; eased.add(P); const N = C.skeleton.bones.map(b => /^(leg|foot|tail)/.test(b.name)); let mid = 0, low = 9; for (let i = 0; i < P.count; i++) { mid += P.getZ(i) / P.count; low = Math.min(low, P.getY(i)); }
   for (let i = 0; i < P.count; i++) { let l = 0; for (let j = 0; j < 4; j++) if (N[I.getComponent(i, j)]) l += W.getComponent(i, j); const x = P.getX(i), z = P.getZ(i) - mid, k = 1 + far * 4 * l * (1 - l) * Math.min(1, Math.max(0, (P.getY(i) - low - .02) / .05)) / (Math.hypot(x, z) || 1); P.setX(i, x * k); P.setZ(i, mid + z * k); }
 }
+/* down in the knees on a board the same jumper hangs from the hips behind: a thigh that comes up would press its hem down there, through the deck. A second set of weights, which Character.kneel puts on and off */
+const hung = new WeakMap(); function hangs(g, C) {
+  const was = hung.get(g.attributes.position), h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, /^skin/.test(a) ? was ? was[a] : g.attributes[a].clone() : g.attributes[a]); h.setIndex(g.index); if (was) return h; hung.set(g.attributes.position, h.attributes);
+  const P = g.attributes.position, I = h.attributes.skinIndex, W = h.attributes.skinWeight, B = C.skeleton.bones.map(b => b.name), hips = B.indexOf('hips'); let mid = 0; for (let i = 0; i < P.count; i++) mid += P.getZ(i) / P.count;
+  for (let i = 0; i < P.count; i++) { const k = Math.min(1, Math.max(0, (mid + .02 - P.getZ(i)) / .10)) * .85; if (!k) continue; let at = -1, s = 0; for (let j = 0; j < 4; j++) if (I.getComponent(i, j) === hips) at = j; for (let j = 0; j < 4; j++) if (/^leg/.test(B[I.getComponent(i, j)])) { if (at < 0) { at = j; I.setComponent(i, j, hips); continue; } const w = W.getComponent(i, j) * k; s += w; W.setComponent(i, j, W.getComponent(i, j) - w); } if (at >= 0) W.setComponent(i, at, W.getComponent(i, at) + s); }
+  return h;
+}
 export function mesh(C, key, hex, light) {
-  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex), see = m.clear !== undefined && glassOf(g, m.clear); if (EASE[key]) ease(g.attributes, C, EASE[key]);
+  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex); if (m.bone === 'skin' && C.shins) C.shins(g); const see = m.clear !== undefined && glassOf(g, m.clear); if (EASE[key]) ease(g.attributes, C, EASE[key]);
   if (m.bone !== 'skin') return { bone: m.bone, crest: m.crest, mesh: over(new THREE.Mesh(g, material()), see && new THREE.Mesh(see, clear())) };
-  const s = new THREE.SkinnedMesh(g, material()); s.bind(C.skeleton, new THREE.Matrix4()); if (see) { const w = new THREE.SkinnedMesh(see, clear()); w.bind(C.skeleton, new THREE.Matrix4()); over(s, w); } return { bone: null, thick: m.thick, mesh: s };
+  const s = new THREE.SkinnedMesh(g, LEGS.includes(key) ? trousers() : material()); s.bind(C.skeleton, new THREE.Matrix4()); if (EASE[key] && C.shins) s.userData.hung = [g, hangs(g, C)]; if (see) { const w = new THREE.SkinnedMesh(see, clear()); w.bind(C.skeleton, new THREE.Matrix4()); over(s, w); } return { bone: null, thick: m.thick, mesh: s };
 }

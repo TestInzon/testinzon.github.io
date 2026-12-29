@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.873.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.873.0';
-import { fit, model } from './models3d.js?v=2.873.0';
-import { makeRoad, bump } from './race-road.js?v=2.873.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.873.0';
-import { AIR, airOf } from './race-air.js?v=2.873.0';
+import { loadCharacter } from './characters3d.js?v=2.874.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.874.0';
+import { fit, model } from './models3d.js?v=2.874.0';
+import { makeRoad, bump } from './race-road.js?v=2.874.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.874.0';
+import { AIR, airOf } from './race-air.js?v=2.874.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -542,6 +542,8 @@ function decalTex(name, th) {
 /* v2.361.0: a bot's name is followed by the small robot (botSignDraw, app-common.js), in the ink of the letters */
 /* hands on a wheel or a bar stay there: the body turns to the screen only as far as the arms allow, the head goes the rest of the way */
 const held = a => clamp(a, -.12, .12);
+/* the covers have room for a wheel to come up .04. A body that sinks further on its springs is held there, so no tyre shows through (the owner, 29 Dec 2026). w: where the wheels stand */
+const lifted = (bob, pitch, w, key) => Math.max(0, -.04 - bob - Math.sin(pitch) * w.fx, (key === 'kiki' ? 0 : -.04) - bob - Math.sin(pitch) * w.rx);
 const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
 const LEGS = { wommy: .66, lumi: .5, koki: .66, koda: .66, paddy: .66, kiki: .5, wally: .56, maggie: .5 };   // (Wally's a little further forward too: they went into the hem of a long costume, 29 Dec 2026)   feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
 const tuck = c => { const b = c.bones, k = LEGS[c.id] || 1, w = c.id === 'wally'; if (b.tail1) b.tail1.scale.setScalar(w ? .36 : TAIL); for (const q of [b.legL, b.legR]) if (q) { const at = q.userData.stood || (q.userData.stood = q.position.clone()); q.scale.setScalar(w ? k * .9 : k); if (w) q.position.set(at.x * .66, at.y + .03, at.z + .12); } if (c.rests) c.rests('seat'); };
@@ -1035,6 +1037,7 @@ class Car {
     this.tiltV += (this.pitch * 1.6 - this.tilt) * 60 * dt - this.tiltV * 6 * dt; this.tilt += this.tiltV * dt;
     this.shakeV += -this.shake * 90 * dt - this.shakeV * 7 * dt; this.shake += this.shakeV * dt;
     this.body.position.y = this.bob; this.body.rotation.z = this.pitch + rush * (0.06 + Math.sin(t * 38) * 0.03);
+    if (!this.V) this.body.position.y += lifted(this.bob, this.body.rotation.z, this.sp.w, this.ch.key);
     this.streak(rush);
     this.yawG.rotation.y = this.yaw;
     for (const f of this.front) f.rotation.y = -this.yaw * 1.4;
@@ -1583,10 +1586,10 @@ function parked(id, ride, near, paint) {
   add(SHADOW_GEO, SHADOW_MAT, 0, 0.03, 0); add(G.body, MAT, 0, 0, 0, 'body');
   const W = g.userData.wheels = [];   // for whoever drives it about through the world: the wheel, its radius, and whether it steers
   for (const s of [1, -1]) { W.push({ w: add(G.wf, MAT, w.fx, w.fr, w.z * s, 'wf'), r: w.fr, front: true }, { w: add(G.wr, MAT, w.rx, w.rr, w.z * s, 'wr'), r: w.rr }); }
-  if (G.paddle) W.push({ w: add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0, 'paddle'), r: sp.paddle[2] });
+  if (G.paddle) W.push({ w: add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0, 'paddle'), r: sp.paddle[2], own: true });      // own: it hangs on the body, not on the road
   const h = helm(G.key, sp.cy, (m, part) => G.wear(m, part, near)); g.add(h.all); Object.assign(g.userData, { holds: h.holds, helm: h.w, cy: sp.cy, ex: sp.ex, chimney: sp.chimney }); return g;
 }
-window.Race3D.parked = parked; /* the road of a track as a picture, for the podium's place */ window.Race3D.paper = road => paintRoad(0, 24, 29.4, 10, {}, road, LANE_W);
+window.Race3D.parked = parked; window.Race3D.lifted = lifted; /* the road of a track as a picture, for the podium's place */ window.Race3D.paper = road => paintRoad(0, 24, 29.4, 10, {}, road, LANE_W);
 /* a track that this device has drawn, or can: its files are here and it isn't too heavy (the podium stands there only then) */
 window.Race3D.drawn = id => !!defs[id] && !defs[id].then && !heavy.has(id); window.Race3D.TAIL = TAIL; window.Race3D.tuck = tuck; window.Race3D.built = (id, ride) => model(ride && VEHICLES[ride] ? ride : charFor(id).key).then(() => true, () => false);   // its model is here (the tools' pictures wait for it)
 Object.assign(window.Race3D, { fly: () => flying(), calmed: () => !!warmed && !warming, grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });

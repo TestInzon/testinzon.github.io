@@ -227,7 +227,7 @@ function lift(s, G){
    G.top(x, z) is the highest thing there (tops.js in the village). Whoever is under an awning or a crown stands on the ground below it. null: it is higher than they can step */
 function floorAt(G, x, z, y, step){ var t = under(null, G, x, z); if (t <= y + step) return t; if (G.clear(x, z)){ t = G.y(x, z); if (t <= y + step) return t; } return null; }
 /* a wall to somebody who flies at height y. Under a tree or a roof somebody could walk under they fly too */
-var ROOM = 2.4, STEP = .45;
+var HALF = Math.PI / 2, ROOM = 2.4, STEP = .45, DOWN = 13;      // DOWN: as fast as anybody goes down who has pressed Land, metres a second
 function solid(s, G, x, z, y){ if (G.stop && G.stop(x, z, y)) return true; var t = under(s, G, x, z); return t > y + STEP && !(G.clear(x, z) && y - G.y(x, z) < ROOM && y > G.y(x, z) - STEP); }
 /* the wings of a glider reach further than a bird's */
 function span(s){ return FLIES[s.kind].wing; }
@@ -237,16 +237,22 @@ function face(s, G, x, z, py){ var wide = span(s), nx = 0, nz = 0, c = 0; for (v
    the stick leaves it gliding by itself. sp: how fast it is through the air, gam: how far the nose points up. alt: its height in the place's own metres; h: how high above the ground straight below;
    top: as high as it may be just now */
 function fly(s, I, G, near, dt){
-  var W = s.kind === "wings", A = FLIES[s.kind], beat = W && !!I.flap && s.puff > 0, sx = Math.sin(s.q), sz = Math.cos(s.q), up = clamp(I.up == null ? I.go || 0 : I.up, -1, 1), go = clamp(I.go || 0, 0, 1), y = G.y(s.x, s.z), py = s.alt, r, t; s.fl += dt; s.gy = y; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.base = s.base == null ? y : s.base + (y - s.base) * (1 - Math.exp(-dt * .9));
+  var W = s.kind === "wings", A = FLIES[s.kind], beat = W && !!I.flap && s.puff > 0 && !s.down, sx = Math.sin(s.q), sz = Math.cos(s.q), D = !!s.down, up = clamp(I.up == null ? I.go || 0 : I.up, -1, 1), go = clamp(I.go || 0, 0, 1), y = G.y(s.x, s.z), py = s.alt, r, t; s.fl += dt; s.gy = y; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.base = s.base == null ? y : s.base + (y - s.base) * (1 - Math.exp(-dt * .9));
   if (s.sp == null || s.gam == null){ s.sp = Math.max(s.v, W ? 1 : 5); s.gam = Math.atan2(s.vy, s.sp); }
-  if (W){ s.puff = beat ? Math.max(0, s.puff - dt) : Math.min(WING.puff, s.puff + dt * WING.easy); s.beat = beat; if (!I.flap) s.jumped = false; }
-  else { if (I.brake || I.jump && !s.jumped){ if (s.fl > .6) s.down = true; } s.jumped = !!I.jump; if (s.down && up > .1){ s.upT = (s.upT || 0) + dt; if (s.upT > .5) s.down = false; } else s.upT = 0; }      // Land points the nose down; whoever pushes on flies on
-  s.earn = Math.min(s.earn, py); var L = Math.max(s.earn + A.high, G.sky == null ? -1e9 : G.sky), first = !W && s.fl < 3 && !s.down && up > -.1 && s.boost !== false; s.top = L;
+  if (W){ s.puff = beat ? Math.max(0, s.puff - dt) : Math.min(WING.puff, s.puff + dt * WING.easy); s.beat = beat; if (!I.flap) s.jumped = false; else if (D) s.jumped = true; /* whoever still holds Fly while they come down is not off again at once */ }
+  else { if ((I.brake || I.jump && !s.jumped) && s.fl > .6) D = s.down = true; s.jumped = !!I.jump; }
+  s.earn = Math.min(s.earn, py); var L = Math.max(s.earn + A.high, G.sky == null ? -1e9 : G.sky), first = !W && s.fl < 3 && !D && up > -.1 && s.boost !== false; s.top = L;
   var fl = floorAt(G, s.x, s.z, py, STEP); if (fl == null) fl = py - 1; var f1 = floorAt(G, s.x + sx * s.v * .45, s.z + sz * s.v * .45, py, STEP), under_ = Math.max(fl, f1 == null ? fl : f1), hh = py - under_, wet = s.ground === "water";
   // what comes up ahead: it goes over it by itself as long as it has the speed for that. Else it lands on it, or slides along it
-  var over = 0, pull = up > .1 && !s.down; if (W ? go > .1 : !s.down && up > -.1) for (r = 1; r < 3 + s.sp * 1.3; r += 1){ t = under(s, G, s.x + sx * r, s.z + sz * r); if (t > py - .7 && t < py + 4 && solid(s, G, s.x + sx * r, s.z + sz * r, py - .9)) over = Math.max(over, Math.min(.62, (t + 1.1 - py) / Math.max(1.5, r - .8))); }
+  var over = 0, pull = up > .1; if (!D && (W ? go > .1 : up > -.1)) for (r = 1; r < 3 + s.sp * 1.3; r += 1){ t = under(s, G, s.x + sx * r, s.z + sz * r); if (t > py - .7 && t < py + 4 && solid(s, G, s.x + sx * r, s.z + sz * r, py - .9)) over = Math.max(over, Math.min(.62, (t + 1.1 - py) / Math.max(1.5, r - .8))); }
   var gT, a, vh, vy;
-  if (W){
+  if (D){
+    /* Land (the owner, 29 Dec 2026: "Allow forced landing anywhere once pressed"): from the press on it goes down here, on whatever is below. The wing stands up against the wind, so what speed there was is
+       gone within a few metres; then down fast, and slower and slower towards the end, so that the feet are set down softly. The stick still leads it a step to the side. It takes no height, no speed and no good place */
+    var hi_ = fl, l_ = .5 + s.v * .22; for (r = -1; r < 4; r++){ t = floorAt(G, s.x + (r < 0 ? sx * l_ : Math.sin(r * HALF) * .7), s.z + (r < 0 ? sz * l_ : Math.cos(r * HALF) * .7), py, STEP); if (t != null && (r < 0 || t < fl + 1.2)) hi_ = Math.max(hi_, t); } var h1 = Math.max(0, py - hi_), lead = Math.min(1, Math.abs(I.go || 0) + Math.abs(I.up || 0) + Math.abs(I.turn || 0) * .5) * 1.7;
+    s.sp += (Math.max(.5, Math.min(lead, .5 + h1 * .4)) - s.sp) * (1 - Math.exp(-dt * 3)); s.gam = 0; s.gv = 0; vh = s.sp; s.flare = h1 < 3.4;
+    vy = -clamp(1.1 + h1 * 1.75, 1.1, DOWN) - (s.fl0 != null && s.fl0 > fl ? Math.min(4, (s.fl0 - fl) / dt) : 0) /* a slope that falls away under them */; s.fl0 = fl; s.vy += (vy - s.vy) * (1 - Math.exp(-dt * (vy > s.vy ? 14 : 4.5)));
+  } else if (W){
     var m = clamp((go - .05) / .5, 0, 1);      // hand off the stick: it stands in the air and sinks softly; pushed: it flies
     gT = beat ? .34 : -.19 + .05 * (s.sp - A.v); if (over && (beat || s.sp > 4.5)) gT = Math.max(gT, over * (beat ? 1 : .8)); if (!beat && hh < 1.6) gT = Math.max(gT, -.05 - hh * .09);
     a = -G9 * .8 * Math.sin(s.gam) - .037 * s.sp * s.sp + (beat ? 3.4 : 0); var calm = Math.max(.6, 1.2 - hh * .1); s.sp = Math.max(s.sp + (a * m + (calm - s.sp) * 2.4 * (1 - m)) * dt, .5); if (I.go < -.3) s.sp += (.4 - s.sp) * Math.min(1, dt * 3);
@@ -254,25 +260,28 @@ function fly(s, I, G, near, dt){
   } else if (first){      // the one high lift, on the wind
     if (s.from == null) s.from = py; var goal = Math.max(py + 1, Math.min(L, s.from + AIR.first)); vy = clamp((goal - py) * 1.5, 0, A.boost); s.vy += (vy - s.vy) * (1 - Math.exp(-dt * 3.2)); s.sp += (A.v - s.sp) * (1 - Math.exp(-dt * 1.1)); vh = s.sp; s.gam = Math.atan2(s.vy, Math.max(4, s.sp)); if (goal - py < 1.2 && s.fl > 1) s.fl = Math.max(s.fl, 3);
   } else {
-    var skim = wet ? 1.0 : 1.15; gT = -1 / A.glide + .05 * (s.sp - A.v); if (up < -.05) gT += (-.66 - gT) * Math.min(1, -up * 1.1); else if (pull) gT += (clamp(.17 * (s.sp - A.slow), -.05, .46) - gT) * Math.min(1, up * 1.2); if (s.down) gT = -.46;
+    var skim = wet ? 1.0 : 1.15; gT = -1 / A.glide + .05 * (s.sp - A.v); if (up < -.05) gT += (-.66 - gT) * Math.min(1, -up * 1.1); else if (pull) gT += (clamp(.17 * (s.sp - A.slow), -.05, .46) - gT) * Math.min(1, up * 1.2);
     if (over && s.sp > 6) gT = Math.max(gT, over); if (py > L - 1.5) gT = Math.min(gT, clamp((L - py) * .25, -.2, .46)); if (s.sp < 5.6) gT = Math.min(gT, -.10 - (5.6 - s.sp) * .16);
     // the last metres: the nose comes up, it slows down and sets its pilot on their feet. Whoever pushes on skims along instead, over grass or water, for as long as they like
     s.flare = !pull && hh < 2.6 && s.fl > .8; if (pull && hh < 2.2) gT = Math.max(gT, clamp((skim - hh) * .22, -.12, .3)); else if (s.flare) gT = Math.max(gT, -.07 - hh * .13);
-    a = -G9 * Math.sin(s.gam) - .0166 * s.sp * s.sp * (1 + s.turn * s.turn * .25) + (up > 0 && !s.down ? .0166 * A.slow * A.slow * Math.min(1, up * 1.2) : 0); if (s.flare) a -= Math.max(0, s.sp - 4.4) * 1.3; if (s.down) a -= Math.max(0, s.sp - 9.5) * 1.5; s.sp = clamp(s.sp + a * dt, 3.6, A.most);
+    a = -G9 * Math.sin(s.gam) - .0166 * s.sp * s.sp * (1 + s.turn * s.turn * .25) + (up > 0 ? .0166 * A.slow * A.slow * Math.min(1, up * 1.2) : 0); if (s.flare) a -= Math.max(0, s.sp - 4.4) * 1.3; s.sp = clamp(s.sp + a * dt, 3.6, A.most);
     { var k2 = over || s.flare ? 9 : 5; s.gv = clamp((s.gv || 0) + (k2 * k2 * (gT - s.gam) - 2 * k2 * (s.gv || 0)) * dt, -1.7, 1.7); s.gam += s.gv * dt; } vh = s.sp * Math.cos(s.gam); s.vy += (s.sp * Math.sin(s.gam) - s.vy) * (1 - Math.exp(-dt * 12));
   }
-  s.v += (Math.min(vh, Math.max(4.6, ahead(s, G, s.v))) - s.v) * (1 - Math.exp(-dt * 10)); py += s.vy * dt; s.aim = s.goal = py + s.vy * 1.1; s.free = true;
+  s.v += (Math.min(vh, D ? 99 : Math.max(4.6, ahead(s, G, s.v))) - s.v) * (1 - Math.exp(-dt * 10)); py += s.vy * dt; s.aim = s.goal = py + s.vy * 1.1; s.free = true;
   // at the end of the world, or where nothing has been fetched yet, the wind brings it round in a wide bend
   var turn = clamp(I.turn || 0, -1, 1), back = null; if (G.edge) back = G.edge(s.x + sx * 6, s.z + sz * 6); if (!back && G.known && !G.known(s.x + sx * 12, s.z + sz * 12)) back = { x: -sx - sz * .6, z: -sz + sx * .6 };
   if (back){ var d = turnTo(s.q, Math.atan2(back.x, back.z)); if (Math.abs(d) > .5) turn = -Math.sign(d) * 1.25; }
   /* a turn builds up and runs out softly, as with a hand on the bar: a spring, so that not even the pull itself jumps (learnt from how flying is loved in other games, 29 Dec 2026) */ { var k1 = W ? 10 : 6; s.tv = (s.tv || 0) + (k1 * k1 * (turn - s.turn) - 2 * k1 * (s.tv || 0)) * dt; s.turn += s.tv * dt; } s.w = -s.turn * A.w * (W ? 1 : clamp(1.25 - (s.sp - A.v) * .05, .8, 1.35)); s.mean = s.mean == null ? s.w : s.mean + (s.w - s.mean) * dt * 2.4; s.q += s.w * dt;
   var nx = s.x + (Math.sin(s.q) * s.v + s.kx) * dt, nz = s.z + (Math.cos(s.q) * s.v + s.kz) * dt, kk = Math.exp(-dt * 4);
   // an edge just ahead that is hardly higher than its feet: up onto it, not into it
-  t = under(s, G, nx + sx * .5, nz + sz * .5); if (!s.edge0 || Math.hypot(s.edge0.x - s.x, s.edge0.z - s.z) > 1.2 || Math.abs(s.edge0.y - py) > .7) s.edge0 = { x: s.x, z: s.z, y: py, t: s.fl }; if (s.fl - s.edge0.t < 2.5 && t > py && t < py + 1 && solid(s, G, nx + sx * .5, nz + sz * .5, py) && !(G.stop && G.stop(nx + sx * .5, nz + sz * .5, py))){ py = Math.min(t, py + 5 * dt); s.vy = Math.max(s.vy, 0); }      // a wing's length of wall beside it can keep it from getting on: after 2.5 s at one place it lets go and sinks, or it hung there for good
+  t = under(s, G, nx + sx * .5, nz + sz * .5); if (!s.edge0 || Math.hypot(s.edge0.x - s.x, s.edge0.z - s.z) > 1.2 || Math.abs(s.edge0.y - py) > .7) s.edge0 = { x: s.x, z: s.z, y: py, t: s.fl }; if (!D && s.fl - s.edge0.t < 2.5 && t > py && t < py + 1 && solid(s, G, nx + sx * .5, nz + sz * .5, py) && !(G.stop && G.stop(nx + sx * .5, nz + sz * .5, py))){ py = Math.min(t, py + 5 * dt); s.vy = Math.max(s.vy, 0); }      // a wing's length of wall beside it can keep it from getting on: after 2.5 s at one place it lets go and sinks, or it hung there for good
   // whoever pushes on and has got nowhere for a while, in a nook between crowns and walls, is lifted out over the top of it
-  if (go > .1 || up > .1 || !W){ if (!s.spot || Math.hypot(s.spot.x - s.x, s.spot.z - s.z) > 2.4) s.spot = { x: s.x, z: s.z, t: s.fl }; else if (s.fl - s.spot.t > 2.2){ var hi = -1e9; for (r = 0; r < 9; r++) hi = Math.max(hi, under(s, G, s.x + (r % 3 - 1) * 1.6, s.z + ((r / 3 | 0) - 1) * 1.6)); if (py < hi + 1.1){ nx = s.x; nz = s.z; py += 4.4 * dt; s.vy = 1.5; s.sp = Math.max(s.sp, W ? 5 : 7); s.lifts = true; } else s.spot = null; } } else s.spot = null; if (!s.spot || s.fl - s.spot.t < 2) s.lifts = false;
+  if (!D && (go > .1 || up > .1 || !W)){ if (!s.spot || Math.hypot(s.spot.x - s.x, s.spot.z - s.z) > 2.4) s.spot = { x: s.x, z: s.z, t: s.fl }; else if (s.fl - s.spot.t > 2.2){ var hi = -1e9; for (r = 0; r < 9; r++) hi = Math.max(hi, under(s, G, s.x + (r % 3 - 1) * 1.6, s.z + ((r / 3 | 0) - 1) * 1.6)); if (py < hi + 1.1){ nx = s.x; nz = s.z; py += 4.4 * dt; s.vy = 1.5; s.sp = Math.max(s.sp, W ? 5 : 7); s.lifts = true; } else s.spot = null; } } else s.spot = null; if (!s.spot || s.fl - s.spot.t < 2) s.lifts = false;
   // it never holds anybody: what goes into a wall is lost, the rest carries on along it, and the nose comes round to the freer side
-  var f = s.lifts ? null : face(s, G, nx, nz, py);
+  // on the way down after Land it only keeps its wings off what stands beside it, at most a good step away from it, or a steep slope would push it all the way down with it, and never slips in under a roof or a crown: it comes down on that instead
+  if (!D){ s.off = 0; s.fl0 = null; } else { f = s.off < 1.4 ? face(s, G, nx, nz, py) : null; if (f){ s.off += 1.3 * dt; var in_ = Math.max(0, -(Math.sin(s.q) * f.x + Math.cos(s.q) * f.z) * s.v) + 1.3, fx = nx + f.x * in_ * dt, fz = nz + f.z * in_ * dt; if (!solid(s, G, fx, fz, py)){ nx = fx; nz = fz; } }
+    if (solid(s, G, nx, nz, py)){ nx = s.x; nz = s.z; if (solid(s, G, nx, nz, py)){ t = under(s, G, nx, nz); py += Math.min(5 * dt, Math.max(0, t - py)) - s.vy * dt; s.vy = 0; } } }
+  var f = D || s.lifts ? null : face(s, G, nx, nz, py);
   s.qw = (s.qw || 0) * Math.exp(-dt * (f ? 1 : 6)); s.q += s.qw * dt;      // it is led round, never jerked
   if (f){ var into = -(Math.sin(s.q) * f.x + Math.cos(s.q) * f.z) * s.v; if (into > 0){ var ta = Math.atan2(f.x, f.z), a1 = turnTo(s.q, ta + 1.35), a2 = turnTo(s.q, ta - 1.35), to = !s.side && Math.abs(Math.abs(a1) - Math.abs(a2)) < .25 ? (s.turn < 0 ? Math.max(a1, a2) : Math.min(a1, a2)) : s.side ? (s.side > 0 ? Math.max(a1, a2) : Math.min(a1, a2)) : Math.abs(a1) < Math.abs(a2) ? a1 : a2; if (!s.side) s.side = to < 0 ? -1 : 1; if (Math.abs(to) > 2.6) to = -Math.sign(to) * (TAU - Math.abs(to)); s.qw = (s.qw || 0) + (clamp(to * 6, -3.4, 3.4) - (s.qw || 0)) * (1 - Math.exp(-dt * 10)); s.sp += (Math.max(W ? 2 : 4.4, s.sp * .8) - s.sp) * Math.min(1, dt * 4); if (into > 2 && !(s.calm.wall > s.t)){ s.said.push({ what: "wall", v: 2 }); s.calm.wall = s.t + 1.5; } nx += f.x * into * dt; nz += f.z * into * dt; }
     var k = Math.min(3.2, .6 + f.c * .22) * dt; nx += f.x * k; nz += f.z * k; s.sideT = s.t + .8;
@@ -284,8 +293,10 @@ function fly(s, I, G, near, dt){
   if (near) for (i = 0, N = near.rides || []; i < N.length; i++){ var o = N[i]; if (!FLIES[o.kind] || !(o.h > .3) || Math.abs(o.h - (py - y)) > 1.6 || s.calm[o.id] > s.t) continue; var ex = s.x - o.x, ez = s.z - o.z, l = Math.hypot(ex, ez) || 1; if (l > 2.2) continue; boing(s, o.id, ex / l, ez / l, 3); s.said.push({ what: "knock", id: o.id, v: 3, x: ex / l, z: ez / l }); }
   // down: on whatever is there. on: it is the walk map's own ground, else it is a top or water (feet() below)
   fl = floorAt(G, s.x, s.z, py, STEP); if (fl == null) fl = -1e9;
-  if (py <= fl + .02 && s.fl > (W ? .2 : .4) && !(beat && s.vy > 0)) touch(s, G, fl); else { py = Math.max(py, fl + .02); s.alt = py; s.h = Math.max(.04, py - y); }
+  if (py <= fl + .02 && s.fl > (D ? .06 : W ? .2 : .4) && !(beat && s.vy > 0)) touch(s, G, fl); else { py = Math.max(py, fl + .02); s.alt = py; s.h = Math.max(.04, py - y); }
 }
+/* on second thoughts: pressed again on the way down, it flies on from there */
+function onward(s){ if (!s.air || !s.down) return false; s.down = s.flare = false; s.sp = s.kind === "wings" ? 5 : 8.4; s.gam = -.08; s.gv = 0; s.vy = Math.max(s.vy, -1.5); s.fl = Math.max(s.fl, 3); s.spot = null; return true; }
 /* feet meet something: the wing's speed goes into a run, and up to a run it is no more */
 function touch(s, G, fl){ var y = G.y(s.x, s.z), v = s.vy, wet = deep(G, s.x, s.z) && Math.abs(fl - y) < .3; s.air = false; s.alt = fl; s.on = G.clear(s.x, s.z) && Math.abs(fl - y) < .4 && !wet ? null : wet ? "water" : "top"; s.h = s.on ? fl - y : 0; s.vy = 0; s.v = Math.min(s.v, 9); s.sp = s.gam = null; s.tv = s.gv = s.qw = 0; s.boost = null; s.base = s.from = null; s.turn *= .5; s.want = 0; s.flare = s.down = false; s.earn = Math.min(s.earn, Math.max(y, fl)); var pool = G.pool ? G.pool(s.x, s.z) : null; if (pool != null && fl > pool - .1) pool = null; s.said.push({ what: "land", v: Math.max(1, -v), wet: wet || pool != null, at: pool == null ? fl : pool, top: s.on === "top" }); }
 
@@ -347,5 +358,5 @@ function off(e, now, s){ var a = e.at(now); return { far: Math.hypot(a.x - s.x, 
 /* is a new line due? Seldom: only when the others would see it somewhere else, or it has gone on long without a word. close: another ride is
    near enough to meet, so they want to know better */
 function due(e, now, s, last, close){ if (!e) return true; var gone = now - last, m = e.m, rests = still(s); if ((m.with || null) !== (s.with || null)) return true; if (s.news){ s.news = false; return true; } if (rests && (m.v || m.u || m.w || m.h != null && s.kind !== "feet")) return gone > 120; if (rests){ var o_ = off(e, now, s); return (o_.far > .12 || o_.h > .3) && gone > 200; } if ((m.h != null) !== s.air) return true; if (gone < (close ? 260 : 480)) return false; var o = off(e, now, s), v = Math.abs(s.v), k = close ? .45 : 1; return o.far > (.40 + v * .085) * k || o.turn > (s.air ? .30 : .34) * k + (v < 1.5 ? .15 : 0) || o.h > 1.4 || now - m.t > COAST - 500; }
-root.TPRide = { KINDS: KINDS, AIR: AIR, WING: WING, FEET: FEET, FLIES: FLIES, HIGH: FLIES_, floorAt: floorAt, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, hits: hits, space: space, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
+root.TPRide = { KINDS: KINDS, AIR: AIR, WING: WING, FEET: FEET, FLIES: FLIES, HIGH: FLIES_, floorAt: floorAt, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, onward: onward, hits: hits, space: space, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
 })(typeof window !== "undefined" ? window : globalThis);

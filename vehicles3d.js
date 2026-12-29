@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.873.0';
+import { fit, coated } from './models3d.js?v=2.874.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -177,6 +177,6 @@ export function helm(key, cy, wear) {
 /* put a character on it. who: a Character; car: null, or how the race turns drivers to the screen */
 export function mount(V, who) {
   const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / ((h.tall ?? h.head.top) - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
-  if (V.holds && !s.stand && s.pose !== 'fly') s.lean = -.16 - (h.id === 'maggie' ? .20 : h.id === 'kiki' ? .08 : 0); who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? 0 : s.pose === 'fly' ? -.95 * k : -.32, 0);
+  if (V.holds && !s.stand && s.pose !== 'fly') s.lean = -.16 - (h.id === 'maggie' ? .20 : h.id === 'kiki' ? .08 : 0); who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? .018 : s.pose === 'fly' ? -.95 * k : -.32, 0);
   g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); if (V.lies && who.rests) who.rests(true); who.aside = V.tails && V.tails[who.id] || null; if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
 }

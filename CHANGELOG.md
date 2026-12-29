@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛹 [2.874.0] — 2026-12-30 AEDT — Bent knees on the boards, wheels under their covers, and Land goes down right there
+
+- **Mended:** on skateboard and hoverboard everybody stands down in the knees, still and moving, deeper in bends and landings, the friend along too. The models have a knee for it now; Finn bends in the tail
+- **Mended:** a car's wheel no longer shows through its cover when the ground pushes it up. It stops in time and the body goes up with it, in the village and in the race; the motorbike too
+- **Mended:** no fur comes through dungarees, pyjamas and wetsuit where a leg bends far
+- **New:** forty pictures of My house's garage, with bent knees
+- **New:** Land means land. Pressed anywhere, over a roof, a tree, water or a crowd, at any height and speed, one goes down right there: from 20 metres in 2.4 seconds (5 with the glider, 14 on one's own wings before), about 5 metres ahead instead of 46, and softly set down. Pressed again on the way down one flies on
+- **New:** on one's own wings there is a Land button beside Fly
+- **Check:** `node tests/arches.mjs` measures knees and wheels over kerbs, ramps and landings, for all ten; `node tests/stuck.mjs press` presses Land over 2,200 spots of village, lake, Mountain and sea
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🐚 [2.873.0] — 2026-12-30 AEDT — Accessories cost 80 shells, and 40 come back to whoever paid 120
 
 - **Why:** the owner, 29 Dec 2026: "I just worry if things are too expensive based on how much they earn from overworld and from activities". All 276 prices were held against what six kinds of players earn. Nearly all fit; somebody who comes alone for the first time goes home with about a hundred shells and just missed an accessory. His yes to 80.

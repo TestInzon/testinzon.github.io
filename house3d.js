@@ -17,7 +17,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model, COAT } from './models3d.js?v=2.873.0';
+import { model, COAT } from './models3d.js?v=2.874.0';
 import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
@@ -65,13 +65,14 @@ export async function open(canvas, o) {
      happening moving forward?"). The whole body goes up by the highest ground under it, and a foot beside the rug's edge reaches down to
      its own. Once a frame, after the character has moved, whatever moved it: rest, poses, jumps, the show (house-show3d.js calls it too) */
   const BARE = .02, p = new THREE.Vector3(), qi = new THREE.Quaternion(); let risen = 0;
-  const soles = w => { if (w.soles) return w.soles; const G = w.mesh.geometry, P = G.attributes.position, I = G.attributes.skinIndex, K = G.attributes.skinWeight, N = w.skeleton.bones.map(b => (/^(?:leg|foot)([LR])$/.exec(b.name) || [])[1] || 'M'), by = { L: [], R: [], M: [] }; let low = 9; for (let i = 0; i < P.count; i++) low = Math.min(low, P.getY(i));
+  const soles = w => { if (w.soles) return w.soles; const G = w.mesh.geometry, P = G.attributes.position, I = G.attributes.skinIndex, K = G.attributes.skinWeight, N = w.skeleton.bones.map(b => (/^(?:leg2?|foot)([LR])$/.exec(b.name) || [])[1] || 'M'), by = { L: [], R: [], M: [] }; let low = 9; for (let i = 0; i < P.count; i++) low = Math.min(low, P.getY(i));
     for (let i = 0; i < P.count; i++) if (P.getY(i) < low + .09) { let k = 0; for (let j = 1; j < 4; j++) if (K.getComponent(i, j) > K.getComponent(i, k)) k = j; by[N[I.getComponent(i, k)]].push(i); }
     const low1 = (L, c, z, k) => L.reduce((a, b) => P.getX(b) * c + P.getZ(b) * z - P.getY(b) * k > P.getX(a) * c + P.getZ(a) * z - P.getY(a) * k ? b : a);      // what comes down first when the body leans that way, a little, more, a lot
     const far = L => [...new Set([.4, 1.6, 5].flatMap(k => [...Array(10)].map((x, n) => low1(L, Math.cos(n * Math.PI / 5), Math.sin(n * Math.PI / 5), k))).concat(L.filter((x, n) => n % Math.max(1, L.length / 6 | 0) === 0)))];
     return w.soles = Object.entries(by).filter(e => e[1].length > 3).map(([k, L]) => [k, far(L)]); };
   const settle = digs => {
-    risen = 0; if (!who) return; const B = who.bones, at0 = who.stood = who.stood || { x: B.root.position.x, z: B.root.position.z, L: B.footL && B.footL.position.y, R: B.footR && B.footR.position.y }; B.root.position.x = at0.x; B.root.position.z = at0.z; for (const k of ['L', 'R']) if (B['foot' + k]) B['foot' + k].position.y = at0[k];
+    risen = 0; if (!who || who.knelt) return;      // down in the knees on a board, the soles are already planted on the deck (characters3d.js, kneel)
+    const B = who.bones, at0 = who.stood = who.stood || { x: B.root.position.x, z: B.root.position.z, L: B.footL && B.footL.position.y, R: B.footR && B.footR.position.y }; B.root.position.x = at0.x; B.root.position.z = at0.z; for (const k of ['L', 'R']) if (B['foot' + k]) B['foot' + k].position.y = at0[k];
     if (sat && !digs) { const s = things.sits && things.sits.thing; if (!s || who.root.parent !== S) return; who.root.updateMatrixWorld(true); let up = 0;      // its feet lie on the cushion, whoever's legs are too short to hang down
       for (const [k, I] of soles(who)) if (k !== 'M') { let d = 0; for (const i of I) { who.mesh.getVertexPosition(i, p); p.applyMatrix4(who.mesh.matrixWorld); d += things.floor(p.x, p.z, 'seat') - p.y; } up = Math.max(up, d / I.length - .02); }
       if (up > 0) { p.set(0, Math.min(.17, up) / who.root.scale.y, 0).applyQuaternion(qi.copy(who.root.quaternion).invert()); B.root.position.add(p); } return; }
@@ -173,7 +174,7 @@ export async function open(canvas, o) {
     from(eye, to, soft) { if (!tour) return; const e = new THREE.Vector3().fromArray(eye), a = new THREE.Vector3().fromArray(to), v = e.clone().sub(a), d = v.length(), g = { yaw: Math.atan2(v.x, v.z), pitch: Math.asin(clamp(v.y / d, -1, 1)), d }; Object.assign(tour.to, g); tour.to.at.copy(a); if (!soft) { Object.assign(tour, g); tour.at.copy(a); mix = 1; } },
     pose(name) { posing = !!name; if (!who || act) return; who.express(name ? 'happy' : 'smile'); if (!spin && !sat && !(legs && legs.inside)) who.pose(name && name !== 'ready' ? name : want.close || want.arrange ? 'stand' : 'present'); },
     get stands() { return !!who && !spin && !sat && !act && !(legs && legs.inside); }, walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.873.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.874.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)

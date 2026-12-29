@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.873.0';
-import { BAR } from './vehicles3d.js?v=2.873.0';
+import { coated } from './models3d.js?v=2.874.0';
+import { BAR } from './vehicles3d.js?v=2.874.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -43,7 +43,7 @@ function stretch(r, d) {
 function side(r) { let far = 0; const b = new THREE.Box3(), inv = new THREE.Matrix4(); r.body.updateMatrixWorld(true); inv.copy(r.body.matrixWorld).invert(); const m = new THREE.Matrix4(); r.body.traverse(q => { if (!q.isMesh || q.isSkinnedMesh || q.material.transparent) return; for (let p = q; p && p !== r.body; p = p.parent) if (p === r.g) return; if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); far = Math.max(far, b.copy(q.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, q.matrixWorld)).max.z); }); return far; }
 /* measured (tests/wide-ride.mjs, with what they wear, standing, fast and in bends): how much room each needs in front on a board, how much behind somebody else, and to
    either side under the wing, so that nothing of the two ever meets: harness, arms, bill, crest, tail. After a change to a pose or a piece of theirs: measure again */
-const FRONT = { finn: 1.07, wommy: 1.12, lumi: 1.11, koki: 1.37, koda: 1.19, paddy: 1.04, kiki: 1.06, roo: 1.02, wally: 1.59, maggie: .95 }, BEHIND = { finn: .20, wommy: .34, lumi: .22, koki: .38, koda: .21, paddy: .56, kiki: .57, roo: .20, wally: .25, maggie: .57 },
+const FRONT = { finn: 1.14, wommy: 1.12, lumi: 1.11, koki: 1.37, koda: 1.19, paddy: 1.04, kiki: 1.06, roo: 1.02, wally: 1.59, maggie: .95 }, BEHIND = { finn: .38, wommy: .34, lumi: .22, koki: .38, koda: .21, paddy: .56, kiki: .57, roo: .20, wally: .25, maggie: .57 },
   UNDER = { finn: .47, wommy: .49, lumi: .47, koki: .52, koda: .63, paddy: .47, kiki: .58, roo: .47, wally: .47, maggie: .53 };
 export function friend(r, w) {
   const K = r.kind, board = K === 'skateboard' || K === 'hoverboard', av = r.colors || { main: '#3aa0e0', dark: '#1e5f94', trim: '#f4efe2' }, lite = r.o.lite, calm = r.o.calm, big = r.big, mine = [], mats = [], own = (m, free = true) => { m.traverse(q => { if (q.isMesh) { q.castShadow = !lite; if (free) mine.push(q.geometry); } }); return m; };
@@ -58,7 +58,7 @@ export function friend(r, w) {
     car.add(own(coated(pod(av, lite)))); const A = [], arm = K === 'car' ? [[.45, .42], [-.45, .42]] : [[.50, .55], [-.42, .52]]; for (const [x, y] of arm) rod(A, [x, y, -.42], [x, y, -Z + J.z], .045, '#aeb6c0'); rod(A, [-.18, .46, .40], [-.18, .46, .74], .05, '#aeb6c0');
     car.add(own(new THREE.Mesh(merge(A), mat({ roughness: .4, metalness: .3 }))));
     const T_ = []; P(T_, new THREE.TorusGeometry(.33, .115, 10, lite ? 18 : 30), '#2a2d33'); P(T_, new THREE.CylinderGeometry(.25, .25, .09, 20).rotateX(HP), av.trim); ball(T_, .08, '#cfd5dc', [0, 0, .06]); const wh = own(new THREE.Mesh(merge(T_), mat({ roughness: .7 }))), wy = .44 - low; wh.position.set(-.18, wy, .78); car.add(wh); f.wheel = wh;
-    const guard = own(coated([[new THREE.TorusGeometry(.47, .12, 8, lite ? 14 : 24, 2.2).scale(1, 1, 1.25).rotateZ(.47).translate(-.18, wy, .78), av.main, 'paint']])); car.add(guard);
+    const guard = own(coated([[new THREE.TorusGeometry(.47, .12, 8, lite ? 14 : 24, 2.2).scale(1, 1, 1.25).rotateZ(.47).translate(-.18, wy, .78), av.main, 'paint']])); car.add(guard); f.guard = guard;
     // the seat, like the one in the car: sat low, both hands on a bar in front
     w.root.scale.setScalar(2.05 / (h.head.top - (h.sitDrop ?? .16))); w.root.position.set(-.06, -.42, 0); g.position.set(-.16, .93, 0); car.add(g);
     const bar = new THREE.Group(), B = [], at = BAR[h.id] || BAR.none, hz = Math.min(at[2], .42), bz = hz + .13;      // as far ahead, as high and as wide as on the motorcycle, measured for each of the ten

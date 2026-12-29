@@ -56,7 +56,7 @@ const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; //
 const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 },
   wally: { a: [.34, -.90, .10], f: [-.16, -.62, .77], curl: .35 },
   quokka: { a: [.30, -.66, .72], f: [-.44, .14, .95], curl: .45 } }; // a wallaby carries its short arms in front of the chest, the paws hanging
-const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
+const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, knee: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},
   sit: { sit: 1, L: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 }, R: { a: [.25, -.9, .35], f: [-.15, -.55, .8], curl: .25 } },
@@ -75,10 +75,10 @@ export const POSES = {
   fly: { L: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, R: { a: [.34, .10, .94], f: [.06, .30, .95], curl: .8 }, fan: .25 },
   /* a bird in the air by itself: wings spread, all its feathers open (ride3d.js, beats) */
   soar: { L: { a: [.98, .06, .10], f: [.97, .10, .12], curl: 0 }, R: { a: [.98, .06, .10], f: [.97, .10, .12], curl: 0 }, fan: 1 },
-  board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, legL: .06, legR: -.06 },
+  board: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .8, knee: .9, chest: .22 },
   /* two on one board (ride-two.js): the arm between them stays low, so nobody's hand is in the other */
-  boardA: { L: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .3, legL: .06, legR: -.06 },
-  boardB: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, fan: .3, legL: .06, legR: -.06 },
+  boardA: { L: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .3, knee: .9, chest: .22 },
+  boardB: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.60, -.74, .06], f: [.58, -.52, .56], curl: .2 }, fan: .3, knee: .9, chest: .22 },
   shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
   droop: { L: { a: [.30, -1, .14], f: [.12, -1, .18] }, R: { a: [.30, -1, .14], f: [.12, -1, .18] }, chest: .14, fan: 0 }
 };
@@ -199,7 +199,23 @@ function parse(buf) {
   geo.setIndex(attr(p.indices));
   const im = attr(g.skins[0].inverseBindMatrices).array, inv = g.skins[0].joints.map((_, i) => new THREE.Matrix4().fromArray(im, i * 16));
   geo.boundingSphere = new THREE.Sphere(V(0, .45, 0), .85); // stored positions are 1/2.2 of real size
-  return { geo, inv, nodes: g.nodes, joints: g.skins[0].joints, info: g.extras };
+  const nodes = g.nodes, joints = g.skins[0].joints; knees(nodes, joints, inv); shins(geo, joints.map(j => nodes[j].name), n => at0(nodes, joints, n)); return { geo, inv, nodes, joints, info: g.extras };
+}
+/* knees (the owner, 29 Dec 2026: "When using skateboard or hoverboard, knees have to be bent"). The models have one bone from the hip to the ankle, so a leg could only grow shorter. Each leg gets a second
+   one here, from its middle down (leg2L, leg2R), and what is cloth or fur on the lower half follows it. While it isn't turned nothing looks any different */
+function at0(nodes, joints, name) { const v = [0, 0, 0]; let i = joints.find(j => nodes[j].name === name); if (i === undefined) return null; while (i !== undefined) { nodes[i].translation.forEach((x, k) => { v[k] += x; }); const c = i; i = joints.find(j => (nodes[j].children || []).includes(c)); } return v; }
+function knees(nodes, joints, inv) {
+  for (const s of ['L', 'R']) { const l = joints.findIndex(j => nodes[j].name === 'leg' + s), f = joints.find(j => nodes[j].name === 'foot' + s); if (l < 0 || f === undefined) continue; const h = nodes[f].translation.map(x => x / 2);
+    nodes.push({ name: 'leg2' + s, translation: h, children: [] }); (nodes[joints[l]].children = nodes[joints[l]].children || []).push(nodes.length - 1); joints.push(nodes.length - 1); inv.push(new THREE.Matrix4().makeTranslation(-h[0], -h[1], -h[2]).multiply(inv[l])); }
+}
+const halved = new WeakSet();
+/* names: the bones in their order; at(name): where a bone rests. Works for the body and for whatever is worn on it */
+function shins(g, names, at) {
+  const I0 = g.attributes.skinIndex, W0 = g.attributes.skinWeight; if (!I0 || halved.has(W0)) return g; const N = I0.count, I = new Uint8Array(N * 4), W = new Float32Array(N * 4), P = g.attributes.position; let any = false; for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { I[i * 4 + k] = I0.getComponent(i, k); W[i * 4 + k] = W0.getComponent(i, k); }
+  for (const s of ['L', 'R']) { const l = names.indexOf('leg' + s), n = names.indexOf('leg2' + s); if (n < 0) continue; const a = at('leg' + s), b = at('foot' + s), d = b.map((x, k) => x - a[k]), q = d.reduce((v, x) => v + x * x, 0);
+    for (let i = 0; i < N; i++) { let k = -1; for (let j = 0; j < 4; j++) if (I[i * 4 + j] === l && W[i * 4 + j] > .004) k = j; if (k < 0) continue; const t = THREE.MathUtils.smoothstep(((P.getX(i) * 2.2 - a[0]) * d[0] + (P.getY(i) * 2.2 - a[1]) * d[1] + (P.getZ(i) * 2.2 - a[2]) * d[2]) / q, .12, .88); if (t < .004) continue; any = true; const w = W[i * 4 + k]; if (t > .996) { I[i * 4 + k] = n; continue; }
+      let m = -1; for (let j = 0; j < 4; j++) if (j !== k && (m < 0 || W[i * 4 + j] < W[i * 4 + m])) m = j; const lost = W[i * 4 + m]; if (lost > Math.min(t, 1 - t) * w) { if (t > .5) I[i * 4 + k] = n; continue; } /* all four places are taken by more */ const sum = w + lost; W[i * 4 + k] = sum * (1 - t); W[i * 4 + m] = sum * t; I[i * 4 + m] = n; } }
+  if (!any) { halved.add(W0); return g; } g.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); halved.add(g.attributes.skinWeight); return g;
 }
 function fetchModel(id, light) {
   const key = id + (light ? '-lite' : '');
@@ -350,7 +366,7 @@ function makeMaterial(tex, F, opts) {
 
 /* ---------- one character ---------- */
 const hash = (s, n) => { let h = 2166136261 ^ n; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
-const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), vc = V(0, 0, 0), vd = V(0, 0, 0), ve = V(0, 0, 0), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), ea = new THREE.Euler();
+const Q = () => new THREE.Quaternion(), qa = Q(), qb = Q(), qc = Q(), qd = Q(), va = V(0, 0, 0), vb = V(0, 0, 0), vc = V(0, 0, 0), vd = V(0, 0, 0), ve = V(0, 0, 0), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), ea = new THREE.Euler();
 const dirTo = (from, to, out) => out.setFromUnitVectors(from, va.copy(to).normalize());
 
 const SHRUG = .06;   // how far a shoulder comes forward to a bar
@@ -407,7 +423,7 @@ class Character {
   flat(p) {
     const q = { ...P0, ...p }, o = {};
     for (const s of ['L', 'R']) { const h = { ...HANG, curl: this.idle.curl ?? HANG.curl, ...(q[s] || {}) }, skip = q.only && q.only !== s; o['a' + s] = (h.a || this.hang.a).slice(); o['f' + s] = (h.f || this.hang.f).slice(); o['palm' + s] = h.palm; o['thumb' + s] = h.thumb.slice(); o['up' + s] = h.f ? 1 : 0; o['curl' + s] = h.curl; o['fan' + s] = skip ? 0 : q.fan; o['point' + s] = skip ? 0 : q.point; }
-    for (const k of ['legL', 'legR', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail', 'clap']) o[k] = q[k];
+    for (const k of ['legL', 'legR', 'knee', 'y', 'lean', 'turn', 'roll', 'chest', 'sit', 'tail', 'clap']) o[k] = q[k];
     return o;
   }
   /* show a face. hold: seconds before going back to the face it had. strength 0..1 */
@@ -452,10 +468,37 @@ class Character {
   /* what is worn makes way where a game's clothes sit on the same spot. spots: a list of 'head', 'ear', 'neck', or the very pieces */
   stepAside(spots) { for (const q of [this.own, ...this.acc]) if (q) { q.visible = !spots.includes(q.userData.spot) && !spots.includes(q); if (q.userData.crest) this.bones.crest.scale.setScalar(q.visible ? q.userData.crest : 1); } if (this.coat) this.coat.stale = true; this.shadePressed(); return this; }
   shadePressed() { const L = [this.own, ...this.acc].filter(q => q && q.visible).flatMap(q => q.userData.press || []).slice(0, 4); this.material.userData.u.uPress.value.forEach((v, i) => v.set(...(L[i] || [0, 0, 0, 0]))); }
+  /* what is worn on the legs bends at the knee with them (characters3d-wear.js) */
+  shins(g) { return shins(g, this.skeleton.bones.map(b => b.name), n => { const v = [0, 0, 0]; for (let b = this.bones[n]; b && b.isBone; b = b.parent) { const r = b.userData.rest; v[0] += r.x; v[1] += r.y; v[2] += r.z; } return v; }); }
+  /* down in the knees, k 0 to 1 and more: the soles stay flat where they are, a little further apart than in rest, the hips sink and go back, the knees go out over the toes. again: only the legs once more, after
+     somebody has moved the hips themselves (ride3d.js, board) */
+  kneel(k, again) {
+    const B = this.bones, U = this.stands_ || (this.stands_ = Object.fromEntries(['L', 'R'].map(s => [s, { to: V(0, 0, 0), rest: V(0, 0, 0) }]))); if (!B.leg2L) return this.fluke(k, again);
+    if (k < .002 && !again) { if (this.knelt) { this.knelt = false; this.hem(0); B.root.position.z = 0; for (const s of ['L', 'R']) { B['leg2' + s].position.copy(B['leg2' + s].userData.rest); B['leg2' + s].quaternion.identity(); B['foot' + s].position.copy(B['foot' + s].userData.rest); B['foot' + s].quaternion.identity(); } } return; }
+    if (!this.knelt || this.hems !== this.acc.length) this.hem(1); this.knelt = true; const len = B.footL.userData.rest.length(), deep = Math.min(k, 1); if (!again) { B.root.position.y -= (len * .22 - Math.max(0, .21 - len) * .95) * k; /* the shortest legs grow a little instead, or a round belly would hide their knees */ B.root.position.z = -(.045 + len * .18) * k; } this.root.updateWorldMatrix(true, false); B.root.updateWorldMatrix(false, true); qa.copy(this.root.getWorldQuaternion(qa));
+    for (const [s, g] of [['L', 1], ['R', -1]]) {
+      const L = B['leg' + s], K = B['leg2' + s], F = B['foot' + s], r = F.userData.rest, u = U[s], P = L.parent; u.to.copy(this.ankle(s)); u.to.x += g * Math.min(.12, .05 + len * .36) * deep; P.getWorldQuaternion(qb).invert().multiply(qa);      // from the character's own space into the hips'
+      const A = P.worldToLocal(this.root.localToWorld(va.copy(u.to))).sub(L.userData.rest), d = Math.max(A.length(), .02), out = vb.set(g * .90, .10, .85).normalize().applyQuaternion(qb), n = vc.copy(A).divideScalar(d); out.addScaledVector(n, -out.dot(n)).normalize();
+      const h = Math.max(d / 2 * 1.05 * k, Math.sqrt(Math.max(0, len * len - d * d)) / 2), knee = vd.copy(A).multiplyScalar(.5).addScaledVector(out, h); L.position.copy(L.userData.rest); L.scale.setScalar(1); K.scale.setScalar(1); F.scale.setScalar(1);
+      n.copy(r).normalize(); L.quaternion.setFromUnitVectors(n, ve.copy(knee).normalize()); qc.copy(L.quaternion).invert(); K.position.copy(knee).applyQuaternion(qc); K.quaternion.setFromUnitVectors(n, ve.copy(A).sub(knee).normalize()).premultiply(qc);
+      F.position.copy(A).applyQuaternion(qc); F.quaternion.copy(qc).multiply(qb).multiply(qd.setFromAxisAngle(ve.set(0, 1, 0), g * .22 * deep));
+    }
+  }
+  /* what hangs open round the legs goes with the hips behind while somebody is down in the knees (characters3d-wear.js, hangs) */
+  hem(k) { this.hems = this.acc.length; for (const a of this.acc) a.traverse && a.traverse(m => { if (m.userData.hung) m.geometry = m.userData.hung[k]; }); }
+  /* the same for whoever stands on a fluke (Finn): the hips go back and down, the tail bends forward under them like a knee, and the fluke stays flat where it is */
+  fluke(k, again) {
+    const B = this.bones; if (!B.tail2 || this.info.kind !== 'fins') return; if (k < .002 && !again) { if (this.knelt) { this.knelt = false; B.root.position.z = B.root.position.x = 0; } return; }
+    this.knelt = true; if (!again) { B.root.rotation.x += .32 * k; B.tail1.rotation.x -= 1.15 * k; B.chest.rotation.x -= .04 * k; B.head.rotation.x -= .29 * k; }
+    qa.identity(); for (let b = B.tail2.parent; b && b.isBone; b = b.parent) qa.premultiply(b.quaternion); B.tail2.quaternion.copy(qa.invert()); B.tail2.updateWorldMatrix(true, false);
+    const at = va.set(0, 0, 0); for (let b = B.tail2; b && b.isBone; b = b.parent) at.add(b.userData.rest); B.root.position.add(at.sub(B.root.parent.worldToLocal(vb.setFromMatrixPosition(B.tail2.matrixWorld))));
+  }
+  /* where an ankle rests, in the character's own space */
+  ankle(s) { const u = this.stands_[s]; if (!u.known) { u.known = true; for (let b = this.bones['foot' + s]; b && b.isBone; b = b.parent) u.rest.add(b.userData.rest); } return u.rest; }
   /* a fitted garment: the body's own surface, pushed out by `offset`, wherever keep(x, y, z, bone) is true.
      It bends with the body and needs no fitting. */
   garment(keep, offset, material) {
-    const g = this.mesh.geometry, P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, ix = g.index.array, names = this.skeleton.bones.map(b => b.name);
+    const g = this.mesh.geometry, P = g.attributes.position, N = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, ix = g.index.array, names = this.skeleton.bones.map(b => b.name.replace(/^leg2/, 'leg'));
     const map = new Int32Array(P.count).fill(-1), pos = [], nor = [], uv = [], si = [], sw = [], idx = [], ok = new Uint8Array(P.count), U = g.attributes.uv;
     for (let i = 0; i < P.count; i++) ok[i] = keep(P.getX(i) * 2.2, P.getY(i) * 2.2, P.getZ(i) * 2.2, names[SI.getX(i)]) ? 1 : 0;
     if (this.coat) { this.coat.cloth.push(ok); this.coat.stale = true; }
@@ -528,6 +571,7 @@ class Character {
       if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat
       else if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
       else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3 + (this.aside || 0), sw * (this.aside ? .5 : 1), 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
+    if (b.knee > .002 || this.knelt) this.kneel(b.knee);
     if (this.step) this.step();      // somebody who walks for themselves: feet, arms and body on top of all this (walk3d.js)
     if (this.feels) this.feels(now);      // and a feeling on top of whatever they are at (feelings3d.js)
   }
