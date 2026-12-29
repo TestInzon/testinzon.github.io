@@ -1,7 +1,7 @@
 /* reef-core.js — v2.766.0 · diving for pearls: the numbers, the sea floor, and how somebody swims over it. No picture and no page in here
    ─────────────────────────────────────────────────────────────────
    The owner, 28 Dec 2026: "those who can dive would be like um, Finn and Platypus … They would not have unlimited dive because they have lungs" (the others borrow a
-   helmet), "when you dive underwater, make the ground underneath feel like there's like troughs that it goes down". Twelve pearls make a gate: "the twelve gates were
+   helmet; 29 Dec: "swimmers like lumi paddy and finn … dive without helmet"), "when you dive underwater, make the ground underneath feel like there's like troughs that it goes down". Twelve pearls make a gate: "the twelve gates were
    twelve pearls" (Revelation 21:21). They are brought to it, a verse is said, six shells. Out of air one floats up; nothing is ever lost.
    Metres of its own: x to the right, z towards the beach, y 0 the surface.
      TPReef.floor(x, z)   how high the ground lies there        TPReef.solids   what nobody swims through: [x, y, z, r]        TPReef.gardens(lite, rnd)   where every coral stands; from then on nobody swims through the hard ones (TPReef.corals)
@@ -11,9 +11,9 @@
 (function(root){
 "use strict";
 var N = {
-  air: { finn: 110, paddy: 80, helmet: 60 }, low: 12,           // seconds under water; from when the last ones are shown
-  speed: { finn: 3.5, paddy: 3.1, helmet: 2.7 }, rise: 2.5, float: 3.4, sink: 1.9, over: 1.15,      // metres a second; how high one keeps over the ground
-  soft: .55, body: .7, top: -.55, fill: 60,        // how wide a swimmer is; the head is out of the water from here; how fast the lungs fill up there, seconds of air in a second
+  air: { own: 300, helmet: 180 }, low: 15,           // seconds under water; from when the last ones are shown
+  get speed(){ var M = root.TPMove && root.TPMove.M; return { own: M ? M.dive : 3.3, helmet: Math.max(2.7, M ? M.swim : 0) }; } /* as fast as in the world's own water: one number for both (move-core.js) */, rise: 2.5, float: 3.4, sink: 1.9, over: 1.15,      // metres a second; how high one keeps over the ground
+  soft: .55, body: .7, top: -.55, fill: 200,        // how wide a swimmer is; the head is out of the water from here; how fast the lungs fill up there, seconds of air in a second
   opens: 3.6, takes: 1.35, gate: 3.4, pearls: 12, beat: .34       // a shell opens to whoever comes this near; the pearl is theirs; so near the gate they fly into it, one after the other
 };
 var SHORE = 13;
@@ -64,7 +64,7 @@ function slide(m){
     var gx = n[0] * a / (A * A) + u / (B * B), gy = n[1] * a / (A * A) + v / (B * B), gz = n[2] * a / (A * A) + w / (B * B), l = Math.sqrt(gx * gx + gy * gy + gz * gz), q = 1 / d; m.x = c[0] + x * q; m.y = c[1] + y * q; m.z = c[2] + z * q; var k = (m.vx * gx + m.vy * gy + m.vz * gz) / l; if (k < 0){ m.vx -= k * gx / l; m.vy -= k * gy / l; m.vz -= k * gz / l; } }
 }
 var EDGE = { x: 29, near: 2.4, far: -41 };
-function kind(who){ return who === "finn" || who === "paddy" ? who : "helmet"; }
+function kind(who){ return who === "finn" || who === "paddy" || who === "lumi" ? "own" : "helmet"; }
 function start(who, has, set){ var k = kind(who); return { who: k, x: START[0], z: START[1], y: N.top, vx: 0, vy: 0, vz: 0, air: N.air[k], full: N.air[k], up: false, top: true, tired: false, low: false, has: (has || []).slice(), set: (set || []).slice(), t: 0, next: 0 }; }
 function step(m, want, dt){
   var out = [], sp = N.speed[m.who], l = Math.hypot(want.x || 0, want.z || 0), k = l > 1 ? 1 / l : 1, a = 1 - Math.exp(-dt * 2.6); m.t += dt;

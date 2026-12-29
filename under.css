@@ -1,0 +1,5 @@
+/* under.css: the air of whoever dives in the world's water (under.js), shown only once it runs low; it stands where the reef's own does (reef.css) */
+.un-air{ position:absolute; z-index:6; top:calc(68px + env(safe-area-inset-top,0px)); left:calc(12px + env(safe-area-inset-left,0px)); display:flex; align-items:center; gap:9px; height:44px; box-sizing:border-box; padding:0 16px 0 12px; border-radius:99px; background:var(--pill-bg,#fff); color:var(--ink,#123); box-shadow:var(--pill-shadow,0 4px 14px rgba(4,38,90,.22)); pointer-events:none; }
+.un-air[hidden]{ display:none; } .un-air svg{ flex:none; width:24px; height:24px; color:var(--accent,#0A62D0); }
+.un-air span{ position:relative; width:clamp(64px,24vw,130px); height:10px; border-radius:5px; overflow:hidden; background:rgba(20,50,90,.16); } .un-air i{ position:absolute; inset:0; border-radius:5px; background:var(--accent,#0A62D0); transform-origin:0 50%; transition:transform .12s linear, background-color .3s; }
+.un-air.low i{ background:#f08a1c; } .un-air.low svg{ color:#f08a1c; }

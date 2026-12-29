@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.875.0] — 2026-12-30 AEDT — Dive anywhere the water is deep, and Lumi, Paddy and Finn need no helmet
+
+- **Straight from swimming:** in the sea, the lake and the deep parts of the river a blue button says "Dive" (잠수하기). One press, no window, no question. The round button then says "Up" (위로) and is held to rise.
+- **Lumi, Paddy and Finn** go down as they are, here and at the reef (Lumi had needed a helmet there). The other seven dive everywhere too: the glass helmet is there by itself.
+- **Air:** five minutes for the three, three for a helmet (at the reef it was one to two). It is shown only below 45 seconds; without any one drifts up softly and steers on. One breath at the top fills it.
+- **One speed:** diving in the world and at the reef both take `TPMove.M.dive` (move-core.js).
+- **What is down there (under3d.js):** sand in ripples with the sun's net on it, one's own shadow, grass in the river and the lake, corals out in the sea, small fish, bubbles, the light from above. Nothing of it is drawn while the eye is over the water.
+- **The ground beside Harvest and the circuit** ended under the water in a wall of up to seven metres; now it goes down as a slope (world-ground.js, `foot`). Whoever swims, wades or rows over it notices nothing.
+- The others see one dive and wear a helmet; the line for it is the old one with a new letter, no Firebase change.
+- New files: under.js, under3d.js, helmet3d.js (moved out of reef3d.js), under.css, tests/check-v2-dive.js, tests/dive.mjs. Revert point: the version before.
+- **Checks:** dive 133 passed (five characters, 390 to 1280 px, EN and KO, weak and strong graphics), fish-again 16 passed, the three looked at under water with four pieces on each.
+- **Status:** On Test. Real phones and two real people under water still to come.
 ## 🛹 [2.874.0] — 2026-12-30 AEDT — Bent knees on the boards, wheels under their covers, and Land goes down right there
 
 - **Mended:** on skateboard and hoverboard everybody stands down in the knees, still and moving, deeper in bends and landings, the friend along too. The models have a knee for it now; Finn bends in the tail
