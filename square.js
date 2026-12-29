@@ -209,7 +209,7 @@ function map(){
 function mapDraw(){ var e = X.sheet.querySelector(".ws-dots"), m = V.G.me; if (!e || !m) return; if (mapOf() !== MAP) return X.paint(); put(e, Object.keys(S.people).map(function(id){ var q = V.G.place(id); return q ? '<span class="ws-dot' + (friend(S.people[id].name) ? " friend" : "") + '" style="' + mapAt(q.x, q.z) + '"></span>' : ""; }).join("") + '<svg class="ws-me" viewBox="0 0 24 24" role="img" aria-label="' + esc(w("youHere")) + '" style="' + mapAt(m.x, m.z) + ";transform:rotate(" + (180 - m.q * 57.2958).toFixed(0) + 'deg)"><path d="M12 2.5l7.5 18L12 16.4 4.5 20.500z" fill="#0A62D0" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>'); }
 /* ── what my body can do ── */
 /* the one button: held it jumps higher, again in the air it leaps, at a wall it climbs (square-move.js) */
-function hop(){ if (riding()) return; if (seated()) return; V.press(true); }
+function hop(){ if (riding()) return; V.press(true); /* from a seat too: up and off */ }
 function hopped(){ if (V) V.press(false); }
 /* a bird jumps like everybody else; whoever keeps the button down, or presses it again up there, spreads their own wings */
 var wingT = 0; function big_(){ var U = J && J.R.ui; return U && U.big(); }

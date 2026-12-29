@@ -35,7 +35,7 @@ const SWIMS = { finn: 1, paddy: 1 }, SHAPE = { first: 'mvUp', second: 'mvTwo', t
 export function moves(o) {
   const later = o.more || (() => -99), G = window.moveGround({ map: o.map, tops: o.file || null, level: o.level, reach: o.reach, more: later, light: o.lite }); let ground = G;
   /* the ground is one object for everybody who keeps it; when the heights arrive it learns them */
-  const H = { floor: (x, z, y) => ground.floor(x, z, y), wall: (x, z, y) => ground.wall(x, z, y), kind: (x, z, y) => ground.kind(x, z, y), sea: (x, z) => ground.sea(x, z), out: (x, z) => ground.out(x, z), soft: (x, z, y) => ground.soft(x, z, y), base: (x, z, y) => ground.base(x, z, y), above: (x, z) => ground.above(x, z), get known() { return ground.known; } };
+  const H = { floor: (x, z, y) => ground.floor(x, z, y), wall: (x, z, y) => ground.wall(x, z, y), kind: (x, z, y) => ground.kind(x, z, y), sea: (x, z) => ground.sea(x, z), out: (x, z) => ground.out(x, z), back: (x, z) => ground.back(x, z), who: (x, z) => ground.who(x, z), soft: (x, z, y) => ground.soft(x, z, y), base: (x, z, y) => ground.base(x, z, y), above: (x, z) => ground.above(x, z), get known() { return ground.known; } };
   let s = null, btn = false, own = null, dest = null, line = null, sentAt = 0, apart = 0, lastMode = ''; const I = { x: 0, z: 0, run: false, down: false };
   const upon = p => H.base(p.x, p.z, p.y);
   /* what the others know of me: worked out here as they do it, from my own last line. Only when that strays from where I am do they hear again */
@@ -70,7 +70,7 @@ export function moves(o) {
     step(p, dt, t, stick, yaw, me) {
       if (p !== me) return other(p, t, dt); if (p.riding) { if (s) M.drop(); p.mv = null; M.pressed = false; return null; }
       let l = stick ? Math.hypot(stick.a, stick.b) : 0; const go = btn || M.pressed;
-      if (!s) { if (p.act && p.act.still && !l) { M.pressed = false; return null; } if (!l && !go) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
+      if (!s) { if (p.act && p.act.still && !l && (!go || p.act.rod)) /* a dance, a wave, a hand held up: the button ends it with a jump, only the rod is kept */ { M.pressed = false; return null; } if (!l && !go) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
       else if (Math.hypot(p.x - s.x, p.z - s.z) > .02) { s.x = p.x; s.z = p.z; if (s.on) s.y = H.floor(s.x, s.z, p.y + .3); }      // somebody set me down elsewhere
       if (p.way !== own) { if (p.way.k === 'p') dest = p.way; own = p.way; line = null; } if (l) dest = null;
       if (dest && s.on && upon(s) && s.mode === 'ground' && !go) { const e = dest.pts[dest.pts.length - 1], q = dest.q; M.drop(); p.mv = null; if (o.to) o.to(e[0], e[1], q); return null; }
@@ -82,7 +82,7 @@ export function moves(o) {
       if (T.still(s, I) && !btn && upon(s) && !dest) { stands(p, t); M.drop(); p.mv = null; a.rest = true; } return a;
     },
     /* somebody's line, read (T.read): shown from its own moment on, until then the one before goes on */
-    told(p, m) { p.next = { m, sim: T.seen(m, H) }; if (p.act && p.act.still && Math.hypot(m.ix, m.iz) > .05) p.stop(); },
+    told(p, m) { p.next = { m, sim: T.seen(m, H) }; if (p.act && p.act.still && (Math.hypot(m.ix, m.iz) > .05 || !p.act.rod && m.mode !== 'ground')) p.stop(); },
     /* they are told otherwise again: standing, a tapped way, a ride */
     quit(p) { p.sim = p.next = p.mv = null; },
     floor: p => p.mv && p.mv.s ? (x, z) => H.floor(x, z, p.mv.s.y + .1) : null,

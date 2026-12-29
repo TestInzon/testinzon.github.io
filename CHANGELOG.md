@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.824.0] — 2026-12-29 AEDT — What you can see, you can get to
+
+- **The owner's words:** "Navigation must feel as freeing and even less restrictive than super mario 64 and sky". Every limit on foot was looked at once, and those without a good reason are gone
+- **Climbing by just pushing on:** against a wall, a trunk, a cliff, no button needed. No slope is too steep any more
+- **No wall in the sea:** far out a current brings everybody back
+- **At once:** the Jump button ends a dance, a wave or a seat with a jump
+- **Mended:** nobody gets into a hollow house over a window sill any more, or stands still in a tight corner
+- **Check:** tests/reach.mjs tries a thousand roofs and treetops, 700 straight lines across the world and every bank before each release
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 💬 [2.823.0] — 2026-12-29 AEDT — Hints come one at a time and leave the ride to you
 
 - **One hint, a few seconds:** in the village a hint stands for three to five seconds, and the next one waits at least nine
