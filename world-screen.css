@@ -83,3 +83,8 @@ html:has(body.sq-page){ scrollbar-gutter:auto; }
 .sq .vl-card .sq-more{ right:56px; } .sq .vl-card:has(.sq-more) .vl-head{ padding-right:88px; }
 /* a phone on its side: everything in the bag fits at once */
 @media (max-height:480px){ .sq .fl .ws-bag .ws-in{ display:block; } .sq .fl .ws-tiles{ gap:6px; } .sq .fl .ws-tiles button{ min-height:62px; gap:3px; padding:5px 4px; } .sq .fl .ws-tiles button > :is(svg, .tp-ic){ width:24px; height:24px; } .sq .fl .ws-bag .ws-list{ gap:6px; margin-top:6px; } .sq .fl .ws-bag .ws-list button{ min-height:44px; } .sq .fl .ws-bag .ws-list .hp-row{ min-height:46px; padding:0 4px; } }
+/* Graphics: the choice from Settings, small, with the village in view behind it */
+.sq .ws-gfx{ --seg-h:46px; --seg-top:0px; --seg-pad:5px; } .ws-gfx + .ws-note{ min-height:2.8em; margin-bottom:0; }
+@container (max-width:360px){ .sq .ws-gfx{ --seg-size:.84rem; --seg-pad:2px; } }
+/* on its side the five tiles and the last three lines stand beside each other, so that the bag fits at once; what is on now is told inside */
+@media (max-height:480px){ .sq .fl .ws-bag .ws-tiles.n5{ grid-template-columns:repeat(5, minmax(0, 1fr)); } .sq .fl .ws-bag .ws-tiles.n5 button{ min-height:72px; padding:5px 2px; font-size:.78rem; line-height:1.2; } .sq .fl .ws-bag .ws-list{ grid-template-columns:repeat(6, minmax(0, 1fr)); } .sq .fl .ws-bag .ws-list button:is(.half, [data-id="graphics"]){ grid-column:span 2; padding:0 8px; gap:6px; font-size:.9rem; } .sq .fl .ws-bag .ws-list [data-id="graphics"] > :is(b, svg:last-child, .tp-ic:last-child){ display:none; } }

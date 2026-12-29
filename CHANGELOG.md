@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎚️ [2.777.0] — 2026-12-29 AEDT — Graphics in the village's bag
+
+- **The owner's words:** "in the bag allow to change graphics settings"
+- **A line in the bag, "Graphics" 그래픽,** above Sound. It says what is on now, with Auto also what it has chosen ("Auto: Medium"). Inside it Auto, High, Medium, Low and Ultra low, the same five and the same setting as in Settings, kept on this device
+- **It opens small,** so the village stays in view and one sees what changes. It changes at once: no loading, the same place, and everybody who was there stays
+- **A level now looks the same however one came to it.** Before, whoever came in on Medium or lower could never get shadows, clear water and the finer fur of their own character, and whoever came in on High kept part of them on Medium. Also when Auto changes by itself
+- On a phone held on its side the whole bag is seen at once again
+- The still shadows of trees and houses are worked out in small pieces, where that was a stop of up to a third of a second on a slow phone
+- **For the code:** enrich() and waters() in square3d.js, grade() in square-walk.js, soon() in world-shadow.js; tests/bag-graphics.mjs
+- **Status:** On Test, not on Live. No change in Firebase. The finest shapes of trees and houses still come only with the next visit. Real phones not tried yet
+
 ## 🧭 [2.776.0] — 2026-12-29 AEDT — Nobody gets stuck in the village any more, however they move
 
 - **Asked by:** the owner, 28 Dec 2026: "audit places we can get stuck", "best to not limit where we can go as much possible to not ruin immersion"

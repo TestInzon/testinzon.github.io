@@ -25,9 +25,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.776.0';
-import './house-show3d.js?v=2.776.0';
-import { MOVES, span } from './together-moves.js?v=2.776.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.777.0';
+import './house-show3d.js?v=2.777.0';
+import { MOVES, span } from './together-moves.js?v=2.777.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -118,7 +118,7 @@ export function company(o) {
     async add(id, i) { if (P.has(id)) return P.get(id); P.set(id, null); const many = P.size > 3, turn = i.me || !o.gl ? null : queue, light = (i.detail || (o.lite || many ? 'light' : 'full')) === 'light'; let w, done; if (turn) { queue = new Promise(r => { done = r; }); prefetch(i.avatarId, light); await turn; if (dead || !P.has(id)) { done(); return null; } } try { w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite || many ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (window.TPGL && TPGL.ready && (o.R || o.gl)) await TPGL.ready(o.R || o.gl, w.root, C, S, 2500, () => dead); } catch (e) { P.delete(id); throw e; } finally { if (done) done(); }
       if (dead || !P.has(id)) { w.dispose(); return null; } if (w.coat && o.gl && !i.me) w.coat.easy = true; const p = new One(id, w, i); P.set(id, p); if (i.me) me = p; if (i.way) p.way = i.way; if (i.way && !i.me) { const a = W.at(i.way, now()); p.x = a.x; p.z = a.z; if (a.q != null) p.q = a.q; } return p; },
     leave(id) { const p = P.get(id); P.delete(id); if (p) { p.out(); if (p === me) me = null; } },
-    async dress(id, i) { const p = P.get(id); if (!p) return; const n = JSON.stringify([i.avatarId, i.look || 0, i.detail || '']); if (n === p.worn) return; p.worn = n; const w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (dead || P.get(id) !== p) { w.dispose(); return; } const q = new One(id, w, { ...p.info, ...i, at: [p.x, p.z, p.q] }); q.way = p.way; q.in = 1; q.worn = n; P.set(id, q); if (me === p) me = q; p.out(); },
+    async dress(id, i) { const p = P.get(id); if (!p) return; const n = JSON.stringify([i.avatarId, i.look || 0, i.detail || '']); if (n === p.worn) return; p.worn = n; const w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (o.gl) { if (w.coat && p !== me) w.coat.easy = true; await TPGL.ready(o.gl, w.root, C, S, 2500, () => dead || P.get(id) !== p); } if (dead || P.get(id) !== p) { w.dispose(); return; } const q = new One(id, w, { ...p.info, ...i, at: [p.x, p.z, p.q] }); q.way = p.way; q.in = 1; q.worn = n; P.set(id, q); if (me === p) me = q; p.out(); },
     told(id, m) { const p = P.get(id); if (p && p !== me && m) { if (p.act && p.act.still && m.k !== 'h') p.stop(); p.way = m; } },
     place(id) { const p = P.get(id); return p ? { x: p.x, z: p.z, q: p.q, going: p.going } : null; },
     to, near(id, d = 1.62) { const p = P.get(id); if (!p || !me) return false; const e = p.way.k === 'p' ? p.way.pts[p.way.pts.length - 1] : [p.x, p.z], a = Math.atan2(me.x - e[0], me.z - e[1]); for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) { const x = e[0] + Math.sin(a + k) * d, z = e[1] + Math.cos(a + k) * d; if (M.clear(x, z)) return to(x, z, Math.atan2(e[0] - x, e[1] - z)); } return false; },

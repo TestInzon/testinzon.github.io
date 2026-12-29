@@ -17,7 +17,7 @@ check("no account id reaches the page's people", !/uid/.test(net.slice(net.index
 for (const f of ["square3d.js", "square-walk.js", "planet3d.js", "planet-land.js", "ground-near.js", "water-sun.js"]) for (const [, i] of read(f).matchAll(/from '\.\/([^'?]+)/g)) check(f + " finds " + i, fs.existsSync(path.join(root, i)));
 for (const f of ["square", "square-park", "square-far"]) for (const e of [".w3d", ".w3d.gz"]) check("places3d/" + f + e, fs.existsSync(path.join(root, "places3d", f + e)));
 const map = JSON.parse(/<script type="importmap">(.*?)<\/script>/s.exec(page)[1]).imports; for (const f of ["square3d.js", "square-walk.js", "planet3d.js", "planet-land.js", "ground-near.js", "water-sun.js"]) for (const [, i, q] of read(f).matchAll(/from '(\.\/[^'?]+)(\?v=[^']+)?'/g)) check(f + ": " + i + " has its version, in the import or on the page", !!q || !!map[i], i);
-check("Low and Ultra low get no blades and no glare", /eased\(\) < 4/.test(read("square-walk.js")));
+check("Medium and below get no blades and no glare, whatever one came in with", /const rich = !low && /.test(read("square-walk.js")));
 /* The owner, Dec 28: "optimisation so that slow devices don't miss out on the experience". A weak device has files of its own, and every part has plainer versions for the distance (tools/lighten.mjs, the last step after Blender) */
 { const head = f => { const b = fs.readFileSync(path.join(root, "places3d", f + ".w3d")); return JSON.parse(b.slice(8, 8 + b.readUInt32LE(4))); }, kb = f => fs.statSync(path.join(root, "places3d", f + ".w3d.gz")).size / 1024, sum = { first: 0, far: 0 };
   for (const f of ["square", "square-park", "square-far"]) { const H = head(f), L = head(f + "-light"), on = h => h.parts.filter(p => !/^(water|hills)/.test(p[0]));
