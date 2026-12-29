@@ -614,6 +614,12 @@ G.stk = function(){ // Every good gift!: a present stands open, and friends' sti
     '<path data-under="1" d="M31 68 L97 68 L93 104 H35 Z" fill="#7A4BD6"/><path d="M57.5 69 H70.5 L70 103 H58 Z" fill="#FFD23F" stroke-width="2.2"/><rect data-k="1" x="26" y="58" width="76" height="14" rx="4" fill="#9A6BF0"/><path d="M57 58.8 H71 V71.2 H57 Z" fill="#FFE07A" stroke-width="2.2"/>' +
     sparkle(103, 24, 5.4) + sparkle(25, 23, 4.6);
 };
+G.net = function(){ // The net held!: a great fish leaps, and the count of that morning, 153 (John 21:11)
+  const n = 'M43.500 84.500 L49 80.500 V99 M73 80.500 H62.500 L61.500 88.500 C66 86.500 73.500 87.500 73.500 93 C73.500 99.500 64 100.500 60.500 96.500 M80 82.500 C83.500 79 91.500 80 91.500 85 C91.500 88.500 88 89.500 85 89.500 C88.500 89.500 92.500 90.500 92.500 94.500 C92.500 100 83 100.500 79.500 96.500';
+  return '<g transform="rotate(-24 62 46)"><path data-k="1" d="M86 46 L108 29 C104 40 104 52 108 63 Z" fill="#FF7A2B"/><path data-k="1" d="M54 24 C62 14 74 15 80 21 L74 32 Z" fill="#FF7A2B"/><path data-k="1" d="M24 47 C33 22 72 20 92 46 C72 71 34 71 24 47 Z" fill="#FFA63C"/><path d="M29 51 C39 66 68 66 84 50 C68 56 44 58 29 51 Z" fill="#FFE8B8" stroke="none"/>' +
+    '<path d="M50 30 C56 38 56 54 50 62" fill="none" stroke-width="2.800"/><path data-k="1" d="M60 48 C68 46 73 50 74 56 C67 58 61 55 60 48 Z" fill="#FF7A2B" stroke-width="2.600"/><circle cx="39" cy="42" r="5.200" fill="#fff" stroke-width="2.400"/><circle cx="38" cy="42.500" r="2" fill="' + INK + '" stroke="none"/><path d="M27 51 C31 54 35 54 38 52" fill="none" stroke-width="2.400"/></g>' +
+    '<g transform="translate(-4 1)"><rect data-k="1" x="31" y="73" width="74" height="33" rx="8" fill="#FFF6E0"/><path d="' + n + '" fill="none" stroke="#C4501B" stroke-width="5.200"/></g>' + sparkle(106, 60, 5.4) + sparkle(27, 23, 5.4);
+};
 // ---------- "What's that verse again?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
@@ -756,6 +762,7 @@ const SET = [
   { key: "best_self", name: "Put on the new self!", glyph: G.bestSelf, disc: "#3FAE5A", rim: "together", fit: { s: 0.86, dx: -1, dy: 3 }, used: "best_self" },
   { key: "vl_met", name: "Two or three gathered!", glyph: G.met, disc: "#5CC4F5", rim: "together", fit: { s: 0.8, dy: 2 }, used: "vl_met" },
   { key: "stk_all", name: "Every good gift!", glyph: G.stk, disc: "#F58FB0", rim: "together", fit: { s: 0.82, dy: 1 }, used: "stk_all" },
+  { key: "fi_net", name: "The net held!", glyph: G.net, disc: "#1F7FC9", rim: "together", fit: { s: 0.84, dy: 1 }, used: "fi_net" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },

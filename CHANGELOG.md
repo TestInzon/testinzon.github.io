@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.782.0] — 2026-12-29 AEDT — "The net held!", a badge for 153 fish
+
+- **"The net held!" 그물이 찢어지지 않았다!** for 153 fish whose verse was right, over as many days as one likes (John 21:11: 153 large fish, "but even with so many the net was not torn"). At ten a day it takes sixteen days. It comes right after the fish is kept, and it is the first badge of a new group on My profile, "The village" 마을.
+- It is judged in fishing.js (netted) from what the account has always counted (house/fish/n), so fish caught before today count too.
+- **From the hoverboard** the first cast now takes the riding hint off the picture, and in low, narrow windows the third button no longer runs off the edge.
+- New picture badges/fi_net.svg from tools/build-badges.js. No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v21180.js (the 153rd fish gives it, the 152nd doesn't, and only once). Fishing from a hoverboard out on the water tried with six of the ten, from the first cast to the verse.
+- **Status:** On Test. Nobody has caught 153 yet; real phones still to come.
 ## ✨ [2.781.0] — 2026-12-29 AEDT — The first merchant stands in the village: buy, and sell
 
 - **The owner:** "You go up to the merchant … within the UI, you can either buy or sell"; "sell existing accessories for half the price you bought them for"; "nothing that can't be reversible through getting more fish".

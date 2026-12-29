@@ -57,9 +57,11 @@ root.TPFishing = function(o){
     var w = world(), mine = m, cm = T.cm(m.f, m.s), key = Math.round(m.t).toString(36) + "|" + (m.s >>> 0).toString(36); to("ask"); name.classList.remove("on"); var g = ++vq, by = !!(o.rider && o.rider());
     root.TPQuest.ask({ f: o.talk ? o.talk() : null, kind: "fish", tries: false, title: l2(W.title, { f: 0 }, mine.f), missed: W.missed, after: W.after, go: W.again, fish: { key: key, f: mine.f, cm: cm, boat: by }, more: function(){ var n = world(); return l(by ? W.shared : W.more, { n: n.fish, m: n.most }); } }).then(function(r){
       if (dead || g !== vq || S !== "ask") return;
-      if (r.ok){ r.key = key; r.boat = by; line({ k: "y", t: o.clock(), x: mine.x, z: mine.z, s: mine.s, f: mine.f }); kept = r; to("kept"); snd("kept"); if (o.kept) o.kept(mine, r); } else back(r.ok === false ? W.sMiss : W.sMiss);
+      if (r.ok){ r.key = key; r.boat = by; line({ k: "y", t: o.clock(), x: mine.x, z: mine.z, s: mine.s, f: mine.f }); kept = r; to("kept"); snd("kept"); if (o.kept) o.kept(mine, r); netted(); } else back(r.ok === false ? W.sMiss : W.sMiss);
     });
   }
+  /* The badge "The net held!" (fi_net, John 21:11): 153 fish whose verse was right, over all days, as the account has counted them */
+  function netted(){ if (typeof RRG === "undefined" || !RRG.user || (RRG.achievements || {}).fi_net) return; if (world().all >= 153) RRG.unlockAchievement("fi_net"); }
   function l2(p, x, f){ var F = T.FISH[f]; return [p[0].replace("{f}", (F.named ? "" : "the ") + F.en), p[1].replace("{f}", F.ko + ((F.ko.charCodeAt(F.ko.length - 1) - 44032) % 28 ? "을" : "를"))]; }
   function back(why){ line({ k: "n", t: o.clock(), x: m.x, z: m.z, s: m.s, f: m.f }); to("miss"); name.classList.remove("on"); tell(l(why), 5200); snd("back"); }
   function start(){ if (S !== "off" || dead) return false; return cast(); }
