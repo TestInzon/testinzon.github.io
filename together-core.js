@@ -17,7 +17,7 @@
    No page, no Firebase, no 3D in here: tests/check-v2-together.js runs it as it is. */
 (function(root){
   "use strict";
-  var RAMP = .3, COAST = 1400, FAR = 120, MOST = 24;
+  var RAMP = .3, COAST = 1400, FAR = 900 /* metres from the middle: the world goes on behind the village */, MOST = 24;
   function n(x){ return Math.round(x * 100); }
   function num(s){ return /^-?\d{1,5}$/.test(s) ? +s / 100 : NaN; }
   function pair(s){ var p = String(s).split(","), a = num(p[0]), b = num(p[1]); return p.length === 2 && Math.abs(a) <= FAR && Math.abs(b) <= FAR ? [a, b] : null; }

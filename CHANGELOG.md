@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.809.0] — 2026-12-29 AEDT — One world: out of the village on foot, to the lake and up the Mountain
+
+The owner: "I thought this was meant to be 1 map"; "Mountain first"; "Navigation must feel as freeing and even less restrictive than super mario 64 and sky".
+
+- **No border any more.** The village's west gate stands open: the road runs on through meadow and wood to the lake and up the Mountain, with no loading, no question and no cut. One can leave the village anywhere, not only by the road.
+- **The Mountain is real ground:** a road of about 500 m in long bends, two bridges, a river that falls down in pools, lamps, fifteen benches one can sit on, and Stamp's hall, the spring and the tree with twelve fruits on the flat top. The road is one way up; straight up over the ledges works from every side, also by vehicle.
+- **From the top one glides** all the way down, onto the meadow, the lake's shore or the village. Nobody glides up. Whoever flies too far out over the sea is turned back gently.
+- **One lands on anything out there too:** crowns, boulders and the hall's roofs, and in the lake one swims (v2.802.0's landing).
+- **Only what one sees stops one:** trunks, boulders, walls, deep water. Walking into a trunk one slides round it.
+- **Everybody is there together:** others see one walk, ride and glide out there as in the village. By night the top is lit and shows the way.
+- **Light on slow phones:** fetched after the village stands (150 to 200 KB, smaller pictures at Low); the lake and the Mountain ask less of a phone than the square does. The view from the square costs a few calls more than before, the new budgets are in tests/light.json.
+- **Switch:** `S.BEYOND = false` in square.js brings the old closed village back in one step.
+- **Still to come:** fishing in the lake and walking into it from the shore, a merchant there, going into the hall, the road to Harvest and the other places.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/village-light.mjs now also stands at the lake, on the slope and on the top; on our own copy: the road walked from its foot to the hall, four straight climbs, the glide down, the benches, landing on trees, day and night, four Graphics levels.
+- **Status:** On Test. Real phones still to come.
+
 ## 🐛 [2.808.0] — 2026-12-29 AEDT — The folded glider sits close on every back
 
 - **The owner's pictures:** Paddy at night, the glider standing a hand's breadth off the back, dark strips hanging at the side and joined to nothing

@@ -20,8 +20,8 @@
   "3D: the podium in the library, ten players": {"parts": 47, "triangles": 180165, "shaders": 17, "chip": 14},
   "photos": {"asked": 21, "blur": 5, "area": 16, "things": 333, "code": 1519},
   "square": {"asked": 6, "blur": 5, "area": 16, "things": 450, "code": 1717},
-  "village: medium": {"reef draws": 60, "reef triangles": 228000, "draws": 109, "triangles": 212600, "river draws": 88, "river triangles": 140606, "shaders": 59, "chip": 25, "kb": 3270},
-  "village: low": {"reef draws": 60, "reef triangles": 228000, "draws": 109, "triangles": 212600, "river draws": 88, "river triangles": 140606, "shaders": 59, "chip": 24, "kb": 3270},
-  "village: ultra": {"reef draws": 60, "reef triangles": 228000, "draws": 108, "triangles": 198365, "river draws": 87, "river triangles": 140606, "shaders": 59, "chip": 25, "kb": 3270},
-  "village: high": {"reef draws": 98, "reef triangles": 775000, "draws": 191, "triangles": 685449, "river draws": 147, "river triangles": 421865, "shaders": 69, "chip": 101, "kb": 3953}
+  "village: medium": {"reef draws": 60, "reef triangles": 228000, "draws": 119, "triangles": 212600, "river draws": 98, "river triangles": 147207, "shaders": 70, "chip": 36, "kb": 3270, "lake draws": 73, "lake triangles": 92158, "climb draws": 121, "climb triangles": 196747, "top draws": 95, "top triangles": 211622},
+  "village: low": {"reef draws": 60, "reef triangles": 228000, "draws": 119, "triangles": 212600, "river draws": 99, "river triangles": 148258, "shaders": 70, "chip": 36, "kb": 3270, "lake draws": 73, "lake triangles": 92158, "climb draws": 121, "climb triangles": 196747, "top draws": 95, "top triangles": 211622},
+  "village: ultra": {"reef draws": 60, "reef triangles": 228000, "draws": 118, "triangles": 198365, "river draws": 97, "river triangles": 147022, "shaders": 70, "chip": 36, "kb": 3270, "lake draws": 72, "lake triangles": 92158, "climb draws": 120, "climb triangles": 196747, "top draws": 93, "top triangles": 211296},
+  "village: high": {"reef draws": 98, "reef triangles": 775000, "draws": 203, "triangles": 723631, "river draws": 166, "river triangles": 451897, "shaders": 80, "chip": 121, "kb": 3953, "lake draws": 150, "lake triangles": 360494, "climb draws": 181, "climb triangles": 411795, "top draws": 149, "top triangles": 404164}
 }

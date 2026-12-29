@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.808.0';
-import { tops } from './tops.js?v=2.808.0';
-import { riding, rideFloor } from './ride.js?v=2.808.0';
+import { THREE } from './square3d.js?v=2.809.0';
+import { tops } from './tops.js?v=2.809.0';
+import { riding, rideFloor } from './ride.js?v=2.809.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -26,22 +26,24 @@ export function overBrook(line, free, height) {
     const t = Math.min(1, Math.max(0, .5 - off / 2 / (half + r))), bank = on(0) + (on(1) - on(0)) * t, k_ = Math.min(1, Math.max(0, e / Math.max(.1, r))), y = Math.max(line[k][2], bank - .3); return y + (bank - y) * k_; };
 }
 export async function rides(V, o) {
-  const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0;
+  const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0, tip = 0;
   /* the ground as riding asks for it (13pages/friends-together/vehicles/RIDING.md). All of it in the place's own flat metres; only what is seen is laid onto the ball */
   let R = null; const M_ = V.sq && V.sq.parts ? tops(V.sq.parts, { box: [-112, -112, 112, 112], gone: () => dead }) : null, H_ = (x, z) => M_ ? M_.y(x, z) : -99, T = (x, z) => { const t = H_(x, z); return t > -90 && (!map.free(x, z) || t > map.height(x, z) + .6) ? t : -99; }, lay = async () => { if (!M_ || dead) return; await M_.all(/^(water|sea|hills)/); if (!dead) setTimeout(lay, 5000); }, sails = turning(() => V.mill || (V.sq && V.sq.file.mill ? { at: V.sq.file.mill, turn: V.sq.file.mill[3], reach: 4.6 * V.sq.file.mill[4] } : null));
   /* how high the small river stands there, where somebody may come down in it: knee deep, they wade out again */
   const LINE = V.water && V.water.stream ? V.water.stream.line : [], NEAR = new Map(); LINE.forEach((p, i) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const k = Math.floor(p[0] / 3) + a + ',' + (Math.floor(p[1] / 3) + b); (NEAR.get(k) || NEAR.set(k, []).get(k)).push(i); } });
   const pool = (x, z) => { const L = NEAR.get(Math.floor(x / 3) + ',' + Math.floor(z / 3)); if (!L || map.free(x, z)) return null; let d = 9, k = -1; for (const i of L) { const q = Math.hypot(LINE[i][0] - x, LINE[i][1] - z); if (q < d) { d = q; k = i; } } return k < 0 || d > LINE[k][3] + .25 ? null : LINE[k][2]; };
   const brook = V.water && V.water.stream ? overBrook(V.water.stream.line, map.free, map.height) : () => null, small = (x, z) => map.free(x, z) ? null : brook(x, z), kinds = o.kind || map.kind;
-  const wet = (x, z) => map.kind(x, z) === 'water' && !map.free(x, z), place = {
-    free: map.free, height: (x, z) => { if (wet(x, z)) return water; const b = small(x, z); return b == null ? map.height(x, z) : b; }, kind: (x, z) => small(x, z) != null ? 'water' : kinds(x, z), wide: EDGE + 6, spots: { shops: [...V.doors, ...V.shops].map(s => [s.id, s.front[0], s.front[1], s.q]) },
+  const away = (x, z) => !!map.land && !map.home(x, z), wet = (x, z) => map.kind(x, z) === 'water' && !map.free(x, z), place = {
+    free: map.free, height: (x, z) => { if (wet(x, z)) return away(x, z) ? map.level(x, z) : water; const b = small(x, z); return b == null ? map.height(x, z) : b; }, kind: (x, z) => small(x, z) != null ? 'water' : kinds(x, z), wide: EDGE + 6, /* out over the sea the wind turns whoever flies back (world-ground.js) */ get edge() { return map.edge; }, spots: { shops: [...V.doors, ...V.shops].map(s => [s.id, s.front[0], s.front[1], s.q]) },
     /* how high whatever stands there reaches, for whoever flies: houses, towers, trees and the mill's sails, which nobody flies through */
-    /* below this nobody asks how high anybody has walked up before: from every roof and out of every dive there is a way up again. The mountain is another place */
-    sky: 26, pool, leaf: (x, z) => !!M_ && M_.leaf(x, z), stop: (x, z, y) => { const t = sails(x, z); if (t < -90) return false; const m = V.mill || { at: V.sq.file.mill }; return y < t && y > 2 * m.at[1] - t; }, tops: M_,
-    top: (x, z) => { if (wet(x, z)) { const t = H_(x, z); return t > water + .3 ? t : water; } const f = map.free(x, z), h = place.height(x, z), t = H_(x, z); return t < -90 ? h : f && Math.abs(t - h) < .6 ? h : f ? Math.max(t, h) : t; },
+    /* below this nobody asks how high anybody has walked up before: from every roof and out of every dive there is a way up again. Up the Mountain one goes on foot (it is higher than this) */
+    sky: 26, pool, leaf: (x, z) => away(x, z) ? map.crown(x, z) > map.top(x, z) + .1 : !!M_ && M_.leaf(x, z), stop: (x, z, y) => { const t = sails(x, z); if (t < -90) return false; const m = V.mill || { at: V.sq.file.mill }; return y < t && y > 2 * m.at[1] - t; }, tops: M_,
+    top: (x, z) => { if (away(x, z)) return wet(x, z) ? map.level(x, z) : Math.max(map.top(x, z), map.crown(x, z)); /* out in the world: ground, boulders, the hall's roofs and every crown (world-ground.js) */ if (wet(x, z)) { const t = H_(x, z); return t > water + .3 ? t : water; } const f = map.free(x, z), h = place.height(x, z), t = H_(x, z); return t < -90 ? h : f && Math.abs(t - h) < .6 ? h : f ? Math.max(t, h) : t; },
     over: (x, z) => { const r = R && R.riding, t = Math.max(V.tall ? V.tall(x, z) : -99, sails(x, z), r && r.h > 1.5 ? T(x, z) : -99); return t > -90 ? t : place.height(x, z); },
     put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple; }, get water() { return V.water && V.water.height; },
-    look: (C, from, to) => { e.eye = from.toArray(); e.at = to.toArray(); } }, F = rideFloor(() => place);
+    look: (C, from, to) => { e.eye = from.toArray(); e.at = to.toArray();
+      /* the higher one flies, the farther the horizon sinks on this small world: the view tips after it, or one would look at nothing but sky */
+      const r = R && R.riding, k = map.land && r && !r.first ? P.dip(Math.max(0, to.y - 14)) * .60 : 0; tip += (k - tip) * .045; if (tip > .004) { const x = from.x - to.x, y = from.y - to.y, z = from.z - to.z, l = Math.hypot(x, z) || .01, a = Math.min(1.25, Math.atan2(y, l) + tip), d = Math.hypot(l, y); e.eye = [to.x + x / l * Math.cos(a) * d, to.y + Math.sin(a) * d, to.z + z / l * Math.cos(a) * d]; } } }, F = rideFloor(() => place);
   lay(); R = riding({ S, C: D, R: gl, company: G, floor: F, ways: V.ways, wet: o.wet, hulls: o.hulls, shadow: V.shadow, host: o.box, lang: o.lang, clock: o.clock, lite: o.light, calm: o.calm, typing: o.typing, near: o.near, big: o.big, jumps: o.jumps, runs: o.runs, fast: o.fast, own: false, foot: () => {}, say: o.say, warn: o.warn,
     friend: o.friend, name: o.name, away: o.away, seat: id => id === mine() ? seat : id, send: { ride: l => o.line(l), stands: l => o.stands(l), act: (w, id) => o.act(w, id) } });
   /* whoever walks goes round what stands there */

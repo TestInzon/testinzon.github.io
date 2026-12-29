@@ -25,9 +25,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.808.0';
-import './house-show3d.js?v=2.808.0';
-import { MOVES, span } from './together-moves.js?v=2.808.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.809.0';
+import './house-show3d.js?v=2.809.0';
+import { MOVES, span } from './together-moves.js?v=2.809.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -78,10 +78,12 @@ export function company(o) {
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); if (this.spot.userData.long) { this.spot.userData.long.removeFromParent(); this.spot.userData.long.material.dispose(); } this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */
-  const free = (x, z, y) => M.clear(x, z) && Math.abs(M.y(x, z) - y) <= .30, crowd = (x, z) => { if (o.soft) return false; for (const p of P.values()) if (p && p !== me && Math.hypot(p.x - x, p.z - z) < ROOMY * .8 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - me.x, p.z - me.z)) return true; return false; };
+  const free = (x, z, y) => M.clear(x, z) && Math.abs(M.y(x, z) - y) <= (M.open && M.open(x, z) ? .7 /* a mountain is there to be climbed */ : .30), crowd = (x, z) => { if (o.soft) return false; for (const p of P.values()) if (p && p !== me && Math.hypot(p.x - x, p.z - z) < ROOMY * .8 && Math.hypot(p.x - x, p.z - z) < Math.hypot(p.x - me.x, p.z - me.z)) return true; return false; };
   let mx = 0, mz = 0;
+  /* out in the open land a trunk or a boulder never stops anybody dead: one slips round it, on the side one began with */
+  let side = 1, glanced = null; const glance = (x, z, dx, dz, y) => { for (const a of [.4, .8, 1.2, 1.5, 1.75]) for (const k of [side, -side]) { const c = Math.cos(a * k), n = Math.sin(a * k), p = x + dx * c + dz * n, q = z - dx * n + dz * c; if (free(p, q, y) && !crowd(p, q)) { side = k; glanced = [p, q]; return true; } } return false; };
   const pushed = (dt, t) => { const s = stick, l = Math.hypot(s.a, s.b), v = l > 0 ? s.run && o.fast ? o.fast : (s.run === null ? pace(Math.min(1, l)) * (o.fast ? .66 : 1) : s.run ? 2.4 : 1.6) * (o.speed || 1) : 0, c = Math.cos(look.yaw), n = Math.sin(look.yaw), a = l ? s.a / l * v : 0, f = l ? s.b / l * v : 0, tx = c * a - n * f, tz = -n * a - c * f, k = 1 - Math.exp(-dt * (l ? 7 : 11)); mx += (tx - mx) * k; mz += (tz - mz) * k;
-    let x = me.x, z = me.z; const N = Math.max(1, Math.ceil(Math.hypot(mx, mz) * dt / .05)); for (let i = 0; i < N; i++) { const y = M.y(x, z), p = x + mx * dt / N, q = z + mz * dt / N; if (free(p, q, y) && !crowd(p, q)) { x = p; z = q; } else if (free(p, z, y) && !crowd(p, z)) { x = p; mz *= .6; } else if (free(x, q, y) && !crowd(x, q)) { z = q; mx *= .6; } else { mx = mz = 0; break; } }
+    let x = me.x, z = me.z; const N = Math.max(1, Math.ceil(Math.hypot(mx, mz) * dt / .05)); for (let i = 0; i < N; i++) { const y = M.y(x, z), p = x + mx * dt / N, q = z + mz * dt / N; if (free(p, q, y) && !crowd(p, q)) { x = p; z = q; } else if (M.open && M.open(x, z) && glance(x, z, p - x, q - z, y)) { x = glanced[0]; z = glanced[1]; } else if (free(p, z, y) && !crowd(p, z)) { x = p; mz *= .6; } else if (free(x, q, y) && !crowd(x, q)) { z = q; mx *= .6; } else { mx = mz = 0; break; } }
     const rx = (x - me.x) / Math.max(dt, .004), rz = (z - me.z) / Math.max(dt, .004), rest = !l && Math.hypot(mx, mz) < .06, was = me.way;
     if (rest) { stick = null; mx = mz = 0; tell(W.stands(x, z, me.q, t)); }
     else if (t - sentAt > 240 && (was.k !== 's' || W.off(was, t, x, z) > .16 || Math.hypot(was.vx - rx, was.vz - rz) > .5 && t - sentAt > 420 || t - was.t > W.COAST - 300)) tell(W.pushed(x, z, rx, rz, t));

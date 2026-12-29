@@ -86,7 +86,7 @@ function shape(o, x, z, q){ var S = (o.with || o.two ? TWO : SIZE)[o.kind] || { 
 var TRIKE = {}; for (var j1 in KINDS.motorbike) TRIKE[j1] = KINDS.motorbike[j1]; TRIKE.round = 3.4; TRIKE.grip = 7.4; TRIKE.quick = 6; TRIKE.brake = 8;
 function how(s){ return s.with && s.kind === "motorbike" ? TRIKE : KINDS[s.kind]; }
 var FLIES = { glider: AIR, wings: WING }, LETTER = { car: "c", motorbike: "m", hoverboard: "h", skateboard: "s", glider: "g", wings: "w", feet: "f" }, NAME = {}; for (var k in LETTER) NAME[LETTER[k]] = k;
-var H = 1 / 120, G9 = 9.8, TAU = Math.PI * 2, FAR = 130;
+var H = 1 / 120, G9 = 9.8, TAU = Math.PI * 2, FAR = 900 /* metres from the middle of the village: the whole world */;
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
 function turnTo(a, b){ var d = b - a; return d - Math.round(d / TAU) * TAU; }
 function on(G, x, z){ return GROUND[G.kind ? G.kind(x, z) : "road"] || GROUND.grass; }
@@ -321,7 +321,7 @@ function read(line){
   if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), w2 = /^(r[a-z])\.([A-Za-z0-9_-]{1,32})$/.exec(p[0]); if (w2){ p[0] = w2[1]; w2 = w2[2]; } var kind = p[0].length === 2 && p[0][0] === "r" ? NAME[p[0][1]] : null, t = /^[0-9a-z]{6,9}$/.test(p[1] || "") ? parseInt(p[1], 36) : NaN; if (!kind || !isFinite(t) || (p.length !== 4 && p.length !== 6 && p.length !== 7)) return null;
   var a = p[2].split(","), x = num(a[0]), z = num(a[1]), q = num(p[3]), v = 0, u = 0, w = 0, h = null, to = null, V = KINDS[kind]; if (a.length !== 2 || !(Math.abs(x) <= FAR) || !(Math.abs(z) <= FAR) || !(Math.abs(q) <= 6.4)) return null;
   if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = p.length === 7 ? 17 : V.most + .1; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
-  if (p.length === 7){ var c = p[6].split(","); h = num(c[0], 10); to = num(c[1], 10); if (!FLIES_[kind] || c.length !== 2 || !(h >= -60 && h <= 200) || !(to >= -60 && to <= 200)) return null; }
+  if (p.length === 7){ var c = p[6].split(","); h = num(c[0], 10); to = num(c[1], 10); if (!FLIES_[kind] || c.length !== 2 || !(h >= -60 && h <= 400) || !(to >= -60 && to <= 400)) return null; }
   return { k: "r", kind: kind, with: w2 || null, t: t, x: x, z: z, q: q, v: v, u: u, w: w, h: h, to: to };
 }
 /* whoever rides along: one line when they get on, one when they'd like to get off, nothing in between; where they are the driver's line says */
