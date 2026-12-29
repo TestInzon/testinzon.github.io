@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.852.0] — 2026-12-29 AEDT — The check for costumes in leaps and somersaults is green again
+
+- **tests/clip-allow.js:** sixteen touches under the cloth, each looked at from two sides, with how deep and why; nothing shows through
+- **Status:** Only the checks changed. No Firebase change
+
 ## 🌏 [2.851.0] — 2026-12-29 AEDT — Every way in Harvest leads on to a beach
 
 - 🏖️ In the place that opens next, three paths stopped in the grass. Two run down to the sand now, and the third ends where the road to the race day circuit will start

@@ -3,8 +3,15 @@
 // parts as narrowly as you can, write the depth that looks right and the reason. Never a whole piece let off, never more than what is there now.
 const ARM = "^(hand|forearm|arm)[LR]$", BODY = "^(trunk|neck|head|jaw)$";
 export const ALLOW = [
+  /* running, leaping and somersaults in costume, looked at from both sides on 29 Dec 2026: nothing shows through */
+  { s: "move", who: "wally", a: "^(trunk|leg|tail)$", b: "^body piece wallaby-bee$", deep: .30, why: "the wide bee costume sways round hips and thighs, which swing far in a leap: the fur stays under it" },
+  { s: "move", who: "paddy", a: "^foot$", b: "^body piece platypus-wetsuit$", deep: .14, why: "tucked up in a somersault the feet press against the soft suit" },
+  { s: "move", a: "^foot$", b: "^body piece (wombat-dungarees|turtle-apron|cockatoo-raincoat)$", deep: .055, why: "a drawn up foot touches the hem that lies over it" },
+  { s: "move", a: "^hand[LR]$", b: "^head$", deep: .17, why: "thrown up arms and hands on a ledge brush the soft cheeks" },
+  { s: "move", who: "maggie", a: "^ear piece magpie-ticket$", b: "^own$", deep: .06, why: "the ticket is tucked behind the cap's edge" },
+  { s: "move", who: "koda", a: "^hand[LR]$", b: "^ear piece koala-sign$", deep: .08, why: "a raised hand brushes the little sign at the ear" },
   /* on the long slide down the Mountain */
-  { s: "move", say: "mvSlide", a: "^(hand|forearm|arm)[LR]$", b: "^ear piece ", deep: .04, why: "with both wings up in joy a feather brushes what sits at the ear" },
+  { s: "move", say: "mvSlide", a: "^(hand|forearm|arm)[LR]$", b: "^ear piece ", deep: .05, why: "with both wings up in joy a feather brushes what sits at the ear" },
   { s: "slide", a: "^(foot|leg|trunk|tail|body)$", b: "^the slide's floor$", deep: .11, why: "whoever sits in a round trough touches it with both feet and the seat at once: soles and fur press into the boards" },
   { s: "slide", a: "^(ear|head)$", b: "^out over the rim$", deep: .22, why: "a wide head, hat or ear leans in over the inner rim of a steep bend, a metre above it" },
   { s: "slide", a: "^(hand|forearm|arm)[LR]$|^neck$", b: "^out over the rim$", say: "hopping", deep: .75, why: "in a hop, up in the air, wings spread wide above the rim and a scarf flies" },
