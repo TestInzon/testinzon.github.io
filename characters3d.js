@@ -355,6 +355,19 @@ const dirTo = (from, to, out) => out.setFromUnitVectors(from, va.copy(to).normal
 
 const SHRUG = .06;   // how far a shoulder comes forward to a bar
 const GIVE = 1.16;   // how much longer an arm may get to reach what it holds: a sixth, no more
+/* pyjamas, dungarees and a wetsuit keep their legs and sleeves under a glider's flying jacket; what lies inside the jacket (from its hem up) isn't drawn,
+   or a collar comes through it in patches. The same cloth on somebody who walks beside it stays whole: the points are shared, only the list of faces is another */
+const tucked = new WeakMap();
+function tuck(m, hem) {
+  if (!m.isSkinnedMesh) return; const full = m.userData.whole || (m.userData.whole = m.geometry); if (!hem) { m.geometry = full; return; }
+  let g = tucked.get(full);
+  if (!g) { const P = full.attributes.position, I = full.attributes.skinIndex, W = full.attributes.skinWeight, F = full.index, on = (n, i) => { let k = 0; for (let q = 0; q < 4; q++) if (n[I.getComponent(i, q)]) k += W.getComponent(i, q); return k; }, B = m.skeleton.bones.map(b => b.name), arm = B.map(n => /^(forearm|hand)/.test(n)), keep = [], out = []; let sleeves = false; for (let i = 0; i < P.count && !sleeves; i++) sleeves = on(arm, i) > .2;
+    const N = B.map(n => (sleeves ? /^(root|hips|chest|neck|head)$/ : /^(root|hips|chest|neck|head|arm)/).test(n));
+    for (let i = 0; i < P.count; i++) keep.push(on(N, i) < .5 || P.getY(i) * 2.2 < hem + .05);
+    for (let i = 0; i < F.count; i += 3) { const a = F.getX(i), b = F.getX(i + 1), c = F.getX(i + 2); if (keep[a] || keep[b] || keep[c]) out.push(a, b, c); }
+    g = new THREE.BufferGeometry(); for (const k in full.attributes) g.setAttribute(k, full.attributes[k]); g.setIndex(out); g.boundingSphere = full.boundingSphere; tucked.set(full, g); }
+  m.geometry = g;
+}
 class Character {
   constructor(entry, m, o) {
     this.entry = entry; this.info = m.info; this.id = m.info.id; this.name = m.info.name; this.height = m.info.height; this.seed = o.seed ?? this.id;
@@ -506,7 +519,7 @@ class Character {
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
-    if (this.acc.some(q => q.userData.under)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; for (const q of this.acc) if (q.userData.under && !q.userData.legs) q.visible = !on; if (this.coat) this.coat.stale = true; } }      // under a flying jacket
+    if (this.acc.some(q => q.userData.under)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; const hem = on ? (this.straps.find(m => m.userData.hem) || { userData: {} }).userData.hem : 0; for (const q of this.acc) if (q.userData.under) { if (q.userData.legs) q.traverse(m => tuck(m, hem)); else q.visible = !on; } if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * (this.id === 'wally' ? .35 : .5) + (this.id === 'wally' ? Math.min(0, s === 'L' ? b.legL : b.legR) * .7 : 0); } // long feet stay level when he goes down in the knees, and when a leg goes back

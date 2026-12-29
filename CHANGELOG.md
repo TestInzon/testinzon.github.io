@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.848.0] — 2026-12-29 AEDT — Collars stay inside the flying jacket
+
+- **On the glider** the collar of Koda's pyjamas and of Wommy's dungarees came through the flying jacket in patches. What lies inside the jacket is no longer drawn; legs and sleeves stay as they were. The same for Paddy's wetsuit, in the village and in the race.
+- **All of the shop's clothes** were measured once more on all ten, in the race and on every vehicle, and in the new running, jumping and climbing poses.
+- Checks: tests/clip-ride.mjs looks for a collar drawn inside the jacket; tests/check-v22250.js knows the newest wardrobe file again (it failed since v2.841.0).
 ## 🐛 [2.847.0] — 2026-12-29 AEDT — No tree hangs over a slope any more
 
 - 🌳 On the Mountain's steep sides some trees showed a flat underside in the air. Every trunk goes into the ground now, and a check measures all of them

@@ -55,9 +55,9 @@ def carried(b):
     M=T(0,by,0)@R('x',t/D)@T(0,lo-FOOT*sy-by,0)@S(sx,sy,sz); i_=np.linalg.inv(M); p_=ap(i_,P[(P[:,1]>lo)&(P[:,2]<.1)]); lim=np.where((p_[:,1]>.20)&(p_[:,1]<.74)&(np.abs(p_[:,0])<.42),front/sz,np.where((p_[:,1]>FOOT)&(p_[:,1]<TOP_)&(np.abs(p_[:,0])<.44),.120,np.where((np.abs(np.abs(p_[:,0])-.5)<.07)&(p_[:,1]>.5)&(p_[:,1]<1.25),.21,-9))); z=np.quantile((p_[:,2]-lim)[lim>-9],.004)*sz+.012; m=T(0,0,z)@M
     if n in FITTED: t,z,kx,ky=FITTED[n]; p=ap(m,np.array([[0,.35,0]]))[0]; m=T(0,0,-z)@T(*p)@R('x',-t/D)@T(*-p)@m@T(0,.15*(1-ky),0)@S(kx,ky,1)
     big=max(1.30*sx,(top+.26)/TOP_*1.0); return m,big,top
-@world('throneseat','body','chest')      # 12  3:21, folded on the back, for the profile pictures; the game folds it itself (folded() in characters3d-wear.js)
+@world('throneseat','body','chest')      # 12  3:21, folded on the back, for the profile pictures; the game folds it itself (folded() in characters3d-wear.js). There it stands higher: seen from the front its back would be hidden by the head
 def throneseat(K):
-    throne(K); m=carried(K.b if K.b.kind=='full' else FULL.setdefault(K.b.n,None) or FULL.update({K.b.n:Body(K.b.n)}) or FULL[K.b.n])[0]; up=lambda h:T(0,*HINGE[h])@R('x',-90)@T(0,-HINGE[h][0],-HINGE[h][1]); low=lambda y:T(0,y,0)@S(1,.04,1)@T(0,-y,0)
+    throne(K); m=carried(K.b if K.b.kind=='full' else FULL.setdefault(K.b.n,None) or FULL.update({K.b.n:Body(K.b.n)}) or FULL[K.b.n])[0]; m=T(0,crown(K,0,TOP[K.b.n][0])+dict(lumi=.20,paddy=.17,kiki=.19).get(K.b.n,.30)-ap(m,np.array([[0,TOP_,0]]))[0][1],0)@m if K.b.kind=='face' else m; up=lambda h:T(0,*HINGE[h])@R('x',-90)@T(0,-HINGE[h][0],-HINGE[h][1]); low=lambda y:T(0,y,0)@S(1,.04,1)@T(0,-y,0)
     F=dict(back=np.eye(4),hind=low(.15),seat=up('seat'),arm=up('arm'),leg=up('arm')@low(HINGE['arm'][0]-.01))
     for p in K.parts: p['V']=ap(m@F[p.pop('part')],p['V'])
 if __name__=='__main__':

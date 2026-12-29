@@ -132,7 +132,8 @@ def pumpkin(K):
     K.blade(m@T(.03,.275,.03)@R('y',35)@R('x',62),.20,.085,'leaf',-.05,.35,.25,.10,(10,8)); a=np.linspace(0,3.4*2*np.pi,K.n(48,22)); K.tube(ap(m@T(-.045,.285,.055)@R('z',62)@R('x',18),np.c_[np.cos(a)*.022,.004*a/1.1+.0*a+.0,np.sin(a)*.022]@np.diag([1,1.7,1])),.0055,'leaf',5)
 @world('sheaf','body')
 def sheaf(K):
-    K.ink('straw','#eec25a','straw',True); K.ink('straw2','#d9a53c','straw',True); K.ink('ear','#f6cf6c','wood',True); K.ink('rope','#b5503c','cloth'); K.ink('strap','#b5503c','cloth'); k=dict(sunny=.72,finn=.85,wally=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]+(-.09 if K.b.n=='wally' else .02),.105*k,-20)@S(k); rnd=np.random.default_rng(5); sling(K,'strap',.028,s=-1)
+    K.ink('straw','#eec25a','straw',True); K.ink('straw2','#d9a53c','straw',True); K.ink('ear','#f6cf6c','wood',True); K.ink('rope','#b5503c','cloth'); K.ink('strap','#b5503c','cloth'); k=dict(sunny=.72,finn=.85,wally=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]+.10,.105*k,-50)@T(0,.26,0) if K.b.kind=='face' else back(K,MID[K.b.n]+(-.09 if K.b.n=='wally' else .02),.105*k,-20)      # in the profile picture its ears look over the shoulder, or nobody would see what it is
+    m=m@S(k); rnd=np.random.default_rng(5); sling(K,'strap',.028,s=-1)
     with on(K,back(K,MID[K.b.n])):
         N=[13,34,70][K.q]
         for i in range(N):
@@ -184,7 +185,7 @@ def bottle(K):
 # ------------------------------------------------------------------ 5 the outback
 @world('swag','body')
 def swag(K):
-    K.ink('roll','#8f9a5e','cloth',True); K.ink('roll2','#6f7a43','cloth',True); K.ink('in','#f3dcae','cloth'); K.ink('belt','#8a5230','plastic'); gold(K); K.ink('mug','#4aa3df','shell'); K.ink('rim','#fffaf0','shell'); k=dict(sunny=.72,finn=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]+.05,.100*k)@S(k); [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]
+    K.ink('roll','#8f9a5e','cloth',True); K.ink('roll2','#6f7a43','cloth',True); K.ink('in','#f3dcae','cloth'); K.ink('belt','#8a5230','plastic'); gold(K); K.ink('mug','#4aa3df','shell'); K.ink('rim','#fffaf0','shell'); k=dict(sunny=.72,finn=.84).get(K.b.n,1.); m=(T(-.46,.13,0)@back(K,MID[K.b.n]+.05,.100*k)@R('y',180)@R('z',-28) if K.b.kind=='face' else back(K,MID[K.b.n]+.05,.100*k))@S(k); [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]      # in the profile picture one end looks over the shoulder
     with on(K,back(K,MID[K.b.n])):
         q=m@R('z',90); L=.33; K.lathe([(.001,-L+.012),(.09,-L+.012),(.108,-L),(.118,-L+.02),(.120,-L*.5),(.114,0),(.120,L*.5),(.118,L-.02),(.108,L),(.09,L-.012),(.001,L-.012)],q,['in']*2+['roll2']+['roll']*4+['roll2']+['in']*2,30,60)
         for s in (1,-1): a=np.linspace(0,2.4*2*np.pi,K.n(34,16)); r=np.linspace(.012,.098,len(a)); K.tube(ap(m@T(s*(L-.006),0,0)@R('y',90),np.c_[np.cos(a)*r,np.sin(a)*r,0*a]),.0095,'roll2',5)
@@ -273,7 +274,7 @@ def funnel(K):
     B=[(0,.345,.0,.082),(.075,.375,-.01,.070),(-.070,.385,.015,.074),(.010,.435,-.02,.088),(.090,.470,-.06,.062),(-.055,.500,-.05,.060),(.045,.545,-.09,.050),(.10,.600,-.13,.032)]; K.field(lambda p:melt(.030,*[ell(p,(x,y,z),(r,r*.92,r)) for x,y,z,r in B]),(-.17,.24,-.18),(.19,.65,.12),.0165,lambda c:np.where(c[:,1]<.36,'puff2','puff').astype(object),m=m)
 @world('suitcase','body')
 def suitcase(K):
-    K.ink('case','#c0723c','plastic',True); K.ink('case2','#93502a','plastic',True); K.ink('belt','#6b3a22','plastic'); gold(K); C=['#4aa8ec','#f7c531','#f4695c','#4fcfa0','#fff6e6']; [K.ink('s%d'%i,c,'paper') for i,c in enumerate(C)]; k=dict(sunny=.70,finn=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]-.01,.085*k)@S(k); [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]
+    K.ink('case','#c0723c','plastic',True); K.ink('case2','#93502a','plastic',True); K.ink('belt','#6b3a22','plastic'); gold(K); C=['#4aa8ec','#f7c531','#f4695c','#4fcfa0','#fff6e6']; [K.ink('s%d'%i,c,'paper') for i,c in enumerate(C)]; k=dict(sunny=.70,finn=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]-.01,.085*k)@S(k); m=T(-.50,.10,0)@m@R('y',180)@R('z',-12) if K.b.kind=='face' else m; [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]
     with on(K,back(K,MID[K.b.n])):
         K.box(m,.46,.33,.150,'case',.045); 
         for z in (-.052,.052): n=K.n(8,4); a=np.concatenate([np.linspace(0,90,n)+90*i for i in range(4)])*D; c=np.repeat([[1,1],[-1,1],[-1,-1],[1,-1]],n,0); K.tube(ap(m,np.c_[c[:,0]*(.23-.045)+np.cos(a)*.047,c[:,1]*(.165-.045)+np.sin(a)*.047,0*a+z]),.0095,'case2',6,closed=True)

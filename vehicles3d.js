@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.847.0';
+import { fit, coated } from './models3d.js?v=2.848.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -98,7 +98,7 @@ function harness(r, who, c) {
   L.push([wrap(rows), J.cloth, 'cloth'], [wrap(roll(hem, .055, .062, -.10)), J.edge, 'cloth'], [wrap(roll(top, .07, .056)), J.edge, 'cloth'], [web(-2.6, 2.6, hem, top, .004), J.zip, 'metal']);
   for (const s of [-1, 1]) for (const [a, b] of [[24, 33], [146, 157]]) L.push([web(Math.min(a * s, b * s), Math.max(a * s, b * s), hem + .02, top - .02, .003), c.main, 'cloth']);
   const by = Y + .02; L.push([wrap([[by - .024, .058], [by + .024, .058]], -28, 28), J.web, 'cloth']); { const p = at(by, 0, .02); L.push([new THREE.BoxGeometry(.10, .075, .03).translate(p.x, p.y, Math.max(p.z, skin(by, 0, .068).z)), '#dfe4ea', 'chrome']); }
-  const suit = who.strap(coated(L)); r.updateMatrixWorld(true); const inv = r.matrixWorld.clone().invert(), out = v => v.applyMatrix4(suit.matrixWorld).applyMatrix4(inv);
+  const suit = who.strap(coated(L)); suit.userData.hem = hem; r.updateMatrixWorld(true); const inv = r.matrixWorld.clone().invert(), out = v => v.applyMatrix4(suit.matrixWorld).applyMatrix4(inv);
   const ends = [top - .08, hem + (who.id === 'wally' ? .17 : .10)].flatMap(y => [-151, 151].map(d => out(skin(y, d, .055)))), high = Math.max(...ends.map(e => e.y)), ring = V3(HANG[0], Math.min(HANG[1] - .22, high + .34), 0), hd = B.head, hr = [0, 1, 2].reduce((v, k) => { let b = hd; for (let i = 0; i < 9 && b && b.isBone; i++) { v[k] += b.userData.rest.getComponent(k); b = b.parent; } return v; }, [0, 0, 0]);
   /* a big head has no line through it: the line goes up behind it */
   let back = HANG[0]; for (let y = hr[1]; y <= who.info.head.top; y += .06) { const q = hd.localToWorld(V3(0, y - hr[1], who.info.head.back * Math.sqrt(1 - clamp((y - (hr[1] + who.info.head.top) / 2) / ((who.info.head.top - hr[1]) / 2), 0, 1) ** 2) - .08 - hr[2])).applyMatrix4(inv); if (q.y > high - .1) back = Math.min(back, q.x); } ring.x = back; const wing = V3(back, HANG[1], 0), W = ends.map(e => [way(e.toArray(), ring.toArray(), .014, 7), J.web, 'cloth']);

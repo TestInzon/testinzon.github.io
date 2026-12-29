@@ -36,6 +36,7 @@ def lifeshield(K):
             h=b.allT.ray_cast(Vector((x*k,yc+y*k,-4)),Vector((0,0,1)))[0]
             if h: A.append([1,y*k]); c.append(h.z-.052*k-(.020 if yc+y*k>MID[b.n]+.35 else -.004))
     A=np.array(A); a=linprog([-len(A),-A[:,1].sum()],A_ub=A,b_ub=c,bounds=[(None,None),(-.45,.45)]).x; up=nrm(np.array([0,1.,a[1]])); m=np.eye(4); m[:3,:3]=np.c_[[-1.,0,0],up,np.cross([-1.,0,0],up)]; m[:3,3]=[0,yc,a[0]]; m=m@S(k); sling(K,'g2',.032,s=1)
+    if b.kind=='face': m=T(-.52,-.04,0)@m@R('y',180)@S(.92)      # in the profile picture it hangs at the side with its sign to the front, or nobody would see what it is
     with on(K,back(K,MID[b.n])):
         e=lambda q,z:ap(m,np.c_[o*q,0*o[:,0]+z]); K.slab(o,m,.070,'g',.018); K.slab(o*.86,m@T(0,0,.034),.030,'g2',.010); K.slab(o*.79,m@T(0,0,.050),.026,'lt',.010); K.tube(e(1,.030),.036,'g2',K.n(10,6),closed=True); K.tube(e(.86,.046),.016,'g',K.n(8,5),closed=True)
         n=len(o); L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[o,o[:1]],axis=0),axis=1))]
