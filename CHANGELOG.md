@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.861.0] — 2026-12-29 AEDT — The privacy checks no longer take a formula for an email address
+- One line in the workshop for painted things is written with spaces; nothing changes for players
+
 ## 🐛 [2.860.0] — 2026-12-29 AEDT — Harvest's quokka is there in person
 
 - **Harvest's merchant** (not open yet) had goods and a verse on Test, but the quokka's own 3D file was missing. It is there now.

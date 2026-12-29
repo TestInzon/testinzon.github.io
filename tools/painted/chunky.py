@@ -21,7 +21,7 @@ def hexc(c): v=np.array([int(c[i:i+2],16)/255 for i in (1,3,5)]); return np.wher
 def M(p=(0,0,0),r=(0,0,0),s=(1,1,1)): # turned round x, then y, then z of its own
     if not hasattr(s,'__len__'): s=(s,)*3
     cx,sx,cy,sy,cz,sz=math.cos(r[0]),math.sin(r[0]),math.cos(r[1]),math.sin(r[1]),math.cos(r[2]),math.sin(r[2])
-    X=np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]]); Y=np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]]); Z=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]]); m=np.eye(4); m[:3,:3]=Y@X@Z@np.diag(s); m[:3,3]=p; return m
+    X=np.array([[1,0,0],[0,cx,-sx],[0,sx,cx]]); Y=np.array([[cy,0,sy],[0,1,0],[-sy,0,cy]]); Z=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]]); m=np.eye(4); m[:3,:3]=Y @ X@Z @ np.diag(s); m[:3,3]=p; return m
 def basis(o,x,y,z): m=np.eye(4); m[:3,0],m[:3,1],m[:3,2],m[:3,3]=x,y,z,o; return m
 def unit(v): v=np.asarray(v,float); return v/(np.linalg.norm(v)+1e-12)
 class Kit(list):
