@@ -40,7 +40,7 @@ export async function slide3d(o) {
   const parts = [], LONG = 30, n = Math.ceil(S.L / LONG); let all = null;
   for (let i = 0; i < n; i++) { const u0 = S.L * i / n, u1 = S.L * (i + 1) / n, mine = S.posts.filter(p => p.u >= u0 && p.u < u1), near = heap(), far = heap(); trough(near, u0, u1, light ? 1.5 : .75, light); for (const p of mine) legs(near, p); if (!i) { cap(near, 0, -1); gate(near); } if (i === n - 1) cap(near, S.L, 1);
     trough(far, u0, u1, 3, true); for (const p of mine) for (const q of p.legs) if (q.y - q.g > .8) tube(far, [q.x, q.g - .3, q.z], [q.x, q.y - .1, q.z], .13, .13, RED); if (!i) gate(far); const a = near.mesh('slide'), b = far.mesh('slide-far'); a.visible = b.visible = false; g.add(a, b); parts.push([a, b, a.userData.box]); await rest(); }
-  { const H = heap(); trough(H, 0, S.L, 4, true); all = H.mesh('slide-all'); all.visible = false; g.add(all); }
+  { const H = heap(); trough(H, 0, S.L, light ? 8 : 4, true); all = H.mesh('slide-all'); all.visible = false; g.add(all); }
   const big = all.userData.box.clone(), v = new THREE.Vector3(), NEAR_ = light ? 30 : 55;
   return { group: g, parts, see(eye, rides) { v.set(...eye); wood.uniforms.uMe.value.copy(was.value); if (rides) wood.uniforms.uMe.value.w = 0; const off = big.distanceToPoint(v) > 95; all.visible = off && P.seen(id, big); for (const [a, b, box] of parts) { const on = !off && P.seen(id, box), close = on && box.distanceToPoint(v) < NEAR_; a.visible = close; b.visible = on && !close; } }, end() { g.removeFromParent(); for (const x of made) x.dispose(); } };
 }

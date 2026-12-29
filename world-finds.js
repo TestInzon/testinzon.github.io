@@ -16,7 +16,7 @@ export function loudest(L, now) { let best = null; for (const s of L) { const k 
 const DROP = '<path d="M12 3c3.6 4.6 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C6.4 10.6 8.4 7.6 12 3z"/>', STONE = '<ellipse cx="7" cy="8" rx="4.6" ry="2.4"/><path d="M2.5 17.5c2-1.6 3.6-1.6 5.4 0s3.6 1.6 5.6 0 3.6-1.6 5.4 0 1.8 1.2 2.6.7M14.5 9.5c1.2-1.7 2.6-1.7 3.8.2"/>';
 export function finds(o) {
   const { B, V, near } = o, K = B.kit, { P, id, W, mat, join, paint } = K, F = B.field, level = W.water, eye = new THREE.Vector3(), D = new THREE.Object3D(), g = new THREE.Group(), made = []; g.name = 'finds'; B.group.add(g); let gone = false, t = 0;
-  const G = V.G, slope = (x, z) => Math.hypot(F.ground(x + 1, z) - F.ground(x - 1, z), F.ground(x, z + 1) - F.ground(x, z - 1)) / 2, clear = (x, z, r) => F.free(x, z) && F.deck(x, z) === null && !F.solids(x, z, r).length && (o.avoid || []).every(a => Math.hypot(a[0] - x, a[1] - z) > a[2] + r) && B.benches.every(b => Math.hypot(b.at[0] - x, b.at[1] - z) > 3.5 + r);
+  const G = V.G, slope = (x, z) => Math.hypot(F.ground(x + 1, z) - F.ground(x - 1, z), F.ground(x, z + 1) - F.ground(x, z - 1)) / 2, clear = (x, z, r) => F.free(x, z) && !(window.TPSlide && window.TPSlide.near(x, z, r + 1.8)) && F.deck(x, z) === null && !F.solids(x, z, r).length && (o.avoid || []).every(a => Math.hypot(a[0] - x, a[1] - z) > a[2] + r) && B.benches.every(b => Math.hypot(b.at[0] - x, b.at[1] - z) > 3.5 + r);
 
   /* ── the doves ── */
   const ball = (r, sx, sy, sz, x, y, z, n = 1) => new THREE.IcosahedronGeometry(r, n).scale(sx, sy, sz).translate(x, y, z), N = 5, low = K.light;

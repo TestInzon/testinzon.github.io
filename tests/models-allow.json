@@ -8,6 +8,8 @@
   "furnish nest": {"loose": "the eggs lie in the straw, a finger over it"},
   "boats sail-tiller": {"loose": "the tiller and the rudder below it: the stern of the boat is between them"},
   "yards *": {"loose": "leaves and gum nuts in the crowns, seen from the garage only"},
+  "beyond tree *": {"loose": "leaves at the rim of a crown stand free: one looks through between them"},
+  "beyond hall and spring": {"loose": "leaves of the white tree and drops of the spring", "back": "seen from between the two walls of the closed hall only, where nobody can stand"},
   "scene study": {"most": 11, "back": "TO MEND before the place is joined to the world: rooms have no outside, shades and awnings no underside"},
   "scene village": {"most": 37, "back": "TO MEND before the place is joined to the world: eaves and gables without boards, houses stand above the slope"},
   "scene library": {"most": 19, "back": "TO MEND before the place is joined to the world: the hall has no outside, shelves no back"},

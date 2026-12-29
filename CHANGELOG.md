@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.844.0] — 2026-12-29 AEDT — The Mountain's bridges lie on the road, and its hall has a back
+
+- 🌉 Both bridges on the Mountain climb with the road and rest on beams. Their lower ends used to hang in the air, one of them nearly three metres up
+- 🏛️ Walk round Stamp's hall: its back has a round window, arched windows, pillars and a golden edge now
+- 🕊️ Doves keep off the long slide
+- 🧪 New check: bridges, benches and lamps beyond the village have to stand on the ground (tests/stands.mjs)
+
 ## 🎨 [2.843.0] — 2026-12-29 AEDT — The slide's rim stays whole right under the camera
 
 - **mountain-slide3d.js:** its rim broke up into fine dots at the lower corners of the picture while one rode along
