@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.851.0] — 2026-12-29 AEDT — Every way in Harvest leads on to a beach
+
+- 🏖️ In the place that opens next, three paths stopped in the grass. Two run down to the sand now, and the third ends where the road to the race day circuit will start
+
 ## 🧪 [2.850.0] — 2026-12-29 AEDT — Harvest's ground is laid, not open yet
 
 - 🌾 The next place of the world has its ground: fields, a farmyard, an orchard, a pond and a hill, on an island south of the village. It opens once its houses are made

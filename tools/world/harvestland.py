@@ -9,8 +9,9 @@ BOX=(-325.5,135.,10.5,442.5); NX=int((BOX[2]-BOX[0])/S)+1; NZ=int((BOX[3]-BOX[1]
 ISLES=[(HM[0]+a,HM[1]+b,r) for a,b,r in ((146,-126,10.),(117,-110,11.))]
 # ---------- ways: from the beach over the islets, over the rise, to the yard; and four from the yard ----------
 START=(-6.,147.); ROAD=curve([START,(HM[0]+146,HM[1]-126),(HM[0]+117,HM[1]-110)]+V([(88,-96),(70,-99),(50,-101),(28,-104),(12,-98),(4,-82),(5,-58),(3,-38),(0,-15)]))
-WAYS=[curve(V(p)) for p in ([(13,-6),(26,-9),(46,-17),(70,-19),(92,-24),(108,-28)],[(-13,2),(-28,8),(-52,14),(-78,30),(-104,46)],[(-6,14),(-14,26),(-28,40),(-36,52),(-41,66),(-51,71),(-60,64),(-58,53),(-51,58)],[(8,13),(16,24),(18,42),(14,62),(20,84),(24,100)])]
-RL=Line(ROAD); WL=[Line(w) for w in WAYS]; YARD=15.5; CREST=(HM[0]+50,HM[1]-99); MILL=(HM[0]-50,HM[1]+60); POND=(HM[0]+84,HM[1]+6,15.); BROOK=Line(curve([(POND[0]+8,POND[1]+2),(POND[0]+20,POND[1]+8),(POND[0]+30,POND[1]+5),(POND[0]+44,POND[1]+14)]))
+WAYS=[curve(V(p)) for p in ([(13,-6),(26,-9),(46,-17),(70,-19),(92,-24),(110,-28),(126,-31),(141,-33)],[(-13,2),(-28,8),(-52,14),(-78,30),(-104,45),(-120,50),(-139,55)],[(-6,14),(-14,26),(-28,40),(-36,52),(-41,66),(-51,71),(-60,64),(-58,53),(-51,58)],[(8,13),(16,24),(18,42),(14,62),(20,84),(24,100),(28,116),(30,136)])]
+RL=Line(ROAD); WL=[Line(w) for w in WAYS]; WIDER=(.55,0,0,0) # the east way is the road on to the race day circuit; every way ends on the sand of a beach
+ways=lambda x,z:np.min(np.stack([w.near(x,z)[0]-e for w,e in zip(WL,WIDER)]),0); YARD=15.5; CREST=(HM[0]+50,HM[1]-99); MILL=(HM[0]-50,HM[1]+60); POND=(HM[0]+84,HM[1]+6,15.); BROOK=Line(curve([(POND[0]+8,POND[1]+2),(POND[0]+20,POND[1]+8),(POND[0]+30,POND[1]+5),(POND[0]+44,POND[1]+14)]))
 FIELDS=[(k,V(P)) for k,P in (('wheat',[(-88,-62),(-62,-90),(-5.5,-97),(-3.5,-52)]),('wheat',[(17,-90),(52,-86),(76,-58),(14,-46)]),('sun',[(16,-42),(74,-52),(80,-28),(40,-24)]),('wheat',[(-98,-8),(-84,-48),(-36,-44),(-34,-2)]),('stub',[(-104,12),(-98,-3),(-60,2),(-62,9)]),('wheat',[(-104,54),(-78,38),(-66,58),(-82,80)]),('pump',[(-8,30),(11,28),(11,54),(-10,54)]),('stub',[(-28,58),(9,60),(14,88),(-22,102)]),('wheat',[(26,58),(72,44),(88,62),(30,98)]))]
 def infield(x,z,P): # how far inside (metres to the nearest edge, below 0 outside)
     P=np.array(P); a=0
@@ -25,7 +26,7 @@ def coast(x,z): # below 0: land
     for a_,b_,q in ISLES: d=np.minimum(d,np.hypot(x-a_,z-b_)-q+.7*noise(x/5,z/5))
     return d
 def land(x,z,full=False):
-    x,z=np.asarray(x,float),np.asarray(z,float); X,Z=x-HM[0],z-HM[1]; r=np.hypot(X,Z); c=coast(x,z); dr,_,er=RL.near(x,z); dw=np.min(np.stack([w.near(x,z)[0] for w in WL]),0); fld=np.max(np.stack([infield(x,z,P) for _,P in FIELDS]),0)
+    x,z=np.asarray(x,float),np.asarray(z,float); X,Z=x-HM[0],z-HM[1]; r=np.hypot(X,Z); c=coast(x,z); dr,_,er=RL.near(x,z); dw=ways(x,z); fld=np.max(np.stack([infield(x,z,P) for _,P in FIELDS]),0)
     y=RIM+1.3+1.5*noise(x/41+4,z/41+8)+.35*noise(x/13,z/13)*(1-smooth(-1,3,fld))
     n=.45*(x-CREST[0])+.89*(z-CREST[1]); s=-.89*(x-CREST[0])+.45*(z-CREST[1]); y=y+5.2*np.exp(-(n/15)**2)*np.exp(-(s/34)**2) # the rise one comes over: only there the fields open up
     m=np.hypot(x-MILL[0],z-MILL[1]); y=y+11.5*np.exp(-(np.maximum(0,m-6)/15.)**2)                                             # the windmill's hill
@@ -45,7 +46,7 @@ SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],
 # ---------- what stands there: places for what is made elsewhere [what, x, z, turned, room] ----------
 at=lambda x,z,q=0,r=0:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(q,3),r]
 STAND=dict(barn=at(-23.5,-13.5,.9,9),house=at(21.5,-21.5,-.7,8),silo=at(-32.5,-3.5,0,4.5),pump=at(66,-6,0,4),tank=at(60,-2,0,2.5),mill=at(-50,60,2.2,7),stall=at(7.6,-10.6,-.62,3),tree=at(-1.5,-1,0,1.2),jetty=at(72,3,1.2,3),wagons=[at(11.4*math.cos(a),11.4*math.sin(a),math.atan2(-math.cos(a),-math.sin(a)),2.4) for a in (.35,.98,1.62,2.34,2.98)],scarecrow=at(1,41,.4,1))
-BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(104,-29,1.9),(-101,45,-1.3),(117+7,-110-3,.9))]
+BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+7,-110-3,.9))]
 def lamps():
     o=[]
     for L,w,st in ((ROAD,2.5,24),)+tuple((w,1.9,26) for w in WAYS):
@@ -101,7 +102,7 @@ def paint(W,HH,T,K,Y):
     rk=smooth(1.0,1.5,st+.2*n2)*(y>WATER+1.5); rc=mix(np.broadcast_to(hexc('#cbb48f'),X.shape+(3,)).copy(),'#a88f6a',smooth(-.2,.6,noise(X/3.1,y/.9))); g=g*(1-rk[...,None])+rc*rk[...,None]
     sd=np.maximum(smooth(-9.5,-5.5,I['c']+1.8*n1),smooth(3.2,1.2,I['wet']+.8*n1)); sd=np.maximum(sd,smooth(-3.,-1.,I['isl']+.8*n1)*(I['isl']<5)); sd=np.where((I['isl']<-3),0,sd); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['wet'])); g=mix(g,'#c8b685',.8*wet)
     for q,w,on in ((I['dr'],1.95,(I['er']>4)),(I['dw'],1.3,np.ones_like(X,bool))):
-        m=smooth(w+.28,w-.28,q+.34*n2+.2*noise(X/1.3,Z/1.3))*on*(I['c']<-2); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
+        m=smooth(w+.28,w-.28,q+.34*n2+.2*noise(X/1.3,Z/1.3))*on*smooth(-2.5,-5.5,I['c']+.8*n1); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
     k=smooth(YARD+.6,YARD-.6,I['r']+.6*n1+.5*n2); c=mix(np.broadcast_to(hexc('#dcbd8f'),X.shape+(3,)).copy(),'#c4a173',.6*smooth(-.1,.7,n2)); g=g*(1-k[...,None])+c*k[...,None]
     L=(-gx*SUN[0]+SUN[1]-gz*SUN[2])/np.sqrt(1+gx*gx+gz*gz); A=map_coordinates(ao,[(Z-BOX[1])/S,(X-BOX[0])/S],order=1,mode='nearest'); dark=np.array([.64,.68,.77]); sun=(np.maximum(0,L+.08)/(SUN[1]+.08))*sh; l=dark*.92+(1.07-dark*.92)*sun[...,None]; return np.clip(g*l*A[...,None],0,1)
 if __name__=='__main__':
