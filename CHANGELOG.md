@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.832.0] — 2026-12-29 AEDT — A car always finds its way out of a nook
+
+- **ride-core.js:** whoever drove into a narrow nook and only kept pushing could go back and forth there for a quarter of a minute, seen in four places past the village. The way out missed thin trunks, so it drove right back in, and its wheels were still turned from before. Now it looks closely, drives out with the wheels straight, and does so the third time at one place at the latest. Also: whoever walked off a landing at the lake could fall through the bank in the older walking sums; no page of ours walks with them any more, friends on an older page do.
+- **tests/stuck.mjs:** a helper whose person is out in the lake may wait on the nearest bank; landings are told apart again (ground, top, water), so taking off from a roof is tried again; a glider gets its run before it takes off from something low; the nook by the road is looked at every time.
+- **Status:** On Test, no Firebase change. Tried on the private copy only, real phones unchecked.
+
 ## 🏠 [2.831.0] — 2026-12-29 AEDT — Every house in the village is whole, from every side
 
 - **Roofs:** they lie on their walls and beams, have boards underneath, closed ends and closed gables. Before, one could look through many of them from below or from the side, and the workshop's roof hung a hand's breadth over its beams.
