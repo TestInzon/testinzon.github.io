@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.845.0] — 2026-12-29 AEDT — Snow lies on the Mountain's rock
+
+- ❄️ Near the top the rock is covered by one soft blanket of snow, and looks out only here and there from under a ledge. Seen from the long slide it used to look like sheets of paper laid one on the other
+
 ## 🌏 [2.844.0] — 2026-12-29 AEDT — The Mountain's bridges lie on the road, and its hall has a back
 
 - 🌉 Both bridges on the Mountain climb with the road and rest on beams. Their lower ends used to hang in the air, one of them nearly three metres up
