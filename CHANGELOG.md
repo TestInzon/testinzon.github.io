@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.806.0] — 2026-12-29 AEDT — On a roof the arms show a feeling, too
+
+- **Up on a roof or a stall** only the face showed what one feels, because the village counted that as riding. The arms go along now. Whoever swims keeps swimming, and the face and the bubble say it
+- **Status:** On Test, not on Live. No change in Firebase. Looked at on our own computer: in the lake and on a stall's roof
 ## 🐛 [2.805.0] — 2026-12-29 AEDT — Whoever has found the feelings isn't told again how they work
 
 - **"Hold the face and slide" came although one had just done it:** it waited its turn behind another hint. Opening the feelings takes it away now, for good

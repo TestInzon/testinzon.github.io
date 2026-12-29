@@ -9,7 +9,7 @@
      pictures({ gl, avatarId, look, … })  the player's own character showing each of them, for the buttons (feelings.js) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES, OWN_POSES, EXPRESSIONS, loadCharacter } from './characters3d.js';
-import './house-show3d.js?v=2.805.0';
+import './house-show3d.js?v=2.806.0';
 
 const both = q => ({ L: q, R: q }), s = Math.sin, ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, bump = (t, a, b) => s(Math.min(1, Math.max(0, (t - a) / (b - a))) * Math.PI);
 /* sad looks up from below: with the head down and the lids low it read as cross on seven of the ten */
@@ -47,7 +47,8 @@ export const FEEL = {
 };
 const SHORT = /^(wave|cheer|talk|pose|dance)$/, SEAT = /^(stand|sit|drive|board|throne)$/, is = (x, t) => typeof x === 'function' ? x(t) : x;
 /* how much of it fits what they are at just now */
-const fits = p => { const a = p.act, w = p.w; if (w.grips || a && (a.rod || a.two)) return 0; if (p.riding) return SEAT.test(w.poseName) && !(p.riding.kind && w.poseName !== 'board') ? 1 : 0; if (!a) return 2; return p.what === 'sit' ? 1 : 0; };
+const fits = p => { const a = p.act, w = p.w; if (w.grips || a && (a.rod || a.two)) return 0; if (p.riding && p.riding.kind === 'feet') return p.riding.swim > .1 || p.riding.air > .1 ? 0 : 1;      // on a roof the arms, too; whoever swims or leaps needs them
+  if (p.riding) return SEAT.test(w.poseName) && !(p.riding.kind && w.poseName !== 'board') ? 1 : 0; if (!a) return 2; return p.what === 'sit' ? 1 : 0; };
 export function feelings(o) {
   const G = o.G, on = new Map(), now = () => o.clock();
   const done = (p, f) => { if (on.get(p.id) === f) on.delete(p.id); if (p.felt === f) p.felt = null; p.w.feels = null; p.w.gesture(null); if (p.w.expression === f.face) p.w.express(p.w.baseFace && p.w.baseFace !== f.face ? p.w.baseFace : 'smile'); };
