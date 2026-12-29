@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏃 [2.821.0] — 2026-12-29 AEDT — Run, jump and climb anywhere
+
+- **The owner's words:** "Walking running jumping mechanics from super mario 64 to make movements satisfying and without limit", "Navigation must feel as freeing and even less restrictive than super mario 64 and sky". Learnt from how they move, nothing of their look, names or sounds taken
+- **Jump** (점프, the space bar): the longer it is held, the higher. Again as one lands: higher, and a third time with a somersault. From a run a long leap, off a wall a kick
+- **Climb:** keep pushing against a wall, a tree or a roof's edge. Low things are vaulted while running, slopes slide, water is swum through and climbed out of anywhere
+- **Speed carries on** from running into the hang glider or the wings, and back onto one's feet
+- **Everywhere and for everybody:** village, lake and Mountain, all ten characters alike. Nobody can get hurt or lost
+- **Checks:** a walker tries the village in every direction before each release (tests/unseen.mjs), two people run about at twelve places (tests/move.mjs), the movement alone (tests/check-v2-move.js)
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🐬 [2.820.0] — 2026-12-29 AEDT — Finn's flipper stays beside Finn in a fast bend under the glider
 
 - **Mended:** since the deeper bends of v2.813.0 Finn's flipper went a finger's breadth into the chest when turning fast on the glider. The body now swings a little less under the wing

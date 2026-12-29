@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.820.0';
-import { chapelBell } from './chapel-bell.js?v=2.820.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.820.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.820.0';
-import { shadows } from './world-shadow.js?v=2.820.0';
-import { worldWater, worldStream } from './world-water.js?v=2.820.0';
-import { wide } from './world-ground.js?v=2.820.0';
+import { sails, LONG } from './mill-sails.js?v=2.821.0';
+import { chapelBell } from './chapel-bell.js?v=2.821.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.821.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.821.0';
+import { shadows } from './world-shadow.js?v=2.821.0';
+import { worldWater, worldStream } from './world-water.js?v=2.821.0';
+import { wide } from './world-ground.js?v=2.821.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -23,8 +23,10 @@ export function walkmap(w) {
     const fx = (x - w.x) / w.c - .5, fz = (z - w.z) / w.c - .5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j; let S = 0, K = 0;
     for (const [a, b, q] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= w.nx || J >= w.nz) continue; const h = E[J * w.nx + I]; if (h === 255) continue; S += h * q; K += q; } if (K > 1e-4) return w.lo + S / K * k;
     /* under a bench, a wall: as high as the ground beside it */
-    for (let r = 1; r < 6; r++) { S = K = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const I = i + a, J = j + b, h = Math.max(Math.abs(a), Math.abs(b)) === r && I >= 0 && J >= 0 && I < w.nx && J < w.nz ? B[J * w.nx + I] : 255; if (h !== 255) { S += h; K++; } } if (K) return w.lo + S / K * k; } return 0;
+    for (let r = 1; r < 6; r++) { S = K = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const I = i + a, J = j + b, h = Math.max(Math.abs(a), Math.abs(b)) === r && I >= 0 && J >= 0 && I < w.nx && J < w.nz ? B[J * w.nx + I] : 255; if (h !== 255) { S += h; K++; } } if (K) return w.lo + S / K * k; } return i < 0 || j < 0 || i >= w.nx || j >= w.nz ? 0 : w.lo + wide()[j * w.nx + i] * k;
   }
+  /* far from anywhere one can stand, inside a broad house or a rock: the nearest ground there is. Worked out once, when somebody asks */
+  let wide_ = null; const wide = () => { if (wide_) return wide_; wide_ = Uint8Array.from(B); let q = []; for (let i = 0; i < n; i++) if (B[i] !== 255) q.push(i); while (q.length) { const o = []; for (const c of q) { const x = c % w.nx; for (const [m, t] of [[x > 0, c - 1], [x < w.nx - 1, c + 1], [c >= w.nx, c - w.nx], [c + w.nx < n, c + w.nx]]) if (m && wide_[t] === 255) { wide_[t] = wide_[c]; o.push(t); } } q = o; } return wide_; };
   /* one step from a towards b that slides along whatever is in the way */
   function slide(x, z, dx, dz) { if (free(x + dx, z + dz)) return [x + dx, z + dz]; if (free(x + dx, z)) return [x + dx, z]; if (free(x, z + dz)) return [x, z + dz]; return [x, z]; }
   /* the way from here to there round everything: A* over the steps, then the corners cut. Answers [[x, z], ...] or null */
@@ -45,7 +47,7 @@ export function walkmap(w) {
   const slope = (x, z) => { const d = .6, h = height(x, z), g = (a, b) => free(x + a, z + b) ? (height(x + a, z + b) - h) / d : null, e = [g(d, 0), g(-d, 0), g(0, d), g(0, -d)], m = (p, q) => p === null ? q === null ? 0 : -q : q === null ? p : (p - q) / 2; return [m(e[0], e[1]), m(e[2], e[3])]; };
   const clear = (x, z, r) => { if (!free(x, z)) return false; for (let i = 0; i < 8; i++) if (!free(x + Math.cos(i * TAU / 8) * r, z + Math.sin(i * TAU / 8) * r)) return false; return true; };
   /* somebody stands here for good: nobody walks through them, as through a bench */
-  const block = (x, z, r) => { for (let j = 0; j < w.nz; j++) for (let i = 0; i < w.nx; i++) if (Math.hypot(w.x + (i + .5) * w.c - x, w.z + (j + .5) * w.c - z) < r) B[j * w.nx + i] = E[j * w.nx + i] = 255; };
+  const blocks = [], block = (x, z, r) => { blocks.push([x, z]); for (let j = 0; j < w.nz; j++) for (let i = 0; i < w.nx; i++) if (Math.hypot(w.x + (i + .5) * w.c - x, w.z + (j + .5) * w.c - z) < r) B[j * w.nx + i] = E[j * w.nx + i] = 255; };
   /* what is built later on (two.js): f(x, z, height or null) answers null: nobody walks there, a number: that high, undefined: as it was */
   const build = (x0, z0, x1, z1, f, what) => { for (let j = Math.max(0, Math.floor((z0 - w.z) / w.c)); j <= Math.min(w.nz - 1, Math.floor((z1 - w.z) / w.c)); j++) for (let i = Math.max(0, Math.floor((x0 - w.x) / w.c)); i <= Math.min(w.nx - 1, Math.floor((x1 - w.x) / w.c)); i++) { const at = j * w.nx + i, b = B[at], h = f(w.x + (i + .5) * w.c, w.z + (j + .5) * w.c, b === 255 ? null : w.lo + b * k); if (h === undefined) continue; B[at] = E[at] = h === null ? 255 : clamp(Math.round((h - w.lo) / k), 0, 254); K[at] = KIND.indexOf(h === null ? 'stone' /* no boat goes through it either */ : what || 'grass'); } };
   /* the trees: a trunk stops whoever walks, and nothing else of a tree does. Only those that this device draws: light leaves some out */
@@ -53,7 +55,7 @@ export function walkmap(w) {
   const trunks = light => { for (const [q, v] of shut) if (B[q] === 255) { B[q] = v[0]; E[q] = v[1]; } shut.clear(); for (const t of trees) { if (light && t.rare) continue; const I = Math.floor((t.x - w.x) / w.c), J = Math.floor((t.z - w.z) / w.c); for (let j = Math.max(0, J - 1); j <= Math.min(w.nz - 1, J + 1); j++) for (let i = Math.max(0, I - 1); i <= Math.min(w.nx - 1, I + 1); i++) { const q = j * w.nx + i; if (B[q] !== 255 && (i === I && j === J || Math.hypot(w.x + (i + .5) * w.c - t.x, w.z + (j + .5) * w.c - t.z) < t.r + .16)) { shut.set(q, [B[q], E[q]]); B[q] = E[q] = 255; } } } };
   const by = new Map(); for (const t of trees) { const R = (t.fir ? 1.6 : 1.9) * t.k; for (let i = Math.floor((t.x - R) / 4); i <= Math.floor((t.x + R) / 4); i++) for (let j = Math.floor((t.z - R) / 4); j <= Math.floor((t.z + R) / 4); j++) { const k = i * 1000 + j; if (!by.has(k)) by.set(k, []); by.get(k).push([t.x, t.z, R]); } }
   const boughs = (x, z) => { const L = by.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)); return !!L && L.some(t => Math.hypot(t[0] - x, t[1] - z) < t[2]); };
-  return { free, height, slide, way, kind, slope, clear, block, build, trees, trunks, boughs, w };
+  return { free, height, slide, way, kind, slope, clear, block, blocks, build, trees, trunks, /* the same as if no tree stood here: for whoever goes round a trunk exactly (move-ground.js) */ open: (x, z) => free(x, z) || shut.has(Math.floor((z - w.z) / w.c) * w.nx + Math.floor((x - w.x) / w.c)), boughs, w };
 }
 /* the plain firs came without a trunk, and one walks in under their boughs: here it is, five sides each, in the colours the other trunks have. It goes into the part its fir is in,
    so there is nothing more to draw: the rare ones among what only strong devices show, the others among what always shows */

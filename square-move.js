@@ -1,0 +1,128 @@
+/* square-move.js · running, jumping and climbing in the village: joins the sums (move-core.js, move-ground.js) to the people in it (together3d.js), their bodies, the dust and the line.
+   The owner, 29 Dec 2026: movements "satisfying and without limit", "travelling satisfyingly and addictingly easy".
+     const mover = moves({ map, level, reach, lite, calm, clock, line(text), did(what, strength, person), puffs, more(x, z), tops })
+       line     goes over the wire where a walk's line goes ("w"): one line is a whole jump, everybody works out the rest       did   something to hear or feel
+     mover.tops(file)   how high everything reaches (places3d/square-tops.json); until then one walks and jumps on the ground alone
+     mover.press(true | false)   the button      mover.busy   am I up in the air, on a roof, in the water      mover.high   not on the village's own ground
+     mover.G   the ground    mover.mine   the state of me, or null      for together3d.js: step(p, dt, t, stick, yaw, me), told(p, m), wear(p, w), floor(p)
+   Whoever stands still on the ground, sits, rides or follows a tapped way is not in here: then everything is as it was. */
+import * as THREE from './vendor/three-0.160.0.module.min.js';
+import { POSES, KIND_POSES } from './characters3d.js';
+const T = window.TPMove, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+/* ── the shapes ── which way each upper arm (a) and forearm (f) points: outwards, up, ahead. Legs: how far ahead a thigh swings, in radians */
+const arm = (a, f, curl = 0) => ({ a, f, curl }), both = (a, f, curl) => ({ L: arm(a, f, curl), R: arm(a, f, curl) });
+Object.assign(POSES, {
+  mvUp: { L: arm([.80, -.40, -.45], [.62, -.10, -.40], .4), R: arm([.50, .84, .22], [.22, .95, .20], .8), fan: .7, legL: -.45, legR: .95 },
+  mvDown: { ...both([.93, .26, .10], [.80, .56, .16]), fan: 1, legL: .42, legR: -.22 },
+  mvTwo: { ...both([.62, .76, .16], [.36, .92, .14]), fan: 1, legL: .85, legR: -.55 },
+  mvTuck: { ...both([.46, -.50, .74], [-.05, -.25, .96], .6), fan: .1, legL: 1.45, legR: 1.35, chest: .20 },
+  mvLeap: { ...both([.36, .30, .90], [.16, .34, .93], .1), fan: .5, legL: -.55, legR: -.28 },
+  mvKick: { L: arm([.86, .40, -.10], [.70, .68, .10]), R: arm([.86, .10, .30], [.70, .45, .45]), fan: 1, legL: 1.05, legR: -.40 },
+  mvWall: { ...both([.55, .52, .66], [.22, .80, .56]), fan: .5, legL: .55, legR: .10 },
+  mvHang: { ...both([.40, .74, .56], [.12, .84, .52], .7), fan: .3, legL: .20, legR: -.18 },
+  mvPush: { ...both([.62, -.60, .40], [.20, -.86, .40]), fan: .3, legL: 1.15, legR: .10 },
+  mvSkid: { L: arm([.90, .20, .38], [.80, .40, .45]), R: arm([.86, -.12, -.42], [.80, .20, -.30]), fan: 1, legL: .62, legR: .25 },
+  mvSlide: { sit: 1, ...both([.80, .52, .05], [.55, .82, .10]), fan: 1 },
+  mvSwim: { ...both([.55, .10, .82], [.20, .10, .97]), fan: .4, legL: .1, legR: -.1 },
+  mvTwirl: { ...both([.98, .12, .05], [.96, .22, .05]), fan: 1, legL: .10, legR: .55 },
+  mvClimb: { ...both([.50, .56, .66], [.12, .70, .70], .8), fan: .3, legL: .55, legR: .55 }
+});
+/* wings don't bend: they point where the upper arm would */
+const wing = (a, f) => ({ a, f: f || a, curl: 0 }), pair = (a, f) => ({ L: wing(a, f), R: wing(a, f) });
+Object.assign(KIND_POSES.wings, { mvUp: pair([.80, .56, .05]), mvTwo: pair([.62, .76, .10]), mvDown: pair([.95, .28, .05]), mvLeap: pair([.92, .10, -.30]), mvKick: pair([.86, .48, .05]), mvWall: pair([.72, .30, .50]), mvHang: pair([.62, .66, .40]), mvPush: pair([.80, -.52, .25]), mvSkid: pair([.92, .28, .20]), mvSlide: { sit: 1, ...pair([.82, .54, .05]) }, mvSwim: pair([.80, .02, .58]), mvTwirl: pair([.98, .14, .05]), mvTuck: pair([.52, -.70, .45]), mvClimb: pair([.55, .62, .56]) });
+const SWIMS = { finn: 1, paddy: 1 }, SHAPE = { first: 'mvUp', second: 'mvTwo', third: 'mvTuck', side: 'mvTuck', leap: 'mvLeap', twirl: 'mvTwirl', kick: 'mvKick', bounce: 'mvTwo', stroke: 'mvLeap', '': 'mvDown' };
+
+export function moves(o) {
+  const later = o.more || (() => -99), G = window.moveGround({ map: o.map, tops: o.file || null, level: o.level, reach: o.reach, more: later, light: o.lite }); let ground = G;
+  /* the ground is one object for everybody who keeps it; when the heights arrive it learns them */
+  const H = { floor: (x, z, y) => ground.floor(x, z, y), wall: (x, z, y) => ground.wall(x, z, y), kind: (x, z, y) => ground.kind(x, z, y), sea: (x, z) => ground.sea(x, z), out: (x, z) => ground.out(x, z), soft: (x, z, y) => ground.soft(x, z, y), base: (x, z, y) => ground.base(x, z, y), above: (x, z) => ground.above(x, z), get known() { return ground.known; } };
+  let s = null, btn = false, own = null, dest = null, line = null, sentAt = 0, apart = 0, lastMode = ''; const I = { x: 0, z: 0, run: false, down: false };
+  const upon = p => H.base(p.x, p.z, p.y);
+  /* what the others know of me: worked out here as they do it, from my own last line. Only when that strays from where I am do they hear again */
+  const send = (p, t) => { const text = T.write(s, t - s.rest * 1000, I), m = T.read(text); if (!m) return; line = { sim: T.seen(m, H), at: t }; sentAt = t; own = p.way = { k: 'm', t, x: s.x, z: s.z }; o.line(text); };
+  const stands = (p, t) => { soon = null; const m = window.TPWay.stands(s.x, s.z, s.q, t); own = p.way = m; line = null; sentAt = t; o.line(window.TPWay.write(m)); };
+  /* a jump waits a moment: with it goes when the button was let go, and most jumps are one single line */
+  let soon = null; const WAIT = 150, leap_ = (p, t) => { if (soon) flush(t); soon = { s: { ...s, did: [] }, I: { ...I }, t: t - s.rest * 1000, at: t, rel: -1 }; own = p.way = { k: 'm', t, x: s.x, z: s.z }; };
+  const flush = t => { const w = soon; soon = null; const text = T.write(w.s, w.t, w.I, w.rel), m = T.read(text); if (!m) return; line = { sim: T.seen(m, H), at: t }; sentAt = t; o.line(text); };
+  /* the more people there are, and the farther off the nearest of them stands, the fewer words: nobody sees half a metre from across the river */
+  let k_at = 0, k_is = 1; const few = t => { if (t - k_at < 500) return k_is; k_at = t; const d = o.near ? o.near() : 0; return k_is = Math.min(3, (M.many < 13 ? 1 : M.many < 41 ? 1.5 : 2) * (d < 12 ? 1 : d < 25 ? 1.6 : 2.6)); };
+  const news = (p, t, jumped) => {
+    if (jumped) return leap_(p, t); if (soon) { if (soon.rel < 0 && !s.held && soon.s.held) soon.rel = (t - soon.at) / 1000; if (t - soon.at < WAIT) return; flush(t); return; }
+    const calm_ = T.still(s, I); if (!line) return calm_ ? 0 : send(p, t); if (calm_ && !line.rests){ if (upon(s) && !btn) return; send(p, t); line.rests = true; return; } if (calm_) return;
+    if (line.rests) return send(p, t); const q = line.sim.at(t), d = T.off(q, s), dt = t - sentAt; if (dt < 200) return; const way = Math.abs(line.sim.I.x - I.x) + Math.abs(line.sim.I.z - I.z);
+    const k_ = few(t); if (d > (dt < 420 ? .9 : s.on ? .5 : .7) * k_ || way > .7 && !(Math.hypot(I.x, I.z) > .05) || (t - line.sim.m.t) / 1000 > T.HOLD - .45 && way + Math.hypot(I.x, I.z) > .05) send(p, t);
+  };
+  const happens = (p, L, s_) => { for (const [what, n] of L) {
+    if (what === 'jump') { p.mv.up = performance.now(); p.mv.flat = 0; } if (what === 'land') { p.mv.flat = clamp(n * .017, .03, .24); p.mv.roll = s_.was_ === 'leap' && Math.hypot(s_.vx, s_.vz) > 3 ? 0 : -1; p.body.here(); } if (what === 'bounce') p.mv.flat = .26;
+    if (!o.calm && o.puffs) { const k = H.kind(s_.x, s_.z, s_.y), w = s_.mode === 'swim' ? 'water' : k === 'road' || k === 'wood' || k === 'roof' ? 'stone' : k === 'leaves' ? 'grass' : k, ring = m => { for (let i = 0; i < m; i++) o.puffs.puff(p.x + p.ax, p.y, p.z + p.az, s_.q + i / m * Math.PI * 2, w); }; if (what === 'land' && n > 5) ring(n > 11 ? 5 : 3); if (what === 'jump' && n) ring(3); if (what === 'kick') { o.puffs.puff(p.x - s_.vx * .06, p.y + .3, p.z - s_.vz * .06, s_.q, 'stone'); } if (what === 'leap') ring(2); if (what === 'splash' || what === 'stroke') ring(5); }
+    o.did(what, n, p, s_); } if (s_.mode !== 'swim' || s_.kind) s_.was_ = s_.kind; };
+  const drag = (p, s_) => { if (o.calm || !o.puffs) return; const v = Math.hypot(s_.vx, s_.vz), slides = s_.mode === 'skid' || s_.mode === 'slide' && v > 2; if (!slides && !s_.push) return; p.mv.d = (p.mv.d || 0) + 1; if (p.mv.d % 5 === 0) o.puffs.puff(p.x + p.ax, p.y + (s_.push ? .7 : 0), p.z + p.az, s_.q, 'stone'); };
+  const M = {
+    G: H, get mine() { return s; }, get ground() { return ground; },
+    tops(file) { ground = window.moveGround({ map: o.map, tops: file, level: o.level, reach: o.reach, more: later, light: o.lite }); if (M.dress) M.dress(ground); return ground; },
+    press(yes) { btn = !!yes; if (btn) M.pressed = true; }, get busy() { return !!s && (!s.on || s.mode !== 'ground' || !upon(s)); }, get high() { return !!s && !upon(s); }, get air() { return !!s && s.mode === 'air'; }, get climbs() { return !!s && s.mode === 'climb'; }, get held() { return btn; },
+    /* somebody else takes me over: a seat, a ride, a tapped way */
+    /* down from the air, off a ride: on they run, with the speed they came in with, wherever that is */
+    from(p, k) { soon = null; line = null; dest = null; own = p.way; s = T.start(k.x, k.y, k.z, k.q); s.vx = Math.sin(k.q) * k.v; s.vz = Math.cos(k.q) * k.v; s.fin = !!SWIMS[p.w.id]; s.out = k.v > 2; if (k.y > H.floor(k.x, k.z, k.y) + .25 || H.sea(k.x, k.z) !== null) { s.on = false; s.mode = 'air'; s.off = 0; s.press = 9; } p.mv = { s, flat: 0, roll: -1, cam: k.y }; if (p.act && p.act.still) p.stop(); },
+    /* how many people are in the village just now */ many: 1,
+    drop() { soon = null; s = null; line = null; dest = null; }, 
+    /* where this person is after dt; null: not in here */
+    step(p, dt, t, stick, yaw, me) {
+      if (p !== me) return other(p, t, dt); if (p.riding) { if (s) M.drop(); p.mv = null; M.pressed = false; return null; }
+      let l = stick ? Math.hypot(stick.a, stick.b) : 0; const go = btn || M.pressed;
+      if (!s) { if (p.act && p.act.still && !l) { M.pressed = false; return null; } if (!l && !go) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
+      else if (Math.hypot(p.x - s.x, p.z - s.z) > .02) { s.x = p.x; s.z = p.z; if (s.on) s.y = H.floor(s.x, s.z, p.y + .3); }      // somebody set me down elsewhere
+      if (p.way !== own) { if (p.way.k === 'p') dest = p.way; own = p.way; line = null; } if (l) dest = null;
+      if (dest && s.on && upon(s) && s.mode === 'ground' && !go) { const e = dest.pts[dest.pts.length - 1], q = dest.q; M.drop(); p.mv = null; if (o.to) o.to(e[0], e[1], q); return null; }
+      if (l) { const c = Math.cos(yaw), n = Math.sin(yaw); I.x = c * stick.a - n * stick.b; I.z = -n * stick.a - c * stick.b; if (stick.run === null) { /* a thumb: how far it is pushed */ } } else if (dest) { const e = dest.pts[dest.pts.length - 1], a = e[0] - s.x, b = e[1] - s.z, d = Math.hypot(a, b); if (d < .3) dest = null; I.x = d > .3 ? a / d * .98 : 0; I.z = d > .3 ? b / d * .98 : 0; } else I.x = I.z = 0;
+      I.run = !!(stick && stick.run) || !!dest && !!o.hurry && o.hurry(); I.down = btn || M.pressed; M.pressed = false;
+      /* a press shorter than a picture still counts: did holds what happened in all the small steps of this picture */
+      const all = []; let left = Math.min(dt, .25); while (left > 1e-6) { const d = Math.min(left, 1 / 60); T.step(s, I, H, d); for (const e of s.did) all.push(e); left -= d; if (!btn) I.down = false; }
+      p.mv = p.mv || { flat: 0, roll: -1, cam: s.y }; p.mv.s = s; const a = answer(p, s, dt); p.x = s.x; p.z = s.z; happens(p, all, s); drag(p, s); news(p, t, all.some(e => /^(jump|kick|leap|grab|over|bounce|stroke)$/.test(e[0])));
+      if (T.still(s, I) && !btn && upon(s) && !dest) { stands(p, t); M.drop(); p.mv = null; a.rest = true; } return a;
+    },
+    /* somebody's line, read (T.read): shown from its own moment on, until then the one before goes on */
+    told(p, m) { p.next = { m, sim: T.seen(m, H) }; if (p.act && p.act.still && Math.hypot(m.ix, m.iz) > .05) p.stop(); },
+    /* they are told otherwise again: standing, a tapped way, a ride */
+    quit(p) { p.sim = p.next = p.mv = null; },
+    floor: p => p.mv && p.mv.s ? (x, z) => H.floor(x, z, p.mv.s.y + .1) : null,
+    wear, shape
+  };
+  const LATE = 300; function other(p, t, dt) {
+    if (p.next && t - LATE >= p.next.m.t) { p.sim = p.next.sim; p.next = null; if (!p.mv) p.mv = { flat: 0, roll: -1, cam: p.y }; const n = p.sim.at(t - LATE), e = [p.x - n.x, p.y - n.y, p.z - n.z]; p.mv.e = Math.hypot(...e) < 8 ? e : null; } if (!p.sim) return null; const s_ = p.sim.at(t - LATE), e = p.mv.e; p.mv.s = s_; const a = answer(p, s_, 0);
+    /* a new line never moves anybody at once: what it says otherwise is made up for within a quarter of a second */
+    if (e) { const k = Math.exp(-dt * 11); a.x += e[0] *= k; a.y += e[1] *= k; a.z += e[2] *= k; p.x = a.x; p.z = a.z; if (Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]) < .01) p.mv.e = null; } happens(p, p.sim.did.splice(0), s_); drag(p, s_); return a;
+  }
+  /* the camera follows the ground one stands on, not each jump: up only when somebody rises far above it */
+  const answer = (p, s_, dt) => { const m = p.mv, y = s_.y + (s_.on ? s_.soft || 0 : 0); if (dt) { const to = s_.on || s_.mode === 'swim' || s_.mode === 'climb' || s_.mode === 'ledge' ? s_.y : clamp(m.cam, s_.y - 1.25, s_.y + .15); m.cam += (to - m.cam) * (1 - Math.exp(-dt * (s_.mode === 'climb' ? 5 : s_.on ? 7 : 11))); } return { x: s_.x, z: s_.z, y, q: s_.q, mv: s_, air: !s_.on || s_.mode === 'slide' || s_.mode === 'skid' }; };
+
+  /* ── the body ── */
+  function shape(p, s_) {
+    const m = p.mv, w = p.w; if (!m) { if (!p.act) w.pose('stand', { speed: 12 }); return; } let n = 'stand', v = 14; if (s_.mode === 'climb') { n = 'mvClimb'; v = 14; } else if (s_.mode === 'air') { n = s_.push ? 'mvWall' : SHAPE[s_.kind] || 'mvDown'; v = 18; if ((s_.kind === 'first' || s_.kind === 'second' || s_.kind === 'bounce' || s_.kind === 'kick' || s_.kind === 'stroke') && s_.vy < -1.5 || s_.kind === 'third' && s_.air > .80 || s_.kind === 'side' && s_.air > .62) { n = 'mvDown'; v = 9; } } else if (s_.mode === 'ledge') { n = s_.t < s_.grab.T * .5 ? 'mvHang' : 'mvPush'; v = 22; } else if (s_.mode === 'over') { n = 'mvTuck'; v = 22; } else if (s_.mode === 'skid') { n = 'mvSkid'; v = 24; } else if (s_.mode === 'slide') { n = 'mvSlide'; v = 12; } else if (s_.mode === 'swim') { n = 'mvSwim'; v = 7; } else if (m.roll >= 0) { n = 'mvTuck'; v = 26; }
+    if (m.n !== n) { m.n = n; if (n !== 'stand' || !p.act) w.pose(n, { speed: v }); if (n === 'mvTuck' && s_.kind === 'third') w.express('laughing', { hold: 1.2 }); else if (n === 'mvLeap') w.express('happy', { hold: .8 }); }
+  }
+  /* on top of the pose, once a frame. Answers false when the feet walk (then walk3d.js does the legs) */
+  function wear(p, w, dt) {
+    const m = p.mv, s_ = m.s, B = w.bones, R = B.root, k = w.root.scale.y || 1, hip = (w.tall_ || (w.tall_ = B.legL ? (() => { let y = 0, b = B.legL; while (b && b !== w.root) { y += b.position.y; b = b.parent; } return Math.max(.3, y * 1.25); })() : .55)), T_ = s_.t, quiet = o.calm;
+    /* turned round the middle of the body and not round the feet */
+    const turn = a => { R.rotation.x += a; R.position.y += hip - hip * Math.cos(a); R.position.z -= hip * Math.sin(a); };
+    m.flat *= Math.exp(-dt * 11); const up = s_.mode === 'air' && !quiet ? clamp(s_.vy * .012, -.05, .11) : 0, f = m.flat * (quiet ? .3 : 1); R.scale.x *= 1 + f * .55 - up * .5; R.scale.z *= 1 + f * .55 - up * .5; R.scale.y *= 1 - f + up;
+    if (s_.mode === 'ground') { if (m.roll < 0) return false; m.roll += dt / .36; if (m.roll >= 1 || quiet) { m.roll = -1; p.body.here(); return false; } turn(m.roll * Math.PI * 2); R.position.y -= .22 * Math.sin(m.roll * Math.PI); return true; }
+    if (s_.mode === 'air') {
+      if (s_.push) { R.rotation.x += .10; R.position.z += .10; return true; }
+      if (s_.kind === 'third' && !quiet) turn(soft((s_.air - .10) / .66) * Math.PI * 2); else if (s_.kind === 'side' && !quiet) turn(-soft((s_.air - .04) / .56) * Math.PI * 2);
+      else if (s_.kind === 'leap' || s_.kind === 'stroke') turn((quiet ? .5 : 1.05) * soft((T_ + .04) / .16) * (s_.vy > -3 ? 1 : clamp(1 + (s_.vy + 3) * .10, .55, 1))); else if (s_.kind === 'twirl') { R.rotation.y += quiet ? 0 : soft(s_.t / .5) * Math.PI * 4; } else if (s_.kind === 'kick') R.rotation.x += -.22 * Math.exp(-s_.air * 5) + .10; else { R.rotation.x += clamp(s_.vy * .022, -.10, .16) * (Math.hypot(s_.vx, s_.vz) > 2 ? 1 : .3); for (const e of ['L', 'R']) { const l = B['leg' + e]; if (l) l.rotation.x += Math.sin(s_.air * 9 + (e === 'L' ? 0 : 3.1)) * .10; } }
+      return true;
+    }
+    if (s_.mode === 'climb') { const v = s_.vy + Math.hypot(s_.vx, s_.vz) * .6, c = (m.c = (m.c || 0) + dt * v * 4.6); R.rotation.x += .06; R.rotation.z += Math.sin(c) * .07; for (const e of ['L', 'R']) { const z = Math.sin(c + (e === 'L' ? 0 : Math.PI)), l = B['leg' + e], a = B['arm' + e]; if (l) l.rotation.x += z * -.38; if (a) { _q.setFromAxisAngle(_x, -z * .42); a.quaternion.premultiply(_q); } } if (B.head) B.head.rotation.x -= .22 * clamp(s_.vy, 0, 1); return true; }
+    if (s_.mode === 'ledge') { const u = clamp(T_ / s_.grab.T, 0, 1); R.rotation.x += .05 + .42 * Math.sin(u * Math.PI); return true; }
+    if (s_.mode === 'over') { const u = clamp(T_ / s_.grab.T, 0, 1); R.rotation.x += .30 * Math.sin(u * Math.PI); R.rotation.z += .35 * Math.sin(u * Math.PI); return true; }
+    if (s_.mode === 'skid') { R.rotation.x -= .34; R.position.y -= .05 / k; return true; }
+    if (s_.mode === 'slide') { const g = T.lean(s_, H), a = Math.atan(Math.min(2.4, Math.hypot(g[0], g[1]))); R.rotation.x += a * .55; return true; }
+    if (s_.mode === 'swim') { const v = Math.hypot(s_.vx, s_.vz), go = clamp(v / 1.6, 0, 1), c = (m.c = (m.c || 0) + dt * (2.2 + v * 1.9)); turn(.12 + go * .92); R.position.y += (.20 * go + Math.sin(c * .9) * .035) / k; R.rotation.z += Math.sin(c) * .10 * go;
+      for (const e of ['L', 'R']) { const z = c + (e === 'L' ? 0 : Math.PI), l = B['leg' + e], a = B['arm' + e]; if (l) l.rotation.x += Math.sin(z * 2.1) * .32; if (a) { _q.setFromAxisAngle(_x, go > .2 ? Math.sin(z) * .95 : Math.sin(c * 1.3) * .22); a.quaternion.premultiply(_q); } } if (B.tail1 && SWIMS[w.id]) B.tail1.rotation.x += Math.sin(c * 2) * .4 * go; if (B.head) B.head.rotation.x -= .70 * go; return true; }
+    return true;
+  }
+  const _q = new THREE.Quaternion(), _x = new THREE.Vector3(1, 0, 0);
+  return M;
+}

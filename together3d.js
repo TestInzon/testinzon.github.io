@@ -19,15 +19,16 @@
      o.also: others who stand there and belong into the picture, [{ x, z }] (the people of a photo, photo-in.js)
      o.speed: a wide place, everybody walks that much faster (1.6 at most)      o.fast: how fast a sprint is there, in metres a second, the same for all (sprint.js), and o.hurry(): do they sprint just now, for a way that was tapped
      o.gl: the renderer; then whoever comes is ready on the chip before the first picture they are in, and several who come at once come one after the other (v2.771.0)
+     o.mover: running, jumping and climbing in a wide place (square-move.js); then my stick goes there, and a line it can read (k "m") too
      o.rest(p): true for whoever needn't move their limbs just now       add/dress(id, { detail: 'full' | 'light' })
      G.doing(id)           what they are at: "dance", …           G.tapAt(x, y)   the same as tap, from -1 to 1 across the picture
      G.end()
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.820.0';
-import './house-show3d.js?v=2.820.0';
-import { MOVES, span } from './together-moves.js?v=2.820.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.821.0';
+import './house-show3d.js?v=2.821.0';
+import { MOVES, span } from './together-moves.js?v=2.821.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -55,19 +56,19 @@ export function company(o) {
       this.id = id; this.w = w; this.info = i; const at = i.at || [0, 2, 0]; this.x = at[0]; this.z = at[1]; this.q = at[2] || 0; this.y = M.y(this.x, this.z); this.vx = this.vz = this.ax = this.az = 0; this.way = W.stands(this.x, this.z, this.q, now()); this.act = null; this.in = o.calm ? 1 : 0; this.tall = (EYES[w.id] || 1.4) * SIZE;
       w.root.scale.setScalar(SIZE); this.spot = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: SPOT(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.spot.renderOrder = 1;
       this.body = stride(w, o.calm, v => { if (o.foot) o.foot(this, v); if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2); });
-      w.step = this.afoot = () => { if (!(this.act && this.act.free)) this.body.wear(this.x + this.ax, this.z + this.az, this.q); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
+      w.step = this.afoot = () => { if (o.mover && w.bones.root) w.bones.root.position.x = w.bones.root.position.z = 0; if (!(this.act && this.act.free) && !(this.mv && o.mover && o.mover.wear(this, w, this.dt || 0))) this.body.wear(this.x + this.ax, this.z + this.az, this.q); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
     }
     set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; r.position.set(x, this.y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, this.y + .035, z); }
     /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */
     apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.ax += (a * m - this.ax) * k; this.az += (b * m - this.az) * k; }
     /* where they should be just now, from their own last line; mine is my own page's */
-    aim(t) { return W.at(this.way, this === me ? t : t - LATE); }
+    aim(t) { return this.way.k === 'm' ? { x: this.x, z: this.z, q: this.q, vx: 0, vz: 0, going: false } : W.at(this.way, this === me ? t : t - LATE); }
     step(dt, t) {
-      const a = this === me && stick ? pushed(dt, t) : this.aim(t), far = Math.hypot(a.x - this.x, a.z - this.z), x0 = this.x, z0 = this.z, k = this === me ? 1 : far > 2.6 ? 1 : 1 - Math.exp(-real * 13);
-      this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = M.y(this.x, this.z) + (this.lift || 0) /* on a crate, two3d.js */; this.y += (y - this.y) * (1 - Math.exp(-dt * 12));
-      const jump = far > 2.6 && this !== me, vx = jump ? 0 : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
-      const to = this.act && this.act.face ? open(this.act.face(this)) : this.felt && this.felt.q != null && !this.act ? this.felt.q : null, q = to != null ? to : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (this.going ? 9 : 7)));
-      if (o.soft) this.apart(dt); this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
+      const mv = o.mover ? o.mover.step(this, dt, t, this === me ? stick : null, look.yaw, me) : null; if (mv && mv.rest && this === me) { stick = null; mx = mz = 0; } this.dt = dt; const a = mv || (this === me && stick && !o.mover ? pushed(dt, t) : this.aim(t)), far = Math.hypot(a.x - this.x, a.z - this.z), x0 = this.x, z0 = this.z, k = this === me || mv ? 1 : far > 2.6 ? 1 : 1 - Math.exp(-real * 13);
+      this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = mv ? mv.y : M.y(this.x, this.z) + (this.lift || 0) /* on a crate, two3d.js */; this.y += (y - this.y) * (mv ? k : 1 - Math.exp(-dt * 12));
+      const jump = far > 2.6 && this !== me, vx = jump ? 0 : mv ? mv.mv.vx : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : mv ? mv.mv.vz : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
+      const to = this.act && this.act.face ? open(this.act.face(this)) : this.felt && this.felt.q != null && !this.act && !mv ? this.felt.q : null, q = to != null ? to : mv ? mv.q : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (mv ? 22 : this.going ? 9 : 7)));
+      if (o.soft) this.apart(dt); if (mv) o.mover.shape(this, mv.mv); if (!(mv && mv.air)) this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
       if (this.photo && t > this.photo.at - 1300 && !this.going) { const f = this.photo; this.photo = null; this.do('pose', f.at, { k: f.k, n: f.n }); } if (this.later && !this.going) this.do(...this.later); if (this.act && (t > this.act.end || this.going && this.act.still)) this.stop(); if (o.rest && this !== me && o.rest(this)) return; this.eyes(); this.w.update(dt, t / 1000);
     }
     /* whoever stands looks at who is near and moves, else at whoever looks in */
@@ -111,24 +112,24 @@ export function company(o) {
   }
   /* on a slow device somebody may still be on the way, turning or half in a pose when the photo is due: they are finished first, behind the flash */
   function settle(ids) {
-    const t = now(); ids.forEach((id, k) => { const p = P.get(id); if (!p) return; const a = W.at(p.way, t + 9000); p.x = a.x; p.z = a.z; p.y = M.y(p.x, p.z); p.vx = p.vz = 0; p.going = false; if (p.photo || p.what !== 'pose' || !p.act) { p.photo = null; p.do('pose', t, { k, n: ids.length }); }
+    const t = now(); ids.forEach((id, k) => { const p = P.get(id); if (!p) return; const a = p.way.k === 'm' ? p : W.at(p.way, t + 9000); p.x = a.x; p.z = a.z; if (p.way.k !== 'm') p.y = M.y(p.x, p.z); p.vx = p.vz = 0; p.going = false; if (p.photo || p.what !== 'pose' || !p.act) { p.photo = null; p.do('pose', t, { k, n: ids.length }); }
       const q = p.act && p.act.face ? open(p.act.face(p)) : null; if (q != null) p.q = q; for (let i = 0; i < 9; i++) { p.body.step(.06, p.x, p.z, p.q, 0, 0, 0); p.set(); p.eyes(); p.w.update(.06, (t + i * 60) / 1000); } });
     for (let i = 0; i < 6; i++) camera(.2);
   }
   let queue = Promise.resolve(); const v = V(), G = {
     people: P, look, get me() { return me; }, has: id => P.has(id),
     async add(id, i) { if (P.has(id)) return P.get(id); P.set(id, null); const many = P.size > 3, turn = i.me || !o.gl ? null : queue, light = (i.detail || (o.lite || many ? 'light' : 'full')) === 'light'; let w, done; if (turn) { queue = new Promise(r => { done = r; }); prefetch(i.avatarId, light); await turn; if (dead || !P.has(id)) { done(); return null; } } try { w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite || many ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (window.TPGL && TPGL.ready && (o.R || o.gl)) await TPGL.ready(o.R || o.gl, w.root, C, S, 2500, () => dead); } catch (e) { P.delete(id); throw e; } finally { if (done) done(); }
-      if (dead || !P.has(id)) { w.dispose(); return null; } if (w.coat && o.gl && !i.me) w.coat.easy = true; const p = new One(id, w, i); P.set(id, p); if (i.me) me = p; if (i.way) p.way = i.way; if (i.way && !i.me) { const a = W.at(i.way, now()); p.x = a.x; p.z = a.z; if (a.q != null) p.q = a.q; } return p; },
+      if (dead || !P.has(id)) { w.dispose(); return null; } if (w.coat && o.gl && !i.me) w.coat.easy = true; const p = new One(id, w, i); P.set(id, p); if (i.me) me = p; if (i.way) p.way = i.way; if (i.way && i.way.k === 'm' && !i.me) { p.x = i.way.x; p.z = i.way.z; p.q = i.way.q; if (o.mover) o.mover.told(p, i.way); } else if (i.way && !i.me) { const a = W.at(i.way, now()); p.x = a.x; p.z = a.z; if (a.q != null) p.q = a.q; } return p; },
     leave(id) { const p = P.get(id); P.delete(id); if (p) { p.out(); if (p === me) me = null; } },
     async dress(id, i) { const p = P.get(id); if (!p) return; const n = JSON.stringify([i.avatarId, i.look || 0, i.detail || '']); if (n === p.worn) return; p.worn = n; const w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (o.gl) { if (w.coat && p !== me) w.coat.easy = true; await TPGL.ready(o.gl, w.root, C, S, 2500, () => dead || P.get(id) !== p); } if (dead || P.get(id) !== p) { w.dispose(); return; } const q = new One(id, w, { ...p.info, ...i, at: [p.x, p.z, p.q] }); q.way = p.way; q.in = 1; q.worn = n; P.set(id, q); if (me === p) me = q; p.out(); },
-    told(id, m) { const p = P.get(id); if (p && p !== me && m) { if (p.act && p.act.still && m.k !== 'h') p.stop(); p.way = m; } },
+    told(id, m) { const p = P.get(id); if (p && p !== me && m) { if (m.k === 'm') { if (o.mover) o.mover.told(p, m); p.way = m; return; } if (o.mover) o.mover.quit(p); if (p.act && p.act.still && m.k !== 'h') p.stop(); p.way = m; } },
     place(id) { const p = P.get(id); return p ? { x: p.x, z: p.z, q: p.q, going: p.going } : null; },
     to, near(id, d = 1.62) { const p = P.get(id); if (!p || !me) return false; const e = p.way.k === 'p' ? p.way.pts[p.way.pts.length - 1] : [p.x, p.z], a = Math.atan2(me.x - e[0], me.z - e[1]); for (const k of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) { const x = e[0] + Math.sin(a + k) * d, z = e[1] + Math.cos(a + k) * d; if (M.clear(x, z)) return to(x, z, Math.atan2(e[0] - x, e[1] - z)); } return false; },
     /* beside somebody, as far as both arms reach: the spot where two hands meet; false: no room on either side */
     beside(id) { const p = P.get(id); if (!p || !me) return false; const d = span(p) + span(me), L = [me.x < p.x ? -1 : 1, me.x < p.x ? 1 : -1].map(k => [p.x + k * d, p.z]).filter(s => M.clear(...s) && Math.abs(M.y(...s) - p.y) < .12 && [...P.values()].every(q => !q || q === p || q === me || Math.hypot(q.x - s[0], q.z - s[1]) > ROOMY * .8)); return L.length ? to(...L[0], L[0][0] < p.x ? .3 : -.3) : false; },
     /* before a seat (a bench): the last steps may be where nobody walks, and the way out of it again as soon as one wants to go; `via`: the way round to its front */
     seat(x, z, q, via = []) { if (!me) return 0; if (M.clear(me.x, me.z)) me.front = [me.x, me.z]; stick = null; mx = mz = 0; const m = W.walks([[me.x, me.z], ...via, [x, z]], 1.7, now(), q); tell(m); return m.T; },
-    rise() { if (!me || M.clear(me.x, me.z)) return; const f = me.front, n = f && Math.hypot(f[0] - me.x, f[1] - me.z) < 2 ? f : W3.near(me.x, me.z); if (n) { me.ax += me.x - n[0]; me.az += me.z - n[1]; me.x = n[0]; me.z = n[1]; } },
+    rise() { if (!me || me.mv || o.mover && !(me.act && me.act.still) /* on the run nobody is ever set down elsewhere */ || M.clear(me.x, me.z)) return; const f = me.front, n = f && Math.hypot(f[0] - me.x, f[1] - me.z) < 2 ? f : W3.near(me.x, me.z); if (n) { me.ax += me.x - n[0]; me.az += me.z - n[1]; me.x = n[0]; me.z = n[1]; } },
     /* is a stick or a key pushed just now; null for whoever goes nowhere, or a way they tapped */ get pushed() { return stick ? !!(stick.a || stick.b) : null; },
     push(a, b, run = null) { if (!me) return; if (a || b) G.rise(); if (a || b) { if (me.act && me.act.still) me.stop(); if (!stick) { mx = me.vx; mz = me.vz; } stick = { a, b, run }; } else if (stick) stick = { a: 0, b: 0, run }; },
     do(id, what, t, x) { const p = P.get(id); return p ? p.do(what, t, x) : null; }, stop(id) { const p = P.get(id); if (p) p.stop(); },

@@ -1,0 +1,43 @@
+/* move-ground.js · what somebody on foot can stand on and what is in their way, everywhere in the village: the walk map (square3d.js) and above it everything that
+   reaches higher, roofs, awnings, walls, benches, crowns of trees (places3d/square-tops.json, made by tools/tops.mjs). move-core.js asks it.
+     const G = moveGround({ map, tops, level, reach, more(x, z), sea(x, z) })
+       map    V.map      tops  the file, or null: then only the walk map counts      level  the river's water      reach  how far out the land goes
+       more   how high something stands there that came later (a parked car, a merchant), or -99
+     G.floor(x, z, y)  G.wall(x, z, y)  G.kind(x, z, y)  G.sea(x, z)  G.out(x, z)  G.soft(x, z, y)      see move-core.js
+     G.above(x, z)     the highest one could stand there, or -99       G.base(x, z, y)   is that the walk map's own ground? */
+(function(root){
+"use strict";
+var NO = -99;
+function unpack(f, d){ var T = new Float32Array(f.n * f.n).fill(NO), s = atob(d), i = 0, at = 0, a = 0; function two(){ var v = s.charCodeAt(i) | s.charCodeAt(i + 1) << 8; i += 2; return v; } while (i < s.length){ at += two(); for (var n = two(); n > 0; n--){ var b = s.charCodeAt(i++); a = b === 255 ? two() : a + b - 127; T[at++] = f.lo + a * f.k; } } return T; }
+root.moveGround = function(o){
+  var M = o.map, OPEN = M.open || M.free, f = o.tops, T = f ? unpack(f, f.d) : null, U = f && f.e ? unpack(f, f.e) : null, n = f ? f.n : 0, c = f ? f.c : 1, X = f ? f.x : 0, Z = f ? f.z : 0, STEP = .5, more = o.more || function(){ return NO; }, R = o.reach || 104;
+  var S = null; if (f && f.s){ S = new Uint8Array(n * n); var b_ = atob(o.light && f.sl || f.s), p_ = 0, v_ = 0; for (var q_ = 0; q_ < b_.length;){ var l_ = 0, h_ = 0, y_; do { y_ = b_.charCodeAt(q_++); l_ += (y_ & 127) * Math.pow(2, h_); h_ += 7; } while (y_ > 127); if (v_) S.fill(1, p_, p_ + l_); p_ += l_; v_ ^= 1; } }
+  /* does something stand there at the height of a body? What only hangs above, an eave, an awning, stops nobody; from above it carries */
+  function solid(x, z){ var i = Math.floor((x - X) / c), j = Math.floor((z - Z) / c); return i < 0 || j < 0 || i >= n || j >= n || S[j * n + i] === 1; }
+  function below(x, z){ if (!U) return NO; var i = Math.floor((x - X) / c), j = Math.floor((z - Z) / c); return i < 0 || j < 0 || i >= n || j >= n ? NO : U[j * n + i]; }      /* a counter under its awning */
+  function cell(x, z){ if (!T) return NO; var i = Math.floor((x - X) / c), j = Math.floor((z - Z) / c); return i < 0 || j < 0 || i >= n || j >= n ? NO : T[j * n + i]; }
+  /* the same between four steps, so that a roof is a slope and no stairs; an edge stays an edge */
+  function even(x, z, t){ var u = (x - X) / c - .5, v = (z - Z) / c - .5, i = Math.floor(u), j = Math.floor(v), S = 0, K = 0; u -= i; v -= j; for (var b = 0; b < 2; b++) for (var a = 0; a < 2; a++){ var h = i + a < 0 || j + b < 0 || i + a >= n || j + b >= n ? NO : T[(j + b) * n + i + a], w = (a ? u : 1 - u) * (b ? v : 1 - v); if (h > -90 && Math.abs(h - t) < .75){ S += h * w; K += w; } } return K > .01 ? S / K : t; }
+  /* out in the world, the lake, the Mountain (world-ground.js): there the land itself knows what stands on it */
+  function far(x, z){ return !!M.land && !M.home(x, z); }
+  function high(x, z, y, m){ var h = M.height(x, z), t = M.top(x, z), c_ = M.crown(x, z); if (t > h && y >= t - m) h = t; return c_ > h && y >= c_ - m ? c_ : h; }
+  function wood(x, z, y){ if (M.free(x, z)) return NO; var h = M.top(x, z), L = M.solids(x, z, 0), i, a, b; if (h < y) h = NO; for (i = 0; i < L.length; i++){ a = L[i].x - x; b = L[i].z - z; if (a * a + b * b < L[i].r * L[i].r && L[i].y1 > y && L[i].y0 < y + 1.2) h = Math.max(h, L[i].y1); } return h; }
+  function wet(x, z){ return M.kind(x, z) === "water" && !OPEN(x, z); }
+  function sea(x, z){ if (far(x, z)) return M.deep(x, z) > 1.15 ? M.level(x, z) : null; if (!wet(x, z)) return null; var t = cell(x, z); return t > o.level - .3 || more(x, z) > o.level ? null : o.level; }
+  /* the ground itself, whatever stands on it */
+  function low(x, z){ if (wet(x, z)) return o.level - 2.2; var h = M.height(x, z), t; if (T && !OPEN(x, z) && (t = cell(x, z)) > -90 && t < h) h = t; /* nobody stands in the air beside a bridge */ return h; }
+  function up(x, z, y, m){ var h = low(x, z), t = T ? cell(x, z) : NO; if (t > -90 && y >= t - m) return Math.max(h, even(x, z, t)); t = below(x, z); return t > h && y >= t - m ? t : h; }
+  /* a trunk is as thick as it is drawn, and as high as its crown (map.trees); up there the crown carries */
+  var TREES = new Map(); (M.trees || []).forEach(function(t){ if (o.light && t.rare) return; for (var i = Math.floor((t.x - .5) / 2); i <= Math.floor((t.x + .5) / 2); i++) for (var j = Math.floor((t.z - .5) / 2); j <= Math.floor((t.z + .5) / 2); j++){ var k = i * 1000 + j; if (!TREES.has(k)) TREES.set(k, []); TREES.get(k).push(t); } });
+  function trunk(x, z){ var L = TREES.get(Math.floor(x / 2) * 1000 + Math.floor(z / 2)); if (L) for (var i = 0; i < L.length; i++){ var a = L[i].x - x, b = L[i].z - z; if (a * a + b * b < L[i].r * L[i].r) return L[i]; } return null; }
+  var G = {
+    floor: function(x, z, y){ var m = more(x, z), h; if (far(x, z)){ h = high(x, z, y, STEP); return m > h && y >= m - STEP ? m : h; } h = up(x, z, y, STEP); if (h < y - STEP || !T) { var t = T && trunk(x, z), c_ = t && cell(x, z); if (t && c_ > -90 && y >= c_ - STEP) h = c_; } return m > h && y >= m - STEP ? m : h; },
+    wall: function(x, z, y){ var m = more(x, z), h, t; if (far(x, z)) return Math.max(high(x, z, y, 0), wood(x, z, y), m); if (!T) h = OPEN(x, z) || wet(x, z) ? low(x, z) : low(x, z) + 3; else { h = up(x, z, y, 0) /* y is as high as the feet reach already */; if (h <= y && solid(x, z)){ t = below(x, z); if (t > -90){ if (t > y) h = t; } else { t = cell(x, z); if (t > h) h = even(x, z, t); } } } t = trunk(x, z); if (t){ var c_ = cell(x, z); h = Math.max(h, c_ > t.y + 1 ? c_ : t.y + (t.fir ? 4.4 : 3.4) * t.k); } return Math.max(h, m); },
+    kind: function(x, z, y){ if (far(x, z)) return y > M.height(x, z) + .5 ? M.crown(x, z) > M.top(x, z) + .1 ? "leaves" : "stone" : M.kind(x, z); if (OPEN(x, z) && y < M.height(x, z) + .5) return M.kind(x, z); if (cell(x, z) > -90) return M.boughs && M.boughs(x, z) ? "leaves" : y > low(x, z) + .8 ? "roof" : M.kind(x, z); return M.kind(x, z); },
+    sea: sea, out: function(x, z){ if (M.land) return !M.home(x, z) && !!M.edge(x, z); return x * x + z * z > R * R; }, soft: function(){ return 0; },
+    above: function(x, z){ return far(x, z) ? Math.max(M.top(x, z), M.crown(x, z)) : Math.max(cell(x, z), low(x, z)); }, base: function(x, z, y){ return M.free(x, z) && Math.abs(y - M.height(x, z)) < .3; }, cell: cell, get known(){ return !!T; }
+  };
+  return G;
+};
+if (typeof module === "object" && module.exports) module.exports = root.moveGround;
+})(typeof window !== "undefined" ? window : globalThis);

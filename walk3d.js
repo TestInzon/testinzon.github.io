@@ -67,13 +67,13 @@ export function stride(w, calm, landed) {
   const hip = k => rest[k] || (rest[k] = (() => { const p = new THREE.Vector3(); let b = B['leg' + k]; while (b && b !== w.root) { p.add(b.position); b = b.parent; } const s = w.root.scale.y; return { x: p.x * s, z: p.z * s, y: Math.max(.12, p.y * s), at: B['leg' + k].position.clone() }; })());
   const under = (k, x, z, yaw) => { const h = hip(k), c = Math.cos(yaw), s = Math.sin(yaw); return [x + h.x * c + h.z * s, z - h.x * s + h.z * c]; };
   const G = {
-    feet: F, get speed() { return go; }, get turned() { return twist; },
+    feet: F, get speed() { return go; }, /* set down somewhere else, after a jump: the feet begin anew where the body is */ here() { was = null; }, get turned() { return twist; },
     /* x, z, yaw: where the body is and which way it faces; vx, vz how it moves; look: how far the head has turned from the body */
     step(dt, x, z, yaw, vx, vz, look) {
       if (!was) { was = yaw; for (const k of L) { const [a, b] = under(k, x, z, yaw); F[k] = { x: a, z: b, q: yaw, t: 1 }; } }
       const v = Math.hypot(vx, vz), om = clamp(turnTo(was, yaw) / Math.max(dt, .004), -7, 7); was = yaw; go += (v - go) * (1 - Math.exp(-dt * (v > go ? 24 : 10)));
       sp += (clamp((go - 3.1) / 1.1, 0, 1) - sp) * (1 - Math.exp(-dt * 7)); const leg = L.length ? hip(L[0]).y : .3, run = clamp((go - 1.6) / 1.1, 0, 1), stand = .58 - .20 * run, reach = Math.min(leg * .62, .07 + go * .11);      // how much of a stride a foot stands, how far ahead it is set down
-      const beat0 = go > .10 && L.length ? clamp(go * stand / (2 * reach), .9, 3.6) : 0, beat = beat0 ? beat0 + ((HOPS ? 2.05 : BIRD ? 4.1 : 2.9) - beat0) * sp : 0, before = ph; if (beat) ph = (ph + dt * beat) % 1;
+      const beat0 = go > .10 && L.length ? clamp(go * stand / (2 * reach), .9, 3.6) : 0, beat = beat0 ? beat0 + ((HOPS ? 2.05 : BIRD ? 4.1 : 2.9) * (1 + clamp((go - 4.6) * .075, 0, .26)) - beat0) * sp : 0, before = ph; if (beat) ph = (ph + dt * beat) % 1;
       const T = beat ? (1 - stand) / beat : .24;
       L.forEach((k, i) => { const f = F[k], o = F[L[1 - i]], [hx, hz] = under(k, x, z, yaw), dx = hx - f.x, dz = hz - f.z;
         if (f.t >= 1) { const p = i * .5, passed = beat && ((ph - p + 1) % 1 < (before - p + 1) % 1), off = Math.hypot(dx, dz), askew = Math.abs(turnTo(f.q, yaw));
