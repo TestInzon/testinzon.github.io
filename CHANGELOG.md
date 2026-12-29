@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.849.0] — 2026-12-29 AEDT — On the slide everybody leans into the bend and stays clear of the rim
+
+- **square-move.js:** the body leans in towards the middle in a bend (it tipped outwards, into the rim), follows the boards at once; wings and arms point up, long tails lie on the boards
+- **mountain-slide.js:** nobody sinks below the floor where the slide turns steeper; steering hard keeps one a little farther from the rim
+- **tests/clip-slide.mjs:** new stage "slide" of tests/clip.mjs: all ten in everything they can wear, five rides each, against floor and rim
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.848.0] — 2026-12-29 AEDT — Collars stay inside the flying jacket
 
 - **On the glider** the collar of Koda's pyjamas and of Wommy's dungarees came through the flying jacket in patches. What lies inside the jacket is no longer drawn; legs and sleeves stay as they were. The same for Paddy's wetsuit, in the village and in the race.

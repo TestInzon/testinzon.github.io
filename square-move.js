@@ -22,14 +22,14 @@ Object.assign(POSES, {
   mvHang: { ...both([.40, .74, .56], [.12, .84, .52], .7), fan: .3, legL: .20, legR: -.18 },
   mvPush: { ...both([.62, -.60, .40], [.20, -.86, .40]), fan: .3, legL: 1.15, legR: .10 },
   mvSkid: { L: arm([.90, .20, .38], [.80, .40, .45]), R: arm([.86, -.12, -.42], [.80, .20, -.30]), fan: 1, legL: .62, legR: .25 },
-  mvSlide: { sit: 1, ...both([.80, .52, .05], [.55, .82, .10]), fan: 1 },
+  mvSlide: { sit: 1, ...both([.66, .74, .05], [.34, .93, .10]), fan: 1 },
   mvSwim: { ...both([.55, .10, .82], [.20, .10, .97]), fan: .4, legL: .1, legR: -.1 },
   mvTwirl: { ...both([.98, .12, .05], [.96, .22, .05]), fan: 1, legL: .10, legR: .55 },
   mvClimb: { ...both([.50, .56, .66], [.12, .70, .70], .8), fan: .3, legL: .55, legR: .55 }
 });
 /* wings don't bend: they point where the upper arm would */
 const wing = (a, f) => ({ a, f: f || a, curl: 0 }), pair = (a, f) => ({ L: wing(a, f), R: wing(a, f) });
-Object.assign(KIND_POSES.wings, { mvUp: pair([.80, .56, .05]), mvTwo: pair([.62, .76, .10]), mvDown: pair([.95, .28, .05]), mvLeap: pair([.92, .10, -.30]), mvKick: pair([.86, .48, .05]), mvWall: pair([.72, .30, .50]), mvHang: pair([.62, .66, .40]), mvPush: pair([.80, -.52, .25]), mvSkid: pair([.92, .28, .20]), mvSlide: { sit: 1, ...pair([.82, .54, .05]) }, mvSwim: pair([.80, .02, .58]), mvTwirl: pair([.98, .14, .05]), mvTuck: pair([.52, -.70, .45]), mvClimb: pair([.55, .62, .56]) });
+Object.assign(KIND_POSES.wings, { mvUp: pair([.80, .56, .05]), mvTwo: pair([.62, .76, .10]), mvDown: pair([.95, .28, .05]), mvLeap: pair([.92, .10, -.30]), mvKick: pair([.86, .48, .05]), mvWall: pair([.72, .30, .50]), mvHang: pair([.62, .66, .40]), mvPush: pair([.80, -.52, .25]), mvSkid: pair([.92, .28, .20]), mvSlide: { sit: 1, ...pair([.45, .88, .16]) }, mvSwim: pair([.80, .02, .58]), mvTwirl: pair([.98, .14, .05]), mvTuck: pair([.52, -.70, .45]), mvClimb: pair([.55, .62, .56]) });
 const SWIMS = { finn: 1, paddy: 1 }, SHAPE = { first: 'mvUp', second: 'mvTwo', third: 'mvTuck', side: 'mvTuck', leap: 'mvLeap', twirl: 'mvTwirl', kick: 'mvKick', bounce: 'mvTwo', fly: 'mvLeap', stroke: 'mvLeap', '': 'mvDown' };
 
 export function moves(o) {
@@ -120,7 +120,7 @@ export function moves(o) {
     if (s_.mode === 'over') { const u = clamp(T_ / s_.grab.T, 0, 1); R.rotation.x += .30 * Math.sin(u * Math.PI); R.rotation.z += .35 * Math.sin(u * Math.PI); return true; }
     if (s_.mode === 'skid') { R.rotation.x -= .34; R.position.y -= .05 / k; return true; }
     if (s_.mode === 'slide') { const g = T.lean(s_, H), a = Math.atan(Math.min(2.4, Math.hypot(g[0], g[1]))); R.rotation.x += a * .55; return true; }
-    if (s_.mode === 'chute') { m.bk = (m.bk || 0) + ((s_.bank || 0) - (m.bk || 0)) * (1 - Math.exp(-dt * 9)); R.rotation.x += Math.atan(s_.fall || 0) * .8; R.rotation.z += (quiet ? .4 : 1) * m.bk; return true; }
+    if (s_.mode === 'chute') { /* sits square on the boards under them, so in a bend the head comes in over the middle and stays off the rim; only out of a hop they turn with it softly */ m.bk = (m.bk || 0) + ((s_.bank || 0) - (m.bk || 0)) * (1 - Math.exp(-dt * (s_.hop > .05 ? 9 : 40))); R.rotation.x += Math.atan(s_.fall || 0); const w_ = s_.mid || 0, a_ = v => Math.asin(clamp(v / 1.25, -1, 1)), l_ = clamp(m.bk * .82, a_(w_ - .34), a_(w_ + .34)); R.rotation.z -= l_; R.position.y += .12 + .34 * Math.min(.5, Math.abs(m.bk - l_)); if (B.tail1 && w.id !== 'finn') B.tail1.rotation.x += .42; /* a long tail lies on the boards behind, not in them */ return true; }
     if (s_.mode === 'swim') { const v = Math.hypot(s_.vx, s_.vz), go = clamp(v / 1.6, 0, 1), c = (m.c = (m.c || 0) + dt * (2.2 + v * 1.9)); turn(.12 + go * .92); R.position.y += (.20 * go + Math.sin(c * .9) * .035) / k; R.rotation.z += Math.sin(c) * .10 * go;
       for (const e of ['L', 'R']) { const z = c + (e === 'L' ? 0 : Math.PI), l = B['leg' + e], a = B['arm' + e]; if (l) l.rotation.x += Math.sin(z * 2.1) * .32; if (a) { _q.setFromAxisAngle(_x, go > .2 ? Math.sin(z) * .95 : Math.sin(c * 1.3) * .22); a.quaternion.premultiply(_q); } } if (B.tail1 && SWIMS[w.id]) B.tail1.rotation.x += Math.sin(c * 2) * .4 * go; if (B.head) B.head.rotation.x -= .70 * go; return true; }
     return true;
