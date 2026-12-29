@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.829.0] — 2026-12-29 AEDT — Walking through all ten gardens is checked again, on any computer
+
+- **tests/walk.mjs:** answers the question at the door ("To the village?", since v2.732.0) instead of pressing on the pad behind it; walks silently, because hours are walked within seconds and the browser kept up to 6 GB of sound meanwhile. **tests/way-out.mjs, shape.mjs:** wait for a busy computer.
+- **Status:** On Test, nothing on the site itself changed. No Firebase change.
+
 ## 🐛 [2.828.0] — 2026-12-29 AEDT — Smoother along walls, straight up the Mountain
 
 - **Along uneven walls** nobody gets caught on a corner any more, and **up the Mountain** whoever keeps pushing stays on it instead of sliding back down

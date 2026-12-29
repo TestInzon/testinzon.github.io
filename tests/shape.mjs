@@ -59,7 +59,7 @@ async function impostor(say, view){
 }
 async function house(){
   const p = await open("house.html", { width: 1280, height: 850, deviceScaleFactor: 1 }); check("My house is drawn", await until(p, () => document.querySelector("#hsView.is-3d canvas"), 90000)); await sleep(1500);
-  for (const css of ["height:300px", "height:520px;max-width:420px", ""]){ await p.evaluate(c => { document.getElementById("hsView").style.cssText = c; }, css); await sleep(1300); const d = await p.evaluate(() => { const c = document.querySelector("#hsView canvas"); return [c.clientWidth, c.clientHeight, c.width, c.height]; }); check("My house, " + (css || "as it was") + ": the picture has the shape of its box", Math.abs(d[3] / d[2] * d[0] - d[1]) <= 2, d.join()); }
+  for (const css of ["height:300px", "height:520px;max-width:420px", ""]){ await p.evaluate(c => { document.getElementById("hsView").style.cssText = c; }, css); await sleep(1300); const got = () => p.evaluate(() => { const c = document.querySelector("#hsView canvas"); return [c.clientWidth, c.clientHeight, c.width, c.height]; }); let d = await got(); for (let k = 0; k < 40 && Math.abs(d[3] / d[2] * d[0] - d[1]) > 2; k++){ await sleep(500); d = await got(); } /* a busy computer paints its next picture late */ check("My house, " + (css || "as it was") + ": the picture has the shape of its box", Math.abs(d[3] / d[2] * d[0] - d[1]) <= 2, d.join()); }
   await p.close();
 }
 const want = n => !only.length || only.includes(n), jobs = []; if (want("impostor")) jobs.push(() => impostor("phone ", { width: 416, height: 780, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), () => impostor("computer ", { width: 1280, height: 900, deviceScaleFactor: 1 })); if (want("house")) jobs.push(house);

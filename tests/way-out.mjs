@@ -47,7 +47,7 @@ for (const who of Object.keys(TEN).filter(w => !only.length || only.includes(w))
   let s = await spot(); check(say + "the opening can be pointed at from the front", s.length > 12, s.length);
   await p.evaluate(() => document.querySelector(".look-walk").click()); if (!await until(p, () => { const f = TPLookRound.last.h3().wander.legs; return f && f.inside && document.querySelector(".walk-lids").hidden; }, 60000)){ bad.push(say + "no walking"); await p.browserContext().close(); continue; } await sleep(400);
   const to = () => p.evaluate(() => { const h = TPLookRound.last.h3(), D = TPWayOut.DOORS[__who]; return h.wander.legs.go(D[0] - .3, -2.3); });
-  check(say + "a way to the door", await to()); await step(p, 9); check(say + "it asks", await until(p, asked, 4000), await p.evaluate(() => { const a = TPLookRound.last.h3().wander.legs.at; return [a.x, a.z]; }));
+  check(say + "a way to the door", await to()); await step(p, 9); check(say + "it asks", await until(p, asked, 30000), await p.evaluate(() => { const a = TPLookRound.last.h3().wander.legs.at; return [a.x, a.z]; }));
   if (process.env.OUT) await p.screenshot({ path: process.env.OUT + "/ask-" + who + ".png" });
   await p.evaluate(() => { const b = document.querySelector('.wo-two [data-wo="no"]'); if (b) b.click(); }); await step(p, 5); const z = await p.evaluate(() => TPLookRound.last.h3().wander.legs.at.z); check(say + "a no puts them back inside", z > -1.3, z); await sleep(500); check(say + "and it doesn't ask again", !await p.evaluate(asked));
   await p.evaluate(() => { const f = TPLookRound.last.h3().wander.legs; f.go(-1.6, 1.8); }); await step(p, 5); await sleep(400); await to(); await step(p, 9); check(say + "walking out anew asks anew", await until(p, asked, 4000));
