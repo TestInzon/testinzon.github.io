@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.804.0] — 2026-12-29 AEDT — A fast landing runs out instead of stopping
+
+- **The owner's words:** "Need to make these kinds of interactions smooth"
+- **The speed of the flight goes on into the run,** on the ground and on a roof, and runs off over some metres. With a hand on the stick it goes straight over into one's own run
+- **The body no longer hops up** by a hand's breadth as it lands
+- **Status:** On Test, not on Live. No change in Firebase. Filmed and measured on our own copy, real phones not tried
+
 ## 😊 [2.803.0] — 2026-12-29 AEDT — Share how you feel with everybody around you
 
 - **The owner's words:** "Emotes is like sharing emotions to people around. Research best way to implement" and "In the bag emote settings"
