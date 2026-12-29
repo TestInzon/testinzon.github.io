@@ -1,6 +1,9 @@
 /* near.js: the one blue button (SCREEN.md). On a phone at the right, above where Jump stands; on a computer in the middle at the foot, with its key */
 .nr-go{ position:absolute; z-index:7; right:calc(18px + env(safe-area-inset-right,0px)); bottom:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); display:inline-flex; align-items:center; gap:10px; height:56px; padding:0 24px 0 20px; border:0; border-radius:28px; background:#0A62D0; color:#fff; font:600 18px/1.1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 8px 22px rgba(4,38,90,.30); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; max-width:calc(100% - 36px); }
 .nr-go[hidden]{ display:none; }
+/* two things at one spot: the one I face on top, the other under it, white */
+.nr-go.up{ margin-bottom:64px; }
+.nr-go.nr-two{ background:#fff; color:#0A4FA6; } .nr-go.nr-two:hover{ background:#eaf2fc; } .nr-go.nr-two kbd{ background:rgba(10,79,166,.12); }
 .nr-go b{ font-weight:600; white-space:nowrap; }
 .nr-go kbd{ display:none; }
 .nr-ic{ display:inline-flex; } .nr-ic:empty{ display:none; } .nr-ic svg{ width:26px; height:26px; }
@@ -9,5 +12,7 @@
 .nr-go.in{ animation:nr-in .26s cubic-bezier(.2,.9,.3,1.25); }
 @keyframes nr-in{ from{ opacity:0; transform:translateY(10px) scale(.94); } }
 @media (hover:hover) and (pointer:fine){ .nr-go{ right:auto; left:50%; margin-left:0; translate:-50% 0; } .nr-go kbd{ display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 6px; border-radius:7px; background:rgba(255,255,255,.20); font:600 14px/1 Lexend,sans-serif; } }
-@media (max-width:339px){ .nr-go{ height:52px; font-size:16.5px; padding:0 18px 0 16px; } }
+@media (max-width:339px){ .nr-go.up{ margin-bottom:59px; } .nr-go{ height:52px; font-size:16.5px; padding:0 18px 0 16px; } }
 @media (prefers-reduced-motion:reduce){ .nr-go.in{ animation:none; } }
+/* a phone on its side has no height for two: there they stand side by side */
+@media (max-height:460px) and (pointer:coarse){ .nr-go.up{ margin-bottom:0; margin-right:var(--nr-w, 150px); max-width:calc(100% - 36px - var(--nr-w, 150px)); } }

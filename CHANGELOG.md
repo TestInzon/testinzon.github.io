@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.800.0] — 2026-12-29 AEDT — Two things at one spot: both have a button
+
+- Beside a parked vehicle at the water the village offers **"Fish here" and "Get on"**, one above the other; the one that is faced is blue and on top. Nobody has to turn round first to find the other.
+- **The same for every pair in the village** (near.js): a boat, a bench, a door, a merchant or the dive beside the water, and any two things close together. In a boat at the bank "Get out" and "Fish here" both show; until now one had to look the right way. Never more than two, and what goes only by night isn't a second button by day.
+- Keys on a computer: E for the upper one, F for the other. On a phone on its side they stand side by side.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-fish.js (every pair, by what is faced), tests/fish-again.mjs (both buttons after a ride), tests/world-screen.mjs (now waits for the door's own button). Looked at on 390, 320 px, a phone on its side and a computer, EN + KO, light and dark.
+- **Status:** On Test. Real phones still to come.
 ## 🌲 [2.799.0] — 2026-12-29 AEDT — Between the trees too: only a trunk stops you
 
 - **The owner's words:** "And there's more invisible walls trying to go through these trees. How can we prevent these issues?"

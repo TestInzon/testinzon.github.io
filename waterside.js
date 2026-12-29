@@ -47,7 +47,7 @@ root.TPWaterside = async function(o){
 
   function step(dt){
     if (dead || !o.me()) return; F.draw(dt); B.draw(dt); O.step(dt); A.step(dt); if ((look -= dt) > 0) return; look = .25; tipsOn();
-    var b = O.id ? "boat" : "", can = !A.on && A.near && (O.id ? O.still() && !O.land() : true), k = can ? "fish" + b : ""; if (k !== near){ near = k; if (k) o.near.add({ id: "fish", far: function(){ return 0; }, in: !!b, word: W.fish, icon: ICON, go: function(){ A.start(); }, last: true }); else o.near.drop("fish"); }
+    var b = O.id ? "boat" : "", can = !A.on && A.near && (O.id ? O.still() : true), k = can ? "fish" + b : ""; if (k !== near){ near = k; if (k) o.near.add({ id: "fish", far: function(){ return 0; }, in: !!b, word: W.fish, icon: ICON, go: function(){ A.start(); }, last: true }); else o.near.drop("fish"); }
   }
   /* ── whose picture it is ── the rod or the boat; from one to the other it glides */
   var src = "", from = null, out = null, k = 1;
