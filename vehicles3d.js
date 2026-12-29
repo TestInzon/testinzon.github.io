@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.833.0';
+import { fit, coated } from './models3d.js?v=2.834.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -55,20 +55,30 @@ function places(o, x, y, z, r, back) {
 }
 /* where the glider's wing carries its pilot: right above the back */
 export const HANG = [-.42, 2.44];
+/* how the wing sits on that place: [how far ahead, how steep, how wide]. On weak devices, seen from high up in a race: further back, nose up, so the pilot shows */
+const WING = c => c.small ? [.12, .42, 1.22] : [.50, .10, 1.42], WIDE = [1.18, 1.1];
+/* where a post of the frame meets the cross tube under the sail, z metres to the side of its pilot; two: how far each of two pilots hangs from the middle (ride-two.js, grow: the wing is that much wider then) */
+function joint(c, z, two = 0) {
+  const [far, up, wide] = WING(c), W = wide * (two ? .55 + two * 1.35 : 1), k = Math.min(1, (two + z) / W / .72), x = (-.28 - .14 * k) * WIDE[0] * (two ? 1.10 : 1), y = (.03 + .14 * k) * WIDE[1] * (two ? 1.05 : 1), cs = Math.cos(up), sn = Math.sin(up);
+  return [HANG[0] + far * cs + x * cs - y * sn, HANG[1] - .06 + far * sn + x * sn + y * cs, k * .72 * W - two];
+}
 /* o: the group the bar stands in; who: the rider's key, or none yet */
 const HOLDS = {
   motorbike(o, who, c) {
     const [x, y, z] = BAR[who] || BAR.none, L = [];
     for (const s of [1, -1]) {
-      const C = new THREE.CatmullRomCurve3([V3(.63, 1.35, 0), V3(.62, 1.35 + (y - 1.35) * .6, .13 * s), V3(x + (.60 - x) * .45, y, (z - .13) * .8 * s), V3(x + .02, y, (z - .09) * s), V3(x, y, (z + .10) * s)], false, 'centripetal'); L.push([new THREE.TubeGeometry(C, 18, .028, 9), '#dfe4ea', 'chrome'], [way([x + .01, y, (z - .09) * s], [x, y, (z + .10) * s], .042, 12), '#23262c', 'rubber'], [knob(.044, [x, y, (z + .115) * s]), c.trim, 'paint']);
+      const C = new THREE.CatmullRomCurve3([V3(.63, 1.35, 0), V3(.62, 1.35 + (y - 1.35) * .6, .13 * s), V3(x + (.60 - x) * .45, y, (z - .13) * .8 * s), V3(x + .02, y, (z - .09) * s), V3(x, y, (z + .10) * s)], false, 'centripetal'); L.push([new THREE.TubeGeometry(C, 18, .028, 9), '#dfe4ea', 'chrome'], [way([x + .01, y, (z - .09) * s], [x, y, (z + .10) * s], .042, 12), '#23262c', 'rubber'], [knob(.044, [x, y, (z + .115) * s]), c.trim, 'paint'], [knob(.0425, [x + .01, y, (z - .09) * s]), '#23262c', 'rubber']);
       const m = V3(x + .13, y + .19, (z + .07) * s); L.push([way([x + (.60 - x) * .3 + .02, y, (z - .13) * s], m.toArray(), .012, 6), '#2b2f36', 'plastic'], [new THREE.SphereGeometry(1, 14, 10).scale(.035, .062, .09).translate(...m.toArray()), c.main, 'paint'], [new THREE.CylinderGeometry(.052, .052, .008, 16).rotateZ(HP).translate(m.x - .035, m.y, m.z), '#dfeaf4', 'chrome']);
     }
+    // the bridge that holds the fork's two legs together, and the clamp on it that holds the bar (29 Dec 2026: the bar stood in the air a hand above the fork)
+    L.push([way([.675, 1.27, -.20], [.675, 1.27, .20], .040, 12), '#8b94a1', 'metal'], [way([.695, 1.24, 0], [.632, 1.352, 0], .046, 14), '#8b94a1', 'metal'], [new THREE.SphereGeometry(1, 14, 10).scale(.052, .046, .075).translate(.63, 1.352, 0), '#dfe4ea', 'chrome']); for (const s of [1, -1]) L.push([knob(.056, [.675, 1.275, .19 * s]), '#dfe4ea', 'chrome']);
     o.add(coated(L)); return places(o, x, y, z, .042, .5);
   },
   /* two under one wing (ride-two.js): inner is the side where the other one hangs; no post there, and the bar goes on to the middle between them */
   glider(o, who, c, inner = 0, mid = 0) {
     const [x, y, z, w] = FRAME[who] || FRAME.none, L = [[way([x, y, inner < 0 ? -mid : -w], [x, y, inner > 0 ? mid : w], .032, 12), '#c9ced6', 'metal']]; if (inner) L.push([knob(.05, [x, y, mid * inner]), '#5b636f', 'metal']);
-    for (const s of [1, -1]) L.push(...(s === inner ? [] : [[way([HANG[0], HANG[1] - .02, w * .96 * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [HANG[0], HANG[1] - .02, w * .96 * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal']]), [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
+    const J = joint(c, w * .96, inner ? mid / .95 : 0);
+    for (const s of [1, -1]) L.push(...(s === inner ? [] : [[way([J[0], J[1], J[2] * s], [x, y, w * s], .030, 12), '#c9ced6', 'metal'], [knob(.05, [J[0], J[1], J[2] * s]), c.dark, 'paint'], [knob(.05, [x, y, w * s]), '#5b636f', 'metal']]), [way([x, y, (z - .11) * s], [x, y, (z + .11) * s], .044, 14), '#23262c', 'rubber']);
     o.add(coated(L)); return places(o, x, y, z, .044, .75);
   }
 };
@@ -106,7 +116,7 @@ export const VEHICLES = {
     for (const s of [1, -1]) { tube(F, [0, .25, .5, .75, 1].map(t => at(.5 + s * t * .5, .0)), .04, '#ffffff'); rod(F, [-.28, .02, 0], [-.42, .16, s * .72], .022, GREY); }
     rod(F, [.46, .04, 0], [-1.62, .02, 0], .032, GREY); ball(F, .06, c.dark, [.48, .04, 0]); rod(F, [-.42, .05, 0], [-.42, .52, 0], .022, GREY); ball(F, .035, c.dark, [-.42, .53, 0]);
     for (const p of [[.44, .05, 0], [-1.58, .04, 0], at(.03, .5), at(.97, .5)]) rod(F, [-.42, .52, 0], p, .007, '#8b94a1', 5);
-    fit(sail, 'glider', 'wing', c); const spars = mesh(F); wing.add(spars); fit(spars, 'glider', '', c); { const [far, up, wide] = c.small ? [.12, .42, 1.22] : [.50, .10, 1.42]; /* seen from high up in a race: further back, nose up, so the pilot shows */ wing.position.set(HANG[0] + far * Math.cos(up), HANG[1] - .06 + far * Math.sin(up), 0); wing.rotation.z = up; wing.scale.set(1.18, 1.1, wide); }
+    fit(sail, 'glider', 'wing', c); const spars = mesh(F); wing.add(spars); fit(spars, 'glider', '', c); { const [far, up, wide] = WING(c); wing.position.set(HANG[0] + far * Math.cos(up), HANG[1] - .06 + far * Math.sin(up), 0); wing.rotation.z = up; wing.scale.set(...WIDE, wide); }
     const holds = bars(r, 'glider', c);
     const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
     // light strings of air off the two wing tips

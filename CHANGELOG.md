@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔧 [2.834.0] — 2026-12-29 AEDT — The motorbike's bar and the hang glider's posts are joined on
+
+- **Motorbike:** a bridge and a clamp now hold the handlebar on the fork; it stood a hand above it
+- **Hang glider:** both posts of the frame end on the tube under the sail, for each of the ten, alone and with a friend, on strong and weak devices; they ended in the air
+- **Checks:** tests/things.mjs now looks at both as each of the ten has them, so a frame that fits one rider and not another is found
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🐛 [2.833.0] — 2026-12-29 AEDT — The big boat's lantern and the pearl gate's hollows are held
 
 - **The boat for six:** the lantern at the stern hung a hand's breadth inside the rail with nothing beneath it. A small board now lies on the rail in each corner of the stern: one carries the lantern, the other the flag's pole.
