@@ -4775,7 +4775,6 @@ const RRG_STRINGS = {
   "sd.railCollapse":   { en: "Collapse the side panel", ko: "옆 패널 접기" },   // v2.54.1: aria-labels had no Korean
   "sd.closeChat":      { en: "Close chat", ko: "채팅 닫기" },
   "sd.openChat":       { en: "Open chat", ko: "채팅 열기" },
-  "sd.closeChat":      { en: "Close chat", ko: "채팅 닫기" },
   "sd.collapseRail":   { en: "Collapse the side panel", ko: "옆 패널 접기" },
   "sd.expandRail":     { en: "Expand the side panel", ko: "옆 패널 펼치기" },
   "sd.liveCorrect":    { en: "✓ {n} correct", ko: "✓ {n}개 맞음" },

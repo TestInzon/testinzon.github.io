@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.839.0';
-import { model } from './models3d.js?v=2.839.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.839.0';
-import { pack } from './ride-pack.js?v=2.839.0';
-import { friend } from './ride-two.js?v=2.839.0';
-import { spray, parted } from './spray.js?v=2.839.0';
-import { stride } from './walk3d.js?v=2.839.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.840.0';
+import { model } from './models3d.js?v=2.840.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.840.0';
+import { pack } from './ride-pack.js?v=2.840.0';
+import { friend } from './ride-two.js?v=2.840.0';
+import { spray, parted } from './spray.js?v=2.840.0';
+import { stride } from './walk3d.js?v=2.840.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -406,7 +406,7 @@ export function rides(o) {
       packs(); for (const p of Co.people.values()) if (p) { if (p.wob) sway(p, dt); if (!p.riding) paddles(p, dt); } foamT += dt; for (const w of seas) w.step(foamT); if (dust) dust.step(dt, o.R ? o.R.domElement.height : 800);
     },
     /* the loudest few, for the sound: how fast, how near, on what */
-    heard() { const p = me(), L = []; if (!p) return L; for (const a of A.values()) { const r = a.ride; if (!r || !r.root.visible || !r.who && !(a.empty && a.empty.k === 'c' && !a.empty.at(now()).done)) continue; L.push({ id: a.id, me: (a.id === p.id || a.guest === p.id) && !!r.who, kind: bareKind(r.kind) ? 'glider' : r.kind, beat: r.kind === 'wings' ? r.beat || 0 : 0, v: r.v, a: r.acc || 0, go: a.id === p.id && st ? I.go : clamp((r.acc || 0) / 3 + .4, 0, 1), far: Math.hypot(r.x - Z.view.at.x, r.y - Z.view.at.y, r.z - Z.view.at.z), slip: r.slip || 0, ground: r.h > .1 && G.kind(r.x, r.z) !== 'water' ? 'air' : r.off ? 'off' : G.kind(r.x, r.z), h: r.h }); } return L.sort((a, b) => a.far - b.far).slice(0, 4); },
+    heard() { const p = me(), L = []; if (!p) return L; for (const a of A.values()) { const r = a.ride; if (!r || !r.root.visible || !r.who && !(a.empty && a.empty.k === 'c' && !a.empty.at(now()).done)) continue; L.push({ id: a.id, me: (a.id === p.id || a.guest === p.id) && !!r.who, kind: bareKind(r.kind) ? 'glider' : r.kind, beat: r.kind === 'wings' ? r.beat || 0 : 0, v: r.v, a: r.acc || 0, go: a.id === p.id && st ? I.go : clamp((r.acc || 0) / 3 + .4, 0, 1), far: Math.hypot(r.x - Z.view.at.x, r.y - Z.view.at.y, r.z - Z.view.at.z), slip: r.slip || 0, ground: r.h > .1 && G.kind(r.x, r.z) !== 'water' ? 'air' : r.off ? 'off' : G.kind(r.x, r.z), h: r.h }); } const s_ = p.mv && p.mv.s; if (s_ && (s_.mode === 'chute' || s_.mode === 'air' && s_.kind === 'fly')) L.push({ id: p.id + '~', me: true, kind: 'glider', beat: 0, v: Math.hypot(s_.vx, s_.vz), a: 0, go: .4, far: 0, slip: 0, ground: 'air', h: 1 }); /* the wind in one's ears down the long slide (mountain-slide.js) */ return L.sort((a, b) => a.far - b.far).slice(0, 4); },
     end() { dead = true; for (const w of seas) w.end(); for (const a of [...A.values()]) Z.gone(a.id); if (dust) dust.end(); }
   };
   Z.view = eyes(o, Z); return Z;

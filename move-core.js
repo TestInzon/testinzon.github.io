@@ -12,13 +12,15 @@
      slide      whatever is too steep to stand on is slid down, with steering, and a jump out of it at any time
      swim       deep water carries; the button is a stroke, and near the bank or a boat a leap out
      bounce     what is soft throws one up again, higher for whoever holds the button
+     chute      the long slide down the Mountain (mountain-slide.js): it carries, the stick steers, the button hops
    Pressed a little too early or too late still counts (EARLY, LATE).
    No page, no 3D, no Firebase: tests/check-v2-move.js runs it as it is. Every device works in steps of 1/60 s whatever its pictures a second, so all move alike, and a
    page that hears a line of this (write) goes on from there with the very same sums (seen): a whole jump is one line.
      G    { floor(x, z, y): how high whoever is at y stands there, wall(x, z, y): how high what is in the way there reaches, kind(x, z, y), sea(x, z): the water's surface where one swims or null,
-            out(x, z): beyond the end of the land, back(x, z): far out at sea, which way the current carries one home, or null, who(x, z): somebody or something that nobody climbs by just pushing, soft(x, z, y): 0 to 1, how much it throws back }
+            out(x, z): beyond the end of the land, back(x, z): far out at sea, which way the current carries one home, or null, who(x, z): somebody or something that nobody climbs by just pushing, soft(x, z, y): 0 to 1, how much it throws back,
+            chute(x, z, y), ride(s, I, dt): a slide there and one step on it }
      TPMove.start(x, y, z, q)     s, all there is to know         TPMove.step(s, I, G, dt)     I = { x, z: which way and how far the stick is pushed, 0 to 1, run, down: the button }
-     s.did = [[what, how strong], …]     what happened in this step: jump, land, skid, leap, kick, climb, spurt, grab, over, splash, stroke, bounce, slide
+     s.did = [[what, how strong], …]     what happened in this step: jump, land, skid, leap, kick, climb, spurt, grab, over, splash, stroke, bounce, slide, chute, hop, fly
      TPMove.write(s, t, I) / .read(line)      TPMove.seen(m, G).at(now)      TPMove.off(a, b)                  no page trusts a line: read() gives null for anything else */
 (function(root){
 "use strict";
@@ -37,7 +39,7 @@ var M = {
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
 function turnTo(a, b){ var d = b - a; return d - Math.round(d / TAU) * TAU; }
 function up(h, g){ return Math.sqrt(2 * (g || M.up) * h); }
-function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, turned: 0, hill: 0,  lay: 0, got: 9, gx: 9, gz: 0, push: 0, out: false, did: [] }; }
+function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, turned: 0, hill: 0, hop: 0, bank: 0, fall: 0, lay: 0, got: 9, gx: 9, gz: 0, push: 0, out: false, did: [] }; }
 /* how the ground leans where somebody stands: [rise a metre to the east, to the south] */
 function lean(s, G){ var d = .24, a = G.floor(s.x + d, s.z, s.y), b = G.floor(s.x - d, s.z, s.y), c = G.floor(s.x, s.z + d, s.y), e = G.floor(s.x, s.z - d, s.y), h = s.y; function m(p, n){ var u = (p - h) / d, v = (h - n) / d; if (Math.abs(u - v) > 1.5) return Math.abs(u) < Math.abs(v) ? u : v; /* an edge beside the feet is no slope */ if (Math.abs(u) > 4 && Math.abs(v) > 4) return 0; if (Math.abs(u) > 4) return v; if (Math.abs(v) > 4) return u; return (u + v) / 2; } return [m(a, b), m(c, e)]; }
 var RING = []; for (var i_ = 0; i_ < 12; i_++) RING.push([Math.sin(i_ * TAU / 12), Math.cos(i_ * TAU / 12)]);
@@ -72,8 +74,10 @@ function go(s, G, y, dt){
 }
 function against(s, w){ var p = s.vx * w.x + s.vz * w.z; if (p < 0){ s.vx -= w.x * p; s.vz -= w.z * p; } return -p; }
 function uphill(I, g, st){ return I.x * g[0] + I.z * g[1] > .3 * st; }
+/* onto the long slide, from wherever: with the speed one has */
+function chute(s, G, room){ var c = G.chute && G.chute(s.x, s.z, s.y, room); if (!c || c.u > (s.on ? 354 : 350) || c.u < 2.2 && s.on && s.vx * c.tx + s.vz * c.tz < .2) return false; s.on = true; s.kind = ""; s.n = 0; s.air = 0; s.leapt = false; s.hop = 0; s.grab = null; if (s.y < c.h) s.y = c.h; set(s, "chute"); told(s, "chute", spd(s)); return true; }
 function land(s, G, y, I){
-  var hard = -s.vy; s.y = y; s.soft = 0; var b = G.soft ? G.soft(s.x, s.z, y) : 0; if (b > 0 && hard > 2){ s.vy = up((s.down ? 4.4 : 3.0) * b); s.kind = "bounce"; s.n = 1; s.leapt = false; s.held = true; s.air = 0; set(s, "air"); told(s, "bounce", b); return; }
+  var hard = -s.vy; if (G.chute){ s.y = y; if (chute(s, G, .6)){ s.vy = 0; return; } } s.y = y; s.soft = 0; var b = G.soft ? G.soft(s.x, s.z, y) : 0; if (b > 0 && hard > 2){ s.vy = up((s.down ? 4.4 : 3.0) * b); s.kind = "bounce"; s.n = 1; s.leapt = false; s.held = true; s.air = 0; set(s, "air"); told(s, "bounce", b); return; }
   s.vy = 0; s.on = true; s.since = 0; s.air = 0; s.leapt = false; s.wall = 9; var g = lean(s, G), st = Math.hypot(g[0], g[1]); told(s, "land", hard); s.hard = hard;
   if (st > M.steep && s.kind !== "stand" && !uphill(I, g, st)){ s.vx += -g[0] / st * hard * .4; s.vz += -g[1] / st * hard * .4; if (spd(s) > 9) push(s, 9); set(s, "slide"); return; } set(s, "ground");
 }
@@ -86,6 +90,10 @@ function one(s, I, G){
     if (u >= 1){ s.y = q.y; s.vx = q.dx * q.v; s.vz = q.dz * q.v; s.vy = 0; s.on = true; s.since = 0; s.grab = null; s.leapt = false; set(s, "ground"); if (s.press < s.t + M.early) { s.n = 0; jump(s, I); } } return;
   }
   if (s.mode === "climb"){ climb(s, I, G, ix, iz, l); return; }
+  if (s.mode === "chute"){
+    e = G.ride ? G.ride(s, { x: ix * l, z: iz * l, down: !!I.down, hop: s.press < M.early }, dt) : "out"; s.on = e !== "out" && e !== "end"; v = spd(s); s.since = 0; if (e === "hop"){ s.press = 9; s.held = true; told(s, "hop", v); } if (e === "down") told(s, "land", 5);
+    if (v > .5 && s.on) s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 10)); if (!s.on){ s.air = .2; s.off = 0; s.press = 9; s.leapt = false; s.held = false; s.n = 0; s.kind = e === "end" ? "fly" : ""; set(s, "air"); if (e === "end") told(s, "fly", v); } return;
+  }
   var sea = G.sea(s.x, s.z);
   if (s.mode === "swim"){
     if (sea === null){ y = G.floor(s.x, s.z, s.y + .5); s.on = true; s.y = Math.max(y, s.y); s.vy = 0; set(s, "ground"); s.since = 9; s.n = 0; s.kind = ""; return; }
@@ -94,6 +102,7 @@ function one(s, I, G){
     w = go(s, G, sea - .1, dt); if (w || s.press < M.early){ var dx = l ? ix : Math.sin(s.q), dz = l ? iz : Math.cos(s.q), y0 = s.y; s.y = sea - .75; e = (w && l || s.press < M.early) && edge(s, G, dx, dz, 1.75); if (e && (l || s.press < M.early)){ pull(s, e, false); return; } s.y = y0; }
     if (w && !w.end && l && w.top > sea + .8 && -(ix * w.x + iz * w.z) > .6 && s.press < M.early){ hang(s, w); s.vy = M.spurt; return; } if (w && wants(s, G, w, ix, iz, l, false)) return; if (!w) s.lay = 0; if (w) against(s, w); if (s.press < M.early && s.t > .3){ s.press = 9; s.vx += (l ? ix : Math.sin(s.q)) * 2.2; s.vz += (l ? iz : Math.cos(s.q)) * 2.2; s.vy = up(l ? 1.9 : 1.6); s.kind = "stroke"; s.n = 0; s.on = false; s.held = true; s.leapt = false; s.air = 0; set(s, "air"); told(s, "stroke", 1); } return;
   }
+  if ((s.mode === "ground" || s.mode === "slide" || s.mode === "skid") && G.chute && chute(s, G)) return;
   if (s.mode === "slide"){
     g = lean(s, G); st = Math.hypot(g[0], g[1]); if (st > .01){ s.vx -= g[0] / st * Math.min(st, 2) * 9 * dt; s.vz -= g[1] / st * Math.min(st, 2) * 9 * dt; } s.vx += ix * l * 7 * dt; s.vz += iz * l * 7 * dt; v = spd(s); if (l && ix * g[0] + iz * g[1] > .3 * st) push(s, v = Math.max(0, v - (9 * Math.min(st, 2) + 11) * dt)); /* whoever holds against it stops, and goes on up */ if (v > 9) push(s, 9); if (v > .4) s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * .2;
     if (s.press < M.early){ jump(s, I); return; } y = s.y; w = go(s, G, s.y + M.step + Math.min(st, 2) * .3, dt); if (w) against(s, w); s.on = true; follow(s, G, y, 2.6); if (s.on && st < .75 && s.t > .12){ s.since = 0; set(s, "ground"); } if (s.on && (s.t > 2.5 && v < .5 || s.t > .1 && l && ix * g[0] + iz * g[1] > .3 * st && v < 1.5)) set(s, "ground"); return;
@@ -115,7 +124,7 @@ function one(s, I, G){
     follow(s, G, y, 1.9); if (s.on && sea !== null && s.y < sea - .95) wet(s, sea); return;
   }
   /* in the air */
-  s.air += dt; var gone = s.kind === "leap" ? M.leapG : s.vy > 0 ? s.held || s.kind === "bounce" && s.air < .1 ? M.up : M.up * M.cut : M.down; if (s.kind === "third" && s.vy > 0 && !s.held) gone = M.up * 1.8; if (Math.abs(s.vy) < 1.3 && s.held) gone *= .62;      /* a held jump hangs a moment at its top */
+  s.air += dt; var gone = s.kind === "leap" || s.kind === "fly" ? M.leapG : s.vy > 0 ? s.held || s.kind === "bounce" && s.air < .1 ? M.up : M.up * M.cut : M.down; if (s.kind === "third" && s.vy > 0 && !s.held) gone = M.up * 1.8; if (Math.abs(s.vy) < 1.3 && s.held) gone *= .62;      /* a held jump hangs a moment at its top */
   s.vy = Math.max(-M.fall, s.vy - gone * dt);
   if (l){ var top = Math.max(v, I.run ? M.run : M.brisk), nx = s.vx + ix * l * 15 * dt, nz = s.vz + iz * l * 15 * dt, nv = Math.hypot(nx, nz); if (nv > top){ nx *= top / nv; nz *= top / nv; } s.vx = nx; s.vz = nz; if (s.kind !== "side" || s.air > .45) if (v > .8 && s.kind !== "kick") s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 7)); } else if (v > 0) push(s, Math.max(0, v - 2.2 * dt));
   if (s.press < .001 || s.press < M.early){      /* the button, up here */
@@ -158,16 +167,16 @@ function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(
 
 /* ── for the others ── "m|t|x,z,y|vx,vz,vy|ix,iz|q|MKNF": the moment, where, how fast, which way the stick is pushed, which way they face; how (a letter), which jump (a letter), the rhythm's
    number, what is pressed: 1 sprint, 2 the button, 4 leapt already, 8 a swimmer born, and when the button was let go again, in fiftieths of a second, if that is known already */
-var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
+var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c", chute: "h" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m", fly: "y" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
 function c(x){ return Math.round(x * 100); }
 function write(s, t, I, rel){ var L = ["m", Math.round(t).toString(36), c(s.x) + "," + c(s.z) + "," + c(s.y), c(s.vx) + "," + c(s.vz) + "," + c(s.vy), Math.round(I.x * 50) + "," + Math.round(I.z * 50), c(turnTo(0, s.q)), (MODE[s.mode] || "g") + (KIND[s.kind] || "n") + s.n + ((I.run ? 1 : 0) + (s.held ? 2 : 0) + (s.leapt ? 4 : 0) + (s.fin ? 8 : 0)).toString(16) + (rel >= 0 ? Math.min(35, Math.round(rel * 50)).toString(36) : "")]; if (s.grab) L.push(c(s.grab.x) + "," + c(s.grab.z) + "," + c(s.grab.y)); return L.join("|"); }
 function three(p, a, b){ var L = String(p).split(",").map(function(e){ return /^-?\d{1,5}$/.test(e) ? +e / 100 : NaN; }); return L.length === 3 && Math.abs(L[0]) <= a && Math.abs(L[1]) <= a && Math.abs(L[2]) <= b ? L : null; }
-function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 12, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswloc])([nfstblwkueorm])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
+function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 18, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswloch])([nfstblwkueormy])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
   if (!a || !v || !d || !isFinite(q) || !h) return null; if (p.length === 8 && !(g = three(p[7], 900, 400))) return null; var f = parseInt(h[4], 16); return { k: "m", t: t, x: a[0], z: a[1], y: a[2], vx: v[0], vz: v[1], vy: v[2], ix: d[0], iz: d[1], q: q, mode: MB[h[1]], kind: KB[h[2]], n: +h[3], run: !!(f & 1), held: !!(f & 2), leapt: !!(f & 4), fin: !!(f & 8), rel: h[5] ? parseInt(h[5], 36) / 50 : 9, grab: g }; }
 /* what everybody else sees: from that line on with the same sums. After HOLD without news nobody pushes any more, and they come to a halt */
 var HOLD = 2.2;
 function seen(m, G){
-  var s = start(m.x, m.y, m.z, m.q), I = { x: m.ix, z: m.iz, run: m.run, down: m.held }, T = 0, done = []; s.vx = m.vx; s.vy = m.vy; s.vz = m.vz; s.mode = m.mode; s.kind = m.kind; s.n = m.n; s.held = s.was = m.held; s.leapt = m.leapt; s.fin = m.fin; s.on = m.mode === "ground" || m.mode === "skid" || m.mode === "slide"; s.air = m.mode === "air" ? .2 : 0; s.warm = m.run ? 1 : .5;
+  var s = start(m.x, m.y, m.z, m.q), I = { x: m.ix, z: m.iz, run: m.run, down: m.held }, T = 0, done = []; s.vx = m.vx; s.vy = m.vy; s.vz = m.vz; s.mode = m.mode; s.kind = m.kind; s.n = m.n; s.held = s.was = m.held; s.leapt = m.leapt; s.fin = m.fin; s.on = m.mode === "ground" || m.mode === "skid" || m.mode === "slide" || m.mode === "chute"; s.air = m.mode === "air" ? .2 : 0; s.warm = m.run ? 1 : .5;
   if (m.mode === "ledge" || m.mode === "over"){ if (m.grab){ s.grab = null; pull(s, [m.grab[0], m.grab[1], m.grab[2]], m.mode === "over"); s.did.length = 0; } else { s.mode = "air"; s.on = false; } }
   return { m: m, s: s, I: I, did: done, at: function(now){ var to = Math.min((now - m.t) / 1000, 14); done.length = 0; while (T + DT <= to){ T += DT; if (T >= m.rel) I.down = false; if (T > HOLD){ I.x = I.z = 0; I.run = I.down = false; if (T > HOLD + 1 && still(s, I)){ T = to; break; } } s.did.length = 0; one(s, I, G); s.soft *= .80; if (to - T < .3) for (var i = 0; i < s.did.length; i++) done.push(s.did[i]); } return s; } };
 }

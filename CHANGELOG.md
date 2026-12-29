@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.840.0] — 2026-12-29 AEDT — A long slide winds down the whole Mountain
+
+- **mountain-slide.js, mountain-slide3d.js:** a gate beside Stamp's hall, then 360 metres of wooden slide down to the meadow before the village, about half a minute. The stick steers, Jump hops, back brakes; one gets on and off anywhere, and flies off at its end. Drawn from the same numbers it carries by
+- **move-core.js:** a new way to move, `chute`; others work it out from the same lines as every other movement
+- **square-walk.js:** the camera follows on the slide itself, never below it or in the hill
+- **Words:** the hint about jumping again as one lands said "Once more" (the photo's button). `tests/check-v2-words-twice.js` finds a word named twice in any list; four more were tidied
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried
+
 ## ✨ [2.839.0] — 2026-12-29 AEDT — Doves, skipping stones and the sound of the sea
 
 - **White doves** sit in small flocks beside the way to the lake and up the Mountain. They fly up from whoever comes, fly a round and settle again
