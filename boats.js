@@ -118,7 +118,10 @@ root.TPBoats = function(o){
     rides: rides, step: step, view: view, board: board, leave: leave, take: take, land: function(){ var b = B.of(id); return b && land(b); }, get id(){ return id; }, get seat(){ return seat; }, get steers(){ return !!sim; }, get sim(){ return sim; }, get list(){ return X; }, put: put,
     heard: function(by, line){ var m = T.read(line); if (!m || !all[m.id]) return false; heard[m.id] = { by: by, m: m.m, seen: R.seen(m.m), offered: m.offered }; return true; },
     /* who steers the boat I am in while I fish: the shell that hops over goes to them. Nobody for whoever steers it, and nobody while it is empty */
-    driver: function(){ var x = X[id]; return id && seat > 0 && x && x.s && x.s !== ID() ? x.s : ""; }, spot: spot, over: over, sideAt: sideAt, seated: function(i){ return crew(X[i]); }, told: told, still: function(){ var b = B.of(id); return !b || Math.abs(b.v) < .5; },
+    driver: function(){ var x = X[id]; return id && seat > 0 && x && x.s && x.s !== ID() ? x.s : ""; }, spot: spot, over: over, sideAt: sideAt, seated: function(i){ return crew(X[i]); }, told: told,
+    /* the line was gone for a moment: the shared list has forgotten who sits here. The same seat again, or the next free one if somebody took it meanwhile */
+    back: function(){ if (!id || dead) return; var b = B.of(id), c = crew(X[id]); if (!b) return; if (c[seat] && c[seat] !== ID()) return moveOn(c); sit(id, seat); },
+    still: function(){ var b = B.of(id); return !b || Math.abs(b.v) < .5; },
     end: function(){ if (dead) return; if (id) leave(); dead = true; V.stick = wasStick; V.walk = wasWalk; if (sonar) sonar.remove(); if (o.near) o.near.drop("boat"); }
   };
 };

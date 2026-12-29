@@ -44,6 +44,8 @@ export const MOVES = {
   talk(p, at) { p.w.pose('talk'); p.w.express('happy'); p.w.talk(true); return { end: at + 2400, off: q => q.w.talk(false) }; },
   cheer(p, at) { p.w.pose('cheer'); p.w.express('cheering'); return { end: at + 2200 }; },
   /* a hop on the spot or in full walk, each as high as its legs: Roo highest of all. The ground's shadow stays below. A line that comes late is still a whole hop */
+  /* both hands up to the rope, and down with it (chapel-bell.js). o.rope: [x, z] */
+  pull(p, at, o) { p.w.pose('cheer'); p.w.express('happy'); return { end: at + 1250, still: true, face: o.rope ? () => Math.atan2(o.rope[0] - p.x, o.rope[1] - p.z) : null }; },
   hop(p, at, o) {
     const w = p.w, H = o.calm ? .2 : HOPS[w.id] || .62, T = 2000 * Math.sqrt(2 * H / 13), t0 = Math.max(at, o.clock()), u = () => (o.clock() - t0) / T; let down = false; w.pose('jump', { speed: 16 }); w.express('happy');
     return { end: t0 + T + 150, get free() { return !down; }, get high() { const k = u(); return k > 0 && k < 1 ? 4 * H * k * (1 - k) : 0; }, get dy() { const k = u(); return k < 1 ? this.high : -Math.max(0, 1 - (k - 1) * T / 150) * .07; },

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔔 [2.784.0] — 2026-12-29 AEDT — The chapel's bell rings, and a dropped line leaves nobody alone
+
+- **The bell:** a rope hangs beside the chapel's door. "Ring the bell" pulls it: the golden bell swings and rings, white doves fly out of the tower and the picture looks up at them until you walk on. Everybody in the village sees and hears the same, quieter from further away.
+- **A dropped connection:** when the line broke for a moment, you came back unseen by everybody and walked on alone until a reload. Now you are back on your place by yourself, with where you are and what you do, also in a boat, on a ride, and when only friends may see you.
+- **The first shells:** the card "You got … shells!" no longer covers the world. It waits until you have left the village.
+- **Also:** the paving around the chapel and the workshop can be walked on, and the white birds fly forwards.
+- **For the code:** chapel-bell.js (swing worked out from the time it was pulled); square-net.js `back`, `farewell`, on.back and on.end "line"; boats.js `back`. tests/check-v2-see.js has a pretend database whose line can really be cut.
+- **Status:** On Test, not on Live. No Firebase change. Nobody has listened to the bell yet; real phones not tried.
 ## 🐛 [2.783.0] — 2026-12-29 AEDT — Scroll bars keep inside the village's round windows, and main's quick checks are green
 
 - **float.css, world-screen.css:** a long window in the village has a scroll bar that ends inside its round corners, as everywhere else.

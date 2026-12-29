@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.783.0';
-import { planet } from './planet3d.js?v=2.783.0';
-import { openLand } from './planet-land.js?v=2.783.0';
-import { rim } from './village-rim.js?v=2.783.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.784.0';
+import { planet } from './planet3d.js?v=2.784.0';
+import { openLand } from './planet-land.js?v=2.784.0';
+import { rim } from './village-rim.js?v=2.784.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.783.0';
-import { dab, bare } from './world-shadow.js?v=2.783.0';
-import { dust } from './sprint-dust.js?v=2.783.0';
-import { company, topOf } from './together3d.js?v=2.783.0';
+import { dazzle } from './water-sun.js?v=2.784.0';
+import { dab, bare } from './world-shadow.js?v=2.784.0';
+import { dust } from './sprint-dust.js?v=2.784.0';
+import { company, topOf } from './together3d.js?v=2.784.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -132,6 +132,7 @@ export async function village(o) {
     set aid(h) { aid = h; }, get aid() { return aid; }, ground: { near, passes, tall: (x, z) => tall(x, z), eye: () => eye.toArray(), aim: () => K.aim.toArray(), put: (m, x, y, z, q, lean) => P.put(m, HERE, x, y, z, q, lean), show: (x, y, z, v) => P.show(HERE, x, y, z, v), flat },
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
     roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
+    /* the chapel's bell (chapel-bell.js); how loud somebody hears it goes by how far off they stand */ bell: sq.bell, onBell(f) { sq.struck = f; },
     G, map, P, mill: sq.mill, get shade() { return shade; }, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], wades: () => !!G.me && wading.has(G.me.id), bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     /* somebody sprints: also on a way they tapped */ sprint(yes) { hurry = !!yes; }, get puffs() { return puffs.live; }, stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },

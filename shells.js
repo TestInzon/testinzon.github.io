@@ -1058,7 +1058,7 @@
   function popTick(){
     if (pop){ if (root.TPBackdrop && root.TPBackdrop.gone()) popClose(false); return; }
     if (!first || (house || {}).told){ clearInterval(popTimer); popTimer = null; return; }
-    if (busy() || windowOpen()){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened
+    if (busy() || windowOpen() || document.querySelector(".sq.open")){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened; and in the world nothing covers the view, it waits until one has left (square.js)
     if (thanked(house) && giftNow(house, clock()).open && ++giftWait < 40) return;      // the first day's gift belongs to the number: a moment, never for ever
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();

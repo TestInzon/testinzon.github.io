@@ -81,7 +81,7 @@
   /* v2.449.0 (the owner, 26 Dec 2026: "the bell sound sometimes plays a minor note, can we make sure only cheerful sound"):
      a sound that says something good is a piece of C major, goes up, and is always at its true pitch: two per cent either way is
      a third of a semitone, which sits askew on the music. The wobble is for thuds, clicks and what is heard many times over. */
-  var TRUE = { bell: 1, bellOff: 1, shell: 1, confirm: 1, toggleOn: 1, toggleOff: 1, join: 1, chat: 1, seal: 1, racePass: 1, stSeal: 1, stBest: 1 };
+  var TRUE = { chapelBell: 1, bell: 1, bellOff: 1, shell: 1, confirm: 1, toggleOn: 1, toggleOff: 1, join: 1, chat: 1, seal: 1, racePass: 1, stSeal: 1, stBest: 1 };
   function jitter(name){ return TRUE[name] ? 1 : 1 + (Math.random() * 0.04 - 0.02); }
   /* And these are heard alone: the music steps back for them and comes up again. Laid over Impostor's tune, which is in A minor,
      the bell's C and E are two thirds of a minor chord. */
@@ -236,6 +236,7 @@
     rideOff:     [200, null],
     rideLift:    [500, null],
     rideOpen:    [400, null],
+    chapelBell:  [500, null],   /* the bell of the village's chapel */
     rideSplash:  [260, null],
     rideCall: [400, function(t, j){ tone(N.G5, t, 0.09, { type: "triangle", gain: 0.10 }); tone(N.C6, t + 0.10, 0.20, { type: "triangle", gain: 0.11 }); }],
     rideCame: [900, function(t, j){ [0, 0.17].forEach(function(at, i){ tone(N.C5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.028 }); tone(N.E5, t + at, i ? 0.16 : 0.09, { type: "square", gain: 0.024 }); }); }],
@@ -469,6 +470,7 @@
     rideOff:    [["k-ride-off"], 1],
     rideLift:   [["k-ride-lift"], 1],
     rideOpen:   [["e-ride-open"], 0.8],          /* the glider's wings, and wheels into water: ElevenLabs, made for this */
+    chapelBell: [["w-bell"], 0.62],   /* drawn by code (tools/world-sounds.py), a major chord */
     rideSplash: [["e-ride-splash"], 0.7],
     twoBeat: [["k-tock"], 0.35], twoTok: [["k-lib-thud"], 0.55], twoCreak: [["k-lib-creak"], 0.45], twoSplash: [["k-fish-plop-1", "k-fish-plop-2"], 0.9], twoWater: [["k-fish-out"], 1], twoWheel: [["k-lib-creak"], 0.8],
     treePour: [["k-tree-pour"], 0.9], treeUp: [["k-tree-up"], 0.9],
@@ -492,7 +494,7 @@
   function kenPlay(name, o){
     var key = name === "stTock" && o.hi ? "stTockHi" : name, buf = kenBuf(key);
     if (!buf) return false;
-    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1), rate: jitter(name) * (o.rate || 1), at: kenLead });
+    clipStart(name, buf, { gain: KEN[key][1] * (o.soft ? 0.55 : 1) * (o.loud || 1), rate: jitter(name) * (o.rate || 1), at: kenLead });
     return true;
   }
   /* One that has no stand-in and isn't ready: a moment later is fine for a button, after that it stays silent. */

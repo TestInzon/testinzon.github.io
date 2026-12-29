@@ -18,7 +18,7 @@
      N.way(m)  N.act(what, at, x)  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
 (function(root){
 "use strict";
-var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
+var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 /* safe.js takes the quotation marks out of every word that comes from Firebase, so a look arrives as {ride:v-car}: they are put back here, or nobody would see what the others wear and ride */
@@ -27,12 +27,12 @@ function act(s){ var a = typeof s === "string" && s.length < 60 ? s.split("|") :
 /* the id of somebody seen by friends only: the same on every friend's page, small letters and numbers, so that a wave can name it. Nothing of the account can be read out of it */
 function own(uid){ var a = 0x811c9dc5, b = 0x1b873593; for (var i = 0; i < uid.length; i++){ var c = uid.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995); b ^= b >>> 13; } return "f" + (a >>> 0).toString(36).padStart(7, "0").slice(-6) + (b >>> 0).toString(36).padStart(7, "0").slice(-6); }
 function join(o){
-  var W = o.db.ref("world"), on = o.on, me = "", live = true, P = {}, F = {}, H = {}, sub = {}, off = [], U = {}, far = {}, shy = o.see === "friends", pos = null, told = null, toldAt = 0, stamped = 0, out = null, timer = 0, last = 0, near = o.near || NEAR, N, TS = root.firebase.database.ServerValue.TIMESTAMP;
+  var W = o.db.ref("world"), on = o.on, me = "", live = true, P = {}, F = {}, H = {}, sub = {}, off = [], U = {}, far = {}, shy = o.see === "friends", pos = null, told = null, toldAt = 0, stamped = 0, said = {}, cut = false, again_ = 0, turns = 0, hid = null, tMine = null, out = null, timer = 0, last = 0, near = o.near || NEAR, N, TS = root.firebase.database.ServerValue.TIMESTAMP;
   function is(k){ return k.charAt(0) === "f" ? k : "s" + k; }
   function at_(k){ return k.charAt(0) === "f" ? W.child("own/" + U[k]) : W.child("m/" + k); }
   function mineAt(){ return shy ? W.child("own/" + o.uid) : W.child("m/" + me); }
   function call(f){ if (live && on[f]) on[f].apply(on, [].slice.call(arguments, 1)); }
-  function hear(at, type, f){ var cb = at.on(type, function(s){ if (live) f(s.key, s.val()); }, function(){ if (live) lone("refused"); }); var u = function(){ at.off(type, cb); }; return u; }
+  function hear(at, type, f, soft){ var cb = at.on(type, function(s){ if (live) f(s.key, s.val()); }, function(){ if (live && !soft) lone("refused"); }); var u = function(){ at.off(type, cb); }; return u; }
   function lone(why){ if (!live) return; stop(); if (on.alone) on.alone(why); }
   function stop(){ live = false; clearTimeout(timer); clearInterval(N.clock); off.splice(0).forEach(function(f){ f(); }); Object.keys(sub).forEach(function(k){ sub[k](); }); sub = {}; Object.keys(far).forEach(function(k){ far[k](); }); far = {}; }
   function mine(s){ var up = {}; up["seats/" + s] = o.uid; up["mine/" + o.uid] = s; up["p/" + s] = { n: o.seat.n, a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS }; up["f/" + s] = pos ? txt(pos) : "0,9"; up["m/" + s] = null; up["own/" + o.uid] = null; return up; }
@@ -47,7 +47,7 @@ function join(o){
     for (var k = 0; k < Math.min(6, L.length); k++) try { var up = mine(L[k]); if (had){ up["seats/" + had] = up["p/" + had] = up["f/" + had] = up["m/" + had] = up["hide/" + had] = null; } await W.update(up); return L[k]; } catch(e){ if (!live) return ""; }
     return L.length ? "refused" : "full";
   }
-  function person(k, v){ var p = clean(is(k), v), was = P[k]; if (k === me) return; if (!p || now() - p.t > STALE || (o.blocked || {})[p.name] || (o.may && !o.may(p.name))){ if (p && (o.blocked || {})[p.name] && me && !shy && !U[k]) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); return; } if (was && was.name !== p.name) gone(k); var seen = was && sub[k]; P[k] = p; if (seen && (was.avatarId !== p.avatarId || JSON.stringify(was.look) !== JSON.stringify(p.look) || was.h !== p.h)) call("dress", p.id, p); if (!was){ count(); pick(); } }
+  function person(k, v){ var p = clean(is(k), v), was = P[k]; if (k === me){ if (p && p.name !== o.seat.n && !cut && !again_) over("line"); return; } if (!p || now() - p.t > STALE || (o.blocked || {})[p.name] || (o.may && !o.may(p.name))){ if (p && (o.blocked || {})[p.name] && me && !shy && !U[k]) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); return; } if (was && was.name !== p.name) gone(k); var seen = was && sub[k]; P[k] = p; if (seen && (was.avatarId !== p.avatarId || JSON.stringify(was.look) !== JSON.stringify(p.look) || was.h !== p.h)) call("dress", p.id, p); if (!was){ count(); pick(); } }
   function gone(k){ if (!P[k]) return; drop(k); delete P[k]; count(); }
   function count(){ call("count", Object.keys(P).length + 1); }
   function drop(k){ if (!sub[k]) return; sub[k](); delete sub[k]; if (on.out) on.out(is(k)); }
@@ -55,22 +55,41 @@ function join(o){
   function pick(){
     if (!live || !pos || !me) return; var L = Object.keys(P).filter(function(k){ return F[k] && !H[k]; }).map(function(k){ var q = N.where && N.where(is(k)) || F[k]; return [k, Math.hypot(q[0] - pos[0], q[1] - pos[1]) * (sub[k] ? .55 : 1)]; }).filter(function(e){ return e[1] < SEEN; }).sort(function(a, b){ return a[1] - b[1]; }).slice(0, near), S = {};
     L.forEach(function(e){ S[e[0]] = 1; }); Object.keys(sub).forEach(function(k){ if (!S[k]) drop(k); });
-    L.forEach(function(e){ var k = e[0]; if (sub[k]) return; var first = true, lastD = "", lastW = "", lastV = "", at = at_(k), cb = at.on("value", function(s){ if (!live || !P[k]) return; var v = s.val() || {}; if (U[k] && v.n) person(k, v); if (!P[k]) return; var m = v.w ? root.TPWay.read(v.w) : null, a = act(v.d); if (m) call("way", is(k), m); if (!m && typeof v.w === "string" && v.w !== lastW) call("line", is(k), "w", v.w, first); if ((v.v || "") !== lastV) call("line", is(k), "v", lastV = v.v || "", first); if (!a && typeof v.d === "string" && v.d !== lastD) call("line", is(k), "d", v.d, first); lastW = v.w; if (a && v.d !== lastD && (!first || now() - a.at < 2500 || /^(dance|doze|sit|two)$/.test(a.what) && !/off$/.test(a.x))) call("act", is(k), a.what, a.at, a.x); lastD = v.d; first = false; }, function(){}); sub[k] = function(){ at.off("value", cb); }; call("in", is(k), P[k], F[k]); });
+    L.forEach(function(e){ var k = e[0]; if (sub[k]) return; var first = true, lastD = "", lastW = "", lastV = "", at = at_(k), cb = at.on("value", function(s){ if (!live || !P[k]) return; var v = s.val() || {}; if (U[k] && v.n) person(k, v); if (!P[k]) return; var m = v.w ? root.TPWay.read(v.w) : null, a = act(v.d); if (m) call("way", is(k), m); if (!m && typeof v.w === "string" && v.w !== lastW) call("line", is(k), "w", v.w, first); if ((v.v || "") !== lastV) call("line", is(k), "v", lastV = v.v || "", first); if (!a && typeof v.d === "string" && v.d !== lastD) call("line", is(k), "d", v.d, first); lastW = v.w; if (a && v.d !== lastD && (!first || now() - a.at < 2500 || /^(dance|doze|sit|two|bell)$/.test(a.what) && !/off$/.test(a.x))) call("act", is(k), a.what, a.at, a.x); lastD = v.d; first = false; }, function(){}); sub[k] = function(){ at.off("value", cb); }; call("in", is(k), P[k], F[k]); });
   }
-  function send(k, v){ out = out || {}; out[k] = v; if (timer) return; timer = setTimeout(flush, Math.max(0, last + SEND - Date.now())); }
-  function flush(){ timer = 0; if (!live || !out) return; if (!me){ timer = setTimeout(flush, 400); return; } var up = out; out = null; last = Date.now(); N.sent += JSON.stringify(up).length; quiet(mineAt().update(up)); }
+  function send(k, v){ said[k] = v; out = out || {}; out[k] = v; if (timer) return; timer = setTimeout(flush, Math.max(0, last + SEND - Date.now())); }
+  function flush(){ timer = 0; if (!live || !out) return; if (!me || cut || again_){ timer = setTimeout(flush, 400); return; } var up = out; out = null; last = Date.now(); N.sent += JSON.stringify(up).length; quiet(mineAt().update(up)); }
   N = { sent: 0, clock: 0, get id(){ return me ? is(me) : ""; }, people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ send("d", what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
     line: function(key, text){ if (key === "w" || key === "d") send(key, text); else if (key === "v") send(key, text || null); },
-    here: function(x, z){ pos = [x, z]; if (!me || !live) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
-    alive: function(){ if (me && live && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet((shy ? mineAt() : W.child("p/" + me)).child("t").set(TS)); } },
-    dress: function(s){ Object.assign(o.seat, s); if (me && live) quiet((shy ? mineAt() : W.child("p/" + me)).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },
+    here: function(x, z){ pos = [x, z]; if (!me || !live || cut || again_) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
+    alive: function(){ if (me && live && !cut && !again_ && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet((shy ? mineAt() : W.child("p/" + me)).child("t").set(TS)); } },
+    dress: function(s){ Object.assign(o.seat, s); if (me && live && !cut && !again_) quiet((shy ? mineAt() : W.child("p/" + me)).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },
     hide: function(name){ o.blocked = o.blocked || {}; o.blocked[name] = true; Object.keys(P).forEach(function(k){ if (P[k].name === name){ if (!shy && !U[k]) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); } }); },
     friends: function(map){ o.friends = map || {}; if (me && live) theirs(); },
     /* how many are heard: none while I doze */
     near: function(n){ near = n == null ? o.near || NEAR : n; pick(); },
     leave: function(){ if (!live) return Promise.resolve(); var s = me; stop(); if (!s) return Promise.resolve(); var p = quiet(shy ? mineAt().remove() : W.update(none(s))); quiet((shy ? mineAt() : W).onDisconnect().cancel()); return p; } };
+  function farewell(){ var g = none(me); delete g["mine/" + o.uid]; return quiet(W.onDisconnect().update(g)); }
+  function hides(){ if (hid) hid(); H = {}; hid = hear(W.child("hide/" + me), "child_added", function(k){ H[k] = 1; gone(k); }, true); }
+  /* ── the line breaks and comes back ── Firebase has cleared my seat by then (that is what my farewell asks for), and nobody sees me any more though I see them all.
+     So once the line is there again, and also when my line in the list is gone for any other reason: the same seat again, with where I am and what I last said (how I walk, ride
+     or steer). If somebody else sits there by now, on.end "line": the page meets the village afresh */
+  function line(){ var at = o.db.ref(".info/connected"), cb = at.on("value", function(s){ if (!live) return; if (s.val() !== true){ cut = true; return; } if (cut){ cut = false; back(); } }); off.push(function(){ at.off("value", cb); if (hid) hid(); hid = null; }); }
+  async function back(){
+    var turn = again_ = ++turns, tWas = tMine, ok = function(){ return live && turn === again_ && !cut; };
+    try {
+      await (shy ? mineAt() : W).onDisconnect().cancel();      // there and back: after this I have heard what changed while I was away
+      if (shy) await new Promise(function(f){ setTimeout(f, 1500); }); if (!ok()) return;      // another page of mine that takes over is away for a moment, too
+      var now_ = (await (shy ? mineAt() : W.child("p/" + me)).once("value")).val(), up = {}; if (!ok()) return;
+      if (shy){ if ((await W.child("mine/" + o.uid).once("value")).val() != null) return over("tab"); if (!ok()) return; if (now_ && now_.n){ if (tWas && now_.t !== tWas) return over("tab"); up = now_; } else up = { n: o.seat.n, a: o.seat.a }; up.t = TS; up.f = pos ? txt(pos) : "0,9"; if (o.seat.l) up.l = o.seat.l; if (o.seat.h) up.h = o.seat.h; Object.assign(up, said); Object.keys(up).forEach(function(k){ if (up[k] == null) delete up[k]; }); await mineAt().set(up); }
+      else { var at = (await W.child("mine/" + o.uid).once("value")).val(); if (at !== me) return over(at == null ? "line" : "tab"); if (now_ && now_.n !== o.seat.n) return over("line"); up = mine(me); delete up["own/" + o.uid]; up["m/" + me] = Object.keys(said).some(function(k){ return said[k] != null; }) ? said : null; await W.update(up); }
+      if (!ok()) return; if (shy) quiet(mineAt().onDisconnect().remove()); else { farewell(); hides(); Object.keys(o.blocked || {}).length && W.child("p").once("value").then(function(s){ var A = s.val() || {}; if (live) Object.keys(A).forEach(function(k){ if ((o.blocked || {})[A[k].n]) person(k, A[k]); }); }).catch(function(){}); }
+      told = pos; stamped = toldAt = Date.now(); again_ = 0; if (on.back) on.back(N.id);
+    } catch(e){ if (ok()) over("line"); }
+  }
+  function over(why){ me = ""; stop(); if (on.end) on.end(why); }
   /* the friends who are seen by friends only: a line of each about where they are tells that they are there at all; everything else once they are near */
   function theirs(){
     var F0 = o.friends || {}; Object.keys(far).forEach(function(u){ if (!F0[u]){ far[u](); delete far[u]; gone(own(u)); } });
@@ -80,15 +99,16 @@ function join(o){
   async function shyly(){
     var had = (await W.child("mine/" + o.uid).once("value")).val(), at = W.child("own/" + o.uid), up = had == null ? {} : none(String(had)); up["own/" + o.uid] = null; await W.update(up); if (!live) return;
     var v = { n: o.seat.n, a: o.seat.a, t: TS, f: pos ? txt(pos) : "0,9" }; if (o.seat.l) v.l = o.seat.l; if (o.seat.h) v.h = o.seat.h; await at.set(v); if (!live) return quiet(at.remove());
-    me = own(o.uid); stamped = Date.now(); told = pos; toldAt = Date.now(); quiet(at.onDisconnect().remove());
+    me = own(o.uid); stamped = Date.now(); told = pos; toldAt = Date.now(); quiet(at.onDisconnect().remove()); line();
     off.push(hear(W.child("f"), "child_added", spot), hear(W.child("f"), "child_changed", spot), hear(W.child("p"), "child_added", person), hear(W.child("p"), "child_changed", person), hear(W.child("p"), "child_removed", gone));
-    off.push((function(){ var t = at.child("n"), cb = t.on("value", function(v){ if (live && v.val() == null){ me = ""; stop(); if (on.end) on.end("tab"); } }); return function(){ t.off("value", cb); }; })());
+    off.push((function(){ var t = at.child("n"), cb = t.on("value", function(v){ if (live && !cut && !again_ && v.val() == null) back(); }); return function(){ t.off("value", cb); }; })());
+    off.push((function(){ var t = at.child("t"), cb = t.on("value", function(v){ if (v.val()) tMine = v.val(); }); return function(){ t.off("value", cb); }; })());
     theirs(); N.clock = setInterval(pick, 4000); count(); if (on.seated) on.seated(N.id);
   }
   (async function(){
     try {
-      if (shy) return await shyly(); var s = await sit(); if (!live){ if (/^\d+$/.test(s)) quiet(W.update(none(s))); return; } if (s === "refused" || s === "full") return lone(s); me = s; stamped = Date.now(); told = pos; toldAt = Date.now(); var gone_ = none(s); delete gone_["mine/" + o.uid]; quiet(W.onDisconnect().update(gone_));      // the note of my seat stays: Firebase looks at each line of such a farewell alone, and that one only goes together with the seat
-      off.push(hear(W.child("f"), "child_added", spot), hear(W.child("f"), "child_changed", spot), hear(W.child("p"), "child_added", person), hear(W.child("p"), "child_changed", person), hear(W.child("p"), "child_removed", gone), hear(W.child("hide/" + s), "child_added", function(k){ H[k] = 1; gone(k); })); theirs();
+      if (shy) return await shyly(); var s = await sit(); if (!live){ if (/^\d+$/.test(s)) quiet(W.update(none(s))); return; } if (s === "refused" || s === "full") return lone(s); me = s; stamped = Date.now(); told = pos; toldAt = Date.now(); farewell();      // the note of my seat stays: Firebase looks at each line of such a farewell alone, and that one only goes together with the seat
+      off.push(hear(W.child("f"), "child_added", spot), hear(W.child("f"), "child_changed", spot), hear(W.child("p"), "child_added", person), hear(W.child("p"), "child_changed", person), hear(W.child("p"), "child_removed", function(k){ if (k !== me) return gone(k); if (!cut && !again_) back(); })); hides(); line(); theirs();
       off.push((function(){ var at = W.child("mine/" + o.uid), cb = at.on("value", function(v){ if (live && v.val() !== s){ me = ""; stop(); if (on.end) on.end(v.val() == null ? "out" : "tab"); } }); return function(){ at.off("value", cb); }; })());
       N.clock = setInterval(pick, 4000); count(); if (on.seated) on.seated(N.id);
     } catch(e){ lone("refused"); }

@@ -16,7 +16,7 @@ var W = {
   wave: ["Wave", "인사"], dance: ["Dance", "춤추기"], say: ["Say", "말하기"], photo: ["Photo", "사진"], play: ["Play", "활동"], stop: ["Stop", "그만"],
   waits: ["{name} is waiting", "{name}님이 기다리고 있어요"], waitsMore: ["{name} and {n} more are waiting", "{name}님 외 {n}명이 기다리고 있어요"], seats: ["{n} of {m} places taken", "{m}자리 중 {n}자리 찼어요"], joinIn: ["Join", "함께하기"], moreWait: ["and {n} more lobbies", "다른 로비 {n}개 더"], nobody: ["Nobody is waiting here just now.", "지금은 여기서 기다리는 사람이 없어요."],
   openIt: ["Wait here for others", "여기서 사람들 기다리기"], waiting: ["{n} waiting", "{n}명 대기 중"],
-  fast: ["Push the stick to its edge to sprint", "스틱을 끝까지 밀면 달려요"], fastKeys: ["Tap Shift to sprint", "Shift를 톡 누르면 달려요"],
+  ring: ["Ring the bell", "종 울리기"], fast: ["Push the stick to its edge to sprint", "스틱을 끝까지 밀면 달려요"], fastKeys: ["Tap Shift to sprint", "Shift를 톡 누르면 달려요"],
   how: ["Push the stick to walk", "스틱을 밀어서 걸어 보세요"], howKeys: ["Walk with W A S D, drag to look around", "W A S D로 걷고, 끌어서 둘러보세요"], inBag: ["Everything you carry is in here.", "가지고 있는 건 모두 여기 들어 있어요."],
   moves: ["Wave and dance", "인사와 춤"], cheer: ["Cheer", "환호하기"], sit: ["Sit down", "앉기"], camera: ["Camera", "카메라"], tele: ["Telescope", "망원경"], view: ["Change view", "시점 바꾸기"], jump: ["Jump", "점프"], rise: ["Stand up", "일어나기"], sound: ["Sound", "소리"], goHome: ["Go home", "집으로"], look: ["Have a look", "구경하기"], more: ["More", "더 보기"],
   down: ["Put it down", "내리기"], shoot: ["Take the photo", "사진 찍기"], zoom: ["How near", "얼마나 가까이"], who: ["Who's waiting to play", "같이할 사람을 기다려요"], nobodyYet: ["Nobody yet", "아직 없어요"], rides: ["My rides", "내 탈것"], rideNow: ["Call it", "부르기"], rideWorn: ["On your back", "등에 메고 있어요"], setDown: ["Set down here", "여기서 내려 주기"], rideGd: ["Get off your vehicle first, then come over to talk.", "먼저 탈것에서 내린 뒤 다가가서 이야기해 보세요."], rideTo: ["Ride up to it and get off at the door.", "문 앞까지 타고 가서 내리세요."], rideBag: ["Your vehicle comes when you call it from the bag.", "가방에서 부르면 탈것이 와요."], dusk: ["Night falls. The lamps go on.", "밤이 되었어요. 등불이 켜져요."], dawn: ["Good morning! The sun is coming up.", "좋은 아침이에요! 해가 떠올라요."], toNight: ["Night in {n} min", "{n}분 뒤 밤"], toDay: ["Day in {n} min", "{n}분 뒤 낮"], youHere: ["You are here", "지금 여기예요"], shore: ["Fishing and boats", "낚시와 배"],
@@ -178,7 +178,9 @@ function screen(){
   X.row({ id: "sound", icon: "sound", word: W.sound, at: 90, half: true, attr: ' data-sound-open' }); X.row({ id: "home", icon: "garage", word: W.goHome, at: 91, half: true, go: leave });
   X.jump({ icon: "jump", word: W.jump, go: hop });
   V.doors.forEach(function(d){ near.add({ id: "door:" + d.id, at: d.front, r: 2.4, icon: X.icons.door, word: W.go, go: function(){ overDraw("at:" + d.id); } }); }); V.shops.forEach(function(d){ near.add({ id: "shop:" + d.id, at: d.front, r: 2.4, icon: "search", word: W.look, go: function(){ overDraw("at:" + d.id); } }); });
-  V.benches.forEach(function(b){ near.add({ id: b.id, at: b.at, r: 2.1, icon: X.icons.seat, word: W.sit, can: function(){ return !seated() && !wet("on") && V.map.free(V.G.me.x, V.G.me.z) && !taken(b); }, go: function(){ sitOn(b); } }); }); near.add({ id: "rise", in: true, icon: X.icons.stand, word: W.rise, can: seated, go: rise });
+  V.benches.forEach(function(b){ near.add({ id: b.id, at: b.at, r: 2.1, icon: X.icons.seat, word: W.sit, can: function(){ return !seated() && !wet("on") && V.map.free(V.G.me.x, V.G.me.z) && !taken(b); }, go: function(){ sitOn(b); } }); }); if (V.bell) near.add({ id: "bell", at: V.bell.hand, r: 2.3, icon: "bell", word: W.ring, can: function(){ return V.bell.may(RRG.serverNow()) && !seated() && !wet("on"); }, go: function(){ rung(ME, RRG.serverNow()); if (S.net) S.net.act("bell", RRG.serverNow()); lookUp(); } });
+  if (V.onBell) V.onBell(function(n, loud){ var m = V.G.me, b = V.bell.hand; if (m) play("chapelBell", { loud: loud * Math.max(.10, 1 - Math.hypot(m.x - b[0], m.z - b[1]) / 75) }); });
+  near.add({ id: "rise", in: true, icon: X.icons.stand, word: W.rise, can: seated, go: rise });
   if (n) return; X.stage(0); walked = 0; setTimeout(function(){ if (X.stage() === 0) if (touch()) X.nudge(w("how")); else line(w("howKeys"), 9e5, 3, "how"); }, 900);
 }
 function touch(){ return matchMedia("(pointer: coarse)").matches; }
@@ -224,7 +226,8 @@ function meet(){
     /* a line that is no walk and no act: a ride, a seat beside somebody, an empty vehicle, a bump (square-ride.js) */
     line: function(id, key, l){ if (key === "v"){ parked[id] = l; if (J && S.people[id]) J.stands(id, l); return; } if (key === "d" && /^water\|/.test(l)){ if (S.tree && S.people[id]) S.tree.heard(id, l); return; } if (key === "d"){ var b = /^(bump|knock)\|[0-9a-z]+\|(.*)$/.exec(l); if (b){ if (J) J.act(id, b[1], b[2]); } else if (S.water) S.water.heard(id, key, l); return; } if (/^(r[a-z][.|]|o\|)/.test(l)){ rode[id] = l; if (J) J.told(id, l); return; } if (key === "w" && rode[id]){ delete rode[id]; if (J) J.told(id, l); } if (S.water) S.water.heard(id, key, l); },
     way: function(id, m){ ways[id] = m; if (rode[id]){ delete rode[id]; if (J) J.told(id, TPWay.write(m)); } V.G.told(id, m); }, act: acted, count: function(n){ if (n !== crowd){ crowd = n; paint(); } }, seated: function(){ if (J) J.seat(S.net.id); var p = V.G.me; if (p){ S.net.here(p.x, p.z); if (!riding() && !(S.water && S.water.steers)) S.net.way(p.going ? p.way : TPWay.stands(p.x, p.z, p.q, RRG.serverNow())); } water(); },      /* where I stand, to the centimetre: whoever came with me stands beside me before either has taken a step */
-    alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); water(); if (why === "tab") line(w("tab"), 6000, 0); } } });
+    back: function(){ if (J) J.seat(S.net.id); if (S.water) S.water.W.boats.back(); var p = V.G.me; if (p) S.net.here(p.x, p.z); if (did) S.net.act(did, RRG.serverNow()); },
+    alone: function(why){ S.net = null; S.why = why; if (why === "full") line(w("full"), 6000, 0); }, end: function(why){ S.net = null; gather(); if (why === "line") return meet(); water(); if (why === "tab") line(w("tab"), 6000, 0); } } });
   if (!S.unwatch && root.TPOpen) S.unwatch = TPOpen.watch(RRG._db, blockedNames, atDoors);
   if (V.G.me) S.net.here(V.G.me.x, V.G.me.z);      // known before I sit down, or the others first see me at the fountain
   S.net.where = function(id){ var q = V && V.G.place(id); return q ? [q.x, q.z] : null; };
@@ -250,12 +253,18 @@ function atDoors(list){
 function hail(g){ var id = "w:" + g + ":0"; if (V && waiting[id]) V.G.do(id, "wave", RRG.serverNow() + 200); }
 function gather(){ Object.keys(S.people).forEach(function(id){ if (V && V.aid) V.aid.send(id); delete S.people[id]; delete rode[id]; delete parked[id]; if (J) J.gone(id); if (V) V.G.leave(id); }); ways = {}; crowd = 1; paint(); }
 function friend(n){ var F = RRG.friendInfo || {}; return Object.keys(RRG.friends || {}).some(function(u){ return ((F[u] || {}).name || (RRG.friends[u] || {}).name) === n; }); }
+/* the chapel's bell: whoever pulls the rope is heard by all who are near, at the same moment */
+function lookUp(){      // the picture looks up at it and at the doves for a moment, unless one walks on
+  var K = V.look, m = V.G.me, b = V.bell, B = b.group.position, l = Math.hypot(b.foot[0] - b.hand[0], b.foot[1] - b.hand[1]), n = [(b.foot[0] - b.hand[0]) / l, (b.foot[1] - b.hand[1]) / l], x = m.x, z = m.z, t0 = RRG.serverNow(), y = V.map.height(m.x, m.z); if (calm() || K.view || riding()) return;
+  var e = [m.x + n[0] * 8.6 + n[1] * 1.6, y + 1.5, m.z + n[1] * 8.6 - n[0] * 1.6], a = [(m.x + B.x) / 2, y + 5.5, (m.z + B.z) / 2]; K.view = function view(){ if (Math.abs(RRG.serverNow() - t0) > 6200 || Math.hypot(m.x - x, m.z - z) > .5 || root.TPFloat && TPFloat.now){ if (K.view === view) K.view = null; return null; } return { eye: e, at: a }; };
+}
+function rung(id, at){ if (!V || !V.bell || Math.abs(RRG.serverNow() - at) > 9000) return; V.G.do(id, "pull", at, { rope: V.bell.hand }); if (V.bell.may(at)) V.bell.ring(at + 260); }
 function acted(id, what, at, x){
   var p = S.people[id], mine = S.net && S.net.id, to = x === mine ? ME : x; if (!p) return;
   if (what === "say"){ var s = SAYS[+x]; if (s){ speak(id, l(s)); V.G.do(id, "talk", RRG.serverNow()); } return; } if (what === "ask"){ if (x === "five:" + mine){ fiveFrom = id; sheet(); play("bell"); setTimeout(function(){ if (fiveFrom === id){ fiveFrom = ""; sheet(); } }, 9000); } return; }
   if (what === "five" && x === "helper"){ var hh = V.aid && V.aid.all.get(id); if (hh) hh.high(); return; } if (what === "five"){ V.G.do(id, "five", at, { to: to }); V.G.do(to, "five", at, { to: id }); if (to === ME){ fiveTo = ""; sheet(); setTimeout(function(){ play("clap"); }, Math.max(0, at - RRG.serverNow())); } return; }
   if (what === "two"){ if (S.two) S.two.told(id, x, at); return; }
-  if (what === "doze"){ p.doze = x !== "off"; return; } if ((what === "dance" || what === "sit") && x === "off"){ V.G.stop(id); return; } V.G.do(id, what, at, { to: to });
+  if (what === "bell") return rung(id, at); if (what === "doze"){ p.doze = x !== "off"; return; } if ((what === "dance" || what === "sit") && x === "off"){ V.G.stop(id); return; } V.G.do(id, what, at, { to: to });
 }
 function five(id){ fiveTo = id; S.net.act("ask", RRG.serverNow(), "five:" + id); V.G.near(id); overDraw(""); sheet(); setTimeout(function(){ if (fiveTo === id){ fiveTo = ""; sheet(); } }, 9500); }
 function fiveYes(){ var id = fiveFrom, far = V.G.beside(id); fiveFrom = ""; sheet(); if (far === false) V.G.near(id); setTimeout(function(){ if (!S.people[id] || !S.net) return; var at = RRG.serverNow() + 800; S.net.act("five", at, id); V.G.do(ME, "five", at, { to: id }); V.G.do(id, "five", at, { to: ME }); setTimeout(function(){ play("clap"); }, 800); }, (far === false ? .9 : far) * 1000 + 250); }

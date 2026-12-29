@@ -5,11 +5,12 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.783.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.783.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.783.0';
-import { shadows } from './world-shadow.js?v=2.783.0';
-import { worldWater, worldStream } from './world-water.js?v=2.783.0';
+import { sails, LONG } from './mill-sails.js?v=2.784.0';
+import { chapelBell } from './chapel-bell.js?v=2.784.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.784.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.784.0';
+import { shadows } from './world-shadow.js?v=2.784.0';
+import { worldWater, worldStream } from './world-water.js?v=2.784.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -82,7 +83,9 @@ export async function makeSquare(o = {}) {
   for (const [r, y] of [[1.61, .74], [.93, 1.845]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2), pm); m.position.y = y; group.add(m); } onto(pm);
   /* the mill's sails, white birds, nothing else that is alive: the people are the life of this place */
   const mill = new THREE.Group(); { const [x, y, z, ry, k] = W.mill; mill.position.set(x, y, z); mill.rotation.y = ry; mill.scale.setScalar(k); const S_ = sails({ light: !!o.light, onto }); mill.hub = S_.group; mill.add(mill.hub); /* for whoever flies: where they turn, which way they face, how far they reach, how far they have turned */ mill.is = { at: [x, y, z], q: ry, reach: LONG * k, get turn() { return mill.hub.rotation.z; } }; group.add(mill); }
-  const NB = 9, wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .16, 0, 0, -.2, -.75, .02, -.05, 0, 0, .16, .75, .02, -.05, 0, 0, -.2, -.06, 0, -.2, .06, 0, -.2, 0, 0, .34], 3)); const bird = new THREE.InstancedMesh(wing, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: u.uT, uDay: u.uDay }, vertexShader: 'uniform float uT; void main(){ vec3 p = position; float s = instanceMatrix[3].x; p.y += abs(p.x) * .75 * sin(uT * 7. + instanceMatrix[0].x * 40.) ; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.); }', fragmentShader: 'uniform float uDay; void main(){ gl_FragColor = vec4(mix(vec3(.15, .16, .30), vec3(.97, .97, 1.), uDay), 1.);\n#include <colorspace_fragment>\n}' }), NB); bird.frustumCulled = false; group.add(bird); onto(bird.material);
+  /* the chapel's bell; when it rings, white doves leave the tower and fly off in a wide circle */
+  const bell = W.bell ? chapelBell({ at: W.bell, q: W.bellry, light: !!o.light, onto: Z ? onto : null, struck: (n, loud) => { if (n === 0) flock = 0; if (api.struck) api.struck(n, loud); } }) : null; let flock = 99; if (bell) group.add(bell.group);
+  const NB = 9, NF = bell ? 8 : 0, wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .16, 0, 0, -.2, -.75, .02, -.05, 0, 0, .16, .75, .02, -.05, 0, 0, -.2, -.06, 0, -.2, .06, 0, -.2, 0, 0, .34], 3)); const bird = new THREE.InstancedMesh(wing, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: u.uT, uDay: u.uDay }, vertexShader: 'uniform float uT; void main(){ vec3 p = position; float s = instanceMatrix[3].x; p.y += abs(p.x) * .75 * sin(uT * 7. + instanceMatrix[0].x * 40.) ; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.); }', fragmentShader: 'uniform float uDay; void main(){ gl_FragColor = vec4(mix(vec3(.15, .16, .30), vec3(.97, .97, 1.), uDay), 1.);\n#include <colorspace_fragment>\n}' }), NB + NF); bird.frustumCulled = false; group.add(bird); onto(bird.material);
   const C = new THREE.Vector3(), D = new THREE.Object3D(), fr = new THREE.Frustum(), pj = new THREE.Matrix4(); let low = !!o.light, poor = false, wetAt = 0; group.traverse(m => { if (Z && m.isMesh) m.frustumCulled = false; });
   /* ── another level while one stands here ── (the owner, 28 Dec 2026: "in the bag allow to change graphics settings"; v2.777.0). Whoever came in light has plain water and no
      shadow picture. enrich(gl, cam, S) gives the ground the drawing that shows shadows, waters(light, gl, cam, S) changes the water and the river; both are got ready on the
@@ -98,7 +101,7 @@ export async function makeSquare(o = {}) {
     shade = X; const was = thin; thin = P.mats.plain = M; group.traverse(m => { if (m.material === was) m.material = M; }); return true; })().finally(() => { rising = null; })); }
   const add = async n => { const F = await world(n), w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
   const api = { haze(a, b, k) { P.u.uHz.value.set(a, b, k); },
-    group, map, mill: mill.is, file: W, u, parts, water, shops: W.shops, get light() { return low; }, set light(v) { low = !!v; },
+    group, map, bell, mill: mill.is, file: W, u, parts, water, shops: W.shops, get light() { return low; }, set light(v) { low = !!v; },
     get shade() { return shade; }, enrich, waters,
     /* Ultra low: everything as plain as can be, but for what one stands beside */ get poor() { return poor; }, set poor(v) { poor = !!v; S.points.visible = !poor; },
     /* a thing that stands in the place but was baked on its own (two.js: the mill). moving: { part: [x, y, z] } parts that turn or slide, each in a group at that point: groups[part] */
@@ -116,9 +119,11 @@ export async function makeSquare(o = {}) {
     update(t, k) { // k: { day, cam, vh, dt, fine, eye }  eye: where the camera is, in the place's own metres
       if (k.eye) { P.u.uEye.value.set(...k.eye); if (k.me) P.u.uMe.value.set(...k.me, Math.hypot(k.me[0] - k.eye[0], k.me[1] - k.eye[1], k.me[2] - k.eye[2])); else P.u.uMe.value.w = 0; P.u.uFine.value = k.fine || 0; P.u.uGlare.value = k.fine || 0; blades.group.visible = !!k.fine && !!k.at; if (blades.group.visible) blades.step(...k.at); }
       P.update(t, k); const dt_ = k.dt ?? Math.min(.06, Math.max(0, t - wetAt)); if (water) water.step(dt_, k); if (stream) stream.step(dt_, k); wetAt = t; S.tick(t, k); mill.hub.rotation.z = t * .35;
-      for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a + Math.PI, .25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); } bird.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a, -.25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); }
+      if (bell) { bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }
+      bird.instanceMatrix.needsUpdate = true;
       if (coming.length && inAt < 0) { inNow = coming.splice(0, 4); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
-    dispose() { api.gone = true; if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
+    dispose() { api.gone = true; if (bell) bell.end(); if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
   };
   return api;
 }
