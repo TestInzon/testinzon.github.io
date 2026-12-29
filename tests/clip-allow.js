@@ -14,6 +14,7 @@ export const ALLOW = [
   { s: "move", say: "mvSlide", a: "^(hand|forearm|arm)[LR]$", b: "^ear piece ", deep: .05, why: "with both wings up in joy a feather brushes what sits at the ear" },
   { s: "slide", a: "^(foot|leg|trunk|tail|body)$", b: "^the slide's floor$", deep: .11, why: "whoever sits in a round trough touches it with both feet and the seat at once: soles and fur press into the boards" },
   { s: "slide", a: "^(ear|head)$", b: "^out over the rim$", deep: .22, why: "a wide head, hat or ear leans in over the inner rim of a steep bend, a metre above it" },
+  { s: "slide", a: "^neck$", b: "^out over the rim$", deep: .06, why: "the end of a flying scarf leans in over the inner rim with its wearer, a metre above it, nothing is there to go through" },
   { s: "slide", a: "^(hand|forearm|arm)[LR]$|^neck$", b: "^out over the rim$", say: "hopping", deep: .75, why: "in a hop, up in the air, wings spread wide above the rim and a scarf flies" },
   /* air under what somebody wears: how far it may stand off (seats in clip-kit.mjs); these come first */
   { a: "^stands off$", who: "koki", b: "piece cockatoo-(sandcastle|ferry|snowglobe|cloud|bigstamp)$", deep: .078, why: "it stands on Sunny's ring of small curls, as on a cushion, and its rim comes down round them" },

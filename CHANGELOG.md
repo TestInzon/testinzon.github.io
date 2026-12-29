@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.856.0] — 2026-12-29 AEDT — The slide's entrance stands whole on the Mountain's top
+
+- **mountain-slide.js, mountain-slide3d.js:** the gate stands four metres in from the edge with two broad steps up; the first bends are laid anew (354 m in all); legs reach into steep rock, low parts rest on round stones
+- **tests/ground-under.mjs:** new: everything that stands has ground under its whole foot, village, lake and Mountain, every graphics level; tools/settle.mjs sets the village's things down
+- **world-ground.js, world-beyond.js, world-finds.js, places3d/square*:** benches, bushes, lamps, seats and stone piles that hung in the air or half over a slope stand on the ground
+- **mountain-top.js:** no flowers through the slide and its steps
+- **tests/check-v2-slide.js:** the whole entrance on even ground, and a walk to it from the hall, the tree and the road
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🌏 [2.855.0] — 2026-12-29 AEDT — In Harvest a verse is sown, grows and is harvested (not open yet)
 
 - 🌱 The place that opens next gets a purpose: a bed for each of Revelation's 404 verses. One learns a verse there step by step, from reading it to typing it whole

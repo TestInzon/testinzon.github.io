@@ -26,7 +26,7 @@ export async function lifeTree({ lite, rest = () => null } = {}) {
   o.tick(0); return o;
 }
 /* rest: a pause between two pieces of the work (TPGL.breather), for a place one walks in meanwhile */
-export async function top({ lite, hand, back, rest = () => null } = {}) {
+export async function top({ lite, hand, back, bare /* (x, z): something stands there, no grass grows through it */, rest = () => null } = {}) {
   const g = new THREE.Group(), [T, tree] = await Promise.all([baked('mountain/temple' + (lite || hand ? '-lite' : ''), { rest }), lifeTree({ lite: lite || hand, rest })]); await rest();
   const house = new THREE.Group(); house.position.set(0, -.02, HALL.z); for (const k in T) if (k !== 'left' && k !== 'right') house.add(T[k]); g.add(house);
   const hinge = ['right', 'left'].map(k => { const p = new THREE.Group(); p.position.set(k === 'right' ? 1.30 : -1.30, HALL.floor, HALL.front - .42); p.add(T[k]); house.add(p); return p; });
@@ -48,7 +48,7 @@ export async function top({ lite, hand, back, rest = () => null } = {}) {
   for (let i = 0; i < 9; i++) blade((rnd(i) - .5) * .22, (rnd(i + 3) - .5) * .22, .22 + rnd(i + 6) * .24, i / 9 * TAU + rnd(i + 9), .10 + rnd(i + 12) * .14, .016);
   { const [x, z, h] = [.10, .06, .40]; for (let i = 0; i < 6; i++) P(B, new THREE.CircleGeometry(.05, 5).rotateX(-HP), '#ffffff', [x + Math.cos(i / 6 * TAU) * .058, h, z + Math.sin(i / 6 * TAU) * .058]); P(B, new THREE.CircleGeometry(.030, 6).rotateX(-HP), '#ffd45c', [x, h + .008, z]); }
   const N = lite || hand ? 220 : 620, im = new THREE.InstancedMesh(merge(B), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), N), D = new THREE.Object3D(); let n = 0;
-  for (let k = 0; n < N && k < N * 6; k++) { const r = 14.4 * Math.sqrt(rnd(k + .21)), a = rnd(k + .43) * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z < 3.4 && Math.abs(x) < 10.2 || Math.hypot(x, z - cz) < 3.1 || Math.abs(x) < 1.7 && z > 7 || Math.hypot(x - LIFE.x, z - LIFE.z) < 1.5 || Math.abs(x) < 1.5 && z < 5) continue; D.position.set(x, 0, z); D.rotation.y = rnd(k) * TAU; D.scale.setScalar(.7 + rnd(k + .7) * .8); D.updateMatrix(); im.setColorAt(n, tint.setRGB(...dim(x, z))); im.setMatrixAt(n++, D.matrix); } im.count = n; im.frustumCulled = false; g.add(im);
+  for (let k = 0; n < N && k < N * 6; k++) { const r = 14.4 * Math.sqrt(rnd(k + .21)), a = rnd(k + .43) * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z < 3.4 && Math.abs(x) < 10.2 || Math.hypot(x, z - cz) < 3.1 || Math.abs(x) < 1.7 && z > 7 || Math.hypot(x - LIFE.x, z - LIFE.z) < 1.5 || Math.abs(x) < 1.5 && z < 5 || bare && bare(x, z)) continue; D.position.set(x, 0, z); D.rotation.y = rnd(k) * TAU; D.scale.setScalar(.7 + rnd(k + .7) * .8); D.updateMatrix(); im.setColorAt(n, tint.setRGB(...dim(x, z))); im.setMatrixAt(n++, D.matrix); } im.count = n; im.frustumCulled = false; g.add(im);
   await rest();
   /* two flags on the towers, light blue with a golden edge, so that they stand out from the sky */
   const fm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: { value: 0 }, c: { value: new THREE.Color(LIGHTBLUE) } }, vertexShader: 'uniform float t; varying vec2 u; varying float s; void main(){ u = uv; vec3 p = position; float w = uv.x * .30 * sin(uv.x * 6.5 - t * 6. + modelMatrix[3][0]); p.z += w; s = .94 + w * .9; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }',

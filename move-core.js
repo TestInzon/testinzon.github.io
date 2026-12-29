@@ -75,7 +75,7 @@ function go(s, G, y, dt){
 function against(s, w){ var p = s.vx * w.x + s.vz * w.z; if (p < 0){ s.vx -= w.x * p; s.vz -= w.z * p; } return -p; }
 function uphill(I, g, st){ return I.x * g[0] + I.z * g[1] > .3 * st; }
 /* onto the long slide, from wherever: with the speed one has */
-function chute(s, G, room){ var c = G.chute && G.chute(s.x, s.z, s.y, room); if (!c || c.u > (s.on ? 354 : 350) || c.u < 2.2 && s.on && s.vx * c.tx + s.vz * c.tz < .2) return false; s.on = true; s.kind = ""; s.n = 0; s.air = 0; s.leapt = false; s.hop = 0; s.grab = null; if (s.y < c.h) s.y = c.h; set(s, "chute"); told(s, "chute", spd(s)); return true; }
+function chute(s, G, room){ var c = G.chute && G.chute(s.x, s.z, s.y, room); if (!c || c.left < (s.on ? 1.5 : 3) || c.u < 2.2 && s.on && s.vx * c.tx + s.vz * c.tz < .2) return false; s.on = true; s.kind = ""; s.n = 0; s.air = 0; s.leapt = false; s.hop = 0; s.grab = null; if (s.y < c.h) s.y = c.h; set(s, "chute"); told(s, "chute", spd(s)); return true; }
 function land(s, G, y, I){
   var hard = -s.vy; if (G.chute){ s.y = y; if (chute(s, G, .6)){ s.vy = 0; return; } } s.y = y; s.soft = 0; var b = G.soft ? G.soft(s.x, s.z, y) : 0; if (b > 0 && hard > 2){ s.vy = up((s.down ? 4.4 : 3.0) * b); s.kind = "bounce"; s.n = 1; s.leapt = false; s.held = true; s.air = 0; set(s, "air"); told(s, "bounce", b); return; }
   s.vy = 0; s.on = true; s.since = 0; s.air = 0; s.leapt = false; s.wall = 9; var g = lean(s, G), st = Math.hypot(g[0], g[1]); told(s, "land", hard); s.hard = hard;

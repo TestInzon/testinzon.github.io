@@ -544,7 +544,7 @@ def layout():
         if n>300 or offroad(x,z)<2.5 or away_(x,z)<1 or (r<58 and z<-12) or any(math.hypot(x-p,z-q)<.6+e for p,q,e in taken) or any(math.hypot(x-p,z-q)<1.6+e for p,q,e in tk) or any((x-p)**2+(z-q)**2<1.4 for p,q,e in stand): continue
         kd=i%10
         if tilled(x,z,.3) or (kd==3 and (any(math.hypot(x-p,z-q)<3.2+e for p,q,e in tk) or any((x-p)**2+(z-q)**2<3.6 for p,q,e in stand))): continue
-        y=ly(x,z); m=M((x,y-.03,z),(0,i,0),.85+.5*R(i)); n+=1
+        y=ly(x,z); m=M((x,y-(.24 if kd<2 else .03),z),(0,i,0),.85+.5*R(i)); n+=1 # a bush sits in the grass, not on it (tools/settle.mjs)
         if kd<2: W[far(x,z)].put(bush_(i,1.0),m); SOLID.append(('c',x,z,.42)); taken.append((x,z,.6))
         elif kd==2 and wood: W[far(x,z)].put(shroom(i),m)
         elif kd==3 and i%3==0 and wood: W[far(x,z)].put(log_(i),m); SOLID.append(('c',x,z,.8)); taken.append((x,z,1.2))
