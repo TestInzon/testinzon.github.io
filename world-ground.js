@@ -40,7 +40,8 @@ export async function open(url) {
   const V = new DataView(b), n = V.getUint32(4, true), B = new Uint8Array(b), head = JSON.parse(new TextDecoder().decode(B.subarray(8, 8 + n))), P = {}; let at = 8 + n; for (const [k, l] of head.parts) { P[k] = B.subarray(at, at + l); at += l; } return { head, P };
 }
 /* breathe: TPGL.breather, so that unpacking never holds a picture up */
-export async function field({ head: w, P }, breathe) {
+/* kin: the land it is laid beside (kin.join): what stands on either and the bridges between them are kept in one list */
+export async function field({ head: w, P }, breathe, kin) {
   const { nx, nz, s, box } = w, n = nx * nz, H = new Float32Array(n), up = new Int32Array(nx), x0 = box[0], z0 = box[1], lo = P.h.subarray(0, n), hi = P.h.subarray(n), rest = async () => { const q = breathe && breathe(); if (q) await q; };
   for (let j = 0, i = 0; j < nz; j++) { let a = 0; for (let c = 0; c < nx; c++, i++) { up[c] = (up[c] + ((lo[i] | hi[i] << 8) << 16 >> 16)) | 0; a += up[c]; H[i] = w.lo + a * w.unit; } if (j % 40 === 39) await rest(); }
   const K = new Uint8Array(n).fill(2); if (P.k) for (let i = 0, q = 0; i < P.k.length; i += 2) { K.fill(P.k[i], q, q + P.k[i + 1]); q += P.k[i + 1]; }
@@ -48,18 +49,18 @@ export async function field({ head: w, P }, breathe) {
   const ground = (x, z) => { const u = Math.min(nx - 1.001, Math.max(0, (x - x0) / s)), v = Math.min(nz - 1.001, Math.max(0, (z - z0) / s)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = j * nx + i, h00 = H[q], h11 = H[q + nx + 1]; return a > b ? h00 + (H[q + 1] - h00) * a + (h11 - H[q + 1]) * b : h00 + (H[q + nx] - h00) * b + (h11 - H[q + nx]) * a; };
   const has = (x, z) => x >= x0 && z >= z0 && x <= box[2] && z <= box[3];
   /* what stands there, in cells of four metres */
-  const C = 4, cells = new Map(), key = (x, z) => Math.floor(x / C) * 4096 + Math.floor(z / C), put = o => { const e = o.r + .1; for (let a = Math.floor((o.x - e) / C); a <= Math.floor((o.x + e) / C); a++) for (let b = Math.floor((o.z - e) / C); b <= Math.floor((o.z + e) / C); b++) { const k = a * 4096 + b; (cells.get(k) || cells.set(k, []).get(k)).push(o); } };
+  const C = 4, cells = kin ? kin.cells : new Map(), key = (x, z) => Math.floor(x / C) * 4096 + Math.floor(z / C), put = o => { const e = o.r + .1; for (let a = Math.floor((o.x - e) / C); a <= Math.floor((o.x + e) / C); a++) for (let b = Math.floor((o.z - e) / C); b <= Math.floor((o.z + e) / C); b++) { const k = a * 4096 + b; (cells.get(k) || cells.set(k, []).get(k)).push(o); } };
   /* crowns: { x, z, r, up(dx, dz) → how high its leaves reach there, or -99 } */
-  const leaves = new Map(), shade = o => { for (let a = Math.floor((o.x - o.r) / C); a <= Math.floor((o.x + o.r) / C); a++) for (let b = Math.floor((o.z - o.r) / C); b <= Math.floor((o.z + o.r) / C); b++) { const k = a * 4096 + b; (leaves.get(k) || leaves.set(k, []).get(k)).push(o); } };
+  const leaves = kin ? kin.leaves : new Map(), shade = o => { for (let a = Math.floor((o.x - o.r) / C); a <= Math.floor((o.x + o.r) / C); a++) for (let b = Math.floor((o.z - o.r) / C); b <= Math.floor((o.z + o.r) / C); b++) { const k = a * 4096 + b; (leaves.get(k) || leaves.set(k, []).get(k)).push(o); } };
   /* decks one walks over: { x, z, q, half (along), wide, y, high? (how far its middle is raised), up? (how much it climbs in a metre) } a bridge, a jetty */
-  const decks = [], deck = (x, z) => { for (const d of decks) { const a = x - d.x, b = z - d.z; if (Math.abs(a) > 12 || Math.abs(b) > 12) continue; const sn = Math.sin(d.q), cs = Math.cos(d.q), l = a * sn + b * cs, m = a * cs - b * sn; if (Math.abs(l) <= d.half && Math.abs(m) <= d.wide) return d.y + (d.up || 0) * l + (d.high ? d.high * (1 - (l / d.half) ** 2) : 0); } return null; };
+  const decks = kin ? kin.decks : [], deck = (x, z) => { for (const d of decks) { const a = x - d.x, b = z - d.z; if (Math.abs(a) > d.half + 3 || Math.abs(b) > d.half + 3) continue; const sn = Math.sin(d.q), cs = Math.cos(d.q), l = a * sn + b * cs, m = a * cs - b * sn; if (Math.abs(l) <= d.half && Math.abs(m) <= d.wide) return d.y + (d.up || 0) * l + (d.high ? d.high * (1 - (l / d.half) ** 2) : 0); } return null; };
   /* what was built up there: its walls, steps and roofs as heights over its own ground (Stamp's hall; tools/world/hall.mjs). A step is walked up, a wall stands in the way, a roof one can land on */
   const B = w.hall && P.hall && w.mountain ? { ...w.hall, H: P.hall, x: w.mountain.x, z: w.mountain.z, y: w.mountain.top, sn: Math.sin(w.mountain.q), cs: Math.cos(w.mountain.q) } : null, STEP = 1.05;
   const built = (x, z) => { if (!B) return 0; const a = x - B.x, b = z - B.z; if (a * a + b * b > 400) return 0; const i = Math.floor((a * B.cs - b * B.sn - B.x0) / B.c), j = Math.floor((a * B.sn + b * B.cs - B.z0) / B.c); return i < 0 || j < 0 || i >= B.nx || j >= B.nz ? 0 : B.H[j * B.nx + i] / 10; };
   /* steps are as smooth to walk as a ramp */
   const stairs = (x, z) => { if (!B || (x - B.x) ** 2 + (z - B.z) ** 2 > 400) return 0; let S = 0, n = 0; for (const [a, b] of [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]) { const h = built(x + a, z + b); if (h <= STEP) { S += h; n++; } } return n ? S / n : 0; };
   const water = w.water ?? -1e9, river = w.river || null, at = (x, z) => has(x, z) ? K[Math.round((z - z0) / s) * nx + Math.round((x - x0) / s)] : 6;
-  const L = { w, H, K, ground, has, put, shade, decks, deck,
+  const L = { w, H, K, ground, has, put, shade, decks, deck, cells, leaves,
     built, height: (x, z) => { const d = deck(x, z); return d === null ? ground(x, z) + stairs(x, z) : d; },
     kind: (x, z) => deck(x, z) !== null || built(x, z) > .3 ? 'stone' : KIND[at(x, z)],
     deep: (x, z) => deck(x, z) !== null ? 0 : Math.max(0, water - ground(x, z)),
@@ -68,7 +69,10 @@ export async function field({ head: w, P }, breathe) {
     level: water, crown(x, z) { let y = -99; const c = leaves.get(key(x, z)); if (c) for (const o of c) { const a = x - o.x, b = z - o.z; if (a * a + b * b < o.r * o.r) y = Math.max(y, o.up(a, b)); } return y; },
     solids(x, z, r) { const S = new Set(); for (let a = Math.floor((x - r) / C); a <= Math.floor((x + r) / C); a++) for (let b = Math.floor((z - r) / C); b <= Math.floor((z + r) / C); b++) for (const o of cells.get(a * 4096 + b) || []) if (Math.hypot(o.x - x, o.z - z) < r + o.r) S.add(o); return [...S]; },
     /* the sea has no wall: sixty metres out the wind turns whoever flies there back to the nearest shore */
-    edge(x, z) { if (has(x, z) && ground(x, z) > water - .5) return null; for (let r = 10; r <= 60; r += 10) for (let i = 0; i < 16; i++) { const p = x + Math.cos(i * Math.PI / 8) * r, q = z + Math.sin(i * Math.PI / 8) * r; if (has(p, q) && ground(p, q) > water) return null; }
-      const m = w.mountain, far = !m || Math.hypot(x, z) < Math.hypot(x - m.x, z - m.z), cx = (far ? 0 : m.x) - x, cz = (far ? 0 : m.z) - z, l = Math.hypot(cx, cz) || 1; return { x: cx / l, z: cz / l }; } };
+    edge(x, z) { const has = L.has, ground = L.ground; if (has(x, z) && ground(x, z) > water - .5) return null; for (let r = 10; r <= 60; r += 10) for (let i = 0; i < 16; i++) { const p = x + Math.cos(i * Math.PI / 8) * r, q = z + Math.sin(i * Math.PI / 8) * r; if (has(p, q) && ground(p, q) > water) return null; }
+      for (const o of L.joined) { const a = o.w.mid[0] - x, b = o.w.mid[1] - z, l = Math.hypot(a, b); if (l < Math.min(Math.hypot(x, z), w.mountain ? Math.hypot(x - w.mountain.x, z - w.mountain.z) : 1e9)) return { x: a / l, z: b / l }; }
+      const m = w.mountain, far = !m || Math.hypot(x, z) < Math.hypot(x - m.x, z - m.z), cx = (far ? 0 : m.x) - x, cz = (far ? 0 : m.z) - z, l = Math.hypot(cx, cz) || 1; return { x: cx / l, z: cz / l }; },
+    /* another land of this world beside this one (Harvest, …): whoever asks goes on asking here. Where both have ground, the higher one is what one sees and stands on */
+    joined: [], join(M) { const own = { ...L }, at_ = (x, z) => M.has(x, z) && (!own.has(x, z) || M.ground(x, z) > own.ground(x, z)) ? M : own; L.joined.push(M); L.has = (x, z) => own.has(x, z) || M.has(x, z); for (const k of ['ground', 'height', 'kind', 'deep', 'free', 'top', 'built']) L[k] = (x, z) => at_(x, z)[k](x, z); } };
   return L;
 }

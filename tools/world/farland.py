@@ -1,7 +1,8 @@
 """farland.py OUT : the other lands of our small world as one sees them from the Mountain and from the shore: where each place lies (planet-spots.json, in the village's flat
 metres, see chart()), its colours, hills, sea between them. Nobody walks here: a place that is ready brings its own land, and this one steps back there."""
 import sys; from kit import *; from PIL import Image
-OUT=sys.argv[1]; S=9.; BOX=(-756.,-900.,702.,540.); NX=int((BOX[2]-BOX[0])/S)+1; NZ=int((BOX[3]-BOX[1])/S)+1
+OUT=sys.argv[1]; NEAR=True # Harvest brings its own land (harvestland.py)
+S=9.; BOX=(-756.,-900.,702.,540.); NX=int((BOX[2]-BOX[0])/S)+1; NZ=int((BOX[3]-BOX[1])/S)+1
 AT=dict(harvest=(-169,272,95),circuit=(181,315,95),beach=(412,32,90),camp=(339,-476,95),library=(-514,203,90),lodge=(-564,-396,95),train=(-102,-660,100),outback=(690,-160,100),blossom=(-800,79,95),bridge=(471,-770,80))
 COL=dict(harvest='#dcb64e',circuit='#7fb45a',beach='#ecd9a2',camp='#4f8a4c',library='#8fc07a',lodge='#eef4fa',train='#6f9a62',outback='#c8683c',blossom='#e9b3c4',bridge='#86b266'); RISE=dict(harvest=5,circuit=3,beach=1.5,camp=12,library=9,lodge=34,train=26,outback=16,blossom=14,bridge=6)
 LINK=[('harvest','circuit'),('circuit','beach'),('beach','outback'),('camp','outback'),('camp','bridge'),('library','harvest'),('library','blossom'),('blossom','lodge'),('lodge','train'),('train','bridge')]
@@ -10,7 +11,7 @@ def land(x,z):
     d=np.full(x.shape,1e9); 
     for k,(a,b,r) in AT.items(): d=np.minimum(d,np.hypot(x-a,z-b)-r)
     for p,q in LINK: d=smin(d,seg(x,z,AT[p],AT[q])-30,40)
-    d=d+26*fbm(x/90+3,z/90,3)+9*noise(x/24,z/24); home=np.minimum(np.minimum(np.hypot(x,z)-215,np.hypot(x+117,z+250)-240),np.hypot(x+238,z+92)-135); d=np.maximum(d,-home) # a sound of open water between them and us
+    d=d+26*fbm(x/90+3,z/90,3)+9*noise(x/24,z/24); home=np.minimum(np.minimum(np.hypot(x,z)-215,np.hypot(x+117,z+250)-240),np.hypot(x+238,z+92)-135); home=np.minimum(home,np.hypot(x+180,z-290)-190) if NEAR else home; d=np.maximum(d,-home) # a sound of open water between them and us
     y=-6.3-10*smooth(0,60,d)+smooth(2,-30,d)*(2.6+3.5*(1+fbm(x/55,z/55+9,3)))
     for k,(a,b,r) in AT.items(): q=np.hypot(x-a,z-b); y=y+smooth(2,-30,d)*RISE[k]*np.exp(-(q/(r*.62))**2)*(1+.5*noise(x/31,z/31))
     return y,d

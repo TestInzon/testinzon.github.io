@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.850.0] — 2026-12-29 AEDT — Harvest's ground is laid, not open yet
+
+- 🌾 The next place of the world has its ground: fields, a farmyard, an orchard, a pond and a hill, on an island south of the village. It opens once its houses are made
+- 🌉 Under the hood the land beyond the village can now be made of several pieces, joined without a loading screen
+
 ## 🐛 [2.849.0] — 2026-12-29 AEDT — On the slide everybody leans into the bend and stays clear of the rim
 
 - **square-move.js:** the body leans in towards the middle in a bend (it tipped outwards, into the rim), follows the boards at once; wings and arms point up, long tails lie on the boards
