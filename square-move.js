@@ -36,7 +36,7 @@ export function moves(o) {
   const later = o.more || (() => -99), G = window.moveGround({ map: o.map, tops: o.file || null, level: o.level, reach: o.reach, more: later, light: o.lite }); let ground = G;
   /* the ground is one object for everybody who keeps it; when the heights arrive it learns them */
   const H = { floor: (x, z, y) => ground.floor(x, z, y), wall: (x, z, y) => ground.wall(x, z, y), kind: (x, z, y) => ground.kind(x, z, y), sea: (x, z) => ground.sea(x, z), out: (x, z) => ground.out(x, z), back: (x, z) => ground.back(x, z), who: (x, z) => ground.who(x, z), soft: (x, z, y) => ground.soft(x, z, y), base: (x, z, y) => ground.base(x, z, y), above: (x, z) => ground.above(x, z), get known() { return ground.known; } };
-  let s = null, btn = false, own = null, dest = null, line = null, sentAt = 0, apart = 0, lastMode = ''; const I = { x: 0, z: 0, run: false, down: false };
+  let s = null, btn = false, own = null, dest = null, line = null, sentAt = 0, apart = 0, tried = 0, lastMode = ''; const I = { x: 0, z: 0, run: false, down: false };
   const upon = p => H.base(p.x, p.z, p.y);
   /* what the others know of me: worked out here as they do it, from my own last line. Only when that strays from where I am do they hear again */
   const send = (p, t) => { const text = T.write(s, t - s.rest * 1000, I), m = T.read(text); if (!m) return; line = { sim: T.seen(m, H), at: t }; sentAt = t; own = p.way = { k: 'm', t, x: s.x, z: s.z }; o.line(text); };
@@ -65,15 +65,16 @@ export function moves(o) {
     /* down from the air, off a ride: on they run, with the speed they came in with, wherever that is */
     from(p, k) { soon = null; line = null; dest = null; own = p.way; s = T.start(k.x, k.y, k.z, k.q); s.vx = Math.sin(k.q) * k.v; s.vz = Math.cos(k.q) * k.v; s.fin = !!SWIMS[p.w.id]; s.out = k.v > 2; if (k.y > H.floor(k.x, k.z, k.y) + .25 || H.sea(k.x, k.z) !== null) { s.on = false; s.mode = 'air'; s.off = 0; s.press = 9; } p.mv = { s, flat: 0, roll: -1, cam: k.y }; if (p.act && p.act.still) p.stop(); },
     /* how many people are in the village just now */ many: 1,
+    /* on the way to a spot no path leads to */ direct: false,
     drop() { soon = null; s = null; line = null; dest = null; }, 
     /* where this person is after dt; null: not in here */
     step(p, dt, t, stick, yaw, me) {
       if (p !== me) return other(p, t, dt); if (p.riding) { if (s) M.drop(); p.mv = null; M.pressed = false; return null; }
       let l = stick ? Math.hypot(stick.a, stick.b) : 0; const go = btn || M.pressed;
-      if (!s) { if (p.act && p.act.still && !l && (!go || p.act.rod)) /* a dance, a wave, a hand held up: the button ends it with a jump, only the rod is kept */ { M.pressed = false; return null; } if (!l && !go) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
+      if (!s) { if (p.act && p.act.still && !l && (!go || p.act.rod)) /* a dance, a wave, a hand held up: the button ends it with a jump, only the rod is kept */ { M.pressed = false; return null; } if (!l && !go && !M.direct) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
       else if (Math.hypot(p.x - s.x, p.z - s.z) > .02) { s.x = p.x; s.z = p.z; if (s.on) s.y = H.floor(s.x, s.z, p.y + .3); }      // somebody set me down elsewhere
-      if (p.way !== own) { if (p.way.k === 'p') dest = p.way; own = p.way; line = null; } if (l) dest = null;
-      if (dest && s.on && upon(s) && s.mode === 'ground' && !go) { const e = dest.pts[dest.pts.length - 1], q = dest.q; M.drop(); p.mv = null; if (o.to) o.to(e[0], e[1], q); return null; }
+      if (p.way !== own) { if (p.way.k === 'p') dest = p.way; own = p.way; line = null; } if (l) dest = null; if (!dest) M.direct = false; else if (M.direct && (tried += dt) > .5) { tried = 0; const e = dest.pts[dest.pts.length - 1]; if (o.can && o.can(s.x, s.z, e[0], e[1])) M.direct = false; }
+      if (dest && !M.direct && s.on && upon(s) && s.mode === 'ground' && !go) { const e = dest.pts[dest.pts.length - 1], q = dest.q; M.drop(); p.mv = null; if (o.to) o.to(e[0], e[1], q); return null; }
       if (l) { const c = Math.cos(yaw), n = Math.sin(yaw); I.x = c * stick.a - n * stick.b; I.z = -n * stick.a - c * stick.b; if (stick.run === null) { /* a thumb: how far it is pushed */ } } else if (dest) { const e = dest.pts[dest.pts.length - 1], a = e[0] - s.x, b = e[1] - s.z, d = Math.hypot(a, b); if (d < .3) dest = null; I.x = d > .3 ? a / d * .98 : 0; I.z = d > .3 ? b / d * .98 : 0; } else I.x = I.z = 0;
       I.run = !!(stick && stick.run) || !!dest && !!o.hurry && o.hurry(); I.down = btn || M.pressed; M.pressed = false;
       /* a press shorter than a picture still counts: did holds what happened in all the small steps of this picture */

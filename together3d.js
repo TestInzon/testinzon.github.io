@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.829.0';
-import './house-show3d.js?v=2.829.0';
-import { MOVES, span } from './together-moves.js?v=2.829.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.830.0';
+import './house-show3d.js?v=2.830.0';
+import { MOVES, span } from './together-moves.js?v=2.830.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -95,7 +95,7 @@ export function company(o) {
     for (let r = .12; r < 3; r += .12) for (let i = 0, n = Math.ceil(r * 24); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (ok(p, q)) return [p, q]; } return W3.near(x, z); };
   const to = (x, z, q = null) => { if (!me) return false; const e = spotFor(x, z, me); if (!e) return false; if (Math.hypot(e[0] - me.x, e[1] - me.z) < .06) { tell(W.stands(me.x, me.z, q == null ? me.q : q, now())); return 0; } G.rise();
     const L0 = o.soft ? [] : [...P.values()].filter(p => p && p !== me && !p.going).map(p => [p.x, p.z, Math.min(.98, Math.hypot(p.x - me.x, p.z - me.z) - .06, Math.hypot(p.x - e[0], p.z - e[1]) - .06)]), there = w => w.length && Math.hypot(w[w.length - 1][0] - e[0], w[w.length - 1][1] - e[1]) < .4; let round = L0, way = W3.passes(me.x, me.z, ...e, L0) ? [e] : W3.route(me.x, me.z, ...e, L0); if (!there(way)) { round = null; way = W3.route(me.x, me.z, ...e); }      // round whoever stands in the way; where a friend fills the only path, past them
-    if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, o.fast && o.hurry && o.hurry() ? o.fast : Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
+    if (!way.length && o.mover && !me.riding) { way = [e]; o.mover.direct = true; } /* no path there, out of the water, off a roof, over the river: straight on, swimming and climbing */ if (!way.length) return false; { const a = way.length > 1 ? way[way.length - 2] : [me.x, me.z]; if (W3.passes(...a, ...e, round)) way[way.length - 1] = e; } const pts = [[me.x, me.z], ...way].slice(0, W.MOST); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (me.act && me.act.still) me.stop(); stick = null; mx = mz = 0; const m = W.walks(pts, o.fast && o.hurry && o.hurry() ? o.fast : Math.min(4, W.pace(L) * (o.speed || 1)), now(), q); tell(m); return m.T; };
 
   /* ── the camera ── before whoever is me, a little above, and with whoever stands near in the picture too. It never goes behind the house,
      and inside it turns only as far as the walls allow (o.wide: this room was painted for more) */

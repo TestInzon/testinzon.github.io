@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.830.0] — 2026-12-29 AEDT — A tap leads out of the river too, no car stuck at a tree
+
+- **A tap** from the water, from a roof or to a spot no path leads to now brings one straight there, swimming and climbing. Before, a tap from the water did nothing
+- **A car** between two trunks turns out of there instead of left and right for good
+- **Hints** about jumping and climbing go for good once done. **tests/stuck.mjs** knows water and roofs as places one can land on
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🧪 [2.829.0] — 2026-12-29 AEDT — Walking through all ten gardens is checked again, on any computer
 
 - **tests/walk.mjs:** answers the question at the door ("To the village?", since v2.732.0) instead of pressing on the pad behind it; walks silently, because hours are walked within seconds and the browser kept up to 6 GB of sound meanwhile. **tests/way-out.mjs, shape.mjs:** wait for a busy computer.
