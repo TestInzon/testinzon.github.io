@@ -1175,6 +1175,19 @@ function rvDone(){
   rvPay(true, nd);
   sfx("finish");
 }
+// v2.NEW: one verse said out in the world, at its bed in Harvest (field.js): the same review as in Your verses, by the same rules, saved
+// and paid the same way. how: true, "near" or false; tried: a real try. One that isn't due yet, or was answered today, changes nothing
+// (early: true). Resolves nothing: it answers at once with { rec, was, early }.
+function rvSaid(store, owner, key, how, tr, tried){
+  var today = rvDay(Date.now()), was = store && store.r[key] ? JSON.parse(JSON.stringify(store.r[key])) : null;
+  if (!was || owner !== rvOwner() || was.d > today) return { rec: was, was: was, early: true };
+  rv.store = store; rv.owner = owner; rv.today = today;
+  var rec = rvSave(key, how, tr), left = rvPortion(rv.store, today).now.length;
+  if (rv.store !== store) store.r[key] = rec;      // a guest's store is read anew from the device
+  if (window.TPShells) TPShells.review({ n: tried ? 1 : 0, seen: 1, all: !left, next: left ? null : rvNextOf() });
+  try { document.dispatchEvent(new CustomEvent("tp-review-closed")); } catch(e){}
+  return { rec: rec, was: was, early: false };
+}
 // Shells by the verse (shells.js): a sitting closed half way pays for what was
 // done, the rest pays when it is done, and nothing is counted twice.
 function rvPay(all, next){
@@ -1234,7 +1247,7 @@ window.TPReview = {
   nextDay: rvNextDay, log: rvLog, passed: rvPassed, tokenise: tokeniseWords, grade: gradeRecitation,
   T: rvT, lang: rvLang, esc: esc, fmtDay: rvFmtDay, verName: rvVerName, defaultTr: rvTranslation, refList: rvRefList,
   goalPassage: rvGoalPassage, loadText: rvLoadText, verseText: rvVerseText, marksHTML: rvMarksHTML, typed: rvTyped, emptyBox: rvEmptyBox,
-  off: rvOff, switchTo: rvSwitch,
+  off: rvOff, switchTo: rvSwitch, said: rvSaid, tried: rvTried,
   hasRRG: rvHasRRG, active: rvActive, owner: rvOwner, load: function(){ return rvLoad().then(function(res){ if (window.TPBell) TPBell.dues(res.store); return res; }); },
   // The summary page starts a review with the store it loaded; closing
   // the sheet tells it to read the store again ("tp-review-closed").

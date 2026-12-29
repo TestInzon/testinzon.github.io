@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.855.0] — 2026-12-29 AEDT — In Harvest a verse is sown, grows and is harvested (not open yet)
+
+- 🌱 The place that opens next gets a purpose: a bed for each of Revelation's 404 verses. One learns a verse there step by step, from reading it to typing it whole
+- 🌾 On later days one says it again, and it grows: the blade, the ear, the full grain, then the harvest. It uses the days and rules of Your verses, and nothing withers
+
 ## 🧪 [2.854.0] — 2026-12-29 AEDT — Three village checks know what is new there
 
 - **tests/crowd.mjs:** nobody of a full village is shown inside a stall that was set down in the meantime, so they aren't counted as missing. **tests/move.mjs:** knows how fast the long slide carries (v2.840.0). **tests/world-screen.mjs:** "Sit down" beside a bench is no sixth button too many.

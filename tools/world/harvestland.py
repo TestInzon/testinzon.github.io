@@ -12,7 +12,16 @@ START=(-6.,147.); ROAD=curve([START,(HM[0]+146,HM[1]-126),(HM[0]+117,HM[1]-110)]
 WAYS=[curve(V(p)) for p in ([(13,-6),(26,-9),(46,-17),(70,-19),(92,-24),(110,-28),(126,-31),(141,-33)],[(-13,2),(-28,8),(-52,14),(-78,30),(-104,45),(-120,50),(-139,55)],[(-6,14),(-14,26),(-28,40),(-36,52),(-41,66),(-51,71),(-60,64),(-58,53),(-51,58)],[(8,13),(16,24),(18,42),(14,62),(20,84),(24,100),(28,116),(30,136)])]
 RL=Line(ROAD); WL=[Line(w) for w in WAYS]; WIDER=(.55,0,0,0) # the east way is the road on to the race day circuit; every way ends on the sand of a beach
 ways=lambda x,z:np.min(np.stack([w.near(x,z)[0]-e for w,e in zip(WL,WIDER)]),0); YARD=15.5; CREST=(HM[0]+50,HM[1]-99); MILL=(HM[0]-50,HM[1]+60); POND=(HM[0]+84,HM[1]+6,15.); BROOK=Line(curve([(POND[0]+8,POND[1]+2),(POND[0]+20,POND[1]+8),(POND[0]+30,POND[1]+5),(POND[0]+44,POND[1]+14)]))
-FIELDS=[(k,V(P)) for k,P in (('wheat',[(-88,-62),(-62,-90),(-5.5,-97),(-3.5,-52)]),('wheat',[(17,-90),(52,-86),(76,-58),(14,-46)]),('sun',[(16,-42),(74,-52),(80,-28),(40,-24)]),('wheat',[(-98,-8),(-84,-48),(-36,-44),(-34,-2)]),('stub',[(-104,12),(-98,-3),(-60,2),(-62,9)]),('wheat',[(-104,54),(-78,38),(-66,58),(-82,80)]),('pump',[(-8,30),(11,28),(11,54),(-10,54)]),('stub',[(-28,58),(9,60),(14,88),(-22,102)]),('wheat',[(26,58),(72,44),(88,62),(30,98)]))]
+# the open book: a bed for each verse of Revelation, the road its spine; coming from the village chapters 1 to 11 lie at the left, 12 to 22 at the right, one strip each. Verse v stands
+# in the strip's pair (v-1)//2, counted from the road, odd ones in the first row. STRIPS: [chapter, x, z of verse 1, +1 or -1 away from the road, how many verses]
+VERSES=[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21]; BEDX=2.45; BEDZ=1.62; PITCH=3.95; TOP=-91.2
+def strips():
+    o=[]
+    for c in range(1,23):
+        z=HM[1]+TOP+((c-1)%11)*PITCH; k=1 if c<12 else -1; L=np.array(ROAD); m=(np.abs(L[:,1]-z)<3)&(L[:,0]<HM[0]+16); e=L[m][:,0]; x=(e.max()+4.6 if k>0 else e.min()-4.6); o.append([c,round(float(x),2),round(float(z),2),k,VERSES[c-1]])
+    return o
+STRIPS=strips(); BEDS=[(c,v+1,x+k*BEDX*(v//2),z+BEDZ*(v%2)) for c,x,z,k,n in STRIPS for v in range(n)]
+FIELDS=[(k,V(P)) for k,P in (('book',[(-43,-93.5),(-3,-93.5),(-1,-46.5),(-43,-46.5)]),('book',[(9,-93.5),(49.5,-93.5),(49.5,-46.8),(8.5,-46.5)]),('wheat',[(-88,-62),(-66,-88),(-47,-93),(-46,-49)]),('sun',[(16,-42),(74,-52),(80,-28),(40,-24)]),('wheat',[(-98,-8),(-84,-48),(-36,-44),(-34,-2)]),('stub',[(-104,12),(-98,-3),(-60,2),(-62,9)]),('wheat',[(-104,54),(-78,38),(-66,58),(-82,80)]),('pump',[(-8,30),(11,28),(11,54),(-10,54)]),('stub',[(-28,58),(9,60),(14,88),(-22,102)]),('wheat',[(26,58),(72,44),(88,62),(30,98)]))]
 def infield(x,z,P): # how far inside (metres to the nearest edge, below 0 outside)
     P=np.array(P); a=0
     for i in range(4): p,q=P[i],P[(i+1)%4]; a+=p[0]*q[1]-q[0]*p[1]
@@ -95,10 +104,13 @@ def paint(W,HH,T,K,Y):
     g=np.broadcast_to(hexc('#93bd57'),X.shape+(3,)).copy(); g=mix(g,'#b9cc62',.75*smooth(.0,.7,n3+.2*n1)); g=mix(g,'#77a84b',.75*smooth(.05,.7,-n3+.25*n1)); g=mix(g,'#d3c86a',.45*smooth(.2,.8,n2)*smooth(0,.6,n3)); g=mix(g,'#c9c47a',.5*smooth(4,11,y-RIM)*smooth(-.3,.5,n1))
     fl=(noise(X/.33+9,Z/.33)>.84)*smooth(.2,.5,noise(X/9+3,Z/9)); hue=noise(X/5,Z/5+7); g=mix(g,'#f6f3e4',.8*fl*(hue>.1)); g=mix(g,'#e8574a',.85*fl*(hue<=.1)*(hue>-.4)); g=mix(g,'#f3cf57',.8*fl*(hue<=-.4))
     # the fields' floors: rows as they are ploughed, along each field's longer side
-    COL=dict(wheat=('#c99b45','#dcb45a'),stub=('#e2bf6a','#cda553'),sun=('#8f7d4c','#7b8b46'),pump=('#8f6a48','#7b8a48'))
+    COL=dict(book=('#93bd57','#86b34f'),wheat=('#c99b45','#dcb45a'),stub=('#e2bf6a','#cda553'),sun=('#8f7d4c','#7b8b46'),pump=('#8f6a48','#7b8a48'))
     for kd,P in FIELDS:
-        f=infield(X,Z,P)+.7*n2+.4*noise(X/1.7,Z/1.7); k=smooth(-.15,.35,f); e=np.array(P[1])-np.array(P[0]); e2=np.array(P[2])-np.array(P[1]); e=e if np.hypot(*e)>np.hypot(*e2) else e2; e=e/np.hypot(*e); s=X*-e[1]+Z*e[0]; per=dict(wheat=1.5,stub=1.25,sun=1.9,pump=2.4)[kd]
-        row=.5+.5*np.sin(s*TAU/per+.5*noise(X/6,Z/6)); c=mix(np.broadcast_to(hexc(COL[kd][0]),X.shape+(3,)).copy(),COL[kd][1],row); c=c*(1+.10*n1+.10*n2)[...,None]; g=g*(1-k[...,None])+c*k[...,None]; g=mix(g,'#8a7446',.35*np.exp(-((f+.1)/.5)**2))
+        f=infield(X,Z,P)+.7*n2+.4*noise(X/1.7,Z/1.7); k=smooth(-.15,.35,f); e=np.array(P[1])-np.array(P[0]); e2=np.array(P[2])-np.array(P[1]); e=e if np.hypot(*e)>np.hypot(*e2) else e2; e=e/np.hypot(*e); s=X*-e[1]+Z*e[0]; per=dict(book=PITCH,wheat=1.5,stub=1.25,sun=1.9,pump=2.4)[kd]
+        row=.5+.5*np.sin(s*TAU/per+.5*noise(X/6,Z/6)); c=mix(np.broadcast_to(hexc(COL[kd][0]),X.shape+(3,)).copy(),COL[kd][1],row); c=c*(1+.10*n1+.10*n2)[...,None]; 
+        if kd=='book': # a meadow with a mown lane between two chapters
+            zz=np.mod(Z-(HM[1]+TOP)+.8+.25*noise(X/3,Z/3),PITCH); lane=smooth(3.1,3.35,zz)*smooth(-1.,.8,f); g=mix(g,'#7fb04e',.35*k); g=mix(g,'#c3d277',.75*lane); fl=(noise(X/.31+3,Z/.31)>.80)*(1-lane)*k; hue=noise(X/4,Z/4+3); g=mix(g,'#fbf6e6',.75*fl*(hue>0)); g=mix(g,'#f3cf57',.75*fl*(hue<=0)*(hue>-.35)); g=mix(g,'#c98ad0',.7*fl*(hue<=-.35)); continue
+        g=g*(1-k[...,None])+c*k[...,None]; g=mix(g,'#8a7446',.35*np.exp(-((f+.1)/.5)**2))
     rk=smooth(1.0,1.5,st+.2*n2)*(y>WATER+1.5); rc=mix(np.broadcast_to(hexc('#cbb48f'),X.shape+(3,)).copy(),'#a88f6a',smooth(-.2,.6,noise(X/3.1,y/.9))); g=g*(1-rk[...,None])+rc*rk[...,None]
     sd=np.maximum(smooth(-9.5,-5.5,I['c']+1.8*n1),smooth(3.2,1.2,I['wet']+.8*n1)); sd=np.maximum(sd,smooth(-3.,-1.,I['isl']+.8*n1)*(I['isl']<5)); sd=np.where((I['isl']<-3),0,sd); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['wet'])); g=mix(g,'#c8b685',.8*wet)
     for q,w,on in ((I['dr'],1.95,(I['er']>4)),(I['dw'],1.3,np.ones_like(X,bool))):
@@ -122,7 +134,7 @@ if __name__=='__main__':
             p,q=ROAD[max(0,i-1)],ROAD[min(len(ROAD)-1,j)]; l=float(np.hypot(*(q-p))); BR.append(dict(x=round(float(p[0]+q[0])/2,2),z=round(float(p[1]+q[1])/2,2),q=round(math.atan2(q[0]-p[0],q[1]-p[1]),4),half=round(l/2,2),wide=2.3)); i=j
         i+=1
     print('bridges',BR)
-    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],stand=STAND,isles=r2(ISLES),yard=YARD)
+    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,isles=r2(ISLES),yard=YARD)
     print('file',write(OUT+'/harvest.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/harvest-look.png')
     for w,n in ((1024,'harvest'),(512,'harvest-s')): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)

@@ -94,5 +94,7 @@ function asked(o, kind, place, out, free){
     }).then(function(open){ if (open === false && out.ok === null && !TPWorld.shown()) done(out); });
   });
 }
-root.TPQuest = { core: CORE, ask: ask, left: left, verse: verse };
+/* a place whose quest is something else than one asked verse (the field in Harvest, field.js): once a day the first right one pays what the quest pays. → a promise of html, "" when the day had its share */
+function pays(place){ if (!left("quest", place)) return Promise.resolve(""); var slow = new Promise(function(ok){ setTimeout(function(){ ok("slow"); }, 3500); }); return Promise.race([TPShells.quest(place), slow]).then(function(r){ var n = r === "slow" || !r ? -1 : r.parts.reduce(function(a, x){ return x.k === "quest" ? a + x.n : a; }, 0); return keepsake(r && r.keep || "") + brings(n); }, function(){ return ""; }); }
+root.TPQuest = { core: CORE, ask: ask, left: left, verse: verse, pays: pays };
 })(typeof window !== "undefined" ? window : globalThis);

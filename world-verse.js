@@ -29,6 +29,9 @@
           typed() → html, once "data-wv=whole" in right()'s html was pressed and the same verse typed whole: that, and only that, is a verse learned
           whole: true  the whole verse, nothing given (the village's tree, tree.js): it is read first, then every word is hidden, and one taps the words in order or types it; the
           device suggests which, and the last choice is kept. A wrong tap rests as in Stamp and costs nothing else; a typed slip that Reviews calls nearly is put right on the spot
+          learn: true  a verse learned from nothing (the field in Harvest, field.js): it is read, then its words go away step by step (learnSteps), a long one half by half, and at the
+          end it is typed whole, every word right; one put right by its marks is written once more. A miss shows it again and goes on from the same step
+          know: true   with hide: 100, a button "I don't remember" beside "Check"      judged(j)  what was typed, as TPReview.judge saw it (null: not remembered), before right() or done()
           right(tr) → html of what it brings, or a promise of it · done(ok, last) once the window has closed, ok null when it was closed before an answer
      TPWorld.meet(place) when somebody reaches a merchant, TPWorld.met() the places met in the road's order, TPWorld.last() the last one
    Everything that decides is in the core, without a page: tests/check-v2-world-verse.js. In a browser: tests/world-verse.mjs. */
@@ -98,8 +101,15 @@ function tiles(tokens, mask, rand){
   for (var i = out.length - 1; i > 0; i--){ var j = Math.floor((rand || Math.random)() * (i + 1)), x = out[i]; out[i] = out[j]; out[j] = x; }
   return out;
 }
+/* learning a verse of n words: what is hidden step by step. Help first and less of it each time holds better than reading it over and over (Finley and others 2011), and a long
+   verse goes in halves, cut where a sentence breathes. { hide, a, b }: so many of a hundred words from word a to before word b; the last step is typed */
+function learnSteps(tokens, long){
+  var n = tokens.length, all = function(h){ return { hide: h, a: 0, b: n }; }; if (n < 5) return [all(50), { type: true }]; if (n <= long) return [all(35), all(70), { type: true }];
+  var mid = Math.round(n / 2), best = mid, far = 1e9; tokens.forEach(function(w, i){ if (i < n - 1 && /[,.;:!?”’]$/.test(w.raw)){ var d = Math.abs(i + 1 - n / 2); if (d < far){ far = d; best = i + 1; } } }); if (far <= n / 5) mid = best;
+  return [{ hide: 55, a: 0, b: mid }, { hide: 55, a: mid, b: n }, all(65), { type: true }];
+}
 function slipsFor(gaps){ return gaps < 4 ? 0 : gaps < 12 ? 1 : 2; }
-var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, slipsFor: slipsFor };
+var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, learnSteps: learnSteps, slipsFor: slipsFor };
 //__WORLD_END__
 root.TPWorldCore = CORE;
 if (typeof document === "undefined") return;
@@ -136,6 +146,12 @@ var W = {
   readIt:  ["Read it, then say it from memory.", "읽어 보고, 기억해서 말해 보세요."],
   know:    ["I know it", "외웠어요"],
   readOn:  ["Read again", "다시 읽기"],
+  aloud:   ["Read it aloud a few times. Then its words begin to hide.", "소리 내어 몇 번 읽어 보세요. 그다음 단어가 하나씩 가려져요."],
+  go:      ["I’m ready", "준비됐어요"],
+  byHeart: ["Now all of it from memory. You can also say it into your keyboard’s microphone.", "이제 모두 기억해서 써 보세요. 키보드의 마이크로 말해도 돼요."],
+  onceMore:["Now it’s right. Write it once more without the marks.", "이제 맞았어요. 표시 없이 한 번 더 써 보세요."],
+  step:    ["Step {i} of {n}", "{n}단계 중 {i}단계"],
+  forgot:  ["I don’t remember", "기억이 안 나요"],
   ways:    ["How to recite", "암송하는 방법"],
   wayTap:  ["Tap the words", "단어 누르기"],
   wayType: ["Type it", "직접 쓰기"],
@@ -236,7 +252,7 @@ function appear(o, side){
 }
 function fetchText(){
   var me = X, tr = me.tr;
-  return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; if (me.all) read(); else deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
+  return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; if (me.all || me.o.learn) read(); else deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
 }
 function close(){
   if (!el || el.hidden) return; var o = X && X.o, given = X && X.given, free = X && X.free, end = X && X.state === "miss" ? false : null, last = X && X.last; X = null; el.hidden = true; document.documentElement.classList.remove("wv-open"); if (o && o.f){ el.hidden = false; if (free && o.done) o.done(given ? true : end, last); else if (given && o.done) o.done(o.place); if (o.f.open && o.f.holds(el)) o.f.leave(); return; } sound("close");
@@ -254,24 +270,26 @@ function key(){ return X.keys[X.i]; }
 function ref(){ return RRG.refText("Revelation " + key()); }
 // the whole verse is read first; nothing is lost by coming back to it, one only begins again
 function read(){
-  X.state = "read"; $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div><div class="wv-verse is-read" tabindex="0"><span class="wv-w">' + esc(R().verseText(X.text, key())) + '</span></div><p class="wv-say" role="status">' + esc(t("readIt")) + '</p><button type="button" class="primary wv-go" data-wv="know">' + esc(t("know")) + "</button>";
+  X.state = "read"; $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div><div class="wv-verse is-read" tabindex="0"><span class="wv-w">' + esc(R().verseText(X.text, key())) + '</span></div><p class="wv-say" role="status">' + esc(t(X.o.learn ? "aloud" : "readIt")) + '</p><button type="button" class="primary wv-go" data-wv="know">' + esc(t(X.o.learn ? "go" : "know")) + "</button>";
   versionRow(); $(".wv-in").scrollTop = 0; var g = $('[data-wv="know"]'); if (g) try { g.focus({ preventScroll: true }); } catch(e){}
 }
 function waysHTML(){ return '<div class="wv-ways"><div class="wv-pick" role="group" aria-label="' + esc(t("ways")) + '">' + [["tap", "wayTap"], ["type", "wayType"]].map(function(e){ return '<button type="button" data-wv="way" data-v="' + e[0] + '" aria-pressed="' + ((X.way < 100) === (e[0] === "tap")) + '">' + esc(t(e[1])) + "</button>"; }).join("") + '</div><button type="button" class="wv-reread" data-wv="read">' + esc(t("readOn")) + "</button></div>"; }
 // a verse is dealt: at the start, after a miss, for the next one, and when another version is picked
 function deal(){
-  var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.near = null; X.rest = 0; X.wrongs = 0; X.state = "ask";
-  if (X.way < 100){ X.mask = X.last[k] = hide(X.tokens.length, X.way, X.last[k]); X.chips = X.o.f && X.mask.length > FEW ? tiles(X.tokens, X.mask.slice(0, FEW)) : tiles(X.tokens, X.mask); X.next = FEW; X.room = slipsFor(X.mask.length); }
+  var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.near = null; X.rest = 0; X.wrongs = 0; X.state = "ask"; var S = null;
+  if (X.o.learn){ X.steps = learnSteps(X.tokens, X.tr === "korean" ? 13 : 24); X.at = Math.min(X.at || 0, X.steps.length - 1); S = X.steps[X.at]; X.way = S.type ? 100 : S.hide; }
+  if (X.way < 100){ X.mask = X.last[k] = S ? hide(S.b - S.a, S.hide, (X.last[k] || []).map(function(i){ return i - S.a; })).map(function(i){ return i + S.a; }) : hide(X.tokens.length, X.way, X.last[k]); X.chips = X.o.f && X.mask.length > FEW ? tiles(X.tokens, X.mask.slice(0, FEW)) : tiles(X.tokens, X.mask); X.next = FEW; X.room = slipsFor(X.mask.length); }
   draw(); var f = $(X.way < 100 ? ".wv-chip" : "#wvBox"); if (f && !(X.way < 100 && matchMedia("(pointer: coarse)").matches)) try { f.focus({ preventScroll: true }); } catch(e){}
 }
 function draw(){
   var many = X.keys.length > 1, ask = X.way < 100;
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' + (X.free && o_from() ? '<div class="wv-from">' + o_from() + "</div>" : "") +
+    (X.steps ? '<div class="wv-dots" role="img" aria-label="' + esc(t("step", { i: X.at + 1, n: X.steps.length })) + '">' + X.steps.map(function(k, i){ return '<i class="' + (i < X.at ? "is-done" : i === X.at ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
     (many ? '<div class="wv-dots" role="img" aria-label="' + esc(t("of", { i: X.i + 1, n: X.keys.length })) + '">' + X.keys.map(function(k, i){ return '<i class="' + (i < X.i ? "is-done" : i === X.i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
     (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
-      : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p><button type="submit" class="primary wv-go">' + esc(t("check")) + "</button></form>");
+      : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p>' + (X.o.know ? '<div class="wv-two"><button type="button" data-wv="forgot">' + esc(t("forgot")) + '</button><button type="submit" class="primary">' + esc(t("check")) + "</button></div>" : '<button type="submit" class="primary wv-go">' + esc(t("check")) + "</button>") + "</form>");
   versionRow(); if (ask) verse();
-  if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
+  if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
   var box = $("#wvBox"); if (box) R().typed(box);
   $(".wv-in").scrollTop = 0;
 }
@@ -309,6 +327,7 @@ function press(a, b){
   if (a === "word") return tapped(b);
   if (a === "from") return X.state === "ask" ? other() : null;
   if (a === "whole") return whole();
+  if (a === "forgot") return forgot();
   if (a === "again" || a === "know") return a === "know" && sound("tap"), deal();
   if (a === "read"){ sound("tap"); return read(); }
   if (a === "way"){ var v = b.getAttribute("data-v"), w = v === "tap" ? TAP : 100; if (w === X.way) return; try { localStorage.setItem(WAY_KEY, v); } catch(e){} X.way = w; sound("tap"); return deal(); }
@@ -342,11 +361,13 @@ function checkTyped(){
   if (!X || X.state !== "ask" || X.way < 100) return;
   var box = $("#wvBox"), said = box.value, me = X, k = key(); if (!said.trim()){ say(t("empty"), true); box.focus(); return; }
   var judge = function(){ var parts = root.__TRANS_PARTS || {}, texts = {}; R().VERSIONS.forEach(function(v){ if (parts[v]) texts[v] = R().verseText(parts[v], k); }); return R().judge(said, texts, me.tr); };
-  var fine = function(){ return j.ok || j.look && !me.all; }, nearly = function(){ me.state = "ask"; near(j); };
-  var j = judge(); if (fine()) return right(j.tr); if (j.look) return nearly();
+  var fine = function(){ return j.ok || j.look && !me.all && !me.o.learn; }, nearly = function(){ me.state = "ask"; near(j); };
+  var j = judge(); if (fine()) return right(j.tr, j); if (j.look) return nearly();
   // right in one of the other versions? Only now are they fetched
-  me.state = "wait"; Promise.all(R().VERSIONS.map(function(v){ return R().loadText(v).catch(function(){}); })).then(function(){ if (X !== me) return; me.state = "ask"; j = judge(); if (fine()) right(j.tr); else if (j.look) nearly(); else { me.grade = j; miss(); } });
+  me.state = "wait"; Promise.all(R().VERSIONS.map(function(v){ return R().loadText(v).catch(function(){}); })).then(function(){ if (X !== me) return; me.state = "ask"; j = judge(); if (fine()) right(j.tr, j); else if (j.look) nearly(); else { me.grade = j; if (me.o.judged) me.o.judged(j); miss(); } });
 }
+/* not remembering is no mistake: no buzz and no red, the verse as it is */
+function forgot(){ var P = R(), target = P.tokenise(P.verseText(X.text, key())); X.gaveUp = true; X.grade = { target: target, grade: { marks: target.map(function(){ return { status: "correct" }; }) } }; if (X.o.judged) X.o.judged(null); miss(); }
 /* nearly: what was written stays, the words that were off are shown over it, and one puts just those right */
 function near(j){
   var n = (j.look || []).length, e = $(".wv-near"), box = $("#wvBox"); sound("flick"); X.near = j;
@@ -359,7 +380,9 @@ function miss(){
     '</p>' + (X.free && X.o.tries === false && !X.whole ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
   var g = $('[data-wv="again"], [data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
-function right(tr){
+function right(tr, j){
+  if (X.steps && X.at < X.steps.length - 1 || X.steps && X.near){ var L = X; X.state = "right"; if (X.near) X.once = true; else X.at++; sound("correct"); setTimeout(function(){ if (X === L) deal(); }, calm() ? 250 : 650); return; }
+  if (j && X.o.judged) X.o.judged(j);
   X.state = "right"; if (X.way >= 100 && !X.near) (X.typed = X.typed || {})[key()] = tr || X.tr;
   if (X.i < X.keys.length - 1){ var me = X; sound("correct"); setTimeout(function(){ if (X === me){ X.i++; deal(); } }, calm() ? 250 : 650); return; }
   if (X.free){ var it = X; it.given = true; if (it.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(it.typed), it.typed[it.keys[0]]);
@@ -373,7 +396,7 @@ function pagesNow(){ var h = house(), d = due(); return ROAD.filter(function(p){
 function sealed(brings){
   var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal");
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
-    (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
+    (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed && !X.o.learn && !X.o.know ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
   var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "read") read(); else if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });

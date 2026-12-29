@@ -1,0 +1,42 @@
+/* field-core.js · the field in Harvest, in numbers: a bed for each of Revelation's 404 verses, and how far each has grown
+   ─────────────────────────────────────────────────────────────────
+   The owner, 29 Dec 2026: "Research a bit more and if you think you can really fill it up with a purpose that makes it interactive and useful for sealing the Word go for it".
+   Why it is as it is, and what the studies say: 13pages/friends-together/world/harvest/PLAN.md.
+   There is no second memory of verses here: a bed only shows the record of Your verses (review.js), and saying a verse at its bed is its review.
+     stage  0 not learned (a flowering meadow)   1 sown   2 the blade   3 the ear   4 the full grain in the ear   5 harvested, a sheaf stands there      (Mark 4:28-29)
+     TPFieldCore.stage(record)   the farthest it ever came: nothing here withers, and nothing gets smaller
+     TPFieldCore.look(record, due)  → { stage, tired, due }     tired: the last answer was a miss, so it leans until it is right again
+     TPFieldCore.beds(book)      → [{ k: "5:9", c, v, x, z }] from the land's file (tools/world/harvestland.py: a strip for each chapter on either side of the road, like an open book)
+     TPFieldCore.at(beds, x, z)  the bed one stands at, or null        TPFieldCore.next(source, store, n)  the verses with a bag of seed on their bed
+   Checked by tests/check-v2-field.js. */
+(function(root){
+"use strict";
+//__FIELD_START__
+var LAST = 5, DAYS = [1, 3, 7, 14, 30], WIDE = 1.05, DEEP = .62;
+function log(r){ return String(r && r.h || "").split(",").map(function(s){ return (/^\d+([pmn])/.exec(s) || [])[1]; }).filter(Boolean); }
+function stage(r){
+  if (!r) return 0; var b = 1, top = 1; log(r).forEach(function(w){ b = w === "p" ? Math.min(LAST, b + 1) : w === "m" ? 1 : b; top = Math.max(top, b); });
+  return Math.max(top, Math.min(LAST, r.b || 1));
+}
+function look(r, due){ return { stage: stage(r), tired: !!(r && r.n), due: !!(r && due) }; }
+function beds(book){
+  var o = []; (book.strips || []).forEach(function(s){ for (var v = 0; v < s[4]; v++) o.push({ k: s[0] + ":" + (v + 1), c: s[0], v: v + 1, x: s[1] + s[3] * book.x * Math.floor(v / 2), z: s[2] + book.z * (v % 2) }); }); return o;
+}
+/* where one stands counts from the bed's edge, so that a long bed isn't harder to reach at its ends */
+function off(b, x, z){ return Math.hypot(Math.max(0, Math.abs(x - b.x) - WIDE), Math.max(0, Math.abs(z - b.z) - DEEP)); }
+function at(L, x, z, reach){ var best = null, d = reach === undefined ? 1.1 : reach; L.forEach(function(b){ if (Math.abs(b.x - x) > 4 || Math.abs(b.z - z) > 4) return; var e = off(b, x, z) + Math.hypot(b.x - x, b.z - z) * .02; if (e < d){ d = e; best = b; } }); return best; }
+/* with a plan or chosen verses: the next ones there that aren't learned, in their order. Else three short ones near the road for whoever has nothing yet, and for the others the verse after the newest */
+var FIRST = ["2:29", "3:22", "5:14", "13:9", "14:5", "22:21"];
+function next(source, store, n){
+  var r = store && store.r || {}, free = function(k){ return !r[k]; }, had = Object.keys(r); n = n || 3;
+  if (source && source.m !== "all" && source.keys) return source.keys.filter(free).slice(0, n);
+  if (!had.length) return FIRST.slice(0, n);
+  var all = source && source.keys || [], last = had.reduce(function(m, k){ return m && (r[m].d - DAYS[(r[m].b || 1) - 1]) > (r[k].d - DAYS[(r[k].b || 1) - 1]) ? m : k; }, ""), i = all.indexOf(last);
+  return all.slice(i + 1).concat(all.slice(0, i + 1)).filter(free).slice(0, n);
+}
+/* how many stand at each stage, of a chapter or of all: { n: verses, 1: …, 5: … } */
+function sum(L, store, c){ var o = { n: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; L.forEach(function(b){ if (c && b.c !== c) return; o.n++; var s = stage(store.r[b.k]); if (s) o[s]++; }); return o; }
+var CORE = { LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, sum: sum };
+//__FIELD_END__
+root.TPFieldCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
+})(typeof window !== "undefined" ? window : globalThis);

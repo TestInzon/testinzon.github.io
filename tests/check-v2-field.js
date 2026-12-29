@@ -1,0 +1,43 @@
+// check-v2-field.js · the field in Harvest in numbers (field-core.js), and learning a verse step by step (world-verse.js, learnSteps). Run: node tests/check-v2-field.js
+"use strict";
+const fs = require("fs"), path = require("path"), zlib = require("zlib"), root = path.join(__dirname, ".."), C = require("../field-core.js"), read = f => fs.readFileSync(path.join(root, f), "utf8");
+let ok = 0; const bad = []; const check = (n, v, x) => { if (v) ok++; else { bad.push(n); console.log("FAIL " + n + (x === undefined ? "" : ": " + JSON.stringify(x))); } };
+
+/* the land's file and the beds */
+const b = zlib.gunzipSync(fs.readFileSync(path.join(root, "places3d/beyond/harvest.land.gz"))), head = JSON.parse(b.subarray(8, 8 + b.readUInt32LE(4)).toString()), L = C.beds(head.book);
+const COUNT = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21];
+check("a bed for each of the 404 verses", L.length === 404 && new Set(L.map(e => e.k)).size === 404, L.length);
+COUNT.forEach((n, i) => check("chapter " + (i + 1) + " has its " + n + " beds", L.filter(e => e.c === i + 1).length === n && L.some(e => e.k === (i + 1) + ":" + n)));
+{ let near = 9; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const dx = Math.abs(L[i].x - L[j].x) - 2.1, dz = Math.abs(L[i].z - L[j].z) - 1.24; near = Math.min(near, Math.max(dx, dz)); } check("no two beds touch", near > .25, near); }
+check("nobody plants the road: every bed two metres from it", L.every(e => head.road.concat(...head.ways).every(p => Math.hypot(p[0] - e.x, p[1] - e.z) > 3)));
+check("like an open book: 1 to 11 on one side of the road, 12 to 22 on the other", L.every(e => e.c < 12 ? e.x > -177 : e.x < -177));
+check("one stands at the bed one stands at", L.every(e => C.at(L, e.x, e.z) === e && C.at(L, e.x + .9, e.z + .5) === e) && C.at(L, 0, 0) === null);
+
+/* how it grows: Your verses' own rule */
+const src = read("review.js"), cut = src.slice(src.indexOf("//__RV_ENGINE_START__"), src.indexOf("//__RV_ENGINE_END__")), E = new Function(cut + "; return { rvApply, rvPortion, rvEmpty, RV_GAPS };")();
+check("the days are Your verses' days", String(E.RV_GAPS) === String(C.DAYS), E.RV_GAPS);
+{ const st = E.rvEmpty(); let day = 100; st.r["5:9"] = { b: 1, d: 101, n: false, l: 0, t: 0 }; const seen = [C.stage(st.r["5:9"])], at = []; for (let i = 0; i < 4; i++) { day = st.r["5:9"].d; at.push(day - 100); E.rvApply(st, "5:9", true, day, day * 864e5, "niv2011"); seen.push(C.stage(st.r["5:9"])); }
+  check("sown, the blade, the ear, the full grain, harvested: one stage for each later day it is right", String(seen) === "1,2,3,4,5", seen); check("that is after 1, 4, 11 and 25 days", String(at) === "1,4,11,25", at);
+  E.rvApply(st, "5:9", false, 200, 1, "niv2011"); const l = C.look(st.r["5:9"], true); check("a miss takes nothing away, it only leans", l.stage === 5 && l.tired && l.due, l); E.rvApply(st, "5:9", true, 201, 1, "niv2011"); check("and stands straight again once it is right", !C.look(st.r["5:9"]).tired && C.stage(st.r["5:9"]) === 5); }
+{ const st = E.rvEmpty(); st.r["1:1"] = { b: 1, d: 101, n: false, l: 0, t: 0 }; E.rvApply(st, "1:1", true, 101, 1); E.rvApply(st, "1:1", "near", 104, 1); check("nearly right: it stays as tall as it was", C.stage(st.r["1:1"]) === 2); }
+check("a record from before the log counts too", C.stage({ b: 3, d: 9 }) === 3 && C.stage(null) === 0 && C.stage({}) === 1);
+{ let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647; for (let k = 0; k < 400; k++) { const st = E.rvEmpty(); st.r["2:2"] = { b: 1, d: 1, n: false, l: 0, t: 0 }; let was = 1, down = false; for (let i = 0; i < 30; i++) { E.rvApply(st, "2:2", rnd() < .6 ? true : rnd() < .3 ? "near" : false, 1 + i * 2, 1); const s = C.stage(st.r["2:2"]); if (s < was) down = true; was = s; } if (down) { check("nothing ever gets smaller", false, st.r["2:2"]); break; } if (k === 399) check("nothing ever gets smaller (400 lives of 30 answers)", true); } }
+
+/* the seed */
+const all = L.map(e => e.k);
+check("whoever has nothing yet gets three short verses", String(C.next({ m: "all", keys: all }, { r: {} })) === String(C.FIRST.slice(0, 3)));
+check("a study plan's next verses, in its order", String(C.next({ m: "plan", keys: ["1:1", "1:2", "1:3", "1:4", "1:5"] }, { r: { "1:1": {}, "1:3": {} } })) === "1:2,1:4,1:5");
+check("a plan that is learned asks for nothing", C.next({ m: "plan", keys: ["1:1"] }, { r: { "1:1": {} } }).length === 0);
+check("without a plan: what follows the newest one", String(C.next({ m: "all", keys: all }, { r: { "3:20": { b: 1, d: 50 }, "1:1": { b: 1, d: 20 } } })) === "3:21,3:22,4:1", C.next({ m: "all", keys: all }, { r: { "3:20": { b: 1, d: 50 }, "1:1": { b: 1, d: 20 } } }));
+
+/* learning step by step, all 404 verses in all three versions */
+require("../world-verse.js"); const g = {}; global.window = g; for (const f of ["translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"]) new Function("window", read(f))(g); const tok = new Function(src.slice(src.indexOf("//__PURE_START__"), src.indexOf("//__PURE_END__")) + "; return tokeniseWords;")(), core = globalThis.TPWorldCore; let worst = 0, most = 0;
+for (const v in g.__TRANS_PARTS) for (const ch of g.__TRANS_PARTS[v]) for (const [n, text] of ch.verses) { const T = tok(text), S = core.learnSteps(T, v === "korean" ? 13 : 24), last = S[S.length - 1]; most = Math.max(most, S.length); if (!last.type || S.slice(0, -1).some(s => s.type || !(s.b > s.a) || s.b > T.length || s.a < 0 || !(s.hide > 0 && s.hide < 100)) || S.length === 4 && (S[0].b !== S[1].a || S[1].b !== T.length || Math.abs(S[0].b / T.length - .5) > .21)) { worst++; if (worst < 4) console.log(v, ch.chapter + ":" + n, T.length, JSON.stringify(S)); } }
+check("every verse in every version goes from help to none, and ends typed whole", worst === 0, worst); check("never more than four steps", most === 4, most);
+
+/* its words, and what may never be in them */
+const F = read("field.js"), words = new Function(F.slice(F.indexOf("var W = {"), F.indexOf("var SEED")) + "; return W;")(); let odd = [];
+for (const k in words) { const p = words[k]; const each = Array.isArray(p[0]) ? p[0].map((x, i) => [x, p[1][i]]) : [p]; for (const [en, ko] of each) { if (!en !== !ko) odd.push(k); if (!en) continue; if (!/[가-힣]|^\{r\}: \{s\}$/.test(ko) || /[가-힣]/.test(en)) odd.push(k); const h = s => (s.match(/\{\w+\}/g) || []).sort().join(); if (h(en) !== h(ko)) odd.push(k + " " + h(en) + " " + h(ko)); if (/wither|die[ds]?\b|lost all|missed you|days away|waiting for days/i.test(en)) odd.push("tells off: " + k); } }
+check("every word in English and Korean, and nobody is told off", !odd.length, odd);
+check("Revelation 14's harvest is about people: it is on no button", !/14:1[4-6]|sickle|낫/.test(F.slice(F.indexOf("var W = {"), F.indexOf("var SEED"))));
+console.log(`check-v2-field: ${ok} passed` + (bad.length ? `, ${bad.length} FAILED` : "")); process.exit(bad.length ? 1 : 0);
