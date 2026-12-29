@@ -9,7 +9,7 @@
      'guide' is no merchant: the one in the village who asks which verses the world should give, with an open book in both paws. M.mark(false) takes the golden mark over its head away
    It answers whoever comes: turns its head and eyes, then the body a little, waves once. `light` takes the small files. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { built, dressed } from './characters3d-wear.js?v=11';
+import { built, dressed } from './characters3d-wear.js?v=12';
 import { loadFolk } from './characters3d.js';
 export const MERCHANTS = ['village', 'harvest', 'circuit', 'beach', 'outback', 'camp', 'bridge', 'city', 'study', 'train', 'lodge', 'blossom', 'library', 'lake', 'mountain'];      // at the hall on the Mountain's top a second dove
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), v = new THREE.Vector3();

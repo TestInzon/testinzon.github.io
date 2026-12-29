@@ -192,7 +192,7 @@
   function podium(ids, looks){ if (window.Podium3D && ids.length > 1) once("podium " + ids.join() + JSON.stringify(looks), function(){ Podium3D.warm(ids, function(){ return false; }, looks); }); }
   function looks(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].look || null; }); }      // v2.547.0: what each wears is a file of its own
   /* somebody here wears an accessory of the other thirteen: the file they are in, before the match (its address: characters3d-own.js) */
-  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=19"]); }); tinted(p); }
+  function worn(room){ var p = (room && room.players) || {}; if (Object.keys(p).some(function(k){ return p[k].look && p[k].look.acc && Object.keys(p[k].look.acc).length; })) once("worn", function(){ add(["characters3d-more.js?v=20"]); }); tinted(p); }
   /* v2.667.0: another skin colour is a picture of its own: the small one for the race and the scenes, before the match (the podium's own: Podium3D.warm) */
   function tinted(p){ var C = window.TPShellsCore, l = {}; if (!C || !C.skinOf) return; Object.keys(p).forEach(function(k){ var s = C.skinOf(p[k].avatarId, p[k].look); if (s) l["characters3d/skin/" + C.BODY[p[k].avatarId] + "-" + s + "-lite.webp?v=15"] = 1; }); l = Object.keys(l).sort(); if (l.length) once("skins " + l.join(), function(){ add(l); }); }
   function faces(room){ var p = room.players || {}; return Object.keys(p).sort().map(function(k){ return p[k].avatarId; }); }

@@ -166,8 +166,14 @@ export function hang(q, down) {
       g.setAttribute('position', p); g.setAttribute('normal', n); g.computeBoundingSphere(); laid.set(from, g); }
     m.userData.up = from; m.geometry = g; }
 }
+/* a jumper cut close to the hips is let out where the leg bends, or the fur comes through its fold with one foot up on a motorbike (29 Dec 2026). How far, in the model's own measure (somebody is .9 high there) */
+const EASE = { 'wallaby-bee': .024 }, eased = new WeakSet();
+function ease({ position: P, skinIndex: I, skinWeight: W }, C, far) {
+  if (eased.has(P)) return; eased.add(P); const N = C.skeleton.bones.map(b => /^(leg|foot|tail)/.test(b.name)); let mid = 0, low = 9; for (let i = 0; i < P.count; i++) { mid += P.getZ(i) / P.count; low = Math.min(low, P.getY(i)); }
+  for (let i = 0; i < P.count; i++) { let l = 0; for (let j = 0; j < 4; j++) if (N[I.getComponent(i, j)]) l += W.getComponent(i, j); const x = P.getX(i), z = P.getZ(i) - mid, k = 1 + far * 4 * l * (1 - l) * Math.min(1, Math.max(0, (P.getY(i) - low - .02) / .05)) / (Math.hypot(x, z) || 1); P.setX(i, x * k); P.setZ(i, mid + z * k); }
+}
 export function mesh(C, key, hex, light) {
-  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex), see = m.clear !== undefined && glassOf(g, m.clear);
+  const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex), see = m.clear !== undefined && glassOf(g, m.clear); if (EASE[key]) ease(g.attributes, C, EASE[key]);
   if (m.bone !== 'skin') return { bone: m.bone, crest: m.crest, mesh: over(new THREE.Mesh(g, material()), see && new THREE.Mesh(see, clear())) };
   const s = new THREE.SkinnedMesh(g, material()); s.bind(C.skeleton, new THREE.Matrix4()); if (see) { const w = new THREE.SkinnedMesh(see, clear()); w.bind(C.skeleton, new THREE.Matrix4()); over(s, w); } return { bone: null, thick: m.thick, mesh: s };
 }

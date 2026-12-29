@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐝 [2.841.0] — 2026-12-29 AEDT — Wally's feet stay out of the bee costume in the race car
+
+- **Mended:** sitting in the car, Wally's drawn up feet went into the lower edge of the bee costume, hidden below the car's rim. They sit a little further forward now, in the races and in the village
+- **Mended:** on the motorbike a bit of fur came through the bee costume at the hip. The costume is let out where the leg bends
+- **Looked at:** all ten characters in the race car with every piece they can wear and every pair of pieces, and on every vehicle of the village with every piece
+- **Also:** the best row of skipping stones goes from a shared device at sign-out, like the other bests
+- **Check:** `node tests/clip.mjs` now measures the village's vehicles with everything that can be worn as well. Clothes that bend with the body were left out until v2.819.0, and the race's part had not been read since
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## ✨ [2.840.0] — 2026-12-29 AEDT — A long slide winds down the whole Mountain
 
 - **mountain-slide.js, mountain-slide3d.js:** a gate beside Stamp's hall, then 360 metres of wooden slide down to the meadow before the village, about half a minute. The stick steers, Jump hops, back brakes; one gets on and off anywhere, and flies off at its end. Drawn from the same numbers it carries by
