@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.823.0] — 2026-12-29 AEDT — Hints come one at a time and leave the ride to you
+
+- **One hint, a few seconds:** in the village a hint stands for three to five seconds, and the next one waits at least nine
+- **None at speed:** while driving fast, or gliding once the wind has lifted you, no hint stands in the picture
+- **Gone for good once you have done it:** drive off, and how to drive is never told again. A hint that never got its moment isn't counted as seen
+- **Mended:** birds taking off were told how to drive a car; the hang glider's hint named the wrong key on a computer; whoever carries a glider was told to call a vehicle from the bag
+- **Shorter words** for the glider and the birds, English and Korean
+- **Status:** On Test, not on Live. No change in Firebase. Tried on every kind of ride on our own copy, real phones not tried
+
 ## 🐛 [2.822.0] — 2026-12-29 AEDT — The helper's lantern no longer goes through its own body
 
 - **helper3d.js:** as a helper sits down on the bench or gets up, it sets its lantern down at its side: the lantern now goes round in front of the body instead of through it (Kiki 0.37 m deep, Wommy 0.20). On the grass, Paddy and Wommy sit a hand's breadth further apart, their heads touched for a moment.
