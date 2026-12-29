@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.798.0] — 2026-12-29 AEDT — Going down to the reef no longer stands still
+
+- **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
+- **On a slow phone the picture stood still for almost half a second** as the water opened: the reef's drawings are put together before that now, behind the water that closes. About a tenth is left
+- **Only fish that can be seen are drawn:** whole schools behind one's back were drawn too. How many swim there stays the same
+- **The reef has a limit for each Graphics level now,** as the village has: tests/village-light.mjs goes down there and looks once round
+- **Status:** On Test, not on Live. No change in Firebase. Measured on a slowed down browser on our own computer; no real phone yet
 ## ⚡ [2.797.0] — 2026-12-29 AEDT — The last short stops in the village are gone
 
 - **The owner's words:** "optimisation so that slow devices don't miss out on the experience"

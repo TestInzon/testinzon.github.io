@@ -38,7 +38,7 @@ root.TPDive = function(o){
       D = await M.reef({ gl: V.gl, look: K, who: w.id, w: w, light: V.light, calm: o.calm(), day: o.day, has: st.has, set: st.set }); if (dead){ leave(true); return; }
       D.on.set = function(i){ o.play("diveSet", { rate: NOTE[Math.min(11, i)] }); paint(); }; D.on.breath = function(){ o.play("diveBreath"); };
       V.stick = function(x, y){ D.want.x = x; D.want.z = y; }; hands(true); on = true; host.classList.add("diving"); draw(); try { history.pushState({ dive: 1 }, ""); pushed = true; } catch(e){}
-      D.blind = true; D.step(.016); if (V.gl.compileAsync) await Promise.race([V.gl.compileAsync(D.S, D.C).catch(function(){}), wait(4000)]); D.blind = false; size(); D.step(.016); if (dead){ return; }
+      D.blind = true; D.step(.016); await TPGL.ready(V.gl, D.S, D.C, null, 4000, function(){ return dead; }); /* its drawings and pictures on the side, behind the water that closes (v2.798.0) */ if (dead) return; D.blind = false; size(); D.step(.016); if (dead){ return; }
       last = performance.now(); raf = requestAnimationFrame(loop); if (root.TPSfx && TPSfx.amb) TPSfx.amb("k-dive-sea", .5, 12); var n = 12 - st.has.length - st.set.length; o.say(n === 12 ? l(D.helm ? W.lent : W.own) : n === 1 ? l(W.one) : n ? l(W.more, n) : l(W.full), 5600); await cover(false);
     } catch(e){ console.warn("reef", e); leave(true); await cover(false); o.say(l(W.fail), 5000); }
     busy = false;
