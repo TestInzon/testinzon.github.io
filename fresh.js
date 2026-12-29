@@ -56,7 +56,10 @@
     each("tp_kept|", drop);   // rounds still on their way (app-common.js)
     each("tp_house|", drop); drop("tp_house_pic");   // shells, and what they got (shells.js)
     var gh = read("tp_house_guest"); if (gh && !(gh.born && !old(gh.born))) drop("tp_house_guest");   // a guest's shells would go along into a new account
-    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (c && c.profile && (c.profile.home || c.profile.waves)){ delete c.profile.home; delete c.profile.waves; write(k, c); } if (l && (l.col || l.ride || l.paint || l.acc || l.off)){ delete l.col; delete l.ride; delete l.paint; delete l.acc; delete l.off; write(k, c); } });   // the eye colour stays, like the name
+    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (c && c.profile && (c.profile.home || c.profile.waves)){ delete c.profile.home; delete c.profile.waves; write(k, c); } if (l && (l.col || l.ride || l.paint || l.acc || l.off || l.skin)){ delete l.col; delete l.ride; delete l.paint; delete l.acc; delete l.off; delete l.skin; write(k, c); } });   // the eye colour stays, like the name
+    // The village and the world: a page or a watering still on its way, verses that wait, pearls found, merchants met (world-verse.js,
+    // tree-net.js, verse-quest.js, reef.js, verse-source.js). By account; what a guest found stays with the guest, like their chapters
+    ["tp_world_due|", "tp_world_met|", "tp_tree_due|", "tp_quest|", "tp_reef|", "tp_verses_plan|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
     drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
     try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}

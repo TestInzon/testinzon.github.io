@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.868.0] — 2026-12-29 AEDT — Skin colours, the village and Harvest start fresh with everything else on opening day
+
+- **Switched off until opening day, like before:** nobody loses anything now. On the day 13 Pages goes Live, everybody starts with the same 40 shells (the testers with 500) and in their character's usual colour, whether a colour was bought or worn from the free days.
+- **From the village and Harvest** the bag, My book, keepsakes and what is still on its way in a browser start fresh as well (`fresh.js`). Stickers and verses from friends stay, and so do names, friends and settings.
+- 🧪 `tests/check-v22000.js` now also finds choices whose name stands in a constant, the parts of what a character wears, and copies a page keeps on the device for one account. Seven kinds had been added since Christmas without being sorted, and the fresh start would have stopped at them.
+- ⚠️ Rehearsed on the private copy only, never with real accounts.
+
 ## 🐚 [2.867.0] — 2026-12-29 AEDT — Skin colours have a price, and the outlandish ones cost more
 
 - Your character's usual colour is always free. A lighter or darker one costs 80 shells, one borrowed from another animal 200, and one nobody would meet in nature 400.
