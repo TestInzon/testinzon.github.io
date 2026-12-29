@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.860.0] — 2026-12-29 AEDT — Harvest's quokka is there in person
+
+- **Harvest's merchant** (not open yet) had goods and a verse on Test, but the quokka's own 3D file was missing. It is there now.
+- Checks: tests/check-v2-beyond-shops.js already asks for every place's body; it runs before each upload of this part now.
 ## 🌏 [2.859.0] — 2026-12-29 AEDT — Harvest is open: a farm where verses grow
 - Out through the village's south gate, over three bridges: Harvest, on the same map
 - A field with a bed for every verse of Revelation: sow one by learning it, come back on later days, and it grows as long as you still know it

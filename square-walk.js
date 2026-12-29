@@ -7,16 +7,16 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.859.0';
-import { planet } from './planet3d.js?v=2.859.0';
-import { openLand } from './planet-land.js?v=2.859.0';
-import { rim } from './village-rim.js?v=2.859.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.860.0';
+import { planet } from './planet3d.js?v=2.860.0';
+import { openLand } from './planet-land.js?v=2.860.0';
+import { rim } from './village-rim.js?v=2.860.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.859.0';
-import { dab, bare } from './world-shadow.js?v=2.859.0';
-import { moves } from './square-move.js?v=2.859.0';
-import { dust } from './sprint-dust.js?v=2.859.0';
-import { company, topOf } from './together3d.js?v=2.859.0';
+import { dazzle } from './water-sun.js?v=2.860.0';
+import { dab, bare } from './world-shadow.js?v=2.860.0';
+import { moves } from './square-move.js?v=2.860.0';
+import { dust } from './sprint-dust.js?v=2.860.0';
+import { company, topOf } from './together3d.js?v=2.860.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, gatesOf = L => L.flatMap((p, i) => p[3] === 2 ? [[(p[0] + L[(i + 1) % L.length][0]) / 2, (p[1] + L[(i + 1) % L.length][1]) / 2]] : []), HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -130,11 +130,11 @@ export async function village(o) {
      there, and if it can't come, the village ends at its fence as before; then all that is left of the fence is a piece beside each road, and the gates stand open */
   /* everybody else of a full village, as small pictures (crowd3d.js); fetched only once there are more people than stand here in full */
   let mass = null, massing = false; async function many(list) { if (dead) return; if (mass) return mass.set(list); if (!list.length || massing) return; massing = true;
-    try { const M = await import('./crowd3d.js?v=2.859.0'), c = await M.crowd({ onto: sq.onto, height: map.height, clear: map.free, light: lite, calm: !!o.calm }); if (!dead) { c.group.updateMatrixWorld(true); await window.TPGL.ready(gl, c.group, cam, S, 4000, () => dead); } if (dead) return c.end(); S.add(c.group); mass = c; c.set(list); } catch (e) { massing = false; } }
+    try { const M = await import('./crowd3d.js?v=2.860.0'), c = await M.crowd({ onto: sq.onto, height: map.height, clear: map.free, light: lite, calm: !!o.calm }); if (!dead) { c.group.updateMatrixWorld(true); await window.TPGL.ready(gl, c.group, cam, S, 4000, () => dead); } if (dead) return c.end(); S.add(c.group); mass = c; c.set(list); } catch (e) { massing = false; } }
   /* the places on the road that are open. ?lands=none leaves them out (for a look at one thing alone) */ const LANDS = (/[?&]lands=([a-z,]+)/.exec(location.search) || [, 'harvest'])[1].split(',').filter(n => n === 'harvest');
-  let going = null, slide = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.859.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead, lands: LANDS }); if (!B || dead) { if (B) B.end(); return null; }
+  let going = null, slide = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.860.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead, lands: LANDS }); if (!B || dead) { if (B) B.end(); return null; }
     B.step(0, { eye: eye.toArray(), cam: cam.position, eyes: cam, scene: S, day, fine: 0, vh: h }); B.group.updateMatrixWorld(true); await window.TPGL.ready(gl, B.group, cam, S, 6000, () => dead); if (dead) { B.end(); return null; } S.add(B.group); out = B; for (let i = 0; i < 90 && !dead && (later.length || kept.length || i < 3); i++) await new Promise(r => setTimeout(r, 34)); if (dead) return null;
-    window.TPSlide.over(B.field); B.lay(); slide = await (await import('./mountain-slide3d.js?v=2.859.0')).slide3d({ P, id: HERE, B, light: lite, rest: window.TPGL.breather(lite ? 3 : 5) }); if (dead) { slide.end(); return null; } B.slide = slide; B.group.add(slide.group); slide.group.updateMatrixWorld(true); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true }); fence.end(); fence = F; S.add(F.group); for (const n of LANDS) { await B.join(n).catch(e => console.warn('land', n, e)); if (dead) return null; } return B; })().catch(e => { console.warn('beyond', e); return null; }));
+    window.TPSlide.over(B.field); B.lay(); slide = await (await import('./mountain-slide3d.js?v=2.860.0')).slide3d({ P, id: HERE, B, light: lite, rest: window.TPGL.breather(lite ? 3 : 5) }); if (dead) { slide.end(); return null; } B.slide = slide; B.group.add(slide.group); slide.group.updateMatrixWorld(true); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true }); fence.end(); fence = F; S.add(F.group); for (const n of LANDS) { await B.join(n).catch(e => console.warn('land', n, e)); if (dead) return null; } return B; })().catch(e => { console.warn('beyond', e); return null; }));
   const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act || G.me.felt) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
   /* ── a tap ── somebody, a house, a stall, or the ground */
   const ray = new THREE.Raycaster(), mid = new THREE.Vector3(), hits = (x, y, z, r) => { P.show(HERE, x, y, z, mid); const l = mid.sub(ray.ray.origin).dot(ray.ray.direction); return l > 0 && ray.ray.distanceToPoint(P.show(HERE, x, y, z, mid)) < r ? l : 0; };
