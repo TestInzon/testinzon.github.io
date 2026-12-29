@@ -54,5 +54,7 @@ const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  
   { const L = Object.values(db.tree.log); check("without a name nothing of a person stands in the list", L.some(e => !e.n) && L.every(e => Object.keys(e).every(k => "tvan".includes(k)))); }
   check("tidying takes only what is older than a week, whatever comes back", /if \(\(e\.val\(\) \|\| \{\}\)\.t <= old\) up\[e\.key\] = null/.test(require("fs").readFileSync(require("path").join(__dirname, "..", "tree-net.js"), "utf8")));
   { const css = require("fs").readFileSync(require("path").join(__dirname, "..", "world-verse.css"), "utf8"); check("the seal and a new word come in larger than they stay: no bar shows at the foot of the window", /\.wv-in\{[^}]*overflow:hidden auto/.test(css) && /\.wv-verse\{[^}]*overflow:hidden auto/.test(css)); }
+  check("a slow device whose first picture of the can comes after it was tipped back still knows where the water came from", /if \(u < DRY\[0\] \|\| !e\.out\) e\.rose\(/.test(read("tree-can3d.js")));
+  check("the bubble, the windows and the reciting float at the tree; the card is only for a device without 3D", /floats\(\) *\?|if \(floats\(\)\)/.test(read("tree.js")) && /f\.hold\(true\)/.test(read("tree.js")));
   console.log(`check-v2-tree: ${pass} checks passed` + (fail ? `, ${fail} FAILED` : "")); process.exit(fail ? 1 : 0);
 })();

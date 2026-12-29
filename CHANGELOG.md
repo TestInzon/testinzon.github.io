@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.778.0] — 2026-12-29 AEDT — The tree's windows float in the village
+
+- **Why:** the owner's words: "Itd be great if these uis in the overworld were floating over the world", and "not break immersion by pulling up a full screen menu". The tree still opened a large card over a darkened village.
+- **Now** a small bubble stands at the tree: how many verses so far, a verse to say, and "Recite it", "Choose" or "Log". One picks a verse, reads it, taps or types it, and looks up who watered the tree in a small window there. On an upright phone it takes at most half of the picture, and the tree and one's own character stay in view.
+- **Slow devices** get the same windows, from Ultra low up. Only a device without 3D, where the village is a flat picture, keeps the card.
+- **Also mended:** when a slow device lost a second or two just while the can poured, the village stood still for a moment more.
+- **For the code:** tree.js (floats(), talk(), ask()), square.js. float.js has two new options: `tall` (how much of a tall speaker is seen) and `clear` (who may not come between). world-verse.css fits the reciting to small phones. Check in tests/tree.mjs.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## 🎚️ [2.777.0] — 2026-12-29 AEDT — Graphics in the village's bag
 
 - **The owner's words:** "in the bag allow to change graphics settings"

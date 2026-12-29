@@ -7,9 +7,10 @@
    both in the free part of the picture. On a phone held upright it all lies low, at most half the picture, and the two stand above it; on an open Fold, a phone on its
    side and a computer it hangs beside the speaker. Words stay flat and upright, placed by a point in the world.
 
-     const f = TPFloat({ V, host, at, high, near, calm, play, label, back, done, cam, noBack })
+     const f = TPFloat({ V, host, at, high, tall, clear, near, calm, play, label, back, done, cam, noBack })
         V       the village (square-walk.js)              host    the element the world is drawn in (its size counts)
         at      [x, z] of the speaker, or a function      high    where its mouth is, metres above the ground (.9)
+        tall    how much of the speaker is to be seen, metres (a tree; without it a character)        clear   [[x, z]] who stands there and may not come between
         cam     false: the camera stays as it is, only the picture moves over a little (one's own bag, a door, while riding)
         angle   from which side one sees the two, where the speaker knows it better: radians from the line between them, or a function of that line's own direction
         noBack  whoever calls has the phone's back button in hand already
@@ -50,6 +51,7 @@ function Talk(o, from_){
   function choose(me){      // from which side: where no house stands between, the speaker's face more than mine
     var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw;
     [.95, -.95, 1.25, -1.25, .6, -.6, 1.5, -1.5, .3, -.3].forEach(function(b, i){ var n = Math.sin(a + b), c = Math.cos(a + b), bad = i * .35, r; for (r = .8; r < 8.6; r += .3) if (V.tall(mx + n * r, mz + c * r) > y + r * .14 - .2) bad += (9 - r) * 1.4; for (r = 1.6; r < 7.6; r += .5) [-.7, 0, .7].forEach(function(w){ if (!V.map.free(mx + n * r + c * w * r * .22, mz + c * r - n * w * r * .22)) bad += r < 4 ? .5 : .22; });      // benches, posts and beds before the two
+      (o.clear || []).forEach(function(g){ [mx, s[0], me.x].forEach(function(X, j){ var Z = [mz, s[1], me.z][j], ex = mx + n * 6, ez = mz + c * 6, vx = X - ex, vz = Z - ez, k = clamp(((g[0] - ex) * vx + (g[1] - ez) * vz) / (vx * vx + vz * vz), 0, 1); if (k < .97 && Math.hypot(g[0] - ex - vx * k, g[1] - ez - vz * k) < .95) bad += 3; }); });
       var turn = Math.abs(Math.atan2(Math.sin(a + b - cur), Math.cos(a + b - cur))); bad += turn * .55; if (!best || bad < best.bad) best = { bad: bad, b: b }; });
     cam.ang = o.angle == null ? best.b : typeof o.angle === "function" ? o.angle(a) : o.angle; var q = a + cam.ang; cam.side = (s[0] - mx) * Math.cos(q) - (s[1] - mz) * Math.sin(q) >= 0 ? 1 : -1;
   }
@@ -58,7 +60,7 @@ function Talk(o, from_){
     var s = at(), W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
     var dx = me.x - s[0], dz = me.z - s[1], d = Math.min(3.2, Math.hypot(dx, dz)), a = Math.atan2(dx, dz), mx = s[0] + Math.sin(a) * d * .44, mz = s[1] + Math.cos(a) * d * .44, y = V.map.height(s[0], s[1]), tan = Math.tan(C.fov * Math.PI / 360);
     var sw = clamp(Math.atan2(Math.sin(K.to.yaw - cam.yaw0), Math.cos(K.to.yaw - cam.yaw0)), -.5, .5); cam.swing += (sw - cam.swing) * (1 - Math.exp(-dt * 6));      // a finger can still look round the two a little
-    var q = a + cam.ang + cam.swing, F = L.free, wide = d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.75 : 2.05), tall = Math.max(1.85, (me.tall || 1.3) + .62), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, 9), n = Math.sin(q), c = Math.cos(q), e = [mx + n * r, y + 1.0 + r * .13, mz + c * r], g = [mx, y + tall * .47, mz], h = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 5);
+    var q = a + cam.ang + cam.swing, F = L.free, wide = d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.75 : 2.05), tall = Math.max(1.85, (me.tall || 1.3) + .62, o.tall || 0), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, 9), n = Math.sin(q), c = Math.cos(q), e = [mx + n * r, y + 1.0 + r * .13, mz + c * r], g = [mx, y + tall * .47, mz], h = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 5);
     if (!cam.e){ cam.e = e.slice(); cam.a = g.slice(); } else for (var i = 0; i < 3; i++){ cam.e[i] += (e[i] - cam.e[i]) * h; cam.a[i] += (g[i] - cam.a[i]) * h; }
     return cam.last = { eye: cam.e, at: cam.a };
   }

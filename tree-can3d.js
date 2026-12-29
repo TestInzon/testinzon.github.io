@@ -5,8 +5,8 @@
      C.draw(dt) once a picture (V.also)      C.LONG  how long it takes      C.FALL  when the first water is on the earth      C.end()
    People stand on the ring round the bed (RING metres from the middle); the water falls just inside the kerb and runs to the roots by itself (tree3d.js, wet). */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.777.0';
-import { spray } from './spray.js?v=2.777.0';
+import { MOVES, arm } from './together-moves.js?v=2.778.0';
+import { spray } from './spray.js?v=2.778.0';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 export const RING = 3.32, LONG = 4300, FALL = 1000, TILT = [520, 900], DRY = [2650, 3000], GONE = 3150;
 const BIG = 1.16, SPEED = 2.25, G_ = 7.5, SHORT = { kiki: .80, koki: .90, maggie: .92 }, ROSE = V3(0, -.075, .455), a_ = V3(), b_ = V3(), c_ = V3(), M4 = new THREE.Matrix4();
@@ -67,7 +67,7 @@ export function pouring(o) {
   return { all, drops, LONG, FALL, RING,
     draw(dt) {
       for (const [id, e] of all) { if (!e.pos) continue; const u = e.u, from = TILT[1] - 130, p = e.p; if (u < from || u > DRY[0] + 700 || p.w.root.visible === false){ if (e.rain) e.rain.o.visible = false; continue; } if (!e.poured) { e.poured = true; if (o.sound) o.sound('pour', id); }
-        if (u < DRY[0]) e.rose(e.out = e.out || V3()); v.copy(e.out); const S = Math.sin(p.q), C = Math.cos(p.q), ground = .23, T = (.3 + Math.sqrt(.09 + 2 * G_ * Math.max(.05, v.y - ground))) / G_, x = v.x + S * SPEED * T, z = v.z + C * SPEED * T; if (!e.rain) e.rain = new Rain(V.S, o.lite); e.rain.draw(v.x, v.y, v.z, S, C, ground, show, o.clock() / 1000, (u - from) / 1000 / T, (u - DRY[0]) / 1000 / T, V.time);
+        if (u < DRY[0] || !e.out) e.rose(e.out = e.out || V3()); v.copy(e.out); const S = Math.sin(p.q), C = Math.cos(p.q), ground = .23, T = (.3 + Math.sqrt(.09 + 2 * G_ * Math.max(.05, v.y - ground))) / G_, x = v.x + S * SPEED * T, z = v.z + C * SPEED * T; if (!e.rain) e.rain = new Rain(V.S, o.lite); e.rain.draw(v.x, v.y, v.z, S, C, ground, show, o.clock() / 1000, (u - from) / 1000 / T, (u - DRY[0]) / 1000 / T, V.time);
         if (u > from + T * 1000 && u < DRY[0] + T * 1000) { if (!e.fell) { e.fell = true; if (o.fell) o.fell(id, x, z); } e.n += dt * (o.lite ? 14 : 46); for (; e.n > 1; e.n--) { const q = Math.random() * 6.28, r = Math.random() * .20; drops.puff(x + Math.cos(q) * r, ground, z + Math.sin(q) * r, Math.cos(q) * .6, .8 + Math.random() * .7, Math.sin(q) * .6, .030, .38, .9, '#e6f6ff', 5, .3); } } }
       drops.step(dt, o.dots ? o.dots() : 800);
     },

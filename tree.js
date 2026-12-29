@@ -19,9 +19,10 @@ var W = {
   count: ["{n} of {m} verses recited", "{m}구절 중 {n}구절 암송"], countDone: ["Fully grown. Together we recited {m} verses.", "다 자랐어요! 모두 함께 {m}구절을 암송했어요."], fruits: ["{n} of 12 fruits", "열매 12개 중 {n}개"],
   had: ["{n} of all 404 verses said at least once", "전체 404구절 중 {n}구절을 한 번 이상 암송했어요"], hadAll: ["All 404 verses of Revelation said at least once", "계시록 404구절을 모두 한 번 이상 암송했어요"], waits: ["The last fruit ripens when every verse has been said. {n} are missing.", "모든 구절이 암송되면 마지막 열매가 익어요. {n}구절이 남았어요."],
   plan: ["From your study plan", "내 학습 계획에 있는 구절"], pick: ["From the verses you chose", "내가 고른 범위의 구절"], hush: ["Your name isn't shown here, because not everyone may see you.", "모두에게 보이지 않게 해 두어서 내 이름은 여기에 나오지 않아요."], known: ["You know it, and nobody has said it here yet", "이미 외운 구절인데, 여기서는 아직 아무도 암송하지 않았어요"], gone: ["Nobody has said it here yet", "여기서 아직 아무도 암송하지 않았어요"], any: ["One you haven't said today", "오늘 아직 암송하지 않은 구절이에요"],
+  sofar: ["{n} of {m} verses so far.", "{m}구절 중 {n}구절까지 왔어요."], sayPlan: ["{r} is in your study plan.", "{r} 말씀은 내 학습 계획에 있어요."], sayPick: ["{r} is one you chose.", "{r} 말씀은 내가 고른 구절이에요."], sayGone: ["Nobody has said {r} here yet.", "{r} 말씀은 아직 아무도 암송하지 않았어요."], sayKnown: ["You know {r}, and nobody has said it here yet.", "{r} 말씀은 이미 외운 구절인데, 아직 아무도 암송하지 않았어요."], sayAny: ["How about {r}?", "{r} 말씀은 어때요?"],
   recite: ["Recite it", "암송하기"], other: ["Another verse", "다른 구절"], choose: ["Choose", "고르기"], back: ["Back", "뒤로"], chapter: ["Chapter {n}", "{n}장"], pickC: ["Which chapter?", "몇 장을 암송할까요?"], pickV: ["Which verse of chapter {n}?", "{n}장 몇 절을 암송할까요?"],
   left: ["{n} missing", "{n}절 남음"], leftNone: ["all said", "모두 암송"], keyNew: ["Not said here yet", "아직 암송되지 않은 구절"], keyMine: ["You said it today", "오늘 내가 암송한 구절"], newV: ["{r}, not said here yet", "{r}, 아직 암송되지 않은 구절"], mineV: ["{r}, you said it today", "{r}, 오늘 암송한 구절"],
-  log: ["Who watered it", "물을 준 사람들"], none: ["Nobody yet. The first drop is yours!", "아직 아무도 없어요. 첫 물을 주세요!"], somebody: ["Somebody", "누군가"], you: ["You", "나"], show: ["Show my name in this list", "이 목록에 내 이름 보이기"],
+  logS: ["Log", "기록"], log: ["Who watered it", "물을 준 사람들"], none: ["Nobody yet. The first drop is yours!", "아직 아무도 없어요. 첫 물을 주세요!"], somebody: ["Somebody", "누군가"], you: ["You", "나"], show: ["Show my name in this list", "이 목록에 내 이름 보이기"],
   guest: ["Without an account you can recite here too, but only the verses of people with an account count for the tree, and only they see who watered it.", "계정이 없어도 여기서 암송할 수 있어요. 나무의 기록에는 계정이 있는 사람의 구절만 더해지고, 누가 물을 줬는지도 계정이 있어야 볼 수 있어요."], join: ["Create an account", "계정 만들기"],
   ask: ["Recite it, and the tree gets water.", "암송하면 나무에 물을 줘요."], done: ["Well recited!", "잘 암송했어요!"], first: ["You are the first to say this verse here! {n} of 404.", "이 구절을 여기서 처음 암송했어요! 404구절 중 {n}구절."], more: ["The tree has now had {n} verses.", "나무가 지금까지 {n}구절을 들었어요."],
   late: ["No connection just now. Your verse is kept here and counts as soon as you're back online.", "지금은 연결이 끊겼어요. 구절을 여기에 남겨 두었다가 다시 연결되면 더할게요."], twice: ["You said this verse here today already, so it waters the tree again tomorrow.", "오늘 이미 이 구절로 물을 줬어요. 내일 다시 이 구절로 물을 줄 수 있어요."], free: ["The tree got water. With an account your verses count for it too.", "나무에 물을 줬어요. 계정을 만들면 내 구절도 기록에 더해져요."],
@@ -55,7 +56,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
   function state(){ return K.now(N.n, N.g, N.c); }
   /* what stands here: the first of the twelve. Once it is complete it stays as it is, and the others grow in their own places */
   function size(){ var s = state(); return s.tree > 1 || s.all ? K.FULL : s.show; }
-  function draw(){ if (!dead) o.draw(); }
+  function draw(){ if (!dead && !again()) o.draw(); }
 
   /* ── it grows ── a little after the water, so that one sees why. Everybody's page sees the same */
   function counted(){ draw(); if (!V || !T) return; if (shown < 0) return grow(true); if (size() === shown) return; var wait = pouring > Date.now() ? pouring - Date.now() : guests() ? 9000 : 900; clearTimeout(showT); showT = setTimeout(grow, wait); }
@@ -85,9 +86,9 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
   function shut(){ return '<button type="button" data-sq="shut" class="vl-shut" aria-label="' + esc(t("close")) + '">' + ic("x") + "</button>"; }
   function bar(s){ var ripe = K.hanging(s.show); return '<div class="tr-bar" role="img" aria-label="' + esc(t("fruits", { n: ripe })) + '">' + KINDS.map(function(c, i){ var k = Math.max(0, Math.min(1, (s.show - i * K.EACH) / K.EACH)); return '<i style="--c:' + c + ";--k:" + (k * 100).toFixed(1) + '%"' + (i < ripe ? ' class="ripe"' : "") + "><b></b><u></u></i>"; }).join("") + "</div>"; }
   function face(e){ return '<span class="vl-face">' + (!e.a ? ic("user") : avatarHTML({ avatarId: e.a, look: o.look ? o.look(e.n, e.a) : null })) + "</span>"; }
-  function logs(){
-    if (!uid()) return ""; var B = o.blocked(), my = RRG.username(); if (!N.log.length) return '<h3>' + esc(t("log")) + '</h3><p class="tr-none">' + esc(t(N.live && N.known ? "none" : "load")) + "</p>";
-    return "<h3>" + esc(t("log")) + '</h3><ul class="tr-log">' + N.log.map(function(e){ var n = e.n && !B[e.n] ? e.n : ""; return "<li>" + face(B[e.n] ? { a: "" } : e) + "<p><b>" + (n ? esc(n) + (n === my ? " <em>(" + esc(t("you")) + ")</em>" : "") : esc(t("somebody"))) + "</b><small>" + esc(RRG.timeAgo(e.t)) + "</small></p><span>" + esc(ref(e.v)) + "</span></li>"; }).join("") + '</ul>' + (!open_() ? '<p class="tr-none">' + esc(t("hush")) + "</p>" : '<label class="tr-name"><input type="checkbox" data-sq="tree" data-t="name"' + (named() ? " checked" : "") + "><span>" + esc(t("show")) + "</span></label>");
+  function logs(bare){
+    if (!uid()) return ""; var B = o.blocked(), my = RRG.username(); if (!N.log.length) return (bare ? "" : "<h3>" + esc(t("log")) + "</h3>") + '<p class="tr-none">' + esc(t(N.live && N.known ? "none" : "load")) + "</p>";
+    return (bare ? "" : "<h3>" + esc(t("log")) + "</h3>") + '<ul class="tr-log">' + N.log.map(function(e){ var n = e.n && !B[e.n] ? e.n : ""; return "<li>" + face(B[e.n] ? { a: "" } : e) + "<p><b>" + (n ? esc(n) + (n === my ? " <em>(" + esc(t("you")) + ")</em>" : "") : esc(t("somebody"))) + "</b><small>" + esc(RRG.timeAgo(e.t)) + "</small></p><span>" + esc(ref(e.v)) + "</span></li>"; }).join("") + '</ul>' + (!open_() ? '<p class="tr-none">' + esc(t("hush")) + "</p>" : '<label class="tr-name"><input type="checkbox" data-sq="tree" data-t="name"' + (named() ? " checked" : "") + "><span>" + esc(t("show")) + "</span></label>");
   }
   function main(flat){
     var s = state(), e = sug[sugI], h = flat ? "" : shut(); h += "<h2>" + esc(s.tree > 1 ? t("titleN", { n: s.tree }) : t("title")) + "</h2>";
@@ -97,8 +98,8 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
     h += '<div class="tr-verse">' + (e ? "<b>" + esc(ref(e.k)) + "</b><small>" + esc(t(e.why)) + "</small>" : "<small>" + esc(t("load")) + "</small>") + '<div class="tr-more">' + btn("other", t("other"), "", "repeat", e ? "" : " disabled") + btn("pick", t("choose"), "", "search") + "</div>" + btn("recite", t("recite"), "primary wide", "", e ? "" : " disabled") + "</div>";
     if (!uid()) h += '<div class="tr-guest"><p>' + esc(t("guest")) + "</p>" + btn("join", t("join"), "wide") + "</div>"; return h + logs();
   }
-  function chapters(){
-    return shut() + '<div class="tr-top">' + btn("main", t("back"), "tr-back", "left") + "<h2>" + esc(t("pickC")) + '</h2></div><div class="tr-chs">' + K.COUNT.map(function(n, i){ var from = K.no(i + 1 + ":1"), left = 0; for (var v = from; v < from + n; v++) if (!N.had[v]) left++; if (state().all) left = 0; return '<button type="button" data-sq="tree" data-t="ch" data-g="' + (i + 1) + '" aria-label="' + esc(t("chapter", { n: i + 1 }) + ", " + (left ? t("left", { n: left }) : t("leftNone"))) + '"><b>' + (i + 1) + '</b><i style="--k:' + ((1 - left / n) * 100).toFixed(0) + '%"></i></button>'; }).join("") + "</div>";
+  function chapters(bare){
+    return (bare ? "" : shut() + '<div class="tr-top">' + btn("main", t("back"), "tr-back", "left") + "<h2>" + esc(t("pickC")) + "</h2></div>") + '<div class="tr-chs">' + K.COUNT.map(function(n, i){ var from = K.no(i + 1 + ":1"), left = 0; for (var v = from; v < from + n; v++) if (!N.had[v]) left++; if (state().all) left = 0; return '<button type="button" data-sq="tree" data-t="ch" data-g="' + (i + 1) + '" aria-label="' + esc(t("chapter", { n: i + 1 }) + ", " + (left ? t("left", { n: left }) : t("leftNone"))) + '"><b>' + (i + 1) + '</b><i style="--k:' + ((1 - left / n) * 100).toFixed(0) + '%"></i></button>'; }).join("") + "</div>";
   }
   function verses(c){
     var h = shut() + '<div class="tr-top">' + btn("pick", t("back"), "tr-back", "left") + "<h2>" + esc(t("pickV", { n: c })) + '</h2></div><div class="tr-vs">'; for (var v = 1; v <= K.COUNT[c - 1]; v++){ var k = K.no(c + ":" + v), had = N.had[k] || state().all, m = !N.may(k), r = ref(c + ":" + v); h += '<button type="button" data-sq="tree" data-t="v" data-g="' + k + '" class="' + (m ? "mine" : had ? "" : "new") + '"' + (m ? ' aria-disabled="true"' : "") + ' aria-label="' + esc(m ? t("mineV", { r: r }) : had ? r : t("newV", { r: r })) + '">' + (m ? ic("check") : "") + "<b>" + v + "</b></button>"; }
@@ -111,14 +112,36 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
     if (a === "v"){ var v = +b.getAttribute("data-g"); if (!N.may(v)) return o.near ? o.near.say(t("twice"), { of: "tree", ms: 4200 }) : 0; return recite(K.ref(v), "tree:pick:" + K.ref(v).split(":")[0]); }
   }
 
+  /* ── it floats ── (float.js) a bubble at the tree: how far it is and one verse. Choosing another and the list of who watered it are small windows in its place; the village goes on behind them.
+     A device without 3D has the card above instead */
+  var F = null, leaf = "", W_ = null;
+  function floats(){ return !!(root.TPFloat && V && o.host); }
+  function foot(){ var m = me(), a = Math.atan2(m.x - AT[0], m.z - AT[1]), R = T ? T.R : 2.4; return [AT[0] + Math.sin(a) * R * .55, AT[1] + Math.cos(a) * R * .55]; }
+  function talk(){ if (F && F.open) return; leaf = ""; var m = me(); if (V.G.doing("me") === "sit") V.G.stop("me"); V.G.to(m.x, m.z, Math.atan2(AT[0] - m.x, AT[1] - m.z));      /* whoever comes running stands still and looks at it */ var f = F = root.TPFloat({ V: V, host: o.host, at: foot(), high: Math.max(.4, Math.min(1.3, T ? T.high * .4 : .4)), tall: Math.min(3, T ? T.high : 0), clear: o.stands, calm: o.calm, play: o.play, label: t("title"), back: function(){ if (!leaf || reading) return false; ask(leaf.indexOf("pick:") === 0 ? "pick" : ""); return true; }, done: function(){ if (F === f){ F = null; leaf = ""; W_ = null; } } }); ask(""); }
+  function words(){ var s = state(), e = sug[sugI], h = s.all ? t("countDone", { m: num(K.FULL * K.TREES) }) : t("sofar", { n: num(s.m), m: num(K.FULL) }); return !N.known || !e ? t("load") : h + " " + t("say" + e.why.charAt(0).toUpperCase() + e.why.slice(1), { r: ref(e.k) }); }
+  function ask(what){
+    if (!F || !F.open) return; leaf = what; var e = sug[sugI]; if (!what){ W_ = null; return F.say(said = words(), [{ word: t("recite"), main: true, go: function(){ if (sug[sugI]) recite(sug[sugI].k, ""); } }, { word: t("choose"), go: function(){ ask("pick"); } }, { word: t("logS"), go: function(){ ask("log"); } }]); }
+    W_ = document.createElement("div"); W_.className = "tr-card tr-win"; W_.innerHTML = inside(what); W_.addEventListener("click", inWin); W_.addEventListener("change", inWin); F.show(W_, { label: t(what === "log" ? "log" : "pickC") });
+  }
+  function inside(what){ var c = /^pick:(\d+)$/.exec(what); if (!N.knows) N.verses(); return c ? verses(+c[1]).replace('<div class="tr-vs">', '<div class="tr-roll"><div class="tr-vs">') + "</div>" : what === "pick" ? few() + chapters(true) + "</div>" : whole(); }
+  function inWin(ev){
+    var b = ev.target.closest("[data-sq]"), a = b && (b.getAttribute("data-sq") === "shut" ? "shut" : b.getAttribute("data-t")), g = b && b.getAttribute("data-g"); if (!b || !F || (a === "name") !== (ev.type === "change")) return; ev.stopPropagation();
+    if (a === "name") return named(b.checked); if (a === "shut") return F.leave(); o.play("tap"); if (a === "join") return o.join(); if (a === "main") return ask(""); if (a === "pick") return ask("pick"); if (a === "ch") return ask("pick:" + g);
+    if (a === "v"){ if (!N.may(+g)) return o.near ? o.near.say(t("twice"), { of: "tree", ms: 4200 }) : 0; recite(K.ref(+g), leaf); }
+  }
+  var said = ""; function again(){ if (!F || !F.open) return false; if (reading) return true; if (!leaf){ if (words() !== said) ask(""); } else if (W_ && !reading){ var y = W_.querySelector(".tr-roll"), top = y ? y.scrollTop : 0, h = inside(leaf); if (h !== W_.dataset.h){ W_.innerHTML = h; W_.dataset.h = h; y = W_.querySelector(".tr-roll"); if (y) y.scrollTop = top; } } return true; }
+  /* three to begin with, then every chapter */
+  function few(){ return '<div class="tr-top"><h2>' + esc(t("other")) + "</h2></div>" + shut() + '<div class="tr-roll"><div class="tr-few">' + sug.slice(sugI + 1).concat(sug.slice(0, sugI)).slice(0, 3).map(function(e){ return btn("v", e.k, "", "", ' data-g="' + K.no(e.k) + '" aria-label="' + esc(ref(e.k)) + '"'); }).join("") + "</div>"; }
+  function whole(){ var s = state(); return '<div class="tr-top">' + btn("main", t("back"), "tr-back", "left") + "<h2>" + esc(t("log")) + "</h2></div>" + shut() + '<div class="tr-roll"><p class="tr-count">' + t("count", { n: "<b>" + num(s.m) + "</b>", m: num(K.FULL) }) + "</p>" + bar(s) + '<p class="tr-had">' + esc(s.waits ? t("waits", { n: K.VERSES - s.c }) : s.c >= K.VERSES ? t("hadAll") : t("had", { n: num(s.c) })) + "</p>" + (uid() ? logs(true) : '<div class="tr-guest"><p>' + esc(t("guest")) + "</p>" + btn("join", t("join"), "wide") + "</div>") + "</div>"; }
+
   /* ── the verse ── the whole of it from memory. It counts the moment it is right; the water comes when the window has closed */
   function recite(k, from){
-    if (reading) return; reading = true; var v = K.no(k), ok = false, sent = null, old = false; o.open(""); need(o.ver, o.before).then(function(){ var src = chosen();
-      return TPWorld.recite({ keys: [k], whole: true, tr: src && src.goal && src.keys.indexOf(k) >= 0 ? src.goal.tr : "", title: function(at){ return t(at === "done" ? "done" : "ask"); },
+    if (reading) return; reading = true; var v = K.no(k), ok = false, sent = null, old = false, f = F; if (f) f.hold(true); else o.open(""); need(o.ver, o.before).then(function(){ var src = chosen();
+      return TPWorld.recite({ keys: [k], whole: true, f: f || undefined, tr: src && src.goal && src.keys.indexOf(k) >= 0 ? src.goal.tr : "", title: function(at){ return t(at === "done" ? "done" : "ask"); },
         right: function(){ ok = true; if (V) pouring = Date.now() + 6e4; sent = uid() ? N.water(v) : Promise.resolve({ why: "guest" }); var slow = new Promise(function(y){ setTimeout(function(){ y({ why: "slow" }); }, 1600); });
           return Promise.race([sent, slow]).then(function(r){ old = r.why === "again"; var s = state(); return '<div class="wv-got"><p role="status">' + esc(r.ok ? r.first ? t("first", { n: num(Math.max(s.c, 1)) }) : t("more", { n: num(s.m) }) : r.why === "guest" ? t("free") : r.why === "again" ? t("twice") : r.why === "slow" ? t("done") : t("late")) + "</p></div>"; }); },
-        done: function(){ reading = false; if (!ok) return o.open(from); sugFor = ""; sort(true); if (old) pouring = 0; if (V && !old) water(v); else draw(); } });
-    }).then(function(r){ if (r === false && !(root.TPWorld && TPWorld.shown())) reading = false; }, function(){ reading = false; o.open(from); });
+        done: function(){ reading = false; if (!ok) return f ? 0 : o.open(from); sugFor = ""; sort(true); if (old) pouring = 0; if (V && !old) water(v); else draw(); } });
+    }).then(function(r){ if (r === false && !(root.TPWorld && TPWorld.shown())) reading = false; }, function(){ reading = false; if (f) f.leave(); else o.open(from); });
   }
 
   /* ── the water ── onto the ring round the bed, the can, and the tree drinks */
@@ -126,7 +149,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
   function spot(){ var m = me(), a = Math.atan2(m.x - AT[0], m.z - AT[1]), R = P.RING; for (var i = 0; i < 26; i++){ var q = a + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * .24, x = AT[0] + Math.sin(q) * R, z = AT[1] + Math.cos(q) * R; if (free(x, z)) return [x, z, q + Math.PI]; } return null; }
   function water(v){
     if (!P || dead || !me()) { pouring = 0; return counted(); } if (V.G.doing("me") === "sit") V.G.stop("me"); var e = spot(), T0 = e ? V.G.to(e[0], e[1], e[2]) : false; pouring = Date.now() + 9000; walking = { v: v, at: e, t: Date.now(), still: 0 }; if (T0 === false) pour(); }
-  function pour(){ var w = walking, at; walking = null; if (!me() || dead) return; at = o.clock() + 60; var n = o.net(); if (n && n.id) n.line("d", "water|" + Math.round(at).toString(36) + "|" + w.v); V.G.do("me", "water", at); pouring = Date.now() + P.FALL + 1500; clearTimeout(showT); showT = setTimeout(grow, P.FALL + 1500); view(true); }
+  function pour(){ var w = walking, at; walking = null; if (!me() || dead) return; at = o.clock() + 60; var n = o.net(); if (n && n.id) n.line("d", "water|" + Math.round(at).toString(36) + "|" + w.v); V.G.do("me", "water", at); pouring = Date.now() + P.FALL + 1500; clearTimeout(showT); showT = setTimeout(grow, P.FALL + 1500); if (!(F && F.open)) view(true); }
   function heard(id, l){ var m = /^water\|([0-9a-z]+)\|(\d+)$/.exec(l || ""), at = m && parseInt(m[1], 36); if (!m || !P || !V.G.people.get(id) || o.clock() - at > 2500 || at - o.clock() > 5000) return !!m; V.G.do(id, "water", at); pouring = Math.max(pouring, Date.now() + (at - o.clock()) + P.FALL + 1500); if (N.known && size() !== shown){ clearTimeout(showT); showT = setTimeout(grow, pouring - Date.now()); } return true; }
   /* where the eye stands while I water: beside me and a little behind, low, so that whatever stands there rises over us both */
   /* the eyes stand beside whoever waters, far enough round that the can and its water don't hide behind their owner, and never with the guide in between */
@@ -143,7 +166,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
     if ((look -= dt) > 0) return; look = .7; var d = dist(m); if (!near && d < 17){ near = true; N.watch(true); if (!asked){ asked = true; } } else if (near && d > 24){ near = false; N.watch(false); }
   }
   function entry(){ o.near.add({ id: "tree", at: AT, far: function(){ return Math.max(0, dist(me()) - 2.8); }, r: REACH, icon: ICON, word: W.go, can: function(){ return !!T && N.known && !walking && V.G.doing("me") !== "water"; }, go: function(){ enter(); } }); }
-  function enter(){ N.watch(near = true); o.open("tree"); ready().catch(function(){ sort(true); draw(); }); }
+  function enter(){ N.watch(near = true); if (floats()) talk(); else o.open("tree"); ready().catch(function(){ sort(true); draw(); }); }
   async function stand(){
     var q = o.ver || "", M = await Promise.all([import("./tree3d.js" + q), import("./tree-can3d.js" + q)]); if (dead) return; T = await M[0].villageTree({ lite: V.light, calm: o.calm, ball: 400, x: AT[0], z: AT[1] }); if (dead) return T.end(); 
     var R = T.R + .34; V.map.build(AT[0] - R, AT[1] - R, AT[0] + R, AT[1] + R, function(x, z){ return Math.hypot(x - AT[0], z - AT[1]) < R ? null : undefined; }); if (V.rebuilt) V.rebuilt(); if (me()) V.G.rise();
@@ -154,7 +177,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
     go: function(){ var m = me(); if (!m) return; if (dist(m) - 2.8 <= REACH) return enter(); var e = spot(); if (!e || V.walk(e[0], e[1], e[2]) === false) o.near.say(t("far"), { of: "tree" }); },
     flat: function(leaf){ if (leaf) return '<section class="tr-flat is-pick"><div class="tr-card">' + (/^pick:/.test(leaf) ? verses(+leaf.slice(5)) : chapters()) + "</div></section>"; var n = size(), p = PICS.filter(function(x){ return x <= n; }).pop() || 0; return '<section class="tr-flat"><img src="assets/square/tree-' + p + '.webp" alt="" width="800" height="600"><div class="tr-card">' + main(true) + "</div></section>"; }, ready: ready,
     get watering(){ return !!V && V.look.view === seen; },      // the world's buttons step aside meanwhile
-    end: function(){ dead = true; clearTimeout(showT); document.removeEventListener("tp-verses-change", other); N.end(); if (V && V.look.view === seen) V.look.view = null; if (P) P.end(); if (T) T.end(); T = P = null; if (o.near) o.near.drop("tree"); } };
+    end: function(){ dead = true; clearTimeout(showT); document.removeEventListener("tp-verses-change", other); N.end(); if (V && V.look.view === seen) V.look.view = null; if (F) F.leave(); if (P) P.end(); if (T) T.end(); T = P = null; if (o.near) o.near.drop("tree"); } };
   function other(){ if (sugFor){ sort(true); draw(); } } document.addEventListener("tp-verses-change", other);
   N.go(); if (V) A.ready3d = stand().catch(function(e){ console.warn("tree", e); }); else { N.watch(true); ready().catch(function(){ sort(true); draw(); }); }
   return A;

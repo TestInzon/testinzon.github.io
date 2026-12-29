@@ -271,7 +271,7 @@ function draw(){
     (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
       : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p><button type="submit" class="primary wv-go">' + esc(t("check")) + "</button></form>");
   versionRow(); if (ask) verse();
-  if (X.all) say(t(ask ? "allTap" : "type")); else say(ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
+  if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
   var box = $("#wvBox"); if (box) R().typed(box);
   $(".wv-in").scrollTop = 0;
 }

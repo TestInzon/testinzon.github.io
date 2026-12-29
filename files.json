@@ -1,4 +1,4 @@
-{"v":"2.777.0","f":{
+{"v":"2.778.0","f":{
 "account.html":"S_JuACN1nlv",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"OPic_1FLii4",
@@ -3271,7 +3271,7 @@
 "fishing.js":"1KLQ8Zh0fju",
 "flight-path.js":"VY2ocAHa1qm",
 "float.css":"eSXqI9v829g",
-"float.js":"gL7pwSNrgkp",
+"float.js":"bu7fKOyzgze",
 "fresh.js":"BM6OZFXO4mx",
 "friend-link.css":"DSk_8nmM2wy",
 "friend-link.js":"YsJPUAyP6og",
@@ -3922,7 +3922,7 @@
 "square-water.js":"oxGnh3b_6z5",
 "square.css":"ZAKib0qW9vf",
 "square.html":"VqIxDOSyeog",
-"square.js":"AqtmwPTy1p4d",
+"square.js":"-LXBaLRX1p4n",
 "square3d.js":"XDc9EQsFkca",
 "stamp-cine.css":"BIrLvN2D532",
 "stamp-cine.js":"vWKaVJvEhqd",
@@ -3963,11 +3963,11 @@
 "translations-niv1984.js":"CDUqZwha1d39",
 "translations-niv2011.js":"8rei2-KN1dog",
 "translations.json":"bZjVdv_B-4a6o",
-"tree-can3d.js":"TaxlP7DM9os",
+"tree-can3d.js":"yA_Bb3GU9p2",
 "tree-core.js":"GzdFAGcq460",
 "tree-net.js":"crzuFp-w7fp",
-"tree.css":"Qi1haK5G5cr",
-"tree.js":"nwLn3oIWlqi",
+"tree.css":"lEQaCOq46ak",
+"tree.js":"V07Y8Fr_pp0",
 "tree3d.js":"SdhihbU-vgn",
 "turn.css":"eFDKweCM1kp",
 "turn.js":"EEQUVlO85ja",
@@ -4060,7 +4060,7 @@
 "world-screen.css":"aSrEgkCMhgx",
 "world-screen.js":"0m_oQ26Fcnv",
 "world-shadow.js":"EVpVQKRMk65",
-"world-verse.css":"4WUeyUt49du",
-"world-verse.js":"-nnuX_hKtcz",
+"world-verse.css":"qdRucgFG9z8",
+"world-verse.js":"0GB4w3C0tej",
 "world-water.js":"0JqCl4nlh79"
 }}
