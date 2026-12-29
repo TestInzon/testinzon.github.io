@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.846.0] — 2026-12-29 AEDT — A full village looks full
+
+- **Village:** with many people in the village one now sees all of them, up to a hundred. The nearest 16 (10 on weak devices) stand there in full as before; everybody farther off is a small walking picture of their character that turns with them. Nobody stands between the camera and you.
+- **What it costs:** two more drawings for all of them together, nothing more over the line, and the pictures are fetched only when there are that many people.
+- **For the code:** crowd3d.js, square-net.js crowd(), V.many(list). tools/crowd-pictures.mjs makes the pictures (assets/square/crowd.webp, crowd-light.webp); after a character was made anew, run it again. tests/crowd.mjs is in run-all.
+- **Known:** from afar everybody wears what their character usually wears; hats and colours of their own show once they are near.
+- **Status:** On Test, not on Live. No Firebase change. Tried with 100 pretend people on the private copy; real phones not tried.
 ## 🎨 [2.845.0] — 2026-12-29 AEDT — Snow lies on the Mountain's rock
 
 - ❄️ Near the top the rock is covered by one soft blanket of snow, and looks out only here and there from under a ledge. Seen from the long slide it used to look like sheets of paper laid one on the other

@@ -62,7 +62,8 @@ function join(o){
   /* a feeling is over in a moment, but whoever comes near later is still to see me sit, dance or fish: what it stood in front of is said once more after it */
   var under = "", underT = 0; function does(l){ clearTimeout(underT); under = LASTS.test(l) ? l : ""; send("d", l); }
   function feels(l){ clearTimeout(underT); if (/^dance/.test(under)) under = ""; send("d", l); if (under) underT = setTimeout(function(){ if (live && said.d === l) send("d", under); }, 2800); }
-  N = { sent: 0, clock: 0, get id(){ return me ? is(me) : ""; }, people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
+  N = { sent: 0, clock: 0, get id(){ return me ? is(me) : ""; }, /* everybody who is here but doesn't stand there in full, there(id): who they are and roughly where (crowd3d.js draws them) */ crowd: function(there){ return Object.keys(P).filter(function(k){ return F[k] && !H[k] && !(sub[k] && (!there || there(is(k)))); }).map(function(k){ return { id: is(k), a: P[k].avatarId, x: F[k][0], z: F[k][1] }; }); },
+    people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
     line: function(key, text){ if (key === "d") does(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
