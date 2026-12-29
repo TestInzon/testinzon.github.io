@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.866.0] — 2026-12-29 AEDT — Leafy trees to the horizon, and falls that bend over the rock
+
+- 🌳 **Every tree out in the world has leaves, as far as one sees.** Those farther off were smooth round balls. Now they are small pictures of the painted trees, seen from the right side, in the same greens (`world-woods.js`).
+- 🚶 **Nobody sees a tree change.** Close by the real leaves take over grain by grain while one walks, and the simple trees go only once the painted ones are ready.
+- 💧 **The Mountain's river falls like water.** It bends over each lip, runs down in a bow and stays white at its foot; in the snow it ends in a soft rim instead of zigzag cuts (`world-water.js`).
+- 👀 **Trees don't hide you on a climb.** A crown opens in front of whoever climbs behind it, its flat top too; `tests/seen.mjs` now waits for the painted woods and looks at those.
+- 🧪 `tests/check-v2-field.js` keeps the order of the swap, the size of the trees' pictures and the shape of a fall. `tests/light.json`: the climb may have 1 in 100 more triangles, the chip 5 to 6 MB more. `tests/shore.mjs` looks past trees and bridges.
+
 ## 🎨 [2.865.0] — 2026-12-29 AEDT — Painted bridges, benches, lamps and boulders out in the world
 
 - **Bridges** have planks with worn edges and nails, posts with pointed heads and two rails.
