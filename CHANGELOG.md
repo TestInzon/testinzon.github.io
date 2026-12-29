@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.862.0] — 2026-12-29 AEDT — The woolshed and the gate in Harvest stand on level ground
+- The ground under the woolshed, the silo, the wind pumps, the gate and the carts is level now; no corner hangs in the air
+- The hay bales sit a little deeper
+
 ## 🧪 [2.861.0] — 2026-12-29 AEDT — The privacy checks no longer take a formula for an email address
 - One line in the workshop for painted things is written with spaces; nothing changes for players
 

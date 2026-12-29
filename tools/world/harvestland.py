@@ -34,6 +34,7 @@ def coast(x,z): # below 0: land
     d=smin(d,np.hypot(X-66,(Z+100)*1.05)-31,22); w=1.6*noise(x/11,z/11)+4*noise(x/37+1,z/37+6)*smooth(60,110,r)*smooth(24,40,RL.near(x,z,900.)[0]); d=d+w
     for a_,b_,q in ISLES: d=np.minimum(d,np.hypot(x-a_,z-b_)-q+.7*noise(x/5,z/5))
     return d
+PADS=[]
 def land(x,z,full=False):
     x,z=np.asarray(x,float),np.asarray(z,float); X,Z=x-HM[0],z-HM[1]; r=np.hypot(X,Z); c=coast(x,z); dr,_,er=RL.near(x,z); dw=ways(x,z); fld=np.max(np.stack([infield(x,z,P) for _,P in FIELDS]),0)
     y=RIM+1.3+1.5*noise(x/41+4,z/41+8)+.35*noise(x/13,z/13)*(1-smooth(-1,3,fld))
@@ -46,6 +47,7 @@ def land(x,z,full=False):
     # the shore
     rise=smooth(-16,-1,c); shore=WATER+.115*np.clip(-c,0,40); isl=np.min(np.stack([np.hypot(x-a,z-b)-q for a,b,q in ISLES]),0); y=np.where(isl<4,WATER+1.35*smooth(1,-6,isl)+.3*noise(x/6,z/6)*smooth(0,-5,isl),y); sea=WATER-.12*np.clip(c,0,3)-6.5*smooth(2,30,c); y=np.where(c<0,y*(1-rise)+np.minimum(y,shore)*rise,np.minimum(y,sea))
     dry=(c<-.6)&(wet>.6); y=np.where(dry,np.maximum(y,WATER+np.minimum(.10*np.minimum(-c,wet),.7)),y)
+    for px_,pz_,pr,pf,py_ in PADS: k=1-smooth(pr,pr+pf,np.hypot(x-px_,z-pz_)); y=y*(1-k)+py_*k # level under whatever stands there with a wide foot
     # the ways lie a hand lower than the grass
     lo=np.minimum((dr-1.9),(dw-1.35)); y=y-.13*(1-smooth(-.5,.9,lo))*(c<-1)*(wet>1)
     if not full: return y
@@ -83,7 +85,7 @@ def farm():
                 if not ok[t]: continue
                 last=t+1==m or not ok[t+1]; u=p+e*l*(t+1 if last and t and ok[t-1] else t)/m; f.append(fr(u[0],u[1],a+(math.pi if last and t and ok[t-1] else 0),l/m/2.35))
     o['fence']=f; return o
-FARM=farm(); BOXES=dict(barn=(-.6,0,3.9,2.9,4.0,.5),silo=(0,0,1.3,1.3,4.4,.45),cart=(0,0,1.2,.7,1.3,.4),bale=(0,0,.5,.55,1.1,.45),scarecrow=(0,0,.5,.1,1.4,.3),fence=(1.17,0,1.2,.05,1.0,.24))
+FARM=farm(); PADS=[(p[0]+(ox*math.cos(p[2]))*p[3],p[1]-(ox*math.sin(p[2]))*p[3],r*p[3],f,float(land(np.array([p[0]]),np.array([p[1]]))[0])) for n,ox,r,f in (('barn',-.6,6.4,6),('silo',0,2.2,4),('pump',.9,3.2,4),('gate',0,4.0,4),('cart',.6,2.4,3)) for p in FARM[n]]; BOXES=dict(barn=(-.6,0,3.9,2.9,4.0,.5),silo=(0,0,1.3,1.3,4.4,.45),cart=(0,0,1.2,.7,1.3,.4),bale=(0,0,.5,.55,1.1,.45),scarecrow=(0,0,.5,.1,1.4,.3),fence=(1.17,0,1.2,.05,1.0,.24))
 def lamps():
     o=[]
     for L,w,st in ((ROAD,2.5,24),)+tuple((w,1.9,26) for w in WAYS):
