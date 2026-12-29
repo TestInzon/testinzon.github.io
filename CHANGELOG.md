@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.779.0] — 2026-12-29 AEDT — Down at the reef nobody swims through a coral
+
+- **Corals are solid now**: one slides along them, over them or round them, as over the stones. Sea grass and anemones still give way.
+- **And nowhere to get stuck:** held up by something ahead for a third of a second, one swims up over it by oneself, and a coral overhead bends aside for that moment.
+- **The eye behind the diver** goes over a stone in its way instead of coming close until the diver fills the picture.
+- Where the corals stand moved from reef3d.js to reef-core.js, so a check without a picture can swim there; they stand where they stood. No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-reef.js now swims straight at every clam from twelve sides, in the full and the light garden.
+- **Status:** On Test. Real phones still to come.
 ## 🎨 [2.778.0] — 2026-12-29 AEDT — The tree's windows float in the village
 
 - **Why:** the owner's words: "Itd be great if these uis in the overworld were floating over the world", and "not break immersion by pulling up a full screen menu". The tree still opened a large card over a darkened village.
