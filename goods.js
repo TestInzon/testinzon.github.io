@@ -1,4 +1,4 @@
-/* goods.js · what everything that costs shells is called, [EN, KO, line EN, line KO]: the characters' own pieces, their colours, and the paints for what they ride.
+/* goods.js · what everything that costs shells is called, [EN, KO, line EN, line KO]: the characters' own pieces, their colours, the colours of their skin, and the paints for what they ride.
    Read by My house (house.js) and by the merchants in the world (merchant.js). Furnishings and vehicles are named in things.js, the world's pieces in world-names.js.
    What there is and what it costs: shells.js. */
 (function(root){
@@ -91,19 +91,34 @@
     pinwheel: ["Pinwheel", "바람개비", "One hop, and round it goes.", "폴짝 뛰면 빙글빙글 돌아요."]
   };
   var COLOUR = { own: ["Its own colour", "원래 색"], sky: ["Sky blue", "하늘색"], mint: ["Mint", "민트색"], sun: ["Sunny yellow", "노란색"], coral: ["Coral", "산호색"], rose: ["Rose pink", "분홍색"], lav: ["Lavender", "연보라색"], navy: ["Navy", "남색"], cream: ["Cream", "크림색"] };
+  // v2.667.0: the colours of the skin (shells.js, SKINS), and a line for each kind (SKIN_KINDS)
+  var SKIN = {
+    ocean: ["Ocean", "바다"], river: ["River dolphin", "강돌고래"], mist: ["Morning mist", "아침 안개"], panda: ["Panda dolphin", "판다 돌고래"], deep: ["Deep sea", "깊은 바다"], sunset: ["Sunset", "노을"],
+    earth: ["Red earth", "붉은 흙"], opal: ["Opal", "오팔"], sand: ["Sand", "모래"], berry: ["Blueberry", "블루베리"], burrow: ["Night burrow", "밤의 굴"], melon: ["Watermelon", "수박"],
+    grass: ["Sea grass", "바다풀"], stars: ["Starlit sea", "별빛 바다"], glass: ["Sea glass", "바다 유리"], paint: ["Painted turtle", "비단거북"], kelp: ["Kelp forest", "해초 숲"], coral: ["Coral garden", "산호 정원"],
+    cream: ["Cream", "크림"], galah: ["Galah", "갈라앵무"], snow: ["Fresh snow", "눈송이"], camp: ["Campfire", "모닥불"], midnight: ["Midnight", "한밤"], sherbet: ["Sherbet", "셔벗"],
+    cloud: ["Cloud", "구름"], gum: ["Gumleaf", "유칼립투스"], frost: ["Frost", "서리"], candy: ["Cotton candy", "솜사탕"], storm: ["Storm", "먹구름"], mango: ["Mango", "망고"],
+    bank: ["River bank", "강가"], glow: ["Night glow", "야광"], stone: ["River stone", "조약돌"], koi: ["Koi", "비단잉어"], pool: ["Deep pool", "깊은 물"], rasp: ["Berry ice cream", "베리 아이스크림"],
+    bush: ["Bushland", "숲속"], wing: ["Blue wing", "푸른 날개"], honey: ["Honey", "꿀"], maple: ["Maple", "단풍"], wood: ["Walnut", "호두나무"], grape: ["Grape soda", "포도 소다"],
+    gold: ["Golden grass", "금빛 초원"], flyer: ["Blue flyer", "푸른 질주"], moon: ["Moonlight", "달빛"], mint: ["Mint chip", "민트 초코"], dusk: ["Dusk", "땅거미"], bolt: ["Lightning", "번개"],
+    rock: ["Red rock", "붉은 바위"], climb: ["Rock climber", "바위 타기"], wheat: ["Wheat field", "밀밭"], jaca: ["Jacaranda", "자카란다"], ember: ["Ember", "잉걸불"], spr: ["Sprinkles", "스프링클"],
+    bw: ["Black and white", "흑백"], kka: ["Korean magpie", "까치"], first: ["First snow", "첫눈"], jumper: ["Stripy jumper", "줄무늬 스웨터"], ink: ["Starling", "찌르레기"], plum: ["Plum blossom", "매화"] };
+  var KIND = { soft: ["Lighter or darker than usual. It still turns heads.", "원래 색보다 밝거나 어두워요. 은근히 눈길을 끌어요."], wild: ["Borrowed from another animal, with a polite thank you.", "다른 동물에게서 빌려 온 색이에요. 고맙다는 인사도 했어요."],
+    play: ["You won't meet this one in nature.", "자연에서는 만날 수 없는 색이에요."] };
   // paint for what they ride
   var COAT = { own: ["Its usual colours", "원래 색"], cherry: ["Cherry red", "체리색"], tangerine: ["Tangerine", "귤색"], sunshine: ["Sunshine yellow", "햇살색"], meadow: ["Meadow green", "풀빛"],
     mint: ["Mint", "민트색"], midnight: ["Midnight blue", "밤하늘색"], grape: ["Grape", "포도색"], bubblegum: ["Bubblegum pink", "풍선껌색"] };
   function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
-  function parts(item){ return /^([achpvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || []; }
+  function parts(item){ return /^([achpsvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || []; }
   function said(item){ var m = parts(item), T = root.TPThings || {}; return m[1] === "a" ? ACC[m[3]] : m[1] === "w" ? (root.TPWorldNames || {})[m[2]] : m[1] === "h" ? (T.thing || {})[m[2]] : m[1] === "v" ? (T.ride || {})[m[2]] : null; }
   /* What an item of the purse is called: "a-koala-crown", "w-pumpkin", "v-glider", "h-beanbag", and with whose it is "c-koala-sky", "p-car-mint" */
   function name(item){
     var m = parts(item), T = root.TPThings || {}, i = ko() ? 1 : 0, l = function(a){ return a ? a[i] : ""; };
     if (m[1] === "p") return l(COAT[m[3]]) + ", " + l((T.ride || {})[m[2]]);
     if (m[1] === "c") return l(COLOUR[m[3]]);
+    if (m[1] === "s") return l(SKIN[m[3]]);
     return l(said(item));
   }
-  function line(item){ var a = said(item); return a ? a[ko() ? 3 : 2] || "" : ""; }
-  root.TPGoods = { piece: PIECE, acc: ACC, colour: COLOUR, coat: COAT, parts: parts, name: name, line: line };
+  function line(item){ var m = parts(item), a = said(item); if (m[1] === "s") return (KIND[root.TPShellsCore.skinKind(m[3])] || ["", ""])[ko() ? 1 : 0]; return a ? a[ko() ? 3 : 2] || "" : ""; }
+  root.TPGoods = { piece: PIECE, acc: ACC, colour: COLOUR, skin: SKIN, kind: KIND, coat: COAT, parts: parts, name: name, line: line };
 })(window);

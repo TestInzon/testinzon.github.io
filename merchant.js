@@ -5,7 +5,7 @@
 
    · Buy: the village's merchant has everything My house's shop has, at its prices. A merchant on the road has its place's own piece and a few things that suit it (STOCK).
      What a verse brings stands on top, until the page is given: world-verse.js.
-   · Sell: all fish in the bag with one tap, and accessories bought with shells for half of what was paid. An earned piece is never on the list (halfOf in shells.js).
+   · Sell: all fish in the bag with one tap, and accessories and skin colours bought with shells for half of what was paid. An earned piece is never on the list (halfOf in shells.js).
    · Buying and selling an accessory ask once, with the number on the button, as My house does. All sums, and that nothing pays twice: shells.js. Names: goods.js,
      things.js, world-names.js.
 
@@ -29,7 +29,7 @@ var STOCK = {
    other, so that a walk along the road has shown them all. The hall's merchant has the hall's two alone */
 function stock(place, id, C){
   C = C || root.TPShellsCore; var own = C.pieces(id).map(function(p){ return "a-" + id + "-" + p; }), i = ROAD.indexOf(place), mine = (STOCK[place] || []).filter(function(x){ return x.charAt(0) !== "w" || C.WORLD[x.slice(2)]; });      // what is still being made isn't offered
-  if (place === "village") return [["wear", mine.concat(own)], ["colour", C.COLS[id].map(function(c){ return "c-" + id + "-" + c; })], ["ride", Object.keys(C.RIDES).map(function(r){ return "v-" + r; })], ["home", Object.keys(C.THINGS).map(function(k){ return "h-" + k; })]];
+  if (place === "village") return [["wear", mine.concat(own)], ["colour", C.SKINS[id].slice(1).map(function(s){ return "s-" + id + "-" + s; }).concat(C.COLS[id].map(function(c){ return "c-" + id + "-" + c; }))], ["ride", Object.keys(C.RIDES).map(function(r){ return "v-" + r; })], ["home", Object.keys(C.THINGS).map(function(k){ return "h-" + k; })]];
   if (i >= 0) mine = mine.filter(function(x){ return x.charAt(0) === "w"; }).concat(own[i * 2 % own.length], own[(i * 2 + 1) % own.length], mine.filter(function(x){ return x.charAt(0) !== "w"; }));
   return mine.length ? [["all", mine.filter(function(x){ return !!x; })]] : [];
 }
@@ -59,11 +59,11 @@ var W = {
   slow:   ["The connection is slow. One moment…", "연결이 느려요. 잠시만요…"],
   fish:   ["Your fish: {n}", "물고기 {n}마리"], fishGo: ["Sell all for {n}", "모두 {n}개에 팔기"],
   fish0:  ["No fish in your bag yet. Cast a line by the water!", "아직 가방에 물고기가 없어요. 물가에서 낚시해 보세요!"],
-  mine:   ["Your accessories", "내 소품"], half: ["You get back half of what you paid.", "산 값의 절반을 돌려받아요."],
-  mine0:  ["Accessories you buy with shells can be sold here.", "조가비로 산 소품을 여기서 팔 수 있어요."],
+  mine:   ["Your accessories and skin colours", "내 소품과 몸 색"], half: ["You get back half of what you paid.", "산 값의 절반을 돌려받아요."],
+  mine0:  ["Accessories and skin colours you buy with shells can be sold here.", "조가비로 산 소품과 몸 색을 여기서 팔 수 있어요."],
   keep:   ["What you earned with a verse is never for sale. It stays yours.", "말씀으로 받은 것은 팔지 않아요. 언제나 내 거예요."],
   sellN:  ["Sell {what} for {n}", "{what}, {n}개에 팔기"],
-  askS:   ["Sell it for {n} shells?", "조가비 {n}개에 팔까요?"], wornMe: ["You're wearing it, so it comes off.", "지금 하고 있어서 벗게 돼요."], worn: ["{who} is wearing it, so it comes off.", "{who}에게서 벗겨져요."], back: ["You can always buy it again.", "언제든 다시 살 수 있어요."],
+  askS:   ["Sell it for {n} shells?", "조가비 {n}개에 팔까요?"], wornMe: ["You're wearing it, so it comes off.", "지금 하고 있어서 벗게 돼요."], usual: ["{who} goes back to the usual colour.", "{who}의 색이 원래대로 돌아가요."], worn: ["{who} is wearing it, so it comes off.", "{who}에게서 벗겨져요."], back: ["You can always buy it again.", "언제든 다시 살 수 있어요."],
   yesS:   ["Sell for {n}", "{n}개에 팔기"], noS: ["Keep it", "그냥 둘래요"],
   sold:   ["Sold! {n} for you.", "팔았어요! {n}를 받았어요."], soldL: ["Sold! Your shells come as soon as you're back online.", "팔았어요! 다시 연결되면 조가비가 바로 들어와요."], soldT: ["Sold! {n} now, the rest tomorrow.", "팔았어요! 지금 {n}, 나머지는 내일 받아요."]
 };
@@ -77,13 +77,14 @@ function me(){ var id = (RRG.identity() || rrgCachedIdentity() || {}).avatarId; 
 function called(id){ var a = avatarById(id); return a ? avatarName(a) : ""; }
 function parts(i){ return TPGoods.parts(i); }
 // whose accessory it is: nobody's in particular when it fits all ten
-function whose(i){ var m = parts(i); return m[1] === "a" ? m[2] : ""; }
+function whose(i){ var m = parts(i); return m[1] === "a" || m[1] === "s" ? m[2] : ""; }
 
 /* ── pictures: the character with it on, the vehicle, the thing itself ── */
 function withIt(id, p){ var h = JSON.parse(JSON.stringify(T().house() || {})), w = C().dress((h.worn || {})[id] || {}, id, p, ""), l = T().look(id); l.acc = {}; Object.keys(w.acc || {}).forEach(function(q){ l.acc["a-" + id + "-" + q] = w.acc[q]; }); if (w.off) l.off = id; else delete l.off; return l; }
 function picture(i){
   var m = parts(i), id = m[1] === "a" ? m[2] : me();
   if (m[1] === "a" || m[1] === "w") return '<img class="round" src="' + esc(avatarSrc({ avatarId: id, look: withIt(id, m[1] === "a" ? m[3] : m[2]) })) + '" alt="" width="76" height="76" loading="lazy">';
+  if (m[1] === "s") return '<img class="round" src="' + esc(avatarSrc({ avatarId: m[2], look: Object.assign({}, T().look(m[2]), { skin: i }) })) + '" alt="" width="76" height="76" loading="lazy">';
   if (m[1] === "c") return '<img class="round" src="' + esc(avatarSrc({ avatarId: id, look: Object.assign({}, T().look(id), { col: i, acc: {}, off: "" }) })) + '" alt="" width="76" height="76" loading="lazy">';
   return '<img src="assets/house/' + (m[1] === "v" ? me() + "-" + m[2] + ".webp" : "things/" + m[2] + ".webp?v=4") + '" alt="" width="104" height="76" loading="lazy">';
 }
@@ -160,7 +161,7 @@ function sellHTML(){
   return h + '<p class="mc-note mc-keep">' + esc(t("keep")) + "</p>";
 }
 // what happens to whoever wears it
-function off(i){ var l = C().wearers(T().house(), i); return !l.length ? "" : l.indexOf(me()) >= 0 ? t("wornMe") : t("worn", { who: l.map(called).join(", ") }); }
+function off(i){ var l = C().wearers(T().house(), i); return !l.length ? "" : /^s-/.test(i) ? t("usual", { who: called(l[0]) }) : l.indexOf(me()) >= 0 ? t("wornMe") : t("worn", { who: l.map(called).join(", ") }); }
 function footSell(){ return X.busy === "slow" ? "<p>" + esc(t("slow")) + "</p>" : X.said ? '<p class="is-good">' + esc(X.said) + "</p>" : ""; }
 function put(q, html){ var e = $(q); if (e._is !== html){ e.innerHTML = html; e._is = html; return true; } }
 function paint(){
@@ -185,7 +186,7 @@ function wearIt(i){
   var m = parts(i), id = me();
   return function(h){
     if (m[1] === "v"){ h.ride = m[2]; return; } if (m[1] === "h") return;
-    h.worn = h.worn || {}; h.worn[id] = m[1] === "c" ? C().dress(h.worn[id], id, "own", m[3]) : C().dress(h.worn[id], id, m[1] === "a" ? m[3] : m[2], "");
+    h.worn = h.worn || {}; h.worn[id] = m[1] === "s" ? C().recolour(h.worn[id], id, m[3]) : m[1] === "c" ? C().dress(h.worn[id], id, "own", m[3]) : C().dress(h.worn[id], id, m[1] === "a" ? m[3] : m[2], "");
   };
 }
 function press(a, i){

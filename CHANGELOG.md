@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐚 [2.867.0] — 2026-12-29 AEDT — Skin colours have a price, and the outlandish ones cost more
+
+- Your character's usual colour is always free. A lighter or darker one costs 80 shells, one borrowed from another animal 200, and one nobody would meet in nature 400.
+- Trying a colour on is still free. Once bought it is yours for good, on all your devices.
+- The merchants have the skin colours too, under Colours. There you can sell one back for half.
+- Whoever wore a colour from the free days is back in the usual one, and is told so once.
 ## 🎨 [2.866.0] — 2026-12-29 AEDT — Leafy trees to the horizon, and falls that bend over the rock
 
 - 🌳 **Every tree out in the world has leaves, as far as one sees.** Those farther off were smooth round balls. Now they are small pictures of the painted trees, seen from the right side, in the same greens (`world-woods.js`).

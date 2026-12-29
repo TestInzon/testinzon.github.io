@@ -139,20 +139,30 @@
   function every(id){ return ACC[id] ? pieces(id).concat(Object.keys(WORLD)) : []; }
   function knows(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
   function price(item){
-    var m = /^([achpvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
+    var m = /^([achpsvw])-([a-z]+)(?:-([a-z]+))?$/.exec(String(item)) || [];
     if (m[1] === "a" && knows(ACC, m[2]) && knows(ACC[m[2]], m[3] || "")) return 120;
     if (m[1] === "w" && !m[3]) return knows(WORLD, m[2]) ? WORLD[m[2]][1] : 0;
     if (m[1] === "v" && !m[3]) return RIDES[m[2]] ? RIDES[m[2]].price : 0;
     if (m[1] === "h" && !m[3]) return knows(THINGS, m[2]) ? THINGS[m[2]][1] : 0;
     if (m[1] === "p") return (m[2] === "car" || knows(RIDES, m[2])) && knows(PAINTS, m[3]) ? PAINT : 0;
     if (m[1] === "c" && COLS[m[2]] && COLS[m[2]].indexOf(m[3]) >= 0) return 40;
+    if (m[1] === "s" && skinOf(m[2], { skin: item })) return skinPrice(m[3]);
     return 0;
   }
 
   /* Skin colours (v2.667.0, the owner, 28 Dec 2026: "ensure each one has at least 2 exciting colours that isn’t just a modified brightness or saturation"):
-     six for each, free for everybody, guests too. The first is the usual one and has no picture of its own. In 3D: characters3d/skin/ and SKINS in characters3d.js;
+     six for each. The first is the usual one: always free, and no picture of its own. In 3D: characters3d/skin/ and SKINS in characters3d.js;
      flat: avatars/wear/<id>-s-<skin>.webp, the bare head, on which everything else is laid. */
   var SKINS = { dolphin: ["ocean", "river", "mist", "panda", "deep", "sunset"], wombat: ["earth", "opal", "sand", "berry", "burrow", "melon"], turtle: ["grass", "stars", "glass", "paint", "kelp", "coral"], cockatoo: ["cream", "galah", "snow", "camp", "midnight", "sherbet"], koala: ["cloud", "gum", "frost", "candy", "storm", "mango"], platypus: ["bank", "glow", "stone", "koi", "pool", "rasp"], kookaburra: ["bush", "wing", "honey", "maple", "wood", "grape"], kangaroo: ["gold", "flyer", "moon", "mint", "dusk", "bolt"], wallaby: ["rock", "climb", "wheat", "jaca", "ember", "spr"], magpie: ["bw", "kka", "first", "jumper", "ink", "plum"] };
+  /* What they cost (the owner, 29 Dec 2026: "Skins to have prices. Outlandish skins cost more"). By how a colour looks: soft, a little lighter or darker; wild, borrowed from
+     another animal; play, nothing one would meet in nature. To change a price, change its number; to move a colour, move its name; nothing else. The wardrobe and the
+     merchant have them in this order, the cheapest first */
+  var SKIN_KINDS = { soft: [80, "mist deep sand burrow glass kelp snow midnight frost storm stone pool honey wood moon dusk wheat ember first"], wild: [200, "river panda paint galah camp koi wing maple flyer climb kka ink"],
+    play: [400, "sunset opal berry melon stars coral sherbet gum candy mango glow rasp grape mint bolt jaca spr jumper plum"] }, SKIN_IS = {};
+  Object.keys(SKIN_KINDS).forEach(function(k){ SKIN_KINDS[k][1].split(" ").forEach(function(s){ SKIN_IS[s] = k; }); });
+  function skinKind(s){ return knows(SKIN_IS, s) ? SKIN_IS[s] : ""; }      // "" for a usual one
+  function skinPrice(s){ return skinKind(s) ? SKIN_KINDS[skinKind(s)][0] : 0; }
+  Object.keys(SKINS).forEach(function(id){ SKINS[id].sort(function(a, b){ return skinPrice(a) - skinPrice(b); }); });
   var BODY = { dolphin: "finn", wombat: "wommy", turtle: "lumi", cockatoo: "koki", koala: "koda", platypus: "paddy", kookaburra: "kiki", kangaroo: "roo", wallaby: "wally", magpie: "maggie" };      // what their 3D files are called (AVATAR_TO_CHARACTER in characters3d.js)
   function skinOf(id, look){ var m = /^s-([a-z]+)-([a-z]+)$/.exec((look || {}).skin || ""); return m && m[1] === id && SKINS[id] && SKINS[id].indexOf(m[2]) > 0 ? m[2] : ""; }
 
@@ -490,18 +500,19 @@
     if (wear) wear(h);
     return h;
   }
-  /* Selling an accessory back, for half of what was really paid for it (owned/<item> is that number). Only what can be bought again with shells: what a merchant gives for a
+  /* Selling an accessory or a skin colour back, for half of what was really paid for it (owned/<item> is that number). Only what can be bought again with shells: what a merchant gives for a
      verse, the twelve blessings and anything else that costs none has no price, so it is never for sale, whatever comes later. It leaves the account and whoever wears it
      in one change, so a second page finds nothing left to sell. Null: nothing is changed. */
-  function halfOf(h, item){ return /^[aw]-/.test(item) && price(item) && has(h && h.owned, item) ? Math.floor(num(h.owned[item]) / P.half) : 0; }
+  function halfOf(h, item){ return /^[asw]-/.test(item) && price(item) && has(h && h.owned, item) ? Math.floor(num(h.owned[item]) / P.half) : 0; }
   function wearers(h, item){
+    var s = /^s-([a-z]+)-([a-z]+)$/.exec(item); if (s) return ((((h || {}).worn || {})[s[1]]) || {}).skin === s[2] ? [s[1]] : [];
     var m = /^a-([a-z]+)-([a-z]+)$/.exec(item), w = /^w-([a-z]+)$/.exec(item), p = m ? m[2] : w ? w[1] : "", W = (h || {}).worn || {};
     return p ? Object.keys(ACC).filter(function(id){ return (!m || m[1] === id) && !!((W[id] || {}).acc || {})[p]; }) : [];
   }
   function sellCore(was, item){
     var back = halfOf(was, item); if (!back) return null;
     var h = copy(was), p = item.replace(/^(a-[a-z]+|w)-/, "");
-    wearers(h, item).forEach(function(id){ var w = undress(h.worn[id], id, p); if (Object.keys(w).length) h.worn[id] = w; else delete h.worn[id]; });
+    wearers(h, item).forEach(function(id){ var w = /^s-/.test(item) ? recolour(h.worn[id], id, "") : undress(h.worn[id], id, p); if (Object.keys(w).length) h.worn[id] = w; else delete h.worn[id]; });
     delete h.owned[item];
     // What the shells for testing had paid goes back to them first; then shells spent come back, so a sale is never counted as earned
     var left = back, T_ = onTest() && h.test, u = h.purse = Object.assign({ earned: 0, spent: 0, today: 0, dayAt: 0 }, h.purse), n = T_ ? Math.min(left, Math.max(0, num(T_.had) - num(T_.left))) : 0;
@@ -511,7 +522,7 @@
   }
   // What a player can sell: [[item, shells]], the character's own first (avatarId), then the world's, then the others'
   function goods(h, avatarId){
-    var at_ = function(i){ return i.indexOf("a-" + avatarId + "-") === 0 ? 0 : /^w-/.test(i) ? 1 : 2; };
+    var at_ = function(i){ return i.indexOf("a-" + avatarId + "-") === 0 || i.indexOf("s-" + avatarId + "-") === 0 ? 0 : /^w-/.test(i) ? 1 : 2; };
     return Object.keys((h || {}).owned || {}).map(function(i){ return [i, halfOf(h, i)]; }).filter(function(e){ return e[1] > 0; }).sort(function(a, b){ return at_(a[0]) - at_(b[0]) || (a[0] < b[0] ? -1 : 1); });
   }
   // The look of one character: what other people's pages are told.
@@ -520,11 +531,16 @@
     if (w.col && own["c-" + avatarId + "-" + w.col]) look.col = "c-" + avatarId + "-" + w.col;
     Object.keys(w.acc || {}).forEach(function(p){ var it = "a-" + avatarId + "-" + p; if (has(own, it) && at(avatarId, p)) (look.acc = look.acc || {})[it] = own["c-" + avatarId + "-" + w.acc[p]] ? w.acc[p] : "own"; });
     if (w.off && COLS[avatarId]) look.off = avatarId;
-    if (skinOf(avatarId, { skin: "s-" + avatarId + "-" + w.skin })) look.skin = "s-" + avatarId + "-" + w.skin;
+    if (skinOf(avatarId, { skin: "s-" + avatarId + "-" + w.skin }) && own["s-" + avatarId + "-" + w.skin]) look.skin = "s-" + avatarId + "-" + w.skin;
     if (h && h.ride && own["v-" + h.ride]) look.ride = "v-" + h.ride;
     var paint = ((h && h.paint) || {})[look.ride ? h.ride : "car"]; if (paint && own["p-" + (look.ride ? h.ride : "car") + "-" + paint]) look.paint = paint;
     return look;
   }
+
+  /* For a day the skin colours cost nothing. One that is worn and was never bought goes back to the usual one (lookOf shows it so at once, everywhere); here it is put
+     right in the house as well, and whoever it was is told so, once. Null: there is nothing of the kind. */
+  function unpaid(h){ var W = (h || {}).worn || {}, own = (h || {}).owned || {}; return Object.keys(W).filter(function(id){ var s = (W[id] || {}).skin; return !!s && !own["s-" + id + "-" + s]; }); }
+  function payUp(was){ var L = unpaid(was), h; if (!L.length) return null; h = copy(was); L.forEach(function(id){ var w = recolour(h.worn[id], id, ""); if (Object.keys(w).length) h.worn[id] = w; else delete h.worn[id]; }); return h; }
 
   // What stands in the garage: { seat: "bath" }, only what is owned and in its own place. The same for a friend's (all: nothing is asked about owning)
   function homeOf(h, all){
@@ -622,7 +638,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -724,10 +740,11 @@
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
     in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" }, in_village: { en: "The village", ko: "마을" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
-    hHalf: { en: "At a merchant, accessories you bought sell for half of what you paid. What you earned with a verse stays yours.", ko: "상인에게는 조가비로 산 소품을 산 값의 절반에 팔 수 있어요. 말씀으로 받은 것은 언제나 내 거예요." },
+    hHalf: { en: "At a merchant, accessories and skin colours you bought sell for half of what you paid. What you earned with a verse stays yours.", ko: "상인에게는 조가비로 산 소품과 몸 색을 산 값의 절반에 팔 수 있어요. 말씀으로 받은 것은 언제나 내 거예요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },
     hTry: { en: "Your {n} shells for testing go before 13 Pages opens, and so does everything you got here.", ko: "테스트용 조가비 {n}개와 여기서 받은 것은 13 Pages를 열기 전에 모두 사라져요." },
-    hUse: { en: "A colour belongs to one character. A vehicle, its paint and what stands in your garage are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔은 한 캐릭터의 것이에요. 탈것과 그 색, 차고에 둔 물건은 내 캐릭터 모두의 것이고, 탈것의 속도는 모두 같아요." }
+    skins: { en: "Skin colours cost shells now, so your character is back in its usual one. Trying them on in My house is still free.", ko: "이제 몸 색은 조가비로 사요. 그래서 캐릭터가 원래 색으로 돌아왔어요. 내 집에서 입어 보는 건 언제나 무료예요." },
+    hUse: { en: "A colour belongs to one character. A vehicle, its paint and what stands in your garage are for all your characters, and every vehicle goes the same speed.", ko: "소품 색깔과 몸 색은 한 캐릭터의 것이에요. 탈것과 그 색, 차고에 둔 물건은 내 캐릭터 모두의 것이고, 탈것의 속도는 모두 같아요." }
   };
   // Every figure a text can name, by its name in P: a price changed there is changed in every text
   var NUM = { gift1: P.gift[0], giftTop: P.gift[P.gift.length - 1] };
@@ -810,7 +827,7 @@
     waits.splice(0).forEach(function(f){ f(); });
     if (hear.due !== uid){ hear.due = uid; dueSend(uid); }
     if (house.purse && !house.told && !first && (!thanked(house) || hub())) first = num(house.purse.earned);   // earned before, and never told what shells are; a tester's thanks like a new player's first: not into a game
-    tell(); newsSoon(); unseen(); come();
+    tell(); newsSoon(); unseen(); come(); clearTimeout(backT); backT = setTimeout(skinsBack, 2500);
   }
   function known(){ mine(); return heard ? Promise.resolve() : new Promise(function(ok){ waits.push(ok); setTimeout(ok, 8000); }); }
 
@@ -826,6 +843,14 @@
       if (!n || a[1].val()) return null;
       return change(function(h){ var g = me === uid ? giveTest(h, n) : null; return g && { h: g, parts: [], got: 0, note: "" }; });
     }).then(function(r){ if (r) chipShow(icon() + '<span class="sh-why"><span>' + esc(w("tryT", { n: fmt(r.h.test.had) })) + "</span></span>", 9000); }).catch(function(){});
+  }
+
+  /* The skin colours have a price now (payUp): said once, on a quiet page, when nothing else has the player */
+  var backT = 0;
+  function skinsBack(){
+    clearTimeout(backT); if (!hub() || !unpaid(mine()).length || !heard) return;
+    if (document.hidden || taken() || (chip && chip.classList.contains("show")) || dropAt){ backT = setTimeout(skinsBack, 1500); return; }
+    change(function(h){ var g = payUp(h); return g && { h: g, parts: [], got: 0, note: "" }; }).then(function(r){ if (!r) return; if (root.TPLook) root.TPLook.sync(); chipShow('<span class="sh-why"><span>' + esc(w("skins")) + "</span></span>", 9000); });
   }
 
   /* v2.374.0: what was earned is kept on this device until the account has it. A player
@@ -1038,6 +1063,7 @@
   function clear(){ if (line){ line = null; paintLines(false); } }
   // the two typing games: a new round, an empty line
   document.addEventListener("DOMContentLoaded", function(){
+    clearTimeout(backT); backT = setTimeout(skinsBack, 4000);      // a guest's house is known at once and never "heard" (hear)
     paintGift();   // from what this device remembers, before the account has loaded
     come();
     var st = document.getElementById("stageRoot");

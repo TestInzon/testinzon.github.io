@@ -33,7 +33,7 @@
     put: ["Put it here", "여기에 두기"], stands: ["In your garage", "차고에 있어요"], away: ["Put it away", "치우기"], thingP: ["Yours for every garage. Each character's keeps its own arrangement.", "모든 차고에서 쓸 수 있어요. 차고마다 따로 꾸며요."],
     arrange: ["Arrange", "배치하기"], full: ["{n} things stand here already. Put one away to make room.", "벌써 {n}개가 있어요. 하나를 치우면 자리가 나요."], tight: ["No free place for it just now. Move something with Arrange.", "지금은 놓을 자리가 없어요. 배치하기로 자리를 만들어 보세요."], lookL: ["Furnishings", "차고 꾸미기"],
     usePaint: ["Use this colour", "이 색으로 바꾸기"],
-    offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"], skin: ["Skin", "몸 색"], skinGo: ["Use this colour", "이 색으로 하기"], skinNow: ["Your colour now", "지금 이 색이에요"], skinOn: ["In use", "사용 중"], skinP: ["Free for everyone. Change it as often as you like.", "누구나 무료예요. 마음껏 바꿔 보세요."],
+    offT: ["Take it off", "벗기"], none: ["None", "없음"], noneOn: ["Chosen", "선택함"], noneF: ["Free", "무료"], noneNow: ["Nothing on here", "비워 뒀어요"], skin: ["Skin", "몸 색"], skinGo: ["Use this colour", "이 색으로 하기"], skinNow: ["Your colour now", "지금 이 색이에요"], skinOn: ["In use", "사용 중"], skinP: ["{who}'s very own colour. It's always free.", "{who}의 원래 색이에요. 언제나 무료예요."], skinN: ["Only for {who}. It goes with every accessory.", "{who}만의 색이에요. 어떤 소품과도 잘 어울려요."],
     noneP: ["Nothing here, just {who}. Put something on again whenever you like.", "여기는 비워 두고 {who} 모습 그대로 둬요. 언제든 다시 꾸밀 수 있어요."], getCol: ["Get this colour, {n}", "{n}개로 이 색 받기"], colours: ["Colour", "색깔"],
     floor: ["Floor", "바닥"], wall: ["Wall", "벽"], rugs: ["Rugs", "러그"], over: ["Overhead", "천장"], keeps: ["Keepsakes", "기념품"], keepQ: ["For a quest", "퀘스트 선물"], keepP: ["{place}: do its quest and it's yours. It's never sold.", "{place}의 퀘스트를 마치면 받아요. 팔지는 않아요."], keepN: ["{n} of {m} found. Every place in the world gives one.", "{m}개 중 {n}개를 받았어요. 세계의 곳곳에서 하나씩 줘요."],
     head: ["Head", "머리"], neck: ["Neck", "목"], body: ["Body", "몸"], ear: ["Ear", "귀"], side: ["Side", "머리 옆"], sideL: ["Beside the head", "머리 옆"], where: ["Where it goes", "어디에 할까요"], onHere: ["wearing something", "쓰는 중"],
@@ -54,18 +54,8 @@
   var HOME = { dolphin: ["Finn's boathouse", "핀의 보트 창고"], wombat: ["Wommy's dig site", "워미의 땅굴 공사장"], turtle: ["Lumi's tea hut", "루미의 찻집"], cockatoo: ["Sunny's crest salon", "써니의 볏 미용실"], koala: ["Koda's tree house", "코다의 나무집"],
     platypus: ["Paddy's dive shop", "패디의 다이빙 가게"], kookaburra: ["Kiki's comedy box", "키키의 웃음 극장"], kangaroo: ["Roo's boxing shed", "루의 복싱 체육관"], wallaby: ["Wally's wattle greenhouse", "월리의 온실"], magpie: ["Maggie's shiny museum", "매기의 반짝이 박물관"] };
   var PIECE = TPGoods.piece;
-  // v2.667.0: the skin colours, in the order the wardrobe has them (shells.js, SKINS)
-  var SKIN = {
-    ocean: ["Ocean", "바다"], river: ["River dolphin", "강돌고래"], mist: ["Morning mist", "아침 안개"], panda: ["Panda dolphin", "판다 돌고래"], deep: ["Deep sea", "깊은 바다"], sunset: ["Sunset", "노을"],
-    earth: ["Red earth", "붉은 흙"], opal: ["Opal", "오팔"], sand: ["Sand", "모래"], berry: ["Blueberry", "블루베리"], burrow: ["Night burrow", "밤의 굴"], melon: ["Watermelon", "수박"],
-    grass: ["Sea grass", "바다풀"], stars: ["Starlit sea", "별빛 바다"], glass: ["Sea glass", "바다 유리"], paint: ["Painted turtle", "비단거북"], kelp: ["Kelp forest", "해초 숲"], coral: ["Coral garden", "산호 정원"],
-    cream: ["Cream", "크림"], galah: ["Galah", "갈라앵무"], snow: ["Fresh snow", "눈송이"], camp: ["Campfire", "모닥불"], midnight: ["Midnight", "한밤"], sherbet: ["Sherbet", "셔벗"],
-    cloud: ["Cloud", "구름"], gum: ["Gumleaf", "유칼립투스"], frost: ["Frost", "서리"], candy: ["Cotton candy", "솜사탕"], storm: ["Storm", "먹구름"], mango: ["Mango", "망고"],
-    bank: ["River bank", "강가"], glow: ["Night glow", "야광"], stone: ["River stone", "조약돌"], koi: ["Koi", "비단잉어"], pool: ["Deep pool", "깊은 물"], rasp: ["Berry ice cream", "베리 아이스크림"],
-    bush: ["Bushland", "숲속"], wing: ["Blue wing", "푸른 날개"], honey: ["Honey", "꿀"], maple: ["Maple", "단풍"], wood: ["Walnut", "호두나무"], grape: ["Grape soda", "포도 소다"],
-    gold: ["Golden grass", "금빛 초원"], flyer: ["Blue flyer", "푸른 질주"], moon: ["Moonlight", "달빛"], mint: ["Mint chip", "민트 초코"], dusk: ["Dusk", "땅거미"], bolt: ["Lightning", "번개"],
-    rock: ["Red rock", "붉은 바위"], climb: ["Rock climber", "바위 타기"], wheat: ["Wheat field", "밀밭"], jaca: ["Jacaranda", "자카란다"], ember: ["Ember", "잉걸불"], spr: ["Sprinkles", "스프링클"],
-    bw: ["Black and white", "흑백"], kka: ["Korean magpie", "까치"], first: ["First snow", "첫눈"], jumper: ["Stripy jumper", "줄무늬 스웨터"], ink: ["Starling", "찌르레기"], plum: ["Plum blossom", "매화"] };
+  var HUE = { river: "#ffa3b9", mist: "#cbdafa", panda: "#6c6e74", deep: "#4568a7", sunset: "#ab71d9", opal: "#9be7e1", sand: "#f3b475", berry: "#7485e0", burrow: "#8a6552", melon: "#86db5b", stars: "#4e6fd1", glass: "#b5dbcf", paint: "#d9b13c", kelp: "#46a05c", coral: "#bc9ae0", galah: "#f0687e", snow: "#e8f1fa", camp: "#f65b3b", midnight: "#eabf46", sherbet: "#f19d88", gum: "#a6dc6f", frost: "#cfdaf0", candy: "#f49ac1", storm: "#6c7ba0", mango: "#fb8a38", glow: "#6b52e0", stone: "#abbccb", koi: "#ee5839", pool: "#8a6e64", rasp: "#fd5c82", wing: "#3f86e0", honey: "#f1c46c", maple: "#e0622f", wood: "#a07a5f", grape: "#b78be0", flyer: "#8ab4f3", moon: "#f3e6cf", mint: "#8ff0c0", dusk: "#b0614e", bolt: "#7b62f0", climb: "#ed8f3b", wheat: "#e6ac5d", jaca: "#a986f1", ember: "#f07a34", spr: "#fda6c0", kka: "#3f7be0", first: "#dfe6f2", jumper: "#4a62b0", ink: "#3f8f8a", plum: "#c24a78" };      // what sparkles when it is bought
+  var SKIN = TPGoods.skin;      // the colours of the skin; what there is and what they cost: shells.js
   // v2.359.0: the twenty the owner agreed and drew ("alternate accessories", two for each), and a line of their own for each
   var ACC = TPGoods.acc;
   var OWN = { own: { dolphin: "#f2c743", wombat: "#8cc63a", turtle: "#f0507c", cockatoo: "#2f86d0", koala: "#a88dbd", platypus: "#1fb0a8", kookaburra: "#d2391f", kangaroo: "#fb7220", wallaby: "#f0b41e", magpie: "#bb2a22" },
@@ -206,7 +196,8 @@
   function wornAt(pl){ return pl === "skin" ? "s-" + mySkin() : C.wearing(who, look()).reduce(function(c, q){ return spotOf(q[0]) === pl ? q[0] : c; }, ""); }
   function inPlace(pl){ return pl === "skin" ? C.SKINS[who].map(function(s){ return "s-" + s; }) : ["no-" + pl, "own"].concat(C.pieces(who), C.every(who).filter(function(p){ return worldly(p) && mineP(p); })).filter(function(p){ return spotOf(p) === pl; }); }
   function here(pl){ return wornAt(pl) || "no-" + pl; }      // what is on there now
-  function mineP(p){ return p === "own" || !!none(p) || !!skinIn(p) || T.owned("a-" + who + "-" + p); }
+  function mineP(p){ return p === "own" || !!none(p) || (skinIn(p) ? skinIn(p) === C.SKINS[who][0] || T.owned(skinItem(p)) : T.owned("a-" + who + "-" + p)); }
+  function skinItem(p){ return "s-" + who + "-" + skinIn(p); }      // as the purse calls it: "s-koala-frost"
   function tried(p, c){      // the character with that piece on, beside what it wears anyway
     var w = skinIn(p) ? C.recolour(kept(), who, skinIn(p)) : none(p) ? C.clearOf(kept(), who, none(p)) : C.dress(kept(), who, p, c === "own" ? "" : c), l = { eye: look().eye || "", col: w.col ? "c-" + who + "-" + w.col : "" };
     if (w.acc){ l.acc = {}; Object.keys(w.acc).forEach(function(q){ l.acc["a-" + who + "-" + q] = w.acc[q]; }); } if (w.off) l.off = who; if (w.skin) l.skin = "s-" + who + "-" + w.skin;
@@ -218,6 +209,7 @@
   function item(){
     if (furn()) return pick.thing ? "h-" + pick.thing : "";
     if (tab !== "wardrobe") return pick.garage !== "car" && !T.owned("v-" + pick.garage) ? "v-" + pick.garage : pick.paint === "own" ? "" : "p-" + pick.garage + "-" + pick.paint;
+    if (skinIn(pick.wardrobe)) return mineP(pick.wardrobe) ? "" : skinItem(pick.wardrobe);
     return !mineP(pick.wardrobe) ? "a-" + who + "-" + pick.wardrobe : pick.col === "own" ? "" : "c-" + who + "-" + pick.col;
   }
 
@@ -395,16 +387,16 @@
     var g = tab === "garage", on = pick[tab], it = item(), owned = !it || T.owned(it), no = !g && !!none(on), sk = !g && !!skinIn(on), worn = g ? on === wornRide() && pick.paint === paintOn(on) : no ? !wornAt(none(on)) : sk ? wornAt("skin") === on : pick.col === wornCol(on), cost = C.price(it), h;
     h = g ? cards(RIDES, on, function(k){ return '<img src="' + small(k, k === on ? pick.paint : paintOn(k)) + '" alt="" width="130" height="95">'; }, function(k){ return t(k); }, function(k){ return k === wornRide() ? esc(t("on")) : k === "car" || T.owned("v-" + k) ? esc(t("yours")) : costHTML(C.price("v-" + k)); })
           : placesHTML(spotOf(on)) + cards(inPlace(spotOf(on)), on, function(k){ return '<img class="round" src="' + avatarSrc({ avatarId: who, look: tried(k, k === on ? pick.col : lastCol(k)) }) + '" alt="" width="74" height="74">'; },
-              pieceName, function(k){ return skinIn(k) ? esc(t(wornAt("skin") === k ? "skinOn" : "noneF")) : none(k) ? esc(t(wornAt(none(k)) ? "noneF" : "noneOn")) : wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
+              pieceName, function(k){ return skinIn(k) ? wornAt("skin") === k ? esc(t("skinOn")) : mineP(k) ? esc(t("yours")) : costHTML(C.price(skinItem(k))) : none(k) ? esc(t(wornAt(none(k)) ? "noneF" : "noneOn")) : wornCol(k) ? esc(t("onWear")) : mineP(k) ? esc(t("yours")) : costHTML(C.price("a-" + who + "-" + k)); });
     var lv = g && C.RIDES[on] ? C.RIDES[on].level : "";
     h += '<div class="hs-info" aria-live="polite"><h2>' + esc(g ? t(on) : pieceName(on)) + (!g && pick.col !== "own" ? " <small>" + esc(l(COLOUR[pick.col])) + "</small>" : g && pick.paint !== "own" ? " <small>" + esc(l(COAT[pick.paint])) + "</small>" : "") + (lv ? ' <span class="hs-tag ' + lv + '">' + esc(t(lv)) + "</span>" : "") + "</h2>";
     if (g) h += dots(["own"].concat(Object.keys(C.PAINTS)), pick.paint, function(k){ return l(COAT[k]); }, function(k){ return k === "own" || T.owned("p-" + on + "-" + k); }, function(k){ return k !== "own" ? C.PAINTS[k][0] : on === "car" && who === "magpie" ? "#2b2f36" : USUAL[who]; }, C.price("p-car-mint"));
     else if (!no && !sk && !worldly(on)) h += dots(["own"].concat(C.COLS[who]), pick.col, function(k){ return l(COLOUR[k]); }, function(k){ return k === "own" || T.owned("c-" + who + "-" + k); }, function(k){ return k !== "own" ? DYE[k] : on === "own" ? OWN.own[who] : OWN[on]; }, 40);
-    if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : no ? t("noneP", { who: name() }) : sk ? t("skinP") : on === "own" ? t("ownP") : said4(on)[ko() ? 3 : 2]) + "</p>";
+    if (asking !== it || !it) h += "<p>" + esc(g ? t(on + "P", { who: name() }) : no ? t("noneP", { who: name() }) : sk ? TPGoods.line(skinItem(on)) || t("skinP", { who: name() }) : on === "own" ? t("ownP") : said4(on)[ko() ? 3 : 2]) + "</p>";
     var go = "";
     if (owned) go = worn ? '<p class="hs-now">' + RRG.ic("check") + esc(t(g ? "on" : no ? "noneNow" : sk ? "skinNow" : "onWear")) + "</p>" + (!g && !no && !sk ? '<button type="button" data-hs="off">' + esc(t("offT")) + "</button>" : "") : '<button type="button" class="primary" data-hs="use">' + esc(t(no ? "offT" : sk ? "skinGo" : !g ? "wear" : on === wornRide() ? "usePaint" : "ride")) + "</button>";
-    else { var gh = goHTML(it, cost, t(/^[cp]-/.test(it) ? "getCol" : g ? "get" : "getFor", { n: T.fmt(cost), who: name() })); h += gh[0]; go = gh[1]; }
-    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(!g ? "wearP" : !/^p-/.test(it) ? "allP" : on === "car" ? "carPaintP" : "paintP", { who: name() })) + "</p>" : "");
+    else { var gh = goHTML(it, cost, t(/^[cps]-/.test(it) ? "getCol" : g ? "get" : "getFor", { n: T.fmt(cost), who: name() })); h += gh[0]; go = gh[1]; }
+    return h + '</div><div class="hs-go">' + go + '</div><p class="hs-said" role="status">' + esc(said) + '</p>' + (it && !owned && !said ? '<p class="hs-note">' + esc(t(sk ? "skinN" : !g ? "wearP" : !/^p-/.test(it) ? "allP" : on === "car" ? "carPaintP" : "paintP", { who: name() })) + "</p>" : "");
   }
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
@@ -479,11 +471,11 @@
   }
   // v2.416.0: it is theirs now, so it gets its moment (house-show.js). The account has it already; the show can be left, missed or closed.
   function showOff(p){
-    var coat = p.item.charAt(0) === "p", kind = p.thing ? "thing" : coat || p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
+    var coat = p.item.charAt(0) === "p", kind = p.thing ? "thing" : coat || p.item.charAt(0) === "v" ? "ride" : /^[cs]/.test(p.item) ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), sk = p.item.charAt(0) === "s", dye = sk ? HUE[skinIn(p.piece)] : kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
     var after = function(){ size(); shown = "-"; paint(); var v = $("hsView"); v.classList.remove("hs-hooray"); void v.offsetWidth; v.classList.add("hs-hooray"); var f = document.querySelector('.hs-side [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); };
     if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : TPGarage.scene(who, { ride: on, look: L, close: kind !== "ride" }), k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
     hush(true); if (due) due();      // what paint() has just asked for, before the show takes the room
-    TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
+    TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" && !sk ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
       piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", thing: p.thing, still: p.thing ? ["assets/house/things/" + p.thing + ".webp?v=4"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
   }
   /* Every piece where they want it (arrange.js): the shop steps aside for as long as it lasts */
