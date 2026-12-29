@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.810.0';
-import { tops } from './tops.js?v=2.810.0';
-import { riding, rideFloor } from './ride.js?v=2.810.0';
+import { THREE } from './square3d.js?v=2.811.0';
+import { tops } from './tops.js?v=2.811.0';
+import { riding, rideFloor } from './ride.js?v=2.811.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -37,7 +37,7 @@ export async function rides(V, o) {
     free: map.free, height: (x, z) => { if (wet(x, z)) return away(x, z) ? map.level(x, z) : water; const b = small(x, z); return b == null ? map.height(x, z) : b; }, kind: (x, z) => small(x, z) != null ? 'water' : kinds(x, z), wide: EDGE + 6, /* out over the sea the wind turns whoever flies back (world-ground.js) */ get edge() { return map.edge; }, spots: { shops: [...V.doors, ...V.shops].map(s => [s.id, s.front[0], s.front[1], s.q]) },
     /* how high whatever stands there reaches, for whoever flies: houses, towers, trees and the mill's sails, which nobody flies through */
     /* below this nobody asks how high anybody has walked up before: from every roof and out of every dive there is a way up again. Up the Mountain one goes on foot (it is higher than this) */
-    sky: 26, pool, leaf: (x, z) => away(x, z) ? map.crown(x, z) > map.top(x, z) + .1 : !!M_ && M_.leaf(x, z), stop: (x, z, y) => { const t = sails(x, z); if (t < -90) return false; const m = V.mill || { at: V.sq.file.mill }; return y < t && y > 2 * m.at[1] - t; }, tops: M_,
+    sky: 40, swim: true, ford: (x, z) => small(x, z) != null, pool, leaf: (x, z) => away(x, z) ? map.crown(x, z) > map.top(x, z) + .1 : !!M_ && M_.leaf(x, z), stop: (x, z, y) => { const t = sails(x, z); if (t < -90) return false; const m = V.mill || { at: V.sq.file.mill }; return y < t && y > 2 * m.at[1] - t; }, tops: M_,
     top: (x, z) => { if (away(x, z)) return wet(x, z) ? map.level(x, z) : Math.max(map.top(x, z), map.crown(x, z)); /* out in the world: ground, boulders, the hall's roofs and every crown (world-ground.js) */ if (wet(x, z)) { const t = H_(x, z); return t > water + .3 ? t : water; } const f = map.free(x, z), h = place.height(x, z), t = H_(x, z); return t < -90 ? h : f && Math.abs(t - h) < .6 ? h : f ? Math.max(t, h) : t; },
     over: (x, z) => { const r = R && R.riding, t = Math.max(V.tall ? V.tall(x, z) : -99, sails(x, z), r && r.h > 1.5 ? T(x, z) : -99); return t > -90 ? t : place.height(x, z); },
     put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple; }, get water() { return V.water && V.water.height; },

@@ -54,14 +54,15 @@ var KINDS = {
    it's just a really nice high jump", "but it can't go higher than that", "they'll still need to travel up the mountain", "glide down, glide forward". And 29 Dec: "Navigation must feel as
    freeing and even less restrictive than super mario 64 and sky"
      high   how high the wind lifts it over where somebody has walked up to. Below G.sky (metres, over a village) nobody asks where anybody has walked: up again from every roof
+     first  how far that one lift carries it up, from the ground or from a roof; what lies above, up to G.sky, is there for whoever starts from high up
      glide  hands off the stick it comes down by itself: metres ahead for each metre down. Pushed on it stays up for as long as one likes, a little slower (slow): the constant wind behind it
      most   as fast as a dive ever gets */
-var AIR = { wing: 1.7, v: 8.6, slow: 7.4, most: 15, w: .92, high: 12, glide: 8, boost: 6.4, hop: 5.2, off: 3.9 };
+var AIR = { wing: 1.7, v: 8.6, slow: 7.4, most: 15, w: .92, high: 12, first: 24, glide: 8, boost: 6.4, hop: 5.2, off: 3.9 };
 /* the birds fly by themselves (the owner, 28 Dec 2026: "maybe we'll let them because anyway they fly", "they have stamina, so it's not as good as having a hang glider", "should I be allowed
    to abandon the hang glider and just start regular flying if Im a bird?"). One button: held it beats its wings and rises, let go it glides down.
      high   as the glider's        puff   seconds of beating in one go; its breath comes back while it glides (easy seconds for each second) and at once on its feet (rest)
      glide  metres ahead for each metre down (the glider: 8)      up   how fast it rises */
-var WING = { wing: 1.0, v: 6.5, w: 2.0, high: 7, puff: 9, rest: 4, easy: .6, up: 2.4, glide: 5 };
+var WING = { wing: 1.0, v: 6.5, w: 2.0, high: 7, puff: 12, rest: 4, easy: 1, up: 2.4, glide: 5 };
 /* nobody gets a mountain for nothing. What somebody has climbed on their own feet or wheels counts (earned: a height in metres), and never more than where they are now.
    In the air they get no higher than that and one lift, and landing on a ledge earns nothing: from ledge to ledge there is no way up, for a glider and for a bird
      earned: before; y0, y1: the ground under them before and now. While in the air: Math.min(earned, their own height) */
@@ -71,11 +72,11 @@ var ALL = [1, 1, 1], GROUND = {
   road:  { car: ALL, motorbike: ALL, hoverboard: ALL, skateboard: ALL, glider: ALL },
   wood:  { car: [.92, .95, 1], motorbike: [.92, .90, 1], hoverboard: ALL, skateboard: [1.04, 1, .8], glider: ALL },
   stone: { car: [.92, .95, 1.2], motorbike: [.92, .92, 1.2], hoverboard: ALL, skateboard: [.86, .95, 1.8], glider: ALL },
-  grass: { car: [.72, .78, 1.7], motorbike: [.76, .72, 1.7], hoverboard: [.92, .95, 1.1], skateboard: [.48, .85, 5], glider: [.96, 1, 1] },
-  sand:  { car: [.50, .60, 3.2], motorbike: [.46, .50, 3.6], hoverboard: [.86, .90, 1.3], skateboard: [.22, .80, 13], glider: [.80, .9, 1] },
-  snow:  { car: [.62, .38, 1.6], motorbike: [.55, .32, 1.8], hoverboard: [.94, .80, 1.1], skateboard: [.30, .55, 7], glider: [.84, .8, 1] },
-  /* a ford everybody can wade through; deep water carries only what floats above it (wet) */
-  water: { car: [.40, .70, 4.5], motorbike: [.36, .60, 5], hoverboard: [.96, .72, 1.2], skateboard: [.20, .70, 14], glider: [.60, 1, 1] }
+  grass: { car: [.72, .78, 1.7], motorbike: [.76, .72, 1.7], hoverboard: [.92, .95, 1.1], skateboard: [.72, .85, 2.4], glider: [.96, 1, 1] },
+  sand:  { car: [.50, .60, 3.2], motorbike: [.46, .50, 3.6], hoverboard: [.86, .90, 1.3], skateboard: [.62, .80, 4], glider: [.80, .9, 1] },
+  snow:  { car: [.62, .38, 1.6], motorbike: [.55, .32, 1.8], hoverboard: [.94, .80, 1.1], skateboard: [.64, .55, 3], glider: [.84, .8, 1] },
+  /* a ford everybody can wade through, and the small river (G.ford); deep water carries only what floats above it (wet) */
+  water: { car: [.40, .70, 4.5], motorbike: [.36, .60, 5], hoverboard: [.96, .72, 1.2], skateboard: [.60, .70, 4], glider: [.60, 1, 1] }
 };
 var FLIES_ = { glider: 1, wings: 1, feet: 1 };
 /* two on one ride: how much further it reaches. A sidecar stands out to the right, so its middle lies further over: off, to the right of the driver */
@@ -95,7 +96,9 @@ function start(kind, x, z, q, y){ return { kind: KINDS[kind] ? kind : "car", x: 
 
 /* may it be there? Deep water stops wheels and feet, and carries what floats */
 function deep(G, x, z){ return G.deep ? G.deep(x, z) : !!G.kind && G.kind(x, z) === "water" && !G.clear(x, z); }
-function can(s, G, x, z){ return KINDS[s.kind].wet ? G.clear(x, z) || deep(G, x, z) && !(G.edge && G.edge(x, z)) : G.clear(x, z) && !(G.deep && G.deep(x, z)); }
+/* the small river stops no wheel either (the owner, 28 and 29 Dec 2026: "people can still diverge through the sand or grass or water", "even less restrictive than super mario 64"): it splashes through wherever a hoverboard gets over */
+var WHEELS = { car: 1, motorbike: 1, skateboard: 1 };
+function can(s, G, x, z){ if (WHEELS[s.kind] && G.ford && G.ford(x, z)) return true; return KINDS[s.kind].wet ? G.clear(x, z) || deep(G, x, z) && !(G.edge && G.edge(x, z)) : G.clear(x, z) && !(G.deep && G.deep(x, z)); }
 /* does it stand free there? Its two ends and its middle, each as wide as it is */
 var RIM = []; var RIN = []; for (var i = 0; i < 8; i++){ RIM.push([Math.cos(i / 8 * TAU), Math.sin(i / 8 * TAU)]); RIN.push([Math.cos((i + .5) / 8 * TAU) * .62, Math.sin((i + .5) / 8 * TAU) * .62]); }
 function hits(s, G, x, z, q){
@@ -144,7 +147,7 @@ function one(s, I, G, near, dt){
 function move(s, G, near, dt){
   var V = KINDS[s.kind], x = s.x + (Math.sin(s.q) * s.v + s.kx) * dt, z = s.z + (Math.cos(s.q) * s.v + s.kz) * dt, k = Math.exp(-dt * 5.5); s.kx *= k; s.kz *= k; if (Math.hypot(s.kx, s.kz) < .03) s.kx = s.kz = 0;
   var n = hits(s, G, x, z, s.q);
-  if (n && !V.wet && !FLIES_[s.kind] && Math.abs(s.v) > .3 && !(s.calm.shore > s.t)){ var fr = V.long + .7, d1 = Math.sign(s.v); if (deep(G, s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1)){ s.said.push({ what: "shore", v: Math.abs(s.v) }); s.calm.shore = s.t + 6; } }
+  if (n && !V.wet && !FLIES_[s.kind] && Math.abs(s.v) > .3 && !(s.calm.shore > s.t)){ var fr = V.long + .7, d1 = Math.sign(s.v); if (deep(G, s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1) && !(G.ford && G.ford(s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1))){ s.said.push({ what: "shore", v: Math.abs(s.v) }); s.calm.shore = s.t + 6; } }
   if (n){      // along a wall, never through it: what goes into it is lost or thrown back, the rest carries on
     var was = hits(s, G, s.x, s.z, s.q), sx = Math.sin(s.q), sz = Math.cos(s.q), into = -(sx * n.x + sz * n.z) * s.v;
     if (was && was.c >= n.c){ out(s, G); if (Math.abs(s.v) > 4) s.v *= Math.exp(-dt * 7); } else {
@@ -213,7 +216,7 @@ function open(s, G){ var sx = Math.sin(s.q), sz = Math.cos(s.q), y = G.y(s.x, s.
 function lift(s, G){
   var W = s.kind === "wings", y = G.y(s.x, s.z), L = Math.max(s.earn + FLIES[s.kind].high, W ? y + .4 : -1e9, G.sky == null ? -1e9 : Math.min(G.sky, y + (W ? 1e3 : AIR.high))), sx = Math.sin(s.q), sz = Math.cos(s.q);
   if (W ? L - y < 1.5 : L - y < 2.5 && G.y(s.x + sx * 8, s.z + sz * 8) > y - 1.5){ s.want = 0; if (!(s.calm.spent > s.t)){ s.said.push({ what: "spent" }); s.calm.spent = s.t + 5; } if (!W) return false; }      // it has had its lift; from here on foot, or down
-  s.air = true; s.want = 0; s.vy = W ? Math.min(2.4, .8 + Math.max(0, L - y)) : Math.min(AIR.hop, 1.6 + Math.max(0, L - y)); s.h = .02; s.alt = y + .02; s.top = L; s.aim = L; s.base = y; s.down = false; s.fl = 0; s.side = 0; s.jumped = true; s.said.push({ what: "jump" }); return true;
+  s.from = null; s.air = true; s.want = 0; s.vy = W ? Math.min(2.4, .8 + Math.max(0, L - y)) : Math.min(AIR.hop, 1.6 + Math.max(0, L - y)); s.h = .02; s.alt = y + .02; s.top = L; s.aim = L; s.base = y; s.down = false; s.fl = 0; s.side = 0; s.jumped = true; s.said.push({ what: "jump" }); return true;
 }
 /* ── what one comes down on ── (the owner, 29 Dec 2026: "Should be allowed to glide down to anything while hand gliding or flying down. Need to make these kinds of interactions smooth")
    G.top(x, z) is the highest thing there (tops.js in the village). Whoever is under an awning or a crown stands on the ground below it. null: it is higher than they can step */
@@ -244,7 +247,7 @@ function fly(s, I, G, near, dt){
     a = -G9 * .8 * Math.sin(s.gam) - .037 * s.sp * s.sp + (beat ? 3.4 : 0); var calm = Math.max(.6, 1.2 - hh * .1); s.sp = Math.max(s.sp + (a * m + (calm - s.sp) * 2.4 * (1 - m)) * dt, .5); if (I.go < -.3) s.sp += (.4 - s.sp) * Math.min(1, dt * 3);
     s.gam += clamp(gT - s.gam, -1, 1) * (1 - Math.exp(-dt * 5)); vh = s.sp * Math.cos(s.gam); var hang = beat ? A.up : -Math.min(1.5, .55 + hh * .35); vy = s.sp * Math.sin(s.gam) * m + hang * (1 - m); if (beat) vy = Math.max(vy, A.up * .9); if (py > L - 1 && vy > 0) vy = clamp((L - py) * 1.5, -1.2, vy); s.vy += (vy - s.vy) * (1 - Math.exp(-dt * (beat ? 5 : 4)));
   } else if (first){      // the one high lift, on the wind
-    var goal = Math.max(py + 1, L); vy = clamp((goal - py) * 1.5, 0, A.boost); s.vy += (vy - s.vy) * (1 - Math.exp(-dt * 3.2)); s.sp += (A.v - s.sp) * (1 - Math.exp(-dt * 1.1)); vh = s.sp; s.gam = Math.atan2(s.vy, Math.max(4, s.sp)); if (L - py < 1.2 && s.fl > 1) s.fl = Math.max(s.fl, 3);
+    if (s.from == null) s.from = py; var goal = Math.max(py + 1, Math.min(L, s.from + AIR.first)); vy = clamp((goal - py) * 1.5, 0, A.boost); s.vy += (vy - s.vy) * (1 - Math.exp(-dt * 3.2)); s.sp += (A.v - s.sp) * (1 - Math.exp(-dt * 1.1)); vh = s.sp; s.gam = Math.atan2(s.vy, Math.max(4, s.sp)); if (goal - py < 1.2 && s.fl > 1) s.fl = Math.max(s.fl, 3);
   } else {
     var skim = wet ? 1.0 : 1.15; gT = -1 / A.glide + .05 * (s.sp - A.v); if (up < -.05) gT += (-.66 - gT) * Math.min(1, -up * 1.1); else if (pull) gT += (clamp(.17 * (s.sp - A.slow), -.05, .46) - gT) * Math.min(1, up * 1.2); if (s.down) gT = -.46;
     if (over && s.sp > 6) gT = Math.max(gT, over); if (py > L - 1.5) gT = Math.min(gT, clamp((L - py) * .25, -.2, .46)); if (s.sp < 5.6) gT = Math.min(gT, -.10 - (5.6 - s.sp) * .16);
@@ -278,7 +281,7 @@ function fly(s, I, G, near, dt){
   if (py <= fl + .02 && s.fl > (W ? .2 : .4) && !(beat && s.vy > 0)) touch(s, G, fl); else { py = Math.max(py, fl + .02); s.alt = py; s.h = Math.max(.04, py - y); }
 }
 /* feet meet something: the wing's speed goes into a run, and up to a run it is no more */
-function touch(s, G, fl){ var y = G.y(s.x, s.z), v = s.vy, wet = deep(G, s.x, s.z) && Math.abs(fl - y) < .3; s.air = false; s.alt = fl; s.on = G.clear(s.x, s.z) && Math.abs(fl - y) < .4 && !wet ? null : wet ? "water" : "top"; s.h = s.on ? fl - y : 0; s.vy = 0; s.v = Math.min(s.v, 9); s.sp = s.gam = null; s.boost = null; s.base = null; s.turn *= .5; s.want = 0; s.flare = s.down = false; s.earn = Math.min(s.earn, Math.max(y, fl)); var pool = G.pool ? G.pool(s.x, s.z) : null; if (pool != null && fl > pool - .1) pool = null; s.said.push({ what: "land", v: Math.max(1, -v), wet: wet || pool != null, at: pool == null ? fl : pool, top: s.on === "top" }); }
+function touch(s, G, fl){ var y = G.y(s.x, s.z), v = s.vy, wet = deep(G, s.x, s.z) && Math.abs(fl - y) < .3; s.air = false; s.alt = fl; s.on = G.clear(s.x, s.z) && Math.abs(fl - y) < .4 && !wet ? null : wet ? "water" : "top"; s.h = s.on ? fl - y : 0; s.vy = 0; s.v = Math.min(s.v, 9); s.sp = s.gam = null; s.boost = null; s.base = s.from = null; s.turn *= .5; s.want = 0; s.flare = s.down = false; s.earn = Math.min(s.earn, Math.max(y, fl)); var pool = G.pool ? G.pool(s.x, s.z) : null; if (pool != null && fl > pool - .1) pool = null; s.said.push({ what: "land", v: Math.max(1, -v), wet: wet || pool != null, at: pool == null ? fl : pool, top: s.on === "top" }); }
 
 /* ── on foot where the walk map ends ── a roof, a crown, a wall, the sails' house, or in deep water. One walks, jumps, and steps off any edge; whatever is too steep or too narrow to stand on lets
    one slide down it, gently. I.dir: which way (an angle as q), I.amt: how hard, 0 to 1, I.jump. Back on the walk map's own ground s.done says so */

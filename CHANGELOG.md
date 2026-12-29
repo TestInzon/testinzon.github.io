@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🕊️ [2.811.0] — 2026-12-29 AEDT — Fewer limits in the air, on wheels and on the water
+
+- **The owner's words:** "Navigation must feel as freeing and even less restrictive than super mario 64 and sky"
+- **Higher:** the sky over the village goes up to 40 metres (was 26). One lift still carries the glider some twenty metres up, now from every roof too
+- **More breath for the birds:** twelve seconds of beating in one go (was nine), and it comes back faster while they glide
+- **Through the small river:** car, motorbike and skateboard splash through it wherever a hoverboard gets over, no bridge needed
+- **The skateboard rolls on** over grass, sand and snow, never slower than somebody running
+- **Off anywhere:** off the hoverboard in the middle of the lake for a swim, and up onto it again. Whoever rides along may let go of the glider in the air: a bird flies on, everybody else lands on their feet
+- **Up in the air and on roofs** no button offers a door or a bench far below any more
+- **What stays, and why:** vehicles slow down beside people (the owner's rule), wheels don't drive into deep water (they would sink), the world's edge turns flyers back (there is nothing behind it), birds have a breath (the owner's rule), and nobody flies up the Mountain until the owner decides
+- **Status:** On Test, not on Live. No change in Firebase. Tried with two pretend devices and all over the village on our own copy, real phones not tried
+
 ## 🌲 [2.810.0] — 2026-12-29 AEDT — The woods, houses and fields round the village are made anew
 
 - **Trees:** firs with hanging boughs and a trunk of their own, leaf trees with roots, boughs and round crowns, birches too. One walks under them with the head free. Before, they were bare cones and lumps, nearly black at night.
