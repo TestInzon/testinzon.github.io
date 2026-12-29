@@ -57,7 +57,7 @@ const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.
    away from it, it is lifted, carried on and set down ahead. Legs reach for their feet, hips sink a little as they stride, and arms, chest and
    a spring do the rest. So nothing slides, whatever way and however fast somebody goes, and a turn on the spot is a shuffle */
 export function stride(w, calm, landed) {
-  const HOPS = /^(roo|wally)$/.test(w.id), BIRD = /^(koki|sunny|kiki|maggie)$/.test(w.id); let sp = 0; const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0; const px = B.root.position.x;
+  const HOPS = /^(roo|wally)$/.test(w.id), BIRD = { koki: 1, sunny: 1, kiki: 1, maggie: 1 }[w.id] === 1; let sp = 0; const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0; const px = B.root.position.x;
   const hip = k => rest[k] || (rest[k] = (() => { const p = new THREE.Vector3(); let b = B['leg' + k]; while (b && b !== w.root) { p.add(b.position); b = b.parent; } const s = w.root.scale.y; return { x: p.x * s, z: p.z * s, y: Math.max(.12, p.y * s), at: B['leg' + k].position.clone() }; })());
   const under = (k, x, z, yaw) => { const h = hip(k), c = Math.cos(yaw), s = Math.sin(yaw); return [x + h.x * c + h.z * s, z - h.x * s + h.z * c]; };
   const G = {

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.783.0] — 2026-12-29 AEDT — Scroll bars keep inside the village's round windows, and main's quick checks are green
+
+- **float.css, world-screen.css:** a long window in the village has a scroll bar that ends inside its round corners, as everywhere else.
+- **ride3d.js, walk3d.js:** the birds stand in a list by their models' keys instead of a search word that carried the cockatoo's old name. Nothing else changes.
+- **tests/check-v21920.js:** a dive's sounds are fetched only down there and have their own limit; the gate of twelve pearls may be 40 kB, because it opens once, at the end, with a long echo; the sound of a place (TPSfx.amb) counts as used.
+- **tests/check-v22320.js:** a comma inside `:is( )` no longer cuts a selector in two. **tests/check-v2-consistency.js:** knows a class with a count at its end.
+- **Status:** On Test. No Firebase change.
+
 ## ✨ [2.782.0] — 2026-12-29 AEDT — "The net held!", a badge for 153 fish
 
 - **"The net held!" 그물이 찢어지지 않았다!** for 153 fish whose verse was right, over as many days as one likes (John 21:11: 153 large fish, "but even with so many the net was not torn"). At ten a day it takes sixteen days. It comes right after the fish is kept, and it is the first badge of a new group on My profile, "The village" 마을.

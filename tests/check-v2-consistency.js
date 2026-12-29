@@ -276,6 +276,8 @@ const strip = t => t.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g
 const codeText = PAGES.concat(SCRIPTS).map(f => strip(SRC[f])).join("\n") + "\n" + FILM;
 const dynPrefixes = [];
 codeText.replace(/["'][^"'\n]*?([a-z][\w-]*-)["']\s*\+/g, (m0, p) => { dynPrefixes.push(p); return m0; });
+// a class with a count at its end: 'ws-tiles n' + T.length
+const counted = [...codeText.matchAll(/["'][^"'\n]*?[ "']([a-z]{1,3})["']\s*\+\s*[\w.]+\.length\b/g)].map(m => new RegExp("^" + m[1] + "\\d+$"));
 const sels = {};
 (cssText.match(/[^{}]+\{/g) || []).forEach(sel => {
   if (/^\s*@/.test(sel) || /^\s*(from|to|\d+%)/.test(sel)) return;
@@ -284,7 +286,7 @@ const sels = {};
 const KNOWN_UNUSED_CSS = { ".rb-veh": "race-bar v2.62.1, owned by the race thread", ".pg-setting": "left by the v2.64.0 lobby rebuild, reported to that thread" };
 const unusedCss = Object.keys(sels).filter(t => {
   const name = t.slice(1);
-  if (dynPrefixes.some(p => name.indexOf(p) === 0)) return false;
+  if (dynPrefixes.some(p => name.indexOf(p) === 0) || counted.some(r => r.test(name))) return false;
   return !new RegExp("(^|[^\\w-])" + name.replace(/-/g, "\\-") + "($|[^\\w-])").test(codeText);
 });
 unusedCss.forEach(t => check("style for " + t + " has a class/id in use" + (KNOWN_UNUSED_CSS[t] ? " (KNOWN)" : ""), !!KNOWN_UNUSED_CSS[t]));
