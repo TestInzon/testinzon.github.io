@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.819.0';
-import { model } from './models3d.js?v=2.819.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.819.0';
-import { pack } from './ride-pack.js?v=2.819.0';
-import { friend } from './ride-two.js?v=2.819.0';
-import { spray, parted } from './spray.js?v=2.819.0';
-import { stride } from './walk3d.js?v=2.819.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.820.0';
+import { model } from './models3d.js?v=2.820.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.820.0';
+import { pack } from './ride-pack.js?v=2.820.0';
+import { friend } from './ride-two.js?v=2.820.0';
+import { spray, parted } from './spray.js?v=2.820.0';
+import { stride } from './walk3d.js?v=2.820.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -175,7 +175,7 @@ class Ride {
   rider(dt, o, flying) {
     const w = this.who, calm = this.o.calm, g = this.g; const ax = this.x - Math.cos(this.q) * (this.apart || 0) * this.big, az = this.z + Math.sin(this.q) * (this.apart || 0) * this.big; if (this.legs && !flying && this.kind !== 'feet') this.legs.step(dt, ax, az, this.q, Math.sin(this.q) * o.v, Math.cos(this.q) * o.v, 0);
     if (this.kind === 'glider') {      // flat out in the air, feet down to land. The pilot steers by moving under the wing: to the side for a bend, forward to dive, back to stay up
-      const k = this.prone = near(this.prone || 0, flying && this.h > .9 && this.flare < .3 ? 1 : 0, 4.5, dt), life = calm ? 0 : k, aside = this.aside = near(this.aside || 0, clamp(((this.leans || 0) - this.lean) * .55 + this.lean * .30, -.26, .26) * .55 * life * (this.friend || this.two ? .6 : 1), 6, dt), fore = this.fore = near(this.fore || 0, clamp((o.v - 8.6) * .055, -.10, .17) * life, 4, dt);
+      const k = this.prone = near(this.prone || 0, flying && this.h > .9 && this.flare < .3 ? 1 : 0, 4.5, dt), life = calm ? 0 : k, aside = this.aside = near(this.aside || 0, clamp(((this.leans || 0) - this.lean) * .55 + this.lean * (flier(this.kind) ? .26 : .30), -.26, .26) * .55 * life * (this.friend || this.two ? .6 : 1), 6, dt), fore = this.fore = near(this.fore || 0, clamp((o.v - 8.6) * .055, -.10, .17) * life, 4, dt);
       _a.copy(this.at).sub(_b.set(HANG[0], HANG[1], 0)); const c = Math.cos(fore), n = Math.sin(fore), x = _a.x * c - _a.y * n, y = _a.x * n + _a.y * c, c2 = Math.cos(aside), n2 = Math.sin(aside); g.position.set(HANG[0] + x, HANG[1] + y * c2 + .04 * (1 - k), y * n2 + (this.apart || 0)); g.rotation.set(aside, 0, this.atZ * k + fore - .10 * (1 - k) * clamp(o.v / 4, 0, 1)); if (this.lines) { this.lines.visible = k > .94; this.lines.rotation.set(aside, 0, fore); this.lines.position.set(HANG[0], HANG[1], 0).sub(_a.set(HANG[0], HANG[1], 0).applyEuler(this.lines.rotation)); this.lines.position.z += this.apart || 0; } }
     if (this.kind === 'wings') {      // forward into the air as it goes, upright to rise on the spot and to sit down
       const rise = clamp((this.vUp || 0) / 1.6, 0, 1), fast = clamp((Math.abs(o.v) - 1.4) / 3.4, 0, 1); this.beat = near(this.beat ?? 1, flying ? Math.max(rise, clamp((1.8 - o.v) / 1.6, 0, 1) * .55) : .4, 7, dt); this.phase = (this.phase || 0) + dt * (7 + 8 * this.beat); this.prone = near(this.prone || 0, flying && !(this.flare > .3) ? .18 + .72 * fast - rise * .12 : 0, 5, dt);

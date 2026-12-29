@@ -27,6 +27,7 @@ export const ALLOW = [
   { a: "^stands off$", who: "koda", b: "^own$", deep: .058, why: "the wide brim of a bucket hat is cut open round big ears" },
   { a: "^stands off$", who: "maggie", b: "^head piece magpie-paperhat$", deep: .052, why: "a folded paper hat is long and narrow, a head is round: it touches in front and behind" },
   { s: "ride", who: "finn", say: "with dolphin-net", a: "^stands off$", b: "^folded glider$", deep: .10, why: "the net's cord and the neckerchief lie thick on the back, a soft pad fills the room under the wings" },
+  { s: "ride", who: "maggie", say: "with magpie-bunting", a: "^stands off$", b: "^folded glider$", deep: .08, why: "the little flags lie thick on the back, a soft pad fills the room under the wings" },
   { s: "ride", say: "^folded glider", a: "^stands off$", b: "^folded glider$", deep: .066, why: "a stiff bundle on a round back touches it in the middle" },
   { s: "ride", say: "^folded glider", a: "^stands off$", b: "^its straps$", deep: .055, why: "two bands run from the shoulder into the bundle, a finger's breadth clear of the fur between" },
   { a: "^stands off$", deep: .034, why: "a brim or a cord with a little room, less than the thickness of a finger", b: "." },

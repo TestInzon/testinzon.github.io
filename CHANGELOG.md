@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐬 [2.820.0] — 2026-12-29 AEDT — Finn's flipper stays beside Finn in a fast bend under the glider
+
+- **Mended:** since the deeper bends of v2.813.0 Finn's flipper went a finger's breadth into the chest when turning fast on the glider. The body now swings a little less under the wing
+- **Status:** On Test, not on Live. No change in Firebase. All ten measured on all five vehicles, alone and with friends
+
 ## ✨ [2.819.0] — 2026-12-29 AEDT — Two doves sell at the lake and on the Mountain, with the first four treasures of the road
 
 The owner: "maybe we can reward people who explore to be able to see different accessories that only exist if you travel to that place"; "Try to do them all, overnight".
