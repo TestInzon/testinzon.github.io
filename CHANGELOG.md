@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.825.0] — 2026-12-29 AEDT — At the village's tree you stay in the picture on an open Fold
+
+- **float.js:** where a window leaves only a narrow strip of the picture free, the camera moves its glance towards you until you are in it. At the thick tree on an open Fold (704 px wide) you stood just past the right edge.
+- **tests/light.json:** the village on High may weigh what it weighs since v2.819.0, with doves and treasures at the lake and on the Mountain: 4 % more triangles there, nothing more on phones.
+- **Status:** On Test. No Firebase change.
+
 ## ✨ [2.824.0] — 2026-12-29 AEDT — What you can see, you can get to
 
 - **The owner's words:** "Navigation must feel as freeing and even less restrictive than super mario 64 and sky". Every limit on foot was looked at once, and those without a good reason are gone
