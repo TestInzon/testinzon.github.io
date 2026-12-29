@@ -33,7 +33,7 @@ def loop(K,f,y=0.,out=.012,r=.012,h=None,ink='cord',n=64,k=8,stripe=None):
     """a cord or a band all the way round, on the skin"""
     a=np.linspace(0,360,K.n(n),endpoint=False); Y=y(a) if callable(y) else np.full(len(a),y); O=out(a) if callable(out) else np.full(len(a),out); Y,O=shoulders(K,f,a,Y,O); P=f.on(a,O,Y); up=nrm(P-f.p(a,0*a,Y)); return K.tube(P,(h or r),ink,K.n(k,5),closed=True,flat=r/(h or r),up=up,stripe=stripe)
 def hang(front,back,lo=6,hi=110): return lambda a:mix(front,back,sm(lo,hi,side(a)))
-def vhang(front,back,w=60): return lambda a:mix(back,front,np.clip(1-side(a)/w,0,1)**1.15)
+def vhang(front,back,w=60): front+=HIGH[0]; return lambda a:mix(back,front,np.clip(1-side(a)/w,0,1)**1.15)
 def strap(K,f,pts,w,th,ink,out=.012,n=40,m=6,stripes=None,edge=None,taper=None,over=False,narrow=None):
     """a strip of cloth that lies on the skin along points (a, y); stripes: a function of the way along (0..1), gives an ink"""
     n=K.n(n); m=K.n(m,3,16); L=spline(np.array([(a/60,y) for a,y in pts]),n); a,y=L[:,0]*60,L[:,1]; out=np.full(n,out,float) if np.ndim(out)==0 else np.interp(np.linspace(0,1,n),np.linspace(0,1,len(out)),out); y,out=shoulders(K,f,a,y,out,False) if over else (y,out); C=f.on(a,out,y); out=out[:,None]; t=nrm(np.gradient(C,axis=0)); up=nrm(C-f.p(a,0*a,y)); s=nrm(np.cross(up,t)); v=np.linspace(-1,1,m+1); W=w/2*narrow(a) if narrow else np.full(n,w/2) if taper is None else w/2*taper(np.linspace(0,1,n))

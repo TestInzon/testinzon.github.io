@@ -16,9 +16,10 @@ def spline(P,n,closed=False):
     P=np.asarray(P,float); P=np.r_[P,P[:1]] if closed else P; t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; u=np.linspace(0,t[-1],n+1)[:-1] if closed else np.linspace(0,t[-1],n); return CubicSpline(t,P,bc_type='periodic' if closed else 'not-a-knot')(u)
 def grid(n,m,wrap=False,capped=False):
     I=np.arange(n*m).reshape(n,m); J=np.roll(I,-1,1) if wrap else I[:,1:]; I0=I if wrap else I[:,:-1]; return np.stack([I0[:-1],J[:-1],J[1:],I0[1:]],-1).reshape(-1,4)
+HIGH=[0.,1.]      # in the profile picture a long neck leaves no room below: a pendant hangs that much higher there, and is that much smaller (world() in pieces_world.py)
 def lie(f,a,y0,y1,out,roll=0.):
     """where a pendant hangs: from height y0 down to y1 it lies along the skin, no point of it nearer than out; +y up, +z away"""
-    ys=np.linspace(y0,y1,9); r=f.r(np.full(9,a),ys); t=(ys-y0)/(y1-y0); k=(r[-1]-r[0]); r0=r[0]+max(0,(r-(r[0]+k*t)).max())+out; A=f.p(a,r0,y0); B=f.p(a,r0+k,y1); y=nrm(A-B); z=f.p(a,r0+1,y0)-A; z=nrm(z-(z@y)*y); m=np.eye(4); m[:3,:3]=np.c_[np.cross(y,z),y,z]; m[:3,3]=A; return m@R('z',roll)
+    y0,y1=y0+HIGH[0],y1+HIGH[0]; ys=np.linspace(y0,y1,9); r=f.r(np.full(9,a),ys); t=(ys-y0)/(y1-y0); k=(r[-1]-r[0]); r0=r[0]+max(0,(r-(r[0]+k*t)).max())+out; A=f.p(a,r0,y0); B=f.p(a,r0+k,y1); y=nrm(A-B); z=f.p(a,r0+1,y0)-A; z=nrm(z-(z@y)*y); m=np.eye(4); m[:3,:3]=np.c_[np.cross(y,z),y,z]; m[:3,3]=A; return m@R('z',roll)@S(HIGH[1])
 LITE=[False]      # a light model is being made
 class Kit:
     def __init__(s,b,q): s.b,s.q=b,q; LITE[0]=q==0; s.parts=[]; s.inks={}; s.anchor=None; s.bone='head'; s.crest=None; s.thick=0; s.cord=1.; s.thrift=False      # thrift: hundreds of petals, each as plain as can be in the light version

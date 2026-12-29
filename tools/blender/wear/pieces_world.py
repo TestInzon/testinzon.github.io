@@ -25,10 +25,13 @@ def settle(K,h):
     for p in K.parts:
         q=ap(i,p['V']); r=np.minimum(np.hypot(q[:,0],q[:,2])/LR,3.999); a=(np.arctan2(q[:,0],q[:,2])/np.pi*8)%16; r0=r.astype(int); a0=a.astype(int)%16; a1=(a0+1)%16; u=r-r0; v=a-a.astype(int); d=(g[r0,a0]*(1-v)+g[r0,a1]*v)*(1-u)+(g[r0+1,a0]*(1-v)+g[r0+1,a1]*v)*u
         t=np.clip(q[:,1]/h,0,1); q[:,1]+=d*(1-t*t*(3-2*t)); p['V']=ap(K.seat,q)
+PENDANT=('bottle','opal','fireflies','waxseal','magnifier','lifebook','mannajar','namestone','namestoneg','whitestone')
 def world(name,place,bone=None):
     def f(fn0):
         def fn(K):
-            K.name=name; fn0(K)
+            K.name=name; HIGH[:]=dict(roo=[.115,.74],wally=[.065,.84],**(dict.fromkeys(('finn','maggie','kiki','sunny'),[.055,.82]) if name=='magnifier' else {})).get(K.b.n,[0.,1.]) if K.b.kind=='face' and name in PENDANT else [0.,1.]
+            try: fn0(K)
+            finally: HIGH[:]=[0.,1.]
             if name in SNUG: snug(K,K.tm)
             if name in SIT and not FLAT[0]: settle(K,SIT[name])
             if getattr(K,'cloth',None) and K.b.kind=='face': i,m,n=K.cloth; K.parts[i]['V']=over(K,m,K.parts[i]['V'],n)
@@ -185,7 +188,7 @@ def bottle(K):
 # ------------------------------------------------------------------ 5 the outback
 @world('swag','body')
 def swag(K):
-    K.ink('roll','#8f9a5e','cloth',True); K.ink('roll2','#6f7a43','cloth',True); K.ink('in','#f3dcae','cloth'); K.ink('belt','#8a5230','plastic'); gold(K); K.ink('mug','#4aa3df','shell'); K.ink('rim','#fffaf0','shell'); k=dict(sunny=.72,finn=.84).get(K.b.n,1.); m=(T(-.46,.13,0)@back(K,MID[K.b.n]+.05,.100*k)@R('y',180)@R('z',-28) if K.b.kind=='face' else back(K,MID[K.b.n]+.05,.100*k))@S(k); [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]      # in the profile picture one end looks over the shoulder
+    K.ink('roll','#8f9a5e','cloth',True); K.ink('roll2','#6f7a43','cloth',True); K.ink('in','#f3dcae','cloth'); K.ink('belt','#8a5230','plastic'); gold(K); K.ink('mug','#4aa3df','shell'); K.ink('rim','#fffaf0','shell'); k=dict(sunny=.72,finn=.84).get(K.b.n,1.); m=(T(*(-.33,.21) if K.b.n=='maggie' else (-.32,.16) if K.b.n=='wally' else (-.28,.26) if K.b.n=='roo' else (-.46,.13),0)@back(K,MID[K.b.n]+.05,.100*k)@R('y',180)@R('z',-28) if K.b.kind=='face' else back(K,MID[K.b.n]+.05,.100*k))@S(k); [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]      # in the profile picture one end looks over the shoulder
     with on(K,back(K,MID[K.b.n])):
         q=m@R('z',90); L=.33; K.lathe([(.001,-L+.012),(.09,-L+.012),(.108,-L),(.118,-L+.02),(.120,-L*.5),(.114,0),(.120,L*.5),(.118,L-.02),(.108,L),(.09,L-.012),(.001,L-.012)],q,['in']*2+['roll2']+['roll']*4+['roll2']+['in']*2,30,60)
         for s in (1,-1): a=np.linspace(0,2.4*2*np.pi,K.n(34,16)); r=np.linspace(.012,.098,len(a)); K.tube(ap(m@T(s*(L-.006),0,0)@R('y',90),np.c_[np.cos(a)*r,np.sin(a)*r,0*a]),.0095,'roll2',5)
@@ -256,7 +259,7 @@ def citylights(K):
 # ------------------------------------------------------------------ 9 the detective's room
 @world('quill','ear')
 def quill(K):
-    K.ink('vane','#fffaf2','petal',True); K.ink('vane2','#dfe7f5','petal',True); K.ink('shaft','#f3e2b8','wood'); gold(K); K.ink('inkk','#2b3f8f','glass'); m=temple(K,.012 if K.b.n in('kiki','maggie') else -.002,*STICK(K,-38)); t=np.linspace(0,1,K.n(16,8)); P=np.c_[.075*np.sin(t*1.9)*t,-.150+t*.60,.012*t]; K.tube(ap(m,P),np.linspace(.0105,.0035,len(P)),'shaft',K.n(7,5))
+    K.ink('vane','#fffaf2','petal',True); K.ink('vane2','#dfe7f5','petal',True); K.ink('shaft','#f3e2b8','wood'); gold(K); K.ink('inkk','#2b3f8f','glass'); m=temple(K,.012 if K.b.n in('kiki','maggie') else -.002,*STICK(K,-38)); m=T(*(m[:3,3]+[-.075,-.075,.06]))@R('z',-24)@R('y',12) if K.b.kind=='face' and K.b.n in('finn','lumi','sunny','kiki','maggie') else m; t=np.linspace(0,1,K.n(16,8));      # on a round head it lies along the side: in the profile picture it turns its flat side to the front P=np.c_[.075*np.sin(t*1.9)*t,-.150+t*.60,.012*t]; K.tube(ap(m,P),np.linspace(.0105,.0035,len(P)),'shaft',K.n(7,5))
     n=K.n(17,9,30)
     for s in (1,-1):
         for i in range(n):
@@ -274,7 +277,7 @@ def funnel(K):
     B=[(0,.345,.0,.082),(.075,.375,-.01,.070),(-.070,.385,.015,.074),(.010,.435,-.02,.088),(.090,.470,-.06,.062),(-.055,.500,-.05,.060),(.045,.545,-.09,.050),(.10,.600,-.13,.032)]; K.field(lambda p:melt(.030,*[ell(p,(x,y,z),(r,r*.92,r)) for x,y,z,r in B]),(-.17,.24,-.18),(.19,.65,.12),.0165,lambda c:np.where(c[:,1]<.36,'puff2','puff').astype(object),m=m)
 @world('suitcase','body')
 def suitcase(K):
-    K.ink('case','#c0723c','plastic',True); K.ink('case2','#93502a','plastic',True); K.ink('belt','#6b3a22','plastic'); gold(K); C=['#4aa8ec','#f7c531','#f4695c','#4fcfa0','#fff6e6']; [K.ink('s%d'%i,c,'paper') for i,c in enumerate(C)]; k=dict(sunny=.70,finn=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]-.01,.085*k)@S(k); m=T(-.50,.10,0)@m@R('y',180)@R('z',-12) if K.b.kind=='face' else m; [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]
+    K.ink('case','#c0723c','plastic',True); K.ink('case2','#93502a','plastic',True); K.ink('belt','#6b3a22','plastic'); gold(K); C=['#4aa8ec','#f7c531','#f4695c','#4fcfa0','#fff6e6']; [K.ink('s%d'%i,c,'paper') for i,c in enumerate(C)]; k=dict(sunny=.70,finn=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]-.01,.085*k)@S(k); m=T(*dict(roo=(-.36,.30),maggie=(-.40,.24),wally=(-.44,.14)).get(K.b.n,(-.50,.10)),0)@m@R('y',180)@R('z',-12) if K.b.kind=='face' else m; [sling(K,'belt',.024,s=s,lean=.80) for s in (1,-1)]
     with on(K,back(K,MID[K.b.n])):
         K.box(m,.46,.33,.150,'case',.045); 
         for z in (-.052,.052): n=K.n(8,4); a=np.concatenate([np.linspace(0,90,n)+90*i for i in range(4)])*D; c=np.repeat([[1,1],[-1,1],[-1,-1],[1,-1]],n,0); K.tube(ap(m,np.c_[c[:,0]*(.23-.045)+np.cos(a)*.047,c[:,1]*(.165-.045)+np.sin(a)*.047,0*a+z]),.0095,'case2',6,closed=True)

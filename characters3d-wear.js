@@ -20,13 +20,13 @@ export const LIST = {
 };
 /* The pieces of the world (28 Dec 2026): each is one thing that fits all ten, so it stands here once: its place, and 1 when the same file serves
    everybody (world-lifecrown), set down on each head by the seat in its header. Bought or given: WORLD in shells.js. */
-export const WORLD = { breadbasket: ['head', 1], bunting: ['neck', 0], fruits: ['neck', 0], cloud: ['head', 1], bigstamp: ['head', 1], waxseal: ['neck', 0] };
+export const WORLD = { breadbasket: ['head', 1], bunting: ['neck', 0], fruits: ['neck', 0], cloud: ['head', 1], bigstamp: ['head', 1], waxseal: ['neck', 0], pumpkin: ['head', 1], sheaf: ['body', 0] };
 // waiting for their places and their profile pictures (SOON in shells.js)
 export const SOON = {
   // the twelve blessings
   treefruit: ['ear', 0], lifecrown: ['head', 1], lifeshield: ['body', 0], mannajar: ['neck', 0], namestone: ['neck', 0], scepter: ['body', 0], daystar: ['head', 1], whiterobe: ['body', 0], lifebook: ['neck', 0], pillar: ['body', 0], threenames: ['head', 0], throneseat: ['body', 1],
   // what the places of the road have
-  pumpkin: ['head', 1], sheaf: ['body', 0], trophy: ['head', 1], flagcape: ['body', 0], sandcastle: ['head', 1], bottle: ['neck', 0], swag: ['body', 0], opal: ['neck', 0], marshmallow: ['ear', 0], fireflies: ['neck', 0], ferry: ['head', 1], sailor: ['neck', 0], umbrella: ['head', 0], citylights: ['neck', 0], quill: ['ear', 0], magnifier: ['neck', 0], funnel: ['head', 1], suitcase: ['body', 0], snowglobe: ['head', 1], earmuffs: ['ear', 0], branches: ['head', 0], petalcape: ['body', 0], openbook: ['head', 1], bookworm: ['ear', 0]
+  trophy: ['head', 1], flagcape: ['body', 0], sandcastle: ['head', 1], bottle: ['neck', 0], swag: ['body', 0], opal: ['neck', 0], marshmallow: ['ear', 0], fireflies: ['neck', 0], ferry: ['head', 1], sailor: ['neck', 0], umbrella: ['head', 0], citylights: ['neck', 0], quill: ['ear', 0], magnifier: ['neck', 0], funnel: ['head', 1], suitcase: ['body', 0], snowglobe: ['head', 1], earmuffs: ['ear', 0], branches: ['head', 0], petalcape: ['body', 0], openbook: ['head', 1], bookworm: ['ear', 0]
 };
 if (globalThis.TP_SOON) Object.assign(WORLD, SOON);      // only for tests/clip.mjs and the pictures: they are measured and looked at before they are here
 for (const w of ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']) for (const p in WORLD) LIST[w + '-' + p] = WORLD[p][0];

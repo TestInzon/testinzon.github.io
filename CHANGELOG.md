@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.858.0] — 2026-12-29 AEDT — Harvest's merchant is ready for the day it opens
+
+- **Harvest 추수 들판 isn't open yet.** When it opens, its quokka with the pumpkin on the back already stands in the farmyard: a right verse gives Harvest's page and the Gleaner's sheaf 이삭 한 단, and the Pumpkin hat 호박 모자 is sold for 160 shells.
+- **Every later place gets its merchant by itself:** the place's own file says where the stall is (`stand.stall`), beyond-shops.js reads it.
+- **On Roo's and Wally's profile pictures** the red seal hung below the edge. It hangs higher there now.
+- Checks: tests/check-v2-beyond-shops.js reads every place's file; tests/float.mjs, part "lands", walks up to the merchant in both languages.
 ## 🧪 [2.857.0] — 2026-12-29 AEDT — Two checks of My house no longer slip on a busy computer
 
 - **tests/glide-press.mjs:** measures up to eight rounds of presses instead of three and takes each button's best; older and newer versions slipped alike, each time at another button. **tests/smooth.mjs:** waits until the hop onto a new vehicle has been drawn, not only four seconds.

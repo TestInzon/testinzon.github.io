@@ -90,6 +90,11 @@ if (part("verse")) for (const [n, size, lang, q] of [["tap", [390, 844], "en", "
   check("no error", !p.errs.length, p.errs); await p.close();
 }
 
+/* 4b. a later land (Harvest first): its merchant stands before the place kept for the stall, on level ground, sells what the place has and gives its page for a verse */
+if (part("lands")) for (const lang of ["en", "ko"]){ const say = "harvest " + lang, p = await open([390, 844], lang, { at: [1.1, 7.6, -.12], q: "&lands=harvest", gfx: process.env.OUT ? "medium" : undefined, house: Object.assign({}, FISH) });
+  check(say + ": the land lies there and so does the merchant's place", await until(p, () => TPSquare.shops && V.beyond && V.beyond.lands && V.beyond.lands.harvest && TPMyBook.open.includes("harvest"), 240000));
+  const at = await p.evaluate(() => { const a = TPBeyondShopsCore.beside(V.beyond.lands.harvest.w.stand), g = V.G.me, x = a[0] + Math.sin(a[2]) * 2.1, z = a[1] + Math.cos(a[2]) * 2.1, q = a[2] + Math.PI; g.way = TPWay.stands(x, z, q, RRG.serverNow()); g.x = x; g.z = z; g.q = q; V.look.to.yaw = V.look.yaw = q + Math.PI; V.look.first = true; return [V.map.height(a[0], a[1]), V.map.height(x, z), V.map.free(x, z) && V.map.free(a[0], a[1])]; }); check(say + ": level, and one can stand before them", Math.abs(at[0] - at[1]) < .15 && at[2], at);
+  await run(p, 2); check(say + ": the merchant comes", await until(p, () => TPSquare.shops.all.harvest && TPSquare.shops.all.harvest.made(), 120000)); await run(p, 1.5); await shot(p, "harvest-" + lang + "-0"); await p.evaluate(() => TPSquare.shops.all.harvest.talk()); await until(p, () => !!document.querySelector(".fl"), 20000); await wait(p); const w = await p.evaluate(() => document.querySelector(".fl").textContent); check(say + ": the verse is offered", lang === "en" ? /Say the verse/.test(w) : /말씀/.test(w), w); await shot(p, "harvest-" + lang + "-1"); check(say + ": no error", !p.errs.length, p.errs); await p.close(); }
 /* 5. the land beyond (beyond-shops.js): one walks there, the dove stands beside the lake's path with its verse and its hat, the bag has "My book", another dove stands on the Mountain's top, and the hall's doors know who has all 13 pages */
 if (part("beyond")){
   const R = ["harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "lodge", "blossom", "library", "lake"];
