@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.796.0] — 2026-12-29 AEDT — A tap on a list that still glides counts, first in the garage's shop
+
+- **The owner**, on his phone, in the garage: "Occasional ui lags (not able to press buttons) even though hang glider shows animations working in the
+  garage", "It was while scrolling through the shopping options".
+- **The cause:** a phone gives the first tap on a gliding list to the list. It stops, and the tile under the finger, which had gone down like any other,
+  never hears of it. Tried with a finger's events on the size of an open and a closed folding phone: only the taps after the list stood still counted.
+- **Now, on every page** (press.js): once the list has slowed down enough to aim, the tap chooses what it touched, once. Quicker than that it only
+  stops the list, and then nothing goes down either, so what looks pressed always is. The village merchant's list had the same fault.
+- **The row stays put:** choosing a tile drew all tiles anew and pushed the row along, so the next tap met another tile. Now only what changes on a tile
+  changes; the row moves only when the chosen tile was cut off. A friend's garage does the same.
+- **The answer comes first:** the tile is marked before the 3D makes what is tried on, and of several quick presses only the last one is made.
+- **On a slow line** Ride this, Wear this, Put it here, Take it off and Yes say at once that they are on their way, and after 3.5 seconds why. Before, nothing
+  on the page changed until the account had answered. Pressed three times it still buys once.
+- **The panel's handle:** a tap whose finger slips a little folds the panel; it did nothing before.
+- **Check:** tests/glide-press.mjs, in every full run. It flicks and taps like a finger, presses each button of the shop while the 3D runs, and fails on the
+  version before. Tried on our own computer only, real phones unchecked. No Firebase change. Revert point: the version before.
+
 ## 🐛 [2.795.0] — 2026-12-29 AEDT — By the water: look at the water to fish, at your vehicle to get on
 
 - Since v2.792.0 a parked vehicle beside the water could hardly be got on again: "Fish here" always came first there. Now a parked vehicle knows where it stands (ride3d.js, ride-ui.js), and the button goes by what one looks at or stands right at. Everything else, doors and people, comes before the water as it always did (near.js, new word `idle`).

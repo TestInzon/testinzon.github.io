@@ -43,6 +43,7 @@
     left: ["You'll have {n} left.", "{n}개가 남아요."],
     need: ["You have {a} of {b} shells.", "조가비 {b}개 중 {a}개를 모았어요."],
     how: ["How to get shells", "조가비 모으는 방법"], howT: ["How shells work", "조가비 이야기"],
+    slow: ["The connection is slow. One moment…", "연결이 느려요. 잠시만요…"],
     guest: ["Sign in to get it", "로그인하고 받기"], guestP: ["Your shells come along when you make an account on this device.", "이 기기에서 계정을 만들면 조가비도 함께 가져가요."],
     got: ["It's yours!", "이제 내 거예요!"], fail: ["That didn't go through. Your shells are safe, try again.", "처리하지 못했어요. 조가비는 그대로 있으니 다시 해 보세요."],
     try3: ["Turn it with a finger", "손가락으로 돌려 보세요"], change: ["Change character", "캐릭터 바꾸기"], comes: ["Your {what} comes along.", "{what}도 함께 가요."],
@@ -85,7 +86,7 @@
      picture), and folds the choices away for a look at the whole garage. A friend's garage uses the same. */
   window.TPHouseFrame = (function(){
     var $ = function(id){ return document.getElementById(id); }, side = document.querySelector(".hs-side"), folded = false, told = function(){}, drag = null, shift = 0;
-    if (!side || !$("hsFold")) return { set: function(){}, still: function(){}, fold: function(){}, sheet: function(){ return false; }, onChange: function(){} };
+    if (!side || !$("hsFold")) return { lay: function(b, h){ b.innerHTML = h; }, set: function(){}, still: function(){}, fold: function(){}, sheet: function(){ return false; }, onChange: function(){} };
     function sheet(){ return getComputedStyle(side).getPropertyValue("--lay").trim() === "sheet"; }
     function say(){ var k = RRG.langPref() === "ko" ? 1 : 0, b = $("hsFold"), t = folded ? ["Open the panel", "창 열기"][k] : ["See the whole garage", "차고 전체 보기"][k], h = RRG.ic(folded ? "left" : "right") + "<i></i>"; if (b._h !== h){ b._h = h; b.innerHTML = h; } b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-expanded", String(!folded)); if ($("hsGrip")) $("hsGrip").setAttribute("aria-label", ["How wide the panel is", "창의 너비"][k]); }
     function peek(){ return sheet() ? parseFloat(getComputedStyle(side).getPropertyValue("--peek")) || 84 : 0; }
@@ -125,10 +126,12 @@
     function choose(k){ size[sheet() ? "sheet" : "side"] = k; put(); told(); if (typeof rrgPrefSet === "function") rrgPrefSet("housePane", { side: size.side || "m", sheet: size.sheet || "m" }); }
     function by(n){ var a = sizes(), i = a.map(function(q){ return q[0]; }).indexOf(stop()[0]) + n; if (folded){ if (n > 0) fold(false); return; } if (i < 0) fold(true); else if (a[i]) choose(a[i][0]); }
     function pull(el){
-      el.addEventListener("pointerdown", function(e){ if (el === hold && !sheet() || e.button) return; drag = { s: sheet(), at: sheet() ? e.clientY : e.clientX, from: folded ? peek() : sheet() ? side.offsetHeight : side.offsetWidth, now: 0, el: el }; try { el.setPointerCapture(e.pointerId); } catch(x){} });
+      el.addEventListener("pointerdown", function(e){ if (el === hold) hold._moved = 0; if (el === hold && !sheet() || e.button) return; drag = { s: sheet(), at: sheet() ? e.clientY : e.clientX, from: folded ? peek() : sheet() ? side.offsetHeight : side.offsetWidth, now: 0, el: el, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch(x){} });
       el.addEventListener("pointermove", function(e){ if (!drag || drag.el !== el) return; var d = drag.at - (drag.s ? e.clientY : e.clientX); if (!drag.on && Math.abs(d) < 6) return; if (!drag.on){ drag.on = true; document.body.classList.add("hs-pulling"); } drag.now = Math.max(drag.s ? peek() : 0, drag.from + d); put(drag.now); told(); });
       function drop(e){
-        if (!drag || drag.el !== el) return; var d = drag; drag = null; document.body.classList.remove("hs-pulling"); if (!d.on) return; hold._moved = Date.now();
+        if (!drag || drag.el !== el) return; var d = drag; drag = null; document.body.classList.remove("hs-pulling"); if (!d.on) return;
+        if (e.type === "pointerup" && el === hold && e.timeStamp - d.t < 350 && Math.abs(d.at - (d.s ? e.clientY : e.clientX)) < 15){ hold._moved = Date.now(); put(); fold(!folded); return; }      // a tap whose finger slipped a little is a tap: some browsers send its click, some don't
+        hold._moved = Date.now();
         var a = sizes(), least = a[0][1], away = e.type === "pointercancel" ? folded : folded ? d.now < peek() + 34 : d.now < least - Math.min(70, (least - peek()) / 2);
         if (away) put(); else choose(a.reduce(function(b, q){ return Math.abs(q[1] - d.now) < Math.abs(b[1] - d.now) ? q : b; })[0]);
         if (away === folded) told(); else fold(away);
@@ -138,7 +141,7 @@
       el.addEventListener("keydown", function(e){ var n = sheet() ? { ArrowUp: 1, ArrowDown: -1 }[e.key] : { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (n){ e.preventDefault(); by(n); } else if (el === grip && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); fold(!folded); hold.focus(); } });
     }
     pull(hold); if (grip){ pull(grip); grip.addEventListener("dblclick", function(){ choose("m"); }); }
-    hold.addEventListener("click", function(){ if (Date.now() - (hold._moved || 0) > 120) fold(!folded); });
+    hold.addEventListener("click", function(){ if (Date.now() - (hold._moved || 0) > 700) fold(!folded); });      // the click that may still follow a pull says nothing new; a new finger starts afresh
     function took(){ size = Object.assign({}, typeof rrgPrefGet === "function" ? rrgPrefGet("housePane", null) : null); if (!drag){ put(); told(); } }
     if (typeof rrgWatchPref === "function") rrgWatchPref("housePane", function(v){ if (rrgPrefAdopt("housePane", v)) took(); });
     took();
@@ -146,7 +149,20 @@
     document.addEventListener("tp-lang-change", say);
     if (window.ResizeObserver) new ResizeObserver(function(){ told(); }).observe(side);
     window.addEventListener("resize", function(){ put(); told(); });
-    return { set: set, still: still, fold: fold, sheet: sheet, sizes: sizes, choose: choose, onChange: function(f){ told = f; } };
+    /* The panel's new words come in, and the list of tiles stays the same piece of the page as long as it holds the same tiles: only what is
+       different on a tile changes. Drawn anew it lost its glide, and the press of whoever had a finger on it just then (the owner, 29 Dec 2026:
+       "not able to press buttons", "It was while scrolling through the shopping options") */
+    function lay(b, html){
+      var n = document.createElement("div"), TILE = ".hs-shelf > .hs-card", was = b.querySelector(":scope > .hs-roll"), a = was ? [].slice.call(was.querySelectorAll(TILE)) : [], now, c, same; n.innerHTML = html; now = n.querySelector(":scope > .hs-roll"); c = now ? now.querySelectorAll(TILE) : [];
+      function name(e){ return e.getAttribute("data-hs-pick") || e.getAttribute("data-hs-stick") || e.getAttribute("data-vs-pick"); }
+      same = a.length > 0 && a.length === c.length && a.every(function(e, i){ return name(e) === name(c[i]); }) && was.querySelector(".hs-shelf").className === now.querySelector(".hs-shelf").className;
+      if (!same){ b.innerHTML = html; return false; }
+      a.forEach(function(e, i){ var t = c[i]; e.classList.toggle("on", t.classList.contains("on")); ["aria-selected", "aria-label"].forEach(function(k){ var v = t.getAttribute(k); if (v !== null && e.getAttribute(k) !== v) e.setAttribute(k, v); });
+        var x = e.children, y = t.children; if (x.length !== y.length){ e.innerHTML = t.innerHTML; return; } [].slice.call(y).forEach(function(q, j){ if (!x[j].isEqualNode(q)) x[j].replaceWith(q.cloneNode(true)); }); });
+      while (was.previousSibling) was.previousSibling.remove(); while (was.nextSibling) was.nextSibling.remove();
+      var before = true; [].slice.call(n.childNodes).forEach(function(e){ if (e === now){ before = false; return; } if (before) b.insertBefore(e, was); else b.appendChild(e); }); return true;
+    }
+    return { lay: lay, set: set, still: still, fold: fold, sheet: sheet, sizes: sizes, choose: choose, onChange: function(f){ told = f; } };
   })();
   window.TPHouseNames = { home: HOME, thing: THING, sound: TPThings.sound, ver: (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })() };
   window.addEventListener("hashchange", function(){ if (window.TPVisit ? !/^#visit$/.test(location.hash) : /^#(stickers|thing-)/.test(location.hash)) location.reload(); });      // the bell, on this very page: to my own wall
@@ -212,12 +228,16 @@
     if (stick() && !flat()) x.gaze = shelf === "up" && stuck && K.one(stuck) ? stuck : "";
     return TPGarage.scene(who, x);      // the same as on Home, but for what is being tried (garage-room.js)
   }
+  /* The tile takes its frame first, then the room makes what is tried on: that can hold a phone for a tenth of a second or more, and a press has to
+     be seen at once. Of several presses in a row only the last one is made */
+  var due = null;
+  function seen(f){ return document.hidden ? Promise.resolve(f()) : new Promise(function(ok){ if (due) due(true); var t = setTimeout(go, 160); due = go; function go(no){ if (due !== go) return; due = null; clearTimeout(t); ok(no === true ? null : f()); } requestAnimationFrame(function(){ setTimeout(go, 0); }); }); }
   function show(){
     if (TPArrange.on() || live()) return;      // the pieces are in somebody's hands
     var s = scene(), key = who + JSON.stringify(s), src = "assets/house/" + who + ((tab === "garage" && !furn() && !stick() || tab === "shells") && s.ride !== "car" ? "-on-" + s.ride : "") + ".webp";   // for a device without 3D
     TPHouseFrame.still(src); face(s.look);
     if (!H3 || key === shown || TPHouseShow.on()) return;      // the show has the room: afterwards everything is looked at again
-    TPHouseShow.poseEnd(); shown = key; H3.show(s).then(function(){ var no = furn() && !!pick.thing && !!H3 && H3.things.left.indexOf(pick.thing) >= 0; if (no !== tight){ tight = no; paint(); } else if (stick()) paint(); }); snap();
+    TPHouseShow.poseEnd(); shown = key; var h = H3; seen(function(){ return h === H3 && key === shown && !TPHouseShow.on() && !TPArrange.on() && !live() ? h.show(s) : null; }).then(function(r){ if (r === null) return; var no = furn() && !!pick.thing && !!H3 && H3.things.left.indexOf(pick.thing) >= 0; if (no !== tight){ tight = no; paint(); } else if (stick()) paint(); }); snap();
   }
   // ── v2.416.0: music for My house. One tune, played by this home's own band (music.js, "own-house") ──
   var heard = "";
@@ -406,19 +426,27 @@
     var html = bodyHTML(), b = $("hsBody"), f = document.activeElement, keep = f && b.contains(f) ? f.getAttribute("data-hs-pick") || f.getAttribute("data-hs-stick") || f.getAttribute("data-hs-shelf") || f.getAttribute("data-arr-pick") || f.getAttribute("data-arr") || f.getAttribute("data-hs-place") || f.getAttribute("data-hs-col") || f.getAttribute("data-hs") || f.getAttribute("data-sh-act") || (f.hasAttribute("data-hs-home") ? "home" : "") : "";
     if (painted !== html){
       var sh = b.querySelector(".hs-shelf"), at = sh && sh._tab === tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : furn() ? area : stick() ? shelf : "") ? sh.scrollLeft : null, list = b.querySelector(".hs-roll"), down = list && b._of === tab + part + area + shelf + TPArrange.on() ? [list.scrollTop, b.scrollTop] : [0, 0]; b._of = tab + part + area + shelf + TPArrange.on();
-      painted = html; b.innerHTML = html; if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
+      painted = html; var kept = TPHouseFrame.lay(b, html); if (tab === "shells") T.repaint(); sh = b.querySelector(".hs-shelf");
       if (sh){ sh._tab = tab + (tab === "wardrobe" ? spotOf(pick.wardrobe) : furn() ? area : stick() ? shelf : ""); if (window.TPRow) TPRow.mind(sh, { on: ".on", all: 84, min: 92 }); var c = sh.querySelector(".on"); var mid = c ? c.offsetLeft - sh.clientWidth / 2 + c.offsetWidth / 2 : 0;
         var of_ = sh._tab + part + (c ? c.getAttribute("data-hs-pick") || c.getAttribute("data-hs-stick") : ""), other = b._on !== of_; b._on = of_;      // painted again for another reason: the row stays where it was pushed
-        sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); }
-      if ((list = b.querySelector(".hs-roll"))){ list.scrollTop = down[0]; b.scrollTop = down[1]; var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
+        if (!kept){ sh.scrollLeft = at != null ? at : mid; if (at != null && other) sh.scrollTo({ left: mid, behavior: calm() ? "auto" : "smooth" }); } }      // the same tiles: row.js brings the chosen one in if it was cut off, and else the row stands still for the next press
+      if ((list = b.querySelector(".hs-roll"))){ if (!kept){ list.scrollTop = down[0]; b.scrollTop = down[1]; } var on = list.querySelector(".hs-card.on"); if (on && list.scrollHeight > list.clientHeight + 4){ var y = on.offsetTop, far = y + on.offsetHeight - list.clientHeight; if (list.scrollTop > y || list.scrollTop < far) list.scrollTo({ top: Math.max(0, y - (list.clientHeight - on.offsetHeight) / 2), behavior: calm() || !down[0] ? "auto" : "smooth" }); } }
       if (keep === "home") b.querySelector("[data-hs-home]") && b.querySelector("[data-hs-home]").focus({ preventScroll: true }); else if (keep){ var n2 = b.querySelector('[data-hs-pick="' + keep + '"], [data-hs-stick="' + keep + '"], [data-hs-shelf="' + keep + '"], [data-arr-pick="' + keep + '"], [data-arr="' + keep + '"]') || b.querySelector('[data-hs-place="' + keep + '"]') || b.querySelector('[data-hs-col="' + keep + '"]') || b.querySelector('[data-hs="' + keep + '"]') || b.querySelector('[data-sh-act="' + keep + '"]') || b.querySelector(".hs-go button:not(:disabled)"); if (n2) n2.focus({ preventScroll: true }); }
     }
-    homeOn();
+    homeOn(); waits();
     if (tab === "badges" && $("hsBadges")){ var a = RRG.achievementsHTML(RRG.achievements); if ($("hsBadges")._h !== a){ $("hsBadges")._h = a; $("hsBadges").innerHTML = a; if (RRG.enhanceAchievements) RRG.enhanceAchievements($("hsBadges")); } }
     if (stick() && stuck && RRG.user) K.seen(stuck); if (K) stuckFlat();
     show(); open(); music();
   }
 
+  /* What the account has to answer first: the button says that it is on its way, and after a while the line below says why it takes so long.
+     Without it a press on a slow line looked like none (the owner, 29 Dec 2026: "not able to press buttons") */
+  var wait = null;
+  function waits(){ var b = wait && wait.p.still() && document.querySelector('#hsBody [data-hs="' + wait.a + '"]'); if (b){ b.classList.add("waits"); b.setAttribute("aria-busy", "true"); } }
+  function ask(a, p, line){
+    var w = wait = { a: a, p: p }; waits(); w.t = setTimeout(function(){ if (wait !== w) return; w.slow = true; if (p.still()){ said = t("slow"); paint(); } }, 3500);
+    return line.then(function(r){ clearTimeout(w.t); if (wait === w) wait = null; if (w.slow && said === t("slow")) said = ""; return r; });
+  }
   // What was in the hand when the button was pressed. The answer may come a moment later, when the finger is on something else already.
   function press(){
     var p = { tab: tab, who: who, ride: pick.garage, piece: pick.wardrobe, col: pick.col, paint: pick.paint, thing: furn() ? pick.thing : "", spot: furn() && pick.thing ? spot(pick.thing) : [], item: item(), key: hand() };
@@ -454,7 +482,7 @@
     var coat = p.item.charAt(0) === "p", kind = p.thing ? "thing" : coat || p.item.charAt(0) === "v" ? "ride" : p.item.charAt(0) === "c" ? "col" : "acc", here = p.who === who && !!H3, L = T.look(p.who), dye = kind === "col" ? DYE[p.item.split("-")[2]] : "", accs = Object.keys(L.acc || {}), at = accs.indexOf(kind === "acc" ? p.item : "a-" + p.who + "-" + p.piece), lv = kind === "ride" && !coat ? C.RIDES[p.ride].level : "";
     var after = function(){ size(); shown = "-"; paint(); var v = $("hsView"); v.classList.remove("hs-hooray"); void v.offsetWidth; v.classList.add("hs-hooray"); var f = document.querySelector('.hs-side [aria-selected="true"]'); if (f) f.focus({ preventScroll: true }); };
     if (here){ var on = kind === "ride" ? p.ride : wornRide(), s = p.thing ? scene() : TPGarage.scene(who, { ride: on, look: L, close: kind !== "ride" }), k = who + JSON.stringify(s); if (k !== shown){ shown = k; H3.show(s); } }
-    hush(true);
+    hush(true); if (due) due();      // what paint() has just asked for, before the show takes the room
     TPHouseShow.play({ who: p.who, kind: kind, say: t("got"), name: p.thing ? l(THING[p.thing]) : coat ? t(p.ride) + ", " + l(COAT[p.paint]) : kind === "ride" ? t(p.ride) : kind === "col" ? l(COLOUR[p.col]) : pieceName(p.piece), tag: lv ? [lv, t(lv)] : null, dye: dye, big: lv === "epic" ? 3 : lv === "wow" ? 2 : 1, go: t("on2"), h3: here ? H3 : null, canvas: $("hsCanvas"),
       piece: at >= 0 ? { i: at } : null, place: p.thing ? placeOf(p.thing) : "", thing: p.thing, still: p.thing ? ["assets/house/things/" + p.thing + ".webp?v=4"] : coat ? [small(p.ride, p.paint)] : kind === "ride" ? ["assets/house/" + p.who + "-on-" + p.ride + ".webp"] : TPWear.large(p.who, L), done: function(ms){ hush(false, ms); after(); } });
   }
@@ -483,7 +511,7 @@
       if (tab === "garage" && other && window.TPSfx) TPSfx.play("ride" + k.charAt(0).toUpperCase() + k.slice(1));   // heard as well as seen, before anything is spent
       return;
     }
-    if (!(b = q("[data-hs]")) || b.disabled) return;
+    if (!(b = q("[data-hs]")) || b.disabled || b.classList.contains("waits")) return;
     var a = b.getAttribute("data-hs"), it = item();
     if (a === "pose"){ hush(true); TPHouseShow.pose({ who: who, h3: H3 && $("hsView").classList.contains("is-3d") ? H3 : null, view: $("hsView"), done: function(){ hush(false); } }); }
     else if (/^st-/.test(a)) stickers(a);
@@ -493,11 +521,11 @@
     else if (a === "arrange") arrange();
     else if (a === "get"){ asking = it; said = ""; paint(); }
     else if (a === "no"){ asking = ""; paint(); }
-    else if (a === "off") { let p = press(); p.item = ""; T.wear(p.off).then(function(r){ if (!r) return failed(p); if (p.still()){ if (p.thing) pick.thing = ""; else hold(here(spotOf(p.piece))); p.key = hand(); } done(false, p); }); }
-    else if (a === "use") { let p = press(); p.item = ""; T.wear(p.on).then(function(r){ if (r) done(false, p); else failed(p); }); }
+    else if (a === "off") { let p = press(); p.item = ""; ask(a, p, T.wear(p.off)).then(function(r){ if (!r) return failed(p); if (p.still()){ if (p.thing) pick.thing = ""; else hold(here(spotOf(p.piece))); p.key = hand(); } done(false, p); }); }
+    else if (a === "use") { let p = press(); p.item = ""; ask(a, p, T.wear(p.on)).then(function(r){ if (r) done(false, p); else failed(p); }); }
     else if (a === "yes"){
-      if (asking !== it) return; b.disabled = true; let p = press();
-      T.buy(it, p.on).then(function(r){ if (r) done(true, p); else failed(p); });
+      if (asking !== it) return; let p = press();
+      ask(a, p, T.buy(it, p.on)).then(function(r){ if (r) done(true, p); else failed(p); });
     }
   });
 

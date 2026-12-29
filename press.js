@@ -8,7 +8,11 @@
    goes down into its shadow by exactly the shadow's length and takes a light tint. A finger counts
    as holding after 60 ms, or at once when it lifts, so one that only scrolls past leaves no flash.
    (Not :active: browsers differ on when a finger sets it, and our own browser can't show it.)
-   A new thing to press needs cursor:pointer (or to be a button or a link), nothing more. */
+   A new thing to press needs cursor:pointer (or to be a button or a link), nothing more.
+   v2.796.0, a list that still glides. The owner, 29 Dec 2026, on the shop in the garage: "not able to press buttons", "It was while scrolling
+   through the shopping options". Phones use the first tap on a gliding list to stop it, and the button under the finger never hears of it,
+   although it went down like any other. Now such a tap presses too, once the list has slowed down enough to aim (AIM). Quicker than that it only
+   stops the list, and then nothing goes down either, so a thing that looks pressed always is. */
 (function(){
   "use strict";
   var NATIVE = "button, a[href], summary, label, select, [role=button], [role=switch], [role=tab], [role=option], [role=menuitem], [role=menuitemradio], [role=radio], [role=checkbox], [tabindex='0']", last = null;
@@ -56,12 +60,24 @@
     if (wait) hold();
     clearTimeout(off); off = setTimeout(free, Math.max(0, 120 - (Date.now() - since)));
   }
+  // How fast does what lies under the finger glide, in px/ms? A list within the page may be quicker than the page itself, where a stop is more often only a stop
+  var AIM = { list: .5, page: .12 }, runs = new WeakMap(), glide = 0, tap = null;
+  function ran(ev){ var e = ev.target === document ? document.scrollingElement : ev.target, n = performance.now(), r; if (!e || e.nodeType !== 1) return; r = runs.get(e); var x = e.scrollLeft, y = e.scrollTop; if (r && n - r.t < 1000){ if (n - r.t < 4) return; r.v = Math.hypot(x - r.x, y - r.y) / (n - r.t); } else { r = { v: 0 }; runs.set(e, r); } r.x = x; r.y = y; r.t = n; }
+  function speed(el, at){ // 0: it stands, and has for a while · 1: slow enough to aim, or only just come to rest · 2: too quick
+    var most = 0; for (; el && el.nodeType === 1; el = el.parentElement){ var r = runs.get(el), ago = r ? at - r.t : 1e4; if (ago < 600) most = Math.max(most, ago < 120 && r.v > (el === document.scrollingElement ? AIM.page : AIM.list) ? 2 : 1); } return most;
+  }
+  function late(ev){ // the finger is up again: did the browser keep the press for itself?
+    var t = tap; if (!t || ev.pointerId !== t.id || ev.timeStamp - t.at > 500 || !last || last.matches("select")) { tap = null; return; }
+    setTimeout(function(){ if (tap !== t || t.heard || !t.on.isConnected) return; t.given = true; t.on.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: t.x, clientY: t.y })); }, 40);
+  }
   function gone(){ down = false; clearTimeout(wait); wait = 0; free(); }
-  function start(el, how, x, y){ gone(); mark(el, how); down = !!el; X = x; Y = y; if (el){ if (how === "touch") wait = setTimeout(hold, 60); else hold(); } }
+  function start(el, how, x, y){ gone(); mark(el, how); down = !!el; X = x; Y = y; if (el){ if (glide === 2) return; if (how === "touch") wait = setTimeout(hold, 60); else hold(); } }
   function on(k, f){ window.addEventListener(k, f, { capture: true, passive: true }); }
-  on("pointerdown", function(ev){ if (ev.isPrimary !== false && !ev.button) start(ev.target && ev.target.nodeType === 1 ? pressable(ev.target) : null, ev.pointerType === "mouse" ? "mouse" : "touch", ev.clientX, ev.clientY); });
-  on("pointermove", function(ev){ if (down && ev.isPrimary !== false && (ev.pointerType === "mouse" ? !(last && last.contains(ev.target)) : Math.abs(ev.clientX - X) + Math.abs(ev.clientY - Y) > 12)) gone(); });
-  on("pointerup", up); on("pointercancel", gone); on("blur", gone);
+  on("scroll", ran);
+  window.addEventListener("click", function(ev){ var t = tap; if (!t || !ev.isTrusted) return; if (t.given){ ev.preventDefault(); ev.stopImmediatePropagation(); } t.heard = true; if (glide === 2 && last && last.contains(ev.target)){ hold(); off = setTimeout(free, 120); } }, true); // the browser's own came after all: once is enough
+  on("pointerdown", function(ev){ if (ev.isPrimary !== false && !ev.button){ glide = ev.pointerType === "mouse" || !ev.target || ev.target.nodeType !== 1 ? 0 : speed(ev.target, ev.timeStamp); tap = glide ? { id: ev.pointerId, at: ev.timeStamp, on: ev.target, x: ev.clientX, y: ev.clientY } : null; } if (ev.isPrimary !== false && !ev.button) start(ev.target && ev.target.nodeType === 1 ? pressable(ev.target) : null, ev.pointerType === "mouse" ? "mouse" : "touch", ev.clientX, ev.clientY); });
+  on("pointermove", function(ev){ if (down && ev.isPrimary !== false && (ev.pointerType === "mouse" ? !(last && last.contains(ev.target)) : Math.abs(ev.clientX - X) + Math.abs(ev.clientY - Y) > 12)){ gone(); if (ev.pointerType !== "mouse") tap = null; } });
+  on("pointerup", function(ev){ if (glide === 1) late(ev); up(); }); on("pointercancel", function(){ tap = null; gone(); }); on("blur", gone);
   on("keydown", function(ev){ if (ev.key === " " && !ev.repeat && ev.target.matches && ev.target.matches("button, summary") && !ev.target.disabled) start(ev.target, "mouse", 0, 0); });
   on("keyup", function(ev){ if (ev.key === " ") up(); });
 })();

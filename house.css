@@ -141,6 +141,11 @@ body.house-page #projBg{ display:none; }
 .hs-go .hs-ask{ flex:1 0 100%; margin:0; padding:0 4px; line-height:1.45; text-align:center; }
 .hs-go button{ flex:1 1 0; min-width:0; min-height:50px; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
 .hs-go button:not(.primary){ flex:0 1 auto; }
+/* on its way to the account (house.js, ask): only if that takes a moment, so a quick answer shows nothing */
+.hs-go button.waits{ position:relative; overflow:hidden; cursor:progress; }
+.hs-go button.waits::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%) 0 0 / 60% 100% no-repeat; animation:hsWaits 1.1s .15s linear infinite; }
+@keyframes hsWaits{ from{ opacity:1; transform:translateX(-60%); } to{ opacity:1; transform:translateX(100%); } }
+@media (prefers-reduced-motion: reduce){ .hs-go button.waits::after{ animation:none; opacity:.35; background:#fff; } }
 .hs-go .sh-ic{ width:25px; height:25px; }
 .hs-now{ flex:1 1 0; min-height:50px; box-sizing:border-box; margin:0; display:flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--green-border); border-radius:var(--hs-btn-r, 999px); background:var(--green-tint); color:var(--green-text); font-weight:600; }
 .hs-said{ min-height:1.5em; margin:8px 0 0; text-align:center; font-weight:600; color:var(--green-text); }

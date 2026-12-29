@@ -25,9 +25,9 @@ check("and each its four short pieces, and the one for the dearest thing", TEN.e
 check("the house says whose home it is, and has the switch for it in the top bar", /of: "house", scene: "calm", map: who, still: still/.test(H) && /RRG\.musicTop\(on\)/.test(H) && read("house.html").includes('src="music.js') && read("settings.html").includes('of: "house"'));
 
 // 2. The show: only for what is really theirs, once
-check("it starts in one place only, after the account has said yes", (H.match(/showOff\(/g) || []).length === 2 && /if \(got\) showOff\(p\)/.test(H) && /T\.buy\(it, p\.on\)\.then\(function\(r\)\{ if \(r\) done\(true, p\); else failed\(p\); \}\)/.test(H));
+check("it starts in one place only, after the account has said yes", (H.match(/showOff\(/g) || []).length === 2 && /if \(got\) showOff\(p\)/.test(H) && /ask\(a, p, T\.buy\(it, p\.on\)\)\.then\(function\(r\)\{ if \(r\) done\(true, p\); else failed\(p\); \}\)/.test(H));
 check("nothing in it buys, keeps or writes", !/TPShells|\.buy\(|localStorage|RRG\.|firebase|rrgSave/.test(S + D));
-check("the press that buys works once, and the button is dead at once", /b\.disabled = true; let p = press\(\);/.test(H) && /if \(asking !== it\) return;/.test(H));
+check("the press that buys works once, and the button is dead at once", /let p = press\(\);\s*\n\s*ask\(a, p, T\.buy\(it, p\.on\)\)/.test(H) && /b\.classList\.contains\("waits"\)\) return;/.test(H) && /b\.classList\.add\("waits"\)/.test(H) && /if \(asking !== it\) return;/.test(H));
 check("a second press right after it doesn't end the show, any later one does; so do the keys", /Date\.now\(\) - begun > 550/.test(S) && /Escape\|Enter/.test(S));
 { const W = { js: /WHEN = \{([^}]*)\}/.exec(S)[1], d: /export const WHEN = \{([\s\S]*?)\};/.exec(D)[1] }, B = 60 / 104, js = vm.runInNewContext("({" + W.js + "})", { BEAT: B }), d = vm.runInNewContext("({" + W.d + "})", { BEAT: B });
   check("three lengths, the dearer the longer, and none over six seconds or so", js.col[1] < js.acc[1] && js.acc[1] < js.ride[1] && js.col[1] >= 3 && js.ride[1] <= 6.2, js); check("picture and page keep the same time", ["col", "acc", "ride"].every(k => Math.abs(js[k][0] - d[k].land) < 1e-9 && js[k][1] === d[k].end)); check("the last bow comes before the end", ["col", "acc", "ride"].every(k => d[k].bow + .5 < d[k].end)); }
