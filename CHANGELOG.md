@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.814.0] — 2026-12-29 AEDT — Three page checks no longer slip on a busy computer
+
+- **tests/way-back.mjs:** waits until one page has turned into the next before it looks what lies over the button. **tests/timer.mjs:** the clock's width without rounding (it read nothing since v2.807.0). **tests/arrange.mjs:** gives a page three minutes to open.
+- **Status:** On Test, nothing on the site itself changed. No Firebase change.
+
 ## 🕊️ [2.813.0] — 2026-12-29 AEDT — Softer flying, and flying along beside a friend
 
 - **The owner's words:** "see flying mechanics of Sky Children of the Light to make flying and movement smoother". Learnt from how it moves, nothing of its look, names or sounds taken
