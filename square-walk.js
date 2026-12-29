@@ -7,16 +7,16 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.827.0';
-import { planet } from './planet3d.js?v=2.827.0';
-import { openLand } from './planet-land.js?v=2.827.0';
-import { rim } from './village-rim.js?v=2.827.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.828.0';
+import { planet } from './planet3d.js?v=2.828.0';
+import { openLand } from './planet-land.js?v=2.828.0';
+import { rim } from './village-rim.js?v=2.828.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.827.0';
-import { dab, bare } from './world-shadow.js?v=2.827.0';
-import { moves } from './square-move.js?v=2.827.0';
-import { dust } from './sprint-dust.js?v=2.827.0';
-import { company, topOf } from './together3d.js?v=2.827.0';
+import { dazzle } from './water-sun.js?v=2.828.0';
+import { dab, bare } from './world-shadow.js?v=2.828.0';
+import { moves } from './square-move.js?v=2.828.0';
+import { dust } from './sprint-dust.js?v=2.828.0';
+import { company, topOf } from './together3d.js?v=2.828.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, gatesOf = L => L.flatMap((p, i) => p[3] === 2 ? [[(p[0] + L[(i + 1) % L.length][0]) / 2, (p[1] + L[(i + 1) % L.length][1]) / 2]] : []), HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -55,7 +55,7 @@ export async function village(o) {
       /* and never from inside the slope behind one: as steep as that rises, so high the eye stands */
       let low = -9; if (!K.eyes && !K.shot && map.land && !map.home(me.x, me.z)) for (let r = 1; r < 7.5; r += .8) low = Math.max(low, Math.atan2(map.height(me.x + Math.sin(K.yaw) * r, me.z + Math.cos(K.yaw) * r) + .9 - me.y - 1.1, r)); K.low = low < -1 ? -9 : K.low < -1 || K.low === undefined ? low : K.low + (low - K.low) * (1 - Math.exp(-dt * 6)); } const pitch = Math.min(1.3, Math.max(-.30, K.pitch + K.tip, K.low));
     const wide = C.aspect < 1 ? 1.62 : 1.08;
-    const own = K.eyes && !K.shot; at.set(me.x + me.ax, (me.mv && !own ? me.mv.cam : me.y) + (own ? me.tall : 1.32), me.z + me.az); if (me.act && me.act.high) at.y += me.act.high * .3; const two = K.mid ? K.mid() : null; if (two && Math.hypot(two[0] - at.x, two[1] - at.z) < 2.8) { at.x = (at.x + two[0]) / 2; at.z = (at.z + two[1]) / 2; } /* a photo or a high five for two: the middle between them */ K.at.lerp(at, f === 1 || K.at.distanceTo(at) > 6 ? 1 : f); const n = Math.sin(K.yaw), c = Math.cos(K.yaw), want = own ? 0 : 6.1 * K.k * wide;
+    const own = K.eyes && !K.shot; at.set(me.x + me.ax, (me.mv && !own ? me.mv.cam : me.y) + (own ? me.tall : 1.32), me.z + me.az); if (me.act && me.act.high) at.y += me.act.high * .3; const two = K.mid ? K.mid() : null; if (two && Math.hypot(two[0] - at.x, two[1] - at.z) < 2.8) { at.x = (at.x + two[0]) / 2; at.z = (at.z + two[1]) / 2; } /* a photo or a high five for two: the middle between them */ K.at.lerp(at, f === 1 || K.at.distanceTo(at) > 6 ? 1 : f); if (me.mv && !own && K.d > 1.15) K.at.y = clamp(K.at.y, me.y + 2.2 - K.d * .37, me.y + .4 + K.d * .37) /* up a wall, off a roof, with the eye close behind: never out of the picture */; const n = Math.sin(K.yaw), c = Math.cos(K.yaw), want = own ? 0 : 6.1 * K.k * wide;
     /* a house in the way: the eye comes closer, and where that would be too close it goes up and looks over it */
     const free = e => { if (own) return 0; const cp = Math.cos(e), sp = Math.sin(e); for (let r = .8; r < want + .5; r += .25) if (tall(K.at.x + n * cp * r, K.at.z + c * cp * r) > K.at.y + sp * r - .1) return Math.max(1.9, r - .7); return want; };
     let d = free(pitch + K.up), up = 0; if (!own && free(pitch) < Math.min(want, 3.6)) { let best = free(pitch) + .4; for (const u of [.3, .6, .9]) { const f = pitch + u < 1.25 ? free(pitch + u) : 0; if (f > best + .5) { best = f; up = u; if (f >= want) break; } } } K.up += (up - K.up) * (1 - Math.exp(-dt * 4)); const cp = Math.cos(pitch + K.up), sp = Math.sin(pitch + K.up);
@@ -123,7 +123,7 @@ export async function village(o) {
   }
   /* ── and the world goes on ── the meadow, the lake, the Mountain (the owner, 29 Dec 2026: "I thought this was meant to be 1 map"). It comes on the side once the village stands. Until it lies
      there, and if it can't come, the village ends at its fence as before; then all that is left of the fence is a piece beside each road, and the gates stand open */
-  let going = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.827.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead }); if (!B || dead) { if (B) B.end(); return null; }
+  let going = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.828.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead }); if (!B || dead) { if (B) B.end(); return null; }
     B.step(0, { eye: eye.toArray(), cam: cam.position, eyes: cam, scene: S, day, fine: 0, vh: h }); B.group.updateMatrixWorld(true); await window.TPGL.ready(gl, B.group, cam, S, 6000, () => dead); if (dead) { B.end(); return null; } S.add(B.group); out = B; for (let i = 0; i < 90 && !dead && (later.length || kept.length || i < 3); i++) await new Promise(r => setTimeout(r, 34)); if (dead) return null;
     B.lay(); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true }); fence.end(); fence = F; S.add(F.group); return B; })().catch(e => { console.warn('beyond', e); return null; }));
   const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act || G.me.felt) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
@@ -167,7 +167,7 @@ export async function village(o) {
     G, map, P, /* how many things still wait for their first picture (gate) */ get waiting() { return kept.length + later.length; }, mill: sq.mill, get shade() { return shade; }, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], wades: () => !!G.me && wading.has(G.me.id), bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     /* somebody sprints: also on a way they tapped */ sprint(yes) { hurry = !!yes; }, get puffs() { return puffs.live; }, stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
-    more: () => sq.more(2).then(() => anew()).then(() => { fetch('places3d/square-tops.json?v=2.827.0').then(r => r.json()).then(f => { if (!dead) mover.tops(f); }).catch(() => {}); /* how high everything reaches: until it is here one walks and jumps on the ground alone */ }),
+    more: () => sq.more(2).then(() => anew()).then(() => { fetch('places3d/square-tops.json?v=2.828.0').then(r => r.json()).then(f => { if (!dead) mover.tops(f); }).catch(() => {}); /* how high everything reaches: until it is here one walks and jumps on the ground alone */ }),
     /* the button, held or let go; whether I am up on something or in the air just now */ press(yes) { quiet = performance.now(); mover.press(yes); }, moves: mover, parked_(f) { stood = f; }, get high() { return mover.high; }, outside, get beyond() { return out; }, go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,
     /* names stand over the heads as they are seen on the ball, clear of a hat or a flower, and higher the more one looks down: then the back of a head stands above its front */
     heads(W, H) { const L = [], up = .04 + .3 * Math.max(0, Math.sin(K.pitch + K.up)); for (const p of G.people.values()) if (p) { P.show(HERE, p.x + p.ax, p.y + topOf(p.w) + up + (p.act && p.act.high ? p.act.high : 0), p.z + p.az, v); const far = v.distanceTo(cam.position); v.project(cam); L.push({ id: p.id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, away: v.z > 1 || Math.abs(v.x) > 1.2, far }); } return L.sort((a, b) => b.far - a.far); },

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.828.0] — 2026-12-29 AEDT — Smoother along walls, straight up the Mountain
+
+- **Along uneven walls** nobody gets caught on a corner any more, and **up the Mountain** whoever keeps pushing stays on it instead of sliding back down
+- **On hands and feet** up what is as steep as a roof. Round a trunk one slides, to climb a tree one jumps at it
+- **The camera** keeps one's head in the picture up a wall and off a roof
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🐛 [2.827.0] — 2026-12-29 AEDT — One sees oneself among the trees, and the name of the place comes along
 
 - **Among the trees** on the Mountain and in the village a crown could hide whoever ran through it: the leaves cleared where they had been a moment before. Now they clear where one is, also in the middle of a crown
