@@ -132,7 +132,7 @@ def pumpkin(K):
     K.blade(m@T(.03,.275,.03)@R('y',35)@R('x',62),.20,.085,'leaf',-.05,.35,.25,.10,(10,8)); a=np.linspace(0,3.4*2*np.pi,K.n(48,22)); K.tube(ap(m@T(-.045,.285,.055)@R('z',62)@R('x',18),np.c_[np.cos(a)*.022,.004*a/1.1+.0*a+.0,np.sin(a)*.022]@np.diag([1,1.7,1])),.0055,'leaf',5)
 @world('sheaf','body')
 def sheaf(K):
-    K.ink('straw','#eec25a','straw',True); K.ink('straw2','#d9a53c','straw',True); K.ink('ear','#f6cf6c','wood',True); K.ink('rope','#b5503c','cloth'); K.ink('strap','#b5503c','cloth'); k=dict(sunny=.72,finn=.85).get(K.b.n,1.); m=back(K,MID[K.b.n]+.02,.105*k,-20)@S(k); rnd=np.random.default_rng(5); sling(K,'strap',.028,s=-1)
+    K.ink('straw','#eec25a','straw',True); K.ink('straw2','#d9a53c','straw',True); K.ink('ear','#f6cf6c','wood',True); K.ink('rope','#b5503c','cloth'); K.ink('strap','#b5503c','cloth'); k=dict(sunny=.72,finn=.85,wally=.84).get(K.b.n,1.); m=back(K,MID[K.b.n]+(-.09 if K.b.n=='wally' else .02),.105*k,-20)@S(k); rnd=np.random.default_rng(5); sling(K,'strap',.028,s=-1)
     with on(K,back(K,MID[K.b.n])):
         N=[13,34,70][K.q]
         for i in range(N):
@@ -323,7 +323,7 @@ def fluff(K,m,r,ink,ink2):
 @world('earmuffs','ear')
 def earmuffs(K):
     K.ink('fluff','#ff9fb8','cloth',True); K.ink('fluff2','#ee7f9e','cloth',True); K.ink('band','#fff6ea','plastic'); f=H(K); a0,y0=dict(sunny=(88,-.115),kiki=(82,-.12),maggie=(84,-.125),finn=(86,-.16),lumi=(88,-.16),koda=(62,-.17),wommy=(74,-.15),paddy=(76,-.17),roo=(84,-.12),wally=(84,-.12))[K.b.n]; r=dict(sunny=.098,roo=.085,wally=.085,kiki=.10,maggie=.10).get(K.b.n,.118); K.crest=dict(sunny=.8,kiki=.45).get(K.b.n)
-    A,B=[f.on(s*a0,.030,y0) for s in (1,-1)]; mid=(A+B)/2; tp=np.array([0,crown(K,0,TOP[K.b.n][0])+.022,TOP[K.b.n][0]]); u=(A-B)/2; v=tp-mid; t=np.linspace(0,180,K.n(40,30)); P=[]; up=.018 if K.q else .026
+    A,B=[f.on(s*a0,.030,y0) for s in (1,-1)]; mid=(A+B)/2; tp=np.array([0,crown(K,0,TOP[K.b.n][0])+.022,TOP[K.b.n][0]]); u=(A-B)/2; v=tp-mid; t=np.linspace(0,180,K.n(40,30)); P=[]; up=.018 if K.q or K.b.n in('roo','wally') else .026
     for x in t:
         d=u*math.cos(x*D)+v*math.sin(x*D); L=np.linalg.norm(d); d/=L; q=K.b.head.ray_cast(Vector(mid+d*1.5),Vector(-d))[0]; P.append(mid+d*max(L*.9,(np.array(q[:])-mid)@d+up if q else L))
     P=ni.gaussian_filter1d(np.array(P),1.2,axis=0,mode='nearest'); K.tube(P,.022,'band',K.n(8,5),up=nrm(P-mid),flat=.45); [fluff(K,f.M(s*a0,y0,.045),r,'fluff','fluff2') for s in (1,-1)]

@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.835.0] — 2026-12-29 AEDT — The lake's dove stands clear of the trees
+
+- **The white dove at the lake** stood where an oak's crown came between the eye and the water. It stands eighteen metres further along the same path now, with the open lake behind it.
+- **What one carries on the back waits while one sits in a car,** as it already did for the largest things: the seat is right behind the back. Nothing on sale today is touched by it.
+- Checks: tests/float.mjs (part "beyond"), tests/clip-ride.mjs and tests/clip-move.mjs with all 42 pieces of the world on all ten.
 ## 🔧 [2.834.0] — 2026-12-29 AEDT — The motorbike's bar and the hang glider's posts are joined on
 
 - **Motorbike:** a bridge and a clamp now hold the handlebar on the fork; it stood a hand above it

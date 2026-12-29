@@ -445,11 +445,9 @@ function built(C, key, P, hex, o) {
 function over(q, cloth) { const f = 1 + cloth / .30, z = .04; q.position.x *= f; q.position.z = (q.position.z - z) * f + z; q.scale.x *= f; q.scale.z *= f; }
 /* on: what hangs round the neck lies down, as on a motorbike's tank; 'seat': somebody sits in a car */
 export function hang(C, on) {
-  for (const q of C.acc || []) { if (q.userData.place === 'neck') Wear.hang(q, on === true); const big = !!(on === 'seat' && BIG.test(q.userData.key) || C.packed && BACK.test(q.userData.key)); if (big !== !!q.userData.left) { q.userData.left = big; q.visible = !big; } }
+  for (const q of C.acc || []) { if (q.userData.place === 'neck') Wear.hang(q, on === true); const big = !!((on === 'seat' || C.packed) && BACK.test(q.userData.key)); if (big !== !!q.userData.left) { q.userData.left = big; q.visible = !big; } }
 }
-/* what is so large on the back that a car's seat has no room for it waits until one has got out: the seat itself is behind the back there */
-const BIG = /-(throneseat|lifeshield|scepter|pillar)$/;
-/* one thing on the back at a time: with a folded glider there (ride-pack.js, C.packed) the others wait */
+/* one thing on the back at a time: in a car the seat is behind it, and with a folded glider there (ride-pack.js, C.packed) there is no room either. The others wait */
 const BACK = /-(throneseat|lifeshield|scepter|pillar|sheaf|swag|suitcase)$/;
 /* puts on what a character wears; it must stand at rest, as it is made. Gives back its own piece, or null when that is part of the model or
    left off; the others are in C.acc */

@@ -14,7 +14,7 @@ const WANT = { koda: ["head", 0xa88dbd], paddy: ["head", 0x1fb0a8], kiki: ["neck
 (async () => {
   const url = f => pathToFileURL(path.join(root, f)).href, THREE = await import(url("vendor/three-0.160.0.module.min.js")), C3 = await import(url("characters3d.js")), own = read("characters3d-own.js"), src = read("characters3d.js");
   const O = await import(url("characters3d-own.js") + (src.match(/characters3d-own\.js(\?v=\d+)/) || [])[1]), V = (...a) => new THREE.Vector3(...a);
-  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "e0e93596c2da" && /from '\.\/characters3d-own\.js\?v=28'/.test(src));
+  check("its address was raised with it: change HASH here and ?v= in characters3d.js together", crypto.createHash("sha1").update(own).digest("hex").slice(0, 12) === "31d08dfbe93a" && /from '\.\/characters3d-own\.js\?v=29'/.test(src));
   /* one address for one file, wherever it is asked for: two of them fetch it twice, and an old one keeps the old shape on the device (v2.564.0) */
   const asked = {}, files = ["", "impostor-3d/"].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f)).map(f => d + f)); for (const f of files) for (const m of read(f).matchAll(/characters3d-(own|more|wear|fur)\.js\?v=(\d+)/g)) (asked[m[1]] = asked[m[1]] || {})[m[2]] = f;
   for (const k in asked) check(`characters3d-${k}.js has one address everywhere: ${JSON.stringify(asked[k])}`, Object.keys(asked[k]).length === 1);

@@ -4,7 +4,7 @@
    The same clothes for everybody in the room to see: nothing here knows who the impostor is. */
 import { THREE, P, merge, S, RB, rod, TAU, HP, canvasTex, rnd, clamp } from './stage.js';
 import { lathe, xf, leaf, extrude } from './kit.js';
-import { opening } from '../characters3d-own.js?v=28';
+import { opening } from '../characters3d-own.js?v=29';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */

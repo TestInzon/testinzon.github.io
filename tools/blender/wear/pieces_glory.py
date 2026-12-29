@@ -82,7 +82,7 @@ def slung(K,turn,L0,L1,rad,k,dy=0):
     up=nrm(np.array([d[0],d[1],a[1]])); z=nrm(np.array([0,0,-1.])-up*(-up[2])); m=np.eye(4); m[:3,:3]=np.c_[np.cross(up,z),up,z]; m[:3,3]=[0,y0,a[0]]; return m@S(k)
 @world('scepter','body')      # 6  2:27  the owner: "make the iron scepter more grander": a king's, with a crown round its orb and dark iron wound about its staff
 def scepter(K):
-    shine(K); K.ink('g3','#7a3c06','glory'); k=dict(sunny=.86,finn=1.02,roo=1.22,wally=1.22).get(K.b.n,1.30); tu,dy=dict(finn=(64,-.1),wommy=(54,-.1),lumi=(54,0),sunny=(54,-.1),koda=(54,0),paddy=(54,-.1),kiki=(54,0),roo=(44,-.1),wally=(44,-.2),maggie=(54,0)).get(K.b.n,(54,0)); m=slung(K,tu,-.64*k,.84*k,lambda q:.165 if q>.36*k else .060 if q<-.56*k else .040,k,dy); sling(K,'g2',.026,s=1)
+    shine(K); K.ink('g3','#7a3c06','glory'); k=dict(sunny=.86,finn=1.02,roo=1.22,wally=1.22).get(K.b.n,1.30); tu,dy=dict(finn=(64,-.1),wommy=(54,-.1),lumi=(54,0),sunny=(54,-.1),koda=(54,0),paddy=(54,-.1),kiki=(54,0),roo=(44,-.1),wally=(56,-.2),maggie=(54,0)).get(K.b.n,(54,0)); m=slung(K,tu,-.64*k,.84*k,lambda q:.165 if q>.36*k else .060 if q<-.56*k else .040,k,dy); sling(K,'g2',.026,s=1)
     with on(K,back(K,MID[K.b.n])):
         K.ball(m@T(0,-.655,0),.050,'lt',16); K.lathe([(.020,-.625),(.046,-.615),(.050,-.600),(.040,-.585),(.030,-.560),(.031,-.545),(.031,.300),(.034,.312),(.046,.330),(.034,.350),(.028,.366),(.052,.390),(.094,.430),(.104,.446),(.094,.460),(.001,.462)],m,['g2']*4+['g']*2+['g2']*3+['g']*4+['g2']*2,26)
         for p in (0,180): a=np.linspace(0,1,K.n(64,30,150)); w=a*2*np.pi*3.5+p*D; K.tube(ap(m,np.c_[np.sin(w)*.031,mix(-.36,.285,a),np.cos(w)*.031]),.0135,'g3' if p else 'lt',K.n(6,4))
@@ -119,7 +119,7 @@ def lifebook(K):
     K.tube(ap(m,np.array([[0,-.098,-.004],[0,.098,-.004]])),.014,'g2',K.n(8,5)); P=spline(np.array([[.004,.02,.024],[.010,-.09,.022],[.002,-.135,.014],[.012,-.175,.012]]),K.n(12,6)); K.tube(ap(m,P),.012,'g',6,up=[0,0,1.],flat=.25); ringof(K,m@T(0,.112,-.004)@R('y',65),.018,.0065,'g2',14,6)
 @world('pillar','body')      # 10  3:12  the owner: "at the back, like the iron scepter, make it look cool", "like a long pillar, almost like a weapon"
 def pillar(K):
-    shine(K); k=dict(sunny=.72,finn=.86,roo=1.0,wally=1.0).get(K.b.n,1.08); m=slung(K,-36,-.60*k,.72*k,lambda q:.150 if q>.56*k else .105 if q<-.50*k else .078,k); sling(K,'g2',.030,s=-1)
+    shine(K); k=dict(sunny=.72,finn=.86,roo=1.0,wally=1.0,koda=.94).get(K.b.n,1.08); m=slung(K,-50 if K.b.n=='koda' else -36,-.60*k,.72*k,lambda q:.150 if q>.56*k else .105 if q<-.50*k else .078,k); sling(K,'g2',.030,s=-1)
     with on(K,back(K,MID[K.b.n])):
         l0,l1=-.60,.72; sq=lambda A,y:(lambda a_:(A/np.maximum(np.abs(np.sin(a_)),np.abs(np.cos(a_)))**.94,y+0*a_))
         K.box(m@T(0,l0+.022,0)@R('x',-90),.215,.215,.044,'g2',.010); K.lathe([(.001,l0+.044),(.098,l0+.044),(.108,l0+.058),(.098,l0+.074),(.083,l0+.080),(.092,l0+.094),(.084,l0+.108),(.074,l0+.112)],m,['g']*4+['g2']*2+['g'],30)

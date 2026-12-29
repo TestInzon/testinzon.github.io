@@ -7,7 +7,7 @@
    A merchant's body is fetched when somebody comes within FAR metres, and goes again beyond GONE: nobody pays for a shop on the other side of the Mountain. */
 (function(root){
 "use strict";
-var FAR = 70, GONE = 95, LAKE = [-187.8, -77.2, 1.86];
+var FAR = 70, GONE = 95, LAKE = [-188.2, -95.5, 1.86];
 function plan(spots, all, x, z){      // who comes, who goes
   var come = [], go = []; Object.keys(spots || {}).forEach(function(p){ var d = Math.hypot(spots[p][0] - x, spots[p][1] - z); if (!all[p] && d < FAR) come.push(p); else if (all[p] && d > GONE) go.push(p); }); return { come: come, go: go };
 }
