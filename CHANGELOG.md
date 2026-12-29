@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.790.0] — 2026-12-29 AEDT — Fishing works again and again, and the rod stays in the hands
+
+- **The owner on a phone:** "fishing doesn't always work when next to water. Did it once then no more. The fishing pole was on the floor." Seen here too, as the platypus: when the line comes back while the village's water is still loading, the water was set up twice at once, and the one that was thrown away took the fishing pose along. From then on nobody held the rod: it lay on the ground until the page was opened anew.
+- **Mended at the cause:** square.js lays one set of water at a time; the pose and the camera's hook belong to whoever set them (fish3d.js, waterside.js); a rod nobody holds is taken away instead of drawn on the ground.
+- **A fish on the line stays on** when the connection drops and comes back: the new water waits until the rod is packed up. Before, it took rod, fish and verse away.
+- **From a boat near a bank** one can turn to the water and fish; until now only "Get out" was offered there. A seat that is refused again and again sends one back to land instead of asking on and on.
+- **The bag shows the fish themselves:** a small picture of every kind with how many, and how far it is to "The net held!" (153). Fourteen pictures fish/<kind>.webp, 72 KB together, only those in the bag are fetched.
+- After the bell's view and after a vehicle the fishing camera is there again (it was lost until the page was opened anew).
+- No Firebase change. Revert point: the version before.
+- **Checks:** new tests/fish-again.mjs: three fish in a row (verse right, wrong, closed) at nine waters all over the village, a dropped line in the middle, a full day's catch; it fails on the version before at every water. All ten characters on two sizes. tests/check-v2-fish.js; two people in a boat and one account on two devices at the merchant, on a private copy with the real rules.
+- **Status:** On Test. Real phones still to come.
 ## ✋ [2.789.0] — 2026-12-29 AEDT — A high five is asked in a bubble at the friend's head
 
 - **Being asked:** "wants a high five!" stands as a bubble at the head of whoever asks, with the two answers in it, instead of a strip across the picture.

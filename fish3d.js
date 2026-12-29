@@ -7,8 +7,8 @@
      A person in a boat (boat3d.js) fishes just the same: only where they stand moves
      await fish(name, lite)   one fish, ready to swim: { root, swim(t, k, bend), dispose() } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.789.0';
-import { spray } from './spray.js?v=2.789.0';
+import { MOVES, arm } from './together-moves.js?v=2.790.0';
+import { spray } from './spray.js?v=2.790.0';
 const BASE = new URL('./fish/', import.meta.url).href, version = '?v=1', SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* ── a fish ── points, colours and what each point belongs to (body, tail and fins, left fin, right fin), from tools/blender/fish */
 function read(b) {
@@ -142,11 +142,11 @@ export function fishes(o) {
   function shell(from, to) { const a = Co.people.get(from), b = Co.people.get(to); if (!a || !b) return; const o = shellShape(); S.add(o); hops.push({ o, a, b, t: 0 }); }
   function hop(dt) { hops = hops.filter(h => { h.t += dt / 1.25; const k = soft(h.t), ya = h.a.y + h.a.tall * .75, yb = h.b.y + h.b.tall + .55; if (h.t >= 1.35) { h.o.removeFromParent(); h.o.children[0].material.dispose(); return false; } const u = Math.min(1, k); put(h.o, mix(h.a.x, h.b.x, u), mix(ya, yb, u) + Math.sin(u * Math.PI) * .9, mix(h.a.z, h.b.z, u), h.t * 7); if (h.t > 1) h.o.children[0].scale.setScalar(.46 * Math.max(.01, 1 - (h.t - 1) / .35)); else if (Math.random() < dt * 14) drops.puff(mix(h.a.x, h.b.x, u), mix(ya, yb, u) + Math.sin(u * Math.PI) * .9, mix(h.a.z, h.b.z, u), 0, .15, 0, .05, .6, .9, '#ffe9ae'); return true; }); }
   /* the pose: it goes on until it is packed up, and stops as soon as they walk away */
-  MOVES.fish = (p, at, x) => { const one = x.one; p.w.pose('stand'); return { rod: true, end: Infinity, still: true, face: () => one.q == null ? p.q : one.q - (/[gyn]/.test(one.phase) ? .25 : one.turn), look: () => { const F = one.fish && one.fish.o; return /[gy]/.test(one.phase) && F && F.root.visible ? V(p.x + Math.sin(p.q) * 1.1, p.y + one.high * .92, p.z + Math.cos(p.q) * 1.1) : V(one.x, level(one.x, one.z) + .1, one.z); }, wear: (q, w) => one.wear(w), off: () => { if (A.get(p.id) === one) { A.delete(p.id); one.end(); if (p === Co.me && o.left) o.left(); } } }; };
+  const pose = MOVES.fish = (p, at, x) => { const one = x.one; p.w.pose('stand'); return { rod: true, end: Infinity, still: true, face: () => one.q == null ? p.q : one.q - (/[gyn]/.test(one.phase) ? .25 : one.turn), look: () => { const F = one.fish && one.fish.o; return /[gy]/.test(one.phase) && F && F.root.visible ? V(p.x + Math.sin(p.q) * 1.1, p.y + one.high * .92, p.z + Math.cos(p.q) * 1.1) : V(one.x, level(one.x, one.z) + .1, one.z); }, wear: (q, w) => one.wear(w), off: () => { if (A.get(p.id) === one) { A.delete(p.id); one.end(); if (p === Co.me && o.left) o.left(); } } }; };
   return {
     all: A, splash, rings, drops, shell,
     told(id, m) { const p = Co.people.get(id); if (!p || !m) return; let one = A.get(id); if (m.k === 'e') { if (one) p.stop(); return; } if (!one || one.p !== p) { if (one) { A.delete(id); one.end(); } if (m.k !== 'c' && m.k !== 'h') return; A.set(id, one = new One(p)); if (m.k === 'h') { one.x = m.x; one.z = m.z; one.q = Math.atan2(m.x - p.x, m.z - p.z); one.m = m; p.do('fish', m.t, { one }); } } one.set(m); },
-    of: id => A.get(id), draw(dt) { const eye = C.position; for (const one of A.values()) one.draw(dt, eye); hop(dt); rings.step(dt); drops.step(dt, o.high ? o.high() : 800); },
-    gone(id) { const one = A.get(id); if (one) { A.delete(id); one.end(); } }, end() { for (const one of [...A.values()]) { A.delete(one.id); one.end(); } rings.end(); drops.end(); delete MOVES.fish; }
+    of: id => A.get(id), draw(dt) { const eye = C.position; for (const one of [...A.values()]) { /* a rod is in the hands or it isn't there: without the pose nobody holds it, and it would lie on the ground */ if (!one.p.act || !one.p.act.rod) { A.delete(one.id); one.end(); if (one.p === Co.me && o.left) o.left(); } else one.draw(dt, eye); } hop(dt); rings.step(dt); drops.step(dt, o.high ? o.high() : 800); },
+    gone(id) { const one = A.get(id); if (one) { A.delete(id); one.end(); } }, end() { for (const one of [...A.values()]) { A.delete(one.id); one.end(); } rings.end(); drops.end(); if (MOVES.fish === pose) delete MOVES.fish; }
   };
 }

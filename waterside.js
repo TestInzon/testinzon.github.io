@@ -50,17 +50,19 @@ root.TPWaterside = async function(o){
     var b = O.id ? "boat" : "", can = !A.on && A.near && (O.id ? O.still() && !O.land() : true), k = can ? "fish" + b : ""; if (k !== near){ near = k; if (k) o.near.add({ id: "fish", far: function(){ return 0; }, in: !!b, word: W.fish, icon: ICON, go: function(){ A.start(); }, last: true }); else o.near.drop("fish"); }
   }
   /* ── whose picture it is ── the rod or the boat; from one to the other it glides */
-  var src = "", from = null, out = null, k = 1, wasView = V.look.view;
+  var src = "", from = null, out = null, k = 1;
   function view(C, p, dt, K){
     var r = null, n = "";
-    if (A.on){ n = "fish"; r = A.view(C, p, dt); } if (!r && O.id){ n = "boat"; r = O.view(C, p, dt, K); } if (!r){ src = ""; out = null; return wasView ? wasView(C, p, dt, K) : null; }
+    if (A.on){ n = "fish"; r = A.view(C, p, dt); } if (!r && O.id){ n = "boat"; r = O.view(C, p, dt, K); } if (!r){ src = ""; out = null; return null; }
     if (n !== src){ from = src ? out : null; k = from ? 0 : 1; src = n; } if (k < 1){ k = Math.min(1, k + dt / (o.calm() ? .01 : 1.1)); var u = k * k * (3 - 2 * k), m = function(a, b){ return a.map(function(x, i){ return x + (b[i] - x) * u; }); }; r = { eye: m(from.eye, r.eye), at: m(from.at, r.at) }; } out = r; return r;
   }
-  V.look.view = view; if (V.also) V.also.push(step);
+  /* one hook in the eyes for good, and the water of the day behind it: new water may come while a window or a vehicle holds the eyes, and they give back what they found */
+  if (!V.look.wet) (function(){ var was = V.look.view, H = V.look.wet = { view: null }; V.look.view = function(C, p, dt, K){ return H.view && H.view(C, p, dt, K) || (was ? was(C, p, dt, K) : null); }; })();
+  V.look.wet.view = view; if (V.also) V.also.push(step);
   return { F: F, B: B, fishing: A, boats: O, mood: mood, stay: stay, kept: kept, took: took, get on(){ return A.on || !!O.id; },
     heard: function(s, line){ if (typeof line !== "string") return false; if (/^[bB]/.test(line)) return O.heard(s, line);
       var f = T.read(line); if (!f) return false; var p = o.person && o.person(s); if (p) F.told(p.id, f); return true; },
-    out: function(id){ F.gone(id); }, end: function(){ if (dead) return; O.end(); A.end(); dead = true; if (V.also && V.also.indexOf(step) >= 0) V.also.splice(V.also.indexOf(step), 1); V.look.view = wasView; if (tips) tips(); if (things && things.end) things.end(); F.end(); B.end(); o.near.drop("fish"); }
+    out: function(id){ F.gone(id); }, end: function(){ if (dead) return; O.end(); A.end(); dead = true; if (V.also && V.also.indexOf(step) >= 0) V.also.splice(V.also.indexOf(step), 1); if (V.look.wet.view === view) V.look.wet.view = null; if (tips) tips(); if (things && things.end) things.end(); F.end(); B.end(); o.near.drop("fish"); }
   };
 };
 })(typeof window !== "undefined" ? window : globalThis);
