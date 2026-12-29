@@ -58,7 +58,7 @@ SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],
 # ---------- what stands there: places for what is made elsewhere [what, x, z, turned, room] ----------
 at=lambda x,z,q=0,r=0:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(q,3),r]
 STAND=dict(barn=at(-23.5,-13.5,.9,9),house=at(21.5,-21.5,-.7,8),silo=at(-32.5,-3.5,0,4.5),pump=at(66,-6,0,4),tank=at(60,-2,0,2.5),mill=at(-50,60,2.2,7),stall=at(7.6,-10.6,-.62,3),tree=at(-1.5,-1,0,1.2),jetty=at(72,3,1.2,3),wagons=[at(11.4*math.cos(a),11.4*math.sin(a),math.atan2(-math.cos(a),-math.sin(a)),2.4) for a in (.35,.98,1.62,2.34,2.98)],scarecrow=at(1,41,.4,1))
-BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+7,-110-3,.9))]
+BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+4,-110+5.8,.6))]
 # ---------- the farm: what stands where, for world-farm.js. [x, z, turned, how large, how far off the ground]; a fence's piece reaches from x, z along its own x ----------
 def farm():
     fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else []); g2=np.random.default_rng(7)
@@ -178,6 +178,9 @@ if __name__=='__main__':
         i+=1
     a,b=(-4.4,134.5),(-30.2,161.8); BR[0]=dict(x=round((a[0]+b[0])/2,2),z=round((a[1]+b[1])/2,2),q=round(math.atan2(b[0]-a[0],b[1]-a[1]),4),half=round(math.hypot(b[0]-a[0],b[1]-a[1])/2,2),wide=2.3) # the first one goes from where the village's path meets its beach to the islet; it lay eight metres beside the path, its end in the water
     print('bridges',BR)
+    for b in BR:
+        for t in [*BE,*LA]:
+            u,v=t[0]-b['x'],t[1]-b['z']; l=u*math.sin(b['q'])+v*math.cos(b['q']); m=u*math.cos(b['q'])-v*math.sin(b['q']); assert abs(l)>b['half']+3 or abs(m)>(3.2 if len(t)>2 else 2.4),('stands on a bridge',t[:2],b)
     head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,farm=FARM,isles=r2(ISLES),yard=YARD)
     print('file',write(OUT+'/harvest.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/harvest-look.png')

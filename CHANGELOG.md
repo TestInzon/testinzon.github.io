@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.872.0] — 2026-12-29 AEDT — The bridges' rails hold you
+
+- 🌉 **Rails that hold.** On all six bridges out in the world nobody walks or drives through the rails any more; one still jumps over them (`world-beyond.js`).
+- 🧱 **What stands low by the sea stops one too.** Things whose top lay below the village's own height let everybody through (`world-ground.js`).
+- 🪑 The bench at the end of the second bridge stands on the islet's shore.
+- 🧪 `tests/stands.mjs` tries every bridge each half metre: the rails hold, the way between them is free.
+
 ## ✨ [2.871.0] — 2026-12-29 AEDT — Race day circuit: drive a verse and choose what comes next
 
 - 🏁 **A new place on the road.** Over a bridge from Harvest lies an island with a half kilometre track in the shape of the circuit in Fast & Victorious: its open day, not the race itself (`world-circuit.js`, `tools/world/circuitland.py`).
