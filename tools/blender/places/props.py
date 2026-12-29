@@ -10,8 +10,9 @@ def table(): # its top at y=.20, the round of its rim reaches .085 beyond R0, as
         V,F=slab(o,.13,.012); pc.add((V,F),['#9c6a40','#a87548','#91603a','#a26c3e'][i%4],M((0,.135,0),(-HP,0,0)),var=.08)
         for k in range(3): x=x0+(x1-x0)*(.25+.25*k); L=h(x)*.7; z=(R(i*5+k)-.5)*L; pc.add(([(x-.006,.2012,z-L*.45),(x+.006,.2012,z-L*.45),(x+.004,.2012,z+L*.45),(x-.004,.2012,z+L*.45)],[(0,3,2),(0,2,1)]),'#7a4d2c',var=0) # the grain
     pc.add(ring(R0,.085,56,8),'#7a4c2c',M((0,.13,0))); 
+    pc.add(lathe([(0,.072),(R0,.072)],40),'#91603a',var=0) # and boards under it
     for k in range(12): a=k*TAU/12; pc.add(ball(.022,6,4),'#c9a45a',M((math.cos(a)*(R0+.08),.13,math.sin(a)*(R0+.08))))
-    pc.add(lathe([(.62,-.05),(.34,-.18),(.20,-.5),(.27,-.85),(.18,-1.2),(.30,-1.55),(.36,-1.72),(0,-1.72)],18),'#7a4c2c')
+    pc.add(lathe([(0,-1.72),(.36,-1.72),(.3,-1.55),(.18,-1.2),(.27,-.85),(.2,-.5),(.34,-.18),(.62,-.05)],18),'#7a4c2c')
     for k in range(4): a=k*HP+PI/4; pc.add(tube([(math.cos(a)*.15,-1.42,math.sin(a)*.15),(math.cos(a)*.55,-1.52,math.sin(a)*.55),(math.cos(a)*.95,-1.80,math.sin(a)*.95)],.13,8,.09),'#6b4026'); pc.add(ball(.11,8,5),'#6b4026',M((math.cos(a)*.98,-1.80,math.sin(a)*.98)))
     return pc
 def stool():

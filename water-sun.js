@@ -23,8 +23,11 @@ export function dazzle(o) {
   const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); s.frustumCulled = false; s.renderOrder = 50; s.visible = false; let now = 0, far = 14, t = 0;
   return { sprite: s, get now() { return now; }, step(dt, c) {
     let sum = 0, at = 0; const [x, y, z] = c.eye, r = Math.hypot(c.sun.x, c.sun.z) || 1, sx = c.sun.x / r, sz = c.sun.z / r, H = Math.max(.5, y - c.level);
-    if (c.k > .01) for (let l = 2.5, seen = true; l < 95 && seen; l *= 1.22) { const X = x + sx * l, Z = z + sz * l, line = y - H * l / Math.max(l, H * 4.2); if (o.tall && o.tall(X, Z) > line + .3) seen = false; else if (o.water(X, Z)) { const low = H / l, k = Math.exp(-((low - .24) ** 2) / .09); sum += k; at += k * l; } }
-    const want = Math.min(1, sum / 2.6) * c.k; now += (want - now) * (1 - Math.exp(-dt * (want > now ? 2.2 : 3.4))); if (sum) far += (at / sum - far) * (1 - Math.exp(-dt * 2)); t += dt; s.visible = now > .012; if (!s.visible) return;
+    const shut = (ux, uz, end) => { if (o.tall) for (let l = 1; l < end; l += Math.max(1, l * .11)) if (o.tall(x + ux * l, z + uz * l) > y - H * l / Math.max(l, H * 4.2) + .3) return true; return false; };
+    if (c.k > .01) for (let l = 2.5; l < 95; l *= 1.22) { const X = x + sx * l, Z = z + sz * l; if (o.water(X, Z)) { const low = H / l, k = Math.exp(-((low - .24) ** 2) / .09); sum += k; at += k * l; } }
+    /* the glow lies over the whole picture, so what stands before that water puts it out: straight ahead altogether, and as much as it covers on either side (29 Dec 2026: it shone on the wall of a house with the river behind it) */
+    let free = sum && !shut(sx, sz, at / sum) ? 1 : 0; if (free) { let n = 0; for (const a of [-.24, -.12, .12, .24]) { const q = Math.cos(a), w = Math.sin(a); if (shut(sx * q - sz * w, sx * w + sz * q, at / sum)) n++; } free = (1 - n / 4) ** 2; }
+    const want = Math.min(1, sum / 2.6) * c.k * free; now += (want - now) * (1 - Math.exp(-dt * (want > now ? 2.2 : 3.4))); if (sum) far += (at / sum - far) * (1 - Math.exp(-dt * 2)); t += dt; s.visible = now > .012; if (!s.visible) return;
     m.uniforms.uK.value = now; m.uniforms.uA.value = t * .12; s.scale.setScalar(Math.hypot(far, H) * 1.25); c.put(s, x + sx * far, c.level, z + sz * far);
   }, dispose() { m.dispose(); s.geometry.dispose(); } };
 }

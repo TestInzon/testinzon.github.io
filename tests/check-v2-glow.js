@@ -1,0 +1,9 @@
+/* tests/check-v2-glow.js: the sun's glow over the water never shines through what stands before it (the owner's house, 29 Dec 2026: with the river behind it, its wall shone).
+   water-sun.js, dazzle(): water behind a house gives nothing, water with a house on one side less, open water all of it; and the village hands it the map of what stands there as it is now. */
+const fs = require("fs"), path = require("path"), root = process.env.TP_ROOT || path.join(__dirname, ".."); let bad = 0, n = 0; const check = (t, ok, x) => { n++; if (!ok) { bad++; console.log("FAIL ", t, x === undefined ? "" : JSON.stringify(x)); } };
+(async () => { const { load } = await import("./clip-kit.mjs"), { dazzle } = await load("water-sun.js"), sun = { x: 0, y: .6, z: 1 };
+  const now = tall => { const d = dazzle({ water: (x, z) => z > 9, tall }); for (let i = 0; i < 80; i++) d.step(.05, { eye: [0, 3.5, 0], sun, level: 0, k: 1, put: () => {} }); return d.now; };
+  const open = now(() => 0), before = now((x, z) => Math.abs(x) < 3 && z > 4 && z < 8 ? 6 : 0), beside = now((x, z) => x > .6 && x < 6 && z > 4 && z < 8 ? 6 : 0), behind = now((x, z) => z > 60 ? 9 : 0), thin = now((x, z) => Math.abs(x) < 3 && z > 5 && z < 6 ? 6 : 0);
+  check("over open water it shines", open > .3, open); check("a house before the water puts it out", before < .01, before); check("so does a wall a metre thick", thin < .01, thin); check("a house on one side takes some of it", beside < open * .7 && beside > 0, [beside, open]); check("what stands far behind the water changes nothing", Math.abs(behind - open) < .05, [behind, open]);
+  check("the village gives it the map of what stands there as it is now", /dazzle\(\{[^}]*tall: \(x, z\) => tall\(x, z\)/.test(fs.readFileSync(path.join(root, "square-walk.js"), "utf8")));
+  console.log("check-v2-glow: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0); })();

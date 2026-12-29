@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.842.0] — 2026-12-29 AEDT — The sun's glow stays behind the houses
+
+- **Village:** the glow of the sun on the river no longer shines through a house that stands before it. The chapel has a foundation down to the river's bed.
+- **My house:** the bath's tap stands on the floor, the wattle's flowers and the gum leaves grow on twigs. New pictures in the shop.
+- **Impostor:** the big table stands on a foot one can see from every side, with boards under its top (six of seven places, the camp's comes later).
+- **For the code:** water-sun.js asks what stands between the eye and the water (tests/check-v2-glow.js). tools/thing-picture.mjs makes a thing's picture for the shop. A bake with KEEP=1 keeps the light of all parts whose shape stayed the same.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🐝 [2.841.0] — 2026-12-29 AEDT — Wally's feet stay out of the bee costume in the race car
 
 - **Mended:** sitting in the car, Wally's drawn up feet went into the lower edge of the bee costume, hidden below the car's rim. They sit a little further forward now, in the races and in the village

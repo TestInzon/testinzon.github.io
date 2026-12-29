@@ -18,19 +18,20 @@ def top(cols,rim,inlay=None,brass=None,n=9,rings=False,lip=.085):
         x0,x1=-R0+i*w+.005,-R0+(i+1)*w-.005; h=lambda x:math.sqrt(max(0,R0*R0-x*x)); xs=np.linspace(x0,x1,5); o=[(x,-h(x)) for x in xs]+[(x,h(x)) for x in xs[::-1]]; o=[p for k,p in enumerate(o) if math.hypot(p[0]-o[k-1][0],p[1]-o[k-1][1])>.01]; V,F=slab(o,.13,.010); pc.add((V,F),cols[i%len(cols)],M((0,.135,0),(-HP,0,0)),var=.07)
         for k in range(3): x=x0+(x1-x0)*(.25+.25*k); L=h(x)*.7; z=(R(i*5+k)-.5)*L; pc.add(([(x-.005,.2012,z-L*.45),(x+.005,.2012,z-L*.45),(x+.003,.2012,z+L*.45),(x-.003,.2012,z+L*.45)],[(0,3,2),(0,2,1)]),'#'+''.join('%02x'%int(int(cols[0][q:q+2],16)*.78) for q in (1,3,5)),var=0)
     pc.add(ring(R0,lip,64,8),rim,M((0,.13,0)))
+    pc.add(lathe([(0,.072),(R0,.072)],40),cols[0],var=0) # and boards under it
     if inlay: V,F=lathe([(R0*.80,.2025),(0,.2025)],56); pc.add((V,F),inlay,var=0); pc.add(ring(R0*.80,.012,56,4),brass or '#d9a441',M((0,.203,0))); pc.add(ring(R0*.745,.005,56,3),brass or '#d9a441',M((0,.204,0)))
     if brass: 
         for k in range(24): a=k*TAU/24; pc.add(ball(.022,6,4),brass,M((math.cos(a)*(R0+lip-.004),.13,math.sin(a)*(R0+lip-.004))))
     return pc
 def foot(kind,c,c2=None):
     pc=Piece()
-    if kind=='stump': pc.add(lathe([(.62,.07),(.55,-.4),(.60,-1.0),(.78,-1.6),(1.05,-1.93)],14),lambda V:hexc(c)*(1+.22*np.sin(np.arctan2(V[:,2],V[:,0])*11))[:,None],var=0); [pc.add(tube([(math.cos(a)*.6,-1.35,math.sin(a)*.6),(math.cos(a)*1.05,-1.75,math.sin(a)*1.05),(math.cos(a+.1)*1.45,-1.93,math.sin(a+.1)*1.45)],.20,7,.07),c) for a in np.arange(5)*TAU/5+.3]
+    if kind=='stump': pc.add(lathe([(1.05,-1.93),(.78,-1.6),(.6,-1),(.55,-.4),(.62,.07)],14),lambda V:hexc(c)*(1+.22*np.sin(np.arctan2(V[:,2],V[:,0])*11))[:,None],var=0); [pc.add(tube([(math.cos(a)*.6,-1.35,math.sin(a)*.6),(math.cos(a)*1.05,-1.75,math.sin(a)*1.05),(math.cos(a+.1)*1.45,-1.93,math.sin(a+.1)*1.45)],.20,7,.07),c) for a in np.arange(5)*TAU/5+.3]
     if kind=='turned':
-        pc.add(lathe([(.66,.06),(.40,-.06),(.24,-.28),(.33,-.52),(.36,-.72),(.20,-.98),(.24,-1.10),(.34,-1.22),(.34,-1.42),(0,-1.42)],18),c)
+        pc.add(lathe([(0,-1.42),(.34,-1.42),(.34,-1.22),(.24,-1.1),(.2,-.98),(.36,-.72),(.33,-.52),(.24,-.28),(.4,-.06),(.66,.06)],18),c)
         for k in range(4): a=k*HP+PI/4; f=lambda r,y:(math.cos(a)*r,y,math.sin(a)*r); pc.add(tube([f(.18,-1.22),f(.52,-1.34),f(.82,-1.62),f(1.06,-1.80)],.15,8,.085),c); pc.add(ball(.13,9,6),c2 or c,M(f(1.10,-1.79)))
         for y,r in ((-.52,.335),(-1.12,.27)): pc.add(ring(r,.028,18,5),c2 or c,M((0,y,0)))
     if kind=='steel':
-        pc.add(lathe([(.50,.07),(.16,-.10),(.13,-.4),(.13,-1.5),(.22,-1.72),(.80,-1.84),(.84,-1.90),(0,-1.90)],18,(5,)),c)
+        pc.add(lathe([(0,-1.9),(.84,-1.9),(.8,-1.84),(.22,-1.72),(.13,-1.5),(.13,-.4),(.16,-.1),(.5,.07)],18,(2,)),c)
         for k in range(8): a=k*TAU/8; pc.add(ball(.045,6,4),c2 or c,M((math.cos(a)*.62,-1.80,math.sin(a)*.62))); 
         for k in range(4): a=k*HP; pc.add(slab([(0,0),(.55,0),(0,-.55)],.05,.01),c,M((0,0,0),(0,a,0)) @ M((.12,.05,0)))
     return pc

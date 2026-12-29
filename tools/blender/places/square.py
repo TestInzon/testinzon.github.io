@@ -657,14 +657,17 @@ if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the pl
 elif __name__=='__main__':
     out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 32; t=time.time(); meta=layout(); W['fountain'].put(fountain()); W.build(); [print(n,sum(d['seg'][0]+d['seg'][1] for k,d in W.data.items() if k.startswith(p)),'strong,',sum(d['seg'][1]+d['seg'][2] for k,d in W.data.items() if k.startswith(p)),'light') for n,p in FILES]
     ALL=list(W.data); res={}; W.hidden(); G=[n for n in ALL if n.startswith('ground')]
+    # the light of the last bake is kept beside the output (lit.npz): with KEEP=1 only parts whose own shape changed are baked again, a minute or two instead of twenty. What stands beside them keeps its old light: for small mends, not when something large moved
+    import os,hashlib; KEY={n:hashlib.md5(np.round(W.data[n]['V'],3).astype('f4').tobytes()+np.asarray(W.data[n]['F'],'i4').tobytes()).hexdigest() for n in ALL}; KF=out+'/lit.npz'; KEPT=dict(np.load(KF)) if os.environ.get('KEEP') and os.path.exists(KF) else {}; LIT={'key/'+n:np.array(KEY[n]) for n in ALL}
     for night in (1,0):
         W.scene(night)
         if night:
             W.sky('#6a5a9a','#24307a',.80); W.light('SUN',(5,9,-9),'#a9bcff',1.9,.06)
             for x,y,z,k in meta['glow']: W.light('POINT',(x,y+.55,z),'#ffb060',150*k,.25)
         else: W.sky('#fff0da','#9ccdf6',1.15); W.light('SUN',(-9,13,9),'#fff0d2',4.6,.03)
-        lit=W.bake(ALL,smp); res[night]={n:film((lit[n]+(NIGHTSKY if night else 0))*W.data[n]['A']+(W.data[n]['E'][:,:3] if night else W.data[n]['E'][:,3:]),1.25 if night else 1.0) for n in ALL}
+        lit={n:KEPT[f'{night}/{n}'] for n in ALL if f'{night}/{n}' in KEPT and KEY[n]==str(KEPT.get('key/'+n))}; todo=[n for n in ALL if n not in lit]; print(len(lit),'parts keep their light, to do:',len(todo),flush=True); lit.update(W.bake(todo,smp) if todo else {}); LIT.update({f'{night}/{n}':lit[n] for n in ALL}); res[night]={n:film((lit[n]+(NIGHTSKY if night else 0))*W.data[n]['A']+(W.data[n]['E'][:,:3] if night else W.data[n]['E'][:,3:]),1.25 if night else 1.0) for n in ALL}
     data=W.data
     for n in G: data[n]['S']=np.zeros(len(data[n]['V']))
     for i,(name,p) in enumerate(FILES): W.data={k:d for k,d in data.items() if k.startswith(p)}; write(out+'/'+name,W,res[1],res[0],meta if i==0 else {})
+    np.savez(KF,**LIT)
     print(round(time.time()-t),'s')

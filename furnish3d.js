@@ -14,7 +14,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { shaded } from './ownshade.js';
 import { map, shape, OFF } from './room-map.js';
-const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=4';      // raise this number whenever a file in furnish/ changes
+const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=5';      // raise this number whenever a file in furnish/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), HP = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /* where each place is, in metres: x right, y up, z towards us; q: turned; s: size. A home of its own shape says where instead */
 const SPOTS = { rug: { at: [-1.58, .004, .9], q: .2, s: .82 }, seat: { at: [-2.68, 0, -.25], q: .75, s: .8 }, corner: { at: [-2.36, 0, -1.74], q: .26, s: .72 }, wall: { at: [-3.4, 2.1, -.72], q: HP, s: .9 },

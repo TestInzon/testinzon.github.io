@@ -254,6 +254,7 @@ def chapel():
     # the nave behind, the tower in front
     for s,(ww,zz) in enumerate(((3.9,3.2),(6.4,1.95),(3.9,3.2),(6.4,1.95))): wall(pc,ww,3.6,zz,0,0,s*HP,3,4,gable=2.0 if s%2==0 else 0,role=st)
     rf=Piece(); roofrows(rf,6.4,3.9,2.1,7,9,.3,.08,.05,back=2); q=M((0,3.55,-3.2)); 
+    pc.add(box(4.06,2.6,6.56,.0),'#a79c98',M((0,-1.27,0)),var=.05) # its foundation: the ground falls away behind it
     N=Piece(); N.put(pc); pc.clear(); pc.put(N,M((0,0,-3.2))); pc.put(rf,q @ M((0,0,0),(0,HP,0)),dict(roof='#56658c',trim='#6a5a50'))
     for s in (1,-1):
         for z in (-1.9,-3.6,-5.3): glassarch(pc,.62,1.5,M((s*1.97,1.5,z),(0,s*HP,0)),0); pc.add(box(.34,2.6,.5,.06),dk,M((s*2.1,1.3,z+.85)))

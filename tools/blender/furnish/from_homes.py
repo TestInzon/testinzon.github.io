@@ -45,7 +45,10 @@ def gumleaves():
     """a bucket of gum leaves"""
     lf2=mat('#94b57c',None,.55)
     with moved(-2.95,0,-1.5):
-        cyl(mat('#d9dde2',rough=.35,metal=.8),.2,.27,.42,(-2.95,.21,-1.5),seg=20); tuft(lf2,(-2.95,.52,-1.5),.26,46,.27,.07,(1,.8,1),up=.5)
+        cyl(mat('#d9dde2',rough=.35,metal=.8),.2,.27,.42,(-2.95,.21,-1.5),seg=20); r=random.Random(7); tw=mat('#8a7a55','bark',.9); ball(mat('#6b4a30','soil',.98),.25,(-2.95,.36,-1.5),(1,.14,1),u=14,v=6)
+        for i in range(13): # every leaf grows on a twig, and every twig out of the bucket
+            t=(i+.5)/13; e=.12+1.05*t; a=i*2.4; d=Vector((math.cos(a)*math.sin(e),math.cos(e),math.sin(a)*math.sin(e))); p=Vector((-2.95+d.x*.10,.36,-1.5+d.z*.10)); b=p+d*(.36+.10*r.random()); rod(tw,p,b,.008,4)
+            for k in range(4): leaf(lf2,p.lerp(b,.34+.22*k),d+Vector((0,.25,0))+Vector((r.random()-.5,r.random()-.5,r.random()-.5))*1.1,.27*(.75+.45*r.random()),.07,.3,r.random()*3,.15)
 def tool(x,y,z,kind):
     """the salon's sign: comb, scissors, brush. Never a face: nobody hangs up pictures of themselves here (the owner, 26 Dec 2026)"""
     if kind==0:
@@ -274,7 +277,7 @@ def wattle():
     r=random.Random(4); ye=YE(); lf=[mat(c,None,.55) for c in ('#6fa348','#5c9040','#86b558')]; TC=mat('#d07f52','plaster',.8); s=1.0
     lathe(TC,[(0,0),(.155,0),(.205,.27),(.235,.27),(.235,.34),(.195,.34),(.19,.30),(0,.30)],seg=26); ball(mat('#6b4a30','soil',.98),.19,(0,.29,0),(1,.16,1),u=14,v=6); tube(mat('#7d6248','bark',.95),[(0,.28,0),(.02,.46,.01),(-.01,.66,0)],lambda t:.026-.010*t,7,3)
     for i in range(20):
-        t=(i+.5)/20; e=.25+1.45*t; a=i*2.4; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.9+.12,math.sin(a)*math.sin(e))); p=Vector((0,.60,0)); c=p+d*.17; b=p+d*(.36+.05*r.random()); rod(lf[0],c,b,.006,4)
+        t=(i+.5)/20; e=.25+1.45*t; a=i*2.4; d=Vector((math.cos(a)*math.sin(e),math.cos(e)*.9+.12,math.sin(a)*math.sin(e))); p=Vector((0,.60,0)); c=p+d*.17; b=p+d*(.36+.05*r.random()); rod(lf[0],p,b,.007,4)
         for k in range(3): leaf2(lf[k%3],c.lerp(b,.25+.28*k),d+Vector((r.random()-.5,r.random()-.5,r.random()-.5))*1.3,.18,.060,vary=.25)
         bloom(r,ye,c.lerp(b,.62+.38*r.random()),.034,7)
 def wateringcan():
