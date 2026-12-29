@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.808.0] — 2026-12-29 AEDT — The folded glider sits close on every back
+
+- **The owner's pictures:** Paddy at night, the glider standing a hand's breadth off the back, dark strips hanging at the side and joined to nothing
+- **It is a short pack now** that lies flat between head and tail, as near as each of the ten backs lets it
+- **Real shoulder straps:** from the top of the pack over the shoulder, down the chest, under the arm and back to its foot, closed with a clip at the chest. They follow each one's own shape, shell and scarf included
+- **A new check** measures it on all ten while they stand, walk, run, turn, jump and sit down: nothing may hang in the air and nothing may go through them
+- **Status:** On Test, not on Live. No change in Firebase. Seen and measured on our own copy, real phones not tried
+
 ## 🐛 [2.807.0] — 2026-12-29 AEDT — Nobody gets stuck among the leaves in Koda's garden any more
 
 - **walk3d.js:** walking about in the garden, low leaves and small stones counted as floor, a step too high to get off again: in 401 spots of Koda's garden one stood fast and got away in one or two directions only, now in 9 corners. Leaves up to the knee are walked through, only what is as wide as two feet carries somebody, and nobody slips into a gap of a single cell. The other nine gardens were measured before and after: at most 13 such corners each.

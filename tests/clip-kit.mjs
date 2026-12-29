@@ -134,6 +134,8 @@ export class Look {
     if (o.feet !== false && !this.sitting) for (const a of A) this.feet(a, things, say);
     return A;
   }
+  /* the first body in a scene, as scene() measures it: for air() */
+  body(S) { const m = bodies(S)[0]; return { m, root: m.parent, id: m.name.replace("-body", ""), k: m.parent.getWorldScale(new T.Vector3()).x, s: skin(m) }; }
   /* points of a shape inside the skin, and points of the skin inside the shape */
   touch(a, q, name, say, skip) {      // a hat with an opening (geometry.userData.cut) is cloth: only its own points count, not the room in it
     const s = a.s, [lo, hi] = [s.lo, s.hi], step = .035 * a.k, few = this.least * a.k, best = new Map(); this.pairs++;

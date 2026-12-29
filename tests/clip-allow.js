@@ -11,6 +11,9 @@ export const ALLOW = [
   { a: "^stands off$", b: "^ear piece ", deep: .016, why: "a flower, a pin or a pencil touches with its middle" },
   { a: "^stands off$", who: "koda", b: "^own$", deep: .058, why: "the wide brim of a bucket hat is cut open round big ears" },
   { a: "^stands off$", who: "maggie", b: "^head piece magpie-paperhat$", deep: .052, why: "a folded paper hat is long and narrow, a head is round: it touches in front and behind" },
+  { s: "ride", who: "finn", say: "with dolphin-net", a: "^stands off$", b: "^folded glider$", deep: .10, why: "the net's cord and the neckerchief lie thick on the back, a soft pad fills the room under the wings" },
+  { s: "ride", say: "^folded glider", a: "^stands off$", b: "^folded glider$", deep: .066, why: "a stiff bundle on a round back touches it in the middle" },
+  { s: "ride", say: "^folded glider", a: "^stands off$", b: "^its straps$", deep: .055, why: "two bands run from the shoulder into the bundle, a finger's breadth clear of the fur between" },
   { a: "^stands off$", deep: .034, why: "a brim or a cord with a little room, less than the thickness of a finger", b: "." },
   /* one character, one place: these come first */
   { s: "helper", a: "^(foot|leg|tail)$", b: "^ground$", deep: .12, why: "a sole rolls over its toes as somebody walks, dances or lands; looked at from the side at foot height, on the village's stones they stand on top" },
@@ -78,6 +81,8 @@ export const ALLOW = [
   { who: "kiki|maggie|koki", a: ARM, b: "^(head|jaw|trunk|hand[LR])$", deep: .17, why: "wings are broad and soft: they brush cheek and chest on their way up" },
   { a: "^(trunk|neck|head|jaw|leg|tail)$", b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "clothes and scarves lie on the body and give way when somebody bends" },
   { a: ARM, b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "an arm presses into the cloth it lies on" },
+  { s: "ride", say: "^folded glider", a: ARM, b: "^its straps$", deep: .075, why: "a strap lies in the soft shoulder, and a hand brushes it" },
+  { s: "ride", say: "^folded glider", a: "^(trunk|leg|neck|head|tail)$", b: "^its straps$", deep: .085, why: "straps press into fur, and into a tummy that bends" },
   /* somebody touches themselves */
   { a: ARM, b: "^(trunk|hand[LR]|forearm[LR]|arm[LR]|leg|foot|neck)$", deep: .13, why: "soft bodies: folded hands, a hand on the tummy, wings laid on" },
   { a: ARM, b: "^(head|jaw|ear)$", deep: .15, why: "a hand at the cheek or before the eyes" },
