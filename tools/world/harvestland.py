@@ -56,6 +56,34 @@ SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],
 at=lambda x,z,q=0,r=0:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(q,3),r]
 STAND=dict(barn=at(-23.5,-13.5,.9,9),house=at(21.5,-21.5,-.7,8),silo=at(-32.5,-3.5,0,4.5),pump=at(66,-6,0,4),tank=at(60,-2,0,2.5),mill=at(-50,60,2.2,7),stall=at(7.6,-10.6,-.62,3),tree=at(-1.5,-1,0,1.2),jetty=at(72,3,1.2,3),wagons=[at(11.4*math.cos(a),11.4*math.sin(a),math.atan2(-math.cos(a),-math.sin(a)),2.4) for a in (.35,.98,1.62,2.34,2.98)],scarecrow=at(1,41,.4,1))
 BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+7,-110-3,.9))]
+# ---------- the farm: what stands where, for world-farm.js. [x, z, turned, how large, how far off the ground]; a fence's piece reaches from x, z along its own x ----------
+def farm():
+    fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else []); g2=np.random.default_rng(7)
+    i=int(np.argmin(np.abs(ROAD[:,1]-(HM[1]-94.6))+100*(ROAD[:,0]<HM[0]-20))); d=RL.d[i]; GX,GZ=ROAD[i]-HM; GQ=math.atan2(d[0],d[1]); o=dict(barn=[fr(-23.5,-13.5,.9)],silo=[fr(-32.5,-3.5,.4)],pump=[fr(66,-6,.6),fr(-48.3,62.6,-.6,1.55)],cart=[fr(11.4*math.cos(.98),11.4*math.sin(.98),2.5),fr(-14.5,70,.7)],gate=[fr(GX,GZ,GQ)],scarecrow=[fr(1,41,.4),fr(-61,-50,1.9)])
+    B=[]; [B.append(fr(x,z,q)) for x,z,q in ((-22,66,.3),(-18.9,67.6,1.1),(-15.6,66.2,.2),(-12.2,67.8,2.0),(-8.9,69.9,.9),(-6.6,73.0,.1),(-6.0,76.6,1.4),(-7.6,80.0,.6),(-10.8,81.9,2.2),(-14.4,83.2,.4),(-17.2,86.0,1.7),(4,66,.8),(7.6,74.5,.2),(1.5,85,1.5),(-3,92,.5),(-88,4.5,.6),(-81,2.6,1.3),(-73.5,5.2,.1))]
+    for x,z,q in ((-20.6,90.5,.5),(-95,4.2,1.2)): # two below, one on top: one climbs on it
+        c,n=math.cos(q),math.sin(q); B+=[fr(x+c*.62,z-n*.62,q),fr(x-c*.62,z+n*.62,q),fr(x,z,q,1,1.02)]
+    o['bale']=B
+    def rows(P,per,step,j,edge):
+        P=np.array(P); e=P[1]-P[0]; e2=P[2]-P[1]; e=e if np.hypot(*e)>np.hypot(*e2) else e2; e=e/np.hypot(*e); m=np.array([-e[1],e[0]]); c=P.mean(0); L=[]
+        for a in np.arange(-60,60,per):
+            for b in np.arange(-60,60,step):
+                q=c+m*a+e*(b+step*.5*(round(a/per)%2))+g2.uniform(-j,j,2)
+                if infield(q[0],q[1],P)>edge and ways(q[0],q[1])>2.2 and float(RL.near(*q)[0])>2.6: L.append(q-HM)
+        return L
+    for k,P in FIELDS:
+        if k=='sun': o['sunflower']=[fr(x,z,.9+g2.uniform(-.35,.35),g2.uniform(.86,1.16)) for x,z in rows(P,1.9,1.45,.16,.7)]
+        if k=='pump': o['pumpkin']=[fr(x,z,g2.uniform(0,6.2),g2.uniform(.75,1.5)) for x,z in rows(P,2.4,2.0,.35,.9) if math.hypot(x-1,z-41)>1.6]
+    f=[]; c,n=math.cos(GQ),math.sin(GQ)
+    for run in ([(GX-c*3.1,GZ+n*3.1),(-6,-95),(-44.6,-95),(-44.6,-46)],[(GX+c*3.1,GZ-n*3.1),(15.5,-95.2),(51,-95),(51,-46)],[(-12,29),(-12,55.3),(12.6,55.3),(12.6,27)],[(-34.2,-.6),(-97.6,-6.6)],[(40,-22.5),(81.5,-26.4),(75.4,-53.4)],[(25,56.6),(73,42.4),(89.5,62)]):
+        for p,q in zip(run[:-1],run[1:]):
+            p,q=np.array(p),np.array(q); l=float(np.hypot(*(q-p))); m=max(1,round(l/2.35)); e=(q-p)/l; a=math.atan2(-e[1],e[0]); ok=[]
+            for t in range(m): x,z=p+e*l*(t+.5)/m; w=HM+(x,z); ok.append(float(ways(*w))>3.0 and (float(RL.near(*w)[0])>3.2 or (math.hypot(x-GX,z-GZ)<6)) and float(coast(*w))<-7)
+            for t in range(m): # the last piece of a run stands turned round, so that it ends with a post too
+                if not ok[t]: continue
+                last=t+1==m or not ok[t+1]; u=p+e*l*(t+1 if last and t and ok[t-1] else t)/m; f.append(fr(u[0],u[1],a+(math.pi if last and t and ok[t-1] else 0),l/m/2.35))
+    o['fence']=f; return o
+FARM=farm(); BOXES=dict(barn=(-.6,0,3.9,2.9,4.0,.5),silo=(0,0,1.3,1.3,4.4,.45),cart=(0,0,1.2,.7,1.3,.4),bale=(0,0,.5,.55,1.1,.45),scarecrow=(0,0,.5,.1,1.4,.3),fence=(1.17,0,1.2,.05,1.0,.24))
 def lamps():
     o=[]
     for L,w,st in ((ROAD,2.5,24),)+tuple((w,1.9,26) for w in WAYS):
@@ -69,7 +97,7 @@ def grow():
     T=[];K=[];cell={}
     def room(x,z,d): i,j=int(x//5),int(z//5); return all(math.hypot(x-p,z-q)>=max(d,e) for a in (-1,0,1) for b in (-1,0,1) for p,q,e in cell.get((i+a,j+b),()))
     def set_(x,z,d): cell.setdefault((int(x//5),int(z//5)),[]).append((x,z,d))
-    keep=[(v[0],v[1],v[3]) for v in STAND.values() if not isinstance(v[0],list)]+[(v[0],v[1],v[3]) for v in STAND['wagons']]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]
+    keep=[(v[0],v[1],v[3]) for v in STAND.values() if not isinstance(v[0],list)]+[(v[0],v[1],v[3]) for v in STAND['wagons']]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0]+1.2*math.cos(p[2]),p[1]-1.2*math.sin(p[2]),1.5) for p in FARM['fence']]+[(p[0],p[1],4) for k in ('gate','cart','pump') for p in FARM[k]]+[(p[0],p[1],1) for p in FARM['bale']]
     ok=lambda x,z,m:all(math.hypot(x-a,z-b)>r+m for a,b,r in keep) and all(not ((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])>0 and abs((x-b[0])*math.cos(b[2])-(z-b[1])*math.sin(b[2]))<2+.4*((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])) and math.hypot(x-b[0],z-b[1])<24) for b in BE)
     for i,(x,z) in enumerate(ORCH):
         if float(RL.near(x,z)[0])>3 and min(float(v.near(x,z)[0]) for v in WL)>3 and math.hypot(x-HM[0],z-HM[1])>YARD+3 and ok(x,z,1): T.append((x,z,2,.92+.2*rg.random(),rg.random()*TAU)); set_(x,z,4)
@@ -99,6 +127,18 @@ def paint(W,HH,T,K,Y):
     for x,z,R,h,q in K: blot(x+FLAT[0]*R*.4,z+FLAT[1]*R*.4,R*1.25,.5)
     for q in LA: blot(q[0],q[1],.5,.4)
     for b in BE: blot(b[0],b[1],1.1,.4)
+    def box(x,z,q,hw,hd,h,k,h0=0.): # the shadow of a box that stands turned by q
+        r=max(hw,hd)+1; i0,i1=[int(np.clip((v-BOX[0])/px,0,W)) for v in (x-r,x+r+FLAT[0]*h)]; j0,j1=[int(np.clip((v-BOX[1])/px,0,HH)) for v in (z-r+FLAT[1]*h,z+r)]
+        if i1<=i0 or j1<=j0: return
+        a=sx[i0:i1][None]-x; b=sz[j0:j1][:,None]-z; D=np.full((j1-j0,i1-i0),9.); c,n=math.cos(q),math.sin(q)
+        for f in np.linspace(h0,h,max(2,int((h-h0)/.35))): u=a-FLAT[0]*f; v=b-FLAT[1]*f; D=np.minimum(D,np.maximum(np.abs(u*c-v*n)-hw,np.abs(u*n+v*c)-hd))
+        sh[j0:j1,i0:i1]=np.minimum(sh[j0:j1,i0:i1],1-k*(1-smooth(-.12,.22,D)))
+    for name,(cx,cz,hw,hd,h,k) in BOXES.items():
+        for p in FARM[name]: c,n=math.cos(p[2]),math.sin(p[2]); box(p[0]+(cx*c+cz*n)*p[3],p[1]+(-cx*n+cz*c)*p[3],p[2],hw*p[3],hd*p[3],h*p[3]+(p[4] if len(p)>4 else 0),k,p[4] if len(p)>4 else 0.)
+    for p in FARM['pump']: c,n=math.cos(p[2]),math.sin(p[2]); box(p[0],p[1],p[2],.8*p[3],.8*p[3],5*p[3],.16); box(p[0]+(1.95*c-.35*n)*p[3],p[1]+(-1.95*n-.35*c)*p[3],p[2],.75*p[3],.75*p[3],2.1*p[3],.4)
+    for p in FARM['gate']: c,n=math.cos(p[2]),math.sin(p[2]); box(p[0],p[1],p[2],3.3,.35,3.5,.4,3.1); [box(p[0]+e*2.6*c,p[1]-e*2.6*n,p[2],.18,.18,3.2,.4) for e in (1,-1)]
+    for p in FARM['sunflower']: blot(p[0]+.3,p[1]-.25,.55,.34,FLAT[0]*1.1,FLAT[1]*1.1)
+    for p in FARM['pumpkin']: blot(p[0]+.12*p[3],p[1]-.09*p[3],.5*p[3],.45)
     mix=lambda c,h,k:c*(1-k[...,None])+(hexc(h) if isinstance(h,str) else h)*k[...,None]
     d=px; gx=(land(X+d,Z)-land(X-d,Z))/(2*d); gz=(land(X,Z+d)-land(X,Z-d))/(2*d); st=np.hypot(gx,gz); n1=noise(X/7,Z/7); n2=fbm(X/2.1,Z/2.1,3); n3=fbm(X/27+4,Z/27,3)
     g=np.broadcast_to(hexc('#93bd57'),X.shape+(3,)).copy(); g=mix(g,'#b9cc62',.75*smooth(.0,.7,n3+.2*n1)); g=mix(g,'#77a84b',.75*smooth(.05,.7,-n3+.25*n1)); g=mix(g,'#d3c86a',.45*smooth(.2,.8,n2)*smooth(0,.6,n3)); g=mix(g,'#c9c47a',.5*smooth(4,11,y-RIM)*smooth(-.3,.5,n1))
@@ -134,7 +174,7 @@ if __name__=='__main__':
             p,q=ROAD[max(0,i-1)],ROAD[min(len(ROAD)-1,j)]; l=float(np.hypot(*(q-p))); BR.append(dict(x=round(float(p[0]+q[0])/2,2),z=round(float(p[1]+q[1])/2,2),q=round(math.atan2(q[0]-p[0],q[1]-p[1]),4),half=round(l/2,2),wide=2.3)); i=j
         i+=1
     print('bridges',BR)
-    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,isles=r2(ISLES),yard=YARD)
+    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,farm=FARM,isles=r2(ISLES),yard=YARD)
     print('file',write(OUT+'/harvest.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/harvest-look.png')
     for w,n in ((1024,'harvest'),(512,'harvest-s')): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)

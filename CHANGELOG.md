@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.859.0] — 2026-12-29 AEDT — Harvest is open: a farm where verses grow
+- Out through the village's south gate, over three bridges: Harvest, on the same map
+- A field with a bed for every verse of Revelation: sow one by learning it, come back on later days, and it grows as long as you still know it
+- An Australian farm round it: woolshed, wind pumps, silo, hay bales to leap over, wheat to run through, sunflowers, pumpkins, hens, and a merchant with a straw hat
+- The farmhouse follows once its look is chosen
+
 ## 🌏 [2.858.0] — 2026-12-29 AEDT — Harvest's merchant is ready for the day it opens
 
 - **Harvest 추수 들판 isn't open yet.** When it opens, its quokka with the pumpkin on the back already stands in the farmyard: a right verse gives Harvest's page and the Gleaner's sheaf 이삭 한 단, and the Pumpkin hat 호박 모자 is sold for 160 shells.

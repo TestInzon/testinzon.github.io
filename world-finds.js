@@ -11,6 +11,8 @@ import { THREE } from './impostor-3d/stage.js';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = i => { const s = Math.sin(i * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 /* ── numbers without a picture (tests/check-v2-finds.js) ── */
 export const SKIP = { most: 13, first: 7, beat: .17, hop: k => 4.2 * .86 ** k, high: k => .72 * .84 ** k, long: k => .46 * .94 ** k };
+/* what one hears in the places on the road: the same air as on their race maps [sound, how loud, how far from its middle] */
+const AIR = { harvest: ['rp-harvest', .34, 118] };
 /* which of the sounds is heard: the loudest, but another one has to be a quarter louder than the one that plays, so that they don't take turns at the border */
 export function loudest(L, now) { let best = null; for (const s of L) { const k = s[1] * (s[0] === now ? 1.25 : 1); if (s[1] > .012 && (!best || k > best[2])) best = [s[0], s[1], k, s[2]]; } return best; }
 const DROP = '<path d="M12 3c3.6 4.6 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C6.4 10.6 8.4 7.6 12 3z"/>', STONE = '<ellipse cx="7" cy="8" rx="4.6" ry="2.4"/><path d="M2.5 17.5c2-1.6 3.6-1.6 5.4 0s3.6 1.6 5.6 0 3.6-1.6 5.4 0 1.8 1.2 2.6.7M14.5 9.5c1.2-1.7 2.6-1.7 3.8.2"/>';
@@ -79,6 +81,7 @@ export function finds(o) {
     const out = Math.hypot(m.x, m.z) > 70; if (out) { let d = 1e9; for (const r of [1, 4, 8, 13, 19, 26]) { for (let i = 0; i < 12 && d > r; i++) if (wetAt(m.x + Math.sin(i / 12 * TAU) * r, m.z + Math.cos(i / 12 * TAU) * r)) d = r; if (d < 1e9) break; }
       const lake = Math.hypot(m.x - B.lake.x, m.z - B.lake.z) < (B.lake.r || 46) + 34, high = Math.max(0, m.y - level); if (d < 1e9) L.push(lake ? ['w-brook', .30 * Math.pow(1 - d / 34, 1.6) * clamp(1 - high / 26, 0, 1), 20] : ['rp-beach', .62 * Math.pow(1 - d / 34, 1.6) * clamp(1 - high / 40, 0, 1), 28]);
       const up = clamp((150 - Math.hypot(m.x - M.x, m.z - M.z)) / 40, 0, 1) * clamp((m.y - 4) / 10, 0, 1), fall = B.kit.river ? clamp(1 - Math.max(0, B.kit.river.near(m.x, m.z)) / 30, 0, 1) : 0; if (up > 0) L.push(['rp-mountain', up * (.20 + .38 * fall * fall), 28]); }
+    for (const n in B.lands || {}) { const w = B.lands[n].w, a = AIR[n]; if (!a) continue; const d = Math.hypot(m.x - w.mid[0], m.z - w.mid[1]); if (d < a[2]) L.push([a[0], a[1] * clamp((a[2] - d) / 30, 0, 1), 28]); }
     const b = loudest(L, heard); heard = b ? b[0] : null; o.amb(heard, b ? Math.round(b[1] * 40) / 40 : 0, b ? b[3] : 20); }
 
   function draw() { const E = [...flocks].filter(f => (f.d = Math.min(Math.hypot(f.x - eye.x, f.z - eye.z))) < (low ? 70 : 100) && (f.d < 12 || K.sees(f.x, f.z))).sort((a, b) => a.d - b.d).slice(0, low ? 2 : 4); let n = 0; for (const f of E) for (const b of f.b) { D.position.set(b.at[0], b.at[1], b.at[2]); D.rotation.set(0, b.q, b.lean || 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); birds.setMatrixAt(n, D.matrix); I.setXYZ(n++, b.up, b.beat || 0, b.peck); } birds.count = n; birds.visible = n > 0; if (n) { birds.instanceMatrix.needsUpdate = true; I.needsUpdate = true; }

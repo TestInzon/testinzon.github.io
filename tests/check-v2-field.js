@@ -13,6 +13,13 @@ check("nobody plants the road: every bed two metres from it", L.every(e => head.
 check("like an open book: 1 to 11 on one side of the road, 12 to 22 on the other", L.every(e => e.c < 12 ? e.x > -177 : e.x < -177));
 check("one stands at the bed one stands at", L.every(e => C.at(L, e.x, e.z) === e && C.at(L, e.x + .9, e.z + .5) === e) && C.at(L, 0, 0) === null);
 
+/* the farm round it (world-farm.js) */
+{ const F = head.farm, way = [head.road, ...head.ways].map(w => { const o = []; for (let i = 0; i < w.length - 1; i++) for (let k = 0; k < 8; k++) o.push([w[i][0] + (w[i + 1][0] - w[i][0]) * k / 8, w[i][1] + (w[i + 1][1] - w[i][1]) * k / 8]); return o; }).flat(), off = (x, z) => Math.min(...way.map(p => Math.hypot(p[0] - x, p[1] - z)));
+  for (const k of ["bale", "sunflower", "pumpkin", "scarecrow", "silo", "barn"]) check("no " + k + " stands in a way", F[k].every(e => off(e[0], e[1]) > 1.9), k);
+  check("no fence runs across a way", F.fence.every(e => [0, .5, 1].every(u => off(e[0] + Math.cos(e[2]) * 2.35 * e[3] * u, e[1] - Math.sin(e[2]) * 2.35 * e[3] * u) > 1.9)));
+  check("nothing of the farm stands on a verse's bed", Object.keys(F).every(k => F[k].every(e => L.every(b => Math.hypot(b.x - e[0], b.z - e[1]) > 1.6))));
+  for (const f of ["farm", "farm-s"]) { const m = zlib.gunzipSync(fs.readFileSync(path.join(root, "places3d/beyond/" + f + ".gz"))), h = JSON.parse(m.subarray(8, 8 + m.readUInt32LE(4)).toString()); check(f + ": every thing the farm asks for is in the file", [...Object.keys(F), "wheel", "tail", "hen"].every(k => h.models[k] && h.models[k].lods.length === (f === "farm" ? 3 : 2)) && ["barn", "silo", "cart", "pump", "gate"].every(k => h.models[k].walls)); check(f + ": the file ends where the last one ends", Object.values(h.models).every(o => o.lods.every(l => 8 + m.readUInt32LE(4) + l.at + l.n * (6 + 3 + 3 + 3 + 8 + 4) + l.t * 6 <= m.length))); } }
+
 /* how it grows: Your verses' own rule */
 const src = read("review.js"), cut = src.slice(src.indexOf("//__RV_ENGINE_START__"), src.indexOf("//__RV_ENGINE_END__")), E = new Function(cut + "; return { rvApply, rvPortion, rvEmpty, RV_GAPS };")();
 check("the days are Your verses' days", String(E.RV_GAPS) === String(C.DAYS), E.RV_GAPS);
