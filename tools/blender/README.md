@@ -90,3 +90,6 @@ The bake (`places/square.py`) lays a map of where feet may go. It shuts a little
 nobody could see. So after every bake: `python3 tools/blender/places/trees.py` (needs no Blender) writes
 where the trees stand, for of a tree only the trunk stops anybody; then `node tests/unseen.mjs write` opens whatever is shut with nothing drawn in the way, `node tests/unseen.mjs`
 must then say 0 places, and `node tests/stuck.mjs` that nobody gets stuck in what is new.
+`node tests/village-whole.mjs` (no browser, half a minute) says whether anything floats, whether a post or a rail of the fence hangs free, whether the ground
+has a hole and whether something is black at night. What a file can't say is for the eyes: `node tools/village-tour.mjs OUTDIR day 10 high` takes pictures
+from a player's eyes, every ten metres over all the ground, in four directions, as sheets; `night`, `low`, `PART=0/3` to share the work.

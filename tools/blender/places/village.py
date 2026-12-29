@@ -153,10 +153,11 @@ def house(seed,w=4.2,h=3.5,d=3.8,kind='eaves'):
         for k in range(16): a=k/16; pc.add(ball(.24*(1.15-a*.6),5,3),['#3d6b3a','#4d7f42','#5b8c48'][k%3],M((-s1*(w/2-.05-.25*a*R(k)),.3+a*2.7,d/2+.10+(.16 if .3+a*2.7>h1 else 0)+.05*R(k+3)),(0,k,0),(1,1.05,.55)),opt=k%2)
     return pc
 def paints(i): return dict(wall=WALLS[i%6],roof=ROOFS[(i*5+2)%6],trim=['#4a2f20','#5b3a26','#3f2a22'][i%3],door=DOORS[(i*3+1)%5],stone=STONE[i%4],brick=['#9a5a46','#8a5648','#a4644a'][i%3],tint=['#d8503c','#46618c','#4d8a5a'][i%3])
+FOOT=0. # how deep its foot goes: on a slope (square.py)
 def cottage(seed,w=4,h=2.9,d=3.6): # for the streets further out: the same house, simply
     pc=Piece(); r=lambda n:R(seed*9.1+n); rh=1.8+r(1)*.6; gab=r(2)>.5
     for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))): wall(pc,ww,h+(0 if (s%2==0)==gab else eave(rh,d if not gab else w,.42,.16)),zz,0,0,s*HP,2,2,gable=rh*.94 if (s%2==0)==gab else 0)
-    pc.add(plain(w+.12,.45,d+.12),'stone',M((0,.1,0)))
+    pc.add(plain(w+.12,.45+FOOT,d+.12),'stone',M((0,.1-FOOT/2,0)))
     for s,(ww,zz) in enumerate(((w,d/2),(d,w/2),(w,d/2),(d,w/2))):
         for k in (-1,0,1): pc.add(lath(.15,h,.09),'trim',M((0,0,0),(0,s*HP,0)) @ M((k*(ww/2-.04),h/2,zz)),opt=k==0)
         pc.add(lath(ww+.1,.15,.10),'trim',M((0,h*.52,zz) if s==0 else (0,h*.52,0),(0,s*HP,0)) if s==0 else M((0,0,0),(0,s*HP,0)) @ M((0,h*.52,zz)))
@@ -213,7 +214,7 @@ def well():
     for k in range(n): a=k/n*TAU; pc.add(box(.62,.14,.44,.05),'#a9a3b2',M((math.sin(a)*1.0,1.16,math.cos(a)*1.0),(0,a,0)),var=.10)
     pc.add(cyl(1.08,1.08,1.12,11),'#8f8999',lo=1)
     pc.add(([(0,.8,0)]+[(math.cos(-TAU*k/12)*.9,.8,math.sin(-TAU*k/12)*.9) for k in range(12)],[(0,k+1,(k+1)%12+1) for k in range(12)]),'#1b3a56',glow=('#2a4c86',.25,'#7fb4dc',.25))
-    for k in (1,-1): pc.add(box(.17,2.0,.17,.03),'#5b3d28',M((k*1.02,2.05,0))); pc.add(box(.10,.75,.10,.02),'#5b3d28',M((k*.72,2.72,0),(0,0,k*.75)))
+    for k in (1,-1): pc.add(box(.17,2.75,.17,.03),'#5b3d28',M((k*1.02,2.42,0))); pc.add(box(.10,.75,.10,.02),'#5b3d28',M((k*.72,2.72,0),(0,0,k*.75)))
     pc.add(tube([(-1.2,2.35,0),(1.3,2.35,0)],.09,8),'#6f4a30'); pc.add(tube([(-.16,2.35,0),(.16,2.35,0)],.15,8),'#c8ad7c'); pc.add(tube([(1.3,2.35,0),(1.3,2.05,.12),(1.5,2.05,.12)],.03,5),'#26242e')
     pc.add(tube([(0,2.3,.13),(0,1.62,.13)],.018,4),'#c8ad7c'); pc.add(lathe([(.15,0),(.21,.34),(.18,.34),(0,.28)],9,(1,)),'#7a5232',M((0,1.24,.13))); pc.add(ring(.205,.02,10,4),'#2b2a30',M((0,1.50,.13)))
     rf=Piece(); roofrows(rf,2.3,1.7,1.0,5,6,.22,.10,.06,back=2); pc.put(rf,M((0,2.95,0)),dict(roof='#a5483a',trim='#5b3d28')); return pc
@@ -315,8 +316,8 @@ def castle():
     pc.add(slab([(-1.2,0),(1.2,0),(1.2,1.9),(.7,2.8),(0,3.1),(-.7,2.8),(-1.2,1.9)],.4,.1),'#3a2a22',M((0,0,4.2)),glow=('#ffb64d',.8,'#000000',0)); pc.add(plain(7,8,6),st,M((0,3,-1))); q=Piece(); roofrows(q,7,6,3.4,4,3,tiles=False); pc.put(q,M((0,7,-1)),dict(roof=rf,trim='#6a5a50')); return pc
 def mill(): # the sails are the game's, they turn
     pc=Piece(); pc.add(lathe([(2.5,0),(2.2,2.6),(1.9,5),(1.65,7.0),(0,7.0)],14,(3,)),'#efe4cf',low=(0,3,.8)); pc.add(lathe([(2.62,-.5),(2.55,.7),(2.42,.75)],14,(1,)),'#8b8794'); 
-    pc.add(lathe([(1.95,0),(1.8,.3),(1.2,1.4),(.35,2.0),(0,2.05)],14,(1,)),'#8d5a3c',M((0,6.9,0))); door(pc,0,2.45,1,m=M((0,0,0),(0,.5,0))); 
-    for a,y in ((.5,3.6),(-.6,2.6),(-.6,5),(1.7,4.4)): window(pc,0,0,0,.6,.7,1,box_=False,shut=False,m=M((0,0,0),(0,a,0)) @ M((0,y,2.52-.115*y),(-.11,0,0)))
+    pc.add(lathe([(1.95,0),(1.8,.3),(1.2,1.4),(.35,2.0),(0,2.05)],14,(1,)),'#8d5a3c',M((0,6.9,0))); door(pc,0,2.45,1,m=M((0,0,0),(0,.5,0))); pc.add(tube([(1.02*.78,1.98,1.9),(1.02*.78,2.05,2.73)],.03,5),'#26242e',M((0,0,0),(0,.5,0))); 
+    for a,y in ((.5,3.6),(-.6,2.6),(-.6,5),(1.7,4.4)): window(pc,0,0,0,.6,.7,1,box_=False,shut=False,m=M((0,0,0),(0,a,0)) @ M((0,y,2.44-.115*y),(-.11,0,0)))
     pc.add(tube([(0,7.7,1.0),(0,7.75,2.6)],.16,7),'#5b3d28'); return pc
 def fence(p,q,gate=0):
     pc=Piece(); p,q=np.array(p,float),np.array(q,float); L=np.hypot(*(q-p)); n=max(1,int(L/1.7)); ry=-math.atan2(q[1]-p[1],q[0]-p[0])

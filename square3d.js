@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.809.0';
-import { chapelBell } from './chapel-bell.js?v=2.809.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.809.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.809.0';
-import { shadows } from './world-shadow.js?v=2.809.0';
-import { worldWater, worldStream } from './world-water.js?v=2.809.0';
-import { wide } from './world-ground.js?v=2.809.0';
+import { sails, LONG } from './mill-sails.js?v=2.810.0';
+import { chapelBell } from './chapel-bell.js?v=2.810.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.810.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.810.0';
+import { shadows } from './world-shadow.js?v=2.810.0';
+import { worldWater, worldStream } from './world-water.js?v=2.810.0';
+import { wide } from './world-ground.js?v=2.810.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -113,6 +113,7 @@ export async function makeSquare(o = {}) {
   function enrich(gl, cam, S) { return shade ? Promise.resolve(true) : rising || (rising = (async () => { const X = shades(gl), M = new THREE.ShaderMaterial({ uniforms: P.u, vertexShader: thin.vertexShader, fragmentShader: thin.fragmentShader }); X.wear(M, 'vP'); Object.assign(P.u, X.uniforms);
     const T = new THREE.Mesh(parts.find(m => /^near/.test(m.name)).geometry, M); T.frustumCulled = false; await window.TPGL.ready(gl, T, cam, S, 5000, () => api.gone); if (!api.gone) await X.soon(); if (api.gone) { X.end(); return false; }
     shade = X; const was = thin; thin = P.mats.plain = M; group.traverse(m => { if (m.material === was) m.material = M; }); return true; })().finally(() => { rising = null; })); }
+  const came = {};
   const add = async n => { const F = await world(n); if (/^square-far/.test(n) && !F.trunks) { F.trunks = 1; grow(F.parts, map.trees.filter(t => t.fir && !(/light/.test(n) && t.rare))); } const w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
   const api = { haze(a, b, k) { P.u.uHz.value.set(a, b, k); },
     group, map, bell, mill: mill.is, file: W, u, parts, water, shops: W.shops, get light() { return low; }, set light(v) { if (low !== !!v) map.trunks(!!v); low = !!v; },
@@ -122,7 +123,7 @@ export async function makeSquare(o = {}) {
     /* a few milliseconds at a time */ async fell(f) { gone_.push(f); const breathe = window.TPGL.breather(4); for (const m of parts.filter(m => /^(near|park|far)/.test(m.name))) for (const x of cutting(m, f)) { const w = breathe(); if (w) await w; if (api.gone) return; } },
     async piece(n, moving = () => ({})) { const F = await world(n), w = makeWorld(F, kit, { with: P }); if (api.gone) return null; const m = moving(F); for (const k in m) { const p = w.parts[k], g = new THREE.Group(); g.position.set(...m[k]); p.position.sub(g.position); w.group.add(g); g.add(p); (w.groups || (w.groups = {}))[k] = g; } w.file = F; group.add(w.group); take(w); worlds.push(w); if (Z) w.group.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); return w; }, onto,
     /* the later files, one after the other, only once somebody asks for them */
-    async more(upTo = 2) { for (const n of ['square-park', 'square-far'].slice(0, upTo)) { if (api.gone) return; await add(n + small); } },
+    async more(upTo = 2) { for (const n of ['square-park', 'square-far'].slice(0, upTo)) { if (api.gone) return; await (came[n] = came[n] || add(n + small)); } }, /* once each, however often it is asked for */
     whole() { for (const m of coming.splice(0)) m.userData.away = false; inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; },
     /* what is not in the picture isn't drawn, and what is far away is drawn plainer: each part as plain as nobody can see, its fault smaller than two dots of the screen (on Low a little more).
        high: how many dots the picture is high */
@@ -136,7 +137,7 @@ export async function makeSquare(o = {}) {
       for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a, -.25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); }
       if (bell) { bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }
       bird.instanceMatrix.needsUpdate = true;
-      if (coming.length && inAt < 0) { inNow = coming.splice(0, 4); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
+      if (coming.length && inAt < 0) { inNow = coming.splice(0, Math.max(4, Math.ceil(coming.length / 4))); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
     dispose() { api.gone = true; if (bell) bell.end(); if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
   };
   return api;

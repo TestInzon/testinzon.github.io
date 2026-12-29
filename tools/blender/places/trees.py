@@ -11,11 +11,14 @@ for m in (world,village,land):
 L=[]; put=world.Piece.put; tree,pine=village.tree,village.pine
 def tree_(seed,k=1.,lod=0,c=0): p=tree(seed,k,lod,c); p.tree=(0,k); return p
 def pine_(seed,k=1.,lod=1): p=pine(seed,k,lod); p.tree=(1,k); return p
+def own_(f): # the woods outside the square: a fine and a plain one at the same spot, both with a trunk of their own, so the game grows none (kind 0) and lists them once
+    def g(seed,k=1.,*a): p=f(seed,k,*a); p.tree=(0,k,1); return p
+    return g
 def put_(s,p,m=None,tint=None,**o):
-    if hasattr(p,'tree') and m is not None: L.append((p.tree[0]+(2 if 'opt' in o else 0),*[round(float(v)*100) for v in np.array(m)[:3,3]],round(p.tree[1]*100)))
+    if hasattr(p,'tree') and m is not None and not ('lo' in o and len(p.tree)>2): L.append((p.tree[0]+(2 if 'opt' in o and len(p.tree)<3 else 0),*[round(float(v)*100) for v in np.array(m)[:3,3]],round(p.tree[1]*100)))
     return put(s,p,m,tint,**o)
 world.Piece.put=put_; village.tree=tree_; village.pine=pine_
-import square; square.layout(); site=sys.argv[1] if len(sys.argv)>1 else os.path.join(H,'../../..')
+import square; square.fir_,square.oak_=own_(square.fir_),own_(square.oak_); square.layout(); site=sys.argv[1] if len(sys.argv)>1 else os.path.join(H,'../../..')
 for f,light in (('square',0),('square-light',1)):
     p=os.path.join(site,'places3d',f+'.w3d'); b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h['walk']['trees']=[v for t in L if not (light and t[0]>1) for v in t]
     q=json.dumps(h,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b[:4]+struct.pack('<I',len(q))+q+b[8+n:]; open(p,'wb').write(b); open(p+'.gz','wb').write(gzip.compress(b,9,mtime=0)); print(f,len(h['walk']['trees'])//5,'trees')

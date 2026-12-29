@@ -13,7 +13,7 @@ export function rim(P, id, posts, o = {}) {
   const HIGH = .98, stake = one([box(.17, HIGH + .4, .17, 0, (HIGH - .4) / 2, 0), cap(.085, HIGH, .09)]), tall = one([box(.27, 1.95, .27, 0, .575, 0), cap(.135, 1.55, .14)]);
   /* from 0 to 1 along x; the ends sit in the middle of their posts */
   const rails = one((o.light ? [.80] : [.80, .42]).map(y => box(1, .13, .07, .5, y, 0))), leaf = one([box(1, .12, .07, .5, 1.12, 0), box(1, .12, .07, .5, .28, 0), box(.045, .96, .08, .965, .70, 0), ...(o.light ? [] : [box(1, .10, .06, .5, .70, 0)]), new THREE.BoxGeometry(1, .10, .06).applyMatrix4(new THREE.Matrix4().set(1, 0, 0, .5, .80, 1, 0, .70, 0, 0, 1, 0, 0, 0, 0, 1))]);
-  const N = posts.length, SETS = 10, S = Array.from({ length: SETS }, () => [[], [], [], []]), parts = [], X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), M = new THREE.Matrix4(), runs = [];
+  const N = posts.length, SETS = o.light ? 6 : 10, S = Array.from({ length: SETS }, () => [[], [], [], []]), parts = [], X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), M = new THREE.Matrix4(), runs = [];
   const put = (i, k, m) => S[Math.floor(i / N * SETS)][k].push(m.clone()), along = (a, b) => { X.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); Z.set(-X.z, 0, X.x).normalize(); return M.makeBasis(X, Y, Z).setPosition(...a); };
   posts.forEach(([x, z, y, next], i) => { const q = posts[(i + 1) % N], p = posts[(i + N - 1) % N], big = next > 1 || p[3] > 1; if (o.open && !next && !p[3]) return; const a = [x, y, z], b = [q[0], q[2], q[1]]; Z.set(x, 0, z).normalize(); X.set(-Z.z, 0, Z.x); put(i, big ? 1 : 0, M.makeBasis(X, Y, Z.negate()).setPosition(...a));
     if (next === 1) { put(i, 2, along(a, b)); runs.push([a, b]); }

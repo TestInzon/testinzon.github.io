@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌲 [2.810.0] — 2026-12-29 AEDT — The woods, houses and fields round the village are made anew
+
+- **Trees:** firs with hanging boughs and a trunk of their own, leaf trees with roots, boughs and round crowns, birches too. One walks under them with the head free. Before, they were bare cones and lumps, nearly black at night.
+- **At night:** nothing outside the square is black any more, by the moon one still sees the colours.
+- **Houses and fields:** 22 houses with doors, windows and chimneys stand where bare huts stood in each other. Fields have rows, hedges have gaps to go through, meadows have haycocks. Nothing grows through a field and no house stands in one.
+- **Between the trees:** flowers, bushes, toadstools, logs and stones.
+- **What floated:** the well has posts up to its roof, the stones in the river stand on its bed, lanterns hang on something, flowers have a stem on weak devices too.
+- **Roads:** where the land beyond the village is switched off, they run on past the gates and get lost in the grass; before, they ended in a square cut.
+- **For the code:** `node tests/village-whole.mjs` now also fails when anything floats, when the ground has a hole and when something is black at night. `node tools/village-tour.mjs` takes pictures from a player's eyes, every ten metres, in four directions, by day or by night. The village is drawn with fewer triangles than before at every level and fetches less before one can walk.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## ✨ [2.809.0] — 2026-12-29 AEDT — One world: out of the village on foot, to the lake and up the Mountain
 
 The owner: "I thought this was meant to be 1 map"; "Mountain first"; "Navigation must feel as freeing and even less restrictive than super mario 64 and sky".
