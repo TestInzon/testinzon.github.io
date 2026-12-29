@@ -86,7 +86,7 @@ export class Coat {
         .replace('#include <opaque_fragment>', 'outgoingLight *= tipK;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'tp-coat-5'; m.alphaToCoverage = fine; if (fine) m.defines.ALPHA_TO_COVERAGE = '';
-    const k = this.mesh = new THREE.SkinnedMesh(g, m); k.name = C.id + '-coat'; k.bind(C.skeleton, new THREE.Matrix4()); k.frustumCulled = C.mesh.frustumCulled; k.receiveShadow = C.mesh.receiveShadow; k.raycast = () => {};
+    const k = this.mesh = new THREE.SkinnedMesh(g, m); k.name = C.id + '-coat'; k.userData.coat = this; k.bind(C.skeleton, new THREE.Matrix4()); k.frustumCulled = C.mesh.frustumCulled; k.receiveShadow = C.mesh.receiveShadow; k.raycast = () => {};
     /* as many layers as the crowd and the device allow; none where a hair would be thinner than a dot of the screen */
     const at = new THREE.Vector3(), size = new THREE.Vector2();
     k.onBeforeRender = (R, S, cam) => {

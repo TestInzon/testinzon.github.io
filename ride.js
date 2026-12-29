@@ -18,12 +18,12 @@
            R.act(id, what, x) → true: it was one of ours       R.gone(id)
      R.enter(x, z, q)   through a gate              R.mine  { riding, kind, near, far, coming, v }      R.off() .paint() .end()
    Switched off, riding() is never called and nothing of it is fetched: one line, RIDES in the world's own file. */
-import { rides, rideFloor, kindOf } from './ride3d.js?v=2.787.0';
-import { voices, hit, NAMES } from './ride-sound.js?v=2.787.0';
+import { rides, rideFloor, kindOf } from './ride3d.js?v=2.788.0';
+import { voices, hit, NAMES } from './ride-sound.js?v=2.788.0';
 export { rideFloor, kindOf };
 export function riding(o) {
   const Co = o.company, F = o.floor, me = () => Co.me, F0 = window.TPSfx, send = o.send || {}; let n = 0, dead = false, U = null;
-  const V = voices({ line: () => F0 && F0.line ? F0.line() : null, most: o.lite ? 2 : 3 }); if (F0 && F0.preload) F0.preload(NAMES);
+  const V = voices({ line: () => F0 && F0.line ? F0.line() : null, most: o.lite ? 2 : 3 }); /* the sounds a handful at a time: all at once they held the page (v2.788.0) */ if (F0 && F0.preload) { const L = [].concat(NAMES); (function some() { if (dead || !L.length) return; F0.preload(L.splice(0, 3)); setTimeout(some, 90); })(); }
   const Z = rides({ S: o.S, C: o.C, R: o.R, ground: F, company: Co, ways: o.ways, clock: o.clock, lite: o.lite, calm: o.calm, blocked: o.blocked, friend: o.friend, name: o.name, doors: o.doors, said: l => send.ride && send.ride(l), stands: l => send.stands && send.stands(l), stepped: o.stepped,
     hulls: o.hulls, shadow: o.shadow, happened(what, x) { if (dead) return; hit(what, x); if (U) U.happened(what, x); if (what === 'on') setTimeout(() => V.blip(me() && me().id), 420); if ((what === 'bump' || what === 'knock') && x.mine && x.id && x.id[0] !== '~' && send.act) send.act(what, x.id); if (o.happened) o.happened(what, x); } });
   F.me = me; F.rides = () => { const L = []; for (const a of Z.all.values()) if (a.ride && a.ride.root.visible && Math.abs(a.ride.v || 0) < .4 && !(a.ride.h > .5) && !(o.blocked && o.blocked(a.id))) L.push(a.ride); return L; };

@@ -5,12 +5,12 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.787.0';
-import { chapelBell } from './chapel-bell.js?v=2.787.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.787.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.787.0';
-import { shadows } from './world-shadow.js?v=2.787.0';
-import { worldWater, worldStream } from './world-water.js?v=2.787.0';
+import { sails, LONG } from './mill-sails.js?v=2.788.0';
+import { chapelBell } from './chapel-bell.js?v=2.788.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.788.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.788.0';
+import { shadows } from './world-shadow.js?v=2.788.0';
+import { worldWater, worldStream } from './world-water.js?v=2.788.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -62,7 +62,7 @@ export async function makeSquare(o = {}) {
   }
   const Z = o.planet, id = o.place || 'village', onto = m => Z ? Z.round(m, id) : m; if (Z) { onto(P.mats.plain); onto(lean); }
   const worlds = [P], parts = []; let shade = null; const shades = gl => shadows({ gl, map, parts: () => parts, lamps: W.glow, sun: DAY.at, moon: NIGHT.at, ...(Z ? { back: v => Z.back(id, v), lay: (x, z, q, out) => Z.turn(id, x, z, q, out) } : {}) }); if (o.gl) shade = shades(o.gl); if (shade) { shade.wear(P.mats.plain, 'vP'); Object.assign(P.u, shade.uniforms); }
-  const gone_ = [] /* what had to go where something was built later on: api.fell */, cut = (m, f) => { const P = m.geometry.attributes.position, I = m.geometry.index, q = m.position, k = m.scale.x, on = i => f(P.getX(i) * k + q.x, P.getY(i) * k + q.y, P.getZ(i) * k + q.z); for (let i = 0; i < I.count; i += 3) { const a = I.getX(i); if (on(a) && on(I.getX(i + 1)) && on(I.getX(i + 2))) { I.setX(i + 1, a); I.setX(i + 2, a); } } I.needsUpdate = true; };
+  const gone_ = [] /* what had to go where something was built later on: api.fell */, cutting = function* (m, f) { const P = m.geometry.attributes.position, I = m.geometry.index, q = m.position, k = m.scale.x, on = i => f(P.getX(i) * k + q.x, P.getY(i) * k + q.y, P.getZ(i) * k + q.z); let any = false; for (let i = 0; i < I.count; i += 3) { if (i % 6000 === 5997) yield; const a = I.getX(i); if (on(a) && on(I.getX(i + 1)) && on(I.getX(i + 2))) { I.setX(i + 1, a); I.setX(i + 2, a); any = true; } } if (any) I.needsUpdate = true; }, cut = (m, f) => { for (const x of cutting(m, f)); };
   const take = w => { if (gone_.length) for (const n in w.parts) if (/^(near|park|far)/.test(n)) for (const f of gone_) cut(w.parts[n], f); for (const n in w.parts) { const m = w.parts[n]; m.name = n; if (/^hills|^water/.test(n)) m.userData.whole = 1; m.updateWorldMatrix(true, false); m.userData.world = m.userData.box.clone().applyMatrix4(m.matrixWorld); const f = w.file.parts[n]; m.userData.core = f.core; m.userData.end = f.end; m.userData.plain = f.away || []; parts.push(m); } }; P.file = W; take(P);
   /* the river (world-water.js): the sheet that came with the file only says where it lies */
   let water = null, riverOf = null, brookOf = null; if (P.parts.water) { const w = P.parts.water, B = w.userData.world, y = map.w.water ?? -6.3; parts.splice(parts.indexOf(w), 1); w.removeFromParent(); w.geometry.dispose(); delete P.parts.water;
@@ -105,7 +105,7 @@ export async function makeSquare(o = {}) {
     get shade() { return shade; }, enrich, waters,
     /* Ultra low: everything as plain as can be, but for what one stands beside */ get poor() { return poor; }, set poor(v) { poor = !!v; S.points.visible = !poor; },
     /* a thing that stands in the place but was baked on its own (two.js: the mill). moving: { part: [x, y, z] } parts that turn or slide, each in a group at that point: groups[part] */
-    fell(f) { gone_.push(f); for (const m of parts) if (/^(near|park|far)/.test(m.name)) cut(m, f); },
+    /* a few milliseconds at a time */ async fell(f) { gone_.push(f); const breathe = window.TPGL.breather(4); for (const m of parts.filter(m => /^(near|park|far)/.test(m.name))) for (const x of cutting(m, f)) { const w = breathe(); if (w) await w; if (api.gone) return; } },
     async piece(n, moving = () => ({})) { const F = await world(n), w = makeWorld(F, kit, { with: P }); if (api.gone) return null; const m = moving(F); for (const k in m) { const p = w.parts[k], g = new THREE.Group(); g.position.set(...m[k]); p.position.sub(g.position); w.group.add(g); g.add(p); (w.groups || (w.groups = {}))[k] = g; } w.file = F; group.add(w.group); take(w); worlds.push(w); if (Z) w.group.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); return w; }, onto,
     /* the later files, one after the other, only once somebody asks for them */
     async more(upTo = 2) { for (const n of ['square-park', 'square-far'].slice(0, upTo)) { if (api.gone) return; await add(n + small); } },

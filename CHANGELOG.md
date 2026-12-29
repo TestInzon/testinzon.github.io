@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧈 [2.788.0] — 2026-12-29 AEDT — No more stops with the first steps in the village
+
+- **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
+- **On a slow phone the village stood still again and again** in the first seconds, once for almost half a second: the new tree was built in one go, and each time something new came, the picture waited until the graphics chip had put its drawing together
+- **The tree and the mill are built in small pieces,** and the vehicles' sounds are fetched a few at a time
+- **Whatever comes later waits for its drawing, not the page:** a tree, a boat, a guide is left out until the chip has it ready, mostly for a blink. That holds by itself for every new piece, wherever it is made
+- **Every page with 3D:** a browser that can't say whether a drawing is ready (Firefox, some phones) is asked in another way now, so races, the podium and My house wait less too
+- **A limit for each Graphics level,** so that nothing new makes the village heavier unseen: tests/village-light.mjs, 20 seconds
+- **For the code:** gate() in square-walk.js, built() in app-common.js, rest() in tree3d.js; how to add something without a stop: LIGHT.md in the project's files
+- **Status:** On Test, not on Live. No change in Firebase. Measured on a slowed down browser on our own computer, which has no graphics chip; no real phone or laptop yet
+
 ## 🏮 [2.787.0] — 2026-12-29 AEDT — At dusk the lamps come on one after the other
 
 - **Dusk:** the lamps, the windows and the lights on the strings no longer fade in all at once. The chapel's clock lights up first, then one after the other outwards, until the last houses. At dawn they go out the other way round.

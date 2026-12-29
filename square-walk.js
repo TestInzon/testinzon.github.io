@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.787.0';
-import { planet } from './planet3d.js?v=2.787.0';
-import { openLand } from './planet-land.js?v=2.787.0';
-import { rim } from './village-rim.js?v=2.787.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.788.0';
+import { planet } from './planet3d.js?v=2.788.0';
+import { openLand } from './planet-land.js?v=2.788.0';
+import { rim } from './village-rim.js?v=2.788.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.787.0';
-import { dab, bare } from './world-shadow.js?v=2.787.0';
-import { dust } from './sprint-dust.js?v=2.787.0';
-import { company, topOf } from './together3d.js?v=2.787.0';
+import { dazzle } from './water-sun.js?v=2.788.0';
+import { dab, bare } from './world-shadow.js?v=2.788.0';
+import { dust } from './sprint-dust.js?v=2.788.0';
+import { company, topOf } from './together3d.js?v=2.788.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -84,6 +84,21 @@ export async function village(o) {
   const wading = new Map(), deep = p => map.kind(p.x, p.z) === 'sand' ? WATER - map.height(p.x, p.z) : -1; function wade() {
     const w_ = sq.water; if (!w_ || !w_.ripple) return; for (const p of G.people.values()) { if (!p || !p.w || p.riding) continue; const d = deep(p), was = wading.get(p.id); if (d < .03) { if (was) wading.delete(p.id); continue; } if (!was) { wading.set(p.id, [p.x, p.z]); w_.ripple(p.x, p.z, .9, 2.2); if (p === G.me && o.waded) o.waded(); continue; }
       if (Math.hypot(p.x - was[0], p.z - was[1]) < .5) continue; was[0] = p.x; was[1] = p.z; w_.ripple(p.x, p.z, .55 + .35 * Math.min(1, d / .4), 1.3 + d * 2.2); } }
+  /* ── whatever comes later ── a tree, a boat, a mill: with its first picture the page used to stand still until the chip had put its drawing together (a third of a second
+     on a slow phone, v2.788.0). So a thing whose drawing is new here is left out until that is ready, on the side; most are there with the next picture. Nobody has to
+     think of it: it holds for every new piece, wherever it was made. Only the thing itself is left out (its layers), so whoever says when it is visible goes on saying so */
+  const met = new WeakMap(), kindOf = m => 1 << (m.isInstancedMesh ? 1 : 0) + (m.isSkinnedMesh ? 2 : 0); let known = false; const kept = [];
+  const back = m => { for (let i = kept.length - 1; i >= 0; i--) if (kept[i][2] === m) { const [e, was] = kept[i]; if (!e.layers.mask) e.layers.mask = was; kept.splice(i, 1); } };
+  const keep = (e, m) => { if (e.layers.mask) { kept.push([e, e.layers.mask, m]); e.layers.mask = 0; } };
+  /* and its shape: so many points at most reach the chip with one picture, the rest with the next ones. A device that draws few pictures gets as much more with each, or a slow one would wait longest */
+  const laid = new WeakSet(), later = []; let room = 0, t0 = 0, may = 4, gated = 0;
+  function gate() { while (later.length) { const [e, was] = later.pop(); if (!e.layers.mask) e.layers.mask = was; } const n = performance.now(), k = Math.min(40, Math.max(1, (n - gated) / 17)); gated = n; room = 15000 * k; may = 4 * k; t0 = 0; meets(S, true); known = true; }
+  function meets(e, seen_) { seen_ = seen_ && e.visible; for (const c of e.children) meets(c, seen_); const m = e.material; if (!m || m.length) return; const k = kindOf(e), s = met.get(m) || 0, g = e.geometry;
+    if (!known) { met.set(m, s | k); if (g && seen_) laid.add(g); return; }
+    if (s & k << 8) { keep(e, m); return; }
+    if (!(s & k)) { if (t0 && performance.now() - t0 > may) { if (e.layers.mask) { later.push([e, e.layers.mask]); e.layers.mask = 0; } return; } t0 = t0 || performance.now(); const n = gl.info.programs.length; gl.compile(e, cam, S); met.set(m, s | k);
+      if (gl.info.programs.length !== n) { met.set(m, s | k | k << 8); keep(e, m); window.TPGL.ready(gl, e, cam, S, 4000, () => dead).then(() => { met.set(m, met.get(m) & ~(k << 8)); if (!dead) back(m); }); return; } }
+    if (seen_ && g && e.layers.mask && !laid.has(g)) { const n = g.attributes.position ? g.attributes.position.count : 0; if (room > 0) { room -= n; laid.add(g); } else { later.push([e, e.layers.mask]); e.layers.mask = 0; } } }
   function picture(dt, blind) {
     size(); seen++; t += dt; const wide0 = wide, v_ = G.me && !G.me.riding && !o.calm ? Math.min(1, Math.max(0, (Math.hypot(G.me.vx, G.me.vz) - 3) / 1.4)) : 0; wide = Math.abs(wide - v_) < .003 ? v_ : wide + (v_ - wide) * (1 - Math.exp(-dt * 3.2)); if (K.z !== K.tz || K.zw !== w + h || wide !== wide0) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = (w < h ? 52 : 44) + 5 * wide * (K.tz === 1 ? 1 : 0); flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); wade(); puffs.step(dt, .2 + .8 * day); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);
     const rich = !low && shade && o.rich !== false ? 1 : 0; sq.update(t, { day, cam: cam.position, vh: h * pr * K.z, fine: rich, eye: eye.toArray(), me: me && !K.eyes && !K.still ? K.at.toArray() : null, at: me ? [me.x, me.z] : null, up: P.turn(HERE, eye.x, eye.z, 0, up), dip: P.dip(eye.y + 5) }); sq.cull(cam, h * pr); fence.see();
@@ -91,7 +106,7 @@ export async function village(o) {
     markT += dt; mark.visible = markT < 1.2 && !!markAt; if (mark.visible) { P.put(mark, HERE, markAt[0], map.height(...markAt) + .05, markAt[1]); const k = 1 + .5 * Math.exp(-markT * 7); mark.scale.setScalar(k); mark.material.opacity = Math.max(0, .85 * (1 - markT / 1.2)); }
     /* everybody and everything that moves has a shadow: here, for all of them (world-shadow.js) */
     if (shade) for (const p of G.people.values()) if (p) { const e = shade.has(p.w.root) ? shade.all.get(p.w.root) : shade.add(p.w.root); e.ground = afloat(p) ? sea : map.height; } S.updateMatrixWorld(); if (shade) { if (seen % 30 === 0) for (const r of shade.all.keys()) if (!r.parent) shade.drop(r); const a = K.aim.x - eye.x, b = K.aim.z - eye.z, l = Math.hypot(a, b) || 1; shade.draw(dt, { x: K.at.x + a / l * 4.5, z: K.at.z + b / l * 4.5, day, on: rich, many: window.TPGL.eased() < 1 ? 16 : 10, me: me && me.w.root }); }
-    shadows_();
+    shadows_(); gate();
     if (!blind) glass.draw(S, cam, fine && K.z < 1.05 ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
     if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
   }
@@ -123,7 +138,7 @@ export async function village(o) {
      once somebody stays with a level. For a visit begun low, the place itself keeps its smaller files until the next one */
   let settle = 0; const turned = async () => { if (dead) return; if (!low && !(await sq.enrich(gl, cam, S))) return; if (dead) return; if (sq.shade && !shade) { shade = sq.shade; for (const [r, p] of things) shade.add(r, p.said); } await sq.waters(low, gl, cam, S); const m = G.me; if (dead || !m) return; if (m.riding || m.act) settle = setTimeout(() => turned().catch(() => {}), 4000); /* not in the middle of a ride or a dance */ else await G.dress(m.id, { ...m.info, detail: low ? 'light' : 'full' }); };
   const grade = e_ => { const e = window.TPGL.eased(), was = low; low = e >= 2 || !!o.weak && window.TPGL.gfx().pick === 'auto'; sq.light = low; sq.poor = poor = window.TPGL.flat(); /* Ultra low: one walks all the same */ fine = !low && e < 1 && o.blur !== false; if (e_ && (low !== was || !low && !shade)) { clearTimeout(settle); settle = setTimeout(() => turned().catch(() => {}), 700); if (o.level) o.level(low); } }; document.addEventListener('tp-gfx', grade); grade();
-  await window.TPGL.ready(gl, S, cam, S, 5000, () => dead).catch(() => {}); raf = requestAnimationFrame(loop);
+  if (fine) glass.ready(); await window.TPGL.ready(gl, S, cam, S, 5000, () => dead).catch(() => {}); raf = requestAnimationFrame(loop);
   const api = { get light() { return low; }, gl, also, first, S, cam, ways, floor, tall: (x, z) => tall(x, z), level: WATER, here: HERE,      // what vehicles need (square-ride.js); whoever rides stands on their ride, which puts itself on the ball
     /* the character's own eyes, or from behind */
     view: v => K.tele ? K.eyes : eyes(v), get eyes() { return K.eyes; }, spy, get spying() { return K.tele ? K.tz : 0; },
@@ -133,7 +148,7 @@ export async function village(o) {
     /* is there room behind somebody who looks that way, for the eye to stand where it usually does? */
     roomy(x, z, q) { const h = map.height(x, z) + 1.32, n = Math.sin(q + Math.PI), c = Math.cos(q + Math.PI); for (let r = .8; r < 10.5; r += .25) for (const s of [-.5, 0, .5]) if (tall(x + n * r + c * s, z + c * r - n * s) > h + r * .29 - .1) return false; return true; },
     /* the chapel's bell (chapel-bell.js); how loud somebody hears it goes by how far off they stand */ bell: sq.bell, onBell(f) { sq.struck = f; },
-    G, map, P, mill: sq.mill, get shade() { return shade; }, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], wades: () => !!G.me && wading.has(G.me.id), bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
+    G, map, P, /* how many things still wait for their first picture (gate) */ get waiting() { return kept.length + later.length; }, mill: sq.mill, get shade() { return shade; }, shadow, water: sq.water, squareBridges: (sq.file.stream || {}).bridges || [], wades: () => !!G.me && wading.has(G.me.id), bare: () => { const R = new Set(things.keys()); for (const p of G.people.values()) if (p) R.add(p.w.root); return bare(S, n => R.has(n) && (!shade || shade.has(n))); }, doors, shops, canvas: cv, benches: (sq.file.benches || []).map(([x, z, q], i) => ({ id: 'bench' + i, q, at: [x + Math.sin(q) * .17, z + Math.cos(q) * .17], front: [x + Math.sin(q) * 1.6, z + Math.cos(q) * 1.6], h: 49 })), glow: sq.file.glow, pick, walk, turn, zoom, look: K, inside: () => inHouse,
     toDoor(id) { const s = doors.concat(shops).find(x => x.id === id); return s ? walk(...s.front, s.q + Math.PI) : false; },
     /* somebody sprints: also on a way they tapped */ sprint(yes) { hurry = !!yes; }, get puffs() { return puffs.live; }, stick(a, b, run) { quiet = performance.now(); G.push(a, b, run); }, day(k) { day = clamp(k, 0, 1); }, get time() { return day; },
     more: () => sq.more(2).then(() => anew()), go() { on = true; quiet = performance.now(); }, stop() { on = false; }, step: picture,
