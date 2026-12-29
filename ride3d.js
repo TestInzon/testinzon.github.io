@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.798.0';
-import { model } from './models3d.js?v=2.798.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.798.0';
-import { pack } from './ride-pack.js?v=2.798.0';
-import { friend } from './ride-two.js?v=2.798.0';
-import { spray, parted } from './spray.js?v=2.798.0';
-import { stride } from './walk3d.js?v=2.798.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.799.0';
+import { model } from './models3d.js?v=2.799.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.799.0';
+import { pack } from './ride-pack.js?v=2.799.0';
+import { friend } from './ride-two.js?v=2.799.0';
+import { spray, parted } from './spray.js?v=2.799.0';
+import { stride } from './walk3d.js?v=2.799.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -45,7 +45,7 @@ export function rideFloor(get) {
     y: (x, z) => { const G = g(); return G.height ? G.height(x, z) : G.y(x, z); }, kind: (x, z) => { const G = g(); return G.kind ? G.kind(x, z) : 'stone'; }, get swim() { return !!g().swim; }, get ripple() { return g().ripple; }, deep: (x, z) => { const G = g(); return G.deep ? G.deep(x, z) : !!G.kind && G.kind(x, z) === 'water' && !F.open(x, z); }, known: (x, z) => { const G = g(); return G.known ? G.known(x, z) : true; },
     open: (x, z) => { const G = g(); return G.free ? G.free(x, z) : G.clear(x, z); },
     /* how high whatever stands there reaches, for the glider: the place says so, or everything closed counts as a house */
-    top: (x, z) => { const G = g(); return G.top ? G.top(x, z) : F.y(x, z) + (F.open(x, z) || F.kind(x, z) === 'water' ? 0 : 5.5); },
+    top: (x, z, y) => { const G = g(); return G.top ? G.top(x, z, y) : F.y(x, z) + (F.open(x, z) || F.kind(x, z) === 'water' ? 0 : 5.5); },
     /* what pushes the camera closer: only what is large (the place says so), or everything that top() knows */
     get over() { const G = g(); return G.over || null; },
     edge: (x, z) => { const G = g(); if (G.edge) return G.edge(x, z); const r = Math.hypot(x, z), m = (G.wide || 112) - 6; return r > m ? { x: -x / r, z: -z / r } : null; },

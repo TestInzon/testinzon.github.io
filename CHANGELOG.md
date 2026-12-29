@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌲 [2.799.0] — 2026-12-29 AEDT — Between the trees too: only a trunk stops you
+
+- **The owner's words:** "And there's more invisible walls trying to go through these trees. How can we prevent these issues?"
+- **What it was:** a fir stopped whoever walked as far out as its longest bough reaches, and a weak phone was stopped by trees it doesn't even draw
+- **Now:** of a tree only its trunk stops anybody. One walks in under the boughs, and they thin out where they would hide the character. About 2,300 square metres more to walk on
+- **Every fir has a trunk:** the plain ones came without, one saw that as soon as one stood under them
+- **The other way round:** in some 300 half metres one could walk through a wall or a rail. No more
+- **In the air too:** whoever flies low among the trees flies in under the boughs, and a glider comes down only where the sky is open, so nobody hangs in a wood
+- **How it is prevented:** one source. The check lays the map over what is really drawn, for a strong device and a weak one each by itself, in both directions, and fails at any place that is shut with nothing there, open with something there, or cut off
+- **For the code:** walk.trees and map.trunks() in square3d.js, map.boughs() and grow() there, `spot` in ride-core.js, tools/blender/places/trees.py (needs no Blender), tests/unseen.mjs
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried
+
 ## ⚡ [2.798.0] — 2026-12-29 AEDT — Going down to the reef no longer stands still
 
 - **The owner's words:** "optimisation so that slow devices don't miss out on the experience"

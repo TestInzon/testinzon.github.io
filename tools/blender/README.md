@@ -87,5 +87,6 @@ beside it for the light that Blender stores in every corner (`pip install bpy pi
 # After every new bake of the village
 
 The bake (`places/square.py`) lays a map of where feet may go. It shuts a little more than what stands there, and an owner's walk ended at a wall
-nobody could see. So after every bake: `node tests/unseen.mjs write` opens whatever is shut with nothing drawn in the way, `node tests/unseen.mjs`
+nobody could see. So after every bake: `python3 tools/blender/places/trees.py` (needs no Blender) writes
+where the trees stand, for of a tree only the trunk stops anybody; then `node tests/unseen.mjs write` opens whatever is shut with nothing drawn in the way, `node tests/unseen.mjs`
 must then say 0 places, and `node tests/stuck.mjs` that nobody gets stuck in what is new.
