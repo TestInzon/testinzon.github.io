@@ -83,3 +83,9 @@ beside it for the light that Blender stores in every corner (`pip install bpy pi
     python tools/blender/library/library.py bake places3d 64                  # places3d/library.w3 and .w3.gz
 
 `page` became `assets/backdrops/bg-where.webp`. The podium's flights stand in `podium3d-library.js`. After a change: `node tests/light.mjs`.
+
+# After every new bake of the village
+
+The bake (`places/square.py`) lays a map of where feet may go. It shuts a little more than what stands there, and an owner's walk ended at a wall
+nobody could see. So after every bake: `node tests/unseen.mjs write` opens whatever is shut with nothing drawn in the way, `node tests/unseen.mjs`
+must then say 0 places, and `node tests/stuck.mjs` that nobody gets stuck in what is new.

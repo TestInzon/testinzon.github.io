@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚶 [2.793.0] — 2026-12-29 AEDT — No more walls in the village that nobody can see
+
+- **The owner's words:** "Some individual walls like I can't keep walking in front of me"
+- **What it was:** the map of where feet may go shut a margin around houses, stalls, the brook and the rim of the square, up to three quarters of a metre wide, with nothing standing there. In 649 places one was stopped by nothing
+- **Now:** all of them are open, about 3,100 square metres of village more to walk on. One is stopped by what one sees, and by nothing else
+- **So it doesn't come back:** a new check lays the map over everything that is drawn, and fails at any place that is shut with nothing in the way
+- **For the code:** tests/unseen.mjs (`write` opens such places after a new bake, tools/blender/README.md), tests/village-kit.mjs. The map itself is in places3d/square.w3d and square-light.w3d
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried. Between the big firs comes next
+
 ## 🐛 [2.792.0] — 2026-12-29 AEDT — One can fish right after a ride, and the rod is held
 
 - **After every ride the rod lay on the ground** while fishing: getting off a vehicle gave back the walk, but not what the arms do (ride3d.js). It is the same fault the owner saw on a phone; the version before mended another way to it. The watering can comes from the same place.
