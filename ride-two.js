@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.826.0';
-import { BAR } from './vehicles3d.js?v=2.826.0';
+import { coated } from './models3d.js?v=2.827.0';
+import { BAR } from './vehicles3d.js?v=2.827.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back

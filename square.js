@@ -73,7 +73,7 @@ async function enter(){
 }
 /* the river through the village, heard the nearer one stands: a loop like the race maps' places, on the effects' switch and volume */
 /* what the place is called where I stand: the land beyond the village is the same world (world-beyond.js) */
-var where_ = "title"; function whereabouts(){ var B = V && V.beyond, m = V && V.G.me; if (!B || !m || Math.hypot(m.x, m.z) < 112) return "title"; if (Math.hypot(m.x - B.lake.x, m.z - B.lake.z) < 62) return "lake"; return Math.hypot(m.x - B.mountain.x, m.z - B.mountain.z) < 160 ? "mountain" : "title"; }
+var where_ = "title"; function whereabouts(){ var B = V && V.beyond, m = V && V.G.me; if (!B || !m) return "title"; var L = B.lake, M = B.mountain, away = { title: Math.hypot(m.x, m.z) - 104, lake: Math.hypot(m.x - L.x, m.z - L.z) - (L.r || 46), mountain: Math.hypot(m.x - M.x, m.z - M.z) - (M.foot || 150) }, best = where_; for (var k in away) if (away[k] < away[best] - (best === where_ ? 6 : 0)) best = k; return best; } /* whose edge is nearest; another place's has to be six metres nearer than the one I'm in, so that the name changes once on the way and not to and fro */
 function brook(){ var B = V.water && V.water.stream, m = V.G.me; if (!B || !m || !root.TPSfx || !TPSfx.amb) return; var d = Math.max(0, B.near(m.x, m.z)), k = .40 * Math.pow(Math.max(0, 1 - d / 24), 2.4); TPSfx.amb(k > .012 ? "w-brook" : null, Math.round(k * 40) / 40, 20); }
 /* ── the water ── fishing and the rental boats (square-water.js). Anew once I have a seat, or have lost it: then everybody's boats are the same ones, or only mine */
 var wetN = 0; function dry(){ wetN++; var W0 = S.water; S.water = null; if (W0) W0.end(); }

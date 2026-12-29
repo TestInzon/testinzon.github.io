@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.827.0] — 2026-12-29 AEDT — One sees oneself among the trees, and the name of the place comes along
+
+- **Among the trees** on the Mountain and in the village a crown could hide whoever ran through it: the leaves cleared where they had been a moment before. Now they clear where one is, also in the middle of a crown
+- **The name at the top left** changes on the way out, once, to the place whose edge is nearest: the lake, the Mountain, and back to the village square. It said "Village square" on half the road
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried
+
 ## 🎨 [2.826.0] — 2026-12-29 AEDT — Stripes stay whole on phones and in races: three shop pieces mended
 
 The owner: "let's make sure that models don't clip other models". Looking at the new treasures as phones and races show them, three older pieces turned out torn there.
