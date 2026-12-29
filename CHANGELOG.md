@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.773.0] — 2026-12-29 AEDT — The book quokka shows all 22 chapters at once
+
+- **The window for chapters and verses:** "Done" is gone there, "Use these verses" right below it did the same job and covered it halfway.
+- **The numbers** stand a little closer together, so all 22 chapters are in sight on a phone, upright or on its side. On the smallest phones (320 px) they still scroll.
+- **Elsewhere** (games, study plan) the picker is as it was.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet.
+
 ## 💬 [2.772.0] — 2026-12-29 AEDT — The bag and the village's cards float in the world
 
 - **Nothing covers the village any more:** the bag with all its pages, a house's card, the stalls, other people and a new photo float beside whoever they belong to, with a small tip towards them. On a phone they take half the picture at most and the characters stand above. Only the map may still fill the screen.
