@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.836.0';
-import { chapelBell } from './chapel-bell.js?v=2.836.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.836.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.836.0';
-import { shadows } from './world-shadow.js?v=2.836.0';
-import { worldWater, worldStream } from './world-water.js?v=2.836.0';
-import { wide } from './world-ground.js?v=2.836.0';
+import { sails, LONG } from './mill-sails.js?v=2.837.0';
+import { chapelBell } from './chapel-bell.js?v=2.837.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.837.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.837.0';
+import { shadows } from './world-shadow.js?v=2.837.0';
+import { worldWater, worldStream } from './world-water.js?v=2.837.0';
+import { wide } from './world-ground.js?v=2.837.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -135,7 +135,7 @@ export async function makeSquare(o = {}) {
       for (const m of parts) { const d = m.userData; m.visible = !d.away && (Z ? Z.seen(id, d.world) : d.whole || fr.intersectsBox(d.world)); if (!m.visible || d.whole) continue; const c = d.core, l = d.world.distanceToPoint(C); if (low !== d.lean || low) { const q = low && l > Math.max(3.4, P.u.uMe.value.w - .5) ? lean : thin; if (m.material !== veil && m.material !== q) m.material = q; d.lean = low; } let a = low ? c[0] : 0, b = low ? d.end : c[1]; if (!low && l > 34) { a = c[0]; b = d.end; } for (const [from, to, off] of d.plain) if (off > .2 && /^fountain/.test(m.name)) break; /* the golden 13 stays whole */ else if (off * dots < l || poor && off < .2 && l > 6) { a = from; b = to; } m.geometry.setDrawRange(a * 3, (b - a) * 3); } },
     /* fine: 1 the ground's detail, the blades and the sun on the water, 0 none (Low, Ultra low) */
     update(t, k) { // k: { day, cam, vh, dt, fine, eye }  eye: where the camera is, in the place's own metres
-      if (k.eye) { P.u.uEye.value.set(...k.eye); if (k.me) P.u.uMe.value.set(...k.me, Math.hypot(k.me[0] - k.eye[0], k.me[1] - k.eye[1], k.me[2] - k.eye[2])); else P.u.uMe.value.w = 0; P.u.uFine.value = k.fine || 0; P.u.uGlare.value = k.fine || 0; blades.group.visible = !!k.fine && !!k.at; if (blades.group.visible) blades.step(...k.at); }
+      if (k.eye) { P.u.uEye.value.set(...k.eye); if (k.me) P.u.uMe.value.set(k.me[0], k.me[1], k.me[2], k.me[3] || Math.hypot(k.me[0] - k.eye[0], k.me[1] - k.eye[1], k.me[2] - k.eye[2])); else P.u.uMe.value.w = 0; P.u.uFine.value = k.fine || 0; P.u.uGlare.value = k.fine || 0; blades.group.visible = !!k.fine && !!k.at; if (blades.group.visible) blades.step(...k.at); }
       P.update(t, k); const dt_ = k.dt ?? Math.min(.06, Math.max(0, t - wetAt)); if (water) water.step(dt_, k); if (stream) stream.step(dt_, k); wetAt = t; S.tick(t, k); mill.hub.rotation.z = t * .35;
       for (let i = 0; i < NB; i++) { const r = 30 + 22 * rnd(i) + 6 * Math.sin(t * .1 + i), a = t * .11 * (i % 2 ? 1 : .8) + (i % 3) * 2.1 + rnd(i + 3) * .5, y = 13 + 5 * rnd(i + 5) + Math.sin(t * .5 + i) * .8; D.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 26); D.rotation.set(0, -a, -.25); D.scale.setScalar(.9 + .1 * rnd(i + 8)); D.updateMatrix(); bird.setMatrixAt(i, D.matrix); }
       if (bell) { bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }

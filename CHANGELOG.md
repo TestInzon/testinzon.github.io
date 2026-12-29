@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.837.0] — 2026-12-29 AEDT — Rock on the Mountain's slopes, and waves that run up the sand
+
+- **Steep slopes** are rock, layer on layer, with grass on the ledges and snow higher up. The ground's picture was drawn out into long streaks there, with hard folds between green and brown
+- **Every shore** is soft: foam runs up the sand, draws back and leaves it wet. It was a row of teeth where the water's flat faces cut the land's. At Low the bed shows through the shallow water too. The river melts into the lake
+- **Climbing high up** no crown hides whoever climbs: a metre is longer up there on the round world than the leaves believed
+- **Two new checks:** `tests/seen.mjs` (one always sees oneself, on every way and climb) and `tests/shore.mjs` (no hard edge at the water)
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried
+
 ## 🐛 [2.836.0] — 2026-12-29 AEDT — A bird comes down everywhere, no more hanging beside a wall
 
 - **ride-core.js:** a bird by itself, the hand off the stick, could hang in the air for good between a house and a tree (155 of 1,246 tries at one spot in the village). It is lifted onto an edge that is hardly higher than its feet, and a wall beside it kept pushing it off again. After 2.5 seconds at one place it lets go now and sinks to the ground.
