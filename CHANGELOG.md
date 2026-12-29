@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🕊️ [2.813.0] — 2026-12-29 AEDT — Softer flying, and flying along beside a friend
+
+- **The owner's words:** "see flying mechanics of Sky Children of the Light to make flying and movement smoother". Learnt from how it moves, nothing of its look, names or sounds taken
+- **Nothing begins with a jerk:** a turn, a dive and a pull build up and run out by themselves, for the glider and for the birds
+- **The camera flies with you:** it trails a little behind a turn, so that one sees oneself lean, opens up with speed and looks down into a dive. With less movement chosen in Settings it stays calm
+- **Fly along** (나란히 날기): a friend in the air close by, one press, and you keep beside them through bends, dives and climbs. Whoever steers is on their own again
+- **Status:** On Test, not on Live. No change in Firebase. Measured, and flown with two pretend devices on our own copy, real phones not tried
+
 ## 🐛 [2.812.0] — 2026-12-29 AEDT — The flying buttons are back up in the air and on roofs
 
 - **A slip of v2.811.0:** it hid every small blue button high up, so also "Own wings" for the birds and "Hang glider" on a roof. Now only what lies far below is left out
