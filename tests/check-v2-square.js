@@ -69,4 +69,5 @@ for (const f of ["square", "square-light"]) { const p = part(f, "fountain"); for
 /* at dusk the lamps and windows come on one after the other, from the chapel outwards: every one is out in full daylight and on at night, however far off */
 { const m = /on = smoothstep\(0\., (\.\d+), (\.\d+) - (\.\d+) \* min\(fr \/ 100\., 1\.\) - uDay\)/.exec(read("impostor-3d/world.js")), on = (fr, day) => Math.min(1, Math.max(0, (m[2] - m[3] * Math.min(fr / 100, 1) - day) / m[1])); check("the evening's wave is there", !!m && /wave: W\.bell/.test(read("square3d.js")));
   if (m) { check("no lamp burns by day", on(0, 1) === 0 && on(0, .75) === 0); check("every lamp burns at night", [0, 40, 100, 900].every(d => on(d, 0) === 1)); check("the chapel first, the far houses last", on(0, .5) === 1 && on(60, .5) === 0 && on(60, .3) === 1 && on(100, .3) === 0); } }
+check("whoever asks for a high five says so in a bubble at their head", /askF = TPFloat\(\{ V: V, host: el, at: function\(\)\{ var q = V && V\.G\.place\(id\)/.test(js) && /f\.say\(w\("fiveAsk"/.test(js));
 console.log("check-v2-square: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0);

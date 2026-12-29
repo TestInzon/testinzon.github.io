@@ -269,8 +269,15 @@ function acted(id, what, at, x){
 }
 function five(id){ fiveTo = id; S.net.act("ask", RRG.serverNow(), "five:" + id); V.G.near(id); overDraw(""); sheet(); setTimeout(function(){ if (fiveTo === id){ fiveTo = ""; sheet(); } }, 9500); }
 function fiveYes(){ var id = fiveFrom, far = V.G.beside(id); fiveFrom = ""; sheet(); if (far === false) V.G.near(id); setTimeout(function(){ if (!S.people[id] || !S.net) return; var at = RRG.serverNow() + 800; S.net.act("five", at, id); V.G.do(ME, "five", at, { to: id }); V.G.do(id, "five", at, { to: ME }); setTimeout(function(){ play("clap"); }, 800); }, (far === false ? .9 : far) * 1000 + 250); }
+var askF = null;
+/* somebody asks for a high five: a bubble at their head, wherever they stand (float.js). Whatever is open already stays: then the small strip as before */
 function sheet(){
-  var e = el.querySelector(".vl-ask"), p = S.people[fiveFrom || fiveTo], h = ""; if (p) h = '<div class="vl-head">' + (fiveFrom ? '<span class="vl-face">' + avatarHTML(p) + "</span>" : '<span class="vl-spin" aria-hidden="true"></span>') + "<div><h2>" + esc(w(fiveFrom ? "fiveAsk" : "fiveSent", { name: p.name })) + "</h2></div></div>" + (fiveFrom ? '<div class="vl-two">' + btn("fiveNo", "", w("no")) + btn("fiveYes", "hand", w("fiveGo"), "primary") + "</div>" : "");
+  var id = fiveFrom, a = S.people[id], b = a && V && V.G.people.get(id); if (!a && askF){ var g = askF; askF = null; g.leave(); }
+  if (a && askF) return; if (b && root.TPFloat && !TPFloat.now && X && !X.card && !open_){
+    var f = askF = TPFloat({ V: V, host: el, at: function(){ var q = V && V.G.place(id) || b; return [q.x, q.z]; }, high: (b.tall || 1.1) * .86, near: 1e9, cam: false, noBack: true, calm: calm(), play: function(){}, label: a.name, done: function(){ if (askF === f){ askF = null; if (fiveFrom === id) fiveFrom = ""; } } });
+    f.say(w("fiveAsk", { name: a.name }), [{ word: w("no"), go: function(){ play("tap"); fiveFrom = ""; } }, { word: w("fiveGo"), icon: RRG.ic("hand"), main: true, go: fiveYes }]); return; }
+  if (fiveTo && S.people[fiveTo] && !fiveFrom) line(w("fiveSent", { name: S.people[fiveTo].name }), 9000, 2, "five"); else line("", 0, 0, "five");
+  var e = el.querySelector(".vl-ask"), p = a, h = ""; if (p) h = '<div class="vl-head">' + (fiveFrom ? '<span class="vl-face">' + avatarHTML(p) + "</span>" : '<span class="vl-spin" aria-hidden="true"></span>') + "<div><h2>" + esc(w(fiveFrom ? "fiveAsk" : "fiveSent", { name: p.name })) + "</h2></div></div>" + (fiveFrom ? '<div class="vl-two">' + btn("fiveNo", "", w("no")) + btn("fiveYes", "hand", w("fiveGo"), "primary") + "</div>" : "");
   if (!h){ if (e) e.remove(); return; } if (!e){ e = document.createElement("div"); e.className = "vl-ask in"; e.setAttribute("role", "alertdialog"); el.appendChild(e); requestAnimationFrame(function(){ e.classList.add("on"); }); } put(e, h);
 }
 /* ── gone quiet ── (the owner: "if they've been gone for a while, even though they're in the village, they can be kicked out") five minutes: dozing, nothing more

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✋ [2.789.0] — 2026-12-29 AEDT — A high five is asked in a bubble at the friend's head
+
+- **Being asked:** "wants a high five!" stands as a bubble at the head of whoever asks, with the two answers in it, instead of a strip across the picture.
+- **Asking:** "Waiting for … hand" is one quiet line at the top, and goes as soon as the hands have met.
+- **If something is open already:** the small strip comes as before, so nothing is taken away from you.
+- **For the code:** square.js `sheet`, on float.js with `cam: false`.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## 🧈 [2.788.0] — 2026-12-29 AEDT — No more stops with the first steps in the village
 
 - **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
