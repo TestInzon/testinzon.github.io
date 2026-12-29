@@ -20,14 +20,15 @@ export const LIST = {
 };
 /* The pieces of the world (28 Dec 2026): each is one thing that fits all ten, so it stands here once: its place, and 1 when the same file serves
    everybody (world-lifecrown), set down on each head by the seat in its header. Bought or given: WORLD in shells.js. */
-export const WORLD = { breadbasket: ['head', 1], bunting: ['neck', 0] };
+export const WORLD = { breadbasket: ['head', 1], bunting: ['neck', 0], fruits: ['neck', 0], cloud: ['head', 1], bigstamp: ['head', 1], waxseal: ['neck', 0] };
 // waiting for their places and their profile pictures (SOON in shells.js)
 export const SOON = {
   // the twelve blessings
   treefruit: ['ear', 0], lifecrown: ['head', 1], lifeshield: ['body', 0], mannajar: ['neck', 0], namestone: ['neck', 0], scepter: ['body', 0], daystar: ['head', 1], whiterobe: ['body', 0], lifebook: ['neck', 0], pillar: ['body', 0], threenames: ['head', 0], throneseat: ['body', 1],
   // what the places of the road have
-  pumpkin: ['head', 1], sheaf: ['body', 0], trophy: ['head', 1], flagcape: ['body', 0], sandcastle: ['head', 1], bottle: ['neck', 0], swag: ['body', 0], opal: ['neck', 0], marshmallow: ['ear', 0], fireflies: ['neck', 0], ferry: ['head', 1], sailor: ['neck', 0], umbrella: ['head', 0], citylights: ['neck', 0], quill: ['ear', 0], magnifier: ['neck', 0], funnel: ['head', 1], suitcase: ['body', 0], cloud: ['head', 1], fruits: ['neck', 0], snowglobe: ['head', 1], earmuffs: ['ear', 0], branches: ['head', 0], petalcape: ['body', 0], openbook: ['head', 1], bookworm: ['ear', 0], bigstamp: ['head', 1], waxseal: ['neck', 0]
+  pumpkin: ['head', 1], sheaf: ['body', 0], trophy: ['head', 1], flagcape: ['body', 0], sandcastle: ['head', 1], bottle: ['neck', 0], swag: ['body', 0], opal: ['neck', 0], marshmallow: ['ear', 0], fireflies: ['neck', 0], ferry: ['head', 1], sailor: ['neck', 0], umbrella: ['head', 0], citylights: ['neck', 0], quill: ['ear', 0], magnifier: ['neck', 0], funnel: ['head', 1], suitcase: ['body', 0], snowglobe: ['head', 1], earmuffs: ['ear', 0], branches: ['head', 0], petalcape: ['body', 0], openbook: ['head', 1], bookworm: ['ear', 0]
 };
+if (globalThis.TP_SOON) Object.assign(WORLD, SOON);      // only for tests/clip.mjs and the pictures: they are measured and looked at before they are here
 for (const w of ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'kangaroo', 'wallaby', 'magpie']) for (const p in WORLD) LIST[w + '-' + p] = WORLD[p][0];
 /* how each stuff takes the light: roughness, how much it mirrors the sky, how much cloth there is in it */
 const STUFF = { cloth: [.85, 0, 1], linen: [.85, 0, .22], knit: [.9, 0, 1], straw: [.8, 0, .5], leaf: [.6, .06, 0], petal: [.7, .02, .15], wood: [.6, .06, 0], stone: [.55, .10, 0], paper: [.8, 0, .25], rubber: [.42, .16, 0], plastic: [.34, .22, 0], shell: [.35, .22, 0], pearl: [.18, .45, 0], glass: [.12, .6, 0], clear: [.08, .6, 0], glory: [.10, .97, -1], silver: [.24, 1, 0], gold: [.26, .95, 0], light: [.4, .1, 0] };
@@ -81,7 +82,7 @@ export const here = new Map();      // what has arrived: 'koala-moon' or 'koala-
 /* clothes with legs or sleeves show round the edges of a flying jacket; anything else on the body would only press through it, so it waits inside */
 export const LEGS = ['wombat-dungarees', 'koala-pyjamas', 'platypus-wetsuit'];
 /* what leaves no room for a character's own piece on another place, and hats that ears come through: under those an ear only stirs */
-export const ALONE = ['cockatoo-raincoat'], EARS = ['koala-beanie'];
+export const ALONE = ['cockatoo-raincoat', 'koala-earmuffs', 'magpie-earmuffs', 'magpie-marshmallow', 'magpie-bookworm', 'magpie-treefruit', 'magpie-quill'], EARS = ['koala-beanie'];
 export const knows = key => Object.hasOwn(LIST, key);
 /* fetches what somebody wears; one that can't be had is simply not worn */
 export function fetchAll(keys, light) { return Promise.all(keys.filter(knows).map(k => { const n = k + (light ? '-lite' : ''); return here.has(n) ? null : file(n).then(m => { here.set(n, m); }, () => {}); })); }
@@ -145,6 +146,26 @@ export function apart(key, light) {
   return { parts: out, fit: new THREE.Matrix4().set(...m.fit[m.who].slice(0, 12), 0, 0, 0, 1), big: m.open[m.who][0] };
 }
 /* what characters3d-own.js puts on: a mesh in the colour asked for */
+/* what hangs on a cord in front lies down on a motorbike's tank and swings back when one gets off; the cord stays as it is. q: the piece as it is worn */
+/* which corners belong to the cord: every closed part that also goes round the back */
+function ropes(g) {
+  const P = g.attributes.position, n = P.count, up = new Int32Array(n).map((_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, at = new Map(), F = g.index.array, back = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 4000) + ',' + Math.round(P.getY(i) * 4000) + ',' + Math.round(P.getZ(i) * 4000), o = at.get(k); if (o === undefined) at.set(k, i); else up[top(i)] = top(o); }
+  for (let i = 0; i < F.length; i += 3) { up[top(F[i])] = top(F[i + 1]); up[top(F[i + 2])] = top(F[i + 1]); } for (let i = 0; i < n; i++) if (P.getZ(i) < -.05) back[top(i)] = 1; return Uint8Array.from({ length: n }, (_, i) => back[top(i)]);
+}
+const HANGS = ['bottle', 'fireflies', 'lifebook', 'magnifier', 'mannajar', 'namestone', 'opal', 'waxseal'], laid = new WeakMap();
+export function hang(q, down) {
+  if (!HANGS.includes((q.userData.key || '').replace(/^[a-z]+-/, ''))) return; const L = []; q.traverse(m => { if (m.isMesh) L.push(m); }); if (!L.length) return;
+  if (!down) { for (const m of L) if (m.userData.up) { m.geometry = m.userData.up; m.userData.up = null; } return; } if (L[0].userData.up) return;
+  const P = L[0].geometry.attributes.position, cord = ropes(L[0].geometry), a = /^(magpie|kookaburra)/.test(q.userData.key) ? 1.5 : 1.05, c = Math.cos(a), s = Math.sin(a);      // these two lean far forwards
+  let y0 = -9, z0 = 0, low = 9; for (let i = 0; i < P.count; i++) if (!cord[i]) y0 = Math.max(y0, P.getY(i)); else if (Math.abs(P.getX(i)) < .06 && P.getZ(i) > .05 && P.getY(i) < low) { low = P.getY(i); z0 = P.getZ(i); }
+  for (const m of L) {
+    const from = m.geometry; let g = laid.get(from); if (!g) {
+      g = new THREE.BufferGeometry(); for (const a in from.attributes) g.setAttribute(a, from.attributes[a]); g.setIndex(from.index); const p = from.attributes.position.clone(), n = from.attributes.normal.clone();
+      for (let i = 0; i < p.count; i++) { if (cord[i]) continue; const y = p.getY(i) - y0, z = p.getZ(i) - z0, ny = n.getY(i), nz = n.getZ(i); p.setXYZ(i, p.getX(i), y0 + y * c + z * s, z0 + z * c - y * s); n.setXYZ(i, n.getX(i), ny * c + nz * s, nz * c - ny * s); }
+      g.setAttribute('position', p); g.setAttribute('normal', n); g.computeBoundingSphere(); laid.set(from, g); }
+    m.userData.up = from; m.geometry = g; }
+}
 export function mesh(C, key, hex, light) {
   const m = here.get(key + (light ? '-lite' : '')) || here.get(key) || here.get(key + '-lite'); if (!m) return null; const g = coloured(m, hex), see = m.clear !== undefined && glassOf(g, m.clear);
   if (m.bone !== 'skin') return { bone: m.bone, crest: m.crest, mesh: over(new THREE.Mesh(g, material()), see && new THREE.Mesh(see, clear())) };

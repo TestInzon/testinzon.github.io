@@ -23,5 +23,6 @@ def one(name,out):
     print('@@',name,W.WORLD[name],'shared' if shared else 'own',flush=True)
 if __name__=='__main__':
     for n in sys.argv[2:]:
+        if n=='throneseat': import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.realpath(__file__)),'throne.py'),sys.argv[1]],check=True); continue      # it is made of moving parts, in a file of its own (it was once lost because this list left it out)
         try: one(n,sys.argv[1])
         except Exception as e: import traceback; print('FAILED',n); traceback.print_exc(limit=-4)

@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.819.0] — 2026-12-29 AEDT — Two doves sell at the lake and on the Mountain, with the first four treasures of the road
+
+The owner: "maybe we can reward people who explore to be able to see different accessories that only exist if you travel to that place"; "Try to do them all, overnight".
+
+- **A white dove stands beside the lake's path.** Say its Revelation verse right, as in Stamp the Word, and it gives the lake's page and the Twelve fruits, a necklace. It also sells the Cloud hat, buys fish and accessories back, and keeps one's place.
+- **A second dove stands on the Mountain's flat top** beside the hall's steps and sells the Big stamp hat and the Red seal.
+- **All four pieces are worn by all ten characters,** in 3D and in the profile pictures. Nobody finds them in My house before they have found them out there.
+- **"My book" in the bag:** the 13 pages with the faces of those who keep them, the keepsakes, and how many fish still give shells today.
+- **Whoever knocks on the great door of Stamp's hall** now hears how many of the 13 pages they have. It opens once all 13 places of the road stand.
+- **Nothing goes through anything:** a cloud or a big stamp on the head makes way for a book or a quill at the ear and the other way round, as two hats already do. Pendants lie on a motorbike's tank. What is carried on the back waits while a folded glider is there or one sits in a car.
+- **The measuring itself was mended:** it had left out two pieces worn together, whatever bends with the body, and models that aren't there. All are measured now.
+- A merchant's body is only fetched when somebody comes within 70 m of it.
+- Checks: tests/check-v2-my-book.js, tests/check-v2-beyond-shops.js, tests/float.mjs (part "beyond"), tests/wardrobe-world.mjs, tests/clip.mjs.
+
 ## 🏍️ [2.818.0] — 2026-12-29 AEDT — Motorbike, hoverboard and skateboard flow like the car
 
 - **Same as the car, each in its own way:** the motorbike lays itself into a bend and lifts out again, the hoverboard floats a little sideways as on water, the skateboard carves long soft curves

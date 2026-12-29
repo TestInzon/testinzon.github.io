@@ -6,7 +6,7 @@
    Where it lies is worked out on each one: the body, a shell, a fin, a hat or a scarf are read once, and it lies as close behind them as it can without touching. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.818.0';
+import { coated } from './models3d.js?v=2.819.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, CLOTH = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: THREE.DoubleSide }), MADE = new Map(), LIES = new WeakMap();
 /* one folded wing: a slim bundle, thick below the nose and thin at the tip, with the folds of the cloth along it */
 function bundle(L, s, col, nu, nv) {
@@ -27,7 +27,7 @@ function shape(c, lite) {
 function lies(w) {
   const sum = w.acc.length + (w.id || ''), was = LIES.get(w); if (was && was.sum === sum) return was; const n = 60, step = .04, Z = new Float32Array(n).fill(9), chest = w.bones.chest, base = V3(0, 0, 0); for (let b = chest; b && b.isBone; b = b.parent) base.add(b.userData.rest || b.position);
   const put = (x, y, z, air) => { if (Math.abs(x) > .235) return; const i = Math.floor(y / step); for (const k of [i - 1, i, i + 1]) if (k >= 0 && k < n) Z[k] = Math.min(Z[k], z - air); }, v = V3(), NO = /arm|fore|hand|leg|foot|ear|wing/i;
-  w.root.traverse(m => { if (!m.isMesh || m.userData.pack || m.userData.cloth || !m.geometry.attributes.position) return; const P_ = m.geometry.attributes.position, every = P_.count > 9000 ? 3 : 1;
+  w.root.traverse(m => { if (!m.isMesh || m.userData.pack || m.userData.cloth || !m.geometry.attributes.position || m.parent && m.parent.userData.left) return; const P_ = m.geometry.attributes.position, every = P_.count > 9000 ? 3 : 1;
     if (m.isSkinnedMesh) { const I = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight, B = m.skeleton.bones, no = B.map(b => NO.test(b.name)), hd = B.map(b => /head|neck/.test(b.name)), k = m === w.mesh ? 2.2 : m.scale.x; for (let i = 0; i < P_.count; i += every) { let q = 0; for (let j = 1; j < 4; j++) if (W.getComponent(i, j) > W.getComponent(i, q)) q = j; const b = I.getComponent(i, q); if (no[b]) continue; put(P_.getX(i) * k, P_.getY(i) * k, P_.getZ(i) * k, hd[b] ? .05 : -.026); } return; }
     let bone = m.parent, M = null; m.updateMatrix(); M = m.matrix.clone(); while (bone && !bone.isBone && bone !== w.root) { bone.updateMatrix(); M.premultiply(bone.matrix); bone = bone.parent; } if (!bone || !bone.isBone || NO.test(bone.name)) return; const at = V3(0, 0, 0); for (let b = bone; b && b.isBone; b = b.parent) at.add(b.userData.rest || b.position); const air = /head|neck/.test(bone.name) ? .05 : -.004; for (let i = 0; i < P_.count; i += every) { v.fromBufferAttribute(P_, i).applyMatrix4(M).add(at); put(v.x, v.y, v.z, air); } });
   /* the line it lies on. It is folded short, so that it ends under the head and lies flat against the back (the owner, 29 Dec 2026, with a picture of it standing off): as near as it goes,
@@ -43,7 +43,7 @@ function reach(w) {
   const key = w.id + w.acc.length + (w.mesh ? w.mesh.geometry.uuid : '') + w.acc.map(q => q.uuid).join(); if (ROUND.has(key)) return ROUND.get(key); const rows = 45, A = new Float32Array(rows * WAYS), chest = w.bones.chest, base = V3(0, 0, 0); for (let b = chest; b && b.isBone; b = b.parent) base.add(b.userData.rest || b.position);
   const t = w.girth(), mid = y => { const r = t[clamp(Math.floor(y / .05), 0, t.length - 1)]; return (r[1] + r[2]) / 2; }, C = mid(base.y), put = (x, y, z) => { const j = Math.floor(y / STEP); if (j < 0 || j >= rows) return; const d = Math.hypot(x, z - C), i = (Math.round(Math.atan2(x, z - C) / 6.2831853 * WAYS) + WAYS) % WAYS, k = j * WAYS + i; if (A[k] < d) A[k] = d; };
   const LIMB = /arm|fore|hand|leg|foot|ear|wing|tail|head|jaw/i, edges = (P_, F, use, at) => { const n = F ? F.count : P_.count, a = V3(), b = V3(), c = V3(); for (let i = 0; i < n; i += 3) { const [p, q, r] = F ? [F.getX(i), F.getX(i + 1), F.getX(i + 2)] : [i, i + 1, i + 2]; if (!use(p) || !use(q) || !use(r)) continue; at(p, a); at(q, b); at(r, c); const k = Math.max(1, Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / .035)); for (let u = 0; u <= k; u++) for (let v = 0; v <= k - u; v++) { const x = u / k, y = v / k, z = 1 - x - y; put(a.x * x + b.x * y + c.x * z, a.y * x + b.y * y + c.y * z, a.z * x + b.z * y + c.z * z); } } };
-  w.root.traverse(m => { if (!m.isMesh || m.userData.pack || m.userData.cloth || !m.geometry.attributes.position) return; const P_ = m.geometry.attributes.position, F = m.geometry.index;
+  w.root.traverse(m => { if (!m.isMesh || m.userData.pack || m.userData.cloth || !m.geometry.attributes.position || m.parent && m.parent.userData.left) return; const P_ = m.geometry.attributes.position, F = m.geometry.index;
     if (m.isSkinnedMesh) { const I = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight, B = m.skeleton.bones.map(b => !LIMB.test(b.name)), k = m === w.mesh ? 2.2 : m.scale.x; edges(P_, F, i => { let q = 0; for (let j = 1; j < 4; j++) if (W.getComponent(i, j) > W.getComponent(i, q)) q = j; return B[I.getComponent(i, q)]; }, (i, o) => o.fromBufferAttribute(P_, i).multiplyScalar(k)); return; }
     let bone = m.parent; m.updateMatrix(); const M = m.matrix.clone(); while (bone && !bone.isBone && bone !== w.root) { bone.updateMatrix(); M.premultiply(bone.matrix); bone = bone.parent; } if (!bone || !bone.isBone || LIMB.test(bone.name)) return; const at = V3(0, 0, 0); for (let b = bone; b && b.isBone; b = b.parent) at.add(b.userData.rest || b.position); edges(P_, F, () => true, (i, o) => o.fromBufferAttribute(P_, i).applyMatrix4(M).add(at)); });
   const far = (y, deg) => { const j0 = Math.floor((y - .03) / STEP), j1 = Math.floor((y + .03) / STEP), c = deg / 360 * WAYS; let most = 0; for (let j = j0; j <= j1; j++) for (let i = Math.floor(c - .5); i <= Math.ceil(c + .5); i++) if (j >= 0 && j < rows) most = Math.max(most, A[j * WAYS + (i % WAYS + WAYS) % WAYS]); return most; };
@@ -63,7 +63,10 @@ function band(P, wide, k) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 const WIDE = .90;
+/* whatever else is carried on the back waits while the glider is there: characters3d-own.js, hang() */
+const alone = (w, yes) => { w.packed = yes; if (w.rests) w.rests(false); };
 export function pack(w, c, lite) {
+  alone(w, true);
   const o = lies(w), g = new THREE.Group(), body = new THREE.Mesh(shape(c, lite), CLOTH); body.userData.pack = true; body.castShadow = !lite; g.add(body); body.scale.set(WIDE, o.long, WIDE); body.position.set(-o.base.x, o.y0 - o.base.y, o.z0 - o.base.z); body.rotation.x = -Math.atan(o.s);
   /* two straps, as on a rucksack: from the pack's top over the shoulder, down the chest, round the side under the arm and back into the pack's foot. Each is one band that lies on the body and
      ends inside the pack, so nothing of it hangs in the air */
@@ -71,5 +74,5 @@ export function pack(w, c, lite) {
   for (const s of [-1, 1]) { const N = [], on = (y, d, e = 0) => N.push(R.on(y, d * s, .014 + e)), back = (y, x) => N.push([V3(s * x - o.base.x, y - o.base.y, line(y) - .05), V3(0, .3, -1).normalize()]), lo = mix(hem, top, .32);
     const y1 = Math.min(o.y0 + o.long * .84 / Math.hypot(1, o.s), top - .01), y0 = o.y0 + o.long * .16; back(y1, .085); on(Math.max(y1, top - .10), 158); on(top - .03, 146); on(top, 126, .004); on(top + .012, 104, .008); on(top + .012, 82, .008); on(top, 60, .004); on(top - .035, 42); on(mix(lo, top, .62), 33); on(mix(lo, top, .28), 34); on(lo, 46); on(lo - .015, 72, under); on(lo - .02, 102); on(lo - .01, 132); on(Math.min(lo, Math.max(y0, lo - .06)), 156); back(Math.min(y0 + .02, lo), .085); L.push([band(N, .052, 4), '#2f3a4a', 'cloth']); }
   const by = mix(hem, top, .62); { const N = []; for (let d = -34; d <= 34; d += 17) N.push(R.on(by, d, .012)); L.push([band(N, .040, 4), '#2f3a4a', 'cloth']); } { const q = R.on(by, 0, .016)[0]; L.push([new THREE.BoxGeometry(.085, .062, .026).translate(q.x, q.y, q.z), c.trim, 'paint']); } { const q = padding(w, o, hem, top, soft); if (q) L.push([q, c.dark, 'cloth']); } const straps = coated(L); straps.userData.pack = straps.userData.straps = true; g.add(straps); w.bones.chest.add(g); g.userData.pack = true;
-  return { g, lies: o, show(yes) { if (g.visible !== yes) g.visible = yes; }, end() { g.removeFromParent(); straps.geometry.dispose(); } };
+  return { g, lies: o, show(yes) { if (g.visible !== yes) { g.visible = yes; alone(w, yes); } }, end() { alone(w, false); g.removeFromParent(); straps.geometry.dispose(); } };
 }

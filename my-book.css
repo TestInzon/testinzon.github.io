@@ -1,0 +1,10 @@
+/* my-book.css · "My book" in the bag (my-book.js): an open book with a place for each of the thirteen pages */
+.mb{ display:grid; gap:10px; padding:2px 2px 4px; } .mb p, .mb h3{ margin:0; }
+.mb-n{ font-size:1rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.mb-book{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:12px; border-radius:16px; background:#fffaf0; box-shadow:inset 0 0 0 1px #ecdfc4, inset 0 -5px 0 #f1e4c8; }
+.sq .mb-book button{ position:relative; display:grid; place-items:center; flex:0 0 auto; width:calc((100% - 32.5px) / 5); min-width:0; min-height:48px; aspect-ratio:1; margin:0; padding:0; border:0; border-radius:9px; background:#fffdf7; box-shadow:inset 0 0 0 1.5px #e4d5b4; color:#7a6338; overflow:hidden; }
+.sq .mb-book button.got{ background:linear-gradient(#fff6d8, #ffe9a8); box-shadow:inset 0 0 0 2px #dca62f, 0 2px 5px rgba(122,80,8,.18); } .sq .mb-book button.on{ outline:3px solid var(--accent); outline-offset:1px; }
+.mb-book i{ font-style:normal; font-size:1.06rem; font-weight:600; font-variant-numeric:tabular-nums; } .mb-book img{ display:block; width:100%; height:100%; object-fit:contain; }
+.mb-line{ min-height:2.7em; font-size:.96rem; line-height:1.35; } .mb h3{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:4px; font-size:1rem; font-weight:700; line-height:1.3; } .mb h3 span{ font-weight:600; font-size:.92rem; color:var(--ink-mid); font-variant-numeric:tabular-nums; }
+.mb-small{ font-size:.96rem; line-height:1.35; color:var(--ink-mid); }
+.mb-keeps{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; border-radius:12px; } .mb-keeps img{ flex:none; width:104px; height:76px; object-fit:contain; border-radius:12px; background:var(--inset); }

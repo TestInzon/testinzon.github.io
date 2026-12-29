@@ -79,7 +79,11 @@ if __name__=='__main__':
         if not want and not quick and os.path.exists(f(p+('_A' if mask or world else '_M'))): continue      # goes on where it stopped
         try: K=pieces.build(key,B,2)
         except Exception as e: import traceback; traceback.print_exc(); print('FAILED',key); continue
-        ob,V,F=model(K); g=H_.cover(V,F); cr=[o for o in bpy.data.objects if o.name.startswith('crest')] if K.crest else []; co=B.back(np.array([B.rest['crest']]))[0] if cr else None
+        ob,V,F=model(K); top_=float(V[:,2].max())
+        if world and K.bone=='head' and p in pieces_world.TALL and 512-100*top_<14:      # taller than the picture: a little smaller there, so that all of it can be seen
+            low_=float(V[:,2].min()); was=pieces_world.FITS.setdefault(name,{}).get(p); f0=was or (1,0); k_=max(.72,(4.98-low_)/(top_-low_)); k_=max(k_,.92) if p=='daystar' else k_; B.low=1; pieces_world.FITS[name][p]=(f0[0]*k_,f0[1]); bpy.data.objects.remove(ob,do_unlink=True); K=pieces.build(key,B,2); B.low=0; ob,V,F=model(K); print('smaller',key,'%.2f'%k_,'top',int(512-100*V[:,2].max()),flush=True)
+            pieces_world.FITS[name].pop(p) if was is None else pieces_world.FITS[name].__setitem__(p,was)
+        g=H_.cover(V,F); cr=[o for o in bpy.data.objects if o.name.startswith('crest')] if K.crest else []; co=B.back(np.array([B.rest['crest']]))[0] if cr else None
         for o in cr: o.scale=(K.crest,)*3; o.location=Vector(co*(1-K.crest))
         x0,x1,z0,z1=V[:,0].min(),V[:,0].max(),V[:,2].min(),V[:,2].max(); m=100 if K.bone!='head' else 60; box=[int(max(0,512+100*x0-m)),int(max(0,512-100*z1-m)),int(min(1024,512+100*x1+m)),int(min(1024,512-100*z0+m))]
         if cr: box=[0,0,1024,max(box[3],420)]

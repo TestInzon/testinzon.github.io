@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=26';
+import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=27';
 import { Coat, HAIR } from './characters3d-fur.js?v=10';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -506,7 +506,7 @@ class Character {
       if (B['fingers' + s]) this.curl(s, c, pt, g);
       if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
-    if (this.acc.some(q => q.userData.thick)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; for (const q of this.acc) if (q.userData.thick && !q.userData.legs) q.visible = !on; if (this.coat) this.coat.stale = true; } }      // under a flying jacket
+    if (this.acc.some(q => q.userData.under)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; for (const q of this.acc) if (q.userData.under && !q.userData.legs) q.visible = !on; if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
     for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * (this.id === 'wally' ? .35 : .5) + (this.id === 'wally' ? Math.min(0, s === 'L' ? b.legL : b.legR) * .7 : 0); } // long feet stay level when he goes down in the knees, and when a leg goes back
@@ -545,7 +545,8 @@ class Character {
   /* the hands hold something: a wheel, a handlebar, the bar of a glider. g: { L, R }, each an Object3D in the middle of the
      place to hold: its x runs along the bar, its y points from the bar to the back of the hand, userData.r is the bar's
      half thickness. The palm lies on the bar and never in it; the wheel turns, the hands go with it. null lets go */
-  hold(g) { this.grips = g; this.aside = null; for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
+  rests(on) { if (this.acc) hang(this, on); if (this.coat) this.coat.stale = true; return this; }
+  hold(g) { this.grips = g; this.aside = null; hang(this, false); for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
   /* the body's girth for clothes: read along every edge of the skin, not only at its corners (a light figure has few), and
      wide enough for the places between front and side that stand out of an oval */
   bulk() {

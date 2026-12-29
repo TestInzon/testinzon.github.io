@@ -4,7 +4,7 @@
      const M = await guide({ light, calm, shadows })     M.root: feet at y 0, looking along +z, 1.3 high
      M.update(dt, now)   M.look(v) who is looked at, in the scene's own measure, or null   M.hello()   M.talk(yes)   M.glad()   M.mark(yes)   M.dispose() */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=9';
+import * as Wear from './characters3d-wear.js?v=10';
 import { loadFolk } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), v = new THREE.Vector3(), V = (x, y, z) => new THREE.Vector3(x, y, z), SUIT = '../merchants/guide', MARK = '../merchants/mark', EYES = .95;
 export async function guide(o = {}) {

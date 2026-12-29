@@ -43,6 +43,8 @@ def throne(K):
     for x in (1,-1):      # what slides out under it: a front leg and a closed side
         y,z=HINGE['arm']; K.lathe([(.001,.0),(.072,.0),(.080,.022),(.070,.050),(.046,.062),(.056,.084),(.046,.106),(.040,y*.55),(.048,y-.09),(.062,y-.07),(.048,y-.045),(.001,y-.03)],T(x*.5,0,z+ARM-.01),['g2']*5+['g']*3+['g2']*3,20); h=y-SEAT+.12; K.box(T(x*.5,y-h/2,z+ARM/2-.08),.052,h,ARM-.02,'g2',.012); [K.box(T(x*.5+u*.022,y-h/2-.012,z+ARM/2-.09),.022,h*.58,ARM*.60,'lt',.008) for u in (1,-1)]
     part('leg')
+# who has it lower, narrower or closer, so that ears and feathers never go into it (measured with tests/clip.mjs, 29 Dec 2026): leans back, moves back, width, height
+FITTED=dict(koda=(0,-.03,.84,.66),paddy=(.02,0,.94,1),roo=(.02,0,.88,.92),wally=(.02,0,.88,.92),sunny=(0,0,1,.84),finn=(0,.02,1,.96),kiki=(0,0,1,.96),lumi=(0,-.045,1,1),maggie=(0,.03,1,.76))
 def carried(b):
     """folded on the back: as wide as the head, from over the tail to just above the head; open: large enough to sit in"""
     P=b.P; n=b.n; ear=n in('koda','roo','wally'); top=crown(Kit(b,1),0,TOP[n][0]) ; hd=b.P[np.unique(b.headF)]; w=np.quantile(np.abs(hd[:,0]),.98)
@@ -51,6 +53,7 @@ def carried(b):
     front=(HINGE['seat'][1]+.088)*sz; up=.125*sz      # how far the folded seat and the back's cushion stand out
     hp=hd[(np.abs(hd[:,0])<sx*.34)&(hd[:,1]<hi)]; hz=hp[:,2].min(); hy=hp[hp[:,2]<hz+.02,1].mean(); by=lo+.40*sy; bz=np.quantile(P[q,2],.02); t=float(np.clip(math.atan2((hz-up)-(bz-front),hy-by),-.16,dict(maggie=.34,kiki=.24,roo=.20,wally=.20,paddy=.18).get(n,.10))) if hy>lo+.80*sy else 0.      # it leans with the back, so it rests above and below
     M=T(0,by,0)@R('x',t/D)@T(0,lo-FOOT*sy-by,0)@S(sx,sy,sz); i_=np.linalg.inv(M); p_=ap(i_,P[(P[:,1]>lo)&(P[:,2]<.1)]); lim=np.where((p_[:,1]>.20)&(p_[:,1]<.74)&(np.abs(p_[:,0])<.42),front/sz,np.where((p_[:,1]>FOOT)&(p_[:,1]<TOP_)&(np.abs(p_[:,0])<.44),.120,np.where((np.abs(np.abs(p_[:,0])-.5)<.07)&(p_[:,1]>.5)&(p_[:,1]<1.25),.21,-9))); z=np.quantile((p_[:,2]-lim)[lim>-9],.004)*sz+.012; m=T(0,0,z)@M
+    if n in FITTED: t,z,kx,ky=FITTED[n]; p=ap(m,np.array([[0,.35,0]]))[0]; m=T(0,0,-z)@T(*p)@R('x',-t/D)@T(*-p)@m@T(0,.15*(1-ky),0)@S(kx,ky,1)
     big=max(1.30*sx,(top+.26)/TOP_*1.0); return m,big,top
 @world('throneseat','body','chest')      # 12  3:21, folded on the back, for the profile pictures; the game folds it itself (folded() in characters3d-wear.js)
 def throneseat(K):

@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.818.0';
-import { planet } from './planet3d.js?v=2.818.0';
-import { openLand } from './planet-land.js?v=2.818.0';
-import { rim } from './village-rim.js?v=2.818.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.819.0';
+import { planet } from './planet3d.js?v=2.819.0';
+import { openLand } from './planet-land.js?v=2.819.0';
+import { rim } from './village-rim.js?v=2.819.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.818.0';
-import { dab, bare } from './world-shadow.js?v=2.818.0';
-import { dust } from './sprint-dust.js?v=2.818.0';
-import { company, topOf } from './together3d.js?v=2.818.0';
+import { dazzle } from './water-sun.js?v=2.819.0';
+import { dab, bare } from './world-shadow.js?v=2.819.0';
+import { dust } from './sprint-dust.js?v=2.819.0';
+import { company, topOf } from './together3d.js?v=2.819.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, gatesOf = L => L.flatMap((p, i) => p[3] === 2 ? [[(p[0] + L[(i + 1) % L.length][0]) / 2, (p[1] + L[(i + 1) % L.length][1]) / 2]] : []), HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -118,7 +118,7 @@ export async function village(o) {
   }
   /* ── and the world goes on ── the meadow, the lake, the Mountain (the owner, 29 Dec 2026: "I thought this was meant to be 1 map"). It comes on the side once the village stands. Until it lies
      there, and if it can't come, the village ends at its fence as before; then all that is left of the fence is a piece beside each road, and the gates stand open */
-  let going = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.818.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead }); if (!B || dead) { if (B) B.end(); return null; }
+  let going = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.819.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, clock: () => performance.now(), gone: () => dead }); if (!B || dead) { if (B) B.end(); return null; }
     B.step(0, { eye: eye.toArray(), cam: cam.position, eyes: cam, scene: S, day, fine: 0, vh: h }); B.group.updateMatrixWorld(true); await window.TPGL.ready(gl, B.group, cam, S, 6000, () => dead); if (dead) { B.end(); return null; } S.add(B.group); out = B; for (let i = 0; i < 90 && !dead && (later.length || kept.length || i < 3); i++) await new Promise(r => setTimeout(r, 34)); if (dead) return null;
     B.lay(); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true }); fence.end(); fence = F; S.add(F.group); return B; })().catch(e => { console.warn('beyond', e); return null; }));
   const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act || G.me.felt) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };

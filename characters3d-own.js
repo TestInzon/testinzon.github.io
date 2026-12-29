@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=9';
+import * as Wear from './characters3d-wear.js?v=10';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -435,7 +435,7 @@ function piece(C, key, P, hex, o) {
 }
 /* one from a file: on its bone like the others, or, on the body, following the same bones as the skin under it */
 function built(C, key, P, hex, o) {
-  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.key = key; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key); if (w && Wear.EARS.includes(key)) C.earsHeld = true;
+  const w = Wear.mesh(C, key, hex, o.detail === 'light'), q = new THREE.Group(), b = w && w.bone ? C.bones[w.bone] : C.root; q.name = C.id + '-own'; q.userData.key = key; q.userData.spot = P.spot; q.userData.thick = P.place === 'body' && w ? w.thick || .024 : 0; q.userData.legs = Wear.LEGS.includes(key); q.userData.under = q.userData.thick || /-sailor$/.test(key) /* a collar as wide as the shoulders */; if (w && Wear.EARS.includes(key)) C.earsHeld = true;
   if (w && w.bone) { const r = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) r.add(n.userData.rest); q.position.copy(r).negate(); }
   if (w && w.crest && C.bones.crest) C.bones.crest.scale.setScalar(q.userData.crest = w.crest);      // a hat presses the crest down
   if (w) { w.mesh.castShadow = w.mesh.receiveShadow = !!o.shadows; w.mesh.frustumCulled = o.cull !== false; q.add(w.mesh); }
@@ -443,6 +443,14 @@ function built(C, key, P, hex, o) {
 }
 /* what hangs round the neck lies over the clothes: as much wider, all round, as the cloth is thick */
 function over(q, cloth) { const f = 1 + cloth / .30, z = .04; q.position.x *= f; q.position.z = (q.position.z - z) * f + z; q.scale.x *= f; q.scale.z *= f; }
+/* on: what hangs round the neck lies down, as on a motorbike's tank; 'seat': somebody sits in a car */
+export function hang(C, on) {
+  for (const q of C.acc || []) { if (q.userData.place === 'neck') Wear.hang(q, on === true); const big = !!(on === 'seat' && BIG.test(q.userData.key) || C.packed && BACK.test(q.userData.key)); if (big !== !!q.userData.left) { q.userData.left = big; q.visible = !big; } }
+}
+/* what is so large on the back that a car's seat has no room for it waits until one has got out: the seat itself is behind the back there */
+const BIG = /-(throneseat|lifeshield|scepter|pillar)$/;
+/* one thing on the back at a time: with a folded glider there (ride-pack.js, C.packed) the others wait */
+const BACK = /-(throneseat|lifeshield|scepter|pillar|sheaf|swag|suitcase)$/;
 /* puts on what a character wears; it must stand at rest, as it is made. Gives back its own piece, or null when that is part of the model or
    left off; the others are in C.acc */
 export function putOn(C, o = {}) {

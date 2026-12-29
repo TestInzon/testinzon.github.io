@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.818.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.818.0';
-import { fit, model } from './models3d.js?v=2.818.0';
-import { makeRoad, bump } from './race-road.js?v=2.818.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.818.0';
-import { AIR, airOf } from './race-air.js?v=2.818.0';
+import { loadCharacter } from './characters3d.js?v=2.819.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.819.0';
+import { fit, model } from './models3d.js?v=2.819.0';
+import { makeRoad, bump } from './race-road.js?v=2.819.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.819.0';
+import { AIR, airOf } from './race-air.js?v=2.819.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -544,7 +544,7 @@ function decalTex(name, th) {
 const held = a => clamp(a, -.12, .12);
 const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
 const LEGS = { wommy: .66, lumi: .5, koki: .66, koda: .66, paddy: .66, kiki: .5, wally: .56, maggie: .5 };   // feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
-const tuck = c => { const b = c.bones, k = LEGS[c.id] || 1, w = c.id === 'wally'; if (b.tail1) b.tail1.scale.setScalar(w ? .36 : TAIL); for (const q of [b.legL, b.legR]) if (q) { q.scale.setScalar(k); if (w) q.position.x *= .66; } };
+const tuck = c => { const b = c.bones, k = LEGS[c.id] || 1, w = c.id === 'wally'; if (b.tail1) b.tail1.scale.setScalar(w ? .36 : TAIL); for (const q of [b.legL, b.legR]) if (q) { q.scale.setScalar(k); if (w) q.position.x *= .66; } if (c.rests) c.rests('seat'); };
 function nameTex(label, col, me, team, bot) {
   const sign = bot && typeof botSignDraw === 'function' ? botSignDraw : null, gap = sign ? 130 : 0;   // the robot and the space before it: the picture grows to the left, so the letters stay as large as anybody's
   const cv = document.createElement('canvas'); cv.width = 640 + gap; cv.height = 200;

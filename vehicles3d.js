@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.818.0';
+import { fit, coated } from './models3d.js?v=2.819.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -124,7 +124,7 @@ export const VEHICLES = {
     for (const [x, q] of [[1.12, .1], [-1.06, -.2]]) P(L, new THREE.TorusGeometry(.56, .1, 8, 20, 1.9), c.main, [x, .46, 0], [0, 0, .62 + q], [1, 1, 1.5]);
     P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, .325], [0, .1, 0], [1.2, .7, .3]); P(L, new THREE.TorusGeometry(.2, .035, 6, 18), c.trim, [.32, 1.02, -.325], [0, .1, 0], [1.2, .7, .3]);
     const body = fit(mesh(L), 'motorbike', 'body', c), glass = fit(mesh([]), 'motorbike', 'glass', c); r.add(body, glass); const f = fit(wheel(.48, .27, c.trim), 'motorbike', 'wf', c), b = fit(wheel(.48, .31, c.trim), 'motorbike', 'wf', c); f.position.set(1.12, .48, 0); b.position.set(-1.06, .48, 0); r.add(f, b);
-    return { root: r, wheels: [f, b], wr: .48, holds: bars(r, 'motorbike', c), tails: { finn: [1.3, 0, 0, .45, 0], koki: 1.0, paddy: .55, roo: .38, wally: .45, maggie: .45, lumi: .5 }, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .16, lean: -.16 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
+    return { root: r, wheels: [f, b], wr: .48, holds: bars(r, 'motorbike', c), tails: { finn: [1.3, 0, 0, .45, 0], koki: 1.0, paddy: .55, roo: .38, wally: .45, maggie: .45, lumi: .5 }, lies: true, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .16, lean: -.16 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
   } },
   skateboard: { make(c) {
     const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2.2), 0, 1)) + .001;
@@ -168,5 +168,5 @@ export function helm(key, cy, wear) {
 export function mount(V, who) {
   const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / ((h.tall ?? h.head.top) - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
   if (V.holds && !s.stand && s.pose !== 'fly') s.lean = -.16 - (h.id === 'maggie' ? .20 : h.id === 'kiki' ? .08 : 0); who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? 0 : s.pose === 'fly' ? -.95 * k : -.32, 0);
-  g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); who.aside = V.tails && V.tails[who.id] || null; if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
+  g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); if (V.lies && who.rests) who.rests(true); who.aside = V.tails && V.tails[who.id] || null; if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
 }

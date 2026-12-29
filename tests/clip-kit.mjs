@@ -2,6 +2,7 @@
 // Everything the site draws is run here with a pretend renderer; whatever it would have drawn is measured instead.
 import fs from "fs"; import path from "path"; import { pathToFileURL, fileURLToPath } from "url"; import { registerHooks } from "module";
 
+if (process.env.TP_SOON) globalThis.TP_SOON = 1;      // the pieces still waiting for their places, too
 export const ROOT = path.resolve(process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
 const VENDOR = pathToFileURL(path.join(ROOT, "vendor/three-0.160.0.module.min.js")).href;
 /* three.js with a renderer that draws nothing and hands every picture to `seen` */
@@ -15,7 +16,9 @@ const G = globalThis; G.window = G.self = G; G.document = { ...element(), create
 G.Image = function () { return element(); }; G.document.dispatchEvent = G.dispatchEvent = () => true; G.requestAnimationFrame = () => 0; G.cancelAnimationFrame = () => {}; G.matchMedia = () => ({ matches: false, addEventListener() {} }); G.innerWidth = 390; G.innerHeight = 700; G.devicePixelRatio = 1; G.addEventListener = () => {}; G.removeEventListener = () => {}; G.location = { search: "", href: "http://x/", pathname: "/" }; G.createImageBitmap = async () => ({ width: 4, height: 4, close() {} });
 G.TPGL = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "awake" ? () => true : k === "free" ? () => {} : quiet() });
 for (const k of ["localStorage", "sessionStorage"]) try { Object.defineProperty(G, k, { value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true }); } catch (e) {}
-G.fetch = async u => { const f = String(u && u.url || u).split("?")[0], p = f.startsWith("file:") ? new URL(f) : path.join(ROOT, f.replace(/^https?:\/\/[^/]*/, "")); if (!fs.existsSync(p)) return { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0) }; const b = fs.readFileSync(p), ab = () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length); return { ok: true, status: 200, arrayBuffer: async () => ab(), json: async () => JSON.parse(b), text: async () => b.toString(), blob: async () => new Blob([ab()]) }; };
+/* a model that was asked for and isn't there: on the site it is simply not worn, so it would pass as "touches nothing" (29 Dec 2026: the throne's file was lost and measured as fine) */
+export const LACKING = new Set();
+G.fetch = async u => { const f = String(u && u.url || u).split("?")[0], p = f.startsWith("file:") ? new URL(f) : path.join(ROOT, f.replace(/^https?:\/\/[^/]*/, "")); if (!fs.existsSync(p)) { if (/\.w3d$/.test(p)) LACKING.add(path.relative(ROOT, p instanceof URL ? fileURLToPath(p) : p)); return { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0) }; } const b = fs.readFileSync(p), ab = () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length); return { ok: true, status: 200, arrayBuffer: async () => ab(), json: async () => JSON.parse(b), text: async () => b.toString(), blob: async () => new Blob([ab()]) }; };
 
 /* a site file, with the number its own pages use for it, so that it isn't loaded twice */
 export const load = f => import(pathToFileURL(path.join(ROOT, f.split("?")[0])).href + (f.includes("?") ? "?" + f.split("?")[1] : ""));
@@ -125,7 +128,7 @@ export class Look {
   put(who, a, b, deep, at, say) { if (deep < this.least) return; const k = who + "|" + a + "|" + b, q = this.found.get(k); if (!q || q.deep < deep) this.found.set(k, { who, a, b, deep, at: at.map(v => +v.toFixed(3)), say }); }
   missing(text) { this.found.set(text, { who: 'NOT MEASURED', a: text, b: 'the list', deep: 9, at: [0, 0, 0], say: 'see the file' }); }
   scene(S, say, o = {}) {
-    this.frames++; S.updateMatrixWorld(true); const A = bodies(S).map(m => { const root = m.parent, k = root.getWorldScale(new T.Vector3()).x, s = skin(m), worn = []; root.traverseVisible(q => { if (q !== m && solid(q) && !q.isSkinnedMesh && q.name !== 'lining') worn.push(q); }); return { m, root, id: m.name.replace("-body", ""), k, s, worn: worn.map(q => ({ o: q, name: this.name(q, root) || piece(q, root), box: boxOf(q) })) }; });
+    this.frames++; S.updateMatrixWorld(true); const A = bodies(S).map(m => this.somebody(m));
     for (const a of A) { this.self(a, say); for (const w of a.worn) this.worn(a, w, say); if (!o.alone) this.pieces(a, say); }
     if (o.alone) return A;
     const things = []; S.traverseVisible(q => { if (solid(q) && !q.isSkinnedMesh && !A.some(a => under(q, a.root))) things.push(q); });
@@ -134,6 +137,10 @@ export class Look {
     if (o.feet !== false && !this.sitting) for (const a of A) this.feet(a, things, say);
     return A;
   }
+  /* only what somebody wears against what else they wear: the body itself was measured with each piece alone */
+  together(S, say) { this.frames++; S.updateMatrixWorld(true); const A = bodies(S).map(m => this.somebody(m, false)); for (const a of A) this.pieces(a, say); return A; }
+  somebody(m, body = true) { const root = m.parent, worn = []; root.traverseVisible(q => { if (q !== m && solid(q) && q.name !== 'lining' && !/-body$/.test(q.name)) worn.push(q); });
+    return { m, root, id: m.name.replace("-body", ""), k: root.getWorldScale(new T.Vector3()).x, s: body ? skin(m) : null, worn: worn.map(q => { const o = q.isSkinnedMesh ? stiff(q) : q; return { o, name: this.name(q, root) || piece(q, root), box: o.userData.box || boxOf(o) }; }) }; }
   /* the first body in a scene, as scene() measures it: for air() */
   body(S) { const m = bodies(S)[0]; return { m, root: m.parent, id: m.name.replace("-body", ""), k: m.parent.getWorldScale(new T.Vector3()).x, s: skin(m) }; }
   /* points of a shape inside the skin, and points of the skin inside the shape */
@@ -169,6 +176,8 @@ export class Look {
     for (const [n, F] of half.entries()) { if (!F.length) continue; let low = 9e9; for (const i of F) low = Math.min(low, s.P[i * 3 + 1]); let gap = 9e9, sink = 0, at = null; for (const i of F) { const y = s.P[i * 3 + 1]; if (y > low + .05 * k) continue; const x = s.P[i * 3], z = s.P[i * 3 + 2]; let h = null; for (const w of W) { const g = w.below(x, low + .28 * k, z, 1.2 * k); if (g !== null && (h === null || g > h)) h = g; } if (h === null) continue; gap = Math.min(gap, y - h); if (h - y > sink) { sink = h - y; at = [x, y, z]; } } if (gap < 9e8) gaps.push(gap / k); if (at) this.put(a.id, "foot in the ground", "ground", sink / k, at, say); }
     if (gaps.length) this.stand = Math.min(...gaps); if (gaps.length && !this.flying && Math.min(...gaps) > .02) this.put(a.id, "feet above the ground", "ground", Math.min(...gaps), [0, 0, 0], say); }
 }
+/* what bends with the body (a cape, a staff on the back) as it stands just now: a plain shape in the world. (Until 29 Dec 2026 these were left out, and nobody noticed.) */
+const stiff = q => { const s = skin(q), g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(s.P, 3)); g.setIndex(new T.BufferAttribute(Uint32Array.from(s.I), 1)); const o = new T.Mesh(g, q.material); o.name = q.name; o.userData = { ...q.userData, box: [s.lo, s.hi] }; o.matrixAutoUpdate = false; return o; };
 /* corners and, where a shape has few, points in between */
 const dust = new WeakMap(), grains = s => { let d = dust.get(s); if (d) return d; const L = Array.from(s.P), P = s.P, I = s.I; if (P.length < 18000) for (let t = 0; t < I.length; t += 3) for (const [u, v, w] of [[.5, .5, 0], [0, .5, .5], [.5, 0, .5], [.34, .33, .33]]) for (let k = 0; k < 3; k++) L.push(P[I[t] * 3 + k] * u + P[I[t + 1] * 3 + k] * v + P[I[t + 2] * 3 + k] * w); dust.set(s, d = Float32Array.from(L)); return d; };
 const worlds = new WeakMap(); function world(q, lo, hi, k) { const key = q.matrixWorld.elements.join(), h = worlds.get(q); if (h && h.key === key) return h.w; const s = shape(q.geometry), P = new Float32Array(s.P.length), e = q.matrixWorld.elements; for (let i = 0; i < P.length; i += 3) { const x = s.P[i], y = s.P[i + 1], z = s.P[i + 2]; P[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; } const w = new Tree(P, s.I); worlds.set(q, { key, w }); return w; }

@@ -67,11 +67,11 @@ def _stone(K,stone):
 def namestone(K): _stone(K,('#ffffff','pearl'))
 @world('namestoneg','neck')
 def namestoneg(K): _stone(K,('#ffe596','glory'))
-def slung(K,turn,L0,L1,rad,k):
+def slung(K,turn,L0,L1,rad,k,dy=0):
     """something long carried on the back like a hero's weapon, from L0 to L1 along its own y: it leans just as far back as head, ears and tail
     need, and lies on the back otherwise: the straightest line behind all of them. rad(y) = how thick it is there"""
     from scipy.optimize import linprog
-    b=K.b; th=-turn*D; y0=MID[b.n]+dict(roo=.10,wally=.10,paddy=.06).get(b.n,.04); d=np.array([-math.sin(th),math.cos(th)]); t=np.linspace(L0,L1,45); c=[]
+    b=K.b; th=-turn*D; y0=MID[b.n]+dy+dict(roo=.10,wally=.10,paddy=.06).get(b.n,.04); d=np.array([-math.sin(th),math.cos(th)]); t=np.linspace(L0,L1,45); c=[]
     if not hasattr(b,'allT'): b.allT=BVHTree.FromPolygons(b.P.tolist(),b.F.tolist())
     for q in t:
         r=rad(q)*k; z=[]
@@ -82,7 +82,7 @@ def slung(K,turn,L0,L1,rad,k):
     up=nrm(np.array([d[0],d[1],a[1]])); z=nrm(np.array([0,0,-1.])-up*(-up[2])); m=np.eye(4); m[:3,:3]=np.c_[np.cross(up,z),up,z]; m[:3,3]=[0,y0,a[0]]; return m@S(k)
 @world('scepter','body')      # 6  2:27  the owner: "make the iron scepter more grander": a king's, with a crown round its orb and dark iron wound about its staff
 def scepter(K):
-    shine(K); K.ink('g3','#7a3c06','glory'); k=dict(sunny=.86,finn=1.02,roo=1.22,wally=1.22).get(K.b.n,1.30); m=slung(K,34,-.64*k,.84*k,lambda q:.165 if q>.36*k else .060 if q<-.56*k else .040,k); sling(K,'g2',.026,s=1)
+    shine(K); K.ink('g3','#7a3c06','glory'); k=dict(sunny=.86,finn=1.02,roo=1.22,wally=1.22).get(K.b.n,1.30); tu,dy=dict(finn=(64,-.1),wommy=(54,-.1),lumi=(54,0),sunny=(54,-.1),koda=(54,0),paddy=(54,-.1),kiki=(54,0),roo=(44,-.1),wally=(44,-.2),maggie=(54,0)).get(K.b.n,(54,0)); m=slung(K,tu,-.64*k,.84*k,lambda q:.165 if q>.36*k else .060 if q<-.56*k else .040,k,dy); sling(K,'g2',.026,s=1)
     with on(K,back(K,MID[K.b.n])):
         K.ball(m@T(0,-.655,0),.050,'lt',16); K.lathe([(.020,-.625),(.046,-.615),(.050,-.600),(.040,-.585),(.030,-.560),(.031,-.545),(.031,.300),(.034,.312),(.046,.330),(.034,.350),(.028,.366),(.052,.390),(.094,.430),(.104,.446),(.094,.460),(.001,.462)],m,['g2']*4+['g']*2+['g2']*3+['g']*4+['g2']*2,26)
         for p in (0,180): a=np.linspace(0,1,K.n(64,30,150)); w=a*2*np.pi*3.5+p*D; K.tube(ap(m,np.c_[np.sin(w)*.031,mix(-.36,.285,a),np.cos(w)*.031]),.0135,'g3' if p else 'lt',K.n(6,4))
@@ -97,7 +97,7 @@ def scepter(K):
 @world('daystar','head')      # 7  2:28, 22:16  it floats over a thin ring
 def daystar(K):
     shine(K); m=top(K,.030); ringof(K,m@T(0,.012,0)@R('x',90),.185,.0230,'g',52,9); [K.ball(m@R('y',a)@T(0,.018,.190),.027,'lt',11) for a in range(0,360,45)]
-    q=m@T(0,.350,0)@S(1.12)
+    q=m@T(0,.350,0)@S(1.12) if not getattr(K.b,'low',0) else m@T(0,.195,.12)@S(.80)      # in a picture without much room above the head it floats lower
     for r,R1,R2,d,ink in ((0,.235,.074,.062,'g'),(45,.150,.076,.050,'lt')):
         star(q@R('z',r),K,R1,R2,d,ink,4); star(q@R('z',r)@R('y',180),K,R1,R2,d,ink,4)
     K.ball(q@S(1,1,.9),.052,'lt',14)
@@ -132,7 +132,7 @@ def pillar(K):
         K.box(m@T(0,l1-.030,0)@R('x',-90),.250,.215,.030,'g2',.009); K.box(m@T(0,l1-.006,0)@R('x',-90),.280,.240,.020,'g',.007); star(m@T(0,l1-.078,.090),K,.030,.013,.010,'lt',5)
 @world('threenames','head')      # 11  3:12, on the forehead as in 22:4
 def threenames(K):
-    f=H(K); shine(K); K.ink('g3','#7a3c06','glory'); y=lambda a:mix(.030,-.030,sm(30,150,side(a))); loop(K,f,y,.012,.011,.026,'g',90,10); [loop(K,f,lambda a,d=d:y(a)+d,.018,.0090,.0090,'g2',90,6) for d in (.030,-.030)]
+    f=H(K); shine(K); K.ink('g3','#7a3c06','glory'); y=lambda a:mix(.030,-.030,sm(30,150,side(a))); loop(K,f,y,tucked(K,y,.012),.011,.026,'g',90,10); [loop(K,f,lambda a,d=d:y(a)+d,tucked(K,y,.018),.0090,.0090,'g2',90,6) for d in (.030,-.030)]
     for a,h,w in ((0,.142,.225),(43,.114,.180),(-43,.114,.180)):
         m=f.M(a,y(float(a))+.006,.030); o=np.array([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2-.012],[w*.22,h/2],[0,h/2+(.034 if a==0 else .022)],[-w*.22,h/2],[-w/2,h/2-.012]]); K.slab(o,m,.032,'lt',.008); K.tube(ap(m,np.c_[o,0*o[:,0]+.012]),.0105,'g2',6,closed=True)
         for i in range(3 if a==0 else 2): x=w*(.34,.26,.34)[i]; t=np.linspace(-x,x,K.n(13,7)); K.tube(ap(m,np.c_[t,h*(.24-.27*i)+(-.004 if a else 0)+.0045*np.sin(np.linspace(0,14+3*i,len(t))),0*t+.0175]),.0058,'g3',4)

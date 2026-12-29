@@ -9,7 +9,7 @@ WORLD={}
 # A head is round and a foot is flat: what stands on one is bent down over it, its lowest part most (SIT: how high up that reaches), or there is air under its
 # rim. The head under a piece is a small table: 16 ways round, five steps out (LR). Bent here for the pictures and for what is written for each character; a
 # file that serves all ten stays flat (FLAT) and brings the ten tables along, and characters3d-wear.js does the same with them.
-SIT=dict(breadbasket=.13,trophy=.10,sandcastle=.10,ferry=.12,funnel=.14,cloud=.16,snowglobe=.11,bigstamp=.10,lifecrown=.80,daystar=.12); LR=.08; FLAT=[False]; LEVEL=('lifecrown','daystar'); LIFT=dict(ferry=.034,daystar=.008,sandcastle=.010)      # a ring stays a plain ring: it is only tilted
+SIT=dict(breadbasket=.13,trophy=.10,sandcastle=.10,ferry=.12,funnel=.14,cloud=.16,snowglobe=.11,bigstamp=.10,lifecrown=.80,daystar=.12); LR=.08; FLAT=[False]; LEVEL=('lifecrown','daystar'); LIFT=dict(ferry=.034,daystar=.030,sandcastle=.010)      # a ring stays a plain ring: it is only tilted
 def lay(K):
     """how high the head is under the piece, in the piece's own measure, against its middle"""
     b=K.b if K.b.kind!='lite' else FULL.setdefault(K.b.n,None) or FULL.update({K.b.n:Body(K.b.n)}) or FULL[K.b.n]; i=np.linalg.inv(K.seat); up=nrm(K.seat[:3,1]); H_=np.zeros((5,16))
@@ -18,7 +18,7 @@ def lay(K):
             o=ap(K.seat,np.array([[math.sin(w*np.pi/8)*q*LR,0,math.cos(w*np.pi/8)*q*LR]]))[0]; h=b.head.ray_cast(Vector(o+up*1.2),Vector(-up))[0]; H_[q,w]=ap(i,np.array([list(h)]))[0][1] if h else -9
     H_-=H_[0,0]; g=np.clip(H_+.018*np.minimum(1,np.arange(5)*LR/.2)[:,None],-.17,.06); g[1:]=(np.roll(g[1:],1,1)+2*g[1:]+np.roll(g[1:],-1,1))/4
     if K.name in LEVEL:
-        w=np.arange(16)*np.pi/8; o=g; q0=g.mean(1,keepdims=True); g=np.array([q.mean()+2*(q*np.sin(w)).mean()*np.sin(w)+2*(q*np.cos(w)).mean()*np.cos(w) for q in g]); g=q0+(g-q0)*(.45 if K.name=='daystar' else .8); g+=max(0,(o-g)[2 if K.name=='daystar' else 3].max())*(1 if K.name=='daystar' else .7)
+        w=np.arange(16)*np.pi/8; o=g; q0=g.mean(1,keepdims=True); g=np.array([q.mean()+2*(q*np.sin(w)).mean()*np.sin(w)+2*(q*np.cos(w)).mean()*np.cos(w) for q in g]); g=q0+(g-q0)*.8; g+=max(0,(o-g)[2 if K.name=='daystar' else 3].max())*(1 if K.name=='daystar' else .7)
     g+=LIFT.get(K.name,0); return g.round(3)
 def settle(K,h):
     g=lay(K); i=np.linalg.inv(K.seat)
@@ -29,6 +29,7 @@ def world(name,place,bone=None):
     def f(fn0):
         def fn(K):
             K.name=name; fn0(K)
+            if name in SNUG: snug(K,K.tm)
             if name in SIT and not FLAT[0]: settle(K,SIT[name])
             if getattr(K,'cloth',None) and K.b.kind=='face': i,m,n=K.cloth; K.parts[i]['V']=over(K,m,K.parts[i]['V'],n)
         WORLD[name]=place
@@ -37,14 +38,17 @@ def world(name,place,bone=None):
     return f
 # where something stands on the head: how far forwards, how large, how far it leans back, and what of a crest stays up
 TOP=dict(finn=(.10,1.22,6),wommy=(.05,1.20,-2),lumi=(-.02,1.34,-3),sunny=(.0,1.02,-2),koda=(.02,1.42,-3),paddy=(.02,1.38,-3),kiki=(.10,1.16,2),roo=(.12,.80,9),wally=(.12,.80,9),maggie=(.10,1.18,2))
-CURLS=dict(openbook=(.075,1.),bigstamp=(0,1.30),snowglobe=(.0,1.24))      # Sunny has a ring of small curls on top: a thing goes over them, or stands among them
+CURLS=dict(sandcastle=(.135,1.16),ferry=(.125,1.10),openbook=(.075,1.),bigstamp=(.115,1.2),snowglobe=(.115,1.2),cloud=(.115,1.1))      # Sunny has a ring of small curls on top: a thing goes over them, or stands among them
 # ears and Finn's fin stay out of what stands on the head: how much smaller it is there, and how far further forwards (found by keep_clear.py)
-FITS=dict(finn=dict(breadbasket=(0.84,0.05), pumpkin=(0.92,0.05), sandcastle=(0.98,0.05), ferry=(0.92,0.05), cloud=(0.92,0.05), lifecrown=(0.94,0.12), daystar=(1,0.02)),
-  wommy=dict(breadbasket=(0.84,0.05), pumpkin=(0.92,0.05), sandcastle=(0.92,0), ferry=(0.82,0), openbook=(0.74,0.04), cloud=(0.82,0.05), bigstamp=(1,0.02), lifecrown=(0.86,0.1)),
-  koda=dict(openbook=(0.9,0), cloud=(0.88,0), lifecrown=(0.96,0)),
-  paddy=dict(ferry=(0.96,0), openbook=(0.96,0), cloud=(0.84,0), lifecrown=(0.94,0)),
-  roo=dict(breadbasket=(1,0.08), pumpkin=(1,0.04), sandcastle=(1,0.04), ferry=(1,0.08), openbook=(0.84,0.1), cloud=(1,0.1), bigstamp=(0.94,0), lifecrown=(0.98,0.12), daystar=(1,0.02)),
-  wally=dict(breadbasket=(0.98,0.08), pumpkin=(1,0.06), sandcastle=(1,0.06), ferry=(1,0.08), snowglobe=(0.98,0), openbook=(1,0.08), cloud=(1,0.1), bigstamp=(1,0.02), lifecrown=(1,0.12), daystar=(0.98,0.02)))
+FITS=dict(finn=dict(breadbasket=(0.84,0.05), pumpkin=(0.94,0.05), sandcastle=(0.73,0), ferry=(0.73,0.02), cloud=(0.79,0.02), bigstamp=(1,-0.02), lifecrown=(0.72,0), daystar=(1,0.02)),
+  wommy=dict(breadbasket=(0.84,0.05), pumpkin=(0.85,0), sandcastle=(0.73,0), ferry=(0.73,0), snowglobe=(1,-0.02), openbook=(0.7,0.04), cloud=(0.7,0), bigstamp=(0.88,0), lifecrown=(0.72,0)),
+  lumi=dict(lifecrown=(0.88,0), sandcastle=(0.67,0), ferry=(0.7,0), snowglobe=(1,-0.05), cloud=(0.73,0), bigstamp=(1,-0.08)),
+  sunny=dict(sandcastle=(0.97,0), lifecrown=(0.94,0)),
+  koda=dict(sandcastle=(0.91,0), ferry=(0.94,0), openbook=(0.91,0), cloud=(0.88,0), lifecrown=(0.96,0)),
+  paddy=dict(sandcastle=(0.86,0), ferry=(0.94,0), openbook=(0.94,0), cloud=(0.85,0), lifecrown=(0.94,0)),
+  roo=dict(breadbasket=(1,0.08), pumpkin=(1,0.04), sandcastle=(0.79,0.02), ferry=(0.73,0.02), openbook=(0.85,0.1), cloud=(0.85,0.06), bigstamp=(1,0.02), lifecrown=(0.88,0.08), daystar=(1,0.02)),
+  wally=dict(breadbasket=(0.98,0.08), pumpkin=(1,0.06), sandcastle=(0.73,0.02), ferry=(0.67,0.02), snowglobe=(0.92,0), openbook=(1,0.08), cloud=(0.79,0.04), bigstamp=(1,0.02), lifecrown=(0.85,0.06), daystar=(0.98,0.02)))
+TALL=('pumpkin','sandcastle','trophy','funnel','ferry','snowglobe','cloud','bigstamp','lifecrown','daystar','umbrella','breadbasket')      # in a profile picture these stay whole (portraits.py)
 ONCE=('breadbasket','pumpkin','sandcastle','trophy','funnel','ferry','snowglobe','openbook','cloud','bigstamp','lifecrown','daystar')
 def top(K,sink=.03,k=1.,crest=.30,turn=0.):
     z,s,t=TOP[K.b.n]; fk,fz=FITS.get(K.b.n,{}).get(K.name,(1,0)); s*=fk; z+=fz; up,wide=CURLS.get(K.name,(0,1)) if K.b.n=='sunny' else (0,1); sink-=up; k*=wide
@@ -57,8 +61,29 @@ def sling(K,ink,w=.030,h=None,s=1,out=.010,lean=.95,th=.4):
     """a strap round the body, over one shoulder and under the other arm"""
     h=MID[K.b.n]+.10 if h is None else h; f=K.b.frame('body',[0,h,Z0[K.b.n]],0,s*lean); a=np.linspace(0,360,K.n(60,30,140),endpoint=False); r=f.r(a,0*a); r=ni.gaussian_filter1d(ni.maximum_filter1d(np.minimum(r,np.median(r)*1.5),3,mode='wrap'),1.2,mode='wrap')+out; P=f.p(a,r,0*a); return K.tube(P,w,ink,K.n(8,5),closed=True,up=nrm(P-f.p(a,0*a,0*a)),flat=th)
 SIDE2=dict(wommy=(50,.03),koda=(47,.05),paddy=(50,.04),roo=(48,.05),wally=(46,.05))
+# a stick behind the ear: its end keeps away from the eye, and its tip goes up in front of an ear, never through it (roll, further round, higher)
+SNUG=('treefruit','bookworm')
+STICK=lambda K,roll:(roll,12,.045) if K.b.n in('finn','lumi','sunny','kiki','maggie') else (dict(wommy=-6,roo=16,wally=16).get(K.b.n,-14),-8 if K.b.n in('roo','wally') else 0,.0)
 def temple(K,out=0.,roll=0.,da=0.,dy=0.):
-    a,y=SIDE2.get(K.b.n) or _e.SIDE[K.b.n]; return H(K).M(a+da,y+dy,out,roll=roll)
+    a,y=SIDE2.get(K.b.n) or _e.SIDE[K.b.n]; K.tm=H(K).M(a+da,y+dy,out,roll=roll); return K.tm
+def whole(K): return K.b if K.b.kind not in('lite','face') else FULL.setdefault(K.b.n,None) or FULL.update({K.b.n:Body(K.b.n)}) or FULL[K.b.n]
+def tucked(K,y,out,deep=-.030,near=.045):
+    """a band round the head goes under the roots of the ears, never through an ear: it slips below the skin just before one and comes out behind it"""
+    b=whole(K); E=b.P[b.wear>.45]
+    if not len(E): return out
+    f=H(FakeK(b)); a=np.arange(0,360,3.); o0=out(a) if callable(out) else np.full(len(a),out); P=f.on(a,o0,y(a)); d=np.array([np.linalg.norm(E-p,axis=1).min() for p in P]); u=sm(near+.045,near,d); u=ni.gaussian_filter1d(ni.maximum_filter1d(u,3,mode='wrap'),1.2,mode='wrap')
+    return lambda x:(lambda k,o:o*(1-k)+deep*k)(np.interp(np.asarray(x)%360,np.r_[a,360],np.r_[u,u[:1]]),out(x) if callable(out) else out)
+class FakeK:
+    def __init__(s,b): s.b=b
+def snug(K,m,least=.004):
+    """what sits at the temple is pushed inwards until its middle touches the head"""
+    if K.b.kind=='face': return
+    V=np.concatenate([q['V'] for q in K.parts]); c=V.mean(0); r=np.linalg.norm(V-c,axis=1); V=V[r<r.max()*.5]; inn=-nrm(m[:3,2])
+    for _ in range(4):
+        d=np.array([ (lambda h:0 if (np.array(p)-np.array(h[0]))@np.array(h[1])<0 else h[3])(K.b.head.find_nearest(Vector(p))) for p in V[::max(1,len(V)//600)]]); g=np.partition(d,int(len(d)*.05))[int(len(d)*.05)]-least
+        if g<.001: break
+        V=V+inn*g
+        for q in K.parts: q['V']=q['V']+inn*g
 def over(K,m,V,n):
     """in the profile pictures a head is as it was drawn, not as in 3D: what lies on it like a cloth is laid over it there, so no forehead shows through its rim"""
     H=K.b.head; c=ap(m,np.array([[0,-.26,0]]))[0]; V=V.copy()
@@ -99,7 +124,7 @@ def bunting(K):
 # ------------------------------------------------------------------ 2 harvest
 @world('pumpkin','head')
 def pumpkin(K):
-    K.ink('pump','#f28a2e','shell',True); K.ink('pump2','#dd6f1c','shell',True); K.ink('stem','#6f8f3a','wood'); K.ink('leaf','#6fb245','leaf'); m=top(K,.065); n=9; R0=.275
+    K.ink('pump','#f28a2e','wood',True); K.ink('pump2','#dd6f1c','wood',True); K.ink('stem','#6f8f3a','wood'); K.ink('leaf','#6fb245','leaf'); m=top(K,.065); n=9; R0=.275
     def row(t):      # t 0 below .. 1 at the stem
         ph=mix(-62,90,t)*D; return lambda a:(R0*np.cos(ph)**.85*(1-.085*(1-np.abs(np.cos(n*a/2))**.7)) if np.cos(ph)>1e-6 else 0*a+.001,.165+.165*np.sin(ph)-.055*np.exp(-((1-t)/.16)**2))
     wavy(K,m,[row(t) for t in np.linspace(0,.985,K.n(18,9))],lambda i,u:'pump2' if (u*n+.5)%1<.10 or (u*n+.5)%1>.90 else 'pump',144)
@@ -176,7 +201,7 @@ def opal(K):
 # ------------------------------------------------------------------ 6 the camp
 @world('marshmallow','ear')
 def marshmallow(K):
-    K.ink('stick','#8a5a34','wood'); K.ink('mal','#fff6e6','petal',True); K.ink('toast','#e7a95a','petal',True); K.ink('burnt','#7b4a26','petal'); K.ink('leaf','#6fb245','leaf'); m=temple(K,.008,-34)@S(1.3); P=np.array([[0,-.13,0],[.006,.05,.004],[-.004,.34,.0]]); K.tube(ap(m,spline(P,K.n(8,4))),np.linspace(.012,.009,K.n(8,4)),'stick',K.n(7,5))
+    K.ink('stick','#8a5a34','wood'); K.ink('mal','#fff6e6','petal',True); K.ink('toast','#e7a95a','petal',True); K.ink('burnt','#7b4a26','petal'); K.ink('leaf','#6fb245','leaf'); m=temple(K,.004,*STICK(K,-34))@S(1.3); P=np.array([[0,-.13,0],[.006,.05,.004],[-.004,.34,.0]]); K.tube(ap(m,spline(P,K.n(8,4))),np.linspace(.012,.009,K.n(8,4)),'stick',K.n(7,5))
     def mal(y,k,q,burnt=False): K.lathe([(.001,-.050),(.040,-.052),(.056,-.040),(.061,-.012),(.060,.018),(.055,.040),(.040,.052),(.001,.050)],m@T(0,y,0)@R('z',q)@S(k),['burnt' if burnt else 'toast']+['toast']*2+['mal']*2+['toast','burnt' if burnt else 'toast'],24,70)
     mal(.150,1.,6); mal(.262,.95,-8,True); K.blade(m@T(0,-.02,.0)@R('z',-60),.085,.026,'leaf',.02,.4,.3,.15,(7,5)); K.tube(ap(m,np.array([[.050,.125,.02],[.060,.085,.02],[.058,.065,.02]])),np.array([.012,.010,.013]),'mal',6)
 @world('fireflies','neck')
@@ -192,7 +217,8 @@ def gullbird(K,m):
 @world('ferry','head')
 def ferry(K):
     K.ink('hull','#2fa68f','shell',True); K.ink('cream','#fff4d8','shell'); K.ink('deck','#e0b070','wood'); K.ink('win','#35506e','glass'); K.ink('fun','#f7c531','shell'); K.ink('dark','#2e3440','shell'); K.ink('sea','#59b9e8','glass'); K.ink('foam','#ffffff','petal'); K.ink('bird','#ffffff','petal'); K.ink('grey','#b9c4d0','petal'); K.ink('beak','#f5923a','petal'); K.ink('eye','#26222b','plastic'); K.ink('ring','#f4695c','shell'); m=top(K,.040,.98,turn=62)
-    wavy(K,m@S(1.1,1,.92),[lambda a:(.0*a+.255,.0*a-.030),lambda a:(.275+.010*np.sin(9*a),.020+.012*np.sin(9*a)),lambda a:(.235+.0*a,.038+.010*np.sin(7*a+1)),lambda a:(.0*a+.001,.030+0*a)],lambda i,u:'foam' if i==1 and int(u*36)%4==0 else 'sea',72,lies=True)
+    wl=lambda r,y,h:(lambda a:(r+(.010*np.sin(9*a) if r>.24 else 0*a),y+h*np.sin(7*a+r*22)+0*a)); wavy(K,m@S(1.1,1,.92),[wl(.255,-.030,0)]+[wl(.275,.014,.010)]+[wl(r,.036,.007*min(1,r/.12)) for r in (.245,.21,.17,.13,.09,.05)]+[wl(.001,.036,0)],'sea',72,lies=True)
+    a=np.linspace(0,2*np.pi,K.n(72,36),endpoint=False); K.tube(ap(m@S(1.1,1,.92),np.c_[np.sin(a)*(.272+.010*np.sin(9*a)),.022+.010*np.sin(7*a+6.05),np.cos(a)*(.272+.010*np.sin(9*a))]),.0135,'foam',K.n(7,4),closed=True)
     n=K.n(40,20,80); a=np.linspace(0,2*np.pi,n,endpoint=False); ov=lambda L,w,y:np.c_[np.sign(np.cos(a))*np.abs(np.cos(a))**1.0*L,0*a+y,np.sign(np.sin(a))*np.abs(np.sin(a))**.72*w]; R_=[ov(.21,.075,.020),ov(.262,.100,.075),ov(.275,.106,.098),ov(.275,.106,.110),ov(.262,.096,.110),ov(.258,.092,.100),ov(.01,.01,.100)]; K.add(ap(m,np.concatenate(R_)),grid(7,n,True),np.repeat(np.array(['hull','hull','cream','cream','cream','deck'],object),n),40)
     K.box(m@T(0,.140,0)@R('x',90),.36,.130,.075,'cream',.030); K.box(m@T(0,.182,0)@R('x',90),.40,.155,.012,'deck',.040); K.box(m@T(0,.212,0)@R('x',90),.22,.105,.052,'cream',.026); K.box(m@T(0,.243,0)@R('x',90),.25,.125,.011,'hull',.034)
     for s in (1,-1):
@@ -203,11 +229,10 @@ def ferry(K):
     q=m@T(-.150,.243,0)@R('y',-62); gullbird(K,q@S(1.15))
 @world('sailor','neck','skin')
 def sailor(K):
-    K.ink('navy','#2f56a6','cloth',True); K.ink('white','#fffaf2','cloth'); K.ink('red','#ee5a4f','cloth'); S0=skin(K); nl=NL[K.b.n]+.045; b=K.b; w=dict(sunny=.17,finn=.21,roo=.20,wally=.20).get(b.n,.25); d=.26 if b.n!='sunny' else .19; z0=Z0[b.n]
-    def edge(V,M):      # how far inside the collar's outer edge
-        x=np.abs(V[:,0]); front=V[:,2]>z0+.02; bk=low(w-x,V[:,1]-(nl-d)); fr=low(w-x,(V[:,1]-(nl-d*.86-.02))-x*.62); t=sm(z0-.02,z0+.08,V[:,2]); return bk*(1-t)+fr*t+np.where(M['arm']>.55,(.55-M['arm']),0)
-    def neck_(V,M): return under(K,.0,.2,nl)(V,M)+np.where(V[:,2]>z0,0,0)-0
-    vee=lambda V,M:np.where(V[:,2]>z0+.02,np.abs(V[:,0])-np.clip((V[:,1]-(nl-d*.80))*.42,0,1),1.); M=relax(cuts(S0,neck_,edge,vee),3); M=plain(split(M,*[(lambda V,M,q=q:edge(V,M)-q) for q in (.018,.030,.042,.054)]),'navy'); c=edge(M['V'],M)[M['F']].mean(1); M['ink'][((c>.018)&(c<.030))|((c>.042)&(c<.054))]='white'; wear(K,M,.030,None,'navy')
+    K.ink('navy','#2f56a6','cloth',True); K.ink('white','#fffaf2','cloth'); K.ink('red','#ee5a4f','cloth'); S0=skin(K); nl=NL[K.b.n]+.030; b=K.b; rs=float(Nk(K).r(90,-.02)); w=rs+dict(sunny=.045,kiki=.05,maggie=.05).get(b.n,.075); d=.26 if b.n!='sunny' else .19; z0=Z0[b.n]; g=(d*.86+.02-.055)/w
+    def edge(V,M):      # how far inside the collar's outer edge: it lies round the whole neck, over the shoulders, with a square end behind
+        x=np.abs(V[:,0]); bk=low(w-x,V[:,1]-(nl-d)); fr=low(w-x,((V[:,1]-(nl-d*.86-.02))-x*g)/math.hypot(1,g)); t=sm(z0-.03,z0+.09,V[:,2]); return bk*(1-t)+fr*t
+    vee=lambda V,M:np.where(V[:,2]>z0+.02,np.abs(V[:,0])-np.clip((V[:,1]-(nl-d*.80))*.42,0,1),1.); up=lambda V,M:nl+np.maximum(.10*sm(rs*.30,rs*1.0,np.abs(V[:,0])),.125*sm(.05,.6,M['arm']))-V[:,1]; M=relax(cuts(S0,up,edge,vee,armhole(.46) if b.n in('sunny','kiki','maggie') else armhole(.80) if b.n=='finn' else wrist_(K,.30)),9); M=plain(split(M,*[(lambda V,M,q=q:edge(V,M)-q) for q in (.016,.028,.040,.052)]),'navy'); c=edge(M['V'],M)[M['F']].mean(1); M['ink'][((c>.016)&(c<.028))|((c>.040)&(c<.052))]='white'; wear(K,M,.026,None,'navy')
     q=Ft(K,0,nl-d*.80-.012,.046)
     with on(K,q):
         for s in (1,-1): K.blade(q@R('z',s*78),.125,.044,'red',.018,-.25,.35,.30,(9,6)); K.blade(q@R('z',180-s*24)@R('x',4),.165,.034,'red',.016,-.1,.2,.22,(9,6))
@@ -215,7 +240,7 @@ def sailor(K):
 # ------------------------------------------------------------------ 8 the city
 @world('umbrella','head')
 def umbrella(K):
-    C=['#f4695c','#fff3dc','#4aa8ec','#fff3dc','#f7c531','#fff3dc','#4fcfa0','#fff3dc']; [K.ink('p%d'%i,c,'cloth',i==0) for i,c in enumerate(C)]; silver(K); K.ink('band','#33508f','cloth'); f=H(K); K.crest=.30 if K.b.n in('sunny','kiki') else None; y=lambda a:mix(.030,-.03,sm(30,150,side(a))); loop(K,f,y,.012,.010,.026,'band',64,8); m=top(K,.0); h=.155; R0=.43
+    C=['#f4695c','#fff3dc','#4aa8ec','#fff3dc','#f7c531','#fff3dc','#4fcfa0','#fff3dc']; [K.ink('p%d'%i,c,'cloth',i==0) for i,c in enumerate(C)]; silver(K); K.ink('band','#33508f','cloth'); f=H(K); K.crest=.30 if K.b.n in('sunny','kiki') else None; y=lambda a:mix(.030,-.03,sm(30,150,side(a))); loop(K,f,y,tucked(K,y,.012),.010,.026,'band',64,8); m=top(K,.0); h=.155; R0=.40 if K.b.n in('roo','wally') else .43
     def row(t): ph=t*np.pi/2*.93; return lambda a:(R0*np.sin(ph)*(1-.055*t**2*np.abs(np.sin(4*a))**.8),h+.21*np.cos(ph)-.0*a+.022*t**3*np.abs(np.sin(4*a)))
     ts=np.linspace(.02,1,K.n(13,7)); rows=[row(t) for t in ts]+[(lambda a,g=row(t):(g(a)[0]*.985,g(a)[1]-.010)) for t in ts[::-1]]; wavy(K,m,rows,lambda i,u:'p%d'%(int(u*8)%8),96)
     K.tube(ap(m,np.array([[0,.0,0],[0,h+.21,0]])),.0125,'silver',8); K.lathe([(.014,0),(.016,.012),(.006,.045),(.001,.055)],m@T(0,h+.205,0),'silver',10)
@@ -229,7 +254,7 @@ def citylights(K):
 # ------------------------------------------------------------------ 9 the detective's room
 @world('quill','ear')
 def quill(K):
-    K.ink('vane','#fffaf2','petal',True); K.ink('vane2','#dfe7f5','petal',True); K.ink('shaft','#f3e2b8','wood'); gold(K); K.ink('inkk','#2b3f8f','glass'); m=temple(K,.002,-38); t=np.linspace(0,1,K.n(16,8)); P=np.c_[.075*np.sin(t*1.9)*t,-.150+t*.60,.012*t]; K.tube(ap(m,P),np.linspace(.0105,.0035,len(P)),'shaft',K.n(7,5))
+    K.ink('vane','#fffaf2','petal',True); K.ink('vane2','#dfe7f5','petal',True); K.ink('shaft','#f3e2b8','wood'); gold(K); K.ink('inkk','#2b3f8f','glass'); m=temple(K,.012 if K.b.n in('kiki','maggie') else -.002,*STICK(K,-38)); t=np.linspace(0,1,K.n(16,8)); P=np.c_[.075*np.sin(t*1.9)*t,-.150+t*.60,.012*t]; K.tube(ap(m,P),np.linspace(.0105,.0035,len(P)),'shaft',K.n(7,5))
     n=K.n(17,9,30)
     for s in (1,-1):
         for i in range(n):
@@ -264,7 +289,7 @@ def cloud(K):
     B=[(.24,.075,.02,.095),(.165,.100,.115,.092),(.05,.085,.175,.095),(-.08,.105,.165,.088),(-.185,.085,.085,.098),(-.245,.075,-.03,.085),(-.17,.10,-.13,.090),(-.04,.09,-.175,.092),(.10,.10,-.165,.090),(.205,.085,-.085,.088),(.215,.145,.035,.070),(-.205,.150,.01,.072)]; K.field(lambda p:melt(.035,*[ell(p,(x,y,z),(r,r*.80,r)) for x,y,z,r in B]),(-.36,-.02,-.30),(.36,.24,.30),.0185,lambda c:np.where(c[:,1]<.055,'cloud2','cloud').astype(object),m=m)
 @world('fruits','neck')
 def fruits(K):
-    f=Nk(K); K.ink('vine','#5f8f3a','leaf'); K.ink('leaf','#74b84a','leaf',True); K.ink('stem','#6b4a2c','wood'); [K.ink(n,c,s) for n,c,s in (('apple','#e5443c','shell'),('orange','#f7932e','shell'),('lemon','#f9d93f','shell'),('grape','#7d55c7','shell'),('pear','#b6cf4a','shell'),('plum','#5b4bb0','shell'),('peach','#ffb08a','petal'),('cherry','#c9213c','shell'),('fig','#7b3f63','petal'),('pome','#c93a4c','shell'),('olive','#8fa03a','shell'),('date','#a5602c','shell'),('blush','#f2705e','petal'))]; k=dict(sunny=.72,roo=.80,wally=.78,finn=.92).get(K.b.n,1.); y=hang(-.050,.015); loop(K,f,y,.018,.0125,None,'vine',80); names=['date','plum','lemon','grape','apple','pear','pome','orange','cherry','peach','olive','fig']; r=float(f.r(0,-.08)); st=min(11.5,math.degrees(.078*k/r)*.80)
+    f=Nk(K); K.ink('vine','#5f8f3a','leaf'); K.ink('leaf','#74b84a','leaf',True); K.ink('stem','#6b4a2c','wood'); [K.ink(n,c,s) for n,c,s in (('apple','#e5443c','shell'),('orange','#f7932e','shell'),('lemon','#f9d93f','shell'),('grape','#7d55c7','shell'),('pear','#b6cf4a','shell'),('plum','#5b4bb0','shell'),('peach','#ffb08a','petal'),('cherry','#c9213c','shell'),('fig','#7b3f63','petal'),('pome','#c93a4c','shell'),('olive','#8fa03a','shell'),('date','#a5602c','shell'),('blush','#f2705e','petal'))]; k=dict(sunny=.72,roo=.80,wally=.78,finn=.92,wommy=.90,paddy=.80).get(K.b.n,1.); y=hang(-.050,.015); loop(K,f,y,.018,.0125,None,'vine',80); names=['date','plum','lemon','grape','apple','pear','pome','orange','cherry','peach','olive','fig']; r=float(f.r(0,-.08)); st=min(11.5,math.degrees(.078*k/r)*.80)
     for i,n in enumerate(names):
         a=(i-5.5)*st; yy=float(y(a))-(.040 if i%2 else .092)*k; m=f.M(a,yy,(.052 if i%2 else .058)*k,roll=(-1)**i*7)@S(k*1.02); R_=.044; top_=.040
         if n in('apple','orange','peach','pome','plum'): K.ball(m@S(1,.94,.95),R_,n,14)
@@ -293,10 +318,10 @@ def snowglobe(K):
     for i in range([10,26,50][K.q]): v=nrm(rn.normal(size=3))*rn.uniform(.55,.90)*R0; v[1]=abs(v[1])*.95-.02; K.ball(m@T(v[0],c+v[1],v[2]),.0062,'snow',5)
     b=np.linspace(118,160,K.n(9,5))*D; K.tube(ap(m@T(0,c,0)@R('y',24),np.c_[np.cos(b)*0+np.cos(b)*R0*.80,np.sin(b)*R0*.80,0*b+R0*.62]),.0075,'shine',6)
 def fluff(K,m,r,ink,ink2):
-    K.field(lambda p:(np.linalg.norm(p,axis=1)-r)-.10*r*(np.sin(p[:,0]*46+1)*np.sin(p[:,1]*43+2)+np.sin(p[:,2]*49)*np.sin(p[:,0]*41+p[:,1]*37)),(-r*1.25,)*3,(r*1.25,)*3,[.017,.0115,.010][K.q],lambda c:np.where(np.sin(c[:,0]*46+1)*np.sin(c[:,1]*43+2)+np.sin(c[:,2]*49)*np.sin(c[:,0]*41+c[:,1]*37)<-.45,ink2,ink).astype(object),m=m@S(1,1,.72))
+    K.field(lambda p:(np.linalg.norm(p,axis=1)-r)-.075*r*(np.sin(p[:,0]*46+1)*np.sin(p[:,1]*43+2)+np.sin(p[:,2]*49)*np.sin(p[:,0]*41+p[:,1]*37)),(-r*1.25,)*3,(r*1.25,)*3,[.0145,.0088,.008][K.q],lambda c:np.where(np.sin(c[:,0]*46+1)*np.sin(c[:,1]*43+2)+np.sin(c[:,2]*49)*np.sin(c[:,0]*41+c[:,1]*37)<-.45,ink2,ink).astype(object),m=m@S(1,1,.72))
 @world('earmuffs','ear')
 def earmuffs(K):
-    K.ink('fluff','#ff9fb8','cloth',True); K.ink('fluff2','#ee7f9e','cloth',True); K.ink('band','#fff6ea','plastic'); f=H(K); a0,y0=dict(sunny=(88,-.115),kiki=(82,-.12),maggie=(84,-.125),finn=(86,-.16),lumi=(88,-.16),koda=(62,-.17),wommy=(74,-.15),paddy=(76,-.17),roo=(84,-.12),wally=(84,-.12))[K.b.n]; r=dict(sunny=.098,roo=.085,wally=.085,kiki=.10,maggie=.10).get(K.b.n,.118); K.crest=.45 if K.b.n in('sunny','kiki') else None
+    K.ink('fluff','#ff9fb8','cloth',True); K.ink('fluff2','#ee7f9e','cloth',True); K.ink('band','#fff6ea','plastic'); f=H(K); a0,y0=dict(sunny=(88,-.115),kiki=(82,-.12),maggie=(84,-.125),finn=(86,-.16),lumi=(88,-.16),koda=(62,-.17),wommy=(74,-.15),paddy=(76,-.17),roo=(84,-.12),wally=(84,-.12))[K.b.n]; r=dict(sunny=.098,roo=.085,wally=.085,kiki=.10,maggie=.10).get(K.b.n,.118); K.crest=dict(sunny=.8,kiki=.45).get(K.b.n)
     A,B=[f.on(s*a0,.030,y0) for s in (1,-1)]; mid=(A+B)/2; tp=np.array([0,crown(K,0,TOP[K.b.n][0])+.022,TOP[K.b.n][0]]); u=(A-B)/2; v=tp-mid; t=np.linspace(0,180,K.n(40,20)); P=[]
     for x in t:
         d=u*math.cos(x*D)+v*math.sin(x*D); L=np.linalg.norm(d); d/=L; q=K.b.head.ray_cast(Vector(mid+d*1.5),Vector(-d))[0]; P.append(mid+d*max(L*.9,(np.array(q[:])-mid)@d+.018 if q else L))
@@ -304,8 +329,8 @@ def earmuffs(K):
 # ------------------------------------------------------------------ 13 the blossom valley
 @world('branches','head')
 def branches(K):
-    K.thrift=True; f=H(K); K.ink('bark','#8a5a44','wood'); K.ink('bark2','#6f4433','wood'); K.ink('petal','#ffb7cf','petal',True); K.ink('petal2','#ffdbe7','petal',True); K.ink('core','#f7c93b','petal'); K.ink('leaf','#8fcf6a','leaf'); K.crest=.45 if K.b.n in('sunny','kiki') else None; rnd=np.random.default_rng(8); y=lambda a:mix(.055,.0,sm(30,150,side(a))); s0=TOP[K.b.n][1]
-    for ph in (0,np.pi): loop(K,f,lambda a:y(a)+.012*np.sin(a*D*7+ph),lambda a:.018+.008*np.cos(a*D*7+ph),.0125,None,'bark' if ph else 'bark2',90)
+    K.thrift=True; f=H(K); K.ink('bark','#8a5a44','wood'); K.ink('bark2','#6f4433','wood'); K.ink('petal','#ffb7cf','petal',True); K.ink('petal2','#ffdbe7','petal',True); K.ink('core','#f7c93b','petal'); K.ink('leaf','#8fcf6a','leaf'); K.crest=dict(sunny=.8,kiki=.45).get(K.b.n); rnd=np.random.default_rng(8); y=lambda a:mix(.055,.0,sm(30,150,side(a))); s0=TOP[K.b.n][1]
+    for ph in (0,np.pi): loop(K,f,lambda a:y(a)+.012*np.sin(a*D*7+ph),tucked(K,y,lambda a:.018+.008*np.cos(a*D*7+ph)),.0125,None,'bark' if ph else 'bark2',90)
     spots=[]
     def branch(m,L,r,lev):
         w=np.array([[0,0,0],[.12*L*rnd.uniform(-1,1),L*.5,.03],[.18*L*rnd.uniform(-1,1),L,.02]]); P=ap(m,spline(w,K.n(8,4))); K.tube(P,np.linspace(r,r*.55,len(P)),'bark',K.n(7,5)); spots.append((P[-1],m))
@@ -316,7 +341,10 @@ def branches(K):
     for s in (1,-1): branch(f.M(s*a0,float(y(a0)),.012,up=12,roll=-s*30),.34*s0,.022*s0,2)
     for i,(p,m) in enumerate(spots):
         q=np.eye(4); q[:3,:3]=m[:3,:3]; q[:3,3]=p; K.flower(q@R('y',rnd.uniform(-50,50))@R('x',rnd.uniform(-50,10))@T(0,0,.010),(.056 if i%3 else .064)*s0,'petal' if i%2 else 'petal2',5,.40,k=(5,4),cr=.17) if i%5 else K.blade(q@R('z',rnd.uniform(-80,80)),.07*s0,.022*s0,'leaf',.01,.5,.3,.15,(5,4))
-    for a in (-22,0,22,-78,78,150,-150): K.flower(f.M(a,float(y(a)),.030),.052*s0,'petal' if a%4 else 'petal2',5,.40,k=(5,4),cr=.17)
+    o=tucked(K,y,.03)
+    for a in (-22,0,22,-78,78,150,-150):
+        if callable(o) and float(o(np.array([a]))[0])<.026: continue      # an ear stands there
+        K.flower(f.M(a,float(y(a)),.030),.052*s0,'petal' if a%4 else 'petal2',5,.40,k=(5,4),cr=.17)
 @world('petalcape','body')
 def petalcape(K):
     K.thrift=True; K.ink('p0','#ffc3d6','petal',True); K.ink('p1','#ffdfe9','petal',True); K.ink('p2','#ff9fbd','petal',True); K.ink('under','#f7a9c2','cloth',True); K.ink('leaf','#8fcf6a','leaf'); K.ink('core','#f7c93b','petal'); M,nl=capecut(K,(.62,.56)); wear(K,plain(M,'under'),.016,'under','under'); V=M['V']; N=M['N']; b=cKDTree(V); lo,hi=V[:,1].min(),nl; rows=[4,6,9][K.q]
@@ -362,7 +390,7 @@ def bigstamp(K):
     K.lathe([(.075,.128),(.078,.140),(.050,.152),(.038,.180),(.036,.215),(.052,.262),(.078,.300),(.090,.340),(.084,.378),(.056,.404),(.001,.412)],m,['gold','gold']+['wood']*8,32); K.box(m@T(0,.076,.1385),.190,.060,.006,'paper',.008); digits(K,m@T(0,.076,.1430),.046,.0055,'red')
 @world('waxseal','neck')
 def waxseal(K):
-    f=Nk(K); K.ink('ribbon','#33508f','cloth',True); K.ink('wax','#d8323c','pearl'); K.ink('wax2','#b3222e','pearl'); y=vhang(-.12,.01,62); loop(K,f,y,.018,.008,.024,'ribbon',80); m=lie(f,0,-.12,-.36,.026,0)@T(0,-.105,0)
+    f=Nk(K); K.ink('ribbon','#33508f','cloth',True); K.ink('wax','#d8323c','leaf'); K.ink('wax2','#b3222e','leaf'); y=vhang(-.12,.01,62); loop(K,f,y,.018,.008,.024,'ribbon',80); m=lie(f,0,-.12,-.36,.026,0)@T(0,-.105,0)
     for s,L in ((1,.215),(-1,.195)): o=np.array([[-.030,.0],[.030,.0],[.034,-L],[0,-L+.030],[-.034,-L]]); K.slab(o,m@T(s*.012,-.02,-.010)@R('z',s*15),.010,'ribbon',.003)
     n=K.n(48,24,110); a=np.arange(n)*2*np.pi/n; e=.108*(1+.035*np.sin(3*a+1)+.030*np.sin(7*a)+.018*np.sin(11*a+2)); K.slab(np.c_[np.cos(a)*e,np.sin(a)*e],m@T(0,0,.004),.032,'wax',.013); K.lathe([(.076,0),(.080,.007),(.074,.010),(.070,.004)],m@T(0,0,.0185)@R('x',90),'wax2',36); digits(K,m@T(0,0,.0225),.088,.0085,'wax2')
 # ------------------------------------------------------------------ never sold, only given

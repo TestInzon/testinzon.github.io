@@ -107,7 +107,7 @@ function build(){
 function open(o){
   if (!T() || !root.TPGoods || !STOCK[(o || {}).place]) return Promise.resolve(false);
   build(); back = document.activeElement; if (root.TPWorld) TPWorld.meet(o.place);
-  o = Object.assign({}, o); if (!o.face && o.place !== "mountain") o.face = "assets/merchants/" + o.place + ".webp?v=1";
+  o = Object.assign({}, o); if (!o.face) o.face = "assets/merchants/" + (o.place === "mountain" ? "lake" : o.place) + ".webp?v=1";
   var g = root.TPWorld && TPWorld.core && TPWorld.core.GIVES[o.place]; if (g && !o.name) o.name = TPGoods.name("w-" + g);
   X = { o: o, tab: o.tab === "sell" ? "sell" : "buy", shelf: "", item: "", asking: "", said: "", busy: "" };
   /* in the world it floats beside the merchant (float.js), who is in the picture themselves; elsewhere it lies on the page */

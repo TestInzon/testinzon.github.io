@@ -90,4 +90,20 @@ if (part("verse")) for (const [n, size, lang, q] of [["tap", [390, 844], "en", "
   check("no error", !p.errs.length, p.errs); await p.close();
 }
 
+/* 5. the land beyond (beyond-shops.js): one walks there, the dove stands beside the lake's path with its verse and its hat, the bag has "My book", another dove stands on the Mountain's top, and the hall's doors know who has all 13 pages */
+if (part("beyond")){
+  const R = ["harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "lodge", "blossom", "library", "lake"];
+  const go = (p, place) => p.evaluate(async place => { await V.outside(); const B = V.beyond, m = B.mountain, c = Math.cos(m.q), n = Math.sin(m.q), up = (x, z, a) => [m.x + x * c + z * n, m.z - x * n + z * c, m.q + a], [x, z, q] = { lake: [-185.4, -78, -1.25], top: up(3.2, 6.6, 2.7), door: up(0, 2.2, Math.PI) }[place], g = V.G.me, a = V.ways.near(x, z) || [x, z];
+    g.way = TPWay.stands(a[0], a[1], q, RRG.serverNow()); g.x = a[0]; g.z = a[1]; g.q = q; V.look.to.yaw = V.look.yaw = q + Math.PI; V.look.first = true; return [V.map.free(x, z), +V.map.height(x, z).toFixed(1)]; }, place);
+  for (const [lang, size, pages] of [["en", [390, 844], 0], ["ko", [1280, 720], 13]]) if (!process.env.LANG1 || process.env.LANG1 === lang){
+    const say = "beyond " + lang + " " + size[0], p = await open(size, lang, { at: [1.1, 7.6, -.12], gfx: process.env.OUT ? "medium" : undefined, house: Object.assign({}, FISH, { world: { pages: Object.fromEntries(R.slice(0, pages).map((x, i) => [x, i + 1])) } }) }); await until(p, () => !!TPSquare.shops, 60000);
+    check(say + ": in the village nobody of theirs stands there", await p.evaluate(() => !Object.keys(TPSquare.shops.all).length)); const at = await go(p, "lake"); check(say + ": one can stand by the lake", at[0] && at[1] < 0, at);
+    await run(p, 2); check(say + ": the dove comes", await until(p, () => TPSquare.shops.all.lake && TPSquare.shops.all.lake.made(), 90000)); check(say + ": and nobody at the far one yet", await p.evaluate(() => !TPSquare.shops.all.mountain));
+    await run(p, 1); await shot(p, "beyond-" + lang + "-0"); await p.evaluate(() => TPSquare.shops.all.lake.talk()); await until(p, () => !!document.querySelector(".fl"), 20000); await wait(p); const words = await p.evaluate(() => document.querySelector(".fl").textContent); check(say + ": it offers its verse, or not when the page is there", (pages ? !/verse|말씀/.test(words) : /Say the verse/.test(words)), words); await shot(p, "beyond-" + lang + "-1"); await p.keyboard.press("Escape"); await sleep(700);
+    await p.evaluate(() => TPSquare.X.open("bag")); await sleep(900); check(say + ": My book is in the bag", await p.evaluate(() => !!document.querySelector('[data-ws=use][data-id=book]'))); await p.evaluate(() => document.querySelector('[data-ws=use][data-id=book]').click()); await sleep(900); check(say + ": it opens beside me, " + pages + " pages", await p.evaluate(() => document.querySelectorAll(".fl .mb-book .got, .ws-card .mb-book .got").length) === pages); await shot(p, "beyond-" + lang + "-2"); await p.evaluate(() => new Promise(r => TPSquare.X.shut(r)));
+    await go(p, "top"); await run(p, 2); check(say + ": the Mountain's dove comes, the lake's goes home", await until(p, () => TPSquare.shops.all.mountain && TPSquare.shops.all.mountain.made() && !TPSquare.shops.all.lake, 90000)); await until(p, () => !!V.beyond.hall.root, 60000); await run(p, 1); await shot(p, "beyond-" + lang + "-3");
+    await go(p, "door"); await run(p, 1.5); await shot(p, "beyond-" + lang + "-4"); const L = await p.evaluate(() => { const L = TPSquare.near.list, a = L.get("door:hall"), b = L.get("hall-in"); return [a.can(), b && b.can(), TPSquare.near.now]; }); check(say + ": the doors", L[2] === "door:hall", L); check(say + ": no error", !p.errs.length, p.errs); await p.close();
+  }
+}
+
 await b.close(); srv.close(); bad.forEach(x => console.log("FAIL " + x)); console.log(bad.length ? `FAILED float: ${bad.length} of ${pass + bad.length}` : `OK float: ${pass} checks`); process.exit(bad.length ? 1 : 0);
