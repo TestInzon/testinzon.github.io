@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.794.0';
-import { model } from './models3d.js?v=2.794.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.794.0';
-import { pack } from './ride-pack.js?v=2.794.0';
-import { friend } from './ride-two.js?v=2.794.0';
-import { spray, parted } from './spray.js?v=2.794.0';
-import { stride } from './walk3d.js?v=2.794.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.795.0';
+import { model } from './models3d.js?v=2.795.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.795.0';
+import { pack } from './ride-pack.js?v=2.795.0';
+import { friend } from './ride-two.js?v=2.795.0';
+import { spray, parted } from './spray.js?v=2.795.0';
+import { stride } from './walk3d.js?v=2.795.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -317,7 +317,7 @@ export function rides(o) {
   const Z = {
     all: A, get state() { return st; }, get earned() { return earned; }, get busy() { return busy; }, view: null,
     get here() { return me(); },
-    get mine() { const a = mine(), p = me(); if (p && gst && p.riding) return { riding: true, guest: true, on: gst.on, off: !!gst.off, kind: p.riding.V === T.KINDS[A.get(gst.on)?.ride?.kind] ? A.get(gst.on).ride.kind : 'car', near: false, far: 0, air: p.riding.h > .3, run: false, free: true, v: p.riding.v, state: null }; if (!a || !p) return { riding: false, bird: birdOf(p), puff: puff / T.WING.puff, join, wait: !!gst, worn: !!p && kindOf(p.info.look) === 'glider', kind: p ? kindOf(p.info.look) : null, near: false, far: Infinity }; const r = a.ride, far = r && a.empty ? Math.hypot(r.x - p.x, r.z - p.z) : a.empty ? Math.hypot(a.empty.at(now()).x - p.x, a.empty.at(now()).z - p.z) : Infinity; return { riding: !!(st && p.riding), bird: birdOf(p), puff: (st && st.kind === 'wings' ? st.puff : puff) / T.WING.puff, join, wait: !!gst, with: st ? st.with : null, worn: !st && kindOf(p.info.look) === 'glider', kind: st ? st.kind : kindOf(p.info.look), near: far < 3.4 && a.empty.at(now()).done, coming: !!(a.empty && !a.empty.at(now()).done), far, air: !!(st && st.air), run: !!(st && st.want > 0), free: !st || st.free !== false, v: st ? st.v : 0, state: st }; },
+    get mine() { const a = mine(), p = me(); if (p && gst && p.riding) return { riding: true, guest: true, on: gst.on, off: !!gst.off, kind: p.riding.V === T.KINDS[A.get(gst.on)?.ride?.kind] ? A.get(gst.on).ride.kind : 'car', near: false, far: 0, air: p.riding.h > .3, run: false, free: true, v: p.riding.v, state: null }; if (!a || !p) return { riding: false, bird: birdOf(p), puff: puff / T.WING.puff, join, wait: !!gst, worn: !!p && kindOf(p.info.look) === 'glider', kind: p ? kindOf(p.info.look) : null, near: false, far: Infinity }; const r = a.ride, far = r && a.empty ? Math.hypot(r.x - p.x, r.z - p.z) : a.empty ? Math.hypot(a.empty.at(now()).x - p.x, a.empty.at(now()).z - p.z) : Infinity; return { at: !a.empty ? null : r ? [r.x, r.z] : [a.empty.at(now()).x, a.empty.at(now()).z], riding: !!(st && p.riding), bird: birdOf(p), puff: (st && st.kind === 'wings' ? st.puff : puff) / T.WING.puff, join, wait: !!gst, with: st ? st.with : null, worn: !st && kindOf(p.info.look) === 'glider', kind: st ? st.kind : kindOf(p.info.look), near: far < 3.4 && a.empty.at(now()).done, coming: !!(a.empty && !a.empty.at(now()).done), far, air: !!(st && st.air), run: !!(st && st.want > 0), free: !st || st.free !== false, v: st ? st.v : 0, state: st }; },
     /* what I ride, brought to a place beside me, at once (the first time, or for the practice ground) */
     async put(x, z, q) { const p = me(), a = of(p.id), kind = kindOf(p.info.look); if (kind === 'glider') { p.x = x; p.z = z; p.q = q; p.way = window.TPWay.stands(x, z, q, now()); p.y = G.y(x, z); p.set(); await make(a, kind); return a; } a.empty = stands(kind, x, z, q); await make(a, kind); tellEmpty(a.empty); return a; },
     /* the hang glider is worn, so there is nothing to walk up to: a few steps, the wings open, and up it goes. On the ground again it folds by itself */

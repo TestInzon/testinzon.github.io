@@ -5,7 +5,8 @@
         me()  { x, z, y } or null      yaw()  which way the eyes look (the camera's yaw)      busy()  true: something lies over the world, so no button      night()  for `when`
      near.add({ id, at: [x, z], r, icon, word: [EN, KO], go, … })     again with the same id: the newer one counts        near.drop(id)
         r        from how far, metres (2.5)           at      a place, or a function that answers one         far()     its own measure of how far it is, in place of `at`
-        in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: after what I look at or stand right at, before what merely lies about (fishing at the water's edge: one's own vehicle parked behind me doesn't take the water away)
+        in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
+        idle     true: it merely waits (my parked vehicle): unless I look at it or stand right at it, even a `last` one comes first, or a car behind me takes the water away
         when     "day" or "night": only then          word    verb first, two or three words                   icon      the inside of a 24 x 24 drawing, or a name of RRG.ic
         can()    false: not just now
         at the other time the button says "At night" or "By day" in place of its verb, and pressed, when that is
@@ -23,7 +24,7 @@ function pick(L, p, yaw, night){
   var best = null; if (!p) return "";
   L.forEach(function(e, id){
     var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? Math.hypot(a[0] - p.x, a[1] - p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
-    var seen = !e.in && !e.last && a && d > .3 && turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : 0) : e.last ? 180 : seen || a && d < .9 ? 100 : 200) + Math.min(90, Math.max(0, d)); if (!best || k < best.k) best = { id: id, k: k };
+    var seen = !e.in && !e.last && a && d > .3 && turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : 0) : e.last ? 300 : seen ? 100 : e.idle && d > 1.1 ? 350 : 200) + Math.min(90, Math.max(0, d)); if (!best || k < best.k) best = { id: id, k: k };
   });
   return best ? best.id : "";
 }

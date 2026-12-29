@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.795.0] — 2026-12-29 AEDT — By the water: look at the water to fish, at your vehicle to get on
+
+- Since v2.792.0 a parked vehicle beside the water could hardly be got on again: "Fish here" always came first there. Now a parked vehicle knows where it stands (ride3d.js, ride-ui.js), and the button goes by what one looks at or stands right at. Everything else, doors and people, comes before the water as it always did (near.js, new word `idle`).
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-fish.js (five new ones for the button), tests/fish-again.mjs; tried beside a motorbike at the lake: looking at the water, at the bike, away, right at it, and on land.
+- **Status:** On Test. Real phones still to come.
 ## 🪵 [2.794.0] — 2026-12-29 AEDT — The fence round the village is whole
 
 - **The fence:** every rail now joins two posts, on every slope and bend, all the way round. Before, the rails leaned the wrong way wherever the land rose or fell, so ends hung in the air.
