@@ -2,7 +2,7 @@
    ─────────────────────────────────────────────────────────────────
    The plan of the screen, agreed by the owner on 28 Dec 2026 ("All of it."): 13pages/friends-together/SCREEN.md. Whoever builds a thing registers it here; nobody draws a button.
      const near = TPNear({ host, me, yaw, lang, clock, busy, night, play, line, hold })
-        me()  { x, z, y } or null      yaw()  which way the eyes look (the camera's yaw)      busy()  true: something lies over the world, so no button      night()  for `when`
+        me()  { x, z, y } or null      yaw()  which way the eyes look (the camera's yaw)      busy()  true: something lies over the world, so no button      high()  true: in the air or on a roof, so only what has air: true      night()  for `when`
      near.add({ id, at: [x, z], r, icon, word: [EN, KO], go, … })     again with the same id: the newer one counts        near.drop(id)
         r        from how far, metres (2.5)           at      a place, or a function that answers one         far()     its own measure of how far it is, in place of `at`
         in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
@@ -23,10 +23,10 @@ function turn(a, b){ var d = b - a; return Math.abs(d - Math.round(d / (2 * Math
 /* L: what is registered      p: me      yaw: the camera's; it looks along yaw + half a turn */
 /* up to two ids: the first on top. What I look at comes before what lies aside, also of the things I am in: from a boat at the bank the land gives "Get out", the water "Fish here".
    A second one only when it can be done now, and only inside what I am in while I am in something */
-function picks(L, p, yaw, night){
+function picks(L, p, yaw, night, high){
   var A = []; if (!p) return A;
   L.forEach(function(e, id){
-    var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? Math.hypot(a[0] - p.x, a[1] - p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
+    var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; if (high && !e.air) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? Math.hypot(a[0] - p.x, a[1] - p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
     var by = a ? turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) : 9, seen = !e.in && !e.last && a && d > .3 && by < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) : e.last ? 300 : seen ? 100 : e.idle && d > 1.1 ? 350 : 200) + Math.min(9, Math.max(0, d)); A.push({ id: id, k: k, in: !!e.in, other: !!other });
   });
   A.sort(function(x, y){ return x.k - y.k; }); return A.filter(function(e, i){ return !i || !e.other && !A[0].other && e.in === A[0].in; }).slice(0, 2).map(function(e){ return e.id; });
@@ -55,7 +55,7 @@ root.TPNear = function(o){
   return {
     say: say, words: words, list: L, get now(){ return now; }, get two(){ return two; }, get el(){ return b; }, press: press,
     add: function(e){ L.set(e.id, e); if (!now) look = 0; if (e.id === now) b._s = ""; if (e.id === two) b2._s = ""; }, drop: function(id){ L.delete(id); if (id === now){ now = two; two = ""; } else if (id === two) two = ""; else return; next = now; look = 0; draw(); },
-    step: function(dt){ if (dead) return; look -= dt; held += dt; if (look <= 0){ look = .12; var id = picks(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night()).join("\n"); if (id !== next){ next = id; held = 0; } } if (next !== (two ? now + "\n" + two : now) && (held > HOLD || !now || !L.has(now))){ var n = next.split("\n"); now = n[0]; two = n[1] || ""; } draw(); words.step(dt, !!(o.hold && o.hold())); },
+    step: function(dt){ if (dead) return; look -= dt; held += dt; if (look <= 0){ look = .12; var id = picks(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high())).join("\n"); if (id !== next){ next = id; held = 0; } } if (next !== (two ? now + "\n" + two : now) && (held > HOLD || !now || !L.has(now))){ var n = next.split("\n"); now = n[0]; two = n[1] || ""; } draw(); words.step(dt, !!(o.hold && o.hold())); },
     end: function(){ if (dead) return; dead = true; removeEventListener("keydown", key); b.remove(); b2.remove(); L.clear(); }
   };
 };

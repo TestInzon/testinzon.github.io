@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.812.0] — 2026-12-29 AEDT — The flying buttons are back up in the air and on roofs
+
+- **A slip of v2.811.0:** it hid every small blue button high up, so also "Own wings" for the birds and "Hang glider" on a roof. Now only what lies far below is left out
+- **The Mountain, settled by the owner:** climbed by any route, nobody flies up it. That stays
+- **Status:** On Test, not on Live. No change in Firebase. Tried on our own copy at a door, in the air above it and on a roof
+
 ## 🕊️ [2.811.0] — 2026-12-29 AEDT — Fewer limits in the air, on wheels and on the water
 
 - **The owner's words:** "Navigation must feel as freeing and even less restrictive than super mario 64 and sky"
