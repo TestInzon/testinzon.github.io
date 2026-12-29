@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.805.0] — 2026-12-29 AEDT — Whoever has found the feelings isn't told again how they work
+
+- **"Hold the face and slide" came although one had just done it:** it waited its turn behind another hint. Opening the feelings takes it away now, for good
+- **Status:** On Test, not on Live. No change in Firebase
 ## ✨ [2.804.0] — 2026-12-29 AEDT — A fast landing runs out instead of stopping
 
 - **The owner's words:** "Need to make these kinds of interactions smooth"
