@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.864.0] — 2026-12-29 AEDT — Trees with real leaves at the lake, on the Mountain and in Harvest
+
+- **Painted trees.** Oaks, firs and fruit trees whose leaves one can tell apart, instead of smooth balls on sticks. Under the snow and at night too.
+- **Gum trees in Harvest.** Pale trunks and flat blue-green crowns, as on an Australian farm.
+- **As light as before.** Far away they are a few faces, and weak devices fetch a small file of their own. The trees change all at once, after the land is there.
+
 ## 🎨 [2.863.0] — 2026-12-29 AEDT — Harvest's sheaves are full, and nobody burns white in the sun
 
 - **The sun's glow stays behind people.** On the first bridge to Harvest one ran towards the sun and hardly saw oneself. The glow goes round whoever stands before it now, and is about half as strong when one walks towards it. Hills, trees and houses out in the world shut it too.

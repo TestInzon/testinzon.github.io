@@ -1,4 +1,4 @@
-"""pack.py OUT : every model of farm.py in three finenesses, packed small: OUT/farm.gz (all) and OUT/farm-s.gz (for weak devices: without the finest). Read by painted3d.js
+"""pack.py OUT : every model of farm.py in three finenesses, packed small: OUT/farm.gz (all) and OUT/farm-s.gz (for weak devices: without the finest). pack.py OUT trees : OUT/trees.gz and trees-s.gz from trees.py. Read by painted3d.js
 A model's points: place (int16 in its box), normal (int8), colour (uint8, square root), mark (edge, kind, sky: uint8), eight suns (uint8), brush strokes' uv (int16, 1/256). `walls` : what stops one there and
 how high it is, seen from above in cells of 20 cm, for world-ground.js"""
 import sys,json,gzip,struct,time; import farm as X; from farm import *; from scipy import ndimage as ni
@@ -16,21 +16,25 @@ def walls(k,c=.2):
         if t[:,1].max()<1.35: continue
         m=max(2,int(max(np.linalg.norm(t[1]-t[0]),np.linalg.norm(t[2]-t[0]),np.linalg.norm(t[2]-t[1]))/(c*.45))+1); a=np.array([(i/m,j/m) for i in range(m+1) for j in range(m+1-i)]); q=t[0]+a[:,:1]*(t[1]-t[0])+a[:,1:]*(t[2]-t[0]); i,j=((q[:,0]-lo[0])/c).astype(int),((q[:,2]-lo[2])/c).astype(int); on=q[:,1]>1.35; np.maximum.at(top,(j[on],i[on]),q[on,1])
     top=ni.grey_closing(np.pad(top,3),(3,3))[3:-3,3:-3]; H=np.concatenate([H,np.where(w,0,top)]); return dict(x0=round(float(lo[0]),3),z0=round(float(lo[2]),3),c=c,nx=nx,nz=nz),np.round(H*10).clip(0,255).astype(np.uint8)
-def one(name,l):
-    lod(l); k=globals()[name](); W=walls(k) if l==0 and name in SOLID else None; d=build(k,cull=True,rays=32); P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(hi-lo,1e-3)/65535; q=np.round((P-lo)/s).astype(np.int64); n=len(P)
+def one(name,l,d=None):
+    W=None
+    if d is None: lod(l); k=globals()[name](); W=walls(k) if l==0 and name in SOLID else None; d=build(k,cull=True,rays=32)
+    P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(hi-lo,1e-3)/65535; q=np.round((P-lo)/s).astype(np.int64); n=len(P)
     mark=np.stack([d['E'],d['K']/8,d['AO']],1); uv=np.round(d['UV']*256).astype(np.int64); uv-=(np.floor(uv.mean(0)/256)*256).astype(np.int64); uv=uv.clip(-32767,32767)
     # neighbours in memory are neighbours in the picture: deltas pack better
     by=lambda a,t:a.astype(t).T.tobytes(); dl=lambda a:np.diff(a,axis=0,prepend=0)
     parts=[by(dl(q)&65535,'<u2'),by(dl(np.round(d['N']*127).astype(np.int64))&255,np.uint8),by(dl(np.round(np.sqrt(d['C'].clip(0,1))*255).astype(np.int64))&255,np.uint8),by(np.round(mark*255),np.uint8),by(np.round(d['S'].reshape(-1,8)*5)*51,np.uint8),by(dl(uv)&65535,'<u2'),(dl(d['F'].reshape(-1,1).astype(np.int64))&(65535 if n<65536 else 0)).astype('<u2').tobytes()]
     return dict(n=n,t=len(d['F']),lo=[round(float(v),4) for v in lo],s=[float('%.6g'%v) for v in s]),b''.join(parts),W
-def save_(path,ls,made):
+def save_(path,ls,made,names=NAMES):
     head=dict(v=1,models={}); body=b''
-    for nm in NAMES:
+    for nm in names:
         L=[]
         for l in ls: h,b,W=made[nm,l]; L.append(dict(h,at=len(body))); body+=b
-        head['models'][nm]=dict(lods=L); W=made[nm,0][2]
+        head['models'][nm]=dict(lods=L); W=made[nm,ls[0]][2] if (nm,0) not in made else made[nm,0][2]
         if W: head['models'][nm]['walls']=dict(W[0],at=len(body)); body+=W[1].tobytes()
     j=json.dumps(head,separators=(',',':')).encode(); raw=b'PNT1'+struct.pack('<I',len(j))+j+body; z=gzip.compress(raw,9,mtime=0); open(path,'wb').write(z); print(path,len(raw),len(z))
-if __name__=='__main__':
+if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees: close by and some way off (farther away world-beyond.js draws its own few faces)
+    import trees as T; made={(n,l):one(n,l,T.made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
+elif __name__=='__main__':
     t=time.time(); made={(n,l):one(n,l) for n in NAMES for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in NAMES},round(time.time()-t),'s'); save_(sys.argv[1]+'/farm.gz',(0,1,2),made); save_(sys.argv[1]+'/farm-s.gz',(1,2),made)
     for n in SOLID: h,H=made[n,0][2]; H=H.reshape(2*h['nz'],h['nx']); print(n,h); [print(''.join('%3d'%v if v else '  .' for v in r[::2])) for r in H[::2]]
