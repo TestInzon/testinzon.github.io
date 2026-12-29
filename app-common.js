@@ -4299,6 +4299,8 @@ const RRG_STRINGS = {
   "set.notifyDenied":  { en: "Your browser blocked notifications for this site, so the switch stays off. To allow them, open the site settings from your browser's address bar, set Notifications to Allow, then turn this switch on again.", ko: "브라우저가 이 사이트의 알림을 막아서 스위치가 꺼진 채로 있어요. 허용하려면 브라우저 주소창에서 사이트 설정을 열고 알림을 허용으로 바꾼 뒤, 이 스위치를 다시 켜세요." },
   "set.notifyUnsupported": { en: "This browser doesn't support notifications, so there is nothing to turn on here.", ko: "이 브라우저는 알림을 지원하지 않아 여기서 켤 수 없어요." },
   "set.notifyNoAnswer": { en: "The browser didn't answer the permission ask just then — please try the switch again.", ko: "브라우저가 방금 권한 요청에 답하지 않았어요 — 스위치를 다시 켜 보세요." },
+  "set.hereH":       { en: "Visitor counter", ko: "접속자 카운터" },
+  "set.hereNote":    { en: "While 13 Pages is open, your browser tells our counter that someone is here. It sends no name or account, and nothing is kept once you leave. Cloudflare, which runs the counter, sees your internet address, as every website does.", ko: "13 Pages가 열려 있는 동안, 브라우저가 지금 누군가 있다는 것만 카운터에 알려요. 이름이나 계정은 보내지 않고, 나가면 아무것도 남지 않아요. 카운터를 운영하는 Cloudflare에는 다른 모든 웹사이트처럼 인터넷 주소가 보여요." },
   "set.reportH":     { en: "Found a bug?", ko: "문제를 발견했나요?" },
   "set.reportNote":  { en: "Tell us what went wrong, and we'll look into it.", ko: "무엇이 잘못됐는지 알려 주시면 살펴볼게요." },
   "set.accountH":      { en: "Account", ko: "계정" },

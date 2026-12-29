@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.838.0] — 2026-12-29 AEDT — The owner sees how many are on 13 Pages, guests and solo players too
+
+- **Asked by:** the owner, 28 Dec 2026, for the owner's own app; the words in Settings with a "Yes".
+- **What happens:** while 13 Pages can be seen, the browser keeps one line open to the owner's own counter and sends "1" once a minute. No name, account, room or page.
+  Several tabs are one person. Out of sight for a minute, or closed: no longer counted. Going from page to page never hangs up.
+- **Not noticed by anybody who plays:** if the counter is down, full or blocked, or there is no network, the site is the same. It takes none of Firebase's 100 places.
+- **Settings** says so at the foot, above the credits, in English and Korean, and that Cloudflare runs the counter.
+- **For whoever changes it:** the address goes in with tools/here.js, into here.js and every page's policy line at once; tests/check-v2-here.js holds them together.
+- **Status:** On Test. Real phones not tried.
+
 ## 🌏 [2.837.0] — 2026-12-29 AEDT — Rock on the Mountain's slopes, and waves that run up the sand
 
 - **Steep slopes** are rock, layer on layer, with grass on the ledges and snow higher up. The ground's picture was drawn out into long streaks there, with hard folds between green and brown

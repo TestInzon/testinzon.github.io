@@ -61,6 +61,10 @@ const limits = [
   { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Dec 25, 2026 had nine in 80 minutes; in the launch hour, make as few as possible." },
   { id: "goatcounter", what: "GoatCounter visits a second from one address with the same browser (free, \"reasonable public usage\")", max: 4, need: () => 1, source: "https://www.goatcounter.com/help/pixel", read: R,
     quiet: "Only the owner's figures: past it a visit goes uncounted, the page goes on. The figure is from GoatCounter's own code (v2.7.0). It also takes two people behind one address with the same browser for one visitor." },
+  // here.js, for each person in a day: a new line for each page on an iPhone (30 allowed for; elsewhere one line serves for all pages), and "1" once a minute
+  // for three hours, twenty of which count as one request. The same account's figures page and its counter use a little of it too.
+  { id: "counter", what: "Requests a day to the owner's counter of who is here (Cloudflare, free plan)", max: 100000, need: c => c.inOneDay * (30 + 180 / 20), source: "https://developers.cloudflare.com/durable-objects/platform/pricing/", read: "2026-12-28",
+    quiet: "Only the owner's figure: past it nobody is counted until midnight UTC, and the pages go on. The counter itself stops at 2,000 people at once." },
   { id: "fonts", what: "Google Fonts (no figure found; their FAQ page would not open for us)", max: null, source: "https://fonts.google.com/faq", read: R, quiet: "Without them the pages use the phone's own letters." },
   { id: "sdk", what: "Firebase's own scripts from Google (no figure found)", max: null, source: "https://firebase.google.com/docs/web/alt-setup", read: R, quiet: "Kept by the browser after the first visit." }
 ];
@@ -71,5 +75,6 @@ const hosts = {
   "www.gstatic.com": ["sdk"], "fonts.googleapis.com": ["fonts"], "fonts.gstatic.com": ["fonts"],
   "goatcounter.com": ["goatcounter"]
 };
+{ const at = require("../tools/here.js").now(); if (at) hosts[at.slice(6)] = ["counter"]; }
 module.exports = { crowd, launch, limits, hosts, evening };
 if (require.main === module) limits.forEach(l => console.log((l.max === null ? "   -" : (l.need(crowd) / l.max * 100).toFixed(0).padStart(4) + "%") + "  " + l.what + (l.max === null ? "" : ": " + +l.need(crowd).toFixed(2) + " of " + l.max)));

@@ -12,6 +12,7 @@
 // Test and Live are counted apart, by the address the page is opened at.
 // Anywhere else (a computer of our own, a copy) nothing is sent.
 // A new page: add its name here, or tests/check-v21690.js fails.
+// It also starts here.js, which says that somebody is here right now.
 (function(){
   "use strict";
   var PAGES = {
@@ -19,6 +20,7 @@
     "fast-victorious": "Fast & Victorious", impostor: "Impostor", friends: "Friends", add: "Friend's link",
     profile: "Profile", house: "My house", photos: "Photos", square: "Village square", review: "Your verses", settings: "Settings", account: "Account", admin: "Admin area", emailed: "Email link done"
   };
+  var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   try {
     if (window.tpVisit || window.tpLeaving) return;   // counted already, or on the way to another page
     var host = window.location.hostname;
@@ -26,7 +28,13 @@
     var m = /^\/([a-z-]*)(?:\.html)?$/.exec(window.location.pathname), page = m && (m[1] || "index");
     if (!site || !page || !Object.prototype.hasOwnProperty.call(PAGES, page) || (window.top !== window && !window.TPInside)) return;   // inside our own page that stays (one-app.js) each page counts as ever
     window.tpVisit = true;
-    try { if (window.localStorage.getItem("skipgc") === "t") return; } catch(e){}   // this browser asked GoatCounter not to be counted
+    try { if (window.localStorage.getItem("skipgc") === "t") return; } catch(e){}   // this browser asked not to be counted
+    /* Who is here right now: here.js, once, in the page that stays (one-app.js). Not from the page an email opens, which only says "close this".
+       A missing file changes nothing: handled there already, so no page opens anew for it. Nothing of this page is left in the other one */
+    if (page !== "emailed") try {
+      var stays = window.TPInside ? window.top : window;
+      if (!stays.tpHere){ var h = stays.document.createElement("script"); h.onerror = stays.Boolean; h.src = "here.js" + VER; stays.document.head.appendChild(h); stays.tpHere = true; }
+    } catch(e){}
     var from = "";
     try { var u = new URL(window.TPInside ? TPInside.from : document.referrer); if (/^https?:$/.test(u.protocol) && u.hostname !== host) from = u.origin; } catch(e){}
     var url = "https://" + site + ".goatcounter.com/count?p=" + encodeURIComponent(page === "index" ? "/" : "/" + page + ".html") +
