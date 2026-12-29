@@ -36,23 +36,26 @@ export function lit(map, o = {}) {
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb * vec3(${tint}), vec3(${lift}));`); }; m.customProgramCacheKey = () => 'lit' + tint + lift; return m;
 }
 export async function baked(name, o = {}) {
-  const F = await file(name), out = {}, m = o.material || bakedMaterial(o);
+  const F = await file(name), rest = o.rest || (() => null), out = {}, m = o.material || bakedMaterial(o);
   for (const [part, nv, nf] of F.parts) {
     const pos = F.points(nv, [500, 500, 500]), q = F.bytes(nv * 3), col = new Uint8Array(nv * 3); for (let k = 0; k < 3; k++) for (let i = 0, s = 0; i < nv; i++) { s = (s + q[k * nv + i]) & 255; col[i * 3 + k] = s * 2; } const sh = F.bytes(nv), g = new THREE.BufferGeometry(), shine = new Uint8Array(nv); for (let i = 0; i < nv; i++) shine[i] = Math.min(255, sh[i] * 2.55);
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setAttribute('shine', new THREE.BufferAttribute(shine, 1, true)); g.setIndex(new THREE.BufferAttribute(F.faces(nf), 1)); g.computeVertexNormals(); if (o.least) for (let i = 0; i < nv; i++) { const a = i * 3, L = o.least * 255, v = Math.max(col[a], col[a + 1], col[a + 2], 1); if (v < L) { const u = Math.min(2.2, L / v), w = (L - v * u) * .9; col[a] = col[a] * u + w; col[a + 1] = col[a + 1] * u + w * .86; col[a + 2] = col[a + 2] * u + w * .70; } }   // dim, never black
-    out[part] = new THREE.Mesh(g, m);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.setAttribute('shine', new THREE.BufferAttribute(shine, 1, true)); g.setIndex(new THREE.BufferAttribute(F.faces(nf), 1)); await rest(); g.computeVertexNormals(); await rest(); if (o.least) for (let i = 0; i < nv; i++) { const a = i * 3, L = o.least * 255, v = Math.max(col[a], col[a + 1], col[a + 2], 1); if (v < L) { const u = Math.min(2.2, L / v), w = (L - v * u) * .9; col[a] = col[a] * u + w; col[a + 1] = col[a + 1] * u + w * .86; col[a + 2] = col[a + 2] * u + w * .70; } }   // dim, never black
+    out[part] = new THREE.Mesh(g, m); await rest();
   }
   return out;
 }
 const SUN = new THREE.Vector3(.46, .60, .58).normalize();
-export function leafTree(o) {
+export function leafTree(o) { const g = leaves(o); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+/* the same, a few hundred leaves at a time: rest() between them (TPGL.breather) */
+export async function leafTreeIn(o, rest) { const g = leaves(o); let r = g.next(); while (!r.done) { await rest(); r = g.next(); } return r.value; }
+function* leaves(o) {
   const { balls, n, size = .2, flat = .86, low = '#7fa39a', high = '#ffffff', sun = SUN, wide = .34, hang = .45, seed = 1 } = o, P = new Float32Array(n * 12), C = new Uint8Array(n * 16), I = new Uint32Array(n * 6), W = balls.map(b => b[3] * b[3]), tot = W.reduce((a, b) => a + b, 0);
   const a = new THREE.Vector3(), d = new THREE.Vector3(), l = new THREE.Vector3(), s = new THREE.Vector3(), f = new THREE.Vector3(), lo = new THREE.Color(low), hi = new THREE.Color(high), c = new THREE.Color(), F = [1, 1 / flat, 1]; let R = seed * 7919; const r = () => { R = (R * 16807) % 2147483647; return R / 2147483647; };
   let y0 = 1e9, y1 = -1e9; for (const b of balls) { y0 = Math.min(y0, b[1] - b[3]); y1 = Math.max(y1, b[1] + b[3]); }
   /* how much of a way out of the crown runs through leaves */
   const thick = (p, v) => { let t = 0; for (const b of balls) { const x = p.x - b[0], y = (p.y - b[1]) * F[1], z = p.z - b[2], vy = v.y * F[1], A = v.x * v.x + vy * vy + v.z * v.z, B = x * v.x + y * vy + z * v.z, D = B * B - A * (x * x + y * y + z * z - b[3] * b[3] * .92); if (D <= 0) continue; const q = Math.sqrt(D), t1 = (-B + q) / A, t0 = Math.max(0, (-B - q) / A); if (t1 > t0) t += t1 - t0; } return t; };
   const up = new THREE.Vector3(0, 1, 0); let k = 0, tries = 0;
-  while (k < n && tries++ < n * 5) {
+  while (k < n && tries++ < n * 5) { if (tries % 400 === 0) yield;
     let w = r() * tot, i = 0; while (i < W.length - 1 && (w -= W[i]) > 0) i++; const b = balls[i], y = r() * 2 - 1, t = r() * 6.2832, q = Math.sqrt(1 - y * y); d.set(Math.cos(t) * q, y < -.6 ? -y : y, Math.sin(t) * q); const e = 1 - .34 * Math.pow(r(), 2.2); a.set(b[0] + d.x * b[3] * e, b[1] + d.y * b[3] * e * flat, b[2] + d.z * b[3] * e);
     if (balls.some((o, j) => j !== i && Math.hypot(a.x - o[0], (a.y - o[1]) * F[1], a.z - o[2]) < o[3] * .82)) continue;
     l.set((r() - .5) * 1.5, (r() - .5) * 1.5, (r() - .5) * 1.5).multiplyScalar(.6).addScaledVector(d, .55).addScaledVector(up, -hang).normalize(); s.crossVectors(l, d).normalize(); if (!(s.lengthSq() > .5)) s.set(1, 0, 0); f.crossVectors(s, l); const L = size * (.7 + .6 * r()), S = L * wide;

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.817.0] — 2026-12-29 AEDT — Up the Mountain without a stop on slow devices
+
+- **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
+- **The way out of the village, the lake, the climb and the view from the top were measured** on a slowed down phone and laptop. Walking is smooth all the way. Four things that load beside it held the picture up, for 0.09 to 0.24 seconds, and are mended:
+  - the picture on the Mountain's ground is unpacked on the side, and so is every picture in every 3D scene now
+  - Stamp's hall and its tree on the top are put together in small pieces as one comes near
+  - one's own faces on the feelings' buttons are fetched from the graphics chip once it has them, not waited for
+  - the size of somebody's fur is known, not measured
+- **For the code:** unpack() in app-common.js, rest in mountain-top.js, leafTreeIn() in place-kit.js, pictures() in feelings3d.js
+- **Status:** On Test, not on Live. No change in Firebase. Measured on a slowed down browser on our own computer, which has no graphics chip; no real phone yet
 ## 🐛 [2.816.0] — 2026-12-29 AEDT — One ground from the village to the Mountain, trees like the village's, and a door to knock on
 
 - **The seam:** where the village ends and the land to the Mountain begins, dark jagged patches lay in the grass at night, green slabs on the river and round the castle's foot. Now neither lies in the other, both have one colour by day and by night, and the one goes over into the other softly. On weak devices too

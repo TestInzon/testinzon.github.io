@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.816.0';
-import { chapelBell } from './chapel-bell.js?v=2.816.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.816.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.816.0';
-import { shadows } from './world-shadow.js?v=2.816.0';
-import { worldWater, worldStream } from './world-water.js?v=2.816.0';
-import { wide } from './world-ground.js?v=2.816.0';
+import { sails, LONG } from './mill-sails.js?v=2.817.0';
+import { chapelBell } from './chapel-bell.js?v=2.817.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.817.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.817.0';
+import { shadows } from './world-shadow.js?v=2.817.0';
+import { worldWater, worldStream } from './world-water.js?v=2.817.0';
+import { wide } from './world-ground.js?v=2.817.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -115,7 +115,7 @@ export async function makeSquare(o = {}) {
     const T = new THREE.Mesh(parts.find(m => /^near/.test(m.name)).geometry, M); T.frustumCulled = false; await window.TPGL.ready(gl, T, cam, S, 5000, () => api.gone); if (!api.gone) await X.soon(); if (api.gone) { X.end(); return false; }
     shade = X; const was = thin; thin = P.mats.plain = M; group.traverse(m => { if (m.material === was) m.material = M; }); return true; })().finally(() => { rising = null; })); }
   const came = {};
-  const add = async n => { const F = await world(n); if (/^square-far/.test(n) && !F.trunks) { F.trunks = 1; grow(F.parts, map.trees.filter(t => t.fir && !(/light/.test(n) && t.rare))); } const w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
+  const add = async n => { const F = await world(n); await new Promise(r => setTimeout(r, 0)); if (/^square-far/.test(n) && !F.trunks) { F.trunks = 1; grow(F.parts, map.trees.filter(t => t.fir && !(/light/.test(n) && t.rare))); } const w = makeWorld(F, kit, { with: P }); w.file = F; await new Promise(r => setTimeout(r, 0)); take(w); worlds.push(w); for (const k in w.parts) { const m = w.parts[k]; m.userData.away = true; m.userData.wait = 1; coming.push(m); } group.add(w.group); };
   const api = { haze(a, b, k) { P.u.uHz.value.set(a, b, k); },
     group, map, bell, mill: mill.is, file: W, u, parts, water, shops: W.shops, get light() { return low; }, set light(v) { if (low !== !!v) map.trunks(!!v); low = !!v; },
     get shade() { return shade; }, enrich, waters,

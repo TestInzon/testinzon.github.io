@@ -9,7 +9,7 @@
      pictures({ gl, avatarId, look, … })  the player's own character showing each of them, for the buttons (feelings.js) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES, OWN_POSES, EXPRESSIONS, loadCharacter } from './characters3d.js';
-import './house-show3d.js?v=2.816.0';
+import './house-show3d.js?v=2.817.0';
 
 const both = q => ({ L: q, R: q }), s = Math.sin, ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, bump = (t, a, b) => s(Math.min(1, Math.max(0, (t - a) / (b - a))) * Math.PI);
 /* sad looks up from below: with the head down and the lids low it read as cross on seven of the ten */
@@ -76,10 +76,15 @@ const TINT = { hello: '#FFE9C4', joy: '#FFEFB8', laugh: '#FFE3B5', thanks: '#FFD
 export async function pictures(o) {
   const N = 176, S = new THREE.Scene(), C = new THREE.PerspectiveCamera(24, 1, .1, 20), sun = new THREE.DirectionalLight('#fff3df', 2); sun.position.set(-3, 5, 6); S.add(new THREE.HemisphereLight('#ffffff', '#b9c4d6', 2.1), sun); const tint = new THREE.Color(), size = new THREE.Vector2(), P = { dance: ['hsDisco', 'laughing'], sit: ['sit', 'happy'] };
   const w = await loadCharacter(o.avatarId, { detail: 'light', shadows: false, seed: 'feel', calm: false, look: o.look }); S.add(w.root); w.root.rotation.y = .16; C.position.set(0, 1.75, 3.9); C.lookAt(0, 1.40, 0); C.updateMatrixWorld(); S.background = tint;
-  try { await o.ready(w.root, C, S);
+  let got = null; try { await o.ready(w.root, C, S);
     for (const k of o.list) { await o.idle(); if (o.dead()) return; const F = FEEL[k], T = AT[k] || 1.2, pose = F ? F.pose : P[k][0], face = F ? F.face : P[k][1]; w.feels = null; w.gesture(null); w.pose('stand', { instant: true }); w.express('smile', { instant: true });
       let t = 0; w.feels = F && F.over ? () => F.over(w.bones, t, t, 2) : null; for (let i = 0; i <= T / .05; i++) { t = i * .05; w.pose(is(pose, t), { speed: 10 }); w.express(is(face, t)); w.update(.05, 3 + t); }
       await o.draw(() => { const gl = o.gl, d = gl.getPixelRatio(); gl.getSize(size); const n = Math.min(N, Math.floor(size.x * d), Math.floor(size.y * d)); tint.set(TINT[k] || '#E3EDF8'); w.root.position.y = k === 'sit' ? .12 : 0; gl.setScissorTest(true); gl.setViewport(0, 0, n / d, n / d); gl.setScissor(0, 0, n / d, n / d); gl.render(S, C);
-      const c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').drawImage(gl.domElement, 0, gl.domElement.height - n, n, n, 0, 0, N, N); gl.setScissorTest(false); gl.setViewport(0, 0, size.x, size.y); o.then(k, c); }); }
+      /* asked for now, fetched once the chip has it: taken at once, the page waits for all the chip still has to do, up to a quarter of a second a picture (v2.817.0) */
+      const X = gl.getContext(), b = X.createBuffer(); X.bindBuffer(X.PIXEL_PACK_BUFFER, b); X.bufferData(X.PIXEL_PACK_BUFFER, n * n * 4, X.STREAM_READ); X.readPixels(0, 0, n, n, X.RGBA, X.UNSIGNED_BYTE, 0); X.bindBuffer(X.PIXEL_PACK_BUFFER, null); got = [b, n, X.fenceSync(X.SYNC_GPU_COMMANDS_COMPLETE, 0)]; X.flush();
+      gl.setScissorTest(false); gl.setViewport(0, 0, size.x, size.y); });
+      if (!got) return; const X = o.gl.getContext(), [b, n, mark] = got; got = null; for (let i = 0; i < 200 && !X.isContextLost() && X.getSyncParameter(mark, X.SYNC_STATUS) !== X.SIGNALED; i++) await new Promise(r => setTimeout(r, 12)); X.deleteSync(mark);
+      if (o.dead() || X.isContextLost()) { X.deleteBuffer(b); return; } const D = new Uint8Array(n * n * 4); X.bindBuffer(X.PIXEL_PACK_BUFFER, b); X.getBufferSubData(X.PIXEL_PACK_BUFFER, 0, D); X.bindBuffer(X.PIXEL_PACK_BUFFER, null); X.deleteBuffer(b);
+      const c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = n; const I = q.createImageData(n, n); for (let y = 0; y < n; y++) I.data.set(D.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), y * n * 4); q.putImageData(I, 0, 0); o.then(k, c); }
   } finally { w.dispose(); }
 }

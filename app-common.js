@@ -109,7 +109,9 @@ window.TPGL = (function(){
   function unpack(maps){
     return window.createImageBitmap ? Array.from(maps).map(function(t){
       const pic = t.image; if (!(pic instanceof HTMLImageElement) || !pic.complete || !pic.naturalWidth || t.__open === t.version) return null; t.__open = t.version;
-      return createImageBitmap(pic, { imageOrientation: t.flipY ? "flipY" : "none", premultiplyAlpha: t.premultiplyAlpha ? "premultiply" : "none", colorSpaceConversion: "none" }).then(function(b){
+      /* from the file itself (the device has it): out of an <img> the browser unpacks it right here after all, 0.14 s for the Mountain's ground on a slow phone (v2.817.0) */
+      const how = { imageOrientation: t.flipY ? "flipY" : "none", premultiplyAlpha: t.premultiplyAlpha ? "premultiply" : "none", colorSpaceConversion: "none" }, src = pic.currentSrc || pic.src, own = src.indexOf(location.origin + "/") === 0 && !/\.svg(\?|$)/.test(src);
+      return (own ? fetch(src, { cache: "force-cache" }).then(function(q){ if (!q.ok) throw 0; return q.blob(); }).then(function(b){ return createImageBitmap(b, how); }) : Promise.reject()).catch(function(){ return createImageBitmap(pic, how); }).then(function(b){
         const was = t.onUpdate; t.image = b; t.onUpdate = function(x){ t.image = pic; t.onUpdate = was; b.close(); if (was) was(x); };      // handed over: the packed picture is all that is kept
       }).catch(function(){});
     }) : [];
