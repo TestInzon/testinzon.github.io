@@ -7,7 +7,7 @@
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { putOn, dyeOf, needs, cutAhead, marked } from './characters3d-own.js?v=26';
-import { Coat, HAIR } from './characters3d-fur.js?v=9';
+import { Coat, HAIR } from './characters3d-fur.js?v=10';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
@@ -365,7 +365,7 @@ class Character {
     this.skin = o.skinned || null; this.material = makeMaterial(this.skin ? this.skin.tex : m.tex, m.info.face, o);
     this.mesh = new THREE.SkinnedMesh(m.geo, this.material); this.mesh.name = this.id + '-body'; this.mesh.castShadow = this.mesh.receiveShadow = !!o.shadows; this.root.add(this.mesh);
     this.skeleton = new THREE.Skeleton(bones, m.inv); this.mesh.bind(this.skeleton, new THREE.Matrix4());
-    this.mesh.frustumCulled = o.cull !== false;
+    this.mesh.frustumCulled = o.cull !== false; this.mesh.boundingSphere = m.geo.boundingSphere;      // else three.js measures it with the first picture, every point through its bones (v2.797.0)
     /* arm rest directions */
     this.root.updateMatrixWorld(true);
     const wp = n => this.bones[n].getWorldPosition(V(0, 0, 0));

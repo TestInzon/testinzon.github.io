@@ -106,7 +106,7 @@ export class Coat {
   }
   *fitting() {
     if (this.easy && !this.fitted) this.mesh.visible = false; const C = this.C, g = C.mesh.geometry, P = g.attributes.position, K = g.attributes.cmask, H = this.hair, n = P.count, cell = .12, near = .035, far = .11, S = 4096;
-    const pts = points(C, [C.own, ...C.acc, ...this.on]); let q = mark(2166136261, pts); for (const c of this.cloth) for (let i = 0; i < n; i++) q = Math.imul(q ^ (c[i] ? i + 1 : 0), 16777619);
+    const pts = points(C, [C.own, ...C.acc, ...this.on]); yield; let q = mark(2166136261, pts); for (const c of this.cloth) for (let i = 0; i < n; i++) q = Math.imul(q ^ (c[i] ? i + 1 : 0), 16777619);
     let kept = FITS.get(g); if (!kept) FITS.set(g, kept = new Map()); const key = q + '|' + pts.length + '|' + this.cloth.length; let F = kept.get(key);
     if (!F) {
       yield; const box = new Map(), by = new Set(), at = (x, y, z) => ((x + 64) * S + y + 64) * S + z + 64;

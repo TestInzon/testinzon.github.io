@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.796.0';
-import { planet } from './planet3d.js?v=2.796.0';
-import { openLand } from './planet-land.js?v=2.796.0';
-import { rim } from './village-rim.js?v=2.796.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.797.0';
+import { planet } from './planet3d.js?v=2.797.0';
+import { openLand } from './planet-land.js?v=2.797.0';
+import { rim } from './village-rim.js?v=2.797.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.796.0';
-import { dab, bare } from './world-shadow.js?v=2.796.0';
-import { dust } from './sprint-dust.js?v=2.796.0';
-import { company, topOf } from './together3d.js?v=2.796.0';
+import { dazzle } from './water-sun.js?v=2.797.0';
+import { dab, bare } from './world-shadow.js?v=2.797.0';
+import { dust } from './sprint-dust.js?v=2.797.0';
+import { company, topOf } from './together3d.js?v=2.797.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -93,11 +93,12 @@ export async function village(o) {
   /* and its shape: so many points at most reach the chip with one picture, the rest with the next ones. A device that draws few pictures gets as much more with each, or a slow one would wait longest */
   const laid = new WeakSet(), later = []; let room = 0, t0 = 0, may = 4, gated = 0;
   function gate() { while (later.length) { const [e, was] = later.pop(); if (!e.layers.mask) e.layers.mask = was; } const n = performance.now(), k = Math.min(40, Math.max(1, (n - gated) / 17)); gated = n; room = 15000 * k; may = 4 * k; t0 = 0; meets(S, true); known = true; }
+  const packed = m => { for (const k in m) { const x = m[k]; if (x && x.isTexture && x.image instanceof HTMLImageElement && gl.properties.get(x).__version !== x.version) return true; } return false; };      // a picture on it that would be unpacked in the middle of this one: TPGL.ready does it on the side
   function meets(e, seen_) { seen_ = seen_ && e.visible; for (const c of e.children) meets(c, seen_); const m = e.material; if (!m || m.length) return; const k = kindOf(e), s = met.get(m) || 0, g = e.geometry;
     if (!known) { met.set(m, s | k); if (g && seen_) laid.add(g); return; }
     if (s & k << 8) { keep(e, m); return; }
     if (!(s & k)) { if (t0 && performance.now() - t0 > may) { if (e.layers.mask) { later.push([e, e.layers.mask]); e.layers.mask = 0; } return; } t0 = t0 || performance.now(); const n = gl.info.programs.length; gl.compile(e, cam, S); met.set(m, s | k);
-      if (gl.info.programs.length !== n) { met.set(m, s | k | k << 8); keep(e, m); window.TPGL.ready(gl, e, cam, S, 4000, () => dead).then(() => { met.set(m, met.get(m) & ~(k << 8)); if (!dead) back(m); }); return; } }
+      if (gl.info.programs.length !== n || packed(m)) { met.set(m, s | k | k << 8); keep(e, m); window.TPGL.ready(gl, e, cam, S, 4000, () => dead).then(() => { met.set(m, met.get(m) & ~(k << 8)); if (!dead) back(m); }); return; } }
     if (seen_ && g && e.layers.mask && !laid.has(g)) { const n = g.attributes.position ? g.attributes.position.count : 0; if (room > 0) { room -= n; laid.add(g); } else { later.push([e, e.layers.mask]); e.layers.mask = 0; } } }
   function picture(dt, blind) {
     size(); seen++; t += dt; const wide0 = wide, v_ = G.me && !G.me.riding && !o.calm ? Math.min(1, Math.max(0, (Math.hypot(G.me.vx, G.me.vz) - 3) / 1.4)) : 0; wide = Math.abs(wide - v_) < .003 ? v_ : wide + (v_ - wide) * (1 - Math.exp(-dt * 3.2)); if (K.z !== K.tz || K.zw !== w + h || wide !== wide0) { K.zw = w + h; K.z = Math.abs(K.z - K.tz) < .004 || o.calm ? K.tz : K.z + (K.tz - K.z) * (1 - Math.exp(-dt * 9)); const f = (w < h ? 52 : 44) + 5 * wide * (K.tz === 1 ? 1 : 0); flat.fov = cam.fov = K.z === 1 ? f : 2 * Math.atan(Math.tan(f / 114.592) / K.z) * 57.2958; flat.updateProjectionMatrix(); cam.updateProjectionMatrix(); } lower(); for (const f of first) f(dt); if (aid) aid.step(dt); G.step(dt); wade(); puffs.step(dt, .2 + .8 * day); if (aid) aid.draw(dt); const me = G.me; lift(); P.look(cam, HERE, eye.toArray(), K.aim.toArray()); light(dt); for (const f of also) f(dt);

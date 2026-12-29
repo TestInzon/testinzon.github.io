@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.797.0] — 2026-12-29 AEDT — The last short stops in the village are gone
+
+- **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
+- **The guide and the merchant come in without a stop:** the picture on their fur is unpacked on the side now, and their size is known instead of measured. On a slowed down phone the longest stop after the opening goes from half a second (yesterday) to about a tenth
+- **"Switch to Ultra low?" told only half of it:** it said that everything turns 2D, but the village stays a 3D world one walks in. The notice, what follows it and Settings say so now, in English and Korean
+- **And it waits while somebody is talking to you:** it used to come up beside the merchant's bubble
+- **The new fence is lighter to draw:** each stretch is one piece now instead of up to four, and looks the same. The new limits had noticed that the village went a little over
+- **For the code:** packed() in square-walk.js, waits() in slow.js. Two checks had gone out of date and are right again: world-screen (the merchant's shadow was read as mine) and look (guide and merchant are made in one more place)
+- **Status:** On Test, not on Live. No change in Firebase. Everything in the village was tried at Low and Ultra low on our own copy: benches, the bell, the guide, the tree, the merchant, diving, riding and fishing. No real phone or laptop yet
 ## 🐛 [2.796.0] — 2026-12-29 AEDT — A tap on a list that still glides counts, first in the garage's shop
 
 - **The owner**, on his phone, in the garage: "Occasional ui lags (not able to press buttons) even though hang glider shows animations working in the
