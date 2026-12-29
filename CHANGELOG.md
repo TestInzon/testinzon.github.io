@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.774.0] — 2026-12-29 AEDT — The keepsakes' pictures no longer mix two languages
+
+- In My house without 3D, and in the window after a verse, the little plate in the picture said the place's name in English even for somebody who plays in Korean. The plate in the pictures is plain now: the name stands beside it, in the player's language. In the 3D garage the plate still carries the name, in English or Korean.
+- Found while looking at the new shelf on Test. No Firebase change. Revert point: the version before.
 ## 🎨 [2.773.0] — 2026-12-29 AEDT — The book quokka shows all 22 chapters at once
 
 - **The window for chapters and verses:** "Done" is gone there, "Use these verses" right below it did the same job and covered it halfway.
