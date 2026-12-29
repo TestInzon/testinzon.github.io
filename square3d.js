@@ -5,11 +5,11 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.775.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.775.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.775.0';
-import { shadows } from './world-shadow.js?v=2.775.0';
-import { worldWater, worldStream } from './world-water.js?v=2.775.0';
+import { sails, LONG } from './mill-sails.js?v=2.776.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.776.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.776.0';
+import { shadows } from './world-shadow.js?v=2.776.0';
+import { worldWater, worldStream } from './world-water.js?v=2.776.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */

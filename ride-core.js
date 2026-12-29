@@ -121,6 +121,7 @@ function one(s, I, G, near, dt){
   s.gy = G.y(s.x, s.z); if (s.earn == null) s.earn = s.gy; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.slope += (slopeAt(s, G) - s.slope) * Math.min(1, dt * 14);
   if (s.kind === "wings"){ if (I.flap && s.puff > .15 && !s.jumped){ lift(s, G); return; } if (!I.flap) s.jumped = false; }
   if (s.kind === "glider"){ if (I.jump && !s.jumped){ s.want = 1.6; } s.jumped = !!I.jump; if (s.want > 0){ s.want -= dt; go = 1; if (s.straight ? s.want < 1.5 : v >= AIR.off && open(s, G)){ s.straight = false; if (lift(s, G)) return; } } }
+  if (freed(s, I, G, dt)) return;
   // wedged nose first in a corner and still pushing: it backs out by itself, turns to where there is most room, and rolls that way for a moment, as anybody would
   if (s.hx == null || go < .3 || I.brake || s.near < 5 || Math.hypot(s.x - s.hx, s.z - s.hz) > .7){ s.hx = s.x; s.hz = s.z; s.ht = s.t; if (go < .3) s.backT = -9; } else if (V.kind !== 9 && s.t - s.ht > (V.spin ? 1.1 : 1.5)){ /* not a boat (boat-core.js): that slides along the shore */ s.backN = s.bx != null && Math.hypot(s.x - s.bx, s.z - s.bz) < 2.5 ? Math.min(4, (s.backN || 0) + 1) : 0; s.bx = s.x; s.bz = s.z; var gone = 1.25 + s.backN * .55; s.backT = s.t + gone; s.ht = s.t + gone; s.freeQ = room(s, G); } /* stuck again at the same place: further back this time */ var out1 = s.backT > s.t; if (s.freeQ != null && (out1 || s.backT > s.t - 1.1 && go > 0)){ var dq = turnTo(s.q, s.freeQ), tq = s.q + Math.sign(dq) * Math.min(Math.abs(dq), dt * 1.5); if (!hits(s, G, s.x, s.z, tq)) s.q = tq; I = { go: go, turn: out1 ? 0 : clamp(-dq * 2, -1, 1) }; if (out1) go = -1; }
   var top = V.top * g[0], hill = G9 * s.slope / Math.sqrt(1 + s.slope * s.slope) * V.slide * (s.slope > 0 && (V.pick > 5 || V.motor) ? .45 : 1);      // an engine climbs, feet get tired
@@ -130,6 +131,7 @@ function one(s, I, G, near, dt){
   else if (go < -.04){ if (v > .25) a = -V.brake * .85 * g[1] * Math.min(1, -go * 1.4); else { var r = -V.back * g[0] * -go; if (v > r) a = -V.pick * .5 * (1 - (v / r) * (v / r)) - .2; } }
   if (!I.brake){ var over = go > .04 ? clamp((v / (top * go) - 1) / .05, 0, 1) : go < -.04 && v < 0 ? 0 : 1, drag = (V.roll * g[2] + V.air * v * v * (1 + (g[2] - 1) * .3)) * over; a -= hill; if (Math.abs(v) > .02 || Math.abs(hill) > drag) a -= Math.sign(v || -hill) * drag; else if (go < .04 && go > -.04){ a = 0; v = 0; } if (go > -.04 && go < .04 && Math.abs(v) < .25 && V.slide * Math.abs(s.slope) < .22){ a = 0; v *= Math.max(0, 1 - dt * 8); if (Math.abs(v) < .03) v = 0; } }
   if (Math.abs(v) > cap) { a = 0; v = Math.sign(v) * Math.max(cap, Math.abs(v) - V.brake * .95 * dt); }
+  if (go > .3 && !I.brake && v < 1.5 && v > -.2 && s.slope > 0 && a < .9) a = .9 + (.9 - Math.min(.9, v * .6));      // however steep, however deep the grass: whoever pushes on gets on, if only at a walk
   var was = s.v; v = clamp(v + a * dt, -V.back * 1.4, V.most); if (Math.abs(v) > cap && Math.abs(v) > Math.abs(was)) v = Math.sign(v) * Math.max(cap, Math.abs(was)); s.a += ((v - was) / dt - s.a) * Math.min(1, dt * 12);
   // the bend: as tight as it can at a crawl, wider and wider the faster it goes
   s.turn += (clamp(I.turn || 0, -1, 1) - s.turn) * (1 - Math.exp(-dt * V.quick)); var R = Math.max(V.round, v * v / (V.grip * g[1])), w = -s.turn * v / R; if (V.spin) w -= s.turn * V.spin * Math.max(0, 1 - Math.abs(v) / 2.2) * (v < -.1 ? -1 : 1);
@@ -142,7 +144,7 @@ function move(s, G, near, dt){
   if (n && !V.wet && Math.abs(s.v) > .3 && !(s.calm.shore > s.t)){ var fr = V.long + .7, d1 = Math.sign(s.v); if (deep(G, s.x + Math.sin(s.q) * fr * d1, s.z + Math.cos(s.q) * fr * d1)){ s.said.push({ what: "shore", v: Math.abs(s.v) }); s.calm.shore = s.t + 6; } }
   if (n){      // along a wall, never through it: what goes into it is lost or thrown back, the rest carries on
     var was = hits(s, G, s.x, s.z, s.q), sx = Math.sin(s.q), sz = Math.cos(s.q), into = -(sx * n.x + sz * n.z) * s.v;
-    if (was && was.c >= n.c){ out(s, G); } else {
+    if (was && was.c >= n.c){ out(s, G); if (Math.abs(s.v) > 4) s.v *= Math.exp(-dt * 7); } else {
       if (into > .1){ var hard = into > 2.2; if (hard && (s.calm.wall || 0) < s.t){ s.said.push({ what: "wall", v: into }); s.calm.wall = s.t + .7; } var tx = -n.z, tz = n.x; if (tx * sx + tz * sz < 0){ tx = -tx; tz = -tz; } if (s.v < 0){ tx = -tx; tz = -tz; } var along = tx * sx + tz * sz;
         if (Math.abs(along) > .35 && Math.abs(s.v) > .4){ s.q += turnTo(s.q, Math.atan2(tx, tz) + (s.v < 0 ? Math.PI : 0)) * Math.min(1, dt * 5); s.v -= s.v * Math.min(1, dt * (hard ? 7 : 2.5)); } else { s.v = hard ? -s.v * .22 : 0;      // nose first and somebody still pushes: it turns to the freer side by itself
           if (!s.aside || s.asideT < s.t){ var l = 0, r = 0; for (var j = 1; j <= 5; j++){ var h = .35 * j; if (!l && !hits(s, G, s.x + Math.sin(s.q + h) * 1.3, s.z + Math.cos(s.q + h) * 1.3, s.q + h)) l = 6 - j; if (!r && !hits(s, G, s.x + Math.sin(s.q - h) * 1.3, s.z + Math.cos(s.q - h) * 1.3, s.q - h)) r = 6 - j; } s.aside = Math.abs(s.turn) > .25 ? -Math.sign(s.turn) : l === r ? (s.kink = -(s.kink || 1)) : l > r ? 1 : -1; } s.asideT = s.t + .5; s.q += s.aside * dt * 2.1; }
@@ -151,6 +153,28 @@ function move(s, G, near, dt){
       s.x = x; s.z = z; }
   } else { s.x = x; s.z = z; }
   meet(s, G, near, dt);
+}
+/* nobody is ever held (the owner, 28 Dec 2026: "audit places we can get stuck"). Whoever pushes for some seconds and gets nowhere is brought out by itself, the way one would park out: a few metres back and
+   forth, as it can steer, to the nearest place with a clear stretch ahead. It is looked for a little in each step, so no picture waits for it. Letting go of the stick or braking stops it at once */
+var HEAD = 16, NOOK = 2.6;
+function fits(E, x, z, h){ E.o.gy = E.G.y(x, z); return !hits(E.o, E.G, x, z, E.q0 + h * TAU / HEAD); }
+function key(x, z, h){ return Math.round(x * 2) * 4096 + Math.round(z * 2) * 16 * 4096 * 4 + h; }
+function seek(E, n){
+  while (n-- > 0){ if (E.at >= E.L.length || E.L.length > 9000){ if (E.loose) return -1; E.loose = true; E.L = [E.L[0]]; E.at = 0; E.seen = {}; continue; }
+    var i = E.at++, c = E.L[i]; if (i && Math.hypot(c[0] - E.x, c[1] - E.z) > 2.4){ var a = E.q0 + c[2] * TAU / HEAD, ok = true; for (var d = .7; d < 6.4 && ok; d += .7) ok = fits(E, c[0] + Math.sin(a) * d, c[1] + Math.cos(a) * d, c[2]); if (ok) return i; }
+    for (var m = 0; m < (E.loose ? 8 : 6); m++){ var dh = m < 6 ? (m >> 1) === 0 ? 0 : (m >> 1) === 1 ? 1 : -1 : m === 6 ? 1 : -1, w = m > 5 ? 0 : m & 1 ? -.62 : .62, h = (c[2] + dh + HEAD) % HEAD, b = E.q0 + (c[2] + dh * .5) * TAU / HEAD, x = c[0] + Math.sin(b) * w, z = c[1] + Math.cos(b) * w; if (Math.hypot(x - E.x, z - E.z) > 16) continue; var k = key(x - E.x, z - E.z, h); if (E.seen[k]) continue; E.seen[k] = 1; if (!fits(E, x, z, h)) continue; E.L.push([x, z, h, i, w]); } }
+  return null;
+}
+/* no way out at all, walled in on every side (something was put there): straight to the nearest clearing */
+function clearing(E){ for (var r = 1.5; r < 30; r += 1) for (var i = 0; i < 20; i++){ var a = i / 20 * TAU, x = E.x + Math.sin(a) * r, z = E.z + Math.cos(a) * r; for (var h = 0; h < HEAD; h += 2){ var q = E.q0 + h * TAU / HEAD, ok = true; for (var d = 0; d < 6.4 && ok; d += .7) ok = fits(E, x + Math.sin(q) * d, z + Math.cos(q) * d, h); if (ok) return [x, z, h, 0, 1, 5]; } } return null; }
+function freed(s, I, G, dt){
+  var go = I.go || 0, push = Math.abs(go) > .3 && !I.brake && !(s.want > 0) && KINDS[s.kind].kind !== 9 && s.kind !== "wings" && s.near > 1;
+  if (!push){ s.nook = s.esc = null; return false; } var E = s.esc;
+  if (!E){ var N = s.nook; if (!N || Math.hypot(N.x - s.x, N.z - s.z) > 1.9){ s.nook = { x: s.x, z: s.z, t: s.t }; return false; } if (s.t - N.t < NOOK) return false;
+    E = s.esc = { G: G, x: s.x, z: s.z, q0: s.q, o: { kind: s.kind, with: s.with, v: 0, gy: 0, air: false }, L: [[s.x, s.z, 0, -1, 0]], at: 0, seen: {}, way: null, t: s.t }; }
+  if (!E.way){ var i = seek(E, 120); if (i === null){ s.v *= Math.exp(-dt * 9); s.kx = s.kz = s.w = 0; return true; } E.way = []; if (i < 0){ var o = clearing(E); if (!o){ s.nook = s.esc = null; return false; } E.way.push(o); } for (; i > 0; i = E.L[i][3]) E.way.unshift(E.L[i]); E.L = E.seen = null; }
+  var c = E.way[0], q = E.q0 + c[2] * TAU / HEAD, dx = c[0] - s.x, dz = c[1] - s.z, l = Math.hypot(dx, dz), dq = turnTo(s.q, q), need = Math.max(l / (c[5] || 2.6), Math.abs(dq) / 2.4), k = need <= dt ? 1 : dt / need; s.x += dx * k; s.z += dz * k; s.q += dq * k; s.v += ((c[4] < 0 ? -2.4 : c[4] ? 2.4 : 0) - s.v) * Math.min(1, dt * 8); s.w = s.mean = dq * k / dt; s.kx = s.kz = 0; s.a = 0; s.near = 99; if (k === 1) E.way.shift();
+  if (!E.way.length){ s.nook = s.esc = null; s.hx = null; s.backT = -9; s.freeQ = null; s.v = Math.max(2, s.v); } s.earn = climbed(s.earn, s.gy, G.y(s.x, s.z)); return true;
 }
 /* which way there is most room from here, the way ahead counting a little more */
 function room(s, G){ var best = -1, q = s.q; for (var i = 0; i < 16; i++){ var a = s.q + i / 16 * TAU, r = 0; while (r < 7 && !hits(s, G, s.x + Math.sin(a) * (r + .6), s.z + Math.cos(a) * (r + .6), a)) r += .6; r += Math.cos(a - s.q) * .8 + 1; if (r > best){ best = r; q = a; } } return q; }

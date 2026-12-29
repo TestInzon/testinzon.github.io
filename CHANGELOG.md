@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧭 [2.776.0] — 2026-12-29 AEDT — Nobody gets stuck in the village any more, however they move
+
+- **Asked by:** the owner, 28 Dec 2026: "audit places we can get stuck", "best to not limit where we can go as much possible to not ruin immersion"
+- A check now sets out every way of moving all over the village and pushes on: walking, gliding, own wings, every vehicle alone and with a friend, boats, the helper. It found one drive in ten held between trees and houses, and the skateboard standing still uphill in the grass
+- **On wheels:** whoever pushes on for some three seconds and gets nowhere is parked out by itself, back and forth to the nearest clear stretch. Letting go of the stick or braking stops it at once
+- **Uphill:** every vehicle climbs at a walk at least, in deep grass too
+- **On foot:** whoever stands inside something, or is shut in, is led to the nearest open spot after two seconds of pushing
+- **In the air:** whoever flies on and on against something is carried over it to a free spot
+- "No room to take off here" is gone, for there is always room now; "No room to land here" says that it glides to the nearest place instead
+- **For the code:** `freed`, `seek`, `clearing` in ride-core.js, `freed` in square-ride.js. **A new house, tree or stall must pass `node tests/stuck.mjs`** (it looks at other spots each day; TP_LONG=1 looks longer)
+- **Tried:** on our own copy about 5,900 drives with a friend along, 716 boat trips, 73 walks and flights with the helper, thousands of flights: all got away
+- **Status:** On Test, not on Live. No change in Firebase. Real phones not tried
+
 ## 🎨 [2.775.0] — 2026-12-29 AEDT — A fish's verse and the gate's verse float beside you
 
 - **No more page over the world** when a fish is out of the water or the pearl gate shines: the verse stands in the small window of float.js, at most half the picture on a phone, beside whoever fishes or dives on wider screens. One still sees oneself with the fish, or in front of the gate, and the water goes on.

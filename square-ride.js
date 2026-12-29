@@ -6,8 +6,8 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.775.0';
-import { riding, rideFloor } from './ride.js?v=2.775.0';
+import { THREE } from './square3d.js?v=2.776.0';
+import { riding, rideFloor } from './ride.js?v=2.776.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -49,7 +49,12 @@ export async function rides(V, o) {
   /* whoever walks goes round what stands there */
   if (V.floor) V.floor.clear = F.clear;
   /* first the rides, then the people, then the picture; the last two things are the camera's lean and its width, which only a ride has */
-  const step = G.step; G.step = dt => { if (!dead) { hand(dt); R.step(dt); } step(dt); };
+  const step = G.step; G.step = dt => { if (!dead) { hand(dt); R.step(dt); freed(dt); } step(dt); };
+  /* the net under everybody on foot (the owner, 28 Dec 2026: "audit places we can get stuck"): whoever pushes, gets nowhere for two seconds and has hardly a way open round them, or stands
+     inside something that was put there, is led to the nearest open spot. Whoever only leans on a wall stays where they are */
+  const round = (x, z) => { let n = 0; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; let h = map.height(x, z), ok = true; for (let d = .08; d < .45 && ok; d += .08) { const p = x + Math.sin(a) * d, q = z + Math.cos(a) * d, y = map.height(p, q); ok = map.free(p, q) && Math.abs(y - h) <= .30; h = y; } if (ok) n++; } return n; }; let nook = null;
+  const freed = dt => { const p = me(); if (!p || p.riding || p.act || !G.pushed || o.wet && o.wet()) { nook = null; return; } if (nook && nook.to) { const q = nook.to, l = Math.hypot(q[0] - p.x, q[1] - p.z), k = Math.min(1, dt * 3 / Math.max(l, .01)); p.x += (q[0] - p.x) * k; p.z += (q[1] - p.z) * k; if (k === 1) { nook = null; p.way = window.TPWay.stands(p.x, p.z, p.q, o.clock()); o.line(window.TPWay.write(p.way)); } return; }
+    if (!nook || Math.hypot(nook.x - p.x, nook.z - p.z) > .3) { nook = { x: p.x, z: p.z, t: 0 }; return; } nook.t += dt; if (nook.t < 2) return; nook.t = 0; if (map.free(p.x, p.z) && round(p.x, p.z) > 1) return; for (let d = .3; d < 30 && !nook.to; d += .3) for (let i = 0, n = Math.ceil(d * 12); i < n; i++) { const a = i / n * 6.2832, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (map.free(x, z) && round(x, z) > 5) { nook.to = [x, z]; break; } } };
   const after = () => { for (const p of G.people.values()) if (p && p.riding) p.spot.visible = false; const v = R.view, on = R.riding && !(o.wet && o.wet()) && !K.shot && !V.spying; if (on || fov) { const base = V.cam.aspect < 1 ? 52 : 44, to = on ? v.fov : base; fov = on ? 1 : Math.abs(V.cam.fov - base) < .2 ? 0 : 1; const f = fov ? V.cam.fov + (to - V.cam.fov) * .14 : base, n = on && v.first ? .08 : .15; if (on) V.cam.rotateZ(-v.roll); V.cam.fov = f; V.cam.near = n; V.cam.updateProjectionMatrix(); V.cam.updateMatrixWorld(); } };
   V.also.push(after);
   /* the finger turns the same camera, on foot and on wheels; so does the page's button for one's own eyes */
