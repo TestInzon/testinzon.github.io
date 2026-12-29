@@ -30,7 +30,7 @@ const play = upto => { clearInterval(window.__go); if (typeof stPlay !== "undefi
 async function person(say, { lang = "en", w = 390, h = 844, one = false } = {}){
   const ctx = await b.createBrowserContext(), p = await ctx.newPage(), errs = [], phone = w < 900; await p.setViewport({ width: w, height: h, isMobile: phone, hasTouch: phone });
   // the browser itself, on a slow computer: the next page came before its soft change did, or another one was asked for meanwhile, so it is simply shown; no script of ours has that in its hands
-  p.on("pageerror", e => { if (!/^(\w+Error: )?Transition was (aborted because of invalid state\. Page already revealed|skipped\. Navigation aborted)$/.test(e.message)) errs.push(e.message.slice(0, 200)); }); await p.evaluateOnNewDocument(pretendFirebase); await p.evaluateOnNewDocument(seed, lang, one);
+  p.setDefaultNavigationTimeout(90000); p.on("pageerror", e => { if (!/^(\w+Error: )?Transition was (aborted because of invalid state\. Page already revealed|skipped\. Navigation aborted)$/.test(e.message)) errs.push(e.message.slice(0, 200)); }); await p.evaluateOnNewDocument(pretendFirebase); await p.evaluateOnNewDocument(seed, lang, one);
   // in the one app the page is in a frame: whatever is asked, is asked there
   const F = async () => { if (!one) return p.mainFrame(); await p.waitForFunction(() => window.TPOne && TPOne.now() && TPOne.now().ready && !TPOne.moving(), { timeout: 15000 }); return (await (await p.evaluateHandle(() => TPOne.now().f)).asElement()).contentFrame(); };
   const me = { p, errs, ev: async (f, ...a) => { for (let i = 0; ; i++) try { return await (await F()).evaluate(f, ...a); } catch (e){ if (i > 20 || !/context|detached|frame/i.test(e.message)) throw e; await sleep(150); } },

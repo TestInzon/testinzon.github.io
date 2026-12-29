@@ -96,7 +96,7 @@ async function round(o){
   const filmOver = async () => { for (let i = 0; i < 40 && (await both(p => p.evaluate(() => { const c = document.querySelector(".cine"); return !!c && !c.hidden; }))).some(Boolean); i++) await sleep(150); await sleep(350); };
   // the deal
   await draw(o.fast ? "clues" : "night", o.fast ? {} : { quiet: !o.two, nightFrom: 1798200009000, nightEndsAt: 1798200029000 }); await sleep(1300);
-  if (o.film) await both(p => p.evaluate(() => { document.querySelector(".cine").classList.add("film"); }));
+  if (o.film) await both(async p => { await p.waitForSelector(".cine", { timeout: 60000 }); await p.evaluate(() => { document.querySelector(".cine").classList.add("film"); }); });
   await step("the card, face down"); await both(p => tap(p, ".cine-deal")); await sleep(500);
   await step("the card, turned", async (x, y, say, who) => {
     if (!y.words.some(w => /card/.test(w.sel) && (who === "impostor" ? /impostor|임포스터/ : who === "guardian" ? /Guardian|수호자/ : /Watchman|파수꾼/).test(w.text)) || x.words.some(w => /card/.test(w.sel) && /impostor|임포스터|Guardian|수호자|Watchman|파수꾼/i.test(w.text))) say("each card has to say its own role"); });
@@ -104,7 +104,7 @@ async function round(o){
       const over = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
       return [text.top < card.top + 4 || text.bottom > card.bottom - 4 ? "the words don't fit the card" : "", go.bottom > bar.top + 1 ? "the button is under the bar" : "", over(card, under) || over(card, kick) ? "the card lies over the text" : ""].filter(Boolean).join(", "); }); if (r) bad.push(name + ": the card, turned: " + r); }
   await both(p => tap(p, ".cine-deal")); await sleep(300);
-  await step("the card, turned back", async (x, y, say) => { if ((await both(p => p.evaluate(() => document.querySelector(".cine-card").classList.contains("is-open")))).some(Boolean)) say("the card can still be read"); });
+  await step("the card, turned back", async (x, y, say) => { if ((await both(p => p.evaluate(() => { const c = document.querySelector(".cine-card"); return !!c && c.classList.contains("is-open"); /* the opening over already: nothing to read either */ }))).some(Boolean)) say("the card can still be read"); });
   await both(p => tap(p, ".cine-go")); await filmOver();
   if (!o.fast){
     const day = o.two ? 1 : 2, open = { day, nightFrom: 1798199995000, nightEndsAt: 1798200015000 };

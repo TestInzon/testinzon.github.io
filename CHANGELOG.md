@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.853.0] — 2026-12-29 AEDT — Eight page checks wait for a busy computer
+
+- **tests/ghost, hidden, handbook, two-pages, way-back, verse-source, feel, fish-hands:** each looked once, a fixed moment after a press, and slipped when this computer drew several pages at once. They wait for the thing itself now; what they ask for is the same. ghost.mjs also compares where one's best run was before a refresh with where it goes on.
+- **Status:** On Test, nothing on the site itself changed. No Firebase change.
+
 ## 🧪 [2.852.0] — 2026-12-29 AEDT — The check for costumes in leaps and somersaults is green again
 
 - **tests/clip-allow.js:** sixteen touches under the cloth, each looked at from two sides, with how deep and why; nothing shows through

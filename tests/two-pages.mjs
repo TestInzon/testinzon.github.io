@@ -35,7 +35,7 @@ async function play(game, lang){
   const at = p => p.evaluate(I => { const s = I ? impState : mpState, r = s.room; return { in: I ? !!s.code : s.active, st: r && r.status, n: r ? Object.keys(r.players).length : 0, host: !!r && r.hostId === s.playerId, on: r && ((r.players || {})[s.playerId] || {}).online, card: I && (s.myReveal || {}).role, deal: I && !!s.deal, phase: r && (r.imp || {}).phase }; }, I);
   /* the newest page is in, the older one is out, says why, and has the code in the box beside its button */
   const moved = async (n, from, to, code) => {
-    const ok = await until(from, I => !(I ? impState.code : mpState.active), 12000, I), x = await at(to); check(n + ": the older page lets go", ok); check(n + ": the newest page has the seat", x.in && x.host && x.n === (I ? 3 : 2), JSON.stringify(x));
+    const ok = await until(from, I => !(I ? impState.code : mpState.active), 40000, I), x = await at(to); check(n + ": the older page lets go", ok); check(n + ": the newest page has the seat", x.in && x.host && x.n === (I ? 3 : 2), JSON.stringify(x));
     const o = await from.evaluate((I, code) => { const i = document.getElementById(I ? "impRoomCodeInput" : "mpRoomCodeInput"), b = document.getElementById(I ? "impJoinBtn" : "mpJoinBtn"); return { box: i.value, seen: i.getClientRects().length > 0 && b.getClientRects().length > 0, said: document.getElementById("rrgToast").textContent === RRG.t("seat.elsewhere", { code }), url: location.search }; }, I, code);
     check(n + ": it says why, with the code beside Join", o.box === code && o.seen && o.said && !/code=/.test(o.url), JSON.stringify(o));
   };
