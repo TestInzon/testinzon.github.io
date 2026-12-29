@@ -31,7 +31,8 @@ root.TPScreen = function(o){
   var place = make("button", "ws-place", { type: "button", "data-ws": "map", "data-fades": "" }), row = make("div", "ws-row"), sheet = make("div", "ws-over"), nudge = make("p", "ws-nudge", { role: "status" });
   row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button>'; var bag = row.firstChild, jump = row.lastChild;
   /* the way back (way-back.js), for whoever came from another page: right beside the name, however wide that is */
-  var back = D.getElementById("tpBack"), wide = null; if (back && /in-world/.test(back.className)){ place.insertAdjacentElement("afterend", back); if (window.ResizeObserver){ wide = new ResizeObserver(function(){ el.style.setProperty("--ws-place", place.offsetWidth + "px"); }); wide.observe(place); } }
+  var way = D.getElementById("tpBack"), wide = null; if (way && /in-world/.test(way.className)){ place.insertAdjacentElement("afterend", way);      /* not "back": that is the arrow of a page in the bag, and until v2.792.0 this name took its place, so the arrow did nothing */
+    if (window.ResizeObserver){ wide = new ResizeObserver(function(){ el.style.setProperty("--ws-place", place.offsetWidth + "px"); }); wide.observe(place); } }
   function kbd(k){ return "<kbd aria-hidden='true'>" + esc(k) + "</kbd>"; }
   function letter(k){ return (k || "").replace(/^Key/, ""); }
   function sorted(kind){ return Object.keys(tiles).map(function(k){ return tiles[k]; }).filter(function(t){ return t.kind === kind && !(t.gone && t.gone()); }).sort(function(a, b){ return (a.at || 50) - (b.at || 50); }); }

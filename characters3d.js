@@ -91,7 +91,8 @@ export const KIND_POSES = {
 };
 
 /* wings clap in their own way: flat sides facing, tips together in front, below the face, the lighter feathers in sight */
-const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; }, OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95), wally: { droop: { L: { a: [.36, -.92, .16], f: [.02, -.86, .52] }, R: { a: [.36, -.92, .16], f: [.02, -.86, .52] } } } }; // Wally's paws hang in front of his broad thighs, not in them
+const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; };
+export const OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95), wally: { droop: { L: { a: [.36, -.92, .16], f: [.02, -.86, .52] }, R: { a: [.36, -.92, .16], f: [.02, -.86, .52] } } } }; // Wally's paws hang in front of his broad thighs, not in them
 
 /* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
 const CLAP = { wommy: [.066, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .72, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };
@@ -412,9 +413,18 @@ class Character {
     const own = { ...((KIND_POSES[this.info.kind] || {})[name]), ...((OWN_POSES[this.id] || {})[name]), ...((this.info.pose || {})[name]) };
     if (o.hold) { const back = this.basePose || 'stand'; this.after = this.after.filter(a => a.kind !== 'pose'); this.after.push({ kind: 'pose', at: this.now + o.hold, run: () => this.pose(back) }); }
     else { this.basePose = name; this.after = this.after.filter(a => a.kind !== 'pose'); }
-    this.poseName = name; this.bodyTo = this.flat(own ? { ...p, ...own } : p); this.anim = p.anim || ''; this.poseAt = this.now; this.speed = o.speed || 9;
+    this.poseName = name; this.bodyTo = this.flat(own ? { ...p, ...own } : p); this.anim = p.anim || ''; this.poseAt = this.now; this.speed = o.speed || 9; this.under = null; if (p.clap) this.palms = !!p.palms;
     if (o.instant) this.body = this.flat(own ? { ...p, ...own } : p);
     return this;
+  }
+  /* only the arms take a pose, over whatever the rest of the body is at: sitting, on a board, walking (feelings3d.js). null: they go back. The next pose() of anybody
+     else simply takes over. o.sits: nothing of it may lift the body off its seat */
+  gesture(name, o = {}) {
+    if (!name) { const u = this.under; if (u) { this.under = null; this.bodyTo = u.to; this.anim = u.anim; this.speed = 9; } return this; }
+    const p = POSES[name], u = this.under || { to: this.bodyTo, anim: this.anim }; if (!p) return this;
+    const own = { ...((KIND_POSES[this.info.kind] || {})[name]), ...((OWN_POSES[this.id] || {})[name]) }, f = this.flat({ ...p, ...own }), to = { ...u.to };
+    for (const s of ['L', 'R']) for (const k of ['a', 'f', 'palm', 'thumb', 'up', 'curl', 'fan', 'point']) to[k + s] = f[k + s]; to.clap = f.clap; if (f.chest && !o.sits) to.chest = f.chest;
+    this.bodyTo = to; this.anim = o.sits && p.anim !== 'wave' ? '' : p.anim || ''; this.speed = o.speed || 10; if (f.clap) this.palms = !!p.palms; this.under = { ...u, name }; this.poseAt = this.now; return this;
   }
   /* a public moment from the shared list */
   react(moment) {
@@ -484,7 +494,7 @@ class Character {
     /* arms */
     for (const s of ['L', 'R']) {
       const g = s === 'L' ? 1 : -1, R = this.armRest[s], a = b['a' + s], f = b['f' + s], wob = s === 'L' ? armL : armR, sit_ = kind === 'wings' ? .0 : 0;
-      const cl = this.clapArm(s, g, b.clap, t);
+      const cl = this.clapArm(s, g, b.clap, this.palms ? 0 : t);      // palms: they meet and stay together, as in prayer
       const ot = this.outOf(s, g, a, f);
       vb.set(ot[0], ot[1], ot[2]); if (cl) vb.normalize().lerp(cl.a, b.clap); dirTo(R.a, vb, qa); B['arm' + s].quaternion.copy(qa);
       vc.set(ot[3], ot[4], ot[5]).normalize(); if (cl) vc.lerp(cl.f, b.clap).normalize(); qb.setFromUnitVectors(R.f, vc);
@@ -506,6 +516,7 @@ class Character {
       else if (kind === 'fins') { B.tail1.rotation.set(-sit * 1.15 + up * .9, 0, sw); if (B.tail2) B.tail2.rotation.set(-sit * .35 + up * 1.2, 0, sw); }
       else { B.tail1.rotation.set(-sit * (info.sitTail ?? -.35) + up * .3 + (this.aside || 0), sw * (this.aside ? .5 : 1), 0); if (B.tail2) B.tail2.rotation.set(up * .3, sw * 1.3, 0); } }
     if (this.step) this.step();      // somebody who walks for themselves: feet, arms and body on top of all this (walk3d.js)
+    if (this.feels) this.feels(now);      // and a feeling on top of whatever they are at (feelings3d.js)
   }
   /* no arm goes into its own body: an elbow or a hand that a pose would put inside comes out to the nearest place on the skin.
      How wide the body is at each height is read from the model once; what the sheet draws close to it stays close */
@@ -608,7 +619,7 @@ class Character {
   clapArm(s, g, w, t) {
     const B = this.bones, F = B['fore' + s], H = B['hand' + s];
     if (w < .002) { if (this.clapped) { F.position.copy(F.userData.rest); H.position.copy(H.userData.rest); H.quaternion.identity(); if (s === 'R') this.clapped = false; } return null; }
-    this.clapped = true; const C = CLAP[this.id], apart = (this.calm ? .3 : Math.pow(Math.abs(Math.sin(t * 7.4)), .8)) * .17 * (C[3] || 1), W = ve.set((C[0] + apart) * g, C[1] - apart * .25, C[2] - apart * .5).sub(this.armAt[s]);
+    this.clapped = true; const C = CLAP[this.id], apart = (this.calm ? .3 : Math.pow(Math.abs(Math.sin(t * 7.4)), .8)) * .17 * (C[3] || 1), W = ve.set((C[0] + apart) * g, C[1] - apart * .25 - (this.palms ? .075 : 0) /* in prayer below the chin, not over the mouth */, C[2] - apart * .5).sub(this.armAt[s]);
     const l1 = F.userData.rest.length(), l2 = H.userData.rest.length(), d = W.length(), k = Math.max(1, d / ((l1 + l2) * .94)), a = l1 * k, x = (d * d + a * a - l2 * l2 * k * k) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
     W.divideScalar(d); const el = vd.set(g * .8, -.6, 0); el.addScaledVector(W, -el.dot(W)).normalize(); const out = this.clapOut || (this.clapOut = { a: V(0, 0, 0), f: V(0, 0, 0) });
     out.a.copy(W).multiplyScalar(x).addScaledVector(el, h); out.f.copy(W).multiplyScalar(d).sub(out.a).normalize(); out.a.normalize();

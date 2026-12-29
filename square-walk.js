@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.802.0';
-import { planet } from './planet3d.js?v=2.802.0';
-import { openLand } from './planet-land.js?v=2.802.0';
-import { rim } from './village-rim.js?v=2.802.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.803.0';
+import { planet } from './planet3d.js?v=2.803.0';
+import { openLand } from './planet-land.js?v=2.803.0';
+import { rim } from './village-rim.js?v=2.803.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.802.0';
-import { dab, bare } from './world-shadow.js?v=2.802.0';
-import { dust } from './sprint-dust.js?v=2.802.0';
-import { company, topOf } from './together3d.js?v=2.802.0';
+import { dazzle } from './water-sun.js?v=2.803.0';
+import { dab, bare } from './world-shadow.js?v=2.803.0';
+import { dust } from './sprint-dust.js?v=2.803.0';
+import { company, topOf } from './together3d.js?v=2.803.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -111,7 +111,7 @@ export async function village(o) {
     if (!blind) glass.draw(S, cam, fine && K.z < 1.05 ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
     if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
   }
-  const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
+  const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act || G.me.felt) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
   /* ── a tap ── somebody, a house, a stall, or the ground */
   const ray = new THREE.Raycaster(), mid = new THREE.Vector3(), hits = (x, y, z, r) => { P.show(HERE, x, y, z, mid); const l = mid.sub(ray.ray.origin).dot(ray.ray.direction); return l > 0 && ray.ray.distanceToPoint(P.show(HERE, x, y, z, mid)) < r ? l : 0; };
   function pick(x, y) {

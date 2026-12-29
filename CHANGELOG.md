@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 😊 [2.803.0] — 2026-12-29 AEDT — Share how you feel with everybody around you
+
+- **The owner's words:** "Emotes is like sharing emotions to people around. Research best way to implement" and "In the bag emote settings"
+- **A face button in the village:** hold it, slide to a feeling and let go, or tap it and tap one. On a computer it's G, then 1 to 8. One's own character shows each one on the buttons
+- **Eleven feelings for all ten characters:** Hello, Happy, Haha, Thanks, Wow, Keep going, Sad, Praying, Love, Thinking and With you, in English and Korean. The face and the arms show it, and a bubble says it to each reader in their own language
+- **It goes on whatever one is doing:** walking, sitting, driving, steering the boat or fishing. Hands that hold something keep holding it, and nobody gets up from their seat
+- **Together:** a tap on somebody's bubble joins in, and friends beside each other who feel the same share one golden bubble. Whoever is sad isn't given sadness back: the answer is "With you"
+- **Feelings in the bag** (it was "Wave and dance"): what each one looks like, which eight stand on the buttons and in which order. The ready lines and dancing are there too. Nothing was taken away
+- **Nobody can flood others:** two seconds between two, a short rest after five, and somebody who repeats themselves gets no more bubbles and sounds. People one has blocked aren't there at all
+- **Also mended:** the back arrow on a page inside the bag did nothing. A new check looks that every word the village asks for exists
+- **Status:** On Test, not on Live. No change in Firebase. Tried with two accounts on our own copy, at phone, folded, unfolded and computer sizes; no real phone yet
 ## ✨ [2.802.0] — 2026-12-29 AEDT — Come down on anything: roofs, trees, walls, bridges and water
 
 - **The owner's words:** "Should be allowed to glide down to anything while hand gliding or flying down. Need to make these kinds of interactions smooth"; "Navigation must feel as freeing and even less restrictive than super mario 64 and sky"

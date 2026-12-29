@@ -15,10 +15,10 @@
      N.line(key, text)  a line of my own, "w" in place of my walk, "d" in place of an act, or "v": where my empty vehicle stands (square-ride.js; "" takes it away). on.line tells of all three
      o.see: "friends"  only my friends see me and I see only them. Then I take no seat: all of me stands at world/own/UID, which nobody but my friends can read, and my id is one they can
      work out for themselves (own(UID)). o.friends { UID: NAME }, and N.friends(map) when they change: whose world/own I listen to, whichever way I am seen. Whoever is hidden never calls join
-     N.way(m)  N.act(what, at, x)  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
+     N.way(m)  N.act(what, at, x)  what "feel": how I feel, x its name and, as an answer, whose ("hug:s12")  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
 (function(root){
 "use strict";
-var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell)$/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
+var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell|feel)$/, LASTS = /^(dance|doze|sit|two|f[chgyn])\|(?!.*\|off$)/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 /* safe.js takes the quotation marks out of every word that comes from Firebase, so a look arrives as {ride:v-car}: they are put back here, or nobody would see what the others wear and ride */
@@ -59,10 +59,13 @@ function join(o){
   }
   function send(k, v){ said[k] = v; out = out || {}; out[k] = v; if (timer) return; timer = setTimeout(flush, Math.max(0, last + SEND - Date.now())); }
   function flush(){ timer = 0; if (!live || !out) return; if (!me || cut || again_){ timer = setTimeout(flush, 400); return; } var up = out; out = null; last = Date.now(); N.sent += JSON.stringify(up).length; quiet(mineAt().update(up)); }
+  /* a feeling is over in a moment, but whoever comes near later is still to see me sit, dance or fish: what it stood in front of is said once more after it */
+  var under = "", underT = 0; function does(l){ clearTimeout(underT); under = LASTS.test(l) ? l : ""; send("d", l); }
+  function feels(l){ clearTimeout(underT); if (/^dance/.test(under)) under = ""; send("d", l); if (under) underT = setTimeout(function(){ if (live && said.d === l) send("d", under); }, 2800); }
   N = { sent: 0, clock: 0, get id(){ return me ? is(me) : ""; }, people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
-    way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ send("d", what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
+    way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
-    line: function(key, text){ if (key === "w" || key === "d") send(key, text); else if (key === "v") send(key, text || null); },
+    line: function(key, text){ if (key === "d") does(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
     here: function(x, z){ pos = [x, z]; if (!me || !live || cut || again_) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
     alive: function(){ if (me && live && !cut && !again_ && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet((shy ? mineAt() : W.child("p/" + me)).child("t").set(TS)); } },
     dress: function(s){ Object.assign(o.seat, s); if (me && live && !cut && !again_) quiet((shy ? mineAt() : W.child("p/" + me)).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },

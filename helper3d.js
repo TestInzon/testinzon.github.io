@@ -13,9 +13,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span, aside, BACK } from './together-moves.js?v=2.802.0';
-import './helper-core.js?v=2.802.0';
-import './helper-words.js?v=2.802.0';
+import { span, aside, BACK } from './together-moves.js?v=2.803.0';
+import './helper-core.js?v=2.803.0';
+import './helper-words.js?v=2.803.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -95,6 +95,8 @@ export function helpers(o) {
       if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool, this.lamp.shade); } this.f = w.armRest.L.f; this.hand = reach(w); this.B.wide = w.info.kind === 'wings' ? .3 : 0;
     }
     act(what, ms) { const p = this.p, w = p.w; p.stop(); p.what = what; const m = owner(this.who); if (what === 'wave') { w.pose('lampWave'); w.express('happy'); } else if (what === 'talk') { w.pose('lampTalk'); w.express('happy'); w.talk(true); } p.act = { end: o.clock() + ms, look: () => m ? V(m.x, m.y + m.tall, m.z) : null, off: q => q.w.talk(false) }; }
+    /* its player shares a feeling: a wave back for a hello, else its face says the same for a moment. The lantern stays where it is */
+    feel(k, face) { const p = this.p; if (dead || !p || p.gone || this.state !== 'here') return; if (k === 'hello' && !this.seat && !this.job && !p.act) setTimeout(() => { if (!dead && this.p === p && this.state === 'here' && !this.seat && !p.act) this.act('wave', 1900); }, 420); else p.w.express(face, { hold: 2.6 }); }
     /* what its player does, it does too: it waves back, dances the same step, cheers, stands for the photo, sits down */
     mimic() {
       const m = owner(this.who), d = G.doing(this.who === 'me' ? m.id : this.who), p = this.p; if (d === this.seen) return; const was = this.seen; this.seen = d; if (this.job && this.job.sit) { if (d === 'sit') return; this.rise(); if (this.job) return; } if (this.job || d === 'sit') return; const both = /^(dance|cheer|pose|sit|clap)$/;

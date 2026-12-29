@@ -25,9 +25,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.802.0';
-import './house-show3d.js?v=2.802.0';
-import { MOVES, span } from './together-moves.js?v=2.802.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.803.0';
+import './house-show3d.js?v=2.803.0';
+import { MOVES, span } from './together-moves.js?v=2.803.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -66,13 +66,13 @@ export function company(o) {
       const a = this === me && stick ? pushed(dt, t) : this.aim(t), far = Math.hypot(a.x - this.x, a.z - this.z), x0 = this.x, z0 = this.z, k = this === me ? 1 : far > 2.6 ? 1 : 1 - Math.exp(-real * 13);
       this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = M.y(this.x, this.z) + (this.lift || 0) /* on a crate, two3d.js */; this.y += (y - this.y) * (1 - Math.exp(-dt * 12));
       const jump = far > 2.6 && this !== me, vx = jump ? 0 : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
-      const to = this.act && this.act.face ? open(this.act.face(this)) : null, q = to != null ? to : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (this.going ? 9 : 7)));
+      const to = this.act && this.act.face ? open(this.act.face(this)) : this.felt && this.felt.q != null && !this.act ? this.felt.q : null, q = to != null ? to : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (this.going ? 9 : 7)));
       if (o.soft) this.apart(dt); this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
       if (this.photo && t > this.photo.at - 1300 && !this.going) { const f = this.photo; this.photo = null; this.do('pose', f.at, { k: f.k, n: f.n }); } if (this.later && !this.going) this.do(...this.later); if (this.act && (t > this.act.end || this.going && this.act.still)) this.stop(); if (o.rest && this !== me && o.rest(this)) return; this.eyes(); this.w.update(dt, t / 1000);
     }
     /* whoever stands looks at who is near and moves, else at whoever looks in */
     eyes() { const w = this.w; let by = 9; for (const p of P.values()) if (p && p !== this) by = Math.min(by, Math.hypot(p.x - this.x, p.z - this.z)); w.narrow = clamp((2.1 - by) / .5, 0, 1);      // wings go up instead of out beside somebody
-      if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
+      if (this.felt && this.felt.look === null && !this.going) { w.lookAt(null); return; } if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0); if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5) { d = r; best = p; } } w.lookAt(this.going ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
     do(what, at, x) { this.stop(); /* here somebody else arrives a moment later than on their own page: they sit down once they stand there too */ if (what === 'sit' && this !== me && !this.helper && this.going) { this.later = [what, at, x]; return null; } this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, spark, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
     stop() { this.later = null; const a = this.act; this.left = a && a.back > .02 && !o.calm ? { b: a.back, y: a.dy, t: now() } : null; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); if (this.spot.userData.long) { this.spot.userData.long.removeFromParent(); this.spot.userData.long.material.dispose(); } this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }

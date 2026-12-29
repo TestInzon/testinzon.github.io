@@ -213,6 +213,17 @@
     rideGlider:    [300, function(t, j){ noise(t, 0.16, { freq: 420 * j, gain: 0.16, q: 1 }); noise(t + 0.12, 1.2, { freq: 500 * j, to: 1300 * j, gain: 0.17, q: 0.8, attack: 0.45 }); }],
     /* a helper comes in its puff of sparkles, and goes (helper3d.js): small glass notes up, and down again */
     helperCome: [200, function(t, j){ noise(t, 0.3, { freq: 2400, to: 6200, gain: 0.05, q: 0.8, attack: 0.06 }); [N.G5, N.C6, N.E6, N.G5 * 2].forEach(function(f, i){ tone(f * j, t + i * 0.055, 0.22, { type: "sine", gain: 0.09 }); }); }],
+    /* a feeling shared with those around (feelings.js): three small notes each, up or level, never a minor one; sad and praying are two soft low ones */
+    feHello:  [160, function(t, j){ [N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.09, 0.2, { type: "sine", gain: 0.11 }); }); }],
+    feJoy:    [160, function(t, j){ [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.06, 0.22, { type: "triangle", gain: 0.1 }); }); }],
+    feLaugh:  [160, function(t, j){ [N.G5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.085, 0.09, { type: "triangle", gain: 0.11 }); }); }],
+    feThanks: [160, function(t, j){ [N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.1, 0.34, { type: "sine", gain: 0.1 }); }); }],
+    feWow:    [160, function(t, j){ tone(N.C5, t, 0.2, { type: "sine", gain: 0.12, to: N.C6 }); tone(N.E6, t + 0.18, 0.24, { type: "sine", gain: 0.07 }); }],
+    feGo:     [160, function(t, j){ [[N.G4, 0], [N.C5, 0.1], [N.C5, 0.2], [N.G5, 0.3]].forEach(function(p){ tone(p[0], t + p[1], p[1] === 0.3 ? 0.3 : 0.09, { type: "triangle", gain: 0.12 }); }); }],
+    feSoft:   [160, function(t, j){ [N.C4, N.G4].forEach(function(f, i){ tone(f, t + i * 0.16, 0.6, { type: "sine", gain: 0.13, attack: 0.05 }); tone(f * 2, t + i * 0.16, 0.5, { type: "sine", gain: 0.03, attack: 0.05 }); }); }],
+    feLove:   [160, function(t, j){ [N.C5, N.G5, N.E6].forEach(function(f, i){ tone(f, t + i * 0.12, 0.45, { type: "sine", gain: 0.09, attack: 0.02 }); }); }],
+    /* two or more feel the same: the chord they make together */
+    feWith:   [160, function(t, j){ [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.025, 0.7, { type: "sine", gain: 0.085 }); }); tone(N.E6, t + 0.2, 0.5, { type: "sine", gain: 0.05 }); }],
     helperGo:   [200, function(t, j){ noise(t, 0.34, { freq: 5200, to: 1800, gain: 0.05, q: 0.8, attack: 0.05 }); [N.G5 * 2, N.E6, N.C6].forEach(function(f, i){ tone(f * j, t + i * 0.06, 0.2, { type: "sine", gain: 0.075 }); }); }],
     shell:    [500, function(t, j){ tone(N.G5 * j, t, 0.16, { type: "sine", gain: 0.16 }); tone(N.G5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.C6 * j, t + 0.1, 0.24, { type: "sine", gain: 0.13 }); tone(N.E5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.08 }); tone(N.C6 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
     /* The bell at the top right opens and closes its list: only ever the recorded pair (KEN below), up the C major
