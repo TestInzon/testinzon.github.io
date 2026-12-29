@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.786.0] — 2026-12-29 AEDT — The book quokka's last chapter stands whole on a phone on its side
+
+- **guide.js:** with the phone on its side, the chapters roll into sight with a little air above them only where there is room for it; chapter 22 was a dot too low.
+- **tests/check-v2-ride.js:** reads the birds' list as it is written since v2.783.0. **tests/float.mjs:** gives the village time to open on a busy computer.
+- **Status:** On Test. No Firebase change.
+
 ## 🧭 [2.785.0] — 2026-12-29 AEDT — Back to the village, right where you stood
 
 - **The button:** whoever was in the village today sees "Back to the village" at the top of Home. It puts them where they stood, looking the same way.

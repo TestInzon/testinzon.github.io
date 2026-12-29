@@ -65,7 +65,7 @@ root.TPGuide = function(o){
     f.show(e, { label: l(W.pickH) });
     RRG.versePicker({ host: fold, chapters: function(){ return C.map(function(n, i){ return i + 1; }); }, verses: function(c){ return Array.from({ length: C[c - 1] }, function(x, i){ return i + 1; }); }, get: function(){ return picking; }, set: function(r){ picking = { c1: r.c1, v1: r.v1, c2: r.c2, v2: r.v2 }; tell(); } }).refresh(); tell();
     /* the numbers open under the two boxes: in a low window they come into sight by themselves, and the boxes again once they are shut */
-    var was = null, soon = 0, roll = function(){ body.scrollTo({ top: was ? was.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 4 : 0, behavior: o.calm ? "auto" : "smooth" }); };      // once they have grown to their height (glide.js)
+    var was = null, soon = 0, roll = function(){ body.scrollTo({ top: was ? was.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - Math.max(0, Math.min(4, body.clientHeight - was.offsetHeight)) : 0, behavior: o.calm ? "auto" : "smooth" }); };      // once they have grown to their height (glide.js); a little air above them, but not where the last one would go under the edge for it
     new MutationObserver(function(){ var d = fold.querySelector(".vp-fold:not([hidden])"); if (d === was) return; was = d; clearTimeout(soon); soon = setTimeout(roll, d && !o.calm ? 380 : 0); }).observe(fold, { subtree: true, attributes: true, attributeFilter: ["hidden"] }); fold.querySelector("button").focus({ preventScroll: true });
   }
   /* the answer, and off one goes: it says goodbye by itself, or with any tap */

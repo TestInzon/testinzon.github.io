@@ -7,15 +7,15 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.785.0';
-import { planet } from './planet3d.js?v=2.785.0';
-import { openLand } from './planet-land.js?v=2.785.0';
-import { rim } from './village-rim.js?v=2.785.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.786.0';
+import { planet } from './planet3d.js?v=2.786.0';
+import { openLand } from './planet-land.js?v=2.786.0';
+import { rim } from './village-rim.js?v=2.786.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.785.0';
-import { dab, bare } from './world-shadow.js?v=2.785.0';
-import { dust } from './sprint-dust.js?v=2.785.0';
-import { company, topOf } from './together3d.js?v=2.785.0';
+import { dazzle } from './water-sun.js?v=2.786.0';
+import { dab, bare } from './world-shadow.js?v=2.786.0';
+import { dust } from './sprint-dust.js?v=2.786.0';
+import { company, topOf } from './together3d.js?v=2.786.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
