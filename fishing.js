@@ -55,7 +55,7 @@ root.TPFishing = function(o){
     name.innerHTML = "<b></b><span></span>"; name.children[0].textContent = l(W.cm, { f: fname(m.f), n: cm }); name.children[1].textContent = w.sorts[m.f] ? "" : l(W.first); name.classList.add("on"); snd("out"); buzz([30, 40, 60]); }
   function verse(){
     var w = world(), mine = m, cm = T.cm(m.f, m.s), key = Math.round(m.t).toString(36) + "|" + (m.s >>> 0).toString(36); to("ask"); name.classList.remove("on"); var g = ++vq, by = !!(o.rider && o.rider());
-    root.TPQuest.ask({ kind: "fish", tries: false, title: l2(W.title, { f: 0 }, mine.f), missed: W.missed, after: W.after, go: W.again, fish: { key: key, f: mine.f, cm: cm, boat: by }, more: function(){ var n = world(); return l(by ? W.shared : W.more, { n: n.fish, m: n.most }); } }).then(function(r){
+    root.TPQuest.ask({ f: o.talk ? o.talk() : null, kind: "fish", tries: false, title: l2(W.title, { f: 0 }, mine.f), missed: W.missed, after: W.after, go: W.again, fish: { key: key, f: mine.f, cm: cm, boat: by }, more: function(){ var n = world(); return l(by ? W.shared : W.more, { n: n.fish, m: n.most }); } }).then(function(r){
       if (dead || g !== vq || S !== "ask") return;
       if (r.ok){ r.key = key; r.boat = by; line({ k: "y", t: o.clock(), x: mine.x, z: mine.z, s: mine.s, f: mine.f }); kept = r; to("kept"); snd("kept"); if (o.kept) o.kept(mine, r); } else back(r.ok === false ? W.sMiss : W.sMiss);
     });
@@ -97,10 +97,10 @@ root.TPFishing = function(o){
     },
     /* the eyes: over the shoulder with the water in front; once the fish is out, from the water, so that both faces are seen, with room beside them for the verse */
     view: function(C, p, dt){
-      if (S === "off"){ turn = -1; return null; } var one = o.F.of(p.id), q = one && one.q != null ? one.q : p.q, n = Math.sin(q), c = Math.cos(q), wide = C.aspect > 1.15, front = S === "got" || S === "ask" || S === "kept" || S === "miss" && o.clock() - t0 < 1500, ask = S === "ask";
-      turn = turn < 0 ? front ? 1 : 0 : clamp(turn + (dt || .016) / (o.calm() ? .01 : .95) * (front ? 1 : -1), 0, 1); aside = aside + ((ask && wide ? 1 : 0) - aside) * (1 - Math.exp(-(dt || .016) * 5)); low = low + ((ask && !wide ? 1 : 0) - low) * (1 - Math.exp(-(dt || .016) * 5));
-      var u = turn * turn * (3 - 2 * turn), mix = function(a, b){ return a + (b - a) * u; }, a = wide ? mix(-2.09, .25) : mix(-2.74, .2), r = wide ? mix(3.45, 3.6) : mix(5.7, 4.4 + 1.1 * low), L = Math.sin(a) * r, d = Math.cos(a) * r, al = mix(0, 1.25 * aside), ad = mix(wide ? 1.7 : 2.9, 0);
-      return { eye: [p.x + n * d + c * L, p.y + mix(wide ? 1.95 : 2.7, 1.5), p.z + c * d - n * L], at: [p.x + n * ad + c * al, p.y + mix(wide ? .72 : .55, .9 - 1.05 * low), p.z + c * ad - n * al] };
+      if (S === "off"){ turn = -1; return null; } var one = o.F.of(p.id), q = one && one.q != null ? one.q : p.q, n = Math.sin(q), c = Math.cos(q), wide = C.aspect > 1.15, front = S === "got" || S === "ask" || S === "kept" || S === "miss" && o.clock() - t0 < 1500, ask = S === "ask", afloat = !!(root.TPFloat && TPFloat.now);      /* what floats shifts the picture itself; upright the eyes only step back a little for it */
+      turn = turn < 0 ? front ? 1 : 0 : clamp(turn + (dt || .016) / (o.calm() ? .01 : .95) * (front ? 1 : -1), 0, 1); aside = aside + ((ask && wide && !afloat ? 1 : 0) - aside) * (1 - Math.exp(-(dt || .016) * 5)); low = low + ((ask && !wide ? 1 : 0) - low) * (1 - Math.exp(-(dt || .016) * 5));
+      var u = turn * turn * (3 - 2 * turn), mix = function(a, b){ return a + (b - a) * u; }, a = wide ? mix(-2.09, .25) : mix(-2.74, .2), r = wide ? mix(3.45, 3.6) : mix(5.7, 4.4 + (afloat ? 2.3 : 1.1) * low), L = Math.sin(a) * r, d = Math.cos(a) * r, al = mix(0, 1.25 * aside), ad = mix(wide ? 1.7 : 2.9, 0);
+      return { eye: [p.x + n * d + c * L, p.y + mix(wide ? 1.95 : 2.7, 1.5), p.z + c * d - n * L], at: [p.x + n * ad + c * al, p.y + mix(wide ? .72 : .55, .9 - (afloat ? .12 : 1.05) * low), p.z + c * ad - n * al] };
     },
     end: function(){ if (dead) return; pack(); dead = true; removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", up); clearTimeout(sayT); box.remove(); }
   };

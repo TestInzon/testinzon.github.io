@@ -14,7 +14,7 @@ var W = {
   up: ["Up", "위로"], out: ["Climb out", "물 밖으로"], air: ["Air", "공기"], pearls: ["{n} of 12 pearls", "진주 12개 중 {n}개"], key: ["Space", "스페이스"], verse: ["Say the verse", "말씀 완성하기"],
   lent: ["Paddy lends you a helmet: one minute of air. Find the twelve pearls!", "패디가 헬멧을 빌려줘요. 공기는 1분! 진주 열두 개를 찾아보세요!"], own: ["Take a deep breath. Find the twelve pearls!", "숨을 크게 쉬고, 진주 열두 개를 찾아보세요!"], more: ["{n} pearls are still waiting for you.", "진주 {n}개가 아직 기다리고 있어요."], one: ["One last pearl is waiting for you.", "마지막 진주 하나가 기다리고 있어요."],
   first: ["A pearl! Bring it to the white gate.", "진주예요! 하얀 문으로 가져가세요."], low: ["Air is running low. Go up for a breath!", "공기가 얼마 없어요. 위로 올라가요!"], empty: ["Up you float. Your pearls stay with you.", "둥실 떠올라요. 진주는 그대로 있어요."], full: ["All twelve! Bring them to the gate.", "열두 개 모두 찾았어요! 문으로 가져가세요."],
-  title: ["The twelve gates were twelve pearls. Complete this verse, and {n} are yours.", "열두 문은 열두 진주예요. 이 말씀을 완성하면 {n}를 드려요."], again: ["The twelve gates were twelve pearls. Complete this verse once more.", "열두 문은 열두 진주예요. 이 말씀을 다시 한번 완성해 보세요."], shines: ["The gate shines! New pearls will be there next time.", "문이 빛나요! 다음에 오면 새 진주가 있어요."], later: ["The gate waits for you. Come back to it any time.", "문이 기다리고 있어요. 언제든 다시 오세요."], fail: ["The reef didn't load. Please try once more.", "산호초를 불러오지 못했어요. 다시 해 보세요."]
+  whole: ["The twelve gates were twelve pearls!", "열두 문은 열두 진주예요!"], shines: ["The gate shines! New pearls will be there next time.", "문이 빛나요! 다음에 오면 새 진주가 있어요."], later: ["The gate waits for you. Come back to it any time.", "문이 기다리고 있어요. 언제든 다시 오세요."], fail: ["The reef didn't load. Please try once more.", "산호초를 불러오지 못했어요. 다시 해 보세요."]
 };
 var IC = { up: "<path d='M12 20V6M6.500 11.200L12 5.600l5.500 5.600'/><circle cx='5' cy='18.500' r='1.300'/><circle cx='19' cy='16.500' r='1.300'/><circle cx='18' cy='21' r='.8'/>", out: "<path d='M4 18.500c1.400 1 2.600 1 4 0s2.600-1 4 0 2.600 1 4 0 2.600-1 4 0'/><path d='M12 14V4M8 8l4-4 4 4'/>", air: "<circle cx='9' cy='14.500' r='5'/><circle cx='17.500' cy='7' r='3'/><circle cx='18' cy='17.500' r='1.700'/>", pearl: "<circle cx='12' cy='12' r='7.500'/><path d='M8.600 10.200a4 4 0 0 1 3-2.400'/>", way: "<path d='M12 3.500l6.500 16L12 16l-6.500 3.500z' fill='currentColor'/>" };
 function svg(i){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + i + "</svg>"; }
@@ -45,7 +45,7 @@ root.TPDive = function(o){
   }
   function size(){ var a = host.clientWidth, b = host.clientHeight, r = Math.min(root.devicePixelRatio || 1, V.light ? 1.1 : 1.75) * TPGL.dots(), c = V.gl.domElement; if (!a || !b || Math.abs(c.width - Math.floor(a * r)) < 2 && Math.abs(c.height - Math.floor(b * r)) < 2) return; V.gl.setPixelRatio(r); V.gl.setSize(a, b, false); }
   function loop(n){
-    if (!on || dead) return; raf = requestAnimationFrame(loop); if (document.hidden || asking && root.TPWorld && TPWorld.shown && TPWorld.shown() && n - last < 60){ if (document.hidden) last = n; return; } if (n - last < 14 || !TPGL.awake(V.gl, 17)) return; var dt = Math.min(.06, (n - last) / 1000); last = n; size(); if (o.near) o.near.step(dt); D.step(dt).forEach(happened); if ((aim -= dt) < 0){ aim = .1; paint(); }
+    if (!on || dead) return; raf = requestAnimationFrame(loop); if (document.hidden || asking && V.light && root.TPWorld && TPWorld.shown && TPWorld.shown() && n - last < 60){ if (document.hidden) last = n; return; } if (n - last < 14 || !TPGL.awake(V.gl, 17)) return; var dt = Math.min(.06, (n - last) / 1000); last = n; size(); if (o.near) o.near.step(dt); if (air_) air_.also.slice().forEach(function(f){ f(dt); }); D.step(dt).forEach(happened); if ((aim -= dt) < 0){ aim = .1; paint(); }
   }
   function keep(){ st.has = D.m.has.slice(); st.set = D.m.set.slice(); kept(st); }
   function happened(e){
@@ -53,11 +53,17 @@ root.TPDive = function(o){
     else if (e[0] === "set") keep(); else if (e[0] === "low"){ told.air = 1; o.play("diveLow"); o.say(l(W.low), 4200); host.classList.add("re-low"); } else if (e[0] === "out") o.say(l(W.empty), 3800);
     else if (e[0] === "surface"){ o.play("diveUp"); if (told.air){ told.air = 0; o.say(""); } host.classList.remove("re-low"); } else if (e[0] === "under"){ if (told.under) o.play("diveIn", { soft: true }); told.under = 1; } else if (e[0] === "full") o.say(l(W.full), 4600); else if (e[0] === "done") setTimeout(function(){ if (on) ask(true); }, 1500); paint();
   }
+  /* the verse floats beside whoever dives (float.js), the gate behind them: down here it is told of the reef's own picture in place of the village's */
+  var air_ = null; function talk(){
+    if (!root.TPFloat) return null; var none = function(){}, m = D.m, L = { yaw: V.look.yaw, to: { yaw: V.look.to.yaw }, in: 1, view: null };
+    air_ = { cam: D.C, time: V.time, look: L, also: [], G: { me: { get x(){ return m.x; }, get z(){ return m.z; }, tall: 1.4 } }, tall: function(){ return -99; }, map: { height: function(){ return m.y; }, free: function(){ return true; } }, ground: { flat: { clearViewOffset: none, setViewOffset: none }, show: function(x, y, z, v){ return v.set(x, y, z); } } };
+    var f = TPFloat({ V: air_, host: host, at: function(){ return [m.x, m.z]; }, high: .5, calm: o.calm, play: o.play, label: l(W.verse) }); f.firm = true; return f;
+  }
   /* the gate is whole: its verse. A miss leaves it as it stands, and the verse can be said again there, or another day */
   function ask(first){
-    if (asking || !on || st.done || D.m.set.length < 12) return; asking = true; D.hold = true; D.want.x = D.want.z = 0; if (first){ D.glad = true; o.play("diveGate"); D.w.express("cheering", { hold: 3 }); }
-    setTimeout(function(){ if (!on){ asking = false; return; } var free = TPQuest.left("quest", "reef") > 0;
-      TPQuest.ask({ kind: "quest", place: "reef", title: [0, 1].map(function(i){ return (free ? W.title : W.again)[i].replace("{n}", root.TPShells ? TPShells.amount(TPShells.world().quest) : "6"); }) }).then(function(r){
+    if (asking || !on || st.done || D.m.set.length < 12) return; asking = true; D.hold = true; D.want.x = D.want.z = 0; if (first){ D.glad = true; o.play("diveGate"); D.w.express("cheering", { hold: 3 }); o.say(l(W.whole), 2600); }
+    setTimeout(function(){ if (!on){ asking = false; return; } 
+      TPQuest.ask({ f: talk(), kind: "quest", place: "reef" }).then(function(r){
         asking = false; if (!on) return; D.hold = false; D.want.x = D.want.z = 0; if (r.ok){ st.done = true; kept(st); D.glad = true; D.w.express("happy"); for (var i = 0; i < 6; i++) D.blow(TPReef.GATE.at[0] + (i - 2.5) * .7, TPReef.floor(TPReef.GATE.at[0], TPReef.GATE.at[1]) + .3, TPReef.GATE.at[1], .05, 6, .5); o.play("diveGate"); o.say(l(W.shines), 5200); } else { D.glad = false; o.say(l(W.later), 4600); } paint(); }, function(){ asking = false; if (D) D.hold = false; }); }, first ? 1900 : 0);
   }
   /* ── what lies over the picture ── */
@@ -78,13 +84,13 @@ root.TPDive = function(o){
   /* ── keys and the way back ── the letters that open the bag, the map and the rest sleep down here */
   function key(e){ if (!on || e.altKey || e.ctrlKey || e.metaKey || asking) return; var c = e.code; if (/^(Key[WASD]|Arrow\w+|Shift\w+|Tab)$/.test(c)) return; if (c === "Space"){ if (e.target && e.target.closest && e.target.closest("button:not(.re-up)")) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) rise(true); return; } if (c === "KeyE" || c === "Escape"){ e.stopImmediatePropagation(); if (c === "Escape") out(); else main(); return; } if (/^Key/.test(c)) e.stopImmediatePropagation(); }
   function keyUp(e){ if (on && e.code === "Space") rise(false); }
-  function back(){ if (!pushed) return; pushed = false; out(); }
+  function back(){ if (!pushed || history.state && history.state.dive) return; pushed = false; out(); }
   function hands(yes){ var f = yes ? "addEventListener" : "removeEventListener"; root[f]("keydown", key, true); root[f]("keyup", keyUp, true); root[f]("popstate", back); root[f]("blur", blurred); }
   function blurred(){ rise(false); if (D) D.want.x = D.want.z = 0; }
   async function out(){ if (!on || busy) return; busy = true; o.say(""); o.play("diveUp"); try { await cover(true, true); } catch(e){} leave(); if (!dead) await cover(false, true); busy = false; }
   /* everything as it was: the same place, the same look round */
   function leave(failed){
-    cancelAnimationFrame(raf); if (on) hands(false); on = false; asking = false; host.classList.remove("diving", "re-low"); if (box){ box.remove(); box = null; } if (root.TPSfx && TPSfx.amb) TPSfx.amb(null, 0); if (D && !failed) keep(); var w = V.G.me && V.G.me.w; if (D){ D.end(); D = null; }
+    cancelAnimationFrame(raf); if (air_ && root.TPFloat && TPFloat.now) TPFloat.now.end(); air_ = null; if (on) hands(false); on = false; asking = false; host.classList.remove("diving", "re-low"); if (box){ box.remove(); box = null; } if (root.TPSfx && TPSfx.amb) TPSfx.amb(null, 0); if (D && !failed) keep(); var w = V.G.me && V.G.me.w; if (D){ D.end(); D = null; }
     if (saved){ if (w){ (saved.parent || V.S).add(w.root); w.root.position.copy(saved.pos); w.root.quaternion.copy(saved.q); w.pose(saved.pose === "stand" ? "stand" : "stand"); w.express("happy", { hold: 2 }); } var K = V.look; K.yaw = K.to.yaw = saved.yaw; K.pitch = K.to.pitch = saved.pitch; K.k = K.to.k = saved.k; V.stick = saved.stick; V.stick(0, 0); if (saved.eyes) V.view(true); saved = null; }
     if (pushed){ pushed = false; try { history.back(); } catch(e){} } if (!dead) V.go(); o.ended();
   }

@@ -330,7 +330,7 @@ function does(what, x, late){ if (/^(sit|dance)$/.test(what)) did = what; var at
 function speak(id, words, ms){ says[id] = { t: words, end: performance.now() + (ms || 4200) }; }
 function to(id){ if (riding()){ line(w("rideTo"), 4000); return; } S.want = id; if (V.toDoor(id) === false){ S.want = ""; line(w("noway")); } }
 function tap(p){
-  if (root.TPFloat && TPFloat.now){ TPFloat.now.leave(); return; }      // a tap beside what floats shuts it, on the sky as well
+  if (root.TPFloat && TPFloat.now){ if (!TPFloat.now.firm) TPFloat.now.leave(); return; }      // a tap beside what floats shuts it, on the sky as well; firm: a fish or a gate waits on it, only its own cross does
   if (!p || el.classList.contains("snap") || V.spying || wet("fishing")) return; if (X.card){ X.shut(); return; } if (open_){ overDraw(""); return; } S.want = "";
   if (p.thing === "guide" && S.guide && !riding()){ if (near.now === "guide") S.guide.talk(); else S.guide.walk(); play("tap"); return; }
   if (riding() && !(p.id && (S.people[p.id] || p.id.charAt(0) === "~"))) return; if (p.id && waiting[p.id]) p = { house: waiting[p.id].g, x: p.x, z: p.z };

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.775.0] — 2026-12-29 AEDT — A fish's verse and the gate's verse float beside you
+
+- **No more page over the world** when a fish is out of the water or the pearl gate shines: the verse stands in the small window of float.js, at most half the picture on a phone, beside whoever fishes or dives on wider screens. One still sees oneself with the fish, or in front of the gate, and the water goes on.
+- **A tap beside it doesn't lose the fish.** These two windows end only with their cross, Escape or the phone's back button (`firm`, one word in square.js). The back button closes the verse first and only then takes one out of the water.
+- At the reef the line "The twelve gates were twelve pearls!" is said as the gate shines; the window itself keeps the short title.
+- Files: waterside.js, fishing.js, reef.js, reef.css, one line in square.js. No Firebase change. Revert point: the version before.
+- **Checks:** tests/check-v2-fish.js, tests/check-v2-reef.js. Fishing and the gate played at 390x780, 844x390 dark, 960x600 and 1280x720, English and Korean.
+- **Status:** On Test. Real phones still to come.
 ## 🐛 [2.774.0] — 2026-12-29 AEDT — The keepsakes' pictures no longer mix two languages
 
 - In My house without 3D, and in the window after a verse, the little plate in the picture said the place's name in English even for somebody who plays in Korean. The plate in the pictures is plain now: the name stands beside it, in the player's language. In the 3D garage the plate still carries the name, in English or Korean.

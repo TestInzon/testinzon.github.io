@@ -1,6 +1,6 @@
 /* reef.css: what lies over the picture under water (reef.js). The round button and the blue one are the world's own (world-screen.css, near.css) */
-.sq.diving > :not(.sq-view, .sq-stick, .vl-line, .re, .re-veil){ visibility:hidden !important; }
-.sq.diving .sq-stick{ visibility:visible !important; opacity:1 !important; }
+.sq.diving > :not(.sq-view, .sq-stick, .vl-line, .re, .re-veil, .fl){ visibility:hidden !important; }
+.sq.diving:not(.fl-on) .sq-stick{ visibility:visible !important; opacity:1 !important; }
 .re{ position:absolute; inset:0; z-index:5; pointer-events:none; font-family:inherit; } .re > *{ pointer-events:auto; }
 .re .re-pill{ position:absolute; top:calc(12px + env(safe-area-inset-top, 0px)); display:flex; align-items:center; gap:9px; height:44px; box-sizing:border-box; padding:0 16px 0 12px; border-radius:99px; background:var(--pill-bg); color:var(--ink); box-shadow:var(--pill-shadow); font-weight:600; font-variant-numeric:tabular-nums; pointer-events:none; } .re-pill > svg{ flex:none; width:24px; height:24px; color:var(--accent); }
 .re .re-air{ left:calc(12px + env(safe-area-inset-left, 0px)); } .re .re-pearls{ right:calc(12px + env(safe-area-inset-right, 0px)); padding-right:10px; } .re-pearls b{ font-weight:600; min-width:3.1em; }
