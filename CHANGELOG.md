@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.772.0] — 2026-12-29 AEDT — The bag and the village's cards float in the world
+
+- **Nothing covers the village any more:** the bag with all its pages, a house's card, the stalls, other people and a new photo float beside whoever they belong to, with a small tip towards them. On a phone they take half the picture at most and the characters stand above. Only the map may still fill the screen.
+- **People:** the picture turns so that both faces are in it. With the verse quokka it no longer looks over your own shoulder.
+- **Riding:** the camera stays as it is, the picture only moves over.
+- **Also:** on somebody's card the three dots lay under the cross, now they stand beside it. The still picture of the village has its golden 13 whole. The dust behind a sprinter lies on the ground instead of half in it.
+- **For the code:** square.js `floats`, `beside`, `hang`; world-screen.js takes `float`; float.js knows `cam: false`, `angle` and `noBack`, and a new talk takes over from one that is still closing.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried.
 ## ⚡ [2.771.0] — 2026-12-29 AEDT — The village opens in about half the time, and slow devices do less while they walk
 
 - **The owner's words:** "optimisation so that slow devices don't miss out on the experience"

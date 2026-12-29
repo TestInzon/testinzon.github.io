@@ -7,9 +7,12 @@
    both in the free part of the picture. On a phone held upright it all lies low, at most half the picture, and the two stand above it; on an open Fold, a phone on its
    side and a computer it hangs beside the speaker. Words stay flat and upright, placed by a point in the world.
 
-     const f = TPFloat({ V, host, at, high, near, calm, play, label, back, done })
+     const f = TPFloat({ V, host, at, high, near, calm, play, label, back, done, cam, noBack })
         V       the village (square-walk.js)              host    the element the world is drawn in (its size counts)
         at      [x, z] of the speaker, or a function      high    where its mouth is, metres above the ground (.9)
+        cam     false: the camera stays as it is, only the picture moves over a little (one's own bag, a door, while riding)
+        angle   from which side one sees the two, where the speaker knows it better: radians from the line between them, or a function of that line's own direction
+        noBack  whoever calls has the phone's back button in hand already
         near    farther away than this, metres, and the talk is over (5)           label   the speaker's name, for screen readers
         back()  Escape and the phone's back button: true when something was taken back, else the talk ends           done()  once it is all over
      f.say(words, [{ word, icon, main, go }])      a speech bubble with up to three short answers. go() may say or show the next thing; without a word from it the talk ends
@@ -34,7 +37,7 @@ function place(W, H, seen, size, side, safe){
 root.TPFloatCore = { place: place };
 if (typeof document === "undefined") return;
 
-function Talk(o){
+function Talk(o, from_){
   var V = o.V, host = o.host, K = V.look, dead = false, open = true, held = false, kind = "", back = document.activeElement, scrolled = 0, over_ = false, pushed = false, lastT = 0, shown = 0;
   var calm = typeof o.calm === "function" ? o.calm : function(){ return !!o.calm; }, play = o.play || function(){}, eased = function(){ return root.TPGL ? TPGL.eased() : 0; }, plain = function(){ return calm() || eased() >= 4; };      // Low and Ultra low; the blur goes one step earlier
   var at = function(){ return typeof o.at === "function" ? o.at() : o.at; }, mouth = o.high || .9;
@@ -48,7 +51,7 @@ function Talk(o){
     var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw;
     [.95, -.95, 1.25, -1.25, .6, -.6, 1.5, -1.5, .3, -.3].forEach(function(b, i){ var n = Math.sin(a + b), c = Math.cos(a + b), bad = i * .35, r; for (r = .8; r < 8.6; r += .3) if (V.tall(mx + n * r, mz + c * r) > y + r * .14 - .2) bad += (9 - r) * 1.4; for (r = 1.6; r < 7.6; r += .5) [-.7, 0, .7].forEach(function(w){ if (!V.map.free(mx + n * r + c * w * r * .22, mz + c * r - n * w * r * .22)) bad += r < 4 ? .5 : .22; });      // benches, posts and beds before the two
       var turn = Math.abs(Math.atan2(Math.sin(a + b - cur), Math.cos(a + b - cur))); bad += turn * .55; if (!best || bad < best.bad) best = { bad: bad, b: b }; });
-    cam.ang = best.b; var q = a + best.b; cam.side = (s[0] - mx) * Math.cos(q) - (s[1] - mz) * Math.sin(q) >= 0 ? 1 : -1;
+    cam.ang = o.angle == null ? best.b : typeof o.angle === "function" ? o.angle(a) : o.angle; var q = a + cam.ang; cam.side = (s[0] - mx) * Math.cos(q) - (s[1] - mz) * Math.sin(q) >= 0 ? 1 : -1;
   }
   function view(C, me, dt){
     if (dead || !open || !me) return null; if (cam.ang === null) choose(me);
@@ -65,7 +68,7 @@ function Talk(o){
     if (Math.abs(x - cam.sx) < .3) cam.sx = x; if (Math.abs(y - cam.sy) < .3) cam.sy = y; var w = Math.round(cam.sx * 2) / 2 + "," + Math.round(cam.sy * 2) / 2 + "," + W + "," + H; if (w === cam.w) return; cam.w = w;
     [V.cam, V.ground.flat].forEach(function(C){ if (!cam.sx && !cam.sy) C.clearViewOffset(); else C.setViewOffset(W, H, cam.sx, cam.sy, W, H); });
   }
-  K.view = view;
+  if (o.cam !== false) K.view = view; if (from_){ cam.sx = from_[0]; cam.sy = from_[1]; }
 
   /* ── where it lies ── */
   function seen(){ var v = root.visualViewport; return v && v.scale < 1.05 ? Math.min(host.clientHeight, v.height + Math.max(0, v.offsetTop)) : host.clientHeight; }
@@ -106,7 +109,7 @@ function Talk(o){
   function out(){ if (!open || E.classList.contains("in")) return; A = where() || A; tail(); E.classList.add("in"); shown = 0; grow(); }
   function put(k, fill, label){
     let_go(); var from = kind && !calm() ? inn.getBoundingClientRect() : null; kind = k; E.dataset.kind = k; box.setAttribute("aria-label", label || o.label || ""); while (box.firstChild) box.removeChild(box.firstChild); held = false; fill(box); if (V.G.me && cam.ang === null) choose(V.G.me); lay();
-    if (!A && L){ A = where(); } tail(); E.classList.add("on"); if (from) grow(from); else if (calm()) out(); else setTimeout(out, 1400);      // the camera first: it comes out of the speaker once both faces are in the picture (step)
+    if (!A && L){ A = where(); } tail(); E.classList.add("on"); if (from) grow(from); else if (calm() || o.cam === false) out(); else setTimeout(out, 1400);      // the camera first: it comes out of the speaker once both faces are in the picture (step)
     if (!pushed && !o.noBack){ pushed = true; try { history.pushState(Object.assign({}, history.state, { fl: 1 }), ""); } catch(e){ pushed = false; } }
   }
   function answer(b){ if (!open) return; var n = turn; play("tap"); if (b.go) b.go(); if (open && n === turn && !held) leave(); }
@@ -118,7 +121,7 @@ function Talk(o){
   /* whoever showed something hears that it is over, once: the element is theirs again */
   function let_go(){ var c = content; content = null; if (c && c.gone) c.gone(); }
   function undo(){
-    open = false; T.now = null; host.classList.remove("fl-on"); if (K.view === view) K.view = had; K.to.yaw = K.yaw; root.removeEventListener("keydown", key, true); root.removeEventListener("popstate", popped); root.removeEventListener("resize", lay); if (root.visualViewport){ visualViewport.removeEventListener("resize", lay); visualViewport.removeEventListener("scroll", lay); } if (eye) eye.disconnect();
+    open = false; T.now = null; host.classList.remove("fl-on"); if (K.view === view) K.view = had; if (o.cam !== false) K.to.yaw = K.yaw; root.removeEventListener("keydown", key, true); root.removeEventListener("popstate", popped); root.removeEventListener("resize", lay); if (root.visualViewport){ visualViewport.removeEventListener("resize", lay); visualViewport.removeEventListener("scroll", lay); } if (eye) eye.disconnect();
     if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch(e){}
   }
   function leave(){
@@ -136,10 +139,11 @@ function Talk(o){
   root.addEventListener("keydown", key, true); root.addEventListener("popstate", popped); root.addEventListener("resize", lay); if (root.visualViewport){ visualViewport.addEventListener("resize", lay); visualViewport.addEventListener("scroll", lay); }
   var eye = root.ResizeObserver ? new ResizeObserver(function(){ if (open) lay(); }) : null; if (eye) eye.observe(box);
   E.addEventListener("scroll", function(){ scrolled = performance.now(); }, true); box.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") over_ = true; }); box.addEventListener("pointerleave", function(){ over_ = false; }); ["pointerdown", "wheel"].forEach(function(n){ box.addEventListener(n, function(e){ e.stopPropagation(); }, { passive: true }); });
-  var F = { say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get lies(){ return L; }, lay: lay, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
+  var F = { say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get lies(){ return L; }, lay: lay, get shifted(){ return dead ? null : [cam.sx, cam.sy]; }, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
 }
 /* a ring round what has the focus is for whoever goes by the keyboard */
 var keys = false; function by(v){ return function(e){ if (v && (e.metaKey || e.ctrlKey || e.altKey)) return; keys = v; if (T.now) T.now.el.classList.toggle("by-keys", v); }; } root.addEventListener("keydown", by(true), true); root.addEventListener("pointerdown", by(false), true);
-function T(o){ if (T.now) T.now.end(); return Talk(o); }
+/* one that is still going away ends for good, and the new one takes over where the picture stands: two of them moved it against each other */
+var last = null; function T(o){ var c = last && last.shifted; if (T.now) T.now.end(); if (last) last.end(); return last = Talk(o, c); }
 T.now = null; root.TPFloat = T;
 })(typeof window !== "undefined" ? window : globalThis);

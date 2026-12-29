@@ -41,7 +41,7 @@ function game(g){ return g === "where" || g === "origin" ? RRG.gameName(g === "w
 function btn(a, ic, words, cls, more){ return '<button type="button" data-sq="' + a + '"' + (more || "") + (cls ? ' class="' + cls + '"' : "") + ">" + (ic ? RRG.ic(ic) : "") + "<span>" + esc(words) + "</span></button>"; }
 var V = null, me = null, ME = "me", open_ = "", door = "", says = {}, tags = {}, signs = {}, photo = null, photoUrl = "", snapT = [], lineT = 0, routed = false, opening = false, flat = false, moved = false, crowd = 1, ways = {}, fiveFrom = "", fiveTo = "", asked = {}, last = Date.now(), dozing = false; S.people = {};
 var el = $("sq"), over = $("sqOver");
-S.state = function(){ return { V: V, open: open_, door: door, flat: flat }; };
+S.state = function(){ return { V: V, open: open_, door: door, flat: flat }; }; S.over = function(k){ overDraw(k); };
 
 /* day and night: world-day.js, the same for everybody. ?day=0 to 1 holds it for a picture */
 if (/[?&]day=[\d.]/.test(location.search)) TPDay.hold(/[?&]day=([\d.]+)/.exec(location.search)[1]); function day(){ return TPDay.now().light; }
@@ -158,7 +158,8 @@ function laid(){ flat = true; document.body.classList.add("is-flat"); $("sqFlat"
 function screen(){
   var n = 0; try { n = +localStorage.getItem("tp_sq_how") || 0; localStorage.setItem("tp_sq_how", n + 1); } catch(e){} $("sqStick").firstChild.innerHTML = RRG.ic("walk");
   X = S.X = TPScreen({ host: el, stick: $("sqStick"), lang: function(){ return RRG.langPref(); }, play: play, place: function(){ var see = TPSee.now(), off = see === "off"; return { words: w("title"), see: see, mark: TPSee.icon(see || "all"), n: off ? 1 : crowd > 1 || see === "friends" ? crowd : 0, says: off ? l(TPSee.W.off) : (crowd > 1 ? w("here", { n: crowd }) : "") + (see === "friends" ? (crowd > 1 ? ", " : "") + l(TPSee.W.friends) : "") }; }, map: map, shells: shells,
-    busy: function(k){ return !!(V.spying || dozing || wet("fishing") || open_ === "out" || el.classList.contains("snap") || el.querySelector(".vl-ask") && k !== "bag" && k !== "map"); }, opening: function(){ if (open_) overDraw(""); } });
+    float: function(node, x){ return floats(node, { of: "me" }, x); },
+    busy: function(k){ return !!(V.spying || root.TPFloat && TPFloat.now && !fl && !X.card || dozing || wet("fishing") || open_ === "out" || el.classList.contains("snap") || el.querySelector(".vl-ask") && k !== "bag" && k !== "map"); }, opening: function(){ if (open_) overDraw(""); } });
   near = S.near = TPNear({ host: el, me: function(){ return V && V.G.me; }, yaw: function(){ return V.look.yaw; }, lang: function(){ return RRG.langPref(); }, night: function(){ return TPDay.now().dark; }, clock: function(){ return RRG.serverNow(); }, line: shown, play: play, busy: function(){ return !!(open_ || X.card || root.TPFloat && TPFloat.now || wet("fishing") || S.tree && S.tree.watering || X.stage() < 1 || V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } });
   X.tile({ id: "moves", icon: "hand", word: W.moves, key: "KeyG", at: 1, page: moves }); X.tile({ id: "camera", icon: "camera", word: W.camera, key: "KeyC", at: 3, gone: function(){ return wet("on"); }, go: snap }); X.tile({ id: "tele", icon: "telescope", word: W.tele, key: "KeyT", at: 4, go: spy });
   X.tile({ id: "view", icon: "eye", word: W.view, key: "KeyV", at: 6, go: function(){ el.classList.toggle("in-eyes", V.view(!V.eyes)); } });
@@ -269,6 +270,22 @@ $("sqFlat").addEventListener("click", function(e){ var b = e.target.closest('[da
 /* one place for words, one after the other (near.js, near.say): rank 0 the connection, 1 a kind warning, 2 what just happened, 3 a hint */
 function line(words, ms, rank, of){ if (near) near.say(words, { ms: ms, rank: rank === undefined ? 2 : rank, of: of || "" }); }
 function shown(words){ var e = $("sqLine"), kind = !!words && !!near && !!near.words.now && near.words.now.of === "stumble"; if (words){ if (kind) e.innerHTML = X.ic(warns) + "<span>" + esc(words) + "</span>"; else e.textContent = words; e.classList.toggle("kind", kind); } e.classList.toggle("on", !!words); }
+/* ── what floats beside whom ── (float.js, SCREEN.md) people turn into the picture with me (the helper and the quokka bring their own, helper.js, guide.js); for a door, a stall, my own bag, and
+   while riding, the camera stays and only the picture moves over. Far away it hangs on the thing all the same, its tip towards it */
+var fl = null, flOf = "", flBox = null;
+function beside(what){
+  var m = V.G.me, k = what.split(":"), id = k.slice(1).join(":"), who = k[0] === "who" || k[0] === "block" ? V.G.people.get(id) : null, d = k[0] === "at" ? V.doors.concat(V.shops).filter(function(x){ return x.id === id; })[0] : null;
+  if (who && who !== m) return { at: function(){ return [who.x, who.z]; }, high: who.tall * .8, face: true };
+  if (d) return { at: function(){ return [d.x + (d.front[0] - d.x) * .3, d.z + (d.front[1] - d.z) * .3]; }, high: SHOPS[id] ? 1.5 : 2.1 }; return { at: function(){ var p = V.G.me; return [p.x, p.z]; }, high: m.tall * .5 };
+}
+function floats(node, s, x){
+  if (!root.TPFloat || !V || !V.G.me) return null; if (s.of === "me") s = beside("me"); var m = V.G.me, p = s.at(), d = Math.hypot(m.x - p[0], m.z - p[1]), near_ = d < 4.2;
+  var f = TPFloat({ V: V, host: el, at: s.at, high: s.high, near: near_ && s.face ? 5.4 : 1e9, cam: !!s.face && near_ && !riding() && !wet("on"), noBack: x.noBack !== false, calm: calm(), play: function(n){ if (n !== "close") play(n); }, label: x.label, back: x.back, done: x.done }); f.show(node, { label: x.label }); return f;
+}
+function hang(h, what){
+  var of = what.replace(/^block:/, "who:"), f; if (fl && (!h || flOf !== of)){ f = fl; fl = null; if (h) f.end(); else f.leave(); } if (!h) return true; if (fl){ put(flBox, h); return true; }
+  var b = document.createElement("div"); b.className = "sq-float"; put(b, h); var c = b.querySelector("[aria-label]"); f = floats(b, beside(what), { label: c ? c.getAttribute("aria-label") : "", noBack: false, done: function(){ if (fl === f){ fl = null; overDraw(""); } } }); if (!f) return false; fl = f; flOf = of; flBox = b; return true;
+}
 function overDraw(what){
   if (what && X && X.card) X.shut(); if (what !== open_) S.more = false; open_ = what; var h = "", x = btn("shut", "x", "", "vl-shut", ' aria-label="' + esc(w("close")) + '"');
   if (what.indexOf("at:") === 0){ var g = what.slice(3), far = door !== g, some = lobbies(g).length;
@@ -279,8 +296,9 @@ function overDraw(what){
   if (what.indexOf("block:") === 0){ var z = S.people[what.slice(6)]; if (!z) return overDraw(""); h = '<div class="vl-card" role="alertdialog"><p class="sq-ask">' + esc(w("blockAsk", { name: z.name })) + '</p><div class="vl-two">' + btn("shut", "", w("no")) + btn("blockYes", "", w("blockYes"), "danger") + "</div></div>"; }
   if (what.indexOf("tree") === 0) h = S.tree ? S.tree.card(what.slice(5)) : "";
   if (what === "out") h = '<div class="vl-veil"></div><div class="vl-card sq-out" role="dialog"><h2>' + esc(w("out")) + "</h2><p>" + esc(w("outP")) + "</p>" + btn("back", "", w("back"), "primary wide") + "</div>";
-  if (what === "photo") h = '<div class="vl-veil" data-sq="shut"></div><div class="vl-pick vl-photo" role="dialog" aria-label="' + esc(w("photoOf")) + '">' + x + "<h2>" + esc(w("photoOf")) + '</h2><img src="' + photoUrl + '" alt=""><div class="vl-two">' + btn("photo", "repeat", w("again")) + (navigator.canShare && photo && navigator.canShare({ files: [new File([photo], "a.jpg", { type: "image/jpeg" })] }) ? btn("share", "share", w("share")) : "") + btn("save", "download", w("save"), "primary") + "</div></div>";
-  put(over, h); over.classList.toggle("on", !!h);
+  if (what === "photo") h = (V && root.TPFloat ? "" : '<div class="vl-veil" data-sq="shut"></div>') + '<div class="vl-pick vl-photo" role="dialog" aria-label="' + esc(w("photoOf")) + '">' + x + "<h2>" + esc(w("photoOf")) + '</h2><img src="' + photoUrl + '" alt=""><div class="vl-two">' + btn("photo", "repeat", w("again")) + (navigator.canShare && photo && navigator.canShare({ files: [new File([photo], "a.jpg", { type: "image/jpeg" })] }) ? btn("share", "share", w("share")) : "") + btn("save", "download", w("save"), "primary") + "</div></div>";
+  var up = /^(at:|who:|block:|photo$)/.test(what) && h && V && hang(h, what); if (!up){ if (fl) hang("", ""); }
+  put(over, up ? "" : h); over.classList.toggle("on", !up && !!h);
 }
 function whoWaits(g){
   if (!OPENS[g] || !S.net) return ""; var L = lobbies(g); if (!L.length) return '<div class="sq-waits none"><p>' + esc(w("nobody")) + "</p>" + btn("openIt", "users", w("openIt"), "wide", ' data-g="' + g + '"') + "</div>";

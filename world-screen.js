@@ -45,6 +45,8 @@ root.TPScreen = function(o){
     draw();
   }
   function head(words, back){ var s = o.shells && card === "bag" ? o.shells() : ""; return '<div class="ws-head">' + (back ? '<button type="button" data-ws="back" aria-label="' + esc(l(W.back)) + '">' + RRG.ic("left") + "</button>" : "") + "<h2>" + esc(words) + "</h2>" + (s ? '<p aria-label="' + esc(l(W.shells)) + '">' + s + "</p>" : "") + '<button type="button" data-ws="shut" aria-label="' + esc(l(W.close)) + '">' + RRG.ic("x") + "</button></div>"; }
+  /* the bag and its pages float beside one's own character (float.js, the owner: "not break immersion by pulling up a full screen menu"); only the map fills the picture */
+  var pack = make("div", "ws-float"), fl = null; pack.remove();
   function draw(){
     var h = "", t = tiles[card];
     if (card === "bag"){ var T = sorted("tile"), R = sorted("row"), half = 0;
@@ -53,11 +55,13 @@ root.TPScreen = function(o){
     else if (card === "map") h = o.map ? head(l(W.map)) + '<div class="ws-in">' + o.map() + "</div>" : "";
     else if (t && t.page) h = head(l(t.word), true) + '<div class="ws-in">' + t.page() + "</div>";
     if (h) h = '<div class="ws-card ws-' + (card === "bag" || card === "map" ? card : "page") + '" role="dialog" aria-label="' + esc(l(card === "bag" ? W.bag : card === "map" ? W.map : t.word)) + '">' + h + "</div>";
-    if (h && sheet._h && sheet.dataset.of === card){ if (sheet._h !== h){ var was = sheet.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(sheet, h); sheet.firstChild.style.animation = "none"; sheet.querySelector(".ws-in").scrollTop = y; } } else put(sheet, h); sheet.dataset.of = h ? card : ""; el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : "";
+    var hangs = !!h && card !== "map" && !!o.float, S = hangs ? pack : sheet, rest = hangs ? sheet : pack; if (rest._h){ put(rest, ""); rest.dataset.of = ""; }
+    if (h && S._h && S.dataset.of === card){ if (S._h !== h){ var was = S.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(S, h); S.firstChild.style.animation = "none"; S.querySelector(".ws-in").scrollTop = y; } } else put(S, h); S.dataset.of = h ? card : "";
+    if (hangs && !fl){ var f = fl = o.float(pack, { label: l(t ? t.word : W.bag), back: function(){ back(); return true; }, done: function(){ if (fl === f){ fl = null; if (card && card !== "map") shut(); } } }); if (!f){ o.float = null; return draw(); } } else if (!hangs && fl){ var g = fl; fl = null; g.leave(); } el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : "";
   }
   /* ── opening and shutting ── one card at a time; the phone's back button shuts it, like Escape, a press beside it and its own key */
   function open(k, from){
-    if (dead || card === k) return; if (o.busy && o.busy(k) === true) return; if (o.opening) o.opening(k); trail = from ? trail.concat(from) : []; card = k; if (news[k]) { delete news[k]; seen(k); } if (o.play) o.play("open"); if (!pushed) try { history.pushState({ ws: 1 }, ""); pushed = true; } catch(e){} paint(); var b = sheet.querySelector(".ws-card"); if (b && root.matchMedia("(hover:hover)").matches){ b.tabIndex = -1; b.focus({ preventScroll: true }); }
+    if (dead || card === k) return; if (o.busy && o.busy(k) === true) return; if (o.opening) o.opening(k); trail = from ? trail.concat(from) : []; card = k; if (news[k]) { delete news[k]; seen(k); } if (o.play) o.play("open"); if (!pushed) try { history.pushState({ ws: 1 }, ""); pushed = true; } catch(e){} paint(); var b = card !== "map" && fl ? null : sheet.querySelector(".ws-card"); if (b && root.matchMedia("(hover:hover)").matches){ b.tabIndex = -1; b.focus({ preventScroll: true }); }
   }
   function shut(then, quiet){ if (!card){ if (then) then(); return; } card = ""; trail = []; if (!quiet && o.play) o.play("close"); paint(); if (o.shut) o.shut(); if (pushed){ pushed = false; if (then){ after = then; setTimeout(ran, 400); } history.back(); } else if (then) then(); }
   function ran(){ var f = after; after = null; if (f) f(); }
@@ -82,7 +86,7 @@ root.TPScreen = function(o){
   function key(e){
     if (dead || typing(e)) return; if (e.key === "Escape"){ if (card){ e.preventDefault(); e.stopPropagation(); shut(); } return; } if (e.repeat){ if (e.code === "Space" && held) e.preventDefault(); return; }
     if (e.code === "Space"){ if (e.target && e.target.closest && e.target.closest("button, a, input")) return; e.preventDefault(); if (card) return; held = true; jump.classList.add("down"); jumps(); return; }
-    if (card && /^Digit[1-9]$/.test(e.code)){ var b = sheet.querySelectorAll(".ws-in button:not([hidden])")[+e.code.slice(5) - 1]; if (b){ e.preventDefault(); b.click(); } return; }
+    if (card && /^Digit[1-9]$/.test(e.code)){ var b = (fl ? pack : sheet).querySelectorAll(".ws-in button:not([hidden])")[+e.code.slice(5) - 1]; if (b){ e.preventDefault(); b.click(); } return; }
     if (e.code === "KeyB" && !bag.hidden || e.code === "KeyM" && !place.hidden){ if (o.busy && o.busy("key")) return; e.preventDefault(); var k = e.code === "KeyB" ? "bag" : "map"; if (card === k || k === "bag" && card && card !== "map") shut(); else open(k); return; }
     if (stage < 2 || off.bag || o.busy && o.busy("key")) return; Object.keys(tiles).some(function(id){ if (tiles[id].key !== e.code) return false; e.preventDefault(); if (card === id) shut(); else use(id, "key"); return true; });
   }

@@ -43,7 +43,7 @@ root.TPGuide = function(o){
   /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */
   var f = null, stage = "", said = "", bye = 0;
   function talk(){
-    if (f) return; if (!met()) rrgPrefSet(MET, true); marked(); picking = null; f = TPFloat({ V: V, host: o.host, at: [AT[0], AT[1]], high: .92, calm: o.calm, play: o.play, label: l(W.name), back: function(){ if (stage !== "pick") return false; ask(); return true; }, done: over });
+    if (f) return; if (!met()) rrgPrefSet(MET, true); marked(); picking = null; f = TPFloat({ V: V, host: o.host, at: [AT[0], AT[1]], high: .92, angle: function(a){ return a > AT[2] + .3 ? -1.1 : 1.1; } /* from the side: from behind, one's own head hides it */, calm: o.calm, play: o.play, label: l(W.name), back: function(){ if (stage !== "pick") return false; ask(); return true; }, done: over });
     TPVerses.fresh(900).then(redraw); ask(); if (M){ M.talk(true); M.hello(); } o.play("open");
   }
   function words(){ var s = TPVerses.now(), n = l(W.now[s.m], { r: s.m === "all" ? "" : TPVerses.name(s) }); return l(talk.again ? W.back : W.first, { n: n }); }
