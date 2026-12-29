@@ -14,15 +14,21 @@ def skin(K,tail=False):
     M['arm']=a; return M
 def cuts(M,*fs):
     """cuts along each line by itself, so corners stay corners"""
+    k=M.get('kept')
     for f in fs: M=cut(M,f(M['V'],M))
-    return M
+    return dict(M,kept=True) if k else M
 def split(M,*gs):
-    """new points along the lines g = 0, nothing taken away"""
+    """new points along the lines g = 0, nothing taken away. A light model's cloth is made light before its first line is cut in: done after (wear), the
+    lines of two colours went ragged (29 Dec 2026: the builder's vest, the wetsuit, the sailor's collar)"""
+    kept=M.get('kept')
+    if LITE[0] and not kept:
+        kept=True
+        if len(M['F'])>1300: M=lighten(M,1300)
     for g in gs:
         v=g(M['V'],M); P,Q=cut(M,v),cut(M,-v); n=len(P['V']); o={k:np.concatenate([P[k],Q[k]+n if k=='F' else Q[k]]) for k in P}; k=np.round(o['V']*1e5).astype(np.int64); _,ix,inv=np.unique(k,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); o={q:(inv[v_] if q=='F' else v_ if q=='ink' else v_[ix]) for q,v_ in o.items()}; F=o['F']; ok=(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2]); o['F']=F[ok]
         if 'ink' in o: o['ink']=o['ink'][ok]
         M=o
-    return M
+    return dict(M,kept=True) if kept else M
 def tint(M,where,ink):
     """a colour for the faces whose middle is where(points) says"""
     M=dict(M,ink=(M['ink'].copy() if 'ink' in M else np.full(len(M['F']),ink,object))); M['ink'][where(M['V'][M['F']].mean(1))]=ink; return M

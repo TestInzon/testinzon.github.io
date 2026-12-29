@@ -19,8 +19,9 @@ def grid(n,m,wrap=False,capped=False):
 def lie(f,a,y0,y1,out,roll=0.):
     """where a pendant hangs: from height y0 down to y1 it lies along the skin, no point of it nearer than out; +y up, +z away"""
     ys=np.linspace(y0,y1,9); r=f.r(np.full(9,a),ys); t=(ys-y0)/(y1-y0); k=(r[-1]-r[0]); r0=r[0]+max(0,(r-(r[0]+k*t)).max())+out; A=f.p(a,r0,y0); B=f.p(a,r0+k,y1); y=nrm(A-B); z=f.p(a,r0+1,y0)-A; z=nrm(z-(z@y)*y); m=np.eye(4); m[:3,:3]=np.c_[np.cross(y,z),y,z]; m[:3,3]=A; return m@R('z',roll)
+LITE=[False]      # a light model is being made
 class Kit:
-    def __init__(s,b,q): s.b,s.q=b,q; s.parts=[]; s.inks={}; s.anchor=None; s.bone='head'; s.crest=None; s.thick=0; s.cord=1.; s.thrift=False      # thrift: hundreds of petals, each as plain as can be in the light version
+    def __init__(s,b,q): s.b,s.q=b,q; LITE[0]=q==0; s.parts=[]; s.inks={}; s.anchor=None; s.bone='head'; s.crest=None; s.thick=0; s.cord=1.; s.thrift=False      # thrift: hundreds of petals, each as plain as can be in the light version
     def n(s,k,lite=None,face=None): return int([lite or max(4,round(k*.5)),k,face or k*3][s.q])
     def ink(s,name,col,stuff='cloth',dye=False): s.inks[name]=(col,stuff,dye); return name
     def add(s,V,F,ink,soft=42,follow=None,flip=False):
@@ -114,7 +115,7 @@ def cut(M,f,ink=None):
     if 'ink' in M: out['ink']=M['ink'][src]
     return tidy(out)
 def tidy(M):
-    u=np.unique(M['F']); r=np.full(len(M['V']),-1); r[u]=np.arange(len(u)); return {k:(r[v] if k=='F' else v if k=='ink' else v[u]) for k,v in M.items()}
+    u=np.unique(M['F']); r=np.full(len(M['V']),-1); r[u]=np.arange(len(u)); return {k:(r[v] if k=='F' else v if k in('ink','kept') else v[u]) for k,v in M.items()}
 def paint(M,f,a,b=None):
     """splits the skin along f = 0 and colours the side f > 0 with ink a, the other with b (None = as it was)"""
     if 'ink' not in M: M=dict(M,ink=np.full(len(M['F']),b,object))
@@ -143,5 +144,6 @@ def relax(M,it=6,lam=.5):
 def wear(K,M,off,ink=None,hem=None,soft=75,inner=.0):
     """puts the cut skin on the body: pushed out by off, with a turned-in edge (hem = the ink of the edge)"""
     if K.q==0 and len(M['F'])>1300 and not M.get('kept'): M=lighten(M,1300)
-    V,N,F=M['V'],M['N'],M['F']; o=off(V,M) if callable(off) else np.full(len(V),off); U=V+N*o[:,None]; ik=M['ink'] if 'ink' in M else np.full(len(F),ink,object); e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); fe=np.tile(np.arange(len(F)),3); key=np.sort(e,1); _,inv,cnt=np.unique(key[:,0]*len(V)+key[:,1],return_inverse=True,return_counts=True); bd=cnt[inv]==1; E=e[bd]; fe=fe[bd]; n=len(V); I=V+N*inner
+    V,N,F=M['V'],M['N'],M['F']; o=off(V,M) if callable(off) else np.full(len(V),off); o=np.minimum(o+.004,np.maximum(o,.027)) if K.q==0 else o;      # the light body has fewer points: closer than this it comes through
+    U=V+N*o[:,None]; ik=M['ink'] if 'ink' in M else np.full(len(F),ink,object); e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); fe=np.tile(np.arange(len(F)),3); key=np.sort(e,1); _,inv,cnt=np.unique(key[:,0]*len(V)+key[:,1],return_inverse=True,return_counts=True); bd=cnt[inv]==1; E=e[bd]; fe=fe[bd]; n=len(V); I=V+N*inner
     VV=np.concatenate([U,I]); Q=np.c_[E[:,1],E[:,0],E[:,0]+n,E[:,1]+n]; p=K.add(VV,np.r_[np.c_[F,F[:,2]],Q],np.r_[ik,np.full(len(Q),hem,object) if hem else ik[fe]],soft); p['J']=np.r_[M['J'],M['J']]; p['W']=np.r_[M['W'],M['W']]; p['edge']=(U,E); return p

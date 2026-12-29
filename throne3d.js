@@ -10,7 +10,7 @@
    On the first step everything flies back onto the back while they already walk: nobody waits for a throne.
    Not in a race and not in a round: there nobody calls it. Like characters3d.js, it is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { apart, folded } from './characters3d-wear.js?v=10';
+import { apart, folded } from './characters3d-wear.js?v=11';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (t, a, b) => clamp((t - a) / (b - a)), soft = u => u * u * (3 - 2 * u), out = u => 1 - (1 - u) ** 3, over = (u, k = 1.4) => 1 + (k + 1) * (u - 1) ** 3 + k * (u - 1) ** 2, mix = (a, b, u) => a + (b - a) * u;
 const SEAT = .292, PAD = .125, SHUT = .30, OPEN = 1.75, CLOSE = .42;      // in the chair's measure: how high its cushion is, how far in front of its middle the back's cushion and the folded seat reach; then seconds
 /* what the body is like below: how high it sits off the ground, and where its back is, without legs, arms and tail */

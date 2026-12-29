@@ -160,8 +160,8 @@ def capecut(K,lo=(.60,.52),wide=.0):
     return relax(cuts(S0,under(K,0,.2,nl),lo_,armhole(.46) if K.b.n in('sunny','kiki','maggie') else armhole(.80) if K.b.n=='finn' else wrist_(K,.50),lambda V,M:np.where(V[:,2]>0,np.abs(V[:,0])-mix(.20,.055,sm(.60+k,.93+k,V[:,1])),1.)),4),nl
 @world('flagcape','body')
 def flagcape(K):
-    K.ink('w','#fffdf6','cloth'); K.ink('k','#2b2e3b','cloth'); K.ink('hem','#e2413c','cloth',True); gold(K); M,nl=capecut(K); hs=np.arange(.30,1.35,.095)
-    M=plain(split(M,*[at(h) for h in hs],*[(lambda V,M,q=q:np.sin((AX(V)-q)*D)) for q in np.arange(-180,0,18.)]),'w'); c=M['V'][M['F']].mean(1); i=np.digitize(c[:,1],hs); j=np.floor((AX(c)+180)/18.).astype(int); M['ink']=np.where((i+j)%2==0,'w','k').astype(object); p=wear(K,M,.026,None,'hem'); trim(K,p,.017,'hem',step=.03); cord(K,nl-.006,.021,'hem',.022); y=nl-.03; button(K,Ft(K,0,y,.050),.042,'gold',None,None)
+    K.ink('w','#fffdf6','cloth'); K.ink('k','#2b2e3b','cloth'); K.ink('hem','#e2413c','cloth',True); gold(K); M,nl=capecut(K); hs=np.arange(.30,1.35,.095); M=M if K.q else lighten(M,1300 if K.b.n=='lumi' else 600)      # before the squares are cut in, or they go crooked
+    M=plain(split(M,*[at(h) for h in hs],*[(lambda V,M,q=q:np.sin((AX(V)-q)*D)) for q in np.arange(-180,0,18.)]),'w'); c=M['V'][M['F']].mean(1); i=np.digitize(c[:,1],hs); j=np.floor((AX(c)+180)/18.).astype(int); M['ink']=np.where((i+j)%2==0,'w','k').astype(object); M['kept']=True; p=wear(K,M,.026,None,'hem'); trim(K,p,.017,'hem',step=.03); cord(K,nl-.006,.021,'hem',.022); y=nl-.03; button(K,Ft(K,0,y,.050),.042,'gold',None,None)
 # ------------------------------------------------------------------ 4 the beach
 @world('sandcastle','head')
 def sandcastle(K):
@@ -232,7 +232,8 @@ def sailor(K):
     K.ink('navy','#2f56a6','cloth',True); K.ink('white','#fffaf2','cloth'); K.ink('red','#ee5a4f','cloth'); S0=skin(K); nl=NL[K.b.n]+.030; b=K.b; rs=float(Nk(K).r(90,-.02)); w=rs+dict(sunny=.045,kiki=.05,maggie=.05).get(b.n,.075); d=.26 if b.n!='sunny' else .19; z0=Z0[b.n]; g=(d*.86+.02-.055)/w
     def edge(V,M):      # how far inside the collar's outer edge: it lies round the whole neck, over the shoulders, with a square end behind
         x=np.abs(V[:,0]); bk=low(w-x,V[:,1]-(nl-d)); fr=low(w-x,((V[:,1]-(nl-d*.86-.02))-x*g)/math.hypot(1,g)); t=sm(z0-.03,z0+.09,V[:,2]); return bk*(1-t)+fr*t
-    vee=lambda V,M:np.where(V[:,2]>z0+.02,np.abs(V[:,0])-np.clip((V[:,1]-(nl-d*.80))*.42,0,1),1.); up=lambda V,M:nl+np.maximum(.10*sm(rs*.30,rs*1.0,np.abs(V[:,0])),.125*sm(.05,.6,M['arm']))-V[:,1]; M=relax(cuts(S0,up,edge,vee,armhole(.46) if b.n in('sunny','kiki','maggie') else armhole(.80) if b.n=='finn' else wrist_(K,.30)),9); M=plain(split(M,*[(lambda V,M,q=q:edge(V,M)-q) for q in (.016,.028,.040,.052)]),'navy'); c=edge(M['V'],M)[M['F']].mean(1); M['ink'][((c>.016)&(c<.028))|((c>.040)&(c<.052))]='white'; wear(K,M,.026,None,'navy')
+    vee=lambda V,M:np.where(V[:,2]>z0+.02,np.abs(V[:,0])-np.clip((V[:,1]-(nl-d*.80))*.42,0,1),1.); up=lambda V,M:nl+np.maximum(.10*sm(rs*.30,rs*1.0,np.abs(V[:,0])),.125*sm(.05,.6,M['arm']))-V[:,1]; M=relax(cuts(S0,up,edge,vee,armhole(.46) if b.n in('sunny','kiki','maggie') else armhole(.80) if b.n=='finn' else wrist_(K,.30)),9); M=M if K.q else lighten(M,1300 if b.n=="lumi" else 700)      # before the stripes are cut in, or they break up
+    M=plain(split(M,*[(lambda V,M,q=q:edge(V,M)-q) for q in (.016,.028,.040,.052)]),'navy'); M['kept']=True; c=edge(M['V'],M)[M['F']].mean(1); M['ink'][((c>.016)&(c<.028))|((c>.040)&(c<.052))]='white'; wear(K,M,.026,None,'navy')
     q=Ft(K,0,nl-d*.80-.012,.046)
     with on(K,q):
         for s in (1,-1): K.blade(q@R('z',s*78),.125,.044,'red',.018,-.25,.35,.30,(9,6)); K.blade(q@R('z',180-s*24)@R('x',4),.165,.034,'red',.016,-.1,.2,.22,(9,6))
@@ -322,9 +323,9 @@ def fluff(K,m,r,ink,ink2):
 @world('earmuffs','ear')
 def earmuffs(K):
     K.ink('fluff','#ff9fb8','cloth',True); K.ink('fluff2','#ee7f9e','cloth',True); K.ink('band','#fff6ea','plastic'); f=H(K); a0,y0=dict(sunny=(88,-.115),kiki=(82,-.12),maggie=(84,-.125),finn=(86,-.16),lumi=(88,-.16),koda=(62,-.17),wommy=(74,-.15),paddy=(76,-.17),roo=(84,-.12),wally=(84,-.12))[K.b.n]; r=dict(sunny=.098,roo=.085,wally=.085,kiki=.10,maggie=.10).get(K.b.n,.118); K.crest=dict(sunny=.8,kiki=.45).get(K.b.n)
-    A,B=[f.on(s*a0,.030,y0) for s in (1,-1)]; mid=(A+B)/2; tp=np.array([0,crown(K,0,TOP[K.b.n][0])+.022,TOP[K.b.n][0]]); u=(A-B)/2; v=tp-mid; t=np.linspace(0,180,K.n(40,20)); P=[]
+    A,B=[f.on(s*a0,.030,y0) for s in (1,-1)]; mid=(A+B)/2; tp=np.array([0,crown(K,0,TOP[K.b.n][0])+.022,TOP[K.b.n][0]]); u=(A-B)/2; v=tp-mid; t=np.linspace(0,180,K.n(40,30)); P=[]; up=.018 if K.q else .026
     for x in t:
-        d=u*math.cos(x*D)+v*math.sin(x*D); L=np.linalg.norm(d); d/=L; q=K.b.head.ray_cast(Vector(mid+d*1.5),Vector(-d))[0]; P.append(mid+d*max(L*.9,(np.array(q[:])-mid)@d+.018 if q else L))
+        d=u*math.cos(x*D)+v*math.sin(x*D); L=np.linalg.norm(d); d/=L; q=K.b.head.ray_cast(Vector(mid+d*1.5),Vector(-d))[0]; P.append(mid+d*max(L*.9,(np.array(q[:])-mid)@d+up if q else L))
     P=ni.gaussian_filter1d(np.array(P),1.2,axis=0,mode='nearest'); K.tube(P,.022,'band',K.n(8,5),up=nrm(P-mid),flat=.45); [fluff(K,f.M(s*a0,y0,.045),r,'fluff','fluff2') for s in (1,-1)]
 # ------------------------------------------------------------------ 13 the blossom valley
 @world('branches','head')

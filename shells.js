@@ -129,7 +129,8 @@
   var CLASH = { platypus: ["own", "lily"], cockatoo: ["own", "raincoat"], wallaby: ["own", "bottlebrush"] };      // two places, and still one in the other's way
   /* Of the world's pieces: what fills the room another one needs, on everybody ("*") or on one of the ten. Putting one on takes the other off, as with two on the same
      place. Measured with tests/clip.mjs (the owner, 28 Dec 2026: "let's make sure that models don't clip other models"). */
-  var CROWDS = { "*": { cloud: "quill bookworm marshmallow treefruit earmuffs", bigstamp: "quill bookworm marshmallow treefruit earmuffs", snowglobe: "earmuffs marshmallow quill", funnel: "marshmallow quill", breadbasket: "marshmallow", throneseat: "quill" },
+  var CROWDS = { "*": { cloud: "quill bookworm marshmallow treefruit earmuffs", bigstamp: "quill bookworm marshmallow treefruit earmuffs", snowglobe: "earmuffs marshmallow quill", funnel: "marshmallow quill", breadbasket: "marshmallow", throneseat: "quill",
+    sailor: "flagcape petalcape whiterobe raincoat jumper pyjamas blanket builder dungarees fishvest wetsuit waistcoat robe bee runner smock buttons lifevest apron" },      // a sailor's collar lies where a coat lies: cloth on cloth in one place shows through in patches
     turtle: { flagcape: "bunting citylights fruits" }, magpie: { own: "earmuffs marshmallow bookworm treefruit quill" }, koala: { own: "earmuffs" } };      // what is too much for "own" is told to the 3D characters as well: ALONE in characters3d-wear.js
   function crowd(id, p, q){ return ["*", id].some(function(w){ var c = CROWDS[w] || {}; return (" " + (c[p] || "") + " ").indexOf(" " + q + " ") >= 0 || (" " + (c[q] || "") + " ").indexOf(" " + p + " ") >= 0; }); }
   function at(id, p){ return p === "own" ? OWN_AT[id] || "head" : (ACC[id] || {})[p] || (ACC[id] && knows(WORLD, p) ? WORLD[p][0] : ""); }

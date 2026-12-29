@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.826.0] — 2026-12-29 AEDT — Stripes stay whole on phones and in races: three shop pieces mended
+
+The owner: "let's make sure that models don't clip other models". Looking at the new treasures as phones and races show them, three older pieces turned out torn there.
+
+- **Wommy's builder's vest, Paddy's wetsuit and Finn's life vest** have clean stripes, a whole hem and no fur coming through in the light version, which phones, the village and races show. The near version was right already.
+- **A sailor's collar and a coat, cape, robe or vest** will make way for each other once the collar is for sale: they lie in the same place and would show through in patches.
+- **Three new measurements, so this is found before a player finds it:** the lines between two colours of a light piece against the near one's (check-v2-cloth-lines.js), two cloths in one place (tests/clip-cloth.mjs), and everything worn while running, jumping, climbing and swimming (tests/clip-move.mjs).
 ## 🐛 [2.825.0] — 2026-12-29 AEDT — At the village's tree you stay in the picture on an open Fold
 
 - **float.js:** where a window leaves only a narrow strip of the picture free, the camera moves its glance towards you until you are in it. At the thick tree on an open Fold (704 px wide) you stood just past the right edge.
