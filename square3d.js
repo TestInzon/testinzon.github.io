@@ -5,13 +5,13 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.815.0';
-import { chapelBell } from './chapel-bell.js?v=2.815.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.815.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.815.0';
-import { shadows } from './world-shadow.js?v=2.815.0';
-import { worldWater, worldStream } from './world-water.js?v=2.815.0';
-import { wide } from './world-ground.js?v=2.815.0';
+import { sails, LONG } from './mill-sails.js?v=2.816.0';
+import { chapelBell } from './chapel-bell.js?v=2.816.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.816.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.816.0';
+import { shadows } from './world-shadow.js?v=2.816.0';
+import { worldWater, worldStream } from './world-water.js?v=2.816.0';
+import { wide } from './world-ground.js?v=2.816.0';
 export { THREE };
 export const DAY = { sky: '#cfe6ff', ground: '#c9b68e', amb: 1.75, sun: '#fff0d2', sunK: 2.3, at: [-9, 13, 9] }, NIGHT = { sky: '#8a86d8', ground: '#5a4a6a', amb: 1.15, sun: '#a9bcff', sunK: 1.0, at: [5, 9, -9] };
 /* where one can walk and how high the ground is there: half a metre a step (walkmap() in square.py) */
@@ -69,6 +69,7 @@ const FLOW = { village: x => { const s = 7 / 38 * Math.cos(x / 38 + .4) + .2 * M
 export async function makeSquare(o = {}) {
   const small = o.light ? '-light' : '' /* a weak device's own files, a good third smaller (tools/lighten.mjs) */, W = await world('square' + small), kit = { light: !!o.light }, P = makeWorld(W, kit, { still: 1, wave: W.bell ? [W.bell[0], W.bell[2]] : null, /* at dusk the lamps come on one after the other, from the chapel outwards */ skyLast: true, haze: o.planet ? [55, 420, .62] : [40, 330, .80], day: '#cfe4f2', night: '#4a4f8f', clear: 26, deep: ['#141a3e', '#2f7fa8'], skyD: ['#3f93e0', '#9fd3f3', '#ffe7c4'] }), map = wide(walkmap(W.walk)) /* beyond the village: world-ground.js */, group = P.group; map.trunks(!!o.light);
   /* close by the ground has blades and grains, the water towards the sun blinds, and what stands right before the eye thins out instead of filling the picture */
+  P.u.uRim = { value: 0 }; { const v = P.mats.plain.vertexShader, k = 'vN = night.rgb * night.rgb;'; if (!v.includes(k)) throw new Error('the world\'s material changed: ' + k); P.mats.plain.vertexShader = 'uniform float uRim; ' + v.replace(k, 'transformed.y -= uRim * smoothstep(108.6, 111.4, length((modelMatrix * vec4(position, 1.)).xz)) / length(modelMatrix[1].xyz); ' + k); } /* once the land beyond is there it takes over at the rim: the village's own outermost ground goes under it, or the two cut through each other in patches (square-walk.js, outside) */
   let thin = P.mats.plain; const lean = new THREE.ShaderMaterial({ uniforms: P.u, vertexShader: thin.vertexShader, fragmentShader: thin.fragmentShader }); /* the same without what is only seen from close by: for weak devices, and quicker, because it never leaves a dot out */
   Object.assign(P.u, { uFine: { value: 0 }, uEye: { value: new THREE.Vector3(0, 3, 10) }, uMe: { value: new THREE.Vector4() }, uLow: { value: lowered(P.u.uSu.value) }, uGlare: { value: 0 } }); { const A = P.mats.plain, must = (s, a, b) => { if (!s.includes(a)) throw new Error('the world\'s material changed: ' + a); return s.replace(a, b); };
     Object.assign(A.uniforms, P.u); A.vertexShader = 'varying vec3 vP; varying float vGr; ' + must(A.vertexShader, 'vD = -p.z;', 'vD = -p.z; vP = (modelMatrix * vec4(transformed, 1.)).xyz; vGr = 1. - step(.004, night.a); /* leaves sway, the ground does not */');

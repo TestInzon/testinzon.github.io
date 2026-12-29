@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.816.0] — 2026-12-29 AEDT — One ground from the village to the Mountain, trees like the village's, and a door to knock on
+
+- **The seam:** where the village ends and the land to the Mountain begins, dark jagged patches lay in the grass at night, green slabs on the river and round the castle's foot. Now neither lies in the other, both have one colour by day and by night, and the one goes over into the other softly. On weak devices too
+- **The Mountain's trees** close by: full crowns with leaves, trunks with roots, firs with boughs, round fruit. Far off they stay as light as they were. At night the woods aren't black any more
+- **Stamp's hall:** one can knock on the great door. It gives a little and says what it waits for: whoever brings all 13 pages
+- **The benches** look squarely out over the land, and whoever sits there looks at the view
+- **The name of the place** at the top left says where one is: the lake, the Mountain, the village square
+- **For the code:** `node tests/seam.mjs` fails when a place's ground, water, houses or trees lie in another's, when there is a step between them, or when their colours differ. `node tools/village-tour.mjs` now also walks 16 metres beyond the rim
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried
+
 ## 🚗 [2.815.0] — 2026-12-29 AEDT — The car drives softer, and slides a little
 
 - **The owner's words:** "And car controls from other hybrid people/vehicle movement games". Learnt from how they drive, nothing of their looks, names or sounds taken
