@@ -65,7 +65,9 @@
     } catch(e){}
     var s = document.getElementById("stageRoot"); return !!s && /countdown|round/.test(s.dataset.stage || "");
   }
-  function quiet(now){ return document.readyState === "complete" && !document.hidden && !document.prerendering && !playing() && (now || Date.now() > touched); }
+  /* a page that is still bringing its own place says so (window.TPComing, square.js): what may come next waits, or five covers and a song share the line with the village (v2.771.0) */
+  function coming(){ try { return !!(window.TPComing && window.TPComing()); } catch(e){ return false; } }
+  function quiet(now){ return document.readyState === "complete" && !coming() && !document.hidden && !document.prerendering && !playing() && (now || Date.now() > touched); }
 
   /* ---------- the queue ---------- */
   var KEEP_MS = 8 * 60000, jobs = [], going = false, got = {}, log = [];

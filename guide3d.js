@@ -12,7 +12,7 @@ export async function guide(o = {}) {
   const [C] = await Promise.all([loadFolk('merchants/quokka', { detail: o.light ? 'light' : 'full', seed: 'quokkaguide0', calm: o.calm, shadows: o.shadows, fur: o.fur }), Wear.fetchAll([SUIT, MARK], o.light)]);
   const suit = Wear.mesh(C, SUIT, null, o.light), head = Wear.here.get(SUIT + lite), gold = Wear.mesh(C, MARK, null, o.light); for (const k of [SUIT, MARK]) delete Wear.LIST[k]; if (!suit || !gold) throw new Error('guide');
   const root = new THREE.Group(), body = new THREE.Group(), mark = new THREE.Group(), worn = new THREE.Group(); root.name = 'guide'; worn.name = 'suit'; mark.add(gold.mesh); worn.add(suit.mesh); suit.mesh.castShadow = suit.mesh.receiveShadow = !!o.shadows; suit.mesh.frustumCulled = false; C.root.add(worn); body.add(C.root); root.add(body, mark);
-  C.material.color.setRGB(...head.coat); if (C.coat) { C.coat.material.color.copy(C.material.color); C.coat.on.push(worn); C.coat.stale = true; }
+  C.material.color.setRGB(...head.coat); if (C.coat) { C.coat.material.color.copy(C.material.color); C.coat.on.push(worn); C.coat.stale = C.coat.easy = true; }
   /* under the cap the ears go a little out and down, and only stir there: its openings are cut for them */
   const E = head.ears; if (E) { C.earsHeld = true; C.step = () => { for (const [n, g] of [['earL', 1], ['earR', -1]]) { const b = C.bones[n], r = b.userData.rest; b.position.set(r.x + g * E[1], r.y - E[2], r.z); b.rotation.z += g * E[0] * Math.PI / 180; } }; }
   /* both paws hold the edges of the book all the time (tools/blender/quokka/merchants.py, BOOK) */

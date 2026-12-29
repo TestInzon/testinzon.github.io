@@ -1,6 +1,7 @@
 // tools/files.js: the list of the site's files (files.json), which sw.js goes by, and the switch for it.
 //   node tools/files.js            writes files.json anew. Goes with every release, after its numbers have been raised.
-//                                  Gives the 3D places their number too, see places().
+//                                  Gives the 3D places their number too, see places(), and writes into each page which scripts
+//                                  it needs, see early().
 //   node tools/files.js check      says whether it is right (exit 1 if not) and writes nothing
 //   node tools/files.js on         the files are kept on people's devices
 //   node tools/files.js idle       nothing is kept or answered, the worker only sleeps
@@ -29,6 +30,28 @@ function places(){ const h = crypto.createHash("sha1"); fs.readdirSync(at("place
 function asked(){ return (ASKS.exec(read(PLACES)) || [])[2]; }
 function release(){ const m = /\?v=(\d+\.\d+\.\d+)/.exec(read("release.js")); return m ? m[1] : ""; }
 function make(){ const l = names(); return '{"v":"' + release() + '","f":{\n' + l.map(f => JSON.stringify(f) + ":" + JSON.stringify(line(f))).join(",\n") + "\n}}\n"; }
+// ── all scripts of a page at once ── (v2.771.0)
+// A browser looks ahead in a page and asks for all of its scripts together. It stops doing that at the line that says what may run here (Content-Security-Policy):
+// from there on each script was asked for only once the one before it had come and run, fifty to sixty in a row, every time a page came over the line. On a
+// phone's line that alone took three seconds. So each page now names them itself, in one line right after the snippet about a file that didn't come. This tool
+// writes it with every release; nobody has to think of it when a page gets a script. LATER: what a page asks for by itself a moment later, with all it imports.
+const LATER = { "square.html": { mods: ["square-walk.js"], files: () => ["places3d/square.w3d.gz?v=" + places(), "places3d/square-light.w3d.gz?v=" + places()] } };
+// Two files: the place as it is, and the smaller one for a weak device. Which one: as square.js decides it in enter(), before any script is there (tests/at-once.mjs: never both)
+const WEAK = 'var weak = false; try { var g = localStorage.tp_gfx, n = (JSON.parse(localStorage.tp_ease || "null") || {}).n; weak = /^(medium|low|ultra)$/.test(g) || g !== "high" && n >= 2; } catch(e){} weak = weak || Math.min(innerWidth, innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;';
+const EARLY = /<script>\/\* all at once[^\n]*<\/script>\n/;
+function graph(mods, html){      // modules and what they import from the start, as the page itself will ask for them
+  const v = "?v=" + release(), map = {}; try { const m = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(html)[1]).imports; Object.keys(m).forEach(k => { map[path.normalize(k)] = path.normalize(m[k]); }); } catch(e){}
+  const all = []; (function go(u){ if (all.includes(u)) return; all.push(u); const src = read(u.split("?")[0]), re = /(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|(?:^|[;\n])\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/g; let m; while ((m = re.exec(src))){ const x = path.join(path.dirname(u), m[1] || m[2]).replace(VN, v); go(map[x] || x); } }).call(null, mods[0] + v); return all;
+}
+function early(f, html){
+  const l = [...html.matchAll(/<script src="([^"]+)"([^>]*)>/g)].filter(m => !/\basync\b/.test(m[2])).map(m => m[1]); if (l.length < 8) return html.replace(EARLY, "");
+  const s = u => { const m = /^(.*)\.js\?v=\d+\.\d+\.\d+$/.exec(u); return m ? m[1] : u; }, L = LATER[f] || {}, mods = L.mods ? graph(L.mods, html).map(s) : [], files = L.files ? L.files() : [];
+  const line = '<script>/* all at once: every script this page needs, or the browser fetches them one by one (tools/files.js writes this line) */(function(v, l, m, f){ function ask(u, as, x){ var e = document.createElement("link"); e.rel = "preload"; e.as = as; if (x) e.crossOrigin = "anonymous"; e.href = /\\.js$|\\?/.test(u) ? u : u + v; document.head.appendChild(e); } l.split(" ").forEach(function(u){ ask(u, "script"); });' +
+    (mods.length ? ' m.split(" ").forEach(function(u){ ask(u, "script", 1); });' : "") + (files.length ? ' if (window.DecompressionStream) { ' + WEAK + ' ask(f.split(" ")[weak ? 1 : 0], "fetch", 1); }' : "") +
+    ' })(".js?v=' + release() + '", "' + l.map(s).join(" ") + '"' + (mods.length || files.length ? ', "' + mods.join(" ") + '", "' + files.join(" ") + '"' : "") + ');</script>\n';
+  const at = html.indexOf("</script>", html.indexOf("A file that didn't come")) + 10; if (at < 100) throw new Error(f + ": no place for the list of scripts"); const bare = html.replace(EARLY, ""); return bare.slice(0, at) + line + bare.slice(at);
+}
+function pages(){ return fs.readdirSync(root).filter(f => /\.html$/.test(f)); }
 const SAYS = /(TPRelease = \{[^}]*files:\s*")(\w+)"/;
 function mode(){ return (SAYS.exec(read("release.js")) || [])[2]; }
 
@@ -55,7 +78,7 @@ function hooks(){
   if (!fs.existsSync(at("tools/hooks/pre-push"))) return; fs.chmodSync(at("tools/hooks/pre-push"), 0o755);
   try { cp.execFileSync("git", ["config", "core.hooksPath", "tools/hooks"], { cwd: root, stdio: "ignore" }); } catch(e){ console.log("tools/hooks isn't switched on: git config core.hooksPath tools/hooks"); }
 }
-module.exports = { places, asked, make, names, line, release, mode, GONE, root };
+module.exports = { places, asked, early, pages, make, names, line, release, mode, GONE, root };
 if (require.main === module){
   const what = process.argv[2] || "";
   if (/^(on|idle|off)$/.test(what)) turn(what);
@@ -63,8 +86,9 @@ if (require.main === module){
   hooks();
   const right = asked() === places();
   if (!right && what !== "check") fs.writeFileSync(at(PLACES), read(PLACES).replace(ASKS, "$1" + places() + "$3"));
+  const late = pages().filter(f => { const h = read(f), n = early(f, h); if (n === h) return false; if (what !== "check") fs.writeFileSync(at(f), n); return true; });
   const now = make(), was = fs.existsSync(at("files.json")) ? read("files.json") : "";
-  if (what === "check"){ console.log(now === was && right ? "files.json is right" : "files.json is OLD: node tools/files.js"); process.exit(now === was && right ? 0 : 1); }
+  if (what === "check"){ const ok = now === was && right && !late.length; console.log(ok ? "files.json is right" : "files.json is OLD" + (late.length ? ", and the list of scripts in " + late.join(", ") : "") + ": node tools/files.js"); process.exit(ok ? 0 : 1); }
   if (now !== was) fs.writeFileSync(at("files.json"), now);
   console.log((now === was ? "files.json was right" : "files.json written") + ", " + (now.match(/\n/g).length - 2) + " files, release " + release() + ", files are " + mode());
 }

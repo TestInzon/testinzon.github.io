@@ -99,16 +99,22 @@ export class Coat {
   }
   /* flat where something lies on it: hats, bands, scarves, clothes. Worked out once, when what is worn has changed, and kept: the same animal in the
      same things comes back with every scene (v2.639.0: five coats in one picture held Impostor's page for a fifth of a second) */
+  /* easy: true, for whoever comes into a place that is being walked in (v2.771.0): a few milliseconds of it with each picture, and the fur is seen once it is
+     fitted; in one go it stopped a slow phone for a third of a second */
   fit() {
-    this.stale = false; const C = this.C, g = C.mesh.geometry, P = g.attributes.position, K = g.attributes.cmask, H = this.hair, n = P.count, cell = .12, near = .035, far = .11, S = 4096;
+    if (this.stale !== 'half') this.work = this.fitting(); const t0 = performance.now(); let r = this.work.next(); while (!r.done && !(this.easy && performance.now() - t0 > 3)) r = this.work.next(); this.stale = r.done ? false : 'half'; if (r.done) this.work = null;
+  }
+  *fitting() {
+    if (this.easy && !this.fitted) this.mesh.visible = false; const C = this.C, g = C.mesh.geometry, P = g.attributes.position, K = g.attributes.cmask, H = this.hair, n = P.count, cell = .12, near = .035, far = .11, S = 4096;
     const pts = points(C, [C.own, ...C.acc, ...this.on]); let q = mark(2166136261, pts); for (const c of this.cloth) for (let i = 0; i < n; i++) q = Math.imul(q ^ (c[i] ? i + 1 : 0), 16777619);
     let kept = FITS.get(g); if (!kept) FITS.set(g, kept = new Map()); const key = q + '|' + pts.length + '|' + this.cloth.length; let F = kept.get(key);
     if (!F) {
-      const box = new Map(), by = new Set(), at = (x, y, z) => ((x + 64) * S + y + 64) * S + z + 64;
+      yield; const box = new Map(), by = new Set(), at = (x, y, z) => ((x + 64) * S + y + 64) * S + z + 64;
       for (let i = 0; i < pts.length; i += 3) { const k = at(Math.floor(pts[i] / cell), Math.floor(pts[i + 1] / cell), Math.floor(pts[i + 2] / cell)); let b = box.get(k); if (!b) box.set(k, b = []); b.push(i); }
       for (const k of box.keys()) for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) by.add(k + (x * S + y) * S + z);      // every room something reaches into: most of the body is in none
-      const A = new Uint8Array(n);
+      yield; const A = new Uint8Array(n);
       for (let i = 0; i < n; i++) {
+        if (i % 64 === 63) yield;
         let h = K.getZ(i); if (!(h > 0) || this.cloth.some(c => c[i])) continue;
         const x = P.getX(i) * 2.2, y = P.getY(i) * 2.2, z = P.getZ(i) * 2.2, k0 = at(Math.floor(x / cell), Math.floor(y / cell), Math.floor(z / cell));
         if (by.has(k0)) {
@@ -121,7 +127,7 @@ export class Coat {
       const I = g.index.array, J = []; for (let i = 0; i < I.length; i += 3) if (A[I[i]] > 30 || A[I[i + 1]] > 30 || A[I[i + 2]] > 30) J.push(I[i], I[i + 1], I[i + 2]);
       if (kept.size > 11) kept.delete(kept.keys().next().value); kept.set(key, F = { A, J: n > 65535 ? new Uint32Array(J) : new Uint16Array(J) });
     }
-    H.array.set(F.A); H.needsUpdate = true; this.geo.setIndex(new THREE.BufferAttribute(F.J, 1)); this.mesh.visible = F.J.length > 0;
+    H.array.set(F.A); H.needsUpdate = true; this.geo.setIndex(new THREE.BufferAttribute(F.J, 1)); this.mesh.visible = F.J.length > 0; this.fitted = true;
   }
   dispose() { coats.delete(this); this.geo.dispose(); this.material.dispose(); }
 }

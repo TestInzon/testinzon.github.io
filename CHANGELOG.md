@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.771.0] — 2026-12-29 AEDT — The village opens in about half the time, and slow devices do less while they walk
+
+- **The owner's words:** "optimisation so that slow devices don't miss out on the experience"
+- **Every page fetches all of its scripts at once.** The line in each page that says what may run there also stopped the browser from looking ahead: fifty to sixty scripts came one after the other, on every page, whenever they came over the line. Each page now names them itself. tools/files.js writes that line with every release, so nobody has to think of it when a page gets a new script
+- **The village comes first:** its drawing and the place itself are asked for right away, the smaller file on a slow device. The games' covers and what else may come next wait until it stands
+- **Names over heads** cost a slow phone a third of its work in every picture with ten people; now hardly anything
+- **Fewer stops while one walks:** the guide's fur is fitted, and the houses measured anew for the camera, a few milliseconds at a time; whoever comes in is ready on the chip before the first picture with them, and several who come at once come one after the other
+- **For the code:** early() in tools/files.js; `TPComing`; `gl` in together3d.js; `easy` in characters3d-fur.js; tests/check-v2-at-once.js, tests/at-once.mjs
+- **Status:** On Test, not on Live. No change in Firebase. Measured on a slowed down browser on our own computer, which has no graphics chip; no real phone or laptop yet
+
 ## 💬 [2.770.0] — 2026-12-29 AEDT — The helper's card and the mill's verse float in the world
 
 - **The owner's rule:** no full screen menu in the world. Both now use the shared small windows (float.js).

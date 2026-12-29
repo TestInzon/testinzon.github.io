@@ -18,15 +18,16 @@
      o.ways: near, passes and route of another place   o.soft: people never stop anybody (a crowd)   o.camera(C, me, dt, G) in place of the camera here
      o.also: others who stand there and belong into the picture, [{ x, z }] (the people of a photo, photo-in.js)
      o.speed: a wide place, everybody walks that much faster (1.6 at most)      o.fast: how fast a sprint is there, in metres a second, the same for all (sprint.js), and o.hurry(): do they sprint just now, for a way that was tapped
+     o.gl: the renderer; then whoever comes is ready on the chip before the first picture they are in, and several who come at once come one after the other (v2.771.0)
      o.rest(p): true for whoever needn't move their limbs just now       add/dress(id, { detail: 'full' | 'light' })
      G.doing(id)           what they are at: "dance", …           G.tapAt(x, y)   the same as tap, from -1 to 1 across the picture
      G.end()
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.770.0';
-import './house-show3d.js?v=2.770.0';
-import { MOVES, span } from './together-moves.js?v=2.770.0';
+import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.771.0';
+import './house-show3d.js?v=2.771.0';
+import { MOVES, span } from './together-moves.js?v=2.771.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -112,10 +113,10 @@ export function company(o) {
       const q = p.act && p.act.face ? open(p.act.face(p)) : null; if (q != null) p.q = q; for (let i = 0; i < 9; i++) { p.body.step(.06, p.x, p.z, p.q, 0, 0, 0); p.set(); p.eyes(); p.w.update(.06, (t + i * 60) / 1000); } });
     for (let i = 0; i < 6; i++) camera(.2);
   }
-  const v = V(), G = {
+  let queue = Promise.resolve(); const v = V(), G = {
     people: P, look, get me() { return me; }, has: id => P.has(id),
-    async add(id, i) { if (P.has(id)) return P.get(id); P.set(id, null); const many = P.size > 3; let w; try { w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite || many ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (window.TPGL && TPGL.ready && o.R) await TPGL.ready(o.R, w.root, C, S, 2500, () => dead); } catch (e) { P.delete(id); throw e; }
-      if (dead || !P.has(id)) { w.dispose(); return null; } const p = new One(id, w, i); P.set(id, p); if (i.me) me = p; if (i.way) p.way = i.way; if (i.way && !i.me) { const a = W.at(i.way, now()); p.x = a.x; p.z = a.z; if (a.q != null) p.q = a.q; } return p; },
+    async add(id, i) { if (P.has(id)) return P.get(id); P.set(id, null); const many = P.size > 3, turn = i.me || !o.gl ? null : queue, light = (i.detail || (o.lite || many ? 'light' : 'full')) === 'light'; let w, done; if (turn) { queue = new Promise(r => { done = r; }); prefetch(i.avatarId, light); await turn; if (dead || !P.has(id)) { done(); return null; } } try { w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite || many ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (window.TPGL && TPGL.ready && (o.R || o.gl)) await TPGL.ready(o.R || o.gl, w.root, C, S, 2500, () => dead); } catch (e) { P.delete(id); throw e; } finally { if (done) done(); }
+      if (dead || !P.has(id)) { w.dispose(); return null; } if (w.coat && o.gl && !i.me) w.coat.easy = true; const p = new One(id, w, i); P.set(id, p); if (i.me) me = p; if (i.way) p.way = i.way; if (i.way && !i.me) { const a = W.at(i.way, now()); p.x = a.x; p.z = a.z; if (a.q != null) p.q = a.q; } return p; },
     leave(id) { const p = P.get(id); P.delete(id); if (p) { p.out(); if (p === me) me = null; } },
     async dress(id, i) { const p = P.get(id); if (!p) return; const n = JSON.stringify([i.avatarId, i.look || 0, i.detail || '']); if (n === p.worn) return; p.worn = n; const w = await loadCharacter(i.avatarId, { detail: i.detail || (o.lite ? 'light' : 'full'), shadows: !o.lite, seed: id, calm: o.calm, look: i.look }); if (dead || P.get(id) !== p) { w.dispose(); return; } const q = new One(id, w, { ...p.info, ...i, at: [p.x, p.z, p.q] }); q.way = p.way; q.in = 1; q.worn = n; P.set(id, q); if (me === p) me = q; p.out(); },
     told(id, m) { const p = P.get(id); if (p && p !== me && m) { if (p.act && p.act.still && m.k !== 'h') p.stop(); p.way = m; } },
