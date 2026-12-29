@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.865.0] — 2026-12-29 AEDT — Painted bridges, benches, lamps and boulders out in the world
+
+- **Bridges** have planks with worn edges and nails, posts with pointed heads and two rails.
+- **Benches, lamps and boulders** are painted like the farm: arm rests and curled iron, a lantern with real panes, stones of a few broad planes.
+- **Nothing moved.** Every way, seat and light is where it was, and weak devices draw no more than before.
+
 ## ✨ [2.864.0] — 2026-12-29 AEDT — Trees with real leaves at the lake, on the Mountain and in Harvest
 
 - **Painted trees.** Oaks, firs and fruit trees whose leaves one can tell apart, instead of smooth balls on sticks. Under the snow and at night too.

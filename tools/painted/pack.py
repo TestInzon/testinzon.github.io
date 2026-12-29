@@ -33,8 +33,8 @@ def save_(path,ls,made,names=NAMES):
         head['models'][nm]=dict(lods=L); W=made[nm,ls[0]][2] if (nm,0) not in made else made[nm,0][2]
         if W: head['models'][nm]['walls']=dict(W[0],at=len(body)); body+=W[1].tobytes()
     j=json.dumps(head,separators=(',',':')).encode(); raw=b'PNT1'+struct.pack('<I',len(j))+j+body; z=gzip.compress(raw,9,mtime=0); open(path,'wb').write(z); print(path,len(raw),len(z))
-if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees: close by and some way off (farther away world-beyond.js draws its own few faces)
-    import trees as T; made={(n,l):one(n,l,T.made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
+if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and what stands along the ways: close by and some way off (farther away world-beyond.js draws its own few faces)
+    import trees as T, road as W; T.NAMES=T.NAMES+W.NAMES; made={(n,l):one(n,l,(W if n in W.NAMES else T).made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
 elif __name__=='__main__':
     t=time.time(); made={(n,l):one(n,l) for n in NAMES for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in NAMES},round(time.time()-t),'s'); save_(sys.argv[1]+'/farm.gz',(0,1,2),made); save_(sys.argv[1]+'/farm-s.gz',(1,2),made)
     for n in SOLID: h,H=made[n,0][2]; H=H.reshape(2*h['nz'],h['nx']); print(n,h); [print(''.join('%3d'%v if v else '  .' for v in r[::2])) for r in H[::2]]
