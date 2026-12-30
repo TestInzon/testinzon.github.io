@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.901.0] — 2026-12-30 AEDT — Roo, Wally, Koda and Wommy have a special move each
+
+- **move-core.js:** I.own, the button beside Jump, and what it does for s.who: crouch and spring, zig, race and nap, dig and ball; new letters in the line (modes q t b e, kinds p z j v h); seen() plays them for friends
+- **square-move.js:** poses mvCrouch, mvSpring, mvHopL, mvHopR, mvDig, mvBall, mvNap, the heap of earth, dust, M.own
+- **square.js:** S.OWN has the special move; words by the moment (Roll, Nap), sounds, one hint, TPOwnMoves.did for whoever listens
+- **ride-ui.js:** the glider's Fly beside Jump only in the air (falls)
+- **tests:** check-v2-move with all four and what friends see, net.mjs plays with the button, clip-wear measures a move on the one who has it
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🌏 [2.900.0] — 2026-12-30 AEDT — The world is called 13 Overworld, and its hub Village Square
 
 - **Why:** the owner, 30 Dec 2026: "Instead of "The village" make it "13 Overworld"", "Village Square can be the name of the hub"

@@ -38,7 +38,7 @@ var LIST = {
   platypus: { who: "paddy", move: "sense", needs: "", name: ["Secret sense", "비밀 감각"], button: ["Sense", "감지하기"], line: ["Feels fish and hidden things nearby, even under water.", "가까이 있는 물고기와 숨은 것을 물속에서도 느껴요."],
     how: { touch: ["Press Sense and look where it glows", "감지하기를 누르고 빛나는 곳을 봐요"], keys: ["Press Q and look where it glows", "Q를 누르고 빛나는 곳을 봐요"] }, icon: "<circle cx='12' cy='12' r='2'/><path d='M7.800 16.200a6 6 0 0 1 0-8.400M16.200 7.800a6 6 0 0 1 0 8.400M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14'/>", poses: [["mvSense", 1.6, 0]] }
 };
-var READY = "", KEY = "tp_own_moves", L = [];      /* what can be done already, by avatar id, with spaces between */
+var READY = "kangaroo wallaby koala wombat", KEY = "tp_own_moves", L = [];      /* what can be done already, by avatar id, with spaces between */
 Object.keys(LIST).forEach(function(k){ LIST[k].avatar = k; LIST[k].ready = (" " + READY + " ").indexOf(" " + k + " ") >= 0; });
 function known(){ try { return String(root.localStorage.getItem(KEY) || "").split(" "); } catch(e){ return []; } }
 root.TPOwnMoves = { LIST: LIST, of: function(a){ return LIST[a] || null; },
