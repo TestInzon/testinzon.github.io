@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.965.0] — 2026-12-30 AEDT — The check of everybody's last spot runs again
+
+- Behind the scenes only: where you were last in 13 Overworld is kept as before.
+
 ## ✨ [2.964.0] — 2026-12-30 AEDT — A lobby can race at the circuit, and no race freezes
 
 - **Getting ready** for Fast & Victorious at the race day circuit: up to eight people and bots from one lobby race together there and go back to the lobby afterwards. The button in the lobby comes next.
