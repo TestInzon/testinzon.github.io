@@ -109,6 +109,10 @@ if (there("CHANGELOG.md")) check("the changelog's newest entry is " + REL, ((/^#
 if (there("files.json") && there("tools/files.js")){ let j = null; try { j = JSON.parse(read("files.json")); } catch(e){} check("files.json can be read", !!j);
   if (j){ check("files.json is the one of " + REL + " (node tools/files.js)", j.v === REL); process.env.TP_ROOT = root; const F = require(at("tools/files.js")); if (F.line) for (const f of scripts.concat(pages, all.filter(f => /^[\w-]+\.css$/.test(f)))) if (!/^(sw|release)\.js$/.test(f)) check("files.json doesn't know today's " + f + " (node tools/files.js)", !j.f[f] ? /^(tests|tools|docs)\//.test(f) : j.f[f] === F.line(f)); } }
 
+// 6b. The window in the leaves is made out of the other window's own words: when those are changed, the change must arrive in both (v2.940.0: 13 Overworld didn't open for anybody, because one of them was gone)
+if (there("land-light.js")){ let L = null; try { L = new Function("COVER", read("land-light.js").replace(/^import .*$/gm, "").replace(/^export /gm, "") + "\nreturn { WINDOW, THROUGH, CROWNS };")(""); } catch(e){ check("land-light.js can be read: " + e.message, false); }
+  if (L){ for (const [w] of L.CROWNS) check("land-light.js, CROWNS: WINDOW has these words exactly once: " + w, L.WINDOW.split(w).length === 2); check("land-light.js: the crowns have a window", /discard/.test(L.THROUGH)); } }
+
 // 3b. Modules together: every name one asks another for is really given
 (async () => {
   const M = new Map(), ctx = vm.createContext({}), mod = f => { if (!M.has(f)) M.set(f, new vm.SourceTextModule(f === "" ? "" : read(f), { identifier: f, context: ctx, importModuleDynamically: () => { throw 0; } })); return M.get(f); };

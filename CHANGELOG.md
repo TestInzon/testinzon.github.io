@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛡️ [2.946.0] — 2026-12-30 AEDT — No missing word can keep 13 Overworld shut again
+
+- **land-light.js:** CROWNS, the pairs of words that make the crowns' window out of WINDOW, stand by themselves; a missing one changes nothing instead of stopping the page (v2.940.0 to v2.944.0 showed only the picture)
+- **tests/check-v2-loads.js:** 6b, every word of CROWNS stands in WINDOW exactly once; runs before every push
+- **tests/opens.mjs (new, in run-all), tests/village-kit.mjs:** 13 Overworld really opens, day and night, computer and phone, in a few seconds
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.945.0] — 2026-12-30 AEDT — 13 Overworld opens again, and its windows without an error
 
 - **Mended:** since v2.940.0 13 Overworld didn't open at all: the window in a tree's crown looked for numbers that had changed in v2.925.0 (land-light.js).

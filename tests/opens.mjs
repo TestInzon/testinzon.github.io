@@ -1,0 +1,5 @@
+/* opens.mjs: 13 Overworld really opens, day and night: the walk, the button, no fault on the way. The last thing before a push of anything the world draws or runs (half a minute).
+   v2.940.0 went out with every quick check green, and the world was only a picture for everybody: no check without a browser can see that. */
+import { village } from "./village-kit.mjs";
+const K = await village(); let bad = 0; await Promise.all([0, 1].map(async night => { let p = null; const t = Date.now(); try { p = await K.open(night ? [390, 760] : [900, 500, 1], night ? "ko" : "en", { night, gfx: night ? "low" : "high", wait: 50000 }); } catch (e) {} const S = p && await p.evaluate(() => ({ picture: /as a picture|그림으로/.test(document.body.innerText), on: !!(TPSquare.state().V || {}).G, me: !!((TPSquare.state().V || {}).G || {}).me })); const ok = !!S && S.on && S.me && !S.picture && !p.errs.length; if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"}  13 Overworld opens by ${night ? "night, phone, low" : "day, computer, high"} in ${((Date.now() - t) / 1000).toFixed(0)} s${ok ? "" : "  " + JSON.stringify([S, p && p.errs])}`); }));
+await K.end(); process.exit(bad ? 1 : 0);

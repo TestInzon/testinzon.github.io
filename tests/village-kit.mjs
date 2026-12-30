@@ -22,7 +22,7 @@ export async function village(k = {}){
         try { localStorage.setItem("tp_lang", lang); localStorage.setItem("tp_gfx", o.gfx || "low"); if (o.at && !localStorage.getItem("tp_sq_at")) localStorage.setItem("tp_sq_at", JSON.stringify(o.at)); if (!o.first){ localStorage.setItem("tp_sq_how", "3"); localStorage.setItem("tp_sq_sprint", "1"); } } catch (e){} window.TPHome3D = 1;
         if (o.blind) for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });
       }, lang, o);
-      await p.goto(base + "/square.html?day=" + (o.night ? 0 : 1) + (o.q || ""), { waitUntil: "load" }); await p.waitForFunction(() => window.TPSquare && TPSquare.X && !!document.querySelector(".sq.open"), { timeout: 120000 }); await p.evaluate(() => { window.V = TPSquare.state().V; window.n2 = L => L.map(v => +v.toFixed(2)); }); return p;
+      await p.goto(base + "/square.html?day=" + (o.night ? 0 : 1) + (o.q || ""), { waitUntil: "load" }); await p.waitForFunction(() => window.TPSquare && TPSquare.X && !!document.querySelector(".sq.open"), { timeout: o.wait || 120000 }); await p.evaluate(() => { window.V = TPSquare.state().V; window.n2 = L => L.map(v => +v.toFixed(2)); }); return p;
     },
     hand: p => p.evaluate(async () => { V.stop(); if (V.more) await V.more().catch(() => {}); let now = RRG.serverNow(); RRG.serverNow = () => now; window.ff = (s, n = 60, see = false) => { for (let i = 0; i < s * n - 1e-6; i++){ now += 1000 / n; V.step(1 / n, !see); } }; window.shoot = (q = .9) => { V.step(0, false); return V.canvas.toDataURL("image/jpeg", q); }; }) };
 }
