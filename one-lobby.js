@@ -154,7 +154,7 @@
   async function show(words, me){
     await sheet(); build();
     el.querySelector(".still-t").textContent = words[0]; el.querySelector(".still-p").textContent = words[1];
-    el.querySelector(".still-yes").textContent = words[2]; el.querySelector(".still-no").textContent = words[3];
+    el.querySelector(".still-yes").textContent = words[2]; el.querySelector(".still-no").textContent = words[3]; el.querySelector(".still-no").hidden = !words[3];
     var face = el.querySelector(".still-face"), pic = me && typeof avatarHTML === "function" ? avatarHTML(me) : "";
     face.hidden = !pic; el.querySelector(".still-av").innerHTML = pic;
     before = document.activeElement; el.hidden = false; void el.offsetWidth; el.classList.add("on");
@@ -185,8 +185,16 @@
   // One question at a time: a second press while it stands does nothing.
   async function once(f){ if (busy) return false; busy = true; try { return await f(); } finally { busy = false; } }
 
+  /* A ghost admin (status.js) can't sit in a room unseen: asked first, and going in ends it */
+  async function seen(){
+    if (!window.TPStatus || !TPStatus.known) return true;
+    await TPStatus.known();
+    return !TPStatus.ghost() || await TPStatus.ghostSays("room") === "go";
+  }
+
   async function move(code, say){
     last = null;
+    if (!(await seen())) return false;
     var h = await held(code), yes = store(); store("");
     if (!h) return true;
     if (yes !== h.code && await ask(h, code) !== "go") return false;
@@ -196,6 +204,7 @@
   }
   // A page with an invite asks where the press was, so the invite stays when they stay.
   async function first(code, game){
+    if (!(await seen())) return false;
     var h = await held(code);
     if (!h) return true;
     if (code){
@@ -238,6 +247,7 @@
     first: function(code, game){ return once(function(){ return first(code || "", game); }); },
     why: function(code, words, say){ return goneFrom(code).catch(function(){ return ""; }).then(function(why){ say(why && typeof RRG !== "undefined" ? RRG.leftWords(why, code) : words); }); },
     out: function(code, id){ return leave({ code: code, playerId: id }, "left"); },
+    say: function(words){ return show(words, null); },      /* the same window for another question: [title, text, stays, goes]; "" goes: only the first button */
     stranded: stranded, sat: sat, brings: brings, goneFrom: goneFrom, held: held
   };
 })();

@@ -12,13 +12,16 @@
    MOST PEOPLE NEVER HOLD A BUTTON: nothing somebody needs in order to play may
    be said only here.
      <button data-hint="name">         name: a key of the site's words, or
-     TPHint.words(name, function(){})  a sentence that changes ("" = no hint now)
+     TPHint.words(name, function(){})  a sentence that changes ("" = no hint now), or lines
+                                       with a name in front of each: [["13 Pages", "…"], …]
      TPHint.paint()                    after such a sentence has changed */
 (function(root){
 "use strict";
 var HOLD_MS = 450, REST_MS = 700, SLIP = 10;
 var said = {}, card = null, on = null, wait = null, swallow = null, over = null, at = { x: -1, y: -1 }, tab = 0, down = 0;
-function text(b){ var n = b.getAttribute("data-hint"), v = ""; try { v = said[n] ? said[n]() : RRG.t(n); } catch(e){} return v && v !== n ? String(v) : ""; }   /* a page still opening has nothing to say yet */
+function text(b){ var n = b.getAttribute("data-hint"), v = ""; try { v = said[n] ? said[n]() : RRG.t(n); } catch(e){} return !v || v === n ? "" : Array.isArray(v) ? v : String(v); }   /* a page still opening has nothing to say yet */
+function plain(v){ return Array.isArray(v) ? v.map(function(l){ return l[0] + ": " + l[1]; }).join(" ") : v; }
+function fill(v){ card.textContent = ""; if (!Array.isArray(v)){ card.textContent = v; return; } v.forEach(function(l){ var p = document.createElement("p"), b = document.createElement("b"); b.textContent = l[0]; p.appendChild(b); p.appendChild(document.createTextNode(l[1])); card.appendChild(p); }); }
 function playing(){ var s = document.getElementById("stageRoot"); return !!s && s.dataset.stage === "round"; }
 function of(e){ return e.target && e.target.closest ? e.target.closest("[data-hint]") : null; }
 function drop(){ if (wait) clearTimeout(wait.timer); wait = null; }
@@ -34,7 +37,7 @@ function open(b, touch){
   if (!b.isConnected || !b.offsetWidth || playing()) return false;
   var words = text(b); if (!words) return false;
   if (!card){ card = document.createElement("div"); card.className = "ach-pop tp-hint"; card.setAttribute("aria-hidden", "true"); document.body.appendChild(card); }
-  card.textContent = words;
+  fill(words); card._words = plain(words); card.classList.toggle("lines", Array.isArray(words));
   var p = spot(b.getBoundingClientRect(), card.offsetWidth, card.offsetHeight, root.innerWidth, root.innerHeight, touch);
   card.style.left = p.left + "px"; card.style.top = p.top + "px";
   card.classList.add("show"); on = b;
@@ -51,12 +54,12 @@ function paint(){
   var box = document.getElementById("tpHints");
   if (!box){ box = document.createElement("div"); box.id = "tpHints"; box.hidden = true; document.body.appendChild(box); }
   [].forEach.call(document.querySelectorAll("[data-hint]"), function(b, i){
-    var id = b._hint || (b._hint = "tpHint" + i + "-" + b.getAttribute("data-hint").replace(/\W/g, "")), s = document.getElementById(id), words = text(b);
+    var id = b._hint || (b._hint = "tpHint" + i + "-" + b.getAttribute("data-hint").replace(/\W/g, "")), s = document.getElementById(id), words = plain(text(b));
     if (!s){ s = document.createElement("span"); s.id = id; box.appendChild(s); }
     if (s.textContent !== words) s.textContent = words;
     if (words && words !== b.getAttribute("aria-label")) b.setAttribute("aria-describedby", id); else b.removeAttribute("aria-describedby");
   });
-  if (on){ var w = text(on); if (!w) close(); else if (card.textContent !== w) open(on); }
+  if (on){ var w = plain(text(on)); if (!w) close(); else if (card._words !== w) open(on); }
 }
 document.addEventListener("pointerdown", function(e){
   var b = of(e); swallow = null; close(); over = b; down = e.timeStamp;
@@ -83,5 +86,5 @@ root.addEventListener("scroll", function(){ if (on || wait) close(); over = null
 root.addEventListener("resize", close);
 document.addEventListener("tp-lang-change", paint);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
-root.TPHint = { words: function(n, f){ said[n] = f; paint(); }, paint: paint, close: close, spot: spot };
+root.TPHint = { words: function(n, f){ said[n] = f; paint(); }, paint: paint, close: close, spot: spot, rest: function(b){ close(); if (b.hasAttribute("data-hint")) soon(b, REST_MS, false); } };      // rest: a list that moves the focus by its own keys (status.js)
 })(window);

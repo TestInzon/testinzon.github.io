@@ -60,3 +60,7 @@
 .is-tight .gd-win > h2{ padding:10px 16px 6px; font-size:1rem; } .is-tight .gd-body .vp-cap{ display:none; } .is-tight .gd-foot{ padding:6px 12px 10px; }
 .ws-plan .gd-pin.new{ box-shadow:0 0 0 3px #FFCB3D, 0 2px 8px rgba(16,30,50,.3); }
 @media (prefers-reduced-motion:no-preference){ .gd-sign.on span{ animation:gdHey 1.9s ease-in-out infinite; } @keyframes gdHey{ 50%{ transform:translateY(-5px); } } }
+/* the ghost admin's sign (square.js, status.js): only on an admin's own screen, at the top right; a tap opens the status list. A phone shows the ghost alone: the row belongs to the place's name and the way back */
+.sq .sq-ghost{ position:absolute; z-index:4; right:calc(12px + env(safe-area-inset-right, 0px)); top:calc(12px + env(safe-area-inset-top, 0px)); min-height:44px; padding:0 16px 0 14px; border:0; background:var(--pill-bg); box-shadow:var(--pill-shadow); }
+.sq .sq-ghost::before{ inset:0; } .sq:is(.snap, .spying) .sq-ghost{ display:none; }
+@container (max-width:640px){ .sq .sq-ghost{ width:44px; padding:0; justify-content:center; } .sq-ghost .sl-text{ display:none; } .sq .sq-ghost .sp-dot{ width:23px; height:23px; margin:0; } .sq:has(> .sq-ghost) .ws-place{ max-width:calc(100% - 132px); } }

@@ -10,7 +10,7 @@
      D.step(dt)    before the company's step       D.state   { ids, n, at, u }        D.end()
    "me" is mine, "~helper" my helper, "~helper:ID" somebody else's. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import './two-core.js?v=2.887.0';
+import './two-core.js?v=2.888.0';
 const C = window.TPTwoCore || globalThis.TPTwoCore, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export async function duo(o) {
   const V = o.V, G = V.G, M = V.map, T = await o.make({ THREE, sq: V.sq, map: M, calm: o.calm, lite: o.lite, sound: o.sound }); if (!T) return null; V.rebuilt();

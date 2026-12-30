@@ -644,7 +644,7 @@ function avatarPresenceHTML(record, online, key, doing){
   // v2.75.0: a STATUS string (RRG.statusOf) paints the four
   // colours: available green, away orange, busy red, offline grey.
   if (typeof online === "string"){
-    const st = (window.TPStatus && TPStatus.valid(online)) ? online : "offline";
+    const st = (window.TPStatus && (TPStatus.valid(online) || online === TPStatus.GHOST)) ? online : "offline";
     const label = window.TPStatus ? TPStatus.seenLabel(st, langPref(), doing) : st;
     const look = window.TPStatus ? TPStatus.dotLook(st, key) : { cls: "", style: "" };
     return '<span class="avatar-wrap">' + avatarHTML(record) +
@@ -1353,7 +1353,7 @@ function rrgSetPresence(){
   RRG._presenceWatch = true;
   try {
     RRG._db.ref(".info/connected").on("value", function(snap){
-      if (snap && snap.val() === true) rrgPresenceRegister();
+      if (snap && snap.val() === true && window.TPStatus) TPStatus.sure(RRG._db, RRG.user && RRG.user.uid).then(function(ok){ if (ok) rrgPresenceRegister(); });
     });
   } catch(e){}
 }
@@ -1433,9 +1433,10 @@ RRG.normalizePresence = rrgNormalizePresence;
 // connection entry away (and its idle/parked notes) and writes no
 // new one until another status is chosen; the legacy online flag
 // flips off only when no conns remain, as on sign-out.
-async function rrgPresenceQuiet(){
+async function rrgPresenceQuiet(chosenHere){
   RRG._presenceOff = true;
   const base = RRG._presenceRef || (RRG.user && RRG._db ? RRG._db.ref("presence/" + RRG.user.uid) : null);
+  const seen = chosenHere && !!RRG._presenceConnRef;   // v2.888.0: "last seen" is the moment they chose it, never the moment another page of theirs opens or wakes and hears of it
   if (!base) return;
   try { base.onDisconnect().cancel(); } catch(e){}
   try { if (RRG._presenceConnRef) await RRG._presenceConnRef.remove(); } catch(e){}
@@ -1448,23 +1449,23 @@ async function rrgPresenceQuiet(){
         if (!Object.keys(cur.conns).length) delete cur.conns;
       }
       if (!cur.conns) cur.online = false;
-      cur.lastSeen = RRG.serverNow() || Date.now();
+      if (seen) cur.lastSeen = RRG.serverNow() || Date.now();
       return cur;
     });
   } catch(e){}
 }
-function rrgOnlineStatusApply(st){
+function rrgOnlineStatusApply(st, chosenHere){
   if (!window.TPStatus || !RRG.user || !RRG._db) return;
   const prev = TPStatus.chosen();
   TPStatus.setChosen(st);
   TPStatus.cacheSet(RRG.user.uid, st);
-  if (st === "offline"){
-    if (prev !== "offline" || !RRG._presenceOff) rrgPresenceQuiet();
+  if (st === "offline" || st === TPStatus.GHOST){   // an admin's ghost is Appear offline to everybody else
+    if (prev !== "offline" || !RRG._presenceOff) rrgPresenceQuiet(chosenHere);
   } else {
     RRG._presenceOff = false;
     if (prev === "offline" || prev === null) rrgPresenceRegister();
   }
-  TPStatus.syncPickers(st);
+  TPStatus.syncPickers(rrgMyStatusNow());
   rrgPaintChipDot();
 }
 // The two account prefs arrive separately; the choice is decided
@@ -1483,11 +1484,12 @@ function rrgOnlineStatusAdopt(which, value){
 }
 RRG.onlineStatus = function(){ return window.TPStatus ? TPStatus.chosen() : null; };
 RRG.setOnlineStatus = function(st){
-  if (!window.TPStatus || !TPStatus.valid(st) || !RRG.user || !RRG._db) return false;
-  lsSet(STATUS_VIS_KEY, st === "offline" ? "off" : "on");
+  if (!window.TPStatus || !(TPStatus.valid(st) || st === TPStatus.GHOST && TPStatus.admin()) || !RRG.user || !RRG._db) return false;
+  const hidden = st === "offline" || st === TPStatus.GHOST;
+  lsSet(STATUS_VIS_KEY, hidden ? "off" : "on");
   TPStatus.save(RRG._db, RRG.user.uid, st);
-  rrgStatusSeen.uid = RRG.user.uid; rrgStatusSeen.online = st; rrgStatusSeen.show = st !== "offline";
-  rrgOnlineStatusApply(st);
+  rrgStatusSeen.uid = RRG.user.uid; rrgStatusSeen.online = st; rrgStatusSeen.show = !hidden;
+  rrgOnlineStatusApply(st, true);
   rrgEmit();
   return true;
 };
@@ -1681,9 +1683,14 @@ function rrgDropRequestListeners(ruid){
 // What came for this account (v2.400.0). Requests and invites are kept as they came,
 // and everything that shows them gets them without those of a blocked person.
 let rrgCame = { known: false, invites: null, requests: null };
+// A ghost admin (status.js) hears nobody: invites, requests, knocks and waves stay where they were
+// left, whoever sent them sees what they see with anybody offline, and all of it stands in the bell afterwards.
+function rrgAsGhost(){ return !!(window.TPStatus && TPStatus.ghost()); }
+if (window.TPStatus) TPStatus.onGhost(function(){ rrgNotifyReset(); rrgInvitesCame(); rrgRequestsCame(); rrgPaintChipDot(); if (window.TPBell) TPBell.sync(); rrgEmit(); });
 function rrgInvitesCame(){
   if (!rrgCame.known || !rrgCame.invites) return;
   const all = rrgCame.invites, shown = {};
+  if (rrgAsGhost()){ RRG.invites = {}; if (window.TPDoor) TPDoor.take({}); rrgRenderHomeBadge(); rrgInviteBannerReset(); if (window.TPBell) TPBell.sync(); rrgEmit(); return; }
   Object.keys(all).forEach(function(code){ if (!RRG.blocked[(all[code] || {}).fromUid]) shown[code] = all[code]; });
   if (window.TPDoor) TPDoor.take(shown);   // a friend at the door is no invite to a game (door.js)
   RRG.invites = shown;
@@ -1709,6 +1716,7 @@ function rrgInvitesCame(){
 // sidebar's Friends badge, the bell and the device notification.
 function rrgRequestsCame(){
   if (!rrgCame.known || !rrgCame.requests) return;
+  if (rrgAsGhost()){ RRG.friendRequests = { in: {}, out: rrgCame.requests.out || {} }; rrgRenderFriendBadge(); if (window.TPBell) TPBell.sync(); rrgEmit(); return; }
   const asked = rrgCame.requests.in || {}, shown = {};
   Object.keys(asked).forEach(function(them){ if (!RRG.blocked[them]) shown[them] = asked[them]; });
   RRG.friendRequests = { in: shown, out: rrgCame.requests.out || {} };
@@ -2822,7 +2830,7 @@ function rrgNotifyDecide(evt){
   // v2.75.0 (the owner, 23 Dec 2026): Busy keeps device pop-ups quiet.
   // Invites and requests still show on Home, in the badges, in the
   // invite banner and as a toast (rrgNotifyFire's Busy path).
-  if (window.TPStatus && TPStatus.chosen() === "busy") return false;
+  if (window.TPStatus && (TPStatus.chosen() === "busy" || TPStatus.ghost())) return false;
   if (!notifyPref()) return false;
   if (notifyPermission() !== "granted") return false;
   if (!rrgNotifyIsLeader()) return false;
@@ -8759,7 +8767,7 @@ function renderProfilePanel(){
 // chip shows Away while this page is idle on Available.
 function rrgMyStatusNow(){
   if (!window.TPStatus || !RRG.user) return null;
-  return TPStatus.chosen() || TPStatus.cacheGet(RRG.user.uid) || "available";
+  return TPStatus.mine() || TPStatus.cacheGet(RRG.user.uid) || "available";
 }
 function rrgMyStatusShown(){
   const st = rrgMyStatusNow();

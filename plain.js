@@ -177,6 +177,7 @@
       });
       return O.off.apply(r, arguments);
     };
+    if (window.TPStatus && TPStatus.guard) TPStatus.guard(proto);      /* a ghost admin's page tells others nothing (status.js); it stands in front of both ways */
   }
 
   window.TPPlain = {

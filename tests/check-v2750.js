@@ -66,7 +66,7 @@ check("dot colours: green .on, orange/red/grey st- classes", S.dotClass("availab
 check("friends see Appear offline as plain Offline", S.seenLabel("offline", "en") === "Offline" && S.seenLabel("offline", "ko") === "오프라인");
 
 // ── 2. Strings: every one has English and Korean ──
-const noKo = Object.keys(S.STR).filter(k => !S.STR[k].en || !S.STR[k].ko || S.STR[k].ko === S.STR[k].en);
+const noKo = Object.keys(S.STR).filter(k => !S.STR[k].en || !S.STR[k].ko || S.STR[k].ko === S.STR[k].en && k !== "status.on.site");   // "13 Pages" is the site's name in both
 check("every status string has its Korean counterpart" + (noKo.length ? " (" + noKo.join(", ") + ")" : ""), !noKo.length);
 const pk = S.pickerHTML("busy", { lang: "ko" });
 check("the status line names the choice in Korean; the menu holds four (v2.204.0)", /data-status-cur="busy"/.test(pk) && pk.indexOf("바쁨") >= 0 && /STATUSES\.map\([\s\S]{0,300}role="menuitemradio"/.test(read("status.js")));
@@ -102,7 +102,7 @@ const readers = ["friends.html", "fast-victorious.html", "stamp.html", "impostor
 check("status surfaces go through RRG.statusOf, not the raw record" + (readers.length ? " (" + readers.join(", ") + ")" : ""), !readers.length && !raw1.test(app.replace(/RRG\.statusOf = function[\s\S]*?\n};/, "")));
 check("dots take a status string (four colours)", /typeof online === "string"/.test(app) && /TPStatus\.dotLook\(st, key\)/.test(app));   // v2.174.0: dotClass and the fade together
 const decide = app.slice(app.indexOf("function rrgNotifyDecide"), app.indexOf("RRG.notifyDecide"));
-check("hub: Busy keeps device pop-ups quiet", /TPStatus\.chosen\(\) === "busy"\) return false/.test(decide));
+check("hub: Busy keeps device pop-ups quiet", /TPStatus\.chosen\(\) === "busy" \|\| TPStatus\.ghost\(\)\)\) return false/.test(decide));
 const fire = app.slice(app.indexOf("function rrgNotifyFire"), app.indexOf("RRG.notifyFire"));
 check("hub: Busy shows a friend request as the usual toast instead", /=== "busy"[\s\S]{0,200}RRG\.toast\(/.test(fire));
 check("hub: the invite banner and Home are untouched by Busy", !/busy/i.test(app.slice(app.indexOf("function rrgInviteBannerSync"), app.indexOf("RRG.inviteBannerSync"))));

@@ -62,10 +62,26 @@
    right"). pickerHTML draws one small line: the light, the words, an arrow.
    A tap opens the four choices beside it. The menu is one element at the end
    of <body>, placed by hand, so no panel can cut it off and it is the same on
-   every page, Origin included. A page says what a choice does with onPick. */
+   every page, Origin included. A page says what a choice does with onPick.
+
+   GHOST ADMIN (the owner, 30 Dec 2026: "For admins, allow to hide from everyone",
+   "But can still see them", "alternate inside Appear offline"). Appear offline has
+   a second way for admins (desk.js, admins/<uid>). To everybody else it is Appear
+   offline and nothing more: the same records, the same words. What it adds:
+   · In the world nobody sees them, and they see whoever is seen by everybody
+     (square-see.js, square-net.js).
+   · Nothing they do reaches anybody by accident: guard() below stands in front of
+     every write and lets nothing through to the places other people read. It is
+     asked before anything is sent; who has to know asks TPStatus.ghost().
+   · It lives at users/<uid>/prefs/onlineStatus = "ghost", which only they can read,
+     so it is known at the very moment the status is. prefs/ghost says it once more
+     for a page that wakes up and must ask before it speaks (sure()).
+   · Whoever isn't an admin and writes that word into their own account appears
+     offline, no more. */
 (function(){
   "use strict";
   var STATUSES = ["available", "away", "busy", "offline"];
+  var GHOST = "ghost";   /* Appear offline, the admins' way. Never in STATUSES: nobody else ever hears the word */
   var IDLE_MS = 10 * 60 * 1000;
   /* v2.82.0 (stale connections): a page that loaded this file writes
      its connection as { t: <server time> } and re-writes it every
@@ -105,6 +121,30 @@
     "status.sub.away":      { en: "Until you change it.", ko: "바꿀 때까지 그대로예요." },
     "status.sub.busy":      { en: "Pop-ups stay quiet. Invites and requests still show on Home.", ko: "팝업은 조용해지고, 초대와 요청은 홈에 계속 보여요." },
     "status.sub.offline":   { en: "Friends always see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 항상 오프라인으로 보여요." },
+    "status.plain":         { en: "Offline", ko: "오프라인" },
+    "status.ghost":         { en: "Ghost Admin", ko: "유령 관리자" },
+    "status.ways":          { en: "How you appear offline", ko: "오프라인으로 표시하는 방법" },
+    "ghost.keep":           { en: "Stay unseen", ko: "계속 숨어 있기" },
+    "ghost.ok":             { en: "OK", ko: "확인" },
+    "ghost.here":           { en: "Stay in it", ko: "로비에 있기" },
+    "ghost.stopT":          { en: "Nobody sees you now", ko: "지금은 아무도 나를 볼 수 없어요" },
+    "ghost.stopP":          { en: "Others would notice this, so Ghost Admin holds it back. Turn it off and try again.", ko: "다른 사람이 알아차릴 수 있어서 유령 관리자가 막았어요. 끄고 다시 해 보세요." },
+    "ghost.stopGo":         { en: "Turn it off", ko: "유령 관리자 끄기" },
+    "ghost.roomT":          { en: "Go in and be seen?", ko: "들어가면 내 모습이 보여요" },
+    "ghost.roomP":          { en: "Everyone in there will see you, so Ghost Admin ends. You can choose it again under Appear offline.", ko: "안에 있는 모두에게 내가 보이기 때문에 유령 관리자가 꺼져요. ‘오프라인으로 표시’에서 다시 고를 수 있어요." },
+    "ghost.roomGo":         { en: "Go in", ko: "들어가기" },
+    "ghost.insideT":        { en: "Leave this room first", ko: "먼저 이 방에서 나가 주세요" },
+    "ghost.insideP":        { en: "The people here see you. Choose Ghost Admin once you're out.", ko: "여기 있는 사람들에게는 내가 보여요. 나간 다음 유령 관리자를 골라 주세요." },
+    "ghost.leftT":          { en: "Leave your lobby?", ko: "로비에서 나갈까요?" },
+    "ghost.leftP":          { en: "You're still in room {code}, and its players see you.", ko: "아직 {code} 방에 있어서 그곳 사람들에게 내가 보여요." },
+    "ghost.leftGo":         { en: "Leave and go unseen", ko: "나가고 숨기" },
+    /* what tap and hold says (hint.js): on 13 Pages, and in the village */
+    "status.on.site":       { en: "13 Pages", ko: "13 Pages" },
+    "status.on.world":      { en: "The village", ko: "마을" },
+    "status.tip.offline":   { en: "Friends see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 오프라인으로 보여요." },
+    "status.tip.offlineW":  { en: "People there still see you. “Who sees me” in your bag can hide you.", ko: "거기 있는 사람들에게는 그대로 보여요. 가방의 ‘누가 나를 보나요’에서 숨을 수 있어요." },
+    "status.tip.ghost":     { en: "You look offline to everyone, friends too.", ko: "친구를 포함한 모두에게 오프라인으로 보여요." },
+    "status.tip.ghostW":    { en: "You see the others. Nobody sees you, and nobody can find you on the map.", ko: "나는 다른 사람들을 볼 수 있어요. 아무도 나를 볼 수 없고, 지도에서도 찾을 수 없어요." },
     "status.group":         { en: "Online status", ko: "온라인 상태" },
     "status.section":       { en: "Status", ko: "상태" },
     "status.saved":         { en: "Saved. Friends now see you as {status}.", ko: "저장했어요. 이제 친구에게 {status}(으)로 보여요." },
@@ -127,6 +167,7 @@
      fold); either one saying hidden wins, so a stale or older-client
      write can only ever make the player MORE private. */
   function effective(onlinePref, showPref){
+    if (onlinePref === GHOST) return GHOST;
     if (onlinePref === "offline" || showPref === false) return "offline";
     return valid(onlinePref) ? onlinePref : "available";
   }
@@ -179,7 +220,7 @@
     for (var i = 0; i < DOINGS.length; i++) if (seen[DOINGS[i]]) return DOINGS[i];
     return null;
   }
-  function dotClass(st){ return st === "available" ? " on" : (valid(st) ? " st-" + st : ""); }
+  function dotClass(st){ return st === GHOST ? " st-ghost" : st === "available" ? " on" : (valid(st) ? " st-" + st : ""); }
   /* v2.174.0 (the owner: the light "fades into that color"). Pages draw their
      bars and lists again whole, often right after a change, and a new dot has no
      old colour to fade from. So what each dot showed last is kept here, by name:
@@ -189,7 +230,7 @@
   function dotLook(st, key, from){
     var d = key && (dots[key] || (dots[key] = { st: st })), now = Date.now(), cls = dotClass(st);
     if (!d) return { cls: cls, style: "" };
-    if (d.st !== st){ d.was = from || (valid(d.st) ? "var(--st-" + d.st + ")" : ""); d.at = now; d.st = st; }
+    if (d.st !== st){ d.was = from || (valid(d.st) ? "var(--st-" + d.st + ")" : d.st === GHOST ? "var(--st-offline)" : ""); d.at = now; d.st = st; }
     var gone = d.was ? now - d.at : TURN_MS;
     return gone < TURN_MS ? { cls: cls + " turn", style: "--was:" + d.was + ";animation-delay:-" + gone + "ms" } : { cls: cls, style: "" };
   }
@@ -204,6 +245,7 @@
     dot.className = "pdot" + look.cls;
   }
   function seenLabel(st, l, d){
+    if (st === GHOST) return t("status.ghost", l);
     if (st === "available" && DOINGS.indexOf(d) >= 0) return t("status.doing." + d, l);
     return st === "offline" ? t("status.seen.offline", l) : t("status." + st, l);
   }
@@ -214,40 +256,64 @@
   function lineWords(cur, l){ return seenLabel(cur, l, cur === "available" ? selfDoing() : null); }
   function lineText(cur, l){ return cur === "offline" ? t("status.offline", l) : lineWords(cur, l); }
   function lineLabel(cur, l){
-    var own = t("status." + cur, l), words = lineText(cur, l);
+    var own = t("status." + (cur === GHOST ? "offline" : cur), l), words = lineText(cur, l);
     return t("status.group", l) + ": " + own + (words !== own ? ", " + words : "");
   }
   function pickerHTML(cur, opts){
     opts = opts || {}; var l = lang(opts.lang);
-    if (!valid(cur)) cur = "available";
+    if (!valid(cur) && cur !== GHOST) cur = "available";
     return '<button type="button" class="status-line" data-status-open="' + esc(opts.at || "line") + '" data-status-cur="' + cur + '" data-lang="' + l + '" aria-haspopup="menu" aria-expanded="false" aria-label="' + esc(lineLabel(cur, l)) + '"' + (opts.disabled ? " disabled" : "") + ">" +
       '<span class="sp-dot st-' + cur + '" aria-hidden="true"></span><span class="sl-text">' + esc(lineText(cur, l)) + '</span><span class="sl-chev" aria-hidden="true"></span></button>';
   }
+  /* tap and hold, or the mouse at rest: what it does (hint.js, fetched with the menu) */
+  function tip(n){ return ' data-hint="status.tip.' + n + '"'; }
   function menuHTML(cur, l){
     return STATUSES.map(function(s){
-      var on = s === cur;
-      return '<button type="button" class="sp-opt' + (on ? " sel" : "") + '" role="menuitemradio" tabindex="-1" aria-checked="' + (on ? "true" : "false") + '" data-status-pick="' + s + '">' +
+      var on = s === cur || s === "offline" && cur === GHOST;
+      return '<button type="button" class="sp-opt' + (on ? " sel" : "") + '" role="menuitemradio" tabindex="-1" aria-checked="' + (on ? "true" : "false") + '" data-status-pick="' + s + '"' + (s === "offline" ? tip("offline") : "") + ">" +
         '<span class="sp-dot st-' + s + '" aria-hidden="true"></span>' +
         '<span class="sp-text"><b>' + esc(t("status." + s, l)) + '</b><span class="sp-sub">' + esc(t("status.sub." + s, l)) + "</span></span>" +
         '<span class="sp-check" aria-hidden="true"></span></button>';
-    }).join("");
+    }).join("") + (admin() ? waysHTML(cur, l) : "");
+  }
+  /* an admin's two ways of appearing offline, inside that row */
+  function waysHTML(cur, l){
+    return '<div class="sp-ways' + (cur === GHOST || cur === "offline" ? " sel" : "") + '" role="group" aria-label="' + esc(t("status.ways", l)) + '">' + ["offline", GHOST].map(function(s){
+      return '<button type="button" class="sp-way' + (s === cur ? " on" : "") + '" role="menuitemradio" tabindex="-1" aria-checked="' + (s === cur ? "true" : "false") + '" data-status-pick="' + s + '"' + tip(s) + '><span class="sp-dot st-' + s + '" aria-hidden="true"></span>' + esc(t(s === GHOST ? "status.ghost" : "status.plain", l)) + "</button>";
+    }).join("") + "</div>";
   }
   /* Every line on the page shows cur (nothing given: each keeps its own choice
      and only the words are looked at again). Written only where it differs. */
   function syncPickers(cur, root){
     try {
       (root || document).querySelectorAll(".status-line").forEach(function(b){
-        var c = valid(cur) ? cur : b.getAttribute("data-status-cur"), l = b.getAttribute("data-lang");
+        var c = valid(cur) || cur === GHOST ? cur : b.getAttribute("data-status-cur"), l = b.getAttribute("data-lang");
         var words = lineText(c, l), text = b.querySelector(".sl-text"), dot = b.querySelector(".sp-dot");
         if (b.getAttribute("data-status-cur") !== c){ b.setAttribute("data-status-cur", c); if (dot) dot.className = "sp-dot st-" + c; }
         if (text && text.textContent !== words) text.textContent = words;
         b.setAttribute("aria-label", lineLabel(c, l));
       });
-      if (menu && !menu.hidden && valid(cur)) menu.querySelectorAll("[data-status-pick]").forEach(function(b){
-        var on = b.getAttribute("data-status-pick") === cur;
-        b.classList.toggle("sel", on); b.setAttribute("aria-checked", on ? "true" : "false");
-      });
+      if (menu && !menu.hidden && (valid(cur) || cur === GHOST)) marks(cur);
     } catch(e){}
+  }
+  function marks(cur){
+    var out = cur === GHOST ? "offline" : cur;
+    menu.querySelectorAll("[data-status-pick]").forEach(function(b){
+      var way = b.classList.contains("sp-way"), on = b.getAttribute("data-status-pick") === (way ? cur : out);
+      b.classList.toggle(way ? "on" : "sel", on); b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    var two = menu.querySelector(".sp-ways"); if (two) two.classList.toggle("sel", out === "offline");
+  }
+  /* the words of the holds. A page without hint.js fetches it with its first menu */
+  var tips = null, VER = (/[?&]v=[\d.]+/.exec((document.currentScript || {}).src || "") || [""])[0];
+  function tipsOn(){
+    if (tips) return; tips = {};
+    var words = function(){ ["offline", GHOST].forEach(function(s){ TPHint.words("status.tip." + s, function(){
+      if (!menuOpen()) return "";
+      var l = lang(menu.getAttribute("lang")); return [[t("status.on.site", l), t("status.tip." + s, l)], [t("status.on.world", l), t("status.tip." + s + "W", l)]];
+    }); }); };
+    if (window.TPHint) return words();
+    var e = document.createElement("script"); e.src = "hint.js" + VER; e.onload = words; e.onerror = function(){ tips = null; }; document.head.appendChild(e);
   }
   var menu = null, menuAt = null, menuBy = null, pickers = [], closeTimer = null;
   function shown(e){ return !!(e && e.isConnected && e.getClientRects().length); }
@@ -289,11 +355,26 @@
       e.stopPropagation();
       var o = e.target && e.target.closest ? e.target.closest("[data-status-pick]") : null;
       if (!o || !menuOpen()) return;
-      var st = o.getAttribute("data-status-pick");
-      closeMenu(true);
-      pickers.forEach(function(fn){ try { fn(st); } catch(err){} });
-      syncPickers(st);
+      choose(o.getAttribute("data-status-pick"));
     });
+  }
+  /* One choice, from the menu or from a page's own question */
+  function choose(st){
+    if (st === GHOST && !admin()) return;
+    closeMenu(true);
+    if (st === GHOST && !ghost()){
+      if (inside()) return ghostSays("inside");
+      /* still in a room from another page or device: its players would go on seeing one */
+      return (window.TPRooms && TPRooms.held ? TPRooms.held("") : Promise.resolve(null)).catch(function(){ return null; }).then(function(h){
+        if (!h) return picked(st);
+        return ghostSays("left", { code: h.code }).then(function(a){ return a === "go" && TPRooms.out(h.code, h.playerId).then(function(ok){ if (ok) picked(st); }); });
+      });
+    }
+    picked(st);
+  }
+  function picked(st){
+    pickers.forEach(function(fn){ try { fn(st); } catch(err){} });
+    syncPickers(st);
   }
   function openMenu(by){
     if (!menu) makeMenu();
@@ -302,11 +383,12 @@
     menuBy = by; menuAt = by.getAttribute("data-status-open");
     menu.setAttribute("aria-label", t("status.group", l)); menu.setAttribute("lang", l);
     menu.innerHTML = menuHTML(cur, l);
-    menu.hidden = false; menu.classList.remove("open");
+    menu.hidden = false; menu.classList.remove("open"); tipsOn();
+    if (window.TPHint) TPHint.paint();
     by.setAttribute("aria-expanded", "true");
     place();
     void menu.offsetWidth; menu.classList.add("open");
-    var on = menu.querySelector(".sel") || menu.querySelector(".sp-opt");
+    var on = menu.querySelector(".sp-way.on") || menu.querySelector(".sp-opt.sel") || menu.querySelector(".sp-opt");
     if (on) try { on.focus({ preventScroll: true }); } catch(e){ on.focus(); }
   }
   function closeMenu(back){
@@ -335,13 +417,13 @@
     }
     if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeMenu(true); return; }
     if (e.key === "Tab"){ closeMenu(true); return; }
-    var all = [].slice.call(menu.querySelectorAll(".sp-opt")), i = all.indexOf(document.activeElement), n = all.length;
+    var all = [].slice.call(menu.querySelectorAll(".sp-opt, .sp-way")), i = all.indexOf(document.activeElement), n = all.length;
     var to = e.key === "ArrowDown" ? (i + 1) % n : e.key === "ArrowUp" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-    if (to >= 0){ e.preventDefault(); e.stopPropagation(); all[to].focus(); }
+    if (to >= 0){ e.preventDefault(); e.stopPropagation(); all[to].focus(); if (window.TPHint && TPHint.rest) TPHint.rest(all[to]); }
   }, true);
   window.addEventListener("scroll", function(e){ if (menuOpen() && !(e.target && e.target.nodeType === 1 && menu.contains(e.target))) place(); }, true);
   window.addEventListener("resize", function(){ if (menuOpen()) place(); });
-  function cacheGet(uid){ try { var v = localStorage.getItem(CACHE_PREFIX + uid); return valid(v) ? v : null; } catch(e){ return null; } }
+  function cacheGet(uid){ try { var v = localStorage.getItem(CACHE_PREFIX + uid); return valid(v) || v === GHOST ? v : null; } catch(e){ return null; } }
   function cacheSet(uid, st){ try { localStorage.setItem(CACHE_PREFIX + uid, st); } catch(e){} }
 
   /* ── The writer: this page's idle + parked records ── */
@@ -374,7 +456,7 @@
   function syncDoing(){
     if (!w.registered || !w.db || !w.uid || !w.chosen || w.chosen === "offline" || myDoing() === w.sent) return;
     try { if (window.TPConn && TPConn.state && !TPConn.state().connected) return; } catch(e){}
-    try { base().child("conns/" + w.connId).set(connEntry()).catch(function(){}); } catch(e){}
+    var e_ = connEntry(); spoken(w, function(){ if (w.registered) try { base().child("conns/" + w.connId).set(e_).catch(function(){}); } catch(e){} });
     notify();
   }
   function notify(){ listeners.forEach(function(fn){ try { fn(); } catch(e){} }); }
@@ -461,14 +543,16 @@
     } catch(e){ return Promise.resolve(); }
   }
   function publish(db, uid, st){
+    if (st === GHOST) st = "offline";      /* what others may read: Appear offline, as ever */
     if (!db || !uid || !valid(st)) return;
     try { db.ref("presence/" + uid + "/status").set(st).catch(function(){}); } catch(e){}
   }
   /* The account write: pref, old switch + its public mirror, presence
      mirror. The page applies the choice through its own presence code. */
   function save(db, uid, st){
-    if (!db || !uid || !valid(st)) return;
-    var show = st !== "offline";
+    if (!db || !uid || !valid(st) && !(st === GHOST && admin())) return;
+    var show = st !== "offline" && st !== GHOST;
+    if (admin()) try { db.ref("users/" + uid + "/prefs/ghost").set(st === GHOST ? true : null).catch(function(){}); } catch(e){}
     cacheSet(uid, st);
     try { db.ref("users/" + uid + "/prefs/onlineStatus").set(st).catch(function(){}); } catch(e){}
     try { db.ref("users/" + uid + "/prefs/showStatus").set(show).catch(function(){}); } catch(e){}
@@ -498,9 +582,93 @@
   setInterval(function(){
     if (!w.registered || !w.db || !w.uid || w.chosen === "offline") return;
     try { if (window.TPConn && TPConn.state && !TPConn.state().connected) return; } catch(e){}
-    try { base().child("conns/" + w.connId).set(connEntry()).catch(function(){}); } catch(e){}
+    spoken(w, function(){ if (w.registered) try { base().child("conns/" + w.connId).set(connEntry()).catch(function(){}); } catch(e){} });
   }, BEAT_MS);
   listeners.push(function(){ syncPickers(); });
+
+  /* ── Ghost Admin ── */
+  var ghosts = [], still = 0;
+  function admin(){ return !!(window.TPDesk && TPDesk.role && TPDesk.role()); }
+  /* Until the account has spoken, what this device remembers of it: a ghost stays one while a page opens. */
+  function ghost(){
+    if (w.chosen === null){ var me = ""; try { me = window.TPSeat && TPSeat.who() || ""; } catch(e){} return !!me && cacheGet(me) === GHOST && admin(); }
+    return !!w.ghost && (admin() || !(window.TPDesk && TPDesk.asked && TPDesk.asked()));
+  }
+  function turned(was, knew){
+    var is = ghost(); if (is === was) return;
+    still = is && knew ? Date.now() + 2500 : 0;      /* seen until this moment: what takes one's leave may still be written */
+    ghosts.forEach(function(fn){ try { fn(is); } catch(e){} });
+  }
+  /* the list of admins has answered: whoever isn't on it only appears offline */
+  document.addEventListener("tp-desk-change", function(){ var is = ghost(); if (is !== seenGhost){ seenGhost = is; ghosts.forEach(function(fn){ try { fn(is); } catch(e){} }); notify(); } });
+  var seenGhost = false; ghosts.push(function(is){ seenGhost = is; });
+  /* A page that slept may not know yet that its admin has become a ghost elsewhere. Before it tells others anything after a
+     break it asks the account itself (prefs/ghost has no listener, so the answer comes from there). Everybody else: at once, no question. */
+  // everybody but an admin speaks at once; an admin's page asks first
+  function spoken(w, say){ if (!admin()) say(); else sure(w.db, w.uid).then(function(ok){ if (ok) say(); }); }
+  function sure(db, uid){
+    if (ghost()) return Promise.resolve(false);
+    if (!admin() || !db || !uid) return Promise.resolve(true);
+    return db.ref("users/" + uid + "/prefs/ghost").once("value").then(function(s){ return s.val() !== true; }, function(){ return false; });
+  }
+  /* the account has said which status it is, or nobody is signed in; three seconds at most */
+  function known(){
+    return new Promise(function(done){ var t0 = Date.now(); (function look(){ var me = ""; try { me = window.TPSeat && TPSeat.who() || ""; } catch(e){} if (!me || w.chosen !== null || Date.now() - t0 > 3000) return done(); setTimeout(look, 60); })(); });
+  }
+  /* The guard. It stands in front of every write of the page (plain.js puts it there) and says no, while one is a ghost, to
+     whatever other people could read: the world, rooms, the village's tree, one's presence, anybody else's account, and on
+     one's own profile the parts that move by themselves or are meant for a friend. Taking something of one's own away is always allowed. */
+  var OTHERS = /^(world|open|tree)(\/|$)/, OWN = /^profile\/(waves|gifts|got|jobs)(\/|$)/;
+  function nothing(v){ return v === null || v === undefined; }
+  function tells(path, me){
+    if (OTHERS.test(path)) return true;
+    if (/^rooms(\/|$)/.test(path)) return !/^rooms\/-waiting(\/|$)/.test(path);
+    if (/^presence\//.test(path)) return true;
+    var u = /^users\/([^\/]+)\/?(.*)$/.exec(path); if (!u) return false;
+    return u[1] !== me ? true : OWN.test(u[2]);
+  }
+  function stops(path, v, how, me){
+    path = path.replace(/^\/+|\/+$/g, "");
+    if (how === "update") return Object.keys(v || {}).some(function(k){ return !nothing(v[k]) && tells((path ? path + "/" : "") + k.replace(/^\/+/, ""), me); });
+    if (how === "transaction" && /^presence\/[^\/]+$/.test(path)) return false;      /* only ever takes one's own lines away */
+    if (how === "set" && nothing(v)) return false;
+    return tells(path, me);
+  }
+  function guard(proto){
+    if (proto.__tpGuard) return; proto.__tpGuard = true;
+    var was = { set: proto.set, update: proto.update, transaction: proto.transaction, push: proto.push, onDisconnect: proto.onDisconnect };
+    var asks = function(ref, v, how){
+      if (!ghost() || Date.now() < still) return false;
+      var me = "", path = ""; try { me = (ref.database.app.auth().currentUser || {}).uid || ""; path = decodeURIComponent(new URL(ref.toString()).pathname); } catch(e){ return false; }
+      if (!stops(path, v, how, me)) return false;
+      if (how !== "onDisconnect" && Date.now() - localLast < 4000 && !/^\/(presence|world)\//.test(path) && !/\/profile\/(jobs|got)/.test(path)) ghostSays("stop");
+      return true;
+    };
+    var no = function(cb){ var e = new Error("GHOST: nothing is told while one is unseen"); e.code = "GHOST"; if (typeof cb === "function") setTimeout(function(){ cb(e, false, null); }, 0); var p = Promise.reject(e); p.catch(function(){}); return p; };
+    proto.set = function(v, cb){ return asks(this, v, "set") ? no(cb) : was.set.apply(this, arguments); };
+    proto.update = function(v, cb){ return asks(this, v, "update") ? no(cb) : was.update.apply(this, arguments); };
+    proto.transaction = function(fn, cb){ return asks(this, fn, "transaction") ? no(cb) : was.transaction.apply(this, arguments); };
+    proto.push = function(v, cb){ return v !== undefined && asks(this, v, "push") ? no(cb) : was.push.apply(this, arguments); };
+    proto.onDisconnect = function(){
+      var real = was.onDisconnect.apply(this, arguments); if (!asks(this, 1, "onDisconnect")) return real;
+      var none = function(){ return Promise.resolve(); }; return { set: none, update: none, remove: none, setWithPriority: none, cancel: function(){ return real.cancel(); } };
+    };
+  }
+  /* The small window: it says why something didn't go, or asks before one is seen again. In the look of "Leave your other lobby?"
+     (one-lobby.js, on every page). "go": the ghost is over, and one appears offline as anybody can. */
+  var asking = null;
+  function ghostSays(what, p){
+    if (asking) return asking;
+    if (!window.TPRooms || !TPRooms.say) return Promise.resolve("stay");
+    var l = lang(document.documentElement.getAttribute("lang")), x = function(k){ return t("ghost." + what + k, l, p); }, keep = t("ghost.keep", l);
+    return asking = TPRooms.say(what === "inside" ? [x("T"), x("P"), t("ghost.ok", l), ""] : [x("T"), x("P"), what === "left" ? t("ghost.here", l) : keep, x("Go")]).then(function(a){
+      asking = null; if (a !== "go") return "stay";
+      if (what !== "left") choose("offline");
+      return "go";
+    }, function(){ asking = null; return "stay"; });
+  }
+  /* sitting in a room on this page: there one can't be unseen */
+  function inside(){ try { return !!(window.TPSeat && TPSeat.here && TPSeat.here()) || document.documentElement.classList.contains("vl-on"); } catch(e){ return false; } }
 
   window.TPStatus = {
     STATUSES: STATUSES, IDLE_MS: IDLE_MS, PARK_CAP_MS: PARK_CAP_MS, STR: STR,
@@ -510,8 +678,11 @@
     pickerHTML: pickerHTML, syncPickers: syncPickers, onPick: function(fn){ pickers.push(fn); }, closeMenu: function(){ closeMenu(false); }, cacheGet: cacheGet, cacheSet: cacheSet,
     onRegistered: onRegistered, onUnregistered: onUnregistered, beforeRelease: beforeRelease,
     publish: publish, save: save,
-    setChosen: function(st){ w.chosen = valid(st) ? st : null; syncDoing(); notify(); },
+    /* chosen(): what everything that writes or shows goes by, one of the four; a ghost appears offline. mine(): for the player's own eyes, "ghost" too */
+    setChosen: function(st){ var was = ghost(), knew = w.chosen !== null; w.chosen = st === GHOST ? "offline" : valid(st) ? st : null; w.ghost = st === GHOST; turned(was, knew); syncDoing(); notify(); },
     chosen: function(){ return w.chosen; },
+    mine: function(){ return ghost() ? GHOST : w.chosen; },
+    GHOST: GHOST, ghost: ghost, admin: admin, sure: sure, known: known, guard: guard, onGhost: function(fn){ ghosts.push(fn); }, ghostSays: ghostSays, choose: choose, _stops: stops,
     selfShown: selfShown,
     idle: function(){ return w.idleOn; },
     onChange: function(fn){ listeners.push(fn); },

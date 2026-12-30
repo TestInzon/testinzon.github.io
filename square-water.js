@@ -2,6 +2,7 @@
    ─────────────────────────────────────────────────────────────────
    square.js calls it once somebody stands in the village; until then nothing of it is fetched.
      const S = await TPSquareWater({ V, el, net, line, busy, play, calm, lang })
+        looks   a ghost admin: the boats are everybody's, and I only see them
         net     square-net.js once I have a seat, else null: then one fishes and rows alone, and nobody hears of it      line(words, ms)  the page's one line
      S.on      I am in a boat or fishing: no walk of mine is told meanwhile      S.heard(id, key, text)  on.line of square-net.js      S.out(id)      S.end()
    What it puts together: waterside.js. Where the boats lie: BERTHS */
@@ -26,7 +27,7 @@ root.TPSquareWater = async function(o){
   var near = o.near || root.TPNear({ host: o.el, me: function(){ return V.G.me; }, yaw: function(){ return V.look.yaw; }, lang: o.lang, busy: function(){ return !!(W && W.fishing.on) || o.busy(); }, night: function(){ return root.TPFish.night(now()); }, play: o.play, clock: now, line: o.line });
   W = await root.TPWaterside({ V: V, v: VER, place: "village", G: { w: G.w, kind: kind, free: G.free, height: G.height, deep: function(x, z){ return G.land && !G.home(x, z) ? G.deep(x, z) > .1 : !G.free(x, z); }, /* out by the lake and the sea the ground falls off gently: one casts in nearly from the water's edge */ under: function(x, z, high){ return under(x, z) && (high || 0) <= 3; } }, me: function(){ return V.G.me; }, host: o.el, clock: now, lang: o.lang, calm: function(){ return o.calm; }, near: near, busy: o.busy,
     say: function(w, ms){ near.say(w || "", { of: "water", ms: ms || 4600 }); }, sound: function(n, x){ o.play(n, x); }, level: G.w.water == null ? -6.3 : G.w.water, berths: BERTHS,
-    at: net ? RRG._db.ref("world") : null, seat: function(){ return net ? num(net.id) : ""; }, person: function(s){ return net && num(net.id) === String(s) ? V.G.me : V.G.people.get("s" + s) || null; },
+    at: net || o.looks ? RRG._db.ref("world") : null, /* looks: a ghost admin sees everybody's boats and sits in none */ seat: function(){ return net ? num(net.id) : ""; }, person: function(s){ return net && num(net.id) === String(s) ? V.G.me : V.G.people.get("s" + s) || null; },
     others: function(){ var L = []; V.G.people.forEach(function(p){ if (p && p !== V.G.me && String(p.id).charAt(0) !== "~") L.push([p.x, p.z]); }); return L; }, line: function(l){ if (net && l) net.line("w", l); }, act: function(l){ if (net && l) net.line("d", l); } });
   var P3 = null, dive = root.TPDive({ V: V, host: o.el, lang: o.lang, calm: function(){ return o.calm; }, day: function(){ return V.time; }, play: o.play, near: near, say: function(w, ms){ near.say(w || "", { of: "reef", rank: 1, ms: ms || 4600 }); }, began: function(){ if (o.dive) o.dive(true); if (net) net.line("d", "dv|1"); }, ended: function(){ if (net) net.line("d", "dv|0"); if (o.dive) o.dive(false); } }), gone = false, below = {}, belowT = 0;
   /* and anywhere else in the water, straight from swimming (under.js) */

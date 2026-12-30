@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.888.0] — 2026-12-30 AEDT — Ghost Admin: look in without being seen
+
+- **Why:** the owner, 30 Dec 2026: "For admins, allow to hide from everyone and not needing to interact with them", "But can still see them", "Ghost admin in status is alternate inside "Appear offline"", "Tap and hold on plain offline and ghost admin shows what it does regularly and for overworld"
+- **New:** for admins, "Appear offline" in the status list holds two ways: Offline, as before, and Ghost Admin (유령 관리자). A ghost looks offline to everyone. In the village they see everybody who is there and hear nobody notice: no character, no number, nothing on the map, no way point to them. Everybody else's list is as it was
+- **New:** hold "Appear offline" (or either way in it) and two short lines say what it does on 13 Pages and in the village. A hold chooses nothing. For everybody it says plainly that Appear offline doesn't hide one in the village; "Who sees me" in the bag does
+- **New:** invites, friend requests, waves and presents that come meanwhile wait quietly and stand in the bell afterwards. Before a ghost goes into a lobby, the page asks, because its players see everyone in it
+- **New:** a small ghost stands at the top of the village as long as it is on; a tap opens the status list
+- **Honest:** "Who sees me" now says that a site admin may look in unseen. Whoever is seen by friends only, or hidden, stays private from admins too
+- **Mended:** somebody who appears offline and opened another page got a new "last seen". It stays the moment they chose it now
+- **How:** status.js holds the choice (`TPStatus.ghost()` is the one question to ask) and stands in front of every write of the page: while it's on, nothing goes where others can read. A page that slept asks the account first. The word stands only in the admin's own account
+- **Check:** `node tests/check-v2-ghost-admin.js`
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🎨 [2.887.0] — 2026-12-30 AEDT — At the circuit's finish the camera swings round to your face
 
 - **Seen** in the film of a whole race: the camera flew over the driver's head at the finish. Now it goes round, over the road and never into the grandstand.

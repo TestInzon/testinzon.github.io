@@ -100,6 +100,35 @@ html[data-theme="dark"] .sp-dot.st-offline{ background:#6B7E92; box-shadow:0 0 0
 html[data-theme="dark"] .status-pick .sp-opt.sel .sp-check::after{ background:#0D141B; }
 @media (prefers-reduced-motion: reduce){ .status-pick .sp-opt, .status-pick .sp-check, .status-line, .status-line .sl-chev, .status-menu, .sp-dot{ transition:none; } .pdot.turn{ animation:none; } }
 
+/* ── Ghost Admin ── 30 Dec 2026: an admin's second way inside Appear offline (status.js). Nobody else's page ever draws any of this
+   but the words of a hold, which Appear offline has for everybody. */
+:root{ --st-ghost:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 14.6V7.4a5.400 5.400 0 0 1 10.8 0v7.200l-1.800-1.500-1.800 1.500L8 13.100l-1.800 1.500-1.800-1.500z' fill='%236D5BB5'/%3E%3Ccircle cx='6.1' cy='7.2' r='1.05' fill='%23FFFFFF'/%3E%3Ccircle cx='9.900' cy='7.2' r='1.05' fill='%23FFFFFF'/%3E%3C/svg%3E"); } html[data-theme="dark"]{ --st-ghost:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 14.6V7.4a5.400 5.400 0 0 1 10.8 0v7.200l-1.800-1.500-1.800 1.500L8 13.100l-1.800 1.500-1.800-1.500z' fill='%23C3B6FF'/%3E%3Ccircle cx='6.1' cy='7.2' r='1.05' fill='%23131C25'/%3E%3Ccircle cx='9.900' cy='7.2' r='1.05' fill='%23131C25'/%3E%3C/svg%3E"); }
+.sp-dot.st-ghost, html[data-theme="dark"] .sp-dot.st-ghost{ width:17px; height:17px; border-radius:0; background:var(--st-ghost) center / 100% 100% no-repeat; box-shadow:none; }
+.status-line .sp-dot.st-ghost{ width:17px; height:17px; margin:0 -3px; }
+.pdot.st-ghost, .tb-chip .pdot.st-ghost{ width:17px; height:17px; right:-5px; bottom:-4px; border:0; background:var(--st-ghost) center / 100% 100% no-repeat; filter:drop-shadow(0 0 1px var(--panel, #fff)) drop-shadow(0 0 1px var(--panel, #fff)); }
+.status-pick .sp-ways{ display:grid; grid-template-columns:auto 1fr; gap:6px; flex:none; padding:0 10px 10px 33px; }
+.status-pick .sp-opt.sel:has(+ .sp-ways){ border-radius:var(--sp-r, 10px) var(--sp-r, 10px) 0 0; }
+.status-pick .sp-ways.sel{ background:#DCEAFB; border-radius:0 0 var(--sp-r, 10px) var(--sp-r, 10px); }
+.status-pick .sp-way{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:40px; margin:0; padding:6px 12px; border:1px solid var(--border-strong, #C9D6E4); border-radius:999px;
+  background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; font:inherit; font-size:.86rem; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.status-pick :is(.sp-opt, .sp-way){ -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+.status-pick .sp-way .sp-dot{ margin:0; } .status-pick .sp-way .sp-dot.st-offline{ width:10px; height:10px; }
+.status-pick .sp-way:not(:disabled):hover{ background:#EFF5FB; border-color:var(--accent, #0064D1); color:var(--ink, #101418); transform:none; }
+.status-pick .sp-way.on, .status-pick .sp-way.on:not(:disabled):hover{ background:var(--panel, #fff); border-color:var(--accent, #0064D1); box-shadow:0 0 0 1px var(--accent, #0064D1); }
+.status-pick .sp-way:focus-visible{ outline:2px solid var(--accent, #0064D1); outline-offset:2px; }
+.status-menu.tight .sp-ways{ padding-bottom:6px; }
+html[data-theme="dark"] .status-pick .sp-ways.sel{ background:#1C3552; }
+html[data-theme="dark"] .status-pick .sp-way{ background:var(--panel, #131C25); color:var(--ink, #EAF1F8); border-color:var(--border-strong, #3A4C5F); }
+html[data-theme="dark"] .status-pick .sp-way:not(:disabled):hover{ background:#16283C; color:var(--ink, #EAF1F8); }
+html[data-theme="dark"] .status-pick .sp-way.on, html[data-theme="dark"] .status-pick .sp-way.on:not(:disabled):hover{ background:var(--panel, #131C25); border-color:#8FC1FF; box-shadow:0 0 0 1px #8FC1FF; }
+/* a hold with two lines (hint.js), over the open menu; Origin has no app.css, so it stands here whole */
+.tp-hint.lines{ position:fixed; z-index:1670; box-sizing:border-box; width:max-content; max-width:min(300px, calc(100vw - 16px)); padding:11px 14px; text-align:left; pointer-events:none; opacity:0; transition:opacity .18s ease;
+  background:var(--panel, #fff); color:var(--ink, #101418); border:1px solid var(--border, #DCE5EE); border-radius:14px; box-shadow:var(--window-shadow, 0 10px 30px rgba(16,20,24,.18)); font-size:.9rem; line-height:1.4; font-weight:500; }
+.tp-hint.lines.show{ opacity:1; }
+.tp-hint.lines p{ margin:0; text-wrap:balance; font-size:inherit; line-height:inherit; color:inherit; } .tp-hint.lines p + p{ margin-top:8px; }
+.tp-hint.lines b{ display:block; font-size:.78rem; font-weight:700; color:var(--ink-light, #5B6B7B); }
+html[data-theme="dark"] .tp-hint.lines{ background:var(--panel, #131C25); color:var(--ink, #EAF1F8); border-color:var(--border, #2A3A4A); }
+
 /* ── Friends online (v2.79.0) ── the top-bar count and
    its pop-over (Home's row went with v2.307.0). Pictures wear the status dot from avatarPresenceHTML. */
 .fo-text{ display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.25; }

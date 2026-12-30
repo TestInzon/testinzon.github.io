@@ -52,18 +52,18 @@
   root.addEventListener("unhandledrejection", function(e){ var r = e.reason; note(r && (r.message || r.code) || (typeof r === "string" ? r : ""), "promise"); });
 
   // ── Who is here ──
-  var me = { uid: "", db: null }, role = "", countRef = null, countCb = null, count = null, mine = null, mineOf = "";
+  var me = { uid: "", db: null }, answered = false, role = "", countRef = null, countCb = null, count = null, mine = null, mineOf = "";
   function changed(){ if (root.TPBell) TPBell.sync(); document.dispatchEvent(new CustomEvent("tp-desk-change")); }
   function let_go(){ if (countRef) try { countRef.off("value", countCb); } catch(e){} countRef = countCb = null; count = null; }
   function who(p){
     var uid = p.uid || "";
     if (uid === me.uid && (me.db || !p.db)) return;
-    let_go(); me = { uid: uid, db: p.db || null };
+    let_go(); me = { uid: uid, db: p.db || null }; answered = false;
     var was = read("tp_desk"); role = uid && was && was.who === uid ? was.role || "" : "";   // the door stands at once; the read below has the last word
     mine = null; mineOf = "";
     if (uid && me.db) me.db.ref("admins/" + uid + "/role").once("value").then(function(s){
       if (me.uid !== uid) return;
-      var r = s.val(); role = r === "owner" || r === "helper" ? r : "";
+      var r = s.val(); answered = true; role = r === "owner" || r === "helper" ? r : "";
       write("tp_desk", role ? { who: uid, role: role } : null);
       if (role && !countRef){
         countRef = me.db.ref("reports/count"); countCb = function(c){ count = c.val() || {}; changed(); };
@@ -99,6 +99,7 @@
   root.TPDesk = {
     ver: VER, who: who, own: own, flush: flush, changed: changed,
     role: function(){ return role; },
+    asked: function(){ return answered; },      /* the list of admins itself has said so, not only what this device remembers */
     mine: function(){ return mineOf && mineOf === me.uid ? mine || {} : {}; },
     from: function(){ return sget("tp_last_page") || "home"; },
     errors: function(){ try { return (JSON.parse(sget("tp_errs") || "[]") || []).join("\n").slice(0, 600); } catch(e){ return ""; } },
