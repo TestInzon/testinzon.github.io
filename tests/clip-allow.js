@@ -13,6 +13,9 @@ export const ALLOW = [
   /* on the long slide down the Mountain */
   { s: "hop", who: "wally", a: "^(trunk|leg|foot|tail)$", b: "^body piece wallaby-bee$", deep: .30, why: "the bee's round skirt swings with both legs at once and folds round them; looked at from every side at every speed, 30 Dec 2026: nothing of it is lost and no fur comes through but a crumb at the tail" },
   { s: "hop", who: "roo", a: "^foot$", b: "^body piece kangaroo-robe$", deep: .08, why: "turning on the spot low on five, the heel brushes the robe's hem" },
+  { s: "hop", a: "^foot$", b: "^(neck|body) piece [a-z]+-(mannajar|whiterobe|pillar)$", deep: .08, why: "both feet swing far ahead in a bound and brush what hangs down in front" },
+  { s: "hop", a: "^ear$", b: "^body piece [a-z]+-(pillar|lifeshield)$", deep: .038, why: "an ear laid back by the bound brushes what stands on the back" },
+  { s: "hop", who: "roo", a: "^ear piece kangaroo-treefruit$", b: "^own$", deep: .05, why: "a leaf at the ear touches the headband, as it does standing" },
   { s: "hop", who: "roo", a: "^head$", b: "^body piece kangaroo-sheaf$", deep: .17, why: "low on five the head is held up towards the sheaf on the back, whose straw gives way" },
   { s: "ride", who: "roo|wally", a: "^(leg|trunk)$", b: "^its straps$", deep: .11, why: "hopping with the glider folded on the back, the straps press into the fur as the body tips forward" },
   { s: "move", say: "mvSlide", a: "^(hand|forearm|arm)[LR]$", b: "^ear piece ", deep: .05, why: "with both wings up in joy a feather brushes what sits at the ear" },

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.924.0] — 2026-12-30 AEDT — Roo and Wally hop well with a lantern or a big piece on the back
+
+- **walk3d.js:** bounds(): hands in another pose are left alone, no creeping on five with a lantern, less low and head less far back with accessories on
+- **tests/clip-allow.js:** a few narrow limits for the new gait, with reasons
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.923.0] — 2026-12-30 AEDT — The card behind "+2" is one even column, on small phones too
 
 - **On phones up to 430 wide** the blue row at the card's foot was narrower than the rows above it as soon as a character's own move stood beside Jump, so on nearly every phone. Now all rows are equally wide.
