@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.923.0] — 2026-12-30 AEDT — The card behind "+2" is one even column, on small phones too
+
+- **On phones up to 430 wide** the blue row at the card's foot was narrower than the rows above it as soon as a character's own move stood beside Jump, so on nearly every phone. Now all rows are equally wide.
+- **Signs stand under signs, words under words,** to the pixel; two kinds of drawings were two pixels apart.
+- **Checks:** tests/near-all.mjs measures the opened card's rows, signs and words at ten sizes. No Firebase change. Revert point: the version before.
+- **Status:** On Test, not on Live. Real phones still to come.
+
 ## 🎨 [2.922.0] — 2026-12-30 AEDT — The race's finish is clear, and its windows know the cosy look
 
 - **After the line** nobody who drives past fills the picture any more.
