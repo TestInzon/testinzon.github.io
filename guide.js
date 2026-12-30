@@ -57,7 +57,7 @@ root.TPGuide = function(o){
   /* the plan has only now arrived, or was changed on another device: said anew, but never while nothing is different */
   function redraw(){ if (f && f.open && stage === "ask" && said !== TPVerses.now().m + !!TPVerses.plan() + JSON.stringify(has())) ask(); }
   document.addEventListener("tp-verses-change", redraw); TPVerses.fresh(4000);
-  function marked(){ if (M) M.mark(!met() && !waits()); if (met() && sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } }
+  function marked(){ if (M) M.mark(!met() && !waits()); TPMet.told(); if (met() && sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } }
   function pick(){
     var w = held(), C = TPVerses.core.COUNT, e = document.createElement("div"); stage = "pick"; picking = w ? { c1: w.c1, v1: w.v1, c2: w.c2, v2: w.v2 } : { c1: 1, v1: 1, c2: 1, v2: C[0] };
     e.className = "gd-win rv-card"; e.innerHTML = "<h2>" + esc(l(W.pickH)) + '</h2><div class="gd-body"><div class="vp gd-pick"></div><p class="gd-few" role="status" hidden>' + esc(l(W.few)) + '</p></div><div class="gd-foot"><button type="button" data-gd="prev">' + esc(l(W.prev)) + '</button><button type="button" class="primary" data-gd="use">' + esc(l(W.use)) + "</button></div>";
@@ -71,7 +71,7 @@ root.TPGuide = function(o){
     new MutationObserver(function(){ var d = fold.querySelector(".vp-fold:not([hidden])"); if (d === was) return; was = d; clearTimeout(soon); soon = setTimeout(function(){ roll(0); }, d && !o.calm ? 380 : 0); }).observe(fold, { subtree: true, attributes: true, attributeFilter: ["hidden"] }); fold.querySelector("button").focus({ preventScroll: true });
   }
   /* the answer, and off one goes: it says goodbye by itself, or with any tap */
-  function chose(v){ var s = TPVerses.choose(v); document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "choose" } })); picking = null; stage = "bye"; o.play("correct"); if (M) M.glad(); f.say(l(W.ok, { r: s.m === "all" ? l(W.whole) : TPVerses.name(s) }), [], l(W.again)); bye = setTimeout(function(){ if (f && stage === "bye") f.leave(); }, 4600); }
+  function chose(v){ var s = TPVerses.choose(v); document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "choose" } })); picking = null; stage = "bye"; o.play("correct"); if (M) M.glad(); f.say(l(W.ok, { r: s.m === "all" ? l(W.whole) : TPVerses.name(s) }), [], o.tip && o.tip() || l(W.again)); bye = setTimeout(function(){ if (f && stage === "bye") f.leave(); }, 4600); }
   function over(){ clearTimeout(bye); f = null; stage = ""; picking = null; if (M) M.talk(false); }
   function draw(wide, high, box, busy){
     if (!M || met() || waits() || !V.G.me) return; if (!sign){ sign = document.createElement("div"); sign.className = "gd-sign"; sign.innerHTML = "<span></span>"; box.appendChild(sign); } var txt = l(W.hey); if (sign.firstChild.textContent !== txt) sign.firstChild.textContent = txt;
@@ -79,7 +79,7 @@ root.TPGuide = function(o){
   }
   var G = { at: AT, name: function(){ return l(W.name); }, draw: draw, marked: marked, talk: talk, made: made, get met(){ return met(); }, get sign(){ return sign && sign.classList.contains("on") ? sign : null; },
     walk: function(){ var n = Math.sin(AT[2]), c = Math.cos(AT[2]); return V.walk(AT[0] + n * 1.7, AT[1] + c * 1.7, AT[2] + Math.PI); },
-    end: function(){ dead = true; here = null; if (f) f.end(); document.removeEventListener("tp-verses-change", redraw); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop("guide"); if (sign) sign.remove(); if (M) M.dispose(); } };
-  return here = G;
+    end: function(){ dead = true; here = null; TPMet.drop("guide"); if (f) f.end(); document.removeEventListener("tp-verses-change", redraw); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop("guide"); if (sign) sign.remove(); if (M) M.dispose(); } };
+  TPMet.add({ id: "guide", at: [AT[0], AT[1]], name: G.name, waits: function(){ return !met() && !waits(); } }); return here = G;
 };
 })(window);

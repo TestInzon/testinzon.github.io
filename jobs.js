@@ -202,7 +202,7 @@ root.TPJobs = function(o){
   }
   /* from the postie to the board it is three steps: one is walked there, and it opens */
   function toBoard(){ var a = front(BOARD, BOARD[2] - .28, 2.0); if (V.walk(a[0], a[1], BOARD[2] + Math.PI) === false) return look(); var n = 0; (function there(){ if (dead || f) return; var m = V.G.me; if (m && (Math.hypot(m.x - a[0], m.z - a[1]) < .5 || !m.going && n > 3)) return look(); if (n++ < 30) setTimeout(there, 160); })(); }
-  function marked(){ if (P) P.mark(!met()); if (met()){ if (sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } if (o.met) o.met(); } }
+  function marked(){ if (P) P.mark(!met()); TPMet.told(); if (met()){ if (sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } if (o.met) o.met(); } }
   var py = V.map.height(POSTIE[0], POSTIE[1]);
   import("./guide3d.js" + o.v).then(function(D){ return D.guide({ who: "postie", light: V.light, calm: o.calm, shadows: !V.light, now: now() / 1000 }); }).then(function(m){ if (dead) return m.dispose(); P = m; V.S.add(P.root); V.ground.put(P.root, POSTIE[0], py, POSTIE[1], POSTIE[2]); V.shadow(P.root, { foot: [.8, .75], high: 1.4, tap: "postie" }); V.map.block(POSTIE[0], POSTIE[1], .5); marked(); }).catch(function(e){ console.warn("postie", e); });
   import("./jobs3d.js" + o.v).then(function(D){ if (dead) return; D3 = D; light = D.light(V); return D.mark(V, BOARD, o); }).then(function(m){ if (!m) return; if (dead) return m.end(); mark = m; sync(); }).catch(function(e){ console.warn("jobs3d", e); });
@@ -272,7 +272,8 @@ root.TPJobs = function(o){
   sync();
   var J = here = { met: met, marked: marked, saw: saw, draw: draw, all: all, board: { at: BOARD, get name(){ return t("board"); }, get face(){ return pic("postie"); }, get fresh(){ return fresh(); } }, hello: hello, look: look, mine: mineToo, toBoard: toBoard, core: C, get state(){ return mine(); }, aim: aim, get line(){ return line; }, take: take, act: act, splash: splash, lead: lead, spot: spot, get open(){ return f; }, made: function(){ return P; }, get light(){ return light; }, get held(){ return held; }, get holds(){ return holding; },
     tap: function(id){ if (id !== "postie") return false; if (near.has("postie")) hello(); else { var a = front(POSTIE, POSTIE[2], 1.7); V.walk(a[0], a[1], POSTIE[2] + Math.PI); } return true; },
-    end: function(){ dead = true; here = null; if (f) f.end(); clearTimeout(hold_); document.removeEventListener("tp-said", onSaid); document.removeEventListener("tp-did", onDid); document.removeEventListener("tp-lang-change", again); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); ["postie", "board"].concat(added).forEach(function(id){ near.drop(id); }); if (sign) sign.remove(); if (pin) pin.remove(); if (held) held.end(); if (found) found.end(); if (light) light.end(); if (mark) mark.end(); if (P) P.dispose(); } };
+    end: function(){ dead = true; here = null; TPMet.drop("postie"); if (f) f.end(); clearTimeout(hold_); document.removeEventListener("tp-said", onSaid); document.removeEventListener("tp-did", onDid); document.removeEventListener("tp-lang-change", again); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); ["postie", "board"].concat(added).forEach(function(id){ near.drop(id); }); if (sign) sign.remove(); if (pin) pin.remove(); if (held) held.end(); if (found) found.end(); if (light) light.end(); if (mark) mark.end(); if (P) P.dispose(); } };
+  TPMet.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], name: function(){ return t("who"); }, waits: function(){ return !met(); } });
   return J;
 };
 root.TPJobs.W = W; root.TPJobs.TOPICS = TOPICS;
