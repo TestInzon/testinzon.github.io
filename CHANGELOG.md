@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.944.0] — 2026-12-30 AEDT — The village's weight limits count a shower, too
+
+- 📏 `tests/village-light.mjs` always counts with rain on since v2.939.0; its limits in `tests/light.json` leave room for it. Nothing on the site itself.
+
 ## 🐛 [2.943.0] — 2026-12-30 AEDT — Paddy's tail hangs clear of the bench, and the slide's gate is solid
 
 - Seen from behind, Paddy's tail no longer goes through the back of a bench: it hangs out below it.
