@@ -47,25 +47,25 @@ function ic(d, full){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="
 /* a conch from the side, its lip flared, and the same with a small note of its song beside it (32 x 24). No line in it may make a letter or a figure (the first one read as an acorn with a 7), and
    it must not look like the round shell one pays with */
 var SHELL = "<path d='M7.300 2.300C8.700 2.900 9.700 3.900 10.200 5.200 11.900 5.700 13.100 6.800 13.600 8.300 17.300 7.700 21 9.300 21.300 11.900 21.500 15.700 16.500 19.300 11.300 21.800 10.900 19.800 9.500 18.300 7.300 17.200 4.300 15.700 3.400 13 4.400 10.600 4 9 4.500 7.300 5.900 6.200 5.700 4.700 6.200 3.300 7.300 2.300z'/><path d='M5.900 6.200C7.500 6.600 9 6.200 10.200 5.200M4.400 10.600C7.800 11.500 11.200 10.700 13.600 8.300' fill='none'/><path d='M18.300 11.500C14.600 11.800 11.800 14.300 11.300 18.300 14.900 16.700 17.700 14.300 18.300 11.500z' style='fill:currentColor'/>", SINGS = "<path d='M27.500 9V2.200c.5 1.900 3.200 2 3.200 4.700' fill='none'/><ellipse cx='25.800' cy='9.300' rx='1.900' ry='1.500' style='fill:currentColor;stroke-width:.8'/>";
-function sings(){ return '<svg class="so-sings" viewBox="0 0 32 24" aria-hidden="true">' + SHELL + SINGS + "</svg>"; }
+function sings(){ return '<svg class="wso-sings" viewBox="0 0 32 24" aria-hidden="true">' + SHELL + SINGS + "</svg>"; }
 var KEYS = { prev: "<path d='M17.500 6v12l-8.500-6zM6.500 6.500v11'/>", next: "<path d='M6.500 6v12l8.500-6zM17.500 6.500v11'/>", play: "<path d='M8 5.500v13l10.500-6.500z'/>", pause: "<path d='M8.500 6v12M15.500 6v12' stroke-width='3.600'/>" };
 function pick(){ return root.TPMusic ? TPMusic.choice("world") : ""; }
 /* in the bag's line: which of the two it is. A song's title was cut there on every phone ("Morning on t…") */
 function side(){ return t(pick() ? "mine" : "byPlace", {}); }
 function now(o){ var p = pick(), x = p ? TPMusic.byId(p) : TPMusic.song(o.here()) || songs()[0]; return x; }
-function stamp(s, cls){ return '<span class="so-stamp ' + (cls || "") + '" data-of="' + s.song + '">' + '<img alt="" src="' + esc(s.art) + '" width="150" height="100"></span>'; }
+function stamp(s, cls){ return '<span class="wso-stamp ' + (cls || "") + '" data-of="' + s.song + '">' + '<img alt="" src="' + esc(s.art) + '" width="150" height="100"></span>'; }
 function rest_(L, list){ return [L.length < list.length ? t("how") : "", ALL > list.length ? t("more", { n: ALL - list.length }) : ""].filter(Boolean).join(" "); }
 function tally(){ var L = found(), list = songs(); return t("count", { n: L.length, m: list.length }) + ". " + rest_(L, list); }      /* one line for Settings */
 function page(o){
   var L = found(), p = pick(), x = now(o), on = musicPrefEnabled(), at = root.TPSfx && TPSfx.bedAt && TPSfx.bedAt(), runs = on && !!at && !(TPMusic.state().want || {}).still, list = songs();
-  return '<div class="so" data-of="' + esc(x.song || "") + '"><div class="so-body"><div class="so-screen">' + (x.song ? stamp(x, "big") : '<span class="so-stamp big"><img alt="" src="' + esc(x.art) + '"></span>') +
-    '<div class="so-words" aria-live="polite"><b>' + esc(TPMusic.title(x)) + "</b><span>" + esc(!on ? t("off") : !p ? t("here", { place: o.name(x.song) }) : x.song ? t("picked") : t("extra")) + "</span>" +
-    '<i class="so-line' + (runs ? " runs" : "") + '"' + (at ? ' style="--sec:' + at[1].toFixed(2) + "s;--at:-" + at[0].toFixed(2) + 's"' : "") + "><i></i></i></div></div>" +
-    '<div class="so-keys"><button type="button" data-so="prev" aria-label="' + esc(t("prev")) + '">' + ic(KEYS.prev, true) + '</button><button type="button" data-so="play" class="main" aria-label="' + esc(t(on ? "pause" : "play")) + '">' + ic(KEYS[on ? "pause" : "play"], !on) + '</button><button type="button" data-so="next" aria-label="' + esc(t("next")) + '">' + ic(KEYS.next, true) + "</button></div></div>" +
-    '<div class="tp-seg so-seg" role="group" aria-label="' + esc(t("who")) + '"><button type="button" data-so="own" aria-pressed="' + !p + '"' + (p ? "" : ' class="on"') + ">" + esc(t("own")) + '</button><button type="button" data-so="mine" aria-pressed="' + !!p + '"' + (p ? ' class="on"' : "") + ">" + esc(t("mine")) + "</button></div>" +
-    '<div class="so-album">' + list.map(function(s){ var has = L.indexOf(s.song) >= 0, cur = x === s; if (!has) return '<div class="so-none"><span class="so-stamp empty">' + sings() + "</span><b>" + esc(o.name(s.song)) + "</b><small>" + esc(LEAD[s.song] ? LEAD[s.song][ko() ? 1 : 0] : t("hidden")) + "</small></div>";
+  return '<div class="wso" data-of="' + esc(x.song || "") + '"><div class="wso-body"><div class="wso-screen">' + (x.song ? stamp(x, "big") : '<span class="wso-stamp big"><img alt="" src="' + esc(x.art) + '"></span>') +
+    '<div class="wso-words" aria-live="polite"><b>' + esc(TPMusic.title(x)) + "</b><span>" + esc(!on ? t("off") : !p ? t("here", { place: o.name(x.song) }) : x.song ? t("picked") : t("extra")) + "</span>" +
+    '<i class="wso-line' + (runs ? " runs" : "") + '"' + (at ? ' style="--sec:' + at[1].toFixed(2) + "s;--at:-" + at[0].toFixed(2) + 's"' : "") + "><i></i></i></div></div>" +
+    '<div class="wso-keys"><button type="button" data-so="prev" aria-label="' + esc(t("prev")) + '">' + ic(KEYS.prev, true) + '</button><button type="button" data-so="play" class="main" aria-label="' + esc(t(on ? "pause" : "play")) + '">' + ic(KEYS[on ? "pause" : "play"], !on) + '</button><button type="button" data-so="next" aria-label="' + esc(t("next")) + '">' + ic(KEYS.next, true) + "</button></div></div>" +
+    '<div class="tp-seg wso-seg" role="group" aria-label="' + esc(t("who")) + '"><button type="button" data-so="own" aria-pressed="' + !p + '"' + (p ? "" : ' class="on"') + ">" + esc(t("own")) + '</button><button type="button" data-so="mine" aria-pressed="' + !!p + '"' + (p ? ' class="on"' : "") + ">" + esc(t("mine")) + "</button></div>" +
+    '<div class="wso-album">' + list.map(function(s){ var has = L.indexOf(s.song) >= 0, cur = x === s; if (!has) return '<div class="wso-none"><span class="wso-stamp empty">' + sings() + "</span><b>" + esc(o.name(s.song)) + "</b><small>" + esc(LEAD[s.song] ? LEAD[s.song][ko() ? 1 : 0] : t("hidden")) + "</small></div>";
       return '<button type="button" data-so="song" data-id="' + s.id + '" aria-pressed="' + cur + '" aria-label="' + esc(t("choose", { song: TPMusic.title(s) })) + '"' + (cur ? ' class="on"' : "") + ">" + stamp(s) + "<b>" + esc(TPMusic.title(s)) + "</b><small>" + esc(o.name(s.song)) + "</small></button>"; }).join("") + "</div>" +
-    '<p class="so-note"><b>' + esc(t("count", { n: L.length, m: list.length })) + "</b> " + esc(rest_(L, list)) + "</p></div>";
+    '<p class="wso-note"><b>' + esc(t("count", { n: L.length, m: list.length })) + "</b> " + esc(rest_(L, list)) + "</p></div>";
 }
 function choose(id){ TPMusic.choose("world", id); TPMusic.apply(); told(); }
 function press(target, o){

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.976.0] — 2026-12-30 AEDT — The Musical Conch opens whole again
+
+- **world-songs.css, world-songs.js:** the player's names begin with wso- now. Since v2.970.0 the loading sheet of 13 Overworld (square.css) had the same name, .so, and the player opened folded up to its title
+- **tests/check-v2-one-name.js:** two style sheets of one page may no longer place the same class; **tests/songs.mjs:** looks at how high the player's window is
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.975.0] — 2026-12-30 AEDT — The Musical Conch's line in the bag is no longer cut short
 
 - **square.js, world-songs.js:** the line says "By place" 장소마다 or "My pick" 내가 고른 노래. It gave the song's title, which was cut on every phone ("Morning on t…") and stayed at the place before when one arrived with the bag open

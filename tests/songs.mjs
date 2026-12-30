@@ -13,7 +13,7 @@ const R = await p.evaluate(async () => {
   for (const k of ["harvest", "circuit", "lake", "mountain", "title"]){ go(...at[k]); out.push([k, await seen(9000, "ow-" + (k === "title" ? "village" : k))]); }
   go(...at.lake); await Z(300); go(...at.title); out.push(["hop over a border and back", await seen(5000)]);
   TPDay.hold(0); out.push(["night", await seen(4500, "ow-village-n")]); TPDay.hold(1); out.push(["day", await seen(3500, "ow-village")]);
-  S.X.open("songs"); await Z(400); const lake = document.querySelector('[data-id="ow-lake"]'); if (!lake) return out; lake.click(); out.push(["picked the lake's", await seen(3500, "ow-lake")]); S.X.shut(); go(...at.harvest); out.push(["on to Harvest with it", await seen(5000, "ow-lake")]);
+  S.X.open("songs"); await Z(900); const high = document.querySelector(".ws-card").getBoundingClientRect().height; if (high < 320) out.push(["the conch's window", { pop: "only " + Math.round(high) + " px high" }]); const lake = document.querySelector('[data-id="ow-lake"]'); if (!lake) return out; lake.click(); out.push(["picked the lake's", await seen(3500, "ow-lake")]); S.X.shut(); go(...at.harvest); out.push(["on to Harvest with it", await seen(5000, "ow-lake")]);
   S.X.open("songs"); await Z(300); document.querySelector('[data-so="own"]').click(); out.push(["back to default", await seen(3500, "ow-harvest")]); S.X.shut(); return out;
 });
 for (const [k, r] of R) console.log(k.padEnd(28), JSON.stringify(r));
@@ -22,5 +22,6 @@ for (const k in song) must(by[k] && by[k].song === song[k], k + " plays " + (by[
 must(by.start.kept === "village", "Village Square's song isn't there from the start"); for (const k of ["harvest", "circuit", "lake", "mountain"]) must(by[k].pop === "big" && by[k].stamp && by[k].tune && by[k].stops === "none", "the first visit isn't shown: " + k);
 must(by.title.pop === "" , "Village Square again within " + 90 + " s is shown once more"); must(by["hop over a border and back"].pop === "", "a hop over a border and back shows something");
 must(["village", "harvest", "circuit", "lake", "mountain"].every(x => by.mountain.kept.split(",").includes(x) && by.mountain.acct.split(",").includes(x)), "not all five are kept with the account");
+must(!by["the conch's window"], "the Musical Conch opens folded up: " + JSON.stringify(by["the conch's window"]));
 if (p.errs.length) bad.push("the page: " + p.errs.join(" | "));
 await K.end(); if (bad.length){ console.log("✗ songs:\n  " + bad.join("\n  ")); process.exit(1); } console.log("✓ songs: every open place plays its own, is shown and collected once, night, pick and default hold"); process.exit(0);
