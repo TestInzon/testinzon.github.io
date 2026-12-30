@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.931.0] — 2026-12-30 AEDT — A bench for two, a photo from it, and straight paths
+
+- **Benches**: all 40 in the world stay in the picture while somebody sits on them, have room for two (beside a friend, a stranger or the helper), and have a "Photo" button ("Stand up" is behind "+1"; the stick and Jump stand up too). The picture is taken from behind: both backs, the whole bench, the view, a level horizon, no buttons or names. It stays on the player's own device.
+- **Paths**: the path meets the stone bridge to the castle at both ends; the river path keeps out of the water; the mill's and the castle's paths reach their doors; the wooden bridges out to Harvest and the circuit have a path as wide as they are. `tools/blender/places/paths.py` lays the village's paths, after a new bake and before `trees.py`.
+- **Night**: small clear stars, a few brighter, never before a cloud or the moon.
+- **Also**: no hole in the ground when a swimmer looks up; the castle stands on rock.
+- No Firebase change. Off in one step as before: `S.BEYOND = false` in square.js for all that lies outside the village.
+- **Checks:** tests/bench.mjs (every bench dry, level, reached, whole in the picture), tests/ways.mjs (every bridge meets its path, every path leads somewhere), tests/clip-bench.mjs (all ten characters on a bench), tests/sky.mjs.
+- **Status:** On Test. Real phones still to come.
+
 ## 🐛 [2.930.0] — 2026-12-30 AEDT — The villagers' hello bubbles point at whoever speaks
 
 - **folk.js:** a villager's hello has the tail every bubble has (say-tail.js), to their mouth. It had none since 2.916.0, and check-v2-tail was red on main

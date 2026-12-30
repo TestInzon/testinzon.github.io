@@ -2,6 +2,8 @@
 .sq{ --nr-h:56px; --nr-right:calc(18px + env(safe-area-inset-right,0px)); --nr-foot-now:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); }
 .nr-go{ position:absolute; z-index:8; right:var(--nr-right); bottom:var(--nr-foot-now); display:inline-flex; align-items:center; gap:10px; box-sizing:border-box; height:var(--nr-h); margin:0; padding:0 24px 0 20px; border:0; border-radius:calc(var(--nr-h) / 2); background:#0A62D0; color:#fff; font:600 18px/1.1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 8px 22px rgba(4,38,90,.30); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; max-width:calc(100% - 36px); }
 .nr-go[hidden], .nr-more[hidden], .nr-rest[hidden]{ display:none; }
+/* white on blue whatever a finger or a mouse did last: on a phone the last thing touched stays "hovered", and app.css turned its words dark (the owner's picture, 30 Dec 2026) */
+.nr-go.nr-go:is(:hover, :active, :focus):not(.nr-also, .soon){ color:#fff; }
 /* there is room for the round one beside it: a long name is shortened at its end */
 :not(.nr-open) > .nr-go:has(~ .nr-more:not([hidden])){ max-width:calc(100% - 90px); }
 .nr-go b{ min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:600; white-space:nowrap; line-height:1.3; }

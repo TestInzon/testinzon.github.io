@@ -37,6 +37,7 @@ function look(a, l){
   C.wearing(a, l).forEach(function(p){ if (p[0] === "own"){ if (p[1]) o.col = "c-" + a + "-" + p[1]; } else (o.acc = o.acc || {})["a-" + a + "-" + p[0]] = p[1] || "own"; });
   if (l.off === a) o.off = a; var s = C.skinOf(a, l), e = C.eyeOf(l); if (s) o.skin = "s-" + a + "-" + s; if (e) o.eye = e; return o;
 }
+var LANDS = { title: ["In the village", "마을에서"], lake: ["At the lake", "호수에서"], mountain: ["On the Mountain", "산에서"], harvest: ["In Harvest", "추수 들판에서"], circuit: ["At the circuit", "경주장에서"] };      // where in the world, as square.js says it
 /* each kind of place: what its part of a recipe may be, and its name. A garage: whose home, what stands in it, what is parked and how it is turned */
 var PLACES = {
   home: {
@@ -47,6 +48,11 @@ var PLACES = {
       var s = Array.isArray(x.stuck) ? x.stuck.slice(0, 12).filter(function(e){ return Array.isArray(e) && typeof e[0] === "string" && /^(v-\d{1,2}-\d{1,2}|[a-z]{4,10}-[a-z]{4,8})$/.test(e[0]) && typeof e[1] === "string" && /^-?\d{1,4}\.-?\d{1,4}\.-?\d{1,4}\.\d{1,3}$/.test(e[1]); }).map(function(e){ return [e[0], e[1], Math.round(num(e[2], 0, 99, 50))]; }) : []; if (s.length) o.stuck = s; return true;
     },
     name: function(x, ko){ return HOMES[x.of][ko ? 1 : 0]; }
+  },
+  /* out in the world, from a bench: which part of it, which bench, how light it was. Not to be stepped into yet (flat): its place in STAND, photo3d.js, is still to be built, the recipe has all it needs */
+  world: { flat: true,
+    clean: function(x, o){ if (!has(LANDS, x.of)) return false; o.of = x.of; o.day = Math.round(num(x.day, 0, 1, 1) * 100) / 100; if (typeof x.seat === "string" && /^(bench|seat)\d{1,3}$/.test(x.seat)) o.seat = x.seat; return true; },
+    name: function(x, ko){ return LANDS[x.of][ko ? 1 : 0]; }
   }
 };
 
@@ -158,6 +164,6 @@ var zip = {
 
 function when(at, ko, short){ var d = new Date(at), o = short ? { month: ko ? "long" : "short", day: "numeric" } : { year: "numeric", month: ko ? "long" : "short", day: "numeric" }; if (short && d.getFullYear() !== new Date().getFullYear()) o.year = "numeric"; return d.toLocaleDateString(ko ? "ko-KR" : "en-AU", o); }
 function called(x, ko){ return PLACES[x.in].name(x, ko); }
-root.TPPhoto = { V: V, HZ: HZ, SEC: SEC, FRAMES: FRAMES, PIC: PIC, AVATARS: AVATARS, HOMES: HOMES, WHO: WHO, FACE: FACE, FACE0: FACE0, id: id, clean: clean, look: look, place: function(k, p){ PLACES[k] = p; }, pack: pack, unpack: unpack, text: text, read: read, jpeg: jpeg, zip: zip, when: when, called: called, b64: b64, un64: un64 };
+root.TPPhoto = { V: V, HZ: HZ, SEC: SEC, FRAMES: FRAMES, PIC: PIC, AVATARS: AVATARS, HOMES: HOMES, WHO: WHO, FACE: FACE, FACE0: FACE0, id: id, clean: clean, look: look, place: function(k, p){ PLACES[k] = p; }, pack: pack, unpack: unpack, text: text, read: read, jpeg: jpeg, zip: zip, when: when, called: called, /* a photo that is a picture and nothing to step into */ flat: function(r){ return !!PLACES[r.in].flat; }, b64: b64, un64: un64 };
 if (typeof module !== "undefined" && module.exports) module.exports = root.TPPhoto;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -117,8 +117,8 @@ def benches(): # places to sit and look, on the outer side of the road, always w
         t=np.array([math.cos(a),math.sin(a)]); r=40.
         while lake(*(LK+t*r))<3.6: r+=.2
         q=LK+t*r; o.append([q[0],q[1],math.atan2(-t[0],-t[1]),1])
-    for s,f in ((-11.0,15.4),(-2.5,18.8),(-16.2,9.6)): # on the top, at the rim, towards the village
-        q=C+front*f+np.array([-front[1],front[0]])*s; v=q-C; v=v/np.hypot(*v); o.append([q[0],q[1],math.atan2(v[0],v[1]),2])
+    for w in (-1.05,.57,.03): # on the top, at the rim: towards the lake, the village and Harvest. Farther round the long slide stands before one (tests/stands.mjs)
+        r=18.0 if w==.57 else 15.4; o.append([C[0]+math.sin(w)*r,C[1]+math.cos(w)*r,w,2])
     return o
 BE=benches()
 def lamps():
@@ -206,7 +206,7 @@ if __name__=='__main__':
     lit=sunlit(Y); up=lambda x,z:float(map_coordinates(lit,[[(z-BOX[1])/S],[(x-BOX[0])/S]],order=1,mode='nearest')[0])
     tr=np.array([[round((x-BOX[0])*64),round((z-BOX[1])*64),kind,round(s*100),round(q/TAU*255)%256,round(255*up(x,z)),round(255*min(1,max(0,b/H)))] for x,z,kind,s,q,b in T]); bl=np.array([[round((x-BOX[0])*64),round((z-BOX[1])*64),round(R*100),round(h*100),round(q/TAU*255)%256,round(255*up(x,z)),round(255*min(1,max(0,float(bare(np.hypot(x-C[0],z-C[1]),math.atan2(z-C[1],x-C[0])))/H)))] for x,z,R,h,q in K])
     r2=lambda L:[[round(float(v),2) for v in p] for p in L]
-    head=dict(v=1,box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,mountain=dict(x=float(C[0]),z=float(C[1]),top=RIM+H,flat=RT-1.5,q=round(math.atan2(front[0],front[1]),4),foot=F),lake=dict(x=float(LK[0]),z=float(LK[1]),r=46),river=r2(np.stack([RV[:,0],RV[:,1],lv,hw],1)),bridges=[{k:round(float(v),3) for k,v in b.items()} for b in BR],benches=r2(BE),lamps=r2(LA),road=r2(RD[::6]),way=r2(WAY[::6]),path=r2(PATH[::6]))
+    head=dict(v=1,box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,mountain=dict(x=float(C[0]),z=float(C[1]),top=RIM+H,flat=RT-1.5,q=round(math.atan2(front[0],front[1]),4),foot=F),lake=dict(x=float(LK[0]),z=float(LK[1]),r=46),river=r2(np.stack([RV[:,0],RV[:,1],lv,hw],1)),bridges=[{k:round(float(v),3) for k,v in b.items()} for b in BR],benches=r2(BE),lamps=r2(LA),road=r2(RD[::6]),way=r2(WAY[::6]),path=r2(PATH[::6]),ways=[r2(np.vstack([w[::6],w[-1:]])) for w in (SOUTH,EAST)])
     hl=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hall.json'))) # Stamp's hall as heights (from its own model, hall.mjs)
     head['hall']={k:hl[k] for k in ('c','x0','z0','nx','nz','life')}
     n=write(OUT+'/homeland.land',head,[('hall',np.array(hl['H'],np.uint8)),('h',hb),('k',np.array(run,np.uint8)),('trees',np.concatenate([tr[:,:2].astype('<u2').tobytes(),]) if False else np.frombuffer(tr[:,:2].astype('<u2').T.tobytes()+tr[:,2:].astype(np.uint8).T.tobytes(),np.uint8)),('rocks',np.frombuffer(bl[:,:2].astype('<u2').T.tobytes()+bl[:,2:].astype(np.uint8).T.tobytes(),np.uint8))]); print('file',n)

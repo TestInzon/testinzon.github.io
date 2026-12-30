@@ -11,11 +11,23 @@ export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.i
 /* half as wide as each is while it sits, ears and all (measured on the models): two side by side never touch */
 const HALF = { finn: .51, wommy: .62, lumi: .62, koki: .62, sunny: .62, koda: .83, paddy: .57, kiki: .63, roo: .48, wally: .58, maggie: .56 };
 export const aside = (p, q) => (HALF[p.w.id] || .6) + (HALF[q.w.id] || .6) + .05;
+/* A bench is for two (the owner, 30 Dec 2026: "a double bench for someone to join"). Where on it there is room for `me`: by the end I come from, so that somebody else can come, or beside whoever sits there or is
+   about to, as near as their arms allow. all: everybody else near it, but for helpers, who give their place away (helper3d.js). -> { at, a: how far from its middle, by: who sits there } or null: two sit there.
+   b: bench() in world-ground.js */
+export function room(b, me, all) {
+  const c = Math.cos(b.q), n = Math.sin(b.q), on = (x, z) => [(x - b.at[0]) * c - (z - b.at[1]) * n, (x - b.at[0]) * n + (z - b.at[1]) * c], L = [], put = (a, by) => ({ at: [b.at[0] + c * a + n * BACK, b.at[1] - n * a + c * BACK], a, by });
+  for (const p of all) { const w = p.way, e = w && w.k === 'p' ? w.pts[w.pts.length - 1] : [p.x, p.z], [a, f] = on(e[0], e[1]); if (Math.abs(a) < b.half + .5 && f > -.4 && f < .95) L.push([a, p]); }
+  const mine = on(me.x, me.z)[0]; if (L.length > 1) return null; if (!L.length) return put(mine < 0 ? -FIRST : FIRST, null);
+  const [a, p] = L[0], k = Math.abs(a) < .25 ? (mine < a ? -1 : 1) : -Math.sign(a), to = a + k * aside(me, p); return Math.abs(to) > b.half + .12 ? null : put(to, p);
+}
+const FIRST = .80;
 const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .9, finn: .85 }, 
   /* sitting on the ground, a long tail is laid behind on it (radians up from where it hangs on a bench), or it would go into it */
   LAY = { maggie: .56, paddy: .36, roo: .16, wally: .12, kiki: .07 },
   /* sitting: how high the seat of each stands, and the lowest of their feet, both measured on the models with nothing under them */
-  SEATS = { koda: [.09, -.07], finn: [.03, .02], wommy: [-.05, -.15], lumi: [.03, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.01, -.10], kiki: [.01, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
+  SEATS = { koda: [.00, -.07], finn: [.03, .02], wommy: [-.09, -.15], lumi: [-.02, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.04, -.10], kiki: [-.03, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
+/* who sits a little further forward on a bench: a tail or a shell that would stick in its back */
+const FORE = { kiki: .14, lumi: .15 };
 export const MOVES = {
   wave(p, at, o) { p.w.pose('wave'); p.w.express('happy'); const to = o.to && o.of(o.to); return { end: at + 2200, face: to ? () => { const a = Math.atan2(to.x - p.x, to.z - p.z); return o.round ? a : clamp(a, -.42, .42); } : null, look: () => to ? V(to.x, to.y + to.tall, to.z) : o.eye }; },
   /* side by side, the two hands between them meet: heads are large and arms short, so face to face no hand would get past the noses. Out and
@@ -54,5 +66,5 @@ export const MOVES = {
   /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated.
      Onto a bench one goes backwards: they stand in front of it (BACK metres before the seat) and settle onto it, so nobody walks through the wood */
   sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = h > 12 ? 0 : LAY[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / (h > 12 ? 420 : 260), 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
-    return { end: at + 36e5, still: true, free: true, get dy() { return y * Math.min(1, down() * 2.6); }, get back() { return h > 12 ? BACK * down() : 0; }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
+    return { end: at + 36e5, still: true, free: true, get dy() { return y * Math.min(1, down() * 2.6); }, get back() { return h > 12 ? (BACK - (FORE[w.id] || 0)) * down() : 0; }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
 };

@@ -36,7 +36,11 @@ def coast(x,z): # below 0: land
     for a_,b_,q in ISLES: d=np.minimum(d,np.hypot(x-a_,z-b_)-q+.7*noise(x/5,z/5))
     return d
 PADS=[]
-def land(x,z,full=False):
+LEVEL={}
+def level_(a,b):
+    if (a,b) not in LEVEL: h=float(land(np.array([a]),np.array([b]),raw=True)[0]); LEVEL[a,b]=max(h,WATER+.6) if h>WATER-.3 else None
+    return LEVEL[a,b]
+def land(x,z,full=False,raw=False):
     x,z=np.asarray(x,float),np.asarray(z,float); X,Z=x-HM[0],z-HM[1]; r=np.hypot(X,Z); c=coast(x,z); dr,_,er=RL.near(x,z); dw=ways(x,z); fld=np.max(np.stack([infield(x,z,P) for _,P in FIELDS]),0)
     y=RIM+1.3+1.5*noise(x/41+4,z/41+8)+.35*noise(x/13,z/13)*(1-smooth(-1,3,fld))
     n=.45*(x-CREST[0])+.89*(z-CREST[1]); s=-.89*(x-CREST[0])+.45*(z-CREST[1]); y=y+5.2*np.exp(-(n/15)**2)*np.exp(-(s/34)**2) # the rise one comes over: only there the fields open up
@@ -51,6 +55,7 @@ def land(x,z,full=False):
     for px_,pz_,pr,pf,py_ in PADS: k=1-smooth(pr,pr+pf,np.hypot(x-px_,z-pz_)); y=y*(1-k)+py_*k # level under whatever stands there with a wide foot
     # the ways lie a hand lower than the grass
     lo=np.minimum((dr-1.9),(dw-1.35)); y=y-.13*(1-smooth(-.5,.9,lo))*(c<-1)*(wet>1)
+    if not raw: y=flush(np.asarray(x,float),np.asarray(z,float),y,level_)
     if not full: return y
     return y,dict(c=c,dr=dr,er=er,dw=dw,fld=fld,wet=wet,r=r,m=m,isl=isl)
 def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x,z-d))/(2*d)
@@ -58,7 +63,7 @@ SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],
 # ---------- what stands there: places for what is made elsewhere [what, x, z, turned, room] ----------
 at=lambda x,z,q=0,r=0:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(q,3),r]
 STAND=dict(barn=at(-23.5,-13.5,.9,9),house=at(21.5,-21.5,-.7,8),silo=at(-32.5,-3.5,0,4.5),pump=at(66,-6,0,4),tank=at(60,-2,0,2.5),mill=at(-50,60,2.2,7),stall=at(7.6,-10.6,-.62,3),tree=at(-1.5,-1,0,1.2),jetty=at(72,3,1.2,3),wagons=[at(11.4*math.cos(a),11.4*math.sin(a),math.atan2(-math.cos(a),-math.sin(a)),2.4) for a in (.35,.98,1.62,2.34,2.98)],scarecrow=at(1,41,.4,1))
-BE=[at(*p) for p in ((-43.6,55.5,2.2),(-44,65,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+4,-110+5.8,.6))]
+BE=[at(*p) for p in ((-43.6,55.5,2.2),(-38.5,60.5,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+4,-110+5.8,.6))]
 # ---------- the farm: what stands where, for world-farm.js. [x, z, turned, how large, how far off the ground]; a fence's piece reaches from x, z along its own x ----------
 def farm():
     fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else []); g2=np.random.default_rng(7)
@@ -156,8 +161,9 @@ def paint(W,HH,T,K,Y):
         g=g*(1-k[...,None])+c*k[...,None]; g=mix(g,'#8a7446',.35*np.exp(-((f+.1)/.5)**2))
     rk=smooth(1.0,1.5,st+.2*n2)*(y>WATER+1.5); rc=mix(np.broadcast_to(hexc('#cbb48f'),X.shape+(3,)).copy(),'#a88f6a',smooth(-.2,.6,noise(X/3.1,y/.9))); g=g*(1-rk[...,None])+rc*rk[...,None]
     sd=np.maximum(smooth(-9.5,-5.5,I['c']+1.8*n1),smooth(3.2,1.2,I['wet']+.8*n1)); sd=np.maximum(sd,smooth(-3.,-1.,I['isl']+.8*n1)*(I['isl']<5)); sd=np.where((I['isl']<-3),0,sd); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['wet'])); g=mix(g,'#c8b685',.8*wet)
+    near_end=ends_(X,Z)
     for q,w,on in ((I['dr'],1.95,(I['er']>4)),(I['dw'],1.3,np.ones_like(X,bool))):
-        m=smooth(w+.28,w-.28,q+.34*n2+.2*noise(X/1.3,Z/1.3))*on*smooth(-2.5,-5.5,I['c']+.8*n1); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
+        m=smooth(w+.28,w-.28,q-.55*near_end*(w>1.5)+.34*n2+.2*noise(X/1.3,Z/1.3))*on*np.maximum(smooth(-2.5,-5.5,I['c']+.8*n1),near_end*(w>1.5)); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
     k=smooth(YARD+.6,YARD-.6,I['r']+.6*n1+.5*n2); c=mix(np.broadcast_to(hexc('#dcbd8f'),X.shape+(3,)).copy(),'#c4a173',.6*smooth(-.1,.7,n2)); g=g*(1-k[...,None])+c*k[...,None]
     L=(-gx*SUN[0]+SUN[1]-gz*SUN[2])/np.sqrt(1+gx*gx+gz*gz); A=map_coordinates(ao,[(Z-BOX[1])/S,(X-BOX[0])/S],order=1,mode='nearest'); dark=np.array([.64,.68,.77]); sun=(np.maximum(0,L+.08)/(SUN[1]+.08))*sh; l=dark*.92+(1.07-dark*.92)*sun[...,None]; return np.clip(g*l*A[...,None],0,1)
 if __name__=='__main__':

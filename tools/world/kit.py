@@ -58,3 +58,14 @@ def village_ground(c=.5,half=125): # how high the village's own ground lies as i
     return Y,c,half
 def write(out,head,parts): # parts: [(name, array)]; heights go as the difference of differences, two planes of bytes
     H=dict(head); H['parts']=[[n,len(a)] for n,a in parts]; q=json.dumps(H,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b'L1  '+struct.pack('<I',len(q))+q+b''.join(a.tobytes() for n,a in parts); open(out+'.gz','wb').write(gzip.compress(b,9,mtime=0)); return len(b),os.path.getsize(out+'.gz')
+# ---------- where a bridge ends on a land: the path is as wide as the bridge there and runs right up to it, over the beach too, and the ground is level across, or a corner of the first plank lay under the sand (30 Dec 2026) ----------
+ENDS=[(-30.2,161.8,-.7572),(-41.41,167.0,2.1237),(-55.89,175.94,-1.0179),(-70.76,184.26,2.0464),(-84.10,191.14,-1.0952),(-34.02,256.52,1.6608+math.pi),(12.7,252.32,1.6608)] # x, z, the way one leaves the bridge
+def ends_(x,z): # 1 where a bridge ends and four metres on, 0 from nine on: along the way one leaves it
+    k=np.zeros(np.shape(x))
+    for a,b,q in ENDS: u,v=x-a,z-b; l=u*math.sin(q)+v*math.cos(q); k=np.maximum(k,smooth(9,4,l)*smooth(-2.5,-1.5,l)*smooth(7,5,np.abs(u*math.cos(q)-v*math.sin(q))))
+    return k
+def flush(x,z,y,at): # level across at the bridge's end; at(x, z) says how high the land is, nothing where it is another land's end
+    for a,b,q in ENDS:
+        h=np.hypot(x-a,z-b)
+        if np.min(h)<6 and at(a,b) is not None: k=1-smooth(2.7,5.5,h); y=y*(1-k)+at(a,b)*k
+    return y

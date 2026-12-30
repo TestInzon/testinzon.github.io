@@ -217,7 +217,7 @@ function save(share){
 /* ── into a photo together (photo-in.js; the owner, 28 Dec 2026: "so that your friend can live through that memory vicariously") ──
    Whoever opens one is in it at once, the others are asked. Who is in it has its id in their seat: only who is in the same place is seen there. */
 function memId(T){ return T.mem ? T.mem.id : ""; }
-function pictures(){ return TPGarage.photos(VER).then(function(){ return TPPhotos.list(); }).catch(function(){ return []; }); }
+function pictures(){ return TPGarage.photos(VER).then(function(){ return TPPhotos.list(); }).then(function(L){ return L.filter(function(o){ return !TPPhoto.flat(o.r); }); /* one steps into those together */ }).catch(function(){ return []; }); }
 function shotsOpen(T){ if (T.flat){ snapNow(T); return; } if (T.open_ === "shots") return over_(""); pictures().then(function(A){ if (L !== T) return; if (!A.length){ snapNow(T); return; } T.album = A.slice(0, 24); (T.thumbs || []).forEach(function(u){ URL.revokeObjectURL(u); }); T.thumbs = T.album.map(function(o){ return URL.createObjectURL(o.small); }); over_("shots"); }); }
 function snapNow(T){ over_(""); var q = T.G.place(T.me); if (q && !(T.snap > RRG.serverNow())) mineDoes("photo", Math.round(q.x * 100) + "," + Math.round(q.z * 100), 4200); }
 function small(blob){ return createImageBitmap(blob).then(function(b){ var c = document.createElement("canvas"), k = 360 / Math.max(b.width, b.height); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .72); }).catch(function(){ return ""; }); }

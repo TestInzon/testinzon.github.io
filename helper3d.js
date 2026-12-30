@@ -13,9 +13,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span, aside, BACK } from './together-moves.js?v=2.930.0';
-import './helper-core.js?v=2.930.0';
-import './helper-words.js?v=2.930.0';
+import { span, aside, BACK } from './together-moves.js?v=2.931.0';
+import './helper-core.js?v=2.931.0';
+import './helper-words.js?v=2.931.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -105,12 +105,15 @@ export function helpers(o) {
     }
     /* its player sits: where it sits beside them. On a bench at its other end, where they left room for it; else on the ground at their side, turned to them a little */
     place(m) {
-      const p = this.p, d = aside(m, p), others = folk(m, p), room = (x, z) => others.every(f => Math.hypot(f[0] - x, f[1] - z) > .8), b = (o.benches || []).find(b => Math.hypot(b.at[0] + Math.sin(b.q) * BACK - m.x, b.at[1] + Math.cos(b.q) * BACK - m.z) < .95 && Math.abs(M.height(...b.at) - m.y) < .3);
-      if (b) { const c = Math.cos(b.q), n = Math.sin(b.q), off = (m.x - b.at[0]) * c - (m.z - b.at[1]) * n; if (Math.abs(off) > .3) { const k = -Math.sign(off), e = k * (d - Math.abs(off)), at = [b.at[0] + c * e + n * BACK, b.at[1] - n * e + c * BACK], front = [[.55, 0], [.8, 0], [1.1, 0], [.55, .35], [.8, .35], [1.1, .7]].map(([f, i]) => [at[0] + n * f - c * k * i, at[1] + c * f + n * k * i]).find(q => M.free(...q)), l = k * Math.max(1.22, Math.abs(e) + .62); if (front && room(...at)) return { at, front, q: b.q - k * .1, h: b.h, lamp: [b.at[0] + c * l + n * .16, b.at[1] - n * l + c * .16] }; } }
+      const p = this.p, d = aside(m, p), others = folk(m, p), room = (x, z) => others.every(f => Math.hypot(f[0] - x, f[1] - z) > .8), b = this.bench(m);
+      if (b && this.gave !== m.act) { const c = Math.cos(b.q), n = Math.sin(b.q), off = (m.x - b.at[0]) * c - (m.z - b.at[1]) * n; if (Math.abs(off) > .3) { const k = -Math.sign(off), e = k * (d - Math.abs(off)), at = [b.at[0] + c * e + n * BACK, b.at[1] - n * e + c * BACK], front = [[.55, 0], [.8, 0], [1.1, 0], [.55, .35], [.8, .35], [1.1, .7]].map(([f, i]) => [at[0] + n * f - c * k * i, at[1] + c * f + n * k * i]).find(q => M.free(...q)), l = k * Math.max(1.22, Math.abs(e) + .62); if (front && room(...at)) return { at, front, q: b.q - k * .1, h: b.over ? b.over(M.height(...at)) : b.h, lamp: [b.at[0] + c * l + n * .16, b.at[1] - n * l + c * .16] }; } }
       const c = Math.cos(m.q), n = Math.sin(m.q), k0 = (p.x - m.x) * c - (p.z - m.z) * n < 0 ? -1 : 1, far = b ? 1.75 : d + (/^(paddy,wommy|wommy,paddy)$/.test(p.w.id + ',' + m.w.id) ? .13 : 0);      // these two put their heads together as they sit down on the grass
       /* f: how far ahead; the last two: across from them, on a pier too narrow for two */ for (const [f, e, face] of [[0, far], [.3, far], [-.3, far], [1.3, .62, 1], [1.62, 0, 1]]) for (const k of [k0, -k0]) { const at = [m.x + c * k * e + n * f, m.z - n * k * e + c * f], y = M.height(...at); if (!M.free(...at) || !room(...at) || Math.abs(y - m.y) > .3 || !b && !o.passes(m.x, m.z, ...at) || M.kind && M.kind(...at) === 'water') continue; if ([0, 1, 2, 3].some(i => Math.abs(M.height(at[0] + Math.sin(i * TAU / 4) * .45, at[1] + Math.cos(i * TAU / 4) * .45) - y) > .09)) continue; const L = [[.72, .3], [.72, -.2], [.4, .75], [.72, .75]].map(([a, u]) => [at[0] + c * k * a + n * u, at[1] - n * k * a + c * u]).find(q => M.free(...q) && Math.abs(M.height(...q) - y) < .12); if (!L) continue; return { at, q: face ? Math.atan2(m.x - at[0], m.z - at[1]) + k * .25 : m.q - k * .14, h: 0, lamp: L }; }
       return null;
     }
+    /* the bench its player sits on. It is for two, and somebody real comes first: once they come to sit there the helper gives its place away and sits down on the ground */
+    bench(m) { return (o.benches || []).find(b => { const x = m.x - b.at[0], z = m.z - b.at[1], c = Math.cos(b.q), n = Math.sin(b.q); return Math.abs(x * c - z * n) < (b.half || .8) + .1 && Math.abs(x * n + z * c - BACK) < .35 && Math.abs((b.y === undefined ? M.height(...b.at) : b.y) - m.y) < 1.1; }); }
+    yields(m) { const s = this.job.sit; if (s.h < 13 || this.job.up || this.gave === m.act) return; for (const p of G.people.values()) { if (!p || p === m || p === this.p || String(p.id).charAt(0) === '~') continue; const w = p.way, e = w && w.k === 'p' ? w.pts[w.pts.length - 1] : [p.x, p.z]; if (Math.hypot(e[0] - s.at[0], e[1] - s.at[1]) < .7) { this.gave = m.act; this.tried = null; this.rise(); return; } } }
     beside(s) { const p = this.p; if (this.sat || p.act) p.stop(); this.sat = false; this.pick(); this.meeting = null; this.job = { sit: s, at: s.front || s.at, then: s.front ? s.at : null, q: s.q, lamp: s.lamp, t: 0, on: () => { p.do('sit', o.clock(), { to: String(s.h) }); } }; }
     /* up again, as soon as its player is: from a bench the way it came */
     rise() { const s = this.job.sit, p = this.p; if (this.job.on_) p.stop(); this.pick(); this.job = null; this.B.put(p.x, p.z, p.q); if (s.front && !M.free(p.x, p.z)) this.job = { sit: s, up: true, at: s.front, q: p.q, slide: true, t: 0, on: () => { this.job = null; this.seen = ''; this.B.put(p.x, p.z, p.q); } }; }
@@ -152,7 +155,7 @@ export function helpers(o) {
     step(dt) {
       const m = owner(this.who), p = this.p; if (!p || this.state !== 'here') return; if (!m) { this.go(); return; } this.mimic(); const oid = m.id;
       if (m.riding) { this.along(dt, m, oid); return; } if (this.seat) { this.seat = false; if (R) R.along(oid, null); this.B.put(p.x, p.z, p.q); this.wait = 0; }
-      if (this.job) { this.toil(dt, m); return; }
+      if (this.job && this.job.sit) this.yields(m); if (this.job) { this.toil(dt, m); return; }
       if (this.seen === 'sit' && !m.going && this.tried !== m.act && Math.hypot(m.x - p.x, m.z - p.z) < 6) { this.tried = m.act; const s = this.place(m); if (s) { this.beside(s); return; } if (!this.sat && level(p.x, p.z)) { p.stop(); this.set(); p.do('sit', o.clock()); this.sat = true; } }
       const q = { cam: cam(m), folk: folk(m, p), still: !!(p.act && p.act.still) || o.clock() < (this.held || 0) }; if (this.heeds && !p.act) { /* spoken to, it comes within a step and a half */ const d = Math.hypot(p.x - m.x, p.z - m.z), g = [m.x + (p.x - m.x) / d * 1.65, m.z + (p.z - m.z) / d * 1.65]; if (d > 2.1 && M.free(...g)) { q.go = g; q.still = false; } } if (this.down && !p.act && !/^(dance|cheer|pose|clap)$/.test(this.seen) && !this.sat) this.pick(); if (G.look && o.shot && o.shot()) { const y = o.shot().yaw, k = 1.6 + this.B.wide; q.go = [m.x + Math.cos(y) * k, m.z - Math.sin(y) * k]; q.still = false; if (!M.free(...q.go)) q.go = [m.x - Math.cos(y) * k, m.z + Math.sin(y) * k]; if (this.B.step(dt, m, q) === 'there') this.B.q += turn(this.B.q, y) * (1 - Math.exp(-dt * 8)); return; }
       const e = this.meeting; if (e) { e.t += dt; if (Math.hypot(m.x - e.m[0], m.z - e.m[1]) > .5 || e.t > 5) this.meeting = null; else { const r = this.B.step(dt, m, { go: e.at, room: e.d - .06, folk: q.folk }); e.near = e.near || r === 'there'; if (e.near && !p.going && !this.B.going && (e.still = (e.still || 0) + dt) > .12) { this.meeting = null; this.stay(3400); e.then(this); } return; } }

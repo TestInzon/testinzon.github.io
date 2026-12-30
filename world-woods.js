@@ -6,7 +6,7 @@
    place, and turned to whoever looks. So a wood has the same leaves, the same light and dark greens as far as one sees, for two triangles a tree.
    One kind gives way to the next grain by grain over some metres (each grain belongs to one of the two, never to both or none), so nobody sees a tree change while walking. */
 import { THREE } from './impostor-3d/stage.js';
-import { PAINT } from './painted3d.js?v=2.930.0';
+import { PAINT } from './painted3d.js?v=2.931.0';
 const NAMES = ['oak', 'fir', 'fruit', 'gum'], TAU = Math.PI * 2, AZ = 8, TILT = [-20, 10, 40, 70], BIG = [[2.0, 3.55], [2.1, 3.65], [1.95, 3.45], [2.35, 3.95]] /* the middle of its picture over the ground, and half its size: with the roots, which stand 1.3 m deep in a slope */;
 /* the pictures: a sheet of small ones, 16 across (eight sides, twice) and 8 down (four heights, twice) */
 async function pictures(gl, S, sun, light, gone) {

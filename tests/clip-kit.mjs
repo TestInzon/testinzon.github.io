@@ -139,7 +139,7 @@ export class Look {
   }
   /* only what somebody wears against what else they wear: the body itself was measured with each piece alone */
   together(S, say) { this.frames++; S.updateMatrixWorld(true); const A = bodies(S).map(m => this.somebody(m, false)); for (const a of A) this.pieces(a, say); return A; }
-  somebody(m, body = true) { const root = m.parent, worn = []; root.traverseVisible(q => { if (q !== m && solid(q) && q.name !== 'lining' && !/-body$/.test(q.name)) worn.push(q); });
+  somebody(m, body = true) { const root = m.parent, worn = []; root.traverseVisible(q => { if (q !== m && solid(q) && q.name !== 'lining' && !/-(body|coat)$/.test(q.name) /* coat: the fur as it is drawn from afar, the body once more */) worn.push(q); });
     return { m, root, id: m.name.replace("-body", ""), k: root.getWorldScale(new T.Vector3()).x, s: body ? skin(m) : null, worn: worn.map(q => { const o = q.isSkinnedMesh ? stiff(q) : q; return { o, name: this.name(q, root) || piece(q, root), box: o.userData.box || boxOf(o) }; }) }; }
   /* the first body in a scene, as scene() measures it: for air() */
   body(S) { const m = bodies(S)[0]; return { m, root: m.parent, id: m.name.replace("-body", ""), k: m.parent.getWorldScale(new T.Vector3()).x, s: skin(m) }; }

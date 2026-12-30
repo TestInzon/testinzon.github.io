@@ -8,7 +8,8 @@
           open,                        how wide the lens is open: a small number keeps even the farthest things only a little soft
           wall,                        where the place ends, if that is close behind `to`: then the wall gets all that this lens gives
           still: true,                 one picture to keep (a photo): with the lens on any device, however slow
-          near: true }                 things nearer than `from` grow soft too (only where nothing near has to be read)
+          clear: true,                 the open sky, where nothing was drawn into the depth, stays sharp: it is soft by itself, and stars and the moon's face were gone (the owner's picture, 30 Dec 2026)
+        near: true }                 things nearer than `from` grow soft too (only where nothing near has to be read)
      eye.ready()                       its shaders begun before its first picture (TPGL.built says when they are there)
      eye.off = true                    from now on always sharp: the first thing a slow device gives up
      eye.resize(), eye.dispose()
@@ -36,7 +37,7 @@ const DIST = `uniform sampler2D deep; uniform vec4 z; uniform float far, wide;  
 export function lens(gl) {
   let sharp = null, A = null, B = null, C = null, M = null, G = null, D = null, E = null, N = null, w = 0, h = 0; const v = new THREE.Vector2(), S = new THREE.Scene(), cam = new THREE.Camera(), quad = new THREE.Mesh(new THREE.BufferGeometry()); S.add(quad); quad.frustumCulled = false;
   quad.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const U = { map: { value: null }, deep: { value: null }, z: { value: new THREE.Vector4() }, far: { value: 0 }, wide: { value: 0 }, one: { value: 0 }, tap: { value: 0 }, px: { value: new THREE.Vector2() }, side: { value: 0 }, b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, ab: { value: null }, fr: { value: null }, hasNear: { value: 0 } };
+  const U = { map: { value: null }, deep: { value: null }, z: { value: new THREE.Vector4() }, far: { value: 0 }, wide: { value: 0 }, one: { value: 0 }, tap: { value: 0 }, px: { value: new THREE.Vector2() }, side: { value: 0 }, b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, ab: { value: null }, fr: { value: null }, hasNear: { value: 0 }, open_: { value: 0 } };
   const mat = (f, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: 'varying vec2 u;\n' + f, depthTest: false, depthWrite: false, toneMapped: false });
   /* small: each point counts only as much as it is out of focus, so that nothing sharp glows into what is soft */
   const down = mat(DIST + `uniform sampler2D map; uniform vec2 px; uniform float side; void main(){ vec4 o = vec4(0.); for (int i = 0; i < 4; i++) { vec2 p = u + vec2(i < 2 ? -1.5 : 1.5, i == 0 || i == 2 ? -1.5 : 1.5) * px; float d = dist(p), s = side < 0. ? counts(behind(d)) : before(d); o += vec4(texture2D(map, p).rgb * s, s); } gl_FragColor = o * .25; }`, U);
@@ -45,8 +46,9 @@ export function lens(gl) {
   const about = mat(DIST + `uniform vec2 px; void main(){ vec2 o = vec2(0.); for (int i = 0; i < 4; i++) { float s = behind(dist(u + vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.) * px)), k = counts(s); o += vec2(s * k, k); } gl_FragColor = vec4(o * .25, 0., 1.); }`, U);
   const blur = mat(`uniform sampler2D map; uniform vec2 px; void main(){ vec4 o = texture2D(map, u) * .204; o += (texture2D(map, u + px * 1.41) + texture2D(map, u - px * 1.41)) * .304; o += (texture2D(map, u + px * 3.29) + texture2D(map, u - px * 3.29)) * .094; gl_FragColor = o; }`, { map: { value: null }, px: { value: new THREE.Vector2() } });
   /* two pictures of widths a and b mixed by the squares of the widths look like one of the width between them */
-  const last = mat(DIST + `uniform sampler2D map, b0, b1, b2, b3, ab, fr; uniform float hasNear, one, tap; uniform vec2 px; vec3 of(vec4 b, vec3 c){ return b.a > .001 ? b.rgb / b.a : c; } float way(float s, float a, float b){ return clamp((s * s - a * a) / (b * b - a * a), 0., 1.); }
-    void main(){ vec4 c = texture2D(map, u); float s = behind(dist(u)); if (s > .002) { vec2 a = texture2D(ab, u).rg; float m = a.x / a.y; s = mix(min(s, m), m, smoothstep(.12, .4, s)); }
+  const last = mat(DIST + `uniform sampler2D map, b0, b1, b2, b3, ab, fr; uniform float hasNear, one, tap, open_; uniform vec2 px; vec3 of(vec4 b, vec3 c){ return b.a > .001 ? b.rgb / b.a : c; } float way(float s, float a, float b){ return clamp((s * s - a * a) / (b * b - a * a), 0., 1.); }
+    /* open sky all round this dot, as far as anything soft before it spreads */ float air(){ if (open_ < .5 || texture2D(deep, u).r < 1.) return 0.; float k = 1.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; k = min(k, step(1., texture2D(deep, u + vec2(cos(a) * px.x / px.y, sin(a)) * (i / 2 * 2 == i ? .013 : .007)).r)); } return k; }
+    void main(){ vec4 c = texture2D(map, u); float s = behind(dist(u)); if (air() > .5) s = 0.; else if (s > .002) { vec2 a = texture2D(ab, u).rg; float m = a.x / a.y; s = mix(min(s, m), m, smoothstep(.12, .4, s)); }
       if (s > ${HIGH}) c.rgb = mix(of(texture2D(b2, u), c.rgb), of(texture2D(b3, u), c.rgb), way(s, ${HIGH}, 1.));
       else if (s > ${LOW}) c.rgb = mix(of(texture2D(b1, u), c.rgb), of(texture2D(b2, u), c.rgb), way(s, ${LOW}, ${HIGH}));
       else if (s > .002) { vec2 q = px * tap; vec3 l = of(texture2D(b0, u + q) + texture2D(b0, u - q) + texture2D(b0, u + vec2(q.x, -q.y)) + texture2D(b0, u + vec2(-q.x, q.y)), c.rgb); c.rgb = s < one ? mix(c.rgb, l, way(s, 0., one)) : mix(l, of(texture2D(b1, u), c.rgb), way(s, one, ${LOW})); }
@@ -70,7 +72,7 @@ export function lens(gl) {
       U.map.value = sharp.texture; U.deep.value = sharp.depthTexture; const to = Math.max(look.from + .01, look.to), low = LOW * MOST, high = HIGH * MOST, tiny = Math.min(3 / h, low * .8), more = (a, b, own) => Math.sqrt(Math.max(0, b * b - a * a - (own / h) ** 2));   // 3 dots: as wide as a quarter picture is by itself (2.2), read at four places; own: what a small picture adds without any softening
       U.z.value.set(c.near, c.far, look.from, to); U.far.value = most({ open: look.open, to, wall: look.wall }) * k / MOST; U.wide.value = look.open * k / NEAR; U.one.value = tiny / MOST; U.tap.value = Math.sqrt(Math.max(0, (tiny * h) ** 2 - 4.84)); U.px.value.set(1 / w, 1 / h); U.side.value = -1;
       pass(about, B); soften(B, E, N, high); U.ab.value = N.texture; pass(down, A); soften(A, B, M, more(0, low, 2.2)); soften(M, E, G, more(low, high, 4)); soften(G, E, D, more(high, MOST, 0)); [U.b0.value, U.b1.value, U.b2.value, U.b3.value] = [A.texture, M.texture, G.texture, D.texture];
-      U.hasNear.value = look.near ? 1 : 0; if (look.near) { C = C || small(2); U.side.value = 1; pass(down, C); soften(C, B, C, NEAR * .45); soften(C, B, C, NEAR * .68); U.fr.value = C.texture; }
+      U.open_.value = look.clear ? 1 : 0; U.hasNear.value = look.near ? 1 : 0; if (look.near) { C = C || small(2); U.side.value = 1; pass(down, C); soften(C, B, C, NEAR * .45); soften(C, B, C, NEAR * .68); U.fr.value = C.texture; }
       pass(last, null); gl.shadowMap.autoUpdate = auto;
     }, ready() { sizes(); for (const [m, to] of [[about, B], [down, A], [blur, B], [last, null]]) { quad.material = m; gl.setRenderTarget(to); gl.compile(S, cam); } gl.setRenderTarget(null); },
     resize() { if (sharp) drop(); }, dispose() { drop(); quad.geometry.dispose(); [about, down, blur, last].forEach(m => m.dispose()); } };

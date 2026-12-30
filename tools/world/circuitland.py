@@ -30,7 +30,11 @@ def coast(x,z): # below 0: land
 def hill(x,z): return 1.3*noise(x/45+2,z/45+5)+5.0*np.exp(-((x-CM[0]+14)**2+(z-CM[1]-34)**2)/(2*24**2))+2.2*np.exp(-((x-CM[0]-60)**2+(z-CM[1]-4)**2)/(2*16**2))
 TY=gaussian_filter(np.maximum(hill(TR[:,0],TR[:,1]),-.35),9,mode='wrap'); s_=np.arange(LAP); flat=smooth(60,34,np.minimum(s_,LAP-s_)); TY=TY*(1-flat)+.05*flat; HUMP=int(np.argmin(np.hypot(TR[:,0]-CM[0]+52,TR[:,1]-CM[1]+16.5*1.0))); TY=RIM+1.45+TY+.95*np.exp(-((s_-HUMP)/3.4)**2)
 PADS=[]
-def land(x,z,full=False):
+LEVEL={}
+def level_(a,b):
+    if (a,b) not in LEVEL: h=float(land(np.array([a]),np.array([b]),raw=True)[0]); LEVEL[a,b]=max(h,WATER+.6) if h>WATER-.3 else None
+    return LEVEL[a,b]
+def land(x,z,full=False,raw=False):
     x,z=np.asarray(x,float),np.asarray(z,float); X,Z=x-CM[0],z-CM[1]; c=coast(x,z); dr,_,er=RL.near(x,z); dw=ways(x,z); dt,sd,et=tnear(x,z); yr=np.hypot(x-YC[0],z-YC[1]); ap=rect(x,z,APRON)
     y=RIM+1.45+hill(x,z)+.3*noise(x/13,z/13)*smooth(6,14,dt); m=np.hypot(x-MOUND[0],z-MOUND[1]); y=y+7.5*np.exp(-(np.maximum(0,m-4)/12.)**2)
     st=smooth(-.1,.3,noise(x/17+3,z/17))*smooth(4,8,m)*smooth(20,12,m)*smooth(3,5,dw)*smooth(9,13,dt); t=(y+3)/2.4; f=np.floor(t); y=y*(1-st)+(2.4*(f+smooth(.5,.95,t-f))-3)*st # steps in the mound's side
@@ -42,6 +46,7 @@ def land(x,z,full=False):
     dry=(c<-.6)&(wet>.6); y=np.where(dry,np.maximum(y,WATER+np.minimum(.10*np.minimum(-c,wet),.7)),y)
     for px_,pz_,pr,pf,py_ in PADS: k=1-smooth(pr,pr+pf,np.hypot(x-px_,z-pz_)); k=k*smooth(HALF+.3,HALF+1.6,dt); y=y*(1-k)+py_*k
     lo=np.minimum((dr-1.9),(dw-1.35)); y=y-.13*(1-smooth(-.5,.9,lo))*(c<-1)*(wet>1)*smooth(HALF+1,HALF+4,dt)*smooth(-1,1,np.minimum(yr-YARD,ap))
+    if not raw: y=flush(np.asarray(x,float),np.asarray(z,float),y,level_)
     if not full: return y
     return y,dict(c=c,dr=dr,er=er,dw=dw,dt=dt,sd=sd,et=et,wet=wet,yr=yr,ap=ap,m=m)
 def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x,z-d))/(2*d)
@@ -49,7 +54,7 @@ SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],
 at=lambda x,z,q=0,r=0:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(q,3),r]
 fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else [])
 STAND=dict(stall=at(66,-84,-.7,3),board=at(27,-58.6,0,2),flag=at(4.4,-43.4,0,1.4))
-BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-120,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(116,-50,-2.4))]
+BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-120,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(103,-60,1.7))]
 def off(s,side,far): i=int(round(s))%LAP; t=TD[i]; q=TR[i]+np.array([-t[1],t[0]])*side*far; return q[0]-CM[0],q[1]-CM[1],math.atan2(t[0],t[1]) # beside the track: side +1 is its right
 def park(): # what stands where, for world-circuit.js: [x, z, turned (its front looks along +z when 0), how large, how far off the ground]
     o=dict(gantry=[fr(9,-50.6,-HP_)],pits=[fr(-4,-73.4,0)],stand=[fr(x,-38.6,math.pi) for x in (-21.5,-10,1.5,13)],wheel=[fr(-96,6,1.95)],board=[fr(-34,-39.6,math.pi+.35)],desk=[fr(27,-58.6,math.pi)],rostrum=[fr(4.4,-43.2,math.pi)])
@@ -135,8 +140,9 @@ def paint(W,HH,T,K,Y):
     mow=.5+.5*np.sin(I['dt']*TAU/5.2); near_=smooth(HALF+15,HALF+9,I['dt']); g=mix(g,'#8cc257',.55*near_); g=mix(g,'#a6d06a',.6*near_*smooth(.45,.55,mow)) # mown in stripes along the track
     rk=smooth(1.0,1.5,st+.2*n2)*(y>WATER+1.5); rc=mix(np.broadcast_to(hexc('#cbb48f'),X.shape+(3,)).copy(),'#a88f6a',smooth(-.2,.6,noise(X/3.1,y/.9))); g=g*(1-rk[...,None])+rc*rk[...,None]
     sd=np.maximum(smooth(-9.5,-5.5,I['c']+1.8*n1),smooth(3.2,1.2,I['wet']+.8*n1)); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['wet'])); g=mix(g,'#c8b685',.8*wet)
+    near_end=ends_(X,Z)
     for q,w,on in ((I['dr'],1.95,(I['er']>4)),(I['dw'],1.3,np.ones_like(X,bool))):
-        m=smooth(w+.28,w-.28,q+.34*n2+.2*noise(X/1.3,Z/1.3))*on*smooth(-2.5,-5.5,I['c']+.8*n1); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
+        m=smooth(w+.28,w-.28,q-.55*near_end*(w>1.5)+.34*n2+.2*noise(X/1.3,Z/1.3))*on*np.maximum(smooth(-2.5,-5.5,I['c']+.8*n1),near_end*(w>1.5)); c=mix(np.broadcast_to(hexc('#d6b888'),X.shape+(3,)).copy(),'#bf9c6e',smooth(-.1,.7,n2)); c=mix(c,'#e3cda4',.55*np.exp(-((q-w*.48)/(w*.2))**2)); c=mix(c,'#94784f',.35*smooth(w-.5,w,q)); g=g*(1-m[...,None])+c*m[...,None]
     k=smooth(YARD+.6,YARD-.6,I['yr']+.6*n1+.5*n2); c=mix(np.broadcast_to(hexc('#dcbd8f'),X.shape+(3,)).copy(),'#c4a173',.6*smooth(-.1,.7,n2)); g=g*(1-k[...,None])+c*k[...,None]
     k=smooth(.35,-.25,I['ap']+.12*n2); c=mix(np.broadcast_to(hexc('#8d8f98'),X.shape+(3,)).copy(),'#7c7e88',smooth(-.2,.6,n2)); c=mix(c,'#a3a4aa',.4*smooth(.2,.7,noise(X/2.6,Z/2.6))); g=g*(1-k[...,None])+c*k[...,None]
     k=smooth(HALF+.5,HALF+.1,I['dt']); g=mix(g,'#6b6e7a',k); k=smooth(HALF+2.2,HALF+.4,I['dt']+.5*n2)*(1-k)*smooth(-.2,.4,I['ap']); g=mix(g,'#d9c79a',.55*k)

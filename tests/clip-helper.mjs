@@ -1,14 +1,14 @@
 // stage "helper": the helper of the new world (helper3d.js) beside its player: each of the ten with the lantern, walking, waving, talking, dancing,
 // cheering, in the photo and at the high five; the lantern against both of them, wherever it hangs, swings or stands
 import { load, Look, T } from "./clip-kit.mjs"; import { looksOf } from "./clip-wear.mjs";
-export const files = /^(helper3d|helper-core|together3d|together-moves|walk3d|characters3d|tests\/clip)/;
+export const files = /^(helper3d|helper-core|together3d|together-moves|walk3d|world-ground|characters3d|tests\/clip)/;
 export const parts = async () => (await load("characters3d.js")).CHARACTER_IDS;
 export async function run(part, o = {}) {
   const C3 = await load("characters3d.js"), ids = C3.CHARACTER_IDS, of = Object.fromEntries(Object.entries(C3.AVATAR_TO_CHARACTER).map(([a, c]) => [c, a])), L = new Look(); await load("together-core.js"); const { company } = await load("together3d.js"), { helpers } = await load("helper3d.js");
   L.name = (q, root) => root ? "" : q.name || "ground"; L.flying = true; let say = "", now = 1e6; globalThis.TPGL.ready = async () => {};
   const S = new T.Scene(), C = new T.PerspectiveCamera(44, 1, .1, 200), way = (a, b, c, d) => [[a, b], [c, d]]; C.position.set(0, 3, 6); const flat = new T.Mesh(new T.PlaneGeometry(80, 80, 8, 8).rotateX(-Math.PI / 2), new T.MeshBasicMaterial()); flat.name = "ground"; S.add(flat);
-  const seat = { at: [5, 5], q: 0, h: 49 }, bench = new T.Group(); for (const [w, h, d, x, y, z] of [[1.7, .05, .5, 0, .465, -.15], [1.7, .3, .04, 0, .8, -.48], [.06, .46, .4, -.72, .22, -.17], [.06, .46, .4, .72, .22, -.17]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, d, 8, 2, 4), new T.MeshBasicMaterial()); m.name = "bench"; m.position.set(5 + x, y, 5 + z); bench.add(m); }
-  const map = { free: (x, z) => !(bench.parent && Math.abs(x - 5) < 1 && z > 4.4 && z < 5.2), height: () => 0, way }, floor = { y: () => 0, clear: () => true }, G = company({ S, C, floor, ways: { near: (x, z) => [x, z], passes: () => true, route: (a, b, c, d) => [[c, d]] }, soft: true, round: true, camera: () => {}, speed: 1.6, clock: () => now });
+  const { bench: seat_ } = await load("world-ground.js"), { benchOf } = await import("./clip-bench.mjs"), seat = seat_("b", [5, 4.83, 0]), bench = benchOf(seat);
+  const map = { free: (x, z) => !(bench.parent && Math.abs(x - 5) < 1.6 && z > 4.4 && z < 5.2), height: () => 0, way }, floor = { y: () => 0, clear: () => true }, G = company({ S, C, floor, ways: { near: (x, z) => [x, z], passes: () => true, route: (a, b, c, d) => [[c, d]] }, soft: true, round: true, camera: () => {}, speed: 1.6, clock: () => now });
   const all = await looksOf(part), looks = o.quick ? [null] : [null, all[1]], every = o.quick ? 8 : 5; let day = 0, shot = null;
   for (const [v] of looks.entries()) {
     const friend = ids[(ids.indexOf(part) + 3 + v * 3) % 10], w = looks[v]; await G.add("me", { avatarId: of[friend], me: true, at: [0, 0, 0], look: w && w.length ? { acc: Object.fromEntries((await looksOf(friend))[1].map(k => ["a-" + k, "own"])) } : null });

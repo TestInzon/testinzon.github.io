@@ -33,13 +33,12 @@ def rock(seed,flat=.80,bevel=.055): # a few broad planes with worn edges; one ro
 def rocka(): return rock(1.3)
 def rockb(): return rock(5.1,bevel=.06)
 WOODC,IRON='#b9814e','#4d4a57'
-def bench(): # thick boards on two iron frames; the seat at .47, looks to +z
-    k=Kit(); [k.add(box(1.72,.065,.17,.020),WOOD,WOODC,M((0,.468,z),(0,0,0)),var=.10) for z in (-.17,.02,.21)]; [k.add(box(1.72,.15,.055,.018),WOOD,WOODC,M((0,y,z),(-.14,0,0)),var=.10) for y,z in ((.68,-.275),(.87,-.302))]
-    for x in (-.66,.66):
-        k.add(sweep([(x,-.25,.27),(x,.02,.26),(x,.43,.22)],.075,.075,.018,up=(0,0,1)),PLAIN,IRON,var=0); k.add(sweep([(x,-.25,-.30),(x,.02,-.27),(x,.45,-.24),(x,.98,-.345)],.075,.075,.018,up=(0,0,1)),PLAIN,IRON,var=0); k.add(sweep([(x,.415,-.26),(x,.415,.28)],.075,.05,.012),PLAIN,IRON,var=0)
-        k.add(sweep([(x,.68,-.24),(x,.72,.05),(x,.70,.24),(x,.62,.275)],.085,.05,.016),WOOD,'#a06c40',var=0); k.add(sweep([(x,.43,.22),(x,.66,.235)],.05,.05,.012,up=(0,0,1)),PLAIN,IRON,var=0)
-        if K.LOD==0: k.add(tube(scroll((x,.22,-.02),.13,1.25,1,14),.017,5) if False else tube([(x,.24+math.sin(a)*(.13-.012*a),.0+math.cos(a)*(.13-.012*a)) for a in np.linspace(0,7.5,16)],.016,5),PLAIN,IRON,var=0)
-        for z in (.27,-.28): k.add(lathe([(.075,-.05),(.075,.02),(.045,.05)],fin(8,6),(1,)),PLAIN,IRON,M((x,0,z)),var=0)
+BW=1.25 # half its width: room for any two of the ten, side by side (the owner, 30 Dec 2026: "a double bench for someone to join"); the same number is BENCH in world-ground.js
+def bench(): # thick boards on three iron frames, no arms: two broad ones sit out to the very ends; the back begins a hand and a half over the seat, so that tails go out under it; its legs go an arm's length into the earth, for the ground out there is seldom level, and nothing at their feet that would hang in the air; the seat at .47, looks to +z
+    k=Kit(); [k.add(box(BW*2,.065,.17,.020),WOOD,WOODC,M((0,.468,z),(0,0,0)),var=.10) for z in (-.17,.02,.21)]; [k.add(box(BW*2,.13,.055,.018),WOOD,WOODC,M((0,y,z),(-.14,0,0)),var=.10) for y,z in ((.79,-.291),(.955,-.314))]
+    for x in (-BW+.17,0,BW-.17):
+        k.add(sweep([(x,-.62,.29),(x,.02,.26),(x,.43,.22)],.075,.075,.018,up=(0,0,1)),PLAIN,IRON,var=0); k.add(sweep([(x,-.62,-.31),(x,.02,-.27),(x,.45,-.24),(x,1.06,-.356)],.075,.075,.018,up=(0,0,1)),PLAIN,IRON,var=0); k.add(sweep([(x,.415,-.26),(x,.415,.28)],.075,.05,.012),PLAIN,IRON,var=0)
+        if x and K.LOD==0: k.add(tube([(x,.24+math.sin(a)*(.13-.012*a),.0+math.cos(a)*(.13-.012*a)) for a in np.linspace(0,7.5,16)],.016,5),PLAIN,IRON,var=0)
     return k
 def lamp(): # a turned iron post, a lantern with four panes under a small roof; its light at 2.73
     k=Kit(); k.add(lathe([(.20,-.35),(.20,.10),(.185,.13),(.13,.16),(.105,.30),(.075,.36),(.058,.60),(.052,2.30),(.075,2.34),(.075,2.38),(.05,2.42),(.05,2.50),(.12,2.54),(.17,2.57),(.17,2.60),(0,2.60)] if K.LOD==0 else [(.20,-.35),(.19,.12),(.10,.18),(.055,.5),(.05,2.45),(.17,2.56),(.17,2.60),(0,2.60)],fin(10,6),(2,8,12) if K.LOD==0 else ()),PLAIN,IRON,var=0)

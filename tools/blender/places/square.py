@@ -366,7 +366,7 @@ def layout():
     for a in (.90,PI-.90): x,z=15.6*math.cos(a),15.6*math.sin(a); pl(tree(int(a*9),1.2,0,int(a*7)),x,z,a); W[near(x,z)].add(lathe([(1.05,0),(1.05,.42),(.86,.44),(.84,.34),(0,.34)],16,(1,2,3)),'#d3c5b9',M((x,0,z)),var=0); SOLID.append(('c',x,z,1.1))
     LAMPS=[(8.4,-15.0),(-8.4,-15.0),(9.2,6.2),(-9.2,6.2),(2.9,17.0),(-2.9,17.0)]
     for i,(x,z) in enumerate(LAMPS): pl(lamppost(3.3),x,z,i); meta['glow'].append([x,3.68,z,1.]); SOLID.append(('c',x,z,.52))
-    for x,z in ((4.9,7.6),(-4.9,7.6),(8.6,-1.2),(-8.6,-1.2)): ry=math.atan2(-x,-z); pl(bench(),x,z,ry); meta['benches'].append([x,z,round(ry,3)]); SOLID.append(('r',x,z,ry,1.15,.80))
+    for x,z in ((4.9,7.6),(-4.9,7.6),(8.6,-1.2),(-8.6,-1.2)): ry=math.atan2(-x,-z); pl(bench(),x,z,ry); meta['benches'].append([x,z,round(ry,3)]); SOLID.append(('r',x,z,ry,1.30,.80))
     # strings of lights and pennants from lamp to lamp round the south, high enough to walk under
     def string(a,b,sag,n):
         a,b=np.array(a,float),np.array(b,float); pt=lambda t:a+(b-a)*t-np.array([0,sag*4*t*(1-t),0]); ch=near(*((a+b)/2)[[0,2]]); W[ch].add(tube([pt(t) for t in np.linspace(0,1,13)],.018,4,caps=False),'#4a4456',var=0); d=(b-a)/np.linalg.norm(b-a)
@@ -462,7 +462,7 @@ def layout():
         if R(i+61)<.30: t=Piece([(v,f,(leafcol(LT[i%2],1.12) if callable(c_) else c_),o) for v,f,c_,o in t]); t.ghost=('tree',(i,1.05+.45*R(i+5),0,7+i%2))
         pl(t,x,z,i,ch=park(x,z)); taken.append((x,z,3.4)); SOLID.append(('c',x,z,.5)); nt+=1
     print('trees near benches',[(round(a),round(b),[round(math.hypot(a-p,b-q),1) for p,q,e in taken if math.hypot(a-p,b-q)<3]) for a,b in ((16,-40.6),(31,-37.6),(12.4,-41.2),(34,-38.8),(21.3,-39.6))])
-    for i,(x,z) in enumerate(PB): pl(bench(),x,z,PI,ch=park(x,z)); meta['benches'].append([x,z,3.142]); SOLID.append(('r',x,z,PI,1.15,.80)); taken.append((x,z,.8))
+    for i,(x,z) in enumerate(PB): pl(bench(),x,z,PI,ch=park(x,z)); meta['benches'].append([x,z,3.142]); SOLID.append(('r',x,z,PI,1.30,.80)); taken.append((x,z,1.5))
     for i,(x,z) in enumerate(PL): pl(lamppost(2.9),x,z,i,ch=park(x,z)); meta['glow'].append([x,round(gy(x,z)+3.28,2),z,.85]); SOLID.append(('c',x,z,.48))
     for i in range(900):
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)

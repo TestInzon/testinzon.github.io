@@ -9,13 +9,14 @@
         c.close()   c.back()  one step back: from the picture to the camera, from the camera out; true: it had something to close
      TPCamera.framed(picture, words, at)    a promise of the picture as one gives it away: a white frame, the place and the day (a Blob)
      TPCamera.save(blob, at)   .share(blob, at)   .shares(blob)      to this device's own photos, or on to somebody
-     TPCamera.note(kept)       the line on where a photo is kept, true for this browser (photo-store.js, lasts)
+     TPCamera.note(kept, flat) the line on where a photo is kept, true for this browser (photo-store.js, lasts)
      TPCamera.took(o)          the sheet with the picture and what one can do with it, for others who take photos too (visit-live.js) */
 (function(){
 "use strict";
 var W = {
   close: ["Close", "닫기"], shoot: ["Take the photo", "사진 찍기"], pose: ["Strike a pose", "포즈 잡기"], photos: ["My photos", "내 사진"],
   into: ["Step inside", "들어가 보기"], save: ["Save the picture", "사진 저장"], share: ["Share", "공유"],
+  plain: ["This photo is kept only on this device.", "이 사진은 이 기기에만 보관돼요."],
   note: ["This 3D photo is kept only on this device.", "이 3D 사진은 이 기기에만 보관돼요."], usual: ["Clearing the browser's data deletes it. Keep a copy in Photos.", "브라우저 데이터를 지우면 함께 지워져요. ‘사진’에서 따로 보관해 두세요."],
   week: ["Safari may delete it after a week without a visit here. Keep a copy in Photos.", "일주일 동안 들르지 않으면 Safari가 지울 수 있어요. ‘사진’에서 따로 보관해 두세요."],
   lost: ["This photo couldn't be kept here.", "이 사진을 여기에 보관하지 못했어요."], lost2: ["This browser has no room for it, or keeps nothing. You can still save the picture.", "브라우저에 자리가 없거나 아무것도 저장하지 않는 상태예요. 그림은 저장할 수 있어요."],
@@ -46,7 +47,7 @@ function save(b, at){ var f = b instanceof File ? b : named(b, at); if (apple() 
 function share(b, at){ return give(b instanceof File ? b : named(b, at)); }
 
 /* ---------- the sheet with the picture ---------- */
-function note(kept){ return '<div class="pc-note' + (kept === "no" ? " bad" : "") + '">' + RRG.ic(kept === "no" ? "warn" : "phone") + "<p><b>" + esc(w(kept === "no" ? "lost" : "note")) + "</b>" + esc(w(kept === "no" ? "lost2" : kept === "week" ? "week" : "usual")) + "</p></div>"; }
+function note(kept, flat){ return '<div class="pc-note' + (kept === "no" ? " bad" : "") + '">' + RRG.ic(kept === "no" ? "warn" : "phone") + "<p><b>" + esc(w(kept === "no" ? "lost" : flat ? "plain" : "note")) + "</b>" + esc(w(kept === "no" ? "lost2" : kept === "week" ? "week" : "usual")) + "</p></div>"; }
 /* o: { at: an element, pic: a canvas or an image, words, when, kept: a promise of { id, lasts } or null, into(id), again(), close() }: gives { end } */
 function took(o){
   var e = document.createElement("div"), url = "", blob = null, id = "", dead = false; e.className = "pc-took"; e.innerHTML = '<div class="pc-veil" data-pc="shut"></div><div class="pc-sheet" role="dialog" aria-label="' + esc(o.words) + '"><div class="pc-pic"><img alt=""></div><div class="pc-line"><h2>' + esc(o.words) + "</h2><p>" + esc(TPPhoto.when(o.when, ko())) + "</p></div>" + btn("into", "cube", o.intoSay || w("into"), "primary pc-into") + '<div class="pc-two">' + btn("save", "download", w("save")) + btn("share", "share", w("share")) + '</div><div class="pc-where" role="status"></div>' + btn("shut", "x", w("close"), "pc-x", true) + "</div>";
