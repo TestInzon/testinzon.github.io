@@ -24,7 +24,7 @@ export const ALLOW = [
   { a: "^stands off$", who: "koki", b: "piece cockatoo-(sandcastle|ferry|snowglobe|cloud|bigstamp)$", deep: .078, why: "it stands on Sunny's ring of small curls, as on a cushion, and its rim comes down round them" },
   { a: "^stands off$", b: "piece [a-z]+-openbook$", deep: .06, why: "a book laid open stands on its two edges, like a small roof" },
   { a: "^stands off$", b: "piece [a-z]+-throneseat$", deep: .13, why: "a straight back carried on a round one: it leans on the head and the hips, with air between" },
-  { a: "^(ear|crest)$", b: "piece [a-z]+-throneseat$", deep: .05, why: "an ear or a feather that presses on the soft red cushion behind the head while it nods" },
+  { a: "^(ear|crest)$", b: "^body piece [a-z]+-throneseat$", deep: .05, why: "an ear or a feather that presses on the soft red cushion behind the head while it nods" },
   { s: "move|wear", who: "koki", a: "^foot$", b: "^body piece cockatoo-raincoat$", deep: .04, why: "drawn up in a somersault or when sitting down a foot brushes the hem" },
 { s: "move|wear", who: "lumi", a: "^foot$", b: "^body piece turtle-(apron|pillar|sheaf)$", deep: .07, why: "drawn up in a somersault or at a wheel a foot brushes the hem and the lower end of what hangs on the back" },
   { a: "^foot$", b: "piece [a-z]+-(whiterobe|lifeshield|scepter|pillar|sheaf|swag|suitcase)$", deep: .065, why: "sitting on the ground, a foot rests against the hem or the lower end of what hangs from the shoulders" },

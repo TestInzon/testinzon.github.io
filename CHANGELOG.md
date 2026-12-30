@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## [2.920.0] - 2026-12-30
+- **The check of what sits at the ears is right again.** Nothing a player sees changes. Since the golden twelve can be earned, `tests/check-v25200.js` also looks at them, and stopped at two of our own notes: one spoke of any piece of the seat on the throne where only its back cushion touches an ear, and the bands of the three names, the umbrella and the branches run hidden under the root of an ear, which was known but not told to this check. Both are said exactly now, with the same limits as before.
+
 ## 🔊 [2.919.0] — 2026-12-30 AEDT — The ten villagers say hello in their own voices
 
 - **folk.js:** when a talk opens, the villager's recorded hello is heard (world-voice.js, at most once in 20 seconds each) and its words stand first in the bubble; whoever hears it gets no greeting sound on top. The two small files are fetched when somebody comes near
