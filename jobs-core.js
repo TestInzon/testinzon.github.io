@@ -1,0 +1,115 @@
+/* jobs-core.js · the noticeboard's jobs: what they are, which hang there on a day, how far one is, and which way there
+   ─────────────────────────────────────────────────────────────────
+   The owner, 29 Dec 2026: a noticeboard with "job listings on there for shells etc (or like the mission to collect the 13 pages)", one gets "objectives if they choose
+   to accept", "a way point also appears for them on the map and on their hud", "They should be able to select which place to go to first", and a task is redeemed "in a
+   way that makes sense when they finish that task". The plan, every job and every word: 13pages/friends-together/JOBS.md.
+
+   Sums and lists only, no page and no clock: tests/check-v2-jobs.js runs all of it. What it looks like is jobs.js; what a job pays stands in shells.js alone (P.job and
+   its neighbours), so an amount is changed there, in one place, and every card says the new one.
+
+   A job:  { kind: "verse" | "errand" | "fun", by: who asks, need: [lands it needs], name, what (the card's one line), why (what the asker says), thanks, steps }
+   A step: { at: ["a", "b"]   where, by name (jobs.js knows the spots: SPOT)      one: true  any one of them, else all of them, in any order
+             go: [EN, KO]     the blue button there        or        see: "fish"  something the world itself tells (jobs.js, sees), n: how often
+             tell: [EN, KO]   what is to be done, on the card and right after the step before      say: [EN, KO] what is said once it is done
+             carry: "bread"   what is in one's paws during it      rough: 40  a hidden thing: only a wide ring on the map, no light inside it
+             when: "night" }
+   How far one is, kept with the account (house/jobs): on["20816:bread"] = { i: the step, g: { a: 1 } or n, t: since when }. The number in front is the day it hung there:
+   whoever is under way at midnight still hands it in the next day, and it counts for the day it came from. */
+(function(root){
+"use strict";
+var KINDS = ["verse", "errand", "fun"];
+var J = {
+  letter: { kind: "verse", by: "postie", name: ["The faded letter", "글씨가 번진 편지"], what: ["Fill in the lost words, then deliver it", "지워진 말씀을 채워 전해 주기"],
+    why: ["Rain got into my satchel, and some words are gone. Can you put them back?", "가방에 비가 들이쳐서 글씨가 지워졌어요. 채워 주실 수 있나요?"], steps: [
+      { at: ["postie"], go: ["Mend the letter", "편지 채우기"], act: "verse", tell: ["Mend the letter with the postie", "집배원과 함께 편지 채우기"] },
+      { at: ["guide", "trader"], one: true, carry: "letter", go: ["Hand over the letter", "편지 전하기"], act: "read", tell: ["Bring it to one of the two", "둘 중 한 이웃에게 전하기"] }] },
+  bread: { kind: "errand", by: "trader", need: ["harvest"], name: ["Special delivery", "따끈한 배달"], what: ["Bring warm bread to Harvest", "따뜻한 빵을 추수 들판에 갖다주기"],
+    why: ["My friend in Harvest has been up since dawn. A warm loaf would be just the thing!", "추수 들판의 친구가 새벽부터 일하고 있어요. 따뜻한 빵 하나면 힘이 날 거예요!"], steps: [
+      { at: ["stall"], go: ["Take the bread", "빵 받기"], tell: ["Fetch the bread at the stall", "가판대에서 빵 받기"], say: ["Still hot! Off you go.", "아직 뜨끈해요! 다녀오세요."] },
+      { at: ["harvest"], carry: "bread", go: ["Hand over the bread", "빵 전하기"], tell: ["Bring it to Harvest", "추수 들판에 갖다주기"], say: ["Mmm, fresh bread! That gives me strength for the whole field. Thank you!", "음, 갓 구운 빵이네요! 온 밭을 다 돌볼 힘이 나요. 고마워요!"] }] },
+  doors: { kind: "errand", by: "postie", name: ["Three letters, three doors", "편지 세 통"], what: ["Post them in any order you like", "순서는 마음대로, 세 집에 넣기"],
+    why: ["A full satchel, and such short legs. Would you take three of these?", "가방은 꽉 찼는데 다리는 짧네요. 세 통만 부탁해도 될까요?"], steps: [
+      { at: ["door:0", "door:1", "door:2"], carry: "letter", go: ["Post the letter", "편지 넣기"], tell: ["Post a letter at three doors", "세 집에 편지 넣기"], say: ["All delivered! You’re quicker than I am.", "다 전했네요! 저보다 빠르네요."] }] },
+  supper: { kind: "errand", by: "trader", name: ["Supper for the village", "마을의 저녁거리"], what: ["Bring three fish", "물고기 세 마리 가져오기"],
+    why: ["Guests tonight! Three fish would do. I’ll buy them from you as always, and there’s a little extra.", "오늘 저녁에 손님이 와요! 물고기 세 마리면 돼요. 늘 드리던 값에 조금 더 얹어 드릴게요."], steps: [
+      { at: ["jetty"], see: "bag", n: 3, tell: ["Catch three fish, in any water", "아무 물가에서 물고기 세 마리 낚기"] },
+      { at: ["trader"], go: ["Hand over three fish", "세 마리 전하기"], act: "fish", tell: ["Bring them to the merchant", "상인에게 가져가기"], say: ["What a catch! Supper is saved.", "싱싱하네요! 덕분에 저녁상이 푸짐해요."] }] },
+  pearls: { kind: "fun", by: "lake", need: ["lake"], name: ["Three pearls", "진주 세 개"], what: ["Dive for them off the jetty", "선착장 앞바다에서 찾아오기"],
+    why: ["They shine so nicely down there. Would you show me three?", "물속에서 얼마나 예쁘게 빛나는지 몰라요. 세 개만 보여 주실래요?"], steps: [
+      { at: ["jetty"], see: "pearl", n: 3, rough: 34, tell: ["Dive off the jetty and find three pearls", "선착장에서 잠수해 진주 세 개 찾기"] },
+      { at: ["lake"], carry: "pearl", go: ["Show the pearls", "진주 보여 주기"], tell: ["Show them to the dove by the lake", "호숫가 비둘기에게 보여 주기"], say: ["Oh, how they glow! Keep them for the gate. Seeing them was all I wished for.", "와, 정말 반짝이네요! 문에 달 수 있게 가져가세요. 보기만 해도 기뻐요."] }] },
+  express: { kind: "fun", by: "mountain", need: ["mountain"], name: ["Express post", "산에서 온 급한 편지"], what: ["Slide down with it, from top to end", "미끄럼틀로 끝까지 내려오기"],
+    why: ["This can’t wait for the road. The slide is much quicker!", "길로 가면 늦어요. 미끄럼틀이 훨씬 빨라요!"], steps: [
+      { at: ["mountain"], go: ["Take the letter", "편지 받기"], tell: ["Fetch the letter on the Mountain", "산 위에서 편지 받기"], say: ["Hold on tight, and mind the bends!", "꼭 잡고, 굽은 곳을 조심하세요!"] },
+      { at: ["slide"], see: "slide", n: 1, carry: "letter", tell: ["Slide down, all the way", "미끄럼틀을 끝까지 타고 내려가기"] },
+      { at: ["postie"], carry: "letter", go: ["Hand over the letter", "편지 전하기"], tell: ["Bring it to the postie", "집배원에게 전하기"], say: ["Already here? That was express!", "벌써 왔어요? 정말 특급이네요!"] }] },
+  skips: { kind: "fun", by: "lake", need: ["lake"], name: ["Five skips", "물수제비 다섯 번"], what: ["Make one stone jump five times", "돌 하나를 다섯 번 튕기기"],
+    why: ["Nobody believes a stone can hop five times. I’ll count along!", "돌이 다섯 번이나 튄다고 하면 아무도 안 믿어요. 제가 세어 볼게요!"], steps: [
+      { at: ["stones"], see: "skip", n: 1, tell: ["Skip a stone five times by the water", "물가에서 돌 하나를 다섯 번 튕기기"] },
+      { at: ["lake"], go: ["Tell the dove", "비둘기에게 알리기"], tell: ["Tell the dove by the lake", "호숫가 비둘기에게 알리기"], say: ["One, two, three, four, five! I saw every single one.", "하나, 둘, 셋, 넷, 다섯! 전부 봤어요."] }] },
+  bell: { kind: "fun", by: "postie", name: ["The evening bell", "저녁 종 울리기"], what: ["Ring it once it’s dark", "어두워지면 종 울리기"],
+    why: ["When it’s dark, the bell shows everybody the way home. Will you ring it?", "어두워지면 종소리를 듣고 모두 집을 찾아와요. 울려 주실래요?"], steps: [
+      { at: ["bell"], see: "ring", n: 1, when: "night", tell: ["Ring the bell at night", "밤에 종 울리기"], say: ["Everybody heard it. Good night, village!", "모두 들었어요. 잘 자요, 우리 마을!"] }] }
+};
+/* what hangs there: the same three for everybody on the same day, one of each kind, and never the same as the day before (each list has two or more). A job is hung up by its name standing here */
+var LISTS = { verse: ["letter"], errand: ["bread", "doors", "supper"], fun: ["pearls", "express", "bell", "skips"] };
+function today(day){ return KINDS.map(function(k){ var L = LISTS[k]; return L[((day % L.length) + L.length) % L.length]; }); }
+/* the long road: these stay until they are done. first: six small stamps in any order. pages: the book of the 13. verses: one of every chapter, said anywhere in the world */
+var FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];
+var ROAD = {
+  first: { by: "postie", name: ["First steps", "첫걸음"], what: ["Six small things to get to know the village", "마을과 친해지는 여섯 가지"], why: ["Pick any of them, in any order. Leave out what you don’t fancy.", "순서는 마음대로예요. 내키지 않는 건 안 해도 괜찮아요."],
+    parts: { hello: [["Say hello to the postie", "집배원에게 인사하기"], "postie"], choose: [["Tell the verse guide which verses you’d like", "말씀 길잡이에게 원하는 구절 말하기"], "guide"], verse: [["Say one verse, anywhere", "어디서든 말씀 한 구절 외우기"], "tree"], fish: [["Catch a fish", "물고기 한 마리 낚기"], "jetty"], place: [["Visit a place outside the village", "마을 밖의 한 곳에 가 보기"], "harvest"], wave: [["Share a feeling with somebody", "누군가에게 기분 나누기"], ""] } },
+  pages: { by: "guide", name: ["The 13 pages", "13장 모으기"], why: ["Each merchant on the road keeps one page. Say a verse there, and it’s yours.", "길 위의 상인마다 한 장씩 가지고 있어요. 말씀을 외우면 그 장을 받아요."] },
+  verses: { by: "guide", name: ["A verse from every chapter", "장마다 한 구절"], what: ["One from each of the 22, said anywhere in the world", "이 세계 어디서든, 22장에서 한 구절씩 외우기"], why: ["Revelation has 22 chapters. Say one verse from each, wherever you like.", "요한계시록은 22장이에요. 어디서든 장마다 한 구절씩 외워 보세요."] }
+};
+/* the three houses of the three letters: others every day */
+function doors(day, houses){ var n = houses.length, a = ((day % n) + n) % n; return [0, 1, 2].map(function(i){ return houses[(a + i * 2) % n]; }); }
+
+/* ── how far one is ── s: { i, g, n, t } or nothing yet. Every answer is a new one */
+function key(day, id){ return day + ":" + id; }
+function of(k){ var m = /^(\d+):([a-z]+)$/.exec(k || ""); return m && Object.prototype.hasOwnProperty.call(J, m[2]) ? { day: +m[1], id: m[2], job: J[m[2]] } : null; }
+function step(id, s){ var L = (J[id] || {}).steps || []; return L[(s && s.i) || 0] || null; }
+function left(id, s){ var p = step(id, s); if (!p) return []; return p.at.filter(function(a){ return !((s && s.g) || {})[a]; }); }      // where one still has to go in this step
+/* one of its places is done, or the world told something: { s, next: the step is over, over: the job is, too } */
+function did(id, s, what, now){
+  var p = step(id, s); if (!p) return null; var o = { i: (s && s.i) || 0, g: Object.assign({}, s && s.g), n: (s && s.n) || 0, t: (s && s.t) || now }, whole;
+  if (p.see){ if (what !== p.see) return null; o.n++; whole = o.n >= (p.n || 1); } else { if (p.at.indexOf(what) < 0 || o.g[what]) return null; o.g[what] = 1; whole = !!p.one || p.at.every(function(a){ return o.g[a]; }); }
+  if (!whole) return { s: o, next: false, over: false }; if (o.i + 1 >= J[id].steps.length) return { s: null, next: true, over: true }; return { s: { i: o.i + 1, g: {}, n: 0, t: now }, next: true, over: false };
+}
+/* what is kept of the jobs under way: those of today and yesterday, no others */
+function fresh(on, day){ var o = {}; Object.keys(on || {}).forEach(function(k){ var x = of(k); if (x && x.day >= day - 1 && x.day <= day && step(x.id, on[k])) o[k] = on[k]; }); return o; }
+
+/* ── the way there ── the roads as lines of points [x, z]: those of the village, read off its map (assets/square/village-map-wide.webp), and those every land brings along.
+   net(lines) knots them together where they meet; way(net, from, to) is the walk along them, as points, or straight across where that is not much longer */
+var VILLAGE = [ // the square itself, round the fountain, and its four ways out
+  [[0, 17], [3.9, 32.7], [2.9, 48], [7.7, 67.4], [9, 86.7], [5.8, 106], [0, 128]], [[-18, -4], [-29, -8], [-48, -13.5], [-67.5, -7.3], [-83, -5.4], [-100, -10.6]], [[18, -4], [40.5, -6.7], [60, -10], [85, -12], [106, -9]],
+  [[0, -13], [0, -26], [4.8, -36.6], [9.3, -44], [9.3, -70], [12, -86], [22, -90]], [[4.8, -36.6], [-8, -45], [-24, -40], [-46, -33]], [[42, -6], [44, -18], [40, -30], [33, -40], [24, -43]],
+  [[0, 17], [8, 8], [9, 0], [8, -8], [0, -13], [-8, -8], [-9, 0], [-8, 8], [0, 17]], [[9, 0], [18, -4]], [[-9, 0], [-18, -4]] ];
+function dist(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+function net(lines){
+  var P = [], E = []; function link(a, b){ var d = dist(P[a], P[b]); E[a].push([b, d]); E[b].push([a, d]); }
+  lines.forEach(function(L){ var was = -1, first = P.length; L.forEach(function(p, i){ if (was >= 0 && i < L.length - 1 && dist(P[was], p) < 6) return; P.push([p[0], p[1]]); E.push([]); if (was >= 0) link(was, P.length - 1); was = P.length - 1; });
+    [first, P.length - 1].forEach(function(e){ var best = -1, d = 26; for (var j = 0; j < P.length; j++){ if (j >= first && Math.abs(j - e) < 4) continue; var q = dist(P[e], P[j]); if (q < d){ d = q; best = j; } } if (best >= 0) link(e, best); }); });
+  /* a line's end may meet one that came later in the list */
+  for (var i = 0; i < P.length; i++) if (E[i].length < 2) for (var j = 0; j < P.length; j++) if (i !== j && dist(P[i], P[j]) < 9 && !E[i].some(function(e){ return e[0] === j; })) link(i, j);
+  return { P: P, E: E };
+}
+function close(N, p){ var b = -1, d = 1e9; N.P.forEach(function(q, i){ var x = dist(p, q); if (x < d){ d = x; b = i; } }); return b; }
+/* off: how dear a step beside the road is against one on it; more for what lies high up, where the road winds */
+function way(N, from, to, off){ off = off || 3;
+  var straight = dist(from, to); if (straight < 45 || !N.P.length) return [from, to]; var a = close(N, from), b = -1, D = N.P.map(function(){ return 1e9; }), W = [], done = [], i, k; D[a] = 0;
+  for (;;){ k = -1; for (i = 0; i < D.length; i++) if (!done[i] && D[i] < 1e9 && (k < 0 || D[i] < D[k])) k = i; if (k < 0) break; done[k] = true; N.E[k].forEach(function(e){ var d = D[k] + e[1]; if (d < D[e[0]]){ D[e[0]] = d; W[e[0]] = k; } }); }
+  var least = 1e9; for (i = 0; i < D.length; i++) if (D[i] < 1e9 && D[i] + off * dist(N.P[i], to) < least){ least = D[i] + off * dist(N.P[i], to); b = i; }      // off the road at the best place
+  if (b < 0 || D[b] + dist(from, N.P[a]) + dist(to, N.P[b]) > straight * (off + 1)) return [from, to]; var L = [to]; for (i = b; i !== undefined; i = W[i]) L.unshift(N.P[i]);
+  while (L.length > 2 && dist(from, L[1]) < dist(L[0], L[1]) + 4 && dist(from, L[0]) < 30) L.shift();      // not back to the last corner first
+  L.unshift(from); return L;
+}
+function long(L){ var n = 0; for (var i = 1; i < L.length; i++) n += dist(L[i - 1], L[i]); return n; }
+/* the next place to walk to: along the way, up to `most` metres on, but not round a corner: there the light stands in the bend */
+function ahead(L, most){
+  var gone = 0, at = L[0], a0 = null; for (var i = 1; i < L.length; i++){ var d = dist(L[i - 1], L[i]); if (d < .01) continue; var a = Math.atan2(L[i][0] - L[0][0], L[i][1] - L[0][1]); if (gone > 26 && a0 !== null && Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) > .45) return at; if (gone + d >= most){ var k = (most - gone) / d; return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * k, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * k]; } gone += d; at = L[i]; if (gone > 9) a0 = Math.atan2(at[0] - L[0][0], at[1] - L[0][1]); }
+  return at;
+}
+var CORE = { JOBS: J, LISTS: LISTS, KINDS: KINDS, ROAD: ROAD, FIRST: FIRST, today: today, doors: doors, key: key, of: of, step: step, left: left, did: did, fresh: fresh, VILLAGE: VILLAGE, net: net, way: way, long: long, ahead: ahead };
+root.TPJobsCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
+})(typeof window !== "undefined" ? window : globalThis);

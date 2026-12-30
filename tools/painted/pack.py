@@ -1,4 +1,4 @@
-"""pack.py OUT : every model of farm.py in three finenesses, packed small: OUT/farm.gz (all) and OUT/farm-s.gz (for weak devices: without the finest). pack.py OUT trees : OUT/trees.gz and trees-s.gz from trees.py. pack.py OUT village : OUT/village-things.gz and village-things-s.gz from village.py. Read by painted3d.js
+"""pack.py OUT : every model of farm.py in three finenesses, packed small: OUT/farm.gz (all) and OUT/farm-s.gz (for weak devices: without the finest). pack.py OUT trees : OUT/trees.gz and trees-s.gz from trees.py. pack.py OUT village : OUT/village-things.gz and village-things-s.gz from village.py (pack.py OUT village board: only that one anew). Read by painted3d.js
 A model's points: place (int16 in its box), normal (int8), colour (uint8, square root), mark (edge, kind, sky: uint8), eight suns (uint8), brush strokes' uv (int16, 1/256). `walls` : what stops one there and
 how high it is, seen from above in cells of 20 cm, for world-ground.js"""
 import sys,json,gzip,struct,time; import farm as X; from farm import *; from scipy import ndimage as ni
@@ -44,6 +44,18 @@ elif __name__=='__main__' and sys.argv[2:]==['village']: # what stands on the vi
     J=[(n,l) for n in V.NAMES for l in (0,1)]
     with E_(4) as e: made=dict(zip(J,e.map(job,J)))
     print({n:[made[n,l][0]['t'] for l in (0,1)] for n in V.NAMES}); save_(sys.argv[1]+'/village-things.gz',(0,1),made,V.NAMES); save_(sys.argv[1]+'/village-things-s.gz',(1,),made,V.NAMES)
+elif __name__=='__main__' and sys.argv[2:3]==['village'] and len(sys.argv)>3: # only the models named: pack.py OUT village board puts them into the village-things files that lie in OUT, all others stay byte for byte
+    import village as V
+    for f,ls in (('village-things',(0,1)),('village-things-s',(1,))):
+        raw=gzip.open(f'{sys.argv[1]}/{f}.gz').read(); n=struct.unpack('<I',raw[4:8])[0]; head=json.loads(raw[8:8+n]); body=raw[8+n:]; made={}; names=list(head['models']); ats=sorted([q['at'] for m in head['models'].values() for q in m['lods']]+[m['walls']['at'] for m in head['models'].values() if 'walls' in m]+[len(body)])
+        for nm,m in head['models'].items():
+            assert 'walls' not in m
+            for l,q in zip(ls,m['lods']): made[nm,l]=({k:v for k,v in q.items() if k!='at'},body[q['at']:ats[ats.index(q['at'])+1]],None)
+        for nm in sys.argv[3:]:
+            for l in ls: made[nm,l]=one(nm,l,V.made(nm,l))
+            if nm not in names: names.append(nm)
+            made.setdefault((nm,0),made[nm,ls[0]])
+        save_(f'{sys.argv[1]}/{f}.gz',ls,made,names)
 elif __name__=='__main__':
     t=time.time(); made={(n,l):one(n,l) for n in NAMES for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in NAMES},round(time.time()-t),'s'); save_(sys.argv[1]+'/farm.gz',(0,1,2),made); save_(sys.argv[1]+'/farm-s.gz',(1,2),made)
     for n in SOLID: h,H=made[n,0][2]; H=H.reshape(2*h['nz'],h['nx']); print(n,h); [print(''.join('%3d'%v if v else '  .' for v in r[::2])) for r in H[::2]]

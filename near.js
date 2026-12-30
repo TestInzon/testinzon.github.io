@@ -6,6 +6,7 @@
      near.add({ id, at: [x, z], r, icon, word: [EN, KO], go, … })     again with the same id: the newer one counts        near.drop(id)
         r        from how far, metres (2.5)           at      a place, or a function that answers one         far()     its own measure of how far it is, in place of `at`
         in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
+        first    true: of two things at one spot this one stands on top, whichever I face (what a job brings to somebody, above "Say hello")
         idle     true: it merely waits (my parked vehicle): unless I look at it or stand right at it, even a `last` one comes first, or a car behind me takes the water away
         when     "day" or "night": only then          word    verb first, two or three words                   icon      the inside of a 24 x 24 drawing, or a name of RRG.ic
         can()    false: not just now
@@ -29,7 +30,7 @@ function picks(L, p, yaw, night, high){
   var A = []; if (!p) return A;
   L.forEach(function(e, id){
     var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; if (high && !e.air) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? Math.hypot(a[0] - p.x, a[1] - p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
-    var by = a ? turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) : 9, seen = !e.in && !e.last && a && d > .3 && by < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) : e.last ? 300 : seen ? 100 : e.idle && d > 1.1 ? 350 : 200) + Math.min(9, Math.max(0, d)); A.push({ id: id, k: k, in: !!e.in, other: !!other });
+    var by = a ? turn(yaw + Math.PI, Math.atan2(a[0] - p.x, a[1] - p.z)) : 9, seen = !e.in && !e.last && a && d > .3 && by < SEE, k = (other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) : e.last ? 300 : e.first ? 60 : seen ? 100 : e.idle && d > 1.1 ? 350 : 200) + Math.min(9, Math.max(0, d)); A.push({ id: id, k: k, in: !!e.in, other: !!other });
   });
   A.sort(function(x, y){ return x.k - y.k; }); return A.filter(function(e, i){ return !i || !e.other && !A[0].other && e.in === A[0].in; }).slice(0, 2).map(function(e){ return e.id; });
 }

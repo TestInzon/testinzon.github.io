@@ -112,4 +112,16 @@ root.TPScreen = function(o){
   };
 };
 root.TPScreen.W = W;
+/* The map's faces and signs keep off each other (29 Dec 2026: near the fountain the merchant, the guide and a house lay one on the other). Each goes only as far aside as it must, so
+   that it still stands where it belongs. spread: [{ x, y, r }] in px of a square w wide → how far each moves; fan: the same for the map that is open, whatever stands on it */
+root.TPScreen.spread = spread; function spread(list, w){
+  var L = list.map(function(p){ return { x: p.x, y: p.y, x0: p.x, y0: p.y, r: p.r }; }), n, i, j;
+  for (n = 0; n < 160; n++){ var moved = 0; for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++){ var a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r; if (d >= m) continue; if (d < .01){ dx = Math.cos(i * 2.4 + j); dy = Math.sin(i * 2.4 + j); d = 1; } var k = (m - Math.min(d, m)) / d / 2; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; moved += k; }
+    L.forEach(function(p){ if (n < 110){ p.x += (p.x0 - p.x) * .04; p.y += (p.y0 - p.y) * .04; } p.x = Math.max(p.r, Math.min(w - p.r, p.x)); p.y = Math.max(p.r, Math.min(w - p.r, p.y)); }); if (moved < .02 && n > 110) break; }
+  return L.map(function(p){ return [p.x - p.x0, p.y - p.y0]; });
+}
+root.TPScreen.fan = function(plan){
+  if (!plan || !plan.clientWidth) return; var w = plan.clientWidth, B = [].slice.call(plan.querySelectorAll(":scope > button")), key = w + "|" + B.length; if (plan._fan === key) return; plan._fan = key;
+  var P = B.map(function(b){ var i = b.firstElementChild; return { x: parseFloat(b.style.left) / 100 * w, y: parseFloat(b.style.top) / 100 * plan.clientHeight, r: (i ? i.offsetWidth : 32) / 2 + 3 }; }); spread(P, w).forEach(function(d, i){ B[i].style.marginLeft = -22 + d[0] + "px"; B[i].style.marginTop = -22 + d[1] + "px"; });
+};
 })(typeof window !== "undefined" ? window : globalThis);

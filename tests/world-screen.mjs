@@ -75,7 +75,7 @@ if (!process.env.TP_MOUSE && part("own")){
 if (!process.env.TP_MOUSE && part("first")){
   const p = await open([360, 780], "en", { first: true }); check("the first line stands by the stick", await until(p, () => /stick/.test((document.querySelector(".ws-nudge.on") || {}).textContent || ""), 5000)); let s = await look(p); check("somebody new sees the stick and the name", s.free.length === 2 && !s.out.length, s); await shot(p, "first");
   await go(p, () => V.stick(0, 1)); check("three metres on: Jump, and the line has gone", await until(p, () => TPSquare.X.stage() === 1 && !document.querySelector(".ws-nudge.on") && !document.querySelector(".ws-jump").hidden, 20000)); await go(p, () => V.stick(0, 0)); s = await look(p); check("three to press", s.free.filter(n => !/Go in|Sit|Have|Say hello/.test(n)).length === 3, s.free);
-  check("half a minute later the bag, with a word on it", await until(p, () => TPSquare.X.stage() === 2 && /carry/.test(document.querySelector(".vl-line.on")?.textContent || ""), 45000)); check("no errors", !p.errs.length, p.errs); await p.close();
+  check("a minute later, for whoever walks past the postie (jobs.js), the bag with a word on it", await until(p, () => TPSquare.X.stage() === 2 && /carry/.test(document.querySelector(".vl-line.on")?.textContent || ""), 80000)); check("no errors", !p.errs.length, p.errs); await p.close();
 }
 /* the water of the world (world-water.js): one can look down to the bed, it is deep in the middle and shallow at the bank, floats stand on it, rings come and go */
 if (!process.env.TP_MOUSE && part("water")) await Promise.all(["high", "low"].map(async gfx => {

@@ -153,6 +153,49 @@ def leaf_(): # one leaf of a gate, 2.1 long along z, hung at 0
     k=Kit(); [k.add(sweep([(0,y,0),(0,y,2.08)],.125,.075,.022,up=(1,0,0)),WOOD,GREY[1],var=.06) for y in (.28,.70,1.12)]; k.add(sweep([(.01,.28,.10),(.01,1.12,1.96)],.10,.055,.018,up=(1,0,0)),WOOD,GREY[0],var=0); [k.add(box(.095,1.02,.10,.022),WOOD,GREY[0],M((0,.70,z)),var=0) for z in (.08,2.02)]
     if K.LOD==0: [k.add(slab([(0,-.035),(.40,-.012),(.40,.012),(0,.035)],.018,.006),PLAIN,IRON,M((.042,y,.46),(0,HP,0)),var=0) for y in (.28,1.12)]
     return k
-NAMES=['fountain','well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf']
+# the noticeboard (29 Dec 2026, the owner: "a noticeboard that also gets like an indicator on the top of it when there's a new task"): two thick posts on stone feet, a tiled roof, broad planks in a frame,
+# cards pinned on it, a shelf with a stamp and its pad, a red letter box at its side. Front +z, 2.3 m wide, 2.75 m high. What the cards say is jobs.js
+RED,CREAM='#c8433a','#fbf0da'
+def note(k,x,y,w,h,a,col,seed,pin='#d8443c',head='#8a5e3a',seal=None): # a thick sheet, its lower corner lifted, a pin, a heading, lines of writing as broad strokes, a shell's round mark
+    m=M((x,y,.060+.004*(seed%3)),(-.03,0,a)); q=Kit(); W,H=w/2,h/2
+    q.add(slab([(-W,-H),(W-.07,-H),(W,-H+.07),(W,H),(-W,H)],.020,.006),PLASTER,col,var=0)
+    q.add(hard([([(W-.07,-H,.022),(W,-H+.07,.022),(W-.075,-H+.075,.050)],0)]),PLASTER,'#e6d3a8',var=0)
+    if K.LOD==0:
+        z=.0225; bar=lambda x0,x1,y0,t,c:q.add(hard([([(x0,y0,z),(x1,y0+.004,z),(x1-.006,y0+t,z),(x0+.006,y0+t+.003,z)],0)]),PLASTER,c,var=0)
+        bar(-W*.70,W*.62,H*.42,h*.115,head); n=3 if h>.42 else 2
+        for i in range(n): bar(-W*.70,W*(.72-.22*R(seed*3+i)),H*(.05-.36*i)-.0,max(h*.045,.021),'#cbb489')
+        q.add(lathe([(w*.12,0),(w*.12,.008),(0,.012)],10),PLASTER,seal or '#f0c24a',M((W*.50,-H*.56,z-.004),(HP,0,0)),var=0)
+    q.add(ball(.026,9,5) if K.LOD==0 else ball(.026,6,4),PLAIN,pin,M((0,H-.045,.030)),var=0); k.put(q,m)
+def board():
+    k=Kit()
+    for s in (1,-1): # feet of set stone, posts of one thick timber with braces under the roof
+        k.add(box(.50,.30,.50,.06),STONE,pick(c0.stone,s+3),M((s*1.02,.10,0),(0,.05*s,0)),var=.08); k.add(box(.40,.12,.40,.04),STONE,'#cbbfae',M((s*1.02,.30,0),(0,-.09*s,0)),var=.06)
+        k.add(sweep([(s*1.03,.30,0),(s*1.01,1.3,0),(s*1.03,2.46,0)],.21,.21,.040,up=(0,0,1),wide=lambda t:1.12-.16*t),WOOD,OAKC,var=0)
+        for z in (1,-1): k.add(sweep([(s*1.03,1.98,z*.04),(s*1.03,2.16,z*.16),(s*1.03,2.34,z*.36)],.10,.10,.022,up=(1,0,0)),WOOD,DARK,var=0)
+        for y in (.98,2.02): k.add(tube([(s*1.02+math.cos(a)*.128,y,math.sin(a)*.128) for a in np.linspace(0,TAU,fin(9,7))],.018,4),PLAIN,IRON,var=0)
+    for z in (1,-1): k.add(sweep([(-1.30,2.42,z*.33),(1.30,2.42,z*.33)],.10,.10,.022,up=(0,1,0)),WOOD,DARK,var=0)
+    n=5; y0,y1=.86,2.12 # broad planks, each its own height
+    for i in range(n):
+        a=y0+(y1-y0)*i/n; b=y0+(y1-y0)*(i+1)/n; k.add(box(1.86,b-a-.012,.085,.022),WOOD,pick(['#c9a06a','#bf9460','#d2aa74'],i*2.7),M((0,(a+b)/2,.0),(0,0,.006*J(i+2))),var=.09)
+    k.add(box(1.80,1.24,.03,.006),WOOD,'#7a5638',M((0,1.49,-.045)),var=0) # behind the planks: no sky between them
+    for y,h in ((.83,.13),(2.15,.13)): k.add(box(1.98,h,.17,.034),WOOD,DARK,M((0,y,.01)),var=0)
+    for s in (1,-1): k.add(box(.11,1.30,.15,.030),WOOD,DARK,M((s*.885,1.49,.01)),var=0)
+    C=[(-.60,1.72,.40,.52,.05,CREAM,1,'#d8443c','#b9553f',None),(-.13,1.75,.38,.46,-.04,'#fff6df',2,'#3d78b8','#46618c',None),(.31,1.70,.40,.50,.035,'#fdf3d6',3,'#d8443c','#5b7f3a',None),(.655,1.80,.24,.30,-.07,'#dfeaf2',6,'#e8b13a','#46618c','#8fb3d8'),
+       (-.40,1.19,.62,.40,-.02,'#ffeec2',4,'#e8b13a','#a8693a','#e8b13a'),(.36,1.17,.60,.42,.03,'#eaf1dc',5,'#3d78b8','#5b7f3a','#7fae5a')]
+    for c in C: note(k,*c)
+    # the shelf: stamp, pad, letters
+    k.add(box(1.96,.055,.34,.018),WOOD,LIGHT,M((0,.725,.19)),var=.05)
+    for s in (1,-1): k.add(slab([(0,0),(.24,.22),(0,.22)][::1],.07,.014),WOOD,DARK,M((s*.72-.035*1,.485,.07),(0,-HP,0)),var=0)
+    p=Kit(); p.add(lathe([(.075,0),(.080,.03),(.070,.055),(.030,.075),(.026,.13),(.046,.165),(.044,.20),(0,.222)],fin(12,7),(1,2)),WOOD,'#7d3b2c',var=0); p.add(lathe([(.070,-.016),(.074,-.012),(.074,.004)],fin(12,7)),PLAIN,RED,var=0); k.put(p,M((.46,.770,.21),(0,0,0),(1.15,)*3))
+    k.add(box(.22,.045,.17,.012),PLAIN,IRON,M((.70,.775,.21),(0,.12,0)),var=0); k.add(box(.17,.02,.12,.006),PLASTER,RED,M((.70,.800,.21),(0,.12,0)),var=0)
+    for i,(x,c) in enumerate(((-.62,CREAM),(-.60,'#cfe6f7'),(-.63,'#ffe2a8'))): k.add(box(.27,.018,.19,.005),PLASTER,c,M((x,.762+.019*i,.20),(0,.2*(i-1),0)),var=0)
+    # the letter box at its side, red, where a finished card is posted
+    b=Kit(); b.add(box(.30,.36,.24,.04),PLASTER,RED,M((0,0,0)),var=0); b.add(lathe([(0,-.18),(.160,-.18),(.175,-.165),(.175,.165),(.160,.18),(0,.18)],fin(12,8)),PLASTER,'#b23a32',M((0,.165,0),(0,0,HP),(.85,1,.72)),var=0); b.add(box(.19,.030,.02,.006),PLAIN,'#4a1d1a',M((0,.075,.122)),var=0); b.add(box(.23,.018,.045,.006),PLASTER,CREAM,M((0,.105,.128),(.4,0,0)),var=0); b.add(box(.15,.10,.012,.004),PLASTER,CREAM,M((0,-.055,.122)),var=0); k.put(b,M((1.30,1.22,.03),(0,.0,0)))
+    k.add(sweep([(1.08,1.02,.02),(1.30,1.02,.02)],.10,.08,.018,up=(0,0,1)),WOOD,DARK,var=0)
+    # the roof
+    v=Q_.Roof(2.16,.62,2.40,.52,over=.26,side=.26,sag=.05,curve=1.06); q=Kit(); v.tiles(q,c0,3,fin(3,2),.36); v.boards(q,c0,t=.09,h=.20,curl=.06); v.ridge(q,c0,5,fin(6,4),.10); k.put(q)
+    # a sprig of wattle and a small lantern: somebody looks after it
+    return k
+NAMES=['fountain','well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf','board']
 def made(name,l): K.lod(l); return build(globals()['leaf_' if name=='leaf' else name](),cull=True,rays=32)
 if __name__=='__main__': d=made(sys.argv[1],int(sys.argv[3]) if len(sys.argv)>3 else 0); print(sys.argv[1],K.LOD,len(d['P']),'points',len(d['F']),'triangles'); save(d,sys.argv[2])

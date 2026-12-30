@@ -385,6 +385,7 @@ function right(tr, j){
   if (j && X.o.judged) X.o.judged(j);
   X.state = "right"; if (X.way >= 100 && !X.near) (X.typed = X.typed || {})[key()] = tr || X.tr;
   if (X.i < X.keys.length - 1){ var me = X; sound("correct"); setTimeout(function(){ if (X === me){ X.i++; deal(); } }, calm() ? 250 : 650); return; }
+  /* a whole answer, whoever asked: the noticeboard counts them (jobs.js) */ document.dispatchEvent(new CustomEvent("tp-said", { detail: { keys: X.keys.slice() } }));
   if (X.free){ var it = X; it.given = true; if (it.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(it.typed), it.typed[it.keys[0]]);
     Promise.all([Promise.resolve().then(function(){ return it.whole ? it.o.typed ? it.o.typed(it.typed[it.keys[0]]) : "" : it.o.right ? it.o.right(it.tr) : ""; }).catch(function(){ return ""; }), new Promise(function(ok){ setTimeout(ok, calm() ? 0 : 350); })]).then(function(r){ if (X === it) sealed(r[0] || ""); }); return; }
   var o = X.o, e = { place: o.place, p: X.p }; X.given = true; due(without(e.place).concat(e));

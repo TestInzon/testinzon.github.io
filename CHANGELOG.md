@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.885.0] — 2026-12-30 AEDT — A postie says g'day in the village, and a noticeboard has three jobs a day
+
+- **The postie:** an echidna with a cap and a satchel stands by the noticeboard. Whoever is new is greeted, gets the bag and is shown the board; "I'll explore by myself" is just as good, and nobody is stopped or walked up to. Later the postie answers short questions: getting about, vehicles, fishing, verses, friends, shells.
+- **The noticeboard:** three jobs a day, the same for everybody, others the next day. A gold mark hangs over it while there is something new. The first eight: the faded letter, special delivery, three letters, supper for the village, three pearls, express post, five skips, the evening bell. Each is handed in where it makes sense and gets its stamp.
+- **The long road:** first steps (six small things), the 13 pages, a verse from every chapter. They stay until they are done.
+- **The way there:** a light on the road, a sign with the metres, a line on the map. Where there are several places one picks which comes first, on the board or on the map. Hidden things only get a wide ring. One can put a job back or switch the way off, and nothing is lost.
+- **What it pays:** 10 shells a job, 5 for each first step and 30 for all six, 130 for the 13 pages, 44 for the 22 chapters. All of it stands in one line of shells.js (P.job and its neighbours).
+- **The map:** faces and signs that lay on each other near the fountain have room of their own now.
+- Kept with the account (house/jobs, prefs/worldPostieMet) and on the device; it goes with the shells at the new start. No Firebase change. Off in one step: JOBS: false in square.js.
+- New files: jobs-core.js, jobs.js, jobs3d.js, jobs.css, the postie and the things one carries (characters3d/merchants), tools/blender/quokka/echidna_body.py, echidna_paint.py, postie.py, carry.py.
+- **Checks:** tests/check-v2-jobs.js (every job, its words, what it pays, the roads), tests/jobs.mjs (all eight played to their stamp, five sizes, EN and KO).
+- **Status:** On Test, not on Live. More jobs and those with friends come next. Real phones still to come.
+
 ## 🎨 [2.884.0] — 2026-12-30 AEDT — The sky is one soft whole, and the moon is round
 
 The owner: "For Sky box can see the lines separating the textures or something? Can we make it smoother? And moon looks oblong".

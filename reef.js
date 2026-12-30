@@ -49,7 +49,7 @@ root.TPDive = function(o){
   }
   function keep(){ st.has = D.m.has.slice(); st.set = D.m.set.slice(); kept(st); }
   function happened(e){
-    if (e[0] === "pearl"){ o.play("divePearl"); D.w.express("excited", { hold: 1.4 }); keep(); if (!told.first && !D.m.set.length && D.m.has.length === 1){ told.first = 1; o.say(l(W.first), 4600); } }
+    if (e[0] === "pearl"){ document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "pearl" } })); /* the noticeboard counts them (jobs.js) */ o.play("divePearl"); D.w.express("excited", { hold: 1.4 }); keep(); if (!told.first && !D.m.set.length && D.m.has.length === 1){ told.first = 1; o.say(l(W.first), 4600); } }
     else if (e[0] === "set") keep(); else if (e[0] === "low"){ told.air = 1; o.play("diveLow"); o.say(l(W.low), 4200); host.classList.add("re-low"); } else if (e[0] === "out") o.say(l(W.empty), 3800);
     else if (e[0] === "surface"){ o.play("diveUp"); if (told.air){ told.air = 0; o.say(""); } host.classList.remove("re-low"); } else if (e[0] === "under"){ if (told.under) o.play("diveIn", { soft: true }); told.under = 1; } else if (e[0] === "full") o.say(l(W.full), 4600); else if (e[0] === "done") setTimeout(function(){ if (on) ask(true); }, 1500); paint();
   }

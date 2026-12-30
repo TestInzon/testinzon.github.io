@@ -227,6 +227,7 @@ var PARTS = [
         ["heart", ["Stickers and verses", "스티커와 말씀"], ["At a friend's garage you can leave one thing a day. What friends leave you hangs on your wall: tap it to see who and when, and keep it there, stash it or bin it.", "친구 차고에 하루에 하나씩 남길 수 있어요. 친구가 남긴 건 내 차고 벽에 붙어요. 누르면 누가 언제 줬는지 보이고, 그대로 두거나 보관하거나 버릴 수 있어요."]],
         ["heart", ["Accessories and colours", "소품과 색깔"], ["These belong to one character. Several accessories can be worn at once, and the skin has colours of its own. The wilder, the more they cost.", "한 캐릭터의 것이에요. 소품은 여러 개를 함께 할 수 있고, 몸 색도 바꿀 수 있어요. 특별한 색일수록 조가비가 더 들어요."]],
         ["repeat", ["The merchant in the village", "마을의 상인"], ["Buys all your fish and sells what the shop has. Accessories you bought with shells can go back for half of what you paid. What you earned stays yours.", "물고기를 모두 사 주고, 가게에 있는 것도 팔아요. 조가비로 산 소품은 산 값의 절반에 되팔 수 있어요. 직접 얻은 것은 언제나 내 거예요."]],
+        ["flag", ["The noticeboard in the village", "마을의 게시판"], ["Three new jobs hang there every day. Take any, follow the light, and the one who asked gives you {sh.job} shells. Nothing is lost if you leave one.", "날마다 새로운 일 세 가지가 붙어요. 골라서 빛을 따라가고, 부탁한 이에게 전하면 조가비 {sh.job}개를 받아요. 안 해도 잃는 건 없어요."]],
         ["users", ["Change character", "캐릭터 바꾸기"], ["Tap your picture at the top right, then tap it once more. All {cast} are free.", "오른쪽 위 내 사진을 누르고, 한 번 더 누르세요. {cast}명 모두 무료예요."]] ] }
     ] },
   { id: "badges", icon: "medal", name: ["Badges", "배지"], go: "profile.html", there: ["your profile", "내 프로필"],

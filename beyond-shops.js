@@ -41,7 +41,7 @@ root.TPBeyondShops = function(o){
       if (!seat){ if (seat === null){ seat = 0; import("./throne3d.js" + o.ver).then(function(m){ seat = m.throneOf; }, function(){}); } return; } var T = seat(w); if (T) T.update(dt, !p.going && !p.act && !p.riding && !p.wet && (T.up || T.still < T.wait - .3 || room(p, T))); });
   }
   V.also.push(step, thrones);
-  return { all: all, talk: function(id){ for (var p in all) if (all[p].id === id){ if (o.near.now === id) all[p].talk(); else all[p].walk(); return true; } return false; },
+  return { all: all, /* where they stand, whoever is there just now or not: { place: [x, z, turned] } (jobs.js) */ spots: function(){ return land && land.merchants || {}; }, talk: function(id){ for (var p in all) if (all[p].id === id){ if (o.near.now === id) all[p].talk(); else all[p].walk(); return true; } return false; },
     end: function(){ dead = true; [step, thrones].forEach(function(f){ var i = V.also.indexOf(f); if (i >= 0) V.also.splice(i, 1); }); for (var p in all) all[p].end(); all = {}; } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

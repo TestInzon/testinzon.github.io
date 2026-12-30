@@ -27,6 +27,8 @@ for i,(name,a,m) in enumerate(square.THINGS):
     elif name=='stone_': put('rocka',.47*k,.72)
     elif name=='bush_': s=k*(a[1] if len(a)>1 else 1.); put('bushb' if a[0]%2 else 'busha',s,1.,min(square.LY(x+u*s*.4,z+v*s*.4) for u,v in ((0,0),(1,0),(-1,0),(0,1),(0,-1)))-y) # it sits in the grass
     else: put({'stall':'stallb' if len(a)>1 and a[1] else 'stalla','shop':'shop'+str(a[1] if len(a)>1 else ''),'log_':'log'}.get(name,name),k)
+# the noticeboard stands beside the way in from the south, turned to where people arrive (jobs.js, BOARD). It isn't in the baked light: it was built after it
+stuff['board']=[[-6.2,round(float(square.LY(-6.2,4.2)),2),4.2,.80,1.,1.]]
 print({k:len(v) for k,v in stuff.items()},len(wood)//7,'trees')
 for f in ('square','square-light'):
     p=os.path.join(site,'places3d',f+'.w3d'); b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h['walk']['trees']=trees; h['wood']=wood; h['stuff']=stuff

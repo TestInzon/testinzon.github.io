@@ -50,12 +50,16 @@
     solo: 12, soloDay: 3, tog: [20, 24, 27, 30], togDay: 8, samePair: 5,      // tog: with one other person, two, three, four or more
     fish: 6, fishDay: 10, driver: 1, quest: 6, two: 6, twoFriend: 8,      // in the world: a fish kept, so many a day; of it to whoever steers the boat; what a place's own quest pays, once a day in each
     half: 2,      // an accessory sold back at a merchant's brings half of what was paid (sellCore)
+    /* the noticeboard (jobs.js; the plan 13pages/friends-together/JOBS.md): what a job of the day pays, so many a day; one small step of "First steps", and all six of them; all 13 pages;
+       a verse from every chapter. A change of the amounts is one number here, every card and every line shows the new one. What it adds up to: jobs/earnings-jobs.js beside the plan */
+    job: 10, jobDay: 3, jobStep: 5, jobFirst: 30, jobPages: 130, jobVerses: 44,
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
   /* bag (the owner, 28 Dec 2026: "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish"): 1: a fish kept goes into the bag
      and pays when it is sold (TPShells.sell); 0: it pays at once, as it does until a merchant in the world buys. Everything that hangs on it reads it here */
   var BAG = { on: 1 };
+  var JOB_FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];      // the six first steps (jobs-core.js, FIRST; the check holds them together)
   var QUESTS = ["village", "harvest", "circuit", "beach", "outback", "camp", "bridge", "city", "study", "train", "mountain", "lodge", "blossom", "library", "lake", "reef"];
   var BADGES_FROM = 1798209300000;   // achievements pay since My house opened
   var DAY = 86400000, NEW_DAY = 20 * 3600000, GIFT_GAP = 6 * 3600000, KEEP = 14;
@@ -395,6 +399,22 @@
       if (QUESTS.indexOf(ev.place) < 0 || (d.two || {})[ev.place]) return null;
       (d.two = d.two || {})[ev.place] = 1; add("two", ev.friend ? P.twoFriend : P.two, { place: ev.place });
     }
+    /* The noticeboard. A job of the day: { id, k: the day it hung there }, once, today's or yesterday's (one was under way at midnight), so many for each day. fish: so many
+       go out of the bag with it, in the same change, at what they are worth */
+    else if (ev.type === "job"){
+      var B = h.jobs = h.jobs || {}, paid = B.p = B.p || {}, k_ = Math.floor(num(ev.k)); Object.keys(paid).forEach(function(k){ if (+k < c.day - 1 || +k > c.day + 1) delete paid[k]; });
+      if (!/^[a-z]{3,12}$/.test(ev.id || "") || k_ > c.day || k_ < c.day - 1 || (paid[k_] || {})[ev.id] || Object.keys(paid[k_] || {}).length >= P.jobDay) return null;
+      var F_ = h.fish || {}, n_ = Math.floor(num(ev.fish)), have_ = bagN(F_); if (n_ > 0){ if (have_ < n_) return null; var w_ = have_ === n_ ? num(F_.w) : Math.min(num(F_.w), Math.round(num(F_.w) * n_ / have_)), todo = n_; Object.keys(F_.b).sort(function(x, y){ return num(F_.b[y]) - num(F_.b[x]) || (x < y ? -1 : 1); }).forEach(function(x){ var t_ = Math.min(todo, num(F_.b[x])); todo -= t_; F_.b[x] = num(F_.b[x]) - t_; if (!F_.b[x]) delete F_.b[x]; }); F_.w = num(F_.w) - w_; if (have_ === n_){ delete F_.b; delete F_.w; } add("sold", w_, { count: n_ }); }
+      (paid[k_] = paid[k_] || {})[ev.id] = 1; if (B.on) delete B.on[k_ + ":" + ev.id]; add("job", P.job, { id: ev.id });
+    }
+    /* What stays on the board until it is done: { id: "first", s: one of its six }, { id: "pages" } once all 13 are there, { id: "verses", c: a chapter } */
+    else if (ev.type === "road"){
+      var R_ = h.jobs = h.jobs || {}, done__ = R_.done = R_.done || {};
+      if (ev.id === "first"){ var s_ = R_.first = R_.first || {}; if (JOB_FIRST.indexOf(ev.s) < 0 || s_[ev.s]) return null; s_[ev.s] = 1; add("job", P.jobStep, { id: "first" }); if (!done__.first && JOB_FIRST.every(function(x){ return s_[x]; })){ done__.first = 1; add("job", P.jobFirst, { id: "first", whole: 1 }); } }
+      else if (ev.id === "verses"){ var c_ = Math.floor(num(ev.c)), m_ = num(R_.ch), bit_ = Math.pow(2, c_ - 1); if (c_ < 1 || c_ > 22 || hasBit(m_, bit_)) return null; m_ = R_.ch = m_ + bit_; if (m_ === Math.pow(2, 22) - 1 && !done__.verses){ done__.verses = 1; add("job", P.jobVerses, { id: "verses" }); } }
+      else if (ev.id === "pages"){ if (done__.pages || Object.keys((h.world || {}).pages || {}).length < 13) return null; done__.pages = 1; add("job", P.jobPages, { id: "pages" }); }
+      else return null;
+    }
     else if (ev.type === "badge"){
       h.ach = h.ach || {};
       if (h.ach[ev.id] || /^origin_/.test(ev.id)) return null;
@@ -411,7 +431,7 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!(num(ev.n) > 0)) return null;
       if (!first) return joined(h, ev, c);
-      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish", "world"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish", "world", "jobs"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
       worldOf(h, ev.house);
@@ -476,6 +496,11 @@
     if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); if (num(gb.w) > 0){ mf.b = mf.b || {}; Object.keys(gb.b || {}).forEach(function(k){ mf.b[k] = num(mf.b[k]) + num(gb.b[k]); }); mf.w = num(mf.w) + num(gb.w); } }
     Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
     Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]) n -= P.two; else d.two[k] = 1; });
+    if (g.jobs){ var gj = g.jobs, mj = h.jobs = h.jobs || {}; mj.p = mj.p || {};      // the board: a job both have done pays once, and together no more than a day holds
+      Object.keys(gj.p || {}).forEach(function(k){ var to = mj.p[k] = mj.p[k] || {}; Object.keys(gj.p[k] || {}).forEach(function(x){ if (to[x] || Object.keys(to).length >= P.jobDay) n -= P.job; else to[x] = 1; }); });
+      mj.done = mj.done || {}; mj.first = mj.first || {}; Object.keys(gj.first || {}).forEach(function(x){ if (mj.first[x]) n -= P.jobStep; else mj.first[x] = 1; });
+      if ((gj.done || {}).first){ if (mj.done.first) n -= P.jobFirst; mj.done.first = 1; } if ((gj.done || {}).pages){ if (mj.done.pages) n -= P.jobPages; mj.done.pages = 1; } if ((gj.done || {}).verses){ if (mj.done.verses) n -= P.jobVerses; mj.done.verses = 1; }
+      for (var j_ = 0; j_ < 22; j_++) if (hasBit(gj.ch, Math.pow(2, j_)) && !hasBit(mj.ch, Math.pow(2, j_))) mj.ch = num(mj.ch) + Math.pow(2, j_); mj.on = Object.assign({}, gj.on, mj.on); if (!mj.way && gj.way) mj.way = gj.way; mj.seen = Math.max(num(mj.seen), num(gj.seen)); }
     if (gd.done) d.done = 1; kept(h, g);
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
@@ -736,6 +761,7 @@
     house: { en: "My house", ko: "내 집" }, goIn: { en: "Go in", ko: "들어가기" }, have: { en: "You have {n} shells", ko: "조가비 {n}개가 있어요" },
     guestKeep: { en: "You're a guest, so your shells stay on this device. Sign in to keep them and to buy things.", ko: "지금은 게스트라서 조가비가 이 기기에만 있어요. 로그인하면 계속 모으고 쓸 수 있어요." },
     how: { en: "How shells work", ko: "조가비 이야기" },
+    hJob: { en: "Do a job from the noticeboard in the village", ko: "마을 게시판의 일 하기" }, hJobn: { en: "{job} a job, up to {jobDay} a day", ko: "한 가지에 {job}개, 하루 {jobDay}가지까지" },
     // How shells work. No figure is written here: {tog1} and the rest are P's own (NUM)
     h1: { en: "Finish a round together", ko: "함께 라운드 끝내기" }, h1n: { en: "{tog1} each with one other person, {tog2} with two, {tog3} with three, {tog4} with four or more", ko: "나 말고 한 명이면 {tog1}개씩, 두 명 {tog2}개, 세 명 {tog3}개, 네 명부터 {tog4}개" },
     h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "{friend} more, for up to {friendWeek} friends", ko: "{friend}개 더, 친구 {friendWeek}명까지" },
@@ -1235,7 +1261,7 @@
   /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
-  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer"] }, EVERY = ["h8", "h5"];
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer", "hJob"] }, EVERY = ["h8", "h5"];
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
   var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review", "square.html": "village" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
@@ -1288,6 +1314,9 @@
     sellOne: function(item){ return change(function(h){ return sellCore(h, item); }).then(function(r){ if (r && root.TPLook) root.TPLook.sync(); return r; }); },
     world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
       return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
+    /* The noticeboard (jobs.js). jobs(): what is kept of it, with what is still on its way counted in, and today's number; job(), road(): pay, once */
+    job: function(o){ return run(Object.assign({ type: "job" }, o)); }, road: function(o){ return run(Object.assign({ type: "road" }, o)); },
+    jobs: function(){ var h = copy(mine()), c = clock(), day = dayOf(h, c.day); waiting((who() || {}).uid || "").forEach(function(x){ if (x.type !== "job" && x.type !== "road") return; var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; }); return { day: day, house: h.jobs || {}, known: heard || !!(who() || {}).guest, pays: { job: P.job, step: P.jobStep, first: P.jobFirst, pages: P.jobPages, verses: P.jobVerses } }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
     // v2.374.0: the account's achievements, once a page: one that was earned and never paid (the page was left in between) is paid now, without a word
     badges: function(all){

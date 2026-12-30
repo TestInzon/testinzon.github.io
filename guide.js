@@ -11,7 +11,7 @@
      const g = TPGuide({ V, host, near, go, play, calm, riding })     square.js makes it once one stands in the village
         host  what the village is drawn in       near  the blue button (near.js)      go(url)  leaves the village for a page
      g.talk()       speaks with whoever stands there               g.pin(at)     its place on the map
-     g.draw(w, h)   the sign over its head, once a picture         g.walk()      goes to it         g.end()
+     g.draw(w, h)   the sign over its head, once a picture (waits(): true while somebody else calls)         g.walk()      goes to it         g.end()
    Spoken to once is kept with the account ("worldGuideMet"; a guest's on the device): then the golden mark and the sign are gone for good, on every device.
    Its body: guide3d.js. Without 3D there is no village to walk in; there the study plan has the switch. */
 (function(root){
@@ -32,11 +32,11 @@ var here = null; rrgWatchPref(MET, function(v){ if (rrgPrefAdopt(MET, v) && here
 root.TPGuide = function(o){
   var V = o.V, M = null, dead = false, picking = null, sign = null, t = 0, y = V.map.height(AT[0], AT[1]);
   function esc(x){ return escapeHTML(String(x)); }
-  function made(){ return M; }
+  function made(){ return M; } function waits(){ return !!(o.waits && o.waits()); }      // one after the other: as long as the postie by the noticeboard has something to say (jobs.js), nobody else calls
   import("./guide3d.js" + o.v).then(function(D){ return D.guide({ light: V.light, calm: o.calm, shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){
-    if (dead) return m.dispose(); M = m; V.S.add(M.root); V.ground.put(M.root, AT[0], y, AT[1], AT[2]); V.shadow(M.root, { foot: [.8, .75], high: 1.4, tap: "guide" }); V.map.block(AT[0], AT[1], .5); M.mark(!met());
+    if (dead) return m.dispose(); M = m; V.S.add(M.root); V.ground.put(M.root, AT[0], y, AT[1], AT[2]); V.shadow(M.root, { foot: [.8, .75], high: 1.4, tap: "guide" }); V.map.block(AT[0], AT[1], .5); M.mark(!met() && !waits());
   }).catch(function(e){ console.warn("guide", e); });
-  var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
+  var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides it, and a phone needn't draw it */; if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
   V.also.push(step);
   o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
   /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */
@@ -57,7 +57,7 @@ root.TPGuide = function(o){
   /* the plan has only now arrived, or was changed on another device: said anew, but never while nothing is different */
   function redraw(){ if (f && f.open && stage === "ask" && said !== TPVerses.now().m + !!TPVerses.plan() + JSON.stringify(has())) ask(); }
   document.addEventListener("tp-verses-change", redraw); TPVerses.fresh(4000);
-  function marked(){ if (M) M.mark(!met()); if (met() && sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } }
+  function marked(){ if (M) M.mark(!met() && !waits()); if (met() && sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } }
   function pick(){
     var w = held(), C = TPVerses.core.COUNT, e = document.createElement("div"); stage = "pick"; picking = w ? { c1: w.c1, v1: w.v1, c2: w.c2, v2: w.v2 } : { c1: 1, v1: 1, c2: 1, v2: C[0] };
     e.className = "gd-win rv-card"; e.innerHTML = "<h2>" + esc(l(W.pickH)) + '</h2><div class="gd-body"><div class="vp gd-pick"></div><p class="gd-few" role="status" hidden>' + esc(l(W.few)) + '</p></div><div class="gd-foot"><button type="button" data-gd="prev">' + esc(l(W.prev)) + '</button><button type="button" class="primary" data-gd="use">' + esc(l(W.use)) + "</button></div>";
@@ -71,13 +71,13 @@ root.TPGuide = function(o){
     new MutationObserver(function(){ var d = fold.querySelector(".vp-fold:not([hidden])"); if (d === was) return; was = d; clearTimeout(soon); soon = setTimeout(function(){ roll(0); }, d && !o.calm ? 380 : 0); }).observe(fold, { subtree: true, attributes: true, attributeFilter: ["hidden"] }); fold.querySelector("button").focus({ preventScroll: true });
   }
   /* the answer, and off one goes: it says goodbye by itself, or with any tap */
-  function chose(v){ var s = TPVerses.choose(v); picking = null; stage = "bye"; o.play("correct"); if (M) M.glad(); f.say(l(W.ok, { r: s.m === "all" ? l(W.whole) : TPVerses.name(s) }), [], l(W.again)); bye = setTimeout(function(){ if (f && stage === "bye") f.leave(); }, 4600); }
+  function chose(v){ var s = TPVerses.choose(v); document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "choose" } })); picking = null; stage = "bye"; o.play("correct"); if (M) M.glad(); f.say(l(W.ok, { r: s.m === "all" ? l(W.whole) : TPVerses.name(s) }), [], l(W.again)); bye = setTimeout(function(){ if (f && stage === "bye") f.leave(); }, 4600); }
   function over(){ clearTimeout(bye); f = null; stage = ""; picking = null; if (M) M.talk(false); }
   function draw(wide, high, box, busy){
-    if (!M || met() || !V.G.me) return; if (!sign){ sign = document.createElement("div"); sign.className = "gd-sign"; sign.innerHTML = "<span></span>"; box.appendChild(sign); } var txt = l(W.hey); if (sign.firstChild.textContent !== txt) sign.firstChild.textContent = txt;
+    if (!M || met() || waits() || !V.G.me) return; if (!sign){ sign = document.createElement("div"); sign.className = "gd-sign"; sign.innerHTML = "<span></span>"; box.appendChild(sign); } var txt = l(W.hey); if (sign.firstChild.textContent !== txt) sign.firstChild.textContent = txt;
     var v = draw.v = draw.v || M.root.position.clone(); V.ground.show(AT[0], y + 2.06, AT[1], v); var far = v.distanceTo(V.cam.position); v.project(V.cam); var x = (v.x + 1) / 2 * wide, yy = (1 - v.y) / 2 * high, on = v.z < 1 && Math.abs(v.x) < .98 && yy > -80 && yy < high && far < 40 && !busy; yy = Math.max(104, yy); sign.classList.toggle("on", on); if (on) sign.style.transform = "translate(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px) translate(-50%,-100%) scale(" + Math.max(.82, Math.min(1, 13 / far)).toFixed(3) + ")";
   }
-  var G = { at: AT, draw: draw, marked: marked, talk: talk, made: made, pin: function(at){ return '<button type="button" class="gd-pin' + (met() ? "" : " new") + '" data-gd="walk" style="' + at(AT[0], AT[1]) + '" aria-label="' + esc(l(W.name)) + '"><img src="assets/square/guide.webp" alt=""></button>'; },
+  var G = { at: AT, name: function(){ return l(W.name); }, draw: draw, marked: marked, talk: talk, made: made, pin: function(at){ return '<button type="button" class="gd-pin' + (met() ? "" : " new") + '" data-gd="walk" style="' + at(AT[0], AT[1]) + '" aria-label="' + esc(l(W.name)) + '"><img src="assets/square/guide.webp" alt=""></button>'; },
     walk: function(){ var n = Math.sin(AT[2]), c = Math.cos(AT[2]); return V.walk(AT[0] + n * 1.7, AT[1] + c * 1.7, AT[2] + Math.PI); },
     end: function(){ dead = true; here = null; if (f) f.end(); document.removeEventListener("tp-verses-change", redraw); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop("guide"); if (sign) sign.remove(); if (M) M.dispose(); } };
   return here = G;
