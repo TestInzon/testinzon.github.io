@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.933.0] — 2026-12-30 AEDT — A photo from a bench is always taken from behind
+
+- Pressed while the view still swung round behind the bench, the picture came from the side; it is taken from where the view is going to now.
+- No Firebase change. **Checks:** tests/bench.mjs. **Status:** On Test.
+
 ## 🌳 [2.932.0] — 2026-12-30 AEDT — The tree's bed is real ground, and a grown tree stops a car
 
 - **Why:** a board went through the ring of stones round the village's tree and sank into its soil (seen by the owner), and nobody should pass over the tree once it is too big. The tree is drawn after the village, so the map knew only that people don't walk to it.
