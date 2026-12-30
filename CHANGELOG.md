@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⛵ [2.898.0] — 2026-12-30 AEDT — The map leads to boats, your parked vehicle and the slide
+
+- **Why:** the owner, 30 Dec 2026: "Maybe they can set waypoints to special vehicles like the boats and whatnot"
+- **New:** boats stand on the big map always and on the small one when near: a green dot, free; warm orange, somebody is out on it. Their page says for how many there is room. One's own parked vehicle and the long slide's gate are there too
+- **New:** a tap leads there. If somebody takes that boat on the way, the marker goes on to the next free one and says so; if every boat is out, it says that
+- **New:** villagers one never spoke to carry their gold mark on both maps until the first talk (as soon as met.js is there), and out of the hub the button "To Village Square" stands first (as soon as the way back is there)
+- **Names:** the hub is Village Square, the list says "Places in 13 Overworld"
+- **Same:** only what the browser hears anyway. No change in Firebase
+- **Check:** `node tests/world-map.mjs rides`
+- **Status:** On Test, not on Live. Real phones not tried yet
+
 ## 🧪 [2.897.0] — 2026-12-30 AEDT — The check of a left boat's words holds every time
 
 - tests/boats-left.mjs sometimes failed because the village's own "Talk to me!" came or went while it measured. It now puts those out of the way for that one step. Nothing changes for players.
