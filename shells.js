@@ -53,6 +53,9 @@
     /* the noticeboard (jobs.js; the plan 13pages/friends-together/JOBS.md): what a job of the day pays, so many a day; one small step of "First steps", and all six of them; all 13 pages;
        a verse from every chapter. A change of the amounts is one number here, every card and every line shows the new one. What it adds up to: jobs/earnings-jobs.js beside the plan */
     job: 10, jobDay: 3, jobStep: 5, jobFirst: 30, jobPages: 130, jobVerses: 44,
+    /* the job of the week with friends (jobs-week.js), once a week: what the merchant gives for each fish of the big order, how many that is for friends and for whoever is alone, from how
+       many one has a share; what the other two jobs bring each */
+    order: 9, orderAll: 30, orderAlone: 10, orderLeast: 3, weekJob: 40,
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
@@ -301,7 +304,7 @@
     var add = function(k, n, x){ if (n > 0) parts.push(Object.assign({ k: k, n: n }, x || {})); };
     var first = !h.purse;
     var d = h.day && h.day.k === c.day ? h.day : h.day = { k: c.day };
-    var finished = false, bagged = 0;
+    var finished = false, bagged = 0, crated = 0;
 
     if (ev.type === "round"){
       h.keys = Array.isArray(h.keys) ? h.keys : [];
@@ -374,7 +377,8 @@
       if (!ev.key || !/^[a-z]{3,10}$/.test(ev.f || "") || done_.indexOf(ev.key) >= 0 || num(d.fish) >= P.fishDay) return null;
       d.fish = num(d.fish) + 1; F.n = num(F.n) + 1; F.k = done_.concat(ev.key).slice(-12); F.s = F.s || {}; F.s[ev.f] = num(F.s[ev.f]) + 1;
       if (num(ev.cm) > num((F.cm || {})[ev.f])) (F.cm = F.cm || {})[ev.f] = Math.round(num(ev.cm));
-      var worth = P.fish - (ev.boat ? P.driver : 0); if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f });
+      var worth = P.fish - (ev.boat ? P.driver : 0), C_ = (h.jobs || {}).wk; if (C_ && C_.j === "fish" && !C_.off && !C_.full && !C_.paid && num(C_.p) < P.orderAll && !Object.keys((h.jobs || {}).on || {}).some(function(k){ return /:supper$/.test(k); })){ C_.p = num(C_.p) + 1; C_.b = C_.b || {}; C_.b[ev.f] = num(C_.b[ev.f]) + 1; C_.w = num(C_.w) + worth; bagged = worth; crated = C_.p; }      // the week's big order: into its crate, so no merchant buys it by mistake
+      else if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f });
     }
     /* The bag's fish, all of them at one tap, to a merchant: b: how many of each sort, w: what they are worth together (a fish caught aboard is worth one less, the driver has had it).
        An empty bag pays nothing, so the same sale sent twice is one */
@@ -404,8 +408,26 @@
     else if (ev.type === "job"){
       var B = h.jobs = h.jobs || {}, paid = B.p = B.p || {}, k_ = Math.floor(num(ev.k)); Object.keys(paid).forEach(function(k){ if (+k < c.day - 1 || +k > c.day + 1) delete paid[k]; });
       if (!/^[a-z]{3,12}$/.test(ev.id || "") || k_ > c.day || k_ < c.day - 1 || (paid[k_] || {})[ev.id] || Object.keys(paid[k_] || {}).length >= P.jobDay) return null;
-      var F_ = h.fish || {}, n_ = Math.floor(num(ev.fish)), have_ = bagN(F_); if (n_ > 0){ if (have_ < n_) return null; var w_ = have_ === n_ ? num(F_.w) : Math.min(num(F_.w), Math.round(num(F_.w) * n_ / have_)), todo = n_; Object.keys(F_.b).sort(function(x, y){ return num(F_.b[y]) - num(F_.b[x]) || (x < y ? -1 : 1); }).forEach(function(x){ var t_ = Math.min(todo, num(F_.b[x])); todo -= t_; F_.b[x] = num(F_.b[x]) - t_; if (!F_.b[x]) delete F_.b[x]; }); F_.w = num(F_.w) - w_; if (have_ === n_){ delete F_.b; delete F_.w; } add("sold", w_, { count: n_ }); }
+      var n_ = Math.floor(num(ev.fish)); if (n_ > 0){ var w_ = outOf(h, n_); if (w_ < 0) return null; add("sold", w_, { count: n_ }); }
       (paid[k_] = paid[k_] || {})[ev.id] = 1; if (B.on) delete B.on[k_ + ":" + ev.id]; add("job", P.job, { id: ev.id });
+    }
+    /* The job of the week (jobs-week.js), one at a time, in h.jobs.wk = { k: the week, j: which, of: the friend who began it, or not there, p: my part, b, w: the fish in the crate and what they are worth,
+       off: new fish go into the bag, paid }. do: "take" { k, j, of }, "crate" (the bag's fish, up to n), "off" { off }, "part" { p }, "back" (it is over: fish go home), "full" (it is whole), "pay" { k, alone, n: so many share, out: without a share }  */
+    else if (ev.type === "week"){
+      var J_ = h.jobs = h.jobs || {}, K = J_.wk, wk_ = Math.floor(num(ev.k)), home = function(x){ if (x && x.j === "fish" && !x.paid){ inTo(h, num(x.p), num(x.w), x); } };
+      if (ev.do === "take"){ if (["fish", "chapter", "letter"].indexOf(ev.j) < 0 || !(wk_ > 0) || num(J_.wd) >= wk_) return null; if (K && K.k === wk_ && K.j === ev.j){ if (K.paid || (K.of || "") === (ev.of || "")) return null; if (ev.of) K.of = String(ev.of); else delete K.of; } else { home(K); K = J_.wk = { k: wk_, j: ev.j, p: ev.j === "letter" ? {} : 0 }; if (ev.of) K.of = String(ev.of); } }
+      else if (!K || K.k !== wk_ || K.paid) return null;
+      else if (ev.do === "off"){ if (ev.off) K.off = 1; else delete K.off; }
+      else if (ev.do === "full"){ if (K.full) return null; K.full = 1; }
+      else if (ev.do === "crate"){ var c_n = Math.min(bagN(h.fish), Math.floor(num(ev.n)), P.orderAll - num(K.p)); if (K.j !== "fish" || K.full || c_n < 1) return null; K.w = num(K.w) + outOf(h, c_n, K); K.p = num(K.p) + c_n; }
+      else if (ev.do === "part"){ if (K.j === "chapter"){ var bit = Math.pow(2, Math.floor(num(ev.v)) - 1); if (!(ev.v >= 1 && ev.v <= 30) || hasBit(K.p, bit)) return null; K.p = num(K.p) + bit; } else if (K.j === "letter" && /^a[0-3]$/.test(ev.v || "")){ K.p = K.p || {}; if (K.p[ev.v]) return null; K.p[ev.v] = Math.floor(num(ev.at)) || c.now; } else return null; }
+      else if (ev.do === "back"){ home(K); delete J_.wk; }
+      else if (ev.do === "pay"){
+        if (num(J_.wd) >= wk_) return null; var got_ = P.weekJob;
+        if (K.j === "fish"){ var mine_ = num(K.p); got_ = 0; if (ev.alone){ if (mine_ < P.orderAlone) return null; got_ = P.order * P.orderAlone; if (mine_ > P.orderAlone) inTo(h, mine_ - P.orderAlone, Math.round(num(K.w) * (mine_ - P.orderAlone) / mine_), K); } else if (mine_ >= P.orderLeast && !ev.out) got_ = Math.round(P.order * P.orderAll / Math.max(1, Math.min(4, Math.floor(num(ev.n))))); else inTo(h, mine_, num(K.w), K); }
+        else if (K.j === "chapter" ? !(num(K.p) > 0) : !Object.keys(K.p || {}).length) got_ = 0;
+        K.paid = 1; delete K.w; delete K.b; J_.wd = wk_; J_.wn = got_; add("job", got_, { id: "week" }); }
+      else return null;
     }
     /* What stays on the board until it is done: { id: "first", s: one of its six }, { id: "pages" } once all 13 are there, { id: "verses", c: a chapter } */
     else if (ev.type === "road"){
@@ -445,8 +467,11 @@
       if (h.gift && h.gift.k === c.day && !h.gift.x){ h.gift.x = 1; add("double", num(h.gift.a)); }
     }
     if (first && ev.type !== "guest" && parts.length) add("welcome", P.welcome);
-    var made = into(h, parts, note, first, c); if (bagged) made.kept = bagged; if (gave) made.keep = gave; return made;      // kept: worth so much, once it is sold
+    var made = into(h, parts, note, first, c); if (bagged) made.kept = bagged; if (crated) made.crate = crated; if (gave) made.keep = gave; return made;      // kept: worth so much, once it is sold
   }
+  /* so many fish out of the bag, of whatever there is most of; what they are worth, or -1 when there aren't so many. to: a crate { b }. inTo: back out of one */
+  function outOf(h, n, to){ var F = h.fish || {}, have = bagN(F), w, todo = n; if (have < n) return -1; w = have === n ? num(F.w) : Math.min(num(F.w), Math.round(num(F.w) * n / have)); Object.keys(F.b || {}).sort(function(x, y){ return num(F.b[y]) - num(F.b[x]) || (x < y ? -1 : 1); }).forEach(function(x){ var t = Math.min(todo, num(F.b[x])); todo -= t; F.b[x] = num(F.b[x]) - t; if (!F.b[x]) delete F.b[x]; if (to && t){ to.b = to.b || {}; to.b[x] = num(to.b[x]) + t; } }); F.w = num(F.w) - w; if (have === n){ delete F.b; delete F.w; } return w; }
+  function inTo(h, n, w, from){ if (!(n > 0)) return; var F = h.fish = h.fish || {}, b = (from || {}).b || {}, todo = n; F.b = F.b || {}; Object.keys(b).forEach(function(x){ var t = Math.min(todo, num(b[x])); todo -= t; if (t) F.b[x] = num(F.b[x]) + t; }); if (todo > 0) F.b.crate = num(F.b.crate) + todo; F.w = num(F.w) + w; }
   function bagN(F){ var n = 0, b = (F || {}).b || {}; Object.keys(b).forEach(function(k){ n += num(b[k]); }); return n; }
   function into(h, parts, note, first, c){
     // Shells are whole, always, whoever hands them in and however they were shared out: everything that is paid comes through here
@@ -500,7 +525,9 @@
       Object.keys(gj.p || {}).forEach(function(k){ var to = mj.p[k] = mj.p[k] || {}; Object.keys(gj.p[k] || {}).forEach(function(x){ if (to[x] || Object.keys(to).length >= P.jobDay) n -= P.job; else to[x] = 1; }); });
       mj.done = mj.done || {}; mj.first = mj.first || {}; Object.keys(gj.first || {}).forEach(function(x){ if (mj.first[x]) n -= P.jobStep; else mj.first[x] = 1; });
       if ((gj.done || {}).first){ if (mj.done.first) n -= P.jobFirst; mj.done.first = 1; } if ((gj.done || {}).pages){ if (mj.done.pages) n -= P.jobPages; mj.done.pages = 1; } if ((gj.done || {}).verses){ if (mj.done.verses) n -= P.jobVerses; mj.done.verses = 1; }
-      for (var j_ = 0; j_ < 22; j_++) if (hasBit(gj.ch, Math.pow(2, j_)) && !hasBit(mj.ch, Math.pow(2, j_))) mj.ch = num(mj.ch) + Math.pow(2, j_); mj.on = Object.assign({}, gj.on, mj.on); if (!mj.way && gj.way) mj.way = gj.way; mj.seen = Math.max(num(mj.seen), num(gj.seen)); }
+      for (var j_ = 0; j_ < 22; j_++) if (hasBit(gj.ch, Math.pow(2, j_)) && !hasBit(mj.ch, Math.pow(2, j_))) mj.ch = num(mj.ch) + Math.pow(2, j_); mj.on = Object.assign({}, gj.on, mj.on); if (!mj.way && gj.way) mj.way = gj.way; mj.seen = Math.max(num(mj.seen), num(gj.seen));
+      if (gj.wd && gj.wd === mj.wd) n -= Math.min(num(gj.wn), num(mj.wn)); else if (num(gj.wd) > num(mj.wd)){ mj.wd = gj.wd; mj.wn = num(gj.wn); }      // the week's job pays once
+      if (gj.wk){ if (!mj.wk || !mj.wk.paid && !mj.wk.of && mj.wk.k < gj.wk.k){ if (mj.wk && mj.wk.j === "fish") inTo(h, num(mj.wk.p), num(mj.wk.w), mj.wk); mj.wk = copy(gj.wk); } else if (gj.wk.j === "fish" && !gj.wk.paid) inTo(h, num(gj.wk.p), num(gj.wk.w), gj.wk); } }
     if (gd.done) d.done = 1; kept(h, g);
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
@@ -1305,7 +1332,7 @@
     fish: function(o){ return run(Object.assign({ type: "fish" }, o)); }, quest: function(place){ return run({ type: "quest", place: place }); }, two: function(place, friend){ return run({ type: "two", place: place, friend: !!friend }); }, tip: function(key){ return run({ type: "tip", key: key }); },
     /* The bag of fish: what lies in it and what a merchant gives for all of it. sell(): all of it, at one tap; resolves with { n: fish, paid: shells }, or null when the bag is empty or the line is gone */
     bag: function(){
-      var h = copy(mine()), p = who() || {}, c = clock(), L = waiting(p.uid || "").filter(function(x){ return x.type === "fish" || x.type === "sell"; });      // a catch or a sale still on its way counts here already
+      var h = copy(mine()), p = who() || {}, c = clock(), L = waiting(p.uid || "").filter(function(x){ return x.type === "fish" || x.type === "sell" || x.type === "week"; });      // a catch or a sale still on its way counts here already
       if (BAG.on) L.forEach(function(x){ var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; });
       var F = h.fish || {}, n = bagN(F); return { on: !!BAG.on, n: n, pays: n ? num(F.w) : 0, sorts: n ? Object.assign({}, F.b) : {}, waits: L.some(function(x){ return x.type === "sell"; }) };
     },
@@ -1315,8 +1342,8 @@
     world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
       return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
     /* The noticeboard (jobs.js). jobs(): what is kept of it, with what is still on its way counted in, and today's number; job(), road(): pay, once */
-    job: function(o){ return run(Object.assign({ type: "job" }, o)); }, road: function(o){ return run(Object.assign({ type: "road" }, o)); },
-    jobs: function(){ var h = copy(mine()), c = clock(), day = dayOf(h, c.day); waiting((who() || {}).uid || "").forEach(function(x){ if (x.type !== "job" && x.type !== "road") return; var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; }); return { day: day, house: h.jobs || {}, known: heard || !!(who() || {}).guest, pays: { job: P.job, step: P.jobStep, first: P.jobFirst, pages: P.jobPages, verses: P.jobVerses } }; },
+    job: function(o){ return run(Object.assign({ type: "job" }, o)); }, road: function(o){ return run(Object.assign({ type: "road" }, o)); }, week: function(what, o){ return run(Object.assign({ type: "week", do: what }, o)); },
+    jobs: function(){ var h = copy(mine()), c = clock(), day = dayOf(h, c.day); waiting((who() || {}).uid || "").forEach(function(x){ if (x.type !== "job" && x.type !== "road" && x.type !== "week" && x.type !== "fish") return; var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; }); return { day: day, house: h.jobs || {}, known: heard || !!(who() || {}).guest, pays: { job: P.job, step: P.jobStep, first: P.jobFirst, pages: P.jobPages, verses: P.jobVerses, order: P.order, orderAll: P.orderAll, orderAlone: P.orderAlone, orderLeast: P.orderLeast, week: P.weekJob } }; },
     badge: function(id){ return run({ type: "badge", id: id }).then(told); },
     // v2.374.0: the account's achievements, once a page: one that was earned and never paid (the page was left in between) is paid now, without a word
     badges: function(all){

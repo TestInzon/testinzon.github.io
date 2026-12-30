@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.908.0] — 2026-12-30 AEDT — A job with friends on the noticeboard, a new one every Monday
+
+- Three jobs take turns, a new one every Monday, 00:00 in Sydney for everybody: **The big fish order** (30 fish together, the merchant in Harvest pays 9 a fish, more than anybody), **One chapter together** (every verse of it, said by one of the friends), **The travelling letter** (carried from the postie to the lake, the Mountain, Harvest and the circuit, a stretch each).
+- Whoever begins asks up to three friends. They see it in the bell, as the board's gold mark and on the board, and can join on any day of the week. Nobody has to be there at the same time.
+- A line says when a friend has added something. Once it is whole, the big news comes to everybody ("Thirty! We did it together."), and the light leads to whoever takes it.
+- Everybody gets the same: 270 shells shared out for the fish (from 3 fish on), 40 each for the other two. Only the total is shown, nobody is compared. By oneself each job has a smaller size (10 fish for 90 shells, 7 verses, 2 stretches).
+- Fish caught for the order go into its crate, not into the bag, so no merchant buys them by mistake (one switch on the card). A week that ends too early gives everybody their fish back.
+- What one has done stands on one's own profile, which only friends read, as with waves and stickers. **No Firebase change.** Off in one step: `S.JOBS_TOGETHER = false` in square.js; the rest of the board stays.
+- The postie also knows about special moves and leads to Coach Hup.
+- **Checks:** tests/check-v2-jobs-week.js (five made-up people, sixty times about half a year of weeks), tests/jobs-week.mjs (two pages, two made-up accounts, all three jobs to their stamp, EN and KO).
+- **Status:** On Test, not on Live. Two real accounts together and real phones are still to come.
+
 ## ⚡ [2.907.0] — 2026-12-30 AEDT — Coach Hup costs a phone nothing at the fountain
 
 - **From the fountain** he stands behind the terrace, out of sight, and was drawn all the same with his shadow. Now he is in the picture only for whoever is within 37 metres (`coach.js`).

@@ -48,7 +48,7 @@ var J = {
     why: ["Nobody believes a stone can hop five times. I’ll count along!", "돌이 다섯 번이나 튄다고 하면 아무도 안 믿어요. 제가 세어 볼게요!"], steps: [
       { at: ["stones"], see: "skip", n: 1, tell: ["Skip a stone five times by the water", "물가에서 돌 하나를 다섯 번 튕기기"] },
       { at: ["lake"], go: ["Tell the dove", "비둘기에게 알리기"], tell: ["Tell the dove by the lake", "호숫가 비둘기에게 알리기"], say: ["One, two, three, four, five! I saw every single one.", "하나, 둘, 셋, 넷, 다섯! 전부 봤어요."] }] },
-  tree: { kind: "verse", by: "guide", name: ["Water for the tree", "나무에 물 주기"], what: ["Say a whole verse at the village tree", "마을 나무 앞에서 한 구절 외우기"],
+  tree: { kind: "verse", by: "guide", name: ["Water for the tree", "나무에 물 주기"], what: ["Say a whole verse at the big tree", "큰 나무 앞에서 한 구절 외우기"],
     why: ["It hasn’t rained for days. A verse at the tree, and it drinks.", "며칠째 비가 안 왔어요. 나무 앞에서 말씀을 외우면 나무가 물을 마셔요."], steps: [
       { at: ["tree"], see: "tree", n: 1, tell: ["Water the tree with a verse", "말씀으로 나무에 물 주기"] },
       { at: ["guide"], go: ["Tell the guide", "길잡이에게 알리기"], tell: ["Tell the verse guide", "말씀 길잡이에게 알리기"], say: ["I heard you from here! See how green it looks already?", "여기까지 들렸어요! 벌써 푸릇푸릇해 보이죠?"] }] },

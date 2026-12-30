@@ -42,6 +42,7 @@ var W = {
   plan: ["Study plan: {n} of {t} verses learned · until {d}", "공부 계획: {t}절 중 {n}절 외움 · {d}까지"], whole: ["Type it all from memory", "모두 기억해서 써 보기"], wholeP: ["Then it counts for your study plan.", "그러면 공부 계획에 더해져요."],
   quest: ["Complete this verse, and {n} are yours.", "이 말씀을 완성하면 {n}를 드려요."], again: ["Complete this verse once more.", "이 말씀을 다시 한번 완성해 보세요."],
   done: ["Well done!", "참 잘했어요!"], miss: ["Not quite yet", "조금 아쉬워요"], after: ["It costs nothing. Next time other words will be hidden.", "잃는 것은 없어요. 다음에는 다른 말이 가려져요."],
+  crate: ["Into the crate for the big order: {n} so far.", "대량 주문 상자에 넣었어요. 지금까지 {n}마리예요."],
   bag: ["In your bag. A merchant gives you {n} for it.", "가방에 넣었어요. 상인이 {n}를 줄 거예요."],
   got: ["{n} for you", "{n}를 받았어요"], had: ["You already had today’s shells here. Come back tomorrow!", "오늘 여기 조가비는 이미 받았어요. 내일 또 오세요!"], keep: ["{what} is yours. It’s in My house.", "{what}, 이제 내 거예요. 내 집에 있어요."], neck: ["And a milk and honey necklace to wear.", "젖과 꿀 목걸이도 받았어요."], late: ["No connection just now. Your shells come as soon as you’re back online.", "지금은 연결이 끊겼어요. 다시 연결되면 조가비가 들어와요."]
 };
@@ -71,7 +72,7 @@ function whole(k){ var p = root.TPVerses && TPVerses.progress(); return !p || p.
 /* a version picked in the window while the plan asks stays with that plan, on this device */
 function version(v){ var g = root.TPVerses && TPVerses.now().goal, m = mem(); if (!g) return ""; if (v){ m.tr = {}; m.tr[g.id] = v; mem(m); } return (m.tr || {})[g.id] || g.tr; }
 /* a fish that went into the bag: what a merchant gives for it */
-function bagged(n, more){ return '<div class="wv-got wv-shells">' + TPShells.icon("big") + '<p role="status">' + escapeHTML(l(W.bag, { n: TPShells.amount(n) })) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
+function bagged(n, more, crate){ return '<div class="wv-got wv-shells">' + TPShells.icon("big") + '<p role="status">' + escapeHTML(crate ? l(W.crate, { n: crate }) : l(W.bag, { n: TPShells.amount(n) })) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
 function ask(o){
   o = o || {}; var kind = KINDS[o.kind] ? o.kind : "quest", place = o.place || "", out = { ok: null, paid: 0, left: left(kind, place), verse: "" }, free = out.left > 0;
   return (root.TPVerses ? TPVerses.fresh(900) : Promise.resolve()).then(function(){ return asked(o, kind, place, out, free); });
@@ -87,7 +88,7 @@ function asked(o, kind, place, out, free){
         out.ok = true; var n = mem(); delete n[s]; n.had = (n.had || []).concat(k).slice(-40); mem(n);
         if (!free) return (o.brings ? o.brings(0, "") : brings(0)) + far() + whole(k);
         var went = kind === "fish" ? TPShells.fish(o.fish || {}) : kind === "two" ? TPShells.two(place, !!o.friend) : TPShells.quest(place), slow = new Promise(function(ok){ setTimeout(function(){ ok("slow"); }, 3500); });
-        return Promise.race([went, slow]).then(function(r){ if (r && r.kept){ out.kept = r.kept; out.left = left(kind, place); return bagged(r.kept, o.more ? o.more(out) : "") + far() + whole(k); } out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); out.keep = r && r.keep || ""; return keepsake(out.keep) + brings(out.paid, o.more && out.paid ? o.more(out) : "") + far() + whole(k); });
+        return Promise.race([went, slow]).then(function(r){ if (r && r.kept){ out.kept = r.kept; out.left = left(kind, place); return bagged(r.kept, o.more ? o.more(out) : "", r.crate) + far() + whole(k); } out.paid = r === "slow" ? -1 : r ? r.parts.reduce(function(a, x){ return x.k === kind ? a + x.n : a; }, 0) : navigator.onLine === false ? -1 : 0; out.left = left(kind, place); out.keep = r && r.keep || ""; return keepsake(out.keep) + brings(out.paid, o.more && out.paid ? o.more(out) : "") + far() + whole(k); });
       },
       typed: function(tr){ if (root.TPVerses) TPVerses.learnt([k], tr); return far(); },
       done: function(ok, last){ if (ok === false) out.ok = false; if (!out.ok){ var n = mem(); n[s] = { k: k, last: (last || {})[k] }; mem(n); } done(out); }

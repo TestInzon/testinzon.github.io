@@ -1577,6 +1577,14 @@ RRG.wave = function(uid){
 };
 // Friends who waved lately, for the bell: { uid: { name, ts, info } }
 RRG.waves = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; if (i.waved > 0 && now - i.waved < 3 * 86400000 && i.waved < now + 600000) o[u] = { name: i.name, ts: i.waved, info: i }; }); return o; };
+/* The noticeboard's job of the week, with friends (jobs-week.js): what I have done of it, and whom I asked, stands on my own profile, as waves do. up: { "p": 3, "to/<friend>": when, "../w12": null } */
+RRG.weekNote = function(week, up){
+  const all = {}, keys = Object.keys(up || {}); if (!RRG.user || !RRG.profile || !keys.length) return Promise.resolve(false);
+  keys.forEach(function(k){ all[k.indexOf("../") ? "w" + week + "/" + k : k.slice(3)] = up[k]; });
+  return Promise.race([RRG._db.ref("users/" + RRG.user.uid + "/profile/jobs").update(all).then(function(){ return true; }), new Promise(function(ok){ setTimeout(ok, 9000, false); })]).catch(function(){ return false; });
+};
+// Friends who ask for my help with it, for the bell: { uid: { name, ts, info } }. Not once I help, or it is over
+RRG.helps = function(){ const o = {}, now = RRG.serverNow(), me = (RRG.user || {}).uid, mine = (RRG.profile || {}).jobs || {}; if (!me) return o; Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}, L = i.jobs || {}; if ((RRG.blocked || {})[u]) return; Object.keys(L).forEach(function(w){ const n = L[w] || {}, at = (n.to || {})[me]; if (typeof at === "number" && at <= now + 600000 && !n.of && !n.end && n.till > now && !(mine[w] && (mine[w].of || mine[w].end || Object.keys(mine[w].all || {}).length))) o[u] = { name: i.name, ts: at, info: i }; }); }); return o; };
 // v2.697.0: the newest sticker or verse of each friend, for the bell (stickers.js has the rest)
 RRG.gifts = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; let top = 0, k = ""; Object.keys(i.gifts || {}).forEach(function(g){ const e = i.gifts[g] || {}; if (e.t > top && e.t < now + 600000){ top = e.t; k = String(e.k || ""); } }); if (top && now - top < 3 * 86400000 && !(RRG.blocked || {})[u]) o[u] = { name: i.name, ts: top, info: i, verse: /^v-/.test(k) }; }); return o; };
 document.addEventListener("click", function(ev){ const b = ev.target.closest && ev.target.closest("[data-visit]"); if (b){ ev.preventDefault(); RRG.visit(b.getAttribute("data-visit")); } });
@@ -1603,6 +1611,7 @@ function rrgSyncFriendListeners(){
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
       info.look = value.look || null; info.home = value.home || null; info.waved = ((value.waves || {})[(RRG.user || {}).uid]) || 0;      // v2.441.0: what stands in their garage; when they last waved at mine
+      info.jobs = value.jobs || null;      // the job of the week they are on (jobs-week.js)
       info.gifts = ((value.gifts || {})[(RRG.user || {}).uid]) || null; info.got = value.got || 0;      // v2.697.0: what they left in mine; up to when they have collected (stickers.js)
       info.description = value.description || "";
       info.showCounters = value.showCounters;
