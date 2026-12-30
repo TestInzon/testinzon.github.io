@@ -9,7 +9,7 @@
      Two drawings in all, one for the small animals, one for smoke and windows each only where there are any. They live on a grid of the ground: a cell always has the same ones, so nobody sees one
      appear. Nothing here can be pressed, nothing stops anybody, nothing goes over the wire. */
 import { THREE } from './impostor-3d/stage.js';
-import { HEAD, HAZE } from './land-light.js?v=2.929.0';
+import { HEAD, HAZE } from './land-light.js?v=2.930.0';
 const rnd = (i, j, k) => { const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 const WINGS = ['#ff9d3c', '#ffd34d', '#6db7ff', '#ffffff', '#ff8fb0', '#b48bff', '#8fd96a'].map(c => new THREE.Color(c));
 export function life(o) {

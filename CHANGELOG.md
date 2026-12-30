@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.930.0] — 2026-12-30 AEDT — The villagers' hello bubbles point at whoever speaks
+
+- **folk.js:** a villager's hello has the tail every bubble has (say-tail.js), to their mouth. It had none since 2.916.0, and check-v2-tail was red on main
+- **folk.js:** two villagers side by side: whoever speaks comes first, then the nearest; a name that would lie on one of those rests until there is room
+- **folk.js:** a villager waits with their hello while the guide or the postie calls out
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ⚡ [2.929.0] — 2026-12-30 AEDT — 13 Overworld opens as quickly as before
 
 - **square.js:** the rest of the village is fetched after the first step again; at a spot far away only the trees and the land come before it

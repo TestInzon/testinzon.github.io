@@ -107,7 +107,7 @@ root.TPFolk = function(o){
     /* they look at whoever is close, and say hello once: never twice in a few minutes, never while one is busy */
     if (far < 9 && !f.asked){ f.asked = true; if (root.TPWorldVoice) TPWorldVoice.ready(f.w.voice || f.id); }
     var close = far < 4.2 || talkTo === f; if (close){ tmp = tmp || f.M.root.position.clone(); V.ground.show(me.x, me.y + (me.tall || 1.3) * .8, me.z, tmp); f.M.look(tmp); } else f.M.look(null);
-    if (far < HAIL && far > 1.2 && T - f.hail > 240 && !talkTo && !(o.busy && o.busy()) && !(o.riding && o.riding()) && Math.hypot(me.vx || 0, me.vz || 0) < 3 && Math.abs(turn(f.q, Math.atan2(me.x - f.x, me.z - f.z))) < 1.5 && !L.some(function(g){ return g !== f && T - g.hail < 12; })) hail(f);
+    if (far < HAIL && far > 1.2 && T - f.hail > 240 && !talkTo && !(o.busy && o.busy()) && !(o.riding && o.riding()) && Math.hypot(me.vx || 0, me.vz || 0) < 3 && Math.abs(turn(f.q, Math.atan2(me.x - f.x, me.z - f.z))) < 1.5 && !L.some(function(g){ return g !== f && T - g.hail < 12; })) if (!document.querySelector(".gd-sign.on")) hail(f);      // one greeting at a time: the guide's and the postie's come first
     f.acc = (f.acc || 0) + dt; if (far > 26 && f.acc < (V.light ? .1 : .05)) return; f.M.update(f.acc, now() / 1000); f.acc = 0; if (!V.light) trade(f, far, dt);
   }
   /* the finer body for the lighter one, or the other way round: once it is ready, in one step, in the same place and pose */
@@ -143,13 +143,15 @@ root.TPFolk = function(o){
   function over(){ var f = talkTo; f_ = null; talkTo = null; if (f && f.M){ f.M.talk(false); f.hail = T; } }
 
   /* ── names and hellos over their heads ── the same bubble as people's (square.css, .vl-tag) */
+  /* where they speak, in the picture, and how much room their face needs there */
+  function mouth(f, w, h){ var p = scr, up = f.M.eyes - .22, m; V.ground.show(f.x + Math.sin(f.q) * .3, f.y + up + (f.sat ? .3 : 0), f.z + Math.cos(f.q) * .3, p); m = h / (2 * Math.tan(V.cam.fov * Math.PI / 360) * Math.max(.5, p.distanceTo(V.cam.position))); p.project(V.cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h, .46 * m]; }
   function draw(w, h){
-    L.forEach(function(f){
-      var me = V.G.me, d = me ? Math.hypot(f.x - me.x, f.z - me.z) : 99, on = f.out && !!f.M && f.M.root.visible && talkTo !== f && !(o.busy && o.busy()) && (d < 8 || f.says); if (f.says && f.says.till < T) f.says = null; if (!on){ if (f.tag && !f.tag.hidden) f.tag.hidden = true; return; }
+    var put = []; /* whoever speaks first, then the nearest: a name that would lie on one of those rests until there is room */ L.slice().sort(function(a, b){ return (b.says ? 1 : 0) - (a.says ? 1 : 0) || (a.dist || 0) - (b.dist || 0); }).forEach(function(f){
+      var me = V.G.me, d = f.dist = me ? Math.hypot(f.x - me.x, f.z - me.z) : 99, on = f.out && !!f.M && f.M.root.visible && talkTo !== f && !(o.busy && o.busy()) && (d < 8 || f.says); if (f.says && f.says.till < T) f.says = null; if (!on){ if (f.tag && !f.tag.hidden) f.tag.hidden = true; return; }
       if (!f.tag){ f.tag = document.createElement("div"); f.tag.className = "vl-tag folk"; f.tag.innerHTML = '<div class="vl-says" hidden></div><div class="vl-name"></div>'; o.tags.appendChild(f.tag); }
-      var b = f.tag.firstChild, n = f.tag.lastChild, nm = l(f.w.name), s = f.says ? f.says.t : ""; if (n.textContent !== nm) n.textContent = nm; if (b.textContent !== s) b.textContent = s; if (b.hidden !== !s) b.hidden = !s;
-      scr = scr || f.M.root.position.clone(); V.ground.show(f.x, f.y + f.M.high + (f.sat ? .36 : .06), f.z, scr); scr.project(V.cam); var x = (scr.x + 1) / 2 * w, y = (1 - scr.y) / 2 * h, see = scr.z < 1 && x > -20 && x < w + 20 && y > 20 && y < h; if (f.tag.hidden !== !see) f.tag.hidden = !see; if (!see) return;
-      var key = nm + s + w; if (f.key !== key){ f.key = key; f.wide = f.tag.offsetWidth; f.tall = f.tag.offsetHeight; } var half = f.wide / 2 + 6, X = Math.max(half, Math.min(w - half, x)); y = Math.max(66 + f.tall, y); var t = "translate(" + X.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)"; if (f.at !== t) f.tag.style.transform = f.at = t; b.style.setProperty("--tip", Math.max(28 - f.wide / 2, Math.min(f.wide / 2 - 28, x - X)).toFixed(0) + "px");
+      var b = f.tag.firstChild, n = f.tag.lastChild, nm = l(f.w.name), s = f.says ? f.says.t : ""; if (n.textContent !== nm) n.textContent = nm; if (f.said !== s){ f.said = s; b.textContent = s; b._tail = null; f.tag.classList.toggle("speaks", !!s); } if (b.hidden !== !s) b.hidden = !s;
+      scr = scr || f.M.root.position.clone(); V.ground.show(f.x, f.y + f.M.high + (f.sat ? .36 : .06), f.z, scr); scr.project(V.cam); var x = (scr.x + 1) / 2 * w, y = (1 - scr.y) / 2 * h - (s ? 12 : 0) /* room for the tail */, see = scr.z < 1 && x > -20 && x < w + 20 && y > 20 && y < h; if (f.tag.hidden !== !see) f.tag.hidden = !see; if (!see) return;
+      var key = nm + s + w; if (f.key !== key){ f.key = key; f.wide = f.tag.offsetWidth; f.tall = f.tag.offsetHeight; } var half = f.wide / 2 + 6, X = Math.max(half, Math.min(w - half, x)); y = Math.max(66 + f.tall, y); var hid = put.some(function(p){ return Math.abs(p[0] - X) < p[2] + half - 8 && y > p[1] - p[3] && y - f.tall < p[1]; }); if (f.hid !== hid){ f.hid = hid; f.tag.classList.toggle("under", hid); } if (!hid) put.push([X, y, half - 6, f.tall]); var t = "translate(" + X.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-100%)"; if (f.at !== t) f.tag.style.transform = f.at = t; if (s) TPTail.head(b, [X, y], [mouth(f, w, h)], w);      // the tail every bubble has (say-tail.js), to their mouth
     });
   }
   function find(id){ return L.filter(function(f){ return f.id === id; })[0]; }
