@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📝 [2.886.0] — 2026-12-30 AEDT — The ten special moves have their names and pictures
+
+- **own-moves.js:** new: TPOwnMoves.LIST by avatar id with name, line, button word, how, icon, needs, poses, ready; did() and when() for whoever wants to cheer
+- **tests/check-v2-own-moves.js:** new
+- **Status:** On Test, not on Live, not used by a page yet. No Firebase change
+
 ## 📌 [2.885.0] — 2026-12-30 AEDT — A postie says g'day in the village, and a noticeboard has three jobs a day
 
 - **The postie:** an echidna with a cap and a satchel stands by the noticeboard. Whoever is new is greeted, gets the bag and is shown the board; "I'll explore by myself" is just as good, and nobody is stopped or walked up to. Later the postie answers short questions: getting about, vehicles, fishing, verses, friends, shells.
