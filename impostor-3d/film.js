@@ -52,7 +52,7 @@ function* making(canvas, opt, bin = {}) {
   yield; const room = PLACES[opt.place](kit); scene.add(room.group); yield;
   const table = makeTable(kit, Rt, opt.place); scene.add(table); const lamp = makeLamp(kit, opt.place); scene.add(lamp);
   yield; const A = bin.actors = []; for (let i = 0; i < opt.cast.length; i++) { const a = yield* acting(opt.cast[i], opt.place, kit, opt.people[i]); A.push(a); yield; a.root.position.set(seats[i].x, 0, seats[i].z); a.root.rotation.y = seats[i].ry; scene.add(a.root); a.s = seats[i]; a.seat = i; if (a.C.coat && a.C.coat.stale) { a.C.coat.fit(); yield; } }
-  const sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; scene.add(own.stools(kit, sat)); // a stool stands where its sitter needs it
+  const sat = A.map(a => [a.s.x * (1 + a.back / Rs), a.s.z * (1 + a.back / Rs)]), own = PLACES[opt.place].set; const stools = own.stools(kit, sat); stools.name = 'stool'; scene.add(stools); // a stool stands where its sitter needs it
   const spots = shades(sat.map(([x, z]) => ({ k: 1.35, g: { visible: true, position: V(x, room.floor, z) } }))); spots.tick(); scene.add(spots.mesh); // and a soft shade where it meets the floor, on every device
   /* where everybody is just now: at their place, or at the stand in front of the table (stand.js). Every look, camera and card goes by this, never by the chair */
   const at = seats.map(s => ({ ...s, y: 0, on: 0 })), Zs = Rs + 1.5, stand = makeStand(kit, opt.place, Zs, room.floor), note = makeNote(kit), sign = signs(), guard = makeGuardian(kit); scene.add(stand, note, guard);

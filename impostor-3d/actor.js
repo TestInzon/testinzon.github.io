@@ -19,7 +19,9 @@ export function letGo() { for (const p of hold.values()) p.then(c => c.dispose()
 /* how far back from the table somebody sits: a coat, a round tummy or folded wings need room when they lean in to write.
    Measured with every outfit in every movement; check-v21880 measures it again */
 const BACK = { kiki: 0.21, wally: 0.08, maggie: 0.30, wommy: 0.1, paddy: 0.15, koki: 0.06, roo: 0.09, koda: 0.045 };
-const UP = { wommy: 0.03, maggie: 0.02, paddy: 0.015 }; // so no foot comes out under the stool
+/* short legs are held out a little, or the feet hang lower than what one sits on and stand in the stool (L.sits in tests/clip-kit.mjs) */
+const LEGS = { wommy: 0.6, lumi: 0.3, koki: 0.5, koda: 0.2, paddy: 0.3, kiki: 0.6, maggie: 0.25 };
+const UP = { wommy: 0.03, paddy: 0.015, finn: -0.02, roo: -0.012 }; // a little higher or lower, so that everybody rests on the stool, neither in it nor above it
 const TIP = { finn: 0.37, wommy: 0.46, lumi: 0.56, koki: 0.44, koda: 0.5, paddy: 0.5, kiki: 0.88, roo: 0.42, wally: 0.48, maggie: 1.28 };
 /* the size of a hand from the point it reaches with: how far it goes on, and how thick it is */
 const PALM = { finn: [0.12, 0.06], wommy: [0.14, 0.08], lumi: [0.18, 0.2], koki: [0.45, 0.26], koda: [0.18, 0.13], paddy: [0.14, 0.08], kiki: [0.48, 0.28], roo: [0.18, 0.16], wally: [0.16, 0.13], maggie: [0.46, 0.26] };
@@ -39,7 +41,7 @@ export const makeActor = (i, place, kit, C) => { const g = acting(i, place, kit,
 export function* acting(i, place, kit, C) { // in steps, as dressing() is; C: a character from cast(); kit: { cloth, card }
   const root = new THREE.Group(), body = new THREE.Group(), hand = new THREE.Group(); root.add(body); body.add(hand);
   const K = SIZE[C.id] || 1.2, lift = clamp(0.98 - (C.info.face.eye.y - (C.info.sitDrop ?? 0.16)) * K - SEAT, 0, 0.3) + (UP[C.id] || 0), SY = SEAT + lift, BX = BACK[C.id] || 0; // somebody small sits on a cushion, so every face is at the same height
-  let cushion = null; if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = cushion = new THREE.Mesh(merge(L), kit.cloth); m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
+  let cushion = null; if (lift > 0.03) { const L = []; P(L, RB(0.66, lift + 0.05, 0.66, 0.06), '#8e2f45'); P(L, RB(0.68, 0.03, 0.68, 0.012), '#e0b04c', [0, 0.01, 0]); const m = cushion = new THREE.Mesh(merge(L), kit.cloth); m.name = 'cushion'; m.position.set(-BX, SEAT + lift / 2 - 0.02, 0); m.castShadow = m.receiveShadow = !kit.light; root.add(m); }
   C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); C.root.rotation.y = Math.PI / 2; body.add(C.root); // the film's seats look along x
   const card = kit.card ? kit.card() : null; if (card) hand.add(card);
   const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
@@ -63,7 +65,7 @@ export function* acting(i, place, kit, C) { // in steps, as dressing() is; C: a 
   A.pose = (p, t) => {
     seen(p); if (up_) sitDown();
     /* body: arms reach for where the hands are wanted, given as a turn and a height from the shoulder */
-    b.sit = 1; b.lean = p.lean * 0.8; b.turn = p.turn; b.y = p.bob; b.legL = b.legR = 0; b.chest = 0; b.tail = 0; b.roll = 0;
+    b.sit = 1; b.lean = p.lean * 0.8; b.turn = p.turn; b.y = p.bob; b.legL = b.legR = LEGS[C.id] || 0; b.chest = 0; b.tail = 0; b.roll = 0;
     const grip = {};
     for (const [s, k, q] of [['R', 1, p.armA], ['L', -1, p.armB]]) { // the film's +z is the character's own right
       const g = -k, c = Math.cos(q[1]); let x = 0.1 + c * Math.cos(q[0]) * 0.66, y = 0.44 + Math.sin(q[1]) * 0.66, z = k * (0.5 - c * Math.sin(q[0]) * 0.66);

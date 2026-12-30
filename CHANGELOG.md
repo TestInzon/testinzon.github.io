@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.994.0] — 2026-12-30 AEDT — Everybody really sits, in Stamp's hall and at Impostor's table
+
+- **stamp-cine3d.js, stamp-hall.js:** in the opening and the ending each stool stands where its character sits and is turned to their height, as at a piano (SIT, STOOL); short legs are held out, so the feet hang in front of the cushion. Nine of ten had sunk in, Kiki sat half beside it, and loose cushions hung in the air behind Paddy, Wommy and Kiki
+- **impostor-3d/actor.js:** short legs are held out here too; the feet of Wommy, Kiki, Lumi, Paddy and Maggie stood in the stools
+- **tests/clip-kit.mjs:** `sits()` asks straight down: neither above the seat, nor in it, nor beside it, and a foot that touches carries nobody. `singles()` looks into what is drawn as many of one kind, which was never measured
+- **tests/clip-stamp.mjs, clip-impostor.mjs, clip-allow.js:** use both; .14 deep in the stool was allowed because "down there nobody sees it", now .075. What somebody wears is called by its name
+- **tests/clip.mjs:** a stage by its name alone measures all of its parts; before, it said OK and had measured nothing
+- **Status:** On Test, not on Live. No Firebase change, no new file
+
 ## 🎨 [2.993.0] — 2026-12-30 AEDT — A clear picture in every chat, and windows that end with room
 
 - **Nothing half faded in a chat:** a see-through post stood right before the guide's feet, a bench or a wall before others. The picture now looks for a side with a clear view of both; where there is none you take a step aside

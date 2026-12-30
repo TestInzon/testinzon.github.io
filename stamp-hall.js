@@ -66,14 +66,18 @@ const gild = m => { m.fog = false; m.onBeforeCompile = s => { s.fragmentShader =
 export const PAPER = { w: .44, d: .55, mark: .12 };   // its size, and how far below its middle it is sealed
 export const HELD = 1.22;   // a paper held up is shown a little larger
 export const DESK = { h: 0.97, w: 1.72, d: 0.86, z: 0.80, seat: 0.45 };   // top of the desk, size, how far before the stool, how high the stool
-const cyl0 = () => { const L = []; P(L, new THREE.LatheGeometry([[0, 0], [.27, 0], [.31, .2], [.32, .5], [.30, .82], [.25, 1], [0, 1]].map(v => new THREE.Vector2(...v)), 24), v => C('#a52a22').lerp(C('#e2574a'), clamp(v.y, 0, 1))); return merge(L); };
+export const STOOL = { k: .85, r: .357 };   // how large the stool is drawn, and its cushion's radius then
+/* desk and stool come as one model: the stool is all that stands low in the middle and near: the desk's legs are 0.7 to either side, its carved front hangs a metre away */
+const apart = g => g.userData.apart || (g.userData.apart = (() => { const P = g.attributes.position, I = g.index.array, L = [[], []]; for (let i = 0; i < I.length; i += 3) { const low = [0, 1, 2].every(k => P.getY(I[i + k]) < .5 && Math.hypot(P.getX(I[i + k]), P.getZ(I[i + k])) < .5); L[+low].push(I[i], I[i + 1], I[i + 2]); }
+  return L.map(q => { const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(q); return o; }); })());
 const MODELS = {}; const models = lite => MODELS[lite] || (MODELS[lite] = baked('mountain/desk' + (lite ? '-lite' : ''), { warm: true }));
 export async function desks(seats, { lite, font }) {
   const g = new THREE.Group(), M3 = await models(!!lite), n = seats.length, Z = new THREE.Object3D(), many = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
-  /* whoever is small sits on a cushion, so that everybody's arms come over the edge */
-  const lifts = seats.map(s => s.lift || 0), pad = lifts.some(k => k) ? many(cyl0(), new THREE.MeshLambertMaterial({ vertexColors: true })) : null; if (pad) seats.forEach((s, i) => { const k = lifts[i]; Z.position.set(s.x, s.y + DESK.seat, s.z + (s.back || 0)); Z.scale.set(k ? 1 : .001, Math.max(k, .001), k ? 1 : .001); Z.updateMatrix(); pad.setMatrixAt(i, Z.matrix); }); Z.scale.set(1, 1, 1);
-  const wood = many(M3.desk.geometry, M3.desk.material); seats.forEach((s, i) => { Z.position.set(s.x, s.y, s.z); Z.updateMatrix(); wood.setMatrixAt(i, Z.matrix); });
-  if (!lite) { wood.castShadow = true; const sh = many(M3.desk.geometry, new THREE.ShadowMaterial({ opacity: .26, color: '#3a1d08', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sh.instanceMatrix = wood.instanceMatrix; sh.receiveShadow = true; }
+  /* Each stool stands where its character sits and is turned to their height, as at a piano (s.stool). Until 30 Dec 2026 all stood alike: nine of ten sank
+     into theirs, Kiki sat half beside it, and a loose cushion hung in the air behind Paddy and Wommy */
+  const [table, stool] = apart(M3.desk.geometry), sets = (geo, at) => { const wood = many(geo, M3.desk.material); seats.forEach((s, i) => { at(s); Z.updateMatrix(); wood.setMatrixAt(i, Z.matrix); }); Z.scale.set(1, 1, 1);
+    if (!lite) { wood.castShadow = true; const sh = many(geo, new THREE.ShadowMaterial({ opacity: .26, color: '#3a1d08', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); sh.instanceMatrix = wood.instanceMatrix; sh.receiveShadow = true; } return wood; };
+  sets(table, s => Z.position.set(s.x, s.y, s.z)).name = 'desk'; sets(stool, s => { Z.position.set(s.x, s.y, s.z + s.stool.z + .05 * STOOL.k); Z.scale.set(STOOL.k, s.stool.h / .465, STOOL.k); }).name = 'stool';
   /* where a desk and a stool meet the floor it is dark and soft, on every device, also where no shadow is reckoned */
   const un = tex(256, 256, (c, W) => { const blot = (x, y, rx, ry, a) => { c.save(); c.translate(x * W, y * W); c.scale(rx * W, ry * W); const q = c.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(58,30,8,${a})`); q.addColorStop(.45, `rgba(58,30,8,${a * .72})`); q.addColorStop(1, 'rgba(58,30,8,0)'); c.fillStyle = q; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore(); }; for (const x of [.32, .5, .68]) blot(x, .66, .28, .24, .30); blot(.5, .26, .24, .20, .42); });
   const under = many(new THREE.PlaneGeometry(2.9, 2.9).rotateX(-HP), new THREE.MeshBasicMaterial({ map: un, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); seats.forEach((s, i) => { Z.position.set(s.x, s.y + .016, s.z + .52); Z.updateMatrix(); under.setMatrixAt(i, Z.matrix); }); under.renderOrder = 1;

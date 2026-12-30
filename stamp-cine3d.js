@@ -14,7 +14,7 @@ import { lens } from './lens.js';
 import { world, H, LAKE } from './mountain-world.js';
 import { where } from './place-kit.js';
 import { top as summit, LIFE, HALL } from './mountain-top.js';
-import { hall, desks, numbers, bigStamp, medal, DESK, ROOM, HELD, PAPER } from './stamp-hall.js';
+import { hall, desks, numbers, bigStamp, medal, DESK, STOOL, ROOM, HELD, PAPER } from './stamp-hall.js';
 import { POSES, KIND_POSES } from './characters3d.js';
 
 /* the film's own marks; stamp-cine.js has the same numbers */
@@ -26,8 +26,10 @@ export const E = { mark: 0, up: 2000, all: 3700, blow: 4150, end: 6000 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e - a) / (b - a), 0, 1);
 
 /* hands on the desk, and two more ways to sit at a test */
-/* how each one sits: how far back, so that no belly goes into the desk, and how thick a cushion, so that short arms come over its edge */
-const SIT = { dolphin: [-.02, .03], wombat: [-.13, .03], turtle: [-.07, 0], cockatoo: [0, .18], koala: [-.12, 0], platypus: [-.18, .04], kookaburra: [-.25, .03], wallaby: [-.04, .11], magpie: [-.27, 0] };
+/* how each one sits: how far back, so that no belly goes into the desk; how high, so that short arms come over its edge. And where their stool goes, from the
+   point they sit on: its front edge, under the knees, and its top, which carries them (L.sits in tests/clip-kit.mjs) */
+const SIT = { dolphin: [-.02, .03, .49, .04], wombat: [-.13, .03, .25, .02], turtle: [-.07, 0, .25, .03], cockatoo: [0, .18, .38, .045], koala: [-.12, 0, .28, .10], platypus: [-.18, .04, .22, .02], kookaburra: [-.25, .03, .20, .04],
+  wallaby: [-.04, .11, .16, .04], magpie: [-.27, 0, .22, .04], kangaroo: [0, 0, .31, .02] };
 export const EDGE = DESK.z - DESK.d / 2;   // the desk's near edge, from the stool
 const W = { a: [.40, -.60, .70], f: [-.42, .02, .90] };
 POSES.desk = { sit: 1, L: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 }, R: { a: [.34, -.70, .62], f: [-.30, .06, .95], curl: .3 } };
@@ -97,7 +99,7 @@ export async function make(o) {
   let tab = null, actors = [], mine, peek, drop, pray, think, glee, mix = 0;
   const wipe = q => q.traverse(m => { if (m.geometry) m.geometry.dispose(); [].concat(m.material || []).forEach(x => { for (const k in x) if (x[k] && x[k].isTexture) x[k].dispose(); x.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
   async function seat(people) {
-  const me = ++mix, seats = seating(people, tall).seats.map(s => { const [back, lift] = SIT[s.avatarId] || [0, 0]; return { ...s, back, lift }; }), tab2 = await desks(seats, { lite, font: o.font }), hold = new THREE.Group(); hold.add(tab2.group); hold.visible = false; await rest();
+  const me = ++mix, seats = seating(people, tall).seats.map(s => { const [back, lift, front, top] = SIT[s.avatarId] || [0, 0, .2, .03]; return { ...s, back, lift, stool: { z: back + front - STOOL.r, h: DESK.seat + lift + top } }; }), tab2 = await desks(seats, { lite, font: o.font }), hold = new THREE.Group(); hold.add(tab2.group); hold.visible = false; await rest();
   const list = []; for (let i = 0; i < seats.length; i++) { const s = seats[i]; if (dead || me !== mix) break; list.push(await (async () => { const c = await o.character(s.avatarId, { detail: lite || s.row > 0 ? 'light' : 'full', look: s.look, seed: s.id, shadows: !lite }); const g = new THREE.Group(); g.position.set(s.x, s.y + DESK.seat + s.lift, s.z + s.back); g.add(c.root); hold.add(g); if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); return { s, i, c, g, h: c.height || 2, pose: '', face: '', fresh: true }; })()); if (o.gently) await rest(); }
   if (dead || me !== mix) { list.forEach(a => { try { a.c.dispose(); } catch (x) {} }); wipe(tab2.group); return false; }
   const old = actors, t0 = tab, h0 = holder; actors = list; tab = tab2; holder = hold; hold.visible = true; inn.add(hold); if (h0) { inn.remove(h0); old.forEach(a => { try { a.c.dispose(); } catch (x) {} }); wipe(t0.group); }
@@ -136,7 +138,7 @@ export async function make(o) {
     a.grip.kind = how === 'show' ? 'sheet' : how === 'mark' && u > -.46 ? 'stamp' : 'flat'; if (a.how !== how) { a.c.hold(how === 'show' ? { R, kind: 'sheet' } : a.grip); a.how = how; }
   }
   /* long feet hang down under the desk: sitting, they would point up, and come through its top as soon as somebody hops */
-  const FEET = { wally: .95, roo: .7 }, droop = a => { const k = FEET[a.c.id]; if (k) for (const q of [a.c.bones.footL, a.c.bones.footR]) if (q) q.rotation.x += k; };
+  const FEET = { wally: .95, roo: .7 }, LEGS = { wommy: -.75, lumi: -.4, koki: -.8, koda: -.6, paddy: -.4, kiki: -.8, maggie: -.45 } /* hanging down, short legs reached lower than what one sits on, and stood in the stool */, droop = a => { const k = FEET[a.c.id], l = LEGS[a.c.id], b = a.c.bones; if (k) for (const q of [b.footL, b.footR]) if (q) q.rotation.x += k; if (l) for (const q of [b.legL, b.legR]) if (q) q.rotation.x += l; };
   function act(a, e, t, dt) {
     const h = e - T.hall, n = (e - T.count) / T.beat, u = n >= 0 ? (n - Math.floor(n)) * T.beat / 1000 : 9, nr = n < 0 ? 0 : 3 - Math.floor(n); let pose = 'desk', face = 'smile', look = null, lean = 0, turn = 0, roll = 0, y = 0;
     const r = rnd(a.i * 3.7 + 1);

@@ -182,6 +182,7 @@ export const ALLOW = [
   { s: "move|wear", a: "^foot$", b: "^body piece [a-z]+-(dungarees|pyjamas)$", deep: .055, why: "a foot comes out of its trouser leg" },
   { s: "ride", who: "finn", a: ARM, b: "^trunk$", deep: .135, why: "short flippers on the glider's bar lie along the sides" },
   { a: ARM, b: "^(trunk|hand[LR]|forearm[LR]|arm[LR]|leg|foot|neck)$", deep: .13, why: "soft bodies: folded hands, a hand on the tummy, wings laid on" },
+  { s: "stamp", who: "wommy", a: "^handR$", b: "^head$", deep: .155, why: "the shortest arms thrown up for joy: the hand rests on the cheek" },
   { a: ARM, b: "^(head|jaw|ear)$", deep: .15, why: "a hand at the cheek or before the eyes" },
   /* sitting and riding */
   { s: "home", who: "wally", a: "^tail$", b: "^plate$", deep: .042, why: "the tip of his long tail lies on the floor and gives way when he lands from a hop" },
@@ -197,7 +198,11 @@ export const ALLOW = [
   { s: "race", a: " outside$", b: "^the car$", deep: .012, why: "nothing of a driver shows through the car's skin from outside" },
   { s: "race", a: "^(trunk|leg|tail|foot|neck)$", b: "^car$", deep: .27, why: "one sits in the seat; what is under the rim isn't seen" },
   { s: "race", a: "^(head|jaw|hand[LR]|forearm[LR])$", b: "^car$", deep: .06, why: "a hand closes round the wheel, a chin rests on the rim" },
-  { s: "stamp", a: "^(trunk|leg|tail|foot)$", b: "^stool$", deep: .14, why: "one sinks into the thick red cushion, down there nobody sees it" },
+  { s: "stamp|impostor", a: "^(trunk|leg|tail|foot)$", b: "^(stool|cushion)$", deep: .075, why: "one presses into the thick red cushion, tail feathers a little deeper. It was .14 until 30 Dec 2026, \"down there nobody sees it\", and nine of ten sat in their stools" },
+  { s: "stamp|impostor", a: "^sits deep in$", deep: .07, why: "the same, straight down" },
+  { s: "stamp", a: "^(own|(body|neck) piece .*)$", b: "^desk$", deep: .04, why: "what lies on a round tummy leans against the desk's edge with it" },
+  { s: "stamp", a: "^body piece ", b: "^stool$", deep: .05, why: "one sits on the seat of one's own pyjamas and on a coat's hem" },
+  { s: "stamp", a: "^foot$", b: "^body piece (turtle-apron|cockatoo-raincoat|platypus-fishvest)$", deep: .04, why: "drawn up when sitting a foot brushes the hem" },
   { s: "stamp", a: "^(trunk|neck)$", b: "^desk$", deep: .04, why: "a round soft tummy leans against the edge of the desk" },
   { s: "stamp", a: ARM, b: "^desk$", deep: .045, why: "a hand and the soft tip of a wing lie on the desk" },
   { s: "stamp|impostor", a: ARM, b: "^(hall|place)", deep: .065, why: "a hand lies on the desk or the table" }

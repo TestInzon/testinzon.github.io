@@ -118,6 +118,12 @@ export function points(o, lo, hi, step, each) {
 export const boxOf = o => { const s = shape(o.geometry).B, e = o.matrixWorld.elements, lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (let c = 0; c < 8; c++) { const x = s[c & 1 ? 3 : 0], y = s[c & 2 ? 4 : 1], z = s[c & 4 ? 5 : 2]; for (let k = 0; k < 3; k++) { const v = e[k] * x + e[4 + k] * y + e[8 + k] * z + e[12 + k]; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); } } return [lo, hi]; };
 export const meet = (a, b, c, d) => a[0] <= d[0] && c[0] <= b[0] && a[1] <= d[1] && c[1] <= b[1] && a[2] <= d[2] && c[2] <= b[2];
 
+/* what is drawn as many of one kind (InstancedMesh) is left out above. Here each named one of them stands for itself, so that it is measured like the rest.
+   Desks and stools of Stamp and all of Impostor's stools went unseen for that reason (27 and 30 Dec 2026) */
+const split = new WeakMap();
+export function singles(S, names) { const L = []; S.traverseVisible(q => { if (q.isInstancedMesh && names.test(q.name) && plain(q.material)) L.push(q); }); return L.flatMap(q => { let R = split.get(q); if (R) return R; const geo = q.geometry.index ? q.geometry.toNonIndexed() : q.geometry; split.set(q, R = []);
+  for (let i = 0; i < q.count; i++) { const m = new T.Mesh(geo, new T.MeshBasicMaterial()); q.getMatrixAt(i, m.matrix); m.matrixAutoUpdate = false; m.name = q.name; q.parent.add(m); m.updateMatrixWorld(true); R.push(m); } return R; }); }
+
 /* ---------- the measuring itself ---------- */
 /* everything that goes into something else, as { a, b, deep, at }: a, b are names such as "finn hat" or "handL"; deep in the character's
    own size (Finn is about 1.9 high), however small they stand in the picture */
@@ -169,6 +175,14 @@ export class Look {
     const inner = P.filter(q => Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]) < R * .5), most = Math.ceil(inner.length * .04), near = []; for (const q of inner) { near.push(off(q)); if (near.length >= most && near.filter(d => d < this.least * a.k).length >= most) return null; } const mid = near.length ? near.sort((p, q) => p - q)[most - 1] : 9;
     const sec = new Array(24).fill(9), x0 = (lo[0] + hi[0]) / 2, z0 = (lo[2] + hi[2]) / 2; for (const q of P) { const g = Math.floor((Math.atan2(q[0] - x0, q[2] - z0) / Math.PI + 1) * 12) % 24; if (sec[g] > .008 * a.k) sec[g] = Math.min(sec[g], off(q)); }
     const round = !sec.includes(9) ? sec.slice().sort((p, q) => q - p)[2] : 9, d = Math.min(mid, round); return d < 9 ? { d, at: c } : { d: Math.min(...P.map(off)), at: c }; }
+  /* somebody on a seat: neither above it nor sunk into it, straight up and down. Soft fur and feathers give a little (about .045).
+     Asked wherever somebody sits in a picture of ours: Stamp's stools, Impostor's chairs, the places to rest in 13 Overworld. touch() alone doesn't do:
+     it was told "down there nobody sees it", and Wommy sat .13 deep in the stool (30 Dec 2026) */
+  sits(a, seats, name, say) { const s = a.s, k = a.k, W = seats.map(q => world(q, s.lo, s.hi, k)), legs = s.of.includes("leg"), on = legs ? /^(trunk|leg)$/ : /^(trunk|tail)$/ /* Finn sits on his tail */, mid = legs ? "trunk" : "tail"; let deep = 0, gap = 9, at = [0, 0, 0], mids = [];
+    const under = (x, y, z) => { let h = null; for (const w of W) { const g = w.below(x, y + .25 * k, z, .9 * k); if (g !== null && (h === null || g > h)) h = g; } return h; };
+    for (let i = 0; i < s.n; i++) { const g = s.of[i]; if (!/^(trunk|leg|foot|tail)$/.test(g)) continue; const x = s.P[i * 3], y = s.P[i * 3 + 1], z = s.P[i * 3 + 2], h = under(x, y, z); if (g === mid) mids.push([y, h !== null]); if (h === null) continue; const d = (h - y) / k; if (on.test(g)) gap = Math.min(gap, -d) /* a foot that touches carries nobody */; if (d > deep) { deep = d; at = [x, y, z]; } }
+    /* what is lowest in the middle has to be over the seat, most of it: a broad tail begins behind it */ const low = Math.min(...mids.map(q => q[0])) + .06 * k, lows = mids.filter(q => q[0] < low), beside = lows.filter(q => q[1]).length < lows.length * .4;
+    this.sat = { deep, gap, beside }; if (beside) this.put(a.id, "sits beside", name, 1, at, say); else if (gap > .015) this.put(a.id, "sits in the air above", name, gap, at, say); else this.put(a.id, "sits deep in", name, deep, at, say); return this.sat; }
   others(a, b, say) { this.pairs++; const best = new Map(); for (const [p, q] of [[a, b], [b, a]]) for (let i = 0; i < p.s.n; i++) { const x = p.s.P[i * 3], y = p.s.P[i * 3 + 1], z = p.s.P[i * 3 + 2]; if (x < q.s.lo[0] || x > q.s.hi[0] || y < q.s.lo[1] || y > q.s.hi[1] || z < q.s.lo[2] || z > q.s.hi[2] || false) continue; const n = q.s.tree.deep(x, y, z, this.least * a.k); if (!n) continue; const k = p.s.of[i] + "|" + q.id + " " + q.s.tri[n.t], c = best.get(p.id + "|" + k); if (!c || c.d < n.d) best.set(p.id + "|" + k, { d: n.d, at: [x, y, z] }); } for (const [k, c] of best) this.put(...k.split("|"), c.d / a.k, c.at, say); }
   /* a foot stands on what is under it: neither in it nor above it. flying: somebody may be in the air just now; sitting: their feet stand nowhere */
   feet(a, things, say) { const s = a.s, k = a.k, own = new Set(); for (const g of new Set(s.of)) if (g === "foot") own.add(g); if (!own.size) return; const half = [[], []]; for (let i = 0; i < s.n; i++) if (s.of[i] === "foot") { v1.set(s.P[i * 3], s.P[i * 3 + 1], s.P[i * 3 + 2]); const q = a.root.worldToLocal(v1.clone()); half[q.x > 0 ? 0 : 1].push(i); }
