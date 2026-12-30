@@ -111,8 +111,19 @@ root.TPJobs = function(o){
   }
   function talk(n, x){
     x = x || {}; var s = n ? spot(n) : null, me = function(){ var m = V.G.me; return m ? [m.x, m.z] : null; }; if (f) f.end();
-    f = TPFloat({ V: V, host: o.host, at: s ? [s.at[0], s.at[1]] : me, cam: s ? undefined : false, high: x.high || (s ? /^(lake|mountain)$/.test(n) ? .62 : .92 : 1.15), tall: x.tall, clear: x.clear, near: x.near, angle: x.angle, calm: o.calm, play: o.play, label: s ? s.name : t("mine"), who: s && s.who ? s.name : "", quiet: !(s && s.who) /* the board says nothing itself */, back: function(){ return x.back ? x.back() : false; }, done: function(){ var b = body(n); if (b && b.talk) b.talk(false); f = null; view = ""; clearTimeout(hold_); if (x.done) x.done(); sync(); } });
-    var b = body(n); if (b){ if (b.talk) b.talk(true); if (b.hello) b.hello(); } return f;
+    f = TPFloat({ V: V, host: o.host, at: s ? [s.at[0], s.at[1]] : me, cam: s ? undefined : false, high: x.high || (s ? /^(lake|mountain)$/.test(n) ? .62 : .92 : 1.15), tall: x.tall, clear: x.clear, near: x.near, angle: x.angle, calm: o.calm, play: o.play, label: s ? s.name : t("mine"), who: s && s.who ? s.name : "", quiet: !(s && s.who) /* the board says nothing itself */, back: function(){ return x.back ? x.back() : false; }, done: function(){ var b = body(n); turnTo(null); if (b && b.talk) b.talk(false); f = null; view = ""; clearTimeout(hold_); if (x.done) x.done(); sync(); } });
+    var b = body(n); if (b){ turnTo(b); if (b.talk) b.talk(true); if (b.hello) b.hello(); } return f;
+  }
+  /* whoever is spoken to from behind turns round to one, and back again afterwards */
+  var turns = [];
+  function turnTo(b){
+    turns.forEach(function(x){ x.on = false; }); if (!b || !b.root || !V.G.me) return; var x = turns.filter(function(q){ return q.b === b; })[0]; if (!x){ x = { b: b, was: b.root.quaternion.clone(), a: 0, to: 0 }; turns.push(x); } x.on = true;
+  }
+  /* which way I am, seen from how they stand. Once they have turned they follow me: whoever stood too near takes a step back first (float.js) */
+  function toMe(x){ var r = x.b.root, m = V.G.me, now_ = r.quaternion.clone(); if (!m) return x.to; r.quaternion.copy(x.was); r.updateMatrixWorld(true); var p = r.worldToLocal(V.ground.show(m.x, m.y, m.z, r.position.clone())); r.quaternion.copy(now_); var a = Math.atan2(p.x, p.z); return Math.hypot(p.x, p.z) < .3 ? x.to : Math.abs(a) > 1 || x.to && Math.abs(a) > .3 ? a : 0; }
+  function turning(dt){
+    for (var i = turns.length - 1; i >= 0; i--){ var x = turns[i]; if (!x.b.root.parent){ turns.splice(i, 1); continue; } x.to = x.on ? toMe(x) : 0; var d = x.to - x.a; d = Math.atan2(Math.sin(d), Math.cos(d)); /* the short way round */
+      x.a += d * (o.calm ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(d) < .004) x.a = x.to; x.b.root.quaternion.copy(x.was).multiply(x.was.clone().setFromAxisAngle({ x: 0, y: 1, z: 0 }, x.a)); if (!x.on && !x.a) turns.splice(i, 1); }
   }
   function card(e, label){ f.show(e, { label: label }); }
   function make(h){ var d = document.createElement("div"); d.className = "jb"; d.innerHTML = h; d.addEventListener("click", pressed); return d; }
@@ -132,7 +143,7 @@ root.TPJobs = function(o){
     var s = mine(), key = (s.verse || {})[k]; if (!key){ key = TPVerses.next([]); s.verse = {}; s.verse[k] = key; kept(s); }
     var F = talk("postie"), ok_ = false; TPWorld.recite({ keys: [key], hide: 25, f: F, title: function(at){ return t(at === "done" ? "mended" : at === "miss" ? "missed" : "mend"); }, right: function(tr){ ok_ = true; var q = mine(); q.tr = tr; kept(q); advance(k, "postie"); return ""; }, done: function(){ if (ok_ && !f) near.say(t("next", { x: wordsOf(k) }), { of: "job", rank: 2, ms: 4200 }); } });
   }
-  function reads(k, n){ var key = (mine().verse || {})[k], go = function(v){ finish(k, n, (v ? t("reads", { v: v }) + " " : "") + t("glad")); }; if (!key || !root.TPReview) return go(""); TPReview.loadText(mine().tr || (ko() ? "korean" : "niv2011")).then(function(T){ var v = TPReview.verseText(T, key); go(v && v.length < 260 ? v : ""); }, function(){ go(""); }); }
+  function reads(k, n){ var key = (mine().verse || {})[k], go = function(v){ finish(k, n, (v ? (/["“”]/.test(v) ? v /* it has its own quotation marks */ : t("reads", { v: v })) + " " : "") + t("glad")); }; if (!key || !root.TPReview) return go(""); TPReview.loadText(mine().tr || (ko() ? "korean" : "niv2011")).then(function(T){ var v = TPReview.verseText(T, key); go(v && v.length < 260 ? v : ""); }, function(){ go(""); }); }
 
   /* what the world tells */
   function saw(what, x){
@@ -231,7 +242,7 @@ root.TPJobs = function(o){
   function reckon(){ var a = aim(), m = V.G.me; if (!a || !m){ line = null; return a; } if (!line || line.k !== a.k + a.n || !lineAt || Math.hypot(m.x - lineAt[0], m.z - lineAt[1]) > 3){ lineAt = [m.x, m.z]; var L = C.way(roads(), lineAt, a.s.at, Math.hypot(a.s.at[0], a.s.at[1]) > 150 ? 6 : 0) /* far out one keeps to the road: across lies the sea, or a slope */; line = { k: a.k + a.n, L: L, long: C.long(L), next: null }; line.next = C.ahead(L, 62); } return a; }
   function carries(){ if (WK && WK.carrying()) return "letter"; var s = mine(), k = s.way && s.on[s.way.k] ? s.way.k : Object.keys(s.on)[0]; var all = [k].concat(Object.keys(s.on)); for (var i = 0; i < all.length; i++){ var x = C.of(all[i]), p = x && s.on[all[i]] && C.step(x.id, s.on[all[i]]); if (p && p.carry) return p.carry; } return ""; }
   function step(dt){
-    if (dead) return; if (WK) WK.step(dt); if (P){ P._t = (P._t || 0) + dt; var m = V.G.me, d = m ? Math.hypot(m.x - POSTIE[0], m.z - POSTIE[1]) : 99, p = null; P.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d < 7){ p = step.p = step.p || P.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d < 45 || P._t > .1){ P.look(p); P.update(P._t); P._t = 0; } }
+    if (dead) return; if (turns.length) turning(dt); if (WK) WK.step(dt); if (P){ P._t = (P._t || 0) + dt; var m = V.G.me, d = m ? Math.hypot(m.x - POSTIE[0], m.z - POSTIE[1]) : 99, p = null; P.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d < 7){ p = step.p = step.p || P.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d < 45 || P._t > .1){ P.look(p); P.update(P._t); P._t = 0; } }
     if (mark) mark.step(dt, V.G.me); lastT += dt; var me = V.G.me; if (!me) return;
     if (light) light.step(dt, me.x, me.z, V.time < .5);
     if (found) found.step(dt);

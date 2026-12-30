@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.938.0] — 2026-12-30 AEDT — The first minute at the noticeboard looks right from beginning to end
+
+- Handing a job in from behind showed the villager's back. Now whoever is spoken to turns round to the player, and back again when the talk is over: the verse quokka, Coach Hup, the merchants, everybody a job leads to.
+- Whoever walks right up to somebody, or into them, takes a step back for the talk from every side now, also on a bridge or at the water's edge (before, the two could stand inside each other).
+- A verse that has quotation marks of its own is no longer put into a second pair in the faded letter's thanks.
+- Whoever comes to the square for the first time never has a lamp post, a stall or a tree between the picture and their character any more (one arrival in eight did).
+- **Checks:** tests/spot.mjs looks at 1,500 arrivals; tests/jobs.mjs hands the letter in from behind, looks at which way the villager faces before, during and after, and counts the quotation marks.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## 🧪 [2.937.0] — 2026-12-30 AEDT — The corner check knows round portraits in wide frames
 
 - **Why:** Coach Hup's row of faces at 704 px was called crooked though each face is round: the check only knew portraits exactly as wide as high

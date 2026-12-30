@@ -65,8 +65,9 @@ function Talk(o, from_){
   }
   /* whoever stands nose to nose with the speaker covers their face from nearly every side (the owner's picture, 30 Dec 2026): a step back, or to the side where there is no room, and then the talk */
   function room(){
-    var m = V.G.me, s = at(); if (o.still || o.tall || o.cam === false || !m || !s || !V.G.to || m.riding || V.G.doing && V.G.doing("me") === "sit") return; var d = Math.hypot(m.x - s[0], m.z - s[1]), a = d > .05 ? Math.atan2(m.x - s[0], m.z - s[1]) : 0; if (d < .3 || d >= ROOM - .25) return;
-    [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.5, -1.5].some(function(b){ var x = s[0] + Math.sin(a + b) * ROOM, z = s[1] + Math.cos(a + b) * ROOM; if (!V.map.free(x, z) || Math.abs(V.map.height(x, z) - V.map.height(m.x, m.z)) > .35) return false; V.G.to(x, z, Math.atan2(s[0] - x, s[1] - z)); return true; });
+    var m = V.G.me, s = at(); if (o.still || o.tall || o.cam === false || !m || !s || !V.G.to || m.riding || V.G.doing && V.G.doing("me") === "sit") return; var d = Math.hypot(m.x - s[0], m.z - s[1]), a = d > .05 ? Math.atan2(m.x - s[0], m.z - s[1]) : 0; if (d < .03 /* that is me speaking */ || d >= ROOM - .25) return;
+    /* all the way round, for whoever stands on a bridge or at the water's edge behind them; the ground may be a step higher or lower there */
+    [.35, .8].some(function(h){ return [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.5, -2.5, Math.PI].some(function(b){ var x = s[0] + Math.sin(a + b) * ROOM, z = s[1] + Math.cos(a + b) * ROOM; if (!V.map.free(x, z) || Math.abs(V.map.height(x, z) - V.map.height(s[0], s[1])) > h) return false; V.G.to(x, z, Math.atan2(s[0] - x, s[1] - z)); return true; }); });
   }
   function view(C, me, dt){
     if (dead || !open || !me) return null; if (cam.ang === null) choose(me);

@@ -261,6 +261,7 @@ function ownSaid(){ var m = root.TPOwnMoves && TPOwnMoves.of(me.avatarId); if (m
 function wingsSaid(){ if (hops_ > 3 && !wingsSaid.once && !(near.busy && near.busy())){ wingsSaid.once = 1; near.say(W[touch() ? "flyT" : "flyK"], { hint: "wings", ms: 4800 }); } }
 /* not everybody on one stone: somewhere on the south side, turned to the fountain. Whoever left a garage together (way-out.js, ?with=SEED.N) stands side by
    side: the same seed finds the same free row of six on every page, and N is one's own place in it, from the middle outwards */
+S.arrive = arrive;
 function arrive(alone){
   var T = alone ? null : /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
   function side(i, x, z, q){ var d = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 1.35; return [x + Math.cos(q) * d, z - Math.sin(q) * d]; }
