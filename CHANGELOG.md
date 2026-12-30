@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.942.0] — 2026-12-30 AEDT — Nothing right before one's feet on arrival either
+
+- Whoever arrives at Village Square for the first time has the next four metres before them free too, so no lamp post stands in front of the fountain (v2.938.0 looked only between the picture and the character).
+- **Check:** tests/spot.mjs looks at 1,500 arrivals, before and behind.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## 🗑️ [2.941.0] — 2026-12-30 AEDT — Nana Plum and Coach Hup keep voice A; the unused second recordings are off the site
 
 - **The owner:** "A for now." Both speak as they did; the eight files of voice B are gone, so nobody downloads what is never played.
