@@ -259,7 +259,7 @@ function fly(s, I, G, near, dt){
   if (W){ s.puff = beat ? Math.max(0, s.puff - dt) : Math.min(WING.puff, s.puff + dt * WING.easy); s.beat = beat; if (!I.flap) s.jumped = false; else if (D) s.jumped = true; /* whoever still holds Fly while they come down is not off again at once */ }
   else { if ((I.brake || I.jump && !s.jumped) && s.fl > .6) D = s.down = true; s.jumped = !!I.jump; }
   s.earn = Math.min(s.earn, py); var L = Math.max(s.earn + A.high, G.sky == null ? -1e9 : G.sky), first = !W && s.fl < 3 && !D && up > -.1 && s.boost !== false; s.top = L;
-  var fl = floorAt(G, s.x, s.z, py, STEP); if (fl == null) fl = py - 1; var f1 = floorAt(G, s.x + sx * s.v * .45, s.z + sz * s.v * .45, py, STEP), under_ = Math.max(fl, f1 == null ? fl : f1), hh = py - under_, wet = s.ground === "water";
+  var fl = floorAt(G, s.x, s.z, py, STEP); if (fl == null) fl = py - 1; var f1 = floorAt(G, s.x + sx * s.v * .45, s.z + sz * s.v * .45, py, STEP), under_ = Math.max(fl, f1 == null ? fl : f1), hh = py - under_, wet = s.ground === "water"; s.high = hh;
   // what comes up ahead: it goes over it by itself as long as it has the speed for that. Else it lands on it, or slides along it
   var over = 0, pull = up > .1; if (!D && (W ? go > .1 : up > -.1)) for (r = 1; r < 3 + s.sp * 1.3; r += 1){ t = under(s, G, s.x + sx * r, s.z + sz * r); if (t > py - .7 && t < py + 4 && solid(s, G, s.x + sx * r, s.z + sz * r, py - .9)) over = Math.max(over, Math.min(.62, (t + 1.1 - py) / Math.max(1.5, r - .8))); }
   var gT, a, vh, vy;
@@ -271,7 +271,7 @@ function fly(s, I, G, near, dt){
     vy = -clamp(1.1 + h1 * 1.75, 1.1, DOWN + clamp((h1 - 12) * .45, 0, DOWN)) /* the higher, the faster: from 45 metres in four seconds */ - (s.fl0 != null && s.fl0 > fl ? Math.min(4, (s.fl0 - fl) / dt) : 0) /* a slope that falls away under them */; s.fl0 = fl; s.vy += (vy - s.vy) * (1 - Math.exp(-dt * (vy > s.vy ? 14 : 4.5)));
   } else if (K && K.k !== "g" && K.t < LONG[K.k]){
     var B = bend(K.k, K.t, K.v, K.a); vh = B[0]; s.vy = B[1]; s.sp = K.v; s.gam = 0; s.gv = 0;
-    if (hh < .7 && s.vy < 0){ if (K.k === "s") K.t = LONG.s; else s.trick = null; s.vy = Math.max(s.vy, -1); s.news = true; }      // the ground came up: enough
+    if (hh < .7 && s.vy < -.1){ if (K.k === "s") K.t = LONG.s; else s.trick = null; s.vy = Math.max(s.vy, -1); s.news = true; }      // the ground came up: enough
   } else if (W){
     var g_ = K && K.k === "g", m = clamp((go - .05) / .5, 0, 1);      // hand off the stick: it stands in the air and sinks softly; pushed: it flies
     gT = beat ? .34 : g_ ? -.062 + .04 * (s.sp - 8) : -.19 + .05 * (s.sp - A.v); if (over && (beat || s.sp > 4.5)) gT = Math.max(gT, over * (beat ? 1 : .8)); if (!beat && hh < 1.6) gT = Math.max(gT, -.05 - hh * .09);
@@ -287,7 +287,7 @@ function fly(s, I, G, near, dt){
     a = -G9 * Math.sin(s.gam) - .0166 * s.sp * s.sp * (1 + s.turn * s.turn * .25) + (up > 0 ? .0166 * A.slow * A.slow * Math.min(1, up * 1.2) : 0); if (s.flare) a -= Math.max(0, s.sp - 4.4) * 1.3; s.sp = clamp(s.sp + a * dt, 3.6, A.most);
     { var k2 = over || s.flare ? 9 : 5; s.gv = clamp((s.gv || 0) + (k2 * k2 * (gT - s.gam) - 2 * k2 * (s.gv || 0)) * dt, -1.7, 1.7); s.gam += s.gv * dt; } vh = s.sp * Math.cos(s.gam); s.vy += (s.sp * Math.sin(s.gam) - s.vy) * (1 - Math.exp(-dt * 12));
   }
-  if (K){ K.t += dt; if (D || K.k === "g" ? D || beat || K.t > 1.2 && go < .1 || hh < .5 : K.t >= LONG[K.k] + AFTER[K.k]){ s.trick = null; s.news = true; } else if (K.k === "s" && K.t >= LONG.s && !K.up){ K.up = true; s.news = true; s.said.push({ what: "trick", k: "l" }); } }
+  if (K){ K.t += dt; if (D || K.k === "g" ? D || beat || K.t > 1.2 && go < .1 || hh < .5 : K.t >= LONG[K.k] + AFTER[K.k]){ s.trick = K.on ? dart(s) : null; s.news = true; if (K.on) s.said.push({ what: "trick", k: "d" }); } else if (K.k === "s" && K.t >= LONG.s && !K.up){ K.up = true; s.news = true; s.said.push({ what: "trick", k: "l" }); } }
   s.v += (Math.min(vh, D ? 99 : Math.max(4.6, ahead(s, G, s.v))) - s.v) * (1 - Math.exp(-dt * (B ? 30 : 10))); py += s.vy * dt; s.aim = s.goal = py + s.vy * 1.1; s.free = true;
   // at the end of the world, or where nothing has been fetched yet, the wind brings it round in a wide bend
   var turn = clamp(I.turn || 0, -1, 1), back = null; if (G.edge) back = G.edge(s.x + sx * 6, s.z + sz * 6); if (!back && G.known && !G.known(s.x + sx * 12, s.z + sz * 12)) back = { x: -sx - sz * .6, z: -sz + sx * .6 };
@@ -319,11 +319,13 @@ function fly(s, I, G, near, dt){
 /* ── what each bird can do up there that nobody else can ── (own-moves.js) Two quick taps on Fly. o: a whole loop, up, over and round to where it began; s: a swoop down and up again, and then a laugh;
    g: on and on without a beat, for as long as they hold their course. Races are the same for all: none of it is faster than wings are, and the way up still ends where it does for everybody.
    told in the line as one more field: the letter and how long it has gone on, in ms; everybody else works out the same curve (bend) */
-var TRICK = { koki: "o", kiki: "s", maggie: "g" }, LONG = { o: 1.15, s: 1.55, g: 1e9 }, AFTER = { o: 0, s: 1.5, g: 0 };
-function trick(s, who, G){ var k = TRICK[who], y, f, L; if (!k || s.kind !== "wings" || !s.air || s.down || s.trick) return null; y = s.alt; f = floorAt(G, s.x, s.z, y, STEP); f = y - (f == null ? y - 9 : f); L = s.top == null ? y + 3 : s.top;
+var TRICK = { koki: "o", kiki: "s", maggie: "g" }, LONG = { o: 1.15, s: 1.55, g: 1e9, d: .46 }, AFTER = { o: 0, s: 1.5, g: 0, d: 0 };
+/* tapped again while it goes on: out of it into a dive with a roll, flat and quick, never up and no faster than wings are; tapped on: the next one follows on its heels */
+function dart(s){ return { k: "d", t: 0, v: clamp((s.sp || 0) + 1.6, 6.4, 9), a: s.high == null || s.high > 2.4 ? 1.7 : 0 }; }
+function trick(s, who, G){ var k = TRICK[who], y, f, L; if (!k || s.kind !== "wings" || !s.air || s.down) return null; if (s.trick){ if (s.trick.k === "d"){ s.trick.on = true; return "more"; } if (s.trick.t < .12) return "more"; s.trick = dart(s); s.news = true; return "d"; } y = s.alt; f = floorAt(G, s.x, s.z, y, STEP); f = y - (f == null ? y - 9 : f); L = s.top == null ? y + 3 : s.top;
   s.trick = { k: k, t: 0, v: k === "o" ? clamp(s.sp || 0, 6.4, 9) : 7.5, a: k === "o" ? clamp((L - y - .1) * Math.PI / LONG.o, 3.2, 8.4) : k === "s" ? clamp(f - 1.5, 0, 5) : 0 }; s.news = true; return k; }
 /* how fast ahead and up at that moment: [ahead, up] */
-function bend(k, t, v, a){ if (k === "o"){ var th = t / LONG.o * TAU; return [v * (.5 + .5 * Math.cos(th)), a * Math.sin(th)]; } var u = t / LONG.s; return [v * (1 + .4 * Math.sin(u * Math.PI)), -a * Math.PI / LONG.s * Math.sin(u * TAU) + 1.2 * u]; }
+function bend(k, t, v, a){ if (k === "d") return [v, -a]; if (k === "o"){ var th = t / LONG.o * TAU; return [v * (.5 + .5 * Math.cos(th)), a * Math.sin(th)]; } var u = t / LONG.s; return [v * (1 + .4 * Math.sin(u * Math.PI)), -a * Math.PI / LONG.s * Math.sin(u * TAU) + 1.2 * u]; }
 /* on second thoughts: pressed again on the way down, it flies on from there */
 function onward(s){ if (!s.air || !s.down) return false; s.down = s.flare = false; s.sp = s.kind === "wings" ? 5 : 8.4; s.gam = -.08; s.gv = 0; s.vy = Math.max(s.vy, -1.5); s.fl = Math.max(s.fl, 3); s.spot = null; return true; }
 /* feet meet something: the wing's speed goes into a run, and up to a run it is no more */
@@ -370,7 +372,7 @@ function read(line){
   if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), w2 = /^(r[a-z])\.([A-Za-z0-9_-]{1,32})$/.exec(p[0]); if (w2){ p[0] = w2[1]; w2 = w2[2]; } var kind = p[0].length === 2 && p[0][0] === "r" ? NAME[p[0][1]] : null, t = /^[0-9a-z]{6,9}$/.test(p[1] || "") ? parseInt(p[1], 36) : NaN; if (!kind || !isFinite(t) || (p.length !== 4 && p.length !== 6 && p.length !== 7 && p.length !== 8)) return null;
   var a = p[2].split(","), x = num(a[0]), z = num(a[1]), q = num(p[3]), v = 0, u = 0, w = 0, h = null, to = null, V = KINDS[kind]; if (a.length !== 2 || !(Math.abs(x) <= FAR) || !(Math.abs(z) <= FAR) || !(Math.abs(q) <= 6.4)) return null;
   if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = Math.max(21.5, V.most) + .1 /* what anything goes at most: in a race all have one speed, and one push (circuit-race-core.js) */; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
-  var tr = null, tt = 0; if (p.length === 8){ tr = /^([osg])([0-9a-z]{1,3})$/.exec(p[7]); if (!tr || kind !== "wings") return null; tt = parseInt(tr[2], 36) / 1000; tr = tr[1]; }
+  var tr = null, tt = 0; if (p.length === 8){ tr = /^([osgd])([0-9a-z]{1,3})$/.exec(p[7]); if (!tr || kind !== "wings") return null; tt = parseInt(tr[2], 36) / 1000; tr = tr[1]; }
   if (p.length > 6){ var c = p[6].split(","); h = num(c[0], 10); to = num(c[1], 10); if (!FLIES_[kind] || c.length !== 2 || !(h >= -60 && h <= 400) || !(to >= -60 && to <= 400)) return null; }
   return { k: "r", kind: kind, with: w2 || null, t: t, x: x, z: z, q: q, v: v, u: u, w: w, h: h, to: to, tr: tr, tt: tt };
 }

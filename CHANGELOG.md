@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.960.0] — 2026-12-30 AEDT — Fly and your own move have a button each
+
+- **world-screen.js / .css:** X.second (the character's own move, right above Jump, Q) and X.fly (above the bag, Z); each tap counts, and neither place changes under the finger or within 0.7 s of a tap; in a row (computer, phone on its side) the move stands beside Jump
+- **ride-ui.js:** fly() says Fly, and Land in the air; Jump's place is Up for the birds, and Jump on the glider (Z.leap in ride3d.js: off it in mid air, no height counts until there is ground)
+- **move-core.js:** s.tap; on foot, in the air (dive, then "spin"), in water ("paddle"), under the earth, on a wall, asleep; small moves on the ground for Finn and the birds (flip with n 1, joy, float), Koda's reach; three new letters and one more on the wire
+- **ride-core.js, ride3d.js:** Loop, Swoop and Glide on their own button; tapped again a dive with a roll ("d"), never up, no faster than wings
+- **square-move.js:** taps are counted, not asked for; lines three a second at most; what friends hear is played in its order
+- **own-moves.js:** the birds' buttons say Loop, Swoop, Glide; Spring's new picture
+- **tests/check-v2-spam.js, tests/spam.mjs (new, in run-all)**
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.959.0] — 2026-12-30 AEDT — Walk into Stamp's hall, and take the twelve golden blessings
 
 - **world-hall.js, hall-inside.js:** the hall as a room one walks into: in and out through the open doors as often as one likes, for whoever has all 13 pages; ten blessings on white stones along the sides, the throne and the crown on the great stone, each taken from its place; the crown last, and with it the film
