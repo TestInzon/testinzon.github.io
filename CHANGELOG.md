@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.922.0] — 2026-12-30 AEDT — The race's finish is clear, and its windows know the cosy look
+
+- **After the line** nobody who drives past fills the picture any more.
+- **The race's windows** are ready for the warm paper look, for the day it is switched on for everybody.
+
 ## ✨ [2.921.0] — 2026-12-30 AEDT — Trees, rocks, houses and people have real shadows everywhere
 
 - **New** (the owner: "Should buildings rocks and trees etc have shadows", "also shadows on characters"): whatever stands in the world throws a soft shadow away from the sun, by night a fainter one away from the moon, on grass, sand, snow, slopes, roads and bridges (world-still.js). Characters, vehicles and boats get softly darker in a shade and lighter coming out, a brim or a chin throws a little of its own, a lamp warms them by night, and faces stay clear (world-lit.js).
