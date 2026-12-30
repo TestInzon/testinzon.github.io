@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.993.0] — 2026-12-30 AEDT — A clear picture in every chat, and windows that end with room
+
+- **Nothing half faded in a chat:** a see-through post stood right before the guide's feet, a bench or a wall before others. The picture now looks for a side with a clear view of both; where there is none you take a step aside
+- **The book quokka:** stands a step further from the post beside its feet
+- **The last answer has room:** on the smallest phones the guide's blue button lay on the edge of its card
+- **The coach's third answer can be reached again:** it lay out of sight on the smallest phones. A card that goes on now fades out at its foot, with a small arrow
+- **Checks:** tests/float.mjs, part "clear": guide, merchant, coach, postie, noticeboard and villagers, each from four sides, on two phones and the Fold both ways
+- **Status:** On Test. Real phones untried. No Firebase change
+
 ## 🎨 [2.992.0] — 2026-12-30 AEDT — Nobody stands behind the bar while 13 Overworld opens
 
 - The sheet with the bar lay over a villager, so only his feet showed below it. The opening pictures are taken from a new spot: benches whole at both sides, the friends round the fountain looking at whoever opens the page, and only paving where the sheet lies (FREE in square-open.js). No Firebase change.

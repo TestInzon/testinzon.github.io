@@ -16,7 +16,7 @@
    Its body: guide3d.js. Without 3D there is no village to walk in; there the study plan has the switch. */
 (function(root){
 "use strict";
-var AT = [3.5, -9.3, .16], REACH = 2.7, MET = "worldGuideMet";      // beside the village tree (0, -11.4), clear of its bed and of the river to come (tree/RIVER.md), turned to the fountain
+var AT = [4.7, -9.3, .16], REACH = 2.7, MET = "worldGuideMet";      // beside the village tree (0, -11.4), clear of its bed and of the river to come (tree/RIVER.md), turned to the fountain, and with no post right before its feet: at 3.5 one stood in the picture of every talk (30 Dec 2026)
 var W = {
   hey: ["Talk to me!", "말 걸어 주세요!"], hello: ["Say hello", "인사하기"], name: ["The verse guide", "말씀 길잡이"],
   /* what this changes comes first (the owner, 30 Dec 2026: "Make this clearer that this selection changes the verses tested in the overworld"). where: only what really asks through this setting */
