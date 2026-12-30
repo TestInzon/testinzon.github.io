@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.929.0] — 2026-12-30 AEDT — 13 Overworld opens as quickly as before
+
+- **square.js:** the rest of the village is fetched after the first step again; at a spot far away only the trees and the land come before it
+- **square-walk.js, village-painted.js:** more(true) and grow(gl, true) bring the trees alone; the fence beside the roads is built anew once its finest shapes are there
+- **tests/village-light.mjs, tests/light.json:** new case "spot far away" ("kb far"), counted up to the moment the village opens
+
 ## ✨ [2.928.0] — 2026-12-30 AEDT — On opening day the first tips come again, too
 
 - **Switched off until opening day, like the rest of the fresh start:** whoever meets the villagers, Coach Hup and the race anew also gets their first tips anew. The browser's own notes of what one has already seen go with the first hellos (`tp_folk_did`, `tp_coach`, `tp_race_how`, `tp_race_alone`).
