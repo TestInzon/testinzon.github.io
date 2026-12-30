@@ -289,9 +289,28 @@ def home(kind,look=0,mir=0,l=2):
     pc=Piece(); pc.add((V,F),'#cfc0a8',var=0); pc.ghost=('home',(kind,look,mir)); return pc
 def corners(kind,mir,x,z,ry,gap=0,steps=1,n=None): # the house's foot (and its steps) on the ground: points n metres apart, or its four corners
     x0,x1,z0,z1=PLAN[kind]['foot']; z1=max(z1,PLAN[kind]['front']) if steps else z1; a=np.linspace(x0-gap,x1+gap,2 if n is None else max(2,int((x1-x0+2*gap)/n)+1)); b=np.linspace(z0-gap,z1+gap,2 if n is None else max(2,int((z1-z0+2*gap)/n)+1)); c,s=math.cos(ry),math.sin(ry); return [(x+(-u if mir else u)*c+v*s,z-(-u if mir else u)*s+v*c) for u in a for v in b]
+# What a house stands on where the land falls away under it. (30 Dec 2026: it was one grey plate as wide as the whole plot; on a slope its bare side looked out under the walls, and beside a homestead it lay in the grass like a slab as far as the water tank.) Now as wide as the walls or posts above it, laid of stones, and the tank has a small one of its own
+FOOTING={'homestead':[(-3.12,3.12,-2.22,2.27),(3.42,5.08,-1.58,.08)],'beach':[(-4.42,4.42,-1.02,1.02)],'queenslander':[(-2.0,2.9,-1.55,2.62)]}
+def footing(W_,kind,m,k,base,seed):
+    x0,x1,z0,z1=PLAN[kind]['foot']; COL=['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4','#b3a59b','#d2c3ab']
+    for i_,(a0,a1,b0,b1) in enumerate(FOOTING.get(kind,[(x0+.14,x1-.14,z0+.17,z1-.17)])):
+        a0,a1=sorted((k*a0,k*a1)); W_.add(box(a1-a0,base-.03,b1-b0,.03),'#a39788',m @ M(((a0+a1)/2,-(base+.03)/2,(b0+b1)/2)),var=.05)
+        for side,(p,q) in enumerate((((a0,b1),(a1,b1)),((a1,b1),(a1,b0)),((a1,b0),(a0,b0)),((a0,b0),(a0,b1)))): # each side from left to right as one stands before it
+            L=math.hypot(q[0]-p[0],q[1]-p[1]); d=((q[0]-p[0])/L,(q[1]-p[1])/L); o=(-d[1],d[0]); o=(-o[0],-o[1]) if (o[0]*((a0+a1)/2-p[0])+o[1]*((b0+b1)/2-p[1]))>0 else o
+            def land(t): w=m @ np.array([p[0]+d[0]*t+o[0]*.12,0,p[1]+d[1]*t+o[1]*.12,1]); return max(gy(float(w[0]),float(w[2])),-9)-float(w[1])
+            y=-.045; r=0; low_=min(land(t) for t in np.linspace(0,L,9))
+            while y>low_+.02 and r<8:
+                h=.27+.07*R(seed*3+r+side); n=max(1,round(L/(.62+.12*R(seed+r*5+side)))); cut=[min(L,max(0,(j+((r%2)*.5 if 0<j<n else 0)+(.2*(R(seed*7+r*31+j+side*3)-.5) if 0<j<n else 0))/n*L)) for j in range(n+1)]
+                for j in range(n):
+                    a,b=cut[j]+.012,cut[j+1]-.012
+                    if b-a<.08 or y<min(land(a),land(b))+.02: continue
+                    c=COL[int(R(seed*11+r*17+j*3+side)*6)]; e=.035+.02*R(j*5+r+seed); P=lambda t,g,y_:(p[0]+d[0]*t+o[0]*g,y_,p[1]+d[1]*t+o[1]*g); u=.035; Y0,Y1=y-.012,y-h+.012; X=[P(a+u,e,Y0-u),P(b-u,e,Y0-u),P(b-u,e,Y1+u),P(a+u,e,Y1+u),P(a,-.01,Y0),P(b,-.01,Y0),P(b,-.01,Y1),P(a,-.01,Y1)]
+                    T=[(0,1,2),(0,2,3)]+[t for i in range(4) for t in ((4+i,4+(i+1)%4,(i+1)%4),(4+i,(i+1)%4,i))]; A_,B_,C_=(np.array(X[i]) for i in (0,1,2)); T=T if np.dot(np.cross(B_-A_,C_-A_),(o[0],0,o[1]))>0 else [(x,z,y_) for x,y_,z in T]
+                    W_.add((X,T),c,m,var=.06,opt=1); W_.add(([P(a,.02,Y0),P(b,.02,Y0),P(b,.02,Y1),P(a,.02,Y1)],T[:2]),c,m,var=.06,lo=1)
+                y-=h; r+=1
 def settle(kind,x,y,z,ry,at,meta,look=None,mir=0,chim=1,l=2,base=2.6): # one house: what stops whoever walks, its shade, a stone foot where the land falls away, its smoke
     look=NLOOK.get(kind,0) if look is None else look; NLOOK[kind]=look+1; look%=len(PLAN[kind]['looks']); m=M((x,y,z),(0,ry,0)); W[at].put(home(kind,look,mir,l),m); HOMES.append((kind,x,y,z,ry,mir)); x0,x1,z0,z1=PLAN[kind]['foot']; k=-1 if mir else 1
-    if base: a,b=sorted((k*(x0+.12),k*(x1-.12))); W[at].add(box(b-a,base-.03,z1-z0-.3,.03),'#a79c98',m @ M(((a+b)/2,-(base+.03)/2,(z0+z1)/2)),var=.05)
+    if base: footing(W[at],kind,m,k,base,len(HOMES))
     c=m @ np.array([k*(x0+x1)/2,0,(z0+z1)/2,1]); SOLID.append(('r',float(c[0]),float(c[2]),ry,(x1-x0)/2,(z1-z0)/2))
     for q in PLAN[kind]['chim'][:chim]: v=m @ np.array([k*q[0],q[1],q[2],1]); meta['chim'].append([round(float(t),2) for t in v[:3]])
 def fits(kind,mir,x,z,ry,ly,road=1.9): # is there room, and how high does it stand: its steps on the ground, nowhere more than a step of land inside its rooms, no foot too high in the air. None: no
@@ -874,6 +893,7 @@ def rimline(): # the fence round the village: where each post stands, on the gro
         if k==0 and out[i-1][1]==0: continue
         x,z=at(a); o.append([round(x,2),round(z,2),round(hy(a),2),k])
     print('fence:',len(o),'posts,',sum(q[3]==2 for q in o),'gates'); return o
+DAYSKY=np.array([.31,.33,.35]) # and by day: a path or a stone under trees was nearly black on weak devices, whose ground carries its shade in itself (30 Dec 2026). Only the dark is lifted, what lies in the sun stays as it was
 NIGHTSKY=np.array([.10,.13,.24]) # what comes from everywhere at night: under the trees it was black (the owner's picture, 29 Dec)
 FILES=[('square',('ground','near','bare','water')),('square-park',('park',)),('square-far',('far',))]
 if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the place anew (walk, doors, lamps ...) in a file that is baked already
@@ -889,7 +909,7 @@ elif __name__=='__main__':
             W.sky('#6a5a9a','#24307a',.80); W.light('SUN',(5,9,-9),'#a9bcff',1.9,.06)
             for x,y,z,k in meta['glow']: W.light('POINT',(x,y+.55,z),'#ffb060',150*k,.25)
         else: W.sky('#fff0da','#9ccdf6',1.15); W.light('SUN',(-9,13,9),'#fff0d2',4.6,.03)
-        lit={n:KEPT[f'{night}/{n}'] for n in ALL if f'{night}/{n}' in KEPT and KEY[n]==str(KEPT.get('key/'+n))}; todo=[n for n in ALL if n not in lit]; print(len(lit),'parts keep their light, to do:',len(todo),flush=True); lit.update(W.bake(todo,smp) if todo else {}); LIT.update({f'{night}/{n}':lit[n] for n in ALL}); res[night]={n:film((lit[n]+(NIGHTSKY if night else 0))*W.data[n]['A']+(W.data[n]['E'][:,:3] if night else W.data[n]['E'][:,3:]),1.25 if night else 1.0) for n in ALL}
+        lit={n:KEPT[f'{night}/{n}'] for n in ALL if f'{night}/{n}' in KEPT and KEY[n]==str(KEPT.get('key/'+n))}; todo=[n for n in ALL if n not in lit]; print(len(lit),'parts keep their light, to do:',len(todo),flush=True); lit.update(W.bake(todo,smp) if todo else {}); LIT.update({f'{night}/{n}':lit[n] for n in ALL}); res[night]={n:film((lit[n]+NIGHTSKY if night else np.sqrt(lit[n]**2+DAYSKY**2))*W.data[n]['A']+(W.data[n]['E'][:,:3] if night else W.data[n]['E'][:,3:]),1.25 if night else 1.0) for n in ALL}
     data=W.data
     for n in G: data[n]['S']=np.zeros(len(data[n]['V']))
     for i,(name,p) in enumerate(FILES): W.data={k:d for k,d in data.items() if k.startswith(p)}; write(out+'/'+name,W,res[1],res[0],meta if i==0 else {})

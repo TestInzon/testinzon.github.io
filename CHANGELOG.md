@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1008.0] — 2026-12-30 AEDT — Village houses stand on laid stones, and paths under trees are no longer nearly black
+
+- **Stone under the houses, no grey plates:** where the land falls away under a house one saw a bare grey plate as wide as the whole plot, beside a homestead it lay in the grass as far as the water tank. Now each house stands on a footing of laid stones as wide as its walls, and the tank has a small one (footing() in tools/blender/places/square.py).
+- **Shade that isn't black:** on weak devices, whose ground carries its shade in itself, paths and stones under trees were nearly black by day. The darkest places are lighter now, what lies in the sun is as before (DAYSKY). check-v2-square.js looks at every part of the village for it.
+- **Lighter:** the village's file is 2 to 4 % smaller. New opening pictures. No Firebase change.
+
 ## ✨ [2.1007.0] — 2026-12-30 AEDT — Paddy's bill feels what there is to do nearby
 
 - **sense3d.js (new):** three rings that lie on the land and the water, up to nine signs with the pictures of the blue button's own list (near.js), fish where the water is deep enough; everything drawn once unseen as it is fetched, so the first wave isn't missed
