@@ -18,7 +18,7 @@
 "use strict";
 var C = root.TPJobsCore, BOARD = [-6.2, 4.2, .80], POSTIE = [-3.9, 4.8, .80], MILL = [-47, 17.6], KITES = [[22.4, 3.7], [-25.8, 5.6], [13.5, 20.7], [-26.3, -17], [-25, -1.2]] /* roofs one gets up on (tests/reach.mjs) */, REACH = 2.7, MET = "worldPostieMet";
 var W = {
-  hey: ["G’day!", "안녕하세요!"], hello: ["Say hello", "인사하기"], who: ["The postie", "집배원"], board: ["Noticeboard", "게시판"], look: ["Look at the board", "게시판 보기"], mine: ["My jobs", "내가 맡은 일"],
+  hey: ["G’day!", "안녕하세요!"], hello: ["Say hello", "인사하기"], who: ["The postie", "집배원"], board: ["Noticeboard", "게시판"], look: ["See the board", "게시판 보기"], mine: ["My jobs", "내가 맡은 일"],
   first: ["G’day, and welcome! I bring the letters here. Shall I show you around?", "안녕하세요, 어서 오세요! 저는 이곳 집배원이에요. 한 바퀴 안내해 드릴까요?"], round: ["Show me around", "안내해 주세요"], alone: ["I’ll explore by myself", "혼자 둘러볼게요"],
   bag: ["Take this bag. Whatever you find goes in here.", "이 가방을 받으세요. 찾은 것은 모두 여기에 들어가요."], thanks: ["Thank you!", "고마워요!"],
   bye: ["You’ll find me by the board. There’s something new on it every day.", "저는 게시판 옆에 있을게요. 날마다 새로운 일이 붙어요."], show: ["Show me the board", "게시판 볼래요"], later: ["See you later", "나중에 봐요"],

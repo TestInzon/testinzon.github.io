@@ -57,4 +57,7 @@ check("the words were found", Object.keys(W).length > 90, Object.keys(W).length)
 const sq = read("square.js"); check("S.JOBS switches it off", /JOBS: true/.test(sq) && /S\.JOBS === false/.test(sq));
 check("it has no button of its own on the screen: the blue one, the bag's row and the map only", !/<button[^>]*class="(sq|jb-float)/.test(js) && /near\.add\(/.test(js));
 check("every hint goes through near.say", !/toast\(|alert\(/.test(bare(js))); check("the account's part goes with the house at a new start, the device's with it", /"tp_jobs\|"/.test(read("fresh.js")) && /tp_jobs\|/.test(js));
+// 8. the blue button with "+2" beside it has 154 px for its words on a phone 390 wide (near.css): none of ours is cut off there. 18 px, half a pixel over what the widest letters took
+{ const W = [...read("jobs-core.js").matchAll(/go: \["([^"]+)", "([^"]+)"\]/g), ...js.matchAll(/(?:look|hello): \["([^"]+)", "([^"]+)"\]/g), ...read("jobs-week.js").matchAll(/(?:hand|read|carry|pass): \["([^"]+)", "([^"]+)"\]/g)]; check("the buttons' words are found", W.length > 20, W.length);
+  const long = W.filter(m => m[1].length > 15 || [...m[2]].reduce((a, c) => a + (c === " " ? 5 : 18), 0) > 154).map(m => m[1] + " / " + m[2]); check("and short enough for the button", !long.length, long); }
 console.log(`check-v2-jobs: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.950.0] — 2026-12-30 AEDT — The jobs' buttons are read whole on a phone
+
+- Beside the round "+2" the blue button is narrower now, and "Hand over the letter" and "Look at the board" were cut off. They say "Give the letter" and "See the board"; fourteen words in all are shorter, the Korean ones already were.
+- **Check:** tests/check-v2-jobs.js measures every one of them against the button on a phone.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## 🎨 [2.949.0] — 2026-12-30 AEDT — Harvest is called Harvest Field
 
 - The farm beyond the bridges is Harvest Field on the sign, the map, the noticeboard, in the jobs and in the race maps. In Korean it stays 추수 들판.
