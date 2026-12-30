@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.881.0] — 2026-12-30 AEDT — Birds jump and fly, swimmers are fast, and nobody stays stuck
+
+- **world-screen.js, world-screen.css, square.js:** a second round button beside Jump for the move that is one's own (X.second, S.OWN), key Q; Jump works from a seat, a talk, the open bag and the map
+- **ride-ui.js, ride3d.js, ride.js, square-ride.js:** Fly in every jump and fall, own wings or the glider, worn or in the bag; Land in Jump's place for birds
+- **move-core.js, square-move.js:** Finn, Paddy and Lumi swim at 5.2 m/s, on the water and under it, with a stroke of their own and a leap in a bow
+- **free-net.js:** new: whoever can't get away for a second and a half is set free; report.js sends the last places along with a report
+- **tests:** new: fly-any.mjs, free.mjs, net.mjs, check-v2-free.js; more in world-screen.mjs, stuck.mjs, check-v2-move.js, check-v2-ride.js
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.880.0] — 2026-12-30 AEDT — Race friends at the race day circuit, and seal the verse you raced
 
 - **Asked by:** the owner, Dec 29: "should we allow actual racing at the racing?" and "But the racing should incorporate sealing somehow."
@@ -36,11 +45,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Check:** `node tests/stuck.mjs` drives over the whole world now and gets on and off anywhere (part `off`); three new checks in check-v2-ride, rocks in `node tests/arches.mjs`
 - **Status:** On Test, not on Live. No change in Firebase
 
-## 🧪 [2.878.0] — 2026-12-30 AEDT — A push with a first line that nobody understands is stopped
-
-- **Why:** the first line of v2.877.0 went up too long and with a sign that isn't in the guide, though tests/check-commits.js had said so: the script pushed all the same. On Dec 28 another had lost its version that way. History is never written anew, so it has to be stopped before.
-- tools/hooks/pre-push asks tests/check-commits.js about every commit that goes up to `main`, as it asks tests/check-v2-loads.js about the pages. Nothing on the site changes.
-
 ## 🐛 [2.878.0] — 2026-12-30 AEDT — The gold 13 stands firmly on its fountain
 
 - **Fountain:** the stone cup under the 13 is wider than both figures now, so the 1 no longer hangs beside it. The 13 keeps its shape and stands over the fountain's middle. The whole fountain is painted like the rest of the square: set stones, carved bowls, a ring of flowers, gold that catches the sun and keeps a soft glow at night.
@@ -49,6 +53,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **For the code:** the fountain is drawn by village-painted.js (tools/painted/village.py, fountain()); square.py keeps its shape for shade and walking only; logo13.py holds the 13's outline for both. painted3d.js knows gold. 
 - **Checks:** beside() in tests/model-kit.mjs asks of whatever is taller than wide whether its whole foot is on the top it belongs to; things.mjs, models.mjs, scenes.mjs and village-whole.mjs use it.
 - **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
+- **Pushes:** a push whose first line nobody understands is stopped (the second half of this version)
+- **Why:** the first line of v2.877.0 went up too long and with a sign that isn't in the guide, though tests/check-commits.js had said so: the script pushed all the same. On Dec 28 another had lost its version that way. History is never written anew, so it has to be stopped before.
+- tools/hooks/pre-push asks tests/check-commits.js about every commit that goes up to `main`, as it asks tests/check-v2-loads.js about the pages. Nothing on the site changes.
+
 ## 🏁 [2.877.0] — 2026-12-30 AEDT — The race day circuit's merchant is there, with the trophy hat and the finish-line cape
 
 - **Why:** the circuit opened with v2.871.0, its merchant came with nothing: before the stall one was greeted by nobody, was offered a verse, and got a cape that couldn't be worn. Four quick checks had been red since then; this was the one of them that players met.

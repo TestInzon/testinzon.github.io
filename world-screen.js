@@ -4,12 +4,14 @@
    hidden without being too hard to spot"; to the plan of the screen: "All of it." The plan with all its numbers: 13pages/friends-together/SCREEN.md.
    FOUR THINGS to press while walking on a phone (stick, map, bag, Jump), a fifth only when something is near (near.js). Nobody adds a button. A new idea is
    the blue button (near.add), a tile or a line in the bag (tile, row), or it stands on the map.
+     ONE MORE beside Jump, only for whoever can do it: a bird's Fly, a swimmer's Dive (the owner, 29 Dec 2026: the birds jump like everybody "on top of their flying button").
      const X = TPScreen({ host, stick, lang, play, calm, place, map, shells, busy, opening, push })
         X.tile({ id, icon, word: [EN, KO], key: "KeyG", at: 1, go })          one of the bag's tiles. page: () => html instead of go: a page in the same card
         X.row({ id, icon, word, key, at, go, side: () => "Call", half })      one line under the tiles; attr: more attributes for its button
                         or html: () => a line of its own making (the helper's)
         X.drop(id)      X.fresh(id)  a gold dot on the bag and the tile, until it was opened once
         X.jump({ icon, word, go, up, ring: () => 0..1 })  what my body can do just now; null: nothing     X.jumps()  as if it were pressed
+        X.second({ id, icon, word, go, up, ring })  the smaller round button above Jump, held like it, its key Q; null: nobody needs it
         X.nudge(words)      the first minute's line right above the stick, "" for none. All other words go through near.say (near.js): one line at a time
         X.open("bag" | "map" | a tile's id)   X.shut(then)   X.card   which one is open       X.stage(0..2)  the first minute: the stick alone, then Jump, then the bag
         X.away({ stick, jump, bag, map })      true: not just now (fishing, a scene)          X.paint()       X.end()
@@ -29,7 +31,7 @@ root.TPScreen = function(o){
   function put(e, h){ if (e._h !== h){ e._h = h; e.innerHTML = h; } }
   function make(tag, cls, more){ var e = D.createElement(tag); e.className = cls; Object.keys(more || {}).forEach(function(k){ e.setAttribute(k, more[k]); }); el.appendChild(e); return e; }
   var place = make("button", "ws-place", { type: "button", "data-ws": "map", "data-fades": "" }), row = make("div", "ws-row"), sheet = make("div", "ws-over"), nudge = make("p", "ws-nudge", { role: "status" });
-  row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button>'; var bag = row.firstChild, jump = row.lastChild;
+  row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button><button type="button" class="ws-b ws-jump ws-second" data-ws="second" data-fades hidden></button>'; var bag = row.firstChild, jump = row.children[1], more = row.lastChild, J2 = null, held2 = false, RING = "<svg class='ws-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47' pathLength='100'/></svg>";
   /* the way back (way-back.js), for whoever came from another page: right beside the name, however wide that is */
   var way = D.getElementById("tpBack"), wide = null; if (way && /in-world/.test(way.className)){ place.insertAdjacentElement("afterend", way);      /* not "back": that is the arrow of a page in the bag, and until v2.792.0 this name took its place, so the arrow did nothing */
     if (window.ResizeObserver){ wide = new ResizeObserver(function(){ el.style.setProperty("--ws-place", place.offsetWidth + "px"); }); wide.observe(place); } }
@@ -41,8 +43,9 @@ root.TPScreen = function(o){
   function paint(){
     if (dead) return; var p = o.place(); put(place, ic(p.icon || "map") + "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && card !== "map");
-    if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? "<svg class='ws-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47' pathLength='100'/></svg>" : ""));
-    el.classList.toggle("ws-first", stage < 1); jump.hidden = !J || stage < 1 || !!off.jump; bag.hidden = stage < 2 || !!off.bag; place.hidden = !!off.map; if (o.stick) o.stick.hidden = !!off.stick; el.classList.toggle("ws-nojump", jump.hidden);
+    if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? RING : ""));
+    if (J2) put(more, ic(J2.icon) + "<span>" + esc(l(J2.word)) + "</span>" + kbd("Q") + (J2.ring ? RING : ""));
+    el.classList.toggle("ws-first", stage < 1); jump.hidden = !J || stage < 1 || !!off.jump; bag.hidden = stage < 2 || !!off.bag; place.hidden = !!off.map; if (o.stick) o.stick.hidden = !!off.stick; el.classList.toggle("ws-nojump", jump.hidden); more.hidden = !J2 || stage < 1 || !!off.jump; el.classList.toggle("ws-two", !more.hidden);
     draw();
   }
   function head(words, back){ var s = o.shells && card === "bag" ? o.shells() : ""; return '<div class="ws-head">' + (back ? '<button type="button" data-ws="back" aria-label="' + esc(l(W.back)) + '">' + RRG.ic("left") + "</button>" : "") + "<h2>" + esc(words) + "</h2>" + (s ? '<p aria-label="' + esc(l(W.shells)) + '">' + s + "</p>" : "") + '<button type="button" data-ws="shut" aria-label="' + esc(l(W.close)) + '">' + RRG.ic("x") + "</button></div>"; }
@@ -76,28 +79,34 @@ root.TPScreen = function(o){
   function nudged(words){ if (words) nudge.textContent = words; nudge.classList.toggle("on", !!words); }
 
   /* ── hands ── */
-  function jumps(){ if (!J || jump.hidden || o.busy && o.busy("jump")) return false; J.go(); return true; }
+  function jumps(){ if (!J || jump.hidden && (stage > 0 || off.jump) /* the key works from the first step on, the button comes a moment later */ || o.busy && o.busy("jump")) return false; J.go(); return true; }
   function let_(){ if (held && J && J.up) J.up(); held = false; jump.classList.remove("down"); }
   jump.addEventListener("pointerdown", function(e){ if (e.button > 0) return; e.preventDefault(); held = true; jump.classList.add("down"); try { jump.setPointerCapture(e.pointerId); } catch(x){} jumps(); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ jump.addEventListener(n, let_); });
+  /* the one above it works in the same way, by itself: both can be down at once */
+  function seconds(){ if (!J2 || more.hidden || o.busy && o.busy("jump")) return false; held2 = true; more.classList.add("down"); J2.go(); return true; }
+  function let2(){ if (held2 && J2 && J2.up) J2.up(); held2 = false; more.classList.remove("down"); }
+  more.addEventListener("pointerdown", function(e){ if (e.button > 0) return; e.preventDefault(); try { more.setPointerCapture(e.pointerId); } catch(x){} seconds(); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ more.addEventListener(n, let2); });
   function clicked(e){
     var b = e.target.closest("[data-ws]"); if (!b){ if (e.target === sheet) shut(); return; } var a = b.getAttribute("data-ws"); if (e.detail > 0) b.blur();
-    if (a === "jump"){ if (e.detail === 0){ held = true; jumps(); let_(); } } else if (a === "bag" || a === "map") { if (card === a || a === "bag" && card && card !== "map") shut(); else open(a); } else if (a === "shut") shut(); else if (a === "back") back(); else if (a === "use") use(b.getAttribute("data-id"), "press");
+    if (a === "jump"){ if (e.detail === 0){ held = true; jumps(); let_(); } } else if (a === "second"){ if (e.detail === 0){ seconds(); setTimeout(let2, 900); } } else if (a === "bag" || a === "map") { if (card === a || a === "bag" && card && card !== "map") shut(); else open(a); } else if (a === "shut") shut(); else if (a === "back") back(); else if (a === "use") use(b.getAttribute("data-id"), "press");
   }
   function typing(e){ var t = e.target; return e.ctrlKey || e.metaKey || e.altKey || t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== "range" || t.isContentEditable) || !!D.querySelector("[aria-modal='true']"); }
   function key(e){
     if (dead || typing(e)) return; if (e.key === "Escape"){ if (card){ e.preventDefault(); e.stopPropagation(); shut(); } return; } if (e.repeat){ if (e.code === "Space" && held) e.preventDefault(); return; }
-    if (e.code === "Space"){ if (e.target && e.target.closest && e.target.closest("button, a, input")) return; e.preventDefault(); if (card) return; held = true; jump.classList.add("down"); jumps(); return; }
+    if (e.code === "Space"){ if (e.target && e.target.closest && e.target.closest("button, a, input")) return; e.preventDefault(); /* the bag or the map open: one jumps all the same */ held = true; jump.classList.add("down"); jumps(); return; }
+    if (e.code === "KeyQ" && J2){ e.preventDefault(); seconds(); return; }
     if (card && /^Digit[1-9]$/.test(e.code)){ var b = (fl ? pack : sheet).querySelectorAll(".ws-in button:not([hidden])")[+e.code.slice(5) - 1]; if (b){ e.preventDefault(); b.click(); } return; }
     if (e.code === "KeyB" && !bag.hidden || e.code === "KeyM" && !place.hidden){ if (o.busy && o.busy("key")) return; e.preventDefault(); var k = e.code === "KeyB" ? "bag" : "map"; if (card === k || k === "bag" && card && card !== "map") shut(); else open(k); return; }
     if (stage < 2 || off.bag || o.busy && o.busy("key")) return; Object.keys(tiles).some(function(id){ if (tiles[id].key !== e.code) return false; e.preventDefault(); if (card === id) shut(); else use(id, "key"); return true; });
   }
-  function keyUp(e){ if (e.code === "Space") let_(); }
-  el.addEventListener("click", clicked); root.addEventListener("keydown", key, true); root.addEventListener("keyup", keyUp, true); root.addEventListener("blur", let_); root.addEventListener("popstate", popped);
-  on.push(function(){ el.removeEventListener("click", clicked); root.removeEventListener("keydown", key, true); root.removeEventListener("keyup", keyUp, true); root.removeEventListener("blur", let_); root.removeEventListener("popstate", popped); });
+  function keyUp(e){ if (e.code === "Space") let_(); else if (e.code === "KeyQ") let2(); }
+  el.addEventListener("click", clicked); root.addEventListener("keydown", key, true); root.addEventListener("keyup", keyUp, true); root.addEventListener("blur", let_); root.addEventListener("blur", let2); root.addEventListener("popstate", popped);
+  on.push(function(){ el.removeEventListener("click", clicked); root.removeEventListener("keydown", key, true); root.removeEventListener("keyup", keyUp, true); root.removeEventListener("blur", let_); root.removeEventListener("blur", let2); root.removeEventListener("popstate", popped); });
   return {
     get card(){ return card; }, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known,
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
-    fresh: function(id){ if (!known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); },
+    fresh: function(id){ if (!known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, second: function(j){ if ((j && j.id) === (J2 && J2.id)) return; if (!j || J2) let2(); J2 = j || null; paint(); },
+    ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); if (J2 && J2.ring) more.style.setProperty("--ring", (J2.ring() * 100).toFixed(1)); },
     stage: function(n){ if (n === undefined) return stage; if (n !== stage){ var grown = n > stage; stage = n; paint(); if (grown){ var b = n > 1 ? bag : jump; b.classList.add("new"); setTimeout(function(){ b.classList.remove("new"); }, 1200); } } return stage; },
     away: function(x){ off = x || {}; paint(); }, end: function(){ dead = true; if (wide) wide.disconnect(); on.forEach(function(f){ f(); }); [place, row, sheet, nudge].forEach(function(e){ e.remove(); }); }
   };

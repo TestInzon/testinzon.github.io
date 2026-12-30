@@ -1,6 +1,6 @@
 // tests/village-kit.mjs: opens the real village page alone, against a pretend Firebase, for checks and tools (move.mjs, tools/tops.mjs).
 //   const K = await village({ gfx })      null: no browser here
-//   const p = await K.open([w, h, mouse], "en", { who, look, gfx, first, blind, q })      the page once the village stands; blind: nothing is drawn, many times quicker. In it: V, n2(list)
+//   const p = await K.open([w, h, mouse], "en", { who, look, house, gfx, first, blind, q })      the page once the village stands; blind: nothing is drawn, many times quicker. In it: V, n2(list)
 //   await K.hand(p)      time goes on only when it is told to: ff(seconds, steps a second, see) in the page         p.errs      what went wrong in it         K.end()
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 export async function village(k = {}){
@@ -15,7 +15,7 @@ export async function village(k = {}){
       const p = await (await b.createBrowserContext()).newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message.slice(0, 300))); await p.setViewport({ width: size[0], height: size[1], deviceScaleFactor: 1, isMobile: !size[2], hasTouch: !size[2] }); await p.evaluateOnNewDocument(pretendFirebase);
       await p.evaluateOnNewDocument((lang, o) => {
         const UID = "pretend00000000000000mine1", now = Date.now(), u = { uid: UID, isAnonymous: false, displayName: "Grace", email: "g@example.com", emailVerified: true, providerData: [{ providerId: "google.com" }], metadata: {}, getIdToken: () => Promise.resolve("x"), getIdTokenResult: () => Promise.resolve({ claims: {} }), reload: () => Promise.resolve() };
-        firebase.auth().currentUser = u; __tree.usernames = { grace: UID }; __tree.users = { [UID]: { profile: { username: "Grace", displayName: "Grace", avatarId: o.who || "koala", look: o.look || {}, createdAt: 1 }, house: { told: 1, gift: { n: 1, k: Math.floor((now - new Date().getTimezoneOffset() * 6e4) / 864e5), at: now, a: 5 }, purse: { earned: 90, spent: 0, today: 0, dayAt: 1 } }, prefs: { tips: false } } };
+        firebase.auth().currentUser = u; __tree.usernames = { grace: UID }; __tree.users = { [UID]: { profile: { username: "Grace", displayName: "Grace", avatarId: o.who || "koala", look: o.look || {}, createdAt: 1 }, house: { ...(o.house || {}), told: 1, gift: { n: 1, k: Math.floor((now - new Date().getTimezoneOffset() * 6e4) / 864e5), at: now, a: 5 }, purse: { earned: 90, spent: 0, today: 0, dayAt: 1 } }, prefs: { tips: false } } };
         try { localStorage.setItem("tp_lang", lang); localStorage.setItem("tp_gfx", o.gfx || "low"); if (!o.first){ localStorage.setItem("tp_sq_how", "3"); localStorage.setItem("tp_sq_sprint", "1"); } } catch (e){} window.TPHome3D = 1;
         if (o.blind) for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(f => { C.prototype[f] = function(){}; });
       }, lang, o);

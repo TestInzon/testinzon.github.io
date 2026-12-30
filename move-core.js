@@ -36,8 +36,10 @@ var M = {
   step: .5,  r: .22, hands: 1.55,                  /* goes up without noticing, half as wide as somebody is, how high above the feet the hands find an edge */
   steep: 1.32, late: .13, early: .16, rhythm: .24, /* rise a metre that nobody stands on; seconds */
   climb: 2.5, dash: 3.7, spurt: 6.2,               /* m/s up a wall, sprinting, and what the button adds for a moment */
-  swim: 2.3, dive: 3.3, chin: 1.0, room: 1.9, sink: 2.1, lift: 2.8, /* so deep the water has to be to dive in it; m/s down and up */                 /* m/s in the water; Lumi, Paddy and Finn, on top and under it, in the reef too; how deep one lies in it */
+  swim: 2.3, dive: 5.2, fins: 5.2, chin: 1.0, room: 1.9, sink: 2.1, lift: 2.8, /* so deep the water has to be to dive in it; m/s down and up */                 /* m/s in the water; Lumi, Paddy and Finn, on top and under it, in the reef too; how deep one lies in it */
 };
+/* born in the water (the owner, 29 Dec 2026: "Allow swimmers like lumi paddy and finn to swim faster and dive without helmet") */
+var FINS = { finn: 1, paddy: 1, lumi: 1 };
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
 function turnTo(a, b){ var d = b - a; return d - Math.round(d / TAU) * TAU; }
 function up(h, g){ return Math.sqrt(2 * (g || M.up) * h); }
@@ -64,7 +66,7 @@ function jump(s, I){
 }
 /* the hands look for an edge ahead: [x, z, how high] or null */
 function edge(s, G, dx, dz, reach){ var i, d, h, best = null; for (d = .30; d <= .62; d += .08){ var x = s.x + dx * d, z = s.z + dz * d; h = G.wall(x, z, s.y); if (h < s.y + .30 || h > s.y + reach) continue; if (G.out(x, z)) return null; var a = x + dx * .22, b = z + dz * .22; if (G.wall(a, b, h + .05) > h + M.step) continue; /* it goes on up: no edge yet */ var f = G.floor(a, b, h + .1); if (Math.abs(f - h) > .5 || f < s.y + .25) { a = x; b = z; f = h; } if (G.wall(a, b, f + .05) > f + M.step) continue; best = [a, b, f]; break; } return best; }
-function pull(s, e, fast){ var h = e[2] - s.y; s.grab = { x0: s.x, y0: s.y, z0: s.z, x: e[0], y: e[2], z: e[1], T: fast ? .13 + .09 * h : .20 + .13 * h, v: fast ? spd(s) : Math.max(1.6, spd(s) * .55), dx: 0, dz: 0 }; var l = Math.hypot(e[0] - s.x, e[1] - s.z) || 1; s.grab.dx = (e[0] - s.x) / l; s.grab.dz = (e[1] - s.z) / l; s.on = false; s.kind = fast ? "over" : "ledge"; set(s, fast ? "over" : "ledge"); told(s, fast ? "over" : "grab", h); }
+function pull(s, e, fast){ var h = e[2] - s.y; s.grab = { x0: s.x, y0: s.y, z0: s.z, x: e[0], y: e[2], z: e[1], T: (fast ? .13 + .09 * Math.max(0, h) : .20 + .13 * h) + .05 * Math.max(0, Math.hypot(e[0] - s.x, e[1] - s.z) - 1.6), v: fast ? spd(s) : Math.max(1.6, spd(s) * .55), dx: 0, dz: 0 }; var l = Math.hypot(e[0] - s.x, e[1] - s.z) || 1; s.grab.dx = (e[0] - s.x) / l; s.grab.dz = (e[1] - s.z) / l; s.on = false; s.kind = fast ? "over" : "ledge"; set(s, fast ? "over" : "ledge"); told(s, fast ? "over" : "grab", h); }
 /* one step through the air or over the ground, as far as it goes; slides along what is in the way. Answers the wall it met, or null */
 var N_ = { x: 0, z: 0, top: 0 }, N2 = { x: 0, z: 0, top: 0 };
 function go(s, G, y, dt){
@@ -101,10 +103,10 @@ function one(s, I, G){
   if (s.mode === "swim" && I.under && sea !== null && deep(G, s.x, s.z) > M.room){ s.press = 9; s.vy = -2.4; s.on = false; s.kind = "swim"; s.lay = 0; set(s, "dive"); told(s, "under", 1); return; }
   if (s.mode === "swim"){
     if (sea === null){ y = G.floor(s.x, s.z, s.y + .5); s.on = true; s.y = Math.max(y, s.y); s.vy = 0; set(s, "ground"); s.since = 9; s.n = 0; s.kind = ""; return; }
-    want = l * (s.fin ? M.dive : M.swim) * (I.run ? 1.25 : 1); s.vx += (ix * want - s.vx) * (1 - Math.exp(-dt * 2.6)); s.vz += (iz * want - s.vz) * (1 - Math.exp(-dt * 2.6)); var line = sea - M.chin; s.vy += ((line - s.y) * 26 - s.vy * 5) * dt; s.y += s.vy * dt; if (l) s.q += turnTo(s.q, Math.atan2(ix, iz)) * (1 - Math.exp(-dt * 5));
+    want = l * (s.fin ? M.fins : M.swim) * (I.run ? 1.25 : 1); var grip = s.fin ? l ? 4.2 : 1.7 : 2.6; /* fins bite at once and glide on */ s.vx += (ix * want - s.vx) * (1 - Math.exp(-dt * grip)); s.vz += (iz * want - s.vz) * (1 - Math.exp(-dt * grip)); var line = sea - M.chin; s.vy += ((line - s.y) * 26 - s.vy * 5) * dt; s.y += s.vy * dt; if (l) s.q += turnTo(s.q, Math.atan2(ix, iz)) * (1 - Math.exp(-dt * 5));
     if (e = G.back && G.back(s.x, s.z)){ s.vx += (e.x * 5 - s.vx) * dt * 1.6; s.vz += (e.z * 5 - s.vz) * dt * 1.6; } /* far out the current brings everybody home, there is no wall */
     w = go(s, G, sea - .1, dt); if (w || s.press < M.early){ var dx = l ? ix : Math.sin(s.q), dz = l ? iz : Math.cos(s.q), y0 = s.y; s.y = sea - .75; e = (w && l || s.press < M.early) && edge(s, G, dx, dz, 1.75); if (e && (l || s.press < M.early)){ pull(s, e, false); return; } s.y = y0; }
-    if (w && !w.end && l && w.top > sea + .8 && -(ix * w.x + iz * w.z) > .6 && s.press < M.early){ hang(s, w); s.vy = M.spurt; return; } if (w && wants(s, G, w, ix, iz, l, false)) return; if (!w) s.lay = 0; if (w) against(s, w); if (s.press < M.early && s.t > .3){ s.press = 9; s.vx += (l ? ix : Math.sin(s.q)) * 2.2; s.vz += (l ? iz : Math.cos(s.q)) * 2.2; s.vy = up(l ? 1.9 : 1.6); s.kind = "stroke"; s.n = 0; s.on = false; s.held = true; s.leapt = false; s.air = 0; set(s, "air"); told(s, "stroke", 1); } return;
+    if (w && !w.end && l && w.top > sea + .8 && -(ix * w.x + iz * w.z) > .6 && s.press < M.early){ hang(s, w); s.vy = M.spurt; return; } if (w && wants(s, G, w, ix, iz, l, false)) return; if (!w) s.lay = 0; if (w) against(s, w); if (s.press < M.early && s.t > (s.fin ? .12 : .3)){ v = spd(s); s.press = 9; s.vx += (l ? ix : Math.sin(s.q)) * 2.2; s.vz += (l ? iz : Math.cos(s.q)) * 2.2; if (spd(s) > M.most) push(s, M.most); s.vy = up((l ? 1.9 : 1.6) + (s.fin ? clamp(v - 2, 0, 4.5) * .42 : 0)); /* a dolphin's leap: the faster, the higher */ s.kind = "stroke"; s.n = 0; s.on = false; s.held = true; s.leapt = false; s.air = 0; set(s, "air"); told(s, "stroke", 1); } return;
   }
   if ((s.mode === "ground" || s.mode === "slide" || s.mode === "skid") && G.chute && chute(s, G)) return;
   if (s.mode === "slide"){
@@ -174,7 +176,7 @@ function dive(s, I, G, sea, ix, iz, l){
   if (s.y >= top){ s.y = top; if (sea === null){ if (s.vy > 0) s.vy = 0; } /* below a bridge: on, and up behind it */ else if (up_ || s.t > .5){ s.press = 9; set(s, "swim"); told(s, "surface", 1); } }
 }
 function kick(s){ var v = Math.max(M.away, Math.min(6, spd(s))), tx = s.vx - (s.vx * s.wx + s.vz * s.wz) * s.wx, tz = s.vz - (s.vx * s.wx + s.vz * s.wz) * s.wz; s.vx = s.wx * v + tx * .6; s.vz = s.wz * v + tz * .6; s.q = Math.atan2(s.vx, s.vz); s.vy = up(M.kick); s.kind = "kick"; s.n = 1; s.held = true; s.press = 9; s.wall = 9; s.off = 0; s.leapt = false; s.air = 0; set(s, "air"); told(s, "kick", v); }
-function wet(s, sea){ told(s, "splash", Math.max(1, -s.vy)); s.vy = Math.max(-5, s.vy * .45); s.on = false; s.kind = "swim"; s.n = 0; push(s, Math.min(spd(s), 3)); set(s, "swim"); }
+function wet(s, sea){ told(s, "splash", Math.max(1, -s.vy)); s.vy = Math.max(-5, s.vy * .45); s.on = false; s.kind = "swim"; s.n = 0; push(s, Math.min(spd(s), s.fin ? M.fins * 1.25 : 3)); set(s, "swim"); }
 /* feet stay on the ground over bumps and down slopes; past an edge one falls */
 function follow(s, G, was, most){ var y = G.floor(s.x, s.z, s.y), d = y - s.y; if (d < -Math.max(.16, spd(s) * DT * most + .05)){ s.on = false; s.air = 0; s.vy = 0; if (s.mode !== "slide") s.kind = ""; s.off = 0; s.leapt = false; s.held = false; set(s, "air"); return; } s.soft = clamp((s.soft || 0) + s.y - y, -.5, .5); s.y = y; }
 function step(s, I, G, dt){ s.did.length = 0; s.rest += Math.min(dt, .25); var n = 0; while (s.rest >= DT - 1e-9){ s.rest -= DT; one(s, I, G); s.soft *= .80; if (++n > 40) { s.rest = 0; break; } } return s; }
@@ -197,6 +199,6 @@ function seen(m, G){
   return { m: m, s: s, I: I, did: done, at: function(now){ var to = Math.min((now - m.t) / 1000, 14); done.length = 0; while (T + DT <= to){ T += DT; if (T >= m.rel) I.down = false; if (T > HOLD){ I.x = I.z = 0; I.run = I.down = false; if (T > HOLD + 1 && still(s, I)){ T = to; break; } } s.did.length = 0; one(s, I, G); s.soft *= .80; if (to - T < .3) for (var i = 0; i < s.did.length; i++) done.push(s.did[i]); } return s; } };
 }
 function off(a, b){ return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
-root.TPMove = { deep: deep, M: M, DT: DT, HOLD: HOLD, start: start, step: step, still: still, lean: lean, hit: hit, write: write, read: read, seen: seen, off: off, up: up };
+root.TPMove = { deep: deep, M: M, FINS: FINS, DT: DT, HOLD: HOLD, start: start, step: step, still: still, lean: lean, hit: hit, pull: pull, write: write, read: read, seen: seen, off: off, up: up };
 if (typeof module === "object" && module.exports) module.exports = root.TPMove;
 })(typeof window !== "undefined" ? window : globalThis);

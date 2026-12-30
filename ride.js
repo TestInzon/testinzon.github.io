@@ -18,13 +18,13 @@
            R.act(id, what, x) → true: it was one of ours       R.gone(id)
      R.enter(x, z, q)   through a gate              R.mine  { riding, kind, near, far, coming, v }      R.off() .paint() .end()
    Switched off, riding() is never called and nothing of it is fetched: one line, RIDES in the world's own file. */
-import { rides, rideFloor, kindOf } from './ride3d.js?v=2.880.0';
-import { voices, hit, NAMES } from './ride-sound.js?v=2.880.0';
+import { rides, rideFloor, kindOf } from './ride3d.js?v=2.881.0';
+import { voices, hit, NAMES } from './ride-sound.js?v=2.881.0';
 export { rideFloor, kindOf };
 export function riding(o) {
   const Co = o.company, F = o.floor, me = () => Co.me, F0 = window.TPSfx, send = o.send || {}; let n = 0, dead = false, U = null;
   const V = voices({ line: () => F0 && F0.line ? F0.line() : null, most: o.lite ? 2 : 3 }); /* the sounds a handful at a time: all at once they held the page (v2.788.0) */ if (F0 && F0.preload) { const L = [].concat(NAMES); (function some() { if (dead || !L.length) return; F0.preload(L.splice(0, 3)); setTimeout(some, 90); })(); }
-  const Z = rides({ S: o.S, C: o.C, R: o.R, ground: F, company: Co, ways: o.ways, clock: o.clock, lite: o.lite, calm: o.calm, blocked: o.blocked, friend: o.friend, name: o.name, away: o.away, seat: o.seat, doors: o.doors, runs: o.runs, afoot: o.afoot, said: l => send.ride && send.ride(l), stands: l => send.stands && send.stands(l), stepped: o.stepped,
+  const Z = rides({ S: o.S, C: o.C, R: o.R, ground: F, company: Co, ways: o.ways, clock: o.clock, lite: o.lite, calm: o.calm, blocked: o.blocked, friend: o.friend, name: o.name, away: o.away, seat: o.seat, doors: o.doors, runs: o.runs, afoot: o.afoot, bag: o.bag, said: l => send.ride && send.ride(l), stands: l => send.stands && send.stands(l), stepped: o.stepped,
     hulls: o.hulls, shadow: o.shadow, happened(what, x) { if (dead) return; hit(what, x); if (U) U.happened(what, x); if (what === 'on') setTimeout(() => V.blip(me() && me().id), 420); if ((what === 'bump' || what === 'knock') && x.mine && x.id && x.id[0] !== '~' && send.act) send.act(what, x.id); if (o.happened) o.happened(what, x); } });
   F.me = me; F.rides = () => { const L = []; for (const a of Z.all.values()) if (a.ride && a.ride.root.visible && Math.abs(a.ride.v || 0) < .4 && !(a.ride.h > .5) && !(o.blocked && o.blocked(a.id))) L.push(a.ride); return L; };
   if (o.host && window.TPRideUI) U = window.TPRideUI({ host: o.host, view: o.view, lang: o.lang, own: o.own, quiet: o.quiet, typing: o.typing, near: o.near, big: o.big, jumps: o.jumps, fast: o.fast, wet: o.wet, say: o.say, warn: o.warn, foot: o.foot || ((x, y, run) => Co.push(x, y, run)), Z: o.may ? new Proxy(Z, { get: (z, k) => k === 'on' || k === 'call' ? (...a) => o.may() ? z[k](...a) : false : z[k], set: (z, k, v) => { z[k] = v; return true; } }) : Z });

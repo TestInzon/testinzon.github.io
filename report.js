@@ -37,7 +37,7 @@
     shot: { en: "Screenshot", ko: "스크린샷" }, pick: { en: "Choose a picture", ko: "사진 고르기" }, paste: { en: "or paste one here with Ctrl + V", ko: "또는 Ctrl + V로 붙여넣기" }, pasteMac: { en: "or paste one here with ⌘ V", ko: "또는 ⌘ V로 붙여넣기" },
     none: { en: "No screenshot", ko: "스크린샷 없음" }, shotNo: { en: "Add a screenshot, or tick No screenshot.", ko: "스크린샷을 넣거나, 스크린샷 없음을 눌러 주세요." }, bad: { en: "This file can't be opened as a picture. A screenshot works best.", ko: "사진으로 열 수 없는 파일이에요. 스크린샷이 가장 좋아요." }, making: { en: "Getting the picture ready…", ko: "사진을 준비하는 중…" },
     cover: { en: "Cover something", ko: "가리기" }, coverHow: { en: "Drag over anything private. It's painted over before it's sent.", ko: "가리고 싶은 곳을 문지르듯 끌어 주세요. 보내기 전에 까맣게 칠해져요." }, undo: { en: "Undo", ko: "되돌리기" }, done: { en: "Done", ko: "다 됐어요" }, remove: { en: "Remove", ko: "빼기" }, alt: { en: "Your screenshot, as it will be sent", ko: "보낼 스크린샷" },
-    along: { en: "Sent with it: {list}, and the time.", ko: "함께 보내는 정보: {list}, 보낸 시각." }, version: { en: "version {v}", ko: "버전 {v}" }, screen: { en: "screen size", ko: "화면 크기" }, language: { en: "language", ko: "언어" }, errs: { en: "the last errors this tab noticed", ko: "이 탭에서 난 최근 오류" },
+    along: { en: "Sent with it: {list}, and the time.", ko: "함께 보내는 정보: {list}, 보낸 시각." }, version: { en: "version {v}", ko: "버전 {v}" }, freed: { en: "where you were stuck in the village", ko: "마을에서 갇혔던 곳" }, screen: { en: "screen size", ko: "화면 크기" }, language: { en: "language", ko: "언어" }, errs: { en: "the last errors this tab noticed", ko: "이 탭에서 난 최근 오류" },
     send: { en: "Send", ko: "보내기" }, sending: { en: "Sending…", ko: "보내는 중…" }, cancel: { en: "Cancel", ko: "취소" },
     thanks: { en: "Thank you! Your report is in.", ko: "고마워요! 신고를 받았어요." }, thanksD: { en: "Your bell tells you when it's fixed.", ko: "고쳐지면 종 모양 알림으로 알려 드릴게요." },
     later: { en: "Thank you! It's saved on this device.", ko: "고마워요! 이 기기에 저장했어요." }, laterD: { en: "It goes out by itself once you're back online and open 13 Pages.", ko: "인터넷에 다시 연결되어 13 Pages를 열면 저절로 보내져요." }, laterFull: { en: "This device is already holding three reports. They go out once you're back online.", ko: "이 기기에 이미 신고 3개가 기다리고 있어요. 다시 연결되면 보내져요." },
@@ -63,6 +63,8 @@
     var T = window.TPGL; if (!T || !T.gfx) return ""; if (T.gfx().pick === "ultra") return ko ? "그래픽 매우 낮음 (2D)" : "graphics Ultra low (2D)"; if (!T.can()) return ko ? "3D 없음" : "no 3D"; if (!T.can(true)) return ko ? "3D 대신 그림" : "3D as still pictures"; var g = T.gfx(), n = function(k){ return ko ? { auto: "자동", high: "높음", medium: "보통", low: "낮음" }[k] : k.charAt(0).toUpperCase() + k.slice(1); };
     return (ko ? "그래픽 " : "graphics ") + n(g.pick) + (g.pick === "auto" ? ko ? " (지금 " + n(g.now) + ")" : ", " + n(g.now) + " in use" : "") + (g.least !== g.now ? ko ? ", 가장 가벼울 때 " + n(g.least) : ", " + n(g.least) + " at its lightest" : "");
   }
+  /* where the village had to set them free lately, because they couldn't get away (free-net.js, TPFree.words; the owner, 30 Dec 2026: "make it impossible to be stuck anywhere") */
+  function freed(){ try { var L = (JSON.parse(localStorage.getItem("tp_free") || "[]") || []).filter(function(n){ return Date.now() - n.t < 2592e5; }); return L.length ? ("freed " + L.length + "x: " + L.slice(-3).map(function(n){ return n.why + (n.how ? " (" + n.how + ")" : "") + " at " + n.at.join(", "); }).join("; ")).slice(0, 200) : ""; } catch(e){ return ""; } }
   function device(ko){
     var u = navigator.userAgent, m, os = (m = /Android ([\d.]+)(?:; ([^;)]+))?/.exec(u)) ? m[2] === "K" ? "Android" + (hint && hint.platformVersion ? " " + parseInt(hint.platformVersion, 10) : "") + (hint && hint.model ? " (" + hint.model + ")" : "") : "Android " + m[1] + (m[2] ? " (" + m[2].replace(/ Build.*/, "") + ")" : "") :
       /iPhone|iPod/.test(u) ? "iPhone, iOS " + ((/OS (\d+[_\d]*)/.exec(u) || [])[1] || "").replace(/_/g, ".") : /iPad/.test(u) || /Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? "iPad" : /Windows/.test(u) ? "Windows" : /Mac OS X/.test(u) ? "Mac" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "?";
@@ -108,7 +110,7 @@
   function form(){
     var d = draft(), mac = /Mac/.test(navigator.platform || ""), desk = false; try { desk = matchMedia("(hover: hover) and (pointer: fine)").matches; } catch(e){}
     var from = d.from === null ? RRG.username() || "" : d.from, page = d.page || (PAGES.indexOf(TPDesk.from()) >= 0 ? TPDesk.from() : "other");
-    var along = [raw("version", { v: TPDesk.ver }), device(lang() === "ko"), raw("screen"), raw("language")].concat(TPDesk.errors() ? [raw("errs")] : []).join(", ");
+    var along = [raw("version", { v: TPDesk.ver }), device(lang() === "ko"), raw("screen"), raw("language")].concat(TPDesk.errors() ? [raw("errs")] : []).concat(freed() ? [raw("freed")] : []).join(", ");
     return '<form class="rp-form" id="rpForm" novalidate>' +
       '<div class="field"><label for="rpName">' + t("name") + '</label><input type="text" id="rpName" maxlength="' + MAX.name + '" autocomplete="off" placeholder="' + t("namePh") + '" value="' + escapeHTML(d.name) + '"' + desc("name") + ">" + err("name") + "</div>" +
       '<div class="field"><label for="rpText">' + t("text") + '</label><textarea id="rpText" maxlength="' + MAX.text + '" placeholder="' + t("textPh") + '"' + desc("text") + ">" + escapeHTML(d.text) + "</textarea>" + err("text") + "</div>" +
@@ -219,7 +221,7 @@
     var first = st.bad.name ? "rpName" : st.bad.text ? "rpText" : "";
     if (first || st.bad.shot){ render(); var go = first ? $(first) : box.querySelector('[data-rp="pick"]'); if (go){ go.focus({ preventScroll: true }); (go.closest(".field") || go).scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
     st.busy = true; st.cover = false; render(); await wait(30);
-    var item = { name: name.slice(0, MAX.name), text: text.slice(0, MAX.text), page: d.page, ver: TPDesk.ver, lang: lang(), dev: device(), scr: screenSize().slice(0, 60) }, errs = TPDesk.errors();
+    var item = { name: name.slice(0, MAX.name), text: text.slice(0, MAX.text), page: d.page, ver: TPDesk.ver, lang: lang(), dev: device(), scr: screenSize().slice(0, 60) }, errs = [freed(), TPDesk.errors()].filter(Boolean).join("\n").slice(0, 600);
     if (who) item.from = who.slice(0, MAX.from); if (errs) item.err = errs;
     var r = { id: newId(), who: RRG.user.uid, at: Date.now(), item: item, shot: pic ? make() : "" }, how = pic && !r.shot ? "failed" : navigator.onLine === false ? "away" : await send(r);
     if (how === "away"){

@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.880.0';
-import { tops } from './tops.js?v=2.880.0';
-import { riding, rideFloor } from './ride.js?v=2.880.0';
+import { THREE } from './square3d.js?v=2.881.0';
+import { tops } from './tops.js?v=2.881.0';
+import { riding, rideFloor } from './ride.js?v=2.881.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -50,7 +50,7 @@ export async function rides(V, o) {
     look: (C, from, to) => { e.eye = from.toArray(); e.at = to.toArray();
       /* the higher one flies, the farther the horizon sinks on this small world: the view tips after it, or one would look at nothing but sky */
       const r = R && R.riding, k = map.land && r && !r.first ? P.dip(Math.max(0, to.y - 14)) * .60 : 0; tip += (k - tip) * .045; if (tip > .004) { const x = from.x - to.x, y = from.y - to.y, z = from.z - to.z, l = Math.hypot(x, z) || .01, a = Math.min(1.25, Math.atan2(y, l) + tip), d = Math.hypot(l, y); e.eye = [to.x + x / l * Math.cos(a) * d, to.y + Math.sin(a) * d, to.z + z / l * Math.cos(a) * d]; } } }, F = rideFloor(() => place);
-  lay(); R = riding({ S, C: D, R: gl, company: G, floor: F, ways: V.ways, wet: o.wet, hulls: o.hulls, shadow: V.shadow, host: o.box, lang: o.lang, clock: o.clock, lite: o.light, calm: o.calm, typing: o.typing, near: o.near, big: o.big, jumps: o.jumps, runs: o.runs, afoot: V.moves ? (p, k) => V.moves.from(p, k) : null, fast: o.fast, own: false, foot: () => {}, say: o.say, warn: o.warn,
+  lay(); R = riding({ S, C: D, R: gl, company: G, floor: F, ways: V.ways, wet: o.wet, hulls: o.hulls, shadow: V.shadow, host: o.box, lang: o.lang, clock: o.clock, lite: o.light, calm: o.calm, typing: o.typing, near: o.near, big: o.big, jumps: o.jumps, bag: o.bag, runs: o.runs, afoot: V.moves ? (p, k) => V.moves.from(p, k) : null, fast: o.fast, own: false, foot: () => {}, say: o.say, warn: o.warn,
     friend: o.friend, name: o.name, away: o.away, seat: id => id === mine() ? seat : id, send: { ride: l => o.line(l), stands: l => o.stands(l), act: (w, id) => o.act(w, id) } });
   /* whoever walks goes round what stands there */
   if (V.floor) V.floor.clear = F.clear;
