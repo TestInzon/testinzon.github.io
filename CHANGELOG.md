@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.903.0] — 2026-12-30 AEDT — The race in 13 Overworld starts with the same "Racers, are you ready? 3, 2, 1, Go!" as Fast & Victorious
+
+- **Why:** the owner, 30 Dec 2026: "Maybe the 321 in fast & victorious can match the 321 in the overworld race etc"
+- **count-in.js, count-in.css (new):** one count for every race in 13 Overworld: the owner's ten recordings, the same beats (2.1 s, then .8 s a number), lights, gold numbers and words, EN + KO. Go is a moment on the shared clock (left() = 0), the same for everybody
+- **circuit-race.js:** uses it instead of three lights and a beep; nobody joins in the last five seconds; a second and a half more until the start, so the time to read the verse stays
+- **square.js:** fetches both files with the race
+- **tests:** check-v2-count-in (new) holds beats, recordings and look to Fast & Victorious
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ⚡ [2.902.0] — 2026-12-30 AEDT — Wommy's new car lamps are as light as the old ones
 
 - **Wommy's car**: the two chrome lamps at its sides look the same with far fewer faces; the car is within its limit again.
