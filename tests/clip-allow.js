@@ -86,6 +86,7 @@ export const ALLOW = [
   /* riding through the world, alone and two together (clip-ride.mjs) */
   { s: "ride", who: "koda", a: "^(trunk|head|arm[LR]|jaw|ear)$", b: "^neck$", say: "koala-pillow", deep: .22, why: "a travel pillow is soft: chin, chest and arms press into it" },
   { s: "ride", who: "koda", a: "^(ear|head)$", b: "^koda (ear|head)$", deep: .045, why: "two koalas side by side: a soft round ear brushes the other one's when the sidecar tips" },
+  { s: "ride", a: "^(hand|forearm)[LR]$", b: "^neck$", deep: .125, why: "in a bend what lies round the neck touches the arms on the bar, but no hand goes into it (Koda's travel pillow, 30 Dec 2026)" },
   { s: "ride", who: "kiki", a: "^crest$", b: "^neck$", say: "kookaburra-flyscarf", deep: .14, why: "the end of the flying scarf brushes the crest as it blows back" },
   { s: "ride", a: "^neck$", b: "^vehicle motorbike$", say: "-sailor", deep: .17, why: "a wide collar's front corners lie on the tank" },
   { s: "ride", a: "^neck$", b: "^vehicle motorbike$", deep: .15, why: "the end of a scarf, a key or a bell on a ribbon lies on the tank behind the screen and slips a little below its round edge" },

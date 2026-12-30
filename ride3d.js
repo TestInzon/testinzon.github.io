@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.878.0';
-import { model } from './models3d.js?v=2.878.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.878.0';
-import { pack } from './ride-pack.js?v=2.878.0';
-import { friend } from './ride-two.js?v=2.878.0';
-import { spray, parted } from './spray.js?v=2.878.0';
-import { stride } from './walk3d.js?v=2.878.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.879.0';
+import { model } from './models3d.js?v=2.879.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.879.0';
+import { pack } from './ride-pack.js?v=2.879.0';
+import { friend } from './ride-two.js?v=2.879.0';
+import { spray, parted } from './spray.js?v=2.879.0';
+import { stride } from './walk3d.js?v=2.879.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -42,7 +42,7 @@ const TINT = { finn: ['#2FA8EC', '#1874B4', '#ffffff'], wommy: ['#3f7d3a', '#8A5
    get: the place, or a function that gives the one we are in now */
 export function rideFloor(get) {
   const g = typeof get === 'function' ? get : () => get, F = { rides: null, me: null, lean: 0, leant: 0, get floor() { return g().floor; }, get shut() { return g().shut; }, get spots() { return g().spots; },
-    y: (x, z) => { const G = g(); return G.height ? G.height(x, z) : G.y(x, z); }, kind: (x, z) => { const G = g(); return G.kind ? G.kind(x, z) : 'stone'; }, get swim() { return !!g().swim; }, get sky() { return g().sky; }, get stop() { return g().stop; }, get leaf() { return g().leaf; }, get pool() { return g().pool; }, get ford() { return g().ford; }, get ripple() { return g().ripple; }, deep: (x, z) => { const G = g(); return G.deep ? G.deep(x, z) : !!G.kind && G.kind(x, z) === 'water' && !F.open(x, z); }, known: (x, z) => { const G = g(); return G.known ? G.known(x, z) : true; },
+    y: (x, z) => { const G = g(); return G.height ? G.height(x, z) : G.y(x, z); }, kind: (x, z) => { const G = g(); return G.kind ? G.kind(x, z) : 'stone'; }, get swim() { return !!g().swim; }, get sky() { return g().sky; }, get stop() { return g().stop; }, get block() { return g().block; }, get roll() { return g().roll; }, get leaf() { return g().leaf; }, get pool() { return g().pool; }, get ford() { return g().ford; }, get ripple() { return g().ripple; }, deep: (x, z) => { const G = g(); return G.deep ? G.deep(x, z) : !!G.kind && G.kind(x, z) === 'water' && !F.open(x, z); }, known: (x, z) => { const G = g(); return G.known ? G.known(x, z) : true; },
     open: (x, z) => { const G = g(); return G.free ? G.free(x, z) : G.clear(x, z); },
     /* how high whatever stands there reaches, for the glider: the place says so, or everything closed counts as a house */
     top: (x, z, y) => { const G = g(); return G.top ? G.top(x, z, y) : F.y(x, z) + (F.open(x, z) || F.kind(x, z) === 'water' ? 0 : 5.5); },
@@ -60,7 +60,7 @@ export function rideFloor(get) {
 const NOSE = { car: .012, motorbike: .015, hoverboard: -.020, skateboard: .004, glider: 0, wings: 0, feet: 0 }, ENGINE = { car: 1, motorbike: 1.3 }, SPRUNG = { car: 1, motorbike: 1 };
 /* how far a wheel may come up towards its cover, in the vehicle's own metres, and how much less when it is steered; rise: how much higher the body stands on its springs than the model was drawn (the owner,
    29 Dec 2026: "Ensure can't see the car wheels above the wheel cover even when wheel is pressured upwards by the ground": the springs gave .13, the covers have room for .045). tests/check-v2-arches.js measures it */
-export const ROOM = { car: [.070, .035, .030], motorbike: [.050, 0, 0] }, TIGHT = { kiki: .056 };      // Kiki's car has a painted wing whose last feather lies over the back tyres
+export const ROOM = { car: [.070, .035, .030], motorbike: [.050, 0, 0] }, TIGHT = { kiki: .056 }, NARROW = { maggie: .075 } /* her covers are the shortest: less room for a steered wheel */;      // Kiki's car has a painted wing whose last feather lies over the back tyres
 /* what the wind takes hold of: the bone, how far back, how much it flutters */
 const BLOWN = [['earL', .34, .07], ['earR', .34, .07], ['crest', .30, .10], ['tail1', 0, .03], ['tail2', 0, .06], ...['L', 'R'].flatMap(s => [1, 2, 3, 4, 5].map(i => ['fan' + i + s, 0, .05]))];
 const reach = (r, x, z) => { const V = T.shape(r, r.x, r.z, r.q), e = Math.max(0, V.long - V.wide), dx = x - V.x, dz = z - V.z, u = clamp(dx * Math.sin(r.q) + dz * Math.cos(r.q), -e, e); return Math.hypot(dx - Math.sin(r.q) * u, dz - Math.cos(r.q) * u) - V.wide; };
@@ -108,7 +108,7 @@ class Ride {
   wear() {
     const w = this.who, B = w && w.bones; if (!B) return; const s = w.root.scale.x;
     if ((this.kind === 'skateboard' || this.kind === 'hoverboard') && this.hopT == null) this.board(B, s);
-    if (this.kind === 'motorbike') { B.head.rotation.z -= this.lean * .55; B.head.rotation.x -= (this.tuck || 0) * .22; if (this.stand > .02 && this.hopT == null) this.foot(B, 'L', .02, .10, -.66, this.stand, 2.3); }      // eyes level in a bend, a foot down at a halt
+    if (this.kind === 'motorbike') { B.head.rotation.z -= this.lean * (w.acc.some(q => q.userData.key === 'koala-pillow') ? .25 : .55); B.head.rotation.x -= (this.tuck || 0) * .22; if (this.stand > .02 && this.hopT == null) this.foot(B, 'L', .02, .10, -.66, this.stand, 2.3); }      // eyes level in a bend (less in a thick travel pillow, which goes with the head and met the hand on the bar), a foot down at a halt
     if (this.kind === 'car') B.head.rotation.z -= this.lean * 1.2; if (this.kind === 'wings') this.beats(B); if (this.kind === 'feet' && this.swim > .02) this.strokes(B);
     if (this.kind === 'glider' && this.flare > .02 && this.air > .5) for (const q of ['L', 'R']) if (B['leg' + q]) B['leg' + q].rotation.x -= this.flare * .5;      // feet forward to meet the ground
     if (this.legs && this.air < .5) { this.legs.wear(this.x - Math.cos(this.q) * (this.apart || 0) * this.big, this.z + Math.sin(this.q) * (this.apart || 0) * this.big, this.q); }
@@ -149,10 +149,10 @@ class Ride {
   step(dt, o) {
     const G = this.G || this.o.ground, V = this.V, calm = this.o.calm, first = !this.t; this.t += dt; const sx = Math.sin(o.q), sz = Math.cos(o.q); this.x = o.x; this.z = o.z; this.q = o.q; this.v = o.v; this.w = o.w; this.h = o.h || 0;
     // its wheels on the ground: how it lies along and across, and a little flight over a hilltop taken fast
-    const L = V.long * .72, W = Math.max(.3, V.wide * .8), y0 = G.y(o.x, o.z), ya = G.y(o.x + sx * L, o.z + sz * L), yb = G.y(o.x - sx * L, o.z - sz * L), yl = G.y(o.x + sz * W, o.z - sx * W), yr = G.y(o.x - sz * W, o.z + sx * W), flying = this.h > .04 || this.kind === 'feet' || o.alt != null;
-    const gy = flying ? y0 : Math.max((ya + yb) / 2, y0 - .25); let vg = first ? 0 : clamp((gy - (this.gy ?? gy)) / Math.max(dt, .004), -9, 9); this.gy = gy;
+    const LOW = T.LOW[this.kind] || 0, at = this.on = LOW && G.roll ? (x, z) => G.roll(x, z, LOW) : G.y, L = V.long * .72, W = Math.max(.3, V.wide * .8), y0 = G.y(o.x, o.z), ya = at(o.x + sx * L, o.z + sz * L), yb = at(o.x - sx * L, o.z - sz * L), yl = at(o.x + sz * W, o.z - sx * W), yr = at(o.x - sz * W, o.z + sx * W), flying = this.h > .04 || this.kind === 'feet' || o.alt != null;
+    const gy = flying ? y0 : Math.max((ya + yb) / 2, y0 - .25, LOW && G.roll ? at(o.x, o.z) - .24 : -1e9 /* a rock between the axles: the floor stays clear of it */); let vg = first ? 0 : clamp((gy - (this.gy ?? gy)) / Math.max(dt, .004), -9, 9); this.gy = gy;
     if (flying || calm) { this.y = near(this.y || gy, flying ? o.alt ?? y0 + this.h : gy, first ? 1e3 : this.kind === 'feet' ? (o.up ? 1e3 : 16) : flying ? 14 : 20, dt); this.vy = 0; this.off = false; }
-    else { if (first) this.y = gy; this.vy -= 13 * dt; let y = this.y + this.vy * dt; if (y <= gy + .015 || !(Math.abs(o.v) > 4.5)) { if (this.off && this.vy < -2.4) { this.bobV -= Math.min(2.2, -this.vy * .35); if (this.o.landed) this.o.landed(this, -this.vy); } this.off = false; const up = clamp(vg, -4, 3.4); this.vy = up; y = this.y + (gy - this.y) * (1 - Math.exp(-dt * 26)); if (y < gy - .12) y = gy - .12; } else this.off = y > gy + .12; this.y = y; }
+    else { if (first) this.y = gy; this.vy -= 13 * dt; let y = this.y + this.vy * dt; if (y <= gy + .015 || !(Math.abs(o.v) > 4.5) && !(y > gy + .3)) { if (this.off && this.vy < -2.4) { this.bobV -= Math.min(2.2, -this.vy * .35); if (this.o.landed) this.o.landed(this, -this.vy); } this.off = false; const up = clamp(vg, -4, 3.4); this.vy = up; y = this.y + (gy - this.y) * (1 - Math.exp(-dt * 26)); if (y < gy - .12) y = gy - .12; } else this.off = y > gy + .12; this.y = y; }
     const pitch = flying ? clamp(-(this.vUp = near(this.vUp || 0, ((o.h || 0) - (this.hWas ?? o.h)) / Math.max(dt, .004), 4, dt)) * -.05, -.25, .25) : this.off ? this.pitch * (1 - dt) - dt * .12 : Math.atan2(ya - yb, 2 * L), roll = flying || this.off ? 0 : Math.atan2(yl - yr, 2 * W); this.hWas = o.h || 0;
     this.pitch = near(this.pitch, pitch, first ? 1e3 : 11, dt); this.side = near(this.side || 0, roll, first ? 1e3 : 11, dt);
     // leaning: a motorcycle and the boards into the bend, as far as life asks for it; a car leans out a little
@@ -167,7 +167,7 @@ class Ride {
     G.put(this.root, this.x, this.y, this.z, this.q - HP); { const deck = this.kind === 'skateboard' ? .34 : 1; this.stand = near(this.stand || 0, !calm && this.kind === 'motorbike' && !this.two && this.who && this.hopT == null && Math.abs(o.v) < .35 ? 1 : 0, 6, dt); this.tilt.rotation.set(this.side + this.lean * deck - this.stand * .15, 0, this.pitch + this.nose + this.wheelie + this.flare * .30); } this.inner.position.y = this.bob + this.buzz + this.wheelie * 1.0 + (this.kind === 'hoverboard' ? -.18 : 0); this.inner.rotation.set((calm ? 0 : this.shake * .10), this.kind === 'hoverboard' && !calm ? clamp(o.w * .10, -.22, .22) : 0, 0);
     for (const w of this.wheels) { w.w.rotation.z = -this.dist / (w.r * this.big); if (w.front) w.w.rotation.y = this.steer; }
     if (SPRUNG[this.kind]) {      // the wheels stay on the ground, the body moves on its springs. Where one is at the end of its room, the body goes up with it instead
-      const [room, turned, rise] = ROOM[this.kind], up = w => calm ? 0 : -((this.bob + this.buzz) / this.big + w.px * this.nose - (this.kind === 'car' ? w.pz * this.lean : 0)); let over = 0; for (const w of this.wheels) if (!w.own) over = Math.max(over, up(w) - (room - (w.front ? Math.abs(this.steer) * turned : this.kind === 'car' && w.px < 0 ? TIGHT[this.id] || 0 : 0)));
+      const [room, turned, rise] = ROOM[this.kind], lies = w => { if (!G.roll || flying || this.off || calm) return w.lie = 0; const a = w.px * this.big, b = w.pz * this.big, h = at(o.x + sx * a - sz * b, o.z + sz * a + sx * b) - (this.y + a * Math.sin(this.pitch) - b * Math.sin(this.side)); return w.lie = near(w.lie || 0, clamp(h / this.big, -.13, .30), first ? 1e3 : 30, dt); } /* each wheel on what lies under it, a rock on one side alone */, up = w => calm ? 0 : (w.lie || 0) - ((this.bob + this.buzz) / this.big + w.px * this.nose - (this.kind === 'car' ? w.pz * this.lean : 0)); let over = 0; for (const w of this.wheels) lies(w); for (const w of this.wheels) if (!w.own) over = Math.max(over, up(w) - (room - (w.front ? Math.abs(this.steer) * (turned + (this.kind === 'car' ? NARROW[this.id] || 0 : 0)) : this.kind === 'car' && w.px < 0 ? TIGHT[this.id] || 0 : 0)));
       for (const w of this.wheels) if (!w.own) w.w.position.y = w.y0 - rise + Math.max(up(w) - over, -.13); this.inner.position.y += (rise + over) * this.big;
     }
     if (this.kind === 'car' && this.car.userData.helm) this.car.userData.helm.rotation.x = clamp(-this.steer * 1.1, -.5, .5);

@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.878.0';
-import { BAR } from './vehicles3d.js?v=2.878.0';
+import { coated } from './models3d.js?v=2.879.0';
+import { BAR } from './vehicles3d.js?v=2.879.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -43,7 +43,7 @@ function stretch(r, d) {
 function side(r) { let far = 0; const b = new THREE.Box3(), inv = new THREE.Matrix4(); r.body.updateMatrixWorld(true); inv.copy(r.body.matrixWorld).invert(); const m = new THREE.Matrix4(); r.body.traverse(q => { if (!q.isMesh || q.isSkinnedMesh || q.material.transparent) return; for (let p = q; p && p !== r.body; p = p.parent) if (p === r.g) return; if (!q.geometry.boundingBox) q.geometry.computeBoundingBox(); far = Math.max(far, b.copy(q.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, q.matrixWorld)).max.z); }); return far; }
 /* measured (tests/wide-ride.mjs, with what they wear, standing, fast and in bends): how much room each needs in front on a board, how much behind somebody else, and to
    either side under the wing, so that nothing of the two ever meets: harness, arms, bill, crest, tail. After a change to a pose or a piece of theirs: measure again */
-const FRONT = { finn: 1.14, wommy: 1.12, lumi: 1.11, koki: 1.37, koda: 1.19, paddy: 1.04, kiki: 1.06, roo: 1.02, wally: 1.59, maggie: .95 }, BEHIND = { finn: .38, wommy: .34, lumi: .22, koki: .38, koda: .21, paddy: .56, kiki: .57, roo: .20, wally: .25, maggie: .57 },
+const FRONT = { finn: 1.14, wommy: 1.12, lumi: 1.11, koki: 1.37, koda: 1.19, paddy: 1.04, kiki: 1.06, roo: 1.02, wally: 1.59, maggie: .95 }, BEHIND = { finn: .38, wommy: .34, lumi: .22, koki: .38, koda: .21, paddy: .56, kiki: .57, roo: .27, wally: .32, maggie: .57 },
   UNDER = { finn: .47, wommy: .49, lumi: .47, koki: .52, koda: .63, paddy: .47, kiki: .58, roo: .47, wally: .47, maggie: .53 };
 export function friend(r, w) {
   const K = r.kind, board = K === 'skateboard' || K === 'hoverboard', av = r.colors || { main: '#3aa0e0', dark: '#1e5f94', trim: '#f4efe2' }, lite = r.o.lite, calm = r.o.calm, big = r.big, mine = [], mats = [], own = (m, free = true) => { m.traverse(q => { if (q.isMesh) { q.castShadow = !lite; if (free) mine.push(q.geometry); } }); return m; };
@@ -72,7 +72,7 @@ export function friend(r, w) {
        climbs, and a motorcycle leans while the sidecar stays flat */
     const S = { hub: 0, hv: 0, pod: 0, pv: 0, floor: null, tip: 0 }, D = (Z + .78 - J.z) * big, rad = .44 * big, fx = (X - .18) * big;
     road = (dt, o) => {
-      const G = r.G || r.o.ground, sx = Math.sin(o.q), sz = Math.cos(o.q), at = (f_, s) => G.y(o.x + sx * f_ - sz * s, o.z + sz * f_ + sx * s), y = clamp(at(fx, f.R), r.y - 1.6, r.y + 1.6), floor = y + rad, fresh = S.floor === null || Math.abs(S.floor - floor) > 1.2 || calm;
+      const G = r.G || r.o.ground, sx = Math.sin(o.q), sz = Math.cos(o.q), at = (f_, s) => (r.on || G.y)(o.x + sx * f_ - sz * s, o.z + sz * f_ + sx * s), y = clamp(at(fx, f.R), r.y - 1.6, r.y + 1.6), floor = y + rad, fresh = S.floor === null || Math.abs(S.floor - floor) > 1.2 || calm;
       if (fresh) { S.hub = S.pod = floor; S.hv = S.pv = 0; } else { const n = Math.ceil(dt / .011), d = dt / n, v0 = clamp((floor - S.floor) / Math.max(dt, .004), -7, 4.2), sway = -clamp(o.v * o.w * .014, -.12, .12) * big, rough = ({ stone: .012, grass: .030, wood: .010, snow: .012, sand: .018 }[G.kind(o.x, o.z)] || .004) * clamp(Math.abs(o.v) / 4, 0, 1.4), bump = Math.sin((r.dist || 0) * 2.9 + 2) * Math.sin((r.dist || 0) * 1.15) * rough;
         for (let i = 0; i < n; i++) { S.hv -= 13 * d; S.hub += S.hv * d; const fl = S.floor + (floor - S.floor) * (i + 1) / n; if (S.hub <= fl) { S.hub = fl; S.hv = Math.max(0, v0 * .8); } S.pv += ((S.hub + sway + bump - S.pod) * 170 - (S.pv - S.hv * .4) * 13) * d; S.pod += S.pv * d; } S.pod = clamp(S.pod, S.hub - .13 * big, S.hub + .16 * big); }
       S.floor = floor; r.tilt.updateMatrix(); r.inner.updateMatrix(); r.body.updateMatrix(); const M = _m.multiplyMatrices(r.tilt.matrix, r.inner.matrix).multiply(r.body.matrix).elements, zl = Math.hypot(M[8], M[9], M[10]) || 1, own_ = Math.asin(clamp(-M[9] / zl, -1, 1)), py = _a.copy(J).applyMatrix4(_m).y - .18 * M[1], want = Math.asin(clamp((py - (S.pod - r.y)) / D, -.75, .75)), turn = clamp(want - own_, -.62, .62), roll = own_ + turn;

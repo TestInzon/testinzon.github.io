@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🚙 [2.879.0] — 2026-12-30 AEDT — Vehicles roll over rocks, logs and steps, and slide past what is too high
+
+- **Why:** the owner, 29 Dec 2026: "Land vehicles also should traverse over most things even small rocks to make the experience smoother." Straight ahead over the whole world a motorbike was stopped 21 times in a kilometre, a board 10 times
+- **New:** car, motorbike, skateboard and hoverboard roll over whatever is low: rocks, logs, steps, kerbs, the lip of a bridge, steep banks. Each wheel follows what lies under it, the body and the knees go with it, wheels stay under their covers
+- **New:** a tree, a lamp, a post or a house ahead is gone round by itself in time, and a touch slides along instead of bouncing off. Along a shore it glides on beside the water
+- **Now:** 0.1 to 1.6 hard stops in a kilometre, nearly all of them cliffs up or down of a metre and more. Still held: walls, people, deep water; slow beside people stays
+- **Mended:** on the motorbike Koda's hand went into the travel pillow in a fast bend
+- **Check:** `node tests/stuck.mjs` drives over the whole world now and gets on and off anywhere (part `off`); three new checks in check-v2-ride, rocks in `node tests/arches.mjs`
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🧪 [2.878.0] — 2026-12-30 AEDT — A push with a first line that nobody understands is stopped
 
 - **Why:** the first line of v2.877.0 went up too long and with a sign that isn't in the guide, though tests/check-commits.js had said so: the script pushed all the same. On Dec 28 another had lost its version that way. History is never written anew, so it has to be stopped before.
