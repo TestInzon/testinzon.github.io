@@ -14,6 +14,7 @@
         cam     false: the camera stays as it is, only the picture moves over a little (one's own bag, a door, while riding)
         aside   true: somebody only asks something in passing: stick, buttons and the picture stay as they are, and it lies above them
         angle   from which side one sees the two, where the speaker knows it better: radians from the line between them, or a function of that line's own direction
+        stage   { wide, tall } metres round the speaker that the picture holds for now instead of the two (coach.js shows something there), null: the two again. Read anew with every picture
         still   nobody steps back for the picture (both hold on to something). Else whoever stands right before the speaker takes a step back, so that nobody covers the speaker's face
         noBack  whoever calls has the phone's back button in hand already
         near    farther away than this, metres, and the talk is over (5)           label   the speaker's name, for screen readers
@@ -70,9 +71,9 @@ function Talk(o, from_){
     var s = at(), W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
     var dx = me.x - s[0], dz = me.z - s[1], far = Math.hypot(dx, dz), d = Math.min(3.2, far), a = Math.atan2(dx, dz), mx = s[0] + Math.sin(a) * d * .44, mz = s[1] + Math.cos(a) * d * .44, y = V.map.height(s[0], s[1]), tan = Math.tan(C.fov * Math.PI / 360);
     var sw = clamp(Math.atan2(Math.sin(K.to.yaw - cam.yaw0), Math.cos(K.to.yaw - cam.yaw0)), -.5, .5); cam.swing += (sw - cam.swing) * (1 - Math.exp(-dt * 6));      // a finger can still look round the two a little
-    var q = a + cam.ang + cam.swing, F = L.free, wide = d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.75 : 2.05), tall = Math.max(1.85, (me.tall || 1.3) + .62, o.tall || 0), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, 9), n = Math.sin(q), c = Math.cos(q);
+    var q = a + cam.ang + cam.swing, F = L.free, G = o.stage, wide = G ? G.wide : d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.75 : 2.05), tall = G ? G.tall : Math.max(1.85, (me.tall || 1.3) + .62, o.tall || 0), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, G ? 12 : 9), n = Math.sin(q), c = Math.cos(q);
     // where little room is left beside the window, the glance moves towards me until I am in the picture: at the thick tree, on an open Fold, one stood just past its edge (29 Dec 2026)
-    var half = r * tan * F.w / H - .35, sn = Math.abs(Math.sin(cam.ang + cam.swing)), to = far - half / Math.max(.05, sn + half * Math.cos(cam.ang + cam.swing) / r); if (to > d * .44) { mx = s[0] + Math.sin(a) * to; mz = s[1] + Math.cos(a) * to; }
+    var half = r * tan * F.w / H - .35, sn = Math.abs(Math.sin(cam.ang + cam.swing)), to = far - half / Math.max(.05, sn + half * Math.cos(cam.ang + cam.swing) / r); if (G){ var hw = G.wide / 2, ext = d * Math.abs(Math.sin(cam.ang)) + .8, off = F.w > F.h * 1.1 && ext > hw ? (ext - hw) / 2 : 0; mx = s[0] + Math.sin(a) * off; mz = s[1] + Math.cos(a) * off; if (off) r = clamp(Math.max(r, (hw + ext) / (2 * tan * F.w / H)), 3.3, 12); }      // where there is width enough I stay in the picture too else if (to > d * .44) { mx = s[0] + Math.sin(a) * to; mz = s[1] + Math.cos(a) * to; }
     var e = [mx + n * r, y + 1.0 + r * .13, mz + c * r], g = [mx, y + tall * .47, mz], h = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 5);
     if (!cam.e){ cam.e = e.slice(); cam.a = g.slice(); } else for (var i = 0; i < 3; i++){ cam.e[i] += (e[i] - cam.e[i]) * h; cam.a[i] += (g[i] - cam.a[i]) * h; }
     return cam.last = { eye: cam.e, at: cam.a };

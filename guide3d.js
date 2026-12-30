@@ -11,7 +11,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Ma
 const WHO = { guide: { body: 'merchants/quokka', suit: '../merchants/guide', seed: 'quokkaguide0', book: true }, postie: { body: 'merchants/echidna', suit: '../merchants/postie', seed: 'echidnapostie' } };
 export async function guide(o = {}) {
   const I = WHO[o.who || 'guide'], SUIT = I.suit, lite = o.light ? '-lite' : ''; for (const k of [SUIT, MARK]) Wear.LIST[k] = 'body';
-  const [C] = await Promise.all([loadFolk(I.body, { detail: o.light ? 'light' : 'full', seed: I.seed, calm: o.calm, shadows: o.shadows, fur: o.fur }), Wear.fetchAll([SUIT, MARK], o.light)]);
+  const [C] = await Promise.all([loadFolk(I.body, { detail: o.light ? 'light' : 'full', seed: I.seed, calm: o.calm, shadows: o.shadows, fur: o.fur }), Wear.fetchAll([SUIT, MARK], o.light)]); for (const k of [SUIT, MARK]) Wear.LIST[k] = 'body';      // two who carry the mark may be made at the same time
   const suit = Wear.mesh(C, SUIT, null, o.light), head = Wear.here.get(SUIT + lite), gold = Wear.mesh(C, MARK, null, o.light); for (const k of [SUIT, MARK]) delete Wear.LIST[k]; if (!suit || !gold) throw new Error(o.who || 'guide');
   const root = new THREE.Group(), body = new THREE.Group(), mark = new THREE.Group(), worn = new THREE.Group(); root.name = 'guide'; worn.name = 'suit'; mark.add(gold.mesh); worn.add(suit.mesh); suit.mesh.castShadow = suit.mesh.receiveShadow = !!o.shadows; suit.mesh.frustumCulled = false; C.root.add(worn); body.add(C.root); root.add(body, mark);
   C.material.color.setRGB(...head.coat); if (C.coat) { C.coat.material.color.copy(C.material.color); C.coat.on.push(worn); C.coat.stale = C.coat.easy = true; }

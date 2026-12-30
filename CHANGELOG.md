@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐦 [2.905.0] — 2026-12-30 AEDT — Coach Hup shows what your avatar does best
+
+- **Why:** the owner, 30 Dec 2026: "Maybe a quirky villager can inform about what each avatar can do? As their specialty moves", after "It will be good if every avatar has a shstick of their own".
+- **An emu coach on the grass behind the square**, Coach Hup (으쌰 코치): headband, towel, whistle, long legs, and enormously keen. "He should be a neat fella" (the owner): smooth, softly feathered, and after every try he brushes himself down and pulls his towel straight.
+- **He speaks to whoever you are.** First your own avatar's move, what it does and how it goes, then "Show me": he tries and fails in his own funny way, ten different ones, and a small double shows how it's really done. "All ten moves" has ten faces to look at.
+- **A move that can't be done in the world yet** is shown all the same, and he says that it comes very soon. "Let me try" stands there for Roo, Wally, Koda and Wommy already, appears by itself with each further move, and he cheers when you have done it.
+- **A golden mark** waits over his head until you've talked with him, as with the guide ("should also have notification if user never spoke to them before"), and once more when you come as another avatar. It is kept with your account; the round map shows him and the mark too. The guide tells of him once.
+- **Nothing hangs on it:** he never comes to you, every talk ends with Escape, back, a tap beside it or by walking off. An avatar is changed in My house, as before.
+- **For the code:** the moves' names and lines are read from own-moves.js; `met.js` is the one list of whom one hasn't met yet (`TPMet.all()`). The camera steps back when there is something to watch (`stage` in float.js). From afar he is one small picture (villager-far.js) and the real one is fetched near by, so phones have nearly nothing more to draw.
+- **Checks:** tests/check-v2-coach.js (both languages, all ten, files and weight), tests/float.mjs part "coach" (his face free, ten whole faces, five sizes), and he is in unseen, near-all, things and village-light by himself.
+- **Status:** On Test, not on Live. No Firebase change. Not tried: real phones, and how his whistle sounds on them.
+
 ## 📍 [2.904.0] — 2026-12-30 AEDT — The world remembers where you stood, for good
 
 - **The owner:** "wherever a user is last, they should appear there when going back to overworld? When coming from garage best to go back to their saved spot or village?"

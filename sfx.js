@@ -242,6 +242,8 @@
     /* riding through the world (ride3d.js, v2.731.0): only ever the recorded ones; the toot when a called ride has come is two notes on a small horn */
     /* a body on the run in the village (square-move.js): drawn by code, tools/move-sounds.py; landing and hands on an edge are Kenney's */
     mvJump: [150, null], mvJump2: [150, null], mvJump3: [300, null], mvLeap: [200, null], mvKick: [140, null], mvBounce: [200, null], mvLand: [160, null], mvSkid: [300, null], mvSlide: [700, null], mvGrab: [160, null],
+    /* the coach on the grass (coach3d.js): its whistle, a laugh, Maggie's song; drawn by code, tools/coach-sounds.py */
+    coachWhistle: [1200, null], coachPip: [250, null], coachLaugh: [900, null], coachSong: [2500, null],
     rideBump:    [260, null],
     rideKnock:   [160, null],
     rideThump:   [240, null],
@@ -477,6 +479,7 @@
     shutter:    [["k-shutter"], 0.9],
     /* riding through the world (v2.731.0) */
     mvJump: [["mv-jump-1"], 0.34], mvJump2: [["mv-jump-2"], 0.36], mvJump3: [["mv-jump-3"], 0.40], mvLeap: [["mv-leap"], 0.40], mvKick: [["mv-kick"], 0.38], mvBounce: [["mv-bounce"], 0.42], mvSkid: [["mv-skid"], 0.30], mvSlide: [["mv-slide"], 0.30], mvLand: [["k-out-1", "k-out-2", "k-out-3"], 1], mvGrab: [["mv-climb-1", "mv-climb-2"], 0.42],
+    coachWhistle: [["coach-whistle"], 0.42], coachPip: [["coach-pip-1", "coach-pip-2"], 0.36], coachLaugh: [["coach-laugh"], 0.5], coachSong: [["coach-song"], 0.4],
     rideBump:   [["k-ride-bump-1", "k-ride-bump-2"], 1],
     rideKnock:  [["k-ride-knock-1", "k-ride-knock-2", "k-ride-knock-3"], 1],
     rideThump:  [["k-ride-thump-1", "k-ride-thump-2"], 1],
