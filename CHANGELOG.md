@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.947.0] — 2026-12-30 AEDT — The sound check knows the steps on stone, wood, snow and sand
+
+- 🔊 `tests/check-v21920.js`: the steps of 13 Overworld have a limit of their own, and Stamp the Word's list no longer takes them for its own.
+
 ## 🛡️ [2.946.0] — 2026-12-30 AEDT — No missing word can keep 13 Overworld shut again
 
 - **land-light.js:** CROWNS, the pairs of words that make the crowns' window out of WINDOW, stand by themselves; a missing one changes nothing instead of stopping the page (v2.940.0 to v2.944.0 showed only the picture)

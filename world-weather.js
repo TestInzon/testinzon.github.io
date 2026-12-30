@@ -10,7 +10,7 @@
        W.hold({ rain, wet, … } | null)      tests and pictures
    What it does to everything else goes through one number for all shaders, uSky (world-still.js: rainy() wets the ground and lays the puddles; whatever sways multiplies by uSky.z). */
 import { THREE } from './impostor-3d/stage.js';
-import { HEAD } from './land-light.js?v=2.946.0';
+import { HEAD } from './land-light.js?v=2.947.0';
 const SLOT = 720e3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const dice = (k, i) => { let h = Math.imul(k ^ 0x5bd1e995, 0x9e3779b1) + Math.imul(i + 1, 0x85ebca6b) | 0; h = Math.imul(h ^ h >>> 15, 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 /* every twelve minutes there may be one shower, all of it with its puddles inside those twelve: from a minute and a half to not quite three */
