@@ -25,7 +25,8 @@ const VERT = n => `attribute vec2 run; uniform float uT, uRough; uniform sampler
 const FRAG = (rich, n, lamps, brook, soft) => { const Q = brook ? 'vSn' : 'vW.xz'; return `
   uniform float uDay, uDim, uBad, uT, uRough, uGlare; uniform vec3 uHz, uHn, uHd, uEye, uLow, uMoon; uniform sampler2D uBed; uniform vec4 uBedAt; uniform vec4 uRing[${n}]; uniform vec4 uRings; uniform vec4 uLamp[${lamps || 1}];
   varying vec3 vW, vSl; varying vec2 vRun; varying float vD; ${brook ? 'varying vec2 vSn; varying vec3 vBr;' : ''}${soft ? ' varying float vIn;' : ''} //SUN//
-  float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1., 0.), vec2(127.1, 311.7)), dot(i + vec2(0., 1.), vec2(127.1, 311.7)), dot(i + vec2(1.), vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+  float wH(vec2 p){ vec3 a_ = fract(vec3(p.xyx) * .1031 + .29); a_ += dot(a_, a_.yzx + 9.73); return abs(fract((a_.x + a_.y) * a_.z) * 2. - 1.); }
+  float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = vec4(wH(i), wH(i + vec2(1., 0.)), wH(i + vec2(0., 1.)), wH(i + vec2(1.))); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
   /* the small ones: how the surface leans */
   vec2 chop(vec2 p, float t){ vec2 q = p + .35 * vec2(sin(p.y * 1.3 + t * .7), sin(p.x * 1.1 - t * .6)); float a = dot(q, vec2(3.1, 1.7)) + t * 1.9, b = dot(q, vec2(-2.3, 3.7)) + t * 2.3, c = dot(q, vec2(5.9, -4.3)) - t * 2.9, d = dot(q, vec2(-7.1, -5.3)) + t * 3.3;
     return (vec2(3.1, 1.7) * cos(a) * .012 + vec2(-2.3, 3.7) * cos(b) * .010 + vec2(5.9, -4.3) * cos(c) * .0055 + vec2(-7.1, -5.3) * cos(d) * .004); }

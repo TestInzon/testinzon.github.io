@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.884.0] — 2026-12-30 AEDT — The sky is one soft whole, and the moon is round
+
+The owner: "For Sky box can see the lines separating the textures or something? Can we make it smoother? And moon looks oblong".
+
+- 🎨 **Clouds without cuts.** Soft noise is mixed between neighbouring cells, and both must get the very same chance number for the corner they share. The usual `sin(…) * 43758` doesn't promise that: a phone's chip rounds the sum a hair differently on the two sides, and long straight lines ran across the sky. A number that forgives a hair takes its place in every drawing (sky, cloud shadows, water, trees, under water).
+- 🌕 **A round moon.** The sky is drawn a little lower, down to the horizon as one sees it from up here, and that pulled the moon a fifth too tall; a wide view pulled it further. It is measured on the picture itself now: round at every angle and through the telescope, with soft patches, and no star before it.
+- 🌊 **Moonlight on the sea** on High and Medium, and the moon stands where its light and the shadows come from.
+- 🌈 Half a step of grain in the sky: no bands in the long soft fall of colour.
+- 🧪 New: `tests/sky.mjs` (the moon at ten angles; no hard edge by day, at dusk, in the evening, at night) and `tests/check-v2-noise.js`. Real phones untried.
+
 ## 🛟 [2.883.0] — 2026-12-30 AEDT — No vehicle stays stuck, and Land is quick from any height
 
 - **Why:** the owner, 30 Dec 2026: "Also make it impossible to be stuck anywhere"

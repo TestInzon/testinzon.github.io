@@ -86,7 +86,7 @@ export function leafy(size = 5.2, o = {}) {
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLf = position * ' + size.toFixed(2) + ';\n#ifdef USE_INSTANCING\nvLf += instanceMatrix[3].xyz;\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vLf; float lh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      varying vec3 vLf; float lh(vec3 p){ p = fract(p * .1031 + .29); p += dot(p, p.zyx + 9.73); return abs(fract((p.x + p.y) * p.z) * 2. - 1.); }
       vec2 lc(vec3 x){ vec3 i = floor(x), f = fract(x); float d = 8., id = 0.; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) for (int c = 0; c <= 1; c++) { vec3 g = vec3(float(a), float(b), float(c) - step(f.z, .5)); float h = lh(i + g); vec3 o = g + .5 + .38 * (vec3(h, fract(h * 17.), fract(h * 41.)) * 2. - 1.) - f; float q = dot(o, o); if (q < d) { d = q; id = h; } } return vec2(sqrt(d), id); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { vec2 q = lc(vLf); float e = smoothstep(.70, .30, q.x), wh = smoothstep(.35, .8, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb *= mix(mix(vec3(.55, .70, .68), vec3(.84, .93, .90), wh), vec3(mix(1.14, 1.05, wh)), e * (.55 + .45 * q.y)); }`);
@@ -95,7 +95,7 @@ export function leafy(size = 5.2, o = {}) {
 const water = () => new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogC: { value: C('#cfe9f7') } }, transparent: true,
   vertexShader: 'attribute float fall; varying vec2 u; varying float f, d; void main(){ u = uv; f = fall; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }',
   fragmentShader: `uniform float t; uniform vec3 fogC; varying vec2 u; varying float f, d;
-    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+    float h(vec2 p){ vec3 a_ = fract(vec3(p.xyx) * .1031 + .29); a_ += dot(a_, a_.yzx + 9.73); return abs(fract((a_.x + a_.y) * a_.z) * 2. - 1.); }
     float n(vec2 p){ vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q); return mix(mix(h(i), h(i + vec2(1, 0)), q.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), q.x), q.y); }
     void main(){ float run = u.y - t * mix(2.6, 6.5, f);
       float a = n(vec2(u.x * 7., run * .55)), b = n(vec2(u.x * 17. + 5., run * 1.1)), e = abs(u.x - .5) * 2.;
