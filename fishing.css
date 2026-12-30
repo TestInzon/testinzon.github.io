@@ -27,7 +27,7 @@
 #sq .bo-sonar[hidden], .bo-sonar[hidden]{ display:none; }
 @media (max-width:359px), (max-height:479px){ #sq .bo-sonar, .bo-sonar{ width:92px; height:92px; } }
 /* while one steers, the round picture has the corner: the one line keeps under it on a narrow screen, and the button for one's own eyes moves aside */
-@media (max-width:719px){   .sq:has(.bo-sonar:not([hidden])) .vl-line{ top:calc(136px + env(safe-area-inset-top, 0px)); } }
+@media (max-width:719px){   .sq:has(.bo-sonar:not([hidden])) .vl-line{ top:calc(152px + env(safe-area-inset-top, 0px)); } }
 /* the bag's page of fish: a line for each sort, and what a merchant gives for all of them */
 .fi-bag{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr)); gap:8px; } .fi-bag li{ position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 6px 9px; border-radius:14px; background:var(--inset, #EAF1F8); color:var(--ink); font-size:.88rem; font-weight:600; line-height:1.2; text-align:center; word-break:keep-all; } .fi-bag img{ width:78px; height:50px; object-fit:contain; }
 .fi-bag b{ position:absolute; right:6px; top:6px; min-width:22px; height:22px; box-sizing:border-box; padding:0 6px; border-radius:11px; background:var(--surface, #fff); color:var(--ink); font-size:.82rem; line-height:22px; font-variant-numeric:tabular-nums; }

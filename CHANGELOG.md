@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🗺️ [2.893.0] — 2026-12-30 AEDT — A round map that is always there, with friends on it and the way to them
+
+- **Why:** the owner, 29 Dec 2026: "there should be a persistent circle map for the user UI that can be clicked into for details, and click and drag rotate showing also their way points per tasks" and "Minimap should show where friends are and can waypoint to them"
+- **New:** a round painted map at the top left takes the place of the name's pill, the name stands under it. It turns with the view, reaches farther the faster one goes, and stays there on foot, riding, flying, fishing and at the circuit's verse laps. Houses, merchants, one's own vehicle and jobs are on it
+- **New:** friends show with their face wherever they are; out of reach they wait on the rim with an arrow, several in one direction with a number. A friend who plays stands at that house's door
+- **New:** a tap (or M) opens the whole world as a small model: one finger turns it, two fingers or the wheel zoom, the compass sets north up. Beside it: accepted jobs, friends, places with what still waits there, and who plays where. Anything on it leads there: "Show me the way", also any spot of ground and from a friend's card
+- **New:** the way keeps to roads and bridges, on the map and with a face in the picture. It goes along with a friend, ends softly on arrival with Wave at hand, and with one kind line when they leave. One way at a time, together with the noticeboard's
+- **Same:** who hides, is blocked or shows to friends only stays exactly as private as before; the map only shows what the village already hears. Nothing more goes over the line. No change in Firebase
+- **Gone:** the flat village map and its card
+- **Check:** `node tests/check-v2-world-map.js`, `node tests/world-map.mjs` (every size, both languages, hand, pinch, friends, jobs). A new land: `node tools/world-map.mjs`, then `python3 tools/world-map.py`
+- **Status:** On Test, not on Live. Real phones not tried yet
+
 ## 📌 [2.892.0] — 2026-12-30 AEDT — Eleven more jobs on the noticeboard, nineteen in all
 
 - **Verses:** water for the village tree, something new in Harvest's field, words on the road at the race day circuit, news from the games (one round of any game, alone or together).

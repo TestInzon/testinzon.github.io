@@ -13,6 +13,7 @@
         X.jump({ icon, word, go, up, ring: () => 0..1 })  what my body can do just now; null: nothing     X.jumps()  as if it were pressed
         X.second({ id, icon, word, go, up, ring })  the smaller round button above Jump, held like it, its key Q; null: nobody needs it
         X.nudge(words)      the first minute's line right above the stick, "" for none. All other words go through near.say (near.js): one line at a time
+        X.disc     the round piece in the button at the top left, for the round map (world-map.js). o.map() → the big map's own html, o.mapped(element or null) → it is there, or gone
         X.open("bag" | "map" | a tile's id)   X.shut(then)   X.card   which one is open       X.stage(0..2)  the first minute: the stick alone, then Jump, then the bag
         X.away({ stick, jump, bag, map })      true: not just now (fishing, a scene)          X.paint()       X.end()
    icon: the inside of a 24 x 24 drawing, or a name of RRG.ic. Keys go by where they lie (e.code), so a Korean keyboard works. */
@@ -31,6 +32,7 @@ root.TPScreen = function(o){
   function put(e, h){ if (e._h !== h){ e._h = h; e.innerHTML = h; } }
   function make(tag, cls, more){ var e = D.createElement(tag); e.className = cls; Object.keys(more || {}).forEach(function(k){ e.setAttribute(k, more[k]); }); el.appendChild(e); return e; }
   var place = make("button", "ws-place", { type: "button", "data-ws": "map", "data-fades": "" }), row = make("div", "ws-row"), sheet = make("div", "ws-over"), nudge = make("p", "ws-nudge", { role: "status" });
+  place.innerHTML = '<span class="ws-disc"></span><span class="ws-name"></span>'; var disc = place.firstChild, name_ = place.lastChild;      /* the round map (world-map.js) and under it what the place is called */
   row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button><button type="button" class="ws-b ws-jump ws-second" data-ws="second" data-fades hidden></button>'; var bag = row.firstChild, jump = row.children[1], more = row.lastChild, J2 = null, held2 = false, RING = "<svg class='ws-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47' pathLength='100'/></svg>";
   /* the way back (way-back.js), for whoever came from another page: right beside the name, however wide that is */
   var way = D.getElementById("tpBack"), wide = null; if (way && /in-world/.test(way.className)){ place.insertAdjacentElement("afterend", way);      /* not "back": that is the arrow of a page in the bag, and until v2.792.0 this name took its place, so the arrow did nothing */
@@ -41,7 +43,7 @@ root.TPScreen = function(o){
 
   /* ── what always stands there ── */
   function paint(){
-    if (dead) return; var p = o.place(); put(place, ic(p.icon || "map") + "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
+    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && card !== "map");
     if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? RING : ""));
     if (J2) put(more, ic(J2.icon) + "<span>" + esc(l(J2.word)) + "</span>" + kbd("Q") + (J2.ring ? RING : ""));
@@ -56,12 +58,12 @@ root.TPScreen = function(o){
     if (card === "bag"){ var T = sorted("tile"), R = sorted("row"), half = 0;
       h = head(l(W.bag)) + '<div class="ws-in"><div class="ws-tiles n' + T.length + '">' + T.map(function(t){ return '<button type="button" data-ws="use" data-id="' + t.id + '"' + (t.attr || "") + ">" + ic(t.icon) + "<span>" + esc(l(t.word)) + "</span>" + (t.key ? kbd(letter(t.key)) : "") + (news[t.id] ? "<em></em>" : "") + "</button>"; }).join("") + '</div><div class="ws-list">' +
         R.map(function(t){ if (t.html) return '<div class="own">' + t.html() + "</div>"; var s = t.side ? t.side() : ""; return '<button type="button" data-ws="use" data-id="' + t.id + '"' + (t.attr || "") + ' class="' + (t.half ? "half" : "") + (t.pill ? " pilled" : "") + '">' + (t.face ? t.face() : ic(t.icon)) + "<span>" + esc(l(t.word)) + "</span>" + (t.key ? kbd(letter(t.key)) : "") + (s ? "<b>" + esc(s) + "</b>" : "") + (t.page ? RRG.ic("right") : "") + "</button>"; }).join("") + "</div></div>"; }
-    else if (card === "map") h = o.map ? head(l(W.map)) + '<div class="ws-in">' + o.map() + "</div>" : "";
+    else if (card === "map") h = o.map ? o.map() : "";      /* fills the picture and draws itself (world-map.js) */
     else if (t && t.page) h = head(l(t.word), true) + '<div class="ws-in">' + t.page() + "</div>";
-    if (h) h = '<div class="ws-card ws-' + (card === "bag" || card === "map" ? card : "page") + '" role="dialog" aria-label="' + esc(l(card === "bag" ? W.bag : card === "map" ? W.map : t.word)) + '">' + h + "</div>";
+    if (h && card !== "map") h = '<div class="ws-card ws-' + (card === "bag" ? card : "page") + '" role="dialog" aria-label="' + esc(l(card === "bag" ? W.bag : t.word)) + '">' + h + "</div>";
     var hangs = !!h && card !== "map" && !!o.float, S = hangs ? pack : sheet, rest = hangs ? sheet : pack; if (rest._h){ put(rest, ""); rest.dataset.of = ""; }
-    if (h && S._h && S.dataset.of === card){ if (S._h !== h){ var was = S.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(S, h); S.firstChild.style.animation = "none"; S.querySelector(".ws-in").scrollTop = y; } } else put(S, h); S.dataset.of = h ? card : "";
-    if (hangs && !fl){ var f = fl = o.float(pack, { label: l(t ? t.word : W.bag), back: function(){ back(); return true; }, done: function(){ if (fl === f){ fl = null; if (card && card !== "map") shut(); } } }); if (!f){ o.float = null; return draw(); } } else if (!hangs && fl){ var g = fl; fl = null; g.leave(); } el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : "";
+    if (h && card === "map"){ if (S._h !== h) put(S, h); } else if (h && S._h && S.dataset.of === card){ if (S._h !== h){ var was = S.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(S, h); S.firstChild.style.animation = "none"; S.querySelector(".ws-in").scrollTop = y; } } else put(S, h); S.dataset.of = h ? card : "";
+    if (hangs && !fl){ var f = fl = o.float(pack, { label: l(t ? t.word : W.bag), back: function(){ back(); return true; }, done: function(){ if (fl === f){ fl = null; if (card && card !== "map") shut(); } } }); if (!f){ o.float = null; return draw(); } } else if (!hangs && fl){ var g = fl; fl = null; g.leave(); } el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : ""; if (o.mapped) o.mapped(card === "map" ? S.firstChild : null);
   }
   /* ── opening and shutting ── one card at a time; the phone's back button shuts it, like Escape, a press beside it and its own key */
   function open(k, from){
@@ -96,14 +98,14 @@ root.TPScreen = function(o){
     if (e.code === "Space"){ if (e.target && e.target.closest && e.target.closest("button, a, input")) return; e.preventDefault(); /* the bag or the map open: one jumps all the same */ held = true; jump.classList.add("down"); jumps(); return; }
     if (e.code === "KeyQ" && J2){ e.preventDefault(); seconds(); return; }
     if (card && /^Digit[1-9]$/.test(e.code)){ var b = (fl ? pack : sheet).querySelectorAll(".ws-in button:not([hidden])")[+e.code.slice(5) - 1]; if (b){ e.preventDefault(); b.click(); } return; }
-    if (e.code === "KeyB" && !bag.hidden || e.code === "KeyM" && !place.hidden){ if (o.busy && o.busy("key")) return; e.preventDefault(); var k = e.code === "KeyB" ? "bag" : "map"; if (card === k || k === "bag" && card && card !== "map") shut(); else open(k); return; }
+    if (e.code === "KeyB" && !bag.hidden || e.code === "KeyM" && !place.hidden){ if (o.busy && o.busy(e.code === "KeyM" ? "map" : "key")) return; e.preventDefault(); var k = e.code === "KeyB" ? "bag" : "map"; if (card === k || k === "bag" && card && card !== "map") shut(); else open(k); return; }
     if (stage < 2 || off.bag || o.busy && o.busy("key")) return; Object.keys(tiles).some(function(id){ if (tiles[id].key !== e.code) return false; e.preventDefault(); if (card === id) shut(); else use(id, "key"); return true; });
   }
   function keyUp(e){ if (e.code === "Space") let_(); else if (e.code === "KeyQ") let2(); }
   el.addEventListener("click", clicked); root.addEventListener("keydown", key, true); root.addEventListener("keyup", keyUp, true); root.addEventListener("blur", let_); root.addEventListener("blur", let2); root.addEventListener("popstate", popped);
   on.push(function(){ el.removeEventListener("click", clicked); root.removeEventListener("keydown", key, true); root.removeEventListener("keyup", keyUp, true); root.removeEventListener("blur", let_); root.removeEventListener("blur", let2); root.removeEventListener("popstate", popped); });
   return {
-    get card(){ return card; }, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known,
+    get card(){ return card; }, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known,
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
     fresh: function(id){ if (!known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, second: function(j){ if ((j && j.id) === (J2 && J2.id)) return; if (!j || J2) let2(); J2 = j || null; paint(); },
     ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); if (J2 && J2.ring) more.style.setProperty("--ring", (J2.ring() * 100).toFixed(1)); },
@@ -112,16 +114,4 @@ root.TPScreen = function(o){
   };
 };
 root.TPScreen.W = W;
-/* The map's faces and signs keep off each other (29 Dec 2026: near the fountain the merchant, the guide and a house lay one on the other). Each goes only as far aside as it must, so
-   that it still stands where it belongs. spread: [{ x, y, r }] in px of a square w wide → how far each moves; fan: the same for the map that is open, whatever stands on it */
-root.TPScreen.spread = spread; function spread(list, w){
-  var L = list.map(function(p){ return { x: p.x, y: p.y, x0: p.x, y0: p.y, r: p.r }; }), n, i, j;
-  for (n = 0; n < 160; n++){ var moved = 0; for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++){ var a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r; if (d >= m) continue; if (d < .01){ dx = Math.cos(i * 2.4 + j); dy = Math.sin(i * 2.4 + j); d = 1; } var k = (m - Math.min(d, m)) / d / 2; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; moved += k; }
-    L.forEach(function(p){ if (n < 110){ p.x += (p.x0 - p.x) * .04; p.y += (p.y0 - p.y) * .04; } p.x = Math.max(p.r, Math.min(w - p.r, p.x)); p.y = Math.max(p.r, Math.min(w - p.r, p.y)); }); if (moved < .02 && n > 110) break; }
-  return L.map(function(p){ return [p.x - p.x0, p.y - p.y0]; });
-}
-root.TPScreen.fan = function(plan){
-  if (!plan || !plan.clientWidth) return; var w = plan.clientWidth, B = [].slice.call(plan.querySelectorAll(":scope > button")), key = w + "|" + B.length; if (plan._fan === key) return; plan._fan = key;
-  var P = B.map(function(b){ var i = b.firstElementChild; return { x: parseFloat(b.style.left) / 100 * w, y: parseFloat(b.style.top) / 100 * plan.clientHeight, r: (i ? i.offsetWidth : 32) / 2 + 3 }; }); spread(P, w).forEach(function(d, i){ B[i].style.marginLeft = -22 + d[0] + "px"; B[i].style.marginTop = -22 + d[1] + "px"; });
-};
 })(typeof window !== "undefined" ? window : globalThis);

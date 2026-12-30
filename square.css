@@ -58,7 +58,6 @@
 .gd-body .vp-fold :is(.vp-done, .vp-acts:not(:has(.vp-all:not([hidden])))){ display:none; } /* "Use these verses" at the foot does it; the chapters a little closer together, so that all 22 are in sight on a phone */
 .gd-body .vp :is(.vp-chapters, .vp-verses):not(#g#g){ grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:5px; } .gd-body .vp-chapters .vp-ch:not(#g#g){ min-height:44px; }
 .is-tight .gd-win > h2{ padding:10px 16px 6px; font-size:1rem; } .is-tight .gd-body .vp-cap{ display:none; } .is-tight .gd-foot{ padding:6px 12px 10px; }
-.ws-plan .gd-pin.new{ box-shadow:0 0 0 3px #FFCB3D, 0 2px 8px rgba(16,30,50,.3); }
 @media (prefers-reduced-motion:no-preference){ .gd-sign.on span{ animation:gdHey 1.9s ease-in-out infinite; } @keyframes gdHey{ 50%{ transform:translateY(-5px); } } }
 /* the ghost admin's sign (square.js, status.js): only on an admin's own screen, at the top right; a tap opens the status list. A phone shows the ghost alone: the row belongs to the place's name and the way back */
 .sq .sq-ghost{ position:absolute; z-index:4; right:calc(12px + env(safe-area-inset-right, 0px)); top:calc(12px + env(safe-area-inset-top, 0px)); min-height:44px; padding:0 16px 0 14px; border:0; background:var(--pill-bg); box-shadow:var(--pill-shadow); }
