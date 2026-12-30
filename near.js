@@ -8,7 +8,7 @@
         to       [x, z]: how far one can go up to it, where a wall stops one. From `at` to there one is at it all the way (a door behind its porch); `at` alone is a thing one walks into, or up to
         on       true: also from a seat or a ride that stands or rolls slowly (a door), under what I am in
         in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
-        first    true: of two things at one spot this one is the blue one, whichever I face (what a job brings to somebody, above "Say hello")
+        first    true: of two things at one spot this one is the blue one, whichever I face (what a job brings to somebody, above "Say hello"; with `in`, what lies right beside a boat or a swimmer, before "Get out" and "Dive")
         idle     true: it merely waits (my parked vehicle, a bench): unless I look at it or stand right at it, even a `last` one comes first, or a car behind me takes the water away
         when     "day" or "night": only then          word    verb first, two or three words                   icon      the inside of a 24 x 24 drawing, or a name of RRG.ic
         can()    false: not just now
@@ -43,7 +43,7 @@ function all(L, p, yaw, night, high, shown){
   L.forEach(function(e, id){
     var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; if (high && !e.air) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? gap(a, e.to, p.x, p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
     var is = !!shown && shown.indexOf(id) >= 0, f = a; if (a && e.to){ var l = Math.hypot(e.to[0] - a[0], e.to[1] - a[1]) || 1; f = [e.to[0] + (e.to[0] - a[0]) / l * 1.5, e.to[1] + (e.to[1] - a[1]) / l * 1.5]; } /* a door is looked at where the house is, also from right before the wall */
-    var by = f ? turn(yaw + Math.PI, Math.atan2(f[0] - p.x, f[1] - p.z)) : 9, seen = !e.in && !e.last && f && (!e.far && !e.to && d <= .3 || by < SEE + (is ? SLOW : 0)), k = other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) : e.last ? 300 : e.first ? 60 : e.idle ? (seen || d <= 1.1 ? 250 : 350) : seen ? 100 : 200;
+    var by = f ? turn(yaw + Math.PI, Math.atan2(f[0] - p.x, f[1] - p.z)) : 9, seen = !e.in && !e.last && f && (!e.far && !e.to && d <= .3 || by < SEE + (is ? SLOW : 0)), k = other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) - (e.first ? 25 : 0) : e.last ? 300 : e.first ? 60 : e.idle ? (seen || d <= 1.1 ? 250 : 350) : seen ? 100 : 200;
     A.push({ id: id, k: k + Math.min(9, Math.max(0, d - (is ? STAY : 0))), in: !!e.in, on: !!e.on, other: !!other });
   });
   A.sort(function(x, y){ return x.k - y.k; }); return A.filter(function(e, i){ return !i || !e.other && !A[0].other && (e.in === A[0].in || e.on); });

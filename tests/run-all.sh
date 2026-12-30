@@ -24,6 +24,8 @@ wait
 # First where things are and how they look:
 # the harbour: its berths, its boards under one's feet, the ways to the sea, the beach and the lake
 ( one node tests/harbour.mjs ) &
+# the bottles out on the sea: every place reached by boat, right, missed, past the day's ten
+( one node tests/bottles.mjs ) &
 # every sign in its button, measured as painted
 ( one node tests/center.mjs --all ) &
 # what can be pressed never looks switched off, and the switched off all look the same; the impostor's page against everybody else's

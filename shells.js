@@ -405,10 +405,13 @@
     else if (ev.type === "fish"){
       var F = h.fish = h.fish || {}, done_ = list(F.k);
       if (!ev.key || !/^[a-z]{3,10}$/.test(ev.f || "") || done_.indexOf(ev.key) >= 0 || num(d.fish) >= P.fishDay) return null;
+      if (ev.f === "bottle"){ d.fish = num(d.fish) + 1; F.k = done_.concat(ev.key).slice(-12); add("fish", P.fish, { f: "bottle" }); more = true; }      // a bottle from the sea (world-bottles.js): one of the day's ten, paid at once, and no fish: it goes into no bag and no count of them
+      else {
       d.fish = num(d.fish) + 1; F.n = num(F.n) + 1; F.k = done_.concat(ev.key).slice(-12); F.s = F.s || {}; F.s[ev.f] = num(F.s[ev.f]) + 1;
       if (num(ev.cm) > num((F.cm || {})[ev.f])) (F.cm = F.cm || {})[ev.f] = Math.round(num(ev.cm));
       var worth = P.fish - (ev.boat ? P.driver : 0), C_ = (h.jobs || {}).wk; if (C_ && C_.j === "fish" && !C_.off && !C_.full && !C_.paid && num(C_.p) < P.orderAll && !Object.keys((h.jobs || {}).on || {}).some(function(k){ return /:supper$/.test(k); })){ C_.p = num(C_.p) + 1; C_.b = C_.b || {}; C_.b[ev.f] = num(C_.b[ev.f]) + 1; C_.w = num(C_.w) + worth; bagged = worth; crated = C_.p; }      // the week's big order: into its crate, so no merchant buys it by mistake
       else if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f }); more = true;      // energised: the one more comes at once, the fish itself pays when it is sold
+      }
     }
     /* The bag's fish, all of them at one tap, to a merchant: b: how many of each sort, w: what they are worth together (a fish caught aboard is worth one less, the driver has had it).
        An empty bag pays nothing, so the same sale sent twice is one */
@@ -847,6 +850,7 @@
     h5: { en: "Earn an achievement, Origin's aside", ko: "업적 얻기 (Origin 업적은 빼고)" }, h5n: { en: "{badge}, and {one} for “We are one!”", ko: "{badge}개, “우리는 하나!”는 {one}개" },
     hFish: { en: "Catch a fish and complete its verse", ko: "물고기를 낚고 그 말씀 완성하기" }, hFishn: { en: "{fish} a fish, up to {fishDay} fish a day", ko: "한 마리에 {fish}개, 하루 {fishDay}마리까지" },
     hSell: { en: "Catch a fish, complete its verse, and sell it to a merchant", ko: "물고기를 낚아 그 말씀을 완성하고 상인에게 팔기" }, hSelln: { en: "{fish} a fish, up to {fishDay} fish a day", ko: "한 마리에 {fish}개, 하루 {fishDay}마리까지" },
+    hBottle: { en: "Open a bottle that drifts on the sea and complete its verse", ko: "바다에 떠 있는 병을 열어 그 말씀 완성하기" }, hBottlen: { en: "{fish} a bottle, new ones every day. With the fish, up to {fishDay} a day", ko: "하나에 {fish}개, 날마다 새 병이 떠요. 물고기와 합쳐 하루 {fishDay}번까지" },
     hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
@@ -1347,7 +1351,7 @@
   /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
-  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer", "hJob"] }, EVERY = ["h8", "h5", "hWarm"];
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hBottle", "hSteer", "hJob"] }, EVERY = ["h8", "h5", "hWarm"];
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
   var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review", "square.html": "village" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
@@ -1413,7 +1417,7 @@
     // One accessory, for half of what was paid (merchant.js). Resolves with { got: shells }, or null when nothing was changed
     sellOne: function(item){ return change(function(h){ return sellCore(h, item); }).then(function(r){ if (r && root.TPLook) root.TPLook.sync(); return r; }); },
     world: function(){ var h = mine(), c = clock(), d = (h.day || {}).k === dayOf(h, c.day) ? h.day : {}, L = waiting((who() || {}).uid || "").filter(function(x){ return num(x.day) === c.day; }), q = Object.assign({}, d.q), w = Object.assign({}, d.two); L.forEach(function(x){ if (x.type === "quest") q[x.place] = 1; if (x.type === "two") w[x.place] = 1; });
-      return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s) }; },
+      return { fish: Math.min(P.fishDay, num(d.fish) + L.filter(function(x){ return x.type === "fish" && list((h.fish || {}).k).indexOf(x.key) < 0; }).length), most: P.fishDay, pays: P.fish, driver: P.driver, quests: q, quest: P.quest, twos: w, two: P.two, twoFriend: P.twoFriend, all: num((h.fish || {}).n), sorts: Object.assign({}, (h.fish || {}).s), day: c.day, took: list((h.fish || {}).k).concat(L.filter(function(x){ return x.type === "fish"; }).map(function(x){ return x.key; })) }; },
     /* The noticeboard (jobs.js). jobs(): what is kept of it, with what is still on its way counted in, and today's number; job(), road(): pay, once */
     job: function(o){ return run(Object.assign({ type: "job" }, o)); }, road: function(o){ return run(Object.assign({ type: "road" }, o)); }, week: function(what, o){ return run(Object.assign({ type: "week", do: what }, o)); },
     jobs: function(){ var h = copy(mine()), c = clock(), day = dayOf(h, c.day); waiting((who() || {}).uid || "").forEach(function(x){ if (x.type !== "job" && x.type !== "road" && x.type !== "week" && x.type !== "fish") return; var o = apply(h, x, { now: c.now, day: c.day, stamp: c.now }); if (o) h = o.h; }); return { day: day, house: h.jobs || {}, known: heard || !!(who() || {}).guest, pays: { job: P.job, step: P.jobStep, first: P.jobFirst, pages: P.jobPages, verses: P.jobVerses, order: P.order, orderAll: P.orderAll, orderAlone: P.orderAlone, orderLeast: P.orderLeast, week: P.weekJob } }; },

@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1011.0] — 2026-12-30 AEDT — Bottles on the sea, each with a verse, and a softer harbour
+
+- **Six bottles a day drift out at sea** (world-bottles.js, square.js `drifting`): two before the harbour's mouth, the others round the island and on the lake, in other places every day, for everybody the same. A star glitters over each, and whoever steers sees them on the sonar (boats.js). By boat, swimming or on a hoverboard one takes it out of the water, holds it in the hand and completes its verse, chosen as with a fish.
+- **It brings what a fish brings, at once, within the same ten a day** (shells.js, event "fish" with `f: "bottle"`: no bag, no count of fish; TPShells.world() tells `day` and `took`). A miss costs nothing, the bottle goes back into the water. After the ten one may read on for the joy of it. Fishing counts "catches" now, not fish.
+- **The harbour's yard goes softly over into the grass, and the banks beside the quay bend** (tools/blender/places/apron.py, part `bare9`): one cloth of small cells over the old ribbons.
+- **Sand stays warm under clouds and when wet, and drinks its puddles** (world-still.js `rainy`): it looked like concrete, and puddles on it ended along the faces of the ground.
+- **Checks:** tests/check-v2-bottles.js, tests/bottles.mjs (sails to every place).
+
 ## 🐛 [2.1010.0] — 2026-12-30 AEDT — Paddy's signs stay sharp in front of the sky, too
 
 - **sense3d.js:** without a depth test nothing writes its depth, so the haze took the signs for sky; they pass every test now and say how near they are
