@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.918.0] — 2026-12-30 AEDT — The race on small phones: whole verse, nothing over the words
+
+- **On the grid** the smallest phones show the whole verse. The finger for the first tap points beside the words, and the faces on the lap line no longer touch the verse.
+
 ## ✨ [2.917.0] — 2026-12-30 AEDT — On opening day everybody begins in Village Square
 
 - **Switched off until opening day, like the rest of the fresh start:** on that day the last spot in 13 Overworld is forgotten, on the account and on every device, and everybody begins in Village Square. Where one walks afterwards is kept as usual.
