@@ -65,6 +65,7 @@
     var spot = read("tp_sq_at"); if (spot && old(spot.t)) drop("tp_sq_at");   // where one stood in 13 Overworld (TPSpot in leave-seat.js): everybody begins in Village Square
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
     FIRSTS.forEach(function(k){ drop("tp_acct_" + k); });   // everybody meets the village's people anew; a copy left here would be written back to the account (rrgPrefAdopt)
+    ["tp_folk_did", "tp_coach", "tp_race_how", "tp_race_alone"].forEach(drop);   // what goes with those first meetings on this device: tips the villagers left out (folk.js), the guide's word about Coach Hup (coach.js), the race's first hints (circuit-race.js)
     drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
     try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}
   }

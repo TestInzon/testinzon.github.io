@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.928.0] — 2026-12-30 AEDT — On opening day the first tips come again, too
+
+- **Switched off until opening day, like the rest of the fresh start:** whoever meets the villagers, Coach Hup and the race anew also gets their first tips anew. The browser's own notes of what one has already seen go with the first hellos (`tp_folk_did`, `tp_coach`, `tp_race_how`, `tp_race_alone`).
+- 🧪 `tests/check-v22000.js`: gone after the fresh start, untouched without one, and each name must still be in use.
+- ⚠️ No Firebase change. Not tried on real phones.
+
 ## ✨ [2.927.0] — 2026-12-30 AEDT — Footprints, wheel tracks, butterflies and fireflies
 
 - **New** (the owner: "What's missing for immersion in our game?", "Start on all of it"): feet leave prints in sand and snow, each character their own, and wheels leave tracks; both fade by themselves. Grass bends aside. Steps sound like stone, wood, snow, sand, grass or water (Kenney). Butterflies by day, fireflies by night, none on the Mountain (world-tracks.js, world-life.js).
