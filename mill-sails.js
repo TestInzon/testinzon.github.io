@@ -24,5 +24,5 @@ export function sails(o = {}) {
   /* the boss they meet in, its iron ring and the end of the shaft */
   const lie = new THREE.Matrix4().makeRotationX(Math.PI / 2); put(new THREE.CylinderGeometry(.27, .33, .46, o.light ? 8 : 16), WOOD, lie.clone().setPosition(0, 0, .02)); put(new THREE.CylinderGeometry(.345, .345, .09, o.light ? 8 : 16), IRON, lie.clone().setPosition(0, 0, .10)); put(new THREE.SphereGeometry(.17, o.light ? 6 : 12, 6), IRON, new THREE.Matrix4().makeTranslation(0, 0, .26));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeBoundingSphere();
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (o.onto) o.onto(m); const mesh = new THREE.Mesh(g, m); mesh.name = 'mill-sails'; const group = new THREE.Group(); group.add(mesh); return { group, end() { g.dispose(); m.dispose(); } };
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (o.onto) o.onto(m); const mesh = new THREE.Mesh(g, m); mesh.name = 'mill-sails'; const group = new THREE.Group(); group.userData.turns = true; group.add(mesh); return { group, end() { g.dispose(); m.dispose(); } };
 }

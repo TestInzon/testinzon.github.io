@@ -182,6 +182,7 @@ window.TPGL = (function(){
       const end = performance.now() + (ms || 6000); return new Promise(function(go){ (function look(){ let yes = true; if (mark && !gl.isContextLost() && performance.now() < end){ if (gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) return setTimeout(look, 8); gl.deleteSync(mark); mark = null; } try { yes = asked.every(function(p){ return !p.isReady || p.isReady(); }); } catch(e){} if (yes || performance.now() > end) go(yes); else setTimeout(look, 12); })(); });
     },
     ready: function(r, o, cam, to, ms, gone){
+      if (to && to.userData && to.userData.lit) to.userData.lit(o);      // a scene whose light falls on people in its own way teaches them before their drawing is put together (world-lit.js)
       const maps = mapsOf(o), wait = new Promise(function(go){ setTimeout(go, ms || 6000); }), breathe = function(){ return new Promise(function(go){ setTimeout(go, 0); }); };
       const open = unpack(maps);
       const all = (async function(){

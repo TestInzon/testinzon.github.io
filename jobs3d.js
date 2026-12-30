@@ -43,7 +43,7 @@ export async function carry(name, w, o = {}) {
 /* the golden mark over the board: there is something new on it */
 export async function mark(V, B, o = {}) {
   const key = '../merchants/mark'; Wear.LIST[key] = 'body'; await Wear.fetchAll([key], o.light || V.light); const M = Wear.mesh(null, key, null, V.light); delete Wear.LIST[key]; if (!M) throw new Error('mark');
-  const root = new THREE.Group(), g = new THREE.Group(); root.name = 'board-mark'; g.add(M.mesh); g.scale.setScalar(1.7); g.position.y = 2.95; root.add(g); V.S.add(root); V.ground.put(root, B[0], V.map.height(B[0], B[1]), B[1], B[2]); let on = false, k = 0, t = 0; root.visible = false;
+  const root = new THREE.Group(), g = new THREE.Group(); root.name = 'board-mark'; root.userData.noShadow = 'a sign that floats and nods'; g.add(M.mesh); g.scale.setScalar(1.7); g.position.y = 2.95; root.add(g); V.S.add(root); V.ground.put(root, B[0], V.map.height(B[0], B[1]), B[1], B[2]); let on = false, k = 0, t = 0; root.visible = false;
   return { root, get on() { return on; }, show(yes) { on = !!yes; }, step(dt, me) { k += ((on ? 1 : 0) - k) * (1 - Math.exp(-dt * (on ? 5 : 9))); root.visible = k > .02 && (!me || Math.hypot(me.x - B[0], me.z - B[1]) < 80); if (!root.visible) return; t += dt; const c = o.calm ? 0 : 1; g.scale.setScalar(1.7 * k); g.position.y = 2.95 + Math.sin(t * 2.4) * .05 * c; g.rotation.y = Math.sin(t * 1.2) * .5 * c; }, end() { root.removeFromParent(); } };
 }
 

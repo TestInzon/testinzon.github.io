@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.921.0] — 2026-12-30 AEDT — Trees, rocks, houses and people have real shadows everywhere
+
+- **New** (the owner: "Should buildings rocks and trees etc have shadows", "also shadows on characters"): whatever stands in the world throws a soft shadow away from the sun, by night a fainter one away from the moon, on grass, sand, snow, slopes, roads and bridges (world-still.js). Characters, vehicles and boats get softly darker in a shade and lighter coming out, a brim or a chin throws a little of its own, a lamp warms them by night, and faces stay clear (world-lit.js).
+- **Mended:** nobody floats on bridges and on the race track any more: their own shadow lies there too.
+- Something new that is put into the world has its shadow by itself.
+- **Check:** `node tests/shadows.mjs` names whatever stands there without one
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## [2.920.0] - 2026-12-30
 - **The check of what sits at the ears is right again.** Nothing a player sees changes. Since the golden twelve can be earned, `tests/check-v25200.js` also looks at them, and stopped at two of our own notes: one spoke of any piece of the seat on the throne where only its back cushion touches an ear, and the bands of the three names, the umbrella and the branches run hidden under the root of an ear, which was known but not told to this check. Both are said exactly now, with the same limits as before.
 
