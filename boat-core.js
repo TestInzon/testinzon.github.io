@@ -61,13 +61,20 @@ function off(kind, r, sea){
   s = start(kind, r.x, r.z, r.q); for (i = 0; i <= OFF / 100; i++){ S.push({ x: s.x, z: s.z, q: s.q, v: s.v, w: s.w }); var d = best - s.q; d -= Math.round(d / TAU) * TAU; for (var n_ = 0; n_ < 3; n_++) step(s, { go: most < 5 ? 0 : Math.min(.5, .15 + i / 90), turn: most < 5 ? 0 : -Math.max(-1, Math.min(1, d * 1.6)), brake: false }, sea, 1 / 30, null); }
   return function(e){ var u = Math.max(0, Math.min(S.length - 1.001, e * 10)), i = Math.floor(u), a = S[i], b = S[i + 1], k = u - i; return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, q: a.q + (b.q - a.q) * k, v: a.v, w: a.w }; };
 }
+/* words over a thing give way to other words in the picture: the place nearest to a (left, top, w, h) that keeps GAP from each of R ([left, top, right, bottom]) inside m; `was` stays while it holds, so nothing jumps to and fro. No room anywhere: a itself */
+var GAP = 10;
+function aside(a, R, m, was){
+  function ok(x, y){ return x >= m[0] - .5 && y >= m[1] - .5 && x + a.w <= m[2] + .5 && y + a.h <= m[3] + .5 && !R.some(function(r){ return x < r[2] + GAP - .5 && x + a.w > r[0] - GAP + .5 && y < r[3] + GAP - .5 && y + a.h > r[1] - GAP + .5; }); }
+  if (ok(a.x, a.y)) return { x: a.x, y: a.y }; var X = [a.x], Y = [a.y], best = null, d = 1e9; R.forEach(function(r){ X.push(r[0] - GAP - a.w, r[2] + GAP); Y.push(r[1] - GAP - a.h, r[3] + GAP); });
+  X.forEach(function(x){ Y.forEach(function(y){ var k = Math.hypot(x - a.x, y - a.y) + (was ? .5 * Math.hypot(x - a.x - was.x, y - a.y - was.y) : 0); if (k < d && ok(x, y)){ d = k; best = { x: x, y: y }; } }); }); return best || { x: a.x, y: a.y };
+}
 /* a free seat: the wheel first if nobody has it, else the one nearest to where I stand */
 function seatFor(b, taken, x, z){ if (!taken[0]) return 0; var best = -1, d = 1e9; KINDS[b.kind].seats.forEach(function(_, i){ if (!i || taken[i]) return; var a = at(b, i), r = Math.hypot(a.x - x, a.z - z); if (r < d){ d = r; best = i; } }); return best; }
 /* two who took the same seat at once: whoever sat down first keeps it, the other moves on */
 function yields(mine, other){ return other.t < mine.t || other.t === mine.t && other.who < mine.who; }
 /* how far it is to its side, for whoever stands on a jetty */
 function gap(b, x, z){ var K = KINDS[b.kind], n = Math.sin(b.q), c = Math.cos(b.q), dx = x - b.x, dz = z - b.z, u = Math.max(-K.long + K.wide, Math.min(K.long - K.wide, dx * n + dz * c)), l = dx * c - dz * n; return Math.hypot(dx * n + dz * c - u, l) - K.wide; }
-var CORE = { KINDS: KINDS, water: water, sea: sea, start: start, step: step, at: at, write: { steer: steer, rest: rest }, kindOf: kindOf, read: read, berths: berths, lies: lies, home: home, seatFor: seatFor, yields: yields, gap: gap, left: left, stay: stay, moored: moored, off: off, SIGHT: SIGHT, ALONE: ALONE, LONG: LONG, OFF: OFF, HOLD: HOLD };
+var CORE = { KINDS: KINDS, water: water, sea: sea, start: start, step: step, at: at, write: { steer: steer, rest: rest }, kindOf: kindOf, read: read, berths: berths, lies: lies, home: home, seatFor: seatFor, yields: yields, gap: gap, left: left, stay: stay, moored: moored, off: off, aside: aside, SIGHT: SIGHT, ALONE: ALONE, LONG: LONG, OFF: OFF, HOLD: HOLD };
 //__BOAT_END__
 root.TPBoat = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

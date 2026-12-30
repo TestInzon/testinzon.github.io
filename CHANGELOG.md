@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.895.0] — 2026-12-30 AEDT — A left boat's time keeps clear of other words
+
+- **The gap:** "Back to the jetty in 4:30" gives way to whatever other words are in the picture ("Talk to me!", names, houses): it moves to the nearest free place, at least ten pixels away, softly and without jumping to and fro, and goes back over its boat once there is room.
+- **For whoever puts words over a thing next:** `TPBoat.aside(box, others, frame, was)` in boat-core.js does the reckoning.
+- No Firebase change. Revert point: the version before.
+- **Checks:** tests/boats-left.mjs 48 passed (phone, computer, phone on its side; EN and KO), check-v2-fish 90 passed; looked at on a phone's and a computer's size.
+- **Status:** On Test. Real phones still to come.
 ## 👋 [2.894.0] — 2026-12-30 AEDT — After the fresh start everybody meets the people of the world anew
 
 - **Switched off until opening day, like the rest of the fresh start:** on that day the book quokka, the postie and Coach Hup (once he is there) greet everybody as if for the first time.
