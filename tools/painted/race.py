@@ -56,9 +56,10 @@ def apost(h=4.0): # holds up the word arches; its cloth is the page's
 def stand(seed=5,W=10.8): # benches in five rows up to a back wall, a striped awning on four posts
     k=Kit(); X=W/2; n=5; d=.86; h=.42; z0=2.45; deep=n*d; zb=z0-deep; Y=lambda i:.38+h*i
     for i in range(n):
-        z=z0-d*(i+.5); y=Y(i); k.add(box(W-.1,.09,d+.04,.02),WOOD,'#c39a68',M((0,y,z)),var=.09); k.add(box(W-.1,h+.06,.06,.015),WOOD,pick([CREAM,'#ecdcbc'],i),M((0,y-h/2+.02,z+d/2-.02)),var=.05)
+        z=z0-d*(i+.5); y=Y(i); k.add(box(W-.1,.09,d+.04,.02),WOOD,'#c39a68',M((0,y,z)),var=.09); k.add(box(W-.1,h-.01,.06,.015),WOOD,pick([CREAM,'#ecdcbc'],i),M((0,y-.025-h/2,z+d/2-.02)),var=.05) # its board lies on it, it doesn't look out over it: a light line of specks from afar
         k.add(box(W-.9,.08,.34,.025),WOOD,[RED,CREAM,BLUE,CREAM,RED][i],M((0,y+.42,z-.16)),var=.04); [k.add(box(.10,.40,.30,.02),WOOD,TIMBER,M((x,y+.22,z-.16)),var=.05) for x in np.linspace(-X+.9,X-.9,fine(5,4,2))]
-    yb=Y(n-1)+.05; k.add(box(W-.1,.62,.08,.02),WOOD,TIMBER,M((0,-.10,z0-.03)),var=.05); weather(k,M((0,0,zb),(0,PI,0)),W,-.36,yb+1.25,TEAL,seed); k.add(box(W-.1,1.2,.06,.02),WOOD,CREAM,M((0,yb+.65,zb+.06)),var=.05); k.add(box(W+.1,.12,.18,.035),WOOD,CREAM,M((0,yb+1.30,zb)),var=0)
+    yb=Y(n-1)+.05; k.add(box(W-.1,.44,.08,.02),WOOD,TIMBER,M((0,-.21,z0-.06)),var=.05) # behind the lowest riser, not in one plane with it: that shimmered (the owner, 30 Dec 2026)
+    weather(k,M((0,0,zb),(0,PI,0)),W,-.36,yb+1.25,TEAL,seed); k.add(box(W-.1,1.2,.06,.02),WOOD,CREAM,M((0,yb+.65,zb+.06)),var=.05); k.add(box(W+.1,.12,.18,.035),WOOD,CREAM,M((0,yb+1.30,zb)),var=0)
     for s in (1,-1): # its sides: a sloping rail and boards below
         P=[(z0,-.36),(z0,Y(0)+.05),(zb,yb+.02),(zb,-.36)]; Q=[(-z if s>0 else z,y) for z,y in P]; Q=Q if tri_left(Q) else Q[::-1]; k.add(slab(Q,.05,.01),WOOD,TEAL,M((s*(X-.02),0,0),(0,s*HP,0)),var=.04); k.add(sweep([(s*X,Y(0)+.95,z0),(s*X,yb+1.0,zb)],.09,.09,.02,up=(1,0,0)),WOOD,CREAM,var=.02); [k.add(box(.08,.95,.08,.018),WOOD,CREAM,M((s*X,Y(0)+(yb-Y(0))*t+.45,z0+(zb-z0)*t)),var=0) for t in np.linspace(0,1,4)]
     top=yb+2.65; front=top+.55; zf=z0-.6
@@ -107,7 +108,7 @@ def desk(): # where one takes a verse: a board under a little roof, a shelf with
     a=.50; [iron(k,plane((0,2.26,s*.42),0 if s>0 else PI,a),2.3,.56,[GOLD,'#dba432'],21+s,rows=1) for s in (1,-1)]; roll(k,[(-1.16,2.55,0),(1.16,2.55,0)],.05,RED)
     k.add(box(1.0,.06,.36,.02),WOOD,WOODC,M((0,.80,.22),(.18,0,0)),var=.03); [k.add(box(.30,.035,.26,.01),PLAIN,'#fffaf0',M((s*.155,.862,.23),(.18,0,s*-.10)),var=0) for s in (1,-1)]; k.add(box(.66,.03,.30,.008),PLAIN,'#7a3b2e',M((0,.842,.23),(.18,0,0)),var=0); return k
 def rostrum(): # one stands on it and waves the flag
-    k=Kit(); k.add(box(1.7,.12,1.5,.03),WOOD,WOODC,M((0,.62,0)),var=.06); [k.add(box(1.6,.17,.05,.012),WOOD,CREAM if j%2 else RED,M((0,.14+.19*j,.73)),var=.03) for j in range(3)]; [k.add(box(.05,.17,1.4,.012),WOOD,CREAM if j%2 else RED,M((s*.80,.14+.19*j,0)),var=.03) for j in range(3) for s in (1,-1)]
+    k=Kit(); k.add(box(1.7,.12,1.5,.03),WOOD,WOODC,M((0,.62,0)),var=.06); [k.add(box(1.6,.17,.05,.012),WOOD,CREAM if j%2 else RED,M((0,.14+.19*j,.745)),var=.03) for j in range(3)]; [k.add(box(.05,.17,1.4,.012),WOOD,CREAM if j%2 else RED,M((s*.80,.14+.19*j,0)),var=.03) for j in range(3) for s in (1,-1)]
     [k.add(box(.12,.72,.12,.02),WOOD,TIMBER,M((sx*.74,.30,sz*.66)),var=.03) for sx in (1,-1) for sz in (1,-1)]; [k.add(box(1.0,.14*(2-i)+.10,.30,.02),WOOD,TIMBER,M((0,(.14*(2-i)+.10)/2,-.90-.28*i)),var=.05) for i in range(2)]
     [k.add(box(.09,.95,.09,.02),WOOD,CREAM,M((sx*.76,1.12,.66)),var=0) for sx in (1,-1)]; k.add(box(1.7,.09,.11,.022),WOOD,CREAM,M((0,1.58,.66)),var=0); return k
 def tent(seed=1): # a striped stall: a counter all round, a pointed roof

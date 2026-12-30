@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.972.0] — 2026-12-30 AEDT — The stands and flags at the race day circuit are calm
+
+- The foot of the grandstands no longer flickers when you turn the camera, and 21 other things in the world that had the same fault are mended too.
+- Flags wave smoothly, however long you play, and hang at the top of their poles.
+- The village's paths have soft corners and the same pebbles everywhere.
+
 ## 🎨 [2.971.0] — 2026-12-30 AEDT — In Stamp's hall one sees what one has taken: a clear golden outline
 
 - **hall-stands.js:** the outline of a taken piece is drawn in darker gold: before a bright window the light one could hardly be seen

@@ -188,7 +188,7 @@ def board():
     n=5; y0,y1=.86,2.12 # broad planks, each its own height
     for i in range(n):
         a=y0+(y1-y0)*i/n; b=y0+(y1-y0)*(i+1)/n; k.add(box(1.86,b-a-.012,.085,.022),WOOD,pick(['#c9a06a','#bf9460','#d2aa74'],i*2.7),M((0,(a+b)/2,.0),(0,0,.006*J(i+2))),var=.09)
-    k.add(box(1.80,1.24,.03,.006),WOOD,'#7a5638',M((0,1.49,-.045)),var=0) # behind the planks: no sky between them
+    k.add(box(1.80,1.24,.03,.006),WOOD,'#7a5638',M((0,1.49,-.036)),var=0) # behind the planks: no sky between them
     for y,h in ((.83,.13),(2.15,.13)): k.add(box(1.98,h,.17,.034),WOOD,DARK,M((0,y,.01)),var=0)
     for s in (1,-1): k.add(box(.11,1.30,.15,.030),WOOD,DARK,M((s*.885,1.49,.01)),var=0)
     C=[(-.60,1.72,.40,.52,.05,CREAM,1,'#d8443c','#b9553f',None),(-.13,1.75,.38,.46,-.04,'#fff6df',2,'#3d78b8','#46618c',None),(.31,1.70,.40,.50,.035,'#fdf3d6',3,'#d8443c','#5b7f3a',None),(.655,1.80,.24,.30,-.07,'#dfeaf2',6,'#e8b13a','#46618c','#8fb3d8'),

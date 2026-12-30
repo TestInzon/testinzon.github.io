@@ -9,7 +9,7 @@ export const NEAR_GROUND = `
   float ngH(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float ngN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(ngH(i), ngH(i + vec2(1., 0.)), f.x), mix(ngH(i + vec2(0., 1.)), ngH(i + vec2(1.)), f.x), f.y); }
   vec3 nearGround(vec3 c, vec3 p, vec3 dx, vec3 dy, float d){
-    vec3 n = cross(dx, dy); float flat_ = smoothstep(.72, .9, abs(n.y) / max(length(n), 1e-9)), k = flat_ * (1. - smoothstep(7., 17., d)); if (k < .01) return c;
+    vec3 n = cross(dx, dy); float flat_ = smoothstep(.72, .9, abs(n.y) / max(length(n), 1e-9)), k = flat_ * (1. - smoothstep(7., 17., d)), far = flat_ * (1. - smoothstep(26., 60., d)) * smoothstep(1.12, 1.5, c.r / max(c.b, .001)) * (1. - smoothstep(1.0, 1.1, c.g / max(max(c.r, c.b), .001))); if (far > .01) c *= 1. + far * ((ngN(p.xz * 1.9) - .5) * .13 + (ngN(p.zx * .6 + 5.) - .5) * .15); /* trodden sand and earth are never of one colour, from farther off either */ if (k < .01) return c;
     vec2 q = p.xz; float px = max(length(dx.xz), length(dy.xz)), f1 = 1. - smoothstep(.25, .8, px * 30.), f2 = 1. - smoothstep(.25, .8, px * 6.), green = smoothstep(1.02, 1.22, c.g / max(max(c.r, c.b), .001)), tan_ = c.r / max(c.b, .001), warm = smoothstep(1.12, 1.5, tan_) * (1. - smoothstep(2.4, 3.2, tan_)) * (1. - green); /* sand and earth, not wood */
     float big = ngN(q * .9), mid = ngN(q * 3.1 + 7.); vec2 r = vec2(q.x * .82 - q.y * .57, q.x * .57 + q.y * .82);
     float blade = ngN(q * vec2(30., 7.)) * .5 + ngN(r * vec2(27., 6.) + 31.) * .5, grain = ngN(q * 34.);

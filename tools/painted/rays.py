@@ -12,6 +12,7 @@ def caster(V,F):
     dist.keep=(dev,sc); return dist
 def frame(N): u=np.where(np.abs(N[:,1:2])<.9,[[0,1.,0]],[[1.,0,0]]); a=np.cross(u,N); a/=np.linalg.norm(a,axis=1,keepdims=True)+1e-12; return a,np.cross(N,a)
 def hemi(n,g=1.): Z=1-(np.arange(n)+.5)/n*g; ph=np.arange(n)*(3-5**.5)*PI; return np.stack([np.sqrt(1-Z*Z)*np.cos(ph),np.sqrt(1-Z*Z)*np.sin(ph),Z],1)
+
 def light(P,N,F,rays,sun,at=None): # at: where the shape itself stands, if the points asked for were pulled a little inward (build(pull=) in chunky.py)
     k=np.concatenate([np.round(P,2),np.round(N,1)],1); _,first,back=np.unique(k,axis=0,return_index=True,return_inverse=True); back=back.ravel(); n0=len(P); cast=caster(np.concatenate([P if at is None else at,[(-40,0,-40),(40,0,-40),(40,0,40),(-40,0,40)]]),np.concatenate([F,[(n0,n0+2,n0+1),(n0,n0+3,n0+2)]]))
     p,n=P[first],N[first]; a,b=frame(n); s=np.zeros(len(p)); W=np.zeros(len(p))

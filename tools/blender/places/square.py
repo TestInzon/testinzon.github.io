@@ -471,7 +471,7 @@ def layout():
         nm=np.array([bare(a,b) for a,_,b in cz])
         for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
     for u,v,R_ in ((-3.2,4.5,2.7),(-12.4,4.6,1.5),(13.7,4.7,1.5)): # where the way comes down into the yard it widens, and the yard's two ends are round
-        cx,cz_=hb(u,v); Q=[(cx,cz_)]+[(cx+R_*(1+.05*math.sin(a*3+u))*math.sin(a),cz_+R_*(1+.05*math.sin(a*3+u))*math.cos(a)) for a in np.arange(20)/20*TAU]; W[bare(cx,cz_)].add(([(a,gy(a,b)+.028+.0024*math.hypot(a,b),b) for a,b in Q],[(0,i+1,(i+1)%20+1) for i in range(20)]),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
+        cx,cz_=hb(u,v); Q=[(cx,cz_)]+[(cx+R_*(1+.05*math.sin(a*3+u))*math.sin(a),cz_+R_*(1+.05*math.sin(a*3+u))*math.cos(a)) for a in np.arange(20)/20*TAU]; W[bare(cx,cz_)].add(([(a,gy(a,b)+.036,b) for a,b in Q],[(0,i+1,(i+1)%20+1) for i in range(20)]),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
     # the river through the middle: its bridges, then its bed. Two on the square, one below the stairs, one on the way to the mill
     part=lambda x,z:gnd(x,z) if math.hypot(x,z)<PLAZA+.8 else near(x,z) if math.hypot(x,z)<24 else bare(x,z) # there from the first picture on: without it one would look through the land
     for x in (-5.,5.): z=float(stream.P[np.argmin(np.abs(stream.P[:,0]-x)+(np.abs(stream.P[:,1]+6)>2)*99),1]); stream.bridge(W,part,box,x,z,PI,2.35,1.55,.44,0.,0.)

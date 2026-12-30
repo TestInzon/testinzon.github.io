@@ -158,6 +158,7 @@ def arc(w,h,rise,n=9,y0=0): # an opening with a round head: outline turning left
 UVM={WOOD:1.6,PLASTER:3.2,TILE:1.3,STONE:1.8,PLAIN:2.,GLASS:2.,LEAF:1.5,GOLD:1.4} # metres that the shared picture covers
 def build(kit,rays=72,seed=1,sun=.72,cull=False,pull=0): # pull: big plain faces ask for their light that far (metres) inside their own edge, for the ends of a post stand in the floor and in the beam, where it is dark
     if LOD: small=(0,.05,.17)[LOD]; kit[:]=[p for p in kit if np.ptp(p['V'],axis=0).max()>small]
+    apart(kit)
     if cull: hidden(kit)
     P=[];N=[];UV=[];C=[];X=[];F=[];SL=[];n0=0
     for i,p in enumerate(kit):
@@ -185,6 +186,36 @@ def build(kit,rays=72,seed=1,sun=.72,cull=False,pull=0): # pull: big plain faces
     if pull: c=P[F].mean(1); m=np.zeros_like(P); w=np.zeros(len(P)); [(np.add.at(m,F[:,k],c),np.add.at(w,F[:,k],1)) for k in range(3)]; d=m/np.maximum(w,1)[:,None]-P; l=np.linalg.norm(d,axis=1,keepdims=True); Q=P+d*np.minimum(.45,pull/np.maximum(l,1e-6))
     ao,vis=light(Q,N,F,rays,sun,P)
     return dict(P=P,N=N,UV=UV,C=C,E=X[:,0],K=X[:,1],AO=ao,S=vis,F=F,T=np.concatenate(SL))
+def apart(kit,near=.0065,out=.009): # two parts of different colours with a face in one plane: from afar the picture can't tell which is in front and shimmers (the owner at the circuit, 30 Dec 2026). The smaller one is lifted a few millimetres; tests/two-faces.mjs measures it
+    for turn in range(8):
+        B={}; A=[]
+        for i,p in enumerate(kit):
+            T=p['V'][p['F']]; n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); a=np.linalg.norm(n,axis=1); A.append(a.sum()/2)
+            for f in np.nonzero(a>8e-5)[0]:
+                m=n[f]/a[f]; d=float(m@T[f,0]); [B.setdefault((g,*np.floor(m*16+g/2+.25).astype(int).tolist(),math.floor(d/.08+g/2)),[]).append((i,m,d,T[f])) for g in (0,1)]
+        C=[np.array(matplotlib_rgb(p['col'])) for p in kit]; hit={}
+        for L in B.values():
+            for x in range(len(L)):
+                i,m,d,T=L[x]; u=T[1]-T[0]; u=u/np.linalg.norm(u); w=np.cross(m,u); P=np.stack([(T-T[0])@u,(T-T[0])@w],1); lo,hi=P.min(0),P.max(0)
+                for j,m2,d2,T2 in L[x+1:]:
+                    if i==j or abs(d-d2)>.08 or m@m2<.9995 or abs(C[i]-C[j]).sum()<.004 and not (kit[i].get('var',1) or kit[j].get('var',1)): continue
+                    Q=np.stack([(T2-T[0])@u,(T2-T[0])@w],1)
+                    if (Q.min(0)>hi-1e-4).any() or (Q.max(0)<lo+1e-4).any() or abs(float(((T2-T[0])@m).mean()))>near: continue
+                    if common(P,Q)>8e-5: k=(i,j) if A[i]<=A[j] else (j,i); h=hit.setdefault(k[0],[0,m]); h[0]+=1
+        for i,(_,m) in hit.items(): kit[i]['V']=kit[i]['V']+m*out*(1+.7*turn+LOD+.17*(i%5))
+        if not hit: break
+def matplotlib_rgb(c): return [int(c[i:i+2],16)/255 for i in (1,3,5)] if isinstance(c,str) else list(np.asarray(c,float).reshape(-1,3).mean(0))
+def common(P,Q): # how much of two triangles lies over each other
+    R=[tuple(p) for p in P]; s=np.sign((Q[1][0]-Q[0][0])*(Q[2][1]-Q[0][1])-(Q[1][1]-Q[0][1])*(Q[2][0]-Q[0][0]))
+    for i in range(3):
+        a,b=Q[i],Q[(i+1)%3]; f=lambda p:s*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])); O=[]
+        for k,p in enumerate(R):
+            q=R[(k+1)%len(R)]; u,v=f(p),f(q)
+            if u>=0: O.append(p)
+            if u*v<0: t=u/(u-v); O.append((p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))
+        R=O
+        if len(R)<3: return 0.
+    return abs(sum(p[0]*q[1]-p[1]*q[0] for p,q in zip(R,R[1:]+R[:1])))/2
 def hidden(kit): # faces nobody can ever see (inside a wall, between two stones) go
     import multiprocessing as mp; global _job,_tree; V=np.concatenate([p['V'] for p in kit]); n=0; F=[]
     for p in kit: F.append(p['F']+n); n+=len(p['V'])
