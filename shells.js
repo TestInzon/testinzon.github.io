@@ -94,7 +94,7 @@
   /* The keepsakes (the owner, 28 Dec 2026: "a sculpture that can go in their house or something", "a keepsake for the house sounds great"): one small sculpture from each
      place of the world, given the first time its quest is done (apply, "quest"), never sold: price 0, owned["h-keepvillage"] = 1. The place, and what its
      keepsake is called. Milk and honey comes with the necklace, "w-milkhoney". The shapes: furnish3d.js; made in tools/blender/furnish/keepshop.py */
-  var KEEPS = { village: ["Village Square", "마을 광장", "Village bell", "마을의 종"], harvest: ["Harvest", "추수 들판", "Windmill and apple cart", "풍차와 사과 수레"], circuit: ["Race day circuit", "경주장", "Finish line", "결승선"],
+  var KEEPS = { village: ["Village Square", "마을 광장", "Village bell", "마을의 종"], harvest: ["Harvest Field", "추수 들판", "Windmill and apple cart", "풍차와 사과 수레"], circuit: ["Race day circuit", "경주장", "Finish line", "결승선"],
     beach: ["Beach road", "해변 도로", "Lighthouse and a letter", "등대와 편지"], outback: ["Outback", "아웃백", "Red rock waterhole", "붉은 바위 샘"], camp: ["The forest camp", "숲속 캠프", "Campfire", "모닥불"],
     bridge: ["Harbour Bridge", "하버 브리지", "Signal flags", "신호 깃발"], city: ["Night city", "밤의 도시", "Singing tiles", "노래하는 타일"], study: ["The detective’s room", "탐정의 방", "Gramophone", "축음기"], train: ["The night train", "야간열차", "Red engine", "빨간 기관차"],
     lodge: ["The snowy lodge", "눈 내리는 산장", "Milk and honey", "젖과 꿀"], blossom: ["Blossom valley", "꽃 피는 골짜기", "Kite with a verse", "말씀을 단 연"], library: ["The old library", "오래된 도서관", "Tower of books", "책 탑"],

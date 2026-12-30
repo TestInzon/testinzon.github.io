@@ -12,7 +12,7 @@ var S = root.TPSquare = { JOBS: true /* the postie, the noticeboard and its jobs
 var SAYS = S.SAYS = [["Hello!", "안녕하세요!"], ["Nice to meet you!", "만나서 반가워요!"], ["This way!", "이쪽이에요!"], ["Wait for me!", "같이 가요!"], ["What a view!", "경치가 정말 좋네요!"], ["Shall we play?", "같이 할까요?"], ["Yes, let's!", "네, 좋아요!"], ["Maybe later", "다음에 해요"], ["Well done!", "정말 잘했어요!"], ["Thank you!", "고마워요!"], ["Haha!", "하하하!"], ["Peace be with you!", "평안하세요!"], ["See you soon!", "또 만나요!"]];
 var HOUSES = ["showdown", "stamp", "impostor", "where", "origin"], OPENS = { showdown: 1, stamp: 1, where: 1 }, SHOPS = { ride: "garage", wear: "wardrobe", home: "garage" };
 var W = {
-  leave: ["Leave", "나가기"], title: ["Village Square", "마을 광장"], toVillage: ["To Village Square", "마을 광장으로"], backTo: ["Back to your spot…", "있던 자리로 가는 중…"], backAt: ["Back to {at}…", "{at} 돌아가는 중…"], lake: ["The lake", "호수"], mountain: ["The Mountain", "산"], harvest: ["Harvest", "추수 들판"], circuit: ["Race day circuit", "경주장"], toCircuit: ["Beyond the bridge it is race day", "다리 너머에서 경주가 열려요"], toHarvest: ["Over the bridges lies Harvest, where verses grow", "다리를 건너면 말씀이 자라는 추수 들판이에요"], you: ["You", "나"], close: ["Close", "닫기"],
+  leave: ["Leave", "나가기"], title: ["Village Square", "마을 광장"], toVillage: ["To Village Square", "마을 광장으로"], backTo: ["Back to your spot…", "있던 자리로 가는 중…"], backAt: ["Back to {at}…", "{at} 돌아가는 중…"], lake: ["The lake", "호수"], mountain: ["The Mountain", "산"], harvest: ["Harvest Field", "추수 들판"], circuit: ["Race day circuit", "경주장"], toCircuit: ["Beyond the bridge it is race day", "다리 너머에서 경주가 열려요"], toHarvest: ["Over the bridges lies Harvest Field, where verses grow", "다리를 건너면 말씀이 자라는 추수 들판이에요"], you: ["You", "나"], close: ["Close", "닫기"],
   skip: ["Press again each time it touches the water", "물에 닿는 순간마다 다시 누르세요"],
   say: ["Say", "말하기"], photo: ["Photo", "사진"], play: ["Play", "활동"],
   waits: ["{name} is waiting", "{name}님이 기다리고 있어요"], waitsMore: ["{name} and {n} more are waiting", "{name}님 외 {n}명이 기다리고 있어요"], seats: ["{n} of {m} places taken", "{m}자리 중 {n}자리 찼어요"], joinIn: ["Join", "함께하기"], moreWait: ["and {n} more lobbies", "다른 로비 {n}개 더"], nobody: ["Nobody is waiting here just now.", "지금은 여기서 기다리는 사람이 없어요."],
@@ -59,7 +59,7 @@ function guard(){
 }
 /* where I stood, for the way back: TPSpot (leave-seat.js) has the rule. Into a house: one comes out of it looking the other way. own_ is where I stand by the kept spot:
    while I haven't walked on from there, nothing new is kept. Whoever was set down elsewhere (beside friends, at the square) keeps their own spot until they walk on */
-var TO = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으로"], harvest: ["Harvest", "추수 들판으로"], circuit: ["the race day circuit", "경주장으로"] }, kept_ = false, own_ = null; function keep(into){
+var TO = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으로"], harvest: ["Harvest Field", "추수 들판으로"], circuit: ["the race day circuit", "경주장으로"] }, kept_ = false, own_ = null; function keep(into){
   var p = V && V.G.me, R = J && J.riding && J.R.ui && J.R.ui.big(); if (!p || kept_ || !own_ || !isFinite(p.x + p.z + p.q)) return; var q = p.q + (into && door ? Math.PI : 0), d = Math.hypot(p.x - own_.x, p.z - own_.z); if (own_.mine ? d < 1 && Math.cos(q - own_.q) > .95 : d < 2.5) return;
   own_ = { x: p.x, z: p.z, q: q, mine: true }; TPSpot.keep({ in: "village", p: where_ === "title" ? "" : where_, x: +p.x.toFixed(2), z: +p.z.toFixed(2), q: +q.toFixed(2), r: riding() && !/^v-glider/.test((me.look || {}).ride || "") && !(R && R.id === "wings") ? 1 : 0 });
 }

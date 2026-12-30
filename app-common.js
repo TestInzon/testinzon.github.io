@@ -5153,7 +5153,7 @@ const RRG_STRINGS = {
   "trk.mountain":      { en: "Mountain", ko: "산" },
   "trk.outback":  { en: "Outback", ko: "아웃백" },
   "trk.beach":    { en: "Beach road", ko: "해변 도로" },
-  "trk.harvest":  { en: "Harvest", ko: "추수 들판" },
+  "trk.harvest":  { en: "Harvest Field", ko: "추수 들판" },
   "trk.city":     { en: "Night city", ko: "밤의 도시" },
   "trk.blossom":  { en: "Blossom valley", ko: "꽃 피는 골짜기" },
   "imp3d.ask":         { en: "Where shall we play? Tap a place to see it and vote.", ko: "어디에서 할까요? 장소를 누르면 미리 보고 투표해요." },

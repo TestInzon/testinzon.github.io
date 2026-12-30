@@ -96,7 +96,7 @@ L.village = [
       { id: "bell", done: "find:ring", say: ["The rope by the chapel rings the bell, and everybody hears it. I’ve rung it nine times. Today.", "예배당 옆에 있는 줄을 당기면 종이 울려요. 다 들려요. 저는 아홉 번 울렸어요. 오늘만요."] },
       { id: "tree", done: "find:water", say: ["If you say a verse to the tree in Village Square, it gets water! It’s going to have twelve fruits. TWELVE.", "마을 광장 나무 앞에서 말씀을 외우면 나무가 물을 마셔요! 나중에 열매가 열두 개 열린대요. 열두 개나요!"] },
       { id: "mill", done: "find:mill", say: ["The gate at the mill is too heavy for one. If you’re alone, call your helper. The helper is in your bag. Not IN it.", "물레방아 수문은 혼자서는 무거워요. 혼자면 도우미를 부르세요. 도우미는 가방에 있어요. 진짜로 들어 있는 건 아니고요."] },
-      { id: "field", done: "land:harvest", say: ["At Harvest every verse has its own bed. There are 404! I counted up to thirty-one.", "추수 들판에는 구절마다 밭이 하나씩 있어요. 404개나 돼요! 저는 서른하나까지 셌어요."] },
+      { id: "field", done: "land:harvest", say: ["At Harvest Field every verse has its own bed. There are 404! I counted up to thirty-one.", "추수 들판에는 구절마다 밭이 하나씩 있어요. 404개나 돼요! 저는 서른하나까지 셌어요."] },
       { id: "pearls", done: "find:pearl", say: ["There are real pearls down in the sea by the jetty. You have to dive, and I have to hold somebody’s hand.", "선착장 앞바다 밑에 진짜 진주가 있어요. 잠수해야 돼요. 저는 누가 손을 잡아 줘야 되고요."] },
       { id: "feel", done: "find:feel", say: ["Press the smile, and everybody can see how you feel. I nearly always feel hungry, but that one isn’t there.", "웃는 얼굴을 누르면 내 기분을 보여 줄 수 있어요. 저는 거의 맨날 배고픈데, 그건 없더라고요."] },
       { id: "tele", done: "find:tele", say: ["There’s a telescope in your bag! From the jetty you can see the Mountain so big that you say “whoa”.", "가방에 망원경이 있어요! 선착장에서 산을 보면 엄청 커서 “우아!” 소리가 나와요."] }

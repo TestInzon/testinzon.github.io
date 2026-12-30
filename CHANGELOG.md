@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.949.0] — 2026-12-30 AEDT — Harvest is called Harvest Field
+
+- The farm beyond the bridges is Harvest Field on the sign, the map, the noticeboard, in the jobs and in the race maps. In Korean it stays 추수 들판.
+
 ## 🎨 [2.948.0] — 2026-12-30 AEDT — A koala climbs a tree on Climb, a spade digs on Dig
 
 - **own-moves.js:** new pictures for all ten moves, `icons` for what the same button does besides (nap, roll); **square.js** shows them
