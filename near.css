@@ -1,20 +1,28 @@
-/* near.js: the blue button, the white one, and "more" (SCREEN.md). On a phone at the right, above where Jump stands; on a computer in the middle at the foot, with its key */
-.nr-go{ position:absolute; z-index:7; right:calc(18px + env(safe-area-inset-right,0px)); bottom:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); display:inline-flex; align-items:center; gap:10px; height:56px; padding:0 24px 0 20px; border:0; border-radius:28px; background:#0A62D0; color:#fff; font:600 18px/1.1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 8px 22px rgba(4,38,90,.30); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; max-width:calc(100% - 36px); }
-.nr-go[hidden]{ display:none; }
-/* two things at one spot: blue at the foot, where it never moves, the other one above it, white; how many more there are stands on top of the two, and they open above that */
-.nr-go.nr-two{ background:#fff; color:#0A4FA6; margin-bottom:64px; } .nr-go.nr-two:hover{ background:#eaf2fc; color:#0A4FA6; } .nr-go.nr-two kbd, .nr-more kbd{ background:rgba(10,79,166,.12); }
-.nr-more{ position:absolute; z-index:7; right:calc(18px + env(safe-area-inset-right,0px)); bottom:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); margin:0 0 128px; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:46px; height:46px; padding:0; border:0; border-radius:23px; background:#fff; color:#0A4FA6; font:600 17px/1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 8px 22px rgba(4,38,90,.30); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-.nr-more[hidden], .nr-rest[hidden], .nr-more kbd{ display:none; } .nr-more:hover{ background:#eaf2fc; color:#0A4FA6; } .nr-more.on:hover{ background:#0b5cc0; color:#fff; } .nr-more:active{ transform:scale(.94); } .nr-more:focus-visible{ outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 6px #0A62D0; } .nr-more.on{ background:#0A4FA6; color:#fff; }
-.nr-rest{ position:absolute; z-index:7; right:calc(18px + env(safe-area-inset-right,0px)); bottom:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); margin-bottom:182px; display:flex; flex-direction:column-reverse; align-items:flex-end; gap:8px; max-width:calc(100% - 36px); pointer-events:none; } .nr-go.nr-also{ position:static; margin:0; translate:none; max-width:100%; pointer-events:auto; }
-.nr-go b{ font-weight:600; white-space:nowrap; }
-.nr-go kbd{ display:none; }
-.nr-ic{ display:inline-flex; } .nr-ic:empty{ display:none; } .nr-ic svg{ width:26px; height:26px; }
-.nr-go.soon{ background:#fff; color:#123; } .nr-go.soon:hover{ background:#eef4fb; color:#123; }
-.nr-go:hover{ background:#0b6de6; color:#fff; } .nr-go:active{ transform:scale(.96); } .nr-go:focus-visible{ outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 6px #0A62D0; }
-.nr-go.in{ animation:nr-in .26s cubic-bezier(.2,.9,.3,1.25); }
-@keyframes nr-in{ from{ opacity:0; transform:translateY(10px) scale(.94); } }
-@media (hover:hover) and (pointer:fine){ .nr-go, .nr-rest{ right:auto; left:50%; margin-left:0; translate:-50% 0; } .nr-rest{ align-items:center; margin-bottom:128px; } .nr-more{ margin-bottom:69px; right:auto; left:calc(50% + var(--nr-w2, 150px) / 2 + 8px); padding:0 9px 0 14px; } .nr-more.on{ padding:0 9px 0 13px; } .nr-more kbd{ display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; border-radius:7px; font:600 14px/1 Lexend,sans-serif; } .nr-more.on kbd{ background:rgba(255,255,255,.2); } .nr-go kbd{ display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 6px; border-radius:7px; background:rgba(255,255,255,.20); font:600 14px/1 Lexend,sans-serif; } }
-@media (max-width:339px){ .nr-go.nr-two{ margin-bottom:59px; } .nr-more{ margin-bottom:118px; } .nr-rest{ margin-bottom:171px; gap:7px; } .nr-go.nr-also{ margin:0; } .nr-go{ height:52px; font-size:16.5px; padding:0 18px 0 16px; } }
-@media (prefers-reduced-motion:reduce){ .nr-go.in{ animation:none; } }
-/* a phone on its side has no height for two: there they stand side by side, blue at the right, and the rest in a row above */
-@media (max-height:460px) and (pointer:coarse){ .nr-go.nr-two{ margin-bottom:0; right:calc(28px + var(--nr-w, 150px) + env(safe-area-inset-right,0px)); } .nr-more{ margin-bottom:5px; right:calc(36px + var(--nr-w, 150px) + var(--nr-w2, 150px) + env(safe-area-inset-right,0px)); } .nr-rest{ margin-bottom:64px; flex-flow:row-reverse wrap-reverse; justify-content:flex-start; } }
+/* near.js: the blue button, "+2" beside it, and the card it opens into (SCREEN.md). On a phone at the right, above where Jump stands; on a computer in the middle at the foot, with its key.
+   The place is one box, so nothing inside it can lie on anything else inside it; the blue one never moves: "+2" stands beside it, and the card grows up and away from it */
+.nr{ position:absolute; z-index:7; right:calc(18px + env(safe-area-inset-right,0px)); bottom:calc(var(--nr-foot,152px) + env(safe-area-inset-bottom,0px)); max-width:calc(100% - 36px); display:flex; flex-direction:column; }
+.nr-foot{ position:relative; display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; }
+.nr-go{ display:inline-flex; align-items:center; gap:10px; height:56px; min-width:0; max-width:100%; box-sizing:border-box; padding:0 24px 0 20px; border:0; border-radius:28px; background:#0A62D0; color:#fff; font:600 18px/1.1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 8px 22px rgba(4,38,90,.30); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.nr-go b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; line-height:1.4; }
+.nr-ic{ display:inline-flex; flex:none; width:26px; justify-content:center; } .nr-ic:empty{ display:none; } .nr-ic svg{ width:26px; height:26px; }
+.nr-more{ flex:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:48px; height:48px; padding:0; border:0; border-radius:24px; background:var(--surface,#fff); color:var(--ink,#123); font:600 17px/1 Lexend,"Noto Sans KR",sans-serif; box-shadow:0 6px 16px rgba(4,38,90,.26); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.nr-go[hidden], .nr-more[hidden], .nr-rest[hidden], .nr-go kbd, .nr-more kbd{ display:none; }
+/* open: one card, one column, every row as wide as the widest */
+.nr.open{ padding:8px; margin:0 -8px -8px 0; max-width:calc(100% - 20px); border-radius:36px; background:var(--surface,#fff); box-shadow:0 14px 36px rgba(4,38,90,.34); animation:nr-card .2s cubic-bezier(.2,.9,.3,1.1); transform-origin:100% 100%; }
+.nr-rest{ --scroll-in:26px; display:flex; flex-direction:column-reverse; gap:6px; margin-bottom:8px; max-height:calc(100cqh - var(--nr-foot,152px) - 150px); overflow:auto; overscroll-behavior:contain; border-radius:28px; }
+.nr-go.nr-also{ flex:none; width:100%; height:52px; border-radius:26px; background:var(--inset,#EAF1F8); color:var(--ink,#123); box-shadow:none; } .nr.open .nr-foot .nr-go{ width:100%; box-shadow:none; }
+.nr-go:hover{ background:#0b6de6; color:#fff; } .nr-more:hover{ background:var(--inset,#eaf2fc); color:var(--ink,#123); } .nr-go.nr-also:hover{ background:var(--inset-2,#dbe7f4); color:var(--ink,#123); }
+.nr-go:active, .nr-more:active{ transform:scale(.96); } .nr :is(.nr-go, .nr-more):focus-visible{ outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 6px #0A62D0; } .nr.open .nr-go:focus-visible{ outline:3px solid #0A62D0; outline-offset:-3px; box-shadow:none; } .nr.open .nr-foot .nr-go:focus-visible{ outline-color:#fff; outline-offset:-5px; }
+.nr-go.soon{ background:var(--surface,#fff); color:var(--ink,#123); } .nr-go.soon:hover{ background:var(--inset,#eef4fb); color:var(--ink,#123); } .nr.open .nr-go.soon{ background:var(--inset,#EAF1F8); }
+.nr:not(.open) .nr-go.in{ animation:nr-in .26s cubic-bezier(.2,.9,.3,1.25); }
+@keyframes nr-in{ from{ opacity:0; transform:translateY(10px) scale(.94); } } @keyframes nr-card{ from{ opacity:0; transform:scale(.92); } }
+@media (hover:hover) and (pointer:fine){
+  .nr{ right:auto; left:50%; translate:-50% 0; } .nr.open{ margin:0 0 -8px; transform-origin:50% 100%; } .nr-foot{ justify-content:center; } .nr-more{ position:absolute; right:calc(100% + 8px); padding:0 10px 0 14px; }
+  .nr-go kbd, .nr-more kbd{ display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:24px; height:24px; box-sizing:border-box; padding:0 6px; border-radius:7px; background:rgba(255,255,255,.20); font:600 14px/1 Lexend,sans-serif; } .nr-more kbd, .nr-also kbd, .soon kbd{ background:rgba(10,79,166,.12); } .nr.open .nr-go kbd{ margin-left:auto; }
+}
+@media (max-width:339px){ .nr-go{ height:52px; font-size:16.5px; padding:0 18px 0 16px; } .nr-more{ min-width:46px; height:46px; } .nr-go.nr-also{ height:48px; } .nr-go, .nr-rest{ border-radius:26px; } .nr.open{ border-radius:34px; } }
+/* while one chooses, no hint lies beside the card where there is no room for both */
+@container (max-width:640px){ .sq:has(.nr.open) .vl-line{ opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .nr .nr-go.in, .nr.open{ animation:none; } }
+/* a phone on its side has no height for many rows: there they stand two and two */
+@media (max-height:460px) and (pointer:coarse){ .nr-rest{ display:grid; grid-template-columns:1fr 1fr; max-height:calc(100cqh - 245px); min-height:52px; } }
