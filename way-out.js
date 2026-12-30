@@ -32,7 +32,7 @@ var AT = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으�
 /* the opening of each home: its middle, half its width where one walks and where one presses, how high. From tools/blender/homes/rooms */
 var DOORS = { dolphin: [0, 1.62, 1.62, 2.6], kangaroo: [0, 1.62, 1.62, 2.7], turtle: [.03, 1.58, 1.58, 2.9], platypus: [-.05, 1.5, 1.5, 2.7], koala: [-.54, 1.24, 1.24, 2.5], wallaby: [-.16, 1.3, 1.3, 2.6], wombat: [-.05, 1.15, 1.35, 2.3],
   cockatoo: [-.05, 1.1, 1.5, 2.85], kookaburra: [-.05, 1.1, 1.5, 2.85], magpie: [-.05, 1.1, 1.5, 2.85] }, WALL = -2.62, SILL = -1.72, AWAY = 2.3;
-var PICTURE = "assets/square/village-square.webp?v=3", open = null, going = false, town = false;
+var PICTURE = "assets/square/village-square.webp?v=4", open = null, going = false, town = false;
 function l(p){ return p[RRG.langPref() === "ko" ? 1 : 0]; }
 function w(k, p){ return l(W[k]).replace(/\{(\w+)\}/g, function(m, x){ return NAME[x] ? l(NAME[x]) : p && p[x] != null ? p[x] : ""; }); }
 function esc(x){ return escapeHTML(String(x == null ? "" : x)); }

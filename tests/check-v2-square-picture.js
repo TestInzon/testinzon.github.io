@@ -1,7 +1,7 @@
 // tests/check-v2-square-picture.js — the pictures of Village Square show what stands there today, and the bar over them can't lie.
 // 30 Dec 2026: the 13 on the fountain had been cut anew, the houses and trees painted, and the page that opens 13 Overworld still showed the old ones; the owner saw it before we did.
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8"), O = require("../square-open.js");
-let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x ? ": " + x : "")); } }, AGAIN = "take them anew: node tools/square-picture.mjs (about three minutes), look at them, commit assets/square, square-open.js and tools/square-picture.json with your change";
+let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL  " + n + (x ? ": " + x : "")); } }, AGAIN = "take them anew: node tools/square-picture.mjs (about eight minutes), look at them, commit assets/square, square-open.js and tools/square-picture.json with your change";
 (async () => {
   const { shows } = await import("../tools/square-shows.mjs"), now = shows(root), was = JSON.parse(read("tools/square-picture.json"));
   for (const k in now) check(k + " changed after the pictures of Village Square were taken", now[k] === was[k], AGAIN);

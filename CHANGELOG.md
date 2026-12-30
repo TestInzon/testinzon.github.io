@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.992.0] — 2026-12-30 AEDT — Nobody stands behind the bar while 13 Overworld opens
+
+- The sheet with the bar lay over a villager, so only his feet showed below it. The opening pictures are taken from a new spot: benches whole at both sides, the friends round the fountain looking at whoever opens the page, and only paving where the sheet lies (FREE in square-open.js). No Firebase change.
+- A phone on its side gets a low sheet of one row, name and bar beside each other (square.css).
+- tools/square-picture.mjs leaves out whoever strolls through that part or is cut by the lower edge, and stops if a friend stands there. tests/world-opening.mjs measures the sheet on sixteen shapes of screen, with the slow line's words too.
+- Home, "Go outside?" and the page without 3D show the new picture as well.
+
 ## ✨ [2.991.0] — 2026-12-30 AEDT — Fast & Victorious: choose Classic or Overworld
 
 - **fv-overworld.js, fv-overworld.css (new):** the choice at the top of the lobby and of the set-up, two picture cards; Classic is picked already. Everything around it: which verse fits the road, who may be along, the way to the circuit and back, the last race in one line. Off in one step: `ON = false` in fv-overworld.js
