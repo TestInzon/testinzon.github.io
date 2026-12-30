@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.897.0] — 2026-12-30 AEDT — The check of a left boat's words holds every time
+
+- tests/boats-left.mjs sometimes failed because the village's own "Talk to me!" came or went while it measured. It now puts those out of the way for that one step. Nothing changes for players.
+- **Checks:** three runs in a row, 48 passed each. **Status:** On Test.
 ## 🎨 [2.896.0] — 2026-12-30 AEDT — In the race nobody stands in anybody, and the road stays in view
 
 - **Wommy's car**: its two lamps looked like a second pair of eyes from behind; now they sit low at the sides, in chrome.
