@@ -23,6 +23,8 @@ while read -r _ sha ref _; do
   if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(places3d/|assets/square/|square3d\.js|square-open\.js|hall-|.*painted.*\.js|tools/(square|lighten|plainer))'; then
     git worktree prune; git worktree add -q --detach "$D/whole" "$sha" || exit 1; bad=
     for c in check-v2-square check-v2-square-picture check-v2-noise check-v2-houses check-v2-at-once; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+    # and whoever stands before each letterbox, fence, lamp or sign sees it (tests/shows.mjs, under a minute): v2.989.0 brought gardens nobody could see (30 December 2026), every number was right and no check looked at the screen
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/shows.mjs" low > "$D/shows.txt" 2>&1 || { grep -E "FAIL|rror" "$D/shows.txt" | cut -c1-400; bad="$bad shows"; }
     git worktree remove --force "$D/whole"; [ -z "$bad" ] || { echo "NOT PUSHED: a place was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
   # the sounds' own checks (their weight, their sources, which songs belong where): v2.974.0 brought seven notes that made the short sounds heavier than agreed (30 December 2026), and only a later full run said so

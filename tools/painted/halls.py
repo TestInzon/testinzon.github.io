@@ -17,7 +17,7 @@ def flag_(k,x,z,h,s,seed): # a tall pole of turned timber, a chequered cloth tha
 def _ring(x,y,z): return tube([(x-.07,y,z),(x+.07,y,z)],.03,5)
 def tyres(k,x,z,n,seed): # a stack, each a little out of line, one with a white wall
     F=H.FINE
-    for i in range(n): k.add(lathe([(.22,0),(.40,.02),(.46,.08),(.46,.19),(.40,.25),(.22,.27),(.19,.13),(.22,0)] if F<2 else [(.20,0),(.45,.04),(.45,.23),(.20,.27)],(16,11,8,6)[F],(1,3)),PLAIN,'#343a48',M((x+.05*J(seed+i),.02+i*.265,z+.05*J(seed+i+9))),var=.05); F<2 and k.add(lathe([(.30,.262),(.36,.262)] if 0 else [(.29,.268),(.37,.262)],(16,11)[F]),PLAIN,('#e9e2d2','#5a6274')[i%2],M((x+.05*J(seed+i),.02+i*.265,z+.05*J(seed+i+9)))@M(r=(0,0,0)),var=0)
+    for i in range(n): k.add(lathe([(.22,0),(.40,.02),(.46,.08),(.46,.19),(.40,.25),(.22,.27),(.19,.13),(.22,0)] if F<2 else [(.45,.02),(.45,.23),(.24,.27),(.18,.15)],(16,11,8,6)[F],(1,3)),PLAIN,'#343a48',M((x+.05*J(seed+i),.02+i*.265,z+.05*J(seed+i+9))),var=.05); k.add(lathe([(.30,.262),(.36,.262)] if 0 else [(.29,.268),(.37,.262)],(16,11,8,6)[F]),PLAIN,('#e9e2d2','#5a6274')[i%2],M((x+.05*J(seed+i),.02+i*.265,z+.05*J(seed+i+9)))@M(r=(0,0,0)),var=0)
 def drum(k,x,z,col,seed): # an oil drum with two bands and a lid
     F=H.FINE; k.add(lathe([(.30,0),(.325,.02),(.325,.24),(.35,.27),(.325,.30),(.325,.52),(.35,.55),(.325,.58),(.325,.80),(.33,.83),(.30,.85),(.29,.81),(0,.81)] if F<2 else [(.33,0),(.33,.83),(0,.83)],(16,11,8,6)[F],(1,)),PLAIN,col,M((x,-.02,z),(0,seed,.02*J(seed))),var=0)
 def cone(k,x,z):
@@ -25,13 +25,13 @@ def cone(k,x,z):
 def pump_(k,x,z): # an old petrol pump: a round glass on top
     F=H.FINE; m=M((x,0,z),(0,-.35,.02)); k.add(box(.66,.12,.52,.03),STONE,'#c9bca9',m@M((0,.04,0)),var=0); k.add(box(.50,1.18,.38,.06),PLAIN,RED,m@M((0,.68,0)),var=0); k.add(box(.56,.12,.44,.04),PLAIN,CREAM_,m@M((0,1.30,0)),var=0)
     k.add(slab([(-.17,0),(.17,0),(.17,.34),(-.17,.34)],.035,.012),PLAIN,CREAM_,m@M((0,.78,.19)),var=0); F<2 and k.add(slab([(math.cos(t)*.115,math.sin(t)*.115) for t in np.linspace(0,TAU,(17,11)[F])[:-1]],.02,.006),PLAIN,'#46618c',m@M((0,.95,.225)),var=0); F==0 and k.add(sweep([(0,.95,.25),(.06,1.02,.25)],.02,.012,.003,up=(0,0,1)),PLAIN,CREAM_,m,var=0)
-    k.add(lathe([(.07,0),(.09,.06),(.20,.12),(.25,.28),(.20,.44),(.07,.51),(0,.51)] if F<2 else [(.09,.04),(.25,.28),(.09,.51),(0,.51)],(14,9,7,5)[F]),PLAIN,'#fff3cf',m@M((0,1.36,0)),var=0)
+    k.add(lathe([(.07,0),(.09,.06),(.20,.12),(.25,.28),(.20,.44),(.07,.51),(0,.51)] if F<2 else [(.09,.04),(.25,.28),(.09,.51),(0,.51)],(14,9,7,5)[F]),PLAIN,'#ffe08a',m@M((0,1.36,0)),var=0)
     F<3 and k.add(tube([(.26,1.05,.05),(.40,.95,.12),(.42,.45,.16),(.36,.22,.12),(.30,.42,.02),(.27,.70,0)],.028,(7,5,4)[F]),PLAIN,'#343a48',m,var=0)
 def showdown(seed=23):
     k=Kit(); F=H.FINE; X,Z,HE=3.12,2.42,2.42; A=2.86; tr=CREAM_; c=Col(wood=tr,accent=BLU[0],roof=BLU,dark='#5a4a42',wall=YEL[0]); F0=.46
     top=lambda t,g=0.:(math.cos(t)*(X+g),HE+math.sin(t)*(A+g)); half=lambda y:X if y<HE else X*math.sqrt(max(0,1-((y-HE)/A)**2)); crown=lambda x:HE+A*math.sqrt(max(0,1-(x/X)**2)); wm=walls(X,Z)
     # ── a foot of stones all round, a sill on it ──
-    [stones(k,wm[f]@M((0,0,.05)),w+(.14 if F==0 else .292),F0,c,seed+f*3,1,.13,-.40,.60) if f else [stones(k,wm[0]@M((s*(X+1.44)/2,0,.05)),X-1.44+.07,F0,c,seed+40+s,1,.13,-.40,.60) for s in (1,-1)] for f,w in enumerate((2*X,2*Z,2*X,2*Z))]
+    [stones(k,wm[f]@M((0,0,.05)),w+(.14 if F==0 else .292),F0+.42,c,seed+f*3,2,.13,-.40,.60) if f else [stones(k,wm[0]@M((s*(X+1.44)/2,0,.05)),X-1.44+.07,F0+.42,c,seed+40+s,2,.13,-.40,.60) for s in (1,-1)] for f,w in enumerate((2*X,2*Z,2*X,2*Z))]
     # ── front and back: upright boards up to the round crown, dark joints, each its own yellow; the front leaves the gate its room ──
     for f in (0,2):
         n=(17,17,9,3)[F]; w=2*X/n; k.add(hard([([(half(HE)*-1,.0,.0),(X,.0,.0)]+[(*top(t),0) for t in np.linspace(0,PI,(19,13,9,7)[F])],0)]),WOOD,'#9c6a1c',wm[f],var=0) if F<2 else None
@@ -45,8 +45,8 @@ def showdown(seed=23):
         band(k,wm[f],2*X+.10,HE+.02,.20,.20,tr,WOOD) if f==2 else [band(k,wm[f]@M((s*(X+1.62)/2,0,0)),X-1.62+.06,HE+.02,.20,.20,tr,WOOD) for s in (1,-1)]
     # ── rays of white timber in the round head, from the sign to the arch ──
     for f in (0,2):
-        cy=HE+1.10 if f==0 else HE+.12; r0=1.30 if f==0 else .55
-        for i in range(7): t=PI*(i+.5)/7; q=1e9; d=(math.cos(t),math.sin(t)); L=next(r for r in np.arange(r0,5,.03) if abs(d[0]*r)>half(cy+d[1]*r)-.10 or cy+d[1]*r>HE+A-.10); (L-r0>.2) and timber(k,wm[f],[(d[0]*r0,cy+d[1]*r0),(d[0]*L,cy+d[1]*L)],.13,c,seed+i,.12,.115,tr)
+        cy=HE-.20 if f==0 else HE+.12; r0=1.72 if f==0 else .55
+        for i in range(7): t=PI*(i+.5)/7; q=1e9; d=(math.cos(t),math.sin(t)); L=next(r for r in np.arange(r0,5,.03) if abs(d[0]*r)>half(cy+d[1]*r)-.10 or cy+d[1]*r>HE+A-.10); (L-r0>.2 and not (f==0 and i==3)) and timber(k,wm[f],[(d[0]*r0,cy+d[1]*r0),(d[0]*L,cy+d[1]*L)],.13,c,seed+i,.12,.115,tr)
     k.add(slab([(math.cos(t)*.62,math.sin(t)*.62) for t in np.linspace(0,PI,(15,11,8,6)[F])],.12,.03),WOOD,tr,wm[2]@M((0,HE+.10,.05)),var=0); F<3 and k.add(slab([(math.cos(t)*.46,math.sin(t)*.46) for t in np.linspace(0,PI,(15,11,8,6)[F])],.03,.01),GLASS,'#5b86ae',wm[2]@M((0,HE+.16,.17)),var=0)
     # ── the sides: weatherboards in blue, white posts at the corners that lean a little ──
     [weather(k,wm[f],2*Z,F0-.02,HE+.16,BLU[1],seed+f*5,h=.225) for f in (1,3)]
@@ -57,7 +57,7 @@ def showdown(seed=23):
     for i in range(N):
         t0,t1=PI*i/N,PI*(i+1)/N; col=(BLU[0],CREAM_)[i%2] if i not in (0,N-1) else BLU[2]; m=(5,3,2,1)[F]; rb=.035 if F==0 else 0
         def f_(u,v,t0=t0,t1=t1): t=t0+(t1-t0)*u; a=top(t,.12+rb*math.cos(u*TAU*2.5)); return (a[0],a[1],(1-2*v)*zr)
-        k.add(flip(sheet(m*(2 if F==0 else 1),nz,f_)) if 0 else sheet(m*(2 if F==0 else 1),nz,f_),PLASTER,col,var=.05,slot=2 if i%2==0 else 0)
+        k.add(flip(sheet(m*(2 if F==0 else 1),nz,f_)),PLASTER,col,var=.05,slot=2 if i%2==0 else 0)
         if F<2 and i: a=top(t0,.15); k.add(sweep([(a[0],a[1],-zr-.02),(a[0],a[1],zr+.02)],.11,.09,.02,up=(math.cos(t0),math.sin(t0),0)),WOOD,'#e4d9c2' if i%2 else '#dfe4ea',var=0)
     T=np.linspace(0,PI,(25,17,11,7)[F]); 
     if F<3: # its underside and the thickness of its ends
@@ -70,7 +70,6 @@ def showdown(seed=23):
             t=PI*(i+.5)/n; g=.02+.30*j+(.15 if F==3 else 0); a=top(t,g); tx=(-math.sin(t)*(X+g),math.cos(t)*(A+g)); ln=math.hypot(*tx); d_=ln*PI/n; w_=.30 if F<3 else .60; dk=(i+j)%2==0
             k.add(box(d_-.012,w_-.012,.30+.05*R(seed+i*3+j)*(F<2),.030),WOOD,(DARK_ if dk else CREAM_) if F<3 else ('#5a6078','#c9c3b6')[i%2],M((a[0],a[1],Z+.33),(0,0,math.atan2(tx[1],tx[0])+.02*J(i*5+j)*(F==0))),var=.05)
     for s in (1,-1): k.add(box(.74,.30,.46,.05),STONE,'#e9dcc2',M((s*(X+.17),HE-.13,Z+.33)),var=0); k.add(sweep([(s*(X+.17),.02,Z+.33),(s*(X+.17),HE-.26,Z+.33)],.44,.34,.05,up=(0,0,1)),WOOD,RED,var=0); k.add(box(.62,.30,.52,.05),STONE,'#c9bca9',M((s*(X+.17),.10,Z+.33)),var=0); F<3 and [k.add(box(.48,.12,.38,.03),WOOD,CREAM_,M((s*(X+.17),y,Z+.33)),var=0) for y in (.86,1.70)]
-    k.add(lathe([(.10,0),(.16,.05),(.07,.12),(.16,.26),(.19,.37),(.13,.50),(.03,.62),(0,.63)] if F<2 else [(.12,0),(.19,.37),(0,.63)],(12,8,6,4)[F],(1,)),PLAIN,'#e9b745',M((0,HE+A+.60,Z+.33)),var=0)
     # ── windows: thick white frames, warm lights above ──
     for s in (1,-1): sash(k,wm[0]@M((s*2.24,1.52,.07)),.80,1.06,tr,tr,2,3,['#f2823a','#f7c445'],seed=seed+s); k.add(box(1.02,.24,.26,.03),WOOD,BLU[0],wm[0]@M((s*2.24,.82,.17)),var=0); F<2 and [flowers(k,(0,0,0),lambda d:0,0,0,0) for _ in ()]
     [sash(k,wm[f]@M((x,1.50,.06)),.78,1.00,tr,tr,2,2,['#f2823a','#f7c445'],seed=x+f) for f in (1,3) for x in (-1.15,1.15)]; pdoor(k,wm[2]@M((-1.2,.44,.06)),.86,1.60,BLU[2],tr,seed,['#f7c445'],over=.0 if 0 else .24); sash(k,wm[2]@M((1.1,1.50,.06)),.82,1.00,tr,tr,2,2,seed=seed+5); k.add(box(1.2,.34,.52,.04),STONE,'#c9bca9',M((1.2,.10,-Z-.30)),var=0)

@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1014.0] — 2026-12-30 AEDT — Every upload of the village looks whether its small things can be seen
+
+- **Why:** v2.989.0 told of letterboxes, low fences and washing lines, and nobody could see one; every check was green, because none looked at the screen.
+- **tests/shows.mjs:** stands before each small thing of the village as a player would and asks the picture how far off is what one sees there: the thing, or only what lies behind it. 140 things in under a minute; all are seen. On v2.989.0's drawing it names letterboxes and fences. The push hook asks it whenever the village changes.
+- **tools/painted/halls.py:** a first drawing of Fast & Victorious' house in the painted style. Not in the village yet. Nothing on the site changes. No Firebase change.
+
 ## 🎨 [2.1013.0] — 2026-12-30 AEDT — Impostor's costumes have clean hems, collars and sleeves
 
 - **impostor-3d/wardrobe.js:** hem, collar and cuffs are cut as straight lines, no longer along whichever triangles of the skin were there. The hem is carried by that side of the body as one ring, not by single points of the legs. A sleeve follows the arm itself, measured on the skin, not the bone beside it. Wings and Lumi's arms come out free (their first feathers begin at the shoulder and stuck through every sleeve). Sunny's kerchief is a piece of the figure and was made into cloth like skin: now the cloth leaves it alone and lies down under it. The monocle's chain is pinned on the coat as it lies there, and a raised hand moves it aside

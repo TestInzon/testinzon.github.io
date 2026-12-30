@@ -54,6 +54,11 @@ elif __name__=='__main__' and sys.argv[2:3]==['homes']: # the village's houses: 
     with E_(3) as e: list(e.map(job,[(n,l) for n in names for l in map(int,os.environ.get('LODS','0123'))]))
     made={(n,l):pickle.load(open(f'{keep}/{n}{l}','rb')) for n in H.NAMES for l in range(4) if os.path.exists(f'{keep}/{n}{l}')}; print({n:[made[n,l][0]['t'] for l in range(4) if (n,l) in made] for n in H.NAMES})
     import homeplan; save_(sys.argv[1]+'/homes.gz',(1,2,3),{k:v for k,v in made.items() if k[1]},H.NAMES,plan=homeplan.PLAN); [save_(f'{sys.argv[1]}/home-{n}.gz',(0,),made,[n]) for n in names if (n,0) in made]
+elif __name__=='__main__' and sys.argv[2:3]==['halls']: # the activities' own houses (halls.py), in the houses' four finenesses: OUT/halls.gz (from some way off to the skyline) and OUT/hall-NAME.gz (close by, strong devices)
+    import halls as H; names=sys.argv[3:] or H.NAMES; LODS=[int(c) for c in os.environ.get('LODS','0123')]; made={}
+    for n in names:
+        for l in LODS: k=H.made(n,l); d=build(k,cull=l<2,rays=(40,48,64,64)[l],pull=(.09,.22,.28,.35)[l]); h,b,_=one(n,l,d); made[n,l]=(dict(h,slot=len(b)),b+d['T'].tobytes(),None)
+    print({n:[made[n,l][0]['t'] for l in LODS] for n in names}); L=[l for l in LODS if l]; L and save_(sys.argv[1]+'/halls.gz',L,made,names); 0 in LODS and [save_(f'{sys.argv[1]}/hall-{n}.gz',(0,),made,[n]) for n in names]
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
 elif __name__=='__main__' and sys.argv[2:3]==['beach']: # the beach road (beach.py), and the bathing boxes that stand beside the harbour too (homes.py). pack.py OUT beach NAME …: only those anew
