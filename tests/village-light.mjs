@@ -6,6 +6,7 @@
 //   shaders     drawings put together by then       kb  fetched until one can walk, as it comes over the line
 //   kb far      the same, for whoever comes back to a spot far from the village (the lake; the race day circuit, the last land that is laid): its surroundings first, the village afterwards. The same
 //               limit as at the square; both are counted up to the very moment the place opens, whatever is asked for in it (the music) no longer counts
+//               Since v2.970.0 the place opens when the stalls, trees and houses of the first look stand, three seconds at the most after one could walk: so kb is higher than it was, what is far off is not waited for
 //   the reef: the most one picture asks there, looking once round
 //   standing on the square, at the river, at the lake, on the Mountain's side with the village below, before the hall on its top (world-beyond.js), and in Harvest: the field, the wheat, the farmyard, with as many people round one as the level shows (16 at High, 10 below)
 // And no drawing may be put together inside a picture once one can walk: that is a stop (square-walk.js, gate()).

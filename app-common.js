@@ -9987,7 +9987,8 @@ function rrgWireGameCards(){
       const cover = new Image(); cover.src = rrgGameCover(GAME_CARDS[k]);
     });
   }
-  if (rrgPreloadAllowed()){
+  // 13 Overworld opens first: its signs ask for the icons themselves (square.js)
+  if (rrgPreloadAllowed() && !document.getElementById("sqOpen")){
     Object.keys(GAME_CARDS).forEach(function(k){
       const icon = new Image(); icon.src = GAME_CARDS[k].icon;
     });

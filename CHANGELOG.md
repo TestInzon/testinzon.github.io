@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.999.0] — 2026-12-30 AEDT — 13 Overworld opens sooner on a slow connection
+
+- The place's song, the brook and the icons on the signs (about 1 MB) are asked for as the world appears. Before, they took the line away from what one waits for. The round map's picture lets the rest go first.
+- Whoever comes back far from Village Square no longer waits for its trees and houses, which can't be seen from there.
+- tests/light.json: up to 4,250 KB (6,600 on High) at the square, 3,650 (4,500) far from it, until one can walk. More than before v2.970.0, because the opening waits, three seconds at the most, until the stalls, trees and houses of the first look stand. No Firebase change.
+
 ## 🐛 [2.998.0] — 2026-12-30 AEDT — A lobby's race stays clear of questions, and shows its whole verse
 
 - **over-race.js:** "This device is struggling. Switch to Ultra low?" no longer comes up over the verse while a lobby of Fast & Victorious races at the circuit. Its answer changes Classic only
