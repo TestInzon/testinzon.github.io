@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.937.0] — 2026-12-30 AEDT — The corner check knows round portraits in wide frames
+
+- **Why:** Coach Hup's row of faces at 704 px was called crooked though each face is round: the check only knew portraits exactly as wide as high
+- **Checks:** float.mjs, part "coach": 70 of 70
+- **Status:** On Test. Nothing a player sees has changed
+
 ## 🐛 [2.936.0] — 2026-12-30 AEDT — The bag's tiles land in their own place
 
 - **Why:** the browser tests of the new look (v2.934.0): the tiles rose nine pixels while they came in, so a very quick finger could be a little off
