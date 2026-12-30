@@ -20,6 +20,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - Same for friends, helpers, merchants, villagers and vehicles. High graphics is unchanged.
 - `tests/shadows.mjs` checks that a flat shadow only fades from the feet to the head.
 
+## 🐛 [2.988.0] — 2026-12-30 AEDT — One shadow for everybody on medium graphics
+
+- On weaker devices a character in the sun seemed to have two shadows, one under the feet and one a step behind. It is one now: darkest at the feet, fading evenly to the head, round at both ends in a jump.
+- Same for friends, helpers, merchants, villagers and vehicles. High graphics is unchanged.
+- `tests/shadows.mjs` checks that a flat shadow only fades from the feet to the head.
+
 ## 🎨 [2.987.0] — 2026-12-30 AEDT — Maggie's notes dance in all colours at Coach Hup's
 
 - **When the small Maggie sings** beside Coach Hup, her notes came one before the other, all of them blue after the first few. Now they rise side by side, yellow, blue, orange and green in turn (`coach3d.js`).
