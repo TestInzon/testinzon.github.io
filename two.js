@@ -55,7 +55,7 @@ root.TPTwo = { THINGS: THINGS, W: W, open: function(o){
   function done(partner){ document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "mill" } })); /* the noticeboard (jobs.js) */
     var friend = !!partner && partner !== "helper", Q = root.TPQuest; asking = true; setTimeout(function(){
       if (dead) return; if (!Q || !Q.core || !Q.core.KINDS.two || !Q.left("two", E.place)){ asking = false; view(false); entry(); return; }
-      /* the verse floats beside the gate, with the wheel turning behind it (float.js) */ var a = D.thing.middle, f = root.TPFloat ? TPFloat({ V: o.V, host: o.host, at: a, high: 1.1, near: 8, calm: o.calm, play: o.play, label: l(w.go), still: true }) : null; Q.ask({ kind: "two", place: E.place, friend: friend, title: null, f: f }).then(function(){ asking = false; view(false); entry(); });
+      /* the verse floats beside the gate, with the wheel turning behind it (float.js) */ var a = D.thing.middle, f = root.TPFloat ? TPFloat({ V: o.V, host: o.host, at: a, high: 1.1, near: 8, calm: o.calm, play: o.play, label: l(w.go), quiet: true, still: true }) : null; Q.ask({ kind: "two", place: E.place, friend: friend, title: null, f: f }).then(function(){ asking = false; view(false); entry(); });
     }, 1500);
   }
   var A = {

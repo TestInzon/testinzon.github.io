@@ -20,7 +20,7 @@ for (const g of ["#845231", "#8A5733"]) check("the place's name reads on the woo
 /* every line behind the switch. The parts that only exist once cosy.js has drawn them may stand alone */
 const rules = []; { let depth = 0, from = 0; const flat = css.replace(/@media[^{]*\{|@container[^{]*\{/g, m => "\u0001".repeat(m.length)); let s = ""; for (const c of flat){ if (c === "{"){ depth++; if (depth === 1){ rules.push(s.replace(/[\u0001}]/g, "").trim()); s = ""; continue; } } else if (c === "}"){ if (depth > 0) depth--; s = ""; continue; } if (!depth) s += c; } }
 const split = s => { const o = []; let d = 0, t = ""; for (const c of s){ if (c === "(") d++; if (c === ")") d--; if (c === "," && !d){ o.push(t); t = ""; } else t += c; } o.push(t); return o.map(x => x.trim()).filter(Boolean); };
-const loose = rules.flatMap(split).filter(s => !s.startsWith(ON) && !/^\.cosy-seal\b/.test(s)); check("every line counts only while cosy.js has switched it on", !loose.length, loose.slice(0, 6));
+const loose = rules.flatMap(split).filter(s => !s.startsWith(ON) && !/^\.cosy-seal\b|^@keyframes cosy[A-Z]/.test(s)); check("every line counts only while cosy.js has switched it on", !loose.length, loose.slice(0, 6));
 check("there are lines to look at", rules.length > 90, rules.length);
 check("nothing blurs", !/blur\(/.test(css) && !/backdrop-filter:(?!none)/.test(css)); check("nothing moves on and on", !/infinite/.test(css));
 /* the edge */

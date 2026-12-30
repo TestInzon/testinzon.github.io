@@ -57,7 +57,7 @@ root.TPDive = function(o){
   var air_ = null; function talk(){
     if (!root.TPFloat) return null; var none = function(){}, m = D.m, L = { yaw: V.look.yaw, to: { yaw: V.look.to.yaw }, in: 1, view: null };
     air_ = { cam: D.C, time: V.time, look: L, also: [], G: { me: { get x(){ return m.x; }, get z(){ return m.z; }, tall: 1.4 } }, tall: function(){ return -99; }, map: { height: function(){ return m.y; }, free: function(){ return true; } }, ground: { flat: { clearViewOffset: none, setViewOffset: none }, show: function(x, y, z, v){ return v.set(x, y, z); } } };
-    var f = TPFloat({ V: air_, host: host, at: function(){ return [m.x, m.z]; }, high: .5, calm: o.calm, play: o.play, label: l(W.verse) }); f.firm = true; return f;
+    var f = TPFloat({ V: air_, host: host, at: function(){ return [m.x, m.z]; }, high: .5, calm: o.calm, play: o.play, label: l(W.verse), quiet: true }); f.firm = true; return f;
   }
   /* the gate is whole: its verse. A miss leaves it as it stands, and the verse can be said again there, or another day */
   function ask(first){

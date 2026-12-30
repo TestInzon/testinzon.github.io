@@ -82,7 +82,9 @@ for (const [w, h, lang, theme] of [[390, 844, "en", "light"], [1280, 800, "ko", 
       closers += s.close.length; s.close.forEach(([n, z, i]) => { if (z !== "44x44" || i !== 17) fault(`${n} closes a window and is ${z} with a sign of ${i}px; the others are 44x44 with 17`, `${f} at ${w}px`); }); s.ink.forEach(([n, e, c]) => { if (e !== "3px") fault(`${n} is a game's own window without the ink frame (${e} ${c})`, `${f} at ${w}px`); });
     } finally { await ctx.close(); } };
   for (let i = 0; i < pages.length; i += 4) await Promise.all(pages.slice(i, i + 4).map(one));
-  for (const [n, by] of all){ const keys = new Set([...by.values()].flatMap(Object.keys)); for (const k of keys){ const at = [...by].filter(([, g]) => g[k]); if (at.length < 3) continue;
+  /* the world and My house wear a warm look of their own (cosy.css, the owner, 30 Dec 2026): these two are alike with each other, and all other pages among themselves */
+  const COSY = f => /<script src="cosy\.js/.test(fs.readFileSync(path.join(root, f), "utf8"));
+  for (const warm of [false, true]) for (const [n, all_] of all){ const by = new Map([...all_].filter(([f]) => COSY(f) === warm)), keys = new Set([...by.values()].flatMap(Object.keys)); for (const k of keys){ const at = [...by].filter(([, g]) => g[k]); if (at.length < (warm ? 2 : 3)) continue;
       for (const p of new Set(at.flatMap(([, g]) => Object.keys(g[k])))){ const c = new Map(); at.forEach(([f, g]) => { if (HUES.test(p) && NIGHT.has(f)) return; const v = g[k][p] ?? "none"; c.set(v, [...(c.get(v) || []), f]); }); held++; if (c.size < 2) continue; const most = [...c].sort((x, y) => y[1].length - x[1].length)[0];
         for (const [v, f] of c) if (v !== most[0]) fault(`${n}: ${k} has ${p.replace(/[A-Z]/g, m => "-" + m.toLowerCase())} ${v}, on the other pages ${most[0]}`, `${f.join(", ")} at ${w}px`); } } }
 }

@@ -12,8 +12,9 @@
    How to use the rest: 13pages/friends-together/cosy-screen/COSY.md. Checked by tests/check-v2-cosy.js. */
 (function(root){
 "use strict";
-function asked(){ try { if (/[?&]cosy=1\b/.test(location.search)) sessionStorage.setItem("tp_cosy", "1"); return sessionStorage.getItem("tp_cosy") === "1"; } catch(e){ return false; } }
-var ON = false || asked() /* until every window is done, only for a tab that has opened a page with ?cosy=1 */, OUT = 18, N = 0, NS = "http://www.w3.org/2000/svg";
+/* a tab that opened a page with ?cosy=0 sees the world as it was before, to compare (?cosy=1 ends it) */
+function plain(){ try { var m = /[?&]cosy=([01])\b/.exec(location.search); if (m) sessionStorage.setItem("tp_cosy", m[1]); return sessionStorage.getItem("tp_cosy") === "0"; } catch(e){ return false; } }
+var ON = true && !plain(), OUT = 18, N = 0, NS = "http://www.w3.org/2000/svg";
 /* the edge as one path. A walk round a rectangle with round corners, cut into lobes of about 54 px, no two beside each other alike; the same size always gives the same edge */
 function edge(w, h, r, pad, lobe, up_){
   r = Math.min(r, w / 2, h / 2); var a = w - 2 * r, b = h - 2 * r, q = Math.PI * r / 2, all = 2 * (a + b) + 4 * q, n = Math.max(6, Math.round(all / (lobe = lobe || 54))), f = function(x){ return Math.round((x + pad) * 10) / 10; };

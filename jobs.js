@@ -111,7 +111,7 @@ root.TPJobs = function(o){
   }
   function talk(n, x){
     x = x || {}; var s = n ? spot(n) : null, me = function(){ var m = V.G.me; return m ? [m.x, m.z] : null; }; if (f) f.end();
-    f = TPFloat({ V: V, host: o.host, at: s ? [s.at[0], s.at[1]] : me, cam: s ? undefined : false, high: x.high || (s ? /^(lake|mountain)$/.test(n) ? .62 : .92 : 1.15), tall: x.tall, clear: x.clear, near: x.near, angle: x.angle, calm: o.calm, play: o.play, label: s ? s.name : t("mine"), back: function(){ return x.back ? x.back() : false; }, done: function(){ var b = body(n); if (b && b.talk) b.talk(false); f = null; view = ""; clearTimeout(hold_); if (x.done) x.done(); sync(); } });
+    f = TPFloat({ V: V, host: o.host, at: s ? [s.at[0], s.at[1]] : me, cam: s ? undefined : false, high: x.high || (s ? /^(lake|mountain)$/.test(n) ? .62 : .92 : 1.15), tall: x.tall, clear: x.clear, near: x.near, angle: x.angle, calm: o.calm, play: o.play, label: s ? s.name : t("mine"), who: s && s.who ? s.name : "", quiet: !(s && s.who) /* the board says nothing itself */, back: function(){ return x.back ? x.back() : false; }, done: function(){ var b = body(n); if (b && b.talk) b.talk(false); f = null; view = ""; clearTimeout(hold_); if (x.done) x.done(); sync(); } });
     var b = body(n); if (b){ if (b.talk) b.talk(true); if (b.hello) b.hello(); } return f;
   }
   function card(e, label){ f.show(e, { label: label }); }

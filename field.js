@@ -52,7 +52,7 @@ root.TPField = { W: W, open: async function(o){
   }
   function draw(){ var m = me(), b = m && inside && !busy ? C.at(F.beds, m.x, m.z) : null, s = b && store ? b.k + "|" + b.look.stage + b.look.due + b.look.tired : ""; if (s === shown) return; shown = s; if (s) offer(b); else o.near.drop("field"); }
   function turn(b){ var m = me(), e = C.beside(b, m.x); if (V.G.to) V.G.to(e[0], e[1], Math.atan2(b.x - e[0], b.z - e[1])); }      // onto the grass, facing it: nothing passes through anybody while the verse is said
-  function talk(b, label){ if (!root.TPFloat) return null; turn(b); return TPFloat({ V: V, host: o.host, at: [b.x, b.z], high: Math.max(.35, M.HIGH[b.look.stage] * .7), tall: Math.max(.5, M.HIGH[b.look.stage]), near: 7, calm: o.calm, play: o.play, label: label }); }
+  function talk(b, label){ if (!root.TPFloat) return null; turn(b); return TPFloat({ V: V, host: o.host, at: [b.x, b.z], high: Math.max(.35, M.HIGH[b.look.stage] * .7), tall: Math.max(.5, M.HIGH[b.look.stage]), near: 7, calm: o.calm, play: o.play, label: label, quiet: true }); }
   function go(b){ if (busy || !store || !root.TPWorld || !TPWorld.recite) return; if (!b.look.stage) sow(b); else if (b.look.due) recall(b); else peek(b); }
 
   /* it grows while the window is still there and the eye sees the bed from the side; afterwards one's own back would hide it */

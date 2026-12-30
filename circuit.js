@@ -108,7 +108,7 @@ root.TPCircuit = { W: W, open: async function(o){
 
   /* ── the red board before the line ── one reads the verse whole, and takes it along. Also from the saddle: nobody has to get off */
   var pick = null, friend = null;
-  function talk(label, at, high){ if (!root.TPFloat) return null; var m = me(); return TPFloat({ V: V, host: o.host, at: at, high: high, tall: 2.2, near: 16, cam: m && m.riding ? false : undefined, calm: o.calm, play: o.play, label: label, done: function(){ busy = false; hold(false); } }); }
+  function talk(label, at, high){ if (!root.TPFloat) return null; var m = me(); return TPFloat({ V: V, host: o.host, at: at, high: high, tall: 2.2, near: 16, cam: m && m.riding ? false : undefined, calm: o.calm, play: o.play, label: label, quiet: true, done: function(){ busy = false; hold(false); } }); }
   function hold(on){ var z = Z(); if (z && z.halt) z.halt(on); }
   function desk(){
     if (busy || !R_()) return; busy = true; near.drop("race"); shown = false; var G = land.w.park.desk[0], f = talk(t("desk"), [G[0], G[1]], 1.7), store = null; if (!f){ busy = false; return; } hold(true); o.play("tap");

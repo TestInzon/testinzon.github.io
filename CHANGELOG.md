@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.934.0] — 2026-12-30 AEDT — 13 Overworld and My House wear a warm look of paper, wood and wax
+
+- **Why:** the owner, 30 Dec 2026, with a picture: "Make the UI style of My House and Overworld like this AC style (suggest changes to make unique or better), but still fading to transparency when it can be like mid overworld"
+- **What one sees:** cream windows with the soft wavy edge of a wax seal, round brown words, six tiles in six colours in the bag, raised paper rows, blue cloth with a seam for "go on", the place's name on a wooden board under the round map, the merchant's striped awning, a white dove that brings each hint. My House has it too, by day and in the dark theme: garage, wardrobe, stickers, furnishings, visits
+- **Ours, not a copy:** an olive sprig beside "Bag", the seal's edge, the dove and our village's wood; no leaf, no icons and no letters of anybody else's
+- **Still see-through** after four quiet seconds: stick, Jump, Bag, face button and map step back, their words stay readable
+- **Movement:** the bag's tiles land one after the other, the dove comes down onto its hint, the board swings when the place changes. Devices that ask for less movement get none of it
+- **Tails** only where somebody speaks: the noticeboard, the race's desk, the tree, fishing and the verse beds have none any more; the ten villagers' hellos have the same tail as everybody's
+- **A game's sign** no longer slips under the round map
+- **Same:** Home, the games and study pages, where every button stands and what it does
+- **Back in one step:** ON = false in cosy.js. ?cosy=0 shows one tab the old look, to compare
+- **Checks:** check-v2-cosy (every pair of colours at 4.5 or more, day, night, light, dark), alike.mjs compares the two warm pages with each other
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet
+
 ## 🐛 [2.933.0] — 2026-12-30 AEDT — A photo from a bench is always taken from behind
 
 - Pressed while the view still swung round behind the bench, the picture came from the side; it is taken from where the view is going to now.

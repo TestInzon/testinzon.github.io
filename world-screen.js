@@ -43,7 +43,7 @@ root.TPScreen = function(o){
 
   /* ── what always stands there ── */
   function paint(){
-    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
+    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); if (name_._w && name_._w !== p.words && !o.calm && name_.animate && root.TPCosy && TPCosy.ON) name_.animate([{ rotate: "0deg" }, { rotate: "7deg" }, { rotate: "-5deg" }, { rotate: "3deg" }, { rotate: "-1.5deg" }, { rotate: "0deg" }], { duration: 1100, easing: "ease-in-out" }); /* another place: its board swings on its ropes */ name_._w = p.words; place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && card !== "map");
     if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? RING : ""));
     if (J2) put(more, ic(J2.icon) + "<span>" + esc(l(J2.word)) + "</span>" + kbd("Q") + (J2.ring ? RING : ""));
