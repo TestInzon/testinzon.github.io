@@ -272,6 +272,7 @@
     rideOff:     [200, null],
     rideLift:    [500, null],
     rideOpen:    [400, null],
+    seaWave:  [900, function(t){ noise(t, 3.4, { freq: 700, gain: 0.03, q: 0.4 }); }],
     chapelBell:  [500, null],   /* the bell of the village's chapel */
     rideSplash:  [260, null],
     rideCall: [400, function(t, j){ tone(N.G5, t, 0.09, { type: "triangle", gain: 0.10 }); tone(N.C6, t + 0.10, 0.20, { type: "triangle", gain: 0.11 }); }],
@@ -497,6 +498,7 @@
     stepSnow:   [["k-st-snow-1", "k-st-snow-2", "k-st-snow-3"], 1],
     stepSand:   [["k-st-sand-1", "k-st-sand-2", "k-st-sand-3"], 1],
     wade:       [["w-wade-1", "w-wade-2", "w-wade-3"], 0.5],   /* a step through shallow water, drawn by code (tools/world-sounds.py) */
+    seaWave:    [["w-wave"], 0.62],   /* one wave up the sand of the beach road and back, drawn by code too */
     /* friends together in a garage: a knock, the door, a high five, the photo (v2.692.0) */
     knock:      [["k-knock-1", "k-knock-2"], 1],
     doorUp:     [["k-door-up"], 0.8],

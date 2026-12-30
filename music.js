@@ -70,6 +70,7 @@
     ["village", "Morning on the Square", "광장의 아침", 1920 / 29, 1.18, "A clarinet out for a stroll, plucked strings and a squeezebox", "클라리넷이 산책하듯, 통통 튕기는 현과 손풍금"],
     ["harvest", "Golden Fields", "황금 들판", 1280 / 21, 1.13, "A fiddle, a banjo and boots on the woolshed floor", "바이올린과 밴조, 마룻바닥을 구르는 장화 소리"],
     ["circuit", "One More Lap", "한 바퀴 더", 384 / 7, 1.06, "Guitars, bright brass and a running bass", "기타와 금관악기, 달리는 베이스"],
+    ["beach", "Salt and Sunshine", "바다와 햇살", 720 / 13, 1.12, "A steel pan, a marimba and hand drums by the sea", "바닷가에 울리는 스틸팬과 마림바, 손북 소리"],
     ["lake", "Beside Still Waters", "쉴 만한 물가", 72, 1.26, "A flute and a harp over quiet water", "잔잔한 물 위로 흐르는 플루트와 하프"],
     ["mountain", "Up to the Light", "빛을 향해 오르는 길", 1440 / 23, 1.13, "Horns, running strings and a choir in the clouds", "호른과 달리는 현악기, 구름 속의 합창"]
   ].map(function(x){ return { id: "ow-" + x[0], of: "world", song: x[0], title: x[1], ko: x[2], mood: x[5], moodKo: x[6], art: "assets/world/song-" + x[0] + ".webp", loops: { play: ["ow-" + x[0], x[3], x[4]] } }; });

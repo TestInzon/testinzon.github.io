@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1012.0] — 2026-12-30 AEDT — The beach road is open: write verses in the sand
+
+- **places3d/beyond/beach.\* (new), tools/world/beachland.py, tools/painted/beach.py:** the bay behind the race day circuit, middle (330, 64): sand, promenade, pier, headland, 26 painted things; its merchant's stall is the circuit's (pack.py … borrow). LANDS in square-walk.js opens and closes it
+- **world-beach.js, beach.js, beach.css (new):** the page of sand: a verse stands there whole, each wave takes some of it, first letters stay, then nothing; judged and kept by the same record as every other verse. world-verse.js: options `sand` and `on`; float.js: `view`
+- **folk-beach.js (new), assets/sfx/vo-\*-marnie, -coco:** three villagers with stories, hellos and recorded voices, EN + KO
+- **square.js, square-water.js:** the way there by name, benches, jobs, a second way down to the reef at the pier's head
+- **jobs-core.js, music.js, world-songs.js, arrive.js, shells.js, characters3d-wear.js:** jobs "sand" and "washed", the song Salt and Sunshine, the stamp, two pieces for the merchant (sandcastle, letter in a bottle)
+- **assets/world/:** the world map and the village's own, drawn anew with the bay on it
+- **tools/world/edges.mjs, edges.py (new):** the sea's floor of a new place runs on into its neighbours'. rest3d.js: a campfire on sand has no green in the night
+- **world-verse.css:** on low windows the paper of a finished verse keeps room for its seal, which lay on the words below. world-beyond.js: the great sea stays under the village's own river
+- **places3d/beyond/circuit.land.gz:** a tree stood in the middle of the way to the new bridge
+- **tests:** sand.mjs and check-v2-beach.js (new); ways, stands, shimmer, shadows, felt, near-all, folk, jobs, village-light know the bay; two-faces also looks at things as they are drawn from afar; check-v21920 knows Maggie's notes
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.1011.0] — 2026-12-30 AEDT — Bottles on the sea, each with a verse, and a softer harbour
 
 - **Six bottles a day drift out at sea** (world-bottles.js, square.js `drifting`): two before the harbour's mouth, the others round the island and on the lake, in other places every day, for everybody the same. A star glitters over each, and whoever steers sees them on the sonar (boats.js). By boat, swimming or on a hoverboard one takes it out of the water, holds it in the hand and completes its verse, chosen as with a fish.

@@ -15,7 +15,7 @@
    One part of a story at each talk, one tip at each: what was heard is kept with the account ("worldFolkMet", one short text, folk-core.js read; a guest's on the device). */
 (function(root){
 "use strict";
-var PLACES = { village: [[0, 0], 130], lake: [[-205, -88], 130], harvest: [[-180, 270], 170], circuit: [[165, 245], 170] };      // the middle, and from how far their file is fetched
+var PLACES = { village: [[0, 0], 130], lake: [[-205, -88], 130], harvest: [[-180, 270], 170], circuit: [[165, 245], 170], beach: [[310, 55], 175] };      // the middle, and from how far their file is fetched
 var KEY = "worldFolkMet", SEE = 60, LIGHT = 44, FINE = 13, NEAR = 2.3, HAIL = 5.2, W = {
   hello: ["Say hello", "인사하기"], more: ["Go on", "계속 듣기"], bye: ["See you!", "또 만나요!"], thanks: ["Thank you!", "고마워요!"], another: ["One more tip", "하나 더 듣기"], verse: ["Revelation {r}", "요한계시록 {r}"], friend: ["friend", "친구"] };
 function ko(){ return RRG.langPref() === "ko"; }

@@ -6,7 +6,7 @@
    where a game's own clothes sit on the same spot (Character.stepAside).
    Like characters3d.js, this file is never told who the impostor is. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=16';
+import * as Wear from './characters3d-wear.js?v=17';
 
 const TAU = Math.PI * 2, D = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

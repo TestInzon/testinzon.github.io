@@ -1,7 +1,7 @@
 // place-shots.mjs OUT [place ...] : the pictures tools/place-stamps.py makes the stamps of: each place from one eye, as it is (n), before black (k), before white (w), and the sky alone (s), 900 x 900
 import fs from 'node:fs'; import { village } from '../tests/village-kit.mjs';
 /* the eye > what it looks at; heights are above the ground, over 900: the height itself + 1000 */
-const VIEWS = { village: '4.4,3.2,13.5>-3.4,3.6,-2', harvest: '-187,2.2,296>-206,4.4,279', mountain: '-107,1167,-229>-117,1167.4,-252', circuit: '172,2.5,262>150,3.4,262', lake: '-262,3,-44>-215,9,-130' }, STAND = { village: [0, 20], lake: [-205, -88], mountain: [-117, -250], harvest: [-176, 290], circuit: [180, 250] };
+const VIEWS = { village: '4.4,3.2,13.5>-3.4,3.6,-2', harvest: '-187,2.2,296>-206,4.4,279', mountain: '-107,1167,-229>-117,1167.4,-252', circuit: '172,2.5,262>150,3.4,262', beach: '300,2.6,40>262,1,-20', lake: '-262,3,-44>-215,9,-130' }, STAND = { beach: [318, 60], village: [0, 20], lake: [-205, -88], mountain: [-117, -250], harvest: [-176, 290], circuit: [180, 250] };
 const [,, out, ...only] = process.argv; fs.mkdirSync(out, { recursive: true });
 for (const place of only.length ? only : Object.keys(VIEWS)) {
 const K = await village({}), p = await K.open([900, 900, 1], 'en', { gfx: 'medium' });

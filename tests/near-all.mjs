@@ -34,7 +34,7 @@ const tools = () => {
 const open = async (size, lang, o = {}) => { const p = await K.open(size, lang, { gfx: "low", blind: !process.env.OUT, ...o }); await K.hand(p); await p.evaluate(tools); return p; };
 const jobs = [];
 if (part("walk")) for (const [i, n] of [[0, 2], [1, 2]]) jobs.push((async () => {
-  const p = await open([390, 780], "en", { q: "&lands=harvest,circuit" }), r = await p.evaluate(async (i, n) => { await V.outside(); for (let k = 0; k < 40; k++) { ff(.2, 10); await new Promise(f => setTimeout(f, 60)); }
+  const p = await open([390, 780], "en", {}), r = await p.evaluate(async (i, n) => { await V.outside(); for (let k = 0; k < 40; k++) { ff(.2, 10); await new Promise(f => setTimeout(f, 60)); }
     const all = [...TPSquare.near.list.keys()].filter(id => TPSquare.near.list.get(id).at && !TPSquare.near.list.get(id).in).sort(), mine = all.filter((x, k) => k % n === i), r = walks(mine); return { all: all.length, r }; }, i, n);
   check("there is enough to walk up to", r.all > 40, r.all); check("from eight sides each, half " + (i + 1), r.r.n > 120, r.r.n); check("right up to everything, half " + (i + 1), !r.r.bad.length, r.r.bad); if (process.env.TP_SAY || r.r.bad.length) for (const b of r.r.bad.slice(0, 30)) console.log("   ", JSON.stringify(b)); if (r.r.none.length) console.log("    nobody can stand beside:", r.r.none.join()); check("no error, half " + (i + 1), !p.errs.length, p.errs); await p.browserContext().close(); })());
 await Promise.all(jobs);

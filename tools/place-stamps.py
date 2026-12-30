@@ -7,7 +7,7 @@
 #   node tools/place-shots.mjs OUT [place ...]; python3 tools/place-stamps.py OUT [place ...]
 # WIN: the left edge, the upper edge and the width of the frame in a picture of 900 x 900; what lies above `top` is left out.
 import sys, os; from PIL import Image; import numpy as np
-WIN=dict(village=(20,240,840,95),harvest=(30,215,855,60),mountain=(60,318,720,150),circuit=(40,322,840,230),lake=(0,205,900,40))
+WIN=dict(village=(20,240,840,95),harvest=(30,215,855,60),mountain=(60,318,720,150),circuit=(40,322,840,230),beach=(85,318,790,262),lake=(0,205,900,40))
 here=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','world'); src=sys.argv[1]
 for p in sys.argv[2:] or WIN:
     f=lambda k: np.asarray(Image.open(f'{src}/{p}-{k}.png').convert('RGB').resize((900,900),Image.LANCZOS)).astype(float)/255

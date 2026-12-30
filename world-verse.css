@@ -26,7 +26,7 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 .wv-in > .wv-verse{ flex:0 1 auto; } .wv-verse{ min-height:6em; overflow:hidden auto; overscroll-behavior:contain; position:relative; }
 .wv-box:not(#w#w){ line-height:1.6; min-height:7.5em; resize:none; }
 .wv-gap{ display:inline-block; position:relative; font-weight:700; overflow-wrap:anywhere; }
-.wv-gap.is-out{ user-select:none; -webkit-user-select:none; } .wv-gap.is-out i{ visibility:hidden; font-style:normal; }
+.wv-gap.is-out{ user-select:none; -webkit-user-select:none; } .wv-gap.is-out i{ visibility:hidden; font-style:normal; } .wv-first{ position:absolute; left:.06em; top:0; z-index:1; font-weight:800; }
 .wv-gap.is-out::after{ content:""; position:absolute; left:0; right:0; top:calc(50% - .72em); bottom:calc(50% - .78em); border-radius:5px 5px 2px 2px; background:color-mix(in srgb, currentColor 7%, transparent); border-bottom:3px dashed color-mix(in srgb, currentColor 38%, transparent); }
 .wv-gap.is-now::after{ background:color-mix(in srgb, var(--accent) 16%, transparent); border-bottom:3px solid var(--accent); }
 .wv-w.is-in{ color:var(--accent); font-weight:700; } .wv-w.is-lost{ font-weight:700; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px; text-decoration-color:var(--comic-gold, #FFC21A); }
@@ -81,3 +81,5 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 .wv.is-snug .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; } .wv.is-snug.is-afloat .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug.is-afloat .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; }
 .wv .wv-verse.is-long:not(#w#w#w#w#w){ padding-top:0; padding-bottom:0; min-height:0; border:0 solid transparent; border-width:8px 0; padding-right:32px; box-shadow:none; outline:2px solid var(--line-c, var(--border)); outline-offset:-2px; background-clip:border-box; }
 .wv-verse.is-more::after{ content:""; position:sticky; bottom:2px; display:block; width:24px; height:24px; margin:-26px -26px 0 auto; border-radius:50%; background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") center / 20px no-repeat; box-shadow:0 1px 4px rgba(0,0,0,.25); pointer-events:none; }
+/* the seal never lies on what comes under it: on a low window the paper shrank to less than its verse and its seal need */
+.wv.wv.wv.wv .wv-in > .wv-paper{ min-height:calc(3.4em + 62px); } .wv.wv.wv.wv .wv-paper > .wv-verse{ min-height:3.4em; }

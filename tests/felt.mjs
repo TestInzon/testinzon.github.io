@@ -13,10 +13,11 @@ const MAY = [
   { of: /^millhouse/, at: [-13.8, -57, 2.6], gap: 1.1, why: 'the shut room inside the mill, no way leads into it: filled from inside, all 604 spots stay in there' },
   { of: /^stalls/, who: 'feet', gap: .3, why: 'the goods lying on a counter, for whoever stands up there' },
   { of: /^bare/, who: 'wheels', at: [1.6, -38.3, .8], gap: .55, why: 'the outer hand of the stone at the end of a small bridge, narrower than the half metres the ground is kept in' },
+  { of: /^pbay/, who: 'wheels', gap: .45, why: 'where the pier comes out of the sand its boards are no higher than a kerb' },
   { of: /^chapel-bell/, why: 'the rope one rings it with' }, { of: /-own/, why: 'a character, who stops people by sums of their own' },
   { of: /^(doves|hens)/, why: 'they hop and fly aside' }, { of: /^gondolas/, why: 'they come past from above, slowly, and stop nobody' }, { of: /^(sunflower|wheat|crop|seed|sheaf)/, why: 'stalks bend aside' }
 ];
-const look = async gfx => { const p = await K.open([640, 360, 1], "en", { gfx, blind: true, tree: { n: 4000, g: 0, c: 0 }, q: "&lands=harvest,circuit" }); await K.hand(p);
+const look = async gfx => { const p = await K.open([640, 360, 1], "en", { gfx, blind: true, tree: { n: 4000, g: 0, c: 0 } }); await K.hand(p);
 const r = await p.evaluate(async () => {
   await V.outside(); await V.more(); const wait = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 150 && !(window.TPSquare && TPSquare.tree && TPSquare.tree.T && TPSquare.J && TPSquare.J.F && V.moves && V.moves.G.known && (!V.beyond || V.beyond.slide)); i++) { ff(.2); await wait(150); }
   const T3 = await import('./vendor/three-0.160.0.module.min.js'), MG = V.moves.G, F = TPSquare.J.F, map = V.map, me = V.G.me, HERE = V.here || 'village', v = new T3.Vector3(), m4 = new T3.Matrix4(), mw = new T3.Matrix4(), KERB = .27, BODY = 1.15, C = .1; TPSquare.tree.T.set(4000);

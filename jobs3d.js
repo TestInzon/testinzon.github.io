@@ -4,7 +4,7 @@
      const C = await carry(name, w, { light })      name: letter, bread, pearl, straw, bucket, sack, kite; w: a character (characters3d.js)      C.step()  once a picture      C.end()
    The things are built with the merchants' own inks (tools/blender/quokka/carry.py). Only I see what I carry: it is nobody else's business, and costs no line. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=16';
+import * as Wear from './characters3d-wear.js?v=17';
 /* the light is a wall of nothing but colour, thickest at the ground, gone at the top; its rim fades, or it would look like a pipe. Close by it goes, so nobody walks blind into it */
 export function light(V) {
   const g = new THREE.CylinderGeometry(.82, 1.05, 24, 28, 1, true); g.translate(0, 12, 0);

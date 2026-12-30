@@ -56,6 +56,21 @@ elif __name__=='__main__' and sys.argv[2:3]==['homes']: # the village's houses: 
     import homeplan; save_(sys.argv[1]+'/homes.gz',(1,2,3),{k:v for k,v in made.items() if k[1]},H.NAMES,plan=homeplan.PLAN); [save_(f'{sys.argv[1]}/home-{n}.gz',(0,),made,[n]) for n in names if (n,0) in made]
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
+elif __name__=='__main__' and sys.argv[2:3]==['beach']: # the beach road (beach.py), and the bathing boxes that stand beside the harbour too (homes.py). pack.py OUT beach NAME …: only those anew
+    import beach as X, homes as H, pickle; from concurrent.futures import ProcessPoolExecutor as E_; SOLID=X.SOLID+['huts']; names=X.NAMES+['huts']; keep='/tmp/beach-made'; os.makedirs(keep,exist_ok=True)
+    def job(a):
+        n,l=a; k=H.made('beach',l) if n=='huts' else (X.K.lod(l),X.shape_(n))[1]; W=walls(k) if l==0 and n in SOLID else None; h,b,_=one(n,l,build(k,cull=True,rays=32)); pickle.dump((h,b,W),open(f'{keep}/{n}{l}','wb'))
+    with E_(4) as e: list(e.map(job,[(n,l) for n in (sys.argv[3:] or names) for l in (0,1,2)]))
+    made={(n,l):pickle.load(open(f'{keep}/{n}{l}','rb')) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/beach.gz',(0,1,2),made,names); save_(sys.argv[1]+'/beach-s.gz',(1,2),made,names)
+elif __name__=='__main__' and sys.argv[2:3]==['borrow']: # pack.py DIR borrow circuit tent beach: a model that another place has already goes into this place's files as it is, byte for byte (the merchant's striped stall)
+    def read_(f): raw=gzip.open(f).read(); n=struct.unpack('<I',raw[4:8])[0]; h=json.loads(raw[8:8+n]); return h,raw[8+n:]
+    def bits(h,b,m):
+        ats=sorted([q['at'] for x in h['models'].values() for q in x['lods']]+[x['walls']['at'] for x in h['models'].values() if 'walls' in x]+[len(b)]); cut=lambda at:b[at:ats[ats.index(at)+1]]; x=h['models'][m]; return [(q,cut(q['at'])) for q in x['lods']],(x['walls'],cut(x['walls']['at'])) if 'walls' in x else None
+    for e in ('','-s'):
+        src,name,dst=sys.argv[3:6]; (h0,b0),(h,b)=read_(f'{sys.argv[1]}/{src}{e}.gz'),read_(f'{sys.argv[1]}/{dst}{e}.gz'); assert name not in h['models']; L,W=bits(h0,b0,name); m={'lods':[]}
+        for q,d in L: m['lods'].append({**q,'at':len(b)}); b+=d+b'\0'*(-len(d)%4)
+        if W: m['walls']={**W[0],'at':len(b)}; b+=W[1]+b'\0'*(-len(W[1])%4)
+        h['models'][name]=m; t=json.dumps(h,separators=(',',':')).encode(); t+=b' '*(-len(t)%4); open(f'{sys.argv[1]}/{dst}{e}.gz','wb').write(gzip.compress(b'PNT1'+struct.pack('<I',len(t))+t+b,9,mtime=0)); print(dst+e,name,[q['t'] for q in m['lods']])
 elif __name__=='__main__' and sys.argv[2:]==['rest']: # where one rests: campfire, billy, brazier, warm spring (rest.py): OUT/rest.gz and rest-s.gz
     import rest as X; made={(n,l):one(n,l,X.made(n,l)) for n in X.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in X.NAMES}); save_(sys.argv[1]+'/rest.gz',(0,1),made,X.NAMES); save_(sys.argv[1]+'/rest-s.gz',(1,),made,X.NAMES)
 elif __name__=='__main__' and sys.argv[2:3]==['rooms']: # the inside of the houses one can walk into, and their doors (rooms.py): OUT/room-NAME.gz and room-NAME-s.gz, each fetched when somebody comes near such a house

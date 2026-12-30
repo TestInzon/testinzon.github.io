@@ -6,9 +6,9 @@
      M.walk(x, z, q, vx, vz)     where it stands on the flat ground, which way it faces and how it moves, metres a second: real steps, no foot slides (walk3d.js). Before every update
      M.update(dt, now)     once a picture      M.stands     how far it has turned on the spot to whom it looks at      M.dispose() */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { dressed } from './characters3d-wear.js?v=16';
+import { dressed } from './characters3d-wear.js?v=17';
 import { loadFolk } from './characters3d.js';
-import { stride } from './walk3d.js?v=2.1011.0';
+import { stride } from './walk3d.js?v=2.1012.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), V = new THREE.Vector3();
 /* eyes: their height; waddle: how much it rocks from foot to foot, where that is more than the others; frill: how far a frill is open at rest; seat: how high its body is over the bench, and how far back, when it sits */
 const SEAT = [.44, .06], BODY = { possum: { eyes: .985, high: 1.36 }, bilby: { eyes: .985, high: 1.62 }, numbat: { eyes: .985, high: 1.36 }, quoll: { eyes: .985, high: 1.32 }, glider: { eyes: .985, high: 1.36 },

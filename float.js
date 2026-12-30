@@ -16,6 +16,7 @@
         angle   from which side one sees the two, where the speaker knows it better: radians from the line between them, or a function of that line's own direction
         quiet   nobody is speaking (one picks a helper who isn't there yet): no tail
         stage   { wide, tall } metres round the speaker that the picture holds for now instead of the two (coach.js shows something there), null: the two again. Read anew with every picture
+        view    where the eye is, for whoever shows something larger than a speaker (the page of sand, beach.js): view({ w, h }) the free part of the picture as shares of its height → { eye, at }, in the land's own metres
         still   nobody steps back for the picture (both hold on to something). Else whoever stands right before the speaker takes a step back, so that nobody covers the speaker's face
         noBack  whoever calls has the phone's back button in hand already
         near    farther away than this, metres, and the talk is over (5)           label   the speaker's name, for screen readers     who   the same, to be read over its words
@@ -98,7 +99,7 @@ function Talk(o, from_){
     [.35, .8].some(function(h){ return [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.5, -2.5, Math.PI].some(function(b){ var x = s[0] + Math.sin(a + b) * ROOM, z = s[1] + Math.cos(a + b) * ROOM; if (!V.map.free(x, z) || Math.abs(V.map.height(x, z) - V.map.height(s[0], s[1])) > h) return false; V.G.to(x, z, Math.atan2(s[0] - x, s[1] - z)); return true; }); });
   }
   function view(C, me, dt){
-    if (dead || !open || !me) return null; var s = at(), W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
+    if (dead || !open || !me) return null; if (o.view){ if (!L || !host.clientWidth) return cam.last || null; var z_ = o.view({ w: L.free.w / host.clientHeight, h: L.free.h / host.clientHeight, tan: Math.tan((V.cam ? V.cam.fov : 45) * Math.PI / 360) }), e_ = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 4); if (!cam.e){ cam.e = z_.eye.slice(); cam.a = z_.at.slice(); } else for (var j_ = 0; j_ < 3; j_++){ cam.e[j_] += (z_.eye[j_] - cam.e[j_]) * e_; cam.a[j_] += (z_.at[j_] - cam.a[j_]) * e_; } return cam.last = { eye: cam.e, at: cam.a }; } var s = at(), W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
     var am = Math.atan2(me.x - s[0], me.z - s[1]) - cam.a0; if (cam.ang === null || !cam.fit || !cam.s || o.tall && Math.abs(Math.atan2(Math.sin(am), Math.cos(am))) > .15 /* the board, from the step that was just taken: it was shown from its back */ || Math.hypot(s[0] - cam.s[0], s[1] - cam.s[1]) + Math.hypot(me.x - cam.s[2], me.z - cam.s[3]) > .9 && !me.going){ var side = cam.side; choose(me); step_aside(me); cam.s = [s[0], s[1], me.x, me.z]; if (cam.side !== side) lay(); }      // now that it is known how much room the window leaves; or one of the two has moved to another spot: looked at anew
     var sw = clamp(Math.atan2(Math.sin(K.to.yaw - cam.yaw0), Math.cos(K.to.yaw - cam.yaw0)), -.5, .5); cam.swing += (sw - cam.swing) * (1 - Math.exp(-dt * 6));      // a finger can still look round the two a little
     var P_ = pose(cam.ang + cam.swing, me, s, L.free, L.low, W, H, C.fov), e = P_[0], g = P_[1], h = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 5);
@@ -117,7 +118,7 @@ function Talk(o, from_){
   }
   /* over a phone's low window both stand whole, their feet just above it: the picture comes down (or goes up) until they do */
   var down = 0; function lower(dt){
-    if (!L.low || o.tall || o.aside || o.stage || o.cam === false || !A || !A.foot || L.seen < L.H - 120) return down = 0; var e = L.free.y + L.free.h - A.foot; if (Math.abs(e) > 3) down = clamp(down + e * (calm() ? .5 : 1 - Math.exp(-dt * 3)), -L.H * .12, L.H * .42); return down;
+    if (!L.low || o.view || o.tall || o.aside || o.stage || o.cam === false || !A || !A.foot || L.seen < L.H - 120) return down = 0; var e = L.free.y + L.free.h - A.foot; if (Math.abs(e) > 3) down = clamp(down + e * (calm() ? .5 : 1 - Math.exp(-dt * 3)), -L.H * .12, L.H * .42); return down;
   }
   /* the glass is shifted instead of the head being turned: walls stay upright, and a tap still finds what lies under it */
   function shift(dt){

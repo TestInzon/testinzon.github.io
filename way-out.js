@@ -28,7 +28,7 @@ var W = {
   withFar: ["Ask {who} along and you start side by side in Village Square.", "{who} 같이 가자고 하면 마을 광장에서 나란히 시작해요."], spot: ["Back to your spot", "있던 자리로"], town: ["To Village Square", "마을 광장으로"],
   one: ["{name}", "{name}님에게"], two: ["{name} and {other}", "{name}님과 {other}님에게"], all: ["everybody here", "여기 있는 모두에게"]
 };
-var AT = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으로"], harvest: ["Harvest Field", "추수 들판으로"], circuit: ["the race day circuit", "경주장으로"] };
+var AT = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으로"], harvest: ["Harvest Field", "추수 들판으로"], circuit: ["the race day circuit", "경주장으로"], beach: ["the beach road", "해변 도로로"] };
 /* the opening of each home: its middle, half its width where one walks and where one presses, how high. From tools/blender/homes/rooms */
 var DOORS = { dolphin: [0, 1.62, 1.62, 2.6], kangaroo: [0, 1.62, 1.62, 2.7], turtle: [.03, 1.58, 1.58, 2.9], platypus: [-.05, 1.5, 1.5, 2.7], koala: [-.54, 1.24, 1.24, 2.5], wallaby: [-.16, 1.3, 1.3, 2.6], wombat: [-.05, 1.15, 1.35, 2.3],
   cockatoo: [-.05, 1.1, 1.5, 2.85], kookaburra: [-.05, 1.1, 1.5, 2.85], magpie: [-.05, 1.1, 1.5, 2.85] }, WALL = -2.62, SILL = -1.72, AWAY = 2.3;

@@ -60,6 +60,10 @@ var J = {
     why: ["A letter came apart on race day. Bring its words back in order!", "경주하는 날에 편지가 흩어졌어요. 말씀을 순서대로 모아 주세요!"], steps: [
       { at: ["desk"], see: "drive", n: 1, tell: ["Take a verse at the red board, once round", "빨간 게시판에서 구절을 골라 한 바퀴"] },
       { at: ["circuit"], go: ["Tell them", "상인에게 알리기"], tell: ["Tell the circuit’s merchant", "경주장의 상인에게 알리기"], say: ["Every word back in its place. Beautifully driven!", "말씀이 모두 제자리로 돌아왔어요. 멋진 운전이었어요!"] }] },
+  sand: { kind: "verse", by: "beach", need: ["beach"], name: ["Before the wave comes", "파도가 오기 전에"], what: ["Write a verse in the sand", "모래에 말씀 한 구절 쓰기"],
+    why: ["The sand is as smooth as paper this morning. It would be a shame to leave it empty!", "오늘 아침 모래가 종이처럼 매끈해요. 비워 두기엔 아깝잖아요!"], steps: [
+      { at: ["sand"], see: "sand", n: 1, tell: ["Write a verse at the blue board on the beach", "해변의 파란 게시판 옆에서 말씀 쓰기"] },
+      { at: ["beach"], go: ["Tell them", "상인에게 알리기"], tell: ["Tell the merchant on the beach road", "해변 도로의 상인에게 알리기"], say: ["The wave took the sand, but not the verse. You still have it!", "파도가 모래는 가져갔지만 말씀은 못 가져갔네요. 그대로 간직하고 있잖아요!"] }] },
   game: { kind: "verse", by: "trader", name: ["News from the games", "경기 소식"], what: ["Play one round of any game", "어떤 게임이든 한 판 하기"],
     why: ["Everybody asks me who’s playing. Play a round, and tell me how it was!", "다들 게임 소식을 궁금해해요. 한 판 하고 어땠는지 들려주세요!"], steps: [
       { at: ["door:0", "door:1", "door:2"], one: true, see: "round", n: 1, tell: ["Play one round, alone or together", "혼자든 함께든 한 판 하기"] },
@@ -83,12 +87,16 @@ var J = {
       { at: ["harvest", "postie"], one: true, carry: "kite", go: ["Give the kite", "연 돌려주기"], tell: ["Bring it to Harvest Field, or to the postie", "추수 들판이나 집배원에게 가져가기"], say: ["The kite is back! Up on the roofs, were you? How brave.", "연이 돌아왔어요! 지붕까지 올라갔다니, 용감하네요."] }] },
   photo: { kind: "fun", by: "postie", name: ["A picture for the board", "게시판에 걸 사진"], what: ["Take one at a place you choose", "고른 곳에서 사진 찍기"],
     why: ["The board looks a little bare. Would you take a picture for it? Only you will see it.", "게시판이 조금 허전해요. 걸어 둘 사진을 찍어 줄래요? 나한테만 보여요."], steps: [
-      { at: ["tree", "lake", "harvest", "mountain", "circuit"], one: true, see: "photo", n: 1, close: 34, tell: ["Take a photo at one of these places", "이 가운데 한 곳에서 사진 찍기"] },
+      { at: ["tree", "lake", "harvest", "mountain", "circuit", "beach"], one: true, see: "photo", n: 1, close: 34, tell: ["Take a photo at one of these places", "이 가운데 한 곳에서 사진 찍기"] },
       { at: ["postie"], go: ["Show the photo", "사진 보여 주기"], tell: ["Show it to the postie", "집배원에게 보여 주기"], say: ["Oh, that’s a good one! It hangs on your board now.", "와, 잘 나왔네요! 이제 게시판에 걸려 있어요."] }] },
   lap: { kind: "fun", by: "circuit", need: ["circuit"], name: ["One clean lap", "깔끔한 한 바퀴"], what: ["Once round without leaving the road", "길을 벗어나지 않고 한 바퀴"],
     why: ["I bet it can be done without touching the grass. On foot counts too!", "잔디를 안 밟고도 한 바퀴 돌 수 있을까요? 걸어서 돌아도 돼요!"], steps: [
       { at: ["line"], see: "lap", n: 1, tell: ["Cross the chequered line, once round", "체크무늬 선에서 출발해 한 바퀴"] },
       { at: ["circuit"], go: ["Tell them", "상인에게 알리기"], tell: ["Tell the circuit’s merchant", "경주장의 상인에게 알리기"], say: ["Not a blade of grass bent. I saw it all!", "풀잎 하나 안 다쳤네요. 다 봤어요!"] }] },
+  washed: { kind: "errand", by: "beach", need: ["beach"], name: ["Washed ashore", "떠내려온 편지"], what: ["Bring a letter from the beach to the postie", "해변에 떠내려온 편지를 집배원에게 갖다주기"],
+    why: ["The tide left a bottle, and there’s a letter in it! The postie will know whose it is.", "밀물이 병 하나를 두고 갔는데, 안에 편지가 있어요! 집배원은 누구 건지 알 거예요."], steps: [
+      { at: ["beach"], go: ["Take the letter", "편지 받기"], tell: ["Fetch the letter on the beach road", "해변 도로에서 편지 받기"], say: ["It’s nearly dry. Mind the corners!", "거의 다 말랐어요. 모서리를 조심하세요!"] },
+      { at: ["postie"], carry: "letter", go: ["Give the letter", "편지 전하기"], tell: ["Bring it to the postie", "집배원에게 전하기"], say: ["Such round letters! I know who writes like that. I’ll take it there myself.", "이 동글동글한 글씨! 누구 건지 알겠어요. 제가 직접 갖다줄게요."] }] },
   cheer: { kind: "fun", by: "guide", name: ["Cheer somebody up", "기운 북돋우기"], what: ["Share a feeling with three neighbours", "이웃 셋에게 기분 나누기"],
     why: ["A long day for everybody. A smile goes a long way, and so does a wave!", "모두에게 긴 하루였어요. 웃는 얼굴 하나, 손 인사 한 번이면 힘이 나요!"], steps: [
       { at: ["postie", "guide", "trader"], see: "feel", each: true, close: 6.5, tell: ["Share a feeling beside three neighbours", "세 이웃 곁에서 기분 나누기"], say: ["Everybody’s smiling now. You did that!", "이제 모두 웃고 있어요. 덕분이에요!"] }] },
@@ -97,7 +105,7 @@ var J = {
       { at: ["bell"], see: "ring", n: 1, when: "night", tell: ["Ring the bell at night", "밤에 종 울리기"], say: ["Everybody heard it. Good night, Village Square!", "모두 들었어요. 잘 자요, 마을 광장!"] }] }
 };
 /* what hangs there: the same three for everybody on the same day, one of each kind, and never the same as the day before (each list has two or more). A job is hung up by its name standing here */
-var LISTS = { verse: ["letter", "tree", "drive", "sow", "game"], errand: ["bread", "bucket", "doors", "straw", "supper", "flour"], fun: ["pearls", "photo", "express", "cheer", "bell", "kite", "skips", "lap"] };
+var LISTS = { verse: ["letter", "tree", "drive", "sow", "game", "sand"], errand: ["bread", "bucket", "doors", "straw", "supper", "flour", "washed"], fun: ["pearls", "photo", "express", "cheer", "bell", "kite", "skips", "lap"] };
 function today(day){ return KINDS.map(function(k){ var L = LISTS[k]; return L[((day % L.length) + L.length) % L.length]; }); }
 /* the long road: these stay until they are done. first: six small stamps in any order. pages: the book of the 13. verses: one of every chapter, said anywhere in the world */
 var FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];

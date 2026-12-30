@@ -1,0 +1,2 @@
+/* beach.css: the small window beside the page of sand (beach.js). The verse stands in the sand; it is written small here too for whoever can't see it there */
+.bs-pick .bs-read{ margin:0; padding:2px 4px; font-size:.98rem; line-height:1.4; color:var(--ink-mid); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:auto; max-height:5.7em; word-break:keep-all; overflow-wrap:anywhere; }

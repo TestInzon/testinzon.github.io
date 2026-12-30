@@ -20,12 +20,13 @@ def tnear(x,z,far=70.): # distance from its middle, side (+ right), place on it
     q=np.stack([np.ravel(x),np.ravel(z)],1).astype(float); d,i=TT.query(q,distance_upper_bound=far); ok=np.isfinite(d); i=np.where(ok,i,0); v=q-TR[i]; T=TD[i]; al=np.sum(v*T,1); sd=v[:,1]*T[:,0]-v[:,0]*T[:,1]; d=np.where(ok,d,far*2); sh=np.shape(x); return np.where(ok,np.abs(sd)*(np.abs(al)<2)+d*(np.abs(al)>=2),far*2).reshape(sh),sd.reshape(sh),np.mod(i+al,LAP).reshape(sh)
 # ---------- ways ----------
 START=(-39.,257.); ROAD=curve([START]+V([(-150,-58),(-122,-61),(-104,-70),(-78,-82),(-40,-88),(0,-90),(30,-86),(46,-79)])); YC=(CM[0]+57,CM[1]-76)
-WAYS=[curve(V(p)) for p in ([(68,-75),(84,-71),(99,-60),(112,-47),(122,-36),(132,-29)],[(-108,-67),(-113,-46),(-113,-20),(-108,6),(-99,28),(-84,50),(-58,66),(-30,77),(-4,86),(4,97),(8,107),(10.5,118)],[(100,-58),(108,-38),(108,-10),(99,16),(82,34),(66,50),(48,64),(26,76),(-4,86)])]
+WAYS=[curve(V(p)) for p in ([(68,-75),(84,-71),(99,-60),(112,-47),(122,-36),(132,-29)],[(-108,-67),(-113,-46),(-113,-20),(-108,6),(-99,28),(-84,50),(-58,66),(-30,77),(-4,86),(4,97),(8,107),(10.5,118)],[(100,-58),(108,-38),(108,-10),(99,16),(82,34),(66,50),(48,64),(26,76),(-4,86)],[(77,-73),(80,-79),(84,-87),(89,-95.5)])] # the last: to the bridge to the beach road (beachland.py)
 RL=Line(ROAD); WL=[Line(w) for w in WAYS]; WIDER=(.55,0,0); ways=lambda x,z:np.min(np.stack([w.near(x,z)[0]-e for w,e in zip(WL,WIDER)]),0); YARD=15.; POND=(CM[0]-70,CM[1]+31,15.); MOUND=(CM[0]+64,CM[1]+58)
 APRON=(CM[0]-34,CM[1]-66.5,CM[0]+58,CM[1]-50) # level tarmac between the pits and the straight
 def rect(x,z,R): return np.maximum(np.maximum(R[0]-x,x-R[2]),np.maximum(R[1]-z,z-R[3])) # below 0: inside
 def coast(x,z): # below 0: land
-    X,Z=x-CM[0],z-CM[1]; a=np.arctan2(Z/.93,X); r=np.hypot(X,Z/.93); d=r-(127+3*np.sin(2*a+2.2)+4*np.sin(5*a+.4)+2.5*np.sin(9*a+2)); d=smin(d,np.hypot(X+112,(Z+66)*1.1)-19,16); return d+1.6*noise(x/11+5,z/11)+4*noise(x/37+9,z/37+2)*smooth(18,34,RL.near(x,z,900.)[0])*smooth(16,32,tnear(x,z)[0])
+    X,Z=x-CM[0],z-CM[1]; a=np.arctan2(Z/.93,X); r=np.hypot(X,Z/.93); d=r-(127+3*np.sin(2*a+2.2)+4*np.sin(5*a+.4)+2.5*np.sin(9*a+2)); d=smin(d,np.hypot(X+112,(Z+66)*1.1)-19,16); d=smin(d,np.hypot(X-85,Z+88)-10.5,8); # a cape for the bridge to the beach road
+    return d+1.6*noise(x/11+5,z/11)+4*noise(x/37+9,z/37+2)*smooth(18,34,RL.near(x,z,900.)[0])*smooth(16,32,tnear(x,z)[0])
 # how high the track runs: up over the hill in the south, down again, and one hump on the back straight
 def hill(x,z): return 1.3*noise(x/45+2,z/45+5)+5.0*np.exp(-((x-CM[0]+14)**2+(z-CM[1]-34)**2)/(2*24**2))+2.2*np.exp(-((x-CM[0]-60)**2+(z-CM[1]-4)**2)/(2*16**2))
 TY=gaussian_filter(np.maximum(hill(TR[:,0],TR[:,1]),-.35),9,mode='wrap'); s_=np.arange(LAP); flat=smooth(60,34,np.minimum(s_,LAP-s_)); TY=TY*(1-flat)+.05*flat; HUMP=int(np.argmin(np.hypot(TR[:,0]-CM[0]+52,TR[:,1]-CM[1]+16.5*1.0))); TY=RIM+1.45+TY+.95*np.exp(-((s_-HUMP)/3.4)**2)

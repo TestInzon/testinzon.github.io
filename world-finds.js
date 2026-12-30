@@ -12,7 +12,7 @@ const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease 
 /* ── numbers without a picture (tests/check-v2-finds.js) ── */
 export const SKIP = { most: 13, first: 7, beat: .17, hop: k => 4.2 * .86 ** k, high: k => .72 * .84 ** k, long: k => .46 * .94 ** k };
 /* what one hears in the places on the road: the same air as on their race maps [sound, how loud, how far from its middle] */
-const AIR = { harvest: ['rp-harvest', .34, 118], circuit: ['rp-circuit', .30, 126] };
+const AIR = { harvest: ['rp-harvest', .34, 118], circuit: ['rp-circuit', .30, 126], beach: ['rp-beach', .34, 112] };
 /* which of the sounds is heard: the loudest, but another one has to be a quarter louder than the one that plays, so that they don't take turns at the border */
 export function loudest(L, now) { let best = null; for (const s of L) { const k = s[1] * (s[0] === now ? 1.25 : 1); if (s[1] > .012 && (!best || k > best[2])) best = [s[0], s[1], k, s[2]]; } return best; }
 const DROP = '<path d="M12 3c3.6 4.6 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C6.4 10.6 8.4 7.6 12 3z"/>', STONE = '<ellipse cx="7" cy="8" rx="4.6" ry="2.4"/><path d="M2.5 17.5c2-1.6 3.6-1.6 5.4 0s3.6 1.6 5.6 0 3.6-1.6 5.4 0 1.8 1.2 2.6.7M14.5 9.5c1.2-1.7 2.6-1.7 3.8.2"/>';

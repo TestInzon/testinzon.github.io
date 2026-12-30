@@ -36,6 +36,9 @@
           device suggests which, and the last choice is kept. A wrong tap rests as in Stamp and costs nothing else; a typed slip that Reviews calls nearly is put right on the spot
           learn: true  a verse learned from nothing (the field in Harvest, field.js): it is read, then its words go away step by step (learnSteps), a long one half by half, and at the
           end it is typed whole, every word right; one put right by its marks is written once more. A miss shows it again and goes on from the same step
+          sand: true   with learn: the steps of the beach road (sandSteps), and nothing is read here first: whoever calls has shown the verse already
+          on(e)        what one would see of the verse, for whoever shows it elsewhere, in the sand: { state "ask" "right" "miss" "done", ref, words: [{ w, k: 1 there, .5 its first letter, 0 gone }], step, plain }.
+                       A promise from it at a new step: the words to tap come once it has passed (a wave)
           know: true   with hide: 100, a button "I don't remember" beside "Check"      judged(j)  what was typed, as TPReview.judge saw it (null: not remembered), before right() or done()
           right(tr) → html of what it brings, or a promise of it · done(ok, last) once the window has closed, ok null when it was closed before an answer
      TPWorld.meet(place) when somebody reaches a merchant, TPWorld.met() the places met in the road's order, TPWorld.last() the last one
@@ -134,8 +137,11 @@ function learnSteps(tokens, long){
   var mid = Math.round(n / 2), best = mid, far = 1e9; tokens.forEach(function(w, i){ if (i < n - 1 && /[,.;:!?”’]$/.test(w.raw)){ var d = Math.abs(i + 1 - n / 2); if (d < far){ far = d; best = i + 1; } } }); if (far <= n / 5) mid = best;
   return [{ hide: 55, a: 0, b: mid }, { hide: 55, a: mid, b: n }, all(65), { type: true }];
 }
+/* the beach road (beach.js): a verse in the sand, and each wave leaves less of it. Some words go, then all but the first letter of each, then those too; what is left is typed. A long one goes in halves at
+   first, as above. Cues that are taken away step by step help where a verse can't be called up yet (Fiechter, Benjamin 2018, "Diminishing-cues retrieval practice") */
+function sandSteps(tokens, long){ var L = learnSteps(tokens, long), n = tokens.length; if (n < 5) return [{ hide: 100, a: 0, b: n, first: true }, { type: true }]; return L.slice(0, n > long ? 2 : 1).map(function(s){ return n > long ? s : { hide: 50, a: 0, b: n }; }).concat({ hide: 100, a: 0, b: n, first: true }, { type: true }); }
 function slipsFor(gaps){ return gaps < 4 ? 0 : gaps < 12 ? 1 : 2; }
-var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, toldOf: toldOf, chaptersOf: chaptersOf, pagesFor: pagesFor, partFor: partFor, said: say_, later: later, plain: plain, VERSES: VERSES, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, gotOf: gotOf, take: take, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, learnSteps: learnSteps, slipsFor: slipsFor };
+var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, toldOf: toldOf, chaptersOf: chaptersOf, pagesFor: pagesFor, partFor: partFor, said: say_, later: later, plain: plain, VERSES: VERSES, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, gotOf: gotOf, take: take, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, learnSteps: learnSteps, sandSteps: sandSteps, slipsFor: slipsFor };
 //__WORLD_END__
 root.TPWorldCore = CORE;
 if (typeof document === "undefined") return;
@@ -149,6 +155,7 @@ var W = {
   fine2:   ["Two slips are fine", "두 번까지 틀려도 괜찮아요"],
   fine1:   ["One slip is fine", "한 번은 틀려도 괜찮아요"],
   fine0:   ["No more slips now", "이제 틀리면 다시 해요"],
+  firsts:  ["Only the first letters are left. Tap the words in order.", "첫 글자만 남았어요. 단어를 차례로 누르세요."],
   gap:     ["hidden word", "가려진 말"],
   words:   ["The hidden words", "가려진 말"],
   box:     ["Type the verse here", "여기에 구절을 쓰세요"],
@@ -173,6 +180,7 @@ var W = {
   noText:  ["The verse can’t be fetched just now. Try again in a moment.", "지금은 구절을 가져올 수 없어요. 잠시 뒤에 다시 해 보세요."],
   good:    ["Done", "완료"],
   readIt:  ["Read it, then say it from memory.", "읽어 보고, 기억해서 말해 보세요."],
+  wave:    ["Here comes a wave…", "파도가 밀려와요…"],
   know:    ["I know it", "외웠어요"],
   readOn:  ["Read again", "다시 읽기"],
   aloud:   ["Read it aloud a few times. Then its words begin to hide.", "소리 내어 몇 번 읽어 보세요. 그다음 단어가 하나씩 가려져요."],
@@ -293,7 +301,7 @@ function appear(o, side){
 }
 function fetchText(){
   var me = X, tr = me.tr;
-  return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; if (me.all || me.o.learn) read(); else deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
+  return R().loadText(tr).then(function(ch){ if (X !== me || me.tr !== tr) return false; me.text = ch; if (me.all || me.o.learn && !me.o.sand) read(); else deal(); return true; }, function(){ if (X === me) say(t("noText"), true); return false; });
 }
 function close(){
   if (!el || el.hidden) return; var o = X && X.o, given = X && X.given, free = X && X.free, end = X && X.state === "miss" ? false : null, last = X && X.last; X = null; el.hidden = true; document.documentElement.classList.remove("wv-open"); if (o && o.f){ el.hidden = false; if (free && o.done) o.done(given ? true : end, last); else if (given && o.done) o.done(o.place); if (o.f.open && o.f.holds(el)) o.f.leave(); return; } sound("close");
@@ -318,10 +326,18 @@ function waysHTML(){ return '<div class="wv-ways"><div class="wv-pick" role="gro
 // a verse is dealt: at the start, after a miss, for the next one, and when another version is picked
 function deal(){
   var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.near = null; X.rest = 0; X.wrongs = 0; X.state = "ask"; var S = null;
-  if (X.o.learn){ X.steps = learnSteps(X.tokens, X.tr === "korean" ? 13 : 24); X.at = Math.min(X.at || 0, X.steps.length - 1); S = X.steps[X.at]; X.way = S.type ? 100 : S.hide; }
-  if (X.way < 100){ X.mask = X.last[k] = S ? hide(S.b - S.a, S.hide, (X.last[k] || []).map(function(i){ return i - S.a; })).map(function(i){ return i + S.a; }) : hide(X.tokens.length, X.way, X.last[k]); var F_ = few(); X.chips = X.o.f && X.mask.length > F_ ? tiles(X.tokens, X.mask.slice(0, F_)) : tiles(X.tokens, X.mask); X.next = F_; X.room = slipsFor(X.mask.length); }
+  if (X.o.learn){ X.steps = (X.o.sand ? sandSteps : learnSteps)(X.tokens, X.tr === "korean" ? 13 : 24); X.at = Math.min(X.at || 0, X.steps.length - 1); S = X.steps[X.at]; X.way = S.type ? 100 : Math.min(99, S.hide); }
+  if (X.way < 100){ X.mask = X.last[k] = S && S.first ? X.tokens.map(function(w, i){ return i; }) : S ? hide(S.b - S.a, S.hide, (X.last[k] || []).map(function(i){ return i - S.a; })).map(function(i){ return i + S.a; }) : hide(X.tokens.length, X.way, X.last[k]); var F_ = few(); X.chips = X.o.f && X.mask.length > F_ ? tiles(X.tokens, X.mask.slice(0, F_)) : tiles(X.tokens, X.mask); X.next = F_; X.room = slipsFor(X.mask.length); }
+  X.first = !!(S && S.first); var L = X, wave = X.o.on && tell(X.state, true); if (wave && wave.then){ X.state = "wait"; var in_ = $(".wv-in"), high = in_.offsetHeight; if (high) in_.style.minHeight = high + "px"; /* the window stays as tall as it was, or all the picture would go up and down with it */ in_.innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span></div><p class="wv-say" role="status">' + esc(t("wave")) + "</p>"; wave.then(function(){ if (X !== L || L.state !== "wait") return; L.state = "ask"; in_.style.minHeight = ""; shown(); }); return; }
+  shown();
+}
+function shown(){
   draw(); var f = $(X.way < 100 ? ".wv-chip" : "#wvBox"); if (f && !(X.way < 100 && matchMedia("(pointer: coarse)").matches)) try { f.focus({ preventScroll: true }); } catch(e){}
 }
+/* what there is to see of the verse just now */
+function tell(state, step){ return X.o.on({ state: state, step: !!step, plain: X.way >= 100, ref: ref(), words: X.tokens.map(function(w, i){ var g = X.way >= 100 ? 0 : X.mask.indexOf(i), all = state === "done" || state === "miss"; return { w: w.raw, f: firstOf(w.raw), k: all || X.way < 100 && (g < 0 || g < X.wi) ? 1 : X.first ? .5 : 0 }; }) }); }
+/* what is left of a word: its first letter, in Korean its first syllable, with the quotation mark before it */
+function firstOf(w){ var m = /^[^\p{L}\p{N}]*[\p{L}\p{N}]/u.exec(w); return m ? m[0] : Array.from(w)[0]; }
 function draw(){
   var many = X.keys.length > 1, ask = X.way < 100;
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' + (X.free && o_from() ? '<div class="wv-from">' + o_from() + "</div>" : "") +
@@ -330,7 +346,7 @@ function draw(){
     (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
       : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p>' + (X.o.know ? '<div class="wv-two"><button type="button" data-wv="forgot">' + esc(t("forgot")) + '</button><button type="submit" class="primary">' + esc(t("check")) + "</button></div>" : '<button type="submit" class="primary wv-go">' + esc(t("check")) + "</button>") + "</form>");
   versionRow(); if (ask) verse();
-  if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
+  if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.first ? t("firsts") + (X.room ? " " + t("fine" + X.room) + "." : "") : X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
   var box = $("#wvBox"); if (box) R().typed(box);
   $(".wv-in").scrollTop = 0; el.classList.remove("is-snug"); fit();
 }
@@ -355,7 +371,7 @@ function verse(pop){
   e.innerHTML = X.tokens.map(function(w, i){
     var g = X.mask.indexOf(i); if (g < 0) return '<span class="wv-w">' + esc(w.raw) + "</span>";
     if (g < X.wi) return '<span class="wv-w wv-gap is-in' + (pop && g === X.wi - 1 ? " is-new" : "") + '">' + esc(w.raw) + "</span>";
-    return '<span class="wv-w wv-gap is-out' + (i === at ? " is-now" : "") + '" data-w="' + esc(w.raw.replace(/./g, "o")) + '" role="img" aria-label="' + esc(t("gap")) + '"><i>' + esc(w.raw) + "</i></span>";
+    return '<span class="wv-w wv-gap is-out' + (i === at ? " is-now" : "") + '" data-w="' + esc(w.raw.replace(/./g, "o")) + '" role="img" aria-label="' + esc(t("gap") + (X.first ? ", " + firstOf(w.raw) : "")) + '">' + (X.first ? '<b class="wv-first">' + esc(firstOf(w.raw)) + "</b>" : "") + '<i>' + esc(w.raw) + "</i></span>";
   }).join(" ");
   follow(e);
 }
@@ -397,7 +413,7 @@ function tapped(b){
   if (!X || X.state !== "ask" || b.classList.contains("is-spent") || X.rest > Date.now() || Date.now() - (b._from || 0) < 300) return;      // a second tap of the same finger doesn't take the word that has just come
   var c = X.chips[+b.getAttribute("data-i")], want = X.tokens[X.mask[X.wi]];
   if (c.norm === want.norm){
-    X.wi++; X.wrongs = 0; if (X.all) say(""); sound("stamp"); verse(true);
+    X.wi++; X.wrongs = 0; if (X.all) say(""); sound("stamp"); verse(true); if (X.o.on) tell("ask");
     if (X.o.f && X.next < X.mask.length){ var w = X.tokens[X.mask[X.next++]], n = +b.getAttribute("data-i"); X.chips[n] = { raw: w.raw, norm: w.norm }; b.textContent = bare(w.raw); b.classList.remove("is-fresh", "is-wrong"); void b.offsetWidth; b.classList.add("is-fresh"); b._from = Date.now(); if (X.wi < X.mask.length) return; }
     b.classList.add("is-spent"); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1;
     if (document.activeElement === b){ var nx = $(".wv-chip:not(.is-spent)"); if (nx) nx.focus({ preventScroll: true }); }
@@ -428,7 +444,7 @@ function near(j){
   if (!e){ e = document.createElement("div"); e.className = "wv-verse is-read wv-near"; e.tabIndex = 0; box.parentNode.insertBefore(e, box); } e.innerHTML = R().marksHTML(j.target, j.grade); say(n === 1 ? t("near1") : n ? t("nearN", { n: n }) : t("nearS")); box.focus({ preventScroll: true }); $(".wv-in").scrollTop = 0;
 }
 function miss(){
-  X.state = "miss"; sound("flick");
+  X.state = "miss"; sound("flick"); if (X.o.on) tell("miss");
   var words = X.way < 100 ? X.tokens.map(function(w, i){ var g = X.mask.indexOf(i) >= 0; return '<span class="wv-w' + (X.missed.indexOf(i) >= 0 ? " is-lost" : g ? " is-in" : "") + '">' + esc(w.raw) + "</span>"; }).join(" ") : R().marksHTML(X.grade.target, X.grade.grade);
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + "</span></div><h3>" + esc(t("missT")) + '</h3><div class="wv-verse is-read" tabindex="0">' + words + '</div><p class="wv-say" role="status">' + esc(X.free && X.o.after && !X.whole ? X.o.after() : t(X.way < 100 ? "missTap" : "missType")) +
     '</p>' + (X.free && X.o.tries === false && !X.whole ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
@@ -451,7 +467,7 @@ function right(tr, j){
 function ahead(){ var h = house(), w = h.world || {}, p = Object.assign({}, w.pages); due().forEach(function(e){ if (!p[e.place]) p[e.place] = 1; }); return { world: { pages: p, rv: rvBoth(h).rv } }; }
 function pagesNow(){ return pagesOf(ahead()); }
 function sealed(brings){
-  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal");
+  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal"); if (o.on) tell("done");
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(X.full ? t("gotOnly", { n: o.name || t("page0") }) : n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
     (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed && !X.o.learn && !X.o.know ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
   el.classList.remove("is-snug"); fit(); var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });

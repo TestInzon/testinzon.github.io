@@ -37,7 +37,7 @@ function look(a, l){
   C.wearing(a, l).forEach(function(p){ if (p[0] === "own"){ if (p[1]) o.col = "c-" + a + "-" + p[1]; } else (o.acc = o.acc || {})["a-" + a + "-" + p[0]] = p[1] || "own"; });
   if (l.off === a) o.off = a; var s = C.skinOf(a, l), e = C.eyeOf(l); if (s) o.skin = "s-" + a + "-" + s; if (e) o.eye = e; return o;
 }
-var LANDS = { title: ["In Village Square", "마을 광장에서"], lake: ["At the lake", "호수에서"], mountain: ["On the Mountain", "산에서"], harvest: ["At Harvest Field", "추수 들판에서"], circuit: ["At the circuit", "경주장에서"] };      // where in the world, as square.js says it
+var LANDS = { title: ["In Village Square", "마을 광장에서"], lake: ["At the lake", "호수에서"], mountain: ["On the Mountain", "산에서"], harvest: ["At Harvest Field", "추수 들판에서"], circuit: ["At the circuit", "경주장에서"], beach: ["On the beach road", "해변 도로에서"] };      // where in the world, as square.js says it
 /* each kind of place: what its part of a recipe may be, and its name. A garage: whose home, what stands in it, what is parked and how it is turned */
 var PLACES = {
   home: {

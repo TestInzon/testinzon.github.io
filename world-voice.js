@@ -30,6 +30,8 @@ var LINES = {
   barley: [["G’day! Mind the furrows.", "어서 오세요! 밭고랑 조심하세요.", 1910, 2450], ["Just in time for a break.", "마침 쉬려던 참이에요.", 1780, 1890]],
   rusty: [["Don’t shake hands, I’m all oil.", "악수는 다음에요. 손이 기름투성이라서요.", 2880, 4180], ["Hop off a minute!", "잠깐 쉬었다 가세요!", 1510, 1390]],
   bondi: [["Hi! The water’s lovely today.", "안녕하세요! 오늘 물이 참 좋아요.", 2520, 3020], ["Everything all right?", "별일 없으시죠?", 1050, 1070]],
+  marnie: [["Mind the wind up here!", "위쪽은 바람이 세요!", 1600, 2090], ["I saw you coming from a long way off.", "멀리서 오시는 걸 다 봤어요.", 2870, 3270]],
+  coco: [["Don’t step on my castle!", "제 모래성 밟으면 안 돼요!", 1770, 2270], ["Shh! I’m watching a crab.", "쉿! 게를 보고 있어요.", 2270, 2210]],
   coach: [["Hup, hup! Knees up!", "으쌰, 으쌰! 무릎 올리고!", 1620, 1970], ["Ready to move?", "자, 움직여 볼까요?", 1150, 1630]],
   postie: [["G’day!", "안녕하세요!", 720, 990], ["G’day, and welcome!", "어서 오세요, 반가워요!", 1700, 2030]],
   quokka: [["Talk to me!", "말 걸어 주세요!", 990, 1170, "hello"], ["Energised!", "기운 충전!", 1110, 1160, "energised"]],
