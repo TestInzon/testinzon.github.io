@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏁 [2.877.0] — 2026-12-30 AEDT — The race day circuit's merchant is there, with the trophy hat and the finish-line cape
+
+- **Why:** the circuit opened with v2.871.0, its merchant came with nothing: before the stall one was greeted by nobody, was offered a verse, and got a cape that couldn't be worn. Four quick checks had been red since then; this was the one of them that players met.
+- The quokka of the circuit stands before its stall, near and light. Finish-line cape for a right verse, Trophy hat for 160 shells, for all ten, in 3D and in the pictures (both were built and measured on Dec 29 and waited for the circuit: `SOON` to `WORLD` in shells.js and characters3d-wear.js). Whoever had said the verse already has the cape now.
+- The other three: the one about verses had a reason too, the circuit didn't follow the chosen verses, and was mended with v2.876.0. Two were old checks, nothing was wrong for players. They try more now: check-v2-feel.js runs `acted()` with nobody in the list and lets nothing through, whatever people can do one day; check-v2-kept.js knows the circuit's laps, which are noted on the device first.
+- Two more had turned red with the diving (v2.875.0), nobody has seen anything wrong: check-v23160.js knows its two new files, whose page gives them their number; check-v24830.js rightly asks the ground outside the village for its slopes before anything is thrown away, now it does (world-beyond.js).
+- tests/float.mjs, part "lands", walks to the merchant of every place that is open (it reads them from square-walk.js), not only to Harvest's.
+- No change to Firebase. 3D on the private copy; real phones untried.
+
 ## 🎨 [2.876.0] — 2026-12-30 AEDT — The book quokka says that your choice counts for the whole world
 
 - **Asked by:** the owner, Dec 30, with a picture from the Fold: "Make this clearer that this selection changes the verses tested in the overworld."

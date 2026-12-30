@@ -94,10 +94,10 @@ globalThis.document = { createElement: element, createElementNS: element }; glob
     if (!h.inks.some(i => i[2])) bad.push([k + e, "no colour to change"]); if (e) light += n; most = Math.max(most, z.length);
   }
   check("those from files: there, light, and in every colour", !bad.length && light / built.length < 2200, [bad, light / built.length]);
-  // The world's own (28 Dec 2026): packed only, one file for all ten where a piece needs no other shape, one colour, so no colour to change
+  // The world's own (28 Dec 2026): packed only, one file for all ten where a piece needs no other shape, one colour, so no colour to change. The finish-line cape goes round the widest of the ten, and each of its squares is an edge of its own: 3.5 KB more there
   const zbad = [], wanted = new Set(everywhere.map(([id, p]) => W.WORLD[p][1] ? "world-" + p : id + "-" + p)); let zl = 0;
   for (const k of wanted) for (const e of ["", "-lite"]) { const f = dir + k + e + ".w3d.gz"; if (!has(f)) { zbad.push([k + e, "missing"]); continue; }
-    const z = fs.readFileSync(path.join(root, f)), B = zlib.gunzipSync(z), h = JSON.parse(B.subarray(8, 8 + B.readUInt32LE(4)).toString()), n = h.n[1]; if (e) zl += n; if (n > (e ? k === "world-throneseat" ? 8400 : 6500 : 32000) || n < 60) zbad.push([k + e, n]); if (z.length > (e ? 40000 : 106000)) zbad.push([k + e, z.length]); }
+    const z = fs.readFileSync(path.join(root, f)), B = zlib.gunzipSync(z), h = JSON.parse(B.subarray(8, 8 + B.readUInt32LE(4)).toString()), n = h.n[1]; if (e) zl += n; if (n > (e ? k === "world-throneseat" ? 8400 : 6500 : 32000) || n < 60) zbad.push([k + e, n]); if (z.length > (e ? k === "turtle-flagcape" ? 44000 : 40000 : 106000)) zbad.push([k + e, z.length]); }
   check("the world's pieces: there, and light", !zbad.length && zl / wanted.size < 2600, [zbad, zl / wanted.size, wanted.size]);
   if (process.env.ALL) console.log(zbad.map(x => x.join(" ")).join("\n"));
   const extra = fs.readdirSync(path.join(root, dir)).filter(f => { const k = f.replace(/(-lite)?\.w3d(\.gz)?$/, ""); return !wanted.has(k) && !keys.includes(k); }); check("no file that nobody can wear", !extra.length, extra);
