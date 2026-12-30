@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1001.0] — 2026-12-30 AEDT — Badges sit closer together on a computer
+
+- Badges in **My house** take less room on a computer, so more of them are in sight
+- The scroll bar in My house's window is brown like the window, no longer the browser's grey
+
 ## 🎨 [2.1000.0] — 2026-12-30 AEDT — The last small mismatches of the cosy look
 
 - **The shop on a small phone, or one on its side:** what you have chosen stays in sight with its picture and price
