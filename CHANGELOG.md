@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.910.0] — 2026-12-30 AEDT — The race's calls are easy to read, and the verse stays on top
+
+- **Calls** like "Lovely drift!" have a dark edge, so they read well before trees and sky, and the same one isn't said again at once.
+- **A parcel that shows the next words** adds them to the verse so far. The finger for the first tap stays whole on low screens.
+
 ## ✨ [2.909.0] — 2026-12-30 AEDT — Roo and Wally hop on both hind legs, as they should
 
 - **walk3d.js:** bounds(): their own gait behind stride(), same answers; loose() puts legs back in place while the feet don't carry
