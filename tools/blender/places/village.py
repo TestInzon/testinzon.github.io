@@ -249,7 +249,7 @@ def cart():
     if 'hay' not in CROWN: CROWN['hay']=blob([((0,0,0),(.42,.30,.36)),((.2,.05,.1),.28)],.08,60)
     for k in range(7): pc.add(CROWN['hay'],['#d9b45a','#cda348','#e2c069'][k%3],M((-.75+k*.25,1.08+.14*(k%2),(-.2,.22,0)[k%3]),(0,k*2,0)))
     return pc
-def chapel():
+def chapel(leaf=True): # leaf: with its door
     pc=Piece(); st='#d5cfd8'; dk='#aaa2b4'
     # the nave behind, the tower in front
     for s,(ww,zz) in enumerate(((3.9,3.2),(6.4,1.95),(3.9,3.2),(6.4,1.95))): wall(pc,ww,3.6,zz,0,0,s*HP,3,4,gable=2.0 if s%2==0 else 0,role=st)
@@ -283,7 +283,7 @@ def chapel():
     pc.add(cyl(.62,.62,.10,20),'#f4ecd8',M((0,5.6,1.36),(HP,0,0)),glow=('#ffe0a0',.55,'#ffffff',.1),var=0); pc.add(ring(.64,.07,20,6),dk,M((0,5.6,1.42),(HP,0,0)))
     for k in range(12): a=k*TAU/12; pc.add(plain(.04,.12 if k%3==0 else .07,.02),'#3a2a22',M((math.sin(a)*.50,5.6+math.cos(a)*.50,1.475),(0,0,-a)),opt=1)
     pc.add(plain(.05,.44,.02),'#3a2a22',M((.10,5.77,1.48),(0,0,-.5))); pc.add(plain(.06,.30,.02),'#3a2a22',M((-.12,5.66,1.48),(0,0,1.2)))
-    glassarch(pc,.8,1.5,M((0,2.75,1.36)),1); door(pc,0,1.36,2,wd=1.25,h=2.1); pc.add(box(2.6,.14,1.2,.05),dk,M((0,.04,2.0))); 
+    glassarch(pc,.8,1.5,M((0,2.75,1.36)),1); door(pc,0,1.36,2,wd=1.25,h=2.1) if leaf else None; pc.add(box(2.6,.14,1.2,.05),dk,M((0,.04,2.0))); 
     return pc
 def glassarch(pc,w,h,m,i): # a window with a round top, coloured glass
     n=8; P=[(-w/2,0),(w/2,0)]+[(math.cos(a)*w/2,h-w/2+math.sin(a)*w/2) for a in np.linspace(0,PI,n)]; pc.add(slab([(p[0]*1.28,-.08+p[1]*1.08) for p in P],.12,.04),'#aaa2b4',m)

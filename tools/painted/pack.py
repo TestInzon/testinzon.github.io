@@ -19,7 +19,7 @@ def walls(k,c=.2):
 def one(name,l,d=None):
     W=None
     if d is None: lod(l); k=globals()[name](); W=walls(k) if l==0 and name in SOLID else None; d=build(k,cull=True,rays=32)
-    P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(np.maximum(hi-lo,1e-3)/65535,.0003 if name=='fountain' else .0015); # the 13's curves ask for finer steps
+    P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(np.maximum(hi-lo,1e-3)/65535,.0015);
     # a millimetre and a half is fine enough, and packs in half the room
     q=np.round((P-lo)/s).astype(np.int64); n=len(P)
     mark=np.stack([d['E'],d['K']/8,np.round(d['AO']*24)/24],1); uv=np.round(d['UV']*256).astype(np.int64); uv-=(np.floor(uv.mean(0)/256)*256).astype(np.int64); uv=uv.clip(-32767,32767)
@@ -27,6 +27,14 @@ def one(name,l,d=None):
     by=lambda a,t:a.astype(t).T.tobytes(); dl=lambda a:np.diff(a,axis=0,prepend=0)
     parts=[by(dl(q)&65535,'<u2'),by(dl(np.round(d['N']*127).astype(np.int64))&255,np.uint8),by(dl(np.round(np.sqrt(d['C'].clip(0,1))*255).astype(np.int64))&255,np.uint8),by(np.round(mark*255),np.uint8),by(np.round(d['S'].reshape(-1,8)*5)*51,np.uint8),by(dl(uv)&65535,'<u2'),(dl(d['F'].reshape(-1,1).astype(np.int64))&(65535 if n<65536 else 0)).astype('<u2').tobytes()]
     return dict(n=n,t=len(d['F']),lo=[round(float(v),4) for v in lo],s=[float('%.6g'%v) for v in s]),b''.join(parts),W
+def thrift(raw,weak=False): # what no eye can tell apart is written the same way, so it packs into nine tenths of the room (30 Dec 2026): from afar and on weak devices points to 3 mm and normals to three degrees, close by normals to one and a half; the strokes' places to a few centimetres. Doing it twice changes nothing
+    n=struct.unpack('<I',raw[4:8])[0]; h=json.loads(raw[8:8+n]); b=bytearray(raw[8+n:])
+    for m in h['models'].values():
+        for l,q in enumerate(m['lods']):
+            far=l>0 or weak; a,v=q['at'],q['n']; put=lambda o,x,t:b.__setitem__(slice(o,o+x.size*np.dtype(t).itemsize),(np.diff(x,axis=1,prepend=0)&(65535 if t!=np.uint8 else 255)).astype(t).tobytes()); get=lambda o,w,c,t:np.cumsum(np.frombuffer(bytes(b[o:o+v*c*w]),dtype=t).reshape(c,v).astype(np.int64),1)&(65535 if w==2 else 255)
+            if far: put(a,np.minimum(np.round(get(a,2,3,'<u2')/2)*2,65534).astype(np.int64),'<u2')
+            o=a+v*6; N=get(o,1,3,np.uint8); N=np.where(N>127,N-256,N); g=6 if far else 3; put(o,np.clip(np.round(N/g)*g,-126,126).astype(np.int64),np.uint8); o=a+v*23; U=get(o,2,2,'<u2'); U=np.where(U>32767,U-65536,U); g=16 if far else 8; put(o,np.clip(np.round(U/g)*g,-32752,32752).astype(np.int64),'<u2')
+    return raw[:8+n]+bytes(b)
 def save_(path,ls,made,names=NAMES):
     head=dict(v=1,models={}); body=b''
     for nm in names:
@@ -34,8 +42,10 @@ def save_(path,ls,made,names=NAMES):
         for l in ls: h,b,W=made[nm,l]; L.append(dict(h,at=len(body))); body+=b
         head['models'][nm]=dict(lods=L); W=made[nm,ls[0]][2] if (nm,0) not in made else made[nm,0][2]
         if W: head['models'][nm]['walls']=dict(W[0],at=len(body)); body+=W[1].tobytes()
-    j=json.dumps(head,separators=(',',':')).encode(); raw=b'PNT1'+struct.pack('<I',len(j))+j+body; z=gzip.compress(raw,9,mtime=0); open(path,'wb').write(z); print(path,len(raw),len(z))
-if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and what stands along the ways: close by and some way off (farther away world-beyond.js draws its own few faces)
+    j=json.dumps(head,separators=(',',':')).encode(); raw=thrift(b'PNT1'+struct.pack('<I',len(j))+j+body,path.endswith('-s.gz')); z=gzip.compress(raw,9,mtime=0); open(path,'wb').write(z); print(path,len(raw),len(z))
+if __name__=='__main__' and sys.argv[1:2]==['thrift']: # pack.py thrift FILE.gz …: files that were packed before that
+    for f in sys.argv[2:]: raw=gzip.open(f).read(); z=gzip.compress(thrift(raw,f.endswith('-s.gz')),9,mtime=0); print(f,os.path.getsize(f),len(z)); open(f,'wb').write(z)
+elif __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and what stands along the ways: close by and some way off (farther away world-beyond.js draws its own few faces)
     import trees as T, road as W; T.NAMES=T.NAMES+W.NAMES; made={(n,l):one(n,l,(W if n in W.NAMES else T).made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)

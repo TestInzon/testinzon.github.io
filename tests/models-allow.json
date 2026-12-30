@@ -1,4 +1,10 @@
 {
+  "painted door*": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
+  "painted gateshow": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
+  "painted signwhere": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
+  "painted signorigin": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
+  "painted signstamp": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
+  "painted signimpostor": {"wall": 0, "why": "it hangs on its house (FITS in tools/blender/places/square.py)"},
   "bridge_*": {"ground": -4.1, "why": "it goes over the river: one looks up into its arches from a boat"},
   "hedge_*": {"ground": 99, "why": "a hedge is made where it stands, on the hill: its foot is measured in the place (tests/village-whole.mjs)"},
   "cars *": {"touch": 0.09, "why": "a wheel turns free in its arch, a hand's breadth from it"},

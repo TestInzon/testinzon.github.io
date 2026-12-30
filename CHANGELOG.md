@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.925.0] — 2026-12-30 AEDT — The activities' doors and signs are whole, on every graphics level
+
+- **Doors:** the owner about "What's that verse again?": "Door texture on the left here looks incomplete at least those black lines". Its hinges were loose bars before the wood, and so were Stamp's and Origin's. All three have a painted wooden door now that fills its arch: planks, two hinges on the wood, a ring to knock with, a round window with a light behind it, a stone at the foot. The race hall has a painted gate, Impostor's barn two leaves, one ajar.
+- **Signs:** "if that is meant to be a clock at the top there, the hand(s) are not right": it was a magnifying glass. It lies over an open book now, with its handle outside the ring and a glint in the glass. Stamp's says what it is: a page, the red mark and the stamp that makes it. Origin's book, Impostor's question mark, the race's trumpets and the workshop's wheel are painted anew in the same shapes.
+- **Weak devices:** a round door was square there, books crumpled, the question mark ragged: small shapes baked into the houses were ground down with them. They are models of their own now, with the same outline everywhere.
+- **Flowers:** the single flowers on the grass stood on thick black thorns on weak devices and on nothing at all on strong ones. Now each has a thin green stem with a leaf, five petals and a yellow heart, leans over a little and sways with the grass, on every device. None grows inside a house or a stone any more.
+- **Holes beside one:** pillars and bushes that only stood beside one had a dotted hole. What gives way before the camera is as wide as the character and no wider.
+- **Stalls:** the hat and lamp signs of the two shops had five corners on weak devices, now they are round there too.
+- **Weight:** stalls, cart and the 13 are lighter, so nothing got heavier; painted files are a fifth smaller (thrift() in tools/painted/pack.py).
+- **Checks:** check-v2-doors.js lays every door and sign of the fine and the plain model over each other, outline and colours; models.mjs knows what hangs on a wall; village-whole.mjs finds plants that are black by day (400 before, only six bits of ivy now).
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## 🐛 [2.924.0] — 2026-12-30 AEDT — Roo and Wally hop well with a lantern or a big piece on the back
 
 - **walk3d.js:** bounds(): hands in another pose are left alone, no creeping on five with a lantern, less low and head less far back with accessories on
