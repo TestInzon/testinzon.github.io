@@ -50,7 +50,7 @@ root.TPCircuit = { W: W, open: async function(o){
   el.addEventListener("click", function(e){ var b = e.target.closest("[data-rc]"); if (!b) return; var k = b.getAttribute("data-rc"); o.play("tap"); if (k === "stop") put(null); if (k === "again") again(); if (k === "say") say(); });
 
   /* ── the verse one drives ── */
-  var run = null /* { k, tr, legs, leg, parts, lanes, arches, spots, i, right, all, from } */, lap = null /* the running lap: { t0, path, verse } */, last = null, ended = 0, lastU = 0, busy = false, inside = false, wait = 0, clockT = 0, warned = 0;
+  var run = null /* { k, tr, legs, leg, parts, lanes, arches, spots, i, right, all, from } */, lap = null /* the running lap: { t0, path, verse } */, last = null, ended = 0, lastU = 0, busy = false, inside = false, wait = 0, clockT = 0, warned = 0, still = false /* a race has the road (circuit-race.js) */;
   function set(k, tr, text){ var lanes = (rec.k || {})[k] ? 3 : 2; run = { k: k, tr: tr, text: text, legs: C0.legs(text), leg: 0, lanes: lanes, right: 0, all: 0, live: false }; leg(); C.clear(); paint(); }
   function leg(){ var P = C0.pieces(run.legs[run.leg]), T = C0.twice(P); run.parts = T.parts; run.once = T.once; run.arches = C0.arches(P, run.lanes); if (T.parts.length > P.length) run.arches = run.arches.concat(C0.arches(P, run.lanes)); run.spots = C0.spots(N, run.parts.length, land.w.track.keep || [], function(s){ return Math.abs(C.bend[((Math.round(s) % N) + N) % N]); }); run.i = 0; run.said = []; }
   function put(x){ run = x; last = null; ended = 0; C.clear(); if (!x){ lap = null; R.stop(); C.ghost(null); } paint(); }
@@ -87,7 +87,7 @@ root.TPCircuit = { W: W, open: async function(o){
 
   /* ── every picture ── */
   function step(dt){
-    if (dead) return; C.step(dt); var m = me(); if (!m) return; var d = Math.hypot(m.x - land.w.mid[0], m.z - land.w.mid[1]); inside = d < 175; if (!inside){ if (lap || run || last || ended){ put(null); ended = 0; show(false); } return; }
+    if (dead) return; C.step(dt); if (still) return; var m = me(); if (!m) return; var d = Math.hypot(m.x - land.w.mid[0], m.z - land.w.mid[1]); inside = d < 175; if (!inside){ if (lap || run || last || ended){ put(null); ended = 0; show(false); } return; }
     whoseNow(dt); var now = performance.now(), h = (m.y == null ? 0 : m.y - land.ground(m.x, m.z)), p = R.step(m.x, m.z, now);
     if (h > HIGH && R.on){ R.stop(); if (lap){ stopped("air"); } } else if (p.lost){ if (lap) stopped("lost"); }
     if (p.start && h <= HIGH){ var v = Math.max(1, Math.hypot(m.x - (step.x || m.x), m.z - (step.z || m.z)) / Math.max(.001, dt)), at = now - p.s / v * 1000; if (p.lap && lap) finish(at - lap.t0); else if (lap) lap = null; if (!busy && !(last && !run && R.stopNow)) begin(at); lastU = 0; }
@@ -118,22 +118,23 @@ root.TPCircuit = { W: W, open: async function(o){
   function told(name, k){ if (/^\d{1,2}:\d{1,2}$/.test(k || "") && inside) friend = { n: name, k: k, t: Date.now() }; }
 
   /* ── and now without arches ── */
-  function say(){
-    var L = last; if (!L || busy || !root.TPWorld || !TPWorld.recite) return; busy = true; lap = null; R.stop(); C.ghost(null); hold(true); var f = talk(t("know"), function(){ var m = me(); return [m.x, m.z]; }, 1.2), res = null, how = null, ok = false, store, own_;
-    R_().load().then(function(r){ store = r.store; own_ = r.owner; var today = R_().day(Date.now()), k = L.k, had = !!store.r[k], due = had && R_().portion(store, today).now.indexOf(k) >= 0; last = null; paint();
+  /* x { k, tr, again }: the verse of a race (circuit-race.js), again: once more step by step; and h { right(), over() } */
+  function say(x, h){
+    var L = x || last, told_ = false; if (!L || busy || !root.TPWorld || !TPWorld.recite) return; busy = true; lap = null; R.stop(); C.ghost(null); hold(true); var f = talk(t("know"), function(){ var m = me(); return [m.x, m.z]; }, 1.2), res = null, how = null, ok = false, store, own_;
+    R_().load().then(function(r){ store = r.store; own_ = r.owner; var today = R_().day(Date.now()), k = L.k, had = !!store.r[k] && !(x && x.again), due = had && R_().portion(store, today).now.indexOf(k) >= 0; last = null; if (!x) paint();
       return TPWorld.recite({ keys: [k], hide: had ? 100 : undefined, know: had || undefined, learn: had ? undefined : true, tries: had ? false : undefined, f: f || undefined, tr: L.tr, title: function(at){ return t(at === "done" ? how === "near" ? "nearly" : had ? "rightAll" : "learned" : at === "miss" ? "miss" : had ? "know" : "learn"); }, after: function(){ return t("missP"); }, go: function(){ return t("ok"); },
         judged: had ? function(j){ if (res) return; how = !j ? false : j.ok ? true : j.look ? "near" : false; res = {}; if (due) res = R_().said(store, own_, k, how, how === true ? j.tr : R_().trOf(store, k), !!j && (how === true || R_().tried(j.grade))); } : undefined,
-        right: function(tr){ ok = true; if (!had && root.TPVerses) TPVerses.learnt([k], tr); o.play("goalDone"); return !had || how === true ? TPQuest.pays("circuit") : ""; },
-        done: function(){ busy = false; hold(false); paint(); } }); }).then(function(r){ if (r === false && !TPWorld.shown()) free(f); }, function(){ free(f); }); void ok;
+        right: function(tr){ ok = true; if (h && (!had || how !== false)) h.right(); if (!had && root.TPVerses) TPVerses.learnt([k], tr); o.play("goalDone"); return !had || how === true ? TPQuest.pays("circuit") : ""; },
+        done: function(){ busy = false; hold(false); if (x) end(); else paint(); } }); }).then(function(r){ if (r === false && !TPWorld.shown()){ free(f); end(); } }, function(){ free(f); end(); }); void ok; function end(){ if (x && h && !told_){ told_ = true; h.over(); } }
   }
   function free(f){ busy = false; hold(false); if (f) f.leave(); }
 
   /* ── the button ── */
   var D0 = land.w.park.desk[0], S0 = land.w.stand.flag, shown = false, off = function(e){ var m = me(); return m ? Math.hypot(m.x - e[0], m.z - e[1]) : 99; };
-  function offer(){ near.add({ id: "race", at: [D0[0], D0[1]], far: function(){ return off(D0); }, r: 7.5, in: false, icon: ROAD, word: W.take, can: function(){ return !busy && !run && !(o.wet && o.wet()); }, go: desk }); }
+  function offer(){ near.add({ id: "race", at: [D0[0], D0[1]], far: function(){ return off(D0); }, r: 7.5, in: false, icon: ROAD, word: W.take, can: function(){ return !still && !busy && !run && !(o.wet && o.wet()); }, go: desk }); }
   offer(); if (S0) near.add({ id: "raceflag", at: [S0[0], S0[1]], r: S0[3] + .6, icon: FLAG, word: W.flag, can: function(){ var m = me(); return !busy && m && !m.riding; }, go: function(){ var m = me(), n = o.net && o.net(); if (V.G.act) V.G.act("me", "cheer"); if (n && n.act) n.act("cheer", RRG.serverNow()); C.cheer(m.x, (m.y || land.ground(m.x, m.z)) + 1.9, m.z, .8); o.clip("cheer", .35); } });
   var langs = function(){ C.write(); paint(); }; document.addEventListener("tp-lang-change", langs); whoseNow(9);
-  return { C: C, R: R, step: function(dt){ step(dt); if (!busy && !shown){ shown = true; offer(); } }, desk: desk, set: set, told: told, get run(){ return run; }, get lap(){ return lap; }, get last(){ return last; }, get rec(){ return rec; }, get busy(){ return busy; }, get racing(){ return !!(run && run.live); }, say: say, el: el, ready: true,
+  return { C: C, R: R, step: function(dt){ step(dt); if (!busy && !shown){ shown = true; offer(); } }, desk: desk, set: set, told: told, get run(){ return run; }, get lap(){ return lap; }, get last(){ return last; }, get rec(){ return rec; }, get busy(){ return busy; }, core: C0, hold: hold, quiet: function(on){ if (still === !!on) return; still = !!on; if (still){ put(null); ended = 0; show(false); near.say("", { of: "circuit" }); near.did("circuit"); } }, get racing(){ return !!(run && run.live); }, say: say, el: el, ready: true,
     end: function(){ dead = true; near.drop("race"); near.drop("raceflag"); document.removeEventListener("tp-lang-change", langs); el.remove(); o.host.classList.remove("rc-on"); C.end(); } };
 } };
 })(typeof window !== "undefined" ? window : globalThis);

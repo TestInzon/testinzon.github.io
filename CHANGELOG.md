@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.880.0] — 2026-12-30 AEDT — Race friends at the race day circuit, and seal the verse you raced
+
+- **Asked by:** the owner, Dec 29: "should we allow actual racing at the racing?" and "But the racing should incorporate sealing somehow."
+- **A race** starts at the red board: "Race" stands beside "Drive a verse". One picks the verse (the world's own choice first) and up to seven bots, easy, medium, hard or mixed. Whoever is near the circuit sees "Join the race"; up to eight people, and three races at a time.
+- **Reading is the waiting:** on the grid everybody reads the same verse, 15 to 30 seconds by its length. When all are ready the lights begin sooner.
+- **Three laps:** the words stand whole over the road, then some are missing, then only first letters are left. The right lane gives a push, another one slows for a moment and shows what was right. Never a stop.
+- **Fair:** in a race every vehicle moves by the same numbers, the road takes the bends by itself, and one chooses the lane with the stick, the keys, 1 to 3 or a tap on the words. The arches are the same for everybody, in every Bible version.
+- **The seal:** at the finish one says the verse from memory, a new one step by step. Only that counts for Your verses. When everybody has sealed it: "We are one!"
+- **Nobody runs a race for the others:** start, arches and bots come from the race's own number, so whoever opened it may leave, and a phone that sleeps for a moment loses nothing of the road.
+- **Not everybody's verse:** 321 of 404 are short enough to race; the others can still be driven alone. Guests, and whoever is hidden or seen by friends only, race against bots.
+- **No database rule changed.** Off in one step: S.RACE = false in square.js. Check: tests/check-v2-circuit-race.js.
+
 ## 🚙 [2.879.0] — 2026-12-30 AEDT — Vehicles roll over rocks, logs and steps, and slide past what is too high
 
 - **Why:** the owner, 29 Dec 2026: "Land vehicles also should traverse over most things even small rocks to make the experience smoother." Straight ahead over the whole world a motorbike was stopped 21 times in a kilometre, a board 10 times
