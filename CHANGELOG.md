@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.982.0] — 2026-12-30 AEDT — Every row in the bag begins on one line again
+
+- **My helper** stood two points left of the other rows in the bag since v2.978.0
+
 ## 🐛 [2.981.0] — 2026-12-30 AEDT — The Mountain's trees no longer stand in the air for a moment
 
 - A few seconds after one arrives, the plain Mountain gives way to the real, higher one. Its trees came first and hung in the air until the ground followed. Now the ground comes first (world-beyond.js, `grown`). No Firebase change.
