@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1009.0] — 2026-12-30 AEDT — Paddy's signs show villagers and shops too, sharp from afar
+
+- **square.js:** felt() asked for the icon kit's names as if they were drawings and got nothing; SIGNS holds the three that are needed (chat, bell, shop)
+- **sense3d.js:** a sign is drawn on the same spot of the picture but as near to the eye as the character, so the haze of the far doesn't blur it
+- **tests:** sense.mjs asks for both
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.1008.0] — 2026-12-30 AEDT — Village houses stand on laid stones, and paths under trees are no longer nearly black
 
 - **Stone under the houses, no grey plates:** where the land falls away under a house one saw a bare grey plate as wide as the whole plot, beside a homestead it lay in the grass as far as the water tank. Now each house stands on a footing of laid stones as wide as its walls, and the tank has a small one (footing() in tools/blender/places/square.py).
