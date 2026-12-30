@@ -19,7 +19,7 @@ const src = read("session-menu.js"), code = src.replace(/\/\*[\s\S]*?\*\//g, "")
 const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /src="one-lobby\.js/.test(read(f)));
 check("the pages were found", pages.length >= 15);
 pages.forEach(f => { const s = read(f), at = x => s.search(new RegExp(x)); check(f + " loads the menu, after what it stands on", at('src="session-menu\\.js') > at('src="one-lobby\\.js') && at('src="one-lobby\\.js') > at('src="leave-seat\\.js') && /href="session-menu\.css/.test(s)); });
-check("the shared bar gives the button its dots", /slot\._pill !== html[^\n]*slot\.innerHTML = html; \}\n  if \(window\.TPSession\) TPSession\.dress\(slot\);/.test(app));
+check("the shared bar gives the button its dots", /slot\._pill !== html[^\n]*slot\.innerHTML = html;[^\n]*\}\n  if \(window\.TPSession\) TPSession\.dress\(slot\);/.test(app));
 check("Origin does too, and leads into the room itself", /if \(sessionSlot\._pill === now\) return;/.test(org) && /TPSession\.dress\(sessionSlot\)/.test(org) && /a\.href = HUB \+ tpGameUrl\(s\.game\) \+ \([^\n]*"\?code=" \+ s\.code/.test(org) && /TPSession\.use\(\{ face: tpAvatarHTML \}\)/.test(org));
 
 // ── The words ──

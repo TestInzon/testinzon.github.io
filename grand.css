@@ -16,6 +16,8 @@
    behind the logo, and ends before the first control.
    ═══════════════════════════════════════════════════════════ */
 
+/* The blue is painted for the box of the page. While a page was still coming in it was 40px high, and all below stood white for a moment. */
+html{ min-height:100%; }
 body.grand{
   --grand-deep:#06245E;          /* Muse blue, deepened */
   --grand-mid:#0B4AA8;

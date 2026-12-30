@@ -831,10 +831,33 @@ function rvPaint(panel){
   var c = { store: rv.store, goal: rv.goal, today: rv.today, off: rvOff() }, none = c.off && !c.goal;
   rvBare(none);
   if (none){ panel.classList.add("hidden"); panel.classList.remove("is-held"); if (!rvGlides) panel.innerHTML = ""; return; }
-  panel.innerHTML = rvTodayHTML(c);
+  rvDraw(panel, rvTodayHTML(c));      // only what differs from the card that stands there
   panel.classList.add("td-card");
   panel.classList.remove("hidden");
   rvTodayWire(panel, c);
+  if (!c.old && !rv.saveFails) try { localStorage.setItem(RV_LAST_KEY, JSON.stringify({ o: rv.owner, t: Date.now(), s: rv.owner === "guest" ? null : rv.store, g: rv.goal || null })); } catch(e){}
+  if (rv.wish && !c.old){ var b = panel.querySelector('[data-act="' + rv.wish + '"]'); rv.wish = ""; panel.querySelectorAll("[aria-busy]").forEach(function(x){ x.removeAttribute("aria-busy"); }); if (b) b.click(); }
+}
+// ── The card as it was (the owner, 30 Dec 2026: "Ui flickering in 13 pages home") ──
+// Home came back with "Loading your verses…" for two seconds, though this device had shown them a moment before. What the card was
+// drawn from is kept on the device, for the account that stands in the bar and nobody else: signing out or another account drops it.
+// It is drawn with today's date in the first picture, and once the account has answered only what changed is changed. A press on a button
+// that needs the verses waits for them. The fresh start clears it (fresh.js).
+function rvDraw(el, html){ if (RRG.draw) RRG.draw(el, html); else el.innerHTML = html; }
+var RV_LAST_KEY = "tp_today";
+function rvLastCard(){
+  var who = RRG.bootOwner ? RRG.bootOwner() : "", was = null; if (!who) return null;
+  try { was = JSON.parse(localStorage.getItem(RV_LAST_KEY) || "null"); } catch(e){}
+  if (!was || was.o !== who) was = null;
+  var store = who === "guest" ? rvGuestLoad() : was && was.s; if (!store || !store.r || typeof store.r !== "object") return null;
+  return { owner: who, store: store, goal: was && was.g || null, today: rvDay(Date.now()), off: rvOff(), old: true };
+}
+function rvPaintLast(panel){
+  var c = rvLastCard(); if (!c || c.off && !c.goal) return false;
+  try { rvDraw(panel, rvTodayHTML(c)); } catch(e){ panel.innerHTML = ""; return false; }
+  panel.classList.add("td-card"); panel.classList.remove("hidden"); rv.was = c.owner;
+  var wait = {}; ["review", "more", "learn", "first", "another", "on", "off"].forEach(function(a){ wait[a] = function(){ rv.wish = a; this.setAttribute("aria-busy", "true"); }; });
+  rvTodayWire(panel, c, wait); return true;
 }
 function rvRenderCard(){
   var panel = document.getElementById("todayPanel");
@@ -848,8 +871,10 @@ function rvRenderCard(){
   var owner = rvOwner(), gen = ++rv.gen;
   if (owner !== rv.owner){
     // A different player: never show the last one's numbers.
-    rv.store = null; rv.saveFails = 0; rv.goal = null; panel.classList.remove("td-card");
-    panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
+    rv.store = null; rv.saveFails = 0; rv.goal = null;
+    if (rv.was !== owner){ panel.classList.remove("td-card"); rv.wish = "";
+    panel.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>'; }
+    rv.was = "";
     if (!document.body.classList.contains("no-today")) panel.classList.remove("hidden");
   }
   // The plan comes with the verses, so the right half is drawn once. Without it the card still says what to do.
@@ -1175,7 +1200,7 @@ function rvDone(){
   rvPay(true, nd);
   sfx("finish");
 }
-// v2.NEW: one verse said out in the world, at its bed in Harvest (field.js): the same review as in Your verses, by the same rules, saved
+// v2.983.0: one verse said out in the world, at its bed in Harvest (field.js): the same review as in Your verses, by the same rules, saved
 // and paid the same way. how: true, "near" or false; tried: a real try. One that isn't due yet, or was answered today, changes nothing
 // (early: true). Resolves nothing: it answers at once with { rec, was, early }.
 function rvSaid(store, owner, key, how, tr, tried){
@@ -1213,7 +1238,7 @@ function rvClose(){
 function rvBoot(){
   if (!rvHasRRG() || typeof RRG.onChange !== "function") return;
   var held = document.getElementById("todayPanel");
-  if (held && held.classList.contains("is-held") && !held.innerHTML)
+  if (held && !held.innerHTML && !rvPaintLast(held) && held.classList.contains("is-held"))
     held.innerHTML = '<h2>' + rvIc("calendar") + esc(rvT("todayH")) + '</h2><p class="rv-counts" data-tp-loading>' + esc(rvT("loadingCard")) + '</p>';
   // v2.70.2: RRG.onChange also fires for presence, friends and invites;
   // redraw only when the player or whether reviews apply changes (the
@@ -1221,6 +1246,7 @@ function rvBoot(){
   // other tabs still redraw through the listeners below.
   var lastKey = null;
   RRG.onChange(function(){
+    if (RRG.ready && !RRG.user) try { if (/"o":"uid:/.test(localStorage.getItem(RV_LAST_KEY) || "")) localStorage.removeItem(RV_LAST_KEY); } catch(e){}
     var key = (rvActive() ? "on|" : "off|") + (RRG.ready ? rvOwner() : "");
     if (key === lastKey) return;
     lastKey = key;
@@ -1236,7 +1262,7 @@ function rvBoot(){
   var panel = document.getElementById("todayPanel");
   if (panel) panel.addEventListener("click", function(e){
     var t = e.target;
-    if (!rv.store || !t || !t.closest || t.closest("button, a")) return;
+    if (!rv.store && !rv.was || !t || !t.closest || t.closest("button, a")) return;
     window.location.href = "review.html";
   });
 }

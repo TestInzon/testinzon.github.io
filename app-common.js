@@ -1176,7 +1176,7 @@ function rrgCacheAccount(){
     if (RRG.user && RRG.profile && RRG.username()){
       lsSet(rrgAccountCacheKey(), JSON.stringify({
         uid: RRG.user.uid, profile: RRG.profile, stats: RRG.stats,
-        friends: RRG.friends, friendInfo: RRG.friendInfo,
+        friends: RRG.friendsNow().friends, friendInfo: RRG.friendsNow().info,
         savedAt: Date.now()
       }));
     } else if (!RRG.user && RRG.ready){
@@ -1191,6 +1191,19 @@ function rrgCachedAccount(){
     return c && c.profile ? c : null;
   } catch(e){ return null; }
 }
+// Who my friends are, also before the account has said so: until then as this device knew them the last time, for the same account only.
+let rrgFriendsOf = "", rrgFriendsWas;
+RRG.friendsNow = function(){
+  if (rrgFriendsWas === undefined) rrgFriendsWas = rrgCachedAccount();
+  const c = rrgFriendsWas, mine = c && c.friends && (RRG.user ? c.uid === RRG.user.uid : !RRG.ready), info = Object.assign({}, mine && c.friendInfo);
+  Object.keys(RRG.friendInfo || {}).forEach(function(u){ const i = RRG.friendInfo[u]; info[u] = info[u] && i && !i.avatarId ? Object.assign({}, info[u], i, { name: i.name || info[u].name, avatarId: info[u].avatarId }) : i; });   // the light of a friend can come before the face
+  return { friends: (RRG.user ? rrgFriendsOf === RRG.user.uid || Object.keys(RRG.friends || {}).length : RRG.ready) ? RRG.friends || {} : mine ? c.friends : {}, info: info };
+};
+// Whose page this is before the account has answered: "uid:…", "guest", or "" for nobody known.
+RRG.bootOwner = function(){
+  if (RRG.ready) return RRG.user ? "uid:" + RRG.user.uid : guestComplete() ? "guest" : "";
+  const c = rrgCachedAccount(); return c && c.uid ? "uid:" + c.uid : (window.__rrgBoot || {}).guest ? "guest" : "";
+};
 function rrgCachedIdentity(){
   const c = rrgCachedAccount();
   if (!c) return null;
@@ -1807,7 +1820,7 @@ function rrgAttachUserListeners(){
   };
   rrgListen(db.ref("users/" + uid + "/blocked"), function(snapshot){ blockedAre(snapshot.val() || {}); }, function(){ blockedAre({}); });
   rrgListen(db.ref("users/" + uid + "/friends"), function(snapshot){
-    RRG.friends = snapshot.val() || {};
+    RRG.friends = snapshot.val() || {}; rrgFriendsOf = uid;
     rrgBlockedTidy();
     rrgSyncFriendListeners();
     rrgEmit();
@@ -3493,6 +3506,7 @@ const LANG_VALUES = ["en", "ko"];
 const RRG_STRINGS = {
   /* ── shared shell ── */
   "nav.home":        { en: "Home", ko: "홈" },
+  "nav.world":       { en: "13 Overworld", ko: "13 오버월드" },
   "nav.friends":     { en: "Friends", ko: "친구" },
   "nav.house":       { en: "My house", ko: "내 집" },
   "home.roomHide":   { en: "Hide garage", ko: "차고 숨기기" },
@@ -4095,6 +4109,9 @@ const RRG_STRINGS = {
   "home.tileOriginSub": { en: "The main part of 13 Pages: read Revelation and hide the words as you learn them.", ko: "13 Pages의 중심: 계시록을 읽고, 배우면서 단어를 숨겨 보세요." },
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
+  "home.worldSub":     { en: "Walk, fly and explore with friends, and seal the Word along the way.", ko: "친구들과 걷고 날며 탐험하고, 가는 곳마다 말씀을 인쳐요." },
+  "home.worldOne":     { en: "{name} is there now", ko: "{name}님이 지금 있어요" },
+  "home.worldMany":    { en: "{n} friends are there now", ko: "친구 {n}명이 지금 있어요", one: "{n} friend is there now" },
   "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께해요." },
   "home.play":         { en: "Play", ko: "플레이" },
   "home.profileH":     { en: "Your profile", ko: "내 프로필" },
@@ -8090,6 +8107,8 @@ function rrgPageName(){
   if (/home\.html$/.test(p)) return "home";
   if (/house\.html$/.test(p)) return "house";   // My house has its row in the menu
   if (/photos\.html$/.test(p)) return "photos";
+  if (/square\.html$/.test(p)) return "square";   // 13 Overworld
+  if (/where\.html$/.test(p)) return "where";   // its row never lit up (tests/check-v2-menu-places.js)
   if (/review\.html$/.test(p)) return "review";   // v2.70.0: the review summary page
   return "signin";
 }
@@ -8253,6 +8272,41 @@ function rrgResyncSidebarOnShow(){
   el.classList.remove("sb-resync");
 }
 let rrgEscWired = false;
+// ── A part drawn again keeps what stands (the owner, 30 Dec 2026, with a recording: "Ui flickering in 13 pages home") ──
+// The bar and the menu were built anew at every word from the account, five or six times while a page opens: whatever fades in as it comes
+// went out and faded in again. rrgDraw(el, html) compares the new words with the ones it drew before and changes only what differs: the same
+// button stays the same button, under a finger too. What others put in beside or into it (the bell, the pills' menu, a class, aria-expanded)
+// is left alone. made(node) is called for every element that is really new: that is where its presses are wired.
+// Use it for whatever is drawn while a page opens; tests/loading.mjs watches every page open.
+function rrgDraw(el, html, made){
+  if (el.__html === html && (!html || el.__src && el.__src.live.some(function(n){ return n.parentNode === el; }))) return;
+  const next = document.createElement("template"); next.innerHTML = html;
+  if (!next.content){ el.innerHTML = html; return; }
+  const news = [], key = function(n){ return n.nodeType !== 1 ? "#" + n.nodeType : n.id ? "#" + n.id : n.tagName + "." + (n.getAttribute("class") || "").split(" ")[0]; };
+  const grow = function(n){ const live = n.cloneNode(false); n._live = live; if (live.nodeType === 1) news.push(live); n.childNodes.forEach(function(k){ live.appendChild(grow(k)); }); return live; };
+  const kids = function(live, was, now){
+    const old = Array.from(was.childNodes).filter(function(o){ return o._live.parentNode === live; }), used = new Set(); let last = null;
+    now.childNodes.forEach(function(n){
+      const o = old.find(function(x){ return !used.has(x) && key(x) === key(n); });
+      if (o){ used.add(o); n._live = o._live; same(o, n); if (last && last.compareDocumentPosition(n._live) & 2) last.after(n._live); }
+      else { grow(n); if (last) last.after(n._live); else live.insertBefore(n._live, old.length ? old[0]._live : live.firstChild); }
+      last = n._live;
+    });
+    old.forEach(function(o){ if (!used.has(o)) o._live.remove(); });
+  };
+  const same = function(o, n){
+    const live = n._live;
+    if (n.nodeType !== 1){ if (o.nodeValue !== n.nodeValue) live.nodeValue = n.nodeValue; return; }
+    new Set(o.getAttributeNames().concat(n.getAttributeNames())).forEach(function(a){ const v = n.getAttribute(a); if (o.getAttribute(a) === v) return; if (v === null) live.removeAttribute(a); else live.setAttribute(a, v); });
+    if (o.innerHTML === n.innerHTML && o.childNodes.length === n.childNodes.length){ n.childNodes.forEach(function(k, i){ k._live = o.childNodes[i]._live; same(o.childNodes[i], k); }); return; }
+    kids(live, o, n);
+  };
+  if (!el.__src || !el.__src.live.some(function(n){ return n.parentNode === el; })){ el.textContent = ""; next.content.childNodes.forEach(function(n){ el.appendChild(grow(n)); }); }
+  else kids(el, el.__src.tree, next.content);
+  el.__html = html; el.__src = { tree: next.content, live: Array.from(next.content.childNodes).map(function(n){ return n._live; }) };
+  if (made) news.forEach(function(n){ if (el.contains(n)) made(n); });
+}
+RRG.draw = rrgDraw;
 function renderShell(){
   const page = rrgPageName();
   // Before Firebase answers, paint the chip from the local cache so it
@@ -8264,8 +8318,8 @@ function renderShell(){
   const chipAv = idn ? idn.avatarId : "";
   const bar = $("topbar");
   if (bar){
-    bar.className = "topbar";
-    bar.innerHTML =
+    if (!bar.classList.contains("topbar")) bar.classList.add("topbar");
+    rrgDraw(bar,
       // v2.5.0: the menu button + mark travel inside ONE floating pill
       // (.tb-pill-left) — the bar itself is transparent now and the
       // pill carries the surface (see app.css + SHELL-SPEC.md).
@@ -8276,7 +8330,7 @@ function renderShell(){
       // to the true state (the drawer's open class at ≤899px, the
       // remembered sidebar state on desktop), not a hard-coded
       // placeholder that a later sync has to correct.
-      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgT("shell.menu") + '" aria-controls="projSidebar" aria-expanded="' + (rrgMenuOpenNow() ? "true" : "false") + '"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>' +
+      '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgT("shell.menu") + '" aria-controls="projSidebar"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>' +
       // The owner's dove is the 13, and the words go on from it: "13 Pages". It is drawn right here, so it stands there with
       // the bar's first picture and takes its colour from the look (.tb-logo). Origin has a bar of its own: change both.
       '<a class="tb-mark" href="home.html" aria-label="13 Pages"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg>' +
@@ -8288,18 +8342,16 @@ function renderShell(){
       rrgFriendsOnlineBtnHTML() +
       (hasId
         ? '<button type="button" class="tb-chip" id="profileChipBtn" aria-haspopup="dialog" aria-expanded="false">' + rrgChipAvatarHTML(chipAv) + "<span>" + escapeHTML(chipName) + "</span></button>"
-        : (page === "signin" ? "" : '<a class="tb-signin" href="index.html">' + rrgT("shell.signin") + '</a>'));
-    const toggle = $("sbToggleBtn");
-    if (toggle) toggle.addEventListener("click", rrgToggleSidebar);
+        : (page === "signin" || page === "square" ? "" : '<a class="tb-signin" href="index.html">' + rrgT("shell.signin") + '</a>')),
+      function(n){
+        if (n.id === "sbToggleBtn") n.addEventListener("click", rrgToggleSidebar);
+        if (n.id === "profileChipBtn") n.addEventListener("click", rrgToggleProfilePanel);
+        if (n.id === "tbFriendsBtn") n.addEventListener("click", rrgToggleFriendsOnline);
+      });
     rrgSyncMenuAria();
-    const chipBtn = $("profileChipBtn");
-    if (chipBtn) chipBtn.addEventListener("click", rrgToggleProfilePanel);
     if (window.TPBell) TPBell.place();   // v2.318.0: the bell, right before the pill
     const foBtn = $("tbFriendsBtn");
-    if (foBtn){
-      foBtn.addEventListener("click", rrgToggleFriendsOnline);
-      foBtn.setAttribute("aria-expanded", rrgFoOpen ? "true" : "false");
-    }
+    if (foBtn) foBtn.setAttribute("aria-expanded", rrgFoOpen ? "true" : "false");
     rrgRenderSessionPill();
     if (profilePanelOpen) renderProfilePanel();
     if (rrgFoOpen) rrgRenderFriendsOnline();
@@ -8349,7 +8401,7 @@ function renderShell(){
           '<span class="sb-icon">' + icon + '</span><span class="sb-label sb-group-title">' + title + '</span><span class="sb-chev" aria-hidden="true"></span></button>' +
         '<div class="sb-group-items" id="' + id + '" inert><div class="sb-group-inner">' + itemsHTML + '</div></div></div>';
     };
-    sb.innerHTML =
+    rrgDraw(sb,
       // v2.5.14: there is no sb-backdrop element any more — the dim
       // is deleted at every width (the owner, 17 Dec 2026, 2:41 PM AEDT;
       // Origin's v2.8.20 pattern). The ≤899px tap-to-close it used
@@ -8360,6 +8412,9 @@ function renderShell(){
       '<aside class="sidebar" id="projSidebar" aria-label="13 Pages">' +
         '<nav class="sb-nav">' +
           item("home.html", rrgIc("home"), rrgT("nav.home"), "home") +
+          // the owner, 30 Dec 2026: "I dont know how to get back to this page", "we should have a 13 Pages Overworld tab somewhere". Whoever
+          // stood somewhere comes back to that spot, anybody else starts in Village Square (square.html goes by TPSpot itself)
+          (window.TP_SQUARE === false ? "" : item("square.html", rrgIc("signpost"), rrgT("nav.world"), "square")) +
           // v2.32.0: the Friends item points at the Friends page
           // itself (it was home.html#friends until this release —
           // a scroll position wearing a nav item's clothes).
@@ -8397,7 +8452,7 @@ function renderShell(){
           // the rules of everything, over the page (handbook.js)
           '<button type="button" class="sb-item" data-handbook=""><span class="sb-icon">' + rrgIc("help") + '</span><span class="sb-label">' + rrgT("nav.handbook") + "</span></button>" +
         "</nav>" +
-      "</aside>";
+      "</aside>");
     // v2.2.2: the sidebar carries no buttons of its own (the owner: "i dont
     // think we need the attached button for closing the expanded
     // sidebar") — the top-bar menu button does everything (show/hide
@@ -8589,6 +8644,9 @@ function rrgInstallPreloads(){
 // (game: "showdown" | "impostor"; a record without the field is a
 // Showdown one — every record written before this release was
 // Showdown's), and the pill routes to that game's page.
+// One that comes after the bar's first picture fades in; one that was there from the start just stands there.
+let rrgBarStood = false; if (window.requestAnimationFrame) window.requestAnimationFrame(function(){ requestAnimationFrame(function(){ rrgBarStood = true; }); });
+function rrgPillComes(n){ if (rrgBarStood && n.classList.contains("tb-session")) n.classList.add("comes"); }
 function rrgRenderSessionPill(){
   // Never in a room on this very page: there is nowhere to go back to.
   const slot = $("tbSessionSlot");
@@ -8604,7 +8662,7 @@ function rrgRenderSessionPill(){
     const spot = here === "home" && window.TPSpot && TPSpot.get(), far = spot && TPSpot.far();
     const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + (far ? rrgT("shell.spot") : rrgT("shell.village").replace("13 ", "13\u00a0")) + "</span></a>"
       + (far ? '<a class="tb-session tb-village tb-home" href="square.html?village=' + far.t.toString(36) + '" aria-label="' + rrgT("shell.toVillage") + '" title="' + rrgT("shell.toVillage") + '">' + RRG.ic("village") + "<span>" + rrgT("shell.toVillage") + "</span></a>" : "") : "";
-    if (slot._pill !== v || !v !== !slot.firstElementChild){ slot._pill = v; slot.innerHTML = v; }
+    if (slot._pill){ slot._pill = ""; slot.textContent = ""; } rrgDraw(slot, v, rrgPillComes);
     return;
   }
   rrgVerifySessionPill(s);
@@ -8617,7 +8675,7 @@ function rrgRenderSessionPill(){
     ? '<a class="tb-session" href="stamp.html' + at + '" title="' + rrgT("shell.sessionTitleStamp") + '">' + rrgT("shell.session") + '</a>'
     : '<a class="tb-session" href="fast-victorious.html' + at + '" title="' + rrgT("shell.sessionTitle") + '">' + rrgT("shell.session") + '</a>';
   // the same button stays the same button: one drawn anew under a held finger, or under its open menu, is another one
-  if (slot._pill !== html || !slot.firstElementChild){ slot._pill = html; slot.innerHTML = html; }
+  if (slot._pill !== html || !slot.firstElementChild){ slot._pill = html; slot.innerHTML = html; slot.__html = slot.__src = null; if (slot.firstElementChild) rrgPillComes(slot.firstElementChild); }
   if (window.TPSession) TPSession.dress(slot);
 }
 
@@ -8827,7 +8885,7 @@ function rrgMyStatusShown(){
 function rrgChipAvatarHTML(avatarId){
   const st = rrgMyStatusShown();
   const rec = { avatarId: avatarId, look: (RRG.identity() || rrgCachedIdentity() || {}).look };
-  return st ? avatarPresenceHTML(rec, st, "me", TPStatus.selfDoing()) : avatarHTML(rec);
+  return avatarPresenceHTML(rec, st || null, "me", st ? TPStatus.selfDoing() : "");   // without a word on it yet: the same picture, and the dot comes to it
 }
 function rrgPaintChipDot(){
   const st = rrgMyStatusShown();

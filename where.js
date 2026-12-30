@@ -287,7 +287,8 @@ function film(o){
 function me(){ var i = RRG.identity ? RRG.identity() : null; return i || { name: "", avatarId: "" }; }
 function nameLines(){ var s = RRG.t("where.title"), at = ko() ? s.lastIndexOf(" ") : s.indexOf(" ", s.indexOf(" ") + 1); return [s.slice(0, at), s.slice(at + 1)]; }
 // Signed in, and the account hasn't said yet what it knows: no numbers until then, or what is earned would read as nothing for a moment.
-function late(){ return !!P.who() && !(RRG.user && RRG._statsOf === RRG.user.uid && RRG.achievements); }
+function late(){ if (!P.who() && !RRG._authResolved && RRG.bootOwner && RRG.bootOwner() !== "guest") return true; /* nobody knows yet whether there is an account: say nothing that must be taken back */
+  return !!P.who() && !(RRG.user && RRG._statsOf === RRG.user.uid && RRG.achievements); }
 function mapHTML(fresh){
   var st = P.store(), n = {}, all = 0, sum = 0, lit = {};
   P.known(st).forEach(function(k){ n[chOf(k)] = (n[chOf(k)] || 0) + 1; all++; });

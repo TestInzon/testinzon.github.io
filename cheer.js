@@ -34,11 +34,15 @@ window.TPCheer = (function(){
   function face(u){ return '<span class="cheer-face" aria-hidden="true">' + avatarHTML(info(u)) + "</span>"; }
 
   // ── The strip ──
+  var shown = [];   // whose faces stand there: the same ones for as long as they are friends, whoever comes online meanwhile
   function strips(){
-    var L = typeof RRG !== "undefined" && (RRG.user || (window.__rrgBoot || {}).account && !RRG.ready) ? sorted() : [], html = !L.length ? "" :
-      '<button type="button" class="cheer-strip" data-cheer aria-haspopup="dialog"><span class="cheer-faces" aria-hidden="true">' + L.slice(0, 3).map(function(u){ return avatarHTML(info(u)); }).join("") + "</span>" +
+    var F = typeof RRG !== "undefined" && (RRG.user || (window.__rrgBoot || {}).account && !RRG.ready) ? RRG.friendsNow() : { friends: {}, info: {} } /* as this device knew them, until the account answers: the strip stands from the first picture */, 
+      L = Object.keys(F.friends).filter(function(u){ return !(RRG.blocked || {})[u]; }).sort(function(a, b){ var x = (F.info[a] || {}).name || "", y = (F.info[b] || {}).name || ""; return x.localeCompare(y) || (a < b ? -1 : 1); });
+    shown = shown.filter(function(u){ return L.indexOf(u) >= 0; }); L.forEach(function(u){ if (shown.length < 3 && shown.indexOf(u) < 0) shown.push(u); });
+    var html = !L.length ? "" :
+      '<button type="button" class="cheer-strip" data-cheer aria-haspopup="dialog"><span class="cheer-faces" aria-hidden="true">' + shown.map(function(u){ return avatarHTML(F.info[u] || {}); }).join("") + "</span>" +
       '<span class="cheer-t"><b>' + w("title") + "</b><span>" + w("sub") + '</span></span>' + ic("right") + "</button>";
-    [].forEach.call(document.querySelectorAll("[data-cheer-strip]"), function(e){ if (e.__cheer === html) return; e.__cheer = html; e.innerHTML = html; e.classList.toggle("hidden", !html); e.classList.remove("is-held"); e.style.minHeight = ""; });
+    [].forEach.call(document.querySelectorAll("[data-cheer-strip]"), function(e){ if (e.__cheer === html) return; e.__cheer = html; if (RRG.draw) RRG.draw(e, html); else e.innerHTML = html; e.classList.toggle("hidden", !html); e.classList.remove("is-held"); e.style.minHeight = ""; });
   }
 
   // ── The window ──

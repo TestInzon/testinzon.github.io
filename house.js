@@ -87,7 +87,7 @@
     }
     // what stands on the picture keeps to the free part; the camera leaves a little more, for the buttons below the feet
     function set(){
-      var f = free(), o = $("hsOver").style, s = sheet(); o.left = f.l + "px"; o.top = f.t + "px"; o.right = f.r + "px"; o.bottom = f.b + "px";
+      var f = free(), o = $("hsOver").style, s = sheet(); if (!o.bottom){ o.transition = "none"; setTimeout(function(){ o.transition = ""; }, 60); } /* the first time it stands there at once, tests/loading.mjs */ o.left = f.l + "px"; o.top = f.t + "px"; o.right = f.r + "px"; o.bottom = f.b + "px";
       var p = $("hsStill").style; p.objectPosition = TPGarage.middle($("hsStill"), (innerWidth - f.l - f.r) / Math.max(1, $("hsView").clientHeight - f.b)); p.left = f.l + "px"; p.width = innerWidth - f.l - f.r + "px"; p.height = $("hsView").clientHeight - (s && !folded ? f.b - 24 : 0) + "px";
       $("hsOver").classList.toggle("low", $("hsView").clientHeight - f.t - f.b < 230);      // little of the garage left: the character matters more than the name on the door
       var n = $("hsName"), v = $("hsHave"); return { l: f.l, r: f.r, t: f.t, b: f.b + (s ? $("hsOver").classList.contains("low") ? 26 : 42 : 46), nl: n && n.offsetWidth ? n.offsetWidth + 24 : 0, nr: v && v.offsetWidth ? v.offsetWidth + 24 : 0 };      // and no head stands behind the name or the shells

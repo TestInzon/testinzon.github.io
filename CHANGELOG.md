@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.984.0] — 2026-12-30 AEDT — Home stands still as it opens, and shows 13 Overworld
+
+- **The bar and the menu are drawn once** (app-common.js `RRG.draw`): renderShell wrote them anew at every word from the account, so the two buttons beside the menu went out and faded in again up to three times. Now the elements stay and only what differs changes. A pill fades in only when it comes later than the first picture (`.tb-session.comes`)
+- **The ground from the first picture** (one-app.js, grand.css): the page that stays has the theme and the blue of the page inside, which is shown once it is whole; a page by itself waits the same way, 2.5 s at most, 4 in Korean, whose file says it in English first. Loaded again in the same tab nothing fades in a second time (`html.came`)
+- **Today and "Encourage friends" at once** (review.js `tp_today`, cheer.js, `RRG.friendsNow`): as this device last knew them, for the account in the bar only; signing out, another account and the fresh start before Live clear it
+- **The same on every page:** Origin's controls, My house's buttons (their first place without the slide), Sign out and Delete on Account (they slid away under the finger when the password came), a line on "What's that verse again?"
+- **13 Overworld in the menu** (`nav.world`, icon signpost), right under Home, in Origin's own menu too; the verse page's row lights up on its page
+- **A big card on Home** (home.html `homeWorld`, home.css): back to one's spot or to Village Square, and friends who are there now. status.js knows a new thing somebody can be doing, "world": Out in 13 Overworld, said only where "Who sees me" there lets friends see it
+- **tests/loading.mjs (new, in run-all):** every page opened and loaded again, on a slow line, every picture looked at: fails when something goes out and comes back, moves by itself, or the ground flashes white. **tests/check-v2-menu-places.js (new):** a page players can go to needs its row in both menus
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 📌 [2.983.0] — 2026-12-30 AEDT — 13 Overworld: a house's name never slips under the round map or over the edge
 
 - Right after a talk, while the round map came back, a house's name could lie on it for a moment. It can't any more.

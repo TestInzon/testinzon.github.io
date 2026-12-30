@@ -18,6 +18,27 @@ body.grand.home-page .logo-band.with-word{ height:148px; margin:0 0 14px; overfl
 .home-page .logo-band img{ height:92px; }
 body.home .panel{ margin:0 0 14px; }
 body.home .panel:last-child{ margin-bottom:0; }
+/* 13 Overworld (the owner's yes, 30 Dec 2026): the picture is the card, wider than any game's, because it is the biggest of them all. Its height comes from the width, so nothing below it moves
+   when the picture, the words of one's language or friends arrive; the words stand on their own deep blue, never on the picture alone */
+.world-card{ position:relative; overflow:hidden; display:flex; align-items:flex-end; margin:0 0 14px; min-height:clamp(320px, 34cqi, 380px); border-radius:22px; background:var(--grand-deep, #06245E); color:#FFF; box-shadow:var(--grand-shadow); isolation:isolate; animation:grandRise .6s cubic-bezier(.2,.8,.2,1) both; transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease; }
+.world-card[hidden], .wc-who[hidden]{ display:none; }
+.world-card > img{ position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 34%; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+.world-card::before{ content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg, rgba(6,32,84,.95) 0, rgba(6,32,84,.86) 44%, rgba(6,32,84,.5) 64%, rgba(6,32,84,0) 84%); }
+.world-card::after{ content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); pointer-events:none; }
+.wc-in{ width:100%; box-sizing:border-box; padding:18px 20px 20px; }
+.world-card h2{ margin:0; color:#FFF; font-size:clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); font-weight:700; letter-spacing:-.01em; line-height:1.15; text-wrap:balance; }
+.world-card p{ margin:6px 0 14px; max-width:58ch; color:#E6EEFA; font-size:1rem; line-height:1.45; text-wrap:pretty; }
+.wc-go{ display:inline-flex; align-items:center; gap:8px; min-height:44px; box-sizing:border-box; padding:0 20px 0 16px; border-radius:999px; background:linear-gradient(180deg, #F6D77F, #E3B645); color:#0B2350; font-weight:700; text-decoration:none; white-space:nowrap; box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 8px 18px -8px rgba(0,0,0,.6); }
+.wc-go::after{ content:""; position:absolute; inset:0; border-radius:22px; }      /* the whole card leads there */
+.wc-go .tp-ic{ width:20px; height:20px; margin:0; }
+.wc-go:focus-visible{ outline:none; } .wc-go:focus-visible::after{ outline:3px solid #F6D77F; outline-offset:-6px; }
+.wc-who{ position:absolute; z-index:1; top:12px; right:12px; left:auto; max-width:calc(100% - 24px); box-sizing:border-box; display:inline-flex; align-items:center; gap:8px; padding:4px 14px 4px 5px; border-radius:999px; background:var(--pill-bg, rgba(255,255,255,.94)); color:var(--ink); font-weight:600; font-size:.92rem; box-shadow:0 6px 18px -8px rgba(8,28,70,.6); pointer-events:none; animation:sessionIn .3s ease both; }
+.wc-who > span:last-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .wc-faces{ display:inline-flex; flex:none; } .wc-faces .avatar-img{ width:30px; height:30px; border-radius:50%; box-shadow:0 0 0 2px var(--panel, #FFF); } .wc-faces .avatar-img + .avatar-img{ margin-left:-9px; }
+/* on a phone the friends in the picture stand above the words, never behind them */
+@container (max-width:599px){ .world-card{ min-height:0; } .wc-in{ padding-top:204px; } .world-card > img{ bottom:auto; height:232px; object-position:50% 70%; } .world-card::before{ background:linear-gradient(180deg, rgba(6,37,94,0) 150px, var(--grand-deep, #06245E) 230px); } }
+@media (hover:hover){ .world-card:hover{ transform:translateY(-4px); box-shadow:var(--grand-shadow-hover); } .world-card:hover > img{ transform:scale(1.035); } }
+@container (min-width:600px){ .wc-in{ padding:24px 28px 26px; } .world-card p{ max-width:min(58ch, 46cqi); } .world-card::before{ background:linear-gradient(0deg, rgba(6,32,84,.5) 0, rgba(6,32,84,0) 46%), radial-gradient(ellipse 62% 96% at 14% 100%, rgba(6,32,84,.96) 0, rgba(6,32,84,.86) 52%, rgba(6,32,84,0) 100%); } .world-card > img{ object-position:50% 66%; } }
+@media (prefers-reduced-motion:reduce){ .world-card, .wc-who{ animation:none; } .world-card, .world-card > img{ transition:none; } .world-card:hover, .world-card:hover > img{ transform:none; } }
 /* a game to a row, its picture beside it, so that all of them are in sight; three abreast where there is room */
 .home #homeMain{ container-type:inline-size; }
 .home .game-tiles{ grid-template-columns:1fr; gap:10px; }

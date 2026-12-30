@@ -27,3 +27,12 @@ If the frame can't open, that tab goes on with the separate pages by itself.
 - `node tests/check-v2-one-app.js` reads the pages and says at once if a new page or script would break it.
 - `node tests/one-app.mjs` plays it in a browser.
 - Checks of ours on their own computer (127.0.0.1) see the separate pages, so nothing changes for them. On Test our browser is inside like everybody. To run one inside: set localStorage `tp_one` to "1" first and talk to the frame `TPOne.now().f`.
+
+## The first picture, and nothing twice (30 Dec 2026)
+
+- The page that stays has the ground of the page inside: its theme, and the blue at the top where the page has one (`GRAND` in one-app.js: a new page with `body.grand` goes in there).
+- The page inside is shown once it is whole (`first`). A page by itself, as on an iPhone, waits the same way (`hold`), 2.5 seconds at most.
+- `html.came`: this page was open in this tab before, so nothing fades in a second time. A new entrance animation goes into that line in app.css.
+- Whatever is drawn while a page opens, or again at a word from the account, goes through `RRG.draw(element, html, made)`: the same elements stay and only what differs changes. Never `innerHTML` there.
+- What the device knew the last time stands there at once (`RRG.friendsNow`, `tp_today` in review.js), for the account in the bar only (`RRG.bootOwner()`).
+- `node tests/loading.mjs [page] film` opens a page and loads it again, and looks at every picture.

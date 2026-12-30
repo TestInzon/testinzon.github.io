@@ -594,6 +594,8 @@ button.danger:hover{ background:#B42318; border-color:#B42318; color:#fff; }
 .game-tile:hover{ transform:translateY(-3px); border-color:var(--accent); box-shadow:var(--shadow-2); }
 @keyframes shelfRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion: reduce){ .game-tile{ animation:none; } }
+/* Loaded again: what stood there a moment ago is simply there (one-app.js, tests/loading.mjs) */
+html.came :is(.logo-band img, .logo-band-word, .panel, .world-card, .game-tile){ animation:none !important; }
 .game-tile .tile-visual{ height:96px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
 .game-tile .tile-visual img{ height:96px; width:auto; max-width:100%; }
 .game-tile .tile-title{ font-weight:700; font-size:1.12rem; margin-top:var(--space-1); }
@@ -1151,7 +1153,8 @@ body.in-round .roundbar{ display:flex; }
 .tb-session{ border:1.5px solid #A8380A; color:#A8380A; /* v2.53.1: deeper orange, 6.2:1 (was 3.1:1) */ background:var(--pill-bg);
   backdrop-filter:blur(6px); box-shadow:var(--pill-shadow); pointer-events:auto;
   text-decoration:none; font-weight:700; font-size:.88rem; white-space:nowrap;
-  padding:8px 16px; border-radius:999px; animation:sessionIn .3s ease both; }
+  padding:8px 16px; border-radius:999px; }
+.tb-session.comes{ animation:sessionIn .3s ease both; }   /* only one that comes later: what belongs to the first picture stands there (rrgRenderSessionPill) */
 .tb-session:hover{ background:rgba(232,89,12,.08); }
 @keyframes sessionIn{ from{ opacity:0; } to{ opacity:1; } }
 @media (max-width:560px){ .tb-session{ font-size:.8rem; padding:4px 12px; } }

@@ -14,7 +14,7 @@ check("English and Korean, with the same names in them", Object.keys(W).every(k 
 check("no long dash, one exclamation mark at most", Object.values(W).concat(Object.values(NAME)).every(p => p.every(x => !/[—–]/.test(x) && (x.match(/!/g) || []).length < 2)));
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^changelog/.test(f));
 check("the world outside has its name", NAME.place.join() === "13 Overworld,13 오버월드" && NAME.to.join() === "13 Overworld,13 오버월드로");
-check("Home has no button into the village", !/way-go|TPWayOut\.button|square\.html/.test(plain(read("home-room.js")) + read("home.html")) && !/out: true/.test(read("home-room.js")));
+check("the garage behind Home has no button into the village (the way there: Home's own card, the bar, the menu)", !/way-go|TPWayOut\.button|square\.html/.test(plain(read("home-room.js"))) && !/out: true/.test(read("home-room.js")));
 check("my own garage and a friend's have the button, and show it while looking round", ["house.js", "garage-visit.js"].every(f => /TPWayOut\.button\(\$\("hsOver"\)\)/.test(read(f)) && /TPLookRound\(\{[^\n]*out: true/.test(read(f))));
 check("whoever walks into the door is asked: alone, and with friends there", /TPWayOut\.watch\(/.test(read("look-around.js")) && /TPWayOut\.aim\(/.test(read("look-around.js")) && /TPWayOut\.watch\(/.test(read("visit-live.js")));
 check("one switch takes all of it away", /function on\(\)\{ return root\.TP_SQUARE !== false; \}/.test(O) && /b\.hidden = !on\(\)/.test(O) && /if \(!on\(\) \|\| !h3/.test(O) && /p = on\(\) &&/.test(O) && /TPWayOut\.on\(\)/.test(read("look-around.js")) && /g === "village" \? !!\(window\.TPWayOut && TPWayOut\.on\(\)\)/.test(read("visit-live.js")));

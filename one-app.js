@@ -16,6 +16,7 @@
   var ON = "all";
   /* The pages that live inside. The others (sign-in with Google's own page behind it, the page an email opens) are opened as ever. */
   var PAGES = ["home", "house", "photos", "square", "profile", "friends", "settings", "account", "review", "origin", "where", "fast-victorious", "stamp", "impostor"];
+  var GRAND = ["home", "origin", "review"];   // blue behind the logo (body.grand)
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
 
   /* What the page that stays is made of. A page of a later release compares: only if this has changed must the page that stays be opened anew */
@@ -34,7 +35,22 @@
   function abs(u, base){ try { return new URL(u, base || w.location.href); } catch(e){ return null; } }
   function bare(u){ return u.origin + "/" + name(u) + u.search; }
 
+  var stays = false;      // this page is the one that stays
   if (box) inside(); else if (w.top === w) outside();
+  /* Here before in this tab: nothing fades in a second time (app.css, html.came) */
+  function whole(){
+    var many = [].filter.call(d.images, function(i){ if (i.complete || !i.src) return false; var r = i.getBoundingClientRect(); return r.width > 0 && r.top < w.innerHeight && r.bottom > 0; }).map(function(i){ return i.decode().catch(function(){}); });
+    if (d.fonts && d.fonts.ready) many.push(d.fonts.ready);
+    return Promise.race([Promise.all(many), new Promise(function(r){ setTimeout(r, 350); })]);
+  }
+  /* A page by itself (an iPhone's) that has been here before shows its ground alone until it is whole, two and a half seconds at most (one-app's frame does the
+     same, first() below). Korean waits up to four: the file says it in English first, and nobody should see it change. Otherwise a very first visit shows each piece as it comes */
+  function hold(ms){
+    var c = d.documentElement.classList, end = function(){ if (end){ end = null; c.remove("hold"); } }; c.add("hold"); var css = d.createElement("style"); css.textContent = "html.hold:not(.from-room) body > *{visibility:hidden}" /* from one garage to the other its picture stands there all the while (garage-room.js) */; (d.head || d.documentElement).appendChild(css); setTimeout(function(){ if (end) end(); }, ms);
+    d.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ whole().then(function(){ var go = function(){ if (end) end(); }; w.requestAnimationFrame(function(){ w.requestAnimationFrame(function(){ setTimeout(go, 0); }); }); /* the page and the browser have scrolled to where one was by then */ setTimeout(go, 160); }); }, 0); });
+  }
+  if (!box && w.top === w && !stays){ var ko = /^ko/.test(ls("tp_lang") || navigator.language || ""); if (ko || ls("tp_came") || ls("rrgGuestProfile")) hold(ko ? 4000 : 2500); }
+  try { ls("tp_came", "1"); var seen_ = " " + (ss("tp_came") || "") + " ", me_ = name(w.location) || "x"; if (seen_.indexOf(" " + me_ + " ") >= 0 && !(box && box.tpPage && !box.tpPage.shown)) d.documentElement.classList.add("came"); else if (seen_.indexOf(" " + me_ + " ") < 0) ss("tp_came", (seen_ + me_).trim()); } catch(e){}
 
   function off(){ var x = (ss("tp_one_off") || "").split(":"); return +x[0] >= 3 || Date.now() - (+x[1] || 0) < 3e5; }      // how often a page was lost in this tab, and when last
 
@@ -43,12 +59,17 @@
     var here = abs(w.location.href), ask = /[?&]one=([01])\b/.exec(here.search);
     if (ask){ ls("tp_one", ask[1]); here = abs(here.href.replace(/([?&])one=[01]&?/, "$1").replace(/[?&](?=#|$)/, "")); try { w.history.replaceState(w.history.state, "", here.href); } catch(e){} }
     if (!on() || !ours(here) || off() || !w.history.pushState || !("inert" in d.documentElement)) return;
-    d.write('<plaintext id="tpRest" style="display:none">');      // the rest of this page's file is let through as mere text: it runs inside
+    stays = true; d.write('<plaintext id="tpRest" style="display:none">');      // the rest of this page's file is let through as mere text: it runs inside
 
     var root = d.documentElement, now = null, next = null, ahead = null, count = 0, places = {}, reduce = w.matchMedia ? w.matchMedia("(prefers-reduced-motion: reduce)") : {};
+    /* The first picture (the owner, 30 Dec 2026, on Home loaded again: "Ui flickering"): this page came first, white, in dark too, then the page inside piece by
+       piece. Now this one has the ground of the page that comes, light or dark, with the blue at the top where it has one (grand.css), and the page
+       inside is shown once it is whole, or a moment later on a slow line (first, below) */
+    var dark0 = ls("tp_theme"); if (dark0 === "dark" || dark0 !== "light" && w.matchMedia && w.matchMedia("(prefers-color-scheme: dark)").matches) root.setAttribute("data-theme", "dark");
+    if (GRAND.indexOf(name(here)) >= 0){ var blue = d.createElement("link"); blue.rel = "stylesheet"; blue.href = "grand.css" + (V ? "?v=" + V : ""); blue.setAttribute("blocking", "render"); (d.head || root).appendChild(blue); }
     var css = d.createElement("style");
-    css.textContent = "html,body{margin:0;height:100%;background:#F4F7FB}html[data-theme=dark],html[data-theme=dark] body{background:#0E1726}"
-      + ".tp-page{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;z-index:1}.tp-page.wait{visibility:hidden;z-index:0;pointer-events:none}.tp-page.come{z-index:2;animation:tpCome .2s cubic-bezier(.22,.61,.21,1) both}"
+    css.textContent = "html,body{margin:0;height:100%;background-color:#F7FAFC;--paper:#F7FAFC}html[data-theme=dark],html[data-theme=dark] body{background-color:#0D141B;--paper:#0D141B}body.grand{position:relative;z-index:0}"
+      + ".tp-page{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;z-index:1}.tp-page.wait{visibility:hidden;z-index:0;pointer-events:none}.tp-page.first{visibility:hidden}.tp-page.come{z-index:2;animation:tpCome .2s cubic-bezier(.22,.61,.21,1) both}"
       + "@keyframes tpCome{from{opacity:0}}@media (prefers-reduced-motion:reduce){.tp-page.come{animation:none}}"
       + "#tpBusy{position:fixed;left:0;top:0;height:3px;width:100%;z-index:3;pointer-events:none;background:#3B82F6;transform-origin:0 0;transform:scaleX(0);opacity:0;transition:opacity .2s}#tpBusy.on{opacity:1;transform:scaleX(.85);transition:opacity .2s,transform 6s cubic-bezier(.1,.7,.2,1)}"
       + "#tpSay{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}";
@@ -56,11 +77,12 @@
     (d.head || root).appendChild(css);
     var stage = d.createElement("div"), busy = d.createElement("div"), say = d.createElement("div");
     busy.id = "tpBusy"; busy.setAttribute("aria-hidden", "true"); say.id = "tpSay"; say.setAttribute("aria-live", "polite"); stage.append(busy, say);
+    if (blue && d.body) d.body.classList.add("grand");
     (d.body || root).insertBefore(stage, d.body ? d.body.firstChild : null);      // before the text let through, which the browser goes on writing
     d.addEventListener("DOMContentLoaded", function(){ var t = d.getElementById("tpRest"); if (t) t.remove(); });
 
     /* What a page reads as it opens and what another page may have put there since: a page made ready before is only used if it is all still so */
-    var NOISE = /^(tpAhead|tp_garage_over|tp_again|rrgMusicPlayNow|tp_one|tp_app|firebase|tp_house_pic|tpHomeHold)/, KEEPS = /^(tp_lang|tp_theme|tp_acct_|tp_active_slot|tp_house|rrgGuest|rrgAccountCache|rrgActiveSession|rrgSidebar|rrgMusic|tpSfx|tpAlone|sd|st)/;
+    var NOISE = /^(tpAhead|tp_garage_over|tp_again|rrgMusicPlayNow|tp_one|tp_app|firebase|tp_house_pic|tpHomeHold|tp_came|tp_today)/, KEEPS = /^(tp_lang|tp_theme|tp_acct_|tp_active_slot|tp_house|rrgGuest|rrgAccountCache|rrgActiveSession|rrgSidebar|rrgMusic|tpSfx|tpAlone|sd|st)/;
     function stamp(){
       var l = [], i, k; try { for (i = 0; i < w.sessionStorage.length; i++){ k = w.sessionStorage.key(i); if (!NOISE.test(k)) l.push("s" + k + "=" + w.sessionStorage.getItem(k)); }
         for (i = 0; i < w.localStorage.length; i++){ k = w.localStorage.key(i); if (KEEPS.test(k) && !NOISE.test(k)) l.push("l" + k + "=" + w.localStorage.getItem(k)); } } catch(e){}
@@ -143,7 +165,7 @@
     var API_ = w.TPOne = { stay: stay, v: API, log: [], offer: null,
       now: function(){ return now; }, moving: function(){ return !!next; }, stamp: stamp, go: go, heads: heads, real: real,
       keep: function(k, v){ var c = v; if (k === "bed" || k === "extra") if (v){ c = {}; for (var n in v) c[n] = v[n] && v[n].slice && v[n].map ? Array.prototype.slice.call(v[n]) : v[n]; } stay[k] = c; },      // copied: a page's own object would keep the whole page
-      ready: function(p){ p.ready = true; if (next === p) swap(p); },
+      ready: function(p){ p.ready = true; if (p.whole) p.whole(); if (next === p) swap(p); },
       ahead: function(href, from){
         var c = navigator.connection || {}; if (from !== now || next || c.saveData || /2g/.test(c.effectiveType || "") || navigator.deviceMemory < 2) return;
         var u = abs(href, now.url); if (!u || !ours(u) || bare(u) === bare(abs(now.url))) return;
@@ -154,6 +176,10 @@
     var kind = ""; try { kind = w.performance.getEntriesByType("navigation")[0].type; } catch(e){}
     var was = w.history.state, y = (ss("tp_one_y") || "").split(" "); ss("tp_one_y", null);      // a refresh comes back to where one had scrolled to, as in any page
     now = frame(here, { how: kind || "navigate", key: was && was.tp, y: was && was.tp && was.tp === y[0] ? +y[1] || 0 : 0 });
+    first(now); function first(p){
+      p.f.classList.add("first"); var t = setInterval(function(){ if (p.alive && p.f.contentDocument && p.f.contentDocument.readyState !== "loading" && performance.now() - t0 > 900 || performance.now() - t0 > 6000) p.whole(); }, 100), t0 = performance.now();
+      p.whole = function(){ p.whole = null; clearInterval(t); p.f.classList.remove("first"); p.f.classList.add("come"); setTimeout(function(){ p.f.classList.remove("come"); if (d.body) d.body.classList.remove("grand"); }, 260); };
+    }
     w.addEventListener("pagehide", function(){ try { ss("tp_one_y", now.key + " " + Math.round(now.f.contentWindow.scrollY || 0)); } catch(e){} });
     if (!(was && was.tp)) put(now, "replaceState");
     setTimeout(function(){ if (!now.alive && navigator.onLine !== false) lost(now); }, 20000);
@@ -258,9 +284,7 @@
 
     /* Ready to be seen: all of it read, its letters and what stands on the first screen there */
     d.addEventListener("DOMContentLoaded", function(){
-      var many = [].filter.call(d.images, function(i){ if (i.complete || !i.src) return false; var r = i.getBoundingClientRect(); return r.width > 0 && r.top < w.innerHeight && r.bottom > 0; }).map(function(i){ return i.decode().catch(function(){}); });
-      if (d.fonts && d.fonts.ready) many.push(d.fonts.ready);
-      Promise.race([Promise.all(many), new Promise(function(r){ setTimeout(r, 350); })]).then(function(){ if (p.y) w.scrollTo(0, p.y); top.ready(p); top.heads(p); if (p.shown && top.offer) p.offer(top.offer); });
+      whole().then(function(){ if (p.y) w.scrollTo(0, p.y); top.ready(p); top.heads(p); if (p.shown && top.offer) p.offer(top.offer); });
       if (w.MutationObserver){ var o = new w.MutationObserver(function(){ top.heads(p); }); o.observe(d.head, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["content", "href"] }); o.observe(d.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] }); }
     });
   }

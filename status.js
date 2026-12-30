@@ -102,8 +102,8 @@
   }
   var PARK_CAP_MS = 60 * 60 * 1000;
   /* What can be shown, the first one winning when several pages are open. */
-  var DOINGS = ["impostor", "showdown", "stamp", "where", "origin"];
-  var DOING_PAGES = { "impostor": "impostor", "fast-victorious": "showdown", "stamp": "stamp", "where": "where", "origin": "origin" };
+  var DOINGS = ["impostor", "showdown", "stamp", "where", "origin", "world"];
+  var DOING_PAGES = { "impostor": "impostor", "fast-victorious": "showdown", "stamp": "stamp", "where": "where", "origin": "origin", "square": "world" };
   var HID_MS = 60 * 1000;
   var CACHE_PREFIX = "tp_online_status_";
   var STR = {
@@ -117,6 +117,7 @@
     "status.doing.showdown": { en: "Being Fast & Victorious", ko: "빠르게 승리하는 중" },
     "status.doing.stamp":    { en: "Stamping the Word", ko: "말씀에 도장 찍는 중" },
     "status.doing.impostor": { en: "Not being an Impostor", ko: "절대 임포스터 아님" },
+    "status.doing.world":    { en: "Out in 13 Overworld", ko: "13 오버월드에 있는 중" },
     "status.sub.available": { en: "Friends also see what you're doing. Away by itself after 10 quiet minutes.", ko: "대화 가능과 지금 하는 것이 친구에게 보여요. 10분 동안 활동이 없으면 자리 비움으로 바뀌어요." },
     "status.sub.away":      { en: "Until you change it.", ko: "바꿀 때까지 그대로예요." },
     "status.sub.busy":      { en: "Pop-ups stay quiet. Invites and requests still show on Home.", ko: "팝업은 조용해지고, 초대와 요청은 홈에 계속 보여요." },
@@ -443,8 +444,11 @@
   function inRoom(){ try { return !!(window.TPConn && TPConn.state && TPConn.state().holding); } catch(e){ return false; } }
   function myDoing(){
     if (!pageDoing || w.chosen !== "available") return null;
+    /* 13 Overworld has its own "Who sees me" (square-see.js): friends hear of it only where friends may see me there */
+    if (pageDoing === "world" && !(window.TPSee && /^(all|friends)$/.test(TPSee.now()))) return null;
     return !hiddenAt || Date.now() - hiddenAt < HID_MS || inRoom() ? pageDoing : null;
   }
+  window.addEventListener("load", function(){ if (window.TPSee && TPSee.on) TPSee.on(syncDoing); });
   function selfDoing(){ return w.idleOn ? null : myDoing(); }
   /* This page's connection entry, the one shape every writer uses. */
   function connEntry(){
