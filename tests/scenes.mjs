@@ -1,9 +1,10 @@
 /* scenes.mjs · in the games' own places one never looks at the back of a thing: Impostor's seven places, out of every camera of a round and out of a player's eyes all over the floor.
      node tests/scenes.mjs [study …]        no browser. ALL=1 lists every spot.   What is meant to be so: tests/models-allow.json, "scene village": { "most": 3, "back": "why" }
    Written before the places are joined to the world (the owner, 29 Dec 2026: "How can we prevent? Bc not only one with modelling issue"): there one walks where no camera ever stood. */
-import fs from 'node:fs'; import { load, T } from './clip-kit.mjs'; import { TAKE } from '../tools/model-catch.mjs'; import { eyes, net } from './model-kit.mjs'; import { about, write } from './models.mjs';
+import fs from 'node:fs'; import { load, T } from './clip-kit.mjs'; import { TAKE } from '../tools/model-catch.mjs'; import { beside, eyes, net } from './model-kit.mjs'; import { about, write } from './models.mjs';
 /* how many are known, with the reason: more than that is a new one */ const known = (name, n) => about('scene ' + name).some(v => v.back && n <= v.most);
 (0, eval)(TAKE); const PLACES = ['study', 'village', 'library', 'lodge', 'train', 'camp', 'bridge'], want = process.argv.slice(2), out = process.env.OUT; let bad = 0; const keep = [], look = {}; const see = (n, L) => { look['scene ' + n] = L.slice(0, 16).map(b => [b.from, b.where]); };
+/* what stands on a top stands on it with its whole foot (the fountain's 13, 30 Dec 2026) */ const feet = (n, s) => { const L = beside(s), ok = about('scene ' + n).some(v => v.beside && L.length <= v.most_beside); if (L.length && !ok) bad = 1; if (L.length) console.log((ok ? 'known ' : 'FAIL ') + n + ': ' + L.length + ' feet beside the top they should stand on: ' + L.slice(0, process.env.ALL ? 99 : 6).map(b => b.where).join(' | ')); };
 /* nobody stands inside a thing: an eye that has backs on most sides of it is left out */
 const outside = (K, s, L) => L.filter(o => { let b = 0; for (let a = 0; a < 16; a++) { const h = K.look(o, [Math.cos(a / 16 * 6.283 + .1), .03, Math.sin(a / 16 * 6.283 + .1)], 25, 1e-3); if (h && s.side[h.id] !== 2 && !s.soft[h.id] && h.back !== (s.side[h.id] === 1)) b++; } return b < 9; });
 const C3 = await load('characters3d.js'), film = await load('impostor-3d/film.js'); void C3;
@@ -15,7 +16,7 @@ for (const place of PLACES.filter(p => !want.length || want.includes(p))) {
   if (out) keep.push({ name: 'scene ' + place, t: n, f: new Float32Array(q.f), k: new Uint8Array(q.k) });
   /* a player's eyes: every two metres, where a floor has room over it */
   const K = net(s, 1), spots = cams.filter((c, i) => i % 2 === 0), low = Math.max(-30, K.lo[1]), high = Math.min(40, K.hi[1]), R = 24; for (let x = -R; x <= R; x += 2) for (let z = -R; z <= R; z += 2) { let y = high; for (let g = 0; g < 12; g++) { const h = K.look([x + .01, y, z + .013], [0, -1, 0], y - low + 1, 1e-3); if (!h) break; const at = y - h.t, front = !h.back || s.side[h.id] === 2; y = at - .01; if (!front || s.soft[h.id]) continue; const up = K.look([x + .01, at + .05, z + .013], [0, 1, 0], 2.2, 1e-3); if (!up) { if (at < 3) spots.push([x + .01, at + 1.6, z + .013]); } } }
-  const L = eyes(s, outside(K, s, spots), [-.4, -.1, .1, .3, .6], 45).filter(b => b.n > 3), ok = known(place, L.length); see(place, L); if (L.length && !ok) bad = 1;
+  feet(place, s); const L = eyes(s, outside(K, s, spots), [-.4, -.1, .1, .3, .6], 45).filter(b => b.n > 3), ok = known(place, L.length); see(place, L); if (L.length && !ok) bad = 1;
   console.log((L.length ? ok ? 'known ' : 'FAIL ' : 'ok   ') + place + ': ' + n + ' triangles, ' + spots.length + ' places to look from, ' + L.length + ' things seen from behind' + (L.length ? ': ' + L.slice(0, process.env.ALL ? 99 : 6).map(b => b.n + ' x ' + b.where + ' from ' + b.from).join(' | ') : '')); F.dispose(true);
 }
 /* the race maps: from the road, three lanes across, and over all the land within a hundred metres of it */
@@ -25,7 +26,7 @@ for (const id of MAPS.filter(m => !want.length || want.includes(m))) {
   for (let s = 0; s < W.ring; s += 6) for (const lat of [-4, 0, 4]) { W.road.point(s, lat, 1.6, S); way.push(S.toArray()); }
   W.scene.updateMatrixWorld(true); const skip = new Set([W.air]); W.air.visible = false; void skip; const q = globalThis.take(T, W.scene, true), n = q.k.length, s = { tri: new Float32Array(n * 9), side: new Uint8Array(n), soft: new Uint8Array(n) }; for (let i = 0; i < n; i++) { for (let k = 0; k < 9; k++) s.tri[i * 9 + k] = q.f[i * 12 + k]; s.side[i] = q.k[i] & 8 ? 2 : q.k[i] & 16 ? 1 : 0; s.soft[i] = q.k[i] & 1; }
   const spots = [...way]; if (W.land) { const near = way.filter((p, i) => i % 9 === 1); for (let x = -W.half[0] - 60; x <= W.half[0] + 60; x += 8) for (let z = -W.half[1] - 60; z <= W.half[1] + 60; z += 8) { const X = x + W.mid.x, Z = z + W.mid.z; if (!near.some(p => Math.hypot(p[0] - X, p[2] - Z) < 100)) continue; spots.push([X, W.land.height(X, Z) + 1.6, Z]); } }
-  const L = eyes(s, outside(net(s, 4), s, spots), [-.25, .05, .4], 60, 4).filter(b => b.n > 3), ok = known(id, L.length); see(id, L); if (L.length && !ok) bad = 1;
+  feet(id, s); const L = eyes(s, outside(net(s, 4), s, spots), [-.25, .05, .4], 60, 4).filter(b => b.n > 3), ok = known(id, L.length); see(id, L); if (L.length && !ok) bad = 1;
   console.log((L.length ? ok ? 'known ' : 'FAIL ' : 'ok   ') + id + ': ' + n + ' triangles, ' + spots.length + ' places to look from, ' + L.length + ' things seen from behind' + (L.length ? ': ' + L.slice(0, process.env.ALL ? 99 : 6).map(b => b.n + ' x ' + b.where + ' from ' + b.from).join(' | ') : '') + ' (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)'); if (out) keep.push({ name: 'scene ' + id, t: n, f: new Float32Array(q.f), k: new Uint8Array(q.k) }); W.dispose();
 }
 if (out) { write(out, keep); fs.writeFileSync(out + '.json', JSON.stringify(look)); } process.exit(bad);

@@ -1,17 +1,14 @@
 """village.py : what stands on the village's square and round it, in the painted style: the well, the four stalls (two of fruit and bread, the merchants' for clothes and for the house), the hay cart, bushes, a fallen
 log and the pieces of the fence (stake, tall, bar, leaf). Each fits the place and the size of the one it follows (tools/blender/places/village.py, square.py), so nobody walks another way because of it.
 python village.py NAME OUT.json [0-1]          packed by pack.py OUT village"""
-import rays; from iron import *; import chunky as K, parts as Q_
+import os,sys,rays; from iron import *; import chunky as K, parts as Q_; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../blender/places')); from logo13 import dove
 fin=lambda a,b:(a,b)[min(K.LOD,1)]
 DARK,OAKC,LIGHT,IRON='#6e4a32','#94663f','#bb8a58','#474450'
 c0=Col(wood=DARK,dark='#4c3324',roof=['#b9553f','#c4634a','#a94a38','#cb7052'],stone=['#bdb2a6','#a89c94','#cbbfae','#9b9190'],iron=IRON)
-def well(): # a ring of set stones, two posts, a roof of thick tiles, the bucket on its rope
-    k=Kit(); k.add(lathe([(1.02,-.25),(1.02,1.10)],fin(22,18)),STONE,'#6f645f',var=0); k.add(flip(lathe([(.80,.55),(.80,1.18)],fin(22,18))),STONE,'#6b625e',var=0); k.add(lathe([(.82,.80),(0,.80)],16),GLASS,'#5b93b4',var=0)
-    rows=fin(4,3)
+def ring(k,rad,rows,n,low,h,col): # courses of set stones round a middle
     for r in range(rows):
-        n=11 if K.LOD==0 else 8
         for i in range(n):
-            q=r*17+i*3.3; a0=(i+(r%2)*.5+.05*J(q))/n*TAU+.018; a1=(i+1+(r%2)*.5+.05*J(q+3.3 if i<n-1 else r*17))/n*TAU-.018; y0,y1=-.02+r*1.10/rows+.012,(r+1)*1.10/rows-.012; d=1.115+.05*R(q+5); g=fin(3,2); P=[(math.sin(a0+(a1-a0)*t),math.cos(a0+(a1-a0)*t)) for t in np.linspace(0,1,g)]
+            q=r*17+i*3.3; a0=(i+(r%2)*.5+.05*J(q))/n*TAU+.020/rad; a1=(i+1+(r%2)*.5+.05*J(q+3.3 if i<n-1 else r*17))/n*TAU-.020/rad; y0,y1=low+r*h/rows+.012,(r+1)*h/rows+(low if low>0 else 0)-.012; d=rad+.05*R(q+5); g=fin(3,2); P=[(math.sin(a0+(a1-a0)*t),math.cos(a0+(a1-a0)*t)) for t in np.linspace(0,1,g)]
             b=.035*fin(1,0); L=[]
             I=lambda t,e:(math.sin(a0+(a1-a0)*t+(b if t<.5 else -b)*e),math.cos(a0+(a1-a0)*t+(b if t<.5 else -b)*e))
             for u in range(g-1):
@@ -19,7 +16,10 @@ def well(): # a ring of set stones, two posts, a roof of thick tiles, the bucket
                 L.append(([(A[0]*d,y1-b,A[1]*d),(B[0]*d,y1-b,B[1]*d),(D_[0]*e,y1,D_[1]*e),(C_[0]*e,y1,C_[1]*e)],1))
                 if b: L.append(([(C_[0]*e,y0,C_[1]*e),(D_[0]*e,y0,D_[1]*e),(B[0]*d,y0+b,B[1]*d),(A[0]*d,y0+b,A[1]*d)],1))
             if b: A,C_=I(0,1),P[0]; B,D_=I(1,1),P[-1]; e=d-.05; L+=[([(C_[0]*e,y0,C_[1]*e),(A[0]*d,y0+b,A[1]*d),(A[0]*d,y1-b,A[1]*d),(C_[0]*e,y1,C_[1]*e)],1),([(B[0]*d,y0+b,B[1]*d),(D_[0]*e,y0,D_[1]*e),(D_[0]*e,y1,D_[1]*e),(B[0]*d,y1-b,B[1]*d)],1)]
-            k.add(hard(L),STONE,pick(c0.stone,q+1),var=.12)
+            k.add(hard(L),STONE,pick(col,q+1),var=.12)
+def well(): # a ring of set stones, two posts, a roof of thick tiles, the bucket on its rope
+    k=Kit(); k.add(lathe([(1.02,-.25),(1.02,1.10)],fin(22,18)),STONE,'#6f645f',var=0); k.add(flip(lathe([(.80,.55),(.80,1.18)],fin(22,18))),STONE,'#6b625e',var=0); k.add(lathe([(.82,.80),(0,.80)],16),GLASS,'#5b93b4',var=0)
+    ring(k,1.115,fin(4,3),fin(11,8),-.02,1.10,c0.stone)
     n=fin(10,8)
     for i in range(n): a=(i+.5)/n*TAU; w=2*math.sin(PI/n)*1.12-.03; k.add(box(w,.15+.03*R(i),.44,.045),STONE,pick(['#d2c6b6','#c5b9ab','#dbd0bf'],i),M((math.sin(a)*1.0,1.17,math.cos(a)*1.0),(0,a+.02*J(i),0)),var=.06)
     for s in (1,-1):
@@ -31,6 +31,32 @@ def well(): # a ring of set stones, two posts, a roof of thick tiles, the bucket
     k.add(tube([(1.26,2.36,0),(1.40,2.36,0),(1.42,2.10,.10),(1.62,2.08,.11)],.028,6),PLAIN,IRON,var=0); k.add(tube([(0,2.30,.13),(.01,1.66,.13)],.022,5),WOOD,'#d9bf8c',var=0)
     b=Kit(); m=fin(10,7); [b.add(hard([([(math.sin(a)*.155,0,math.cos(a)*.155),(math.sin(a2)*.155,0,math.cos(a2)*.155),(math.sin(a2)*.215,.35,math.cos(a2)*.215),(math.sin(a)*.215,.35,math.cos(a)*.215)],0)]),WOOD,LIGHT,var=.16) for a,a2 in ((i*TAU/m,(i+.94)*TAU/m) for i in range(m))]; b.add(lathe([(.150,.02),(.200,.33),(.165,.33),(0,.27)],m,(1,)),WOOD,'#6b472f',var=0); [b.add(lathe([(r,y),(r+.016,y+.005),(r+.020,y+.05),(r+.004,y+.055)],m,(0,2)),PLAIN,IRON,var=0) for y,r in ((.05,.164),(.26,.200))]; b.add(tube([(math.cos(a)*.20,.33+math.sin(a)*.20,0) for a in np.linspace(0,PI,9)],.014,5),PLAIN,IRON,var=0); k.put(b,M((.01,1.18,.13),(0,.4,.05)))
     v=Q_.Roof(2.06,1.30,3.02,.92,over=.34,side=.30,sag=.05,curve=1.08); q=Kit(); v.tiles(q,c0,3,fin(4,3),.42); v.boards(q,c0); v.ridge(q,c0,5,fin(6,4),.12); k.put(q)
+    return k
+MARBLE=['#e6dcd2','#d9cdc3','#efe6db','#cfc3bb']
+def keystone(r0,r1,y0,y1,a0,a1,c=.03): # one stone of a round rim: a block bent round the middle
+    m,w=(r0+r1)/2,(a1-a0)/2; V,F,E=box(2.,y1-y0,r1-r0,c); V=np.array(V,float); W_=V.copy(); x=np.sign(V[:,0])*(w-(1-np.abs(V[:,0]))/m); r=m+V[:,2]; W_[:,0]=np.sin(x)*r; W_[:,2]=np.cos(x)*r; W_[:,1]+=(y0+y1)/2; t=(a0+a1)/2; c_,s_=math.cos(t),math.sin(t); return (np.stack([W_[:,0]*c_+W_[:,2]*s_,W_[:,1],W_[:,2]*c_-W_[:,0]*s_],1),F,E)
+def turned(prof,lobes,n,deep,edge=()): # a turned stone, carved into lobes where deep(y) is more than nothing
+    if K.LOD: return lathe(prof,n,edge)
+    n=lobes*4; V,F,E=lathe(prof,n,edge); V=np.array(V,float); a=np.arctan2(V[:,0],V[:,2]); k=1-np.array([deep(y) for y in V[:,1]])*(1-np.abs(np.sin(a*lobes/2+.0001))**.8); V[:,0]*=k; V[:,2]*=k; return V,F,E
+def fountain(): # two bowls and a cup of carved stone, flowers round its foot; on the cup, which is wider than both its figures, the 13 of gold. The water is the game's own (square3d.js): it falls from r 1.05, y 1.90 to r 1.37, y .70
+    k=Kit(); n=fin(26,16); k.add(lathe([(2.50,-.05),(2.50,.10)],n),STONE,'#8f847c',var=0)
+    for i in range(n): a=(i+.06*J(i))/n*TAU; k.add(keystone(2.46,2.74,-.06,.13+.018*R(i),a+.008,a+TAU/n-.008,.034),STONE,pick(MARBLE,i*1.7),var=.08)
+    k.add(lathe([(2.52,.08),(2.44,.15),(2.12,.17),(1.90,.17)],fin(28,18)),PLASTER,'#6b4a34',var=0)
+    k.add(lathe([(1.86,.0),(1.86,.74)],fin(30,20)),STONE,'#a89b90',var=0); ring(k,1.89,2,fin(20,14),.10,.57,MARBLE)
+    n=fin(20,14)
+    for i in range(n): a=(i+.07*J(i+4))/n*TAU; k.add(keystone(1.585,2.12,.66+.012*J(i),.90,a+.007,a+TAU/n-.007,.042),STONE,pick(MARBLE[:3],i*2.3+1),var=.07)
+    k.add(flip(lathe([(1.61,.27),(1.61,.80)],fin(28,18))),STONE,'#b9c4c6',var=0); k.add(lathe([(1.62,.29),(0,.28)],fin(28,18)),STONE,'#a9bcc4',var=0)
+    k.add(turned([(.64,.26),(.62,.40),(.54,.46),(.36,.55),(.235,.70),(.20,.98),(.215,1.24),(.27,1.30),(.29,1.35),(.27,1.40),(.36,1.46)],8,14,lambda y:.16*max(0,1-abs(y-.96)/.36),(1,6,7,8)),STONE,MARBLE[1],var=0)
+    k.add(turned([(.12,1.37),(.36,1.42),(.58,1.48),(.80,1.585),(.96,1.70),(1.035,1.79),(1.07,1.81),(1.075,1.87),(1.04,1.905),(.98,1.91),(.90,1.86),(.55,1.73),(0,1.70)],16,26,lambda y:.075*(1.45<y<1.75),(5,7,8)),STONE,MARBLE[2],var=0)
+    k.add(turned([(.30,1.68),(.28,1.78),(.19,1.86),(.165,1.94),(.17,2.00),(.225,2.04),(.225,2.08),(.19,2.11),(.33,2.155),(.47,2.235),(.555,2.325),(.585,2.34),(.60,2.40),(.565,2.44),(0,2.44)],12,18,lambda y:.10*(2.13<y<2.30),(5,11,12)),STONE,MARBLE[0],var=0)
+    for Q in dove(): # its lowest curve goes a finger's breadth into the stone, so that both figures stand
+        for s in (1,-1): k.add(slab(Q if s>0 else [(-a,b) for a,b in Q][::-1],.135,.022),GOLD,'#e39a1b',M((0,2.424,0),(0,0 if s>0 else PI,0),(1.12,1.12,1.12)),var=0)
+    G=('#4f8339','#649a42','#7fb04e','#3f7336'); B=('#ff7d98','#ffd35c','#fff6ea','#ff9a55','#c791ef','#ffa9c6'); m=fin(48,26)
+    for i in range(m):
+        a=(i+.35*R(i))/m*TAU; r=2.27+.09*J(i+7); o=np.array([math.sin(a)*r,.165,math.cos(a)*r])
+        for q in range(fin(5,3)): # a tuft: leaves that lean out from its middle
+            e=q*2.39996+i; z=unit(np.array([math.cos(e)*.85,.62+.5*R(i+q*3),math.sin(e)*.85])); x=unit(np.cross((0,1,0),z)); y=np.cross(z,x); k.add(Q_.leaf(fin(.082,.118)*(.8+.45*R(i*5+q))),LEAF,pick(G,i+q*7),basis(o+np.array([z[0]*.065,.055+.055*R(q+i*2),z[2]*.065]),x,y,z),var=.10)
+        for q in range(fin(2,1)): b=a+(q-.5)*.05; s=r+.10*J(i*3+q); K.LOD==0 and k.add(tube([(math.sin(a)*r,.16,math.cos(a)*r),(math.sin(b)*s,.312+.05*R(i+q*4),math.cos(b)*s)],.010,3),LEAF,G[0],var=0); Q_.blossom(k,M((math.sin(b)*s,.315+.05*R(i+q*4),math.cos(b)*s),(0,b+.5*J(q+i),0))@M((0,0,0),(-.95+.35*J(i*2+q),0,0)),B[(i*2+q)%6],fin(.058,.075))
     return k
 def cloth(k,c1,w=3.6): # thick striped cloth between its poles: it sags, its front hangs down in scallops
     n=9; y=lambda x,t:3.03-t*.60-.11*math.sin(t*PI)*(1+.45*math.sin(x*3)); z=lambda t:-.95+t*2.30; g=fin(5,2)
@@ -76,7 +102,7 @@ def stall(c1,goods):
         elif b in (1,4): # rolls
             for i in range(fin(12,9)): n=fin(4,3); u=(i%n)-(n-1)/2; v=i//n; o=m @ np.array([u*(.50/n),.06+.02*R(i),(v-1)*.18,1]); k.add(dome(6),PLASTER,pick(['#dba05c','#e6b473','#cf8f4c'],i+b),M(o[:3],(0,i,0),(.082,.062,.082)),var=.06)
         else: # long ones, standing up
-            for i in range(7): a=(i-3)*.075; o=m @ np.array([a,.05,-.12+.10*(i%2),1]); k.add(tube([tuple(o[:3])]+[tuple(o[:3]+np.array([a*.4,.24,-.03]))]*(K.LOD==0)+[tuple(o[:3]+np.array([a*.7,.46+.05*R(i),-.05]))],.045,fin(7,4),.035),PLASTER,pick(['#d39148','#c98240','#dfa35a'],i),var=.06)
+            for i in range(7): a=(i-3)*.075; o=m @ np.array([a,-.045,-.12+.10*(i%2),1]); k.add(tube([tuple(o[:3])]+[tuple(o[:3]+np.array([a*.4,.30,-.03]))]*(K.LOD==0)+[tuple(o[:3]+np.array([a*.7,.555+.05*R(i),-.05]))],.045,fin(7,4),.035),PLASTER,pick(['#d39148','#c98240','#dfa35a'],i),var=.06)
     for i,(x,z,r) in enumerate(((1.15,1.12,.24),(1.62,1.18,.19),(-1.35,1.14,.22))): # baskets and a sack before it
         q=Kit(); q.add(lathe([(.72,0),(.90,.40),(1.0,.92),(1.06,.98),(.96,1.04),(.86,.95),(0,.86)],fin(12,8),(3,)),WOOD,'#c99a5c',M(s=(r,r*1.35,r)),var=0); [q.add(tube([(math.sin(a)*r*(R_+.02),y*r*1.35,math.cos(a)*r*(R_+.02)) for a in np.linspace(0,TAU,fin(13,8))],.014,4),WOOD,'#a87a44',var=0) for y,R_ in ((.25,.83),(.5,.92),(.75,.97))] if K.LOD==0 else 0
         for j in range(fin(8,5)): a=j*2.4; e=.0 if j==0 else fin(.58,.50); apple(q,(math.cos(a)*r*e,r*1.35*fin(.93,1.02)+(.05 if j==0 else .0)+.02*R(j),math.sin(a)*r*e),r*.36,pick(C[(i*2+goods)%5],j),j) if goods==0 else loaf(q,(math.cos(a)*r*e*fin(1,.7),r*1.35*fin(.93,1.03)+.03*R(j),math.sin(a)*r*e*fin(1,.7)),j,fin(.85,.75))
@@ -127,6 +153,6 @@ def leaf_(): # one leaf of a gate, 2.1 long along z, hung at 0
     k=Kit(); [k.add(sweep([(0,y,0),(0,y,2.08)],.125,.075,.022,up=(1,0,0)),WOOD,GREY[1],var=.06) for y in (.28,.70,1.12)]; k.add(sweep([(.01,.28,.10),(.01,1.12,1.96)],.10,.055,.018,up=(1,0,0)),WOOD,GREY[0],var=0); [k.add(box(.095,1.02,.10,.022),WOOD,GREY[0],M((0,.70,z)),var=0) for z in (.08,2.02)]
     if K.LOD==0: [k.add(slab([(0,-.035),(.40,-.012),(.40,.012),(0,.035)],.018,.006),PLAIN,IRON,M((.042,y,.46),(0,HP,0)),var=0) for y in (.28,1.12)]
     return k
-NAMES=['well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf']
+NAMES=['fountain','well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf']
 def made(name,l): K.lod(l); return build(globals()['leaf_' if name=='leaf' else name](),cull=True,rays=32)
 if __name__=='__main__': d=made(sys.argv[1],int(sys.argv[3]) if len(sys.argv)>3 else 0); print(sys.argv[1],K.LOD,len(d['P']),'points',len(d['F']),'triangles'); save(d,sys.argv[2])

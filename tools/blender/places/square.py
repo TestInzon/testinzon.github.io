@@ -33,43 +33,13 @@ TREES12=[(0,-11.4),(34,-13),(36,-27),(24,-37),(10,-24),(10,-39),(-5,-42),(-10,-2
 DOORS_=[]; DISCS=[]; SOLID=[] # DISCS: flat paved rounds a house stands on, (x,z,r,top); what nobody walks through: ('c',x,z,r) or ('r',x,z,ry,half width,half depth)
 def gy(x,z): return float(ground(x,z))
 # ---------- what only this place has ----------
-def dove(): # the logo's own outline (tools/dove-solid.svg): x to the right, y up, one unit high
-    o=[]
-    for d in re.findall(r'<path d="([^"]+)"',open(HERE+'/../../dove-solid.svg').read()):
-        t=re.findall(r'[MLHVCSZ]|-?\d*\.?\d+',d); P=[]; i=0; c=None; x=y=0.
-        while i<len(t):
-            if t[i].isalpha(): c=t[i]; i+=1
-            if c=='Z': continue
-            n=dict(M=2,L=2,H=1,V=1,C=6)[c]; a=[float(q) for q in t[i:i+n]]; i+=n
-            if c=='H': x=a[0]; P.append((x,y))
-            elif c=='V': y=a[0]; P.append((x,y))
-            elif c in 'ML': x,y=a; P.append((x,y))
-            else:
-                for k in range(1,9): u=k/8; w=1-u; P.append((w**3*x+3*w*w*u*a[0]+3*w*u*u*a[2]+u**3*a[4],w**3*y+3*w*w*u*a[1]+3*w*u*u*a[3]+u**3*a[5]))
-                x,y=a[4],a[5]
-        Q=[]
-        for p in P:
-            q=((p[0]-886)/1022,(1318.5-p[1])/1022)
-            if not Q or math.hypot(q[0]-Q[-1][0],q[1]-Q[-1][1])>.012: Q.append(q)
-        if math.hypot(Q[0][0]-Q[-1][0],Q[0][1]-Q[-1][1])<.012: Q.pop()
-        A=sum(Q[i-1][0]*Q[i][1]-Q[i][0]*Q[i-1][1] for i in range(len(Q))); o.append(Q if A>0 else Q[::-1])
-    return o
-def fountain(): # the water is the game's own, it moves
-    pc=Piece(); n=40; pc.add(lathe([(2.72,-.05),(2.72,.10),(2.66,.13),(1.9,.13)],n,(1,2)),DK,var=0)
-    for r in range(2):
-        for k in range(20): a=(k+(r%2)*.5)/20*TAU; pc.add(bar(.60,.285,.24,.045),[ST,'#c9bcb9','#ddd3d0',DK][(k*3+r)%4],M((math.sin(a)*1.86,.27+r*.285,math.cos(a)*1.86),(0,a,0)),var=.08,opt=1)
-    pc.add(cyl(1.93,1.93,.72,n),ST,lo=1)
-    pc.add(lathe([(1.90,.66),(2.10,.70),(2.12,.78),(2.10,.85),(2.02,.90),(1.68,.90),(1.60,.84),(1.60,.30),(0,.28)],n,(7,)),'#e2d9d6',var=0)
-    pc.add(lathe([(.62,.28),(.60,.42),(.36,.54),(.22,.70),(.19,1.05),(.21,1.30),(.34,1.42),(.40,1.46)],18,(1,)),ST,var=0)
-    pc.add(lathe([(.10,1.36),(.55,1.46),(.92,1.64),(1.06,1.80),(1.06,1.88),(.98,1.91),(.90,1.86),(.55,1.72),(0,1.70)],32,(5,)),'#e2d9d6',var=0)
-    pc.add(lathe([(.24,1.70),(.20,1.86),(.13,2.02),(.13,2.20),(.24,2.30),(.27,2.36),(.24,2.42),(0,2.43)],16),ST,var=0)
-    pc.add(lathe([(2.62,.10),(2.58,.20),(2.12,.20),(1.96,.16)],n),'#6b4f3a',var=0)
-    for k in range(54):
-        a=(k+.3*R(k))/54*TAU; r=2.33+.10*(R(k+7)-.5); pc.add(ball(.15,6,4),['#4d7f42','#5b8c48','#3d6b3a','#6a9a4e'][k%4],M((math.cos(a)*r,.22,math.sin(a)*r),(0,k,0),(1,.8,1)),var=.10)
-        for q in range(2):
-            b=a+(q-.5)*.055; s=r+(R(k*3+q)-.5)*.16; pc.add(ball(.068,6,4),['#ff6f91','#ffd35c','#ffffff','#ff8f4a','#c98af0','#ff9fc0'][(k*2+q)%6],M((math.cos(b)*s,.36+.03*R(k+q),math.sin(b)*s),(0,0,0),(1,.75,1)),var=.05,opt=(k+q)%2)
+from logo13 import dove
+def fountain(): # its shape alone, for shade and for whoever walks there: what one sees is tools/painted/village.py, fountain(); the water is the game's own, it moves
+    pc=Piece(); n=40; pc.add(lathe([(2.72,-.05),(2.72,.12),(2.66,.14),(1.9,.16)],n),DK,var=0); pc.add(lathe([(1.93,.0),(1.93,.66),(2.10,.70),(2.12,.78),(2.10,.85),(2.02,.90),(1.68,.90),(1.60,.84),(1.60,.30),(0,.28)],n),ST,var=0)
+    pc.add(lathe([(.62,.28),(.60,.42),(.36,.54),(.22,.70),(.19,1.05),(.21,1.30),(.34,1.42),(.40,1.46)],18),ST,var=0); pc.add(lathe([(.10,1.36),(.55,1.46),(.92,1.64),(1.06,1.80),(1.06,1.88),(.98,1.91),(.90,1.86),(.55,1.72),(0,1.70)],32),ST,var=0)
+    pc.add(lathe([(.27,1.70),(.24,1.80),(.165,1.90),(.165,2.02),(.25,2.10),(.44,2.20),(.58,2.32),(.60,2.40),(.565,2.44),(0,2.44)],24),ST,var=0)
     for Q in dove():
-        for s in (1,-1): v,f=slab(Q if s>0 else [(-a,b) for a,b in Q][::-1],.13,.018); pc.add((v,f),GOLD,M((0,2.38,0),(0,0 if s>0 else PI,0),(1.12,1.12,1.12)),var=0,glow=('#ffae1f',.55,'#ffb21f',.14))
+        for s in (1,-1): pc.add(slab(Q if s>0 else [(-a,b) for a,b in Q][::-1],.13,.018),GOLD,M((0,2.42,0),(0,0 if s>0 else PI,0),(1.12,1.12,1.12)),var=0)
     return pc
 def post(h=1.05): pc=Piece(); pc.add(box(.46,.16,.46,.04),DK,M((0,.06,0))); pc.add(box(.34,h,.34,.04),ST,M((0,h/2,0))); pc.add(box(.48,.13,.48,.04),'#e2d9d6',M((0,h+.02,0))); return pc
 def rail(p,q,yp,yq,n=None): # a stone balustrade from p to q
@@ -298,7 +268,7 @@ THINGS=[]
 def ghosts(name,f):
     def g(*a,**k): p=f(*a,**k); p.ghost=(name,a); return p
     return g
-tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_=[ghosts(f.__name__,f) for f in (tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_)]
+tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain=[ghosts(f.__name__,f) for f in (tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain)]
 _put=Piece.put
 def put_(s,p,m=None,tint=None,**o):
     g=getattr(p,'ghost',None)
@@ -384,6 +354,7 @@ def layout():
     pl=lambda p,x,z,ry=0,ch=None,tint=None,k=1.,y=None: W[ch or (near(x,z) if math.hypot(x,z)<27 else park(x,z))].put(p,M((x,gy(x,z) if y is None else y,z),(0,ry,0),k),tint)
     for kd,a,c in (('wear',-.13,'#7a4fa0'),('home',PI+.13,'#e0803a')): x,z=14.4*math.cos(a),14.4*math.sin(a); ry=math.atan2(-x,-z); pl(shop(c,kd),x,z,ry,k=1.12); meta['shops'].append([kd,round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,2.3,1.25))
     for a,c,g in ((1.06,'#d8503c',0),(PI-1.06,'#46618c',1)): x,z=14.8*math.cos(a),14.8*math.sin(a); ry=math.atan2(-x,-z); pl(stall(c,g),x,z,ry); SOLID.append(('r',x,z,ry,1.9,1.1))
+    W['ghost'].put(fountain(),M((0,0,0)));
     x,z=4.1,14.6; pl(well(),x,z,.5); SOLID.append(('c',x,z,1.35)); x,z=-4.3,14.5; pl(cart(),x,z,2.0); SOLID.append(('c',x,z,1.3))
     for a in (.90,PI-.90): x,z=15.6*math.cos(a),15.6*math.sin(a); pl(tree(int(a*9),1.2,0,int(a*7)),x,z,a); W[near(x,z)].add(lathe([(1.05,0),(1.05,.42),(.86,.44),(.84,.34),(0,.34)],16,(1,2,3)),'#d3c5b9',M((x,0,z)),var=0); SOLID.append(('c',x,z,1.1))
     LAMPS=[(8.4,-15.0),(-8.4,-15.0),(9.2,6.2),(-9.2,6.2),(2.9,17.0),(-2.9,17.0)]
@@ -670,11 +641,11 @@ def rimline(): # the fence round the village: where each post stands, on the gro
         x,z=at(a); o.append([round(x,2),round(z,2),round(hy(a),2),k])
     print('fence:',len(o),'posts,',sum(q[3]==2 for q in o),'gates'); return o
 NIGHTSKY=np.array([.10,.13,.24]) # what comes from everywhere at night: under the trees it was black (the owner's picture, 29 Dec)
-FILES=[('square',('ground','near','fountain','bare','water')),('square-park',('park',)),('square-far',('far',))]
+FILES=[('square',('ground','near','bare','water')),('square-park',('park',)),('square-far',('far',))]
 if __name__=='__main__' and sys.argv[1]=='head': # head DIR: the table of the place anew (walk, doors, lamps ...) in a file that is baked already
     import struct,gzip; meta=layout(); p=sys.argv[2]+'/square.w3d'; b=open(p,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; h=json.loads(b[8:8+n]); h.update(meta); q=json.dumps(h,separators=(',',':')).encode(); q+=b' '*(-len(q)%4); b=b[:4]+struct.pack('<I',len(q))+q+b[8+n:]; open(p,'wb').write(b); open(p+'.gz','wb').write(gzip.compress(b,9,mtime=0)); print('head',n,'to',len(q))
 elif __name__=='__main__':
-    out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 32; t=time.time(); meta=layout(); W['fountain'].put(fountain()); W.build(); [print(n,sum(d['seg'][0]+d['seg'][1] for k,d in W.data.items() if k.startswith(p)),'strong,',sum(d['seg'][1]+d['seg'][2] for k,d in W.data.items() if k.startswith(p)),'light') for n,p in FILES]
+    out=sys.argv[1]; smp=int(sys.argv[2]) if len(sys.argv)>2 else 32; t=time.time(); meta=layout(); W.build(); [print(n,sum(d['seg'][0]+d['seg'][1] for k,d in W.data.items() if k.startswith(p)),'strong,',sum(d['seg'][1]+d['seg'][2] for k,d in W.data.items() if k.startswith(p)),'light') for n,p in FILES]
     GHOST={'ghost'}; ALL=[n for n in W.data if n not in GHOST]; res={}; W.hidden(); G=[n for n in ALL if n.startswith('ground')]
     # the light of the last bake is kept beside the output (lit.npz): with KEEP=1 only parts whose own shape changed are baked again, a minute or two instead of twenty. What stands beside them keeps its old light: for small mends, not when something large moved
     import os,hashlib; KEY={n:hashlib.md5(np.round(W.data[n]['V'],3).astype('f4').tobytes()+np.asarray(W.data[n]['F'],'i4').tobytes()).hexdigest() for n in ALL}; KF=out+'/lit.npz'; KEPT=dict(np.load(KF)) if os.environ.get('KEEP') and os.path.exists(KF) else {}; LIT={'key/'+n:np.array(KEY[n]) for n in ALL}

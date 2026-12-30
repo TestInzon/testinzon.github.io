@@ -8,7 +8,7 @@ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"shim"
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 PI,TAU,HP=math.pi,math.pi*2,math.pi/2
-WOOD,PLASTER,TILE,STONE,PLAIN,GLASS,LEAF=range(7)
+WOOD,PLASTER,TILE,STONE,PLAIN,GLASS,LEAF,GOLD=range(8)
 LOD=0 # 0: from close by, on strong devices. 1: from close by on weak ones, and from a little way off. 2: from far. The same house each time: its shapes lose bevels first, then parts, never their colour
 def lod(n): global LOD; LOD=n
 def hard(L): # flat faces, each with points of its own: [(points, edge)]
@@ -155,7 +155,7 @@ def flip(s): return (s[0],np.asarray(s[1])[:,::-1],*s[2:])
 def arc(w,h,rise,n=9,y0=0): # an opening with a round head: outline turning left, from the lower left
     a=np.linspace(0,PI,n); return [(-w/2,y0),(w/2,y0)]+[(math.cos(t)*w/2,y0+h-rise+math.sin(t)*rise) for t in a]
 # ---- out: points with all they need ----
-UVM={WOOD:1.6,PLASTER:3.2,TILE:1.3,STONE:1.8,PLAIN:2.,GLASS:2.,LEAF:1.5} # metres that the shared picture covers
+UVM={WOOD:1.6,PLASTER:3.2,TILE:1.3,STONE:1.8,PLAIN:2.,GLASS:2.,LEAF:1.5,GOLD:1.4} # metres that the shared picture covers
 def build(kit,rays=72,seed=1,sun=.72,cull=False):
     if LOD: small=(0,.05,.17)[LOD]; kit[:]=[p for p in kit if np.ptp(p['V'],axis=0).max()>small]
     if cull: hidden(kit)

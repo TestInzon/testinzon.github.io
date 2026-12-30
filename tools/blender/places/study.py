@@ -117,7 +117,8 @@ def house(seed,w,h,d,sides=(0,),shop=False,fine=False): # its front to z; sides:
     elif k==1: e=1.2; V=[(-w/2,h,-d/2),(w/2,h,-d/2),(w/2,h,d/2),(-w/2,h,d/2),(-w/2+e,h+2.6,-d/2+e),(w/2-e,h+2.6,-d/2+e),(w/2-e,h+2.6,d/2-e),(-w/2+e,h+2.6,d/2-e)]; pc.add((V,[(3,2,6),(3,6,7),(2,1,5),(2,5,6),(1,0,4),(1,4,5),(0,3,7),(0,7,4),(7,6,5),(7,5,4)]),rc); [pc.add(plain(1.0,1.2,.8),T,M((x,h+1.2,d/2-.5))) for x in ((-w*.22,w*.22) if w>6 else (0,))]; [pc.add(quad(.64,.8,d/2-.08),'#5b6a86',M((x,h+1.2,0)),glow=('#ffc46a',2.0 if r(x)>.45 else .1,'#a9c4d8',.2),var=0) for x in ((-w*.22,w*.22) if w>6 else (0,))]
     elif k==2: pc.add(plain(w,.7,.3),c,M((0,h+.35,d/2-.15))); pc.add(plain(.3,.7,d),c,M((w/2-.15,h+.35,0))); pc.add(plain(.3,.7,d),c,M((-w/2+.15,h+.35,0))); pc.add(cyl(1.0,1.0,1.7,9),'#7a5a44',M((w*.18,h+.9,-d*.12))); pc.add(lathe([(1.2,0),(0,.9)],9),'#5b4638',M((w*.18,h+2.6,-d*.12))); [pc.add(plain(.12,.9,.12),'#4a4048',M((w*.18+a,h+.45,-d*.12+b))) for a in (.6,-.6) for b in (.6,-.6)]
     else: V=[(-w/2,h,d/2),(w/2,h,d/2),(0,h+3.4,d/2),(-w/2,h,-d/2),(w/2,h,-d/2),(0,h+3.4,-d/2)]; pc.add((V,[(0,1,2),(4,3,5)]),c); pc.add((V,[(1,4,5),(1,5,2),(3,0,2),(3,2,5)]),rc); pc.add(quad(1.1,1.2,d/2+.03),'#5b6a86',M((0,h+1.0,0)),glow=('#ffc46a',2.2,'#a9c4d8',.2),var=0)
-    [pc.add(plain(.8,1.8,.8),'#7d5648',M((x*w*.36,h+2.0,-d*.22))) for x in ((1,) if seed%2 else (-1,))]
+    [pc.add(plain(.8,2.8,.8),'#7d5648',M((x*w*.36,h+1.5,-d*.22))) # its foot is under every kind of roof (tests/scenes.mjs, feet)
+      for x in ((1,) if seed%2 else (-1,))]
     for s in sides:
         m=M((0,0,0),(0,s*HP,0)); ww,dd=(w,d) if s%2==0 else (d,w); n=max(2,int(ww/2.0))
         for j in range(fl):

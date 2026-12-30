@@ -4,6 +4,7 @@ The way round is one day: noon in the harvest, sunset in the outback, night in t
 Houses and trees are village.py's and square.py's. Beside OUT.png it writes OUT.json: where each place stands in the picture."""
 import json; import square; from square import *; import bpy
 from mathutils import Vector
+Piece.put=square._put # here everything is drawn as it is, also what the village paints (square.py, ghosts)
 from bpy_extras.object_utils import world_to_camera_view
 LOOP=[(9,3.5,5.1),(16,5.5,4.4),(24,4.5,3.4),(32,1.5,2.6),(38.5,3.5,2.0),(42,10.5,1.7),(38,18,1.5),(29,23,1.6),(19,24,2.2),(9,25,3.8),(0,25,4.2),(-9,23.7,3.4),(-17,22.2,2.9),(-24,20,3.0),(-33,15.5,3.0),(-39,9.5,2.2),(-41,2,2.4),(-37,-5,3.6),(-30,-10,5.0),(-22,-13.5,7.4),(-16.5,-18.5,10.4),(-9,-22,13.2),(0,-22.3,13.6),(8,-21.5,11.2),(15,-20.6,8.0),(23,-19.4,7.8),(29.5,-15.6,8.6),(26,-10.2,8.0),(18.5,-8.6,6.8),(12,-6.3,5.8),(8,-3.6,5.1)]
 C=np.array(LOOP); K_=[]; n=len(LOOP)

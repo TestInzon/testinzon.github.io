@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.878.0] — 2026-12-30 AEDT — The gold 13 stands firmly on its fountain
+
+- **Fountain:** the stone cup under the 13 is wider than both figures now, so the 1 no longer hangs beside it. The 13 keeps its shape and stands over the fountain's middle. The whole fountain is painted like the rest of the square: set stones, carved bowls, a ring of flowers, gold that catches the sun and keeps a soft glow at night.
+- **Bread stall:** the long loaves stand in their crate; they hovered six centimetres over its floor.
+- **Found by the same search:** in the towns seen from Impostor's study and library 209 of 431 chimneys had a corner in the air, 101 of them hovered over their roof, and on the race tracks' bridges the rail posts stood beside the beam and a few piles ended above the bank. All stand now.
+- **For the code:** the fountain is drawn by village-painted.js (tools/painted/village.py, fountain()); square.py keeps its shape for shade and walking only; logo13.py holds the 13's outline for both. painted3d.js knows gold. 
+- **Checks:** beside() in tests/model-kit.mjs asks of whatever is taller than wide whether its whole foot is on the top it belongs to; things.mjs, models.mjs, scenes.mjs and village-whole.mjs use it.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## 🏁 [2.877.0] — 2026-12-30 AEDT — The race day circuit's merchant is there, with the trophy hat and the finish-line cape
 
 - **Why:** the circuit opened with v2.871.0, its merchant came with nothing: before the stall one was greeted by nobody, was offered a verse, and got a cape that couldn't be worn. Four quick checks had been red since then; this was the one of them that players met.

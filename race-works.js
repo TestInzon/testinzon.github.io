@@ -2,9 +2,9 @@
    bridge, a gallery, the ramp where the lanes part, trees, houses, and the
    place behind the cars at the 3, 2, 1. Only the tracks that use it load it. */
 import { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU } from './podium3d-kit.js?v=2';
-import { AIR, airy } from './race-air.js?v=2.877.0';
-import { cascade, thing, water, ford as ford_, loadWorld, wind } from './race-world.js?v=2.877.0';
-export { bendsOf } from './race-shapes.js?v=2.877.0';
+import { AIR, airy } from './race-air.js?v=2.878.0';
+import { cascade, thing, water, ford as ford_, loadWorld, wind } from './race-world.js?v=2.878.0';
+export { bendsOf } from './race-shapes.js?v=2.878.0';
 export { THREE, P, merge, paint, glow, sky, tex, rnd, clamp, lerp, HP, TAU };
 export const C = h => new THREE.Color(h);
 export const box = new THREE.BoxGeometry(1, 1, 1), ball = new THREE.IcosahedronGeometry(1, 1), rock = new THREE.IcosahedronGeometry(1, 0), cyl = new THREE.CylinderGeometry(1, 1, 1, 10), cone = new THREE.ConeGeometry(1, 1, 8), bead = new THREE.OctahedronGeometry(1, 1), pole = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
@@ -28,7 +28,7 @@ export const order = (kinds, make, every = 46) => Object.assign(c => { const a =
 export function bridge(c, m, o) { if (c.world && !o.in) return c.raw(() => bridge(c, m, { ...o, in: 1 }));
   const { H, a, b } = c; if (m.s < a || m.s >= b) return;
   if (!c.river && c.dirt) stream(c, m.s, 0, -H - 26, H + 24, m.half * 0.78, () => 0.45 - DEEP); else if (!c.river) c.strip(m.s - 9, m.s + 9, 1.5, () => [-H - 26, 0.3 - DEEP], () => [H + 22, 0.3 - DEEP], typeof o.water === 'function' ? o.water : (v, s) => (Math.sin(v.x * 1.9 + v.z * 1.3) + Math.sin(v.z * 2.7 - v.x) > 1.1 ? '#d9f4ff' : o.water), true);
-  const L = m.half; for (const e of [-1, 1]) { const l = e * (H + 0.62); for (let x = -L; x < L - 0.01; x += 1) if (o.wall) c.P(box, o.wall, m.s + x + 0.5, l, o.rail ? 0.95 : 0.42, null, o.rail ? [1.04, 0.16, 0.16] : [1.02, 0.84, 0.34]); for (let x = -L; x <= L; x += L / 2) { c.P(box, o.post, m.s + x, l, 0.62, null, [0.5, 1.24, 0.5]); if (o.knob) c.P(ball, o.knob, m.s + x, l, 1.42, null, [0.32, 0.32, 0.32]); } for (let x = 1 - L; x < L; x += 2) c.P(box, o.under || o.post, m.s + x, e * (H - 0.1), -0.55, null, [2.15, 1, 0.8]); for (const x of [-L * 0.55, L * 0.55]) c.P(box, o.under || o.post, m.s + x, e * (H - 1), -2.2, null, [0.9, 3, 0.9]); }
+  const L = m.half; for (const e of [-1, 1]) { const l = e * (H + 0.62); for (let x = -L; x < L - 0.01; x += 1) if (o.wall) c.P(box, o.wall, m.s + x + 0.5, l, o.rail ? 0.95 : 0.42, null, o.rail ? [1.04, 0.16, 0.16] : [1.02, 0.84, 0.34]); for (let x = -L; x <= L; x += L / 2) { c.P(box, o.post, m.s + x, l, 0.57, null, [0.5, 1.34, 0.5]) /* on the beam, which reaches out under it */; if (o.knob) c.P(ball, o.knob, m.s + x, l, 1.42, null, [0.32, 0.32, 0.32]); } for (let x = 1 - L; x < L; x += 2) c.P(box, o.under || o.post, m.s + x, e * (H + 0.25), -0.55, null, [2.15, 1, 1.5]); for (const x of [-L * 0.55, L * 0.55]) c.P(box, o.under || o.post, m.s + x, e * (H - 1), -2.9, null, [0.9, 4.4, 0.9] /* down into the bank, however steep it is */); }
 }
 /* a gallery: a roof over the first lane only, open towards the camera, so that no car is ever hidden */
 export function gallery(c, m, o) { if (c.world && !o.in) return c.raw(() => gallery(c, m, { ...o, in: 1 }));

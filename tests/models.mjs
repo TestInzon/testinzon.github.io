@@ -11,7 +11,7 @@ export const write = (file, L) => { const j = Buffer.from(JSON.stringify(L.map(m
 const ALLOW = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, 'models-allow.json'))); } catch (e) { return {}; } })();
 export const about = name => Object.entries(ALLOW).filter(([k]) => k.endsWith('*') ? name.startsWith(k.slice(0, -1)) : k === name).map(e => e[1]);
 export const allowed = (name, what) => about(name).some(v => v[what]), ground = name => { const v = about(name).find(v => v.ground !== undefined); return v ? v.ground : 0; }, near = name => { const v = about(name).find(v => v.touch); return v ? { touch: v.touch } : {}; };
-export const SAY = { back: 'one looks at the back of a face', loose: 'a part touches nothing', flicker: 'two colours lie in each other and flicker', thin: 'thinner than a wire (mm)' };
+export const SAY = { back: 'one looks at the back of a face', loose: 'a part touches nothing', flicker: 'two colours lie in each other and flicker', thin: 'thinner than a wire (mm)', beside: 'its foot hangs beside the top it should stand on (how much of it)' };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), part = (args.find(a => /^part=/.test(a)) || '').slice(5).split('/').map(Number), [file, ...only] = args.filter(a => !/^part=/.test(a)), t0 = Date.now(); if (!file) { console.log('models: which file? see the top of this file'); process.exit(1); }
   const work = open(file).flatMap(m => only.length && !only.some(o => m.name.includes(o)) ? [] : [0, 1].filter(w => !w || m.k.some(k => k & 6)).map(w => [m, w]));
