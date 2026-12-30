@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📍 [2.904.0] — 2026-12-30 AEDT — The world remembers where you stood, for good
+
+- **The owner:** "wherever a user is last, they should appear there when going back to overworld? When coming from garage best to go back to their saved spot or village?"
+- **Your spot has no end:** back on foot where one stood, turned the same way, a month later too, and on every device of one's account (the newest counts). It goes to the account when one leaves, never while walking.
+- **From the garage:** back to that spot. Whoever stood outside the village has "To Village Square" 마을 광장으로 beside "Back to your spot" 있던 자리로, in the same words on Home (from inside the village it stays "Back to 13 Overworld"), at the garage's door and after a game.
+- **One press on the large map:** "To Village Square" sets one down there on foot, also out of a car, a boat, a glider or a bird's flight; its little houses are white on the blue button now.
+- **Safe landings:** the land out there is laid first (one used to land at the village's edge); from the air, a boat, deep water or a changed place one comes down on the nearest dry, level ground. Friends who leave a garage together start side by side, and nobody's own spot is lost by it.
+- **For whoever builds on it:** `TPSpot` in leave-seat.js has the one rule. `TPSquare.toVillage()`, `TPSquare.away()` and `TPSquare.words("toVillage")` are one press to the square from anywhere, for the map. Kept: `users/<uid>/prefs/worldSpot` on the account, `tp_sq_at` on the device.
+- No Firebase change. Revert point: the version before.
+- **Checks:** `tests/check-v2-spot.js`, `tests/spot.mjs` (new); check-v2-square, check-v2-way-out, way-out.mjs.
+- **Status:** On Test. Real phones and two real devices still to come.
+
 ## 🔊 [2.903.0] — 2026-12-30 AEDT — The race in 13 Overworld starts with the same "Racers, are you ready? 3, 2, 1, Go!" as Fast & Victorious
 
 - **Why:** the owner, 30 Dec 2026: "Maybe the 321 in fast & victorious can match the 321 in the overworld race etc"

@@ -1021,6 +1021,8 @@ function reviewsSet(on){ rrgPrefSet("reviews", !!on); document.dispatchEvent(new
 rrgWatchPref("reviews", function(v){ if (rrgPrefAdopt("reviews", v)) document.dispatchEvent(new CustomEvent("tp-reviews-change")); });
 // Which icon 13 Pages has on a phone (homescreen.js, v2.295.0).
 rrgWatchPref("appIcon", function(v){ rrgPrefAdopt("appIcon", v); if (window.TPHomeScreen) TPHomeScreen.wear(); });
+// Where they stood in the world (TPSpot in leave-seat.js has the rule): the newest counts, this device's or the account's.
+if (typeof window !== "undefined" && window.TPSpot) rrgWatchPref(TPSpot.NAME, function(v){ TPSpot.hear(v); });
 // Which picture stands behind each game (backdrop.js, v2.250.0).
 rrgWatchPref("backdrop", function(v){
   // Nothing on the account means nothing here either: a guest earns no picture,
@@ -3523,7 +3525,9 @@ const RRG_STRINGS = {
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
   "shell.village":   { en: "Back to 13 Overworld", ko: "13 오버월드로 돌아가기" },
-  "shell.villageTitle": { en: "Right where you stood", ko: "서 있던 자리 그대로예요" },
+  "shell.spot":      { en: "Back to your spot", ko: "있던 자리로" },
+  "shell.toVillage": { en: "To Village Square", ko: "마을 광장으로" },
+  "shell.villageTitle": { en: "13 Overworld, right where you stood", ko: "13 오버월드, 서 있던 자리 그대로예요" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
@@ -8559,9 +8563,11 @@ function rrgRenderSessionPill(){
   const here = window.location.pathname.split("/").pop().toLowerCase().replace(/\.html$/, "");   // the site opens without .html too
   const onOwnPage = (game === "impostor" && here === "impostor") || (game === "showdown" && here === "fast-victorious") || (game === "stamp" && here === "stamp");   // where friends study, a page isn't always in the room: the pill stays until it is (TPSeat.here)
   if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){
-    // On Home, for whoever was in the village today: the same place in the bar leads back to where they stood (TPSpot in leave-seat.js). A game that waits comes first
-    const spot = here === "home" && window.TPSpot && TPSpot.get();
-    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + rrgT("shell.village").replace("13 ", "13\u00a0") + "</span></a>" : "";
+    // On Home, for whoever was in the world before: the same place in the bar leads back to where they stood (TPSpot in leave-seat.js), and whoever stood outside the
+    // village may go there instead: the same two choices as at the garage's door (way-out.js). A game that waits comes first
+    const spot = here === "home" && window.TPSpot && TPSpot.get(), far = spot && TPSpot.far();
+    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + (far ? rrgT("shell.spot") : rrgT("shell.village").replace("13 ", "13\u00a0")) + "</span></a>"
+      + (far ? '<a class="tb-session tb-village tb-home" href="square.html?village=' + far.t.toString(36) + '" aria-label="' + rrgT("shell.toVillage") + '" title="' + rrgT("shell.toVillage") + '">' + RRG.ic("village") + "<span>" + rrgT("shell.toVillage") + "</span></a>" : "") : "";
     if (slot._pill !== v || !v !== !slot.firstElementChild){ slot._pill = v; slot.innerHTML = v; }
     return;
   }

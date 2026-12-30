@@ -63,3 +63,6 @@
 .sq .sq-ghost{ position:absolute; z-index:4; right:calc(12px + env(safe-area-inset-right, 0px)); top:calc(12px + env(safe-area-inset-top, 0px)); min-height:44px; padding:0 16px 0 14px; border:0; background:var(--pill-bg); box-shadow:var(--pill-shadow); }
 .sq .sq-ghost::before{ inset:0; } .sq:is(.snap, .spying) .sq-ghost{ display:none; }
 @container (max-width:640px){ .sq .sq-ghost{ width:44px; padding:0; justify-content:center; } .sq-ghost .sl-text{ display:none; } .sq .sq-ghost .sp-dot{ width:23px; height:23px; margin:0; } .sq:has(> .sq-ghost) .ws-place{ max-width:calc(100% - 132px); } }
+/* one press to the village: the light of the garage's door (room.css, .wo-light), once over the whole view */
+.sq-light{ position:absolute; z-index:9; inset:0; pointer-events:auto; background:radial-gradient(circle at 50% 46%, #fff 0, #F6FBFF 30%, #DCEBFA 100%); opacity:0; transition:opacity .36s ease; } .sq-light.on{ opacity:1; }
+@media (prefers-reduced-motion:reduce){ .sq-light{ transition:none; } }

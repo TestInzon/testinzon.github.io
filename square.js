@@ -12,7 +12,7 @@ var S = root.TPSquare = { JOBS: true /* the postie, the noticeboard and its jobs
 var SAYS = S.SAYS = [["Hello!", "안녕하세요!"], ["Nice to meet you!", "만나서 반가워요!"], ["This way!", "이쪽이에요!"], ["Wait for me!", "같이 가요!"], ["What a view!", "경치가 정말 좋네요!"], ["Shall we play?", "같이 할까요?"], ["Yes, let's!", "네, 좋아요!"], ["Maybe later", "다음에 해요"], ["Well done!", "정말 잘했어요!"], ["Thank you!", "고마워요!"], ["Haha!", "하하하!"], ["Peace be with you!", "평안하세요!"], ["See you soon!", "또 만나요!"]];
 var HOUSES = ["showdown", "stamp", "impostor", "where", "origin"], OPENS = { showdown: 1, stamp: 1, where: 1 }, SHOPS = { ride: "garage", wear: "wardrobe", home: "garage" };
 var W = {
-  leave: ["Leave", "나가기"], title: ["Village Square", "마을 광장"], lake: ["The lake", "호수"], mountain: ["The Mountain", "산"], harvest: ["Harvest", "추수 들판"], circuit: ["Race day circuit", "경주장"], toCircuit: ["Beyond the bridge it is race day", "다리 너머에서 경주가 열려요"], toHarvest: ["Over the bridges lies Harvest, where verses grow", "다리를 건너면 말씀이 자라는 추수 들판이에요"], you: ["You", "나"], close: ["Close", "닫기"],
+  leave: ["Leave", "나가기"], title: ["Village Square", "마을 광장"], toVillage: ["To Village Square", "마을 광장으로"], backTo: ["Back to your spot…", "있던 자리로 가는 중…"], backAt: ["Back to {at}…", "{at} 돌아가는 중…"], lake: ["The lake", "호수"], mountain: ["The Mountain", "산"], harvest: ["Harvest", "추수 들판"], circuit: ["Race day circuit", "경주장"], toCircuit: ["Beyond the bridge it is race day", "다리 너머에서 경주가 열려요"], toHarvest: ["Over the bridges lies Harvest, where verses grow", "다리를 건너면 말씀이 자라는 추수 들판이에요"], you: ["You", "나"], close: ["Close", "닫기"],
   skip: ["Press again each time it touches the water", "물에 닿는 순간마다 다시 누르세요"],
   say: ["Say", "말하기"], photo: ["Photo", "사진"], play: ["Play", "활동"],
   waits: ["{name} is waiting", "{name}님이 기다리고 있어요"], waitsMore: ["{name} and {n} more are waiting", "{name}님 외 {n}명이 기다리고 있어요"], seats: ["{n} of {m} places taken", "{m}자리 중 {n}자리 찼어요"], joinIn: ["Join", "함께하기"], moreWait: ["and {n} more lobbies", "다른 로비 {n}개 더"], nobody: ["Nobody is waiting here just now.", "지금은 여기서 기다리는 사람이 없어요."],
@@ -57,20 +57,61 @@ function guard(){
   if (!RRG.ready || routed) return !routed; if (RRG.user ? RRG.profileComplete() : guestComplete()) return true;
   routed = true; try { sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){} rrgGo("index.html"); return false;
 }
-/* where I stood, for the way back: TPSpot (leave-seat.js) has the rule. Into a house: one comes out of it looking the other way */
-var kept_ = false; function keep(into){ var p = V && V.G.me, R = J && J.riding && J.R.ui && J.R.ui.big(); if (!p || kept_) return; TPSpot.keep({ in: "village", x: +p.x.toFixed(2), z: +p.z.toFixed(2), q: +(p.q + (into && door ? Math.PI : 0)).toFixed(2), r: riding() && !/^v-glider/.test((me.look || {}).ride || "") && !(R && R.id === "wings") ? 1 : 0 }); }
-/* that spot, or the nearest where one can stand: whoever left in a boat, in the air or down at the reef is on firm ground */
-function back(k){ for (var r = 0; r < 90; r += .5) for (var i = 0, n = Math.max(1, Math.ceil(r * 5)); i < n; i++){ var a = i / n * Math.PI * 2, x = k.x + Math.sin(a) * r, z = k.z + Math.cos(a) * r; if (V.map.free(x, z)) return [x, z, k.q]; } return null; }
+/* where I stood, for the way back: TPSpot (leave-seat.js) has the rule. Into a house: one comes out of it looking the other way. own_ is where I stand by the kept spot:
+   while I haven't walked on from there, nothing new is kept. Whoever was set down elsewhere (beside friends, at the square) keeps their own spot until they walk on */
+var TO = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으로"], harvest: ["Harvest", "추수 들판으로"], circuit: ["the race day circuit", "경주장으로"] }, kept_ = false, own_ = null; function keep(into){
+  var p = V && V.G.me, R = J && J.riding && J.R.ui && J.R.ui.big(); if (!p || kept_ || !own_ || !isFinite(p.x + p.z + p.q)) return; var q = p.q + (into && door ? Math.PI : 0), d = Math.hypot(p.x - own_.x, p.z - own_.z); if (own_.mine ? d < 1 && Math.cos(q - own_.q) > .95 : d < 2.5) return;
+  own_ = { x: p.x, z: p.z, q: q, mine: true }; TPSpot.keep({ in: "village", p: where_ === "title" ? "" : where_, x: +p.x.toFixed(2), z: +p.z.toFixed(2), q: +q.toFixed(2), r: riding() && !/^v-glider/.test((me.look || {}).ride || "") && !(R && R.id === "wings") ? 1 : 0 });
+}
+/* on the way out, or put away: the account hears of it too */
+function put_away(into){ keep(into); TPSpot.send(); }
+/* the spot I come back to, or null: at the square. "To the village" (?village=, way-out.js, Home) and friends who left a garage together (?with=) go first, until I have walked on from there: then my spot is newer than what the address asks for, also after a refresh */
+function mySpot(){ var k = TPSpot.get(), m = /[?&](?:with|village)=([0-9a-z]{6,11})/.exec(location.search); return k && k.in === "village" && !(m && k.t <= parseInt(m[1], 36)) ? k : null; }
+/* where the merchant, the guide, the postie, the noticeboard and the tree stand, or will in a moment: nobody is set down on them */
+function roomFor(x, z){ return [S.TRADER, [3.5, -9.3], [-3.9, 4.8], [-6.2, 4.2], [0, -11.4]].every(function(n){ return !n || Math.hypot(n[0] - x, n[1] - z) > 1.6; }); }
+/* that very spot when one can stand there, else the nearest good ground: whoever left in a boat, in the air, on a roof or down at the reef is on their feet, dry, on nothing steep, in nobody's way */
+function back(k){
+  var M = V.map;
+  function steep(x, z){ var s = M.slope(x, z); return Math.hypot(s[0], s[1]); } function dry(x, z){ return M.deep(x, z) < .05 && (!M.home(x, z) || M.kind(x, z) !== "sand" || M.height(x, z) > V.level); }
+  if (M.free(k.x, k.z) && roomFor(k.x, k.z) && steep(k.x, k.z) < .9) return [k.x, k.z, k.q];
+  for (var good = 1; good >= 0; good--) for (var r = .5; r < 220; r += r < 30 ? .5 : 2) for (var i = 0, n = Math.max(6, Math.ceil(r * (r < 30 ? 4 : 2))); i < n; i++){ var a = i / n * Math.PI * 2, x = k.x + Math.sin(a) * r, z = k.z + Math.cos(a) * r; if (good ? M.clear(x, z, .5) && dry(x, z) && steep(x, z) < .5 && roomFor(x, z) : M.free(x, z)) return [x, z, k.q]; } return null;
+}
+/* outside the village the land has to lie there first (world-beyond.js). Null: it can't be had, or not in time; then I stand in the village, and the spot stays for the next time */
+async function outThere(k, more){
+  var A = V, end = Date.now() + 30000, done = S.BEYOND === false, home = null; if (!done) more.catch(function(){}).then(function(){ return V === A && V ? V.outside() : null; }).then(function(){ done = true; }, function(){ done = true; });
+  while (V === A && V && Date.now() < end){ var L = V.map.land, B = V.beyond; if (L && home === null) home = L.has(k.x, k.z); /* or in one of the lands that are laid after the first */ if (done || home && B && B.slide /* until then the village's old outskirts are still drawn over it */) break; await new Promise(function(r){ setTimeout(r, 80); }); }
+  return V === A && V && V.map.land ? back(k) : null;
+}
+/* somewhere else at once, on foot, with the camera behind me */
+function setDown(a){ var p = V.G.me, K = V.look; if (V.moves) V.moves.drop(); p.mv = null; p.x = a[0]; p.z = a[1]; p.q = a[2]; p.y = V.map.height(a[0], a[1]); p.vx = p.vz = p.ax = p.az = 0; p.going = false; p.body.here(); p.way = TPWay.stands(a[0], a[1], a[2], RRG.serverNow()); K.to.yaw = K.yaw = a[2] + Math.PI; K.first = true; }
+
+/* one press to the village, from wherever I am (the map's button; the same words as on Home and at a garage's door): W.toVillage, S.away(), S.toVillage() */
+S.away = function(){ var p = V && V.G.me; return !!p && !!own_ && !V.map.home(p.x, p.z) && !(S.race && S.race.on) && !diving(); };
+S.words = function(k){ return w(k); };
+var homing = false; S.toVillage = async function(){
+  if (!S.away() || homing) return false; homing = true; var A = V, e = document.createElement("div"), pause = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }; e.className = "sq-light"; el.appendChild(e); void e.offsetWidth; e.classList.add("on"); play("doorUp"); overDraw("");
+  async function soon(f){ for (var n = 0; n < 40 && V === A && V.G.me.riding; n++){ if (f) f(); for (var j = 0; j < 5 && V === A; j++) V.step(1 / 30, true); await pause(0); } }      // down and off, behind the light, without drawing each picture of it
+  try {
+    if (V.spying) spyDown(); await pause(calm() ? 60 : 380); if (V !== A || !V) return false;
+    if (wet("aboard")){ if (S.water.fishing) S.water.W.fishing.stop(); ashore(); await soon(); if (V !== A || !V) return false; } else if (wet("fishing")) S.water.W.fishing.stop(); if (seated()){ V.G.stop(ME); if (S.net) S.net.act("sit", RRG.serverNow(), "off"); } else if (V.G.doing(ME)) V.G.stop(ME);
+    var at = arrive(true), Z = J && J.R.Z, end = Date.now() + 3000, T = Z && Z.state;
+    if (V.G.me.riding && !T){ if (Z.off() === false) return false; while (V === A && V.G.me.riding && Date.now() < end) await pause(50); if (V !== A || !V || V.G.me.riding) return false; }      // beside a friend: off first, they drive on
+    else if (T){ T.v = 0; var air = T.air; if (air) T.base = V.map.height(T.x, T.z), Object.assign(T, { alt: T.base + .1, vy: -1, sp: .5, gam: 0, down: true }); J.R.enter(at[0], at[1], at[2]); await soon(function(){ Z.off(); }); if (V !== A || !V) return false; if (!V.G.me.riding){ V.look.to.yaw = V.look.yaw = V.G.me.q + Math.PI; V.look.first = true; } }      // what I ride comes along, and I get off
+    if (!V.G.me.riding && Math.hypot(V.G.me.x - at[0], V.G.me.z - at[1]) > 6 || !T) setDown(at); if (S.net){ S.net.here(V.G.me.x, V.G.me.z); if (!riding()) S.net.way(V.G.me.way); }
+    V.step(0); /* the village is drawn before the light goes */ own_ = { x: 1e4, z: 0, q: 0, mine: true }; where_ = "title"; keep(); if (X) X.paint(); return true;
+  } finally { homing = false; e.classList.remove("on"); setTimeout(function(){ e.remove(); }, 700); }
+};
 
 /* until the village and what stands in it are here, nothing else is fetched ahead (ahead.js); half a minute at most */
 var since = Date.now(); root.TPComing = function(){ return !S.whole && !flat && Date.now() - since < 30000; };
 async function enter(){
-  if (opening || V || flat) return; opening = true;      // Ultra low walks here too, in a plainer village (the owner, 28 Dec 2026: "so that slow devices don't miss out on the experience"); the picture is only for a device without any 3D
+  if (opening || V || flat) return; opening = true; var said_ = TPSpot.heard(2500);      // Ultra low walks here too, in a plainer village (the owner, 28 Dec 2026: "so that slow devices don't miss out on the experience"); the picture is only for a device without any 3D
   try {
     var small = Math.min(innerWidth, innerHeight) < 700, weak = small && (navigator.hardwareConcurrency || 4) <= 4, light = TPGL.flat() || TPGL.eased() >= 2 || weak && TPGL.gfx().pick === "auto", M = await import("./square-walk.js" + VER);
     V = await M.village({ spied: spied, box: $("sqView"), mine: (who() || {}).avatarId, clock: function(){ return RRG.serverNow(); }, said: function(m){ if (S.net && !(S.water && S.water.steers)) S.net.way(m); }, line: function(l){ if (S.net && !(S.water && S.water.steers)) S.net.line("w", l); }, did: moved_, steps: steps, waded: function(){ play("rideSplash", { soft: true }); }, calm: calm(), light: light, weak: weak, level: function(low){ if (low) return; S.many = 16; if (S.net && !dozing) S.net.near(16); /* a lower level never sends away whoever is seen already */ }, tap: tap, door: atDoor, drawn: tagsDraw });
-    var k = /[?&]with=/.test(location.search) ? null : TPSpot.get(), at = k && k.in === "village" && back(k) || arrive(); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
-    screen(); var laid_ = water().then(guide, guide), rest = [wheels().then(function(){ if (k && k.r && J && !riding()) J.R.Z.call(); }), laid_, two(), tree(laid_)]; meet(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || U && U.open || root.TPFloat && TPFloat.now || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); rest.push(V.more().then(trader, trader).then(jobs)); if (root.TPSfx && TPSfx.preload) setTimeout(function(){ TPSfx.preload([].concat.apply([], Object.keys(BODY).map(function(k){ return BODY[k]; }))); }, 3500); if (S.BEYOND !== false) S.wide = rest[rest.length - 1].then(function(){ return V && V.outside(); }).then(function(B){ if (B && V && near) B.benches.forEach(function(b){ V.benches.push(b); seat_(b); }); if (B && B.door && V && near) near.add({ id: "door:hall", at: B.door.at, r: 2.6, icon: X.icons.door, word: W.knock, can: function(){ return !(S.shops && S.shops.open && S.shops.open()); }, go: function(){ B.door.knock(); play("knock"); line(w("hall").replace("{n}", root.TPWorld ? TPWorld.pages().length : 0), 6500, 3); } }); if (B && V && near){ found(B); toHarvest(B); toCircuit(B); } }) /* the land round the village, the lake, the Mountain (world-beyond.js); S.BEYOND = false and the village ends at its fence */; Promise.all(rest.map(function(p){ return Promise.resolve(p).catch(function(){}); })).then(function(){ S.whole = true; feels(); setTimeout(portraits, 2500); }); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
+    await said_; var k = mySpot(), away = k && !V.map.home(k.x, k.z), mine_ = k && !away && back(k), at = mine_ || arrive(), more_ = V.more(); more_.catch(function(){}); me = who(); V.day(day()); await V.G.add(ME, { avatarId: me.avatarId, look: me.look, me: true, at: at, name: me.name });
+    if (away){ var ln_ = $("sqLine"); ln_.textContent = TO[k.p] ? w("backAt", { at: l(TO[k.p]) }) : w("backTo"); ln_.classList.add("on"); V.step(0); V.go(); mine_ = await outThere(k, more_); if (!V) return; ln_.classList.remove("on"); if (mine_) setDown(at = mine_); else k = null; } own_ = { x: at[0], z: at[1], q: at[2], mine: !!mine_ && Math.hypot(at[0] - k.x, at[1] - k.z) < 3 };
+    screen(); var laid_ = water().then(guide, guide), rest = [wheels().then(function(){ if (k && k.r && TPSpot.now() - k.t < 864e5 && J && !riding()) J.R.Z.call(); }), laid_, two(), tree(laid_)]; meet(); V.look.to.yaw = V.look.yaw = at[2] + Math.PI; V.step(0); V.go(); el.classList.add("open"); paint(); if (root.TPQuiet) TPQuiet({ view: el, busy: function(){ return !!(open_ || U && U.open || root.TPFloat && TPFloat.now || X && (X.card || X.nudged || near && near.words.now) || V && V.spying || dozing || el.classList.contains("snap") || el.querySelector(".vl-ask")); } }).start(); rest.push(more_.then(trader, trader).then(jobs)); if (root.TPSfx && TPSfx.preload) setTimeout(function(){ TPSfx.preload([].concat.apply([], Object.keys(BODY).map(function(k){ return BODY[k]; }))); }, 3500); if (S.BEYOND !== false) S.wide = rest[rest.length - 1].then(function(){ return V && V.outside(); }).then(function(B){ if (B && V && near) B.benches.forEach(function(b){ V.benches.push(b); seat_(b); }); if (B && B.door && V && near) near.add({ id: "door:hall", at: B.door.at, r: 2.6, icon: X.icons.door, word: W.knock, can: function(){ return !(S.shops && S.shops.open && S.shops.open()); }, go: function(){ B.door.knock(); play("knock"); line(w("hall").replace("{n}", root.TPWorld ? TPWorld.pages().length : 0), 6500, 3); } }); if (B && V && near){ found(B); toHarvest(B); toCircuit(B); } }) /* the land round the village, the lake, the Mountain (world-beyond.js); S.BEYOND = false and the village ends at its fence */; Promise.all(rest.map(function(p){ return Promise.resolve(p).catch(function(){}); })).then(function(){ S.whole = true; feels(); setTimeout(portraits, 2500); }); music(); if (root.TPHelper && TPHelper.ON && TPHelper.kept().on) aide();
     setInterval(function(){ if (V && !document.hidden){ V.day(day()); if (!S.finds) brook(); if (near && V.beyond && V.beyond.slide && V.G.me && V.G.me.y > 150){ var a0 = root.TPSlide.at(0), d0 = Math.hypot(V.G.me.x - a0.x, V.G.me.z - a0.z); if (d0 < 9 && d0 > 2) near.say(W.slide, { hint: "slide", ms: 4500 }); } var at_ = whereabouts(); if (at_ !== where_){ where_ = at_; if (X) X.paint(); } } }, 250); TPDay.on(function(n){ if (V && !document.hidden) near.say(n.dark ? W.dusk : W.dawn, { hint: n.dark ? "dusk" : "dawn", rank: 2, ms: 4500 }); if (X) X.paint(); });
   } catch(e){ console.warn("village", e); dry(); if (S.tree){ S.tree.end(); S.tree = null; } if (U){ U.end(); U = null; } if (chart){ chart.end(); chart = null; } if (lead){ lead.end(); lead = null; } if (X){ X.end(); near.end(); X = near = null; } if (S.guide){ S.guide.end(); S.guide = null; } if (S.trader){ S.trader.end(); S.trader = null; } if (S.shops){ S.shops.end(); S.shops = null; } if (S.jobs){ S.jobs.end(); S.jobs = null; } if (S.finds){ S.finds.end(); S.finds = null; } if (S.field){ S.field.end(); S.field = null; } if (S.farm){ S.farm.end(); S.farm = null; } if (S.race){ S.race.end(); S.race = null; } if (S.circuit){ S.circuit.end(); S.circuit = null; } if (V){ V.end(); V = null; } laid(); }
 }
@@ -210,10 +251,10 @@ function ownSaid(){ var m = root.TPOwnMoves && TPOwnMoves.of(me.avatarId); if (m
 function wingsSaid(){ if (hops_ > 3 && !wingsSaid.once && !(near.busy && near.busy())){ wingsSaid.once = 1; near.say(W[touch() ? "flyT" : "flyK"], { hint: "wings", ms: 4800 }); } }
 /* not everybody on one stone: somewhere on the south side, turned to the fountain. Whoever left a garage together (way-out.js, ?with=SEED.N) stands side by
    side: the same seed finds the same free row of six on every page, and N is one's own place in it, from the middle outwards */
-function arrive(){
-  var T = /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
+function arrive(alone){
+  var T = alone ? null : /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
   function side(i, x, z, q){ var d = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 1.35; return [x + Math.cos(q) * d, z - Math.sin(q) * d]; }
-  for (var i = 0; i < 160; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]); }) : !V.map.free(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
+  for (var i = 0; i < 160; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]) && roomFor(p[0], p[1]); }) : !V.map.free(x, z) || !roomFor(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
   return some || [0, 12, Math.PI];
 }
 function laid(){ flat = true; document.body.classList.add("is-flat"); $("sqFlat").classList.remove("hidden"); paint(); tree(); }
@@ -325,7 +366,7 @@ var stepAt = 0; function steps(mine){ var n = performance.now(); if (n - stepAt 
 
 /* ── the others ── (square-net.js); without an account, or before the rules for it are in force, one walks about alone */
 function meet(){
-  if (S.net || !V || !RRG.user || !root.TPSquareNet) return; var names = blockedNames(), see = TPSee.now(); if (!see || see === "off") return;      // hidden: not a word goes out, and nobody is listened to
+  if (S.net || !V || !own_ || !RRG.user || !root.TPSquareNet) return; var names = blockedNames(), see = TPSee.now(); if (!see || see === "off") return;      // hidden: not a word goes out, and nobody is listened to
   S.net = TPSquareNet.join({ db: RRG._db, uid: RRG.user.uid, near: V.light ? 10 : 16, seat: { n: RRG.username(), a: me.avatarId, l: me.look ? JSON.stringify(me.look) : null, h: S.h || null }, blocked: names, see: see, sure: root.TPStatus && TPStatus.sure ? function(){ return TPStatus.sure(RRG._db, RRG.user && RRG.user.uid); } : null, friends: friends(), may: function(n){ return S.WHO !== "friends" && see !== "friends" || friend(n); }, on: {
     in: function(id, p, f){ S.people[id] = p; V.G.add(id, { avatarId: p.avatarId, look: p.look, at: [f[0], f[1], 0], way: ways[id], name: p.name }).then(function(){ if (!S.people[id]) return; if (ways[id]) V.G.told(id, ways[id]); if (J){ J.stands(id, parked[id] || ""); J.came(id); } theirs(id); }).catch(function(){}); },
     out: function(id){ if (V.aid) V.aid.send(id); delete S.people[id]; delete ways[id]; delete rode[id]; delete parked[id]; if (J) J.gone(id); if (S.water) S.water.out(id); if (S.two) S.two.out(id); V.G.leave(id); if (open_ === "who:" + id) overDraw(""); if (fiveFrom === id || fiveTo === id){ fiveFrom = fiveTo = ""; sheet(); } }, dress: function(id, p){ var was = S.people[id] || {}, same = was.avatarId === p.avatarId && JSON.stringify(was.look) === JSON.stringify(p.look); S.people[id] = p; if (same) return theirs(id); if (J) J.gone(id); Promise.resolve(V.G.dress(id, p)).then(function(){ if (J && S.people[id] && rode[id]) J.told(id, rode[id]); }); theirs(id); },
@@ -397,9 +438,9 @@ function sheet(){
    is listened to; fifteen: out, and the place is free for somebody else. One press brings one back */
 var pals = "", DOZE = 5 * 60000, OUT = 15 * 60000;
 function awake(){ last = Date.now(); if (dozing){ dozing = false; el.classList.remove("doze"); line("", 0, 0, "doze"); if (S.net){ S.net.near(S.many); S.net.act("doze", RRG.serverNow(), "off"); } if (V && !diving()) V.go(); } if (S.net) S.net.alive(); }
-function quietly(){ var q = Date.now() - last; if (!V || open_ === "out") return; if (q > DOZE && diving()){ S.water.dive.out(); return; } if (q > OUT){ if (S.net){ S.net.leave(); S.net = null; gather(); } V.stop(); overDraw("out"); return; } if (q > DOZE && !dozing){ dozing = true; el.classList.add("doze"); if (S.net){ S.net.act("doze", RRG.serverNow()); S.net.near(0); } line(w("doze"), OUT, 0, "doze"); V.stop(); } }
+function quietly(){ var q = Date.now() - last; if (!V || open_ === "out") return; if (q > DOZE && diving()){ S.water.dive.out(); return; } if (q > OUT){ if (S.net){ S.net.leave(); S.net = null; gather(); } V.stop(); overDraw("out"); return; } if (q > DOZE && !dozing){ dozing = true; put_away(); el.classList.add("doze"); if (S.net){ S.net.act("doze", RRG.serverNow()); S.net.near(0); } line(w("doze"), OUT, 0, "doze"); V.stop(); } }
 ["pointerdown", "pointermove", "keydown", "wheel"].forEach(function(n){ root.addEventListener(n, function(){ if (open_ !== "out") awake(); }, { passive: true, capture: true }); });
-setInterval(function(){ quietly(); if (S.net && V){ var f = Object.keys(friends()).sort().join(); if (f !== pals){ pals = f; S.net.friends(friends()); } } if (S.net && V && !dozing){ var p = V.G.me; if (p) S.net.here(p.x, p.z); } }, 2500);
+setInterval(function(){ quietly(); keep(); /* on this device alone: should the tab be gone without a word */ if (S.net && V){ var f = Object.keys(friends()).sort().join(); if (f !== pals){ pals = f; S.net.friends(friends()); } } if (S.net && V && !dozing){ var p = V.G.me; if (p) S.net.here(p.x, p.z); } }, 2500);
 
 /* ── what lies over it ── */
 function put(e, h){ if (e._h !== h){ e._h = h; e.innerHTML = h; } }
@@ -546,10 +587,10 @@ function framed(pic){
   c.toBlob(function(b){ if (!b) return; photo = b; if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(b); overDraw("photo"); }, "image/jpeg", .92);
 }
 function save(share){ var name = "13 Pages " + new Date().toISOString().slice(0, 10) + ".jpg", f = new File([photo], name, { type: "image/jpeg" }); if (share && navigator.canShare && navigator.canShare({ files: [f] })){ navigator.share({ files: [f] }).catch(function(){}); return; } var a = document.createElement("a"); a.href = photoUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
-function go(url){ keep(true); kept_ = true; if (S.net) S.net.leave(); rrgGo(url, true); }
+function go(url){ put_away(true); kept_ = true; if (S.net) S.net.leave(); rrgGo(url, true); }
 /* out of the boat first, while my seat in the world still stands: after it the database takes no word from me, and an empty place at the wheel would look taken */
 function ashore(){ try { if (S.water) S.water.W.boats.leave(); } catch(e){} }
-function leave(){ play("leave"); keep(); kept_ = true; ashore(); if (S.net) S.net.leave(); if (/[?&]from=visit\b/.test(location.search)) return rrgGo("house.html", true);      // out of a friend's door: home is still my own
+function leave(){ play("leave"); put_away(); kept_ = true; ashore(); if (S.net) S.net.leave(); if (/[?&]from=visit\b/.test(location.search)) return rrgGo("house.html", true);      // out of a friend's door: home is still my own
   if (history.length > 1 && document.referrer.indexOf(location.origin) === 0) history.back(); else rrgGo("home.html", true); }
 
 /* ── hands ── */
@@ -579,8 +620,8 @@ function still(){ keys = {}; R.stop(); push(); } root.addEventListener("blur", s
 /* ── the page ── */
 function all(){ renderShell(); if (!guard()) return; var n = who(); if (n) enter(); meet(); if (S.tree && S._u !== (RRG.user ? RRG.user.uid : "")){ S._u = RRG.user ? RRG.user.uid : ""; S.tree.changed(); } if (V && n && me && JSON.stringify(n) !== JSON.stringify(me)){ me = n; portraits(); V.G.dress(ME, n); if (S.net) S.net.dress({ a: n.avatarId, l: n.look ? JSON.stringify(n.look) : null }); } if (flat) paint(); }
 document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); document.title = "13 Pages — " + w("title"); paint(); sign(); });
-root.addEventListener("pageshow", function(){ kept_ = false; }); document.addEventListener("visibilitychange", function(){ if (document.hidden) keep(); });
-root.addEventListener("pagehide", function(){ keep(); kept_ = true; ashore(); if (S.net) S.net.leave(); });
+root.addEventListener("pageshow", function(){ kept_ = false; }); document.addEventListener("visibilitychange", function(){ if (document.hidden) put_away(); });
+root.addEventListener("pagehide", function(){ put_away(); kept_ = true; ashore(); if (S.net) S.net.leave(); });
 root.addEventListener("pageshow", function(e){ if (e.persisted) location.reload(); });
 renderShell(); RRG.applyI18n(document); paint(); if (S.ON && (rrgCachedIdentity() || guestComplete())) enter(); RRG.init(); RRG.onChange(all);
 })(window);
