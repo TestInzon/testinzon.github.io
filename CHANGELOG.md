@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.889.0] — 2026-12-30 AEDT — "Go in" stays right up to the door, and nothing you can press hides anything else
+
+- **Why:** the owner, 29 Dec 2026: "When I go right up to the door of "Whats that verse again?" The "Go in" button disappears. Ensure this is fixed. And that double triple interactions with things around you shouldn't override what can be pressed".
+- **Two causes.** The button measured from one spot before the house, and that house has a porch: its wall stands almost four metres behind the spot. And whoever leaned against a wall counted as being up in the air, where nothing on the ground is offered. The second one took the button away at three more doors, two stalls, the tree of verses, the mill, at benches one stepped onto and beside the quokka.
+- **Now** a door and a stall count all the way to their wall (`to` in near.js, measured on the walk map in square-walk.js). Only a real roof or a real height counts as up there: more than 1.5 m for almost a second, or more than 4 m at once.
+- **Several things at one spot:** the blue button stays at the foot and is never moved by what comes later. The second is white, above it. Until now a third one was simply lost: a small round "+1" says how many more there are and opens them above. On a computer E, F, then X and 1 to 9.
+- **Nothing changes under a thumb:** what stands there keeps its place as long as it can be done. Two change places only after .9 s, never while a finger is down, and a press within .3 s of a change never does the new thing.
+- **What one came for comes first:** a door, a stall, a merchant before a bench, a parked vehicle or a boat, and the water last.
+- **From a seat or a vehicle** that stands or rolls slowly "Go in" can be pressed as well, under "Get off". Beside a friend's vehicle one's own can be had too.
+- **A high five that somebody asks for** took the stick and all buttons away until it was answered. Now it lies above them and all of them work.
+- **On a computer** the words on the blue button turned black under the mouse. Now they stay white.
+- **For the code:** `on: true` for what goes from a seat too, `near.has(id)`, `near.more`; float.js: `aside: true` for somebody who asks in passing. The plan: 13pages/friends-together/SCREEN.md.
+- **Checks:** tests/near-all.mjs walks up to everything that is registered from eight sides until it touches, reads whatever is added later by itself, goes to every house with all ten characters, and presses one to four things at one door at seven screen sizes, English and Korean. tests/check-v2-near.js holds the sums. The walk finds the old fault on the version before.
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet.
+
 ## ✨ [2.888.0] — 2026-12-30 AEDT — Ghost Admin: look in without being seen
 
 - **Why:** the owner, 30 Dec 2026: "For admins, allow to hide from everyone and not needing to interact with them", "But can still see them", "Ghost admin in status is alternate inside "Appear offline"", "Tap and hold on plain offline and ghost admin shows what it does regularly and for overworld"

@@ -253,7 +253,7 @@ root.TPJobs = function(o){
   TPShells.onChange(function(){ if (!dead) sync(); }); function again(){ if (dead) return; was = ""; sync(); if (f && view === "list") list(list.fresh); else if (f && !view.indexOf("card:")) detail(view.slice(5)); else if (f && view === "stamp") f.leave(); } document.addEventListener("tp-lang-change", again);
   sync();
   var J = here = { met: met, marked: marked, saw: saw, draw: draw, pins: pins, map: map, hello: hello, look: look, mine: mineToo, toBoard: toBoard, core: C, get state(){ return mine(); }, aim: aim, get line(){ return line; }, take: take, act: act, lead: lead, spot: spot, get open(){ return f; }, made: function(){ return P; }, get light(){ return light; }, get held(){ return held; }, get holds(){ return holding; },
-    tap: function(id){ if (id !== "postie") return false; if (near.now === "postie" || near.two === "postie") hello(); else { var a = front(POSTIE, POSTIE[2], 1.7); V.walk(a[0], a[1], POSTIE[2] + Math.PI); } return true; },
+    tap: function(id){ if (id !== "postie") return false; if (near.has("postie")) hello(); else { var a = front(POSTIE, POSTIE[2], 1.7); V.walk(a[0], a[1], POSTIE[2] + Math.PI); } return true; },
     end: function(){ dead = true; here = null; if (f) f.end(); clearTimeout(hold_); document.removeEventListener("tp-said", onSaid); document.removeEventListener("tp-did", onDid); document.removeEventListener("tp-lang-change", again); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); ["postie", "board"].concat(added).forEach(function(id){ near.drop(id); }); if (sign) sign.remove(); if (pin) pin.remove(); if (held) held.end(); if (light) light.end(); if (mark) mark.end(); if (P) P.dispose(); } };
   return J;
 };

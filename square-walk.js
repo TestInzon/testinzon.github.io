@@ -7,17 +7,17 @@
      V.G         the company: add, leave, told, do, dance …           V.walk(x, z)  V.toDoor(id)  V.stick(side, ahead)     V.heads(w, h)
      V.shadow(root, { foot, high, ground })      something else that moves: it gets a shadow like the people (world-shadow.js)     V.bare()   who has none
      V.day(k)    1 day, 0 night        V.light(yes)       V.snap(ids)      V.stop() / V.go()       V.end() */
-import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.888.0';
-import { planet } from './planet3d.js?v=2.888.0';
-import { openLand } from './planet-land.js?v=2.888.0';
-import { rim } from './village-rim.js?v=2.888.0';
-import { yard as painted_, fetchYard } from './village-painted.js?v=2.888.0';
+import { THREE, makeSquare, DAY, NIGHT } from './square3d.js?v=2.889.0';
+import { planet } from './planet3d.js?v=2.889.0';
+import { openLand } from './planet-land.js?v=2.889.0';
+import { rim } from './village-rim.js?v=2.889.0';
+import { yard as painted_, fetchYard } from './village-painted.js?v=2.889.0';
 import { lens } from './lens.js';
-import { dazzle } from './water-sun.js?v=2.888.0';
-import { dab, bare } from './world-shadow.js?v=2.888.0';
-import { moves } from './square-move.js?v=2.888.0';
-import { dust } from './sprint-dust.js?v=2.888.0';
-import { company, topOf } from './together3d.js?v=2.888.0';
+import { dazzle } from './water-sun.js?v=2.889.0';
+import { dab, bare } from './world-shadow.js?v=2.889.0';
+import { moves } from './square-move.js?v=2.889.0';
+import { dust } from './sprint-dust.js?v=2.889.0';
+import { company, topOf } from './together3d.js?v=2.889.0';
 import { prefetch } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; }, gatesOf = L => L.flatMap((p, i) => p[3] === 2 ? [[(p[0] + L[(i + 1) % L.length][0]) / 2, (p[1] + L[(i + 1) % L.length][1]) / 2]] : []), HERE = 'village', PLACES = { village: { at: [90, 0, 0], wide: 112 } };
 /* where the houses stand up into the camera's way: cells nobody can walk on, with a roof above them */
@@ -39,6 +39,8 @@ export async function village(o) {
   const amb = new THREE.HemisphereLight(DAY.sky, DAY.ground, DAY.amb), sun = new THREE.DirectionalLight(DAY.sun, DAY.sunK); S.add(amb, sun, sun.target); let day = 1, low = lite, poor = false, tall = roofs(sq), turnOf = 0; const anew = () => { const n = ++turnOf; return roofsSoon(sq).then(f => { if (n === turnOf) tall = f; }); };
   const mark = new THREE.Mesh(new THREE.RingGeometry(.30, .42, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); mark.renderOrder = 2; S.add(mark); let markAt = null, markT = 9;
   const doors = sq.file.doors.map(([id, x, z, q, top]) => ({ id, x, z, q, top, front: [x + Math.sin(q) * 1.5, z + Math.cos(q) * 1.5] })), shops = sq.shops.map(([id, x, z, q]) => ({ id, x, z, q, front: [x + Math.sin(q) * (id === 'ride' ? 3.4 : 2.1), z + Math.cos(q) * (id === 'ride' ? 3.4 : 2.1)] }));
+  /* how far one can go up to a door or a stall: some houses have a porch, and the wall stands more than two metres behind the place one is led to (v2.889.0: right at the door the button was gone) */
+  for (const d of [...doors, ...shops]) { const n = Math.sin(d.q), c = Math.cos(d.q); let k = 0; while (k < 4.5 && map.free(d.front[0] - n * (k + .1), d.front[1] - c * (k + .1))) k += .1; d.to = [d.front[0] - n * k, d.front[1] - c * k]; }
   const near = (x, z) => { if (map.free(x, z)) return [x, z]; for (let r = .5; r < 9; r += .5) for (let i = 0, n = Math.ceil(r * 8); i < n; i++) { const a = i / n * Math.PI * 2, p = x + Math.cos(a) * r, q = z + Math.sin(a) * r; if (map.free(p, q)) return [p, q]; } return null; };
   const passes = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / .25); if (l > 26) return false; for (let i = 0; i <= n; i++) if (!map.free(x0 + (x1 - x0) * i / (n || 1), z0 + (z1 - z0) * i / (n || 1))) return false; return true; };
   const ways = { near, passes, route: (x0, z0, x1, z1) => { const L = map.way(x0, z0, x1, z1); return L ? L.slice(1) : []; } }, floor = { clear: map.free, y: map.height, open: (x, z) => !!map.land && !map.home(x, z), floor: true, shut: () => false };
@@ -126,17 +128,17 @@ export async function village(o) {
     if (mass) mass.step(dt, { cam, eye: eye.toArray(), me: me && !K.eyes ? [me.x, me.z] : null, day });
     shadows_(); gate();
     if (!blind) glass.draw(S, cam, fine && K.z < 1.05 ? { from: .5, to: SHARP + Math.max(0, eye.y - 2) * .8, open: .13 } : null); if (o.drawn) o.drawn(dt);
-    if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
+    if (me) { let best = '', d = 2.5; for (const x of [...doors, ...shops]) { const r = window.TPNear ? TPNear.gap(x.front, x.to, me.x, me.z) : Math.hypot(x.front[0] - me.x, x.front[1] - me.z); if (r < d - (x.id === inHouse ? -.5 : 0)) { d = r; best = x.id; } } if (best !== inHouse) { inHouse = best; if (o.door) o.door(best); } }
   }
   /* ── and the world goes on ── the meadow, the lake, the Mountain (the owner, 29 Dec 2026: "I thought this was meant to be 1 map"). It comes on the side once the village stands. Until it lies
      there, and if it can't come, the village ends at its fence as before; then all that is left of the fence is a piece beside each road, and the gates stand open */
   /* everybody else of a full village, as small pictures (crowd3d.js); fetched only once there are more people than stand here in full */
   let mass = null, massing = false; async function many(list) { if (dead) return; if (mass) return mass.set(list); if (!list.length || massing) return; massing = true;
-    try { const M = await import('./crowd3d.js?v=2.888.0'), c = await M.crowd({ onto: sq.onto, height: map.height, clear: map.free, light: lite, calm: !!o.calm }); if (!dead) { c.group.updateMatrixWorld(true); await window.TPGL.ready(gl, c.group, cam, S, 4000, () => dead); } if (dead) return c.end(); S.add(c.group); mass = c; c.set(list); } catch (e) { massing = false; } }
+    try { const M = await import('./crowd3d.js?v=2.889.0'), c = await M.crowd({ onto: sq.onto, height: map.height, clear: map.free, light: lite, calm: !!o.calm }); if (!dead) { c.group.updateMatrixWorld(true); await window.TPGL.ready(gl, c.group, cam, S, 4000, () => dead); } if (dead) return c.end(); S.add(c.group); mass = c; c.set(list); } catch (e) { massing = false; } }
   /* the places on the road that are open. ?lands=none leaves them out (for a look at one thing alone) */ const LANDS = (/[?&]lands=([a-z,]+)/.exec(location.search) || [, 'harvest,circuit'])[1].split(',').filter(n => n === 'harvest' || n === 'circuit');
-  let going = null, slide = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.888.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, yard: yard && yard.woods ? yard : null, clock: () => performance.now(), gone: () => dead, lands: LANDS }); if (!B || dead) { if (B) B.end(); return null; }
+  let going = null, slide = null; const outside = () => going || (going = (async () => { const M = await import('./world-beyond.js?v=2.889.0'), B = await M.beyond({ P, gl, id: HERE, map, u: sq.u, light: lite, shade, yard: yard && yard.woods ? yard : null, clock: () => performance.now(), gone: () => dead, lands: LANDS }); if (!B || dead) { if (B) B.end(); return null; }
     B.step(0, { eye: eye.toArray(), cam: cam.position, eyes: cam, scene: S, day, fine: 0, vh: h }); B.group.updateMatrixWorld(true); await window.TPGL.ready(gl, B.group, cam, S, 6000, () => dead); if (dead) { B.end(); return null; } S.add(B.group); out = B; if (yard && yard.woods) yard.taken = true;  for (let i = 0; i < 90 && !dead && (later.length || kept.length || i < 3); i++) await new Promise(r => setTimeout(r, 34)); if (dead) return null;
-    window.TPSlide.over(B.field); B.lay(); slide = await (await import('./mountain-slide3d.js?v=2.888.0')).slide3d({ P, id: HERE, B, light: lite, rest: window.TPGL.breather(lite ? 3 : 5) }); if (dead) { slide.end(); return null; } B.slide = slide; B.group.add(slide.group); slide.group.updateMatrixWorld(true); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true, S: yard && yard.S }); fence.end(); fence = F; S.add(F.group); for (const n of LANDS) { await B.join(n).catch(e => console.warn('land', n, e)); if (dead) return null; } return B; })().catch(e => { console.warn('beyond', e); return null; }));
+    window.TPSlide.over(B.field); B.lay(); slide = await (await import('./mountain-slide3d.js?v=2.889.0')).slide3d({ P, id: HERE, B, light: lite, rest: window.TPGL.breather(lite ? 3 : 5) }); if (dead) { slide.end(); return null; } B.slide = slide; B.group.add(slide.group); slide.group.updateMatrixWorld(true); sq.u.uRim.value = .35; land.group.removeFromParent(); const all = sq.file.rim || [], n = all.length, near_ = i => { for (let k = -2; k <= 2; k++) if (all[(i + k + n) % n][3] === 2) return true; return false; }, F = rim(P, HERE, all.map((p, i) => [p[0], p[1], p[2], p[3] === 2 ? 3 : near_(i) && near_((i + 1) % n) && p[3] === 1 ? 1 : 0]), { light: lite, open: true, S: yard && yard.S }); fence.end(); fence = F; S.add(F.group); for (const n of LANDS) { await B.join(n).catch(e => console.warn('land', n, e)); if (dead) return null; } return B; })().catch(e => { console.warn('beyond', e); return null; }));
   const loop = n => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || document.hidden) { last = n; return; } const awake = G.me && (G.me.going || G.me.act || G.me.felt) || n - quiet < 9000; if (n - last < (awake ? 14 : 30)) return; if (!window.TPGL.awake(gl, awake ? 17 : 33)) return; const dt = Math.min(.06, (n - last) / 1000 || .016); last = n; picture(dt); };
   /* ── a tap ── somebody, a house, a stall, or the ground */
   const ray = new THREE.Raycaster(), mid = new THREE.Vector3(), hits = (x, y, z, r) => { P.show(HERE, x, y, z, mid); const l = mid.sub(ray.ray.origin).dot(ray.ray.direction); return l > 0 && ray.ray.distanceToPoint(P.show(HERE, x, y, z, mid)) < r ? l : 0; };

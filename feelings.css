@@ -12,7 +12,7 @@
 .sq .fe-cell kbd{ display:none; } .sq .fe-cell:focus-visible{ outline:3px solid var(--accent); outline-offset:-2px; }
 .sq .fe-pad .fe-cell.pick{ z-index:2; background:var(--accent); color:var(--on-accent, #fff); transform:translateY(-14px) scale(1.14); box-shadow:0 10px 24px rgba(10,60,140,.35); } .sq .fe-pad .fe-cell.pick:nth-child(n+5){ transform:translateY(-5px) scale(1.1); }   /* the lower ones never lie on the words of the upper ones */
 /* what lies under the eight goes meanwhile */
-@container (max-width:640px){ .sq.fe-open :is(.ws-row, .sq-stick, .nr-go){ opacity:0; pointer-events:none; } } .sq.fe-open .sq-stick{ opacity:0; } .sq.fe-open .ws-nudge{ opacity:0; }
+@container (max-width:640px){ .sq.fe-open :is(.ws-row, .sq-stick, .nr-go, .nr-more){ opacity:0; pointer-events:none; } } .sq.fe-open .sq-stick{ opacity:0; } .sq.fe-open .ws-nudge{ opacity:0; }
 /* the bubble at the head: the sign and the word */
 .sq .vl-says.fe{ max-width:none; padding:0; border-radius:24px; font-size:1.02rem; font-weight:700; white-space:nowrap; } .fe-in{ position:relative; z-index:1; display:flex; align-items:center; gap:7px; min-height:46px; box-sizing:border-box; padding:0 16px 0 10px; border-radius:24px; } .fe-in:not(:has(b)){ padding:0 9px; } .fe-in b{ font-weight:700; }
 .fe-in[data-sq]{ pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent; } .sq .vl-says.fe:has([data-sq]):active{ transform:scale(.95); }
