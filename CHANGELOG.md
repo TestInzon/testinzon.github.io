@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1000.0] — 2026-12-30 AEDT — The last small mismatches of the cosy look
+
+- **The shop on a small phone, or one on its side:** what you have chosen stays in sight with its picture and price
+- **Names in a crowd** no longer lie on each other, on the houses' names or on the round map, and "Talk to me!" steps aside
+- **The book quokka:** the answer that holds now is yellow with a dark tick, like everything else you have chosen
+- **"Who comes along?"** has an arrow back to the bag
+- **Badge names** stand whole on two lines in My house and in a friend's window
+- **"Encourage"** has the same raised buttons as every other window, two in a row on a phone
+- Easier to read: the tick in "Who sees me", the place's sign, the helpers' names and the Musical Conch on the smallest phones
+
 ## ⚡ [2.999.0] — 2026-12-30 AEDT — 13 Overworld opens sooner on a slow connection
 
 - The place's song, the brook and the icons on the signs (about 1 MB) are asked for as the world appears. Before, they took the line away from what one waits for. The round map's picture lets the rest go first.

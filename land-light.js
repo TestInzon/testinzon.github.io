@@ -1,6 +1,6 @@
 /* land-light.js · the light, the haze and the window of the village and of the land round it, for whatever stands there and is drawn by a shader of its own
    (world-beyond.js, painted3d.js, world-woods.js, village-painted.js). By the same sums as the village's own (impostor-3d/world.js), so that no seam shows at any hour. */
-import { COVER } from './world-still.js?v=2.999.0';
+import { COVER } from './world-still.js?v=2.1000.0';
 /* the bench I sit on hides nobody: it is part of the picture (the owner, 30 Dec 2026: "it would have been great photo opportunity if it's showing"). uSit: its middle and half its width, uSitA: the way it runs; w = 0: I sit on none */
 const MINE = `uniform vec4 uSit; uniform vec3 uSitA; bool mine_(vec3 p) { if (uSit.w <= 0.) return false; vec3 s = p - uSit.xyz; float a = dot(s, uSitA); return abs(a) < uSit.w && length(s - uSitA * a) < .82; } `;
 export const HEAD = MINE + 'uniform float uDay, uDim, uT; uniform vec3 uHz, uHn, uHd; varying vec3 vP; varying float vD; ' + COVER, HAZE = 'col *= still(vP, vD, uDay); rainy(col, vP, vD, uDay); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay), hz); ';

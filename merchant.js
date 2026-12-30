@@ -143,7 +143,7 @@ function footBuy(){
   var i = X.item, cost = i && C().price(i), have = T().have(), f = T().fmt; if (X.busy === "slow") return "<p>" + esc(t("slow")) + "</p>";
   if (X.said) return '<p class="is-good">' + esc(X.said) + "</p>";
   if (!i) return "<p>" + esc(t("pick")) + "</p>";
-  var top = '<p class="mc-what"><b>' + esc(TPGoods.name(i)) + "</b> " + esc(TPGoods.line(i)) + "</p>";
+  var top = '<p class="mc-what"><b>' + esc(TPGoods.name(i)) + "</b> <span>" + esc(TPGoods.line(i)) + "</span></p>";
   if (T().owned(i)) return top;
   if (have < cost) return top + '<div class="mc-bar"><i style="width:' + Math.round(1000 * have / cost) / 10 + '%"></i></div><p>' + esc(t("need", { a: f(have), b: f(cost) }) + " " + t("needF")) + "</p>";
   if (T().guest()) return top + "<p>" + esc(t("guestP")) + '</p><button type="button" class="primary" data-mc="signin">' + esc(t("guest")) + "</button>";
