@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.896.0] — 2026-12-30 AEDT — In the race nobody stands in anybody, and the road stays in view
+
+- **Wommy's car**: its two lamps looked like a second pair of eyes from behind; now they sit low at the sides, in chrome.
+- **In a crowd** everybody keeps a vehicle's width from the others, to the eye only: nobody loses speed. Gliders fly a little higher.
+- **Whoever comes between the camera and you** turns see-through, so the next arch stays in sight.
+- **Sealing on small phones**: every word to tap and the Done button are in sight.
+
 ## 🐛 [2.895.0] — 2026-12-30 AEDT — A left boat's time keeps clear of other words
 
 - **The gap:** "Back to the jetty in 4:30" gives way to whatever other words are in the picture ("Talk to me!", names, houses): it moves to the nearest free place, at least ten pixels away, softly and without jumping to and fro, and goes back over its boat once there is room.

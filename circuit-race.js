@@ -24,7 +24,7 @@ var W = {
 };
 var FLAG = '<path d="M5 21V4M5 5h14v9H5M9.7 5v9M14.3 5v9M5 9.5h14"/>', CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg>';
 var SLOTS = [1, 2, 3], NAMES = ["Ezra", "Lydia", "Silas", "Priscilla", "Apollos", "Phoebe", "Timothy", "Tabitha", "Caleb", "Ruth", "Josiah", "Miriam", "Titus", "Eunice", "Esther", "Boaz", "Gideon", "Hannah", "Joel", "Simeon"], FACES = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
-var BOT_SEATS = [1, 2, 3, 7, 6, 5, 4], SEAT_ORDER = [0, 4, 5, 6, 7, 3, 2, 1], SHUT = 4000 /* nobody joins in the last seconds */, LIGHTS = 3000, ZONE = 175;
+var BOT_SEATS = [1, 2, 3, 7, 6, 5, 4], SEAT_ORDER = [0, 4, 5, 6, 7, 3, 2, 1], SHUT = 4000 /* nobody joins in the last seconds */, LIGHTS = 3000, ZONE = 175, FLY = 1.9 /* how high a glider flies over the road: its rider's feet above the seats of the others */;
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 function fill(s, p){ return s.replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] !== undefined ? p[x] : m; }); }
 function both(k, p){ return W[k].map(function(s){ return fill(s, p); }); }
@@ -90,16 +90,19 @@ root.TPCircuitRace = { W: W, open: function(o){
       setTimeout(function(){ if (F.over || dead) return; V.G.add(b.pid, { avatarId: b.avatarId, look: b.look, at: [p[0], p[1], q], detail: "light", name: b.name }).then(function(x){ if (!x) return; if (F.over || dead){ V.G.leave(b.pid); return; } b.here = true; seat(b); }).catch(function(){}); }, i * 60); }); return F;
   }
   function kindOf(b){ return b.kind === "glider"; }
-  function seat(b){ var z = Z(); if (!z) return; var s = shown(b, now()), m = root.TPRide.start(b.kind, s.x, s.z, s.q, 0); m.v = s.v; if (kindOf(b)){ m.air = true; m.h = 1.25; m.alt = s.h; } z.told(b.pid, root.TPRide.write(m, now())); var a = z.all.get(b.pid); if (a && a.on) a.on = { m: a.on.m, at: function(ms){ return shown(b, ms + 160); } }; }
+  function seat(b){ var z = Z(); if (!z) return; var s = shown(b, now()), m = root.TPRide.start(b.kind, s.x, s.z, s.q, 0); m.v = s.v; if (kindOf(b)){ m.air = true; m.h = FLY; m.alt = s.h; } z.told(b.pid, root.TPRide.write(m, now())); var a = z.all.get(b.pid); if (a && a.on) a.on = { m: a.on.m, at: function(ms){ return shown(b, ms + 160); } }; }
   /* a spot on the road as the vehicles want it: x, z, which way, how fast */
-  function pose(u, side, v, vs, fly){ var p = C.place(u, side), d = C.spot(u), q = Math.atan2(d.tx, d.tz) - (v > .4 ? Math.atan2(vs, Math.max(3, v)) : 0); return { x: p[0], z: p[1], q: q, v: Math.min(16.9, Math.hypot(v, vs)), h: fly ? land.ground(p[0], p[1]) + 1.25 : null }; }
+  function pose(u, side, v, vs, fly){ var p = C.place(u, side), d = C.spot(u), q = Math.atan2(d.tx, d.tz) - (v > .4 ? Math.atan2(vs, Math.max(3, v)) : 0); return { x: p[0], z: p[1], q: q, v: Math.min(16.9, Math.hypot(v, vs)), h: fly ? land.ground(p[0], p[1]) + FLY : null }; }
   function shown(b, ms){ var f = b.run.at(ms - b.info_t), s = pose(f.u + b.back, clamp(f.side + b.off, -T.half + .8, T.half - .8), f.v, f.vs, kindOf(b)), g = b.run.at(ms - b.info_t + 120), e = pose(g.u + b.back, g.side, g.v, g.vs); s.w = turnTo(s.q, e.q) / .12; return s; }
-  /* a lane full of vehicles: nobody drives through anybody. Whoever is a bot moves aside or hangs back a little, only to the eye; when it is home counts as before */
+  /* a lane full of vehicles: nobody stands in anybody. Whoever is a bot or a friend moves aside, or hangs back a little where the road is full, only to the eye; when it is home, counts as before.
+     The sums, and how big everybody is: circuit-race-core.js, apart */
   function apart(F, dt){
-    var L = [], n = now() - F.info.t, B = F.bots.map(function(b){ var f = b.run.at(n), x = { b: b, u: f.u + b.back, side: f.side + b.off, m: 1 }; x.last = f.u > T.end - 25; return x; }); if (R && R.s) L.push({ u: R.s.u, side: R.s.side, m: 0 }); if (R) R.all.forEach(function(x){ if (x.person && !x.gone && x.at) L.push({ u: x.u, side: x.at.side, m: 0 }); }); L = L.concat(B);
-    for (var i = 0; i < L.length; i++) for (var j = Math.max(i + 1, L.length - B.length); j < L.length; j++){ var a = L[i], c = L[j], du = c.u - a.u, ds = c.side - a.side, mine = !i && R && R.s && du < 0, q = Math.hypot(du / (mine ? 6.6 : 3.5), ds / (mine ? 2.5 : 2.1)); /* whoever is right behind me would stand between the eye and me */ if (q >= 1) continue; var e = Math.min(1, (1 - q) * 1.6), w = a.m ? .5 : 1, x = (ds < 0 || !ds && j % 2 ? -1 : 1) * e * 5 * dt, y = (du < 0 || !du && i < j ? -1 : 1) * e * 8 * dt; c.b.off += x * w; c.b.back += y * w; if (a.m){ a.b.off -= x * w; a.b.back -= y * w; } }
-    B.forEach(function(x){ var b = x.b, k = Math.exp(-dt * (x.last ? 2.6 : .7)), f = b.run.at(n).side, m = T.half - .9; b.off = clamp(clamp(b.off * k, -2.4, 2.4), -m - f, m - f); b.back = clamp(b.back * k, -7, 2); if (n < 0) b.off = b.back = 0; });
+    var n = now() - F.info.t, L = [], mine = !!(R && R.info.seed === F.info.seed), z = Z(), B = K.BODY; if (mine && R.s) L.push({ u: R.s.u, f: R.s.side, nf: R.s.side + R.s.vs * .4, nu: R.s.u + R.s.v * .8, k: B[(z && z.state || {}).kind] || B.car, me: 1 });
+    if (mine) R.all.forEach(function(x){ if (!x.person || x.gone || !x.at || x.home) return; if (x.off == null) x.off = x.back = 0; L.push({ b: x, u: x.u, f: x.at.side, k: B[((z && z.all.get(x.id) || {}).ride || {}).kind] || B.car }); });
+    F.bots.forEach(function(b){ var f = b.run.at(n), e = b.run.at(n + 800); L.push({ b: b, u: f.u, f: f.side, nu: e.u, nf: e.side, k: B[b.kind] || B.car, last: f.u > T.end - 25 }); }); K.apart(L, dt, T.half); if (n < 0) F.bots.forEach(function(b){ b.off = b.back = b.vo = b.vb = 0; });
   }
+  /* a friend moved aside to the eye: their line on the wire stays as it is, only where it is drawn is shifted */
+  function moved(x){ var z = Z(), a = z && z.all.get(x.id); if (!a || !a.on || a.on.race) return; var on = a.on, to = Object.create(on); to.race = 1; to.at = function(ms){ var s = on.at(ms); if (!x.off && !x.back || !R) return s; var d = C.spot(x.u), l = Math.hypot(d.tx, d.tz) || 1, p = C.place(x.u, 0), q = C.place(x.u, 1); return Object.assign({}, s, { x: s.x + (q[0] - p[0]) * x.off + d.tx / l * x.back, z: s.z + (q[1] - p[1]) * x.off + d.tz / l * x.back }); }; a.on = to; }
   function arches(info){ if (info.A) return info.A; var S = root.TPCircuitCore.spots(N, info.n, land.w.track.keep || [], function(s){ return Math.abs(T.bend(s)); }); return info.A = K.plan(info.seed, info.n).map(function(A){ return Object.assign(A, { u: S[A.i] + A.lap * N }); }); }
 
   /* ── the board: which verse, which bots ── */
@@ -149,7 +152,7 @@ root.TPCircuitRace = { W: W, open: function(o){
   function drive(st, I, dt){
     if (!R || !R.s) return; var s = R.s, n = now(), g = st.kind === "glider"; if (n < R.info.t){ R.clock = R.info.t; s.v = s.vs = 0; } else { var left = Math.min(150, (n - R.clock) / 1000), turn = Math.abs(I.turn || 0) > .12 ? I.turn : 0; R.clock = n; R.gap = left > .9; /* the phone was asleep: it drove on by itself */ if (turn) R.aim = null; while (left > 0){ var h = Math.min(left, .05); K.rail(s, R.gap && left > .9 ? 0 : R.aim != null ? K.to(s, R.aim) : turn, h, T); left -= h; if (R.phase === "line") set("run"); arch(); } R.gap = false; }
     var u = s.u, x = pose(u, s.side, s.v, s.vs, g), w = dt > 0 ? turnTo(st.q, x.q) / dt : 0; st.w += (clamp(w, -3, 3) - st.w) * Math.min(1, dt * 10); if (n < R.info.t) st.w = 0; st.a = dt > 0 ? st.a + ((x.v - st.v) / dt - st.a) * Math.min(1, dt * 6) : st.a; st.x = x.x; st.z = x.z; st.q = x.q; st.v = x.v; st.mean = st.w; st.turn = clamp(-st.w / 1.6, -1, 1); st.sl = st.kx = st.kz = 0; st.said.length = 0; st.gy = land.ground(x.x, x.z); st.slope = 0; st.ground = "road"; st.wait = 0; st.near = 99; st.earn = st.gy; st.hx = null; st.t += dt;
-    if (g){ st.air = true; st.alt = x.h; st.h = 1.25; st.aim = st.goal = x.h; st.vy = 0; st.fl = 9; st.down = false; st.free = true; st.sp = Math.max(5, x.v); st.gam = 0; }
+    if (g){ st.air = true; st.alt = x.h; st.h = FLY; st.aim = st.goal = x.h; st.vy = 0; st.fl = 9; st.down = false; st.free = true; st.sp = Math.max(5, x.v); st.gam = 0; }
   }
   function arch(){
     var s = R.s; R.me.u = s.u; while (R.a < R.A.length && s.u >= R.A[R.a].u) through(R.A[R.a]); if (!R.me.home && s.u >= T.end){ R.me.home = Math.round(s.t * 1000); home(); }
@@ -178,7 +181,7 @@ root.TPCircuitRace = { W: W, open: function(o){
   function all(){ var L = R.all.filter(function(x){ return !x.gone; }); return L.every(function(x){ return x.sealed; }); }
   function one(){ R.one = performance.now(); o.clip("fanfare", .5); setTimeout(function(){ if (!dead) o.clip("cheer", .6); }, 350); var n = 0, mine = R, t0 = setInterval(function(){ if (dead || R !== mine || ++n > 5) return clearInterval(t0); var p = C.place(T.end + 30 + n * 5, n % 2 ? 4 : -4); C.cheer(p[0], land.ground(p[0], p[1]) + 3, p[1], 1.2); }, 900); R.all.forEach(function(x){ var id = x.bot ? x.pid : x.id; if (V.G.has(id)) V.G.do(id, "cheer", now() + 200); }); paint(); }
   function leave(){
-    if (!R) return; var r = R; say("x"); rise(); R = null; var z = Z(); if (z && z.drive === drive){ z.drive = null; var st = z.state; if (st){ st.said.length = 0; st.pull = 0; if (st.kind === "glider"){ st.down = true; st.fl = 9; } } } cam(false); C.clear(); hears(); X_.quiet(false); if (r.phase === "line" || r.phase === "run") o.play("leave"); scene(""); curtain(false); paint(); fieldsNow(); near.say("", { of: "race" });
+    if (!R) return; var r = R; unveil(); say("x"); rise(); R = null; var z = Z(); if (z && z.drive === drive){ z.drive = null; var st = z.state; if (st){ st.said.length = 0; st.pull = 0; if (st.kind === "glider"){ st.down = true; st.fl = 9; } } } cam(false); C.clear(); hears(); X_.quiet(false); if (r.phase === "line" || r.phase === "run") o.play("leave"); scene(""); curtain(false); paint(); fieldsNow(); near.say("", { of: "race" });
   }
   function scene(k){ if (o.music) o.music(k); }
 
@@ -205,10 +208,18 @@ root.TPCircuitRace = { W: W, open: function(o){
     if (key !== kind){ was = kind; kind = key; since = was && !still() ? 0 : 1; } since = Math.min(1, since + dt / (w === "chase" ? 1.3 : 1.1)); function of(q){ var c = q.replace("+", ""), up = R.cardUp, s; if (c === "home") R.cardUp = q !== c; s = beside(SHOTS[c](tall, far), c); R.cardUp = up; return s; }
     var a = of(kind); if (!(since >= 1 || !was || !R.homeAt && was.indexOf("home") === 0)){ var b = of(was), e = since * since * (3 - 2 * since), round = kind.indexOf("home") === 0 && was === "chase" ? swing(b, a, e) : null; a = round || { eye: a.eye.map(function(x, i){ return mix(b.eye[i], x, e); }), at: a.at.map(function(x, i){ return mix(b.at[i], x, e); }) }; } eye = a.eye; return a;
   }
-  /* whoever drives between the eye and me would fill the picture: not to be seen until there is room again */
-  var veiled = {}, eye = null; function veil(){
-    var L = {}, m = me(), z = Z(), c = eye; if (R && R.s && c && (kind === "chase" || kind.indexOf("home") === 0)){ R.all.forEach(function(x){ var id = x.pid || x.id, p = !x.me && V.G.place(id); if (!p) return; var dx = m.x - c[0], dz = m.z - c[2], l = Math.hypot(dx, dz) || 1, f = ((p.x - c[0]) * dx + (p.z - c[2]) * dz) / l, a = Math.abs((p.x - c[0]) * dz - (p.z - c[2]) * dx) / l, g = x.pid && (z.state && (z.all.get(id) || {}).ride || {}).kind === "glider" ? 1.6 : 0, r = veiled[id] ? .4 : 0, tall = V.cam.aspect < 1; if (f > -3 - g && f < Math.min(l - 1.4 + r, g ? 99 : (tall ? 5 : 3.6) + r) && a < (g ? 2.3 : 1.7) + r) L[id] = 1; }); }
-    Object.keys(Object.assign({}, veiled, L)).forEach(function(id){ var p = V.G.people && V.G.people.get(id), a = z && z.all.get(id); if (!p && !a) return; if (p && p.w && p.w.root) p.w.root.visible = !L[id]; if (a && a.ride && L[id]) a.ride.root.visible = false; }); veiled = L;
+  /* whoever drives between the eye and me, or right before the eye, would fill the picture and hide the next arch: they turn see-through until there is room again.. Each piece of theirs is mixed with what
+     is behind it at the moment it is drawn (blending with a constant): no material has to be made anew, nothing has to be sorted, and it costs a weak device nothing */
+  var veiled = {}, eye = null, seen = new WeakMap(); function see(root_, k){ if (!root_) return; var e = seen.get(root_); if (!e){ if (k >= 1) return; seen.set(root_, e = { k: 1, t: 0, L: [], done: new WeakSet() }); } var was = e.k; e.k = k; if (k >= 1){ if (was < 1) e.L.forEach(function(x){ x[0].renderOrder = x[1]; }); return; }
+    if (performance.now() - e.t > 400){ e.t = performance.now(); root_.traverse(function(m){ if (!m.isMesh || e.done.has(m)) return; e.done.add(m); e.L.push([m, m.renderOrder]); var a = m.onBeforeRender, b = m.onAfterRender, old = null; m.renderOrder += 40;
+      m.onBeforeRender = function(r, S, c, g, q){ a.apply(this, arguments); if (e.k >= 1 || !q || q.blending !== 1 || q.transparent || r.getRenderTarget() && r.getRenderTarget().depthTexture && !r.getRenderTarget().samples) return; old = [q.blending, q.blendSrc, q.blendDst, q.blendAlpha]; q.blending = 5; q.blendSrc = 213; q.blendDst = 214; q.blendAlpha = e.k; };
+      m.onAfterRender = function(r, S, c, g, q){ b.apply(this, arguments); if (old){ q.blending = old[0]; q.blendSrc = old[1]; q.blendDst = old[2]; q.blendAlpha = old[3]; old = null; } }; }); }
+    if (was >= 1) e.L.forEach(function(x){ x[0].renderOrder = x[1] + 40; }); }
+  function unveil(){ Object.keys(veiled).forEach(function(id){ var p = V.G.people && V.G.people.get(id), z = Z(), a = z && z.all.get(id), w = p && p.w && p.w.root; if (w){ see(w, 1); w.visible = true; } if (a && a.ride) see(a.ride.root, 1); }); veiled = {}; }
+  function veil(dt){
+    var L = {}, m = me(), z = Z(), c = eye; if (R && R.s && c && (kind === "chase" || kind.indexOf("home") === 0)) R.all.forEach(function(x){ var id = x.pid || x.id, p = !x.me && V.G.place(id); if (!p) return; var dx = m.x - c[0], dz = m.z - c[2], l = Math.hypot(dx, dz) || 1, f = ((p.x - c[0]) * dx + (p.z - c[2]) * dz) / l, a = Math.abs((p.x - c[0]) * dz - (p.z - c[2]) * dx) / l, fly = ((z && z.all.get(id) || {}).ride || {}).kind === "glider", r = veiled[id] < 1 ? .4 : 0, tall = V.cam.aspect < 1;
+      if (f > -3 - (fly ? 1.6 : 0) && f < (fly ? l - .6 : Math.min(l - 1.2, tall ? 7.6 : 5.3)) + r && a < (fly ? 2.1 : 1.6) + r) L[id] = f < 2.6 || fly ? 0 : .2; else if (f > -2 && f < Math.min(l - .6, tall ? 7.6 : 5.3) + r && a < Math.max(1.6, f * V.cam.aspect * .52) + 1 + r) L[id] = f < 2.6 || fly && f < 4 ? 0 : .45; });
+    Object.keys(Object.assign({}, veiled, L)).forEach(function(id){ var to = L[id] == null ? 1 : L[id], k = veiled[id] == null ? 1 : veiled[id]; k = to < k ? Math.max(to, k - dt * 3.2) : Math.min(to, k + dt * 2.4); var p = V.G.people && V.G.people.get(id), a = z && z.all.get(id), w = p && p.w && p.w.root, v = a && a.ride && a.ride.root; if (!p && !a || k >= 1){ delete veiled[id]; k = 1; } else veiled[id] = k; see(w, k); see(v, k); if (w) w.visible = k > .04; if (v && k <= .04) v.visible = false; });
   }
 
   /* ── the screen ── */
@@ -249,7 +260,7 @@ root.TPCircuitRace = { W: W, open: function(o){
   function follow(dt){
     var n = now() - R.info.t; R.all.forEach(function(x){
       if (x.bot && x.run){ var f = x.run.at(n); x.u = f.u; if (!x.home && n >= x.run.home){ x.home = x.run.home; x.right = x.run.right; x.new = true; } if (!x.sealed && n >= x.run.sealed){ x.sealed = true; x.new = true; } if (x.new){ x.new = false; paint(); } }
-      else if (x.person){ if (!o.people()[x.id]){ if (!x.lost) x.lost = performance.now(); if (!x.gone && performance.now() - x.lost > 9000){ x.gone = true; paint(); } return; } x.lost = 0; var p = V.G.place(x.id); if (!p) return; var a = X_.R.at(p.x, p.z), base = x.a ? R.A[x.a - 1].u - 8 : -40, u = a.s + Math.ceil((base - a.s) / N) * N; x.at = a; if (a.off < 12 && u - base < N * .8) x.u = x.home ? Math.max(T.end, u) : Math.min(u, T.end + 60); }
+      else if (x.person){ if (!o.people()[x.id]){ if (!x.lost) x.lost = performance.now(); if (!x.gone && performance.now() - x.lost > 9000){ x.gone = true; paint(); } return; } x.lost = 0; var p = V.G.place(x.id); if (!p) return; moved(x); var a = X_.R.at(p.x, p.z), base = x.a ? R.A[x.a - 1].u - 8 : -40, u = a.s + Math.ceil((base - a.s) / N) * N; if (x.off){ a = Object.assign({}, a, { side: a.side - x.off, s: a.s - (x.back || 0) }); } u = a.s + Math.ceil((base - a.s) / N) * N; x.at = a; if (a.off < 12 && u - base < N * .8) x.u = x.home ? Math.max(T.end, u) : Math.min(u, T.end + 60); }
     });
     if (R.phase === "run" && n > 4000 && !R.overs) R.overs = {}; if (R.overs && R.phase === "run") R.all.forEach(function(x){ if (x.me || x.gone) return; var d = R.me.u > x.u + 1.5 ? 1 : R.me.u < x.u - 1.5 ? -1 : 0; if (d && R.overs[x.id] === -d && d > 0) o.play("racePass"); if (d) R.overs[x.id] = d; });
     if (R.phase === "home"){ var h = performance.now() - R.homeAt; if (!R.cardUp && h > 3400){ R.cardUp = true; paint(); } if (!R.one && R.cardUp && !R.sealing && R.me.sealed && all()) one(); if (R.one && !R.oneOver && performance.now() - R.one > 5200){ R.oneOver = true; paint(); } }
@@ -264,12 +275,12 @@ root.TPCircuitRace = { W: W, open: function(o){
     if (dead) return; var m = me(); if (!m) return; inside = Math.hypot(m.x - land.w.mid[0], m.z - land.w.mid[1]) < ZONE;
     if ((slow -= dt) <= 0){ slow = .4; listen(); if (R && R.slot != null && R.s){ look(); early(); } /* somebody's name and face may come later than their place on the grid */ fieldsNow(); offer(); if (R && R.slot != null && !net() && R.phase === "line" && !R.solo){ R.solo = true; } }
     for (var k in fields) apart(fields[k], dt); if (!R) return; if (R.s && !me().riding && R.phase !== "line" && !R.sealing && performance.now() - R.since > 8000 && !(Z() || {}).state) return leave();
-    if (R.phase === "run" && R.s) rise_(); follow(dt); veil(); if (R && (beat -= dt) <= 0){ beat = .08; ticks(); }
+    if (R.phase === "run" && R.s) rise_(); follow(dt); veil(dt); if (R && (beat -= dt) <= 0){ beat = .08; ticks(); }
   }
   var langs = function(){ [".cr-card", ".rc-so", ".rc-next", ".cr-one"].forEach(function(s){ q(s)._h = null; }); if (R && Rv()) paint(); on_ = ""; }; document.addEventListener("tp-lang-change", langs);
   return { step: step, told: told, desk: desk, leave: leave, ready: ready, seal: seal, el: el, wire: wire, lines: lines, fields: fields, start: start, core: K, T: T, get R(){ return R; }, get on(){ return !!R; }, get busy(){ return busy; },
     screen: function(){ return !R ? null : R.phase === "run" ? { stick: false, jump: true, bag: true, map: true } : { stick: true, jump: true, bag: true, map: true }; },
-    veiled: function(id){ return !!veiled[id]; },
+    veils: function(){ return veiled; }, veiled: function(id){ return veiled[id] < .6; },
     name: function(id){ if (R && (R.phase === "run" || which() === "chase" || which() === "one")) return ""; /* on the road the faces are enough: only people wear their names */ for (var k in fields){ var b = fields[k].bots.filter(function(x){ return x.pid === id; })[0]; if (b) return named(b); } return ""; },
     end: function(){ if (R) leave(); dead = true; if (wire.off) wire.off(); Object.keys(fields).forEach(function(k){ fields[k].end(); }); near.drop("racego"); near.drop("racejoin"); removeEventListener("keydown", key); document.removeEventListener("tp-lang-change", langs); el.remove(); o.host.classList.remove("cr-on"); } };
 } };
