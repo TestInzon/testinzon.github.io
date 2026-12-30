@@ -64,7 +64,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check("and those", far >= 2);
   check("those were found too", named > 12);
   // The names inside a profile: users/<uid>/profile/<name>. They stay (name, avatar, friends' stickers …) or go (what others see of My house, one's part in the week's job): the reset script has the same lists
-  const P_STAYS = ["username", "displayName", "avatarId", "description", "friendCode", "look", "gifts", "got", "cheers" /* kind words to friends: each goes by itself after a week */, "createdAt", "showStatus", "showAchievements", "showLiveCounter", "showCounters", "showVerses", "showWords"], P_GOES = ["home", "waves", "jobs"]; let inP = 0;
+  const P_STAYS = ["username", "displayName", "avatarId", "description", "friendCode", "look", "gifts", "got", "createdAt", "showStatus", "showAchievements", "showLiveCounter", "showCounters", "showVerses", "showWords"], P_GOES = ["home", "waves", "jobs", "cheers" /* an encouragement from before the fresh start would energise a friend after it */]; let inP = 0;
   files.forEach(f => { for (const m of read(f).matchAll(/["'\/]profile\/([A-Za-z]+)["'\/]/g)){ if (/\.(html|js|css|svg|webp|png)/.test(m[0])) continue; inP++; check(f + ": profile/" + m[1] + " is sorted", P_STAYS.concat(P_GOES).includes(m[1])); } }); check("names in a profile were found", inP >= 8);
   P_GOES.forEach(k => check("the device's copy of the profile lets go of " + k, read("fresh.js").includes("delete c.profile." + k + ";")));
   // Whom one has met goes at the new start, and its copy on the device with it: else the page writes it back to the account (Dec 30)

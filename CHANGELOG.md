@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.958.0] — 2026-12-30 AEDT — On opening day nobody is energised yet
+
+- **Switched off until opening day, like the rest of the fresh start:** encouragements sent before it go too (`profile/cheers`, in the account and in the browser's copy). One that waited for a friend would have energised them after the fresh start, with one shell more for a day, while everybody else began without. Being energised itself (`house/warm`) goes with the shells.
+- 🧪 `tests/check-v22000.js`: encouragements are on the list of what goes, and the browser's copy lets go of them.
+- ⚠️ No Firebase change. Not tried on real phones.
+
 ## 🛡️ [2.957.0] — 2026-12-30 AEDT — 13 Overworld opens its 3D again by itself
 
 - **When the 3D doesn't come**, the world opens once more by itself, the second time in the lighter version. Only then comes the picture, and it no longer blames the device: "13 Overworld couldn't open in 3D just now", with a **Try 3D again** button. As soon as a mended version of the site is up, it opens by itself.
