@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.974.0] — 2026-12-30 AEDT — Maggie sings a tune, a note with every tap
+
+- **sing-core.js (new):** the tune, whose turn it is, the line ("sing|when|which|how long after"), who is heard; **sing3d.js (new):** rings, notes, flowers, ribbons out of a small store; both fetched only when a magpie is about
+- **assets/sfx/sing-1…7.mp3 (new), tools/sing-sounds.py (new);** sfx.js: TPSfx.sing(who, note, how loud), one voice for each singer
+- **move-core.js, ride-core.js:** "note" and "lilt" in place of Maggie's float; in flight a note lifts out of the same breath as a beat
+- **characters3d.js:** sing() and sway(), on top of whatever the body does; folk3d.js: villagers sway along
+- **square.js, square-net.js:** a note at once for oneself, two lines a second for the others, played 0.7 s later in their own rhythm
+- **own-moves.js, coach.js, coach3d.js:** Sing 노래하기, its picture, Coach Hup's words and showing
+- **square-walk.js, camera:** never in a thing or right over it, and over what stands between
+- **tests:** check-v2-names.js (new): no script gives two things one name; check-v2-sing.js, sing.mjs, camera.mjs (new, in run-all), spam, move; hall-inside.js: its door's picture was cut at the top
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.973.0] — 2026-12-30 AEDT — No "Talk to me!" from Village Square hangs in the picture elsewhere
 
 - **guide.js:** the quokka's "Talk to me!" goes when somebody else is to be met first; it stayed where it had been last, over whatever was there then, in Stamp's hall over a golden piece

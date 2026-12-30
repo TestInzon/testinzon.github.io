@@ -14,7 +14,7 @@ export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 
 export const AVATAR_TO_CHARACTER = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', kangaroo: 'roo', wallaby: 'wally', magpie: 'maggie' };
 
 const HP = Math.PI / 2, TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), _sq = new THREE.Quaternion(), _sz = new THREE.Vector3(0, 0, 1);
 const mix = (a, b, t) => a + (b - a) * t;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -462,6 +462,13 @@ class Character {
     return this;
   }
   talk(on) { this.talkTo = on ? 1 : 0; return this; }
+  /* a note sung (sing3d.js): the head goes back, the beak opens wide, the wings lift, on top of whatever the body does just then; n: how high, 1 to 7. sway(s): rocks along to somebody's song for so long */
+  sing(n, flies) { this.song = { t: 0, n, a: flies ? .12 : .95 }; this.express('happy', { hold: .8 }); return this; }
+  sway(s) { this.swayed = Math.max(this.swayed || 0, s); return this; }
+  song_(now, dt) {
+    const B = this.bones, S = this.song, c = this.calm ? .35 : 1; let k = 0; if (S) { S.t += dt; k = Math.min(1, S.t / .05) * (1 - clamp((S.t - .42) / .4, 0, 1)); if (S.t > .85) this.song = null; } this.sung = k; if (k > 0 && B.head) { const e = Math.max(0, 1 - S.t / .22); B.head.rotation.x -= (.52 + S.n * .022 + e * .16 * c) * k; if (B.chest) B.chest.rotation.x -= .10 * k; for (const [s, g] of [['L', 1], ['R', -1]]) { const a = B['arm' + s]; if (a) { _sq.setFromAxisAngle(_sz, g * (S.a + e * .28 * c) * k); a.quaternion.premultiply(_sq); } } }
+    if (this.swayed > 0) this.swayed -= dt; this.sways = (this.sways || 0) + ((this.swayed > 0 ? 1 : 0) - (this.sways || 0)) * (1 - Math.exp(-dt * 5)); if (this.sways > .01) { const s = Math.sin(now * 5.6) * this.sways * c; B.root.rotation.z += s * .085; if (B.head) B.head.rotation.z += s * .13; B.root.scale.y *= 1 + Math.abs(s) * .025; }
+  }
   /* keen: whoever is looked at is met face to face, head and eyes; without it the head goes most of the way, as in a crowd */
   lookAt(v, keen) { this.lookTarget = v ? v.clone() : null; this.keen = !!keen; return this; }
   wear(obj, socket) { (this.sockets[socket] || this.bones[socket] || this.root).add(obj); if (this.coat) { this.coat.on.push(obj); this.coat.stale = true; } return obj; }
@@ -519,7 +526,7 @@ class Character {
     for (const n in b) if (Array.isArray(b[n])) for (let i = 0; i < 3; i++) b[n][i] += (t[n][i] - b[n][i]) * kb; else b[n] += (t[n] - b[n]) * kb;
     this.talking += (this.talkTo - this.talking) * k;
     if (this.anim) { if (this.animOld !== this.anim) { this.animOld = this.anim; this.animW = 0; } this.animW += (1 - this.animW) * kb; } else this.animW *= 1 - kb;
-    this.pose_(now, dt); this.face_(now);
+    this.pose_(now, dt); if (this.song || this.swayed > 0 || this.sways > .01 || this.sung) this.song_(now, dt); this.face_(now);
     if (this.coat && this.coat.stale) this.coat.fit();
     return this;
   }
@@ -718,7 +725,7 @@ class Character {
       const W = m.w * f.wide, op = Math.max(f.open, tk * .6) * (m.open || .13);
       u.uMouth.value.set(m.y, W, m.curve * f.curve * f.wide, m.cleft * (1 - .55 * clamp(f.open * 1.5, 0, 1)) * clamp(f.wide * 1.3 - .2, .2, 1)); u.uMouthB.value.set(m.t, op, f.skew, f.o * (1 - this.talking));
     }
-    const J = this.bones.jaw; if (J) J.rotation.x = Math.max(f.jaw, f.open * .6, f.o * .4, tk * .6) * (this.info.jaw ?? .10);
+    const J = this.bones.jaw; if (J) J.rotation.x = Math.max(f.jaw, f.open * .6, f.o * .4, tk * .6, (this.sung || 0) * 1.5) * (this.info.jaw ?? .10);
   }
   dispose() {
     this.hold(null); this.root.removeFromParent(); if (this.coat) this.coat.dispose(); this.material.dispose(); this.skeleton.dispose();

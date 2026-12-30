@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.973.0';
-import { model } from './models3d.js?v=2.973.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.973.0';
-import { pack } from './ride-pack.js?v=2.973.0';
-import { friend } from './ride-two.js?v=2.973.0';
-import { spray, parted } from './spray.js?v=2.973.0';
-import { stride } from './walk3d.js?v=2.973.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.974.0';
+import { model } from './models3d.js?v=2.974.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.974.0';
+import { pack } from './ride-pack.js?v=2.974.0';
+import { friend } from './ride-two.js?v=2.974.0';
+import { spray, parted } from './spray.js?v=2.974.0';
+import { stride } from './walk3d.js?v=2.974.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -191,7 +191,6 @@ class Ride {
       /* what each of them can do up there (ride-core.js, trick): over backwards in a loop with the crest up; nose down with the wings laid back, up again and laughing out loud; the wings spread wide and still, singing */
       const K = o.tr || null, tt = o.tt || 0; if (K !== this.tr) { if (K && !(this.tr && K === this.tr)) { this.ring = 0; if (this.o.tricks) this.o.tricks(this, K); if (K === 'o') w.express('cheering', { hold: 1.7 }); if (K === 's') w.express('determined', { hold: 1.3, then: 'laughing', thenHold: 1.7 }); if (K === 'g') w.express('happy', { hold: 3 }); } this.tr = K; this.laughs = false; }
       if (K === 's' && tt > T.LONG.s && !this.laughs) { this.laughs = true; if (this.o.tricks) this.o.tricks(this, 'l'); w.express('laughing', { hold: 1.7 }); }
-      if (K === 'g') { const n = Math.floor(tt / 3); if (n !== this.sung) { this.sung = n; if (n && this.o.tricks) this.o.tricks(this, n % 2 ? 'n' : 'g'); w.express('happy', { hold: 3.2 }); } } else this.sung = 0;
       this.over = K === 'o' ? clamp(tt / T.LONG.o, 0, 1) : this.over > .5 ? Math.min(1, this.over + dt / T.LONG.o) : Math.max(0, (this.over || 0) - dt * 3); if (this.over >= 1) this.over = 0; if (!calm) g.rotation.z += this.over * Math.PI * 2; /* the dive out of a trick: once round their own length, wings laid back */ g.rotation.x = K === 'd' && !calm ? soft(tt / T.LONG.d) * Math.PI * 2 : 0;
       const dive = K === 's' && tt < T.LONG.s ? Math.sin(tt / T.LONG.s * Math.PI * 2) : 0; this.dive = near(this.dive || 0, dive, 12, dt); if (!calm) g.rotation.z -= this.dive * .72; this.laid = near(this.laid || 0, K === 'd' ? 1 : Math.max(0, dive), K === 'd' ? 22 : 10, dt); this.wide = near(this.wide || 0, K === 'g' ? 1 : K === 'o' ? .6 : 0, 5, dt); this.mirth = near(this.mirth || 0, K === 's' && tt > T.LONG.s ? 1 : 0, 7, dt); if (K) this.beat *= K === 'g' ? .06 : K === 'o' || K === 'd' || tt < T.LONG.s ? .12 : 1; if (this.mirth > .02) g.rotation.z += this.mirth * .55 + (calm ? 0 : Math.sin(this.t * 24) * .05 * this.mirth); }
     if (this.kind === 'feet') {      // on a roof, in a crown, in the water: their own steps, a leap, or a swim

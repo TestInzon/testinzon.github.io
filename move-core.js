@@ -46,7 +46,7 @@ var FINS = { finn: 1, paddy: 1, lumi: 1 };
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
 function turnTo(a, b){ var d = b - a; return d - Math.round(d / TAU) * TAU; }
 function up(h, g){ return Math.sqrt(2 * (g || M.up) * h); }
-function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, op: 9, owns: false, tap: 0, tp: 9, wh: 0, pd: 9, who: "", ex: 0, ez: 0, turned: 0, hill: 0, hop: 0, bank: 0, fall: 0, lay: 0, got: 9, gx: 9, gz: 0, push: 0, out: false, did: [] }; }
+function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, op: 9, owns: false, tap: 0, tp: 9, wh: 0, pd: 9, who: "", ex: 0, ez: 0, turned: 0, hill: 0, hop: 0, bank: 0, fall: 0, lay: 0, got: 9, gx: 9, gz: 0, push: 0, sg: 0, nt: 9, out: false, did: [] }; }
 /* how the ground leans where somebody stands: [rise a metre to the east, to the south] */
 function lean(s, G){ var d = .24, a = G.floor(s.x + d, s.z, s.y), b = G.floor(s.x - d, s.z, s.y), c = G.floor(s.x, s.z + d, s.y), e = G.floor(s.x, s.z - d, s.y), h = s.y; function m(p, n){ var u = (p - h) / d, v = (h - n) / d; if (Math.abs(u - v) > 1.5) return Math.abs(u) < Math.abs(v) ? u : v; /* an edge beside the feet is no slope */ if (Math.abs(u) > 4 && Math.abs(v) > 4) return 0; if (Math.abs(u) > 4) return v; if (Math.abs(v) > 4) return u; return (u + v) / 2; } return [m(a, b), m(c, e)]; }
 var RING = []; for (var i_ = 0; i_ < 12; i_++) RING.push([Math.sin(i_ * TAU / 12), Math.cos(i_ * TAU / 12)]);
@@ -100,9 +100,12 @@ function leap(s, ix, iz, l){ var v = spd(s); s.leapt = true; s.press = s.op = 9;
 /* tapped on: one more turn over, two at most wait their turn. wh: how many are still to come, so a turn added never jumps */
 function whirl(s, what){ var new_ = s.kind !== "spin" || !s.wh; s.op = 9; if (s.kind !== "spin") s.wh = 0; s.kind = "spin"; s.wh = Math.min(2, s.wh + 1); told(s, new_ ? what : "more", s.wh); }
 /* in the water: a spurt with a roll in it; not faster than fins are at a sprint, however often */
-function paddle(s, ix, iz, l){ if (s.pd > .2){ s.pd = 0; var a = l ? Math.atan2(ix, iz) : s.q, top = Math.max(spd(s), s.fin ? M.fins * 1.25 : M.swim * 1.6); s.vx += Math.sin(a) * 2.4; s.vz += Math.cos(a) * 2.4; if (spd(s) > top) push(s, top); } whirl(s, "paddle"); }
+function paddle(s, ix, iz, l){ spurt(s, ix, iz, l); whirl(s, "paddle"); }
+function spurt(s, ix, iz, l){ if (s.pd > .2){ s.pd = 0; var a = l ? Math.atan2(ix, iz) : s.q, top = Math.max(spd(s), s.fin ? M.fins * 1.25 : M.swim * 1.6); s.vx += Math.sin(a) * 2.4; s.vz += Math.cos(a) * 2.4; if (spd(s) > top) push(s, top); } }
 function own(s, I, G, ix, iz, l){
   var w = s.who, on = s.on && (s.mode === "ground" || s.mode === "skid" || s.mode === "slide"), tapped = s.op < M.early, new_ = tapped || s.on && s.since < .12, v = spd(s);
+  /* Maggie: each tap a note of a tune (sing-core.js). On the ground and in the water she goes on as she was; in the air each of the first six is a soft lift, smaller every time, and she hangs on her song. sg: how many since she stood */
+  if (w === "maggie"){ if (!tapped) return false; s.op = 9; s.nt = 0; told(s, "note", 1); if (s.mode === "swim") spurt(s, ix, iz, l); if (s.mode === "air" && s.air > .06){ s.sg++; if (s.sg < 7) s.vy = Math.max(s.vy, up(.62 * Math.pow(.74, s.sg - 1))); s.kind = "float"; s.held = false; s.air = Math.max(.08, Math.min(s.air, .9)); told(s, "lilt", s.sg); } return false; }
   if (on && (w === "wally" || s.kind === "zig" && I.own)){ s.op = 9; zig(s, ix, iz, l); return true; }
   /* Finn: shoots out of the water, higher than any leap, and turns somersaults till the nose is down again */
   if (s.mode === "swim"){ if (w === "finn" && tapped && s.t > .12){ s.vx += (l ? ix : Math.sin(s.q)) * 1.6; s.vz += (l ? iz : Math.cos(s.q)) * 1.6; if (spd(s) > M.most) push(s, M.most); return off_(s, "flip", FLIP, 0); } if (w !== "finn" && tapped) paddle(s, ix, iz, l); return false; }
@@ -115,7 +118,7 @@ function own(s, I, G, ix, iz, l){
     if (b){ s.q = Math.atan2(b[0], b[1]); s.vx = b[0] * 5.5; s.vz = b[1] * 5.5; s.vy = up(.9); s.kind = "race"; s.on = false; s.air = 0; s.off = 9; s.leapt = true; s.op = 9; set(s, "air"); told(s, "race", 1); return true; }
     if (on){ told(s, "nothing", 1); return off_(s, "reach", .6, 0); } }      /* no tree here: up on their toes, arms out for one */
   /* on foot and small, what they do big in the sky or in the water */
-  if (on && tapped){ if (w === "finn" || w === "koki") return off_(s, "flip", TUMBLE, 1); if (w === "kiki") return off_(s, "joy", 1.7, 0); if (w === "maggie") return off_(s, "float", 1.9, 0); }
+  if (on && tapped){ if (w === "finn" || w === "koki") return off_(s, "flip", TUMBLE, 1); if (w === "kiki") return off_(s, "joy", 1.7, 0); }
   /* in the air: the dive, then turn upon turn; just above the ground the tap waits for the landing */
   if (s.mode === "air" && tapped && s.air > .06){ var room = s.y - G.floor(s.x, s.z, s.y); if (s.vy < 0 && room < -s.vy * M.early + .1){ if (!s.op) told(s, "more", 0); return false; } if (s.kind === "race"){ s.op = 9; told(s, "more", 0); return false; }
     if (w === "wally" && s.wall < .15){ s.kind = "zig"; s.op = 9; told(s, "more", 0); return false; }      /* beside a wall: up it, left and right */
@@ -155,12 +158,13 @@ function dig(s, I, G, ix, iz, l){
 function one(s, I, G){
   var dt = DT, l = Math.hypot(I.x, I.z), ix = 0, iz = 0; if (l > 1){ ix = I.x / l; iz = I.z / l; l = 1; } else { ix = l > .01 ? I.x / l : 0; iz = l > .01 ? I.z / l : 0; } if (l < .06) l = 0;
   s.down = !!I.down; if (I.down && !s.was) s.press = 0; else s.press += dt; s.was = !!I.down; s.t += dt; s.since += dt; if (!I.down) s.held = false; s.off += dt; s.wall += dt; if (s.out && (l || !s.vx && !s.vz)) s.out = false; if (s.turned > 0) s.turned -= dt;
-  var v = spd(s), want, w, y, g, st, e, i; if (s.tap > 0 || I.own && !s.owns){ s.op = s.tp = 0; if (s.tap > 0) s.tap--; } else { s.op += dt; s.tp += dt; } s.owns = !!I.own; s.pd += dt; if (s.kind === "spin"){ var wet_ = s.mode === "swim" || s.mode === "dive"; if (!wet_ && s.mode !== "air") s.wh = 0; s.wh = Math.max(0, s.wh - dt * (s.wh > 1 ? 3.6 : 2.5)); if (!s.wh) s.kind = wet_ ? "swim" : ""; } else s.wh = 0;
+  var v = spd(s), want, w, y, g, st, e, i; if (s.tap > 0 || I.own && !s.owns){ s.op = s.tp = 0; if (s.tap > 0) s.tap--; } else { s.op += dt; s.tp += dt; } s.owns = !!I.own; s.pd += dt; s.nt += dt; if (s.kind === "spin"){ var wet_ = s.mode === "swim" || s.mode === "dive"; if (!wet_ && s.mode !== "air") s.wh = 0; s.wh = Math.max(0, s.wh - dt * (s.wh > 1 ? 3.6 : 2.5)); if (!s.wh) s.kind = wet_ ? "swim" : ""; } else s.wh = 0;
+  if (s.on || s.mode !== "air") s.sg = 0;
   if (s.mode === "ledge" || s.mode === "over"){      /* hands on the edge, feet follow; whoever presses meanwhile jumps off the top of it */
     if (!s.op) told(s, "more", 0); var q = s.grab, u = clamp(s.t / q.T, 0, 1), a = clamp(u / .72, 0, 1), b = clamp((u - .42) / .58, 0, 1); if (s.mode === "over"){ a = Math.sin(Math.min(1, u * 1.15) * Math.PI / 2); b = u; } s.y = q.y0 + (q.y - q.y0) * a * (2 - a); s.x = q.x0 + (q.x - q.x0) * b; s.z = q.z0 + (q.z - q.z0) * b; s.q += turnTo(s.q, Math.atan2(q.dx, q.dz)) * .3;
     if (u >= 1){ s.y = q.y; s.vx = q.dx * q.v; s.vz = q.dz * q.v; s.vy = 0; s.on = true; s.since = 0; s.grab = null; s.leapt = false; var o_ = s.op < s.t + .05; set(s, "ground"); if (s.press < s.t + M.early) { s.n = 0; jump(s, I); } else if (o_) s.op = 0; } return;
   }
-  if (s.mode === "climb"){ if (s.who === "koda" && I.own && s.kind !== "race"){ s.kind = "race"; s.op = 9; told(s, "race", 1); } else if (!s.op){ s.op = 9; if (s.who === "koda"){ s.vy = 8.6; told(s, "spurt", 1); } else s.press = 0; } climb(s, I, G, ix, iz, l); return; }
+  if (s.mode === "climb"){ if (s.who === "koda" && I.own && s.kind !== "race"){ s.kind = "race"; s.op = 9; told(s, "race", 1); } else if (!s.op){ s.op = 9; if (s.who === "koda"){ s.vy = 8.6; told(s, "spurt", 1); } else if (s.who === "maggie") told(s, "note", 1); else s.press = 0; } climb(s, I, G, ix, iz, l); return; }
   if (s.mode === "nap"){ if (!s.op && s.t <= .3) told(s, "more", 0); push(s, 0); s.on = true; var N = s.nest || (s.nest = nest(s, G)); if (N.T){ u = clamp(s.t / N.T, 0, 1); a = u * u * (3 - 2 * u); s.x = N.x0 + (N.x - N.x0) * a; s.z = N.z0 + (N.z - N.z0) * a; s.y = N.y0 + (N.y - N.y0) * a + Math.sin(u * Math.PI) * .22; if (u === 1) s.nest = { T: 0 }; else return; } if (l || s.press < M.early){ s.nest = null; s.since = 9; s.op = 9; set(s, "ground"); if (s.press < M.early) jump(s, I); } else if (!s.op && s.t > .3){ s.n = s.n ? 0 : 1; told(s, "snug", 1); } /* tapped: over onto the other side */ return; }      /* asleep in the branches, until they want something else */
   if (s.mode === "crouch"){ crouch(s, I, G, ix, iz, l); return; } if (s.mode === "dig"){ dig(s, I, G, ix, iz, l); return; } if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
   if (s.kind === "ball" && s.on && s.mode === "ground") set(s, "ball"); if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
@@ -170,7 +174,7 @@ function one(s, I, G){
     if (v > .5 && s.on) s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 10)); if (!s.on){ s.air = .2; s.off = 0; s.press = 9; s.leapt = false; s.held = false; s.n = 0; s.kind = e === "end" ? "fly" : ""; set(s, "air"); if (e === "end") told(s, "fly", v); } return;
   }
   var sea = G.sea(s.x, s.z);
-  if (s.mode === "dive"){ if (!s.op) paddle(s, ix, iz, l); dive(s, I, G, sea, ix, iz, l); return; }
+  if (s.mode === "dive"){ if (!s.op){ if (s.who === "maggie"){ spurt(s, ix, iz, l); told(s, "note", 1); } else paddle(s, ix, iz, l); } dive(s, I, G, sea, ix, iz, l); return; }
   if (s.mode === "swim" && I.under && sea !== null && deep(G, s.x, s.z) > M.room){ s.press = 9; s.vy = -2.4; s.on = false; s.kind = "swim"; s.lay = 0; set(s, "dive"); told(s, "under", 1); return; }
   if (s.mode === "swim"){
     if (sea === null){ y = G.floor(s.x, s.z, s.y + .5); s.on = true; s.y = Math.max(y, s.y); s.vy = 0; set(s, "ground"); s.since = 9; s.n = 0; s.kind = ""; return; }
@@ -252,7 +256,7 @@ function wet(s, sea){ told(s, "splash", Math.max(1, -s.vy)); s.vy = Math.max(-5,
 function follow(s, G, was, most){ var y = G.floor(s.x, s.z, s.y), d = y - s.y; if (d < -Math.max(.16, spd(s) * DT * most + .05)){ s.on = false; s.air = 0; s.vy = 0; if (s.mode !== "slide") s.kind = ""; s.off = 0; s.leapt = false; s.held = false; set(s, "air"); return; } s.soft = clamp((s.soft || 0) + s.y - y, -.5, .5); s.y = y; }
 function step(s, I, G, dt){ s.did.length = 0; s.rest += Math.min(dt, .25); var n = 0; while (s.rest >= DT - 1e-9){ s.rest -= DT; one(s, I, G); s.soft *= .80; if (++n > 40) { s.rest = 0; break; } } return s; }
 /* does anybody still have to work it out: is somebody moving or going to */
-function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(Math.hypot(I.x, I.z) > .05) && !I.down && !I.own && s.press > M.early && !s.tap && s.op > M.early; }
+function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(Math.hypot(I.x, I.z) > .05) && !I.down && !I.own && s.press > M.early && !s.tap && s.op > M.early && s.nt > .8; }
 
 /* ── for the others ── "m|t|x,z,y|vx,vz,vy|ix,iz|q|MKNF": the moment, where, how fast, which way the stick is pushed, which way they face; how (a letter), which jump (a letter), the rhythm's
    number, what is pressed: 1 sprint, 2 the button, 4 leapt already, 8 a swimmer born, and when the button was let go again, in fiftieths of a second, if that is known already */

@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { dressed } from './characters3d-wear.js?v=15';
 import { loadFolk } from './characters3d.js';
-import { stride } from './walk3d.js?v=2.973.0';
+import { stride } from './walk3d.js?v=2.974.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), V = new THREE.Vector3();
 /* eyes: their height; waddle: how much it rocks from foot to foot, where that is more than the others; frill: how far a frill is open at rest; seat: how high its body is over the bench, and how far back, when it sits */
 const SEAT = [.44, .06], BODY = { possum: { eyes: .985, high: 1.36 }, bilby: { eyes: .985, high: 1.62 }, numbat: { eyes: .985, high: 1.36 }, quoll: { eyes: .985, high: 1.32 }, glider: { eyes: .985, high: 1.36 },
@@ -32,7 +32,7 @@ export async function folk(o) {
     sit(yes) { if (sat === !!yes) return; sat = !!yes; C.pose(sat ? 'sit' : 'stand', { speed: 7 }); if (gait) { gait.off(); gait.here(); } },
     walk(x, z, q, vx, vz) { on = [x / size, z / size, q + turn || 1e-6 /* walk3d.js takes 0 for "not yet" */, vx / size, vz / size]; if (!gait) gait = stride(C, !!o.calm, o.step); },
     look(p) { look = p ? (look || new THREE.Vector3()).copy(p) : null; }, talk(yes) { if (talks === !!yes) return; talks = !!yes; C.talk(talks); C.express('smile'); },
-    hello() { C.react('join'); pop = 1.4; }, glad() { C.react('finish'); pop = 1.6; }, pop() { pop = 1.4; },
+    hello() { C.react('join'); pop = 1.4; }, glad() { C.react('finish'); pop = 1.6; }, pop() { pop = 1.4; }, /* along with somebody's song, unless they talk */ sway(s) { if (!talks) C.sway(s); },
     update(dt, now) {
       let y = 0; const eyes = M.eyes, v = on ? Math.hypot(on[3], on[4]) : 0; if (on) { gait.step(dt, on[0], on[1], on[2], on[3], on[4], 0); } sits += ((sat ? 1 : 0) - sits) * near(dt, 6); { const S = B.seat || SEAT; body.position.set(0, S[0] * sits, -S[1] * sits); }
       if (look) { root.updateWorldMatrix(true, true); V.copy(look); root.worldToLocal(V); y = clamp(Math.atan2(V.x, V.z), -1.3, 1.3); const far = Math.hypot(V.x, V.z); V.y = clamp(V.y, eyes - far * .16, eyes + far * .17) + 1.4 - eyes; C.lookAt(root.localToWorld(V), true); } else C.lookAt(null);

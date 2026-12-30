@@ -35,7 +35,7 @@ var SAYS = {
   wombat:     { hey: ["A wombat! In over here, out over there!", "웜뱃이다! 여기로 쏙, 저기로 뿅!"], go: ["Digging is easy. Beak first!", "땅 파기쯤이야! 부리부터 갑니다!"], oh: ["My head was in. The rest had other plans.", "머리는 들어갔는데 몸이 안 따라오네요."] },
   cockatoo:   { hey: ["A cockatoo! Crest up, and round you go!", "유황앵무다! 볏을 세우고 빙그르르!"], go: ["One loop, coming up!", "공중 한 바퀴, 갑니다!"], oh: ["Half a loop! Why is the sky down there?", "반 바퀴 성공! 그런데 왜 하늘이 발밑에 있죠?"] },
   kookaburra: { hey: ["A kookaburra! You swoop, you laugh, we all laugh!", "쿠카부라다! 휙 내려와 웃으면 다 같이 웃죠!"], go: ["Is the runway clear? Here I go!", "활주로 비었죠? 출발합니다!"], oh: ["I ran as fast as I could, all the way to here.", "있는 힘껏 달렸는데, 제자리네요."] },
-  magpie:     { hey: ["A magpie! The longest glide, and a song with it!", "까치다! 노래하며 제일 멀리 날죠!"], go: ["Wings out. I can feel the wind!", "날개 쫙! 바람이 느껴져요!"], oh: ["A lovely landing. A little early.", "착지는 완벽했어요. 조금 일렀을 뿐이죠."] },
+  magpie:     { hey: ["A magpie! Tap, tap, tap, and out comes a song!", "까치다! 톡톡톡 누르면 노래가 나오죠!"], go: ["Ahem. La, la, laaa…", "흠흠. 라, 라, 라아…"], oh: ["That note was higher than I am.", "저 음은 제 키보다 높네요."] },
   dolphin:    { hey: ["A dolphin! Up, over, splash!", "돌고래다! 휙, 빙글, 첨벙!"], go: ["Into the water I go. One toe first…", "물에 들어갑니다. 발가락부터…"], oh: ["It’s wet! Nobody said it would be wet!", "앗, 차가워! 물이 젖어 있잖아요!"] },
   turtle:     { hey: ["A turtle! The best seat in the whole world!", "거북이다! 세상에서 제일 좋은 자리죠!"], go: ["All aboard! I’m very strong!", "모두 타세요! 저 힘세거든요!"], oh: ["Nobody was on yet. I checked.", "아직 아무도 안 탔는데 말이죠."] },
   platypus:   { hey: ["A platypus! Nothing hides from your bill!", "오리너구리다! 그 부리 앞에선 못 숨죠!"], go: ["Shh. I feel something… over there!", "쉿, 뭔가 느껴져요… 저기다!"], oh: ["It was my own foot.", "제 발이었네요."] }
@@ -62,7 +62,7 @@ root.TPCoach = function(o){
   .catch(function(e){ console.warn("coach", e); });
   function real(){ if (coming || M || !H) return; coming = true;
     import("./coach3d.js" + o.v).then(function(D){ return D.coach({ light: V.light, calm: o.calm, shadows: S3, now: RRG.serverNow() / 1000, floor: function(x, z){ var p = out(x, z); return V.map.height(p[0], p[1]) - y; },
-      sound: function(n){ if (near(14)) o.play(n); }, dust: function(x, h, z, kind){ if (o.calm || !V.puff) return; var p = out(x, z); V.puff(p[0], y + h, p[1], AT[2] + Math.random() * 6, kind === "dirt" ? "sand" : kind); }, shadow: function(g, on){ if (on) V.shadow(g, { foot: [.42, .42], high: .8 }); } }); })
+      sound: function(n){ if (!near(14)) return; if (/^sing\d$/.test(n)){ if (root.TPSfx && TPSfx.sing) TPSfx.sing("coach", +n.charAt(4), .55); } else o.play(n); }, dust: function(x, h, z, kind){ if (o.calm || !V.puff) return; var p = out(x, z); V.puff(p[0], y + h, p[1], AT[2] + Math.random() * 6, kind === "dirt" ? "sand" : kind); }, shadow: function(g, on){ if (on) V.shadow(g, { foot: [.42, .42], high: .8 }); } }); })
     .then(function(m){ if (dead) return m.dispose(); m.root.visible = false; H.add(m.root); M = m; marked(); }).catch(function(e){ console.warn("coach", e); setTimeout(function(){ coming = false; }, 8000); }); }
   function waits(){ return heard().indexOf(me().avatarId) < 0; }
   function marked(){ if (M) M.mark(waits()); TPMet.told(); }
@@ -88,7 +88,7 @@ root.TPCoach = function(o){
   function stage_(id){
     /* a picture held upright has no room for me beside the showing: I step back out of it, in the same direction */
     if (id && F && o.host.clientHeight > o.host.clientWidth){ var m = V.G.me, a = Math.atan2(m.x - AT[0], m.z - AT[1]); if (Math.hypot(m.x - AT[0], m.z - AT[1]) < 2.8) [3.2, 3].some(function(r){ var x = AT[0] + Math.sin(a) * r, z = AT[1] + Math.cos(a) * r; return V.map.free(x, z) && V.G.to(x, z, Math.atan2(AT[0] - x, AT[1] - z)) !== false; }); }
-    if (F) F.stage = id ? { wide: ({ kookaburra: 4.2, magpie: 4.4, turtle: 4 })[id] || 3.7, tall: Math.max(2.9, M && M.reach ? M.reach(id) : 3) } : null; }
+    if (id === "magpie" && root.TPSfx && TPSfx.preload) TPSfx.preload(["mvSing"]); if (F) F.stage = id ? { wide: ({ kookaburra: 4.2, magpie: 4.4, turtle: 4 })[id] || 3.7, tall: Math.max(2.9, M && M.reach ? M.reach(id) : 3) } : null; }
   function talk(){
     if (f || !M) return; var i = me(), side = aside(); kept(2); wait = null; hear(i.avatarId);
     F = { V: V, host: o.host, at: [AT[0], AT[1]], high: 1.5, tall: 2.35, near: 5.5, angle: function(){ return wrap(AT[2] + (wrap(side - AT[2]) < 0 ? .22 : -.22) - side); }, calm: o.calm, play: o.play, label: l(W.name), who: l(W.name), back: function(){ if (stage === "ask") return false; ask(); return true; }, done: over };

@@ -10,7 +10,7 @@
    read about it again. The picture and the ground: world-hall.js. Checked by tests/check-v2-door-recite.js and tests/hall-inside.mjs */
 (function(root){
 "use strict";
-var FAR = 5000, OUT = 18.55, ICONS = { take: "<path d='M12 3.500l1.900 5 5.300.3-4.200 3.300 1.400 5.200L12 14.300l-4.400 3 1.400-5.200-4.200-3.300 5.300-.3zM6 20.500h12'/>", read: "<path d='M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20'/>", out: "<path d='M6 20.500V6.500a6 6 0 0 1 12 0v14M3.500 20.500h17M9.500 13h7M13.500 10l3 3-3 3'/>" };
+var FAR = 5000, OUT = 18.55, ICONS = { take: "<path d='M12 3.500l1.900 5 5.300.3-4.200 3.300 1.400 5.200L12 14.300l-4.400 3 1.400-5.200-4.200-3.300 5.300-.3zM6 20.500h12'/>", read: "<path d='M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20'/>", out: "<path d='M6 20.500V7.500a6 6 0 0 1 12 0v13M3.500 20.500h17M9.500 13h7M13.500 10l3 3-3 3'/>" };
 var W = { take: ["Take it", "받기"], crown: ["The crown", "면류관 받기"], read: ["Read about it", "읽어 보기"], again: ["Watch it again", "다시 보기"], out: ["Go out", "나가기"],
   first: ["Twelve golden blessings are waiting for you. Take each one from its place!", "금빛 열두 가지 복이 기다리고 있어요. 제자리에서 하나씩 받으세요!"],
   some: ["Welcome back! {n} are still waiting for you.", "다시 왔네요! 아직 {n}개가 기다리고 있어요."], one: ["Welcome back! One is still waiting for you.", "다시 왔네요! 하나가 아직 기다리고 있어요."],

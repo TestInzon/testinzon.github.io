@@ -71,7 +71,7 @@ function join(o){
     people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
-    line: function(key, text){ if (key === "d") does(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
+    line: function(key, text){ if (key === "d") (/^sing\|/.test(text) ? feels : does)(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
     here: function(x, z){ pos = [x, z]; if (ghost || !me || !live || cut || again_) return; if (!told || Math.abs(x - told[0]) > 900 /* into Stamp's hall or out of it: at once, or whoever is there sees me only later */ || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
     alive: function(){ if (!ghost && me && live && !cut && !again_ && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet((shy ? mineAt() : W.child("p/" + me)).child("t").set(TS)); } },
     dress: function(s){ Object.assign(o.seat, s); if (!ghost && me && live && !cut && !again_) quiet((shy ? mineAt() : W.child("p/" + me)).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },
