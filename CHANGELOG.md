@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1005.0] — 2026-12-30 AEDT — Back from the circuit to the lobby without a blue flash
+
+- **over-race.js, fv-overworld.js:** the circuit's picture stands until the lobby has faded in over it; it was put away first, and the whole screen went light blue for a moment, most of all at night
+- **tests/check-v2-race-choice.js:** the order of the two
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.1004.0] — 2026-12-30 AEDT — Three kinds of village houses can be walked into, and somebody answers a knock at the others
 
 - **Why:** all houses were shut, and the stepping stones before them overlapped and lay on the road's edge.

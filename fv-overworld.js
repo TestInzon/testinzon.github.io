@@ -177,7 +177,7 @@ window.TPOverRace = (function(){
   }
   function shut(k){
     var O = open_; if (!O) return; open_ = null; clearInterval(O.tick); if (window.visualViewport){ visualViewport.removeEventListener("resize", O.size); visualViewport.removeEventListener("scroll", O.size); } O.ear = null; document.documentElement.classList.remove("ow-on", "ow-busy"); window.scrollTo(O.scroll[0], O.scroll[1]);
-    O.e.classList.remove("on"); O.e.classList.add("off"); try { O.e.firstChild.contentWindow.TPLobbyRace.end(); } catch(e){} setTimeout(function(){ try { O.e.firstChild.src = "about:blank"; } catch(e){} O.e.remove(); }, calm() ? 0 : 380); page.quiet(false); if (O.solo){ if (k !== "stay" && k !== "fail" && k !== "late"){ solo.no++; solo.verse = ""; } solo.room = null; paintSolo(); } else if (page.room()) paint(page.room());
+    O.e.classList.remove("on"); O.e.classList.add("off"); try { O.e.firstChild.contentWindow.TPLobbyRace.quiet(); } catch(e){} setTimeout(function(){ try { O.e.firstChild.contentWindow.TPLobbyRace.end(); } catch(e){} try { O.e.firstChild.src = "about:blank"; } catch(e){} O.e.remove(); }, calm() ? 0 : 380); page.quiet(false); if (O.solo){ if (k !== "stay" && k !== "fail" && k !== "late"){ solo.no++; solo.verse = ""; } solo.room = null; paintSolo(); } else if (page.room()) paint(page.room());
     try { if (O.focus && O.focus.isConnected) O.focus.focus({ preventScroll: true }); } catch(e){}
   }
 
