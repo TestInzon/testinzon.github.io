@@ -61,5 +61,9 @@ fs.readdirSync(".").filter(f => /\.html$/.test(f)).forEach(p => {
 // Two changes put together by hand can leave git's own marks behind: the village page stood still over that once, and the version history had them in v2.741.0
 { const cp = require("child_process"), left = cp.execFileSync("git", ["ls-files"], { cwd: require("path").join(__dirname, ".."), encoding: "utf8" }).split("\n").filter(f => /\.(html|js|mjs|css|json|md|py|sh|txt|svg)$/.test(f) && !f.startsWith("vendor/")).filter(f => { try { return /^(<{7} |>{7} )/m.test(require("fs").readFileSync(require("path").join(__dirname, "..", f), "utf8")); } catch(e){ return false; } });
   check("no file still has the marks of an unfinished merge" + (left.length ? ": " + left.join(", ") : ""), !left.length); }
+// A line put behind "// words" on the same line is silent: nothing fails, it just never runs. In chats one stood past the picture's edge for it (the owner's picture, 30 Dec 2026), a race film and a show had one each since 26 Dec
+{ const cp = require("child_process"), eaten = []; cp.execFileSync("git", ["ls-files", "*.js", "*.mjs"], { cwd: require("path").join(__dirname, ".."), encoding: "utf8" }).split("\n").filter(f => f && !/^vendor\/|\.min\./.test(f)).forEach(f => { let t; try { t = require("fs").readFileSync(require("path").join(__dirname, "..", f), "utf8"); } catch(e){ return; }
+    t.split("\n").forEach((l, i) => { const m = /\S.*?[;{})\s]\/\/ (.*)$/.exec(l); if (m && /(\belse (if \(|\{)|\b(let|const|var) \w+ = |\b(if|for) \([^)]*\) ?\{).*[;}]\s*$/.test(m[1])) eaten.push(f + ":" + (i + 1) + " " + m[1].slice(0, 90)); }); });
+  check("no line of code stands behind a comment's words, where it never runs" + (eaten.length ? ": " + eaten.join(" | ") : ""), !eaten.length); }
 console.log("check-v2-scripts: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

@@ -39,6 +39,9 @@
     if (in1 && face(in1) && in1.offsetWidth > el.offsetWidth * .7){ el = in1; words = false; } // a link round a button's face
     if (last){ last.removeAttribute("data-press"); last.removeAttribute("data-held"); ["--press-x", "--press-y", "--press-rest", "--press-tr", "--press-ink"].forEach(function(k){ last.style.removeProperty(k); }); if (!last.getAttribute("style")) last.removeAttribute("style"); }
     last = el; if (!el) return;
+    /* it stands on an edge that it knows itself (--raised, cosy.css): it goes down onto it by its own rules. Measuring it here froze the look of the moment before: pressed while see-through, its paper came back
+       nine times slower than its sign, and it was pushed down twice (the feelings button, 30 Dec 2026) */
+    if (getComputedStyle(el).getPropertyValue("--raised")) return el.setAttribute("data-press", "raised");
     var own = el.style.transition; el.style.transition = "none"; // measure it at rest, not halfway back from the last press
     var c = getComputedStyle(el), x = 0, y = 0, rest = [];
     (c.boxShadow === "none" ? [] : c.boxShadow.split(/,(?![^(]*\))/)).forEach(function(s){

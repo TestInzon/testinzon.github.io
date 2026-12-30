@@ -13,12 +13,12 @@
        F.roll(W), F.trip(W, ms)   which shots: the loop in the lobby, the flight before a race
        F.stop()             gives the canvas and the cars back
        F.still(o)           one frame, for the pictures (tools) */
-import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.962.0';
-import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.962.0';
-import { loadWorld, wind, thing } from './race-world.js?v=2.962.0';
+import { THREE, P, merge, paint, glow, sky, rnd, clamp, lerp, TAU, box, ball, rock, cyl, cone, mix, leaves, puffs } from './race-works.js?v=2.963.0';
+import { shapeOf, spiralOf, marksOf } from './race-shapes.js?v=2.963.0';
+import { loadWorld, wind, thing } from './race-world.js?v=2.963.0';
 import { makeRoad } from './race-road.js';
-import { AIR, airOf, airy } from './race-air.js?v=2.962.0';
-import { lens } from './lens.js?v=2.962.0';
+import { AIR, airOf, airy } from './race-air.js?v=2.963.0';
+import { lens } from './lens.js?v=2.963.0';
 
 const LANES = 4, LW = 2.5, LAP = 312, SPEED = 12.5, H = (LANES * LW + 1.2) / 2;
 const soft = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -136,7 +136,7 @@ export function makeFilm(S) {
       if (shot.still) { // the camera on the ground turns after the cars as they burst past: an even turn over the road, for the point it follows comes close enough to jerk it round
         const p = cam.position, turn = v => Math.atan2(v.x - p.x, v.z - p.z), a0 = turn(A), y0 = (A.y - p.y) / Math.hypot(A.x - p.x, A.z - p.z), y1 = (X.y - p.y) / Math.hypot(X.x - p.x, X.z - p.z), a1 = turn(X); point(W, [shot.from[0], 0, 1], s, F0); const m = turn(F0), on1 = v => ((v % TAU) + TAU) % TAU, all = on1(a1 - a0), a = on1(m - a0) < all ? a0 + all * q : a0 - (TAU - all) * q; B.set(p.x + Math.sin(a) * 12, p.y + 12 * lerp(y0, y1, q), p.z + Math.cos(a) * 12); } }
     cam.fov = 2 * Math.atan(Math.tan(f * Math.PI / 360) * clamp(1.45 / asp, 1, 1.75)) * 180 / Math.PI; cam.aspect = asp; cam.up.set(0, 1, 0); cam.lookAt(B); cam.updateProjectionMatrix();
-    W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; const a = W.scene.userData.air, own = AIR[W.id], r = shot.whole || shot.air ? cam.position.distanceTo(B) * 0.8 : 0; a.from = Math.max(60, r); a.thin = own.thin * (r ? 0.8 : 1); a.cloud = own.cloud * (r ? 1.25 : 1); }   // from high up the track itself keeps its full colour, and the land beyond it goes into the haze else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
+    W.air.position.copy(cam.position); const far = shot.air || shot.whole ? 2.8 : shot.far || 1.25; if (W.whole) { W.scene.fog.near = W.fog[0]; W.scene.fog.far = W.fog[1]; const a = W.scene.userData.air, own = AIR[W.id], r = shot.whole || shot.air ? cam.position.distanceTo(B) * 0.8 : 0; a.from = Math.max(60, r); a.thin = own.thin * (r ? 0.8 : 1); a.cloud = own.cloud * (r ? 1.25 : 1); } /* from high up the track itself keeps its full colour, and the land beyond it goes into the haze */ else { W.scene.fog.near = W.fog[0] * far; W.scene.fog.far = W.fog[1] * far; }
     // what flies and drifts goes along with the picture
     F0.subVectors(cam.position, B); const d = Math.min(26, F0.length()); X.set(1, 0, 0).applyQuaternion(cam.quaternion).setY(0).normalize(); F0.setY(0).normalize(); A.copy(cam.position).addScaledVector(F0, -d); A.y = Math.max(B.y, cam.position.y - 4); W.road.eye(A, X, F0, d, 24);
   }

@@ -30,6 +30,8 @@ body *::-webkit-scrollbar-thumb { border: 2px solid transparent; background-clip
    pill in it — is identical on all five pages. On pages that already
    scroll nothing changes: the gutter was already occupied. */
 html{ scrollbar-gutter: stable; }
+/* light to dark and back in one go (themeApply): for two pictures colours don't glide by themselves, movements do */
+html.theme-turn, html.theme-turn :is(*, ::before, ::after), html.theme-turn *::before, html.theme-turn *::after{ transition-property:transform, translate, scale, rotate, opacity, visibility, left, top, right, bottom, width, height, clip-path !important; }
 :root{
   --paper:#F7FAFC; --paper-2:#EFF5FB; --ink:#101418; --ink-mid:#3D4C5C; --ink-light:#5B6B7B;
   --border:#DCE5EE; --border-strong:#C9D6E4; --inset:#EAF1F8; --inset-2:#EFF5FB;

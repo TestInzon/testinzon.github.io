@@ -286,7 +286,8 @@ export function stage(H) {
     const pq = new THREE.Quaternion(), pp = V(0, 0, 0);
     if (calm) a.at = 1.6;
     a.look = t => { const l = p.look && p.look(t); return l === 'up' ? V(w.root.position.x + .5, 5, w.root.position.z + 1.2) : l === 'down' ? V(w.root.position.x, -.6, w.root.position.z + 1.6) : l === 'shine' ? shine.position : C.position; };
-    a.over = calm ? null : p.over || (p.prop ? (t, w) => { if (t > 1.42) { w.root.updateMatrixWorld(true); shine.position.copy(V(0, -.10, .32).applyMatrix4(w.sockets.face.matrixWorld)); } } : null);      // found, and carried off in the beak let clock = 0, real = performance.now(); if (calm) { a.end = 0; a.stopAt = real + 2600; }
+    a.over = calm ? null : p.over || (p.prop ? (t, w) => { if (t > 1.42) { w.root.updateMatrixWorld(true); shine.position.copy(V(0, -.10, .32).applyMatrix4(w.sockets.face.matrixWorld)); } } : null);      // found, and carried off in the beak
+    if (calm) { a.end = 0; a.stopAt = performance.now() + 2600; }
     a.f = (t, dt, once) => {
       if (calm && performance.now() > a.stopAt) { a.end = .01; return; }
       once('in', 0, () => { w.express('excited', { instant: true }); });

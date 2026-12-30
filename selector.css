@@ -68,7 +68,9 @@ html body :is(#tr#tr#tr, .tp-row.more-left) > button.is-left:not(:disabled), htm
 :is(#seg#seg#seg, .tp-seg) > button{ display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--seg-h); margin:0; padding:4px var(--seg-pad); box-sizing:border-box;
   border:0; border-radius:calc(var(--seg-r) - var(--seg-edge) - var(--seg-gap)); background:transparent; color:var(--seg-ink); box-shadow:none; transform:none; cursor:pointer;
   font:600 var(--seg-size)/1.2 "Lexend","Noto Sans KR",sans-serif; letter-spacing:0; text-align:center; white-space:normal; }
-:is(#seg#seg#seg, .tp-seg) > button:is(.active, .on), :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on):hover{ background:var(--seg-on); color:var(--seg-on-ink); }
+:is(#seg#seg#seg, .tp-seg) > button:is(.active, .on), :is(#seg#seg#seg, .tp-seg) > button:is(.active, .on):hover{ background:var(--seg-on); color:var(--seg-on-ink); box-shadow:0 var(--seg-lift) 0 var(--seg-lip); }
+:root{ --seg-lift:0px; --seg-lip:transparent; }
+/* a pill with an edge below it (--seg-lift, --seg-lip): soft.js carries the edge along with the pill. Never a box-shadow of its own on the chosen side: that one jumps while the pill still slides (the owner, 30 Dec 2026) */
 :is(#seg#seg#seg, .tp-seg) > button:not(.active):not(.on):not(:disabled):hover{ background:color-mix(in srgb, var(--seg-on) 12%, transparent); }
 /* v2.453.0: the 3px between two sides belong to the one on their right (reaching right or down would count as text cut off), so the hover goes from one to the next without a gap;
    and it comes softly on Origin too, whose buttons had no such rule */

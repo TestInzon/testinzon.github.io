@@ -6232,9 +6232,14 @@ function themeResolved(pref){
 function themeApply(){
   const resolved = themeResolved();
   const page = document.documentElement, night = !!(page.getAttribute && page.getAttribute("data-night")); // a game that plays by night is always dark: the choice picks its hour
+  // The whole page changes in one go: whatever glides from colour to colour by itself (a pill, a tab, its words) stood white and
+  // empty on the dark page for a moment (the owner's recording, 30 Dec 2026). Movements go on, only colours don't glide now.
+  const was = page.getAttribute && page.getAttribute("data-theme") === "dark", dark = resolved === "dark" || night, turn = was !== dark && page.classList && document.body;
+  if (turn) page.classList.add("theme-turn");
   if (night) page.setAttribute("data-night", resolved === "dark" ? "midnight" : "evening");
-  if (resolved === "dark" || night) page.setAttribute("data-theme", "dark");
+  if (dark) page.setAttribute("data-theme", "dark");
   else page.removeAttribute("data-theme");
+  if (turn && window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(function(){ page.classList.remove("theme-turn"); }); });
   themeSyncControls();
   return resolved;
 }

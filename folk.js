@@ -72,6 +72,7 @@ root.TPFolk = function(o){
     if (f.lag > 600) f.lag = 600; a = TPFolkCore.at(P, d.s - f.lag); if (held) a.out = true;
     var tx = a.x, tz = a.z, seat = a.spot && a.spot.sit, sit = false;
     if (seat && a.left > 1.2){ var room = taken(f, seat); if (!room){ var c = Math.cos(seat.q), s = Math.sin(seat.q); tx = seat.at[0] + c * .40; tz = seat.at[1] - s * .40; sit = Math.hypot(f.x - tx, f.z - tz) < .5 || f.sat; f.on = seat; } else { tx += Math.cos(seat.q) * 1.3; tz -= Math.sin(seat.q) * 1.3; } }
+    if (held && !sit){ tx = f.x - f.dx; tz = f.z - f.dz; }      // whoever is being talked to stays where they stand: they went on to their bench in the middle of a talk, away from the picture of the two
     var was = f.out; f.out = a.out; if (f.sat !== sit){ f.sat = sit; if (f.M) f.M.sit(sit); }
     if (!was || Math.hypot(tx - f.x, tz - f.z) > 6 || far > SEE + 20){ f.x = tx; f.z = tz; f.dx = f.dz = 0; f.q = sit ? seat.q : a.q; f.vx = f.vz = 0; }
     else {

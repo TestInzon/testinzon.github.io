@@ -58,6 +58,7 @@ function Talk(o, from_){
   function choose(me){      // from which side: where no house stands between, the speaker's face more than mine
     var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw;
     [.95, -.95, 1.25, -1.25, .6, -.6, 1.5, -1.5, .3, -.3].forEach(function(b, i){ var n = Math.sin(a + b), c = Math.cos(a + b), bad = i * .35, r; for (r = .8; r < 8.6; r += .3) if (V.tall(mx + n * r, mz + c * r) > y + r * .14 - .2) bad += (9 - r) * 1.4; for (r = 1.6; r < 7.6; r += .5) [-.7, 0, .7].forEach(function(w){ if (!V.map.free(mx + n * r + c * w * r * .22, mz + c * r - n * w * r * .22)) bad += r < 4 ? .5 : .22; });      // benches, posts and beds before the two
+      [s, [me.x, me.z]].forEach(function(X){ var ex = mx + n * 6, ez = mz + c * 6, l = Math.hypot(X[0] - ex, X[1] - ez), hit = 0, k; for (k = 1; k < l - .7; k += .22) if (!V.map.free(ex + (X[0] - ex) * k / l, ez + (X[1] - ez) * k / l)) hit++; bad += Math.min(4, hit * .8); });      // a lamp or a post right before one of the two (30 Dec 2026)
       (o.clear || []).forEach(function(g){ [mx, s[0], me.x].forEach(function(X, j){ var Z = [mz, s[1], me.z][j], ex = mx + n * 6, ez = mz + c * 6, vx = X - ex, vz = Z - ez, k = clamp(((g[0] - ex) * vx + (g[1] - ez) * vz) / (vx * vx + vz * vz), 0, 1); if (k < .97 && Math.hypot(g[0] - ex - vx * k, g[1] - ez - vz * k) < .95) bad += 3; }); });
       if (!o.tall && Math.cos(b) > -.2) bad += Math.max(0, .95 - Math.hypot(dx, dz) * Math.abs(Math.sin(b))) * 7;      // my back never before the speaker's face
       var turn = Math.abs(Math.atan2(Math.sin(a + b - cur), Math.cos(a + b - cur))); bad += turn * .55; if (!best || bad < best.bad) best = { bad: bad, b: b }; });
@@ -65,25 +66,26 @@ function Talk(o, from_){
   }
   /* whoever stands nose to nose with the speaker covers their face from nearly every side (the owner's picture, 30 Dec 2026): a step back, or to the side where there is no room, and then the talk */
   function room(){
-    var m = V.G.me, s = at(); if (o.still || o.tall || o.cam === false || !m || !s || !V.G.to || m.riding || V.G.doing && V.G.doing("me") === "sit") return; var d = Math.hypot(m.x - s[0], m.z - s[1]), a = d > .05 ? Math.atan2(m.x - s[0], m.z - s[1]) : 0; if (d < .03 /* that is me speaking */ || d >= ROOM - .25) return;
+    var m = V.G.me, s = at(); if (o.still || o.tall || o.cam === false || !m || !s || !V.G.to || m.riding || V.G.doing && V.G.doing("me") === "sit") return; var d = Math.hypot(m.x - s[0], m.z - s[1]), a = d > .05 ? Math.atan2(m.x - s[0], m.z - s[1]) : 0; if (d < .03 /* that is me speaking */) return;
+    if (d >= ROOM - .25){ var q = Math.atan2(s[0] - m.x, s[1] - m.z); if (!m.going && Math.abs(Math.atan2(Math.sin(q - m.q), Math.cos(q - m.q))) > .5) V.G.to(m.x, m.z, q); return; }      // whoever stands with their back to the speaker turns round
     /* all the way round, for whoever stands on a bridge or at the water's edge behind them; the ground may be a step higher or lower there */
     [.35, .8].some(function(h){ return [0, .35, -.35, .7, -.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.5, -2.5, Math.PI].some(function(b){ var x = s[0] + Math.sin(a + b) * ROOM, z = s[1] + Math.cos(a + b) * ROOM; if (!V.map.free(x, z) || Math.abs(V.map.height(x, z) - V.map.height(s[0], s[1])) > h) return false; V.G.to(x, z, Math.atan2(s[0] - x, s[1] - z)); return true; }); });
   }
   function view(C, me, dt){
-    if (dead || !open || !me) return null; if (cam.ang === null) choose(me);
-    var s = at(), W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
-    var dx = me.x - s[0], dz = me.z - s[1], far = Math.hypot(dx, dz), d = Math.min(3.2, far), a = Math.atan2(dx, dz), mx = s[0] + Math.sin(a) * d * .44, mz = s[1] + Math.cos(a) * d * .44, y = V.map.height(s[0], s[1]), tan = Math.tan(C.fov * Math.PI / 360);
+    if (dead || !open || !me) return null; var s = at(); if (cam.ang === null || !cam.s || Math.hypot(s[0] - cam.s[0], s[1] - cam.s[1]) + Math.hypot(me.x - cam.s[2], me.z - cam.s[3]) > .9 && !me.going){ choose(me); cam.s = [s[0], s[1], me.x, me.z]; }      // one of the two has moved to another spot: looked at anew
+    var W = host.clientWidth, H = host.clientHeight; if (!L || !W) return cam.last || null;
+    var dx = me.x - s[0], dz = me.z - s[1], far = Math.hypot(dx, dz), d = Math.min(3.2, far), a = Math.atan2(dx, dz), mid = d * (L.low ? .55 : .44) /* Roo and Wally have a tail behind them */, mx = s[0] + Math.sin(a) * mid, mz = s[1] + Math.cos(a) * mid, y = V.map.height(s[0], s[1]), tan = Math.tan(C.fov * Math.PI / 360);
     var sw = clamp(Math.atan2(Math.sin(K.to.yaw - cam.yaw0), Math.cos(K.to.yaw - cam.yaw0)), -.5, .5); cam.swing += (sw - cam.swing) * (1 - Math.exp(-dt * 6));      // a finger can still look round the two a little
-    var q = a + cam.ang + cam.swing, F = L.free, G = o.stage, wide = G ? G.wide : d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.75 : 2.05), tall = G ? G.tall : Math.max(1.85, (me.tall || 1.3) + .62, o.tall || 0), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, G ? 12 : 9), n = Math.sin(q), c = Math.cos(q);
+    var q = a + cam.ang + cam.swing, F = L.free, G = o.stage, wide = G ? G.wide : d * Math.abs(Math.sin(cam.ang)) + (L.low ? 1.95 : 2.05), tall = G ? G.tall : Math.max(1.85, (me.tall || 1.3) + .62, o.tall || 0), r = clamp(Math.max(tall * 1.06 / (2 * tan * F.h / H), wide / (2 * tan * F.w / H)), 3.3, G ? 12 : 9), n = Math.sin(q), c = Math.cos(q);
     // where little room is left beside the window, the glance moves towards me until I am in the picture: at the thick tree, on an open Fold, one stood just past its edge (29 Dec 2026)
-    var half = r * tan * F.w / H - .35, sn = Math.abs(Math.sin(cam.ang + cam.swing)), to = far - half / Math.max(.05, sn + half * Math.cos(cam.ang + cam.swing) / r); if (G){ var hw = G.wide / 2, ext = d * Math.abs(Math.sin(cam.ang)) + .8, off = F.w > F.h * 1.1 && ext > hw ? (ext - hw) / 2 : 0; mx = s[0] + Math.sin(a) * off; mz = s[1] + Math.cos(a) * off; if (off) r = clamp(Math.max(r, (hw + ext) / (2 * tan * F.w / H)), 3.3, 12); }      // where there is width enough I stay in the picture too else if (to > d * .44) { mx = s[0] + Math.sin(a) * to; mz = s[1] + Math.cos(a) * to; }
+    var half = r * tan * F.w / H - .35, sn = Math.abs(Math.sin(cam.ang + cam.swing)), to = far - half / Math.max(.05, sn + half * Math.cos(cam.ang + cam.swing) / r); if (G){ var hw = G.wide / 2, ext = d * Math.abs(Math.sin(cam.ang)) + .8, off = F.w > F.h * 1.1 && ext > hw ? (ext - hw) / 2 : 0; mx = s[0] + Math.sin(a) * off; mz = s[1] + Math.cos(a) * off; if (off) r = clamp(Math.max(r, (hw + ext) / (2 * tan * F.w / H)), 3.3, 12); } /* where there is width enough I stay in the picture too */ else if (to > mid) { mx = s[0] + Math.sin(a) * to; mz = s[1] + Math.cos(a) * to; }
     var e = [mx + n * r, y + 1.0 + r * .13, mz + c * r], g = [mx, y + tall * .47, mz], h = calm() || !cam.e ? 1 : 1 - Math.exp(-dt * 5);
     if (!cam.e){ cam.e = e.slice(); cam.a = g.slice(); } else for (var i = 0; i < 3; i++){ cam.e[i] += (e[i] - cam.e[i]) * h; cam.a[i] += (g[i] - cam.a[i]) * h; }
     return cam.last = { eye: cam.e, at: cam.a };
   }
-  /* over a phone's low window the two come down until the speaker's chin is just above it, so that its short tail reaches them */
+  /* over a phone's low window both stand whole, their feet just above it: the picture comes down (or goes up) until they do */
   var down = 0; function lower(dt){
-    if (!L.low || kind !== "show" || o.tall || o.cam === false || !A || A.own || A.out || L.seen < L.H - 120) return down = 0; var e = L.y - A.y - 56; if (E.classList.contains("in") && Math.abs(e) > 8) down = clamp(down + e * (calm() ? .5 : 1 - Math.exp(-dt * 1.6)), 0, L.H * .2); return down;
+    if (!L.low || o.tall || o.aside || o.stage || o.cam === false || !A || !A.foot || L.seen < L.H - 120) return down = 0; var e = L.free.y + L.free.h - A.foot; if (Math.abs(e) > 3) down = clamp(down + e * (calm() ? .5 : 1 - Math.exp(-dt * 3)), -L.H * .12, L.H * .42); return down;
   }
   /* the glass is shifted instead of the head being turned: walls stay upright, and a tap still finds what lies under it */
   function shift(dt){
@@ -94,13 +96,14 @@ function Talk(o, from_){
   if (o.cam !== false) K.view = view; if (from_){ cam.sx = from_[0]; cam.sy = from_[1]; }
 
   /* ── where it lies ── */
+  var highest = 0;      // the tallest it has been in this talk: the two stand still above it while words come and go
   function seen(){ var v = root.visualViewport; return v && v.scale < 1.05 ? Math.min(host.clientHeight, v.height + Math.max(0, v.offsetTop)) : host.clientHeight; }
   function lay(){
     if (dead) return; var W = host.clientWidth, H = host.clientHeight, top = root.visualViewport && visualViewport.scale < 1.05 ? Math.max(0, visualViewport.offsetTop) : 0, S = seen(), safe = parseFloat(getComputedStyle(E).paddingBottom) || 0; if (!W) return;
     var p = place(W, H, S, kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.most < 360); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
     var lid = top + (H < 460 ? 10 : 62);      // the place's name and the line of words at the top
     /* a bubble hangs at its speaker's height, a window in the middle; the free part is told for the tallest it may become, so that the picture stands still while it grows */
-    if (p.low){ x = Math.round((W - p.w) / 2); y = S - p.foot - (kind === "say" && S > H - 120 ? Math.max(h, Math.floor(S * .5) - p.foot) : h); free = { x: 0, y: lid, w: W, h: (o.tall || o.cam === false || S < H - 120 ? 0 : Math.round(H * .16)) /* two who talk are seen from the waist up, close to what is said: the tail stays short */ + Math.max(120, S - p.foot - (S < H - 120 ? h : Math.max(h, Math.min(p.most, Math.round(S * .42)))) - lid - 14) }; }
+    if (p.low){ x = Math.round((W - p.w) / 2); y = S - p.foot - h; highest = Math.max(highest, h); free = { x: 0, y: lid, w: W, h: Math.max(120, S - p.foot - (S < H - 120 ? h : highest) - lid - 14) }; }
     else { x = p.side > 0 ? W - p.m - p.w - (H < 460 ? 0 : Math.round(W * .015)) : p.m + Math.round(W * .015); y = Math.round(Math.max(top + p.m, (S + top - h) * (kind === "say" ? .42 : .5))); free = p.side > 0 ? { x: 0, y: top, w: x - 14, h: S - top } : { x: x + p.w + 14, y: top, w: W - x - p.w - 14, h: S - top }; }
     if (o.aside){ if (p.low || H < 460){ x = Math.round((W - p.w) / 2); y = H < 460 ? 10 : lid; } free = { x: 0, y: 0, w: W, h: H }; }      // above everything there is to press, and the picture stays where it is
     var was = L; L = { x: x, y: y, w: p.w, h: h, low: p.low, above: !!o.aside && (p.low || H < 460), side: p.side, free: free, W: W, H: H, top: top, seen: S }; if (!was || was.x !== x || was.y !== y || was.h !== h || was.w !== p.w || was.low !== p.low){ inn.style.left = x + "px"; inn.style.top = y + "px"; rest = null; P.w = ""; tail(); }
@@ -111,10 +114,10 @@ function Talk(o, from_){
     var C = V.cam; tmp = V.ground.show(x, y, z, tmp || C.position.clone()); eye_ = (eye_ || tmp.clone()).copy(tmp).applyMatrix4(C.matrixWorldInverse); var deep = -eye_.z, k = L.H / (2 * Math.tan(C.fov * Math.PI / 360) * Math.max(.4, deep));
     if (deep < .2) return { x: eye_.x < 0 ? -L.W : 2 * L.W, y: L.H / 2, out: true, k: k }; tmp.project(C); x = (tmp.x + 1) / 2 * L.W; y = (1 - tmp.y) / 2 * L.H; return { x: x, y: y, out: x < 4 || x > L.W - 4 || y < 4 || y > L.H - 4, k: k };
   }
-  /* the speaker's mouth: at the front of a face, and the face is turned to me. own: that is me, and nothing points at whoever listens. chin: how low my own face reaches, no bubble over it */
+  /* the speaker's mouth: at the front of a face, and the face is turned to me. own: that is me, and nothing points at whoever listens. foot: how low the feet of the two reach, no bubble over them */
   function where(){
     var s = at(), m = V.G.me; if (!s || !V.cam || !L) return null; var d = m ? Math.hypot(m.x - s[0], m.z - s[1]) : 0, f = !o.tall && d > .5 ? .2 / d : 0, p = seenAt(s[0] + (m ? (m.x - s[0]) * f : 0), V.map.height(s[0], s[1]) + mouth, s[1] + (m ? (m.z - s[1]) * f : 0)); p.own = !!m && d < .03;
-    if (m && !p.own){ var c = seenAt(m.x, m.y + (m.tall || 1.3) * .5, m.z); p.chin = c.out ? 0 : c.y; p.me = c.x; } return p;
+    if (m && !p.own){ var c = seenAt(m.x, m.y + (m.tall || 1.3) * .5, m.z); p.me = c.x; c = seenAt(m.x, m.y, m.z).y; p.foot = Math.max(c, seenAt(s[0], V.map.height(s[0], s[1]), s[1]).y); } return p;
   }
   /* at once where it belongs, not on the way there: it is seen only from now on, or grows out of the bubble that stood here */
   function settle(){ if (!A || !L) return; near_ = null; var B = pull(); P.x = clamp(B.x, 4 - L.x, L.W - 4 - L.w - L.x); P.y = clamp(B.y, L.top + 4 - L.y, L.seen - 4 - L.h - L.y); P.vx = P.vy = 0; move.style.transform = P.w = "translate3d(" + Math.round(P.x) + "px," + Math.round(P.y) + "px,0)"; }
@@ -126,9 +129,9 @@ function Talk(o, from_){
     else tip.aim(L.w, L.h, [[x + (L.side > 0 ? 1 : -1) * by, y, 4, 14]], e);
     var g = Math.round(clamp(x, -L.W, L.W * 2)) + "px " + Math.round(clamp(y, -L.H, L.H * 2)) + "px"; if (g !== ow) inn.style.transformOrigin = ow = g;
   }
-  /* a bubble comes to its speaker, so that the tail can stay short: on a phone up to their chin (and mine), at the side to their cheek. It stays there while they only sway */
+  /* a bubble comes to its speaker, so that the tail can stay short: at the side to their cheek. On a phone it lies low and the two come to it (lower). It stays there while they only sway */
   function pull(){
-    var x = 0, y = 0; if (kind === "say" && !A.out && !A.own && !o.tall && L.seen > L.H - 120){ if (L.above) y = clamp(A.y - .3 * A.k - 30 - L.y - L.h, 0, L.H * .24); else if (o.aside) x = y = 0; else if (L.low) y = clamp(Math.max(A.y + .1 * A.k + 34, (A.chin || 0) + 10) - L.y, -L.H * .3, 0); else { x = A.x + (L.side > 0 ? 1 : -1) * (.45 * A.k + 34) - (L.side > 0 ? L.x : L.x + L.w); x = L.side > 0 ? Math.min(0, x) : Math.max(0, x); y = A.y - L.y - L.h * .62; } }
+    var x = 0, y = 0; if (kind === "say" && !A.out && !A.own && !o.tall && L.seen > L.H - 120){ if (L.above) y = clamp(A.y - .3 * A.k - 30 - L.y - L.h, 0, L.H * .24); else if (o.aside) x = y = 0; else if (L.low) y = 0; else { x = A.x + (L.side > 0 ? 1 : -1) * (.45 * A.k + 34) - (L.side > 0 ? L.x : L.x + L.w); x = L.side > 0 ? Math.min(0, x) : Math.max(0, x); y = A.y - L.y - L.h * .62; } }
     if (!near_ || Math.abs(near_.x - x) > 20 || Math.abs(near_.y - y) > 20) near_ = { x: x, y: y }; return near_;
   }
   /* once a picture of the world: follows the speaker softly, drifts a little, and stands on whole points while one reads closely */
@@ -182,7 +185,7 @@ function Talk(o, from_){
   root.addEventListener("keydown", key, true); root.addEventListener("popstate", popped); root.addEventListener("resize", lay); if (root.visualViewport){ visualViewport.addEventListener("resize", lay); visualViewport.addEventListener("scroll", lay); }
   var eye = root.ResizeObserver ? new ResizeObserver(function(){ if (open) lay(); }) : null; if (eye) eye.observe(box);
   E.addEventListener("scroll", function(){ scrolled = performance.now(); }, true); box.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") over_ = true; }); box.addEventListener("pointerleave", function(){ over_ = false; }); ["pointerdown", "wheel"].forEach(function(n){ box.addEventListener(n, function(e){ e.stopPropagation(); }, { passive: true }); });
-  var F = { aside: !!o.aside, say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get lies(){ return L; }, lay: lay, get shifted(){ return dead ? null : [cam.sx, cam.sy]; }, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
+  var F = { aside: !!o.aside, say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get spot(){ return at(); }, get lies(){ return L; }, lay: lay, get shifted(){ return dead ? null : [cam.sx, cam.sy]; }, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
 }
 /* a ring round what has the focus is for whoever goes by the keyboard */
 var keys = false; function by(v){ return function(e){ if (v && (e.metaKey || e.ctrlKey || e.altKey)) return; keys = v; if (T.now) T.now.el.classList.toggle("by-keys", v); }; } root.addEventListener("keydown", by(true), true); root.addEventListener("pointerdown", by(false), true);

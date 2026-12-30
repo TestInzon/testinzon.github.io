@@ -4,15 +4,18 @@
 /* the browser's own square tap mark, off for the whole page (it is handed down to everything) */
 html{ -webkit-tap-highlight-color:transparent; }
 
-:root{ --press-ink:rgba(16,19,26,.13); --press-x:0px; --press-y:0px; --press-rest:0 0 0 0 transparent; --press-tr:all 0s; } /* press.js measures the rest */
+:root{ --press-ink:rgba(16,19,26,.13); --press-x:0px; --press-y:0px; --press-rest:0 0 0 0 transparent; --press-tr:all 0s; --rise:3px; } /* press.js measures the rest */
 html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
 
-[data-press]{ transition:var(--press-tr), translate .09s ease-out !important; }
-[data-held]{
+[data-press]:not([data-press="raised"]){ transition:var(--press-tr), translate .09s ease-out !important; }
+[data-held]:not([data-press="raised"]){
   translate:var(--press-x) var(--press-y); /* down, onto its own shadow */
   box-shadow:inset 0 0 0 100vmax var(--press-ink), var(--press-rest) !important; /* a tint that follows its corners */
   transition-duration:0s !important;                                           /* at once; it comes back softly */
 }
+/* what stands on an edge of its own (cosy.css): the face goes down, its foot stays, and no tint of its own: a new state may arrive in the same moment, and its colour is the answer */
+[data-press="raised"][data-held]{ --e:1px !important; translate:0 var(--rise); filter:brightness(.93); }   /* all of it a shade deeper, face, sign and edge alike */
+html[data-theme="dark"] [data-press="raised"][data-held]{ filter:brightness(1.14); }
 /* a picture that fills the whole thing lies over that tint */
 [data-held] > :is(img, picture, video, canvas, .bd-pic):not(.avatar-img){ filter:brightness(.88); }
 #profileAvatar[data-held] img, .pp-photo[data-held] img{ filter:brightness(.82); }   /* the character's picture is itself the button */
@@ -24,4 +27,4 @@ html[data-theme="dark"]{ --press-ink:rgba(255,255,255,.17); }
 button, summary, [role=button], [role=switch], [role=tab], [data-press="touch"]:not(.blank){ -webkit-user-select:none; user-select:none; }
 button, [role=button], [data-press="touch"]:not(a){ -webkit-touch-callout:none; }
 
-@media (prefers-reduced-motion: reduce){ [data-held]{ translate:none; } [data-press]{ transition:var(--press-tr) !important; } }
+@media (prefers-reduced-motion: reduce){ [data-press][data-held]{ translate:none; } [data-press]:not([data-press="raised"]){ transition:var(--press-tr) !important; } }

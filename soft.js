@@ -65,7 +65,7 @@ window.TPSoft = (function(){
     var t = twin(name, box, 40);
     if (t && chosen(t) && !still()) slide(watch(t, true), null, chosen(t), at, Math.max(120, left));
   }
-  function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); st.over = null; st.seg.style.position = ""; if (st.t >= st.ms) st.held = null; }
+  function end(st){ if (!st.over) return; clearTimeout(st.timer); live = live.filter(function(x){ return x !== st; }); st.anims.forEach(function(a){ a.cancel(); }); st.over.remove(); if (st.lip) st.lip.remove(); st.over = st.lip = null; st.seg.style.position = ""; if (st.t >= st.ms) st.held = null; }
   // Something big that belongs to the choice (all words of the page, another language) waits until the pill is there,
   // so the press answers at once. The last choice counts; nothing to slide, nothing to wait for.
   var later = null;
@@ -90,12 +90,14 @@ window.TPSoft = (function(){
       over.appendChild(t);
     });
     var goal = hole(seg, to), o = { duration: ms || MS, easing: SOFT, fill: "forwards" };
-    seg.style.position = "relative"; seg.appendChild(over); st.over = over;
+    // its edge, the same shape a little lower, goes the same way: the edge of the chosen side itself stood at the goal at once while the pill was still on its way (the owner, 30 Dec 2026)
+    var lift = parseFloat(getComputedStyle(seg).getPropertyValue("--seg-lift")) || 0, lip = null; if (lift){ lip = document.createElement("span"); lip.setAttribute("aria-hidden", "true"); lip.setAttribute("data-glide-copy", ""); lip.className = "tp-seg-lip"; lip.style.cssText = "position:absolute;inset:0;pointer-events:none;background:var(--seg-lip);transform:translateY(" + lift + "px)"; }
+    seg.style.position = "relative"; if (lip) seg.appendChild(lip); seg.appendChild(over); st.over = over; st.lip = lip;
     // Under the picture nothing is chosen yet. Only what the pill leaves and reaches (and, on a quick second press, what it was still leaving):
     // held plain, any other side lost its hover colour under the mouse and got it back at a stroke when the pill had arrived.
-    var plain = { backgroundColor: "transparent", color: off }, held = [from, to].concat(st.held || []).filter(function(b, i, l){ return b && l.indexOf(b) === i; }); st.held = held;
+    var plain = { backgroundColor: "transparent", color: off, boxShadow: "none" }, held = [from, to].concat(st.held || []).filter(function(b, i, l){ return b && l.indexOf(b) === i; }); st.held = held;
     st.anims = held.map(function(b){ return b.animate([plain, plain], o); });
-    st.anims.push(over.animate([{ clipPath: start }, { clipPath: goal }], o)); st.anims.forEach(function(a){ a.pause(); a.currentTime = 0; });
+    [over, lip].forEach(function(e){ if (e) st.anims.push(e.animate([{ clipPath: start }, { clipPath: goal }], o)); }); st.anims.forEach(function(a){ a.pause(); a.currentTime = 0; });
     st.ms = o.duration; st.t = 0; st.now = 0; st.box = seg.getBoundingClientRect(); st.hole = start; live.push(st); go();
     st.timer = setTimeout(function(){ end(st); }, 2500);   // a page out of sight draws nothing
   }

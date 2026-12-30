@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.963.0] — 2026-12-30 AEDT — Buttons and pills move as one piece, and both of you are whole in every chat
+
+- **The highlight pill takes its edge along:** on Light, Dark, Auto and every other row of choices the yellow pill slid while its shadow already stood at the goal
+- **Light to dark in one go:** the pills at the top no longer stand white and empty on the dark page for a moment
+- **One clean press for the cream buttons:** feelings, bag, Jump, the blue button, rides, My House. Each goes down onto an edge in its own colour; face, sign and edge change together
+- **The feelings leave their own button whole:** ten points of air between the two
+- **Chats:** on phones and an upright Fold the one who speaks and you stand whole above the bubble; a villager you talk to stays where they are
+- **Your bag:** the words of all rows begin on one line
+- **Checks:** new tests/moving.mjs looks at every picture of a press, an opening, a sliding pill and the change to dark; tests/float.mjs, part "whole", looks at both of you at six screen sizes; check-v2-scripts finds code that stands behind a comment's words
+- **Status:** On Test. Real phones untried. No Firebase change
+
 ## 👀 [2.962.0] — 2026-12-30 AEDT — Through your own eyes you can look down at yourself
 
 - **New:** "Change view" in 13 Overworld: looking down shows one's own tummy, paws, feet and clothes, on foot, swimming, on a bench and in a boat, as it already did on every vehicle. All the way down one leans out and sees one's own toes. The head, hat and beak are never in the picture, and the shadow keeps them.
