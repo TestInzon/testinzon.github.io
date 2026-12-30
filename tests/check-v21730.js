@@ -154,6 +154,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_ease: 1, tp_ease_most: 1, tp_gfx: 1,
     // whether this tab was opened to see the world without its warm look (cosy.js)
     tp_cosy: 1,
+    // how often this tab has opened the world again after its 3D failed, and for which release (square.js)
+    tp_sq_3d: 1, tp_sq_3d_new: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

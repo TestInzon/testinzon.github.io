@@ -8,7 +8,7 @@ let pass = 0, fail = 0;
 const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const files = execSync("git ls-files --cached --others --exclude-standard", { cwd: root }).toString().split("\n").filter(f => f && fs.existsSync(path.join(root, f)) && /\.(md|js|html|css|json|sh|py|svg|txt|mjs)$/.test(f));
 const MAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g;
-const okMail = a => /@example\.(com|org|net)$/i.test(a) || /^noreply@[a-z0-9-]+\.firebaseapp\.com$/i.test(a);
+const okMail = a => a === "noreply@anthropic.com" /* the last line of a commit, tools/back.sh */ || /@example\.(com|org|net)$/i.test(a) || /^noreply@[a-z0-9-]+\.firebaseapp\.com$/i.test(a);
 files.forEach(f => {
   const bad = [];
   fs.readFileSync(path.join(root, f), "utf8").split("\n").forEach((l, i) => {

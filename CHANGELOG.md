@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛡️ [2.957.0] — 2026-12-30 AEDT — 13 Overworld opens its 3D again by itself
+
+- **When the 3D doesn't come**, the world opens once more by itself, the second time in the lighter version. Only then comes the picture, and it no longer blames the device: "13 Overworld couldn't open in 3D just now", with a **Try 3D again** button. As soon as a mended version of the site is up, it opens by itself.
+- **When the 3D is taken away while one walks** (a phone does that to a page in the background), one is back on the same spot, once the page is seen again.
+- If the browser really gives no 3D, the picture says that, and what often helps.
+- Tried with each cause brought about for real: tests/comes-back.mjs. English and Korean. No Firebase change.
+
 ## 📌 [2.956.0] — 2026-12-30 AEDT — 13 Overworld stays where it is while one goes through a list by keyboard
 
 - With a window open on a phone held sideways, going down its list by keyboard could push the whole world up by 14 px, so the window's upper edge was cut off. It can't be pushed any more.

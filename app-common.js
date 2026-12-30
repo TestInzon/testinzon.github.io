@@ -230,7 +230,9 @@ window.TPGL = (function(){
       if (pick === "ultra" && !fixed) return false;
       if (own){ if (strict === null && (strict = probe({ failIfMajorPerformanceCaveat: true }))) can = true; return strict; }
       if (can === null) can = probe(); return can;
-    }
+    },
+    // the same asked afresh, for a page whose 3D has just failed (square.js): did the browser really give none? never to be asked on and on
+    gives: function(){ return probe(); }
   };
 })();
 // step: somebody pressed for it, so the page they were on stays one step back. Without it (a way in, a room left) the page is replaced.
