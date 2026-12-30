@@ -18,8 +18,8 @@
    Needs nothing of app-common.js: Origin loads this file only when somebody
    picked music for reading.
 
-     TPMusic.now({ of, scene, behind, soft, hit, map })   what should sound now, or null
-        of      showdown, stamp, impostor, origin, where, house
+     TPMusic.now({ of, scene, behind, soft, hit, map, night })   what should sound now, or null
+        of      showdown, stamp, impostor, origin, where, house, world (13 Overworld; map: the place one is in)
         scene   calm (first page, lobby, results), play, last, vote
         behind  something else has the floor: 3, 2, 1, a voice, the podium
         soft    lower all through: under reading, in Origin
@@ -52,6 +52,8 @@
     /* 28 Dec 2026, the owner: "change the style of it so it looks as exciting as the other 4 activities". tools/library-tune.py */
     { id: "own-library", of: "where", title: "Top Shelf", ko: "책장 맨 위 칸", mood: "A light walk along the shelves, quieter while you look for a verse", moodKo: "책장 사이를 가볍게 걷다가, 구절을 찾는 동안에는 조용해져요", art: "music/art/own-library.png",
       loops: { calm: ["wh-calm", 720 / 13, 1.1], play: ["wh-play", 480 / 13, 1] } },
+    /* 30 Dec 2026, the owner: "Biome theme songs". Every place of 13 Overworld plays its own song (SONGS below); this is all of them together. */
+    { id: "own-world", of: "world", title: "Every place its own song", ko: "장소마다 다른 노래", mood: "The song changes as you travel, and grows quiet at night", moodKo: "걸어가는 곳마다 노래가 바뀌고, 밤에는 잔잔해져요", art: "assets/world/song-village.webp", loops: {}, lands: true },
     // Kevin MacLeod (incompetech), CC BY 4.0: credited at the foot of settings.html
     { id: "pixelland", title: "Pixelland", by: "Kevin MacLeod", mood: "Whimsical · retro-game chiptune", moodKo: "엉뚱하고 신나는 옛날 게임 음악", src: "music/pixelland.mp3", art: "music/art/pixelland.png" },
     { id: "bitquest", title: "Bit Quest", by: "Kevin MacLeod", mood: "Bouncy · 8-bit adventure", moodKo: "통통 튀는 8비트 모험", src: "music/bit-quest.mp3", art: "music/art/bit-quest.png" },
@@ -60,12 +62,24 @@
     { id: "kawaikitsune", title: "Kawai Kitsune", by: "Kevin MacLeod", mood: "Cute · gentle bleeps and bloops", moodKo: "귀엽고 부드러운 소리", src: "music/kawai-kitsune.mp3", art: "music/art/kawai-kitsune.png" },
     { id: "blipstream", title: "Blip Stream", by: "Kevin MacLeod", mood: "Playful · a stream of 8-bit blips", moodKo: "장난스러운 8비트 물결", src: "music/blip-stream.mp3", art: "music/art/blip-stream.png" }
   ];
-  var PLACES = ["showdown", "stamp", "impostor", "origin", "where", "house"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
+  /* The songs of 13 Overworld, one for each place that is open (tools/overworld-songs.py; world-songs.js has who found which). By day
+     ow-<place>, by night ow-<place>-n: the same bars at the same speed, played by a few. One that was found can be picked for the whole
+     world, or for any activity, like every other track. [place, English, Korean, seconds, how loud: all
+     as loud as the homes' tune, about -20 LUFS, the nights 1.5 softer, what one hears, the same in Korean] */
+  var SONGS = [
+    ["village", "Morning on the Square", "광장의 아침", 1920 / 29, 0.99, "A clarinet out for a stroll, plucked strings and a squeezebox", "클라리넷이 산책하듯, 통통 튕기는 현과 손풍금"],
+    ["harvest", "Golden Fields", "황금 들판", 1280 / 21, 0.95, "A fiddle, a banjo and boots on the woolshed floor", "바이올린과 밴조, 마룻바닥을 구르는 장화 소리"],
+    ["circuit", "One More Lap", "한 바퀴 더", 384 / 7, 0.89, "Guitars, bright brass and a running bass", "기타와 금관악기, 달리는 베이스"],
+    ["lake", "Beside Still Waters", "쉴 만한 물가", 72, 1.06, "A flute and a harp over quiet water", "잔잔한 물 위로 흐르는 플루트와 하프"],
+    ["mountain", "Up to the Light", "빛을 향해 오르는 길", 1440 / 23, 0.95, "Horns, running strings and a choir in the clouds", "호른과 달리는 현악기, 구름 속의 합창"]
+  ].map(function(x){ return { id: "ow-" + x[0], of: "world", song: x[0], title: x[1], ko: x[2], mood: x[5], moodKo: x[6], art: "assets/world/song-" + x[0] + ".webp", loops: { play: ["ow-" + x[0], x[3], x[4]] } }; });
+  var PLACES = ["showdown", "stamp", "impostor", "origin", "where", "house", "world"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
   var BEHIND = 0.35, SOFT = 0.6, LOOP_FADE = 2.5, SWITCH_FADE = 1, FADE_IN = 2000;
 
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function put(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
-  function byId(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || null; }
+  function song(place){ return SONGS.filter(function(t){ return t.song === place; })[0] || null; }
+  function byId(id){ return TRACKS.concat(SONGS).filter(function(t){ return t.id === id; })[0] || null; }
   function own(of){ return TRACKS.filter(function(t){ return t.of === of; })[0] || null; }
   function enabled(){ return get("rrgMusicEnabled") !== "0"; }
   function volume(){ var v = parseFloat(get("rrgMusicVol")); return isNaN(v) ? 0.5 : Math.min(1, Math.max(0, v)); }
@@ -78,12 +92,14 @@
   /* "" is the activity's own music (Origin: none). A track that is no longer there counts as that too. */
   function choice(of){
     var p = picks(), id = typeof p[of] === "string" ? p[of] : BEFORE[of] ? get("rrgMusicTrack") || "" : "", t = byId(id);
-    return t && t.of !== of ? id : "";
+    return other(t, of) ? id : "";
   }
+  /* a pick is another track than the activity's own; one song for the whole world is a pick too */
+  function other(t, of){ return !!t && (t.of !== of || !!t.song); }
   function choose(of, id){
     if (PLACES.indexOf(of) < 0) return;
     var p = Object.assign({}, picks()), t = byId(id);
-    p[of] = t && t.of !== of ? id : "";
+    p[of] = other(t, of) ? id : "";
     if (window.TPSeat && TPSeat.claim) TPSeat.claim("musicFor");
     put("tp_acct_musicFor", JSON.stringify(p));
     if (typeof rrgSavePref === "function") rrgSavePref("musicFor", p); else if (window.tpSavePref) window.tpSavePref("musicFor", p);
@@ -181,6 +197,9 @@
   }
   /* one part of a game's own tune, in the map's version where there is one */
   function part(t, scene, map){
+    /* 13 Overworld: the song of the place one is in, by night its quiet version. A place whose song isn't written yet plays Village Square's */
+    if (t.lands) t = song(map) || SONGS[0];
+    if (t.song){ var w = t.loops.play; return want && want.night ? [w[0] + "-n", w[1], 1.05] : w; }
     var l = t.loops[scene];
     if (l && t.homes) return [l[0] + "-" + home(t, map), l[1], l[2]];
     if (!l || !t.maps || scene === "calm" || t.maps.indexOf(map) < 0) return l;
@@ -188,6 +207,7 @@
   }
   /* A loop lies open in memory at about 25 MB: the maps that were raced before make room. */
   function tidy(t, map){
+    if (t.song || t.lands){ var on = part(t, "play", map)[0], S = window.TPSfx; if (S && S.letGo) S.letGo(SONGS.reduce(function(l, x){ return l.concat(x.id, x.id + "-n"); }, []).filter(function(n){ return n !== on && n !== S.bedName(); })); return; }
     if (t.homes && window.TPSfx && TPSfx.letGo){ var h = home(t, map); TPSfx.letGo(t.homes.filter(function(m){ return m !== h; }).map(function(m){ return "hs-" + m; })); return; }
     if (!t.maps || !window.TPSfx || !TPSfx.letGo) return;
     TPSfx.letGo([""].concat(t.maps).filter(function(m){ return m !== (t.maps.indexOf(map) < 0 ? "" : map); }).reduce(function(l, m){ return l.concat(["play", "last"].map(function(s){ return part(t, s, m)[0]; })); }, []));
@@ -199,7 +219,8 @@
     if (t && t.loops && S && S.bed){
       extraStop();
       var l = part(t, want.scene, want.map) || (want.scene === "calm" ? null : part(t, "play", want.map));
-      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0, along: !!t.along });
+      S.bed(l[0], vol * l[2], l[1], { hit: !!want.hit, bar: want.scene === "last" && t.bar || 0, along: !!t.along, blend: t.song || t.lands ? 3.2 : 0, tune: t.song || t.lands ? l[0].replace(/-n$/, "") : "" });
+      if (l[0] !== heardAs && /^ow-/.test(l[0])) setTimeout(function(){ if (heardAs === l[0] && S.bedName() === l[0]) tidy(t, want && want.map); }, 9000);
       heardAs = l[0];
     } else {
       if (S && S.bed) S.bed("");
@@ -236,7 +257,7 @@
   document.addEventListener("tp-sound-change", function(){ if (want) apply(); });
 
   function ko(){ return document.documentElement.getAttribute("lang") === "ko"; }
-  window.TPMusic = { TRACKS: TRACKS, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive, stepBack: stepBack,
+  window.TPMusic = { TRACKS: TRACKS, SONGS: SONGS, song: song, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive, stepBack: stepBack,
     title: function(t){ return t ? (ko() && t.ko) || t.title : ""; }, mood: function(t){ return (ko() && t.moodKo) || t.mood; },
     sample: function(t){ now(t ? { sample: t, scene: "play" } : null); },   // Settings: the round's part of a game's own
     state: function(){ return { want: want, heard: heardAs, level: E.level }; } };

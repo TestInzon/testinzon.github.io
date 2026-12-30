@@ -18,7 +18,7 @@
         can()    only while this is so: a hint about something on foot has no place on a ride
      near.did(name)     somebody has done what that hint says: it goes, for good
         o.told(what)  hears of both: the name of what was done, and "go:" with the id of what was pressed (folk.js gives no tip about what somebody has done)
-        o.line(words, ms)  puts them on the page      o.hold()  true: only 0 and 1 come through (a verse window, a fish on the line)      o.fast()  true: flying or driving fast, so no hint begins or stands
+        o.line(words, ms)  puts them on the page      o.hold()  true: only 0 and 1 come through (a verse window, a fish on the line)      o.fast()  true: flying or driving fast, so no hint begins or stands      o.hush()  true: hints wait, everything else comes (the arrival at a place, arrive.js)
      near.step(dt)   once a picture          near.now   the id that shows, "" for none          near.two   the id of the second one          near.list          near.press(id)          near.end()
    near.more          the ids behind "+2", near.two the first of them          near.has(id)          can it be pressed just now, wherever it stands
    Which one is blue: the one I am in, else what one comes for (a door, a merchant, a stall) and looks at, else the nearest of those, then what merely waits (idle: a bench, a parked car, a boat), last the water.
@@ -67,8 +67,8 @@ var OTHER = { night: ["At night", "밤에 만나요"], day: ["By day", "낮에 �
 var GAP = 9, LATE = 20;                                  // seconds between two hints; and how long one waits for its moment before it is dropped, unseen and uncounted
 function reading(w){ w = String(w); return Math.max(3000, Math.min(5200, 1500 + w.length * (/[가-힣]/.test(w) ? 75 : 45))); }
 function queue(show){
-  var Q = [], cur = null, left = 0, still = 99, fast = false, n = 0;
-  function ready(e){ return e.rank < 3 || !fast && (!e.can || e.can()) && (!e.hint || still > GAP); }
+  var Q = [], cur = null, left = 0, still = 99, fast = false, hush = false, n = 0;
+  function ready(e){ return e.rank < 3 || !fast && !hush && (!e.can || e.can()) && (!e.hint || still > GAP); }
   function set(e){ if (cur && cur.rank === 3 && !cur.done) still = 0; cur = e; if (e) e.up = 0; left = e ? e.ms / 1000 : 0; show(e ? e.words : "", e ? e.ms : 0, e); }
   function next(hold){ if (cur && cur.rank === 3) still = cur.done ? GAP - 1 : 0; Q.sort(function(a, b){ return a.rank - b.rank || a.n - b.n; }); for (var i = 0; i < Q.length; i++) if (ready(Q[i]) && (!hold || Q[i].rank < 2)) return set(Q.splice(i, 1)[0]); if (cur) set(null); }
   return { get now(){ return cur; }, wait: Q,
@@ -76,7 +76,7 @@ function queue(show){
       if (cur && cur.words === w){ left = e.ms / 1000; return; } var mine = !!cur && !!e.of && e.of === cur.of; if (ready(e) && (!cur || mine || e.rank < cur.rank)){ if (cur && cur.rank < 3 && !mine && left > 1.2){ cur.ms = left * 1000; Q.push(cur); } set(e); return; } Q.push(e); if (Q.length > 3){ Q.sort(function(a, b){ return a.rank - b.rank || a.n - b.n; }); Q.length = 3; } },
     /* somebody has done it: the hint goes, though never in a flash, and is not waited for */
     did: function(name){ for (var i = Q.length - 1; i >= 0; i--) if (Q[i].hint === name) Q.splice(i, 1); if (cur && cur.hint === name) cur.done = true, left = Math.min(left, Math.max(0, 1.4 - cur.up)); still = Math.max(still, GAP - 1); /* what comes next may be told a second later */ },
-    step: function(dt, hold, quick){ fast = !!quick; still += dt; if (cur) cur.up += dt; for (var i = Q.length - 1; i >= 0; i--) if (Q[i].rank === 3 && (Q[i].age += dt) > LATE) Q.splice(i, 1); if (cur && ((left -= dt) <= 0 || cur.rank === 3 && (fast || cur.can && !cur.can()))) next(hold); else if (!cur && Q.length) next(hold); } };
+    step: function(dt, hold, quick, quiet){ fast = !!quick; hush = !!quiet; still += dt; if (cur) cur.up += dt; for (var i = Q.length - 1; i >= 0; i--) if (Q[i].rank === 3 && (Q[i].age += dt) > LATE) Q.splice(i, 1); if (cur && ((left -= dt) <= 0 || cur.rank === 3 && (fast || cur.can && !cur.can()))) next(hold); else if (!cur && Q.length) next(hold); } };
 }
 root.TPNear = function(o){
   var words = queue(function(w, ms, e){ if (e && e.hint) kept(e.hint, kept(e.hint) + 1); if (o.line) o.line(w, ms); }), L = new Map(), P = places(), T = 0, can = [], dead = false, look = 0, open = false, finger = 0, rest = el("div", "nr-rest"), list = document.createElement("div"), b = button("nr-go", "E", 0), more = el("button", "nr-more"), stood = null, AWAY = .7 /* metres one has walked on, and the card shuts */;
@@ -116,7 +116,7 @@ root.TPNear = function(o){
   return {
     say: say, did: did, words: words, list: L, get now(){ return ids()[0] || ""; }, get two(){ return ids()[1] || ""; }, get more(){ return ids().slice(1); }, has: function(id){ return ids().indexOf(id) >= 0; }, get el(){ return b; }, press: press, open: opened, get opened(){ return open; } /* is the card open */,
     add: function(e){ L.set(e.id, e); if (!P.ids.length) look = 0; }, drop: function(id){ if (L.delete(id) && P.ids.indexOf(id) >= 0) look = 0; /* its place is given away with the next picture: whoever comes straight back with another word keeps it */ },
-    step: function(dt){ if (dead) return; look -= dt; T += dt; if (open && stood){ var m = o.me(); if (!m || Math.hypot(m.x - stood[0], m.z - stood[1]) > AWAY) opened(false); } if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2)); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast())); },
+    step: function(dt){ if (dead) return; look -= dt; T += dt; if (open && stood){ var m = o.me(); if (!m || Math.hypot(m.x - stood[0], m.z - stood[1]) > AWAY) opened(false); } if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2)); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast()), !!(o.hush && o.hush())); },
     end: function(){ if (dead) return; dead = true; o.host.classList.remove("nr-open"); removeEventListener("pointerdown", beside, true); removeEventListener("keydown", key, true); removeEventListener("pointerup", lifted); removeEventListener("pointercancel", lifted); b.remove(); more.remove(); rest.remove(); L.clear(); }
   };
 };

@@ -23,9 +23,9 @@ function page(ls, o){
 }
 
 // 1. The catalogue
-const T = page({}).T, OWN = { showdown: "own-race", stamp: "own-stamp", impostor: "own-hush", where: "own-library", house: "own-house" }, extras = T.TRACKS.filter(t => t.by);
-check("each game has one tune of its own, Origin none", T.PLACES.every(p => (T.own(p) || {}).id === OWN[p]) && T.PLACES.join() === "showdown,stamp,impostor,origin,where,house");
-check("six more to pick from, by Kevin MacLeod, and none of ours carries a name to credit", extras.length === 6 && extras.every(t => t.by === "Kevin MacLeod" && fs.existsSync(path.join(root, t.src))) && T.TRACKS.length === 11 && T.TRACKS.filter(t => t.of).every(t => !t.by && !t.src));
+const T = page({}).T, OWN = { showdown: "own-race", stamp: "own-stamp", impostor: "own-hush", where: "own-library", house: "own-house", world: "own-world" }, extras = T.TRACKS.filter(t => t.by);
+check("each game has one tune of its own, Origin none", T.PLACES.every(p => (T.own(p) || {}).id === OWN[p]) && T.PLACES.join() === "showdown,stamp,impostor,origin,where,house,world");
+check("six more to pick from, by Kevin MacLeod, and none of ours carries a name to credit", extras.length === 6 && extras.every(t => t.by === "Kevin MacLeod" && fs.existsSync(path.join(root, t.src))) && T.TRACKS.length === 12 && T.TRACKS.filter(t => t.of).every(t => !t.by && !t.src));
 check("every title we made, and every mood, in Korean too", T.TRACKS.every(t => /[가-힣]/.test(t.moodKo) && (t.by || /[가-힣]/.test(t.ko))) && page({}, { lang: "ko" }).T.title(T.byId("own-race")) !== T.title(T.byId("own-race")));
 check("every track has its picture", T.TRACKS.every(t => fs.existsSync(path.join(root, t.art))));
 

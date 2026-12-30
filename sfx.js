@@ -380,7 +380,7 @@
   /* v2.316.0: the long loops (music, the sound of a place) are big. Fetched ahead they wait for the small sounds
      and go one by one, so that on a slow line the count and the stamps aren't held up behind a song. A loop that
      is due now (soon) goes at once. */
-  var LONG = /^sfx\/((fv2|st2|imp-bed|i3-bed|rp)-|hs-[a-z]+$)/, small = 0, long = 0, queue = [];
+  var LONG = /^sfx\/((fv2|st2|imp-bed|i3-bed|rp)-|hs-[a-z]+$|ow-[a-z]+(-n)?$)/, small = 0, long = 0, queue = [];
   function more(){ if (small || long) return; var k = queue.shift(); if (k) voiceFetch(k); }
   function voiceFetch(key, done, soon){
     if (voiceRaw[key] || !window.fetch) return more();
@@ -590,7 +590,9 @@
        it waits for the next bar of the one before it, so many seconds long, and comes
        in on its own first beat: the two may be of different speeds. how.along: the
        two are the same tune by other players (My house): it goes on at the very note
-       where the one before it stopped, or, after a silence, where that would be now. */
+       where the one before it stopped, or, after a silence, where that would be now.
+       how.blend: so many seconds in which one runs into the other, on the way from place to place (13 Overworld).
+       how.tune: whose version it is; another version of the same tune (night falls) goes on at the same bar. */
     function set(name, vol, loopSec, how){
       if (name && !/^[a-z0-9-]+$/.test(name)) return;
       want = name && vol > 0 ? { name: name, vol: Math.min(1.5, vol), sec: loopSec, how: how || {} } : null;   /* over 1: a loop mastered quiet (peaks at .62) */
@@ -611,10 +613,10 @@
         var w = document.hidden || document.prerendering || (effects && !enabled()) ? null : want;
         /* the next part of a game's music that isn't here yet: the one that plays goes on till it is */
         if (on && w && w.name !== on.name && !voiceBuf[clipKey(w.name)]){ var nk = clipKey(w.name); if (voiceRaw[nk]) voiceDecode(nk, sync); else ask(nk); return; }
-        var wait = 0, along = !!w && !!w.how.along, soft = along && on && on.along;
+        var wait = 0, along = !!w && !!w.how.along, soft = along && on && on.along, blend = w && on && w.how.blend || 0, from = blend && w.how.tune && on.tune === w.how.tune && on.sec === w.sec ? (ctx.currentTime - on.t0 + on.from) % w.sec : 0;
         if (on && (!w || w.name !== on.name)){
           var old = on, bar = w && w.how.bar; on = null; if (bar) wait = bar - Math.max(0, ctx.currentTime - old.t0) % bar;
-          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : soft ? 0.16 : 0.25); old.s.stop(ctx.currentTime + wait + 1.5);
+          old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : soft ? 0.16 : blend ? blend / 3 : 0.25); old.s.stop(ctx.currentTime + wait + Math.max(1.5, blend * 2));
         }
         if (!w) return;
         var key = clipKey(w.name);
@@ -627,16 +629,16 @@
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
           g.gain.value = 0; s.connect(g); g.connect(effects ? veiled() : underMusic());
           if (along && line === null) line = c.currentTime;
-          s.start(c.currentTime + wait, 0.2 + (along ? (c.currentTime - line) % w.sec : 0));
-          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait, along: along, soft: soft };
+          s.start(c.currentTime + wait, 0.2 + (along ? (c.currentTime - line) % w.sec : from));
+          on = { name: w.name, s: s, g: g, vol: -1, t0: c.currentTime + wait, fresh: !!w.how.hit || !!wait, along: along, soft: soft, from: from, tune: w.how.tune || "", sec: w.sec, blend: from ? blend * 2 : blend /* the same bars of one tune add up: in as slowly as the other goes */ };
         }
-        if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : on.soft ? 0.12 : 0.35); on.fresh = on.soft = false; }
+        if (on.vol !== w.vol){ on.vol = w.vol; on.g.gain.cancelScheduledValues(c.currentTime); on.g.gain.setTargetAtTime(w.vol, c.currentTime, on.fresh ? 0.02 : on.soft ? 0.12 : on.blend ? on.blend / 6 : 0.35); on.fresh = on.soft = false; on.blend = 0; }
       } catch(e){}
     }
     document.addEventListener("visibilitychange", sync);
     window.addEventListener("pageshow", sync);
     TOUCHES.forEach(function(ev){ window.addEventListener(ev, function(){ if (want && !on) sync(); }, { capture: true, passive: true }); });
-    return { set: set, sync: sync, name: function(){ return on ? on.name : ""; } };
+    return { set: set, sync: sync, name: function(){ return on ? on.name : ""; }, at: function(){ return on && ctx ? [Math.max(0, ctx.currentTime - on.t0 + (on.from || 0)) % on.sec, on.sec] : null; } };
   }
   /* the sound of a place, heard through something (a waterfall between you and it): dull(0) as it is, dull(1) muffled */
   var veil = null;
@@ -662,6 +664,7 @@
     wake: wake,
     bed: bed,
     bedName: bedLoop.name,
+    bedAt: bedLoop.at,
     amb: amb,
     close: closeLoop.set,
     dull: dull,

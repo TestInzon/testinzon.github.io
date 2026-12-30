@@ -22,7 +22,7 @@
 (function(){
   "use strict";
   var MET_KEY = "tp_fresh", WAIT_MS = 6000;
-  var FIRSTS = ["worldGuideMet", "worldPostieMet", "worldCoachMet", "worldRaceMet", "worldFolkMet"];      // whom one has spoken to for the first time: the book quokka (guide.js), the postie (jobs.js), Coach Hup (met.js). The reset script has the same names
+  var FIRSTS = ["worldGuideMet", "worldPostieMet", "worldCoachMet", "worldRaceMet", "worldFolkMet", "worldSongsMet"];      // whom one has spoken to for the first time: the book quokka (guide.js), the postie (jobs.js), Coach Hup (met.js). The reset script has the same names
   var known = {}, offset = 0, at = 0, timed = false;
 
   function moment(v){ return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; }

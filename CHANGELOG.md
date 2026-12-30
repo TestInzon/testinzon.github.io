@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.966.0] — 2026-12-30 AEDT — Every place in 13 Overworld has its own song to collect
+
+- **New:** Village Square, Harvest Field, the race day circuit, the lake and the Mountain each play a song of their own, five tunes of one family. One runs into the next on the way, and at night a quieter band takes over at the same bar (`tools/overworld-songs.py`, `music.js`, `sfx.js`).
+- **New:** the first visit to a place brings a big postage stamp of it, and its song is collected. It takes no press away and never comes in the middle of a verse, a race or a talk (`arrive.js`).
+- **New:** the Musical Conch, 노래하는 소라, in the bag: each place's own song, or one you pick for the whole world. The same choice stands in Settings, Music, 13 Overworld, and collected songs can be picked for every game (`world-songs.js`).
+- **Changed:** the wooden sign with the place's name comes for four seconds when you arrive, then the round map stands alone. How many people are here stays under it.
+- Songs belong to the account, on every device (`prefs/worldSongsMet`; the reset of January 3 clears it like every first meeting).
+- **Status:** On Test, not on Live. No Firebase change. The beach's songs are ready for when it opens. Nobody has judged the music by ear yet, and no real phone was tried.
+
 ## 🧪 [2.965.0] — 2026-12-30 AEDT — The check of everybody's last spot runs again
 
 - Behind the scenes only: where you were last in 13 Overworld is kept as before.

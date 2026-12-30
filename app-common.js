@@ -4243,6 +4243,7 @@ const RRG_STRINGS = {
   "set.musicFor":      { en: "Which activity", ko: "어디에서 들을까요" },
   "set.ownMusic":      { en: "The game's own music", ko: "이 게임의 고유 음악" },
   "set.ownMusicHouse": { en: "My house's own music", ko: "내 집만의 음악" },
+  "set.ownMusicWorld": { en: "13 Overworld's own music", ko: "13 오버월드만의 음악" },
   "set.noMusic":       { en: "No music", ko: "음악 없음" },
   "set.noMusicSub":    { en: "Origin stays quiet", ko: "Origin은 조용해요" },
   "set.showLess":      { en: "Show less", ko: "접기" },

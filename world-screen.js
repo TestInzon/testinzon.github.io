@@ -10,11 +10,12 @@
         X.tile({ id, icon, word: [EN, KO], key: "KeyG", at: 1, go })          one of the bag's tiles. page: () => html instead of go: a page in the same card
         X.row({ id, icon, word, key, at, go, side: () => "Call", half })      one line under the tiles; attr: more attributes for its button
                         or html: () => a line of its own making (the helper's)
-        X.drop(id)      X.fresh(id)  a gold dot on the bag and the tile, until it was opened once
+        X.drop(id)      X.fresh(id)  a gold dot on the bag and the tile, until it was opened once; X.fresh(id, true): once more, something has come in
         X.jump({ icon, word, go, up, ring: () => 0..1 })  what my body can do just now; null: nothing     X.jumps()  as if it were pressed
         X.second({ id, icon, word, go, up, ring })  the round button right above Jump: the character's own move, held like it, its key Q; null: nobody needs it
         X.fly({ … })       the one beside it: Fly, and Land in the air, its key Z
         X.nudge(words)      the first minute's line right above the stick, "" for none. All other words go through near.say (near.js): one line at a time
+        X.sign(ms) the wooden sign with the place's name comes down under the round map and goes again (arrive.js calls it)
         X.disc     the round piece in the button at the top left, for the round map (world-map.js). o.map() → the big map's own html, o.mapped(element or null) → it is there, or gone
         X.open("bag" | "map" | a tile's id)   X.shut(then)   X.card   which one is open       X.stage(0..2)  the first minute: the stick alone, then Jump, then the bag
         X.away({ stick, jump, bag, map })      true: not just now (fishing, a scene)          X.paint()       X.end()
@@ -34,7 +35,7 @@ root.TPScreen = function(o){
   function put(e, h){ if (e._h !== h){ e._h = h; e.innerHTML = h; } }
   function make(tag, cls, more){ var e = D.createElement(tag); e.className = cls; Object.keys(more || {}).forEach(function(k){ e.setAttribute(k, more[k]); }); el.appendChild(e); return e; }
   var place = make("button", "ws-place", { type: "button", "data-ws": "map", "data-fades": "" }), row = make("div", "ws-row"), sheet = make("div", "ws-over"), nudge = make("p", "ws-nudge", { role: "status" });
-  place.innerHTML = '<span class="ws-disc"></span><span class="ws-name"></span>'; var disc = place.firstChild, name_ = place.lastChild;      /* the round map (world-map.js) and under it what the place is called */
+  place.innerHTML = '<span class="ws-disc"></span><span class="ws-name rests"></span>'; var disc = place.firstChild, name_ = place.lastChild, nameT = 0;      /* the round map (world-map.js) and under it what the place is called */
   row.innerHTML = '<button type="button" class="ws-b ws-carry" data-ws="bag" data-fades></button><button type="button" class="ws-b ws-jump" data-ws="jump" data-fades></button><button type="button" class="ws-b ws-jump ws-second" data-ws="second" data-fades hidden></button><button type="button" class="ws-b ws-jump ws-fly" data-ws="fly" data-fades hidden></button>'; var bag = row.firstChild, jump = row.children[1], RING = "<svg class='ws-ring' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='47' pathLength='100'/></svg>";
   /* the way back (way-back.js), for whoever came from another page: right beside the name, however wide that is */
   var way = D.getElementById("tpBack"), wide = null; if (way && /in-world/.test(way.className)){ place.insertAdjacentElement("afterend", way);      /* not "back": that is the arrow of a page in the bag, and until v2.792.0 this name took its place, so the arrow did nothing */
@@ -44,8 +45,15 @@ root.TPScreen = function(o){
   function sorted(kind){ return Object.keys(tiles).map(function(k){ return tiles[k]; }).filter(function(t){ return t.kind === kind && !(t.gone && t.gone()); }).sort(function(a, b){ return (a.at || 50) - (b.at || 50); }); }
 
   /* ── what always stands there ── */
+  /* X.sign(): the wooden sign under the round map says where one is, for a few seconds, and goes (the owner, 30 Dec 2026: "should appear temporarily showing the location but then disappear after some
+     time"). What it says besides stays, small: how many people are here, or that one is hidden. The map says the place's name too, whenever it is opened */
+  function sign(ms){
+    if (dead) return; clearTimeout(nameT); name_.classList.remove("rests", "goes");
+    if (!o.calm && name_.animate) name_.animate([{ opacity: 0, translate: "0 -10px", rotate: "9deg" }, { opacity: 1, translate: "0 0", rotate: "-6deg", offset: .28 }, { rotate: "4deg", offset: .52 }, { rotate: "-2deg", offset: .76 }, { rotate: "0deg" }], { duration: 1200, easing: "ease-in-out" });
+    nameT = setTimeout(function(){ name_.classList.add("goes"); nameT = setTimeout(function(){ name_.classList.add("rests"); name_.classList.remove("goes"); }, 620); }, ms || 4000);
+  }
   function paint(){
-    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); if (name_._w && name_._w !== p.words && !o.calm && name_.animate && root.TPCosy && TPCosy.ON) name_.animate([{ rotate: "0deg" }, { rotate: "7deg" }, { rotate: "-5deg" }, { rotate: "3deg" }, { rotate: "-1.5deg" }, { rotate: "0deg" }], { duration: 1100, easing: "ease-in-out" }); /* another place: its board swings on its ropes */ name_._w = p.words; place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
+    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && card !== "map");
     if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? RING : ""));
     SLOTS.forEach(function(s){ s.paint(); });
@@ -115,10 +123,10 @@ root.TPScreen = function(o){
   return {
     get card(){ return card; }, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known,
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
-    fresh: function(id){ if (!known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, second: own_.set, fly: fly_.set,
+    sign: sign, fresh: function(id, again){ if (again || !known(id)){ news[id] = 1; paint(); } }, jump: function(j){ if (J && J.up && held) let_(); J = j; paint(); }, second: own_.set, fly: fly_.set,
     ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); SLOTS.forEach(function(s){ s.ring(); }); },
     stage: function(n){ if (n === undefined) return stage; if (n !== stage){ var grown = n > stage; stage = n; paint(); if (grown){ var b = n > 1 ? bag : jump; b.classList.add("new"); setTimeout(function(){ b.classList.remove("new"); }, 1200); } } return stage; },
-    away: function(x){ off = x || {}; paint(); }, end: function(){ dead = true; if (wide) wide.disconnect(); on.forEach(function(f){ f(); }); [place, row, sheet, nudge].forEach(function(e){ e.remove(); }); }
+    away: function(x){ off = x || {}; paint(); }, end: function(){ dead = true; clearTimeout(nameT); if (wide) wide.disconnect(); on.forEach(function(f){ f(); }); [place, row, sheet, nudge].forEach(function(e){ e.remove(); }); }
   };
 };
 root.TPScreen.W = W;
