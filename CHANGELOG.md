@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.912.0] — 2026-12-30 AEDT — A character's own move keeps clear of "Go in" on a computer
+
+- **On a computer** "Climb", "Dig" and the like lay on the blue button in windows up to about 1,600 wide, and in a narrow window they stood outside it. Now the blue one stands a row higher where the two could meet, and in a narrow window the own move stands above the others.
+- **Checks:** tests/near-all.mjs tries two more window sizes; tests/world-screen.mjs knows the own move and waits until a card has come to rest.
+- No Firebase change. Revert point: the version before.
+- **Status:** On Test, not on Live.
+
 ## ✨ [2.911.0] — 2026-12-30 AEDT — Recite Revelation at the great door, and it opens
 
 - **door-recite.js, door-recite.css:** Revelation 1 to 22 recited chapter by chapter at the door of Stamp's hall, in the floating window: tapping with half the words hidden and a few that lead astray, or typing with three of ten; one more chance for a verse, then it comes back at the end of its chapter; any order, any of the three versions
