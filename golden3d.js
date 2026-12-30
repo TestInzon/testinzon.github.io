@@ -3,7 +3,7 @@
      const q = await golden(id, piece, { lite })     { p, g: a group to be placed and turned, r: half as big as it is, b: what it is made of; b.drop() when it goes }
    Each character has its own size of every piece (tools/blender/wear), so whoever comes sees theirs. */
 import { THREE } from './podium3d-kit.js?v=2';
-import { built, folded, apart } from './characters3d-wear.js?v=15';
+import { built, folded, apart } from './characters3d-wear.js?v=16';
 const BIG = { pillar: 1.55, scepter: 1.5, whiterobe: 1.25, throneseat: 1.35, lifeshield: 1.2, lifecrown: 1, mannajar: 1.5, namestone: 1.55, lifebook: 1.5, threenames: 1.1, treefruit: 1.05 }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* what is worn on the back is shown from its good side and without the strap: the one loop that goes right round a body is left out */
 const BACK = ['lifeshield', 'scepter', 'pillar'], strapless = g => {

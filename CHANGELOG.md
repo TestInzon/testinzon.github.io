@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📿 [2.980.0] — 2026-12-30 AEDT — What one wears at the neck looks whole through one's own eyes
+
+- **Mended:** swimming, the water stands right at the neck, and a scarf, a band or a collar was cut in two by it, half dry and half a ghost. What is worn is left out of that one picture now. Everybody else sees it as before.
+- **Mended:** Sunny is so small that she saw nothing of herself in the water. For her own eyes she swims a little higher.
+- **Mended:** on a ride, looking all the way down, one saw the top of one's own neck. The eyes come a little further forward there. In the car Finn's and Wommy's shoulders no longer come through the white robe.
+- **Mended:** through one's own eyes, walls, fences and paving stones close by went dotted, as they do when they stand before somebody seen from behind. There they stay whole.
+- **Checks:** tests/own-body.mjs also swims now, and looks at walls close by. Every neck piece of all ten looked at on foot and on every vehicle.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🐛 [2.979.0] — 2026-12-30 AEDT — Weak phones draw Village Square lightly again
 
 - Weak phones draw the village's paths in plainer versions from afar again.

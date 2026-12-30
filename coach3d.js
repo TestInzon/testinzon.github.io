@@ -10,7 +10,7 @@
      M.busy               true while one of the two is at it          M.dispose()
    floor and dust take metres round the coach's own feet, its left is +x. Everything here is looks: nothing is sent, counted or earned. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import * as Wear from './characters3d-wear.js?v=15';
+import * as Wear from './characters3d-wear.js?v=16';
 import { loadFolk, loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = V();
 const SUIT = '../merchants/coach', MARK = '../merchants/mark', EYES = 1.75, SMALL = .56;

@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.979.0';
-import { model } from './models3d.js?v=2.979.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.979.0';
-import { pack } from './ride-pack.js?v=2.979.0';
-import { friend } from './ride-two.js?v=2.979.0';
-import { spray, parted } from './spray.js?v=2.979.0';
-import { stride } from './walk3d.js?v=2.979.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.980.0';
+import { model } from './models3d.js?v=2.980.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.980.0';
+import { pack } from './ride-pack.js?v=2.980.0';
+import { friend } from './ride-two.js?v=2.980.0';
+import { spray, parted } from './spray.js?v=2.980.0';
+import { stride } from './walk3d.js?v=2.980.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -460,7 +460,7 @@ function eyes(o, Z) {
       high_ = near(high_, r && flier(r.kind) && r.h > 1 ? clamp((r.h - 1) / 14, 0, 1) : 0, 1.6, dt);      // the higher up, the more of the land below is in the picture
       const jump = Math.abs(p.y - y), lead_ = r && !(legs_) ? 1.2 + v * .10 : .3; lead = lead == null || cut ? lead_ : near(lead, lead_, 2.5, dt); y = near(y, p.y, r && r.kind === 'feet' ? 10 : r && r.h > .1 ? 6 : 9, dt); if (jump > 6) y = p.y;
       if (first) { if (r) { if (!hid || hid.ride !== r) { show(); hid = { ride: r }; r.hide = true; } r.eye(eye); { const b = flier(r.kind) && r.h > .5 ? .12 : r.kind === 'car' ? -.12 : r.kind === 'motorbike' ? -.02 : .05; eye.x += Math.sin(r.q) * b; eye.z += Math.cos(r.q) * b; } eye.y += flier(r.kind) && r.h > .5 ? r.kind === 'wings' ? .26 : .10 : .30; } else { if (!hid || hid.w !== p.w) { show(); hid = { w: p.w }; p.w.root.visible = false; } eye.set(p.x, y + tall, p.z); }
-        const q = (r ? r.q : yaw) + dy, pi = clamp((r ? (flier(r.kind) ? -.14 - high_ * .26 : r.kind === 'car' ? -.16 : -.20) + r.pitch * .55 : -.06) + dp, -1.5, 1.4), rl = r && !o.calm ? clamp(r.lean * (flier(r.kind) ? .55 : .38), -.3, .3) : 0; roll = near(roll, rl, 6, dt); if (r) { const low = Math.pow(clamp(-pi / 1.35, 0, 1), 1.2), up_ = clamp(pi - .15, 0, 1), fly = flier(r.kind) && r.h > .3, b = fly ? low * (r.kind === 'wings' ? .24 : .06) /* a bird lies flat in the air: its eyes are ahead of its breast, not over its own back */ - up_ * .62 : low * (r.kind === 'car' ? .40 : r.kind === 'motorbike' ? .44 : .42) - up_ * .1; if (fly) eye.y += up_ * .12; eye.x += Math.sin(q) * b; eye.z += Math.cos(q) * b; }      // a head bends at the neck: looking down, the eyes come forward, past one's own chest
+        const q = (r ? r.q : yaw) + dy, pi = clamp((r ? (flier(r.kind) ? -.14 - high_ * .26 : r.kind === 'car' ? -.16 : -.20) + r.pitch * .55 : -.06) + dp, -1.5, 1.4), rl = r && !o.calm ? clamp(r.lean * (flier(r.kind) ? .55 : .38), -.3, .3) : 0; roll = near(roll, rl, 6, dt); if (r) { const low = Math.pow(clamp(-pi / 1.35, 0, 1), 1.2), up_ = clamp(pi - .15, 0, 1), fly = flier(r.kind) && r.h > .3, b = fly ? low * (r.kind === 'wings' ? .24 : .06) /* a bird lies flat in the air: its eyes are ahead of its breast, not over its own back */ - up_ * .62 : low * (r.kind === 'car' ? .40 : r.kind === 'motorbike' ? .44 : .42) + (k => k * k * (3 - 2 * k))(clamp((-pi - 1.1) / .36, 0, 1)) * .20 /* and at the very bottom a little further, or one saw the top of one's own neck */ - up_ * .1; if (fly) eye.y += up_ * .12; eye.x += Math.sin(q) * b; eye.z += Math.cos(q) * b; }      // a head bends at the neck: looking down, the eyes come forward, past one's own chest
         t.set(eye.x + Math.sin(q) * Math.cos(pi), eye.y + Math.sin(pi), eye.z + Math.cos(q) * Math.cos(pi)); G.look(C, eye, t); C.rotateZ(-roll); const f = a > 1 ? 58 : 68; fov = near(fov, f + (o.calm ? 0 : clamp(v / 14, 0, 1) * 7), cut ? 1e3 : 4, dt); if (C.near !== .08) { C.near = .08; } }
       else { show(); const far = B[0] * (1 + up1 * .55) * (o.calm ? 1 : 1 + clamp(v / 16, 0, 1) * (high_ > 0 ? .16 + high_ * .22 : r && r.V.push ? .27 : .16) + (r ? clamp((r.acc || 0) * .016, -.09, .10) : 0)), high = B[1] * (1 + up1 * .75) + (r && r.h > .1 ? .3 : 0) + high_ * 2.0 + duo * .5; d = near(d, far, 3, dt); h = near(h, high, 3, dt); const q = yaw + dy + duo * .42, pi = Math.atan2(h - B[2], d) - dp, L = Math.hypot(d, h - B[2]); at.set(p.x + Math.sin(q) * lead, y + B[2] - up1 * 1.25 - high_ * 1.1 - lift * .8 - (r ? clamp(1 - (still || L) / L, 0, 1) * .5 : 0) + (dive = near(dive, r && flier(r.kind) && r.h > 2.5 && !o.calm ? clamp((r.vUp || 0) * .11, -1.1, .45) : 0, 2.2, dt)) /* nose down it looks down with them */, p.z + Math.cos(q) * lead); const px = p.x, pz = p.z, py = y + B[2]; let s = L; 
         // nothing between the camera and whoever it follows
