@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.887.0] — 2026-12-30 AEDT — At the circuit's finish the camera swings round to your face
+
+- **Seen** in the film of a whole race: the camera flew over the driver's head at the finish. Now it goes round, over the road and never into the grandstand.
+- **The card with the order** stands beside one's own character on wide screens, not on top of it.
+- **In a low, narrow window** the strip with the words stays wide enough for the time and the way out.
+
 ## 📝 [2.886.0] — 2026-12-30 AEDT — The ten special moves have their names and pictures
 
 - **own-moves.js:** new: TPOwnMoves.LIST by avatar id with name, line, button word, how, icon, needs, poses, ready; did() and when() for whoever wants to cheer
