@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.983.0] — 2026-12-30 AEDT — 13 Overworld: a house's name never slips under the round map or over the edge
+
+- Right after a talk, while the round map came back, a house's name could lie on it for a moment. It can't any more.
+- A name stops at the edge of the screen, whole, while its house is in the picture. It was cut in half there.
+- **Check:** tests/first-minute.mjs looks at the names after a talk and at the screen's edges too.
+- **Status:** On Test, not on Live. No Firebase change.
 ## 🎨 [2.982.0] — 2026-12-30 AEDT — Every row in the bag begins on one line again
 
 - **My helper** stood two points left of the other rows in the bag since v2.978.0
