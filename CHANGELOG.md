@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.882.0] — 2026-12-30 AEDT — In a race at the circuit the ones behind you keep out of your view
+
+- **Seen** while looking through a whole race: racers right behind stood between the eye and one's own car. Bots there move aside or hang back now; who is home when stays the same.
+- **The three lights** stand below the strip of words, so one sees them turn green.
+- **When one is ready** a tick says whether somebody is still missing or "Everybody's ready!".
+
 ## ✨ [2.881.0] — 2026-12-30 AEDT — Birds jump and fly, swimmers are fast, and nobody stays stuck
 
 - **world-screen.js, world-screen.css, square.js:** a second round button beside Jump for the move that is one's own (X.second, S.OWN), key Q; Jump works from a seat, a talk, the open bag and the map
