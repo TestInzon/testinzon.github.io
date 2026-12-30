@@ -21,7 +21,7 @@ function both(k, n){ return W[k].map(function(s){ return s.replace("{n}", n); })
 function play(n, x){ try { if (root.TPSfx) TPSfx.play(n, x); } catch(e){} }
 function pause(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 root.TPHallInside = function(o){
-  var V = o.V, H = null, making = null, moving = false, dead = false, t = 0, armed = true, lifted = false, B = root.TPBlessings;
+  var V = o.V, H = null, making = null, moving = false, dead = false, t = 0, armed = true, lifted = 0, B = root.TPBlessings;
   function free(){ return !moving && !o.riding() && !(root.TPFloat && TPFloat.now) && !B.shown(); }
   function inside(){ var m = V.G.me; return !!m && m.x > 4000; }
   function got(){ return root.TPWorld ? TPWorld.got() : {}; } function left(){ var g = got(); return B.ORDER.filter(function(p){ return !g[p]; }); }
@@ -29,7 +29,7 @@ root.TPHallInside = function(o){
   /* the room with the twelve as my character wears them; another character meanwhile: made anew */
   function ready(){
     var m = o.me(), id = m && m.avatarId; if (!id || dead) return Promise.reject(new Error("nobody")); if (H && H.id !== id) drop(); if (making && making.id === id) return making;
-    var p = import("./world-hall.js" + o.ver).then(function(M){ return M.inside({ id: id, light: V.light, rest: root.TPGL.breather(V.light ? 3 : 5), order: B.ORDER }).then(function(h){ if (dead || making !== p){ h.end(); throw new Error("gone"); } h.id = id; h.ground = M.ground(); h.M = M; return V.warm(h).then(function(){ if (dead || making !== p){ h.end(); throw new Error("gone"); } H = h; V.hall = h; H.set(got()); return h; }); }); });
+    var p = import("./world-hall.js" + o.ver).then(function(M){ return M.inside({ id: id, light: V.light, rest: root.TPGL.breather(V.light ? 3 : 5), order: B.ORDER, refs: B.REF, gl: V.gl, people: function(){ return V.G.people.values(); } }).then(function(h){ if (dead || making !== p){ h.end(); throw new Error("gone"); } h.id = id; h.ground = M.ground(); h.M = M; return V.warm(h).then(function(){ if (dead || making !== p){ h.end(); throw new Error("gone"); } H = h; V.hall = h; H.set(got()); return h; }); }); });
     p.id = id; making = p; p.catch(function(){ if (making === p) making = null; }); return p;
   }
   /* through the light: the page turns white for a moment, and behind it one stands on the other side */
@@ -64,7 +64,7 @@ root.TPHallInside = function(o){
 
   function step(dt){
     if (dead) return; if ((t += dt) < .05) return; t = 0; var m = V.G.me; if (!m || moving) return;
-    if (inside()){ /* before the great stone the eye looks up to what stands on it, and comes down again after */ var K = V.look, up = m.z < -1.4 && Math.cos(m.q) < .3; if (up !== lifted && K.held > .4){ lifted = up; K.to.pitch = up ? -.02 : .3; }
+    if (inside()){ /* right after the door one sees the throne and the crown at the far end; before the great stone the eye looks up to what stands on it, and comes down again after */ var K = V.look, up = Math.cos(m.q) > .3 ? 0 : m.z < -1.4 ? 2 : m.z > 9 ? 1 : 0; if (up !== lifted && K.held > .4){ lifted = up; K.to.pitch = [.27, .09, -.02][up]; }
       if (m.z < OUT - .5) armed = true; else if (armed && m.z > OUT && Math.abs(m.x - FAR) < 1.5 && free()){ armed = false; leave(); } return; }
     var p = o.door.inn(m.x, m.z), low = Math.abs(m.y - o.door.high) < .9; if (p[1] > 1.7 || Math.abs(p[0]) > 2) armed = true; else if (armed && o.door.mine && low && p[1] < .86 && p[1] > -.6 && Math.abs(p[0]) < 1.05 && o.door.wide > .7 && free()){ armed = false; enter(); }
   }

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.967.0] — 2026-12-30 AEDT — Stamp's hall shines: each golden piece on its own stand, a sharp floor, real shadows
+
+- **hall-stands.js (new):** what each of the ten stands on: a velvet bust made for the very chain that hangs round it, a cushion, an easel, a stand; made on the spot for each character's own size of the piece
+- **hall-floor.js (new), floor-light.webp, tools/blender/mountain/floorlight.py:** floor and runner drawn by the page itself, sharp however near one comes; only the light on it is a picture (21 KB instead of 72); on good devices polished, the round window stands in it
+- **world-hall.js:** a beam from the roof, a breathing golden ring and a slow turn for the one that is next; a fine golden outline where one was taken; a small golden plate with its verse on every stone; real shadows for whoever is in the hall (world-shadow.js), the soft ones on weak devices; less glare from the left
+- **hall-inside.js:** right after the door one sees the throne and the crown under the round window
+- **stamp-hall.js:** hall() takes a floor of one's own and how strong the light falls in; the films stay as they were
+- **tests/hall-inside.mjs:** part "stands": all ten pieces of all ten characters, fine and light: in nothing, beside nothing, over no edge
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.966.0] — 2026-12-30 AEDT — Every place in 13 Overworld has its own song to collect
 
 - **New:** Village Square, Harvest Field, the race day circuit, the lake and the Mountain each play a song of their own, five tunes of one family. One runs into the next on the way, and at night a quieter band takes over at the same bar (`tools/overworld-songs.py`, `music.js`, `sfx.js`).

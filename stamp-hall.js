@@ -7,6 +7,7 @@
    window stands the stone the golden stamp comes down on: each blow leaves the
    next number standing there. Desks face +z, where the camera is.
      hall({ lite, sun }) { group, light, update(t, { hit }) }     sun: how bright, { tint, lift }, where one walks through it (world-hall.js): the films stand far from the floor at the door
+                                                                floor: a floor of one's own, for whoever stands on it (hall-floor.js); rays: how strong the light falls in through the windows
      desks(seats)        the desks with all that lies on them
      numbers(), bigStamp()  the 3, 2, 1 and the golden stamp
      medal()                the golden seal that stands there when the test is over */
@@ -21,10 +22,10 @@ const seal = (c, x, y, r, a, b) => { c.fillStyle = a; c.beginPath(); c.arc(x, y,
 
 /* the walls, windows, columns, roof, the round window's frame, the stone and the pots were built and lit in Blender
    (tools/blender/mountain/room.py), sunlight on the floor and all. Here comes what moves or shines by itself */
-export async function hall({ lite, light = lite, stoneY = 3.6, sun = {} } = {}) {
+export async function hall({ lite, light = lite, stoneY = 3.6, sun = {}, floor: own = null, rays = 1 } = {}) {
   const BRIGHT = { ...SUN, ...sun };
   const { w, back, front, h } = ROOM, g = new THREE.Group(), tall = stoneY > 5, len = front - back, sz = back + 4.6, ry = tall ? 9.8 : 7.5, rr = 4.3;
-  const shape = tall ? 'tall' : 'wide', [room, floor, view, ...W] = await Promise.all([baked('mountain/room-' + shape + (light ? '-lite' : ''), { warm: true, least: .42, ...BRIGHT }), picture('mountain/floor.webp'), picture('mountain/view.webp'), ...['far', 'right', 'left'].map(k => picture('mountain/wall-' + shape + '-' + k + '.webp'))]);
+  const shape = tall ? 'tall' : 'wide', [room, floor, view, ...W] = await Promise.all([baked('mountain/room-' + shape + (light ? '-lite' : ''), { warm: true, least: .42, ...BRIGHT }), own || picture('mountain/floor.webp'), picture('mountain/view.webp'), ...['far', 'right', 'left'].map(k => picture('mountain/wall-' + shape + '-' + k + '.webp'))]);
   for (const k in room) g.add(room[k]);
   /* the plain walls: their light and shade are pictures, so nothing smudges between two points */
   const flat = (o, q, map) => { const s = new THREE.Shape(o.map(p => new THREE.Vector2(...p))), P0 = q.w, m = new THREE.ShapeGeometry(Object.assign(s, { holes: q.holes.map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))) }), 1), a = m.attributes; for (let i = 0; i < a.position.count; i++) a.uv.setXY(i, a.position.getX(i) / P0 + .5, a.position.getY(i) / q.h); const r = new THREE.Mesh(m, lit(map, { ...BRIGHT, side: THREE.DoubleSide })); g.add(r); return r; };
@@ -32,8 +33,8 @@ export async function hall({ lite, light = lite, stoneY = 3.6, sun = {} } = {}) 
   flat([[-w - .1, 0], ...bow, [w + .1, 0]], { w: 22.2, h: roof, holes: [circle] }, W[0]).position.set(0, 0, back);
   const arch = x => [[x - 1.35, 1.55], ...[...Array(15)].map((_, i) => [x - Math.cos(i / 14 * Math.PI) * 1.35, 4.45 + Math.sin(i / 14 * Math.PI) * 1.35]), [x + 1.35, 1.55]], open = [...Array(6)].map((_, i) => arch(-len / 2 + (i + .5) * len / 6));
   for (const k of [1, -1]) { const m = flat([[-len / 2, 0], [len / 2, 0], [len / 2, h + .5], [-len / 2, h + .5]], { w: len, h: h + .5, holes: open }, W[k > 0 ? 1 : 2]); m.position.set(k * (w + .02), 0, (front + back) / 2); m.rotation.y = -k * HP; }
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(22, len).rotateX(-HP), lit(floor, BRIGHT)); fl.position.set(0, 0, (front + back) / 2); g.add(fl);
-  if (!lite) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(22, 20).rotateX(-HP), new THREE.ShadowMaterial({ opacity: .34, color: '#4a2f10' })); sh.position.set(0, .012, 0); sh.receiveShadow = true; g.add(sh); }
+  if (own) g.add(floor); else { const fl = new THREE.Mesh(new THREE.PlaneGeometry(22, len).rotateX(-HP), lit(floor, BRIGHT)); fl.position.set(0, 0, (front + back) / 2); g.add(fl); }
+  if (!lite && !own) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(22, 20).rotateX(-HP), new THREE.ShadowMaterial({ opacity: .34, color: '#4a2f10' })); sh.position.set(0, .012, 0); sh.receiveShadow = true; g.add(sh); }
   /* the world outside the windows: the forest's white tops, the ranges and the sky */
   for (const k of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(64, 22), new THREE.MeshBasicMaterial({ map: view, color: '#fffaf0', fog: false })); m.position.set(k * (w + 9), 5.2, 2); m.rotation.y = -k * HP; if (k < 0) m.scale.x = -1; if (k < 0) m.material.side = THREE.DoubleSide; g.add(m); }
   /* the round window: twelve petals of blue glass with the light behind them */
@@ -53,7 +54,7 @@ export async function hall({ lite, light = lite, stoneY = 3.6, sun = {} } = {}) 
   /* sunlight falling in through the windows on the left */
   const beams = []; if (!lite) for (let i = 0; i < n; i++) { const b = beam(.9, 1.9, 10.5, '#ffe9bd', .2); b.position.set(-w + .1, 4.6, back + (i + .5) * step); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(.74, -.57, -.36).normalize()); g.add(b); beams.push(b); }
   return { group: g, sz, stoneY, light: { bg: '#ffeec8', fog: HAZE, sky: '#fff6e6', ground: '#d8b98a', amb: 1.75, key: '#fff0d2', keyK: 2.1, keyAt: [-9, 12, 10], rim: '#cfe4ff', rimK: 1.5 },
-    update(t, q) { bm.uniforms.t.value = t; lt0.tick(t * .5); ha.material.opacity = .13 + .03 * Math.sin(t * 1.4) + .5 * (q.hit || 0); beams.forEach((b, i) => { b.material.uniforms.a.value = .21 + .04 * Math.sin(t * .7 + i); }); } };
+    update(t, q) { bm.uniforms.t.value = t; lt0.tick(t * .5); ha.material.opacity = .13 + .03 * Math.sin(t * 1.4) + .5 * (q.hit || 0); beams.forEach((b, i) => { b.material.uniforms.a.value = (.21 + .04 * Math.sin(t * .7 + i)) * rays; }); } };
 }
 
 /* polished gold: what is painted gold also mirrors the room, the bright windows round about, the warm floor below, the blue roof above */
