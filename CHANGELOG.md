@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.945.0] — 2026-12-30 AEDT — 13 Overworld opens again, and its windows without an error
+
+- **Mended:** since v2.940.0 13 Overworld didn't open at all: the window in a tree's crown looked for numbers that had changed in v2.925.0 (land-light.js).
+- **Mended:** since the campfires (v2.935.0) two scripts of that page had one name, so every window that opened there stopped with an error. tests/check-v2-one-name.js finds a name given twice on any page.
+- **New:** whoever rides over the tree's bed has a shadow on its stones and soil.
+- **Mended:** in the first seconds, until it is known how high everything reaches, the bed still stopped every vehicle.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🧪 [2.944.0] — 2026-12-30 AEDT — The village's weight limits count a shower, too
 
 - 📏 `tests/village-light.mjs` always counts with rain on since v2.939.0; its limits in `tests/light.json` leave room for it. Nothing on the site itself.
