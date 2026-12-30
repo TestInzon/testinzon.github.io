@@ -997,6 +997,11 @@ function rrgPrefAttachAll(db, uid){
 function rrgPrefAdopt(key, value){
   if (typeof TPSeat !== "undefined") TPSeat.claim(key);   // v2.173.0: never another account's copy
   if (rrgPrefOwed(key, value)) return false;
+  // Whom one has met ("worldGuideMet") is something that happened, not a choice. The account had it a moment ago and has it no more: it was
+  // taken away, by the new start before Live. This page forgets it too, else it would write it back from the device's copy (30 Dec 2026).
+  const had = rrgPrefAdopt.had = rrgPrefAdopt.had || {}, mine = rrgPrefWatchUid + "|" + key;
+  if (value != null) had[mine] = true;
+  else if (/Met$/.test(key) && had[mine]){ delete had[mine]; try { localStorage.removeItem(rrgPrefLocalKey(key)); } catch(e){} return true; }
   if (value == null){
     const local = rrgPrefGet(key, null);
     if (local != null) rrgSavePref(key, local);

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 👋 [2.894.0] — 2026-12-30 AEDT — After the fresh start everybody meets the people of the world anew
+
+- **Switched off until opening day, like the rest of the fresh start:** on that day the book quokka, the postie and Coach Hup (once he is there) greet everybody as if for the first time.
+- **Nothing comes back out of a browser:** a page that stood open wrote "already met" back into the account. Now it forgets it together with the account (`fresh.js`, `rrgPrefAdopt` in `app-common.js`). Settings and choices are handled as before.
+- 🧪 `tests/check-v22000.js`: every "…Met" has to be forgotten on the device too, and an open page may not write it back.
+- ⚠️ Rehearsed on the private copy only, never with real accounts. No Firebase change.
+
 ## 🗺️ [2.893.0] — 2026-12-30 AEDT — A round map that is always there, with friends on it and the way to them
 
 - **Why:** the owner, 29 Dec 2026: "there should be a persistent circle map for the user UI that can be clicked into for details, and click and drag rotate showing also their way points per tasks" and "Minimap should show where friends are and can waypoint to them"

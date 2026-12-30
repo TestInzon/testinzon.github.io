@@ -21,6 +21,7 @@
 (function(){
   "use strict";
   var MET_KEY = "tp_fresh", WAIT_MS = 6000;
+  var FIRSTS = ["worldGuideMet", "worldPostieMet", "worldCoachMet"];      // whom one has spoken to for the first time: the book quokka (guide.js), the postie (jobs.js), Coach Hup (met.js). The reset script has the same names
   var known = {}, offset = 0, at = 0, timed = false;
 
   function moment(v){ return typeof v === "number" && isFinite(v) && v > 0 ? v : 0; }
@@ -61,6 +62,7 @@
     // tree-net.js, verse-quest.js, reef.js, verse-source.js). By account; what a guest found stays with the guest, like their chapters
     ["tp_world_due|", "tp_world_met|", "tp_tree_due|", "tp_quest|", "tp_reef|", "tp_verses_plan|", "tp_jobs|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
+    FIRSTS.forEach(function(k){ drop("tp_acct_" + k); });   // everybody meets the village's people anew; a copy left here would be written back to the account (rrgPrefAdopt)
     drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
     try { localStorage.setItem(MET_KEY, String(at)); } catch(e){}
   }
