@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1002.0] — 2026-12-30 AEDT — Lumi carries a friend on her shell, Koda climbs a real gum
+
+- **shell-ride.js (new):** Lumi's shell for a friend: she offers for 20 s (line "d": carry|time), the friend gets on (line "w": k|time|host|x|z) and off by any move of their own; both lines fit the rules as they stand; fetched as soon as a turtle is in the village
+- **square.js, own-moves.js:** her button: Hop on beside a friend, Bounce with somebody up, Spin alone, EN + KO; "Hop on", "Get off" and "Set down" on the blue button
+- **move-core.js, square-move.js, together3d.js:** the spin on her shell, the walk on all fours, how riders sit (wings half open for the birds)
+- **marks3d.js:** Koda's tree made anew: bark drawn once, two draws a tree; the hug
+- **tests:** shell.mjs (new, in run-all), check-v2-move, spam
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.1001.0] — 2026-12-30 AEDT — Badges sit closer together on a computer
 
 - Badges in **My house** take less room on a computer, so more of them are in sight
