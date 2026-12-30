@@ -17,15 +17,16 @@
      whatever else is put into the scene, stands still and is solid is found by itself (enrol). What is drawn elsewhere than its numbers say (loose) must be a herd, or say why not:
      without(scene, X)   what stands there without a shadow, for the tests. userData.noShadow = 'the reason' is the way out */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { bodies } from './world-lit.js?v=2.926.0';
+import { bodies } from './world-lit.js?v=2.927.0';
 const N = 8, NEAR = 128, FAR = 512, LIFT = 10 /* heights are kept above zero */, V2 = (x = 0, y = 0) => new THREE.Vector2(x, y), step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const lights = () => ({ ...bodies(), sMap: { value: null }, sBox: { value: new THREE.Vector4(0, 0, 1, .002) }, sOn: { value: new THREE.Vector3() }, cNear: { value: null }, cFar: { value: null }, cAt: { value: new THREE.Vector4(0, 0, 52, 210) }, cHow: { value: new THREE.Vector4(0, 0, 0, 0) }, cUse: { value: new THREE.Vector4(0, 0, 0, 0) }, cFeet: { value: new THREE.Vector4(0, -1e3, 0, 0) } });
 export const COVER = `
-uniform highp sampler2D cNear, cFar; uniform highp vec4 cAt, cHow; uniform vec4 cUse, cFeet; float sun_ = 1., gnd_ = 0., lamp_ = 0., held_ = 0., deck_ = 0.;
+uniform highp sampler2D cNear, cFar; uniform highp vec4 cAt, cHow; uniform vec4 cUse, cFeet; float sun_ = 1., gnd_ = 0., lamp_ = 0., held_ = 0., deck_ = 0., over_ = 9. /* how far above it what shades it is */;
 uniform sampler2D sMap; uniform vec4 sBox; uniform vec3 sOn;
 /* how much of the sun is held up over p, and in y how firmly something touches the ground there */
 vec2 cover(vec3 p, float seen){ if (cUse.x + cUse.y < .01) return vec2(0.); highp vec2 u = p.xz - cHow.xy * p.y; vec2 d_ = abs(u - cAt.xy); float e = max(d_.x, d_.y), nw = cUse.x * (1. - smoothstep(cAt.z - 9., cAt.z, e)), fw = (1. - nw) * cUse.y * (1. - smoothstep(cAt.w - 70., cAt.w, e)), wide = 1. + max(0., p.y - 40.) * .004, a = mix(.24, .03, gnd_) * wide, b = mix(1., .34, gnd_) * wide; vec2 s = vec2(0.);
   if (nw > .01) { highp vec2 q = u / ${NEAR}.; float far_ = log2(1. + seen * .045); highp vec4 t = textureLod(cNear, q, max(1.2, far_)); float h = t.g / max(t.r, .004) - ${LIFT}. - p.y;
+    over_ = max(h, 0.);
     if (cUse.z > .5) { /* the higher it hangs, the softer its edge */ h = clamp(h, 0., 9.); float w = (.07 + .042 * h) / ${NEAR}., l = max(clamp(log2(.8 + h * .36), 0., 1.9), far_), c = 0.; for (int i = 0; i < 4; i++) { highp vec2 o = i == 0 ? vec2(.42, .91) : i == 1 ? vec2(-.91, .42) : i == 2 ? vec2(-.42, -.91) : vec2(.91, -.42); highp vec4 k = textureLod(cNear, q + o * w, l); c += k.r * smoothstep(a, b, k.g / max(k.r, .004) - ${LIFT}. - p.y); } s.x = c * .25; }
     else s.x = t.r * smoothstep(a, b, h);
     if (gnd_ > .5) s.y = t.b * (1. - smoothstep(.5, 1.2, abs(t.a / max(t.b, .004) - ${LIFT}. - p.y))) * (1. - smoothstep(34., 50., seen)); s *= nw; }
@@ -34,8 +35,8 @@ vec2 cover(vec3 p, float seen){ if (cUse.x + cUse.y < .01) return vec2(0.); high
 /* a road, a bridge, a jetty: whoever walks and drives on it has their shadow there too, as the ground beside it (world-shadow.js, shaded); only at the height of whoever one follows, so nothing falls on a roof over them */
 vec3 trodden(vec3 p){ if (sOn.x < .5 || deck_ < .01) return vec3(1.); vec2 q = (p.xz - sBox.xy) * sBox.z + .5, k = abs(q - .5); float e = max(k.x, k.y), on = deck_ * (1. - smoothstep(.44, .5, e)) * (1. - smoothstep(1.1, 1.8, abs(p.y - cFeet.y))); if (on < .01) return vec3(1.);
   float w = sBox.w; vec3 a = textureLod(sMap, q, 1.).rgb * .28; a += (textureLod(sMap, q + vec2(w, .4 * w), 1.4).rgb + textureLod(sMap, q + vec2(-.4 * w, w), 1.4).rgb + textureLod(sMap, q - vec2(w, .4 * w), 1.4).rgb + textureLod(sMap, q - vec2(-.4 * w, w), 1.4).rgb) * .18;
-  return mix(vec3(1.), mix(vec3(.36, .37, .52), vec3(.38, .44, .58), sOn.y), clamp(max(a.r * (1. - held_), a.b), 0., 1.) * on) * mix(vec3(1.), vec3(.34, .34, .42), clamp(a.g, 0., 1.) * on); }
-vec3 still(vec3 p, float seen, float day){ vec2 s = cover(p, seen); held_ = s.x * mix(cHow.z, cHow.w, smoothstep(104., 150., p.y)) * sun_ * (1. - .7 * clamp(lamp_, 0., 1.)); return mix(vec3(1.), mix(vec3(.50, .54, .70), vec3(.47, .54, .68), step(.5, day)), held_) * mix(vec3(1.), vec3(.50, .49, .56), s.y * (1. - .35 * held_)) * trodden(p); }
+  return mix(vec3(1.), mix(vec3(.36, .37, .52), vec3(.38, .44, .58), sOn.y), clamp(max(a.r * (1. - held_), a.b), 0., 1.) * on) * mix(vec3(1.), vec3(.34, .34, .42), clamp(a.g * 1.35, 0., 1.) * on); }
+vec3 still(vec3 p, float seen, float day){ vec2 s = cover(p, seen); held_ = s.x * mix(cHow.z, cHow.w, smoothstep(104., 150., p.y)) * sun_ * (1. - .7 * clamp(lamp_, 0., 1.)); return mix(vec3(1.), mix(mix(vec3(.38, .40, .55), vec3(.50, .54, .70), smoothstep(1., 4.5, over_)), mix(vec3(.38, .44, .58), vec3(.47, .54, .68), smoothstep(1., 4.5, over_)), step(.5, day)) /* a rock's is as dark as a person's beside it, a crown's lets some light through */, held_) * mix(vec3(1.), vec3(.50, .49, .56), s.y * (1. - .35 * held_)) * trodden(p); }
 `;
 /* the light of the village's own material and of whatever isn't made with HEAD and HAZE. before: what it says about itself */
 export function coat(m, u, before = '', name = 'vP', first = '' /* what has to be asked before any dot is left out: dFdx, dFdy (tests/check-v24830.js) */) { Object.assign(m.uniforms, u); const f = m.fragmentShader, k = 'gl_FragColor'; if (!f.includes(k)) throw new Error('nothing to shade'); m.fragmentShader = COVER + f.replace('void main(){', 'void main(){ ' + first).replace(k, before + ' vec3 st_ = still(' + name + ', vD, uDay); col *= mix(vec3(1.), st_, 1. - hz); gl_FragColor'); return m; }

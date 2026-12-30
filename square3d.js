@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.926.0';
-import { chapelBell } from './chapel-bell.js?v=2.926.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.926.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.926.0';
-import { lights, coat } from './world-still.js?v=2.926.0';
-import { shadows } from './world-shadow.js?v=2.926.0';
-import { worldWater, worldStream } from './world-water.js?v=2.926.0';
-import { wide } from './world-ground.js?v=2.926.0';
+import { sails, LONG } from './mill-sails.js?v=2.927.0';
+import { chapelBell } from './chapel-bell.js?v=2.927.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.927.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.927.0';
+import { lights, coat } from './world-still.js?v=2.927.0';
+import { shadows } from './world-shadow.js?v=2.927.0';
+import { worldWater, worldStream } from './world-water.js?v=2.927.0';
+import { wide } from './world-ground.js?v=2.927.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -85,7 +85,7 @@ export async function makeSquare(o = {}) {
   /* the river through the middle of the village, down its own slope (stream.py) */
   let stream = null; if (W.stream) { brookOf = light => worldStream({ line: W.stream.p, stone: W.stream.stone, light, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null }); stream = brookOf(!!o.light);
     Object.assign(stream.mesh.userData, { whole: 1, world: stream.mesh.userData.box }); parts.push(stream.mesh); group.add(stream.mesh); if (water) water.stream = stream; }
-  const blades = tufts({ map, day: P.u.uDay, time: P.u.uT }); blades.group.visible = false; group.add(blades.group); onto(blades.material);
+  const who_ = { value: Array.from({ length: o.light ? 6 : 12 }, () => new THREE.Vector4(0, 0, .001, 0)) }, blades = tufts({ map, day: P.u.uDay, time: P.u.uT, who: who_ }); blades.group.visible = false; group.add(blades.group); onto(blades.material);
   /* a part that comes later: points of a fine grid first, then all of it */
   const u = P.u, veil = new THREE.ShaderMaterial({ uniforms: { ...u, uIn: { value: 0 } }, vertexShader: P.mats.plain.vertexShader, fragmentShader: P.mats.plain.fragmentShader.replace(/void main\(\)\{(\s*vec3 up_ = [^;]*;)?/, (_, a) => 'uniform float uIn; float bay(vec2 p){ p = floor(mod(p, 4.)); vec2 h = floor(p * .5), l = mod(p, 2.); return (4. * (l.x == l.y ? l.x * 1. : l.y * 3. + l.x * 2. - l.x * l.y * 5.) + (h.x == h.y ? h.x * 1. : h.y * 3. + h.x * 2. - h.x * h.y * 5.) + .5) / 16.; } void main(){' + (a || '') + ' if (bay(gl_FragCoord.xy) > uIn) discard;') });
   const coming = []; let inAt = -1, inNow = [];
@@ -139,7 +139,7 @@ export async function makeSquare(o = {}) {
       if (bell) { if (k.eye) bell.far(Math.hypot(k.eye[0] - W.bell[0], k.eye[1] - W.bell[1], k.eye[2] - W.bell[2])); bell.step(o.clock ? o.clock() : t * 1000); if (flock < 20) flock += dt_; for (let i = 0; i < NF; i++) { const q = flock - i * .16 - .1, w = q > 0 && q < 15 ? Math.min(1, q * 2.5) * (1 - Math.max(0, (q - 11) / 4)) : 0, a = i * .785 + .5 * rnd(i) + q * .16, r = .6 + 2.9 * Math.max(0, q), x = Math.cos(a) * r, z = Math.sin(a) * r; D.position.set(W.bell[0] + x, W.bell[1] - .3 + 1.25 * Math.max(0, q) * (.8 + .4 * rnd(i + 9)), W.bell[2] + z); D.rotation.set(-.25, Math.atan2(Math.cos(a) * 2.9 - Math.sin(a) * r * .16, Math.sin(a) * 2.9 + Math.cos(a) * r * .16), 0); D.scale.setScalar(.72 * w + 1e-4); D.updateMatrix(); bird.setMatrixAt(NB + i, D.matrix); } }
       bird.instanceMatrix.needsUpdate = true;
       if (coming.length && inAt < 0) { inNow = coming.splice(0, Math.max(4, Math.ceil(coming.length / 4))); for (const m of inNow) { m.userData.away = false; m.material = veil; } inAt = t; } if (inAt >= 0) { const q = clamp((t - inAt) / .8, 0, 1); veil.uniforms.uIn.value = q; if (q >= 1) { inNow.forEach(m => { m.material = P.mats.plain; }); inNow = []; inAt = -1; } } },
-    dispose() { api.gone = true; if (bell) bell.end(); if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
+    /* where the grass gives way (world-tracks.js) */ bends(v) { if (v.value.length === who_.value.length) who_.value = v.value; }, dispose() { api.gone = true; if (bell) bell.end(); if (shade) shade.end(); blades.dispose(); group.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); }); veil.dispose(); }
   };
   return api;
 }

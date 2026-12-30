@@ -24,7 +24,7 @@ uniform sampler2D sLie; uniform vec4 sAll; uniform vec2 sLow;
 vec3 shaded(vec3 p, float WET){ if (sOn.x < .5) return vec3(1.); vec2 u = (p.xz - sAll.xy) * sAll.zw; vec3 g = texture2D(sLie, u).rgb, T = vec3(1.); vec2 q = (p.xz - sBox.xy) * sBox.z + .5, k = abs(q - .5); float e = max(k.x, k.y); if (e > .5) return T;
   float h = p.y - (sLow.x + g.b * sLow.y), on = WET > .5 ? 1. : (1. - smoothstep(.30, .95, h)) * smoothstep(-1., -.5, h); on *= 1. - smoothstep(.44, .5, e); if (on < .01) return T;
   float w = sBox.w; vec3 a = textureLod(sMap, q, 1.).rgb * .28; a += (textureLod(sMap, q + vec2(w, .4 * w), 1.4).rgb + textureLod(sMap, q + vec2(-.4 * w, w), 1.4).rgb + textureLod(sMap, q - vec2(w, .4 * w), 1.4).rgb + textureLod(sMap, q - vec2(-.4 * w, w), 1.4).rgb) * .18;
-  float s = clamp(max(a.r * min(mix(g.g, g.r, sOn.y), 1. - held_), a.b), 0., 1.) * on, f = clamp(a.g, 0., 1.) * on; return min(T, mix(vec3(1.), mix(vec3(.36, .37, .52), vec3(.38, .44, .58), sOn.y), s)) * mix(vec3(1.), vec3(.34, .34, .42), f); }
+  float s = clamp(max(a.r * min(mix(g.g, g.r, sOn.y), 1. - held_), a.b), 0., 1.) * on, f = clamp(a.g * 1.15, 0., 1.) * on; return min(T, mix(vec3(1.), mix(vec3(.36, .37, .52), vec3(.38, .44, .58), sOn.y), s)) * mix(vec3(1.), vec3(.34, .34, .42), f); }
 `;
 const FLAT = `uniform mat4 uFlat; uniform vec4 uL; uniform vec3 uG; uniform vec2 uUp; uniform vec3 uBox; varying float vH;
 vec4 press(vec3 w){ vec3 q = (uFlat * vec4(w, 1.)).xyz, n = vec3(-uUp.x, 1., -uUp.y); float h = max(0., dot(n, q - uG)); vec3 d = uL.w > .5 ? q - uL.xyz : -uL.xyz; float t = h / max(-dot(n, d), .02); vec2 go = d.xz * t; float l = length(go); go *= min(1., 3.6 / max(l, .001)); vH = h; vec2 p = q.xz + go; return vec4((p - uBox.xy) / uBox.z, 0., 1.); }

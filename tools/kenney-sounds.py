@@ -137,6 +137,14 @@ for i in (1,2,3):
     m=new(.2); put(m,hit(f'footstep_carpet_00{i}',.012,.14,60,1500),.02,.9); put(m,hit(f'footstep_wood_00{i}',.012,.1,80,1100),.02,.4); save(f'k-walk-{i}',m,-30)
     m=new(.24); put(m,hit(f'footstep_grass_00{i}',.03,.17,120,3800),.036,.9); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,700),.036,.5); save(f'k-out-{i}',m,-31)
 
+# ── Steps by what lies underfoot, out in the world (world-tracks.js, v2.907.0) ──
+# as quiet as the grass above: soft soles on stone, a dull plank, snow that gives, sand that slides a little. Three takes each.
+for i in (1,2,3):
+    m=new(.2); put(m,hit(f'footstep_concrete_00{i}',.012,.12,90,2600),.03,.85); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,900),.03,.5); save(f'k-st-stone-{i}',m,-31)
+    m=new(.22); put(m,hit(f'footstep_wood_00{i}',.012,.15,90,1900),.03,.9); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,700),.03,.4); save(f'k-st-wood-{i}',m,-31)
+    m=new(.30); put(m,hit(f'footstep_snow_00{i}',.03,.22,160,4200),.04,.9); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,600),.05,.35); save(f'k-st-snow-{i}',m,-31)
+    m=new(.28); put(m,hit(f'footstep_snow_00{i}',.03,.18,120,1900,rate=1.25),.04,.6); put(m,hit(f'footstep_grass_00{i}',.03,.16,120,2400),.045,.6); put(m,hit(f'footstep_carpet_00{i}',.012,.12,60,600),.05,.5); save(f'k-st-sand-{i}',m,-32)
+
 # ── Friends together in a garage (visit-live.js, v2.692.0) ──
 # knuckles on wood, never twice quite the same; the garage's door; two hands that meet; a photo
 for n,(L) in enumerate((((.02,'impactWood_medium_000',.8),(.19,'impactWood_medium_001',1.),(.38,'impactWood_medium_003',.9)),((.02,'impactWood_medium_003',.9),(.22,'impactWood_medium_000',.75),(.42,'impactWood_medium_001',1.))),1):

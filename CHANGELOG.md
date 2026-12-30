@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.927.0] — 2026-12-30 AEDT — Footprints, wheel tracks, butterflies and fireflies
+
+- **New** (the owner: "What's missing for immersion in our game?", "Start on all of it"): feet leave prints in sand and snow, each character their own, and wheels leave tracks; both fade by themselves. Grass bends aside. Steps sound like stone, wood, snow, sand, grass or water (Kenney). Butterflies by day, fireflies by night, none on the Mountain (world-tracks.js, world-life.js).
+- **New:** each of the 15 places says itself what its ground does and what lives there (world-feel.js, or `feel` in its own land file). A house says where its chimney and windows are, then it smokes and lights up at dusk.
+- **Mended:** a rock's shadow is as dark as a character's beside it.
+- **Check:** `node tests/ground-life.mjs`
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🎨 [2.926.0] — 2026-12-30 AEDT — A clear view in the race: whole arches, gliders above them, a clean road
 
 - **On an upright phone** both answers on every arch stand under the line on top.

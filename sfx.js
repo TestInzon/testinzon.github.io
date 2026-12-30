@@ -249,6 +249,11 @@
     clap:     [140, null],
     shutter:  [300, null],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
+    /* the same steps on other ground (world-tracks.js) */
+    stepStone: [200, function(t, j){ noise(t, 0.08, { freq: 1700 * j, gain: 0.028, q: 0.7 }); }],
+    stepWood:  [220, function(t, j){ noise(t, 0.09, { freq: 620 * j, gain: 0.035, q: 1.1 }); }],
+    stepSnow:  [300, function(t, j){ noise(t, 0.16, { freq: 2300 * j, gain: 0.022, q: 0.5 }); }],
+    stepSand:  [280, function(t, j){ noise(t, 0.14, { freq: 950 * j, gain: 0.026, q: 0.5 }); }],
     wade:     [230, function(t, j){ noise(t, 0.2, { freq: 900 * j, gain: 0.04, q: 0.8 }); }],
     /* riding through the world (ride3d.js, v2.731.0): only ever the recorded ones; the toot when a called ride has come is two notes on a small horn */
     /* a body on the run in the village (square-move.js): drawn by code, tools/move-sounds.py; landing and hands on an edge are Kenney's */
@@ -482,6 +487,10 @@
     /* one's own steps through the garage, in the house and outside it (v2.560.0) */
     walk:       [["k-walk-1", "k-walk-2", "k-walk-3"], 1],
     walkOut:    [["k-out-1", "k-out-2", "k-out-3"], 1],
+    stepStone:  [["k-st-stone-1", "k-st-stone-2", "k-st-stone-3"], 1],
+    stepWood:   [["k-st-wood-1", "k-st-wood-2", "k-st-wood-3"], 1],
+    stepSnow:   [["k-st-snow-1", "k-st-snow-2", "k-st-snow-3"], 1],
+    stepSand:   [["k-st-sand-1", "k-st-sand-2", "k-st-sand-3"], 1],
     wade:       [["w-wade-1", "w-wade-2", "w-wade-3"], 0.5],   /* a step through shallow water, drawn by code (tools/world-sounds.py) */
     /* friends together in a garage: a knock, the door, a high five, the photo (v2.692.0) */
     knock:      [["k-knock-1", "k-knock-2"], 1],
