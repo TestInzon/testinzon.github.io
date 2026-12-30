@@ -1,4 +1,4 @@
-/* coach.js · v2.907.0 · the emu who coaches on the village's grass: tells everybody what their own avatar can do best, and shows it
+/* coach.js · v2.987.0 · the emu who coaches on the village's grass: tells everybody what their own avatar can do best, and shows it
    ─────────────────────────────────────────────────────────────────
    The owner, 30 Dec 2026: "It will be good if every avatar has a shstick of their own, not just birds and water dwellers", and then "Maybe a quirky villager can inform
    about what each avatar can do? As their specialty moves".

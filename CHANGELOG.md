@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.987.0] — 2026-12-30 AEDT — Maggie's notes dance in all colours at Coach Hup's
+
+- **When the small Maggie sings** beside Coach Hup, her notes came one before the other, all of them blue after the first few. Now they rise side by side, yellow, blue, orange and green in turn (`coach3d.js`).
+- **Status:** On Test, not on Live. No Firebase change. Not tried: real phones.
+
 ## 🐚 [2.986.0] — 2026-12-30 AEDT — In the Musical Conch you always see the song that plays
 
 - **world-songs.css, world-songs.js, world-screen.js:** the stamps stand in one row that is pushed sideways; the song that plays moves into the middle, and a part of the next one shows that the row goes on. It took a push to find the fourth song. On low screens the player is slimmer, so the stamps can be seen under it
