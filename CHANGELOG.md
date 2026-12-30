@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.926.0] — 2026-12-30 AEDT — A clear view in the race: whole arches, gliders above them, a clean road
+
+- **On an upright phone** both answers on every arch stand under the line on top.
+- **Gliders** fly above the arches, and close by they are out of the picture.
+- **Hints** sit between the two answers when a phone is held sideways, not on your own car.
+- **The road** has no grey stripe at Medium graphics any more.
+
 ## 🎨 [2.925.0] — 2026-12-30 AEDT — The activities' doors and signs are whole, on every graphics level
 
 - **Doors:** the owner about "What's that verse again?": "Door texture on the left here looks incomplete at least those black lines". Its hinges were loose bars before the wood, and so were Stamp's and Origin's. All three have a painted wooden door now that fills its arch: planks, two hinges on the wood, a ring to knock with, a round window with a light behind it, a stone at the foot. The race hall has a painted gate, Impostor's barn two leaves, one ajar.
