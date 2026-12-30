@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.975.0] — 2026-12-30 AEDT — The Musical Conch's line in the bag is no longer cut short
+
+- **square.js, world-songs.js:** the line says "By place" 장소마다 or "My pick" 내가 고른 노래. It gave the song's title, which was cut on every phone ("Morning on t…") and stayed at the place before when one arrived with the bag open
+- **tests/check-v2-world-songs.js:** the line's words fit
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.974.0] — 2026-12-30 AEDT — Maggie sings a tune, a note with every tap
 
 - **sing-core.js (new):** the tune, whose turn it is, the line ("sing|when|which|how long after"), who is heard; **sing3d.js (new):** rings, notes, flowers, ribbons out of a small store; both fetched only when a magpie is about

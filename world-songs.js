@@ -19,7 +19,7 @@
 (function(root){
 "use strict";
 var KEY = "worldSongsMet", FIRST = "village", F = new Set();
-var W = { title: ["Musical Conch", "노래하는 소라"], own: ["Default: by place", "기본: 장소마다"], mine: ["My pick", "내가 고른 노래"], here: ["Playing: {place}", "지금 들리는 곳: {place}"], picked: ["Your pick, wherever you go", "어디서나 이 노래가 나와요"], extra: ["Your pick from Settings", "설정에서 고른 노래예요"],
+var W = { title: ["Musical Conch", "노래하는 소라"], own: ["Default: by place", "기본: 장소마다"], mine: ["My pick", "내가 고른 노래"], byPlace: ["By place", "장소마다"], here: ["Playing: {place}", "지금 들리는 곳: {place}"], picked: ["Your pick, wherever you go", "어디서나 이 노래가 나와요"], extra: ["Your pick from Settings", "설정에서 고른 노래예요"],
   off: ["Music is off", "음악이 꺼져 있어요"], on: ["Press play to turn it on", "재생을 누르면 켜져요"], prev: ["The song before", "이전 노래"], next: ["The next song", "다음 노래"], play: ["Play", "재생"], pause: ["Pause", "일시 정지"], count: ["{n} of {m} songs found", "노래 {m}곡 중 {n}곡을 찾았어요"], how: ["Reach a new place and its song is yours.", "새로운 곳에 가면 그곳의 노래를 얻어요."],
   more: ["{n} more songs come with the places still being built.", "아직 짓고 있는 곳이 열리면 {n}곡이 더 생겨요."], hidden: ["Not found yet", "아직 못 찾은 노래"], choose: ["Play “{song}” everywhere", "어디서나 “{song}” 듣기"], who: ["What plays", "무엇을 들을까요"] };
 var LEAD = { village: ["In Village Square", "마을 광장"], harvest: ["South of Village Square, over the bridges", "마을 광장에서 남쪽으로 다리를 건너면"], circuit: ["East of Harvest Field, over the bridge", "추수 들판에서 동쪽으로 다리를 건너면"], lake: ["Out of the west gate, down to the water", "서쪽 문으로 나가 물가까지"], mountain: ["Up the winding road from the lake", "호수에서 굽이진 길을 따라 위로"] };
@@ -50,6 +50,8 @@ var SHELL = "<path d='M7.300 2.300C8.700 2.900 9.700 3.900 10.200 5.200 11.900 5
 function sings(){ return '<svg class="so-sings" viewBox="0 0 32 24" aria-hidden="true">' + SHELL + SINGS + "</svg>"; }
 var KEYS = { prev: "<path d='M17.500 6v12l-8.500-6zM6.500 6.500v11'/>", next: "<path d='M6.500 6v12l8.500-6zM17.500 6.500v11'/>", play: "<path d='M8 5.500v13l10.500-6.500z'/>", pause: "<path d='M8.500 6v12M15.500 6v12' stroke-width='3.600'/>" };
 function pick(){ return root.TPMusic ? TPMusic.choice("world") : ""; }
+/* in the bag's line: which of the two it is. A song's title was cut there on every phone ("Morning on t…") */
+function side(){ return t(pick() ? "mine" : "byPlace", {}); }
 function now(o){ var p = pick(), x = p ? TPMusic.byId(p) : TPMusic.song(o.here()) || songs()[0]; return x; }
 function stamp(s, cls){ return '<span class="so-stamp ' + (cls || "") + '" data-of="' + s.song + '">' + '<img alt="" src="' + esc(s.art) + '" width="150" height="100"></span>'; }
 function rest_(L, list){ return [L.length < list.length ? t("how") : "", ALL > list.length ? t("more", { n: ALL - list.length }) : ""].filter(Boolean).join(" "); }
@@ -74,6 +76,6 @@ function press(target, o){
   else { L = found(); i = L.indexOf(x.song); choose("ow-" + L[i < 0 ? 0 : (i + (a === "next" ? 1 : L.length - 1)) % L.length]); }
   return true;
 }
-var api = { W: W, LEAD: LEAD, ALL: ALL, KEY: KEY, SHELL: SHELL, sings: sings, clean: clean, found: found, tally: tally, find: find, now: now, page: page, press: press, on: function(f){ F.add(f); return function(){ F.delete(f); }; } };
+var api = { W: W, LEAD: LEAD, ALL: ALL, KEY: KEY, SHELL: SHELL, sings: sings, clean: clean, found: found, tally: tally, find: find, now: now, side: side, page: page, press: press, on: function(f){ F.add(f); return function(){ F.delete(f); }; } };
 if (typeof module !== "undefined" && module.exports) module.exports = api; root.TPSongs = api;
 })(typeof window !== "undefined" ? window : globalThis);
