@@ -32,7 +32,7 @@ var AT = { lake: ["the lake", "호수로"], mountain: ["the Mountain", "산으�
 /* the opening of each home: its middle, half its width where one walks and where one presses, how high. From tools/blender/homes/rooms */
 var DOORS = { dolphin: [0, 1.62, 1.62, 2.6], kangaroo: [0, 1.62, 1.62, 2.7], turtle: [.03, 1.58, 1.58, 2.9], platypus: [-.05, 1.5, 1.5, 2.7], koala: [-.54, 1.24, 1.24, 2.5], wallaby: [-.16, 1.3, 1.3, 2.6], wombat: [-.05, 1.15, 1.35, 2.3],
   cockatoo: [-.05, 1.1, 1.5, 2.85], kookaburra: [-.05, 1.1, 1.5, 2.85], magpie: [-.05, 1.1, 1.5, 2.85] }, WALL = -2.62, SILL = -1.72, AWAY = 2.3;
-var PICTURE = "assets/square/village-square.webp?v=2", open = null, going = false, town = false;
+var PICTURE = "assets/square/village-square.webp?v=3", open = null, going = false, town = false;
 function l(p){ return p[RRG.langPref() === "ko" ? 1 : 0]; }
 function w(k, p){ return l(W[k]).replace(/\{(\w+)\}/g, function(m, x){ return NAME[x] ? l(NAME[x]) : p && p[x] != null ? p[x] : ""; }); }
 function esc(x){ return escapeHTML(String(x == null ? "" : x)); }
@@ -75,7 +75,7 @@ function ask(o){
   function draw(){
     var F = far(), many = L.length && !o.stayed, p = o.stayed ? w("stayedP") : many ? w(F ? "withFar" : "withP", { who: names(L) }) : F ? AT[F.p] ? w("farAt", { at: l(AT[F.p]) }) : w("farP") : w("askP"); if (o.mine && L.length) p += " " + w("shuts");
     function wide(a, ic, k, first){ return '<button type="button" class="wo-wide' + (first ? " primary" : "") + '" data-wo="' + a + '">' + RRG.ic(ic) + "<span>" + esc(w(k)) + "</span></button>"; }
-    e.innerHTML = '<div class="wo-veil" data-wo="no"></div><div class="wo-card" role="alertdialog" aria-modal="true" aria-labelledby="woH" aria-describedby="woP"><img src="' + PICTURE + '" alt="" width="1600" height="900"><h2 id="woH">' + esc(w(o.stayed ? "stayed" : F ? "far" : "ask")) + '</h2><p id="woP">' + esc(p) + "</p>"
+    e.innerHTML = '<div class="wo-veil" data-wo="no"></div><div class="wo-card" role="alertdialog" aria-modal="true" aria-labelledby="woH" aria-describedby="woP"><img src="' + PICTURE + '" alt="" width="1280" height="720"><h2 id="woH">' + esc(w(o.stayed ? "stayed" : F ? "far" : "ask")) + '</h2><p id="woP">' + esc(p) + "</p>"
       + (many ? wide("along", "users", "along", true) : "") + (F ? wide("go", "outside", "spot", !many) : "")
       + '<div class="wo-two"><button type="button" data-wo="no">' + esc(w("stay")) + "</button>" + (F ? '<button type="button" data-wo="town">' + RRG.ic("village") + "<span>" + esc(w("town")) + "</span></button>"
       : '<button type="button" data-wo="go"' + (many ? "" : ' class="primary"') + ">" + esc(L.length ? w("alone") : w("go")) + "</button>") + "</div></div>";

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.970.0] — 2026-12-30 AEDT — 13 Overworld opens with a new picture and a bar that tells the truth
+
+- **A new picture of Village Square** with the newly cut 13, the painted houses, the bell tower and four friends round the fountain: by day while it is day out there, by night at night, tall for phones, wide for an open Fold and a computer.
+- **A bar in the cosy look**, one's own character riding at its end. It counts what has really arrived, never goes back and never stands still. After nine seconds it says that the next time is quicker.
+- **The picture becomes the world:** the live square begins at the very spot the picture was taken, then the view glides over to one's own character. Whoever walks off gets there at once. Stalls, flowers and trees stand before that (at most three seconds longer).
+- One no longer arrives with a tree or a lamp right before the eye.
+- The same new picture stands at "Go out to 13 Overworld?" and where the 3D doesn't come; the tree's eight pictures there are new too.
+- `node tools/square-picture.mjs` takes them all anew; tests/check-v2-square-picture.js fails when the square, the houses, the 13 or the light have changed since. English and Korean. No Firebase change.
+
 ## 📌 [2.969.0] — 2026-12-30 AEDT — 13 Overworld: whole words, whole verses and a free view of whoever speaks
 
 - **Buttons:** a long word on the blue button goes on a second line. It was cut off with dots ("Look at the bo…").

@@ -2,7 +2,18 @@
 .sq-page{ overflow:hidden; } .sq-page > header{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .sq-page:not(.is-flat) :is(#topbar, #sidebar){ display:none; } .sq-page.is-flat{ overflow:auto; } .sq-page.is-flat > .sq{ display:none; }
 .vl.sq{ z-index:20; opacity:1; background:#9fd3f3; overflow:clip; } /* clip, not hidden: a window whose edge reaches past the screen, and the keyboard going down its list, pushed the whole world up by 14 px */
-.sq-view, .sq-still, .sq-canvas{ position:absolute; inset:0; width:100%; height:100%; } .sq-still{ object-fit:cover; object-position:50% 60%; transition:opacity .7s ease; z-index:1; } .sq.open .sq-still{ opacity:0; pointer-events:none; }
+.sq-view, .sq-still, .sq-canvas{ position:absolute; inset:0; width:100%; height:100%; } .sq-still{ object-fit:cover; object-position:50% 50%; transition:opacity .6s ease; z-index:1; } .sq.open .sq-still{ opacity:0; pointer-events:none; }
+/* until the picture is here, its colours: sky, hills, stones */ .sq-still{ background:linear-gradient(#7DBEF0, #CFE6F6 26%, #86A97C 33%, #8FAA84 38%, #B5AFA7 45%, #A39D96); } .sq-still.dark{ background:linear-gradient(#3B3A86, #57539A 26%, #3F6569 33%, #45666B 38%, #716C93 45%, #625E86); }
+/* while it opens (square-open.js): the place's name and how far it is, on a sheet at the foot, clear of the fountain's 13 */
+.so{ position:absolute; z-index:2; left:50%; bottom:calc(clamp(26px, 6vh, 64px) + env(safe-area-inset-bottom, 0px)); width:min(400px, calc(100% - 56px)); box-sizing:border-box; margin:0; padding:15px 24px 17px; transform:translateX(-50%); border-radius:28px; background:var(--surface); color:var(--ink); transition:opacity .3s ease, transform .4s cubic-bezier(.4,0,.7,.4); }
+.cosy .so{ background:none; } .so > .cosy-seal{ z-index:-1; --seal-lobe:38; --seal-up:5; --seal-r:28; } .so.off{ opacity:0; transform:translate(-50%, 14px); }
+.so b{ display:block; font-size:1.32rem; font-weight:700; line-height:1.3; text-align:center; letter-spacing:.005em; }
+.so-bar{ position:relative; height:42px; margin:3px 0 0; } .so-rail{ position:absolute; left:0; right:0; top:13px; height:16px; overflow:hidden; border-radius:8px; background:#8A6540; box-shadow:inset 0 2px 3px rgba(46,26,8,.4); } [data-theme="dark"] .so-rail{ background:#1C120C; box-shadow:inset 0 0 0 1px #6B523E; }
+.so-go{ position:absolute; inset:0; border-radius:8px; background:linear-gradient(#FFDD74, #FFCB3D 45%, #EDB02A); transform:translateX(-100%); will-change:transform; }
+/* one's own face rides at its end: the row is as much shorter as the face is wide */ .so-me{ position:absolute; left:36px; right:0; top:0; height:42px; transform:translateX(-100%); will-change:transform; pointer-events:none; }
+.so-me i{ position:absolute; right:-6px; top:0; width:42px; height:42px; box-sizing:border-box; padding:3px; border-radius:50%; background:var(--surface); box-shadow:0 2px 0 rgba(74,46,18,.28), 0 4px 10px rgba(74,46,18,.28); } .so-me i:empty{ visibility:hidden; } .so-me img{ display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.so-say{ margin:4px 0 0; font-size:.98rem; font-weight:500; line-height:1.4; text-align:center; color:var(--ink-mid); text-wrap:balance; } .so-say:empty{ display:none; }
+/* and nothing to press before one is there; then all of it comes in softly */ .sq:not(.open) > :not(.sq-view, .so, .vl-line){ opacity:0; visibility:hidden; pointer-events:none; } @media (prefers-reduced-motion:no-preference){ .sq.open:has(> .so) > :not(.sq-view, .so, .vl-line, .vl-flash){ animation:soIn .42s ease backwards; } @keyframes soIn{ 0%{ opacity:0; } } } @media (prefers-reduced-motion:reduce){ .so{ transition:none; } }
 .sq-canvas{ touch-action:none; cursor:grab; } .sq-canvas:active{ cursor:grabbing; }
 .sq:not(.open) .vl-dock{ opacity:0; pointer-events:none; } .sq .vl-dock{ transition:opacity .3s ease; }
 /* words above one's own head need no name under them */
