@@ -21,6 +21,12 @@ while read -r _ sha ref _; do
     for c in check-v2-square check-v2-square-picture check-v2-noise check-v2-houses check-v2-at-once; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/whole"; [ -z "$bad" ] || { echo "NOT PUSHED: a place was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
+  # the sounds' own checks (their weight, their sources, which songs belong where): v2.974.0 brought seven notes that made the short sounds heavier than agreed (30 December 2026), and only a later full run said so
+  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(assets/sfx/|sfx\.js|music\.js|world-songs\.js|tools/.*(sound|song))'; then
+    git worktree prune; git worktree add -q --detach "$D/heard" "$sha" || exit 1; bad=
+    for c in check-v21920 check-v2-world-songs; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/heard/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+    git worktree remove --force "$D/heard"; [ -z "$bad" ] || { echo "NOT PUSHED: a sound was changed without what belongs to it:$bad, see above"; exit 1; }
+  fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
   for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
 done

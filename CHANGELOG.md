@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.1003.0] — 2026-12-30 AEDT — The arrival stamp never stands over a talk
+
+- **arrive.js, square.js:** a talk, a card, a window, a race or a camera that opens while the stamp shows sends it away softly; one that is open when it is due makes it wait. Hardly seen (under 2.6 s), it comes once more afterwards. The song counts as collected either way. On a first visit it covered the postie's whole talk
+- **tests/arrive-over.mjs (new):** opens a talk and a card before and while the stamp shows, in all five places, on phones, sideways and the Fold's size, English and Korean
+- **tests/check-v21920.js:** the short sounds' weight was red since v2.974.0: Maggie's seven notes (35.6 kB) counted with the sounds of every page, 287.7 kB against 260. They have a limit of their own now (45 kB, fetched only in 13 Overworld); the others weigh 252.1 kB
+- **tests/songs.mjs:** also looks at what is fetched: no song before one can walk, each only when its place is reached, and once
+- **tools/hooks/pre-push:** a change to the sounds runs their two quick checks before it goes up. It looked only at whether the pages open, so v2.974.0 went through
+- **Status:** On Test, not on Live. No Firebase change. No real phone tried
+
 ## ✨ [2.1002.0] — 2026-12-30 AEDT — Lumi carries a friend on her shell, Koda climbs a real gum
 
 - **shell-ride.js (new):** Lumi's shell for a friend: she offers for 20 s (line "d": carry|time), the friend gets on (line "w": k|time|host|x|z) and off by any move of their own; both lines fit the rules as they stand; fetched as soon as a turtle is in the village

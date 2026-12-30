@@ -2,7 +2,9 @@
 // Which song plays where, what pops up the first time and later, what is collected and kept, night, a pick, back to default. Real time, about a minute.
 import { village } from "./village-kit.mjs";
 const lang = process.argv[2] || "en", K = await village({}); if (!K){ console.log("songs: no browser here"); process.exit(0); }
-const p = await K.open([390, 844, 0], lang, { gfx: "low" }), bad = [];
+/* What is fetched, and when: a song weighs 0.4 to 0.7 MB, so it comes when its place is reached (or somebody picks it), never before one can walk, and once. */
+const got = [], watch = async p => { await p.evaluateOnNewDocument(() => { const add = DOMTokenList.prototype.add; DOMTokenList.prototype.add = function(){ add.apply(this, arguments); if (!window.__walks && arguments[0] === "open" && this.contains("sq")){ window.__walks = 1; fetch("/__walks").catch(() => {}); } }; }); p.on("request", q => { const m = /\/(__walks|ow-[a-z]+(-n)?)(\.mp3)?(\?|$)/.exec(q.url()); if (m) got.push(m[1]); }); };
+const p = await K.open([390, 844, 0], lang, { gfx: "low", watch }), bad = [];
 const R = await p.evaluate(async () => {
   const Z = n => new Promise(r => setTimeout(r, n)), out = [], S = TPSquare; await V.outside(); await V.more();
   const pref = () => (rrgPrefGet("worldSongsMet", null) || []).join(","), acct = () => { const u = Object.values(__tree.users)[0]; return Object.values((u.prefs || {}).worldSongsMet || {}).join(","); };
@@ -23,5 +25,7 @@ must(by.start.kept === "village", "Village Square's song isn't there from the st
 must(by.title.pop === "" , "Village Square again within " + 90 + " s is shown once more"); must(by["hop over a border and back"].pop === "", "a hop over a border and back shows something");
 must(["village", "harvest", "circuit", "lake", "mountain"].every(x => by.mountain.kept.split(",").includes(x) && by.mountain.acct.split(",").includes(x)), "not all five are kept with the account");
 must(!by["the conch's window"], "the Musical Conch opens folded up: " + JSON.stringify(by["the conch's window"]));
+console.log("fetched, in order:", got.join(" ")); const songs = got.filter(x => x !== "__walks");
+must(got.indexOf("__walks") >= 0 && got[0] === "__walks", "a song is fetched before one can walk: " + got.join(" ")); must(songs.join() === "ow-village,ow-harvest,ow-circuit,ow-lake,ow-mountain,ow-village-n", "songs are fetched early, twice or for nothing: " + songs.join(" "));
 if (p.errs.length) bad.push("the page: " + p.errs.join(" | "));
 await K.end(); if (bad.length){ console.log("✗ songs:\n  " + bad.join("\n  ")); process.exit(1); } console.log("✓ songs: every open place plays its own, is shown and collected once, night, pick and default hold"); process.exit(0);

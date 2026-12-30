@@ -459,10 +459,12 @@ var ownTune = false, song_ = { at: "", next: "", since: 0, key: "" }, SO = { nam
 function music(){ if (TPSfx.wake) TPSfx.wake(function(){ TPMusic.apply(); }); song_.at = song_.next = sung(here_()); song_.key = ""; tune(); }
 function here_(){ return where_ === "title" ? "village" : where_; } function sung(p){ return p === "hall" ? "mountain" : p; }      /* Stamp's hall stands on the Mountain and keeps its song */
 function tune(){ if (ownTune || !song_.at) return; var dark = !!TPDay.now().dark, k = song_.at + dark; if (k === song_.key) return; song_.key = k; TPMusic.now({ of: "world", scene: "play", map: song_.at, night: dark }); }
+/* a talk, a card, a window, a race or a camera has the picture: no stamp comes over it, and one that is there goes */
+function taken(){ return !!(open_ || !X || X.card || root.TPFloat && TPFloat.now || !V || V.spying || dozing || S.race && (S.race.on || S.race.busy) || el.classList.contains("snap") || el.querySelector(".vl-ask")); }
 function arrived(){
   var p = here_(), q = sung(p), n = performance.now(); if (q !== song_.next){ song_.next = q; song_.since = n; } if (q !== song_.at && n - song_.since > 1500){ song_.at = q; if (X && X.card === "songs") X.paint(); } tune();
   if (!S.hail && X && root.TPArrive) S.hail = TPArrive({ host: el, edge: corner, lang: function(){ return RRG.langPref(); }, calm: calm(), name: SO.name, song: function(q){ return TPMusic.song(q); }, sign: function(){ X.sign(); }, free: function(){ return !!X && !X.card && X.stage() >= 1; }, found: function(q){ var L = rrgPrefGet(TPSongs.KEY, null); return !TPMusic.song(q) || Array.isArray(L) && L.indexOf(q) >= 0; }, take: TPSongs.find, play: play,
-    can: function(){ return !(open_ || !X || X.card || X.stage() < 1 || talks() || wet("fishing") || diving() || V.spying || V.inHall /* indoors no place is come to */ || dozing || S.race && (S.race.on || S.race.busy) || S.circuit && S.circuit.run && S.circuit.run.live || root.TPFloat && TPFloat.now || el.classList.contains("snap") || el.querySelector(".vl-ask")); }, done: function(q){ if (X && TPMusic.song(q)) X.fresh("songs", true); } });
+    over: taken, can: function(){ return !(taken() || X.stage() < 1 || wet("fishing") || diving() || V.inHall /* indoors no place is come to */ || S.circuit && S.circuit.run && S.circuit.run.live); }, done: function(q){ if (X && TPMusic.song(q)) X.fresh("songs", true); } });
   if (S.hail) S.hail.at(p);
 }
 /* what a body did (move-core.js): heard by whoever did it, softly by those beside them */
