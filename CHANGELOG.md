@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1006.0] — 2026-12-30 AEDT — Every upload asks whether what is chosen still looks like the rest
+
+- **tools/hooks/pre-push:** five quick checks of buttons, signs and colours run before every upload, half a second together
+- **tests/check-v22890.js:** knows the small yellow tick before a chosen answer in a talk
+- **shell-ride.js:** the cockatoo's key is written the way the check of the names expects; nothing changes for players
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1005.0] — 2026-12-30 AEDT — Back from the circuit to the lobby without a blue flash
 
 - **over-race.js, fv-overworld.js:** the circuit's picture stands until the lobby has faded in over it; it was put away first, and the whole screen went light blue for a moment, most of all at night
