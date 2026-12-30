@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.961.0] — 2026-12-30 AEDT — A harbour below Village Square, and the way to the open sea
+
+- **A harbour** (tools/painted/harbour.py, harbour3d.js, places3d/harbour*.gz): a wooden quay 45 m from the square with five sailing boats and two boats for six, flags, pennants, lamps, a boathouse and a sign to the lake, the beach and the open sea (EN and KO). With the two at the old jetty nine boats lie there; each goes back to its own berth as before.
+- **The river runs into the sea and the lake has a way out** (tools/blender/places/square.py, tools/world/homeland.py, harvestland.py, kit.py `strait`): sandy banks at the mouth; the bridge from the south beach to Harvest Field has a tall arch now, 7.1 m, so that a mast passes under it (world-beyond.js, world-ground.js `under`).
+- **A path leads down from the river path, the round map shows "The harbour"** with how many boats lie there, "Walk there" (square.js).
+- **Light:** only the nearest boats are drawn as themselves, all the others together (boat3d.js `Herd`, boats/*-far). The square asks for about two drawings more than before, the river for 12,000 triangles more, 160 KB come after everything else.
+- **Mended:** water rings and drops showed on the floor inside a sailing boat (fish3d.js, boat3d.js).
+- **tests/harbour.mjs (new, in run-all):** berths, getting in from the quay, the way to the sea, the beach and the lake, which bridge lets a mast pass, one real trip to the lake. tools/blender/places/paths.py runs on a fresh bake too.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.960.0] — 2026-12-30 AEDT — Fly and your own move have a button each
 
 - **world-screen.js / .css:** X.second (the character's own move, right above Jump, Q) and X.fly (above the bag, Z); each tap counts, and neither place changes under the finger or within 0.7 s of a tap; in a row (computer, phone on its side) the move stands beside Jump

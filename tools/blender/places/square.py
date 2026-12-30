@@ -15,6 +15,11 @@ HERE=os.path.dirname(os.path.abspath(__file__)); ST='#d3c8c6'; DK='#b5a9a8'; GOL
 def river(x): x=np.asarray(x,float); return -63+7*np.sin(x/38+.4)+3*np.sin(x/15)
 def open_(x,z,r): return smooth(.52,.70,-z/np.maximum(r,1e-6)) # 1 where the square opens to the north
 STAIR=(6.4,-17.4,-26.2,-2.6) # half its width, from, to, how deep
+# the harbour on the river's south bank, east of the jetty: its middle at the edge of the quay, how it is turned; along the quay u (east), v back onto the land. The quay is 27 m long and 2.6 deep, a level yard lies behind it.
+# What stands there is painted (tools/painted/harbour.py), what lies there are the rental boats (BERTHS in square-water.js)
+HX,HZ,HQ=57.,-48.3,.2269; QUAY=WATER+.62
+def hb(u,v): return HX+u*math.cos(HQ)+v*math.sin(HQ),HZ-u*math.sin(HQ)+v*math.cos(HQ)
+def hbuv(x,z): x,z=np.asarray(x,float)-HX,np.asarray(z,float)-HZ; return x*math.cos(HQ)-z*math.sin(HQ),x*math.sin(HQ)+z*math.cos(HQ)
 def ground(x,z):
     x,z=np.asarray(x,float),np.asarray(z,float); r=np.hypot(x,z); o=open_(x,z,r)
     h=o*(-2.6*smooth(18.3,19.2,r)-2.8*smooth(26,50,r))-(1-o)*2.6*smooth(24,52,r)
@@ -22,10 +27,13 @@ def ground(x,z):
     h=h+.45*noise(x/9,z/9)*smooth(27,40,r)*(1-smooth(70,120,r))+4.0*noise(x/47+3,z/47)*smooth(66,130,r)
     h=h+smooth(48,120,z)*7+smooth(72,120,np.abs(x))*4
     h=h+9*np.exp(-((x+50)**2+(z+40)**2)/210)+13*np.exp(-((x-30)**2+(z+90)**2)/240)
-    k=np.exp(-((z-river(x))/11.5)**4)*smooth(28,40,r)*(1-smooth(84,101,r)); h=h*(1-k)+(-8.6)*k; k=smooth(82,EDGE-4,r); return h*(1-k)+(RIM+.5*noise(x/9,z/9))*k
+    k=np.exp(-((z-river(x))/11.5)**4)*smooth(28,40,r)*(1-smooth(84,101,r)); h=h*(1-k)+(-8.6)*k; k=smooth(82,EDGE-4,r); h=h*(1-k)+(RIM+.5*noise(x/9,z/9))*k
+    k=np.exp(-((z-river(x))/11.5)**4)*smooth(56,68,x); h=h*(1-k)+(-8.6)*k
+    u,v=hbuv(x,z); k=smooth(-17.5,-13.7,u)*smooth(22.5,18.6,u)*smooth(11.5,7.2,v)*smooth(.9,2.3,v); return h*(1-k)+(QUAY-.05)*k # the yard; in the east it runs on to the sea (tools/world/homeland.py, mouth): the owner, 30 Dec 2026, "Add more boats near the village square? As if going out exploring!"
 village.ground=ground; village.FOOT=1.6
 ROADS=[[(0,-26),(1.5,-33),(5.5,-42),(8.6,-49),(9.4,-60),(9.8,-76),(12,-86),(20,-90),(27,-86)],[(18,-3),(25,-4.6),(35,-7),(50,-4),(82,-12),(112,-8)],[(-18,-3),(-26,-5),(-38,-9),(-52,-13),(-82,-6),(-112,-14)],[(0,18),(1,27),(4,39),(2,57),(10,86),(4,112)],
-       [(8.0,-47),(-4,-47.5),(-16,-46),(-28,-41),(-40,-34),(-47,-33)],[(8.4,-47.5),(18,-48),(30,-44),(40,-34),(46,-20),(44,-6.5)]]
+       [(8.0,-47),(-4,-47.5),(-16,-46),(-28,-41),(-40,-34),(-47,-33)],[(8.4,-47.5),(18,-48),(30,-44),(40,-34),(46,-20),(44,-6.5)],
+       [(43.9,-27.6),(47,-35),(51.2,-40.6),hb(-3.4,3.6)],[hb(-12.6,4.6),hb(-6,4.5),hb(0,4.7),hb(6,4.5),hb(13.9,4.7)]] # to the harbour, and along its yard
 RC=[curve(r) for r in ROADS]; ROADPTS=np.concatenate(RC)
 def offroad(x,z): return np.min(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))
 # the spots of the twelve trees that will grow along the river (friends-together/tree/RIVER.md): kept free
@@ -282,6 +290,7 @@ def fits(kind,mir,x,z,ry,ly,road=1.9): # is there room, and how high does it sta
     c,s=math.cos(ry),math.sin(ry); f=PLAN[kind]['front']; u0=(PLAN[kind]['floors'] or [[-3.8,-3.4]])[0]; u=(u0[0]+u0[1])/2*(-1 if mir else 1); y=ly(x+u*c+f*s,z-u*s+f*c)-.03; H=[ly(*p) for p in corners(kind,mir,x,z,ry,0,0,1.)]
     return y if max(H)-y<.34 and y-min(H)<1.1 else None
 def crowded(P): # does one of these points lie in anything that stands there
+    if any(-17<u<21.5 and -4<v<10 for u,v in (hbuv(x,z) for x,z in P)): return True # the harbour's quay and yard
     for q in SOLID:
         if q[0]=='c':
             if any(math.hypot(x-q[1],z-q[2])<q[3]+.25 for x,z in P): return True
@@ -329,7 +338,8 @@ def layout():
     meta=dict(chim=[],glow=[],bulb=[],boats=[],benches=[],shops=[],doors=[]); sec=lambda x,z,n,o=0:int(((math.atan2(z,x)+PI*3+o)%TAU)//(TAU/n))
     gnd=lambda x,z:'ground%d'%sec(x,z,4,PI/4); near=lambda x,z:'near%d'%sec(x,z,12); bare=lambda x,z:'bare%d'%sec(x,z,8,PI/8); park=lambda x,z:'park%d'%sec(x,z,8,PI/8); far=lambda x,z:(lambda r:'far%d'%(sec(x,z,6) if r<80 else 6+sec(x,z,8)))(math.hypot(x,z)) # small enough to be drawn plainer one by one; fewer since the trees are drawn by themselves (29 Dec)
     def landc(V):
-        x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; s=(np.exp(-((z-river(x))/10.4)**6)*(r>30))[:,None]; return (c*(1-s)+sand*s)*(1+.10*noise(x/3,z/3)[:,None])
+        x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; e=smooth(74,100,x); s=(np.exp(-((z-river(x))/(10.4+6.5*e+1.2*e*noise(x/5,z/5)))**6)*(r>30))[:,None]; sand=sand*(1-e[:,None])+hexc('#e6d3a2')*e[:,None] # towards the sea the banks turn to beach
+        return (c*(1-s)+sand*s)*(1+.10*noise(x/3,z/3)[:,None])
     PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
     def sq(u,v): r=.02+u*(PLAZA+.4); a=v*TAU; x,z=r*math.cos(a),r*math.sin(a); return (x,-.03,z)
     def sqc(V): n=noise(V[:,0]*1.1,V[:,2]*1.1)[:,None]; return hexc('#a4958a')*(1+.10*n)
@@ -460,6 +470,8 @@ def layout():
             F=F[(cz[:,2]>-50.5)|(cz[:,2]<-76)]; cz=V[F].mean(1) # it begins under the landing at the foot of the stairs
         nm=np.array([bare(a,b) for a,_,b in cz])
         for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
+    for u,v,R_ in ((-3.2,4.5,2.7),(-12.4,4.6,1.5),(13.7,4.7,1.5)): # where the way comes down into the yard it widens, and the yard's two ends are round
+        cx,cz_=hb(u,v); Q=[(cx,cz_)]+[(cx+R_*(1+.05*math.sin(a*3+u))*math.sin(a),cz_+R_*(1+.05*math.sin(a*3+u))*math.cos(a)) for a in np.arange(20)/20*TAU]; W[bare(cx,cz_)].add(([(a,gy(a,b)+.028+.0024*math.hypot(a,b),b) for a,b in Q],[(0,i+1,(i+1)%20+1) for i in range(20)]),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
     # the river through the middle: its bridges, then its bed. Two on the square, one below the stairs, one on the way to the mill
     part=lambda x,z:gnd(x,z) if math.hypot(x,z)<PLAZA+.8 else near(x,z) if math.hypot(x,z)<24 else bare(x,z) # there from the first picture on: without it one would look through the land
     for x in (-5.,5.): z=float(stream.P[np.argmin(np.abs(stream.P[:,0]-x)+(np.abs(stream.P[:,1]+6)>2)*99),1]); stream.bridge(W,part,box,x,z,PI,2.35,1.55,.44,0.,0.)
@@ -476,16 +488,24 @@ def layout():
         k=.36+.28*R(i*3+1)
         if w>d*(.8+.4*R(i+2)): cut(x0,z0,x0+w*k,z1,i*2); cut(x0+w*k,z0,x1,z1,i*2+1)
         else: cut(x0,z0,x1,z0+d*k,i*2); cut(x0,z0+d*k,x1,z1,i*2+1)
-    cut(-215,-215,215,215,1); wx=lambda a,b:(a*.94+b*.30+11*float(noise(b/46,a/71+3)),b*.95-a*.22+11*float(noise(a/50+8,b/60))); taken=[]
+    cut(-215,-215,215,215,1); wx=lambda a,b:(a*.94+b*.30+11*float(noise(b/46,a/71+3)),b*.95-a*.22+11*float(noise(a/50+8,b/60))); taken=[hb(u,v)+(5.5,) for u in (-13,-7,0,7,13,18) for v in (2,7)]
     W['water'].add(grid(96,4,lambda u,v:(-104+u*208,WATER,float(river(-104+u*208))+(v-.5)*(-24))),'#4f9dbd',var=0)
     # ---- the park and the streets: they come second ----
     x,z=-17,-39.5; pl(pavilion(),x,z,ch=park(x,z),y=gy(x,z)+.1); meta['pavilion']=[x,z]; [SOLID.append(('c',x+2.35*math.cos((k+.5)/8*TAU),z+2.35*math.sin((k+.5)/8*TAU),.2)) for k in range(8)]
     jx=24.; jz=float(river(jx))+10.2; jz+=2.6; W[park(jx,jz)].put(jetty(11.1),M((jx,WATER+.55,jz))); meta['jetty']=[jx,round(jz,2),round(WATER+.55,2),11.1] # from the bank on, so that one can walk onto it
     # no boats here: those one can rent lie on both sides of it (waterside.js)
     def clear(x,z,d): return all(math.hypot(x-(jx),z-(jz-5.6))>6+d and math.hypot(x+17,z+39.5)>4+d and math.hypot(x-a,z-b)>e+d for a,b,e in [(0,-21,8)]+taken)
+    # the harbour's own things (harbour3d.js draws them, tools/painted/harbour.py made them): where each stands, along the quay, onto the land, turned; and what stops one there
+    global HARBOUR; HARBOUR=[['quay',0,0,0],['boathouse',16.2,4.7,-PI/2],['signpost',-6.4,3.3,0],['buoy',-9.4,3.2,0],['buoy',9.0,3.2,0],['bundle',10.6,6.9,.12],['bundle',-13.6,6.6,2.6]]+[['flagpole',u,v,0] for u,v in ((-14.1,2.2),(-7.6,6.9),(2.4,7.1),(14.0,1.9))]
+    meta['harbour']=dict(at=[HX,HZ,HQ,round(QUAY,2)],long=27,deep=2.6,yard=round(QUAY-.05,2),things=[[n,round(hb(u,v)[0],2),round(QUAY if n=='quay' else gy(*hb(u,v)),2),round(hb(u,v)[1],2),round(HQ+q,3)] for n,u,v,q in HARBOUR])
+    for n,u,v,q in HARBOUR:
+        if n=='boathouse': [SOLID.append(('r',*hb(u+a,v+b),HQ,w,d)) for a,b,w,d in ((1.70,0,.12,2.45),(0,2.35,1.85,.12),(0,-2.35,1.85,.12),(-1.72,1.72,.14,.62),(-1.72,-1.72,.14,.62))]
+        elif n=='bundle': SOLID.append(('r',*hb(u+(.2 if q<1 else -.2),v),HQ+q,1.05,.34))
+        elif n!='quay': SOLID.append(('c',*hb(u,v),.12))
+    for u in (-13.05,-9.5,-5.55,-1.85,1.85,5.55,9.5,13.05): SOLID.append(('c',*hb(u,.30),-.10)) # its bollards
     # (benches and lamps of the park stand on dry ground: river(x)+13 at least)
     LT=['#f4b8cc','#f7c8d6']; nt=0
-    PB,PL=((-9,-44.6),(1.5,-44.9),(16,-40.6),(-26,-38.4),(31,-37.6)),((3.4,-30),(-1.8,-38.4),(3.2,-46),(14.8,-42.2),(-12,-48.6),(-22,-45.4),(21.3,-39.6),(34,-38.8)) # benches and lamps: a tree stood on a bench
+    PB,PL=((-9,-44.6),(1.5,-44.9),(16,-40.6),(-26,-38.4),(31,-37.6)),((3.4,-30),(-1.8,-38.4),(3.2,-46),(14.8,-42.2),(-12,-48.6),(-22,-45.4),(21.3,-39.6),(34,-38.8),(49.6,-36.2),hb(-11.6,3.2),hb(-1.2,6.8),hb(5.2,3.2),hb(13.2,7.4)) # benches and lamps: a tree stood on a bench
     for i in range(400): # trees of the park, in loose groups
         a=-PI*(.08+.84*R(i+3)); r=27+R(i+40)*30; x,z=r*math.cos(a),r*math.sin(a)
         if nt>34 or min(math.hypot(x-a,z-c) for a,c in PB+PL)<2.9 or stream.away(x,z)<5.2 or min(math.hypot(x-a,z-b) for a,b in TREES12)<5.5 or z<float(river(x))+12.5 or offroad(x,z)<2.6 or not clear(x,z,1.2) or (abs(x)<9 and z>-46) or math.hypot(x+50,z+40)<8: continue
@@ -499,7 +519,7 @@ def layout():
         a=-PI*(.06+.88*R(i+13)); r=25+R(i+240)**.8*32; x,z=r*math.cos(a),r*math.sin(a)
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and math.hypot(x+17,z+39.5)>3.3 and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
-        for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].put(rock_(.34+.3*R(i+s),['#b8b0ac','#a49c9a','#c9c1bb'][i%3]),M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
+        for s in (1,-1) if i<23 else (-1,): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].put(rock_(.34+.3*R(i+s),['#b8b0ac','#a49c9a','#c9c1bb'][i%3]),M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
     x,z=-18.6,-50.3; put_home('beach',x,gy(x,z+1.4)-.03,z,0,park(x,z)); tk0=[(x+u,z,2.4) for u in (-3.6,-1.2,1.2,3.6)] # the beach boxes on the river's bank, their doors to the path
     tk=tk0; KINDS=['federation','terrace','queenslander','townhouse','federation','homestead','queenslander','townhouse']; ci=0
     def other(x,z,k,no=()): # a kind no house close by has
@@ -643,7 +663,7 @@ def drawn(X,Z,C): # how high the land lies as it is drawn: its faces are wider t
                 x,z=X[i0:i1+1,j0:j1+1],Z[i0:i1+1,j0:j1+1]; u=((x-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(z-a[2]))/D; w=((b[0]-a[0])*(z-a[2])-(x-a[0])*(b[2]-a[2]))/D; m=(u>-1e-4)&(w>-1e-4)&(u+w<1.0001); y=a[1]+(b[1]-a[1])*u+(c_[1]-a[1])*w; h=H[i0:i1+1,j0:j1+1]; h[m]=np.maximum(h,y)[m]
     return H
 def walkmap(meta): # one byte of height and one bit of leave for each step of half a metre
-    C=.5; X0,X1,Z0,Z1=-OUT-2,OUT+2,-OUT-2,OUT+2; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04
+    C=.5; X0,X1,Z0,Z1=-OUT-2,OUT+2,-OUT-2,OUT+2; nx,nz=int((X1-X0)/C),int((Z1-Z0)/C); xs=X0+(np.arange(nx)+.5)*C; zs=Z0+(np.arange(nz)+.5)*C; X,Z=np.meshgrid(xs,zs); r=np.hypot(X,Z); H=ground(X,Z); H[(r<PLAZA+.5)&~((np.abs(X)<STAIR[0])&(Z<STAIR[1]))]=0; bx,bz,by=meta['bridge']; on=(np.abs(X-bx)<1.55)&(np.abs(Z-bz)<14.6); H[on]=(by+1.04*(1-((Z-bz)/14.3)**2))[on]; jx,jz,jy,jl=meta['jetty']; oj=(np.abs(X-jx)<.75)&(Z<jz+1.2)&(Z>jz-jl+.4); H[oj]=jy+.04; hu,hv=hbuv(X,Z); hd=(np.abs(hu)<13.5)&(hv>.05)&(hv<2.6); H[hd]=QUAY; oj|=hd; hf=(np.abs(hu-16.2)<1.6)&(np.abs(hv-4.7)<2.2); H[hf]=QUAY+.09; oj|=hf # the boathouse's boards, one goes in
     px,pz=meta['pavilion']; op=np.hypot(X-px,Z-pz)<2.75; H[op]=gy(px,pz)+.36; rd=np.min([np.hypot(X-p[0],Z-p[1]) for q in RC for i in range(len(q)-1) for p in (q[i]+(q[i+1]-q[i])*t for t in (0,.34,.67))],0); rv=Z-river(X)
     for ux,uz in DOORS_: H[(X*ux+Z*uz>PLAZA-.2)&(X*ux+Z*uz<22.6)&(np.abs(-X*uz+Z*ux)<1.6)]=.05 # the tiles that lead to a house, also where the hill falls away under them
     sd,sk=stream.near(X,Z); sc=stream.edge(X,Z,sk); dry=sd>np.where(stream.S[sk]<stream.ONSQ,stream.HW[sk]+.36+.34,np.where(sc>stream.CUT[sk]+.12,sc+.15,stream.HW[sk]+.62)); over=np.zeros_like(dry)
@@ -676,6 +696,7 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
     kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op|hv]=4; kd[pv]=1
     for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
+    kd[(X>84)&(np.abs(rv)<15.5)&(kd==2)]=3 # the beach at the river's mouth
     kd[(sd<sc+.25)&~over]=3; kd[(sd<sc+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on&~ok]=6; kd[(H<WATER+.2)&~oj&~on&ok&~over]=3; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
         while b>a: m_=min(255,b-a); run+=[int(f[a]),int(m_)]; a+=m_

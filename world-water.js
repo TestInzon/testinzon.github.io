@@ -7,6 +7,7 @@
      const W = await worldWater({ parts, box: [x0, z0, x1, z1], level, light, u, onto(material), wear(material), flow(x, z), calm, rough, lamps })
         parts   the meshes that make the ground: how deep it is, is read off them        flow   metres a second it runs, [x, z], or left out
         rough   how high the waves are out in the open, in metres (a river .035, the sea .12)      wear   world-shadow.js: who floats throws a shadow on it
+        open   [r0, r1]: that far from the middle this water goes over into the sea outside, grain by grain with the land there (SEAM in world-beyond.js): no shore, no foam along that line
      W.mesh                       into the scene
      W.height(x, z)               where the surface stands there just now, waves and all: whatever floats is put there
      W.depth(x, z)                how deep it is there; 0 or less: land
@@ -22,7 +23,7 @@ const f = n => { const s = String(n); return /\./.test(s) ? s : s + '.'; };
 const LONG = 'vec3 longWave(vec2 p, float t){ vec3 o = vec3(0.); float a; ' + SEA.map(([x, z, k, w, h]) => `a = dot(p, vec2(${f(x * k)}, ${f(z * k)})) + t * ${f(w)}; o += vec3(sin(a) * ${f(h)}, cos(a) * ${f(h * x * k)}, cos(a) * ${f(h * z * k)}); `).join('') + 'return o; }';
 const VERT = n => `attribute vec2 run; uniform float uT, uRough; uniform sampler2D uBed; uniform vec4 uBedAt; varying vec3 vW; varying vec2 vRun; varying float vD; varying vec3 vSl; ${LONG}
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vRun = run; ${n ? 'float d = texture2D(uBed, (w.xz - uBedAt.xy) * uBedAt.zw).r; vec3 l = longWave(w.xz, uT) * uRough * smoothstep(.05, 1.3, d); w.y += l.x; vSl = l;' : 'vSl = vec3(0.);'} vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }`;
-const FRAG = (rich, n, lamps, brook, soft) => { const Q = brook ? 'vSn' : 'vW.xz'; return `
+const FRAG = (rich, n, lamps, brook, soft, open) => { const Q = brook ? 'vSn' : 'vW.xz'; return `
   uniform float uDay, uDim, uBad, uT, uRough, uGlare; uniform vec3 uHz, uHn, uHd, uEye, uLow, uMoon; uniform sampler2D uBed; uniform vec4 uBedAt; uniform vec4 uRing[${n}]; uniform vec4 uRings; uniform vec4 uLamp[${lamps || 1}];
   varying vec3 vW, vSl; varying vec2 vRun; varying float vD; ${brook ? 'varying vec2 vSn; varying vec3 vBr;' : ''}${soft ? ' varying float vIn;' : ''} //SUN//
   float wH(vec2 p){ vec3 a_ = fract(vec3(p.xyx) * .1031 + .29); a_ += dot(a_, a_.yzx + 9.73); return abs(fract((a_.x + a_.y) * a_.z) * 2. - 1.); }
@@ -47,7 +48,7 @@ const FRAG = (rich, n, lamps, brook, soft) => { const Q = brook ? 'vSn' : 'vW.xz
     /* reef and weed on the bed: darker patches, soft at the rim */
     float weed = 0.; if (${brook ? 'false' : 'dep > .45'}) weed = smoothstep(.50, .74, wN(vW.xz * .21) * .72 + wN(vW.xz * .83 + 7.) * .28) * smoothstep(.45, 1.2, dep);
     vec3 pale = mix(vec3(.028, .115, .23), vec3(.085, .56, .60), uDay), deep = mix(vec3(.006, .022, .085), vec3(.008, .125, .33), uDay);
-    vec3 body = mix(pale, deep, smoothstep(.25, 2.6, dep + weed * .5)); body = mix(body, body * vec3(.55, .72, .62), weed * .55);
+    vec3 body = mix(pale, deep, smoothstep(.25, 2.6, dep + weed * .5)); body = mix(body, body * vec3(.55, .72, .62), weed * .55);${open ? ` float out_ = length(vW.xz), sea_ = smoothstep(${f(open[0] - 34)}, ${f(open[0])}, out_); body = mix(body, mix(vec3(.075, .40, .60), vec3(.035, .21, .44), smoothstep(2.2, 7.5, dep)) * mix(vec3(.13, .19, .34), vec3(1.), uDay), sea_ * .85); /* and takes the sea's colour on the way there */` : ''}
     float a = 1. - exp(-max(dep, 0.) * (.62 + .30 * weed) / max(e.y, .30)); a = clamp(a + .10 * smoothstep(0., .15, dep), 0., .97);
     vec3 light_ = body * a; ${rich ? 'float sh = uDay * smoothstep(.06, .4, dep) * (1. - smoothstep(.5, 2.4, dep)) * still * max(e.y, 0.); if (sh > .01) sh *= net(' + (brook ? 'vSn' : 'vW.xz - vRun * uT * .15') + ', uT); light_ += vec3(.30, .34, .25) * sh * .42;' : 'light_ += mix(vec3(.05, .055, .085), vec3(.50, .44, .28), uDay) * (1. - a) * (1. - .45 * weed); a = 1.;'}
     vec3 col = light_ * (1. - fr) + sky * fr; float op = 1. - (1. - a) * (1. - fr);
@@ -60,10 +61,10 @@ const FRAG = (rich, n, lamps, brook, soft) => { const Q = brook ? 'vSn' : 'vW.xz
     if (uDay < .9) for (int i = 0; i < ${lamps}; i++) { vec4 L = uLamp[i]; if (L.w < .01) continue; vec3 l = L.xyz - vW; float m = length(l); l /= m; vec3 h = normalize(l + e); float q = length(vec2(h.x + g.x * 1.6, h.z + g.y * 1.6)) / max(h.y, .05); sun += vec3(1., .60, .24) * L.w * exp(-q * q * 95.) * (1. - uDay) * (1.4 / (1. + m * .06)); }
     col += sun; op = max(op, clamp(max(sun.r, max(sun.g, sun.b)), 0., 1.));` : ''}
     col = mix(col, white, foam); op = mix(op, 1., foam); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay) * op, hz);
-    ${soft ? 'col *= ri; op *= ri; ' : ''}gl_FragColor = vec4(col / max(op, .001), op);\n#include <colorspace_fragment>\n}`; };
+    ${soft ? 'col *= ri; op *= ri; ' : ''}${open ? `{ float s_ = (out_ - ${f(open[0])}) / ${f(open[1] - open[0])}; if (s_ >= fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * .999 + .001) discard; } ` : ''}gl_FragColor = vec4(col / max(op, .001), op);\n#include <colorspace_fragment>\n}`; };
 
 /* how deep it is: the ground's own faces, seen from above, a height every half metre */
-export function bedOf(parts, box, level, cell = .5) {
+export function bedOf(parts, box, level, cell = .5, open = null) {
   const [x0, z0, x1, z1] = box, nx = Math.ceil((x1 - x0) / cell) + 1, nz = Math.ceil((z1 - z0) / cell) + 1, H = new Float32Array(nx * nz).fill(1e9), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (const m of parts) { const P = m.geometry.attributes.position, I = m.geometry.index, n = m.userData.end ? m.userData.end * 3 : I ? I.count : P.count /* without its plainer versions for the distance */, at = i => I ? I.getX(i) : i; m.updateWorldMatrix(true, false);
     for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, at(i)).applyMatrix4(m.matrixWorld); if (a.y > level + 9) continue; b.fromBufferAttribute(P, at(i + 1)).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(P, at(i + 2)).applyMatrix4(m.matrixWorld);
@@ -71,6 +72,8 @@ export function bedOf(parts, box, level, cell = .5) {
       for (let j = Math.max(0, Math.ceil((lz - z0) / cell)); j <= Math.min(nz - 1, Math.floor((hz - z0) / cell)); j++) for (let k = Math.max(0, Math.ceil((lx - x0) / cell)); k <= Math.min(nx - 1, Math.floor((hx - x0) / cell)); k++) { const x = x0 + k * cell, z = z0 + j * cell, u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / D, v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / D; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; const y = a.y + (b.y - a.y) * u + (c.y - a.y) * v, q = j * nx + k; if (y < H[q]) H[q] = y; } } }
   /* a point that fell between two shapes is as deep as those around it */
   for (let r = 0; r < 2; r++) { const G = H.slice(); for (let j = 1; j < nz - 1; j++) for (let k = 1; k < nx - 1; k++) { const i = j * nx + k; if (G[i] < 1e8) continue; let s = 0, n = 0; for (const o of [-1, 1, -nx, nx, -nx - 1, -nx + 1, nx - 1, nx + 1]) if (G[i + o] < level) { s += G[i + o]; n++; } if (n > 4) H[i] = s / n; } }
+  /* where the ground ends in deep water the water goes on: as deep as it was at the last of the ground */
+  if (open) for (let r = 0, m = Math.ceil((open[1] - open[0] + 5) / cell); r < m; r++) { const G = H.slice(); for (let j = 1; j < nz - 1; j++) for (let k = 1; k < nx - 1; k++) { const i = j * nx + k; if (G[i] < 1e8 || Math.hypot(x0 + k * cell, z0 + j * cell) < open[0] - 8) continue; let s = 0, n = 0; for (const o of [-1, 1, -nx, nx]) if (G[i + o] < level - .3) { s += G[i + o]; n++; } if (n) H[i] = s / n; } }
   const D = new Float32Array(nx * nz); for (let i = 0; i < D.length; i++) D[i] = H[i] > 1e8 ? -1.5 : Math.max(-1.5, level - H[i]);
   return { D, nx, nz, x0, z0, cell, at(x, z) { const u = (x - x0) / cell, v = (z - z0) / cell, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return -1.5; const p = u - i, q = v - j, o = j * nx + i; return (D[o] * (1 - p) + D[o + 1] * p) * (1 - q) + (D[o + nx] * (1 - p) + D[o + nx + 1] * p) * q; } };
 }
@@ -78,14 +81,14 @@ export function bedOf(parts, box, level, cell = .5) {
 const swell = (x, z, t) => { let h = 0; for (const [a, b, k, w, u] of SEA) h += Math.sin((a * x + b * z) * k + t * w) * u; return h; };
 
 export function worldWater(o) {
-  const lite = !!o.light, N = lite ? 8 : 24, LAMPS = 5, level = o.level, bed = bedOf(o.parts, o.box, level), { D, nx, nz, x0, z0, cell } = bed, rough = lite ? 0 : o.rough ?? .035, runs = o.flow || (() => [0, 0]);
+  const lite = !!o.light, N = lite ? 8 : 24, LAMPS = 5, level = o.level, bed = bedOf(o.parts, o.box, level, .5, o.open), { D, nx, nz, x0, z0, cell } = bed, rough = lite ? 0 : o.rough ?? .035, runs = o.flow || (() => [0, 0]);
   const half = new Uint16Array(D.length); for (let i = 0; i < D.length; i++) half[i] = THREE.DataUtils.toHalfFloat(D[i]); const tex = new THREE.DataTexture(half, nx, nz, THREE.RedFormat, THREE.HalfFloatType); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const rings = [...Array(N)].map(() => ({ k: 0 })), u = { ...o.u, uT: { value: 0 }, uBed: { value: tex }, uBedAt: { value: new THREE.Vector4(x0 - cell / 2, z0 - cell / 2, 1 / (nx * cell), 1 / (nz * cell)) }, uRough: { value: rough }, uRing: { value: rings.map(() => new THREE.Vector4()) }, uRings: { value: new THREE.Vector4() }, uLamp: { value: [...Array(lite ? 1 : LAMPS)].map(() => new THREE.Vector4()) }, uMoon: { value: o.moon || new THREE.Vector3(.4, .24, -.8).normalize() }, uEye: o.u.uEye || { value: new THREE.Vector3() } };
   /* the sheet: only where there is water, a face every so many metres. It goes a little way under the bank, so no gap can show */
   const S = lite ? 4 : 1.5, sx = Math.ceil((o.box[2] - x0) / S), sz = Math.ceil((o.box[3] - z0) / S), id = new Map(), pos = [], run = [], ix = [], P = (i, j) => { const k = j * (sx + 1) + i; let q = id.get(k); if (q === undefined) { id.set(k, q = pos.length / 3); const x = x0 + i * S, z = z0 + j * S; pos.push(x, level, z); run.push(...runs(x, z)); } return q; };
   for (let j = 0; j < sz; j++) for (let i = 0; i < sx; i++) { let wet = false; for (let a = 0; a <= S && !wet; a += .5) for (let b = 0; b <= S && !wet; b += .5) if (bed.at(x0 + i * S + a, z0 + j * S + b) > -.12) wet = true; if (wet) { const a = P(i, j), b = P(i + 1, j), c = P(i, j + 1), d = P(i + 1, j + 1); ix.push(a, c, b, b, c, d); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('run', new THREE.Float32BufferAttribute(run, 2)); geo.setIndex(ix);
-  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT(!lite), fragmentShader: FRAG(!lite, N, LAMPS).replace('//SUN//', lite ? '' : o.sun), transparent: !lite, depthWrite: true }); mat.name = 'world-water';
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT(!lite), fragmentShader: FRAG(!lite, N, LAMPS, false, false, o.open).replace('//SUN//', lite ? '' : o.sun), transparent: !lite, depthWrite: true }); mat.name = 'world-water';
   if (o.wear) o.wear(mat); if (o.onto) o.onto(mat); const mesh = new THREE.Mesh(geo, mat); mesh.name = 'water'; mesh.frustumCulled = false; mesh.renderOrder = -2; mesh.userData.box = new THREE.Box3(new THREE.Vector3(x0, level - .2, z0), new THREE.Vector3(o.box[2], level + .2, o.box[3]));
   let t = o.clock ? o.clock() / 1000 % 3600 : 0, lampT = 0;
   /* lamps close to the water, with how bright each is */

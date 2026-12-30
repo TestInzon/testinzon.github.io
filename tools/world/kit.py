@@ -69,3 +69,9 @@ def flush(x,z,y,at): # level across at the bridge's end; at(x, z) says how high 
         h=np.hypot(x-a,z-b)
         if np.min(h)<6 and at(a,b) is not None: k=1-smooth(2.7,5.5,h); y=y*(1-k)+at(a,b)*k
     return y
+# the strait between the village's south beach and the first islet: deep enough for a boat under the tall bridge (world-beyond.js, TALL), so that one sails round to the lake. Both lands lie there, both are cut alike
+STRAIT=[(26,172),(6,163),(-5,155),(-16,149.6),(-29,148.6),(-42,148.8),(-58,145),(-80,141)]
+def strait(x,z,y):
+    x,z=np.asarray(x,float),np.asarray(z,float); d=np.full(np.shape(x),1e9)
+    for (a,b),(p,q) in zip(STRAIT[:-1],STRAIT[1:]): t=np.clip(((x-a)*(p-a)+(z-b)*(q-b))/((p-a)**2+(q-b)**2),0,1); d=np.minimum(d,np.hypot(x-a-t*(p-a),z-b-t*(q-b)))
+    k=np.exp(-(d/5.4)**4); return np.minimum(y,y*(1-k)-8.5*k)

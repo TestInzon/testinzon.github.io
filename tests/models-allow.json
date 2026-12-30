@@ -22,6 +22,8 @@
   "furnish keeptrain": {"loose": "the smoke over the chimney"},
   "furnish singer": {"loose": "the notes it sings"},
   "furnish nest": {"loose": "the eggs lie in the straw, a finger over it"},
+  "boats sail-far": {"loose": "for boats a stone's throw away and farther: mast, sail and ropes keep their places without the small pieces between them"},
+  "boats six-far": {"loose": "as the small one: the pennant without the thread it hangs on"},
   "boats sail-tiller": {"loose": "the tiller and the rudder below it: the stern of the boat is between them"},
   "yards *": {"loose": "leaves and gum nuts in the crowns, seen from the garage only"},
   "beyond tree *": {"loose": "leaves at the rim of a crown stand free: one looks through between them"},

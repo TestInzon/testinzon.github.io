@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.960.0';
-import { chapelBell } from './chapel-bell.js?v=2.960.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.960.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.960.0';
-import { lights, coat } from './world-still.js?v=2.960.0';
-import { shadows } from './world-shadow.js?v=2.960.0';
-import { worldWater, worldStream } from './world-water.js?v=2.960.0';
-import { wide } from './world-ground.js?v=2.960.0';
+import { sails, LONG } from './mill-sails.js?v=2.961.0';
+import { chapelBell } from './chapel-bell.js?v=2.961.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.961.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.961.0';
+import { lights, coat } from './world-still.js?v=2.961.0';
+import { shadows } from './world-shadow.js?v=2.961.0';
+import { worldWater, worldStream } from './world-water.js?v=2.961.0';
+import { wide } from './world-ground.js?v=2.961.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -81,7 +81,7 @@ export async function makeSquare(o = {}) {
   const take = w => { if (gone_.length) for (const n in w.parts) if (/^(near|park|far)/.test(n)) for (const f of gone_) cut(w.parts[n], f); for (const n in w.parts) { const m = w.parts[n]; m.name = n; if (/^hills|^water/.test(n)) m.userData.whole = 1; m.updateWorldMatrix(true, false); m.userData.world = m.userData.box.clone().applyMatrix4(m.matrixWorld); const f = w.file.parts[n]; m.userData.core = f.core; m.userData.end = f.end; m.userData.plain = f.away || []; parts.push(m); } }; P.file = W; take(P);
   /* the river (world-water.js): the sheet that came with the file only says where it lies */
   let water = null, riverOf = null, brookOf = null; if (P.parts.water) { const w = P.parts.water, B = w.userData.world, y = map.w.water ?? -6.3; parts.splice(parts.indexOf(w), 1); w.removeFromParent(); w.geometry.dispose(); delete P.parts.water;
-    riverOf = light => worldWater({ parts: Object.values(P.parts).filter(m => /^(bare|ground|sea)/.test(m.name)), box: [B.min.x - 2, B.min.z - 3, B.max.x + 2, B.max.z + 3], level: y, light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null, flow: FLOW[id] }); water = riverOf(!!o.light);
+    riverOf = light => worldWater({ parts: Object.values(P.parts).filter(m => /^(bare|ground|sea)/.test(m.name)), box: [B.min.x - 2, B.min.z - 3, B.max.x + (W.harbour ? 9 : 2), B.max.z + 3], open: W.harbour ? [104.4, 109.8] : null /* the river's mouth: SEAM in world-beyond.js */, level: y, light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null, flow: FLOW[id] }); water = riverOf(!!o.light);
     Object.assign(water.mesh.userData, { whole: 1, world: water.mesh.userData.box }); parts.push(water.mesh); group.add(water.mesh); }
   /* the river through the middle of the village, down its own slope (stream.py) */
   let stream = null; if (W.stream) { brookOf = light => worldStream({ line: W.stream.p, stone: W.stream.stone, light, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null }); stream = brookOf(!!o.light);

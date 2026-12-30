@@ -55,6 +55,7 @@ def land(x,z,full=False,raw=False):
     for px_,pz_,pr,pf,py_ in PADS: k=1-smooth(pr,pr+pf,np.hypot(x-px_,z-pz_)); y=y*(1-k)+py_*k # level under whatever stands there with a wide foot
     # the ways lie a hand lower than the grass
     lo=np.minimum((dr-1.9),(dw-1.35)); y=y-.13*(1-smooth(-.5,.9,lo))*(c<-1)*(wet>1)
+    y=strait(x,z,y)
     if not raw: y=flush(np.asarray(x,float),np.asarray(z,float),y,level_)
     if not full: return y
     return y,dict(c=c,dr=dr,er=er,dw=dw,fld=fld,wet=wet,r=r,m=m,isl=isl)

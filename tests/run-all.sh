@@ -18,6 +18,7 @@ done
 # change to every character; nothing when no shape has changed). A touch that is meant: tests/clip-allow.js
 ( one node tests/clip.mjs ) &
 # knees bent on the boards, wheels under their covers, over kerbs, ramps and landings (no browser)
+( one node tests/harbour.mjs ) &
 ( one node tests/arches.mjs ) &
 wait
 # The ones that need a browser (they say NOT RUN without one), three at a time: a fourth keeps the computer too busy to time anything.

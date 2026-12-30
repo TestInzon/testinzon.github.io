@@ -83,6 +83,12 @@ print('bridges',[(round(b['x']),round(b['z']),round(b['y'])) for b in BR])
 def lake(x,z): dx,dz=x-LK[0],z-LK[1]; t=np.arctan2(dz,dx); return np.hypot(dx,dz)-(40+3.6*np.sin(3*t+.4)+2.2*np.sin(5*t+1.))
 def coast(x,z): # below 0: land
     a=np.arctan2(z,x); v=np.hypot(x,z)-(150+7*np.sin(3*a+1)+4*np.sin(7*a)+2.2*np.sin(13*a+2)); b=np.arctan2(z-C[1],x-C[0]); m=np.hypot(x-C[0],z-C[1])-(177+6*np.sin(4*b)+3.5*np.sin(9*b+1)); l=np.hypot(x-LK[0],z-LK[1])-(72+4*np.sin(4*b*2)); n=np.hypot(x+172,z+52)-44; return smin(smin(smin(v,m,26),l,22),n,20)+1.6*noise(x/11,z/11)+7*noise(x/43+1,z/43+6)*smooth(118,150,np.hypot(x,z))
+# where one sails out (the owner, 30 Dec 2026: "Add more boats near the village square? As if going out exploring!"): the village's river runs on in the east to the sea, and the lake has a way out in the south.
+# Until then both were closed all round, and no boat ever came to the open water. vriver: the same line as river() in tools/blender/places/square.py
+def vriver(x): return -63+7*np.sin(x/38+.4)+3*np.sin(x/15)
+OUTL=Line(curve([(-238,-64),(-236,-46),(-239,-31),(-242,-10)]))
+def mouths(x,z): # how much of the bed there is, and how far from the water's edge (below 0: in it)
+    w=11.5+5*smooth(100,128,x); d=np.abs(z-vriver(x)); k=np.exp(-(d/w)**4)*smooth(56,68,x); do,_,_=OUTL.near(x,z); return np.maximum(k,np.exp(-(do/8.)**4)),np.minimum(np.where(x>64,d-.944*w,99),do-7.5)
 def land(x,z,full=False):
     """how high the ground is; full: also everything one needs to colour it"""
     x,z=np.asarray(x,float),np.asarray(z,float); rv=np.hypot(x,z); r=np.hypot(x-C[0],z-C[1]); a=np.arctan2(z-C[1],x-C[0]); m=meadow(x,z); b=bare(r,a); on=smooth(0,3,b)
@@ -99,9 +105,9 @@ def land(x,z,full=False):
     l=lake(x,z); lk=1-smooth(-1.,13,l); bed=WATER+.05*np.clip(l,0,4)*1.6-4.6*smooth(0,-19,l)-.25*smooth(1,-1,l); base=np.where(l<14,base*(1-lk)+np.minimum(base,np.where(l>0,WATER+.17*l,bed))*lk,base)
     c_=coast(x,z); sea=WATER-.12*np.clip(c_,0,3)-6.5*smooth(2,34,c_); rise=smooth(-15,-1,c_); shore=WATER+.115*np.clip(-c_,0,40); cl=smooth(-.05,.35,noise(a*4,3.3))*smooth(1.2,3,b)
     base=np.where(c_<0,base*(1-rise)+np.minimum(base,shore)*rise,np.minimum(base,sea))
-    dry=(c_<-.5)&(l>.5)&(dv>hw_+1.2); base=np.where(dry,np.maximum(base,WATER+np.minimum(.10*np.minimum(-c_,l),.9)),base) # no puddles
+    mk,md=mouths(x,z); base=np.minimum(base,base*(1-mk)-8.6*mk); dry=(c_<-.5)&(l>.5)&(dv>hw_+1.2)&(md>1.4); base=np.where(dry,np.maximum(base,WATER+np.minimum(.10*np.minimum(-c_,l),.9)),base); base=strait(x,z,base) # no puddles
     if not full: return base
-    return base,dict(r=r,a=a,b=b,dr=dr,er=er,dw=dw,dp=dp,dv=dv,ev=ev,wl=wl,hw=hw_,l=l,c=c_,top=top,rv=rv,step=step)
+    return base,dict(r=r,a=a,b=b,dr=dr,er=er,dw=dw,dp=dp,dv=dv,ev=ev,wl=wl,hw=hw_,l=l,c=c_,top=top,rv=rv,step=step,m=md)
 
 # ---------- what stands there ----------
 def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x,z-d))/(2*d)
@@ -137,7 +143,7 @@ def grow(): # trees and boulders: never on a road, in the river, on the lake's s
     N=60000; X=rg.uniform(BOX[0],BOX[2],N); Z=rg.uniform(BOX[1],BOX[3],N); Y,I=land(X,Z,True); sl=slope(X,Z); w=noise(X/24+5,Z/24)+.5*noise(X/9,Z/9+3); u=rg.random((N,4)); inb=np.array([[b[0],b[1],math.sin(b[2]),math.cos(b[2])] for b in BE])
     for i in range(N):
         x,z=X[i],Z[i]; b=I['b'][i]
-        if I['c'][i]>-13 or I['rv'][i]<116 or I['dr'][i]<4.0 or I['dw'][i]<4 or I['dp'][i]<3.2 or I['dv'][i]<I['hw'][i]+1.9 or I['l'][i]<6 or I['r'][i]<RT+4 or sl[i]>1.75: continue
+        if I['c'][i]>-13 or I['rv'][i]<116 or I['dr'][i]<4.0 or I['dw'][i]<4 or I['dp'][i]<3.2 or I['dv'][i]<I['hw'][i]+1.9 or I['l'][i]<6 or I['m'][i]<5 or I['r'][i]<RT+4 or sl[i]>1.75: continue
         v=np.stack([x-inb[:,0],z-inb[:,1]],1); al=v[:,0]*inb[:,2]+v[:,1]*inb[:,3]; ac=np.abs(v[:,0]*inb[:,3]-v[:,1]*inb[:,2])
         if ((al>-1.5)&(al<26)&(ac<2.2+al*.42)).any() or (np.hypot(*v.T)<2.4).any(): continue
         m=b>4; dens=(.62 if m else .16)*smooth(-.55,.55,w[i])*(1-.45*smooth(.5*H,H,b)); d=3.7 if m else 5.2
@@ -148,7 +154,7 @@ def grow(): # trees and boulders: never on a road, in the river, on the lake's s
     X=rg.uniform(BOX[0],BOX[2],N); Z=rg.uniform(BOX[1],BOX[3],N); Y,I=land(X,Z,True); sl=slope(X,Z); u=rg.random((N,4))
     for i in range(N):
         x,z=X[i],Z[i]; dv=I['dv'][i]-I['hw'][i]; c=I['c'][i]; l=I['l'][i]; near=.30 if .5<dv<3.2 else .05 if -9<c<1 else .07 if 0<l<6 else .012 if I['b'][i]>8 else .002
-        if c>2 or l<-1 or dv<.4 or I['rv'][i]<118 or I['dr'][i]<3.9 or I['dw'][i]<3.6 or I['dp'][i]<2.6 or I['r'][i]<RT+3 or sl[i]>1.6 or u[i,0]>near or not room(x,z,3.0): continue
+        if c>2 or l<-1 or I['m'][i]<1.5 or dv<.4 or I['rv'][i]<118 or I['dr'][i]<3.9 or I['dw'][i]<3.6 or I['dp'][i]<2.6 or I['r'][i]<RT+3 or sl[i]>1.6 or u[i,0]>near or not room(x,z,3.0): continue
         if (np.hypot(x-inb[:,0],z-inb[:,1])<2.6).any(): continue
         R=.45+1.15*u[i,1]**2; K.append((x,z,R,.62+.5*u[i,2],u[i,3]*TAU)); cell.setdefault((int(x//5),int(z//5)),[]).append((x,z,3.0))
         if len(K)>=230: break
@@ -185,7 +191,7 @@ def paint(W,HH,T,K,Y,lit):
         rk=smooth(1.35,1.95,st+.22*n2)*smooth(2,7,b); rc=mix(np.broadcast_to(hexc('#c9bda6'),X.shape+(3,)).copy(),'#a59c8f',smooth(-.2,.6,noise(X/3.1,y/1.1))); rc=mix(rc,'#eef1ee',.8*sn); rc=mix(rc,'#8f9a72',.4*smooth(.1,.7,n1)*(1-sn)); g=g*(1-rk[...,None])+rc*rk[...,None]
         rk2=smooth(.8,1.3,st)*(1-rk)*smooth(2,7,b); g=mix(g,'#b7ad8f',.22*rk2*smooth(-.2,.5,n2))
         # sand at the lake and the sea, and what one sees through the water
-        sd=np.maximum(smooth(-10.5,-6.5,I['c']+1.8*n1),smooth(4.6,2.2,I['l']+.9*n1)); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['l'])); g=mix(g,'#c8b685',.8*wet)
+        sd=np.maximum(np.maximum(smooth(-10.5,-6.5,I['c']+1.8*n1),smooth(4.6,2.2,I['l']+.9*n1)),smooth(4.2,1.8,I['m']+.9*n1)); g=mix(g,'#ecdcae',sd); wet=np.maximum(np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['l'])),smooth(1.0,-.2,I['m'])); g=mix(g,'#c8b685',.8*wet)
         dv=I['dv']-I['hw']; g=mix(g,'#b9b39c',.8*smooth(1.1,.25,dv+.4*n2)*(I['dv']<20)); g=mix(g,'#7fa39b',.7*smooth(.1,-.5,dv)*(I['dv']<20))
         # the ways: trodden earth, two lighter tracks, a crumbled edge
         for q,w,on in ((I['dr'],2.35,I['er']>.5),(I['dw'],1.95,I['rv']>100),(I['dp'],1.0,I['rv']>100)):
@@ -198,7 +204,7 @@ def paint(W,HH,T,K,Y,lit):
 if __name__=='__main__':
     xs=BOX[0]+np.arange(NX)*S; zs=BOX[1]+np.arange(NZ)*S; X,Z=np.meshgrid(xs,zs); Y,I=land(X,Z,True); T,K=grow(); print('grid',NX,NZ,'heights',Y.min().round(1),Y.max().round(1),len(T),'trees',len(K),'boulders',len(BE),'benches',len(LA),'lamps')
     # what one stands on: 0 road 1 stone 2 grass 3 sand 4 wood 5 snow 6 water
-    st=slope(X,Z); kd=np.full(X.shape,2,np.uint8); kd[I['b']/H>.62]=5; kd[(st>1.6)&(I['b']>4)]=1; kd[(I['c']>-8.5)|(I['l']<3.4)]=3; kd[(I['dr']<2.4)|((I['dw']<2)&(I['rv']>100))|((I['dp']<1.1)&(I['rv']>100))]=0; kd[(I['dv']<I['hw'])]=6; kd[(I['l']<0)|(I['c']>0)]=6
+    st=slope(X,Z); kd=np.full(X.shape,2,np.uint8); kd[I['b']/H>.62]=5; kd[(st>1.6)&(I['b']>4)]=1; kd[(I['c']>-8.5)|(I['l']<3.4)|(I['m']<3.)]=3; kd[(I['dr']<2.4)|((I['dw']<2)&(I['rv']>100))|((I['dp']<1.1)&(I['rv']>100))]=0; kd[(I['dv']<I['hw'])]=6; kd[(I['l']<0)|(I['c']>0)|((I['m']<0)&(Y<WATER))]=6
     lo=float(Y.min())-.01; q=np.round((Y-lo)/.02).astype(np.int64); dd=np.diff(np.diff(q,axis=1,prepend=0),axis=0,prepend=0)&65535; hb=np.concatenate([(dd&255).astype(np.uint8).ravel(),(dd>>8).astype(np.uint8).ravel()])
     f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
