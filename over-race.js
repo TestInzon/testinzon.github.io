@@ -17,6 +17,7 @@ function race(){
 }
 /* a file that didn't come (the line was gone for a moment): everything stands but the race. Then the page is fetched anew */
 setTimeout(function look(){ var S = root.TPSquare; if (!live) return; if (S && S.wide) return S.wide.then(function(){ setTimeout(function(){ if (live && !S.race) L.anew(); }, 12000); }, function(){}); setTimeout(look, 1000); }, 1000);
+root.TPSlowWait = function(){ return true; };      // no question about graphics over the verse (slow.js): its answer is for Classic, this race stays 3D
 root.TPLobbyRace = { get who(){ return L.who; }, now: function(){ return L.now(); }, said: function(k){ if (live) L.said(k); }, fail: function(){ if (live) L.fail(); }, race: race, back: function(){ L.back("left"); }, end: function(){ live = false; try { root.TPSquare.state().V.end(); } catch(e){} /* gives the picture's memory back at once, for the next race */ } };
 ["pointerdown", "pointermove", "keydown", "wheel"].forEach(function(n){ root.addEventListener(n, function(){ if (live) L.awake(); }, { passive: true, capture: true }); });      // somebody is there: the lobby must not take them for gone
 })(window);

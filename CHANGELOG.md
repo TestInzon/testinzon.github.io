@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.998.0] — 2026-12-30 AEDT — A lobby's race stays clear of questions, and shows its whole verse
+
+- **over-race.js:** "This device is struggling. Switch to Ultra low?" no longer comes up over the verse while a lobby of Fast & Victorious races at the circuit. Its answer changes Classic only
+- **circuit-race.css:** the card with the verse may be taller in a low window and on upright phones, so a long verse shows its last line
+- **tests/check-v2-race-choice.js:** the first of the two
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.997.0] — 2026-12-30 AEDT — The harbour tidied: masts, boards, flags and its name
 
 - **Sailing boats have their mast and boom from afar too** (tools/blender/boats/far.py, boat.py): the shape for farther off had lost both, so sails seemed to hang in the air; both are stronger now, and hoops hold the sail to the mast.
