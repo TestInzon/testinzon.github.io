@@ -105,6 +105,7 @@ root.TPFolk = function(o){
     f.y = V.map.height(f.x, f.z); if (f.on){ /* the ground's map knows a bench as something to stand on: whoever sits has the ground below it under them, and is lifted by their own seat (folk3d.js) */ var b = f.on, up = V.map.height(b.at[0], b.at[1]) - b.h / 100, d_ = Math.hypot(f.x - b.at[0], f.z - b.at[1]), y = V.map.height(b.front[0], b.front[1]), k_ = Math.max(0, Math.min(1, 1.5 - d_)); if (d_ < 1.5) f.y = Math.min(f.y, y + (up - y) * k_); else if (!f.sat) f.on = null; }
     V.ground.put(f.M.root, f.x, f.y, f.z, f.q); f.M.walk(f.x, f.z, f.q, f.vx, f.vz);
     /* they look at whoever is close, and say hello once: never twice in a few minutes, never while one is busy */
+    if (far < 9 && !f.asked){ f.asked = true; if (root.TPWorldVoice) TPWorldVoice.ready(f.w.voice || f.id); }
     var close = far < 4.2 || talkTo === f; if (close){ tmp = tmp || f.M.root.position.clone(); V.ground.show(me.x, me.y + (me.tall || 1.3) * .8, me.z, tmp); f.M.look(tmp); } else f.M.look(null);
     if (far < HAIL && far > 1.2 && T - f.hail > 240 && !talkTo && !(o.busy && o.busy()) && !(o.riding && o.riding()) && Math.hypot(me.vx || 0, me.vz || 0) < 3 && Math.abs(turn(f.q, Math.atan2(me.x - f.x, me.z - f.z))) < 1.5 && !L.some(function(g){ return g !== f && T - g.hail < 12; })) hail(f);
     f.acc = (f.acc || 0) + dt; if (far > 26 && f.acc < (V.light ? .1 : .05)) return; f.M.update(f.acc, now() / 1000); f.acc = 0; if (!V.light) trade(f, far, dt);
@@ -121,9 +122,9 @@ root.TPFolk = function(o){
 
   /* ── the talk ── one bubble at a time beside them (float.js); whoever walks off has left it */
   var f_ = null; function talk(f){
-    if (f_ || !f.M) return; talkTo = f; var fresh = T - f.hail > 25, H = heard(), h = H[f.id] || { n: 0, told: [] }; f.hail = T; f.says = null; f.M.talk(true); if (fresh) f.M.hello();
-    f_ = TPFloat({ V: V, host: o.host, at: function(){ return [f.x, f.z]; }, high: f.M.eyes * .82 + (f.sat ? .4 : 0), who: l(f.w.name), label: l(f.w.name), calm: o.calm, play: o.play, done: over }); o.play("open");
-    var hi = fresh ? greet(f) + " " : ""; if (f.w.story) story(f, h, hi); else tips(f, h, hi);
+    if (f_ || !f.M) return; talkTo = f; var fresh = T - f.hail > 25, H = heard(), h = H[f.id] || { n: 0, told: [] }; f.hail = T; f.says = null; f.M.talk(true); if (fresh) f.M.hello(); var w = root.TPWorldVoice && TPWorldVoice.say(f.w.voice || f.id);      // their recorded hello (world-voice.js): its words stand first in the bubble, and whoever hears it needs no greeting sound
+    f_ = TPFloat({ V: V, host: o.host, at: function(){ return [f.x, f.z]; }, high: f.M.eyes * .82 + (f.sat ? .4 : 0), who: l(f.w.name), label: l(f.w.name), calm: o.calm, play: o.play, done: over }); if (!w || !w.heard) o.play("open");
+    var hi = w ? l(w.words) + " " : fresh ? greet(f) + " " : ""; if (f.w.story) story(f, h, hi); else tips(f, h, hi);
   }
   function save(f, h){ var H = heard(); H[f.id] = h; rrgPrefSet(KEY, TPFolkCore.write(H)); }
   function part(L_, i, hi, end){      // the bubbles of one part, one after the other

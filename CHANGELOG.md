@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.919.0] — 2026-12-30 AEDT — The ten villagers say hello in their own voices
+
+- **folk.js:** when a talk opens, the villager's recorded hello is heard (world-voice.js, at most once in 20 seconds each) and its words stand first in the bubble; whoever hears it gets no greeting sound on top. The two small files are fetched when somebody comes near
+- **folk-lake.js:** Bondi's recordings
+- **tests:** folk.mjs, the hello stands first in the bubble, English and Korean
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.918.0] — 2026-12-30 AEDT — The race on small phones: whole verse, nothing over the words
 
 - **On the grid** the smallest phones show the whole verse. The finger for the first tap points beside the words, and the faces on the lap line no longer touch the verse.

@@ -20,7 +20,7 @@ L.lake = [
     verse: "1:3",
     after: [["What’s left from yesterday? Two lines? That was a good night!", "어제 외운 것 중에 뭐가 남았어요? 두 줄이요? 잘 주무셨네요!"], ["If you ever need somebody to listen, I’ve got two big ears.", "들어 줄 사람이 필요하면 말해요. 귀라면 큰 걸로 두 개 있거든요."], ["Tam and I are at chapter 5 now. Don’t tell the wall.", "탐이랑 저는 이제 5장이에요. 벽한테는 말하지 마세요."]] },
 
-  { id: "lifeguard", name: ["Bondi", "본다이"], body: "bilby", wear: "guard-wear", coat: [1.12, .95, .74], size: 1.04, pace: 1.3,
+  { id: "lifeguard", voice: "bondi", name: ["Bondi", "본다이"], body: "bilby", wear: "guard-wear", coat: [1.12, .95, .74], size: 1.04, pace: 1.3,
     home: [-196.6, -65.6], into: [-198.6, -67.4], spots: [{ at: [-195.4, -73], see: [-238, -92] }, { at: [-194.2, -80], see: [-238, -92] }, { at: [-200.4, -103.6], see: [-238, -92] }, { at: [-212, -62.6], see: [-238, -92] }],
     hello: [["Hi, {name}! The water’s lovely today.", "{name} 님, 안녕하세요! 오늘 물이 참 좋아요."], ["{name}! Everything all right?", "{name} 님! 별일 없으시죠?"]],
     after: [["You know these waters as well as I do now. Enjoy them!", "이제 이 물가를 저만큼 잘 아시네요. 마음껏 즐기세요!"]],
