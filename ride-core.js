@@ -319,11 +319,11 @@ function fly(s, I, G, near, dt){
 /* ── what each bird can do up there that nobody else can ── (own-moves.js) Two quick taps on Fly. o: a whole loop, up, over and round to where it began; s: a swoop down and up again, and then a laugh;
    g: on and on without a beat, for as long as they hold their course. Races are the same for all: none of it is faster than wings are, and the way up still ends where it does for everybody.
    told in the line as one more field: the letter and how long it has gone on, in ms; everybody else works out the same curve (bend) */
-var TRICK = { koki: "o", kiki: "s", maggie: "g" }, LONG = { o: 1.15, s: 1.55, g: 1e9, d: .46 }, AFTER = { o: 0, s: 1.5, g: 0, d: 0 };
+var TRICK = { koki: "o", kiki: "s", maggie: "g" }, LONG = { o: 1.3, s: 1.55, g: 1e9, d: .46 }, AFTER = { o: 0, s: 1.5, g: 0, d: 0 };
 /* tapped again while it goes on: out of it into a dive with a roll, flat and quick, never up and no faster than wings are; tapped on: the next one follows on its heels */
 function dart(s){ return { k: "d", t: 0, v: clamp((s.sp || 0) + 1.6, 6.4, 9), a: s.high == null || s.high > 2.4 ? 1.7 : 0 }; }
 function trick(s, who, G){ var k = TRICK[who], y, f, L; if (!k || s.kind !== "wings" || !s.air || s.down) return null; if (s.trick){ if (s.trick.k === "g"){ if (s.puff > .3) s.lilt = .2; s.trick.n = 0; return "more"; } if (s.trick.k === "d"){ s.trick.on = true; return "more"; } if (s.trick.t < .12) return "more"; s.trick = dart(s); s.news = true; return "d"; } y = s.alt; f = floorAt(G, s.x, s.z, y, STEP); f = y - (f == null ? y - 9 : f); L = s.top == null ? y + 3 : s.top;
-  s.trick = { k: k, t: 0, v: k === "o" ? clamp(s.sp || 0, 6.4, 9) : 7.5, a: k === "o" ? clamp((L - y - .1) * Math.PI / LONG.o, 3.2, 8.4) : k === "s" ? clamp(f - 1.5, 0, 5) : 0 }; s.news = true; if (k === "g"){ if (s.puff > .3) s.lilt = .2; s.trick.n = 0; } return k; }
+  s.trick = { k: k, t: 0, v: k === "o" ? clamp(s.sp || 0, 6.4, 9) : 7.5, a: k === "o" ? clamp((L - y - .1) * Math.PI / LONG.o, 3.2, 8.4) : k === "s" ? f - 1.5 > 2.6 ? Math.min(f - 1.5, 5) : -clamp(L - y - .3, 0, 3.4) /* too low to swoop from: up first, then down */ : 0 }; s.news = true; if (k === "g"){ if (s.puff > .3) s.lilt = .2; s.trick.n = 0; } return k; }
 /* how fast ahead and up at that moment: [ahead, up] */
 function bend(k, t, v, a){ if (k === "d") return [v, -a]; if (k === "o"){ var th = t / LONG.o * TAU; return [v * (.5 + .5 * Math.cos(th)), a * Math.sin(th)]; } var u = t / LONG.s; return [v * (1 + .4 * Math.sin(u * Math.PI)), -a * Math.PI / LONG.s * Math.sin(u * TAU) + 1.2 * u]; }
 /* on second thoughts: pressed again on the way down, it flies on from there */

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.996.0] — 2026-12-30 AEDT — Every special move shows what it is at first sight
+
+- **marks3d.js (new):** bands in the air and on the ground, rings, crumbs of earth and leaves, Koda's gum tree; for me and friends within 45 m, out of a small store, fetched once the village stands
+- **move-core.js:** "sprout" in place of the stretch on the toes when no tree is near: 3, 4.5 and 6 m, off with the stick, Jump or a fourth tap, back down by itself after five seconds; a tapped roll lasts 1.15 s
+- **ride-core.js, ride3d.js:** the loop goes forward, up, over and down again, turned to the side so that it is seen from behind; the swoop is a wide U, up first when flying low; the camera stays while they do it
+- **square-move.js:** Wommy looks out of the heap (only the head is large down there, so nothing hangs out under a bridge); the roll turns round its own middle
+- **own-moves.js:** Climb works anywhere, EN + KO; square.js: "Find a tree or a wall first" is gone
+- **tests:** marks.mjs (new, in run-all), check-v2-move, check-v2-spam, spam
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.995.0] — 2026-12-30 AEDT — The opening picture from the new spot is really there
 
 - v2.992.0 told of it, but joining it with the garden paths (v2.989.0) had kept the older pictures and their spot. Now they are the new ones, taken anew with the garden paths: benches whole, only paving where the bar lies. No Firebase change.

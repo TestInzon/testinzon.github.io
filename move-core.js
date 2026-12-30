@@ -116,7 +116,7 @@ function own(s, I, G, ix, iz, l){
   if (w === "koda" && on && tapped && G.kind(s.x, s.z, s.y) === "leaves"){ s.kind = ""; s.n = 0; s.op = 9; set(s, "nap"); told(s, "nap", 1); return true; }
   if (w === "koda" && (on || s.mode === "air" && s.kind !== "race") && tapped){ var b = null, n = 99; for (var i = 0; i < 16; i++){ var a = s.q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .3927, x = Math.sin(a), z = Math.cos(a); if (l && x * ix + z * iz < -.2) continue; /* never to one they are walking away from */ for (var d = .3; d < 2.1; d += .15) if (G.wall(s.x + x * d, s.z + z * d, s.y + .6) > s.y + 1.9){ if (!(G.who && G.who(s.x + x * d, s.z + z * d)) && d + i * .06 < n){ n = d + i * .06; b = [x, z, d]; } break; } }
     if (b){ s.q = Math.atan2(b[0], b[1]); s.vx = b[0] * 5.5; s.vz = b[1] * 5.5; s.vy = up(.9); s.kind = "race"; s.on = false; s.air = 0; s.off = 9; s.leapt = true; s.op = 9; set(s, "air"); told(s, "race", 1); return true; }
-    if (on){ told(s, "nothing", 1); return off_(s, "reach", .6, 0); } }      /* no tree here: up on their toes, arms out for one */
+    if (on){ s.op = 9; s.kind = ""; s.n = 0; s.vx = s.vz = s.vy = 0; s.on = false; set(s, "sprout"); told(s, "sprout", 0); return true; } }      /* no tree here: one grows, right under him */
   /* on foot and small, what they do big in the sky or in the water */
   if (on && tapped){ if (w === "finn" || w === "koki") return off_(s, "flip", TUMBLE, 1); if (w === "kiki") return off_(s, "joy", 1.7, 0); }
   /* in the air: the dive, then turn upon turn; just above the ground the tap waits for the landing */
@@ -126,6 +126,19 @@ function own(s, I, G, ix, iz, l){
     if (!s.leapt) leap(s, ix, iz, l); else whirl(s, "spin"); }
   return false;
 }
+/* Koda's own gum tree (the owner, 30 Dec 2026: every move must say what it is; "Climb" with no tree near was a stretch on the toes). It shoots up out of the ground with him on it: three metres, tapped again four and a half,
+   then six; tapped once more it bends and throws him off. The stick or Jump: off he leaps. Left alone it sinks back after a while, with him. It belongs to him alone, nobody meets it and it blocks no way.
+   n: how tall it wants to be. Under a roof it stops below it */
+var TALL = [3, 4.5, 6], STAYS = 5;
+function sprout(s, I, G, ix, iz, l){
+  var base = G.floor(s.x, s.z, s.y + .05), goal = s.t > STAYS ? base : base + TALL[s.n]; s.vx = s.vz = 0; s.on = false; s.air = .2; s.since = 9;
+  if (!s.op && s.t > .04){ s.op = 9; if (s.n < 2){ s.n++; s.t = .001; told(s, "sprout", s.n); goal = base + TALL[s.n]; } else { hopOff(s, 2.4, l ? 6 : 3.4, ix, iz, l); told(s, "whip", 1); return; } }
+  if (s.press < M.early || l && s.t > .55){ var hi = s.press < M.early; hopOff(s, hi ? 1.5 : .8, l ? 5.6 : 2.6, ix, iz, l); told(s, "whip", 0); return; }
+  if (l) s.q += turnTo(s.q, Math.atan2(ix, iz)) * (1 - Math.exp(-DT * 12));
+  if (s.y < goal && !clear_(G, s.x, s.z, s.y + .95)) goal = Math.min(goal, s.y);
+  s.vy += ((goal - s.y) * 62 - s.vy * 11.5) * DT; if (s.t > STAYS) s.vy = Math.max(s.vy, -3.4); s.y += s.vy * DT; if (s.y <= base){ s.y = base; if (s.t > STAYS){ s.vy = 0; s.on = true; s.since = 9; set(s, "ground"); told(s, "land", 2); } else s.vy = Math.max(0, s.vy); }
+}
+function hopOff(s, h, v, ix, iz, l){ var a = l ? Math.atan2(ix, iz) : s.q; s.q = a; s.vx = Math.sin(a) * v; s.vz = Math.cos(a) * v; s.vy = up(h); s.press = s.op = 9; s.kind = "second"; s.n = 1; s.held = true; s.leapt = false; s.on = false; s.air = .05; s.off = s.wall = 9; set(s, "air"); }
 /* where one sleeps up there: in the middle of the crown, over the trunk, and not on its last thin leaves (Koda sat there with nothing under him). T: how long it takes to get there; 0: right here */
 function nest(s, G){
   var t = G.tree && G.tree(s.x, s.z), h; if (!t || Math.hypot(t.x - s.x, t.z - s.z) < .12) return { T: 0 }; h = t.y; if (h < s.y - .6 || h > s.y + 3.4 || G.wall(t.x, t.z, h + .6) > h + .7) return { T: 0 };
@@ -147,7 +160,7 @@ function ball(s, I, G, ix, iz, l){
   v += -(g[0] * Math.sin(a) + g[1] * Math.cos(a)) * 12 * DT; v += (Math.min(v, 7.4) - v) * DT * .5 + (l && v < 7.4 ? 5 * DT : l ? 0 : -1.6 * DT); v = clamp(v, 0, 12); s.vx = Math.sin(a) * v; s.vz = Math.cos(a) * v; s.q = a;
   w = go(s, G, s.y + M.step + Math.min(Math.hypot(g[0], g[1]), 2) * .3, DT); if (w){ d = against(s, w); if (d > 1.5){ s.vx += w.x * d * .55; s.vz += w.z * d * .55; if (spd(s) > .2) s.q = Math.atan2(s.vx, s.vz); told(s, "bump", d); } } follow(s, G, y, 3); if (!s.on){ s.kind = "ball"; s.air = .2; return; } if (sea !== null && s.y < sea - .95){ wet(s, sea); return; }
   if (s.op < M.early && s.t > .08){ off_(s, "ball", .7, 0); s.did.pop(); s.air = .1; told(s, "boing", v); return; }      /* tapped: it bounces */
-  if (!I.own && s.t > .4 || v < 1.2 && s.t > .5){ if (spd(s) > M.most) push(s, M.most); s.kind = ""; s.since = 9; set(s, "ground"); told(s, "unroll", 1); }
+  if (!I.own && s.t > 1.15 || v < 1.2 && s.t > .5){ if (spd(s) > M.most) push(s, M.most); s.kind = ""; s.since = 9; set(s, "ground"); told(s, "unroll", 1); }
 }
 /* under the ground: under fences, benches and houses, and up only where there is room for somebody */
 function dig(s, I, G, ix, iz, l){
@@ -166,7 +179,7 @@ function one(s, I, G){
   }
   if (s.mode === "climb"){ if (s.who === "koda" && I.own && s.kind !== "race"){ s.kind = "race"; s.op = 9; told(s, "race", 1); } else if (!s.op){ s.op = 9; if (s.who === "koda"){ s.vy = 8.6; told(s, "spurt", 1); } else if (s.who === "maggie") told(s, "note", 1); else s.press = 0; } climb(s, I, G, ix, iz, l); return; }
   if (s.mode === "nap"){ if (!s.op && s.t <= .3) told(s, "more", 0); push(s, 0); s.on = true; var N = s.nest || (s.nest = nest(s, G)); if (N.T){ u = clamp(s.t / N.T, 0, 1); a = u * u * (3 - 2 * u); s.x = N.x0 + (N.x - N.x0) * a; s.z = N.z0 + (N.z - N.z0) * a; s.y = N.y0 + (N.y - N.y0) * a + Math.sin(u * Math.PI) * .22; if (u === 1) s.nest = { T: 0 }; else return; } if (l || s.press < M.early){ s.nest = null; s.since = 9; s.op = 9; set(s, "ground"); if (s.press < M.early) jump(s, I); } else if (!s.op && s.t > .3){ s.n = s.n ? 0 : 1; told(s, "snug", 1); } /* tapped: over onto the other side */ return; }      /* asleep in the branches, until they want something else */
-  if (s.mode === "crouch"){ crouch(s, I, G, ix, iz, l); return; } if (s.mode === "dig"){ dig(s, I, G, ix, iz, l); return; } if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
+  if (s.mode === "sprout"){ sprout(s, I, G, ix, iz, l); return; } if (s.mode === "crouch"){ crouch(s, I, G, ix, iz, l); return; } if (s.mode === "dig"){ dig(s, I, G, ix, iz, l); return; } if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
   if (s.kind === "ball" && s.on && s.mode === "ground") set(s, "ball"); if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
   if ((I.own || s.op < M.early) && s.mode !== "chute" && s.mode !== "dive" && own(s, I, G, ix, iz, l)) return;
   if (s.mode === "chute"){
@@ -260,11 +273,11 @@ function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(
 
 /* ── for the others ── "m|t|x,z,y|vx,vz,vy|ix,iz|q|MKNF": the moment, where, how fast, which way the stick is pushed, which way they face; how (a letter), which jump (a letter), the rhythm's
    number, what is pressed: 1 sprint, 2 the button, 4 leapt already, 8 a swimmer born, and when the button was let go again, in fiftieths of a second, if that is known already */
-var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c", chute: "h", dive: "d", crouch: "q", dig: "t", ball: "b", nap: "e" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m", fly: "y", spring: "p", zig: "z", pop: "j", ball: "v", race: "h", flip: "i", spin: "x", float: "a", joy: "c", reach: "d" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
+var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c", chute: "h", dive: "d", crouch: "q", dig: "t", ball: "b", nap: "e", sprout: "p" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m", fly: "y", spring: "p", zig: "z", pop: "j", ball: "v", race: "h", flip: "i", spin: "x", float: "a", joy: "c", reach: "d" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
 function c(x){ return Math.round(x * 100); }
 function write(s, t, I, rel){ var L = ["m", Math.round(t).toString(36), c(s.x) + "," + c(s.z) + "," + c(s.y), c(s.vx) + "," + c(s.vz) + "," + c(s.vy), Math.round(I.x * 50) + "," + Math.round(I.z * 50), c(turnTo(0, s.q)), (MODE[s.mode] || "g") + (KIND[s.kind] || "n") + s.n + ((I.run ? 1 : 0) + (s.held ? 2 : 0) + (s.leapt ? 4 : 0) + (s.fin ? 8 : 0)).toString(16) + (rel >= 0 ? Math.min(35, Math.round(rel * 50)).toString(36) : "")]; if (s.grab) L.push(c(s.grab.x) + "," + c(s.grab.z) + "," + c(s.grab.y)); return L.join("|"); }
 function three(p, a, b){ var L = String(p).split(",").map(function(e){ return /^-?\d{1,6}$/.test(e) ? +e / 100 : NaN; }); return L.length === 3 && (Math.abs(L[0]) <= a && Math.abs(L[1]) <= a || a > 100 && L[0] > 4950 && L[0] < 5050 && Math.abs(L[1]) < 50 /* in Stamp's hall (planet3d.js, ROOM) */) && Math.abs(L[2]) <= b ? L : null; }
-function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 18, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswlochdqtbe])([nfstblwkueormypzjvhixacd])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
+function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 18, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswlochdqtbep])([nfstblwkueormypzjvhixacd])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
   if (!a || !v || !d || !isFinite(q) || !h) return null; if (p.length === 8 && !(g = three(p[7], 900, 400))) return null; var f = parseInt(h[4], 16); return { k: "m", t: t, x: a[0], z: a[1], y: a[2], vx: v[0], vz: v[1], vy: v[2], ix: d[0], iz: d[1], q: q, mode: MB[h[1]], kind: KB[h[2]], n: +h[3], run: !!(f & 1), held: !!(f & 2), leapt: !!(f & 4), fin: !!(f & 8), rel: h[5] ? parseInt(h[5], 36) / 50 : 9, grab: g }; }
 /* what everybody else sees: from that line on with the same sums. After HOLD without news nobody pushes any more, and they come to a halt */
 var HOLD = 2.2;

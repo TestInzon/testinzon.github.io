@@ -5,7 +5,7 @@
      H.step()   once a picture      H.end()
    The boats that lie here are the rental boats (BERTHS in square-water.js, boat3d.js); the pieces: tools/painted/harbour.py. Three drawings in all: what is built, the cloth, the words. */
 import { THREE } from './impostor-3d/stage.js';
-import { TAIL, HAZE, OUT, HIGH } from './land-light.js?v=2.995.0';
+import { TAIL, HAZE, OUT, HIGH } from './land-light.js?v=2.996.0';
 /* the three boards of the signpost: how high, how much each is turned (SIGNS in tools/painted/harbour.py). All point down the river: every way out leads there first */
 const SIGNS = [[2.42, .10], [1.96, -.06], [1.50, .05]], WORDS = [['The open sea', '넓은 바다'], ['The beach', '바닷가'], ['The lake', '호수']], INK = ['#ffffff', '#4a2c10', '#ffffff'], CLOTH = ['#c4493a', '#fbf1dc', '#3f86b5', '#e8b13c', '#3f9a92'], POLE = 4.3, FILES = l => ['harbour' + (l ? '-s' : '') + '.gz'];
 export const harbourFiles = l => FILES(l).map(n => new URL('./places3d/' + n + '?v=1', import.meta.url).href);
