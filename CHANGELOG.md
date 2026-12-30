@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.914.0] — 2026-12-30 AEDT — 13 Overworld has its own little mark on My profile
+
+- **My profile:** the achievements of 13 Overworld had a plain grey square before them; now it's the houses that stand for it elsewhere.
+
 ## 🔊 [2.913.0] — 2026-12-30 AEDT — People in 13 Overworld say hello with voices of their own, and "Voices" has its own switch
 
 - **The owner:** "Anything that goes well with a recorded voice use eleven labs." He heard the clips first and gave a thumbs-up.

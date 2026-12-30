@@ -1995,7 +1995,7 @@ const ACH_PROGRAMS = [
   { id: "impostor", ic: "mask",    key: "nav.impostor" },
   { id: "together", ic: "users",   key: "ach.groupTogether" },
   { id: "friends",  ic: "hand",    key: "nav.friends" },
-  { id: "world",    ic: "map",     key: "ach.groupWorld" },
+  { id: "world",    ic: "village", key: "ach.groupWorld" },
   { id: "origin",   ic: "book",    key: "nav.origin" },
   { id: "where",    ic: "search",  key: "nav.where" },
   { id: "goal",     ic: "key",     key: "ach.groupGoal" }
