@@ -5,7 +5,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 
 /* how long the hair is, in the characters' own size (about 2 tall). The others have feathers or bare skin */
-export const HAIR = { wommy: .025, koda: .029, paddy: .021, wally: .012, roo: .011, quokka: .010 };
+export const HAIR = { wommy: .025, koda: .029, paddy: .021, wally: .012, roo: .011, quokka: .010, possum: .015, bilby: .010, numbat: .010, quoll: .010, glider: .012 };
 const MOST = 12, SCALE = 150;
 const coats = new Set();
 let fine = true; // edges as soft as the rest, where the picture is drawn with several dots for each one

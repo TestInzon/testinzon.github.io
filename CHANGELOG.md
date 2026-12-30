@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.915.0] — 2026-12-30 AEDT — Ten villagers stroll in 13 Overworld, with tips and their own stories
+
+- **The owner, 30 Dec 2026:** "Random villagers as well to talk to who give tips and/or share their difficult but rewarding and hopeful journey memorising Revelation", "The 15 biomes should also have civilians walking around"
+- **Who:** Nana Plum, Nilo, Skipper Gus, Dottie and Bean in Village Square, Bibi and Bondi (the lifeguard) at the lake, Barley in Harvest, Zuzu and Rusty at the race day circuit; seven new animals (possum, bilby, numbat, quoll, sugar glider, pelican, frilled lizard), three of them again in a farmer's, a mechanic's and a lifeguard's clothes
+- **folk-core.js:** everybody's day out of the clock alone (out after dawn, from spot to spot, home by dusk), so all players see the same without a word over the wire; which part of a story comes next; which tip fits
+- **folk.js:** walking, benches, stepping aside for people and vehicles, one hello by name, the talk (float.js), what is remembered: the account's choice worldFolkMet (one short text), on the device tp_folk_did (what one has done out here, only to spare somebody a tip)
+- **folk3d.js, tools/blender/folk/:** the bodies and clothes; at High the finest body only close by, on slow devices the three nearest
+- **folk-village.js, folk-lake.js, folk-harvest.js, folk-circuit.js:** who lives there, where they go, every line in English and Korean. A new place: its file folk-<place>.js and one line in PLACES of folk.js
+- **near.js** tells what was done (told), **world-finds.js** when doves fly up, **fresh.js:** the reset forgets the villagers too
+- **tests:** check-v2-folk (words, tips, days), folk.mjs (every way of five days, talks, night, how light they are) in run-all; village-light.mjs counts without them, folk.mjs what they cost at the most
+- **Status:** On Test, not on Live. No Firebase change. Real phones untried
+
 ## 🐛 [2.914.0] — 2026-12-30 AEDT — 13 Overworld has its own little mark on My profile
 
 - **My profile:** the achievements of 13 Overworld had a plain grey square before them; now it's the houses that stand for it elsewhere.

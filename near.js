@@ -17,6 +17,7 @@
         rank     0 the connection   1 a kind warning   2 what just happened (as it is)   3 a hint         hint   its name: shown twice in all, then never again; how long it stands is worked out from its words
         can()    only while this is so: a hint about something on foot has no place on a ride
      near.did(name)     somebody has done what that hint says: it goes, for good
+        o.told(what)  hears of both: the name of what was done, and "go:" with the id of what was pressed (folk.js gives no tip about what somebody has done)
         o.line(words, ms)  puts them on the page      o.hold()  true: only 0 and 1 come through (a verse window, a fish on the line)      o.fast()  true: flying or driving fast, so no hint begins or stands
      near.step(dt)   once a picture          near.now   the id that shows, "" for none          near.two   the id of the second one          near.list          near.press(id)          near.end()
    near.more          the ids behind "more"          near.has(id)          can it be pressed just now, wherever it stands
@@ -87,11 +88,11 @@ root.TPNear = function(o){
   /* what a thumb meant: what stood there when it set off. Something that came in only just now wasn't meant; what it took the place of was, if it can still be done */
   function meant(b){ var w = b._pre; if (!w || real() - b._at >= THUMB) return b._is ? b._is[0] : ""; return can.indexOf(w[0]) >= 0 && L.has(w[0]) && L.get(w[0]).word === w[1] ? w[0] : null; }
   function opened(v){ v = !!v && P.ids.length > 2; if (v === open) return; open = v; if (o.play) o.play(v ? "open" : "close"); draw(); }
-  function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else e.go(); look = 0; return true; }
+  function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else { e.go(); if (o.told) o.told("go:" + e.id); } look = 0; return true; }
   function other(e){ return !!e.when && (e.when === "night") !== !!(o.night && o.night()); }
   function kept(name, to){ var H = {}; try { H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}") || {}; if (to){ H[name] = to; localStorage.setItem("tp_near_hints", JSON.stringify(H)); } } catch(e){} return H[name] || 0; }
   function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) }); } words.say(w, x); }
-  var done = {}; function did(name){ if (done[name]) return; done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
+  var done = {}; function did(name){ if (done[name]) return; if (o.told) o.told(name); done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
   function draw(){
     var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 2), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off); paint(b2, P.ids[1], off);
     if (b._w !== b._s){ b._w = b._s; o.host.style.setProperty("--nr-w", (b.offsetWidth || 0) + "px"); } if (b2._w !== b2._s){ b2._w = b2._s; o.host.style.setProperty("--nr-w2", (b2.offsetWidth || 0) + "px"); }

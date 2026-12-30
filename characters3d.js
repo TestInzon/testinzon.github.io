@@ -55,7 +55,7 @@ const HANG = { a: null, f: null, palm: 0, curl: .12, thumb: [-.6, .8, -.1] }; //
 /* arms at rest are easy, never at attention: a little away from the body and a little forward, the fingers loose (Koda and Lumi hang so as drawn) */
 const IDLE = { wommy: { a: [.64, -.77, -.01], f: [.57, -.81, .15], curl: .3 },
   wally: { a: [.34, -.90, .10], f: [-.16, -.62, .77], curl: .35 },
-  quokka: { a: [.30, -.66, .72], f: [-.44, .14, .95], curl: .45 } }; // a wallaby carries its short arms in front of the chest, the paws hanging
+  quokka: { a: [.30, -.66, .72], f: [-.44, .14, .95], curl: .45 } }; for (const k of ['possum', 'bilby', 'numbat', 'quoll', 'glider']) IDLE[k] = IDLE.quokka; // a wallaby carries its short arms in front of the chest, the paws hanging
 const P0 = { L: HANG, R: HANG, point: 0, fan: 0, legL: 0, legR: 0, knee: 0, y: 0, lean: 0, turn: 0, roll: 0, chest: 0, sit: 0, tail: 0, clap: 0 };
 export const POSES = {
   stand: {},

@@ -36,6 +36,8 @@ wait
 one node tests/still-round.mjs
 one node tests/guess.mjs
 one node tests/card.mjs
+# the villagers of 13 Overworld: every way they take, their talks, their nights
+one node tests/folk.mjs
 # everything players use is still there, in every moment of all three games (tests/kept.json; taking one off is the owner's decision)
 one node tests/kept.mjs
 # Then what moves:
