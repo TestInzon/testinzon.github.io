@@ -16,10 +16,10 @@
 (function(root){
 "use strict";
 /* THE ONE PLACE for the names: the world outside has none of its own yet. Only here, in both languages */
-var NAME = { place: ["Village square", "마을 광장"], to: ["the village square", "마을 광장으로"], world: ["the wide world", "넓은 세상"] };
+var NAME = { place: ["13 Overworld", "13 오버월드"], to: ["13 Overworld", "13 오버월드로"] };
 var W = {
   out: ["Go outside", "밖으로 나가기"],
-  ask: ["Go out to {to}?", "{to} 나갈까요?"], askP: ["Step through the door and into {world}.", "문만 나서면 바로 {world}!"],
+  ask: ["Go out to {to}?", "{to} 나갈까요?"], askP: ["Step through the door and you're there.", "문만 나서면 바로예요!"],
   withP: ["Ask {who} along, or go by yourself.", "{who} 같이 가자고 하거나 혼자 나가도 돼요."], shuts: ["Your garage closes behind you.", "내가 나가면 차고 문이 닫혀요."],
   stayed: ["Go out by yourself?", "혼자 나갈까요?"], stayedP: ["The others are staying here for now.", "다른 친구들은 조금 더 있고 싶대요."],
   go: ["Go out", "나가기"], along: ["Ask them along", "같이 가자고 하기"], alone: ["Go by myself", "혼자 나가기"], stay: ["Stay here", "여기 있기"],

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.900.0] — 2026-12-30 AEDT — The world is called 13 Overworld, and its hub Village Square
+
+- **Why:** the owner, 30 Dec 2026: "Instead of "The village" make it "13 Overworld"", "Village Square can be the name of the hub"
+- **Changed:** whatever means the whole world says 13 Overworld (13 오버월드): the way out of the garage and back, status, Home's button, "Who sees me" and the bag, lobbies for everyone, study plan and verses, the quokka's question, handbook, Settings, bug reports, badges, shells, photos and the page's title
+- **Changed:** the place with the square, the shops and the houses is Village Square (마을 광장), beside the lake, the Mountain, Harvest and the circuit. Nothing says just "the village" any more
+- **Same:** addresses, files and whatever is stored
+- **Check:** `node tests/check-v2-overworld.js` reads every text in both languages and fails on a third name
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🎨 [2.899.0] — 2026-12-30 AEDT — The gold 13 is cut cleanly, and the big stairs have a landing
 
 - **Fountain:** the 13 is made anew from the logo's own curves: one closed outline a figure, a slanting edge that runs out to nothing at every tip and between the feathers, so nothing lies in folds any more. The 3's lowest feather shows its whole curve on the stone. The outline is the logo's, unchanged. Gold is painted from deep at the foot to bright at the crown and catches sky, sun and stone.

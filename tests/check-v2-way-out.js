@@ -1,6 +1,6 @@
 // tests/check-v2-way-out.js · the way into the village: out of the door of any garage (way-out.js; the owner, 28 December 2026: "We don't need another button
 // in the home"; "walking out the door from your house will ask a question"; "even if you're just visiting someone's place"). Fails when: Home gets a button
-// into the village; a character's home has no door; English and Korean differ; the world's name, which is still open, stands in a second place; the switch no
+// into the village; a character's home has no door; English and Korean differ; the world isn't called 13 Overworld; the switch no
 // longer takes the door and its buttons away; a garage, a friend's or one with friends in it, doesn't ask. In a browser: tests/way-out.mjs, tests/visit.mjs.
 //   node tests/check-v2-way-out.js
 "use strict";
@@ -13,7 +13,7 @@ check("every character's home has its door", cast.length >= 10 && cast.every(a =
 check("English and Korean, with the same names in them", Object.keys(W).every(k => W[k].length === 2 && /[가-힣]/.test(W[k][1]) !== /^\{\w+\}$/.test(W[k][1]) && !/[가-힣]/.test(W[k][0]) && holes(W[k][0]) === holes(W[k][1])), Object.keys(W).filter(k => holes(W[k][0]) !== holes(W[k][1])));
 check("no long dash, one exclamation mark at most", Object.values(W).concat(Object.values(NAME)).every(p => p.every(x => !/[—–]/.test(x) && (x.match(/!/g) || []).length < 2)));
 const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^changelog/.test(f));
-check("the world outside is named in one place only", files.filter(f => plain(read(f)).includes(NAME.world[0]) || plain(read(f)).includes(NAME.world[1])).join() === "way-out.js", files.filter(f => plain(read(f)).includes(NAME.world[0])));
+check("the world outside has its name", NAME.place.join() === "13 Overworld,13 오버월드" && NAME.to.join() === "13 Overworld,13 오버월드로");
 check("Home has no button into the village", !/way-go|TPWayOut\.button|square\.html/.test(plain(read("home-room.js")) + read("home.html")) && !/out: true/.test(read("home-room.js")));
 check("my own garage and a friend's have the button, and show it while looking round", ["house.js", "garage-visit.js"].every(f => /TPWayOut\.button\(\$\("hsOver"\)\)/.test(read(f)) && /TPLookRound\(\{[^\n]*out: true/.test(read(f))));
 check("whoever walks into the door is asked: alone, and with friends there", /TPWayOut\.watch\(/.test(read("look-around.js")) && /TPWayOut\.aim\(/.test(read("look-around.js")) && /TPWayOut\.watch\(/.test(read("visit-live.js")));

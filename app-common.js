@@ -1945,7 +1945,7 @@ const ACHIEVEMENT_DEFS = [
   // v2.708.0 (the owner, 29 Dec 2026, to a badge for a sticker of all ten characters: "All of them."). Judged in stickers.js (noted, earn).
   { id: "stk_all", art: "stk_all", name: "Every good gift!", program: "friends", howto: "Get a sticker of all ten characters from your friends." },   // James 1:17
   // 29 Dec 2026: the world's own first one. Judged in fishing.js (netted), from what the account has counted (house/fish/n): fish whose verse was right, over all days.
-  { id: "fi_net", art: "fi_net", name: "The net held!", program: "world", howto: "Catch 153 fish in the village, over as many days as you like." },   // John 21:11
+  { id: "fi_net", art: "fi_net", name: "The net held!", program: "world", howto: "Catch 153 fish in 13 Overworld, over as many days as you like." },   // John 21:11
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
   { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
@@ -3522,7 +3522,7 @@ const RRG_STRINGS = {
   "shell.account":   { en: "Account", ko: "계정" },
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
-  "shell.village":   { en: "Back to the village", ko: "마을로 돌아가기" },
+  "shell.village":   { en: "Back to 13 Overworld", ko: "13 오버월드로 돌아가기" },
   "shell.villageTitle": { en: "Right where you stood", ko: "서 있던 자리 그대로예요" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
@@ -3552,13 +3552,13 @@ const RRG_STRINGS = {
   "gfx.lowIs":       { en: "No fur, no soft backgrounds, 30 pictures a second. Easiest on this device.", ko: "털과 부드러운 배경 없이 1초에 30장으로 보여줘요. 기기가 가장 편해요." },
   // the notice that offers it (slow.js)
   "slow.ask":        { en: "This device is struggling. Switch to Ultra low?", ko: "기기가 힘들어해요. 매우 낮음으로 바꿀까요?" },
-  "slow.askIs":      { en: "Games and races in 2D. The village stays 3D.", ko: "게임과 경주는 2D로, 마을은 그대로 3D로 보여줘요." },
+  "slow.askIs":      { en: "Games and races in 2D. 13 Overworld stays 3D.", ko: "게임과 경주는 2D로, 13 오버월드는 그대로 3D로 보여줘요." },
   "slow.yes":        { en: "Switch", ko: "전환" },
   "slow.no":         { en: "Not now", ko: "나중에" },
   "slow.done":       { en: "Now on Ultra low.", ko: "이제 매우 낮음이에요." },
   "slow.doneIs":     { en: "You can change this in Settings.", ko: "설정에서 언제든 바꿀 수 있어요." },
   "slow.undo":       { en: "Undo", ko: "되돌리기" },
-  "gfx.ultraIs":     { en: "Games and races in 2D, the village lighter. For slow devices.", ko: "게임과 경주는 2D로, 마을은 더 가볍게 보여줘요. 느린 기기에 좋아요." },
+  "gfx.ultraIs":     { en: "Games and races in 2D, 13 Overworld lighter. For slow devices.", ko: "게임과 경주는 2D로, 13 오버월드는 더 가볍게 보여줘요. 느린 기기에 좋아요." },
   "gfx.none":        { en: "This device doesn't draw the 3D itself, so still pictures stand in for it.", ko: "이 기기에서는 3D가 돌아가지 않아서 그림으로 보여줘요." },
   "theme.section":   { en: "Theme", ko: "테마" },
   "lang.heldNote":    { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." },
@@ -3658,9 +3658,9 @@ const RRG_STRINGS = {
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
   "ach.groupGoal":   { en: "Your verses", ko: "내 구절" },
   // v2.644.0: how a verse gets into Your verses. The rule is reviewJoins (above); tests/check-v2-how-added.js holds the two together.
-  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here. In the village, a verse counts too once you type all of it from memory.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요. 마을에서도 말씀을 모두 기억해서 쓰면 더해져요." },
+  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here. In 13 Overworld, a verse counts too once you type all of it from memory.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요. 13 오버월드에서도 말씀을 모두 기억해서 쓰면 더해져요." },
   "rv.howGo":        { en: "Open Fast & Victorious", ko: "빠른 승리 열기" },
-  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right, or in the village.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요. 마을에서 써도 돼요." },
+  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right, or in 13 Overworld.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요. 13 오버월드에서 써도 돼요." },
   "rv.back":         { en: "Bring verses back for review", ko: "외운 구절 복습하기" },
   "rv.backSub":      { en: "Verses you've learned come back just before you'd forget them. Off, you only see your study plan.", ko: "외운 구절이 잊을 때쯤 다시 나와요. 끄면 공부 계획만 보여요." },
   "rv.backOff":      { en: "Turn off reviews", ko: "복습 끄기" },
@@ -3734,9 +3734,9 @@ const RRG_STRINGS = {
   "ach.best_self.howto": { en: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day.", ko: "혼자 달리며 최고의 나를 5번 넘어서세요. 20단어 이상이어야 하고, 개역한글은 12단어부터예요. 같은 구절은 하루에 한 번만 세요." },
   "ach.vl_met.name": { en: "Two or three gathered!", ko: "두세 사람이 모였다!" },
   "ach.vl_met.howto": { en: "Meet a friend in a garage. Knock on their door, or let them into yours.", ko: "차고에서 친구를 만나세요. 친구 차고의 문을 두드리거나, 내 차고에 친구를 들여보내 주세요." },
-  "ach.groupWorld": { en: "The village", ko: "마을" },
+  "ach.groupWorld": { en: "13 Overworld", ko: "13 오버월드" },
   "ach.fi_net.name": { en: "The net held!", ko: "그물이 찢어지지 않았다!" },
-  "ach.fi_net.howto": { en: "Catch 153 fish in the village, over as many days as you like.", ko: "마을에서 물고기 153마리를 잡으세요. 며칠이 걸려도 괜찮아요." },
+  "ach.fi_net.howto": { en: "Catch 153 fish in 13 Overworld, over as many days as you like.", ko: "13 오버월드에서 물고기 153마리를 잡으세요. 며칠이 걸려도 괜찮아요." },
   "ach.stk_all.name": { en: "Every good gift!", ko: "각양 좋은 선물!" },
   "ach.stk_all.howto": { en: "Get a sticker of all ten characters from your friends.", ko: "친구들에게서 캐릭터 열 명의 스티커를 모두 받으세요." },
   "ach.all_one.howto": { en: "Finish any game with ten people or more and no bots. Everyone who is there gets it.", ko: "어떤 게임이든 봇 없이 열 명 이상이 끝까지 함께하세요. 함께한 모두가 받아요." },
@@ -4140,7 +4140,7 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
-  "square.title":      { en: "Village square", ko: "마을 광장" },
+  "square.title":      { en: "13 Overworld", ko: "13 오버월드" },
   "house.title":       { en: "My house", ko: "내 집" },
   "house.guests":      { en: "Invite friends over", ko: "친구 초대하기" },
   "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },
@@ -5138,7 +5138,7 @@ const RRG_STRINGS = {
   "imp3d.voted":       { en: "Your vote is in. Tap another place to change it.", ko: "투표했어요. 다른 장소를 누르면 바꿀 수 있어요." },
   "imp3d.votes":       { en: "Votes: {n}", ko: "투표 {n}표" },
   "imp3d.study":       { en: "The detective's room", ko: "탐정의 방" },
-  "imp3d.village":     { en: "The village square", ko: "마을 광장" },
+  "imp3d.village":     { en: "Village Square", ko: "마을 광장" },
   "imp3d.library":     { en: "The old library", ko: "오래된 도서관" },
   "imp3d.train":       { en: "The night train", ko: "야간열차" },
   "imp3d.lodge":       { en: "The snowy lodge", ko: "눈 내리는 산장" },
@@ -8561,7 +8561,7 @@ function rrgRenderSessionPill(){
   if (!s || !game || onOwnPage || (window.TPSeat && TPSeat.here && TPSeat.here())){
     // On Home, for whoever was in the village today: the same place in the bar leads back to where they stood (TPSpot in leave-seat.js). A game that waits comes first
     const spot = here === "home" && window.TPSpot && TPSpot.get();
-    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + rrgT("shell.village") + "</span></a>" : "";
+    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + rrgT("shell.village").replace("13 ", "13\u00a0") + "</span></a>" : "";
     if (slot._pill !== v || !v !== !slot.firstElementChild){ slot._pill = v; slot.innerHTML = v; }
     return;
   }
