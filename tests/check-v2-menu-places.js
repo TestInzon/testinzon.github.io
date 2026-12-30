@@ -22,6 +22,10 @@ check("every row has an icon of its own beside its neighbours", A.every((a, i) =
 const keys = [...site.matchAll(/item\("([a-z-]+)\.html",[^\n]*?,\s*"([a-z]+)"\)/g)], names = app.slice(app.indexOf("function rrgPageName"), app.indexOf("function rrgSidebarState"));
 check("every row lights up on its page", keys.length === A.length && keys.every(k => k[1] === "origin" /* its own page has its own menu */ || new RegExp("\\/" + k[1] + "\\\\\\.html\\$\\/\\.test\\(p\\)\\) return \"" + k[2] + "\"").test(names)));
 ["app-common.js", "origin.html"].forEach(f => check(f + ": its name in both languages", /"nav\.world":\s*\{ en: "13 Overworld", ko: "13 오버월드" \}/.test(read(f))));
+/* the page behind never shows through its rows (30 Dec 2026: "Encourage friends" stood between Friends and My house where nothing is blurred) */
+const ground = (f, name) => { const m = read(f).match(/^\.sidebar ?\{[^}]*?background: ?var\((--[\w-]+)\)/m), all = m && [...read(f).matchAll(new RegExp("^\\s*" + m[1] + ": ?([^;]+);", "gm"))].map(x => x[1].trim()); check(name + "'s menu has a whole ground, light and dark: " + (m && m[1]) + " " + all, !!all && all.length > 1 && all.every(c => /^#[0-9A-F]{6}$/i.test(c))); };
+ground("app.css", "the site"); ground("origin.html", "Origin");
+fs.readdirSync(root).filter(f => /\.css$/.test(f)).forEach(f => check(f + ": gives the menu no see-through ground", ![...read(f).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*)\{([^{}]*)\}/g)].some(r => /\.sidebar(?![\w-])[^,]*$/.test(r[1].split(",").find(s => /\.sidebar\s*$/.test(s)) || "") && /background[^;]*(rgba|transparent|--pill-bg)/.test(r[2]))));
 /* and Home shows it big */
 const home = read("home.html"); check("Home has its card, above Study", home.indexOf('id="worldCard"') > home.indexOf('id="todayPanel"') && home.indexOf('id="worldCard"') < home.indexOf('id="studyPanel"') && /id="worldCardGo" href="square\.html"/.test(home));
 console.log("check-v2-menu-places: " + (n - bad) + "/" + n); process.exit(bad ? 1 : 0);

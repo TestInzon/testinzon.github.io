@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.990.0] — 2026-12-30 AEDT — The open menu covers the page behind it
+- Its ground was the pills' glass, 96 percent, and with Graphics on Low nothing is blurred: Home's words stood between its rows. Now a whole ground on every page and on Origin (`--panel`, `--panel-bg`); tests/check-v2-menu-places.js keeps it so.
+- "Back to your spot" in the bar stands on one line on phones, "Your spot" under 360 points.
+
 ## ✨ [2.989.0] — 2026-12-30 AEDT — Garden paths to every door, letterboxes, low fences and washing on the line, and room between the houses
 
 - **Why:** the new houses stood straight on the grass, and the Queenslander beside the terrace row nearly touched its roof. Two pairs of houses did touch, three more were less than half a metre apart.

@@ -1010,8 +1010,8 @@ input[type="text"].confirm-input{ letter-spacing:.1em; text-transform:uppercase;
 .tb-chip:hover{ border-color:var(--accent); background:var(--inset-2); }
 .tb-chip .avatar-img{ width:30px; height:30px; vertical-align:middle; }
 .sidebar{ position:fixed; top:70px; left:12px; bottom:12px; width:280px; z-index:60;
-  background:var(--pill-bg); border:1px solid var(--border); border-radius:20px;
-  backdrop-filter:blur(6px); box-shadow:var(--pill-shadow);
+  /* a whole ground, never the pills' glass: with Graphics on Low nothing is blurred, and Home's words stood between the rows (check-v2-menu-places) */
+  background:var(--panel); border:1px solid var(--border); border-radius:20px; box-shadow:var(--pill-shadow);
   display:flex; flex-direction:column; padding:16px;
   /* Appearance (v2.5.6): the panel materialises the way the profile
      panel (.pp-panel) does — closed is opacity 0, lifted 6px and

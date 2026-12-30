@@ -3565,6 +3565,7 @@ const RRG_STRINGS = {
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
   "shell.village":   { en: "Back to 13 Overworld", ko: "13 오버월드로 돌아가기" },
   "shell.spot":      { en: "Back to your spot", ko: "있던 자리로" },
+  "shell.spotShort": { en: "Your spot", ko: "있던 자리로" },
   "shell.toVillage": { en: "To Village Square", ko: "마을 광장으로" },
   "shell.villageTitle": { en: "13 Overworld, right where you stood", ko: "13 오버월드, 서 있던 자리 그대로예요" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
@@ -8660,7 +8661,7 @@ function rrgRenderSessionPill(){
     // On Home, for whoever was in the world before: the same place in the bar leads back to where they stood (TPSpot in leave-seat.js), and whoever stood outside the
     // village may go there instead: the same two choices as at the garage's door (way-out.js). A game that waits comes first
     const spot = here === "home" && window.TPSpot && TPSpot.get(), far = spot && TPSpot.far();
-    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + (far ? rrgT("shell.spot") : rrgT("shell.village").replace("13 ", "13\u00a0")) + "</span></a>"
+    const v = spot ? '<a class="tb-session tb-village" href="square.html" title="' + rrgT("shell.villageTitle") + '">' + RRG.ic("outside") + "<span>" + (far ? '<span class="tb-long">' + rrgT("shell.spot") + '</span><span class="tb-short" aria-hidden="true">' + rrgT("shell.spotShort") + "</span>" : rrgT("shell.village").replace("13 ", "13\u00a0")) + "</span></a>"
       + (far ? '<a class="tb-session tb-village tb-home" href="square.html?village=' + far.t.toString(36) + '" aria-label="' + rrgT("shell.toVillage") + '" title="' + rrgT("shell.toVillage") + '">' + RRG.ic("village") + "<span>" + rrgT("shell.toVillage") + "</span></a>" : "") : "";
     if (slot._pill){ slot._pill = ""; slot.textContent = ""; } rrgDraw(slot, v, rrgPillComes);
     return;
