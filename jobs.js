@@ -16,7 +16,7 @@
    · Off in one step: S.JOBS = false in square.js. */
 (function(root){
 "use strict";
-var C = root.TPJobsCore, BOARD = [-6.2, 4.2, .80], POSTIE = [-3.9, 4.8, .80], REACH = 2.7, MET = "worldPostieMet";
+var C = root.TPJobsCore, BOARD = [-6.2, 4.2, .80], POSTIE = [-3.9, 4.8, .80], MILL = [-47, 17.6], KITES = [[22.4, 3.7], [-25.8, 5.6], [13.5, 20.7], [-26.3, -17], [-25, -1.2]] /* roofs one gets up on (tests/reach.mjs) */, REACH = 2.7, MET = "worldPostieMet";
 var W = {
   hey: ["G’day!", "안녕하세요!"], hello: ["Say hello", "인사하기"], who: ["The postie", "집배원"], board: ["Noticeboard", "게시판"], look: ["Look at the board", "게시판 보기"], mine: ["My jobs", "내가 맡은 일"],
   first: ["G’day, and welcome! I bring the letters here. Shall I show you around?", "안녕하세요, 어서 오세요! 저는 이 마을 집배원이에요. 한 바퀴 안내해 드릴까요?"], round: ["Show me around", "안내해 주세요"], alone: ["I’ll explore by myself", "혼자 둘러볼게요"],
@@ -28,7 +28,7 @@ var W = {
   pagesN: ["{n} of 13 pages", "13장 중 {n}장"], pages1: ["One page can be found today.", "오늘은 한 장을 찾을 수 있어요."], pagesM: ["{n} pages can be found today. Where first?", "오늘은 {n}장을 찾을 수 있어요. 어디부터 갈까요?"], pages0: ["You have every page that can be found just now.", "지금 찾을 수 있는 장은 다 모았어요."], hall: ["All 13! Bring them to the doors of Stamp’s hall.", "13장을 다 모았어요! 인쳐라 전당의 문으로 가져가세요."],
   chapters: ["{n} of 22 chapters", "22장 중 {n}장"], each: ["{n} a step, {m} for all six", "하나에 {n}개, 여섯 가지를 다 하면 {m}개"], feel: ["Press the smile and pick a feeling.", "웃는 얼굴을 눌러 기분을 골라 보세요."], whole: ["That’s all six. The village knows you now!", "여섯 가지를 다 했어요. 이제 마을 친구가 다 됐네요!"], stepOk: ["First steps: {n} of 6", "첫걸음: 6개 중 {n}개"],
   mend: ["Fill in the words the rain washed away", "비에 지워진 말씀을 채워 주세요"], mended: ["Good as new!", "새 편지 같아요!"], missed: ["Not quite. Have another look at it.", "조금 아쉬워요. 다시 한번 볼까요?"], reads: ["“{v}”", "“{v}”"], glad: ["What a lovely letter. Thank you for bringing it!", "정말 좋은 편지네요. 가져다줘서 고마워요!"], warm: ["Still warm!", "아직 따뜻해요!"],
-  bread: ["Bread stall", "빵 가판대"], jetty: ["The jetty", "선착장"], stones: ["Skipping stones", "물수제비 돌"], slide: ["The slide", "미끄럼틀"], bell: ["The bell", "종"], tree: ["The village tree", "마을 나무"], hallN: ["Stamp’s hall", "인쳐라 전당"], far: ["{n} m", "{n} m"], fishShort: ["Three fish first, then I’ll buy them.", "물고기 세 마리가 있어야 해요."], again: ["The line is gone. Try again in a moment.", "연결이 끊겼어요. 잠시 뒤에 다시 해 주세요."]
+  bread: ["Bread stall", "빵 가판대"], jetty: ["The jetty", "선착장"], stones: ["Skipping stones", "물수제비 돌"], slide: ["The slide", "미끄럼틀"], bell: ["The bell", "종"], tree: ["The village tree", "마을 나무"], hallN: ["Stamp’s hall", "인쳐라 전당"], field: ["The field of verses", "말씀 밭"], desk: ["The red board", "빨간 게시판"], line: ["The chequered line", "체크무늬 선"], well: ["The well", "우물"], mill: ["The water mill", "물레방아"], kite: ["The lost kite", "잃어버린 연"], spilt: ["Whoops, a splash! There’s plenty left.", "앗, 조금 쏟아졌어요! 아직 넉넉해요."], pic: ["My picture for the board", "내가 건 사진"], far: ["{n} m", "{n} m"], fishShort: ["Three fish first, then I’ll buy them.", "물고기 세 마리가 있어야 해요."], again: ["The line is gone. Try again in a moment.", "연결이 끊겼어요. 잠시 뒤에 다시 해 주세요."]
 };
 /* what the postie tells whoever asks: a short answer, and one button that does it */
 var TOPICS = [
@@ -41,14 +41,14 @@ var TOPICS = [
   { q: ["Shells", "조가비"], a: ["Verses, games and jobs bring them. Merchants take them.", "말씀, 게임, 게시판의 일로 모으고 상인에게서 써요."], to: "trader" } ];
 var IC = { board: "<path d='M5 3.500v17M19 3.500v17M5 6h14v10H5z'/><path d='M8 9.200h4M8 12.500h7'/>", letter: "<path d='M3.500 6.500h17v11.500h-17z'/><path d='M3.800 7l8.200 6.500L20.200 7'/>", bread: "<path d='M4.500 12c-1.500-3 .5-6 3.500-6h8c3 0 5 3 3.500 6l-1 .8V18h-13v-5.200z'/><path d='M9.500 6.200v3M14.500 6.200v3'/>",
   water: "<path d='M3 9.500c2-1.600 4-1.600 6 0s4 1.600 6 0 4-1.600 6 0M3 15c2-1.600 4-1.600 6 0s4 1.600 6 0 4-1.600 6 0'/>", bell: "<path d='M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15z'/><path d='M10 20.500h4'/>", stones: "<ellipse cx='12' cy='15.500' rx='7' ry='3.600'/><path d='M4 8.500c1.500-2 3-2 4.500 0M10 6.500c1.200-1.700 2.500-1.700 3.800 0'/>",
-  slide: "<path d='M4 4.500v15M9 4.500v6M4 8h5M9 5c0 8 4 13.500 11.500 13.500'/>", tree: "<path d='M12 21v-7M12 14a5.500 5.500 0 1 1 5.500-5.500A5.500 5.500 0 0 1 12 14zM12 17l3-2.500'/>", hall: "<path d='M4 20.500h16M6 20.500V11h12v9.500M4.500 11L12 4.500 19.500 11M10 20.500V15h4v5.500'/>", feel: "<circle cx='12' cy='12' r='8.500'/><path d='M8.500 14.200c1.800 2.200 5.200 2.200 7 0M9 9.700v.1M15 9.700v.1'/>", tick: "<path d='M5 12.500l4.500 4.500L19 7.500'/>" };
+  slide: "<path d='M4 4.500v15M9 4.500v6M4 8h5M9 5c0 8 4 13.500 11.500 13.500'/>", leaf: "<path d='M12 21v-9M12 12c0-4 3-6.500 7.500-6.500C19.500 10 16.500 12 12 12zM12 15.500c0-3-2.500-5-7-5 0 3.500 2.500 5 7 5z'/>", flag: "<path d='M6 21V4M6 5h12v8H6M10 5v8M14 5v8M6 9h12'/>", mill: "<circle cx='12' cy='12' r='7.500'/><circle cx='12' cy='12' r='1.800'/><path d='M12 4.500v5.700M12 13.800v5.700M4.500 12h5.700M13.800 12h5.700'/>", kite: "<path d='M13 3l6 7-9 6-3-9zM7.500 7.200L19 10M13 3l-3 13c-1 3-4 1-5 4.500'/>", tree: "<path d='M12 21v-7M12 14a5.500 5.500 0 1 1 5.500-5.500A5.500 5.500 0 0 1 12 14zM12 17l3-2.500'/>", hall: "<path d='M4 20.500h16M6 20.500V11h12v9.500M4.500 11L12 4.500 19.500 11M10 20.500V15h4v5.500'/>", feel: "<circle cx='12' cy='12' r='8.500'/><path d='M8.500 14.200c1.800 2.200 5.200 2.200 7 0M9 9.700v.1M15 9.700v.1'/>", tick: "<path d='M5 12.500l4.500 4.500L19 7.500'/>" };
 function ko(){ return RRG.langPref() === "ko"; } function l(p, m){ return p[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(_, x){ return m && m[x] !== undefined ? m[x] : _; }); } function t(k, m){ return l(W[k], m); } function esc(x){ return escapeHTML(String(x)); }
 function svg(d){ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + d + "</svg>"; }
 function met(){ return rrgPrefGet(MET, false) === true; }
 var here = null; rrgWatchPref(MET, function(v){ if (rrgPrefAdopt(MET, v) && here) here.marked(); });
 
 root.TPJobs = function(o){
-  var V = o.V, near = o.near, X = o.X, dead = false, P = null, D3 = null, light = null, mark = null, held = null, holding = "", f = null, view = "", st = null, stOf = "", said = null, hold_ = 0;
+  var V = o.V, near = o.near, X = o.X, dead = false, P = null, D3 = null, light = null, mark = null, held = null, holding = "", f = null, view = "", st = null, stOf = "", said = null, hold_ = 0, found = null, foundOf = "";
   function who(){ return RRG.user ? RRG.user.uid : "guest"; } function now(){ return RRG.serverNow(); }
   /* ── what is kept ── */
   function kept(v){ var k = "tp_jobs|" + who(); try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch(e){} return null; }
@@ -75,9 +75,13 @@ root.TPJobs = function(o){
     if (n === "jetty") return { at: [24, -44.5], name: t("jetty"), icon: IC.water, r: 9 }; if (n === "tree") return root.TPTree ? { at: [TPTree.AT[0], TPTree.AT[1] + 2.4], name: t("tree"), icon: IC.tree } : null; if (n === "bell") return V.bell ? { at: V.bell.hand, name: t("bell"), icon: IC.bell } : null;
     if (n === "slide"){ if (!root.TPSlide) return null; a = TPSlide.at(0); return { at: [a.x, a.z], name: t("slide"), icon: IC.slide }; }
     if (n === "stones"){ var L = o.places().piles || [], m = V.G.me, b = null; if (!m) return null; L.forEach(function(p){ var q = Math.hypot(p.x - m.x, p.z - m.z); if (!b || q < b.q) b = { q: q, at: [p.x, p.z] }; }); return { at: b ? b.at : [-190, -104], name: t("stones"), icon: IC.stones }; }
+    if (n === "field"){ a = land("harvest"); a = a && a.book && a.book.strips; return a ? { at: front([a[0][1], a[0][2]], 0, 3), name: t("field"), icon: IC.leaf, r: 20 } : null; }
+    if (n === "desk" || n === "line"){ a = land("circuit"); a = a && a.park; d = a && (n === "desk" ? a.desk : a.gantry)[0]; return d ? { at: n === "desk" ? front(d, d[2], 1.6) : [d[0], d[1]], name: t(n), icon: n === "desk" ? IC.board : IC.flag } : null; }
+    if (n === "well") return { at: [4.0, 12.5], name: t("well"), icon: IC.water }; if (n === "mill") return { at: MILL, name: t("mill"), icon: IC.mill }; if (n === "kite"){ a = (day || board().day) % KITES.length; d = KITES[a]; return { at: front(d, a * 2.3 + 1, 9) /* the ring is laid round about it, not right round it */, real: d, name: t("kite"), icon: IC.kite, up: true }; }
     if (n === "hall"){ d = V.beyond && V.beyond.door; return d ? { at: d.at, name: t("hallN"), icon: IC.hall } : null; }
     a = shopAt(n); return a ? { at: a, name: placeName(n), face: pic(n === "mountain" ? "lake" : n), who: 1 } : null;
   }
+  function land(n){ var B = V.beyond, L = B && B.lands && B.lands[n]; return L && L.w; }
   function body(n){ var S = o.places(); return n === "postie" ? P : n === "trader" ? S.trader && S.trader.made() : n === "guide" ? S.guide && S.guide.made() : S.shops && S.shops.all[n] ? S.shops.all[n].made() : null; }
   /* where a job, or a thing of the long road, can take one just now: names of spots */
   function pagesLeft(){ var have = root.TPWorld ? TPWorld.pages() : []; return (root.TPMyBook && TPMyBook.open || []).filter(function(p){ return root.TPWorldCore && TPWorldCore.ROAD.indexOf(p) >= 0 && have.indexOf(p) < 0; }); }
@@ -91,12 +95,12 @@ root.TPJobs = function(o){
   function lead(k, a){ line = null; change(function(s){ s.way = k ? { k: k, a: a || "" } : null; }); }
 
   /* ── what happens ── */
-  function wordsOf(k){ var x = C.of(k), s = x && mine().on[k], p = x && C.step(x.id, s); return p ? l(p.tell) + (p.see && (p.n || 1) > 1 ? " · " + t("of", { n: Math.min(p.n, p.see === "bag" ? TPShells.bag().n : s.n || 0), t: p.n }) : !p.one && p.at.length > 1 ? " · " + t("of", { n: p.at.length - C.left(x.id, s).length, t: p.at.length }) : "") : ""; }
-  function take(k){ var x = C.of(k); change(function(s){ s.on[k] = { i: 0, g: {}, n: 0, t: now() }; s.way = { k: k, a: "" }; }); if (!bags()) near.say(t("next", { x: wordsOf(k) }), { of: "job", rank: 2, ms: 4200 }); return x; }
+  function wordsOf(k){ var x = C.of(k), s = x && mine().on[k], p = x && C.step(x.id, s); return p ? l(p.tell) + (p.see && !p.each && (p.n || 1) > 1 ? " · " + t("of", { n: Math.min(p.n, p.see === "bag" ? TPShells.bag().n : s.n || 0), t: p.n }) : !p.one && p.at.length > 1 ? " · " + t("of", { n: p.at.length - C.left(x.id, s).length, t: p.at.length }) : "") : ""; }
+  function take(k){ var x = C.of(k); change(function(s){ s.on[k] = { i: 0, g: {}, n: 0, t: now() }; if (x.job.steps[0].see === "round"){ s.on[k].r = rounds(); s.on[k].d = board().day; } s.way = { k: k, a: "" }; }); if (!bags()) near.say(t("next", { x: wordsOf(k) }), { of: "job", rank: 2, ms: 4200 }); return x; }
   /* fish count as they lie in the bag: true when that was it */
   function bags(){ var s = mine(), n = TPShells.bag().n, any = false; Object.keys(s.on).forEach(function(k){ var x = C.of(k), p = C.step(x.id, s.on[k]); if (!p || p.see !== "bag" || n < p.n) return; any = true; change(function(q){ q.on[k] = { i: q.on[k].i + 1, g: {}, n: 0, t: now() }; if (q.way && q.way.k === k) q.way.a = ""; }); if (!f || view.indexOf("card:")) near.say(t("next", { x: wordsOf(k) }), { of: "job", rank: 2, ms: 4200 }); }); return any; }
-  function advance(k, what){      // one place, or one thing seen: on to the next, or done
-    var x = C.of(k), s = mine().on[k], r = x && s ? C.did(x.id, s, what, now()) : null; if (!r) return null; var p = C.step(x.id, s); if (r.over) return { over: true, step: p };
+  function advance(k, what, place){      // one place, or one thing seen: on to the next, or done
+    var x = C.of(k), s = mine().on[k], r = x && s ? C.did(x.id, s, what, now(), place) : null; if (!r) return null; var p = C.step(x.id, s); if (r.over) return { over: true, step: p };
     change(function(q){ q.on[k] = r.s; if (r.next && q.way && q.way.k === k) q.way = { k: k, a: "" }; }); if (!f) near.say(r.next ? t("next", { x: wordsOf(k) }) : wordsOf(k), { of: "job", rank: 2, ms: 3800 }); return { over: false, next: r.next, step: p };
   }
   /* over: the asker says thanks, the card gets its stamp and the shells come. n: where that is, "" beside myself */
@@ -120,7 +124,7 @@ root.TPJobs = function(o){
     var x = C.of(k), s = mine().on[k], p = x && C.step(x.id, s); if (!p) return; var S = spot(n, x.day), man = S && S.who ? n : "";
     if (p.act === "verse") return letter(k); if (p.act === "read") return reads(k, n);
     if (p.act === "fish"){ if (TPShells.bag().n < 3){ near.say(t("fishShort"), { rank: 2 }); return; } return finish(k, man, l(p.say), { fish: 3 }); }
-    var warm = x.id === "bread" && p.carry && now() - s.t < 240000, over = C.did(x.id, s, n, now()); if (over && over.over) return finish(k, man, (warm ? t("warm") + " " : "") + l(p.say || W.thanks)); o.play("shell"); advance(k, n); if (p.say && over && over.next && man){ talk(man).say(l(p.say), [{ word: t("got"), main: true }]); }
+    var warm = x.id === "bread" && p.carry && now() - s.t < 240000, over = C.did(x.id, s, n, now()); if (over && over.over) return finish(k, man, (warm ? t("warm") + " " : "") + l(p.less && s.g.spill ? p.less : p.say || W.thanks)); o.play("shell"); advance(k, n); if (p.say && over && over.next && (man || n === "kite")){ talk(man).say(l(p.say), [{ word: t("got"), main: true }]); }
   }
   /* the faded letter: a verse with words missing, said with the postie; the same one is read out to whoever gets it */
   function letter(k){
@@ -131,9 +135,18 @@ root.TPJobs = function(o){
 
   /* what the world tells */
   function saw(what, x){
-    if (dead) return; var s = mine(); Object.keys(s.on).forEach(function(k){ var q = C.of(k), p = C.step(q.id, s.on[k]); if (!p || p.see !== what) return; if (what === "skip" && !(x && x.n >= 5)) return; if (what === "bag") return; var r = advance(k, what); if (r && r.over) finish(k, "", l(p.say || W.thanks)); });
+    if (dead) return; var s = mine(); Object.keys(s.on).forEach(function(k){ var q = C.of(k), p = C.step(q.id, s.on[k]); if (!p || p.see !== what) return; var place = ""; if (p.close){ place = close(p, s.on[k], q); if (!place) return; } if (what === "skip" && !(x && x.n >= 5)) return; if (what === "bag") return; if (what === "photo" && x && x.pic) hang(x.pic); var g = p.each && body(place), r = advance(k, what, place); if (g){ if (g.hello) g.hello(); if (g.glad) g.glad(); } if (r && r.over) finish(k, "", l(p.say || W.thanks)); });
     var part = { verse: "verse", feel: "wave", choose: "choose", fish: "fish", place: "place", hello: "hello" }[what]; if (part) first(part);
   }
+  function close(p, s, q){ var m = V.G.me, b = "", d = p.close; if (m) p.at.forEach(function(n){ if (s.g && s.g[n]) return; var a = spot(n, q.day), e = a ? Math.hypot(a.at[0] - m.x, a.at[1] - m.z) : 99; if (e < d){ d = e; b = n; } }); return b; }
+  /* the picture for one's own board: small, on this device, sent nowhere */
+  function hung(v){ var k = "tp_board_pic|" + who(); try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+  function hang(pic){ try { var c = document.createElement("canvas"), w = 420, h = 280, k = Math.max(w / pic.width, h / pic.height); c.width = w; c.height = h; c.getContext("2d").drawImage(pic, (w - pic.width * k) / 2, (h - pic.height * k) * .46, pic.width * k, pic.height * k); hung(c.toDataURL("image/jpeg", .82)); } catch(e){ console.warn("picture", e); } }
+  /* a bucket: whoever comes down hard spills a little. Two splashes at most, it never runs dry */
+  function splash(){ var s = mine(); Object.keys(s.on).forEach(function(k){ var p = C.step(C.of(k).id, s.on[k]); if (!p || !p.spill || (s.on[k].g.spill || 0) > 1 || holding !== p.carry) return; change(function(q){ q.on[k].g.spill = (q.on[k].g.spill || 0) + 1; }); o.play("rideSplash"); near.say(t("spilt"), { of: "job", rank: 2, ms: 3400 }); }); }
+  /* a round of a game is played on its own page: whoever comes back has more rounds in the account's day than when the job was taken */
+  function rounds(){ var d = (TPShells.house() || {}).day || {}; return d.k === board().day ? (d.solo || 0) + (d.tog || 0) : 0; }
+  function played(){ var s = mine(), n = rounds(), P_ = root.TPShellsCore && TPShellsCore.P || {}; Object.keys(s.on).forEach(function(k){ var x = C.of(k), p = C.step(x.id, s.on[k]); if (!p || p.see !== "round") return; var was = s.on[k].r === undefined ? n : s.on[k].d === board().day ? s.on[k].r : 0; if (n > was || n >= (P_.soloDay || 99) + (P_.togDay || 99)) saw("round"); }); }
   function first(part){ var B = board().house; if (!mine().firstOn || (B.first || {})[part] || (B.done || {}).first) return; TPShells.road({ id: "first", s: part }).then(function(r){ if (!r) return; line = null; var n = Object.keys((r.h.jobs || {}).first || {}).length; if (n > 5) setTimeout(function(){ if (!dead && !f && !busy()) stamped("", l(C.ROAD.first.name), t("whole"), r.parts.reduce(function(a, q){ return a + q.n; }, 0)); else near.say(t("whole"), { rank: 2, ms: 4200 }); }, 900); else near.say(t("stepOk", { n: n }), { of: "job", rank: 2, ms: 3400 }); sync(); }); }
   function onSaid(e){ var ch = {}; ((e.detail || {}).keys || []).forEach(function(k){ ch[+String(k).split(":")[0]] = 1; }); Object.keys(ch).forEach(function(c){ if (!(Math.floor((board().house.ch || 0) / Math.pow(2, c - 1)) % 2)) TPShells.road({ id: "verses", c: +c }); }); saw("verse"); }
   function onDid(e){ var d = e.detail || {}; saw(d.what, d); }
@@ -152,7 +165,7 @@ root.TPJobs = function(o){
   }
   function bits(v){ var n = 0; for (var i = 0; i < 22; i++) n += Math.floor((v || 0) / Math.pow(2, i)) % 2; return n; }
   function head(words, back){ return '<div class="jb-top">' + (back ? '<button type="button" class="jb-i" data-jb="list" aria-label="' + esc(l(TPScreen.W.back)) + '">' + RRG.ic("left") + "</button>" : "") + "<h2>" + esc(words) + '</h2><button type="button" class="jb-i" data-jb="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>"; }
-  function list(isNew){ var B = board(), s = mine(), old = Object.keys(s.on).filter(function(k){ return C.of(k).day < B.day; }); view = "list"; list.fresh = isNew; card(make(head(t("board")) + '<div class="jb-in"><h3>' + esc(t("today")) + "</h3>" + old.concat(C.today(B.day).map(function(id){ return C.key(B.day, id); })).map(function(k){ return rowJob(k, isNew); }).join("") + (roadRows() ? "<h3>" + esc(t("road")) + "</h3>" + roadRows() : "") + "</div>"), t("board")); }
+  function list(isNew){ var B = board(), s = mine(), old = Object.keys(s.on).filter(function(k){ return C.of(k).day < B.day; }); view = "list"; list.fresh = isNew; card(make(head(t("board")) + '<div class="jb-in"><h3>' + esc(t("today")) + "</h3>" + old.concat(C.today(B.day).map(function(id){ return C.key(B.day, id); })).map(function(k){ return rowJob(k, isNew); }).join("") + (hung() ? '<figure class="jb-pic"><img src="' + hung() + '" alt="' + esc(t("pic")) + '"></figure>' : "") + (roadRows() ? "<h3>" + esc(t("road")) + "</h3>" + roadRows() : "") + "</div>"), t("board")); }
   var pick = "";
   function wayRow(n, day, on){ var s = spot(n, day), m = V.G.me; if (!s) return ""; return '<button type="button" class="jb-w" data-jb="where" data-n="' + n + '" aria-pressed="' + on + '">' + (s.face ? '<img src="' + s.face + '" alt="" width="42" height="42">' : "<i>" + svg(s.icon) + "</i>") + "<span>" + esc(s.name) + "</span><b>" + (m ? esc(metres(Math.hypot(s.at[0] - m.x, s.at[1] - m.z))) : "") + "</b></button>"; }
   function choose(L, day, one){ if (L.indexOf(pick) < 0) pick = nearest(L, day); return L.length > 1 || one ? '<div class="jb-ways">' + L.map(function(n){ return wayRow(n, day, n === pick); }).join("") + "</div>" : ""; }
@@ -199,8 +212,9 @@ root.TPJobs = function(o){
   /* ── buttons ── what can be done here is told to near.js anew whenever something changes */
   var added = [];
   function off(){ return !!(o.riding && o.riding()); }
+  function roof(a){ var h = V.map.height(a[0], a[1]), G = V.moves && V.moves.G, b = G && G.above ? G.above(a[0], a[1]) : -99; return Math.max(h, isFinite(b) ? b : h); }
   function sync(){
-    if (dead || !root.TPShells) return; added.forEach(function(id){ near.drop(id); }); added = []; var s = mine(); Object.keys(s.on).forEach(function(k){ var x = C.of(k), p = C.step(x.id, s.on[k]); if (!p || !p.go) return; C.left(x.id, s.on[k]).forEach(function(n){ var q = spot(n, x.day); if (!q) return; var id = "job:" + k + ":" + n; added.push(id); near.add({ id: id, at: q.at, r: q.who ? 2.9 : 2.6, first: true, icon: p.carry === "letter" || x.id === "letter" || x.id === "express" || x.id === "doors" ? IC.letter : p.carry === "bread" || x.id === "bread" ? IC.bread : "chat", word: p.go, when: p.when, can: function(){ return !off() && !f; }, go: function(){ act(k, n); } }); }); });
+    if (dead || !root.TPShells) return; played(); added.forEach(function(id){ near.drop(id); }); added = []; var s = mine(); Object.keys(s.on).forEach(function(k){ var x = C.of(k), p = C.step(x.id, s.on[k]); if (!p || !p.go) return; C.left(x.id, s.on[k]).forEach(function(n){ var q = spot(n, x.day); if (!q) return; var id = "job:" + k + ":" + n; added.push(id); near.add({ id: id, at: q.real || q.at, r: q.who ? 2.9 : q.up ? 3.4 : 2.6, first: true, air: q.up, icon: { letter: IC.letter, express: IC.letter, doors: IC.letter, bread: IC.bread, bucket: IC.water, kite: IC.kite }[x.id] || "chat", word: p.go, when: p.when, can: function(){ return !off() && !f && (!q.up || V.G.me.y > roof(q.real) - 2.4); }, go: function(){ act(k, n); } }); }); });
     if (mark) mark.show(fresh()); line = null; if (X.card === "bag") X.paint();
   }
   near.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !off(); }, go: hello });
@@ -217,10 +231,12 @@ root.TPJobs = function(o){
     if (dead) return; if (P){ P._t = (P._t || 0) + dt; var m = V.G.me, d = m ? Math.hypot(m.x - POSTIE[0], m.z - POSTIE[1]) : 99, p = null; P.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d < 7){ p = step.p = step.p || P.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d < 45 || P._t > .1){ P.look(p); P.update(P._t); P._t = 0; } }
     if (mark) mark.step(dt, V.G.me); lastT += dt; var me = V.G.me; if (!me) return;
     if (light) light.step(dt, me.x, me.z, V.time < .5);
+    if (found) found.step(dt);
     if (held){ var free = !me.riding && !me.act && !me.wet && !me.aboard && !(me.mv && me.mv.s && !/^(ground|air|skid)$/.test(me.mv.s.mode)); held.step(free); }
     /* down the slide, from its top to its end */
     var md = me.mv && me.mv.s ? me.mv.s.mode : ""; if (md === "chute" && root.TPSlide){ var q = TPSlide.near(me.x, me.z), u = q ? q.u : 0; if (!slid) slid = { a: u, b: u }; slid.b = Math.max(slid.b, u); } else if (slid && md === "ground"){ if (slid.a < 45 && slid.b > 300) saw("slide"); slid = null; }
     if (lastT < .4) return; lastT = 0; var a = reckon(), w = carries(); if (light) light.to(line && a ? line.next[0] : 0, line && a ? line.next[1] : 0, !!a && !(a.p && a.p.rough && line.long < a.p.rough));
+    /* the lost kite, for whoever is looking for it */ var lost = Object.keys(mine().on).filter(function(k){ var p = C.step(C.of(k).id, st.on[k]); return p && p.at[0] === "kite"; })[0] || ""; if (lost !== foundOf){ foundOf = lost; if (found){ found.end(); found = null; } if (lost && D3){ var K_ = spot("kite", C.of(lost).day).real; D3.prop(V, "kite", K_[0], roof(K_), K_[1], { calm: o.calm }).then(function(h){ if (dead || foundOf !== lost) return h.end(); found = h; }).catch(function(e){ console.warn("kite", e); }); } }
     if (w !== holding){ holding = w; if (held){ held.end(); held = null; } if (w && D3) D3.carry(w, me.w, { light: V.light, shadows: !V.light }).then(function(h){ if (dead || holding !== w) return h.end(); held = h; }).catch(function(e){ console.warn("carry", e); }); }
     if (held && held.of !== me.w){ if (held.of){ holding = ""; held = null; } else held.of = me.w; }
     /* fish in the bag; pages at the hall's doors; a place reached */
@@ -252,9 +268,9 @@ root.TPJobs = function(o){
   }
   TPShells.onChange(function(){ if (!dead) sync(); }); function again(){ if (dead) return; was = ""; sync(); if (f && view === "list") list(list.fresh); else if (f && !view.indexOf("card:")) detail(view.slice(5)); else if (f && view === "stamp") f.leave(); } document.addEventListener("tp-lang-change", again);
   sync();
-  var J = here = { met: met, marked: marked, saw: saw, draw: draw, pins: pins, map: map, hello: hello, look: look, mine: mineToo, toBoard: toBoard, core: C, get state(){ return mine(); }, aim: aim, get line(){ return line; }, take: take, act: act, lead: lead, spot: spot, get open(){ return f; }, made: function(){ return P; }, get light(){ return light; }, get held(){ return held; }, get holds(){ return holding; },
+  var J = here = { met: met, marked: marked, saw: saw, draw: draw, pins: pins, map: map, hello: hello, look: look, mine: mineToo, toBoard: toBoard, core: C, get state(){ return mine(); }, aim: aim, get line(){ return line; }, take: take, act: act, splash: splash, lead: lead, spot: spot, get open(){ return f; }, made: function(){ return P; }, get light(){ return light; }, get held(){ return held; }, get holds(){ return holding; },
     tap: function(id){ if (id !== "postie") return false; if (near.has("postie")) hello(); else { var a = front(POSTIE, POSTIE[2], 1.7); V.walk(a[0], a[1], POSTIE[2] + Math.PI); } return true; },
-    end: function(){ dead = true; here = null; if (f) f.end(); clearTimeout(hold_); document.removeEventListener("tp-said", onSaid); document.removeEventListener("tp-did", onDid); document.removeEventListener("tp-lang-change", again); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); ["postie", "board"].concat(added).forEach(function(id){ near.drop(id); }); if (sign) sign.remove(); if (pin) pin.remove(); if (held) held.end(); if (light) light.end(); if (mark) mark.end(); if (P) P.dispose(); } };
+    end: function(){ dead = true; here = null; if (f) f.end(); clearTimeout(hold_); document.removeEventListener("tp-said", onSaid); document.removeEventListener("tp-did", onDid); document.removeEventListener("tp-lang-change", again); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); ["postie", "board"].concat(added).forEach(function(id){ near.drop(id); }); if (sign) sign.remove(); if (pin) pin.remove(); if (held) held.end(); if (found) found.end(); if (light) light.end(); if (mark) mark.end(); if (P) P.dispose(); } };
   return J;
 };
 root.TPJobs.W = W; root.TPJobs.TOPICS = TOPICS;

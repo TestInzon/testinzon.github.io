@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.892.0] — 2026-12-30 AEDT — Eleven more jobs on the noticeboard, nineteen in all
+
+- **Verses:** water for the village tree, something new in Harvest's field, words on the road at the race day circuit, news from the games (one round of any game, alone or together).
+- **Errands:** straw for the dove's nest, a bucket of well water up the Mountain (a hard landing spills a little, never all of it), flour from the mill for the baker.
+- **For fun:** a kite lost on one of the roofs (another one every day, only a rough ring on the map), a picture for the board, one clean lap, cheering up three neighbours.
+- The picture hangs on one's own noticeboard, small, on this device only. Nobody else sees it and it is sent nowhere.
+- Every day still has three jobs, one of each kind, the same for everybody. Each pays the same 10 shells. No Firebase change.
+- The tree, the field, the circuit, the mill and the camera tell the board what was done (the "tp-did" event), nothing else in them changed.
+- **Checks:** tests/check-v2-jobs.js, tests/jobs.mjs (all nineteen played to their stamp, EN and KO).
+- **Status:** On Test, not on Live. The jobs with friends come next. Real phones still to come.
+
 ## 🎨 [2.891.0] — 2026-12-30 AEDT — A status's explanation covers no other status
 
 - **Mended:** holding "Appear offline" opened its two lines over "Available" above it. The words stand beside the whole list now: above it for a finger, below it for a mouse, or at its side where a phone lies flat

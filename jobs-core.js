@@ -11,6 +11,7 @@
    A step: { at: ["a", "b"]   where, by name (jobs.js knows the spots: SPOT)      one: true  any one of them, else all of them, in any order
              go: [EN, KO]     the blue button there        or        see: "fish"  something the world itself tells (jobs.js, sees), n: how often
              tell: [EN, KO]   what is to be done, on the card and right after the step before      say: [EN, KO] what is said once it is done
+             each: true       what the world tells counts once at each of its places        close: 6.5  and only so near one of them
              carry: "bread"   what is in one's paws during it      rough: 40  a hidden thing: only a wide ring on the map, no light inside it
              when: "night" }
    How far one is, kept with the account (house/jobs): on["20816:bread"] = { i: the step, g: { a: 1 } or n, t: since when }. The number in front is the day it hung there:
@@ -47,12 +48,56 @@ var J = {
     why: ["Nobody believes a stone can hop five times. I’ll count along!", "돌이 다섯 번이나 튄다고 하면 아무도 안 믿어요. 제가 세어 볼게요!"], steps: [
       { at: ["stones"], see: "skip", n: 1, tell: ["Skip a stone five times by the water", "물가에서 돌 하나를 다섯 번 튕기기"] },
       { at: ["lake"], go: ["Tell the dove", "비둘기에게 알리기"], tell: ["Tell the dove by the lake", "호숫가 비둘기에게 알리기"], say: ["One, two, three, four, five! I saw every single one.", "하나, 둘, 셋, 넷, 다섯! 전부 봤어요."] }] },
+  tree: { kind: "verse", by: "guide", name: ["Water for the tree", "나무에 물 주기"], what: ["Say a whole verse at the village tree", "마을 나무 앞에서 한 구절 외우기"],
+    why: ["It hasn’t rained for days. A verse at the tree, and it drinks.", "며칠째 비가 안 왔어요. 나무 앞에서 말씀을 외우면 나무가 물을 마셔요."], steps: [
+      { at: ["tree"], see: "tree", n: 1, tell: ["Water the tree with a verse", "말씀으로 나무에 물 주기"] },
+      { at: ["guide"], go: ["Tell the guide", "길잡이에게 알리기"], tell: ["Tell the verse guide", "말씀 길잡이에게 알리기"], say: ["I heard you from here! See how green it looks already?", "여기까지 들렸어요! 벌써 푸릇푸릇해 보이죠?"] }] },
+  sow: { kind: "verse", by: "harvest", need: ["harvest"], name: ["Something new in the field", "밭에 새 말씀 심기"], what: ["Learn one new verse at its bed", "밭에서 새 구절 하나 외우기"],
+    why: ["One bed is still bare, and it looks a little lonely. What shall we sow?", "아직 비어 있는 밭이 하나 있어요. 무엇을 심어 볼까요?"], steps: [
+      { at: ["field"], see: "sow", n: 1, tell: ["Learn a new verse in the field", "밭에서 새 구절 외우기"] },
+      { at: ["harvest"], go: ["Tell the merchant", "상인에게 알리기"], tell: ["Tell Harvest’s merchant", "추수 들판의 상인에게 알리기"], say: ["Sown and watered! Come by in a few days and see how it grows.", "잘 심었네요! 며칠 뒤에 얼마나 자랐는지 보러 오세요."] }] },
+  drive: { kind: "verse", by: "circuit", need: ["circuit"], name: ["Words on the road", "길 위의 말씀"], what: ["Drive a verse’s words in order", "말씀을 순서대로 지나며 달리기"],
+    why: ["A letter came apart on race day. Bring its words back in order!", "경주하는 날에 편지가 흩어졌어요. 말씀을 순서대로 모아 주세요!"], steps: [
+      { at: ["desk"], see: "drive", n: 1, tell: ["Take a verse at the red board, once round", "빨간 게시판에서 구절을 골라 한 바퀴"] },
+      { at: ["circuit"], go: ["Tell the merchant", "상인에게 알리기"], tell: ["Tell the circuit’s merchant", "경주장의 상인에게 알리기"], say: ["Every word back in its place. Beautifully driven!", "말씀이 모두 제자리로 돌아왔어요. 멋진 운전이었어요!"] }] },
+  game: { kind: "verse", by: "trader", name: ["News from the games", "경기 소식"], what: ["Play one round of any game", "어떤 게임이든 한 판 하기"],
+    why: ["Everybody asks me who’s playing. Play a round, and tell me how it was!", "다들 게임 소식을 궁금해해요. 한 판 하고 어땠는지 들려주세요!"], steps: [
+      { at: ["door:0", "door:1", "door:2"], one: true, see: "round", n: 1, tell: ["Play one round, alone or together", "혼자든 함께든 한 판 하기"] },
+      { at: ["trader"], go: ["Tell the merchant", "상인에게 알리기"], tell: ["Tell the merchant how it was", "어땠는지 상인에게 들려주기"], say: ["That sounds like fun! I’ll pass it on to everybody.", "정말 재미있었겠네요! 모두에게 전해 줄게요."] }] },
+  straw: { kind: "errand", by: "lake", need: ["harvest", "lake"], name: ["Straw for a nest", "둥지에 쓸 짚"], what: ["Carry a bundle from Harvest to the lake", "추수 들판에서 호수로 짚 나르기"],
+    why: ["My nest is a bit draughty. Harvest has the softest straw!", "둥지에 바람이 솔솔 들어와요. 추수 들판의 짚이 제일 폭신해요!"], steps: [
+      { at: ["harvest"], go: ["Take the straw", "짚 받기"], tell: ["Fetch the straw in Harvest", "추수 들판에서 짚 받기"], say: ["Here, the softest bundle of all. Say hello to the dove!", "자, 제일 폭신한 짚이에요. 비둘기에게 안부 전해 주세요!"] },
+      { at: ["lake"], carry: "straw", go: ["Hand over the straw", "짚 전하기"], tell: ["Bring it to the dove by the lake", "호숫가 비둘기에게 가져가기"], say: ["Oh, so soft! Tonight nobody here will be cold.", "와, 폭신해요! 오늘 밤은 아무도 춥지 않겠어요."] }] },
+  bucket: { kind: "errand", by: "mountain", need: ["mountain"], name: ["Don’t spill it!", "물을 쏟지 마세요"], what: ["Carry well water up the Mountain", "우물물을 산 위까지 나르기"],
+    why: ["Travellers come up here thirsty. Big drops spill it, but half a bucket will do.", "산에 오르면 목이 말라요. 높은 데서 뛰면 쏟아지지만, 반만 남아도 충분해요."], steps: [
+      { at: ["well"], go: ["Fill the bucket", "물 긷기"], tell: ["Fill the bucket at the well", "우물에서 물 긷기"] },
+      { at: ["mountain"], carry: "bucket", spill: true, go: ["Hand over the water", "물 전하기"], tell: ["Bring it to the dove on the Mountain", "산 위의 비둘기에게 가져가기"], say: ["Full to the brim! Not a drop spilled.", "가득 찼네요! 한 방울도 안 쏟았어요."], less: ["That’s plenty. Everybody gets a sip!", "이만하면 충분해요. 모두 한 모금씩 마실 수 있어요!"] }] },
+  flour: { kind: "errand", by: "trader", name: ["Flour for the baker", "빵집에 줄 밀가루"], what: ["Run the mill by day, bring the sack", "낮에 방아를 돌리고 자루 나르기"],
+    why: ["No flour, no bread! The mill needs two. Alone? Your helper comes along.", "밀가루가 떨어졌어요! 방아는 둘이 돌려요. 혼자라면 도우미가 와 줘요."], steps: [
+      { at: ["mill"], see: "mill", n: 1, tell: ["Turn the gate at the mill, by day", "낮에 물레방아에서 수문 돌리기"] },
+      { at: ["mill"], go: ["Take the sack", "자루 들기"], tell: ["Take the sack of flour", "밀가루 자루 들기"] },
+      { at: ["stall"], carry: "sack", go: ["Put the sack down", "자루 내려놓기"], tell: ["Bring it to the bread stall", "빵 가판대로 가져가기"], say: ["Fresh flour! Tomorrow it’ll smell of bread all over the village.", "갓 빻은 밀가루네요! 내일은 온 마을에 빵 냄새가 나겠어요."] }] },
+  kite: { kind: "fun", by: "harvest", need: ["harvest"], name: ["The lost kite", "잃어버린 연"], what: ["It’s on a roof somewhere", "어느 지붕 위에 있어요"],
+    why: ["The wind took my kite over to the village. It must be on a roof!", "바람이 제 연을 마을로 데려갔어요. 어느 지붕 위에 있을 거예요!"], steps: [
+      { at: ["kite"], rough: 26, go: ["Take the kite", "연 줍기"], tell: ["Find the kite on a roof in the village", "마을 지붕 위에서 연 찾기"], say: ["There it is, and not a scratch on it!", "찾았다! 긁힌 데도 없어요!"] },
+      { at: ["harvest", "postie"], one: true, carry: "kite", go: ["Hand over the kite", "연 돌려주기"], tell: ["Bring it to Harvest, or to the postie", "추수 들판이나 집배원에게 가져가기"], say: ["The kite is back! Up on the roofs, were you? How brave.", "연이 돌아왔어요! 지붕까지 올라갔다니, 용감하네요."] }] },
+  photo: { kind: "fun", by: "postie", name: ["A picture for the board", "게시판에 걸 사진"], what: ["Take one at a place you choose", "고른 곳에서 사진 찍기"],
+    why: ["The board looks a little bare. Would you take a picture for it? Only you will see it.", "게시판이 조금 허전해요. 걸어 둘 사진을 찍어 줄래요? 나한테만 보여요."], steps: [
+      { at: ["tree", "lake", "harvest", "mountain", "circuit"], one: true, see: "photo", n: 1, close: 34, tell: ["Take a photo at one of these places", "이 가운데 한 곳에서 사진 찍기"] },
+      { at: ["postie"], go: ["Show the picture", "사진 보여 주기"], tell: ["Show it to the postie", "집배원에게 보여 주기"], say: ["Oh, that’s a good one! It hangs on your board now.", "와, 잘 나왔네요! 이제 게시판에 걸려 있어요."] }] },
+  lap: { kind: "fun", by: "circuit", need: ["circuit"], name: ["One clean lap", "깔끔한 한 바퀴"], what: ["Once round without leaving the road", "길을 벗어나지 않고 한 바퀴"],
+    why: ["I bet it can be done without touching the grass. On foot counts too!", "잔디를 안 밟고도 한 바퀴 돌 수 있을까요? 걸어서 돌아도 돼요!"], steps: [
+      { at: ["line"], see: "lap", n: 1, tell: ["Cross the chequered line, once round", "체크무늬 선에서 출발해 한 바퀴"] },
+      { at: ["circuit"], go: ["Tell the merchant", "상인에게 알리기"], tell: ["Tell the circuit’s merchant", "경주장의 상인에게 알리기"], say: ["Not a blade of grass bent. I saw it all!", "풀잎 하나 안 다쳤네요. 다 봤어요!"] }] },
+  cheer: { kind: "fun", by: "guide", name: ["Cheer somebody up", "기운 북돋우기"], what: ["Share a feeling with three neighbours", "이웃 셋에게 기분 나누기"],
+    why: ["A long day for everybody. A smile goes a long way, and so does a wave!", "모두에게 긴 하루였어요. 웃는 얼굴 하나, 손 인사 한 번이면 힘이 나요!"], steps: [
+      { at: ["postie", "guide", "trader"], see: "feel", each: true, close: 6.5, tell: ["Share a feeling beside three neighbours", "세 이웃 곁에서 기분 나누기"], say: ["Everybody’s smiling now. You did that!", "이제 모두 웃고 있어요. 덕분이에요!"] }] },
   bell: { kind: "fun", by: "postie", name: ["The evening bell", "저녁 종 울리기"], what: ["Ring it once it’s dark", "어두워지면 종 울리기"],
     why: ["When it’s dark, the bell shows everybody the way home. Will you ring it?", "어두워지면 종소리를 듣고 모두 집을 찾아와요. 울려 주실래요?"], steps: [
       { at: ["bell"], see: "ring", n: 1, when: "night", tell: ["Ring the bell at night", "밤에 종 울리기"], say: ["Everybody heard it. Good night, village!", "모두 들었어요. 잘 자요, 우리 마을!"] }] }
 };
 /* what hangs there: the same three for everybody on the same day, one of each kind, and never the same as the day before (each list has two or more). A job is hung up by its name standing here */
-var LISTS = { verse: ["letter"], errand: ["bread", "doors", "supper"], fun: ["pearls", "express", "bell", "skips"] };
+var LISTS = { verse: ["letter", "tree", "drive", "sow", "game"], errand: ["bread", "bucket", "doors", "straw", "supper", "flour"], fun: ["pearls", "photo", "express", "cheer", "bell", "kite", "skips", "lap"] };
 function today(day){ return KINDS.map(function(k){ var L = LISTS[k]; return L[((day % L.length) + L.length) % L.length]; }); }
 /* the long road: these stay until they are done. first: six small stamps in any order. pages: the book of the 13. verses: one of every chapter, said anywhere in the world */
 var FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];
@@ -71,9 +116,10 @@ function of(k){ var m = /^(\d+):([a-z]+)$/.exec(k || ""); return m && Object.pro
 function step(id, s){ var L = (J[id] || {}).steps || []; return L[(s && s.i) || 0] || null; }
 function left(id, s){ var p = step(id, s); if (!p) return []; return p.at.filter(function(a){ return !((s && s.g) || {})[a]; }); }      // where one still has to go in this step
 /* one of its places is done, or the world told something: { s, next: the step is over, over: the job is, too } */
-function did(id, s, what, now){
+function did(id, s, what, now, place){
   var p = step(id, s); if (!p) return null; var o = { i: (s && s.i) || 0, g: Object.assign({}, s && s.g), n: (s && s.n) || 0, t: (s && s.t) || now }, whole;
-  if (p.see){ if (what !== p.see) return null; o.n++; whole = o.n >= (p.n || 1); } else { if (p.at.indexOf(what) < 0 || o.g[what]) return null; o.g[what] = 1; whole = !!p.one || p.at.every(function(a){ return o.g[a]; }); }
+  if (p.each){ if (what !== p.see || p.at.indexOf(place) < 0 || o.g[place]) return null; o.g[place] = 1; whole = p.at.every(function(a){ return o.g[a]; }); }
+  else if (p.see){ if (what !== p.see) return null; o.n++; whole = o.n >= (p.n || 1); } else { if (p.at.indexOf(what) < 0 || o.g[what]) return null; o.g[what] = 1; whole = !!p.one || p.at.every(function(a){ return o.g[a]; }); }
   if (!whole) return { s: o, next: false, over: false }; if (o.i + 1 >= J[id].steps.length) return { s: null, next: true, over: true }; return { s: { i: o.i + 1, g: {}, n: 0, t: now }, next: true, over: false };
 }
 /* what is kept of the jobs under way: those of today and yesterday, no others */

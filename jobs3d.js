@@ -46,3 +46,10 @@ export async function mark(V, B, o = {}) {
   const root = new THREE.Group(), g = new THREE.Group(); root.name = 'board-mark'; g.add(M.mesh); g.scale.setScalar(1.7); g.position.y = 2.95; root.add(g); V.S.add(root); V.ground.put(root, B[0], V.map.height(B[0], B[1]), B[1], B[2]); let on = false, k = 0, t = 0; root.visible = false;
   return { root, get on() { return on; }, show(yes) { on = !!yes; }, step(dt, me) { k += ((on ? 1 : 0) - k) * (1 - Math.exp(-dt * (on ? 5 : 9))); root.visible = k > .02 && (!me || Math.hypot(me.x - B[0], me.z - B[1]) < 80); if (!root.visible) return; t += dt; const c = o.calm ? 0 : 1; g.scale.setScalar(1.7 * k); g.position.y = 2.95 + Math.sin(t * 2.4) * .05 * c; g.rotation.y = Math.sin(t * 1.2) * .5 * c; }, end() { root.removeFromParent(); } };
 }
+
+/* something that lies about in the world until it is found: the lost kite on its roof */
+export async function prop(V, name, x, y, z, o = {}) {
+  const key = '../merchants/carry-' + name; Wear.LIST[key] = 'body'; await Wear.fetchAll([key], V.light); const M = Wear.mesh(null, key, null, V.light); delete Wear.LIST[key]; if (!M) throw new Error('prop ' + name);
+  const root = new THREE.Group(), g = new THREE.Group(); root.name = 'found-' + name; g.add(M.mesh); g.scale.setScalar(o.size || 1.25); g.position.y = o.up || .34; g.rotation.set(-.35, .5, .18); M.mesh.castShadow = !V.light; root.add(g); V.S.add(root); V.ground.put(root, x, y, z, o.q || 0); let t = 0;
+  return { root, step(dt) { t += dt; if (!o.calm) g.rotation.z = .18 + Math.sin(t * 1.7) * .06 + Math.sin(t * 4.1) * .02; }, end() { root.removeFromParent(); } };
+}

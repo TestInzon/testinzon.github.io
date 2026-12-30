@@ -62,7 +62,7 @@ root.TPField = { W: W, open: async function(o){
   function sow(b){
     var k = b.k, src = source(), f = talk(b, t("learn")), ok = false; busy = true; o.near.drop("field"); shown = ""; o.play("tap");
     TPWorld.recite({ keys: [k], learn: true, f: f || undefined, tr: src && src.goal && src.keys.indexOf(k) >= 0 ? src.goal.tr : "", title: function(at){ return t(at === "done" ? "learned" : "learn"); },
-      right: function(tr){ ok = true; if (root.TPVerses) TPVerses.learnt([k], tr); if (!store.r[k]) store.r[k] = { b: 1, d: today + 1, n: false, l: 0, t: 0 }; seen(function(){ act("sow", b); F.grow(k, C.look(store.r[k], false), 1700); o.play("treeUp"); }); return TPQuest.pays("harvest"); },
+      right: function(tr){ ok = true; document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "sow" } })); /* the noticeboard (jobs.js) */ if (root.TPVerses) TPVerses.learnt([k], tr); if (!store.r[k]) store.r[k] = { b: 1, d: today + 1, n: false, l: 0, t: 0 }; seen(function(){ act("sow", b); F.grow(k, C.look(store.r[k], false), 1700); o.play("treeUp"); }); return TPQuest.pays("harvest"); },
       done: function(){ busy = false; shown = ""; if (!ok) return; F.bags(C.next(source(), store, 3)); say("sown", { r: k }, 6000); setTimeout(read, 2500); }
     }).then(function(r){ if (r === false && !TPWorld.shown()) free(f); }, function(){ free(f); });
   }

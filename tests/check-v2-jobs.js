@@ -14,16 +14,16 @@ const seen = new Set(); for (let d = 0; d < 60; d++) C.today(d).forEach(id => se
 
 // 2. every job from its first step to its last; and a wrong place, or something else that happens, never moves it
 for (const id of ids){
-  let s = { i: 0, g: {}, n: 0, t: 1 }, n = 0, over = false; while (!over && n++ < 60){ const p = C.step(id, s), L = C.left(id, s); if (!p){ break; } check(id + ": nothing else moves it", !C.did(id, s, "elsewhere", 5) && (p.see === p.at[0] || !C.did(id, s, p.see ? p.at[0] : "fish", 5))); check(id + ": it always says where to go", L.length > 0); const r = C.did(id, s, p.see || L[0], 5); if (!r) break; over = r.over; s = r.s; }
+  let s = { i: 0, g: {}, n: 0, t: 1 }, n = 0, over = false; while (!over && n++ < 60){ const p = C.step(id, s), L = C.left(id, s); if (!p){ break; } check(id + ": nothing else moves it", !C.did(id, s, "elsewhere", 5, L[0]) && (!p.each || !C.did(id, s, p.see, 5, "elsewhere")) && (p.see === p.at[0] || !C.did(id, s, p.see ? p.at[0] : "fish", 5))); check(id + ": it always says where to go", L.length > 0); const r = C.did(id, s, p.see || L[0], 5, L[0]); if (!r) break; over = r.over; s = r.s; }
   check(id + ": comes to its end", over, [n, s]); const j = C.JOBS[id];
-  check(id + ": each step says what to do, and has either a button or something the world tells", j.steps.every(p => p.tell && (!!p.go !== !!p.see))); check(id + ": the last one says thanks", !!j.steps[j.steps.length - 1].say || j.steps[j.steps.length - 1].act === "read");
+  check(id + ": each step says what to do, and has either a button or something the world tells", j.steps.every(p => p.tell && (!!p.go !== !!p.see) && (!p.each || !!p.close))); check(id + ": the last one says thanks", !!j.steps[j.steps.length - 1].say || j.steps[j.steps.length - 1].act === "read");
 }
 { const D = C.doors(5, ["a", "b", "c", "d", "e", "f"]); check("three letters, three different doors", new Set(D).size === 3 && C.doors(6, ["a", "b", "c", "d", "e", "f"]).join() !== D.join(), D); }
 { const on = {}; [["9:bread", 1], ["10:doors", 1], ["11:skips", 1], ["12:bell", 1], ["11:nothing", 1]].forEach(([k]) => { on[k] = { i: 0, g: {}, n: 0, t: 1 }; }); check("jobs of today and yesterday are kept, older ones and unknown ones go", Object.keys(C.fresh(on, 11)).sort().join() === "10:doors,11:skips", Object.keys(C.fresh(on, 11))); }
 
 // 3. the spots and what the world tells
 const spots = new Set(ids.flatMap(id => C.JOBS[id].steps.flatMap(p => p.at))); for (const n of spots) check("jobs.js knows the spot " + n, /^door:/.test(n) || ["lake", "harvest", "mountain", "circuit"].includes(n) || new RegExp('n === "' + n + '"').test(js), n);
-const tells = { pearl: ["reef.js", /tp-did[\s\S]{0,80}pearl/], skip: ["world-finds.js", /tp-did[\s\S]{0,80}skip/], ring: ["square.js", /saw\("ring"\)/], slide: ["square.js", /slide/], bag: ["jobs.js", /TPShells\.bag\(\)/] };
+const tells = { pearl: ["reef.js", /tp-did[\s\S]{0,80}pearl/], skip: ["world-finds.js", /tp-did[\s\S]{0,80}skip/], ring: ["square.js", /saw\("ring"\)/], slide: ["square.js", /slide/], bag: ["jobs.js", /TPShells\.bag\(\)/], round: ["jobs.js", /saw\("round"\)/], tree: ["tree.js", /what: "tree"/], sow: ["field.js", /what: "sow"/], drive: ["circuit.js", /what: "drive"/], lap: ["circuit.js", /what: "lap"/], mill: ["two.js", /what: "mill"/], photo: ["square.js", /what: "photo"/], feel: ["square.js", /saw\("feel"/] };
 for (const see of new Set(ids.flatMap(id => C.JOBS[id].steps.map(p => p.see).filter(Boolean)))) check("the world tells of “" + see + "”", !!tells[see] && tells[see][1].test(read(tells[see][0])), see);
 { const lands = (/worlds?: ?\{|LANDS/.test(read("square-walk.js")), ["lake", "mountain", "harvest", "circuit"]); check("a job needs only places that stand", ids.every(id => (C.JOBS[id].need || []).every(n => lands.includes(n)))); }
 check("a hidden thing is never pointed at: only a wide ring", ids.every(id => C.JOBS[id].steps.every(p => p.see !== "pearl" || p.rough >= 25)));

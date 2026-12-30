@@ -52,7 +52,7 @@ root.TPTwo = { THINGS: THINGS, W: W, open: function(o){
   function lay(){ var b = o.near.el; if (!b || !ring || b.hidden) return; var r = b.getBoundingClientRect(), h = o.host.getBoundingClientRect(); [ring, pips].forEach(function(e){ e.style.left = r.left - h.left + "px"; e.style.top = r.top - h.top + "px"; e.style.width = r.width + "px"; e.style.height = r.height + "px"; }); }
   function tick(mine){ if (!ring) return; ring.classList.remove("hit"); void ring.offsetWidth; if (mine) ring.classList.add("hit"); }
   /* ── the verse ── when the flour has flown: each their own. Without the verse's part on this page (or later the same day) it is for fun */
-  function done(partner){
+  function done(partner){ document.dispatchEvent(new CustomEvent("tp-did", { detail: { what: "mill" } })); /* the noticeboard (jobs.js) */
     var friend = !!partner && partner !== "helper", Q = root.TPQuest; asking = true; setTimeout(function(){
       if (dead) return; if (!Q || !Q.core || !Q.core.KINDS.two || !Q.left("two", E.place)){ asking = false; view(false); entry(); return; }
       /* the verse floats beside the gate, with the wheel turning behind it (float.js) */ var a = D.thing.middle, f = root.TPFloat ? TPFloat({ V: o.V, host: o.host, at: a, high: 1.1, near: 8, calm: o.calm, play: o.play, label: l(w.go), still: true }) : null; Q.ask({ kind: "two", place: E.place, friend: friend, title: null, f: f }).then(function(){ asking = false; view(false); entry(); });
