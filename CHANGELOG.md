@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.981.0] — 2026-12-30 AEDT — The Mountain's trees no longer stand in the air for a moment
+
+- A few seconds after one arrives, the plain Mountain gives way to the real, higher one. Its trees came first and hung in the air until the ground followed. Now the ground comes first (world-beyond.js, `grown`). No Firebase change.
+- tools/square-picture.mjs, which takes the pictures shown while 13 Overworld opens, waits until nobody blinks and opens the world afresh for each picture (about three minutes for all).
+
 ## 📿 [2.980.0] — 2026-12-30 AEDT — What one wears at the neck looks whole through one's own eyes
 
 - **Mended:** swimming, the water stands right at the neck, and a scarf, a band or a collar was cut in two by it, half dry and half a ghost. What is worn is left out of that one picture now. Everybody else sees it as before.
