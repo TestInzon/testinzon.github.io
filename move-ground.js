@@ -5,7 +5,7 @@
        more   how high something stands there that came later (a parked car, a merchant), or -99
      G.floor(x, z, y)  G.wall(x, z, y)  G.kind(x, z, y)  G.sea(x, z)  G.out(x, z)  G.soft(x, z, y)      see move-core.js
      G.bed(x, z)   how high the bed lies under the water, also below a bridge, or -99       G.level(x, z)   how high the water stands
-     G.roof(x, z, y)   what one's head meets in a room, 99 anywhere else
+     G.roof(x, z, y)   what one's head meets in a room, Infinity anywhere else (99 was a ceiling over the Mountain, which is 159 high: a jump up there ended inside it)
      G.above(x, z)     the highest one could stand there, or -99       G.base(x, z, y)   is that the walk map's own ground? */
 (function(root){
 "use strict";
@@ -55,7 +55,7 @@ root.moveGround = function(o){
   };
   /* the rooms one can walk into (room-core.js, village-rooms.js): in there their floor, their walls, what stands in them */
   function inside(n, last){ var was = G[n]; G[n] = function(x, z, y){ var R = M.rooms, a = R && x < 4000 ? R[n](x, z, y, was) : undefined; return a === undefined ? was(x, z, y) : a; }; } inside("floor"); inside("wall"); inside("kind"); inside("base"); G.side = function(s){ var R = M.rooms; if (R) R.side(s); };
-  var who = G.who; G.who = function(x, z, s){ return who(x, z) || !!M.rooms && x < 4000 && M.rooms.who(x, z, s); }; G.roof = function(x, z, y){ return M.rooms && x < 4000 ? M.rooms.roof(x, z, y) : 99; };
+  var who = G.who; G.who = function(x, z, s){ return who(x, z) || !!M.rooms && x < 4000 && M.rooms.who(x, z, s); }; G.roof = function(x, z, y){ return M.rooms && x < 4000 ? M.rooms.roof(x, z, y) : Infinity; };
   return G;
 };
 if (typeof module === "object" && module.exports) module.exports = root.moveGround;

@@ -34,7 +34,7 @@ export function roomGround(homes) {
     kind(x, z, y) { return seen(x, z, y) ? 'wood' : undefined; },
     base(x, z, y) { const p = seen(x, z, y); return p ? (p.in || p.door) && !p.up && Math.abs(y - low(p)) < .3 : undefined; },
     /* nobody climbs up a room's wall from inside */ who(x, z, s) { if (!s) return false; const p = feet(s.x, s.z, s.y); if (!p || !p.in) return false; const q = at(x, z, s.y); return !q || !q.in; },
-    /* what one's head meets */ roof(x, z, y) { const p = at(x, z, y); return p && p.in ? p.e.top : 99; },
+    /* what one's head meets */ roof(x, z, y) { const p = at(x, z, y); return p && p.in ? p.e.top : Infinity; },
     dress(map) { const o = map.outer = { free: map.free, height: map.height, kind: map.kind }; map.rooms = G; map.free = (x, z) => { const p = at(x, z); return p ? (p.in || p.door) && !p.up : o.free(x, z); }; map.height = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? low(p) : o.height(x, z); }; map.kind = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? 'wood' : o.kind(x, z); }; return map; } };
   return G;
 }

@@ -30,6 +30,7 @@
   .fe-pad{ bottom:78px; } .sq .fe-pad .fe-cell kbd{ position:absolute; z-index:1; left:5px; top:5px; display:inline-block; min-width:22px; box-sizing:border-box; padding:3px 6px; border:0; border-radius:99px; background:var(--inset, #EAF1F8); color:var(--ink-mid); box-shadow:none; font:600 .7rem/1.2 inherit; font-family:inherit; text-align:center; } .sq .fe-pad .fe-cell.pick kbd{ background:#fff; color:var(--accent); }
 }
 /* a narrow phone, and a phone on its side */
+@container (max-width:380px){ .sq .fe-grid .fe-cell{ font-size:.74rem; letter-spacing:-.01em; } }   /* the bag's four in a row: the longest name stays inside its own cell */
 @container (max-width:339px){ .sq .fe-btn:not(.ws-b){ bottom:calc(var(--foot) + 126px); width:54px; height:54px; } .sq .fe-cell{ font-size:.7rem; letter-spacing:-.01em; } .sq .fe-pad .fe-cell{ height:64px; } .fe-pad .fe-cell :is(img, .fe-ph){ width:50px; height:40px; } }
 @container (max-height:800px){ .sq .fe-grid .fe-cell{ height:56px; padding-bottom:3px; gap:2px; } .sq .fe-grid .fe-cell :is(img, .fe-ph){ height:35px; } .sq .fe-cell .fe-ph .fe-sign{ width:30px; height:30px; } .fe-set h3{ margin:5px 6px 4px; } .sq .fe-line{ min-height:44px; margin-top:7px; } }
 @container (max-height:640px){ .sq .fe-grid .fe-cell{ touch-action:pan-y; } }   /* so low that the page scrolls: up and down scrolls it, a drag begins sideways */

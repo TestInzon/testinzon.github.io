@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1015.0] — 2026-12-30 AEDT — Jump and climb high on the Mountain again
+
+- **move-ground.js, room-core.js:** what one's head meets where there is no room was 99, a ceiling under the Mountain's upper half; it is Infinity now
+- **feelings.css:** "Keep going" fits its button in the bag at 360 px
+- **tests:** check-v2-move.js jumps on ground 159 m high; net.mjs waits for the Mountain and lets swimmers swim
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.1014.0] — 2026-12-30 AEDT — Every upload of the village looks whether its small things can be seen
 
 - **Why:** v2.989.0 told of letterboxes, low fences and washing lines, and nobody could see one; every check was green, because none looked at the screen.
