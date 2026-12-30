@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐨 [2.940.0] — 2026-12-30 AEDT — Koda naps on a bough; the birds and Finn do their tricks
+
+- **move-core.js, move-ground.js:** a nap leads over the trunk (nest(), G.tree); Finn's somersaults (kind "flip"); friends work both out by the same sums
+- **square-move.js, square-walk.js:** the fork with its leaves in the tree's own colour (fork()), Paddy's rowing (mvRow), above and under water
+- **ride-core.js, ride3d.js, square-ride.js:** the birds' tricks in the air (trick(), bend()): loop, swoop, glide; a double tap on the flying button; one more field at the end of a flyer's line
+- **square.js, own-moves.js:** these four are ready in the list of own moves, their sounds and words, a hint once in the air
+- **land-light.js:** the crowns' window is narrower and never opens behind whoever it opens for
+- **walk3d.js, crowd3d.js, assets/square/crowd*.webp:** Kiki hops (bounds()); the pictures for a crowd made anew
+- **reef3d.js:** Paddy rows there too
+- **tests/check-v2-bird-moves.js (new), check-v2-hop.js, check-v2-move.js, clip-allow.js:** the birds' tricks, Kiki, Paddy, Koda's sleeping place, Finn's somersaults
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.939.0] — 2026-12-30 AEDT — Soft rain, puddles and a rainbow in 13 Overworld
 
 - 🌧️ Now and then a soft shower, the same for everybody at the same moment and never as long as three minutes. The ground gets wet, puddles fill, show the sky and dry again.

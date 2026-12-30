@@ -7,8 +7,8 @@
      D.m   how it stands (TPReef.start)      D.want  { x: to the side, z: ahead, up }, as the stick is held      D.step(dt) one picture, answers what happened      D.has(list, set)  D.end()
    Everything that grows gives way to the same swell, and to whoever swims by. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched } from './fish3d.js?v=2.939.0';
-import { helmet } from './helmet3d.js?v=2.939.0';
+import { fetched } from './fish3d.js?v=2.940.0';
+import { helmet } from './helmet3d.js?v=2.940.0';
 const R = window.TPReef, N = R.N, BASE = new URL('./reefs/', import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 let seed = 1; const rnd = () => { const s = Math.sin(seed++ * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 /* ── water ── one colour for all that is far: turquoise towards the light, dark blue below; the deeper one is, the darker, never black */
@@ -123,12 +123,13 @@ export async function reef(o) {
   const w = o.w, amb = new THREE.HemisphereLight('#c9f4ff', '#4f8f98', 2.0), sun = new THREE.DirectionalLight('#f3ffff', 1.7), fog = new THREE.FogExp2('#0c6c8c', .044); sun.position.set(-3, 9, 3); S.add(amb, sun, sun.target); S.fog = fog; const body = new THREE.Group(), in_ = new THREE.Group(); body.add(in_); S.add(body); in_.add(w.root); w.root.position.set(0, -.80, 0); w.root.rotation.set(0, 0, 0); w.root.visible = true; w.hold(null); w.pose('stand'); w.express('happy'); const looked = w.lookTarget; w.lookTarget = null; w.look.x = w.look.y = 0;
   const me = R.start(o.who, o.has, o.set), KIND = w.info.kind, FISHY = KIND === 'fins', helm = R.kind(o.who) === 'helmet' ? helmet(w, keep) : null; if (helm) w.bones.head.add(helm.root);
   const L = { q: Math.PI, roll: 0, tip: .2, beat: 0, k: 0, kick: 0, breath: 2 }, was = w.step; w.step = swimming;
-  function swimming() { const b = w.bones, k = L.k, t = L.kick, up = clamp(me.vy, -1, 1); for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, leg = b['leg' + s], ft = b['foot' + s]; if (leg) { leg.rotation.set(Math.sin(t + (g > 0 ? 0 : Math.PI)) * mix(.16, .34, k) + mix(-.10, .12, k), 0, g * .05); if (ft) ft.rotation.x = mix(.15, .62, k) + Math.sin(t + (g > 0 ? 0 : Math.PI) - .9) * .22; } }
+  const ROWS = w.id === 'paddy'; /* a platypus rows with the front feet, one after the other; the hind feet only steer */
+  function swimming() { const b = w.bones, k = L.k, t = L.kick, up = clamp(me.vy, -1, 1); for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, leg = b['leg' + s], ft = b['foot' + s]; if (leg) { leg.rotation.set(Math.sin(t + (g > 0 ? 0 : Math.PI)) * (ROWS ? .05 : mix(.16, .34, k)) + mix(-.10, .12, k), 0, g * .05); if (ft) ft.rotation.x = mix(.15, .62, k) + Math.sin(t + (g > 0 ? 0 : Math.PI) - .9) * .22; } }
     if (FISHY && b.tail1) { b.tail1.rotation.set(Math.sin(t) * mix(.14, .34, k), 0, 0); if (b.tail2) b.tail2.rotation.set(Math.sin(t - 1.1) * mix(.2, .5, k), 0, 0); } else if (b.tail1) { b.tail1.rotation.x += mix(.05, .30, k) + Math.sin(t * .5) * .10; }
     b.head.rotation.x -= clamp(L.tip * .62, 0, .62); b.neck.rotation.x = -L.tip * .16; }
   /* arms: ahead, out and back, as frogs do; standing still they only paddle a little */
   const ARMS = { on: { a: [.36, .80, .42], f: [.12, .95, .30] }, out: { a: [.94, .22, .24], f: [.92, .30, .26] }, back: { a: [.66, -.70, .20], f: [.40, -.86, .30] }, still: { a: [.80, -.38, .40], f: [.78, -.16, .60] } }, soft = u => u * u * (3 - 2 * u);
-  function arms() { const u = (L.beat % 1 + 1) % 1, A = ARMS, seg = u < .34 ? [A.on, A.out, soft(u / .34)] : u < .56 ? [A.out, A.back, soft((u - .34) / .22)] : [A.back, A.on, soft((u - .56) / .44)], p = Math.sin(L.kick * .42) * .16; for (const s of ['L', 'R']) for (const h of ['a', 'f']) for (let i = 0; i < 3; i++) { const st = A.still[h][i] + (i === 1 ? p : i === 2 ? p * .5 : 0), v = mix(st, mix(seg[0][h][i], seg[1][h][i], seg[2]), L.k); w.body[h + s][i] = v; w.bodyTo[h + s][i] = v; } }
+  function arms() { const A = ARMS, p = Math.sin(L.kick * .42) * .16; for (const s of ['L', 'R']) { const u = ((L.beat * (ROWS ? 1.6 : 1) + (ROWS && s === 'R' ? .5 : 0)) % 1 + 1) % 1, seg = u < .34 ? [A.on, A.out, soft(u / .34)] : u < .56 ? [A.out, A.back, soft((u - .34) / .22)] : [A.back, A.on, soft((u - .56) / .44)]; for (const h of ['a', 'f']) for (let i = 0; i < 3; i++) { const st = A.still[h][i] + (i === 1 ? p : i === 2 ? p * .5 : 0), v = mix(st, mix(seg[0][h][i], seg[1][h][i], seg[2]), L.k); w.body[h + s][i] = v; w.bodyTo[h + s][i] = v; } } }
   /* ── the eye ── behind whoever dives, over the ground, never above the surface, nearer where a stone would stand between */
   const C = new THREE.PerspectiveCamera(52, 1, .12, 220), K = o.look, eye = V(), at = V(); let first = true, dist = 5, rise = 0, pw = 0, ph = 0, pr = 0, t = 0, dead = false, sortT = 0, sortY = 9, sortE = V(), first_ = true;
   function camera(dt) {
