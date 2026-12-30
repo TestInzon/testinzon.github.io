@@ -2,6 +2,7 @@
 // Fails when a sale pays twice (two pages at once, two quick taps), when a line that is gone or a page closed at once loses a fish or a shell, when an earned piece is for
 // sale, when something is sold without a question, when what is sold stays on, or when anything reaches over the side, is cut or too small for a finger.
 //   node tests/merchant.mjs [size]   Needs a browser, as tests/center.mjs does.   OUT=folder keeps pictures
+import { CORNERS } from "./corners-kit.mjs";
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = process.env.OUT; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 let puppeteer, chromium;
@@ -26,7 +27,7 @@ async function page(ctx, lang, w, h, dark, house){
 const ready = async p => { await p.waitForFunction(() => window.TPReview && window.TPShells && typeof RRG !== "undefined", { timeout: 15000 }); await p.evaluate(async () => { TPShells.core.BAG.on = true; if (window.TPMerchant) return;
   for (const f of ["world-verse.css", "merchant.css"]){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = f; await new Promise(r => { l.onload = r; document.head.append(l); }); }
   for (const f of ["things.js", "goods.js", "world-names.js", "world-verse.js", "fish-core.js", "merchant.js"]) await new Promise(r => { const s = document.createElement("script"); s.src = f; s.onload = r; document.body.append(s); }); }); };
-const until = (p, f, x, ms = 9000) => p.waitForFunction(f, { timeout: ms, polling: 60 }, x).then(() => true, () => false), pic = async (p, n) => { if (OUT){ await sleep(350); await p.screenshot({ path: `${OUT}/${n}.png` }); } };
+const until = (p, f, x, ms = 9000) => p.waitForFunction(f, { timeout: ms, polling: 60 }, x).then(() => true, () => false), corners = async (p, n) => { const c = await p.evaluate(CORNERS).catch(() => []); check(n + ": every frame inside a frame is round alike (outer corner minus the gap)", !c.length, c); }, pic = async (p, n) => { await corners(p, n); if (OUT){ await sleep(350); await p.screenshot({ path: `${OUT}/${n}.png` }); } };
 const open = (p, place, tab) => p.evaluate((place, tab) => TPMerchant.open({ place, tab, done: () => { window.__shut = (window.__shut || 0) + 1; } }), place, tab);
 const house = p => p.evaluate(() => TPShells.house()), have = p => p.evaluate(() => TPShells.have());
 const tap = (p, q) => p.evaluate(q => { const e = document.querySelector(q); if (!e) return "no " + q; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!(e === t || e.contains(t))) return "something lies over " + q; e.click(); return ""; }, q).then(x => { check("can be tapped: " + q, !x, x); });

@@ -91,7 +91,7 @@ root.TPCoach = function(o){
     if (F) F.stage = id ? { wide: ({ kookaburra: 4.2, magpie: 4.4, turtle: 4 })[id] || 3.7, tall: Math.max(2.9, M && M.reach ? M.reach(id) : 3) } : null; }
   function talk(){
     if (f || !M) return; var i = me(), side = aside(); kept(2); wait = null; hear(i.avatarId);
-    F = { V: V, host: o.host, at: [AT[0], AT[1]], high: 1.5, tall: 2.35, near: 5.5, angle: function(){ return wrap(AT[2] + (wrap(side - AT[2]) < 0 ? .22 : -.22) - side); }, calm: o.calm, play: o.play, label: l(W.name), back: function(){ if (stage === "ask") return false; ask(); return true; }, done: over };
+    F = { V: V, host: o.host, at: [AT[0], AT[1]], high: 1.5, tall: 2.35, near: 5.5, angle: function(){ return wrap(AT[2] + (wrap(side - AT[2]) < 0 ? .22 : -.22) - side); }, calm: o.calm, play: o.play, label: l(W.name), who: l(W.name), back: function(){ if (stage === "ask") return false; ask(); return true; }, done: over };
     var w = root.TPWorldVoice && TPWorldVoice.say("coach"); f = TPFloat(F); M.talk(true); M.hello(!!(w && w.heard)); ask(w ? l(w.words) + " " : "");   // his voice (world-voice.js), its words first in the bubble; whoever hears it needs no whistle as well
   }
   /* ── my own avatar first: who I am, what I can, which button ── */

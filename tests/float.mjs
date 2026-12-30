@@ -4,6 +4,7 @@
 //   · a bubble, then the window in its place, never two; Escape, the back button, the cross, a tap beside it and walking off end it, and the camera comes back;
 //   · it stands still while one types or a question is open; with little motion it doesn't drift; at Low nothing is written while nothing changes.
 //   node tests/float.mjs [part ...]     OUT=dir paints pictures. Needs a browser, as tests/center.mjs does.
+import { CORNERS } from "./corners-kit.mjs";
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = ms => new Promise(r => setTimeout(r, ms)), bad = []; let pass = 0; const check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : ": " + JSON.stringify(x).slice(0, 500))); if (process.env.TP_SAY) console.log(ok ? "ok  " : "BAD ", n, ok || x === undefined ? "" : JSON.stringify(x).slice(0, 300)); };
@@ -28,7 +29,7 @@ async function open(size, lang, o = {}){
   await p.goto(base + "/square.html?day=" + (o.night ? 0 : 1) + (o.q || ""), { waitUntil: "load" }); check(size + " " + lang + ": the village opens", await until(p, () => window.TPSquare && TPSquare.X && !!document.querySelector(".sq.open"), 240000), p.errs); await p.evaluate(() => { window.V = TPSquare.state().V; }); await p.evaluate(x => { window.__place = x; }, o.place || ""); await p.evaluate(merchant, o.at || AT); await p.waitForFunction(() => window.__m && __m.made(), { timeout: 240000 }); return p;
 }
 const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 100 }, ...a).then(() => true, () => false);
-const shot = (p, n) => process.env.OUT ? p.screenshot({ path: path.join(process.env.OUT, n + ".png") }) : null;
+const corners = async (p, n) => { const c = await p.evaluate(CORNERS).catch(() => []); check(n + ": every frame inside a frame is round alike (outer corner minus the gap)", !c.length, c); }, shot = async (p, n) => { await corners(p, n); if (process.env.OUT) await p.screenshot({ path: path.join(process.env.OUT, n + ".png") }); };
 const AT = [1.1, 7.6, -.12];
 /* who speaks: the village's own merchant (square.js), another place's put there by hand (window.__place), or, where there is no merchant.js, somebody made up with the same words */
 async function merchant(at){

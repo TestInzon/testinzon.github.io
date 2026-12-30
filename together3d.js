@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.915.0';
-import './house-show3d.js?v=2.915.0';
-import { MOVES, span } from './together-moves.js?v=2.915.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.916.0';
+import './house-show3d.js?v=2.916.0';
+import { MOVES, span } from './together-moves.js?v=2.916.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -144,6 +144,7 @@ export function company(o) {
     /* the picture itself: what the camera sees now, as large as it is drawn */
     awake() { if (real > .12) return true; for (const p of P.values()) if (p && p.what === 'pose' && p.act && !p.act.shut) { const u = p.w.material.userData.u; if (u && u.uLidL.value.x > .05) return false; } return true; },
     snap(ids) { if (!o.R) return null; settle(ids || shot || []); if (o.draw) o.draw(); else o.R.render(S, C); const s = o.R.domElement, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; },
+    mouth(id, w, h) { const p = P.get(id); if (!p) return null; v.set(p.x + Math.sin(p.q) * .24, p.y + Math.max(.4, topOf(p.w) - .46) + (p.act && p.act.high ? p.act.high : 0), p.z + Math.cos(p.q) * .24); const m = h / (2 * Math.tan(C.fov * Math.PI / 360) * Math.max(.5, v.distanceTo(C.position))); v.project(C); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, .46 * m]; },
     heads(w, h, f = { l: 0, t: 0 }) { const L = []; for (const p of P.values()) if (p) { v.set(p.x, p.y + topOf(p.w) + (p.act && p.act.high ? p.act.high : 0), p.z).project(C); L.push({ id: p.id, x: f.l + (v.x + 1) / 2 * w, y: f.t + (1 - v.y) / 2 * h, away: v.z > 1, far: C.position.distanceTo(p.w.root.position) }); } return L.sort((a, b) => b.far - a.far); },
     step(dt) { if (dead) return; const t = now(); real = clamp((t - wasT) / 1000, dt, .6); wasT = t; seen++; for (const p of P.values()) if (p) p.step(dt, t); if (sparks.length) glitter(dt); camera(real); },
     end() { dead = true; for (const p of P.values()) if (p) p.out(); P.clear(); me = null; }

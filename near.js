@@ -1,4 +1,4 @@
-/* near.js — v2.718.0, v2.889.0 · what can be done right here: one blue button, a white one, "more" for the rest, and the world's one line of words, for everybody who builds something in the world
+/* near.js — v2.718.0, v2.889.0 · what can be done right here: one blue button, a small round "+2" for the rest, and the world's one line of words, for everybody who builds something in the world
    ─────────────────────────────────────────────────────────────────
    The plan of the screen, agreed by the owner on 28 Dec 2026 ("All of it."): 13pages/friends-together/SCREEN.md. Whoever builds a thing registers it here; nobody draws a button.
      const near = TPNear({ host, me, yaw, lang, clock, busy, night, play, line, hold })
@@ -20,16 +20,18 @@
         o.told(what)  hears of both: the name of what was done, and "go:" with the id of what was pressed (folk.js gives no tip about what somebody has done)
         o.line(words, ms)  puts them on the page      o.hold()  true: only 0 and 1 come through (a verse window, a fish on the line)      o.fast()  true: flying or driving fast, so no hint begins or stands
      near.step(dt)   once a picture          near.now   the id that shows, "" for none          near.two   the id of the second one          near.list          near.press(id)          near.end()
-   near.more          the ids behind "more"          near.has(id)          can it be pressed just now, wherever it stands
+   near.more          the ids behind "+2", near.two the first of them          near.has(id)          can it be pressed just now, wherever it stands
    Which one is blue: the one I am in, else what one comes for (a door, a merchant, a stall) and looks at, else the nearest of those, then what merely waits (idle: a bench, a parked car, a boat), last the water.
    Nothing that can be done here hides anything else (the owner, 29 Dec 2026: "double triple interactions with things around you shouldn't override what can be pressed"):
-     two things: blue at the foot, white above it, both can be pressed. Keys E and F        three and more: a small round button on top of the two (beside the white one on a computer) says how many more, and opens them above it. Key X, then 1 to 9
+     one thing: the blue button. More: beside it, level with it, one small round button says how many more ("+2"). Never a second button with words (the owner, 30 Dec 2026: "let's make sure these
+     stacked controls look neat and not busy"). Pressed, all of it opens as one card: one column, one width, signs under signs and words under words. The blue one stays where it is, at the card's foot.
+     The card shuts with a choice, with a tap beside it, as one walks on, with the cross. Keys: E the blue one, F the second, X the card, then 1 to 9
    And nothing changes under a thumb: what stands there stays as long as it can be done. Whatever comes later takes the next free place and never moves the blue one; two change places only after
    .9 s in which the other one is wanted more, never while a finger is down; and who presses within .3 s of a change gets what stood there before, or nothing if that is gone.
    Held by tests/check-v2-near.js (the sums) and tests/near-all.mjs (somebody walks up to everything that is registered, from eight sides, until it touches). */
 (function(root){
 "use strict";
-var REACH = 2.5, HOLD = .4, SWAP = .9, THUMB = .3, SEE = .62, SIDE = 1.75, SLOW = .35, STAY = .5;      // metres; seconds; radians to each side that count as looking at it; from where on something lies behind me; and how much more a thing that shows already is allowed, radians and metres
+var TWICE = .35, REACH = 2.5, HOLD = .4, SWAP = .9, THUMB = .3, SEE = .62, SIDE = 1.75, SLOW = .35, STAY = .5;      // metres; seconds; radians to each side that count as looking at it; from where on something lies behind me; and how much more a thing that shows already is allowed, radians and metres
 function turn(a, b){ var d = b - a; return Math.abs(d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI); }
 /* how far p is from the way between a and b */
 function gap(a, b, x, z){ if (!b) return Math.hypot(a[0] - x, a[1] - z); var u = b[0] - a[0], v = b[1] - a[1], l = u * u + v * v, k = l ? Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / l)) : 0; return Math.hypot(a[0] + u * k - x, a[1] + v * k - z); }
@@ -48,7 +50,7 @@ function all(L, p, yaw, night, high, shown){
 }
 function picks(L, p, yaw, night, high){ return all(L, p, yaw, night, high).slice(0, 2).map(function(e){ return e.id; }); }
 function pick(L, p, yaw, night){ return picks(L, p, yaw, night)[0] || ""; }
-/* the places: S.ids, the first is blue, the second white, the rest behind "more". A: what all() says just now, t: seconds, still: a finger is down, or "more" is open */
+/* the places: S.ids, the first is blue, the rest behind "+2". A: what all() says just now, t: seconds, still: a finger is down, or "more" is open */
 function places(){
   var S = { ids: [], miss: {}, want: "", since: 0, step: function(A, t, has, still){
     var now = A.map(function(e){ return e.id; });
@@ -77,40 +79,45 @@ function queue(show){
     step: function(dt, hold, quick){ fast = !!quick; still += dt; if (cur) cur.up += dt; for (var i = Q.length - 1; i >= 0; i--) if (Q[i].rank === 3 && (Q[i].age += dt) > LATE) Q.splice(i, 1); if (cur && ((left -= dt) <= 0 || cur.rank === 3 && (fast || cur.can && !cur.can()))) next(hold); else if (!cur && Q.length) next(hold); } };
 }
 root.TPNear = function(o){
-  var words = queue(function(w, ms, e){ if (e && e.hint) kept(e.hint, kept(e.hint) + 1); if (o.line) o.line(w, ms); }), L = new Map(), P = places(), T = 0, can = [], dead = false, look = 0, open = false, finger = 0, b = button("nr-go", "E", 0), b2 = button("nr-go nr-two", "F", 1), more = el("button", "nr-more"), rest = el("div", "nr-rest");
+  var words = queue(function(w, ms, e){ if (e && e.hint) kept(e.hint, kept(e.hint) + 1); if (o.line) o.line(w, ms); }), L = new Map(), P = places(), T = 0, can = [], dead = false, look = 0, open = false, finger = 0, rest = el("div", "nr-rest"), list = document.createElement("div"), b = button("nr-go", "E", 0), more = el("button", "nr-more"), stood = null, AWAY = .7 /* metres one has walked on, and the card shuts */;
+  list.className = "nr-list"; rest.appendChild(list); if (root.TPCosy) TPCosy.seal(rest);
   more.type = "button"; more.hidden = rest.hidden = true; more.setAttribute("data-fades", "new"); rest.setAttribute("role", "group"); more.innerHTML = "<b></b><kbd aria-hidden='true'>X</kbd>"; more.setAttribute("aria-keyshortcuts", "X"); more.addEventListener("click", function(){ opened(!open); });
   function el(t, c){ var e = document.createElement(t); e.className = c; o.host.appendChild(e); return e; }
   function button(c, k, n, host){ var b = document.createElement("button"); b.type = "button"; b.className = c; b.hidden = true; b.setAttribute("data-fades", "new"); b.innerHTML = "<span class='nr-ic' aria-hidden='true'></span><b></b><kbd aria-hidden='true'>" + k + "</kbd>"; b.setAttribute("aria-keyshortcuts", k); b._s = ""; b._n = n; b._is = b._pre = null; b._at = -9; (host || o.host).appendChild(b);
-    b.addEventListener("pointerdown", function(){ finger = real() + 1.5; b._down = [meant(b), real()]; }); b.addEventListener("click", function(){ var d = b._down; b._down = null; press(d && real() - d[1] < 2 ? d[0] : b._is && b._is[0]); /* without a finger (a screen reader, Enter) it is what it says */ }); return b; }
+    b.addEventListener("pointerdown", function(){ finger = real() + 1.5; b._down = [meant(b), real()]; }); b.addEventListener("click", function(){ var d = b._down; b._down = null; if (d && real() < calm) return; press(d && real() - d[1] < 2 ? d[0] : b._is && b._is[0]); /* without a finger (a screen reader, Enter) it is what it says */ }); return b; }
   function real(){ return performance.now() / 1000; }      // a thumb's own time: T stays behind it where there are only a few pictures a second
   function lifted(){ finger = 0; }
   function ids(){ return P.ids.filter(function(id){ return L.has(id); }); }
   /* what a thumb meant: what stood there when it set off. Something that came in only just now wasn't meant; what it took the place of was, if it can still be done */
   function meant(b){ var w = b._pre; if (!w || real() - b._at >= THUMB) return b._is ? b._is[0] : ""; return can.indexOf(w[0]) >= 0 && L.has(w[0]) && L.get(w[0]).word === w[1] ? w[0] : null; }
-  function opened(v){ v = !!v && P.ids.length > 2; if (v === open) return; open = v; if (o.play) o.play(v ? "open" : "close"); draw(); }
+  /* a second tap in the same moment does nothing yet: the blue one has grown and lies where "+2" was a moment ago */
+  var calm = 0; function opened(v){ v = !!v && P.ids.length > 1; if (v === open) return; open = v; if (v) calm = real() + TWICE; var m = o.me(); stood = v && m ? [m.x, m.z] : null; if (o.play) o.play(v ? "open" : "close"); draw(); }
   function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else { e.go(); if (o.told) o.told("go:" + e.id); } look = 0; return true; }
   function other(e){ return !!e.when && (e.when === "night") !== !!(o.night && o.night()); }
   function kept(name, to){ var H = {}; try { H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}") || {}; if (to){ H[name] = to; localStorage.setItem("tp_near_hints", JSON.stringify(H)); } } catch(e){} return H[name] || 0; }
   function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) }); } words.say(w, x); }
   var done = {}; function did(name){ if (done[name]) return; if (o.told) o.told(name); done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
   function draw(){
-    var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 2), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off); paint(b2, P.ids[1], off);
-    if (b._w !== b._s){ b._w = b._s; o.host.style.setProperty("--nr-w", (b.offsetWidth || 0) + "px"); } if (b2._w !== b2._s){ b2._w = b2._s; o.host.style.setProperty("--nr-w2", (b2.offsetWidth || 0) + "px"); }
-    var s = n + "|" + open + ko; if (more._s !== s){ more._s = s; more.hidden = !n; more.classList.toggle("on", open); more.children[0].innerHTML = open ? "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' style='display:block'><path d='M6 6l12 12M18 6L6 18'/></svg>" : "+" + n; more.setAttribute("aria-label", open ? ko ? "닫기" : "Close" : ko ? "여기서 할 수 있는 것 " + n + "개 더" : n + " more here"); more.setAttribute("aria-expanded", open); }
-    rest.hidden = !open; for (var i = 0; i < Math.max(open ? n : 0, rest.children.length); i++) paint(rest.children[i] || button("nr-go nr-two nr-also", String(i + 1), i + 2, rest), open ? P.ids[i + 2] : "", off);
+    var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 1), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off);
+    var s = n + "|" + open + ko; if (more._s !== s){ more._s = s; more.hidden = !n; more.classList.toggle("on", open); o.host.classList.toggle("nr-open", open); more.children[0].innerHTML = open ? "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' style='display:block'><path d='M6 6l12 12M18 6L6 18'/></svg>" : "+" + n; more.setAttribute("aria-label", open ? ko ? "닫기" : "Close" : ko ? "여기서 할 수 있는 것 " + n + "개 더" : n + " more here"); more.setAttribute("aria-expanded", open); }
+    rest.hidden = !open; for (var i = 0; i < Math.max(open ? n : 0, list.children.length); i++) paint(list.children[i] || button("nr-go nr-also", String(i + 1), i + 1, list), open ? P.ids[i + 1] : "", off);
+    /* one width for all of them, as wide as the longest: asked for only when a word has changed */
+    var k = b._s + open + [].map.call(list.children, function(e){ return e._s; }).join(); if (k !== list._k){ list._k = k; o.host.style.removeProperty("--nr-card"); if (open){ list.classList.add("sizing"); b.classList.add("sizing"); var w = b.offsetWidth; [].forEach.call(list.children, function(e){ if (!e.hidden) w = Math.max(w, e.offsetWidth); }); list.classList.remove("sizing"); b.classList.remove("sizing"); o.host.style.setProperty("--nr-card", (w + 1) + "px"); } o.host.style.setProperty("--nr-w", (b.offsetWidth || 0) + "px"); }
   }
   function paint(b, id, off){ var e = id && !off ? L.get(id) : null, x = e && other(e), W = e && (x ? OTHER[e.when] : e.word), ko = o.lang && o.lang() === "ko", s = e ? id + "|" + W[ko ? 1 : 0] + "|" + e.icon : ""; if (s === b._s) return; b._s = s; b._pre = b._is; b._at = real(); b._is = e ? [id, e.word] : null; b.hidden = !e; if (!e) return; b.classList.toggle("soon", !!x); b.children[0].innerHTML = /</.test(e.icon || "") ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'>" + e.icon + "</svg>" : e.icon && typeof RRG !== "undefined" ? RRG.ic(e.icon) : ""; b.children[1].textContent = W[ko ? 1 : 0]; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
   function key(e){
     if (dead || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; var c = e.code, n = open && /^Digit([1-9])$/.exec(c), esc = open && e.key === "Escape"; if (c !== "KeyE" && c !== "KeyF" && c !== "KeyX" && !n && !esc) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || document.querySelector("[aria-modal='true']")) return;
-    if (n || esc){ /* while the rest lies open the digits are its own */ e.preventDefault(); e.stopImmediatePropagation(); if (esc) opened(false); else if (P.ids[+n[1] + 1]) press(P.ids[+n[1] + 1]); return; }
-    if (c === "KeyX" ? P.ids.length > 2 && !more.hidden && (opened(!open), 1) : c === "KeyF" ? P.ids[1] && press(meant(b2)) : press(meant(b))) e.preventDefault();
+    if (n || esc){ /* while the rest lies open the digits are its own */ e.preventDefault(); e.stopImmediatePropagation(); if (esc) opened(false); else if (P.ids[+n[1]]) press(P.ids[+n[1]]); return; }
+    if (c === "KeyX" ? P.ids.length > 1 && !more.hidden && (opened(!open), 1) : c === "KeyF" ? P.ids[1] && press(P.ids[1]) : press(meant(b))) e.preventDefault();
   }
-  addEventListener("keydown", key, true); addEventListener("pointerup", lifted); addEventListener("pointercancel", lifted);
+  /* a tap beside the card shuts it; that tap still does what it is for */
+  function beside(e){ if (open && !(e.target.closest && e.target.closest(".nr-rest, .nr-go, .nr-more"))) opened(false); }
+  addEventListener("pointerdown", beside, true); addEventListener("keydown", key, true); addEventListener("pointerup", lifted); addEventListener("pointercancel", lifted);
   return {
-    say: say, did: did, words: words, list: L, get now(){ return ids()[0] || ""; }, get two(){ return ids()[1] || ""; }, get more(){ return ids().slice(2); }, has: function(id){ return ids().indexOf(id) >= 0; }, get el(){ return b; }, press: press, open: opened,
+    say: say, did: did, words: words, list: L, get now(){ return ids()[0] || ""; }, get two(){ return ids()[1] || ""; }, get more(){ return ids().slice(1); }, has: function(id){ return ids().indexOf(id) >= 0; }, get el(){ return b; }, press: press, open: opened, get opened(){ return open; } /* is the card open */,
     add: function(e){ L.set(e.id, e); if (!P.ids.length) look = 0; }, drop: function(id){ if (L.delete(id) && P.ids.indexOf(id) >= 0) look = 0; /* its place is given away with the next picture: whoever comes straight back with another word keeps it */ },
-    step: function(dt){ if (dead) return; look -= dt; T += dt; if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2)); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast())); },
-    end: function(){ if (dead) return; dead = true; removeEventListener("keydown", key, true); removeEventListener("pointerup", lifted); removeEventListener("pointercancel", lifted); b.remove(); b2.remove(); more.remove(); rest.remove(); L.clear(); }
+    step: function(dt){ if (dead) return; look -= dt; T += dt; if (open && stood){ var m = o.me(); if (!m || Math.hypot(m.x - stood[0], m.z - stood[1]) > AWAY) opened(false); } if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2)); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast())); },
+    end: function(){ if (dead) return; dead = true; o.host.classList.remove("nr-open"); removeEventListener("pointerdown", beside, true); removeEventListener("keydown", key, true); removeEventListener("pointerup", lifted); removeEventListener("pointercancel", lifted); b.remove(); more.remove(); rest.remove(); L.clear(); }
   };
 };
 root.TPNear.pick = pick; root.TPNear.picks = picks; root.TPNear.all = all; root.TPNear.gap = gap; root.TPNear.places = places; root.TPNear.queue = queue; if (typeof module !== "undefined") module.exports = { pick: pick, picks: picks, all: all, gap: gap, places: places, queue: queue, reading: reading };

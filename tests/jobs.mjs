@@ -4,11 +4,12 @@
 //   · every window at every size, EN + KO: nothing over the side, nothing cut, 44 px for a finger; the way's sign never lies on the stick, the bag, Jump or the blue button;
 //   · the pins of the map lie clear of each other, and a tap on one leads there; a refresh keeps the job; the language changes under the open board.
 //   node tests/jobs.mjs [part ...]      parts: first, play, windows, map. OUT=dir paints pictures. Needs a browser, as tests/center.mjs does.
+import { CORNERS } from "./corners-kit.mjs";
 import fs from "fs"; import { village } from "./village-kit.mjs";
 const OUT = process.env.OUT, ONLY = process.argv.slice(2), part = n => !ONLY.length || ONLY.includes(n), sleep = ms => new Promise(r => setTimeout(r, ms)), bad = []; let pass = 0; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : ": " + JSON.stringify(x).slice(0, 500))); if (process.env.TP_SAY) console.log(ok ? "ok  " : "BAD ", n, ok || x === undefined ? "" : JSON.stringify(x).slice(0, 300)); };
 const K = await village(); if (!K){ console.log("jobs: NOT RUN, no browser here. Take each job of the board in square.html and hand it in."); process.exit(0); }
-const pic = async (p, n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); }, run = (p, n = 12) => p.evaluate(async n => { for (let i = 0; i < n; i++){ ff(.15, 20); await new Promise(r => setTimeout(r, 60)); } }, n);
+const corners = async (p, n) => { const c = await p.evaluate(CORNERS).catch(() => []); check(n + ": every frame inside a frame is round alike (outer corner minus the gap)", !c.length, c); }; const pic = async (p, n) => { await corners(p, n); if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); }, run = (p, n = 12) => p.evaluate(async n => { for (let i = 0; i < n; i++){ ff(.15, 20); await new Promise(r => setTimeout(r, 60)); } }, n);
 async function open(size, lang, o = {}){
   const p = await K.open(size, lang, Object.assign({ blind: !OUT }, o)); await K.hand(p); await p.evaluate(async o => {
     window.S = TPSquare; if (!o.first) rrgPrefAdopt("worldPostieMet", true), rrgSavePref("worldPostieMet", true); for (let i = 0; i < 200 && !(S.jobs && S.jobs.made() && S.jobs.light && V.beyond && V.beyond.ready && (V.beyond.lands || {}).harvest && V.beyond.lands.circuit && V.moves.G.known); i++){ ff(.2, 20); await new Promise(r => setTimeout(r, 120)); }

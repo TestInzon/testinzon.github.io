@@ -16,7 +16,7 @@ check("the comic button leaves out every shared window", shared.every(c => btn.i
 // 2. One size of a kind stands in selector.css, and the sheets take it from there.
 const sel = css["selector.css"];
 for (const t of ["--btn", "--btn-small", "--close", "--window", "--window-shadow"]) check("selector.css sets " + t + ", and it is used", new RegExp(":root\\{[^}]*" + t + ":").test(sel) && Object.values(css).some(c => c.includes("var(" + t)));
-const again = Object.entries(css).filter(([f, c]) => f !== "selector.css" && /(^|[{;\s])--(btn|btn-small|close|window|window-shadow)\s*:/.test(c)).map(x => x[0]); check("nobody else sets them", !again.length, again);
+const again = Object.entries(css).filter(([f, c]) => f !== "selector.css" && f !== "cosy.css" /* the warm look gives the world and My house their own window shadow, held by check-v2-cosy.js */ && /(^|[{;\s])--(btn|btn-small|close|window|window-shadow)\s*:/.test(c)).map(x => x[0]); check("nobody else sets them", !again.length, again);
 const closers = Object.entries(css).flatMap(([f, c]) => [...c.matchAll(/([^{}]*\.(?:tc-close|sd-sheet-close|rv-close|cp-x|lv3-pop-x))\s*\{([^{}]*)\}/g)].filter(m => /[;{\s]width:/.test(" " + m[2]) && !/width:var\(--close/.test(m[2])).map(m => f + " " + m[1].trim())); check("a round button that closes a window never types its own size", !closers.length, closers);
 
 // 3. Whoever has the bar at the top has all it opens. busy.html lacked the sheets and scripts of the shells and the change of character: your photo's window looked broken there, and a press did nothing.

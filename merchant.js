@@ -224,7 +224,7 @@ function stand(o){
   function shelf(tab){ return function(){ open({ place: o.place, tab: tab, f: f, given: given }); }; }
   function talk(){
     if (f && f.open) return; if (root.TPWorld) TPWorld.meet(o.place); if (M){ M.talk(true); M.hello(); } var g = V.G.me, q = g && Math.atan2(at[0] - g.x, at[1] - g.z); if (g && Math.abs(Math.atan2(Math.sin(q - g.q), Math.cos(q - g.q))) > .4) V.G.to(g.x, g.z, q);
-    f = root.TPFloat({ V: V, host: o.host, at: [at[0], at[1]], high: .92, calm: o.calm, play: function(k){ sound(k); }, label: t("who"),
+    f = root.TPFloat({ V: V, host: o.host, at: [at[0], at[1]], high: .92, calm: o.calm, play: function(k){ sound(k); }, label: t("who"), who: t("who"),
       back: function(){ if (X && X.asking && !X.busy){ X.asking = ""; paint(); return true; } return false; },
       done: function(){ if (M){ M.talk(false); } f = null; } });
     sound("open"); f.say(t("ask0"), [verse() ? { word: t("verse"), main: true, go: function(){ press0(); } } : 0, { word: t("buy"), main: !verse(), go: shelf("buy") }, { word: t("sell"), go: shelf("sell") }].filter(function(x){ return !!x; }));

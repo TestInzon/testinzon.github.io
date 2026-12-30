@@ -75,7 +75,7 @@
   /* v2.463.0: the room fills the window, the choices lie over it. This measures which part stays free (for the camera and for what stands on the
      picture), and folds the choices away for a look at the whole garage. A friend's garage uses the same. */
   window.TPHouseFrame = (function(){
-    var $ = function(id){ return document.getElementById(id); }, side = document.querySelector(".hs-side"), folded = false, told = function(){}, drag = null, shift = 0;
+    var $ = function(id){ return document.getElementById(id); }, side = document.querySelector(".hs-side"), wax = window.TPCosy && TPCosy.seal(side) /* its edge (cosy.js) */, folded = false, told = function(){}, drag = null, shift = 0;
     if (!side || !$("hsFold")) return { lay: function(b, h){ b.innerHTML = h; }, set: function(){}, still: function(){}, fold: function(){}, sheet: function(){ return false; }, onChange: function(){} };
     function sheet(){ return getComputedStyle(side).getPropertyValue("--lay").trim() === "sheet"; }
     function say(){ var k = RRG.langPref() === "ko" ? 1 : 0, b = $("hsFold"), t = folded ? ["Open the panel", "창 열기"][k] : ["See the whole garage", "차고 전체 보기"][k], h = RRG.ic(folded ? "left" : "right") + "<i></i>"; if (b._h !== h){ b._h = h; b.innerHTML = h; } b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-expanded", String(!folded)); if ($("hsGrip")) $("hsGrip").setAttribute("aria-label", ["How wide the panel is", "창의 너비"][k]); }

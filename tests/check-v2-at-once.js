@@ -18,5 +18,5 @@ for (const f of F.pages()){
 /* what may come next waits until the village is here */
 check("ahead.js waits for a page that is still bringing its place", /TPComing/.test(read("ahead.js")) && /TPComing = function/.test(read("square.js")));
 /* a name over a head: its size is asked only when it changes, or the page is laid out again for each person in every picture */
-{ const s = read("square.js"), a = s.indexOf("function tagsDraw"), t = s.slice(a, s.indexOf("\n}", a)); check("names over heads: sizes are kept", (t.match(/t\.offsetWidth/g) || []).length === 1 && /t\._k !== key/.test(t)); }
+{ const s = read("square.js"), a = s.indexOf("function tagsDraw"), t = s.slice(a, s.indexOf("\n}", a)); check("names over heads: sizes are kept", (t.match(/measured\(t\)/g) || []).length === 2 && !/t\.offsetWidth/.test(t) && /t\._k !== key[^\n]*measured\(t\)/.test(t) && /_h !== h\)\{[^\n]*measured\(t\)/.test(t)); }
 console.log(bad.length ? "FAIL\n  " + bad.join("\n  ") : "ok: " + ok + " checks"); process.exit(bad.length ? 1 : 0);

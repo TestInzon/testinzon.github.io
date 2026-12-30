@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.916.0] — 2026-12-30 AEDT — Speech bubbles point at the speaker, and stacked buttons are one tidy card
+
+- **Why:** the owner, 30 Dec 2026: "when speaking to people, speech bubbles should properly point to that character", and "let's make sure these stacked controls look neat and not busy"
+- **Bubbles:** one soft, short tail for everybody who speaks (say-tail.js): merchants, doves, the quokka, the guide, friends' words over their heads. It points at the mouth from any side, goes along while people walk, and bends to the edge when they are out of view. The bubble comes close instead of growing a long tail, and the speaker's name stands on it
+- **Buttons:** several things at one spot are one blue button with words and a small "+2" beside it. Tapped, one card: one column, one width. The blue one never moves; on a phone the picture slides aside so that one's own character stays in view. Keys E, F, X, 1 to 9 as before
+- **Round map** (the owner: "Ensure the minimap is nice sizing and location aesthetically and functionally"): with its ring a quarter of a small phone's width instead of a third, 104 on an open Fold, up to 128 on a computer, 72 on a phone on its side with its name beside it. It stands in line with the stick and the face button and never moves with the length of its name. Its N (북) is whole again, the rim cut it off
+- **On a computer** the blue button stands above the row where the two would meet, now that some avatars have a fourth button there
+- **The door's drawing** was cut flat at the top, now it is round
+- **Names:** while a line stands at the top a name rests, it was pushed down onto the face
+- **For the code:** the warm look of the world and My House is on main but not switched on yet (cosy.css, cosy.js): open a page with ?cosy=1 to see it. How to use it: 13pages/friends-together/cosy-screen/COSY.md
+- **Corners** (the owner, of a seam in the new look: "Stitching should match the curve of the button. Prevent this"): tests/corners-kit.mjs now looks at every line, seam and box inside a shape, also those drawn by ::before and ::after, on every page and in the world's windows; check-v2-close.js reads the sheets
+- **Checks:** check-v2-tail, check-v2-cosy; near-all.mjs opens the card at six sizes, EN and KO
+- **Status:** On Test, not on Live. No Firebase change. Real phones not tried yet
+
 ## ✨ [2.915.0] — 2026-12-30 AEDT — Ten villagers stroll in 13 Overworld, with tips and their own stories
 
 - **The owner, 30 Dec 2026:** "Random villagers as well to talk to who give tips and/or share their difficult but rewarding and hopeful journey memorising Revelation", "The 15 biomes should also have civilians walking around"

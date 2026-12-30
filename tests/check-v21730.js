@@ -152,6 +152,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_whole_way: 1,
     // how light the 3D has to be on this device (TPGL in app-common.js)
     tp_ease: 1, tp_ease_most: 1, tp_gfx: 1,
+    // whether this tab was opened to look at the warm look before everybody has it (cosy.js)
+    tp_cosy: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };
