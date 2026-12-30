@@ -325,6 +325,9 @@ def layout():
     ns=13; dz=(STAIR[1]-STAIR[2])/ns
     for k in range(ns):
         y=STAIR[3]*(k+1)/ns; z=STAIR[1]-dz*(k+.5); W['near9' if 0 else near(0.01,-20)].add(box(STAIR[0]*2,.24,dz+.10,.03),['#ddd0c4','#d3c5b9'][k%2],M((0,y+.08,z)),var=.03)
+    # the landing at their foot: four slabs let into the grass, and the path begins under them. (Dec 30: the path's round end ran up into the last step, and because the world is round the long step sank five centimetres in its middle: the
+    # end showed through it as a black strip. What is wide lies in pieces; tests/village-whole.mjs looks for the black.)
+    for k in range(4): w=(STAIR[0]*2+.7)/4; W[near(0.01,-20)].add(box(w-.03,.5,1.25,.035),['#d3c5b9','#ddd0c4','#cbbdb1','#d8cabd'][k],M(((k-1.5)*w,STAIR[3]+.055-.25+.004*(k%2),STAIR[2]-.60)),var=.03)
     # the wall that holds the square up, seen from the park
     n=40; V=[];F=[]
     for k in range(n+1): t=-lim-.12+(2*lim+.24)*k/n; x,z=(PLAZA+.42)*math.sin(t),-(PLAZA+.42)*math.cos(t); V+=[(x,.05,z),(x*1.03,min(-.2,gy(x*1.06,z*1.06))-.4,z*1.03)]
@@ -391,7 +394,7 @@ def layout():
     while rs[-1]<EDGE+2: rs.append(min(EDGE+2.01,rs[-1]+max(.8,(rs[-1]-12)*.075)))
     nr=len(rs)-1; na=144; V=[]
     for r in rs:
-        for k in range(na): a=TAU*k/na; x,z=r*math.cos(a),r*math.sin(a); st=abs(x)<STAIR[0]+.2 and STAIR[2]-.2<z<STAIR[1]+1; V.append((x,gy(x,z)-(.06 if r<18 else .35 if st else 0),z))
+        for k in range(na): a=TAU*k/na; x,z=r*math.cos(a),r*math.sin(a); st=abs(x)<STAIR[0]+.2 and STAIR[2]+.4<z<STAIR[1]+1; V.append((x,gy(x,z)-(.06 if r<18 else .35 if st else 0),z))
     V=np.array(V); F=np.array([t for i in range(nr) for k in range(na) for a,b in ((i*na+k,i*na+(k+1)%na),) for t in ((a,b,a+na),(b,b+na,a+na))]); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c])
     land=(V,F)
     over=[]
@@ -399,13 +402,13 @@ def layout():
     stream.grade(gy,WATER,over); V,F=stream.carve(land); c=V[F].mean(1); nm=np.array([bare(a,b) for a,_,b in c]) # all of it at once, or the pieces wouldn't meet where they were made finer
     for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),landc,var=0)
     for ri,P in enumerate(RC):
-        P=P[np.hypot(P[:,0],P[:,1])>(PLAZA+.3 if ri else 25.9)]; n=len(P); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; hw=1.9 if ri<4 else 1.2
+        P=P[np.hypot(P[:,0],P[:,1])>(PLAZA+.3 if ri else 26.7)]; n=len(P); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; hw=1.9 if ri<4 else 1.2
         for i in range(n):
             d=np.array([-t[i,1],t[i,0]]); r=np.hypot(*P[i])
-            for q,s in enumerate((-1,-.45,.45,1)): p=P[i]+d*s*(hw+.12*(R(i*4+q+ri)-.5)); V.append((p[0],gy(*p)+(.06+min(r,130)*.0024)*(1 if abs(s)<1 else .2),p[1]))
+            for q,s in enumerate((-1,-.45,.45,1)): p=P[i]+d*s*(hw+.12*(R(i*4+q+ri)-.5)); V.append((p[0],gy(*p)+(.06+min(r,130)*.0024)*(1 if abs(s)<1 else .2)*(min(1,.15+max(0,r-27.2)/2) if ri==0 else 1),p[1]))
         F=np.array([t_ for i in range(n-1) for q in range(3) for t_ in ((i*4+q,i*4+q+1,i*4+q+4),(i*4+q+1,i*4+q+5,i*4+q+4))]); V=np.array(V); cz=V[F].mean(1)
         if ri==0:
-            F=F[(cz[:,2]>-50.5)|(cz[:,2]<-76)]; cz=V[F].mean(1); q0=math.atan2(-t[0,0],-t[0,1]); W['bare%d'%sec(P[0,0],P[0,1],8,PI/8)].add(([(P[0,0],gy(*P[0])+.12,P[0,1])]+[(P[0,0]+hw*math.sin(q0+(a/8-.5)*PI),gy(*P[0])+.10,P[0,1]+hw*.55*math.cos(q0+(a/8-.5)*PI)) for a in range(9)],[(0,a+1,a+2) for a in range(8)]),'#d2b88f',var=0)
+            F=F[(cz[:,2]>-50.5)|(cz[:,2]<-76)]; cz=V[F].mean(1) # it begins under the landing at the foot of the stairs
         nm=np.array([bare(a,b) for a,_,b in cz])
         for n_ in sorted(set(nm)): W[n_].add(stream.carve((V,F[nm==n_])),lambda V:hexc('#d2b88f')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0)
     # the river through the middle: its bridges, then its bed. Two on the square, one below the stairs, one on the way to the mill

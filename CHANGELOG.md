@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.899.0] — 2026-12-30 AEDT — The gold 13 is cut cleanly, and the big stairs have a landing
+
+- **Fountain:** the 13 is made anew from the logo's own curves: one closed outline a figure, a slanting edge that runs out to nothing at every tip and between the feathers, so nothing lies in folds any more. The 3's lowest feather shows its whole curve on the stone. The outline is the logo's, unchanged. Gold is painted from deep at the foot to bright at the crown and catches sky, sun and stone.
+- **Big stairs:** a black strip lay across the last step. The path's round end ran up into it, and because the world is round the long step sinks five centimetres in its middle, so the unlit end showed through. The path begins under a landing of four slabs now.
+- **For the code:** solid() in tools/blender/places/logo13.py cuts any outline into such a body (needs triangle and shapely, tools/painted/README.md).
+- **Checks:** folds() in tests/model-kit.mjs finds faces of one piece that go through each other, in everything painted; village-whole.mjs finds whatever is black where one walks; check-v2-square measures the new 13 on its stone.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## ⛵ [2.898.0] — 2026-12-30 AEDT — The map leads to boats, your parked vehicle and the slide
 
 - **Why:** the owner, 30 Dec 2026: "Maybe they can set waypoints to special vehicles like the boats and whatnot"

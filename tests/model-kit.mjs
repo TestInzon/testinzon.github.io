@@ -6,6 +6,8 @@
         back      one looks at the back of a face, so through a wall or into a hollow (a missing underside, a face turned the wrong way)
         loose     a part touches nothing of the rest, and not the ground
         flicker   two faces of different colour lie in each other, less than two millimetres apart, so they flicker
+        beside    a post, a figure whose foot hangs beside the top it should stand on
+        fold      a part goes through itself or lies in folds
         thin      something thinner than a wire (6 mm): it breaks up into dots a few steps away
      eyes(soup, spots, looks)  from spots in a place: the first thing a look meets is never the back of a face
    Nothing is drawn here; the pictures come from tools/model-sheet.mjs. Runs in node, a thing of 20,000 triangles takes about a second. */
@@ -55,6 +57,20 @@ export function beside(soup, o = {}) {
     if (h[0] > h[1]) continue; /* it touches nothing: "loose" says so */ if (g[1] - g[0] > tall * .6 && Math.max(h[1] - h[0], h[3] - h[2]) > Math.max(...wide) * .5) continue; /* a window, a shelf: its whole back is on a wall */ if (c[0] / area > h[0] - wide[0] * .08 && c[0] / area < h[1] + wide[0] * .08 && c[1] / area > h[2] - wide[1] * .08 && c[1] / area < h[3] + wide[1] * .08) continue;
     found.push({ what: 'beside', n: off.length, where: R(q), size: +(off.length / F.size).toFixed(2) }); }
   return found; }
+/* ── folded over itself ── (the owner, 30 Dec 2026, of the 13: "Are there some anomalies on the model itself? Could it be cut cleaner?": a bevel laid round an outline with points by moving every point the same
+   way lies in folds where two sides meet.) Inside one part, two faces that don't belong side by side go through each other.
+   Whatever is put together out of several parts may stand in each other as it likes. seen: how long the crossings are together, in metres */
+export function folds(soup, o = {}) {
+  const V = soup.tri, n = V.length / 9, P = parts(soup, .2), found = [], by = new Map(); for (let i = 0; i < n; i++) { if (soup.soft && soup.soft[i]) continue; const k = P.of[i]; if (P.box[k].n < (o.least || 40)) continue; /* a leaf, a stem */ if (!by.has(k)) by.set(k, []); by.get(k).push(i); }
+  const at = (i, k) => [V[i * 9 + k * 3], V[i * 9 + k * 3 + 1], V[i * 9 + k * 3 + 2]], same = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 3e-4, nor = i => { const m = cross(sub(at(i, 1), at(i, 0)), sub(at(i, 2), at(i, 0))), l = len(m); return l > 1e-10 ? m.map(v => v / l) : null; };
+  /* where the edge a-b goes through triangle j */ const pierce = (a, b, j) => { const A = at(j, 0), u = sub(at(j, 1), A), w = sub(at(j, 2), A), d = sub(b, a), p = cross(d, w), D = u[0] * p[0] + u[1] * p[1] + u[2] * p[2]; if (Math.abs(D) < 1e-12) return null; const t = sub(a, A), x = (t[0] * p[0] + t[1] * p[1] + t[2] * p[2]) / D; if (x < .001 || x > .999) return null; const q = cross(t, u), y = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / D; if (y < .001 || x + y > .999) return null; const h = (w[0] * q[0] + w[1] * q[1] + w[2] * q[2]) / D; return h > .001 && h < .999 ? a.map((v, k) => v + d[k] * h) : null; };
+  for (const [k, L] of by) { const b = P.box[k], S = Math.max(...b.hi.map((v, i) => v - b.lo[i])), C = Math.max(.02, Math.sqrt(b.area / L.length) * 1.6), bins = new Map(), N = L.map(nor); let long = 0, times = 0, where = null;
+    L.forEach((i, a) => { if (!N[a]) return; const lo = [0, 1, 2].map(c => Math.floor(Math.min(V[i * 9 + c], V[i * 9 + 3 + c], V[i * 9 + 6 + c]) / C)), hi = [0, 1, 2].map(c => Math.floor(Math.max(V[i * 9 + c], V[i * 9 + 3 + c], V[i * 9 + 6 + c]) / C)); if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 4000) return; for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const g = x + ',' + y + ',' + z, q = bins.get(g); if (q) q.push(a); else bins.set(g, [a]); } });
+    const done = new Set(); for (const q of bins.values()) for (let e = 0; e < q.length; e++) for (let f = e + 1; f < q.length; f++) { const a = Math.min(q[e], q[f]), c = Math.max(q[e], q[f]), g = a * L.length + c; if (done.has(g)) continue; done.add(g); const i = L[a], j = L[c]; let common = 0; const X = [at(i, 0), at(i, 1), at(i, 2)], Y = [at(j, 0), at(j, 1), at(j, 2)]; for (const x of X) if (Y.some(y => same(x, y))) common++; if (common === 3) continue; /* the two sides of a leaf */
+        if (common === 2) continue; /* neighbours: the two sides of a cloth, two boards that touch */
+        const H = []; for (let r = 0; r < 3; r++) { let h = pierce(X[r], X[(r + 1) % 3], j); if (h) H.push(h); h = pierce(Y[r], Y[(r + 1) % 3], i); if (h) H.push(h); } if (!H.length) continue; const l = H.length > 1 ? len(sub(H[0], H[1])) : 0; if (l < .001) continue; long += l; times++; where = where || H[0]; }
+    if (long > (o.seen || Math.max(.16, S * .03)) && times > 2) found.push({ what: 'fold', n: times, where: R(where), size: +long.toFixed(2) }); }
+  return found; }
 export function alone(soup, o = {}) {
   const n = soup.tri.length / 9, found = []; if (!n) return found; const K = net(soup), S = Math.max(...K.size), P = parts(soup), c = mid(K), r = len(K.size) / 2, side = i => soup.side ? soup.side[i] : 0, soft = i => soup.soft ? soup.soft[i] : 0, hue = i => soup.hue ? soup.hue[i] : 0;
   /* from all round, a little from below and from above: a net of looks side by side */
@@ -72,7 +88,7 @@ export function alone(soup, o = {}) {
     const glow = new Set(); P.box.forEach((b, i) => glow.add(i)); for (let i = 0; i < n; i++) if (!soft(i)) glow.delete(P.of[i]); const airy = new Set(all.map(q => q.g)); P.box.forEach((b, i) => { if (!glow.has(i)) airy.delete(root(i)); }); all.forEach((q, i) => { if (!i || airy.has(q.g) /* a glow, a pane, a shade */ || feet.has(q.g) && !o.whole || Math.max(...q.hi.map((v, k) => v - q.lo[k])) < (o.small || .2)) return; found.push({ what: 'loose', n: q.n, where: R(mid(q)), size: +Math.max(...q.hi.map((v, k) => v - q.lo[k])).toFixed(2) }); }); }
   /* thin: by how much skin a part has for its length */
   P.box.forEach((b, i) => { const s = b.hi.map((v, k) => v - b.lo[k]), l = len(s); if (l < .12) return; const w = b.area / l / 2 /* about how wide it is on average */; if (w < (o.thin || Math.min(.006, S * .002)) /* a small thing is looked at from near */) found.push({ what: 'thin', n: b.n, where: R(mid(b)), size: +(w * 1000).toFixed(1) }); });
-  found.push(...beside(soup, { ground: o.ground })); found.looks = looks; return found;
+  found.push(...beside(soup, { ground: o.ground })); if (o.folds) found.push(...folds(soup)); found.looks = looks; return found;
 }
 /* ── in a place ── spots: [[x, y, z] of an eye]; looks: how far up or down, 24 of each all round */
 export function eyes(soup, spots, looks = [-.05, .12, .3, .5, .8], far = 40, cell = 1) {

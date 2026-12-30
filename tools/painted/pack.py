@@ -1,7 +1,7 @@
 """pack.py OUT : every model of farm.py in three finenesses, packed small: OUT/farm.gz (all) and OUT/farm-s.gz (for weak devices: without the finest). pack.py OUT trees : OUT/trees.gz and trees-s.gz from trees.py. pack.py OUT village : OUT/village-things.gz and village-things-s.gz from village.py (pack.py OUT village board: only that one anew). Read by painted3d.js
 A model's points: place (int16 in its box), normal (int8), colour (uint8, square root), mark (edge, kind, sky: uint8), eight suns (uint8), brush strokes' uv (int16, 1/256). `walls` : what stops one there and
 how high it is, seen from above in cells of 20 cm, for world-ground.js"""
-import sys,json,gzip,struct,time; import farm as X; from farm import *; from scipy import ndimage as ni
+import os,sys,json,gzip,struct,time; import farm as X; from farm import *; from scipy import ndimage as ni
 NAMES='barn pump wheel tail silo bale scarecrow fence cart gate sunflower pumpkin hen sheaf'.split(); SOLID='barn silo cart pump gate'.split()
 def walls(k,c=.2):
     V=np.concatenate([p['V'] for p in k]); F=[];n=0
@@ -19,7 +19,8 @@ def walls(k,c=.2):
 def one(name,l,d=None):
     W=None
     if d is None: lod(l); k=globals()[name](); W=walls(k) if l==0 and name in SOLID else None; d=build(k,cull=True,rays=32)
-    P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(np.maximum(hi-lo,1e-3)/65535,.0015); # a millimetre and a half is fine enough, and packs in half the room
+    P=d['P']; lo,hi=P.min(0),P.max(0); s=np.maximum(np.maximum(hi-lo,1e-3)/65535,.0003 if name=='fountain' else .0015); # the 13's curves ask for finer steps
+    # a millimetre and a half is fine enough, and packs in half the room
     q=np.round((P-lo)/s).astype(np.int64); n=len(P)
     mark=np.stack([d['E'],d['K']/8,np.round(d['AO']*24)/24],1); uv=np.round(d['UV']*256).astype(np.int64); uv-=(np.floor(uv.mean(0)/256)*256).astype(np.int64); uv=uv.clip(-32767,32767)
     # neighbours in memory are neighbours in the picture: deltas pack better
@@ -39,7 +40,7 @@ if __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and wha
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
 elif __name__=='__main__' and sys.argv[2:]==['village']: # what stands on the village's square and round it (village.py), one process for each model: OUT/village-things.gz and village-things-s.gz
-    import village as V; from concurrent.futures import ProcessPoolExecutor as E_
+    import village as V; V.NAMES=[n for n in V.NAMES if n in os.environ.get('ONLY',' '.join(V.NAMES)).split()]; from concurrent.futures import ProcessPoolExecutor as E_
     def job(a): n,l=a; return one(n,l,V.made(n,l))
     J=[(n,l) for n in V.NAMES for l in (0,1)]
     with E_(4) as e: made=dict(zip(J,e.map(job,J)))
