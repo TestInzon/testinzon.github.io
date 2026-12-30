@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.936.0] — 2026-12-30 AEDT — The bag's tiles land in their own place
+
+- **Why:** the browser tests of the new look (v2.934.0): the tiles rose nine pixels while they came in, so a very quick finger could be a little off
+- **Now:** each tile grows on the spot, all are there in under a third of a second.
+- **Came with v2.934.0 and wasn't written there:** "Show how you feel" no longer stays beside the telescope's own buttons
+- **Checks:** world-screen.mjs waits until an opening window stands still before it taps; corners-kit.mjs knows a portrait that is a hair wider than high as round
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.935.0] — 2026-12-30 AEDT — Campfires that give new strength, and friends who do
 
 - A campfire by Village Square and one by the lake, billy tea at Harvest's farm, a warm spring in the Mountain's snow, a fire basket at the circuit's pits. Seats for six each. After five seconds of sitting everybody there is **energised**: for 24 hours each thing that pays shells pays 1 more, never more than that, and again sets it back to the full time. Never above the day's 600.
