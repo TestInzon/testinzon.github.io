@@ -5,13 +5,16 @@
        more   how high something stands there that came later (a parked car, a merchant), or -99
      G.floor(x, z, y)  G.wall(x, z, y)  G.kind(x, z, y)  G.sea(x, z)  G.out(x, z)  G.soft(x, z, y)      see move-core.js
      G.bed(x, z)   how high the bed lies under the water, also below a bridge, or -99       G.level(x, z)   how high the water stands
+     G.roof(x, z, y)   what one's head meets in a room, 99 anywhere else
      G.above(x, z)     the highest one could stand there, or -99       G.base(x, z, y)   is that the walk map's own ground? */
 (function(root){
 "use strict";
 var NO = -99;
 function unpack(f, d){ var T = new Float32Array(f.n * f.n).fill(NO), s = atob(d), i = 0, at = 0, a = 0; function two(){ var v = s.charCodeAt(i) | s.charCodeAt(i + 1) << 8; i += 2; return v; } while (i < s.length){ at += two(); for (var n = two(); n > 0; n--){ var b = s.charCodeAt(i++); a = b === 255 ? two() : a + b - 127; T[at++] = f.lo + a * f.k; } } return T; }
 root.moveGround = function(o){
-  var M = o.map, OPEN = M.open || M.free, f = o.tops, T = f ? unpack(f, f.d) : null, U = f && f.e ? unpack(f, f.e) : null, n = f ? f.n : 0, c = f ? f.c : 1, X = f ? f.x : 0, Z = f ? f.z : 0, STEP = .5, more = o.more || function(){ return NO; }, R = o.reach || 104;
+  /* the land and the houses as they are for whoever stands outside: the rooms (room-core.js) are asked first, below */
+  var M0 = o.map, M = Object.create(M0); ["free", "height", "kind"].forEach(function(k){ M[k] = function(x, z){ return (M0.outer || M0)[k](x, z); }; });
+  var OPEN = M.open || M.free, f = o.tops, T = f ? unpack(f, f.d) : null, U = f && f.e ? unpack(f, f.e) : null, n = f ? f.n : 0, c = f ? f.c : 1, X = f ? f.x : 0, Z = f ? f.z : 0, STEP = .5, more = o.more || function(){ return NO; }, R = o.reach || 104;
   var S = null; if (f && f.s){ S = new Uint8Array(n * n); var b_ = atob(o.light && f.sl || f.s), p_ = 0, v_ = 0; for (var q_ = 0; q_ < b_.length;){ var l_ = 0, h_ = 0, y_; do { y_ = b_.charCodeAt(q_++); l_ += (y_ & 127) * Math.pow(2, h_); h_ += 7; } while (y_ > 127); if (v_) S.fill(1, p_, p_ + l_); p_ += l_; v_ ^= 1; } }
   /* does something stand there at the height of a body? What only hangs above, an eave, an awning, stops nobody; from above it carries */
   function solid(x, z){ var i = Math.floor((x - X) / c), j = Math.floor((z - Z) / c); return i < 0 || j < 0 || i >= n || j >= n || S[j * n + i] === 1; }
@@ -50,6 +53,9 @@ root.moveGround = function(o){
     sea: sea, out: function(x, z){ return !M.land && x * x + z * z > R * R; }, back: function(x, z){ return M.land && !M.home(x, z) ? M.edge(x, z) : null; }, who: function(x, z){ return more(x, z) > -90 || far(x, z) && wing(x, z) > -90 || x > 4000 && !!M.hall && M.hall.who(x - 5000, z); }, soft: function(){ return 0; }, chute: function(x, z, y, room){ return x < 4000 && far(x, z) && M.land.chute ? M.land.chute(x, z, y, room) : null; }, ride: function(s, I, dt){ return root.TPSlide ? root.TPSlide.ride(s, I, dt) : "out"; },
     above: function(x, z){ return far(x, z) ? Math.max(M.top(x, z), M.crown(x, z)) : Math.max(cell(x, z), low(x, z), Math.max.apply(null, late(x, z))); }, base: function(x, z, y){ return M.free(x, z) && Math.abs(y - M.height(x, z)) < .3; }, cell: cell, get known(){ return !!T; }
   };
+  /* the rooms one can walk into (room-core.js, village-rooms.js): in there their floor, their walls, what stands in them */
+  function inside(n, last){ var was = G[n]; G[n] = function(x, z, y){ var R = M.rooms, a = R && x < 4000 ? R[n](x, z, y, was) : undefined; return a === undefined ? was(x, z, y) : a; }; } inside("floor"); inside("wall"); inside("kind"); inside("base"); G.side = function(s){ var R = M.rooms; if (R) R.side(s); };
+  var who = G.who; G.who = function(x, z, s){ return who(x, z) || !!M.rooms && x < 4000 && M.rooms.who(x, z, s); }; G.roof = function(x, z, y){ return M.rooms && x < 4000 ? M.rooms.roof(x, z, y) : 99; };
   return G;
 };
 if (typeof module === "object" && module.exports) module.exports = root.moveGround;

@@ -18,3 +18,11 @@ Five Australian kinds, our own designs: `homes.py` draws `queenslander()`, `fede
 - Where they stand: `tools/blender/places/square.py` (`home()`, `fits()`, `lookless()`: no two neighbours alike), then the bake, `even.py`, `tools/lighten.mjs`, `paths.py`, `tools/settle.mjs`, `trees.py`, `node tests/unseen.mjs write`, `node tools/tops.mjs`.
 - `village-houses.js` draws all of them as one thing. Colours by slot: 1 walls, 2 roof, 3 door and shutters, 4 rails and lace; a colour is kept by its light and shade, so paint in tones of one colour.
 - Checks: `node tests/check-v2-houses.js`, `node tests/things.mjs homes`, then ground-under, village-whole, unseen, reach and village-light.
+
+## The houses one can walk into (30 Dec 2026)
+The Queenslander, the beach boxes and the homestead have one room each. `homeplan.py`, `ROOM`, says everything in numbers, in the house's own metres: `box` the walls, `y` and `top` floor and ceiling, `door`, `out` how far before the wall its doorway counts, `ramp`, `solid` what stands in it, `seats` (x, z, height, turned, and where one steps up from), `read` / `look` / `play` what one does there. `rooms.py` draws it, seen from inside only, and its front door, which swings.
+- After a change: `python3 pack.py OUT rooms`, copy `OUT/room-*.gz` to `places3d/`; when numbers changed, `homes.gz` needs them too (`pack.py OUT homes`, its head carries the plan). `check-v2-rooms.js` says when the two differ.
+- `room-core.js`: where one walks in there, the same sums for everybody. A room is there for whoever stands in it or in its doorway; from outside the house is one block up to its roof (`side`).
+- `village-rooms.js`: fetched within 22 metres, one room drawn at a time. While one is inside, the house gives way above its floor, and so do the walls the eye is behind. `indoors.js`: seats, the Book, the telescope, the piano, and who answers a knock at all other doors.
+- A new room: `ROOM` in `homeplan.py`, a function in `rooms.py`, `room` in the house's plan, nothing else. Off in one step: `S.ROOMS = false` in `square.js`.
+- Checks: `node tests/check-v2-rooms.js` (a way out of every corner, nobody through a wall), `node tests/rooms.mjs` (tried like a player), `node tests/two-faces.mjs rooms`.

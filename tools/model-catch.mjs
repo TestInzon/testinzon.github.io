@@ -21,6 +21,8 @@ export const FAMILIES = {
     let k = 0; B.group.traverse(m => { if (m.isInstancedMesh && !/^trees-(near|mid|far)|glow/.test(m.name)) { const n = m.name === 'trees-close' ? 'tree ' + ['oak', 'fir', 'fruit'][k++] : m.name; own(m, L[n] ? n + ' ' + m.id : n); } }); const { top } = await import(o.at('mountain-top.js')), H = await top({ lite: true, back: true }); L['hall and spring'] = H.group; return L; },
   /* what stands in the village in the painted style (tools/painted/village.py, village-painted.js) */
   painted: async (o) => o.painted('village-things'),
+  /* the rooms of the houses one walks into, and their doors (tools/painted/rooms.py): walls are drawn from inside only */
+  rooms: async (o) => { const L = {}; for (const k of ['queenslander', 'beach', 'homestead']) { const M = await o.painted('room-' + k, o.light); for (const n in M) L[n] = M[n]; } return L; },
   /* the houses people live in (tools/painted/homes.py, village-houses.js): the finest and the next on strong devices, the next two on weak ones */
   homes: async (o) => { const { open, shape } = await import(o.at('painted3d.js')), T = o.T, L = {}, F = await open(o.at('places3d/homes.gz')), M = new T.MeshStandardMaterial({ vertexColors: true }); for (const n in F.head.models) for (const l of o.light ? [1, 2] : [0, 1]) { const f = l ? F : await open(o.at('places3d/home-' + n + '.gz')); const g = shape(f.B, f.head.models[n].lods[l ? l - 1 : 0]).clone(); g.setAttribute('color', g.attributes.tint); L[n + ' ' + l] = new T.Mesh(g, M); } return L; },
   /* and out in the lands: farm, circuit, trees, bridges, benches and boulders, campfires (world-farm.js, world-circuit.js, world-beyond.js); added on 30 Dec 2026, nobody had ever looked at these by themselves */

@@ -58,6 +58,12 @@ elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
 elif __name__=='__main__' and sys.argv[2:]==['rest']: # where one rests: campfire, billy, brazier, warm spring (rest.py): OUT/rest.gz and rest-s.gz
     import rest as X; made={(n,l):one(n,l,X.made(n,l)) for n in X.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in X.NAMES}); save_(sys.argv[1]+'/rest.gz',(0,1),made,X.NAMES); save_(sys.argv[1]+'/rest-s.gz',(1,),made,X.NAMES)
+elif __name__=='__main__' and sys.argv[2:3]==['rooms']: # the inside of the houses one can walk into, and their doors (rooms.py): OUT/room-NAME.gz and room-NAME-s.gz, each fetched when somebody comes near such a house
+    import rooms as X; from concurrent.futures import ProcessPoolExecutor as E_; names=sys.argv[3:] or list(X.ROOM)
+    def job(a): n,l=a; return one(n,l,X.made(n,l))
+    J=[(n+e,l) for n in names for e in ('','-door') for l in (0,1)]
+    with E_(3) as e: made=dict(zip(J,e.map(job,J)))
+    print({n:[made[n,l][0]['t'] for l in (0,1)] for n,l in J if l==0}); [save_(f'{sys.argv[1]}/room-{n}{w}.gz',ls,made,[n,n+'-door'],room=X.ROOM[n]) for n in names for w,ls in (('',(0,1)),('-s',(1,)))]
 elif __name__=='__main__' and sys.argv[2:]==['harbour']: # the harbour on the village's river: OUT/harbour.gz and harbour-s.gz, copy both to places3d/
     import harbour as X; made={(n,l):one(n,l,X.made(n,l)) for n in X.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in X.NAMES}); save_(sys.argv[1]+'/harbour.gz',(0,1),made,X.NAMES); save_(sys.argv[1]+'/harbour-s.gz',(1,),made,X.NAMES)
 elif __name__=='__main__' and sys.argv[2:]==['village']: # what stands on the village's square and round it (village.py), one process for each model: OUT/village-things.gz and village-things-s.gz

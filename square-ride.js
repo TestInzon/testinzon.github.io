@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.1003.0';
-import { tops } from './tops.js?v=2.1003.0';
-import { riding, rideFloor } from './ride.js?v=2.1003.0';
+import { THREE } from './square3d.js?v=2.1004.0';
+import { tops } from './tops.js?v=2.1004.0';
+import { riding, rideFloor } from './ride.js?v=2.1004.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -27,7 +27,7 @@ export function overBrook(line, free, height) {
 }
 const ROUND = [[0, 0], [.18, .18], [-.18, .18], [.18, -.18], [-.18, -.18]];
 export async function rides(V, o) {
-  const { G, map, P, S, gl, look: K } = V, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0, tip = 0;
+  const { G, P, S, gl, look: K } = V, land_ = V.map, /* wheels and wings stay out of the houses one can walk into (room-core.js) */ map = land_.outer ? Object.create(land_, Object.fromEntries(Object.entries(land_.outer).map(([n, value]) => [n, { value }]))) : land_, HERE = V.here || 'village', me = () => G.me, water = V.level ?? -6.3, D = new THREE.PerspectiveCamera(50, 1, .1, 200), e = { eye: [0, 0, 0], at: [0, 0, 0] }; let seat = '', dead = false, fov = 0, tip = 0;
   /* the ground as riding asks for it (13pages/friends-together/vehicles/RIDING.md). All of it in the place's own flat metres; only what is seen is laid onto the ball */
   let R = null; const M_ = V.sq && V.sq.parts ? tops(V.sq.parts, { box: [-112, -112, 112, 112], gone: () => dead }) : null, late = (x, z) => { let h = -99; for (const l of map.later || []) if (Math.hypot(x - l.x, z - l.z) < l.r) h = Math.max(h, ...l.at(x, z)); return h; } /* the village's tree, which grows (map.later) */, H_ = (x, z) => Math.max(M_ ? M_.y(x, z) : -99, late(x, z)), T = (x, z) => { const t = H_(x, z); return t > -90 && (!map.free(x, z) || t > map.height(x, z) + .6) ? t : -99; }, lay = async () => { if (!M_ || dead) return; await M_.all(/^(water|sea|hills)/); if (!dead) setTimeout(lay, 5000); }, sails = turning(() => V.mill || (V.sq && V.sq.file.mill ? { at: V.sq.file.mill, turn: V.sq.file.mill[3], reach: 4.6 * V.sq.file.mill[4] } : null));
   /* how high the small river stands there, where somebody may come down in it: knee deep, they wade out again */

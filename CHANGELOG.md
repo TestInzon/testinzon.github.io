@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1004.0] — 2026-12-30 AEDT — Three kinds of village houses can be walked into, and somebody answers a knock at the others
+
+- **Why:** all houses were shut, and the stepping stones before them overlapped and lay on the road's edge.
+- **Rooms:** the Queenslander, the beach boxes and the homestead have one painted room each. No loading screen: the door swings, one walks in, and while one is inside the house gives way above its floor, together with the walls the eye is behind (village-rooms.js, painted3d.js). Fetched only within 22 metres, one drawn at a time.
+- **To do there:** every seat, the open Book in the Queenslander (read a verse and recite it), a telescope in the beach box, a piano in the homestead (indoors.js).
+- **The sums:** room-core.js says where one walks, the same for everybody, so friends are seen inside. A room is there only for whoever stands in it or in its doorway; from outside the house is one block up to its roof, which can still be climbed.
+- **A knock:** at every other front door, with ten answers by day and five by night, English and Korean.
+- **Stepping stones:** 64, flat in the slope of the grass, at least 12 cm apart, ending where the road, the square or another path begins. No tree close before the doors one walks in by.
+- **Letterboxes, fences, washing:** they stood in the gardens since v2.989.0 but nobody saw them, a line of village-painted.js was lost in a merge. Drawn now, and check-v2-houses.js asks whether everything that stands there is drawn.
+- **Off in one step:** `S.ROOMS = false` in square.js.
+- **Checks:** check-v2-rooms.js, rooms.mjs, check-v2-houses.js with tests/garden-stones.json.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy; real phones not tried.
 ## 🐨 [2.1003.0] — 2026-12-30 AEDT — The arrival stamp never stands over a talk
 
 - **arrive.js, square.js:** a talk, a card, a window, a race or a camera that opens while the stamp shows sends it away softly; one that is open when it is due makes it wait. Hardly seen (under 2.6 s), it comes once more afterwards. The song counts as collected either way. On a first visit it covered the postie's whole talk

@@ -377,14 +377,14 @@ def masonry(W_,x,z,top,r1,low,r0,seed): # the wall under a round terrace (30 Dec
 ACTS=(('showdown',.20,25.2,h_showdown),('impostor',.66,25.4,h_impostor),('where',PI-.20,25.4,h_where),('stamp',PI-.66,25.2,h_stamp))
 # ---------- the whole of it ----------
 def gardens(ly,taken,tk,bare,far): # ── from the road to every front door ── (30 Dec 2026, "the houses stand straight on the grass: small garden paths, stepping stones or trodden earth", "a few low fences, letterboxes or washing lines where they stay light")
-    n=dict(path=0,stone=0,letter=0,churn=0,picket=0,hoist=0,washing=0); LATE=[]
+    STONES=[]; n=dict(path=0,stone=0,letter=0,churn=0,picket=0,hoist=0,washing=0); LATE=[]
     def loc(h,u,v): _,x,_,z,ry,mir=h[:6]; u=-u if mir else u; return x+u*math.cos(ry)+v*math.sin(ry),z-u*math.sin(ry)+v*math.cos(ry)
     LINES=[]; rims=[homeshape.rimat(h[0],h[1],h[3],h[4],h[5]) for h in PLACED]
     def free(x,z,r,i=None,road=0.): # nothing stands there, no roof over it, no path, no water
         return not (abs(hbuv(x,z)[0]-2)<19.5 and -4<hbuv(x,z)[1]<10) and offroad(x,z)>1.9+road and beside(x,z)>road and dry(x,z) and stream.away(x,z)>3.4+r and not crowded([(x,z)]) and all(np.hypot(E[:,0]-x,E[:,1]-z).min()>r for E in rims) and all(math.hypot(x-a,z-b)>r+.5 for a,b in WALKS) and all(math.hypot(x-a,z-b)>3+r for a,b in TREES12) and all(math.hypot(x-a,z-b)>r+e*.5 for a,b,e in LATE) and all(math.hypot(x-a,z-b)>1.15+r for a,b in FEET_)
     LANES=[(RC[i],1.9) for i in (1,2,3)]+[(RC[0][RC[0][:,1]>-46],1.9),(curve([(10.2,-74.6),(12.4,-81.6),(17.5,-84.2),(23.5,-82.2),(28.6,-82.0)]),1.9),(curve([(6.0,-41.4),(5.5,-44.2),(4.7,-46.4),(2.4,-47.5),(-4,-47.5),(-16,-46),(-28,-41),(-39,-35.2),(-44.6,-35.8)]),1.2),(curve([(9.3,-41.0),(11.6,-40.9),(13.6,-39.2),(16.2,-37.9),(20,-36.9),(24,-34.5),(28,-34.3),(33,-35),(40,-34),(46,-20),(43.7,-5.2)]),1.2),(RC[6],1.2),(RC[7],1.2)] # the roads as paths.py lays them
     FEET_=[loc(h,(f[0]+f[1])/2,f[3]+e) for h in PLACED for f in PLAN[h[0]]['floors'] if f[5]<.1 for e in (.1,.9)]
-    ENDS=[(float(p),float(q),hw) for L_,hw in LANES for p,q in L_]; EP=np.array(ENDS); done=[]; dry=lambda x,z:ly(x,z)>WATER+.30; beside=lambda x,z:float((np.hypot(EP[:,0]-x,EP[:,1]-z)-EP[:,2]).min())
+    ENDS=[(float(p),float(q),hw) for L_,hw in LANES for a_,b_ in zip(np.array(L_),np.array(L_)[1:]) for p,q in a_+(b_-a_)*np.arange(4)[:,None]/4]; EP=np.array(ENDS); done=[]; dry=lambda x,z:ly(x,z)>WATER+.30; beside=lambda x,z:float((np.hypot(EP[:,0]-x,EP[:,1]-z)-EP[:,2]).min())
     for i,h in enumerate(PLACED):
         if h[0]=='beach': continue # on the sand one goes wherever one likes
         P_=PLAN[h[0]]; fl=[f for f in P_['floors'] if f[5]<.1]; doors=[((f[0]+f[1])/2,f[3]) for f in fl] or [(-3.6,1.55),(-1.2,1.55),(1.2,1.55),(3.6,1.55)]; r=math.hypot(h[1],h[3]); ring=r<27; mine=[]
@@ -418,10 +418,18 @@ def gardens(ly,taken,tk,bare,far): # ── from the road to every front door �
                 best=[q for q in X]
             mine.append(best); LINES.append([i]+[round(float(c),1) for q in best[:-1:4]+[best[-1]] for c in q]); S=np.array(best); L=float(np.hypot(*np.diff(S,axis=0).T).sum()); n['path']+=1
             if L<7.5 and (ring or i%5<3): # stepping stones: flat, none like another
-                m=max(1,round(L/.62)); s_=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(S,axis=0).T))])
+                s_=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(S,axis=0).T))]); at_=lambda q: np.array([float(np.interp(q,s_,S[:,c])) for c in (0,1)]); others=np.array(done) if done else np.zeros((0,2))
+                def ends(p): return beside(*p)<.10 or math.hypot(*p)<PLAZA+.10 or len(others) and np.hypot(others[:,0]-p[0],others[:,1]-p[1]).min()<.62 # the road, the square, another house's path: they lie beside it, never on it
+                full=.22; 
+                while full+.03<L and not ends(at_(full+.03)): full+=.03
+                gap=.09; m=max(1,round((full-.22+gap)/.62)) if full>.55 else 0; half=((full-.22+gap)/max(1,m)-gap)/2 # (30 Dec 2026, "the stepping stones overlap and look stacked on one another", "like a thick slab")
                 for k in range(m):
-                    q=(k+.55)/m*L; x,z=[float(np.interp(q,s_,S[:,c])) for c in (0,1)]; j=i*31+k*7+int(u*3); d=S[-1]-S[0]; side=np.array([-d[1],d[0]])/max(.01,np.hypot(*d)); e=(R(j)-.5)*.22; x+=side[0]*e; z+=side[1]*e; w=.40+.10*R(j+1); an=np.arange(7)/7*TAU+R(j+2); rr=w*(.84+.30*np.array([R(j*3+c) for c in range(7)])); X=[(x+math.cos(q_)*k_*1.12,z+math.sin(q_)*k_*.86) for q_,k_ in zip(an,rr)]; y=max(ly(x,z),*[ly(*p) for p in X])+.035
-                    V=[(p[0]*.9+x*.1,y,p[1]*.9+z*.1) for p in X]+[(p[0],y-.03,p[1]) for p in X]+[(p[0],ly(*p)-.10,p[1]) for p in X]; F=[(0,q_+1,q_) for q_ in range(1,6)]+[t_ for o in (0,7) for q_ in range(7) for t_ in ((o+q_,o+(q_+1)%7,o+q_+7),(o+(q_+1)%7,o+(q_+1)%7+7,o+q_+7))]; [W[far(x,z)].add((np.array(V)-[0,e_,0],F_),['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4'][int(R(j+5)*4)],var=.06,way=1,**o_) for F_,e_,o_ in ((F,0,dict(opt=1)),(F if y-min(ly(*p) for p in X)>.11 else F[:5],.012,dict(lo=1)))]; n['stone']+=1
+                    c_=.22+half+k*(2*half+gap); p=at_(c_); d=at_(min(L,c_+.12))-at_(max(0,c_-.12)); d/=max(1e-6,np.hypot(*d)); side=np.array([-d[1],d[0]]); j=i*31+k*7+int(u*3); p=p+side*(R(j)-.5)*.10; w=.36+.09*R(j+1); an=(np.arange(7)+R(j+2))/7*TAU
+                    P7=[p+d*math.cos(q_)*half*(.86+.14*R(j*3+c))+side*math.sin(q_)*w*(.84+.16*R(j*3+c+9)) for c,q_ in enumerate(an)]; P7=P7 if sum(a_[0]*b_[1]-a_[1]*b_[0] for a_,b_ in zip(P7,P7[1:]+P7[:1]))>0 else P7[::-1] # one way round, seen from above
+                    if any(ends(q_) and k==m-1 and beside(*q_)<.03 for q_ in P7): P7=[q_-d*.07 for q_ in P7]
+                    x,z=p; STONES.append([i]+[round(float(c),2) for q_ in P7 for c in q_]); G7=[ly(*q_) for q_ in P7]; flat_=max(ly(x,z)-sum(G7)/7,0) # it lies in the slope of the grass, a finger above it, its edge rounded
+                    V=[(q_[0]*.90+x*.10,g+flat_+.030,q_[1]*.90+z*.10) for q_,g in zip(P7,G7)]+[(q_[0],g+flat_+.014,q_[1]) for q_,g in zip(P7,G7)]+[(q_[0],g-.07,q_[1]) for q_,g in zip(P7,G7)]
+                    F=[(0,q_+1,q_) for q_ in range(1,6)]+[t_ for o in (0,7) for q_ in range(7) for t_ in ((o+q_,o+(q_+1)%7,o+q_+7),(o+(q_+1)%7,o+(q_+1)%7+7,o+q_+7))]; [W[far(x,z)].add((np.array(V)-[0,e_,0],F_),['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4'][int(R(j+5)*4)],var=.06,way=1,**o_) for F_,e_,o_ in ((F,0,dict(opt=1)),(F[:5],.004,dict(lo=1)))]; n['stone']+=1
             else: # trodden earth, its edges in the grass
                 t=np.gradient(S,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; cols=(-1,-.5,.5,1)
                 for k,p in enumerate(S):
@@ -456,6 +464,10 @@ def gardens(ly,taken,tk,bare,far): # ── from the road to every front door �
             x,z=loc(h,u,v); ry=h[4]+(0 if v<z0 else HP if name=='washing' else .5); c,s_=math.cos(ry),math.sin(ry); E=[(x+a*c+b*s_,z-a*s_+b*c) for a,b in ([(q,0) for q in (-1.9,-1,0,1,1.9)] if name=='washing' else [(1.2*math.cos(q),1.2*math.sin(q)) for q in np.arange(8)*TAU/8])]; H=[ly(*p) for p in E]
             if max(H)-min(H)>(.30 if name=='washing' else .55) or not all(free(*p,.55,road=.9) for p in E+[(x,z)]) or math.hypot(x,z)<PLAZA+3: continue
             m=M((x,(min(ly(*E[0]),ly(*E[-1]))+.05 if name=='washing' else ly(x,z))-.02,z),(0,ry,0)); W[far(x,z)].put(f(),m); n[name]+=1; [SOLID.append(('c',float(a),float(b),.06)) for a,b in ([(x-1.8*c,z+1.8*s_),(x+1.8*c,z-1.8*s_)] if name=='washing' else [(x,z)])]; taken+=[(float(a),float(b),.6) for a,b in E]; tk.append((float(x),float(z),0.)); LATE.append((x,z,2.6)); want=i+4; break
+    for h in PLACED: # before a door one walks in by no tree stands: the eye comes in behind whoever enters, and saw them through a hole in a crown (30 Dec 2026)
+        for f in PLAN[h[0]]['floors'] if h[0] in ('queenslander','homestead') else [(u-.1,u+.1,0,1.5,0,0) for u in (-3.6,0,3.6)] if h[0]=='beach' else ():
+            if f[5]<.1: taken+=[(*map(float,loc(h,(f[0]+f[1])/2,f[3]+v)),1.6) for v in (1.8,3.8,5.8)]
+    if len(sys.argv)>1 and os.path.isdir(sys.argv[1]): json.dump(STONES,open(os.path.join(sys.argv[1],'stones.json'),'w'),separators=(',',':')) # tests/garden-stones.json: each with the house it belongs to and its seven corners
     print('gardens',n); return LINES
 GARD=[]
 def layout():
