@@ -244,7 +244,7 @@ function lift(s, G){
    G.top(x, z) is the highest thing there (tops.js in the village). Whoever is under an awning or a crown stands on the ground below it. null: it is higher than they can step */
 function floorAt(G, x, z, y, step){ var t = under(null, G, x, z); if (t <= y + step) return t; if (G.clear(x, z)){ t = G.y(x, z); if (t <= y + step) return t; } return null; }
 /* a wall to somebody who flies at height y. Under a tree or a roof somebody could walk under they fly too */
-var HALF = Math.PI / 2, ROOM = 2.4, STEP = .45, DOWN = 13;      // DOWN: as fast as anybody goes down who has pressed Land, metres a second
+var HALF = Math.PI / 2, ROOM = 2.4, STEP = .45, DOWN = 13;      // DOWN: as fast as anybody goes down who has pressed Land, metres a second; twice that from high up
 function solid(s, G, x, z, y){ if (G.stop && G.stop(x, z, y)) return true; var t = under(s, G, x, z); return t > y + STEP && !(G.clear(x, z) && y - G.y(x, z) < ROOM && y > G.y(x, z) - STEP); }
 /* the wings of a glider reach further than a bird's */
 function span(s){ return FLIES[s.kind].wing; }
@@ -268,7 +268,7 @@ function fly(s, I, G, near, dt){
        gone within a few metres; then down fast, and slower and slower towards the end, so that the feet are set down softly. The stick still leads it a step to the side. It takes no height, no speed and no good place */
     var hi_ = fl, l_ = .5 + s.v * .22; for (r = -1; r < 4; r++){ t = floorAt(G, s.x + (r < 0 ? sx * l_ : Math.sin(r * HALF) * .7), s.z + (r < 0 ? sz * l_ : Math.cos(r * HALF) * .7), py, STEP); if (t != null && (r < 0 || t < fl + 1.2)) hi_ = Math.max(hi_, t); } var h1 = Math.max(0, py - hi_), lead = Math.min(1, Math.abs(I.go || 0) + Math.abs(I.up || 0) + Math.abs(I.turn || 0) * .5) * 1.7;
     s.sp += (Math.max(.5, Math.min(lead, .5 + h1 * .4)) - s.sp) * (1 - Math.exp(-dt * 3)); s.gam = 0; s.gv = 0; vh = s.sp; s.flare = h1 < 3.4;
-    vy = -clamp(1.1 + h1 * 1.75, 1.1, DOWN) - (s.fl0 != null && s.fl0 > fl ? Math.min(4, (s.fl0 - fl) / dt) : 0) /* a slope that falls away under them */; s.fl0 = fl; s.vy += (vy - s.vy) * (1 - Math.exp(-dt * (vy > s.vy ? 14 : 4.5)));
+    vy = -clamp(1.1 + h1 * 1.75, 1.1, DOWN + clamp((h1 - 12) * .45, 0, DOWN)) /* the higher, the faster: from 45 metres in four seconds */ - (s.fl0 != null && s.fl0 > fl ? Math.min(4, (s.fl0 - fl) / dt) : 0) /* a slope that falls away under them */; s.fl0 = fl; s.vy += (vy - s.vy) * (1 - Math.exp(-dt * (vy > s.vy ? 14 : 4.5)));
   } else if (W){
     var m = clamp((go - .05) / .5, 0, 1);      // hand off the stick: it stands in the air and sinks softly; pushed: it flies
     gT = beat ? .34 : -.19 + .05 * (s.sp - A.v); if (over && (beat || s.sp > 4.5)) gT = Math.max(gT, over * (beat ? 1 : .8)); if (!beat && hh < 1.6) gT = Math.max(gT, -.05 - hh * .09);

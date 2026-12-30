@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.882.0';
-import { tops } from './tops.js?v=2.882.0';
-import { riding, rideFloor } from './ride.js?v=2.882.0';
+import { THREE } from './square3d.js?v=2.883.0';
+import { tops } from './tops.js?v=2.883.0';
+import { riding, rideFloor } from './ride.js?v=2.883.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -57,7 +57,13 @@ export async function rides(V, o) {
   /* what stands parked, for whoever runs, jumps and climbs there (square-move.js): where, which way, half as long and wide, how high */
   const HIGH = { car: .95, motorbike: .75, hoverboard: .3, skateboard: .2 }; let P_ = [], pAt = -1e9; V.parked_(() => { const t = o.clock(); if (t - pAt < 200 && t >= pAt) return P_; pAt = t; P_ = []; for (const a of R.Z.all.values()) if (a.empty && a.ride && HIGH[a.ride.kind] && a.ride.root.visible) { const s = a.empty.at(t); if (!a.empty.at(t).done) continue; P_.push({ x: s.x, z: s.z, s: Math.sin(s.q), c: Math.cos(s.q), l: a.ride.V.long, w: a.ride.V.wide, y: F.y(s.x, s.z), h: HIGH[a.ride.kind] }); } return P_; });
   /* first the rides, then the people, then the picture; the last two things are the camera's lean and its width, which only a ride has */
-  const step = G.step; G.step = dt => { if (!dead) { hand(dt); R.step(dt); freed(dt); } step(dt); };
+  /* the same net under whoever drives or flies (free-net.js; the owner, 30 Dec 2026: "make it impossible to be stuck anywhere"). A ride finds its own way out within three seconds (freed in ride-core.js);
+     this is for the day it doesn't: six seconds of pushing without getting two metres on, under the ground, or nowhere at all. Then it stands on the nearest open ground, and a report about a fault says where */
+  const net = window.TPFree ? window.TPFree({ G: () => V.moves.G, wide: .9, home: () => [0, 9] }) : null, caught = dt => {
+    const s = R.Z.state, a = me() && R.Z.all.get(me().id); if (!net || !s || s.kind === 'feet' || !a || !a.ride || !V.moves || !V.moves.G.known) return; const y = s.air ? s.alt : a.ride.y; let to = net.step(dt, { x: s.x, y, z: s.z, wish: null, flies: true, how: s.kind });
+    if (!to && s.nook && !s.air && s.t - s.nook.t > 6) { to = net.place(s.x, y, s.z, [Math.sin(s.q), Math.cos(s.q)]) || null; if (to) window.TPFree.note({ why: 'held', how: s.kind, x: s.x, y, z: s.z, to: [to.x, to.y, to.z] }); else s.nook.t = s.t; } if (!to) return;
+    if (!isFinite(s.q)) s.q = 0; Object.assign(s, { x: to.x, z: to.z, v: 0, w: 0, turn: 0, tv: 0, sl: 0, kx: 0, kz: 0, nook: null, esc: null, hx: null, backT: -9, freeQ: null, near: 99 }); if (s.air) Object.assign(s, { alt: to.y + 2, h: 2, vy: 0 }); s.gy = F.y(to.x, to.z); };
+  const step = G.step; G.step = dt => { if (!dead) { hand(dt); R.step(dt); caught(dt); freed(dt); } step(dt); };
   /* the net under everybody on foot (the owner, 28 Dec 2026: "audit places we can get stuck"): whoever pushes, gets nowhere for two seconds and has hardly a way open round them, or stands
      inside something that was put there, is led to the nearest open spot. Whoever only leans on a wall stays where they are */
   const round = (x, z) => { let n = 0; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; let h = map.height(x, z), ok = true; for (let d = .08; d < .45 && ok; d += .08) { const p = x + Math.sin(a) * d, q = z + Math.cos(a) * d, y = map.height(p, q); ok = map.free(p, q) && Math.abs(y - h) <= .30; h = y; } if (ok) n++; } return n; }; let nook = null;

@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.882.0';
-import { BAR } from './vehicles3d.js?v=2.882.0';
+import { coated } from './models3d.js?v=2.883.0';
+import { BAR } from './vehicles3d.js?v=2.883.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -89,7 +89,8 @@ export function friend(r, w) {
     // what stands out behind the one in front, and ahead of the one behind
     w.root.scale.setScalar(s.tall / (h.tall ?? h.head.top)); w.root.rotation.y = HP + s.face; g.position.set(x0 - gap / 2, s.at[1], s.at[2]); r.body.add(g);
     f.pose_ = 'boardB'; if (r.hopT == null) r.who.pose('boardA');
-    grow = k => { set(k); r.at.x = x0 + gap / 2 * k; if (r.hopT == null) r.g.position.x = r.at.x; f.at.x = x0 - gap / 2; }; gone = () => { set(-1); r.at.x = x0; r.g.position.x = x0; if (r.who && r.hopT == null) r.who.pose('board'); }; f.gap = gap;
+    const tail = r.who.info.id === 'wally' && r.who.bones.tail1;      // his long tail lay on the feet behind him in a fast bend: a little shorter while somebody stands there
+    grow = k => { set(k); if (tail) tail.scale.setScalar(1 - .22 * k); r.at.x = x0 + gap / 2 * k; if (r.hopT == null) r.g.position.x = r.at.x; f.at.x = x0 - gap / 2; }; gone = () => { set(-1); if (tail) tail.scale.setScalar(1); r.at.x = x0; r.g.position.x = x0; if (r.who && r.hopT == null) r.who.pose('board'); }; f.gap = gap;
   }
   if (K === 'glider') {
     // one wing for two, wider; to the pilot's right a second frame like the pilot's own, with its harness. The pilot moves over to the left, and the wing's lines with them

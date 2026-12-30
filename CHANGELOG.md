@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛟 [2.883.0] — 2026-12-30 AEDT — No vehicle stays stuck, and Land is quick from any height
+
+- **Why:** the owner, 30 Dec 2026: "Also make it impossible to be stuck anywhere"
+- **New:** every vehicle, glider and wings have the same net as people on foot (free-net.js). A vehicle still finds its own way out first, within three seconds. Should that ever fail, or a ride get under the ground or nowhere, it stands on the nearest open ground, and a report about a fault says where it was
+- **Now:** Land comes down faster the higher one is: from 45 metres in 3.5 seconds (it took up to 7.4), from 60 in 4, set down just as softly
+- **Mended:** two on a hoverboard or skateboard with Wally in front: in a fast bend his long tail lay on the feet behind him. It is a little shorter while somebody stands there, and Roo and Wally stand a hand further back
+- **Check:** `node tests/stuck.mjs off` takes all four vehicles' ground away and shuts them in, `press` allows six seconds from any height
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## 🎨 [2.882.0] — 2026-12-30 AEDT — In a race at the circuit the ones behind you keep out of your view
 
 - **Seen** while looking through a whole race: racers right behind stood between the eye and one's own car. Bots there move aside or hang back now; who is home when stays the same.
