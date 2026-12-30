@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.968.0] — 2026-12-30 AEDT — Everybody really sits by the fire, two on every log
+
+- **Why:** on a picture of the campfire by night Wommy floated before his log and Koda sat on its very end. The logs were a third too short for two broad characters, so they were pushed together, arms and ears in each other.
+- **The logs and the planks at the pits are as long as a bench now** (2.5 m, before 1.7), and stand a little farther from the fire. Two of any of the ten sit on one without touching, in all they wear; whoever comes second gets the place that is left, as on the benches.
+- **Everybody sits on the wood:** knees and feet before it, tails behind it. Kiki's claws no longer go into its edge, Sunny's tail feathers no longer into its back, Paddy's tail hangs down behind it. The same at the warm spring, on its stones. The pile of firewood lies behind a log, clear of every tail.
+- The button at the warm spring no longer blinks away for a moment while one slips on the slope before it (tests/near-all.mjs).
+- **rest-core.js:** `TPRest.logs(s)`, benches for two without a back. **energy.js:** picks a log by `V.spot`, the rule the benches have. **together-moves.js:** a seat without a back ("44o") has its own small table, `OPEN`.
+- **tools/painted/rest.py:** the longer log and plank. **rays.py** takes the points of `build(pull=)` too: without that nothing but the houses could be packed any more.
+- **tests:** `node tests/clip.mjs rest:koda`, a stage of its own: each of the ten on a log, a plank, a stone of the spring and the ground, measured on the painted models themselves, and all 55 pairs on one log; check-v2-energy measures the painted log against the numbers.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.967.0] — 2026-12-30 AEDT — Stamp's hall shines: each golden piece on its own stand, a sharp floor, real shadows
 
 - **hall-stands.js (new):** what each of the ten stands on: a velvet bust made for the very chain that hangs round it, a cushion, an easel, a stand; made on the spot for each character's own size of the piece

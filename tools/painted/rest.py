@@ -18,11 +18,11 @@ def hearth(): # a ring of stones, a bed of ash with embers in it, five logs that
         a=i*TAU/5+.3; d=np.array([math.sin(a),0,math.cos(a)]); o=np.array([math.cos(a),0,-math.sin(a)])*.05*J(i+2); p0=d*.50+(0,.10,0)+o; p1=-d*.10+(0,.40+.03*J(i),0)+o; m=p0+(p1-p0)*.55
         k.add(tube([p0,(p0+m)/2,m],.062,fin(8,5),.060),WOOD,BARK,var=.08); k.add(tube([m,(m+p1)/2,p1],.060,fin(8,5),.046),WOOD,CHAR,var=.04); k.add(lathe([(.052,0),(.046,.014),(0,.014)],fin(8,5),(0,)),WOOD,PALE,basis(p0,*(lambda y:(lambda x:(x,y,np.cross(x,y)))(unit(np.cross(y,(.2,.1,1)))))(unit(p0-m))),var=0)
     return k
-def seatlog(): # half a trunk, its flat side up at .44, on two short logs; two sit on it. Its back is where the bark is
-    k=Kit(); w=.84; r=.235; A=np.linspace(-HP,HP,fin(9,6)); top=.44
+def seatlog(): # half a trunk, its flat side up at .44, on two short logs. Two of any of the ten sit on it without touching: as long as a bench (BENCH in world-ground.js). Its back is where the bark is
+    k=Kit(); w=1.25; r=.235; A=np.linspace(-HP,HP,fin(9,6)); top=.44
     for s0,s1 in ((-1,1),):
         P=[]; F=[]; E=[]
-        for u,x in enumerate(np.linspace(-w,w,fin(5,2))):
+        for u,x in enumerate(np.linspace(-w,w,fin(7,2))):
             for a in A: q=r*(1+.05*J(u*3+a*2)); P.append((x,top-.035-math.cos(a)*q,math.sin(a)*q))
         n=len(A); m=len(P)//n
         for u in range(m-1):
@@ -30,7 +30,7 @@ def seatlog(): # half a trunk, its flat side up at .44, on two short logs; two s
         P=np.array(P); F=np.array(F); c=P.mean(0); g=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); mid=P[F].mean(1); out=mid-np.array([0,top,0])*1.; out[:,0]=0; F=np.where((np.sum(g*out,1)<0)[:,None],F[:,::-1],F); k.add((P,F,np.array(E,float)),WOOD,BARK,var=0)
         for s in (-1,1): Q=[(s*w,top-.035-math.cos(a)*r*1.0,math.sin(a)*r*1.0) for a in A]; Q=Q if s<0 else Q[::-1]; k.add(hard([(Q,0)]),WOOD,PALE,var=0)
     k.add(box(2*w+.02,.055,2*r+.015,.022),WOOD,PALE,M((0,top-.027,0)),var=0); [k.add(box(2*w-.3,.006,.012,.002),PLAIN,'#a57f52',M((.05*J(i),top+.002,z)),var=0) for i,z in enumerate((-.12,.02,.13)) if not K.LOD]
-    for s in (-1,1): k.add(tube([(s*.56,.09,-.30),(s*.56,.10,.30)],.105,fin(9,6)),WOOD,'#6f5039',var=.05); [k.add(lathe([(.10,0),(.09,.018),(0,.018)],fin(9,6),(0,)),WOOD,PALE,M((s*.56,.095,z*.30),(z*HP,0,0)),var=0) for z in (-1,1)]
+    for s in (-1,1): k.add(tube([(s*.84,.09,-.30),(s*.84,.10,.30)],.105,fin(9,6)),WOOD,'#6f5039',var=.05); [k.add(lathe([(.10,0),(.09,.018),(0,.018)],fin(9,6),(0,)),WOOD,PALE,M((s*.84,.095,z*.30),(z*HP,0,0)),var=0) for z in (-1,1)]
     return k
 def wood(): # what will burn next: a small pile, and one stump
     k=Kit(); 
@@ -55,8 +55,8 @@ def brazier(): # half a drum on three feet, holes round its belly, coals to the 
     return k
 def tyreseat(): # a plank with a stripe over two pairs of tyres
     k=Kit()
-    for i,x in enumerate((-.52,.52)): [tyre(k,M((x+.015*J(i*2+j),.095+.205*j,.015*J(i+j*3))),('#f3ecdc','#b4553d')[(i+j)%2],.31,.20) for j in range(2)]
-    k.add(box(1.72,.065,.40,.022),WOOD,PALE,M((0,.435,0)),var=0); [k.add(box(1.735,.082,.052,.008),PLAIN,c,M((0,.435,z)),var=0) for c,z in (('#b4553d',.075),('#f6efdf',.14))]; return k
+    for i,x in enumerate((-.80,.80)): [tyre(k,M((x+.015*J(i*2+j),.095+.205*j,.015*J(i+j*3))),('#f3ecdc','#b4553d')[(i+j)%2],.31,.20) for j in range(2)]
+    k.add(box(2.50,.065,.48,.022),WOOD,PALE,M((0,.435,0)),var=0); [k.add(box(2.515,.082,.052,.008),PLAIN,c,M((0,.435,z)),var=0) for c,z in (('#b4553d',-.13),('#f6efdf',-.19))]; return k
 def spring(): # warm water in a round of stones up in the snow: six flat ones to sit on (.42 high, at 1.80 from the middle), rounder ones between, snow on their outer heads; a bucket
     k=Kit(); n=6
     k.add(lathe([(2.95,-.06),(2.62,.09),(2.25,.24),(1.86,.36),(1.70,.38)],fin(30,18)),PLASTER,SNOW,var=0); k.add(lathe([(1.70,.38),(1.62,.36),(1.56,.20)],fin(30,18)),STONE,'#8d9aa0',var=0)

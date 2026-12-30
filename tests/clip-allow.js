@@ -65,6 +65,10 @@ export const ALLOW = [
   /* one character, one place: these come first */
   /* the helper's own list, watched twenty times a second (29 Dec 2026); a coarser look had passed these by */
   /* two on a bench, looked at from behind, from the side and from before on 30 Dec 2026 */
+  { s: "rest", who: "maggie", a: "^body$", b: "^seat$", say: ", spring$", deep: .095, why: "the end of the long tail rests in the snow behind the stone" },
+  { s: "rest", a: "^body$", b: "^seat$", deep: .06, why: "whoever sits presses into the seat with soft fur or feathers; Wommy's heels lean on its front edge" },
+  { s: "rest", a: "^(trunk|leg|foot|tail)$", b: "^log$", say: ", both on the log$", deep: .06, why: "the same, beside somebody" },
+  { s: "rest", a: "^(trunk|leg|foot|tail|hand[LR])$", b: "^log$", say: ", sitting down$", deep: .14, why: "the half second of sitting down: a tail or a wing passes the log's edge" },
   { s: "bench", who: "lumi", a: "^trunk$", b: "^(bench|back)$", deep: .085, why: "the round shell leans against the back" },
   { s: "bench", who: "paddy", a: "^tail$", b: "^bench$", deep: .115, why: "Paddy's broad flat tail lies over the seat's back edge and hangs down behind it" },
   { s: "bench", a: "^tail$", b: "^bench$", deep: .086, why: "a tail lies over the seat's back edge and hangs down behind it, under the back's lowest board" },
