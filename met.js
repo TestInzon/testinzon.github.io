@@ -1,4 +1,4 @@
-/* met.js · v2.905.0 · who in the world still waits for a first word: the one list of the villagers whom one hasn't met yet
+/* met.js · v2.907.0 · who in the world still waits for a first word: the one list of the villagers whom one hasn't met yet
    ─────────────────────────────────────────────────────────────────
    The owner, 30 Dec 2026, about the coach: "should also have notification if user never spoke to them before". A villager carries a golden mark over the head until the
    first talk (guide3d.js, coach3d.js), and the round map shows the same. Never more than a mark: nothing opens by itself, nothing sounds from afar.

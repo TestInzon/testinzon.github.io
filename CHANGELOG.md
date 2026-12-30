@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.907.0] — 2026-12-30 AEDT — Coach Hup costs a phone nothing at the fountain
+
+- **From the fountain** he stands behind the terrace, out of sight, and was drawn all the same with his shadow. Now he is in the picture only for whoever is within 37 metres (`coach.js`).
+- **Checks:** village-light: three drawings fewer at the square on every Graphics level.
+
 ## ✨ [2.906.0] — 2026-12-30 AEDT — Boosts, answers under your thumb and clear controls in the race
 
 - **Boosts**: right words push you, three in a row push harder; a perfect start, drifting, driving close behind somebody, ramps and parcels do too. Nobody ever slows or bumps anybody, and before an arch it is calm, so its words can be read.
