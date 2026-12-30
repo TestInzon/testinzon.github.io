@@ -62,6 +62,7 @@ def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x
 SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],-SUN[2]])/SUN[1]
 # ---------- what stands there: places for what is made elsewhere [what, x, z, turned, room] ----------
 at=lambda x,z,q=0,r=0:[round(float(HM[0]+x),2),round(float(HM[1]+z),2),round(q,3),r]
+REST=[at(-14,-17,1.9)[:3]+['billy']] # where one rests and is refreshed: [x, z, turned, what] (rest-core.js knows the kinds)
 STAND=dict(barn=at(-23.5,-13.5,.9,9),house=at(21.5,-21.5,-.7,8),silo=at(-32.5,-3.5,0,4.5),pump=at(66,-6,0,4),tank=at(60,-2,0,2.5),mill=at(-50,60,2.2,7),stall=at(7.6,-10.6,-.62,3),tree=at(-1.5,-1,0,1.2),jetty=at(72,3,1.2,3),wagons=[at(11.4*math.cos(a),11.4*math.sin(a),math.atan2(-math.cos(a),-math.sin(a)),2.4) for a in (.35,.98,1.62,2.34,2.98)],scarecrow=at(1,41,.4,1))
 BE=[at(*p) for p in ((-43.6,55.5,2.2),(-38.5,60.5,1.2),(54,-93,-2.9),(26.2,20.5,-1.9),(74,-8,.7),(106,-34.5,1.9),(-106,39,-1.5),(117+4,-110+5.8,.6))]
 # ---------- the farm: what stands where, for world-farm.js. [x, z, turned, how large, how far off the ground]; a fence's piece reaches from x, z along its own x ----------
@@ -105,7 +106,7 @@ def grow():
     T=[];K=[];cell={}
     def room(x,z,d): i,j=int(x//5),int(z//5); return all(math.hypot(x-p,z-q)>=max(d,e) for a in (-1,0,1) for b in (-1,0,1) for p,q,e in cell.get((i+a,j+b),()))
     def set_(x,z,d): cell.setdefault((int(x//5),int(z//5)),[]).append((x,z,d))
-    keep=[(v[0],v[1],v[3]) for v in STAND.values() if not isinstance(v[0],list)]+[(v[0],v[1],v[3]) for v in STAND['wagons']]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0]+1.2*math.cos(p[2]),p[1]-1.2*math.sin(p[2]),1.5) for p in FARM['fence']]+[(p[0],p[1],4) for k in ('gate','cart','pump') for p in FARM[k]]+[(p[0],p[1],1) for p in FARM['bale']]
+    keep=[(v[0],v[1],4.6) for v in REST]+[(v[0],v[1],v[3]) for v in STAND.values() if not isinstance(v[0],list)]+[(v[0],v[1],v[3]) for v in STAND['wagons']]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0]+1.2*math.cos(p[2]),p[1]-1.2*math.sin(p[2]),1.5) for p in FARM['fence']]+[(p[0],p[1],4) for k in ('gate','cart','pump') for p in FARM[k]]+[(p[0],p[1],1) for p in FARM['bale']]
     ok=lambda x,z,m:all(math.hypot(x-a,z-b)>r+m for a,b,r in keep) and all(not ((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])>0 and abs((x-b[0])*math.cos(b[2])-(z-b[1])*math.sin(b[2]))<2+.4*((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])) and math.hypot(x-b[0],z-b[1])<24) for b in BE)
     for i,(x,z) in enumerate(ORCH):
         if float(RL.near(x,z)[0])>3 and min(float(v.near(x,z)[0]) for v in WL)>3 and math.hypot(x-HM[0],z-HM[1])>YARD+3 and ok(x,z,1): T.append((x,z,2,.92+.2*rg.random(),rg.random()*TAU)); set_(x,z,4)
@@ -187,7 +188,7 @@ if __name__=='__main__':
     for b in BR:
         for t in [*BE,*LA]:
             u,v=t[0]-b['x'],t[1]-b['z']; l=u*math.sin(b['q'])+v*math.cos(b['q']); m=u*math.cos(b['q'])-v*math.sin(b['q']); assert abs(l)>b['half']+3 or abs(m)>(3.2 if len(t)>2 else 2.4),('stands on a bridge',t[:2],b)
-    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=STAND,farm=FARM,isles=r2(ISLES),yard=YARD)
+    head=dict(v=1,name='harvest',mid=[float(v) for v in HM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(w[::5]) for w in WAYS],fields=[[k,r2(P)] for k,P in FIELDS],book=dict(strips=STRIPS,x=BEDX,z=BEDZ),stand=dict(STAND,rest=REST),farm=FARM,isles=r2(ISLES),yard=YARD)
     print('file',write(OUT+'/harvest.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/harvest-look.png')
     for w,n in ((1024,'harvest'),(512,'harvest-s')): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)

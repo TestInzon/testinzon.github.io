@@ -234,6 +234,7 @@
     feSoft:   [160, function(t, j){ [N.C4, N.G4].forEach(function(f, i){ tone(f, t + i * 0.16, 0.6, { type: "sine", gain: 0.13, attack: 0.05 }); tone(f * 2, t + i * 0.16, 0.5, { type: "sine", gain: 0.03, attack: 0.05 }); }); }],
     feLove:   [160, function(t, j){ [N.C5, N.G5, N.E6].forEach(function(f, i){ tone(f, t + i * 0.12, 0.45, { type: "sine", gain: 0.09, attack: 0.02 }); }); }],
     /* two or more feel the same: the chord they make together */
+    /* energised (energy.js): a warm run up, held at the top */ energised: [600, function(t, j){ [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.085, 0.62 - i * 0.06, { type: "triangle", gain: 0.085, attack: 0.01 }); }); [N.E6, N.G5 * 2].forEach(function(f, i){ tone(f, t + 0.38 + i * 0.07, 0.8, { type: "sine", gain: 0.05, attack: 0.02 }); }); }],
     feWith:   [160, function(t, j){ [N.C5, N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + i * 0.025, 0.7, { type: "sine", gain: 0.085 }); }); tone(N.E6, t + 0.2, 0.5, { type: "sine", gain: 0.05 }); }],
     helperGo:   [200, function(t, j){ noise(t, 0.34, { freq: 5200, to: 1800, gain: 0.05, q: 0.8, attack: 0.05 }); [N.G5 * 2, N.E6, N.C6].forEach(function(f, i){ tone(f * j, t + i * 0.06, 0.2, { type: "sine", gain: 0.075 }); }); }],
     shell:    [500, function(t, j){ tone(N.G5 * j, t, 0.16, { type: "sine", gain: 0.16 }); tone(N.G5 * j * 4, t, 0.04, { type: "sine", gain: 0.03 }); tone(N.C6 * j, t + 0.1, 0.24, { type: "sine", gain: 0.13 }); tone(N.E5 * j, t + 0.1, 0.24, { type: "sine", gain: 0.08 }); tone(N.C6 * j * 4, t + 0.1, 0.04, { type: "sine", gain: 0.025 }); }],
@@ -642,7 +643,7 @@
   function veiled(){ if (!veil){ veil = ctx.createBiquadFilter(); veil.type = "lowpass"; veil.frequency.value = 20000; veil.Q.value = 0.4; veil.connect(master); } return veil; }
   function dull(k){ if (veil) veil.frequency.setTargetAtTime(20000 * Math.pow(0.034, Math.min(1, Math.max(0, +k || 0))), ctx.currentTime, 0.07); }
   if (stay) stay.hand(function(){ [master, vox].forEach(function(m){ if (m){ try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.06); } catch(e){} stay.drop(m, 900); } }); });
-  var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
+  var bedLoop = loop(false), ambLoop = loop(true), closeLoop = loop(true) /* what one stands right beside, a fire that crackles, over the sound of the place */, bed = bedLoop.set, amb = ambLoop.set;
   function stopClip(name){
     clipOn.forEach(function(x){ if (typeof name === "function" ? !name(x.name) : name && x.name !== name) return;
       try { x.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06); x.s.stop(ctx.currentTime + 0.35); } catch(e){} });
@@ -662,6 +663,7 @@
     bed: bed,
     bedName: bedLoop.name,
     amb: amb,
+    close: closeLoop.set,
     dull: dull,
     line: line,
     ambName: ambLoop.name,
@@ -711,7 +713,7 @@
       stopClip(function(n){ return !isVoice(n); });
       if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
     } else if (master && ctx){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(volume(), ctx.currentTime); }
-    ambLoop.sync();
+    ambLoop.sync(); closeLoop.sync();
   }
 
   /* v2.428.0 · ALL SOUND AS ONE. The owner, 26 Dec 2026: "the sound button that appears at the top there should share

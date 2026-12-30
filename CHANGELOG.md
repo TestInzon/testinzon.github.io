@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.935.0] — 2026-12-30 AEDT — Campfires that give new strength, and friends who do
+
+- A campfire by Village Square and one by the lake, billy tea at Harvest's farm, a warm spring in the Mountain's snow, a fire basket at the circuit's pits. Seats for six each. After five seconds of sitting everybody there is **energised**: for 24 hours each thing that pays shells pays 1 more, never more than that, and again sets it back to the full time. Never above the day's 600.
+- Friends energise each other as well: Keep going, Thanks, Love, Praying and With you, given to whoever stands near or was tapped; the answer energises whoever gave it; a high five both. New on a person's card: **Encourage**, with eight ready lines, English and Korean.
+- Warm sparks and "Energised!" over the head, seen by everybody near; a small flame beside the number of shells, on every page, says until when.
+- **rest-core.js, rest3d.js:** the places, their seats and all that burns; a later place names its own in its land file (`stand.rest`), without new code. **energy.js, energy.css:** who is energised by whom, the words. **shells.js:** `warm`, `energise()`, `energised()`, `warmTill()`.
+- **places3d/beyond/rest.gz, tools/painted/rest.py, assets/sfx/w-fire.mp3:** eight painted models and the crackle, both our own.
+- **What is kept:** `house/warm`, `house/day/wm`, `house/day/wr`. It all goes with `house` on January 3.
+- **tests:** check-v2-energy (10,000 random days: nobody gains by tricks)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.934.0] — 2026-12-30 AEDT — 13 Overworld and My House wear a warm look of paper, wood and wax
 
 - **Why:** the owner, 30 Dec 2026, with a picture: "Make the UI style of My House and Overworld like this AC style (suggest changes to make unique or better), but still fading to transparency when it can be like mid overworld"

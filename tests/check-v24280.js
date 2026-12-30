@@ -62,7 +62,7 @@ check("Impostor's speaker: round, inside the picture, one gap from both edges", 
 check("the shared shell draws all four and the panel's switches, whenever it changes", /\["tbMusicBtn", "mpMuteBtn", "roundMuteBtn", "impMuteBtn"\]\.forEach/.test(app) && /addEventListener\("tp-sound-change", RRG\.soundPaint\)/.test(app) && /m\.checked = TPSound\.music\(\)/.test(app) && /o\.checked = TPSound\.voice\(\)/.test(app));
 check("Origin: speaker, switches, and there while a tune is picked", /TPSound\.set\(\{ music: t\.checked \}\)/.test(org) && /TPSound\.set\(\{ sfx: t\.checked \}\)/.test(org) && /TPSound\.set\(\{ voice: t\.checked \}\)/.test(org) && /btn\.hidden = !pick;/.test(org));
 for (const [f, s] of [["app-common.js", app], ["origin.html", org]]) check(f + ": the words, English and Korean", /"sound\.btn": +\{ en: "Sound", ko: "소리" \}/.test(s) && /"sound\.btnOff": +\{ en: "Sound, all off", ko: "소리, 모두 꺼짐" \}/.test(s));
-check("a voice, a clip and the place fall silent at the press", /if \(voiceNow\)\{ try \{ voiceNow\.s\.stop/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime, 0\.015\)/.test(sfx) && /ambLoop\.sync\(\);\n  \}/.test(sfx));
+check("a voice, a clip and the place fall silent at the press", /if \(voiceNow\)\{ try \{ voiceNow\.s\.stop/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime, 0\.015\)/.test(sfx) && /ambLoop\.sync\(\); closeLoop\.sync\(\);\n  \}/.test(sfx));
 
 // 6. A window with round corners that scrolls says how round (its bar keeps inside)
 for (const f of fs.readdirSync(root).filter(f => /\.css$/.test(f)).concat("origin.html")){ const css = read(f).replace(/\/\*[\s\S]*?\*\//g, "");

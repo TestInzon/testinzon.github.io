@@ -53,6 +53,7 @@ def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x
 SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],-SUN[2]])/SUN[1]
 at=lambda x,z,q=0,r=0:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(q,3),r]
 fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else [])
+REST=[at(16.5,-61.5,0)[:3]+['brazier']] # where one rests and is refreshed: [x, z, turned, what] (rest-core.js knows the kinds)
 STAND=dict(stall=at(66,-84,-.7,3),board=at(27,-58.6,0,2),flag=at(4.4,-43.4,0,1.4))
 BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-120,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(103,-60,1.7))]
 def off(s,side,far): i=int(round(s))%LAP; t=TD[i]; q=TR[i]+np.array([-t[1],t[0]])*side*far; return q[0]-CM[0],q[1]-CM[1],math.atan2(t[0],t[1]) # beside the track: side +1 is its right
@@ -95,7 +96,7 @@ def grow():
     T=[];K=[];cell={}
     def room(x,z,d): i,j=int(x//5),int(z//5); return all(math.hypot(x-p,z-q)>=max(d,e) for a in (-1,0,1) for b in (-1,0,1) for p,q,e in cell.get((i+a,j+b),()))
     def set_(x,z,d): cell.setdefault((int(x//5),int(z//5)),[]).append((x,z,d))
-    keep=[(v[0],v[1],v[3]) for v in STAND.values()]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0],p[1],r) for n,r in (('stand',7.5),('pits',11),('wheel',11),('board',5),('tent',3.2),('flag',1),('tyres',1.6),('bale',1.6),('rostrum',2)) for p in PARK[n]]
+    keep=[(v[0],v[1],4.6) for v in REST]+[(v[0],v[1],v[3]) for v in STAND.values()]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0],p[1],r) for n,r in (('stand',7.5),('pits',11),('wheel',11),('board',5),('tent',3.2),('flag',1),('tyres',1.6),('bale',1.6),('rostrum',2)) for p in PARK[n]]
     ok=lambda x,z,m:all(math.hypot(x-a,z-b)>r+m for a,b,r in keep) and all(not ((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])>0 and abs((x-b[0])*math.cos(b[2])-(z-b[1])*math.sin(b[2]))<2+.4*((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])) and math.hypot(x-b[0],z-b[1])<24) for b in BE)
     N=26000; X=rg.uniform(BOX[0],BOX[2],N); Z=rg.uniform(BOX[1],BOX[3],N); Y,I=land(X,Z,True); sl=slope(X,Z); w=noise(X/21+5,Z/21)+.5*noise(X/8,Z/8+3); u=rg.random((N,4))
     for i in range(N):
@@ -164,7 +165,7 @@ if __name__=='__main__':
             p,q=ROAD[max(0,i-1)],ROAD[min(len(ROAD)-1,j)]; l=float(np.hypot(*(q-p))); BR.append(dict(x=round(float(p[0]+q[0])/2,2),z=round(float(p[1]+q[1])/2,2),q=round(math.atan2(q[0]-p[0],q[1]-p[1]),4),half=round(l/2,2),wide=2.3)); i=j
         i+=1
     print('bridges',BR)
-    head=dict(v=1,name='circuit',mid=[float(v) for v in CM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(np.vstack([w[::5],w[-1:]])) for w in WAYS],track=dict(line=r2(TR),half=HALF),stand=STAND,park=PARK,yard=[YC[0],YC[1],YARD],apron=APRON,isles=[])
+    head=dict(v=1,name='circuit',mid=[float(v) for v in CM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(np.vstack([w[::5],w[-1:]])) for w in WAYS],track=dict(line=r2(TR),half=HALF),stand=dict(STAND,rest=REST),park=PARK,yard=[YC[0],YC[1],YARD],apron=APRON,isles=[])
     print('file',write(OUT+'/circuit.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/circuit-look.png')
     for w,n in ((1024,'circuit'),(512,'circuit-s')): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)

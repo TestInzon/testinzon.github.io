@@ -56,7 +56,7 @@ function numbers(){
   const ten = /real\.length < (\d+)/.exec(file("app-common.js")); if (!ten) throw new Error("RRG.allTogether has another rule now: read the handbook's word on We are one!"); N["all.people"] = +ten[1];
   N["room.bots"] = value("alone.js", "MAX") - 1; N["room.quiet"] = value("leave-seat.js", "QUIET_MS") / 60000;
   N["imp.ownMin"] = value("own-lists.js", "MIN"); N["imp.ownMax"] = value("own-lists.js", "MAX"); N["imp.ownPeople"] = value("own-lists.js", "COUNTS");
-  N["sh.job"] = +(/\bjob: (\d+), jobDay/.exec(fs.readFileSync(path.join(root, "shells.js"), "utf8")) || [])[1]; N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length;
+  N["sh.job"] = +(/\bjob: (\d+), jobDay/.exec(fs.readFileSync(path.join(root, "shells.js"), "utf8")) || [])[1]; N["bd.need"] = value("backdrop.js", "NEED"); N["cast"] = fs.readdirSync(path.join(root, "avatars")).filter(f => f.endsWith(".webp")).length; { const w = /\bwarm: (\d+), warmFor: (\d+)/.exec(fs.readFileSync(path.join(root, "shells.js"), "utf8")) || []; N["sh.warm"] = +w[1]; N["sh.warmFor"] = +w[2]; }
   Object.keys(N).forEach(k => { if (typeof N[k] !== "number" || !isFinite(N[k])) throw new Error(k + " is no number: " + N[k]); });
   return N;
 }

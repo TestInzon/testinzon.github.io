@@ -18,6 +18,7 @@
        wk     { k, f }              friends met this week
        week   { <day>: 1 opened | 2 reviewed }   the row on Home
        v      { "20": bits }        verses that have paid;  ch, ach: the same
+       warm   { a, s }              energised: the last time, and since when without a break (the owner, 30 Dec 2026: "increases shells earned by 1 each activity for 24 hours")
        keys   the last rounds paid (a refresh never pays twice);  owe: over the day's limit, comes tomorrow
    · Everything that decides a number is in core below, without a page or a
      clock of its own: tests/check-v22790.js runs it, and the plan's prices.
@@ -57,6 +58,7 @@
        many one has a share; what the other two jobs bring each */
     order: 9, orderAll: 30, orderAlone: 10, orderLeast: 3, weekJob: 40,
     friend: 6, friendWeek: 5, dayCap: 600, pct: 60, words: 5,
+    warm: 1, warmFor: 24,      // energised (energy.js): so much more for each thing that pays, for so many hours. Never more than that, however often
     thanks: 500      // what a tester begins with at the opening, the first day's gift included (thankYou)
   };
   /* bag (the owner, 28 Dec 2026: "You go up to the merchant … within the UI, you can either buy or sell … amongst the things to sell … fish"): 1: a fish kept goes into the bag
@@ -291,6 +293,13 @@
     w[day] = num(w[day]) | bit;
     Object.keys(w).forEach(function(k){ if (+k < day - KEEP || ahead(k, day)) delete w[k]; });
   }
+  /* Energised (energy.js; the owner, 30 Dec 2026: "Refreshing at a campfire increases shells earned by 1 each activity for 24 hours", "Energised gives the shell bonus",
+     "Energised again refreshes the timer"). a: the last time it happened, s: since when it has gone on without a break, so that what was earned without a line and is told of
+     later still counts by the moment it was earned. A moment that lies ahead (a wrong clock) counts for nothing */
+  var WARM = P.warmFor * 3600000, SLIP = 300000;
+  function warmAt(h, t){ var e = (h && h.warm) || {}, a = num(e.a), s = num(e.s) || a; return a > 0 && t < a + WARM && t >= s - SLIP && a - s >= 0; }
+  function warmLeft(h, now){ var a = num(((h && h.warm) || {}).a); return a > 0 && a <= now + SLIP ? Math.max(0, Math.min(WARM, a + WARM - now)) : 0; }
+  var WARMS = { together: 1, solo: 1, chapter: 1, quest: 1, two: 1, job: 1 };      // what counts as something done: once for each, beside what it pays
   /* c: { now, day, account, stamp }  now and day by the server's clock; stamp: what stands for "now" in the database */
   function apply(was, ev, c){
     var h = copy(was), parts = [], note = "", gave = "";
@@ -303,7 +312,7 @@
     var add = function(k, n, x){ if (n > 0) parts.push(Object.assign({ k: k, n: n }, x || {})); };
     var first = !h.purse;
     var d = h.day && h.day.k === c.day ? h.day : h.day = { k: c.day };
-    var finished = false, bagged = 0, crated = 0;
+    var finished = false, bagged = 0, crated = 0, when = num(ev.t) > 0 && num(ev.t) <= c.now && c.now - num(ev.t) < 8 * DAY ? num(ev.t) : c.now, warm = warmAt(h, when) && num((h.warm || {}).a) <= c.now + SLIP, more = false;
 
     if (ev.type === "round"){
       h.keys = Array.isArray(h.keys) ? h.keys : [];
@@ -357,7 +366,7 @@
       if (!done && !pays) return null;
       if (ev.key) h.keys = h.keys.concat(ev.key).slice(-20);
       if (count) d.rv = num(d.rv) + count;
-      add("review", pays, { count: count });
+      add("review", pays, { count: count }); if (pays > 0 && !d.wr && warm){ d.wr = 1; more = true; }      // a day's verses are one thing done, in however many sittings
       if (done){
         if (tried) add("streak", Math.min(s.n, P.streak), { days: s.n + 1 });
         h.rev = { n: s.n + 1, d: c.day, nx: num(ev.next) > c.day ? ev.next : c.day + 1, w: s.w, u: s.u };
@@ -377,7 +386,7 @@
       d.fish = num(d.fish) + 1; F.n = num(F.n) + 1; F.k = done_.concat(ev.key).slice(-12); F.s = F.s || {}; F.s[ev.f] = num(F.s[ev.f]) + 1;
       if (num(ev.cm) > num((F.cm || {})[ev.f])) (F.cm = F.cm || {})[ev.f] = Math.round(num(ev.cm));
       var worth = P.fish - (ev.boat ? P.driver : 0), C_ = (h.jobs || {}).wk; if (C_ && C_.j === "fish" && !C_.off && !C_.full && !C_.paid && num(C_.p) < P.orderAll && !Object.keys((h.jobs || {}).on || {}).some(function(k){ return /:supper$/.test(k); })){ C_.p = num(C_.p) + 1; C_.b = C_.b || {}; C_.b[ev.f] = num(C_.b[ev.f]) + 1; C_.w = num(C_.w) + worth; bagged = worth; crated = C_.p; }      // the week's big order: into its crate, so no merchant buys it by mistake
-      else if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f });
+      else if (BAG.on){ F.b = F.b || {}; F.b[ev.f] = num(F.b[ev.f]) + 1; F.w = num(F.w) + worth; bagged = worth; } else add("fish", worth, { f: ev.f }); more = true;      // energised: the one more comes at once, the fish itself pays when it is sold
     }
     /* The bag's fish, all of them at one tap, to a merchant: b: how many of each sort, w: what they are worth together (a fish caught aboard is worth one less, the driver has had it).
        An empty bag pays nothing, so the same sale sent twice is one */
@@ -436,6 +445,13 @@
       else if (ev.id === "pages"){ if (done__.pages || Object.keys((h.world || {}).pages || {}).length < 13) return null; done__.pages = 1; add("job", P.jobPages, { id: "pages" }); }
       else return null;
     }
+    /* energised, at a fire or by somebody: the full time from now on. Told late (no line), it counts from when it was */
+    else if (ev.type === "warm"){
+      var from = c.now - when > 60000 ? when : c.stamp, on_ = h.warm && warmAt(h, when), had__ = num((h.warm || {}).a);
+      if (on_ && had__ >= when) return null;      // something newer has said so already
+      if (when + WARM <= c.now) return null;
+      h.warm = { a: from, s: on_ ? num(h.warm.s) || had__ : from };
+    }
     else if (ev.type === "badge"){
       h.ach = h.ach || {};
       if (h.ach[ev.id] || /^origin_/.test(ev.id)) return null;
@@ -452,7 +468,7 @@
     else if (ev.type === "guest"){                     // what a guest had, brought along at sign-up
       if (!(num(ev.n) > 0)) return null;
       if (!first) return joined(h, ev, c);
-      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish", "world", "jobs"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
+      ["gift", "rev", "wk", "week", "v", "ch", "keys", "told", "day", "fish", "world", "jobs", "warm"].forEach(function(k){ if (ev.house && ev.house[k] != null) h[k] = JSON.parse(JSON.stringify(ev.house[k])); }); kept(h, ev.house);
       if (h.gift && ahead(h.gift.k, c.day)) h.gift = giftOf(h, c.day);
       if (h.gift) h.gift.at = c.stamp;
       worldOf(h, ev.house);
@@ -460,6 +476,7 @@
     }
     else return null;
 
+    if (warm && P.warm && (more || parts.some(function(x){ return WARMS[x.k] && (x.k !== "job" || ev.type === "job" || ev.type === "week"); }))){ add("warm", P.warm); d.wm = num(d.wm) + 1; }
     // "doubled on completing a round of anything": today's gift, once
     if (finished){
       d.done = 1;
@@ -510,29 +527,36 @@
     // Rounds the account had been paid for, or was not going to be paid for any more (v2.405.0: the ones together too)
     var alone = num(gd.solo), left = Math.max(0, P.soloDay - num(d.solo)), good = 0, tog = num(gd.tog);
     list(gd.alone).forEach(function(b){ alone--; if (good < left && newToday(d, b)){ good++; d.alone = list(d.alone).concat(b); } });
-    n -= P.solo * (num(gd.solo) - good - Math.min(Math.max(0, alone), left - good));
+    var twice = num(gd.solo) - good - Math.min(Math.max(0, alone), left - good);      // things that don't count again: the one more each of them brought goes too
+    n -= P.solo * twice; if (tog) twice += Math.max(0, Math.min(tog, num(d.tog) + tog - P.togDay)); if (num(d.wr) && num(gd.wr)) twice++;
     if (tog) n -= Math.ceil(num(gd.tg || tog * P.tog[0]) * Math.max(0, Math.min(tog, num(d.tog) + tog - P.togDay)) / tog);
     Object.keys(gd.p || {}).forEach(function(k){ d.p = d.p || {}; d.p[k] = num(d.p[k]) + num(gd.p[k]); });
     ["solo", "tog", "tg", "verse", "rv"].forEach(function(k){ if (num(gd[k])) d[k] = num(d[k]) + num(gd[k]); });
     // Fish and quests of the same day: together no more than a day allows
     var over = Math.max(0, num(d.fish) + num(gd.fish) - P.fishDay); var gb = copy(g.fish || {}), drop_ = Math.min(over, bagN(gb)); if (drop_){ var left_ = drop_, had = bagN(gb); Object.keys(gb.b).forEach(function(k){ var x = Math.min(left_, num(gb.b[k])); gb.b[k] = num(gb.b[k]) - x; left_ -= x; if (!gb.b[k]) delete gb.b[k]; }); gb.w = had === drop_ ? 0 : Math.max(0, num(gb.w) - drop_ * P.fish); }
-    if (num(gd.fish)){ n -= (over - drop_) * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
+    if (num(gd.fish)){ twice += over; n -= (over - drop_) * P.fish; d.fish = Math.min(P.fishDay, num(d.fish) + num(gd.fish)); }
     if (g.fish){ var gf = g.fish, mf = h.fish = h.fish || {}; mf.n = num(mf.n) + Math.max(0, num(gf.n) - over); mf.s = mf.s || {}; Object.keys(gf.s || {}).forEach(function(k){ mf.s[k] = num(mf.s[k]) + num(gf.s[k]); }); if (num(gb.w) > 0){ mf.b = mf.b || {}; Object.keys(gb.b || {}).forEach(function(k){ mf.b[k] = num(mf.b[k]) + num(gb.b[k]); }); mf.w = num(mf.w) + num(gb.w); } }
-    Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]) n -= P.quest; else d.q[k] = 1; });
-    Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]) n -= P.two; else d.two[k] = 1; });
+    Object.keys(gd.q || {}).forEach(function(k){ d.q = d.q || {}; if (d.q[k]){ n -= P.quest; twice++; } else d.q[k] = 1; });
+    Object.keys(gd.two || {}).forEach(function(k){ d.two = d.two || {}; if (d.two[k]){ n -= P.two; twice++; } else d.two[k] = 1; });
     if (g.jobs){ var gj = g.jobs, mj = h.jobs = h.jobs || {}; mj.p = mj.p || {};      // the board: a job both have done pays once, and together no more than a day holds
-      Object.keys(gj.p || {}).forEach(function(k){ var to = mj.p[k] = mj.p[k] || {}; Object.keys(gj.p[k] || {}).forEach(function(x){ if (to[x] || Object.keys(to).length >= P.jobDay) n -= P.job; else to[x] = 1; }); });
+      Object.keys(gj.p || {}).forEach(function(k){ var to = mj.p[k] = mj.p[k] || {}; Object.keys(gj.p[k] || {}).forEach(function(x){ if (to[x] || Object.keys(to).length >= P.jobDay){ n -= P.job; twice++; } else to[x] = 1; }); });
       mj.done = mj.done || {}; mj.first = mj.first || {}; Object.keys(gj.first || {}).forEach(function(x){ if (mj.first[x]) n -= P.jobStep; else mj.first[x] = 1; });
       if ((gj.done || {}).first){ if (mj.done.first) n -= P.jobFirst; mj.done.first = 1; } if ((gj.done || {}).pages){ if (mj.done.pages) n -= P.jobPages; mj.done.pages = 1; } if ((gj.done || {}).verses){ if (mj.done.verses) n -= P.jobVerses; mj.done.verses = 1; }
       for (var j_ = 0; j_ < 22; j_++) if (hasBit(gj.ch, Math.pow(2, j_)) && !hasBit(mj.ch, Math.pow(2, j_))) mj.ch = num(mj.ch) + Math.pow(2, j_); mj.on = Object.assign({}, gj.on, mj.on); if (!mj.way && gj.way) mj.way = gj.way; mj.seen = Math.max(num(mj.seen), num(gj.seen));
       if (gj.wd && gj.wd === mj.wd) n -= Math.min(num(gj.wn), num(mj.wn)); else if (num(gj.wd) > num(mj.wd)){ mj.wd = gj.wd; mj.wn = num(gj.wn); }      // the week's job pays once
       if (gj.wk){ if (!mj.wk || !mj.wk.paid && !mj.wk.of && mj.wk.k < gj.wk.k){ if (mj.wk && mj.wk.j === "fish") inTo(h, num(mj.wk.p), num(mj.wk.w), mj.wk); mj.wk = copy(gj.wk); } else if (gj.wk.j === "fish" && !gj.wk.paid) inTo(h, num(gj.wk.p), num(gj.wk.w), gj.wk); } }
     if (gd.done) d.done = 1; kept(h, g);
+    n -= Math.min(num(gd.wm), twice) * P.warm; d.wm = num(d.wm) + num(gd.wm) - Math.min(num(gd.wm), twice); if (!d.wm) delete d.wm; if (gd.wr) d.wr = 1; warmed(h, g.warm);
     Object.keys(g.week || {}).forEach(function(k){ mark(h, +k, num(g.week[k])); });
     if (!h.rev && g.rev && !ahead(g.rev.d, c.day)) h.rev = copy(g.rev);
     worldOf(h, g);
     n = Math.max(0, Math.min(P.dayCap, n));
     return into(h, n ? [{ k: "guest", n: n }] : [], "", false, c);
+  }
+  // Energised as a guest and as oneself: the later of the two holds, and the two as one where they touch
+  function warmed(h, e){
+    var m = h.warm, a = num((e || {}).a), b = num((m || {}).a); if (!a) return h; if (!b){ h.warm = { a: a, s: num(e.s) || a }; return h; }
+    var s = num(e.s) || a, t = num(m.s) || b, late = a > b, first = late ? t : s, begins = late ? s : t; h.warm = { a: Math.max(a, b), s: begins <= Math.min(a, b) + WARM ? Math.min(first, begins) : begins }; return h;
   }
   // What a guest found in the world comes along: its pieces, pages, verses said, merchants met and chapters recited. Of each only what the account hasn't got
   function worldOf(h, g){
@@ -705,7 +729,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { sellCore: sellCore, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, ACC_PRICE: ACC_PRICE, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { sellCore: sellCore, warmAt: warmAt, warmLeft: warmLeft, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, ACC_PRICE: ACC_PRICE, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -771,6 +795,7 @@
     soloDay: { en: "Rounds alone give shells {soloDay} times a day. Play with others for more.", ko: "혼자 하는 라운드는 하루 {soloDay}번까지 조가비를 받아요. 함께하면 더 받을 수 있어요." },
     togDay: { en: "That's all the shells for rounds today. More tomorrow.", ko: "오늘 라운드로 받을 조가비는 다 받았어요. 내일 또 만나요." },
     pair: { en: "Playing with only the same person gives shells {samePair} times a day. Invite somebody else too.", ko: "같은 사람과 둘이서는 하루 {samePair}번까지 조가비를 받아요. 다른 사람도 초대해 보세요." },
+    warm: { en: "Energised {n}", ko: "기운 충전 {n}" }, warmTill: { en: "Energised until {when}: everything that pays shells pays {warm} more", ko: "{when}까지 기운 충전: 조가비를 받을 때마다 {warm}개씩 더 받아요" }, warmDay: { en: "today, {t}", ko: "오늘 {t}" }, warmNext: { en: "tomorrow, {t}", ko: "내일 {t}" },
     owe: { en: "{n} more tomorrow", ko: "내일 {n}개 더" },
     popT: { en: "You got {n} shells!", ko: "조가비 {n}개를 모았어요!" },
     popTx: { en: "You got {n} shells!", ko: "조가비 {n}개를 받았어요!" }, popX: { en: "Thank you for helping to test 13 Pages.", ko: "13 Pages 테스트를 도와줘서 고마워요." },
@@ -803,6 +828,7 @@
     hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
+    hWarm: { en: "Get energised in 13 Overworld: rest at a campfire, or have somebody cheer you on", ko: "13 오버월드에서 기운 충전하기: 모닥불 곁에서 쉬거나 누군가의 응원 받기" }, hWarmn: { en: "{warm} more for each round, chapter, fish, quest, job and day of verses, for {warmFor} hours", ko: "라운드, 장, 물고기, 퀘스트, 게시판 일, 하루치 구절마다 {warm}개 더, {warmFor}시간 동안" },
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
@@ -973,7 +999,7 @@
     var p = who(), c = clock();
     if (!p || !p.uid || /^(gift|guest)$/.test(ev.type)) return pay(ev);
     mine();
-    ev = Object.assign({ ref: Date.now() + "-" + (++nth) + "-" + (root.performance ? performance.now() : 0), at: Date.now(), day: c.day }, ev);
+    ev = Object.assign({ t: c.now, ref: Date.now() + "-" + (++nth) + "-" + (root.performance ? performance.now() : 0), at: Date.now(), day: c.day }, ev);
     if (ev.type === "review" && !ev.key) ev.key = "rv|" + ev.ref;
     dueSet(p.uid, waiting(p.uid).concat(ev));
     return send(p.uid, ev);
@@ -1105,7 +1131,7 @@
   }
   function lineHTML(){
     if (!line || (!line.got && !line.note)) return "";
-    var by = {}, order = ["together", "solo", "review", "streak", "chapter", "friend", "verse", "double", "gift", "badge", "welcome", "guest"];
+    var by = {}, order = ["together", "solo", "review", "streak", "chapter", "friend", "verse", "warm", "double", "gift", "badge", "welcome", "guest"];
     var rounds = line.parts.filter(function(p){ return p.k === "together"; });
     line.parts.forEach(function(p){ by[p.k] = num(by[p.k]) + p.n; });
     var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k === "together" && rounds.length > 1 ? "togethers" : k, { n: by[k], m: (rounds[0] || {}).people })) + "</span>"; });
@@ -1249,7 +1275,17 @@
       el.hidden = !html;
     });
     [].forEach.call(document.querySelectorAll("[data-shells-count]"), function(el){ var n = fmt(balance(mine())); if (el.textContent !== n) el.textContent = n; });
+    paintWarm();
   }
+  /* Energised: a small flame beside the number of shells, on every page that shows it. A tap says until when, by the reader's own clock on the wall */
+  function warmNow(){ var p = who() || {}, c = clock(), left = warmLeft(mine(), c.now); if (p.uid) waiting(p.uid).forEach(function(x){ if (x.type === "warm") left = Math.max(left, warmLeft({ warm: { a: num(x.t) } }, c.now)); }); return left; }
+  function warmTill(){ var left = warmNow(); if (!(left > 0)) return ""; var c = clock().now, d = new Date(c + left), n = new Date(c); return w("warmTill", { when: w(d.getDate() === n.getDate() && d.getMonth() === n.getMonth() ? "warmDay" : "warmNext", { t: d.toLocaleTimeString(ko() ? "ko" : "en", { hour: "numeric", minute: "2-digit" }) }) }); }
+  function paintWarm(){
+    var till = warmTill();
+    [].forEach.call(document.querySelectorAll(".sh-count, .hs-have"), function(el){ var f = el.querySelector(".sh-warm"); if (!till){ if (f) f.remove(); return; } if (!f){ f = document.createElement("span"); f.className = "sh-warm"; f.setAttribute("role", "img"); f.innerHTML = EMBER; el.insertBefore(f, el.firstChild); } if (f.title !== till){ f.title = till; f.setAttribute("aria-label", till); } });
+  }
+  var EMBER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c.7 3.800 5.600 5.700 5.600 11.200a5.600 5.600 0 0 1-11.200 0c0-2 .9-3.400 2.100-4.600.3 1.400 1 2.100 1.800 2.300-.3-3.200 0-6.300 1.700-8.900z" fill="#FF9A2E"/><path d="M12 10.500c.3 1.900 2.600 2.700 2.600 5.100a2.600 2.600 0 0 1-5.200 0c0-1.900 1.900-2.700 2.600-5.100z" fill="#FFE08A"/></svg>';
+  if (root.document) root.document.addEventListener("click", function(e){ var f = e.target.closest && e.target.closest(".sh-warm"); if (!f) return; e.preventDefault(); e.stopPropagation(); var t = warmTill(); if (t && typeof RRG !== "undefined" && RRG.toast) RRG.toast(esc(t)); }, true);
   /* v2.399.0, the owner: "automatically collected when they open up 13 pages in case they forget to like click on the
      notification and press collect". As soon as the account's own data is there (never from what the device remembers,
      so a slow line or a second device cannot pay twice or lose the days in a row), the page is looked at and nobody is
@@ -1284,12 +1320,12 @@
     wasOpen = now; come();
   }
   document.addEventListener("visibilitychange", newDay);
-  setInterval(newDay, 30000);
+  setInterval(newDay, 30000); setInterval(paintWarm, 30000);
 
   /* How shells work, by activity (v2.427.0, the owner: "have buttons to select which activity so they can see how they
      can get shells for that activity"). The same buttons in My house and in the handbook (handbook-book.js). Each names
      only what that activity really pays: tests/check-v2-handbook.js holds PAYS against what the pages ask to be paid. */
-  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer", "hJob"] }, EVERY = ["h8", "h5"];
+  var PAYS = { stamp: ["h1", "h7", "h4", "h3"], fv: ["h1", "h7", "h4", "h3"], impostor: ["h1", "h7", "h4b"], origin: ["h6"], where: ["h1", "h7", "h4"], review: ["h2"], village: ["hFish", "hSteer", "hJob"] }, EVERY = ["h8", "h5", "hWarm"];
   var NOTES = { stamp: ["hPct", "hWin", "hAll"], fv: ["hPct", "hWin", "hAll"], impostor: ["hWin", "hAll"] };
   var act = { "stamp.html": "stamp", "fast-victorious.html": "fv", "impostor.html": "impostor", "origin.html": "origin", "where.html": "where", "review.html": "review", "square.html": "village" }[location.pathname.split("/").pop()] || "stamp";
   function lines(keys){ return keys.map(function(k){ return "<li><span>" + esc(w(k)) + "</span><b>" + esc(w(k + "n")) + "</b></li>"; }).join(""); }
@@ -1316,6 +1352,13 @@
     gift: function(){ var h = mine(), g = giftNow(h, clock()), p = who(); g.known = heard; return p && (p.uid || p.guest) ? g : null; },   // v2.318.0: today's, for the bell's line
     house: mine, known: function(){ mine(); return heard; }, have: function(){ return balance(mine()); }, owned: function(item){ return has(mine().owned, item); },
     guest: function(){ var p = who(); return !!(p && !p.uid && p.guest); },
+    /* Energised (energy.js). energise(): from now on, the full time; more than once a minute isn't told again. energised(): how many ms are left, 0 for not. What still waits for the line counts */
+    energise: function(){
+      var p = who() || {}, c = clock(), h = mine(), a = num((h.warm || {}).a), w0 = p.uid ? waiting(p.uid).filter(function(x){ return x.type === "warm"; }) : []; if (a && c.now - a >= 0 && c.now - a < 60000 || w0.some(function(x){ return c.now - num(x.t) < 60000 && c.now >= num(x.t); })) return Promise.resolve(null);
+      if (w0.length) dueSet(p.uid, waiting(p.uid).filter(function(x){ return x.type !== "warm" || going[x.ref]; }));      // of several that wait the newest says it all
+      return run({ type: "warm" }).then(function(r){ tell(); return r; });
+    },
+    energised: warmNow, warmTill: warmTill, ember: EMBER,
     onChange: function(f){ cbs.push(f); },
     // o: { key, people, pct, words, verses }  people: the other real people who took part (company, below); verses: "5:3" each
     // what somebody must have got right to be company: as much as it takes to be paid oneself, so a page left idle is nobody
