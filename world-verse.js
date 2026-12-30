@@ -306,20 +306,20 @@ function headHTML(){
   return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.full && X.state !== "done" ? t("full", { n: o.name || t("page0") }) : X.free ? o.title(X.whole && X.state === "ask" ? "whole" : X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
 }
 /* in the small window that floats in the world only the next few words lie there, mixed, and as one is used the word after them takes its place: nothing to scroll for */
-var FEW = 8;
+var FEW = 8; function few(){ return innerWidth < 350 && innerHeight > innerWidth ? 5 : FEW; }      // on the smallest phones two rows of them, or the third was cut through
 function key(){ return X.keys[X.i]; }
 function ref(){ return RRG.refText("Revelation " + key()); }
 // the whole verse is read first; nothing is lost by coming back to it, one only begins again
 function read(){
   X.state = "read"; $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div><div class="wv-verse is-read" tabindex="0"><span class="wv-w">' + esc(R().verseText(X.text, key())) + '</span></div><p class="wv-say" role="status">' + esc(t(X.o.learn ? "aloud" : "readIt")) + '</p><button type="button" class="primary wv-go" data-wv="know">' + esc(t(X.o.learn ? "go" : "know")) + "</button>";
-  versionRow(); $(".wv-in").scrollTop = 0; var g = $('[data-wv="know"]'); if (g) try { g.focus({ preventScroll: true }); } catch(e){}
+  versionRow(); $(".wv-in").scrollTop = 0; el.classList.remove("is-snug"); fit(); var g = $('[data-wv="know"]'); if (g) try { g.focus({ preventScroll: true }); } catch(e){}
 }
 function waysHTML(){ return '<div class="wv-ways"><div class="wv-pick" role="group" aria-label="' + esc(t("ways")) + '">' + [["tap", "wayTap"], ["type", "wayType"]].map(function(e){ return '<button type="button" data-wv="way" data-v="' + e[0] + '" aria-pressed="' + ((X.way < 100) === (e[0] === "tap")) + '">' + esc(t(e[1])) + "</button>"; }).join("") + '</div><button type="button" class="wv-reread" data-wv="read">' + esc(t("readOn")) + "</button></div>"; }
 // a verse is dealt: at the start, after a miss, for the next one, and when another version is picked
 function deal(){
   var k = key(); X.tokens = R().tokenise(R().verseText(X.text, k)); X.wi = 0; X.slips = 0; X.missed = []; X.near = null; X.rest = 0; X.wrongs = 0; X.state = "ask"; var S = null;
   if (X.o.learn){ X.steps = learnSteps(X.tokens, X.tr === "korean" ? 13 : 24); X.at = Math.min(X.at || 0, X.steps.length - 1); S = X.steps[X.at]; X.way = S.type ? 100 : S.hide; }
-  if (X.way < 100){ X.mask = X.last[k] = S ? hide(S.b - S.a, S.hide, (X.last[k] || []).map(function(i){ return i - S.a; })).map(function(i){ return i + S.a; }) : hide(X.tokens.length, X.way, X.last[k]); X.chips = X.o.f && X.mask.length > FEW ? tiles(X.tokens, X.mask.slice(0, FEW)) : tiles(X.tokens, X.mask); X.next = FEW; X.room = slipsFor(X.mask.length); }
+  if (X.way < 100){ X.mask = X.last[k] = S ? hide(S.b - S.a, S.hide, (X.last[k] || []).map(function(i){ return i - S.a; })).map(function(i){ return i + S.a; }) : hide(X.tokens.length, X.way, X.last[k]); var F_ = few(); X.chips = X.o.f && X.mask.length > F_ ? tiles(X.tokens, X.mask.slice(0, F_)) : tiles(X.tokens, X.mask); X.next = F_; X.room = slipsFor(X.mask.length); }
   draw(); var f = $(X.way < 100 ? ".wv-chip" : "#wvBox"); if (f && !(X.way < 100 && matchMedia("(pointer: coarse)").matches)) try { f.focus({ preventScroll: true }); } catch(e){}
 }
 function draw(){
@@ -332,7 +332,7 @@ function draw(){
   versionRow(); if (ask) verse();
   if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
   var box = $("#wvBox"); if (box) R().typed(box);
-  $(".wv-in").scrollTop = 0;
+  $(".wv-in").scrollTop = 0; el.classList.remove("is-snug"); fit();
 }
 /* where the verse comes from, and the other one a tap away (verse-quest.js) */
 function begun(){ return X.way < 100 && (X.wi > 0 || X.slips > 0); }
@@ -357,8 +357,21 @@ function verse(pop){
     if (g < X.wi) return '<span class="wv-w wv-gap is-in' + (pop && g === X.wi - 1 ? " is-new" : "") + '">' + esc(w.raw) + "</span>";
     return '<span class="wv-w wv-gap is-out' + (i === at ? " is-now" : "") + '" data-w="' + esc(w.raw.replace(/./g, "o")) + '" role="img" aria-label="' + esc(t("gap")) + '"><i>' + esc(w.raw) + "</i></span>";
   }).join(" ");
-  var now = e.querySelector(".is-now"); if (now && e.scrollHeight > e.clientHeight + 4) e.scrollTop = Math.max(0, now.offsetTop - e.clientHeight / 2);
+  follow(e);
 }
+/* The whole verse is in sight wherever there is room for it: set a little closer first, without the second half of the instruction. Is it still too long, whole lines are shown, never half of one,
+   and a round arrow says that it goes on. (the first minute's film, 30 Dec 2026: "Amen!" was cut through the middle) */
+var fitT = 0; function fit(){ clearTimeout(fitT); fitNow(); requestAnimationFrame(fitNow); fitT = setTimeout(fitNow, 360); /* the window has its size only once it lies there (float.js) */ }
+function fitNow(){
+  if (!X || !el || el.hidden) return; var e = $(".wv-in > .wv-verse:not(.is-whole, .dr-text, .wv-near), .wv-paper > .wv-verse"), box = $(".wv-in"); if (!e || !e.clientHeight) return;
+  var snug = el.classList.contains("is-snug"), was = e.scrollTop, over = function(){ return e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1; };
+  e.style.height = e.style.flex = ""; e.classList.remove("is-long", "is-more"); if (over() && !snug){ el.classList.add("is-snug"); if (X.state === "ask" && X.way < 100 && !X.slips && !X.steps && !X.all) say(t("tap")); }
+  if (e.scrollHeight > e.clientHeight + 1){ var full = e.offsetHeight; e.classList.add("is-long"); var S = getComputedStyle(e), h = parseFloat(S.lineHeight), rim = parseFloat(S.borderTopWidth) + parseFloat(S.borderBottomWidth), n = Math.max(2, Math.floor((full - rim + .5) / h)); e.style.flex = "none"; e.style.height = n * h + rim + "px"; e._line = h; if (!e._on){ e._on = true; e.addEventListener("scroll", function(){ more(e); }, { passive: true }); } e.scrollTop = was; follow(e); more(e); }
+}
+function more(e){ if (e._line) e.classList.toggle("is-more", e.classList.contains("is-long") && e.scrollTop + e.clientHeight < e.scrollHeight - e._line * .5); }
+/* the gap that is next stands in the middle, and the lines above and below it are whole */
+function follow(e){ var now = e.querySelector(".is-now"); if (!now || e.scrollHeight <= e.clientHeight + 1) return; var y = Math.max(0, now.offsetTop - e.clientHeight / 2 + now.offsetHeight / 2); e.scrollTop = e._line ? Math.round(y / e._line) * e._line : y; more(e); }
+addEventListener("resize", function(){ if (X && el && !el.hidden){ el.classList.remove("is-snug"); fit(); } });
 function say(text, bad){ var e = $(".wv-say"); if (e){ e.textContent = text; e.classList.toggle("is-bad", !!bad); } }
 
 function press(a, b){
@@ -419,7 +432,7 @@ function miss(){
   var words = X.way < 100 ? X.tokens.map(function(w, i){ var g = X.mask.indexOf(i) >= 0; return '<span class="wv-w' + (X.missed.indexOf(i) >= 0 ? " is-lost" : g ? " is-in" : "") + '">' + esc(w.raw) + "</span>"; }).join(" ") : R().marksHTML(X.grade.target, X.grade.grade);
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + "</span></div><h3>" + esc(t("missT")) + '</h3><div class="wv-verse is-read" tabindex="0">' + words + '</div><p class="wv-say" role="status">' + esc(X.free && X.o.after && !X.whole ? X.o.after() : t(X.way < 100 ? "missTap" : "missType")) +
     '</p>' + (X.free && X.o.tries === false && !X.whole ? '<button type="button" class="primary wv-go" data-wv="good">' + esc(X.o.go ? X.o.go() : t("good")) + "</button>" : '<div class="wv-two"><button type="button" data-wv="later">' + esc(t("later")) + '</button><button type="button" class="primary" data-wv="again">' + esc(t("again")) + "</button></div>");
-  var g = $('[data-wv="again"], [data-wv="good"]'); if (g) g.focus({ preventScroll: true });
+  el.classList.remove("is-snug"); fit(); var g = $('[data-wv="again"], [data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 function right(tr, j){
   if (X.steps && X.at < X.steps.length - 1 || X.steps && X.near){ var L = X; X.state = "right"; if (X.near) X.once = true; else X.at++; sound("correct"); setTimeout(function(){ if (X === L) deal(); }, calm() ? 250 : 650); return; }
@@ -441,7 +454,7 @@ function sealed(brings){
   var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal");
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(X.full ? t("gotOnly", { n: o.name || t("page0") }) : n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
     (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed && !X.o.learn && !X.o.know ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
-  var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
+  el.classList.remove("is-snug"); fit(); var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "read") read(); else if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });
 var taken = {}, again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });

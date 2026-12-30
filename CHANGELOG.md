@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.969.0] — 2026-12-30 AEDT — 13 Overworld: whole words, whole verses and a free view of whoever speaks
+
+- **Buttons:** a long word on the blue button goes on a second line. It was cut off with dots ("Look at the bo…").
+- **Verses:** the window for a verse shows all of it wherever there is room. On the smallest phones it shows whole lines and a round arrow where it goes on, never half a line. "Sealed!" is stamped below the words, not over them.
+- **Talks:** no bench, stall or lamp stands between the camera and the two who talk. "Look at the board" takes a step or two to where it is read from, so nobody sees it from behind.
+- **Names:** a house's name stays off the round map, the line of words and the buttons, however long it is.
+- **Sprinting:** the hint is told to whoever pushes the stick and has never sprinted, and is gone at the first sprint.
+- **Check:** new tests/first-minute.mjs measures every word on the blue button, every line of a verse up to its seal, the view in talks from all sides, and the names (EN + KO, 320 to 1360 px).
+- **Status:** On Test, not on Live. No Firebase change.
 ## 🐛 [2.968.0] — 2026-12-30 AEDT — Everybody really sits by the fire, two on every log
 
 - **Why:** on a picture of the campfire by night Wommy floated before his log and Koda sat on its very end. The logs were a third too short for two broad characters, so they were pushed together, arms and ears in each other.

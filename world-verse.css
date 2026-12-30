@@ -41,9 +41,10 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 .wv-two{ display:grid; grid-template-columns:1fr 1.4fr; gap:10px; } .wv-two button:not(#w#w){ width:100%; min-height:50px; margin:0; }
 .wv-got{ display:flex; align-items:center; gap:14px; } .wv-got p{ margin:0; flex:1; font-weight:600; font-size:1.08rem; line-height:1.4; word-break:keep-all; } .wv-got img{ flex:none; width:92px; height:92px; object-fit:contain; }
 .wv-page{ flex:none; width:58px; height:74px; display:grid; place-items:center; border:3px solid #B57A10; border-radius:6px 18px 6px 6px; background:linear-gradient(160deg, #FFF3C4, #F6C445); color:#5B3A00; } .wv-page b{ font:800 1.7rem/1 'Lexend',sans-serif; }
-.wv-in > .wv-paper{ flex:0 1 auto; } .wv-paper{ position:relative; min-height:6.5em; display:flex; }
-.wv-paper > .wv-verse{ padding-bottom:64px; }      /* the stamp's own room, so it never lies on a word */
-.wv-seal{ position:absolute; right:14px; bottom:12px; padding:4px 16px 6px; border:5px solid #C9302C; border-radius:14px; color:#C9302C; background:rgba(255,251,239,.86); font:800 1.7rem/1.2 'Lexend','Noto Sans KR',sans-serif; transform:rotate(-11deg); pointer-events:none; }
+.wv-in > .wv-paper{ flex:0 1 auto; } .wv-paper{ position:relative; min-height:6.5em; display:flex; flex-direction:column; }
+.wv-paper > .wv-verse{ flex:0 1 auto; }
+/* below the words, on the paper's lower edge: the stamp never lies on a word, however long the verse */
+.wv-seal{ position:relative; z-index:1; flex:none; align-self:flex-end; margin:-3px 14px 2px 0; padding:4px 16px 6px; border:5px solid #C9302C; border-radius:14px; color:#C9302C; background:rgba(255,251,239,.86); font:800 1.45rem/1.2 'Lexend','Noto Sans KR',sans-serif; transform:rotate(-5deg); pointer-events:none; }
 [data-theme="dark"] .wv-seal{ background:rgba(29,34,44,.86); border-color:#FF7A70; color:#FF7A70; }
 @media (prefers-reduced-motion:no-preference){
   .wv-chip{ animation:wvDeal .24s cubic-bezier(.2,1.2,.4,1) both; animation-delay:calc(var(--i, 0) * 14ms); } @keyframes wvDeal{ 0%{ transform:scale(.8); opacity:0; } }
@@ -75,3 +76,8 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 /* a small window (a small phone, a phone held sideways): the verse gives way to two lines and follows the gap by itself, so every word to tap is in sight; and the button that goes on is always within reach */
 :is(.is-tight, .is-low) .wv.is-afloat .wv-in > .wv-verse:not(.is-whole){ min-height:3.9em; } :is(.is-tight, .is-low) .wv.is-afloat .wv-bank{ gap:6px; } .is-tight .wv.is-afloat button.wv-chip:not(#w#w){ padding:5px 10px; font-size:.98rem; } .is-tight .wv.is-afloat .wv-in > .wv-paper{ min-height:3.9em; } .is-tight .wv.is-afloat .wv-got{ gap:10px; } .is-tight .wv.is-afloat .wv-got p{ font-size:1rem; line-height:1.3; } .is-tight .wv.is-afloat .wv-got img{ width:58px; height:58px; } .is-tight .wv.is-afloat .wv-say{ min-height:0; line-height:1.3; font-size:.92rem; }
 .wv.is-afloat .wv-in > :is(.wv-go, .wv-two), .wv.is-afloat .wv-form > .wv-go{ position:sticky; bottom:-2px; z-index:2; box-shadow:0 8px 0 7px var(--panel); }
+
+/* a verse too long for its window: closer lines first, then whole lines only and an arrow (fit() in world-verse.js) */
+.wv.is-snug .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; } .wv.is-snug.is-afloat .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug.is-afloat .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; }
+.wv .wv-verse.is-long:not(#w#w#w#w#w){ padding-top:0; padding-bottom:0; min-height:0; border:0 solid transparent; border-width:8px 0; padding-right:32px; box-shadow:none; outline:2px solid var(--line-c, var(--border)); outline-offset:-2px; background-clip:border-box; }
+.wv-verse.is-more::after{ content:""; position:sticky; bottom:2px; display:block; width:24px; height:24px; margin:-26px -26px 0 auto; border-radius:50%; background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") center / 20px no-repeat; box-shadow:0 1px 4px rgba(0,0,0,.25); pointer-events:none; }

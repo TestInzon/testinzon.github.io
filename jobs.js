@@ -114,13 +114,13 @@ root.TPJobs = function(o){
     f = TPFloat({ V: V, host: o.host, at: s ? [s.at[0], s.at[1]] : me, cam: s ? undefined : false, high: x.high || (s ? /^(lake|mountain)$/.test(n) ? .62 : .92 : 1.15), tall: x.tall, clear: x.clear, near: x.near, angle: x.angle, calm: o.calm, play: o.play, label: s ? s.name : t("mine"), who: s && s.who ? s.name : "", quiet: !(s && s.who) /* the board says nothing itself */, back: function(){ return x.back ? x.back() : false; }, done: function(){ var b = body(n); turnTo(null); if (b && b.talk) b.talk(false); f = null; view = ""; clearTimeout(hold_); if (x.done) x.done(); sync(); } });
     var b = body(n); if (b){ turnTo(b); if (b.talk) b.talk(true); if (b.hello) b.hello(); } return f;
   }
-  /* whoever is spoken to from behind turns round to one, and back again afterwards */
+  /* whoever is spoken to from behind or from the side turns round to one, and back again afterwards */
   var turns = [];
   function turnTo(b){
     turns.forEach(function(x){ x.on = false; }); if (!b || !b.root || !V.G.me) return; var x = turns.filter(function(q){ return q.b === b; })[0]; if (!x){ x = { b: b, was: b.root.quaternion.clone(), a: 0, to: 0 }; turns.push(x); } x.on = true;
   }
   /* which way I am, seen from how they stand. Once they have turned they follow me: whoever stood too near takes a step back first (float.js) */
-  function toMe(x){ var r = x.b.root, m = V.G.me, now_ = r.quaternion.clone(); if (!m) return x.to; r.quaternion.copy(x.was); r.updateMatrixWorld(true); var p = r.worldToLocal(V.ground.show(m.x, m.y, m.z, r.position.clone())); r.quaternion.copy(now_); var a = Math.atan2(p.x, p.z); return Math.hypot(p.x, p.z) < .3 ? x.to : Math.abs(a) > 1 || x.to && Math.abs(a) > .3 ? a : 0; }
+  function toMe(x){ var r = x.b.root, m = V.G.me, now_ = r.quaternion.clone(); if (!m) return x.to; r.quaternion.copy(x.was); r.updateMatrixWorld(true); var p = r.worldToLocal(V.ground.show(m.x, m.y, m.z, r.position.clone())); r.quaternion.copy(now_); var a = Math.atan2(p.x, p.z); return Math.hypot(p.x, p.z) < .3 ? x.to : Math.abs(a) > .4 || x.to && Math.abs(a) > .15 ? a : 0; }
   function turning(dt){
     for (var i = turns.length - 1; i >= 0; i--){ var x = turns[i]; if (!x.b.root.parent){ turns.splice(i, 1); continue; } x.to = x.on ? toMe(x) : 0; var d = x.to - x.a; d = Math.atan2(Math.sin(d), Math.cos(d)); /* the short way round */
       x.a += d * (o.calm ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(d) < .004) x.a = x.to; x.b.root.quaternion.copy(x.was).multiply(x.was.clone().setFromAxisAngle({ x: 0, y: 1, z: 0 }, x.a)); if (!x.on && !x.a) turns.splice(i, 1); }
@@ -201,7 +201,7 @@ root.TPJobs = function(o){
     else if (a === "begin"){ change(function(s){ s.firstOn = true; }); saw("hello"); pick = ""; setTimeout(function(){ if (f && view === "card:first") detail("first"); }, 350); }
     else if (a === "lead"){ lead(k, pick); f.leave(); } else if (a === "off"){ lead(""); f.leave(); } else if (a === "put"){ change(function(s){ delete s.on[k]; if (s.way && s.way.k === k) s.way = null; }); list(false); }
   }
-  function look(){ var n = fresh(); talk("board", { high: 1.5, tall: 2.75, near: 6, angle: function(a){ return turned(BOARD[2] - .5 - a); } /* from before it, past the postie */, back: function(){ return backs(list.fresh); } }); if (WK) WK.seen(); if (n || (mine().way || {}).k === "board") change(function(s){ s.seen = board().day; if (s.way && s.way.k === "board") s.way = null; }); list(n); }
+  function look(){ var n = fresh(); talk("board", { high: 1.5, tall: 2.75, near: 6, angle: function(a){ return turned(BOARD[2] + .1 - a); } /* from before it, between the two of us */, back: function(){ return backs(list.fresh); } }); if (WK) WK.seen(); if (n || (mine().way || {}).k === "board") change(function(s){ s.seen = board().day; if (s.way && s.way.k === "board") s.way = null; }); list(n); }
   function mineToo(){ talk("", { back: function(){ return backs(false); } }); list(false); }
   function backs(fresh){ if (view === "week:who") WK.detail(); else if (!view.indexOf("card:") || /^week:(?!whole|read)/.test(view)) list(fresh); else return false; return true; }
 
@@ -214,7 +214,8 @@ root.TPJobs = function(o){
     (function ask(){ var L = TOPICS.slice(page * 2, page * 2 + 2); F.say((w ? l(w.words) + " " : "") + t("back"), L.map(function(q){ return { word: l(q.q), go: function(){ F.say(l(q.a), (q.to && spot(q.to) ? [{ word: t("way"), main: true, go: function(){ lead("go:" + q.to); F.leave(); } }] : []).concat({ word: t("got"), go: ask })); } }; }).concat({ word: t("more"), go: function(){ page = (page + 1) % Math.ceil(TOPICS.length / 2); ask(); } })); w = null; })();
   }
   /* from the postie to the board it is three steps: one is walked there, and it opens */
-  function toBoard(){ var a = front(BOARD, BOARD[2] - .28, 2.0); if (V.walk(a[0], a[1], BOARD[2] + Math.PI) === false) return look(); var n = 0; (function there(){ if (dead || f) return; var m = V.G.me; if (m && (Math.hypot(m.x - a[0], m.z - a[1]) < .5 || !m.going && n > 3)) return look(); if (n++ < 30) setTimeout(there, 160); })(); }
+  function toBoard(){ var a = front(BOARD, BOARD[2] - .85, 2.1) /* beside its left half, the postie at the right: the papers are free */; var put = function(){ var m = V.G.me; if (m && !m.riding && V.G.to && V.map.free(a[0], a[1])) V.G.to(a[0], a[1], BOARD[2] + Math.PI); look(); } /* the postie or a post is in the way: nobody reads the board from behind */; if (V.walk(a[0], a[1], BOARD[2] + Math.PI) === false) return put(); var n = 0; (function there(){ if (dead || f) return; var m = V.G.me; var d = m ? Math.hypot(m.x - a[0], m.z - a[1]) : 0; if (m && d < .5) return look();
+    if (m && (!m.going && n > 3 || n > 16)) return put(); if (n++ < 30) setTimeout(there, 160); })(); }
   function marked(){ if (P) P.mark(!met()); TPMet.told(); if (met()){ if (sign){ var s = sign; sign = null; s.classList.remove("on"); setTimeout(function(){ s.remove(); }, 400); } if (o.met) o.met(); } }
   var py = V.map.height(POSTIE[0], POSTIE[1]);
   import("./guide3d.js" + o.v).then(function(D){ return D.guide({ who: "postie", light: V.light, calm: o.calm, shadows: !V.light, now: now() / 1000 }); }).then(function(m){ if (dead) return m.dispose(); P = m; if (root.TPWorldVoice) TPWorldVoice.ready("postie"); V.S.add(P.root); V.ground.put(P.root, POSTIE[0], py, POSTIE[1], POSTIE[2]); V.shadow(P.root, { foot: [.8, .75], high: 1.4, tap: "postie" }); V.map.block(POSTIE[0], POSTIE[1], .5); marked(); }).catch(function(e){ console.warn("postie", e); });
@@ -232,7 +233,7 @@ root.TPJobs = function(o){
     if (mark) mark.show(fresh()); line = null; if (X.card === "bag") X.paint();
   }
   near.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !off(); }, go: hello });
-  near.add({ id: "board", at: front(BOARD, BOARD[2], .5), r: 2.5, icon: IC.board, word: W.look, can: function(){ return !off() && (met() || X.stage() > 1 /* the postie first */); }, go: look });
+  near.add({ id: "board", at: front(BOARD, BOARD[2], .5), r: 2.5, icon: IC.board, word: W.look, can: function(){ return !off() && (met() || X.stage() > 1 /* the postie first */); }, go: toBoard /* a step or two to where it is read from: from the side a bench or a stall stood in the picture */ });
   X.row({ id: "jobs", icon: IC.board, word: W.mine, at: 6, gone: function(){ return !met() && !Object.keys(mine().on).length; }, side: function(){ var n = Object.keys(mine().on).length + (WK && WK.on() ? 1 : 0); return n ? String(n) : ""; }, go: mineToo });
 
   /* ── the way there ── */
