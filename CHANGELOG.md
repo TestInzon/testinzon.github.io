@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.977.0] — 2026-12-30 AEDT — The check for a style name taken twice really finds one
+
+- **tests/check-v2-one-name.js:** as sent up in v2.976.0 it read only every other rule and would have missed the very fault it was made for. It finds it now, tried on the file as it was
+- **Status:** On Test, not on Live. No Firebase change. Nothing changes for players
+
 ## 🐛 [2.976.0] — 2026-12-30 AEDT — The Musical Conch opens whole again
 
 - **world-songs.css, world-songs.js:** the player's names begin with wso- now. Since v2.970.0 the loading sheet of 13 Overworld (square.css) had the same name, .so, and the player opened folded up to its title
