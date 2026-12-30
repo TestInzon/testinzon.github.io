@@ -89,7 +89,7 @@
   /* The keepsakes (the owner, 28 Dec 2026: "a sculpture that can go in their house or something", "a keepsake for the house sounds great"): one small sculpture from each
      place of the world, given the first time its quest is done (apply, "quest"), never sold: price 0, owned["h-keepvillage"] = 1. The place, and what its
      keepsake is called. Milk and honey comes with the necklace, "w-milkhoney". The shapes: furnish3d.js; made in tools/blender/furnish/keepshop.py */
-  var KEEPS = { village: ["The village square", "마을 광장", "Village bell", "마을의 종"], harvest: ["Harvest", "추수 들판", "Windmill and apple cart", "풍차와 사과 수레"], circuit: ["Race day circuit", "경주장", "Finish line", "결승선"],
+  var KEEPS = { village: ["Village Square", "마을 광장", "Village bell", "마을의 종"], harvest: ["Harvest", "추수 들판", "Windmill and apple cart", "풍차와 사과 수레"], circuit: ["Race day circuit", "경주장", "Finish line", "결승선"],
     beach: ["Beach road", "해변 도로", "Lighthouse and a letter", "등대와 편지"], outback: ["Outback", "아웃백", "Red rock waterhole", "붉은 바위 샘"], camp: ["The forest camp", "숲속 캠프", "Campfire", "모닥불"],
     bridge: ["Harbour Bridge", "하버 브리지", "Signal flags", "신호 깃발"], city: ["Night city", "밤의 도시", "Singing tiles", "노래하는 타일"], study: ["The detective’s room", "탐정의 방", "Gramophone", "축음기"], train: ["The night train", "야간열차", "Red engine", "빨간 기관차"],
     lodge: ["The snowy lodge", "눈 내리는 산장", "Milk and honey", "젖과 꿀"], blossom: ["Blossom valley", "꽃 피는 골짜기", "Kite with a verse", "말씀을 단 연"], library: ["The old library", "오래된 도서관", "Tower of books", "책 탑"],
@@ -761,7 +761,7 @@
     house: { en: "My house", ko: "내 집" }, goIn: { en: "Go in", ko: "들어가기" }, have: { en: "You have {n} shells", ko: "조가비 {n}개가 있어요" },
     guestKeep: { en: "You're a guest, so your shells stay on this device. Sign in to keep them and to buy things.", ko: "지금은 게스트라서 조가비가 이 기기에만 있어요. 로그인하면 계속 모으고 쓸 수 있어요." },
     how: { en: "How shells work", ko: "조가비 이야기" },
-    hJob: { en: "Do a job from the noticeboard in the village", ko: "마을 게시판의 일 하기" }, hJobn: { en: "{job} a job, up to {jobDay} a day", ko: "한 가지에 {job}개, 하루 {jobDay}가지까지" },
+    hJob: { en: "Do a job from the noticeboard in Village Square", ko: "마을 광장 게시판의 일 하기" }, hJobn: { en: "{job} a job, up to {jobDay} a day", ko: "한 가지에 {job}개, 하루 {jobDay}가지까지" },
     // How shells work. No figure is written here: {tog1} and the rest are P's own (NUM)
     h1: { en: "Finish a round together", ko: "함께 라운드 끝내기" }, h1n: { en: "{tog1} each with one other person, {tog2} with two, {tog3} with three, {tog4} with four or more", ko: "나 말고 한 명이면 {tog1}개씩, 두 명 {tog2}개, 세 명 {tog3}개, 네 명부터 {tog4}개" },
     h7: { en: "First round with a friend each week", ko: "매주 친구와 첫 라운드" }, h7n: { en: "{friend} more, for up to {friendWeek} friends", ko: "{friend}개 더, 친구 {friendWeek}명까지" },
@@ -778,7 +778,7 @@
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
-    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" }, in_village: { en: "The village", ko: "마을" },
+    in_stamp: { en: "Stamp the Word", ko: "말씀 도장" }, in_fv: { en: "Fast & Victorious", ko: "빠른 승리" }, in_impostor: { en: "Impostor", ko: "임포스터" }, in_origin: { en: "Origin", ko: "Origin" }, in_where: { en: "What's that verse again?", ko: "그 구절이 뭐였더라?" }, in_review: { en: "Your verses", ko: "내 구절" }, in_village: { en: "13 Overworld", ko: "13 오버월드" },
     tryT: { en: "{n} shells to test with. They go before 13 Pages opens.", ko: "테스트용 조가비 {n}개예요. 13 Pages를 열기 전에 사라져요." },
     hHalf: { en: "At a merchant, accessories and skin colours you bought sell for half of what you paid. What you earned with a verse stays yours.", ko: "상인에게는 조가비로 산 소품과 몸 색을 산 값의 절반에 팔 수 있어요. 말씀으로 받은 것은 언제나 내 거예요." },
     hRow: { en: "The week: a shell on each day you opened 13 Pages, a blue ring when you typed your verses.", ko: "이번 주 표시: 13 Pages를 연 날은 조가비, 구절을 쓴 날은 파란 고리예요." },

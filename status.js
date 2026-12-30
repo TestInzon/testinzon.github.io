@@ -140,7 +140,7 @@
     "ghost.leftGo":         { en: "Leave and go unseen", ko: "나가고 숨기" },
     /* what tap and hold says (hint.js): on 13 Pages, and in the village */
     "status.on.site":       { en: "13 Pages", ko: "13 Pages" },
-    "status.on.world":      { en: "The village", ko: "마을" },
+    "status.on.world":      { en: "13 Overworld", ko: "13 오버월드" },
     "status.tip.offline":   { en: "Friends see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 오프라인으로 보여요." },
     "status.tip.offlineW":  { en: "People there still see you. “Who sees me” in your bag can hide you.", ko: "거기 있는 사람들에게는 그대로 보여요. 가방의 ‘누가 나를 보나요’에서 숨을 수 있어요." },
     "status.tip.ghost":     { en: "You look offline to everyone, friends too.", ko: "친구를 포함한 모두에게 오프라인으로 보여요." },

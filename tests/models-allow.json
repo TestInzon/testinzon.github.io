@@ -10,6 +10,7 @@
   "yards *": {"loose": "leaves and gum nuts in the crowns, seen from the garage only"},
   "beyond tree *": {"loose": "leaves at the rim of a crown stand free: one looks through between them"},
   "painted bush*": {"loose": "leaves and petals at the rim stand free"},
+  "painted sheaf": {"fold": "single straws, laid across one another"},
   "painted log": {"loose": "leaves of its moss"},
   "painted cart": {"loose": "single straws stick out of the hay"},
   "painted stallb": {"loose": "the long loaves lean in their crate, which is behind the front board"},

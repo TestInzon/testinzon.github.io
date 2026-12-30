@@ -22,7 +22,8 @@
             out(x, z): beyond the end of the land, back(x, z): far out at sea, which way the current carries one home, or null, who(x, z): somebody or something that nobody climbs by just pushing, soft(x, z, y): 0 to 1, how much it throws back,
             chute(x, z, y), ride(s, I, dt): a slide there and one step on it }
      TPMove.start(x, y, z, q)     s, all there is to know         TPMove.step(s, I, G, dt)     I = { x, z: which way and how far the stick is pushed, 0 to 1, run, down: the button }
-     s.did = [[what, how strong], …]     what happened in this step: jump, land, skid, leap, kick, climb, spurt, grab, over, splash, stroke, bounce, slide, chute, hop, fly
+     s.did = [[what, how strong], …]     what happened in this step: jump, land, skid, leap, kick, climb, spurt, grab, over, splash, stroke, bounce, slide, chute, hop, fly; of one's own moves nap, crouch, spring, zig, dig, pop, ball, race
+     s.who   whose own move it is ("roo", "wally", "koda", "wommy"; own-moves.js), with I.own: that button
      TPMove.write(s, t, I) / .read(line)      TPMove.seen(m, G).at(now)      TPMove.off(a, b)                  no page trusts a line: read() gives null for anything else */
 (function(root){
 "use strict";
@@ -43,7 +44,7 @@ var FINS = { finn: 1, paddy: 1, lumi: 1 };
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
 function turnTo(a, b){ var d = b - a; return d - Math.round(d / TAU) * TAU; }
 function up(h, g){ return Math.sqrt(2 * (g || M.up) * h); }
-function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, turned: 0, hill: 0, hop: 0, bank: 0, fall: 0, lay: 0, got: 9, gx: 9, gz: 0, push: 0, out: false, did: [] }; }
+function start(x, y, z, q){ return { x: x, y: y, z: z, vx: 0, vy: 0, vz: 0, q: q || 0, on: true, mode: "ground", kind: "", n: 0, t: 0, air: 0, since: 9, press: 9, was: false, held: false, leapt: false, warm: 0, off: 0, wall: 9, wx: 0, wz: 0, grab: null, soft: 0, fin: false, rest: 0, off_: 0, op: 9, owns: false, who: "", ex: 0, ez: 0, turned: 0, hill: 0, hop: 0, bank: 0, fall: 0, lay: 0, got: 9, gx: 9, gz: 0, push: 0, out: false, did: [] }; }
 /* how the ground leans where somebody stands: [rise a metre to the east, to the south] */
 function lean(s, G){ var d = .24, a = G.floor(s.x + d, s.z, s.y), b = G.floor(s.x - d, s.z, s.y), c = G.floor(s.x, s.z + d, s.y), e = G.floor(s.x, s.z - d, s.y), h = s.y; function m(p, n){ var u = (p - h) / d, v = (h - n) / d; if (Math.abs(u - v) > 1.5) return Math.abs(u) < Math.abs(v) ? u : v; /* an edge beside the feet is no slope */ if (Math.abs(u) > 4 && Math.abs(v) > 4) return 0; if (Math.abs(u) > 4) return v; if (Math.abs(v) > 4) return u; return (u + v) / 2; } return [m(a, b), m(c, e)]; }
 var RING = []; for (var i_ = 0; i_ < 12; i_++) RING.push([Math.sin(i_ * TAU / 12), Math.cos(i_ * TAU / 12)]);
@@ -85,15 +86,56 @@ function land(s, G, y, I){
   s.vy = 0; s.on = true; s.since = 0; s.air = 0; s.leapt = false; s.wall = 9; var g = lean(s, G), st = Math.hypot(g[0], g[1]); told(s, "land", hard); s.hard = hard;
   if (st > M.steep && s.kind !== "stand" && !uphill(I, g, st)){ s.vx += -g[0] / st * hard * .4; s.vz += -g[1] / st * hard * .4; if (spd(s) > 9) push(s, 9); set(s, "slide"); return; } set(s, "ground");
 }
+/* ── what only one of them can do ── (own-moves.js; the owner, 29 Dec 2026: "It will be good if every avatar has a shstick of their own") with the button beside Jump, I.own. For everybody else one line says
+   which it is, by its mode or its kind, and the sums go on as here */
+var OWNK = { spring: 1, zig: 1, pop: 1 };
+function own(s, I, G, ix, iz, l){
+  var w = s.who, on = s.on && (s.mode === "ground" || s.mode === "skid" || s.mode === "slide"), new_ = s.op < M.early || s.on && s.since < .12, v = spd(s);
+  if ((w === "wally" || s.kind === "zig") && on){ zig(s, ix, iz, l); return true; }
+  if (w === "roo" && on && new_){ s.kind = ""; set(s, "crouch"); told(s, "crouch", 1); return true; }
+  if (s.kind === "ball" && on || w === "wommy" && on && new_){
+    if (s.kind !== "ball" && v < 4.2 && soft_(G, s.x, s.z, s.y)){ s.kind = ""; s.n = 0; s.ex = s.x; s.ez = s.z; set(s, "dig"); told(s, "dig", 1); return true; }
+    if (s.kind !== "ball") told(s, "ball", 1); if (v < 5.5){ s.vx = (l ? ix : Math.sin(s.q)) * 5.5; s.vz = (l ? iz : Math.cos(s.q)) * 5.5; } s.kind = "ball"; set(s, "ball"); return true; }
+  if (w === "koda" && on && s.op < M.early && G.kind(s.x, s.z, s.y) === "leaves"){ s.kind = ""; s.op = 9; set(s, "nap"); told(s, "nap", 1); return true; }
+  if (w === "koda" && s.mode !== "climb" && (on || s.mode === "air" && s.kind !== "race") && s.op < M.early){ var b = null, n = 99; for (var i = 0; i < 16; i++){ var a = s.q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .3927, x = Math.sin(a), z = Math.cos(a); if (l && x * ix + z * iz < -.2) continue; /* never to one they are walking away from */ for (var d = .3; d < 2.1; d += .15) if (G.wall(s.x + x * d, s.z + z * d, s.y + .6) > s.y + 1.9){ if (!(G.who && G.who(s.x + x * d, s.z + z * d)) && d + i * .06 < n){ n = d + i * .06; b = [x, z, d]; } break; } }
+    if (!b){ if (s.op === 0) told(s, "nothing", 1); return false; } s.q = Math.atan2(b[0], b[1]); s.vx = b[0] * 5.5; s.vz = b[1] * 5.5; s.vy = up(.9); s.kind = "race"; s.on = false; s.air = 0; s.off = 9; s.leapt = true; s.op = 9; set(s, "air"); told(s, "race", 1); return true; }
+  return false;
+}
+/* earth, grass, sand, a paved square: Wommy gets through; not through planks, roofs and water */
+function soft_(G, x, z, y){ var k = G.kind(x, z, y); return Math.abs(G.floor(x, z, -99) - y) < .35 && k !== "wood" && k !== "roof" && k !== "water" && k !== "leaves" && G.sea(x, z) === null && !(G.out(x, z)); }
+function clear_(G, x, z, y){ for (var i = 0; i < 9; i++){ var r = i === 8 ? 0 : .32; if (G.wall(x + Math.sin(i * .7854) * r, z + Math.cos(i * .7854) * r, y + .62) > y + .64) return false; } return true; }
+/* quick hops, one to the left, one to the right; without the stick on the spot */
+function zig(s, ix, iz, l){ s.n = s.n === 1 ? 0 : 1; var a = l ? Math.atan2(ix, iz) : s.q, o = (s.n ? 1 : -1) * (l ? .60 : 1.57), v = l ? 5 + 2.8 * l : 2.1; s.vx = Math.sin(a + o) * v; s.vz = Math.cos(a + o) * v; s.q += turnTo(s.q, a) * .7; s.vy = up(l ? .36 : .30); s.kind = "zig"; s.on = false; s.air = 0; s.off = 9; s.leapt = true; s.held = true; set(s, "air"); told(s, "zig", s.n); }
+/* down low, and up the higher the longer: a tap is a good jump, three quarters of a second the highest there is */
+function crouch(s, I, G, ix, iz, l){
+  var y = s.y, u, w; if (s.press < M.early){ s.kind = ""; set(s, "ground"); jump(s, I); return; } push(s, Math.max(0, spd(s) - 12 * DT)); if (l) s.q += turnTo(s.q, Math.atan2(ix, iz)) * (1 - Math.exp(-DT * 12)); w = go(s, G, s.y + M.step, DT); if (w) against(s, w); follow(s, G, y, 2.6); if (!s.on) return;
+  if (!I.own && s.t > .10){ u = clamp(s.t / .75, 0, 1); rise(s, "spring", 2.2 + 3.9 * u, 0); s.did.pop(); told(s, "spring", u); if (l){ s.vx = ix * (3.4 + 3.2 * u); s.vz = iz * (3.4 + 3.2 * u); } }
+}
+/* rolls on as a ball: faster downhill, wide bends, back off walls; let go it runs on */
+function ball(s, I, G, ix, iz, l){
+  var y = s.y, v = spd(s), g = lean(s, G), w, sea = G.sea(s.x, s.z), a = v > .2 ? Math.atan2(s.vx, s.vz) : s.q, d; if (s.press < M.early){ s.kind = ""; set(s, "ground"); jump(s, I); return; } if (l){ d = turnTo(a, Math.atan2(ix, iz)); a += clamp(d, -2.9 * DT, 2.9 * DT); }
+  v += -(g[0] * Math.sin(a) + g[1] * Math.cos(a)) * 12 * DT; v += (Math.min(v, 7.4) - v) * DT * .5 + (l && v < 7.4 ? 5 * DT : l ? 0 : -1.6 * DT); v = clamp(v, 0, 12); s.vx = Math.sin(a) * v; s.vz = Math.cos(a) * v; s.q = a;
+  w = go(s, G, s.y + M.step + Math.min(Math.hypot(g[0], g[1]), 2) * .3, DT); if (w){ d = against(s, w); if (d > 1.5){ s.vx += w.x * d * .55; s.vz += w.z * d * .55; if (spd(s) > .2) s.q = Math.atan2(s.vx, s.vz); told(s, "bump", d); } } follow(s, G, y, 3); if (!s.on){ s.kind = "ball"; s.air = .2; return; } if (sea !== null && s.y < sea - .95){ wet(s, sea); return; }
+  if (!I.own && s.t > .4 || v < 1.2 && s.t > .5){ if (spd(s) > M.most) push(s, M.most); s.kind = ""; s.since = 9; set(s, "ground"); told(s, "unroll", 1); }
+}
+/* under the ground: under fences, benches and houses, and up only where there is room for somebody */
+function dig(s, I, G, ix, iz, l){
+  var u = Math.min(1, s.t / .3), a = l ? Math.atan2(ix, iz) : s.q, v = 6.2 * u * (l || .8), x, z, h; s.q += turnTo(s.q, a) * (1 - Math.exp(-DT * 9)); s.vx = Math.sin(s.q) * v; s.vz = Math.cos(s.q) * v; x = s.x + s.vx * DT; z = s.z + s.vz * DT; h = G.floor(x, z, -99);
+  if (u && soft_(G, x, z, h) && Math.abs(h - s.y) < .16){ s.x = x; s.z = z; s.y = h; } else if (u) s.vx = s.vz = 0; s.on = true;
+  if (s.t > .3) s.n = 1; /* deep enough: the line says so */ if (!(I.own && s.t < 2.8) && s.t > .55){ var ok = clear_(G, s.x, s.z, s.y); if (!ok && s.t > 6){ s.x = s.ex; s.z = s.ez; s.y = G.floor(s.x, s.z, -99); ok = true; } if (ok){ s.n = 0; rise(s, "pop", 1.7, 0); s.did.pop(); s.vx *= .5; s.vz *= .5; s.leapt = false; told(s, "pop", 1); } }
+}
 function one(s, I, G){
   var dt = DT, l = Math.hypot(I.x, I.z), ix = 0, iz = 0; if (l > 1){ ix = I.x / l; iz = I.z / l; l = 1; } else { ix = l > .01 ? I.x / l : 0; iz = l > .01 ? I.z / l : 0; } if (l < .06) l = 0;
   s.down = !!I.down; if (I.down && !s.was) s.press = 0; else s.press += dt; s.was = !!I.down; s.t += dt; s.since += dt; if (!I.down) s.held = false; s.off += dt; s.wall += dt; if (s.out && (l || !s.vx && !s.vz)) s.out = false; if (s.turned > 0) s.turned -= dt;
-  var v = spd(s), want, w, y, g, st, e, i;
+  var v = spd(s), want, w, y, g, st, e, i; if (I.own && !s.owns) s.op = 0; else s.op += dt; s.owns = !!I.own;
   if (s.mode === "ledge" || s.mode === "over"){      /* hands on the edge, feet follow; whoever presses meanwhile jumps off the top of it */
     var q = s.grab, u = clamp(s.t / q.T, 0, 1), a = clamp(u / .72, 0, 1), b = clamp((u - .42) / .58, 0, 1); if (s.mode === "over"){ a = Math.sin(Math.min(1, u * 1.15) * Math.PI / 2); b = u; } s.y = q.y0 + (q.y - q.y0) * a * (2 - a); s.x = q.x0 + (q.x - q.x0) * b; s.z = q.z0 + (q.z - q.z0) * b; s.q += turnTo(s.q, Math.atan2(q.dx, q.dz)) * .3;
     if (u >= 1){ s.y = q.y; s.vx = q.dx * q.v; s.vz = q.dz * q.v; s.vy = 0; s.on = true; s.since = 0; s.grab = null; s.leapt = false; set(s, "ground"); if (s.press < s.t + M.early) { s.n = 0; jump(s, I); } } return;
   }
-  if (s.mode === "climb"){ climb(s, I, G, ix, iz, l); return; }
+  if (s.mode === "climb"){ if (s.who === "koda" && I.own && s.kind !== "race"){ s.kind = "race"; told(s, "race", 1); } climb(s, I, G, ix, iz, l); return; }
+  if (s.mode === "nap"){ push(s, Math.max(0, v - 14 * dt)); s.on = true; if (l || s.press < M.early || s.op < .02 && s.t > .3){ s.since = 9; set(s, "ground"); if (s.press < M.early) jump(s, I); else s.op = 9; } return; }      /* asleep in the branches, until they want something else */
+  if (s.mode === "crouch"){ crouch(s, I, G, ix, iz, l); return; } if (s.mode === "dig"){ dig(s, I, G, ix, iz, l); return; } if (s.mode === "ball"){ ball(s, I, G, ix, iz, l); return; }
+  if (I.own && own(s, I, G, ix, iz, l)) return;
   if (s.mode === "chute"){
     e = G.ride ? G.ride(s, { x: ix * l, z: iz * l, down: !!I.down, hop: s.press < M.early }, dt) : "out"; s.on = e !== "out" && e !== "end"; v = spd(s); s.since = 0; if (e === "hop"){ s.press = 9; s.held = true; told(s, "hop", v); } if (e === "down") told(s, "land", 5);
     if (v > .5 && s.on) s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 10)); if (!s.on){ s.air = .2; s.off = 0; s.press = 9; s.leapt = false; s.held = false; s.n = 0; s.kind = e === "end" ? "fly" : ""; set(s, "air"); if (e === "end") told(s, "fly", v); } return;
@@ -130,16 +172,16 @@ function one(s, I, G){
     follow(s, G, y, 1.9); if (s.on && sea !== null && s.y < sea - .95) wet(s, sea); return;
   }
   /* in the air */
-  s.air += dt; var gone = s.kind === "leap" || s.kind === "fly" ? M.leapG : s.vy > 0 ? s.held || s.kind === "bounce" && s.air < .1 ? M.up : M.up * M.cut : M.down; if (s.kind === "third" && s.vy > 0 && !s.held) gone = M.up * 1.8; if (Math.abs(s.vy) < 1.3 && s.held) gone *= .62;      /* a held jump hangs a moment at its top */
+  s.air += dt; var gone = s.kind === "leap" || s.kind === "fly" ? M.leapG : s.vy > 0 ? s.held || OWNK[s.kind] || s.kind === "bounce" && s.air < .1 ? M.up : M.up * M.cut : M.down; if (s.kind === "third" && s.vy > 0 && !s.held) gone = M.up * 1.8; if (Math.abs(s.vy) < 1.3 && s.held) gone *= .62;      /* a held jump hangs a moment at its top */
   s.vy = Math.max(-M.fall, s.vy - gone * dt);
-  if (l){ var top = Math.max(v, I.run ? M.run : M.brisk), nx = s.vx + ix * l * 15 * dt, nz = s.vz + iz * l * 15 * dt, nv = Math.hypot(nx, nz); if (nv > top){ nx *= top / nv; nz *= top / nv; } s.vx = nx; s.vz = nz; if (s.kind !== "side" || s.air > .45) if (v > .8 && s.kind !== "kick") s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 7)); } else if (v > 0) push(s, Math.max(0, v - 2.2 * dt));
+  if (l && s.kind !== "zig" && !(s.kind === "race" && s.air < .4)){ var top = Math.max(v, I.run ? M.run : M.brisk), nx = s.vx + ix * l * 15 * dt, nz = s.vz + iz * l * 15 * dt, nv = Math.hypot(nx, nz); if (nv > top){ nx *= top / nv; nz *= top / nv; } s.vx = nx; s.vz = nz; if (s.kind !== "side" || s.air > .45) if (v > .8 && s.kind !== "kick") s.q += turnTo(s.q, Math.atan2(s.vx, s.vz)) * (1 - Math.exp(-dt * 7)); } else if (v > 0 && s.kind !== "zig" && s.kind !== "race") push(s, Math.max(0, v - 2.2 * dt));
   if (s.press < .001 || s.press < M.early){      /* the button, up here */
     if (s.kind === "" && s.air < M.late){ jump(s, I); return; }      /* a moment past the edge still counts */
     if (s.wall < M.late + .04 && s.off > .16){ kick(s); return; }
     if (s.press < .001 && !s.leapt && s.air > .06){ var room = s.y - G.floor(s.x, s.z, s.y); if (!(s.vy < 0 && room < -s.vy * M.early + .1)){ s.leapt = true; s.press = 9; s.held = true; if (l || v > 1.5){ var lx = l ? ix : s.vx / v, lz = l ? iz : s.vz / v, f = Math.min(M.most, Math.max(v, 3.4) + M.leap); s.vx = lx * f; s.vz = lz * f; s.q = Math.atan2(lx, lz); s.vy = Math.max(s.vy * .5, M.leapUp); s.kind = "leap"; s.n = 0; } else { s.vy = Math.max(s.vy, up(.75)); s.kind = "twirl"; } s.air = Math.max(s.air, .2); set(s, "air"); told(s, "leap", v); } }
   }
-  w = go(s, G, s.y + (s.vy > 0 ? .1 : .22), dt); s.push = 0;
-  if (w){ var into = against(s, w), toward = l ? -(ix * w.x + iz * w.z) : 0; if (w.top > s.y + .9){ s.wall = 0; s.wx = w.x; s.wz = w.z; } if ((toward > .35 || into > 1.5) && s.vy < 4.5){ e = edge(s, G, -w.x, -w.z, M.hands); if (e){ pull(s, e, e[2] - s.y < .75 && spd(s) + into > 3); return; } } if (toward > .5 && s.vy < 2.4 && s.air > .12 && s.off > .3 && !w.end && w.top > s.y + 1){ hang(s, w); return; } }
+  if (s.kind === "zig" && I.own && s.wall < .5){ e = s.vx * s.wx + s.vz * s.wz; s.vx -= s.wx * (2.4 + e); s.vz -= s.wz * (2.4 + e); } /* stays on the rock */ w = go(s, G, s.y + (s.vy > 0 ? .1 : .22), dt); s.push = 0;
+  if (w){ var into = against(s, w), toward = l ? -(ix * w.x + iz * w.z) : 0; if (w.top > s.y + .9){ s.wall = 0; s.wx = w.x; s.wz = w.z; } if ((toward > .35 || into > 1.5) && s.vy < 4.5){ e = edge(s, G, -w.x, -w.z, M.hands); if (e){ pull(s, e, e[2] - s.y < .75 && spd(s) + into > 3); return; } } if (s.kind === "race" && !w.end && w.top > s.y + 1){ hang(s, w); s.kind = "race"; s.vy = 4; return; } if (s.kind === "zig" && I.own && toward > .2 && !w.end && s.vy < 1 && w.top > s.y + .5){ /* up steep rock, left and right */ s.n = s.n === 1 ? 0 : 1; var z_ = s.n ? 3.2 : -3.2; s.vx = -w.z * z_ - w.x * 2.4; s.vz = w.x * z_ - w.z * 2.4; s.vy = up(1.2); s.air = 0; told(s, "zig", s.n); return; } if (toward > .5 && !(s.kind === "zig" && I.own) && s.vy < 2.4 && s.air > .12 && s.off > .3 && !w.end && w.top > s.y + 1){ hang(s, w); return; } }
   y = G.floor(s.x, s.z, s.y); var ny = s.y + s.vy * dt; sea = G.sea(s.x, s.z);
   if (sea !== null && ny < sea - .5 && s.vy < 0){ s.y = ny; wet(s, sea); return; }
   if (s.vy <= 0 && ny <= y){ if (y - s.y > .6 && y - s.y < 50){ /* came down inside something: up onto it, softly */ s.y += Math.min(y - s.y, 9 * dt + s.off_); s.vy = 0; if (s.y >= y - .01) land(s, G, y, I); return; } land(s, G, y, I); if (s.on && s.press < M.early) jump(s, I); return; }
@@ -151,10 +193,10 @@ function wants(s, G, w, ix, iz, l, run){ var x = s.x - w.x * (M.r + .15), z = s.
 function hang(s, w){ s.wx = w.x; s.wz = w.z; s.vx = s.vz = 0; s.vy = Math.max(0, Math.min(s.vy, 2.4)); s.on = false; s.kind = ""; s.n = 0; s.leapt = false; set(s, "climb"); told(s, "climb", 1); }
 function climb(s, I, G, ix, iz, l){
   var dt = DT, n = N_, side, into, e, up_, y; if (!s.wx && !s.wz){ if (!hit(G, s.x, s.z, s.y + .3, M.r + .2, n)){ s.air = .2; set(s, "air"); return; } s.wx = n.x; s.wz = n.z; }
-  into = -(ix * s.wx + iz * s.wz) * l; side = (ix * -s.wz + iz * s.wx) * l;
+  into = -(ix * s.wx + iz * s.wz) * l; side = (ix * -s.wz + iz * s.wx) * l; var race = s.kind === "race"; if (race && into < -.45){ s.kind = ""; race = false; } if (race) into = 1; /* the fastest up a tree there is, once begun all the way up, unless they pull away or jump */
   if (s.press < M.early){ if (s.t < .16 || into < .25){ kick(s); return; } s.press = 9; s.vy = M.spurt; told(s, "spurt", 1); }
   if (into < -.45){ s.vx = s.wx * 2.4; s.vz = s.wz * 2.4; s.vy = 0; s.air = .2; s.off = 0; s.kind = ""; set(s, "air"); return; }
-  up_ = into > .2 ? into * (I.run ? M.dash : M.climb) : into < -.15 ? into * 4 : 0; if (s.vy > up_ + .05) s.vy = Math.max(up_, s.vy - 13 * dt); else s.vy += (up_ - s.vy) * (1 - Math.exp(-dt * 14));
+  up_ = into > .2 ? race ? 6.6 : into * (I.run ? M.dash : M.climb) : into < -.15 ? into * 4 : 0; if (s.vy > up_ + .05) s.vy = Math.max(up_, s.vy - 13 * dt); else s.vy += (up_ - s.vy) * (1 - Math.exp(-dt * 14));
   if (Math.abs(side) < .25) side = 0; var ax = -s.wz * side * 2.1 * dt, az = s.wx * side * 2.1 * dt; if (!hit(G, s.x + ax, s.z + az, s.y + .25, M.r - .06, null)){ s.x += ax; s.z += az; } s.y += s.vy * dt; s.vx = -s.wz * side * 2.1; s.vz = s.wx * side * 2.1;
   var near = hit(G, s.x - s.wx * .14, s.z - s.wz * .14, s.y + .25, M.r, n); if (!near && into > .2 && hit(G, s.x - s.wx * .34, s.z - s.wz * .34, s.y + .45, M.r, n) && !n.end){ s.x -= s.wx * .06; s.z -= s.wz * .06; near = true; } /* a cliff that leans back is followed */
   if (!near){ /* past its top or its side */ e = edge(s, G, -s.wx, -s.wz, M.hands); if (e){ pull(s, e, false); return; } if (into > .2 && s.vy > .1){ s.vx = -s.wx * 2.6; s.vz = -s.wz * 2.6; s.vy = 4.4; s.held = false; } s.air = .2; s.off = .1; s.kind = ""; set(s, "air"); return; }
@@ -181,22 +223,22 @@ function wet(s, sea){ told(s, "splash", Math.max(1, -s.vy)); s.vy = Math.max(-5,
 function follow(s, G, was, most){ var y = G.floor(s.x, s.z, s.y), d = y - s.y; if (d < -Math.max(.16, spd(s) * DT * most + .05)){ s.on = false; s.air = 0; s.vy = 0; if (s.mode !== "slide") s.kind = ""; s.off = 0; s.leapt = false; s.held = false; set(s, "air"); return; } s.soft = clamp((s.soft || 0) + s.y - y, -.5, .5); s.y = y; }
 function step(s, I, G, dt){ s.did.length = 0; s.rest += Math.min(dt, .25); var n = 0; while (s.rest >= DT - 1e-9){ s.rest -= DT; one(s, I, G); s.soft *= .80; if (++n > 40) { s.rest = 0; break; } } return s; }
 /* does anybody still have to work it out: is somebody moving or going to */
-function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(Math.hypot(I.x, I.z) > .05) && !I.down && s.press > M.early; }
+function still(s, I){ return s.on && s.mode === "ground" && !s.vx && !s.vz && !(Math.hypot(I.x, I.z) > .05) && !I.down && !I.own && s.press > M.early; }
 
 /* ── for the others ── "m|t|x,z,y|vx,vz,vy|ix,iz|q|MKNF": the moment, where, how fast, which way the stick is pushed, which way they face; how (a letter), which jump (a letter), the rhythm's
    number, what is pressed: 1 sprint, 2 the button, 4 leapt already, 8 a swimmer born, and when the button was let go again, in fiftieths of a second, if that is known already */
-var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c", chute: "h", dive: "d" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m", fly: "y" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
+var MODE = { ground: "g", air: "a", skid: "k", slide: "s", swim: "w", ledge: "l", over: "o", climb: "c", chute: "h", dive: "d", crouch: "q", dig: "t", ball: "b", nap: "e" }, KIND = { "": "n", first: "f", second: "s", third: "t", side: "b", leap: "l", twirl: "w", kick: "k", bounce: "u", ledge: "e", over: "o", stroke: "r", swim: "m", fly: "y", spring: "p", zig: "z", pop: "j", ball: "v", race: "h" }, MB = {}, KB = {}; for (var k1 in MODE) MB[MODE[k1]] = k1; for (var k2 in KIND) KB[KIND[k2]] = k2;
 function c(x){ return Math.round(x * 100); }
 function write(s, t, I, rel){ var L = ["m", Math.round(t).toString(36), c(s.x) + "," + c(s.z) + "," + c(s.y), c(s.vx) + "," + c(s.vz) + "," + c(s.vy), Math.round(I.x * 50) + "," + Math.round(I.z * 50), c(turnTo(0, s.q)), (MODE[s.mode] || "g") + (KIND[s.kind] || "n") + s.n + ((I.run ? 1 : 0) + (s.held ? 2 : 0) + (s.leapt ? 4 : 0) + (s.fin ? 8 : 0)).toString(16) + (rel >= 0 ? Math.min(35, Math.round(rel * 50)).toString(36) : "")]; if (s.grab) L.push(c(s.grab.x) + "," + c(s.grab.z) + "," + c(s.grab.y)); return L.join("|"); }
 function three(p, a, b){ var L = String(p).split(",").map(function(e){ return /^-?\d{1,5}$/.test(e) ? +e / 100 : NaN; }); return L.length === 3 && Math.abs(L[0]) <= a && Math.abs(L[1]) <= a && Math.abs(L[2]) <= b ? L : null; }
-function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 18, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswlochd])([nfstblwkueormy])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
+function read(line){ if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), t, a, v, d, q, h, g = null; if (p[0] !== "m" || p.length < 7 || p.length > 8 || !/^[0-9a-z]{6,9}$/.test(p[1])) return null; t = parseInt(p[1], 36); a = three(p[2], 900, 400); v = three(p[3], 18, 20); d = /^-?\d{1,2},-?\d{1,2}$/.test(p[4]) ? p[4].split(",").map(function(e){ return clamp(+e / 50, -1, 1); }) : null; q = /^-?\d{1,3}$/.test(p[5]) ? +p[5] / 100 : NaN; h = /^([gakswlochdqtbe])([nfstblwkueormypzjvh])([0-2])([0-9a-f])([0-9a-z]?)$/.exec(p[6]);
   if (!a || !v || !d || !isFinite(q) || !h) return null; if (p.length === 8 && !(g = three(p[7], 900, 400))) return null; var f = parseInt(h[4], 16); return { k: "m", t: t, x: a[0], z: a[1], y: a[2], vx: v[0], vz: v[1], vy: v[2], ix: d[0], iz: d[1], q: q, mode: MB[h[1]], kind: KB[h[2]], n: +h[3], run: !!(f & 1), held: !!(f & 2), leapt: !!(f & 4), fin: !!(f & 8), rel: h[5] ? parseInt(h[5], 36) / 50 : 9, grab: g }; }
 /* what everybody else sees: from that line on with the same sums. After HOLD without news nobody pushes any more, and they come to a halt */
 var HOLD = 2.2;
 function seen(m, G){
-  var s = start(m.x, m.y, m.z, m.q), I = { x: m.ix, z: m.iz, run: m.run, down: m.held }, T = 0, done = []; s.vx = m.vx; s.vy = m.vy; s.vz = m.vz; s.mode = m.mode; s.kind = m.kind; s.n = m.n; s.held = s.was = m.held; s.leapt = m.leapt; s.fin = m.fin; s.on = m.mode === "ground" || m.mode === "skid" || m.mode === "slide" || m.mode === "chute"; s.air = m.mode === "air" ? .2 : 0; s.warm = m.run ? 1 : .5;
+  var s = start(m.x, m.y, m.z, m.q), I = { x: m.ix, z: m.iz, run: m.run, down: m.held }, T = 0, done = []; s.vx = m.vx; s.vy = m.vy; s.vz = m.vz; s.mode = m.mode; s.kind = m.kind; s.n = m.n; s.held = s.was = m.held; s.leapt = m.leapt; s.fin = m.fin; s.on = m.mode === "ground" || m.mode === "skid" || m.mode === "slide" || m.mode === "chute" || m.mode === "crouch" || m.mode === "dig" || m.mode === "ball" || m.mode === "nap"; I.own = s.owns = /^(crouch|dig|ball)$/.test(m.mode) || /^(zig|race|ball)$/.test(m.kind); s.ex = m.x; s.ez = m.z; if (m.mode === "dig") s.t = m.n ? .3 : Math.min(.3, Math.hypot(m.vx, m.vz) / 6.2 / (Math.hypot(m.ix, m.iz) > .06 ? Math.min(1, Math.hypot(m.ix, m.iz)) : .8) * .3); s.air = m.mode === "air" ? .2 : 0; s.warm = m.run ? 1 : .5;
   if (m.mode === "ledge" || m.mode === "over"){ if (m.grab){ s.grab = null; pull(s, [m.grab[0], m.grab[1], m.grab[2]], m.mode === "over"); s.did.length = 0; } else { s.mode = "air"; s.on = false; } }
-  return { m: m, s: s, I: I, did: done, at: function(now){ var to = Math.min((now - m.t) / 1000, 14); done.length = 0; while (T + DT <= to){ T += DT; if (T >= m.rel) I.down = false; if (T > HOLD){ I.x = I.z = 0; I.run = I.down = false; if (T > HOLD + 1 && still(s, I)){ T = to; break; } } s.did.length = 0; one(s, I, G); s.soft *= .80; if (to - T < .3) for (var i = 0; i < s.did.length; i++) done.push(s.did[i]); } return s; } };
+  return { m: m, s: s, I: I, did: done, at: function(now){ var to = Math.min((now - m.t) / 1000, 14); done.length = 0; while (T + DT <= to){ T += DT; if (T >= m.rel) I.down = false; if (T > HOLD && s.mode !== "crouch") I.own = false; if (T > HOLD){ I.x = I.z = 0; I.run = I.down = false; if (T > HOLD + 1 && still(s, I)){ T = to; break; } } s.did.length = 0; one(s, I, G); s.soft *= .80; if (to - T < .3) for (var i = 0; i < s.did.length; i++) done.push(s.did[i]); } return s; } };
 }
 function off(a, b){ return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
 root.TPMove = { deep: deep, M: M, FINS: FINS, DT: DT, HOLD: HOLD, start: start, step: step, still: still, lean: lean, hit: hit, pull: pull, write: write, read: read, seen: seen, off: off, up: up };

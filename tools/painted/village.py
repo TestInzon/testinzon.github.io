@@ -1,7 +1,7 @@
 """village.py : what stands on the village's square and round it, in the painted style: the well, the four stalls (two of fruit and bread, the merchants' for clothes and for the house), the hay cart, bushes, a fallen
 log and the pieces of the fence (stake, tall, bar, leaf). Each fits the place and the size of the one it follows (tools/blender/places/village.py, square.py), so nobody walks another way because of it.
 python village.py NAME OUT.json [0-1]          packed by pack.py OUT village"""
-import os,sys,rays; from iron import *; import chunky as K, parts as Q_; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../blender/places')); from logo13 import dove
+import os,sys,rays; from iron import *; import chunky as K, parts as Q_; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../blender/places')); from logo13 import dove,solid
 fin=lambda a,b:(a,b)[min(K.LOD,1)]
 DARK,OAKC,LIGHT,IRON='#6e4a32','#94663f','#bb8a58','#474450'
 c0=Col(wood=DARK,dark='#4c3324',roof=['#b9553f','#c4634a','#a94a38','#cb7052'],stone=['#bdb2a6','#a89c94','#cbbfae','#9b9190'],iron=IRON)
@@ -38,6 +38,9 @@ def keystone(r0,r1,y0,y1,a0,a1,c=.03): # one stone of a round rim: a block bent 
 def turned(prof,lobes,n,deep,edge=()): # a turned stone, carved into lobes where deep(y) is more than nothing
     if K.LOD: return lathe(prof,n,edge)
     n=lobes*4; V,F,E=lathe(prof,n,edge); V=np.array(V,float); a=np.arctan2(V[:,0],V[:,2]); k=1-np.array([deep(y) for y in V[:,1]])*(1-np.abs(np.sin(a*lobes/2+.0001))**.8); V[:,0]*=k; V[:,2]*=k; return V,F,E
+smooth_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+def step13(): # the oblong step the 13 stands on, so that the bowl's rim hides nothing of it from whoever stands below
+    n=fin(8,4); O=[(math.cos(a)*.160+.405,math.sin(a)*.160) for a in np.linspace(-HP,HP,n)]+[(math.cos(a)*.160-.405,math.sin(a)*.160) for a in np.linspace(HP,3*HP,n)]; s=slab(O,.10,.022); V=s[0]; return (np.stack([V[:,0],V[:,2]+2.362,-V[:,1]],1),*s[1:])
 def fountain(): # two bowls and a cup of carved stone, flowers round its foot; on the cup, which is wider than both its figures, the 13 of gold. The water is the game's own (square3d.js): it falls from r 1.05, y 1.90 to r 1.37, y .70
     k=Kit(); n=fin(26,16); k.add(lathe([(2.50,-.05),(2.50,.10)],n),STONE,'#8f847c',var=0)
     for i in range(n): a=(i+.06*J(i))/n*TAU; k.add(keystone(2.46,2.74,-.06,.13+.018*R(i),a+.008,a+TAU/n-.008,.034),STONE,pick(MARBLE,i*1.7),var=.08)
@@ -48,9 +51,11 @@ def fountain(): # two bowls and a cup of carved stone, flowers round its foot; o
     k.add(flip(lathe([(1.61,.27),(1.61,.80)],fin(28,18))),STONE,'#b9c4c6',var=0); k.add(lathe([(1.62,.29),(0,.28)],fin(28,18)),STONE,'#a9bcc4',var=0)
     k.add(turned([(.64,.26),(.62,.40),(.54,.46),(.36,.55),(.235,.70),(.20,.98),(.215,1.24),(.27,1.30),(.29,1.35),(.27,1.40),(.36,1.46)],8,14,lambda y:.16*max(0,1-abs(y-.96)/.36),(1,6,7,8)),STONE,MARBLE[1],var=0)
     k.add(turned([(.12,1.37),(.36,1.42),(.58,1.48),(.80,1.585),(.96,1.70),(1.035,1.79),(1.07,1.81),(1.075,1.87),(1.04,1.905),(.98,1.91),(.90,1.86),(.55,1.73),(0,1.70)],16,26,lambda y:.075*(1.45<y<1.75),(5,7,8)),STONE,MARBLE[2],var=0)
-    k.add(turned([(.30,1.68),(.28,1.78),(.19,1.86),(.165,1.94),(.17,2.00),(.225,2.04),(.225,2.08),(.19,2.11),(.33,2.155),(.47,2.235),(.555,2.325),(.585,2.34),(.60,2.40),(.565,2.44),(0,2.44)],12,18,lambda y:.10*(2.13<y<2.30),(5,11,12)),STONE,MARBLE[0],var=0)
-    for Q in dove(): # its lowest curve goes a finger's breadth into the stone, so that both figures stand
-        for s in (1,-1): k.add(slab(Q if s>0 else [(-a,b) for a,b in Q][::-1],.135,.022),GOLD,'#e39a1b',M((0,2.424,0),(0,0 if s>0 else PI,0),(1.12,1.12,1.12)),var=0)
+    k.add(turned([(.30,1.68),(.28,1.78),(.19,1.86),(.165,1.94),(.17,2.00),(.225,2.04),(.225,2.08),(.19,2.11),(.33,2.155),(.47,2.235),(.555,2.325),(.585,2.33),(.60,2.36),(.575,2.385),(0,2.385)],12,18,lambda y:.10*(2.13<y<2.30),(5,11,12)),STONE,MARBLE[0],var=0)
+    k.add(step13(),STONE,MARBLE[1],var=0)
+    for V,F in solid(*fin((.016,.05),(.06,.24,.095,.027,.027,3.2,1,.012))): # the 13: the logo's own curves, a soft face, no seam (logo13.py). It stands on its step, the lowest feather by its lowest curve
+        y=V[:,1].clip(0,1); a,b,c=(hexc(q) for q in ('#d08c1e','#efab2b','#ffcb4e')); g=(a*(1-smooth_(y/.45))[:,None]+b*smooth_(y/.45)[:,None]); g=g*(1-smooth_((y-.4)/.6)*.75)[:,None]+c*(smooth_((y-.4)/.6)*.75)[:,None] # darker low down, as gold is painted
+        k.add((V*1.12,F,np.zeros(len(F))),GOLD,g,M((0,2.455,0)),var=0)
     G=('#4f8339','#649a42','#7fb04e','#3f7336'); B=('#ff7d98','#ffd35c','#fff6ea','#ff9a55','#c791ef','#ffa9c6'); m=fin(48,26)
     for i in range(m):
         a=(i+.35*R(i))/m*TAU; r=2.27+.09*J(i+7); o=np.array([math.sin(a)*r,.165,math.cos(a)*r])

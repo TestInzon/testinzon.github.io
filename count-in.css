@@ -1,0 +1,31 @@
+/* count-in.css: the start of a race in 13 Overworld (count-in.js). Lights, numbers and words are those of Fast & Victorious (fv-cine.css, .cn-): change them there and here together,
+   tests/check-v2-count-in.js compares them. Behind them stands the real road, so there is no picture, only a little shade under the words. */
+.ci{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:hidden; contain:strict; color:#FFF; text-align:center; font-family:var(--ci-font); --cn-line:#0A0D14; --ci-gold:#FFC21A; --ci-red:#E8352B; --ci-font:"Bangers", "Black Han Sans", "Noto Sans KR", "Lexend", sans-serif; } .ci[hidden], .ci [hidden]{ display:none !important; }
+.ci > *{ position:absolute; }
+.ci-shade{ inset:0; background:linear-gradient(rgba(10,16,40,.42), rgba(10,16,40,.12) 46%, transparent 64%); }
+.ci-flash{ inset:0; background:#FFF; opacity:0; }
+.ci-stack{ left:0; right:0; top:calc(clamp(20px, 7vh, 76px) + env(safe-area-inset-top, 0px)); height:52%; display:flex; flex-direction:column; align-items:center; }
+.ci-top{ z-index:1; position:relative; flex:none; max-width:100%; box-sizing:border-box; padding:0 16px; }
+.ci-ready{ display:block; font-size:clamp(2.2rem, 1.5rem + 3.6vw, 4.6rem); line-height:1.05; letter-spacing:.03em; color:#FFF; -webkit-text-stroke:7px var(--cn-line); paint-order:stroke fill; text-shadow:5px 6px 0 var(--cn-line); }
+.ci-ref{ display:inline-block; text-wrap:balance; margin-top:10px; padding:5px 16px 4px; background:var(--ci-gold); color:#101318; border:3px solid var(--cn-line); font-size:clamp(1rem, .85rem + .7vw, 1.5rem); letter-spacing:.03em; transform:skewX(-8deg); box-shadow:4px 4px 0 var(--cn-line); }
+.ci-lights{ flex:none; margin-top:clamp(10px, 2vh, 20px); display:flex; gap:10px; padding:10px 14px; background:#171B25; border:3px solid var(--cn-line); border-radius:12px; box-shadow:4px 5px 0 var(--cn-line); }
+.ci-lights i{ display:block; width:clamp(26px, 5.4vh, 44px); height:clamp(26px, 5.4vh, 44px); border-radius:50%; border:3px solid var(--cn-line); background:radial-gradient(circle at 38% 32%, #4A2A2E, #2A1418 70%); }
+.ci-lights i.on{ background:radial-gradient(circle at 38% 30%, #FFD2C4 0 12%, #FF4A35 34%, #C3140B 90%); box-shadow:0 0 26px 5px rgba(255,74,53,.75); }
+.ci[data-beat="go"] .ci-lights i{ background:radial-gradient(circle at 38% 30%, #E6FFD9 0 12%, #4BE35B 34%, #118A2A 90%); box-shadow:0 0 30px 8px rgba(75,227,91,.8); }
+.ci-num{ z-index:2; position:relative; flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; container-type:size; }
+.ci-num span{ display:inline-block; font-size:22vh; font-size:min(86cqh, 60cqw, 19rem); line-height:1; color:var(--ci-gold); position:relative; -webkit-text-stroke:12px var(--cn-line); paint-order:stroke fill; text-shadow:9px 9px 0 var(--ci-red), 14px 15px 0 var(--cn-line); }
+.ci-num span.go{ font-size:18vh; font-size:min(86cqh, 34cqw, 20rem); letter-spacing:.01em; }
+html[lang^="ko"] .ci-num span.go{ font-size:16vh; font-size:min(72cqh, 25cqw, 15rem); }
+.ci.is-calm :is(.ci-shade, .ci-top, .ci-lights){ visibility:hidden; }
+/* a phone on its side: the title left, the lights right, the count between */
+@media (max-height:520px){
+  .ci-stack{ flex-direction:row; align-items:stretch; top:max(12px, 4vh); }
+  .ci-top{ width:32%; align-self:center; padding:0 0 0 12px; }
+  .ci-ready{ font-size:1.7rem; -webkit-text-stroke-width:5px; } .ci-ref{ font-size:.95rem; }
+  .ci-lights{ order:3; align-self:center; justify-content:center; margin:0 calc(16% - 71px); }
+  .ci-num{ width:auto; }
+}
+/* under a window, a photo or a nap it steps aside like the rest of the race's screen */
+.sq.ws-open .ci, .sq:has(.vl-over.on) .ci, .sq.snap .ci, .sq.doze .ci{ opacity:0; }
+/* the world's one line of words waits until the road is free */
+.sq:has(> .ci:not([hidden])) .vl-line{ opacity:0; }

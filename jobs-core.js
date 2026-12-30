@@ -31,7 +31,7 @@ var J = {
   doors: { kind: "errand", by: "postie", name: ["Three letters, three doors", "편지 세 통"], what: ["Post them in any order you like", "순서는 마음대로, 세 집에 넣기"],
     why: ["A full satchel, and such short legs. Would you take three of these?", "가방은 꽉 찼는데 다리는 짧네요. 세 통만 부탁해도 될까요?"], steps: [
       { at: ["door:0", "door:1", "door:2"], carry: "letter", go: ["Post the letter", "편지 넣기"], tell: ["Post a letter at three doors", "세 집에 편지 넣기"], say: ["All delivered! You’re quicker than I am.", "다 전했네요! 저보다 빠르네요."] }] },
-  supper: { kind: "errand", by: "trader", name: ["Supper for the village", "마을의 저녁거리"], what: ["Bring three fish", "물고기 세 마리 가져오기"],
+  supper: { kind: "errand", by: "trader", name: ["Supper for Village Square", "마을 광장의 저녁거리"], what: ["Bring three fish", "물고기 세 마리 가져오기"],
     why: ["Guests tonight! Three fish would do. I’ll buy them from you as always, and there’s a little extra.", "오늘 저녁에 손님이 와요! 물고기 세 마리면 돼요. 늘 드리던 값에 조금 더 얹어 드릴게요."], steps: [
       { at: ["jetty"], see: "bag", n: 3, tell: ["Catch three fish, in any water", "아무 물가에서 물고기 세 마리 낚기"] },
       { at: ["trader"], go: ["Hand over three fish", "세 마리 전하기"], act: "fish", tell: ["Bring them to the merchant", "상인에게 가져가기"], say: ["What a catch! Supper is saved.", "싱싱하네요! 덕분에 저녁상이 푸짐해요."] }] },
@@ -76,10 +76,10 @@ var J = {
     why: ["No flour, no bread! The mill needs two. Alone? Your helper comes along.", "밀가루가 떨어졌어요! 방아는 둘이 돌려요. 혼자라면 도우미가 와 줘요."], steps: [
       { at: ["mill"], see: "mill", n: 1, tell: ["Turn the gate at the mill, by day", "낮에 물레방아에서 수문 돌리기"] },
       { at: ["mill"], go: ["Take the sack", "자루 들기"], tell: ["Take the sack of flour", "밀가루 자루 들기"] },
-      { at: ["stall"], carry: "sack", go: ["Put the sack down", "자루 내려놓기"], tell: ["Bring it to the bread stall", "빵 가판대로 가져가기"], say: ["Fresh flour! Tomorrow it’ll smell of bread all over the village.", "갓 빻은 밀가루네요! 내일은 온 마을에 빵 냄새가 나겠어요."] }] },
+      { at: ["stall"], carry: "sack", go: ["Put the sack down", "자루 내려놓기"], tell: ["Bring it to the bread stall", "빵 가판대로 가져가기"], say: ["Fresh flour! Tomorrow it’ll smell of bread all over Village Square.", "갓 빻은 밀가루네요! 내일은 마을 광장 가득 빵 냄새가 나겠어요."] }] },
   kite: { kind: "fun", by: "harvest", need: ["harvest"], name: ["The lost kite", "잃어버린 연"], what: ["It’s on a roof somewhere", "어느 지붕 위에 있어요"],
-    why: ["The wind took my kite over to the village. It must be on a roof!", "바람이 제 연을 마을로 데려갔어요. 어느 지붕 위에 있을 거예요!"], steps: [
-      { at: ["kite"], rough: 26, go: ["Take the kite", "연 줍기"], tell: ["Find the kite on a roof in the village", "마을 지붕 위에서 연 찾기"], say: ["There it is, and not a scratch on it!", "찾았다! 긁힌 데도 없어요!"] },
+    why: ["The wind took my kite over to Village Square. It must be on a roof!", "바람이 제 연을 마을 광장으로 데려갔어요. 어느 지붕 위에 있을 거예요!"], steps: [
+      { at: ["kite"], rough: 26, go: ["Take the kite", "연 줍기"], tell: ["Find the kite on a roof in Village Square", "마을 광장의 지붕 위에서 연 찾기"], say: ["There it is, and not a scratch on it!", "찾았다! 긁힌 데도 없어요!"] },
       { at: ["harvest", "postie"], one: true, carry: "kite", go: ["Hand over the kite", "연 돌려주기"], tell: ["Bring it to Harvest, or to the postie", "추수 들판이나 집배원에게 가져가기"], say: ["The kite is back! Up on the roofs, were you? How brave.", "연이 돌아왔어요! 지붕까지 올라갔다니, 용감하네요."] }] },
   photo: { kind: "fun", by: "postie", name: ["A picture for the board", "게시판에 걸 사진"], what: ["Take one at a place you choose", "고른 곳에서 사진 찍기"],
     why: ["The board looks a little bare. Would you take a picture for it? Only you will see it.", "게시판이 조금 허전해요. 걸어 둘 사진을 찍어 줄래요? 나한테만 보여요."], steps: [
@@ -94,7 +94,7 @@ var J = {
       { at: ["postie", "guide", "trader"], see: "feel", each: true, close: 6.5, tell: ["Share a feeling beside three neighbours", "세 이웃 곁에서 기분 나누기"], say: ["Everybody’s smiling now. You did that!", "이제 모두 웃고 있어요. 덕분이에요!"] }] },
   bell: { kind: "fun", by: "postie", name: ["The evening bell", "저녁 종 울리기"], what: ["Ring it once it’s dark", "어두워지면 종 울리기"],
     why: ["When it’s dark, the bell shows everybody the way home. Will you ring it?", "어두워지면 종소리를 듣고 모두 집을 찾아와요. 울려 주실래요?"], steps: [
-      { at: ["bell"], see: "ring", n: 1, when: "night", tell: ["Ring the bell at night", "밤에 종 울리기"], say: ["Everybody heard it. Good night, village!", "모두 들었어요. 잘 자요, 우리 마을!"] }] }
+      { at: ["bell"], see: "ring", n: 1, when: "night", tell: ["Ring the bell at night", "밤에 종 울리기"], say: ["Everybody heard it. Good night, Village Square!", "모두 들었어요. 잘 자요, 마을 광장!"] }] }
 };
 /* what hangs there: the same three for everybody on the same day, one of each kind, and never the same as the day before (each list has two or more). A job is hung up by its name standing here */
 var LISTS = { verse: ["letter", "tree", "drive", "sow", "game"], errand: ["bread", "bucket", "doors", "straw", "supper", "flour"], fun: ["pearls", "photo", "express", "cheer", "bell", "kite", "skips", "lap"] };
@@ -102,8 +102,8 @@ function today(day){ return KINDS.map(function(k){ var L = LISTS[k]; return L[((
 /* the long road: these stay until they are done. first: six small stamps in any order. pages: the book of the 13. verses: one of every chapter, said anywhere in the world */
 var FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];
 var ROAD = {
-  first: { by: "postie", name: ["First steps", "첫걸음"], what: ["Six small things to get to know the village", "마을과 친해지는 여섯 가지"], why: ["Pick any of them, in any order. Leave out what you don’t fancy.", "순서는 마음대로예요. 내키지 않는 건 안 해도 괜찮아요."],
-    parts: { hello: [["Say hello to the postie", "집배원에게 인사하기"], "postie"], choose: [["Tell the verse guide which verses you’d like", "말씀 길잡이에게 원하는 구절 말하기"], "guide"], verse: [["Say one verse, anywhere", "어디서든 말씀 한 구절 외우기"], "tree"], fish: [["Catch a fish", "물고기 한 마리 낚기"], "jetty"], place: [["Visit a place outside the village", "마을 밖의 한 곳에 가 보기"], "harvest"], wave: [["Share a feeling with somebody", "누군가에게 기분 나누기"], ""] } },
+  first: { by: "postie", name: ["First steps", "첫걸음"], what: ["Six small things to get to know Village Square", "마을 광장과 친해지는 여섯 가지"], why: ["Pick any of them, in any order. Leave out what you don’t fancy.", "순서는 마음대로예요. 내키지 않는 건 안 해도 괜찮아요."],
+    parts: { hello: [["Say hello to the postie", "집배원에게 인사하기"], "postie"], choose: [["Tell the verse guide which verses you’d like", "말씀 길잡이에게 원하는 구절 말하기"], "guide"], verse: [["Say one verse, anywhere", "어디서든 말씀 한 구절 외우기"], "tree"], fish: [["Catch a fish", "물고기 한 마리 낚기"], "jetty"], place: [["Visit a place outside Village Square", "마을 광장 밖의 한 곳에 가 보기"], "harvest"], wave: [["Share a feeling with somebody", "누군가에게 기분 나누기"], ""] } },
   pages: { by: "guide", name: ["The 13 pages", "13장 모으기"], why: ["Each merchant on the road keeps one page. Say a verse there, and it’s yours.", "길 위의 상인마다 한 장씩 가지고 있어요. 말씀을 외우면 그 장을 받아요."] },
   verses: { by: "guide", name: ["A verse from every chapter", "장마다 한 구절"], what: ["One from each of the 22, said anywhere in the world", "이 세계 어디서든, 22장에서 한 구절씩 외우기"], why: ["Revelation has 22 chapters. Say one verse from each, wherever you like.", "요한계시록은 22장이에요. 어디서든 장마다 한 구절씩 외워 보세요."] }
 };

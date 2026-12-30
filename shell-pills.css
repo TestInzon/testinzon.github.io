@@ -325,6 +325,9 @@ html[data-theme="dark"] a.tb-session.tb-session, html[data-theme="dark"] a.tb-se
 
 /* back to the village: the same place and shape, but a calm pill like its neighbours; the orange is for a game that waits */
 html .tb-session.tb-village{ display:inline-flex; align-items:center; gap:7px; min-height:40px; box-sizing:border-box; } html .topbar.fit-tight .tb-session.tb-village{ max-width:132px; } html .topbar.fit-tight .tb-village .tp-ic{ display:none; } html .tb-village .tp-ic{ width:1.15em; height:1.15em; flex:none; }
+/* its small neighbour, for whoever stood outside the village: to the village instead. On a narrow bar only its picture */
+html .tb-session-slot > .tb-village + .tb-home{ margin-left:6px; } html .topbar .tb-session.tb-village.tb-home .tp-ic{ display:inline-block; margin:0; }
+@media (max-width:700px){ html .topbar .tb-session.tb-village.tb-home{ width:40px; padding:0; justify-content:center; flex:none; } html .tb-session.tb-home > span:not(.tp-ic){ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
 html:not([data-theme="dark"]) .tb-session.tb-village{ color:#063279; border-color:rgba(255,255,255,.35); }
 html[data-theme="dark"] .tb-session.tb-village{ color:#FFFFFF; border-color:rgba(255,255,255,.14); }
 

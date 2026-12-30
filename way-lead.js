@@ -5,7 +5,7 @@
      lead.jobs(f)       whoever has jobs (the noticeboard) says so once. f() → [{ id, at: [x, z], name: [EN, KO], what: [EN, KO], face: "a picture's address", color: "#c4622d", around: 40 }]
                         asked four times a second: a job that is done simply isn't in the list any more. around: metres, only for something hidden: "Somewhere around here", and inside it the marker rests
      led: { on, now: id, go(id), path: [[x, z] …] }   whoever leads to jobs already, with a marker and a light of their own (jobs.js): the way to a job is theirs then, and one of the two is always off
-     lead.follow(t)     the way there. t: { kind: "friend", id } · { kind: "job", id } · { kind: "place", id, at: [x, z], name, face, icon, near: 10 }        one at a time, the newer one counts
+     lead.follow(t)     the way there. t: { kind: "friend", id } · { kind: "job", id } · { kind: "ride", id } a boat (rides(): what there is just now, free or not) · { kind: "place", id, at: [x, z], name, face, icon, near: 10 }        one at a time, the newer one counts
      lead.stop()        no more            lead.now     { kind, id, at, name, face, icon, color, around, far } or null      lead.list()   the jobs just now
      lead.next(m)       [x, z] on the way there, about m metres ahead of me (a light on the road, say)       lead.path(m)   the way itself, a point every four metres
      lead.on(f)         f(now) when another one is followed, or none      lead.step(dt)   once a picture      lead.end()
@@ -13,7 +13,7 @@
    It ends softly when one is there. Somebody who goes, hides or loses the line: one kind line, and it ends too. Nothing here goes over the wire: friends stand where the village already knows them. */
 (function(root){
 "use strict";
-var CELL = 4, W = { there: ["You're there: {name}", "{name}에 도착했어요!"], found: ["You've found {name}!", "{name}님을 찾았어요!"], inside: ["{name} is in here: {does}.", "{name}님은 여기 있어요: {does}"], lost: ["{name} isn't around any more, so the way ends here.", "{name}님이 지금은 여기 없어서 길 안내를 마쳤어요."], around: ["Somewhere around here", "이 근처 어딘가"], m: ["{n} m", "{n} m"], go: ["Show me the way", "길 안내 받기"], stop: ["Stop showing the way", "길 안내 끄기"] };
+var CELL = 4, W = { there: ["You're there: {name}", "{name}에 도착했어요!"], found: ["You've found {name}!", "{name}님을 찾았어요!"], inside: ["{name} is in here: {does}.", "{name}님은 여기 있어요: {does}"], lost: ["{name} isn't around any more, so the way ends here.", "{name}님이 지금은 여기 없어서 길 안내를 마쳤어요."], next: ["Somebody took that one. The next free boat is {n} m away.", "다른 분이 먼저 탔어요. 빈 배가 {n} m 거리에 있어요."], out: ["Every boat is out just now. They come back to the jetty by themselves.", "지금은 배가 모두 나가 있어요. 조금 뒤에 선착장으로 돌아와요."], free: ["Show me a free one", "빈 배로 안내 받기"], around: ["Somewhere around here", "이 근처 어딘가"], m: ["{n} m", "{n} m"], go: ["Show me the way", "길 안내 받기"], stop: ["Stop showing the way", "길 안내 끄기"] };
 /* how far, as one says it: every five metres near by, every ten farther off */
 function round(d){ return d < 100 ? Math.max(5, Math.round(d / 5) * 5) : Math.round(d / 10) * 10; }
 /* a heap of cells by how far they are */
@@ -50,9 +50,12 @@ root.TPLead = function(o){
   function me(){ return V.G.me; }
   function set(k){ var had = now; now = k; gone = 0; F = null; pos = null; if (k) field(); if (had || k) tell(); }
   function take(p, into){ into.at = p.at; into.name = p.name; into.face = p.face || ""; into.icon = p.icon || ""; into.color = p.color || ""; into.around = p.around || 0; into.busy = p.busy || ""; return into; }
-  function find(){ if (now.kind === "friend"){ var p = o.folk().filter(function(f){ return f.name === now.id; })[0]; return p ? { at: [p.x, p.z], name: p.name, face: p.face, busy: p.busy } : null; } if (now.kind === "job") return jobs.filter(function(j){ return j.id === now.id; })[0] || null; return now; }
+  /* a boat: where it is just now, as long as nobody else has it; free: the nearest one nobody has */
+  function ride(id){ var r = o.rides ? o.rides().filter(function(q){ return q.id === id; })[0] : null; return r && (r.free || r.mine) ? { at: [r.x, r.z], name: r.name, icon: r.icon, mine: r.mine } : null; }
+  function free(){ var m = me(), best = "", d = 1e9; (o.rides ? o.rides() : []).forEach(function(q){ var e = Math.hypot(q.x - m.x, q.z - m.z); if (q.free && e < d){ d = e; best = q.id; } }); return best; }
+  function find(){ if (now.kind === "friend"){ var p = o.folk().filter(function(f){ return f.name === now.id; })[0]; return p ? { at: [p.x, p.z], name: p.name, face: p.face, busy: p.busy } : null; } if (now.kind === "ride") return ride(now.id); if (now.kind === "job") return jobs.filter(function(j){ return j.id === now.id; })[0] || null; return now; }
   function follow(k){
-    if (!k){ return set(null); } if (now && now.kind === k.kind && now.id === k.id) return; read(); var p = k; now = { kind: k.kind, id: k.id }; if (k.kind !== "place") p = find(); if (!p){ now = null; return; } var n = take(p, { kind: k.kind, id: k.id, near: k.near || (k.kind === "friend" ? 4.5 : k.kind === "job" ? 0 : 8) }); if (o.play) o.play("tap"); now = null; if (o.led && o.led.on){ if (k.kind === "job") o.led.go(k.id); else if (o.led.now) o.led.go(""); } set(n); measure();
+    if (!k){ return set(null); } if (now && now.kind === k.kind && now.id === k.id) return; read(); var p = k; now = { kind: k.kind, id: k.id }; if (k.kind !== "place") p = find(); if (!p){ now = null; return; } var n = take(p, { kind: k.kind, id: k.id, near: k.near || (k.kind === "friend" ? 4.5 : k.kind === "job" ? 0 : k.kind === "ride" ? 7 : 8) }); if (o.play) o.play("tap"); now = null; if (o.led && o.led.on){ if (k.kind === "job") o.led.go(k.id); else if (o.led.now) o.led.go(""); } set(n); measure();
   }
   function read(){ try { jobs = getJobs ? (getJobs() || []).filter(function(j){ return j && j.id && j.at && isFinite(j.at[0]) && isFinite(j.at[1]); }) : []; } catch(e){ jobs = []; console.warn("jobs", e); } }
   function measure(){ var m = me(); if (now && m) now.far = Math.hypot(now.at[0] - m.x, now.at[1] - m.z); }
@@ -69,7 +72,7 @@ root.TPLead = function(o){
   function next(metres){ var L = path(metres || 45); return L[L.length - 1]; }
   function arrive(){ var k = now, name = l(k.name); if (k.kind === "job") return; set(null); o.say(k.busy ? [W.inside[0].replace("{name}", name).replace("{does}", k.busy), W.inside[1].replace("{name}", name).replace("{does}", k.busy)] : said(k.kind === "friend" ? "found" : "there", name), 4200); if (o.play) o.play("clap"); if (o.arrived) o.arrived(k); }
   function check(){
-    read(); if (o.led && o.led.on){ var j = o.led.now, mine = now && now.kind === "job" ? now.id : ""; if (j && j !== mine){ var q = jobs.filter(function(e){ return e.id === j; })[0]; if (q) set(take(q, { kind: "job", id: j, near: 0 })); } else if (!j && mine) set(null); } if (!now) return; var p = find(); if (!p){ if (now.kind === "job") return set(null); if (++gone < 14) return; /* a line that broke for a moment comes back */ var name = l(now.name); set(null); return o.say(said("lost", name), 5200); } gone = 0; take(p, now); measure();
+    read(); if (o.led && o.led.on){ var j = o.led.now, mine = now && now.kind === "job" ? now.id : ""; if (j && j !== mine){ var q = jobs.filter(function(e){ return e.id === j; })[0]; if (q) set(take(q, { kind: "job", id: j, near: 0 })); } else if (!j && mine) set(null); } if (!now) return; var p = find(); if (!p){ if (now.kind === "job") return set(null); if (now.kind === "ride"){ var f = free(); if (!f){ set(null); return o.say(W.out, 5200); } var r = ride(f), k = take(r, { kind: "ride", id: f, near: now.near }); set(k); measure(); return o.say([W.next[0].replace("{n}", round(now.far)), W.next[1].replace("{n}", round(now.far))], 4600); } if (p === undefined) return; if (++gone < 14) return; /* a line that broke for a moment comes back */ var name = l(now.name); set(null); return o.say(said("lost", name), 5200); } gone = 0; if (p.mine) return set(null); /* aboard */ take(p, now); measure();
     if (now.near && now.far < now.near) return arrive(); if (!F || Math.hypot(F.at[0] - now.at[0], F.at[1] - now.at[1]) > (now.far > 80 ? 16 : 8)) field();
   }
   /* ── the marker ── the face in its ring, the name and how far. Over the next bend of the way, or over the thing itself once it can be seen; out of the picture it waits at the edge and points */
@@ -85,6 +88,6 @@ root.TPLead = function(o){
     if (E._to !== to){ E._to = to; E.classList.toggle("left", to < 0); E.classList.toggle("right", to > 0); E._w = 0; } var at = "translate(" + pos.x.toFixed(1) + "px," + pos.y.toFixed(1) + "px) translate(-50%,-100%)"; if (E._at !== at) E.style.transform = E._at = at;
   }
   function step(dt){ if (dead) return; if ((t += dt) > .25){ t = 0; check(); } draw(dt); }
-  return { W: W, follow: follow, stop: function(){ if (now){ if (o.play) o.play("tap"); if (theirs()) o.led.go(""); set(null); } }, get now(){ return now; }, jobs: function(f){ getJobs = f; read(); tell(); }, list: function(){ return jobs; }, path: path, next: next, on: function(f){ on.push(f); }, step: step, round: round, el: E, get ready(){ return !!F || theirs(); }, end: function(){ dead = true; now = null; E.remove(); } };
+  return { W: W, follow: follow, free: free, stop: function(){ if (now){ if (o.play) o.play("tap"); if (theirs()) o.led.go(""); set(null); } }, get now(){ return now; }, jobs: function(f){ getJobs = f; read(); tell(); }, list: function(){ return jobs; }, path: path, next: next, on: function(f){ on.push(f); }, step: step, round: round, el: E, get ready(){ return !!F || theirs(); }, end: function(){ dead = true; now = null; E.remove(); } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

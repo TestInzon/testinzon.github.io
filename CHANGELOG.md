@@ -14,6 +14,78 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📍 [2.904.0] — 2026-12-30 AEDT — The world remembers where you stood, for good
+
+- **The owner:** "wherever a user is last, they should appear there when going back to overworld? When coming from garage best to go back to their saved spot or village?"
+- **Your spot has no end:** back on foot where one stood, turned the same way, a month later too, and on every device of one's account (the newest counts). It goes to the account when one leaves, never while walking.
+- **From the garage:** back to that spot. Whoever stood outside the village has "To Village Square" 마을 광장으로 beside "Back to your spot" 있던 자리로, in the same words on Home (from inside the village it stays "Back to 13 Overworld"), at the garage's door and after a game.
+- **One press on the large map:** "To Village Square" sets one down there on foot, also out of a car, a boat, a glider or a bird's flight; its little houses are white on the blue button now.
+- **Safe landings:** the land out there is laid first (one used to land at the village's edge); from the air, a boat, deep water or a changed place one comes down on the nearest dry, level ground. Friends who leave a garage together start side by side, and nobody's own spot is lost by it.
+- **For whoever builds on it:** `TPSpot` in leave-seat.js has the one rule. `TPSquare.toVillage()`, `TPSquare.away()` and `TPSquare.words("toVillage")` are one press to the square from anywhere, for the map. Kept: `users/<uid>/prefs/worldSpot` on the account, `tp_sq_at` on the device.
+- No Firebase change. Revert point: the version before.
+- **Checks:** `tests/check-v2-spot.js`, `tests/spot.mjs` (new); check-v2-square, check-v2-way-out, way-out.mjs.
+- **Status:** On Test. Real phones and two real devices still to come.
+
+## 🔊 [2.903.0] — 2026-12-30 AEDT — The race in 13 Overworld starts with the same "Racers, are you ready? 3, 2, 1, Go!" as Fast & Victorious
+
+- **Why:** the owner, 30 Dec 2026: "Maybe the 321 in fast & victorious can match the 321 in the overworld race etc"
+- **count-in.js, count-in.css (new):** one count for every race in 13 Overworld: the owner's ten recordings, the same beats (2.1 s, then .8 s a number), lights, gold numbers and words, EN + KO. Go is a moment on the shared clock (left() = 0), the same for everybody
+- **circuit-race.js:** uses it instead of three lights and a beep; nobody joins in the last five seconds; a second and a half more until the start, so the time to read the verse stays
+- **square.js:** fetches both files with the race
+- **tests:** check-v2-count-in (new) holds beats, recordings and look to Fast & Victorious
+- **Status:** On Test, not on Live. No Firebase change
+
+## ⚡ [2.902.0] — 2026-12-30 AEDT — Wommy's new car lamps are as light as the old ones
+
+- **Wommy's car**: the two chrome lamps at its sides look the same with far fewer faces; the car is within its limit again.
+
+## ✨ [2.901.0] — 2026-12-30 AEDT — Roo, Wally, Koda and Wommy have a special move each
+
+- **move-core.js:** I.own, the button beside Jump, and what it does for s.who: crouch and spring, zig, race and nap, dig and ball; new letters in the line (modes q t b e, kinds p z j v h); seen() plays them for friends
+- **square-move.js:** poses mvCrouch, mvSpring, mvHopL, mvHopR, mvDig, mvBall, mvNap, the heap of earth, dust, M.own
+- **square.js:** S.OWN has the special move; words by the moment (Roll, Nap), sounds, one hint, TPOwnMoves.did for whoever listens
+- **ride-ui.js:** the glider's Fly beside Jump only in the air (falls)
+- **tests:** check-v2-move with all four and what friends see, net.mjs plays with the button, clip-wear measures a move on the one who has it
+- **Status:** On Test, not on Live. No Firebase change
+
+## 🌏 [2.900.0] — 2026-12-30 AEDT — The world is called 13 Overworld, and its hub Village Square
+
+- **Why:** the owner, 30 Dec 2026: "Instead of "The village" make it "13 Overworld"", "Village Square can be the name of the hub"
+- **Changed:** whatever means the whole world says 13 Overworld (13 오버월드): the way out of the garage and back, status, Home's button, "Who sees me" and the bag, lobbies for everyone, study plan and verses, the quokka's question, handbook, Settings, bug reports, badges, shells, photos and the page's title
+- **Changed:** the place with the square, the shops and the houses is Village Square (마을 광장), beside the lake, the Mountain, Harvest and the circuit. Nothing says just "the village" any more
+- **Same:** addresses, files and whatever is stored
+- **Check:** `node tests/check-v2-overworld.js` reads every text in both languages and fails on a third name
+- **Status:** On Test, not on Live. No change in Firebase
+
+## 🎨 [2.899.0] — 2026-12-30 AEDT — The gold 13 is cut cleanly, and the big stairs have a landing
+
+- **Fountain:** the 13 is made anew from the logo's own curves: one closed outline a figure, a slanting edge that runs out to nothing at every tip and between the feathers, so nothing lies in folds any more. The 3's lowest feather shows its whole curve on the stone. The outline is the logo's, unchanged. Gold is painted from deep at the foot to bright at the crown and catches sky, sun and stone.
+- **Big stairs:** a black strip lay across the last step. The path's round end ran up into it, and because the world is round the long step sinks five centimetres in its middle, so the unlit end showed through. The path begins under a landing of four slabs now.
+- **For the code:** solid() in tools/blender/places/logo13.py cuts any outline into such a body (needs triangle and shapely, tools/painted/README.md).
+- **Checks:** folds() in tests/model-kit.mjs finds faces of one piece that go through each other, in everything painted; village-whole.mjs finds whatever is black where one walks; check-v2-square measures the new 13 on its stone.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
+## ⛵ [2.898.0] — 2026-12-30 AEDT — The map leads to boats, your parked vehicle and the slide
+
+- **Why:** the owner, 30 Dec 2026: "Maybe they can set waypoints to special vehicles like the boats and whatnot"
+- **New:** boats stand on the big map always and on the small one when near: a green dot, free; warm orange, somebody is out on it. Their page says for how many there is room. One's own parked vehicle and the long slide's gate are there too
+- **New:** a tap leads there. If somebody takes that boat on the way, the marker goes on to the next free one and says so; if every boat is out, it says that
+- **New:** villagers one never spoke to carry their gold mark on both maps until the first talk (as soon as met.js is there), and out of the hub the button "To Village Square" stands first (as soon as the way back is there)
+- **Names:** the hub is Village Square, the list says "Places in 13 Overworld"
+- **Same:** only what the browser hears anyway. No change in Firebase
+- **Check:** `node tests/world-map.mjs rides`
+- **Status:** On Test, not on Live. Real phones not tried yet
+
+## 🧪 [2.897.0] — 2026-12-30 AEDT — The check of a left boat's words holds every time
+
+- tests/boats-left.mjs sometimes failed because the village's own "Talk to me!" came or went while it measured. It now puts those out of the way for that one step. Nothing changes for players.
+- **Checks:** three runs in a row, 48 passed each. **Status:** On Test.
+## 🎨 [2.896.0] — 2026-12-30 AEDT — In the race nobody stands in anybody, and the road stays in view
+
+- **Wommy's car**: its two lamps looked like a second pair of eyes from behind; now they sit low at the sides, in chrome.
+- **In a crowd** everybody keeps a vehicle's width from the others, to the eye only: nobody loses speed. Gliders fly a little higher.
+- **Whoever comes between the camera and you** turns see-through, so the next arch stays in sight.
+- **Sealing on small phones**: every word to tap and the Done button are in sight.
+
 ## 🐛 [2.895.0] — 2026-12-30 AEDT — A left boat's time keeps clear of other words
 
 - **The gap:** "Back to the jetty in 4:30" gives way to whatever other words are in the picture ("Talk to me!", names, houses): it moves to the nearest free place, at least ten pixels away, softly and without jumping to and fro, and goes back over its boat once there is room.

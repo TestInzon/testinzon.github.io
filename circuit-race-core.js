@@ -9,6 +9,7 @@
      grid(i) park(i)                  { u, side } where one starts, and where one comes to rest
      start(i) rail(s, turn, dt, T)    one racer; T: { N, bend(u), half }.   turn -1..1: to which side      push(s, ok) after an arch
      bot(seed, i, level, T, arches)   → { at(ms) → { u, side, v, vs }, marks: [{ t, i, ok }], home, sealed }  times in ms after the start
+     apart(L, dt, half)               a lane full of vehicles: moves those apart, to the eye, who would stand in each other
      order(list)                      who is where: [{ u, home }] → the list, the first one first
      write(o) read(line)              what a race says of itself: "1.start.5-9.seed.n.bots"
      wait(words)                      how long one reads together before the start, ms
@@ -87,6 +88,23 @@ function bot(seed, i, level, T, arches){
     if (!home && s.u >= T.end) home = Math.round(t * 1000); if (home && s.v < .01 && n % 6 === 0 && t * 1000 > home + 3000) break; }
   P.push([s.u, s.side, 0, 0]); var Q = SEAL[level] || SEAL.m; return { level: level, marks: marks, home: home, right: marks.filter(function(m){ return m.ok; }).length, sealed: home + Math.round((Q[0] + r() * (Q[1] - Q[0])) * 1000), at: function(ms){ var f = Math.max(0, ms / 100), j = Math.min(P.length - 1, Math.floor(f)), k = Math.min(P.length - 1, j + 1), x = Math.min(1, f - j), A = P[j], B = P[k]; return { u: A[0] + (B[0] - A[0]) * x, side: A[1] + (B[1] - A[1]) * x, v: A[2] + (B[2] - A[2]) * x, vs: A[3] + (B[3] - A[3]) * x }; } };
 }
+/* ── side by side ── a lane full of vehicles, and nobody stands in anybody. Only to the eye: whoever is a bot or a friend is drawn a little to the side (off) or a little behind (back) of
+   where they are; who is first is counted without it. BODY: half as long and half as wide as each of them is, rider and all (measured).
+   L: [{ u, side f, the same .8 s from now nu nf (if known), k: BODY, b: { off, back, vo, vb } keeps what it is moved by, me: nobody moves me, last: rolling home }] */
+var BODY = { car: [1.65, 1.05], motorbike: [1.5, .75], skateboard: [1.05, .65], hoverboard: [1.4, .8], glider: [1.5, 1.1] };
+function apart(L, dt, half){
+  L.forEach(function(x){ var b = x.b; x.o = b ? b.off || 0 : 0; x.r = b ? b.back || 0 : 0; x.x = x.y = 0; });
+  for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) pair(L[i], L[j], j);
+  L.forEach(function(x){ var b = x.b; if (!b) return; var s = 1 - Math.exp(-dt * 10), m = half - .9; b.vo = (b.vo || 0) + (most(x.x, 6) - (b.vo || 0)) * s; b.vb = (b.vb || 0) + (most(x.y, 5) - (b.vb || 0)) * s; b.off = Math.max(-m - x.f, Math.min(m - x.f, most(x.o * Math.exp(-dt * (x.last ? 2.6 : .5)) + b.vo * dt, 3.4))); b.back = Math.max(-9, Math.min(4, x.r * Math.exp(-dt * (x.last ? 2.6 : .15)) + b.vb * dt)); });
+}
+function most(x, m){ return x < -m ? -m : x > m ? m : x; }
+function pair(a, c, j){
+  var lx = a.k[0] + c.k[0] + .4 + (a.me && c.u + c.r < a.u ? 1.4 : 0) /* whoever is right behind me would stand between the eye and me */, wz = a.k[1] + c.k[1] + .3, du = c.u + c.r - a.u - a.r, ds = c.f + c.o - a.f - a.o, odd = j % 2 ? -1 : 1, w = a.b ? .5 : 1, au = Math.abs(du) / lx;
+  if (au >= 1.5) return; var as = Math.abs(ds), sd = ds < 0 || !ds && odd < 0 ? -1 : 1, su = du < 0 || !du && odd < 0 ? -1 : 1, e = most(Math.max(0, wz * (au < 1 ? 1 : (1.5 - au) * 2) - as) * 5, 6), y = 0;
+  /* they are about to cross each other's way, or to want one place: there one falls behind, in good time */
+  if (a.nf != null && c.nf != null){ var nd = c.nf + c.o - a.nf - a.o; if (nd * sd < wz * .8){ y = Math.max(0, lx * 1.04 - Math.abs(du)) * 5; e *= nd * sd < 0 ? .3 : .8; } } if (as < wz && au < 1) y = Math.max(y, Math.max(0, lx - Math.abs(du)) * (as < wz * .8 ? 1.6 : .5)); y = most(y, 5);
+  c.x += e * sd * w; c.y += y * su * w; if (a.b){ a.x -= e * sd * w; a.y -= y * su * w; }
+}
 function order(L){ return L.slice().sort(function(a, b){ return a.home && b.home ? a.home - b.home : a.home ? -1 : b.home ? 1 : b.u - a.u; }); }
 function wait(n){ return Math.round(Math.max(15, Math.min(30, 9 + n * .55))) * 1000; }
 /* ── what a race says of itself ── and what a racer does */
@@ -94,7 +112,7 @@ function write(o){ return "1." + Math.round(o.t).toString(36) + "." + o.k.replac
 function read(l){ var m = /^1\.([0-9a-z]{7,10})\.(\d{1,2})-(\d{1,2})\.([0-9a-z]{1,7})\.([4-8])\.([emh]{0,7})$/.exec(l || ""); if (!m) return null; var k = m[2] + ":" + m[3]; return many(k) && many(k) === +m[5] ? { t: parseInt(m[1], 36), k: k, seed: parseInt(m[4], 36) >>> 0, n: +m[5], bots: m[6] } : null; }
 /* a7.1 arch 7, right · f1k2.19 home after so many ms (base 36), so many right · s sealed · r ready · x gone */
 function told(x){ var m = /^a(\d{1,2})\.([01])$/.exec(x); if (m) return { what: "arch", i: +m[1], ok: m[2] === "1" }; m = /^f([0-9a-z]{1,6})\.(\d{1,2})$/.exec(x); if (m) return { what: "home", ms: parseInt(m[1], 36), right: +m[2] }; return { r: { what: "ready" }, s: { what: "sealed" }, x: { what: "gone" } }[x] || null; }
-var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, lane: lane, middle: middle, to: to, bot: bot, order: order, wait: wait, write: write, read: read, told: told };
+var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, lane: lane, middle: middle, to: to, bot: bot, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told };
 //__RACE_END__
 root.TPCircuitRaceCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

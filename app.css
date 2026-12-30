@@ -2861,6 +2861,7 @@ html.typing:not(.kb-open) body.game-page .game-bg::before{ content:""; position:
 .tp-back.on-page{ position:sticky; top:66px; z-index:40; width:max-content; max-width:100%; }
 body.is-under:not(.sb-drawer-open) > .tp-back.on-page{ z-index:71; }      /* not under the haze that things melt into below the bar (shell-pills.css) */
 html:has(body > .tp-back.on-page:not([hidden])){ scroll-padding-top:54px; }   /* a step to the middle of a page stops under it */
+.tp-back-town{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; margin:0; padding:0 14px 0 11px; border-radius:999px; font-weight:600; font-size:.94rem; } .tp-back-town.by-pill{ margin:0 0 10px 8px; vertical-align:top; background:var(--pill-bg, var(--panel)); color:var(--ink); box-shadow:var(--pill-shadow); border:0; } .tp-back-town .tp-ic{ margin:0; } .tp-back-town[hidden]{ display:none; }   /* to the village instead (way-back.js) */
 .tp-back-go{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
 .after-row .tp-back-go{ padding-inline:12px; } .tp-back-go svg{ flex:none; }
 .after-row .leave-wrap .tp-back-go{ display:none; }   /* on a phone "Leave this game?" opens right under the same button */

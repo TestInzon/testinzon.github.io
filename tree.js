@@ -14,7 +14,7 @@
 "use strict";
 var AT = [0, -11.4], REACH = 2.1, KINDS = ["#c5295c", "#77c1df", "#f7d147", "#20237a", "#65af48", "#da6a34", "#3b65a2", "#98c6b6", "#721d81", "#d89735", "#48a0e3", "#429457"];
 var W = {
-  title: ["The village's tree", "마을의 나무"], titleN: ["The village's tree, number {n}", "마을의 {n}번째 나무"], go: ["Water the tree", "나무에 물 주기"], close: ["Close", "닫기"],
+  title: ["The village tree", "마을의 나무"], titleN: ["The village tree, number {n}", "마을의 {n}번째 나무"], go: ["Water the tree", "나무에 물 주기"], close: ["Close", "닫기"],
   how: ["Recite a verse of Revelation here, and it gets water. It grows for all of us.", "여기서 계시록 한 구절을 암송하면 나무에 물을 줘요. 모두가 함께 키우는 나무예요."],
   count: ["{n} of {m} verses recited", "{m}구절 중 {n}구절 암송"], countDone: ["Fully grown. Together we recited {m} verses.", "다 자랐어요! 모두 함께 {m}구절을 암송했어요."], fruits: ["{n} of 12 fruits", "열매 12개 중 {n}개"],
   had: ["{n} of all 404 verses said at least once", "전체 404구절 중 {n}구절을 한 번 이상 암송했어요"], hadAll: ["All 404 verses of Revelation said at least once", "계시록 404구절을 모두 한 번 이상 암송했어요"], waits: ["The last fruit ripens when every verse has been said. {n} are missing.", "모든 구절이 암송되면 마지막 열매가 익어요. {n}구절이 남았어요."],
