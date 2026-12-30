@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🛡️ [2.952.0] — 2026-12-30 AEDT — No update goes out any more that keeps a page from opening
+
+- **Before every push git itself opens the site** in a real browser: 13 Overworld by day and by night, Home, My house, the games, the study and the account pages, every module by itself, and asks the chip about every program it was given (`tests/opens.mjs`, `tools/hooks/pre-push`, about 20 seconds). v2.940.0 had kept 13 Overworld shut for twelve minutes; it is stopped now.
+- **Going back takes one command:** `bash tools/back.sh` puts the version before on top as a new one, opened and checked, in about half a minute; GitHub needs one to two more.
+- The rule and the lesson: docs/COMMITS.md, "Before the push". No Firebase change.
+
 ## ✨ [2.951.0] — 2026-12-30 AEDT — No two showers in 13 Overworld are alike
 
 - 🌦️ A drizzle, a soft shower, a proper one or a sunshower, never the same kind twice running, 16 to 38 minutes apart and one to four minutes long. Still the same for everybody.

@@ -77,9 +77,18 @@ and the push script went on all the same.
 
 1. Join today's `main` first. "conflicts" must be `[]`. If not, join by hand, and look for `<<<<<<<` in every file you touched.
 2. Raise the numbers and run `node tools/files.js`. It also switches on `tools/hooks/pre-push` in your clone.
-3. From then on **git itself** runs `tests/check-v2-loads.js` (two seconds) on the very commit you push, whatever script pushes it, and stops the push if a
-   page can't load all of its scripts together: merge marks, a missing file, a name nobody defines, the same name twice, `?v=` numbers, changelog or
-   `files.json` that don't fit.
-4. "NOT PUSHED": mend it. Don't go round it with `--no-verify`. A browser's own name that the check doesn't know goes into `KNOWN` in the check.
+3. From then on **git itself** looks at the very commit you push, whatever script pushes it, and stops the push:
+   - `tests/check-v2-loads.js` (two seconds): merge marks, a missing file, a name nobody defines, the same name twice, `?v=` numbers, changelog or `files.json` that don't fit.
+   - `tests/opens.mjs` (about 20 seconds, only when anything but tests, docs or tools has changed): opens 13 Overworld by day and by night, Home, My house, the
+     games, the study and the account pages in a real browser, starts every module by itself, and asks the chip about every program it was given.
+4. "NOT PUSHED": mend it. Don't go round it with `--no-verify`. A browser's own name that the check doesn't know goes into `KNOWN` in `check-v2-loads.js`.
+   **A browser for the last check**, if it says there is none: `mkdir -p /home/claude/rig && cd /home/claude/rig`, then `npm install puppeteer-core @sparticuz/chromium`.
 5. A script of yours that pushes must end on the first failure (`set -e`, `|| exit 1`). A check that only prints is no check.
-6. Several pushes close together cancel each other's upload to Test. Open `release.js` on Test until it says your number or a later one.
+6. **Lesson of 30 December 2026.** v2.940.0 (Koda's nap, `land-light.js`) went out with every quick check green, and for twelve minutes 13 Overworld was only a
+   picture for everybody. One file made a piece of 3D out of the words of another and stopped with `throw` if a word was missing. Somebody else had changed those
+   words in v2.925.0. It was tried before joining, not after. git joined the two without a word, because the lines were different ones, and the hook only read the files.
+   So: never build on another file's words without a check that says so; never stop a page over such a thing (leave the extra out, `console.warn`); what counts is
+   the joined commit, and that is what git opens now.
+7. Several pushes close together cancel each other's upload to Test. Open `release.js` on Test until it says your number or a later one.
+8. **Something is broken for players? Go back first, look for the cause afterwards:** `bash tools/back.sh` puts the version before on top as a new one
+   (`bash tools/back.sh 2.939.0` that one), opens it in a browser and pushes it. Nothing is deleted, the broken version stays in the history.

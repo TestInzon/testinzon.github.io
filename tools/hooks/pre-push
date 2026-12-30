@@ -8,6 +8,12 @@ while read -r _ sha ref _; do
   grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
   [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's main first"; exit 1; }
   env -u TP_ROOT -u GIT_DIR TP_LIST="$D/list" node "$D/site/tests/check-v2-loads.js" || { echo "NOT PUSHED: a page can't load all of its scripts together. Mend it, or join it again"; exit 1; }
+  # and the site really opens: 13 Overworld, Home, My house, the games, every module (tests/opens.mjs, about 15 seconds), when anything of the site itself has changed.
+  # v2.940.0 kept 13 Overworld shut for everybody for twelve minutes (30 December 2026): two changes that git joined without a word, and nobody had opened the page after joining
+  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
+    R=$(git rev-parse --show-toplevel); for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/opens.mjs"; ok=$?; [ $ok = 1 ] || break; done      # a busy computer gets a second chance
+    [ $ok = 0 ] || { [ $ok = 3 ] && echo "NOT PUSHED: there is no browser on this computer to open the site with. docs/COMMITS.md, \"A browser for the last check\", two commands" || echo "NOT PUSHED: a page doesn't open, see above. Players would stand before a picture. Mend it first"; exit 1; }
+  fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
   for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
 done
