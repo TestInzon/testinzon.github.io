@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.878.0] — 2026-12-30 AEDT — A push with a first line that nobody understands is stopped
+
+- **Why:** the first line of v2.877.0 went up too long and with a sign that isn't in the guide, though tests/check-commits.js had said so: the script pushed all the same. On Dec 28 another had lost its version that way. History is never written anew, so it has to be stopped before.
+- tools/hooks/pre-push asks tests/check-commits.js about every commit that goes up to `main`, as it asks tests/check-v2-loads.js about the pages. Nothing on the site changes.
+
 ## 🐛 [2.878.0] — 2026-12-30 AEDT — The gold 13 stands firmly on its fountain
 
 - **Fountain:** the stone cup under the 13 is wider than both figures now, so the 1 no longer hangs beside it. The 13 keeps its shape and stands over the fountain's middle. The whole fountain is painted like the rest of the square: set stones, carved bowls, a ring of flowers, gold that catches the sun and keeps a soft glow at night.
