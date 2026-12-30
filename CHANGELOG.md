@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1016.0] — 2026-12-30 AEDT — Everybody's shadow lies whole on banks and steps
+
+- **world-shadow.js:** the flat shadow of weak and medium devices (`dab`) went under the ground where it bends and ended there in a straight line. `lies` asks the ground round the feet, only while one moves; where it isn't one level piece the picture is laid over it point by point (`cloth`), the long one too
+- **tests/shadows.mjs:** stands on twenty banks and steps in every place and measures the picture against the ground; the version before lay up to 69 cm under it
+- **tests/light.json:** the limits for the beach, lost when two uploads were joined
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1015.0] — 2026-12-30 AEDT — Jump and climb high on the Mountain again
 
 - **move-ground.js, room-core.js:** what one's head meets where there is no room was 99, a ceiling under the Mountain's upper half; it is Infinity now
