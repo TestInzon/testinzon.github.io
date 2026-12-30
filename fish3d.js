@@ -7,8 +7,8 @@
      A person in a boat (boat3d.js) fishes just the same: only where they stand moves
      await fish(name, lite)   one fish, ready to swim: { root, swim(t, k, bend), dispose() } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.955.0';
-import { spray } from './spray.js?v=2.955.0';
+import { MOVES, arm } from './together-moves.js?v=2.956.0';
+import { spray } from './spray.js?v=2.956.0';
 const BASE = new URL('./fish/', import.meta.url).href, version = '?v=1', SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* ── a fish ── points, colours and what each point belongs to (body, tail and fins, left fin, right fin), from tools/blender/fish */
 function read(b) {

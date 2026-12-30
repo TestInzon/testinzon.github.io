@@ -1,7 +1,7 @@
 /* square.css: the village (square.html). What lies over the place looks as in a garage visited live: visit.css. Only what is new stands here. */
 .sq-page{ overflow:hidden; } .sq-page > header{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .sq-page:not(.is-flat) :is(#topbar, #sidebar){ display:none; } .sq-page.is-flat{ overflow:auto; } .sq-page.is-flat > .sq{ display:none; }
-.vl.sq{ z-index:20; opacity:1; background:#9fd3f3; }
+.vl.sq{ z-index:20; opacity:1; background:#9fd3f3; overflow:clip; } /* clip, not hidden: a window whose edge reaches past the screen, and the keyboard going down its list, pushed the whole world up by 14 px */
 .sq-view, .sq-still, .sq-canvas{ position:absolute; inset:0; width:100%; height:100%; } .sq-still{ object-fit:cover; object-position:50% 60%; transition:opacity .7s ease; z-index:1; } .sq.open .sq-still{ opacity:0; pointer-events:none; }
 .sq-canvas{ touch-action:none; cursor:grab; } .sq-canvas:active{ cursor:grabbing; }
 .sq:not(.open) .vl-dock{ opacity:0; pointer-events:none; } .sq .vl-dock{ transition:opacity .3s ease; }

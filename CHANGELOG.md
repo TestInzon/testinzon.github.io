@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📌 [2.956.0] — 2026-12-30 AEDT — 13 Overworld stays where it is while one goes through a list by keyboard
+
+- With a window open on a phone held sideways, going down its list by keyboard could push the whole world up by 14 px, so the window's upper edge was cut off. It can't be pushed any more.
+- **Check:** tests/jobs-week.mjs says by how much a window leaves the screen.
+- **Status:** On Test, not on Live. No Firebase change.
+
 ## ✨ [2.955.0] — 2026-12-30 AEDT — The village's houses are Australian, painted and whole from every side
 
 - **Why:** the owner: "Make the houses look good. The pillar linings look incomplete, looks too perfectly aligned, why random missing window", "Stylised houses like this. Details like this in the models and texturing", "Is there any Australian themes that we can use for the houses", and yes to all five.

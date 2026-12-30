@@ -259,7 +259,7 @@ def chimney(kit,m,w,d,y0,y1,cols,seed,cap='#f3e3c4',pots=2):
     for i in range(pots):
         q=m@M(((i-(pots-1)/2)*w*.48,y1+.20,0)); 
         if FINE==1: kit.add(lathe([(.10,0),(.085,.30),(.12,.33),(.12,.39),(.05,.36)],8),PLAIN,'#c9764e',q,var=0)
-        else: bar(kit,(q@np.array([0,0,0,1]))[:3],(q@np.array([0,.38,0,1]))[:3],.18,.18,PLAIN,'#c9764e',(0,0,1),FINE==2)
+        else: bar(kit,(q @ np.array([0,0,0,1]))[:3],(q @ np.array([0,.38,0,1]))[:3],.18,.18,PLAIN,'#c9764e',(0,0,1),FINE==2)
 def tank(kit,m,r,h,stand,cols,wood):
     if FINE==0: return I_.tank(kit,m,r,h,stand,cols,wood)
     k=Kit(); n=(0,14,9,6)[FINE]; b=(0,5,3,1)[FINE]
@@ -305,7 +305,7 @@ from parts import timber as I_timber
 def cheeks(k,r,m,col,side=1): # the open ends of a lean-to roof, boarded, from the wall to its eave
     for e in (1,-1):
         P=[r.at(e*.985,v,side)-np.array([0,.02,0]) for v in (0,.35,.7,1)]; y=P[-1][1]-.10; Q=[np.array([P[0][0],y,P[0][2]])]+[np.array([P[-1][0],y,P[-1][2]])]+P[::-1]
-        both(k,[tuple((m@np.append(q,1))[:3]) for q in Q],WOOD,col)
+        both(k,[tuple((m @ np.append(q,1))[:3]) for q in Q],WOOD,col)
 class Roof(Roof):
     def tiles(s,kit,c,seed,n=None,w=.40,skip=None,sides=(1,-1),k0=1.):
         n0=len(kit)
@@ -371,7 +371,7 @@ def queenslander(seed=3): # timber, high on stumps, a wide verandah, stairs up t
     # the great roof, and a gable over the stairs
     yr=H+T+.34; hip(k,2*X+.62,2*Z+.62,yr,1.62,red,seed+3,red[2],tr); gw=1.02; gy=y1+.24; g=Roof(2.0,2*gw-.18,0,.98,over=.14,side=.12,sag=0,curve=1.0,wide=0); gm=M((0,gy+.02,ez-.62),(0,-HP,0))
     for s in (1,-1): iron(k,gm@plane((0,.0,s*(gw+.02)),0 if s>0 else PI,math.atan2(.98,gw)),2.0,math.hypot(gw,.98)+.02,red,seed+20+s,rows=1)
-    roll(k,[tuple((gm@np.array([x,1.02,0,1]))[:3]) for x in (-1.05,1.05)],.075,red[2]); fz=ez+.30
+    roll(k,[tuple((gm @ np.array([x,1.02,0,1]))[:3]) for x in (-1.05,1.05)],.075,red[2]); fz=ez+.30
     weather(k,M((0,0,fz)),2*gw,gy+.02,gy+.98,wall,seed+31,half=lambda y:max(0,(gw-.10)*(1-(y-gy-.02)/.96)),h=.16)
     for s in (1,-1): k.add(sweep([(s*(gw+.14),gy-.10,fz+.09),(0,gy+1.03,fz+.09)],.19,.09,.024,up=(0,0,1)),WOOD,tr,var=0)
     k.add(box(2*gw+.02,.15,.15,.026),WOOD,tr,M((0,gy,fz+.05)),var=0); k.add(lathe([(.0,0),(.07,.02),(.07,.08),(.035,.12),(.03,.36),(.06,.40),(.055,.47),(0,.52)],9,(1,)),WOOD,tr,M((0,gy+.98,fz+.09)),var=0) # finial
