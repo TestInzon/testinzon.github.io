@@ -15,8 +15,7 @@ const T = page("en").T, who = Object.keys(T.LINES);
 
 /* the recordings */
 const size = n => { const f = path.join(root, "assets/sfx", n + ".mp3"); return fs.existsSync(f) ? fs.statSync(f).size : 0; }, all = []; for (const l of ["en", "ko"]) for (const w of who) { const p = page(l); p.T.ready(w); all.push(...p.asked); check(l + " " + w + ": a recording for every line", p.asked.length === T.LINES[w].length && p.asked.every(n => size(n) > 3000), p.asked); }
-const B = ["plumb", "coachb"].flatMap(w => ["en", "ko"].flatMap(l => [1, 2].map(i => `vo-${l}-${w}-${i}`))); check("the second voice of Nana Plum and Coach Hup is kept, a swap is one letter", B.every(n => size(n) > 3000) && /var PICK = \{ plum: "b?", coach: "b?" \};/.test(J));
-check("small files, none over 45 KB", all.every(n => size(n) < 45000)); { const spare = fs.readdirSync(path.join(root, "assets/sfx")).filter(f => /^vo-/.test(f)).map(f => f.slice(0, -4)).filter(n => !all.includes(n) && !B.includes(n)); check("no recording that nobody plays", !spare.length, spare); }
+check("small files, none over 45 KB", all.every(n => size(n) < 45000)); { const spare = fs.readdirSync(path.join(root, "assets/sfx")).filter(f => /^vo-/.test(f)).map(f => f.slice(0, -4)).filter(n => !all.includes(n)); check("no recording that nobody plays", !spare.length, spare); }
 for (const w of who) T.LINES[w].forEach((x, i) => check(`${w} ${i + 1}: English and Korean, and how long`, x[0] && /[가-힣]/.test(x[1]) && !/[가-힣]/.test(x[0]) && x[2] > 400 && x[3] > 400 && x[2] < 4500 && x[3] < 4500, x));
 check("no names in what is said", who.every(w => T.LINES[w].every(x => !/Plum|Nilo|Gus|Bibi|Dottie|Bean|Zuzu|Barley|Rusty|Bondi|\{/.test(x[0])))); check("the owner's own words when the doors open", T.words("hall", "all")[0] === "13 pages! Well done!" && /^13장/.test(T.words("hall", "all")[1]));
 

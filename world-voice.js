@@ -18,8 +18,6 @@
 (function(root){
 "use strict";
 var ON = true;
-/* two voices were recorded for these two; the owner chooses: "" is A, "b" is B */
-var PICK = { plum: "", coach: "" };
 /* what is said: English, Korean, how long in ms (EN, KO), its name if it has one */
 var LINES = {
   plum: [["Hello, dear.", "어서 와요.", 1170, 1070], ["There you are!", "왔군요!", 1170, 1350]],
@@ -42,7 +40,7 @@ var MOMENT = { race: 1, hall: 1 }, AGAIN = 20000 /* the same one says hello agai
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 function clock(){ return root.performance ? performance.now() : Date.now(); }
 function find(who, name){ var L = LINES[who] || []; for (var i = 0; i < L.length; i++) if (L[i][4] === name || i + 1 === name) return i; return -1; }
-function file(who, i){ return "vo-" + (ko() ? "ko-" : "en-") + who + (PICK[who] || "") + "-" + (i + 1); }
+function file(who, i){ return "vo-" + (ko() ? "ko-" : "en-") + who + "-" + (i + 1); }
 function on(){ return ON && !!root.TPSfx && TPSfx.voices(); }
 /* it is said, or it waits a little for whoever is speaking, or it is left out */
 function speak(who, i, till, mine){

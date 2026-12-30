@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🗑️ [2.941.0] — 2026-12-30 AEDT — Nana Plum and Coach Hup keep voice A; the unused second recordings are off the site
+
+- **The owner:** "A for now." Both speak as they did; the eight files of voice B are gone, so nobody downloads what is never played.
+- **For a later change:** both recordings are kept in the project's folder, and one command there swaps either of the two, with the right lengths.
+- No Firebase change. **Checks:** `tests/check-v2-world-voice.js` (every recording on the site is one that plays).
+- **Status:** On Test, not on Live.
+
 ## 🐨 [2.940.0] — 2026-12-30 AEDT — Koda naps on a bough; the birds and Finn do their tricks
 
 - **move-core.js, move-ground.js:** a nap leads over the trunk (nest(), G.tree); Finn's somersaults (kind "flip"); friends work both out by the same sums
