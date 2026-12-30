@@ -5,6 +5,7 @@
        as before: free, height, kind, slope, clear, slide, way, block, build, w (the village's table alone)
        more:      top(x, z)   how high the highest solid thing there is that one could stand on      solids(x, z, r)   [{ x, z, r, y0, y1, what }] trunks and boulders round a spot
                   deep(x, z)  metres of water, 0 on land      edge(x, z)   null, or { x, z } the way back for whoever flies too far out over the sea      home(x, z)   in the village
+     map.hall   a room one walks into (Stamp's hall, world-hall.js), asked in its own metres from x 4000 on (planet3d.js, ROOM): { free, height, top, tall(x, z), who(x, z) }; null: a bare floor
      const land = field({ head, h, k, … })   a land of tools/world: heights and kinds of a grid. What is drawn (world-beyond.js) are the same numbers: nobody is stopped by what isn't seen */
 export const R = 104;
 /* a bench for two: half its width (BW in tools/painted/road.py), and how one sits down on it: { id, view: with the land before it, q: which way it looks, at: the middle of its seat, front: where one stands before it, h: how high the seat is, cm } */
@@ -13,20 +14,21 @@ const KIND = ['road', 'stone', 'grass', 'sand', 'wood', 'snow', 'water'], KNEE =
 export function wide(M) {
   let L = null; const inside = (x, z) => x * x + z * z < R * R, out = (x, z) => !!L && !inside(x, z), X = { ...M };
   X.home = inside; X.lay = l => { L = l; }; Object.defineProperty(X, 'land', { get: () => L });
-  X.free = (x, z) => out(x, z) ? L.free(x, z) : M.free(x, z);
-  X.height = (x, z) => out(x, z) ? L.height(x, z) : M.height(x, z);
-  X.kind = (x, z) => out(x, z) ? L.kind(x, z) : M.kind(x, z);
-  X.top = (x, z) => out(x, z) ? L.top(x, z) : M.height(x, z);
-  X.crown = (x, z) => out(x, z) ? L.crown(x, z) : -99; /* how high the leaves over it reach: whoever comes down from above lands on them */
+  /* x beyond 4000: in the room */ let H = null; const NONE = { free: () => false, height: () => 0, top: () => 0, tall: () => -99, who: () => false }, room = x => x > 4000, I = () => H || NONE; Object.defineProperty(X, 'hall', { get: () => H, set: h => { H = h; } }); X.room = room;
+  X.free = (x, z) => room(x) ? I().free(x - 5000, z) : out(x, z) ? L.free(x, z) : M.free(x, z);
+  X.height = (x, z) => room(x) ? I().height(x - 5000, z) : out(x, z) ? L.height(x, z) : M.height(x, z);
+  X.kind = (x, z) => room(x) ? 'stone' : out(x, z) ? L.kind(x, z) : M.kind(x, z);
+  X.top = (x, z) => room(x) ? I().top(x - 5000, z) : out(x, z) ? L.top(x, z) : M.height(x, z);
+  X.crown = (x, z) => room(x) ? -99 : out(x, z) ? L.crown(x, z) : -99; /* how high the leaves over it reach: whoever comes down from above lands on them */
   X.level = (x, z) => out(x, z) ? L.level : M.w.water ?? -6.3;
-  X.solids = (x, z, r = 2) => L ? L.solids(x, z, r) : [];
-  X.deep = (x, z) => out(x, z) ? L.deep(x, z) : M.kind(x, z) === 'water' ? Math.max(0, (M.w.water ?? -6.3) - M.height(x, z)) : 0;
-  X.edge = (x, z) => { if (L) return L.edge(x, z); const r = Math.hypot(x, z); return r > R ? { x: -x / r, z: -z / r } : null; };
-  X.slope = (x, z) => { if (!out(x, z)) return M.slope(x, z); const d = .5; return [(L.height(x + d, z) - L.height(x - d, z)) / (2 * d), (L.height(x, z + d) - L.height(x, z - d)) / (2 * d)]; };
+  X.solids = (x, z, r = 2) => L && !room(x) ? L.solids(x, z, r) : [];
+  X.deep = (x, z) => room(x) ? 0 : out(x, z) ? L.deep(x, z) : M.kind(x, z) === 'water' ? Math.max(0, (M.w.water ?? -6.3) - M.height(x, z)) : 0;
+  X.edge = (x, z) => { if (room(x)) return null; if (L) return L.edge(x, z); const r = Math.hypot(x, z); return r > R ? { x: -x / r, z: -z / r } : null; };
+  X.slope = (x, z) => { if (!out(x, z)) return M.slope(x, z); const d = .5; return [(X.height(x + d, z) - X.height(x - d, z)) / (2 * d), (X.height(x, z + d) - X.height(x, z - d)) / (2 * d)]; };
   X.clear = (x, z, r) => { if (!X.free(x, z)) return false; for (let i = 0; i < 8; i++) if (!X.free(x + Math.cos(i * Math.PI / 4) * r, z + Math.sin(i * Math.PI / 4) * r)) return false; return true; };
   X.slide = (x, z, dx, dz) => X.free(x + dx, z + dz) ? [x + dx, z + dz] : X.free(x + dx, z) ? [x + dx, z] : X.free(x, z + dz) ? [x, z + dz] : [x, z];
   /* a way that was tapped: in the village its own table knows it; out here one goes straight, and round whatever stands there, a metre a step */
-  X.way = (x0, z0, x1, z1) => { if (!L || inside(x0, z0) && inside(x1, z1)) return M.way(x0, z0, x1, z1); const w = around(X, x0, z0, x1, z1); return w || (inside(x0, z0) || inside(x1, z1) ? null : [[x0, z0], [x1, z1]]); };
+  X.way = (x0, z0, x1, z1) => { if (room(x0) !== room(x1)) return null; /* no way leads through a door that is a door */ if (!L || inside(x0, z0) && inside(x1, z1)) return M.way(x0, z0, x1, z1); const w = around(X, x0, z0, x1, z1); return w || (inside(x0, z0) || inside(x1, z1) ? null : [[x0, z0], [x1, z1]]); };
   return X;
 }
 function around(X, x0, z0, x1, z1) {

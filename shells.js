@@ -586,7 +586,7 @@
     Object.keys(had).forEach(function(k){ if (/^w-[a-z]+$/.test(k)) (h.owned = h.owned || {})[k] = h.owned[k] || had[k]; });
     if (!w) return h;
     var mine = h.world = h.world || {}; ["tr", "hall"].forEach(function(k){ if (w[k] && !mine[k]) mine[k] = w[k]; });
-    ["pages", "v", "q", "met"].forEach(function(k){ Object.keys(w[k] || {}).forEach(function(x){ if (k === "q" && (mine.pages || {})[x]) return; (mine[k] = mine[k] || {})[x] = k === "met" ? Math.max(num(mine[k][x]), num(w[k][x])) : mine[k][x] || w[k][x]; }); });
+    ["pages", "v", "q", "met", "got"].forEach(function(k){ Object.keys(w[k] || {}).forEach(function(x){ if (k === "q" && (mine.pages || {})[x]) return; (mine[k] = mine[k] || {})[x] = k === "met" ? Math.max(num(mine[k][x]), num(w[k][x])) : mine[k][x] || w[k][x]; }); });
     /* chapters recited at the great door: every one that is done on either side, and of one half done the farther place, with the verses that come back at its end */
     var rv = w.rv, own = mine.rv || {}; if (rv){ mine.rv = { d: {}, at: {}, b: {} }; [rv, own].forEach(function(a){ Object.keys(a.d || {}).forEach(function(c){ if (a.d[c]) mine.rv.d[c] = a.d[c]; }); }); [own, rv].forEach(function(a){ Object.keys(a.at || {}).forEach(function(c){ if (mine.rv.d[c] || num(a.at[c]) <= num(mine.rv.at[c])) return; mine.rv.at[c] = num(a.at[c]); if ((a.b || {})[c]) mine.rv.b[c] = a.b[c]; else delete mine.rv.b[c]; }); }); }
     return h;

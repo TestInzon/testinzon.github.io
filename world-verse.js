@@ -25,7 +25,7 @@
 
      TPWorld.open({ place, face, name, pic, f, done })   f: a talk (float.js) it floats in; face: the merchant's picture; name, pic: the piece that comes along; done(place)
      TPWorld.has(place) this merchant gave its page and piece    TPWorld.pages() what the book holds, from merchants and from reciting    TPWorld.told() those of them that came from reciting
-     TPWorld.hall() gives the twelve    TPWorld.chapters() → { d: [done], at: { 2: 11 } }    TPWorld.said(chapter, verses, of) so many verses of it are right by now    TPWorld.version()    TPWorld.core
+     TPWorld.hall() gives the twelve, TPWorld.take(piece) one of them, TPWorld.got() { piece: 1 }    TPWorld.chapters() → { d: [done], at: { 2: 11 } }    TPWorld.said(chapter, verses, of) so many verses of it are right by now    TPWorld.version()    TPWorld.core
      TPWorld.recite({ keys, hide, last, title, tries, side, right, done })   any verse for anything else in the world (verse-quest.js is what the world calls)
           keys ["5:9"] one after the other · hide: so many of a hundred words, 100 = typed · last: { "5:9": [3, 7] } hidden the last time · title(state) "ask", "miss", "done"
           tries: false: one go, then the window shows the verse and closes, go() what stands on its button · side: it stands beside the picture where there is room · face: a picture
@@ -101,6 +101,9 @@ function seal(h, place, now){
   var w = world(h); delete w.q[place]; (w.v = w.v || {})[p] = 1; (w.pages = w.pages || {})[place] = now; own(h, GIVES[place]); return true;
 }
 function hall(h, now){ if (((h || {}).world || {}).hall || pagesOf(h).length < ROAD.length) return false; world(h).hall = now; BLESSINGS.forEach(function(b){ own(h, b); }); return true; }
+// One of the twelve is taken from its place in the hall (hall-inside.js); with the last of them all are there. Whoever got them all at once has them all
+function gotOf(h){ var w = (h || {}).world || {}, g = {}; BLESSINGS.forEach(function(b){ if (w.hall || (w.got || {})[b]) g[b] = 1; }); return g; }
+function take(h, piece, now){ if (BLESSINGS.indexOf(piece) < 0 || pagesOf(h).length < ROAD.length || gotOf(h)[piece]) return false; var w = world(h); (w.got = w.got || {})[piece] = now; own(h, piece); if (Object.keys(gotOf(h)).length === BLESSINGS.length) w.hall = now; return true; }
 /* Which words are hidden. Never the same ones twice in a row, and most of them others than the last time, as long as there are
    others: what was read off after a miss is no answer the next time. */
 function hide(n, pct, last, rand){
@@ -132,7 +135,7 @@ function learnSteps(tokens, long){
   return [{ hide: 55, a: 0, b: mid }, { hide: 55, a: mid, b: n }, all(65), { type: true }];
 }
 function slipsFor(gaps){ return gaps < 4 ? 0 : gaps < 12 ? 1 : 2; }
-var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, toldOf: toldOf, chaptersOf: chaptersOf, pagesFor: pagesFor, partFor: partFor, said: say_, later: later, plain: plain, VERSES: VERSES, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, learnSteps: learnSteps, slipsFor: slipsFor };
+var CORE = { PLACES: PLACES, ROAD: ROAD, LIST: LIST, GIVES: GIVES, BLESSINGS: BLESSINGS, pagesOf: pagesOf, toldOf: toldOf, chaptersOf: chaptersOf, pagesFor: pagesFor, partFor: partFor, said: say_, later: later, plain: plain, VERSES: VERSES, meet: meet, metOf: metOf, lastOf: lastOf, hall: hall, gotOf: gotOf, take: take, wayOf: wayOf, versesOf: versesOf, partOf: partOf, has: hasIt, askedFor: askedFor, ask: ask, seal: seal, hide: hide, tiles: tiles, learnSteps: learnSteps, slipsFor: slipsFor };
 //__WORLD_END__
 root.TPWorldCore = CORE;
 if (typeof document === "undefined") return;
@@ -441,8 +444,9 @@ function sealed(brings){
   var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "read") read(); else if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });
-var again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });
+var taken = {}, again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });
 root.addEventListener("online", function(){ setTimeout(function(){ handAll(); metIn(); rvIn(); }, 1500); });
 root.TPWorld = { core: CORE, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
+  /* which of the twelve are taken, those on their way to the account too */ got: function(){ return Object.assign(gotOf(house()), taken); }, take: function(p){ taken[p] = 1; return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ take(h, p, Date.now()); }); }).catch(function(){ delete taken[p]; }); },
   hall: function(){ return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
 })(typeof window !== "undefined" ? window : globalThis);

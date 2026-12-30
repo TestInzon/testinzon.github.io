@@ -8,20 +8,23 @@
      P.show(id, x, y, z, v)  P.back(id, v)   a point of a place in the scene, and the other way round: [x, y, z]
      P.look(camera, id, eye, at)        the camera, said in the place's own metres
      P.over(id, x, z, q)   in whose ground one is nearer the middle: { place, x, z, q } in its metres
-     P.sees(camera)        then P.seen(id, box, m): is any of it in the picture and this side of the horizon */
+     P.sees(camera)        then P.seen(id, box, m): is any of it in the picture and this side of the horizon
+   A room one walks into (Stamp's hall, world-hall.js) is larger inside than its house, so it has metres of its own: x from 4000 on, its middle at 5000. It isn't round, and in the
+   scene it stands three kilometres up, out of sight of everything on the ball: whoever is inside sees nobody outside, and the other way round, without anybody having to think of it */
 import { THREE } from './impostor-3d/stage.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), Q = () => new THREE.Quaternion();
 export const BALL = 'uniform mat4 uPl; uniform float uBall; vec4 onBall(vec3 w){ float l = length(w.xz), a = l / uBall, k = l > .001 ? sin(a) / l : 1. / uBall, r = uBall + w.y; return uPl * vec4(w.x * k * r, cos(a) * r, w.z * k * r, 1.); }\n';
+export const ROOM = { from: 4000, x: 5000, up: 3000 };
 export function planet(o) {
   const R = o.R, uBall = { value: R }, T = {}, a = V(), b = V(), n = V(), ax = V(), q1 = Q(), q2 = Q(), q3 = Q(), M = new THREE.Matrix4(); let now = '';
   for (const id in o.places) { const [lat, lon, turn = 0] = o.places[id].at.map(x => x * Math.PI / 180), t = Q().setFromAxisAngle(V(0, 1, 0), lon).multiply(Q().setFromAxisAngle(V(1, 0, 0), Math.PI / 2 - lat)).multiply(Q().setFromAxisAngle(V(0, 1, 0), turn)); T[id] = { id, q: t, m: { value: new THREE.Matrix4() }, i: new THREE.Matrix4(), r: Q() }; }
-  const flat = (v, x, y, z) => { const l = Math.hypot(x, z), g = l / R, k = l > 1e-3 ? Math.sin(g) / l : 1 / R, r = R + y; return v.set(x * k * r, Math.cos(g) * r, z * k * r); };
-  const tilt = (q, x, z) => { const l = Math.hypot(x, z); return l < 1e-4 ? q.identity() : q.setFromAxisAngle(ax.set(z / l, 0, -x / l), l / R); };
+  const flat = (v, x, y, z) => { if (x > ROOM.from) return v.set(x - ROOM.x, R + ROOM.up + y, z); const l = Math.hypot(x, z), g = l / R, k = l > 1e-3 ? Math.sin(g) / l : 1 / R, r = R + y; return v.set(x * k * r, Math.cos(g) * r, z * k * r); };
+  const tilt = (q, x, z) => { if (x > ROOM.from) return q.identity(); const l = Math.hypot(x, z); return l < 1e-4 ? q.identity() : q.setFromAxisAngle(ax.set(z / l, 0, -x / l), l / R); };
   const P = {
     R, T, get place() { return now; },
     here(id) { now = id; const inv = T[id].q.clone().invert(); for (const k in T) { const t = T[k]; t.r.multiplyQuaternions(inv, t.q); t.m.value.makeRotationFromQuaternion(t.r).setPosition(0, 0, 0); M.makeTranslation(0, -R, 0); t.m.value.premultiply(M); t.i.copy(t.m.value).invert(); } return P; },
     show(id, x, y, z, v = V()) { return flat(v, x, y, z).applyMatrix4(T[id].m.value); },
-    back(id, v) { a.copy(v).applyMatrix4(T[id].i); const r = a.length(), g = Math.acos(Math.min(1, Math.max(-1, a.y / r))), s = Math.hypot(a.x, a.z) || 1; return [a.x / s * g * R, r - R, a.z / s * g * R]; },
+    back(id, v) { a.copy(v).applyMatrix4(T[id].i); if (a.y > R + ROOM.up / 2) return [a.x + ROOM.x, a.y - R - ROOM.up, a.z]; const r = a.length(), g = Math.acos(Math.min(1, Math.max(-1, a.y / r))), s = Math.hypot(a.x, a.z) || 1; return [a.x / s * g * R, r - R, a.z / s * g * R]; },
     turn(id, x, z, q = 0, out = Q()) { return out.copy(T[id].r).multiply(tilt(q1, x, z)).multiply(q2.setFromAxisAngle(UP, q)); },
     put(obj, id, x, y, z, q = 0, lean) { P.show(id, x, y, z, obj.position); P.turn(id, x, z, q, obj.quaternion); if (lean) obj.quaternion.multiply(lean); return obj; },
     look(cam, id, eye, at) { P.show(id, ...eye, cam.position); P.show(id, ...at, b); cam.up.copy(UP).applyQuaternion(P.turn(id, eye[0], eye[2], 0, q3)); cam.lookAt(b); cam.updateMatrixWorld(); return cam; },

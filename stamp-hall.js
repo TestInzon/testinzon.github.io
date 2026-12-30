@@ -6,7 +6,7 @@
    the white trees outside, a round window at the far end. In front of that
    window stands the stone the golden stamp comes down on: each blow leaves the
    next number standing there. Desks face +z, where the camera is.
-     hall({ lite })      { group, light, update(t, { hit }) }
+     hall({ lite, sun }) { group, light, update(t, { hit }) }     sun: how bright, { tint, lift }, where one walks through it (world-hall.js): the films stand far from the floor at the door
      desks(seats)        the desks with all that lies on them
      numbers(), bigStamp()  the 3, 2, 1 and the golden stamp
      medal()                the golden seal that stands there when the test is over */
@@ -14,14 +14,15 @@ import { THREE, TAU, HP, P, merge, box, cyl, ball, cone, rod, slab, paint, glow,
 import { baked, lit, picture, leafTree } from './place-kit.js';
 
 const C = h => new THREE.Color(h), GOLD = '#f0b93a', PALE = '#ffe08a', STONE = '#fffaf0', mesh = (L, m, sh) => { const q = new THREE.Mesh(merge(L), m || paint()); q.receiveShadow = !!sh; return q; };
-const BRIGHT = { tint: [1.42, 1.34, 1.24], lift: .66, fog: true };   // the hall as the sun makes it: warm and light, its shadows soft
+const SUN = { tint: [1.42, 1.34, 1.24], lift: .66, fog: true };   // the hall as the sun makes it: warm and light, its shadows soft
 const HAZE = ['#fff1d4', 9, 82];   // sunlit air towards the far end: its colour, where it begins, where nothing would be left to see
 export const ROOM = { w: 11, back: -15, front: 20, h: 6.4 };          // half width, far wall, door wall, where the round roof starts
 const seal = (c, x, y, r, a, b) => { c.fillStyle = a; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = b; c.lineWidth = r * 0.09; c.beginPath(); c.arc(x, y, r * 0.8, 0, TAU); c.stroke(); c.fillStyle = b; c.beginPath(); for (let i = 0; i < 24; i++) { const q = i / 24 * TAU, k = r * (i % 2 ? 0.34 : 0.6); c.lineTo(x + Math.cos(q) * k, y + Math.sin(q) * k); } c.fill(); c.fillStyle = a; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill(); };
 
 /* the walls, windows, columns, roof, the round window's frame, the stone and the pots were built and lit in Blender
    (tools/blender/mountain/room.py), sunlight on the floor and all. Here comes what moves or shines by itself */
-export async function hall({ lite, light = lite, stoneY = 3.6 } = {}) {
+export async function hall({ lite, light = lite, stoneY = 3.6, sun = {} } = {}) {
+  const BRIGHT = { ...SUN, ...sun };
   const { w, back, front, h } = ROOM, g = new THREE.Group(), tall = stoneY > 5, len = front - back, sz = back + 4.6, ry = tall ? 9.8 : 7.5, rr = 4.3;
   const shape = tall ? 'tall' : 'wide', [room, floor, view, ...W] = await Promise.all([baked('mountain/room-' + shape + (light ? '-lite' : ''), { warm: true, least: .42, ...BRIGHT }), picture('mountain/floor.webp'), picture('mountain/view.webp'), ...['far', 'right', 'left'].map(k => picture('mountain/wall-' + shape + '-' + k + '.webp'))]);
   for (const k in room) g.add(room[k]);
@@ -39,7 +40,7 @@ export async function hall({ lite, light = lite, stoneY = 3.6 } = {}) {
   const lt = tex(1024, 1024, (c, W) => { const R = W / 2, q = c.createRadialGradient(R, R, 10, R, R, R); q.addColorStop(0, '#fffdf0'); q.addColorStop(.20, '#d3eeff'); q.addColorStop(.55, '#6fb9ee'); q.addColorStop(1, '#2f7fcb'); c.fillStyle = q; c.fillRect(0, 0, W, W);
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.save(); c.translate(R, R); c.rotate(a + TAU / 24); const p = c.createLinearGradient(R * .2, 0, R * .75, 0); p.addColorStop(0, i % 2 ? 'rgba(255,255,255,.75)' : 'rgba(226,244,255,.55)'); p.addColorStop(1, i % 2 ? 'rgba(120,190,240,.35)' : 'rgba(64,140,214,.45)'); c.fillStyle = p; c.beginPath(); c.moveTo(R * .21, 0); c.quadraticCurveTo(R * .46, R * .20, R * .72, 0); c.quadraticCurveTo(R * .46, -R * .20, R * .21, 0); c.fill(); c.fillStyle = i % 2 ? 'rgba(255,214,120,.85)' : 'rgba(255,240,196,.9)'; c.beginPath(); c.arc(R * .835, 0, R * .085, 0, TAU); c.fill(); c.restore(); }
     for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${.03 + rnd(i) * .06})`; const a = rnd(i + .3) * TAU, r = Math.sqrt(rnd(i + .6)) * R, s = 10 + rnd(i + .9) * 34; c.fillRect(R + Math.cos(a) * r, R + Math.sin(a) * r, s, s * .7); } });
-  const sun = new THREE.Mesh(new THREE.CircleGeometry(rr, 56), new THREE.MeshBasicMaterial({ map: lt, fog: false })); sun.position.set(0, ry, back - .44); g.add(sun);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(rr, 56), new THREE.MeshBasicMaterial({ map: lt, fog: false })); disc.position.set(0, ry, back - .44); g.add(disc);
   const ha = new THREE.Mesh(new THREE.PlaneGeometry(21, 21), new THREE.MeshBasicMaterial({ map: soft('rgba(255,246,214,.8)', .05), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: .4 })); ha.position.set(0, ry, back + .6); g.add(ha);
   /* the white trees in their golden pots, leaf by leaf */
   const pots = [[-6.6, back + 3.2, 1.25], [6.6, back + 3.2, 1.25], [-9.1, back + 8.75, 1], [9.1, back + 8.75, 1], [-9.1, back + 20.4, 1], [9.1, back + 20.4, 1]], B = [[0, 3.1, 0, .82], [.5, 2.75, .2, .56], [-.5, 2.8, .15, .58], [.1, 2.65, -.5, .55], [-.1, 2.7, .52, .55], [.28, 3.55, .05, .55], [-.32, 3.5, -.1, .5], [.0, 3.95, 0, .38]];

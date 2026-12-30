@@ -1,0 +1,69 @@
+/* world-hall.js · Stamp's hall from inside, as a room one walks through in 13 Overworld
+   ─────────────────────────────────────────────────────────────────
+   The owner, 30 Dec 2026: "Users who have 13 pages can go in and out of the building freely"; "they can enter and the door opens to collect the accessories".
+   The very hall the films play in (stamp-hall.js): larger inside than from outside, so it has metres of its own (planet3d.js, ROOM: x 5000 is its middle, z as in the film: the round window at
+   -15, the door at 20). Along both sides stand ten golden blessings, each on its own stone; the seat on the throne stands on the great stone before the window, the crown of life above it.
+     ground()                                   the room as numbers, for map.hall (world-ground.js); all of it in the hall's own metres
+     const H = await inside({ id, light, rest, order })     order: the twelve (blessings.js)      { group, light, spots: { piece: [x, z] }, set({ piece: true }), take(piece, to, done), step(dt, { at, calm }), end() }
+   What there is to do in it: hall-inside.js. */
+import { THREE, TAU, HP, P, merge, paint, soft, clamp, lerp, ease, easeOut, back as out_, rnd, tex } from './podium3d-kit.js?v=2';
+import { hall, ROOM } from './stamp-hall.js';
+import { golden } from './golden3d.js?v=2.959.0';
+import { ROOM as FAR } from './planet3d.js?v=2.959.0';
+const X = 9.9, Z0 = ROOM.back + .75, Z1 = ROOM.front - .55, S = { x: 0, z: ROOM.back + 4.6, r: [4.76, 4.21, 3.66], up: .42, drum: 2.98, top: 3.6 };      // where one can walk; the great stone: three steps and the round block on them
+const POTS = [[-6.6, ROOM.back + 3.2, 1.02], [6.6, ROOM.back + 3.2, 1.02], [-9.1, ROOM.back + 8.75, .82], [9.1, ROOM.back + 8.75, .82], [-9.1, ROOM.back + 20.4, .82], [9.1, ROOM.back + 20.4, .82]];
+/* five on each side, from the door to the window; the two on the great stone are reached from before its steps */
+const SIDE = 4.9, ROWS = [9.2, 5.8, 2.4, -1, -4.4], FOOT = .56, HIGH = .92;
+export const PLACE = i => i < 10 ? { x: i % 2 ? SIDE : -SIDE, z: ROWS[i >> 1], y: HIGH, q: i % 2 ? -HP * .62 : HP * .62 } : i === 10 ? { x: 0, z: S.z + 1.0, y: S.top, q: 0 } : { x: 0, z: S.z + .2, y: S.top + 2.36, q: 0 };
+export const DOOR = { half: 1.35, high: 4.1, z: ROOM.front, in: [0, 12.8] };
+export function ground() {
+  const steps = (x, z) => { const r = Math.hypot(x - S.x, z - S.z); return r < S.r[2] ? 3 * S.up : r < S.r[1] ? 2 * S.up : r < S.r[0] ? S.up : 0; }, ON = [[0, 0], [.26, 0], [-.26, 0], [0, .26], [0, -.26]], plinth = (x, z) => ROWS.some(b => Math.abs(z - b) < FOOT + .2 && Math.hypot(Math.abs(x) - SIDE, z - b) < FOOT + .12), pot = (x, z) => POTS.some(p => (x - p[0]) ** 2 + (z - p[1]) ** 2 < p[2] * p[2]), drum = (x, z) => (x - S.x) ** 2 + (z - S.z) ** 2 < S.drum * S.drum, wall = (x, z) => Math.abs(x) > X || z < Z0 || z > Z1;
+  const G = { free: (x, z) => !wall(x, z) && !drum(x, z) && !plinth(x, z) && !pot(x, z), height: (x, z) => { let y = 0; for (const [a, b] of ON) y += steps(x + a, z + b); return y / ON.length; }, /* steps are as smooth to walk as a ramp */
+    top: (x, z) => wall(x, z) ? 30 : drum(x, z) ? S.top : pot(x, z) ? 4 : plinth(x, z) ? 2.7 : G.height(x, z), /* nobody climbs a wall, a tree or a blessing; onto the great stone one may */ who: (x, z) => wall(x, z) || pot(x, z) || plinth(x, z),
+    /* what the eye behind me goes round */ tall: (x, z) => Math.abs(x) > ROOM.w - .75 || z < ROOM.back + .4 || z > ROOM.front - .35 ? 40 : drum(x, z) ? S.top + .2 : -99 };
+  return G;
+}
+export async function inside({ id, light, rest = () => null, order }) {
+  const g = new THREE.Group(), made = [], room = await hall({ lite: !!light, light: !!light, sun: light ? { tint: [.98, .95, .90], lift: .78 } : { tint: [1.10, 1.06, 1.0], lift: .80 } }), li = room.light; g.name = 'hall-room'; g.position.y = FAR.up; g.add(room.group); await rest();
+  const keep = m => { made.push(m.geometry, m.material); g.add(m); return m; }, C = h => new THREE.Color(h), shade = (a, b, y0, y1) => v => C(a).lerp(C(b), clamp((v.y - y0) / (y1 - y0), 0, 1)), WHITE = shade('#d9c7a4', '#fffaf0', 0, 1.1), GOLD = '#f0b93a', seg = light ? 20 : 40;
+  /* the wall with the door, seen from inside: outside it is bright day */
+  { const { w, h, front } = ROOM, s = new THREE.Shape(); s.moveTo(-w - .1, 0); s.lineTo(-w - .1, h + .2); for (let i = 1; i < 40; i++) s.lineTo(-Math.cos(i / 40 * Math.PI) * (w + .1), h + .2 + Math.sin(i / 40 * Math.PI) * (w + .1) * .78); s.lineTo(w + .1, h + .2); s.lineTo(w + .1, 0);
+    const arch = (r, y) => { const p = new THREE.Path(); p.moveTo(-r, 0); p.lineTo(-r, y); p.absarc(0, y, r, Math.PI, 0, true); p.lineTo(r, 0); p.closePath(); return p; }, y1 = DOOR.high - DOOR.half; s.lineTo(DOOR.half, 0); s.lineTo(DOOR.half, y1); s.absarc(0, y1, DOOR.half, 0, Math.PI, false); s.lineTo(-DOOR.half, 0);
+    /* its light is painted: brighter above and round the door, darker in the corners and under every ledge */
+    const L = [], sun_ = (a, b) => v => C(a).lerp(C(b), clamp(.35 + v.y / 11, 0, 1) * (.62 + .38 * Math.exp(-(v.x * v.x) / 40))), STONE = sun_('#d9c49a', '#fff8e8'), LIGHT = sun_('#efe0c0', '#fffdf6'), GILD = v => C('#d9962a').lerp(C('#ffd76a'), clamp(.4 + v.y / 9, 0, 1)), k0 = front - .02;
+    P(L, new THREE.ShapeGeometry(s, 24), STONE, [0, 0, k0], [0, Math.PI, 0]); const bx = (a, b, d, x, y, col) => P(L, new THREE.BoxGeometry(a, b, d), col, [x, y, k0 - d / 2]), line = (x0, y0, x1, y1, t = .05) => bx(Math.abs(x1 - x0) + t * 2, Math.abs(y1 - y0) + t * 2, .10, (x0 + x1) / 2, (y0 + y1) / 2, GILD), frame = (x, y, a, b) => { bx(a, b, .05, x, y, LIGHT); line(x - a / 2, y - b / 2, x + a / 2, y - b / 2); line(x - a / 2, y + b / 2, x + a / 2, y + b / 2); line(x - a / 2, y - b / 2, x - a / 2, y + b / 2); line(x + a / 2, y - b / 2, x + a / 2, y + b / 2); };
+    const rim = (r, t, n = 28) => { const A = [[-r, 0], [-r, y1 * .5], [-r, y1]]; for (let i = 1; i < n; i++) A.push([-Math.cos(i / n * Math.PI) * r, y1 + Math.sin(i / n * Math.PI) * r]); A.push([r, y1], [r, y1 * .5], [r, 0]); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(A.map(q => new THREE.Vector3(q[0], q[1], 0)), false, 'centripetal'), light ? 60 : 120, t, light ? 6 : 10); };
+    P(L, rim(DOOR.half + .20, .21), LIGHT, [0, 0, front - .10]); P(L, rim(DOOR.half + .47, .085), GILD, [0, 0, front - .12]); P(L, rim(DOOR.half - .01, .045), GILD, [0, 0, front - .26]); for (const k of [1, -1]) { bx(.74, .62, .46, k * (DOOR.half + .28), .31, LIGHT); bx(.80, .07, .52, k * (DOOR.half + .28), .64, GILD); }
+    for (const k of [1, -1]) { frame(k * 5.0, 3.1, 2.5, 3.9); frame(k * 8.6, 3.1, 2.5, 3.9); bx(w - DOOR.half - .7, .40, .16, k * (w + DOOR.half + .7) / 2, .20, LIGHT); bx(w - DOOR.half - .7, .07, .20, k * (w + DOOR.half + .7) / 2, .44, GILD); }
+    bx(2 * w, .34, .42, 0, h, LIGHT); bx(2 * w, .10, .50, 0, h + .22, GILD); bx(2 * w, .06, .46, 0, h - .20, GILD);
+    /* over the door the seal, as on the banners */ P(L, new THREE.CylinderGeometry(1.15, 1.15, .10, seg).rotateX(HP), LIGHT, [0, h + 2.6, front - .10]); P(L, new THREE.TorusGeometry(1.18, .10, 8, seg), GILD, [0, h + 2.6, front - .14]); { const st = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = i % 2 ? .46 : .86; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } st.closePath(); P(L, new THREE.ShapeGeometry(st), GILD, [0, h + 2.6, front - .17], [0, Math.PI, 0]); }
+    keep(new THREE.Mesh(merge(L), new THREE.MeshBasicMaterial({ vertexColors: true })));
+    const day = tex(8, 256, (c, a, b) => { const l = c.createLinearGradient(0, 0, 0, b); l.addColorStop(0, '#8fd0f6'); l.addColorStop(.45, '#d9f1ff'); l.addColorStop(.62, '#ffffff'); l.addColorStop(1, '#f2f7ff'); c.fillStyle = l; c.fillRect(0, 0, a, b); }); const D = keep(new THREE.Mesh(new THREE.PlaneGeometry(2 * DOOR.half + .3, DOOR.high + .2), new THREE.MeshBasicMaterial({ map: day }))); made.push(day); D.position.set(0, DOOR.high / 2, front + .25); D.rotation.y = Math.PI;
+    const f = soft('rgba(255,244,206,.9)', .1), F = keep(new THREE.Mesh(new THREE.PlaneGeometry(5.4, 7).rotateX(-HP), new THREE.MeshBasicMaterial({ map: f, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .42 }))); made.push(f); F.position.set(0, .02, front - 3.2); F.renderOrder = 1; }
+  await rest();
+  /* the stones the ten stand on: white, with a golden foot and a golden lip */
+  { const L = [], lathe = q => new THREE.LatheGeometry(q.map(v => new THREE.Vector2(...v)), seg); P(L, lathe([[0, 0], [FOOT, 0], [FOOT, .10], [.46, .17], [.36, .26], [.33, .5], [.36, .70], [.46, .80], [.50, .86], [.50, HIGH - .02], [.47, HIGH], [0, HIGH]]), WHITE);
+    for (const [r, y, t] of [[FOOT - .01, .10, .030], [.355, .27, .022], [.495, .84, .030]]) P(L, new THREE.TorusGeometry(r, t, light ? 5 : 8, seg), GOLD, [0, y, 0], [HP, 0, 0]);
+    const m = keep(new THREE.InstancedMesh(merge(L), paint(), 10)), D = new THREE.Object3D(); m.frustumCulled = false; for (let i = 0; i < 10; i++) { const p = PLACE(i); D.position.set(p.x, 0, p.z); D.updateMatrix(); m.setMatrixAt(i, D.matrix); }
+    /* where they meet the floor it is dark and soft */ const f = soft('rgba(90,56,20,.55)', .15), u = keep(new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-HP), new THREE.MeshBasicMaterial({ map: f, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 10)); made.push(f); u.frustumCulled = false; for (let i = 0; i < 10; i++) { const p = PLACE(i); D.position.set(p.x, .012, p.z); D.updateMatrix(); u.setMatrixAt(i, D.matrix); } }
+  /* the twelve, as my own character wears them; behind each a quiet light, and where one was taken only that light stays */
+  const glowT = soft('rgba(255,224,140,.85)', .02), starT = soft('rgba(255,251,226,1)', .08), add = (map, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.scale.setScalar(s); g.add(m); made.push(m.material); return m; }; made.push(glowT, starT);
+  const T = []; for (let i = 0; i < order.length; i++) { const p = order[i], q = await golden(id, p, { lite: !!light }), at = PLACE(i), up = i === 10 ? .72 : i === 11 ? 0 : 1.0, one = { ...q, at, y: at.y + up, i, big: i === 11 ? 1.15 : i === 10 ? 1.25 : .92, glow: add(glowT, 2), star: add(starT, .4), got: false, fly: 0 }; one.glow.position.set(at.x, one.y, at.z); one.star.position.set(at.x, one.y - (i < 10 ? .25 : 0), at.z); g.add(q.g); T.push(one); await rest(); }
+  const N = light ? 40 : 110, sp = keep(new THREE.InstancedMesh(new THREE.OctahedronGeometry(.032), new THREE.MeshBasicMaterial(), N)), O = new THREE.Object3D(), c3 = new THREE.Color(); for (let i = 0; i < N; i++) sp.setColorAt(i, c3.set(['#ffd24a', '#fff3b8', '#ffb52e', '#ffffff'][i % 4])); sp.frustumCulled = false; sp.visible = false; let burst = null;
+  const flash = add(glowT, 3); flash.visible = false;
+  const sparks = dt => { if (!burst) return; const u = burst.t += dt; if (u > 1.1) { sp.visible = false; flash.visible = false; burst = null; return; } const f = (1 - Math.exp(-3.4 * u)) / 3.4; sp.visible = true; for (let i = 0; i < N; i++) { const a = rnd(i * 1.37 + .1) * TAU, c = rnd(i * 2.71 + 7.3) * 2 - 1, s = Math.sqrt(1 - c * c), v = 1 + rnd(i * 3.19 + 3.7) * 2.6; O.position.set(burst.x + Math.cos(a) * s * v * f, burst.y + c * v * f - 1.1 * u * u, burst.z + Math.sin(a) * s * v * f); O.rotation.set(u * 7 + i, u * 5, i); O.scale.setScalar(Math.max(.001, (.5 + rnd(i) * 1.1) * (1 - u / 1.1))); O.updateMatrix(); sp.setMatrixAt(i, O.matrix); } sp.instanceMatrix.needsUpdate = true;
+    flash.visible = u < .7; flash.position.set(burst.x, burst.y, burst.z); flash.scale.setScalar(lerp(1.2, 3.6, easeOut(u / .5))); flash.material.opacity = Math.max(0, .9 - u / .7); };
+  let t = 0, hit = 0;
+  const api = { group: g, light: li, lamps: { key: li.key, at: [-4, 12, 4] }, spots: Object.fromEntries(order.map((p, i) => [p, i < 10 ? [PLACE(i).x, PLACE(i).z] : [0, S.z + S.r[0] + .55]])), things: T,
+    set(got) { for (const q of T) if (!q.fly) q.got = !!got[q.p]; },
+    /* it rises, turns once and comes to whoever takes it: `to()` where their chest is */
+    take(p, to, done) { const q = T.find(x => x.p === p); if (!q || q.got || q.fly) return false; q.fly = .0001; q.to = to; q.done = done; burst = { t: 0, x: q.at.x, y: q.y, z: q.at.z }; hit = 1; return true; },
+    step(dt, { calm } = {}) {
+      t += dt; hit *= Math.exp(-dt * 1.6); room.update(t, { hit: hit * .4 }); sparks(dt);
+      for (const q of T) { const bob = calm ? 0 : Math.sin(t * 1.3 + q.i) * .04; let x = q.at.x, y = q.y + bob, z = q.at.z, s = q.big, spin = calm ? 0 : q.i < 10 ? t * .55 + q.i : Math.sin(t * .5 + q.i) * (q.i === 10 ? .12 : .6);
+        if (q.fly) { q.fly += dt; const u = q.fly, up = ease(clamp(u / .55, 0, 1)), k = ease(clamp((u - .75) / .65, 0, 1)), a = q.to(); y += up * .55; spin += up * 5; s *= 1 + .18 * up; x = lerp(x, a[0], k); y = lerp(y, a[1], k); z = lerp(z, a[2], k); s *= 1 - .86 * k; if (u >= 1.4) { q.fly = 0; q.got = true; burst = { t: 0, x, y, z }; if (q.done) q.done(); } }
+        q.g.visible = !q.got; q.g.position.set(x, y, z); q.g.rotation.set(0, q.at.q + spin, 0); q.g.scale.setScalar(s); q.glow.visible = !q.got; q.glow.position.set(x, y, z - (q.i > 9 ? .35 : 0)); q.glow.scale.setScalar(1.7 * s + .5); q.glow.material.opacity = .30 + .08 * Math.sin(t * 1.6 + q.i); q.star.visible = q.got; q.star.scale.setScalar(.42 + .05 * Math.sin(t * 2 + q.i)); q.star.material.opacity = .8; }
+    },
+    end() { g.removeFromParent(); for (const q of T) q.b.drop(); for (const m of made) m.dispose(); room.group.traverse(m => { if (m.geometry) m.geometry.dispose(); [].concat(m.material || []).forEach(x => { for (const k in x) if (x[k] && x[k].isTexture) x[k].dispose(); x.dispose(); }); }); } };
+  return api;
+}

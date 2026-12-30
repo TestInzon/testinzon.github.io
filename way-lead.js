@@ -47,7 +47,7 @@ root.TPLead = function(o){
   function l(p){ return typeof p === "string" ? p : (p || ["", ""])[o.lang() === "ko" ? 1 : 0]; }
   function said(k, name){ return [W[k][0].replace("{name}", name), W[k][1].replace("{name}", name)]; }
   function tell(){ on.forEach(function(f){ f(now); }); }
-  function me(){ return V.G.me; }
+  function me(){ return V.there ? V.there(V.G.me) : V.G.me; }
   function set(k){ var had = now; now = k; gone = 0; F = null; pos = null; if (k) field(); if (had || k) tell(); }
   function take(p, into){ into.at = p.at; into.name = p.name; into.face = p.face || ""; into.icon = p.icon || ""; into.color = p.color || ""; into.around = p.around || 0; into.busy = p.busy || ""; return into; }
   /* a boat: where it is just now, as long as nobody else has it; free: the nearest one nobody has */
@@ -78,7 +78,7 @@ root.TPLead = function(o){
   /* ── the marker ── the face in its ring, the name and how far. Over the next bend of the way, or over the thing itself once it can be seen; out of the picture it waits at the edge and points */
   var v = null, tc = 9, lift = null;
   function draw(dt){
-    var m = me(), hide = !now || !m || theirs() || o.blocked() || now.around && now.far < now.around, H = o.host.clientHeight, W0 = o.host.clientWidth; if (hide !== !shown){ shown = !hide; E.classList.toggle("on", shown); if (hide) pos = null; } if (hide) return;
+    var m = me(), hide = !now || !m || V.inHall || theirs() || o.blocked() || now.around && now.far < now.around, H = o.host.clientHeight, W0 = o.host.clientWidth; if (hide !== !shown){ shown = !hide; E.classList.toggle("on", shown); if (hide) pos = null; } if (hide) return;
     var name = l(now.name), d = l(W.m).replace("{n}", round(now.far)), k = now.face + "|" + now.icon + "|" + now.color; if (E._k !== k){ E._k = k; face.innerHTML = now.face ? '<img alt="" src="' + escapeHTML(now.face) + '">' : o.ic ? o.ic(now.icon || "map") : ""; E.style.setProperty("--wl", now.color || ""); E.dataset.kind = now.kind; } if (nm.textContent !== name) nm.textContent = name; if (far_.textContent !== d) far_.textContent = d;
     var near = now.far < 60, q = near ? now.at : next(55), up = near ? (now.kind === "friend" ? 2.1 : 2.8) : 3.4, y = V.map.height(q[0], q[1]); if (now.kind === "friend" && near && o.up && !now.busy) y = Math.max(y, o.up(now.id) || -99);
     var eye = V.ground.eye(), aim = V.ground.aim(), b = Math.atan2(q[0] - eye[0], q[1] - eye[2]) - Math.atan2(aim[0] - eye[0], aim[2] - eye[2]); b = Math.atan2(Math.sin(b), Math.cos(b)); v = v || new V.cam.position.constructor(); V.ground.show(q[0], y + up, q[1], v); v.project(V.cam);

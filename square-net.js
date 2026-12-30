@@ -72,7 +72,7 @@ function join(o){
     way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
     line: function(key, text){ if (key === "d") does(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
-    here: function(x, z){ pos = [x, z]; if (ghost || !me || !live || cut || again_) return; if (!told || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
+    here: function(x, z){ pos = [x, z]; if (ghost || !me || !live || cut || again_) return; if (!told || Math.abs(x - told[0]) > 900 /* into Stamp's hall or out of it: at once, or whoever is there sees me only later */ || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },
     alive: function(){ if (!ghost && me && live && !cut && !again_ && Date.now() - stamped > 6 * 60000){ stamped = Date.now(); quiet((shy ? mineAt() : W.child("p/" + me)).child("t").set(TS)); } },
     dress: function(s){ Object.assign(o.seat, s); if (!ghost && me && live && !cut && !again_) quiet((shy ? mineAt() : W.child("p/" + me)).update({ a: o.seat.a, l: o.seat.l || null, h: o.seat.h || null, t: TS })); },
     hide: function(name){ o.blocked = o.blocked || {}; o.blocked[name] = true; Object.keys(P).forEach(function(k){ if (P[k].name === name){ if (!shy && !ghost && !U[k]) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); } }); },
@@ -131,7 +131,7 @@ function join(o){
       N.clock = setInterval(pick, 4000); count(); if (on.seated) on.seated(N.id);
     } catch(e){ lone("refused"); }
   })();
-  function spot(k, v){ var a = String(v).split(","); if (isFinite(+a[0]) && isFinite(+a[1])) F[k] = [+a[0], +a[1]]; }
+  function spot(k, v){ var a = String(v).split(","); if (!isFinite(+a[0]) || !isFinite(+a[1])) return; var was = F[k]; F[k] = [+a[0], +a[1]]; if (was && Math.abs(was[0] - F[k][0]) > 900) pick(); /* through the door of Stamp's hall: whoever is on that side sees it at once */ }
   return N;
 }
 root.TPSquareNet = { join: join, own: own, SEATS: SEATS };

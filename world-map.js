@@ -24,7 +24,7 @@ if (typeof document === "undefined"){ if (typeof module !== "undefined") module.
 root.TPWorldMap = function(o){
   var V = o.V, X = o.X, J = o.map, lead = o.lead, D = document, dead = false, glide = {}, faces = {}, T = 0, key = "", wait = 0, R = 46, pick = "", north = false, first = false; try { north = localStorage.getItem("tp_map_north") === "1"; first = !localStorage.getItem("tp_map_turned"); } catch(e){}
   function l(p){ return typeof p === "string" ? p : (p || ["", ""])[o.lang() === "ko" ? 1 : 0]; } function t(k, m){ return l(W[k]).replace(/\{(\w+)\}/g, function(_, x){ return m[x]; }); } function esc(x){ return escapeHTML(String(x == null ? "" : x)); }
-  function me(){ return V.G.me; } function view(){ var e = V.ground.eye(), a = V.ground.aim(); return Math.atan2(e[0] - a[0], e[2] - a[2]); }
+  function me(){ return V.there ? V.there(V.G.me) : V.G.me; } function view(){ var e = V.ground.eye(), a = V.ground.aim(); return Math.atan2(e[0] - a[0], e[2] - a[2]); }
   function pic(src){ var i = faces[src]; if (!i){ i = faces[src] = new Image(); i.onload = function(){ key = ""; }; i.src = src; } return i.complete && i.naturalWidth ? i : null; }
 
   /* ── who is where ── near people stand where they walk; of the others the world hears about where they are every fifteen seconds at most, so their mark glides there and never jumps */

@@ -10,13 +10,13 @@ import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft, clearOf } from
 import { petals } from './mountain3d.js';
 import { lens } from './lens.js';
 import { hall, ROOM } from './stamp-hall.js';
-import { stride } from './walk3d.js?v=';
-import { built, folded, apart } from './characters3d-wear.js?v=15';
-import { throneOf } from './throne3d.js?v=';
+import { stride } from './walk3d.js?v=2.959.0';
+import { golden } from './golden3d.js?v=2.959.0';
+import { throneOf } from './throne3d.js?v=2.959.0';
 export const ORDER = ['treefruit', 'lifeshield', 'mannajar', 'namestone', 'scepter', 'daystar', 'whiterobe', 'lifebook', 'pillar', 'threenames', 'throneseat', 'lifecrown'];
 export const T = { stand: 4000, turn: 5000, first: 5450, each: 2000, crown: 26900, set: 30000, open: 32000, end: 40000 };
 export const at = i => i < 11 ? T.first + i * T.each + 450 : T.crown + 500;
-const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e - a) / (b - a), 0, 1), WORN = ['lifecrown', 'throneseat', 'namestone', 'treefruit'], BIG = { pillar: 1.55, scepter: 1.5, whiterobe: 1.25, throneseat: 1.35, lifeshield: 1.2, lifecrown: 1, mannajar: 1.5, namestone: 1.55, lifebook: 1.5, threenames: 1.1, treefruit: 1.05 }, SPOT = { x: 0, z: -2.6 };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), seg = (e, a, b) => clamp((e - a) / (b - a), 0, 1), WORN = ['lifecrown', 'throneseat', 'namestone', 'treefruit'], SPOT = { x: 0, z: -2.6 };
 export async function make(o) {
   const lite = !!o.lite, tall = !!o.tall, gl = o.gl || window.TPGL.renderer('hall' + (lite ? 0 : 1), canvas => new THREE.WebGLRenderer({ canvas, antialias: !lite && !o.hand, powerPreference: 'high-performance' })), rest = o.rest || (() => Promise.resolve()), cam = new THREE.PerspectiveCamera(40, 1, .2, 400), glass = lens(gl); glass.off = lite;
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
@@ -26,15 +26,8 @@ export async function make(o) {
   /* who receives them: as they came, and with what was given */
   const who = async look => { const c = await o.character(o.id, { detail: lite ? 'light' : 'full', look, seed: 'me', shadows: !lite, calm: o.calm }); c.root.visible = false; S.add(c.root); await rest(); return c; };
   const acc = Object.assign({}, (o.look || {}).acc); const A = await who(o.look), B = await who(Object.assign({}, o.look, { off: o.id, acc: Object.fromEntries(WORN.map(p => ['a-' + o.id + '-' + p, 'own'])) })); let feet = null, throne = null;
-  /* what is worn on the back is shown from its good side and without the strap: the one loop that goes right round a body is left out */
-  const BACK = ['lifeshield', 'scepter', 'pillar'], strapless = g => {
-    const P = g.attributes.position, I = g.index.array, up = new Map(), id = new Int32Array(P.count), of = []; for (let i = 0; i < P.count; i++) { const k = Math.round(P.getX(i) * 4e3) + '_' + Math.round(P.getY(i) * 4e3) + '_' + Math.round(P.getZ(i) * 4e3); let q = up.get(k); if (q === undefined) { up.set(k, q = of.length); of.push(q); } id[i] = q; }
-    const top = i => { while (of[i] !== i) i = of[i] = of[of[i]]; return i; }; for (let i = 0; i < I.length; i += 3) { const a = top(id[I[i]]); of[top(id[I[i + 1]])] = a; of[top(id[I[i + 2]])] = a; }
-    const hi = {}; let far = null; for (const i of I) { const q = top(id[i]), z = P.getZ(i); if (!(hi[q] >= z)) hi[q] = z; if (far === null || hi[q] > hi[far]) far = q; } g.setIndex(Array.from(I).filter((_, n) => top(id[I[n - n % 3]]) !== far));      // only the strap reaches round to the chest
-    g.boundingBox = null; const b = new THREE.Box3(), v = V(0, 0, 0); for (const i of g.index.array) b.expandByPoint(v.fromBufferAttribute(P, i)); g.boundingBox = b; };
-  /* the twelve, each round its own middle */
-  const things = []; for (const p of ORDER) { const b = await built(o.id + '-' + p + (lite ? '-lite' : '')), g = new THREE.Group(), in_ = new THREE.Group(), box = new THREE.Box3(); if (p === 'throneseat') { const w = apart(o.id + '-' + p, lite); if (w) b.parts = w.parts; const F = folded({ hind: 1, arm: 1, leg: 1, seat: 1 }, {}); for (const n in b.parts) { b.parts[n].matrixAutoUpdate = false; b.parts[n].matrix.copy(F[n]); } }
-    for (const n in b.parts) { const m = b.parts[n]; m.frustumCulled = false; if (!lite) m.castShadow = true; in_.add(m); if (BACK.includes(p)) strapless(m.geometry); else { const q = m.geometry.attributes.position, u = V(0, 0, 0); const c = m.geometry.boundingBox = new THREE.Box3(); for (const i of m.geometry.index.array) c.expandByPoint(u.fromBufferAttribute(q, i)); } if (!m.matrixAutoUpdate) m.geometry.boundingBox.applyMatrix4(m.matrix); box.union(m.geometry.boundingBox); } const s = box.getSize(V(0, 0, 0)), k = (BIG[p] || .95) / Math.max(s.x, s.y, s.z); box.getCenter(in_.position).multiplyScalar(-k); in_.scale.setScalar(k); const turn = new THREE.Group(); turn.rotation.y = BACK.includes(p) ? Math.PI : 0; turn.add(in_); g.add(turn); g.visible = false; S.add(g); things.push({ p, b, g, r: Math.max(s.x, s.y) * k / 2 }); await rest(); }
+  /* the twelve, each round its own middle (golden3d.js) */
+  const things = []; for (const p of ORDER) { things.push(await golden(o.id, p, { lite })); S.add(things[things.length - 1].g); await rest(); }
   if (dead) return null;
   /* lights: a small star each, with a wide soft glow */
   const starT = soft('rgba(255,251,226,1)', .08), glowT = soft('rgba(255,224,140,.85)', .02), add = (map, s, op = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: op })); m.scale.setScalar(s); m.visible = false; S.add(m); return m; };

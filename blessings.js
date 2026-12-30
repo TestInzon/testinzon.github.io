@@ -1,14 +1,14 @@
 /* blessings.js: Stamp's hall gives the twelve blessings of Revelation 2 and 3 (the picture: blessings3d.js).
    The owner, 28 Dec 2026: "going up to the hall and kind of like receiving the reward of the 12 blessings".
      TPBlessings.near({ id, look })          somebody with all thirteen pages is close to the hall: gets the scene ready on the side
-     TPBlessings.show({ id, look, done })    plays it over the whole screen; done("house" | "") when the last card is shut
+     TPBlessings.show({ id, look, done, from })    plays it over the whole screen; done("house" | "") when the last card is shut; from "crown": only its end, for whoever has the other eleven
      TPBlessings.open()                      true when this player has the thirteen pages       TPBlessings.shown(), TPBlessings.close()
    What is given is saved before the first picture (TPWorld.hall), so whoever closes the page in the middle has all twelve; the scene can be seen again
    as often as one likes. Only "Skip" stands there, small, at the top right, after two seconds (friends-together/SCREEN.md).
    A device without 3D, on Ultra low, or somebody who asked for less movement, sees the hall as a picture and the twelve names one after another. */
 (function(root){
 "use strict";
-var V = "?v=2.902.0", T = { stand: 4000, turn: 5000, first: 5450, each: 2000, crown: 26900, set: 30000, open: 32000, end: 40000 }, SKIP = 2000, CARD = 38600;
+var V = (/\?v=[\d.]+/.exec((document.currentScript || {}).src || "") || [""])[0], T = { stand: 4000, turn: 5000, first: 5450, each: 2000, crown: 26900, set: 30000, open: 32000, end: 40000 }, SKIP = 2000, CARD = 38600;
 var ORDER = ["treefruit", "lifeshield", "mannajar", "namestone", "scepter", "daystar", "whiterobe", "lifebook", "pillar", "threenames", "throneseat", "lifecrown"];
 var REF = { treefruit: "2:7", lifecrown: "2:10", lifeshield: "2:11", mannajar: "2:17", namestone: "2:17", scepter: "2:27", daystar: "2:28", whiterobe: "3:5", lifebook: "3:5", pillar: "3:12", threenames: "3:12", throneseat: "3:21" };
 var W = {
@@ -47,7 +47,7 @@ function build(){
   if (el) return; el = node("bl", document.body); el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
   el.view = node("bl-view", el); el.say = node("bl-say", el); el.say.setAttribute("aria-live", "polite"); el.wait = node("bl-wait", el, "p"); el.skip = node("bl-skip", el, "button"); el.skip.type = "button"; el.card = node("bl-card", el);
   el.skip.addEventListener("click", function(){ if (X) toEnd(); });
-  el.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-bl]"); if (!b || !X) return; var k = b.getAttribute("data-bl"); if (k === "again"){ sfx("tap"); play(); } else if (ORDER.indexOf(k) >= 0){ sfx("tap"); read(k); } else close(k === "house" ? "house" : ""); });
+  el.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-bl]"); if (!b || !X) return; var k = b.getAttribute("data-bl"); if (k === "again"){ sfx("tap"); X.o.from = ""; play(); } else if (ORDER.indexOf(k) >= 0){ sfx("tap"); read(k); } else close(k === "house" ? "house" : ""); });
   el.addEventListener("keydown", function(ev){
     if (ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); if (!el.card.hidden) close(""); else if (!el.skip.hidden) toEnd(); return; }
     if (ev.key !== "Tab") return; var bs = [].filter.call(el.querySelectorAll("button"), function(b){ return b.getClientRects().length; }), i = bs.indexOf(document.activeElement); ev.preventDefault(); if (bs.length) bs[(i + (ev.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
@@ -61,10 +61,11 @@ function give(){ var l = root.TPWorld; if (!l) return Promise.resolve(); X.due =
 function show(o){
   if (X) return; build(); X = { o: o, back: document.activeElement }; el.hidden = false; el.className = "bl is-white"; el.setAttribute("aria-label", t("title")); el.card.hidden = true; el.skip.hidden = true; el.say.textContent = ""; el.wait.textContent = t("wait"); el.wait.hidden = false; document.documentElement.classList.add("bl-on"); el.tabIndex = -1; el.focus({ preventScroll: true });
   var me = X, given = give(), late = new Promise(function(go){ setTimeout(go, 20000); });      // a device that can't get it ready in twenty seconds has the names on the picture
-  Promise.race([near(o), late]).then(function(f){ return given.then(function(){ if (X !== me) return; X.film = f || null; if (f){ try { size(); f.draw(0, true); el.view.textContent = ""; el.view.appendChild(f.gl.domElement); } catch(e){ X.film = null; } } if (!X.film) still(); play(); }); });
+  Promise.race([near(o), late]).then(function(f){ return given.then(function(){ if (X !== me) return; X.film = f || null; if (f){ try { size(); f.draw(start(), true); el.view.textContent = ""; el.view.appendChild(f.gl.domElement); } catch(e){ X.film = null; } } if (!X.film) still(); play(); }); });
 }
 function still(){ el.view.textContent = ""; var i = node("bl-still", el.view, "img"); i.alt = ""; i.src = "assets/blessings-" + (tall() ? "tall" : "wide") + ".webp"; }
-function play(){ X.from = performance.now(); X.heard = {}; X.tune = false; X.over = false; X.slow = 0; X.said = ""; el.className = "bl" + (X.film ? "" : " is-still"); el.wait.hidden = true; el.card.hidden = true; el.skip.hidden = true; el.skip.textContent = t("skip"); el.focus({ preventScroll: true }); if (!X.raf) tick(); }
+function start(){ return X.o.from === "crown" ? T.crown - 900 : 0; }
+function play(){ X.from = performance.now() - start(); X.heard = {}; X.tune = false; X.over = false; X.slow = 0; X.said = ""; el.className = "bl" + (X.film ? "" : " is-still"); el.wait.hidden = true; el.card.hidden = true; el.skip.hidden = true; el.skip.textContent = t("skip"); el.focus({ preventScroll: true }); if (!X.raf) tick(); }
 function at(i){ return i < 11 ? T.first + i * T.each + 450 : T.crown + 700; }
 function once(k, f){ if (!X.heard[k]){ X.heard[k] = 1; f(); } }
 function tick(){
@@ -72,13 +73,13 @@ function tick(){
     if (!X) return; X.raf = 0; var e = document.hidden ? X.e || 0 : Math.max(0, now - X.from), was = X.last || now; X.last = now; X.e = e;
     if (X.film){ try { X.film.draw(X.over ? Math.max(e, T.end) : e); } catch(x){ if (root.console) console.warn("blessings", x); X.film = null; still(); el.classList.add("is-still"); }
       /* far too slow for a film: from here on the picture and the names */
-      if (e > 1500 && !document.hidden && !X.over){ X.slow = now - was > 220 ? X.slow + 1 : Math.max(0, X.slow - .5); if (X.slow > 12 && !forced()){ X.film = null; still(); el.classList.add("is-still"); document.dispatchEvent(new Event("tp-gave-up")); } } }
+      if (e > start() + 1500 && !document.hidden && !X.over){ X.slow = now - was > 220 ? X.slow + 1 : Math.max(0, X.slow - .5); if (X.slow > 12 && !forced()){ X.film = null; still(); el.classList.add("is-still"); document.dispatchEvent(new Event("tp-gave-up")); } } }
     if (!X.over) words(e); tick();
   });
 }
 /* the piece of music is as long as the scene and made to it; without it each blessing has a sound of its own */
 function words(e){
-  if (el.skip.hidden && e > SKIP) el.skip.hidden = false;
+  if (el.skip.hidden && e > start() + SKIP) el.skip.hidden = false;
   if (!X.tune && root.TPSfx && TPSfx.clipReady && TPSfx.clipReady("world-blessings")) X.tune = sfx("world-blessings", { gain: .8, at: e / 1000 });
   for (var i = 11; i >= 0 && e < at(i); i--); if (i >= 0){ var p = ORDER[i], out = i < 11 ? e > at(i) + 1500 : e > T.set + 1500; if (X.said !== p){ X.said = p; el.say.className = "bl-say"; void el.say.offsetWidth; el.say.innerHTML = "<b></b><span></span>"; el.say.firstChild.textContent = name(p); el.say.lastChild.textContent = ref(p); el.say.className = "bl-say is-in" + (i === 11 ? " is-crown" : ""); if (!X.tune) sfx(i === 11 ? "reveal" : "good"); } if (out && el.say.classList.contains("is-in")) el.say.classList.remove("is-in"); }
   if (e >= T.set) once("set", function(){ if (!X.tune) sfx("win"); try { if (navigator.vibrate && !calm()) navigator.vibrate(18); } catch(x){} });

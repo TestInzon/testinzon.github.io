@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.959.0] — 2026-12-30 AEDT — Walk into Stamp's hall, and take the twelve golden blessings
+
+- **world-hall.js, hall-inside.js:** the hall as a room one walks into: in and out through the open doors as often as one likes, for whoever has all 13 pages; ten blessings on white stones along the sides, the throne and the crown on the great stone, each taken from its place; the crown last, and with it the film
+- **planet3d.js, world-ground.js, move-ground.js, square-walk.js:** a room larger inside than its house has metres of its own (x about 5000); only the room is drawn while one is in it
+- **square-net.js, together-core.js, move-core.js:** people see each other come in, walk and go out; whoever stays outside sees them go through the door
+- **hall-door.js:** with fewer pages the light stops one softly at the doorstep, with how many of 13 one has; the hall's recorded voices
+- **mountain-top.js, world-beyond.js, temple-near.p3d.gz, tools/blender/mountain/near.py:** the wings swing clear of the arch, no broken or dark edges beside them; columns, arches, rings and the rim of the spring are round on High, for 12,900 triangles more
+- **golden3d.js, blessings.js, blessings3d.js:** the twelve in 3D, for the film and the hall; the film begins with the crown there
+- **world-verse.js, shells.js:** house/world/got { piece: when }, taken along when a guest signs up
+- **world-map.js, way-lead.js, jobs.js, world-finds.js, square.js:** whoever is inside stands at the hall's door on the map; "Stamp's hall" by name; a page opened anew stands before the door
+- **tests:** hall-inside.mjs, village-kit.mjs (several people in one village), check-v23160.js (no address with an empty number)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.958.0] — 2026-12-30 AEDT — On opening day nobody is energised yet
 
 - **Switched off until opening day, like the rest of the fresh start:** encouragements sent before it go too (`profile/cheers`, in the account and in the browser's copy). One that waited for a friend would have energised them after the fresh start, with one shell more for a day, while everybody else began without. Being energised itself (`house/warm`) goes with the shells.

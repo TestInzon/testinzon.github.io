@@ -77,7 +77,7 @@ export function finds(o) {
 
   /* ── what one hears ── */
   let heard = null, wait = 0;
-  function sound() { const m = G.me; if (!m || !o.amb) return; const L = [], brook = V.water && V.water.stream; if (brook) L.push(['w-brook', .40 * Math.pow(clamp(1 - Math.max(0, brook.near(m.x, m.z)) / 24, 0, 1), 2.4), 20]);
+  function sound() { const m = G.me; if (!m || !o.amb) return; if (V.inHall) { heard = null; o.amb(null, 0); return; } /* inside Stamp's hall it is quiet */ const L = [], brook = V.water && V.water.stream; if (brook) L.push(['w-brook', .40 * Math.pow(clamp(1 - Math.max(0, brook.near(m.x, m.z)) / 24, 0, 1), 2.4), 20]);
     const out = Math.hypot(m.x, m.z) > 70; if (out) { let d = 1e9; for (const r of [1, 4, 8, 13, 19, 26]) { for (let i = 0; i < 12 && d > r; i++) if (wetAt(m.x + Math.sin(i / 12 * TAU) * r, m.z + Math.cos(i / 12 * TAU) * r)) d = r; if (d < 1e9) break; }
       const lake = Math.hypot(m.x - B.lake.x, m.z - B.lake.z) < (B.lake.r || 46) + 34, high = Math.max(0, m.y - level); if (d < 1e9) L.push(lake ? ['w-brook', .30 * Math.pow(1 - d / 34, 1.6) * clamp(1 - high / 26, 0, 1), 20] : ['rp-beach', .62 * Math.pow(1 - d / 34, 1.6) * clamp(1 - high / 40, 0, 1), 28]);
       const up = clamp((150 - Math.hypot(m.x - M.x, m.z - M.z)) / 40, 0, 1) * clamp((m.y - 4) / 10, 0, 1), fall = B.kit.river ? clamp(1 - Math.max(0, B.kit.river.near(m.x, m.z)) / 30, 0, 1) : 0; if (up > 0) L.push(['rp-mountain', up * (.20 + .38 * fall * fall), 28]); }

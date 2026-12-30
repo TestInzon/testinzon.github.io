@@ -19,8 +19,9 @@
   "use strict";
   var RAMP = .3, COAST = 1400, FAR = 900 /* metres from the middle: the world goes on behind the village */, MOST = 24;
   function n(x){ return Math.round(x * 100); }
-  function num(s){ return /^-?\d{1,5}$/.test(s) ? +s / 100 : NaN; }
-  function pair(s){ var p = String(s).split(","), a = num(p[0]), b = num(p[1]); return p.length === 2 && Math.abs(a) <= FAR && Math.abs(b) <= FAR ? [a, b] : null; }
+  function num(s){ return /^-?\d{1,6}$/.test(s) ? +s / 100 : NaN; }
+  /* Stamp's hall from inside lies beyond the world, about x 5000 (planet3d.js, ROOM) */ function hall(a, b){ return a > 4950 && a < 5050 && Math.abs(b) < 50; }
+  function pair(s){ var p = String(s).split(","), a = num(p[0]), b = num(p[1]); return p.length === 2 && (Math.abs(a) <= FAR && Math.abs(b) <= FAR || hall(a, b)) ? [a, b] : null; }
   function stands(x, z, q, t){ return { k: "h", t: t, x: x, z: z, q: q || 0 }; }
   function pushed(x, z, vx, vz, t){ return { k: "s", t: t, x: x, z: z, vx: vx, vz: vz }; }
   function walks(pts, v, t, q){ return measured({ k: "p", t: t, v: v, pts: pts, q: q == null ? null : q }); }
@@ -55,5 +56,5 @@
   }
   function off(m, now, x, z){ var p = at(m, now); return Math.hypot(p.x - x, p.z - z); }
   function pace(d){ return Math.min(2.4, 1.25 + d * .16); }
-  root.TPWay = { write: write, read: read, at: at, stands: stands, walks: walks, pushed: pushed, off: off, pace: pace, COAST: COAST, MOST: MOST };
+  root.TPWay = { write: write, read: read, at: at, stands: stands, walks: walks, pushed: pushed, off: off, pace: pace, hall: hall, COAST: COAST, MOST: MOST };
 })(typeof window !== "undefined" ? window : globalThis);
