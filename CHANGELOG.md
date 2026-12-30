@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.973.0] — 2026-12-30 AEDT — No "Talk to me!" from Village Square hangs in the picture elsewhere
+
+- **guide.js:** the quokka's "Talk to me!" goes when somebody else is to be met first; it stayed where it had been last, over whatever was there then, in Stamp's hall over a golden piece
+- **tests/check-v2-mountain.js:** knows the hall's two new files; it was red since v2.959.0
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.972.0] — 2026-12-30 AEDT — The stands and flags at the race day circuit are calm
 
 - The foot of the grandstands no longer flickers when you turn the camera, and 21 other things in the world that had the same fault are mended too.

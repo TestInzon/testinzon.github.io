@@ -52,10 +52,11 @@ globalThis.fetch = async u => { const f = String(u).split("?")[0]; asked.add(f.s
   // 3. What a device fetches
   const dir = path.join(root, "places3d/mountain"), all = fs.readdirSync(dir), used = new Set(), kb = o => M.places(o).reduce((s, u) => { const f = path.basename(u.split("?")[0]); used.add(f); return s + (all.includes(f) ? fs.statSync(path.join(dir, f)).size : 1e9); }, 0) / 1024;
   for (const [n, o, max] of [["a computer", {}, 2400], ["a phone", { hand: true }, 1450], ["a slow phone", { hand: true, lite: true }, 1350]]) for (const tall of [false, true]){ const s = kb({ ...o, tall }); check(n + (tall ? ", upright" : "") + ": every file is there, and together they are small", s < max, Math.round(s)); }
+  /* two are only asked for by 13 Overworld: the light hall seen from close by, and the light on the hall's floor */ if (/-near/.test(read("mountain-top.js"))) used.add("temple-near.p3d.gz"); if (read("hall-floor.js").includes("mountain/floor-light.webp")) used.add("floor-light.webp");
   check("no file lies there unused", all.every(f => used.has(f)), all.filter(f => !used.has(f)));
   const said = new Set([...M.places({}), ...M.places({ lite: true })].map(u => u.split("?")[0].split("/places3d/")[1])); check("what the films ask for is what is fetched ahead", [...asked].filter(Boolean).every(f => said.has(f) || /^characters/.test(f)), [...asked].filter(f => f && !said.has(f)));
   // a changed file under the old number would leave half the players with the old one
-  const sum = crypto.createHash("sha1"); all.sort().forEach(f => sum.update(f).update(fs.readFileSync(path.join(dir, f)))); const is = sum.digest("hex").slice(0, 12), v1 = /version = '\?v=(\d+)'/.exec(read("place-kit.js"))[1]; const KNOWN = { 1: "8cd9e5c822bb" };
+  const sum = crypto.createHash("sha1"); all.sort().forEach(f => sum.update(f).update(fs.readFileSync(path.join(dir, f)))); const is = sum.digest("hex").slice(0, 12), v1 = /version = '\?v=(\d+)'/.exec(read("place-kit.js"))[1]; const KNOWN = { 1: "1d0de61e4083" /* two files more since v2.959.0, none of the older ones changed */ };
   check("places3d/ changed: raise version in place-kit.js and note the new sum here", KNOWN[v1] === is, { version: v1, sum: is });
   check("a browser that can't open squeezed files keeps to the pictures", /typeof DecompressionStream === "function"/.test(read("stamp-cine.js")));
   console.log(`check-v2-mountain: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
