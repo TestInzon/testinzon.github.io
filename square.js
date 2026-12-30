@@ -249,8 +249,8 @@ S.OWN = [function(U){ return V && V.moves.climbs && special() || U && U.fly(); }
 /* what only my own character can do, words and pictures from the one list (own-moves.js), the sums in move-core.js. The word follows the moment: Wommy rolls on the run, Koda naps up in the branches */
 var ROLL = ["Roll", "구르기"], NAP = ["Nap", "낮잠"]; function special(){
   var m = root.TPOwnMoves && me && TPOwnMoves.of(me.avatarId), M = V && V.moves, s = M && M.mine, p = V && V.G.me; if (!m || !m.ready || !p || riding() || V.under || wet("fishing") || wet("aboard") || (s && s.mode === "swim" ? m.needs !== "water" : !/^(ground|climb)$/.test(m.needs))) return null;
-  var w = m.button; if (m.move === "dig" && s && (s.mode === "ball" || s.mode === "ground" && Math.hypot(s.vx, s.vz) > 4.2)) w = ROLL; if (m.move === "scramble" && (!s || s.on) && M.G.kind(p.x, p.z, s ? s.y : p.y) === "leaves") w = NAP;
-  return { id: "own:" + m.move + w[0], icon: m.icon, word: w, down: function(){ V.own(true); }, up: function(){ V.own(false); } }; }
+  var w = m.button, pic = m.icon, more = m.icons || {}; if (m.move === "dig" && s && (s.mode === "ball" || s.mode === "ground" && Math.hypot(s.vx, s.vz) > 4.2)){ w = ROLL; pic = more.roll || pic; } if (m.move === "scramble" && (!s || s.on) && M.G.kind(p.x, p.z, s ? s.y : p.y) === "leaves"){ w = NAP; pic = more.nap || pic; }
+  return { id: "own:" + m.move + w[0], icon: pic, word: w, down: function(){ V.own(true); }, up: function(){ V.own(false); } }; }
 /* done: whoever tells about the moves hears of it (the coach in the village) */
 var DONE = { spring: "spring", zig: "zigzag", race: "scramble", nap: "scramble", pop: "dig", ball: "dig", flip: "flips" }, done_ = 0; S.own = function(U){ for (var i = 0; i < S.OWN.length; i++){ var m = S.OWN[i](U); if (m) return m; } return null; };
 var able = ""; function abilities(){ if (!X) return; var U = J && J.R.ui, b = U && U.big(), k = riding() ? b ? b.id : "none" : V && V.under ? "under" : "jump", m = S.own(U); X.ring();

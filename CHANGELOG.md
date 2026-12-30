@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.948.0] — 2026-12-30 AEDT — A koala climbs a tree on Climb, a spade digs on Dig
+
+- **own-moves.js:** new pictures for all ten moves, `icons` for what the same button does besides (nap, roll); **square.js** shows them
+- **ride-ui.js:** Fly's wings have feathers
+- **tests/village-kit.mjs:** serves the site's letters (Lexend, Noto Sans KR) from the packages beside the browser, so pictures taken here look as on a phone
+- **tests/opens.mjs:** every button over the world has the site's letters, the round ones one look; **tests/check-v2-own-moves.js:** a picture of its own for every button
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.947.0] — 2026-12-30 AEDT — The sound check knows the steps on stone, wood, snow and sand
 
 - 🔊 `tests/check-v21920.js`: the steps of 13 Overworld have a limit of their own, and Stamp the Word's list no longer takes them for its own.
