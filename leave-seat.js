@@ -452,22 +452,23 @@
        get()      { in: "village", p: the place's name in square.js, x, z, q, r: rides, t, u: whose } or null      far()   the same, but only when it is outside the village
        keep(o)    on this device, as often as one likes      send()   what the account doesn't know yet: when somebody leaves or puts the page away, never while they walk
        hear(v)    what the account says (app-common.js)      heard(ms)   a promise: it has said so, or there is no account, or ms are over
+       rest()     nothing more from this page: the fresh start before Live has just come (fresh.js). A spot from before it is nobody's, and one the account had and has no more is forgotten here too
        now()      the time all of this goes by      on(f)   it changed, here or in another page of the site
      Whoever adds a place to come back to gives it its own "in"; square.html goes by it */
   window.TPSpot = (function(){
-    var K = "tp_sq_at", KEY = "worldSpot", R = 104 /* the village's fence, as in world-ground.js */, L = [], sent = 0, told = false, wait = []; function tell(){ L.forEach(function(f){ f(); }); }
+    var K = "tp_sq_at", KEY = "worldSpot", R = 104 /* the village's fence, as in world-ground.js */, L = [], sent = 0, told = false, wait = [], had = "", off = false; function tell(){ L.forEach(function(f){ f(); }); }
     function now(){ var s = window.TPConn && TPConn.serverNow ? TPConn.serverNow() : null; return s === null || s === undefined ? Date.now() : s; }
-    function good(o){ return o && typeof o === "object" && isFinite(parseFloat(o.x)) && isFinite(parseFloat(o.z)) && isFinite(parseFloat(o.q)) && Math.abs(o.x) < 2000 && Math.abs(o.z) < 2000 && o.t > 0 ? { in: String(o.in || "village"), p: String(o.p || ""), x: +o.x, z: +o.z, q: +o.q, r: o.r ? 1 : 0, t: Math.min(+o.t, now()), u: String(o.u || "") } : null; }
+    function good(o){ return o && typeof o === "object" && isFinite(parseFloat(o.x)) && isFinite(parseFloat(o.z)) && isFinite(parseFloat(o.q)) && Math.abs(o.x) < 2000 && Math.abs(o.z) < 2000 && o.t > (window.TPFresh && TPFresh.moment ? TPFresh.moment() : 0) ? { in: String(o.in || "village"), p: String(o.p || ""), x: +o.x, z: +o.z, q: +o.q, r: o.r ? 1 : 0, t: Math.min(+o.t, now()), u: String(o.u || "") } : null; }
     /* a copy somebody else left here is nobody's: two accounts can share a device. A guest's own goes with them into their account */
     function mine(){ var o = good(json(K)); return o && (!o.u || o.u === who()) ? o : null; }
     function put_(o){ put(K, JSON.stringify(o)); tell(); }
     function get(){ return window.TP_SQUARE === false ? null : mine(); }
     function plain_(o){ return { in: o.in, p: o.p, x: o.x, z: o.z, q: o.q, r: o.r, t: o.t }; }
     return { KEY: K, NAME: KEY, told: tell, now: now, get: get, far: function(){ var o = get(); return o && o.x * o.x + o.z * o.z > R * R ? o : null; },
-      keep: function(o){ o.t = now(); o.u = who(); put_(o); }, clear: function(){ put(K, ""); tell(); }, on: function(f){ L.push(f); },
+      rest: function(){ off = true; }, keep: function(o){ if (off) return; o.t = now(); o.u = who(); put_(o); }, clear: function(){ put(K, ""); tell(); }, on: function(f){ L.push(f); },
       /* a plain web request that outlives the page: the live line is gone by then. Without a word from the sign-in yet, the note on the device goes up the next time (hear) */
-      send: function(){ var o = mine(), u = who(); if (!o || !u || o.t <= sent || !db || !seen || seen.uid !== u || !seen.token) return false; sent = o.t; var at = "users/" + u + "/prefs/" + KEY, no = function(){ sent = 0; }; try { plainWeb(seen.token)(at, "PUT", plain_(o)).then(function(r){ if (!r.ok) no(); }, no); } catch(e){ db.ref(at).set(plain_(o)).catch(no); } return true; },
-      hear: function(v){ var a = good(v), o = mine(); if (a) sent = Math.max(sent, a.t); if (a && (!o || a.t > o.t)){ a.u = who(); put_(a); } else if (o && (!a || o.t > a.t)){ sent = a ? a.t : 0; if (!this.send()) setTimeout(this.send, 3000); } told = true; wait.splice(0).forEach(function(f){ f(); }); },
+      send: function(){ var o = mine(), u = who(); if (off || !o || !u || o.t <= sent || !db || !seen || seen.uid !== u || !seen.token) return false; sent = o.t; var at = "users/" + u + "/prefs/" + KEY, no = function(){ sent = 0; }; try { plainWeb(seen.token)(at, "PUT", plain_(o)).then(function(r){ if (!r.ok) no(); }, no); } catch(e){ db.ref(at).set(plain_(o)).catch(no); } return true; },
+      hear: function(v){ if (v) had = who(); else if (had && had === who()){ had = ""; put(K, ""); tell(); } var a = good(v), o = mine(); if (a) sent = Math.max(sent, a.t); if (a && (!o || a.t > o.t)){ a.u = who(); put_(a); } else if (o && (!a || o.t > a.t)){ sent = a ? a.t : 0; if (!this.send()) setTimeout(this.send, 3000); } told = true; wait.splice(0).forEach(function(f){ f(); }); },
       heard: function(ms){ return Promise.race([settled().then(function(){ return told || !who() ? 0 : new Promise(function(r){ wait.push(r); }); }), new Promise(function(r){ setTimeout(r, ms); })]); } };
   })();
   var ROOMS = {

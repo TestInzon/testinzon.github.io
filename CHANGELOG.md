@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.917.0] — 2026-12-30 AEDT — On opening day everybody begins in Village Square
+
+- **Switched off until opening day, like the rest of the fresh start:** on that day the last spot in 13 Overworld is forgotten, on the account and on every device, and everybody begins in Village Square. Where one walks afterwards is kept as usual.
+- **Nothing comes back out of a browser:** a page left open would have written the old spot back into the account. Now it forgets it together with the account, and a spot from before the fresh start is nobody's, on no page, whoever writes it back (`TPSpot` in `leave-seat.js`, `fresh.js`).
+- **The week's job with friends goes too:** one's part in it, which friends see on the profile, and the copy in the browser (`profile/jobs`).
+- 🧪 `tests/check-v22000.js` finds a stored name that stands in another file's hands (`TPSpot.NAME`) or behind `"/prefs/" +`: this one had slipped through. Names inside a profile are sorted now, too.
+- ⚠️ Rehearsed on the private copy only, never with real accounts. No Firebase change.
+
 ## ✨ [2.916.0] — 2026-12-30 AEDT — Speech bubbles point at the speaker, and stacked buttons are one tidy card
 
 - **Why:** the owner, 30 Dec 2026: "when speaking to people, speech bubbles should properly point to that character", and "let's make sure these stacked controls look neat and not busy"

@@ -17,7 +17,8 @@
 
      TPFresh.check(db, uid)      before a page uses its copies; a promise
      TPFresh.hear(uid, value)    the account's freshStart, listened to
-     TPFresh.old(time)           is this from before the reset?           */
+     TPFresh.old(time)           is this from before the reset?
+     TPFresh.moment()            when that was, server time; 0: never     */
 (function(){
   "use strict";
   var MET_KEY = "tp_fresh", WAIT_MS = 6000;
@@ -57,10 +58,11 @@
     each("tp_kept|", drop);   // rounds still on their way (app-common.js)
     each("tp_house|", drop); drop("tp_house_pic");   // shells, and what they got (shells.js)
     var gh = read("tp_house_guest"); if (gh && !(gh.born && !old(gh.born))) drop("tp_house_guest");   // a guest's shells would go along into a new account
-    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (c && c.profile && (c.profile.home || c.profile.waves)){ delete c.profile.home; delete c.profile.waves; write(k, c); } if (l && (l.col || l.ride || l.paint || l.acc || l.off || l.skin)){ delete l.col; delete l.ride; delete l.paint; delete l.acc; delete l.off; delete l.skin; write(k, c); } });   // the eye colour stays, like the name
+    each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (c && c.profile && (c.profile.home || c.profile.waves || c.profile.jobs)){ delete c.profile.home; delete c.profile.waves; delete c.profile.jobs; write(k, c); } if (l && (l.col || l.ride || l.paint || l.acc || l.off || l.skin)){ delete l.col; delete l.ride; delete l.paint; delete l.acc; delete l.off; delete l.skin; write(k, c); } });   // the eye colour stays, like the name
     // The village and the world: a page or a watering still on its way, verses that wait, pearls found, merchants met, jobs under way (jobs.js, world-verse.js,
     // tree-net.js, verse-quest.js, reef.js, verse-source.js). By account; what a guest found stays with the guest, like their chapters
     ["tp_world_due|", "tp_world_met|", "tp_world_rv|", "tp_tree_due|", "tp_quest|", "tp_reef|", "tp_verses_plan|", "tp_jobs|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
+    var spot = read("tp_sq_at"); if (spot && old(spot.t)) drop("tp_sq_at");   // where one stood in 13 Overworld (TPSpot in leave-seat.js): everybody begins in Village Square
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
     FIRSTS.forEach(function(k){ drop("tp_acct_" + k); });   // everybody meets the village's people anew; a copy left here would be written back to the account (rrgPrefAdopt)
     drop("tp_acct_backdrop");   // the 3D backgrounds are locked again, and their news comes anew (backdrop.js)
@@ -91,9 +93,9 @@
       if (!t || known[uid] === t) return false;
       var news = known[uid] === 0 || met() !== t;
       known[uid] = t; at = t;
-      if (news) clean();
+      if (news){ clean(); if (window.TPSpot && TPSpot.rest) TPSpot.rest(); }   // this page is drawn anew in a moment: where one stands until then is no spot to come back to
       return news;
     },
-    old: old, clean: clean
+    old: old, clean: clean, moment: function(){ return at; }   // 0 while there was none
   };
 })();
