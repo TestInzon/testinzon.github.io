@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.939.0] — 2026-12-30 AEDT — Soft rain, puddles and a rainbow in 13 Overworld
+
+- 🌧️ Now and then a soft shower, the same for everybody at the same moment and never as long as three minutes. The ground gets wet, puddles fill, show the sky and dry again.
+- 🌈 By day a rainbow when the rain goes. On the Mountain it snows instead.
+- 🍃 Wind that comes and goes in trees, grass, wheat and flags; pollen over Harvest by day.
+- 🦋 Butterflies drawn anew: a small body, rounded wings, soft colours. They shelter from rain.
+- 📋 Every one of the fifteen places says its own weather (world-feel.js). Nobody walks slower, no way is hidden, nothing goes over the wire.
+- 🧪 `node tests/weather.mjs`
+
 ## 📌 [2.938.0] — 2026-12-30 AEDT — The first minute at the noticeboard looks right from beginning to end
 
 - Handing a job in from behind showed the villager's back. Now whoever is spoken to turns round to the player, and back again when the talk is over: the verse quokka, Coach Hup, the merchants, everybody a job leads to.

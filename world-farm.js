@@ -27,7 +27,7 @@ export async function farm(o) {
 
   /* ── the wheat ── */
   const uRound = { value: new THREE.Vector4(1e6, 0, 0, light ? 9 : 14) } /* x, z of the round where single stalks stand, y the wanderer's height, how wide it is */, uGo = { value: new THREE.Vector3(1e6, 0, 0) }, HIGH = .92;
-  const WIND = `float gust(vec2 p){ float a = sin(p.x * .16 + p.y * .07 - uT * 1.25 + sin(p.y * .11) * 1.4), b = sin(p.x * .37 - p.y * .21 - uT * 1.9); return smoothstep(.15, 1., a * .75 + b * .35); } `;
+  const WIND = `float gust(vec2 p){ float a = sin(p.x * .16 + p.y * .07 - uT * 1.25 + sin(p.y * .11) * 1.4), b = sin(p.x * .37 - p.y * .21 - uT * 1.9); return smoothstep(.15, 1., a * .75 + b * .35) * min(1.5, uSky.z); } `;
   const SUN = `vec3 straw(vec3 c, float l){ return c * mix(vec3(.50, .58, .72), vec3(1.10, 1.06, .98), l); } `;
   const fields = land.w.fields.filter(f => f[0] === 'wheat').map(f => f[1]);
   /* far away: a sheet over each field, its rim a hand's breadth inside, its sides down to the ground */
