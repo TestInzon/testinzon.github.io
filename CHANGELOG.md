@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1010.0] — 2026-12-30 AEDT — Paddy's signs stay sharp in front of the sky, too
+
+- **sense3d.js:** without a depth test nothing writes its depth, so the haze took the signs for sky; they pass every test now and say how near they are
+- **square.js:** "Bounce" has the picture of a friend on the shell
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1009.0] — 2026-12-30 AEDT — Paddy's signs show villagers and shops too, sharp from afar
 
 - **square.js:** felt() asked for the icon kit's names as if they were drawings and got nothing; SIGNS holds the three that are needed (chat, bell, shop)
