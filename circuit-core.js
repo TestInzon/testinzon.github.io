@@ -40,7 +40,7 @@ function arches(P, lanes, rand){
   });
 }
 function spots(lap, n, keep, hard){ /* hard(s): how bent the road is there; an arch stands where one can choose, not in the middle of a turn */
-  var a = Math.min(46, lap / 6), z = lap - 24, gap = n > 1 ? (z - a) / (n - 1) : 0, o = []; for (var i = 0; i < n; i++){ var s = a + gap * i; if (hard){ var best = 1e9, at = s, r = Math.min(16, gap * .2); for (var d = -r; d <= r; d += 1){ var p = Math.max(a - 6, Math.min(z + 6, s + d)), c = 0; for (var k = -14; k <= 6; k += 4) c += hard(p + k); c = c / 6 * 40 + Math.abs(d) * .02; if (c < best){ best = c; at = p; } } s = at; }
+  var a = Math.min(62, lap / 6) /* time to read the first ones: 5.6 s after the start in a race */, z = lap - 24, gap = n > 1 ? (z - a) / (n - 1) : 0, o = []; for (var i = 0; i < n; i++){ var s = a + gap * i; if (hard){ var best = 1e9, at = s, r = Math.min(16, gap * .2, Math.max(2, (gap - 48) / 2)) /* never so near to the one before that there is no time to read */; for (var d = -r; d <= r; d += 1){ var p = Math.max(a - 6, Math.min(z + 6, s + d)), c = 0; for (var k = -14; k <= 6; k += 4) c += hard(p + k); c = c / 6 * 40 + Math.abs(d) * .02; if (c < best){ best = c; at = p; } } s = at; }
     (keep || []).forEach(function(k){ var d = s - k[0]; if (Math.abs(d) < k[1]) s = k[0] + (d < 0 ? -k[1] : k[1]); }); o.push(s); } return o;
 }
 function lane(side, lanes, half){ return Math.max(0, Math.min(lanes - 1, Math.floor((side + half) / (2 * half) * lanes))); }
@@ -68,7 +68,7 @@ function order(store, today, due, source){
 }
 function time(ms){ var t = Math.round(ms / 100), m = Math.floor(t / 600), s = Math.floor(t % 600 / 10); return m + ":" + (s < 10 ? "0" : "") + s + "." + t % 10; }
 /* the record: { b: my best plain lap (ms), v: my best with a verse, k: { "5:9": 2 } clean laps with each }. Two devices: the better time, the more laps */
-function lay(a, b){ a = a || {}; b = b || {}; var o = {}, low = function(p, q){ return p && q ? Math.min(p, q) : p || q || 0; }; ["b", "v"].forEach(function(n){ var x = low(a[n], b[n]); if (x) o[n] = x; }); var K = {}; [a.k || {}, b.k || {}].forEach(function(m){ Object.keys(m).forEach(function(k){ K[k] = Math.max(K[k] || 0, m[k]); }); }); if (Object.keys(K).length) o.k = K; return o; }
+function lay(a, b){ a = a || {}; b = b || {}; var o = {}, low = function(p, q){ return p && q ? Math.min(p, q) : p || q || 0; }; ["b", "v", "w"].forEach(function(n){ var x = low(a[n], b[n]); if (x) o[n] = x; }); var K = {}; [a.k || {}, b.k || {}].forEach(function(m){ Object.keys(m).forEach(function(k){ K[k] = Math.max(K[k] || 0, m[k]); }); }); if (Object.keys(K).length) o.k = K; return o; }
 var CORE = { MOST: MOST, FIRST: FIRST, words: words, bare: bare, legs: legs, pieces: pieces, twice: twice, arches: arches, spots: spots, lane: lane, round: round, clean: clean, order: order, time: time, lay: lay };
 //__CIRCUIT_END__
 root.TPCircuitCore = CORE; if (typeof module !== "undefined") module.exports = CORE;

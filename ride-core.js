@@ -357,7 +357,7 @@ function write(s, t){ var m = s.k === "r" ? s : told(s, t); return "r" + LETTER[
 function read(line){
   if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), w2 = /^(r[a-z])\.([A-Za-z0-9_-]{1,32})$/.exec(p[0]); if (w2){ p[0] = w2[1]; w2 = w2[2]; } var kind = p[0].length === 2 && p[0][0] === "r" ? NAME[p[0][1]] : null, t = /^[0-9a-z]{6,9}$/.test(p[1] || "") ? parseInt(p[1], 36) : NaN; if (!kind || !isFinite(t) || (p.length !== 4 && p.length !== 6 && p.length !== 7)) return null;
   var a = p[2].split(","), x = num(a[0]), z = num(a[1]), q = num(p[3]), v = 0, u = 0, w = 0, h = null, to = null, V = KINDS[kind]; if (a.length !== 2 || !(Math.abs(x) <= FAR) || !(Math.abs(z) <= FAR) || !(Math.abs(q) <= 6.4)) return null;
-  if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = Math.max(17, V.most) + .1 /* what anything goes at most: in a race all have one speed (circuit-race-core.js) */; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
+  if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = Math.max(21.5, V.most) + .1 /* what anything goes at most: in a race all have one speed, and one push (circuit-race-core.js) */; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
   if (p.length === 7){ var c = p[6].split(","); h = num(c[0], 10); to = num(c[1], 10); if (!FLIES_[kind] || c.length !== 2 || !(h >= -60 && h <= 400) || !(to >= -60 && to <= 400)) return null; }
   return { k: "r", kind: kind, with: w2 || null, t: t, x: x, z: z, q: q, v: v, u: u, w: w, h: h, to: to };
 }

@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.905.0';
-import { model } from './models3d.js?v=2.905.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.905.0';
-import { pack } from './ride-pack.js?v=2.905.0';
-import { friend } from './ride-two.js?v=2.905.0';
-import { spray, parted } from './spray.js?v=2.905.0';
-import { stride } from './walk3d.js?v=2.905.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.906.0';
+import { model } from './models3d.js?v=2.906.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.906.0';
+import { pack } from './ride-pack.js?v=2.906.0';
+import { friend } from './ride-two.js?v=2.906.0';
+import { spray, parted } from './spray.js?v=2.906.0';
+import { stride } from './walk3d.js?v=2.906.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -164,7 +164,7 @@ class Ride {
     this.wheelie = near(this.wheelie || 0, !calm && this.kind === 'motorbike' && !this.two && !flying && this.acc > 5 && o.v > .8 && o.v < 8 ? .075 : 0, 6, dt); this.flare = near(this.flare || 0, flying && this.h < 2 && (this.vUp || 0) < -.15 ? clamp(1.5 - this.h * .75, 0, 1) : 0, 7, dt);
      this.shakeV = (this.shakeV || 0) + (-(this.shake || 0) * 160 - (this.shakeV || 0) * 9) * dt; this.shake = (this.shake || 0) + this.shakeV * dt;
     this.dist = (this.dist || 0) + o.v * dt; this.steer = near(this.steer, clamp(o.w / Math.max(1.4, Math.abs(o.v)) * (V.long * 1.5) * (o.v < -.2 ? -1 : 1), -.6, .6), 10, dt);
-    G.put(this.root, this.x, this.y, this.z, this.q - HP); { const deck = this.kind === 'skateboard' ? .34 : 1; this.stand = near(this.stand || 0, !calm && this.kind === 'motorbike' && !this.two && this.who && this.hopT == null && Math.abs(o.v) < .35 ? 1 : 0, 6, dt); this.tilt.rotation.set(this.side + this.lean * deck - this.stand * .15, 0, this.pitch + this.nose + this.wheelie + this.flare * .30); } this.inner.position.y = this.bob + this.buzz + this.wheelie * 1.0 + (this.kind === 'hoverboard' ? -.18 : 0); this.inner.rotation.set((calm ? 0 : this.shake * .10), this.kind === 'hoverboard' && !calm ? clamp(o.w * .10, -.22, .22) : 0, 0);
+    G.put(this.root, this.x, this.y + (this.lift || 0), this.z, this.q - HP + (this.spin || 0)); /* lift, spin: a leap over a ramp and a slide in a race, only to the eye (circuit-race.js) */ { const deck = this.kind === 'skateboard' ? .34 : 1; this.stand = near(this.stand || 0, !calm && this.kind === 'motorbike' && !this.two && this.who && this.hopT == null && Math.abs(o.v) < .35 ? 1 : 0, 6, dt); this.tilt.rotation.set(this.side + this.lean * deck - this.stand * .15, 0, this.pitch + this.nose + this.wheelie + this.flare * .30); } this.inner.position.y = this.bob + this.buzz + this.wheelie * 1.0 + (this.kind === 'hoverboard' ? -.18 : 0); this.inner.rotation.set((calm ? 0 : this.shake * .10), this.kind === 'hoverboard' && !calm ? clamp(o.w * .10, -.22, .22) : 0, 0);
     for (const w of this.wheels) { w.w.rotation.z = -this.dist / (w.r * this.big); if (w.front) w.w.rotation.y = this.steer; }
     if (SPRUNG[this.kind]) {      // the wheels stay on the ground, the body moves on its springs. Where one is at the end of its room, the body goes up with it instead
       const [room, turned, rise] = ROOM[this.kind], lies = w => { if (!G.roll || flying || this.off || calm) return w.lie = 0; const a = w.px * this.big, b = w.pz * this.big, h = at(o.x + sx * a - sz * b, o.z + sz * a + sx * b) - (this.y + a * Math.sin(this.pitch) - b * Math.sin(this.side)); return w.lie = near(w.lie || 0, clamp(h / this.big, -.13, .30), first ? 1e3 : 30, dt); } /* each wheel on what lies under it, a rock on one side alone */, up = w => calm ? 0 : (w.lie || 0) - ((this.bob + this.buzz) / this.big + w.px * this.nose - (this.kind === 'car' ? w.pz * this.lean : 0)); let over = 0; for (const w of this.wheels) lies(w); for (const w of this.wheels) if (!w.own) over = Math.max(over, up(w) - (room - (w.front ? Math.abs(this.steer) * (turned + (this.kind === 'car' ? NARROW[this.id] || 0 : 0)) : this.kind === 'car' && w.px < 0 ? TIGHT[this.id] || 0 : 0)));
@@ -172,7 +172,7 @@ class Ride {
     }
     if (this.kind === 'car' && this.car.userData.helm) this.car.userData.helm.rotation.x = clamp(-this.steer * 1.1, -.5, .5);
     if (this.M) { this.M.update({ dt, t: this.t, v: o.v * .8, calm: calm || !this.who && Math.abs(o.v) < .2 }); if (this.M.fly) { this.air = near(this.air, this.kind === 'glider' ? (flying ? 1 : 0) : 1, 4, dt); this.body.position.y += this.kind === 'glider' ? this.air * .25 : this.M.fly * this.big; } }
-    if (this.cast) this.spot.visible = flying; this.spot.material.opacity = flying ? clamp(1 - this.h / 9, .2, .9) : 1; this.spot.position.y = flying ? .05 - (this.y - y0) : this.off ? gy - this.y + .05 : .05; this.spot.rotation.set(-this.side * 0, 0, 0); if (!flying && !this.off) this.spot.rotation.set(this.side, 0, this.pitch, 'ZXY');
+    if (this.cast) this.spot.visible = flying; this.spot.material.opacity = flying ? clamp(1 - this.h / 9, .2, .9) : 1; this.spot.position.y = (flying ? .05 - (this.y - y0) : this.off ? gy - this.y + .05 : .05) - (this.lift || 0); this.spot.rotation.set(-this.side * 0, 0, 0); if (!flying && !this.off) this.spot.rotation.set(this.side, 0, this.pitch, 'ZXY');
     if (this.wing) { const go = this.who && !this.hopOff ? 1 : -1.25; this.open = clamp((this.open ?? 1) + dt / (calm ? .14 : .50) * go, 0, 1); const W = this.wing, u = this.open, e = u >= 1 ? 1 : u <= 0 ? 0 : soft(u), b = calm ? 0 : Math.sin(Math.PI * clamp((u - .55) / .45, 0, 1)) * .10, side = clamp((u - .18) / .82, 0, 1); W.g.position.set(W.p.x * e + (-.62) * (1 - e), W.p.y * e + 1.25 * (1 - e), 0); W.g.rotation.z = W.r * e + 1.42 * (1 - e) - b * .6; W.g.scale.set(W.s.x * (.62 + .38 * e), W.s.y * (.55 + .45 * e), W.s.z * (.07 + .93 * soft(side) + b));      // from the pack on the back up over the head, then out to both sides
       for (const c of this.M.root.children) if (c !== W.g && c !== this.g && c.type === 'Group') { const f = soft(clamp((u - .45) / .4, 0, 1)); c.visible = f > .02; const two = c === this.twin; c.scale.setScalar(Math.max(.02, f * (two ? this.twinK : 1))); c.position.set(HANG[0] * (1 - f), HANG[1] * (1 - f), (two ? this.twinZ : this.apart || 0) * f); } }
     if (this.glow) { const f = calm ? 0 : clamp(Math.abs(o.v) / 9, 0, 1), l = 2.3 + f * 2.6, u = this.glow.material.uniforms; u.k.value = f; u.t.value = calm ? 0 : this.t; u.l.value = l; this.glow.scale.set(l, 1, 1.5); this.glow.position.set((o.v < -.3 ? -1 : 1) * (1.05 - l / 2), .07, 0); this.glow.rotation.set(this.side, o.v < -.3 ? Math.PI : 0, this.pitch, 'ZXY'); }

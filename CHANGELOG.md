@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.906.0] — 2026-12-30 AEDT — Boosts, answers under your thumb and clear controls in the race
+
+- **Boosts**: right words push you, three in a row push harder; a perfect start, drifting, driving close behind somebody, ramps and parcels do too. Nobody ever slows or bumps anybody, and before an arch it is calm, so its words can be read.
+- **Parcels**: a push, a look at the next words, or a push for the friend behind. Whoever is behind finds more in them.
+- **The answers are at the bottom**, in the arches' order and colours; slide a finger along them to steer. Verse, lap and time share one slim line on top.
+- **For first timers**: one hint at a time right above the answers, gone once done; "?" on the grid shows them all. The first arch comes later, and there is more room between arches.
+- **A verse driven alone** has all of it too, with a best time of its own; best times from before stay on the board.
+- **New achievement "Finish the race!"** (2 Timothy 4:7): finish a race with others and seal its verse.
+
 ## 🐦 [2.905.0] — 2026-12-30 AEDT — Coach Hup shows what your avatar does best
 
 - **Why:** the owner, 30 Dec 2026: "Maybe a quirky villager can inform about what each avatar can do? As their specialty moves", after "It will be good if every avatar has a shstick of their own".
