@@ -30,7 +30,7 @@ export async function circuit3d(o) {
   for (const e of G.gantry) for (const u of [-6.75, 6.75]) { const x = e[0] + Math.cos(e[2]) * u, z = e[1] - Math.sin(e[2]) * u, h = y(x, z); put({ x, z, r: .40, y0: h - .5, y1: h + 6.2, what: 'post', stand: true }); }
   S.stand('tyres', G.tyres.map(e => at(e, .03)), { far: far(200), reach: light ? [6, 22] : [12, 40], most: light ? [4, 16] : [12, 40] }); for (const e of G.tyres) for (const u of [-.47, .47]) { const x = e[0] + Math.sin(e[2]) * u, z = e[1] + Math.cos(e[2]) * u, h = y(x, z); put({ x, z, r: .47, y0: h - .3, y1: h + .74, what: 'tyres', stand: true }); }
   S.stand('bale', G.bale.map(e => at(e, .07)), { far: far(200), reach: light ? [6, 22] : [12, 40], most: light ? [4, 16] : [10, 36] }); for (const e of G.bale) { const h = y(e[0], e[1]); put({ x: e[0], z: e[1], r: .60 * (e[3] || 1), y0: h - .3, y1: h + 1.30 * (e[3] || 1), what: 'hay', stand: true }); }
-  S.stand('cone', G.cone.map(e => at(e, .01)), { far: far(90), reach: light ? [6, 16] : [10, 26] });
+  S.stand('cone', G.cone.map(e => at(e, .01)), { far: far(90), reach: light ? [6, 16] : [10, 26] }); for (const e of G.cone) { const h = y(e[0], e[1]); put({ x: e[0], z: e[1], r: .20, y0: h - .3, y1: h + .55, what: 'cone', stand: true }); }
   S.stand('flagpole', G.flag.map(e => at(e)), { far: far(240), reach: light ? [6, 20] : [12, 36], most: light ? [4, 16] : [10, 35] }); for (const e of G.flag) { const h = y(e[0], e[1]); put({ x: e[0], z: e[1], r: .13, y0: h - .3, y1: h + 4.4, what: 'pole' }); }
   group.add(S.group);
 

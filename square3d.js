@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.931.0';
-import { chapelBell } from './chapel-bell.js?v=2.931.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.931.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.931.0';
-import { lights, coat } from './world-still.js?v=2.931.0';
-import { shadows } from './world-shadow.js?v=2.931.0';
-import { worldWater, worldStream } from './world-water.js?v=2.931.0';
-import { wide } from './world-ground.js?v=2.931.0';
+import { sails, LONG } from './mill-sails.js?v=2.932.0';
+import { chapelBell } from './chapel-bell.js?v=2.932.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.932.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.932.0';
+import { lights, coat } from './world-still.js?v=2.932.0';
+import { shadows } from './world-shadow.js?v=2.932.0';
+import { worldWater, worldStream } from './world-water.js?v=2.932.0';
+import { wide } from './world-ground.js?v=2.932.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -54,11 +54,12 @@ export function walkmap(w) {
   /* what is built later on (two.js): f(x, z, height or null) answers null: nobody walks there, a number: that high, undefined: as it was */
   const build = (x0, z0, x1, z1, f, what) => { for (let j = Math.max(0, Math.floor((z0 - w.z) / w.c)); j <= Math.min(w.nz - 1, Math.floor((z1 - w.z) / w.c)); j++) for (let i = Math.max(0, Math.floor((x0 - w.x) / w.c)); i <= Math.min(w.nx - 1, Math.floor((x1 - w.x) / w.c)); i++) { const at = j * w.nx + i, b = B[at], h = f(w.x + (i + .5) * w.c, w.z + (j + .5) * w.c, b === 255 ? null : w.lo + b * k); if (h === undefined) continue; B[at] = E[at] = h === null ? 255 : clamp(Math.round((h - w.lo) / k), 0, 254); K[at] = KIND.indexOf(h === null ? 'stone' /* no boat goes through it either */ : what || 'grass'); } };
   /* the trees: a trunk stops whoever walks, and nothing else of a tree does. Only those that this device draws: light leaves some out */
-  const T = w.trees || [], trees = []; for (let i = 0; i < T.length; i += 5) trees.push({ fir: T[i] & 1, rare: T[i] >> 1, x: T[i + 1] / 100, y: T[i + 2] / 100, z: T[i + 3] / 100, k: T[i + 4] / 100, r: (T[i] & 1 ? .17 : .20) * T[i + 4] / 100 }); const shut = new Map();
+  const T = w.trees || [], trees = []; for (let i = 0; i < T.length; i += 5) trees.push({ fir: T[i] & 1, rare: T[i] >> 1, x: T[i + 1] / 100, y: T[i + 2] / 100, z: T[i + 3] / 100, k: T[i + 4] / 100, r: (T[i] & 1 ? .22 : .29) * T[i + 4] / 100 /* as thick as the painted ones are at the knee (tests/felt.mjs) */ }); const shut = new Map();
   const trunks = light => { for (const [q, v] of shut) if (B[q] === 255) { B[q] = v[0]; E[q] = v[1]; } shut.clear(); for (const t of trees) { if (light && t.rare) continue; const I = Math.floor((t.x - w.x) / w.c), J = Math.floor((t.z - w.z) / w.c); for (let j = Math.max(0, J - 1); j <= Math.min(w.nz - 1, J + 1); j++) for (let i = Math.max(0, I - 1); i <= Math.min(w.nx - 1, I + 1); i++) { const q = j * w.nx + i; if (B[q] !== 255 && (i === I && j === J || Math.hypot(w.x + (i + .5) * w.c - t.x, w.z + (j + .5) * w.c - t.z) < t.r + .16)) { shut.set(q, [B[q], E[q]]); B[q] = E[q] = 255; } } } };
   const by = new Map(); for (const t of trees) { const R = (t.fir ? 1.6 : 1.9) * t.k; for (let i = Math.floor((t.x - R) / 4); i <= Math.floor((t.x + R) / 4); i++) for (let j = Math.floor((t.z - R) / 4); j <= Math.floor((t.z + R) / 4); j++) { const k = i * 1000 + j; if (!by.has(k)) by.set(k, []); by.get(k).push([t.x, t.z, R]); } }
   const boughs = (x, z) => { const L = by.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)); return !!L && L.some(t => Math.hypot(t[0] - x, t[1] - z) < t[2]); };
-  return { free, height, slide, way, kind, slope, clear, block, blocks, build, trees, trunks, /* the same as if no tree stood here: for whoever goes round a trunk exactly (move-ground.js) */ open: (x, z) => free(x, z) || shut.has(Math.floor((z - w.z) / w.c) * w.nx + Math.floor((x - w.x) / w.c)), boughs, w };
+  return { /* what a part of its own puts there after the village and what may change (the village's tree): { x, z, r, at(x, z) } answers how high its ground lies there, how high it is solid, how high its leaves reach, each in
+     metres or -99. Feet, wheels and wings all ask it (move-ground.js, square-ride.js). Whoever shuts a place with build() says here what stands on it, or one goes through it (the owner, 30 Dec 2026) */ later: [], free, height, slide, way, kind, slope, clear, block, blocks, build, trees, trunks, /* the same as if no tree stood here: for whoever goes round a trunk exactly (move-ground.js) */ open: (x, z) => free(x, z) || shut.has(Math.floor((z - w.z) / w.c) * w.nx + Math.floor((x - w.x) / w.c)), boughs, w };
 }
 /* o.light: a phone's or a weak chip's version from the start. o.late: a function that says how many of the later files may come (0, 1, 2) */
 /* how fast the water runs, and where to: the village's river goes round the park from west to east */

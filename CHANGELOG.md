@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌳 [2.932.0] — 2026-12-30 AEDT — The tree's bed is real ground, and a grown tree stops a car
+
+- **Why:** a board went through the ring of stones round the village's tree and sank into its soil (seen by the owner), and nobody should pass over the tree once it is too big. The tree is drawn after the village, so the map knew only that people don't walk to it.
+- **New:** up over the stones, across the soil and down again, on foot and on wheels. The small sprout bends away and springs back, on one's own screen only. From the first trunk on the tree is solid, as thick as it is drawn; whoever stands there when it grows is set softly beside it.
+- **Mended** all over the world: lamps, benches, logs, signs, cones and the scarecrow one could go through, the hall on the summit felt three metres off, the mill's walls on weak devices, floors one sank into.
+- **Check:** tests/felt.mjs (new, in run-all) draws the whole world from 259 places and compares it with what wheels and feet feel; unseen.mjs sees floors one sinks into.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## ✨ [2.931.0] — 2026-12-30 AEDT — A bench for two, a photo from it, and straight paths
 
 - **Benches**: all 40 in the world stay in the picture while somebody sits on them, have room for two (beside a friend, a stranger or the helper), and have a "Photo" button ("Stand up" is behind "+1"; the stick and Jump stand up too). The picture is taken from behind: both backs, the whole bench, the view, a level horizon, no buttons or names. It stays on the player's own device.

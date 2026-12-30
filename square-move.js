@@ -78,6 +78,8 @@ export function moves(o) {
     /* somebody else takes me over: a seat, a ride, a tapped way */
     /* down from the air, off a ride: on they run, with the speed they came in with, wherever that is */
     from(p, k) { if (net) net.clear(); soon = null; line = null; dest = null; own = p.way; s = T.start(k.x, k.y, k.z, k.q); s.vx = Math.sin(k.q) * k.v; s.vz = Math.cos(k.q) * k.v; if (k.vy != null) s.vy = k.vy; s.fin = !!SWIMS[p.w.id]; s.out = k.v > 2; if (k.y > H.floor(k.x, k.z, k.y) + .25 || H.sea(k.x, k.z) !== null) { s.on = false; s.mode = 'air'; s.off = 0; s.press = 9; } p.mv = { s, flat: 0, roll: -1, cam: k.y }; if (p.act && p.act.still) p.stop(); },
+    /* something has grown to where they stand (the village's tree): softly aside, away from its middle c, to r metres from it */
+    aside(p, c, r) { let a = p.x - c[0], b = p.z - c[1]; const l = Math.hypot(a, b); if (l < .05) { a = Math.sin(p.q); b = Math.cos(p.q); } else { a /= l; b /= l; } if (!s) M.from(p, { x: p.x, y: p.y || H.floor(p.x, p.z, 1), z: p.z, q: p.q, v: 0 }); const x = c[0] + a * r, z = c[1] + b * r; T.pull(s, [x, z, H.floor(x, z, s.y + .5)], true); s.grab.T = .55; s.grab.v = .4; },
     /* how many people are in the village just now */ many: 1,
     /* on the way to a spot no path leads to */ direct: false,
     drop() { if (net) net.clear(); soon = null; s = null; line = null; dest = null; }, 

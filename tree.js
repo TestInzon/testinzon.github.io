@@ -40,7 +40,7 @@ function need(ver, before){
   css("world-verse.css", ver); return Promise.resolve(before).catch(function(){}).then(function(){ return [["TPReview", "review.js"], ["TPWorld", "world-verse.js"], ["TPGoals", "goals.js"], ["TPVerses", "verse-source.js"]].reduce(function(p, e){ return p.then(function(){ if (root[e[0]]) return; return document.querySelector('script[src^="' + e[1] + '"]') ? until(function(){ return root[e[0]]; }, 9000) : get(e[1] + ver); }); }, Promise.resolve()); });
 }
 root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
-  var K = root.TPTreeCore, V = o.V, T = null, P = null, dead = false, near = false, shown = -1, showT = 0, showAt = 0, pouring = 0, mine = null, sug = [], sugI = 0, sugFor = "", learned = {}, walking = null, asked = false, viewing = 0, reading = false, fresh = true, back = "", A;
+  var K = root.TPTreeCore, V = o.V, T = null, P = null, dead = false, near = false, shown = -1, showT = 0, showAt = 0, pouring = 0, mine = null, sug = [], sugI = 0, sugFor = "", learned = {}, walking = null, asked = false, viewing = 0, BED = null, reading = false, fresh = true, back = "", A;
   function ko(){ return o.lang() === "ko"; }
   function t(k, x){ return W[k][ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, q){ return x && x[q] !== undefined ? x[q] : m; }); }
   function esc(s){ return escapeHTML(String(s == null ? "" : s)); }
@@ -159,8 +159,13 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
   function seen(C){ var m = me(); if (dead || !m) return null; var a = Math.atan2(m.x - AT[0], m.z - AT[1]), h = T ? T.high : 0, tallWin = C.aspect < 1 ? 1 : 0, r = 6.1 + Math.min(h, 7) * .34 + tallWin * 2.3, q = a + side * TURN; return { eye: [AT[0] + Math.sin(q) * r, 1.95 + tallWin * .5 - Math.min(.5, h * .06), AT[1] + Math.cos(q) * r], at: [AT[0] + Math.sin(a) * (1.7 + tallWin * .6), .85 + Math.min(h, 9) * .30, AT[1] + Math.cos(a) * (1.7 + tallWin * .6)] }; }
 
   /* ── every picture ── */
-  var drank = 0, look = 0; function step(dt){
-    if (dead || !T) return; var g = V.ground, E = g.eye(), M = g.aim(), m = me(), D = Math.hypot(E[0] - M[0], E[1] - M[1], E[2] - M[2]), c = V.canvas; T.step(dt, { day: V.time, eye: D, open: !!m && !V.look.view && T.hides([E[0] - AT[0], E[1], E[2] - AT[1]], [m.x - AT[0], m.y + 1, m.z - AT[1]]), px: [c.width, c.height] }); P.draw(dt);
+  /* whoever comes past a sprout bends it (tree3d.js, brush). And when the trunk has grown to where I stand, I am set softly beside it: on foot here, a ride moves aside by itself (ride-core.js, out) */
+  function touched(){
+    var L = []; V.G.people.forEach(function(p){ if (!p || Math.abs(p.x - AT[0]) > 3 || Math.abs(p.z - AT[1]) > 3 || (p.y || 0) > 1.4) return; L.push([p.x - AT[0], p.z - AT[1], p.riding ? .9 + Math.min(.9, p.riding.V ? p.riding.V.long * .6 : .5) : .75]); }); T.brush(L);
+    var m = me(); if (!m || m.riding || !T.trunk || dist(m) > T.trunk + .30 || (m.y || 0) > 1.2 || !(V.moves && V.moves.aside)) return; if (T.trunk !== thick){ thick = T.trunk; V.moves.aside(m, AT, T.trunk + .45); }
+  }
+  var drank = 0, look = 0, thick = 0; function step(dt){
+    if (dead || !T) return; var g = V.ground, E = g.eye(), M = g.aim(), m = me(), D = Math.hypot(E[0] - M[0], E[1] - M[1], E[2] - M[2]), c = V.canvas; T.step(dt, { day: V.time, eye: D, open: !!m && !V.look.view && T.hides([E[0] - AT[0], E[1], E[2] - AT[1]], [m.x - AT[0], m.y + 1, m.z - AT[1]]), px: [c.width, c.height] }); P.draw(dt); touched(dt);
     if (walking && m){ var w = walking; if (!m.going) w.still += dt; else w.still = 0; if (w.at && Math.hypot(m.x - w.at[0], m.z - w.at[1]) < .3 && w.still > .12 || w.still > 1.2 || Date.now() - w.t > 9000) pour(); }
     if (V.look.view === seen && Date.now() - viewing > P.LONG + 1500 || V.look.view === seen && m && m.going && Date.now() - viewing > 400) view(false);
     if ((look -= dt) > 0) return; look = .7; var d = dist(m); if (!near && d < 17){ near = true; N.watch(true); if (!asked){ asked = true; } } else if (near && d > 24){ near = false; N.watch(false); }
@@ -169,7 +174,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
   function enter(){ N.watch(near = true); if (floats()) talk(); else o.open("tree"); ready().catch(function(){ sort(true); draw(); }); }
   async function stand(){
     var q = o.ver || "", M = await Promise.all([import("./tree3d.js" + q), import("./tree-can3d.js" + q)]); if (dead) return; T = await M[0].villageTree({ lite: V.light, calm: o.calm, ball: 400, x: AT[0], z: AT[1] }); if (dead) return T.end(); 
-    var R = T.R + .34; V.map.build(AT[0] - R, AT[1] - R, AT[0] + R, AT[1] + R, function(x, z){ return Math.hypot(x - AT[0], z - AT[1]) < R ? null : undefined; }); if (V.rebuilt) V.rebuilt(); if (me()) V.G.rise();
+    var R = T.R + .34; V.map.build(AT[0] - R, AT[1] - R, AT[0] + R, AT[1] + R, function(x, z){ return Math.hypot(x - AT[0], z - AT[1]) < R ? null : undefined; }); /* who walks by himself goes round it; what stands there for feet, wheels and wings: the stones, the soil, the trunk (tree3d.js, at) */ V.map.later.push(BED = { x: AT[0], z: AT[1], r: 9, at: function(x, z){ return T ? T.at(x - AT[0], z - AT[1]) : [-99, -99, -99]; } }); if (V.rebuilt) V.rebuilt(); if (me()) V.G.rise();
     V.S.add(T.group); V.P.put(T.group, V.here, AT[0], 0, AT[1], 0); P = M[1].pouring({ V: V, x: AT[0], z: AT[1], lite: V.light, calm: o.calm, clock: o.clock, dots: function(){ return V.canvas.height; }, top: function(){ return Math.min(6, T.high * .7 + .3); }, fell: function(id, x, z){ T.wet(x - AT[0], z - AT[1]); setTimeout(function(){ if (dead || !T) return; drank = Date.now(); T.pulse(id === "me" ? 1 : .7); }, 1300); }, sound: function(n, id){ var p = V.G.people.get(id); if (id === "me" || p && me() && Math.hypot(p.x - me().x, p.z - me().z) < 14) o.play("treePour", { soft: id !== "me" }); } });
     if (N.known) grow(true); else T.set(0); T.group.visible = N.known; V.also.push(step); var on = setInterval(function(){ if (dead || N.known){ clearInterval(on); if (!dead) T.group.visible = true; } }, 200); entry(); }
   A = { card: card, press: press, heard: heard, icon: ICON, net: N, state: state, step: step, get T(){ return T; }, get P(){ return P; }, recite: recite,
@@ -177,7 +182,7 @@ root.TPTree = { W: W, AT: AT, ICON: ICON, open: function(o){
     go: function(){ var m = me(); if (!m) return; if (dist(m) - 2.8 <= REACH) return enter(); var e = spot(); if (!e || V.walk(e[0], e[1], e[2]) === false) o.near.say(t("far"), { of: "tree" }); },
     flat: function(leaf){ if (leaf) return '<section class="tr-flat is-pick"><div class="tr-card">' + (/^pick:/.test(leaf) ? verses(+leaf.slice(5)) : chapters()) + "</div></section>"; var n = size(), p = PICS.filter(function(x){ return x <= n; }).pop() || 0; return '<section class="tr-flat"><img src="assets/square/tree-' + p + '.webp" alt="" width="800" height="600"><div class="tr-card">' + main(true) + "</div></section>"; }, ready: ready,
     get watering(){ return !!V && V.look.view === seen; },      // the world's buttons step aside meanwhile
-    end: function(){ dead = true; clearTimeout(showT); document.removeEventListener("tp-verses-change", other); N.end(); if (V && V.look.view === seen) V.look.view = null; if (F) F.leave(); if (P) P.end(); if (T) T.end(); T = P = null; if (o.near) o.near.drop("tree"); } };
+    end: function(){ dead = true; clearTimeout(showT); document.removeEventListener("tp-verses-change", other); N.end(); if (V && V.look.view === seen) V.look.view = null; if (F) F.leave(); if (P) P.end(); if (T) T.end(); if (BED && V.map.later.indexOf(BED) >= 0) V.map.later.splice(V.map.later.indexOf(BED), 1); T = P = null; if (o.near) o.near.drop("tree"); } };
   function other(){ if (sugFor){ sort(true); draw(); } } document.addEventListener("tp-verses-change", other);
   N.go(); if (V) A.ready3d = stand().catch(function(e){ console.warn("tree", e); }); else { N.watch(true); ready().catch(function(){ sort(true); draw(); }); }
   return A;

@@ -61,6 +61,7 @@ export function field3d(o) {
     q.userData.at = L; q.userData.no = A; if (K.still) K.still.like(G, L, q); /* only those one sees are drawn, all have a shadow */ G.setAttribute('iNo', new THREE.InstancedBufferAttribute(A, 1)); q.frustumCulled = false; q.matrixAutoUpdate = false; q.name = name; g.add(q); return q; };
   const turned = (x, z, q, no) => ({ x, z, q, no, y: F.ground(x, z) }), small = plate(post(.21, .15, .035, .30), .21, .15, .30, .035, beds.map(b => turned(b.x + (b.c < 12 ? -1 : 1) * 1.0, b.z + .56, b.c < 12 ? -.5 : .5, b.v)), 'numbers');
   const big = plate(post(.62, .46, .09, .95), .62, .46, .95, .09, land.w.book.strips.map(s => turned(s[1] - s[3] * 2.3, s[2] + .8, -s[3] * 1.05, s[0])), 'chapters');
+  for (const e of big.userData.at) F.put({ x: e.x, z: e.z, r: .16, y0: e.y - .3, y1: e.y + 1.15, what: 'sign', stand: true });
   const stand = (q, L) => { let n = 0; for (const e of L) { D.position.set(e.x, e.y, e.z); D.rotation.set(0, e.q, 0); D.scale.setScalar(1); D.updateMatrix(); q.setMatrixAt(n, D.matrix); q.userData.no[n++] = e.no; } q.count = n; q.visible = n > 0; q.instanceMatrix.needsUpdate = true; q.geometry.attributes.iNo.needsUpdate = true; }; stand(big, big.userData.at);
 
   /* ── what is ready today: a soft light over the bed, by night a lantern's warmth; and on the beds one could sow next a small bag of seed */
