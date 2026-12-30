@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.909.0] — 2026-12-30 AEDT — Roo and Wally hop on both hind legs, as they should
+
+- **walk3d.js:** bounds(): their own gait behind stride(), same answers; loose() puts legs back in place while the feet don't carry
+- **square-move.js, characters3d.js:** hind legs together in every mv pose, in "jump" and on walls; in water they kick in turn, for everybody
+- **crowd3d.js, tools/crowd-pictures.mjs, assets/square/crowd*.webp:** they hop in the crowd as well
+- **ride3d.js:** flatter hops under the glider
+- **tests:** check-v2-hop, clip stage "hop"
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 📌 [2.908.0] — 2026-12-30 AEDT — A job with friends on the noticeboard, a new one every Monday
 
 - Three jobs take turns, a new one every Monday, 00:00 in Sydney for everybody: **The big fish order** (30 fish together, the merchant in Harvest pays 9 a fish, more than anybody), **One chapter together** (every verse of it, said by one of the friends), **The travelling letter** (carried from the postie to the lake, the Mountain, Harvest and the circuit, a stretch each).

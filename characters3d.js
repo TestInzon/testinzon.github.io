@@ -92,7 +92,7 @@ export const KIND_POSES = {
 
 /* wings clap in their own way: flat sides facing, tips together in front, below the face, the lighter feathers in sight */
 const beat = palm => { const q = { a: [.05, -.30, .95], f: [-.85, .02, .52], palm, curl: 0 }; return { clap: { L: q, R: q, fan: 0 } }; };
-export const OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95), wally: { droop: { L: { a: [.36, -.92, .16], f: [.02, -.86, .52] }, R: { a: [.36, -.92, .16], f: [.02, -.86, .52] } } } }; // Wally's paws hang in front of his broad thighs, not in them
+export const OWN_POSES = { koki: beat(.9), kiki: beat(-1.2), maggie: beat(.95), /* a kangaroo's hind legs leave the ground as one */ roo: { jump: { legL: .5, legR: .5 } }, wally: { jump: { legL: .5, legR: .5 }, droop: { L: { a: [.36, -.92, .16], f: [.02, -.86, .52] }, R: { a: [.36, -.92, .16], f: [.02, -.86, .52] } } } }; // Wally's paws hang in front of his broad thighs, not in them
 
 /* where the wrists are when the palms meet, from the body's own middle: half a hand's thickness to the side, up, ahead (and how much wider than the others they open) */
 const CLAP = { wommy: [.066, .94, .48], lumi: [.066, .95, .48], koda: [.052, .90, .46], paddy: [.112, .97, .54], roo: [.050, .95, .42], wally: [.043, .72, .42], finn: [.054, .87, .42], koki: [.135, .46, .38, 1.3], kiki: [.185, .84, .69, 2.4], maggie: [.42, .70, .66, 1.3] };

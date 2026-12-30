@@ -63,7 +63,8 @@ const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.
    away from it, it is lifted, carried on and set down ahead. Legs reach for their feet, hips sink a little as they stride, and arms, chest and
    a spring do the rest. So nothing slides, whatever way and however fast somebody goes, and a turn on the spot is a shuffle */
 export function stride(w, calm, landed) {
-  const HOPS = /^(roo|wally)$/.test(w.id), BIRD = { koki: 1, sunny: 1, kiki: 1, maggie: 1 }[w.id] === 1; let sp = 0; const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0; const px = B.root.position.x;
+  if (/^(roo|wally)$/.test(w.id)) return bounds(w, calm, landed);
+  const HOPS = false, BIRD = { koki: 1, sunny: 1, kiki: 1, maggie: 1 }[w.id] === 1; let sp = 0; const B = w.bones, q = new THREE.Vector3(), rest = {}, L = ['L', 'R'].filter(k => B['leg' + k]), F = {}; let ph = 0, was = null, ts = 0, tv = 0, os = 0, ov = 0, twist = 0, lean = 0, bank = 0, sway = 0, go = 0, low = 0, hop = 0; const px = B.root.position.x;
   const hip = k => rest[k] || (rest[k] = (() => { const p = new THREE.Vector3(); let b = B['leg' + k]; while (b && b !== w.root) { p.add(b.position); b = b.parent; } const s = w.root.scale.y; return { x: p.x * s, z: p.z * s, y: Math.max(.12, p.y * s), at: B['leg' + k].position.clone() }; })());
   const under = (k, x, z, yaw) => { const h = hip(k), c = Math.cos(yaw), s = Math.sin(yaw); return [x + h.x * c + h.z * s, z - h.x * s + h.z * c]; };
   const G = {
@@ -97,7 +98,50 @@ export function stride(w, calm, landed) {
       for (const k of ['L', 'R']) { const m = B['arm' + k], e = B['fore' + k], g = k === 'L' ? 1 : -1, o = W[k] ? Math.atan2(W[k].ahead, hip(k).y) : -.34 * Math.cos(Math.PI * ph) * g * Math.sign(hop); if (!m) continue; const r = o * swing - (ts + sway * 2.6 * (1 - Math.min(1, go))) * g * k0;      // the arm goes back as its own leg goes ahead
         _a.setFromEuler(_e.set(r, 0, os * g * k0)); _b.copy(m.quaternion); m.quaternion.premultiply(_a);
         if (e && run > .01) { _c.setFromAxisAngle(_x, -.85 * run); e.quaternion.copy(_b.multiply(e.quaternion).premultiply(_c)).premultiply(_b.copy(m.quaternion).premultiply(_a.invert()).invert()); } } },
+    /* the feet don't carry just now (in the air, in water): legs back in their places */ loose() { for (const k of L) if (rest[k]) B['leg' + k].position.lerp(rest[k].at, .4); },
     off() { B.root.position.x = px; for (const k of L) { const l = B['leg' + k]; if (rest[k]) l.position.copy(rest[k].at); l.rotation.order = 'XYZ'; const f = B['foot' + k]; if (f) f.rotation.z = 0; } if (B.head) B.head.rotation.z = 0; }
+  };
+  return G;
+}
+/* Kangaroos and wallabies don't walk (the owner, 30 Dec 2026: "standard kangaroos and wallabies cannot walk one hind foot after the other, as their back legs are built to move
+   together as a pair"). Both hind feet stand and leave the ground as one: small soft hops when slow, long bounds when fast. The beat hardly changes with the speed, the bounds get longer, and the
+   feet stand for a smaller part of each. The body tips forward from the hip, the tail swings against the legs, the short arms are held at the chest, the ears follow. Creeping along and turning on the
+   spot they go on five: front paws and tail carry while both hind legs swing through. Where the body is and how fast it goes is nobody's business here: the same as for everybody else, and so is
+   what the camera looks at (p.y never hops). The same things are answered as by stride */
+function bounds(w, calm, landed) {
+  const ROO = w.id === 'roo', TOE = .17, B = w.bones, L = ['L', 'R'], F = { L: { t: 1, up: 0 }, R: { t: 1, up: 0 } }, C = { x: 0, z: 0, q: 0 }, rest = {}, px = B.root.position.x, pz = B.root.position.z, k0 = calm ? .45 : 1, mix = (a, b, t) => a + (b - a) * t;
+  const hip = k => rest[k] || (rest[k] = (() => { const p = new THREE.Vector3(); let b = B['leg' + k]; while (b && b !== w.root) { p.add(b.position); b = b.parent; } const s = w.root.scale.y; let low_ = 0; if (B['foot' + k]) for (let b = B['foot' + k]; b && b !== B['leg' + k]; b = b.parent) low_ -= b.position.y; return { x: p.x * s, z: p.z * s, y: Math.max(.12, p.y * s), /* from the hip to the ankle */ to: Math.max(.10, low_ * s), at: B['leg' + k].position.clone() }; })());
+  let was = null, ph = 0, on = false, air = false, go = 0, slow = 0, five = 0, r0 = [0, 0], y_ = 0, dip = 0, tuck = 0, lean = 0, rock = 0, bank = 0, twist = 0, tip = 0, tv = 0, ear = 0, ev = 0, last = 0, held = 0, D = .45, u_ = 0, small = 0, ts = 0, tw = 0, ot = 0, hy = null, hv = 0, since = 0;
+  const beat = v => (ROO ? 2.05 : 2.5) * (v < 1.2 ? mix(1.12, 1, v / 1.2) : 1 + clamp((v - 3) * .045, 0, .16)), high = v => (ROO ? 1 : .84) * (v < 1.5 ? mix(.03, .08, v / 1.5) : v < 3.4 ? mix(.08, .13, (v - 1.5) / 1.9) : mix(.13, .21, clamp((v - 3.4) / 2.6, 0, 1)));
+  const G = {
+    feet: F, /* with something on that would swing along, a glider over the head, they go flatter: 0 to 1 */ soft: 1, get speed() { return go; }, here() { was = null; }, get turned() { return twist; }, get hop() { return { air, y: y_, five, ph }; },
+    step(dt, x, z, yaw, vx, vz, look) {
+      since += dt; const h = hip('L'), s = Math.sin(yaw), c = Math.cos(yaw), hx = x + s * h.z, hz = z + c * h.z; if (was === null) { was = yaw; C.x = hx; C.z = hz; C.q = yaw; ph = 0; on = air = false; y_ = tuck = dip = 0; }
+      const v = Math.hypot(vx, vz), om = clamp(turnTo(was, yaw) / Math.max(dt, .004), -7, 7); was = yaw; go += (v - go) * (1 - Math.exp(-dt * (v > go ? 24 : 10))); ot += (Math.abs(om) - ot) * (1 - Math.exp(-dt * 8));
+      const crawl = go > .10 && go < .80 && v < 1 || go <= .10 && ot > .7; slow = crawl ? Math.min(1, slow + dt * 3) : Math.max(0, slow - dt * 6); five += ((slow > .5 ? 1 : 0) - five) * (1 - Math.exp(-dt * (slow > .5 ? 7 : 11)));
+      const moving = go > .10, off = Math.hypot(C.x - hx, C.z - hz), askew = Math.abs(turnTo(C.q, yaw)); if (!on && (moving || off > .07 || askew > .34)) { on = true; ph = moving ? D * .55 : D * .4; small = moving ? 1 : clamp(.4 + askew * .5 + off * 2, .4, 1); }
+      const f = beat(go) * (1 - .38 * five), H_ = (moving ? high(go) : .05 * small) * (1 - .78 * five) * k0 * G.soft; D = five > .5 ? .5 : go < 1 ? .46 : mix(.46, .24, clamp((go - 1) / 5, 0, 1));
+      if (on) { ph += dt * f;
+        if (!air && (ph >= D || off > h.y * .80 && (C.x - hx) * vx + (C.z - hz) * vz < 0)) { air = true; ph = Math.max(ph, D); r0 = [C.x - hx, C.z - hz]; }
+        if (ph >= 1) { ph -= 1; air = false; const q = moving ? D / f * .5 : 0; C.x = hx + vx * q; C.z = hz + vz * q; C.q = yaw; if (landed) landed(Math.max(go, .15)); if (!moving) { on = false; ph = 0; } } }
+      if (air) { const u = u_ = clamp((ph - D) / (1 - D), 0, 1), e = soft(clamp((u - .10) / .90, 0, 1)), q = moving ? D / f * .5 : 0; C.x = hx + r0[0] * (1 - e) + vx * q * e; C.z = hz + r0[1] * (1 - e) + vz * q * e; C.q += turnTo(C.q, yaw) * (1 - Math.exp(-dt * 14)); y_ = 4 * u * (1 - u) * H_; tuck = Math.sin(Math.PI * u) * h.y * (.10 + .24 * clamp(go / 4, 0, 1)) * (five > .5 ? .5 : 1); dip = 0; }
+      else { const u = on ? clamp(ph / D, 0, 1) : 0; y_ = 0; tuck = 0; dip = on ? Math.sin(Math.PI * u) * h.y * (.07 + .13 * clamp(go / 4, 0, 1)) * (1 - five) * k0 : dip * Math.exp(-dt * 12); }
+      /* both feet are one: each stands beside the same spot, whichever way the body has turned meanwhile */
+      for (const k of L) { const w_ = hip(k).x, a = F[k]; a.x = C.x + w_ * c; a.z = C.z - w_ * s; a.q = C.q; a.t = air ? u_ : 1; a.up = air ? y_ + tuck : 0; }
+      const run = clamp((go - .6) / 4.6, 0, 1); lean += ((moving ? .10 + .46 * run * G.soft : 0) * (1 - five) + .92 * five - lean) * (1 - Math.exp(-dt * 7)); const ahead = ((C.x - hx) * s + (C.z - hz) * c) / h.y; rock += (ahead * .13 * (1 - five) - rock) * (1 - Math.exp(-dt * 22));
+      /* the tail against the legs, a little behind them */ const want = clamp(ahead, -.8, .8) * (.70 * (1 - five) + .16 * five); tv += ((want - tip) * 260 - tv * 20) * Math.min(dt, .03); tip += tv * Math.min(dt, .03);
+      const vy = (y_ - dip - last) / Math.max(dt, .004); last = y_ - dip; ev += ((clamp(-vy * .16, -.30, .22) - .16 * run - ear) * 150 - ev * 15) * Math.min(dt, .03); ear += ev * Math.min(dt, .03); held += ((moving || five > .1 ? 1 : 0) - held) * (1 - Math.exp(-dt * 8));
+      tw += ((-clamp(om, -4, 4) * .16 - ts) * 90 - tw * 11) * Math.min(dt, .03); ts += tw * Math.min(dt, .03); twist += (clamp(look * .34, -.30, .30) - twist) * (1 - Math.exp(-dt * 8)); bank += (clamp(om * go * .02, -.14, .14) - bank) * (1 - Math.exp(-dt * 5)); },
+    wear(x, z, yaw) { if (was === null) return; const R = w.root, sc = R.scale.y, h = hip('L'), s = Math.sin(yaw), c = Math.cos(yaw), dx = C.x - x - s * h.z, dz = C.z - z - c * h.z, ahead = dx * s + dz * c, side = dx * c - dz * s, leg = h.y, to = h.to, far = Math.min(Math.hypot(ahead, side), to * .93), sink = to - Math.sqrt(to * to - far * far); /* the hips come down as the legs reach out, and rise over them */ const raw = y_ - dip - sink, d_ = Math.min(.05, since); since = 0; if (hy === null || Math.abs(raw - hy) > .6) { hy = raw; hv = 0; } for (let i = 0; i < 4; i++) { hv += ((raw - hy) * 1500 - hv * 66) * d_ / 4; hy += hv * d_ / 4; } const give = hy - raw; /* and they do it softly: the knees take what is left over, the feet stay where they are */
+      const tilt = (lean + rock) * k0, drop = five * leg * .34, q = B.root; q.rotation.x += tilt; q.rotation.z -= bank * k0; q.position.x = px; /* round the hip, so the feet stay where they stand */ q.position.y += (hy - drop + leg - leg * Math.cos(tilt)) / sc; q.position.z = pz - leg * Math.sin(tilt) / sc;
+      if (B.chest) { B.chest.rotation.y += twist; B.chest.rotation.x += .10 * five; } if (B.head) { B.head.rotation.y -= twist; B.head.rotation.x -= tilt * .82 + .10 * five; }
+      for (const k of L) { const l = B['leg' + k], foot = B['foot' + k], reach = to - sink, a = Math.atan2(ahead, reach), b = Math.atan2(side, reach), push = air ? Math.max(0, 1 - u_ * 3.2) : clamp((ph / D - .55) / .45, 0, 1) * (on ? 1 : 0), run = clamp(go / 3, 0, 1), heel = .85 * push * run * (1 - five); l.position.copy(hip(k).at); l.position.y += (dip + drop + tuck - give + /* up on the toes before they leave the ground */ TOE * Math.sin(heel) + hip(k).x * Math.sin(bank * k0)) / sc; l.rotation.set(-a - tilt, clamp(turnTo(yaw, C.q), -.5, .5), b, 'YXZ'); if (foot) { foot.rotation.x = a * (air ? .85 : 1) + heel - (air ? .34 * Math.sin(Math.PI * clamp((u_ - .35) / .65, 0, 1)) * run : 0); foot.rotation.z = -b * .8 + bank * k0; } }
+      if (B.tail1) { B.tail1.rotation.x += (tip - tilt * .62) * k0 - .30 * five; B.tail1.rotation.y += ts * .8; } if (B.tail2) { B.tail2.rotation.x += (tip * .75 + .10 * held) * k0 + .30 * five; B.tail2.rotation.y += ts * 1.1; }
+      for (const k of L) if (B['ear' + k]) B['ear' + k].rotation.x += ear * k0;
+      const step = five * clamp(ahead / leg, -.6, .6); for (const k of L) { const m = B['arm' + k], e = B['fore' + k], g = k === 'L' ? 1 : -1; if (!m) continue; const r = held * (1 - five) * (-.42 - tip * .22) + five * (-.62 + step * .8) - ts * g * .6; _a.setFromEuler(_e.set(r, 0, 0)); _b.copy(m.quaternion); m.quaternion.premultiply(_a);
+        if (e) { _c.setFromAxisAngle(_x, -(1.15 + tip * .2) * held * (1 - five) - .1 * five); e.quaternion.copy(_b.multiply(e.quaternion).premultiply(_c)).premultiply(_b.copy(m.quaternion).premultiply(_a.invert()).invert()); } } },
+    /* the feet don't carry just now (in the air, in water): legs back in their places */ loose() { for (const k of L) if (rest[k]) B['leg' + k].position.lerp(rest[k].at, .4); },
+    off() { B.root.position.x = px; B.root.position.z = pz; for (const k of L) { const l = B['leg' + k]; if (rest[k]) l.position.copy(rest[k].at); l.rotation.order = 'XYZ'; const f = B['foot' + k]; if (f) f.rotation.z = 0; } if (B.head) B.head.rotation.z = 0; }
   };
   return G;
 }

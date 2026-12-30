@@ -11,6 +11,10 @@ export const ALLOW = [
   { s: "move", who: "maggie", a: "^ear piece magpie-ticket$", b: "^own$", deep: .06, why: "the ticket is tucked behind the cap's edge" },
   { s: "move", who: "koda", a: "^hand[LR]$", b: "^ear piece koala-sign$", deep: .08, why: "a raised hand brushes the little sign at the ear" },
   /* on the long slide down the Mountain */
+  { s: "hop", who: "wally", a: "^(trunk|leg|foot|tail)$", b: "^body piece wallaby-bee$", deep: .30, why: "the bee's round skirt swings with both legs at once and folds round them; looked at from every side at every speed, 30 Dec 2026: nothing of it is lost and no fur comes through but a crumb at the tail" },
+  { s: "hop", who: "roo", a: "^foot$", b: "^body piece kangaroo-robe$", deep: .08, why: "turning on the spot low on five, the heel brushes the robe's hem" },
+  { s: "hop", who: "roo", a: "^head$", b: "^body piece kangaroo-sheaf$", deep: .17, why: "low on five the head is held up towards the sheaf on the back, whose straw gives way" },
+  { s: "ride", who: "roo|wally", a: "^(leg|trunk)$", b: "^its straps$", deep: .11, why: "hopping with the glider folded on the back, the straps press into the fur as the body tips forward" },
   { s: "move", say: "mvSlide", a: "^(hand|forearm|arm)[LR]$", b: "^ear piece ", deep: .05, why: "with both wings up in joy a feather brushes what sits at the ear" },
   { s: "slide", a: "^(foot|leg|trunk|tail|body)$", b: "^the slide's floor$", deep: .11, why: "whoever sits in a round trough touches it with both feet and the seat at once: soles and fur press into the boards" },
   { s: "slide", a: "^(ear|head)$", b: "^out over the rim$", deep: .22, why: "a wide head, hat or ear leans in over the inner rim of a steep bend, a metre above it" },

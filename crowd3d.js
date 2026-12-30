@@ -9,7 +9,7 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 export const SHEET = { WHO: ['dolphin', 'wombat', 'turtle', 'cockatoo', 'koala', 'platypus', 'kookaburra', 'magpie', 'kangaroo', 'wallaby'], SIDES: 5, STEPS: 3, COLS: 13, ROWS: 12, CELL: [2.4, 2.4] };
 const MOST = 100, PACE = 2.1, TAU = Math.PI * 2, turn = a => a - Math.round(a / TAU) * TAU;
 export async function crowd(o) {
-  const { WHO, SIDES, STEPS, COLS, ROWS, CELL } = SHEET, T = await new THREE.TextureLoader().loadAsync('assets/square/crowd' + (o.light ? '-light' : '') + '.webp?v=1'); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = o.light ? 1 : 4; T.generateMipmaps = true; T.minFilter = THREE.LinearMipmapLinearFilter; T.flipY = false;
+  const { WHO, SIDES, STEPS, COLS, ROWS, CELL } = SHEET, T = await new THREE.TextureLoader().loadAsync('assets/square/crowd' + (o.light ? '-light' : '') + '.webp?v=2'); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = o.light ? 1 : 4; T.generateMipmaps = true; T.minFilter = THREE.LinearMipmapLinearFilter; T.flipY = false;
   const at = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), how = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2); at.setUsage(THREE.DynamicDrawUsage); how.setUsage(THREE.DynamicDrawUsage);
   const quad = flat => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(flat ? [-.6, 0, -.52, .6, 0, -.52, .6, 0, .52, -.6, 0, .52] : [-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex(flat ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]); g.setAttribute('aAt', at); g.setAttribute('aHow', how); g.instanceCount = 0; return g; };
   const uDay = { value: 1 }, uEye = { value: new THREE.Vector3() }, body = new THREE.ShaderMaterial({ transparent: true, uniforms: { uMap: { value: T }, uDay, uEye },
@@ -28,8 +28,8 @@ export async function crowd(o) {
         /* never in a wall: whoever's way leads through one is not to be seen on that stretch */ if (!(p.t > 0)) { p.t = .25; p.ok = o.clear(p.x, p.z); p.y = o.height(p.x, p.z); } p.t -= dt; if (p.going) p.y += (o.height(p.x, p.z) - p.y) * (1 - Math.exp(-dt * 12));
         const near = Math.hypot(p.x - k.eye[0], p.z - k.eye[2]), to = p.want && p.ok && near > clear_ ? 1 : 0; p.in += Math.sign(to - p.in) * Math.min(Math.abs(to - p.in), dt / (o.calm ? .01 : .35)); p.d = near; if (!p.want && p.in <= 0) P.delete(id); }
       if (L.length !== P.size) L = [...P.values()]; L.sort((a, b) => b.d - a.d);
-      for (const p of L) { if (p.in <= 0) continue; const see = Math.atan2(k.eye[0] - p.x, k.eye[2] - p.z), a = turn(see - p.q), side = Math.min(SIDES - 1, Math.round(Math.abs(a) / (Math.PI / 4))), beat = Math.floor(p.far / .42) % 4, s = p.going ? [1, 0, 2, 0][beat] : 0;
-        at.setXYZW(n, p.x, p.y + (p.going && !o.calm && s === 0 ? .03 : 0), p.z, p.in); how.setXY(n, p.a * SIDES * STEPS + s * SIDES + side, a < 0 ? -1 : 1); n++; }
+      for (const p of L) { if (p.in <= 0) continue; const see = Math.atan2(k.eye[0] - p.x, k.eye[2] - p.z), a = turn(see - p.q), side = Math.min(SIDES - 1, Math.round(Math.abs(a) / (Math.PI / 4))), beat = Math.floor(p.far / .42) % 4, bound = p.a > 7 && p.going /* kangaroo and wallaby hop: down on both feet, then through the air */, u = bound ? (p.far / 1.05 % 1 - .4) / .6 : 0, s = bound ? u > 0 ? 1 : 2 : p.going ? [1, 0, 2, 0][beat] : 0;
+        at.setXYZW(n, p.x, p.y + (o.calm || !p.going ? 0 : bound ? u > 0 ? 4 * u * (1 - u) * .13 : 0 : s === 0 ? .03 : 0), p.z, p.in); how.setXY(n, p.a * SIDES * STEPS + s * SIDES + side, a < 0 ? -1 : 1); n++; }
       all.geometry.instanceCount = under.geometry.instanceCount = n; group.visible = n > 0; at.needsUpdate = how.needsUpdate = true;
     }, end() { group.removeFromParent(); for (const m of group.children) { m.geometry.dispose(); m.material.dispose(); } T.dispose(); } };
 }

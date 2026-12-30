@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.908.0';
-import { model } from './models3d.js?v=2.908.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.908.0';
-import { pack } from './ride-pack.js?v=2.908.0';
-import { friend } from './ride-two.js?v=2.908.0';
-import { spray, parted } from './spray.js?v=2.908.0';
-import { stride } from './walk3d.js?v=2.908.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.909.0';
+import { model } from './models3d.js?v=2.909.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.909.0';
+import { pack } from './ride-pack.js?v=2.909.0';
+import { friend } from './ride-two.js?v=2.909.0';
+import { spray, parted } from './spray.js?v=2.909.0';
+import { stride } from './walk3d.js?v=2.909.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -97,7 +97,7 @@ class Ride {
     else if (this.kind === 'car') { const h = w.info, k = 2.05 / (h.head.top - (h.sitDrop ?? .16)), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX'; g.position.set(.02, this.car.userData.cy - .1, 0); g.add(spin); spin.add(w.root); w.root.scale.setScalar(k); w.root.rotation.set(0, HP, 0); w.root.position.set(-.06, -.42, 0); w.pose('drive', { instant: true }).hold(this.car.userData.holds); window.Race3D.tuck(w); this.g = g; this.turnG = spin; }
     else { this.body.position.set(0, 0, 0); this.body.rotation.set(0, 0, 0); const m = mount(this.M, w); this.g = m.g; this.turnG = m.spin; if (this.M.seat.stand) w.root.rotation.y = HP + this.M.seat.face; }      // on a board the right foot stands in front and the left one pushes (the owner, 28 Dec 2026: "place their left foot on the ground intermittently to push the board forward")
     this.body.add(this.g); this.at = this.g.position.clone(); this.atZ = this.g.rotation.z; this.lines = this.kind === 'glider' ? w.straps[w.straps.length - 1] : null; this.k = w.root.scale.x; this.legs = null; if (!bareKind(this.kind)) w.express('happy', { hold: 1.2 }); w.step = () => this.wear();
-    if (this.kind === 'glider') { const g = this.M.root.children[0]; this.wing = this.wing || { g, p: g.position.clone(), r: g.rotation.z, s: g.scale.clone() }; this.legs = stride(w, this.o.calm, v => { if (!this.air && this.o.stepped) this.o.stepped(v); }); this.legs.at = null; }
+    if (this.kind === 'glider') { const g = this.M.root.children[0]; this.wing = this.wing || { g, p: g.position.clone(), r: g.rotation.z, s: g.scale.clone() }; this.legs = stride(w, this.o.calm, v => { if (!this.air && this.o.stepped) this.o.stepped(v); }); if (this.legs.hop) this.legs.soft = .4; this.legs.at = null; }
     if (this.kind === 'feet') this.legs = stride(w, this.o.calm, v => { if (this.o.stepped) this.o.stepped(v); });
   }
   leave() {
