@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.984.0';
-import { chapelBell } from './chapel-bell.js?v=2.984.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.984.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.984.0';
-import { lights, coat } from './world-still.js?v=2.984.0';
-import { shadows } from './world-shadow.js?v=2.984.0';
-import { worldWater, worldStream } from './world-water.js?v=2.984.0';
-import { wide } from './world-ground.js?v=2.984.0';
+import { sails, LONG } from './mill-sails.js?v=2.985.0';
+import { chapelBell } from './chapel-bell.js?v=2.985.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.985.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.985.0';
+import { lights, coat } from './world-still.js?v=2.985.0';
+import { shadows } from './world-shadow.js?v=2.985.0';
+import { worldWater, worldStream } from './world-water.js?v=2.985.0';
+import { wide } from './world-ground.js?v=2.985.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };

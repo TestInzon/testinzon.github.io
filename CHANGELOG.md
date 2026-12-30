@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.985.0] — 2026-12-30 AEDT — The round map shows today's 13 Overworld
+
+- The round map and the big one still showed the old roofs. Both pictures are taken anew: the Australian houses, the harbour with its boats, the round paths, and the lake's and the river's way to the open sea (assets/world/). No Firebase change.
+- tools/world-map.mjs holds the weather still, so that no shower lies over some of the tiles.
+
 ## ✨ [2.984.0] — 2026-12-30 AEDT — Home stands still as it opens, and shows 13 Overworld
 
 - **The bar and the menu are drawn once** (app-common.js `RRG.draw`): renderShell wrote them anew at every word from the account, so the two buttons beside the menu went out and faded in again up to three times. Now the elements stay and only what differs changes. A pill fades in only when it comes later than the first picture (`.tb-session.comes`)
