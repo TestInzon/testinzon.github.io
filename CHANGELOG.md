@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.964.0] — 2026-12-30 AEDT — A lobby can race at the circuit, and no race freezes
+
+- **Getting ready** for Fast & Victorious at the race day circuit: up to eight people and bots from one lobby race together there and go back to the lobby afterwards. The button in the lobby comes next.
+- **A freeze** that could stop the page for good in a race with friends is gone.
+- **Guests and hidden players** race with the others, and whoever loads slowly is waited for.
+- **Hints** about gifts and drifting show in races with friends too.
+
 ## 🎨 [2.963.0] — 2026-12-30 AEDT — Buttons and pills move as one piece, and both of you are whole in every chat
 
 - **The highlight pill takes its edge along:** on Light, Dark, Auto and every other row of choices the yellow pill slid while its shadow already stood at the goal

@@ -21,7 +21,7 @@ export function wide(M) {
   X.top = (x, z) => room(x) ? I().top(x - 5000, z) : out(x, z) ? L.top(x, z) : M.height(x, z);
   X.crown = (x, z) => room(x) ? -99 : out(x, z) ? L.crown(x, z) : -99; /* how high the leaves over it reach: whoever comes down from above lands on them */
   X.level = (x, z) => out(x, z) ? L.level : M.w.water ?? -6.3;
-  X.solids = (x, z, r = 2) => L && !room(x) ? L.solids(x, z, r) : [];
+  X.solids = (x, z, r = 2) => L && !room(x) && Math.abs(x) + Math.abs(z) < 1e4 /* somewhere past all land the search would never end */ ? L.solids(x, z, r) : [];
   X.deep = (x, z) => room(x) ? 0 : out(x, z) ? L.deep(x, z) : M.kind(x, z) === 'water' ? Math.max(0, (M.w.water ?? -6.3) - M.height(x, z)) : 0;
   X.edge = (x, z) => { if (room(x)) return null; if (L) return L.edge(x, z); const r = Math.hypot(x, z); return r > R ? { x: -x / r, z: -z / r } : null; };
   X.slope = (x, z) => { if (!out(x, z)) return M.slope(x, z); const d = .5; return [(X.height(x + d, z) - X.height(x - d, z)) / (2 * d), (X.height(x, z + d) - X.height(x, z - d)) / (2 * d)]; };

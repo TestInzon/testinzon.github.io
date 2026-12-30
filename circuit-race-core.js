@@ -17,6 +17,8 @@
      order(list)                      who is where: [{ u, home }] → the list, the first one first
      write(o) read(line)              what a race says of itself: "1.start.5-9.seed.n.bots"
      wait(words)                      how long one reads together before the start, ms
+     call({ k, people, bots })        a race called from outside, by a lobby: one small object for all its pages, or null          called(call)  what is in it: verse, places, bots
+     line(o) unline(text)             what each racer of such a race says of themselves, all of it in one line, so that a line missed costs nothing. Both: circuit-race.js, "from outside"
    Checked by tests/check-v2-circuit-race.js. */
 (function(root){
 "use strict";
@@ -159,7 +161,29 @@ function write(o){ return "1." + Math.round(o.t).toString(36) + "." + o.k.replac
 function read(l){ var m = /^1\.([0-9a-z]{7,10})\.(\d{1,2})-(\d{1,2})\.([0-9a-z]{1,7})\.([4-8])\.([emh]{0,7})$/.exec(l || ""); if (!m) return null; var k = m[2] + ":" + m[3]; return many(k) && many(k) === +m[5] ? { t: parseInt(m[1], 36), k: k, seed: parseInt(m[4], 36) >>> 0, n: +m[5], bots: m[6] } : null; }
 /* p3 a push for whoever sits in place 3 · a7.1 arch 7, right · f1k2.19 home after so many ms (base 36), so many right · s sealed · r ready · x gone */
 function told(x){ var m = /^a(\d{1,2})\.([01])$/.exec(x); if (m) return { what: "arch", i: +m[1], ok: m[2] === "1" }; m = /^f([0-9a-z]{1,6})\.(\d{1,2})$/.exec(x); if (m) return { what: "home", ms: parseInt(m[1], 36), right: +m[2] }; m = /^p([0-7])$/.exec(x); if (m) return { what: "push", seat: +m[1] }; return { r: { what: "ready" }, s: { what: "sealed" }, x: { what: "gone" } }[x] || null; }
-var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told };
+/* a race called from outside (circuit-race.js, together): who is in it, on which place, and the bots with the names and faces they had in the lobby. Eight in all; people take the places the bots leave free */
+var PLACES = [0, 4, 5, 6, 7, 3, 2, 1];
+function call(o){
+  var P = o && o.people || [], B = o && o.bots || []; if (!o || !many(o.k) || !P.length || P.length + B.length > SEATS) return null; function s(x){ return x == null ? "" : String(x); } function look(x){ return x ? typeof x === "string" ? x : JSON.stringify(x) : ""; }
+  return { v: 1, k: o.k, seed: 1 + Math.floor(Math.random() * 2147483000), p: P.map(function(x){ return { i: s(x.id), n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }), b: B.map(function(x){ var l = s(x.level).charAt(0).toLowerCase(); return { i: s(x.id), h: /[emh]/.test(l) ? l : "m", n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }) };
+}
+function called(c){
+  function list(x){ return x ? Object.keys(x).map(function(k){ return x[k]; }) : []; } function who(x){ var l = {}; try { l = JSON.parse(x.l || "{}") || {}; } catch(e){} return { id: String(x.i || ""), name: String(x.n || ""), avatarId: String(x.a || ""), look: l }; }
+  var P = list(c && c.p), B = list(c && c.b), n = c ? many(c.k) : 0; if (!n || c.v !== 1 || !(c.seed > 0) || !P.length || P.length + B.length > SEATS) return null;
+  return { k: c.k, seed: c.seed >>> 0, n: n, bots: B.map(function(b){ return /^[emh]$/.test(b.h) ? b.h : "m"; }).join(""), cast: B.map(who), people: P.map(function(x, i){ return Object.assign(who(x), { seat: PLACES[i] }); }) };
+}
+/* one racer's line: race; when said; seat in 13 Overworld; the start they know of; ready; arches so far, 1 right 0 not; where: u, side, speed, ms after the start; home: ms.right; sealed; push: place.how many; left */
+function line(o){ var z = function(x){ return Math.max(0, Math.round(x || 0)).toString(36); }, d = o.drive; return [z(o.seed), z(o.at), o.world || "", o.t ? z(o.t) : "", o.ready ? 1 : "", o.marks || "", d ? [d.u * 10, d.side * 10, d.v * 10, d.t].map(Math.round).join(",") : "", o.home ? z(o.home) + "." + (o.right || 0) : "", o.sealed ? 1 : "", o.push || "", o.left ? 1 : ""].join(";"); }
+function unline(x){
+  var a = String(x || "").split(";"), n = function(s){ return /^[0-9a-z]{1,11}$/.test(s) ? parseInt(s, 36) : 0; }; if (a.length !== 11 || !n(a[0]) || !n(a[1])) return null; var d = /^(-?\d{1,6}),(-?\d{1,4}),(-?\d{1,4}),(-?\d{1,8})$/.exec(a[6]), h = /^([0-9a-z]{1,6})\.(\d{1,2})$/.exec(a[7]), p = /^([0-7])\.(\d{1,4})$/.exec(a[9]);
+  return { seed: n(a[0]), at: n(a[1]), world: /^\w{1,12}$/.test(a[2]) ? a[2] : "", t: n(a[3]), ready: a[4] === "1", marks: /^[01]{0,24}$/.test(a[5]) ? a[5] : "", drive: d ? { u: d[1] / 10, side: d[2] / 10, v: d[3] / 10, t: +d[4] } : null, home: h ? parseInt(h[1], 36) : 0, right: h ? +h[2] : 0, sealed: a[8] === "1", push: p ? { seat: +p[1], n: +p[2] } : null, left: a[10] === "1" };
+}
+/* where somebody is of whom one only hears a word a second: on from the last word, and softly over from where they were drawn until then. d: the last word, was: where they were drawn as it came */
+function guess(d, was, ms, seat){
+  var g = grid(seat), side, u, vs = 0; if (!d) return { u: g.u, side: g.side, v: 0, vs: 0 }; u = d.u + d.v * Math.max(0, Math.min(2.5, (ms - d.t) / 1000)); side = d.side;
+  if (was){ var q = Math.max(0, Math.min(1, (ms - was.t) / 700)), k = q * q * (3 - 2 * q); u = (was.u + was.v * q * .7) * (1 - k) + u * k; side = was.side + (side - was.side) * k; vs = (d.side - was.side) * 6 * q * (1 - q) / .7; } return { u: u, side: side, v: d.v, vs: vs };
+}
+var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told, PLACES: PLACES, call: call, called: called, line: line, unline: unline, guess: guess };
 //__RACE_END__
 root.TPCircuitRaceCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);
