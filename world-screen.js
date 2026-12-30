@@ -8,7 +8,7 @@
      the hang glider (the owner, 30 Dec 2026: "Separate the fly and special ability button so I can spam "spring" or "zigzag" etc."). Every tap counts, and neither changes under the finger or while one taps.
      const X = TPScreen({ host, stick, lang, play, calm, place, map, shells, busy, opening, push })
         X.tile({ id, icon, word: [EN, KO], key: "KeyG", at: 1, go })          one of the bag's tiles. page: () => html instead of go: a page in the same card
-        X.row({ id, icon, word, key, at, go, side: () => "Call", half })      one line under the tiles; attr: more attributes for its button
+        X.row({ id, icon, word, key, at, go, side: () => "Call", half, stands: (card, anew) => })      one line under the tiles; attr: more attributes for its button
                         or html: () => a line of its own making (the helper's)
         X.drop(id)      X.fresh(id)  a gold dot on the bag and the tile, until it was opened once; X.fresh(id, true): once more, something has come in
         X.jump({ icon, word, go, up, ring: () => 0..1 })  what my body can do just now; null: nothing     X.jumps()  as if it were pressed
@@ -71,9 +71,9 @@ root.TPScreen = function(o){
     else if (card === "map") h = o.map ? o.map() : "";      /* fills the picture and draws itself (world-map.js) */
     else if (t && t.page) h = head(l(t.word), true) + '<div class="ws-in">' + t.page() + "</div>";
     if (h && card !== "map") h = '<div class="ws-card ws-' + (card === "bag" ? card : "page") + '" role="dialog" aria-label="' + esc(l(card === "bag" ? W.bag : t.word)) + '">' + h + "</div>";
-    var hangs = !!h && card !== "map" && !!o.float, S = hangs ? pack : sheet, rest = hangs ? sheet : pack; if (rest._h){ put(rest, ""); rest.dataset.of = ""; }
+    var hangs = !!h && card !== "map" && !!o.float, S = hangs ? pack : sheet, rest = hangs ? sheet : pack, anew = S.dataset.of !== card; if (rest._h){ put(rest, ""); rest.dataset.of = ""; }
     if (h && card === "map"){ if (S._h !== h) put(S, h); } else if (h && S._h && S.dataset.of === card){ if (S._h !== h){ var was = S.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(S, h); S.firstChild.style.animation = "none"; S.querySelector(".ws-in").scrollTop = y; } } else put(S, h); S.dataset.of = h ? card : "";
-    if (hangs && !fl){ var f = fl = o.float(pack, { label: l(t ? t.word : W.bag), back: function(){ back(); return true; }, done: function(){ if (fl === f){ fl = null; if (card && card !== "map") shut(); } } }); if (!f){ o.float = null; return draw(); } } else if (!hangs && fl){ var g = fl; fl = null; g.leave(); } el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : ""; if (h && !hangs && root.TPCosy) TPCosy.seal(S.querySelector(".gm-side") || S.firstChild); if (o.mapped) o.mapped(card === "map" ? S.firstChild : null);
+    if (hangs && !fl){ var f = fl = o.float(pack, { label: l(t ? t.word : W.bag), back: function(){ back(); return true; }, done: function(){ if (fl === f){ fl = null; if (card && card !== "map") shut(); } } }); if (!f){ o.float = null; return draw(); } } else if (!hangs && fl){ var g = fl; fl = null; g.leave(); } el.classList.toggle("ws-open", !!h); el.dataset.card = h ? card : ""; if (h && !hangs && root.TPCosy) TPCosy.seal(S.querySelector(".gm-side") || S.firstChild); if (o.mapped) o.mapped(card === "map" ? S.firstChild : null); if (h && t && t.stands) t.stands(S.firstChild, anew);
   }
   /* ── opening and shutting ── one card at a time; the phone's back button shuts it, like Escape, a press beside it and its own key */
   function open(k, from){

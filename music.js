@@ -65,13 +65,13 @@
   /* The songs of 13 Overworld, one for each place that is open (tools/overworld-songs.py; world-songs.js has who found which). By day
      ow-<place>, by night ow-<place>-n: the same bars at the same speed, played by a few. One that was found can be picked for the whole
      world, or for any activity, like every other track. [place, English, Korean, seconds, how loud: all
-     as loud as the homes' tune, about -20 LUFS, the nights 1.5 softer, what one hears, the same in Korean] */
+     about -18.5 LUFS, as the games' own music while one plays, the nights 1.5 softer, what one hears, the same in Korean] */
   var SONGS = [
-    ["village", "Morning on the Square", "광장의 아침", 1920 / 29, 0.99, "A clarinet out for a stroll, plucked strings and a squeezebox", "클라리넷이 산책하듯, 통통 튕기는 현과 손풍금"],
-    ["harvest", "Golden Fields", "황금 들판", 1280 / 21, 0.95, "A fiddle, a banjo and boots on the woolshed floor", "바이올린과 밴조, 마룻바닥을 구르는 장화 소리"],
-    ["circuit", "One More Lap", "한 바퀴 더", 384 / 7, 0.89, "Guitars, bright brass and a running bass", "기타와 금관악기, 달리는 베이스"],
-    ["lake", "Beside Still Waters", "쉴 만한 물가", 72, 1.06, "A flute and a harp over quiet water", "잔잔한 물 위로 흐르는 플루트와 하프"],
-    ["mountain", "Up to the Light", "빛을 향해 오르는 길", 1440 / 23, 0.95, "Horns, running strings and a choir in the clouds", "호른과 달리는 현악기, 구름 속의 합창"]
+    ["village", "Morning on the Square", "광장의 아침", 1920 / 29, 1.18, "A clarinet out for a stroll, plucked strings and a squeezebox", "클라리넷이 산책하듯, 통통 튕기는 현과 손풍금"],
+    ["harvest", "Golden Fields", "황금 들판", 1280 / 21, 1.13, "A fiddle, a banjo and boots on the woolshed floor", "바이올린과 밴조, 마룻바닥을 구르는 장화 소리"],
+    ["circuit", "One More Lap", "한 바퀴 더", 384 / 7, 1.06, "Guitars, bright brass and a running bass", "기타와 금관악기, 달리는 베이스"],
+    ["lake", "Beside Still Waters", "쉴 만한 물가", 72, 1.26, "A flute and a harp over quiet water", "잔잔한 물 위로 흐르는 플루트와 하프"],
+    ["mountain", "Up to the Light", "빛을 향해 오르는 길", 1440 / 23, 1.13, "Horns, running strings and a choir in the clouds", "호른과 달리는 현악기, 구름 속의 합창"]
   ].map(function(x){ return { id: "ow-" + x[0], of: "world", song: x[0], title: x[1], ko: x[2], mood: x[5], moodKo: x[6], art: "assets/world/song-" + x[0] + ".webp", loops: { play: ["ow-" + x[0], x[3], x[4]] } }; });
   var PLACES = ["showdown", "stamp", "impostor", "origin", "where", "house", "world"], BEFORE = { showdown: 1, stamp: 1 };   // where the one pick from before played
   var BEHIND = 0.35, SOFT = 0.6, LOOP_FADE = 2.5, SWITCH_FADE = 1, FADE_IN = 2000;
@@ -199,7 +199,7 @@
   function part(t, scene, map){
     /* 13 Overworld: the song of the place one is in, by night its quiet version. A place whose song isn't written yet plays Village Square's */
     if (t.lands) t = song(map) || SONGS[0];
-    if (t.song){ var w = t.loops.play; return want && want.night ? [w[0] + "-n", w[1], 1.05] : w; }
+    if (t.song){ var w = t.loops.play; return want && want.night ? [w[0] + "-n", w[1], 1.25] : w; }
     var l = t.loops[scene];
     if (l && t.homes) return [l[0] + "-" + home(t, map), l[1], l[2]];
     if (!l || !t.maps || scene === "calm" || t.maps.indexOf(map) < 0) return l;

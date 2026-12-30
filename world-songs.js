@@ -67,6 +67,15 @@ function page(o){
       return '<button type="button" data-so="song" data-id="' + s.id + '" aria-pressed="' + cur + '" aria-label="' + esc(t("choose", { song: TPMusic.title(s) })) + '"' + (cur ? ' class="on"' : "") + ">" + stamp(s) + "<b>" + esc(TPMusic.title(s)) + "</b><small>" + esc(o.name(s.song)) + "</small></button>"; }).join("") + "</div>" +
     '<p class="wso-note"><b>' + esc(t("count", { n: L.length, m: list.length })) + "</b> " + esc(rest_(L, list)) + "</p></div>";
 }
+/* the row of stamps after every drawing: it stays where it was; opened anew, or with another song on, the one that plays comes into the middle with a part of its neighbours, soft where the row goes on */
+var row_ = { x: 0, id: "" }; function stands(card, anew){
+  var A = card && card.querySelector(".wso-album"), b = A && A.querySelector("button.on"), id = b ? b.getAttribute("data-id") : "", was = row_.id; if (!A) return;
+  function edges(){ var x = row_.x = A.scrollLeft; A.classList.toggle("l", x > 3); A.classList.toggle("r", x < A.scrollWidth - A.clientWidth - 3); }
+  A.scrollLeft = row_.x; edges(); A.addEventListener("scroll", edges, { passive: true });
+  A.addEventListener("wheel", function(e){ var x = A.scrollLeft; if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; A.scrollLeft += e.deltaY; if (A.scrollLeft !== x) e.preventDefault(); }, { passive: false });      /* a mouse has only the one wheel */
+  if (!b || !anew && id === was) return; row_.id = id;
+  A.scrollTo({ left: b.offsetLeft - A.offsetLeft - (A.clientWidth - b.offsetWidth) / 2, behavior: anew || root.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
 function choose(id){ TPMusic.choose("world", id); TPMusic.apply(); told(); }
 function press(target, o){
   var b = target && target.closest && target.closest("[data-so]"); if (!b) return false; var a = b.getAttribute("data-so"), L, x = now(o), i;
@@ -76,6 +85,6 @@ function press(target, o){
   else { L = found(); i = L.indexOf(x.song); choose("ow-" + L[i < 0 ? 0 : (i + (a === "next" ? 1 : L.length - 1)) % L.length]); }
   return true;
 }
-var api = { W: W, LEAD: LEAD, ALL: ALL, KEY: KEY, SHELL: SHELL, sings: sings, clean: clean, found: found, tally: tally, find: find, now: now, side: side, page: page, press: press, on: function(f){ F.add(f); return function(){ F.delete(f); }; } };
+var api = { W: W, LEAD: LEAD, ALL: ALL, KEY: KEY, SHELL: SHELL, sings: sings, clean: clean, found: found, tally: tally, find: find, now: now, side: side, page: page, stands: stands, press: press, on: function(f){ F.add(f); return function(){ F.delete(f); }; } };
 if (typeof module !== "undefined" && module.exports) module.exports = api; root.TPSongs = api;
 })(typeof window !== "undefined" ? window : globalThis);

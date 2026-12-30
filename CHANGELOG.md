@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐚 [2.986.0] — 2026-12-30 AEDT — In the Musical Conch you always see the song that plays
+
+- **world-songs.css, world-songs.js, world-screen.js:** the stamps stand in one row that is pushed sideways; the song that plays moves into the middle, and a part of the next one shows that the row goes on. It took a push to find the fourth song. On low screens the player is slimmer, so the stamps can be seen under it
+- **music.js:** the places' songs are 1.5 dB louder, about -18.5 LUFS, as loud as a round of Stamp; they were softer than most games' music
+- **Status:** On Test, not on Live. No Firebase change. Not judged by ear
+
 ## 🎨 [2.985.0] — 2026-12-30 AEDT — The round map shows today's 13 Overworld
 
 - The round map and the big one still showed the old roofs. Both pictures are taken anew: the Australian houses, the harbour with its boats, the round paths, and the lake's and the river's way to the open sea (assets/world/). No Firebase change.
