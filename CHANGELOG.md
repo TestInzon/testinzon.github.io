@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.951.0] — 2026-12-30 AEDT — No two showers in 13 Overworld are alike
+
+- 🌦️ A drizzle, a soft shower, a proper one or a sunshower, never the same kind twice running, 16 to 38 minutes apart and one to four minutes long. Still the same for everybody.
+- 🌈 A rainbow after about four in ten. Clouds draw up before the first drop.
+- 🧭 Neighbouring places get it a little earlier or later; gusts and the Mountain's snow vary too.
+- 🕒 Guests have weather now, too, even with a wrong clock.
+
 ## 📌 [2.950.0] — 2026-12-30 AEDT — The jobs' buttons are read whole on a phone
 
 - Beside the round "+2" the blue button is narrower now, and "Hand over the letter" and "Look at the board" were cut off. They say "Give the letter" and "See the board"; fourteen words in all are shorter, the Korean ones already were.
