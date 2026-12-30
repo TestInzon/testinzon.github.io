@@ -23,7 +23,7 @@ var ICONS = { bag: "<path d='M6 10.5a6 6 0 0 1 12 0V18a2.5 2.5 0 0 1-2.5 2.5h-7A
   jump: "<path d='M12 14V4.5M8 8.2l4-4 4 4'/><path d='M4.5 19.5h4l1.6-2h3.8l1.6 2h4'/>", map: "<path d='M3.5 6.5L9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20'/>",
   car: "<path d='M3 15.5V13a2 2 0 0 1 2-2h1.6l2-4h6l3 4H19a2.2 2.2 0 0 1 2.2 2.2v2.3h-2'/><circle cx='7.4' cy='16' r='2.4'/><circle cx='16.8' cy='16' r='2.4'/><path d='M9.8 15.5h4.6'/>",
   camera: "<path d='M3.5 9a2 2 0 0 1 2-2h2l1.6-2.4h5.8L16.5 7h2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z'/><circle cx='12' cy='13' r='3.6'/>", telescope: "<path d='M3.2 12.8l12.3-6.9 2.9 5.1-12.3 5.4z'/><path d='M15.5 5.9l2.6-1.5 3.2 5.6-2.9 1M10.5 15l-3 6M11.5 14.6l3.5 6.4'/>",
-  door: "<path d='M6 20.5V6.5a6 6 0 0 1 12 0v14M3.5 20.5h17M14.3 12.5v1.5'/>", seat: "<path d='M6.5 3.5V20M6.5 13h9.300a1.7 1.7 0 0 1 1.7 1.7V20M6.5 4.5h2.800v8.500'/>", stand: "<path d='M12 20V8.5M7.5 13L12 8.5l4.5 4.5M5 4.5h14'/>" };
+  door: "<path d='M6 20.5V7.5a6 6 0 0 1 12 0v13M3.5 20.5h17M14.3 12.5v1.5'/>", seat: "<path d='M6.5 3.5V20M6.5 13h9.300a1.7 1.7 0 0 1 1.7 1.7V20M6.5 4.5h2.800v8.500'/>", stand: "<path d='M12 20V8.5M7.5 13L12 8.5l4.5 4.5M5 4.5h14'/>" };
 var W = { bag: ["Bag", "가방"], map: ["Map", "지도"], close: ["Close", "닫기"], back: ["Back", "뒤로"], key: ["Space", "스페이스"], shells: ["Shells", "조개"], fresh: ["Something new is inside", "새로운 것이 들어 있어요"] };
 root.TPScreen = function(o){
   var el = o.host, D = document, tiles = {}, card = "", trail = [], news = {}, J = null, off = {}, on = [], pushed = false, stage = 2, dead = false, after = null, held = false;

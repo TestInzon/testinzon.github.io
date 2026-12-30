@@ -12,7 +12,7 @@
 (function(root){
 "use strict";
 var NEAR = 6.5, HIGH = 2.4, KEEP = 11000, AGAIN = 8000, FAR = 70, ICONS = {
-  door: "<path d='M6 20.500V6.500a6 6 0 0 1 12 0v14M3.500 20.500h17M12 2.500v18M10 12.500v1.500M14 12.500v1.500'/>",
+  door: "<path d='M6 20.500V7.500a6 6 0 0 1 12 0v13M3.500 20.500h17M12 2.500v18M10 12.500v1.500M14 12.500v1.500'/>",
   book: "<path d='M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20'/>" };
 var W = { recite: ["Recite Revelation", "요한계시록 외우기"], knock: ["Knock", "문 두드리기"], go: ["Go in", "들어가기"],
   some: ["You have {n} of 13 pages. Merchants on the road bring them, and so does reciting here.", "13쪽 중 {n}쪽이 있어요. 길에서 만나는 상인에게 받거나, 여기서 말씀을 외워도 받아요."],

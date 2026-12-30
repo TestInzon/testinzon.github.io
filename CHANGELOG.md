@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.953.0] — 2026-12-30 AEDT — Sense is whole, Glide is a bird, and Loop has its cockatoo
+
+- **own-moves.js:** Sense, Glide, Loop, Swoop, Spring and Roll drawn anew; Climb and Dig moved inside their picture
+- **hall-door.js, world-screen.js:** the hall's door was a hair too high for its picture
+- **land-light.js:** the crowns' window no longer opens at the feet of whoever sits up there
+- **tests/icon-edge.mjs (new, in run-all):** every drawn icon in scripts, pages and styles lies inside its own picture, lines with half their width
+- **tests/labels.mjs (new, in run-all):** every word keeps its margin inside its round button, EN and KO, 390 and 330 px
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🛡️ [2.952.0] — 2026-12-30 AEDT — No update goes out any more that keeps a page from opening
 
 - **Before every push git itself opens the site** in a real browser: 13 Overworld by day and by night, Home, My house, the games, the study and the account pages, every module by itself, and asks the chip about every program it was given (`tests/opens.mjs`, `tools/hooks/pre-push`, about 20 seconds). v2.940.0 had kept 13 Overworld shut for twelve minutes; it is stopped now.
