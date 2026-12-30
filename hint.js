@@ -32,13 +32,21 @@ function spot(r, w, h, vw, vh, touch){
   if (top < 8) top = r.bottom + (touch ? 30 : 8);
   return { left: Math.round(left), top: Math.round(Math.max(8, Math.min(top, vh - h - 8))) };
 }
+/* a choice in a list: beside the whole list, so that no other choice is covered. For a finger first above, where the hand isn't.
+   No room anywhere: null, and it goes as with any button */
+function beside(m, w, h, vw, vh, touch){
+  var x = Math.max(8, Math.min(m.left + m.width / 2 - w / 2, vw - w - 8)), y = Math.max(8, Math.min(m.bottom - h, vh - h - 8));
+  var up = { left: x, top: m.top - h - 8 }, down_ = { left: x, top: m.bottom + 8 };
+  var p = (touch ? [up, down_] : [down_, up]).concat([{ left: m.left - w - 8, top: y }, { left: m.right + 8, top: y }]).filter(function(p){ return p.left >= 8 && p.top >= 8 && p.left + w <= vw - 8 && p.top + h <= vh - 8; })[0];
+  return p ? { left: Math.round(p.left), top: Math.round(p.top) } : null;
+}
 function open(b, touch){
   drop();
   if (!b.isConnected || !b.offsetWidth || playing()) return false;
   var words = text(b); if (!words) return false;
   if (!card){ card = document.createElement("div"); card.className = "ach-pop tp-hint"; card.setAttribute("aria-hidden", "true"); document.body.appendChild(card); }
   fill(words); card._words = plain(words); card.classList.toggle("lines", Array.isArray(words));
-  var p = spot(b.getBoundingClientRect(), card.offsetWidth, card.offsetHeight, root.innerWidth, root.innerHeight, touch);
+  var W = card.offsetWidth, H = card.offsetHeight, m = b.closest("[role=menu], [role=radiogroup], [role=listbox]"), p = m && beside(m.getBoundingClientRect(), W, H, root.innerWidth, root.innerHeight, touch) || spot(b.getBoundingClientRect(), W, H, root.innerWidth, root.innerHeight, touch);
   card.style.left = p.left + "px"; card.style.top = p.top + "px";
   card.classList.add("show"); on = b;
   (function look(){ if (on !== b) return; if (!b.isConnected || !b.offsetWidth || playing()) close(); else setTimeout(look, 250); })();
@@ -86,5 +94,5 @@ root.addEventListener("scroll", function(){ if (on || wait) close(); over = null
 root.addEventListener("resize", close);
 document.addEventListener("tp-lang-change", paint);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
-root.TPHint = { words: function(n, f){ said[n] = f; paint(); }, paint: paint, close: close, spot: spot, rest: function(b){ close(); if (b.hasAttribute("data-hint")) soon(b, REST_MS, false); } };      // rest: a list that moves the focus by its own keys (status.js)
+root.TPHint = { words: function(n, f){ said[n] = f; paint(); }, paint: paint, close: close, spot: spot, beside: beside, rest: function(b){ close(); if (b.hasAttribute("data-hint")) soon(b, REST_MS, false); } };      // rest: a list that moves the focus by its own keys (status.js)
 })(window);

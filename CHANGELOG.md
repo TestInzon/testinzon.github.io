@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.891.0] — 2026-12-30 AEDT — A status's explanation covers no other status
+
+- **Mended:** holding "Appear offline" opened its two lines over "Available" above it. The words stand beside the whole list now: above it for a finger, below it for a mouse, or at its side where a phone lies flat
+- **Check:** `node tests/check-v2-ghost-admin.js`
+- **Status:** On Test, not on Live. No change in Firebase
+
 ## ✨ [2.890.0] — 2026-12-30 AEDT — A boat left behind shows when it goes back
 
 - **The ring:** over a boat that was left alone a small ring runs down, quiet in the first minute, orange in the last. Whoever walks up reads "Back to the jetty in 4:30" (4:30 뒤 선착장으로 돌아가요), by the same clock for everybody.
