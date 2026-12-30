@@ -1,0 +1,35 @@
+/* door-recite.css · Revelation at the great door (door-recite.js). It stands on world-verse.css (the verse, the words, the page) and float.css (the window) */
+.dr .wv-in{ position:relative; } .dr-head h2:not(#w#w){ flex:1; } .dr.is-picking .dr-head h2:not(#w#w){ display:none; } .dr.is-picking .wv-ver{ flex:1; }
+.dr .wv-say span{ font-weight:400; }
+/* 22 lights, one for each chapter: dark, half burning, burning */
+.dr-lights{ display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:6px; }
+.dr-lights button:not(#w#w){ --p:0%; position:relative; display:grid; place-items:center; width:100%; min-width:0; min-height:44px; margin:0; padding:0; border:2px solid var(--border-strong, var(--border)); border-radius:14px; background:linear-gradient(to top, #FFE08A var(--p), var(--panel) 0); color:var(--ink); box-shadow:none; letter-spacing:0; }
+.dr-lights b{ font:700 1.02rem/1 'Lexend','Noto Sans KR',sans-serif; } .dr-lights .is-half:not(#w#w){ border-color:#C98A12; }
+[data-theme="dark"] .dr-lights button:not(#w#w){ background:linear-gradient(to top, #7A5410 var(--p), var(--panel) 0); } [data-theme="dark"] .dr-lights .is-done:not(#w#w){ color:#3A2500; }
+.dr-lights .is-done:not(#w#w), [data-theme="dark"] .dr-lights .is-done:not(#w#w){ border-color:#B57A10; background:radial-gradient(circle at 50% 42%, #FFF6CF, #F9CE55 72%, #EDB02E); color:#4A2F00; }
+.dr-lights button[aria-pressed="true"]:not(#w#w){ outline:3px solid var(--accent); outline-offset:1px; }
+/* the thirteen pages: how both ways add up */
+.dr-book{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; } .dr-book p{ margin:0; font-weight:600; } .dr-pages{ display:flex; gap:3px; } .dr-pages i{ width:12px; height:17px; border:1.500px solid var(--border-strong, var(--ink-mid)); border-radius:2px 5px 2px 2px; box-sizing:border-box; background:linear-gradient(to top, #F6C445 var(--p, 0%), transparent 0); } .dr-pages .is-got{ border-color:#B57A10; background:linear-gradient(160deg, #FFF3C4, #F6C445); }
+/* a chapter */
+.dr-bar{ flex:none; height:7px; border-radius:9px; background:var(--border); overflow:hidden; } .dr-bar i{ display:block; width:0; height:100%; border-radius:9px; background:linear-gradient(90deg, #F2B531, #FFD766); transition:width .3s ease-out; }
+.wv.is-afloat .wv-in > .wv-verse.dr-text{ position:relative; flex:1 1 13em; min-height:7.2em; max-height:none; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.dr-text p{ margin:0; padding:3px 6px; border-radius:10px; color:var(--ink-mid); } .dr-text p.is-now{ background:color-mix(in srgb, var(--accent) 9%, transparent); color:var(--ink); } .dr-text p.is-done{ color:var(--ink); } .dr-text p.is-back{ box-shadow:inset 3px 0 0 #E0A021; } .dr-text sup{ margin-right:.35em; color:var(--ink-mid); font-size:.72em; font-weight:600; } .dr-text p.is-done sup{ color:#9A6500; } [data-theme="dark"] .dr-text p.is-done sup{ color:#F6C445; }
+.dr-text .is-lost{ border-radius:6px; background:#FFE9A8; color:#4A2F00; box-shadow:0 0 0 2px #FFE9A8; }
+.dr-line{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; } .dr-line .wv-say{ flex:1; min-width:0; margin:0; min-height:0; }
+.dr-way{ flex:none; display:flex; gap:4px; } .dr-way button:not(#w#w){ width:auto; min-width:0; min-height:44px; margin:0; padding:6px 13px; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--accent); font:600 .9rem/1.2 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; box-shadow:none; } .dr-way button[aria-pressed="true"]:not(#w#w){ background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
+.dr-foot{ flex:none; min-height:50px; } .dr .wv-chip.is-spent:not(#w#w){ visibility:hidden; }
+.dr-form{ margin:0; } .dr-box:not(#w#w){ width:100%; min-height:50px; margin:0; padding:10px 15px; box-sizing:border-box; font-size:1.1rem; } .dr-box.is-wrong:not(#w#w){ border-color:var(--red, #C62828); }
+/* a chapter is done */
+.dr-won{ display:flex; align-items:center; gap:14px; padding:8px 4px; } .dr-won p{ margin:0; flex:1; font-weight:600; font-size:1.08rem; line-height:1.45; word-break:keep-all; text-wrap:pretty; }
+.dr-lamp{ flex:none; display:grid; place-items:center; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle at 50% 42%, #FFFBE6, #FBD468 62%, #EDB02E); box-shadow:0 0 0 7px rgba(255,214,102,.28), 0 0 34px rgba(255,200,70,.55); color:#4A2F00; } .dr-lamp b{ font:800 1.7rem/1 'Lexend',sans-serif; } .is-big .dr-lamp{ width:86px; height:86px; }
+.dr .wv-say i{ font-style:normal; } :is(.is-low, .is-tight) .dr .wv-say i{ display:none; } .is-low .dr .wv-say{ font-size:.95rem; min-height:0; } .is-low .dr-lights{ gap:5px; } .dr:has(.dr-lights) .dr-head{ position:sticky; top:-12px; z-index:2; margin:-12px -12px 0; padding:12px 12px 4px; background:var(--surface, #fff); } .is-low .dr .dr-line .wv-say span{ display:none; } .is-low .dr-text{ font-size:1.04rem; line-height:1.62; } .is-low .dr .wv-in{ gap:8px; }
+.is-tight .dr .wv-say:not(.dr-line *){ font-size:.9rem; } .is-tight .wv.is-afloat .wv-in > .wv-verse.dr-text{ min-height:5em; } .is-tight .dr-lamp{ width:54px; height:54px; } .is-tight .dr-won p{ font-size:1rem; line-height:1.35; } .is-tight .dr-won .wv-page{ width:42px; height:54px; }
+/* the smallest phones: which verse, tap or type and the cross stand in one line, the version is changed in the list */
+.is-low.is-tight .dr .wv-in:has(> .dr-line) > .dr-head{ position:absolute; right:10px; top:10px; z-index:2; } .is-low.is-tight .dr .wv-in:has(> .dr-line) > .dr-head :is(h2, .wv-ver):not(#w#w){ display:none; } .is-low.is-tight .dr-line{ order:-1; padding-right:50px; } .is-low.is-tight .dr-line .wv-say{ font-size:.86rem; line-height:1.25; } .is-low.is-tight .dr-way button:not(#w#w){ padding:6px 10px; font-size:.84rem; }
+.is-low.is-tight .wv.is-afloat .wv-in > .wv-verse.dr-text{ min-height:3.9em; } .is-low.is-tight .dr .wv-in{ gap:7px; }
+@media (prefers-reduced-motion:no-preference){
+  .dr-lamp{ animation:drLit .7s cubic-bezier(.2,1.4,.4,1) both; } @keyframes drLit{ 0%{ transform:scale(.4); filter:brightness(.4) grayscale(1); } 60%{ transform:scale(1.1); filter:brightness(1.15); } }
+  .dr-box.is-wrong:not(#w#w){ animation:wvNo .3s ease-in-out; }
+}
+@media (prefers-reduced-motion:reduce){ .dr-bar i{ transition:none; } }
+.dr .wv-say span{ display:block; font-size:.9em; }

@@ -1,0 +1,32 @@
+/* blessings.css: the frame round the scene in Stamp's hall (blessings.js). Only opacity and transform move. */
+.bl{ position:fixed; inset:0; z-index:1400; overflow:hidden; background:#FBF3DC; box-shadow:0 160px 0 #FBF3DC; user-select:none; -webkit-user-select:none; touch-action:manipulation; animation:blIn .35s ease-out both; }
+.bl[hidden], .bl [hidden]{ display:none !important; }
+html.bl-on{ overflow:hidden; }
+@keyframes blIn{ from{ opacity:0; } }
+.bl.is-out{ animation:none; opacity:0; pointer-events:none; transition:opacity .3s ease-out; }
+.bl-view, .bl-view > *{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.bl-view > canvas, .bl-view > .bl-still{ animation:blIn .9s ease-out both; } .bl-still{ object-fit:cover; object-position:50% 25%; }
+.bl-wait{ position:absolute; left:0; right:0; top:46%; margin:0; padding:0 24px; text-align:center; color:#6B4A0E; font:600 1.15rem/1.5 'Lexend','Noto Sans KR',sans-serif; word-break:keep-all; }
+/* what was just given: its name and where it is written, at the foot, under the one who gets it */
+.bl-say{ position:absolute; left:0; right:0; bottom:max(4.5vh, env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:4px; padding:0 16px; text-align:center; pointer-events:none; opacity:0; transform:translateY(6px); transition:opacity .28s ease-out, transform .28s ease-out; word-break:keep-all; }
+.bl-say.is-in{ opacity:1; transform:none; }
+.bl-say b{ color:#FFF; font-family:var(--font-comic); font-weight:400; font-size:clamp(1.7rem, 1.1rem + 2.6vw, 3.2rem); line-height:1.12; letter-spacing:.03em; -webkit-text-stroke:.2em #5B3A06; paint-order:stroke fill; }
+.bl-say span{ padding:3px 14px; border-radius:999px; background:#5B3A06; color:#FFE9A8; font:600 1rem/1.5 'Lexend','Noto Sans KR',sans-serif; }
+.bl-say.is-crown b{ color:var(--comic-gold, #FFC21A); font-size:clamp(2.1rem, 1.3rem + 3.6vw, 4.2rem); }
+.is-still .bl-say{ bottom:12%; }
+.bl-skip{ position:absolute; top:max(12px, env(safe-area-inset-top)); right:max(12px, env(safe-area-inset-right)); min-height:44px; min-width:64px; margin:0; padding:0 18px; border:0; border-radius:999px; background:#2B3447; color:#FFF; font:600 1rem/1.2 'Lexend','Noto Sans KR',sans-serif; box-shadow:none; animation:blIn .3s ease-out both; }
+.bl-skip:hover{ background:#3D4963; color:#FFF; } .bl button:focus-visible{ outline:3px solid #1F6FEB; outline-offset:3px; }
+/* the last card, at the foot (on a wide screen at the right), so whoever sits on the throne stays in sight */
+.bl-card{ --scroll-in:26px; position:absolute; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); width:min(560px, calc(100% - 24px)); box-sizing:border-box; max-height:calc(100% - 28px); overflow-y:auto; padding:18px; border-radius:26px; background:#FFFBEF; color:#14181F; box-shadow:0 10px 40px rgba(70,44,0,.28); transform:translateX(-50%); animation:blCard .45s cubic-bezier(.2,1.1,.3,1) both; word-break:keep-all; }
+@keyframes blCard{ from{ opacity:0; transform:translate(-50%, 28px); } }
+.bl-card h2{ margin:0 0 4px; font:700 1.45rem/1.3 'Lexend','Noto Sans KR',sans-serif; color:#14181F; }
+.bl-text{ margin:0 0 12px; min-height:3.1em; color:#4A3A1A; font:400 1rem/1.55 'Lexend','Noto Sans KR',sans-serif; } .bl-text b{ font-weight:700; color:#8A5A00; }
+.bl-all{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+.bl .bl-one{ margin:0; min-height:44px; padding:0 12px; border:1.5px solid #E3C97E; border-radius:12px; background:#FFF3CC; color:#5B3A06; font:600 .92rem/1.2 'Lexend','Noto Sans KR',sans-serif; box-shadow:none; }
+.bl .bl-one:hover, .bl .bl-one[aria-pressed="true"]{ background:#FFC21A; border-color:#D99A00; color:#2E1D00; }
+.bl-row{ display:flex; flex-wrap:wrap; gap:8px; position:sticky; bottom:-18px; margin:0 -18px -18px; padding:4px 18px 18px; background:#FFFBEF; }
+.bl .bl-btn{ flex:1 1 auto; margin:0; min-height:48px; padding:0 16px; border:0; border-radius:14px; background:#EFE4C4; color:#2E1D00; font:600 1rem/1.2 'Lexend','Noto Sans KR',sans-serif; box-shadow:none; } .bl .bl-btn:hover{ background:#E4D4A6; color:#2E1D00; }
+.bl .bl-btn.is-main{ background:var(--accent, #1F6FEB); color:#FFF; } .bl .bl-btn.is-main:hover{ filter:brightness(1.08); color:#FFF; }
+@media (min-width:900px) and (min-aspect-ratio:13/10){ .bl-card{ left:auto; right:32px; bottom:auto; top:50%; width:380px; transform:translateY(-50%); animation-name:blCardW; } @keyframes blCardW{ from{ opacity:0; transform:translate(28px, -50%); } } }
+@media (max-width:359px), (max-height:560px){ .bl-text{ min-height:4.7em; } .bl-card{ padding:14px; } .bl .bl-btn{ padding:0 12px; } }
+@media (prefers-reduced-motion:reduce){ .bl, .bl-card, .bl-view > *, .bl-skip{ animation:none; } .bl-say{ transition:none; transform:none; } }

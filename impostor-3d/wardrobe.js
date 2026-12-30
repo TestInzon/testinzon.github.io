@@ -4,7 +4,7 @@
    The same clothes for everybody in the room to see: nothing here knows who the impostor is. */
 import { THREE, P, merge, S, RB, rod, TAU, HP, canvasTex, rnd, clamp } from './stage.js';
 import { lathe, xf, leaf, extrude } from './kit.js';
-import { opening } from '../characters3d-own.js?v=32';
+import { opening } from '../characters3d-own.js?v=33';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- measuring a body ---------- */
@@ -296,7 +296,7 @@ export function cape(T, c, edge) { T.wear(p => { p.all(c); p.stripes(dark(c, 0.9
      another piece they chose still shows;
    - the same for the clothes of the place and something worn over the whole body.
    Only the character, the place and what is worn decide, so it says nothing about anybody. */
-const NEEDS = { lodge: ['head', 'neck'] }, SOFT = 0.035, THIN = 0.007 / 2.2;
+const NEEDS = { lodge: ['head', 'neck'] }, SOFT = 0.035, WIDE = 0.09, THIN = 0.007 / 2.2;
 const dots = (g, f) => g.traverseVisible(o => { if (!o.isMesh || o.userData.under || !o.geometry.attributes.position) return; const p = o.geometry.attributes.position, v = V(0, 0, 0), k = o.isSkinnedMesh ? 2.2 : 0; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); k ? v.multiplyScalar(k) : v.applyMatrix4(o.matrixWorld); f(v); } });
 /* the points of some things, to be asked how far away they are, up to one cell */
 function near(things, cell) { const box = new Map(), key = (a, b, c) => (a + 64) * 16384 + (b + 64) * 128 + c + 64, P = []; for (const g of things) dots(g, v => { const k = key(Math.floor(v.x / cell), Math.floor(v.y / cell), Math.floor(v.z / cell)); let b = box.get(k); if (!b) box.set(k, b = []); b.push(P.length); P.push(v.x, v.y, v.z); });
@@ -314,6 +314,8 @@ function settle(C, T, place) {
   const body = at('body'); if (body && T.cloths.length) { if (left(body)) away.add(body); else { off(T.cloths); off(T.onNeck); off(T.small); } }
   const neck = at('neck'); if (neck && T.onNeck.length) { if (need('neck') && left(neck)) away.add(neck); else off(T.onNeck); }
   for (const g of [...T.onHead]) for (const s of ['head', 'ear']) { const q = at(s); if (!q || !(s === 'head' && top(g) || touch(g, q))) continue; if (need('head') && left(q)) away.add(q); else { off([g]); T.onHead = T.onHead.filter(x => x !== g); break; } }
+  /* something large on the back or held before the body (the folded throne, the shield) reaches up to the place's scarf and hat: there the place's goes, not what one was given or bought */
+  const big = at('body'); if (big) for (const k of ['onNeck', 'onHead', 'small']) for (const g of [...T[k]]) if (touch(g, big, WIDE)) { off([g]); T[k] = T[k].filter(x => x !== g); }
   for (const g of [...T.small]) if (mine.some(q => !away.has(q) && touch(g, q))) { off([g]); T.small = T.small.filter(x => x !== g); }
   const over = mine.filter(q => !away.has(q) && q.userData.place === 'neck'); if (over.length) for (const m of T.cloths) tuck(m, over);
   return [...away];

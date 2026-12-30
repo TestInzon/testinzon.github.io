@@ -85,7 +85,7 @@ root.TPJobs = function(o){
   function land(n){ var B = V.beyond, L = B && B.lands && B.lands[n]; return L && L.w; }
   function body(n){ var S = o.places(); return n === "postie" ? P : n === "trader" ? S.trader && S.trader.made() : n === "guide" ? S.guide && S.guide.made() : S.shops && S.shops.all[n] ? S.shops.all[n].made() : null; }
   /* where a job, or a thing of the long road, can take one just now: names of spots */
-  function pagesLeft(){ var have = root.TPWorld ? TPWorld.pages() : []; return (root.TPMyBook && TPMyBook.open || []).filter(function(p){ return root.TPWorldCore && TPWorldCore.ROAD.indexOf(p) >= 0 && have.indexOf(p) < 0; }); }
+  function pagesLeft(){ var have = root.TPWorld ? TPWorld.pages() : []; return (root.TPMyBook && TPMyBook.open || []).filter(function(p){ return have.length < 13 && root.TPWorldCore && TPWorldCore.ROAD.indexOf(p) >= 0 && !TPWorld.has(p); }); }
   function targets(k){
     var x = C.of(k), B = board().house; if (x) return st && st.on[k] ? C.left(x.id, st.on[k]) : []; if (k === "board") return ["board"]; if (k === "week") return WK ? WK.targets() : []; if (/^go:/.test(k || "")) return [k.slice(3)];
     if (k === "pages") return (root.TPWorld ? TPWorld.pages() : []).length > 12 ? (B.done || {}).pages ? [] : ["hall"] : pagesLeft(); if (k === "first") return C.FIRST.filter(function(s){ return !(B.first || {})[s] && C.ROAD.first.parts[s][1]; }).map(function(s){ return C.ROAD.first.parts[s][1]; }); return [];

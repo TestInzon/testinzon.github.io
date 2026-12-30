@@ -104,7 +104,7 @@ var FIRST = ["hello", "choose", "verse", "fish", "place", "wave"];
 var ROAD = {
   first: { by: "postie", name: ["First steps", "첫걸음"], what: ["Six small things to get to know Village Square", "마을 광장과 친해지는 여섯 가지"], why: ["Pick any of them, in any order. Leave out what you don’t fancy.", "순서는 마음대로예요. 내키지 않는 건 안 해도 괜찮아요."],
     parts: { hello: [["Say hello to the postie", "집배원에게 인사하기"], "postie"], choose: [["Tell the verse guide which verses you’d like", "말씀 길잡이에게 원하는 구절 말하기"], "guide"], verse: [["Say one verse, anywhere", "어디서든 말씀 한 구절 외우기"], "tree"], fish: [["Catch a fish", "물고기 한 마리 낚기"], "jetty"], place: [["Visit a place outside Village Square", "마을 광장 밖의 한 곳에 가 보기"], "harvest"], wave: [["Share a feeling with somebody", "누군가에게 기분 나누기"], ""] } },
-  pages: { by: "guide", name: ["The 13 pages", "13장 모으기"], why: ["Each merchant on the road keeps one page. Say a verse there, and it’s yours.", "길 위의 상인마다 한 장씩 가지고 있어요. 말씀을 외우면 그 장을 받아요."] },
+  pages: { by: "guide", name: ["The 13 pages", "13장 모으기"], why: ["Each merchant on the road keeps one page. Reciting at the great door brings them too.", "길 위의 상인마다 한 장씩 가지고 있어요. 큰 문 앞에서 말씀을 외워도 받아요."] },
   verses: { by: "guide", name: ["A verse from every chapter", "장마다 한 구절"], what: ["One from each of the 22, said anywhere in the world", "이 세계 어디서든, 22장에서 한 구절씩 외우기"], why: ["Revelation has 22 chapters. Say one verse from each, wherever you like.", "요한계시록은 22장이에요. 어디서든 장마다 한 구절씩 외워 보세요."] }
 };
 /* the three houses of the three letters: others every day */

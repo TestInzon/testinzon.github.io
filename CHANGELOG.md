@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.911.0] — 2026-12-30 AEDT — Recite Revelation at the great door, and it opens
+
+- **door-recite.js, door-recite.css:** Revelation 1 to 22 recited chapter by chapter at the door of Stamp's hall, in the floating window: tapping with half the words hidden and a few that lead astray, or typing with three of ten; one more chance for a verse, then it comes back at the end of its chapter; any order, any of the three versions
+- **world-verse.js:** house/world/rv { d, at, b } and the device's copy tp_world_rv|; 13 pages for 22 chapters in whole numbers (pagesFor), filled into the gaps the merchants left; TPWorld.has is a merchant's own page
+- **hall-door.js, hall-door3d.js:** 22 lamps on the frame, 13 pages above them, the next one filling up; the wings open by themselves for whoever has all 13, for everybody near; Knock, Recite, Go in
+- **world-beyond.js:** the hall's wings swing (door.swing, door.wide)
+- **square-net.js:** "door" and "recite" among the acts; a small open book over whoever recites
+- **blessings.js, blessings3d.js:** the twelve golden blessings are received in the hall; their pieces stand in WORLD
+- **my-book.js, merchant.js, jobs-core.js:** both ways to a page
+- **fresh.js, shells.js:** a guest's chapters come along, a fresh start clears them
+- **tests:** check-v2-door-recite.js, door-recite.mjs, world-hall.mjs
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.910.0] — 2026-12-30 AEDT — The race's calls are easy to read, and the verse stays on top
 
 - **Calls** like "Lovely drift!" have a dark edge, so they read well before trees and sky, and the same one isn't said again at once.

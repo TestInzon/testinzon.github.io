@@ -36,7 +36,7 @@ def lifeshield(K):
             h=b.allT.ray_cast(Vector((x*k,yc+y*k,-4)),Vector((0,0,1)))[0]
             if h: A.append([1,y*k]); c.append(h.z-.052*k-(.020 if yc+y*k>MID[b.n]+.35 else -.004))
     A=np.array(A); a=linprog([-len(A),-A[:,1].sum()],A_ub=A,b_ub=c,bounds=[(None,None),(-.45,.45)]).x; up=nrm(np.array([0,1.,a[1]])); m=np.eye(4); m[:3,:3]=np.c_[[-1.,0,0],up,np.cross([-1.,0,0],up)]; m[:3,3]=[0,yc,a[0]]; m=m@S(k); sling(K,'g2',.032,s=1)
-    if b.kind=='face': m=T(-.52,-.04,0)@m@R('y',180)@S(.92)      # in the profile picture it hangs at the side with its sign to the front, or nobody would see what it is
+    if b.kind=='face': m=T(*((-.42,.16) if b.n=='maggie' else (-.52,-.04)),0)@m@R('y',180)@S(.92)      # in the profile picture it hangs at the side with its sign to the front, or nobody would see what it is
     with on(K,back(K,MID[b.n])):
         e=lambda q,z:ap(m,np.c_[o*q,0*o[:,0]+z]); K.slab(o,m,.070,'g',.018); K.slab(o*.86,m@T(0,0,.034),.030,'g2',.010); K.slab(o*.79,m@T(0,0,.050),.026,'lt',.010); K.tube(e(1,.030),.036,'g2',K.n(10,6),closed=True); K.tube(e(.86,.046),.016,'g',K.n(8,5),closed=True)
         n=len(o); L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.r_[o,o[:1]],axis=0),axis=1))]
@@ -105,6 +105,10 @@ def daystar(K):
     for x,y,s in ((.235,.16,.040),(-.215,.20,.032),(.20,-.15,.026),(-.225,-.10,.036)): star(q@T(x,y,.0),K,s,s*.32,.010,'lt',4); star(q@T(x,y,.0)@R('y',180),K,s,s*.32,.010,'lt',4)
 @world('whiterobe','body')      # 8  3:5
 def whiterobe(K):
+    was=MID['wally']; MID['wally']=.62 if K.b.kind=='face' else was      # in the picture the belt would sit right under the chin
+    try: _whiterobe(K)
+    finally: MID['wally']=was
+def _whiterobe(K):
     F_=_linen(K,('#ffffff','linen'),('#f7b52c','glory'),1); shine(K); a=np.linspace(0,360,K.n(56,28,130),endpoint=False)
     for d in (.034,-.034): K.tube(F_.on(a,.060 if K.b.n=='lumi' else .046,0*a+d),.0085,'lt',5,closed=True)      # a broad golden belt with a leaf clasp
     m=F_.M(0,.0,F_.r(0,0)*0+.070) if False else Ft(K,0,MID[K.b.n]-.02,.075); K.ball(m@S(1,1,.55),.052,'lt',18); ringof(K,m,.056,.012,'g2',28,7); [bough(K,m@T(s*.045,0,-.004)@R('z',-s*r),.125,.040,ink='g') for s in (1,-1) for r in (72,112)]
@@ -120,7 +124,7 @@ def lifebook(K):
     K.tube(ap(m,np.array([[0,-.098,-.004],[0,.098,-.004]])),.014,'g2',K.n(8,5)); P=spline(np.array([[.004,.02,.024],[.010,-.09,.022],[.002,-.135,.014],[.012,-.175,.012]]),K.n(12,6)); K.tube(ap(m,P),.012,'g',6,up=[0,0,1.],flat=.25); ringof(K,m@T(0,.112,-.004)@R('y',65),.018,.0065,'g2',14,6)
 @world('pillar','body')      # 10  3:12  the owner: "at the back, like the iron scepter, make it look cool", "like a long pillar, almost like a weapon"
 def pillar(K):
-    shine(K); k=dict(sunny=.72,finn=.86,roo=1.0,wally=1.0,koda=.94).get(K.b.n,1.08); m=slung(K,-50 if K.b.n=='koda' else -36,-.60*k,.72*k,lambda q:.150 if q>.56*k else .105 if q<-.50*k else .078,k); sling(K,'g2',.030,s=-1)
+    shine(K); k=dict(sunny=.72,finn=.86,roo=1.0,wally=1.0,koda=.94).get(K.b.n,1.08); m=slung(K,-50 if K.b.n=='koda' else -36,-.60*k,.72*k,lambda q:.150 if q>.56*k else .105 if q<-.50*k else .078,k); m=T(-.05,.02,0)@m@T(0,.24,0) if K.b.kind=='face' else m; sling(K,'g2',.030,s=-1)      # in the profile picture it stands higher behind the shoulder
     with on(K,back(K,MID[K.b.n])):
         l0,l1=-.60,.72; sq=lambda A,y:(lambda a_:(A/np.maximum(np.abs(np.sin(a_)),np.abs(np.cos(a_)))**.94,y+0*a_))
         K.box(m@T(0,l0+.022,0)@R('x',-90),.215,.215,.044,'g2',.010); K.lathe([(.001,l0+.044),(.098,l0+.044),(.108,l0+.058),(.098,l0+.074),(.083,l0+.080),(.092,l0+.094),(.084,l0+.108),(.074,l0+.112)],m,['g']*4+['g2']*2+['g'],30)

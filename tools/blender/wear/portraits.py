@@ -10,9 +10,10 @@ def material(name,col,stuff):
     r,sp,bu,sc=STUFFS[stuff]; m=kit.N(name); kw=dict(Base_Color=tuple(col),Roughness=r,Specular_IOR_Level=sp)
     if stuff in('silver','gold','glory'): kw['Metallic']=.85
     if stuff=='glory': kw.update(Metallic=.6,Emission_Color=tuple(col),Emission_Strength=.22)      # the twelve blessings: lit from within, as in characters3d-wear.js
+    if stuff=='linen' and min(col[:3])>.8: kw['Base_Color']=tuple(np.asarray(kw['Base_Color'])*np.array([.83,.815,.79,1][:len(col)]))      # white cloth burned out in this light, its folds were gone
     if stuff=='clear': kw['Alpha']=.22
     if stuff in('pearl','glass','plastic'): kw.update(Coat_Weight=.35,Coat_Roughness=.08)
-    if stuff in('cloth','knit','linen'): kw.update(Sheen_Weight=.25,Sheen_Roughness=.5)
+    if stuff in('cloth','knit','linen'): kw.update(Sheen_Weight=.05 if stuff=='linen' else .25,Sheen_Roughness=.5)
     if stuff in('petal','leaf','pearl','rubber'): kw.update(Subsurface_Weight=.12,Subsurface_Radius=(.3,.2,.15),Subsurface_Scale=.15)
     if bu:
         t=m.n('TexCoord'); v=m.n('TexNoise',ins={'Vector':t.outputs['Object'],'Scale':sc if stuff!='knit' else 16,'Detail':4}); b=m.n('Bump',ins={'Strength':bu,'Distance':.018,'Height':v.outputs[0]}); kw['Normal']=b.outputs[0]

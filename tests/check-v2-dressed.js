@@ -20,8 +20,8 @@ const WEARS = { dolphin: "finn", wombat: "wommy", turtle: "lumi", cockatoo: "kok
   const V = (...a) => new THREE.Vector3(...a), ORDER = C3.CHARACTER_IDS, places = eval(read("impostor-3d/game.js").match(/const PLACES = ([^;]+);/)[1]);
   await O.needs({ acc: { "a-dolphin-necklace": "own" } }); let keys = Object.keys(O.MORE);
   const wear = read("characters3d-own.js").match(/characters3d-wear\.js(\?v=\d+)/); if (wear) keys = keys.concat(Object.keys((await import(url("characters3d-wear.js") + wear[1])).LIST));
-  const of = id => keys.filter(k => WEARS[k.split("-")[0]] === id), look = (id, set, off) => ({ acc: Object.fromEntries(set.map(k => ["a-" + k, "own"])), ...(off ? { off: Object.keys(WEARS).find(k => WEARS[k] === id) } : {}) });
-  check("there are accessories for all ten to try (" + keys.length + ")", ORDER.every(id => of(id).length >= 2));
+  keys = keys.filter(k => new RegExp(process.env.ONLY || '.').test(k)); const of = id => keys.filter(k => WEARS[k.split("-")[0]] === id), look = (id, set, off) => ({ acc: Object.fromEntries(set.map(k => ["a-" + k, "own"])), ...(off ? { off: Object.keys(WEARS).find(k => WEARS[k] === id) } : {}) });
+  if (!process.env.ONLY) check("there are accessories for all ten to try (" + keys.length + ")", ORDER.every(id => of(id).length >= 2));
 
   /* the line from p to q against a triangle; triangles and points of the body as it stands */
   const e1 = V(), e2 = V(), d = V(), h = V(), s = V(), w = V();
