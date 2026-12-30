@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.971.0] — 2026-12-30 AEDT — In Stamp's hall one sees what one has taken: a clear golden outline
+
+- **hall-stands.js:** the outline of a taken piece is drawn in darker gold: before a bright window the light one could hardly be seen
+- **square.js:** the picture of the place one has come to doesn't open inside the hall
+- **tests/hall-inside.mjs:** waits for that picture to go before it reads the name of the place
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.970.0] — 2026-12-30 AEDT — 13 Overworld opens with a new picture and a bar that tells the truth
 
 - **A new picture of Village Square** with the newly cut 13, the painted houses, the bell tower and four friends round the fountain: by day while it is day out there, by night at night, tall for phones, wide for an open Fold and a computer.
