@@ -1,6 +1,6 @@
 // tests/speaker.mjs — v2.428.0 (the owner, 26 December 2026, on the speaker in the lobby's bar: "users can select to mute/unmute
 // background OR sfx") Presses the speaker in a real round of Fast & Victorious and Stamp the Word, alone, on small phones and
-// a computer: the window with the two switches stands whole on the screen, clear of its bar and of every word of the round,
+// a computer: the window with its three switches stands whole on the screen, clear of its bar and of every word of the round,
 // each switch works by itself, whoever types goes on typing, and it goes by itself.
 //   node tests/speaker.mjs   Needs a browser, as tests/center.mjs does; tests/run-all.sh runs it.
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
@@ -26,7 +26,7 @@ try { for (const g of ["fast-victorious", "stamp"]) for (const [lang, w, h, them
   const mid = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q), press = async q => { const [x, y] = await mid(q); await p.mouse.click(x, y); await sleep(260); };
   const box = g[0] === "f" ? "#testPanel textarea" : ""; if (box){ await p.focus(box); await p.keyboard.type("ab"); await p.evaluate(() => scrollTo(0, 0)); await sleep(150); }
   await press("#roundMuteBtn"); let k = await p.evaluate(look); check(say + "a press opens it", !!k);
-  if (k){ check(say + "whole on the screen", k.l >= 0 && k.t >= 0 && k.r <= w && k.b <= h, k); check(say + "rows for a thumb, nothing cut", k.rows.length === 2 && k.rows.every(x => x.h >= 44 && !x.cut), k.rows); check(say + "no word of the round under it", !k.over.length, k.over);
+  if (k){ check(say + "whole on the screen", k.l >= 0 && k.t >= 0 && k.r <= w && k.b <= h, k); check(say + "rows for a thumb, nothing cut", k.rows.length === 3 && k.rows.every(x => x.h >= 44 && !x.cut), k.rows); check(say + "no word of the round under it", !k.over.length, k.over);
     await press("#tpSoundMenu .snd-row:nth-child(1)"); k = await p.evaluate(look); check(say + "Music off by itself", k && !k.m && k.s, k); await press("#tpSoundMenu .snd-row:nth-child(2)"); k = await p.evaluate(look); check(say + "Sound effects too, and the speaker is crossed out", k && !k.m && !k.s && await p.evaluate(() => document.getElementById("roundMuteBtn").classList.contains("lv3-ic-mute")), k);
     if (box){ await p.keyboard.type("cd"); check(say + "typing goes on under it", await p.evaluate(q => document.activeElement === document.querySelector(q) && /abcd$/i.test(document.activeElement.value), box), await p.evaluate(() => document.activeElement.id + ":" + document.activeElement.value)); }
     await p.mouse.move(3, h - 3); await sleep(3000); check(say + "it goes by itself after a choice", !(await p.evaluate(look))); }

@@ -67,7 +67,7 @@ root.TPCoach = function(o){
   function waits(){ return heard().indexOf(me().avatarId) < 0; }
   function marked(){ if (M) M.mark(waits()); TPMet.told(); }
   function near(d){ var m = V.G.me; return !!m && Math.hypot(m.x - AT[0], m.z - AT[1]) < d; }
-  var step = function(dt){ if (!H) return; var m = V.G.me, e = V.ground.eye(), d = Math.hypot(e[0] - AT[0], e[2] - AT[1]); var there = d < (H.parent ? 39 : 37); if (there !== !!H.parent){ if (there){ V.S.add(H); V.shadow(H, { foot: [.8, .75], high: 2.1, tap: "coach" }); } else H.removeFromParent(); /* its shadow goes with it (square-walk.js) */ } if (!there) return; if (d < SEE + 4) real(); var on = !!M && d < SEE + (M.root.visible ? 2 : 0); P.root.visible = !on; if (M) M.root.visible = on;
+  var step = function(dt){ if (!H) return; var m = V.G.me, e = V.ground.eye(), d = Math.hypot(e[0] - AT[0], e[2] - AT[1]); var there = d < (H.parent ? 39 : 37); if (there !== !!H.parent){ if (there){ V.S.add(H); V.shadow(H, { foot: [.8, .75], high: 2.1, tap: "coach" }); } else H.removeFromParent(); /* its shadow goes with it (square-walk.js) */ } if (!there) return; if (d < SEE + 4){ if (!M && !coming && root.TPWorldVoice) TPWorldVoice.ready("coach"); real(); } var on = !!M && d < SEE + (M.root.visible ? 2 : 0); P.root.visible = !on; if (M) M.root.visible = on;
     if (!on){ var dx = e[0] - AT[0], dz = e[2] - AT[1]; P.step([dx * cs - dz * sn, dx * sn + dz * cs], V.time, waits()); t = 0; return; }
     t += dt; var a = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; if (a < 8){ p = v = v || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(Math.min(t, .1)); t = 0; };
   V.also.push(step);
@@ -92,12 +92,12 @@ root.TPCoach = function(o){
   function talk(){
     if (f || !M) return; var i = me(), side = aside(); kept(2); wait = null; hear(i.avatarId);
     F = { V: V, host: o.host, at: [AT[0], AT[1]], high: 1.5, tall: 2.35, near: 5.5, angle: function(){ return wrap(AT[2] + (wrap(side - AT[2]) < 0 ? .22 : -.22) - side); }, calm: o.calm, play: o.play, label: l(W.name), back: function(){ if (stage === "ask") return false; ask(); return true; }, done: over };
-    f = TPFloat(F); M.talk(true); M.hello(); ask(i.avatarId);
+    var w = root.TPWorldVoice && TPWorldVoice.say("coach"); f = TPFloat(F); M.talk(true); M.hello(!!(w && w.heard)); ask(w ? l(w.words) + " " : "");   // his voice (world-voice.js), its words first in the bubble; whoever hears it needs no whistle as well
   }
   /* ── my own avatar first: who I am, what I can, which button ── */
-  function ask(){
+  function ask(first){
     var id = me().avatarId, m = move(id); fresh(); M.still(); stage_(""); stage = "ask"; M.say(1.6);
-    f.say(l(SAYS[id].hey), [{ word: l(W.show), icon: ic("eye"), go: function(){ show(id); } }].concat(m.ready ? [{ word: l(W.mine), icon: ic(m.icon || "play"), go: function(){ mine(id); } }] : []).concat([{ word: l(W.ten), icon: ic("grid"), go: ten }]), l(m.line) + " " + how(m));
+    f.say((typeof first === "string" ? first : "") + l(SAYS[id].hey), [{ word: l(W.show), icon: ic("eye"), go: function(){ show(id); } }].concat(m.ready ? [{ word: l(W.mine), icon: ic(m.icon || "play"), go: function(){ mine(id); } }] : []).concat([{ word: l(W.ten), icon: ic("grid"), go: ten }]), l(m.line) + " " + how(m));
   }
   function how(m){ return m.ready ? l(way(m)) + "." : l(W.soon); }
   /* ── the coach tries, and then somebody who can ── */

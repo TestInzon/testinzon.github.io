@@ -183,7 +183,7 @@ root.TPCircuitRace = { W: W, open: function(o){
   }
   function arch(){
     var s = R.s; R.me.u = s.u; while (R.a < R.A.length && s.u >= R.A[R.a].u) through(R.A[R.a]); if (!R.me.home && s.u >= R.T.end){ R.me.home = Math.round(s.t * 1000); home(); }
-    if (!R.me.home && s.t - R.pathT >= .25 && R.path.length < 1600){ R.pathT = s.t; R.path.push(Math.round(s.u * 10), Math.round(s.side * 10)); } var l = clamp(Math.floor(s.u / N), 0, laps() - 1); if (l !== R.lap && R.phase === "run"){ var was = R.lap; R.lap = l; if (was !== undefined){ R.said = []; if (!R.solo) near.say(W["lap" + (l + 1)], { of: "race", rank: 1, ms: 3000 }); o.play("milestone"); if (l === laps() - 1) scene("last"); } paint(); }
+    if (!R.me.home && s.t - R.pathT >= .25 && R.path.length < 1600){ R.pathT = s.t; R.path.push(Math.round(s.u * 10), Math.round(s.side * 10)); } var l = clamp(Math.floor(s.u / N), 0, laps() - 1); if (l !== R.lap && R.phase === "run"){ var was = R.lap; R.lap = l; if (was !== undefined){ R.said = []; if (!R.solo) near.say(W["lap" + (l + 1)], { of: "race", rank: 1, ms: 3000 }); o.play("milestone"); if (l === laps() - 1){ scene("last"); voice("lastlap"); } } paint(); }
   }
   function laps(){ return R && R.solo ? R.solo.laps : K.LAPS; }
   function through(A){
@@ -215,7 +215,8 @@ root.TPCircuitRace = { W: W, open: function(o){
   function news(){
     var s = R.s, m = me(); while (s.done.length){ var w = s.done.shift(), l = LOUD[w]; if (l){ if (R.gap) continue; o.play("raceBoost", { level: l }); buzz(l > 2 ? [18, 30, 36] : 18); if (W3 && l > 1) W3.burst(m.x, (m.y || 0) + .5, m.z, l * 6, .7); if (w === "start"){ var mine = R; setTimeout(function(){ if (R === mine) shout("start"); }, Math.max(0, 760 - (now() - R.info.t))); } /* after "Go!" */ else if (w !== "yes" && w !== "mine") shout(w); } if (w === "up"){ o.play("raceUp"); buzz(12); } if (w === "got"){ able("gift"); got(s.got); } if (w === "drift") able("hold"); }
   }
-  function shout(w){ if (R){ var L = R.shouts = R.shouts || {}, n = performance.now(); if (n - (L[w] || -9e9) < 7000) return; L[w] = n; } /* the same word not again and again */ var e = q(".cr-shout"); e.textContent = t("b_" + w); e.hidden = false; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); clearTimeout(shout.t); shout.t = setTimeout(function(){ e.hidden = true; }, 1100); }
+  function voice(w){ if (root.TPWorldVoice) TPWorldVoice.say("race", w); }   /* the announcer (world-voice.js): the last lap, a perfect start, three in a row, sealed. Not every push, they come every few seconds */
+  function shout(w){ if (R){ var L = R.shouts = R.shouts || {}, n = performance.now(); if (n - (L[w] || -9e9) < 7000) return; L[w] = n; } /* the same word not again and again */ if (w === "start" || w === "big") voice("boost"); var e = q(".cr-shout"); e.textContent = t("b_" + w); e.hidden = false; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); clearTimeout(shout.t); shout.t = setTimeout(function(){ e.hidden = true; }, 1100); }
   /* a gift works at once, so that nobody needs a button for it. Whoever is behind finds more in it; what is for a friend goes to whoever is right behind me */
   function got(g){
     if (!g) return; R.s.got = null; if (W3) W3.took(g[0] % ((R.T.gifts.length / laps()) || 1), g[1]); o.play("raceGift"); var L = R.all.filter(function(x){ return !x.gone; }), ahead = L.filter(function(x){ return !x.me && (x.home || x.u > R.s.u); }).length, what = R.solo ? g[0] % 2 ? "peek" : "gift" : K.present(R.info.seed, g[0], R.me.seat, L.length > 1 ? ahead / (L.length - 1) : 0);
@@ -238,7 +239,7 @@ root.TPCircuitRace = { W: W, open: function(o){
   /* a verse driven alone, home: what it was worth is the circuit's to say (circuit.js) */
   function alone(){ var m = R.me, x = R.solo; x.sum = x.home({ ms: m.home, right: m.right, all: R.A.length, path: R.path }) || {}; set("home"); scene("calm"); o.clip("cheer", x.sum.clean ? .5 : .3); o.play(x.sum.clean ? "goalDone" : "finish"); var g = C.spot(4); C.cheer(g.x, land.ground(g.x, g.z) + 4.4, g.z, x.sum.clean ? 1.25 : .8); if (x.sum.pay) x.sum.pay.then(function(h){ if (h && R && R.solo === x){ x.sum.paid = h; paint(); } }); }
   function seal(again){
-    if (!R || R.sealing) return; R.sealing = true; paint(); var mine = R; X_.say({ k: R.info.k, tr: R.tr, again: !!again }, { right: function(){ if (R !== mine) return; R.me.sealed = true; say("s"); ran(); C.cheer(me().x, (me().y || 0) + 2, me().z, 1); }, over: function(){ if (R !== mine) return; R.sealing = false; R.missed = !R.me.sealed; paint(); } });
+    if (!R || R.sealing) return; R.sealing = true; paint(); var mine = R; X_.say({ k: R.info.k, tr: R.tr, again: !!again }, { right: function(){ if (R !== mine) return; voice("sealed"); R.me.sealed = true; say("s"); ran(); C.cheer(me().x, (me().y || 0) + 2, me().z, 1); }, over: function(){ if (R !== mine) return; R.sealing = false; R.missed = !R.me.sealed; paint(); } });
   }
   function all(){ var L = R.all.filter(function(x){ return !x.gone; }); return L.every(function(x){ return x.sealed; }); }
   function one(){ R.one = performance.now(); o.clip("fanfare", .5); setTimeout(function(){ if (!dead) o.clip("cheer", .6); }, 350); var n = 0, mine = R, t0 = setInterval(function(){ if (dead || R !== mine || ++n > 5) return clearInterval(t0); var p = C.place(R.T.end + 30 + n * 5, n % 2 ? 4 : -4); C.cheer(p[0], land.ground(p[0], p[1]) + 3, p[1], 1.2); }, 900); R.all.forEach(function(x){ var id = x.bot ? x.pid : x.id; if (V.G.has(id)) V.G.do(id, "cheer", now() + 200); }); paint(); }

@@ -30,13 +30,14 @@ function l(p, o){ return p[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, x){ r
 function met(){ return rrgPrefGet(MET, false) === true; }
 var here = null; rrgWatchPref(MET, function(v){ if (rrgPrefAdopt(MET, v) && here) here.marked(); });
 root.TPGuide = function(o){
-  var V = o.V, M = null, dead = false, picking = null, sign = null, t = 0, y = V.map.height(AT[0], AT[1]);
+  var V = o.V, M = null, dead = false, picking = null, sign = null, called, t = 0, y = V.map.height(AT[0], AT[1]);
   function esc(x){ return escapeHTML(String(x)); }
   function made(){ return M; } function waits(){ return !!(o.waits && o.waits()); }      // one after the other: as long as the postie by the noticeboard has something to say (jobs.js), nobody else calls
   import("./guide3d.js" + o.v).then(function(D){ return D.guide({ light: V.light, calm: o.calm, shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){
     if (dead) return m.dispose(); M = m; V.S.add(M.root); V.ground.put(M.root, AT[0], y, AT[1], AT[2]); V.shadow(M.root, { foot: [.8, .75], high: 1.4, tap: "guide" }); V.map.block(AT[0], AT[1], .5); M.mark(!met() && !waits());
   }).catch(function(e){ console.warn("guide", e); });
-  var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides it, and a phone needn't draw it */; if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
+  var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides it, and a phone needn't draw it */; if (d < 24 && !called && root.TPWorldVoice){ if (called !== 0){ called = 0; TPWorldVoice.ready("quokka"); } if (d < 6 && sign && sign.classList.contains("on") && !f){ called = 1; TPWorldVoice.say("quokka", "hello"); } }   /* the words over its head, once a visit, out loud */
+    if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
   V.also.push(step);
   o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
   /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */

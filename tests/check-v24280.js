@@ -23,11 +23,15 @@ function tab(ls, o){
 let t = tab({}); check("at first everything is on", t.st() === "111");
 t.S.set({ music: false }); check("music off alone: effects stay, the speaker isn't crossed out", t.st() === "101" && t.ls.rrgMusicEnabled === "0" && !("tpSfxEnabled" in t.ls)); check("and the account hears of the music only", t.saved.map(s => s[0] + s[1].enabled).join() === "musicfalse", t.saved);
 t.S.set({ sfx: false }); check("both off: crossed out", t.st() === "000"); t.S.set({ music: true }); check("either brings it back", t.st() === "110"); const n = t.saved.length; t.S.set({ music: true }); check("the same again writes nothing", t.saved.length === n);
+// Dec 30, 2026: Voices, a switch of its own (the owner, 30 Dec 2026: recorded voices). Untouched it goes with the effects, as before
+t = tab({}); t.S.set({ sfx: false }); check("untouched, the voices go with the effects", !t.S.voice() && !("tpVoiceOn" in t.ls) && !("voice" in t.saved[0][1])); t.S.set({ sfx: true }); check("and come back with them", t.S.voice());
+t.S.set({ voice: false }); check("voices off alone: effects and music stay", !t.S.voice() && t.st() === "111" && t.ls.tpVoiceOn === "0"); check("the account hears of it", t.saved[t.saved.length - 1][0] === "sfx" && t.saved[t.saved.length - 1][1].voice === false && t.saved[t.saved.length - 1][1].enabled === true, t.saved);
+t.S.set({ sfx: false, music: false, voice: true }); check("voices alone: the speaker isn't crossed out", t.S.voice() && t.st() === "100"); t.S.set({ voice: false }); check("all three off: crossed out", t.st() === "000");
 
 // 2. The slider at nought
 t = tab({ rrgMusicVol: "0", tpSfxVol: "0", rrgMusicEnabled: "0", tpSfxEnabled: "0" }); t.S.set({ music: true, sfx: true }); check("on is heard: a slider left at nought comes back at the usual level", t.ls.rrgMusicVol === "0.5" && t.ls.tpSfxVol === "0.6", t.ls);
 { const ask = vm.runInNewContext("(" + fn(set, "volumeAsks") + ")"); check("Settings: pushed up it's on, at nought it's off, else as it was", ask(.3, .2, false) === true && ask(0, .2, true) === false && ask(.1, .2, false) === false && ask(.1, .2, true) === true); }
-check("Settings: both sliders and both switches go through the one state, and a sample stops with the music", (set.match(/volumeAsks\(v, /g) || []).length === 3 && (set.match(/TPSound\.set\(/g) || []).length === 4 && /!\$\("setMusicEnabled"\)\.checked && setState\.previewId\) stopPreview\(\)/.test(set));
+check("Settings: both sliders and all switches go through the one state, and a sample stops with the music", (set.match(/volumeAsks\(v, /g) || []).length === 3 && (set.match(/TPSound\.set\(/g) || []).length === 5 && /!\$\("setMusicEnabled"\)\.checked && setState\.previewId\) stopPreview\(\)/.test(set));
 
 // 3. Another tab, and a page that slept
 { const ls = {}, a = tab(ls), b = tab(ls); a.S.set({ music: false, sfx: false }); check("another open tab changes at once", b.st() === "000" && b.told.length > 0); check("and writes nothing to the account itself", !b.saved.length); b.S.set({ sfx: true }); check("and back the other way", a.st() === "101"); }
@@ -51,12 +55,12 @@ for (const p of pages.filter(f => /\.html$/.test(f) && (/RRG\.musicTop\(|id="tbM
 check("My house's speaker stays while the music is off", /RRG\.musicTop\(on\);/.test(read("house.js")));
 check("one window for all: nobody presses a speaker of their own", pages.filter(f => /(MuteBtn|tbMusicBtn|musBtn)[^\n]{0,40}addEventListener\("click"|TPSound\.toggle/.test(read(f))).length === 0);
 const snd = read("sound.js"), css = read("sound.css"), cine = read("impostor-cine.css");
-check("the window: both switches, each its own", /p\[k\] = e\.target\.checked; TPSound\.set\(p\)/.test(snd) && /\["music", "sfx"\]/.test(snd) && /role="switch"/.test(snd)); check("in both languages", /music: \["Music", "음악"\], sfx: \["Sound effects", "효과음"\]/.test(snd));
+check("the window: three switches, each its own", /p\[k\] = e\.target\.checked; TPSound\.set\(p\)/.test(snd) && /ROWS = \["music", "sfx", "voice"\]/.test(snd) && /role="switch"/.test(snd)); check("in both languages", /music: \["Music", "음악"\], sfx: \["Sound effects", "효과음"\], voice: \["Voices", "목소리"\]/.test(snd));
 check("it follows a change made anywhere else", /addEventListener\("tp-sound-change", draw\)/.test(snd)); check("it leaves whoever types their box", /if \(speaker\(e\) \|\| \(box && box\.contains\(e\.target\)\)\) e\.preventDefault\(\)/.test(snd)); check("a row is as high as a thumb", +(css.match(/\.snd-row\{[^}]*min-height:(\d+)px/) || [])[1] >= 44);
 check("Impostor's window knows nothing of the round", !/imp[A-Z]|role ===|RRG|mpState/.test(snd.replace(/\/\*[\s\S]*?\*\//g, "")));
 check("Impostor's speaker: round, inside the picture, one gap from both edges", /button#impMuteBtn\.round-exit\{[^}]*width:44px[^}]*border-radius:50%/.test(cine) && /\.i3-win > button#impMuteBtn\.round-exit\{ top:(\d+)px; right:\1px; \}/.test(cine) && /never under the round's speaker/.test(read("impostor-3d/game.js")));
-check("the shared shell draws all four and the panel's switches, whenever it changes", /\["tbMusicBtn", "mpMuteBtn", "roundMuteBtn", "impMuteBtn"\]\.forEach/.test(app) && /addEventListener\("tp-sound-change", RRG\.soundPaint\)/.test(app) && /m\.checked = TPSound\.music\(\)/.test(app));
-check("Origin: speaker, switches, and there while a tune is picked", /TPSound\.set\(\{ music: t\.checked \}\)/.test(org) && /TPSound\.set\(\{ sfx: t\.checked \}\)/.test(org) && /btn\.hidden = !pick;/.test(org));
+check("the shared shell draws all four and the panel's switches, whenever it changes", /\["tbMusicBtn", "mpMuteBtn", "roundMuteBtn", "impMuteBtn"\]\.forEach/.test(app) && /addEventListener\("tp-sound-change", RRG\.soundPaint\)/.test(app) && /m\.checked = TPSound\.music\(\)/.test(app) && /o\.checked = TPSound\.voice\(\)/.test(app));
+check("Origin: speaker, switches, and there while a tune is picked", /TPSound\.set\(\{ music: t\.checked \}\)/.test(org) && /TPSound\.set\(\{ sfx: t\.checked \}\)/.test(org) && /TPSound\.set\(\{ voice: t\.checked \}\)/.test(org) && /btn\.hidden = !pick;/.test(org));
 for (const [f, s] of [["app-common.js", app], ["origin.html", org]]) check(f + ": the words, English and Korean", /"sound\.btn": +\{ en: "Sound", ko: "소리" \}/.test(s) && /"sound\.btnOff": +\{ en: "Sound, all off", ko: "소리, 모두 꺼짐" \}/.test(s));
 check("a voice, a clip and the place fall silent at the press", /if \(voiceNow\)\{ try \{ voiceNow\.s\.stop/.test(sfx) && /setTargetAtTime\(0, ctx\.currentTime, 0\.015\)/.test(sfx) && /ambLoop\.sync\(\);\n  \}/.test(sfx));
 

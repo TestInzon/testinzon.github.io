@@ -1092,10 +1092,12 @@ function rrgSoundAdoptAccount(kind, v){
     const patch = {};
     if (typeof v.enabled === "boolean") patch.enabled = v.enabled;
     if (typeof v.volume === "number" && isFinite(v.volume)) patch.volume = v.volume;
+    if (typeof v.voice === "boolean") patch.voice = v.voice;
     if (typeof window !== "undefined" && window.TPSfx && window.TPSfx.set) window.TPSfx.set(patch, true);
     else {
       if (patch.enabled !== undefined) lsSet("tpSfxEnabled", patch.enabled ? "1" : "0");
       if (patch.volume !== undefined) lsSet("tpSfxVol", String(Math.min(1, Math.max(0, patch.volume))));
+      if (patch.voice !== undefined) lsSet("tpVoiceOn", patch.voice ? "1" : "0");
     }
   }
   try { document.dispatchEvent(new CustomEvent("tp-sound-change", { detail: { kind: kind } })); } catch(e){}
@@ -4218,6 +4220,8 @@ const RRG_STRINGS = {
   "set.sfxNote": { en: "Taps, the countdown, right and wrong words, results. Separate from the music.", ko: "탭, 카운트다운, 맞고 틀린 단어, 결과 소리예요. 음악과는 따로예요." },
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
   "set.sfxOnOff":      { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
+  "set.voiceOnOff":    { en: "Voices on/off", ko: "목소리 켜기/끄기" },
+  "set.voiceOnOffSub": { en: "Everyone who speaks: people in 13 Overworld, the race’s “3, 2, 1, Go!” and Impostor’s narrator. Their words are on the screen too.", ko: "말하는 목소리예요. 13 오버월드 사람들, 경주의 “3, 2, 1, 시작!”, 임포스터의 해설이에요. 하는 말은 화면에도 나와요." },
   "set.sfxOnOffSub":   { en: "Turn every sound effect off, everywhere in the game.", ko: "게임 전체의 효과음을 꺼요." },
   "set.stop":          { en: "Stop", ko: "정지" },
   "set.preview":       { en: "Preview", ko: "미리 듣기" },
@@ -6993,7 +6997,7 @@ function rrgFirstPrefs(uid){
     if (!RRG.user || RRG.user.uid !== uid) return;
     if (!has.theme && THEME_VALUES.indexOf(lsGet(THEME_KEY)) >= 0) rrgSavePref("theme", lsGet(THEME_KEY));
     if (!has.lang && LANG_VALUES.indexOf(lsGet(LANG_KEY)) >= 0) rrgSavePref("lang", lsGet(LANG_KEY));
-    if (!has.sfx && (lsGet("tpSfxEnabled") !== null || lsGet("tpSfxVol") !== null) && window.TPSfx) rrgSavePref("sfx", { enabled: TPSfx.enabled(), volume: TPSfx.volume() });
+    if (!has.sfx && (lsGet("tpSfxEnabled") !== null || lsGet("tpSfxVol") !== null || lsGet("tpVoiceOn") !== null) && window.TPSfx) rrgSavePref("sfx", Object.assign({ enabled: TPSfx.enabled(), volume: TPSfx.volume() }, lsGet("tpVoiceOn") !== null ? { voice: TPSfx.voices() } : {}));
     if (!has.music && (lsGet("rrgMusicEnabled") !== null || lsGet("rrgMusicVol") !== null)) rrgSavePref("music", { enabled: musicPrefEnabled(), track: musicPrefTrack(), volume: musicPrefVolume() });
   }).catch(function(){});
 }
@@ -8698,6 +8702,7 @@ function rrgEnsureProfilePanel(){
         if (t.checked) TPSfx.play("toggleOn");
       }
       if (t.id === "ppMusicEnabled" && window.TPSound) TPSound.set({ music: t.checked });
+      if (t.id === "ppVoiceEnabled" && window.TPSound) TPSound.set({ voice: t.checked });
     });
     document.addEventListener("pointerdown", function(ev){
       if (!profilePanelOpen) return;
@@ -8762,7 +8767,9 @@ function renderProfilePanel(){
     '<label class="switch-row pp-switch"><input type="checkbox" id="ppMusicEnabled"' + (musicPrefEnabled() ? " checked" : "") + '> ' + rrgT("set.musicOnOff") + '</label>' +
     (typeof window.__rrgPanelMusicHTML === "function" ? window.__rrgPanelMusicHTML() : "") +
     // v2.50.0: sound effects, separate from music (sfx.js).
-    (window.TPSfx ? '<label class="switch-row pp-switch"><input type="checkbox" id="ppSfxEnabled" data-sfx-quiet' + (TPSfx.enabled() ? " checked" : "") + '> ' + rrgT("set.sfxOnOff") + '</label>' : "") +
+    (window.TPSfx ? '<label class="switch-row pp-switch"><input type="checkbox" id="ppSfxEnabled" data-sfx-quiet' + (TPSfx.enabled() ? " checked" : "") + '> ' + rrgT("set.sfxOnOff") + '</label>' +
+      // Dec 30, 2026: the people's voices, a switch of their own
+      '<label class="switch-row pp-switch"><input type="checkbox" id="ppVoiceEnabled"' + (TPSfx.voices() ? " checked" : "") + '> ' + rrgT("set.voiceOnOff") + '</label>' : "") +
   "</div>";
   html += '<div class="pp-section"><div class="pp-section-title">' + rrgLabel("panel.account") + '</div>';
   if (idn.guest){
@@ -8883,7 +8890,7 @@ RRG.friendsOnlineHTML = function(){
 // The lobby's bar and the round have their own button; on every other screen
 // (a game's first page, choosing verses, the results) this one stands in the
 // top bar. Each game tells it: RRG.musicTop(does music belong to this screen).
-// v2.428.0: every speaker is all sound, and a press opens the panel's two switches
+// v2.428.0: every speaker is all sound, and a press opens the panel's switches
 // beside it (sound.js): one state (TPSound, sfx.js), drawn by RRG.soundPaint.
 const rrgMusicTop = { on: false, wait: null };
 function rrgMusicTopShown(){
@@ -8915,9 +8922,10 @@ RRG.soundPaint = function(){
     if (b.hasAttribute("data-i18n-aria")) b.setAttribute("data-i18n-aria", key);
   });
   rrgMusicTopPaint();
-  const m = $("ppMusicEnabled"), s = $("ppSfxEnabled"), row = document.querySelector("#profilePanelPop .pp-music-row");
+  const m = $("ppMusicEnabled"), s = $("ppSfxEnabled"), o = $("ppVoiceEnabled"), row = document.querySelector("#profilePanelPop .pp-music-row");
   if (m && m.checked !== TPSound.music()) m.checked = TPSound.music();
   if (s && s.checked !== TPSound.sfx()) s.checked = TPSound.sfx();
+  if (o && o.checked !== TPSound.voice()) o.checked = TPSound.voice();
   if (row && window.__rrgPanelMusicName) row.firstElementChild.textContent = window.__rrgPanelMusicName();
 };
 document.addEventListener("tp-sound-change", RRG.soundPaint);

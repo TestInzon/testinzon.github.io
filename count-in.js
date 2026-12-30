@@ -31,7 +31,7 @@ root.TPCountIn = { READY: READY, BEAT: BEAT, LONG: LONG, beat: beat, fresh: fres
   function move(node, frames, opts){ if (!node || !node.animate || o.calm && o.calm()) return; frames = frames.map(function(f){ return Object.assign({ easing: opts.easing || OUT }, f); }); anims.push(node.animate(frames, Object.assign({ fill: "both" }, opts, { easing: "linear" }))); }
   function still(){ anims.forEach(function(a){ try { a.cancel(); } catch(e){} }); anims = []; }
   /* the ten recordings and the letters, as soon as somebody lines up */
-  function ahead(){ var l = ko() ? "ko" : "en"; if (asked === l) return; asked = l; letters(); if (root.TPSfx){ TPSfx.preloadVoice(l); TPSfx.preload(["boom"]); } }
+  function ahead(){ var l = ko() ? "ko" : "en"; if (asked === l) return; asked = l; letters(); if (root.TPSfx){ TPSfx.preloadVoice(l); TPSfx.preload(["boom"]); } if (root.TPWorldVoice) TPWorldVoice.ready("race"); }
   function say(b, left){ if (root.TPSfx && fresh(b, left)) TPSfx.say(String(b), ko() ? "ko" : "en"); }
   function show(b){
     if (!b){ el.hidden = true; el.classList.remove("is-calm"); el.removeAttribute("data-beat"); still(); q(".ci-num").innerHTML = ""; return; } var first = el.hidden; el.hidden = false; el.setAttribute("data-beat", b); var ref = o.ref ? o.ref() : ""; q(".ci-ready").textContent = RRG.t("sd.getReady"); q(".ci-ref").textContent = ref; q(".ci-ref").hidden = !ref;

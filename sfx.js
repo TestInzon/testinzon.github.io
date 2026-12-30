@@ -22,13 +22,19 @@
      the game countdown sound the same. */
 (function(){
   "use strict";
-  var LS_ON = "tpSfxEnabled", LS_VOL = "tpSfxVol";
+  var LS_ON = "tpSfxEnabled", LS_VOL = "tpSfxVol", LS_VOICE = "tpVoiceOn";
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
   function enabled(){ return lsGet(LS_ON) !== "0"; }
+  /* Dec 30, 2026 (the owner, 30 Dec 2026: recorded voices for the moments that suit them): the people's voices, that is the race's announcer,
+     Impostor's narrator and whoever says hello in 13 Overworld (world-voice.js), have a switch of their own, Voices, and a way of
+     their own to the speaker. Until somebody touches it, it goes with Sound effects, as it always did; the volume is the effects'. */
+  function voices(){ var v = lsGet(LS_VOICE); return v === null ? enabled() : v === "1"; }
+  function isVoice(name){ return /^(nar|vo)-/.test(name); }
+  function may(name){ return isVoice(name) ? voices() : enabled(); }
   function volume(){ var v = parseFloat(lsGet(LS_VOL)); return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.6; }
 
-  var ctx = null, master = null, unlocked = false;
+  var ctx = null, master = null, vox = null, unlocked = false;
   /* The site as one app (one-app.js): the speaker belongs to the page that stays, so a tune goes on while the page inside changes,
      and nobody has to touch each new page first. Without it there is no stay, and each page has a speaker of its own. */
   var stay = window.TPStay || null; if (stay && stay.ctx && stay.ctx.state === "running") unlocked = true;
@@ -43,8 +49,9 @@
       var comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
       comp.attack.value = 0.003; comp.release.value = 0.12;
-      master.connect(comp); comp.connect(ctx.destination);
-      master.gain.value = volume();
+      vox = ctx.createGain();
+      master.connect(comp); vox.connect(comp); comp.connect(ctx.destination);
+      master.gain.value = vox.gain.value = volume();
     } catch(e){ ctx = null; }
     return ctx;
   }
@@ -396,8 +403,8 @@
     }
     var s = c.createBufferSource(), g = c.createGain();
     s.buffer = buf; g.gain.value = VOICE_GAIN;
-    s.connect(g); g.connect(master);
-    master.gain.setValueAtTime(volume(), t);
+    s.connect(g); g.connect(vox);
+    vox.gain.setValueAtTime(volume(), t);
     s.start(t);
     var me = { s: s, g: g };
     s.onended = function(){ if (voiceNow === me) voiceNow = null; };
@@ -405,7 +412,7 @@
   }
   function say(line, lang){
     try {
-      if (VOICE_LINES.indexOf(line) < 0 || !enabled() || !unlocked) return false;
+      if (VOICE_LINES.indexOf(line) < 0 || !voices() || !unlocked) return false;
       if (document.hidden || document.prerendering) return false;
       var c = ensure();
       if (!c) return false;
@@ -413,7 +420,7 @@
       var key = voiceKey(line, lang);
       if (voiceBuf[key]){ voiceStart(voiceBuf[key]); return true; }
       var asked = Date.now();
-      var late = function(){ if (Date.now() - asked <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) voiceStart(voiceBuf[key]); };
+      var late = function(){ if (Date.now() - asked <= VOICE_LATE_MS && voiceBuf[key] && voices() && !document.hidden) voiceStart(voiceBuf[key]); };
       if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
       return false;
     } catch(e){ return false; }
@@ -528,8 +535,9 @@
     var t = ctx.currentTime, s = ctx.createBufferSource(), g = ctx.createGain(), me = { name: name, s: s, g: g };
     s.buffer = buf; g.gain.value = o.gain == null ? 0.7 : o.gain;
     if (o.rate) s.playbackRate.value = o.rate;
-    s.connect(g); g.connect(master);
-    master.gain.setValueAtTime(volume(), t);
+    var out = isVoice(name) ? vox : master;
+    s.connect(g); g.connect(out);
+    out.gain.setValueAtTime(volume(), t);
     s.start(t, Math.min(Math.max(0, o.at || 0), Math.max(0, buf.duration - 0.05)));
     clipOn.push(me);
     s.onended = function(){ clipOn = clipOn.filter(function(x){ return x !== me; }); };
@@ -537,7 +545,7 @@
   function clip(name, o){
     o = o || {};
     try {
-      if (!/^[a-z0-9-]+$/.test(name) || !enabled() || !unlocked || document.hidden || document.prerendering) return false;
+      if (!/^[a-z0-9-]+$/.test(name) || !may(name) || !unlocked || document.hidden || document.prerendering) return false;
       var c = ensure(); if (!c) return false;
       if (c.state === "suspended" && c.resume) { try { c.resume(); } catch(e){} }
       lastAny = (window.performance && performance.now()) || asked;   /* a press that plays a clip needs no tap */
@@ -546,7 +554,7 @@
       if (ken){ clipStart(name, ken, { gain: (o.gain == null ? 0.7 : o.gain) * KEN[name][1], at: (o.at || 0) + kenLead }); return true; }
       if (voiceBuf[key]){ clipStart(name, voiceBuf[key], o); return true; }
       if (has(KEN, name)){ KEN[name][0].forEach(function(f){ var k = clipKey(f); if (voiceRaw[k]) voiceDecode(k); else voiceFetch(k); }); return false; }   // v2.316.0: it has takes, and no file of its own to ask for
-      var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && enabled() && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
+      var late = function(){ var w = Date.now() - asked; if (w <= VOICE_LATE_MS && voiceBuf[key] && may(name) && !document.hidden) clipStart(name, voiceBuf[key], { gain: o.gain, at: (o.at || 0) + w / 1000 }); };
       if (voiceRaw[key]) voiceDecode(key, late); else voiceFetch(key, late);
     } catch(e){}
     return false;
@@ -624,16 +632,18 @@
   var veil = null;
   function veiled(){ if (!veil){ veil = ctx.createBiquadFilter(); veil.type = "lowpass"; veil.frequency.value = 20000; veil.Q.value = 0.4; veil.connect(master); } return veil; }
   function dull(k){ if (veil) veil.frequency.setTargetAtTime(20000 * Math.pow(0.034, Math.min(1, Math.max(0, +k || 0))), ctx.currentTime, 0.07); }
-  if (stay) stay.hand(function(){ if (master){ try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.06); } catch(e){} stay.drop(master, 900); } });
+  if (stay) stay.hand(function(){ [master, vox].forEach(function(m){ if (m){ try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.06); } catch(e){} stay.drop(m, 900); } }); });
   var bedLoop = loop(false), ambLoop = loop(true), bed = bedLoop.set, amb = ambLoop.set;
   function stopClip(name){
-    clipOn.forEach(function(x){ if (name && x.name !== name) return;
+    clipOn.forEach(function(x){ if (typeof name === "function" ? !name(x.name) : name && x.name !== name) return;
       try { x.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.06); x.s.stop(ctx.currentTime + 0.35); } catch(e){} });
   }
   document.addEventListener("visibilitychange", function(){ if (document.hidden) stopClip(); });
 
   /* where a sound that goes on and on (an engine, the wind; ride-sound.js) may be put: null while nothing may sound, so it stops with the switch, in a hidden tab and before the first touch */
   function line(){ if (!enabled() || !unlocked || document.hidden || volume() <= 0) return null; var c = ensure(); if (!c) return null; if (c.state !== "running") resume(); master.gain.setValueAtTime(volume(), c.currentTime); return { ctx: c, out: master }; }
+  /* is somebody speaking just now? One voice at a time: whoever is not needed waits (world-voice.js) */
+  function talking(){ return !!voiceNow || clipOn.some(function(x){ return isVoice(x.name); }); }
   window.TPSfx = {
     CLIP_V: CLIP_V,
     play: play,
@@ -655,20 +665,24 @@
     say: say,
     preloadVoice: preloadVoice,
     voiceLines: function(){ return VOICE_LINES.slice(); },
+    talking: talking,
+    voices: voices,
     enabled: enabled,
     volume: volume,
     set: function(patch, fromAccount){
       if (patch.enabled !== undefined) lsSet(LS_ON, patch.enabled ? "1" : "0");
+      if (patch.voice !== undefined) lsSet(LS_VOICE, patch.voice ? "1" : "0");
       heard();
       if (patch.volume !== undefined) lsSet(LS_VOL, String(Math.min(1, Math.max(0, +patch.volume || 0))));
       if (master && ctx && enabled()) master.gain.setValueAtTime(volume(), ctx.currentTime);
+      if (vox && ctx && voices()) vox.gain.setValueAtTime(volume(), ctx.currentTime);
       // v2.65.0: a signed-in player's choice is saved to their account
       // (prefs/sfx) so it follows them to other devices; a value that
       // just came FROM the account (fromAccount) isn't written back.
       // Hub pages save through app-common's rrgSavePref, Origin through
       // its own window.tpSavePref.
       if (fromAccount) return;
-      var v = { enabled: enabled(), volume: volume() };
+      var v = { enabled: enabled(), volume: volume() }; if (lsGet(LS_VOICE) !== null) v.voice = voices();
       try {
         if (typeof rrgSavePref === "function") rrgSavePref("sfx", v);
         else if (typeof window.tpSavePref === "function") window.tpSavePref("sfx", v);
@@ -676,12 +690,16 @@
     },
     names: function(){ return Object.keys(BOOK); }
   };
-  /* The effects' switch, heard at once: a voice, a clip or the sound of a place that is on its way falls silent,
+  /* The switches, heard at once: a voice, a clip or the sound of a place that is on its way falls silent,
      and the place comes back with it. */
   function heard(){
-    if (!enabled()){
-      stopClip();
+    if (!voices()){
+      stopClip(isVoice);
       if (voiceNow){ try { voiceNow.s.stop(ctx.currentTime + 0.06); } catch(e){} voiceNow = null; }
+      if (vox && ctx) vox.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+    } else if (vox && ctx){ vox.gain.cancelScheduledValues(ctx.currentTime); vox.gain.setValueAtTime(volume(), ctx.currentTime); }
+    if (!enabled()){
+      stopClip(function(n){ return !isVoice(n); });
       if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
     } else if (master && ctx){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(volume(), ctx.currentTime); }
     ambLoop.sync();
@@ -689,10 +707,10 @@
 
   /* v2.428.0 · ALL SOUND AS ONE. The owner, 26 Dec 2026: "the sound button that appears at the top there should share
      state as the sound in the top right pill's modal". Until then the speaker had a mute of its own for the music
-     (rrgMusicMuted), which neither the panel nor Settings knew of. Now there are two switches and nothing else,
-     Music and Sound effects (voices and places with them), kept with the account as before:
-       TPSound.on()       is anything on? A speaker is crossed out only when both are off.
-       TPSound.set({ music, sfx })   a switch: in the speakers' small window (sound.js), the panel or Settings
+     (rrgMusicMuted), which neither the panel nor Settings knew of. Now there are three switches and nothing else,
+     Music, Sound effects (places with them) and Voices (Dec 30, 2026), kept with the account:
+       TPSound.on()       is anything on? A speaker is crossed out only when all are off.
+       TPSound.set({ music, sfx, voice })   a switch: in the speakers' small window (sound.js), the panel or Settings
      Whoever shows a speaker or a switch draws it again on "tp-sound-change"; other tabs hear of it too. */
   var LS_MUSIC = "rrgMusicEnabled", LS_MVOL = "rrgMusicVol", LS_MUTE = "rrgMusicMuted";
   function musicOn(){ return lsGet(LS_MUSIC) !== "0"; }
@@ -706,17 +724,18 @@
     } catch(e){}
   }
   window.TPSound = {
-    on: function(){ return musicOn() || enabled(); }, music: musicOn, sfx: enabled,
+    on: function(){ return musicOn() || enabled() || voices(); }, music: musicOn, sfx: enabled, voice: voices,
     /* on, with the slider at nought, would be on and silent: it comes back at the usual level */
     set: function(p){
-      var m = p.music, s = p.sfx;
+      var m = p.music, s = p.sfx, v = p.voice;
       if (m !== undefined && !!m !== musicOn()) musicSet(m && lsGet(LS_MVOL) !== null && !(parseFloat(lsGet(LS_MVOL)) > 0) ? { enabled: true, volume: 0.5 } : { enabled: !!m });
       if (s !== undefined && !!s !== enabled()) TPSfx.set(s && !(volume() > 0) ? { enabled: true, volume: 0.6 } : { enabled: !!s });
+      if (v !== undefined && !!v !== voices()) TPSfx.set(v && !(volume() > 0) ? { voice: true, volume: 0.6 } : { voice: !!v });
       tell();
     }
   };
   try {
-    window.addEventListener("storage", function(e){ if ([LS_MUSIC, LS_MVOL, LS_ON, LS_VOL, "rrgMusicTrack", "tp_acct_musicFor"].indexOf(e.key) >= 0){ heard(); tell(); } });
+    window.addEventListener("storage", function(e){ if ([LS_MUSIC, LS_MVOL, LS_ON, LS_VOL, LS_VOICE, "rrgMusicTrack", "tp_acct_musicFor"].indexOf(e.key) >= 0){ heard(); tell(); } });
     window.addEventListener("pageshow", function(e){ if (e.persisted){ heard(); tell(); } });   /* back to a page that slept while the switch was pressed */
   } catch(e){}
   /* The speaker's old mute, once: whoever had muted the music keeps it silent, now with the Music switch off,

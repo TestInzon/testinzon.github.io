@@ -1,4 +1,4 @@
-/* sound.js — v2.428.0 · the small window at every speaker: Music and Sound effects
+/* sound.js — v2.428.0 · the small window at every speaker: Music, Sound effects and (Dec 30, 2026) Voices
    ─────────────────────────────────────────────────────────────────────────────
    The owner, 26 Dec 2026, on the speaker in the lobby's bar: "Maybe when selecting
    it, users can select to mute/unmute background OR sfx", and on Impostor's: "Same
@@ -6,16 +6,16 @@
    speaker: the top bar, the lobby's bar, a round, Origin.
      <button data-sound-open>   is all a page writes; the icon and the words on it
                                 are drawn by whoever owns the button.
-   Its two switches are the ones in the panel and in Settings: one state, TPSound
+   Its switches are the ones in the panel and in Settings: one state, TPSound
    (sfx.js), so whatever changes shows here at once, and the other way round.
-   A ROUND GOES ON UNDER IT. It is one low strip, two switches side by side, so it
+   A ROUND GOES ON UNDER IT. It is one low strip, its switches side by side (two rows on a narrow phone), so it
    hides no word and no face; it takes no focus from a box somebody types in, and
    so leaves a phone's keyboard where it is. It closes with a press elsewhere,
    Escape, the speaker again, or by itself a moment after a choice.
    In Impostor it is the same for everybody: it knows nothing of the round. */
 (function(){
   "use strict";
-  var WORDS = { group: ["Sound", "소리"], music: ["Music", "음악"], sfx: ["Sound effects", "효과음"] };
+  var WORDS = { group: ["Sound", "소리"], music: ["Music", "음악"], sfx: ["Sound effects", "효과음"], voice: ["Voices", "목소리"] }, ROWS = ["music", "sfx", "voice"];
   var AFTER_MS = 2600, GAP = 8, EDGE = 12, ROOF = 6;
   var box = null, by = null, done = null, going = null, over = false, keys = false;
   function t(k){ return WORDS[k][/^ko/i.test(document.documentElement.lang) ? 1 : 0]; }
@@ -25,7 +25,7 @@
     box = document.createElement("div");
     box.className = "snd-menu"; box.id = "tpSoundMenu"; box.hidden = true;
     box.setAttribute("role", "dialog");
-    box.innerHTML = ["music", "sfx"].map(function(k){
+    box.innerHTML = ROWS.map(function(k){
       return '<label class="switch-row snd-row"><span class="snd-name"></span><input type="checkbox" role="switch" data-sfx-quiet data-sound="' + k + '"></label>';
     }).join("");
     document.body.appendChild(box);
@@ -50,7 +50,7 @@
   function draw(){
     if (!box) return;
     box.setAttribute("aria-label", t("group"));
-    ["music", "sfx"].forEach(function(k){
+    ROWS.forEach(function(k){
       var i = row(k), n = i.previousSibling;
       if (n.textContent !== t(k)) n.textContent = t(k);
       if (i.checked !== TPSound[k]()) i.checked = TPSound[k]();
@@ -113,8 +113,8 @@
     keys = true; clearTimeout(done);
     if (e.key === "Enter"){ e.preventDefault(); e.target.click(); }
     else if (e.key === "Tab" || /^Arrow/.test(e.key)){
-      var back = e.shiftKey || e.key === "ArrowLeft" || e.key === "ArrowUp", to = row(back ? "music" : "sfx");
-      e.preventDefault(); if (to === document.activeElement && e.key === "Tab") close(true); else to.focus();
+      var back = e.shiftKey || e.key === "ArrowLeft" || e.key === "ArrowUp", to = row(ROWS[ROWS.indexOf(document.activeElement.getAttribute("data-sound")) + (back ? -1 : 1)]);
+      e.preventDefault(); if (to) to.focus(); else if (e.key === "Tab") close(true);
     }
   }, true);
   window.addEventListener("scroll", function(){ if (by) place(); }, true);

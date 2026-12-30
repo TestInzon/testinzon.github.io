@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.913.0] — 2026-12-30 AEDT — People in 13 Overworld say hello with voices of their own, and "Voices" has its own switch
+
+- **The owner:** "Anything that goes well with a recorded voice use eleven labs." He heard the clips first and gave a thumbs-up.
+- **Who speaks now:** Coach Hup ("Ready to move?"), the postie ("G’day!"), the quokka with the verse questions ("Talk to me!") and the race's announcer ("Last lap!", "Boost!", "Sealed!"). One short line in a voice of its own, English and Korean, and the same words are on the screen.
+- **Never too much:** one voice at a time, never the same hello twice in a row, the same person rests for twenty seconds, and nobody speaks over a verse or another voice. No verse is ever read by a character.
+- **Voices** 목소리 has a switch beside Music and Sound effects: in every speaker's small window, in the round's panel and in Settings, kept with the account. It also covers the race's "3, 2, 1, Go!" and Impostor's narrator. Whoever has turned sound effects off hears no voices until they turn them on.
+- **Ready for later:** the villagers, the doors of Stamp's hall and "Energised!" at a campfire are recorded and wait for their places. `TPWorldVoice` in world-voice.js has every line, its words in both languages and the one call.
+- **To change a voice:** Nana Plum and Coach Hup have a second recording; one letter in `PICK` in world-voice.js swaps it.
+- No Firebase change. Off in one step: `ON = false` in world-voice.js.
+- **Checks:** `tests/check-v2-world-voice.js` (new), check-v24280, check-v21730, check-v2660, speaker.mjs.
+- **Status:** On Test, not on Live. Every word was read back from the recordings by a second service; ears, real phones still to come.
+
 ## 🐛 [2.912.0] — 2026-12-30 AEDT — A character's own move keeps clear of "Go in" on a computer
 
 - **On a computer** "Climb", "Dig" and the like lay on the blue button in windows up to about 1,600 wide, and in a narrow window they stood outside it. Now the blue one stands a row higher where the two could meet, and in a narrow window the own move stands above the others.
