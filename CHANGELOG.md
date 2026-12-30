@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.979.0] — 2026-12-30 AEDT — Weak phones draw Village Square lightly again
+
+- Weak phones draw the village's paths in plainer versions from afar again.
+- The pictures shown while 13 Overworld opens match today's square.
+- Uploading a changed place without what belongs to it is stopped before it goes up.
+
 ## 🎨 [2.978.0] — 2026-12-30 AEDT — One family of buttons, windows and signs in 13 Overworld and My house
 
 - **Pressing:** every button sinks onto its own edge, once. Window buttons had gone down twice as far, and with a mouse most of them jumped up again at once (an old fault on every page)

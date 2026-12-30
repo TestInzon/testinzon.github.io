@@ -10,7 +10,7 @@ import { ROOM } from './stamp-hall.js';
 const lin = h => { const c = new THREE.Color(h); return `vec3(${[c.r, c.g, c.b].map(v => v.toFixed(4)).join(', ')})`; };
 const FRAG = `uniform sampler2D map; uniform vec3 eye; varying vec3 vP;
 float on(float d, float w){ return clamp(.5 - d / w, 0., 1.); }   /* 1 where d is below nought, its edge one dot of the screen wide */
-float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float hash(vec2 p){ vec3 a_ = fract(vec3(p.xyx) * .1031 + .29); a_ += dot(a_, a_.yzx + 33.33); return fract((a_.x + a_.y) * a_.z); } /* never the one with a sine: phones round it differently (tests/check-v2-noise.js) */
 void main(){
   vec2 p = vP.xz; vec2 g = abs(dFdx(p)) + abs(dFdy(p)); float w = max(max(g.x, g.y), 1e-4) * .9, near = 1. - smoothstep(.004, .02, w);
   float z = p.y, r = z + 15.; vec2 q = vec2(p.x + 11., r), c = floor(q / 2.75), u = abs(q - (c + .5) * 2.75); float d = u.x + u.y, e = max(u.x, u.y), odd = mod(c.x + c.y, 2.);
