@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.943.0] — 2026-12-30 AEDT — Paddy's tail hangs clear of the bench, and the slide's gate is solid
+
+- Seen from behind, Paddy's tail no longer goes through the back of a bench: it hangs out below it.
+- The two posts at the top of the long slide stop whoever walks into them.
+- New check: nothing in the world stops you that you can't see.
+
 ## 📌 [2.942.0] — 2026-12-30 AEDT — Nothing right before one's feet on arrival either
 
 - Whoever arrives at Village Square for the first time has the next four metres before them free too, so no lamp post stands in front of the fountain (v2.938.0 looked only between the picture and the character).

@@ -4,8 +4,8 @@ export const files = /^(together3d|together-moves|characters3d|world-ground|tool
 export const parts = async () => (await load("characters3d.js")).CHARACTER_IDS;
 /* the painted one (tools/painted/road.py) in plain boxes: three boards to sit on, two for the back, three frames */
 export function benchOf(b) {
-  const g = new T.Group(), W = b.half, put = (w, h, d, x, y, z, rx = 0) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d, Math.ceil(w / .2), 2, 3).rotateX(rx), new T.MeshBasicMaterial()); m.name = "bench"; m.position.set(x, y, z); g.add(m); };
-  for (const z of [-.17, .02, .21]) put(W * 2, .065, .17, 0, .468, z); for (const [y, z] of [[.79, -.291], [.955, -.314]]) put(W * 2, .13, .055, 0, y, z, -.14);
+  const g = new T.Group(), W = b.half, put = (w, h, d, x, y, z, rx = 0, name = "bench") => { const m = new T.Mesh(new T.BoxGeometry(w, h, d, Math.ceil(w / .2), 2, 3).rotateX(rx), new T.MeshBasicMaterial()); m.name = name; m.position.set(x, y, z); g.add(m); };
+  for (const z of [-.17, .02, .21]) put(W * 2, .065, .17, 0, .468, z); for (const [y, z] of [[.79, -.291], [.955, -.314]]) put(W * 2, .13, .055, 0, y, z, -.14, "back"); /* no tail goes through these: Paddy's did (30 Dec 2026) */
   for (const x of [.17 - W, 0, W - .17]) { put(.075, .43, .075, x, .215, .24); put(.075, 1.08, .075, x, .52, -.29); }
   g.position.set(b.at[0] - Math.sin(b.q) * .17, 0, b.at[1] - Math.cos(b.q) * .17); g.rotation.y = b.q; return g;
 }

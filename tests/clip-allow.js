@@ -65,10 +65,10 @@ export const ALLOW = [
   /* one character, one place: these come first */
   /* the helper's own list, watched twenty times a second (29 Dec 2026); a coarser look had passed these by */
   /* two on a bench, looked at from behind, from the side and from before on 30 Dec 2026 */
-  { s: "bench", who: "lumi", a: "^trunk$", b: "^bench$", deep: .085, why: "the round shell leans against the back" },
-  { s: "bench", who: "paddy", a: "^tail$", b: "^bench$", deep: .105, why: "Paddy's broad flat tail lies over the seat's back edge and hangs down behind it" },
+  { s: "bench", who: "lumi", a: "^trunk$", b: "^(bench|back)$", deep: .085, why: "the round shell leans against the back" },
+  { s: "bench", who: "paddy", a: "^tail$", b: "^bench$", deep: .115, why: "Paddy's broad flat tail lies over the seat's back edge and hangs down behind it" },
   { s: "bench", a: "^tail$", b: "^bench$", deep: .086, why: "a tail lies over the seat's back edge and hangs down behind it, under the back's lowest board" },
-  { s: "bench", a: "^(trunk|leg|foot|(hand|forearm)[LR])$", b: "^bench$", deep: .06, why: "whoever sits presses into soft fur or feathers; hands and heels rest on the boards" },
+  { s: "bench", a: "^(trunk|leg|foot|(hand|forearm)[LR])$", b: "^(bench|back)$", deep: .06, why: "whoever sits presses into soft fur or feathers; hands and heels rest on the boards" },
   { s: "helper", who: "wommy|paddy", a: "^trunk$", b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .19, why: "the two roundest of them hop over the seat's front edge: for a twentieth of a second the belly dips into it" },
   { s: "helper", who: "paddy", a: "^hand[LR]$", b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .125, why: "short arms: the hand leans on the seat's edge on the way down" },
   { s: "helper", who: "kiki|lumi", a: "^leg$", b: "^bench$", say: ", on the bench$", deep: .04, why: "a soft thigh presses into the seat's front edge" },

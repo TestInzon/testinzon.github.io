@@ -72,7 +72,7 @@ export function finds(o) {
   piles.forEach((p, i) => near.add({ id: 'skip:' + i, at: [p.x, p.z], r: 2.7, icon: STONE, word: ['Skip a stone', '물수제비 뜨기'], can: () => !S && o.free(), go: () => skip(p) }));
 
   /* ── the spring ── */
-  const M = W.mountain, pool = [M.x + 7.3 * Math.sin(M.q), M.z + 7.3 * Math.cos(M.q)]; let drank = 0;
+  const M = W.mountain, pool = (m => { const D = m && m[0] * m[3] - m[1] * m[2]; return m ? [M.x - 7.3 * m[1] / D, M.z + 7.3 * m[0] / D] /* where one sees it (world-ground.js, the hall's own metres) */ : [M.x + 7.3 * Math.sin(M.q), M.z + 7.3 * Math.cos(M.q)]; })(W.hall && W.hall.m); let drank = 0;
   near.add({ id: 'spring', at: pool, r: 4.1, icon: DROP, word: ['Drink', '마시기'], can: () => o.free() && Math.abs(G.me.y - M.top) < 2 && t - drank > 5, go() { drank = t; const m = G.me; if (o.turn) o.turn(Math.atan2(pool[0] - m.x, pool[1] - m.z)); if (m.w && m.w.gesture) { m.w.gesture('pray'); setTimeout(() => { if (!gone && m.w) m.w.gesture(null); }, 2200); } o.play('e-ride-water-1', .35); near.say(['“Whoever is thirsty, let him come” (Rev 22:17)', '“목마른 자도 올 것이요” (계 22:17)'], { of: 'spring', rank: 2, ms: 5200 }); if (V.puffs && m.w && m.w.express) m.w.express('happy'); } });
 
   /* ── what one hears ── */

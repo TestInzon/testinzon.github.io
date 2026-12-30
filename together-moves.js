@@ -27,7 +27,9 @@ const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .
   /* sitting: how high the seat of each stands, and the lowest of their feet, both measured on the models with nothing under them */
   SEATS = { koda: [.00, -.07], finn: [.03, .02], wommy: [-.09, -.15], lumi: [-.02, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.04, -.10], kiki: [-.03, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
 /* who sits a little further forward on a bench: a tail or a shell that would stick in its back */
-const FORE = { kiki: .14, lumi: .15 };
+const FORE = { kiki: .14, lumi: .15, maggie: .05, paddy: .07 },
+  /* and whose tail hangs a little lower there, so that it comes out between the seat and the back's lowest board, never through that (radians; seen on a photo from behind, 30 Dec 2026) */
+  HANG = { paddy: -.30 };
 export const MOVES = {
   wave(p, at, o) { p.w.pose('wave'); p.w.express('happy'); const to = o.to && o.of(o.to); return { end: at + 2200, face: to ? () => { const a = Math.atan2(to.x - p.x, to.z - p.z); return o.round ? a : clamp(a, -.42, .42); } : null, look: () => to ? V(to.x, to.y + to.tall, to.z) : o.eye }; },
   /* side by side, the two hands between them meet: heads are large and arms short, so face to face no hand would get past the noses. Out and
@@ -65,6 +67,6 @@ export const MOVES = {
   },
   /* sitting down, on the ground or on a bench: o.to is how high the seat is, in centimetres; whoever comes later finds them seated.
      Onto a bench one goes backwards: they stand in front of it (BACK metres before the seat) and settle onto it, so nobody walks through the wood */
-  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = h > 12 ? 0 : LAY[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / (h > 12 ? 420 : 260), 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
-    return { end: at + 36e5, still: true, free: true, get dy() { return y * Math.min(1, down() * 2.6); }, get back() { return h > 12 ? (BACK - (FORE[w.id] || 0)) * down() : 0; }, wear() { if (lay) w.aside = lay * down(); }, off() { if (lay) w.aside = null; } }; }
+  sit(p, at, o) { const w = p.w, h = parseInt(o.to, 10) || 0, y = h / 100 - (SEATS[w.id] || [0, -.1])[h > 12 ? 0 : 1], t0 = o.clock(), late = t0 - at > 1500, lay = (h > 12 ? HANG : LAY)[w.id] || 0, down = () => { const u = late || o.calm ? 1 : clamp((o.clock() - t0) / (h > 12 ? 420 : 260), 0, 1); return u * u * (3 - 2 * u); }; w.pose('sit', { speed: 9 }); w.express('happy');
+    return { end: at + 36e5, still: true, free: true, get dy() { return y * Math.min(1, down() * 2.6); }, get back() { return h > 12 ? (BACK - (FORE[w.id] || 0)) * down() : 0; }, wear() { if (lay) w.aside = lay * (h > 12 ? clamp(down() * 2.4 - 1.2, 0, 1) /* once it is over the seat */ : down()); }, off() { if (lay) w.aside = null; } }; }
 };

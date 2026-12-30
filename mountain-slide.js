@@ -60,6 +60,8 @@ var S = {
     S.stones.length = 0; for (u = 1.4; u < L - .5; u += .5){ var near_ = S.posts.concat(S.stones).some(function(p){ return Math.abs(p.u - u) < 3.4; }); if (near_) continue; c = at(u); P2 = [-1, 1].map(function(e){ var x = c.x - c.tz * e * .8, z = c.z + c.tx * e * .8; return { x: x, z: z, g: land.ground ? land.ground(x, z) : land.height(x, z), y: Math.min(high(c, e * .5), high(c, e * .8), high(c, e * 1.1)) - THICK - .03, k: land.kind(x, z) }; }); if (P2.some(function(p){ return p.k === "road" || p.k === "water"; }) || Math.max(P2[0].y - P2[0].g, P2[1].y - P2[1].g) > 1.6) continue; S.stones.push({ u: u, c: c, legs: P2 }); }
     S.posts.concat(S.stones).forEach(function(p){ p.legs.forEach(function(q){ q.low = Math.min(q.g, S.low(land, q.x, q.z, .40)); }); });
     S.posts.forEach(function(p){ p.legs.forEach(function(q){ if (q.y - q.g > .5 && land.put) land.put({ x: q.x, z: q.z, r: .15, y0: q.g - .3, y1: q.y, what: "post", wide: 0, high: 0 }); }); });
+    /* and the two posts of its gate, as mountain-slide3d.js draws them: one walked through both (tests/felt.mjs, 30 Dec 2026) */
+    if (land.put){ var c0 = at(1.4); [-1.62, 1.62].forEach(function(w){ land.put({ x: c0.x - c0.tz * w, z: c0.z + c0.tx * w, r: .22, y0: c0.y - 1.2, y1: c0.y + 2.75, what: "post", wide: 0, high: 0 }); }); }
   }
 };
 root.TPSlide = S; if (typeof module === "object" && module.exports) module.exports = S;
