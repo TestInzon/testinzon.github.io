@@ -18,7 +18,7 @@ while read -r _ sha ref _; do
   # v2.972.0 went up without either (30 December 2026): weak phones drew a part of the village whole, however far off, and nobody was told
   if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(places3d/|assets/square/|square3d\.js|square-open\.js|hall-|.*painted.*\.js|tools/(square|lighten|plainer))'; then
     git worktree prune; git worktree add -q --detach "$D/whole" "$sha" || exit 1; bad=
-    for c in check-v2-square check-v2-square-picture check-v2-noise; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+    for c in check-v2-square check-v2-square-picture check-v2-noise check-v2-houses check-v2-at-once; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/whole"; [ -z "$bad" ] || { echo "NOT PUSHED: a place was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew

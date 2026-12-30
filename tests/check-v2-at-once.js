@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), F = require("../tools/files.js"), root = F.root, bad = []; let ok = 0;
 const check = (n, y, x) => { if (y) ok++; else bad.push(n + (x ? ": " + x : "")); }, read = f => fs.readFileSync(path.join(root, f), "utf8");
 for (const f of F.pages()){
-  const h = read(f), own = [...h.matchAll(/<script src="([^"]+)"([^>]*)>/g)].filter(m => !/\basync\b/.test(m[2])).map(m => m[1]), m = /<script>\/\* all at once[^\n]*<\/script>\n/.exec(h);
+  const h = read(f), own = [...h.matchAll(/<script src="([^"]+)"([^>]*)>/g)].filter(m => !/\basync\b/.test(m[2])).map(m => m[1]), m = /<script>\/\* all at once[^\n]*<\/script>\n/.exec(h); check(f + ": the list is there once (twice, with two numbers, every large file comes twice: 30 Dec 2026, 13 Overworld fetched 600 KB too much)", h.split("all at once: every script").length < 3);
   if (own.length < 8){ check(f + " is small and has no list", !m); continue; }
   check(f + ": has its list", !!m); if (!m) continue; check(f + ": the list is as tools/files.js writes it (node tools/files.js)", F.early(f, h) === h);
   check(f + ": it stands after what may run here and after the snippet for a lost file, and before the first script", h.indexOf("Content-Security-Policy") < m.index && h.indexOf("A file that didn't come") < m.index && m.index < h.indexOf("<script src="));
@@ -18,5 +18,5 @@ for (const f of F.pages()){
 /* what may come next waits until the village is here */
 check("ahead.js waits for a page that is still bringing its place", /TPComing/.test(read("ahead.js")) && /TPComing = function/.test(read("square.js")));
 /* a name over a head: its size is asked only when it changes, or the page is laid out again for each person in every picture */
-{ const s = read("square.js"), a = s.indexOf("function tagsDraw"), t = s.slice(a, s.indexOf("\n}", a)); check("names over heads: sizes are kept", (t.match(/measured\(t\)/g) || []).length === 2 && !/t\.offsetWidth/.test(t) && /t\._k !== key[^\n]*measured\(t\)/.test(t) && /_h !== h\)\{[^\n]*measured\(t\)/.test(t)); }
+{ const s = read("square.js"), a = s.indexOf("function tagsDraw"), t = s.slice(a, s.indexOf("\n}", a)); check("names over heads: sizes are kept", (t.match(/measured\(t\)/g) || []).length === 2 && !/t\.offsetWidth/.test(t.split("t._w = t._w || t.offsetWidth").join("")) /* asked once and kept: fine */ && /t\._k !== key[^\n]*measured\(t\)/.test(t) && /_h !== h\)\{[^\n]*measured\(t\)/.test(t)); }
 console.log(bad.length ? "FAIL\n  " + bad.join("\n  ") : "ok: " + ok + " checks"); process.exit(bad.length ? 1 : 0);

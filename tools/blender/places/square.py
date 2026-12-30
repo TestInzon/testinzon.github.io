@@ -261,7 +261,17 @@ THINGS=[]
 def ghosts(name,f):
     def g(*a,**k): p=f(*a,**k); p.ghost=(name,a); return p
     return g
-tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain=[ghosts(f.__name__,f) for f in (tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain)]
+def letter(): pc=Piece(); pc.add(plain(.10,1.2,.10),ST,M((0,.35,0))); pc.add(plain(.30,.32,.44),ST,M((0,1.12,0))); return pc
+def churn(): pc=Piece(); pc.add(plain(.34,.9,.34),ST,M((0,.15,0))); pc.add(plain(.36,.36,.70),ST,M((0,.77,.04))); return pc
+def picket(): return Piece().add(plain(1.76,.54,.05),ST,M((0,.27,0)))
+CLOTH=lambda pc,x,y,z,w,h,ry=0: pc.add(plain(w,h,.02),ST,M((x,y-h/2,z),(0,ry,0)),sway=(-9,-8,.02)) # one goes through a sheet
+def hoist():
+    pc=Piece(); pc.add(plain(.09,2.4,.09),ST,M((0,.9,0)))
+    for sd,x,w,h in ((0,.02,1.4,.70),(1,.05,1.05,.92),(2,.05,1.2,.62),(3,0,.86,.62)): a=sd*HP; r=.86; CLOTH(pc,x*math.cos(a)+r*math.sin(a),2.09,-x*math.sin(a)+r*math.cos(a),w,h,a)
+    return pc
+def washing():
+    pc=Piece(); [pc.add(plain(.10,2.3,.10),ST,M((x,.8,0))) for x in (-1.8,1.8)]; [CLOTH(pc,x,1.84,z,w,h) for z,x,w,h in ((.28,-1.0,1.10,.98),(.28,.45,1.30,.78),(-.28,-.70,.50,.62),(-.28,.55,1.20,.90))]; return pc
+tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain,letter,churn,picket,hoist,washing=[ghosts(f.__name__,f) for f in (tree,bench,lamppost,well,cart,stall,shop,fir_,oak_,bush_,log_,rock_,stone_,fountain,letter,churn,picket,hoist,washing)]
 _put=Piece.put
 def put_(s,p,m=None,tint=None,**o):
     g=getattr(p,'ghost',None)
@@ -288,7 +298,7 @@ def fits(kind,mir,x,z,ry,ly,road=1.9): # is there room, and how high does it sta
     P=corners(kind,mir,x,z,ry,.35,1,.9)
     if any(offroad(*p)<road or stream.away(*p)<3.2 or min(math.hypot(p[0]-a,p[1]-b) for a,b in TREES12)<5.5 or math.hypot(*p)>EDGE-9 for p in P) or crowded(P): return None
     c,s=math.cos(ry),math.sin(ry); f=PLAN[kind]['front']; u0=(PLAN[kind]['floors'] or [[-3.8,-3.4]])[0]; u=(u0[0]+u0[1])/2*(-1 if mir else 1); y=ly(x+u*c+f*s,z-u*s+f*c)-.03; H=[ly(*p) for p in corners(kind,mir,x,z,ry,0,0,1.)]
-    return y if max(H)-y<.34 and y-min(H)<1.1 else None
+    return y if max(H)-y<.34 and y-min(H)<1.1 and apart(kind,mir,x,z,ry) else None
 def crowded(P): # does one of these points lie in anything that stands there
     if any(-17<u<21.5 and -4<v<10 for u,v in (hbuv(x,z) for x,z in P)): return True # the harbour's quay and yard
     for q in SOLID:
@@ -300,7 +310,11 @@ def crowded(P): # does one of these points lie in anything that stands there
     return any(math.hypot(x-q[0],z-q[1])<q[2]+.2 for q in DISCS for x,z in P)
 def lookless(kind,x,z): # the look that no house of the same kind close by wears
     n=len(PLAN[kind]['looks']); near_=[(math.hypot(x-h[1],z-h[3]),h[6]) for h in PLACED if h[0]==kind]; return min(range(n),key=lambda i:(sum(1/(d+1) for d,l in near_ if l==i),(i*7+len(PLACED))%n))
-PLACED=[]
+PLACED=[]; ACTIVE=[]; WALKS=[] # what is left free round a house: APART metres between any two roofs, verandahs or steps, seen from above (the owner's order through the main chat, 30 Dec 2026; tests/check-v2-houses.js holds .95). WALKS: the garden paths, points along them
+APART=1.25
+def apart(kind,mir,x,z,ry,least=APART):
+    E=homeshape.rimat(kind,x,z,ry,mir)
+    return all(math.hypot(h[1]-x,h[3]-z)>13.5 or homeshape.gap(E,homeshape.rimat(h[0],h[1],h[3],h[4],h[5]))>=least for h in PLACED) and all(homeshape.gap(E,A)>=least for A in ACTIVE) and all(math.hypot(a-x,b-z)>8 or np.hypot(E[:,0]-a,E[:,1]-b).min()>.9 for a,b in WALKS)
 # ── doors and signs of the activities ── (30 Dec 2026, the owner: "Door texture on the left here looks incomplete at least those black lines", "if that is meant to be a clock at the top there, the hand(s) are not
 # right".) Small shapes don't live through what makes the light file lighter (tools/lighten.mjs): a round door grew square there, a book was crumpled. They are painted pieces now, the same outline on every level
 # (tools/painted/village.py, by these names); what follows are only their plain shapes, for the shade. A sign's middle lies UP over its own foot.
@@ -332,13 +346,123 @@ def hedge_(P,y): # along a line: rounded, uneven, its foot in the ground on both
     a,b,c=[V[k] for k in F[m]] if n>1 else [V[k] for k in F[0]]
     if np.cross(b-a,c-a)[1]<0: F=[f[::-1] for f in F]
     pc.add((V,F),lambda V:hexc('#5f9a48')*(1+.22*noise(V[:,0]*1.7,V[:,2]*1.7+V[:,1]*2)[:,None])*(.72+.40*np.clip((V[:,1]-V[:,1].min())/max(.5,np.ptp(V[:,1])),0,1))[:,None],var=.04); return pc
+def wallcol(V,top): # the ground of a terrace is pale, the joints of its wall are dark
+    return np.where((V[:,1]>top)[:,None],hexc('#c0b2aa'),hexc('#8d8078'))
+def masonry(W_,x,z,top,r1,low,r0,seed): # the wall under a round terrace (30 Dec 2026, "a plain grey surface without stones or joints"): stones in courses with their joints, a coping, ivy that hangs over it here and there. top, r1: its upper edge, low, r0: its foot
+    rad=lambda y:r1+(r0-r1)*(top-y)/(top-low); g=lambda a,r:max(gy(x+math.cos(a)*r,z+math.sin(a)*r),-9); free=lambda a,r,y:float(stream.field(np.array([[x+math.cos(a)*r,y,z+math.sin(a)*r]]))[0])>.5; P=lambda a,r,y:(x+math.cos(a)*r,y,z+math.sin(a)*r)
+    COL=['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4','#b3a59b','#d2c3ab']; foot_=min(g(q,r1+.4) for q in np.arange(48)/48*TAU)-.15; y=top-.20; k=0
+    while y>foot_:
+        h=.36+.12*R(seed*3+k); lo_=y-h; n=max(12,round(TAU*r1/(.78+.12*R(seed+k*5)))); cut=[(j+(k%2)*.5+.22*(R(seed*7+k*31+j%n)-.5))/n*TAU for j in range(n+1)]; cut[n]=cut[0]+TAU
+        for j in range(n):
+            a,b=cut[j]+.018/r1,cut[j+1]-.018/r1; m=(a+b)/2
+            if y<min(g(a,r1+.25),g(b,r1+.25))+.02 or not free(m,r1+.3,y): continue
+            q=R(seed*11+k*17+j*3); col=COL[int(q*6)]; col='#a9b183' if q*37%1>.90 and k<2 else col; ra,rb=rad(y),rad(lo_); e=.05+.035*R(j*5+k+seed); d=.045; da=d/r1; Y=[y-.018,lo_+.018]
+            F_=[P(a+da,ra+e,Y[0]-d),P(b-da,ra+e,Y[0]-d),P(b-da,rb+e,Y[1]+d),P(a+da,rb+e,Y[1]+d),P(a,ra-.01,Y[0]),P(b,ra-.01,Y[0]),P(b,rb-.01,Y[1]),P(a,rb-.01,Y[1])]; T=[(0,1,2),(0,2,3)]+[t for i in range(4) for t in ((4+i,4+(i+1)%4,(i+1)%4),(4+i,(i+1)%4,i))]
+            W_.add((F_,T),col,var=.06,opt=1); W_.add(([P(a,ra+.03,Y[0]),P(b,ra+.03,Y[0]),P(b,rb+.03,Y[1]),P(a,rb+.03,Y[1])],[(0,1,2),(0,2,3)]),col,var=.06,lo=1)
+        y-=h; k+=1
+    n=round(TAU*r1/.98) # the coping, a hand wider than the wall
+    for j in range(n):
+        a,b=[(j+u)/n*TAU for u in (.012,.988)]; m=(a+b)/2
+        if g(m,r1+.3)>top-.16 or not free(m,r1+.3,top): continue
+        t=top+.03+.012*R(j+seed); X=[P(q,r,y_) for q in (a,b) for r,y_ in ((r1-.34,t),(r1+.12,t),(r1+.17,t-.05),(r1+.17,top-.19),(r1-.02,top-.19))]; Q=[(i,i+1,i+6,i+5) for i in range(4)]; c=COL[int(R(seed+j*7)*3)]
+        T=[t_ for q in Q for t_ in ((q[0],q[2],q[1]),(q[0],q[3],q[2]))]; W_.add((X,T+[(0,1,2),(0,2,3),(0,3,4),(5,7,6),(5,8,7),(5,9,8)]),c,var=.05,opt=1); W_.add(([X[i] for i in (0,2,3,5,7,8)],[(0,4,1),(0,3,4),(1,5,2),(1,4,5)]),c,var=.05,lo=1)
+    for i in range(9): # ivy over the edge, with a blossom here and there
+        a=(i+.8*R(seed*13+i))/9*TAU; hang=top-g(a,r1+.3)
+        if hang<.7 or not free(a,r1+.4,top) or R(seed+i*3)<.25: continue
+        L=min(hang-.15,.55+.8*R(i+seed*5)); w=.5+.5*R(i*3+seed); num=int(16+16*w); V=[];F=[]
+        for j in range(num):
+            u=R(seed+i*50+j*3); v=R(seed+i*50+j*3+1)**1.2*(1-abs(u-.5)*1.1); q=a+(u-.5)*w*1.6/r1; yy=top+.05-v*L; rr=(rad(yy) if yy<top-.1 else r1)+.19+.05*R(j); s=.13+.06*R(j+2); r_=R(j+i)*2-1; o=len(V); V+=[P(q,rr+.02,yy+s*.7),P(q+s*.62/r1,rr+.05,yy+r_*.04),P(q+r_*.03,rr+.03,yy-s*.95),P(q-s*.62/r1,rr+.05,yy-r_*.04)]; F+=[(o,o+1,o+2),(o,o+2,o+3)]
+        cl=['#5b8f42','#6ea24a','#4d7f3e'][i%3]; W_.add((V,F),cl,var=.16,opt=1); W_.add((V[:len(V)//8*4],F[:len(F)//8*4]),cl,var=.16,lo=1)
+        X=[(R(seed+i*9+j)-.5,R(seed+i*9+j+40)) for j in range(5)]; B_=[(a+u*w*1.3/r1,top-.06-.75*L*v*(1-abs(u))) for u,v in X]; [W_.add(([P(q+math.cos(t)*.055/r1,r1+.30,y_+math.sin(t)*.055) for t in np.arange(6)/6*TAU][::-1],[(0,j,j+1) for j in range(1,5)]),['#ff9ab0','#fff3df','#ffd35c'][(i+n_)%3],var=0,**({} if n_%2 else dict(opt=1))) for n_,(q,y_) in enumerate(B_)]
 ACTS=(('showdown',.20,25.2,h_showdown),('impostor',.66,25.4,h_impostor),('where',PI-.20,25.4,h_where),('stamp',PI-.66,25.2,h_stamp))
 # ---------- the whole of it ----------
+def gardens(ly,taken,tk,bare,far): # ── from the road to every front door ── (30 Dec 2026, "the houses stand straight on the grass: small garden paths, stepping stones or trodden earth", "a few low fences, letterboxes or washing lines where they stay light")
+    n=dict(path=0,stone=0,letter=0,churn=0,picket=0,hoist=0,washing=0); LATE=[]
+    def loc(h,u,v): _,x,_,z,ry,mir=h[:6]; u=-u if mir else u; return x+u*math.cos(ry)+v*math.sin(ry),z-u*math.sin(ry)+v*math.cos(ry)
+    LINES=[]; rims=[homeshape.rimat(h[0],h[1],h[3],h[4],h[5]) for h in PLACED]
+    def free(x,z,r,i=None,road=0.): # nothing stands there, no roof over it, no path, no water
+        return not (abs(hbuv(x,z)[0]-2)<19.5 and -4<hbuv(x,z)[1]<10) and offroad(x,z)>1.9+road and beside(x,z)>road and dry(x,z) and stream.away(x,z)>3.4+r and not crowded([(x,z)]) and all(np.hypot(E[:,0]-x,E[:,1]-z).min()>r for E in rims) and all(math.hypot(x-a,z-b)>r+.5 for a,b in WALKS) and all(math.hypot(x-a,z-b)>3+r for a,b in TREES12) and all(math.hypot(x-a,z-b)>r+e*.5 for a,b,e in LATE) and all(math.hypot(x-a,z-b)>1.15+r for a,b in FEET_)
+    LANES=[(RC[i],1.9) for i in (1,2,3)]+[(RC[0][RC[0][:,1]>-46],1.9),(curve([(10.2,-74.6),(12.4,-81.6),(17.5,-84.2),(23.5,-82.2),(28.6,-82.0)]),1.9),(curve([(6.0,-41.4),(5.5,-44.2),(4.7,-46.4),(2.4,-47.5),(-4,-47.5),(-16,-46),(-28,-41),(-39,-35.2),(-44.6,-35.8)]),1.2),(curve([(9.3,-41.0),(11.6,-40.9),(13.6,-39.2),(16.2,-37.9),(20,-36.9),(24,-34.5),(28,-34.3),(33,-35),(40,-34),(46,-20),(43.7,-5.2)]),1.2),(RC[6],1.2),(RC[7],1.2)] # the roads as paths.py lays them
+    FEET_=[loc(h,(f[0]+f[1])/2,f[3]+e) for h in PLACED for f in PLAN[h[0]]['floors'] if f[5]<.1 for e in (.1,.9)]
+    ENDS=[(float(p),float(q),hw) for L_,hw in LANES for p,q in L_]; EP=np.array(ENDS); done=[]; dry=lambda x,z:ly(x,z)>WATER+.30; beside=lambda x,z:float((np.hypot(EP[:,0]-x,EP[:,1]-z)-EP[:,2]).min())
+    for i,h in enumerate(PLACED):
+        if h[0]=='beach': continue # on the sand one goes wherever one likes
+        P_=PLAN[h[0]]; fl=[f for f in P_['floors'] if f[5]<.1]; doors=[((f[0]+f[1])/2,f[3]) for f in fl] or [(-3.6,1.55),(-1.2,1.55),(1.2,1.55),(3.6,1.55)]; r=math.hypot(h[1],h[3]); ring=r<27; mine=[]
+        for u,v in doors:
+            a=np.array(loc(h,u,v-.12)); fwd=np.array(loc(h,u,v+1))-loc(h,u,v); best=None
+            if ring: b=a*(PLAZA+.12)/np.hypot(*a); best=[a+(b-a)*t for t in np.linspace(0,1,max(3,int(np.hypot(*(b-a))/.5)))]
+            else:
+                T=[(p[:2],p[2]-.28) for p in ENDS if abs(p[0]-a[0])<40 and abs(p[1]-a[1])<40]+[(p,.2) for p in done]; T=sorted(T,key=lambda t:math.hypot(t[0][0]-a[0],t[0][1]-a[1])-t[1]+(2.2 if (np.array(t[0])-a)@fwd<.55*np.hypot(*(np.array(t[0])-a)) else 0))
+                for (p,off) in T[:260:4]:
+                    d=np.array(p)-a; L=np.hypot(*d); 
+                    if L<off+.2 or d@fwd<.12*L: continue
+                    b=np.array(p)-d/L*off; L-=off; t=np.linspace(0,1,max(3,int(L/.55)+2))[:,None]; c1=a+fwd*L*.42; side=np.array([-d[1],d[0]])/np.hypot(*d); c2=b-d/np.hypot(*d)*L*.30+side*min(1.1,L*.10)*(R(i*7+3)-.5)*2; Q=(1-t)**3*a+3*(1-t)**2*t*c1+3*(1-t)*t*t*c2+t**3*b; Q=list(Q)
+                    if all(k<2 or (stream.away(*q)>3.3 and dry(*q) and not crowded([tuple(q)]) and all(j==i or np.hypot(E[:,0]-q[0],E[:,1]-q[1]).min()>.55 for j,E in enumerate(rims) if math.hypot(PLACED[j][1]-q[0],PLACED[j][3]-q[1])<8)) for k,q in enumerate(Q)): best=Q; break
+            if best is None: # something stands between: round it, step by step over a net of half metres
+                import heapq; o=a+fwd*.7; c0=(round(float(o[0])*2),round(float(o[1])*2)); D={c0:0.}; FROM={}; todo=[(0.,c0)]; OK={}; end=None; goal=np.array(done) if done else np.zeros((0,2))
+                def open_to(c):
+                    if c not in OK: x_,z_=c[0]/2,c[1]/2; OK[c]=stream.away(x_,z_)>3.3 and dry(x_,z_) and not crowded([(x_,z_)]) and all(np.hypot(E[:,0]-x_,E[:,1]-z_).min()>(.62 if j!=i else .30) and not (abs(PLACED[j][1]-x_)<1 and abs(PLACED[j][3]-z_)<1) for j,E in enumerate(rims) if math.hypot(PLACED[j][1]-x_,PLACED[j][3]-z_)<8)
+                    return OK[c]
+                while todo and len(D)<40000:
+                    w,c=heapq.heappop(todo); x_,z_=c[0]/2,c[1]/2
+                    if w>D[c]: continue
+                    if beside(x_,z_)<-.2 or len(goal) and np.hypot(goal[:,0]-x_,goal[:,1]-z_).min()<.3: end=c; break
+                    for e in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
+                        q=(c[0]+e[0],c[1]+e[1]); w2=w+math.hypot(*e)*.5*(1+.25*R(q[0]*13+q[1]*7))
+                        if w2<D.get(q,1e9) and open_to(q): D[q]=w2; FROM[q]=c; heapq.heappush(todo,(w2,q))
+                if end is None: print('no path to',h[:4]); continue
+                X=[end]
+                while X[-1]!=c0: X.append(FROM[X[-1]])
+                X=np.array([a]+[np.array(c)/2 for c in X[::-1]]); 
+                for _ in range(6): X[1:-1]=X[1:-1]*.5+(X[:-2]+X[2:])*.25
+                best=[q for q in X]
+            mine.append(best); LINES.append([i]+[round(float(c),1) for q in best[:-1:4]+[best[-1]] for c in q]); S=np.array(best); L=float(np.hypot(*np.diff(S,axis=0).T).sum()); n['path']+=1
+            if L<7.5 and (ring or i%5<3): # stepping stones: flat, none like another
+                m=max(1,round(L/.62)); s_=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(S,axis=0).T))])
+                for k in range(m):
+                    q=(k+.55)/m*L; x,z=[float(np.interp(q,s_,S[:,c])) for c in (0,1)]; j=i*31+k*7+int(u*3); d=S[-1]-S[0]; side=np.array([-d[1],d[0]])/max(.01,np.hypot(*d)); e=(R(j)-.5)*.22; x+=side[0]*e; z+=side[1]*e; w=.40+.10*R(j+1); an=np.arange(7)/7*TAU+R(j+2); rr=w*(.84+.30*np.array([R(j*3+c) for c in range(7)])); X=[(x+math.cos(q_)*k_*1.12,z+math.sin(q_)*k_*.86) for q_,k_ in zip(an,rr)]; y=max(ly(x,z),*[ly(*p) for p in X])+.035
+                    V=[(p[0]*.9+x*.1,y,p[1]*.9+z*.1) for p in X]+[(p[0],y-.03,p[1]) for p in X]+[(p[0],ly(*p)-.10,p[1]) for p in X]; F=[(0,q_+1,q_) for q_ in range(1,6)]+[t_ for o in (0,7) for q_ in range(7) for t_ in ((o+q_,o+(q_+1)%7,o+q_+7),(o+(q_+1)%7,o+(q_+1)%7+7,o+q_+7))]; [W[far(x,z)].add((np.array(V)-[0,e_,0],F_),['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4'][int(R(j+5)*4)],var=.06,way=1,**o_) for F_,e_,o_ in ((F,0,dict(opt=1)),(F if y-min(ly(*p) for p in X)>.11 else F[:5],.012,dict(lo=1)))]; n['stone']+=1
+            else: # trodden earth, its edges in the grass
+                t=np.gradient(S,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True); V=[]; cols=(-1,-.5,.5,1)
+                for k,p in enumerate(S):
+                    d=np.array([-t[k,1],t[k,0]]); hw=.50+.09*(R(i*5+k)-.5)+(.22*max(0,1-(len(S)-1-k)/2.) if not ring else 0)
+                    for c in cols: q=p+d*c*(hw+.08*(R(i*11+k*4+c*3)-.5)); V.append((q[0],ly(*q)+(.045+.0010*r if abs(c)<1 else -.015),q[1]))
+                F=np.array([t_ for k in range(len(S)-1) for q in range(3) for t_ in ((k*4+q,k*4+q+1,k*4+q+4),(k*4+q+1,k*4+q+5,k*4+q+4))]); V=np.array(V); a_,b_,c_=V[F[0]]; F=F[:,::-1] if np.cross(b_-a_,c_-a_)[1]<0 else F; c=V[F].mean(1); nm=np.array([bare(p,q) for p,_,q in c])
+                for n_ in sorted(set(nm)): W[n_].add((V,F[nm==n_]),lambda V:hexc('#cdb088')*(1+.10*noise(V[:,0]*.9,V[:,2]*.9)[:,None]),var=0,way=1)
+        for Q in mine: WALKS.extend((float(q[0]),float(q[1])) for q in Q); taken.extend((float(q[0]),float(q[1]),-.3) for q in Q[1::2]); done.extend((float(q[0]),float(q[1])) for q in Q[5::2]) if len(Q)>9 else None
+        h_=dict(q=mine[0] if mine else None); LATE_=(i,h,h_); done_=LATE_; GARD.append(done_)
+    def put(name,f,x,z,ry): m=M((x,ly(x,z)-.02,z),(0,ry,0)); W[far(x,z)].put(f(),m); n[name]+=1
+    for i,h,o in GARD: # what stands beside them
+        Q=o['q']; kind=h[0]; r=math.hypot(h[1],h[3])
+        if Q is None: continue
+        S=np.array(Q); b=S[-1]; d=b-S[max(0,len(S)-3)]; d/=np.hypot(*d); side=np.array([-d[1],d[0]]); L=float(np.hypot(*np.diff(S,axis=0).T).sum())
+        if kind in ('queenslander','federation','homestead') and L>1.: # where the post is put in: beside the path's end, turned to the road
+            f,nm_=(churn,'churn') if kind=='homestead' else (letter,'letter')
+            for s_,e in ((1,.55),(-1,.55),(1,1.1),(-1,1.1),(1,.2),(-1,.2)):
+                p=b-d*e+side*s_*.92
+                if free(*p,.30,road=.15): put(nm_,f,p[0],p[1],math.atan2(d[0],d[1])); SOLID.append(('c',float(p[0]),float(p[1]),.12)); LATE.append((*p,1.0)); taken.append((float(p[0]),float(p[1]),.2)); break
+        if L>1.5 and kind!='beach' and i%7 in (0,2,3,5): # a low fence to both sides of the path, along the road: its gate stands always open
+            q=-d; g=b+q*min(.70,L*.4); f_=np.array([math.sin(h[4]),math.cos(h[4])]); u=np.array([f_[1],-f_[0]]); ry=h[4]
+            for s_ in (1,-1):
+                for k in range(3 if r>27 else 2):
+                    c=g+u*s_*(1.22+.92+k*1.80); E=[c+u*e for e in (-.9,-.45,0,.45,.9)]; H=[ly(*p) for p in E]
+                    if max(H)-min(H)>.24 or not all(free(*p,.28,road=.12) for p in E): break
+                    m=M((c[0],min(ly(*c),min(H)+.12)-.02,c[1]),(0,ry,0)); W[far(*c)].put(picket(),m); n['picket']+=1; SOLID.append(('r',float(c[0]),float(c[1]),ry,.90,.06)); taken.append((float(c[0]),float(c[1]),.5)); LATE.append((*c,.7))
+    want=0
+    for i,h,o in GARD: # washing in the wind behind some of them
+        if n['hoist']+n['washing']>=9 or want>i: continue
+        x0,x1,z0,z1=PLAN[h[0]]['foot']; name,f,r_=(('hoist',hoist,1.35),('washing',washing,1.0))[(n['hoist']+n['washing'])%2 if h[0]!='terrace' else 1]; X=[(x1+2.7,.2),(x0-2.7,.2),(x1+2.9,-1.4),(x0-2.9,-1.4),((x0+x1)/2,z0-2.4),(x0+.8,z0-2.6),(x1-.8,z0-2.6)]; X=X[i%2:]+X[:i%2]
+        for u,v in X:
+            x,z=loc(h,u,v); ry=h[4]+(0 if v<z0 else HP if name=='washing' else .5); c,s_=math.cos(ry),math.sin(ry); E=[(x+a*c+b*s_,z-a*s_+b*c) for a,b in ([(q,0) for q in (-1.9,-1,0,1,1.9)] if name=='washing' else [(1.2*math.cos(q),1.2*math.sin(q)) for q in np.arange(8)*TAU/8])]; H=[ly(*p) for p in E]
+            if max(H)-min(H)>(.30 if name=='washing' else .55) or not all(free(*p,.55,road=.9) for p in E+[(x,z)]) or math.hypot(x,z)<PLAZA+3: continue
+            m=M((x,(min(ly(*E[0]),ly(*E[-1]))+.05 if name=='washing' else ly(x,z))-.02,z),(0,ry,0)); W[far(x,z)].put(f(),m); n[name]+=1; [SOLID.append(('c',float(a),float(b),.06)) for a,b in ([(x-1.8*c,z+1.8*s_),(x+1.8*c,z-1.8*s_)] if name=='washing' else [(x,z)])]; taken+=[(float(a),float(b),.6) for a,b in E]; tk.append((float(x),float(z),0.)); LATE.append((x,z,2.6)); want=i+4; break
+    print('gardens',n); return LINES
+GARD=[]
 def layout():
     meta=dict(chim=[],glow=[],bulb=[],boats=[],benches=[],shops=[],doors=[]); sec=lambda x,z,n,o=0:int(((math.atan2(z,x)+PI*3+o)%TAU)//(TAU/n))
     gnd=lambda x,z:'ground%d'%sec(x,z,4,PI/4); near=lambda x,z:'near%d'%sec(x,z,12); bare=lambda x,z:'bare%d'%sec(x,z,8,PI/8); park=lambda x,z:'park%d'%sec(x,z,8,PI/8); far=lambda x,z:(lambda r:'far%d'%(sec(x,z,6) if r<80 else 6+sec(x,z,8)))(math.hypot(x,z)) # small enough to be drawn plainer one by one; fewer since the trees are drawn by themselves (29 Dec)
     def landc(V):
-        x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; e=smooth(74,100,x); s=(np.exp(-((z-river(x))/(10.4+6.5*e+1.2*e*noise(x/5,z/5)))**6)*(r>30))[:,None]; sand=sand*(1-e[:,None])+hexc('#e6d3a2')*e[:,None] # towards the sea the banks turn to beach
+        x,z=V[:,0],V[:,2]; r=np.hypot(x,z); g1,g2,g3,wd,sand=[hexc(c) for c in ('#6a9a4c','#8bb45a','#9cb95c','#4a7a4c','#cbb88c')]; n=noise(x/11,z/11)[:,None]; m=noise(x/37+9,z/37)[:,None]; c=g1*(1-(n+1)/2)+g2*(n+1)/2; c=c*(1-smooth(0,.6,m))+g3*smooth(0,.6,m); w=np.zeros((len(V),1)); c=c*(1-w)+wd*w; e=smooth(74,100,x); s=np.maximum(np.exp(-((z-river(x))/(10.4+6.5*e+1.2*e*noise(x/5,z/5)))**6)*(r>30),np.exp(-((x-86.5)/11.5)**4-((z+48.5)/(8.6+.8*noise(x/3,z/3)))**4)*(z>river(x)))[:,None]; e=np.maximum(e,np.exp(-((x-87)/12)**4-((z+48)/10)**4)); sand=sand*(1-e[:,None])+hexc('#e6d3a2')*e[:,None] # towards the sea the banks turn to beach, and so they do before the beach boxes
         return (c*(1-s)+sand*s)*(1+.10*noise(x/3,z/3)[:,None])
     PAVE=['#cdbdb0','#c0b0a6','#d9cabb','#b5a69f','#d2c0ae']
     def sq(u,v): r=.02+u*(PLAZA+.4); a=v*TAU; x,z=r*math.cos(a),r*math.sin(a); return (x,-.03,z)
@@ -382,7 +506,7 @@ def layout():
     V=np.array(V); W[near(0.01,-19)].add((V,F),'#c0b2aa',var=0)
     # houses round the south, like a horseshoe: the first two one sees coming down the stairs are the Federation house and the Queenslander
     def put_home(kind,x,y,z,ry,at,mir=0,look=None,**o): look=lookless(kind,x,z) if look is None else look; settle(kind,x,y,z,ry,at,meta,look,mir,**o); PLACED.append((kind,x,y,z,ry,mir,look))
-    for kind,a,rr,mir,look in (('federation',.965,24.7,0,0),('queenslander',1.262,24.7,0,0),('terrace',1.895,24.7,0,0),('queenslander',2.192,24.7,1,2),('townhouse',PI+.030,24.3,0,1)):
+    for kind,a,rr,mir,look in (('federation',1.0,25.3,0,0),('queenslander',1.298,25.3,0,0),('terrace',1.905,24.9,0,0)):
         x,z=rr*math.cos(a),rr*math.sin(a); put_home(kind,x,gy(x*.9,z*.9)-.02,z,math.atan2(-x,-z),near(x,z),mir,look,l=1)
     # the houses of the activities: their doors, and a path from the square to each
     def tiles(a):
@@ -391,10 +515,10 @@ def layout():
             for s in (-1,0,1): rr=18.35+k*.80; px,pz=ux*rr-uz*s*.98,uz*rr+ux*s*.98; W[near(px,pz)].add(box(.92,.16,.72,.05),['#e2d4c2','#d2c0ae','#eadfd0'][(k*2+s)%3],M((px,-.03,pz),(0,-a+HP,0)),var=.06)
     def path(id,a,x0,z0,ry,top): tiles(a); meta['doors'].append([id,round(x0,2),round(z0,2),round(ry,3),top])
     for id,a,rr,f in ACTS:
-        x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(f(),M((x,-.02,z),(0,ry,0)),dict(paints(2),**dict(showdown=dict(trim='#fbf7ec',stone='#c9c0ba'),impostor=dict(trim='#f0dfc4'),where=dict(trim='#e0a93a'),stamp=dict(trim='#3f6fc4'))[id])); W[near(x,z)].add(lathe([(5.3,-3.5),(5.1,-.06),(0,-.05)],20,(1,)),'#c0b2aa',M((x,0,z)),var=0); SOLID.append(('r',x,z,ry,3.4,2.75 if id!='where' else 2.9)); fit_(id,near(x,z),M((x,-.02,z),(0,ry,0))); path(id,a,(rr-3.9)*math.cos(a),(rr-3.9)*math.sin(a),ry,5.0)
+        x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); ACTIVE.append(np.array([(x+u*math.cos(ry)+v*math.sin(ry),z-u*math.sin(ry)+v*math.cos(ry)) for u in np.linspace(-3.9,3.9,20) for v in np.linspace(-3.2,3.2,16)])); W[near(x,z)].put(f(),M((x,-.02,z),(0,ry,0)),dict(paints(2),**dict(showdown=dict(trim='#fbf7ec',stone='#c9c0ba'),impostor=dict(trim='#f0dfc4'),where=dict(trim='#e0a93a'),stamp=dict(trim='#3f6fc4'))[id])); W[near(x,z)].add(lathe([(5.3,-3.5),(5.11,-.17),(5.1,-.06),(0,-.05)],20,(2,)),lambda V:wallcol(V,-.08),M((x,0,z)),var=0); masonry(W[near(x,z)],x,z,-.05,5.12,-3.5,5.32,int(a*100)); SOLID.append(('r',x,z,ry,3.4,2.75 if id!='where' else 2.9)); fit_(id,near(x,z),M((x,-.02,z),(0,ry,0))); path(id,a,(rr-3.9)*math.cos(a),(rr-3.9)*math.sin(a),ry,5.0)
     # the chapel at the west corner, the workshop at the east one
-    a=PI+.56; x,z=26.5*math.cos(a),26.5*math.sin(a); ry=math.atan2(-x,-z); cm=M((x,gy(x*.8,z*.8)-.05,z),(0,ry,0),1.2); W[near(x,z)].put(chapel(False),cm,paints(3)); fit_('origin',near(x,z),cm); DISCS.append((x,z,4.85,gy(x*.8,z*.8)+.02)); disc=lathe([(5.2,-4.5),(5.0,.02),(0,.03)],24,(1,)); W[near(x,z)].add(stream.carve((disc[0]+[x,gy(x*.8,z*.8),z],disc[1])),'#c0b2aa',var=0); SOLID.append(('r',x,z,ry,1.85,1.85)); SOLID.append(('r',x-5.2*math.sin(ry),z-5.2*math.cos(ry),ry,2.75,3.6)); meta['bell']=[round(float(q),3) for q in (cm @ np.array([0,8.72,0,1]))[:3]]; meta['bellry']=ry; path('origin',a,21.6*math.cos(a),21.6*math.sin(a),ry,5.6)
-    a=-.62; tiles(a); x,z=24.6*math.cos(a),24.6*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(workshop(),M((x,0,z),(0,ry,0))); fit_('ride',near(x,z),M((x,0,z),(0,ry,0))); DISCS.append((x,z,5.65,-.02)); disc=lathe([(6.0,-4.5),(5.8,-.02),(0,-.01)],24,(1,)); W[near(x,z)].add(stream.carve((disc[0]+[x,0,z],disc[1])),'#c0b2aa',var=0); meta['shops'].append(['ride',round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,4.3,2.6))
+    a=PI+.56; x,z=26.5*math.cos(a),26.5*math.sin(a); ry=math.atan2(-x,-z); cm=M((x,gy(x*.8,z*.8)-.05,z),(0,ry,0),1.2); W[near(x,z)].put(chapel(False),cm,paints(3)); fit_('origin',near(x,z),cm); DISCS.append((x,z,4.85,gy(x*.8,z*.8)+.02)); disc=lathe([(5.2,-4.5),(5.01,-.09),(5.0,.02),(0,.03)],24,(2,)); y_=gy(x*.8,z*.8); W[near(x,z)].add(stream.carve((disc[0]+[x,y_,z],disc[1])),lambda V:wallcol(V,y_),var=0); masonry(W[near(x,z)],x,z,y_+.03,5.02,y_-4.5,5.22,7); SOLID.append(('r',x,z,ry,1.85,1.85)); SOLID.append(('r',x-5.2*math.sin(ry),z-5.2*math.cos(ry),ry,2.75,3.6)); meta['bell']=[round(float(q),3) for q in (cm @ np.array([0,8.72,0,1]))[:3]]; meta['bellry']=ry; path('origin',a,21.6*math.cos(a),21.6*math.sin(a),ry,5.6)
+    a=-.62; tiles(a); x,z=24.6*math.cos(a),24.6*math.sin(a); ry=math.atan2(-x,-z); W[near(x,z)].put(workshop(),M((x,0,z),(0,ry,0))); fit_('ride',near(x,z),M((x,0,z),(0,ry,0))); DISCS.append((x,z,5.65,-.02)); disc=lathe([(6.0,-4.5),(5.81,-.13),(5.8,-.02),(0,-.01)],24,(2,)); W[near(x,z)].add(stream.carve((disc[0]+[x,0,z],disc[1])),lambda V:wallcol(V,-.04),var=0); masonry(W[near(x,z)],x,z,-.01,5.82,-4.5,6.02,3); meta['shops'].append(['ride',round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,4.3,2.6))
     pl=lambda p,x,z,ry=0,ch=None,tint=None,k=1.,y=None: W[ch or (near(x,z) if math.hypot(x,z)<27 else park(x,z))].put(p,M((x,gy(x,z) if y is None else y,z),(0,ry,0),k),tint)
     for kd,a,c in (('wear',-.13,'#7a4fa0'),('home',PI+.13,'#e0803a')): x,z=14.4*math.cos(a),14.4*math.sin(a); ry=math.atan2(-x,-z); pl(shop(c,kd),x,z,ry,k=1.12); meta['shops'].append([kd,round(x,2),round(z,2),round(ry,3)]); SOLID.append(('r',x,z,ry,2.3,1.25))
     for a,c,g in ((1.06,'#d8503c',0),(PI-1.06,'#46618c',1)): x,z=14.8*math.cos(a),14.8*math.sin(a); ry=math.atan2(-x,-z); pl(stall(c,g),x,z,ry); SOLID.append(('r',x,z,ry,1.9,1.1))
@@ -430,6 +554,7 @@ def layout():
             if q[0]=='c' and math.hypot(x-q[1],z-q[2])<q[3]+.12: return True
             if q[0]=='r': a,b=x-q[1],z-q[2]; c,e=math.cos(q[3]),math.sin(q[3]); 
             if q[0]=='r' and abs(a*c-b*e)<q[4]+.15 and abs(a*e+b*c)<q[5]+.15: return True
+        if any(math.hypot(x-a,z-b)<.62 for a,b in WALKS): return True # on a garden path
         for kd,a,_,b,ry,mir in HOMES: # their steps and pots
             P_=PLAN[kd]; c,e=math.cos(ry),math.sin(ry); u=((x-a)*c-(z-b)*e)*(-1 if mir else 1); v=(x-a)*e+(z-b)*c
             if P_['foot'][0]-.3<u<P_['foot'][1]+.3 and P_['foot'][2]-.5<v<P_['front']+.35: return True
@@ -520,20 +645,21 @@ def layout():
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and math.hypot(x+17,z+39.5)>3.3 and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
         for s in (1,-1) if i<23 else (-1,): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].put(rock_(.34+.3*R(i+s),['#b8b0ac','#a49c9a','#c9c1bb'][i%3]),M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
-    x,z=-18.6,-50.3; put_home('beach',x,gy(x,z+1.4)-.03,z,0,park(x,z)); tk0=[(x+u,z,2.4) for u in (-3.6,-1.2,1.2,3.6)] # the beach boxes on the river's bank, their doors to the path
+    x,z=85.3,-43.6; put_home('beach',x,gy(x,z-1.4)+.02,z,PI,far(x,z)); tk0=[(x+u,z,2.4) for u in (-3.6,-1.2,1.2,3.6)] # the beach boxes on the sand beside the harbour, their doors to the water. (Until 30 Dec they stood where the mill's deck is built later, and went as soon as it came)
     tk=tk0; KINDS=['federation','terrace','queenslander','townhouse','federation','homestead','queenslander','townhouse']; ci=0
     def other(x,z,k,no=()): # a kind no house close by has
         near_={h[0] for h in PLACED if math.hypot(h[1]-x,h[3]-z)<13}; return [q for q in KINDS[k%8:]+KINDS[:k%8] if q not in near_ and q not in no]
-    for ri in (3,1,2): # the streets: each house looks at its road, its steps end a little way from it
+    back=1.
+    for ri in (3,1,2): # the streets: each house looks at its road over a small garden (gardens())
         P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
         for sd in (1,-1):
             q=13.
             while q<50:
                 done=False
                 for kind in dict.fromkeys(other(*at(q),ci)):
-                    p=at(q+PLAN[kind]['side']); d=at(q+PLAN[kind]['side']+.6)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; x,z=p+o*(PLAN[kind]['front']+2.15+.5*R(ci+3)); ry=math.atan2(-o[0],-o[1]); mir=ci%2; y=fits(kind,mir,x,z,ry,gy)
+                    p=at(q+PLAN[kind]['side']); d=at(q+PLAN[kind]['side']+.6)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; x,z=p+o*(PLAN[kind]['front']+(3.0+1.1*R(ci+3))*back); ry=math.atan2(-o[0],-o[1]); mir=ci%2; y=fits(kind,mir,x,z,ry,gy)
                     if y is None: continue
-                    put_home(kind,x,y,z,ry,park(x,z),mir,chim=1 if q<30 else 0); tk+=[(*c_,.6) for c_ in corners(kind,mir,x,z,ry)]+[(x,z,3.4)]; taken.append((x,z,PLAN[kind]['side']+.6)); q+=2*PLAN[kind]['side']+.5; done=True; break
+                    put_home(kind,x,y,z,ry,park(x,z),mir,chim=1 if q<30 else 0); tk+=[(*c_,.6) for c_ in corners(kind,mir,x,z,ry)]+[(x,z,3.4)]; taken.append((x,z,PLAN[kind]['side']+.6)); q+=2*PLAN[kind]['side']+1.0; done=True; break
                 ci+=1
                 if not done: q+=1.2
         for k in range(0,6,2): # a lamp beside the road, on whichever side no house is close (29 Dec 2026: two stood in the middle of it)
@@ -561,8 +687,9 @@ def layout():
             q=ROADPTS[np.argmin(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))]; ry=math.atan2(q[0]-x,q[1]-z)+(R(k+i)-.5)*.6; L_=[h for h in ('homestead','queenslander','federation','homestead','queenslander')[(n+i)%5:]+('homestead','queenslander','federation')[:(n+i)%5] if h not in {g[0] for g in PLACED if math.hypot(g[1]-x,g[3]-z)<14}]; kind=L_[0] if L_ else 'homestead'; y=fits(kind,k%2,x,z,ry,ly,3.)
             if y is None: continue
             put_home(kind,x,y,z,ry,far(x,z),k%2,chim=0); homes.append((x,z)); taken.append((x,z,PLAN[kind]['side']+.8)); n+=1
-            for j,(e,p) in enumerate(((6.6,log_(k)),(-6.0,bush_(k,1.3)),(-5.6,bush_(k+1,1.0)))): a=x+e*math.cos(ry)+(.6-j*.9)*math.sin(ry),z-e*math.sin(ry)+(.6-j*.9)*math.cos(ry); offroad(*a)>2.6 and W[far(*a)].put(p,M((a[0],ly(*a)-.03,a[1]),(0,ry+j,0)))
-    print('houses out there',len(homes)); okf=lambda x,z:55<math.hypot(x,z)<EDGE-15 and offroad(x,z)>3.6 and away_(x,z)>4 and all(math.hypot(x-p,z-q)>5.2 for p,q in homes) and all(math.hypot(x-p,z-q)>4.4 for p,q,e in tk) and all(math.hypot(x-p,z-q)>4.5 for p,q in TREES12); crops=[]; plots=[]
+            for j,(e,p) in enumerate(((6.6,log_(k)),(-6.0,bush_(k,1.3)),(-5.6,bush_(k+1,1.0)))): a=x+e*math.cos(ry)+(.6-j*.9)*math.sin(ry),z-e*math.sin(ry)+(.6-j*.9)*math.cos(ry); offroad(*a)>2.6 and (W[far(*a)].put(p,M((a[0],ly(*a)-.03,a[1]),(0,ry+j,0))),SOLID.append(('c',float(a[0]),float(a[1]),(.8,.42,.36)[j])))
+    meta['garden']=gardens(ly,taken,tk,lambda x,z:bare(x,z),lambda x,z:near(x,z) if math.hypot(x,z)<27 else far(x,z))
+    print('houses out there',len(homes)); okf=lambda x,z:all(abs(x-p)>1.7 or abs(z-q)>1.7 for p,q in WALKS) and 55<math.hypot(x,z)<EDGE-15 and offroad(x,z)>3.6 and away_(x,z)>4 and all(math.hypot(x-p,z-q)>5.2 for p,q in homes) and all(math.hypot(x-p,z-q)>4.4 for p,q,e in tk) and all(math.hypot(x-p,z-q)>4.5 for p,q in TREES12); crops=[]; plots=[]
     for x0,z0,x1,z1,i in rects:
         x,z=wx((x0+x1)/2,(z0+z1)/2); r=math.hypot(x,z)
         if not 52<r<EDGE-8 or abs(z-river(x))<19 or (z>-60 and abs(x)<52 and z<0) or noise(x/52+5,z/52+2)>.22 or R(i+77)<.16: continue
@@ -643,7 +770,7 @@ def stands(X0,Z0,C,nx,nz): # what one would run into, read off the things themse
     for name,pc in W.parts.items():
         if name.startswith(('ground','water')): continue
         for v,f,c,o in pc:
-            if o.get('sway') is not None or o.get('lo') or (name.startswith('bare') and len(f)>3000): continue # leaves of grass, the plain versions, the land itself
+            if o.get('sway') is not None or o.get('lo') or o.get('way') or (name.startswith('bare') and len(f)>3000): continue # leaves of grass, the plain versions, the land itself
             t=np.asarray(v)[f]; e=np.clip(np.ceil(np.max(np.linalg.norm(t[:,[0,1,2]]-t[:,[1,2,0]],axis=2),1)/.22).astype(int),1,60)
             for k in np.unique(e):
                 q=t[e==k]; uv=np.array([(i/k,j/k) for i in range(k+1) for j in range(k+1-i)]); p=(q[:,None,0]+(q[:,1]-q[:,0])[:,None]*uv[None,:,0:1]+(q[:,2]-q[:,0])[:,None]*uv[None,:,1:2]).reshape(-1,3)
@@ -654,7 +781,7 @@ def drawn(X,Z,C): # how high the land lies as it is drawn: its faces are wider t
     for name,pc in W.parts.items():
         if not name.startswith('bare'): continue
         for v,f,c,o in pc:
-            if len(f)<60 or max(np.ptp(v[:,0]),np.ptp(v[:,2]))<14: continue # the land and the roads on it, no towers
+            if not o.get('way') and (len(f)<60 or max(np.ptp(v[:,0]),np.ptp(v[:,2]))<14): continue # the land and the roads on it, the garden paths, no towers
             for a,b,c_ in np.asarray(v)[f]:
                 D=(b[0]-a[0])*(c_[2]-a[2])-(c_[0]-a[0])*(b[2]-a[2])
                 if D>-1e-9: continue
@@ -696,6 +823,7 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
     kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op|hv]=4; kd[pv]=1
     for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
+    kd[(((X-86.5)/11)**4+((Z+48.5)/8.2)**4<1)&(kd==2)]=3 # the sand before the beach boxes
     kd[(X>84)&(np.abs(rv)<15.5)&(kd==2)]=3 # the beach at the river's mouth
     kd[(sd<sc+.25)&~over]=3; kd[(sd<sc+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on&~ok]=6; kd[(H<WATER+.2)&~oj&~on&ok&~over]=3; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):

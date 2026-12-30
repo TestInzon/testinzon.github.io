@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.989.0] — 2026-12-30 AEDT — Garden paths to every door, letterboxes, low fences and washing on the line, and room between the houses
+
+- **Why:** the new houses stood straight on the grass, and the Queenslander beside the terrace row nearly touched its roof. Two pairs of houses did touch, three more were less than half a metre apart.
+- **Room:** no two houses are closer than about a metre now, measured from above between everything that reaches out: roofs, verandahs, steps (square.py, apart()). The houses along the roads stand a little farther back, so there is a front garden. The Queenslander between the terrace row and Stamp's house made way for a lawn with washing.
+- **Paths:** every front door has its path to the road, to the square or to a neighbour's path: stepping stones where it is short, trodden earth where it is long. They go round houses and trees and keep away from the water.
+- **In the gardens:** letterboxes, a milk can on a stump for letters at the homesteads, lengths of a low white fence, clothes hoists and washing lines whose sheets one walks through. Painted like the houses, seen from near by only, in the drawing that was there already.
+- **Walls:** the plain grey wall behind the campfire, the other round terraces and the ground under Origin's chapel are laid of stones with a coping, ivy and flowers. The beach boxes moved to sand by the harbour: where they stood they vanished once the mill came.
+- **Quicker start:** since v2.961.0 square.html held its list of files twice, with two numbers, and everybody fetched the village's largest file twice (about 600 KB). It is there once, tools/files.js repairs it by itself, check-v2-at-once.js looks.
+- **Also:** world-songs.js and arrive.js stood twice on the page. The circuit's chequered flags ask for their width before an if, not behind it. tools/plainer.mjs no longer stops at a sliver of a path. Git asks check-v2-houses.js and check-v2-at-once.js too before a push.
+- **Checks:** check-v2-houses.js measures the smallest gap between neighbours, and asks for a path at every door that ends at a road and has nothing standing on it.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## 🐛 [2.988.0] — 2026-12-30 AEDT — One shadow for everybody on medium graphics
 
 - On weaker devices a character in the sun seemed to have two shadows, one under the feet and one a step behind. It is one now: darkest at the feet, fading evenly to the head, round at both ends in a jump.

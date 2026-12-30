@@ -293,6 +293,42 @@ def signshow(): # two trumpets crossed before a chequered cloth: the race is on
 def signride(): # a wheel over the way in
     k=Kit(); hoop(k,.55,.135,0,'#333842',WOOD); k.add(lathe([(0,-.05),(.47,-.05),(.47,.03),(.42,.055),(0,.055)],fin(24,34),(1,)),PLAIN,'#f6ecd6',M((0,0,0),(HP,0,0)),var=0); [k.add(box(.84,.085,.05,.014),PLAIN,'#8f98a3',M((0,0,.065),(0,0,i*PI/4+.2)),var=0) for i in range(4)]; k.add(lathe([(.13,0),(.13,.05),(.09,.09),(0,.10)],fin(12,14),(1,)),PLAIN,'#e8b64a',M((0,0,.06),(HP,0,0)),var=0); k.add(box(.14,.14,1.10,.03),WOOD,DARK,M((0,0,-.60)),var=0)
     return aloft(k)
-NAMES=['fountain','well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf','board','doorwhere','doorstamp','doororigin','gateshow','barndoor','signwhere','signorigin','signstamp','signimpostor','signshow','signride']
+# ── in the gardens (30 Dec 2026): what stands before a house and behind it. Low and small, seen from close by only
+def letter(): # a small house for letters on a post, its flag up; it looks to +z
+    k=Kit(); k.add(sweep([(0,-.30,0),(.015,.45,0),(0,.92,0)],.10,.10,.022,up=(0,0,1)),WOOD,OAKC,var=0); k.add(box(.34,.045,.48,.014),WOOD,LIGHT,M((0,.94,.02)),var=0)
+    f=[(-.15,0),(.15,0),(.15,.19),(0,.32),(-.15,.19)]; k.add(slab(f,.42,.012),WOOD,'#d8503c',M((0,.96,-.21)),var=0); k.add(hard([([(-x,y,0) for x,y in f][::-1],0)]),WOOD,'#c2452f',M((0,.96,-.21),(0,PI,0)),var=0)
+    for sd in (1,-1): k.add(box(.26,.032,.54,.010),WOOD,'#f4ead6',M((sd*.085,.96+.268,.01),(0,0,-sd*.715)),var=0)
+    k.add(box(.17,.035,.02,.006),PLAIN,IRON,M((0,.96+.155,.218)),var=0); k.add(box(.09,.09,.02,.006),PLASTER,'#ffd35c',M((.185,.96+.33,-.02),(0,HP,0)),var=0); k.add(box(.02,.26,.024,.004),WOOD,'#f4ead6',M((.178,.96+.22,.03)),var=0); return k
+def churn(): # a milk can on a stump, lying down, its lid is the door: so letters are kept in the country
+    k=Kit(); k.add(lathe([(.21,-.25),(.17,-.02),(.155,.30),(.165,.56),(.15,.58),(0,.58)],fin(9,10),(4,)),WOOD,DARK,var=.05); n=fin(14,16); q=Kit(); q.add(lathe([(0,-.31),(.17,-.31),(.185,-.29),(.185,.14),(.115,.27),(.115,.33),(.15,.35),(.15,.39),(0,.40)] if K.LOD==0 else [(0,-.31),(.185,-.30),(.185,.14),(.115,.28),(.15,.36),(0,.39)],n,(1,2)),PLAIN,'#a9b4bb',var=.04)
+    [q.add(lathe([(.187,y-.02),(.197,y),(.187,y+.02)],n,()),PLAIN,'#8d99a2',var=0) for y in ((-.22,.08) if K.LOD==0 else ())]; k.put(q,M((0,.77,0),(HP,0,0))); k.add(box(.30,.05,.40,.014),WOOD,OAKC,M((0,.585,0)),var=0); return k
+def picket(): # a length of a low garden fence, 1.8 metres, along x: boards with points, two rails
+    k=Kit(); W_='#f6eedd'
+    for x in (-.84,.84): k.add(sweep([(x,-.35,-.03),(x,.62,-.03)],.10,.10,.020,up=(0,0,1)),WOOD,'#e6dcc8',var=0); k.add(lathe([(.075,.62),(.02,.70),(0,.70)],4,()),WOOD,W_,M((x,0,-.03),(0,PI/4,0)),var=0)
+    for y in (.16,.44): k.add(box(1.70,.065,.035,.010),WOOD,'#e6dcc8',M((0,y,-.028)),var=0)
+    n=fin(8,5); w=fin(.105,.15)
+    for i in range(n): x=(i+.5)/n*1.56-.78; h=.56+.03*J(i*3); a=[(-w/2,.02),(w/2,.02),(w/2,h-.07),(0,h),(-w/2,h-.07)]; m=M((x,0,.012),(0,0,.025*J(i))); k.add(slab(a,.028,.008),WOOD,W_,m,var=.05); k.add(hard([([(-p,q,0) for p,q in a][::-1],0)]),WOOD,'#e6dcc8',m@M((0,0,0),(0,PI,0)),var=0)
+    return k
+def rag(k,m,w,h,c,seed,stripe=None): # a cloth that hangs from a line at y = 0 and moves in the wind: seen from both sides
+    f=lambda u,v,o:((u-.5)*w*(1-.05*v),-v*h,.05*math.sin(u*6+seed)*v+.07*v*v*J(seed)+o); a,b=fin(5,2),fin(4,2)
+    k.add(sheet(a,b,lambda u,v:f(u,1-v,.006)),PLASTER,c,m,var=0); k.add(sheet(a,b,lambda u,v:f(1-u,1-v,-.006)),PLASTER,c,m,var=0)
+    if stripe: [(k.add(sheet(a,1,lambda u,v,t=t:f(u,t+.10*(1-v),fin(.012,.026))),PLASTER,stripe,m,var=0),k.add(sheet(a,1,lambda u,v,t=t:f(1-u,t+.10*(1-v),-fin(.012,.026))),PLASTER,stripe,m,var=0)) for t in (.18,.72)]
+def hoist(): # the clothes line that turns, as it stands behind every second house in Australia: a pole, four arms, two rounds of wire
+    k=Kit(); G='#9aa7ad'; H=2.02; k.add(tube([(0,-.30,0),(0,H+.10,0)],.038,fin(7,5)),PLAIN,G,var=0); k.add(tube([(0,.95,0),(.16,.95,0),(.16,.86,0)] if K.LOD==0 else [(0,.95,0),(.17,.93,0)],.018,5),PLAIN,IRON,var=0); k.add(lathe([(.07,H-.06),(.07,H+.08),(0,H+.11)],fin(8,5),(1,)),PLAIN,IRON,var=0)
+    C=[(math.cos(a)*1.22,H+.10,math.sin(a)*1.22) for a in (PI/4,3*PI/4,5*PI/4,7*PI/4)]
+    for c in C: k.add(tube([(c[0]*.045,H+.004,c[2]*.045),c],.022,fin(6,4)),PLAIN,G,var=0); k.add(tube([(c[0]*.02,H-.42,c[2]*.02),(c[0]*.55,H+.045,c[2]*.55)],.014,4),PLAIN,G,var=0)
+    for t in ((1.,.58) if K.LOD==0 else (1.,)):
+        for i in range(4): a,b=[np.array([C[j%4][0]*t,H+.10*t,C[j%4][2]*t]) for j in (i,i+1)]; k.add(tube([a+(b-a)*.012,(a+b)/2-(0,.025,0),b-(b-a)*.012],.011,3),PLAIN,IRON,var=0)
+    for i,(sd,x,w,h,c,st) in enumerate(((0,-.38,.62,.78,'#6fb3d9','#ffffff'),(0,.42,.44,.52,'#f4d35e',None),(1,.05,1.05,.92,'#fdf6e6','#e8806a'),(2,-.30,.40,.50,'#e0604a',None),(2,.36,.52,.70,'#8cc98f','#fdf6e6'),(3,0,.86,.62,'#d9b8e8',None))):
+        a=sd*HP; r=1.22*math.cos(PI/4); rag(k,M((0,H+.075,0),(0,a,0))@M((x,0,r)),w,h,c,i*3+1,st)
+    return k
+def washing(): # sheets on a line between two posts, along x, 3.6 metres
+    k=Kit()
+    for x in (-1.8,1.8): k.add(sweep([(x,-.35,0),(x*1.01,1.0,0),(x,1.98,0)],.10,.10,.022,up=(0,0,1)),WOOD,OAKC,var=0); k.add(box(.09,.09,.70,.018),WOOD,LIGHT,M((x,1.86,0)),var=0)
+    sag=lambda x:1.91-.10*(1-(x/1.8)**2)
+    for z in (.28,-.28): k.add(tube([(x,sag(x),z) for x in (-1.8,-.6,.6,1.8)],.010,3),PLAIN,'#f4ead6',var=0)
+    for i,(z,x,w,h,c,st) in enumerate(((.28,-1.0,1.10,.98,'#fdf6e6',None),(.28,.32,.96,.84,'#8fc7e6','#ffffff'),(.28,1.22,.42,.52,'#f4d35e',None),(-.28,-.70,.50,.62,'#e8806a',None),(-.28,.55,1.20,.90,'#cfe3c4','#7fae78'))): rag(k,M((x,sag(x),z)),w,h,c,i*5+2,st)
+    return k
+NAMES=['fountain','well','stalla','stallb','shopwear','shophome','cart','busha','bushb','log','stake','tall','bar','leaf','board','doorwhere','doorstamp','doororigin','gateshow','barndoor','signwhere','signorigin','signstamp','signimpostor','signshow','signride','letter','churn','picket','hoist','washing']
 def made(name,l): K.lod(l); return build(globals()['leaf_' if name=='leaf' else name](),cull=True,rays=32)
 if __name__=='__main__': d=made(sys.argv[1],int(sys.argv[3]) if len(sys.argv)>3 else 0); print(sys.argv[1],K.LOD,len(d['P']),'points',len(d['F']),'triangles'); save(d,sys.argv[2])

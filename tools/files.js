@@ -38,7 +38,7 @@ function make(){ const l = names(); return '{"v":"' + release() + '","f":{\n' + 
 const LATER = { "square.html": { mods: ["square-walk.js"], files: () => ["places3d/square.w3d.gz?v=" + places(), "places3d/square-light.w3d.gz?v=" + places()] } };
 // Two files: the place as it is, and the smaller one for a weak device. Which one: as square.js decides it in enter(), before any script is there (tests/at-once.mjs: never both)
 const WEAK = 'var weak = false; try { var g = localStorage.tp_gfx, n = (JSON.parse(localStorage.tp_ease || "null") || {}).n; weak = /^(medium|low|ultra)$/.test(g) || g !== "high" && n >= 2; } catch(e){} weak = weak || g !== "high" && Math.min(innerWidth, innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;';
-const EARLY = /<script>\/\* all at once[^\n]*<\/script>\n/;
+const EARLY = /<script>\/\* all at once[^]*?<\/script>\n/;
 function graph(mods, html){      // modules and what they import from the start, as the page itself will ask for them
   const v = "?v=" + release(), map = {}; try { const m = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(html)[1]).imports; Object.keys(m).forEach(k => { map[path.normalize(k)] = path.normalize(m[k]); }); } catch(e){}
   const all = []; (function go(u){ if (all.includes(u)) return; all.push(u); const src = read(u.split("?")[0]), re = /(?:^|[;\n])\s*(?:import|export)\s[^;'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]|(?:^|[;\n])\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/g; let m; while ((m = re.exec(src))){ const x = path.join(path.dirname(u), m[1] || m[2]).replace(VN, v); go(map[x] || x); } }).call(null, mods[0] + v); return all;

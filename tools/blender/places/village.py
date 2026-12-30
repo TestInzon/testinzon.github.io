@@ -249,12 +249,25 @@ def cart():
     if 'hay' not in CROWN: CROWN['hay']=blob([((0,0,0),(.42,.30,.36)),((.2,.05,.1),.28)],.08,60)
     for k in range(7): pc.add(CROWN['hay'],['#d9b45a','#cda348','#e2c069'][k%3],M((-.75+k*.25,1.08+.14*(k%2),(-.2,.22,0)[k%3]),(0,k*2,0)))
     return pc
+def stonework(pc,w,top,low,m,seed,h=.33,l=.70): # a straight wall of stones in courses, w wide, seen from +z, with a flat stone along its top (30 Dec 2026: bare walls under the houses round the square)
+    COL=['#cdbdb0','#c0b0a6','#d9cabb','#bdb1a4','#b3a59b','#d2c3ab']; y=top-.13; k=0
+    while y>low+.1:
+        lo_=max(low,y-h*(.9+.3*R(seed*3+k))); n=max(2,round(w/(l*(.9+.25*R(seed+k*5))))); X=[-w/2-.03]+[-w/2+w*(j+(.5 if k%2 else 0)*(j>0)+.25*(R(seed*7+k*31+j)-.5))/n for j in range(1,n)]+[w/2+.03]
+        for j,(a,b) in enumerate(zip(X,X[1:])):
+            a+=.014 if j else 0; b-=.014 if j<n-1 else 0
+            if b-a<.12: continue
+            q=R(seed*11+k*17+j*3); c='#a9b183' if q*37%1>.92 else COL[int(q*6)]; e=.04+.03*R(j*5+k+seed); d=.04; y0,y1=lo_+.014,y-.014; V=[(a+d,y1-d,e),(b-d,y1-d,e),(b-d,y0+d,e),(a+d,y0+d,e),(a,y1,-.01),(b,y1,-.01),(b,y0,-.01),(a,y0,-.01)]
+            pc.add((V,[(0,2,1),(0,3,2)]+[t for i in range(4) for t in ((4+i,(i+1)%4,4+(i+1)%4),(4+i,i,(i+1)%4))]),c,m,var=.06,opt=1); pc.add(([(a,y1,.025),(b,y1,.025),(b,y0,.025),(a,y0,.025)],[(0,2,1),(0,3,2)]),c,m,var=.06,lo=1)
+        y=lo_; k+=1
+    n=max(1,round(w/.95)); [pc.add(box((w+.16)/n-.02,.13,.16,.02),COL[int(R(seed+j)*3)],m @ M((-(w+.16)/2+(w+.16)*(j+.5)/n,top-.065,.03)),var=.05) for j in range(n)]
 def chapel(leaf=True): # leaf: with its door
     pc=Piece(); st='#d5cfd8'; dk='#aaa2b4'
     # the nave behind, the tower in front
     for s,(ww,zz) in enumerate(((3.9,3.2),(6.4,1.95),(3.9,3.2),(6.4,1.95))): wall(pc,ww,3.6,zz,0,0,s*HP,3,4,gable=2.0 if s%2==0 else 0,role=st)
     rf=Piece(); roofrows(rf,6.4,3.9,2.1,7,9,.3,.08,.05,back=2); q=M((0,3.55,-3.2)); 
-    pc.add(box(4.06,2.6,6.56,.0),'#a79c98',M((0,-1.27,0)),var=.05) # its foundation: the ground falls away behind it
+    pc.add(box(4.06,2.6,6.56,.0),'#857a74',M((0,-1.27,0)),var=.05) # its foundation: the ground falls away behind it
+    for k,(w_,d_) in enumerate(((4.06,3.28),(6.56,2.03),(4.06,3.28),(6.56,2.03))):
+        if k: stonework(pc,w_,.02,-2.5,M((0,0,0),(0,k*HP,0)) @ M((0,0,d_)),k*31+5)
     N=Piece(); N.put(pc); pc.clear(); pc.put(N,M((0,0,-3.2))); pc.put(rf,q @ M((0,0,0),(0,HP,0)),dict(roof='#56658c',trim='#6a5a50'))
     for s in (1,-1):
         for z in (-1.9,-3.6,-5.3): glassarch(pc,.62,1.5,M((s*1.97,1.5,z),(0,s*HP,0)),0); pc.add(box(.34,2.6,.5,.06),dk,M((s*2.1,1.3,z+.85)))
