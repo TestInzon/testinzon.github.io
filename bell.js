@@ -57,6 +57,13 @@
     if (s.account) latest(s.waves).forEach(function(p){ add({ kind: "wave", id: p[0], keys: [key("w", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts) }); });      // v2.441.0: a friend came by
     if (s.account) latest(s.gifts).forEach(function(p){ add({ kind: "stick", id: p[0], keys: [key("s", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, verse: !!p[1].verse, ts: num(p[1].ts) }); });      // v2.697.0: and left something on the wall (stickers.js)
     if (s.account) latest(s.helps).forEach(function(p){ add({ kind: "help", id: p[0], keys: [key("h", p[0], p[1].ts)], who: p[1].name || "", info: p[1].info, ts: num(p[1].ts) }); });      // and asks for help with the job of the week (jobs-week.js)
+    // friends who cheer me on (shells.js, "Cheering friends on"): one line for all of them, and one for all who say thank you. What is answered or three days old goes once it was seen, its mark stays (old)
+    out.old = [];
+    if (s.account && s.cheers) ["cheer", "thanks"].forEach(function(kind){
+      var L = latest(s.cheers).filter(function(p){ return (p[1].n === "t") === (kind === "thanks"); }).map(function(p){ var e = p[1]; return { id: p[0], key: key(kind.charAt(0), p[0], e.ts), who: e.name || "", info: e.info, n: e.n, ts: num(e.ts), done: kind === "thanks" || num(e.mine) >= num(e.ts), here: num(s.open) > 0 && num(e.mine) >= s.open }; });
+      var now_ = L.filter(function(e){ var stays = !seen[e.key] || !e.done && s.now - e.ts < KEEP || kind === "thanks" && s.now - e.ts < DAY || e.here; if (!stays) out.old.push({ keys: [e.key] }); return stays; }), todo = now_.filter(function(e){ return !e.done; }), of = todo.length ? todo.concat(now_.filter(function(e){ return e.done && !seen[e.key]; })) : now_;
+      if (of.length) add({ kind: kind, id: kind, keys: now_.map(function(e){ return e.key; }), of: of, who: of[0].who, info: of[0].info, ts: of[0].ts, n: of.length, todo: todo.map(function(e){ return e.id; }) });
+    });
     if (s.gift) add({ kind: "shells", id: "shells", keys: [key("g", s.day)], gift: s.gift, calm: true });      // v2.399.0: they come by themselves and show it: no dot
     if (s.desk && s.desk.admin && s.desk.made !== null) add({ kind: "desk", id: "desk", keys: ["q:" + s.desk.made], n: s.desk.fresh, calm: !s.desk.fresh });   // an admin's inbox (desk.js)
     if (s.desk) s.desk.mine.slice(0, 3).forEach(function(r){ add({ kind: "answer", id: r.id, keys: [key("o", r.id, r.at)], name: r.name, fixed: r.st === "fixed", text: r.text || "" }); });   // what became of my own report
@@ -76,7 +83,7 @@
   function count(list){ return { people: list.filter(function(i){ return i.people && i.fresh; }).length, any: list.some(function(i){ return i.fresh; }) }; }
   /* Who calls, and which news only moves the bell a little (v2.665.0). A call: somebody waves, asks (to be friends, or for help) or invites, and it came while the player was here:
      since they came (from), or after this page first knew what there was (came). said: told on this device; seen["n:" + key]: told on another one */
-  var CALLS = { help: 1, wave: 1, stick: 1, request: 1, invite: 1 };
+  var CALLS = { help: 1, wave: 1, stick: 1, request: 1, invite: 1, cheer: 1, thanks: 1 };
   function calls(list, s){
     var out = { loud: [], soft: [] }, seen = s.seen || {};
     list.forEach(function(i){
@@ -88,10 +95,10 @@
   // What to write: new keys in, keys of things that are gone out. A kind that hasn't loaded yet keeps its keys.
   function marks(seen, list, add, knows){
     var here = {}, up = {};
-    list.forEach(function(i){ i.keys.forEach(function(k){ here[k] = 1; }); });
+    list.concat(list.old || []).forEach(function(i){ i.keys.forEach(function(k){ here[k] = 1; }); });
     add.forEach(function(k){ if (!seen[k]) up[k] = 1; });
     Object.keys(seen).forEach(function(k){
-      var of = k.indexOf("n:") === 0 ? k.slice(2) : "";      // "told once": goes with its news, or once that was seen
+      var of = /^[ne]:/.test(k) ? k.slice(2) : "";      // "told once", "energised by it already": goes with its news, or once that was seen
       if (of ? up[of] === 1 || seen[of] || (!here[of] && knows[of.charAt(0)]) : !here[k] && !up[k] && knows[k.charAt(0)]) up[k] = null;
     });
     return up;
@@ -111,6 +118,9 @@
     help: { en: "<b>{name}</b> asks for your help", ko: "<b>{name}</b>님이 같이 하자고 해요" }, helpD: { en: "This week’s job, on the noticeboard", ko: "게시판에 붙은 이번 주의 일" }, helpN: { en: "<b>{name}</b> and {n} more ask for your help", ko: "<b>{name}</b>님 외 {n}명이 같이 하자고 해요" },
     asks: { en: "<b>{name}</b> wants to be friends", ko: "<b>{name}</b>님이 친구 요청을 보냈어요" }, asksN: { en: "<b>{name}</b> and {n} more want to be friends", ko: "<b>{name}</b>님 외 {n}명이 친구 요청을 보냈어요" },
     newsN: { en: "News from <b>{name}</b> and {n} more", ko: "<b>{name}</b>님 외 {n}명의 새 소식" },
+    cheer: { en: "<b>{name}</b> encourages you", ko: "<b>{name}</b>님이 응원해요" }, cheerN: { en: "<b>{name}</b> and {n} more encourage you", ko: "<b>{name}</b>님 외 {n}명이 응원해요" },
+    thanks: { en: "<b>{name}</b> says thank you!", ko: "<b>{name}</b>님이 고맙대요!" }, thanksN: { en: "<b>{name}</b> and {n} more say thank you!", ko: "<b>{name}</b>님 외 {n}명이 고맙대요!" },
+    thank: { en: "Say thanks", ko: "고마워요" }, thankN: { en: "Thank all {n}", ko: "{n}명에게 고마워요" }, thanked: { en: "You said thank you", ko: "고맙다고 전했어요" }, on: { en: "Energised!", ko: "기운 충전!" },
     accept: { en: "Accept", ko: "수락" }, decline: { en: "Decline", ko: "거절" }, friends: { en: "You and <b>{name}</b> are now friends", ko: "<b>{name}</b>님과 친구가 됐어요" }, gone: { en: "This request isn't there any more", ko: "이 요청은 더 이상 없어요" },
     failed: { en: "That didn't go through. Please try again.", ko: "처리하지 못했어요. 다시 시도해 주세요." }, offline: { en: "You're offline. Try again once you're back online.", ko: "오프라인이에요. 다시 연결되면 눌러 주세요." },
     all: { en: "Show {n} more", ko: "{n}개 더 보기" },
@@ -144,6 +154,7 @@
     waves: function(){ return R().waves ? R().waves() : {}; },
     gifts: function(){ return R().gifts ? R().gifts() : {}; },
     helps: function(){ return R().helps ? R().helps() : {}; },
+    cheers: function(){ return R().cheers ? R().cheers() : {}; }, thank: function(ids){ return R().cheer(ids, "t").then(function(ok){ return { ok: ok }; }); },
     ach: function(){ return R().achievements || null; },
     face: function(info){ return typeof avatarHTML === "function" ? avatarHTML(info || {}) : ""; },
     badge: function(id){ var r = R(), d = (r.ACHIEVEMENT_DEFS || []).filter(function(x){ return x.id === id; })[0]; return d ? { name: r.achName ? r.achName(d) : "", art: d.art } : null; },
@@ -183,7 +194,7 @@
   }
   function saw(keys){
     var p = follow(); if (!who) return;
-    var l = list(), g = l.gift, gh = unheard(), up = marks(seen, l, [].concat(keys), { i: !gh && (p.guest || loaded.i), f: !gh && (p.guest || loaded.f), w: !gh && !!src().waves && (p.guest || loaded.f), s: !gh && !!src().gifts && (p.guest || loaded.f), h: !gh && !!src().helps && (p.guest || loaded.f), g: !!g, r: l.dueKnown, o: l.deskKnown, a: !!src().ach && (p.guest || !!src().ach()), b: !!src().ach && (p.guest || !!src().ach()) });
+    var l = list(), g = l.gift, gh = unheard(), up = marks(seen, l, [].concat(keys), { i: !gh && (p.guest || loaded.i), f: !gh && (p.guest || loaded.f), w: !gh && !!src().waves && (p.guest || loaded.f), s: !gh && !!src().gifts && (p.guest || loaded.f), h: !gh && !!src().helps && (p.guest || loaded.f), c: !gh && !!src().cheers && (p.guest || loaded.f), t: !gh && !!src().cheers && (p.guest || loaded.f), g: !!g, r: l.dueKnown, o: l.deskKnown, a: !!src().ach && (p.guest || !!src().ach()), b: !!src().ach && (p.guest || !!src().ach()) });
     var ks = Object.keys(up); if (!ks.length) return;
     if (ks.some(function(k){ return k.indexOf("q:") === 0; })) Object.keys(seen).forEach(function(k){ if (k.indexOf("q:") === 0 && !up[k]) up[k] = null; });   // the inbox keeps one mark: how far it was read
     ks = Object.keys(up);
@@ -215,8 +226,8 @@
     var p = me(), ghost = unheard(), x = src(), sh = root.TPShells, day = today(), d = dueStore(), gift = sh && sh.gift ? sh.gift() : null, h = sh ? sh.house() : null;
     var due = d ? dueNow(d.h, day) : 0; if (h && h.rev && h.rev.d === day || read("tp_acct_reviews") === false) due = 0;     // done on another device, or reviews are switched off
     var desk = root.TPDesk ? TPDesk.news(seen, now()) : null; if (desk){ deskNew = openAt ? Math.max(deskNew, desk.fresh) : 0; if (openAt) desk.fresh = deskNew; }   // read while the list is open: it still says how many
-    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid && !ghost ? x.invites() : {}, requests: p.uid && !ghost ? x.requests() : {}, waves: p.uid && !ghost && x.waves ? x.waves() : {}, gifts: p.uid && !ghost && x.gifts && root.TPStickersOn ? x.gifts() : {}, helps: p.uid && !ghost && x.helps ? x.helps() : {}, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, desk: desk, seen: seen });
-    l.deskKnown = !!(desk && desk.known); l.gift = gift; l.dueKnown = !!d; return l;
+    var l = items({ now: now(), day: day, account: !!p.uid, invites: p.uid && !ghost ? x.invites() : {}, requests: p.uid && !ghost ? x.requests() : {}, waves: p.uid && !ghost && x.waves ? x.waves() : {}, gifts: p.uid && !ghost && x.gifts && root.TPStickersOn ? x.gifts() : {}, helps: p.uid && !ghost && x.helps ? x.helps() : {}, cheers: p.uid && !ghost && x.cheers ? x.cheers() : {}, open: openAt ? openAt + now() - Date.now() - 1000 : 0, ach: p.uid ? x.ach() : {}, told: told(), card: !!root.TPBackdrop /* there its own card comes first */, gift: gift, due: due, desk: desk, seen: seen });
+    var kind = l.filter(function(i){ return i.kind === "cheer" || i.kind === "thanks"; })[0]; if (kind) kind.lit = true; l.deskKnown = !!(desk && desk.known); l.gift = gift; l.dueKnown = !!d; return l;
   }
 
   // ── Not now ──
@@ -257,7 +268,7 @@
     var q = quiet(); if (wasQuiet && !q && inRoom()){ calm = calm || Date.now(); if (Date.now() - calm < 1200) q = true, setTimeout(sync, 400); } else calm = 0;   // between two films there can be a moment's rest
     if (q !== wasQuiet){ calm = 0; var over = wasQuiet === true && !q; wasQuiet = q; btn.classList.toggle("is-away", q); btn.inert = q; if (q && openAt) close(true); if (over && src().banner) src().banner(); }   // the round is over: an invite that waited shows now
     var l = list(), c = count(l), known = heard || Date.now() - since > 4000, n = btn.querySelector(".bell-n");
-    if (openAt){ var add = []; l.forEach(function(i){ if (i.fresh) i.keys.forEach(function(k){ if (!seen[k]) add.push(k); }); }); draw(l); if (add.length) saw(add); }
+    if (openAt){ var add = []; l.forEach(function(i){ if (i.fresh) i.keys.forEach(function(k){ if (!seen[k]) add.push(k); }); }); draw(l); if (add.length){ lightUp(l, true); saw(add); } }
     var show = !openAt && !q && known && c.any, text = show && c.people ? (c.people > 9 ? "9+" : String(c.people)) : "";
     n.textContent = text; n.classList.toggle("is-dot", show && !text); if (n.hidden === show) n.hidden = !show;
     if (show) tell(l); else if (openAt || q) hush();
@@ -308,9 +319,12 @@
     goT = setTimeout(function(){
       goT = 0; if (openAt || !btn || !btn.isConnected || !ready()) return paint();
       var n = news(list()), t = Date.now(), at = rung().at || [], last = at[at.length - 1] || 0; if (!n.loud.length && !n.soft.length) return;
-      if (!n.loud.length){ note(n.soft); return swing(true); }
+      var busy = root.TPStatus && TPStatus.chosen && TPStatus.chosen() === "busy", kind = n.soft.filter(function(i){ return i.kind === "cheer" || i.kind === "thanks"; });
+      if (!n.loud.length){      // friends cheered while I was away: their words are there when I come back, without a sound
+        note(n.soft); swing(true); if (kind.length && !busy){ var up = []; kind.forEach(function(i){ i.keys.forEach(function(k){ if (!seen[k]) up.push("n:" + k); }); }); say(kind); saw(up); } return;
+      }
       note(n.soft); note(n.loud, t - last > ONE);
-      var busy = root.TPStatus && TPStatus.chosen && TPStatus.chosen() === "busy", many = at.filter(function(a){ return t - a < 600000; }).length > 2;      // a link that went round a big group: after three in ten minutes the number is enough
+      var many = at.filter(function(a){ return t - a < 600000; }).length > 2;      // a link that went round a big group: after three in ten minutes the number is enough
       claim(n.loud, function(mine){
         if (!mine || openAt || quiet()) return;
         if (busy || many) return swing(true);
@@ -320,7 +334,7 @@
   }
   // One device tells it: the first to write the mark
   function claim(items, then){
-    var done = false, end = function(ok){ if (!done){ done = true; then(ok); } }, ks = items.map(function(i){ return i.keys[0]; }), up = {}; if (!ref) return end(true);
+    var done = false, end = function(ok){ if (!done){ done = true; then(ok); } }, ks = [].concat.apply([], items.map(function(i){ return i.keys.filter(function(k){ return !seen[k] && !seen["n:" + k]; }); })), up = {}; if (!ref || !ks.length) return end(true);
     try { ref.child("n:" + ks[0]).transaction(function(v){ return v ? undefined : 1; }, function(err, ok){ end(!!err || ok); }, false); ks.slice(1).forEach(function(k){ up["n:" + k] = 1; }); if (ks.length > 1) ref.update(up).catch(function(){}); } catch(e){ end(true); }
     setTimeout(function(){ end(true); }, 1500);
   }
@@ -334,21 +348,31 @@
     h.animate([{ transform: "scale(1)", opacity: .9 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 760, iterations: 2, easing: "cubic-bezier(.22,.61,.21,1)", fill: "both" }); setTimeout(function(){ h.remove(); }, 1600);
   }
   function words(items){
-    var one = items[0], n = items.length - 1, kind = items.every(function(i){ return i.kind === one.kind; }) ? one.kind : "", p = { name: one.who || w(one.kind === "request" ? "someone" : "friend"), n: n };
+    var one = items[0], many = function(i){ return i.of && (i.kind === "cheer" || i.kind === "thanks") ? i.of.length : 1; }, n = items.reduce(function(s, i){ return s + many(i); }, 0) - 1, kind = items.every(function(i){ return i.kind === one.kind; }) ? one.kind : "", p = { name: one.who || w(one.kind === "request" ? "someone" : "friend"), n: n };
+    if (kind === "cheer" || kind === "thanks") return w(kind === "cheer" ? (n ? "cheerN" : "cheer") : n ? "thanksN" : "thanks", p) + (kind === "cheer" && !n ? "<br>" + quote(one.of[0].n) : "");
     return !n ? w(kind === "wave" ? "waves" : kind === "help" ? "help" : kind === "stick" ? (one.verse ? "stickV" : "stick") : "asks", p) : w(kind === "wave" ? "wavesN" : kind === "help" ? "helpN" : kind === "stick" ? "sticksN" : kind ? "asksN" : "newsN", p);
+  }
+  function quote(n){ var L = root.TPShellsCore && TPShellsCore.CHEERS[n]; return L ? (lang() === "ko" ? "“" + esc(L[1]) + "”" : "“" + esc(L[0]) + "”") : ""; }
+  /* Whoever is cheered on or thanked is energised from the moment they see it, once for each word: in the line under the bell, or in the open list. "e:" + key says that it has happened, on whichever device */
+  function lightUp(items, opened){
+    var ks = []; items.forEach(function(i){ if (i.kind === "cheer" || i.kind === "thanks") i.keys.forEach(function(k){ if (!seen[k] && !seen["e:" + k]) ks.push(k); }); });
+    if (!ks.length || !root.TPShells || !TPShells.energise) return false; TPShells.energise(); if (opened && root.TPSfx) setTimeout(function(){ TPSfx.play("energised", { soft: true }); }, 260);
+    if (!opened) saw(ks.map(function(k){ return "e:" + k; })); return true;
   }
   function say(items){
     items = items.filter(function(i){ return i.kind !== "invite"; }); if (!LINE || !items.length || !place()) return;      // an invite has its own card
-    items = items.concat(line ? lineOf : []); lineOf = items; var was = line, b = btn.getBoundingClientRect(), chip = document.getElementById("profileChipBtn").getBoundingClientRect();
+    items = items.concat((line ? lineOf : []).filter(function(o){ return !items.some(function(i){ return i.kind === o.kind && i.id === o.id; }); })); lineOf = items; var was = line, b = btn.getBoundingClientRect(), chip = document.getElementById("profileChipBtn").getBoundingClientRect();
     if (!line){
       line = document.createElement("div"); line.className = "bell-say"; line.setAttribute("role", "status"); line.style.top = Math.round(b.bottom + 6) + "px"; line.style.left = "0";
       line.addEventListener("click", function(ev){ ev.stopPropagation(); hush(); open(); }); document.body.appendChild(line);
     }
-    line.innerHTML = '<button type="button" tabindex="-1"><span class="bell-face">' + src().face(items[0].info) + '</span><span class="bell-says">' + words(items) + "</span></button>";
+    line.innerHTML = '<button type="button" tabindex="-1"><span class="bell-face">' + src().face(items[0].info) + '</span><span class="bell-says">' + words(items) + (items.some(function(i){ return i.kind === "cheer" || i.kind === "thanks"; }) ? '<small class="bell-on">' + flame() + w("on") + "</small>" : "") + "</span></button>";
     line.style.left = Math.max(12, Math.round(chip.right - line.offsetWidth)) + "px"; btn.classList.add("is-calling"); if (!was && !calmly()) line.firstChild.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.22,.61,.21,1)" });
     try { sessionStorage.setItem("tp_bell_line", JSON.stringify({ who: who, at: Date.now(), k: items.map(function(i){ return i.keys[0]; }) })); } catch(e){}
+    lightUp(items);
     clearTimeout(lineT); lineT = setTimeout(function(){ try { sessionStorage.removeItem("tp_bell_line"); } catch(e){} lineT = setTimeout(leave, STAND - 2000); }, 2000);
   }
+  function flame(){ return root.TPShells && TPShells.ember ? '<span class="bell-flame" aria-hidden="true">' + TPShells.ember + "</span>" : ""; }
   function leave(){
     if (!line) return; if (line.matches(":hover") && !document.hidden){ lineT = setTimeout(leave, 700); return; }
     var x = line; if (calmly()) return hush(); x.firstChild.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-8px)" }], { duration: 200, easing: "ease-in", fill: "forwards" }); lineT = setTimeout(hush, 200);
@@ -373,6 +397,7 @@
   function face(i){
     if (i.kind === "invite") return '<img class="bell-pic" src="assets/icons/icon-' + ({ stamp: "stamp", impostor: "impostor", origin: "origin", written: "where" }[i.game] || "showdown") + '.webp" alt="" width="44" height="44">';
     if (i.kind === "request" || i.kind === "wave" || i.kind === "stick" || i.kind === "help") return '<span class="bell-pic bell-face">' + src().face(i.info) + "</span>";
+    if (i.kind === "cheer" || i.kind === "thanks") return '<span class="bell-pic bell-face bell-faces" aria-hidden="true">' + i.of.slice(0, 5).map(function(e){ return src().face(e.info); }).join("") + (i.of.length > 5 ? "<b>+" + (i.of.length - 5) + "</b>" : "") + "</span>";
     if (i.kind === "backdrop") return '<img class="bell-pic" src="assets/backdrops/small/bg-' + { showdown: "fv", stamp: "stamp", impostor: "impostor" }[i.of[0]] + "-soft-" + lang() + '.webp" alt="" width="44" height="44">';
     var art = i.kind === "badges" ? badgePic(i) : "";
     return '<span class="bell-pic ' + (art ? "bell-art" : "bell-sign") + '">' + (i.kind === "shells" ? root.TPShells.icon() : art || ic({ badges: "trophy", desk: "inbox", answer: i.fixed ? "check" : "chat" }[i.kind] || "calendar")) + "</span>";
@@ -390,6 +415,12 @@
     if (i.kind === "wave") return '<button type="button" class="bell-go" data-visit="' + esc(i.id) + '">' + pic(i) + text(w("wave", { name: i.who || w("friend") }), w("waveD")) + ic("right") + "</button>";
     if (i.kind === "stick") return link("house.html#stickers", i, w(i.verse ? "stickV" : "stick", { name: i.who || w("friend") }), w("stickD"));
     if (i.kind === "help") return link("square.html", i, w("help", { name: i.who || w("friend") }), w("helpD"));
+    if (i.kind === "cheer" || i.kind === "thanks"){
+      var many = i.of.length - 1, said = []; i.of.forEach(function(e){ var q = quote(e.n); if (q && said.indexOf(q) < 0) said.push(q); });
+      return '<div class="bell-kind' + (many ? " is-many" : "") + '">' + pic(i) + text(w(i.kind === "cheer" ? (many ? "cheerN" : "cheer") : many ? "thanksN" : "thanks", { name: i.who || w("friend"), n: many }), (said.length ? '<span class="bell-q">' + said.slice(0, 3).map(function(q){ return "<span>" + q + "</span>"; }).join(" ") + "</span>" : "") + esc(ago(i.ts))) + "</div>" +
+        (i.kind === "thanks" ? "" : i.todo.length ? '<span class="bell-do"><button type="button" class="primary" data-bell="thank"' + (k && k.busy ? " disabled" : "") + ">" + (i.todo.length > 1 ? w("thankN", { n: i.todo.length }) : w("thank")) + "</button></span>" : '<p class="bell-done">' + ic("check") + w("thanked") + "</p>") +
+        (i.lit && root.TPShells && TPShells.warmTill && TPShells.warmTill() ? '<p class="bell-warm">' + flame() + "<span>" + esc(TPShells.warmTill()) + "</span></p>" : "") + note;
+    }
     if (i.kind === "desk") return link("admin.html", i, w("desk"), i.n ? w(i.n === 1 ? "desk1" : "deskN", { n: i.n }) : w("desk0"));
     if (i.kind === "answer") return link("settings.html#reportPanel", i, w(i.fixed ? "fixed" : "answer", { name: i.name }), i.text ? esc(i.text) : w("fixedD"));
     if (i.kind === "review") return link("review.html", i, w(i.n === 1 ? "due1" : "dueN", { n: i.n }), w("dueD"));
@@ -457,6 +488,7 @@
     if (what === "join"){ close(true); src().join(i.id); return; }
     if (what === "dismiss"){ kept[id] = { done: " ", away: true }; src().dismiss(i.id); return draw(list()); }
     kept[id] = { busy: true }; draw(list());
+    if (what === "thank") return Promise.resolve(src().thank(i.todo)).then(function(o){ kept[id] = o && o.ok ? null : { note: w("failed") }; if (o && o.ok && root.TPSfx) TPSfx.play("confirm"); }, function(){ kept[id] = { note: w("failed") }; }).then(function(){ if (openAt) draw(list()); });
     var yes = what === "accept";
     Promise.resolve(src()[what](i.id)).then(function(o){
       kept[id] = o && o.ok ? (yes ? { done: w("friends", { name: i.who || w("someone") }) } : { done: " ", away: true }) : { note: w("failed") };

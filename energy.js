@@ -14,8 +14,8 @@
 "use strict";
 var NEAR = 8 /* metres a kind word carries */, ANSWER = 60000 /* so long a word waits for its answer */, AGAIN = 4000 /* the same person never lights up more often, however many cheer */;
 var KIND = { go: 1, thanks: 1, love: 1, pray: 1, hug: 1 };
-/* encouragements: ready-made, both languages, in the order they are shown. The number goes over the wire: never change the order, add at the end */
-var LINES = [["Keep going!", "힘내요!"], ["Well recited!", "말씀 정말 잘 외웠어요!"], ["You're doing great!", "정말 잘하고 있어요!"], ["One verse at a time!", "한 구절씩, 천천히!"], ["I'm cheering for you!", "제가 응원할게요!"], ["So glad you're here!", "함께라서 기뻐요!"], ["We are one!", "우리는 하나!"], ["Blessings to you!", "축복해요!"]];
+/* encouragements: ready-made, both languages, the same as in the bell and on Home (shells.js, loaded before). The number goes over the wire */
+var LINES = root.TPShellsCore.CHEERS;
 var W = { on: ["Energised!", "기운 충전!"], cheer: ["Encourage", "응원하기"], cheerFor: ["Encourage {name}", "{name}님 응원하기"], thanks: ["Say thanks", "고마워요"], gave: ["{name} is energised!", "{name}님 기운 충전!"],
   why: ["Energised! For a day, everything that pays shells pays 1 more", "기운 충전! 하루 동안 조가비를 받을 때마다 1개씩 더 받아요"], hint: ["Sit down here for a moment and you're energised for a day", "여기 잠깐 앉아 쉬면 하루 동안 기운이 나요"], pin: ["A short rest here energises you for a day", "잠깐 쉬면 하루 동안 기운이 나요"], full: ["Every place is taken. There's room on the grass", "자리가 다 찼어요. 풀밭에도 앉을 수 있어요"] };
 var HEART = "<path d='M12 20.500C6 16.200 3.500 13 3.500 9.200a4.500 4.500 0 0 1 8.500-2.100 4.500 4.500 0 0 1 8.500 2.100c0 3.800-2.500 7-8.500 11.300z'/>", FIRE = "<path d='M12 3c.6 3.200 4.900 5 4.900 9.700a4.900 4.900 0 0 1-9.800 0c0-1.700.8-2.900 1.800-4 .3 1.200.9 1.800 1.600 2C10.200 8 10.400 5.200 12 3z'/><path d='M4.500 20.500l15-3M4.500 17.500l15 3'/>", SPRING = "<path d='M3.500 14.500c0 3 3.500 5 8.500 5s8.500-2 8.500-5M3 14.500h18M8 11c-1.200-1.400 1.200-2.400 0-4M12 11c-1.200-1.600 1.200-2.800 0-5M16 11c-1.200-1.400 1.200-2.400 0-4'/>";

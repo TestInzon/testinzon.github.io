@@ -299,6 +299,28 @@
   var WARM = P.warmFor * 3600000, SLIP = 300000;
   function warmAt(h, t){ var e = (h && h.warm) || {}, a = num(e.a), s = num(e.s) || a; return a > 0 && t < a + WARM && t >= s - SLIP && a - s >= 0; }
   function warmLeft(h, now){ var a = num(((h && h.warm) || {}).a); return a > 0 && a <= now + SLIP ? Math.max(0, Math.min(WARM, a + WARM - now)) : 0; }
+  /* Cheering friends on from any page (the owner, 30 Dec 2026: "13 Pages main you can give encouragement to multiple friend at once to energise them and more points as they study and play as well").
+     It stands on the sender's own profile, which friends hear anyway: users/<sender>/profile/cheers/<slot> = { t: when, n: which line, or "t" for a thank you, to: "*" for every friend, else the
+     first five letters of each one's id, in one string }. So nobody writes into anybody else's account (no rule to change), and one sending is one write of at most 300 letters, however many
+     friends. Whoever it is for is energised once they see it (bell.js). The ready-made words, in the order they are shown: the number goes over the wire, so only ever add at the end */
+  var CHEERS = [["Keep going!", "힘내요!"], ["Well recited!", "말씀 정말 잘 외웠어요!"], ["You're doing great!", "정말 잘하고 있어요!"], ["One verse at a time!", "한 구절씩, 천천히!"], ["I'm cheering for you!", "제가 응원할게요!"], ["So glad you're here!", "함께라서 기뻐요!"], ["We are one!", "우리는 하나!"], ["Blessings to you!", "축복해요!"]];
+  var CHEER_FOR = 7 * DAY /* it waits so long for somebody who is away */, CHEER_REST = 3600000 /* the same friend again after an hour: until then they are shown as cheered on */, SHORT = 5;
+  function shortId(u){ return String(u).slice(0, SHORT); }
+  function cheerTo(e, u){ var to = String((e || {}).to || ""), k = shortId(u); if (to === "*") return true; for (var i = 0; i < to.length; i += SHORT) if (to.substr(i, SHORT) === k) return true; return false; }
+  // the newest of somebody's cheers that is for u, a week at most: { t, n } or null. since: when the two became friends
+  function cheerFor(map, u, now, since){
+    var top = null; Object.keys(map || {}).forEach(function(k){ var e = map[k] || {}, t = num(e.t); if (t > 0 && t <= now + 600000 && now - t < CHEER_FOR && t >= num(since) - 60000 && (!top || t > top.t) && (e.n === "t" || CHEERS[e.n]) && cheerTo(e, u)) top = { t: t, n: e.n }; });
+    return top;
+  }
+  function cheerRest(map, u, now){ var e = cheerFor(map, u, now); return e && e.n !== "t" ? Math.max(0, Math.min(CHEER_REST, e.t + CHEER_REST - now)) : 0; }
+  // what to write for one sending: the new one in, what is over a week old out, and whoever is cheered on now taken out of the older ones, so it never grows past the number of friends
+  function cheerUp(map, ids, all, n, now, stamp){
+    var up = {}, k = "c" + Math.floor(now).toString(36), gone = {}; ids.forEach(function(u){ gone[shortId(u)] = 1; }); while (map && map[k]) k += "x";
+    up[k] = { t: stamp === undefined ? now : stamp, n: n, to: all ? "*" : Object.keys(gone).join("") };
+    Object.keys(map || {}).forEach(function(o){ var e = map[o] || {}, to = String(e.to || ""), left = ""; if (all && n !== "t" || !(now - num(e.t) < CHEER_FOR)){ up[o] = null; return; } if (to === "*") return;
+      for (var i = 0; i < to.length; i += SHORT) if (!gone[to.substr(i, SHORT)]) left += to.substr(i, SHORT); if (!left) up[o] = null; else if (left !== to) up[o + "/to"] = left; });
+    return up;
+  }
   var WARMS = { together: 1, solo: 1, chapter: 1, quest: 1, two: 1, job: 1 };      // what counts as something done: once for each, beside what it pays
   /* c: { now, day, account, stamp }  now and day by the server's clock; stamp: what stands for "now" in the database */
   function apply(was, ev, c){
@@ -729,7 +751,7 @@
     return out.map(function(f){ return "avatars" + "/" + f + ".webp"; });
   }
 
-  root.TPShellsCore = { sellCore: sellCore, warmAt: warmAt, warmLeft: warmLeft, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, ACC_PRICE: ACC_PRICE, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
+  root.TPShellsCore = { sellCore: sellCore, warmAt: warmAt, warmLeft: warmLeft, CHEERS: CHEERS, CHEER_FOR: CHEER_FOR, CHEER_REST: CHEER_REST, cheerFor: cheerFor, cheerRest: cheerRest, cheerUp: cheerUp, goods: goods, halfOf: halfOf, wearers: wearers, bagN: bagN, wearFiles: wearFiles, ACC: ACC, WORLD: WORLD, SOON: SOON, pieces: pieces, every: every, at: at, apart: apart, CROWDS: CROWDS, wearing: wearing, lookKey: lookKey, dress: dress, undress: undress, clearOf: clearOf, SKINS: SKINS, SKIN_KINDS: SKIN_KINDS, skinKind: skinKind, unpaid: unpaid, payUp: payUp, evenOut: evenOut, BODY: BODY, skinOf: skinOf, recolour: recolour, botLook: botLook, mayTry: mayTry, giveTest: giveTest, thankYou: thankYou, thanked: thanked, P: P, BAG: BAG, COLS: COLS, EYES: EYES, face: face, colourOf: colourOf, eyeOf: eyeOf, RIDES: RIDES, ACC_PRICE: ACC_PRICE, places: function(id){ return PLACES.slice().sort(function(a, b){ return SHOWN.indexOf(a) - SHOWN.indexOf(b); }).filter(function(q){ return at(id, "own") === q || pieces(id).some(function(p){ return at(id, p) === q; }); }); }, PAINTS: PAINTS, paintOf: paintOf, THINGS: THINGS, KEEPS: KEEPS, keepOf: keepOf, homeOf: homeOf, MOST: MOST, parseRoom: parseRoom, sayRoom: sayRoom, roomOf: roomOf, setRoom: setRoom, putIn: putIn, takeOut: takeOut, price: price, apply: apply, buy: buyCore, worldOf: worldOf, newToday: newToday, bitsOf: bitsOf, lookOf: lookOf, balance: balance, giftNow: giftNow, giftStep: giftStep, streakAfter: streakAfter, reviewWorth: reviewWorth, versesWorth: versesWorth, dayNo: dayNo, weekNo: weekNo };
   if (typeof document === "undefined") return;
 
   /* Two pieces, or another than the usual one: such a face is put together here, once, from the pictures in
@@ -828,7 +850,7 @@
     hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
-    hWarm: { en: "Get energised in 13 Overworld: rest at a campfire, or have somebody cheer you on", ko: "13 오버월드에서 기운 충전하기: 모닥불 곁에서 쉬거나 누군가의 응원 받기" }, hWarmn: { en: "{warm} more for each round, chapter, fish, quest, job and day of verses, for {warmFor} hours", ko: "라운드, 장, 물고기, 퀘스트, 게시판 일, 하루치 구절마다 {warm}개 더, {warmFor}시간 동안" },
+    hWarm: { en: "Get energised: a friend encourages you, or you rest at a campfire in 13 Overworld", ko: "기운 충전하기: 친구의 응원을 받거나 13 오버월드의 모닥불 곁에서 쉬기" }, hWarmn: { en: "{warm} more for each round, chapter, fish, quest, job and day of verses, for {warmFor} hours", ko: "라운드, 장, 물고기, 퀘스트, 게시판 일, 하루치 구절마다 {warm}개 더, {warmFor}시간 동안" },
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },
@@ -1359,6 +1381,13 @@
       return run({ type: "warm" }).then(function(r){ tell(); return r; });
     },
     energised: warmNow, warmTill: warmTill, ember: EMBER,
+    /* Cheer friends on: one write into one's own account. o: { db, uid, had: my own cheers so far, ids, all: every friend I have, n: which line or "t", now }. Resolves with the new list, or null when it didn't go through */
+    cheer: function(o){
+      if (!o.db || !o.uid || !o.ids.length || navigator.onLine === false) return Promise.resolve(null); var had = o.had || {}, now = num(o.now) || Date.now(), up = cheerUp(had, o.ids, o.all, o.n, now, firebase.database.ServerValue.TIMESTAMP);
+      return Promise.race([o.db.ref("users/" + o.uid + "/profile/cheers").update(up).then(function(){ return true; }), new Promise(function(ok){ setTimeout(ok, 9000, false); })]).then(function(ok){
+        if (!ok) return null; var L = {}; Object.keys(had).forEach(function(k){ if (up[k] !== null) L[k] = Object.assign({}, had[k], up[k + "/to"] ? { to: up[k + "/to"] } : {}); }); Object.keys(up).forEach(function(k){ if (up[k] && up[k].to) L[k] = Object.assign({}, up[k], { t: now }); }); return L;
+      }).catch(function(){ return null; });
+    },
     onChange: function(f){ cbs.push(f); },
     // o: { key, people, pct, words, verses }  people: the other real people who took part (company, below); verses: "5:3" each
     // what somebody must have got right to be company: as much as it takes to be paid oneself, so a page left idle is nobody

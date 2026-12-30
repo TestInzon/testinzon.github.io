@@ -77,3 +77,22 @@ html .tb-bell ~ .tb-chip{ min-width:0; }
 html .topbar.fit-name .tb-chip{ padding-right:4px; flex:none; }
 .topbar.fit-tight{ gap:4px; }
 html .topbar.fit-tight .tb-session{ max-width:92px; padding:0 10px; min-height:40px; box-sizing:border-box; display:inline-flex; align-items:center; white-space:normal; text-align:center; line-height:1.15; font-size:.8rem; word-break:keep-all; }
+
+/* friends who cheer me on (bell.js): one line for all of them, five faces at most, their words, one button to thank them */
+.bell-kind{ flex:1 1 100%; min-width:0; display:flex; align-items:center; gap:12px; }
+.bell-kind.is-many{ flex-wrap:wrap; row-gap:8px; }
+.bell-kind.is-many .bell-t{ flex:1 1 100%; }
+.bell-kind .bell-faces{ width:auto; min-width:44px; justify-content:flex-start; }
+.bell-faces .avatar-img{ flex:none; box-sizing:border-box; }
+.is-many .bell-faces .avatar-img + .avatar-img, .is-many .bell-faces > b{ margin-left:-10px; }
+.is-many .bell-faces .avatar-img{ box-shadow:0 0 0 2px var(--panel, #fff); border-radius:50%; }
+.bell-faces > b{ flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; background:var(--inset, #EAF1F8); box-shadow:0 0 0 2px var(--panel, #fff); font-size:.9rem; font-weight:700; }
+.bell-q{ display:block; color:var(--ink, #101418); font-size:.95rem; } .bell-q > span{ white-space:nowrap; margin-right:4px; }
+.bell-warm > span:last-child{ text-wrap:pretty; word-break:keep-all; }
+.is-many ~ .bell-do, .is-many ~ .bell-done, .is-many ~ .bell-warm, .is-many ~ .bell-note{ padding-left:0; }
+.bell-done, .bell-warm{ width:100%; box-sizing:border-box; margin:0; padding-left:56px; display:flex; align-items:center; gap:7px; font-size:.88rem; line-height:1.35; color:var(--ink-mid, #3D4C5C); }
+.bell-done{ min-height:40px; font-weight:600; color:#1B7F4B; } [data-theme="dark"] .bell-done{ color:#7BD6A5; }
+.bell-done .tp-ic{ flex:none; width:17px; height:17px; margin:0; }
+.bell-flame{ flex:none; display:inline-flex; width:17px; height:17px; } .bell-flame svg{ width:100%; height:100%; }
+.bell-warm{ padding-top:2px; }
+.bell-say .bell-says small.bell-on{ display:flex; align-items:center; gap:4px; font-size:.84rem; font-weight:700; line-height:1.3; color:#A84300; } [data-theme="dark"] .bell-say .bell-says small.bell-on{ color:#FFB870; }

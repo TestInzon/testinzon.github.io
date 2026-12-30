@@ -1,0 +1,53 @@
+/* cheer.css · encourage friends (cheer.js): the strip on Home and in the friends list, and its window */
+.cheer-panel{ padding:0; }
+.cheer-strip{ display:flex; align-items:center; gap:12px; width:100%; min-height:64px; margin:0; padding:10px 16px; box-sizing:border-box; border:0; border-radius:inherit; background:none; box-shadow:none; color:var(--ink); font:inherit; font-weight:400; letter-spacing:0; text-transform:none; text-align:left; cursor:pointer; }
+.cheer-strip:hover{ background:var(--inset-2); color:var(--ink); }
+.friends-cheer{ margin:0 0 14px; border-radius:var(--radius-4); background:var(--accent-tint); } .friends-cheer .cheer-strip{ padding:8px 12px; }
+.cheer-faces{ flex:none; display:flex; } .cheer-faces .avatar-img{ width:38px; height:38px; margin:0; box-sizing:border-box; border:0; border-radius:50%; box-shadow:0 0 0 2px var(--panel); } .cheer-faces .avatar-img + .avatar-img{ margin-left:-13px; }
+.cheer-t{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; } .cheer-t b{ font-size:1.02rem; font-weight:700; } .cheer-t span{ font-size:.88rem; color:var(--ink-mid); text-wrap:balance; word-break:keep-all; }
+.cheer-strip > .tp-ic{ flex:none; width:16px; height:16px; margin:0; color:var(--ink-light); }
+.cheer-flame{ flex:none; display:inline-flex; width:20px; height:20px; } .cheer-flame svg{ width:100%; height:100%; }
+
+/* the window: friends and words between a head and a button that stay; only the friends scroll */
+.cheer-sheet{ align-items:center; padding:16px 12px; }
+.cheer-card{ display:flex; flex-direction:column; max-width:620px; max-height:calc(100dvh - 32px); margin:auto; padding:18px 20px; box-sizing:border-box; }
+.cheer-card > *{ flex:none; } .cheer-card .peek-head{ margin-bottom:6px; } .cheer-card .peek-head b{ font-size:1.15rem; }
+.cheer-why{ display:flex; align-items:flex-start; gap:8px; margin:0 0 12px; font-size:.93rem; line-height:1.4; color:var(--ink-mid); text-wrap:pretty; word-break:keep-all; }
+.cheer-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
+.cheer-h{ font-weight:700; font-size:.98rem; }
+.cheer-all, .cheer-row{ display:flex; align-items:center; cursor:pointer; margin:0; font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink); }
+.cheer-all{ gap:9px; min-height:44px; padding:0 4px; font-weight:600; font-size:.95rem; }
+.cheer-card input[type="checkbox"]{ flex:none; width:21px; height:21px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.cheer-find{ width:100%; margin:0 0 8px; }
+.cheer-card > .cheer-list{ flex:1 1 auto; min-height:112px; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); align-content:start; gap:4px 8px; margin:0 -6px 12px; padding:2px 6px; }
+.cheer-row{ gap:10px; min-height:52px; padding:4px 10px; box-sizing:border-box; border:1px solid transparent; border-radius:var(--radius-3); }
+@media (hover:hover){ label.cheer-row:hover{ background:var(--inset-2); } }
+.cheer-row:has(:checked){ background:var(--accent-tint); border-color:var(--accent-border); }
+.cheer-row:has(:focus-visible){ outline:2px solid var(--accent); outline-offset:-2px; }
+.cheer-row.is-rest{ cursor:default; } .cheer-row.is-rest .cheer-flame{ width:21px; height:21px; }
+.cheer-face{ flex:none; display:flex; } .cheer-face .avatar-img{ width:38px; height:38px; margin:0; border:0; }
+.cheer-name{ min-width:0; display:flex; flex-direction:column; line-height:1.25; } .cheer-name b{ font-size:.97rem; font-weight:600; overflow-wrap:anywhere; } .cheer-name span{ font-size:.82rem; color:var(--ink-mid); }
+.cheer-none{ grid-column:1 / -1; margin:10px 4px; }
+.cheer-lines{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin:8px 0 14px; }
+.cheer-line{ position:relative; display:flex; margin:0; cursor:pointer; text-transform:none; letter-spacing:0; }
+.cheer-line input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.cheer-line span{ flex:1; display:flex; align-items:center; justify-content:center; min-height:46px; padding:5px 8px; box-sizing:border-box; border:1px solid var(--border-strong); border-radius:14px; background:var(--panel); color:var(--ink); font-size:.9rem; font-weight:600; line-height:1.25; text-align:center; text-wrap:balance; word-break:keep-all; transition:background .16s ease, border-color .16s ease, color .16s ease; }
+@media (hover:hover){ .cheer-line:hover span{ border-color:var(--accent); } }
+.cheer-line input:checked + span{ background:var(--accent-tint); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.cheer-line input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+.cheer-note{ margin:0 0 10px; font-size:.92rem; color:#A3260F; } [data-theme="dark"] .cheer-note{ color:#FFB4A8; }
+.cheer-btns{ display:flex; gap:10px; } .cheer-btns > button{ flex:1 1 0; min-width:0; min-height:50px; margin:0; overflow-wrap:anywhere; }
+.cheer-btns .cheer-go.is-none{ background:var(--panel); color:var(--accent); border-color:var(--accent); }
+/* sent */
+.cheer-end{ position:relative; text-align:center; padding:14px 0 18px; } .cheer-end h3{ margin:16px 0 4px; font-size:1.3rem; line-height:1.3; text-wrap:balance; } .cheer-end h3 .cheer-flame{ width:26px; height:26px; margin-right:7px; vertical-align:-5px; }
+.cheer-said{ margin:0 0 6px; font-size:1.05rem; } .cheer-end .note{ margin:0; }
+.cheer-crowd{ position:relative; display:flex; justify-content:center; padding-top:26px; } .cheer-crowd > span, .cheer-crowd > b{ flex:0 1 auto; min-width:0; display:flex; margin:0 -5px; animation:cheerUp .5s cubic-bezier(.2,1.3,.4,1) calc(var(--i, 8) * 45ms) both; }
+.cheer-crowd .avatar-img{ width:clamp(44px, 12vw, 68px); height:clamp(44px, 12vw, 68px); margin:0; box-sizing:border-box; border:0; border-radius:50%; box-shadow:0 0 0 3px var(--panel), 0 0 20px 4px rgba(255,166,62,.5); }
+.cheer-crowd > span:last-of-type, .cheer-crowd > b{ flex:none; } .cheer-crowd .avatar-img{ flex:none; } .cheer-crowd > b{ position:relative; align-items:center; justify-content:center; width:clamp(44px, 12vw, 68px); height:clamp(44px, 12vw, 68px); border-radius:50%; background:var(--inset); box-shadow:0 0 0 3px var(--panel); font-size:1rem; }
+.cheer-crowd > i{ position:absolute; inset:0; pointer-events:none; } .cheer-crowd u{ position:absolute; bottom:30%; width:8px; height:8px; border-radius:50%; background:radial-gradient(circle, #FFE9A8 0 25%, #FF9A2E 60%, rgba(255,120,30,0) 72%); }
+@keyframes cheerUp{ from{ transform:translateY(16px) scale(.7); opacity:0; } to{ transform:none; opacity:1; } }
+@media (max-width:560px){ .cheer-card{ padding:14px; } .cheer-lines{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; } .cheer-line span{ min-height:44px; } }
+/* a low screen, a phone lying down: the whole window scrolls instead, the words first, so that a long list of friends never stands before them */
+@media (max-height:600px){ .cheer-sheet{ align-items:flex-start; } .cheer-card{ max-height:none; } .cheer-card > .cheer-list{ overflow:visible; min-height:0; } .cheer-top, .cheer-find, .cheer-card > .cheer-list{ order:1; } .cheer-note, .cheer-btns{ order:2; } .cheer-lines{ grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); } .cheer-card.is-pick > .cheer-btns{ position:sticky; bottom:-16px; padding:8px 0 0; background:var(--panel); } }
+@media (prefers-reduced-motion: reduce){ .cheer-crowd > *{ animation:none !important; } .cheer-line span{ transition:none; } }
+html.gfx-low .cheer-crowd > *{ animation:none; }

@@ -25,7 +25,7 @@
     "home.signOut": "signout", "home.settings": "gear", "home.saveProfile": "save", "home.statsH": "chart",
     "home.invitesH": "gamepad", "home.friendsH": "users", "home.sendRequest": "send", "fl.share": "share", "fl.shareLink": "share", "fl.copyLink": "copy", "fl.copyCode": "copy", "add.btn": "userplus", "add.toFriends": "users", "home.requestsLabel": "inbox",
     "home.sentLabel": "outbox", "home.statGames": "gamepad", "home.statWins": "trophy", "home.statBest": "star",
-    "home.statAvg": "trend", "home.statWords": "letters", "home.inviteToGame": "gamepad", "home.viewProfile": "user", "fp.visit": "garage",
+    "home.statAvg": "trend", "home.statWords": "letters", "home.inviteToGame": "gamepad", "home.viewProfile": "user", "fp.visit": "garage", "fr.cheer": "heart",
     "home.removeFriend": "trash", "home.pickShowdown": "gamepad", "home.pickImpostor": "mask", "home.pickStamp": "stamp",
     "home.requestsCount": "inbox", "home.sentCount": "outbox",
     "profile.title": "user", "profile.editMode": "pencil", "profile.changeChar": "repeat", "profile.cementH": "star",

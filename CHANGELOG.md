@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.954.0] — 2026-12-30 AEDT — Encourage several friends at once, from Home
+
+- **Why:** the owner, 30 Dec 2026: "13 Pages main you can give encouragement to multiple friend at once to energise them and more points as they study and play as well"
+- **Encourage friends** stands on Home and on top of the friends list, for whoever has friends: tick a few, or all of them at one press, pick one of the eight ready lines, send. It is in each friend's own menu too. English and Korean.
+- Whoever gets it is **energised as soon as they see it**: for 24 hours each thing that pays shells pays 1 more, in every activity of the site. A friend who isn't here finds it when they come back, for a week.
+- **The bell:** five friends are one ring and one line, with their faces and their words. "Say thanks" answers all of them at one press and energises them as well. A thank you asks for no other.
+- The same friend can be encouraged again after an hour; until then the list shows them as encouraged, and from when it goes again.
+- **cheer.js, cheer.css:** the strip and its window. **shells.js:** the eight lines, `cheerFor`, `cheerUp`, `TPShells.cheer()`. **app-common.js, origin.html:** `RRG.cheer`, `RRG.cheers`. **bell.js:** the lines `cheer` and `thanks`, `lightUp()`.
+- **What is kept:** `profile/cheers` in the sender's own account, one small write for each sending, however many friends (48 to 297 letters); gone by itself after a week.
+- **tests:** check-v2-cheer (2,000 random sendings), cheer.mjs (Home and Friends from 320 px to a computer)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.953.0] — 2026-12-30 AEDT — Sense is whole, Glide is a bird, and Loop has its cockatoo
 
 - **own-moves.js:** Sense, Glide, Loop, Swoop, Spring and Roll drawn anew; Climb and Dig moved inside their picture

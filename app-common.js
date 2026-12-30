@@ -1580,6 +1580,14 @@ RRG.wave = function(uid){
 };
 // Friends who waved lately, for the bell: { uid: { name, ts, info } }
 RRG.waves = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; if (i.waved > 0 && now - i.waved < 3 * 86400000 && i.waved < now + 600000) o[u] = { name: i.name, ts: i.waved, info: i }; }); return o; };
+/* Cheering friends on, several at once (cheer.js, bell.js; what is written and for how long: shells.js, "Cheering friends on"). n: which line, or "t" for a thank you. Resolves true once it went through */
+RRG.cheer = function(ids, n){
+  const all = Object.keys(RRG.friends || {}), mine = (ids || []).filter(function(u){ return !!RRG.friends[u]; }); if (!RRG.user || !RRG.profile || !mine.length || !window.TPShells) return Promise.resolve(false);
+  return TPShells.cheer({ db: RRG._db, uid: RRG.user.uid, had: RRG.profile.cheers, ids: mine, all: mine.length === all.length && all.length > 1, n: n, now: RRG.serverNow() }).then(function(L){ if (L && RRG.profile){ RRG.profile.cheers = L; rrgEmit(); } return !!L; });
+};
+RRG.cheerRest = function(uid){ return window.TPShellsCore ? TPShellsCore.cheerRest((RRG.profile || {}).cheers, uid, RRG.serverNow()) : 0; };
+// Friends who cheer me on, for the bell: { uid: { name, ts, n, info, mine: when I last sent them something } }
+RRG.cheers = function(){ const o = {}, now = RRG.serverNow(), me = (RRG.user || {}).uid, C = window.TPShellsCore; if (me && C) Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}, e = !(RRG.blocked || {})[u] && C.cheerFor(i.cheers, me, now, RRG.friends[u].addedAt); if (e) o[u] = { name: i.name, ts: e.t, n: e.n, info: i, mine: (C.cheerFor((RRG.profile || {}).cheers, u, now) || {}).t || 0 }; }); return o; };
 /* The noticeboard's job of the week, with friends (jobs-week.js): what I have done of it, and whom I asked, stands on my own profile, as waves do. up: { "p": 3, "to/<friend>": when, "../w12": null } */
 RRG.weekNote = function(week, up){
   const all = {}, keys = Object.keys(up || {}); if (!RRG.user || !RRG.profile || !keys.length) return Promise.resolve(false);
@@ -1614,6 +1622,7 @@ function rrgSyncFriendListeners(){
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
       info.look = value.look || null; info.home = value.home || null; info.waved = ((value.waves || {})[(RRG.user || {}).uid]) || 0;      // v2.441.0: what stands in their garage; when they last waved at mine
+      info.cheers = value.cheers || null;      // whom they cheer on (shells.js)
       info.jobs = value.jobs || null;      // the job of the week they are on (jobs-week.js)
       info.gifts = ((value.gifts || {})[(RRG.user || {}).uid]) || null; info.got = value.got || 0;      // v2.697.0: what they left in mine; up to when they have collected (stickers.js)
       info.description = value.description || "";
@@ -4124,6 +4133,7 @@ const RRG_STRINGS = {
   "home.removeQ":      { en: "Remove {name}? You'll both disappear from each other's lists.", ko: "{name}님을 삭제할까요? 서로의 목록에서 사라져요." },
   "home.remove":       { en: "Remove", ko: "삭제" },
   "home.friendOptions": { en: "Friend options", ko: "친구 옵션" },
+  "fr.cheer": { en: "Encourage", ko: "응원하기" },
   "fp.visit": { en: "Visit their garage", ko: "차고에 놀러 가기" },
   "home.inviteToGame": { en: "Invite to a game", ko: "게임에 초대" },
   "home.viewProfile":  { en: "View profile", ko: "프로필 보기" },
