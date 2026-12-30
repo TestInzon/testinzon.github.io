@@ -119,6 +119,8 @@ function own(s, I, G, ix, iz, l){
   if (w === "koda" && (on || s.mode === "air" && s.kind !== "race") && tapped){ var b = null, n = 99; for (var i = 0; i < 16; i++){ var a = s.q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .3927, x = Math.sin(a), z = Math.cos(a); if (l && x * ix + z * iz < -.2) continue; /* never to one they are walking away from */ for (var d = .3; d < 2.1; d += .15) if (G.wall(s.x + x * d, s.z + z * d, s.y + .6) > s.y + 1.9){ if (!(G.who && G.who(s.x + x * d, s.z + z * d)) && d + i * .06 < n){ n = d + i * .06; b = [x, z, d]; } break; } }
     if (b){ s.q = Math.atan2(b[0], b[1]); s.vx = b[0] * 5.5; s.vz = b[1] * 5.5; s.vy = up(.9); s.kind = "race"; s.on = false; s.air = 0; s.off = 9; s.leapt = true; s.op = 9; set(s, "air"); told(s, "race", 1); return true; }
     if (on){ s.op = 9; s.kind = ""; s.n = 0; s.vx = s.vz = s.vy = 0; s.on = false; set(s, "sprout"); told(s, "sprout", 0); return true; } }      /* no tree here: one grows, right under him */
+  /* Paddy feels about with his bill (sense3d.js) and goes on as he was; in the water and in the air the tap is a stroke or a turn as well */
+  if (w === "paddy" && on && tapped){ s.op = 9; told(s, "sense", 1); return false; }
   /* on foot and small, what they do big in the sky or in the water */
   if (on && tapped){ if (w === "finn" || w === "koki") return off_(s, "flip", TUMBLE, 1); if (w === "kiki") return off_(s, "joy", 1.7, 0); }
   /* in the air: the dive, then turn upon turn; just above the ground the tap waits for the landing */

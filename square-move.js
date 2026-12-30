@@ -39,6 +39,7 @@ Object.assign(POSES, {
   mvCarry: { ...both([.34, -.10, .94], [.22, -.02, .98]), fan: .8, legL: 1.10, legR: 1.10 },      /* Lumi on all fours: her back lies nearly flat, so ahead of her chest is down to the ground */
   mvPerch: { sit: 1, ...both([.62, -.46, .64], [.16, -.40, .90]), fan: .3 },      /* on her shell, hands on it */
   mvPerchWing: { sit: 1, ...both([.88, -.44, -.10], [.86, -.46, -.12], .3), fan: .5 },      /* the same for wings: half open at the sides, as one keeps one's balance */
+  mvSense: { ...both([.66, -.62, .26], [.52, -.40, .72], .4), fan: .9, lean: .22 },      /* feels about, as the coach shows it (sense3d.js) */
   mvSpin: { ...both([.92, .10, .36], [.70, .30, .64], .3), fan: .8 },
   mvGlide: { ...both([.98, .16, .08], [.98, .18, .06]), fan: 1, legL: -.25, legR: -.25 },
   mvTwirl: { ...both([.98, .12, .05], [.96, .22, .05]), fan: 1, legL: .10, legR: .55 },

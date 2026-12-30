@@ -249,6 +249,10 @@
     doorUp:   [900, null],
     clap:     [140, null],
     shutter:  [300, null],
+    /* Paddy's Sense: the wave goes out, and up the scale for each thing it finds (sense3d.js) */
+    senseGo:  [420, function(t, j){ tone(196, t, 0.34, { gain: 0.10, to: 392 }); tone(294, t + 0.05, 0.30, { gain: 0.05, to: 587 }); }],
+    sense1:   [240, function(t){ tone(523.25, t, 0.20, { gain: 0.10 }); tone(1046.5, t, 0.10, { gain: 0.03 }); }], sense2: [240, function(t){ tone(587.33, t, 0.20, { gain: 0.10 }); tone(1174.7, t, 0.10, { gain: 0.03 }); }], sense3: [240, function(t){ tone(659.25, t, 0.20, { gain: 0.10 }); tone(1318.5, t, 0.10, { gain: 0.03 }); }],
+    sense4:   [240, function(t){ tone(783.99, t, 0.20, { gain: 0.10 }); tone(1568, t, 0.10, { gain: 0.03 }); }], sense5: [240, function(t){ tone(880, t, 0.20, { gain: 0.10 }); tone(1760, t, 0.10, { gain: 0.03 }); }], sense6: [260, function(t){ tone(1046.5, t, 0.24, { gain: 0.10 }); tone(2093, t, 0.10, { gain: 0.03 }); }],
     walkOut:  [200, function(t, j){ noise(t, 0.1, { freq: 1300 * j, gain: 0.03, q: 0.6 }); }],
     /* the same steps on other ground (world-tracks.js) */
     stepStone: [200, function(t, j){ noise(t, 0.08, { freq: 1700 * j, gain: 0.028, q: 0.7 }); }],

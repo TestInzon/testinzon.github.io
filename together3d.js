@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1006.0';
-import './house-show3d.js?v=2.1006.0';
-import { MOVES, span } from './together-moves.js?v=2.1006.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1007.0';
+import './house-show3d.js?v=2.1007.0';
+import { MOVES, span } from './together-moves.js?v=2.1007.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -43,6 +43,8 @@ const TOPS = new WeakMap(); export function topOf(w) {
   w.root.traverse(n => { if (!n.isMesh || n.isSkinnedMesh || !n.visible || !n.geometry.attributes.position) return; const P = n.geometry.attributes.position, step = Math.max(1, Math.floor(P.count / 400)); m.multiplyMatrices(inv, n.matrixWorld); for (let i = 0; i < P.count; i += step) { q.fromBufferAttribute(P, i).applyMatrix4(m); if (q.y * k > top) top = q.y * k; } });
   top = Math.min(top, 3); TOPS.set(w, top); return top;
 }
+/* Paddy's Sense: the bill goes down and quivers, the arms a little out (sense3d.js) */
+const feel = (w, left) => { const B = w.bones, u = Math.min(1, left / .3, (1.15 - left) / .14), q = Math.sin(left * 46) * .13 * u; if (B.head) { B.head.rotation.x += .42 * u; B.head.rotation.y += q; } if (B.chest) { B.chest.rotation.x += .16 * u; } };
 export function company(o) {
   const W = window.TPWay, { S, C } = o, P = new Map(), W3 = o.ways || ways(o.floor), M = o.floor; let me = null, seen = 0, real = 0, wasT = 0, dead = false, shot = null, stick = null, sentAt = 0;
   const now = () => o.clock(), open = q => o.round || q == null ? q : clamp(turnTo(0, q), -OPEN, OPEN);
@@ -56,7 +58,7 @@ export function company(o) {
       this.id = id; this.w = w; this.info = i; const at = i.at || [0, 2, 0]; this.x = at[0]; this.z = at[1]; this.q = at[2] || 0; this.y = M.y(this.x, this.z); this.vx = this.vz = this.ax = this.az = 0; this.way = W.stands(this.x, this.z, this.q, now()); this.act = null; this.in = o.calm ? 1 : 0; this.tall = (EYES[w.id] || 1.4) * SIZE;
       w.root.scale.setScalar(SIZE); this.spot = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: SPOT(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); this.spot.renderOrder = 1;
       this.body = stride(w, o.calm, this.landed = (v, f) => { if (o.foot) o.foot(this, v, f); if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2, this); });
-      w.step = this.afoot = () => { if (o.mover && w.bones.root) w.bones.root.position.x = w.bones.root.position.z = 0; const H = o.shell; if (H && H.low(this)) { H.crawl(this, w, this.dt || 0); this.body.loose(); return; } if (this.cr) H ? H.up(this, w) : this.cr = null; /* Lumi, with a friend on the shell or waiting for one (shell-ride.js) */ if (!(this.act && this.act.free) && !(this.mv && o.mover && o.mover.wear(this, w, this.dt || 0))) this.body.wear(this.x + this.ax, this.z + this.az, this.q); else this.body.loose(); if (this.act && this.act.wear) this.act.wear(this, w); }; S.add(w.root, this.spot); this.set();
+      w.step = this.afoot = () => { if (o.mover && w.bones.root) w.bones.root.position.x = w.bones.root.position.z = 0; const H = o.shell; if (H && H.low(this)) { H.crawl(this, w, this.dt || 0); this.body.loose(); return; } if (this.cr) H ? H.up(this, w) : this.cr = null; /* Lumi, with a friend on the shell or waiting for one (shell-ride.js) */ if (!(this.act && this.act.free) && !(this.mv && o.mover && o.mover.wear(this, w, this.dt || 0))) this.body.wear(this.x + this.ax, this.z + this.az, this.q); else this.body.loose(); if (this.act && this.act.wear) this.act.wear(this, w); if (this.feels > 0) feel(w, this.feels); }; S.add(w.root, this.spot); this.set();
     }
     set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; r.position.set(x, this.y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, this.y + .035, z); }
     /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */

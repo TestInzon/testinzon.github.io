@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1007.0] — 2026-12-30 AEDT — Paddy's bill feels what there is to do nearby
+
+- **sense3d.js (new):** three rings that lie on the land and the water, up to nine signs with the pictures of the blue button's own list (near.js), fish where the water is deep enough; everything drawn once unseen as it is fetched, so the first wave isn't missed
+- **square.js:** felt() says what may be shown (doors, shops, merchants, villagers, coach, board, bell, field, diving, the circuit); for friends one line "sense|time", at most one in 0.9 s
+- **move-core.js, square-walk.js, together3d.js, square-move.js:** the tap on foot, the quivering bill; whoever stands stays standing
+- **sfx.js:** senseGo and six notes, drawn by code
+- **own-moves.js:** new words for Sense, EN + KO; all ten moves can be done now
+- **tests:** sense.mjs (new, in run-all), check-v2-move, spam
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.1006.0] — 2026-12-30 AEDT — Every upload asks whether what is chosen still looks like the rest
 
 - **tools/hooks/pre-push:** five quick checks of buttons, signs and colours run before every upload, half a second together
