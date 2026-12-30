@@ -18,11 +18,12 @@ done
 # change to every character; nothing when no shape has changed). A touch that is meant: tests/clip-allow.js
 ( one node tests/clip.mjs ) &
 # knees bent on the boards, wheels under their covers, over kerbs, ramps and landings (no browser)
-( one node tests/harbour.mjs ) &
 ( one node tests/arches.mjs ) &
 wait
 # The ones that need a browser (they say NOT RUN without one), three at a time: a fourth keeps the computer too busy to time anything.
 # First where things are and how they look:
+# the harbour: its berths, its boards under one's feet, the ways to the sea, the beach and the lake
+( one node tests/harbour.mjs ) &
 # every sign in its button, measured as painted
 ( one node tests/center.mjs --all ) &
 # what can be pressed never looks switched off, and the switched off all look the same; the impostor's page against everybody else's

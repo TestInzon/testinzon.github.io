@@ -621,7 +621,7 @@ def layout():
     # no boats here: those one can rent lie on both sides of it (waterside.js)
     def clear(x,z,d): return all(math.hypot(x-(jx),z-(jz-5.6))>6+d and math.hypot(x+17,z+39.5)>4+d and math.hypot(x-a,z-b)>e+d for a,b,e in [(0,-21,8)]+taken)
     # the harbour's own things (harbour3d.js draws them, tools/painted/harbour.py made them): where each stands, along the quay, onto the land, turned; and what stops one there
-    global HARBOUR; HARBOUR=[['quay',0,0,0],['boathouse',16.2,4.7,-PI/2],['signpost',-6.4,3.3,0],['buoy',-9.4,3.2,0],['buoy',9.0,3.2,0],['bundle',10.6,6.9,.12],['bundle',-13.6,6.6,2.6]]+[['flagpole',u,v,0] for u,v in ((-14.1,2.2),(-7.6,6.9),(2.4,7.1),(14.0,1.9))]
+    global HARBOUR; HARBOUR=[['quay',0,0,0],['boathouse',16.2,4.7,-PI/2],['signpost',-6.4,3.3,0],['buoy',-9.4,3.2,0],['buoy',9.0,3.2,0],['bundle',10.6,6.9,.12],['bundle',-10.4,7.7,2.9]]+[['flagpole',u,v,0] for u,v in ((-13.1,6.5),(-4.6,7.4),(4.6,7.4),(13.5,3.1))]
     meta['harbour']=dict(at=[HX,HZ,HQ,round(QUAY,2)],long=27,deep=2.6,yard=round(QUAY-.05,2),things=[[n,round(hb(u,v)[0],2),round(QUAY if n=='quay' else gy(*hb(u,v)),2),round(hb(u,v)[1],2),round(HQ+q,3)] for n,u,v,q in HARBOUR])
     for n,u,v,q in HARBOUR:
         if n=='boathouse': [SOLID.append(('r',*hb(u+a,v+b),HQ,w,d)) for a,b,w,d in ((1.70,0,.12,2.45),(0,2.35,1.85,.12),(0,-2.35,1.85,.12),(-1.72,1.72,.14,.62),(-1.72,-1.72,.14,.62))]

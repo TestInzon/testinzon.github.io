@@ -77,18 +77,19 @@ def part(name):
 def sail(M): # light, white and blue, one mast
     H = hull(M, 5.2, [(0, .72), (.2, .98), (.5, 1.10), (.78, .80), (.93, .34), (1, .02)], [(0, .70), (.35, .60), (.7, .72), (1, 1.10)], [(0, -.12), (.4, -.30), (.8, -.24), (.94, .02), (1, .55)], stripes(CREAM, BLUE, '#b9473c')); info = dict(mast=[0, 0, 1.02])
     bench(M, -1.72, 1.30, pad='#3b82d6'); bench(M, -.42, 1.92, pad='#3b82d6'); bench(M, 1.02, 1.55, y=.42, deep=.34)
-    tube(M, [[0, .12, 1.02], [0, 2.6, 1.02], [0, 6.05, 1.02]], [.075, .066, .036], WOOD, 14); ball(M, np.array([0, 6.10, 1.02]), .075, hexc(GOLD)); ring(M, (0, .60, 1.02), .10, .03, DEEP, 'y', 20, 8)
+    tube(M, [[0, .12, 1.02], [0, 2.6, 1.02], [0, 6.05, 1.02]], [.095, .080, .050], WOOD, 14); ball(M, np.array([0, 6.10, 1.02]), .075, hexc(GOLD)); ring(M, (0, .60, 1.02), .10, .03, DEEP, 'y', 20, 8)
     # the pennant, and a coil of rope
     V = [[0, 6.0 - .30 * (v + (1 - 2 * v) * .5 * u) + .03 * math.sin(u * 7), 1.02 - .04 - u * .85 ] for u in np.linspace(0, 1, 12) for v in np.linspace(0, 1, 5)]; V = [[.06 * math.sin(6 * (1.02 - p[2])) * (1.02 - p[2]), p[1], p[2]] for p in V]; V = np.array(V); F = np.array(sheet(12, 5)); M.add(V + [.009, 0, 0], hexc(CORAL), F, 0); M.add(V - [.009, 0, 0], hexc(CORAL), F[:, ::-1], 0)
     for k in range(3): ring(M, (.10, .19 + .05 * k, 1.62), .15 - .012 * k, .028, ROPE, 'y', 22, 7)
     tube(M, [[0, 6.0, 1.02], [0, 3.4, 1.95], [0, 1.12, 2.48]], .011, ROPE, 5); [tube(M, [[0, 5.2, 1.02], [s * .74, .74, 1.62]], .011, ROPE, 5) for s in (1, -1)]; [ball(M, np.array([s * x, .34, z]), .10, hexc('#f4f1e8'), (.8, 1.5, .8), cut(9), cut(12, 8)) for s in (1, -1) for z, x in ((-.9, 1.12), (.55, 1.13))]; return info
 @part('sail-cloth')
 def cloth(M): # round the mast at 0, 0; the boom goes back along -z, high enough to pass over every head
-    y0, y1, l = 2.92, 5.85, 2.72; tube(M, [[0, y0 - .10, -.02], [0, y0 - .06, -l - .12]], [.045, .034], WOOD, 10); nu, nv = cut(30), cut(16); V = []; C = []
+    y0, y1, l = 2.92, 5.85, 2.72; tube(M, [[0, y0 - .035, -.02], [0, y0 - .035, -l - .14]], [.062, .050], WOOD, 10); ball(M, np.array([0, y0 - .035, -l - .15]), .058, hexc(DEEP)); [ring(M, (0, y0 + (y1 - y0) * u, 0), .092 - .035 * u, .016, ROPE, 'y', 14, 6) for u in (.07, .27, .47, .67, .86)]; # the sail is laced to both: hoops round the mast, its foot on the boom
+    nu, nv = cut(30), cut(16); V = []; C = []
     for i in range(nu):
         u = i / (nu - 1); y = y0 + (y1 - y0) * u; w = l * (1 - u)**.86 + .06
         for j in range(nv):
-            k = j / (nv - 1); belly = .46 * math.sin(math.pi * k**.8) * math.sin(math.pi * min(1, .12 + u * .9))**.8 * (w / l)**.5; V.append([belly, y - .05 * k * (1 - u), -.07 - w * k]); c = hexc('#fffaf0'); c = mix(c, hexc(BLUE), float(smooth(.155, .16, u) * (1 - smooth(.25, .255, u)))); c = mix(c, hexc(GOLD), float(smooth(.285, .29, u) * (1 - smooth(.315, .32, u)))); C.append(np.asarray(c) * (1 - .06 * float(smooth(.9, 1, .5 + .5 * math.cos(u * TAU * 5)))))
+            k = j / (nv - 1); belly = .46 * math.sin(math.pi * k**.8) * math.sin(math.pi * min(1, .12 + u * .9))**.8 * (w / l)**.5; V.append([belly, y - .05 * k * (1 - u), -.05 - w * k]); c = hexc('#fffaf0'); c = mix(c, hexc(BLUE), float(smooth(.155, .16, u) * (1 - smooth(.25, .255, u)))); c = mix(c, hexc(GOLD), float(smooth(.285, .29, u) * (1 - smooth(.315, .32, u)))); C.append(np.asarray(c) * (1 - .06 * float(smooth(.9, 1, .5 + .5 * math.cos(u * TAU * 5)))))
     V = np.array(V); C = np.array(C); F = np.array(sheet(nu, nv)); V2 = V + np.array([.012, 0, 0]); M.add(V, C, F, 1); M.add(V2, C, F[:, ::-1], 1); return {}
 @part('sail-tiller')
 def tiller(M): # turns round 0, 0 at the stern: the rudder behind, the bar over the bench

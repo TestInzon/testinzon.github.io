@@ -18,5 +18,17 @@ def write(name, L):
     raw = b'FSH1' + struct.pack('<I', len(q)) + q + np.round(v / 2 * 8000).astype('<i2').tobytes() + (b'\0\0' if len(v) % 2 else b'') + np.round(c).astype(np.uint8).tobytes() + f.astype('<u2').tobytes()
     for tag in ('', '-lite'): open(f'{at}/{name}{tag}.fish', 'wb').write(raw); open(f'{at}/{name}{tag}.fish.gz', 'wb').write(gzip.compress(raw, 9, mtime=0))
     print(name, len(v), 'points', len(f), 'triangles', len(gzip.compress(raw, 9)), 'bytes')
-v, c, f, h = read('sail'); m = h['mast'] if 'mast' in h else [0, 0, 1.02]; a = thin(v, c, f, np.array([.30, .22, .62])); v, c, f, _ = read('sail-cloth'); b = thin(turned(v, .35, .62) + [0, 0, 1.02], c, f, np.array([.34, .62, .62])); write('sail-far', [a, b])
-v, c, f, _ = read('six'); a = thin(v, c, f, np.array([.40, .24, .80])); P = [np.array([.90, .75, -3.56]), np.array([.90, 2.62, -3.69])]; r = np.array([[.05, 0, 0], [-.03, 0, .045], [-.03, 0, -.045]]); pole = (np.concatenate([P[0] + r, P[1] + r]), np.tile([[221, 164, 104, 0]], (6, 1)), np.array([[i, (i + 1) % 3, 3 + i] for i in range(3)] + [[(i + 1) % 3, 3 + (i + 1) % 3, 3 + i] for i in range(3)])); write('six-far', [a, pole])
+def pole(a, b, r0, r1, col, n=4): # a mast, a boom: as thick as it is, or one saw sails without masts (30 Dec 2026)
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); e = np.cross(d, [1, 0, 0] if abs(d[0]) < .8 else [0, 0, 1]); e /= np.linalg.norm(e); g = np.cross(d, e); R = np.array([[math.cos(t), math.sin(t)] for t in np.arange(n) / n * 2 * math.pi + math.pi / 4])
+    V = np.concatenate([a + r0 * (R[:, :1] * e + R[:, 1:] * g), b + r1 * (R[:, :1] * e + R[:, 1:] * g)]); F = np.array([t for i in range(n) for t in ((i, (i + 1) % n, n + i), ((i + 1) % n, n + (i + 1) % n, n + i))] + [(n, n + 1 + i, n + 2 + i) for i in range(n - 2)]); c = V[F].mean(1) - (a + b) / 2; k = np.einsum('ij,ij->i', np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), c) < 0; F[k] = F[k][:, ::-1]
+    return V, np.tile([[*col, 0]], (len(V), 1)).astype(float), F
+def cloth(P, C): P = np.array(P, float); n = len(P); f = np.array([(0, i, i + 1) for i in range(1, n - 1)]); return np.concatenate([P, P]), np.tile([[*C, 0]], (2 * n, 1)).astype(float), np.concatenate([f, f[:, ::-1] + n])
+def hullof(v, c, f, top): k = (v[f][:, :, 1] < top).all(1); return v, c, f[k] # what stands up from it comes as poles and cloth
+TAN, DARK, CORAL, WHITE, BLUE, GOLD = (208, 150, 92), (150, 98, 58), (190, 62, 52), (248, 241, 228), (12, 84, 192), (236, 176, 52)
+# the small one: hull, mast, boom, the sail in its three colours as it hangs at the quay (turned .35, drawn in to .62), the pennant
+v, c, f, h = read('sail'); L = [thin(*hullof(v, c, f, 1.02), np.array([.30, .22, .62])), pole([0, .10, 1.02], [0, 6.12, 1.02], .115, .070, TAN)]; T = lambda q: (turned(np.array(q, float), .35, .62) + [0, 0, 1.02]); y0, y1, l = 2.92, 5.85, 2.72
+b = T([[0, y0 - .035, 0], [0, y0 - .035, -l - .16]]); L.append(pole(b[0], b[1], .075, .062, TAN)); w = lambda u: l * (1 - u) ** .86 + .06; bel = lambda u, k: .46 * math.sin(math.pi * k ** .8) * math.sin(math.pi * min(1, .12 + u * .9)) ** .8 * (w(u) / l) ** .5; row = lambda u: [[bel(u, k), y0 + (y1 - y0) * u, -.05 - w(u) * k] for k in (0, .5, 1)]
+for a, d, col in ((0, .157, WHITE), (.157, .252, BLUE), (.252, .287, WHITE), (.287, .317, GOLD), (.317, .62, WHITE), (.62, 1, WHITE)): A, B = T(row(a)), T(row(d)); L += [cloth([A[0], A[1], B[1], B[0]], col), cloth([A[1], A[2], B[2], B[1]], col)]
+L.append(cloth([[0, 6.02, .98], [0, 5.70, .98], [0, 5.83, .14]], CORAL)); write('sail-far', L)
+# the one for six: hull with its stand and wheel, the pennant on its pole
+v, c, f, _ = read('six'); write('six-far', [thin(*hullof(v, c, f, 1.45), np.array([.40, .24, .80])), pole([.90, .75, -3.56], [.90, 2.76, -3.70], .045, .036, TAN), cloth([[.90, 2.70, -3.70], [.90, 2.32, -3.68], [.98, 2.42, -4.74]], CORAL)])

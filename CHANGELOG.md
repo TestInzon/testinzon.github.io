@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.997.0] — 2026-12-30 AEDT — The harbour tidied: masts, boards, flags and its name
+
+- **Sailing boats have their mast and boom from afar too** (tools/blender/boats/far.py, boat.py): the shape for farther off had lost both, so sails seemed to hang in the air; both are stronger now, and hoops hold the sail to the mast.
+- **One stands on the quay, not in it** (places3d/square*.w3d, tools/blender/places/apron.py): the front half of its boards let one sink in by up to a metre. tests/unseen.mjs measures the harbour's own drawing now (tests/village-raster.js), tests/harbour.mjs every metre of the boards.
+- **The yard runs up to the quay** (apron.py, part `bare9`): a strip of grass, bank and foam with sharp corners lay between them. The flagpole at the end of the quay stands on land.
+- **Flags of our own** (harbour3d.js FLAGS): the dove 13, a fish, an anchor; one of the first looked like a country's.
+- **"The harbour" / 항구 on the place's sign** while one is there (square.js `atQuay`).
+- **Fishing:** Roo's throw no longer puts the rod into his chest (fish3d.js); a caught fish leans with the boat, so it stays on the hand (boat3d.js `rock`). tests/fish-hands.mjs had measured people who stood in the river instead of in the boat.
+- **tests/check-v2-loads.js** finds two functions of one name beside each other; origin.html had one twice.
+
 ## ✨ [2.996.0] — 2026-12-30 AEDT — Every special move shows what it is at first sight
 
 - **marks3d.js (new):** bands in the air and on the ground, rings, crumbs of earth and leaves, Koda's gum tree; for me and friends within 45 m, out of a small store, fetched once the village stands

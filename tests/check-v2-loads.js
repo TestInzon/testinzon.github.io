@@ -7,6 +7,7 @@
 //            3. a script can't be read, or a module asks another for a name that it doesn't give
 //            4. a name is used that no file of ours and no browser defines (what a merge drops), or that nothing this page loads defines
 //            5. the scripts of a page break when they are run one after the other in the page's own order, or two of them declare the same name
+//               or a script has two functions of one name beside each other
 //            6. the ?v= numbers, release.js, the changelog and files.json don't fit each other
 //   node tests/check-v2-loads.js          TP_ROOT=… another copy          MOST=200 all it finds          A name of the browser it doesn't know yet: into KNOWN, below
 "use strict";
@@ -42,7 +43,8 @@ function study(u){
   WIN = new Set(["window", "self", "globalThis"]); aliases(tree); const top = { v: new Set(), up: null, fn: true }, use = [];
   const each = (n, s) => { for (const k in n){ if (k === "type" || k === "start" || k === "end") continue; const c = n[k]; if (Array.isArray(c)) c.forEach(x => x && x.type && go(x, s)); else if (c && c.type) go(c, s); } };
   const dec = (s, name) => s.v.add(name), fnOf = s => { while (!s.fn) s = s.up; return s; }, block = s => ({ v: new Set(), up: s, fn: false });
-  const hoist = (L, s) => L.forEach(n => { const d = n && /^Export/.test(n.type) ? n.declaration : n; if (d && (d.type === "FunctionDeclaration" || d.type === "ClassDeclaration") && d.id){ dec(s, d.id.name); if (s === top) u.top.set(d.id.name, d.type === "ClassDeclaration" ? "let" : "var"); } });
+  /* two functions of one name side by side: the later one silently takes the place of the earlier one (30 Dec 2026: a new ashore() in square.js, and whoever got into a boat fell out of it) */ const twice = (k, own, n) => { check(u.name + " has two functions called " + k + " beside each other, the first is never used", !own.has(k)); own.add(k); };
+  const hoist = (L, s) => { const own = new Set(); L.forEach(n => { if (n && n.type === "FunctionDeclaration" && n.id) twice(n.id.name, own, n); const d = n && /^Export/.test(n.type) ? n.declaration : n; if (d && (d.type === "FunctionDeclaration" || d.type === "ClassDeclaration") && d.id){ dec(s, d.id.name); if (s === top) u.top.set(d.id.name, d.type === "ClassDeclaration" ? "let" : "var"); } }); };
   const parts = (p, s) => { if (!p) return; if (p.type === "ObjectPattern") p.properties.forEach(q => { if (q.type === "RestElement") return parts(q.argument, s); if (q.computed) go(q.key, s); parts(q.value, s); }); else if (p.type === "ArrayPattern") p.elements.forEach(q => parts(q, s)); else if (p.type === "AssignmentPattern"){ parts(p.left, s); go(p.right, s); } else if (p.type === "RestElement") parts(p.argument, s); else if (p.type === "MemberExpression") go(p, s); };
   const gives = n => { if (n.type === "MemberExpression" && n.object.type === "Identifier" && WIN.has(n.object.name)) u.gives.add(n.computed ? n.property.value : n.property.name); };
   function func(n, s){ const f = { v: new Set(["arguments"]), up: s, fn: true }; if (n.type === "FunctionExpression" && n.id) dec(f, n.id.name); n.params.forEach(p => names(p, x => dec(f, x))); n.params.forEach(p => parts(p, f)); if (n.body.type === "BlockStatement"){ hoist(n.body.body, f); n.body.body.forEach(x => go(x, f)); } else go(n.body, f); }
