@@ -9,6 +9,7 @@
         line(l)  my own line while I steer, null when I don't any more        things   where the boats are kept for everybody (TPBoats.shared, or null: alone)
         person(seat)  the person who has that seat in the world, or null       sound(name)
      O.step(dt)  once a picture, before the people move        O.heard(who, line)  what somebody near says        O.id, O.seat  the boat I am in ("" none)   O.steers   O.driver()  who steers it
+     O.state()    every boat, for a map: [{ id, kind, x, z, q, state: "free" at its berth | "taken" | "left", back: milliseconds until it goes home at the latest (left alone; 0 else), room: free seats }]
      O.spots(t)   where fish gather now (only shown to whoever steers)      O.end()
    Numbers, seats and lines: boat-core.js. Looks: boat3d.js. The rules for world/t: friends-together/RULES.md. */
 (function(root){
@@ -16,7 +17,7 @@
 var W = {
   get: ["Get in", "배에 타기"], out: ["Get out", "배에서 내리기"], take: ["Take the wheel", "키 잡기"], full: ["This boat is full. Another one is on its way.", "이 배는 꽉 찼어요. 다른 배가 곧 와요."],
   steer: ["You’re steering. The small circle shows where the fish are.", "배를 몰고 있어요. 작은 원에 물고기가 모인 곳이 보여요."], mast: ["The mast is too tall for the bridge. The boat for six fits under it.", "돛대가 높아서 다리 밑으로는 못 지나가요. 여섯 명이 타는 배는 지나갈 수 있어요."], along: ["You’re along for the ride. Fish whenever you like.", "함께 타고 가요. 언제든 낚시할 수 있어요."],
-  offer: ["Whoever likes may take the wheel.", "누구든 키를 잡을 수 있어요."], gone: ["Nobody is steering. Take the wheel if you like.", "지금 배를 모는 사람이 없어요. 키를 잡아 보세요."], sonar: ["Where fish gather near the boat", "배 근처에 물고기가 모인 곳"]
+  offer: ["Whoever likes may take the wheel.", "누구든 키를 잡을 수 있어요."], gone: ["Nobody is steering. Take the wheel if you like.", "지금 배를 모는 사람이 없어요. 키를 잡아 보세요."], back: ["Back to the jetty in {t}", "{t} 뒤 선착장으로 돌아가요"], sonar: ["Where fish gather near the boat", "배 근처에 물고기가 모인 곳"]
 };
 var ICON = { boat: "<path d='M4 14h16l-2.4 5H6.6z'/><path d='M12 14V4l6 7h-6'/>", wheel: "<circle cx='12' cy='12' r='5.6'/><circle cx='12' cy='12' r='1.6'/><path d='M12 2.8v7.6M12 13.6v7.6M2.8 12h7.6M13.6 12h7.6'/>", out: "<path d='M4 15h9l-1.6 4H5.6z'/><path d='M13 9.5c2-3 5-3 7 0'/><path d='M20.4 5.8v4h-4'/>" };
 function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
@@ -34,10 +35,22 @@ root.TPBoats = function(o){
   function who(s){ return s === ID() ? me() : o.person ? o.person(s) : null; }
 
   /* ── where each boat is just now ── the one I steer: here; one that somebody near steers: their line; else where it was left, else its berth */
-  function put(i){ var x = X[i], w = x && heard[i]; if (id === i && sim) return { x: sim.x, z: sim.z, q: sim.q, v: sim.v, w: sim.w }; if (w && x.s && w.by === x.s && now() - w.m.t < 90000){ var p = w.seen.at(now() - 160); if (R.still(p) || Math.abs(p.v) < .02) p.v = 0; return p; } var r = x && T.read.rest(x.v); if (r) return { x: r.x, z: r.z, q: r.q, v: 0, w: 0 }; var b = all[i]; return { x: b.x, z: b.z, q: b.q, v: 0, w: 0 }; }
+  function put(i){ var x = X[i], w = x && heard[i]; if (id === i && sim) return { x: sim.x, z: sim.z, q: sim.q, v: sim.v, w: sim.w }; if (w && x.s && w.by === x.s && now() - w.m.t < 90000){ var p = w.seen.at(now() - 160); if (R.still(p) || Math.abs(p.v) < .02) p.v = 0; return p; } var r = x && T.read.rest(x.v); if (r && !(empty(x) && T.left(r, now()) <= 0)) return parting(i, r) || { x: r.x, z: r.z, q: r.q, v: 0, w: 0 }; var b = all[i]; return { x: b.x, z: b.z, q: b.q, v: 0, w: 0 }; }
   function crew(x){ var c = {}; if (x && x.c) for (var k in x.c) if (x.c[k]) c[k] = x.c[k]; return c; }
   function empty(x){ for (var k in crew(x)) return false; return !(x && x.s); }
-  function out(i){ var x = X[i]; if (!x) return i === id; if (i === id || !empty(x)) return true; var r = T.read.rest(x.v); return !!r && now() - r.t < 10 * 60000; }
+  function out(i){ var x = X[i]; if (!x) return i === id; if (i === id || !empty(x)) return true; var r = T.read.rest(x.v); return !!r && T.left(r, now()) > 0; }
+  /* ── left alone ── how long it still waits (null: it isn't), everybody by the same moment, which stands in the boat's own line; in its last seconds it turns to open water and sails off */
+  function alone(i){ var x = X[i], r = i !== id && x && empty(x) && T.read.rest(x.v); if (!r || T.moored(r, all[i])) return null; var k = T.left(r, now()); return k > 0 ? { r: r, left: k } : null; }
+  var course = {}; function parting(i, r){ var k = empty(X[i]) && !T.moored(r, all[i]) ? T.left(r, now()) : 1e9; if (k > T.OFF) return null; var c = course[i]; if (!c || c.t !== r.t) c = course[i] = { t: r.t, at: T.off(T.kindOf(i), r, Object.assign({}, sea[T.kindOf(i)], { deep: function(x, z){ return sea[T.kindOf(i)].deep(x, z) && L.every(function(b){ var g = Math.hypot(b.x - x, b.z - z); return g > 4 || g > Math.hypot(b.x - r.x, b.z - r.z); }); } })) }; /* round the boats that lie at the jetty */ return c.at((T.OFF - Math.max(0, k)) / 1000); }
+  /* somebody stands on it, or swims or stands beside it, as it is about to set out: a minute more. Their own page says so, once */
+  var held = {}; function hold(i, r){ if (now() - (held[i] || 0) < 5000) return; held[i] = now(); var v = T.stay(r, now()); function mine_(){ if (X[i] && empty(X[i])) X[i].v = v; } if (o.things) o.things.hold(i, v).then(function(ok){ if (!ok) mine_(); /* without a seat in the world it waits at least here */ }); else mine_(); }
+  function lonely(){ var p = me(), best = null, d = 7; B.all.forEach(function(b, i){ var a = alone(i); if (!a){ B.back(i, -1); B.fade(i, 1); return; } var g = T.gap(b, p.x, p.z), far = Math.hypot(b.x - p.x, b.z - p.z); if (a.left < T.OFF + T.HOLD && g < 3.6 /* wherever "Get in" can be there */ && Math.abs((p.y || 0) - o.level(b.x, b.z)) < 6) hold(i, a.r); if (!id && g < d){ d = g; best = { b: b, a: a }; }
+      B.back(i, far < T.SIGHT ? a.left / T.LONG : -1, a.left > T.LONG - T.ALONE ? 0 : a.left > 60000 ? 1 : 2); B.fade(i, a.left < 1400 ? 0 : 1); }); clock(best); }
+  /* the same in words, over the boat one walks up to */
+  var sign = null, sx = 0; function clock(e){ var on = e && !(o.fishing && o.fishing.on) && !(o.busy && o.busy()) && V.cam; if (!on){ if (sign && sign._on) sign.classList.remove("on"), sign._on = false; return; } if (!sign){ sign = document.createElement("div"); sign.className = "bo-back"; o.host.appendChild(sign); }
+    B.back(e.b.id, -1); /* its ring stands in the words now */ sign.style.setProperty("--k", (e.a.left / T.LONG).toFixed(3)); var s = Math.max(0, Math.ceil(e.a.left / 1000)), t = l(W.back).replace("{t}", Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2)); if (sign.textContent !== t){ var n = t.length; sign.textContent = t; if (sign._n !== n){ sign._n = n; sx = 0; } } sign.classList.toggle("soon", s <= 60);
+    var W_ = o.host.clientWidth, H_ = o.host.clientHeight, v = sign._v = B.over(e.b.id, V.cam, sign._v); if (!sx) sx = sign.offsetWidth; var seen = v.z < 1 && Math.abs(v.x) < 1.15 && v.y > -1 && v.y < 1.6; if (seen){ var x = clamp((v.x + 1) / 2 * W_, sx / 2 + 12, W_ - sx / 2 - 12), y = clamp((1 - v.y) / 2 * H_, H_ < 460 ? 84 : 128, H_ * .62); sign.style.transform = "translate(" + Math.round(x - sx / 2) + "px," + Math.round(y - 40) + "px)"; } if (seen !== sign._on){ sign._on = seen; sign.classList.toggle("on", seen); } }
+  function state(){ var t = now(), A = []; L.forEach(function(b){ var here = T.lies(b, out); b.ids.forEach(function(i){ var a = alone(i), o_ = out(i), c = crew(X[i]), n = Object.keys(c).length, w; if (!o_ && i !== here) return; w = put(i); var free = !o_ || !a && empty(X[i]) && i !== id; A.push({ id: i, kind: T.kindOf(i), x: w.x, z: w.z, q: w.q, state: free ? "free" : a ? "left" : "taken", back: a ? Math.round(a.left) : 0, room: Math.max(0, T.KINDS[T.kindOf(i)].room - (i === id && !n ? 1 : n)) }); }); }); return A; }
   function told(v){ X = v || {}; if (id && X[id] && !dead){ var x = X[id], c = crew(x); if (c[seat] && c[seat] !== ID() && now() - at > 1500) moveOn(c); if (seat === 0 && x.s && x.s !== ID() && now() - at > 1500){ seat = 0; moveOn(c); } if (!x.s && seat > 0 && !asked){ asked = now(); say(W.gone); } if (x.s) asked = 0; } }
   /* somebody else had this seat a moment before: the next free one, or back on land */
   function moveOn(c){ var b = B.of(id), s = b ? T.seatFor(b, c, me().x, me().z) : -1; if (s < 0) return leave(); sit(id, s); }
@@ -78,10 +91,10 @@ root.TPBoats = function(o){
     if (dead || !me()) return; var t = now();
     /* one of each berth's boats lies there; those under way or left somewhere are shown as well */
     var show = {}; L.forEach(function(b){ var i = T.lies(b, out); if (i && (B.of(i) || clear(b, i))) show[i] = 1; b.ids.forEach(function(j){ if (out(j)) show[j] = 1; }); });
-    for (var i in show){ var w = put(i), far = Math.hypot(w.x - me().x, w.z - me().z), b = B.of(i); if (far > (V.light ? 70 : 130) && i !== id){ if (b) B.gone(i); continue; } if (!b) b = B.lay(i, T.kindOf(i), w.x, w.z, w.q); if (i !== id || !sim){ if (b.known && Math.hypot(b.x - w.x, b.z - w.z) < 4){ var k = 1 - Math.exp(-dt * 9); w = { x: b.x + (w.x - b.x) * k, z: b.z + (w.z - b.z) * k, q: b.q + (function(d){ return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; })(w.q - b.q) * k, v: w.v, w: w.w }; } B.move(i, w, dt); } }
+    for (var i in show){ var w = put(i), far = Math.hypot(w.x - me().x, w.z - me().z), b = B.of(i); if (far > (V.light ? 70 : 130) && i !== id){ if (b) B.gone(i, true); continue; } if (!b || b.leaving) b = B.lay(i, T.kindOf(i), w.x, w.z, w.q); if (i !== id || !sim){ if (b.known && Math.hypot(b.x - w.x, b.z - w.z) < 4){ var k = 1 - Math.exp(-dt * 9); w = { x: b.x + (w.x - b.x) * k, z: b.z + (w.z - b.z) * k, q: b.q + (function(d){ return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; })(w.q - b.q) * k, v: w.v, w: w.w }; } B.move(i, w, dt); } }
     B.all.forEach(function(b, i){ if (!show[i]) B.gone(i); });
     if (sim && id){ var fish = !!(o.fishing && o.fishing.on), I = fish ? { go: 0, turn: 0, brake: true } : { go: stick.b, turn: stick.a, brake: false }; beside(dt); T.step(sim, I, sea[sim.kind], dt, null); B.move(id, sim, dt); bumps(sim); if (fish !== offered){ offered = fish; mine = null; } if (!mine && t - sentAt > 200 || mine && R.due(mine, t, Object.assign({}, sim, { kind: sim.kind }), last)){ var line = T.write.steer(id, sim, t, offered); if (o.line) o.line(line); mine = R.seen(T.read(line).m); last = sentAt = t; } if (o.things) o.things.rest(id, sim, t); }
-    seats(); hop -= dt; if (hop < 0){ hop = .25; button(); tidy(t); } if (id && seat === 0) radar(t); else if (sonar) sonar.hidden = true;
+    seats(); lonely(); hop -= dt; if (hop < 0){ hop = .25; button(); tidy(t); } if (id && seat === 0) radar(t); else if (sonar) sonar.hidden = true;
   }
   /* the next boat comes to a berth only once the last one has gone a good way from it */
   function clear(b, i){ var me_ = { kind: T.kindOf(i), x: b.x, z: b.z, q: b.q }; for (var j in all) if (j !== i && out(j)){ var w = put(j); if (Math.hypot(w.x - b.x, w.z - b.z) < 16 && R.gap(me_, { kind: T.kindOf(j), x: w.x, z: w.z, q: w.q }).gap < 3) return false; } return true; }
@@ -93,7 +106,7 @@ root.TPBoats = function(o){
   function aids(on){ for (var h in aid){ var A = aid[h], p = G.people.get(h), a = B.on.get(A.by), c = crew(X[A.i]); if (!p || !a || a.b.id !== A.i){ delete aid[h]; continue; } if (c[A.s] || a.seat === A.s || A.i === id && A.s === seat){ var f = seatBy(A.by, h); if (!f){ delete aid[h]; if (o.full) o.full(A.by); continue; } A.s = f.s; } on[h] = 1; var w = B.on.get(h); if (!w || w.b !== a.b || w.seat !== A.s) B.sit(p, A.i, A.s); } }
   var rides = { room: function(by){ var f = seatBy(by); return f ? B.seat(f.b, f.s, true) : null; }, along: function(by, h){ if (h){ var f = seatBy(by, h), p = G.people.get(h); if (!f || !p) return false; aid[h] = { by: by, i: f.i, s: f.s }; B.sit(p, f.i, f.s); return true; } for (var k in aid) if (aid[k].by === by){ var q = G.people.get(k), a = B.on.get(k), e = a && (land(a.b) || nearest(a.b)); delete aid[k]; if (q && a) B.off(q, [e.x, e.z]); } } };
   /* left alone, nobody of those who might want it near: any page may send it home. Those who came with it are near it, or have another within a short walk */
-  function tidy(t){ if (!o.things || Math.random() > .08) return; for (var i in X){ if (!empty(X[i])) continue; var r = T.read.rest(X[i].v); if (!r){ o.things.home(i); continue; } var d = 1e9; if (me()) d = Math.hypot(me().x - r.x, me().z - r.z); (o.others ? o.others() : []).forEach(function(q){ d = Math.min(d, Math.hypot(q[0] - r.x, q[1] - r.z)); }); if (T.home(r, t, d) && t - r.t > T.ALONE) o.things.home(i); } }
+  function tidy(t){ if (!o.things || Math.random() > .08) return; for (var i in X){ if (!empty(X[i])) continue; var r = T.read.rest(X[i].v); if (!r){ o.things.home(i); continue; } var d = 1e9; if (me()) d = Math.hypot(me().x - r.x, me().z - r.z); (o.others ? o.others() : []).forEach(function(q){ d = Math.min(d, Math.hypot(q[0] - r.x, q[1] - r.z)); }); if (t - r.t > T.ALONE && (T.home(r, t, d) || T.moored(r, all[i]))) o.things.home(i); } }
 
   /* ── the camera ── round the boat; it swings behind as the boat gets going, a finger turns it, two bring it nearer */
   function view(C, p, dt, K){
@@ -117,14 +130,14 @@ root.TPBoats = function(o){
 
   if (o.things) o.things.on(told);
   return {
-    rides: rides, step: step, view: view, board: board, leave: leave, take: take, land: function(){ var b = B.of(id); return b && land(b); }, get id(){ return id; }, get seat(){ return seat; }, get steers(){ return !!sim; }, get sim(){ return sim; }, get list(){ return X; }, put: put,
+    rides: rides, step: step, view: view, board: board, leave: leave, take: take, land: function(){ var b = B.of(id); return b && land(b); }, get id(){ return id; }, get seat(){ return seat; }, get steers(){ return !!sim; }, get sim(){ return sim; }, get list(){ return X; }, put: put, state: state,
     heard: function(by, line){ var m = T.read(line); if (!m || !all[m.id]) return false; heard[m.id] = { by: by, m: m.m, seen: R.seen(m.m), offered: m.offered }; return true; },
     /* who steers the boat I am in while I fish: the shell that hops over goes to them. Nobody for whoever steers it, and nobody while it is empty */
     driver: function(){ var x = X[id]; return id && seat > 0 && x && x.s && x.s !== ID() ? x.s : ""; }, spot: spot, over: over, sideAt: sideAt, seated: function(i){ return crew(X[i]); }, told: told,
     /* the line was gone for a moment: the shared list has forgotten who sits here. The same seat again, or the next free one if somebody took it meanwhile */
     back: function(){ if (!id || dead) return; var b = B.of(id), c = crew(X[id]); if (!b) return; if (c[seat] && c[seat] !== ID()) return moveOn(c); sit(id, seat); },
     still: function(){ var b = B.of(id); return !b || Math.abs(b.v) < .5; },
-    end: function(){ if (dead) return; if (id) leave(); dead = true; V.stick = wasStick; V.walk = wasWalk; if (sonar) sonar.remove(); if (o.near) o.near.drop("boat"); }
+    end: function(){ if (dead) return; if (id) leave(); dead = true; V.stick = wasStick; V.walk = wasWalk; if (sonar) sonar.remove(); if (sign) sign.remove(); if (o.near) o.near.drop("boat"); }
   };
 };
 /* ── the boats as everybody shares them ── world/t/ID = { s: whose seat steers, v: where it was left, t: when, c: { 0..5: seats } }. In the world every person has a seat of
@@ -140,6 +153,8 @@ root.TPBoats.shared = function(o){ // { at: db.ref("world/t"), seat: () => my se
     off: function(i, s, rest, last_){ A.child(i + "/c/" + s).onDisconnect().cancel(); /* the last one out of a boat that nobody steers says where it is left */ if (last_ && s){ var w = {}; w[i + "/s"] = o.seat(); w[i + "/v"] = rest; w[i + "/t"] = o.time; quiet(A.update(w)); } var up = free(i, s); if (s === 0){ A.child(i + "/s").onDisconnect().cancel(); up[i + "/v"] = rest; up[i + "/t"] = o.time; } else if (last_) up[i + "/s"] = ""; return quiet(A.update(up)); },
     /* where it is, for those far off and for when the line is lost: every fifteen seconds while it moves */
     rest: function(i, s, t){ if (Date.now() - last < 15000) return; last = Date.now(); var r = root.TPBoat.write.rest(s, t), w = r.split("|").slice(0, 2).join(); if (w === was) return; was = w; var up = {}; up[i + "/v"] = r; up[i + "/t"] = o.time; quiet(A.update(up)); },
+    /* left alone, and somebody is at it just as it would set out: the new moment is written with one's own number at the wheel, which is taken back at once, for so the rules want it */
+    hold: function(i, v){ var m = o.seat(), x = X[i] || {}, up = {}; if (!m || x.s || x.c) return Promise.resolve(false); up[i + "/s"] = m; up[i + "/v"] = v; up[i + "/t"] = o.time; A.child(i + "/s").onDisconnect().set(""); return quiet(A.update(up)).then(function(ok){ A.child(i + "/s").onDisconnect().cancel(); return ok && quiet(A.child(i + "/s").set("")); }); },
     home: function(i){ return quiet(A.child(i).remove()); }, end: function(){ A.off("value", cb); } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

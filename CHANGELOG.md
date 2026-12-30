@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.890.0] — 2026-12-30 AEDT — A boat left behind shows when it goes back
+
+- **The ring:** over a boat that was left alone a small ring runs down, quiet in the first minute, orange in the last. Whoever walks up reads "Back to the jetty in 4:30" (4:30 뒤 선착장으로 돌아가요), by the same clock for everybody.
+- **It sails off:** in its last eight seconds it turns to open water, sails away and fades, and lies at its berth again. It used to vanish from one moment to the next.
+- **Never from under anybody:** whoever stands on it or beside it, or swims by its side, gives it a minute more. Getting in ends the waiting at once.
+- Left at its own berth it is simply free again. The times are as before: ten minutes at the most, one minute if nobody is within 32 metres.
+- **For the map:** `TPSquare.water.W.boats.state()` tells of every boat where it is, whether it is free, taken or left, how long it still waits and how many seats are free.
+- No Firebase change, no more is sent than before (a kept boat writes one line a minute). Revert point: the version before.
+- **Checks:** tests/boats-left.mjs 45 passed (phone, computer, phone on its side; EN and KO), check-v2-fish 87 passed, two people with accounts against the real rules on a private copy.
+- **Status:** On Test. Real phones still to come.
 ## 🐛 [2.889.0] — 2026-12-30 AEDT — "Go in" stays right up to the door, and nothing you can press hides anything else
 
 - **Why:** the owner, 29 Dec 2026: "When I go right up to the door of "Whats that verse again?" The "Go in" button disappears. Ensure this is fixed. And that double triple interactions with things around you shouldn't override what can be pressed".

@@ -12,6 +12,10 @@
      Whose a boat is, who sits where and where it was left is the shared thing world/t/ID (boats.js). Left: write.rest(s, t) "x,z|q|t", read.rest(line)
      TPBoat.berths(place, L)  every berth has four boats one behind the other: while one is out the next lies there, so nobody waits
      TPBoat.home(rest, now, near)  may an empty boat go home: a minute after, and nobody within sight of it; ten minutes at the most
+     TPBoat.left(rest, now)   how long it still waits at the most, in milliseconds: the same for everybody (the owner, 30 Dec 2026: "a visible timer on it showing when it's being returned to its spot")
+     TPBoat.stay(rest, now)   the line for one minute more: somebody stands on it or swims beside it, so it doesn't leave under them
+     TPBoat.moored(rest, berth)  it was left right where it belongs: nothing to wait for
+     TPBoat.off(kind, rest, sea)  its last seconds: it turns to open water and sails off; → e => { x, z, q, v, w } for e seconds since it set out, the same on every page
    Checked by tests/check-v2-fish.js. */
 (function(root){
 "use strict";
@@ -47,13 +51,23 @@ function berths(L, first){ return L.map(function(e, i){ return { kind: e[0], x: 
 function lies(b, out){ for (var i = 0; i < b.ids.length; i++) if (!out(b.ids[i])) return b.ids[i]; return ""; }
 var ALONE = 60000, SIGHT = 32, LONG = 10 * 60000;
 function home(rest, now, near){ var gone = now - rest.t; return gone > LONG || gone > ALONE && !(near < SIGHT); }
+var OFF = 8000, HOLD = 6000 /* so long before it sets out it looks once more whether somebody is there */;
+function left(rest, now){ return LONG - (now - rest.t); }
+function stay(r, now){ return rest(r, now - LONG + ALONE + OFF); }
+function moored(r, b){ return !!b && Math.hypot(r.x - b.x, r.z - b.z) < 2.5; }
+function off(kind, r, sea){
+  function room(q){ for (var d = 1; d < 22; d += 1) if (!sea.deep(r.x + Math.sin(q) * (d + 2), r.z + Math.cos(q) * (d + 2))) return d; return 22; }
+  var best = r.q, most = -1, S = [], s, i; for (i = 0; i < 24; i++){ var q = r.q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / 24, k = room(q) - Math.abs(Math.ceil(i / 2)) * .35; if (k > most){ most = k; best = q; } }
+  s = start(kind, r.x, r.z, r.q); for (i = 0; i <= OFF / 100; i++){ S.push({ x: s.x, z: s.z, q: s.q, v: s.v, w: s.w }); var d = best - s.q; d -= Math.round(d / TAU) * TAU; for (var n_ = 0; n_ < 3; n_++) step(s, { go: most < 5 ? 0 : Math.min(.5, .15 + i / 90), turn: most < 5 ? 0 : -Math.max(-1, Math.min(1, d * 1.6)), brake: false }, sea, 1 / 30, null); }
+  return function(e){ var u = Math.max(0, Math.min(S.length - 1.001, e * 10)), i = Math.floor(u), a = S[i], b = S[i + 1], k = u - i; return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, q: a.q + (b.q - a.q) * k, v: a.v, w: a.w }; };
+}
 /* a free seat: the wheel first if nobody has it, else the one nearest to where I stand */
 function seatFor(b, taken, x, z){ if (!taken[0]) return 0; var best = -1, d = 1e9; KINDS[b.kind].seats.forEach(function(_, i){ if (!i || taken[i]) return; var a = at(b, i), r = Math.hypot(a.x - x, a.z - z); if (r < d){ d = r; best = i; } }); return best; }
 /* two who took the same seat at once: whoever sat down first keeps it, the other moves on */
 function yields(mine, other){ return other.t < mine.t || other.t === mine.t && other.who < mine.who; }
 /* how far it is to its side, for whoever stands on a jetty */
 function gap(b, x, z){ var K = KINDS[b.kind], n = Math.sin(b.q), c = Math.cos(b.q), dx = x - b.x, dz = z - b.z, u = Math.max(-K.long + K.wide, Math.min(K.long - K.wide, dx * n + dz * c)), l = dx * c - dz * n; return Math.hypot(dx * n + dz * c - u, l) - K.wide; }
-var CORE = { KINDS: KINDS, water: water, sea: sea, start: start, step: step, at: at, write: { steer: steer, rest: rest }, kindOf: kindOf, read: read, berths: berths, lies: lies, home: home, seatFor: seatFor, yields: yields, gap: gap, SIGHT: SIGHT, ALONE: ALONE };
+var CORE = { KINDS: KINDS, water: water, sea: sea, start: start, step: step, at: at, write: { steer: steer, rest: rest }, kindOf: kindOf, read: read, berths: berths, lies: lies, home: home, seatFor: seatFor, yields: yields, gap: gap, left: left, stay: stay, moored: moored, off: off, SIGHT: SIGHT, ALONE: ALONE, LONG: LONG, OFF: OFF, HOLD: HOLD };
 //__BOAT_END__
 root.TPBoat = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);
