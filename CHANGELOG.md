@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.978.0] — 2026-12-30 AEDT — One family of buttons, windows and signs in 13 Overworld and My house
+
+- **Pressing:** every button sinks onto its own edge, once. Window buttons had gone down twice as far, and with a mouse most of them jumped up again at once (an old fault on every page)
+- **Close and back** are one brown sign of one size everywhere; there were five kinds
+- **What is chosen is honey**, blue only goes on: left menu, online status, character, eyes, Tap or Type, versions, "Who sees me", switches
+- **In the dark:** My book is no longer a white sheet, "Who sees me" and the second row of tabs can be read
+- **Same edges and shapes** for Play now, photos, "Go outside?", Stamp's golden window, noticeboard, telescope, camera, radar, waymarkers and the account's rows
+- **Room:** long lists fade at their foot instead of stopping in the middle of a row; the chosen thing in the shop keeps its frame on phones; on a phone on its side the bag's words are whole
+
 ## 🧪 [2.977.0] — 2026-12-30 AEDT — The check for a style name taken twice really finds one
 
 - **tests/check-v2-one-name.js:** as sent up in v2.976.0 it read only every other rule and would have missed the very fault it was made for. It finds it now, tried on the file as it was

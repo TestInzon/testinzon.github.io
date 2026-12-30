@@ -12,7 +12,7 @@ check("the browser's square is off for the whole page", /^\s*html\{ -webkit-tap-
 const files = fs.readdirSync(root).filter(f => /\.(css|html|js)$/.test(f) && f !== "press.css"), square = [], second = [], mouse = [];
 for (const f of files){ let s = bare(read(f)); for (const m of s.matchAll(/tap-highlight-color\s*:\s*([^;}]+)/g)) if (!/transparent/.test(m[1])) square.push(f);
   if (/js$/.test(f)) continue; if (/html$/.test(f)) s = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
-  for (const m of s.matchAll(/([^{};]*:active[^{}]*)\{([^{}]*)\}/g)) if (/box-shadow\s*:(?!\s*none)|translate\s*:|transform\s*:[^;]*translate\(/.test(m[2])) second.push(f + " " + m[1].trim()); // shrinking a little as well is fine
+  for (const m of s.matchAll(/([^{};]*:active[^{}]*)\{([^{}]*)\}/g)) if (/box-shadow\s*:(?!\s*none)|translate\s*:|transform\s*:[^;]*translate(?:Y|3d)?\((?!-)/.test(m[2])) second.push(f + " " + m[1].trim()); // shrinking a little as well is fine, and so is what stands on its middle or is lifted (it starts with a minus)
   for (const m of s.matchAll(/@media[^{]*hover:\s*hover[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g)) if (/cursor:\s*pointer/.test(m[1])) mouse.push(f); }
 check("nobody switches it on: " + square.join(), !square.length); check("one place says what a press looks like: " + second.join("; "), !second.length); check("a hand isn't only for a mouse: " + mouse.join(), !mouse.length);
 check("whatever shows a hand is pressable: no list to fall off", /cursor === "pointer"/.test(js) && /inset 0 0 0 100vmax/.test(css));

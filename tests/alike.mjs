@@ -79,7 +79,7 @@ for (const [w, h, lang, theme] of [[390, 844, "en", "light"], [1280, 800, "ko", 
         if (!got || !Object.keys(got).length) fault(`${n} doesn't open`, `${f} at ${w}px`); else { if (!all.has(n)) all.set(n, new Map()); all.get(n).set(f, got); }
         if (n !== "your photo's window"){ await p.keyboard.press("Escape"); await sleep(60); await p.keyboard.press("Escape"); await sleep(120); } }
       const s = await p.evaluate(sizes, Object.keys(LOW).filter(k => !/^\w+\.html/.test(k)).join()); if (f !== "origin.html"){ buttons += s.n; s.low.forEach(x => fault(x, `${f} at ${w}px`)); }
-      closers += s.close.length; s.close.forEach(([n, z, i]) => { if (z !== "44x44" || i !== 17) fault(`${n} closes a window and is ${z} with a sign of ${i}px; the others are 44x44 with 17`, `${f} at ${w}px`); }); s.ink.forEach(([n, e, c]) => { if (e !== "3px") fault(`${n} is a game's own window without the ink frame (${e} ${c})`, `${f} at ${w}px`); });
+      closers += s.close.length; s.close.forEach(([n, z, i]) => { const want = /^(house|square)\.html/.test(f) ? 20 /* 13 Overworld and My house have their own family, cosy.css */ : 17; if (z !== "44x44" || i !== want) fault(`${n} closes a window and is ${z} with a sign of ${i}px; the others are 44x44 with ${want}`, `${f} at ${w}px`); }); s.ink.forEach(([n, e, c]) => { if (e !== "3px") fault(`${n} is a game's own window without the ink frame (${e} ${c})`, `${f} at ${w}px`); });
     } finally { await ctx.close(); } };
   for (let i = 0; i < pages.length; i += 4) await Promise.all(pages.slice(i, i + 4).map(one));
   /* the world and My house wear a warm look of their own (cosy.css, the owner, 30 Dec 2026): these two are alike with each other, and all other pages among themselves */
