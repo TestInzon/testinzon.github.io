@@ -1,6 +1,6 @@
 /* land-light.js · the light, the haze and the window of the village and of the land round it, for whatever stands there and is drawn by a shader of its own
    (world-beyond.js, painted3d.js, world-woods.js, village-painted.js). By the same sums as the village's own (impostor-3d/world.js), so that no seam shows at any hour. */
-import { COVER } from './world-still.js?v=2.954.0';
+import { COVER } from './world-still.js?v=2.955.0';
 /* the bench I sit on hides nobody: it is part of the picture (the owner, 30 Dec 2026: "it would have been great photo opportunity if it's showing"). uSit: its middle and half its width, uSitA: the way it runs; w = 0: I sit on none */
 const MINE = `uniform vec4 uSit; uniform vec3 uSitA; bool mine_(vec3 p) { if (uSit.w <= 0.) return false; vec3 s = p - uSit.xyz; float a = dot(s, uSitA); return abs(a) < uSit.w && length(s - uSitA * a) < .82; } `;
 export const HEAD = MINE + 'uniform float uDay, uDim, uT; uniform vec3 uHz, uHn, uHd; varying vec3 vP; varying float vD; ' + COVER, HAZE = 'col *= still(vP, vD, uDay); rainy(col, vP, vD, uDay); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay), hz); ';
@@ -14,9 +14,10 @@ const crowns = L => L.reduce((s, [a, b]) => s.replace(a, () => b), WINDOW);     
 export const CROWNS = [['float lies_ = step(.8, abs(fl_.y) / max(length(fl_), 1e-9));', 'float lies_ = 0.;'], ['(.30 + .62 * k_)', '(.28 + .68 * k_)'], ['smoothstep(.72, 1., o_)', 'smoothstep(.80, 1., o_)'], ['vD < uMe.w + .35)', 'vD < uMe.w)'], ['/ 2.2)', '/ .98)'], ['d_.y * .6,', 'd_.y * (d_.y < 0. ? 1.25 : .6),'] /* the leaves at their feet hide nobody */], THROUGH = crowns(CROWNS);
 /* where one looks: what stands out there asks whether it lies ahead. eye: in the place's own metres. k: { eye, eyes: the camera } */
 export function gaze(THREE, P, id) {
-  const eye = new THREE.Vector3(), ahead = { x: 0, z: 0, c: 0, on: false }, ray = new THREE.Vector3();
-  return { eye, ahead, /* behind one it costs nothing; close by it always counts */ sees: (x, z) => { const a = x - eye.x, b = z - eye.z, l = Math.hypot(a, b); return !ahead.on || l < 22 || (a * ahead.x + b * ahead.z) / l > ahead.c; }, now: () => ahead.on ? ahead.x.toFixed(3) + ahead.z.toFixed(3) + ahead.c.toFixed(2) : '',
+  const eye = new THREE.Vector3(), ahead = { x: 0, z: 0, c: 0, h: 0, steep: 0, on: false }, ray = new THREE.Vector3();
+  return { eye, ahead, /* behind one it costs nothing; close by it always counts */ sees: (x, z) => { const a = x - eye.x, b = z - eye.z, l = Math.hypot(a, b); return !ahead.on || l < 22 || (a * ahead.x + b * ahead.z) / l > ahead.c; }, /* something large and near: r is how far it reaches round its middle. Only while one looks about level, for whoever looks down sees more to the sides. What lies behind one has no corner in the picture (a stall, a house: 30 Dec 2026) */
+    holds: (x, z, r) => { const a = x - eye.x, b = z - eye.z, l = Math.hypot(a, b), w = r + 1.8; return !ahead.on || ahead.steep > .42 || l < w || Math.acos(Math.max(-1, Math.min(1, (a * ahead.x + b * ahead.z) / l))) - Math.asin(w / l) < ahead.h; }, now: () => ahead.on ? ahead.x.toFixed(3) + ahead.z.toFixed(3) + ahead.c.toFixed(2) : '',
     /* true when it turned far enough that one has to choose anew */
     look(k) { eye.set(...k.eye); if (!k.eyes) return false; k.eyes.getWorldDirection(ray); const m = P.back(id, ray.multiplyScalar(30).add(k.eyes.position)), a = m[0] - eye.x, b = m[2] - eye.z, l = Math.hypot(a, b), steep = Math.abs(m[1] - eye.y) / 30, on = l > 6 && steep < .8, h = Math.min(1.45, Math.atan(Math.tan(k.eyes.fov * .00873) * k.eyes.aspect) * (1 + .5 * steep) + .42);
-      if (on === ahead.on && !(on && (a * ahead.x + b * ahead.z) / l < Math.cos(.30)) && Math.abs(Math.cos(h) - ahead.c) <= .05) return false; ahead.on = on; ahead.x = a / l; ahead.z = b / l; ahead.c = Math.cos(h); return true; } };
+      if (on === ahead.on && !(on && (a * ahead.x + b * ahead.z) / l < Math.cos(.30)) && Math.abs(Math.cos(h) - ahead.c) <= .05 && steep > .42 === ahead.steep > .42) return false; ahead.h = h; ahead.steep = steep; ahead.on = on; ahead.x = a / l; ahead.z = b / l; ahead.c = Math.cos(h); return true; } };
 }

@@ -156,10 +156,10 @@ def arc(w,h,rise,n=9,y0=0): # an opening with a round head: outline turning left
     a=np.linspace(0,PI,n); return [(-w/2,y0),(w/2,y0)]+[(math.cos(t)*w/2,y0+h-rise+math.sin(t)*rise) for t in a]
 # ---- out: points with all they need ----
 UVM={WOOD:1.6,PLASTER:3.2,TILE:1.3,STONE:1.8,PLAIN:2.,GLASS:2.,LEAF:1.5,GOLD:1.4} # metres that the shared picture covers
-def build(kit,rays=72,seed=1,sun=.72,cull=False):
+def build(kit,rays=72,seed=1,sun=.72,cull=False,pull=0): # pull: big plain faces ask for their light that far (metres) inside their own edge, for the ends of a post stand in the floor and in the beam, where it is dark
     if LOD: small=(0,.05,.17)[LOD]; kit[:]=[p for p in kit if np.ptp(p['V'],axis=0).max()>small]
     if cull: hidden(kit)
-    P=[];N=[];UV=[];C=[];X=[];F=[];n0=0
+    P=[];N=[];UV=[];C=[];X=[];F=[];SL=[];n0=0
     for i,p in enumerate(kit):
         V,f,L=p['V'],p['F'],p['L']; n=np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]); a=np.linalg.norm(n,axis=1); ok=a>1e-9; f,n,a,E=f[ok],n[ok],a[ok],p['E'][ok]
         if not len(f): continue
@@ -179,10 +179,12 @@ def build(kit,rays=72,seed=1,sun=.72,cull=False):
         if p['mat'] in (WOOD,): sw=o2==grain; u,w=np.where(sw,w,u),np.where(sw,u,w)
         uv=p['uv'][vi] if p['uv'] is not None else np.stack([u,w],1); UV.append(uv/sc+off)
         c=p['col']; c=hexc(c) if isinstance(c,str) else np.asarray(c,float); c=np.tile(c,(len(q),1)) if c.ndim==1 else c[vi]; c=c*(1+p.get('var',.06)*J(i*3.3+seed)); 
-        P.append(V[vi]); N.append(vn[vi]); C.append(np.clip(c,0,1)); X.append(np.stack([e,np.full(len(q),p['mat'],float)],1)); F.append(np.array(g)+n0); n0+=len(q)
+        P.append(V[vi]); N.append(vn[vi]); SL.append(np.full(len(q),p.get('slot',0),np.uint8)); C.append(np.clip(c,0,1)); X.append(np.stack([e,np.full(len(q),p['mat'],float)],1)); F.append(np.array(g)+n0); n0+=len(q)
     P,N,UV,C,X,F=(np.concatenate(a) for a in (P,N,UV,C,X,F))
-    ao,vis=light(P,N,F,rays,sun)
-    return dict(P=P,N=N,UV=UV,C=C,E=X[:,0],K=X[:,1],AO=ao,S=vis,F=F)
+    Q=P
+    if pull: c=P[F].mean(1); m=np.zeros_like(P); w=np.zeros(len(P)); [(np.add.at(m,F[:,k],c),np.add.at(w,F[:,k],1)) for k in range(3)]; d=m/np.maximum(w,1)[:,None]-P; l=np.linalg.norm(d,axis=1,keepdims=True); Q=P+d*np.minimum(.45,pull/np.maximum(l,1e-6))
+    ao,vis=light(Q,N,F,rays,sun,P)
+    return dict(P=P,N=N,UV=UV,C=C,E=X[:,0],K=X[:,1],AO=ao,S=vis,F=F,T=np.concatenate(SL))
 def hidden(kit): # faces nobody can ever see (inside a wall, between two stones) go
     import multiprocessing as mp; global _job,_tree; V=np.concatenate([p['V'] for p in kit]); n=0; F=[]
     for p in kit: F.append(p['F']+n); n+=len(p['V'])
@@ -209,15 +211,15 @@ def _seen(ids):
                 if _tree.ray_cast(c,q,30.)[0] is None: o[m]=True; break
             if o[m]: break
     return o
-def light(P,N,F,rays,sun): # how much sky each point sees, and which of eight suns; shared out over the processors
-    import multiprocessing as mp; global _job; k=np.concatenate([np.round(P,2),np.round(N,1)],1); _,first,back=np.unique(k,axis=0,return_index=True,return_inverse=True); back=back.ravel(); _job=(P,N,F,rays,sun); parts=np.array_split(first,64)
+def light(P,N,F,rays,sun,at=None): # how much sky each point sees, and which of eight suns; shared out over the processors
+    import multiprocessing as mp; global _job; k=np.concatenate([np.round(P,2),np.round(N,1)],1); _,first,back=np.unique(k,axis=0,return_index=True,return_inverse=True); back=back.ravel(); _job=(P,N,F,rays,sun,P if at is None else at); parts=np.array_split(first,64)
     with mp.get_context('fork').Pool(max(1,min(3,os.cpu_count()-1))) as p: out=p.map(_light,parts,chunksize=1)
     ao=np.concatenate([o[0] for o in out])[back]; vis=np.concatenate([o[1] for o in out])[back]; return ao,vis
 _tree=None
 def _light(ids):
-    global _tree; P,N,F,rays,sun=_job
+    global _tree; P,N,F,rays,sun,at=_job
     if _tree is None or not getattr(light,'on',0):
-        light.on=1; n0=len(P); _tree=BVHTree.FromPolygons(np.concatenate([P,[(-40,0,-40),(40,0,-40),(40,0,40),(-40,0,40)]]).tolist(),F.tolist()+[(n0,n0+2,n0+1),(n0,n0+3,n0+2)])
+        light.on=1; n0=len(P); _tree=BVHTree.FromPolygons(np.concatenate([at,[(-40,0,-40),(40,0,-40),(40,0,40),(-40,0,40)]]).tolist(),F.tolist()+[(n0,n0+2,n0+1),(n0,n0+3,n0+2)])
     cast=_tree.ray_cast; ga=(3-5**.5)*PI; Z=1-(np.arange(rays)+.5)/rays; ph=np.arange(rays)*ga; S=np.stack([np.sqrt(1-Z*Z)*np.cos(ph),np.sqrt(1-Z*Z)*np.sin(ph),Z],1); D=[np.array((math.sin(k*TAU/8)*math.cos(sun),math.sin(sun),math.cos(k*TAU/8)*math.cos(sun))) for k in range(8)]; DV=[[Vector(d+np.array(q)).normalized() for q in ((0,0,0),(.13,.05,-.08),(-.10,-.13,.10),(.08,-.09,.13),(-.13,.10,-.08))] for d in D]; ao=np.ones(len(ids)); vis=np.zeros((len(ids),8))
     for m,i in enumerate(ids):
         n=N[i]; u=np.array([0,1.,0]) if abs(n[1])<.9 else np.array([1.,0,0]); a=np.cross(u,n); a/=np.linalg.norm(a)+1e-12; b=np.cross(n,a); r=S[:,:1]*a+S[:,1:2]*b+S[:,2:]*n; w=np.maximum(S[:,2]*np.where(r[:,1]>0,.55+.45*r[:,1],.35),.02); o=Vector(P[i]+n*.012); s=0

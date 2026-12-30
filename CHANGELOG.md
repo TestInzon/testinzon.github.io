@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.955.0] — 2026-12-30 AEDT — The village's houses are Australian, painted and whole from every side
+
+- **Why:** the owner: "Make the houses look good. The pillar linings look incomplete, looks too perfectly aligned, why random missing window", "Stylised houses like this. Details like this in the models and texturing", "Is there any Australian themes that we can use for the houses", and yes to all five.
+- **Houses:** 56 houses of five kinds instead of the plain ones: Queenslanders on stumps with a verandah, Federation houses in red brick, a terrace row with iron lace, beach boxes by the mill, country homesteads with a water tank. Our own designs, with other colours from house to house, no two neighbours alike. Every beam ends on something, every corner is closed, windows and walls have a reason on all four sides.
+- **Streets:** laid out anew along the three roads, round the square and out in the fields, so each house has room. One walks up the stairs and along the verandahs, and gets onto every roof. The activities' houses, stalls, benches and doors are where they were.
+- **By night:** most windows are lit, some stay dark, and the lamps throw their light on the walls beside them.
+- **Every device:** each house comes in four finenesses that look alike, and all of them are one single drawing (village-houses.js). What stands behind one isn't drawn. On the square a picture is 3 to 6 % lighter than before; on the western road, looking along the houses, it is heavier than before, but still well below the heaviest look on the square. 320 KB more are fetched to open the village.
+- **Paths:** a freshly baked village can be given its new paths again (paths.py stopped at a file without trees).
+- **Checks:** check-v2-houses.js (steps that can be walked, nothing before them, no house on a path, neighbours, weight, windows), `things.mjs homes` looks at every house from all sides in every fineness.
+- **Status:** On Test, not on Live. No Firebase change. Tried on the private copy, High and Low, day and night; real phones not tried.
 ## ✨ [2.954.0] — 2026-12-30 AEDT — Encourage several friends at once, from Home
 
 - **Why:** the owner, 30 Dec 2026: "13 Pages main you can give encouragement to multiple friend at once to energise them and more points as they study and play as well"

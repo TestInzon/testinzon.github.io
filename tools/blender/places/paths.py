@@ -152,7 +152,7 @@ if __name__=='__main__':
             if g_>-90 and (y_>g_ or float(rise(x_,z_))<0): D[j_,i_]=min(254,max(0,round((y_-w['lo'])/step)))
         w['d']=base64.b64encode(np.diff(D.astype(np.int16),axis=1,prepend=0).astype(np.uint8).tobytes()).decode()
         w['k']=base64.b64encode(bytes(run)).decode(); join=[np.concatenate([lines[0][0],[A]])]+[l[0] for l in lines[1:4]]+[n_[3] for n_ in NEW]; hws=[l[1] for l in lines]; h['ways']=[[hw,[[round(float(a),1),round(float(b),1)] for a,b in Line(P).at(np.linspace(0,Line(P).S[-1],n_of(P)),np.zeros(n_of(P)))]] for P,hw in zip(join,hws)]
-        W=h['wood'] # the trees beside the bridge go down with the ground they stand on
+        W=h.get('wood',[]) # (just baked: trees.py puts them in afterwards) the trees beside the bridge go down with the ground they stand on
         for i in range(0,len(W),7):
             if lies and math.hypot(W[i+1]/100-BX,W[i+3]/100-F_[1])<8: W[i+2]=min(W[i+2],round(100*lies.y(W[i+1]/100,W[i+3]/100,W[i+2]/100+.07)-7))
         q_=json.dumps(h,separators=(',',':')).encode(); q_+=b' '*(-len(q_)%4); out=bytes(buf[:4])+struct.pack('<I',len(q_))+q_+bytes(buf[8+n:]); open(p,'wb').write(out); open(p+'.gz','wb').write(gzip.compress(out,9,mtime=0)); print(f,moved,'points of the paths moved,',sunk,'flowers out of the way')

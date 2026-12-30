@@ -35,8 +35,8 @@ def thrift(raw,weak=False): # what no eye can tell apart is written the same way
             if far: put(a,np.minimum(np.round(get(a,2,3,'<u2')/2)*2,65534).astype(np.int64),'<u2')
             o=a+v*6; N=get(o,1,3,np.uint8); N=np.where(N>127,N-256,N); g=6 if far else 3; put(o,np.clip(np.round(N/g)*g,-126,126).astype(np.int64),np.uint8); o=a+v*23; U=get(o,2,2,'<u2'); U=np.where(U>32767,U-65536,U); g=16 if far else 8; put(o,np.clip(np.round(U/g)*g,-32752,32752).astype(np.int64),'<u2')
     return raw[:8+n]+bytes(b)
-def save_(path,ls,made,names=NAMES):
-    head=dict(v=1,models={}); body=b''
+def save_(path,ls,made,names=NAMES,**more):
+    head=dict(v=1,**more,models={}); body=b''
     for nm in names:
         L=[]
         for l in ls: h,b,W=made[nm,l]; L.append(dict(h,at=len(body))); body+=b
@@ -47,6 +47,13 @@ if __name__=='__main__' and sys.argv[1:2]==['thrift']: # pack.py thrift FILE.gz 
     for f in sys.argv[2:]: raw=gzip.open(f).read(); z=gzip.compress(thrift(raw,f.endswith('-s.gz')),9,mtime=0); print(f,os.path.getsize(f),len(z)); open(f,'wb').write(z)
 elif __name__=='__main__' and sys.argv[2:]==['trees']: # the world's trees and what stands along the ways: close by and some way off (farther away world-beyond.js draws its own few faces)
     import trees as T, road as W; T.NAMES=T.NAMES+W.NAMES; made={(n,l):one(n,l,(W if n in W.NAMES else T).made(n,l)) for n in T.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in T.NAMES}); save_(sys.argv[1]+'/trees.gz',(0,1),made,T.NAMES); save_(sys.argv[1]+'/trees-s.gz',(1,),made,T.NAMES)
+elif __name__=='__main__' and sys.argv[2:3]==['homes']: # the village's houses: OUT/homes.gz (from some way off, the middle, the skyline: everybody) and OUT/home-NAME.gz (close by, strong devices). Behind each shape one byte a point more: what a house may wear in a colour of its own (homes.py, slot)
+    import homes as H; from concurrent.futures import ProcessPoolExecutor as E_; names=sys.argv[3:] or H.NAMES; keep='/tmp/homes-made'; os.makedirs(keep,exist_ok=True); import pickle
+    def job(a):
+        n,l=a; k=H.made(n,l); d=build(k,cull=l<2,rays=(40,48,64,64)[l],pull=(.09,.22,.28,.35)[l]); h,b,_=one(n,l,d); pickle.dump((dict(h,slot=len(b)),b+d['T'].tobytes(),None),open(f'{keep}/{n}{l}','wb'))
+    with E_(3) as e: list(e.map(job,[(n,l) for n in names for l in map(int,os.environ.get('LODS','0123'))]))
+    made={(n,l):pickle.load(open(f'{keep}/{n}{l}','rb')) for n in H.NAMES for l in range(4) if os.path.exists(f'{keep}/{n}{l}')}; print({n:[made[n,l][0]['t'] for l in range(4) if (n,l) in made] for n in H.NAMES})
+    import homeplan; save_(sys.argv[1]+'/homes.gz',(1,2,3),{k:v for k,v in made.items() if k[1]},H.NAMES,plan=homeplan.PLAN); [save_(f'{sys.argv[1]}/home-{n}.gz',(0,),made,[n]) for n in names if (n,0) in made]
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
 elif __name__=='__main__' and sys.argv[2:]==['rest']: # where one rests: campfire, billy, brazier, warm spring (rest.py): OUT/rest.gz and rest-s.gz

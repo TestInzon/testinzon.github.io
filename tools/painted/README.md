@@ -11,3 +11,10 @@ Things in the painted, stylised look (13pages/style-check.md), made in code with
 ## Doors and signs of the activities (30 Dec 2026)
 `leafdoor()`, `gateshow()`, `barndoor()` and the six `sign…()` in village.py; where each one hangs: `FITS` in tools/blender/places/square.py (`fit_()` puts it on its house). village-painted.js draws them as one piece (`FIT`), fine within 13 m.
 A small shape with a meaning never goes into the baked houses: their light file grinds it down. In here `lathe`, `sweep` and `tube` take fewer points from afar: give round things as many as `hoop()` does. `node tests/check-v2-doors.js` lays the fine and the plain model over each other; `node tests/things.mjs painted` looks for loose parts (what hangs on a house has `"wall"` in tests/models-allow.json).
+
+## The village's houses (30 Dec 2026)
+Five Australian kinds, our own designs: `homes.py` draws `queenslander()`, `federation()`, `terrace()` (and one of them alone, `townhouse`), `beach()` and `homestead()`, each in four finenesses (`FINE` 0 to 3: the same house with fewer points, never another one). `homeplan.py` says in numbers where one walks, where the door and the bell are, what smokes, and which other colours a house may wear.
+- After a change: `python3 pack.py OUT homes [kind ...]`, copy `OUT/home*.gz` to `places3d/`. `homes.gz` (1 to 3) is for everybody, `home-KIND.gz` (0) only for strong devices near one.
+- Where they stand: `tools/blender/places/square.py` (`home()`, `fits()`, `lookless()`: no two neighbours alike), then the bake, `even.py`, `tools/lighten.mjs`, `paths.py`, `tools/settle.mjs`, `trees.py`, `node tests/unseen.mjs write`, `node tools/tops.mjs`.
+- `village-houses.js` draws all of them as one thing. Colours by slot: 1 walls, 2 roof, 3 door and shutters, 4 rails and lace; a colour is kept by its light and shade, so paint in tones of one colour.
+- Checks: `node tests/check-v2-houses.js`, `node tests/things.mjs homes`, then ground-under, village-whole, unseen, reach and village-light.

@@ -261,6 +261,37 @@ def put_(s,p,m=None,tint=None,**o):
     if o.get('lo'): return s
     THINGS.append((g[0],g[1],np.array(m,float))); return _put(W['ghost'],p,m,tint)
 Piece.put=put_
+# ── the houses people live in ── (30 Dec 2026: the owner chose all five Australian kinds.) tools/painted/homes.py draws them, homeplan.py says where one walks on them, village-houses.js shows them; here is what stands
+# where, and their plain shapes for the shade. No two neighbours alike: HOME counts on through each kind's looks. A mirrored house has every x the other way round.
+import homeshape
+PLAN=homeshape.PLAN; HOMES=[]; NLOOK={}
+def home(kind,look=0,mir=0,l=2):
+    V,F=homeshape.shape(kind,l); V=V.copy()
+    if mir: V[:,0]*=-1; F=F[:,::-1]
+    pc=Piece(); pc.add((V,F),'#cfc0a8',var=0); pc.ghost=('home',(kind,look,mir)); return pc
+def corners(kind,mir,x,z,ry,gap=0,steps=1,n=None): # the house's foot (and its steps) on the ground: points n metres apart, or its four corners
+    x0,x1,z0,z1=PLAN[kind]['foot']; z1=max(z1,PLAN[kind]['front']) if steps else z1; a=np.linspace(x0-gap,x1+gap,2 if n is None else max(2,int((x1-x0+2*gap)/n)+1)); b=np.linspace(z0-gap,z1+gap,2 if n is None else max(2,int((z1-z0+2*gap)/n)+1)); c,s=math.cos(ry),math.sin(ry); return [(x+(-u if mir else u)*c+v*s,z-(-u if mir else u)*s+v*c) for u in a for v in b]
+def settle(kind,x,y,z,ry,at,meta,look=None,mir=0,chim=1,l=2,base=2.6): # one house: what stops whoever walks, its shade, a stone foot where the land falls away, its smoke
+    look=NLOOK.get(kind,0) if look is None else look; NLOOK[kind]=look+1; look%=len(PLAN[kind]['looks']); m=M((x,y,z),(0,ry,0)); W[at].put(home(kind,look,mir,l),m); HOMES.append((kind,x,y,z,ry,mir)); x0,x1,z0,z1=PLAN[kind]['foot']; k=-1 if mir else 1
+    if base: a,b=sorted((k*(x0+.12),k*(x1-.12))); W[at].add(box(b-a,base-.03,z1-z0-.3,.03),'#a79c98',m @ M(((a+b)/2,-(base+.03)/2,(z0+z1)/2)),var=.05)
+    c=m @ np.array([k*(x0+x1)/2,0,(z0+z1)/2,1]); SOLID.append(('r',float(c[0]),float(c[2]),ry,(x1-x0)/2,(z1-z0)/2))
+    for q in PLAN[kind]['chim'][:chim]: v=m @ np.array([k*q[0],q[1],q[2],1]); meta['chim'].append([round(float(t),2) for t in v[:3]])
+def fits(kind,mir,x,z,ry,ly,road=1.9): # is there room, and how high does it stand: its steps on the ground, nowhere more than a step of land inside its rooms, no foot too high in the air. None: no
+    P=corners(kind,mir,x,z,ry,.35,1,.9)
+    if any(offroad(*p)<road or stream.away(*p)<3.2 or min(math.hypot(p[0]-a,p[1]-b) for a,b in TREES12)<5.5 or math.hypot(*p)>EDGE-9 for p in P) or crowded(P): return None
+    c,s=math.cos(ry),math.sin(ry); f=PLAN[kind]['front']; u0=(PLAN[kind]['floors'] or [[-3.8,-3.4]])[0]; u=(u0[0]+u0[1])/2*(-1 if mir else 1); y=ly(x+u*c+f*s,z-u*s+f*c)-.03; H=[ly(*p) for p in corners(kind,mir,x,z,ry,0,0,1.)]
+    return y if max(H)-y<.34 and y-min(H)<1.1 else None
+def crowded(P): # does one of these points lie in anything that stands there
+    for q in SOLID:
+        if q[0]=='c':
+            if any(math.hypot(x-q[1],z-q[2])<q[3]+.25 for x,z in P): return True
+        elif q[0]=='r':
+            c,e=math.cos(q[3]),math.sin(q[3])
+            if any(abs((x-q[1])*c-(z-q[2])*e)<q[4]+.45 and abs((x-q[1])*e+(z-q[2])*c)<q[5]+.45 for x,z in P): return True
+    return any(math.hypot(x-q[0],z-q[1])<q[2]+.2 for q in DISCS for x,z in P)
+def lookless(kind,x,z): # the look that no house of the same kind close by wears
+    n=len(PLAN[kind]['looks']); near_=[(math.hypot(x-h[1],z-h[3]),h[6]) for h in PLACED if h[0]==kind]; return min(range(n),key=lambda i:(sum(1/(d+1) for d,l in near_ if l==i),(i*7+len(PLACED))%n))
+PLACED=[]
 # ── doors and signs of the activities ── (30 Dec 2026, the owner: "Door texture on the left here looks incomplete at least those black lines", "if that is meant to be a clock at the top there, the hand(s) are not
 # right".) Small shapes don't live through what makes the light file lighter (tools/lighten.mjs): a round door grew square there, a book was crumpled. They are painted pieces now, the same outline on every level
 # (tools/painted/village.py, by these names); what follows are only their plain shapes, for the shade. A sign's middle lies UP over its own foot.
@@ -339,14 +370,10 @@ def layout():
         if abs(V[k*2][0])<STAIR[0]-.2 and abs(V[k*2+2][0])<STAIR[0]-.2: continue
         a=k*2; F+=[(a,a+3,a+1),(a,a+2,a+3)]
     V=np.array(V); W[near(0.01,-19)].add((V,F),'#c0b2aa',var=0)
-    # houses round the south, like a horseshoe
-    kinds=['eaves','gable','shop','eaves','gable','eaves','shop','eaves','gable','shop']; k=0
-    for i in range(24):
-        a=-.36+i*.186; x,z=24.2*math.cos(a),24.2*math.sin(a)
-        if a>PI+.38: break
-        if min(abs(a+.17),abs(a-HP),abs(a-PI-.17))<.115 or offroad(x,z)<3.4 or min(abs(a-q[1]) for q in ACTS)<.215 or stream.away(x,z)<4.8: continue # (one house went where the river leaves the square)
-        rr=24.0+.5*R(i); x,z=rr*math.cos(a),rr*math.sin(a); ry=math.atan2(-x,-z); kd=kinds[k%10]; w=3.9+.5*R(i+3); m=M((x,gy(x,z)-.02,z),(0,ry,0),1.06); hh=3.6+.6*R(i+8); W[near(x,z)].put(house(i,w,hh,3.8,kd),m,paints(i)); W[near(x,z)].add(slab([(-w/2-.05,-2.6),(w/2+.05,-2.6),(w/2+.05,.03),(-w/2-.05,.03)],3.9,.0),'#a79c98',m @ M((0,0,0)),var=.05); SOLID.append(('r',x,z,ry,w/2+.35,2.5)); k+=1
-        gab=kd!='eaves'; c=m @ np.array([w*.28 if not gab else w*.24,hh+2.9,-3.8*(.16 if not gab else .22),1]); meta['chim'].append([round(float(q),2) for q in c[:3]])
+    # houses round the south, like a horseshoe: the first two one sees coming down the stairs are the Federation house and the Queenslander
+    def put_home(kind,x,y,z,ry,at,mir=0,look=None,**o): look=lookless(kind,x,z) if look is None else look; settle(kind,x,y,z,ry,at,meta,look,mir,**o); PLACED.append((kind,x,y,z,ry,mir,look))
+    for kind,a,rr,mir,look in (('federation',.965,24.7,0,0),('queenslander',1.262,24.7,0,0),('terrace',1.895,24.7,0,0),('queenslander',2.192,24.7,1,2),('townhouse',PI+.030,24.3,0,1)):
+        x,z=rr*math.cos(a),rr*math.sin(a); put_home(kind,x,gy(x*.9,z*.9)-.02,z,math.atan2(-x,-z),near(x,z),mir,look,l=1)
     # the houses of the activities: their doors, and a path from the square to each
     def tiles(a):
         ux,uz=math.cos(a),math.sin(a); DOORS_.append((ux,uz))
@@ -393,6 +420,10 @@ def layout():
             if q[0]=='c' and math.hypot(x-q[1],z-q[2])<q[3]+.12: return True
             if q[0]=='r': a,b=x-q[1],z-q[2]; c,e=math.cos(q[3]),math.sin(q[3]); 
             if q[0]=='r' and abs(a*c-b*e)<q[4]+.15 and abs(a*e+b*c)<q[5]+.15: return True
+        for kd,a,_,b,ry,mir in HOMES: # their steps and pots
+            P_=PLAN[kd]; c,e=math.cos(ry),math.sin(ry); u=((x-a)*c-(z-b)*e)*(-1 if mir else 1); v=(x-a)*e+(z-b)*c
+            if P_['foot'][0]-.3<u<P_['foot'][1]+.3 and P_['foot'][2]-.5<v<P_['front']+.35: return True
+        if any(n_=='bush_' and math.hypot(x-m_[0,3],z-m_[2,3])<.62*math.hypot(m_[0,0],m_[2,0]) for n_,_,m_ in THINGS): return True # a flower in the dark of a bush is black
         return any(math.hypot(x-q[0],z-q[1])<q[2]+.12 for q in DISCS)
     GREEN=[] # grass and flowers come last, when it is known what stands there
     def tuft(*a): GREEN.append(a)
@@ -469,20 +500,32 @@ def layout():
         if z>float(river(x))+10.8 and offroad(x,z)>1.6 and not (abs(x)<7 and z>-27) and math.hypot(x+17,z+39.5)>3.3 and noise(x/5,z/5)>-.25: tuft(x,z,park(x,z),i,1.25)
     for i in range(26): # rushes and stones at the water's edge
         for s in (1,-1): x=-46+i*3.8+R(i)*2; z=float(river(x))+s*(9.6+R(i+9)*.7); stream.away(x,z)<3 or SOLID.append(('c',x,z,(.34+.3*R(i+s))*1.15)) or W[park(x,z)].put(rock_(.34+.3*R(i+s),['#b8b0ac','#a49c9a','#c9c1bb'][i%3]),M((x,WATER+.02,z),(0,i,0),(1.2,1,.95))) if abs(x-bx)>4 and math.hypot(x-jx,z-jz)>3 else 0
-    ci=20; tk=[]
-    for ri in (1,2,3):
+    x,z=-18.6,-50.3; put_home('beach',x,gy(x,z+1.4)-.03,z,0,park(x,z)); tk0=[(x+u,z,2.4) for u in (-3.6,-1.2,1.2,3.6)] # the beach boxes on the river's bank, their doors to the path
+    tk=tk0; KINDS=['federation','terrace','queenslander','townhouse','federation','homestead','queenslander','townhouse']; ci=0
+    def other(x,z,k,no=()): # a kind no house close by has
+        near_={h[0] for h in PLACED if math.hypot(h[1]-x,h[3]-z)<13}; return [q for q in KINDS[k%8:]+KINDS[:k%8] if q not in near_ and q not in no]
+    for ri in (3,1,2): # the streets: each house looks at its road, its steps end a little way from it
         P=RC[ri]; s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); at=lambda q:np.array([np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1])])
-        for k in range(6):
-            for sd in (1,-1):
-                q=12.+k*6.+(.8 if sd>0 else 0)+R(ci); p=at(q); d=at(q+.5)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; c=p+o*(4.7+R(ci+3)*1.0); x,z=c; ci+=1
-                if offroad(x,z)<3.6 or stream.away(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-a,z-b)<3.2+e for a,b,e in tk): continue
-                tk.append((x,z,2.0)); ry=math.atan2(-o[0],-o[1]); W[park(x,z)].put(cottage(ci,3.8+R(ci+1)*.8),M((x,min(gy(x+a_,z+b_) for a_ in (-2,0,2) for b_ in (-2,0,2))-.02,z),(0,ry,0),1.08),paints(ci)); SOLID.append(('r',x,z,ry,2.5,2.1)); taken.append((x,z,3)); meta['chim'].append([round(x,2),round(gy(x,z)+6.4,2),round(z,2)]) if k<3 else 0
-            if k%2==0: # beside the road, on whichever side no house is close (29 Dec 2026: two stood in the middle of it)
-                q=at(12+k*6.+2.6); d=at(12+k*6.+3.1)-q; d/=np.hypot(*d); x,z=max((q+np.array([-d[1],d[0]])*sd_*2.45 for sd_ in ((1,-1) if k%4==0 else (-1,1))),key=lambda c:min([2.4 if stream.away(*c)>2 else 0,offroad(*c)]+[math.hypot(c[0]-a,c[1]-b)-e for a,b,e in tk])); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
-    for i in range(30):
-        a=.05+R(i+800)*(PI-.1); r=31+R(i+900)*15; x,z=r*math.cos(a),r*math.sin(a)
-        if offroad(x,z)<6 or min(math.hypot(x-a,z-b) for a,b in TREES12)<9 or any(math.hypot(x-p,z-q)<3.6+e for p,q,e in tk): continue
-        tk.append((x,z,2.2)); W[far(x,z)].put(cottage(i+70),M((x,min(gy(x+a_,z+b_) for a_ in (-2,0,2) for b_ in (-2,0,2))-.02,z),(0,R(i)*6,0)),paints(i+4)); taken.append((x,z,3))
+        for sd in (1,-1):
+            q=13.
+            while q<50:
+                done=False
+                for kind in dict.fromkeys(other(*at(q),ci)):
+                    p=at(q+PLAN[kind]['side']); d=at(q+PLAN[kind]['side']+.6)-p; d/=np.hypot(*d); o=np.array([-d[1],d[0]])*sd; x,z=p+o*(PLAN[kind]['front']+2.15+.5*R(ci+3)); ry=math.atan2(-o[0],-o[1]); mir=ci%2; y=fits(kind,mir,x,z,ry,gy)
+                    if y is None: continue
+                    put_home(kind,x,y,z,ry,park(x,z),mir,chim=1 if q<30 else 0); tk+=[(*c_,.6) for c_ in corners(kind,mir,x,z,ry)]+[(x,z,3.4)]; taken.append((x,z,PLAN[kind]['side']+.6)); q+=2*PLAN[kind]['side']+.5; done=True; break
+                ci+=1
+                if not done: q+=1.2
+        for k in range(0,6,2): # a lamp beside the road, on whichever side no house is close (29 Dec 2026: two stood in the middle of it)
+                side=lambda t:(lambda q,d:(q,d/np.hypot(*d)))(at(t),at(t+.5)-at(t)); x,z=max((q+np.array([-d[1],d[0]])*sd_*2.45 for dt in (0,.7,-.7,1.4,-1.4,2.1,-2.1,2.8,-2.8) for q,d in [side(12+k*6.+2.6+dt)] for sd_ in ((1,-1) if k%4==0 else (-1,1))),key=lambda c:min([2.4 if stream.away(*c)>2 else 0,offroad(*c)]+[math.hypot(c[0]-a,c[1]-b)-e for a,b,e in tk]+[math.hypot(c[0]-h_[1]-math.sin(h_[4])*(PLAN[h_[0]]['front']+.4),c[1]-h_[3]-math.cos(h_[4])*(PLAN[h_[0]]['front']+.4))-1.9 for h_ in PLACED])); W[park(x,z)].put(lamppost(2.9),M((x,gy(x,z),z))); meta['glow'].append([round(x,2),round(gy(x,z)+3.28,2),round(z,2),.8]); SOLID.append(('c',x,z,.48))
+    n=0
+    for i in range(160): # and between the streets, wherever there is room, turned to the square
+        a=.05+R(i+800)*(PI-.1); r=34+R(i+900)*17; x,z=r*math.cos(a),r*math.sin(a); L_=other(x,z,i,('terrace','townhouse'))
+        if n>=11 or not L_: continue
+        kind=L_[0]; ry=math.atan2(-x,-z)+(R(i)-.5)*.9; y=fits(kind,i%2,x,z,ry,gy,3.2)
+        if y is None: continue
+        put_home(kind,x,y,z,ry,far(x,z),i%2,chim=0); tk+=[(*c_,.6) for c_ in corners(kind,i%2,x,z,ry)]+[(x,z,3.4)]; taken.append((x,z,PLAN[kind]['side']+.6)); n+=1
+    print('houses in the village',len(PLACED))
     # ---- farms, hedges, woods: they come last ----
     C_=.5; gx_=np.arange(-114,114.01,C_); X_,Z_=np.meshgrid(gx_,gx_); LD=drawn(X_,Z_,C_); LD=np.where(LD<-90,np.array(ground(X_,Z_)),LD) # the land as it is drawn: what stands on it stands on that
     def ly(x,z): u=min(len(gx_)-1.001,max(0,(x+114)/C_)); v=min(len(gx_)-1.001,max(0,(z+114)/C_)); i,j=int(u),int(v); u-=i; v-=j; return float((LD[j,i]*(1-u)+LD[j,i+1]*u)*(1-v)+(LD[j+1,i]*(1-u)+LD[j+1,i+1]*u)*v)
@@ -491,12 +534,14 @@ def layout():
     away_=lambda x,z:min(math.hypot(x+50,z+40)-10,math.hypot(x-30,z+90)-14,stream.away(x,z)-3,abs(z-float(river(x)))-11.5); homes=[]
     for i,(x0,z0) in enumerate([(-62,-84),(64,-80),(-84,20),(78,38),(-48,74),(40,84),(-22,-92)]):
         n=0
-        for k in range(40):
+        for k in range(70):
             if n>=(4,5)[i%2]: break
             x,z=x0+(R(i*41+k)-.5)*32,z0+(R(i*37+k+40)-.5)*26
-            if abs(z-river(x))<17 or offroad(x,z)<5.5 or math.hypot(x,z)>EDGE-14 or away_(x,z)<3 or any(math.hypot(x-p,z-q)<8.6 for p,q in homes) or any(math.hypot(x-p,z-q)<3.4+e for p,q,e in taken+tk): continue
-            q=ROADPTS[np.argmin(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))]; ry=math.atan2(q[0]-x,q[1]-z)+(R(k+i)-.5)*.6; y=foot(x,z,2.1); W[far(x,z)].put(cottage(i*8+k+90,3.9+R(i+k)*.8),M((x,y+.05,z),(0,ry,0),1.06),paints(i*3+k)); SOLID.append(('r',x,z,ry,2.45,2.1)); homes.append((x,z)); taken.append((x,z,3.4)); n+=1
-            for j,(e,p) in enumerate(((3.6,log_(k)),(-3.5,bush_(k,1.3)),(-3.0,bush_(k+1,1.0)))): a=x+e*math.cos(ry)+(.6-j*.9)*math.sin(ry),z-e*math.sin(ry)+(.6-j*.9)*math.cos(ry); offroad(*a)>2.6 and W[far(*a)].put(p,M((a[0],ly(*a)-.03,a[1]),(0,ry+j,0)))
+            if abs(z-river(x))<17 or offroad(x,z)<5.5 or math.hypot(x,z)>EDGE-14 or away_(x,z)<3 or any(math.hypot(x-p,z-q)<10.5 for p,q in homes) or any(math.hypot(x-p,z-q)<3.4+e for p,q,e in taken+tk): continue
+            q=ROADPTS[np.argmin(np.hypot(ROADPTS[:,0]-x,ROADPTS[:,1]-z))]; ry=math.atan2(q[0]-x,q[1]-z)+(R(k+i)-.5)*.6; L_=[h for h in ('homestead','queenslander','federation','homestead','queenslander')[(n+i)%5:]+('homestead','queenslander','federation')[:(n+i)%5] if h not in {g[0] for g in PLACED if math.hypot(g[1]-x,g[3]-z)<14}]; kind=L_[0] if L_ else 'homestead'; y=fits(kind,k%2,x,z,ry,ly,3.)
+            if y is None: continue
+            put_home(kind,x,y,z,ry,far(x,z),k%2,chim=0); homes.append((x,z)); taken.append((x,z,PLAN[kind]['side']+.8)); n+=1
+            for j,(e,p) in enumerate(((6.6,log_(k)),(-6.0,bush_(k,1.3)),(-5.6,bush_(k+1,1.0)))): a=x+e*math.cos(ry)+(.6-j*.9)*math.sin(ry),z-e*math.sin(ry)+(.6-j*.9)*math.cos(ry); offroad(*a)>2.6 and W[far(*a)].put(p,M((a[0],ly(*a)-.03,a[1]),(0,ry+j,0)))
     print('houses out there',len(homes)); okf=lambda x,z:55<math.hypot(x,z)<EDGE-15 and offroad(x,z)>3.6 and away_(x,z)>4 and all(math.hypot(x-p,z-q)>5.2 for p,q in homes) and all(math.hypot(x-p,z-q)>4.4 for p,q,e in tk) and all(math.hypot(x-p,z-q)>4.5 for p,q in TREES12); crops=[]; plots=[]
     for x0,z0,x1,z1,i in rects:
         x,z=wx((x0+x1)/2,(z0+z1)/2); r=math.hypot(x,z)
@@ -612,9 +657,14 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
     # everywhere else one can go too (the owner, Dec 28: "best to not limit where we can go as much possible to not ruin immersion"): only what one sees stops anybody
     hit=stands(X0,Z0,C,nx,nz); by=hit.copy(); by[1:]|=hit[:-1]; by[:-1]|=hit[1:]; by[:,1:]|=hit[:,:-1]; by[:,:-1]|=hit[:,1:]; L=drawn(X,Z,C); land=~ok&~by&(r<OUT)&(r>PLAZA+.5)&(H>WATER-.42); soft=(r>27)&~on&~oj&~op&~over&(L>-90)&(np.abs(L-H)<2.2); H=np.where(soft,L,H); pv=np.zeros_like(on)
     for a,b,q,top in DISCS: m=(np.hypot(X-a,Z-b)<q)&(H<top+.25)&~over&dry; H[m]=np.maximum(H[m],top); pv|=m
-    ok|=land&(H>WATER-.42)
+    ok|=land&(H>WATER-.42); hv=np.zeros_like(ok)
     ok&=r>2.72+g; ok&=dry|over; ok|=over&(sd<4)
     for ux,uz in DOORS_: t=X*ux+Z*uz; s=-X*uz+Z*ux; ok|=(t>PLAZA-.8)&(t<21.7)&(np.abs(s)<1.25)
+    for kind,x,y,z,ry,mir in HOMES: # their stairs and verandahs
+        c,s_=math.cos(ry),math.sin(ry); u=((X-x)*c-(Z-z)*s_)*(-1 if mir else 1); v=(X-x)*s_+(Z-z)*c
+        for x0,x1,z0,z1,y0,y1 in PLAN[kind]['floors']: m=(u>x0)&(u<x1)&(v>z0)&(v<z1); t=(v-z0)/max(z1-z0,1e-6); H=np.where(m,y+y0+(y1-y0)*t,H); ok|=m; hv|=m
+        for x0,x1,z0,z1,y0,y1 in PLAN[kind]['floors']: # and the ground before their foot is free, however thick the newel posts look to a map of half metres
+            if y1<.1: ok|=(u>x0)&(u<x1)&(v>=z1)&(v<z1+1.)&(np.abs(H-y-y1)<.6)
     # only what hangs together with the square, and no step higher than one can go
     seen=np.zeros_like(ok); st=[(int((8-Z0)/C),int((0-X0)/C))]; seen[st[0]]=ok[st[0]]
     while st:
@@ -624,7 +674,7 @@ def walkmap(meta): # one byte of height and one bit of leave for each step of ha
             if 0<=p<nz and 0<=q<nx and ok[p,q] and not seen[p,q] and abs(H[p,q]-H[i,j])<.62: seen[p,q]=True; st.append((p,q))
     ok=seen; lo,hi=float(H[ok].min()),float(H[ok].max()); q=np.round((H-lo)/(hi-lo)*254).clip(0,254).astype(np.uint8); q[~ok]=255; print('walk',int(ok.sum())*C*C,'square metres; heights',round(lo,2),round(hi,2)); q2=np.diff(q.astype(np.int16),axis=1,prepend=0).astype(np.uint8)
     # what one stands on: 0 road, 1 stone, 2 grass, 3 sand, 4 wood, 5 snow, 6 water; written as runs (kind, how many)
-    kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op]=4; kd[pv]=1
+    kd=np.full(X.shape,2,np.uint8); kd[rd<1.95]=0; kd[(r<PLAZA+.5)|((np.abs(X)<STAIR[0]+.3)&(Z<STAIR[1]+1)&(Z>STAIR[2]-.4))]=1; kd[on]=1; kd[oj|op|hv]=4; kd[pv]=1
     for ux,uz in DOORS_: kd[(X*ux+Z*uz>PLAZA-.8)&(X*ux+Z*uz<22.4)&(np.abs(-X*uz+Z*ux)<1.5)]=1
     kd[(sd<sc+.25)&~over]=3; kd[(sd<sc+.25)&~over&(stream.S[sk]<stream.ONSQ)]=1; kd[over]=1; kd[(H<WATER+.2)&~oj&~on&~ok]=6; kd[(H<WATER+.2)&~oj&~on&ok&~over]=3; f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
