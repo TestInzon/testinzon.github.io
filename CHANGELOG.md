@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.902.0] — 2026-12-30 AEDT — Wommy's new car lamps are as light as the old ones
+
+- **Wommy's car**: the two chrome lamps at its sides look the same with far fewer faces; the car is within its limit again.
+
 ## ✨ [2.901.0] — 2026-12-30 AEDT — Roo, Wally, Koda and Wommy have a special move each
 
 - **move-core.js:** I.own, the button beside Jump, and what it does for s.who: crouch and spring, zig, race and nap, dig and ball; new letters in the line (modes q t b e, kinds p z j v h); seen() plays them for friends
