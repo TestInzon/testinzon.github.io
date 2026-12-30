@@ -95,6 +95,10 @@ var PARTS = [
     lead: ["Type the verses by heart. Every right word drives you forward.", "외운 구절을 입력하세요. 단어를 맞힐 때마다 앞으로 달려요."],
     blocks: [
       { show: "fv" },
+      { h: ["Two kinds of race", "두 가지 경주"], rows: [
+        ["pencil", ["Classic", "클래식"], ["Type the verse to move your car. Up to {room.showdown} players. The steps below are for this one.", "말씀을 입력하면 차가 달려요. 최대 {room.showdown}명까지 할 수 있어요. 아래 설명은 클래식이에요."]],
+        ["flag", ["Overworld", "오버월드"], ["Drive it yourself at the circuit of 13 Overworld, up to {fv.over} players. At every arch, pick the words that come next. After three laps you say the verse and seal it.", "13 오버월드 경주장에서 직접 운전해요. 최대 {fv.over}명이에요. 문마다 다음에 오는 말씀을 고르고, 세 바퀴를 돈 뒤 말씀을 외워 인쳐요."]],
+        ["users", ["Choose at the top of the lobby", "로비 맨 위에서 고르세요"], ["The host or a co-host picks, and everybody goes together. Afterwards you are back in the same lobby. Alone, you choose it before you start.", "호스트나 공동 호스트가 고르면 모두 함께 가요. 끝나면 같은 로비로 돌아와요. 혼자 할 때는 시작하기 전에 골라요."]] ] },
       { h: ["How it goes", "이렇게 해요"], steps: [
         [["Choose your verses", "구절을 고르세요"], ["Read them once more under Preview passage.", "본문 미리보기에서 한 번 더 읽어 보세요."]],
         [["Type from GO", "시작하면 입력하세요"], ["Commas and capital letters don't matter. Only typed words count.", "쉼표나 대소문자는 상관없어요. 직접 입력한 말만 인정돼요."]],

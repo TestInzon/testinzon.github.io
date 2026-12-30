@@ -155,7 +155,7 @@ function paint(){
   if (list._html !== html){ list._html = html; list.innerHTML = html; }
   list.hidden = !bots.length;
   $("soloCount").textContent = (bots.length + 1) + " / " + MAX;
-  $("soloAddBot").hidden = full;
+  $("soloAddBot").hidden = full; if (window.TPOverRace) TPOverRace.paintSolo();
   var go = $("soloBtn"), key = bots.length ? "sd.lv.start" : "sd.playSolo";
   if (go.getAttribute("data-i18n") !== key){ go.setAttribute("data-i18n", key); go.textContent = t(key); }
 }

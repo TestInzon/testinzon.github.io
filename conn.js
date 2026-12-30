@@ -87,7 +87,7 @@
   }
   function wanted(){ return holding() || now() < needUntil || anyFn("wanted"); }
   /* The sign-in page: everything there goes by plain request. */
-  function plainPage(){ return !plainFails && anyFn("plain"); }
+  function plainPage(){ return !!window.TPLobbyRace /* the circuit over a lobby (over-race.js): the lobby has the connection */ || !plainFails && anyFn("plain"); }
   function shouldBeOnline(){
     if (plainPage()) return false;
     if (holding()) return true;                     /* never drop a match or lobby */
@@ -436,6 +436,7 @@
   setInterval(tick, 5000);
 
   window.TPConn = {
+    touched: function(){ onInput(); },   // somebody plays in a page of ours that lies over this one (fv-overworld.js)
     attach: function(db, opts){
       if (!db) return;
       for (var i = 0; i < dbs.length; i++) if (dbs[i].db === db) return;
@@ -444,7 +445,7 @@
       /* The places taken, and when 25, 50, 75 and 100 are reached (tally.js). */
       if (window.TPTally && dbs.length === 1){ try { TPTally.attach(db); } catch(e){} }
       if (window.TPPlain) TPPlain.attach(db, {
-        token: (opts || {}).token, feeds: function(){ return !plainPage(); }, only: plainPage,
+        token: (opts || {}).token, feeds: function(){ return !plainPage() || !!window.TPLobbyRace; } /* over-race.js: no connection, but an account like any page */, only: plainPage,
         connected: function(){ return connected; }, ever: function(){ return everConnected; }, since: function(){ return offSince; },
         works: function(){ if (plainFails && !connected && !turnedAway){ plainFails = false; } }, fails: function(){ if (!plainFails){ plainFails = true; tick(); } }
       });

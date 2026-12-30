@@ -10,9 +10,9 @@ import { THREE, TAU, clamp, lerp, ease, easeOut, back, rnd, soft, clearOf } from
 import { petals } from './mountain3d.js';
 import { lens } from './lens.js';
 import { hall, ROOM } from './stamp-hall.js';
-import { stride } from './walk3d.js?v=2.990.0';
-import { golden } from './golden3d.js?v=2.990.0';
-import { throneOf } from './throne3d.js?v=2.990.0';
+import { stride } from './walk3d.js?v=2.991.0';
+import { golden } from './golden3d.js?v=2.991.0';
+import { throneOf } from './throne3d.js?v=2.991.0';
 export const ORDER = ['treefruit', 'lifeshield', 'mannajar', 'namestone', 'scepter', 'daystar', 'whiterobe', 'lifebook', 'pillar', 'threenames', 'throneseat', 'lifecrown'];
 export const T = { stand: 4000, turn: 5000, first: 5450, each: 2000, crown: 26900, set: 30000, open: 32000, end: 40000 };
 export const at = i => i < 11 ? T.first + i * T.each + 450 : T.crown + 500;

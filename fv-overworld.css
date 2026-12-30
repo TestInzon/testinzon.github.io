@@ -1,0 +1,45 @@
+/* fv-overworld.css: Classic or Overworld (fv-overworld.js). Two pictures side by side at the top of the lobby, in the look of the race track's (race-track.css), and what lies over the lobby while everybody goes to the circuit */
+.ow{ min-width:0; container-type:inline-size; }
+.ow[hidden], .ow [hidden]{ display:none; }
+#soloKind{ margin:0 0 22px; }
+.lv3-main > .ow{ margin-bottom:22px; }
+.ow-ask{ margin:0 0 10px; font-size:1.06rem; font-weight:700; line-height:1.3; }
+.ow-cards{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:clamp(8px, 2.6cqw, 16px); }
+body.game-page #stageMain .ow-cards .ow-card, body.game-page #stageMain .ow-cards .ow-card:hover{ position:relative; display:flex; flex-direction:column; align-items:stretch; margin:0; padding:0; min-width:0; min-height:0; overflow:hidden; border-radius:18px; border:3px solid var(--border-strong);
+  background:var(--inset); color:var(--ink); text-align:left; box-shadow:none; letter-spacing:0; white-space:normal; font-family:"Lexend","Noto Sans KR",sans-serif; }
+body.game-page #stageMain .ow-cards .ow-card.mine{ border-color:var(--accent); background:var(--accent); color:var(--on-accent); }      /* ground and frame in one colour, or a hairline shows in the round corners */
+.ow-card > img{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.ow-card > span{ display:block; padding:9px 13px 12px; }
+.ow-card b{ display:block; font-size:1.08rem; font-weight:700; line-height:1.25; }
+.ow-card small{ display:block; margin-top:3px; font-size:.88rem; font-weight:400; line-height:1.4; color:inherit; text-wrap:pretty; }
+.ow-card i{ font-style:normal; white-space:nowrap; }
+.ow.is-set .ow-card{ cursor:default; }
+@container (max-width:420px){ .ow-card > span{ padding:8px 9px 10px; } .ow-card b{ font-size:1rem; } .ow-card small{ font-size:.84rem; line-height:1.36; } .ow-card > img{ aspect-ratio:3/2; } }
+.ow-note, .ow-verse, .ow-out{ margin:10px 0 0; font-size:.95rem; line-height:1.45; text-wrap:pretty; }
+.ow-verse{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+body.game-page #stageMain .ow-other{ display:inline-flex; align-items:center; gap:7px; min-height:44px; margin:0; padding:7px 15px; border-radius:999px; font-size:.92rem; }
+.ow-out{ display:flex; align-items:center; gap:10px; padding:9px 13px; border-radius:14px; background:var(--inset); }
+.ow-faces, .ow-crew{ display:flex; flex:none; } .ow-faces .avatar-img{ width:30px; height:30px; border-radius:50%; margin-left:-9px; box-sizing:border-box; border:2px solid var(--surface, #FFF); } .ow-faces .avatar-img:first-child{ margin-left:0; }
+@container (max-width:420px){ .ow-out{ flex-wrap:wrap; } }
+/* what only Classic knows isn't asked while Overworld is picked: the track, rounds, the counter, teams, hidden words, the ghost */
+#lobbyPanel.is-over :is(#lobbyTrack, .lobby-rounds-row, #lobbyLiveRow, #lobbyTeamsRow, #teamBar, #hidePctWrap, .tm-group, .tm-chip), #setupPanel.is-over :is(#soloTrack, .su-more, #hidePctWrap){ display:none !important; }
+@media (max-width:1099px){ #lobbyPanel.lv3 #lobbyKind{ grid-area:kind; margin:0; } #stageRoot[data-stage="pregame"] #lobbyPanel.lv3:has(#lobbyKind):has(#lobbyTrack){ grid-template-areas:"title" "kind" "place" "players" "settings" "code" "chat"; } #stageRoot[data-stage="pregame"] #lobbyPanel.lv3.is-over:has(#lobbyKind):has(#lobbyTrack){ grid-template-areas:"title" "kind" "players" "settings" "code" "chat"; } }
+@media (min-width:1000px){ #stageRoot[data-stage="pregame"][data-choosestep="solo"] .is-over .su-cols{ display:block; } }
+
+/* ── over the lobby ── the lobby stays as it is under it, but nothing of it is drawn meanwhile */
+.ow-stage{ position:fixed; left:0; top:0; width:100%; height:100dvh; box-shadow:0 140px 0 #101b2b; z-index:2147482000; background:#101b2b; opacity:0; transition:opacity .36s ease; overflow:hidden; }
+.ow-stage.on{ opacity:1; } .ow-stage.off{ opacity:0; pointer-events:none; }
+.ow-frame{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#101b2b; }
+html.ow-busy, html.ow-busy body{ overflow:hidden; }
+html.ow-on body > :not(.ow-stage){ display:none !important; }
+.ow-cover{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:18px; box-sizing:border-box; transition:opacity .55s ease, visibility 0s linear .55s; }
+.ow-cover img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.ow-stage.is-there .ow-cover{ opacity:0; visibility:hidden; pointer-events:none; }
+.ow-box{ --scroll-in:28px; position:relative; box-sizing:border-box; width:min(100%, 420px); max-height:100%; overflow:auto; padding:22px 24px 20px; border-radius:28px; background:#FFF8E9; color:#3A2B18; text-align:center; box-shadow:0 14px 40px rgba(10,20,40,.34); font-family:"Lexend","Noto Sans KR",sans-serif; }
+.ow-box h2{ margin:0; font-size:1.36rem; font-weight:700; line-height:1.25; color:inherit; text-wrap:balance; } .ow-box p{ margin:0; color:inherit; } .ow-ref{ margin-top:5px !important; font-size:1.02rem; }
+.ow-bar{ height:14px; margin:16px 0 0; border-radius:999px; background:#EBDDC2; overflow:hidden; } .ow-bar i{ display:block; height:100%; width:4%; border-radius:999px; background:#0A62D0; transition:width .7s cubic-bezier(.3,.7,.3,1); }
+.ow-crew{ flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; } .ow-crew span{ position:relative; width:42px; height:42px; border-radius:50%; opacity:.5; transition:opacity .3s ease; } .ow-crew span.is-here{ opacity:1; box-shadow:0 0 0 3px #2E9E5B; } .ow-crew .avatar-img{ width:42px; height:42px; border-radius:50%; display:block; }
+.ow-slow{ margin-top:14px !important; font-size:.94rem; line-height:1.45; }
+body .ow-stage .ow-stay{ display:inline-block; margin:16px 0 0; min-height:46px; padding:9px 22px; border-radius:999px; border:2px solid #CDB891; background:#FFFDF7; color:#3A2B18; font:600 1rem/1.2 "Lexend","Noto Sans KR",sans-serif; cursor:pointer; box-shadow:none; }
+@media (max-height:420px){ .ow-box{ padding:14px 20px 12px; } .ow-bar{ margin-top:10px; } .ow-crew, body .ow-stage .ow-stay{ margin-top:10px; } }
+@media (prefers-reduced-motion: reduce){ .ow-stage, .ow-cover, .ow-bar i{ transition:none; } }

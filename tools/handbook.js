@@ -43,7 +43,7 @@ function numbers(){
   const steps = fv("SESSION_LADDER"); if (steps.length !== 5) throw new Error("Fast & Victorious pays other places now: its handbook part speaks of five");
   steps.forEach((n, i) => { N["fv.p" + (i + 1)] = n; });
   Object.assign(N, { "fv.rest": fv("SESSION_FINISH_POINTS"), "fv.perfect": fv("SESSION_BONUS_PERFECT"), "fv.under": fv("SESSION_BONUS_UNDER_TARGET"), "fv.wpm": fv("TARGET_TIME_WPM").typing, "fv.grace": fv("MP_GRACE_MIN_MS") / 1000,
-    "fv.rounds": fv("SD_ROUNDS_START"), "fv.tracks": fs.readdirSync(path.join(root, "race-tracks")).filter(f => f.endsWith(".js")).length });
+    "fv.rounds": fv("SD_ROUNDS_START"), "fv.over": value("fv-overworld.js", "MOST"), "fv.tracks": fs.readdirSync(path.join(root, "race-tracks")).filter(f => f.endsWith(".js")).length });
   const deb = imp("IMP_DEBATE_MS");
   Object.assign(N, { "imp.words": imp("IMP_MAX_CLUE_WORDS"), "imp.clue": imp("IMP_CLUE_MS") / 1000, "imp.debate": deb / 1000, "imp.vote": imp("IMP_VOTE_MS", { IMP_DEBATE_MS: deb }) / 1000,
     "imp.two": rounds("IMP_TWO_MIN"), "imp.days": rounds("IMP_DAYS"), "imp.days1": rounds("IMP_DAYS_ONE"), "imp.stand": rounds("IMP_STAND_MS") / 1000, "imp.guard": rounds("IMP_GUARD_MIN"), "imp.watch": rounds("IMP_WATCH_MIN"),

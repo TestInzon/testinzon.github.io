@@ -23,6 +23,7 @@ const files = { "app-common.js": dict(read("app-common.js")), "origin.html": dic
 check("dictionaries read", Object.keys(files["app-common.js"]).length > 900 && Object.keys(files["origin.html"]).length > 100 && Object.keys(files["review.js"]).length > 20);
 // Counts that can never be 1, each with its reason.
 const NEVER_ONE = {
+  "ow.most": "how many a race takes, 8 or 30",
   "sayQ_passage_beyond": "the chapters of Revelation, 22", "sayQ_passage_verses": "a chapter's verses, 8 at least", "sayQ_passage_versesO": "a chapter's verses, 8 at least", "sayQ_min_least": "the shortest study day, 5 minutes",
   "acct.maxReached": "the device limit, MAX_ACCOUNTS = 5",
   "val.descMax": "the description limit, 100 characters",

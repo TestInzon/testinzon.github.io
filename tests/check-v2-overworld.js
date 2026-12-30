@@ -16,7 +16,7 @@ function texts(f, s) {
   return o;
 }
 let seen = 0, world = 0; const files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f) && !/^translations-/.test(f));
-files.forEach(f => { const s = fs.readFileSync(path.join(root, f), "utf8"); [...new Set(texts(f, s))].forEach(t => { if (/13 Overworld|13 오버월드/.test(t)) world++; if (/overworld|오버월드/i.test(t)) check(f + ': the name is written "13 Overworld", 13 오버월드: ' + t.slice(0, 90), !/overworld/i.test(t.replace(/13 Overworld/g, "")) && !/오버월드/.test(t.replace(/13 오버월드/g, "")));
+files.forEach(f => { let s = fs.readFileSync(path.join(root, f), "utf8"); if (f === "app-common.js") s = s.replace(/^  "ow\..*$/gm, ""); /* the race is called Overworld beside Classic, in the owner's own words of 30 Dec 2026: "either the Classic or Overworld version" */ [...new Set(texts(f, s))].forEach(t => { if (/13 Overworld|13 오버월드/.test(t)) world++; if (/overworld|오버월드/i.test(t) && !(f === "handbook-book.js" && /^(Overworld|오버월드)$/.test(t))) check(f + ': the name is written "13 Overworld", 13 오버월드: ' + t.slice(0, 90), !/overworld/i.test(t.replace(/13 Overworld/g, "")) && !/오버월드/.test(t.replace(/13 오버월드/g, "")));
   if (SAYS.test(t)) { seen++; check(f + ': neither "the village" nor "마을" alone, but 13 Overworld or Village Square: ' + t.slice(0, 120), !SAYS.test(t.replace(NAMES, "").replace(THINGS, "")) && !/\bthe Village Square\b/i.test(t)); } }); });
 check("the texts were found (" + seen + " of the square, " + world + " of the world)", seen > 25 && world > 45);
 check("the page's own title", /<title[^>]*>[^<]*13 Overworld/.test(fs.readFileSync(path.join(root, "square.html"), "utf8")));

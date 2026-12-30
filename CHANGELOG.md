@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.991.0] — 2026-12-30 AEDT — Fast & Victorious: choose Classic or Overworld
+
+- **fv-overworld.js, fv-overworld.css (new):** the choice at the top of the lobby and of the set-up, two picture cards; Classic is picked already. Everything around it: which verse fits the road, who may be along, the way to the circuit and back, the last race in one line. Off in one step: `ON = false` in fv-overworld.js
+- **over-race.js (new):** the circuit's page while a lobby races on it. The lobby stays open underneath, with its seats, its chat and its one connection; the circuit opens over it in a page of our own, which takes no connection and meets nobody of 13 Overworld
+- **The race itself** is the circuit's own way in for lobbies (circuit-race.js, v2.964.0), unchanged
+- **fast-victorious.html:** the choice, the start, eight seats while Overworld is picked; settings only Classic knows are hidden meanwhile
+- **square.js, square.html, conn.js:** a lobby's race loads the way to the circuit and the verse, not the villagers, the shops or the tree
+- **assets/tracks/kind-*.webp, over-cover*.webp (new):** the two cards in English and Korean, and the picture on the way
+- **app-common.js:** 30 lines, English and Korean; **handbook-book.js, tools/handbook.js:** "Two kinds of race" 두 가지 경주
+- **tests/check-v2-race-choice.js, tests/race-choice.mjs (new)**
+- **Status:** On Test, not on Live. No Firebase change; nothing new is stored with an account, only in the room (raceKind, raceVerse, raceNo, ow, players/ID/flat)
+
 ## 🐛 [2.990.0] — 2026-12-30 AEDT — The open menu covers the page behind it
 - Its ground was the pills' glass, 96 percent, and with Graphics on Low nothing is blurred: Home's words stood between its rows. Now a whole ground on every page and on Origin (`--panel`, `--panel-bg`); tests/check-v2-menu-places.js keeps it so.
 - "Back to your spot" in the bar stands on one line on phones, "Your spot" under 360 points.

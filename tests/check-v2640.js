@@ -73,7 +73,7 @@ for (const [p, s] of Object.entries(pages)){
   // The class of bug behind the move: travellers inside sections, not direct children.
   check(p + ": no code judges a lobby traveller by its direct parent", !/parentNode\.id !== "lobbyPanel"/.test(s) && !/chatEl\.parentNode === \$\("lobbyPanel"\)/.test(s));
   check(p + ": phones keep the lobby chat behind the chat button", /if \(!desktop\) put\("chatWrap", "sheetChat"\);/.test(s) && /sheetStages = d\.stage === "round" \|\| d\.stage === "results" \|\| d\.stage === "pregame"/.test(s));
-  check(p + ": open seats ride the player list in the lobby only", /room\.status === "lobby" && window\.TPLobby \? TPLobby\.openSeatsHTML\(players\.length, MP_MAX_PLAYERS\)/.test(s));
+  check(p + ": open seats ride the player list in the lobby only", /room\.status === "lobby" && window\.TPLobby \? TPLobby\.openSeatsHTML\(players\.length, (?:MP_MAX_PLAYERS|Math\.max\(players\.length, seatsNow\))\)/.test(s));
   check(p + ": seats carry the Host / Co-host badge", /TPLobby\.badgeHTML\(/.test(s));
   check(p + ": an empty session board hides in the lobby", /classList\.toggle\("is-empty", !any(Points)?\)/.test(s));
 }

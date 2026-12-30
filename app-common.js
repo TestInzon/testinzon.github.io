@@ -5169,6 +5169,35 @@ const RRG_STRINGS = {
   "tm.in": { en: "All in!", ko: "모두 끝!" },
   "imp.voteLast": { en: "Last chance to vote!", ko: "마지막 투표 기회예요!" },
   "imp.cineVoteSub": { en: "Secret until everyone has voted.", ko: "모두 투표할 때까지 비밀이에요." },
+  /* ── Classic or Overworld (fv-overworld.js) ── */
+  "ow.ask":       { en: "Which race shall we drive?", ko: "어떤 경주로 달릴까요?" },
+  "ow.asked":     { en: "The race the host picked", ko: "호스트가 고른 경주" },
+  "ow.classic":   { en: "Classic", ko: "클래식" },
+  "ow.classicP":  { en: "Type the verse to move your car.", ko: "말씀을 입력하면 차가 달려요." },
+  "ow.over":      { en: "Overworld", ko: "오버월드" },
+  "ow.overP":     { en: "Drive it yourself and pick the next words.", ko: "직접 운전하며 다음 말씀을 골라요." },
+  "ow.most":      { en: "Up to {n} players.", ko: "최대 {n}명." },
+  "ow.host":      { en: "The host picks the race.", ko: "경주는 호스트가 골라요." },
+  "ow.verse":     { en: "You race through {v}.", ko: "{v} 말씀으로 달려요." },
+  "ow.near":      { en: "The verses you picked don't fit three laps, so you race through {v}.", ko: "고른 구절은 세 바퀴에 맞지 않아서 {v} 말씀으로 달려요." },
+  "ow.chance":    { en: "The verse is drawn at the start.", ko: "구절은 시작할 때 뽑아요." },
+  "ow.other":     { en: "Another verse", ko: "다른 구절" },
+  "ow.many":      { en: "There are {n} of you and Overworld has room for 8, so you race Classic for now.", ko: "지금 {n}명이에요. 오버월드는 8명까지라서 지금은 클래식으로 달려요." },
+  "ow.flat":      { en: "{name}'s device can't show 3D, so you race Classic together.", ko: "{name} 님의 기기는 3D를 보여 줄 수 없어서 클래식으로 함께 달려요." },
+  "ow.flatMe":    { en: "This device can't show 3D, so you race Classic.", ko: "이 기기는 3D를 보여 줄 수 없어서 클래식으로 달려요." },
+  "ow.bots":      { en: "The road has room for 8, so {n} bots sit this one out.", ko: "길에는 8명까지 설 수 있어서 봇 {n}명은 쉬어요.", one: "The road has room for 8, so {n} bot sits this one out." },
+  "ow.on":        { en: "At the circuit now, with {v}. The next race starts from here.", ko: "지금 {v} 말씀으로 경주장에서 달리고 있어요. 다음 경주는 여기서 시작해요." },
+  "ow.wait":      { en: "Still at the circuit: {names}. Start when they're back.", ko: "아직 경주장에 있어요: {names}. 돌아오면 시작하세요." },
+  "ow.chat":      { en: "Off to the race day circuit!", ko: "경주장으로 출발해요!" },
+  "ow.go":        { en: "Off to the race day circuit!", ko: "경주장으로 출발해요!" },
+  "ow.stay":      { en: "Stay in the lobby", ko: "로비에 남기" },
+  "ow.stop":      { en: "Cancel", ko: "취소" },
+  "ow.slow":      { en: "This is taking longer than usual. The race waits for you a little.", ko: "평소보다 오래 걸리고 있어요. 경주가 조금 기다려 줘요." },
+  "ow.noGo":      { en: "The circuit didn't open on this device, so the next race here is Classic.", ko: "이 기기에서 경주장이 열리지 않았어요. 다음 경주는 클래식으로 달려요." },
+  "ow.late":      { en: "The circuit took too long to open here, so you're back in the lobby.", ko: "경주장을 여는 데 너무 오래 걸려서 로비로 돌아왔어요." },
+  "ow.one":       { en: "Everybody sealed {v}. We are one!", ko: "모두 함께 {v} 말씀을 인쳤어요. 우리는 하나!" },
+  "ow.sealed":    { en: "{n} of {m} sealed {v} in the last race.", ko: "지난 경주에서 {m}명 중 {n}명이 {v} 말씀을 인쳤어요." },
+  "ow.raced":     { en: "The last race went through {v}.", ko: "지난 경주는 {v} 말씀으로 달렸어요." },
   "trk.surprise":      { en: "A surprise", ko: "깜짝 트랙" },
   "trk.none":          { en: "No votes yet. Without one, a track is drawn at the start.", ko: "아직 투표가 없어요. 투표가 없으면 시작할 때 뽑아요." },
   "trk.level":         { en: "Level: {names}. One is drawn at the start.", ko: "동점이에요: {names}. 시작할 때 하나를 뽑아요." },
@@ -6686,7 +6715,7 @@ RRG.init = function(){
       return; // the next fire (signed out) renders the page
     }
     RRG._authResolved = true;   // v2.52.0 (conn.js)
-    if (!RRG._hostedLooked){ RRG._hostedLooked = true; setTimeout(RRG.clearHostedRooms, 4000); }
+    if (!RRG._hostedLooked && !window.TPLobbyRace){ RRG._hostedLooked = true; setTimeout(RRG.clearHostedRooms, 4000); }
     if (window.TPConn && window.TPConn._tick) setTimeout(window.TPConn._tick, 0);
     if (user){
       rrgLoadAccount(user).then(function(){
