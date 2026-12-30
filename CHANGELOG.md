@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 👀 [2.962.0] — 2026-12-30 AEDT — Through your own eyes you can look down at yourself
+
+- **New:** "Change view" in 13 Overworld: looking down shows one's own tummy, paws, feet and clothes, on foot, swimming, on a bench and in a boat, as it already did on every vehicle. All the way down one leans out and sees one's own toes. The head, hat and beak are never in the picture, and the shadow keeps them.
+- **New:** one can look nearly straight down now, not only halfway, and the view is as wide on foot as on a ride. Birds see their wings beside them in the air.
+- **Mended:** Lumi's own eyes sat too low, Sunny's too high. On a ride one could hardly look down a second time.
+- **Checks:** tests/own-body.mjs, all ten in all 310 outfits, standing and running: nothing in the way ahead, oneself on looking down, nobody seen from inside.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## ✨ [2.961.0] — 2026-12-30 AEDT — A harbour below Village Square, and the way to the open sea
 
 - **A harbour** (tools/painted/harbour.py, harbour3d.js, places3d/harbour*.gz): a wooden quay 45 m from the square with five sailing boats and two boats for six, flags, pennants, lamps, a boathouse and a sign to the lake, the beach and the open sea (EN and KO). With the two at the old jetty nine boats lie there; each goes back to its own berth as before.
