@@ -1,4 +1,4 @@
-/* coach.js · v2.905.0 · the emu who coaches on the village's grass: tells everybody what their own avatar can do best, and shows it
+/* coach.js · v2.907.0 · the emu who coaches on the village's grass: tells everybody what their own avatar can do best, and shows it
    ─────────────────────────────────────────────────────────────────
    The owner, 30 Dec 2026: "It will be good if every avatar has a shstick of their own, not just birds and water dwellers", and then "Maybe a quirky villager can inform
    about what each avatar can do? As their specialty moves".
@@ -58,7 +58,7 @@ root.TPCoach = function(o){
   /* from afar he is one small picture (villager-far.js); the real one is fetched when somebody comes up, and takes over a little nearer */
   var H = null, P = null, S3 = !V.light, SEE = S3 ? 15 : 13, coming = false;
   import("./villager-far.js" + o.v).then(function(D){ return D.far({ src: "assets/square/coach-far" + (S3 ? "" : "-light") + ".webp" + o.v, cell: [1.5, 2.4], light: !S3 }); })
-  .then(function(p){ if (dead) return p.end(); P = p; H = p.root.clone(false); H.name = "coach"; H.add(p.root); V.S.add(H); V.ground.put(H, AT[0], y, AT[1], AT[2]); V.shadow(H, { foot: [.8, .75], high: 2.1, tap: "coach" }); V.map.block(AT[0], AT[1], .45); TPMet.told(); })
+  .then(function(p){ if (dead) return p.end(); P = p; H = p.root.clone(false); H.name = "coach"; H.add(p.root); V.ground.put(H, AT[0], y, AT[1], AT[2]); V.map.block(AT[0], AT[1], .45); TPMet.told(); })
   .catch(function(e){ console.warn("coach", e); });
   function real(){ if (coming || M || !H) return; coming = true;
     import("./coach3d.js" + o.v).then(function(D){ return D.coach({ light: V.light, calm: o.calm, shadows: S3, now: RRG.serverNow() / 1000, floor: function(x, z){ var p = out(x, z); return V.map.height(p[0], p[1]) - y; },
@@ -67,7 +67,7 @@ root.TPCoach = function(o){
   function waits(){ return heard().indexOf(me().avatarId) < 0; }
   function marked(){ if (M) M.mark(waits()); TPMet.told(); }
   function near(d){ var m = V.G.me; return !!m && Math.hypot(m.x - AT[0], m.z - AT[1]) < d; }
-  var step = function(dt){ if (!H) return; var m = V.G.me, e = V.ground.eye(), d = Math.hypot(e[0] - AT[0], e[2] - AT[1]); if (d < SEE + 4) real(); var on = !!M && d < SEE + (M.root.visible ? 2 : 0); P.root.visible = !on; if (M) M.root.visible = on;
+  var step = function(dt){ if (!H) return; var m = V.G.me, e = V.ground.eye(), d = Math.hypot(e[0] - AT[0], e[2] - AT[1]); var there = d < (H.parent ? 39 : 37); if (there !== !!H.parent){ if (there){ V.S.add(H); V.shadow(H, { foot: [.8, .75], high: 2.1, tap: "coach" }); } else H.removeFromParent(); /* its shadow goes with it (square-walk.js) */ } if (!there) return; if (d < SEE + 4) real(); var on = !!M && d < SEE + (M.root.visible ? 2 : 0); P.root.visible = !on; if (M) M.root.visible = on;
     if (!on){ var dx = e[0] - AT[0], dz = e[2] - AT[1]; P.step([dx * cs - dz * sn, dx * sn + dz * cs], V.time, waits()); t = 0; return; }
     t += dt; var a = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; if (a < 8){ p = v = v || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(Math.min(t, .1)); t = 0; };
   V.also.push(step);

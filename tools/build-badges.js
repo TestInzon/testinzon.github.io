@@ -620,6 +620,14 @@ G.net = function(){ // The net held!: a great fish leaps, and the count of that 
     '<path d="M50 30 C56 38 56 54 50 62" fill="none" stroke-width="2.800"/><path data-k="1" d="M60 48 C68 46 73 50 74 56 C67 58 61 55 60 48 Z" fill="#FF7A2B" stroke-width="2.600"/><circle cx="39" cy="42" r="5.200" fill="#fff" stroke-width="2.400"/><circle cx="38" cy="42.500" r="2" fill="' + INK + '" stroke="none"/><path d="M27 51 C31 54 35 54 38 52" fill="none" stroke-width="2.400"/></g>' +
     '<g transform="translate(-4 1)"><rect data-k="1" x="31" y="73" width="74" height="33" rx="8" fill="#FFF6E0"/><path d="' + n + '" fill="none" stroke="#C4501B" stroke-width="5.200"/></g>' + sparkle(106, 60, 5.4) + sparkle(27, 23, 5.4);
 };
+G.course = function(){ // Finish the race! (2 Timothy 4:7): the wreath of whoever ran to the end, the finishing line, and the verse sealed
+  let o = ""; const leaf = function(a, side){ const r = a * Math.PI / 180, x = 64 + side * 33 * Math.sin(r), y = 60 - 33 * Math.cos(r); return '<path data-k="1" d="M0 0 C-7.5 -3.500 -7.5 -12 0 -17 C7.5 -12 7.5 -3.500 0 0 Z" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (side * (a - 62)).toFixed(0) + ')" fill="' + (a % 2 ? "#FFC21F" : "#FFD65C") + '" stroke-width="2.6"/>'; };
+  [-1, 1].forEach(function(s){ [134, 109, 84, 59, 34].forEach(function(a){ o += leaf(a, s); }); });
+  let band = ""; for (let j = 0; j < 2; j++) for (let i = 0; i < 12; i++) if ((i + j) % 2) band += '<rect x="' + (22 + i * 7) + '" y="' + (84 + j * 8) + '" width="7" height="8"/>';
+  return o + '<rect data-k="1" x="20.500" y="82.500" width="87" height="19" rx="4" fill="#fff"/><g fill="' + INK + '" stroke="none">' + band + '</g>' +
+    '<path data-k="1" d="M64 33 C70 32 73 36 78 37 C83 38 85 43 86 48 C87 53 91 56 90 61 C89 66 88 70 84 74 C80 78 77 81 71 82 C66 83 61 85 56 82 C51 80 46 79 43 74 C40 69 37 66 38 60 C39 55 39 50 42 45 C45 40 49 38 54 36 C57 35 60 33 64 33 Z" fill="#E8384F"/>' +
+    '<circle cx="64" cy="58.500" r="17.500" fill="#C9243C" stroke-width="2.4"/><path d="M55 58.500 L61.500 65.500 L74 51.500" fill="none" stroke="' + INK + '" stroke-width="10"/><path d="M55 58.500 L61.500 65.500 L74 51.500" fill="none" stroke="#fff" stroke-width="5.200"/>' + sparkle(64, 23, 5.4);
+};
 // ---------- "What's that verse again?" (where-places.js): the place itself, a whole land, a whole chapter ----------
 G.whPlace = function(){ // Found the place!: the open book, and the one line it is written on
   return '<path data-under="1" d="M64 89 C54 81 37 80 24 84 V95 C38 91 54 92 64 100 C74 92 90 91 104 95 V84 C91 80 74 81 64 89 Z" fill="#8A4B22"/>' +
@@ -763,6 +771,7 @@ const SET = [
   { key: "vl_met", name: "Two or three gathered!", glyph: G.met, disc: "#5CC4F5", rim: "together", fit: { s: 0.8, dy: 2 }, used: "vl_met" },
   { key: "stk_all", name: "Every good gift!", glyph: G.stk, disc: "#F58FB0", rim: "together", fit: { s: 0.82, dy: 1 }, used: "stk_all" },
   { key: "fi_net", name: "The net held!", glyph: G.net, disc: "#1F7FC9", rim: "together", fit: { s: 0.84, dy: 1 }, used: "fi_net" },
+  { key: "rc_race", name: "Finish the race!", glyph: G.course, disc: "#14919B", rim: "together", fit: { s: 0.86, dy: 1 }, used: "rc_race" },
   { key: "all_one", name: "We are one!", glyph: G.allOne, disc: "#1D3F9E", rim: "together", used: "all_one" },
   { key: "str_clean", name: "Without spot!", glyph: G.tSpot, disc: "#1F5FC8", rim: "stamp", fit: { s: 0.94 }, title: "clean" },
   { key: "str_sealed", name: "Sealed to the end!", glyph: G.tSealed, disc: "#3B79E0", rim: "stamp", fit: { s: 0.86 }, title: "sealed" },

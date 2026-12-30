@@ -81,7 +81,7 @@
   /* v2.449.0 (the owner, 26 Dec 2026: "the bell sound sometimes plays a minor note, can we make sure only cheerful sound"):
      a sound that says something good is a piece of C major, goes up, and is always at its true pitch: two per cent either way is
      a third of a semitone, which sits askew on the music. The wobble is for thuds, clicks and what is heard many times over. */
-  var TRUE = { chapelBell: 1, bell: 1, bellOff: 1, shell: 1, confirm: 1, toggleOn: 1, toggleOff: 1, join: 1, chat: 1, seal: 1, racePass: 1, stSeal: 1, stBest: 1 };
+  var TRUE = { chapelBell: 1, bell: 1, bellOff: 1, shell: 1, confirm: 1, toggleOn: 1, toggleOff: 1, join: 1, chat: 1, seal: 1, racePass: 1, raceBoost: 1, raceUp: 1, raceGift: 1, stSeal: 1, stBest: 1 };
   function jitter(name){ return TRUE[name] ? 1 : 1 + (Math.random() * 0.04 - 0.02); }
   /* And these are heard alone: the music steps back for them and comes up again. Laid over Impostor's tune, which is in A minor,
      the bell's C and E are two thirds of a minor chord. */
@@ -171,6 +171,10 @@
     racePass: [1500, function(t, j){ noise(t, 0.26, { freq: 500, to: 3200, gain: 0.07, q: 0.8, attack: 0.05 }); tone(N.G5 * j, t + 0.1, 0.09, { type: "triangle", gain: 0.08 }); tone(N.C6 * j, t + 0.18, 0.13, { type: "triangle", gain: 0.08 }); }],
     /* v2.270.0: somebody finishes from far back and their car shoots to the line */
     raceZoom: [600, function(t, j){ noise(t, 0.62, { freq: 320, to: 3400, gain: 0.12, q: 0.7, attack: 0.3 }); tone(N.C3, t, 0.6, { type: "sawtooth", gain: 0.07, to: 262, filter: 700 }); }],
+    /* v2.900.0: a push on the road (level 1 to 3): a breath of wind and notes that climb, a leap, a gift */
+    raceBoost:[140, function(t, j, o){ var l = o && o.level || 1, L = [[N.G4, N.C5], [N.G4, N.C5, N.E5], [N.C5, N.E5, N.G5, N.C6]][l - 1]; noise(t, 0.2 + l * 0.14, { freq: 420, to: 1800 + l * 900, gain: 0.05 + l * 0.022, q: 0.7, attack: 0.05 }); L.forEach(function(f, i){ tone(f, t + i * 0.055, i === L.length - 1 ? 0.2 : 0.09, { type: "triangle", gain: 0.075 + l * 0.012 }); }); }],
+    raceUp:   [300, function(t, j){ noise(t, 0.34, { freq: 700, to: 2600, gain: 0.07, q: 0.8, attack: 0.1 }); tone(N.C5, t, 0.3, { type: "triangle", gain: 0.09, to: N.G5 }); }],
+    raceGift: [200, function(t, j){ noise(t, 0.12, { freq: 2200, to: 5200, gain: 0.08, q: 0.8 }); [N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + 0.03 + i * 0.05, 0.16, { type: "triangle", gain: 0.09 }); }); }],
     racePassed:[1500,function(t, j){ noise(t, 0.3, { freq: 2600, to: 420, gain: 0.07, q: 0.8, attack: 0.05 }); }],
     /* Stamp the Word */
     stamp:    [60,  function(t, j){ noise(t, 0.07, { kind: "lowpass", freq: 900, gain: 0.3 }); tone(N.G5 * j, t + 0.01, 0.09, { type: "triangle", gain: 0.1 }); }],

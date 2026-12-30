@@ -45,6 +45,7 @@ var W = {
   wear:   ["To wear", "꾸미기"], colour: ["Colours", "색"], ride: ["To ride", "탈것"], home: ["For the garage", "차고"], shelves: ["Shelves", "종류"],
   offer:  ["Say a verse, and this page of the book is yours. {n} comes with it.", "말씀을 완성하면 이 장을 드려요. {n}도 함께 받아요."],
   offer0: ["Say a verse, and this page of the book is yours.", "말씀을 완성하면 이 장을 드려요."],
+  offerF: ["Your book is full already. Say a verse, and this is yours: {n}.", "책은 이미 다 모았어요. 말씀을 완성하면 이것을 드려요: {n}."],
   verse:  ["Say the verse", "말씀 완성하기"],
   yours:  ["Yours", "내 것"],
   pick:   ["Tap something to see it.", "마음에 드는 것을 눌러 보세요."],
@@ -130,7 +131,7 @@ function headHTML(){
 }
 function buyHTML(){
   var L = stock(X.o.place, me()), o = X.o, h = "", S = L.filter(function(s){ return s[0] === X.shelf; })[0] || L[0];
-  if (page()) h += '<div class="mc-offer">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="" width="64" height="64">' : picture("w-" + TPWorld.core.GIVES[o.place])) + "<p>" + esc(o.name ? t("offer", { n: o.name }) : t("offer0")) + '</p><button type="button" class="primary" data-mc="verse">' + esc(t("verse")) + "</button></div>";
+  if (page()) h += '<div class="mc-offer">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="" width="64" height="64">' : picture("w-" + TPWorld.core.GIVES[o.place])) + "<p>" + esc(o.name ? t(TPWorld.pages().length >= ROAD.length ? "offerF" : "offer", { n: o.name }) : t("offer0")) + '</p><button type="button" class="primary" data-mc="verse">' + esc(t("verse")) + "</button></div>";
   if (!S) return h;
   X.shelf = S[0];
   if (L.length > 1) h += '<div class="tp-seg wide mc-shelves" role="tablist" aria-label="' + esc(t("shelves")) + '">' + L.map(function(s){ return '<button type="button" role="tab" aria-selected="' + (s === S) + '" class="' + (s === S ? "active" : "") + '" data-mc="shelf" data-i="' + s[0] + '">' + esc(t(s[0])) + "</button>"; }).join("") + "</div>";

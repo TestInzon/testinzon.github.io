@@ -1577,6 +1577,14 @@ RRG.wave = function(uid){
 };
 // Friends who waved lately, for the bell: { uid: { name, ts, info } }
 RRG.waves = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; if (i.waved > 0 && now - i.waved < 3 * 86400000 && i.waved < now + 600000) o[u] = { name: i.name, ts: i.waved, info: i }; }); return o; };
+/* The noticeboard's job of the week, with friends (jobs-week.js): what I have done of it, and whom I asked, stands on my own profile, as waves do. up: { "p": 3, "to/<friend>": when, "../w12": null } */
+RRG.weekNote = function(week, up){
+  const all = {}, keys = Object.keys(up || {}); if (!RRG.user || !RRG.profile || !keys.length) return Promise.resolve(false);
+  keys.forEach(function(k){ all[k.indexOf("../") ? "w" + week + "/" + k : k.slice(3)] = up[k]; });
+  return Promise.race([RRG._db.ref("users/" + RRG.user.uid + "/profile/jobs").update(all).then(function(){ return true; }), new Promise(function(ok){ setTimeout(ok, 9000, false); })]).catch(function(){ return false; });
+};
+// Friends who ask for my help with it, for the bell: { uid: { name, ts, info } }. Not once I help, or it is over
+RRG.helps = function(){ const o = {}, now = RRG.serverNow(), me = (RRG.user || {}).uid, mine = (RRG.profile || {}).jobs || {}; if (!me) return o; Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}, L = i.jobs || {}; if ((RRG.blocked || {})[u]) return; Object.keys(L).forEach(function(w){ const n = L[w] || {}, at = (n.to || {})[me]; if (typeof at === "number" && at <= now + 600000 && !n.of && !n.end && n.till > now && !(mine[w] && (mine[w].of || mine[w].end || Object.keys(mine[w].all || {}).length))) o[u] = { name: i.name, ts: at, info: i }; }); }); return o; };
 // v2.697.0: the newest sticker or verse of each friend, for the bell (stickers.js has the rest)
 RRG.gifts = function(){ const o = {}, now = RRG.serverNow(); Object.keys(RRG.friends || {}).forEach(function(u){ const i = RRG.friendInfo[u] || {}; let top = 0, k = ""; Object.keys(i.gifts || {}).forEach(function(g){ const e = i.gifts[g] || {}; if (e.t > top && e.t < now + 600000){ top = e.t; k = String(e.k || ""); } }); if (top && now - top < 3 * 86400000 && !(RRG.blocked || {})[u]) o[u] = { name: i.name, ts: top, info: i, verse: /^v-/.test(k) }; }); return o; };
 document.addEventListener("click", function(ev){ const b = ev.target.closest && ev.target.closest("[data-visit]"); if (b){ ev.preventDefault(); RRG.visit(b.getAttribute("data-visit")); } });
@@ -1603,6 +1611,7 @@ function rrgSyncFriendListeners(){
       info.name = value.username || value.displayName || info.name || "Player";
       if (value.avatarId) info.avatarId = value.avatarId;
       info.look = value.look || null; info.home = value.home || null; info.waved = ((value.waves || {})[(RRG.user || {}).uid]) || 0;      // v2.441.0: what stands in their garage; when they last waved at mine
+      info.jobs = value.jobs || null;      // the job of the week they are on (jobs-week.js)
       info.gifts = ((value.gifts || {})[(RRG.user || {}).uid]) || null; info.got = value.got || 0;      // v2.697.0: what they left in mine; up to when they have collected (stickers.js)
       info.description = value.description || "";
       info.showCounters = value.showCounters;
@@ -1948,6 +1957,8 @@ const ACHIEVEMENT_DEFS = [
   { id: "stk_all", art: "stk_all", name: "Every good gift!", program: "friends", howto: "Get a sticker of all ten characters from your friends." },   // James 1:17
   // 29 Dec 2026: the world's own first one. Judged in fishing.js (netted), from what the account has counted (house/fish/n): fish whose verse was right, over all days.
   { id: "fi_net", art: "fi_net", name: "The net held!", program: "world", howto: "Catch 153 fish in 13 Overworld, over as many days as you like." },   // John 21:11
+  // The race day circuit (the owner, 30 Dec 2026, a thumbs-up to it). Judged in circuit-race.js (ran): come home in a race with others in it, friends or bots, and its verse then sealed.
+  { id: "rc_race", art: "rc_race", name: "Finish the race!", program: "world", howto: "Finish a race with others at the race day circuit, then say its verse and seal it." },   // 2 Timothy 4:7
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
   { id: "origin_words_100",           art: "words_100", name: "Every word counts!",  program: "origin", detail: "100 words revealed",   milestone: 100,   howto: "Reveal 100 words in Origin." },
   { id: "origin_words_500",           art: "words_500", name: "Every word counts!",  program: "origin", detail: "500 words revealed",   milestone: 500,   howto: "Reveal 500 words in Origin." },
@@ -3741,6 +3752,8 @@ const RRG_STRINGS = {
   "ach.groupWorld": { en: "13 Overworld", ko: "13 오버월드" },
   "ach.fi_net.name": { en: "The net held!", ko: "그물이 찢어지지 않았다!" },
   "ach.fi_net.howto": { en: "Catch 153 fish in 13 Overworld, over as many days as you like.", ko: "13 오버월드에서 물고기 153마리를 잡으세요. 며칠이 걸려도 괜찮아요." },
+  "ach.rc_race.name": { en: "Finish the race!", ko: "달려갈 길을 마쳤다!" },   // 디모데후서 4:7, the Korean Bible's own words
+  "ach.rc_race.howto": { en: "Finish a race with others at the race day circuit, then say its verse and seal it.", ko: "경주장에서 다른 사람들과 경주를 마친 뒤, 그 말씀을 외워서 인치세요." },
   "ach.stk_all.name": { en: "Every good gift!", ko: "각양 좋은 선물!" },
   "ach.stk_all.howto": { en: "Get a sticker of all ten characters from your friends.", ko: "친구들에게서 캐릭터 열 명의 스티커를 모두 받으세요." },
   "ach.all_one.howto": { en: "Finish any game with ten people or more and no bots. Everyone who is there gets it.", ko: "어떤 게임이든 봇 없이 열 명 이상이 끝까지 함께하세요. 함께한 모두가 받아요." },

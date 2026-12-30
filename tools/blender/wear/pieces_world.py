@@ -29,7 +29,7 @@ PENDANT=('bottle','opal','fireflies','waxseal','magnifier','lifebook','mannajar'
 def world(name,place,bone=None):
     def f(fn0):
         def fn(K):
-            K.name=name; HIGH[:]=dict(roo=[.115,.74],wally=[.065,.84],**(dict.fromkeys(('finn','maggie','kiki','sunny'),[.055,.82]) if name=='magnifier' else {})).get(K.b.n,[0.,1.]) if K.b.kind=='face' and name in PENDANT else [0.,1.]
+            K.name=name; HIGH[:]=dict(roo=[.115,.74],wally=[.065,.84],**(dict.fromkeys(('finn','maggie','kiki','sunny','lumi'),[.055,.82]) if name in('magnifier','mannajar','namestone','lifebook') else {})).get(K.b.n,[0.,1.]) if K.b.kind=='face' and name in PENDANT else [0.,1.]
             try: fn0(K)
             finally: HIGH[:]=[0.,1.]
             if name in SNUG: snug(K,K.tm)

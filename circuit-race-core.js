@@ -7,8 +7,12 @@
      plan(seed, n)                    → [{ lap, i, lanes, right, by: [j, …] }, …]  every arch of the race, in order
      signs(parts, A, seed)            → what stands on that arch, faded as its lap has it. right words: parts[A.i]
      grid(i) park(i)                  { u, side } where one starts, and where one comes to rest
-     start(i) rail(s, turn, dt, T)    one racer; T: { N, bend(u), half }.   turn -1..1: to which side      push(s, ok) after an arch
-     bot(seed, i, level, T, arches)   → { at(ms) → { u, side, v, vs }, marks: [{ t, i, ok }], home, sealed }  times in ms after the start
+     start(i) rail(s, turn, dt, T, slide)   one racer; T: { N, bend(u), half, arches: [u, …], ramps: [{ u, side }], gifts: [{ u, sides }] }.   turn -1..1: to which side; slide: the drift button is held
+     push(s, ok) after an arch        boost(s, kind, much)  any other push: "start", "drift", "ramp", "gift", "far", "kind"      s.done: what has just happened, for whoever draws it
+     green(ms)                        pressed so many ms after the green light: "yes", "soon" or "late"
+     course(spots, T)                 where the ramps and the gifts of a lap are                present(seed, j, seat, place)  what is in gift j for whoever is there as place 0 (first) .. 1 (last)
+     pulls(me, others)                how much somebody close ahead (or behind) pulls me along, 0..1
+     bots(seed, levels, seats, T, arches)   → for each { at(ms) → { u, side, v, vs, air 0..1, k, slide }, marks: [{ t, i, ok }], home, sealed }  times in ms after the start; they feel each other, but nobody else
      apart(L, dt, half)               a lane full of vehicles: moves those apart, to the eye, who would stand in each other
      order(list)                      who is where: [{ u, home }] → the list, the first one first
      write(o) read(line)              what a race says of itself: "1.start.5-9.seed.n.bots"
@@ -57,22 +61,52 @@ function signs(parts, A, seed){
   var o = T.slice(1); o.splice(A.right, 0, T[0]); return o;
 }
 /* ── how everybody drives ── u: metres along the road since the line, side: metres to the right of its middle, v: along, vs: to the side; k: how hard it goes just now, for kt seconds */
-var PUSH = { yes: [1.24, 1.8], no: [.42, 1.3] }, H = 1 / 60, FRONT = 3, ROW = 4.4, EVEN = 60, INNER = .2;
+/* what makes one fast: how many times the usual speed, and for how many seconds. The owner, 30 Dec 2026: "Add mario kart fun and boosts?" Who knows the words gets most of them; the rest is play.
+   Nothing here ever makes anybody else slower, and every push ends before the next arch (QUIET metres), so that its words can be read */
+var PUSH = { yes: [1.26, 1.5], no: [.42, 1.3], big: [1.48, 2.3], start: [1.42, 1.5], drift: [1.34, 1.3], ramp: [1.30, .9], gift: [1.34, 1.4], far: [1.5, 4.4], kind: [1.34, 1.3], mine: [1.22, .8] }, ROWOF = 3, QUIET = 17, PULL = .075, AIR = .95, SLIDE = { bend: .02, full: 1.15, least: .3 };
+var H = 1 / 60, FRONT = 3, ROW = 4.4, EVEN = 60, INNER = .2, RAMP = 1.7, GIFT = 1.25;
 function grid(i){ var c = i % 4; return { u: -FRONT - (i > 3 ? ROW : 0), side: [-1.35, 1.35, -4.05, 4.05][c] }; }
 function park(i){ return { u: 48 - 5.4 * (i >> 1), side: i % 2 ? 2.7 : -2.7 }; }
-function start(i){ var g = grid(i); return { i: i, u: g.u, side: g.side, v: 0, vs: 0, k: 1, kt: 0, t: 0, rest: 0, even: i > 3 ? (EVEN + ROW) / EVEN : 1 }; }
-function push(s, ok){ var p = PUSH[ok ? "yes" : "no"]; s.k = p[0]; s.kt = p[1]; }
-/* T.end: metres to the last line; behind it everybody rolls to a place of their own */
-function rail(s, turn, dt, T){
-  s.rest += dt; while (s.rest >= H - 1e-9){ s.rest -= H; s.t += H; one(s, Math.max(-1, Math.min(1, turn || 0)), T); } return s;
+function start(i){ var g = grid(i); return { i: i, u: g.u, side: g.side, v: 0, vs: 0, k: 1, kt: 0, t: 0, rest: 0, even: i > 3 ? (EVEN + ROW) / EVEN : 1, run: 0, pull: 0, draw: 0, slide: 0, bank: 0, air: 0, wait: null, na: 0, nr: 0, ng: 0, done: [] }; }
+function quiet(s, T){ var A = T.arches; if (!A) return false; while (s.na < A.length && s.u >= A[s.na]) s.na++; return s.na < A.length && A[s.na] - s.u < QUIET; }
+/* close before an arch nothing begins: it comes right after it */
+function boost(s, kind, much, T){ var p = PUSH[kind], m = much == null ? 1 : much, k = 1 + (p[0] - 1) * (.45 + .55 * m), t = p[1] * (.45 + .55 * m); if (T && quiet(s, T)){ if (!s.wait || s.wait[1] * s.wait[2] < k * t) s.wait = [kind, k, t]; return false; } give(s, kind, k, t); return true; }
+function give(s, kind, k, t){ if (s.k < 1 && s.kt > 0){ s.wait = [kind, k, t]; return; } if (s.kt > 0 && s.k > k) t = Math.max(s.kt, t * .7), k = s.k; s.k = k; s.kt = Math.max(s.kt, t); s.kind = kind; s.done.push(kind); }
+/* right: a push, and every third one running a big one. Wrong: slow for a moment, that is all */
+function push(s, ok){ if (!ok){ s.run = 0; s.k = PUSH.no[0]; s.kt = PUSH.no[1]; s.kind = "no"; s.done.push("no"); return "no"; } s.run++; var big = s.run >= ROWOF; if (big) s.run = 0; if (s.k < 1) s.kt = 0; give(s, big ? "big" : "yes", PUSH[big ? "big" : "yes"][0], PUSH[big ? "big" : "yes"][1]); return big ? "big" : "yes"; }
+function green(ms){ return ms < -220 ? "soon" : ms <= 330 ? "yes" : "late"; }
+function pulls(me, L){ var p = 0; for (var i = 0; i < L.length; i++){ var o = L[i], d = o.u - me.u, a = Math.abs(o.side - me.side); if (a > 1.7) continue; var w = a < 1.1 ? 1 : (1.7 - a) / .6; if (d > 2.2 && d < 12) p = Math.max(p, w * (d < 8 ? 1 : (12 - d) / 4)); else if (d < -2.2 && d > -12) p = Math.max(p, .5 * w * (d > -8 ? 1 : (12 + d) / 4)); } return p; }
+/* the ramps and the gifts of a lap: each in a stretch of its own between two arches, where there is room before the next one. S: where the arches stand, metres after the line */
+function course(S, T){
+  var n = S.length, N = T.N, G = S.map(function(a, i){ return { a: a, b: i + 1 < n ? S[i + 1] : S[0] + N }; }), R = [], F = [], cost = function(u){ var c = 0; for (var x = -5; x < 16; x += 3) c += Math.abs(T.bend(u + x)); return c; };
+  G.forEach(function(g, i){ var best = null; for (var u = g.a + 13; u <= g.b - 14 - QUIET - 5; u++){ var x = u % N; if (x > N - 40 || x < 30) continue; /* never where the grid and the line are */ var c = cost(u); if (!best || c < best[1]) best = [u, c, i]; } if (best) R.push(best); }); R.sort(function(a, b){ return a[1] - b[1]; }); var P = []; R.forEach(function(r){ if (P.length < Math.min(3, Math.floor(n / 2)) && r[1] < .30 && P.every(function(p){ var d = Math.abs(p[0] - r[0]); return Math.min(d, N - d) > 55; })) P.push(r); });
+  var used = {}; P.forEach(function(p){ used[p[2]] = 1; }); G.forEach(function(g, i){ if (used[i] || g.b - g.a < 11 + QUIET + 12) return; F.push(g.a + 11); }); while (F.length > 3) F.splice(1, 1);
+  P.sort(function(a, b){ return a[0] - b[0]; }); return { ramps: P.map(function(p, i){ return { u: p[0], side: [-2.7, 2.7, 0][i % 3] }; }), gifts: F.map(function(u){ return { u: u, sides: [-3.4, 0, 3.4] }; }) };
 }
-function one(s, turn, T){
-  var home = s.u >= T.end, top = V0 * s.k, want = turn * 7.6, p; if (s.kt > 0 && (s.kt -= H) <= 0) s.k = 1;
+/* a race's arches, ramps and gifts, all three laps, as rail wants them */
+function track(T, S){ var c = course(S, T), o = { N: T.N, half: T.half, end: T.end, bend: T.bend, arches: [], ramps: [], gifts: [] }; for (var l = 0; l < LAPS; l++){ S.forEach(function(a){ o.arches.push(a + l * T.N); }); c.ramps.forEach(function(x){ var u = x.u + l * T.N; if (u < T.end - 30) o.ramps.push({ u: u, side: x.side, n: o.ramps.length }); }); c.gifts.forEach(function(x){ var u = x.u + l * T.N; if (u < T.end - 30) o.gifts.push({ u: u, sides: x.sides }); }); } var by = function(a, b){ return a.u - b.u; }; o.ramps.sort(by); o.gifts.sort(by); return o; }
+/* what is in a gift. Whoever is behind finds more in it; the first one finds the next words, or something for the friend behind */
+function present(seed, j, seat, place){ var x = dice((seed ^ Math.imul(j + 3, 0x85EBCA6B) ^ Math.imul(seat + 1, 0xC2B2AE35)) >>> 0)(); return place > .55 ? x < .8 ? "far" : x < .9 ? "gift" : "peek" : place > .25 ? x < .5 ? "gift" : x < .8 ? "peek" : "kind" : x < .5 ? "peek" : x < .85 ? "kind" : "gift"; }
+/* T.end: metres to the last line; behind it everybody rolls to a place of their own */
+function rail(s, turn, dt, T, slide){
+  s.rest += dt; while (s.rest >= H - 1e-9){ s.rest -= H; s.t += H; one(s, Math.max(-1, Math.min(1, turn || 0)), T, slide); } return s;
+}
+function one(s, turn, T, slide){
+  var home = s.u >= T.end, b = T.bend(s.u + 3), calm = !home && quiet(s, T); if (s.kt > 0){ s.kt -= H; if (calm && s.k > 1){ /* what is left of it comes after the arch */ if (s.kt > .25 && !s.wait) s.wait = [s.kind, s.k, s.kt]; s.kt = 0; } if (s.kt <= 0) s.k = 1; } if (home) s.k = 1; if (s.wait && !calm && !home && !(s.kt > 0 && s.k < 1)){ var w = s.wait; s.wait = null; give(s, w[0], w[1], w[2]); }
+  s.pull += (s.draw - s.pull) * (1 - Math.exp(-H * (s.draw > s.pull ? 1.5 : 3))); var top = V0 * s.k * (1 + PULL * s.pull), want = turn * 7.6 * (s.air > 0 ? .5 : 1), p;
+  /* a slide: as long as the button is held in a bend it charges, let go it shoots out. It costs nothing, and nobody needs it */
+  if (slide && !home && s.air <= 0 && s.v > 7 && Math.abs(b) > SLIDE.bend){ if (!s.bank) s.done.push("slide"); s.bank = Math.min(1, s.bank + H / SLIDE.full); s.slide += (Math.sign(b) - s.slide) * (1 - Math.exp(-H * 7)); want -= Math.sign(b) * .7; } else { s.slide *= Math.exp(-H * 6); if (!slide && s.bank){ var c = s.bank; s.bank = 0; if (c >= SLIDE.least && !home) boost(s, "drift", (c - SLIDE.least) / (1 - SLIDE.least), T); } }
   if (home){ p = park(s.i); var far = T.end + p.u - s.u; top = far > 0 ? Math.min(V0, Math.sqrt(2 * 3.4 * far) + .15) : 0; want = Math.max(-3, Math.min(3, (p.side - s.side) * 1.4)) * Math.min(1, s.v / 3); if (far <= .02){ s.v = s.vs = 0; return; } }
   s.v += (top - s.v) * (1 - Math.exp(-H * (top > s.v ? s.v < V0 * .9 && s.k <= 1 ? 1.5 : 3.2 : home ? 9 : 4.2)));
   s.vs += (want - s.vs) * (1 - Math.exp(-H * 6.5)); var most = T.half - .95, n = s.side + s.vs * H; if (n > most){ n = most; if (s.vs > 0) s.vs = 0; } if (n < -most){ n = -most; if (s.vs < 0) s.vs = 0; } s.side = n;
   /* the inside of a bend is a little shorter, as on every road, but never worth as much as knowing the words */ var kb = 1 / Math.max(.6, 1 - n * T.bend(s.u)); s.u += s.v * H * (1 + (kb - 1) * INNER) * (s.u < EVEN - FRONT ? s.even : 1);
+  if (s.air > 0 && (s.air -= H) <= 0){ s.air = 0; if (!home) boost(s, "ramp", 1, T); }
+  var L = T.ramps; if (L && s.nr < L.length && s.u >= L[s.nr].u){ if (Math.abs(s.side - L[s.nr].side) < RAMP){ s.air = AIR; s.done.push("up"); } s.nr++; }
+  L = T.gifts; if (L && s.ng < L.length && s.u >= L[s.ng].u){ for (var i = 0; i < 3; i++) if (Math.abs(s.side - L[s.ng].sides[i]) < GIFT){ s.got = [s.ng, i]; s.done.push("got"); } s.ng++; }
 }
+/* how high above the road, 0..1.9 m: up the ramp, a leap, and always down on the wheels */
+function hop(s){ return s.air > 0 ? lift(1 - s.air / AIR) : 0; }
+function lift(x){ return x <= 0 || x >= 1 ? 0 : .75 * (1 - x) + 4 * 1.5 * x * (1 - x); }
 /* the arches one has driven through since u0 */
 function lane(side, lanes, half){ return Math.max(0, Math.min(lanes - 1, Math.floor((side + half) / (2 * half) * lanes))); }
 function middle(x, lanes, half){ return -half + 2 * half / lanes * (x + .5); }
@@ -80,14 +114,27 @@ function middle(x, lanes, half){ return -half + 2 * half / lanes * (x + .5); }
 function to(s, side){ return Math.max(-1, Math.min(1, (side - s.side - s.vs * .11) * .9)); }
 /* ── the bots ── how sure they are in each lap, and how long they think. They drive as everybody does: only what they know makes them fast */
 var KNOWS = { e: [.80, .58, .44], m: [.93, .80, .66], h: [.99, .95, .88] }, THINK = { e: [1.0, 1.9], m: [.7, 1.4], h: [.4, .9] }, SEAL = { e: [26, 52], m: [17, 34], h: [9, 20] };
-function bot(seed, i, level, T, arches){
-  var r = dice((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0), s = start(i), P = [], marks = [], a = 0, home = 0, K = KNOWS[level] || KNOWS.m, W = THINK[level] || THINK.m, think = 1.2 + r(), pick = null, aim = s.side, me = r() * 1.5 - .75, late = r() * .16;
-  function choose(){ var A = arches[a]; pick = null; if (!A) return; var ok = r() < K[A.lap]; pick = ok ? A.right : (A.right + 1 + Math.floor(r() * (A.lanes - 1))) % A.lanes; }
-  choose(); s.t = -late; s.rest = 0; var t = 0; for (var n = 0; n < 16000; n++){ if (n % 6 === 0) P.push([s.u, s.side, s.v, s.vs]); t += H; if (t > late){ if (pick != null && (think -= H) <= 0) aim = middle(pick, arches[a].lanes, T.half) + me * (arches[a].lanes > 2 ? .6 : 1.4); one(s, s.u < T.end ? to(s, aim) : 0, T); }
-    while (a < arches.length && s.u >= arches[a].u){ var ok = lane(s.side, arches[a].lanes, T.half) === arches[a].right; marks.push({ t: Math.round(t * 1000), i: a, ok: ok }); push(s, ok); a++; think = W[0] + r() * (W[1] - W[0]); choose(); }
-    if (!home && s.u >= T.end) home = Math.round(t * 1000); if (home && s.v < .01 && n % 6 === 0 && t * 1000 > home + 3000) break; }
-  P.push([s.u, s.side, 0, 0]); var Q = SEAL[level] || SEAL.m; return { level: level, marks: marks, home: home, right: marks.filter(function(m){ return m.ok; }).length, sealed: home + Math.round((Q[0] + r() * (Q[1] - Q[0])) * 1000), at: function(ms){ var f = Math.max(0, ms / 100), j = Math.min(P.length - 1, Math.floor(f)), k = Math.min(P.length - 1, j + 1), x = Math.min(1, f - j), A = P[j], B = P[k]; return { u: A[0] + (B[0] - A[0]) * x, side: A[1] + (B[1] - A[1]) * x, v: A[2] + (B[2] - A[2]) * x, vs: A[3] + (B[3] - A[3]) * x }; } };
+var PLAY = { e: [.35, .4, .6, .85], m: [.5, .55, .7, .85], h: [.7, .75, .8, .85] } /* how gladly: a perfect start, a slide in a bend, a ramp, a gift */;
+function bots(seed, levels, seats, T, arches){
+  var B = seats.map(function(i, k){ return driver(seed, i, levels.charAt ? levels.charAt(k) : levels[k], T, arches); }), n = 0, L = B.map(function(b){ return b.s; });
+  for (; n < 13000; n++){ if (n % 6 === 0) L.forEach(function(s, i){ s.draw = s.u < T.end ? pulls(s, L.filter(function(o){ return o !== s && o.u < T.end; })) : 0; void i; }); var open = 0; B.forEach(function(b){ if (b.step(n, L)) open++; }); if (!open) break; } return B.map(function(b){ return b.end(); });
 }
+function driver(seed, i, level, T, arches){
+  var r = dice((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0), s = start(i), P = [], marks = [], a = 0, home = 0, K = KNOWS[level] || KNOWS.m, W = THINK[level] || THINK.m, G = PLAY[level] || PLAY.m, Q = SEAL[level] || SEAL.m, think = 1.2 + r(), pick = null, aim = s.side, me = r() * 1.5 - .75, late = r() * .16, peek = false, bend = 0, hold = 0, toy = null, over = false, t = 0, wants = {};
+  function choose(){ var A = arches[a]; pick = null; if (!A) return; var ok = r() < (peek ? .99 : K[A.lap]); peek = false; pick = ok ? A.right : (A.right + 1 + Math.floor(r() * (A.lanes - 1))) % A.lanes; }
+  function play(){ /* what lies on the way to the next arch: a ramp, a gift */ var A = arches[a], x = null, near = A ? A.u - s.u : 0; [[T.ramps, s.nr, 2], [T.gifts, s.ng, 3]].forEach(function(q){ var o = q[0] && q[0][q[1]]; if (!o || o.u - s.u > 34 || o.u > (A ? A.u : T.end)) return; var key = q[2] + "." + q[1]; if (wants[key] == null) wants[key] = r() < G[q[2]] ? 1 : 0; if (wants[key]) x = o.sides ? o.sides.reduce(function(m, y){ return Math.abs(y - s.side) < Math.abs(m - s.side) ? y : m; }) : o.side; }); void near; return x; }
+  choose(); s.t = -late; if (r() < G[0]) boost(s, "start", 1);
+  return { s: s, got: function(what){ if (what === "peek") peek = true; }, step: function(n, L){
+    if (over) return false; if (n % 6 === 0) P.push([s.u, s.side, s.v, s.vs, s.air > 0 ? 1 - s.air / AIR : 0, s.kt > 0 ? s.k : 1, s.slide]); t += H; if (t <= late) return true;
+    if (pick != null && (think -= H) <= 0) aim = middle(pick, arches[a].lanes, T.half) + me * (arches[a].lanes > 2 ? .6 : 1.4); if (n % 6 === 0) toy = play();
+    var b = T.bend(s.u + 3), sl = false; if (Math.abs(b) > SLIDE.bend && s.u < T.end){ if (!bend){ bend = 1; hold = r() < G[1] ? .5 + r() * .9 : 0; } if (hold > 0){ hold -= H; sl = true; } } else bend = 0;
+    one(s, s.u < T.end ? to(s, toy == null ? aim : toy) : 0, T, sl);
+    while (a < arches.length && s.u >= arches[a].u){ var ok = lane(s.side, arches[a].lanes, T.half) === arches[a].right; marks.push({ t: Math.round(t * 1000), i: a, ok: ok }); push(s, ok); a++; think = W[0] + r() * (W[1] - W[0]); choose(); }
+    if (s.got){ var ahead = L.filter(function(o){ return o !== s && o.u > s.u; }).length, what = present(seed, s.got[0], i, L.length > 1 ? ahead / (L.length - 1) : 0); s.got = null; if (what === "peek"){ if (pick != null && a < arches.length) pick = arches[a].right; } else if (what === "kind"){ boost(s, "mine", 1, T); var f = null; L.forEach(function(o){ if (o !== s && o.u < s.u && o.u < T.end && (!f || o.u > f.u)) f = o; }); if (f) boost(f, "kind", 1, T); } else boost(s, what, 1, T); }
+    s.done.length = 0; if (!home && s.u >= T.end) home = Math.round(t * 1000); if (home && s.v < .01 && n % 6 === 0 && t * 1000 > home + 3000) over = true; return true;
+  }, end: function(){ P.push([s.u, s.side, 0, 0, 0, 1, 0]); return { level: level, marks: marks, home: home, right: marks.filter(function(m){ return m.ok; }).length, sealed: home + Math.round((Q[0] + r() * (Q[1] - Q[0])) * 1000), at: function(ms){ var f = Math.max(0, ms / 100), j = Math.min(P.length - 1, Math.floor(f)), k = Math.min(P.length - 1, j + 1), x = Math.min(1, f - j), A = P[j], B = P[k], g = function(i){ return A[i] + (B[i] - A[i]) * x; }; return { u: g(0), side: g(1), v: g(2), vs: g(3), air: B[4] >= A[4] ? g(4) : A[4] + (1 - A[4]) * x, k: g(5), slide: g(6) }; } }; } };
+}
+function bot(seed, i, level, T, arches){ return bots(seed, [level], [i], T, arches)[0]; }
 /* ── side by side ── a lane full of vehicles, and nobody stands in anybody. Only to the eye: whoever is a bot or a friend is drawn a little to the side (off) or a little behind (back) of
    where they are; who is first is counted without it. BODY: half as long and half as wide as each of them is, rider and all (measured).
    L: [{ u, side f, the same .8 s from now nu nf (if known), k: BODY, b: { off, back, vo, vb } keeps what it is moved by, me: nobody moves me, last: rolling home }] */
@@ -110,9 +157,9 @@ function wait(n){ return Math.round(Math.max(15, Math.min(30, 9 + n * .55))) * 1
 /* ── what a race says of itself ── and what a racer does */
 function write(o){ return "1." + Math.round(o.t).toString(36) + "." + o.k.replace(":", "-") + "." + o.seed.toString(36) + "." + o.n + "." + (o.bots || ""); }
 function read(l){ var m = /^1\.([0-9a-z]{7,10})\.(\d{1,2})-(\d{1,2})\.([0-9a-z]{1,7})\.([4-8])\.([emh]{0,7})$/.exec(l || ""); if (!m) return null; var k = m[2] + ":" + m[3]; return many(k) && many(k) === +m[5] ? { t: parseInt(m[1], 36), k: k, seed: parseInt(m[4], 36) >>> 0, n: +m[5], bots: m[6] } : null; }
-/* a7.1 arch 7, right · f1k2.19 home after so many ms (base 36), so many right · s sealed · r ready · x gone */
-function told(x){ var m = /^a(\d{1,2})\.([01])$/.exec(x); if (m) return { what: "arch", i: +m[1], ok: m[2] === "1" }; m = /^f([0-9a-z]{1,6})\.(\d{1,2})$/.exec(x); if (m) return { what: "home", ms: parseInt(m[1], 36), right: +m[2] }; return { r: { what: "ready" }, s: { what: "sealed" }, x: { what: "gone" } }[x] || null; }
-var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, lane: lane, middle: middle, to: to, bot: bot, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told };
+/* p3 a push for whoever sits in place 3 · a7.1 arch 7, right · f1k2.19 home after so many ms (base 36), so many right · s sealed · r ready · x gone */
+function told(x){ var m = /^a(\d{1,2})\.([01])$/.exec(x); if (m) return { what: "arch", i: +m[1], ok: m[2] === "1" }; m = /^f([0-9a-z]{1,6})\.(\d{1,2})$/.exec(x); if (m) return { what: "home", ms: parseInt(m[1], 36), right: +m[2] }; m = /^p([0-7])$/.exec(x); if (m) return { what: "push", seat: +m[1] }; return { r: { what: "ready" }, s: { what: "sealed" }, x: { what: "gone" } }[x] || null; }
+var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told };
 //__RACE_END__
 root.TPCircuitRaceCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

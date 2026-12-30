@@ -14,6 +14,66 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.912.0] — 2026-12-30 AEDT — A character's own move keeps clear of "Go in" on a computer
+
+- **On a computer** "Climb", "Dig" and the like lay on the blue button in windows up to about 1,600 wide, and in a narrow window they stood outside it. Now the blue one stands a row higher where the two could meet, and in a narrow window the own move stands above the others.
+- **Checks:** tests/near-all.mjs tries two more window sizes; tests/world-screen.mjs knows the own move and waits until a card has come to rest.
+- No Firebase change. Revert point: the version before.
+- **Status:** On Test, not on Live.
+
+## ✨ [2.911.0] — 2026-12-30 AEDT — Recite Revelation at the great door, and it opens
+
+- **door-recite.js, door-recite.css:** Revelation 1 to 22 recited chapter by chapter at the door of Stamp's hall, in the floating window: tapping with half the words hidden and a few that lead astray, or typing with three of ten; one more chance for a verse, then it comes back at the end of its chapter; any order, any of the three versions
+- **world-verse.js:** house/world/rv { d, at, b } and the device's copy tp_world_rv|; 13 pages for 22 chapters in whole numbers (pagesFor), filled into the gaps the merchants left; TPWorld.has is a merchant's own page
+- **hall-door.js, hall-door3d.js:** 22 lamps on the frame, 13 pages above them, the next one filling up; the wings open by themselves for whoever has all 13, for everybody near; Knock, Recite, Go in
+- **world-beyond.js:** the hall's wings swing (door.swing, door.wide)
+- **square-net.js:** "door" and "recite" among the acts; a small open book over whoever recites
+- **blessings.js, blessings3d.js:** the twelve golden blessings are received in the hall; their pieces stand in WORLD
+- **my-book.js, merchant.js, jobs-core.js:** both ways to a page
+- **fresh.js, shells.js:** a guest's chapters come along, a fresh start clears them
+- **tests:** check-v2-door-recite.js, door-recite.mjs, world-hall.mjs
+- **Status:** On Test, not on Live. No Firebase change
+
+## 🎨 [2.910.0] — 2026-12-30 AEDT — The race's calls are easy to read, and the verse stays on top
+
+- **Calls** like "Lovely drift!" have a dark edge, so they read well before trees and sky, and the same one isn't said again at once.
+- **A parcel that shows the next words** adds them to the verse so far. The finger for the first tap stays whole on low screens.
+
+## ✨ [2.909.0] — 2026-12-30 AEDT — Roo and Wally hop on both hind legs, as they should
+
+- **walk3d.js:** bounds(): their own gait behind stride(), same answers; loose() puts legs back in place while the feet don't carry
+- **square-move.js, characters3d.js:** hind legs together in every mv pose, in "jump" and on walls; in water they kick in turn, for everybody
+- **crowd3d.js, tools/crowd-pictures.mjs, assets/square/crowd*.webp:** they hop in the crowd as well
+- **ride3d.js:** flatter hops under the glider
+- **tests:** check-v2-hop, clip stage "hop"
+- **Status:** On Test, not on Live. No Firebase change
+
+## 📌 [2.908.0] — 2026-12-30 AEDT — A job with friends on the noticeboard, a new one every Monday
+
+- Three jobs take turns, a new one every Monday, 00:00 in Sydney for everybody: **The big fish order** (30 fish together, the merchant in Harvest pays 9 a fish, more than anybody), **One chapter together** (every verse of it, said by one of the friends), **The travelling letter** (carried from the postie to the lake, the Mountain, Harvest and the circuit, a stretch each).
+- Whoever begins asks up to three friends. They see it in the bell, as the board's gold mark and on the board, and can join on any day of the week. Nobody has to be there at the same time.
+- A line says when a friend has added something. Once it is whole, the big news comes to everybody ("Thirty! We did it together."), and the light leads to whoever takes it.
+- Everybody gets the same: 270 shells shared out for the fish (from 3 fish on), 40 each for the other two. Only the total is shown, nobody is compared. By oneself each job has a smaller size (10 fish for 90 shells, 7 verses, 2 stretches).
+- Fish caught for the order go into its crate, not into the bag, so no merchant buys them by mistake (one switch on the card). A week that ends too early gives everybody their fish back.
+- What one has done stands on one's own profile, which only friends read, as with waves and stickers. **No Firebase change.** Off in one step: `S.JOBS_TOGETHER = false` in square.js; the rest of the board stays.
+- The postie also knows about special moves and leads to Coach Hup.
+- **Checks:** tests/check-v2-jobs-week.js (five made-up people, sixty times about half a year of weeks), tests/jobs-week.mjs (two pages, two made-up accounts, all three jobs to their stamp, EN and KO).
+- **Status:** On Test, not on Live. Two real accounts together and real phones are still to come.
+
+## ⚡ [2.907.0] — 2026-12-30 AEDT — Coach Hup costs a phone nothing at the fountain
+
+- **From the fountain** he stands behind the terrace, out of sight, and was drawn all the same with his shadow. Now he is in the picture only for whoever is within 37 metres (`coach.js`).
+- **Checks:** village-light: three drawings fewer at the square on every Graphics level.
+
+## ✨ [2.906.0] — 2026-12-30 AEDT — Boosts, answers under your thumb and clear controls in the race
+
+- **Boosts**: right words push you, three in a row push harder; a perfect start, drifting, driving close behind somebody, ramps and parcels do too. Nobody ever slows or bumps anybody, and before an arch it is calm, so its words can be read.
+- **Parcels**: a push, a look at the next words, or a push for the friend behind. Whoever is behind finds more in them.
+- **The answers are at the bottom**, in the arches' order and colours; slide a finger along them to steer. Verse, lap and time share one slim line on top.
+- **For first timers**: one hint at a time right above the answers, gone once done; "?" on the grid shows them all. The first arch comes later, and there is more room between arches.
+- **A verse driven alone** has all of it too, with a best time of its own; best times from before stay on the board.
+- **New achievement "Finish the race!"** (2 Timothy 4:7): finish a race with others and seal its verse.
+
 ## 🐦 [2.905.0] — 2026-12-30 AEDT — Coach Hup shows what your avatar does best
 
 - **Why:** the owner, 30 Dec 2026: "Maybe a quirky villager can inform about what each avatar can do? As their specialty moves", after "It will be good if every avatar has a shstick of their own".

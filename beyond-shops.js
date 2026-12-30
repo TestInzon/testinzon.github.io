@@ -1,7 +1,7 @@
 /* beyond-shops.js · who stands in the land beyond the village, and the doors of Stamp's hall
    ─────────────────────────────────────────────────────────────────
    Where they stand: spots() below, in the land's own numbers (V.beyond.lake, V.beyond.mountain, V.beyond.lands, world-beyond.js). A place without a spot has nobody.
-     const B = TPBeyondShops({ V, near, host, ver, calm, riding, me, on, opened })      on(): somebody new stands there      opened([places]): what one can reach by now (my-book.js)
+     const B = TPBeyondShops({ V, near, host, ver, calm, riding, me, act, on, opened })      on(): somebody new stands there      opened([places]): what one can reach by now (my-book.js)
         B.talk(id)  the tap on a merchant's body: true when it was one of these      B.all  { place: what TPMerchant.stand gives back }      B.end()
    It also lets the seat on the throne open under whoever wears it and stands still (the owner: "if they have an idle animation, it can open up to become like a proper throne").
    A merchant's body is fetched when somebody comes within FAR metres, and goes again beyond GONE: nobody pays for a shop on the other side of the Mountain. */
@@ -15,16 +15,18 @@ function plan(spots, all, x, z){      // who comes, who goes
 function beside(stand){ var a = stand && stand.stall; return a ? [a[0] + Math.sin(a[2]) * FRONT, a[1] + Math.cos(a[2]) * FRONT, a[2]] : null; }
 root.TPBeyondShopsCore = { plan: plan, beside: beside, LAKE: LAKE, FAR: FAR, GONE: GONE }; if (typeof document === "undefined") return;
 root.TPBeyondShops = function(o){
-  var V = o.V, all = {}, t = 1, land = null, lands = 0, dead = false;
+  var V = o.V, all = {}, t = 1, land = null, lands = 0, dead = false, door = null;
+  function files(L){ return Promise.all(L.map(function(f){ return new Promise(function(ok, no){ var css = /css$/.test(f), e = document.createElement(css ? "link" : "script"); if (document.querySelector((css ? "link[href^='" : "script[src^='") + f + "']")) return ok(); if (css){ e.rel = "stylesheet"; e.href = f + o.ver; } else e.src = f + o.ver; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); })); }
   /* where they stand: beside the way along the lake, and on the Mountain's flat top, right of the hall's steps; there in the hall's own measure (mountain-top.js) */
   function spots(B){
     var m = B.mountain, c = m && Math.cos(m.q), n = m && Math.sin(m.q), up = function(x, z, a){ return [m.x + x * c + z * n, m.z - x * n + z * c, m.q + (a || 0)]; }, S = {};
     if (B.lake) S.lake = LAKE; if (m) S.mountain = up(4.6, 3.4, -.35);
     for (var k in B.lands || {}){ var L = B.lands[k], at = beside(L && L.w && L.w.stand); if (at) S[k] = at; } return { merchants: S };
   }
+  function hall(){ if (door || !V.beyond.door || !V.beyond.mountain) return; door = 1; files(["hall-door.js"]).then(function(){ door = dead ? null : TPHallDoor(o); }, function(){ door = null; }); }      // the great door of Stamp's hall
   function step(dt){
     if (dead || (t += dt) < .5) return; t = 0; var g = V.G.me; if (!g || !V.beyond || !V.beyond.ready) return;
-    var n = Object.keys(V.beyond.lands || {}).length; if (!land || n !== lands){ lands = n; land = spots(V.beyond); if (o.opened) o.opened(Object.keys(land.merchants || {})); }      // the later lands come one by one
+    var n = Object.keys(V.beyond.lands || {}).length; if (!land) hall(); if (!land || n !== lands){ lands = n; land = spots(V.beyond); if (o.opened) o.opened(Object.keys(land.merchants || {})); }      // the later lands come one by one
     var P = plan(land.merchants, all, g.x, g.z); P.go.forEach(function(p){ all[p].end(); delete all[p]; });
     P.come.forEach(function(p){ all[p] = TPMerchant.stand({ V: V, v: o.ver, near: o.near, host: o.host, place: p, at: land.merchants[p], calm: o.calm, riding: o.riding }); }); if (P.come.length && o.on) o.on();
   }
@@ -42,6 +44,6 @@ root.TPBeyondShops = function(o){
   }
   V.also.push(step, thrones);
   return { all: all, /* where they stand, whoever is there just now or not: { place: [x, z, turned] } (jobs.js) */ spots: function(){ return land && land.merchants || {}; }, talk: function(id){ for (var p in all) if (all[p].id === id){ if (o.near.has(id)) all[p].talk(); else all[p].walk(); return true; } return false; },
-    end: function(){ dead = true; [step, thrones].forEach(function(f){ var i = V.also.indexOf(f); if (i >= 0) V.also.splice(i, 1); }); for (var p in all) all[p].end(); all = {}; } };
+    end: function(){ dead = true; [step, thrones].forEach(function(f){ var i = V.also.indexOf(f); if (i >= 0) V.also.splice(i, 1); }); for (var p in all) all[p].end(); all = {}; if (door && door.end) door.end(); }, get door(){ return door; }, told: function(id, what, x){ return !!(door && door.told && door.told(id, what, x)); } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

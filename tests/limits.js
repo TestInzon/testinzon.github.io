@@ -57,7 +57,7 @@ const limits = [
   { id: "tries", what: "Sign-in tries (Firebase gives no figure: it pauses an address after many wrong ones)", max: null, source: AUTH, read: R, calls: ["signInWithEmailAndPassword"], seen: ["pw.errManyTries"] },
   { id: "traffic", what: "GitHub Pages traffic, GB a month (a soft limit)", max: 100, need: c => c.inOneDay * (evening.first + evening.again * (c.nightsInMonth - 1)) / 1000, source: PAGES, read: R,
     quiet: "Beyond it GitHub may not serve the site, or writes to the owner. Everybody new counted as if on a computer; tests/evening.mjs measures it again." },
-  { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.26, source: PAGES, read: R, quiet: "Ours was 0.25 GB on Dec 28, 2026; check-v2-evening.js counts it at every release." },
+  { id: "size", what: "GitHub Pages site size, GB", max: 1, need: () => 0.35, source: PAGES, read: R, quiet: "Ours was 0.34 GB on Dec 30, 2026; check-v2-evening.js counts it at every release." },
   { id: "builds", what: "GitHub Pages releases an hour (a soft limit)", max: 10, need: () => 4, source: PAGES, read: R, quiet: "Only we notice: a release may come late. Dec 25, 2026 had nine in 80 minutes; in the launch hour, make as few as possible." },
   { id: "goatcounter", what: "GoatCounter visits a second from one address with the same browser (free, \"reasonable public usage\")", max: 4, need: () => 1, source: "https://www.goatcounter.com/help/pixel", read: R,
     quiet: "Only the owner's figures: past it a visit goes uncounted, the page goes on. The figure is from GoatCounter's own code (v2.7.0). It also takes two people behind one address with the same browser for one visitor." },
