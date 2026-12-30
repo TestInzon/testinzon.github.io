@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1013.0] — 2026-12-30 AEDT — Impostor's costumes have clean hems, collars and sleeves
+
+- **impostor-3d/wardrobe.js:** hem, collar and cuffs are cut as straight lines, no longer along whichever triangles of the skin were there. The hem is carried by that side of the body as one ring, not by single points of the legs. A sleeve follows the arm itself, measured on the skin, not the bone beside it. Wings and Lumi's arms come out free (their first feathers begin at the shoulder and stuck through every sleeve). Sunny's kerchief is a piece of the figure and was made into cloth like skin: now the cloth leaves it alone and lies down under it. The monocle's chain is pinned on the coat as it lies there, and a raised hand moves it aside
+- **The knitted snowflake and diamond in the middle of the back** are whole, only one half was painted
+- **impostor-3d/actor.js:** standing up, a hand on the tummy lies on the coat; Roo's hand was inside the jumper up to the thumb (onCoat)
+- **tests/check-v2-costumes.js, new:** all ten in all seven places, full and light, standing and sitting, 140 costumes in 15 seconds: ragged edges, hems out of line. The old costumes: 242 of 420 good
+- **tests/clip.mjs --peek, clip-impostor.mjs:** a dozen pictures of a round in each place, two minutes for all seven; a full one took a quarter of an hour for one place. clip-kit.mjs moves the chain as the browser does, thin cloth has no inside to be measured
+- **tests/clip-allow.js:** four reasons, each with its own depth: body and arms in the clothes of the place as in any others, a scarf on a coat, a foot at the hem, the chain in the fold of a cheering arm
+- **tools/hooks/pre-push:** asks both, and the winners' podium, whenever costumes, characters or the measuring itself change
+- **tests/check-v23160.js:** knows the drifting bottles (world-bottles.js), which made it red
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.1012.0] — 2026-12-30 AEDT — The beach road is open: write verses in the sand
 
 - **places3d/beyond/beach.\* (new), tools/world/beachland.py, tools/painted/beach.py:** the bay behind the race day circuit, middle (330, 64): sand, promenade, pier, headland, 26 painted things; its merchant's stall is the circuit's (pack.py … borrow). LANDS in square-walk.js opens and closes it

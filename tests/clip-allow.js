@@ -170,8 +170,11 @@ export const ALLOW = [
   { who: "paddy|wommy|roo|wally", a: "^ear$", b: "^head piece [a-z]+-(threenames|branches|umbrella)$", deep: .058, why: "the same: the band runs hidden under the root of the ear" },
   { who: "koda", a: "^ear$", b: "^head piece koala-beanie$", deep: .11, why: "the root of a round ear begins under the wool, the same depth in every movement; the ear itself comes out through an opening and keeps clear of its hem" },
   { who: "kiki|maggie|koki", a: ARM, b: "^(head|jaw|trunk|hand[LR])$", deep: .17, why: "wings are broad and soft: they brush cheek and chest on their way up" },
-  { a: "^(trunk|neck|head|jaw|leg|tail)$", b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "clothes and scarves lie on the body and give way when somebody bends" },
-  { a: ARM, b: "^(neck|body|own|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "an arm presses into the cloth it lies on" },
+  { a: "^(trunk|neck|head|jaw|leg|tail)$", b: "^(neck|body|own|the clothes|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "clothes and scarves lie on the body and give way when somebody bends" },
+  { s: "impostor|podium", a: "^clothes on the chest$", b: "^the clothes$", deep: .075, why: "a scarf, a tie or a bow lies on the coat: its back is sunk in the cloth, the same depth in every movement (looked at enlarged on all ten, 30 December 2026)" },
+  { s: "impostor", who: "finn|kiki", a: "^(head|(arm|forearm|hand)[LR])$", b: "^chain$", say: ", after,", deep: .065, why: "cheering, both arms up beside the cheeks: the monocle's fine chain lies in the soft fold between arm and cheek (looked at enlarged)" },
+  { s: "impostor", a: "^foot$", b: "^the clothes$", deep: .045, why: "sitting on a stool the short legged ones have the hem on their feet" },
+  { a: ARM, b: "^(neck|body|own|the clothes|clothes on the (chest|hips)|(neck|body) piece .*)$", deep: .16, why: "an arm presses into the cloth it lies on" },
   { s: "ride", say: "^folded glider", a: ARM, b: "^its straps$", deep: .075, why: "a strap lies in the soft shoulder, and a hand brushes it" },
   { s: "ride", say: "^folded glider", a: "^(trunk|leg|neck|head|tail)$", b: "^its straps$", deep: .085, why: "straps press into fur, and into a tummy that bends" },
   /* somebody touches themselves */

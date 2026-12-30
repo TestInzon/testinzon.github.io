@@ -24,6 +24,7 @@ const LEGS = { wommy: 0.6, lumi: 0.3, koki: 0.5, koda: 0.2, paddy: 0.3, kiki: 0.
 const UP = { wommy: 0.03, paddy: 0.015, finn: -0.02, roo: -0.012 }; // a little higher or lower, so that everybody rests on the stool, neither in it nor above it
 const TIP = { finn: 0.37, wommy: 0.46, lumi: 0.56, koki: 0.44, koda: 0.5, paddy: 0.5, kiki: 0.88, roo: 0.42, wally: 0.48, maggie: 1.28 };
 /* the size of a hand from the point it reaches with: how far it goes on, and how thick it is */
+const HAND = 0.085; // half a hand
 const PALM = { finn: [0.12, 0.06], wommy: [0.14, 0.08], lumi: [0.18, 0.2], koki: [0.45, 0.26], koda: [0.18, 0.13], paddy: [0.14, 0.08], kiki: [0.48, 0.28], roo: [0.18, 0.16], wally: [0.16, 0.13], maggie: [0.46, 0.26] };
 /* where the hands go for a card, a slip of paper and a pencil: ahead, up, to the side */
 const GRIP = { hold: [[0.72, 0.42, 0.24], [0.72, 0.42, -0.24]], slip: [[0.72, 0.36, 0.3], [0.72, 0.36, -0.38]], pen: [[0.82, 0.36, 0.17], [0.74, 0.27, -0.26]] };
@@ -47,7 +48,7 @@ export function* acting(i, place, kit, C) { // in steps, as dressing() is; C: a 
   const B = C.bones, wp = n => B[n].getWorldPosition(V(0, 0, 0)), arm = {}; C.root.removeFromParent(); const r0 = C.root.rotation.y; C.root.rotation.y = 0; C.root.scale.setScalar(1); C.root.position.set(0, 0, 0);
   for (const b of Object.values(B)) { b.quaternion.identity(); b.scale.setScalar(1); b.position.copy(b.userData.rest); } C.root.updateMatrixWorld(true);
   for (const s of ['L', 'R']) { const a = wp('arm' + s), f = wp('fore' + s), l1 = f.distanceTo(a), full = TIP[C.id] * 0.9 - l1, size = Math.min(1, 0.5 / full); arm[s] = { at: a.clone(), l1, l2: full * size, size, wing: C.info.kind === 'wings', fore: B['fore' + s].userData.rest.clone(), hand: B['hand' + s].userData.rest.clone() }; }
-  yield; const clothes = yield* dressing(C, place, kit), free = room(C); yield; // measured and dressed standing up, as the characters were drawn
+  yield; const clothes = yield* dressing(C, place, kit), clothed = C.root.children.some(q => q.name === 'the clothes' && q.visible), free = room(C); yield; // measured and dressed standing up, as the characters were drawn
   C.root.rotation.y = r0; C.root.scale.setScalar(K); C.root.position.set(-BX, SY, 0); body.add(C.root);
   C.pose('sit', { instant: true });
   const wings = C.info.kind === 'wings' || C.info.kind === 'fins', F = C.face, b = C.body, drop = C.info.sitDrop ?? 0.16;
@@ -89,13 +90,16 @@ export function* acting(i, place, kit, C) { // in steps, as dressing() is; C: a 
      every camera that knows a seat knows this too. p.poses: which poses, and how much of each; p.step: legs walking; p.talk: hands that talk */
   let up_ = false; const YS = 0.98 - C.info.face.eye.y * K, flats = {}, flat = n => { if (!flats[n]) { C.pose(n); flats[n] = C.bodyTo; C.pose('sit', { instant: false }); } return flats[n]; }, sitF = C.flat({ ...POSES.sit, ...((KIND_POSES[C.info.kind] || {}).sit || {}) });
   A.feet = -YS; // how far the soles are under the root
+  /* a hand on the tummy lies on the coat, not in it: the whole arm gives way a little, from the shoulder (30 Dec 2026: Roo's thumb looked out of the jumper) */
+  const inv = new THREE.Matrix4(), hv = V(0, 0, 0), to = V(0, 0, 0), sv = V(0, 0, 0), turn = new THREE.Quaternion(), rest = n => { const o = V(0, 0, 0); for (let q = B[n]; q && q.isBone; q = q.parent) o.add(q.userData.rest || q.position); return o; }, chest0 = rest('chest');
+  const onCoat = () => { const fit = C.entry.fit; C.root.updateMatrixWorld(true); inv.copy(B.chest.matrixWorld).invert(); for (const s of ['L', 'R']) { hv.setFromMatrixPosition(B['hand' + s].matrixWorld).applyMatrix4(inv).add(chest0); const v = (hv.y - fit.y0) / (fit.y1 - fit.y0); if (v < -0.1 || v > 0.95) continue; const q = fit.at(clamp(v, 0, 1), Math.atan2(hv.x, hv.z) * 57.3, 0.05 + HAND), R = Math.hypot(q.x, q.z), d = Math.hypot(hv.x, hv.z) || 1e-3; if (d >= R) continue; to.set(hv.x * R / d, hv.y, hv.z * R / d).sub(chest0); hv.sub(chest0); sv.copy(B['arm' + s].position); turn.setFromUnitVectors(hv.sub(sv).normalize(), to.sub(sv).normalize()); B['arm' + s].quaternion.premultiply(turn); } };
   const sitDown = () => { up_ = false; C.root.position.set(-BX, SY, 0); if (cushion) cushion.visible = true; C.animOld = ''; for (const k in sitF) b[k] = Array.isArray(sitF[k]) ? sitF[k].slice() : sitF[k]; };
   A.stand = (p, t) => {
     seen(p); up_ = true; if (cushion) cushion.visible = false; C.root.position.set(0, YS, 0);
     let sum = 0; for (const [, w] of p.poses) sum += w; for (const k in b) if (Array.isArray(b[k])) b[k][0] = b[k][1] = b[k][2] = 0; else b[k] = 0;
     for (const [n, w0] of p.poses) { const f = flat(n), w = w0 / (sum || 1); for (const k in b) if (Array.isArray(b[k])) for (let i = 0; i < 3; i++) b[k][i] += f[k][i] * w; else b[k] += f[k] * w; }
     b.sit = 0; b.lean = p.lean * 0.5; b.turn = p.turn; b.y = p.bob; b.legL = (p.step || 0) * 0.55; b.legR = -b.legL;
-    C.talking = 0; C.talkTo = 0; C.look.x = C.look.y = 0; C.lookTarget = null; C.anim = ''; C.animOld = 'talk'; C.animW = p.talk || 0; C.update(0, t);
+    C.talking = 0; C.talkTo = 0; C.look.x = C.look.y = 0; C.lookTarget = null; C.anim = ''; C.animOld = 'talk'; C.animW = p.talk || 0; C.update(0, t); if (clothed) onCoat();
     for (const s of ['L', 'R']) { B['fore' + s].position.copy(arm[s].fore); B['hand' + s].position.copy(arm[s].hand); B['fore' + s].scale.setScalar(1); }
     const u = C.material.userData.u; u.uLidL.value.x = u.uLidR.value.x = clamp(p.lid - 0.04, 0, 1);
   };

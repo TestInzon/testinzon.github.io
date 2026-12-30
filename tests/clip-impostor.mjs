@@ -20,7 +20,7 @@ export async function run(place, o = {}) {
     globalThis.__drawn = (S, C) => { if (!C || !C.isPerspectiveCamera || S.children.length < 3) return; L.sitting = true; const on = /, (lobby|open|deal|write|debate|choose|count|sleep),/.test(say) ? singles(S, /^stool$/) : null; const A = L.scene(S, say); if (!on) return;
       /* everybody is at the table now: do they rest on their stool, or on the cushion on it? */ const pads = []; S.traverseVisible(q => { if (q.name === "cushion") pads.push(q); }); if (!on.length) L.missing("the stools"); for (const a of A) L.sits(a, on.concat(pads), "the stool", say); };
     const canvas = document.createElement("canvas"); F = film.makeFilm(canvas, { cast: by, people, place, light: true, marks, seed: 5, font: "x", pics: { front: "", wolf: "" } }); F.size(390, 700, 1);
-    for (let t = v ? .3 + v % 5 : .2; t < end; t += v ? 5.3 : o.step || (marks.filter(m => m.at <= t).pop().k === "leave" ? .3 : o.quick ? 1.5 : .9)) /* whoever goes is looked at closely: steps and tails come fast */ { say = `${place}, ${marks.filter(m => m.at <= t).pop().k}, ${v ? mine.map(w => w.join(" + ")) : "own things"}`; F.show(t, { still: false }); }
+    for (let t = v ? .3 + v % 5 : .2; t < end; t += v ? 5.3 : o.step || (marks.filter(m => m.at <= t).pop().k === "leave" ? (o.peek ? 2 : .3) : o.peek ? 8 : o.quick ? 1.5 : .9)) /* whoever goes is looked at closely: steps and tails come fast */ { say = `${place}, ${marks.filter(m => m.at <= t).pop().k}, ${v ? mine.map(w => w.join(" + ")) : "own things"}`; F.show(t, { still: false }); }
     globalThis.__drawn = null; F.dispose(true); }
   return L;
 }

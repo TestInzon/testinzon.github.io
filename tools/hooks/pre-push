@@ -31,6 +31,15 @@ while read -r _ sha ref _; do
     for c in check-v21920 check-v2-world-songs; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/heard/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/heard"; [ -z "$bad" ] || { echo "NOT PUSHED: a sound was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
+  # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
+  # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
+  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))'; then
+    git worktree prune; git worktree add -q --detach "$D/dressed" "$sha" || exit 1; bad=
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/check-v2-costumes.js" > "$D/costumes.txt" 2>&1 || bad=" check-v2-costumes"
+    [ "$bad" ] || env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/clip.mjs" impostor podium --peek > "$D/costumes.txt" 2>&1 || bad=" clip.mjs impostor podium --peek"
+    [ -z "$bad" ] || grep -E "FAIL|Error" "$D/costumes.txt" | cut -c1-300 | head -40
+    git worktree remove --force "$D/dressed"; [ -z "$bad" ] || { echo "NOT PUSHED: somebody's costume in Impostor is torn or goes through something:$bad, see above"; exit 1; }
+  fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
   for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
 done
