@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.995.0] — 2026-12-30 AEDT — The opening picture from the new spot is really there
+
+- v2.992.0 told of it, but joining it with the garden paths (v2.989.0) had kept the older pictures and their spot. Now they are the new ones, taken anew with the garden paths: benches whole, only paving where the bar lies. No Firebase change.
+
 ## 🎨 [2.994.0] — 2026-12-30 AEDT — Everybody really sits, in Stamp's hall and at Impostor's table
 
 - **stamp-cine3d.js, stamp-hall.js:** in the opening and the ending each stool stands where its character sits and is turned to their height, as at a piano (SIT, STOOL); short legs are held out, so the feet hang in front of the cushion. Nine of ten had sunk in, Kiki sat half beside it, and loose cushions hung in the air behind Paddy, Wommy and Kiki
