@@ -575,9 +575,9 @@ class Character {
       if (this.thumbRest[s]) this.thumbUp(s, g, qb, b); else if (b['palm' + s]) qb.premultiply(qc.setFromAxisAngle(va.set(f[0] * g, f[1], f[2]).normalize(), b['palm' + s] * g));
       qa.copy(B['arm' + s].quaternion).invert().multiply(qb); B['fore' + s].quaternion.copy(qa);
       if (cl) this.clapHand(s, g, b.clap, qb);
-      const held = this.grips && this.grips[s] ? this.gripArm(s, g, this.grips[s]) : this.letGo(s), c = mix(b['curl' + s], held ? this.grips[s].userData.curl ?? .95 : .95, held), pt = b['point' + s] * (1 - held);
+      const held = this.grips && this.grips[s] ? this.gripArm(s, g, this.grips[s]) : this.letGo(s), c = mix(this.keeps === s ? .82 /* something small in the hand: the electric skateboard's remote */ : b['curl' + s], held ? this.grips[s].userData.curl ?? .95 : .95, held), pt = b['point' + s] * (1 - held);
       if (B['fingers' + s]) this.curl(s, c, pt, g);
-      if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
+      if (B['fan1' + s]) this.fan(s, b['fan' + s] * (1 - held) * (this.keeps === s ? .3 : 1), g, t, an, w, held ? mix(1, this.palm(s).fold, held) : 1);
     }
     if (this.acc.some(q => q.userData.under)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; const hem = on ? (this.straps.find(m => m.userData.hem) || { userData: {} }).userData.hem : 0; for (const q of this.acc) if (q.userData.under) { if (q.userData.legs) q.traverse(m => tuck(m, hem)); else q.visible = !on; } if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar

@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.1081.0';
+import { fit, coated } from './models3d.js?v=2.1082.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -146,10 +146,11 @@ export const VEHICLES = {
     return { root: r, wheels: [f, b], wr: .48, holds: bars(r, 'motorbike', c), tails: { finn: [1.3, 0, 0, .45, 0], koki: 1.0, paddy: .55, roo: .38, wally: .45, maggie: .45, lumi: .5 }, lies: true, seat: { at: [-.36, 1.12, 0], pose: 'drive', tall: 2.1, turn: .16, lean: -.16 }, ex: [[-1.32, .40, .335]], update({ t, v, calm }) { r.rotation.x = calm ? 0 : Math.sin(t * 2.1) * .035 * clamp(Math.abs(v), 0, 1); } };
   } },
   skateboard: { make(c) {
-    const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2.2), 0, 1)) + .001;
-    const top = d => (u, v) => { const x = 1.3 - 2.6 * u, h = hw(x); return [x, y(x) + d, -h + 2 * h * v]; };
+    const r = new THREE.Group(), L = [], y = x => .36 + .26 * Math.pow(clamp((Math.abs(x) - .78) / .5, 0, 1), 1.6), hw = x => .36 * Math.sqrt(clamp(1 - Math.pow(Math.max(0, Math.abs(x) - .8) / .5, 2), 0, 1)) + .001;
+    /* even steps along the edge: the nose is round, not cut off (as in tools/blender/rides.py) */ const along = u => { const t = Math.abs(1 - 2 * u); return (u < .5 ? 1 : -1) * (t < .2 ? 4 * t : .8 + .5 * Math.sin((t - .2) / .8 * HP)); };
+    const top = d => (u, v) => { const x = along(u), h = hw(x); return [x, y(x) + d, -h + 2 * h * v]; };
     sheet(L, top(.045), 34, 6, INK); sheet(L, (u, v) => top(-.03)(u, 1 - v), 34, 6, c.main);
-    for (const s of [1, -1]) { sheet(L, (u, v) => { const x = 1.3 - 2.6 * (s > 0 ? u : 1 - u); return [x, y(x) - .03 + .075 * v, s * hw(x)]; }, 34, 1, c.trim); }
+    for (const s of [1, -1]) { sheet(L, (u, v) => { const x = along(s > 0 ? u : 1 - u); return [x, y(x) - .03 + .075 * v, s * hw(x)]; }, 34, 1, c.trim); }
     for (const x of [.72, -.72]) { box(L, .2, .1, .18, GREY, [x, .28, 0]); rod(L, [x, .2, .3], [x, .2, -.3], .035, GREY); }
     r.add(fit(mesh(L, TWO), 'skateboard', 'body', c)); const ws = []; for (const x of [.72, -.72]) for (const s of [1, -1]) { const w = fit(wheel(.15, .15, c.trim, c.main), 'skateboard', 'wf', c); w.position.set(x, .15, s * .33); r.add(w); ws.push(w); }
     // electric (the owner, 28 Dec 2026): the motor's flat case between the wheels, a white light ahead and a red one behind
@@ -172,6 +173,18 @@ export const VEHICLES = {
     return { root: r, fly: .56, seat: { at: [0, .10, 0], stand: 1, pose: 'board', tall: 2.15, face: .95, turn: 0, lean: -.08 }, ex: [], update({ dt, t, v, calm }) { const k = calm ? 0 : 1; G.uniforms.t.value = k * t; w.o.visible = !calm; if (k) w.update(dt, v); const h = k * Math.sin(t * 2.2) * .06; r.position.y = h; for (const m of cones) m.position.y = -.50 - h; r.rotation.x = k * Math.sin(t * 1.6) * .06; r.rotation.z = k * Math.sin(t * 2.0 + 1) * .03; } };
   } }
 };
+/* the electric skateboard's small remote, in the rider's hand as long as they ride (the owner, 1 Jan 2027: "maybe make the user hold a remote like electric skateboards usually have"): a dark grip, a wheel for the
+   thumb in the board's own colour that turns with the speed, and a small light, blue, golden while it boosts. In the hand's own bone, so it goes wherever the hand goes, and hands().keeps bends the fingers round it */
+export const REMOTE = 'R';
+export function remote(who, c) {
+  const s = REMOTE, H = who.bones['hand' + s]; if (!H) return null; const p = who.palm(s), R = who.armRest[s], f = R.f, n = p.n, a = new THREE.Vector3().crossVectors(f, n).normalize(); if (a.z < 0) a.negate(); const k = clamp(p.at / .075, .8, 1.25), g = new THREE.Group(), L = [];
+  rod(L, [0, -.085, 0], [0, .055, 0], .034, INK); rod(L, [0, .055, 0], [0, .105, .012], .042, INK); rod(L, [0, -.092, 0], [0, -.080, 0], .037, c.main); g.add(mesh(L, TWO)); const W = []; rod(W, [-.022, 0, 0], [.022, 0, 0], .034, c.main); rod(W, [-.024, .020, 0], [.024, .020, 0], .009, c.trim); const wheel_ = mesh(W, TWO); wheel_.position.set(0, .088, .044); g.add(wheel_);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.011, 8, 6), new THREE.MeshBasicMaterial({ color: '#7fd4ff' })); lamp.position.set(0, .122, .014); g.add(lamp); g.scale.setScalar(k);
+  const z = new THREE.Vector3().copy(f), x = new THREE.Vector3().crossVectors(a, z); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, a, z)); g.position.copy(f).multiplyScalar(p.at).addScaledVector(n, p.skin + .030 * k); g.name = 'remote'; H.add(g); who.keeps = s;
+  /* a bird's palm lies under its feathers: it holds the remote between the tips of them, where one sees it (followed point by point, as the helper's lantern is) */
+  let tip = -1; if (who.info.kind === 'wings') { const P = who.mesh.geometry.attributes.position, h = who.handAt[s], D = p.i.map(i => [(P.getX(i) * 2.2 - h.x) * f.x + (P.getY(i) * 2.2 - h.y) * f.y + (P.getZ(i) * 2.2 - h.z) * f.z, i]).sort((q, r) => q[0] - r[0]), e = D[Math.floor(D.length * .97)]; if (e) tip = e[1]; } const v = new THREE.Vector3();
+  return { g, step(go, push) { if (tip >= 0) { who.mesh.getVertexPosition(tip, v).applyMatrix4(who.mesh.matrixWorld); H.worldToLocal(v); g.position.copy(v).addScaledVector(f, .01).addScaledVector(n, .02); } wheel_.rotation.x += (go * .9 - wheel_.rotation.x) * .25; lamp.material.color.set(push ? '#ffc83d' : '#7fd4ff'); }, end() { who.keeps = null; g.removeFromParent(); g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); lamp.material.dispose(); } };
+}
 /* the steering wheel, brought to the driver: how far ahead (x), how far above the seat's line (y), its size, and how far it leans.
    Measured on every driver: just in front of the chest, as far apart as the shoulders, within reach of the arms (tests/check-v23940.js) */
 const STEER = { finn: [0.385, 0.24, 0.97, 0.12], wommy: [0.465, 0.30, 1.07, 0.08], lumi: [0.435, 0.31, 0.93, 0.2], koki: [0.475, 0.23, 1.07, 0.08], koda: [0.46, 0.2, 1.03, 0.12], paddy: [0.51, 0.25, 0.97, 0.06], kiki: [0.645, 0.3, 1.14, 0.08], roo: [0.42, 0.36, 1.0, 0.14], wally: [0.41, 0.15, 0.94, 0.08], maggie: [0.665, 0.4, 1.07, 0.08] };
@@ -180,8 +193,14 @@ export function helm(key, cy, wear) {
   const [x, y, k, lean] = STEER[key], o = new THREE.Group(), w = new THREE.Group(), R = .29 * k; o.position.set(x, cy + y, 0); o.rotation.z = -lean; o.add(w);
   const m = wear(new THREE.Mesh(new THREE.TorusGeometry(.29, .031, 6, 24).rotateY(Math.PI / 2), TWO), 'st'), size = new THREE.Group(); size.scale.setScalar(k); size.add(m); w.add(size);
   const a = new THREE.Vector3(x, cy + y, 0), b = new THREE.Vector3(1.04, cy - .06, 0), c = wear(new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 8).rotateZ(Math.PI / 2).translate(.5, 0, 0), TWO), 'sc'), col = new THREE.Group(); col.add(c); col.position.copy(a); col.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); col.scale.x = b.distanceTo(a);
-  const holds = {}; for (const [s, q] of [['L', -1], ['R', 1]]) { const g = new THREE.Group(), t = .16, up = new THREE.Vector3(-.55, Math.sin(t), q * Math.cos(t)).normalize(), al = new THREE.Vector3(0, Math.cos(t), -q * Math.sin(t)); g.position.set(0, Math.sin(t) * R, q * Math.cos(t) * R); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(al, up, al.clone().cross(up))); g.userData.r = .031 * k; w.add(g); holds[s] = g; }
-  const all = new THREE.Group(); all.add(o, col); return { all, w, holds };
+  /* the hands on it, at a quarter to three. They go round with it as far as arms go; then one after the other lets go, comes back along the rim and takes hold again, as anybody steers */
+  const holds = {}, H = [], al = new THREE.Vector3(), up = new THREE.Vector3(), M = new THREE.Matrix4(); let on = 0, still = 0;
+  const lay = h => { const A = (h.q > 0 ? .16 : Math.PI - .16) + h.off + on, c = Math.cos(A), n = Math.sin(A); up.set(-.55, n, c).normalize(); al.set(0, c * h.q, -n * h.q); h.g.position.set(-h.out * .035 * k, n * R, c * R); h.g.quaternion.setFromRotationMatrix(M.makeBasis(al, up, c_.crossVectors(al, up))); }, c_ = new THREE.Vector3();
+  for (const [s, q] of [['L', -1], ['R', 1]]) { const g = new THREE.Group(), h = { g, q, off: 0, out: 0, t: 0, from: 0, to: 0 }; g.userData.r = .031 * k; w.add(g); holds[s] = g; H.push(h); lay(h); }
+  /* to: how far it is turned, in radians, to the left above nought; a full turn and more is fine. REACH: as far as a hand goes along with it, up and, where one's own belly is, down */
+  const reach = (h, s) => s * h.q > 0 ? .46 : .34, turn = (to, dt) => { const was = on, far = to - on, most = 9 * dt; on += Math.abs(far) > most ? Math.sign(far) * most : far; const d = on - was; w.rotation.x = on; still = Math.abs(d) < .25 * dt ? still + dt : 0;
+    for (const h of H) { const o = H[h.q > 0 ? 0 : 1]; if (h.t > 0) { h.t = Math.max(0, h.t - dt / .17); const e = 1 - h.t, u = e * e * (3 - 2 * e); h.off = h.from + (h.to - h.from) * u; h.out = Math.sin(Math.PI * e); } else { h.off -= d; h.out = 0; const s_ = Math.sign(h.off), rest = still > .7 && Math.abs(h.off) > .45; if (!(o.t > .25) && (Math.abs(h.off) > reach(h, s_) || rest)) { h.t = 1; h.from = h.off; h.to = rest ? 0 : -s_ * reach(h, -s_) * .6; } else h.off = Math.max(-reach(h, -1) - .1, Math.min(reach(h, 1) + .1, h.off)); } lay(h); } };
+  const all = new THREE.Group(); all.add(o, col); return { all, w, holds, turn };
 }
 /* put a character on it. who: a Character; car: null, or how the race turns drivers to the screen */
 /* what a seat asks of whoever sits in it: where the tail lies and how the legs hang. Said again after every hold(), which forgets it: a rider who had hopped on had the tail in the saddle (2 Jan 2027) */

@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1081.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1081.0';
-import { fit, model } from './models3d.js?v=2.1081.0';
-import { makeRoad, bump } from './race-road.js?v=2.1081.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1081.0';
-import { AIR, airOf } from './race-air.js?v=2.1081.0';
+import { loadCharacter } from './characters3d.js?v=2.1082.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1082.0';
+import { fit, model } from './models3d.js?v=2.1082.0';
+import { makeRoad, bump } from './race-road.js?v=2.1082.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1082.0';
+import { AIR, airOf } from './race-air.js?v=2.1082.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1593,7 +1593,7 @@ function parked(id, ride, near, paint) {
   const W = g.userData.wheels = [];   // for whoever drives it about through the world: the wheel, its radius, and whether it steers
   for (const s of [1, -1]) { W.push({ w: add(G.wf, MAT, w.fx, w.fr, w.z * s, 'wf'), r: w.fr, front: true }, { w: add(G.wr, MAT, w.rx, w.rr, w.z * s, 'wr'), r: w.rr }); }
   if (G.paddle) W.push({ w: add(G.paddle, MAT, sp.paddle[0], sp.paddle[1], 0, 'paddle'), r: sp.paddle[2], own: true });      // own: it hangs on the body, not on the road
-  const h = helm(G.key, sp.cy, (m, part) => G.wear(m, part, near)); g.add(h.all); Object.assign(g.userData, { holds: h.holds, helm: h.w, cy: sp.cy, ex: sp.ex, chimney: sp.chimney }); return g;
+  const h = helm(G.key, sp.cy, (m, part) => G.wear(m, part, near)); g.add(h.all); Object.assign(g.userData, { holds: h.holds, helm: h.w, turn: h.turn, cy: sp.cy, ex: sp.ex, chimney: sp.chimney }); return g;
 }
 window.Race3D.parked = parked; window.Race3D.lifted = lifted; /* the road of a track as a picture, for the podium's place */ window.Race3D.paper = road => paintRoad(0, 24, 29.4, 10, {}, road, LANE_W);
 /* a track that this device has drawn, or can: its files are here and it isn't too heavy (the podium stands there only then) */

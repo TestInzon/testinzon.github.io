@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏎️ [2.1082.0] — 2027-01-02 AEDT — Boost, jump and drift for cars, skateboards and hoverboards
+
+- **New:** cars, skateboards and hoverboards boost, jump and drift. Shift or the Boost button (the same one the birds have) makes them about forty percent faster for three seconds, and it fills again by itself. Space or Jump hops, three quarters of a metre, enough for a garden fence. Held in a bend it drifts: white sparks, then blue, then gold, and letting go gives a push, bigger the longer the drift was. A drift fills the boost as well.
+- **Changed:** on those three, Jump stands where Brake did. Pulling the stick back, or S, slows down as before. The motorbike is as it was.
+- **Better:** in one's own eyes the steering wheel turns as far as one steers, nearly two thirds of a turn on full lock, and the hands go round with it and change their grip. It was held to a small turn whatever one did. The front wheels turn standing still too.
+- **New:** whoever rides the electric skateboard holds its small remote, with a wheel for the thumb and a light that turns gold while it boosts.
+- **Fair:** all of it is worked out in steps of 1/120 of a second, so a slow phone and a quick computer get equally far, and a thumb gets what a key gets. A race can switch off boost, jump or drift one by one (`Z.may` in ride3d.js, PLAY in ride-core.js); Race day at the circuit has its own way of driving and none of this.
+- **Fixed:** the skateboard looked cut off in front: the black grip on it ended in one straight edge. Nose and tail are round now, the grip follows them.
+- **Buttons:** the blue button stands above Boost also where Boost is the only one over Jump (`ws-two` in world-screen.js).
+- **Checks:** tests/world-screen.mjs rides looks at every vehicle on four screen sizes for buttons lying on each other; tests/check-v2-play.js; tests/stuck.mjs boosts, jumps and drifts at random all over the world and looks whether anybody is caught; check-v2-noses.js measures every board's nose; check-v2-one-button.js knows the new buttons.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🧪 [2.1081.0] — 2027-01-02 AEDT — The tool that takes the pictures of 13 Universe's page
 
 - **What changed:** tools/square-picture.mjs takes the pictures behind 13 Universe's page (ONLY=page) and on Home's card (ONLY=card) into assets/universe/, and writes down where each head is. They came with v2.1078.0, the tool follows. tests/universe.mjs compares the time of day on the page and in the world again. Nothing changes for players

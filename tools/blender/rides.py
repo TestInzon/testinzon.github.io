@@ -49,12 +49,13 @@ def glider():
     # the frame to hold is set for each rider by the game (vehicles3d.js, FRAME)
     return {}
 def skateboard():
-    y=lambda x:.36+.26*min(1,max(0,(abs(x)-.78)/.5))**1.6; hw=lambda x:.36*math.sqrt(max(0,1-max(0,(abs(x)-.8)/.5)**2.2))
+    y=lambda x:.36+.26*min(1,max(0,(abs(x)-.78)/.5))**1.6; hw=lambda x:.36*math.sqrt(max(0,1-max(0,(abs(x)-.8)/.5)**2))
     dish=lambda x,z,h:.035*(z/.36)**2*(1-min(1,max(0,(abs(x)-.7)/.4)))
     def deck(d,k=1.,e=0):
-        def f(u,v): x=(1.3+e)*(math.cos(math.pi*u)*.35+(1-2*u)*.65); h=max(1e-3,hw(x)*k); z=-h+2*h*v; return (x,y(x)+d+dish(x,z,h),z)
+        def f(u,v): # even steps along the edge, round the nose too, and the grip as wide as the board is where it ends: cut a little shorter it was still as wide there as the board further back, one straight edge (the owner, 1 Jan 2027: "skateboard looks cut off at the front")
+            t=abs(1-2*u); x=math.copysign(1,1-2*u)*(4*t if t<.2 else .8+.5*math.sin((t-.2)/.8*HP)); h=max(1e-3,hw(x)*k); x*=(1.3+e)/1.3; z=-h+2*h*v; return (x,y(x)+d+dish(x,z,h),z)
         return f
-    surface('#23262c',deck(.034,.965,-.02),40,8,.012,'rubber'); surface('trim',deck(.012),40,8,.034,'wood'); surface('main',deck(-.018),40,8,.030,'paint')
+    surface('#23262c',deck(.034,.965,-.02),52,6,.012,'rubber'); surface('trim',deck(.012),52,6,.034,'wood'); surface('main',deck(-.018),52,6,.030,'paint')
     for s in (1,-1): seam(PARTS[-1],[(-.55,-1,.20*s),(0,-1,.03*s),(.55,-1,.20*s)],(0,1,0),.02,'trim','paint',6,lift=-.012)
     for x in (.62,.82,-.62,-.82):
         for z in (.10,-.10): cyl('#dfe4ea',.018,.018,.012,(x,.417,z),stuff='chrome',seg=8,bev=0)
