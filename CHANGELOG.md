@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 📝 [2.1091.0] — 2027-01-02 AEDT — Settings say how to boost and drift
+
+- **New in Settings, Controls:** Shift, or Boost, is faster in the air and on wheels, and Jump held in a bend drifts. Until now the page said only birds boost. Space brakes a motorbike, as before.
+- **Checks:** tests/check-v2-hint-by.js knows the hints about driving and about two on one glider, and every push asks it now (tools/hooks/pre-push).
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🐛 [2.1090.0] — 2027-01-02 AEDT — What's that verse again?: a pressed button shows it on the light panels
 
 - **where.css:** the games tint a pressed button white, for their dark panels. This game's panels are light, so "How to play" and the other plain buttons showed nothing under a finger. There they darken a little now
