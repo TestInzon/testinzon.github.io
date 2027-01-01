@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1105.0] — 2027-01-02 AEDT — The light of a win no longer cuts through anybody, and no page is ever backwards
+
+- **Why:** seen in the clip of v2.1071.0: as the piece bursts out of the light, the glow stood inside Koda, so half of the head and body turned yellow and a jagged patch stayed grey; and as the camera went home, the page's number showed backwards
+- **win3d.js:** every light meant for whoever celebrates stands wholly before them now (1.9 m, farther than any of the ten reaches with wings, tail and bill), just as large to the eye, and they light up evenly; the rays and the column stand wholly behind, from wherever one looks. The short light of every other win too. Where somebody else stands just there it goes a little nearer still
+- **page-sign3d.js:** a page has a back of its own. Its number reads the right way round from behind and as it turns in the air, at the merchants and over whoever wins, for everybody who stands around
+- **Prevention:** tests/win.mjs body measures all ten in everything they do meanwhile, and the merchant beside them, against every light; tests/check-v2-win.js reads both sides of the page
+- **Status:** On Test, not on Live. No Firebase change
 ## 🐛 [2.1104.0] — 2027-01-02 AEDT — Songs sound on iPhones at the new address too
 
 - **Why:** found while trying only13.pages.dev before anybody plays there. An iPhone asks for a song in pieces. GitHub sends the piece; Cloudflare Pages always sends the whole file (its own documentation says so), and an iPhone then stays silent

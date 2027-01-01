@@ -59,7 +59,7 @@ root.TPWin = function(o){
   /* ── a page and its piece ── */
   function page(x){
     if (dead || !D || N && !N.over || !V.G.me) return false; build(); var C = root.TPWorldCore, no = x.no || C.ROAD.indexOf(x.place) + 1, P = TPWorld.pages(), have = C.ROAD.map(function(p, i){ return P.indexOf(p) >= 0 || i === no - 1; }), count = have.filter(Boolean).length, kind = calm() ? "next" : kindOf(count, x.full), me = function(){ return V.G.me; };
-    var s = D.page({ who: me, no: no, have: have, from: x.from, q: 0, kind: kind }); if (s.over) return false; N = { s: s, x: x, no: no, count: count, kind: kind, giver: x.at, done: {} }; s.boom = function(){ o.clip("k-boom", { gain: .16 }); };
+    var s = D.page({ who: me, no: no, have: have, from: x.from, by: x.at, q: 0, kind: kind }); if (s.over) return false; N = { s: s, x: x, no: no, count: count, kind: kind, giver: x.at, done: {} }; s.boom = function(){ o.clip("k-boom", { gain: .16 }); };
     if (o.held) o.held(true); el.hidden = false; el.className = "wn is-" + kind; el_.skip.textContent = t("skip"); el_.skip.hidden = true; if (!calm()){ o.host.classList.add("wn-on"); root.addEventListener("keydown", key, true); o.host.addEventListener("pointerdown", tap, true); }
     o.net("win", write(no, have, kind)); o.clip("i3-rise", { gain: .34 }); var mine = N; return new Promise(function(ok){ mine.ok = ok; });
   }
