@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1075.0] — 2027-01-02 AEDT — Deleting an account clears its field entry in one step
+
+- **app-common.js:** `field/by/UID` goes straight after `users/UID`, and only if that went.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.1074.0] — 2027-01-02 AEDT — Paddy's Sense feels which way something is hidden
 
 - **Why:** the owner's thumbs-up (1 January) to "Sense also points to hidden things nearby, everyone can still find them without it"

@@ -8035,8 +8035,7 @@ RRG.deleteAccount = async function(typed){
     } catch(e){}
     // Free the username so someone else can take it later.
     await RRG.releaseUsername(RRG.username());
-    try { await db.ref("users/" + uid).remove(); } catch(e){}
-    try { await db.ref("field/by/" + uid).remove(); } catch(e){}   // Harvest Field (field-net.js); on a bed's sign they are somebody from now on
+    try { await db.ref("users/" + uid).remove(); await db.ref("field/by/" + uid).remove(); } catch(e){}
     // Last, and after a breath: their other pages have heard by then and let go.
     await new Promise(function(r){ setTimeout(r, 700); });
     try { await db.ref("presence/" + uid).remove(); } catch(e){}
