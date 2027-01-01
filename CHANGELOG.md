@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1069.0] — 2027-01-02 AEDT — Nobody's feet sink into the race road any more
+
+- **Why:** in the owner's picture of Paddy's Sense at the circuit, Rusty the mechanic seemed to sit in the road
+- **world-circuit.js:** the road is drawn nearer than it lies (polygonOffset) and rises farther off, and kept that in the depth: it hid whoever's feet stood on it. Now the ground is drawn first, the road on it without a trace in the depth, then everybody; only while the circuit is near
+- **Prevention:** tests/check-v2-circuit.js looks at every surface that is laid on the ground that way
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🤝 [2.1068.0] — 2027-01-02 AEDT — The helper keeps up, and one Land button
 
 - **Mended:** on the hang glider with somebody along, Land stood there twice. With a friend under the wing nobody jumps off, and Jump's place had turned into a second Land. A bird on its own wings coming down had Fly and Up, which did the same. Each button does one thing of its own now, and the hint about jumping off only comes where one can.
