@@ -1,9 +1,12 @@
 /* land-light.js · the light, the haze and the window of the village and of the land round it, for whatever stands there and is drawn by a shader of its own
    (world-beyond.js, painted3d.js, world-woods.js, village-painted.js). By the same sums as the village's own (impostor-3d/world.js), so that no seam shows at any hour. */
-import { COVER } from './world-still.js?v=2.1083.0';
+import { COVER } from './world-still.js?v=2.1084.0';
 /* the bench I sit on hides nobody: it is part of the picture (the owner, 30 Dec 2026: "it would have been great photo opportunity if it's showing"). uSit: its middle and half its width, uSitA: the way it runs; w = 0: I sit on none */
 const MINE = `uniform vec4 uSit; uniform vec3 uSitA; bool mine_(vec3 p) { if (uSit.w <= 0.) return false; vec3 s = p - uSit.xyz; float a = dot(s, uSitA); return abs(a) < uSit.w && length(s - uSitA * a) < .82; } `;
-export const HEAD = MINE + 'uniform float uDay, uDim, uT; uniform vec3 uHz, uHn, uHd; varying vec3 vP; varying float vD; ' + COVER, HAZE = 'col *= still(vP, vD, uDay); rainy(col, vP, vD, uDay); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay), hz); ';
+/* from high up one sees where the round world ends: there everything goes over into the sky's own colour, as far land does in the air, or the world looks cut out with scissors (the owner, 2 Jan 2027:
+   no "hard lines in universe"). uLimb: how far it is to that edge from where the eye is, and how strongly (none at all while one stands on low ground); uHoN, uHoD: the sky's lowest colour by night and day. square3d.js sets them */
+export const LIMB = 'col = mix(col, mix(uHoN, uHoD, uDay), uLimb.y * (1. - .62 * smoothstep(0., 26., vP.y)) /* hills and towers stay clear */ * smoothstep(.62 * uLimb.x, .985 * uLimb.x, vD)); ';
+export const HEAD = MINE + 'uniform float uDay, uDim, uT; uniform vec3 uHz, uHn, uHd, uHoN, uHoD; uniform vec2 uLimb; varying vec3 vP; varying float vD; ' + COVER, HAZE = 'col *= still(vP, vD, uDay); rainy(col, vP, vD, uDay); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay), hz); ' + LIMB;
 export const NIGHT = 'vec3(.17, .235, .43)', HIGH = '(.86 * smoothstep(104., 150., vP.y))' /* on top of the Mountain it never gets dark (the owner; Rv 22:5) */;
 export const TAIL = ' vP = w.xyz; vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }', OUT = 'gl_FragColor = vec4(col, 1.);\n#include <colorspace_fragment>\n}';
 /* cloth in the wind: one recipe for every flag and every string of pennants, heavy and calm, fuller in a gust (the owner, 2 Jan 2027: "Flags like here sometimes wave too fast"). After HEAD.

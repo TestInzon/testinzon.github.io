@@ -24,7 +24,7 @@ const LONG = 'vec3 longWave(vec2 p, float t){ vec3 o = vec3(0.); float a; ' + SE
 const VERT = n => `attribute vec2 run; uniform float uT, uRough; uniform sampler2D uBed; uniform vec4 uBedAt; varying vec3 vW; varying vec2 vRun; varying float vD; varying vec3 vSl; ${LONG}
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vRun = run; ${n ? 'float d = texture2D(uBed, (w.xz - uBedAt.xy) * uBedAt.zw).r; vec3 l = longWave(w.xz, uT) * uRough * smoothstep(.05, 1.3, d); w.y += l.x; vSl = l;' : 'vSl = vec3(0.);'} vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }`;
 const FRAG = (rich, n, lamps, brook, soft, open) => { const Q = brook ? 'vSn' : 'vW.xz'; return `
-  uniform float uDay, uDim, uBad, uT, uRough, uGlare; uniform vec3 uHz, uHn, uHd, uEye, uLow, uMoon; uniform sampler2D uBed; uniform vec4 uBedAt; uniform vec4 uRing[${n}]; uniform vec4 uRings; uniform vec4 uLamp[${lamps || 1}];
+  uniform float uDay, uDim, uBad, uT, uRough, uGlare; uniform vec2 uLimb; uniform vec3 uHoN, uHoD, uHz, uHn, uHd, uEye, uLow, uMoon; uniform sampler2D uBed; uniform vec4 uBedAt; uniform vec4 uRing[${n}]; uniform vec4 uRings; uniform vec4 uLamp[${lamps || 1}];
   varying vec3 vW, vSl; varying vec2 vRun; varying float vD; ${brook ? 'varying vec2 vSn; varying vec3 vBr;' : ''}${soft ? ' varying float vIn;' : ''} //SUN//
   float wH(vec2 p){ vec3 a_ = fract(vec3(p.xyx) * .1031 + .29); a_ += dot(a_, a_.yzx + 9.73); return abs(fract((a_.x + a_.y) * a_.z) * 2. - 1.); }
   float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 h = vec4(wH(i), wH(i + vec2(1., 0.)), wH(i + vec2(0., 1.)), wH(i + vec2(1.))); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
@@ -60,7 +60,7 @@ const FRAG = (rich, n, lamps, brook, soft, open) => { const Q = brook ? 'vSn' : 
     ${rich ? `vec3 sun; if (uDay > .5) sun = sunOnWater(vec3(0.), vW, uEye, uLow, uT, uGlare * (uDay * 2. - 1.)); else sun = sunOnWater(vec3(0.), vW, uEye, uMoon, uT, uGlare * (1. - uDay * 2.) * .34) * vec3(.62, .74, 1.15);
     if (uDay < .9) for (int i = 0; i < ${lamps}; i++) { vec4 L = uLamp[i]; if (L.w < .01) continue; vec3 l = L.xyz - vW; float m = length(l); l /= m; vec3 h = normalize(l + e); float q = length(vec2(h.x + g.x * 1.6, h.z + g.y * 1.6)) / max(h.y, .05); sun += vec3(1., .60, .24) * L.w * exp(-q * q * 95.) * (1. - uDay) * (1.4 / (1. + m * .06)); }
     col += sun; op = max(op, clamp(max(sun.r, max(sun.g, sun.b)), 0., 1.));` : ''}
-    col = mix(col, white, foam); op = mix(op, 1., foam); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay) * op, hz);
+    col = mix(col, white, foam); op = mix(op, 1., foam); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay) * op, hz); { float l_ = uLimb.y * smoothstep(.62 * uLimb.x, .985 * uLimb.x, vD); col = mix(col, mix(uHoN, uHoD, uDay) * op, l_); } /* as land-light.js, LIMB */
     ${soft ? 'col *= ri; op *= ri; ' : ''}${open ? `{ float s_ = (out_ - ${f(open[0])}) / ${f(open[1] - open[0])}; if (s_ >= fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * .999 + .001) discard; } ` : ''}gl_FragColor = vec4(col / max(op, .001), op);\n#include <colorspace_fragment>\n}`; };
 
 /* how deep it is: the ground's own faces, seen from above, a height every half metre */

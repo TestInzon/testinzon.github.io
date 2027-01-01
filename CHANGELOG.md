@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1084.0] — 2027-01-02 AEDT — No more hard lines where the world's parts meet
+
+- **Why:** the owner: "do for any hard lines in universe". The sea itself: v2.1073.0.
+- **Beach north of Harvest Field:** no dark strip of wet sand with a straight edge; a side named with a minus in `tools/world/edges.py` is never lifted out of the water.
+- **Horizon:** from about 12 m up the far end of the round world goes over into the sky's lowest colour (`LIMB` in `land-light.js`), hills and towers least. The great sea's far pieces are at most 52 m long, so its outline is round.
+- **From afar:** no water on dry ground at a far shore; the Mountain's rock melts into soft bands.
+- **Harvest Field:** the wheat's edge is uneven and slopes down, sown beds seen from above are soft patches.
+- **Check:** `tests/hard-lines.mjs`, High and Low, day and night.
+- No Firebase change. Real phones untried.
+
 ## 🐛 [2.1083.0] — 2027-01-02 AEDT — The 13 pages become a red book with a golden 13
 
 - **win.css:** the world's new Settings button stayed in sight under Skip while a page was celebrated. It goes with the other buttons now and comes back with them
