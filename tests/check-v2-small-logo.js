@@ -16,7 +16,7 @@ check("it keeps its shape", Math.abs(w / h - 30 / 36) < .001, w / h);
 const pills = read("shell-pills.css");
 check("blue on a light bar, white on a dark one, as the big logo", /html:not\(\[data-theme="dark"\]\) \.tb-logo\{ color:#0064D1; \}/.test(pills) && /html\[data-theme="dark"\] \.tb-logo\{ color:#FFFFFF; \}/.test(pills));
 check("on Origin's blue bar the deeper blue, so it can be read", /html:not\(\[data-theme="dark"\]\) body \.tb-logo \{ color: #063279; \}/.test(read("origin.html")));
-["app-common.js", "origin.html"].forEach(f => { const s = read(f), a = s.slice(s.indexOf('<a class="tb-mark"'), s.indexOf("</a>", s.indexOf('<a class="tb-mark"')));
+["app-common.js", "origin.html"].forEach(f => { const s = read(f).replace(/' \+ \(page === "universe" \? [^:]+ : "((?:13 )?Pages)"\) \+ ("<\/span>|')/g, (m, w, e) => e === "'" ? w : w + "</span>") /* 13 Universe's own page alone says "Universe" (tests/check-v2-universe.js) */, a = s.slice(s.indexOf('<a class="tb-mark"'), s.indexOf("</a>", s.indexOf('<a class="tb-mark"')));
   check(f + ": the dove is the 13, the word goes on from it", /<span class="tb-word">Pages<\/span>/.test(a) && !/tb-word">13/.test(s));
   check(f + ": read out whole, also when only the dove fits", /<a class="tb-mark" href="home\.html" aria-label="13 Pages">/.test(a) && /aria-hidden="true"/.test(a)); });
 check("the word has the weight of the dove, and in the dark its white", /\.tb-word\{ font-weight:600;/.test(read("app.css")) && /\.tb-word \{ font-weight: 600;/.test(read("origin.html")) && /html\[data-theme="dark"\] \.tb-word\{ color:#FFFFFF; \}/.test(pills));

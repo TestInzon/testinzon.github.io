@@ -52,7 +52,7 @@ for (const f of fs.readdirSync(root).filter(f => /\.(css|html)$/.test(f))){ let 
   for (const m of s.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{([^{}]*)\}/g)){ const sel = m[1].trim(), b = m[2]; if (!/position:\s*fixed/.test(b)) continue;
     if (/z-index:\s*-/.test(b) && !/\.stage-decor$/.test(sel) /* off on every game page */ && !held.some(h => sel.endsWith(h))) walls.push(f + " " + sel);
     if (/(^|;|\s)bottom:/.test(b) && !/(^|;|\s)(top|inset):/.test(b) && !CLIMBS[sel] && !hides.some(h => h && sel.endsWith(h))) strays.push(f + " " + sel); } }
-check("every wallpaper is held: " + walls.join("; "), !walls.length && held.length === 2);
+check("every wallpaper is held: " + walls.join("; "), !walls.length && held.length === 3);
 check("what stands at the bottom stays there, or has a reason to climb: " + strays.join("; "), !strays.length);
 check("the dots are not drawn anew for the keyboard", /classList\.contains\("kb-open"\)\) return;/.test(read("app-common.js")) && /classList\.contains\("kb-open"\)\) return;/.test(read("origin.html")));
 console.log((fail ? "FAILED" : "OK") + " check-v22400: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

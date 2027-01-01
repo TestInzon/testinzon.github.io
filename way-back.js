@@ -21,14 +21,14 @@
 (function(){
   "use strict";
   var PLACES = { home: "home.html", now: "review.html", plan: "review.html#plan", verses: "review.html#verses", calendar: "review.html#calendar", past: "review.html#past", grit: "review.html#grit",
-    fv: "fast-victorious.html", stamp: "stamp.html", where: "where.html", impostor: "impostor.html", origin: "origin.html", house: "house.html", visit: "house.html#visit", photos: "photos.html", square: "square.html",
+    fv: "fast-victorious.html", stamp: "stamp.html", where: "where.html", impostor: "impostor.html", origin: "origin.html", house: "house.html", visit: "house.html#visit", photos: "photos.html", universe: "universe.html", square: "square.html",
     profile: "profile.html", friends: "friends.html", settings: "settings.html", account: "account.html", admin: "admin.html" };
   // its name, as the page itself is called, and the button's words. Here and not in app-common.js, because Origin has none of that
   var NAMES = {
     home: ["Home", "홈", "홈으로"], now: ["Your verses", "내 구절", "내 구절로"], plan: ["Study plan", "공부 계획", "공부 계획으로"], verses: ["Verse list", "구절 목록", "구절 목록으로"],
     calendar: ["Calendar", "달력", "달력으로"], past: ["Past reviews", "지난 복습", "지난 복습으로"], grit: ["True Grit!", "진짜 끈기!", "진짜 끈기!로"],
     fv: ["Fast & Victorious", "빠른 승리", "빠른 승리로"], stamp: ["Stamp the Word", "말씀 도장", "말씀 도장으로"], where: ["What's that verse again?", "그 구절이 뭐였더라?", "그 구절이 뭐였더라?로"],
-    impostor: ["Impostor", "임포스터", "임포스터로"], origin: ["Origin", "Origin", "Origin으로"], house: ["My house", "내 집", "내 집으로"], visit: ["Friend's garage", "친구 차고", "친구 차고로"], photos: ["Photos", "사진", "사진으로"], square: ["13 Universe", "13 유니버스", "13 유니버스로"],
+    impostor: ["Impostor", "임포스터", "임포스터로"], origin: ["Origin", "Origin", "Origin으로"], house: ["My house", "내 집", "내 집으로"], visit: ["Friend's garage", "친구 차고", "친구 차고로"], photos: ["Photos", "사진", "사진으로"], universe: ["13 Universe", "13 유니버스", "13 유니버스로"], square: ["13 Universe", "13 유니버스", "13 유니버스로"],
     profile: ["My profile", "내 프로필", "내 프로필로"], friends: ["Friends", "친구", "친구 페이지로"], settings: ["Settings", "설정", "설정으로"], account: ["Account", "계정", "계정으로"], admin: ["Admin area", "관리자 공간", "관리자 공간으로"]
   };
   var GO = "tpBackGo", SEEN = "tpBackSeen", w = window, d = document, page = null, going = false, keys = null, looked = null;
@@ -123,9 +123,9 @@
      page. In My house it stands in the room, in Origin over "← Home", which stays. The reviews' own parts have their own (review-page.js) */
   function stand(){
     if (!id || pill || d.getElementById("stageRoot")) return;
-    var home = d.querySelector("a.home-link"), room = d.getElementById("hsOver"), head = d.querySelector("body > header:not(.topbar)"), world = d.querySelector(".sq");
+    var home = d.querySelector("a.home-link"), room = d.getElementById("hsOver"), head = d.querySelector("body > header:not(.topbar)"), world = d.querySelector(".sq"), sign = d.getElementById("unSign");
     if (world){ make("in-world"); pill.setAttribute("data-fades", ""); (d.querySelector(".ws-place") || world).insertAdjacentElement(d.querySelector(".ws-place") ? "afterend" : "beforeend", pill); }      // beside the world's name (world-screen.js)
-    else if (home){ var line = d.createElement("div"); line.className = "home-link-wrap"; make("home-link"); pill.firstChild.replaceWith("← "); line.appendChild(pill); home.parentNode.insertAdjacentElement("beforebegin", line); } else if (room) room.appendChild(make("in-house")); else if (head) head.insertAdjacentElement("afterend", make("on-page"));
+    else if (home){ var line = d.createElement("div"); line.className = "home-link-wrap"; make("home-link"); pill.firstChild.replaceWith("← "); line.appendChild(pill); home.parentNode.insertAdjacentElement("beforebegin", line); } else if (room) room.appendChild(make("in-house")); else if (head) head.insertAdjacentElement("afterend", make("on-page")); else if (sign) sign.insertAdjacentElement("afterbegin", make("in-sign"));      // on 13 Universe's name board (universe.js)
     if (file() === "review" && pill){ var part = function(){ pill.hidden = /^#(plan|verses|calendar|past|grit)$/.test(w.location.hash); }; part(); w.addEventListener("hashchange", part); w.addEventListener("popstate", part); }
   }
   stand(); if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", stand);      // at once where the page is already there: it may be about to scroll

@@ -18,7 +18,7 @@
   var PAGES = {
     index: "Sign in", home: "Home", origin: "Origin", where: "What's that verse again?", stamp: "Stamp the Word",
     "fast-victorious": "Fast & Victorious", impostor: "Impostor", friends: "Friends", add: "Friend's link",
-    profile: "Profile", house: "My house", photos: "Photos", square: "Village square", review: "Your verses", settings: "Settings", account: "Account", admin: "Admin area", emailed: "Email link done"
+    profile: "Profile", house: "My house", photos: "Photos", universe: "13 Universe", square: "Village square", review: "Your verses", settings: "Settings", account: "Account", admin: "Admin area", emailed: "Email link done"
   };
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
   try {

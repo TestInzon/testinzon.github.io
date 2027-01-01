@@ -3576,6 +3576,7 @@ const RRG_STRINGS = {
   "shell.account":   { en: "Account", ko: "계정" },
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
+  "shell.universe":  { en: "Universe", ko: "유니버스" },      // the pill at the top left of 13 Universe's own page (the owner, 2 Jan 2027: "just name as “Universe”")
   "shell.village":   { en: "Back to 13 Universe", ko: "13 유니버스로 돌아가기" },
   "shell.spot":      { en: "Back to your spot", ko: "있던 자리로" },
   "shell.spotShort": { en: "Your spot", ko: "있던 자리로" },
@@ -4124,6 +4125,7 @@ const RRG_STRINGS = {
   "home.tileShowdownSub": { en: "Recite verses from memory — solo or in multiplayer matches with friends.", ko: "기억한 구절을 암송하세요 — 혼자서도, 친구들과 함께도." },
   "home.openOrigin":   { en: "Open Origin", ko: "Origin 열기" },
   "home.worldSub":     { en: "Walk, fly and explore with friends, and seal the Word along the way.", ko: "친구들과 걷고 날며 탐험하고, 가는 곳마다 말씀을 인쳐요." },
+  "home.worldAll":     { en: "See everything", ko: "모두 보기" },
   "home.worldOne":     { en: "{name} is there now", ko: "{name}님이 지금 있어요" },
   "home.worldMany":    { en: "{n} friends are there now", ko: "친구 {n}명이 지금 있어요", one: "{n} friend is there now" },
   "home.tileImpostorSub": { en: "Everyone knows the word but the impostor(s). Give a clue, debate and find them, with bots or friends.", ko: "임포스터(들)만 단어를 몰라요. 단서를 주고 토론하며 찾아내세요. 봇이나 친구들과 함께해요." },
@@ -8152,6 +8154,7 @@ function rrgPageName(){
   if (/house\.html$/.test(p)) return "house";   // My house has its row in the menu
   if (/photos\.html$/.test(p)) return "photos";
   if (/square\.html$/.test(p)) return "square";   // 13 Overworld
+  if (/universe\.html$/.test(p)) return "universe";   // its own page, with everything there is out there
   if (/where\.html$/.test(p)) return "where";   // its row never lit up (tests/check-v2-menu-places.js)
   if (/review\.html$/.test(p)) return "review";   // v2.70.0: the review summary page
   return "signin";
@@ -8380,8 +8383,8 @@ function renderShell(){
       '<button type="button" class="tb-menu" id="sbToggleBtn" aria-label="' + rrgT("shell.menu") + '" aria-controls="projSidebar"><span class="tp-ic tp-ic-menu" aria-hidden="true"></span></button>' +
       // The owner's dove is the 13, and the words go on from it: "13 Pages". It is drawn right here, so it stands there with
       // the bar's first picture and takes its colour from the look (.tb-logo). Origin has a bar of its own: change both.
-      '<a class="tb-mark" href="home.html" aria-label="13 Pages"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg>' +
-      '<span class="tb-word">Pages</span></a>' +
+      '<a class="tb-mark" href="home.html" aria-label="' + (page === "universe" ? rrgT("nav.world") + ". " + rrgT("nav.home") : "13 Pages") + '"><svg class="tb-logo" viewBox="460.5 296.6 851.6 1021.9" width="30" height="36" aria-hidden="true" focusable="false"><path d="M460.5 1312.5V425C460.5 346.5 516.2 296.6 581.9 296.6C645 296.6 673.8 334.3 697 378.0C723.2 383 744.5 405.8 746.5 413.5C734.6 413.7 722.9 411.8 711.7 411.8C661.4 411.8 638.5 443.9 638.5 492.0V1312.5Z"/><path d="M683 769C673.2 619.2 752.2 442 985 442.0C1032.3 442 1072.7 448.5 1120 448.5C1204.6 448.5 1256.5 421.4 1299.5 361.0C1296.4 462 1287.4 580.8 1200 680.0C1137.3 751.3 1056.6 772.7 972 782.5C1038.1 778.5 1081.8 785.7 1145 769.0C1195.6 755.5 1235.9 728 1270.5 691.0C1270.5 754.1 1262.6 807.6 1213 863C1161.7 920.4 1108 932.9 1048 942C1080.2 945.9 1107.9 951.5 1140 951.5C1209.9 951.5 1265.3 921.8 1307 881.0C1310.7 900.1 1312 916.7 1312 936.0C1312 1025.5 1282 1097.9 1200.2 1146.3C1128.4 1188.8 1079.4 1186.3 1003 1189.0C1046 1205.1 1083.3 1214.4 1130 1214.4C1163.9 1214.4 1190.7 1210.8 1220.5 1204.5C1186.9 1242.9 1151.6 1271.5 1105 1291.9C1060.5 1311.3 1015 1318.5 965 1318.5C912.5 1318.5 869.4 1310.8 820 1295.0C770.8 1279.3 731.9 1261.4 686 1236.0C710.7 1184.2 755.3 1130 830 1130.0C887.1 1130 923.9 1156.4 974 1156.4C1034.1 1156.4 1088.4 1107.3 1088.4 1042.0C1088.4 980.5 1046.9 937.4 990 921.9C932.9 906.4 871.8 901 805.5 902.5C831.1 836.8 880.1 798 941.9 767.9C990.8 744.1 1051.5 702.7 1051.5 643.0C1051.5 601.6 1013.9 576.1 973 576.1C860.8 576.1 734.1 690 683 769.0Z"/></svg>' +
+      '<span class="tb-word">' + (page === "universe" ? rrgT("shell.universe") : "Pages") + "</span></a>" +
       '</span>' +
       '<span class="tb-session-slot" id="tbSessionSlot"></span>' +
       rrgMusicTopHTML() +
@@ -8437,7 +8440,7 @@ function renderShell(){
       // item (it is reached through the profile chip), so on
       // profile.html no item is active — the same as any page the
       // nav does not name.
-      const active = page === key;
+      const active = page === key || (key === "universe" && page === "square");
       return '<a class="sb-item' + (active ? " active" : "") + '" href="' + href + '"' + (active ? ' aria-current="page"' : "") + ">" +
         '<span class="sb-icon">' + icon + '</span><span class="sb-label">' + label + "</span>" + badge + "</a>";
     };
@@ -8459,9 +8462,9 @@ function renderShell(){
       '<aside class="sidebar" id="projSidebar" aria-label="13 Pages">' +
         '<nav class="sb-nav">' +
           item("home.html", rrgIc("home"), rrgT("nav.home"), "home") +
-          // the owner, 30 Dec 2026: "I dont know how to get back to this page", "we should have a 13 Pages Overworld tab somewhere". Whoever
-          // stood somewhere comes back to that spot, anybody else starts in Village Square (square.html goes by TPSpot itself)
-          (window.TP_SQUARE === false ? "" : item("square.html", rrgIc("signpost"), rrgT("nav.world"), "square")) +
+          // the owner, 30 Dec 2026: "I dont know how to get back to this page", "we should have a 13 Pages Overworld tab somewhere". Since 2 Jan 2027
+          // it leads to the world's own page (universe.html), whose first button goes in. Out in the world itself this row is lit too
+          (window.TP_SQUARE === false ? "" : item("universe.html", rrgIc("signpost"), rrgT("nav.world"), "universe")) +
           // v2.32.0: the Friends item points at the Friends page
           // itself (it was home.html#friends until this release —
           // a scroll position wearing a nav item's clothes).

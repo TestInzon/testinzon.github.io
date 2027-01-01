@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1055.0] — 2027-01-02 AEDT — 13 Universe has a page of its own
+
+- **Why:** the owner: "make a 13 Universe landing page with all things 13 Universe including the Garage. In the top left pill just name as “Universe”"
+- **The page (universe.html):** over the very picture the world opens with, by day and by night, stands all of 13 Universe in one place: the way in (back to one's spot, or to Village Square), which friends are out there, today's three jobs from the noticeboard with what is done and under way, every place open so far with the song, the page and the keepsake one has from there and where shells still wait, My house with the garage, Photos, and My book with its thirteen pages. The pill at the top left says "Universe" 유니버스
+- **The way there:** "13 Universe" in both menus and "See everything" 모두 보기 on Home's card lead to the page; the yellow button on that card still goes straight into the world
+- **Nothing new to learn:** the page only shows what the world already has; jobs, songs, pages, keepsakes and the house are drawn by the files they already had (jobs-core.js, world-songs.js, my-book.js, shells.js)
+- **Checked by:** tests/check-v2-universe.js, tests/universe.mjs (19 windows from 320 to 1920 px, English and Korean, light and dark, day and night, guest and newcomer); the push now also asks tests/check-v2-overworld.js, so the old name can't return
+- Not yet seen on a real phone
+
 ## 🎨 [2.1054.0] — 2027-01-02 AEDT — A pit stop instead of a campfire at the race track
 
 - **Why:** the owner: "I don't think there are usually campfires on racing maps". A fire on the tarmac before the pits was out of place.

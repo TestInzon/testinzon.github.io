@@ -27,7 +27,7 @@
   function look(){
     if (open) return;
     W = window.innerWidth; H = window.innerHeight;
-    kept = [].map.call(document.querySelectorAll(".game-bg, #projBg"), function(el){
+    kept = [].map.call(document.querySelectorAll(".game-bg, #projBg, .un-back"), function(el){
       var c = getComputedStyle(el), a = el.id ? null : getComputedStyle(el, "::after");
       return { el: el, height: c.height, size: c.backgroundSize, at: c.backgroundPosition, wash: a && a.backgroundImage };
     });

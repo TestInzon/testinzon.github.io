@@ -1278,9 +1278,9 @@
   function picKey(){ var p = who() || {}; return ["home2", p.uid || "guest", p.avatarId, JSON.stringify(lookOf(mine(), p.avatarId)) + eyeOf(p.look)].join("|"); }
   function picture(src, as){ if (/^data:image/.test(src || "")) write(PIC, { k: picKey(), as: as || "", src: src }); }      // as: how the room stood
   function pictured(as){ var own = read(PIC); return !!own && own.k === picKey() && own.as === as; }      // taken before, and nothing has changed: not again
-  function doorHTML(){
+  function doorHTML(says){      // says: what stands on it instead of "My house", where that stands over it already (universe.js)
     var h = mine(), p = who() || {}, id = COLS[p.avatarId] ? p.avatarId : "dolphin", own = read(PIC);
-    return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ((lookOf(h, id).ride || "").replace("v-", "-on-")) + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
+    return '<a class="sh-door" href="house.html"><img src="' + (own && own.k === picKey() && /^data:image\/jpeg;base64,[\w+\/=]+$/.test(own.src) ? own.src : "assets/house/" + id + ((lookOf(h, id).ride || "").replace("v-", "-on-")) + ".webp") + '" alt="" width="720" height="360"><span class="sh-door-t"><b>' + esc(says || w("house")) + '</b><span class="sh-count" aria-label="' + esc(w("have", { n: balance(h) })) + '">' + icon() + '<b data-shells-count>' + fmt(balance(h)) + "</b></span><em>" + esc(w("goIn")) + '<span class="tp-ic tp-ic-right" aria-hidden="true"></span></em></span></a>';
   }
   var taking = false;
   /* The daily card is one piece, for wherever it stands (v2.307.0, the owner: off
@@ -1431,7 +1431,7 @@
       });
     },
     clear: clear,
-    picture: picture, pictured: pictured,
+    picture: picture, pictured: pictured, door: doorHTML,
     taken: taken,
     worth: function(n){ return reviewWorth(mine(), clock().day, n); },
     buy: function(item, wear){ return change(function(h){ var n = buyCore(h, item, wear); return n ? { h: n } : null; }); },

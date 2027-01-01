@@ -15,7 +15,7 @@
   "use strict";
   var ON = "all";
   /* The pages that live inside. The others (sign-in with Google's own page behind it, the page an email opens) are opened as ever. */
-  var PAGES = ["home", "house", "photos", "square", "profile", "friends", "settings", "account", "review", "origin", "where", "fast-victorious", "stamp", "impostor"];
+  var PAGES = ["home", "house", "photos", "universe", "square", "profile", "friends", "settings", "account", "review", "origin", "where", "fast-victorious", "stamp", "impostor"];
   var GRAND = ["home", "origin", "review"];   // blue behind the logo (body.grand)
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
 

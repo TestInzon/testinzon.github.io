@@ -31,10 +31,12 @@ function html(s){
     '<p class="mb-line" role="status">' + e(line(s)) + "</p><h3>" + e(t("keeps")) + "<span>" + e(t("ofK", { n: s.keeps.length })) + "</span></h3>" + (s.keeps.length ? '<div class="mb-keeps" tabindex="0">' + s.keeps.map(function(p){ return '<img src="assets/house/things/keep' + p + '.webp" alt="' + e(name(p)) + '" width="130" height="95" loading="lazy" decoding="async">'; }).join("") + "</div>" : '<p class="mb-small">' + e(t("noKeep")) + "</p>") +
     "<h3>" + e(t("today")) + "</h3><p class=\"mb-small\">" + e(s.fish ? t("fish", { n: s.fish }) : t("enough")) + "</p></div>";
 }
+/* a tap on one of the thirteen says what it is, wherever the book lies: in the bag, or on 13 Universe's own page (universe.js) */
+function listen(){ if (listen.on) return; listen.on = true; document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-mb]"); if (!b) return; asked = asked === b.dataset.mb ? "" : b.dataset.mb; var box = b.closest(".mb"); box.querySelectorAll("[data-mb]").forEach(function(x){ var on = x.dataset.mb === asked; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); box.querySelector(".mb-line").textContent = line(state()); }); }
 function tile(X){
   if (!full()) return false; X.tile({ id: "book", icon: "<path d='M12 6.2C10 4.6 7.200 4.200 3.500 4.500v14c3.700-.3 6.500.1 8.500 1.700 2-1.600 4.800-2 8.500-1.700v-14c-3.700-.3-6.500.1-8.500 1.700zM12 6.200v14'/>", word: W.word, key: "KeyJ", at: 5, page: function(){ return html(); } });
-  if (!tile.on){ tile.on = true; document.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-mb]"); if (!b) return; asked = asked === b.dataset.mb ? "" : b.dataset.mb; var box = b.closest(".mb"); box.querySelectorAll("[data-mb]").forEach(function(x){ var on = x.dataset.mb === asked; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); box.querySelector(".mb-line").textContent = line(state()); }); }
+  listen();
   return true;
 }
-root.TPMyBook = { tile: tile, html: html, full: full, state: state, open: [] };
+root.TPMyBook = { tile: tile, listen: listen, html: html, full: full, state: state, open: [] };
 })(typeof window !== "undefined" ? window : globalThis);

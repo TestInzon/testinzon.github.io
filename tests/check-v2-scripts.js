@@ -39,6 +39,7 @@ FILES.splice(FILES.indexOf("teams.js"), 0, "big-room.js");  FILES.splice(FILES.i
 FILES.splice(FILES.indexOf("shells.js") + 1, 0, "garage-room.js", "things.js", "quiet.js", "aim.js", "look-around.js", "way-out.js", "stickers.js", "sticker-give.js", "home-room.js", "arrange.js", "goods.js", "world-names.js");
 FILES.splice(FILES.indexOf("soft.js") + 1, 0, "timer.js", "turn.js");
 FILES.splice(FILES.indexOf("one-lobby.js") + 1, 0, "session-menu.js"); FILES.splice(FILES.indexOf("bell.js") + 1, 0, "door.js"); FILES.push("together-core.js", "together.js", "visit-live.js", "photo-core.js", "photo-store.js", "photo-cam.js", "photos.js", "ride-core.js", "ride-ui.js", "move-core.js", "free-net.js", "own-moves.js", "world-voice.js", "move-ground.js", "mountain-slide.js");
+FILES.push("world-verse.js", "my-book.js", "jobs-core.js", "universe.js");      // 13 Universe's own page
 FILES.forEach(f => {
   if (!fs.existsSync(f)) { check(f + " exists", false); return; }
   let err = null;

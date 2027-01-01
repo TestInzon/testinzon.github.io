@@ -22,7 +22,7 @@ check("only Fast & Victorious hands in such rounds: another game that does must 
 check("both places ask the rule", /!reviewJoins\(pct, opts\.allHidden\)\) return;/.test(fn("guestVerseAdd")) && /if \(verseKeys\.length && reviewJoins\(grade\.pct, passageInfo\.allHidden\)\)\{[\s\S]{0,500}added = reviewJoin\(/.test(fn("rrgSaveGame")));
 // The merchants of the world (world-verse.js): only verses typed whole, from memory, reach RRG.versesLearned. Once a page of the game loads them, the words must name them too
 check("a merchant hands in only what was typed whole", who(/RRG\.versesLearned\(/).join() === "world-verse.js" && /if \(X\.way >= 100 && !X\.near\) \(X\.typed = X\.typed \|\| \{\}\)\[key\(\)\]/.test(read("world-verse.js")));
-const merchants = files.some(f => /\.html$/.test(f) && /src="world-verse\.js/.test(read(f))); if (merchants) SAYS.merchant = ["merchant", "상인"];
+const merchants = files.some(f => /\.html$/.test(f) && f !== "universe.html" /* it only reads which pages one has, nothing is typed there */ && /src="world-verse\.js/.test(read(f))); if (merchants) SAYS.merchant = ["merchant", "상인"];
 // The village (verse-quest.js): the same way, for a verse one was asked there. Said in a sentence of its own, in both languages
 const THERE = ["In 13 Universe", "13 유니버스에서"]; [str("rv.how"), str("rv.planHow")].forEach(w => check("the world is named, too", /in 13 Universe/i.test(w.en) && w.ko.includes(THERE[1]), w));
 check("a chosen passage always hides every word, a random draw only at 100%", /return effectivePassageSource\(\) !== "random" \|\| effectiveHidePct\(\) >= 100;/.test(fv));
