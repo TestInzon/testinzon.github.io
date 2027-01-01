@@ -390,6 +390,7 @@ function tuck(m, hem) {
     g = new THREE.BufferGeometry(); for (const k in full.attributes) g.setAttribute(k, full.attributes[k]); g.setIndex(out); g.boundingSphere = full.boundingSphere; tucked.set(full, g); }
   m.geometry = g;
 }
+const _m = new THREE.Matrix4(), SOFT = ['root', 'hips', 'chest', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'leg2L', 'leg2R', 'footL', 'footR', 'tail1', 'tail2'];
 class Character {
   constructor(entry, m, o) {
     this.entry = entry; this.info = m.info; this.id = m.info.id; this.name = m.info.name; this.height = m.info.height; this.seed = o.seed ?? this.id;
@@ -532,10 +533,37 @@ class Character {
     for (const n in b) if (Array.isArray(b[n])) for (let i = 0; i < 3; i++) b[n][i] += (t[n][i] - b[n][i]) * kb; else b[n] += (t[n] - b[n]) * kb;
     this.talking += (this.talkTo - this.talking) * k;
     if (this.anim) { if (this.animOld !== this.anim) { this.animOld = this.anim; this.animW = 0; } this.animW += (1 - this.animW) * kb; } else this.animW *= 1 - kb;
-    this.pose_(now, dt); if (this.song || this.swayed > 0 || this.sways > .01 || this.sung) this.song_(now, dt); this.face_(now);
+    this.free_(); this.pose_(now, dt); if (this.song || this.swayed > 0 || this.sways > .01 || this.sung) this.song_(now, dt); this.soft_(dt); this.face_(now);
     if (this.coat && this.coat.stale) this.coat.fit();
     return this;
   }
+  /* nothing about a body jumps from one picture to the next (tests/motion.mjs). A skid, a landing, a vehicle, a move of one's own: each puts something on top of the pose, and the moment one gave way to
+     the next, that was gone at once: a head was half a metre elsewhere in the very next picture. So whoever stands on top of all this compares where a joint is with where it was heading. Is that a step,
+     it goes on from where it was, and the rest of the way is given to it softly, within a quarter of a second. What moves evenly, however fast, is never touched.
+     For whoever lives in 13 Universe (gentle: together3d.js, loadFolk below); a game's own scenes put every picture together themselves, to the centimetre */
+  soft_(dt) {
+    if (!(dt > 0) || !this.gentle) return; const M = this.soft || (this.soft = SOFT.filter(n => this.bones[n]).map(n => ({ b: this.bones[n], root: /^(root|leg2?[LR]|foot[LR])$/.test(n), q: new THREE.Quaternion(), d: new THREE.Quaternion(), out: new THREE.Quaternion(), off: new THREE.Quaternion(), t: 9, p: V(0, 0, 0), v: V(0, 0, 0), po: V(0, 0, 0), pf: V(0, 0, 0), s: V(1, 1, 1), so: V(1, 1, 1), sf: V(0, 0, 0), mid: /^(root|hips|chest)$/.test(n), on: false, just: 0 })));
+    const fresh = dt > .1 || !this.softly, far = Math.min(.5, .10 + 150 * dt * dt), close = Math.min(.3, .04 + 80 * dt * dt) /* the trunk carries all the rest */, wide = .03 + 25 * dt * dt; this.softly = true;
+    for (const m of M) { const b = m.b, q = b.quaternion; m.on = false;
+      if (fresh) { m.q.copy(q); m.d.identity(); m.t = 9; m.out.copy(q); if (m.root) { m.p.copy(b.position); m.po.copy(b.position); m.v.set(0, 0, 0); m.s.copy(b.scale); m.so.copy(b.scale); } continue; }
+      _sq.copy(m.d).multiply(m.q); /* the picture after a step says how fast it goes from there on, and is asked less: whatever sets off at full speed would be held back for ever */ let step = m.just < 4 && _sq.angleTo(q) > (m.just ? .3 : m.mid ? close : far); if (m.root && m.just < 4) step = step || va.copy(m.p).add(m.v).distanceTo(b.position) > (m.just ? .15 : wide) || vb.copy(m.s).sub(b.scale).length() > (m.just ? .1 : .05);
+      if (step) { m.off.copy(m.d).multiply(m.out).multiply(qa.copy(q).invert()); if (m.off.w < 0) m.off.set(-m.off.x, -m.off.y, -m.off.z, -m.off.w); m.t = 0; m.d.identity(); if (m.root) { m.pf.copy(m.po).add(m.v).sub(b.position); m.sf.copy(m.so).sub(b.scale); m.v.set(0, 0, 0); } m.just++; }
+      else { m.just = 0; m.d.copy(q).multiply(qa.copy(m.q).invert()); if (m.root) m.v.copy(b.position).sub(m.p); }
+      m.q.copy(q); if (m.root) { m.p.copy(b.position); m.s.copy(b.scale); }
+      if (m.t < .5) { if (!step) m.t += dt; const e = (1 + 16 * m.t) * Math.exp(-16 * m.t); m.on = true; q.premultiply(qa.identity().slerp(m.off, e)); if (m.root) { b.position.addScaledVector(m.pf, e); b.scale.addScaledVector(m.sf, e); } }
+      m.out.copy(q); if (m.root) { m.po.copy(b.position); m.so.copy(b.scale); } }
+  }
+  /* and nobody is elsewhere, or turned another way, because they stand on something else now: a vehicle, a seat, the ground again. Where they were seen last goes over into where they are. Whoever
+     has just put everybody in their place asks for it, right before the picture (square-walk.js) */
+  goesOver() {
+    const r = this.soft && this.soft[0], R = this.root; if (!r || !R.parent) return; const W = this.world || (this.world = { m: new THREE.Matrix4(), on: null, q: new THREE.Quaternion(), p: V(0, 0, 0), s: 1, t: 9, now: -1, at: V(0, 0, 0), v: V(0, 0, 0) }), dt = this.now - W.now; if (dt === 0) return; W.now = this.now; W.t += dt;
+    const N = r.b.parent; R.updateWorldMatrix(true, false); for (let o = N, L = []; ; o = o.parent) { if (o === R || !o) { while (L.length) { const x = L.pop(); x.updateMatrix(); x.matrixWorld.multiplyMatrices(x.parent.matrixWorld, x.matrix); } break; } L.push(o); }
+    /* and so are a step up onto a kerb, a nudge out of a wall, a friend's place set right by the next message: whoever walks ends up half a metre on in one picture, and is seen to get there */ const X = N.matrixWorld.elements; va.set(X[12], X[13], X[14]); const off = vb.copy(W.at).add(W.v).distanceTo(va), moved = W.on === R.parent && !(W.just > 3) && off > .12 + 40 * dt * dt && off < 1.2; W.just = moved ? (W.just || 0) + 1 : 0; if (moved) W.v.set(0, 0, 0); else W.v.copy(va).sub(W.at); if (W.on !== R.parent) W.v.set(0, 0, 0); W.at.copy(va);
+    if (!(dt > 0 && dt < .1)) { W.t = 9; W.v.set(0, 0, 0); } else if (W.on && (W.on !== R.parent || moved)) { _m.copy(N.matrixWorld).invert().multiply(W.m).decompose(W.p, W.q, va); W.s = va.x; W.t = W.p.length() > 2.5 || !(va.x > .4 && va.x < 2.5) ? 9 : 0; } W.on = R.parent; W.m.copy(N.matrixWorld);
+    if (W.t < .7) { const e = (1 + 13 * W.t) * Math.exp(-13 * W.t), b = r.b, k = mix(1, W.s, e); r.on = true; qa.identity().slerp(W.q, e); b.position.multiplyScalar(k).applyQuaternion(qa).addScaledVector(W.p, e); b.quaternion.premultiply(qa); b.scale.multiplyScalar(k); W.m.multiply(_m.compose(va.copy(W.p).multiplyScalar(e), qa, vb.setScalar(k))); }
+  }
+  /* before the next picture everything is again as the poses left it: some of them only add to what is there */
+  free_() { if (this.soft) for (const m of this.soft) if (m.on) { m.on = false; m.b.quaternion.copy(m.q); if (m.root) { m.b.position.copy(m.p); m.b.scale.copy(m.s); } } }
   /* one page further, the same moment: how it stands and looks just now, and an own copy of them that goes on from there */
   goesOn() { return JSON.parse(JSON.stringify({ face: this.face, body: this.body, look: this.look, anim: this.animOld, w: this.animW })); }
   goOn(s) { for (const n in s.face) if (n in this.face) this.face[n] = s.face[n]; for (const n in s.body) if (n in this.body) this.body[n] = s.body[n]; this.look = { k: 0, ...s.look }; this.anim = ''; this.animOld = s.anim; this.animW = s.w; }
@@ -750,7 +778,7 @@ class Character {
 /* o: { detail: 'full' | 'light', seed: player id, calm: reduced motion, shadows: bool,
         look: what the player wears ({ col: 'c-koala-sky', eye: 'hazel' }, shells.js); one that isn't this character's is left out } */
 /* somebody of the world who is no player's character, built on the same bones: 'merchants/quokka' (merchants3d.js). tint: another shade of the whole coat */
-export async function loadFolk(file, o = {}) { const e = fetchModel(file, o.detail === 'light'); e.users++; try { const c = new Character(e, await e.ready, { ...o, bare: true }); if (o.tint) for (const m of [c.material, c.coat && c.coat.material]) if (m) m.color.setRGB(...o.tint); return c; } catch (x) { e.users--; throw x; } }
+export async function loadFolk(file, o = {}) { const e = fetchModel(file, o.detail === 'light'); e.users++; try { const c = new Character(e, await e.ready, { ...o, bare: true }); c.gentle = true; if (o.tint) for (const m of [c.material, c.coat && c.coat.material]) if (m) m.color.setRGB(...o.tint); return c; } catch (x) { e.users--; throw x; } }
 export async function loadCharacter(id, o = {}) {
   id = AVATAR_TO_CHARACTER[id] || id; if (!CHARACTER_IDS.includes(id)) id = CHARACTER_IDS[0];
   const light = o.detail === 'light', e = fetchModel(id, light), skin = skinOf(id, o.look), s = skin ? fetchSkin(id, skin, light) : null; e.users++; if (s) { s.skin = skin; s.users++; }

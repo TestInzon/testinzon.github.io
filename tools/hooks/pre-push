@@ -62,7 +62,9 @@ while read -r _ sha ref _; do
     part=arrivals; grep -qE '^(characters3d|together3d|photo3d|folk|square|guide|coach|merchants|helper|walk3d|feelings|ride|own-moves|move-|podium3d|models3d/|vendor/|tests/(head-turn|village-kit))' "$D/real" && part=
     git worktree prune; git worktree add -q --detach "$D/heads" "$sha" || exit 1
     for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/head-turn.mjs" $part > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
-    git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
+    # and the same people through all they can do there, every limb of them, sixty times a second (tests/motion.mjs): two of the ten, another two every day, a minute and a half
+    if [ $ok = 0 ] && [ -z "$part" ]; then T=(koala magpie dolphin wombat turtle kangaroo cockatoo wallaby platypus kookaburra); i=$(( $(date +%s) / 86400 % 5 * 2 )); for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/motion.mjs" "${T[$i]},${T[$((i + 1))]}" walk,jump,own,fly,sit,feel,two,ride > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done; fi
+    git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs, tests/motion.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
   fi
   # everybody on every vehicle, as a player sees them from all sides, in everything they wear, alone and two together, in the garage and in a race too (about a minute and a half): nothing is let off there.
   # Wally's back came out behind his car and Sunny sat round the saddle (2 January 2027); both had been measured and let off as unseen, and no upload looked

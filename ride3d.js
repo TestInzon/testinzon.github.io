@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, settle, SADDLE, HANG, remote } from './vehicles3d.js?v=2.1084.0';
-import { model } from './models3d.js?v=2.1084.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1084.0';
-import { pack } from './ride-pack.js?v=2.1084.0';
-import { friend } from './ride-two.js?v=2.1084.0';
-import { spray, parted } from './spray.js?v=2.1084.0';
-import { stride } from './walk3d.js?v=2.1084.0';
+import { VEHICLES, mount, settle, SADDLE, HANG, remote } from './vehicles3d.js?v=2.1085.0';
+import { model } from './models3d.js?v=2.1085.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1085.0';
+import { pack } from './ride-pack.js?v=2.1085.0';
+import { friend } from './ride-two.js?v=2.1085.0';
+import { spray, parted } from './spray.js?v=2.1085.0';
+import { stride } from './walk3d.js?v=2.1085.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -216,6 +216,8 @@ class Ride {
       const lead = calm ? 0 : clamp(this.acc * (stands ? .036 : .016), -.20, .20);      // the body goes first: forward to speed up, back to brake
       this.fwd = stands ? -lead : 0; this.into = calm ? 0 : this.lean * (K === 'skateboard' ? .55 : .3);
       this.turnG.rotation.set(calm ? 0 : stands ? 0 : K === 'car' ? this.lean * 1.1 : this.lean * -.04, K === 'motorbike' ? clamp(o.w * .04, -.05, .05) /* the legs stay on either side of the tank: only head and eyes go into the bend */ : clamp(o.w * .16, -.22, .22), K === 'car' ? window.Race3D.thrown(w.id, .04 + lead * .8) /* braking, a kookaburra's bill doesn't go into the turned wheel */ : (this.M.seat.lean || 0) + (stands ? 0 : lead * -.4) - this.tuck * (K === 'motorbike' ? .17 : 0)); if (K === 'motorbike') { /* they lean from where they sit, not from the middle of the belly: a belly turned about its middle came off the saddle */ const u = (SADDLE[w.id] || [0, 0])[1] + .03, a = this.turnG.rotation.z - this.M.seat.lean; this.turnG.position.set(-u * Math.sin(a), u * (Math.cos(a) - 1), 0); } }
+    /* little by little: how fast it turns changes at once, a body doesn't (tests/motion.mjs) */
+    if (this.turnG && !flier(this.kind) && this.kind !== 'feet') this.turnG.rotation.y = this.goes = near(this.goes || 0, this.turnG.rotation.y, this.o.calm ? 60 : 9, dt);
 
     if (!this.hide) { (this.G || this.o.ground).show(this.x + Math.sin(this.q + o.w * .55) * 9, this.y + 1.7 - this.h * .25, this.z + Math.cos(this.q + o.w * .55) * 9, _a); w.lookAt(_a); } else w.lookAt(null); w.update(dt, this.o.clock() / 1000);
   }

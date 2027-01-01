@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1085.0] — 2027-01-02 AEDT — Nobody's arms, legs or body jump from one move into the next
+
+- Where one move, pose, vehicle or place gives way to the next, every joint and the body as a whole go over softly within a quarter of a second. Done once, in characters3d.js, for all ten and the villagers.
+- Riders turn into a bend little by little.
+- New check tests/motion.mjs sends people through everything they can do and measures every limb between pictures; part of it runs before every upload that moves people.
+
 ## 🎨 [2.1084.0] — 2027-01-02 AEDT — No more hard lines where the world's parts meet
 
 - **Why:** the owner: "do for any hard lines in universe". The sea itself: v2.1073.0.
