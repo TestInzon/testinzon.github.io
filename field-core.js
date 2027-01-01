@@ -3,7 +3,7 @@
    The owner, 29 Dec 2026: "Research a bit more and if you think you can really fill it up with a purpose that makes it interactive and useful for sealing the Word go for it".
    Why it is as it is, and what the studies say: 13pages/friends-together/world/harvest/PLAN.md.
    There is no second memory of verses here: a bed only shows the record of Your verses (review.js), and saying a verse at its bed is its review.
-     stage  0 not learned (a flowering meadow)   1 sown   2 the blade   3 the ear   4 the full grain in the ear   5 harvested, a sheaf stands there      (Mark 4:28-29)
+     stage  0 not learned (wheat like all round it)   1 sown   2 the blade   3 the ear   4 the full grain in the ear   5 harvested, a sheaf stands there      (Mark 4:28-29)
      TPFieldCore.stage(record)   the farthest it ever came: nothing here withers, and nothing gets smaller
      TPFieldCore.look(record, due)  → { stage, tired, due }     tired: the last answer was a miss, so it leans until it is right again
      TPFieldCore.beds(book)      → [{ k: "5:9", c, v, x, z }] from the land's file (tools/world/harvestland.py: a strip for each chapter on either side of the road, like an open book)

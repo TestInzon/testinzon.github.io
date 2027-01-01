@@ -154,12 +154,11 @@ def paint(W,HH,T,K,Y):
     g=np.broadcast_to(hexc('#93bd57'),X.shape+(3,)).copy(); g=mix(g,'#b9cc62',.75*smooth(.0,.7,n3+.2*n1)); g=mix(g,'#77a84b',.75*smooth(.05,.7,-n3+.25*n1)); g=mix(g,'#d3c86a',.45*smooth(.2,.8,n2)*smooth(0,.6,n3)); g=mix(g,'#c9c47a',.5*smooth(4,11,y-RIM)*smooth(-.3,.5,n1))
     fl=(noise(X/.33+9,Z/.33)>.84)*smooth(.2,.5,noise(X/9+3,Z/9)); hue=noise(X/5,Z/5+7); g=mix(g,'#f6f3e4',.8*fl*(hue>.1)); g=mix(g,'#e8574a',.85*fl*(hue<=.1)*(hue>-.4)); g=mix(g,'#f3cf57',.8*fl*(hue<=-.4))
     # the fields' floors: rows as they are ploughed, along each field's longer side
-    COL=dict(book=('#93bd57','#86b34f'),wheat=('#c99b45','#dcb45a'),stub=('#e2bf6a','#cda553'),sun=('#8f7d4c','#7b8b46'),pump=('#8f6a48','#7b8a48'))
+    COL=dict(book=('#c99b45','#dcb45a'),wheat=('#c99b45','#dcb45a'),stub=('#e2bf6a','#cda553'),sun=('#8f7d4c','#7b8b46'),pump=('#8f6a48','#7b8a48'))
     for kd,P in FIELDS:
-        f=infield(X,Z,P)+.7*n2+.4*noise(X/1.7,Z/1.7); k=smooth(-.15,.35,f); e=np.array(P[1])-np.array(P[0]); e2=np.array(P[2])-np.array(P[1]); e=e if np.hypot(*e)>np.hypot(*e2) else e2; e=e/np.hypot(*e); s=X*-e[1]+Z*e[0]; per=dict(book=PITCH,wheat=1.5,stub=1.25,sun=1.9,pump=2.4)[kd]
+        f=infield(X,Z,P)+.7*n2+.4*noise(X/1.7,Z/1.7); k=smooth(-.15,.35,f); e=np.array(P[1])-np.array(P[0]); e2=np.array(P[2])-np.array(P[1]); e=e if np.hypot(*e)>np.hypot(*e2) else e2; e=e/np.hypot(*e); s=X*-e[1]+Z*e[0]; per=dict(book=1.62,wheat=1.5,stub=1.25,sun=1.9,pump=2.4)[kd]
         row=.5+.5*np.sin(s*TAU/per+.5*noise(X/6,Z/6)); c=mix(np.broadcast_to(hexc(COL[kd][0]),X.shape+(3,)).copy(),COL[kd][1],row); c=c*(1+.10*n1+.10*n2)[...,None]; 
-        if kd=='book': # a meadow with a mown lane between two chapters
-            zz=np.mod(Z-(HM[1]+TOP)+.8+.25*noise(X/3,Z/3),PITCH); lane=smooth(3.1,3.35,zz)*smooth(-1.,.8,f); g=mix(g,'#7fb04e',.35*k); g=mix(g,'#c3d277',.75*lane); fl=(noise(X/.31+3,Z/.31)>.80)*(1-lane)*k; hue=noise(X/4,Z/4+3); g=mix(g,'#fbf6e6',.75*fl*(hue>0)); g=mix(g,'#f3cf57',.75*fl*(hue<=0)*(hue>-.35)); g=mix(g,'#c98ad0',.7*fl*(hue<=-.35)); continue
+        if kd=='book': zz=np.mod(Z-(HM[1]+TOP)+.8+.12*noise(X/3,Z/3),PITCH); lane=smooth(3.05,3.30,zz)*smooth(3.95,3.80,zz); c=mix(c,'#ead9a0',.85*lane) # wheat all over, a mown lane between two chapters (the owner, 2 Jan 2027: "Harvest fields should be of wheat")
         g=g*(1-k[...,None])+c*k[...,None]; g=mix(g,'#8a7446',.35*np.exp(-((f+.1)/.5)**2))
     rk=smooth(1.0,1.5,st+.2*n2)*(y>WATER+1.5); rc=mix(np.broadcast_to(hexc('#cbb48f'),X.shape+(3,)).copy(),'#a88f6a',smooth(-.2,.6,noise(X/3.1,y/.9))); g=g*(1-rk[...,None])+rc*rk[...,None]
     sd=np.maximum(smooth(-9.5,-5.5,I['c']+1.8*n1),smooth(3.2,1.2,I['wet']+.8*n1)); sd=np.maximum(sd,smooth(-3.,-1.,I['isl']+.8*n1)*(I['isl']<5)); sd=np.where((I['isl']<-3),0,sd); g=mix(g,'#ecdcae',sd); wet=np.maximum(smooth(-1.6,.2,I['c']),smooth(1.0,-.2,I['wet'])); g=mix(g,'#c8b685',.8*wet)

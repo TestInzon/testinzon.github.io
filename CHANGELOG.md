@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.1050.0] — 2027-01-02 AEDT — Harvest Field is full of golden wheat
+
+- **The owner:** "Harvest fields should be of wheat". The two large fields by the road, one bed for each verse, were a green meadow with posts
+- **world-farm.js:** wheat over the open book too: a piece for each bed and on to the field's edge, a mown lane between two chapters; `open(keys)` lets it lie down where a verse is sown or a bag of seed lies; all the wheat seen from afar is one drawing; on weak devices 13 stalks a metre, not 9
+- **world-field.js:** no meadow flowers; numbers as high as the wheat, lower at a sown bed, only within 12 m (9); `wheat(fn)` tells the farm where there has to be room
+- **ground-near.js:** no blades and daisies where `map.crop` says that corn stands
+- **tools/world/harvestland.py, places3d/beyond/harvest.webp, harvest-s.webp:** the ground below is straw, no longer a meadow
+- **tools/hooks/pre-push:** the painted ground of a land beyond the village no longer starts the checks of the village's houses
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🔎 [2.1049.0] — 2027-01-02 AEDT — Fifteen small things that only pictures showed
 
 - **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". 699 pictures of every page, looked at one by one, with an account that has friends, a request, an invite and verses

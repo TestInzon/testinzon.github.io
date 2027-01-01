@@ -174,7 +174,7 @@ async function verses_(){ "world-verse.css float.css".split(" ").forEach(functio
 S.raceWith = async function(g){ var end = Date.now() + 75000; while (Date.now() < end){ if (flat || S.RACE === false || S.BEYOND === false) return false; if (V && S.race && J && J.R && S.circuit && S.circuit.ready && V.G.me && el.classList.contains("open")) return S.race.together(g); await new Promise(function(r){ setTimeout(r, 120); }); } return false; };
 /* what stands round that field: woolshed, wind pumps, hay, fences, wheat (world-farm.js) */
 /* the farm brings the painted sheaf, the field knows where one stands; whichever comes second ties them together */
-function tied(){ if (S.farm && S.field && S.farm.sheaves) S.field.F.sheaves(S.farm.sheaves); }
+function tied(){ if (S.farm && S.field && S.farm.sheaves) S.field.F.sheaves(S.farm.sheaves); if (S.farm && S.field && S.farm.open) S.field.F.wheat(S.farm.open); }
 async function farm(B){ var A = V, land = B.lands && B.lands.harvest; if (!land || !land.w.farm) return; try { var M = await import("./world-farm.js" + VER); if (V !== A || !V || B.gone) return; var F_ = await M.farm({ B: B, V: V, land: land, calm: calm, play: function(n, k){ if (root.TPSfx) TPSfx.clip(n, { gain: k }); } }); if (!F_) return; if (V !== A || !V) return F_.end(); S.farm = F_; tied(); V.also.push(function(dt){ if (S.farm && V === A) S.farm.step(dt); }); } catch(e){ console.warn("farm", e); } }
 /* the river through the village, heard the nearer one stands: a loop like the race maps' places, on the effects' switch and volume */
 /* what the place is called where I stand: the land beyond the village is the same world (world-beyond.js) */
