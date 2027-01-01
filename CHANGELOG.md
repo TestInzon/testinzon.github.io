@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1088.0] — 2027-01-02 AEDT — A right verse while fishing keeps the rod in the hands
+
+- **Why:** found by our own check on what had gone up (tests/fish-again.mjs, 12 of 16 red). Since wins are celebrated in the world (v2.1071.0) whoever said the verse of a fish right raised both arms in the middle of it: the rod was gone, the window closed half drawn, and fishing was over
+- **What changed:** win.js asks the table of what can be done where (world-may.js, a new row "joy"): on solid ground one cheers, with a rod, a wheel, an oar or a wall in the hands there is light and paper and nothing is dropped. world-verse.js draws its window first and celebrates then
+- **Prevention:** tests/check-v2-may.js knows the row; tests/states.mjs wins something in every situation and looks whether one still does what one did; tests/fish-again.mjs is green again
+- **Status:** On Test, not on Live. No Firebase change. 3D on our own copy only, real phones unchecked
 ## 🗺️ [2.1087.0] — 2027-01-02 AEDT — The map shows soft coasts, too
 
 - **The big map and the round one** still showed the old straight cuts round Race day island and at the beach road's end: assets/world/world.webp and village.webp are drawn anew, with the golden wheat and the pit stop.

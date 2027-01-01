@@ -468,10 +468,11 @@ function right(tr, j){
 function ahead(){ var h = house(), w = h.world || {}, p = Object.assign({}, w.pages); due().forEach(function(e){ if (!p[e.place]) p[e.place] = 1; }); return { world: { pages: p, rv: rvBoth(h).rv } }; }
 function pagesNow(){ return pagesOf(ahead()); }
 function sealed(brings){
-  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal"); if (o.on) tell("done"); if (X.free && o.f) /* light and a cheer where one stands (win.js) */ document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: X.typed || X.whole ? 2 : 1 } }));
+  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal"); if (o.on) tell("done"); var won = X.free && o.f ? X.typed || X.whole ? 2 : 1 : 0;
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(X.full ? t("gotOnly", { n: o.name || t("page0") }) : n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
     (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed && !X.o.learn && !X.o.know ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
   el.classList.remove("is-snug"); fit(); var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
+  /* light and a cheer where one stands (win.js), once the window stands: a cheer may end what one was doing, and the window with it */ if (won) document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: won } }));
 }
 document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "read") read(); else if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });
 var taken = {}, again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); fillIn(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });

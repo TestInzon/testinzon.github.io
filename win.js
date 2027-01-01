@@ -93,7 +93,7 @@ root.TPWin = function(o){
   }
 
   /* ── every other win ── */
-  function small(x){ x = x || {}; if (dead || !V.G.me || N && !N.free) return; var go = function(){ if (!D || dead) return; D.small({ who: function(){ return V.G.me; }, much: x.much || 1 }); if (!x.still) cheer(); }; if (x.sound !== "") o.play(x.sound || "milestone"); if (x.much > 1) o.clip("cheer", { gain: .26 }); if (D) go(); else ready().then(go);
+  function small(x){ x = x || {}; if (dead || !V.G.me || N && !N.free) return; var go = function(){ if (!D || dead) return; D.small({ who: function(){ return V.G.me; }, much: x.much || 1 }); if (!x.still && (!o.hands || o.hands())) cheer(); /* who has a rod, a wheel or a wall in their hands keeps it: the light is enough (world-may.js) */ }; if (x.sound !== "") o.play(x.sound || "milestone"); if (x.much > 1) o.clip("cheer", { gain: .26 }); if (D) go(); else ready().then(go);
     if (x.say){ build(); el.hidden = false; el.className = "wn is-small"; el_.skip.hidden = true; say(x.say[0], x.say[1]); T_ = 2.8 + (x.much > 1 ? .8 : 0); } if (x.tell) o.net("cheer", ""); }
 
   /* whatever is won out here says so in one line: document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: 1 or 2, still: true where they have their hands full } })) */
