@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1040.0] — 2027-01-02 AEDT — "Graphics" is one word again in the bag on a phone held sideways
+
+- **Why:** found in the last round through the bag before the opening on January 3, on a phone held sideways
+- **What changed (cosy.css):** Graphics shares a row there with Sound and Go home. It had kept the wide edges of a whole row in a third of its room, so its word broke in two. It gets the widest of the three parts now, and its word begins under the words above it. On phones less than 680 wide held sideways the tiles and feelings are set a little smaller, so that Telescope and Keep going stay inside theirs
+- **Prevention:** tests/journeys.mjs opens the bag and every page of it at four sizes: no word in two, none wider than its button. It fails with the version before
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1039.0] — 2027-01-02 AEDT — Everybody has room on one spot, and no tail goes through a boat
 
 - **Why:** the owner: "good practice for the whole world to feel realistic and not clipping through anything as much as possible". Eight people who arrived in 13 Overworld on one spot stood in each other, ears in bellies, and whoever steered a boat had their tail out through its stern
