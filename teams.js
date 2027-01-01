@@ -349,7 +349,7 @@
       if (r.place > 3) return;
       var g = groups.filter(function(x){ return x.place === r.place; })[0], us = rows.filter(function(x){ return of(room, x.id) === r.team; });
       if (g){ g.rows = g.rows.concat(us); g.both.push(r.team); g.name = names(g.both); g.team = EVERYBODY; }
-      else groups.push({ place: r.place, rows: us, name: name(r.team), total: t(root.TPTeams.unit || root.innerWidth < 700 /* three cards beside one another on a phone: "points" took a line more in each, over the people on the steps */ ? "tm.avg" : "tm.avgPts", { n: n[r.team - 1] }), team: r.team, both: [r.team] });
+      else groups.push({ place: r.place, rows: us, name: name(r.team), total: t(root.TPTeams.unit ? "tm.avg" : "tm.avgPts", { n: n[r.team - 1] }), team: r.team, both: [r.team] });
     });
     return { groups: groups, teams: tm, rest: l.filter(function(r){ return r.place > 3; }).map(function(r){ return { place: r.place, team: r.team, name: name(r.team), num: n[r.team - 1] }; }) };
   }

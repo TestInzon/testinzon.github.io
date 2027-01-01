@@ -13,7 +13,7 @@ import { spawn, spawnSync } from "child_process"; import fs from "fs"; import pa
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, "../.."), A = process.argv.slice(2), opt = n => { const i = A.indexOf("--" + n); return i < 0 ? "" : A[i + 1] || "yes"; };
 const OUT = A[0] && !A[0].startsWith("--") ? path.resolve(A[0]) : ""; if (!OUT){ console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").filter(l => l.startsWith("//")).map(l => l.slice(3)).join("\n")); process.exit(1); }
 const only = opt("only") ? opt("only").split(",") : ["pages", "windows", "games", "universe", "motion"], word = opt("part"), T = n => path.join(ROOT, "tests", n + ".mjs"), P = n => path.join(HERE, n + ".mjs");
-const PAGES = ["home", "friends", "profile", "settings", "account", "review", "photos"].map(x => x + ".html"), JOURNEYS = fs.readdirSync(path.join(HERE, "journeys")).map(f => f.replace(".mjs", ""));
+const PAGES = ["home", "universe", "friends", "profile", "settings", "account", "review", "photos"].map(x => x + ".html"), JOURNEYS = fs.readdirSync(path.join(HERE, "journeys")).map(f => f.replace(".mjs", ""));
 /* [area, name, file, arguments, minutes at most, with 3D] */
 const JOBS = [["pages", "", P("pages"), [], 30, 0],
   ...["phone-en-light", "foldup-ko-dark", "pc-en-light"].flatMap(k => [["windows", "", P("windows"), [k, PAGES.join(), "rich"], 20, 0], ["windows", "house", P("windows"), [k, "house.html", "rich", "3d"], 40, 1]]), ["windows", "guest", P("windows"), ["phone-ko-dark", "index.html,home.html,profile.html,review.html", "guest"], 15, 0],

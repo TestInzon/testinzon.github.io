@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔎 [2.1079.0] — 2027-01-02 AEDT — No more dots on the faces under a tree, no corners in wet sand
+
+- **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". A series of every character's own move, taken under the trees, showed all ten with small dark dots on face and belly
+- **Cause:** a crown, a wall or the pit stop's canvas opens where somebody stands behind it, but a twentieth of it was left standing in the middle of the opening, a tenth in the village's older crowns. The middle is clean now, the rim stays as soft as before (land-light.js, square3d.js, rest3d.js). The rooms of the houses had been mended by themselves days ago (painted3d.js); they use the same line now
+- **The beach:** after a verse in the sand the wet part lay there as a dark sheet with straight sides and corners. Its edge is ragged now and dries away softly (world-beach.js)
+- **Racing on an open Fold:** half of the button for feelings looked out beside the card "Read it together"; it goes while the card lies there (circuit-race.css)
+- **So it doesn't come back:** tests/check-v2-clear-view.js reads every shader of the site that opens for somebody, the edge of the wet sand and the race card
+- **For everybody who builds here:** the pictures of 13 Universe wait until a whole frame is painted (some showed nothing but sky), and tests/check-v2-pictures.js stops a new page that tools/pictures doesn't know
 ## 🐛 [2.1078.0] — 2027-01-02 AEDT — Nobody's face hides behind a card on 13 Universe's page
 
 - **Found by:** the main chat, looking at the page's pictures: on a phone only the koala's hat and the top of the turtle's head looked out above the card, the wombat was cut by the edge, and on a computer the card lay over half of the koala's face

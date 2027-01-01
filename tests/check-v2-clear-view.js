@@ -1,0 +1,14 @@
+// node tests/check-v2-clear-view.js: where a crown, a wall or a canvas opens for whoever stands behind it, the middle of the opening is clean.
+// On Jan 2, 2027 a picture of every move showed all ten with dark dots on their faces under the trees: a twentieth of the leaves (a tenth of the village's old crowns) was left standing in the
+// middle of the opening. The rooms had been mended by themselves days before, the trees hadn't. This reads every shader of the site, so no later one brings the dots back.
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."); let ok = 0, bad = 0; const t = (n, v) => { if (v) ok++; else { bad++; console.log("FAIL " + n); } };
+const F = fs.readdirSync(root).filter(f => /\.js$/.test(f)); let open = 0;
+for (const f of F){ const s = fs.readFileSync(path.join(root, f), "utf8"); if (!/discard/.test(s)) continue;
+  for (const m of s.matchAll(/>=?\s*([^;{}?&|<>]{0,40}?)smoothstep\(\s*([\d.]+)\s*,\s*1\.\s*,\s*o_\)\)\s*discard/g)){ open++; const lead = m[1].trim(); t(f + ": an opening leaves nothing in its middle, it reads \"> " + lead + " smoothstep\"", /^\.?\d*\.?\d+\s*\*$/.test(lead) && !/\+/.test(lead)); t(f + ": the rim of the opening is soft, from " + m[2], +m[2] >= .5 && +m[2] < .95); } }
+t("the three known openings are still found (trees and houses, the village's crowns, the pit stop's canvas), " + open + " now", open >= 3);
+/* the same night: the wet sand of the beach lay there as a dark sheet with corners. Its edge dries away over a good stretch and is ragged, in large and small */
+const sand = fs.readFileSync(path.join(root, "world-beach.js"), "utf8"), e = /uOld \* smoothstep\((-?[\d.]+), (-?[\d.]+), w_\), uWet \* smoothstep\(uReach - ([\d.]+), uReach \+ ([\d.]+), w_\)/.exec(sand), w = /float w_ = s_((?: \+ [\d.]+ \* \(no\([^;]*?\) - \.5\))+), wet/.exec(sand);
+t("the wet sand's edge is found", !!e && !!w); if (e) { t("it dries away softly", +e[2] - +e[1] >= .15 && +e[3] + +e[4] >= .12); } if (w) t("it is ragged in large and in small", w[1].split("no(").length - 1 >= 3);
+/* and no card of a race lies over half of the button for feelings */
+t("the button for feelings goes while a race's card covers its place", /orientation:portrait\)\{ \.sq:has\(\.cr:not\(\[hidden\]\) \.cr-card:not\(\[hidden\]\)\) \.fe-btn\{ visibility:hidden/.test(fs.readFileSync(path.join(root, "circuit-race.css"), "utf8")));
+console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
