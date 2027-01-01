@@ -179,7 +179,7 @@ function hall(g, lite, mini) {
   const D = [1, -1].map(k => { const e = [], s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(1.28, 0); s.lineTo(1.28, 2.3); s.absarc(0, 2.3, 1.28, 0, HP, false); s.closePath(); const b = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: false, curveSegments: 12 }); b.deleteAttribute('uv'); P(e, b, '#b9732e', [-1.28, 0, 0]); for (const yy of [0.5, 1.5, 2.4]) box(e, 1.0, 0.12, 0.2, O, [-0.6, yy, 0.06]); ball(e, 0.1, '#ffe08a', [-1.1, 1.3, 0.2]); const v = new THREE.Mesh(merge(e), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), pv = new THREE.Group(); pv.add(v); pv.position.set(k * 1.28, y, Z + 0.32); pv.scale.x = k; o.add(pv); return pv; });
   const lt = []; arch(0, Z + 0.26, 2.56, 3.6, '#fffbea', lt, 0.05); o.add(new THREE.Mesh(merge(lt), glow({ fog: false })));
   o.doors = k => D.forEach((p, i) => { p.rotation.y = (i ? -1 : 1) * 1.9 * k; });
-  const F = [1, -1].map(k => [k * (w / 2 + 1.15), y + h + 4.85, f - 1.1, k > 0 ? 0.25 : Math.PI - 0.25, 2.5, 1.15, '#e8372a']); const fl = flags(F); o.add(fl); o.tick = fl.tick;
+  const F = [1, -1].map(k => [k * (w / 2 + 1.15), y + h + 4.85, f - 1.1, k > 0 ? 0.25 : Math.PI - 0.25, 2.5, 1.15, '#e8372a']); const fl = flags(F); o.add(fl); o.tick = t => fl.tick(t * 0.48); /* as calm as the flags of 13 Universe (land-light.js, CLOTH) */
   o.position.set(0, H, HALL.z); g.add(o); return o;
 }
 

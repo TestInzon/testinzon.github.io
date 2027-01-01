@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1067.0] — 2027-01-02 AEDT — The podiums' flags wave as calmly as the world's
+
+- Flags on the winners' podiums and the racing mountain wave about half as fast, like those of 13 Universe.
+- `tests/check-v2-wind.js` is asked before every upload.
+
 ## ✨ [2.1066.0] — 2027-01-02 AEDT — Hints stand at their button, and 13 Universe has Settings of its own
 
 - **Why:** the owner, 2 Jan: on a computer "Everything you carry is in here" stood at the top of the screen while the Bag is at the bottom; "separate the Bag and a Settings page for the overworld"; and opening the Bag "briefly slows in the middle then continues"
