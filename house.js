@@ -401,7 +401,7 @@
   function paint(){
     if (!RRG.identity() && !rrgCachedIdentity()) return;
     if (avatar() !== who){ TPArrange.stop(); who = avatar(); pick = { garage: "", wardrobe: "", col: "", paint: "", thing: "" }; asking = ""; }
-    if (K && /^#stickers$/.test(location.hash)){ tab = "garage"; part = "stickers"; history.replaceState(history.state, "", location.pathname + location.search); } if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : "garage";
+    if (K && /^#stickers$/.test(location.hash)){ tab = "garage"; part = "stickers"; history.replaceState(history.state, "", location.pathname + location.search); } if (/^#things$/.test(location.hash)){ tab = "garage"; part = "things"; history.replaceState(history.state, "", location.pathname + location.search); } /* the home stall at Village Square */ if (!tab) tab = /^#(garage|wardrobe|badges|shells)$/.test(location.hash) ? location.hash.slice(1) : "garage";
     if (!pick.garage || pick.garage === rode && rode !== wornRide()) roll(wornRide());      // the account came later than the page: what they really ride
     var wish = /^#thing-([a-z]+)$/.exec(location.hash); if (wish){ if (C.THINGS[wish[1]]){ tab = "garage"; part = "things"; pick.thing = wish[1]; } history.replaceState(history.state, "", location.pathname + location.search); }      // seen at a friend's
     if (!pick.wardrobe) hold(top());

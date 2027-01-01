@@ -61,7 +61,7 @@
     beat = setTimeout(tick, 400);
   }
   function waits(){
-    try { if (window.TPSlowWait && TPSlowWait()) return true; if (window.FVCine && FVCine.scene && FVCine.scene()) return true; if (window.TPFloat && TPFloat.now) return true; /* somebody of the village is talking to me (v2.797.0) */ } catch(e){}
+    try { if (window.TPSlowWait && TPSlowWait()) return true; if (window.FVCine && FVCine.scene && FVCine.scene()) return true; if (window.TPFloat && TPFloat.now) return true; /* somebody of the village is talking to me (v2.797.0) */ if (document.querySelector(".ar.big")) return true; /* the stamp of a place one comes to for the first time (arrive.js): the notice had covered it */ } catch(e){}
     return Array.prototype.some.call(document.querySelectorAll("dialog[open], [aria-modal='true'], .sc[data-mode='film'], .sc[data-mode='pic']"), function(e){ return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; });
   }
   var PRESS = "a, button, input, textarea, select, summary, label, [contenteditable='true'], [role='button'], [role='dialog'], [tabindex='0'], video";

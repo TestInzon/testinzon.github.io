@@ -27,5 +27,6 @@
 .fl .fl-box > *{ flex-shrink:0; } .fl:not([data-kind="say"]) .fl-box > *{ flex-shrink:1; }
 /* more of it below: the list fades out at the window's foot and a small arrow points on (float.js, below) */
 .fl .fl-cut{ -webkit-mask-image:linear-gradient(to top, transparent 6px, #000 58px); mask-image:linear-gradient(to top, transparent 6px, #000 58px); }
+/* where a blue button stays at the foot (position:sticky) the fade ends above it */ .fl .fl-cut.fl-foot{ -webkit-mask-image:linear-gradient(to top, #000 var(--fl-foot, 0px), transparent var(--fl-foot, 0px), #000 calc(var(--fl-foot, 0px) + 44px)); mask-image:linear-gradient(to top, #000 var(--fl-foot, 0px), transparent var(--fl-foot, 0px), #000 calc(var(--fl-foot, 0px) + 44px)); }
 .fl-more{ position:absolute; z-index:2; left:50%; width:30px; height:30px; margin-left:-15px; display:grid; place-items:center; border-radius:50%; background:var(--surface, #fff); color:var(--ink); box-shadow:0 2px 8px rgba(12,28,52,.28); opacity:0; pointer-events:none; transition:opacity .2s ease; }
 .fl-more.on{ opacity:1; } @media (prefers-reduced-motion:no-preference){ .fl-more.on svg{ animation:flMore 1.6s ease-in-out 3; } } @keyframes flMore{ 50%{ transform:translateY(3px); } }

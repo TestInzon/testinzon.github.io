@@ -297,7 +297,7 @@ function recite(o){
 /* f: a talk in the world (float.js): it floats beside whoever asks, small, with them in the picture; else it lies on the page */
 function appear(o, side){
   var card = el.firstChild; openAt = Date.now(); el.hidden = false; el.classList.toggle("is-side", side && !o.f); el.classList.toggle("is-afloat", !!o.f); ["role", "aria-modal", "aria-labelledby"].forEach(function(k, i){ if (o.f) card.removeAttribute(k); else card.setAttribute(k, ["dialog", "true", "wvT"][i]); });
-  if (!o.f) document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open"); if (o.f) o.f.show(el, { label: t("page"), gone: function(){ if (X && X.o === o) close(); } });
+  if (!o.f) document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open"); if (o.f) o.f.show(el, { label: ($("#wvT") || {}).textContent || t("page") /* what its own head says: at the tree and in the field nobody gives a page */, gone: function(){ if (X && X.o === o) close(); } });
 }
 function fetchText(){
   var me = X, tr = me.tr;

@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1033.0] — 2027-01-02 AEDT — Blue buttons in reach on small phones, and more small finds in 13 Overworld
+
+- **Why:** every way through 13 Overworld was played from a first visit to the last open place, in English and Korean, 320 to 1360 wide, before the opening on January 3
+- **The blue button at a window's foot (cosy.css, float.js, float.css):** "Line up", "I'm ready" and "Done" lay below the edge on phones. world-verse.css, circuit-race.css and door-recite.css keep it at the foot (position:sticky), but the cosy look's heavier position:relative had taken that away. The fade and the arrow now end above it
+- **The card at a door (square.css, cosy.css):** on a small phone the picture gives way, so "Go in" lies whole in the window, in Korean too. The cross on the picture has its own ground again: a lighter rule had lost against one whose :is() counts as its heaviest part
+- **The home stall (square.js, house.js):** "See what there is" opens Furnishings (#things), no longer the vehicles
+- **What is said at the top (cosy.css, fishing.css):** in a race, on a lap with a verse, over the sonar and under water it stands below the strip there, not behind it
+- **Arrow for more (float.js):** one on a long verse, not two; none where only the window's own room is left below
+- **Hints (near.js):** what is told of a place is dropped once one is 60 metres away. **Slow-device notice (slow.js):** waits for the arrival stamp. **Screen readers (world-verse.js):** the window of a verse is called what its head says
+- **Feelings in the bag (feelings.css):** at 320 wide "Keep going" stays inside its tile
+- **Prevention:** tests/journeys.mjs (in run-all) and tests/check-v2-journeys.js, each tried against the version before; tests/float.mjs and tests/check-v2-slow.js know the new cases
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1032.0] — 2027-01-02 AEDT — "Close the room" can be read, team cards have room, and the welcome waits
 
 - **study-room.css:** What's that verse again? counts as dark whatever one picked, but its windows are light paper: "Close the room" stood in white on the dark look's pale red. It has the full red now, as everywhere

@@ -64,7 +64,7 @@ function places(){
 var OTHER = { night: ["At night", "밤에 만나요"], day: ["By day", "낮에 만나요"] }, SOON = { night: ["That's for the night. It gets dark in {n} min.", "밤에 할 수 있어요. {n}분 뒤에 어두워져요."], day: ["That's for the day. It gets light in {n} min.", "낮에 할 수 있어요. {n}분 뒤에 밝아져요."] };
 /* the queue: who waits, in which order. One line stands at a time; something more important, or something newer from the same hand, takes its place at once */
 /* a hint never stands on the heels of another, never while somebody flies or drives fast, and not for longer than it takes to read (29 Dec 2026: over a ride one line after the other stood in the picture) */
-var GAP = 9, LATE = 20;                                  // seconds between two hints; and how long one waits for its moment before it is dropped, unseen and uncounted
+var GAP = 9, LATE = 20, LEFT = 60;                                  // seconds between two hints; how long one waits for its moment before it is dropped, unseen and uncounted; and metres from where it was said at which it is over
 function reading(w){ w = String(w); return Math.max(3000, Math.min(5200, 1500 + w.length * (/[가-힣]/.test(w) ? 75 : 45))); }
 function queue(show){
   var Q = [], cur = null, left = 0, still = 99, fast = false, hush = false, n = 0;
@@ -95,7 +95,9 @@ root.TPNear = function(o){
   function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else { e.go(); if (o.told) o.told("go:" + e.id); } look = 0; return true; }
   function other(e){ return !!e.when && (e.when === "night") !== !!(o.night && o.night()); }
   function kept(name, to){ var H = {}; try { H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}") || {}; if (to){ H[name] = to; localStorage.setItem("tp_near_hints", JSON.stringify(H)); } } catch(e){} return H[name] || 0; }
-  function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) }); } words.say(w, x); }
+  function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) });
+      /* what is told of a place stays with that place: whoever is set down elsewhere meanwhile isn't told of it there (Harvest's beds of verses had been told of at Village Square, 2 Jan 2027) */
+      var p = o.me && o.me(), may = x.can, px = p && p.x, pz = p && p.z; if (p && x.rank === 3) x = Object.assign({}, x, { can: function(){ var m = o.me(); return !(m && Math.hypot(m.x - px, m.z - pz) > LEFT) && (!may || may()); } }); } words.say(w, x); }
   var done = {}; function did(name){ if (done[name]) return; if (o.told) o.told(name); done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
   function draw(){
     var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 1), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off);
