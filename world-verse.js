@@ -297,7 +297,7 @@ function recite(o){
 /* f: a talk in the world (float.js): it floats beside whoever asks, small, with them in the picture; else it lies on the page */
 function appear(o, side){
   var card = el.firstChild; openAt = Date.now(); el.hidden = false; el.classList.toggle("is-side", side && !o.f); el.classList.toggle("is-afloat", !!o.f); ["role", "aria-modal", "aria-labelledby"].forEach(function(k, i){ if (o.f) card.removeAttribute(k); else card.setAttribute(k, ["dialog", "true", "wvT"][i]); });
-  if (!o.f) document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open"); if (o.f) o.f.show(el, { label: ($("#wvT") || {}).textContent || t("page") /* what its own head says: at the tree and in the field nobody gives a page */, gone: function(){ if (X && X.o === o) close(); } });
+  if (!o.f) document.documentElement.classList.add("wv-open"); $(".wv-in").innerHTML = headHTML() + '<p class="wv-say" role="status"></p>'; sound("open"); if (o.f) o.f.show(el, { label: ($("#wvT") || {}).textContent || t("page") /* what its own head says: at the tree and in the field nobody gives a page */, tall: true, gone: function(){ if (X && X.o === o) close(); } });
 }
 function fetchText(){
   var me = X, tr = me.tr;
@@ -314,7 +314,7 @@ function headHTML(){
   return '<div class="wv-head">' + face + '<h2 id="wvT" tabindex="-1">' + esc(X.full && X.state !== "done" ? t("full", { n: o.name || t("page0") }) : X.free ? o.title(X.whole && X.state === "ask" ? "whole" : X.state === "done" ? "done" : X.state === "miss" ? "miss" : "ask") : t(X.state === "done" ? "thanks" : "page")) + '</h2><button type="button" class="wv-x" data-wv="x" aria-label="' + esc(RRG.t("common.close")) + '">' + RRG.ic("x") + "</button></div>";
 }
 /* in the small window that floats in the world only the next few words lie there, mixed, and as one is used the word after them takes its place: nothing to scroll for */
-var FEW = 8; function few(){ return innerWidth < 350 && innerHeight > innerWidth ? 5 : FEW; }      // on the smallest phones two rows of them, or the third was cut through
+var FEW = 8; function few(){ return innerWidth < 350 && innerHeight > innerWidth ? 5 : X && X.o.f && innerHeight < 640 ? 6 : FEW; }      // on small screens two rows of them: a third one left the verse two lines
 function key(){ return X.keys[X.i]; }
 function ref(){ return RRG.refText("Revelation " + key()); }
 // the whole verse is read first; nothing is lost by coming back to it, one only begins again
@@ -343,7 +343,7 @@ function draw(){
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' + (X.free && o_from() ? '<div class="wv-from">' + o_from() + "</div>" : "") +
     (X.steps ? '<div class="wv-dots" role="img" aria-label="' + esc(t("step", { i: X.at + 1, n: X.steps.length })) + '">' + X.steps.map(function(k, i){ return '<i class="' + (i < X.at ? "is-done" : i === X.at ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
     (many ? '<div class="wv-dots" role="img" aria-label="' + esc(t("of", { i: X.i + 1, n: X.keys.length })) + '">' + X.keys.map(function(k, i){ return '<i class="' + (i < X.i ? "is-done" : i === X.i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
-    (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
+    (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all && !X.o.f ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
       : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p>' + (X.o.know ? '<div class="wv-two"><button type="button" data-wv="forgot">' + esc(t("forgot")) + '</button><button type="submit" class="primary">' + esc(t("check")) + "</button></div>" : '<button type="submit" class="primary wv-go">' + esc(t("check")) + "</button>") + "</form>");
   versionRow(); if (ask) verse();
   if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.first ? t("firsts") + (X.room ? " " + t("fine" + X.room) + "." : "") : X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
@@ -373,7 +373,7 @@ function verse(pop){
     if (g < X.wi) return '<span class="wv-w wv-gap is-in' + (pop && g === X.wi - 1 ? " is-new" : "") + '">' + esc(w.raw) + "</span>";
     return '<span class="wv-w wv-gap is-out' + (i === at ? " is-now" : "") + '" data-w="' + esc(w.raw.replace(/./g, "o")) + '" role="img" aria-label="' + esc(t("gap") + (X.first ? ", " + firstOf(w.raw) : "")) + '">' + (X.first ? '<b class="wv-first">' + esc(firstOf(w.raw)) + "</b>" : "") + '<i>' + esc(w.raw) + "</i></span>";
   }).join(" ");
-  follow(e);
+  follow(e, pop);
 }
 /* The whole verse is in sight wherever there is room for it: set a little closer first, without the second half of the instruction. Is it still too long, whole lines are shown, never half of one,
    and a round arrow says that it goes on. (the first minute's film, 30 Dec 2026: "Amen!" was cut through the middle) */
@@ -381,12 +381,38 @@ var fitT = 0; function fit(){ clearTimeout(fitT); fitNow(); requestAnimationFram
 function fitNow(){
   if (!X || !el || el.hidden) return; var e = $(".wv-in > .wv-verse:not(.is-whole, .dr-text, .wv-near), .wv-paper > .wv-verse"), box = $(".wv-in"); if (!e || !e.clientHeight) return;
   var snug = el.classList.contains("is-snug"), was = e.scrollTop, over = function(){ return e.scrollHeight > e.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1; };
-  e.style.height = e.style.flex = ""; e.classList.remove("is-long", "is-more"); if (over() && !snug){ el.classList.add("is-snug"); if (X.state === "ask" && X.way < 100 && !X.slips && !X.steps && !X.all) say(t("tap")); }
-  if (e.scrollHeight > e.clientHeight + 1){ var full = e.offsetHeight; e.classList.add("is-long"); var S = getComputedStyle(e), h = parseFloat(S.lineHeight), rim = parseFloat(S.borderTopWidth) + parseFloat(S.borderBottomWidth), n = Math.max(2, Math.floor((full - rim + .5) / h)); e.style.flex = "none"; e.style.height = n * h + rim + "px"; e._line = h; if (!e._on){ e._on = true; e.addEventListener("scroll", function(){ more(e); }, { passive: true }); } e.scrollTop = was; follow(e); more(e); }
+  still(); e.style.height = e.style.flex = ""; e.classList.remove("is-long", "is-more"); if (over() && !snug){ el.classList.add("is-snug"); if (X.state === "ask" && X.way < 100 && !X.slips && !X.steps && !X.all) say(t("tap")); }
+  if (lines(e)){ e.scrollTop = was; follow(e); more(e); }
+}
+/* longer than its room: whole lines only, the arrow in a strip of its own beside them. The great door's chapters too (door-recite.js) */
+function lines(e){
+  var box = e.closest(".is-afloat .wv-in"), over = function(){ return box && box.scrollHeight > box.clientHeight + 1; }; if (e.scrollHeight <= e.clientHeight + 1 && !over()) return false; var full = e.offsetHeight; e.classList.add("is-long"); var S = getComputedStyle(e), h = parseFloat(S.lineHeight), rim = parseFloat(S.borderTopWidth) + parseFloat(S.borderBottomWidth), n = Math.max(2, Math.floor((full - rim + .5) / h)); e.style.flex = "none"; e.style.height = n * h + rim + "px"; e._line = h; while (n > 2 && over()) e.style.height = --n * h + rim + "px"; /* its least height was more than the window had left */
+  if (!e._on){ e._on = true; e.addEventListener("scroll", function(){ more(e); }, { passive: true }); } return true;
+}
+/* From the first word to the last the window keeps its height, so the verse in it stands still (the owner, 2 Jan 2027: "Do it like Stamp the Word"). A gap is as wide as its word already; what
+   still moved the verse was what lies under it: the line of help that runs over two lines at times, and the rows of words as longer ones take the places of short ones. Both get the room they will need at most */
+function still(){
+  var p = $(".wv-say"), b = $(".wv-bank"); if (!b || !p || X.state !== "ask" || X.way >= 100) return;
+  tallest(p, X.all ? ["", t("allTap"), t("notNext")] : Array.apply(null, Array(X.room || 0)).map(function(x, i){ return t("fine" + i) + "."; }));
+  var snug = el.classList.contains("is-snug"); if (b._key === X && b._w === b.clientWidth && b._snug === snug) return; b._key = X; b._w = b.clientWidth; b._snug = snug; b.style.minHeight = ""; b.style.minHeight = (X.o.f ? rows(b, X.chips, X.tokens, X.mask, X.wi, X.next) : b.offsetHeight) + "px";
+}
+/* the room a line needs at most: with what it says now, or with one of these */
+function tallest(p, says){ var now = p.innerHTML, high; p.style.minHeight = ""; high = p.offsetHeight; says.forEach(function(s){ p.textContent = s; high = Math.max(high, p.offsetHeight); }); p.innerHTML = now; p.style.minHeight = high + "px"; }
+/* and the rows of words: each word still to come is put where it will lie (tapped), the same round played without being seen. The great door asks for it too (door-recite.js) */
+function rows(b, chips, tokens, mask, i, next){
+  var C = [].slice.call(b.children), says = C.map(function(c){ return c.textContent; }), N = chips.map(function(c){ return c.norm; }), high = b.offsetHeight;
+  for (; i < mask.length && next < mask.length; i++){ var n = N.indexOf(tokens[mask[i]].norm); if (n < 0) break; var w = tokens[mask[next++]]; N[n] = w.norm; C[n].textContent = bare(w.raw); high = Math.max(high, b.offsetHeight); }
+  C.forEach(function(c, j){ c.textContent = says[j]; }); return high;
 }
 function more(e){ if (e._line) e.classList.toggle("is-more", e.classList.contains("is-long") && e.scrollTop + e.clientHeight < e.scrollHeight - e._line * .5); }
-/* the gap that is next stands in the middle, and the lines above and below it are whole */
-function follow(e){ var now = e.querySelector(".is-now"); if (!now || e.scrollHeight <= e.clientHeight + 1) return; var y = Math.max(0, now.offsetTop - e.clientHeight / 2 + now.offsetHeight / 2); e.scrollTop = e._line ? Math.round(y / e._line) * e._line : y; more(e); }
+/* A verse longer than its window stays where it is as long as the next gap is in sight with the line after it; then it goes on softly by as many lines as it can, with the line before the gap still there.
+   (It went on by a line at nearly every word, which looked as if a word had pushed the others down.) glide: after a tap; at the start it simply lies there */
+function follow(e, glide){
+  var now = e.querySelector(".is-now"); if (!now || e.scrollHeight <= e.clientHeight + 1) return; var h = e._line, most = e.scrollHeight - e.clientHeight, y, from = e._to != null && glide ? e._to : e.scrollTop; if (!h){ e.scrollTop = Math.max(0, now.offsetTop - e.clientHeight / 2 + now.offsetHeight / 2); return more(e); }
+  var n = Math.round(e.clientHeight / h), at = Math.round(now.offsetTop / h), tall = Math.max(1, Math.round(now.offsetHeight / h)), first = Math.round(from / h), last = at + tall - 1;
+  if (at >= first && (last <= first + n - (n > 2 ? 2 : 1) || from >= most - 1)) y = from; else y = Math.min(most, Math.max(0, at - (n > 2 ? 1 : 0)) * h);
+  e._to = y; if (Math.abs(y - e.scrollTop) > 1){ if (glide && e.scrollTo && !matchMedia("(prefers-reduced-motion:reduce)").matches) e.scrollTo({ top: y, behavior: "smooth" }); else e.scrollTop = y; } more(e);
+}
 addEventListener("resize", function(){ if (X && el && !el.hidden){ el.classList.remove("is-snug"); fit(); } });
 function say(text, bad){ var e = $(".wv-say"); if (e){ e.textContent = text; e.classList.toggle("is-bad", !!bad); } }
 
@@ -488,7 +514,7 @@ function fillIn(){
   var u = typeof RRG !== "undefined" && RRG.user, t = u && RRG.serverNow && RRG.serverNow() || Date.now(); if (filling || !u || u.isAnonymous || !(t < (FULL_AT[location.hostname] || 0)) || FULL.indexOf(markOf(u.uid)) < 0 || ROAD.every(function(p){ return hasIt(house(), p); })) return;
   filling = true; TPShells.wear(function(h){ filled(h, t); }).then(function(){ setTimeout(function(){ filling = false; }, 4000); });
 }
-root.TPWorld = { core: CORE, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
+root.TPWorld = { core: CORE, rows: rows, tallest: tallest, lines: lines, more: more, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
   /* which of the twelve are taken, those on their way to the account too */ got: function(){ return Object.assign(gotOf(house()), taken); }, take: function(p){ taken[p] = 1; return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ take(h, p, Date.now()); }); }).catch(function(){ delete taken[p]; }); },
   hall: function(){ return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
 })(typeof window !== "undefined" ? window : globalThis);

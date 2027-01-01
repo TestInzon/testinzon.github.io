@@ -32,7 +32,7 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 .wv-w.is-in{ color:var(--accent); font-weight:700; } .wv-w.is-lost{ font-weight:700; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px; text-decoration-color:var(--comic-gold, #FFC21A); }
 .wv-say{ margin:0; min-height:1.5em; color:var(--ink-mid); line-height:1.5; word-break:keep-all; } .wv-say.is-bad{ color:var(--danger, #B3261E); }
 .wv h3{ margin:0; font:700 1.2rem/1.3 'Lexend','Noto Sans KR',sans-serif; color:var(--ink); }
-.wv-bank{ display:flex; flex-wrap:wrap; gap:8px; }
+.wv-bank{ display:flex; flex-wrap:wrap; align-content:flex-start; gap:8px; }
 .wv button.wv-chip:not(#w#w){ width:auto; min-width:44px; min-height:44px; margin:0; padding:8px 14px; border:2px solid var(--ink-line, #12305B); border-radius:12px; background:var(--panel); color:var(--ink); font:700 1.05rem/1.2 'Lexend','Noto Sans KR',sans-serif; letter-spacing:0; text-transform:none; box-shadow:var(--comic-shadow-sm, 0 2px 0 var(--ink-line, #12305B)); touch-action:manipulation; }
 .wv-chip.is-spent{ visibility:hidden; }
 .wv button.wv-chip.is-wrong:not(#w#w){ background:var(--danger-tint, #FDE7E5); border-color:var(--red, #C62828); color:var(--red, #C62828); }
@@ -48,7 +48,7 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 [data-theme="dark"] .wv-seal{ background:rgba(29,34,44,.86); border-color:#FF7A70; color:#FF7A70; }
 @media (prefers-reduced-motion:no-preference){
   .wv-chip{ animation:wvDeal .24s cubic-bezier(.2,1.2,.4,1) both; animation-delay:calc(var(--i, 0) * 14ms); } @keyframes wvDeal{ 0%{ transform:scale(.8); opacity:0; } }
-  .wv-gap.is-new{ animation:wvIn .28s ease-out; } @keyframes wvIn{ 0%{ transform:scale(1.4) rotate(-4deg); opacity:.4; } 60%{ transform:scale(.95); opacity:1; } }
+  .wv-gap.is-new{ animation:wvIn .22s ease-out; } @keyframes wvIn{ 0%{ transform:scale(.82); opacity:.2; } } /* the word grows into its own box: larger than that it lay over the words beside it, and at the verse's end it pushed the verse up for a moment */
   .wv-chip.is-wrong{ animation:wvNo .3s ease-in-out; } @keyframes wvNo{ 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
   .wv-seal{ animation:wvSeal .38s cubic-bezier(.3,1.3,.5,1) both; } @keyframes wvSeal{ 0%{ transform:rotate(12deg) scale(2.4); opacity:0; } }
   .wv-page, .wv-got img{ animation:wvGot .5s .25s cubic-bezier(.2,1.3,.4,1) both; } @keyframes wvGot{ 0%{ transform:translateY(16px) scale(.7); opacity:0; } }
@@ -79,7 +79,7 @@ button.wv-x:not(#w#w){ flex:none; align-self:flex-start; width:44px; height:44px
 
 /* a verse too long for its window: closer lines first, then whole lines only and an arrow (fit() in world-verse.js) */
 .wv.is-snug .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; } .wv.is-snug.is-afloat .wv-in > .wv-verse:not(.is-whole, .dr-text), .wv.is-snug.is-afloat .wv-paper > .wv-verse{ font-size:1rem; line-height:1.5; }
-.wv .wv-verse.is-long:not(#w#w#w#w#w){ padding-top:0; padding-bottom:0; min-height:0; border:0 solid transparent; border-width:8px 0; padding-right:32px; box-shadow:none; outline:2px solid var(--line-c, var(--border)); outline-offset:-2px; background-clip:border-box; }
+.wv .wv-verse.is-long:not(#w#w#w#w#w){ padding-top:0; padding-bottom:0; min-height:0; border:0 solid transparent; border-width:8px 0; padding-right:36px; box-shadow:none; outline:2px solid var(--line-c, var(--border)); outline-offset:-2px; background-clip:border-box; }
 .wv-verse.is-more::after{ content:""; position:sticky; bottom:2px; display:block; width:24px; height:24px; margin:-26px -26px 0 auto; border-radius:50%; background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") center / 20px no-repeat; box-shadow:0 1px 4px rgba(0,0,0,.25); pointer-events:none; }
 /* the seal never lies on what comes under it: on a low window the paper shrank to less than its verse and its seal need */
 .wv.wv.wv.wv .wv-in > .wv-paper{ min-height:calc(3.4em + 62px); } .wv.wv.wv.wv .wv-paper > .wv-verse{ min-height:3.4em; }

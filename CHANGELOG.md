@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1106.0] — 2027-01-02 AEDT — Words come into their boxes and nothing moves
+
+- **Verses in 13 Universe** (fishing, merchants, the field, the tree, the great door): a hidden word's box is as wide as the word, and now the verse stands still from the first word to the last. Before, it went on by a line at nearly every word.
+- **More of the verse in sight**: four to ten lines on a phone where there were two or three, and one small arrow beside the text, never on a word.
+- **Fast & Victorious**: the boxes of a random draw are as wide as their words too.
 ## 🐛 [2.1105.0] — 2027-01-02 AEDT — The light of a win no longer cuts through anybody, and no page is ever backwards
 
 - **Why:** seen in the clip of v2.1071.0: as the piece bursts out of the light, the glow stood inside Koda, so half of the head and body turned yellow and a jagged patch stayed grey; and as the camera went home, the page's number showed backwards

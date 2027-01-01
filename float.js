@@ -24,7 +24,8 @@
      f.say(words, [{ word, icon, main, more, go }], note)      a speech bubble with up to three short answers. go() may say or show the next thing; without a word from it the talk ends
              more: a small line under an answer that says what one gets. With it the answers are a choice that stays: one under the other, a ring before each, the tick in the one that holds (main)
              note: a small line under the words
-     f.show(node, { label, gone })     the small window: your own element, at most half the picture on a phone. It takes the bubble's place. Give its scrolling part overflow:auto; its most is var(--fl-most). gone() when it is over
+     f.show(node, { label, gone })     the small window: your own element, at most half the picture on a phone. It takes the bubble's place. Give its scrolling part overflow:auto; its most is var(--fl-most). gone() when it is over.
+             tall: words one reads (a verse): on a phone it may take a little more than half, if it needs it
      f.hold(yes)      stand quite still (a question is open). Typing, scrolling and a pointer over it do so by themselves
      f.leave()        back into the speaker
      f.end()          the same at once, without a movement (the page goes)
@@ -39,9 +40,9 @@ var GAP = 12, ROOM = 1.65, clamp = function(x, a, b){ return Math.min(b, Math.ma
 /* where it lies and what stays free of it, both in px of the picture. high_: what can be seen above a phone's keyboard. side: 1 the speaker stands at the right */
 function place(W, H, seen, size, side, safe){
   var low = W < 600 && H >= W, m = low ? (root.TPCosy && TPCosy.ON ? 14 : 10) : Math.max(GAP, Math.round(Math.min(W, H) * .035)), typing = seen < H - 120, foot = m + (typing ? 0 : safe || 0), w, most;
-  if (low || typing && W < 600){ w = W - 2 * m; most = Math.floor(seen * (typing ? .62 : size === "say" && seen < 600 ? .535 : .5)) - foot; return { low: true, w: Math.min(w, 460), most: most, m: m, foot: foot }; }
+  if (low || typing && W < 600){ w = W - 2 * m; most = Math.floor(seen * (typing ? .62 : size === "tall" ? .62 : size === "say" && seen < 600 ? .535 : .5)) - foot; return { low: true, w: Math.min(w, 460), most: most, tight: size === "tall" && !typing ? Math.floor(seen * .5) - foot < 360 : most < 360, m: m, foot: foot }; }
   w = size === "say" ? Math.min(340, Math.round(W * .42)) : Math.min(440, Math.round(W * (W < 900 ? .5 : .4))); most = Math.min(size === "say" ? 420 : 620, seen - 2 * (seen < 520 ? 10 : Math.max(m, Math.round(seen * .08))));
-  return { low: false, w: w, most: most, m: seen < 520 ? 10 : m, foot: foot, side: side };
+  return { low: false, w: w, most: most, tight: most < 360, m: seen < 520 ? 10 : m, foot: foot, side: side };
 }
 root.TPFloatCore = { place: place };
 if (typeof document === "undefined") return;
@@ -133,7 +134,7 @@ function Talk(o, from_){
   function seen(){ var v = root.visualViewport; return v && v.scale < 1.05 ? Math.min(host.clientHeight, v.height + Math.max(0, v.offsetTop)) : host.clientHeight; }
   function lay(){
     if (dead) return; var W = host.clientWidth, H = host.clientHeight, top = root.visualViewport && visualViewport.scale < 1.05 ? Math.max(0, visualViewport.offsetTop) : 0, S = seen(), safe = parseFloat(getComputedStyle(E).paddingBottom) || 0; if (!W) return;
-    var p = place(W, H, S, kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.most < 360); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
+    var p = place(W, H, S, kind === "show" && content && content.tall ? "tall" : kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.tight); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
     var lid = top + (H < 460 ? 10 : 62);      // the place's name and the line of words at the top
     /* a bubble hangs at its speaker's height, a window in the middle; the free part is told for the tallest it may become, so that the picture stands still while it grows */
     if (p.low){ x = Math.round((W - p.w) / 2); y = S - p.foot - h; highest = Math.max(highest, h); free = { x: 0, y: lid, w: W, h: Math.max(120, S - p.foot - (S < H - 120 ? h : highest) - lid - 14) }; }
@@ -211,7 +212,7 @@ function Talk(o, from_){
     turn++; put("say", function(h){ if (o.who){ var n = document.createElement("p"); n.className = "fl-who"; n.setAttribute("aria-hidden", "true"); n.textContent = o.who; h.appendChild(n); } var p = document.createElement("p"); p.className = "fl-words"; p.id = "flW"; p.textContent = words; h.appendChild(p); if (note){ var q = document.createElement("p"); q.className = "fl-note"; q.textContent = note; h.appendChild(q); } if (L_ && L_.length){ var r = document.createElement("div"), set = L_.some(function(a){ return !!a.more; }); r.className = "fl-answers" + (set ? " is-set" : ""); L_.slice(0, 3).forEach(function(a){ var b = document.createElement("button"); b.type = "button"; if (a.main) b.className = set ? "on" : "primary" /* the one that holds now is chosen, it doesn't mean "go on" */; b.innerHTML = (set ? '<i class="fl-ring" aria-hidden="true">' + (a.main ? a.icon || "" : "") + "</i>" : a.icon || "") + "<span></span>"; b.lastChild.textContent = a.word; if (set) b.setAttribute("aria-pressed", a.main ? "true" : "false"); if (a.more){ var u = document.createElement("small"); u.textContent = a.more; b.lastChild.appendChild(u); } b.addEventListener("click", function(){ answer(a); }); r.appendChild(b); }); h.appendChild(r); } }, note ? words + " " + note : words);
     var f = box.querySelector("button.primary") || box.querySelector("button") || box; f.focus({ preventScroll: true }); return F;
   }
-  function show(node, x){ turn++; put("show", function(h){ h.appendChild(node); }, x && x.label); content = { node: node, gone: x && x.gone, home: null }; return F; }
+  function show(node, x){ turn++; put("show", function(h){ h.appendChild(node); content = { node: node, tall: x && x.tall }; }, x && x.label); content = { node: node, gone: x && x.gone, home: null, tall: x && x.tall }; return F; }
   /* whoever showed something hears that it is over, once: the element is theirs again */
   function let_go(){ var c = content; content = null; if (c && c.gone) c.gone(); }
   function undo(){

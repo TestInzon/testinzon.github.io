@@ -27,7 +27,7 @@ wait
 # no line as if drawn with a ruler in all the water of 13 Universe, by day and by night (five minutes; the other levels: node tests/lines.mjs water medium,high)
 ( one node tests/lines.mjs water low ) &
 # nobody fishes under a roof or through a wall: every spot one can cast from, seen from above (five minutes)
-( one node tests/fish-roofs.mjs ) &
+( one node tests/fish-roofs.mjs; one node tests/verse-still.mjs ) &
 # the bottles out on the sea: every place reached by boat, right, missed, past the day's ten
 ( one node tests/bottles.mjs ) &
 # Harvest Field: which beds shine, what is shared there

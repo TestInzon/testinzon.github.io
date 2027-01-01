@@ -74,7 +74,7 @@ function open(o){
   X = { o: o, c: 0, view: "", tr: "", text: null, way: way() }; var me = X;
   el.addEventListener("click", function(ev){ var b = ev.target.closest && ev.target.closest("[data-dr]"); if (b && !b.disabled && X === me) press(b.getAttribute("data-dr"), b); });
   el.addEventListener("submit", function(ev){ ev.preventDefault(); typed(true); });
-  o.f.show(el, { label: t("title"), gone: function(){ if (X === me){ tell("rest"); shut(); } } }); list();
+  o.f.show(el, { label: t("title"), tall: true, gone: function(){ if (X === me){ tell("rest"); shut(); } } }); list();
   return TPWorld.version().then(function(v){ if (X !== me) return false; me.tr = v; if (me.view === "list") list(); R().loadText(v).catch(function(){}); return true; });
 }
 function shut(){ X = null; el = null; }
@@ -111,18 +111,26 @@ function lay(){
 }
 /* one verse of the text: read and right, the one that is asked, or still to come */
 function line(v, how){
-  var e = $('.dr-text [data-v="' + v + '"]'), T, M, at = asked(), passed = v <= X.v && X.back.indexOf(v) < 0; if (!e) return; T = X.tok[v] = X.tok[v] || tokensOf(v); M = (passed || v <= X.v && v !== at) && !how ? [] : dealt(v); e.className = passed ? "is-done" : v === at ? "is-now" : v <= X.v ? "is-back" : "";
+  var e = $('.dr-text [data-v="' + v + '"]'), T, M, said, at = asked(), passed = v <= X.v && X.back.indexOf(v) < 0; if (!e) return; T = X.tok[v] = X.tok[v] || tokensOf(v); said = (passed || v <= X.v && v !== at) && !how; M = said ? X.last[X.way + v] || [] : dealt(v); /* the words one filled stay as wide as they came: thinner again, they drew the lines after them up */ e.className = passed ? "is-done" : v === at ? "is-now" : v <= X.v ? "is-back" : "";
   e.innerHTML = "<sup>" + v + "</sup>" + T.map(function(w, i){
     var g = M.indexOf(i); if (g < 0) return '<span class="wv-w">' + esc(w.raw) + "</span>"; if (how === "miss") return '<span class="wv-w ' + (X.lost.indexOf(i) >= 0 ? "is-lost" : "is-in") + '">' + esc(w.raw) + "</span>";
-    if (v === at && g < X.wi) return '<span class="wv-w wv-gap is-in">' + esc(w.raw) + "</span>"; return '<span class="wv-w wv-gap is-out' + (v === at && g === X.wi ? " is-now" : "") + '" role="img" aria-label="' + esc(t("gap")) + '"><i>' + esc(w.raw) + "</i></span>"; }).join(" ");
+    if (said || v === at && g < X.wi) return '<span class="wv-w wv-gap is-in">' + esc(w.raw) + "</span>"; return '<span class="wv-w wv-gap is-out' + (v === at && g === X.wi ? " is-now" : "") + '" role="img" aria-label="' + esc(t("gap")) + '"><i>' + esc(w.raw) + "</i></span>"; }).join(" ");
 }
 function verse(fresh, go_on){
-  var v = asked(), n = verses(); if (!v) return finished(); if (!go_on) X.slips = 0; X.wi = 0; X.lost = []; X.state = "ask"; X.mask = dealt(v); X.tokens = X.tok[v]; X.room = C().slipsFor(X.mask.length); var b = bank(X.tokens, X.mask, others(v), null, el.closest(".fl.is-low.is-tight") ? 6 : FEW);
-  X.chips = b.chips; X.nxt = b.next; X.cur = v; if (X.way === "type") twin(v); line(v); bar(); foot(fresh); say(X.v < n && !X.tries ? t("of", { v: v, n: n }) : t("once", { v: v }), false, X.v < n ? t(X.way) : t("left", { n: X.back.length })); see(!fresh);
+  var v = asked(), n = verses(); if (!v) return finished(); if (!go_on) X.slips = 0; X.wi = 0; X.lost = []; X.state = "ask"; X.mask = dealt(v); X.tokens = X.tok[v]; X.room = C().slipsFor(X.mask.length); var b = bank(X.tokens, X.mask, others(v), null, el.closest(".fl.is-low.is-tight") || innerHeight < 640 ? 6 : FEW);
+  X.chips = b.chips; X.nxt = b.next; X.cur = v; if (X.way === "type") twin(v); line(v); bar(); foot(fresh); say(X.v < n && !X.tries ? t("of", { v: v, n: n }) : t("once", { v: v }), false, X.v < n ? t(X.way) : t("left", { n: X.back.length })); var was = X.high; hold(); fresh || was !== X.high || !$(".dr-text").classList.contains("is-long") ? sized() : see(true);
 }
+/* the text keeps its place while the words come in: the line of help and the rows of words have the room they will need from the first word on, and keep it for the verses after */
+function hold(){
+  var b = $(".wv-bank"), s = $(".wv-say"); if (s) TPWorld.tallest(s, [t("fine")]); if (!b) return; var w = b.clientWidth; if (X.wide !== w){ X.wide = w; X.high = 0; } X.high = Math.max(X.high, TPWorld.rows(b, X.chips, X.tokens, X.mask, X.wi, X.nxt)); b.style.minHeight = X.high + "px"; X.o.f.lay();
+}
+/* whole lines only, as long as the window lets it be (world-verse.js) */
+function size(){ var e = $(".dr-text"); if (!e || X.view !== "say") return; var was = e.scrollTop; e.style.height = e.style.flex = ""; e.classList.remove("is-long", "is-more"); TPWorld.lines(e); e.scrollTop = was; e._to = null; see(false); TPWorld.more(e); }
+var sizeT = 0; function sized(){ clearTimeout(sizeT); size(); sizeT = setTimeout(function(){ if (X) size(); }, 380); /* the window has its size only once it lies there */ }
+root.addEventListener("resize", function(){ if (X && X.view === "say" && X.state === "ask"){ hold(); sized(); } });
 function bar(){ var b = $(".dr-bar"), n = verses(), k = X.v - X.back.length + (X.state === "ask" && X.mask ? X.wi / X.mask.length : 0); if (!b) return; b.setAttribute("aria-valuenow", X.v); b.firstChild.style.width = (k / n * 100).toFixed(1) + "%"; }
-/* the gap that is asked stands in the middle of what one sees of the text */
-function see(soft){ var e = $(".dr-text"), g = e && (e.querySelector(".wv-gap.is-now") || e.querySelector("p.is-now")); if (!g) return; /* not by what it measures on the screen: the window may still be growing */ var y = Math.max(0, Math.round(g.offsetTop + g.offsetHeight / 2 - e.clientHeight * .5)); if (Math.abs(y - e.scrollTop) < 14) return; if (soft && !calm() && e.scrollTo) e.scrollTo({ top: y, behavior: "smooth" }); else e.scrollTop = y; }
+/* the gap that is asked is in sight, with the line after it; the text goes on only when it must, never at every word (world-verse.js, follow) */
+function see(soft){ var e = $(".dr-text"), g = e && (e.querySelector(".wv-gap.is-now") || e.querySelector("p.is-now")); if (!g) return; /* not by what it measures on the screen: the window may still be growing */ var h = parseFloat(getComputedStyle(e).lineHeight) || 30, was = soft && e._to != null ? e._to : e.scrollTop; if (soft && g.offsetTop >= was - 2 && g.offsetTop + g.offsetHeight + (e.clientHeight > h * 2.5 ? h * .9 : -2) <= was + e.clientHeight) return; var y = Math.min(e.scrollHeight - e.clientHeight, Math.max(0, Math.round(g.offsetTop / h - 1) * h)); e._to = y; if (Math.abs(y - e.scrollTop) < 2) return; if (soft && !calm() && e.scrollTo) e.scrollTo({ top: y, behavior: "smooth" }); else e.scrollTop = y; }
 function foot(fresh){
   var f = $(".dr-foot"), tap = X.way === "tap";
   if (tap) f.innerHTML = '<div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-dr="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>";
