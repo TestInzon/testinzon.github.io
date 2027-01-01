@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1061.0] — 2027-01-02 AEDT — Nobody's head shakes on arriving in 13 Universe
+
+- A standing character looked at the camera, which stands exactly behind it on arrival, and swapped sides in every picture. Heads now ease into every look and out of it, and what is right behind isn't looked at.
+- Villagers, guide, postie, coach and merchants keep their side when somebody walks round them and turn softly; winners on the podium don't snap round any more.
+- New check tests/head-turn.mjs measures every head and body between pictures, before every upload.
+
 ## ✨ [2.1060.0] — 2027-01-02 AEDT — Boost for birds, a push from a jump, gliding landings, and looking up high
 
 - **Why:** the owner: "When the user starts flying mid jump allow there to be a boost of speed from it. also allow birds to have a boost button (functions like sprint). for bird avatars also allow a third press of the jump button issue a fly command. And land buttons instead have an inbuilt glide feature (so its landing is smoothly affected by current speed)", and "allow for a FOV that can be angled up higher so that even while in 3rd person I can look even higher"

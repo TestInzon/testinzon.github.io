@@ -5,7 +5,7 @@
      M.update(dt, now)   M.look(v) who is looked at, in the scene's own measure, or null   M.hello()   M.talk(yes)   M.glad()   M.mark(yes)   M.dispose() */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import * as Wear from './characters3d-wear.js?v=17';
-import { loadFolk } from './characters3d.js';
+import { loadFolk, follow } from './characters3d.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), v = new THREE.Vector3(), V = (x, y, z) => new THREE.Vector3(x, y, z), MARK = '../merchants/mark', EYES = .95;
 /* who: the quokka with the open book, or the echidna in the postie's cap by the noticeboard (jobs.js; built by tools/blender/quokka/echidna_body.py, echidna_paint.py, postie.py) */
 const WHO = { guide: { body: 'merchants/quokka', suit: '../merchants/guide', seed: 'quokkaguide0', book: true }, postie: { body: 'merchants/echidna', suit: '../merchants/postie', seed: 'echidnapostie' } };
@@ -24,7 +24,7 @@ export async function guide(o = {}) {
   const M = { root, high: 1.3, character: C, look(p) { look = p ? (look || V(0, 0, 0)).copy(p) : null; if (look && !seen && away > 4) M.hello(); seen = !!look; }, hello() { hop = 1; C.express('happy', { hold: 2 }); if (!I.book) C.react('join'); }, glad() { hop = 1; C.react('finish'); }, talk(yes) { if (talks === !!yes) return; talks = !!yes; C.talk(talks); C.express('smile'); }, mark(yes) { on = !!yes; },
     update(dt, now) {
       const k = o.calm ? 0 : 1; t = now === undefined ? t + dt : now; away = seen ? 0 : away + dt; let y = 0;
-      if (look) { root.updateWorldMatrix(true, true); v.copy(look); root.worldToLocal(v); y = clamp(Math.atan2(v.x, v.z), -1.3, 1.3); const far = Math.hypot(v.x, v.z); v.y = clamp(v.y, EYES - far * .16, EYES + far * .17) + 1.4 - EYES; C.lookAt(root.localToWorld(v), true); } else C.lookAt(null);      // a character's eyes are taken for 1.4 high, these are lower
+      if (look) { root.updateWorldMatrix(true, true); v.copy(look); root.worldToLocal(v); y = clamp(follow(Math.atan2(v.x, v.z), turn), -1.3, 1.3); const far = Math.hypot(v.x, v.z); v.y = clamp(v.y, EYES - far * .16, EYES + far * .17) + 1.4 - EYES; C.lookAt(root.localToWorld(v), true); } else C.lookAt(null);      // a character's eyes are taken for 1.4 high, these are lower
       turn += ((look ? y - clamp(y, -.42, .42) : 0) - turn) * near(dt, 2.4); hop = Math.max(0, hop - dt); body.rotation.y = turn; body.position.y = Math.abs(Math.sin(hop * 2 * Math.PI)) * .05 * k; C.update(dt, t);
       size += ((on ? 1 : 0) - size) * near(dt, on ? 5 : 9); mark.visible = size > .02; if (mark.visible) { mark.position.set(Math.sin(turn) * .02, 1.50 + Math.sin(t * 2.4) * .03 * k, 0); mark.rotation.y = turn + Math.sin(t * 1.2) * .5 * k; mark.scale.setScalar(size); }
     },

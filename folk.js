@@ -74,12 +74,12 @@ root.TPFolk = function(o){
     if (seat && a.left > 1.2){ var room = taken(f, seat); if (!room){ var c = Math.cos(seat.q), s = Math.sin(seat.q); tx = seat.at[0] + c * .40; tz = seat.at[1] - s * .40; sit = Math.hypot(f.x - tx, f.z - tz) < .5 || f.sat; f.on = seat; } else { tx += Math.cos(seat.q) * 1.3; tz -= Math.sin(seat.q) * 1.3; } }
     if (held && !sit){ tx = f.x - f.dx; tz = f.z - f.dz; }      // whoever is being talked to stays where they stand: they went on to their bench in the middle of a talk, away from the picture of the two
     var was = f.out; f.out = a.out; if (f.sat !== sit){ f.sat = sit; if (f.M) f.M.sit(sit); }
-    if (!was || Math.hypot(tx - f.x, tz - f.z) > 6 || far > SEE + 20){ f.x = tx; f.z = tz; f.dx = f.dz = 0; f.q = sit ? seat.q : a.q; f.vx = f.vz = 0; }
+    if (!was || Math.hypot(tx - f.x, tz - f.z) > 6 || far > SEE + 20){ f.x = tx; f.z = tz; f.dx = f.dz = 0; f.q = sit ? seat.q : a.q; f.tv = f.vx = f.vz = 0; }
     else {
       if (!sit) aside(f, me, dt); else { f.dx *= .9; f.dz *= .9; } var gx = tx + f.dx, gz = tz + f.dz, k = 1 - Math.exp(-dt * 9), nx = f.x + (gx - f.x) * k, nz = f.z + (gz - f.z) * k, lim = 3.4 * dt, l_ = Math.hypot(nx - f.x, nz - f.z); if (l_ > lim){ nx = f.x + (nx - f.x) * lim / l_; nz = f.z + (nz - f.z) * lim / l_; }
       if (!sit && !V.map.free(nx, nz) && V.map.free(f.x, f.z) && V.map.free(tx, tz)){ nx = f.x + (tx - f.x) * k; nz = f.z + (tz - f.z) * k; f.dx *= .8; f.dz *= .8; }
       var vx = (nx - f.x) / Math.max(dt, .004), vz = (nz - f.z) / Math.max(dt, .004), e = 1 - Math.exp(-dt * 10); f.vx += (vx - f.vx) * e; f.vz += (vz - f.vz) * e; f.x = nx; f.z = nz;
-      var v = Math.hypot(f.vx, f.vz), q = sit ? seat.q : held ? Math.atan2(me.x - f.x, me.z - f.z) : v > .25 ? Math.atan2(f.vx, f.vz) : a.v ? a.q : a.q; f.q += turn(f.q, q) * (1 - Math.exp(-dt * (sit ? 5 : 6)));
+      var v = Math.hypot(f.vx, f.vz), q = sit ? seat.q : held ? Math.atan2(me.x - f.x, me.z - f.z) : v > .25 ? Math.atan2(f.vx, f.vz) : a.v ? a.q : a.q; /* off gently, there gently: who set off walked the other way from one picture to the next */ { var d_ = -turn(f.q, q), w_ = 7, s_ = ((f.tv || 0) + w_ * d_) * dt, e_ = Math.exp(-w_ * dt); f.tv = ((f.tv || 0) - w_ * s_) * e_; f.q += (d_ + s_) * e_ - d_; }
     }
     show(f, dt, me, far, a);
   }
@@ -116,7 +116,7 @@ root.TPFolk = function(o){
   }
   /* the finer body for the lighter one, or the other way round: once it is ready, in one step, in the same place and pose */
   function trade(f, far, dt){
-    var M = f.next; if (M){ M.root.visible = true; V.ground.put(M.root, f.x, f.y, f.z, f.q); M.walk(f.x, f.z, f.q, f.vx, f.vz); M.sit(!!f.sat); M.update(dt, now() / 1000); var all = true; M.root.traverse(function(e){ if (e.isMesh && !e.layers.mask) all = false; }); f.ready = all ? f.ready + 1 : 0; if (f.ready > 3){ var old = f.M; f.M = M; f.next = null; if (talkTo === f) M.talk(true); old.dispose(); } return; }
+    var M = f.next; if (M){ M.root.visible = true; V.ground.put(M.root, f.x, f.y, f.z, f.q); M.walk(f.x, f.z, f.q, f.vx, f.vz); M.sit(!!f.sat); M.update(dt, now() / 1000); var all = true; M.root.traverse(function(e){ if (e.isMesh && !e.layers.mask) all = false; }); f.ready = all ? f.ready + 1 : 0; if (f.ready > 3){ var old = f.M; f.M = M; f.next = null; if (talkTo === f) M.talk(true); M.goOn(old); old.dispose(); } return; }
     if (!f.coarse && !busy && far < FINE && !f.M.fine) body(f, true); else if (f.M.fine && far > FINE + 9 && !busy) { body(f, "far"); }
   }
   /* a body and its clothes are drawn by programs of their own, and the world leaves out whatever isn't put together yet (square-walk.js, gate): they come into the picture together, never the glasses alone */

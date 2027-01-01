@@ -10,7 +10,7 @@
    It answers whoever comes: turns its head and eyes, then the body a little, waves once. `light` takes the small files. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { built, dressed } from './characters3d-wear.js?v=17';
-import { loadFolk } from './characters3d.js';
+import { loadFolk, follow } from './characters3d.js';
 export const MERCHANTS = ['village', 'harvest', 'circuit', 'beach', 'outback', 'camp', 'bridge', 'city', 'study', 'train', 'lodge', 'blossom', 'library', 'lake', 'mountain'];      // at the hall on the Mountain's top a second dove
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), v = new THREE.Vector3();
 export async function merchant(place, o = {}) {
@@ -32,7 +32,7 @@ export async function merchant(place, o = {}) {
     hello() { if (guide) { hop = 1; C.express('happy', { hold: 2 }); } else if (!glad) C.react('join'); return M; }, mark(yes) { if (mark) mark.visible = !!yes; return M; }, glad() { glad = 1.5; C.react('finish'); return M; }, talk(yes) { talks = !!yes; C.talk(talks); C.express('smile'); return M; },
     update(dt, now) {
       t = now === undefined ? t + dt : now + seed * 3.1; away = seen ? 0 : away + dt; glad = Math.max(0, glad - dt); let y = 0, p = 0;
-      if (look) { root.updateWorldMatrix(true, false); v.copy(look); root.worldToLocal(v); y = clamp(Math.atan2(v.x, v.z), -1.3, 1.3); p = clamp(-Math.atan2(v.y - eyes, Math.hypot(v.x, v.z)), -.55, .35); }
+      if (look) { root.updateWorldMatrix(true, false); v.copy(look); root.worldToLocal(v); y = clamp(follow(Math.atan2(v.x, v.z), turn), -1.3, 1.3); p = clamp(-Math.atan2(v.y - eyes, Math.hypot(v.x, v.z)), -.55, .35); }
       yaw += (y - yaw) * near(dt, 6); pit += (p - pit) * near(dt, 6); turn += ((look ? y - clamp(y, -.42, .42) : 0) - turn) * near(dt, 2.4); body.rotation.y = turn; if (mark) { hop = Math.max(0, hop - dt); body.position.y = Math.abs(Math.sin(hop * 2 * Math.PI)) * .05 * (o.calm ? 0 : 1); mark.position.set(Math.sin(turn) * .02, 1.50 + Math.sin(t * 2.4) * .025 * (o.calm ? 0 : 1), 0); mark.rotation.y = turn + Math.sin(t * 1.2) * .35 * (o.calm ? 0 : 1); }      // the head leads, the body follows: a head turned far would meet the shop on the back
       if (look) { root.updateWorldMatrix(true, true); v.copy(look); root.worldToLocal(v); const far = Math.hypot(v.x, v.z); v.y = clamp(v.y, eyes - far * .16, eyes + far * .17) + 1.4 - eyes; C.lookAt(root.localToWorld(v), true); } else C.lookAt(null);      // a character's eyes are taken for 1.4 high, theirs are lower
       C.update(dt, t);

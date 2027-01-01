@@ -47,6 +47,15 @@ while read -r _ sha ref _; do
     [ -z "$bad" ] || grep -E "FAIL|Error" "$D/costumes.txt" | cut -c1-300 | head -40
     git worktree remove --force "$D/dressed"; [ -z "$bad" ] || { echo "NOT PUSHED: somebody's costume in Impostor is torn or goes through something:$bad, see above"; exit 1; }
   fi
+  # nobody's head or body jerks (tests/head-turn.mjs): whoever arrives in 13 Universe is watched for their first seconds, picture by picture, at every upload that changes the site (half a minute);
+  # has something changed that moves people, so is all that may happen to somebody there: talks, benches, vehicles, others who come and go (two minutes). From v2.704.0 to v2.1049.0 a head
+  # shook from side to side on arrival and no check saw it (2 January 2027): they all looked at single pictures. A busy computer gets a second chance
+  if grep -qE '^[^/]*\.(js|html)$|^(places3d|vendor|models3d)/' "$D/real"; then
+    part=arrivals; grep -qE '^(characters3d|together3d|photo3d|folk|square|guide|coach|merchants|helper|walk3d|feelings|ride|own-moves|move-|podium3d|models3d/|vendor/|tests/(head-turn|village-kit))' "$D/real" && part=
+    git worktree prune; git worktree add -q --detach "$D/heads" "$sha" || exit 1
+    for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/head-turn.mjs" $part > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
+    git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
+  fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
   for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
 done

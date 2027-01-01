@@ -7,8 +7,8 @@
      M.update(dt, now)     once a picture      M.stands     how far it has turned on the spot to whom it looks at      M.dispose() */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { dressed } from './characters3d-wear.js?v=17';
-import { loadFolk } from './characters3d.js';
-import { stride } from './walk3d.js?v=2.1060.0';
+import { loadFolk, follow } from './characters3d.js';
+import { stride } from './walk3d.js?v=2.1061.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), V = new THREE.Vector3();
 /* eyes: their height; waddle: how much it rocks from foot to foot, where that is more than the others; frill: how far a frill is open at rest; seat: how high its body is over the bench, and how far back, when it sits */
 const SEAT = [.44, .06], BODY = { possum: { eyes: .985, high: 1.36 }, bilby: { eyes: .985, high: 1.62 }, numbat: { eyes: .985, high: 1.36 }, quoll: { eyes: .985, high: 1.32 }, glider: { eyes: .985, high: 1.36 },
@@ -28,14 +28,14 @@ export async function folk(o) {
     if (E) for (const [n, g] of [['earL', 1], ['earR', -1]]) { const b = C.bones[n], r = b.userData.rest; b.position.set(r.x + g * E[1], r.y - E[2], r.z); b.rotation.z += g * E[0] * Math.PI / 180; }
     if (C.bones.frill) C.bones.frill.scale.set(open, open, 1);
   };
-  const M = { root, body, character: C, high: B.high * size, eyes: B.eyes * size, kind: B, get stands() { return turn; },
+  const M = { root, body, character: C, high: B.high * size, eyes: B.eyes * size, kind: B, get stands() { return turn; }, /* the finer body takes over from the lighter one: turned and posed as it stands, head and all */ goOn(old) { C.goOn(old.character.goesOn()); turn = old.stands; },
     sit(yes) { if (sat === !!yes) return; sat = !!yes; C.pose(sat ? 'sit' : 'stand', { speed: 7 }); if (gait) { gait.off(); gait.here(); } },
     walk(x, z, q, vx, vz) { on = [x / size, z / size, q + turn || 1e-6 /* walk3d.js takes 0 for "not yet" */, vx / size, vz / size]; if (!gait) gait = stride(C, !!o.calm, o.step); },
     look(p) { look = p ? (look || new THREE.Vector3()).copy(p) : null; }, talk(yes) { if (talks === !!yes) return; talks = !!yes; C.talk(talks); C.express('smile'); },
     hello() { C.react('join'); pop = 1.4; }, glad() { C.react('finish'); pop = 1.6; }, pop() { pop = 1.4; }, /* along with somebody's song, unless they talk */ sway(s) { if (!talks) C.sway(s); },
     update(dt, now) {
       let y = 0; const eyes = M.eyes, v = on ? Math.hypot(on[3], on[4]) : 0; if (on) { gait.step(dt, on[0], on[1], on[2], on[3], on[4], 0); } sits += ((sat ? 1 : 0) - sits) * near(dt, 6); { const S = B.seat || SEAT; body.position.set(0, S[0] * sits, -S[1] * sits); }
-      if (look) { root.updateWorldMatrix(true, true); V.copy(look); root.worldToLocal(V); y = clamp(Math.atan2(V.x, V.z), -1.3, 1.3); const far = Math.hypot(V.x, V.z); V.y = clamp(V.y, eyes - far * .16, eyes + far * .17) + 1.4 - eyes; C.lookAt(root.localToWorld(V), true); } else C.lookAt(null);
+      if (look) { root.updateWorldMatrix(true, true); V.copy(look); root.worldToLocal(V); y = clamp(follow(Math.atan2(V.x, V.z), turn), -1.3, 1.3); const far = Math.hypot(V.x, V.z); V.y = clamp(V.y, eyes - far * .16, eyes + far * .17) + 1.4 - eyes; C.lookAt(root.localToWorld(V), true); } else C.lookAt(null);
       turn += ((look && v < .12 && !sat ? y - clamp(y, -.42, .42) : 0) - turn) * near(dt, 2.4); body.rotation.y = turn; pop = Math.max(0, pop - dt);
       if (B.frill) open += ((pop > 0 ? 1.06 : B.frill) - open) * near(dt, pop > 0 ? 14 : 3); C.update(dt, now);
     },

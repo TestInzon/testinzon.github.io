@@ -13,7 +13,7 @@
    Another kind of place (the village, the mountain) gives moment() a function of its own: STAND[kind] = async (canvas, recipe, o) => what garagePlace() gives. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter } from './characters3d.js';
-import './house-show3d.js?v=2.1060.0';
+import './house-show3d.js?v=2.1061.0';
 import { lens } from './lens.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), P = () => window.TPPhoto, r4 = x => Math.round(x * 1e4) / 1e4;
@@ -31,7 +31,7 @@ const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = V(), vb = V
 const lerp3 = (out, a, b, k, rest) => { out.copy(a ? va.fromArray(a) : rest); if (k > 0) out.lerp(b ? vb.fromArray(b) : rest, k); };
 export function stand(w, A, B = A, k = 0) {
   const r = w.root; va.fromArray(A.p); vb.fromArray(B.p); r.position.copy(va).lerp(vb, k); r.quaternion.copy(qa.fromArray(A.r)).slerp(qb.fromArray(B.r), k); r.scale.setScalar(A.s + (B.s - A.s) * k);
-  const F = P().FACE0, val = n => { const a = A.f[n] === undefined ? F[n] || 0 : A.f[n], b = B.f[n] === undefined ? F[n] || 0 : B.f[n]; return a + (b - a) * k; }; for (const n in w.face) w.face[n] = val(n); w.look.x = A.g[0] + (B.g[0] - A.g[0]) * k; w.look.y = A.g[1] + (B.g[1] - A.g[1]) * k; w.keen = A.f.keen > .5; w.talking = w.talkTo = 0; w.face_(quiet(w));
+  const F = P().FACE0, val = n => { const a = A.f[n] === undefined ? F[n] || 0 : A.f[n], b = B.f[n] === undefined ? F[n] || 0 : B.f[n]; return a + (b - a) * k; }; for (const n in w.face) w.face[n] = val(n); w.look.x = A.g[0] + (B.g[0] - A.g[0]) * k; w.look.y = A.g[1] + (B.g[1] - A.g[1]) * k; w.keen = A.f.keen > .5; w.look.k = w.keen ? 1 : 0; w.talking = w.talkTo = 0; w.face_(quiet(w));
   for (const o of w.skeleton.bones) { const n = o.name; if (A.b[n]) o.quaternion.copy(qa.fromArray(A.b[n])).slerp(B.b[n] ? qb.fromArray(B.b[n]) : qa, k); lerp3(o.position, A.t[n], B.t[n], k, o.userData.rest); lerp3(o.scale, A.k[n], B.k[n], k, ONE); }
   r.updateMatrixWorld(true);
 }
@@ -77,7 +77,7 @@ const flat = (kind, w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(
 
 /* a garage as it was: house3d.js makes it, then everything that can stand elsewhere is put where the photo has it, after each of its own steps */
 async function garagePlace(canvas, r, o) {
-  const T = window.TPShellsCore, m = await import('./house3d.js?v=2.1060.0'), H = await m.open(canvas, { id: r.of, calm: true, lite: o.lite, badges: r.badges, slow: true }), own = r.who.find(p => p.own), [W, h] = o.size(), K = r.stuck && window.TPStickers;
+  const T = window.TPShellsCore, m = await import('./house3d.js?v=2.1061.0'), H = await m.open(canvas, { id: r.of, calm: true, lite: o.lite, badges: r.badges, slow: true }), own = r.who.find(p => p.own), [W, h] = o.size(), K = r.stuck && window.TPStickers;
   H.size(W, h, { l: 0, t: 0, r: 0, b: 0 }); await H.show({ ride: r.ride, paint: T.PAINTS[r.paint] || '', home: T.parseRoom(r.room), look: own ? own.l : {}, at: '', stuck: K ? { list: r.stuck.filter(e => K.knows(e[0])).map((e, i) => ({ key: '@' + e[2] + '-' + i, kind: e[0], at: e[1] })), art: K.pic, fresh: '', ver: 'photo' } : undefined }); const s = H.stage(), w = s.who; w.hold(null); s.S.attach(w.root); H.wander.on(true);
   H.wander.press = () => null;      // nothing is used or sat on in a memory
   const put = () => { s.plate.position.x = r.plate[0]; s.plate.position.z = r.plate[1]; s.plate.rotation.y = r.plate[2]; s.car.g.position.y = r.plate[3]; if (s.rug) { s.rug.visible = !!r.rug; if (r.rug) { s.rug.position.x = r.rug[0]; s.rug.position.z = r.rug[1]; } } if (!own) { w.root.visible = false; w.root.position.set(0, -60, 0); } };

@@ -16,6 +16,12 @@ export const AVATAR_TO_CHARACTER = { dolphin: 'finn', wombat: 'wommy', turtle: '
 const HP = Math.PI / 2, TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), _sq = new THREE.Quaternion(), _sz = new THREE.Vector3(0, 0, 1);
 const mix = (a, b, t) => a + (b - a) * t;
+/* how much of a look is left for something at the angle a from straight ahead: all of it to the sides, nothing behind, and no step anywhere (.02 rad more is never a jump) */
+const ahead = a => { const u = clamp((2.9 - Math.abs(a)) / .75, 0, 1); return u * u * (3 - 2 * u); };
+/* o[n] goes to `to` like a head on a neck: off gently, there gently, the same at any number of pictures a second */
+const eased = (o, n, to, dt) => { const w = 9, v = 'v' + n, d = (o[n] || 0) - to, s = ((o[v] || 0) + w * d) * dt, q = Math.exp(-w * dt); o[v] = ((o[v] || 0) - w * s) * q; o[n] = to + (d + s) * q; };
+/* the angle to somebody, for a body that turns after them: whoever goes round behind is followed on the same side until they are well past the back, never left and right in turn */
+export const follow = (a, was) => Math.abs(a) > 2.5 && was && a * was < 0 ? Math.sign(was) * Math.PI : a;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- faces ----------
@@ -410,7 +416,7 @@ class Character {
     }
     this.face = { ...FACE0 }; this.faceTo = { ...FACE0 }; this.expression = 'smile';
     this.body = this.flat(POSES.stand); this.bodyTo = this.flat(POSES.stand); this.poseName = 'stand'; this.anim = ''; this.animOld = ''; this.animW = 0;
-    this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
+    this.talking = 0; this.talkTo = 0; this.lookTarget = null; this.look = { x: 0, y: 0, k: 0 }; this.after = []; this.poseAt = 0; this.now = 0; this.speed = 9;
     this.express('smile', { instant: true });
     const iris = IRIS[(o.look || {}).eye]; if (iris){ const u = this.material.userData.u; u.uIrisC.value.set(iris[0]); u.uIrisLow.value.set(iris[1]); }
     if (this.skin) { const u = this.material.userData.u, q = SKINS[this.id][this.skin.skin]; if (q.brow) u.uBrowC.value.set(q.brow); if (q.line) u.uLine.value.set(q.line); if (q.lash) u.uLash.value.set(q.lash); if (q.shut || q.lash) u.uShut.value.set(q.shut || q.lash); }
@@ -532,7 +538,7 @@ class Character {
   }
   /* one page further, the same moment: how it stands and looks just now, and an own copy of them that goes on from there */
   goesOn() { return JSON.parse(JSON.stringify({ face: this.face, body: this.body, look: this.look, anim: this.animOld, w: this.animW })); }
-  goOn(s) { for (const n in s.face) if (n in this.face) this.face[n] = s.face[n]; for (const n in s.body) if (n in this.body) this.body[n] = s.body[n]; this.look = { ...s.look }; this.anim = ''; this.animOld = s.anim; this.animW = s.w; }
+  goOn(s) { for (const n in s.face) if (n in this.face) this.face[n] = s.face[n]; for (const n in s.body) if (n in this.body) this.body[n] = s.body[n]; this.look = { k: 0, ...s.look }; this.anim = ''; this.animOld = s.anim; this.animW = s.w; }
   pose_(now, dt) {
     const B = this.bones, b = this.body, info = this.info, kind = info.kind, s0 = hash(this.seed, 1) * 10, t = now + s0, an = this.animOld, w = this.animW * (this.calm ? .25 : 1), life = this.calm ? .3 : 1, since = now - this.poseAt;
     const br = Math.sin(t * 1.9) * life; // breathing
@@ -548,11 +554,14 @@ class Character {
     B.hips.rotation.set(0, 0, -sway * .3);
     B.chest.rotation.set(b.chest + (sit ? .05 * sit : 0), Math.sin(t * .5) * .02 * life, sway * .4); const cs = 1 + br * .008; B.chest.scale.set(cs, 1 + br * .004, cs);
     B.neck.scale.set(1 / cs, 1, 1 / cs);
-    /* head: expression, look target, small life */
+    /* head: expression, look target, small life. Whatever stands behind is not looked at: the further round it is, the more the head comes back to the front. It used to stay turned as far as it
+       goes, to the left or to the right, and for a target exactly behind (the camera, whenever somebody arrives in the world) a rounding error chose the side anew in every picture: the head shook
+       (the owner, 1 Jan 2027: "character head twitching soon as character loads"). tests/head-turn.mjs */
     let yaw = 0, pit = 0;
-    if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; yaw = clamp(Math.atan2(vb.x, vb.z), -1.15, 1.15); pit = clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, [this.own, ...this.acc].some(q => q && q.visible && q.userData.spot === 'neck') ? .16 : .5); } // a chin stays off a bow tie
-    const lk = 1 - Math.exp(-(dt || 0) * 7); this.look.x += (yaw - this.look.x) * lk; this.look.y += (pit - this.look.y) * lk;
-    const keen = this.keen ? .94 : .72, hx = this.face.hx * (this.keen ? .5 : 1) + nod + this.look.y * (this.keen ? .9 : .75) - b.chest * .4, hy = this.face.hy * (this.keen ? .3 : 1) + this.look.x * keen + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
+    if (this.lookTarget) { this.root.updateWorldMatrix(true, false); vb.copy(this.lookTarget); this.root.worldToLocal(vb); vb.y -= 1.4; const a = Math.atan2(vb.x, vb.z), at = Math.min(ahead(a), clamp((Math.hypot(vb.x, vb.z) - .1) * 5, 0, 1)); yaw = clamp(a, -1.15, 1.15) * at; pit = at * clamp(-Math.atan2(vb.y, Math.hypot(vb.x, vb.z)), -.5, [this.own, ...this.acc].some(q => q && q.visible && q.userData.spot === 'neck') ? .16 : .5); } // a chin stays off a bow tie
+    /* it sets off gently and comes to rest gently, whatever it looks at next, and how closely it looks (keen) changes just as softly */
+    const L = this.look; eased(L, 'x', yaw, dt || 0); eased(L, 'y', pit, dt || 0); eased(L, 'k', this.keen ? 1 : 0, dt || 0);
+    const e = L.k, hx = this.face.hx * (1 - .5 * e) + nod + L.y * (.75 + .15 * e) - b.chest * .4, hy = this.face.hy * (1 - .7 * e) + L.x * (.72 + .22 * e) + Math.sin(t * .37) * .03 * life, hz = this.face.hz - sway * .5;
     B.head.rotation.set(hx, hy, hz, 'YXZ');
     /* arms */
     for (const s of ['L', 'R']) {
@@ -717,7 +726,7 @@ class Character {
     const slot = Math.floor(now / 3.7), at = slot * 3.7 + hash(this.seed, slot) * 2.9, d = now - at, bl = d > 0 && d < .17 ? Math.sin(d / .17 * Math.PI) : 0, lid = Math.max(f.lid, bl);
     const arc = f.lid > .3 ? f.arc : .38, sh = f.lid > .3 ? f.shift : -.28;
     u.uLidL.value.set(lid, f.low, arc, sh); u.uLidR.value.set(lid, f.low, arc, sh); u.uTeeth.value.set(...(m && m.teeth || [0, 0]), f.teeth);
-    const gx = clamp(f.gx * .05 * (this.keen ? .2 : 1) + this.look.x * (this.keen ? .008 : .035), -.055, .055), gy = clamp(f.gy * .05 - this.look.y * .035, -.05, .05);
+    const near = this.look.k || 0, gx = clamp(f.gx * .05 * (1 - .8 * near) + this.look.x * (.035 - .027 * near), -.055, .055), gy = clamp(f.gy * .05 - this.look.y * .035, -.05, .05);
     u.uGaze.value.set(gx, gy, f.big); u.uSpark.value = f.spark;
     if (b) { const R = f.up * .055; const T = b.t * (b.auto ? clamp(Math.abs(f.tilt) * 2.2 + Math.abs(f.tiltR) * 2 - .15, 0, 1) : 1); u.uBrowL.value.set(R, b.rot - f.tilt * .75, b.h, T); u.uBrowR.value.set(R + f.upR * .05, b.rot - (f.tilt + f.tiltR) * .75, b.h, T); }
     const tk = this.talking * (.35 + .65 * Math.abs(Math.sin(now * 9.1 + Math.sin(now * 3.3) * 2)));

@@ -11,7 +11,7 @@
    floor and dust take metres round the coach's own feet, its left is +x. Everything here is looks: nothing is sent, counted or earned. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import * as Wear from './characters3d-wear.js?v=17';
-import { loadFolk, loadCharacter, AVATAR_TO_CHARACTER } from './characters3d.js';
+import { loadFolk, loadCharacter, follow, AVATAR_TO_CHARACTER } from './characters3d.js';
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = V();
 const SUIT = '../merchants/coach', MARK = '../merchants/mark', EYES = 1.75, SMALL = .56;
 /* ── what the coach's body is at ── each number is added to how it stands. y, x, z: metres; pitch, roll, yaw of the whole body; n: the neck bends forward (n1 its foot, n2 its middle), side: it bends to
@@ -167,7 +167,7 @@ export async function coach(o = {}) {
       change -= dt; if (change < 0) { trotTo = trotTo ? 0 : talks || D ? .35 : 1; change = trotTo ? 2.2 + Math.random() * 2.2 : 1.2 + Math.random() * 1.8; } trot += ((act || hush || hop_ > 0 ? 0 : trotTo) * alive - trot) * near(dt, 5); beat += dt * (8.2 + trot * 1.5); hop_ = Math.max(0, hop_ - dt * 1.1); wow += ((t < wowTill ? 1 : 0) - wow) * near(dt, 7); laugh = Math.max(0, laugh - dt); joltV -= 30 * dt; jolt = Math.max(0, jolt + joltV * dt * .35); if (!jolt) joltV = Math.min(joltV, 0); if (saying > 0) { saying -= dt; if (saying <= 0) C.talk(false); }
       plays(dt); for (let i = notes.length - 1; i >= 0; i--) { const e = notes[i]; e.t += dt; e.s.position.y += dt * .35; e.s.position.x += Math.sin(e.t * 5 + i) * dt * .12; e.s.material.opacity = e.t < 1 ? Math.min(1, e.t * 6) : Math.max(0, 1 - (e.t - 1) / .6); if (e.t > 1.6) { e.s.removeFromParent(); e.s.material.dispose(); notes.splice(i, 1); } }
       let y = 0; const back = D && D.me.S && D.me.S.on === 'back', show_ = D && D.me.S && !D.me.S.on && !D.me.S.hide && D.t > 0; root.updateWorldMatrix(true, true); if (show_) { v.set(D.me.S.x, D.me.S.y + .55, D.me.S.z); root.localToWorld(v); } else if (look) v.copy(look);
-      if ((show_ || look) && !act && !hush) { const w = v.clone(); root.worldToLocal(w); y = show_ && w.z < .1 ? turn : clamp(Math.atan2(w.x, w.z), -1.3, 1.3); const far = Math.max(.5, Math.hypot(w.x, w.z)); w.y = clamp(w.y, EYES - far * .55, EYES + far * 1.0) + 1.4 - EYES; C.lookAt(root.localToWorld(w), true); } else C.lookAt(null);      // a character's eyes are taken for 1.4 high, these are higher
+      if ((show_ || look) && !act && !hush) { const w = v.clone(); root.worldToLocal(w); y = show_ && w.z < .1 ? turn : clamp(follow(Math.atan2(w.x, w.z), turn), -1.3, 1.3); const far = Math.max(.5, Math.hypot(w.x, w.z)); w.y = clamp(w.y, EYES - far * .55, EYES + far * 1.0) + 1.4 - EYES; C.lookAt(root.localToWorld(w), true); } else C.lookAt(null);      // a character's eyes are taken for 1.4 high, these are higher
       turn += ((back ? .95 : (look || show_) && !act ? clamp(y - clamp(y, -.35, .35), -.7, .7) : 0) - turn) * near(dt, back ? 6 : 2.6); body.rotation.y = turn; C.update(dt, t);
       size += ((waits && !act && !D ? 1 : 0) - size) * near(dt, 6); mark.visible = size > .02; if (mark.visible) { mark.position.set(Math.sin(turn) * .16, 2.36 + Math.sin(t * 2.4) * .03 * alive, Math.cos(turn) * .16); mark.rotation.y = turn + Math.sin(t * 1.2) * .5 * alive; mark.scale.setScalar(size); }
     },

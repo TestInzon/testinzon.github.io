@@ -13,8 +13,8 @@
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.1060.0';
-import { lens } from './lens.js?v=2.1060.0';
+import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.1061.0';
+import { lens } from './lens.js?v=2.1061.0';
 
 export const RISE = 0.5, BENCH = 0.85, ROW = 1.86;      // ROW: from one row of the picture to the next, so that a tail has room
 const GAP = 1.78, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
@@ -264,6 +264,8 @@ export async function make(o) {
         if (u < 0) { y = p.y; pose = 'wave'; face = 'happy'; } else if (w < 1.3) { y = p.y + hop(w, 0.65, 0.75); pose = 'cheer'; face = 'laughing'; } else { y = p.y; rz = Math.sin((w - 1.3) * TAU / 1.15) * 0.1; pose = w < 2.5 ? 'cheer' : 'wave'; face = 'happy'; } }
     }
     a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
+    /* from one part to the next the body turned by up to twenty degrees in a single picture (tests/head-turn.mjs): what would be such a step is carried on and let go of softly */
+    { const q = ry - (a.ry0 ?? ry), d = q - Math.round(q / TAU) * TAU, v = d / Math.max(dt, 0.004), step = !a.fresh && a.rate !== null && Math.abs(v - a.rate) * dt > 0.07; if (a.fresh || calm) a.off = a.offV = 0; else if (step) a.off = (a.off || 0) - d; a.rate = a.fresh || step ? null : v; a.ry0 = ry; if (a.off) { const s_ = ((a.offV || 0) + 9 * a.off) * dt, e_ = Math.exp(-9 * dt); a.offV = ((a.offV || 0) - 9 * s_) * e_; a.off = (a.off + s_) * e_; ry += a.off; } }
     a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
     const floor = k1 > 0.3 ? lay.one[a.id].y : s.y; a.blob.position.set(x, floor + 0.05, z); a.blob.scale.setScalar(clamp(1.1 - (y - floor) * 0.25, 0.35, 1.1));
     if (a.pose !== pose) { a.c.pose(pose, { hold: 9e9, instant: !!a.fresh || calm }); a.pose = pose; }
