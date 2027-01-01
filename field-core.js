@@ -6,6 +6,7 @@
      stage  0 not learned (wheat like all round it)   1 sown   2 the blade   3 the ear   4 the full grain in the ear   5 harvested, a sheaf stands there      (Mark 4:28-29)
      TPFieldCore.stage(record)   the farthest it ever came: nothing here withers, and nothing gets smaller
      TPFieldCore.look(record, due, lit)  → { stage, tired, due, lit }     tired: the last answer was a miss, so it leans until it is right again; lit: a light stands over it
+     TPFieldCore.pour(…)         one watering of the field everybody grows (field-net.js)      TPFieldCore.no("5:9") → 91, ref(91) → "5:9"
      TPFieldCore.beds(book)      → [{ k: "5:9", c, v, x, z }] from the land's file (tools/world/harvestland.py: a strip for each chapter on either side of the road, like an open book)
      TPFieldCore.lights(source, due, now)  → { due: { k: 1 }, lit: { k: 1 }, own: n }     which beds can be said today, and which of them shine: the chosen verses before all others
      TPFieldCore.at(beds, x, z)  the bed one stands at, or null        TPFieldCore.next(source, store, n)  the verses with a bag of seed on their bed
@@ -19,7 +20,17 @@ function stage(r){
   if (!r) return 0; var b = 1, top = 1; log(r).forEach(function(w){ b = w === "p" ? Math.min(LAST, b + 1) : w === "m" ? 1 : b; top = Math.max(top, b); });
   return Math.max(top, Math.min(LAST, r.b || 1));
 }
-function look(r, due, lit){ return { stage: stage(r), tired: !!(r && r.n), due: !!(r && due), lit: !!(r && (lit === undefined ? due : lit)) }; }
+/* shared: how far everybody together has grown it (field-net.js). One sees whichever is farther, so nobody's own field ever looks smaller than it was; own: my part of it, and mine my marker on it */
+function look(r, due, lit, shared){ var own = stage(r), all = Math.max(own, shared || 0); return { stage: all, own: own, mine: shared !== undefined && own > 0, tired: !!(r && r.n) && own === all, due: !!(r && due), lit: !!(r && (lit === undefined ? due : lit)) }; }
+/* ── the field everybody grows ── the verses are counted through: 1:1 is 1, 22:21 is 404 */
+var COUNT = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21], GROW = 72e6 /* ms, 20 hours: a bed grows by one step at most in that time, whoever waters it */;
+function no(k){ var m = /^(\d+):(\d+)$/.exec(k || ""); if (!m || !(+m[2] >= 1) || !(+m[2] <= COUNT[m[1] - 1])) return 0; for (var i = 0, n = +m[2]; i < m[1] - 1; i++) n += COUNT[i]; return n; }
+function ref(n){ n = +n; if (!(n >= 1 && n <= 404) || n % 1) return ""; for (var i = 0; i < 22; i++){ if (n <= COUNT[i]) return i + 1 + ":" + n; n -= COUNT[i]; } return ""; }
+/* one watering as Firebase wants it, everything together or nothing. s: the bed's stage, w: who stands on its sign, both as just read; named: may my name stand there; TS: the server's own time */
+function pour(n, s, w, uid, named, now, TS){
+  var up = {}, W = "w/" + n + "/", grew = s < LAST && (!w || now - (+w.d || 0) > GROW + 500); up["by/" + uid + "/t"] = TS; up[W + "t"] = TS; up[W + "n"] = (w ? +w.n || 0 : 0) + 1; up[W + (w ? "w" : "p")] = named ? uid : "";
+  if (grew){ up[W + "d"] = TS; up["s/" + n] = s + 1; } return { up: up, grew: grew, sown: !w, s: grew ? s + 1 : s };
+}
 function beds(book){
   var o = []; (book.strips || []).forEach(function(s){ for (var v = 0; v < s[4]; v++) o.push({ k: s[0] + ":" + (v + 1), c: s[0], v: v + 1, x: s[1] + s[3] * book.x * Math.floor(v / 2), z: s[2] + book.z * (v % 2) }); }); return o;
 }
@@ -44,7 +55,7 @@ function lights(source, due, now){ var o = { due: {}, lit: {}, own: 0 }, mine = 
 function sum(L, store, c){ var o = { n: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; L.forEach(function(b){ if (c && b.c !== c) return; o.n++; var s = stage(store.r[b.k]); if (s) o[s]++; }); return o; }
 /* where one stands while saying it: on the grass beside the bed, never in it. A chapter's strip is two beds deep, so the grass lies before its odd verses and behind its even ones */
 function beside(b, x){ return [Math.max(b.x - WIDE * .55, Math.min(b.x + WIDE * .55, x)), b.z + (b.v % 2 ? -1 : 1) * (DEEP + .52)]; }
-var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, lights: lights, sum: sum };
+var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, lights: lights, sum: sum, no: no, ref: ref, pour: pour, GROW: GROW };
 //__FIELD_END__
 root.TPFieldCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1070.0] — 2027-01-02 AEDT — Harvest Field can be grown by everybody together
+
+- **Why:** everyone had a field nobody else could see. The owner: "maybe let others see it. but you can also see a marker on the ones you planted so you can continue it? and others can see who planted or watered which one".
+- **Waits for Firebase:** it needs one new part, `field`. Until that is there the page notices it by itself and everybody has their own field, exactly as before; nothing is stored or sent. Off in one step as well: `S.FIELD_SHARED = false` in square.js.
+- **Then:** learning a verse plants its bed for all, or waters it; saying it right waters it, also one somebody else has planted. A bed grows a step in 20 hours at most and never shrinks. One sees whichever is farther, everybody's or one's own.
+- **Who:** over the bed one stands at, "planted by" and "watered by"; a tap shows the verse, both faces and the button. Somebody hidden, seen by friends only, or gone is "Somebody". A flag stands on one's own beds.
+- **field-net.js:** `field/s` (how far, 3 KB, read by everybody), `field/w/N` (who, one bed at a time, accounts only), `field/by/UID/t`. Two at one bed in the same moment both count. What is said without a line is handed in later (`tp_field_due|UID`).
+- **Checked by:** tests/check-v2-field.js; tests/field.mjs, part shared, two people; forty at once against the real rules.
+- **Status:** On Test, not on Live. Waits for the owner's yes to the new lines in Firebase
+
 ## 🐛 [2.1069.0] — 2027-01-02 AEDT — Nobody's feet sink into the race road any more
 
 - **Why:** in the owner's picture of Paddy's Sense at the circuit, Rusty the mechanic seemed to sit in the road
