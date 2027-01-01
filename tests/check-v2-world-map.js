@@ -21,6 +21,13 @@ check("distances as one says them", [3, 12, 97, 104, 338].map(L.round).join() ==
   check("the village knows the same edges as the picture", J.box.join() === J0.box.join() && J.sea.join() === J0.sea.join() && J.village.join() === J0.village.join(), [J, J0]); check("two dots a metre, and light", w[0] === (J.box[2] - J.box[0]) * J.px && w[1] === (J.box[3] - J.box[1]) * J.px && w[2] < 190e3, w); check("the village finer, and light", v[0] === v[1] && v[0] >= 500 && v[2] < 80e3, v);
   const lands = fs.readdirSync(path.join(root, "places3d/beyond")).filter(f => /\.land\.gz$/.test(f)); for (const f of lands) { const b = require("zlib").gunzipSync(fs.readFileSync(path.join(root, "places3d/beyond", f))), h = JSON.parse(b.subarray(8, 8 + b.readUInt32LE(4)).toString()), q = h.mid; if (q) check(f + " lies on the picture (a new land: node tools/world-map.mjs, then the .py)", q[0] > J.box[0] && q[0] < J.box[2] && q[1] > J.box[1] && q[1] < J.box[3], q); } }
 
+/* two fingers: sliding together turns the map, a pinch, a twist, or one finger that rests does not */
+{ const T = M.together; check("together: side by side", T([9, 0], [8, 1]) > .95); check("together: a pinch is not", T([9, 0], [-9, 0]) === 0); check("together: one finger rests: it isn't either", T([0, 0], [12, 0]) === 0 && T([1, 0], [14, 0]) < .1); check("together: round each other is not", T([0, 9], [0, -9]) === 0 && T([0, 0], [0, 0]) === 0); }
+/* where a point of the picture lies on the ground, and that it is the same place again after the look has moved there */
+{ const c = { yaw: .7, pitch: .9, far: 400 }, o = M.level(c, 0, 0, 800, 0), r = M.level(c, 100, 0, 800, 0), d = M.level(c, 0, 100, 800, 0); check("level: the middle is the middle", Math.hypot(...o) < 1e-6, o); check("level: to the right is to the right, down is towards me", r[0] * Math.cos(.7) - r[1] * Math.sin(.7) > 20 && Math.abs(r[0] * Math.sin(.7) + r[1] * Math.cos(.7)) < 1e-6 && d[0] * Math.sin(.7) + d[1] * Math.cos(.7) > 20, [r, d]); check("level: no ground near the horizon", M.level({ yaw: 0, pitch: .45, far: 400 }, 0, -700, 800, 0) === null); }
+/* the hint's little drawings are whole */
+for (const k of ["move1", "turn2", "moveM", "turnM"]) check("the hint draws " + k, /class='way'/.test(M.fig(k)) && !/NaN|undefined/.test(M.fig(k)) && (M.fig(k).match(/<g/g) || []).length === (M.fig(k).match(/<\/g>/g) || []).length);
+
 /* both languages, and the same blanks in them */
 for (const [n, W] of [["way-lead.js", L.W], ["world-map.js", M.W]]) for (const k of Object.keys(W)) check(n + " " + k + ": English and Korean", W[k].length === 2 && /[가-힣]/.test(W[k][1] + (k === "m" ? "가" : "")) && !/[가-힣]/.test(W[k][0]) && (W[k][0].match(/\{\w+\}/g) || []).sort().join() === (W[k][1].match(/\{\w+\}/g) || []).sort().join(), W[k]);
 

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1062.0] — 2027-01-02 AEDT — The big map moves like every map app, and two small hands show how
+
+- One finger moves the big map now, and what it holds stays under it. Two fingers turn it: twisting them or sliding them together, up and down tilts it. A pinch zooms where the fingers are, also while turning. Let go in the middle of a movement and it runs out softly.
+- On a computer: drag moves, the wheel zooms to what lies under it, the right button (or Ctrl or Shift with a drag) turns. New: the arrow keys move it, with Shift they turn it. W, A, S, D still walk.
+- The first two times it is opened, two small hands at its foot show it for about four seconds: one finger Move, two fingers Turn (a mouse with its two buttons on a computer). Whoever does one of them sees it go at once; after both it never comes back. Nothing lies under it, and it takes no taps. English and Korean.
+- It replaces turning with one finger and the line "Drag to turn, pinch to zoom".
+
 ## 🐛 [2.1061.0] — 2027-01-02 AEDT — Nobody's head shakes on arriving in 13 Universe
 
 - A standing character looked at the camera, which stands exactly behind it on arrival, and swapped sides in every picture. Heads now ease into every look and out of it, and what is right behind isn't looked at.

@@ -127,7 +127,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
 
   // ── Every stored key: a person's (leave-seat.js) or the device's (here, with why) ──
   const THE_DEVICES = {
-    "tp_map_north": "the round map: north up instead of turning along, like a map one holds", "tp_map_turned": "that the big map can be turned was shown here once",
+    "tp_map_north": "the round map: north up instead of turning along, like a map one holds", "tp_map_hands": "how often the hint on the big map was seen here (one finger turns, two move), and what was done already",
     // look, sound, language, layout
     tp_theme: 1, tp_lang: 1, rrgMusicEnabled: 1, rrgMusicTrack: 1, rrgMusicVol: 1, rrgMusicMuted: 1, tpSoundBefore: 1, rrgMusicPlayNow: 1, tpSfxEnabled: 1, tpSfxVol: 1, tpVoiceOn: 1, rrgSidebar: 1, tpNavPinned: 1, tp_rail_collapsed: 1, tp_rail_collapsed_imp: 1, tpcFolded: 1, tpHomeHold: 1, tp_app: 1, thirteenPagesKbHint: 1, tp_hide_pct: 1,
     // this browser and its tabs
