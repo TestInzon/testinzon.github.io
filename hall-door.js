@@ -45,11 +45,13 @@ root.TPHallDoor = function(o){
     if (f || !root.TPFloat) return; play("tap"); files(["door-recite.css", "door-recite.js"]).then(function(){
       var m = V.G.me; if (dead || f || !m || TPFloat.now) return; var at = inn(m.x, m.z), x = Math.max(-1.5, Math.min(1.5, at[0])), p = out(x, 2.5); if (V.map.free(p[0], p[1])) V.G.to(p[0], p[1], Math.atan2(MID[0] - p[0], MID[1] - p[1]));
       f = TPFloat({ V: V, host: o.host, at: MID, high: 2.4, tall: 6.2, near: 9, still: true, angle: x > 0 ? -.42 : .42, calm: o.calm, play: play, label: t("recite"), back: function(){ return TPRecite.back(); }, done: function(){ f = null; tell(false); } });
-      return TPRecite.open({ f: f, on: function(what, x){ if (what === "go") tell(true); else if (what === "rest") tell(false); else if (what === "verse") dirty = true; else if (what === "chapter"){ dirty = true; pop = x.first; if (x.first) cheer(x); } } });
+      return TPRecite.open({ f: f, on: function(what, x){ if (what === "go") tell(true); else if (what === "rest") tell(false); else if (what === "verse") dirty = true; else if (what === "chapter"){ dirty = true; pop = x.first; if (x.first) cheer(x); if (x.page && x.pages >= 13) whole(); } } }); if (o.win && o.win()) o.win().ready();
     }).catch(function(e){ console.warn("recite", e); if (f) f.leave(); stuck(); });
   }
   function tell(on){ if (reciting === on) return; reciting = on; o.act("recite", on ? "" : "off"); }
-  function cheer(x){ if (V.G.me && V.G.do && !o.riding()) try { V.G.do("me", "cheer", RRG.serverNow()); o.act("cheer", ""); reciting = false; } catch(e){} if (x.big && L && L.burst) L.burst(); }
+  /* the thirteenth page came from reciting: the pages become the book out here, before the doors (win.js) */
+  function whole(){ setTimeout(function(){ var w = o.win && o.win(), L = TPWorld.told(), no = TPWorld.core.ROAD.indexOf(L[L.length - 1]) + 1; if (dead || !f || !w || !w.can || !no) return; f.leave(); setTimeout(function(){ if (!dead) w.page({ no: no }); }, 420); }, 1500); }
+  function cheer(x){ if (V.G.me && V.G.do && !o.riding()) try { V.G.do("me", "cheer", RRG.serverNow()); o.act("cheer", ""); reciting = false; } catch(e){} if (x.big && L && L.burst) L.burst(); document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: x.big ? 2 : 1, still: true } })); }
 
   o.near.add({ id: "door:recite", at: AT, r: 3.4, icon: ICONS.book, word: W.recite, can: free, get first(){ return !all; }, go: recite });      // whoever has the whole book has come to go in
   o.near.add({ id: "door:hall", at: AT, r: 3, icon: ICONS.door, word: W.knock, can: function(){ return !all && free(); }, go: function(){ B.door.knock(); play("knock"); o.near.say([W.some[0].replace("{n}", pages()), W.some[1].replace("{n}", pages())], { of: "hall", ms: 7000 }); } });

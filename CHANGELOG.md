@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1096.0] — 2027-01-02 AEDT — The great door celebrates with whoever recites there
+
+- **Why:** the owner: "celebrate the wins heavily!"
+- **hall-door.js:** a chapter said at the great door of Stamp's hall gets light, paper and a cheer where one stands. Whoever gets the thirteenth page that way sees the pages become a book too, as at the thirteenth merchant (win.js, v2.1071.0)
+- **Checked:** tests/check-v2-win.js, tests/check-v2-door-recite.js
+- **Status:** On Test, not on Live. No Firebase change
 ## ⛲ [2.1095.0] — 2027-01-02 AEDT — A covered well on the Mountain, and a drink that makes you faster
 
 - **Why:** the owner, with a picture: "Make this water basin look complete (elevated and covered). And water drinking animations, and allows user to move faster and energises"

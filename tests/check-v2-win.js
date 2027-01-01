@@ -11,6 +11,6 @@ const words = [...Object.entries(C.W), ...Object.entries(P.W).filter(([k]) => k 
 ok("all thirteen say which page they keep and what comes with it", W.ROAD.every((p, i) => { const a = P.words(p), b = P.call(p); return a[0].includes("page " + (i + 1) + " of") && globalThis.TPWorldNames[W.GIVES[p]] && a[1].includes(globalThis.TPWorldNames[W.GIVES[p]][1]) && !/[{}]|undefined/.test(a.join() + b.join()) && P.call(p, true)[0].length > 10; }));
 { const s = read("page-sign3d.js"), T = /export const TOP = \{([^}]*)\}/.exec(s)[1]; ok("the halo's height is known for all thirteen", W.ROAD.every(p => new RegExp("\\b" + p + ": \\[1\\.\\d").test(T))); ok("the village's merchant and the Mountain's dove give no page and carry no sign", !/village|mountain/.test(T)); }
 /* every other win says so in the one line that win.js hears */
-for (const f of ["world-verse.js", "jobs.js", "jobs-week.js", "merchant.js", "fishing.js"]) ok(f + " tells of its wins", /CustomEvent\("tp-win"/.test(read(f)));
+for (const f of ["world-verse.js", "jobs.js", "jobs-week.js", "merchant.js", "fishing.js", "hall-door.js"]) ok(f + " tells of its wins", /CustomEvent\("tp-win"/.test(read(f)));
 ok("win.js hears them, and stops when the world goes", /addEventListener\("tp-win", heard\)/.test(read("win.js")) && /removeEventListener\("tp-win", heard\)/.test(read("win.js")));
 console.log(bad.length ? "check-v2-win: " + bad.length + " FAILED\n  " + bad.join("\n  ") : "check-v2-win: " + pass + " passed"); process.exit(bad.length ? 1 : 0);
