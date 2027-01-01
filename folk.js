@@ -83,6 +83,9 @@ root.TPFolk = function(o){
     }
     show(f, dt, me, far, a);
   }
+  /* the ground under a bench: whoever sits has that under them, and is lifted by their own seat (folk3d.js). The village's map knows its benches as something to stand on, the land out there knows none:
+     taken off there too, everybody sat on the grass in the middle of the bench (the beach, the circuit, Harvest Field, the lake; seen in the beach's clip, 2 Jan 2027). So the grass round it is asked */
+  function under(b){ if (b.under === undefined){ var h = V.map.height, c = Math.cos(b.q), s = Math.sin(b.q), top = h(b.at[0], b.at[1]), L = [h(b.at[0] + c * 1.6, b.at[1] - s * 1.6), h(b.at[0] - c * 1.6, b.at[1] + s * 1.6), h(b.at[0] + s * 1.2, b.at[1] + c * 1.2), h(b.at[0] - s * 1.2, b.at[1] - c * 1.2)].sort(function(x, y){ return x - y; }); b.under = top - (L[1] + L[2]) / 2 > b.h / 200 ? top - b.h / 100 : top; } return b.under; }
   /* somebody sits on that bench or comes right up to it: it is theirs */
   function taken(f, b){ var hit = false; V.G.people.forEach(function(p){ if (p && !hit && Math.hypot(p.x - b.at[0], p.z - b.at[1]) < (p === V.G.me && talkTo === f ? -1 : f.sat && !(p.act && p.act.still) && V.G.doing(p.id) !== "sit" ? .55 : .95)) hit = true; }); if (hit) f.up = T; return hit || T - f.up < 6; }
   /* out of the way of people and of whatever drives there, before they arrive */
@@ -103,7 +106,7 @@ root.TPFolk = function(o){
   }
   function show(f, dt, me, far, a){
     var see = V.light ? LIGHT : SEE; if (!f.M){ if (f.out && far < see + 12 && !f.bad && !f.many) body(f, far < FINE); return; } var on = f.out && far < see && !f.many && !gone_ && whole(f); if (f.M.root.visible !== on) f.M.root.visible = on; if (!on){ f.off = (f.off || 0) + dt; if (far > 150 && f.off > 30 && talkTo !== f){ f.M.dispose(); if (f.next) f.next.dispose(); f.M = f.next = null; f.off = f.ok = 0; } return; } f.off = 0;
-    f.y = V.map.height(f.x, f.z); if (f.on){ /* the ground's map knows a bench as something to stand on: whoever sits has the ground below it under them, and is lifted by their own seat (folk3d.js) */ var b = f.on, up = V.map.height(b.at[0], b.at[1]) - b.h / 100, d_ = Math.hypot(f.x - b.at[0], f.z - b.at[1]), y = V.map.height(b.front[0], b.front[1]), k_ = Math.max(0, Math.min(1, 1.5 - d_)); if (d_ < 1.5) f.y = Math.min(f.y, y + (up - y) * k_); else if (!f.sat) f.on = null; }
+    f.y = V.map.height(f.x, f.z); if (f.on){ var b = f.on, up = under(b), d_ = Math.hypot(f.x - b.at[0], f.z - b.at[1]), y = V.map.height(b.front[0], b.front[1]), k_ = Math.max(0, Math.min(1, 1.5 - d_)); if (d_ < 1.5) f.y = Math.min(f.y, y + (up - y) * k_); else if (!f.sat) f.on = null; }
     V.ground.put(f.M.root, f.x, f.y, f.z, f.q); f.M.walk(f.x, f.z, f.q, f.vx, f.vz);
     /* they look at whoever is close, and say hello once: never twice in a few minutes, never while one is busy */
     if (far < 9 && !f.asked){ f.asked = true; if (root.TPWorldVoice) TPWorldVoice.ready(f.w.voice || f.id); }
@@ -163,7 +166,7 @@ root.TPFolk = function(o){
   function told(what){ var g = /^go:(.+)$/.exec(what), id = g && g[1]; if (g){ if (GO[id]) did(GO[id]); else if (/^skip:/.test(id)) did("find:skip"); else if (/^boat/.test(id)) did("find:boat"); } else if (HINT[what]) did(HINT[what]); }
   function saw(){ var S = o.sees ? o.sees() : {}, m = V.G.me; for (var k in S) if (S[k]) did("find:" + k); if (m && m.mv && m.mv.s && m.mv.s.mode === "chute") did("did:slide"); }
   function onDid(e){ var w = e.detail && e.detail.what; if (w) did("find:" + (w === "tree" ? "water" : w)); } document.addEventListener("tp-did", onDid); V.also.push(step); places();
-  return { get all(){ return L; }, tap: tap, draw: draw, told: told, did: did, knows: knows, talk: function(id){ var f = find(id); if (f) talk(f); }, get talking(){ return talkTo ? talkTo.id : ""; }, way: way,
+  return { get all(){ return L; }, tap: tap, draw: draw, told: told, did: did, knows: knows, talk: function(id){ var f = find(id); if (f) talk(f); }, /* every bench and the ground under it (tests/folk.mjs) */ seats: function(){ return benches().map(function(b){ return { at: b.at, front: b.front, id: b.id || "", h: b.h, under: under(b) }; }); }, get talking(){ return talkTo ? talkTo.id : ""; }, way: way,
     hide: function(yes){ gone_ = !!yes; },      // for a picture without them (tests/village-light.mjs)
     end: function(){ if (dead) return; dead = true; document.removeEventListener("tp-did", onDid); if (f_) f_.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); L.forEach(function(f){ near.drop("folk-" + f.id); if (f.tag) f.tag.remove(); if (f.M) f.M.dispose(); }); L = []; } };
 };

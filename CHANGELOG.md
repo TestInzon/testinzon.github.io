@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1020.0] — 2027-01-02 AEDT — Villagers sit on the bench, not through it
+
+- **folk.js:** `under(b)`, the ground under a bench: the village's map counts a bench as ground, the land out there doesn't; the seat's height was taken off in both, so outside the village everybody who sat down was half a metre too low. Now the grass round the bench is asked
+- **tests/folk.mjs (ways):** every bench and log of every place
+- **fresh.js:** the fresh start also takes `tp_bottles|` from a device (tests/check-v22000.js was red since v2.1011.0)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1019.0] — 2027-01-02 AEDT — No more thin cracks in the village's meadow
 
 - **tools/seal.py (new), places3d/square-light.w3d.gz, square.w3d.gz:** where one piece of the ground ran straight past a corner of its neighbour, it has that corner too now, in every step for the distance; 21 and 13 cracks near by, up to 4 cm wide and 12 m long. And every second piece has a hem of 12 mm that goes in under its neighbour: no dots along the seams

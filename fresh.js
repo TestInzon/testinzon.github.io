@@ -61,7 +61,7 @@
     each("rrgAccountCache", function(k){ var c = read(k), l = c && c.profile && c.profile.look; if (c && c.profile && (c.profile.home || c.profile.waves || c.profile.jobs || c.profile.cheers)){ delete c.profile.home; delete c.profile.waves; delete c.profile.jobs; delete c.profile.cheers; write(k, c); } if (l && (l.col || l.ride || l.paint || l.acc || l.off || l.skin)){ delete l.col; delete l.ride; delete l.paint; delete l.acc; delete l.off; delete l.skin; write(k, c); } });   // the eye colour stays, like the name
     // The village and the world: a page or a watering still on its way, verses that wait, pearls found, merchants met, jobs under way (jobs.js, world-verse.js,
     // tree-net.js, verse-quest.js, reef.js, verse-source.js). By account; what a guest found stays with the guest, like their chapters
-    ["tp_world_due|", "tp_world_met|", "tp_world_rv|", "tp_tree_due|", "tp_quest|", "tp_reef|", "tp_verses_plan|", "tp_jobs|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
+    ["tp_world_due|", "tp_world_met|", "tp_world_rv|", "tp_tree_due|", "tp_quest|", "tp_reef|", "tp_bottles|", "tp_verses_plan|", "tp_jobs|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
     var spot = read("tp_sq_at"); if (spot && old(spot.t)) drop("tp_sq_at");   // where one stood in 13 Overworld (TPSpot in leave-seat.js): everybody begins in Village Square
     drop("tp_today");   // the verses card as Home drew it the last time (review.js)
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
