@@ -4,4 +4,4 @@
      files and the worker away. Set with: node tools/files.js on, idle or off.
    plays_with: the oldest release that can still share a room with this one. Raise it when a change to the rooms would leave
      older open pages behind: they are then asked, in the lobby and on the results, to refresh (device.js). */
-self.TPRelease = { at: "?v=2.1067.0", files: "on", plays_with: "2.0.0" };
+self.TPRelease = { at: "?v=2.1068.0", files: "on", plays_with: "2.0.0" };

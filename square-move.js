@@ -95,7 +95,7 @@ export function moves(o) {
     drop() { if (net) net.clear(); soon = null; s = null; line = null; dest = null; }, 
     /* where this person is after dt; null: not in here */
     step(p, dt, t, stick, yaw, me) {
-      if (p !== me) return other(p, t, dt); if (p.riding) { if (s) M.drop(); p.mv = null; M.pressed = false; return null; }
+      if (p.helper){ const a = p.helper.as; if (!a){ if (p.mv){ p.mv = null; if (!p.act) p.w.pose('lamp'); } return null; } p.mv = p.mv || { flat: 0, roll: -1, cam: a.y }; p.mv.s = a; a.fin = !!SWIMS[p.w.id]; return answer(p, a, 0); } if (p !== me) return other(p, t, dt); if (p.riding) { if (s) M.drop(); p.mv = null; M.pressed = false; return null; }
       let l = stick ? Math.hypot(stick.a, stick.b) : 0; const go = btn || M.pressed || mine_ || M.taps > 0;
       if (!s) { if (p.act && p.act.still && !l && (!go || p.act.rod)) /* a dance, a wave, a hand held up: the button ends it with a jump, only the rod is kept */ { M.pressed = false; return null; } if (!l && !go && !M.direct) { p.mv = null; return null; } if (p.act && p.act.still) p.stop(); s = T.start(p.x, p.y, p.z, p.q); s.vx = p.vx || 0; s.vz = p.vz || 0; if (Math.hypot(s.vx, s.vz) > 8) s.vx = s.vz = 0; s.fin = !!SWIMS[p.w.id]; line = null; if (p.way.k === 'p' && !stick) dest = p.way; own = p.way; p.mv = { s, flat: 0, roll: -1, cam: p.y }; }
       else if (Math.hypot(p.x - s.x, p.z - s.z) > .02) { s.x = p.x; s.z = p.z; if (s.on) s.y = H.floor(s.x, s.z, p.y + .3); else s.y = Math.max(s.y, H.floor(s.x, s.z, -99)); /* never into the ground there */ }      // somebody set me down elsewhere

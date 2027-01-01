@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🤝 [2.1068.0] — 2027-01-02 AEDT — The helper keeps up, and one Land button
+
+- **Mended:** on the hang glider with somebody along, Land stood there twice. With a friend under the wing nobody jumps off, and Jump's place had turned into a second Land. A bird on its own wings coming down had Fly and Up, which did the same. Each button does one thing of its own now, and the hint about jumping off only comes where one can.
+- **Better:** the helper goes as fast as its player, whatever makes them fast: walking, running, riding, flying, swimming. It had a top speed of its own, slower than a run, and fell up to twelve metres behind; now it stays within three. It runs beside them, and where there is no room for two it takes their very way a moment later: over the fence, up the wall, along the roof, across the water.
+- **Better:** two people under one glider hang further apart, and their names float ahead of the sail instead of on it.
+- **Checks:** tests/check-v2-one-button.js (no two buttons that do the same, on foot and on every ride), and the helper's own check runs, rides and swims beside its player at every speed.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🎨 [2.1067.0] — 2027-01-02 AEDT — The podiums' flags wave as calmly as the world's
 
 - Flags on the winners' podiums and the racing mountain wave about half as fast, like those of 13 Universe.

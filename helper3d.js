@@ -13,9 +13,9 @@
      H.rides({ room(owner), along(owner, person) })     vehicles and boats that have a second place (friends-together/HELPER.md) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
-import { span, aside, BACK } from './together-moves.js?v=2.1067.0';
-import './helper-core.js?v=2.1067.0';
-import './helper-words.js?v=2.1067.0';
+import { span, aside, BACK } from './together-moves.js?v=2.1068.0';
+import './helper-core.js?v=2.1068.0';
+import './helper-words.js?v=2.1068.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, turn = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 /* the arm that carries the lantern: a little out and ahead, so that it swings clear of the knees; and waving with the other one meanwhile */
 const LAMP = { a: [.67, -.72, .30], f: [.34, -.30, .89], curl: .9 }, WING = { a: [.66, -.50, .56], f: [.42, -.06, .90], curl: 0 };
@@ -77,7 +77,7 @@ export function helpers(o) {
   const burst = (x, z, y) => { const p = puff({ lite: o.lite, calm: o.calm }); p.at = [x, y ?? M.height(x, z), z]; puffs.push(p); S.add(p.g); o.put(p.g, x, p.at[1], z, 0); p.step(0); };
 
   class Helper {
-    constructor(who, a) { this.who = who; this.a = a; this.id = idOf(who); this.B = Core.brain({ free: M.free, y: M.height, passes: o.passes, near: o.near, route: way, shy, side: who === 'me' ? 1 : -1 }); this.lamp = lantern(o); this.sw = [0, 0, 0, 0]; this.p = null; this.state = 'come'; this.seen = ''; this.look = 0; this.lookAt = 0; this.seat = false; this.down = null; this.meeting = null; this.met = new Map(); this.sat = false; this.idle = 0; }
+    constructor(who, a) { this.who = who; this.a = a; this.id = idOf(who); this.B = Core.brain({ free: M.free, y: M.height, passes: o.passes, near: o.near, deep: o.deep, route: way, shy, side: who === 'me' ? 1 : -1 }); this.lamp = lantern(o); this.sw = [0, 0, 0, 0]; this.p = null; this.state = 'come'; this.seen = ''; this.look = 0; this.lookAt = 0; this.seat = false; this.down = null; this.meeting = null; this.met = new Map(); this.sat = false; this.idle = 0; }
     async come(q) {
       const m = owner(this.who); if (!m) return false; const s = this.B.spot(m, { cam: cam(m), folk: folk(m) }); this.B.put(s[0], s[1], Math.atan2(m.x - s[0], m.z - s[1]));
       const p = await G.add(this.id, { avatarId: this.a, at: [this.B.x, this.B.z, this.B.q], helper: true }).catch(() => null); if (!p || dead || this.state === 'gone') { if (p) G.leave(this.id); return false; }
@@ -94,6 +94,8 @@ export function helpers(o) {
       w.step = () => { const held = HELD[w.poseName] && !this.down; if (held) { qa.copy(A.quaternion); qf.copy(F.quaternion); } step(); if (held) { A.quaternion.slerp(qa, .8); F.quaternion.slerp(qf, .85); } };
       if (!this.lamp.g.parent) { S.add(this.lamp.g, this.lamp.pool, this.lamp.shade); } this.f = w.armRest.L.f; this.hand = reach(w); this.B.wide = w.info.kind === 'wings' ? .3 : 0;
     }
+    /* how it moves where there is no plain ground (helper-core.js): square-move.js shows it as it shows everybody */
+    get as() { return this.state === 'here' && !this.seat && !this.job && !this.meeting && !(this.p && this.p.act) ? this.B.as : null; }
     act(what, ms) { const p = this.p, w = p.w; p.stop(); p.what = what; const m = owner(this.who); if (what === 'wave') { w.pose('lampWave'); w.express('happy'); } else if (what === 'talk') { w.pose('lampTalk'); w.express('happy'); w.talk(true); } p.act = { end: o.clock() + ms, look: () => m ? V(m.x, m.y + m.tall, m.z) : null, off: q => q.w.talk(false) }; }
     /* its player shares a feeling: a wave back for a hello, else its face says the same for a moment. The lantern stays where it is */
     feel(k, face) { const p = this.p; if (dead || !p || p.gone || this.state !== 'here') return; if (k === 'hello' && !this.seat && !this.job && !p.act) setTimeout(() => { if (!dead && this.p === p && this.state === 'here' && !this.seat && !p.act) this.act('wave', 1900); }, 420); else p.w.express(face, { hold: 2.6 }); }
@@ -177,7 +179,7 @@ export function helpers(o) {
     }
     /* its player rides: it walks up and takes the second place, or, when they are off already, sits in it a moment later */
     along(dt, m, oid) {
-      const p = this.p; if (this.seat || !R) { if (!R) { const s = this.B.step(dt, m, { cam: cam(m), folk: [] }); if (s === 'lost') this.hop(); } return; } const r = R.room(oid); this.wait = (this.wait || 0) + dt; if (!r) { /* too fast, or no room for two just here: it runs after, and once it falls behind it is in its place with a puff, never left behind */ const x = p.x, z = p.z, y = p.y, lost = this.B.step(dt, m, { cam: cam(m) }) === 'lost'; if (lost || Math.hypot(x - m.x, z - m.z) > 7) { if (this.sit(oid)) { burst(x, z, y); burst(m.x, m.z, m.y); } else if (lost) this.hop(); } return; }
+      const p = this.p; if (this.seat || !R) { if (!R) { const s = this.B.step(dt, m, { cam: cam(m), folk: [] }); if (s === 'lost') this.hop(); } return; } const r = R.room(oid); this.wait = (this.wait || 0) + dt; if (!r) { /* too fast, or no room for two just here: it runs after, and once it falls behind it is in its place with a puff, never left behind */ const x = p.x, z = p.z, y = p.y, lost = this.B.step(dt, m, { cam: cam(m) }) === 'lost'; if (lost || Math.hypot(x - m.x, z - m.z) > 7 || this.wait > 1.1 /* it is as fast as they are now, so how far behind it falls no longer says that they are off */) { this.wait = .4; if (this.sit(oid)) { burst(x, z, y); burst(m.x, m.z, m.y); } else if (lost) this.hop(); } return; }
       const s = this.B.step(dt, m, { go: [r.x, r.z] }), far = Math.hypot(p.x - m.x, p.z - m.z); if (s === 'there') { this.sit(oid); return; } if (s === 'lost' || far > 7 || this.wait > 5) { burst(p.x, p.z, p.y); this.sit(oid); burst(m.x, m.z, m.y); }
     }
     sit(oid) { if (this.down) this.pick(); this.p.stop(); if (R.along(oid, this.id) === false) return false; return this.seat = true, this.wait = 0, true; }

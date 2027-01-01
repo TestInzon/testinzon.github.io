@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.1067.0';
-import { BAR } from './vehicles3d.js?v=2.1067.0';
+import { coated } from './models3d.js?v=2.1068.0';
+import { BAR } from './vehicles3d.js?v=2.1068.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -94,7 +94,7 @@ export function friend(r, w) {
   }
   if (K === 'glider') {
     // one wing for two, wider; to the pilot's right a second frame like the pilot's own, with its harness. The pilot moves over to the left, and the wing's lines with them
-    const s = r.M.seat, B = new THREE.Group(), s0 = r.wing.s.clone(); r.twinK = 1; w.root.scale.setScalar(s.tall / ((h.tall ?? h.head.top) - (h.sitDrop ?? .16))); const APART = Math.max(.84, (UNDER[h.id] || .5) + (UNDER[r.who.info.id] || .5)); r.M.root.add(B); r.twin = B; base.set(0, 0, APART); w.root.position.set(0, -.95 * w.root.scale.x, 0); g.position.set(...s.at); g.rotation.z = s.tilt || 0; f.holds = r.M.frame(B, w.id, -1, APART * .95); own(B); B.add(g);
+    const s = r.M.seat, B = new THREE.Group(), s0 = r.wing.s.clone(); r.twinK = 1; w.root.scale.setScalar(s.tall / ((h.tall ?? h.head.top) - (h.sitDrop ?? .16))); const APART = Math.max(.84, (UNDER[h.id] || .5) + (UNDER[r.who.info.id] || .5)) + .14 /* room between the two, also in a bend (the owner, 1 Jan 2027: on a picture from above one seemed to hang inside the other) */; r.M.root.add(B); r.twin = B; base.set(0, 0, APART); w.root.position.set(0, -.95 * w.root.scale.x, 0); g.position.set(...s.at); g.rotation.z = s.tilt || 0; f.holds = r.M.frame(B, w.id, -1, APART * .95); own(B); B.add(g);
     const again = (...more) => { if (!r.who || r.hopT != null) return; r.who.hold(r.M.holds(r.who.id, ...more)); r.suit(r.who); }; again(1, APART * .95);      // whoever lets go of a bar loses the harness too (characters3d.js, hold), so it is put on again
     f.suit = () => { const p = g.position.clone(), q = g.rotation.clone(), k = g.scale.x; g.position.copy(f.at); g.rotation.set(0, 0, f.atZ); g.scale.setScalar(1); w.pose('fly', { instant: true }); w.update(0, 0); r.root.updateMatrixWorld(true); r.M.harness(w, B); f.lines = w.straps[w.straps.length - 1]; g.position.copy(p); g.rotation.copy(q); g.scale.setScalar(k); w.pose('jump', { instant: true }); w.pose('fly'); };
     f.steps = v => { if (!r.air && r.o.stepped) r.o.stepped(v); };
