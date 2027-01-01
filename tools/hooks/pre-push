@@ -23,10 +23,10 @@ while read -r _ sha ref _; do
   # whoever was quicker got in between, again and again (2 January 2027)
   bare() { git show "$1" 2>/dev/null | LC_ALL=C sed -E 's/\?v=[0-9]+\.[0-9]+\.[0-9]+//g' | cksum; }
   git diff --name-only origin/main "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "origin/main:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
-  # measured once is measured: the two long measurements of shapes remember, on this computer, for which files they were right. If not one of those files has changed since (without the ?v= numbers),
+  # measured once is measured: the long measurements of shapes and moves remember, on this computer, for which files they were right. If not one of those files has changed since (without the ?v= numbers),
   # joining somebody else's release in between doesn't start them anew: on 2 January 2027 releases went up every two minutes, and whoever changed a figure never got in between
   # (each list: every file such a measurement reads, and what those read in turn; found by following their imports)
-  of_() { case $1 in seats) echo '^(vendor/|characters3d|vehicles3d|models3d|ride-(core|pack|two)|ride3d|race|walk3d|podium3d-(kit|places)|lens|ownshade|spray|goods|shells|tests/clip(\.mjs|-(allow|kit|seat|wear)))';; *) echo '^(vendor/|characters3d|impostor-3d/|podium|race-|lens|goods|shells|tests/(check-v2-costumes|clip(\.mjs|-(allow|impostor|kit|podium|wear))))';; esac; }
+  of_() { case $1 in moves) echo '^(vendor/|characters3d|models3d/|together(3d|-moves|-core)|photo3d|folk|guide3?d?\.js|guide3d|coach|merchants3d|helper|walk3d|feelings|ride|shell-ride|own-moves|move-|mountain-slide|square-(walk|move|ride)|rest|two|podium3d-(scene|kit|show)|tests/(head-turn|motion|village-kit)\.mjs)';; seats) echo '^(vendor/|characters3d|vehicles3d|models3d|ride-(core|pack|two)|ride3d|race|walk3d|podium3d-(kit|places)|lens|ownshade|spray|goods|shells|tests/clip(\.mjs|-(allow|kit|seat|wear)))';; *) echo '^(vendor/|characters3d|impostor-3d/|podium|race-|lens|goods|shells|tests/(check-v2-costumes|clip(\.mjs|-(allow|impostor|kit|podium|wear))))';; esac; }
   shapes() { [ -s "$D/shapes-$1" ] || { grep -E "$(of_ "$1")" "$D/list" | while IFS= read -r f; do case $f in *.js|*.mjs) echo "$f $(bare "$sha:$f")";; *) echo "$f $(git rev-parse "$sha:$f")";; esac; done; } | sha256sum | cut -c1-64 > "$D/shapes-$1"; cat "$D/shapes-$1"; }
   MEASURED=$(git rev-parse --git-common-dir)/measured; was_right() { grep -qxF "$1 $(shapes "$1")" "$MEASURED" 2>/dev/null && echo "$1: measured already, and none of its files has changed"; }; is_right() { echo "$1 $(shapes "$1")" >> "$MEASURED"; }
   # a place that was built anew brings what belongs to it: plainer versions for the distance and the small files (tools/lighten.mjs, tools/plainer.mjs), and the pictures that stand in for it (tools/square-picture.mjs).
@@ -59,11 +59,12 @@ while read -r _ sha ref _; do
   # has something changed that moves people, so is all that may happen to somebody there: talks, benches, vehicles, others who come and go (two minutes). From v2.704.0 to v2.1049.0 a head
   # shook from side to side on arrival and no check saw it (2 January 2027): they all looked at single pictures. A busy computer gets a second chance
   if grep -qE '^[^/]*\.(js|html)$|^(places3d|vendor|models3d)/' "$D/real"; then
-    part=arrivals; grep -qE '^(characters3d|together3d|photo3d|folk|square|guide|coach|merchants|helper|walk3d|feelings|ride|own-moves|move-|podium3d|models3d/|vendor/|tests/(head-turn|village-kit))' "$D/real" && part=
+    part=arrivals; grep -qE "$(of_ moves)" "$D/real" && ! was_right moves && part=
     git worktree prune; git worktree add -q --detach "$D/heads" "$sha" || exit 1
     for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/head-turn.mjs" $part > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
     # and the same people through all they can do there, every limb of them, sixty times a second (tests/motion.mjs): two of the ten, another two every day, a minute and a half
     if [ $ok = 0 ] && [ -z "$part" ]; then T=(koala magpie dolphin wombat turtle kangaroo cockatoo wallaby platypus kookaburra); i=$(( $(date +%s) / 86400 % 5 * 2 )); for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/motion.mjs" "${T[$i]},${T[$((i + 1))]}" walk,jump,own,fly,sit,feel,two,ride > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done; fi
+    [ $ok = 0 ] && [ -z "$part" ] && is_right moves
     git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs, tests/motion.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
   fi
   # everybody on every vehicle, as a player sees them from all sides, in everything they wear, alone and two together, in the garage and in a race too (about a minute and a half): nothing is let off there.

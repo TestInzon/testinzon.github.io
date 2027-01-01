@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1086.0] — 2027-01-02 AEDT — The upload's long check of moves is remembered
+
+- tools/hooks/pre-push measures how everybody moves again only when a file that moves somebody has changed.
+
 ## ✨ [2.1085.0] — 2027-01-02 AEDT — Nobody's arms, legs or body jump from one move into the next
 
 - Where one move, pose, vehicle or place gives way to the next, every joint and the body as a whole go over softly within a quarter of a second. Done once, in characters3d.js, for all ten and the villagers.

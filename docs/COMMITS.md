@@ -83,6 +83,9 @@ and the push script went on all the same.
      games, the study and the account pages in a real browser, starts every module by itself, and asks the chip about every program it was given.
 4. "NOT PUSHED": mend it. Don't go round it with `--no-verify`. A browser's own name that the check doesn't know goes into `KNOWN` in `check-v2-loads.js`.
    **A browser for the last check**, if it says there is none: `mkdir -p /home/claude/rig && cd /home/claude/rig`, then `npm install puppeteer-core @sparticuz/chromium`.
+   The long ones (costumes, seats, how everybody moves) are remembered: once they have passed, they run again only when one of the files they depend on has changed, so joining
+   somebody else's release in between costs half a minute, not eight. Which files those are stands in `of_()` in the hook. A new long check gets its own list there; when in doubt, a file belongs on it.
+   Whatever asks whether the joined version opens and loads is always asked again.
 5. A script of yours that pushes must end on the first failure (`set -e`, `|| exit 1`). A check that only prints is no check.
 6. **Lesson of 30 December 2026.** v2.940.0 (Koda's nap, `land-light.js`) went out with every quick check green, and for twelve minutes 13 Overworld was only a
    picture for everybody. One file made a piece of 3D out of the words of another and stopped with `throw` if a word was missing. Somebody else had changed those
