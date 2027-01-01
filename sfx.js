@@ -250,6 +250,7 @@
     doorUp:   [900, null],
     clap:     [140, null],
     shutter:  [300, null],
+    /* and something hidden: three notes that twinkle upwards */ senseHid: [520, function(t){ [783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, t + i * .085, 0.26, { gain: 0.09 }); tone(f * 2, t + i * .085, 0.12, { gain: 0.03 }); }); }],
     /* Paddy's Sense: the wave goes out, and up the scale for each thing it finds (sense3d.js) */
     senseGo:  [420, function(t, j){ tone(196, t, 0.34, { gain: 0.10, to: 392 }); tone(294, t + 0.05, 0.30, { gain: 0.05, to: 587 }); }],
     sense1:   [240, function(t){ tone(523.25, t, 0.20, { gain: 0.10 }); tone(1046.5, t, 0.10, { gain: 0.03 }); }], sense2: [240, function(t){ tone(587.33, t, 0.20, { gain: 0.10 }); tone(1174.7, t, 0.10, { gain: 0.03 }); }], sense3: [240, function(t){ tone(659.25, t, 0.20, { gain: 0.10 }); tone(1318.5, t, 0.10, { gain: 0.03 }); }],

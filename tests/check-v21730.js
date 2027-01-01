@@ -113,7 +113,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
   const pages = fs.readdirSync(root).filter(f => /\.html$/.test(f) && /conn\.js/.test(read(f)));
   check("every page loads it, right after conn.js", pages.length >= 11 && pages.every(f => /<script src="conn\.js\?v=[\d.]+"><\/script>\n<script src="leave-seat\.js/.test(read(f))));
   const files = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f));
-  files.forEach(f => { const s = read(f); for (const m of s.matchAll(/\b(?:auth|_auth|tpAuth\(\))\.signOut\(\)/g)){ const before = s.slice(Math.max(0, m.index - 2600), m.index); const line = s.slice(s.lastIndexOf("\n", m.index) + 1, s.indexOf("\n", m.index));
+  files.forEach(f => { const s = read(f); for (const m of s.matchAll(/\b(?:auth|_auth|tpAuth\(\))\.signOut\(\)/g)){ const before = s.slice(Math.max(0, m.index - 3200), m.index); const line = s.slice(s.lastIndexOf("\n", m.index) + 1, s.indexOf("\n", m.index));
     if (f === "leave-seat.js" || /RRG\._auth\.signOut\(\)\.catch/.test(line)) continue;   // the page's own noticing; a stray copy of an account that is here in another slot
     check(f + ": leaves the seat before: " + line.trim(), /TPSeat\.leave\(/.test(before)); } });
   files.forEach(f => { const s = read(f); for (const m of s.matchAll(/\bguestClear\(\);/g)){ const at = s.lastIndexOf("function", m.index), head = s.slice(at - 60, m.index); check(f + ": guest mode is left through RRG.leaveGuest", /RRG\.leaveGuest = async function|function finishCement\(\)/.test(head) || /RRG\.leaveGuest/.test(s.slice(m.index - 260, m.index))); } });

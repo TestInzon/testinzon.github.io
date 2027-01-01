@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1074.0] — 2027-01-02 AEDT — Paddy's Sense feels which way something is hidden
+
+- **Why:** the owner's thumbs-up (1 January) to "Sense also points to hidden things nearby, everyone can still find them without it"
+- **Now:** the nearest thing not found yet: the wave shines gold on that side, a gold sign points there (off by up to eleven degrees on purpose), a line says "right here", "that way" or "far that way". Nothing within 3.5 metres, that has its button already
+- **What counts:** the bottles at sea (150 m), flat stones and the spring (45 m) until tried. Whoever hides something adds a function to `TPSquare.secrets` that answers [{ id, x, z, far }], only what this player hasn't got yet
+- **Faces:** no sign at the edge lies on a face or a name any more, others only where there is no other room (sense3d.js, `lay`, F)
+- **Checked by:** tests/check-v2-sense.js (16 checks), tests/sense.mjs
+- **Status:** On Test, not on Live. No Firebase change, nothing new stored or sent. Real phones unchecked
+
 ## 🐛 [2.1073.0] — 2027-01-02 AEDT — No line as if drawn with a ruler in all the water of 13 Universe
 
 - **Off Race day island the turquoise water ended against the deep blue in a straight cut** (seen by the owner from the air; tools/world/circuitland.py): the island's piece of the world ended where its shore was still shallow, in the east, south, north and west. In the east and south the piece is 42 metres wider now; in the north and west, where other lands begin, the shore lies a few metres farther in and runs down into the deep. Not the same cause as the pale line of v2.1022.0, which was a gap between two sheets.
