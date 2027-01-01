@@ -1,0 +1,7 @@
+// tests/check-v2-blank-faces.js: the small faces of the others stand inside the blank they are on, in Stamp the Word and wherever live.js shows them, never on the words beside it (seen in a picture of a full room, Jan 2, 2027).
+const fs = require("fs"), path = require("path"), js = fs.readFileSync(path.join(__dirname, "../live.js"), "utf8"), at = js.indexOf("function stands("); if (at < 0){ console.log("FAIL  live.js has no stands()"); process.exit(1); }
+const stands = new Function(js.slice(at, js.indexOf("\nfunction paint(")) + "; return stands;")(); let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL ", n, x === undefined ? "" : JSON.stringify(x)); } };
+for (const width of [18, 24, 30, 48, 90, 160]) for (const as of ["end", "in"]) for (let m = 1; m <= 4; m++){ const b = { left: 100, right: 100 + width, width, top: 0, height: 24 }, X = [...Array(m)].map((_, n) => stands(b, as, n, m, 18));
+  check(`${m} on a blank ${width} wide, ${as}: none past its ends`, X.every(x => x >= b.left - 1.01 && x + 18 <= b.right + 1.01), X); check(`${m} on a blank ${width} wide, ${as}: none hidden behind another where there is room`, width < 18 + (m - 1) * 10 || X.every((x, i) => !i || x - X[i - 1] >= 9.99), X); }
+check("the page asks it with how many stand there", /stands\(b, q\.at, n, Math\.min\(4, all\.filter/.test(js));
+console.log(fail ? `check-v2-blank-faces: ${fail} FAILED, ${pass} passed` : `check-v2-blank-faces: ${pass} passed`); process.exit(fail ? 1 : 0);

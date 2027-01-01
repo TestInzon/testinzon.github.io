@@ -53,8 +53,12 @@
   function place(){
     if (!b || b.hidden || !o) return;
     var s = seen(o.scene && o.scene()), e = seen(el()), chat = document.querySelector(".sd-sheet.open"), w = b.offsetWidth, h = b.offsetHeight, on = s && s.bottom > 90 && s.top < window.innerHeight - 60;
-    var x = on ? s.left + s.width / 2 : window.innerWidth / 2, y = on ? Math.min(s.bottom - h * .42, window.innerHeight - h - 10) : window.innerHeight - h - 18;
+    var x = on ? s.left + s.width / 2 : window.innerWidth / 2, low = .42, y = on ? Math.min(s.bottom - h * low, window.innerHeight - h - 10) : window.innerHeight - h - 18;
+    /* it hangs over the picture's edge only as far as no heading stands there: on a phone it lay over "Talk it over" (Jan 2, 2027) */
+    if (on){ var H = o.scene().parentElement, hs = H ? H.querySelectorAll("h1,h2,h3,h4,.imp-phase > *") : []; for (var i = 0; i < hs.length; i++){ var g = document.createRange(); g.selectNodeContents(hs[i]); var q = seen(g); if (q && q.top > s.bottom - h && q.top < y + h + 2 && q.left < x + w / 2 && q.right > x - w / 2) y = Math.max(s.top, q.top - h - 3); } }
     if (chat) y = Math.min(y, chat.getBoundingClientRect().top - h - 6);   // over somebody's chat it stands on the sheet's edge
+    /* and never under the narrator's words: they lay over this button where it stands low (Jan 2, 2027) */
+    var sub = document.querySelector(".imp-narrator:not([hidden])"), u = seen(sub); if (u && getComputedStyle(sub).opacity > .05 && u.left < x + w / 2 && u.right > x - w / 2 && u.top < y + h && u.bottom > y) y = Math.max(8, u.top - h - 6);
     b.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2))) + "px"; b.style.top = Math.round(y) + "px";
     b.dataset.to = !e ? "down" : e.left > x + w / 2 ? "right" : e.top + Math.min(e.height, 60) / 2 < y ? "up" : "down";
   }

@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1063.0';
-import { model } from './models3d.js?v=2.1063.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1063.0';
-import { pack } from './ride-pack.js?v=2.1063.0';
-import { friend } from './ride-two.js?v=2.1063.0';
-import { spray, parted } from './spray.js?v=2.1063.0';
-import { stride } from './walk3d.js?v=2.1063.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1064.0';
+import { model } from './models3d.js?v=2.1064.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1064.0';
+import { pack } from './ride-pack.js?v=2.1064.0';
+import { friend } from './ride-two.js?v=2.1064.0';
+import { spray, parted } from './spray.js?v=2.1064.0';
+import { stride } from './walk3d.js?v=2.1064.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -260,7 +260,7 @@ export function rides(o) {
   /* the glider somebody has let go of folds onto their back while they run on or fly on: nobody waits for it */
   const shed = (a, r) => { if (!r || r.kind !== 'glider' || r.who || !(r.open > .1)) { if (r) r.root.visible = false; return; } a.shed = r; r.root.visible = true; };
   const folds = dt => { for (const a of A.values()) { const r = a.shed; if (!r) continue; const p = Co.people.get(a.id); if (!p || r.who || !(r.open > .02)) { a.shed = null; if (!r.who) r.root.visible = false; continue; } r.step(dt, { x: p.x, z: p.z, q: p.q, v: 0, w: 0, h: Math.max(.05, (p.y || 0) - (r.G || G).y(p.x, p.z)), stand: true }); r.root.visible = !bad(a.id); } };
-  const make = async (a, kind) => { if (bareKind(kind)) return aloft(a, kind); alight(a); if (a.shed && kind === 'glider') a.shed = null; if (a.ride && a.ride.kind === kind) return a.ride; if (a.making && a.making.kind === kind) return a.making; const p = Co.people.get(a.id); if (!p) return null; const j = (async () => { const r = await new Ride(kind, opts(a.id !== (me() && me().id) && Co.people.size > 4)).build(p.info.avatarId, p.info.look); if (window.TPGL && TPGL.ready && o.R) await TPGL.ready(o.R, r.root, C, S, 2500, () => dead); if (dead || !A.has(a.id)) { r.end(); return null; } r.G = a.G || null; if (a.ride && a.ride !== r) { sitDown(a, true); a.ride.end(); } a.ride = r; S.add(r.root); r.root.userData.moves = 1; if (o.shadow) { r.cast = true; o.shadow(r.root, { foot: [r.V.long * 1.9, r.V.wide * 1.9], high: 1.2, ground: G.y }); } /* the world's own shadow (world-shadow.js); then only a glider in the air keeps the spot below it, to land by */ return r; })(); j.kind = kind; a.making = j; try { return await j; } finally { if (a.making === j) a.making = null; } };
+  const make = async (a, kind) => { if (bareKind(kind)) return aloft(a, kind); alight(a); if (a.shed && kind === 'glider') a.shed = null; if (a.ride && a.ride.kind === kind) return a.ride; if (a.making && a.making.kind === kind) return a.making; const p = Co.people.get(a.id); if (!p) return null; const j = (async () => { const r = await new Ride(kind, opts(a.id !== (me() && me().id) && Co.people.size > 4)).build(p.info.avatarId, p.info.look); if (window.TPGL && TPGL.ready && o.R) await TPGL.ready(o.R, r.root, C, S, 8000 /* as long as it takes: after 2.5 seconds it was handed over unseen on a slow device, and whoever got on sat in the air (Jan 2, 2027) */, () => dead); if (dead || !A.has(a.id)) { r.end(); return null; } /* it was built for what stood there, and by now somebody sits in another one: that one stays theirs. It was taken from under them: whoever put the hoverboard away and flew off at once flew on without glider or body (Jan 2, 2027) */ if (a.ride && a.ride !== r && a.ride.who && a.ride.kind !== kind && (a.id === (me() && me().id) ? !st || st.kind !== kind : !a.on || a.on.m.kind !== kind)) { r.end(); return null; } r.G = a.G || null; if (a.ride && a.ride !== r) { sitDown(a, true); a.ride.end(); } a.ride = r; S.add(r.root); r.root.userData.moves = 1; if (o.shadow) { r.cast = true; o.shadow(r.root, { foot: [r.V.long * 1.9, r.V.wide * 1.9], high: 1.2, ground: G.y }); } /* the world's own shadow (world-shadow.js); then only a glider in the air keeps the spot below it, to land by */ return r; })(); j.kind = kind; a.making = j; try { return await j; } finally { if (a.making === j) a.making = null; } };
   /* what somebody on a ride may still do: on a hoverboard that hovers on the spot, whatever has a rod in it (fishing). Its own act says where they face (act.face) and what their arms do (act.wear) */
   const busyHands = (p, r, high, other) => { const rest = p.act = { high, end: Infinity }, one = Object.getPrototypeOf(p), step = p.w.step; p.w.step = () => { step(); if (p.act && p.act.wear) p.act.wear(p, p.w); };
     p.stop = () => { const a = p.act; if (!a || a === rest) return; p.act = rest; if (a.off) a.off(p, p.w); if (p.riding) { p.w.pose(r.pose_ || 'board'); p.w.express('smile'); } }; p.do = (what, at, x) => { if (r.kind !== 'hoverboard' || r.hopT != null || Math.abs(r.v) > .6) return other(what); const was = p.act; one.do.call(p, what, at, x); if (p.act && p.act.rod) { p.act.high = high; return p.act; } p.act = was; if (was === rest) p.w.pose(r.pose_ || 'board'); return other(what); }; };

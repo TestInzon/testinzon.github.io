@@ -49,11 +49,13 @@ button.hm-end[hidden]:not(#hm#hm#hm){ display:none; }
 }
 /* a phone on its side: the whole window scrolls, so the list isn't one row high between head and foot */
 @media (max-height:480px){ .hm-sheet{ padding-top:12px; padding-bottom:12px; } .hm-sheet .hm-card{ max-height:none; overflow:visible; } .hm-body{ overflow:visible; flex:none; } }
+/* the title ends before the button, in two lines where it is long: "Match in progress" ran under it (Jan 2, 2027; tests/check-v2-host-menu.js) */
+@media (max-width:699px){ body.game-page #stageMain > #lobbyPanel.lv3 .lv3-title:has(> .hm-open:not([hidden])) h2#mpLobbyTitle{ padding-right:190px; line-height:1.05; text-wrap:balance; } }
 /* a narrow phone: the words alone, and the lobby's title a little smaller, so both stand in one line */
 @media (max-width:380px){
   button.hm-open:not(#hm#hm#hm){ padding:0 11px; font-size:.86rem; } button.hm-open.lv3-ic::before{ display:none; }
   #lobbyPanel.lv3 .lv3-title > .hm-open{ right:49px; }
-  body.game-page #stageMain > #lobbyPanel.lv3 .lv3-title:has(> .hm-open:not([hidden])) h2#mpLobbyTitle{ font-size:1.25rem; }
+  body.game-page #stageMain > #lobbyPanel.lv3 .lv3-title:has(> .hm-open:not([hidden])) h2#mpLobbyTitle{ font-size:1.25rem; padding-right:152px; }
   .hm-sheet .hm-acts button:not(#hm#hm#hm){ padding:6px 8px; font-size:.8rem; }
   .hm-spot:has(> .hm-open:not([hidden])) ~ #impRoundArea #impPhaseLabel{ padding-right:154px; font-size:.95rem; }
 }

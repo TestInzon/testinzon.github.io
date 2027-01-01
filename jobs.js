@@ -233,7 +233,7 @@ root.TPJobs = function(o){
     if (WK) WK.places().forEach(function(p){ var q = spot(p.n); if (!q) return; added.push("job:week"); near.add({ id: "job:week", at: q.at, r: q.who ? 2.9 : 2.6, first: true, icon: p.icon, word: p.word, can: function(){ return !off() && !f; }, go: function(){ WK.act(p.n); } }); });
     if (mark) mark.show(fresh()); line = null; if (X.card === "bag") X.paint();
   }
-  near.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !off(); }, go: hello });
+  near.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], r: REACH, icon: "chat", word: W.hello, who: W.who, can: function(){ return !off(); }, go: hello });
   near.add({ id: "board", at: front(BOARD, BOARD[2], .5), r: 2.5, icon: IC.board, word: W.look, can: function(){ return !off() && (met() || X.stage() > 1 /* the postie first */); }, go: toBoard /* a step or two to where it is read from: from the side a bench or a stall stood in the picture */ });
   X.row({ id: "jobs", icon: IC.board, word: W.mine, at: 6, gone: function(){ return !met() && !Object.keys(mine().on).length; }, side: function(){ var n = Object.keys(mine().on).length + (WK && WK.on() ? 1 : 0); return n ? String(n) : ""; }, go: mineToo });
 

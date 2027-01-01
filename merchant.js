@@ -219,7 +219,7 @@ function stand(o){
   // whoever is far away is not moved at all, whoever is near looks up
   var step = function(dt){ if (!M) return; T_ += dt; var m = V.G.me, d = m ? Math.hypot(m.x - at[0], m.z - at[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d > 45 || d > 18 && T_ < .1) return; if (d < 7){ p = me3 = me3 || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(T_); T_ = 0; };
   V.also.push(step);
-  o.near.add({ id: id, at: [at[0], at[1]], r: 2.7, icon: "chat", word: W.hi, can: function(){ return !(o.riding && o.riding()); }, go: talk });
+  o.near.add({ id: id, at: [at[0], at[1]], r: 2.7, icon: "chat", word: W.hi, who: function(){ return t("who"); }, can: function(){ return !(o.riding && o.riding()); }, go: talk });
   function verse(){ var w = root.TPWorld; return !!(w && w.core && w.core.GIVES[o.place] && !w.has(o.place)); }
   function shelf(tab){ return function(){ open({ place: o.place, tab: tab, f: f, given: given }); }; }
   function talk(){

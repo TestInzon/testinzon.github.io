@@ -71,7 +71,7 @@ root.TPCoach = function(o){
     if (!on){ var dx = e[0] - AT[0], dz = e[2] - AT[1]; P.step([dx * cs - dz * sn, dx * sn + dz * cs], V.time, waits()); t = 0; return; }
     t += dt; var a = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; if (a < 8){ p = v = v || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(Math.min(t, .1)); t = 0; };
   V.also.push(step);
-  o.near.add({ id: "coach", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !!M && !(o.riding && o.riding()); }, go: function(){ talk(); } });
+  o.near.add({ id: "coach", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, who: W.name, can: function(){ return !!M && !(o.riding && o.riding()); }, go: function(){ talk(); } });
 
   function me(){ var i = o.who() || {}; return SAYS[i.avatarId] ? i : { avatarId: "koala", look: null }; }
   function move(id){ return root.TPOwnMoves && TPOwnMoves.of(id) || { name: ["", ""], line: ["", ""], button: ["", ""], how: { touch: ["", ""], keys: ["", ""] }, icon: "", ready: false }; }

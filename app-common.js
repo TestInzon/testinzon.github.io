@@ -4989,6 +4989,7 @@ const RRG_STRINGS = {
   "st.lv.length":      { en: "Round length", ko: "라운드 길이" },
   "st.lv.matchBoard":  { en: "Match points", ko: "경기 점수" },
   "sd.roundsNote":     { en: "The results show between rounds. The next one starts when everyone's ready.", ko: "라운드 사이에 결과가 나와요. 모두 준비되면 다음 라운드가 시작돼요." },
+  "sd.roundShort":     { en: "Round {x}/{n}", ko: "{x}/{n}라운드" },   // on phones too narrow for "Round 1 of 3": it stood there as "Round 1 ..."
   "sd.roundOfMatch":   { en: "Round {x} of {n}", ko: "{n}라운드 중 {x}라운드" },
   "sd.nextRound":      { en: "Next round", ko: "다음 라운드" },
   // v2.259.0: the results stay until everyone is ready (ready.js).

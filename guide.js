@@ -39,7 +39,7 @@ root.TPGuide = function(o){
   var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides it, and a phone needn't draw it */; if (d < 24 && !called && root.TPWorldVoice){ if (called !== 0){ called = 0; TPWorldVoice.ready("quokka"); } if (d < 6 && sign && sign.classList.contains("on") && !f){ called = 1; TPWorldVoice.say("quokka", "hello"); } }   /* the words over its head, once a visit, out loud */
     if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
   V.also.push(step);
-  o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
+  o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, who: W.name, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
   /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */
   var f = null, stage = "", said = "", bye = 0;
   function talk(){

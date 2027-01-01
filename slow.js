@@ -114,12 +114,13 @@
     words(); var a = over(), wide = a && a.r - a.l >= 230 ? Math.min(innerHeight <= 480 ? 560 : 330, a.r - a.l) : 0, fits = wide ? Math.floor(wide) + "px" : "", w, h, p = null; if (box.style.maxWidth !== fits) box.style.maxWidth = fits;
     for (var k = 0; may && k < 2 && !p; k++){      // no room for it whole: then without its second line
       if (k) box.classList.toggle("tiny"); w = box.offsetWidth; h = box.offsetHeight;
-      p = stood && (clear(stood[0], stood[1], w, h, how(), true) && inside(stood, w, h) || !ghost(stood[0], stood[1], w, h) && clear(stood[0], stood[1], w, h, "page")) ? stood : find(w, h);
+      p = stood && (clear(stood[0], stood[1], w, h, how(), true) && inside(stood, w, h) || onScreen(stood, w, h) /* where a screen has just been folded nothing at all is found, which looked like a free place: half of it hung outside (Jan 2, 2027) */ && !ghost(stood[0], stood[1], w, h) && clear(stood[0], stood[1], w, h, "page")) ? stood : find(w, h);
     }
     if (p){ if (!stood || p[0] !== stood[0] || p[1] !== stood[1]){ box.style.left = p[0] + "px"; box.style.top = p[1] + "px"; } stood = p; }
     var on = !!p; if (on !== box.classList.contains("on")){ box.classList.toggle("on", on); box.inert = !on; if (on){ box.classList.add("new"); setTimeout(function(){ if (box) box.classList.remove("new"); }, 500); } } if (!on) until += 400;
     return on;
   }
+  function onScreen(p, w, h){ var s = seenPart(); return p[0] >= s.l && p[1] >= s.t && p[0] + w <= s.r && p[1] + h <= s.b; }
   function inside(p, w, h){ var a = over() || seenPart(); return p[0] >= a.l - 9 && p[1] >= a.t - 9 && p[0] + w <= a.r + 9 && p[1] + h <= a.b + 9; }
   function button(cls, key, press){ var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = T(key); b.addEventListener("click", press); return b; }
   function show(what){

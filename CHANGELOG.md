@@ -14,6 +14,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔎 [2.1064.0] — 2027-01-02 AEDT — What the pictures of rounds and rides showed, and one command that takes them all again
+
+- **Why:** the owner: "maybe combine those stress tests with screenshots of everything". Another 1,500 pictures, now of whole rounds, full rooms and every character on every vehicle, looked at one by one
+- **From one vehicle to another at once:** whoever put the hoverboard away and flew off on the glider straight after could lose glider and body: the hoverboard was still being built and took the glider's place when it was ready. It stays away now when somebody sits in another one (ride3d.js, tests/swap-ride.mjs: every vehicle after every other)
+- **On slow devices** a vehicle was handed over before it could be drawn, and its rider sat in the air for a few seconds; it waits until it can be seen
+- **Two people beside you:** the open card said "Say hello" and "Say hello". Each says its name now, "Dottie", "The postie" (near.js; `who` for whoever can be spoken to). And while that card lies open nothing in it fades
+- **Stamp the Word, a full room:** the others' small faces stand inside the blank they are on, not over the first letters of the next word (live.js, tests/check-v2-blank-faces.js)
+- **Impostor on phones:** "Your turn: chat, or tap Ready" lay over the heading "Talk it over"; it stands above it (turn.js, tests/heads.mjs)
+- **The narrator's words** lay over that same button where it stands low; it steps up for them
+- **The notice "This device is struggling"** hung half out of the screen after folding a Fold; it looks for a new place (slow.js)
+- **The flat race:** the names under the road hung half over its edge and on the typing box; the road has room for them now (app.css)
+- **Smallest phones:** the line over the round said "Round 1 …"; it says "Round 1/3", and it follows when a Fold is opened or closed in the middle of a round
+- **Results of teams on a phone:** the three cards are two lines shorter, so the people on the steps can be seen
+- **Small:** "Match in progress" ends before the Host menu button; "Round 1 of 1" is gone; no scroll arrow on My rides when nothing is hidden
+- **For everybody who builds here:** `node tools/pictures/run.mjs OUT` plays and photographs everything (pages, windows, rounds, 13 Universe, and movement in series from behind), makes contact sheets by area and marks what changed since the last run. Somebody looks at every sheet, enlarged; "passed" alone says nothing about how a thing looks
+
 ## 🐛 [2.1063.0] — 2027-01-02 AEDT — Paddy's Sense finds everybody, and each sign stands right above them
 
 - **Why:** the owner, with a picture from the race day circuit: "I feel like the annotations are way too far up above the sensed objects/people, and not everyone is getting sensed and the annotation circle and arrow are slightly disjointed?"

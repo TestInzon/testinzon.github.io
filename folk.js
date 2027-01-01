@@ -52,7 +52,7 @@ root.TPFolk = function(o){
   function move(w, place){
     var S = w.spots.map(function(s){ var b = s.sit && bench(s.sit); if (s.sit && !b) return { at: free(s.sit), see: null }; if (b) return { at: free(b.front), sit: b, see: null }; return { at: free(s.at), see: s.see }; });
     var f = { id: w.id, w: w, place: place, who: { id: w.id, pace: w.pace, home: free(w.home), into: w.into, spots: S }, days: {}, lag: 0, x: 0, z: 0, y: 0, q: 0, vx: 0, vz: 0, dx: 0, dz: 0, out: false, M: null, load: false, seen: 0, hail: -1e9, hush: 0, up: 0, tag: null, says: null, fresh: true };
-    L.push(f); near.add({ id: "folk-" + w.id, at: function(){ return [f.x, f.z]; }, r: NEAR, icon: "chat", idle: true, word: W.hello, can: function(){ return f.out && !!f.M && talkTo !== f && !(o.riding && o.riding()); }, go: function(){ talk(f); } });
+    L.push(f); near.add({ id: "folk-" + w.id, at: function(){ return [f.x, f.z]; }, r: NEAR, icon: "chat", idle: true, word: W.hello, who: w.name, can: function(){ return f.out && !!f.M && talkTo !== f && !(o.riding && o.riding()); }, go: function(){ talk(f); } });
   }
   function way(a, b){ return V.map.way(a[0], a[1], b[0], b[1]); }
   /* today's rounds, and tomorrow's a little before it grows light: worked out one a picture, so that no picture waits for them */

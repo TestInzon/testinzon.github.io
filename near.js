@@ -10,6 +10,7 @@
         in       true: I am in it (a seat, a boat, a vehicle): it comes before all others                     last      true: only when there is nothing else (fishing at the water's edge)
         first    true: of two things at one spot this one is the blue one, whichever I face (what a job brings to somebody, above "Say hello"; with `in`, what lies right beside a boat or a swimmer, before "Get out" and "Dive")
         idle     true: it merely waits (my parked vehicle, a bench): unless I look at it or stand right at it, even a `last` one comes first, or a car behind me takes the water away
+        who      [EN, KO] or a function that answers it: the name of whoever is spoken to. In the open card it stands in place of a word that two of them share
         when     "day" or "night": only then          word    verb first, two or three words                   icon      the inside of a 24 x 24 drawing, or a name of RRG.ic
         can()    false: not just now
         at the other time the button says "At night" or "By day" in place of its verb, and pressed, when that is
@@ -49,6 +50,8 @@ function all(L, p, yaw, night, high, shown){
   A.sort(function(x, y){ return x.k - y.k; }); return A.filter(function(e, i){ return !i || !e.other && !A[0].other && (e.in === A[0].in || e.on); });
 }
 function picks(L, p, yaw, night, high){ return all(L, p, yaw, night, high).slice(0, 2).map(function(e){ return e.id; }); }
+/* two that say the same ("Say hello", "Say hello"): with the card open each says its name instead. [{ id, word, who }] in, { id: name } out */
+function twice(A){ var out = {}; A = A.filter(Boolean); A.forEach(function(e){ if (e.who && A.some(function(x){ return x !== e && x.word === e.word; })) out[e.id] = e.who; }); return out; }
 function pick(L, p, yaw, night){ return picks(L, p, yaw, night)[0] || ""; }
 /* the places: S.ids, the first is blue, the rest behind "+2". A: what all() says just now, t: seconds, still: a finger is down, or "more" is open */
 function places(){
@@ -100,13 +103,14 @@ root.TPNear = function(o){
       var p = o.me && o.me(), may = x.can, px = p && p.x, pz = p && p.z; if (p && x.rank === 3) x = Object.assign({}, x, { can: function(){ var m = o.me(); return !(o.mute && o.mute()) && !(m && Math.hypot(m.x - px, m.z - pz) > LEFT) && (!may || may()); } }); /* and whatever wants quiet, a race above all, takes a hint down that stands already */ } words.say(w, x); }
   var done = {}; function did(name){ if (done[name]) return; if (o.told) o.told(name); done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
   function draw(){
-    var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 1), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off);
+    var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 1), ko = o.lang && o.lang() === "ko"; if (!n) open = false; names = !open ? {} : twice(P.ids.map(function(id){ var e = L.get(id); return e && !other(e) ? { id: id, word: e.word[ko ? 1 : 0], who: typeof e.who === "function" ? e.who() : e.who && e.who[ko ? 1 : 0] } : null; })); paint(b, P.ids[0], off);
     var s = n + "|" + open + ko; if (more._s !== s){ more._s = s; more.hidden = !n; more.classList.toggle("on", open); o.host.classList.toggle("nr-open", open); more.children[0].innerHTML = open ? "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' style='display:block'><path d='M6 6l12 12M18 6L6 18'/></svg>" : "+" + n; more.setAttribute("aria-label", open ? ko ? "닫기" : "Close" : ko ? "여기서 할 수 있는 것 " + n + "개 더" : n + " more here"); more.setAttribute("aria-expanded", open); }
     rest.hidden = !open; for (var i = 0; i < Math.max(open ? n : 0, list.children.length); i++) paint(list.children[i] || button("nr-go nr-also", String(i + 1), i + 1, list), open ? P.ids[i + 1] : "", off);
     /* one width for all of them, as wide as the longest: asked for only when a word has changed */
     var k = b._s + open + [].map.call(list.children, function(e){ return e._s; }).join(); if (k !== list._k){ list._k = k; o.host.style.removeProperty("--nr-card"); if (open){ list.classList.add("sizing"); b.classList.add("sizing"); var w = b.offsetWidth; [].forEach.call(list.children, function(e){ if (!e.hidden) w = Math.max(w, e.offsetWidth); }); list.classList.remove("sizing"); b.classList.remove("sizing"); o.host.style.setProperty("--nr-card", (w + 1) + "px"); } o.host.style.setProperty("--nr-w", (b.offsetWidth || 0) + "px"); }
   }
-  function paint(b, id, off){ var e = id && !off ? L.get(id) : null, x = e && other(e), W = e && (x ? OTHER[e.when] : e.word), ko = o.lang && o.lang() === "ko", s = e ? id + "|" + W[ko ? 1 : 0] + "|" + e.icon : ""; if (s === b._s) return; b._s = s; b._pre = b._is; b._at = real(); b._is = e ? [id, e.word] : null; b.hidden = !e; if (!e) return; b.classList.toggle("soon", !!x); b.children[0].innerHTML = /</.test(e.icon || "") ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'>" + e.icon + "</svg>" : e.icon && typeof RRG !== "undefined" ? RRG.ic(e.icon) : ""; b.children[1].textContent = W[ko ? 1 : 0]; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
+  var names = {}; /* in the open card: whom each of two "Say hello" means */
+  function paint(b, id, off){ var e = id && !off ? L.get(id) : null, x = e && other(e), W = e && (x ? OTHER[e.when] : e.word), ko = o.lang && o.lang() === "ko", w_ = e ? names[id] || W[ko ? 1 : 0] : "", s = e ? id + "|" + w_ + "|" + e.icon : ""; if (s === b._s) return; b._s = s; b._pre = b._is; b._at = real(); b._is = e ? [id, e.word] : null; b.hidden = !e; if (!e) return; b.classList.toggle("soon", !!x); b.children[0].innerHTML = /</.test(e.icon || "") ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'>" + e.icon + "</svg>" : e.icon && typeof RRG !== "undefined" ? RRG.ic(e.icon) : ""; b.children[1].textContent = w_; if (names[id]) b.setAttribute("aria-label", W[ko ? 1 : 0] + ": " + names[id]); else b.removeAttribute("aria-label"); b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); }
   function key(e){
     if (dead || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; var c = e.code, n = open && /^Digit([1-9])$/.exec(c), esc = open && e.key === "Escape"; if (c !== "KeyE" && c !== "KeyF" && c !== "KeyX" && !n && !esc) return; var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || document.querySelector("[aria-modal='true']")) return;
     if (n || esc){ /* while the rest lies open the digits are its own */ e.preventDefault(); e.stopImmediatePropagation(); if (esc) opened(false); else if (P.ids[+n[1]]) press(P.ids[+n[1]]); return; }
@@ -122,5 +126,5 @@ root.TPNear = function(o){
     end: function(){ if (dead) return; dead = true; o.host.classList.remove("nr-open"); removeEventListener("pointerdown", beside, true); removeEventListener("keydown", key, true); removeEventListener("pointerup", lifted); removeEventListener("pointercancel", lifted); b.remove(); more.remove(); rest.remove(); L.clear(); }
   };
 };
-root.TPNear.pick = pick; root.TPNear.picks = picks; root.TPNear.all = all; root.TPNear.gap = gap; root.TPNear.places = places; root.TPNear.queue = queue; if (typeof module !== "undefined") module.exports = { pick: pick, picks: picks, all: all, gap: gap, places: places, queue: queue, reading: reading };
+root.TPNear.pick = pick; root.TPNear.picks = picks; root.TPNear.all = all; root.TPNear.gap = gap; root.TPNear.twice = twice; root.TPNear.places = places; root.TPNear.queue = queue; if (typeof module !== "undefined") module.exports = { twice: twice, pick: pick, picks: picks, all: all, gap: gap, places: places, queue: queue, reading: reading };
 })(typeof window !== "undefined" ? window : globalThis);

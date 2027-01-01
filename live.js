@@ -284,6 +284,12 @@ function put(c, x, y, cls){
   if (c.classList.contains("lv-new")) requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.remove("lv-new"); }); });
 }
 function drop(id){ var c = cursors[id]; if (!c) return; delete cursors[id]; c.classList.add("lv-new"); setTimeout(function(){ c.remove(); }, 260); }
+/* where the n-th of m small faces stands on a blank: inside it, however narrow it is and however many they are. They stood over the first letters of the next word (Jan 2, 2027) */
+function stands(b, at, n, m, w){
+  if (at === "under") return b.left + n * 11;
+  var step = m > 1 ? Math.min(10, Math.max(0, b.width - w) / (m - 1)) : 0, wide = (m - 1) * step + w;
+  return (at === "end" ? b.right - wide + 1 : b.left + (b.width - wide) / 2) + n * step;
+}
 function paint(){
   var r = room(), z = zone(), keep = {}, now = Date.now(), pl = (r && r.players) || {}, me = page && page.me();
   if (r && z === "free") others(r).forEach(function(id){
@@ -300,9 +306,8 @@ function paint(){
     s.fresh = false;
   });
   if (r && z === "play" && page.carets){
-    var on = [];
-    page.carets(r).forEach(function(q){
-      if (q.id === me || !pl[q.id] || !q.el) return;
+    var on = [], all = page.carets(r).filter(function(q){ return q.id !== me && pl[q.id] && q.el; });
+    all.forEach(function(q){
       var b = shown(q.el);
       if (!b) return;
       var n = on.filter(function(e){ return e === q.el; }).length;
@@ -312,7 +317,7 @@ function paint(){
       keep[q.id] = true;
       /* in a blank there is room to stand; by a word already there, only
          under it; in the blank being filled in, at its far end */
-      var w = 18, x = q.at === "under" ? b.left + n * 11 : q.at === "end" ? b.right - 6 - n * 11 : b.left + (b.width - w) / 2 + n * 10;
+      var w = 18, x = stands(b, q.at, n, Math.min(4, all.filter(function(e){ return e.el === q.el; }).length), w);
       put(c, x, q.at === "under" ? b.bottom - 6 : b.top + (b.height - w) / 2, q.at);
       c.classList.toggle("lv-rest", stateOf(q.id, pl[q.id]) === "think" || stateOf(q.id, pl[q.id]) === "away");
     });

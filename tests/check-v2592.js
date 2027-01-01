@@ -19,7 +19,7 @@ check("a spot must clear every label in its row (pixel overlap)", /Math\.min\(ri
 check("labels stay on the road", /left < 0 \|\| right > W/.test(lab));
 check("a name steps clear on either side (middle of a narrow road)", /steps\.push\(q\.right \+ GAP - x0, q\.left - GAP - w - x0\)/.test(lab));   // v2.197.0
 check("second row steps away from the road, not over the pictures", /best\.row === 1 \? out/.test(lab));
-check("the track's margin holds two label rows", /body\.game-page \.rb-track\{ position:relative; height:106px; margin:30px 0;/.test(css));
+check("the track's margin holds two label rows", /body\.game-page \.rb-track\{ position:relative; height:120px; margin:30px 0 16px;/.test(css));
 check("the 3D race still comes first", /rrgRacePaint\(/.test(fvPaint) && (x => x.indexOf("Race3D.paint(shell, rows, total)") > -1 && x.indexOf("Race3D.paint(shell, rows, total)") < x.indexOf("rrgRaceBarPaint("))(rb.slice(rb.indexOf("function rrgRacePaint("))));
 console.log("check-v2592: " + pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);
