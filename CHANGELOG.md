@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1093.0] — 2027-01-02 AEDT — No fishing under a roof or through a wall
+
+- **In the harbour's boathouse one could fish through the wall** (the owner's picture, 2 January): the rod asked only whether water is near. Now nobody casts in a house, in its doorway, under an eave or an awning, and the line must reach the water without a wall or a roof in its way (fish-core.js, `skies` in square-water.js). Boats are as before.
+- **Going in with the rod out** puts it away, with one line: "No fish in here! Your rod is ready again outside." / "여기엔 물고기가 없어요! 밖에 나가면 다시 낚시할 수 있어요."
+- **Beside a house the eyes no longer slip behind its wall** while one fishes: they look over the other shoulder or from the side instead (`free` in fishing.js).
+- **New check, tests/fish-roofs.mjs:** stands on all 11,851 spots one can cast from and looks at the world as it is drawn. Two places had a roof: the boathouse and the end of the beach's pier. None now. tests/run-all.sh runs it.
+
 ## 🐛 [2.1092.0] — 2027-01-02 AEDT — The Settings wheel steps aside for the list of things to do
 
 - **Why:** found by our own check (tests/near-all.mjs more): on a phone held sideways, with four things to do in one place, the opened list reached up under the new Settings wheel, in Korean with the long words

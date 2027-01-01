@@ -12,6 +12,7 @@
 "use strict";
 var W = {
   fish: ["Fish here", "낚시하기"], cast: ["Cast", "던지기"], wait: ["Wait…", "기다려요"], pull: ["Pull!", "당겨요!"], hold: ["Hold", "꾹 누르기"], reel: ["Reeling in", "감는 중"], let: ["Let go!", "놓아요!"], stop: ["Stop fishing", "그만하기"], easy: ["Easy reel", "쉽게 감기"],
+  sIn: ["No fish in here! Your rod is ready again outside.", "여기엔 물고기가 없어요! 밖에 나가면 다시 낚시할 수 있어요."],
   sWait: ["Wait until the float goes under.", "찌가 물속으로 쏙 들어갈 때까지 기다려요."], sEarly: ["Not yet. Wait until the float goes under.", "아직이에요. 찌가 쏙 들어갈 때까지 기다려요."], sBite: ["A bite! Pull!", "물었어요! 당겨요!"],
   sHold: ["Hold to reel it in.", "꾹 눌러서 감아 올려요."], sLet: ["It’s pulling. Let go!", "물고기가 당겨요. 놓아 주세요!"], sSlip: ["It got some line back. Keep going!", "줄이 조금 풀렸어요. 계속해요!"], sEasy: ["Your hands know what to do. Just enjoy it.", "손이 알아서 감아요. 편하게 즐기세요."],
   over: ["Other side", "반대편에서"], sOver: ["Somebody on the shore calls: “Try the other side of the boat!”", "물가에서 누가 외쳐요. “배 반대편에 던져 보세요!”"], sJohn: ["They’re all on this side!", "물고기가 다 이쪽에 있었어요!"], sNone: ["Nothing is biting here just now. Try another spot.", "지금은 여기서 물지 않아요. 다른 데로 가 봐요."], sFast: ["Cast when the boat is slower.", "배가 천천히 갈 때 던져 봐요."], sLeft: ["The boat moved on. Cast again!", "배가 지나왔어요. 다시 던져 봐요!"],
@@ -46,10 +47,17 @@ root.TPFishing = function(o){
   function fname(f){ var F = T.FISH[f]; return F ? o.lang() === "ko" ? F.ko : F.en : ""; }
   function to(s){ S = s; t0 = o.clock(); sig = ""; box.dataset.s = s; box.classList.toggle("on", s !== "off"); if (o.shown) o.shown(s !== "off"); }
   function line(x){ m = x; o.F.told(o.me().id, x); if (o.send) o.send(T.write(x)); }
-  function from(){ var p = o.me(); return o.from ? o.from() : { x: p.x, z: p.z, q: p.q }; }
-  function where(){ var f = from(); return T.shore(o.ground, f.x, f.z, f.q); }
+  function from(){ var p = o.me(); return o.from ? o.from() : { x: p.x, z: p.z, q: p.q, y: p.y }; }
+  function where(){ var f = from(); return T.shore(o.ground, f.x, f.z, f.q, f.y); }
+  /* stands somebody indoors or under a roof? a rod there went through the wall (fish-core.js) */
+  /* where the eyes find room behind whoever fishes: over the shoulder, over the other one, from the side; nearer only if a house stands all round. They were put behind a wall, which then opened round one like a room (the owner's picture, 2 Jan 2027) */
+  var room = null; function free(p, q, n, c, wide){
+    if (room && room.s === (m && m.s) && room.w === wide && Math.hypot(room.x - p.x, room.z - p.z) < .6) return room.e; var A = wide ? [-2.09, 2.09, -1.5, 1.5] : [-2.74, 2.74, -2.1, 2.1, -1.5, 1.5], R = wide ? 3.45 : 5.7, H = wide ? 1.95 : 2.7, G = o.ground, best = [A[0], R, H], most = 0;
+    if (G.top && from().y !== undefined) for (var i = 0; i < A.length && most < R; i++){ var X = n * Math.cos(A[i]) + c * Math.sin(A[i]), Z = c * Math.cos(A[i]) - n * Math.sin(A[i]), d = .5; while (d < R && G.top(p.x + X * (d + .3), p.z + Z * (d + .3)) < p.y + .9 + (H - .9) * d / R) d += .25; d = Math.min(d, R); if (d > most + .6){ most = d; best = [A[i], Math.max(d, 1.9), H + (R - d) * .12]; } }
+    room = { s: m && m.s, w: wide, x: p.x, z: p.z, e: best }; return best; }
+  function indoors(){ var f = from(); return f.y !== undefined && !!o.ground.roofed && o.ground.roofed(f.x, f.z, f.y); }
 
-  function cast(){ if (o.steady && !o.steady()){ tell(l(W.sFast)); return false; } var a = where(); if (!a){ tell(l(W.sFar)); return false; } hush(); var s = (Math.random() * 4294967296) >>> 0, g = o.mood ? o.mood(a.x, a.z) : ""; line({ k: "c", t: o.clock() + 900, x: a.x, z: a.z, s: s, f: "", mood: g }); hint = 0; name.classList.remove("on"); kept = null; to("wait"); snd("cast"); if (hinted < 3){ hinted++; tell(l(W.sWait), 5200); } return true; }
+  function cast(){ if (o.steady && !o.steady()){ tell(l(W.sFast)); return false; } var a = where(); if (!a){ tell(l(indoors() ? W.sIn : W.sFar)); return false; } hush(); var s = (Math.random() * 4294967296) >>> 0, g = o.mood ? o.mood(a.x, a.z) : ""; line({ k: "c", t: o.clock() + 900, x: a.x, z: a.z, s: s, f: "", mood: g }); hint = 0; name.classList.remove("on"); kept = null; to("wait"); snd("cast"); if (hinted < 3){ hinted++; tell(l(W.sWait), 5200); } return true; }
   function hook(){ var f = T.pick(T.water(o.place), m.s, T.night(o.clock())); if (!f) return; var john = m.mood === "john"; tug = T.tug(m.s, f, easy); slips = 0; line({ k: "h", t: o.clock(), x: m.x, z: m.z, s: m.s, f: f, T: tug }); to("tug"); tell(l(easy ? W.sEasy : W.sHold), 3000); snd("hook"); buzz(40); if (john) tell(l(W.sJohn), 3000); }
   function out(){ var one = o.F.of(o.me().id); line({ k: "g", t: o.clock(), x: one ? one.x : m.x, z: one ? one.z : m.z, s: m.s, f: m.f }); held = false; to("got"); hush(); var cm = T.cm(m.f, m.s), w = world(); funny = w.fish >= w.most;
     name.innerHTML = "<b></b><span></span>"; name.children[0].textContent = l(W.cm, { f: fname(m.f), n: cm }); name.children[1].textContent = w.sorts[m.f] ? "" : l(W.first); name.classList.add("on"); snd("out"); if (!w.sorts[m.f]) document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: 1, still: true } })); buzz([30, 40, 60]); }
@@ -85,10 +93,11 @@ root.TPFishing = function(o){
     if (S === "tug" && tug){ meter.style.setProperty("--k", tug.left.toFixed(3)); meter.style.setProperty("--s", clamp(tug.strain, 0, 1).toFixed(2)); meter.classList.toggle("dart", tug.dart); meter.setAttribute("aria-label", l(W.meter) + ": " + Math.round((1 - tug.left) * 10) * 10 + "%"); }
   }
   return {
-    get on(){ return S !== "off"; }, get state(){ return S; }, get near(){ return !!near; }, get tug(){ return tug; }, start: start, stop: pack, down: down, up: up, paint: function(){ sig = ""; paint(); },
+    get on(){ return S !== "off"; }, get state(){ return S; }, get near(){ return !!near; }, get tug(){ return tug; }, start: start, stop: pack, can: function(x, z, y){ return T.shore(o.ground, x, z, 0, y); }, down: down, up: up, paint: function(){ sig = ""; paint(); },
     left: function(){ if (S !== "off") pack(true); },      // walked away: the pose has ended by itself
     step: function(dt){
       if (dead) return; if (S === "off"){ if ((look += dt) > .3){ look = 0; near = where(); } return; }
+      if ((look += dt) > .3){ look = 0; if (S !== "ask" && S !== "got" && indoors()){ pack(); tell(l(W.sIn), 4600); return; } }
       var n = o.clock(), one = o.F.of(o.me().id); if (!one && n > t0 + 300 && S !== "ask") return pack(true);
       if ((S === "wait" || S === "tug") && o.from){ var fr = o.from(), fa = Math.hypot(fr.x - m.x, fr.z - m.z); if (fa > 13){ back(W.sLeft); return; } }
       if (S === "wait" && m.mood === "none" && !hint && n - m.t > (o.over ? 9000 : 6500)){ hint = 1; tell(l(o.over ? W.sOver : W.sNone), 7000); snd("call"); } if (S === "wait" && m.mood === "john" && !hint && n - m.t > T.N.fly + 300){ hint = 1; }
@@ -101,8 +110,8 @@ root.TPFishing = function(o){
     view: function(C, p, dt){
       if (S === "off"){ turn = -1; return null; } var one = o.F.of(p.id), q = one && one.q != null ? one.q : p.q, n = Math.sin(q), c = Math.cos(q), wide = C.aspect > 1.15, front = S === "got" || S === "ask" || S === "kept" || S === "miss" && o.clock() - t0 < 1500, ask = S === "ask", afloat = !!(root.TPFloat && TPFloat.now);      /* what floats shifts the picture itself; upright the eyes only step back a little for it */
       turn = turn < 0 ? front ? 1 : 0 : clamp(turn + (dt || .016) / (o.calm() ? .01 : .95) * (front ? 1 : -1), 0, 1); aside = aside + ((ask && wide && !afloat ? 1 : 0) - aside) * (1 - Math.exp(-(dt || .016) * 5)); low = low + ((ask && !wide ? 1 : 0) - low) * (1 - Math.exp(-(dt || .016) * 5));
-      var u = turn * turn * (3 - 2 * turn), mix = function(a, b){ return a + (b - a) * u; }, a = wide ? mix(-2.09, .25) : mix(-2.74, .2), r = wide ? mix(3.45, 3.6) : mix(5.7, 4.4 + (afloat ? 2.3 : 1.1) * low), L = Math.sin(a) * r, d = Math.cos(a) * r, al = mix(0, 1.25 * aside), ad = mix(wide ? 1.7 : 2.9, 0);
-      return { eye: [p.x + n * d + c * L, p.y + mix(wide ? 1.95 : 2.7, 1.5), p.z + c * d - n * L], at: [p.x + n * ad + c * al, p.y + mix(wide ? .72 : .55, .9 - (afloat ? .12 : 1.05) * low), p.z + c * ad - n * al] };
+      var u = turn * turn * (3 - 2 * turn), mix = function(a, b){ return a + (b - a) * u; }, e = free(p, q, n, c, wide), a = mix(e[0], wide ? .25 : .2), r = mix(e[1], wide ? 3.6 : 4.4 + (afloat ? 2.3 : 1.1) * low), L = Math.sin(a) * r, d = Math.cos(a) * r, al = mix(0, 1.25 * aside), ad = mix((wide ? 1.7 : 2.9) * (Math.abs(e[0]) < 1.8 ? .15 : wide || Math.abs(e[0]) > 2.5 ? 1 : .35), 0);
+      return { eye: [p.x + n * d + c * L, p.y + mix(e[2], 1.5), p.z + c * d - n * L], at: [p.x + n * ad + c * al, p.y + mix(wide ? .72 : .55, .9 - (afloat ? .12 : 1.05) * low), p.z + c * ad - n * al] };
     },
     end: function(){ if (dead) return; pack(); dead = true; removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", up); clearTimeout(sayT); box.remove(); }
   };
