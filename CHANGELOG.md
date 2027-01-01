@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1018.0] — 2027-01-02 AEDT — Inside the houses one sees people from beside, not their hats from above
+
+- **The eye stays low:** close up in a room the picture jumped up over the walls and showed little but hats. Walls give way there by themselves, so the eye no longer climbs over them.
+- **Walls and furniture near one stay whole:** everything within three metres was a haze, and the table's top or the hearth's planks hung in the air alone. Now only what one all but touches gives way, and a hearth or a piano goes together with its wall.
+- **Lamps hang over a table or a shelf,** no longer through the hats of whoever walks by (Queenslander, beach box).
+- No Firebase change.
+
 ## 🐛 [2.1017.0] — 2027-01-02 AEDT — Glide off the village's edge while the land still loads
 
 - **square3d.js:** outside the walk map, up to a hundred metres, the height of the nearest edge; it was 0

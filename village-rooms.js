@@ -7,8 +7,8 @@
    How it stays light: a room comes when somebody is near its house (tests/light.json: places3d/room-*.gz) and is drawn only while its door is open or I am in it, one room at a time: two drawings.
    The picture of a room and of its door: tools/painted/rooms.py. Checked by tests/check-v2-rooms.js and tests/rooms.mjs */
 import { THREE } from './impostor-3d/stage.js';
-import { open, shape } from './painted3d.js?v=2.1017.0';
-import { roomGround } from './room-core.js?v=2.1017.0';
+import { open, shape } from './painted3d.js?v=2.1018.0';
+import { roomGround } from './room-core.js?v=2.1018.0';
 const BASE = new URL('./places3d/', import.meta.url).href, VER = '?v=1' /* tools/files.js */, soft = (k, a, b, dt) => k + Math.sign(b - k) * Math.min(Math.abs(b - k), dt / a);
 export function rooms(o) {
   const { S, H, map, light, eye } = o, G = roomGround(H.all), made = [], files = new Map(), group = new THREE.Group(), E = new THREE.Vector3(); group.name = 'rooms'; G.dress(map);
@@ -36,7 +36,7 @@ export function rooms(o) {
         const was = e.wish; e.wish = e.hold > 0 ? 1 : 0; if (e.wish !== was && api.heard && Math.hypot(e.mid[0] - (me ? me.x : 1e9), e.mid[2] - (me ? me.z : 1e9)) < 12) { const q = e.to(e.dx, e.r.door[1]); api.heard(e.wish ? 'open' : 'shut', q[0], q[2]); } e.o = soft(e.o, e.wish ? .38 : .55, e.wish, dt); e.k = soft(e.k, .32, e === mine ? 1 : 0, dt); }
       /* one room at a time: the one I am in, the one I just left, the nearest whose door is open */
       let e = mine || (now && (now.k > 0 || now.o > 0) ? now : null); if (!e) { let b = 1e9; for (const q of G.list) if (q.o > 0) { const d = me ? Math.hypot(q.mid[0] - me.x, q.mid[2] - me.z) : 0; if (d < b) { b = d; e = q; } } } show(e && ready(e) ? e : null); if (!now) return;
-      e = now; const r = e.r, h = e.h, k = e.k * e.k * (3 - 2 * e.k), s = e.o * e.o * (3 - 2 * e.o), w = r.doors ? r.door[2] / 2 : r.door[2]; E.copy(eye).applyMatrix4(e.back); U.uRe.value.copy(E); room.visible = k > 0 || s > 0;
+      e = now; const r = e.r, h = e.h, k = e.k * e.k * (3 - 2 * e.k), s = e.o * e.o * (3 - 2 * e.o), w = r.doors ? r.door[2] / 2 : r.door[2]; E.copy(eye).applyMatrix4(e.back); U.uRe.value.copy(E); { const b = r.box, t = (r.solid || []).find(q => q[4] > 1 && (E.x < b[0] && q[0] < b[0] + .05 || E.x > b[1] && q[1] > b[1] - .05 || E.z < b[2] && q[2] < b[2] + .05 || E.z > b[3] && q[3] > b[3] - .05)); if (t) U.uRs.value.set(t[0] - .2, t[1] + .2, t[2] - .2, t[3] + .2); else U.uRs.value.set(9, 9, 9, 9); } room.visible = k > 0 || s > 0;
       cut.uRh.value.set(r.y, r.top, k, 1); cut.uRd.value.set(e.dx, r.door[1], r.door[2] / 2, r.door[3]); cut.uRf.value.set(...h.plan.foot);
       leaf.forEach((l, i) => { l.visible = i === 0 || !!r.doors; if (!l.visible) return; D.position.set(e.dx + (i ? 1 : -1) * r.door[2] / 2, r.y, r.door[1]); D.rotation.set(0, (r.doors ? -1.9 * (i ? -1 : 1) : 1.72) * s, 0); D.scale.set(i ? -1 : 1, 1, 1); D.updateMatrix(); l.matrix.multiplyMatrices(e.m, D.matrix); l.matrixWorld.copy(l.matrix); });
       leaf[0].material.uniforms.uRh.value.set(0, 0, 0, eyeOut(e) * k); },

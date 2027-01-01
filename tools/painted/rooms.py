@@ -59,7 +59,7 @@ def book(k,x,y,z,ry,open_=1): # open on the table, large enough to be seen
         for s in (1,-1): k.add(box(.21,.022,.29,.006),PLASTER,'#fff8e6',m@M((s*.107,.030,0),(0,0,s*.10)),var=0); [k.add(hard([([(-.08,.0125,-.10+j*.034+.009),(.08-.03*(j%3==2),.0125,-.10+j*.034+.009),(.08-.03*(j%3==2),.0125,-.10+j*.034),(-.08,.0125,-.10+j*.034)],0)]),PLASTER,'#a89a86',m@M((s*.107,.030,0),(0,0,s*.10)),var=0) for j in range(7) if K.LOD==0]
         k.add(box(.47,.016,.32,.005),WOOD,'#7a3b34',m@M((0,.008,0)),var=0); k.add(box(.020,.006,.36,.002,False),PLASTER,'#e0463c',m@M((.012,.040,.03)),var=0)
     else: k.add(box(.17,.045,.24,.008),WOOD,ry and '#3d6fa8' or '#a8483c',m@M((0,.022,0)),var=0)
-def lampion(k,x,y,z,top): # an oil lamp that hangs from the ceiling
+def lampion(k,x,y,z,top): # an oil lamp that hangs from the ceiling: over a table or a shelf, never where people walk, or it hangs through their hats (2 January 2027)
     k.add(tube([(x,top,z),(x,y+.20,z)],.012,4),PLAIN,IRON,var=0); k.add(lathe([(.17,.02),(.05,.20),(0,.20)],(12,7)[min(1,K.LOD)],(1,)),WOOD,'#3f6b5e',M((x,y,z)),var=0); k.add(lathe([(.05,-.10),(.075,-.04),(.05,.03)],(10,6)[min(1,K.LOD)]),GLASS,'#ffdf9a',M((x,y,z)),var=0); k.add(lathe([(0,-.17),(.06,-.17),(.07,-.12),(.05,-.10),(0,-.10)],(10,6)[min(1,K.LOD)]),PLAIN,'#c9964a',M((x,y,z)),var=0)
 def chair(k,x,z,y,ry,col): # a kitchen chair, turned to +z
     m=M((x,y,z),(0,ry,0)); [k.add(box(.05,.44,.05,.012),WOOD,col,m@M((a*.17,.22,b*.16)),var=0) for a in (1,-1) for b in (1,-1)]; k.add(box(.42,.05,.40,.016),WOOD,shade_(col,1.1),m@M((0,.44,0)),var=0); [k.add(box(.05,.46,.05,.012),WOOD,col,m@M((a*.17,.68,-.17),(-.08,0,0)),var=0) for a in (1,-1)]; [k.add(box(.32,.07,.03,.010),WOOD,shade_(col,1.1),m@M((0,.62+.18*i,-.175-.012*i)),var=0) for i in range(2)]
@@ -82,7 +82,7 @@ def queenslander_(): # morning light, a long seat under the windows, the stove, 
     m=M((1.64,y,.86),(0,-HP,0)); k.add(box(.66,.34,.60,.06),PLASTER,'#e0a24a',m@M((0,.24,0)),var=0); k.add(box(.66,.56,.18,.08),PLASTER,'#e0a24a',m@M((0,.62,-.24),(-.10,0,0)),var=0); [k.add(box(.14,.26,.58,.06),PLASTER,'#cf8f3a',m@M((s*.31,.50,.01)),var=0) for s in (1,-1)]; [k.add(box(.06,.10,.06,.014),WOOD,DARK,m@M((s*.25,.05,q)),var=0) for s in (1,-1) for q in (.22,-.22)]; cushion(k,.44,.12,.44,1.62,y+.40,.86,'#f3e3c2')
     m=W[2][0]; [k.add(box(.66,.035,.17,.010),WOOD,'#b07a4a',m@M((.10,y+1.42+q,.09)),var=0) for q in (.0,)]; [cup(k,-.10+i*.13,y+1.44,-1.44,c) for i,c in enumerate(('#e06a50','#fff3dd','#4f9aa6','#f0b64a'))]
     picture(k,W[3][0]@M((0,y+1.38,0)),.34,.26,'#8a5a3a','#a9d8ea',hills); picture(k,W[1][0]@M((-.05,y+1.42,0)),.24,.30,'#e9d9b8','#f7ecd0',lambda k,m:[k.add(hard([([(math.cos(a)*.05,math.sin(a)*.05+q,.001*i) for a in np.arange(8)/8*TAU],0)]),PLASTER,c,m,var=0) for i,(q,c) in enumerate(((.05,'#e06a50'),(-.05,'#4f9aa6')))])
-    lampion(k,0,r['lamp'][1],0,t); return k,ceiling(k,b,t,'#f6ecd2',tr)
+    lampion(k,1.20,r['lamp'][1],-1.16,t); return k,ceiling(k,b,t,'#f6ecd2',tr)
 def beach_(): # four boxes, one long room inside: salt, towels, and the sea through the back windows
     r=ROOM['beach']; k=Kit(); b=r['box']; y,t=r['y'],r['top']; W=inner(b); tr='#ffffff'; C=['#ffe08a','#9adcd8','#ffb3a0','#a9cdf2']; F=lambda x,w:(x-w/2,x+w/2)
     H=[[[*F(-x,1.0),y,y+1.50] for x in r['doors']],[[*F(-.15,.80),y+.66,y+1.36]],[[*F(x,1.10),y+.64,y+1.36] for x in (-3.0,2.35)]+[[*F(0,.0),9,9]],[[*F(.15,.80),y+.66,y+1.36]]]
@@ -102,7 +102,7 @@ def beach_(): # four boxes, one long room inside: salt, towels, and the sea thro
     k.add(_lathe([(.13,-.0),(.24,.035),(.30,0),(.24,-.035)],(18,10)[min(1,K.LOD)]),PLASTER,'#fff6e6',W[2][0]@M((3.70,y+1.12,.06),(HP,0,0)),var=0); [k.add(_lathe([(.125,-.0),(.24,.045),(.307,0)],4,(),a-.25,a+.25),PLASTER,'#ef5a4a',W[2][0]@M((3.70,y+1.12,.06),(HP,0,0)),var=0) for a in (0,HP,PI,-HP)]
     # a brass telescope on three legs at the window that looks over the water
     m=M((2.35,y,-.66)); [k.add(tube([(0,.86,0),(math.cos(a)*.24,0,math.sin(a)*.24)],.020,5),WOOD,'#8a5a3a',m,var=0) for a in (.5,2.6,4.7)]; q=m@M((0,.92,0),(-HP-.02,0,0)); k.add(lathe([(.030,-.28),(.045,-.27),(.045,-.02),(.058,0),(.058,.30),(.070,.31),(.070,.36),(0,.36)],(12,7)[min(1,K.LOD)],(1,4)),PLAIN,'#d9a441',q,var=0)
-    [k.add(tube([(x,y+1.42,.94),(x,y+1.36,.90)],.014,4),PLAIN,IRON,var=0) for x in ()]; lampion(k,0,r['lamp'][1]-.25,0,t); return k,ceiling(k,b,t+.0,'#ffffff',tr)
+    [k.add(tube([(x,y+1.42,.94),(x,y+1.36,.90)],.014,4),PLAIN,IRON,var=0) for x in ()]; lampion(k,0,r['lamp'][1]-.20,-.78,t); return k,ceiling(k,b,t+.0,'#ffffff',tr)
 def homestead_(): # stone, a wide hearth, the big table and an old piano
     r=ROOM['homestead']; k=Kit(); b=r['box']; y,t=r['y'],r['top']; W=inner(b); tr=WHITE; wall,low='#f3dfb6','#b98455'; F=lambda x,w:(x-w/2,x+w/2)
     H=[[[-.47,.47,y,y+1.70],[*F(1.42,.76),y+.14,y+1.74],[*F(-1.42,.76),y+.14,y+1.74]],[[*F(.62,.76),y+.77,y+1.87],[*F(-.62,.76),y+.77,y+1.87]],[[*F(1.30,.76),y+.14,y+1.74],[*F(.12,.0),9,9]],[]]
