@@ -16,7 +16,7 @@ var COUNT = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 
 function no(k){ var m = /^(\d+):(\d+)$/.exec(k || ""); if (!m || !(+m[2] >= 1) || !(+m[2] <= COUNT[m[1] - 1])) return 0; for (var i = 0, n = +m[2]; i < m[1] - 1; i++) n += COUNT[i]; return n; }
 function ref(n){ n = +n; if (!(n >= 1 && n <= 404) || n % 1) return ""; for (var i = 0; i < 22; i++){ if (n <= COUNT[i]) return i + 1 + ":" + n; n -= COUNT[i]; } return ""; }
 /* "s12:91" → { to: "s12", k: "5:10" }, or null */
-function read(x){ var m = /^([a-z0-9]{1,12}):(\d{1,3})$/.exec(String(x || "")), k = m && ref(m[2]); return k ? { to: m[1], k: k } : null; }
+function read(x){ var m = /^([a-z0-9]{1,16}):(\d{1,3})$/.exec(String(x || "")), k = m && ref(m[2]); return k ? { to: m[1], k: k } : null; }
 /* what the account holds, the oldest loaf first. Firebase gives back a list when the numbers are small */
 function loaves(v){ var L = []; if (v && typeof v === "object") Object.keys(v).forEach(function(n){ if (ref(n) && +v[n] > 0) L.push({ k: ref(n), t: +v[n] }); }); return L.sort(function(a, b){ return a.t - b.t || no(a.k) - no(b.k); }); }
 var core = { no: no, ref: ref, read: read, loaves: loaves, NEAR: NEAR };

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1072.0] — 2027-01-02 AEDT — Shared bread reaches friends who are seen by friends only
+
+- **Why:** their number in the village has thirteen letters, bread.js read twelve at most, so the loaf went and nobody saw it arrive.
+- **Now:** sixteen letters are read; tests/check-v2-bread.js tries both kinds.
+- **Checks:** check-v23160.js and check-v2-bread.js know what came with v2.1065.0 and v2.1070.0.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎉 [2.1071.0] — 2027-01-02 AEDT — A won page is celebrated, and whoever gives one is seen from afar
 
 - **Why:** the owner: the merchants who give the 13 pages "need to look special and noticeable so users talk to them and realise they are giving something amazing! Maybe an angel halo that appears", and "make epic celebration when user wins the verse and the item! … celebrate the wins heavily!"
