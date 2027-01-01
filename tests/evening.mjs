@@ -59,6 +59,9 @@ async function evening(kind){
     const ok = await until(p, () => impState.room && impState.room.imp && impState.room.imp.phase === "results", 300000); await sleep(12000); return ok; });
   await part("Origin", async () => { await go("origin.html"); await touch(); await sleep(3000); await p.evaluate(() => { for (let i = 0; i < 40; i++){ const e = document.querySelector("#swipeTrack .blank:not(.revealed):not(.not-hidden)"); if (!e) break; e.click(); } }); await sleep(3000); });
   await part("My house", async () => { await go("house.html?3d=always"); await touch(); await sleep(8000); });
+  /* 13 Overworld (in here since 2 Jan 2027: until then an evening was reckoned without it): Village Square first, then once through every open place, its songs, people and things with it */
+  await part("13 Overworld", async () => { await go("square.html?3d=always&day=1"); if (!await until(p, () => window.TPSquare && TPSquare.X && !!document.querySelector(".sq.open"), 150000)) return false; await touch(); await sleep(8000); });
+  await part("Round the world", async () => { let ok = true; for (const at of [[-205, -88], [-117, -250], [-176, 290], [180, 250], [150, 60]]){ ok = await p.evaluate(async ([x, z]) => { const V = TPSquare.state().V, m = V && V.G.me; if (!m) return false; if (V.more) await V.more(); m.x = x; m.z = z; m.way = TPWay.stands(x, z, 0, RRG.serverNow()); return true; }, at) && ok; await sleep(4000); await quiet(60000); } return ok; });
   await part("Home again", async () => { await go("home.html?3d=always"); await touch(); await sleep(20000); });
   const all = s.list.slice(), sum = l => l.reduce((a, x) => a + x.n, 0), files = {}; all.forEach(x => { if (x.n) files[x.p] = (files[x.p] || 0) + x.n; });
   const plan = await p.evaluate(() => window.TPDevice ? TPDevice.all.look().then(x => x && { all: x.all, have: x.have, need: x.need.length, code: x.code.length }) : null).catch(() => null);

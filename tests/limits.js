@@ -21,7 +21,8 @@ const R = "2026-12-25";
 // device: signing up, Home, a match of each game with 3D and music, a study activity, My house. 23.5 on a phone, 28.8 on a computer. again: a later
 // evening, at most: 3.0 for tracks and scenes not seen before (a second phone evening) and 3.1 for a day of releases (the middle of 71 releases in 30 hours).
 // all: "Download everything" in Settings (v2.667.0: 197 with the skin colours, 13 of them; node tools/files.js size). most: a first evening may grow to this before check-v2-evening.js asks for a look.
-const evening = { first: 28.8, again: 6.1, all: 197, most: 35 };
+// Jan 2, 2027, v2.1025.0: 13 Overworld and the way round its places belong to the evening now. That is 13.6 MB more on a computer and 10 on a phone; all of it is fetched once.
+const evening = { first: 45.2, again: 6.1, all: 250, most: 50 };
 const AUTH = "https://firebase.google.com/docs/auth/limits";
 const RTDB = "https://firebase.google.com/docs/database/usage/limits";
 const PLAN = "https://firebase.google.com/pricing";

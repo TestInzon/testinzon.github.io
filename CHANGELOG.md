@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1031.0] — 2027-01-02 AEDT — What one evening downloads is counted with 13 Overworld in it
+
+- **Why:** the count was from before 13 Overworld stood. A first evening now visits Village Square, the lake, the Mountain, Harvest Field, the race day circuit and the beach, too
+- **Measured:** 36.1 MB on a phone, 45.2 MB on a computer, each only once. A thousand new people on one day make 45 GB and a month of evenings with 300 people 26 GB, together 72 of the 100 GB GitHub gives a month
+- **tests/evening.mjs:** two more parts; tests/evening.json, limits.js and check-v2-evening.js carry the new numbers
+- **Status:** nothing changes for players
+
 ## 🐛 [2.1030.0] — 2027-01-02 AEDT — Small things a first visitor stumbled over
 
 - **friends.html:** the friends' card says "No friends yet" also while somebody has asked; it stood there empty

@@ -13,7 +13,7 @@ for (const [kind, e] of Object.entries(E.kinds)){
   console.log(`  ${kind}: ${e.mb} MB when played (${E.day}), the same files are ${mb.toFixed(1)} MB today, ${gone} of ${e.files.length} are gone`);
   check(`${kind}: a first evening is ${mb.toFixed(1)} MB, more than the ${evening.most} in tests/limits.js: what grew, and does a new person need it?`, mb <= evening.most);
   check(`${kind}: ${gone} of the ${e.files.length} files are gone, so play it again: node tests/evening.mjs --write`, gone <= e.files.length * 0.1);
-  check(`${kind}: every part of the evening was played`, Object.keys(e.parts).length === 8);
+  check(`${kind}: every part of the evening was played`, Object.keys(e.parts).length === 10);
 }
 const top = Math.max(...Object.values(E.kinds).map(e => e.mb)); check(`limits.js counts ${evening.first} MB for a first evening, measured are ${top}`, evening.first >= top - 0.5);
 check("the evening was played in the last 60 days (" + E.day + "): node tests/evening.mjs --write", (Date.now() - Date.parse(E.day)) / 864e5 < 60);
