@@ -22,6 +22,7 @@ body.where-page .game-bg{ background-image:url("assets/backdrops/bg-where.webp")
 html body.where-page.game-page .game-bg::after{ opacity:1; background:radial-gradient(ellipse at 50% 45%, rgba(40,74,124,0) 0%, rgba(40,74,124,.04) 60%, rgba(30,58,104,.22) 100%); }
 html[data-night="midnight"] body.where-page.game-page .game-bg::after{ background:linear-gradient(180deg, rgba(12,26,56,.62), rgba(12,26,56,.5) 50%, rgba(8,18,42,.74)); }
 /* a pearl panel with a rim of gold inside its line */
+body.gs.where-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask, .player-menu, .lv3-pop, .lv3-botmenu, .pg-bar, .rd-bar){ --press-ink:rgba(16,19,26,.13); }      /* a press darkens here: the games' white tint can't be seen on light panels */
 html body.gs.game-page.where-page :is(#stageMain > .panel, .sd-rail, .sd-sheet, .peek-card, .leave-round-ask, .player-menu, .lv3-pop, .lv3-botmenu){ border-color:var(--line); box-shadow:inset 0 0 0 3px var(--rim), inset 0 0 0 5px rgba(255,255,255,.85), 6px 6px 0 var(--line); }
 html body.gs.game-page.where-page :is(.pg-bar, .rd-bar){ border-top-color:var(--line); box-shadow:inset 0 3px 0 var(--rim), inset 0 5px 0 rgba(255,255,255,.85); }
 html body.gs.game-page.where-page #stageRoot #stageMain > .panel{ animation-name:whHalo; }

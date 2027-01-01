@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1090.0] — 2027-01-02 AEDT — What's that verse again?: a pressed button shows it on the light panels
+
+- **where.css:** the games tint a pressed button white, for their dark panels. This game's panels are light, so "How to play" and the other plain buttons showed nothing under a finger. There they darken a little now
+- **Checks:** tests/alike.mjs looks at a window once it is open, not on its way there; tests/moving.mjs ends the merchant's talk it may have opened
+- **Status:** On Test. Real phones untried. No Firebase change
 ## 🎨 [2.1089.0] — 2027-01-02 AEDT — The Mountain's new well, first part: its model and the sound of a sip
 
 - **Why:** the owner: "Make this water basin look complete (elevated and covered)". It comes up in three parts, the checks before an upload are shorter that way
