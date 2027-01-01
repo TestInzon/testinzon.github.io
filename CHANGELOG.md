@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1038.0] — 2027-01-02 AEDT — The verse in the sand fits a phone, and two small finds in races
+
+- **Why:** the second half of playing every way through 13 Overworld before the opening on January 3: the beach, races, boats, diving, moves, newcomers by night
+- **The verse in the sand (world-beach.js):** on a slow phone its lines were cut at both sides. The words had been laid before the window had said how much room there is, and were not laid anew; now they are, also when a phone is turned
+- **The strip at the top of a race (circuit-race.js):** whole words go from the front when it gets too long. Half a word had stood there, in both languages
+- **Hints (near.js):** whatever wants quiet, a race above all, takes down a hint that stands already, not only those that come later
+- **Prevention:** tests/sand.mjs measures where the words lie on the page, with the words coming first; tests/check-v2-journeys.js and tests/journeys.mjs know the other two. Each fails with the version before
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🧪 [2.1037.0] — 2027-01-02 AEDT — Five checks look at the right thing again
 
 - **Why:** the full run before the opening showed five checks that were red although nothing was wrong for players. A check that is wrongly red hides a real one

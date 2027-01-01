@@ -97,7 +97,7 @@ root.TPNear = function(o){
   function kept(name, to){ var H = {}; try { H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}") || {}; if (to){ H[name] = to; localStorage.setItem("tp_near_hints", JSON.stringify(H)); } } catch(e){} return H[name] || 0; }
   function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) });
       /* what is told of a place stays with that place: whoever is set down elsewhere meanwhile isn't told of it there (Harvest's beds of verses had been told of at Village Square, 2 Jan 2027) */
-      var p = o.me && o.me(), may = x.can, px = p && p.x, pz = p && p.z; if (p && x.rank === 3) x = Object.assign({}, x, { can: function(){ var m = o.me(); return !(m && Math.hypot(m.x - px, m.z - pz) > LEFT) && (!may || may()); } }); } words.say(w, x); }
+      var p = o.me && o.me(), may = x.can, px = p && p.x, pz = p && p.z; if (p && x.rank === 3) x = Object.assign({}, x, { can: function(){ var m = o.me(); return !(o.mute && o.mute()) && !(m && Math.hypot(m.x - px, m.z - pz) > LEFT) && (!may || may()); } }); /* and whatever wants quiet, a race above all, takes a hint down that stands already */ } words.say(w, x); }
   var done = {}; function did(name){ if (done[name]) return; if (o.told) o.told(name); done[name] = 1; if (kept(name) < 9) kept(name, 9); words.did(name); }
   function draw(){
     var off = !!(o.busy && o.busy()), n = off ? 0 : Math.max(0, P.ids.length - 1), ko = o.lang && o.lang() === "ko"; if (!n) open = false; paint(b, P.ids[0], off);
