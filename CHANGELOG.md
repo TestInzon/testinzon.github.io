@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1101.0] — 2027-01-02 AEDT — The feelings' check waits until the face is drawn
+
+- **tests/feel.mjs:** with something in both hands only the face shows a feeling. The check looked after 600 ms, too early on a busy computer, and said it was wrong. It looks as soon as the face is there now
+- **Status:** On Test. No change for players
 ## ✨ [2.1100.0] — 2027-01-02 AEDT — 13 Pages works at its new addresses on Cloudflare
 
 - **Why:** the owner: "get Live there ready asap, bc no one has that address anyway and let's us start testing on it". Live moves to only13.pages.dev, Test to testin13.pages.dev
