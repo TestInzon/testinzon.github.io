@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1083.0] — 2027-01-02 AEDT — The 13 pages become a red book with a golden 13
+
+- **win.css:** the world's new Settings button stayed in sight under Skip while a page was celebrated. It goes with the other buttons now and comes back with them
+- **Prevention:** tests/win.mjs looks at everything that can be pressed during the show, whatever buttons come later, and finds the old fault; it measures where the book stands in the picture, and tests/check-v2-win.js how thick its halves are
+- **win3d.js, win.js:** the book that the 13 pages become shows its cover with the golden 13 before it opens: its two halves lay in each other, and only lines of writing showed. It stays whole in the picture too, over the tallest of the ten
+- **Status:** On Test, not on Live. No Firebase change
 ## 🏎️ [2.1082.0] — 2027-01-02 AEDT — Boost, jump and drift for cars, skateboards and hoverboards
 
 - **New:** cars, skateboards and hoverboards boost, jump and drift. Shift or the Boost button (the same one the birds have) makes them about forty percent faster for three seconds, and it fills again by itself. Space or Jump hops, three quarters of a metre, enough for a garden fence. Held in a bend it drifts: white sparks, then blue, then gold, and letting go gives a push, bigger the longer the drift was. A drift fills the boost as well.
