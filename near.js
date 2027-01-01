@@ -3,6 +3,7 @@
    The plan of the screen, agreed by the owner on 28 Dec 2026 ("All of it."): 13pages/friends-together/SCREEN.md. Whoever builds a thing registers it here; nobody draws a button.
      const near = TPNear({ host, me, yaw, lang, clock, busy, night, play, line, hold })
         me()  { x, z, y } or null      yaw()  which way the eyes look (the camera's yaw)      busy()  true: something lies over the world, so no button      high()  true: up on a roof or high in the air, so only what has air: true      night()  for `when`
+        may()   answers f(id, entry, where): may it be done in the state one is in? The one table for it: world-may.js, square.js gives it
      near.add({ id, at: [x, z], r, icon, word: [EN, KO], go, … })     again with the same id: the newer one counts        near.drop(id)
         r        from how far, metres (2.5)           at      a place, or a function that answers one         far()     its own measure of how far it is, in place of `at`
         to       [x, z]: how far one can go up to it, where a wall stops one. From `at` to there one is at it all the way (a door behind its porch); `at` alone is a thing one walks into, or up to
@@ -40,10 +41,10 @@ function gap(a, b, x, z){ if (!b) return Math.hypot(a[0] - x, a[1] - z); var u =
 /* L: what is registered      p: me      yaw: the camera's; it looks along yaw + half a turn      shown: the ids that stand there already */
 /* everything that can be done here, the most wanted first: [{ id, k }], k in hundreds. What I look at comes before what lies aside, also of the things I am in: from a boat at the bank the land gives
    "Get out", the water "Fish here". What only waits and what is there anyway comes after what one came for */
-function all(L, p, yaw, night, high, shown){
+function all(L, p, yaw, night, high, shown, may){
   var A = []; if (!p) return A;
   L.forEach(function(e, id){
-    var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; if (high && !e.air) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? gap(a, e.to, p.x, p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r)) return;
+    var other = e.when && (e.when === "night") !== !!night; if (other && (e.last || e.in)) return; if (e.can && !e.can()) return; if (high && !e.air) return; var a = typeof e.at === "function" ? e.at() : e.at, d = e.far ? e.far() : a ? gap(a, e.to, p.x, p.z) : 0, r = e.r || REACH; if (!e.in && !(d <= r) || may && !may(id, e, a)) return;
     var is = !!shown && shown.indexOf(id) >= 0, f = a; if (a && e.to){ var l = Math.hypot(e.to[0] - a[0], e.to[1] - a[1]) || 1; f = [e.to[0] + (e.to[0] - a[0]) / l * 1.5, e.to[1] + (e.to[1] - a[1]) / l * 1.5]; } /* a door is looked at where the house is, also from right before the wall */
     var by = f ? turn(yaw + Math.PI, Math.atan2(f[0] - p.x, f[1] - p.z)) : 9, seen = !e.in && !e.last && f && (!e.far && !e.to && d <= .3 || by < SEE + (is ? SLOW : 0)), k = other ? 400 : e.in ? (e.last ? 10 : a && by > SIDE ? 20 : 0) - (e.first ? 25 : 0) : e.last ? 300 : e.first ? 60 : e.idle ? (seen || d <= 1.1 ? 250 : 350) : seen ? 100 : 200;
     A.push({ id: id, k: k + Math.min(9, Math.max(0, d - (is ? STAY : 0))), in: !!e.in, on: !!e.on, other: !!other });
@@ -96,7 +97,7 @@ root.TPNear = function(o){
   function meant(b){ var w = b._pre; if (!w || real() - b._at >= THUMB) return b._is ? b._is[0] : ""; return can.indexOf(w[0]) >= 0 && L.has(w[0]) && L.get(w[0]).word === w[1] ? w[0] : null; }
   /* a second tap in the same moment does nothing yet: the blue one has grown and lies where "+2" was a moment ago */
   var calm = 0; function opened(v){ v = !!v && P.ids.length > 1; if (v === open) return; open = v; if (v) calm = real() + TWICE; var m = o.me(); stood = v && m ? [m.x, m.z] : null; if (o.play) o.play(v ? "open" : "close"); draw(); }
-  function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else { e.go(); if (o.told) o.told("go:" + e.id); } look = 0; return true; }
+  function press(id){ if (id === null) return false; var e = L.get(typeof id === "string" && id ? id : P.ids[0]); if (!e || dead || o.busy && o.busy()) return false; if (o.may && !o.may()(e.id, e, typeof e.at === "function" ? e.at() : e.at)){ look = 0; return false; } /* it stood there a moment longer than it can be done */ if (o.play) o.play("tap"); open = false; var x = other(e); if (x){ var m = new Date(o.clock ? o.clock() : Date.now()).getUTCMinutes(); say([0, 1].map(function(i){ return SOON[e.when][i].replace("{n}", e.when === "night" ? Math.max(1, 60 - m) : Math.max(1, 30 - m)); })); } else { e.go(); if (o.told) o.told("go:" + e.id); } look = 0; return true; }
   function other(e){ return !!e.when && (e.when === "night") !== !!(o.night && o.night()); }
   function kept(name, to){ var H = {}; try { H = JSON.parse(localStorage.getItem("tp_near_hints") || "{}") || {}; if (to){ H[name] = to; localStorage.setItem("tp_near_hints", JSON.stringify(H)); } } catch(e){} return H[name] || 0; }
   function say(w, x){ x = x || {}; w = w && typeof w !== "string" ? w[o.lang && o.lang() === "ko" ? 1 : 0] : w || ""; if (x.hint){ if (kept(x.hint) >= 2 || o.mute && o.mute()) return; if (x.rank == null) x = Object.assign({}, x, { rank: 3, ms: reading(w) });
@@ -123,7 +124,7 @@ root.TPNear = function(o){
   return {
     say: say, did: did, words: words, list: L, get now(){ return ids()[0] || ""; }, get two(){ return ids()[1] || ""; }, get more(){ return ids().slice(1); }, has: function(id){ return ids().indexOf(id) >= 0; }, get el(){ return b; }, press: press, open: opened, get opened(){ return open; } /* is the card open */,
     add: function(e){ L.set(e.id, e); if (!P.ids.length) look = 0; }, drop: function(id){ if (L.delete(id) && P.ids.indexOf(id) >= 0) look = 0; /* its place is given away with the next picture: whoever comes straight back with another word keeps it */ },
-    step: function(dt){ if (dead) return; look -= dt; T += dt; if (open && stood){ var m = o.me(); if (!m || Math.hypot(m.x - stood[0], m.z - stood[1]) > AWAY) opened(false); } if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2)); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast()), !!(o.hush && o.hush())); },
+    step: function(dt){ if (dead) return; look -= dt; T += dt; if (open && stood){ var m = o.me(); if (!m || Math.hypot(m.x - stood[0], m.z - stood[1]) > AWAY) opened(false); } if (look <= 0){ look = .12; var A = all(L, o.me(), o.yaw ? o.yaw() : 0, o.night && o.night(), !!(o.high && o.high()), P.ids.slice(0, 2), o.may && o.may()); can = A.map(function(e){ return e.id; }); P.step(A, T, function(id){ return L.has(id); }, finger > real() ? "finger" : open ? "open" : ""); } draw(); words.step(dt, !!(o.hold && o.hold()), !!(o.fast && o.fast()), !!(o.hush && o.hush())); },
     end: function(){ if (dead) return; dead = true; o.host.classList.remove("nr-open"); removeEventListener("pointerdown", beside, true); removeEventListener("keydown", key, true); removeEventListener("pointerup", lifted); removeEventListener("pointercancel", lifted); b.remove(); more.remove(); rest.remove(); L.clear(); }
   };
 };

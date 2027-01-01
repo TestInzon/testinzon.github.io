@@ -28,6 +28,7 @@ export function roomGround(homes) {
   /* who asks: a room is there for whoever stands in it or in its doorway. From outside, the house is as shut as any other: one climbed up its wall and found the floor inside like a ledge */
   let side; const seen = (x, z, y) => { const p = at(x, z, y); return p && side !== undefined && side !== p.e && !p.door ? null : p; };
   /* where somebody's feet are: with 1.25 m of body under its ceiling. Whoever is higher stands on the roof, whose eaves hang lower than the ceiling */ const feet = (x, z, y) => { const p = at(x, z, y); return p && y !== undefined && y > p.e.top - 1.1 ? null : p; };
+  const inn = (x, z) => { const p = at(x, z); return p && p.in ? p.e : null; };
   const G = { list, at, feet, shut, side(s) { if (!s) { side = undefined; return; } const p = feet(s.x, s.z, s.y); side = p && (p.in || p.door) ? p.e : 0; },
     floor(x, z, y) { const p = seen(x, z, y); if (!p) return undefined; const f = low(p), t = f + p.up * p.e.h.s; return p.up && y >= t - REACH ? t : f; },
     wall(x, z, y, was) { const p = seen(x, z, y); if (!p) { const q = side === undefined ? null : at(x, z); /* from outside the house is one block up to its roof: its floor showed under the eaves like a shelf, and one climbed in */ return q && !q.door && q.e !== side ? Math.max(was(x, z, y), was(x, z, q.e.top + 6)) : undefined; } if (p.in || p.door) return low(p) + p.up * p.e.h.s; return Math.max(was(x, z, y), y + 9) /* no edge up there that hands could find: one was out through the wall */; },
@@ -35,6 +36,11 @@ export function roomGround(homes) {
     base(x, z, y) { const p = seen(x, z, y); return p ? (p.in || p.door) && !p.up && Math.abs(y - low(p)) < .3 : undefined; },
     /* nobody climbs up a room's wall from inside */ who(x, z, s) { if (!s) return false; const p = feet(s.x, s.z, s.y); if (!p || !p.in) return false; const q = at(x, z, s.y); return !q || !q.in; },
     /* what one's head meets */ roof(x, z, y) { const p = at(x, z, y); return p && p.in ? p.e.top : Infinity; },
-    dress(map) { const o = map.outer = { free: map.free, height: map.height, kind: map.kind }; map.rooms = G; map.free = (x, z) => { const p = at(x, z); return p ? (p.in || p.door) && !p.up : o.free(x, z); }; map.height = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? low(p) : o.height(x, z); }; map.kind = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? 'wood' : o.kind(x, z); }; return map; } };
+    dress(map) { const o = map.outer = { free: map.free, height: map.height, kind: map.kind, way: map.way }; map.rooms = G; map.free = (x, z) => { const p = at(x, z); return p ? (p.in || p.door) && !p.up : o.free(x, z); }; map.height = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? low(p) : o.height(x, z); }; map.kind = (x, z) => { const p = at(x, z); return p && (p.in || p.door) ? 'wood' : o.kind(x, z); };
+      /* a tapped way into a room, out of it or through it goes by its door: the village's own table of ways knows the houses only as blocks, and led whoever turned round for a photo out through the wall (2 Jan 2027) */
+      if (o.way) map.way = (x0, z0, x1, z1) => { const a = inn(x0, z0), b = inn(x1, z1); if (!a && !b) return o.way.call(map, x0, z0, x1, z1); if (a === b) return [[x0, z0], [x1, z1]];
+        const gate = (e, x, z) => { const u = e.in(x, z)[0], d = e.D.reduce((p, q) => Math.abs(q[2] - u) < Math.abs(p[2] - u) ? q : p), q = [e.to(d[2], e.r.box[3] - .45), e.to(d[2], e.out + .5)].map(q => [q[0], q[2]]); return q; }, A = a ? gate(a, x0, z0) : [], B = b ? gate(b, x1, z1).reverse() : [], from = A[1] || [x0, z0], to = B[0] || [x1, z1], mid = Math.hypot(from[0] - to[0], from[1] - to[1]) < .3 ? [] : o.way.call(map, ...from, ...to); if (!mid) return null; const L = [[x0, z0], ...A, ...mid, ...B, [x1, z1]]; return L.filter((q, i) => !i || Math.hypot(q[0] - L[i - 1][0], q[1] - L[i - 1][1]) > .05); };
+      return map; },
+    /* the room a spot lies in, its doorway not counted; null out of doors */ in: inn };
   return G;
 }

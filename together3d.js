@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1079.0';
-import './house-show3d.js?v=2.1079.0';
-import { MOVES, span } from './together-moves.js?v=2.1079.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1080.0';
+import './house-show3d.js?v=2.1080.0';
+import { MOVES, span } from './together-moves.js?v=2.1080.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -82,7 +82,7 @@ export function company(o) {
     eyes() { const w = this.w; let by = 9; for (const p of P.values()) if (p && p !== this) by = Math.min(by, Math.hypot(p.x - this.x, p.z - this.z)); w.narrow = clamp((2.1 - by) / .5, 0, 1);      // wings go up instead of out beside somebody
       if (this.felt && this.felt.look === null && !this.going) { w.lookAt(null); return; } if (this.act && this.act.look !== undefined) { w.lookAt(this.act.look && this.act.look(this), true); return; } let best = null, d = 3.6; for (const p of P.values()) if (p && p !== this) { const on = p === this.sees ? 1 : 0 /* whoever is looked at already stays so a little further, else two at the same distance, or one right on the edge, take turns */, r = Math.hypot(p.x - this.x, p.z - this.z) - (p.going || p.act ? 1 : 0) - on * .5; if (r < d && Math.abs(turnTo(this.q, Math.atan2(p.x - this.x, p.z - this.z))) < 1.5 + on * .3) { d = r; best = p; } } this.sees = best; w.lookAt(this.going || this.act && this.act.still && !best && (C.position.x - this.x) * Math.sin(this.q) + (C.position.z - this.z) * Math.cos(this.q) < 0 /* whoever sits with the picture behind them looks at the view, not back over the shoulder */ ? null : best ? V(best.x, best.y + best.tall, best.z) : C.position, !best); }
     do(what, at, x) { this.stop(); /* here somebody else arrives a moment later than on their own page: they sit down once they stand there too */ if (what === 'sit' && this !== me && !this.helper && this.going) { this.later = [what, at, x]; return null; } this.what = what; const f = MOVES[what]; if (f) this.act = f(this, at, { calm: !!o.calm, clock: now, spark, of: id => P.get(id), eye: C.position, round: !!o.round, front: o.round ? look.yaw : 0, land: q => { if (o.stepped && Math.hypot(q.x - (me || q).x, q.z - (me || q).z) < 7) o.stepped(q === me, 1.6, false); }, ...x }); return this.act; }
-    stop() { this.later = null; const a = this.act; this.left = a && a.back > .02 && !o.calm ? { b: a.back, y: a.dy, t: now() } : null; this.act = null; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
+    stop() { this.later = null; const a = this.act; this.left = a && a.back > .02 && !o.calm ? { b: a.back, y: a.dy, t: now() } : null; this.act = null; this.what = ''; if (a) { if (a.off) a.off(this, this.w); this.w.pose('stand'); this.w.express('smile'); } }
     out() { this.stop(); this.body.off(); this.w.step = null; S.remove(this.w.root, this.spot); if (this.spot.userData.long) { this.spot.userData.long.removeFromParent(); this.spot.userData.long.material.dispose(); } this.spot.geometry.dispose(); this.spot.material.dispose(); this.w.dispose(); }
   }
   /* my own stick or keys: along walls and round people, never through them; a new line only when the others would see me elsewhere */

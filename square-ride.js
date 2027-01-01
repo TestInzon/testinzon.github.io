@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.1079.0';
-import { tops } from './tops.js?v=2.1079.0';
-import { riding, rideFloor } from './ride.js?v=2.1079.0';
+import { THREE } from './square3d.js?v=2.1080.0';
+import { tops } from './tops.js?v=2.1080.0';
+import { riding, rideFloor } from './ride.js?v=2.1080.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -53,7 +53,7 @@ export async function rides(V, o) {
   lay(); R = riding({ S, C: D, /* where the eye is on the map, and the camera it looks through, for as long as I am on foot */ eye: () => V.ground.eye(), view: V.cam, R: gl, company: G, floor: F, ways: V.ways, wet: o.wet, hulls: o.hulls, shadow: V.shadow, host: o.box, lang: o.lang, clock: o.clock, lite: o.light, calm: o.calm, typing: o.typing, near: o.near, big: o.big, falls: o.falls, jumps: o.jumps, bag: o.bag, runs: o.runs, afoot: V.moves ? (p, k) => V.moves.from(p, k) : null, fast: o.fast, sprint: o.sprint, happened: o.happened, own: false, foot: () => {}, say: o.say, warn: o.warn,
     friend: o.friend, name: o.name, away: o.away, seat: id => id === mine() ? seat : id, send: { ride: l => o.line(l), stands: l => o.stands(l), act: (w, id) => o.act(w, id) } });
   /* whoever walks goes round what stands there */
-  if (V.floor) V.floor.clear = F.clear;
+  if (V.floor) V.floor.clear = (x, z) => { const r = land_.rooms && land_.rooms.at(x, z); return r && (r.in || r.door) ? land_.free(x, z) : F.clear(x, z); }; /* wheels know no rooms: by their map nothing indoors was free, and whoever turned round there was sent out through the wall */
   /* what stands parked, for whoever runs, jumps and climbs there (square-move.js): where, which way, half as long and wide, how high */
   const HIGH = { car: .95, motorbike: .75, hoverboard: .3, skateboard: .2 }; let P_ = [], pAt = -1e9; V.parked_(() => { const t = o.clock(); if (t - pAt < 200 && t >= pAt) return P_; pAt = t; P_ = []; for (const a of R.Z.all.values()) if (a.empty && a.ride && HIGH[a.ride.kind] && a.ride.root.visible) { const s = a.empty.at(t); if (!a.empty.at(t).done) continue; P_.push({ x: s.x, z: s.z, s: Math.sin(s.q), c: Math.cos(s.q), l: a.ride.V.long, w: a.ride.V.wide, y: F.y(s.x, s.z), h: HIGH[a.ride.kind] }); } return P_; });
   /* first the rides, then the people, then the picture; the last two things are the camera's lean and its width, which only a ride has */
